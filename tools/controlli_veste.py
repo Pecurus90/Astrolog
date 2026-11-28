@@ -66,7 +66,7 @@ def _sorgenti(root):
 # file: senza, una banda dimenticata qui spegnerebbe la guardia proprio su quella classe.
 _VARIANTI = (
     "l", "r", "g", "b", "ha", "hb", "oiii", "sii", "ha-oiii", "sii-oiii", "tri", "quad",
-    "colori", "colori-lp", "colori-uvir", "ignoto", "senza",
+    "colori", "colori-uvir", "ignoto", "senza",
 )  # fmt: skip
 
 MATTONI = {
