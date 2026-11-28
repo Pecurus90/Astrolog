@@ -8,6 +8,7 @@ il generatore giri.
 from astrolog.db.connect import connect, create_database
 from astrolog.spine import object_answer as risposta
 from astrolog.spine.stages import invalidate
+from conftest import add_folder, put_file
 from group_bench import corri as raggruppa
 from group_bench import luogo
 from identify_bench import M31, M45, NOTTE, ORIONE, corri, nomi_di, occupante, oggetto_di, posa
@@ -308,7 +309,9 @@ def test_the_sweep_leaves_the_sessions_of_the_objects_it_keeps(archivio):
 
 def test_a_frame_still_queued_at_the_solver_is_left_alone(archivio):
     """ASTAP non c'e' ancora: i frame aspettano il loro cielo, non un nome dato in fretta."""
-    posa(archivio, obj="M 31", solve="pending")
+    frame = posa(archivio, obj="M 31", solve="pending")
+    # da provare: un file presente e nessuna riga di `pipeline_solutions` (`stages.SKY_TRIED`)
+    put_file(archivio, frame, add_folder(archivio, "D:/Astro"), "a.fits")
     ricevuta = corri(archivio)
     assert ricevuta["total"] == 0
     assert archivio.execute("SELECT COUNT(*) FROM objects").fetchone()[0] == 0

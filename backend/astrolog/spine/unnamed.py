@@ -16,7 +16,7 @@ from . import declarations as decl
 from . import frame_folder as folder
 from . import object_answer
 from .object_answer import Answer, TargetKind
-from .stages import WAITING_SQL, StageName, invalidate
+from .stages import SKY_TRIED, WAITING_SQL, StageName, invalidate
 
 _OF_FRAME = f"""
 SELECT f.unnamed_key, {NIGHT_SQL} AS night, f.instrument_raw, f.telescope_raw, f.ra_hint_deg,
@@ -39,10 +39,8 @@ SELECT f.unnamed_key AS key, MIN(f.instrument_raw) AS instrument_raw,
   SUM(f.copy_of IS NULL AND f.exposure_s IS NULL) AS untimed,
   MIN(f.date_obs) AS first_frame, MAX(f.date_obs) AS last_frame, MIN(f.local_tz) AS tz
 FROM frames f {folder.JOIN}
-WHERE f.unnamed_key IS NOT NULL AND NOT ({WAITING_SQL}) AND EXISTS (
-  SELECT 1 FROM frame_stages so WHERE so.frame_id = f.id AND so.stage = 'solve'
-    AND so.status <> 'pending') AND (
-  f.empty_cone = 1 OR NOT EXISTS (SELECT 1 FROM frame_wcs w WHERE w.frame_id = f.id))
+WHERE f.unnamed_key IS NOT NULL AND NOT ({WAITING_SQL}) AND {SKY_TRIED.format(frame="f.id")} AND (
+  f.empty_cone = 1 OR NOT EXISTS (SELECT 1 FROM frame_sky w WHERE w.frame_id = f.id))
 GROUP BY f.unnamed_key
 """  # noqa: S608 - constant fragments of the spine
 

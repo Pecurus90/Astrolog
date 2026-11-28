@@ -15,8 +15,16 @@ import pytest
 from astrolog.spine import declarations as decl
 from astrolog.spine import frame_folder, typeless, typeless_answer, typeless_folders
 from astrolog.spine.declarations import TypeAnswer
-from astrolog.spine.stages import STAGES, count_pending, invalidate, mark_pending, ready, set_status
-from conftest import add_folder, files_gone, put_file, sky_solved
+from astrolog.spine.stages import (
+    STAGES,
+    StageName,
+    count_pending,
+    invalidate,
+    mark_pending,
+    ready,
+    set_status,
+)
+from conftest import add_folder, files_gone, put_file, run_normalize, sky_solved, sky_tried
 
 CHIAVI = [
     ("il file sta nella radice", "D:/Astro", "", "D:/Astro"),
@@ -41,12 +49,13 @@ def _frame(conn, folder_id, rel_path, *, image_type="unknown", copy_of=None,
     ).lastrowid
     put_file(conn, frame_id, folder_id, rel_path)
     mark_pending(conn, frame_id, "ora")
-    if normalized:  # l'oggetto aspetta anche la normalizzazione
-        set_status(conn, frame_id, "normalize", "done")
+    # il cielo prima: una soluzione rimanda normalize in coda (schema `asks_type_sky_in`)
     if sky == "done":
         sky_solved(conn, frame_id)
     elif sky is not None:
-        set_status(conn, frame_id, "solve", "failed", reason=sky)
+        sky_tried(conn, frame_id, sky)
+    if normalized:  # l'oggetto aspetta anche la normalizzazione
+        set_status(conn, frame_id, "normalize", "done")
     return frame_id
 
 
@@ -186,8 +195,9 @@ def test_a_frame_without_a_type_goes_to_the_sky_first(conn):
     """E' il cielo a dire che file e' (Marco, 23/9/2026): il frame senza tipo va al solver come
     gli altri, e intanto non e' ne' una domanda ne' pronto per l'oggetto."""
     radice = add_folder(conn, "D:/Astro")
-    muto = _frame(conn, radice, "dark/a.fits", sky=None)
-    assert ready(conn, "solve") == [muto]
+    muto = _frame(conn, radice, "dark/a.fits", sky=None, normalized=True)
+    assert count_pending(conn, StageName.SOLVE) == 1  # il residuo del cielo (`stages.SKY_TRIED`)
+    assert muto not in ready(conn, "identify")
     assert _cartelle(conn) == []
 
 
@@ -270,6 +280,8 @@ def test_saying_it_is_a_photo_of_the_sky_sends_those_frames_on(conn):
     frame_id = _frame(conn, radice, "M51/a.fits", normalized=True)
     typeless.declare(conn, "D:/Astro/M51", TypeAnswer.LIGHT)
     assert typeless_answer.apply_answer(conn, _riga(conn, "D:/Astro/M51")) == [frame_id]
+    assert ready(conn, "normalize") == [frame_id]  # first its focal, from a sky it may have
+    run_normalize(conn)
     assert ready(conn, "identify") == [frame_id]
 
 
@@ -292,34 +304,32 @@ def test_changing_idea_to_calibration_takes_back_what_the_sky_had_written(conn):
     frame_id = _frame(conn, radice, "dark/a.fits")
     oggetto = conn.execute("INSERT INTO objects(created_at) VALUES('ora')").lastrowid
     conn.execute("UPDATE frames SET object_id = ? WHERE id = ?", (oggetto, frame_id))
-    conn.execute(
-        "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, solved_at)"
-        " VALUES(?, 1.0, 2.0, 1.0, 'ora')",
-        (frame_id,),
-    )
+    sky_solved(conn, frame_id, 1.0, 2.0)
     typeless.declare(conn, "D:/Astro/dark", TypeAnswer.CALIBRATION)
     assert typeless_answer.apply_answer(conn, _riga(conn, "D:/Astro/dark")) == [frame_id]
     riga = conn.execute("SELECT object_id, night_id, session_id FROM frames").fetchone()
     assert tuple(riga) == (None, None, None)
-    # anche il cielo misurato: il solver cerca un cielo gia' trovato per lo stesso `OBJECT`
-    # (`solve_store.sister_solution`), e un file di calibrazione non deve suggerire dove puntare
-    assert conn.execute("SELECT COUNT(*) FROM frame_wcs").fetchone()[0] == 0
+    # anche il cielo misurato, nascosto e non cancellato (schema `frame_sky`): un file di
+    # calibrazione non deve suggerire dove puntare alle sorelle (`pipeline/solve.SISTER_POINTING`)
+    assert conn.execute("SELECT COUNT(*) FROM frame_sky").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM pipeline_solutions").fetchone()[0] == 1
 
 
 def test_changing_idea_back_to_sky_gives_the_frames_their_sky_again(conn):
-    """ "Calibrazione" stacca il cielo trovato; tornare a "foto del cielo" deve ridarglielo, o quel
-    frame resterebbe per sempre un light senza cielo, con l'oggetto preso dal nome. Si rimette in
-    fila dal cielo, che rilegge la soluzione dalla sua cache."""
+    """ "Calibrazione" nasconde il cielo trovato; tornare a "foto del cielo" deve ridarglielo, o
+    quel frame resterebbe per sempre un light senza cielo, con l'oggetto preso dal nome. Il cielo
+    torna col segno di attesa (schema `frame_sky`), senza rilanciare il solver."""
     radice = add_folder(conn, "D:/Astro")
     frame_id = _frame(conn, radice, "M51/a.fits", sky="done", normalized=True)
     senza = _frame(conn, radice, "M51/b.fits", normalized=True)  # il cielo non sapeva dire
     for risposta in (TypeAnswer.CALIBRATION, TypeAnswer.LIGHT):
         typeless.declare(conn, "D:/Astro/M51", risposta)
         typeless_answer.apply_answer(conn, _riga(conn, "D:/Astro/M51"))
-    assert ready(conn, "solve") == [frame_id]
-    # quello che il cielo non aveva risolto non si rimanda al solver: la rinuncia non e' in cache,
-    # e rifarla costerebbe fino al tempo massimo per lo stesso esito
-    assert ready(conn, "identify") == [senza]
+    assert [r[0] for r in conn.execute("SELECT frame_id FROM frame_sky")] == [frame_id]
+    # nessuno torna al solver: la rinuncia di prima rifatta costerebbe fino al tempo massimo
+    assert count_pending(conn, StageName.SOLVE) == 0
+    run_normalize(conn)  # the sky back: its focal first (ADR 0016)
+    assert ready(conn, "identify") == sorted([frame_id, senza])
 
 
 def test_a_frame_that_kept_its_sky_is_not_sent_back_to_the_solver(conn):
@@ -330,7 +340,7 @@ def test_a_frame_that_kept_its_sky_is_not_sent_back_to_the_solver(conn):
     _frame(conn, radice, "M51/b.fits")
     typeless.declare(conn, "D:/Astro/M51", TypeAnswer.LIGHT)
     typeless_answer.apply_answer(conn, _riga(conn, "D:/Astro/M51"))
-    assert ready(conn, "solve") == []
+    assert count_pending(conn, StageName.SOLVE) == 0
 
 
 def test_the_answer_is_found_from_the_path_before_a_file_is_read(conn):

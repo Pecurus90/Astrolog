@@ -206,9 +206,9 @@ def test_what_you_declare_about_a_camera_is_what_the_page_shows(archivio):
     assert scritto["pixel_size_um"] == 3.8
 
 
-def test_a_new_pixel_sends_the_frames_without_one_back_to_the_solve(archivio):
+def test_a_new_pixel_sends_the_frames_without_one_back_to_normalize(archivio):
     """I frame che non dicono `XPIXSZ` misurano la focale col pixel della scheda: cambiato, si
-    rifanno dal solve, e la pagina dice quanti (Issue #62). Lo stesso pixel non sposta niente."""
+    rifanno da normalize, e la pagina dice quanti (Issue #62). Lo stesso pixel non sposta niente."""
     id_camera = pezzo(archivio, "camera", "ASI2600MM")["id"]
 
     with mock.patch.object(work, "after", return_value=True) as riparte:
@@ -216,21 +216,21 @@ def test_a_new_pixel_sends_the_frames_without_one_back_to_the_solve(archivio):
         uguale = correggi(archivio, id_camera, pixel_size_um=3.8)
 
     assert cambiato.json()["requeued"] == 2
-    assert riparte.call_args_list[0].args[1] == {"normalize", "solve"}
+    assert riparte.call_args_list[0].args[1] == {"normalize"}
     assert uguale.json()["requeued"] == 0
     conn = connect(archivio.app.state.db_path)
     try:
         attesa = conn.execute(
-            "SELECT COUNT(*) FROM frame_stages WHERE stage = 'solve' AND status = 'pending'"
+            "SELECT COUNT(*) FROM frame_stages WHERE stage = 'normalize' AND status = 'pending'"
         ).fetchone()[0]
     finally:
         conn.close()
     assert attesa == 2
 
 
-def test_a_merge_that_brings_a_pixel_sends_the_frames_back_to_the_solve(archivio):
+def test_a_merge_that_brings_a_pixel_sends_the_frames_back_to_normalize(archivio):
     """Unita a una grafia col pixel scritto da te, la camera tenuta prende quel pixel: i suoi
-    frame senza `XPIXSZ` si rifanno dal solve (visto dal revisore, 12/11)."""
+    frame senza `XPIXSZ` si rifanno da normalize (visto dal revisore, 12/11)."""
     tenuta = pezzo(archivio, "camera", "ASI2600MM")["id"]
     grafia = crea(archivio, kind="camera", name="ASI 2600", pixel_size_um=3.9).json()["id"]
 
@@ -240,10 +240,10 @@ def test_a_merge_that_brings_a_pixel_sends_the_frames_back_to_the_solve(archivio
     assert unita.status_code == 200, unita.text
     assert pezzo(archivio, "camera", "ASI2600MM")["pixel_size_um"] == 3.9
     assert unita.json()["requeued"] == 2
-    assert riparte.call_args_list[0].args[1] == {"normalize", "solve"}
+    assert riparte.call_args_list[0].args[1] == {"normalize"}
 
 
-def test_the_frames_of_the_absorbed_camera_are_solved_again_with_the_kept_pixel(archivio):
+def test_the_frames_of_the_absorbed_camera_measure_again_with_the_kept_pixel(archivio):
     """Unita a una camera dal pixel diverso, i frame della grafia assorbita senza `XPIXSZ`
     rimisurano la focale col pixel della tenuta, anche se quello non cambia (Issue #64)."""
     grafia = pezzo(archivio, "camera", "ASI2600MM")["id"]
@@ -255,7 +255,7 @@ def test_the_frames_of_the_absorbed_camera_are_solved_again_with_the_kept_pixel(
 
     assert unita.status_code == 200, unita.text
     assert unita.json()["requeued"] == 2
-    assert riparte.call_args_list[0].args[1] == {"normalize", "solve"}
+    assert riparte.call_args_list[0].args[1] == {"normalize"}
 
 
 def test_the_same_guard_holds_on_the_correction(archivio):

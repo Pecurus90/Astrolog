@@ -141,7 +141,7 @@ def a_frame_of(conn: sqlite3.Connection, object_id: int) -> dict[str, Any] | Non
     for each would pay N times for one answer."""
     row = conn.execute(
         "SELECT w.ra_deg, w.dec_deg, w.scale_arcsec_px, w.rotation_deg, w.width_deg, w.height_deg"
-        " FROM frame_wcs w JOIN frames f ON f.id = w.frame_id"
+        " FROM frame_sky w JOIN frames f ON f.id = w.frame_id"
         " WHERE f.object_id = ? ORDER BY f.id LIMIT 1",
         (object_id,),
     ).fetchone()

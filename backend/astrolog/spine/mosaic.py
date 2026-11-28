@@ -17,7 +17,7 @@ _SKY = ("ra_deg", "dec_deg", "width_deg", "height_deg", "rotation_deg")
 # In shooting order. Copies are not another frame.
 _FRAMES = f"""
 SELECT f.id, f.frame_hash, f.rig_id, f.panel_id, {", ".join("w." + c for c in _SKY)}
-FROM frames f JOIN frame_wcs w ON w.frame_id = f.id
+FROM frames f JOIN frame_sky w ON w.frame_id = f.id
 WHERE f.id IN (SELECT value FROM json_each(?)) AND f.copy_of IS NULL
 ORDER BY f.date_obs IS NULL, f.date_obs, f.id
 """  # noqa: S608 - constant fragments

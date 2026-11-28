@@ -78,9 +78,8 @@ def edit_instrument(
     now = now_iso()
     with write.writing(conn):
         requeued = instrument_answer.answer(conn, instrument_id, body, now)
-        # a camera's pixel, written or merged, sends frames back to the solve
-        stages = instrument_answer.restart_stages(conn, requeued)
-    return _written(request, instrument_id, requeued, stages)
+    # a camera's pixel, written or merged, sends frames back to `normalize` (ADR 0016)
+    return _written(request, instrument_id, requeued)
 
 
 @router.patch("/gear/rigs/{rig_id}", response_model=GearWritten)

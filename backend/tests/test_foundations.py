@@ -1,6 +1,6 @@
 """Le fondamenta della spina: un'identita' sola e stabile, il grafo negli archi, il
-dichiarato su chiavi che sopravvivono, l'ordine del solver, le date canoniche,
-nessun `running` nel DB. Una regola, un test che si rompe se la regola si rompe."""
+dichiarato su chiavi che sopravvivono, le date canoniche, nessun `running` nel DB. Una regola,
+un test che si rompe se la regola si rompe."""
 
 import sqlite3
 
@@ -11,10 +11,10 @@ from astrolog.api.scan_door import scan_once
 from astrolog.clock import NIGHT_SQL, night_date
 from astrolog.pipeline.changes import open_receipt
 from astrolog.spine import run as run_mod
-from astrolog.spine import scan_store, solve_store, stages
+from astrolog.spine import scan_store, stages
 from astrolog.spine.run import ORDER, queue
 from astrolog.spine.stages import StageName
-from conftest import add_folder, settle, write_light
+from conftest import add_folder, settle, sky_tried, write_light
 
 
 def run(conn, fid):
@@ -43,7 +43,6 @@ def test_scan_uses_the_single_identity(conn, tmp_path):
 
 
 def test_downstream_follows_the_arcs():
-    assert stages.downstream("solve") == ("solve", "identify", "group", "measure")
     assert stages.downstream("normalize") == ("normalize", "identify", "group")
     assert stages.downstream("measure") == ("measure",)
 
@@ -54,11 +53,11 @@ def test_the_queue_is_in_the_order_of_the_chain_whoever_asks(tmp_path):
     Da confermare -- e i tre non dicevano la stessa cosa."""
     db = str(tmp_path / "x.db")
     cartella = {"folder_id": 1, "run_id": 1, "scan": run_mod.Reading(lambda *_: iter(()))}
-    chiesti = [StageName.GROUP, StageName.SCAN, StageName.SOLVE]  # in disordine apposta
-    # `solve` si porta dietro il nome e le notti (lo dice il grafo), e il tutto esce comunque
+    chiesti = [StageName.GROUP, StageName.SCAN, StageName.NORMALIZE]  # in disordine apposta
+    # `normalize` si porta dietro il nome e le notti (lo dice il grafo), e il tutto esce comunque
     # nell'ordine della catena, non in quello in cui e' stato chiesto
     fila = [s for s, _ in queue(db, chiesti, **cartella)]
-    assert fila == ["scan", "solve", "identify", "group"]
+    assert fila == ["scan", "normalize", "identify", "group"]
     assert [s for s, _ in queue(db, ORDER, **cartella)] == list(ORDER)
 
 
@@ -120,26 +119,26 @@ def test_invalidate_reopens_the_stage_and_everything_downstream(conn, tmp_path):
         stages.set_status(conn, 1, s, "done")
     stages.invalidate(conn, [1], "normalize")
     status = {r[0]: r[1] for r in conn.execute("SELECT stage, status FROM frame_stages")}
-    assert status == {"solve": "done", "normalize": "pending", "identify": "pending",
-                      "group": "pending", "measure": "done"}  # fmt: skip
+    assert status == {"normalize": "pending", "identify": "pending", "group": "pending",
+                      "measure": "done"}  # fmt: skip
 
 
 def test_ready_waits_for_the_stages_upstream(conn, tmp_path):
     """Uno stadio vede un frame solo quando quelli da cui dipende hanno finito. L'ordine e'
-    quello di arrivo: chi vuole un ordine suo se lo calcola (lo fa `solve`, ed e' l'unico)."""
+    quello di arrivo: chi vuole un ordine suo se lo calcola."""
     write_light(tmp_path / "b.fits", obj="NGC 7000", date="2024-05-17T22:00:00")
     write_light(tmp_path / "a.fits", obj="M 31", date="2024-05-17T21:00:00")
     run(conn, add_folder(conn, tmp_path))
-    assert stages.ready(conn, "identify") == []  # solve e normalize non sono done
+    assert stages.ready(conn, "identify") == []  # cielo non provato e normalize non done
     for fid in (1, 2):
-        stages.set_status(conn, fid, "solve", "done")
+        sky_tried(conn, fid)
         stages.set_status(conn, fid, "normalize", "done")
     assert stages.ready(conn, "identify") == [1, 2]
 
 
 def test_running_does_not_exist_in_the_db(conn, tmp_path):
     with pytest.raises(ValueError):
-        stages.set_status(conn, 1, "solve", "running")
+        stages.set_status(conn, 1, "normalize", "running")
     assert "running" not in stages.StageStatus
     conn.execute(
         "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
@@ -148,7 +147,7 @@ def test_running_does_not_exist_in_the_db(conn, tmp_path):
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(
             "INSERT INTO frame_stages(frame_id, stage, status, updated_at)"
-            " VALUES(1, 'solve', 'running', 'now')"
+            " VALUES(1, 'normalize', 'running', 'now')"
         )
     fid = add_folder(conn, tmp_path)
     run_id = open_receipt(conn, fid, "now")  # una corsa aperta: status NULL
@@ -204,49 +203,11 @@ def test_scan_writes_canonical_dates(conn, tmp_path):
     assert row["date_obs"] == "2024-05-17T21:00:00.123"
 
 
-def test_the_solver_groups_by_night_not_by_calendar_day(conn, tmp_path):
-    """Il solver risolve prima un frame per sessione, e la sessione tiene insieme la sera e il
-    mattino dopo: le 22:00 del 17 e le 02:00 del 18 sono la stessa notte.
-
-    La regola stava scritta in una colonna su ogni frame; adesso e' nella query di chi la usa,
-    che e' l'unico. Il taglio e' a mezzogiorno UTC: qui si mette in fila, non si contano ore --
-    la notte vera, col fuso del sito, la fa `group`."""
-    write_light(tmp_path / "sera.fits", obj="M 31", date="2024-05-17T22:00:00")
-    write_light(tmp_path / "mattino.fits", obj="M 31", date="2024-05-18T02:00:00")
-    write_light(tmp_path / "altra.fits", obj="M 31", date="2024-05-19T22:00:00")
-    # e un altro oggetto la STESSA notte: la sessione e' oggetto piu' notte, non solo notte
-    write_light(tmp_path / "vicino.fits", obj="M 42", date="2024-05-17T23:00:00")
-    run(conn, add_folder(conn, tmp_path))
-    tutte = [r[0] for r in conn.execute("SELECT id FROM frames")]
-    assert len(solve_store.first_per_order_key(conn, tutte)) == 3, (
-        "due notti su M 31 piu' una su M 42: sera e mattino sono la stessa"
-    )
-
-
-def test_the_solver_keeps_two_rigs_of_the_same_night_apart(conn, tmp_path):
-    """Stesso oggetto, stessa notte, ma due ottiche o due camere: sono cieli diversi (campo e
-    scala diversi), e il solver ne deve risolvere uno per ciascuno. Se la chiave perdesse
-    l'ottica -- o la camera -- questi frame finirebbero in un gruppo solo e tre quarti
-    dell'archivio resterebbe senza cielo dopo il primo giro."""
-    stesso = {"obj": "M 31", "date": "2024-05-17T22:00:00"}
-    write_light(tmp_path / "a.fits", TELESCOP="Askar 103Apo", INSTRUME="ATR2600M", **stesso)
-    write_light(tmp_path / "b.fits", TELESCOP="Askar 103Apo", INSTRUME="ATR2600M", **stesso)
-    write_light(tmp_path / "c.fits", TELESCOP="RC 8", INSTRUME="ATR2600M", **stesso)  # altra ottica
-    write_light(
-        tmp_path / "d.fits", TELESCOP="Askar 103Apo", INSTRUME="ASI533MC", **stesso
-    )  # altra camera
-    run(conn, add_folder(conn, tmp_path))
-    tutte = [r[0] for r in conn.execute("SELECT id FROM frames")]
-    assert len(solve_store.first_per_order_key(conn, tutte)) == 3, (
-        "a e b sono lo stesso setup; c cambia l'ottica e d la camera"
-    )
-
-
 def test_the_night_in_sql_says_the_same_as_the_one_in_python(conn, tmp_path):
-    """La notte della posa la scrive `scan` con `clock.night_date`, e la leggono in SQL
-    `solve_store.SOLVE_ORDER_KEY` e `clock.NIGHT_SQL`, dentro una `GROUP BY`. Questo test le tiene
-    incollate: le chiavi non si ricopiano, si chiedono al modulo, e la notte che ne esce deve essere
-    quella di Python (qui senza sito, cioe' in UTC)."""
+    """La notte della posa la scrive `scan` con `clock.night_date`, e la legge in SQL
+    `clock.NIGHT_SQL`, dentro una `GROUP BY`. Questo test le tiene incollate: la chiave non si
+    ricopia, si chiede al modulo, e la notte che ne esce deve essere quella di Python (qui senza
+    sito, cioe' in UTC)."""
     istanti = [
         "2024-05-17T11:59:00",  # appena prima di mezzogiorno: e' ancora la notte di ieri
         "2024-05-17T12:00:00",  # mezzogiorno preciso: comincia la notte nuova
@@ -258,10 +219,8 @@ def test_the_night_in_sql_says_the_same_as_the_one_in_python(conn, tmp_path):
         write_light(tmp_path / f"{n}.fits", obj="M 31", date=quando)
     run(conn, add_folder(conn, tmp_path))
     righe = conn.execute(
-        f"SELECT date_obs, {solve_store.SOLVE_ORDER_KEY}, {NIGHT_SQL}"  # noqa: S608 - costanti dei moduli
-        " FROM frames f"
+        f"SELECT date_obs, {NIGHT_SQL} FROM frames f"  # noqa: S608 - costante del modulo
     ).fetchall()
     assert len(righe) == len(istanti)
-    for date_obs, chiave, notte in righe:
-        assert chiave.split("|")[1] == night_date(date_obs), date_obs
+    for date_obs, notte in righe:
         assert notte == night_date(date_obs), date_obs

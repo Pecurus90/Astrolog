@@ -206,7 +206,7 @@ def test_normalize_reopens_downstream_when_it_changes_something(conn, tmp_path):
         " VALUES('filter', 'l', 'Chroma L', 'ora')"
     )
     stages.invalidate(conn, [fid], "normalize")  # e' cio' che fa la risposta dell'utente
-    for stage in ("solve", "identify", "group"):
+    for stage in ("measure", "identify", "group"):
         # dopo l'invalidazione, e non prima: cosi' solo normalize puo' riaprirli, e il test
         # diventa rosso se lo stadio smette di chiamare `invalidate`
         stages.set_status(conn, fid, stage, "done")
@@ -215,7 +215,7 @@ def test_normalize_reopens_downstream_when_it_changes_something(conn, tmp_path):
         r["stage"]: r["status"] for r in rows(conn, "SELECT stage, status FROM frame_stages")
     }
     assert statuses["identify"] == "pending" and statuses["group"] == "pending"
-    assert statuses["solve"] == "done"  # solve non dipende da normalize: non si tocca
+    assert statuses["measure"] == "done"  # measure non dipende da normalize: non si tocca
 
 
 def test_normalize_stop_leaves_a_coherent_prefix(conn, tmp_path):

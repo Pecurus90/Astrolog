@@ -26,7 +26,8 @@ from astrolog.api.app import create_app
 from astrolog.spine import declarations as decl
 from astrolog.spine import stages, unnamed
 from astrolog.spine.identify import identify_frames
-from conftest import db, populate, review, unnamed_cards, write_fits
+from astrolog.spine.normalize import normalize_frames
+from conftest import db, populate, review, sky_solved, unnamed_cards, write_fits
 
 ROSETTA, M81 = "2024-03-12_Rosetta/LIGHT", "2024-04-01_M81"
 
@@ -115,15 +116,12 @@ def _frames_nel_gruppo(client, sotto):
 
 
 def _col_cielo(client, sotto, nome, ra, dec):
-    """Da' a quel frame un cielo misurato a (ra, dec) e lo rifa' da `identify`. Torna il suo id."""
+    """Da' a quel frame un cielo misurato a (ra, dec) e lo rifa' da `normalize`, dove la
+    soluzione lo rimanda (schema `asks_type_sky_in`), fino a `identify`. Torna il suo id."""
     with db(client) as conn:
         frame_id = _frame(conn, sotto, nome)
-        conn.execute(
-            "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, rotation_deg,"
-            " width_deg, height_deg, solved_at) VALUES(?, ?, ?, 3.7, 0, 1.0, 0.7, '2026-09-15')",
-            (frame_id, ra, dec),
-        )
-        stages.invalidate(conn, [frame_id], "identify")
+        sky_solved(conn, frame_id, ra, dec, scale=3.7)
+        list(normalize_frames(conn))
         list(identify_frames(conn))
     return frame_id
 
@@ -163,11 +161,7 @@ def test_the_rule_holds_for_the_poses_that_arrive_later(archivio, tmp_path):
     _posa(tmp_path / "lib" / ROSETTA / "r_dopo.fits", 30)
     _posa(tmp_path / "lib" / ROSETTA / "col_nome.fits", 31, OBJECT="Caldwell 49")
     with db(archivio) as conn:
-        porta.fill(conn, 1, porta.Upto.NORMALIZED)
-        for (frame_id,) in conn.execute("SELECT frame_id FROM frame_stages WHERE stage = 'solve'"
-                                        " AND status = 'pending'").fetchall():  # fmt: skip
-            stages.set_status(conn, frame_id, "solve", "failed", reason="no_solution")
-        list(identify_frames(conn))
+        porta.fill(conn, 1, porta.Upto.IDENTIFIED)  # il solver non gira: nessuna soluzione
         (col_nome,) = conn.execute(
             "SELECT n.name FROM frames f JOIN object_names n ON n.object_id = f.object_id"
             " AND n.is_primary = 1 WHERE f.id = ?",

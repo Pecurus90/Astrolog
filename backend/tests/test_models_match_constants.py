@@ -12,7 +12,7 @@ from typing import get_args
 
 import pytest
 
-from astrolog import astap, levels, net, place
+from astrolog import astap, levels, net, place, solver
 from astrolog.api import archive as api_archive
 from astrolog.api import (
     instrument_answer,
@@ -29,6 +29,7 @@ from astrolog.db import config
 from astrolog.db.connect import SCHEMA_PATH
 from astrolog.ephemeris import moon, planets, sun
 from astrolog.fits.frame_type import FrameType
+from astrolog.pipeline import solve as pipeline_solve
 from astrolog.pipeline.changes import open_receipt
 from astrolog.spine import (
     archive,
@@ -44,7 +45,6 @@ from astrolog.spine import (
     scan_history,
     scan_store,
     signature,
-    solve,
     stages,
     typeless,
 )
@@ -110,7 +110,11 @@ def test_the_stage_words_and_the_rewrite_marks_are_the_ones_the_schema_allows():
         return set(re.findall(r"'([a-z_]+)'", next(r for r in schema.splitlines() if riga in r)))
 
     assert check("stage      TEXT NOT NULL CHECK") == set(stages.STAGES)
-    assert set(stages.StageName) - set(stages.STAGES) == {stages.StageName.SCAN}
+    # scan legge cartelle, solve e' della pipeline (`pipeline_solutions`): nessuna riga per frame
+    assert set(stages.StageName) - set(stages.STAGES) == {
+        stages.StageName.SCAN,
+        stages.StageName.SOLVE,
+    }
     assert check("status     TEXT NOT NULL CHECK (status IN ('pending'") == set(stages.StageStatus)
     assert check("rewrite_mark   TEXT CHECK") == set(rewrite.RewriteMark)
     assert set(rewrite.MARK_WEIGHT) == {None, *rewrite.RewriteMark}
@@ -286,12 +290,12 @@ def test_the_word_for_the_missing_solver_is_one_word():
     """Il codice con cui la spina dice "il solver non si trova" e quello che l'API dichiara
     sono **la stessa parola**: cambiarne una sola farebbe mandare a schermo un valore fuori dal
     tipo dichiarato, e il primo avvio smetterebbe di aggiungere il suo passo in silenzio."""
-    assert solve.NO_SOLVER in get_args(models_site.Missing)
+    assert solver.NO_SOLVER in get_args(models_site.Missing)
     # E la parola per "ASTAP c'e' ma il suo catalogo no", che vive in tre punti: il motivo di una
     # frame fallito, cio' che ferma la corsa, e la riga di `missing`. Una sola casa per tutte e tre.
-    assert solve.NO_STAR_DATABASE in get_args(models_site.Missing)
-    assert solve.NO_STAR_DATABASE in set(astap.Reason)
-    assert solve.ABORTS_THE_RUN == (solve.NO_STAR_DATABASE,)
+    assert solver.NO_STAR_DATABASE in get_args(models_site.Missing)
+    assert solver.NO_STAR_DATABASE in set(astap.Reason)
+    assert solver.NO_STAR_DATABASE in pipeline_solve.STOPS
 
 
 def test_the_words_group_uses_are_the_words_the_api_shows():

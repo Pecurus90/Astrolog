@@ -18,9 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from astrolog.clock import night_date
 from astrolog.db import idlist
-from astrolog.spine import gear, group_store, identify_store, solve_store
+from astrolog.spine import gear, group_store, identify_store
 
 # Il tetto imposto, e abbastanza id da passarlo due volte.
 TETTO = 999
@@ -59,8 +58,6 @@ def test_past_the_ceiling_sqlite_refuses_the_query(conn):
     [
         pytest.param(lambda c: identify_store.detach(c, TANTI), id="identify.detach"),
         pytest.param(lambda c: group_store.detach(c, TANTI), id="group.detach"),
-        pytest.param(lambda c: solve_store.first_per_order_key(c, TANTI), id="solve.primo"),
-        pytest.param(lambda c: solve_store.newest_first(c, TANTI), id="solve.piu_recenti"),
         pytest.param(lambda c: gear._detach_rigs(c, TANTI), id="gear.setup"),
     ],
 )
@@ -68,21 +65,6 @@ def test_ids_past_the_ceiling_do_not_break_the_query(conn, chiamata):
     """Le query che portavano un segnaposto per riga. Col doppio del tetto devono passare:
     con un segnaposto per id, tutte direbbero `too many SQL variables`."""
     chiamata(conn)
-
-
-def test_the_list_keeps_group_by_and_order_by_honest(conn):
-    """Perche' una tabella temporanea e non lotti da trentamila.
-
-    Coi lotti queste due query **cambierebbero senso**: il `GROUP BY` tornerebbe il primo di
-    ogni gruppo *per lotto* invece che sul totale, e l'`ORDER BY` ordinerebbe dentro il lotto."""
-    for i, data in enumerate(("2024-05-03T21:00:00", "2024-05-03T22:00:00", None), start=1):
-        conn.execute(
-            "INSERT INTO frames(id, frame_hash, image_type, object_raw, date_obs, local_night,"
-            " header_json, created_at) VALUES(?, ?, 'light', 'M 31', ?, ?, '[]', 'now')",
-            (i, f"h{i}", data, night_date(data)),
-        )
-    assert solve_store.newest_first(conn, [1, 2, 3]) == [2, 1, 3]
-    assert solve_store.first_per_order_key(conn, [1, 2, 3]) == [1, 3]
 
 
 def test_the_list_behaves_like_the_placeholders_it_replaces(conn):

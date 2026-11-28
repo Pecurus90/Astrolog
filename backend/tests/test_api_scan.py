@@ -100,8 +100,9 @@ def test_the_scan_says_the_folder_it_reads(app):
 
 
 def test_a_scan_feeds_the_new_pipeline_behind_the_scenes(app, db_path, monkeypatch):
-    """Dopo la lettura la pipeline nuova legge la stessa cartella sul suo thread: intanto l'app e'
-    libera (Avvia, una seconda scansione accettata), e senza ASTAP (il recinto) non rompe niente."""
+    """Dopo la lettura la pipeline nuova legge la stessa cartella sul suo thread: intanto la pagina
+    mostra il suo solve (Ferma), una seconda scansione e' accettata, e senza ASTAP (il recinto)
+    non rompe niente."""
     import astrolog.pipeline.run as run_module
 
     monkeypatch.setattr(scan_api, "_feed_behind", _FEED_BEHIND)
@@ -122,7 +123,8 @@ def test_a_scan_feeds_the_new_pipeline_behind_the_scenes(app, db_path, monkeypat
     client.app.state.behind.join(20.0)
     with connect(db_path) as conn:
         files = conn.execute("SELECT count(*) FROM pipeline_files").fetchone()[0]
-    assert during["action"] == "start" and again.status_code == 202, again.text
+    assert during["action"] == "stop" and during["worker"]["stage"] == "solve", during
+    assert again.status_code == 202, again.text
     assert files == 5
 
 

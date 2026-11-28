@@ -188,8 +188,8 @@ def _stages_touched(body: ReviewApply) -> set[StageName]:
     if body.gear:
         wanted.add(StageName.NORMALIZE)  # they change the filter or the rig of their frames
     if body.typeless:
-        # the SKY of those frames is requeued: name and night follow from the stage graph
-        wanted.add(StageName.SOLVE)
+        # their sky is back or hidden (`frame_sky`): its focal, name and night follow the graph
+        wanted.add(StageName.NORMALIZE)
     if body.undated:
         wanted.add(StageName.GROUP)  # only the night changes
     if body.objects:

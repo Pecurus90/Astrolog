@@ -931,3 +931,39 @@ test_the_fingerprint_is_the_same_with_the_block_read_with_the_header - passo 40.
 test_the_header_of_the_pixel_page_joins_without_its_notes - passo 40.4 C4b: provava fits/header_read, uscito; la pagina compressa: test_pipeline_scanner
 test_the_header_reader_finds_the_block_astropy_finds_where_it_opens_the_file - passo 40.4 C4b: provava fits/header_read, uscito
 test_the_header_reader_stops_at_the_first_page_with_pixels - passo 40.4 C4b: provava fits/header_read, uscito; la nuova legge primario e pagina compressa (test_pipeline_scanner)
+test_a_cached_sky_launches_nothing_at_all - passo 40.5: lo stadio solve vecchio esce, niente cache fuori dal DB; una posa risolta non si rilancia: test_a_solved_shot_is_not_launched_again
+test_a_cached_sky_on_a_disc_unplugged_after_the_scan_launches_nothing - passo 40.5: lo stadio solve vecchio esce, niente cache; un file sparito non si lancia: test_a_gone_file_is_not_launched
+test_a_cached_sky_on_an_unplugged_disc_launches_nothing - passo 40.5: lo stadio solve vecchio esce, niente cache; un file sparito non si lancia: test_a_gone_file_is_not_launched
+test_a_crooked_result_from_yesterday_is_thrown_away_before_astap_runs - passo 40.5: lo stadio solve vecchio esce; sostituito da test_a_crash_never_reads_an_earlier_result_as_its_own
+test_a_disc_unplugged_after_the_scan_waits_for_it - passo 40.5: lo stadio solve vecchio esce; la pipeline salta i file spariti: test_a_gone_file_is_not_launched
+test_a_failure_is_not_cached - passo 40.5: lo stadio solve vecchio esce, niente cache; gli esiti: test_a_failure_is_saved_with_its_reason
+test_a_file_astap_cannot_read_is_a_failure_not_a_wait - passo 40.5: lo stadio solve vecchio esce; regola nuova (ADR 0036 D5): test_a_file_astap_cannot_read_is_tried_again
+test_a_frame_that_explodes_does_not_stop_the_others - passo 40.5: lo stadio solve vecchio esce; sostituito da test_a_launch_that_breaks_kills_the_others_before_it_is_raised
+test_a_frame_whose_disc_is_unplugged_waits_for_it - passo 40.5: lo stadio solve vecchio esce; sostituito da test_a_gone_file_is_not_launched
+test_a_frame_without_a_pointing_hint_inherits_it_from_its_sister - passo 40.5: lo stadio solve vecchio esce; sostituito da test_a_shot_without_a_pointing_starts_from_its_solved_sister
+test_a_merge_that_brings_a_pixel_sends_the_frames_back_to_the_solve - passo 40.5: lo stadio solve vecchio esce; rinominato test_a_merge_that_brings_a_pixel_sends_the_frames_back_to_normalize
+test_a_missing_star_database_stops_the_run_and_says_so - passo 40.5: lo stadio solve vecchio esce; sostituito da test_no_catalogue_stops_the_pass_and_writes_nothing
+test_a_new_pixel_sends_the_frames_without_one_back_to_the_solve - passo 40.5: lo stadio solve vecchio esce; rinominato test_a_new_pixel_sends_the_frames_without_one_back_to_normalize
+test_a_sky_without_a_rectangle_is_still_a_sky - passo 40.5: lo stadio solve vecchio esce; sostituito da test_without_the_frame_size_there_is_no_field_nor_corners
+test_astap_without_its_star_database_is_not_a_dead_end - passo 40.5: lo stadio solve vecchio esce; sostituito da test_no_catalogue_stops_the_pass_and_writes_nothing
+test_solve_cache_by_hash - passo 40.5: lo stadio solve vecchio esce, niente cache fuori dal DB (principio 3)
+test_solve_failure_is_a_reason - passo 40.5: lo stadio solve vecchio esce; sostituito da test_a_failure_is_saved_with_its_reason
+test_solve_field_from_the_header - passo 40.5: lo stadio solve vecchio esce; resta in test_astap.py col suo nome
+test_solve_never_writes_fits - passo 40.5: lo stadio solve vecchio esce; sostituito da test_the_result_lands_in_a_fresh_folder_never_beside_the_frame
+test_solve_order_one_per_group - passo 40.5: lo stadio solve vecchio esce, l'ordine per sessione non c'e' piu': prima le pose con indizio e campo
+test_stopping_leaves_a_coherent_prefix - passo 40.5: lo stadio solve vecchio esce; sostituito da test_a_stop_writes_nothing_more_and_launches_nothing_more
+test_the_cache_key_is_the_fingerprint_not_the_row_number - passo 40.5: lo stadio solve vecchio esce, niente cache fuori dal DB
+test_the_exceptions_are_two_and_declared - passo 40.5: lo stadio solve vecchio esce; rinominato test_the_exception_is_one_and_declared
+test_the_field_is_not_doubled_by_the_binning - passo 40.5: lo stadio solve vecchio esce; il campo viene dal WCS (pipeline/footprint.py), non da XPIXSZ
+test_the_first_frame_of_a_session_without_a_hint_searches_blind - passo 40.5: lo stadio solve vecchio esce; sostituito da test_without_a_pointing_the_search_is_blind
+test_the_frames_of_the_absorbed_camera_are_solved_again_with_the_kept_pixel - passo 40.5: lo stadio solve vecchio esce; rinominato test_the_frames_of_the_absorbed_camera_measure_again_with_the_kept_pixel
+test_the_list_keeps_group_by_and_order_by_honest - passo 40.5: lo stadio solve vecchio esce; provava solve_store.first_per_order_key, uscito
+test_the_lost_sky_is_looked_up_from_the_list - passo 40.5: lo stadio solve vecchio esce; lost_sky uscito: il cielo si nasconde (frame_sky), test_a_calibration_answer_hides_the_sky_and_a_light_answer_shows_it_again
+test_the_measured_sky_is_what_gets_saved - passo 40.5: lo stadio solve vecchio esce; sostituito da test_a_light_gets_the_sky_astap_found
+test_the_second_pass_takes_the_most_recent_first - passo 40.5: lo stadio solve vecchio esce, l'ordine per sessione non c'e' piu'
+test_the_sister_must_be_of_the_same_object - passo 40.5: lo stadio solve vecchio esce; sostituito da test_a_pointing_is_inherited_only_from_the_same_object
+test_the_solver_groups_by_night_not_by_calendar_day - passo 40.5: lo stadio solve vecchio esce; provava solve_store.SOLVE_ORDER_KEY, uscito
+test_the_solver_keeps_two_rigs_of_the_same_night_apart - passo 40.5: lo stadio solve vecchio esce; provava solve_store.SOLVE_ORDER_KEY, uscito
+test_without_astap_nothing_is_prepared_for_a_launch_that_will_not_happen - passo 40.5: lo stadio solve vecchio esce; sostituito da test_without_astap_nothing_is_launched_and_nothing_written
+test_without_astap_the_cache_still_answers - passo 40.5: lo stadio solve vecchio esce, niente cache fuori dal DB
+test_without_astap_the_frames_wait_instead_of_burning - passo 40.5: lo stadio solve vecchio esce; sostituito da test_without_astap_nothing_is_launched_and_nothing_written

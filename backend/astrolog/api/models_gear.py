@@ -297,8 +297,8 @@ class RigOnPage(BaseModel):
     bar_pct: float | None = BAR
     scale_arcsec_px: float | None = Field(
         description="Measured on the solved frames, median: null until the solver has solved "
-        "one. Named as in the schema (`frame_wcs`), which is where they come from. The same "
-        "holds for `width_deg` and `height_deg`."
+        "one. Named as in the schema (`pipeline_solutions`), which is where they come from. The "
+        "same holds for `width_deg` and `height_deg`."
     )
     width_deg: float | None
     height_deg: float | None

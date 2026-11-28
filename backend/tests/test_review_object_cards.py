@@ -17,9 +17,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
-from astrolog.spine import stages, unnamed
+from astrolog.spine import unnamed
 from astrolog.spine.identify import identify_frames
-from conftest import apply, by_name, db, populate, review, settled, write_fits
+from astrolog.spine.normalize import normalize_frames
+from conftest import apply, by_name, db, populate, review, settled, sky_solved, write_fits
 
 ROSETTA, M81 = "2024-03-12_Rosetta/LIGHT", "2024-04-01_M81"
 PUNTA = {ROSETTA: (98.0, 4.9), M81: (149.0, 69.0)}
@@ -75,15 +76,12 @@ def _gruppo(client, sotto):
 
 
 def _col_cielo(client, sotto, nome, ra, dec):
-    """Il cielo misurato a (ra, dec) per quel frame, e `identify` rifatto."""
+    """Il cielo misurato a (ra, dec) per quel frame, e rifatto da `normalize`, dove la soluzione
+    lo rimanda (schema `asks_type_sky_in`), fino a `identify`."""
     with db(client) as conn:
         frame_id = _frame(conn, sotto, nome)
-        conn.execute(
-            "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, rotation_deg,"
-            " width_deg, height_deg, solved_at) VALUES(?, ?, ?, 3.7, 0, 1.0, 0.7, '2026-09-15')",
-            (frame_id, ra, dec),
-        )
-        stages.invalidate(conn, [frame_id], "identify")
+        sky_solved(conn, frame_id, ra, dec, scale=3.7)
+        list(normalize_frames(conn))
         list(identify_frames(conn))
     return frame_id
 

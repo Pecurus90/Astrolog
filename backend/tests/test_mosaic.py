@@ -18,6 +18,7 @@ from astrolog.spine import declarations as decl
 from astrolog.spine import mosaic
 from astrolog.spine import mosaic_proposals as proposte
 from astrolog.spine import objects as obj
+from conftest import sky_solved
 
 # L'impronta di un frame e' il suo CONTENUTO, e due righe non possono condividerla.
 _progressivo = itertools.count(1)
@@ -61,11 +62,7 @@ def posa(
         (f"h{next(_progressivo)}", quando, oggetto, setup, copia, tempo, now_iso()),
     ).lastrowid
     if cielo is not None:
-        conn.execute(
-            "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, width_deg,"
-            " height_deg, rotation_deg, solved_at) VALUES(?, ?, ?, 2.0, ?, ?, 0.0, 'now')",
-            (frame_id, *cielo, *campo),
-        )
+        sky_solved(conn, frame_id, *cielo, scale=2.0, width=campo[0], height=campo[1])
     mosaic.place(conn, [frame_id])
     return frame_id
 
@@ -108,11 +105,7 @@ def test_panels_without_the_rotation_still_make_a_mosaic(archivio):
     prepara(archivio)
     for cielo in (A, B):
         frame_id = posa(archivio, None)
-        archivio.execute(
-            "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, width_deg,"
-            " height_deg, rotation_deg, solved_at) VALUES(?, ?, ?, 2.0, 0.6, 0.4, NULL, 'now')",
-            (frame_id, *cielo),
-        )
+        sky_solved(archivio, frame_id, *cielo, scale=2.0, rotation=None, width=0.6, height=0.4)
         mosaic.place(archivio, [frame_id])
     assert chiavi(proposti(archivio)) == [("IC 401", 2, 2)]
 

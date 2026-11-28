@@ -118,7 +118,7 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
 ### La rotazione
 
 - Angolo **dal Nord verso Est**, antiorario: ASCOM («angle from North... counterclockwise»), ASTAP
-  («rotate east from north»), `frame_wcs.rotation_deg` (CROTA2). Est a sinistra.
+  («rotate east from north»), `pipeline_solutions.rotation_deg` (CROTA2). Est a sinistra.
 - **0-180°** (Marco): girato di 180° il rettangolo copre lo stesso cielo («Solutions for CROTA2 come
   in pairs separated by 180°», Calabretta & Greisen 2002, §6.2); N.I.N.A. col rotatore pieno
   sceglie fra angolo e angolo + 180 (`CenterAndRotate.cs`). Sensore quadrato 0-90° (N.I.N.A.).

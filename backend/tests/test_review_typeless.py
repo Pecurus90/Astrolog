@@ -19,8 +19,9 @@ from astrolog.spine import typeless, typeless_answer, typeless_folders
 from astrolog.spine.declarations import TypeAnswer
 from astrolog.spine.frame_folder import folder_key
 from astrolog.spine.identify import identify_frames
-from astrolog.spine.stages import WAITING_SQL, invalidate, set_status
-from conftest import apply, db, populate, review, sky_solved, unnamed_cards, write_fits
+from astrolog.spine.normalize import normalize_frames
+from astrolog.spine.stages import WAITING_SQL, invalidate
+from conftest import apply, db, populate, review, sky_solved, sky_tried, unnamed_cards, write_fits
 
 DARK, M51, FOTO = "2026-03-14/dark", "2026-03-14/M51", "2026-03-14/foto"
 
@@ -199,8 +200,10 @@ def _cielo(client, sotto, stato, motivo=None):
             if stato == "done":
                 sky_solved(conn, frame_id)
             else:
-                set_status(conn, frame_id, "solve", stato, reason=motivo)
+                conn.execute("DELETE FROM pipeline_solutions WHERE frame_id = ?", (frame_id,))
+                sky_tried(conn, frame_id, motivo)
         typeless_folders.write(conn)  # come a fine cielo
+        list(normalize_frames(conn))  # la soluzione lo rimanda qui (schema `asks_type_sky_in`)
         list(identify_frames(conn))
         conn.commit()
 
@@ -313,7 +316,7 @@ def test_a_frame_moved_back_out_of_calibration_goes_back_to_the_sky(pagina, tmp_
     _rileggi(pagina, "tutte")
     (tmp_path / "lib" / DARK / "a_0.fits").replace(tmp_path / "lib" / M51 / "a_0.fits")
     _rileggi(pagina, "tutte")
-    assert _stato_del_cielo(pagina, "a_0.fits") == "pending"
+    assert _cielo_visto(pagina, "a_0.fits")
 
 
 def test_a_frame_moved_from_calibration_into_a_photo_folder_goes_back_to_the_sky(pagina, tmp_path):
@@ -329,7 +332,7 @@ def test_a_frame_moved_from_calibration_into_a_photo_folder_goes_back_to_the_sky
     (tmp_path / "lib" / FOTO).mkdir()
     (tmp_path / "lib" / DARK / "a_0.fits").replace(tmp_path / "lib" / FOTO / "a_0.fits")
     _rileggi(pagina, "tutte")
-    assert _stato_del_cielo(pagina, "a_0.fits") == "pending"
+    assert _cielo_visto(pagina, "a_0.fits")
 
 
 @pytest.mark.parametrize("come", ["file sparito", "cartella tolta"])
@@ -353,7 +356,7 @@ def test_a_detached_frame_left_without_a_live_folder_keeps_waiting(pagina, tmp_p
         pagina.app.state.worker.join(20.0)
     assert _aspetta(pagina, "a_0.fits")
     assert _attaccato(pagina, "a_0.fits") == (None, None, None)
-    assert _stato_del_cielo(pagina, "a_0.fits") == "done"
+    assert not _cielo_visto(pagina, "a_0.fits")
 
 
 def test_a_copy_in_a_folder_called_calibration_keeps_the_hours_of_the_original(pagina, tmp_path):
@@ -420,7 +423,7 @@ def test_a_frame_the_sky_recognised_moved_into_calibration_waits_without_its_hou
     _rileggi(pagina, "tutte")
     assert _aspetta(pagina, "a_0.fits")
     assert _attaccato(pagina, "a_0.fits") == (None, None, None)
-    assert _stato_del_cielo(pagina, "a_0.fits") == "done"
+    assert not _cielo_visto(pagina, "a_0.fits")
 
 
 def test_a_file_that_is_gone_keeps_its_hours(pagina, tmp_path):
@@ -458,21 +461,24 @@ def _rimetti_la_prima(pagina, tmp_path):
     pagina.app.state.worker.join(20.0)
 
 
-def _stato_del_cielo(client, nome):
+def _cielo_visto(client, nome):
+    """Se la spina vede il cielo del frame (schema `frame_sky`): la calibrazione lo nasconde, la
+    foto lo rimette, e la soluzione resta scritta."""
     with db(client) as conn:
-        return conn.execute(
-            "SELECT s.status FROM frame_stages s JOIN pipeline_files p ON p.frame_id = s.frame_id"
-            " WHERE p.rel_path LIKE ? AND s.stage = 'solve'",
+        visto = conn.execute(
+            "SELECT EXISTS (SELECT 1 FROM frame_sky s JOIN pipeline_files p"
+            " ON p.frame_id = s.frame_id WHERE p.rel_path LIKE ?)",
             (f"%{nome}",),
         ).fetchone()[0]
+    return visto == 1
 
 
 def test_putting_back_a_folder_sends_a_frame_that_lost_its_sky_back_to_the_sky(
     pagina, tmp_path, monkeypatch
 ):
     """Ritirata la prima cartella, il frame risolto dal cielo e' della sua copia in una cartella
-    detta di calibrazione, e perde il cielo; rimessa la prima, la cartella non lo ferma piu' e
-    torna in fila dal cielo -- e la corsa che parte deve cominciare da li', o nessuno lo
+    detta di calibrazione, e il cielo gli si nasconde; rimessa la prima, la cartella non lo ferma
+    piu' e il cielo torna -- e la corsa che parte deve riprenderlo da `identify`, o nessuno lo
     riprenderebbe."""
     _risolto_dal_cielo(pagina)
     altra = tmp_path / "lib2"
@@ -493,8 +499,8 @@ def test_putting_back_a_folder_sends_a_frame_that_lost_its_sky_back_to_the_sky(
     chiesti = []
     monkeypatch.setattr(work, "after", lambda state, stadi: chiesti.append(stadi))
     _rimetti_la_prima(pagina, tmp_path)
-    assert _stato_del_cielo(pagina, "a_0.fits") == "pending"
-    assert ["solve"] in chiesti
+    assert _cielo_visto(pagina, "a_0.fits")
+    assert ["identify"] in chiesti
 
 
 def test_retiring_a_folder_moves_a_frame_that_is_also_elsewhere(pagina, tmp_path):

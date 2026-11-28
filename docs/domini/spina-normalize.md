@@ -131,11 +131,12 @@ chiede Da confermare**, nella scheda della firma: la risposta da' l'ottica a ogn
 firma che non la nomina, anche ai prossimi (Issue #23). Setup = (ottica, camera) a una focale:
 focali entro il **+-5 %** raggruppate per camera su tutto l'archivio, un setup per gruppo, e un
 frame fuori posto torna nel giro (ogni ordine, stessi setup); il binning no, un riduttore si'. **La
-focale e' quella misurata dal cielo** dove c'e' (ADR 0016): dopo una soluzione, pixel (`XPIXSZ`, o
-quello della scheda per il binning, mai quello ricavato dal cielo) diviso la scala, al millimetro,
-in `frame_wcs.focal_mm`; senza, `FOCALLEN`. Il setup nasce dall'header prima del cielo, e il
-solver rimanda a `normalize` il frame la cui misura non e' la focale del setup, rifatto nello
-stesso giro prima del `done` di `solve` (`run.queue`)
+focale e' quella misurata dal cielo** dove c'e' (ADR 0016): dopo una soluzione, pixel diviso la scala, al
+millimetro -- `pipeline_solutions.measured_focal_mm` col pixel della scheda (`XPIXSZ`), altrimenti la
+scala risolta col pixel della camera del setup per il binning (`normalize_store._FOCAL`), mai quello
+ricavato dal cielo; senza, `FOCALLEN`. Il setup nasce dall'header prima del cielo; un cielo scritto
+rimanda il frame a `normalize` (trigger dello schema), rifatto dopo il giro della pipeline
+(`run.after_the_sky`), e un frame messo ora su un setup che non e' alla sua focale fa un secondo giro
 (`test_a_reducer_the_header_does_not_say_moves_the_frames_to_the_true_focal`,
 `test_the_frames_the_sky_sends_back_are_redone_in_the_same_run`,
 `test_a_measure_within_the_tolerance_keeps_the_rig_and_redoes_nothing`,

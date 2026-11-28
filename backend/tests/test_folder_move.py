@@ -18,8 +18,7 @@ from astrolog.fits.walk import walk_dir
 from astrolog.pipeline import recognise
 from astrolog.spine import typeless, typeless_folders
 from astrolog.spine.declarations import TypeAnswer
-from astrolog.spine.stages import set_status
-from conftest import add_folder, move_folder, put_file, write_fits, write_light
+from conftest import add_folder, move_folder, put_file, sky_tried, write_fits, write_light
 
 
 def _frame(conn, folder_id, rel_path):
@@ -30,7 +29,7 @@ def _frame(conn, folder_id, rel_path):
         (f"{folder_id}:{rel_path}",),
     ).lastrowid
     put_file(conn, frame_id, folder_id, rel_path)
-    set_status(conn, frame_id, "solve", "failed", reason="no_solution")
+    sky_tried(conn, frame_id)
     return frame_id
 
 

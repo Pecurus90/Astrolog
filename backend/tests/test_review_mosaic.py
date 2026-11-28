@@ -15,11 +15,20 @@ import porta
 from astrolog.api.app import create_app
 from astrolog.db.connect import connect
 from astrolog.spine import declarations as decl
-from astrolog.spine import gear, mosaic, mosaic_proposals, mosaic_weight, stages
+from astrolog.spine import gear, mosaic, mosaic_proposals, mosaic_weight
 from astrolog.spine.group import group_frames
 from astrolog.spine.identify import identify_frames
 from astrolog.spine.normalize import normalize_frames
-from conftest import apply, correct, db, populate, review, to_confirm_without, write_fits
+from conftest import (
+    apply,
+    correct,
+    db,
+    populate,
+    review,
+    sky_solved,
+    to_confirm_without,
+    write_fits,
+)
 
 
 def _piano(conn, query, parametri=()):
@@ -81,20 +90,16 @@ def _posa(path, minuto, oggetto, *, setup=True):
 
 
 def _cielo(conn, nome, ra, dec):
-    """Il cielo che il solver avrebbe misurato su quel frame. Si scrive la riga e si rifa'
-    l'identificazione, come fa il giro vero quando il solve va a buon fine."""
+    """Il cielo che il solver avrebbe misurato su quel frame. Si scrive la riga, che rimanda il
+    frame a `normalize` (schema `asks_type_sky_in`), e si rifa' `normalize` come fa il giro vero
+    quando il solve va a buon fine; l'identificazione la rifa' chi chiama."""
     frame_id = conn.execute(
         "SELECT f.id FROM frames f JOIN pipeline_files p ON p.frame_id = f.id"
         " WHERE p.rel_path LIKE ?",
         (f"%{nome}",),
     ).fetchone()["id"]
-    conn.execute(
-        "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, width_deg,"
-        " height_deg, rotation_deg, solved_at) VALUES(?, ?, ?, 2.0, ?, ?, 0, 'x')",
-        (frame_id, ra, dec, LATO, ALTO),
-    )
-    stages.set_status(conn, frame_id, "solve", "done")
-    stages.invalidate(conn, [frame_id], "identify")
+    sky_solved(conn, frame_id, ra, dec, scale=2.0, width=LATO, height=ALTO)
+    list(normalize_frames(conn))
 
 
 def _archivio(root, db_path, *, setup=True):

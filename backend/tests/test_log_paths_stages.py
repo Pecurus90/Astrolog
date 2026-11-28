@@ -8,7 +8,7 @@ import pytest
 
 from astrolog.db import paths
 from astrolog.log import setup_logging
-from astrolog.spine import group, identify, normalize, solve
+from astrolog.spine import group, identify, normalize
 from astrolog.spine.stages import (
     SETTLED,
     STAGES,
@@ -17,6 +17,7 @@ from astrolog.spine.stages import (
     ready,
     set_status,
 )
+from conftest import add_folder, put_file, sky_tried
 
 
 def test_log_writes_one_json_line_per_event_with_extras(tmp_path):
@@ -55,16 +56,17 @@ def test_stages_status_and_pending(conn):
         " VALUES('h1', 'light', '[]', 'now')"
     )
     mark_pending(conn, 1)
-    assert ready(conn, "solve") == [1]
-    set_status(conn, 1, "solve", "failed", reason="no_stars")
-    assert count_pending(conn, "solve") == 0 and ready(conn, "solve", limit=5) == []
-    row = conn.execute("SELECT status, reason FROM frame_stages WHERE stage = 'solve'").fetchone()
-    assert (row["status"], row["reason"]) == ("failed", "no_stars")
-    # `measure` needs a solved sky: held for ever by the failure, it is not work left
-    assert all(count_pending(conn, s) == 1 for s in STAGES if s not in ("solve", "measure"))
-    assert count_pending(conn, "measure") == 0
+    assert ready(conn, "normalize") == [1]
+    set_status(conn, 1, "normalize", "failed", reason="boom")
+    assert count_pending(conn, "normalize") == 0 and ready(conn, "normalize", limit=5) == []
+    row = conn.execute(
+        "SELECT status, reason FROM frame_stages WHERE stage = 'normalize'"
+    ).fetchone()
+    assert (row["status"], row["reason"]) == ("failed", "boom")
+    # `measure` needs no stage upstream: the failure does not hold it
+    assert count_pending(conn, "measure") == 1
     with pytest.raises(ValueError):
-        set_status(conn, 1, "solve", "boh")
+        set_status(conn, 1, "normalize", "boh")
 
 
 def test_a_frame_held_by_a_failed_stage_is_not_work_left(conn):
@@ -75,7 +77,6 @@ def test_a_frame_held_by_a_failed_stage_is_not_work_left(conn):
         " VALUES('h9', 'light', '[]', 'now')"
     )
     mark_pending(conn, 1)
-    set_status(conn, 1, "solve", "done")
     set_status(conn, 1, "normalize", "failed", reason="boom")
     assert ready(conn, "identify") == []
     assert count_pending(conn, "identify") == 0
@@ -91,39 +92,42 @@ def _una_posa(conn):
     return 1
 
 
-def test_identify_runs_on_a_frame_the_solver_gave_up_on(conn):
-    """Le due situazioni "niente cielo" del contratto esistono solo grazie a questa riga.
-
-    Un frame non risolto resta `failed` per sempre, e finche' `ready` pretendeva `done` da ogni
-    dipendenza `identify` non la vedeva mai: due delle otto situazioni non potevano accadere."""
+def _col_file(conn):
+    """Una posa col suo file presente: quella che la pipeline prova a risolvere."""
     frame = _una_posa(conn)
+    put_file(conn, frame, add_folder(conn, "D:/Astro"), "a.fits")
+    return frame
+
+
+def test_identify_runs_on_a_frame_the_solver_gave_up_on(conn):
+    """Le due situazioni "niente cielo" del contratto esistono solo grazie a questa regola
+    (`stages.SKY_TRIED`): un frame provato senza soluzione va a `identify`, che aggancia dal
+    nome; se `ready` pretendesse un cielo, due delle otto situazioni non potrebbero accadere."""
+    frame = _col_file(conn)
     set_status(conn, frame, "normalize", "done")
-    set_status(conn, frame, "solve", "failed", reason="no_solution")
+    sky_tried(conn, frame)
     assert ready(conn, "identify") == [frame]
 
 
 def test_identify_waits_for_a_frame_still_queued_at_the_solver(conn):
-    """`failed` e' definitivo, `pending` no. Agganciare dal nome un frame che fra un minuto
+    """Provato e' una risposta, da provare no. Agganciare dal nome un frame che fra un minuto
     avra' il suo cielo sarebbe una risposta data in fretta -- ed e' esattamente cio' che
     succede quando ASTAP non e' ancora installato, che e' il primo avvio di chiunque."""
-    frame = _una_posa(conn)
+    frame = _col_file(conn)
     set_status(conn, frame, "normalize", "done")
     assert ready(conn, "identify") == []
 
 
-def test_the_exceptions_are_two_and_declared(conn):
-    """Le eccezioni al "a monte dev'essere `done`" sono **due**, e nessuno stadio ne eredita
-    una per sbaglio. Sono opposte, e vanno lette insieme:
+def test_the_exception_is_one_and_declared(conn):
+    """L'eccezione al "a monte dev'essere `done`" e' **una**, e nessuno stadio la eredita per
+    sbaglio: `group` vede anche un frame che `identify` ha **saltato**, non per raggrupparlo (un
+    oggetto che non c'e' non fa una sessione) ma per **fermarla col suo perche'**: se non
+    arrivasse mai, resterebbe `pending` per sempre, e il residuo dello stadio non scenderebbe a
+    zero -- il difetto che rende il pulsante Avvia una promessa a vuoto. Il cielo rinunciato che
+    lascia partire `identify` non e' piu' uno stadio (`stages.SKY_TRIED`).
 
-    * `identify` parte su un frame che il solver ha **rinunciato** a risolvere, perche' da li'
-      l'oggetto si aggancia dal nome -- senza, due delle otto situazioni non esisterebbero;
-    * `group` vede anche un frame che `identify` ha **saltato**, non per raggrupparlo (un
-      oggetto che non c'e' non fa una sessione) ma per **fermarla col suo perche'**: se non
-      arrivasse mai, resterebbe `pending` per sempre, e il residuo dello stadio non
-      scenderebbe a zero -- il difetto che rende il pulsante Avvia una promessa a vuoto.
-
-    `failed` invece non passa in nessuno dei due casi: e' un guasto, non una risposta."""
-    assert set(SETTLED) == {("identify", "solve"), ("group", "identify")}
+    `failed` invece non passa: e' un guasto, non una risposta."""
+    assert set(SETTLED) == {("group", "identify")}
     frame = _una_posa(conn)
     set_status(conn, frame, "normalize", "done")
     set_status(conn, frame, "identify", "failed", reason="internal_error")
@@ -144,7 +148,7 @@ def test_no_stage_counter_collides_with_a_reserved_log_field():
     una chiave e' un campo suo. Non e' un difetto di log: la corsa intera si ferma, e si scopre
     solo mandando quello stadio fino in fondo -- il contatore `created` di `identify` ha fatto
     esattamente questo."""
-    moduli = {"normalize": normalize, "solve": solve, "identify": identify, "group": group}
+    moduli = {"normalize": normalize, "identify": identify, "group": group}
     assert set(moduli) | set(STADI_CHE_DEVONO_NASCERE) == set(STAGES)
 
     riservati = set(logging.LogRecord("n", 0, "p", 0, "m", None, None).__dict__) | {"message"}

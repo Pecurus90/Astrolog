@@ -23,6 +23,7 @@ from fastapi.testclient import TestClient
 from astrolog.api.app import create_app
 from astrolog.spine import stages, unnamed
 from astrolog.spine.identify import identify_frames
+from astrolog.spine.normalize import normalize_frames
 from conftest import (
     all_objects,
     apply,
@@ -30,6 +31,7 @@ from conftest import (
     files_gone,
     populate,
     review,
+    sky_solved,
     unnamed_cards,
     write_fits,
 )
@@ -81,18 +83,15 @@ def _gruppi(client):
 
 
 def _col_cielo(client, sotto, nome, ra, dec):
-    """Da' a quel frame un cielo misurato a (ra, dec) e lo rimette in coda da `identify`: e' lo
-    stato di un frame che il solver ha risolto. Torna il suo id."""
+    """Da' a quel frame un cielo misurato a (ra, dec), che lo rimette in coda da `normalize`
+    (schema `asks_type_sky_in`): e' lo stato di un frame che il solver ha risolto. Torna il suo
+    id."""
     with db(client) as conn:
         (frame_id,) = conn.execute(
             "SELECT p.frame_id FROM pipeline_files p WHERE p.rel_path = ?", (f"{sotto}/{nome}",)
         ).fetchone()
-        conn.execute(
-            "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, rotation_deg,"
-            " width_deg, height_deg, solved_at) VALUES(?, ?, ?, 3.7, 0, 1.0, 0.7, '2026-09-15')",
-            (frame_id, ra, dec),
-        )
-        stages.invalidate(conn, [frame_id], "identify")
+        sky_solved(conn, frame_id, ra, dec, scale=3.7)
+        list(normalize_frames(conn))
         list(identify_frames(conn))
     return frame_id
 
@@ -152,7 +151,8 @@ def test_a_pose_the_solver_has_not_looked_at_yet_is_not_asked(pagina):
         (in_attesa,) = conn.execute(
             "SELECT p.frame_id FROM pipeline_files p WHERE p.rel_path = ?", (f"{ROSETTA}/r_1.fits",)
         ).fetchone()
-        stages.set_status(conn, in_attesa, "solve", "pending")
+        # ancora da provare: nessuna riga di `pipeline_solutions` (`stages.SKY_TRIED`)
+        conn.execute("DELETE FROM pipeline_solutions WHERE frame_id = ?", (in_attesa,))
     assert _gruppi(pagina)[_chiave(pagina, ROSETTA)]["frames"] == 2
 
 

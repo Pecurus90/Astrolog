@@ -2,6 +2,7 @@
 the factory opens and closes its own connection."""
 
 import sqlite3
+import threading
 from collections.abc import Callable, Generator, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,19 +10,17 @@ from typing import Any
 
 from ..db.connect import connect
 from ..db.transaction import transaction
-from . import typeless_answer
+from . import camera_sky, gear_usage, typeless_answer, typeless_folders
 from .group import group_frames
 from .identify import identify_frames
 from .normalize import normalize_frames
 from .scan_store import COUNTS, ScanStatus
-from .solve import solve_frames
 from .stage_run import Event, Factory, receipt
-from .stages import StageName, downstream
+from .stages import StageName, count_pending, downstream
 
 ORDER = (
     StageName.SCAN,
     StageName.NORMALIZE,
-    StageName.SOLVE,
     StageName.IDENTIFY,
     StageName.GROUP,
 )
@@ -65,16 +64,6 @@ def _then_detach(conn: sqlite3.Connection, events: Iterable[Event]) -> Iterator[
         yield event
 
 
-def _then_normalize(conn: sqlite3.Connection, events: Iterable[Event]) -> Iterator[Event]:
-    """The frames the sky sent back to `normalize` (ADR 0016) are redone before `done`: `normalize`
-    already ran in this queue, and `identify` waits for it."""
-    for event in events:
-        if event.get("done"):
-            for _ in normalize_frames(conn):
-                pass
-        yield event
-
-
 def queue(
     db_path: str | Path,
     stages: Iterable[StageName],
@@ -88,7 +77,6 @@ def queue(
     asked = set(stages)
     jobs: dict[StageName, Work] = {
         StageName.NORMALIZE: normalize_frames,
-        StageName.SOLVE: lambda c: _then_normalize(c, solve_frames(c)),
         StageName.IDENTIFY: identify_frames,
         StageName.GROUP: group_frames,
     }
@@ -163,3 +151,26 @@ def queue_folders(
 
     after = [s for s in ORDER if s != StageName.SCAN]
     return [(StageName.SCAN, _with_conn(db_path, all_folders)), *queue(db_path, after)]
+
+
+# what a sky sends back (schema `asks_type_sky_*`), in the order the worker runs them
+_AFTER_THE_SKY: tuple[tuple[StageName, Work], ...] = (
+    (StageName.NORMALIZE, normalize_frames),
+    (StageName.IDENTIFY, identify_frames),
+    (StageName.GROUP, group_frames),
+)
+
+
+def after_the_sky(conn: sqlite3.Connection, stop: threading.Event) -> None:
+    """After a round of the pipeline's solve, on its thread (ADR 0030): the stages its skies sent
+    back, then what the sky derives (camera pixel, rig fields, typeless folders). A stop ends it."""
+    for stage, work in _AFTER_THE_SKY:
+        if not count_pending(conn, stage):
+            continue
+        for _ in work(conn):
+            if stop.is_set():
+                return
+    with transaction(conn):
+        camera_sky.write(conn)
+        gear_usage.write(conn)
+        typeless_folders.write(conn)  # the sky decides which typeless frames it cannot tell

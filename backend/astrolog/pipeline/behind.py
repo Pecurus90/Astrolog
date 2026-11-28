@@ -17,6 +17,8 @@ log = logging.getLogger(__name__)
 
 type Exe = Callable[[sqlite3.Connection], str | None]
 type Follow = Callable[[sqlite3.Connection], object]
+# the old stages the round's skies send back, on this thread under its stop (ADR 0030)
+type After = Callable[[sqlite3.Connection, threading.Event], object]
 
 
 @dataclass
@@ -37,9 +39,16 @@ class Behind:
 
     # `follow`: what the app derives from sites, given by the app, run after the sites' sky
     def __init__(
-        self, db_path: str | Path, work: Path, exe: Exe, follow: Follow | None = None
+        self,
+        db_path: str | Path,
+        work: Path,
+        exe: Exe,
+        follow: Follow | None = None,
+        after: After | None = None,
     ) -> None:
         self._db_path, self._work, self._exe, self._follow = db_path, work, exe, follow
+        self._after = after
+        self._round: str | None = None  # the instant of the round solving now, its `tried_at`
         self._lock = threading.Lock()
         self._pending: list[int] = []  # root ids
         self._sky = False  # the site's sky asked again
@@ -151,11 +160,17 @@ class Behind:
 
         done = 0
         conn = connect(self._db_path, check_same_thread=False)
+        now = now_iso()
         try:
-            for event in run.run_roots(conn, roots, now_iso(), self._exe(conn), (self._work, stop)):
+            with self._lock:
+                self._round = now
+            for event in run.run_roots(conn, roots, now, self._exe(conn), (self._work, stop)):
                 done = event.get("current", done)
             self._followed(conn)  # a sky asked with the folders was taken by this round
+            self._after_the_sky(conn, stop)
         finally:
+            with self._lock:
+                self._round = None
             conn.close()
             with self._lock:  # yielded to a user's scan: what it did not reach waits its turn
                 if self._asks:
@@ -171,6 +186,19 @@ class Behind:
             self._followed(conn)
         finally:
             conn.close()
+
+    def solving_since(self) -> str | None:
+        """The round's instant while one runs: its solutions carry it as `tried_at`."""
+        with self._lock:
+            return self._round
+
+    def _after_the_sky(self, conn: sqlite3.Connection, stop: threading.Event) -> None:
+        if self._after is None or stop.is_set():
+            return
+        try:
+            self._after(conn, stop)
+        except Exception:  # behind the scenes, as the sites' sky
+            log.warning("pipeline nuova: stadi dopo il cielo non rifatti", exc_info=True)
 
     def _followed(self, conn: sqlite3.Connection) -> None:
         if self._follow is None:

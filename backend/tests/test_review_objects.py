@@ -13,7 +13,18 @@ from fastapi.testclient import TestClient
 from astrolog.api.app import create_app
 from astrolog.spine import object_answer, objects, stages
 from astrolog.spine.identify import identify_frames
-from conftest import all_objects, apply, by_name, db, populate, review, settled, unnamed_cards
+from astrolog.spine.normalize import normalize_frames
+from conftest import (
+    all_objects,
+    apply,
+    by_name,
+    db,
+    populate,
+    review,
+    settled,
+    sky_solved,
+    unnamed_cards,
+)
 from identify_bench import M45
 from synthetic import build_archive
 
@@ -157,15 +168,9 @@ def test_a_doubtful_object_carries_the_candidates_the_sky_found(client_col_catal
         # un frame di M 31 col cielo di M 45: e' il ramo `sky_disagrees`, e va a conferma
         frame_id = conn.execute("SELECT id FROM frames ORDER BY id LIMIT 1").fetchone()[0]
         conn.execute("UPDATE frames SET object_raw = 'M 31' WHERE id = ?", (frame_id,))
-        conn.execute(
-            "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, width_deg,"
-            " height_deg, rotation_deg, solved_at)"
-            " VALUES(?, ?, ?, 2.0, 1.5, 1.0, 0, 'x')",
-            (frame_id, *M45),
-        )
-        stages.set_status(conn, frame_id, "solve", "done")
-        stages.invalidate(conn, [frame_id], "identify")
+        sky_solved(conn, frame_id, *M45, scale=2.0, width=1.5, height=1.0)
         conn.commit()
+        list(normalize_frames(conn))  # la soluzione lo rimanda qui (schema `asks_type_sky_in`)
         list(identify_frames(conn))
         conn.commit()
     finally:

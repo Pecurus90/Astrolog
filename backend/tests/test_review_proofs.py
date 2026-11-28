@@ -12,7 +12,6 @@ con `ATR2600M(USB2.0)` e uno con `ATR2600M`, tutti dietro l'Askar 103Apo; il fil
 di NGC 6888.
 """
 
-from astrolog.spine import stages
 from conftest import by_name, db, review
 
 ASKAR = "Askar 103Apo"
@@ -38,8 +37,9 @@ def test_a_doubt_says_whether_the_sky_has_looked_yet(client):
     """Nel sintetico il cielo ha guardato senza trovare niente: e' cercato. Un frame che torna in
     coda per il solve fa dire "non ancora cercato" a tutta la scheda."""
     assert by_name(review(client)["objects"], "M 31")["searched"] is True
-    with db(client) as conn:
-        stages.invalidate(conn, [_frame_di(client, "nina/L_003.fits")], stages.StageName.SOLVE)
+    frame_id = _frame_di(client, "nina/L_003.fits")
+    with db(client) as conn:  # di nuovo da provare (`stages.SKY_TRIED`)
+        conn.execute("DELETE FROM pipeline_solutions WHERE frame_id = ?", (frame_id,))
     assert by_name(review(client)["objects"], "M 31")["searched"] is False
 
 

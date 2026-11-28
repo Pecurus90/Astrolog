@@ -6,12 +6,13 @@ risolti. Lo scrive chi lavora i frame, a fine giro (`camera_sky.write`): la pagi
 basta. Rischio dichiarato: un riduttore che la focale dell'header non conta sposta il pixel.
 """
 
+import threading
+
 from astrolog.spine import camera_sky, stages, typeless, typeless_answer, typeless_folders
 from astrolog.spine.declarations import TypeAnswer
-from astrolog.spine.solve import solve_frames
+from astrolog.spine.run import after_the_sky
 from astrolog.units import ARCSEC_PER_RAD_PER_1000
-from conftest import add_folder, by_name, correct, db, gear, run_normalize
-from test_solve import solver
+from conftest import add_folder, by_name, correct, db, gear, run_normalize, sky_solved
 from test_typeless import _frame
 
 CAMERA = "ATR2600M(USB2.0)"  # nell'archivio sintetico: 7 frame, setup a 560 mm
@@ -31,11 +32,7 @@ def _pose(conn, camera=CAMERA):
 
 
 def _risolvi(conn, frame_id, scala):
-    conn.execute(
-        "INSERT OR REPLACE INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, solved_at)"
-        " VALUES(?, 10, 41, ?, '2026-09-25T00:00:00Z')",
-        (frame_id, scala),
-    )
+    sky_solved(conn, frame_id, 10, 41, scale=scala, rotation=None, width=None, height=None)
 
 
 def _ricavato(conn, camera=CAMERA):
@@ -101,17 +98,14 @@ def test_normalize_writes_it_at_the_end_of_its_round(client):
         assert _ricavato(conn) == 3.76
 
 
-def test_the_solver_writes_it_at_the_end_of_its_round(client, tmp_path):
-    """E alla fine del giro del solver, che e' quando la scala arriva."""
+def test_the_solver_writes_it_at_the_end_of_its_round(client):
+    """E alla fine del giro del solver, che e' quando la scala arriva (`run.after_the_sky`)."""
     with db(client) as conn:
-        pose = [p["id"] for p in _pose(conn)]
-        stages.invalidate(conn, pose, "solve")
-        list(solve_frames(conn, exe="astap", run=solver({}), cache=tmp_path / "cache"))
-        scala = conn.execute(
-            "SELECT scale_arcsec_px FROM frame_wcs WHERE frame_id = ?", (pose[0],)
-        ).fetchone()[0]
-        focale = _pose(conn)[0]["focal_mm"]
-        assert _ricavato(conn) == round(scala * focale / ARCSEC_PER_RAD_PER_1000, 2)
+        for p in _pose(conn):
+            _risolvi(conn, p["id"], _scala(3.76, p["focal_mm"]))
+        assert _ricavato(conn) is None  # la soluzione da sola non lo scrive
+        after_the_sky(conn, threading.Event())
+        assert _ricavato(conn) == 3.76
 
 
 def test_a_camera_that_loses_every_solved_pose_forgets_its_pixel(client):
@@ -124,7 +118,7 @@ def test_a_camera_that_loses_every_solved_pose_forgets_its_pixel(client):
         camera_sky.write(conn)
         assert _ricavato(conn) == 3.76
         for p in pose:
-            conn.execute("DELETE FROM frame_wcs WHERE frame_id = ?", (p["id"],))
+            conn.execute("DELETE FROM pipeline_solutions WHERE frame_id = ?", (p["id"],))
         camera_sky.write(conn)
         assert _ricavato(conn) is None
 
@@ -154,8 +148,8 @@ def test_what_the_user_writes_wins_on_the_page(client):
 
 
 def test_calibration_answered_takes_back_the_pixel_its_sky_gave(conn):
-    """ "Sono file di calibrazione" stacca il cielo da quei frame, e ne' normalize ne' il solver ci
-    ripassano: il pixel che quel cielo faceva ricavare va via con lui."""
+    """ "Sono file di calibrazione" nasconde il cielo di quei frame (`frame_sky`), e ne' normalize
+    ne' il solver ci ripassano: il pixel che quel cielo faceva ricavare va via con lui."""
     radice = add_folder(conn, "D:/Astro")
     camera = conn.execute(
         "INSERT INTO instruments(kind, name, created_at) VALUES('camera', 'Muta', 'ora')"

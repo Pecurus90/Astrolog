@@ -65,12 +65,14 @@ PENDING = (  # plain file before its fpack copy: ASTAP before astap.FZ_SINCE rea
     " f.id IS NOT fr.card_file_id, f.rel_path"
 )
 
-# Measured centre of a solved shot of the same object, never of a session: two shots without
-# OBJECT are not sisters (docs/domini/spina-solve.md, "indizio").
+# Measured centre of a solved shot of the same OBJECT, never of a session (spina-solve.md); a frame
+# answered calibration lends nothing (the archive's `frame_sky`).
 SISTER_POINTING = (
     "SELECT s.ra_deg, s.dec_deg FROM pipeline_solutions AS s"
     " JOIN pipeline_cards AS c ON c.file_id = s.file_id"
-    " WHERE s.outcome = 'solved' AND c.object_name = :object_name ORDER BY s.frame_id LIMIT 1"
+    " WHERE s.outcome = 'solved' AND c.object_name = :object_name"
+    " AND NOT EXISTS (SELECT 1 FROM frames AS a WHERE a.id = s.frame_id AND a.asks_type = 1)"
+    " ORDER BY s.frame_id LIMIT 1"
 )
 # Measured scale of a solved shot of the same setup: same camera, binning and optics.
 SISTER_SCALE = (

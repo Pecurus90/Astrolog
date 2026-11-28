@@ -84,11 +84,11 @@ def answer(
     if edit.camera_type is not None and _colour(conn, instrument_id) != colour_before:
         requeued.update(unfiltered_reader.requeue(conn, instrument_id))
     if _pixel(conn, instrument_id) != pixel_before:
-        requeued.update(solve_again(conn, instrument_id, now))
+        requeued.update(focal_again(conn, instrument_id, now))
     return requeued
 
 
-def solve_again(conn: sqlite3.Connection, camera_id: int, now: str) -> list[int]:
+def focal_again(conn: sqlite3.Connection, camera_id: int, now: str) -> list[int]:
     """The frames without `XPIXSZ` measure their focal with the card's pixel (Issue #62)."""
     frames = [
         r[0]
@@ -97,11 +97,12 @@ def solve_again(conn: sqlite3.Connection, camera_id: int, now: str) -> list[int]
             (camera_id,),
         )
     ]
-    return _solve_without_pixel(conn, frames, now)
+    return _without_pixel(conn, frames, now)
 
 
-def _solve_without_pixel(conn: sqlite3.Connection, frames: Collection[int], now: str) -> list[int]:
-    """Of these frames, the ones without `XPIXSZ` go back to the solve."""
+def _without_pixel(conn: sqlite3.Connection, frames: Collection[int], now: str) -> list[int]:
+    """Of these frames, the ones without `XPIXSZ` go back to `normalize`: their focal is the
+    sky's scale with the camera's pixel (ADR 0016), no new solve."""
     with idlist.holding(conn, frames) as listed:
         bare = [
             r[0]
@@ -110,12 +111,12 @@ def _solve_without_pixel(conn: sqlite3.Connection, frames: Collection[int], now:
                 " AND pixel_size_um IS NULL"
             )
         ]
-    invalidate(conn, bare, StageName.SOLVE, now=now)
+    invalidate(conn, bare, StageName.NORMALIZE, now=now)
     return bare
 
 
 def _pixel(conn: sqlite3.Connection, instrument_id: int) -> float | None:
-    """A camera's pixel as the page and the solve read it, your word over the files'."""
+    """A camera's pixel as the page and normalize read it, your word over the files'."""
     return gear.camera_specs(conn).get(instrument_id, {}).get("pixel_size_um")
 
 
@@ -131,22 +132,11 @@ def merge(conn: sqlite3.Connection, instrument_id: int, into_id: int, now: str) 
         requeued.update(unfiltered_reader.requeue(conn, into_id))
     pixel = _pixel(conn, into_id)
     if pixel != pixel_before:
-        requeued.update(solve_again(conn, into_id, now))
+        requeued.update(focal_again(conn, into_id, now))
     # the absorbed camera's frames, already off their rigs, now read the kept pixel (Issue #64)
     if pixel != absorbed_pixel:
-        requeued.update(_solve_without_pixel(conn, merged, now))
+        requeued.update(_without_pixel(conn, merged, now))
     return requeued
-
-
-def restart_stages(conn: sqlite3.Connection, frames: Collection[int]) -> set[StageName]:
-    """Where the work restarts: `normalize` as always, and the solve too if some requeued frame
-    waits for it; the queue runs `normalize` first, which puts merged frames back on a rig."""
-    with idlist.holding(conn, frames) as listed:
-        waiting = conn.execute(
-            f"SELECT 1 FROM frame_stages WHERE frame_id IN {listed}"  # noqa: S608
-            " AND stage = 'solve' AND status = 'pending' LIMIT 1"
-        ).fetchone()
-    return {StageName.NORMALIZE, StageName.SOLVE} if waiting else {StageName.NORMALIZE}
 
 
 def _kind(conn: sqlite3.Connection, instrument_id: int) -> InstrumentKind | None:

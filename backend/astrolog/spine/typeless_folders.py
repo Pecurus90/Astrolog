@@ -4,20 +4,18 @@ every typeless frame's folder at each opening. An answer does not rewrite them: 
 import json
 import sqlite3
 
-from ..astap import Reason
 from ..db.replace_table import replace_rows
 from ..fits.frame_type import FrameType
 from . import declarations as decl
 from . import frame_folder as folder
 from . import typeless
 
-# Starless frames are not asked (`typeless`). The `+` before `sv.stage` keeps the query on the
-# file-type index: without it, it starts from the stages even where nothing is typeless.
+# Starless frames are not asked (`typeless`); undecided: tried, no sky, not for lack of stars.
 _BY_FOLDER = f"""
 SELECT {folder.COLUMNS}, SUM(f.copy_of IS NULL) AS n,
-       SUM(sv.status = 'failed' AND IFNULL(sv.reason, '') <> '{Reason.NO_STARS}') AS undecided
+       SUM(sv.outcome NOT IN ('solved', 'no_stars')) AS undecided
 FROM frames f {folder.JOIN}
-JOIN frame_stages sv ON sv.frame_id = f.id AND +sv.stage = 'solve'
+LEFT JOIN pipeline_solutions sv ON sv.frame_id = f.id
 WHERE f.image_type = '{FrameType.UNKNOWN}'
 GROUP BY root, sub
 """  # noqa: S608 - constants from frame_folder, astap and frame_type, not a user value

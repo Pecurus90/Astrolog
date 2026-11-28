@@ -14,7 +14,6 @@ from astrolog.spine import stages, typeless_folders
 from astrolog.spine.group import group_frames
 from astrolog.spine.identify import identify_frames
 from astrolog.spine.normalize import normalize_frames
-from astrolog.spine.stages import StageName
 from conftest import scan, sky_solved, write_fits
 from synthetic import ASIAIR, NINA
 
@@ -113,6 +112,7 @@ def build(db_path, root):
         scan(conn, root)
         list(normalize_frames(conn))
         _sky_from_header(conn)
+        list(normalize_frames(conn))  # il cielo la rimanda in coda (schema `asks_type_sky_in`)
         typeless_folders.write(conn)
         list(identify_frames(conn))
         list(group_frames(conn))
@@ -121,8 +121,10 @@ def build(db_path, root):
 
 
 def _sky_from_header(conn):
-    ready = set(stages.ready(conn, StageName.SOLVE))
-    rows = conn.execute("SELECT id, ra_hint_deg, dec_hint_deg FROM frames").fetchall()
+    untried = stages.SKY_TRIED.format(frame="f.id")
+    rows = conn.execute(
+        f"SELECT f.id, f.ra_hint_deg, f.dec_hint_deg FROM frames f WHERE NOT {untried}"  # noqa: S608
+    ).fetchall()
     for frame_id, ra, dec in rows:
-        if frame_id in ready and ra is not None:
+        if ra is not None:
             sky_solved(conn, frame_id, ra=ra, dec=dec)

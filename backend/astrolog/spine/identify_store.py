@@ -19,7 +19,7 @@ def wcs(conn: sqlite3.Connection, frame_id: int) -> dict[str, Any]:
     with `.get()`."""
     row = conn.execute(
         "SELECT ra_deg, dec_deg, scale_arcsec_px, rotation_deg, width_deg, height_deg"
-        " FROM frame_wcs WHERE frame_id = ?",
+        " FROM frame_sky WHERE frame_id = ?",
         (frame_id,),
     ).fetchone()
     return dict(row) if row else {}

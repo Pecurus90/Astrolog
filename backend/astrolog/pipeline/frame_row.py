@@ -50,7 +50,7 @@ _NIGHT = ("local_night", "local_tz", "night_instant")
 # want the vocabulary: NULL until normalize judges them (spine/header_asks.fill)
 _JUDGED = ("asks_camera", "asks_filter", "names_optics")
 # a frame is born with every stage of the old chain pending: spine/stages.STAGES (test: same)
-STAGES = ("solve", "normalize", "identify", "group", "measure")
+STAGES = ("normalize", "identify", "group", "measure")
 
 
 def night_columns(

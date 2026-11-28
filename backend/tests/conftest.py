@@ -29,7 +29,7 @@ from astrolog.db.connect import connect, create_database
 from astrolog.db.transaction import transaction
 from astrolog.pipeline import roots
 from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
-from astrolog.spine import folder_move, solve_store, stages
+from astrolog.spine import folder_move
 from astrolog.weather import climate, forecast, history, meteoblue, sky
 from recinto import SuiteInRete
 
@@ -543,23 +543,39 @@ def move_folder(conn, folder_id, new_root):
         folder_move.follow_answers(conn, folder_id, old)
 
 
-def sky_solved(conn, frame_id, ra=202.47, dec=47.2):
-    """Cio' che il solver scrive di un frame risolto, senza lanciarlo: il cielo trovato, poi lo
-    stadio fatto (`spine/solve.py`). Lo stadio fatto da solo e' il segno di uno stacco, che ha
-    tolto il cielo, e la regola dell'attesa lo legge come non riconosciuto."""
-    solve_store.save_wcs(
-        conn,
-        frame_id,
-        ra_deg=ra,
-        dec_deg=dec,
-        scale=1.0,
-        rotation=0.0,
-        width=1.0,
-        height=0.7,
-        focal=None,
-        now="2026-03-15T00:00:00Z",
+def sky_solved(
+    conn,
+    frame_id,
+    ra=202.47,
+    dec=47.2,
+    *,
+    scale=1.0,
+    rotation=0.0,
+    width=1.0,
+    height=0.7,
+    focal=None,
+):
+    """Cio' che la pipeline scrive di un frame risolto, senza lanciare ASTAP (`pipeline/solve.py`):
+    una riga `solved` di `pipeline_solutions`. Scritta di nuovo, la sostituisce."""
+    conn.execute(
+        "INSERT INTO pipeline_solutions (frame_id, outcome, ra_deg, dec_deg, scale_arcsec_px,"
+        " rotation_deg, width_deg, height_deg, measured_focal_mm, tried_at)"
+        " VALUES (?, 'solved', ?, ?, ?, ?, ?, ?, ?, '2026-03-15T00:00:00Z')"
+        " ON CONFLICT (frame_id) DO UPDATE SET outcome = 'solved', ra_deg = excluded.ra_deg,"
+        " dec_deg = excluded.dec_deg, scale_arcsec_px = excluded.scale_arcsec_px,"
+        " rotation_deg = excluded.rotation_deg, width_deg = excluded.width_deg,"
+        " height_deg = excluded.height_deg, measured_focal_mm = excluded.measured_focal_mm",
+        (frame_id, ra, dec, scale, rotation, width, height, focal),
     )
-    stages.set_status(conn, frame_id, "solve", "done")
+
+
+def sky_tried(conn, frame_id, outcome="no_solution"):
+    """Un frame che la pipeline ha provato senza trovargli il cielo."""
+    conn.execute(
+        "INSERT INTO pipeline_solutions (frame_id, outcome, tried_at)"
+        " VALUES (?, ?, '2026-03-15T00:00:00Z')",
+        (frame_id, outcome),
+    )
 
 
 def wait_until(pred, timeout=30.0):

@@ -2,6 +2,7 @@
 Behind's thread (`scan_door`), and a root a scan holds refuses a second one (`Behind.scanning`)."""
 
 import sqlite3
+import threading
 from collections.abc import Container, Iterable, Sequence
 from pathlib import Path
 
@@ -13,8 +14,9 @@ from ..db.connect import connect
 from ..db.paths import cache_dir
 from ..pipeline.behind import Behind
 from ..pipeline.changes import open_receipt
+from ..solver import solver_path
 from ..spine import backup, night_moons
-from ..spine.run import ORDER, Reading, ScanWork, queue, queue_folders
+from ..spine.run import ORDER, Reading, ScanWork, after_the_sky, queue, queue_folders
 from ..spine.scan_store import (
     FolderNotFoundError,
     ScanReason,
@@ -23,9 +25,8 @@ from ..spine.scan_store import (
     finish_run,
     folder_root,
 )
-from ..spine.solve import solver_path
 from ..spine.stage_run import Factory
-from ..worker.worker import Stage, WorkerBusyError
+from ..worker.worker import Stage, Worker, WorkerBusyError
 from .deps import get_db
 from .models import FolderSkipped, ScanAllStarted, ScanStarted
 from .paths import root_readable
@@ -120,10 +121,15 @@ def _stages_with_cleanup(
     ]
 
 
-def behind(db_path: str | Path) -> Behind:
-    """The new pipeline behind the app's scans, on its own thread, never shown: it learns on the
-    real archive until the pages are ported (ADR 0030); the app's Stop kills its ASTAP."""
-    return Behind(db_path, cache_dir() / "astap", solver_path, night_moons.refresh)
+def behind(db_path: str | Path, worker: Worker) -> Behind:
+    """The new pipeline on its own thread, the only ASTAP (ADR 0030); Stop kills it. The stages its
+    skies send back run after its round, unless the user's worker runs: then that run takes them."""
+
+    def after(conn: sqlite3.Connection, stop: threading.Event) -> None:
+        if not worker.is_running():
+            after_the_sky(conn, stop)
+
+    return Behind(db_path, cache_dir() / "astap", solver_path, night_moons.refresh, after)
 
 
 def sky_follows(request: Request) -> None:

@@ -15,9 +15,9 @@ _COLUMNS = ("object_key", "rank", "slug", "name", "common_name", "in_frame")
 _OUT_SKIES = """
 SELECT f.found_key AS key, w.ra_deg, w.dec_deg, w.scale_arcsec_px, w.rotation_deg, w.width_deg,
   w.height_deg
-FROM frames f JOIN frame_wcs w ON w.frame_id = f.id
+FROM frames f JOIN frame_sky w ON w.frame_id = f.id
 WHERE f.found_key IS NOT NULL AND f.object_id IS NULL
-  AND f.id = (SELECT MIN(g.id) FROM frames g JOIN frame_wcs v ON v.frame_id = g.id
+  AND f.id = (SELECT MIN(g.id) FROM frames g JOIN frame_sky v ON v.frame_id = g.id
               WHERE g.found_key = f.found_key AND g.object_id IS NULL)
 """
 

@@ -11,7 +11,7 @@ from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.spine import gear_usage, inventory, rig_card
 from astrolog.units import MOON_DIAMETER_DEG
-from group_bench import ROMA, attrezzo, corri, filtro, luogo, posa, prepara
+from group_bench import ROMA, attrezzo, cielo, corri, filtro, luogo, posa, prepara
 
 
 def _rig(conn, ottica, camera, focale):
@@ -23,11 +23,7 @@ def _rig(conn, ottica, camera, focale):
 
 
 def _risolta(conn, frame_id, larghezza, altezza):
-    conn.execute(
-        "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, width_deg,"
-        " height_deg, solved_at) VALUES(?, 10.0, 41.0, 1.5, ?, ?, ?)",
-        (frame_id, larghezza, altezza, now_iso()),
-    )
+    cielo(conn, frame_id, 10.0, 41.0, scale=1.5, rotation=None, width=larghezza, height=altezza)
 
 
 @pytest.fixture

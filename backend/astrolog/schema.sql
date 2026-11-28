@@ -418,7 +418,7 @@ CREATE INDEX frames_asks_type ON frames (asks_type) WHERE asks_type = 1;
 -- `reason` e' un codice chiuso (mai una frase) quando lo stato e' failed o skipped.
 CREATE TABLE frame_stages (
   frame_id   INTEGER NOT NULL REFERENCES frames (id) ON DELETE CASCADE,
-  stage      TEXT NOT NULL CHECK (stage IN ('solve', 'normalize', 'identify', 'group', 'measure')),
+  stage      TEXT NOT NULL CHECK (stage IN ('normalize', 'identify', 'group', 'measure')),
   status     TEXT NOT NULL CHECK (status IN ('pending', 'done', 'failed', 'skipped')),
   reason     TEXT,
   updated_at TEXT NOT NULL,
@@ -463,26 +463,6 @@ CREATE TABLE panels (
 CREATE INDEX panels_rig_dec ON panels (rig_id, dec_deg);
 CREATE INDEX panels_mosaic ON panels (mosaic_id) WHERE mosaic_id IS NOT NULL;
 
--- Il cielo del frame, misurato dal solver. Quello dell'header e' un indizio (`ra_hint_deg`),
--- non un cielo. La cache immutabile del solve sta fuori dal DB (cache/solve/<frame_hash>.*):
--- un reset rilegge da li' senza ri-risolvere.
-CREATE TABLE frame_wcs (
-  frame_id        INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
-  ra_deg          REAL NOT NULL,                   -- il cielo: senza questi tre non c'e'
-  dec_deg         REAL NOT NULL,                   -- soluzione, e la riga non si scrive
-  scale_arcsec_px REAL NOT NULL,
-  -- Il rettangolo, invece, puo' mancare a soluzione buona: la rotazione se la matrice e'
-  -- degenere, il campo se l'header non dice quanti pixel ha il sensore. Il centro e la scala
-  -- restano, e valgono: pretenderli tutti butterebbe via un cielo che si e' misurato davvero.
-  rotation_deg    REAL,                            -- convenzione CROTA2
-  width_deg       REAL,
-  height_deg      REAL,
-  -- La focale del treno ottico misurata (ADR 0016): pixel / scala, NULL senza un pixel noto.
-  -- La legge `normalize` al posto di `FOCALLEN`.
-  focal_mm        REAL,
-  solved_at       TEXT NOT NULL
-) STRICT;
-
 -- La regola di `frames.asks_type`: un frame senza tipo aspetta, se la cartella del suo primo
 -- file presente in una cartella viva non ha risposto "light", finche' il cielo non la risolve; "calibration" la ferma
 -- comunque. La chiave della cartella e' `spine/frame_folder.py` (`KEY_OF_FRAME`), le parole sono
@@ -504,9 +484,15 @@ SELECT f.id AS frame_id, f.image_type = 'unknown' AND CASE (
         WHERE p2.frame_id = f.id AND p2.state = 'present' AND d2.retired_at IS NULL
         ORDER BY p2.id LIMIT 1)))
   WHEN 'light' THEN 0 WHEN 'calibration' THEN 1
-  ELSE NOT (EXISTS (SELECT 1 FROM frame_stages sv WHERE sv.frame_id = f.id AND sv.stage = 'solve'
-                      AND sv.status = 'done')
-            AND EXISTS (SELECT 1 FROM frame_wcs w WHERE w.frame_id = f.id)) END AS waits
+  -- senza cartella viva il "calibration" di prima tiene: il cielo resta, nascosto, non torna ore
+  ELSE (NOT EXISTS (SELECT 1 FROM pipeline_files p4 JOIN pipeline_roots d4 ON d4.id = p4.root_id
+                     WHERE p4.frame_id = f.id AND p4.state = 'present' AND d4.retired_at IS NULL)
+          AND EXISTS (SELECT 1 FROM pipeline_files p3 JOIN file_folders pf3 ON pf3.file_id = p3.id
+                 JOIN declarations dc3 ON dc3.entity_type = 'folder' AND dc3.field = 'image_type'
+                   AND dc3.entity_key = pf3.folder_key AND dc3.value = 'calibration'
+               WHERE p3.frame_id = f.id))
+    OR NOT EXISTS (SELECT 1 FROM pipeline_solutions sv WHERE sv.frame_id = f.id
+                     AND sv.outcome = 'solved') END AS waits
 FROM frames f;
 
 -- Il segno lo riscrive SQLite a ogni scrittura di un ingresso della regola, non chi scrive: un
@@ -518,19 +504,6 @@ CREATE TRIGGER asks_type_frame_in AFTER INSERT ON frames BEGIN
 CREATE TRIGGER asks_type_frame_type AFTER UPDATE OF image_type ON frames BEGIN
   UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = NEW.id)
   WHERE id = NEW.id; END;
-CREATE TRIGGER asks_type_solve_in AFTER INSERT ON frame_stages WHEN NEW.stage = 'solve' BEGIN
-  UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = NEW.frame_id)
-  WHERE id = NEW.frame_id; END;
-CREATE TRIGGER asks_type_solve_moved AFTER UPDATE OF status ON frame_stages
-  WHEN NEW.stage = 'solve' BEGIN
-  UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = NEW.frame_id)
-  WHERE id = NEW.frame_id; END;
-CREATE TRIGGER asks_type_sky_in AFTER INSERT ON frame_wcs BEGIN
-  UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = NEW.frame_id)
-  WHERE id = NEW.frame_id; END;
-CREATE TRIGGER asks_type_sky_out AFTER DELETE ON frame_wcs BEGIN
-  UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = OLD.frame_id)
-  WHERE id = OLD.frame_id; END;
 CREATE TRIGGER asks_type_answer_in AFTER INSERT ON declarations
   WHEN NEW.entity_type = 'folder' AND NEW.field = 'image_type' BEGIN
   UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = frames.id)
@@ -1251,6 +1224,35 @@ CREATE TABLE pipeline_solutions (
   CHECK ((crpix1 IS NULL) = (crpix2 IS NULL) AND (crpix1 IS NULL OR cd1_1 IS NOT NULL)),
   CHECK ((expected_scale_arcsec_px IS NULL) = (scale_disagrees IS NULL))
 ) STRICT;
+
+-- Il cielo che la spina legge: risolto, di un frame in archivio che non aspetta il tipo. La
+-- risposta "calibration" lo nasconde, "light" lo rimette: niente si cancella, niente si rilancia.
+CREATE VIEW frame_sky AS
+SELECT s.frame_id, s.ra_deg, s.dec_deg, s.scale_arcsec_px, s.rotation_deg, s.width_deg,
+  s.height_deg, s.measured_focal_mm, s.tried_at
+FROM pipeline_solutions s JOIN frames f ON f.id = s.frame_id
+WHERE s.outcome = 'solved' AND f.asks_type = 0;
+
+-- Un cielo che arriva o se ne va riscrive il segno di attesa e rimette in coda gli stadi che lo
+-- leggono, nella transazione della soluzione (ADR 0016: normalize rilegge la focale).
+CREATE TRIGGER asks_type_sky_in AFTER INSERT ON pipeline_solutions WHEN NEW.outcome = 'solved'
+BEGIN
+  UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = NEW.frame_id)
+  WHERE id = NEW.frame_id;
+  UPDATE frame_stages SET status = 'pending', reason = NULL
+  WHERE frame_id = NEW.frame_id AND stage IN ('normalize', 'identify', 'group'); END;
+CREATE TRIGGER asks_type_sky_moved AFTER UPDATE OF outcome ON pipeline_solutions
+  WHEN (NEW.outcome = 'solved') <> (OLD.outcome = 'solved') BEGIN
+  UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = NEW.frame_id)
+  WHERE id = NEW.frame_id;
+  UPDATE frame_stages SET status = 'pending', reason = NULL
+  WHERE frame_id = NEW.frame_id AND stage IN ('normalize', 'identify', 'group'); END;
+CREATE TRIGGER asks_type_sky_out AFTER DELETE ON pipeline_solutions WHEN OLD.outcome = 'solved'
+BEGIN
+  UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = OLD.frame_id)
+  WHERE id = OLD.frame_id;
+  UPDATE frame_stages SET status = 'pending', reason = NULL
+  WHERE frame_id = OLD.frame_id AND stage IN ('normalize', 'identify', 'group'); END;
 
 -- RILEVATO. Misure di un frame light dai suoi pixel (pipeline/measure.py, docs/domini/misure.md),
 -- scritte una volta; nessuna riga: da misurare. unreadable si riprova, gli altri restano.

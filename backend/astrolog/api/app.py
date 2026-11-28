@@ -296,7 +296,7 @@ def create_app(  # noqa: PLR0913
     app.state.db_path = str(db_path)
     app.state.data_root = root
     app.state.worker = Worker()
-    app.state.behind = scan.behind(db_path)
+    app.state.behind = scan.behind(db_path, app.state.worker)
     app.state.token = token
     app.state.last_scan = None  # (folder_id, run_id) of the last scan started
     app.state.gesture = None  # that gesture (its first receipt's id): its outcome, its receipts

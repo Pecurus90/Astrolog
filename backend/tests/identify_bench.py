@@ -7,6 +7,7 @@ dominio solo; li' ci sono la fixture del catalogo (`db_path_col_catalogo`) e il 
 
 from astrolog.spine import identify
 from astrolog.spine.stages import mark_pending, set_status
+from conftest import sky_solved, sky_tried
 
 # Le coordinate vere dei bersagli su cui si prova: un cielo inventato proverebbe l'aritmetica.
 M31 = (10.684792, 41.269056)
@@ -35,14 +36,12 @@ def posa(conn, *, obj=None, cielo=None, solve="done", hash_="h", quando=None, ca
         (f"{hash_}{obj}{cielo}", obj, quando),
     ).lastrowid
     mark_pending(conn, frame_id)
-    set_status(conn, frame_id, "normalize", "done")
-    set_status(conn, frame_id, "solve", solve, reason=None if solve == "done" else "no_solution")
+    # il cielo prima: una soluzione scritta rimanda normalize in coda (schema `asks_type_sky_in`)
     if cielo:
-        conn.execute(
-            "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, width_deg,"
-            " height_deg, rotation_deg, solved_at) VALUES(?, ?, ?, 2.0, ?, ?, 0.0, 'now')",
-            (frame_id, *cielo, *campo),
-        )
+        sky_solved(conn, frame_id, *cielo, scale=2.0, width=campo[0], height=campo[1])
+    elif solve == "failed":
+        sky_tried(conn, frame_id)
+    set_status(conn, frame_id, "normalize", "done")
     return frame_id
 
 

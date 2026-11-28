@@ -61,7 +61,7 @@ WHERE x.is_none = 0
 
 _SKY = """
 SELECT f.rig_id AS owner, w.scale_arcsec_px, w.width_deg, w.height_deg
-FROM frames f JOIN frame_wcs w ON w.frame_id = f.id
+FROM frames f JOIN frame_sky w ON w.frame_id = f.id
 WHERE f.rig_id IN {listed} AND f.copy_of IS NULL
 """
 

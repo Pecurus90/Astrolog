@@ -25,7 +25,17 @@ from astrolog.pipeline.changes import open_receipt
 from astrolog.spine import stages
 from astrolog.spine.scan_store import ScanStatus, finish_run
 from astrolog.vocab.filters import Passband
-from conftest import add_folder, apply, by_name, db, review, unnamed_cards, wait_until, write_light
+from conftest import (
+    add_folder,
+    apply,
+    by_name,
+    db,
+    review,
+    sky_tried,
+    unnamed_cards,
+    wait_until,
+    write_light,
+)
 
 # --- l'elenco -------------------------------------------------------------------------
 
@@ -429,25 +439,22 @@ def test_pipeline_run_picks_up_the_work_left_behind(client):
     with db(client) as conn:
         ids = [r[0] for r in conn.execute("SELECT id FROM frames")]
         stages.invalidate(conn, ids, "normalize")
-        # `populate` ha gia' segnato il solve come non risolto: qui si prova il pulsante, e
-        # rimetterlo da fare e' l'unico modo di avere del lavoro di solve che aspetta
-        for frame_id in ids:
-            stages.set_status(conn, frame_id, "solve", "pending")
+        # `populate` ha gia' provato il cielo senza soluzione: qui si prova il pulsante, e
+        # togliere la prova e' l'unico modo di avere del cielo che aspetta (`stages.SKY_TRIED`)
+        conn.execute("DELETE FROM pipeline_solutions")
         assert stages.count_pending(conn, "normalize") == len(ids)
     assert client.post("/api/v1/pipeline/run").status_code == 200
     client.app.state.worker.join(10.0)
+    client.app.state.behind.join(20.0)
     with db(client) as conn:
         assert stages.count_pending(conn, "normalize") == 0
-        # il solve aspetta ancora (nella suite ASTAP non c'e'): finche' c'e' lavoro, il
-        # pulsante lavora davvero
+        # il cielo aspetta ancora (nella suite ASTAP non c'e'): e' della pipeline, non del worker
         assert stages.count_pending(conn, "solve") == len(ids)
-    assert client.post("/api/v1/pipeline/run").json()["worker"]["state"] == "running"
-    client.app.state.worker.join(10.0)
 
-    # dato il cielo, tocca a identify: il pulsante raccoglie anche quello
+    # provato il cielo, tocca a identify: il pulsante raccoglie anche quello
     with db(client) as conn:
         for frame_id in ids:
-            stages.set_status(conn, frame_id, "solve", "done")
+            sky_tried(conn, frame_id)
     assert client.post("/api/v1/pipeline/run").json()["worker"]["state"] == "running"
     client.app.state.worker.join(10.0)
     with db(client) as conn:

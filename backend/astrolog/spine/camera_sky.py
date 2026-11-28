@@ -12,7 +12,7 @@ SELECT i.id AS camera_id, w.scale_arcsec_px, r.focal_mm, f.binning
 FROM instruments i
 LEFT JOIN rigs r ON r.camera_id = i.id
 LEFT JOIN frames f ON f.rig_id = r.id AND f.copy_of IS NULL
-LEFT JOIN frame_wcs w ON w.frame_id = f.id
+LEFT JOIN frame_sky w ON w.frame_id = f.id
 WHERE i.kind = 'camera'
 """
 

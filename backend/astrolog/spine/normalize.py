@@ -46,6 +46,8 @@ COUNTS = ("normalized", "filters", "instruments", "rigs", "copies", "to_review",
 
 # camera name -> its voted colour
 Colours = dict[str, str | None]
+# a frame put on a rig reads its camera's pixel: its focal can move it once more [P ADR 0016]
+_ROUNDS = 2
 
 
 def normalize_frames(conn: sqlite3.Connection) -> Iterator[Event]:
@@ -62,14 +64,25 @@ def normalize_frames(conn: sqlite3.Connection) -> Iterator[Event]:
 
     with watched(StageName.NORMALIZE, counts, at_end):
         header_asks.fill(conn)  # the scan's frames, judged before anyone asks
-        frame_ids, context = _before_the_round(conn)
-        for frame_id in frame_ids:
-            work = partial(_one_frame, conn, frame_id, context, counts)
-            counts["to_review"] += bool(
-                frame_safely(conn, StageName.NORMALIZE, frame_id, work, counts, errors)
-            )
-            seen += 1
-            yield {"current": seen, "total": len(frame_ids), **counts}
+        done: set[int] = set()  # a frame of the second round counts once
+        for _ in range(_ROUNDS):
+            frame_ids, context = _before_the_round(conn)
+            total = len(done | set(frame_ids))
+            for frame_id in frame_ids:
+                work = partial(_one_frame, conn, frame_id, context, counts)
+                normalized = counts["normalized"]
+                counts["to_review"] += bool(
+                    frame_safely(conn, StageName.NORMALIZE, frame_id, work, counts, errors)
+                )
+                if frame_id in done:
+                    counts["normalized"] = normalized
+                done.add(frame_id)
+                seen = len(done)
+                yield {"current": seen, "total": total, **counts}
+            if not (moved := store.off_their_focal(conn, frame_ids)):
+                break
+            with transaction(conn):
+                invalidate(conn, moved, StageName.NORMALIZE)
     yield receipt("ok", None, counts, errors, total=seen)
 
 

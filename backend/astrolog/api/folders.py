@@ -397,9 +397,7 @@ def _move(conn: sqlite3.Connection, state: State, folder_id: int, retired_at: st
     # removing must always work; `identify` and `group` recheck every frame before working it.
     with transaction(conn):
         roots.retire(conn, folder_id, retired_at)
-        detached, requeued = typeless_answer.detach_waiting(conn)
+        detached = typeless_answer.detach_waiting(conn)
     # even with nothing detached: a restored folder can make the waiting frames ready again
-    if requeued:
-        work.after(state, [StageName.SOLVE])
-    elif detached or count_pending(conn, StageName.IDENTIFY):
+    if detached or count_pending(conn, StageName.IDENTIFY):
         work.after(state, [StageName.IDENTIFY])

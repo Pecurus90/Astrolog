@@ -14,10 +14,13 @@ from astrolog import astap
 from astrolog.api.app import create_app
 from astrolog.astap import find_exe as cerca_davvero
 from astrolog.astap import where_exe as cerca_col_canale
+from astrolog.clock import now_iso
 from astrolog.db import config
 from astrolog.db.connect import connect
-from astrolog.spine.solve import solve_frames
-from conftest import scan, write_light
+from astrolog.pipeline.solve import solve_root
+from astrolog.solver import solver_path
+from conftest import add_folder, write_light
+from porta import Upto, fill
 
 # `cerca_davvero` e' catturata **all'import**, prima che il recinto della suite
 # (`conftest.dentro_il_recinto`) sostituisca `astap.find_exe` con "non c'e' nessun solver". Le
@@ -295,6 +298,20 @@ def test_a_wrong_variable_is_named_where_it_stops_the_run(client, tmp_path, monk
     assert client.get("/api/v1/solver").json()["wrong_env"] is None
 
 
+def _solve_with_the_app_s_solver(db_path, tmp_path, spia, written):
+    """Il percorso scritto nelle Impostazioni, poi il solve della pipeline col solver che l'app
+    gli passa (`solver.solver_path`, come `api/scan.behind`)."""
+    conn = connect(db_path)
+    try:
+        root = add_folder(conn, tmp_path / "lib")
+        fill(conn, root, Upto.SCANNED)
+        config.write(conn, "astap_path", written)
+        solver = astap.Solver(solver_path(conn), spia, databases=tmp_path / "db")
+        solve_root(conn, root, now_iso(), solver, tmp_path / "work")
+    finally:
+        conn.close()
+
+
 def test_the_run_launches_the_path_written_in_settings(db_path, tmp_path, monkeypatch):
     """La corsa lancia **quel** percorso, non uno cercato per conto suo.
 
@@ -311,15 +328,8 @@ def test_the_run_launches_the_path_written_in_settings(db_path, tmp_path, monkey
         lanciati.append(cmd)
         return 1, ""  # non risolve: qui conta chi e' stato lanciato, non cosa ha trovato
 
-    conn = connect(db_path)
-    try:
-        scan(conn, tmp_path / "lib")
-        config.write(conn, "astap_path", str(mio))
-        list(solve_frames(conn, run=spia, cache=tmp_path / "cache"))
-    finally:
-        conn.close()
-
-    assert [c[0] for c in lanciati] == [str(mio)]
+    _solve_with_the_app_s_solver(db_path, tmp_path, spia, str(mio))
+    assert lanciati and {c[0] for c in lanciati} == {str(mio)}
 
 
 def test_on_a_nas_the_run_ignores_a_path_written_in_settings(db_path, tmp_path, monkeypatch):
@@ -339,15 +349,8 @@ def test_on_a_nas_the_run_ignores_a_path_written_in_settings(db_path, tmp_path, 
         lanciati.append(cmd)
         return 1, ""
 
-    conn = connect(db_path)
-    try:
-        scan(conn, tmp_path / "lib")
-        config.write(conn, "astap_path", str(altro))
-        list(solve_frames(conn, run=spia, cache=tmp_path / "cache"))
-    finally:
-        conn.close()
-
-    assert [c[0] for c in lanciati] == [str(dell_admin)]
+    _solve_with_the_app_s_solver(db_path, tmp_path, spia, str(altro))
+    assert lanciati and {c[0] for c in lanciati} == {str(dell_admin)}
 
 
 def test_on_a_nas_settings_refuse_the_solver_path(db_path, tmp_path):

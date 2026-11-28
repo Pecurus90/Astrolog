@@ -16,7 +16,7 @@ from astrolog.db import idlist
 from astrolog.db.connect import connect
 from astrolog.spine import gear_usage
 from conftest import db
-from group_bench import ROMA, attrezzo, corri, filtro, luogo, posa, prepara
+from group_bench import ROMA, attrezzo, cielo, corri, filtro, luogo, posa, prepara
 
 SCALA = 1.23  # arcosecondi per pixel, come li misura il riconoscitore
 
@@ -31,11 +31,7 @@ def setup(conn, optics_id, camera_id, focal_mm):
 
 def risolta(conn, frame_id, *, scala=SCALA, larghezza=1.5, altezza=1.0):
     """Il cielo misurato su quel frame: e' da qui che esce quanto inquadra un setup."""
-    conn.execute(
-        "INSERT INTO frame_wcs(frame_id, ra_deg, dec_deg, scale_arcsec_px, width_deg,"
-        " height_deg, solved_at) VALUES(?, 10.0, 41.0, ?, ?, ?, ?)",
-        (frame_id, scala, larghezza, altezza, now_iso()),
-    )
+    cielo(conn, frame_id, 10.0, 41.0, scale=scala, rotation=None, width=larghezza, height=altezza)
 
 
 def gear(client):
@@ -335,7 +331,7 @@ def test_the_sky_of_a_rig_is_the_middle_value_not_the_average(archivio):
     non un caso. Con 1,2 / 1,23 / 6,0 la mediana e' 1,23 e la media 2,81."""
     with db(archivio) as conn:
         rig = conn.execute("SELECT id FROM rigs WHERE focal_mm = 910").fetchone()["id"]
-        conn.execute("UPDATE frame_wcs SET scale_arcsec_px = 1.2 WHERE frame_id = 1")
+        conn.execute("UPDATE pipeline_solutions SET scale_arcsec_px = 1.2 WHERE frame_id = 1")
         storta = posa(conn, quando="2024-05-19T22:00:00Z", esposizione=300.0, hash_="storta")
         conn.execute("UPDATE frames SET rig_id = ? WHERE id = ?", (rig, storta))
         risolta(conn, storta, scala=6.0)
@@ -351,7 +347,7 @@ def test_the_sky_of_a_rig_is_written_as_the_screen_reads_it(archivio):
     lo schermo ne mostrerebbe tre che non sono una misura."""
     with db(archivio) as conn:
         conn.execute(
-            "UPDATE frame_wcs SET scale_arcsec_px = 1.234567, width_deg = 1.498765,"
+            "UPDATE pipeline_solutions SET scale_arcsec_px = 1.234567, width_deg = 1.498765,"
             " height_deg = 0.987654"
         )
         gear_usage.write(conn)
@@ -369,7 +365,7 @@ def test_a_frame_that_did_not_say_its_field_does_not_drag_the_others(archivio):
     """Una soluzione buona puo' non portare il rettangolo -- l'header non dice quanti pixel ha il
     sensore -- e quel vuoto **non e' uno zero**: esce dal conto invece di tirare giu' la mediana."""
     with db(archivio) as conn:
-        conn.execute("UPDATE frame_wcs SET width_deg = NULL WHERE frame_id = 1")
+        conn.execute("UPDATE pipeline_solutions SET width_deg = NULL WHERE frame_id = 1")
         gear_usage.write(conn)  # come a fine giro di uno stadio
         conn.commit()
 

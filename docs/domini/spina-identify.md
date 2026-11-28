@@ -184,7 +184,7 @@ stretto un oggetto grande ha il centro fuori dall'inquadratura e contiene il pun
 stesso -- e' proprio il soggetto, e cercando solo quanto e' larga la foto non tornerebbe mai.
 La mezza diagonale serve a un'altra domanda, quanto e' grande la foto, e li' e' l'unico raggio
 che copre gli angoli. Poi, per ogni candidato, si dice se cade
-**dentro il rettangolo vero** dell'inquadratura (centro, lati e rotazione, che `frame_wcs` ha)
+**dentro il rettangolo vero** dell'inquadratura (centro, lati e rotazione, che `frame_sky` ha)
 o se e' solo li' vicino. Il rettangolo e' un'**informazione, non un filtro**: scartare e'
 l'operazione pericolosa, e "M 31 e' nell'inquadratura, NGC 206 e' fuori" e' cio' che l'utente
 vuole leggere. Dove la rotazione o i lati mancano -- lo schema dice che possono mancare a

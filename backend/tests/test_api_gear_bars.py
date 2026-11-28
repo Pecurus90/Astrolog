@@ -3,9 +3,12 @@ di un setup, di uno strumento e di un filtro sul piu' usato del suo gruppo, la L
 confronto dei campi, e quali campi di una scheda vengono dai file.
 """
 
+from unittest import mock
+
 import pytest
 from fastapi.testclient import TestClient
 
+from astrolog.api import work
 from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
@@ -83,7 +86,10 @@ def test_the_card_says_which_fields_the_files_told(due_setup):
     )
     assert camera["from_files"] == ["pixel_size_um", "width_px"]
 
-    due_setup.patch(f"/api/v1/gear/instruments/{camera['id']}", json={"pixel_size_um": 3.8})
+    # il lavoro che il pixel rimette in coda resta fermo: le pose del banco non hanno header da
+    # cui normalize rilegga la scheda
+    with mock.patch.object(work, "after", return_value=True):
+        due_setup.patch(f"/api/v1/gear/instruments/{camera['id']}", json={"pixel_size_um": 3.8})
 
     dopo = next(
         p for p in due_setup.get("/api/v1/gear").json()["instruments"] if p["name"] == "ASI2600MM"

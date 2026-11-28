@@ -12,6 +12,7 @@ from astrolog.pipeline.frame_row import night_columns
 from astrolog.spine import group
 from astrolog.spine.scan_store import home_timezone
 from astrolog.spine.stages import mark_pending, set_status
+from conftest import sky_solved
 
 # Due fusi lontani, perche' lo stesso istante cade in due notti diverse: e' cio' che il
 # progetto di prima sbagliava calcolando la notte in UTC.
@@ -124,10 +125,20 @@ def posa(
         ),
     ).lastrowid
     mark_pending(conn, frame_id)
-    for stadio in ("solve", "normalize"):
-        set_status(conn, frame_id, stadio, "done")
+    set_status(conn, frame_id, "normalize", "done")
     set_status(conn, frame_id, "identify", identify, reason=None if identify == "done" else "x")
     return frame_id
+
+
+def cielo(conn, frame_id, ra, dec, **misure):
+    """Il cielo di una posa del banco, come se fosse arrivato prima degli stadi: la soluzione li
+    rimanda in coda (schema `asks_type_sky_in`), qui tornano com'erano."""
+    stati = conn.execute(
+        "SELECT stage, status, reason FROM frame_stages WHERE frame_id = ?", (frame_id,)
+    ).fetchall()
+    sky_solved(conn, frame_id, ra, dec, **misure)
+    for stadio, stato, motivo in stati:
+        set_status(conn, frame_id, stadio, stato, reason=motivo)
 
 
 def corri(conn):

@@ -6,11 +6,21 @@ from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 
 from ..db import idlist
+from ..units import same_focal
 from . import counts
 from .rewrite import RewriteMark
 
-# The focal the rig is made with: the sky's where measured, the header's before (ADR 0016).
-_FOCAL = "COALESCE((SELECT w.focal_mm FROM frame_wcs w WHERE w.frame_id = f.id), f.focal_mm_raw)"
+# Rig focal (ADR 0016): measured with the card's pixel; else scale x rig camera's pixel (yours over
+# the files') x binning, never the sky's pixel; else FOCALLEN. `focal_from_scale`: db/connect.
+_FOCAL = (
+    "COALESCE((SELECT w.measured_focal_mm FROM frame_sky w WHERE w.frame_id = f.id),"
+    " focal_from_scale(f.binning * (SELECT COALESCE((SELECT d.value FROM declarations d"
+    "   WHERE d.entity_type = 'instrument' AND d.entity_key = i.kind || '|' || i.name"
+    "   AND d.field = 'pixel_size_um'), i.pixel_size_um) FROM rigs r"
+    "   JOIN instruments i ON i.id = r.camera_id WHERE r.id = f.rig_id),"
+    "  (SELECT w.scale_arcsec_px FROM frame_sky w WHERE w.frame_id = f.id)),"
+    " f.focal_mm_raw)"
+)
 
 
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
@@ -18,6 +28,17 @@ def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
         f"SELECT f.*, {_FOCAL} AS focal_mm FROM frames f WHERE f.id = ?",  # noqa: S608 - constant
         (frame_id,),
     ).fetchone()
+
+
+def off_their_focal(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> list[int]:
+    """Of these frames, those whose rig is not at their focal (ADR 0016): one put on a rig only
+    now reads its camera's pixel, and its measured focal can leave the header's."""
+    with idlist.holding(conn, frame_ids) as listed:
+        rows = conn.execute(
+            f"SELECT f.id, r.focal_mm AS rig_focal, {_FOCAL} AS focal FROM frames f"  # noqa: S608
+            f" JOIN rigs r ON r.id = f.rig_id WHERE f.id IN {listed}"
+        ).fetchall()
+    return [r["id"] for r in rows if not same_focal(r["rig_focal"], r["focal"])]
 
 
 def none_filter_id(conn: sqlite3.Connection) -> int | None:

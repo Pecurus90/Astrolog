@@ -26,11 +26,12 @@ from .models import (
     PipelineStatus,
     ScanEvent,
     ScanProgress,
+    StageRecord,
     StageState,
     WorkerOut,
     WorkerSnapshot,
 )
-from .scan import start_scan_all
+from .scan import active_folder_ids, start_scan_all
 
 router = APIRouter(prefix="/api/v1", tags=["pipeline"])
 
@@ -187,14 +188,40 @@ def status(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Pipe
     zone = _home_zone(conn)
     worker = _shown(snapshot)
     worker.ended_day = relative_day(worker.ended_at, zone)
+    action = action_for(snapshot)
+    if snapshot.state != WorkerState.RUNNING and (sky := _solving(conn, state)) is not None:
+        worker, action = sky, "stop"
     return PipelineStatus(
         last_scan=_last_scan(conn, zone),
         worker=worker,
         scan=scan_progress(state, conn),
-        # the stages that run: one in the graph without work would stay "to do" for ever
-        pending=pending_by_stage(conn, [s for s in ORDER if s != StageName.SCAN]),
-        action=action_for(snapshot),
+        # the stages that run, the sky's behind among them; one without work would stay "to do"
+        pending=pending_by_stage(
+            conn, [StageName.SOLVE, *(s for s in ORDER if s != StageName.SCAN)]
+        ),
+        action=action,
     )
+
+
+_SOLVED_IN_ROUND = "SELECT COUNT(*) FROM pipeline_solutions WHERE tried_at = ?"
+
+
+def _solving(conn: sqlite3.Connection, state: State) -> WorkerSnapshot | None:
+    """The pipeline behind solving, as the worker would show a stage (the phase stays
+    on screen): frames tried in its round on those still to try. None: not solving."""
+    since = state.behind.solving_since()
+    if since is None:
+        return None
+    done = conn.execute(_SOLVED_IN_ROUND, (since,)).fetchone()[0]
+    left = count_pending(conn, StageName.SOLVE)
+    if not left:
+        return None  # the round measures now: nothing of the sky left to show
+    total = done + left
+    return WorkerSnapshot(
+        state="running", stage=StageName.SOLVE, started_at=since, ended_at=None,
+        stages=[StageRecord(name=StageName.SOLVE, state="running", current=done, total=total,
+                            tally={}, pct=_pct(done, total))],
+    )  # fmt: skip
 
 
 def _reading_cut_short(conn: sqlite3.Connection, state: State) -> bool:
@@ -223,7 +250,8 @@ def run(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> WorkerO
     Returns the worker snapshot.
 
     It is the page's "Start"/"Resume" button: without this route the work requeued by an answer
-    in To confirm would wait for the next scan, and frames waiting for ASTAP would never start.
+    in To confirm would wait for the next scan, and frames waiting for ASTAP would never start:
+    their folders go to the pipeline behind, which solves them and then runs what follows.
 
     **If the last read did not reach the end, Resume reads the folders again.** Stages are asked
     for by remainder here, and `scan` is not a frame stage: a file never read leaves nothing in the
@@ -240,6 +268,8 @@ def run(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> WorkerO
     if _reading_cut_short(conn, state):
         started = start_scan_all(state, conn)
         return WorkerOut(worker=_shown(state.worker.snapshot()), skipped=started.skipped)
+    if count_pending(conn, StageName.SOLVE):  # the sky is behind's: its round, its thread
+        state.behind.kick(active_folder_ids(conn))
     # Only what has a remainder: the order and who pulls whom is `queue`'s.
     steps = queue(
         state.db_path,

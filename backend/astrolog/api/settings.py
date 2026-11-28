@@ -12,9 +12,7 @@ from ..clock import now_iso
 from ..db import config
 from ..db.transaction import transaction
 from ..site_of import Site, home_site
-from ..spine import moon_calendar, theme
-from ..spine.group import GroupReason
-from ..spine.solve import (
+from ..solver import (
     NO_SOLVER,
     NO_STAR_DATABASE,
     databases_next_to,
@@ -24,6 +22,8 @@ from ..spine.solve import (
     solver_where,
     solver_wrong_env,
 )
+from ..spine import moon_calendar, theme
+from ..spine.group import GroupReason
 from ..weather import view
 from . import tonight_sky
 from .deps import get_db

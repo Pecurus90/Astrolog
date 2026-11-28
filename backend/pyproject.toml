@@ -138,7 +138,7 @@ show_missing = true
 #                    frame, coordinate. Puro: niente DB, niente rete, niente stato.
 #   astrolog.vocab   i vocabolari: filtri -> bande, nomi di oggetti, software, strumenti. Puri.
 #   astrolog.db      la connessione, lo schema (schema.sql), dove sta il file sui tre bersagli.
-#   astrolog.spine   i sei stadi -- scan, solve, normalize, identify, group, measure -- piu'
+#   astrolog.spine   gli stadi vecchi -- scan, normalize, identify, group, measure -- piu'
 #                    stages.py (lo stato per frame per stadio). Ogni stadio calcola cio' che
 #                    gli manca e scrive attraverso la connessione che riceve.
 #   astrolog.worker  l'unico scrittore: un thread che esegue gli stadi in sequenza, si ferma
@@ -173,7 +173,7 @@ layers = [
 name = "Gli stadi non si conoscono fra loro: a metterli in fila e' spine.run"
 type = "independence"
 # measure e' nato nella pipeline nuova (pipeline/measure.py), non qui.
-modules = ["astrolog.spine.normalize", "astrolog.spine.solve", "astrolog.spine.identify", "astrolog.spine.group"]
+modules = ["astrolog.spine.normalize", "astrolog.spine.identify", "astrolog.spine.group"]
 
 [[tool.importlinter.contracts]]
 # Lo store di uno stadio e' suo: una query che serve a due stadi va in una casa comune
@@ -182,11 +182,10 @@ modules = ["astrolog.spine.normalize", "astrolog.spine.solve", "astrolog.spine.i
 # `normalize_store` col cancello verde.
 name = "Lo store di uno stadio lo importa solo lui"
 type = "forbidden"
-source_modules = ["astrolog.spine.normalize", "astrolog.spine.solve", "astrolog.spine.identify", "astrolog.spine.group"]
-forbidden_modules = ["astrolog.spine.scan_store", "astrolog.spine.normalize_store", "astrolog.spine.solve_store", "astrolog.spine.identify_store", "astrolog.spine.group_store"]
+source_modules = ["astrolog.spine.normalize", "astrolog.spine.identify", "astrolog.spine.group"]
+forbidden_modules = ["astrolog.spine.scan_store", "astrolog.spine.normalize_store", "astrolog.spine.identify_store", "astrolog.spine.group_store"]
 ignore_imports = [
   "astrolog.spine.normalize -> astrolog.spine.normalize_store",
-  "astrolog.spine.solve -> astrolog.spine.solve_store",
   "astrolog.spine.identify -> astrolog.spine.identify_store",
   "astrolog.spine.group -> astrolog.spine.group_store",
   # `identify_link` E' lo stadio identify -- e' la meta' che scrive l'oggetto -- quindi il suo

@@ -8,6 +8,7 @@ prove in `test_api_gear.py`.
 
 import re
 import sqlite3
+import threading
 from dataclasses import replace
 
 import pytest
@@ -17,7 +18,6 @@ from astrolog.spine import (
     group,
     identify,
     normalize,
-    solve,
     stages,
     typeless,
     typeless_answer,
@@ -26,9 +26,8 @@ from astrolog.spine import (
 from astrolog.spine.declarations import TypeAnswer
 from astrolog.spine.group import group_frames
 from astrolog.spine.identify import identify_frames
-from astrolog.spine.solve import solve_frames
-from conftest import add_folder, by_name, db, gear, run_normalize
-from test_solve import solver
+from astrolog.spine.run import after_the_sky
+from conftest import add_folder, by_name, db, gear, run_normalize, sky_solved
 from test_typeless import _frame
 
 CAMERA = "ATR2600M(USB2.0)"
@@ -62,8 +61,9 @@ def _normalize(conn, pose, tmp_path):
 
 
 def _solve(conn, pose, tmp_path):
-    stages.invalidate(conn, pose, "solve")
-    list(solve_frames(conn, exe="astap", run=solver({}), cache=tmp_path / "cache"))
+    for frame_id in pose:  # il cielo della pipeline, poi la fine del suo giro
+        sky_solved(conn, frame_id)
+    after_the_sky(conn, threading.Event())
 
 
 def _identify(conn, pose, tmp_path):
@@ -138,9 +138,6 @@ def test_the_rewrite_is_all_or_nothing(client, monkeypatch):
 
 _STADI = {
     "normalize": lambda conn, tmp: normalize.normalize_frames(conn),
-    "solve": lambda conn, tmp: solve.solve_frames(
-        conn, exe="astap", run=solver({}), cache=tmp / "cache"
-    ),
     "identify": lambda conn, tmp: identify.identify_frames(conn),
     "group": lambda conn, tmp: group.group_frames(conn),
 }
@@ -162,7 +159,7 @@ def test_a_stopped_round_writes_what_it_did(client, tmp_path, nome):
 @pytest.mark.parametrize("nome", list(_STADI))
 def test_a_round_that_breaks_writes_what_it_did(client, tmp_path, monkeypatch, nome):
     """E una corsa che si rompe dopo aver lavorato qualche frame, lo stesso."""
-    modulo = {"normalize": normalize, "solve": solve, "identify": identify, "group": group}[nome]
+    modulo = {"normalize": normalize, "identify": identify, "group": group}[nome]
     vero = modulo.frame_safely
     chiamate = []
 
@@ -234,7 +231,7 @@ def test_a_new_catalog_rewrites_the_names_it_gives_and_not_the_gear(
 
 
 def test_calibration_answered_takes_its_sky_off_the_gear(conn):
-    """ "Sono file di calibrazione" stacca il cielo da quei frame, e nessuno stadio li lavora
+    """ "Sono file di calibrazione" nasconde il cielo di quei frame, e nessuno stadio li lavora
     dopo: l'uso si riscrive nella risposta stessa, o l'Attrezzatura resterebbe a dire la scala di
     un dark."""
     radice = add_folder(conn, "D:/Astro")

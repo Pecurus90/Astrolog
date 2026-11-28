@@ -150,6 +150,21 @@ def test_a_degenerate_matrix_is_no_solution():
     assert astap.from_ini(astap.read_ini_text(ini)).reason == "no_solution"
 
 
+# La frase VERA di ASTAP CLI-2025.11.19 lanciato con `-d` su una cartella vuota: esce 1 e scrive
+# questo. Non e' scritta a memoria, e non e' un'ipotesi.
+SENZA_CATALOGO = "\nPLTSOLVD=F\nERROR=No star database found.\n"
+# Il catalogo scaricato a meta' (~1 GB), comune quanto non scaricato: un'altra frase.
+A_META = "\nPLTSOLVD=F\nERROR=Error reading star database.\n"
+
+
+def test_the_real_astap_phrase_is_the_one_we_match():
+    """La frase di ASTAP e' il contratto con un programma di qualcun altro: si confronta in
+    minuscolo e per contenimento, perche' il testo esatto cambia da una versione all'altra --
+    ma la parola chiave no. Qui si prova sul testo vero, non su uno inventato."""
+    assert astap.from_ini(astap.read_ini_text(SENZA_CATALOGO)).reason == "no_star_database"
+    assert astap.from_ini(astap.read_ini_text(A_META)).reason == "no_star_database"
+
+
 @pytest.mark.parametrize(
     "codice, ini, atteso",
     [

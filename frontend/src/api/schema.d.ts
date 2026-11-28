@@ -1087,7 +1087,8 @@ export interface paths {
          *     Returns the worker snapshot.
          *
          *     It is the page's "Start"/"Resume" button: without this route the work requeued by an answer
-         *     in To confirm would wait for the next scan, and frames waiting for ASTAP would never start.
+         *     in To confirm would wait for the next scan, and frames waiting for ASTAP would never start:
+         *     their folders go to the pipeline behind, which solves them and then runs what follows.
          *
          *     **If the last read did not reach the end, Resume reads the folders again.** Stages are asked
          *     for by remainder here, and `scan` is not a frame stage: a file never read leaves nothing in the
@@ -5182,7 +5183,7 @@ export interface components {
             bar_pct: number | null;
             /**
              * Scale Arcsec Px
-             * @description Measured on the solved frames, median: null until the solver has solved one. Named as in the schema (`frame_wcs`), which is where they come from. The same holds for `width_deg` and `height_deg`.
+             * @description Measured on the solved frames, median: null until the solver has solved one. Named as in the schema (`pipeline_solutions`), which is where they come from. The same holds for `width_deg` and `height_deg`.
              */
             scale_arcsec_px: number | null;
             /** Width Deg */

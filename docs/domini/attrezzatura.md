@@ -94,7 +94,7 @@ resta.
 
 **Quanto cielo inquadra un setup si misura**, e la scala prevista dalla scheda sta accanto (ADR 0021, 0033). La
 scala in arcosecondi per pixel e il campo inquadrato escono dai frame che il riconoscitore ha
-gia' risolto (`frame_wcs`), presi come **mediana** -- non media: un frame risolto storto, che su
+gia' risolto (`frame_sky`), presi come **mediana** -- non media: un frame risolto storto, che su
 un campo povero di stelle capita, sposterebbe la media e lascia ferma la mediana -- e' cio' che quel setup ha inquadrato
 davvero, riduttore compreso e con la camera montata come la monti tu. Il conto teorico -- focale
 e pixel -- direbbe un altro numero su ogni setup con un riduttore, e sarebbe giusto sulla carta
@@ -119,8 +119,8 @@ dice **conteggio in corso**, che non e' "non indicato nei file".
 stessa misura letta all'incontrario: per ogni posa risolta, scala per focale del setup diviso il
 binning, e la camera prende la **mediana**, al centesimo di micron (`camera_sky.write`). Una posa
 che non dice il binning non vota: un binning ignoto non vale 1. Lo scrive
-chi cambia cio' da cui dipende -- `normalize` e il solver a fine giro, la risposta "sono file di
-calibrazione" che stacca il cielo -- e la pagina lo legge e basta. Si
+chi cambia cio' da cui dipende -- `normalize`, la pipeline a fine giro (`run.after_the_sky`), la
+risposta "sono file di calibrazione" che nasconde il cielo -- e la pagina lo legge e basta. Si
 mostra solo dove i file e l'utente tacciono, e dice che e' ricavato: un riduttore che la focale
 dell'header non conta lo sposta. Per la stessa ragione non basta a proporre un'unione fra due
 grafie, che vuole il pixel noto (`docs/domini/spina-normalize.md`).

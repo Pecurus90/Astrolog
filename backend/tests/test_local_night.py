@@ -14,7 +14,6 @@ from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
 from astrolog.clock import local_iso
-from astrolog.spine.solve_store import SOLVE_ORDER_KEY
 from conftest import db, populate, review, unnamed_cards, write_fits
 
 TOKYO = {"SITELAT": 35.68, "SITELONG": 139.69}
@@ -48,22 +47,18 @@ def _sul_disco(path, quando):
 
 def test_in_the_east_the_night_is_cut_at_local_noon(db_path, tmp_path):
     """**La regola.** A Tokyo le 11:30 e le 13:30 UTC sono le 20:30 e le 22:30 di una stessa sera,
-    anche se in UTC stanno ai due lati di mezzogiorno. La stessa notte la legge il solver, che
-    risolve un frame per oggetto e notte (`solve_store.SOLVE_ORDER_KEY`)."""
+    anche se in UTC stanno ai due lati di mezzogiorno."""
     root = tmp_path / "lib"
     _posa(root / "a.fits", **{"DATE-OBS": "2026-03-14T11:30:00", **TOKYO})
     _posa(root / "b.fits", **{"DATE-OBS": "2026-03-14T13:30:00", **TOKYO})
 
     with _apri(db_path, root) as c:
         notti = _notti(c)
-        with db(c) as conn:
-            chiavi = conn.execute(f"SELECT {SOLVE_ORDER_KEY} FROM frames").fetchall()  # noqa: S608
 
     assert notti == {
         "a.fits": ("2026-03-14", "Asia/Tokyo"),
         "b.fits": ("2026-03-14", "Asia/Tokyo"),
     }
-    assert {k[0].split("|")[1] for k in chiavi} == {"2026-03-14"}
 
 
 def test_without_coordinates_the_home_site_gives_the_zone(db_path, tmp_path):

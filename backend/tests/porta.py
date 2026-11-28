@@ -29,11 +29,13 @@ def fill(conn: sqlite3.Connection, folder_id: int | None, upto: Upto) -> Any:
     if upto >= Upto.NORMALIZED:
         receipt = list(normalize_frames(conn))[-1]
     if upto >= Upto.IDENTIFIED:
-        # Nella suite il solver non gira: le pose che avrebbe preso restano "stelle ma nessuna
-        # soluzione", il cielo che non sa dire (`stages.ready`).
-        solve, failed = stages.StageName.SOLVE, stages.StageStatus.FAILED
-        for frame_id in stages.ready(conn, solve):
-            stages.set_status(conn, frame_id, solve, failed, reason="no_solution")
+        # Nella suite il solver non gira: le pose ancora da provare restano "nessuna soluzione",
+        # il cielo che non sa dire (`stages.SKY_TRIED`).
+        untried = stages.SKY_TRIED.format(frame="f.id")
+        conn.execute(
+            "INSERT INTO pipeline_solutions (frame_id, outcome, tried_at)"  # noqa: S608 - costante
+            f" SELECT f.id, 'no_solution', '2026-03-15T00:00:00Z' FROM frames f WHERE NOT {untried}"
+        )
         typeless_folders.write(conn)  # come a fine cielo
         receipt = identify(conn)
     return receipt

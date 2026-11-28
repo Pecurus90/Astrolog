@@ -4,6 +4,8 @@ transaction. The database never goes on a network share: WAL over SMB can corrup
 import sqlite3
 from pathlib import Path
 
+from ..units import focal_from_scale
+
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schema.sql"
 
 
@@ -41,6 +43,8 @@ def connect(path: str | Path, *, check_same_thread: bool = True) -> sqlite3.Conn
     conn.execute("PRAGMA journal_size_limit = 0")
     conn.execute("PRAGMA synchronous = NORMAL")
     conn.execute("PRAGMA busy_timeout = 5000")
+    # ADR 0016's focal in SQL, the formula still in `units` (normalize reads it per frame)
+    conn.create_function("focal_from_scale", 2, focal_from_scale, deterministic=True)
     return conn
 
 

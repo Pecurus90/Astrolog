@@ -11,23 +11,16 @@ scritte a fine stadio, e i piani di chi legge.
 """
 
 import re
+import threading
 
 from astrolog.fits.frame_type import FrameType
 from astrolog.spine import declarations as decl
 from astrolog.spine import typeless, typeless_answer
 from astrolog.spine.declarations import TypeAnswer
 from astrolog.spine.normalize import normalize_frames
-from astrolog.spine.solve import solve_frames
-from astrolog.spine.stages import (
-    FOLDER_SAYS,
-    WAITING_STAGES,
-    invalidate,
-    mark_pending,
-    set_status,
-    waiting_sql,
-)
-from conftest import add_folder, file_present, put_file, scan, sky_solved, write_fits
-from test_solve import solver
+from astrolog.spine.run import after_the_sky
+from astrolog.spine.stages import FOLDER_SAYS, WAITING_STAGES, mark_pending, waiting_sql
+from conftest import add_folder, file_present, put_file, scan, sky_solved, sky_tried, write_fits
 
 
 def _posa(conn, folder_id, rel_path, image_type="unknown"):
@@ -45,13 +38,20 @@ def _posa(conn, folder_id, rel_path, image_type="unknown"):
 
 # La regola composta dalle costanti della spina, non letta dallo schema: se la vista e le costanti
 # (chiave della cartella, parole della risposta) si separano, il confronto lo vede.
-_CIELO_RISOLTO = """(EXISTS (
-  SELECT 1 FROM frame_stages sv WHERE sv.frame_id = f.id AND sv.stage = 'solve'
-    AND sv.status = 'done') AND EXISTS (SELECT 1 FROM frame_wcs w WHERE w.frame_id = f.id))"""
+_CIELO_RISOLTO = """EXISTS (SELECT 1 FROM pipeline_solutions sv WHERE sv.frame_id = f.id
+  AND sv.outcome = 'solved')"""
+# senza cartella viva, un "calibration" detto a una cartella di un suo file tiene
+_FERMATO_SENZA_CARTELLA = f"""(NOT EXISTS (SELECT 1 FROM pipeline_files p4
+  JOIN pipeline_roots d4 ON d4.id = p4.root_id WHERE p4.frame_id = f.id
+  AND p4.state = 'present' AND d4.retired_at IS NULL)
+  AND EXISTS (SELECT 1 FROM pipeline_files p3 JOIN file_folders pf3 ON pf3.file_id = p3.id
+  JOIN declarations dc3 ON dc3.entity_type = '{decl.EntityType.FOLDER}'
+  AND dc3.field = '{decl.FOLDER_TYPE}' AND dc3.entity_key = pf3.folder_key
+  AND dc3.value = '{decl.TypeAnswer.CALIBRATION}' WHERE p3.frame_id = f.id))"""  # noqa: S608
 REGOLA = f"""
 f.image_type = '{FrameType.UNKNOWN}' AND CASE {FOLDER_SAYS}
   WHEN '{decl.TypeAnswer.LIGHT}' THEN 0 WHEN '{decl.TypeAnswer.CALIBRATION}' THEN 1
-  ELSE NOT {_CIELO_RISOLTO} END
+  ELSE {_FERMATO_SENZA_CARTELLA} OR NOT {_CIELO_RISOLTO} END
 """
 
 
@@ -86,15 +86,15 @@ def test_a_frame_that_enters_a_folder_answered_light_does_not_wait(conn):
 
 
 def test_the_sky_moves_the_mark_both_ways(conn):
-    """Risolto, il frame e' una foto e non aspetta; rimesso in fila dal cielo, torna ad
-    aspettare."""
+    """Risolto, il frame e' una foto e non aspetta; tolta la soluzione, torna ad aspettare, e
+    provato senza soluzione aspetta ancora."""
     radice = add_folder(conn, "D:/Astro")
     posa = _posa(conn, radice, "M51/a.fits")
     sky_solved(conn, posa)
     assert _scritto(conn, posa) == 0
-    invalidate(conn, [posa], "solve")
+    conn.execute("DELETE FROM pipeline_solutions WHERE frame_id = ?", (posa,))
     assert _scritto(conn, posa) == 1
-    set_status(conn, posa, "solve", "failed", reason="no_solution")
+    sky_tried(conn, posa)
     assert _scritto(conn, posa) == 1
     _come_la_regola(conn)
 
@@ -175,7 +175,7 @@ def test_any_write_to_an_input_moves_the_mark_without_a_helper(conn):
     assert _scritto(conn, posa) == 1
     sky_solved(conn, posa)
     assert _scritto(conn, posa) == 0
-    conn.execute("DELETE FROM frame_wcs WHERE frame_id = ?", (posa,))
+    conn.execute("DELETE FROM pipeline_solutions WHERE frame_id = ?", (posa,))
     assert _scritto(conn, posa) == 1
     typeless.declare(conn, "D:/Astro/luci", TypeAnswer.LIGHT)
     conn.execute("UPDATE pipeline_roots SET retired_at = 'ora' WHERE id = ?", (radice,))
@@ -196,22 +196,24 @@ def test_the_end_of_the_normalization_writes_the_folders(conn, tmp_path):
     _muto(tmp_path / "lib" / "notte" / "cal.fits", CALSTAT="BDF")
     scan(conn, tmp_path / "lib")
     for (frame_id,) in conn.execute("SELECT id FROM frames").fetchall():  # il cielo non sa dire
-        set_status(conn, frame_id, "solve", "failed", reason="no_solution")
+        sky_tried(conn, frame_id)
     assert typeless.by_folder(conn) == []  # ne' la scansione ne' uno stato la scrivono
     list(normalize_frames(conn))
     assert [g["frames"] for g in typeless.by_folder(conn)] == [1]
 
 
 def test_the_end_of_the_sky_writes_the_folders_it_cannot_tell(conn, tmp_path):
-    """Il cielo decide chi non sa dire: a fine stadio le cartelle si riscrivono, e quella dei file
-    che non ha risolto diventa una domanda."""
+    """Il cielo decide chi non sa dire: a fine giro (`run.after_the_sky`) le cartelle si
+    riscrivono, e quella dei file che non ha risolto diventa una domanda."""
     for i in range(2):
         _muto(tmp_path / "lib" / "dark" / f"{i}.fits")
     scan(conn, tmp_path / "lib")
+    list(normalize_frames(conn))
     assert typeless.by_folder(conn) == []
-    list(
-        solve_frames(conn, exe="astap", run=solver(esiti={0: None, 1: None}), cache=tmp_path / "c")
-    )
+    for (frame_id,) in conn.execute("SELECT id FROM frames").fetchall():
+        sky_tried(conn, frame_id)  # nessuna soluzione: il cielo non sa dire
+    assert typeless.by_folder(conn) == []  # la prova non le scrive
+    after_the_sky(conn, threading.Event())
     assert [g["frames"] for g in typeless.by_folder(conn)] == [2]
 
 

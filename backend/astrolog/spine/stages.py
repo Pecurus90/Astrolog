@@ -11,7 +11,8 @@ from . import frame_folder as folder
 
 
 class StageName(StrEnum):
-    """What the worker runs. `scan` reads folders and has no row in `frame_stages`."""
+    """What the worker runs. `scan` reads folders and has no row in `frame_stages`; `solve` is
+    the pipeline's, behind (ADR 0030): its state is `pipeline_solutions`, never a stage row."""
 
     SCAN = "scan"
     SOLVE = "solve"
@@ -23,7 +24,6 @@ class StageName(StrEnum):
 
 # The stages with a row per frame, the words of the `frame_stages.stage` CHECK.
 STAGES = (
-    StageName.SOLVE,
     StageName.NORMALIZE,
     StageName.IDENTIFY,
     StageName.GROUP,
@@ -40,12 +40,22 @@ class StageStatus(StrEnum):
 
 # stage -> the stages it needs
 DEPENDS: dict[StageName, tuple[StageName, ...]] = {
-    StageName.SOLVE: (),
     StageName.NORMALIZE: (),
-    StageName.IDENTIFY: (StageName.SOLVE, StageName.NORMALIZE),
+    StageName.IDENTIFY: (StageName.NORMALIZE,),
     StageName.GROUP: (StageName.NORMALIZE, StageName.IDENTIFY),
-    StageName.MEASURE: (StageName.SOLVE,),
+    StageName.MEASURE: (),
 }
+
+# Sky said, or never tried (no file in a live root): a timeout frees `identify` on the header's
+# name, a sky later sends it back (schema `asks_type_sky_*`).
+SKY_TRIED = (
+    "(EXISTS (SELECT 1 FROM pipeline_solutions ps WHERE ps.frame_id = {frame})"
+    " OR NOT EXISTS (SELECT 1 FROM pipeline_files pf JOIN pipeline_roots pr ON pr.id = pf.root_id"
+    " WHERE pf.frame_id = {frame} AND pf.state = 'present' AND pf.skip_reason IS NULL"
+    " AND pr.retired_at IS NULL))"
+)
+# the stages that wait for it
+AFTER_THE_SKY = frozenset({StageName.IDENTIFY})
 
 
 def downstream(stage: StageName) -> tuple[StageName, ...]:
@@ -60,17 +70,16 @@ def downstream(stage: StageName) -> tuple[StageName, ...]:
     return tuple(s for s in STAGES if s in out)
 
 
-# `identify` takes a frame the solver gave up on, not one it will retry; `group` stops frames
-# `identify` skipped with their reason, else they stay pending and the residue never reaches zero.
+# `group` stops frames `identify` skipped with their reason, else they stay pending and the
+# residue never reaches zero.
 SETTLED = {
-    (StageName.IDENTIFY, StageName.SOLVE): (StageStatus.DONE, StageStatus.FAILED),
     (StageName.GROUP, StageName.IDENTIFY): (StageStatus.DONE, StageStatus.SKIPPED),
 }
 
 # An unknown-type frame waits before `identify` until a solved sky or a folder `light` answer frees
 # it (a `calibration` answer keeps it waiting), or a dark would become hours.
 WAITING_FROM = StageName.IDENTIFY
-WAITING_STAGES = frozenset(downstream(StageName.SOLVE)) - {StageName.SOLVE}
+WAITING_STAGES = frozenset({StageName.IDENTIFY, StageName.GROUP, StageName.MEASURE})
 
 
 # The answer of a frame's folder; the waiting rule itself is the `frame_waits` view in `schema.sql`.
@@ -102,6 +111,8 @@ def ready(
         args.append(frame_id)
     if stage in WAITING_STAGES:
         sql += f" AND NOT ({WAITING_SQL})"
+    if stage in AFTER_THE_SKY:
+        sql += " AND " + SKY_TRIED.format(frame="s.frame_id")
     for dep in needs:
         settled = SETTLED.get((stage, dep), (StageStatus.DONE,))
         marks = ",".join("?" * len(settled))  # segnaposto-ok: two statuses, not one per frame
@@ -171,6 +182,10 @@ _WAITING = (
 )
 
 
+# the frames the pipeline has still to try: the solve's residue, behind
+_SKY_UNTRIED = f"SELECT COUNT(*) FROM frames f WHERE NOT {SKY_TRIED.format(frame='f.id')}"  # noqa: S608
+
+
 def _blocking(stage: StageName) -> frozenset[StageName]:
     """The upstream stages whose failure holds `stage` for ever, the whole chain up."""
     out: set[StageName] = set()
@@ -221,6 +236,8 @@ def pending_by_stage(
 
     # one count per stage on the `frame_stages_pending` index, not one GROUP BY sweep
     def left(s: StageName) -> int:
+        if s == StageName.SOLVE:
+            return conn.execute(_SKY_UNTRIED).fetchone()[0]
         n = conn.execute(_pending_sql(s), (s,)).fetchone()[0]
         return n - (conn.execute(waiting_sql(s), (s,)).fetchone()[0] if s in WAITING_STAGES else 0)
 

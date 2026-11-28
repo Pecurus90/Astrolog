@@ -6,6 +6,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from .stages import SKY_TRIED
+
 
 @dataclass(frozen=True, slots=True)
 class FrameRig:
@@ -63,11 +65,10 @@ def of(
 
 
 # A frame back in line for the solver: the sky has not looked at it yet.
-_WAITING_SKY = """
-SELECT DISTINCT f.object_id FROM frame_stages s JOIN frames f ON f.id = s.frame_id
-WHERE s.stage = 'solve' AND s.status = 'pending' AND f.object_id IS NOT NULL
-  AND f.copy_of IS NULL
-"""
+_WAITING_SKY = f"""
+SELECT DISTINCT f.object_id FROM frames f
+WHERE f.object_id IS NOT NULL AND f.copy_of IS NULL AND NOT {SKY_TRIED.format(frame="f.id")}
+"""  # noqa: S608 - constant of the spine
 
 
 def waiting_for_sky(conn: sqlite3.Connection) -> set[int]:

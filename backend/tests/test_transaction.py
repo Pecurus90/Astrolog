@@ -45,7 +45,7 @@ def test_a_commit_that_is_refused_leaves_nothing(conn):
         conn.execute(_A_FRAME)
         conn.execute(
             "INSERT INTO frame_stages(frame_id, stage, status, updated_at)"
-            " VALUES(999, 'solve', 'pending', 'now')"
+            " VALUES(999, 'normalize', 'pending', 'now')"
         )
     assert _frames(conn) == 0
     assert not conn.in_transaction

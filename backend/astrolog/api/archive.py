@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Depends, Query
 
 from ..db import derived_fresh
+from ..solver import solver_where
 from ..spine import (
     archive,
     archive_criteria,
@@ -19,7 +20,6 @@ from ..spine import (
 )
 from ..spine.archive import Family, Form
 from ..spine.counts import Scope, Subject
-from ..spine.solve import solver_where
 from .deps import get_db
 from .models_archive import (
     ArchiveCriterion,
