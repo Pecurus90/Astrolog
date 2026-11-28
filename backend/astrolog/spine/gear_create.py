@@ -7,8 +7,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ..db.inserted import inserted_id
-from ..vocab.filters import Passband, normalize_filter
-from ..vocab.header_value import normalize_header_value
+from ..vocab.filters import Passband
 from ..vocab.instruments import InstrumentKind
 from . import declarations, gear
 
@@ -31,20 +30,25 @@ def filter_id_by_name(conn: sqlite3.Connection, name: str) -> int | None:
     return None if row is None else row["id"]
 
 
-def create_filter(
-    conn: sqlite3.Connection, name: str, passband: str, now: str, is_none: bool = False
+def create_filter(  # noqa: PLR0913
+    conn: sqlite3.Connection,
+    name: str,
+    passband: str,
+    now: str,
+    is_none: bool = False,
+    standard: str | None = None,
 ) -> int:
-    """`is_none` for the "no filter" row, one in the archive."""
+    """`is_none` for the "no filter" row, one in the archive; `standard` the form it means."""
     return inserted_id(
         conn.execute(
-            "INSERT INTO filters(name, passband, is_none, created_at) VALUES(?, ?, ?, ?)",
-            (name, passband, int(is_none), now),
+            "INSERT INTO filters(name, passband, is_none, standard, created_at)"
+            " VALUES(?, ?, ?, ?, ?)",
+            (name, passband, int(is_none), standard, now),
         )
     )
 
 
-class SpellingTakenError(ValueError):
-    """That name is already a spelling of another filter of yours: the scan takes it there."""
+SpellingTakenError = declarations.SpellingTakenError  # the route maps it from here
 
 
 def filter_declared(
@@ -54,18 +58,21 @@ def filter_declared(
     now: str,
     card: Mapping[str, Any] | None = None,
 ) -> int:
-    """A vocabulary rename (`L` -> `Lum`) is learnt after the colour, so colour frames stay OSC; a
-    taken name is refused. `card` is brand, model and sheet (`gear.FILTER_FIELDS`)."""
-    mono = normalize_filter(name, bayer=False)
-    for spelling in {name, mono} - {None}:
-        taken = declarations.alias_target(conn, "filter", normalize_header_value(spelling))
-        if taken is not None and taken != name:
-            raise SpellingTakenError(f"{spelling} e' una grafia di {taken}")
-    if mono and mono != name and filter_id_by_name(conn, mono) is not None:
-        raise SpellingTakenError(f"{name} e' il tuo {mono}")
-    filter_id = create_filter(conn, name, Passband.UNKNOWN, now)
+    """Named as a standard form (`Blue`, `Ha`), it is that row: mono frames writing it come here.
+    A taken name is refused. `card`: brand, model and sheet (`gear.FILTER_FIELDS`)."""
+    taken = declarations.alias_target(conn, "filter", declarations.answer_key("filter", name))
+    if taken is not None and taken != name:
+        raise SpellingTakenError(f"{name} e' una grafia di {taken}")
+    declarations.refuse_filter_key_taken(conn, name)
+    standard = declarations.standard_of(name)
+    if standard == declarations.StandardFilter.NONE:
+        standard = None  # "no filter" is asked by signature, never a filter you own
+    if standard is not None:
+        row = conn.execute("SELECT name FROM filters WHERE standard = ?", (standard,)).fetchone()
+        if row is not None:
+            raise SpellingTakenError(f"{name} e' il tuo {row['name']}")
+    filter_id = create_filter(conn, name, Passband.UNKNOWN, now, standard=standard)
     written = {k: v for k, v in (card or {}).items() if v is not None and v != ""}
     gear.declare_filter(conn, filter_id, written, bands=bands, now=now)
-    if mono and mono != name:
-        declarations.learn(conn, "filter", mono, name, now)
+    declarations.filters_changed(conn, now)  # its name is a spelling now
     return filter_id

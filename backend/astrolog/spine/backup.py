@@ -15,7 +15,7 @@ from ..db import config
 from ..db.transaction import transaction
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
-from . import gear, gear_usage, previews
+from . import declarations, gear, gear_usage, previews
 
 log = logging.getLogger(__name__)
 
@@ -40,7 +40,7 @@ _SITES = (
 # Not in the export: a declared solver path beats the search, and wrong elsewhere it stops it.
 _STAYS_HERE: Final = config.SECRETS | {"astap_path"}
 _FILTER = (
-    "name", "brand", "model", "catalog_id", "passband", "is_none", "color", *gear.FILTER_SPECS
+    "name", "brand", "model", "standard", "passband", "is_none", "color", *gear.FILTER_SPECS
 )  # fmt: skip
 # one shot per path: the one on disk, else the last gone (a shot back reuses its older row)
 _SAMPLE = (
@@ -83,7 +83,8 @@ def collect(
         ),
         "filters": [_filter(conn, r) for r in conn.execute("SELECT * FROM filters ORDER BY name")],
         "header_aliases": rows(
-            "SELECT kind, header_value, target_key FROM header_aliases ORDER BY kind, header_value"
+            "SELECT kind, header_value, target_key, standard FROM header_aliases"
+            " ORDER BY kind, header_value"
         ),
         "declarations": rows(
             "SELECT entity_type, entity_key, field, value, created_at FROM declarations"
@@ -224,6 +225,7 @@ def restore(
         for f in data.get("filters", []):
             _restore_filter(conn, f, now)
         _restore_answers(conn, data, now)
+        declarations.filters_changed(conn, now)  # the written names read the answers back
         if db_path is not None:
             replaced = previews.restore(conn, db_path, data.get("previews", []))
         gear_usage.restore_rigs(conn, now)
@@ -246,10 +248,10 @@ def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -
     """The answers keyed by what they answer, not by a row id."""
     for a in data.get("header_aliases", []):
         conn.execute(
-            "INSERT INTO header_aliases(kind, header_value, target_key, created_at)"
-            " VALUES(?, ?, ?, ?) ON CONFLICT(kind, header_value)"
-            " DO UPDATE SET target_key = excluded.target_key",
-            (a["kind"], a["header_value"], a["target_key"], now),
+            "INSERT INTO header_aliases(kind, header_value, target_key, standard, created_at)"
+            " VALUES(?, ?, ?, ?, ?) ON CONFLICT(kind, header_value)"
+            " DO UPDATE SET target_key = excluded.target_key, standard = excluded.standard",
+            (a["kind"], a["header_value"], a["target_key"], a.get("standard"), now),
         )
     for d in data.get("declarations", []):
         conn.execute(
@@ -319,6 +321,9 @@ def _restore_folder(conn: sqlite3.Connection, folder: dict[str, Any], now: str) 
 def _restore_filter(conn: sqlite3.Connection, f: dict[str, Any], now: str) -> None:
     if f.get("is_none"):
         conn.execute("UPDATE filters SET is_none = 0 WHERE is_none = 1 AND name <> ?", (f["name"],))
+    if f.get("standard"):  # one row per standard: the file's wins, as for "no filter"
+        conn.execute("UPDATE filters SET standard = NULL WHERE standard = ? AND name <> ?",
+                     (f["standard"], f["name"]))  # fmt: skip
     filter_id = _upsert(conn, _Table("filters", _FILTER, ("name",)), f, now)
     conn.execute("DELETE FROM filter_bands WHERE filter_id = ?", (filter_id,))
     conn.executemany(

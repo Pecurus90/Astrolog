@@ -81,7 +81,6 @@ const PAGINA = daConfermare({
 function aperta() {
   rispondi({
     ...STANOTTE,
-    "/api/v1/vocab/filter-models": { stato: 200, corpo: { items: [] } },
     "/api/v1/review": { stato: 200, corpo: PAGINA },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "/api/health": { stato: 200, corpo: SALUTE },

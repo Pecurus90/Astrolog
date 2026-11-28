@@ -50,23 +50,6 @@ class BandOut(BaseModel):
     )
 
 
-class FilterModelOut(BaseModel):
-    """A filter ON THE MARKET, as it reads in the drop-down when a new filter is declared.
-
-    It is not a filter of the archive: it is an entry of the vocabulary the app carries inside. The
-    **aliases** stay out -- they serve to recognise a spelling in the header, and on screen they
-    would be noise. When one is picked from here, `catalog_id` remembers which entry it was."""
-
-    id: str
-    brand: str
-    name: str
-    passband: str
-
-
-class FilterModelList(BaseModel):
-    items: list[FilterModelOut]
-
-
 class FilterCandidate(BaseModel):
     """One of your filters, among which an answer is chosen: one with a known band."""
 
@@ -80,7 +63,6 @@ class FilterOut(BaseModel):
     name: str
     brand: str | None
     model: str | None
-    catalog_id: str | None
     passband: str
     is_none: bool
     bands: list[BandOut]

@@ -404,7 +404,7 @@
           dict({
             'chosen': False,
             'label': None,
-            'passband': 'DUO_HAOIII',
+            'passband': 'UNKNOWN',
             'rows': 1,
             'value': 'L-eXtreme',
           }),
@@ -483,7 +483,7 @@
             'frames': 1,
             'integration_s': 300.0,
             'name': 'L-eXtreme',
-            'passband': 'DUO_HAOIII',
+            'passband': 'UNKNOWN',
           }),
         ]),
         'frames': 1,
@@ -508,7 +508,7 @@
                 'frames': 1,
                 'integration_s': 300.0,
                 'name': 'L-eXtreme',
-                'passband': 'DUO_HAOIII',
+                'passband': 'UNKNOWN',
               }),
             ]),
             'frames': 1,
@@ -1136,9 +1136,6 @@
         ]),
         'integration_s': 480.0,
         'mergeable_into': list([
-          5,
-          1,
-          2,
         ]),
         'model': None,
         'mounted': None,
@@ -1173,9 +1170,6 @@
         ]),
         'integration_s': 120.0,
         'mergeable_into': list([
-          3,
-          1,
-          2,
         ]),
         'model': None,
         'mounted': None,
@@ -1210,9 +1204,6 @@
         ]),
         'integration_s': 360.0,
         'mergeable_into': list([
-          3,
-          5,
-          2,
         ]),
         'model': None,
         'mounted': None,
@@ -1254,7 +1245,7 @@
         'model': None,
         'mounted': None,
         'name': 'L-eXtreme',
-        'passband': 'DUO_HAOIII',
+        'passband': 'UNKNOWN',
         'thickness_mm': None,
         'untimed': 0,
       }),
@@ -1287,7 +1278,6 @@
           3,
           5,
           1,
-          2,
         ]),
         'model': None,
         'mounted': None,
@@ -1325,7 +1315,6 @@
           3,
           5,
           1,
-          2,
         ]),
         'model': None,
         'mounted': None,
@@ -2364,7 +2353,7 @@
             'id': 2,
             'kind': 'filter',
             'name': 'L-eXtreme',
-            'passband': 'DUO_HAOIII',
+            'passband': 'UNKNOWN',
             'ring_from': 66.67,
             'ring_to': 100.0,
           }),
@@ -2640,18 +2629,36 @@
         'name': 'OSC',
         'passband': 'OSC',
       }),
-      dict({
-        'id': 2,
-        'name': 'L-eXtreme',
-        'passband': 'DUO_HAOIII',
-      }),
     ]),
     'filters': list([
       dict({
         'bands': list([
         ]),
         'brand': None,
-        'catalog_id': None,
+        'frames': 1,
+        'id': 2,
+        'is_none': False,
+        'model': None,
+        'name': 'L-eXtreme',
+        'passband': 'UNKNOWN',
+        'rigs': list([
+          dict({
+            'camera': 'Canon EOS 700D',
+            'frames': 1,
+            'optics': None,
+          }),
+        ]),
+        'subjects': list([
+          dict({
+            'frames': 1,
+            'name': 'IC 1396',
+          }),
+        ]),
+      }),
+      dict({
+        'bands': list([
+        ]),
+        'brand': None,
         'frames': 1,
         'id': 4,
         'is_none': False,
@@ -2676,7 +2683,6 @@
         'bands': list([
         ]),
         'brand': None,
-        'catalog_id': None,
         'frames': 1,
         'id': 6,
         'is_none': False,
@@ -2969,7 +2975,7 @@
         'key': 'lookalikes',
       }),
       dict({
-        'count': 2,
+        'count': 3,
         'key': 'filters',
       }),
       dict({
@@ -2982,7 +2988,7 @@
       }),
     ]),
     'settled_objects': 0,
-    'to_confirm': 11,
+    'to_confirm': 12,
     'typeless': list([
     ]),
     'unclear': list([

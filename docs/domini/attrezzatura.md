@@ -321,17 +321,18 @@ strumento*, coi tasselli Filtro e Setup: il filtro col nome e la banda, il setup
 camera a pillole fra i tuoi pezzi e la focale effettiva obbligatoria (il disco del filtro che
 scrivi ha gia' il colore delle sue bande: `GET /gear` manda `band_passbands`, la tabella di
 `passband_from_bands` per ogni insieme di bande) -- senza,
-i file che la dicono farebbero un secondo setup. Se il vocabolario darebbe al filtro un altro nome
-(`L` diventa `Lum`), il filtro lo impara come una rinomina: la regola si legge dopo il colore, e i
-frame mono di chi scrive `L` vengono a lui mentre quelli a colori restano OSC. Se quel nome e' gia'
-un tuo filtro, si rifiuta: i frame ci stanno gia', e si rinomina quello. Il setup sta anche fra le dichiarazioni, perche'
+i file che la dicono farebbero un secondo setup. Se il nome e' una forma della lista standard
+(`Blue`, `Ha`), il filtro e' quella forma: i frame mono di chi scrive `B` o `Ha` vengono a lui,
+quelli a colori a banda larga restano OSC (`test_a_filter_written_by_hand_with_a_standard_name_is_that_standard`).
+Se quella forma e' gia' un tuo filtro, si rifiuta: i frame ci stanno gia', e si rinomina quello. Il setup sta anche fra le dichiarazioni, perche'
 un'unione della sua ottica o della sua camera cancella i setup e `normalize` rifa' solo quelli con
 dei frame. Filtri e setup si correggono da qui (Marco, 25/9/2026): il nome di
 un setup, la scheda di un filtro, e l'unione di due grafie, di un pezzo o di un filtro -- la
 destinazione di un filtro e' uno con la banda nota, la stessa regola della tendina di *Da
-confermare*. Un filtro rinominato o unito non rinasce: la regola imparata vale anche sul nome che il
-vocabolario da' alla grafia dell'header (`L` diventa `Lum`), e vale dopo il colore, quindi su una
-camera a colori `L` resta OSC.
+confermare*; la riga di una forma standard va solo in un filtro della stessa banda che non ne ha
+una (`Lum` dentro il tuo `Astronomik L` si', dentro `R` no), e la forma la segue. Un filtro
+rinominato o unito non rinasce: la riga sa la sua forma (`filters.standard`), e su una camera a
+colori `L` resta OSC.
 
 **Cancellare un pezzo** (Marco, 21/10/2026): si cancella solo un pezzo senza frame. Uno che ne
 tiene si rifiuta, e l'app dice chi lo usa e quanti frame: nessuna ora si perde.

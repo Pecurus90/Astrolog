@@ -61,14 +61,9 @@ export const en = {
   "review.filters.why":
     "Filters not recognised. The association also applies to future frames.",
   "review.filters.mine": "Existing filter: {nome}",
-  "review.filters.searchFor": "Search models for {nome}",
   "review.filters.how": "How to answer for {nome}",
   "review.filters.way.mine": "Existing filter",
-  "review.filters.way.catalog": "Catalog model",
   "review.filters.way.new": "New filter",
-  "review.filters.searchHint": "Brand or name",
-  "review.filters.found": "Models found",
-  "review.filters.noneFound": "No model for \"{cerca}\". If it is not listed, select New filter.",
   "review.filters.name": "Name",
   "review.gear": "Equipment to complete",
   "review.gear.why": "Camera, optics or filter not stated in the files. The answer applies to every frame with the same headers, future ones too.",
@@ -281,7 +276,6 @@ export const en = {
     "Name already used by another instrument. No changes saved.",
   "review.apply.contradictsBands":
     "The chosen model does not have the bands given. Choose another model or a new filter. No changes saved.",
-  "review.models.failed": "Model list not available",
   "review.loading": "Loading\u2026",
   "review.failed": "To confirm not available",
   "action.retry": "Try again",

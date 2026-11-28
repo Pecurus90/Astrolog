@@ -229,7 +229,10 @@ def _written_meanwhile(client, db_path, when: str):
         def between(statement: str) -> None:
             if when in statement:
                 other = connect(db_path)
-                other.execute("INSERT OR IGNORE INTO pipeline_filters (name) VALUES (?)", ("x",))
+                other.execute(
+                    "INSERT OR IGNORE INTO pipeline_filter_spellings (written, key) VALUES (?, ?)",
+                    ("x", "x"),
+                )
                 other.commit()
                 other.close()
 

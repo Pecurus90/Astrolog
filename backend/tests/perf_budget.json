@@ -79,10 +79,6 @@
   "misura_ms": 5.4,
   "soglia_ms": 100
  },
- "/api/v1/vocab/filter-models": {
-  "misura_ms": 0.9,
-  "soglia_ms": 100
- },
  "/api/v1/review/objects/settled?limit=5&offset=0": {
   "misura_ms": 12.5,
   "soglia_ms": 100

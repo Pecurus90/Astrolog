@@ -67,7 +67,6 @@ const PAGINA = daConfermare({ to_confirm: 2, objects: [DUBBIO, SENZA_NOME], sett
 function aperta(pagina: unknown = PAGINA) {
   rispondi({
     ...STANOTTE,
-    "/api/v1/vocab/filter-models": { stato: 200, corpo: { items: [] } },
     "/api/v1/review/apply": { stato: 200, corpo: { changed: 1, requeued: 64, run_started: true } },
     "/api/v1/review": { stato: 200, corpo: pagina },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },

@@ -9,12 +9,13 @@ from pathlib import Path
 import pytest
 
 from astrolog.pipeline.card import Card, Conditions, FrameType
-from astrolog.pipeline.filters import Band, StandardFilter
+from astrolog.pipeline.filters import StandardFilter
 from astrolog.pipeline.roots import add_root
 from astrolog.pipeline.scan import scan_root
 from astrolog.pipeline.scanner import Skip
 from astrolog.pipeline.sky import PointingSource
 from astrolog.pipeline.values import Program
+from astrolog.spine.frame_filter import STANDARD_ROWS
 from conftest import NOW, nina_light
 
 _ALL = Path(__file__).parents[1].joinpath("astrolog", "schema.sql").read_text("utf-8")
@@ -58,12 +59,25 @@ def test_the_columns_are_the_dataclass_fields(table: str, row: type):
     assert columns == ["file_id", *(f.name for f in fields(row))]
 
 
-@pytest.mark.parametrize(("column", "enum"), [("standard", StandardFilter), ("band", Band)])
-def test_every_filter_check_lists_every_member(column: str, enum: type[StrEnum]):
-    """Standard e banda stanno in piu' tabelle: ognuna elenca tutto."""
-    for listed in re.findall(rf"{column}\s+TEXT[^,]*?IN \(([^)]*)\)", SCHEMA):
-        assert set(re.findall(r"'([^']+)'", listed)) == {m.value for m in enum}
-    assert re.search(rf"{column}\s+TEXT[^,]*?IN \(", SCHEMA)
+# test-tolto: test_every_filter_check_lists_every_member[band] -- `Band` and pipeline_filter_bands
+# gone: bands live in filter_bands, no CHECK.
+_STANDARDS = {m.value for m in StandardFilter}
+
+
+@pytest.mark.parametrize(
+    ("table", "members"),
+    [
+        ("pipeline_filter_spellings", _STANDARDS),
+        ("header_aliases", _STANDARDS),
+        ("filters", set(STANDARD_ROWS)),  # no "none" (is_none says it), plus the colour matrix
+    ],
+)
+def test_every_filter_check_lists_every_member(table: str, members: set[str]):
+    """Lo standard sta in piu' tabelle: ognuna elenca tutto."""
+    whole = _ALL[_ALL.index(f"CREATE TABLE {table} (") :]
+    listed = re.search(r"standard\s+TEXT[^,]*?IN \(([^)]*)\)", whole[: whole.index(") STRICT;")])
+    assert listed is not None
+    assert set(re.findall(r"'([^']+)'", listed.group(1))) == members
 
 
 def test_the_schema_refuses_a_start_in_another_form(conn, tmp_path):

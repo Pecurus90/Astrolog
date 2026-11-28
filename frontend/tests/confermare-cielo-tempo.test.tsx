@@ -110,7 +110,6 @@ const RICEVUTA = { stato: 200, corpo: { changed: 1, requeued: 0, run_started: fa
 function aperta(pagina: unknown = PAGINA) {
   rispondi({
     ...STANOTTE,
-    "/api/v1/vocab/filter-models": { stato: 200, corpo: { items: [] } },
     "/api/v1/review/apply": RICEVUTA,
     "/api/v1/review": { stato: 200, corpo: pagina },
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },

@@ -58,14 +58,9 @@ export const it = {
   "review.filters.why":
     "Filtri non riconosciuti. L'associazione vale anche per i frame futuri.",
   "review.filters.mine": "Filtro esistente: {nome}",
-  "review.filters.searchFor": "Cerca fra i modelli per {nome}",
   "review.filters.how": "Come rispondere per {nome}",
   "review.filters.way.mine": "Filtro esistente",
-  "review.filters.way.catalog": "Modello da catalogo",
   "review.filters.way.new": "Nuovo filtro",
-  "review.filters.searchHint": "Marca o nome",
-  "review.filters.found": "Modelli trovati",
-  "review.filters.noneFound": "Nessun modello per \u00ab{cerca}\u00bb. Se non \u00e8 in elenco, seleziona Nuovo filtro.",
   "review.filters.name": "Nome",
   "review.gear": "Attrezzatura da completare",
   "review.gear.why": "Camera, ottica o filtro non indicati nei file. La risposta vale per tutti i frame con le stesse intestazioni, anche futuri.",
@@ -282,7 +277,6 @@ export const it = {
     "Nome gi\u00e0 usato da un altro strumento. Nessuna modifica salvata.",
   "review.apply.contradictsBands":
     "Il modello scelto non ha le bande indicate. Scegli un altro modello o un filtro nuovo. Nessuna modifica salvata.",
-  "review.models.failed": "Elenco dei modelli non disponibile",
   "review.loading": "Caricamento\u2026",
   "review.failed": "Da confermare non disponibile",
   "action.retry": "Riprova",

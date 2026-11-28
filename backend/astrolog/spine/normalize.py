@@ -5,19 +5,12 @@ import logging
 import sqlite3
 from collections.abc import Callable, Iterator
 from functools import cache, partial
-from typing import Any, NamedTuple, cast
+from typing import Any, NamedTuple
 
 from ..clock import now_iso
 from ..db.transaction import transaction
 from ..units import focal_buckets
-from ..vocab.filters import (
-    NO_FILTER_NAME,
-    Passband,
-    is_broadband_word,
-    normalize_filter,
-    passband_of,
-)
-from ..vocab.header_value import normalize_header_value
+from ..vocab.filters import NO_FILTER_NAME, Passband
 from ..vocab.instruments import InstrumentKind
 from ..vocab.software import normalize_software
 from . import (
@@ -25,6 +18,7 @@ from . import (
     camera_specs,
     copies,
     declarations,
+    frame_filter,
     gear_usage,
     header_asks,
     night_rig,
@@ -214,43 +208,20 @@ def _filter_for(
     # colour belongs to the camera, not the frame: a program that omits `BAYERPAT` is not mono
     bayer = bool(frame["bayer_pattern"])
     colour = bayer or unfiltered.is_colour(conn, given.camera, colours)
-    key = normalize_header_value(frame["filter_raw"])
-    name = declarations.alias_target(conn, "filter", key) if key else None
-    if name is not None:
-        filter_id = filter_id_by_name(conn, name)
-        # an answer on a word the vocabulary does not know (`Filtro1`) stays the user's
-        broadband = colour and is_broadband_word(frame["filter_raw"])
-        if filter_id is not None and not broadband:
-            return filter_id, True
-        if filter_id is None:
-            # the rule points to a vanished filter: warn and fall back, since losing it silently is
-            # worse; not recreated like an instrument, its band would be unknown
-            log.warning(
-                "normalize: regola verso un filtro sparito",
-                extra={"filter": name, "frame_id": frame["id"]},
-            )
-
-    # without a Bayer matrix mono and colour look alike, and `none` may be an empty wheel slot: the
-    # signature's answer says it. It speaks of a mono; on colour it is OSC anyway.
-    if not colour and unfiltered.says_no_filter(frame["filter_raw"]):
+    said = frame_filter.spelled(conn, frame["filter_raw"])
+    raw = frame["filter_raw"]
+    known = said.standard or said.name or frame_filter.is_broad_word(raw)
+    if colour and (unfiltered.says_no_filter(raw) or known):
+        return frame_filter.on_colour(conn, raw, said, now, counts)
+    # a name no list knows is asked, on colour too (ADR 0031). Without a matrix `none` may be an
+    # empty slot: the signature's answer says it (spina-normalize.md).
+    if not colour and (unfiltered.says_no_filter(raw) or said.standard == frame_filter.NONE):
         if answered is not None and answered.filter == signature.FilterAnswer.NO_FILTER:
             return _no_filter(conn, frame, now)
         if answered is not None and answered.filter_name:
             return _answered_filter(conn, frame, answered.filter_name, now)
         return None, False
-    canonical = normalize_filter(frame["filter_raw"], bayer=colour)
-    # the learned rule also applies to the vocabulary's name, or a renamed filter would be reborn
-    kept = declarations.alias_target(conn, "filter", normalize_header_value(canonical or ""))
-    if kept and (filter_id := filter_id_by_name(conn, kept)) is not None:
-        return filter_id, True
-    band = passband_of(canonical)
-    # a silent filter returned above, and with a colour matrix it is at least OSC
-    named = cast(str, canonical)
-    filter_id = filter_id_by_name(conn, named)
-    if filter_id is None:
-        filter_id = create_filter(conn, named, band, now)
-        counts["filters"] += 1
-    return filter_id, band != Passband.UNKNOWN
+    return frame_filter.by_name(conn, raw, said, now, counts)
 
 
 def _answered_filter(

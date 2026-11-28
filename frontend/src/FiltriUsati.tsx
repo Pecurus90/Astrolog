@@ -40,7 +40,6 @@ export const VARIANTE: Record<string, string> = {
   TRI_NB: "as-filtro--tri",
   MULTI_NB: "as-filtro--quad",
   OSC: "as-filtro--colori",
-  OSC_LP: "as-filtro--colori-lp",
   OSC_UVIR: "as-filtro--colori-uvir",
   NONE: "as-filtro--senza",
   UNKNOWN: "as-filtro--ignoto",

@@ -13,12 +13,20 @@ import { describe, expect, it } from "vitest"
 
 import { VARIANTE } from "../src/FiltriUsati"
 
-/** Le bande che il backend puo' scrivere in `passband`, dal file che le elenca. Da `frontend/`,
- *  dove vitest gira: sotto jsdom `import.meta.url` e' un indirizzo web e non porta al repo. */
+/** Le bande che il backend puo' scrivere in `passband`: i valori di `class Passband(StrEnum)`,
+ *  fino alla prima riga vuota. Da `frontend/`, dove vitest gira: sotto jsdom `import.meta.url` e'
+ *  un indirizzo web e non porta al repo. */
 function bandeDelVocabolario(): string[] {
-  const file = resolve(process.cwd(), "..", "backend", "astrolog", "vocab", "filters.json")
-  const dati = JSON.parse(readFileSync(file, "utf-8")) as { passbands: string[] }
-  return dati.passbands
+  const file = resolve(process.cwd(), "..", "backend", "astrolog", "vocab", "filters.py")
+  const righe = readFileSync(file, "utf-8").split(/\r?\n/)
+  const inizio = righe.indexOf("class Passband(StrEnum):")
+  expect(inizio, "class Passband(StrEnum) non trovata").toBeGreaterThanOrEqual(0)
+  const fine = righe.indexOf("", inizio)
+  const blocco = righe.slice(inizio + 1, fine === -1 ? undefined : fine)
+  // una riga che non si legge non si salta: nasconderebbe una banda
+  const strane = blocco.filter((r) => !/^ {4}[A-Z0-9_]+ = "[A-Z0-9_]+"$/.test(r))
+  expect(strane, "righe di Passband che la prova non legge").toEqual([])
+  return blocco.map((r) => (/"([A-Z0-9_]+)"/.exec(r) as RegExpExecArray)[1] as string)
 }
 
 /** Le varianti che il **foglio** disegna davvero. Il foglio e' la consegna di Design e si porta
@@ -73,7 +81,7 @@ describe("la pastiglia di un filtro", () => {
   })
 
   it("ogni banda ha il SUO colore, non quello di una vicina", () => {
-    // Il foglio v30 ne disegna una per banda (Marco, 8/10/2026). Accorpare due bande -- le tre
+    // Il foglio v30 ne disegna una per banda (Marco, 8/10/2026). Accorpare due bande -- le due
     // `OSC*`, le due `DUO_*` -- vuol dire dare a un filtro il colore di un altro, e chi riprende in
     // banda stretta con due duo-band si ritroverebbe due pezzi identici nella barra.
     const colori = Object.values(VARIANTE)

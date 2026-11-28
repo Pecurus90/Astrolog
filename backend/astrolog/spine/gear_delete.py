@@ -4,7 +4,7 @@ hour is lost. A chosen part leaves its rigs; the optics or camera of a rig stays
 import sqlite3
 
 from ..db import idlist
-from . import counts, gear_usage
+from . import counts, declarations, gear_usage
 from .declarations import instrument_key
 from .rigs import PART_FIELDS, SPACER_FIELD
 
@@ -87,7 +87,7 @@ def delete_instrument(conn: sqlite3.Connection, instrument_id: int) -> None:
 def delete_filter(conn: sqlite3.Connection, filter_id: int) -> None:
     """ "No filter" is not a filter you own: not found. Raises LookupError, InUseError."""
     row = conn.execute(
-        "SELECT id FROM filters WHERE id = ? AND is_none = 0", (filter_id,)
+        "SELECT id, name FROM filters WHERE id = ? AND is_none = 0", (filter_id,)
     ).fetchone()
     if row is None:
         raise LookupError(f"filtro {filter_id}")
@@ -95,6 +95,7 @@ def delete_filter(conn: sqlite3.Connection, filter_id: int) -> None:
     if frames:
         raise _users(conn, frames)
     _drop(conn, "filter", "filters", filter_id)
+    declarations.forget_filter(conn, row["name"])  # its spellings are questions again
 
 
 def _drop(conn: sqlite3.Connection, subject: str, table: str, row_id: int) -> None:

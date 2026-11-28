@@ -163,7 +163,6 @@ def _review(get: Get) -> dict[str, Any]:
     first, items = _pages(get, "/review/objects/settled")
     return {
         "page": get("/review"),
-        "filter models": get("/vocab/filter-models"),
         "settled": {**first, "items": items},
     }
 

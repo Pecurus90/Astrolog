@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 
@@ -151,14 +151,6 @@ function LaPagina({ formato }: { formato: Formato }) {
   useEffect(() => {
     if (pronta && meta) document.getElementById(meta)?.scrollIntoView?.({ block: "start" })
   }, [pronta, meta])
-  const modelli = useQuery({
-    queryKey: ["filter-models"],
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/vocab/filter-models")
-      if (error) throw new Error(t("review.models.failed"))
-      return data.items
-    },
-  })
 
   const applica = useMutation({
     mutationFn: async () => {
@@ -365,9 +357,6 @@ function LaPagina({ formato }: { formato: Formato }) {
       <SezioneFiltri
         filtri={dati.filters}
         miei={dati.filter_choices}
-        modelli={modelli.data ?? []}
-        // **Una coda che non si e' potuta leggere non e' una coda vuota**: la domanda lo dice
-        senzaModelli={modelli.isError}
         risposte={accumulo.filters}
         onRisposta={scrivi("filters")}
       />

@@ -4,6 +4,9 @@ l'Applica che trasforma le risposte in regole valide per tutto l'archivio.
 L'archivio di prova e' quello sintetico: dentro ci sono di proposito le lettere sole dei
 filtri, la stessa camera scritta in due modi e una montatura al posto dell'ottica. La sezione
 Oggetti della stessa pagina sta in `test_review_objects.py`, col suo banco misto.
+
+test-tolto: test_a_model_from_the_catalog_answers_the_question -- catalogo e `catalog_id` tolti
+(passo 40.6): marca, modello e bande insieme li prova il test che lo precede.
 """
 
 import re
@@ -242,20 +245,6 @@ def test_review_declares_a_filter_with_its_bands(client):
         assert riga["brand"] == "Optolong"
         bande = conn.execute("SELECT band, width_nm FROM filter_bands").fetchall()
         assert {b["band"]: b["width_nm"] for b in bande} == {"HA": 3.0, "OIII": 3.0}
-
-
-def test_a_model_from_the_catalog_answers_the_question(client):
-    """Scegliere un modello in commercio e' una risposta intera: la banda e' quella del modello, la
-    domanda si chiude e i frame tornano in lavorazione. Il modello porta la banda, non le bande
-    fisiche: senza, la riga restava UNKNOWN e la domanda aperta con la risposta data."""
-    h = _filtro(review(client), "N")
-    out = apply(client, filters=[{"id": h["id"], "catalog_id": "optolong-l-extreme",
-                                  "brand": "Optolong", "model": "L-eXtreme",
-                                  "name": "Optolong L-eXtreme"}])  # fmt: skip
-    assert out["requeued"] == h["frames"]
-    dopo = review(client)
-    assert "Optolong L-eXtreme" not in [f["name"] for f in dopo["filters"]]
-    assert _filtro(dopo, "Optolong L-eXtreme")["passband"] == "DUO_HAOIII"
 
 
 @pytest.mark.parametrize("verso", ["nessun filtro", "un altro sconosciuto"])

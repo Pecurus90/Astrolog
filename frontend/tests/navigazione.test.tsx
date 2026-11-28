@@ -31,7 +31,6 @@ function configurata() {
     ...STANOTTE,
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "/api/v1/review": { stato: 200, corpo: REVISIONE },
-    "/api/v1/vocab/filter-models": { stato: 200, corpo: { items: [] } },
     "/api/health": { stato: 200, corpo: SALUTE },
     ...CASA,
     ...SPINA,

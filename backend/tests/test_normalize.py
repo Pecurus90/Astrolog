@@ -3,9 +3,12 @@ dell'utente. Una regola, un test che si rompe se la regola si rompe.
 
 L'archivio di prova e' quello sintetico (`synthetic.py`), non quello di Marco: gli header
 sono dei quattro software supportati piu' i casi che rompono le assunzioni.
+
+test-tolto: test_normalize_says_it_when_a_rule_is_stale -- l'avviso "filtro sparito" non c'e' piu':
+una risposta verso un filtro che non esiste non vale, la grafia torna domanda (passo 40.6).
 """
 
-from astrolog.spine import signature, stage_run, stages
+from astrolog.spine import declarations, gear_create, signature, stage_run, stages
 from astrolog.spine import signature_page as cards
 from astrolog.spine.normalize import normalize_frames
 from conftest import (
@@ -52,7 +55,7 @@ def test_normalize_vocab_corpus(conn, archive):
 
     bands = {r["name"]: r["passband"] for r in rows(conn, "SELECT name, passband FROM filters")}
     assert bands["Lum"] == "L" and bands["R"] == "R"
-    assert bands["L-eXtreme"] == "DUO_HAOIII"  # un modello di catalogo porta la sua banda
+    assert bands["L-eXtreme"] == "UNKNOWN"  # un modello: fuori dalla lista, si chiede (40.6)
     assert bands["OSC"] == "OSC"  # ASIAIR a colori senza filtro: la matrice e' la banda
     assert bands["N"] == "UNKNOWN"  # una lettera fuori dalla lista: non si indovina
     assert bands["X"] == "UNKNOWN"
@@ -76,8 +79,10 @@ def test_normalize_bayer_decides_when_filter_is_none(conn, archive):
 
 
 def test_normalize_keeps_the_filter_screwed_on_a_colour_camera(conn, archive):
-    """Una camera a colori con un duo-banda davanti non e' OSC: il filtro c'e' e vale."""
+    """Una camera a colori con un duo-banda davanti non e' OSC: il filtro c'e', col suo nome;
+    un modello fuori dalla lista e' una domanda (passo 40.6), non la matrice."""
     f = frame_by_file(conn, "Light_003.fits")
+    assert one(conn, "SELECT passband FROM filters WHERE id = ?", (f["filter_id"],)) == "UNKNOWN"
     assert one(conn, "SELECT name FROM filters WHERE id = ?", (f["filter_id"],)) == "L-eXtreme"
 
 
@@ -196,15 +201,12 @@ def test_normalize_is_incremental_and_idempotent(conn, tmp_path):
 def test_normalize_reopens_downstream_when_it_changes_something(conn, tmp_path):
     """Cambiare il filtro di un frame gia' lavorato rimette in coda cio' che dipende da lui,
     passando da `invalidate`: e' l'unica via."""
-    write_light(tmp_path / "a.fits", filt="L")
+    write_light(tmp_path / "a.fits", filt="Filtro1")  # 'L' no: una risposta su una forma si ignora
     scan(conn, tmp_path)
     run_normalize(conn)
     fid = one(conn, "SELECT id FROM frames")
-    conn.execute("INSERT INTO filters(name, passband, created_at) VALUES('Chroma L', 'L', 'ora')")
-    conn.execute(
-        "INSERT INTO header_aliases(kind, header_value, target_key, created_at)"
-        " VALUES('filter', 'l', 'Chroma L', 'ora')"
-    )
+    gear_create.filter_declared(conn, "Chroma L", [{"band": "L"}], "ora")
+    declarations.learn(conn, "filter", "Filtro1", "Chroma L", "ora")
     stages.invalidate(conn, [fid], "normalize")  # e' cio' che fa la risposta dell'utente
     for stage in ("measure", "identify", "group"):
         # dopo l'invalidazione, e non prima: cosi' solo normalize puo' riaprirli, e il test
@@ -247,19 +249,18 @@ def test_normalize_survives_a_frame_without_anything(conn, tmp_path):
 
 def test_normalize_falls_back_when_a_rule_points_at_a_deleted_filter(conn, tmp_path):
     """Se l'utente cancella un filtro a cui una regola puntava, il frame non resta senza
-    filtro in silenzio: si torna al vocabolario e lo si scrive nel log."""
-    write_light(tmp_path / "a.fits", filt="L")
+    filtro in silenzio: la regola non vale e la grafia torna una domanda (passo 40.6)."""
+    write_light(tmp_path / "a.fits", filt="Filtro1")
     conn.execute(
         "INSERT INTO header_aliases(kind, header_value, target_key, created_at)"
-        " VALUES('filter', 'l', 'Un filtro cancellato', 'ora')"
+        " VALUES('filter', 'filtro1', 'Un filtro cancellato', 'ora')"
     )
     scan(conn, tmp_path)
     run_normalize(conn)
-    name = one(
-        conn,
-        "SELECT fi.name FROM frames f JOIN filters fi ON fi.id = f.filter_id",
-    )
-    assert name == "Lum"
+    row = conn.execute(
+        "SELECT fi.name, fi.passband FROM frames f JOIN filters fi ON fi.id = f.filter_id"
+    ).fetchone()
+    assert tuple(row) == ("Filtro1", "UNKNOWN")
 
 
 def test_normalize_rig_focal_is_the_median_and_ignores_the_file_order(conn, archive):
@@ -336,7 +337,8 @@ def test_normalize_the_raw_arriving_after_its_copy_still_wins(conn, tmp_path):
 def test_normalize_counts_what_is_left_to_confirm(conn, archive):
     """Il numero da confermare dice il vero: un filtro con banda sconosciuta (`N`) e un frame
     senza filtro contano, un filtro riconosciuto no."""
-    assert archive["to_review"] == 3  # le due lettere N e X, piu' il mono che dice "none"
+    # le due lettere N e X, il mono che dice "none", e L-eXtreme: un modello e' una domanda (40.6)
+    assert archive["to_review"] == 4
     # nove strumenti: un'ottica, tre camere, DUE montature -- l'ASIAIR del banco ne scrive due nomi
     # in TELESCOP -- piu' ruota e focheggiatore di N.I.N.A. e la camera di guida dell'ASIAIR; le
     # ottiche e camere di Voyager e SGP non entrano piu' (ADR 0029)
@@ -351,20 +353,6 @@ def test_normalize_an_unknown_focal_length_is_not_the_same_rig(conn, tmp_path):
     scan(conn, tmp_path)
     run_normalize(conn)
     assert {r["focal_mm"] for r in rows(conn, "SELECT focal_mm FROM rigs")} == {559.0, None}
-
-
-def test_normalize_says_it_when_a_rule_is_stale(conn, tmp_path, caplog):
-    """Il ripiego sul vocabolario non e' muto: chi legge il log sa che una regola punta a un
-    filtro che non c'e' piu'."""
-    write_light(tmp_path / "a.fits", filt="L")
-    conn.execute(
-        "INSERT INTO header_aliases(kind, header_value, target_key, created_at)"
-        " VALUES('filter', 'l', 'Un filtro cancellato', 'ora')"
-    )
-    scan(conn, tmp_path)
-    with caplog.at_level("WARNING", logger="astrolog.spine.normalize"):
-        run_normalize(conn)
-    assert any("filtro sparito" in r.message for r in caplog.records)
 
 
 CARD = {"IMAGETYP": "Light Frame", "OBJECT": "M 31", "EXPTIME": 300.0}

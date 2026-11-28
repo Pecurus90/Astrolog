@@ -30,7 +30,6 @@ class FilterCorrection(FilterSpecs):
     name: str | None = Field(None, min_length=1)
     brand: str | None = None
     model: str | None = None
-    catalog_id: str | None = None
     bands: list[BandIn] | None = None
     merge_into: int | None = None
 

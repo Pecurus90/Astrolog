@@ -61,7 +61,6 @@ PAGE_ROUTES = [
     "/api/v1/objects/{key}",
     "/api/v1/objects/{key}/measures",
     "/api/v1/gear",
-    "/api/v1/vocab/filter-models",
     "/api/v1/review/objects/settled?limit=5&offset=0",
     "/api/v1/sites",
     "/api/v1/scans?limit=20&offset=0",

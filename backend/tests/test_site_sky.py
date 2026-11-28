@@ -8,7 +8,7 @@ import random
 
 import pytest
 
-from astrolog.pipeline.filters import StandardFilter, answer, resolve
+from astrolog.pipeline.filters import StandardFilter, resolve
 from astrolog.pipeline.site_sky import level_of, rebuild
 from astrolog.pipeline.sqm_measure import declare_bias, sqm_root
 from astrolog.spine import declarations as decl
@@ -206,5 +206,5 @@ def test_a_filter_answered_later_rewrites_the_site_sky(conn, tmp_path):
     resolve(conn, "Lumen")
     rebuild(conn, LATER)
     assert _measures(conn) == []
-    answer(conn, "Lumen", StandardFilter.L)
+    decl.learn(conn, "filter", "Lumen", StandardFilter.L, LATER)
     assert [r["nights"] for r in _measures(conn)] == [4]

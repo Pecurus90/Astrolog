@@ -4,12 +4,12 @@ bias della camera a quell'offset (ADR 0022 punto 8, ADR 0021)."""
 import pytest
 
 from astrolog.pipeline import sqm_measure
-from astrolog.pipeline.filters import Band, answer
 from astrolog.pipeline.measure import measure_root
 from astrolog.pipeline.sky_measure import sky_root
 from astrolog.pipeline.solve import forget
 from astrolog.pipeline.sqm import sky_brightness
 from astrolog.pipeline.sqm_measure import declare_bias, sqm_root
+from astrolog.spine import declarations, gear_create
 from conftest import LATER
 from test_pipeline_measure import _light, _scanned
 from test_pipeline_sqm import WCS, ZERO_POINT, sky_field
@@ -128,7 +128,8 @@ def test_a_colour_shot_behind_a_narrow_filter_does_not_count(conn, tmp_path):
 
 def test_your_own_l_filter_counts(conn, tmp_path):
     root = _shot(conn, tmp_path, *_CARDS, "FILTER  = 'Lum Astronomik'")
-    answer(conn, "Lum Astronomik", "Astronomik L-3", {Band.L: None})
+    gear_create.filter_declared(conn, "Astronomik L-3", [{"band": "L"}], LATER)
+    declarations.learn(conn, "filter", "Lum Astronomik", "Astronomik L-3", LATER)
     assert sqm_root(conn, root, LATER, tmp_path / "astap").written == 1
 
 

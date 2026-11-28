@@ -231,9 +231,12 @@ def test_the_answer_follows_its_filter_when_it_is_renamed_or_merged(pagina):
     apply(pagina, filters=[{"id": _id_del_filtro(pagina, "Lum"), "name": "Astronomik L"}])
     assert _filtri_senza_nome(pagina, MONO) == {"Astronomik L"}
     assert _schede(pagina)[MONO]["answer"]["filter_id"] == _id_del_filtro(pagina, "Astronomik L")
-    ha = _id_del_filtro(pagina, "Hα")
-    apply(pagina, filters=[{"id": _id_del_filtro(pagina, "Astronomik L"), "merge_into": ha}])
-    assert _filtri_senza_nome(pagina, MONO) == {"Hα"}
+    # una riga standard si unisce solo in un filtro senza standard e con la stessa banda (40.6)
+    mio = pagina.post("/api/v1/gear/filters", json={"name": "Baader L", "bands": [{"band": "L"}]})
+    assert mio.status_code == 201, mio.text
+    apply(pagina, filters=[{"id": _id_del_filtro(pagina, "Astronomik L"),
+                            "merge_into": mio.json()["id"]}])  # fmt: skip
+    assert _filtri_senza_nome(pagina, MONO) == {"Baader L"}
 
 
 def test_one_of_my_filters_does_not_beat_colour(pagina, tmp_path):

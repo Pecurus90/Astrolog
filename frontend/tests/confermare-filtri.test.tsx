@@ -2,13 +2,11 @@
 /**
  * La sezione **filtri** di Da confermare: la prima che si risponde davvero.
  *
- * Tre strade, e si sa sempre in quale sei (Marco, 14/9/2026; tavola v82, 190-199):
+ * Due strade, e si sa sempre in quale sei (Marco, 14/9/2026; tavola v82, 190-199; il catalogo dei
+ * modelli e' uscito con l'ADR 0031):
  *
  * - **filtro esistente**: uno dei tuoi, scelto fra le pillole; la grafia dell'header diventa quello.
- * - **dal catalogo**: si cerca scrivendo fra i modelli in commercio; marca, nome e banda **non si
- *   scrivono**, perche' sono il modello -- correggerli farebbe nascere un doppione travestito da
- *   voce ufficiale. La risposta porta `catalog_id`.
- * - **nuovo filtro**: nome, una o piu' bande, la larghezza facoltativa; `catalog_id` resta fuori.
+ * - **nuovo filtro**: nome, una o piu' bande, la larghezza facoltativa.
  *   Parte solo intero: un filtro a meta' non e' una modifica.
  *
  * Il filtro **esiste gia'**: nasce dagli header con banda `UNKNOWN`. Qui gli si da' un'identita'.
@@ -33,19 +31,12 @@ import {
   scelta,
   scelto,
   scritture,
-  spento,
   vai,
   vaiASezione,
   voci,
 } from "./banco"
 
 afterEach(pulisci)
-
-const MODELLI = [
-  { id: "antlia-alp-t-3nm", brand: "Antlia", name: "ALP-T 3nm", passband: "DUO_HAOIII" },
-  { id: "antlia-alp-t-5nm", brand: "Antlia", name: "ALP-T 5nm", passband: "DUO_HAOIII" },
-  { id: "optolong-l-extreme", brand: "Optolong", name: "L-eXtreme", passband: "DUO_HAOIII" },
-]
 
 /** Due filtri che l'app non riconosce, il piu' usato in cima: l'ordine e' quello che manda l'API,
  *  e la pagina non lo tocca. E uno dei tuoi, fra cui scegliere. */
@@ -55,10 +46,9 @@ const PAGINA = daConfermare({
   filter_choices: [{ id: 9, name: "Antlia ALP-T 3nm", passband: "DUO_HAOIII" }],
 })
 
-function aperta(pagina: unknown = PAGINA, modelli: unknown = { stato: 200, corpo: { items: MODELLI } }) {
+function aperta(pagina: unknown = PAGINA) {
   rispondi({
     ...STANOTTE,
-    "/api/v1/vocab/filter-models": modelli as { stato: number; corpo: unknown },
     "/api/v1/review/apply": {
       stato: 200,
       corpo: { changed: 1, requeued: 120, run_started: true },
@@ -74,10 +64,10 @@ function aperta(pagina: unknown = PAGINA, modelli: unknown = { stato: 200, corpo
 const vaiAConfermare = () => vaiASezione(/^filtri$/i)
 const suH = async () => riga(await vaiAConfermare(), "H")
 
-/** Sceglie una delle tre strade: sono esclusive, e si vede solo quella scelta. */
+/** Sceglie una delle due strade: sono esclusive, e si vede solo quella scelta. */
 const modo = (dove: HTMLElement, quale: string) => fireEvent.click(scelta(dove, quale))
-const cerca = (dove: HTMLElement, testo: string) =>
-  fireEvent.change(within(dove).getByLabelText("Cerca fra i modelli per H"), { target: { value: testo } })
+/** Una risposta qualunque: il filtro proprio, sulla strada da cui si parte. */
+const unoDeiMiei = (dove: HTMLElement) => fireEvent.click(scelta(dove, "Antlia ALP-T 3nm"))
 const applica = () => screen.getByRole("button", { name: /applica/i })
 const applicaSpento = () => expect(applica().getAttribute("aria-disabled")).toBe("true")
 const applicaAcceso = () => expect(applica().getAttribute("aria-disabled")).toBeNull()
@@ -102,57 +92,26 @@ describe("Da confermare -- i filtri", () => {
     expect(righe.at(1)?.textContent).toMatch(/^Filter 3/)
     // chiusa e senza risposta, la riga dice fra cosa si sceglie
     expect(righe.at(1)?.querySelector(".al-conf__blocco-9")?.textContent).toBe(
-      "Filtro esistente · Modello da catalogo · Nuovo filtro",
+      "Filtro esistente · Nuovo filtro",
     )
   })
 
-  it("scrivendo nella ricerca l elenco si restringe", async () => {
-    aperta()
-    const h = await suH()
-    cerca(h, "alp")
-    expect(await within(h).findByRole("option", { name: /ALP-T 3nm/ })).toBeDefined()
-    expect(within(h).queryByRole("option", { name: /L-eXtreme/ })).toBeNull()
-  })
-
-  it("la ricerca cerca ogni parola scritta, in marca e nome", async () => {
-    aperta()
-    const h = await suH()
-    cerca(h, "5nm antlia")
-    expect(within(h).getAllByRole("option").map((o) => o.querySelector(".al-conf__blocco-14")?.textContent)).toEqual(["ALP-T 5nm"])
-  })
-
-  it("scelto un modello dal catalogo, e' la voce scelta dell'elenco: il suo nome non si scrive", async () => {
-    // E' il modello: se si potesse correggere nascerebbe un doppione che si spaccia per voce
-    // ufficiale, e `catalog_id` direbbe una cosa che il nome smentisce.
-    aperta()
-    const h = await suH()
-    cerca(h, "alp")
-    const voce = await within(h).findByRole("option", { name: /ALP-T 3nm/ })
-    expect(voce.getAttribute("aria-selected")).toBe("false")
-    fireEvent.click(voce)
-    expect(within(h).getByRole("option", { name: /ALP-T 3nm/ }).getAttribute("aria-selected")).toBe("true")
-    expect(within(h).queryByLabelText("Nome")).toBeNull()
-  })
-
-  it("le tre strade sono pillole, se ne vede una alla volta, e la risposta e' quella della strada scelta", async () => {
+  it("le due strade sono pillole, se ne vede una alla volta, e la risposta e' quella della strada scelta", async () => {
     aperta()
     const h = await suH()
     const modi = within(h).getByRole("radiogroup", { name: "Come rispondere per H" })
     expect(modi.className).toBe("al-scelta al-scelta--risposta")
-    // si parte dal catalogo: e' la strada di quasi tutti
-    expect(voci(modi)).toEqual(["Filtro esistente", "[x] Modello da catalogo", "Nuovo filtro"])
-    expect(within(h).getByLabelText("Cerca fra i modelli per H")).toBeDefined()
-    expect(within(h).queryByRole("radiogroup", { name: "Filtro esistente" })).toBeNull()
-
-    modo(h, "Filtro esistente")
-    expect(within(h).queryByLabelText(/cerca fra i modelli/i)).toBeNull()
+    // con un filtro proprio fra cui scegliere si parte da li'
+    expect(voci(modi)).toEqual(["[x] Filtro esistente", "Nuovo filtro"])
+    expect(within(h).queryByLabelText("Nome")).toBeNull()
     // i propri filtri si scelgono fra pillole, sotto
     const miei = within(h).getByRole("radiogroup", { name: "Filtro esistente" })
     expect(voci(miei)).toEqual(["Antlia ALP-T 3nm"])
     fireEvent.click(scelta(miei, "Antlia ALP-T 3nm"))
     applicaAcceso()
     // un'altra strada non si somma a quella di prima
-    modo(h, "Modello da catalogo")
+    modo(h, "Nuovo filtro")
+    expect(within(h).queryByRole("radiogroup", { name: "Filtro esistente" })).toBeNull()
     applicaSpento()
     // e la strada di prima, ripresa, ha ancora la sua scelta
     modo(h, "Filtro esistente")
@@ -160,43 +119,17 @@ describe("Da confermare -- i filtri", () => {
     expect(await filtriMandati()).toEqual([{ id: 7, merge_into: 9 }])
   })
 
-  it("una ricerca che non trova niente lo dice, e dice dove andare", async () => {
-    aperta()
+  it("senza filtri propri fra cui scegliere si parte da nome e banda", async () => {
+    aperta({ ...PAGINA, filter_choices: [] })
     const h = await suH()
-    cerca(h, "baader 7nm")
-    const niente = within(h).getByText(/nessun modello per \u00abbaader 7nm\u00bb/i)
-    expect(niente.className).toBe("al-conf__testo-17")
-    expect(niente.textContent).toMatch(/seleziona Nuovo filtro/)
-    expect(within(h).queryByRole("listbox")).toBeNull()
-  })
-
-  it("l'elenco dei modelli dice marca e nome, e si sceglie anche da tastiera", async () => {
-    aperta()
-    const h = await suH()
-    cerca(h, "alp")
-    const elenco = await within(h).findByRole("listbox", { name: "Modelli trovati" })
-    const voce = within(elenco).getAllByRole("option")[0]!
-    expect(voce.className).toBe("al-conf__riga-14")
-    expect(voce.querySelector(".al-conf__testo-15")?.textContent).toBe("Antlia")
-    expect(voce.querySelector(".al-conf__blocco-14")?.textContent).toBe("ALP-T 3nm")
-    expect(voce.tabIndex).toBe(0)
-    fireEvent.keyDown(voce, { key: "Enter" })
-    expect(within(elenco).getAllByRole("option")[0]?.getAttribute("aria-selected")).toBe("true")
-  })
-
-  it("e la risposta porta il catalog_id del modello scelto, con marca, nome e modello", async () => {
-    aperta()
-    const h = await suH()
-    cerca(h, "alp")
-    fireEvent.click(await within(h).findByRole("option", { name: /ALP-T 3nm/ }))
-    expect(await filtriMandati()).toEqual([
-      { id: 7, catalog_id: "antlia-alp-t-3nm", brand: "Antlia", name: "Antlia ALP-T 3nm", model: "ALP-T 3nm" },
+    expect(voci(within(h).getByRole("radiogroup", { name: "Come rispondere per H" }))).toEqual([
+      "Filtro esistente",
+      "[x] Nuovo filtro",
     ])
+    expect(within(h).getByLabelText("Nome")).toBeDefined()
   })
 
-  it("chi in catalogo non c e scrive nome e banda, e catalog_id resta fuori", async () => {
-    // La terza strada, e non e' un ripiego: e' la sola per chi ha un filtro che il catalogo
-    // non conosce. Lo schema la prevede -- `catalog_id` NULL se nome libero.
+  it("chi scrive nome e banda manda nome e bande, e basta", async () => {
     aperta()
     const h = await suH()
     modo(h, "Nuovo filtro")
@@ -306,35 +239,6 @@ describe("Da confermare -- i filtri", () => {
     expect(await filtriMandati()).toEqual([{ id: 7, name: "L-Pro", bands: [{ band: "L" }] }])
   })
 
-  it("l elenco dei modelli si apre scrivendo, non prima", async () => {
-    // Trovato collaudando sull'archivio vero il 14/9/2026: con otto filtri da rispondere la
-    // pagina disegnava **304 bottoni** tutti insieme -- 8 x 38 modelli -- e il renderer del
-    // browser e' andato in timeout. Il banco non lo mostrava: tre modelli finti e due filtri.
-    aperta()
-    const h = await suH()
-    expect(within(h).queryByRole("option", { name: /ALP-T 3nm/ })).toBeNull()
-    cerca(h, "alp")
-    expect(await within(h).findByRole("option", { name: /ALP-T 3nm/ })).toBeDefined()
-  })
-
-  it("il nome del modello non ripete la marca", async () => {
-    // Otto modelli su 38 portano gia' la marca dentro il nome ("Antlia Quad Band"), e comporre
-    // marca + nome dava "Antlia Antlia Quad Band". Misurato sul vocabolario vero.
-    aperta(PAGINA, {
-      stato: 200,
-      corpo: { items: [{ id: "antlia-quad-band", brand: "Antlia", name: "Antlia Quad Band", passband: "MULTI_NB" }] },
-    })
-    const h = await suH()
-    cerca(h, "quad")
-    const voce = await within(h).findByRole("option", { name: /Quad Band/ })
-    expect(voce.querySelector(".al-conf__testo-15")?.textContent).toBe("Antlia")
-    expect(voce.querySelector(".al-conf__blocco-14")?.textContent).toBe("Quad Band")
-    fireEvent.click(voce)
-    expect(await filtriMandati()).toEqual([
-      { id: 7, catalog_id: "antlia-quad-band", brand: "Antlia", name: "Antlia Quad Band", model: "Antlia Quad Band" },
-    ])
-  })
-
   it("filtro esistente senza dire quale non e' una risposta", async () => {
     aperta()
     const h = await suH()
@@ -366,36 +270,16 @@ describe("Da confermare -- i filtri", () => {
     expect(await filtriMandati()).toEqual([{ id: 7, name: "Il mio H", bands: [{ band: "HA" }] }])
   })
 
-  it("se l elenco dei modelli non risponde, lo dice nella domanda e la strada del catalogo si spegne", async () => {
-    // **La bugia piu' costosa di questa pagina**, portata da `old/`: una coda che non si e'
-    // potuta leggere non e' una coda vuota. Con l'elenco muto l'utente cerca il suo filtro,
-    // non lo trova, e conclude che in catalogo non c'e' -- scrivendolo a mano per sempre.
-    aperta(PAGINA, { stato: 500, corpo: { detail: { code: "rotto" } } })
-    const sezione = await vaiAConfermare()
-    const h = riga(sezione, "H")
-    expect(await within(h).findByText("Elenco dei modelli non disponibile")).toBeDefined()
-    expect(spento(scelta(h, "Modello da catalogo"))).toBe(true)
-    // senza modelli si parte dai propri filtri
-    expect(voci(within(h).getByRole("radiogroup", { name: "Come rispondere per H" }))).toEqual([
-      "[x] Filtro esistente",
-      "Modello da catalogo",
-      "Nuovo filtro",
-    ])
-    expect(within(h).queryByLabelText(/cerca fra i modelli/i)).toBeNull()
-  })
-
   it("se Applica fallisce, lo dice", async () => {
     rispondi({
       ...STANOTTE,
-      "/api/v1/vocab/filter-models": { stato: 200, corpo: { items: MODELLI } },
       "/api/v1/review/apply": { stato: 500, corpo: { detail: { code: "rotto" } } },
       "/api/v1/review": { stato: 200, corpo: PAGINA },
       "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
       "/api/health": { stato: 200, corpo: SALUTE },
     })
     const h = await suH()
-    cerca(h, "alp")
-    fireEvent.click(await within(h).findByRole("option", { name: /ALP-T 3nm/ }))
+    unoDeiMiei(h)
     fireEvent.click(applica())
     expect(await screen.findByRole("alert")).toBeDefined()
   })
@@ -415,8 +299,7 @@ describe("Da confermare -- i filtri", () => {
     // Applica scrive solo le risposte (ADR 0014): il server rifiuta un campo che non conosce.
     aperta()
     const h = await suH()
-    cerca(h, "alp")
-    fireEvent.click(await within(h).findByRole("option", { name: /ALP-T 3nm/ }))
+    unoDeiMiei(h)
     fireEvent.click(applica())
     await waitFor(() => {
       const scritta = scritture().find((s) => s.url.includes("/api/v1/review/apply"))
@@ -430,8 +313,7 @@ describe("Da confermare -- i filtri", () => {
     // toccate. E le risposte gia' mandate non restano in mano.
     aperta()
     const h = await suH()
-    cerca(h, "alp")
-    fireEvent.click(await within(h).findByRole("option", { name: /ALP-T 3nm/ }))
+    unoDeiMiei(h)
     fireEvent.click(applica())
     await screen.findByRole("status")
     // la pagina si e' riletta: due chiamate a /review, quella d'apertura e quella dopo
@@ -442,50 +324,11 @@ describe("Da confermare -- i filtri", () => {
     applicaSpento()
   })
 
-  it("le frecce spostano il fuoco fra i modelli, come un elenco ARIA (Issue #20)", async () => {
-    aperta()
-    const h = await suH()
-    cerca(h, "alp")
-    const [primo] = await within(h).findAllByRole("option", { name: /ALP-T/ })
-    const voci = within(h).getAllByRole("option")
-    primo!.focus()
-    fireEvent.keyDown(primo!, { key: "ArrowDown" })
-    expect(document.activeElement).toBe(voci[voci.indexOf(primo!) + 1])
-    fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" })
-    expect(document.activeElement).toBe(primo)
-    fireEvent.keyDown(primo!, { key: "End" })
-    expect(document.activeElement).toBe(voci[voci.length - 1])
-    fireEvent.keyDown(document.activeElement!, { key: "Home" })
-    expect(document.activeElement).toBe(voci[0])
-  })
-
-  it("un clic sbagliato si corregge: si sceglie un altro modello, o un'altra strada", async () => {
-    // Una scelta non e' un vicolo cieco finche' non si preme Applica.
-    aperta()
-    const h = await suH()
-    cerca(h, "alp")
-    fireEvent.click(await within(h).findByRole("option", { name: /ALP-T 3nm/ }))
-    fireEvent.click(within(h).getByRole("option", { name: /ALP-T 5nm/ }))
-    const scelti = within(h).getAllByRole("option").filter((o) => o.getAttribute("aria-selected") === "true")
-    expect(scelti.map((o) => o.querySelector(".al-conf__blocco-14")?.textContent)).toEqual(["ALP-T 5nm"])
-    // una ricerca che non lo comprende non toglie la risposta: sta per partire con Applica
-    cerca(h, "zzz")
-    expect(within(h).getByText(/nessun modello per/i)).toBeDefined()
-    // e il modello in mano resta in vista, scelto
-    const resta = within(h).getAllByRole("option")
-    expect(resta.map((o) => [o.querySelector(".al-conf__blocco-14")?.textContent, o.getAttribute("aria-selected")])).toEqual([
-      ["ALP-T 5nm", "true"],
-    ])
-    expect(scelta(h, "Nuovo filtro")).toBeDefined()
-    expect(await filtriMandati()).toEqual([expect.objectContaining({ id: 7, catalog_id: "antlia-alp-t-5nm" })])
-  })
-
   it("le risposte si accumulano e partono con un solo Applica", async () => {
     // La scelta di Marco: una sola attesa e un solo ricalcolo, invece di uno per risposta.
     aperta()
     const h = await suH()
-    cerca(h, "alp")
-    fireEvent.click(await within(h).findByRole("option", { name: /ALP-T 3nm/ }))
+    unoDeiMiei(h)
     // Prima di Applica non e' partita nessuna scrittura: le risposte stanno nella pagina.
     expect(scritture().some((s) => s.url.includes("/apply"))).toBe(false)
     fireEvent.click(applica())
@@ -499,8 +342,7 @@ describe("Da confermare -- i filtri", () => {
     // l'utente a chiedersi se e' successo qualcosa.
     aperta()
     const h = await suH()
-    cerca(h, "alp")
-    fireEvent.click(await within(h).findByRole("option", { name: /ALP-T 3nm/ }))
+    unoDeiMiei(h)
     fireEvent.click(applica())
     // Si cerca la RICEVUTA, non il numero: "120 frame" e' gia' a schermo nella riga del filtro,
     // quindi cercarlo da solo passava anche togliendo la ricevuta -- provato dal revisore.

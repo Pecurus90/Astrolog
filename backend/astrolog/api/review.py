@@ -69,7 +69,6 @@ def review(conn: sqlite3.Connection = Depends(get_db)) -> ReviewOut:
             name=r["name"],
             brand=r["brand"],
             model=r["model"],
-            catalog_id=r["catalog_id"],
             passband=r["passband"],
             is_none=bool(r["is_none"]),
             bands=bands.get(r["id"], []),

@@ -50,7 +50,6 @@ function aperta() {
     "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
     "/api/health": { stato: 200, corpo: SALUTE },
     "/api/v1/archive": voceArchivio([]),
-    "/api/v1/vocab/filter-models": { stato: 200, corpo: { items: [] } },
   })
 }
 
@@ -66,7 +65,6 @@ describe("una riga di Da confermare", () => {
       },
       "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
       "/api/health": { stato: 200, corpo: SALUTE },
-      "/api/v1/vocab/filter-models": { stato: 200, corpo: { items: [] } },
     })
   }
 
@@ -128,7 +126,6 @@ describe("una riga di Da confermare", () => {
       },
       "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
       "/api/health": { stato: 200, corpo: SALUTE },
-      "/api/v1/vocab/filter-models": { stato: 200, corpo: { items: [] } },
     })
     await disegna()
     vai("/da-confermare")

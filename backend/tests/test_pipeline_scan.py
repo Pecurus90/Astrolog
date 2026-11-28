@@ -206,8 +206,9 @@ def test_another_connection_writes_while_files_are_read(conn, db_path, tmp_path,
     def other_writes(path, size):
         other = sqlite3.connect(db_path, timeout=0)
         other.execute(
-            "INSERT INTO pipeline_filter_answers (written_key, standard) VALUES (?, 'ha')",
-            (path.name,),
+            "INSERT INTO header_aliases (kind, header_value, standard, created_at)"
+            " VALUES ('filter', ?, 'ha', ?)",
+            (path.name, NOW),
         )
         other.commit()
         other.close()

@@ -967,3 +967,43 @@ test_the_solver_keeps_two_rigs_of_the_same_night_apart - passo 40.5: lo stadio s
 test_without_astap_nothing_is_prepared_for_a_launch_that_will_not_happen - passo 40.5: lo stadio solve vecchio esce; sostituito da test_without_astap_nothing_is_launched_and_nothing_written
 test_without_astap_the_cache_still_answers - passo 40.5: lo stadio solve vecchio esce, niente cache fuori dal DB
 test_without_astap_the_frames_wait_instead_of_burning - passo 40.5: lo stadio solve vecchio esce; sostituito da test_without_astap_nothing_is_launched_and_nothing_written
+scrivendo nella ricerca l elenco si restringe - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+la ricerca cerca ogni parola scritta, in marca e nome - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+scelto un modello dal catalogo, e' la voce scelta dell'elenco: il suo nome non si scrive - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+le tre strade sono pillole, se ne vede una alla volta, e la risposta e' quella della strada scelta - passo 40.6: due strade; sostituito da le due strade sono pillole, se ne vede una alla volta, e la risposta e' quella della strada scelta
+una ricerca che non trova niente lo dice, e dice dove andare - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+l'elenco dei modelli dice marca e nome, e si sceglie anche da tastiera - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+e la risposta porta il catalog_id del modello scelto, con marca, nome e modello - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+chi in catalogo non c e scrive nome e banda, e catalog_id resta fuori - passo 40.6: catalog_id esce; sostituito da chi scrive nome e banda manda nome e bande, e basta
+l elenco dei modelli si apre scrivendo, non prima - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+il nome del modello non ripete la marca - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+se l elenco dei modelli non risponde, lo dice nella domanda e la strada del catalogo si spegne - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+le frecce spostano il fuoco fra i modelli, come un elenco ARIA (Issue #20) - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+un clic sbagliato si corregge: si sceglie un altro modello, o un'altra strada - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce; cambiare strada lo prova passare a mano toglie uno dei miei
+test_a_model_says_what_the_screen_shows_and_nothing_else - passo 40.6, ADR 0031: il catalogo dei modelli e la rotta /vocab/filter-models escono
+test_it_does_not_need_the_archive - passo 40.6, ADR 0031: il catalogo dei modelli e la rotta /vocab/filter-models escono
+test_it_does_not_open_the_database - passo 40.6, ADR 0031: il catalogo dei modelli e la rotta /vocab/filter-models escono
+test_the_filter_models_come_out_whole - passo 40.6, ADR 0031: il catalogo dei modelli e la rotta /vocab/filter-models escono
+test_the_order_is_the_one_you_search_in - passo 40.6, ADR 0031: il catalogo dei modelli e la rotta /vocab/filter-models escono
+test_a_catalog_model_that_does_not_exist_is_refused - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+test_a_failed_answer_leaves_nothing - passo 40.6: pipeline/filters.answer esce, le risposte le scrive declarations.learn; sostituito da test_two_filters_never_share_a_key
+test_a_filter_with_answers_cannot_be_deleted - passo 40.6: eliminare un filtro toglie le sue risposte; sostituito da test_deleting_a_filter_turns_its_answers_back_into_questions
+test_a_model_and_bands_that_contradict_it_are_refused - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+test_a_model_from_the_catalog_answers_the_question - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+test_after_a_rename_the_new_name_matches_and_the_old_does_not - passo 40.6: la rinomina insegna il nome vecchio come per ogni pezzo; sostituito da test_after_a_rename_the_new_name_matches_and_the_old_follows_it
+test_an_answer_that_would_contradict_the_list_is_refused - passo 40.6: sostituito da test_an_answer_on_a_standard_form_or_on_nothing_writes_nothing
+test_bayer_squashes_broadband_but_keeps_clip_filters_and_models - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_brand_and_width_are_stripped - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_brands_come_from_the_catalog_plus_the_wheel_brands - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+test_edge_cases_and_errors - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_every_canonical_name_has_a_passband_in_the_closed_domain - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_every_form_of_the_pipeline_has_the_same_band_here - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_fallback_keeps_inner_case - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_junk_is_none_but_bayer_makes_it_osc - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_models_and_map_do_not_contradict_each_other - passo 40.6, ADR 0031: il catalogo dei modelli dei filtri esce
+test_none_no_filter_open_are_not_a_band - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_normalize_says_it_when_a_rule_is_stale - passo 40.6: una risposta verso un filtro sparito non vale piu', il nome torna domanda; sostituito da test_deleting_a_filter_turns_its_answers_back_into_questions
+test_removed_spellings_are_no_longer_guessed - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_spellings_to_canonical - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_the_enum_and_the_file_the_frontend_reads_list_the_same_bands - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
+test_two_filters_cannot_share_a_key - passo 40.6: pipeline_filters esce; sostituito da test_two_filters_never_share_a_key

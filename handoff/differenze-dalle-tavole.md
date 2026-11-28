@@ -565,7 +565,7 @@ il 12/11. Restano diverse dalla tavola:
 
 - **Rifiuto di Applica.** Tavola: esito `role="status"` (35). App: `role="alert"`. Perche': un
   rifiuto annulla tutte le risposte, si annuncia subito.
-- **Guasto di lettura ed elenco dei modelli che non risponde.** Prima: `alert`. App: `status`.
+- **Guasto di lettura.** Prima: `alert`. App: `status`.
   Perche': passano dall'`Avviso` comune, che e' sempre `status`.
 - **Stati vuoti** (caricamento, errore, zero frame, niente da confermare). Tavola: griglia a due
   colonne, colonna sinistra nascosta (`L.cols` resta `300px` tranne che in caricamento, 293). App:
@@ -576,13 +576,15 @@ il 12/11. Restano diverse dalla tavola:
 - **Pagina ferma durante Applica.** Tavola: opacita' .45 e niente clic su indice e sezioni (`fz`,
   181). App: in piu' `inert`, anche sui tipi del telefono. Perche': cosi' anche la tastiera non
   tocca risposte che andrebbero perse.
-- **Rifiuto `model_contradicts_bands`.** Tavola: «Il filtro scelto per «O3» ha la banda Hα, i frame
-  dicono OIII...» (358). App: «Il modello scelto non ha le bande indicate. Scegli un altro modello o
-  un filtro nuovo. Nessuna modifica salvata.» Perche' (rivisto 14/11, Issue #78): la pagina non
-  puo' ricevere quel rifiuto, manda un modello o le bande, mai insieme (`SezioneFiltri.tsx`
-  `manda`); e i filtri chiesti hanno banda sconosciuta (`review.py`, `Passband.UNKNOWN`), quindi
-  nessun frame "dice OIII". Il caso della tavola non esiste nell'app; la frase resta per un client
-  dell'API.
+
+## Da confermare -- Un vocabolario dei filtri (passo 40.6, 28/11)
+
+- **Modello da catalogo.** Tavola: tre strade, «Modello da catalogo» predefinita, con ricerca fra
+  38 modelli e i suoi stati (`Da confermare.dc.html` 124-130, 190). App: due strade, «Filtro
+  esistente» e «Nuovo filtro». Perche': ADR 0031 (il catalogo dei modelli esce), Marco 28/11
+  «Esce ora»; brief in `per-design.md`.
+- **Rifiuto `model_contradicts_bands`.** Tavola: «Il filtro scelto per «O3» ha la banda Hα...»
+  (358). App: niente. Perche': senza modelli non c'e' cosa contraddire, l'API non lo manda piu'.
 
 ## Da confermare -- Le domande (passo 33, commit D2, 12/11)
 

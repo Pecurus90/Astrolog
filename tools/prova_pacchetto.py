@@ -16,9 +16,10 @@ import tempfile
 from pathlib import Path
 
 
-def main():
+def main() -> int:
     from astrolog.api.app import create_app
     from astrolog.api.page import WEB_DIR
+    from astrolog.catalog import bundle
     from astrolog.db.connect import create_database
     from astrolog.vocab import filters
 
@@ -28,8 +29,9 @@ def main():
         print(f"NO: sto importando il sorgente ({installato}), non il pacchetto installato")
         return 1
 
-    if not filters.FILTER_MAP:
-        print("NO: il vocabolario dei filtri e' vuoto: `filters.json` non e' nella ruota")
+    catalogo = bundle.path()
+    if catalogo is None:
+        print("NO: il catalogo degli oggetti non e' nella ruota (`catalog/data/catalogo-*.json`)")
         return 1
 
     db = Path(tempfile.mkdtemp()) / "prova.db"
@@ -56,7 +58,7 @@ def main():
         return 1
 
     print(
-        f"OK: {len(filters.FILTER_MAP)} filtri, il database si crea, {len(rotte)} rotte in piedi,"
+        f"OK: il catalogo {catalogo.name} c'e', il database si crea, {len(rotte)} rotte in piedi,"
         " e la pagina e' dentro la ruota"
     )
     return 0

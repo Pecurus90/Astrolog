@@ -56,7 +56,6 @@ const PAGINA = daConfermare({ to_confirm: 1, objects: [DUBBIO], settled_objects:
 function aperta(principale: unknown = PAGINA) {
   rispondi({
     ...STANOTTE,
-    "/api/v1/vocab/filter-models": { stato: 200, corpo: { items: [] } },
     "/api/v1/review/apply": { stato: 200, corpo: { changed: 1, requeued: 103, run_started: true } },
     // prima delle rotte piu' corte: il banco sceglie la prima che l'indirizzo contiene
     "/api/v1/review/objects/settled?limit=5&offset=0": { stato: 200, corpo: primi(5) },

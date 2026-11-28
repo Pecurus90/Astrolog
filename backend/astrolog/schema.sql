@@ -150,17 +150,19 @@ CREATE TABLE instruments (
 ) STRICT;
 CREATE UNIQUE INDEX instruments_kind_name ON instruments (kind, name);
 
--- Un filtro posseduto: marca, modello, tipo (la banda, dominio chiuso in vocab) e le
--- larghezze. Si sceglie dalla tendina dei modelli in commercio (che porta marca, nome e
--- banda) o si scrive un nome qualunque dichiarando la banda: `catalog_id` ricorda la voce.
+-- DICHIARATO. Un filtro posseduto: marca, modello, tipo (la banda, dominio chiuso in vocab) e
+-- le larghezze. Nasce dalla lista standard (pipeline/filters.py, ADR 0031), da una grafia da
+-- chiedere (banda ignota) o scritto a mano col nome e la banda.
 -- `is_none` = "nessun filtro" esplicito (camera mono senza vetro davanti): una riga sola.
 CREATE TABLE filters (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   name       TEXT NOT NULL,                        -- come lo chiama l'utente; e' la chiave degli alias
   brand      TEXT,
   model      TEXT,
-  catalog_id TEXT,                                 -- id del modello di catalogo, NULL se nome libero
-  passband   TEXT NOT NULL,                        -- la banda canonica: dal vocabolario, dal modello o dalle bande
+  -- la forma della lista che la riga vuol dire, o la matrice a colori (osc): segue rinomina e unione
+  standard   TEXT CHECK (standard IN ('l', 'r', 'g', 'b', 'ha', 'oiii', 'sii', 'hb', 'ha_oiii',
+                                      'sii_oiii', 'uvir', 'osc')),
+  passband   TEXT NOT NULL,                        -- la banda canonica: dalla lista o dalle bande
   is_none    INTEGER NOT NULL DEFAULT 0 CHECK (is_none IN (0, 1)),
   color      TEXT,
   -- la scheda tecnica (ADR 0021): le misure della ruota, montato in cella, per ottiche veloci
@@ -172,6 +174,7 @@ CREATE TABLE filters (
 ) STRICT;
 CREATE UNIQUE INDEX filters_name ON filters (name);
 CREATE UNIQUE INDEX filters_one_none ON filters (is_none) WHERE is_none = 1;
+CREATE UNIQUE INDEX filters_one_standard ON filters (standard) WHERE standard IS NOT NULL;
 
 -- Le bande che un filtro lascia passare, una riga ciascuna, con la larghezza dichiarata:
 -- un Ha a 3 nm ha una riga, un duo Ha/OIII ne ha due (7 e 5 nm). La larghezza e'
@@ -184,10 +187,11 @@ CREATE TABLE filter_bands (
   PRIMARY KEY (filter_id, band)
 ) STRICT;
 
--- Le regole riusabili imparate in Da confermare: "quando l'header dice X, e' Y".
--- Una per (tipo, valore dell'header normalizzato); la spina le applica prima di chiedere.
--- Il bersaglio e' una chiave che sopravvive ai reset del rilevato: il nome del filtro o
--- dello strumento dichiarato, il nome pulito (o lo slug di catalogo) dell'oggetto.
+-- DICHIARATO. Le risposte, una casa per ogni genere: "quando l'header dice X, e' Y".
+-- Una per (tipo, valore dell'header normalizzato: declarations.answer_key); si applicano prima
+-- di chiedere. Il bersaglio sopravvive ai reset del rilevato: il nome del filtro o dello
+-- strumento dichiarato, il nome pulito (o lo slug di catalogo) dell'oggetto; per un filtro
+-- anche una forma della lista standard (`standard`), che non ha ancora una riga.
 CREATE TABLE header_aliases (
   id           INTEGER PRIMARY KEY,
   -- I generi che hanno grafie da imparare sono quelli che **crea la spina** leggendo un
@@ -196,10 +200,14 @@ CREATE TABLE header_aliases (
   kind         TEXT NOT NULL CHECK (kind IN ('filter', 'optics', 'camera', 'mount',
                                             'object', 'filter_wheel', 'focuser',
                                             'guide_camera')),
-  header_value TEXT NOT NULL,                      -- normalizzato (vocab.normalize_header_value)
-  target_key   TEXT NOT NULL,
+  header_value TEXT NOT NULL,                      -- normalizzato (declarations.answer_key)
+  target_key   TEXT,
+  standard     TEXT CHECK (standard IN ('l', 'r', 'g', 'b', 'ha', 'oiii', 'sii', 'hb', 'ha_oiii',
+                                        'sii_oiii', 'uvir', 'none')),
   created_at   TEXT NOT NULL,
-  UNIQUE (kind, header_value)
+  UNIQUE (kind, header_value),
+  CHECK ((target_key IS NULL) <> (standard IS NULL)),
+  CHECK (standard IS NULL OR kind = 'filter')
 ) STRICT;
 
 -- Lo strato del dichiarato: un valore che l'utente ha impostato su un'entita', e che vince
@@ -1619,40 +1627,15 @@ CREATE TABLE site_sky_dismissed (
   bortle  INTEGER NOT NULL CHECK (bortle BETWEEN 1 AND 9)
 ) STRICT;
 
--- DICHIARATO. Filtro dell'utente, nato da una risposta. Chiave calcolata dal nome, mai salvata:
--- una rinomina non la lascia indietro. Due nomi con la stessa chiave: rifiutati in filters.py.
-CREATE TABLE pipeline_filters (
-  name TEXT PRIMARY KEY CHECK (name <> '' AND name = trim(name))
-) STRICT;
-
--- DICHIARATO. Bande del filtro; Ha 3 nm e 7 nm: due filtri. width_nm NULL: non detta.
-CREATE TABLE pipeline_filter_bands (
-  filter_name TEXT NOT NULL
-    REFERENCES pipeline_filters (name) ON UPDATE CASCADE ON DELETE CASCADE,
-  band        TEXT NOT NULL
-    CHECK (band IN ('l', 'r', 'g', 'b', 'ha', 'hb', 'oiii', 'sii', 'uvir')),
-  width_nm    REAL CHECK (width_nm > 0),
-  PRIMARY KEY (filter_name, band)
-) STRICT;
-
--- DICHIARATO. Risposta per nome scritto (chiave normalizzata): vale per sempre.
-CREATE TABLE pipeline_filter_answers (
-  written_key TEXT PRIMARY KEY,
-  standard    TEXT CHECK (standard IN ('l', 'r', 'g', 'b', 'ha', 'oiii', 'sii', 'hb', 'ha_oiii',
-    'sii_oiii', 'uvir', 'none')),
-  filter_name TEXT
-    REFERENCES pipeline_filters (name) ON UPDATE CASCADE ON DELETE RESTRICT,
-  CHECK ((standard IS NULL) <> (filter_name IS NULL))
-) STRICT;
-
--- RILEVATO da filters.resolve. Nome scritto -> filtro; entrambi NULL: da chiedere.
+-- RILEVATO da filters.resolve: nome scritto -> forma standard o filtro tuo (per nome, che segue
+-- la rinomina); entrambi NULL: da chiedere. Filtri e risposte: `filters`, `header_aliases`.
 CREATE TABLE pipeline_filter_spellings (
   written     TEXT PRIMARY KEY,  -- uguale a pipeline_cards.filter: join senza calcolo
   key         TEXT NOT NULL,
   standard    TEXT CHECK (standard IN ('l', 'r', 'g', 'b', 'ha', 'oiii', 'sii', 'hb', 'ha_oiii',
     'sii_oiii', 'uvir', 'none')),
   filter_name TEXT
-    REFERENCES pipeline_filters (name) ON UPDATE CASCADE ON DELETE SET NULL,
+    REFERENCES filters (name) ON UPDATE CASCADE ON DELETE SET NULL,
   CHECK (standard IS NULL OR filter_name IS NULL)
 ) STRICT;
 CREATE INDEX pipeline_filter_spellings_key ON pipeline_filter_spellings (key);

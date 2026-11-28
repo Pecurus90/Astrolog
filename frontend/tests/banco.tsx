@@ -444,7 +444,6 @@ export const filtroIgnoto = fatta<Schema["FilterOut"]>({
   name: "",
   brand: null,
   model: null,
-  catalog_id: null,
   passband: "UNKNOWN",
   is_none: false,
   bands: [],

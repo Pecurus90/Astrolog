@@ -194,19 +194,11 @@ describe("l accessibilita della prima pagina", () => {
   })
 
   it("e nemmeno Da confermare, che e la pagina dove si lavora", async () => {
-    // La superficie piu' fitta dell'app: gruppi di scelte, un elenco da cercare, campi.
+    // La superficie piu' fitta dell'app: gruppi di scelte, campi.
     // E' dove un'etichetta orfana o un bottone senza nome fa piu' danno, perche' qui non si
     // guarda e basta -- si risponde.
     rispondi({
       ...STANOTTE,
-      "/api/v1/vocab/filter-models": {
-        stato: 200,
-        corpo: {
-          items: [
-            { id: "antlia-alp-t-3nm", brand: "Antlia", name: "ALP-T 3nm", passband: "DUO_HAOIII" },
-          ],
-        },
-      },
       // prima della pagina: il banco sceglie la prima rotta che l'indirizzo contiene
       "/api/v1/review/objects/settled": {
         stato: 200,

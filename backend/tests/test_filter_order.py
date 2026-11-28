@@ -72,7 +72,7 @@ def test_every_band_has_one_place_and_no_filter_is_last():
     assert DISPLAY_ORDER[:7] == tuple(
         Passband(b) for b in ("L", "R", "G", "B", "HA", "OIII", "SII")
     )
-    assert DISPLAY_ORDER[7:10] == (Passband.OSC, Passband.OSC_LP, Passband.OSC_UVIR)
+    assert DISPLAY_ORDER[7:9] == (Passband.OSC, Passband.OSC_UVIR)
     assert DISPLAY_ORDER[-2:] == (Passband.UNKNOWN, Passband.NO_FILTER)
 
 

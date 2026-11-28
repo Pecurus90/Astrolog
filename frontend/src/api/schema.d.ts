@@ -1549,28 +1549,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/vocab/filter-models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Filter Models
-         * @description The commercial filters a new filter is declared from: brand, name and passband, in the
-         *     vocabulary's order. Not paginated: the vocabulary ships with the program
-         *     and does not grow with the archive.
-         */
-        get: operations["filter_models"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/weather": {
         parameters: {
             query?: never;
@@ -2414,8 +2392,6 @@ export interface components {
             brand?: string | null;
             /** Model */
             model?: string | null;
-            /** Catalog Id */
-            catalog_id?: string | null;
             /** Bands */
             bands?: components["schemas"]["BandIn"][] | null;
             /** Merge Into */
@@ -2440,8 +2416,6 @@ export interface components {
             brand?: string | null;
             /** Model */
             model?: string | null;
-            /** Catalog Id */
-            catalog_id?: string | null;
             /** Bands */
             bands?: components["schemas"]["BandIn"][] | null;
             /** Merge Into */
@@ -2450,29 +2424,6 @@ export interface components {
             id: number;
             /** Is None */
             is_none?: boolean | null;
-        };
-        /** FilterModelList */
-        FilterModelList: {
-            /** Items */
-            items: components["schemas"]["FilterModelOut"][];
-        };
-        /**
-         * FilterModelOut
-         * @description A filter ON THE MARKET, as it reads in the drop-down when a new filter is declared.
-         *
-         *     It is not a filter of the archive: it is an entry of the vocabulary the app carries inside. The
-         *     **aliases** stay out -- they serve to recognise a spelling in the header, and on screen they
-         *     would be noise. When one is picked from here, `catalog_id` remembers which entry it was.
-         */
-        FilterModelOut: {
-            /** Id */
-            id: string;
-            /** Brand */
-            brand: string;
-            /** Name */
-            name: string;
-            /** Passband */
-            passband: string;
         };
         /**
          * FilterNew
@@ -2567,8 +2518,6 @@ export interface components {
             brand: string | null;
             /** Model */
             model: string | null;
-            /** Catalog Id */
-            catalog_id: string | null;
             /** Passband */
             passband: string;
             /** Is None */
@@ -9183,26 +9132,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TonightOut"];
-                };
-            };
-        };
-    };
-    filter_models: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FilterModelList"];
                 };
             };
         };

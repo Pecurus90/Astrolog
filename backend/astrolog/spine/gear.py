@@ -8,15 +8,17 @@ from typing import Any
 
 from ..db import idlist
 from ..db.row import Row
-from ..vocab.filters import Passband, model_by_id, passband_from_bands
+from ..vocab.filters import Passband, passband_from_bands
 from ..vocab.instruments import InstrumentKind
 from . import counts, gear_usage, previews, rigs, signature
 from .declarations import (
     ALIAS_KINDS,
     CAMERA_SPECS,
     declare_instrument_spec,
+    filters_changed,
     follow_not_same_as,
     instrument_key,
+    refuse_filter_key_taken,
     rename,
 )
 from .stages import StageName, invalidate
@@ -30,7 +32,7 @@ INSTRUMENT_FIELDS = (
     "payload_kg", "payload_no_cw_kg", "slots", "notes",
 )  # fmt: skip
 FILTER_SPECS = ("filter_size", "thickness_mm", "mounted", "fast_optics")
-FILTER_FIELDS = ("name", "brand", "model", "catalog_id", *FILTER_SPECS)
+FILTER_FIELDS = ("name", "brand", "model", *FILTER_SPECS)
 
 
 def _set_fields(
@@ -172,9 +174,9 @@ def declare_filter(  # noqa: PLR0913
     ).fetchone()
     if row is None:
         raise LookupError(f"filtro {filter_id}")
-    _check_model(fields.get("catalog_id"), bands)  # before writing
     new_name = fields.get("name")
     if new_name and new_name != row["name"] and not row["is_none"]:
+        refuse_filter_key_taken(conn, new_name, filter_id)
         # The "no filter" row's name comes from the vocabulary: a rule on "none" would decide for
         # every camera in place of its answer.
         rename(conn, "filter", row["name"], new_name, now)
@@ -182,7 +184,7 @@ def declare_filter(  # noqa: PLR0913
     _set_fields(conn, "filters", filter_id, fields, FILTER_FIELDS)
     if is_none is not None:
         # "no filter" IS a band of the closed domain: the switch alone would leave the old band,
-        # two homes for one fact; taken back, the band is the saved bands' or model's again
+        # two homes for one fact; taken back, the band is the saved bands' again
         band = row["passband"]
         if is_none:
             band = Passband.NO_FILTER
@@ -203,12 +205,9 @@ def declare_filter(  # noqa: PLR0913
             "UPDATE filters SET passband = ? WHERE id = ?",
             (passband_from_bands([b["band"] for b in bands]), filter_id),
         )
-    catalog_id = fields.get("catalog_id")
-    model = model_by_id(catalog_id) if bands is None and catalog_id is not None else None
-    if model:
-        # the model carries its band: choosing it is a whole answer, not a brand
-        conn.execute("UPDATE filters SET passband = ? WHERE id = ?", (model.passband, filter_id))
     after = conn.execute("SELECT passband FROM filters WHERE id = ?", (filter_id,)).fetchone()
+    if new_name or after["passband"] != row["passband"]:
+        filters_changed(conn, now)  # a name with a known band is a spelling, an unknown one not
     if after["passband"] == row["passband"]:
         # brand, model or a note do not change what a frame means: nothing is redone
         return []
@@ -228,29 +227,11 @@ def _rigs_using(conn: sqlite3.Connection, instrument_id: int) -> list[int]:
     ]
 
 
-class ModelContradictsBandsError(ValueError):
-    """A filter model written with bands that are not its own: one of the two answers is wrong."""
-
-
 def _saved_band(conn: sqlite3.Connection, filter_id: int) -> Passband:
-    """What the filter's saved bands say, else its model, else unknown."""
+    """What the filter's saved bands say, else unknown."""
     saved = [r[0] for r in conn.execute("SELECT band FROM filter_bands WHERE filter_id = ?",
                                          (filter_id,))]  # fmt: skip
-    if saved:
-        return passband_from_bands(saved)
-    row = conn.execute("SELECT catalog_id FROM filters WHERE id = ?", (filter_id,)).fetchone()
-    model = model_by_id(row["catalog_id"]) if row["catalog_id"] else None
-    return model.passband if model else Passband.UNKNOWN
-
-
-def _check_model(catalog_id: str | None, bands: Sequence[Mapping[str, Any]] | None) -> None:
-    if not catalog_id:
-        return
-    model = model_by_id(catalog_id)
-    if model is None:
-        raise LookupError(f"modello {catalog_id}")
-    if bands is not None and passband_from_bands([b["band"] for b in bands]) != model.passband:
-        raise ModelContradictsBandsError(catalog_id)
+    return passband_from_bands(saved)
 
 
 class MergeRefusedError(ValueError):
@@ -319,9 +300,12 @@ def filter_target(row: Row) -> bool:
 
 
 def filter_mergeable(src: Row, dst: Row) -> bool:
-    """Never from "no filter": its spelling would become a rule on "none", answering for every
-    camera. The page offers these merges and `merge_filter` refuses the others."""
-    return src["id"] != dst["id"] and not src["is_none"] and filter_target(dst)
+    """Never from "no filter" (a rule on "none" answers every camera); a standard row only into one
+    of its band with no standard. The page offers these, `merge_filter` refuses the others."""
+    standard_moves = src["standard"] is None or (
+        dst["standard"] is None and dst["passband"] == src["passband"]
+    )
+    return src["id"] != dst["id"] and not src["is_none"] and filter_target(dst) and standard_moves
 
 
 def merge_filter(
@@ -333,7 +317,7 @@ def merge_filter(
     into_none: bool = False,
 ) -> list[int]:
     """`into_none`: the answer "no filter" given when that row exists, the spelling joins it."""
-    by_id = "SELECT id, name, is_none, passband FROM filters WHERE id = ?"
+    by_id = "SELECT id, name, is_none, passband, standard FROM filters WHERE id = ?"
     src = conn.execute(by_id, (from_id,)).fetchone()
     dst = conn.execute(by_id, (into_id,)).fetchone()
     if src is None or dst is None:
@@ -341,11 +325,13 @@ def merge_filter(
     joins_none = into_none and dst["is_none"] and not src["is_none"]
     if not (joins_none or filter_mergeable(src, dst)):
         raise MergeRefusedError("si unisce un filtro vero in un altro, con la banda nota")
-    rename(conn, "filter", src["name"], dst["name"], now)
     signature.follow_filter(conn, src["name"], dst["name"])  # "the same filter" there too
     frames = [r[0] for r in conn.execute("SELECT id FROM frames WHERE filter_id = ?", (from_id,))]
     conn.execute("UPDATE frames SET filter_id = NULL WHERE filter_id = ?", (from_id,))
     conn.execute("DELETE FROM filters WHERE id = ?", (from_id,))
+    if src["standard"] is not None:  # after the delete: one row per standard
+        conn.execute("UPDATE filters SET standard = ? WHERE id = ?", (src["standard"], into_id))
+    rename(conn, "filter", src["name"], dst["name"], now)
     invalidate(conn, frames, StageName.NORMALIZE, now=now)
     return frames
 

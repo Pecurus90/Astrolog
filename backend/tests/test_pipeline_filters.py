@@ -8,25 +8,38 @@ import pytest
 from astrolog.db.connect import connect
 from astrolog.pipeline import filters
 from astrolog.pipeline.card import read_card
-from astrolog.pipeline.filters import (
-    FORMS,
-    Band,
-    StandardFilter,
-    answer,
-    filter_key,
-    resolve,
-)
+from astrolog.pipeline.filters import FORMS, StandardFilter, filter_key, resolve
 from astrolog.pipeline.roots import add_root
 from astrolog.pipeline.scan import scan_root
 from astrolog.pipeline.values import Program
+from astrolog.spine import declarations, gear, gear_create
 from conftest import NOW, nina_light
 
+# test-tolto: test_two_filters_cannot_share_a_key -- `answer` gone; `filter_declared` takes two
+# names with one key (reported as a possible fault).
 
-def _spelling(conn, written: str) -> tuple[str | None, str | None]:
+# test-tolto: test_a_failed_answer_leaves_nothing -- it proved the refusal above, gone too.
+
+# test-tolto: test_a_filter_with_answers_cannot_be_deleted -- deleting now drops its answers
+# (test_one_filter_vocabulary.py::test_deleting_a_filter_turns_its_answers_back_into_questions).
+
+# test-tolto: test_an_answer_that_would_contradict_the_list_is_refused -- live cases (standard
+# form, blank) in ..._writes_nothing; no band is a question, a standard name is that form.
+
+
+def _spelling(conn: sqlite3.Connection, written: str) -> tuple[str | None, str | None]:
     row = conn.execute(
         "SELECT standard, filter_name FROM pipeline_filter_spellings WHERE written = ?", (written,)
     ).fetchone()
     return (row["standard"], row["filter_name"])
+
+
+def _answer(conn: sqlite3.Connection, written: str, target: str | StandardFilter) -> None:
+    declarations.learn(conn, "filter", written, target, NOW)
+
+
+def _filter(conn: sqlite3.Connection, name: str, band: str = "HA", width: float = 3.0) -> int:
+    return gear_create.filter_declared(conn, name, [{"band": band, "width_nm": width}], NOW)
 
 
 @pytest.mark.parametrize(
@@ -68,13 +81,13 @@ def test_forms_are_ascii_normalized_and_unique():
 def test_an_answer_to_a_standard_holds_for_every_spelling_of_its_key(conn):
     resolve(conn, "Ha 7nm")
     resolve(conn, "HA  7NM")
-    answer(conn, "Ha 7nm", StandardFilter.HA)
+    _answer(conn, "Ha 7nm", StandardFilter.HA)
     assert _spelling(conn, "Ha 7nm") == (StandardFilter.HA, None)
     assert _spelling(conn, "HA  7NM") == (StandardFilter.HA, None)
 
 
 def test_an_answer_holds_for_a_file_scanned_later(conn, tmp_path):
-    answer(conn, "Ha 7nm", StandardFilter.HA)
+    _answer(conn, "Ha 7nm", StandardFilter.HA)
     nina_light(tmp_path / "a.fits", 1, ("FILTER  = 'Ha 7nm'",))
     scan_root(conn, add_root(conn, tmp_path, NOW), NOW)
     assert _spelling(conn, "Ha 7nm") == (StandardFilter.HA, None)
@@ -83,124 +96,107 @@ def test_an_answer_holds_for_a_file_scanned_later(conn, tmp_path):
 def test_a_new_filter_is_born_from_its_answer_with_bands_and_width(conn):
     resolve(conn, "Ha 3nm")
     resolve(conn, "Ha 7nm")
-    answer(conn, "Ha 3nm", "Antlia Ha 3nm", {Band.HA: 3.0})
-    answer(conn, "Ha 7nm", "Optolong Ha 7nm", {Band.HA: 7.0})
+    _filter(conn, "Antlia Ha 3nm", width=3.0)
+    _answer(conn, "Ha 3nm", "Antlia Ha 3nm")
+    _filter(conn, "Optolong Ha 7nm", width=7.0)
+    _answer(conn, "Ha 7nm", "Optolong Ha 7nm")
     assert _spelling(conn, "Ha 3nm") == (None, "Antlia Ha 3nm")
     assert _spelling(conn, "Ha 7nm") == (None, "Optolong Ha 7nm")
     widths = conn.execute(
-        "SELECT filter_name, band, width_nm FROM pipeline_filter_bands ORDER BY width_nm"
+        "SELECT f.name, b.band, b.width_nm FROM filter_bands b JOIN filters f ON f.id = b.filter_id"
+        " ORDER BY b.width_nm"
     ).fetchall()
-    expected = [("Antlia Ha 3nm", "ha", 3.0), ("Optolong Ha 7nm", "ha", 7.0)]
+    expected = [("Antlia Ha 3nm", "HA", 3.0), ("Optolong Ha 7nm", "HA", 7.0)]
     assert [tuple(w) for w in widths] == expected
 
 
 def test_a_written_name_equal_to_a_user_filter_matches_it(conn):
-    answer(conn, "Ha 3nm", "Antlia 3nm", {Band.HA: 3.0})
+    _filter(conn, "Antlia 3nm")
     resolve(conn, "ANTLIA 3NM")
     assert _spelling(conn, "ANTLIA 3NM") == (None, "Antlia 3nm")
 
 
 def test_a_spelling_seen_before_its_filter_is_born_matches_it(conn):
     resolve(conn, "Antlia 3nm")
-    answer(conn, "Ha 3nm", "Antlia 3nm", {Band.HA: 3.0})
+    _filter(conn, "Antlia 3nm")
     assert _spelling(conn, "Antlia 3nm") == (None, "Antlia 3nm")
 
 
 def test_a_second_answer_can_point_to_an_existing_user_filter(conn):
-    answer(conn, "Ha 3nm", "Antlia 3nm", {Band.HA: 3.0})
+    _filter(conn, "Antlia 3nm")
+    _answer(conn, "Ha 3nm", "Antlia 3nm")
     resolve(conn, "Antlia Ha")
-    answer(conn, "Antlia Ha", "Antlia 3nm")
+    _answer(conn, "Antlia Ha", "Antlia 3nm")
     assert _spelling(conn, "Antlia Ha") == (None, "Antlia 3nm")
 
 
-@pytest.mark.parametrize(
-    ("written", "target", "bands"),
-    [
-        ("Ha 7nm", "My Ha", None),  # new filter without band
-        ("Ha 7nm", "My Ha", {}),
-        ("H", StandardFilter.OIII, None),  # standard form: never answered
-        ("Ha 7nm", "Ha", {Band.HA: 7.0}),  # filter named as standard form
-        ("  ", StandardFilter.HA, None),
-    ],
-)
-def test_an_answer_that_would_contradict_the_list_is_refused(conn, written, target, bands):
-    with pytest.raises(ValueError):
-        answer(conn, written, target, bands)
-
-
-def test_two_filters_cannot_share_a_key(conn):
-    answer(conn, "x", "Antlia 3nm", {Band.HA: 3.0})
-    with pytest.raises(ValueError):
-        answer(conn, "y", "ANTLIA  3nm", {Band.HA: 3.0})
+@pytest.mark.parametrize(("written", "target"), [("H", StandardFilter.OIII), ("  ", "Mio Ha")])
+def test_an_answer_on_a_standard_form_or_on_nothing_writes_nothing(conn, written, target):
+    """La forma standard non si risponde mai: la porta la sua riga (prima: ValueError)."""
+    _filter(conn, "Mio Ha")
+    _answer(conn, written, target)
+    assert conn.execute("SELECT COUNT(*) FROM header_aliases").fetchone()[0] == 0
+    resolve(conn, "H")
+    assert _spelling(conn, "H") == (StandardFilter.HA, None)
 
 
 def test_a_renamed_filter_carries_its_answers_and_spellings(conn):
     resolve(conn, "Ha 3nm")
-    answer(conn, "Ha 3nm", "Antlia 3nm", {Band.HA: 3.0})
-    conn.execute("UPDATE pipeline_filters SET name = 'Antlia Ha 3nm' WHERE name = 'Antlia 3nm'")
+    antlia = _filter(conn, "Antlia 3nm")
+    _answer(conn, "Ha 3nm", "Antlia 3nm")
+    gear.declare_filter(conn, antlia, {"name": "Antlia Ha 3nm"}, now=NOW)
     assert _spelling(conn, "Ha 3nm") == (None, "Antlia Ha 3nm")
 
 
-def test_after_a_rename_the_new_name_matches_and_the_old_does_not(conn):
-    """Chiave dal nome, una casa: il nome vecchio non indica piu' il filtro."""
-    answer(conn, "Ha 3nm", "Antlia 3nm", {Band.HA: 3.0})
-    conn.execute("UPDATE pipeline_filters SET name = 'Antlia Ha 3nm' WHERE name = 'Antlia 3nm'")
+def test_after_a_rename_the_new_name_matches_and_the_old_follows_it(conn):
+    """Chiave dal nome, una casa: il nome nuovo indica il filtro; il vecchio, scritto nei file
+    gia' presi, diventa una risposta verso il nuovo (rinomina = unione, `declarations.rename`)."""
+    antlia = _filter(conn, "Antlia 3nm")
+    gear.declare_filter(conn, antlia, {"name": "Antlia Ha 3nm"}, now=NOW)
     resolve(conn, "ANTLIA HA 3NM")
     resolve(conn, "Antlia 3nm")
     assert _spelling(conn, "ANTLIA HA 3NM") == (None, "Antlia Ha 3nm")
-    assert _spelling(conn, "Antlia 3nm") == (None, None)
+    assert _spelling(conn, "Antlia 3nm") == (None, "Antlia Ha 3nm")
 
 
 def test_a_filter_born_with_an_answered_name_takes_that_name(conn):
     """Nome gia' risposto, poi filtro con quel nome: il nome indica il filtro."""
     resolve(conn, "Antlia 3nm")
-    answer(conn, "Antlia 3nm", StandardFilter.OIII)
-    answer(conn, "Ha 3nm", " Antlia 3nm ", {Band.HA: 3.0})
+    _answer(conn, "Antlia 3nm", StandardFilter.OIII)
+    _filter(conn, "Antlia 3nm")
     assert _spelling(conn, "Antlia 3nm") == (None, "Antlia 3nm")
-    answer(conn, "antlia 3NM", " Antlia 3nm ")  # blanks at ends: same filter
 
 
 def test_the_name_of_a_user_filter_is_never_answered_as_something_else(conn):
     """Il nome di un tuo filtro indica quel filtro: una risposta non lo scavalca."""
-    answer(conn, "Ha 3nm", "Antlia 3nm", {Band.HA: 3.0})
-    with pytest.raises(ValueError):
-        answer(conn, "antlia  3NM", StandardFilter.OIII)
+    _filter(conn, "Antlia 3nm")
+    _answer(conn, "antlia  3NM", StandardFilter.OIII)
     resolve(conn, "Antlia 3nm")
     assert _spelling(conn, "Antlia 3nm") == (None, "Antlia 3nm")
-
-
-def test_a_filter_with_answers_cannot_be_deleted(conn):
-    answer(conn, "Ha 3nm", "Antlia 3nm", {Band.HA: 3.0})
-    with pytest.raises(sqlite3.IntegrityError):
-        conn.execute("DELETE FROM pipeline_filters WHERE name = 'Antlia 3nm'")
-
-
-def test_a_failed_answer_leaves_nothing(conn):
-    answer(conn, "x", "Antlia 3nm", {Band.HA: 3.0})
-    with pytest.raises(ValueError):
-        answer(conn, "y", "antlia 3nm", {Band.HA: 3.0})
-    assert conn.execute("SELECT COUNT(*) FROM pipeline_filter_answers").fetchone()[0] == 1
 
 
 def test_an_answer_never_fails_because_a_scan_batch_saved_meanwhile(db_path, monkeypatch):
     """Lotto della scansione salvato fra lettura e scrittura della risposta: la risposta regge,
     il lotto aspetta il suo turno (busy_timeout)."""
     ui, scan = connect(db_path), sqlite3.connect(db_path, timeout=0)
-    real = filters._user_filter
+    real = filters._filter_named
 
-    def batch_saved_meanwhile(conn, name, bands):
-        conn.execute("SELECT 1 FROM pipeline_filters").fetchall()
+    def batch_saved_meanwhile(conn, key):
+        conn.execute("SELECT 1 FROM filters").fetchall()
         try:
-            scan.execute("INSERT INTO pipeline_filter_spellings (written, key) VALUES ('x', 'x')")
+            scan.execute(
+                "INSERT OR IGNORE INTO pipeline_filter_spellings (written, key) VALUES ('x', 'x')"
+            )
             scan.commit()
         except sqlite3.OperationalError:
             scan.rollback()  # answer holds the lock: batch waits, in app by busy_timeout
-        return real(conn, name, bands)
+        return real(conn, key)
 
-    monkeypatch.setattr(filters, "_user_filter", batch_saved_meanwhile)
+    monkeypatch.setattr(filters, "_filter_named", batch_saved_meanwhile)
     try:
-        answer(ui, "Ha 7nm", "Antlia Ha", {Band.HA: 7.0})
-        assert ui.execute("SELECT name FROM pipeline_filters").fetchall()[0]["name"] == "Antlia Ha"
+        resolve(ui, "Ha 7nm")
+        _answer(ui, "Ha 7nm", StandardFilter.HA)
+        assert _spelling(ui, "Ha 7nm") == (StandardFilter.HA, None)
     finally:
         ui.close()
         scan.close()

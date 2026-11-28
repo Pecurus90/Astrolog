@@ -1,11 +1,11 @@
 """A camera's colour for frames silent on the filter: without `BAYERPAT` mono and colour look alike.
 The card first, then the files' vote; what sat in front is the gear answer (`signature.py`)."""
 
+import re
 import sqlite3
 from collections.abc import Callable, Mapping
 
 from ..db.declared import declared_by_key
-from ..vocab.filters import Passband, normalize_filter, passband_of
 from ..vocab.instruments import InstrumentKind
 from . import declarations as decl
 from .declarations import CameraType
@@ -76,10 +76,17 @@ def declare_sensor(
     decl.declare_instrument_spec(conn, InstrumentKind.CAMERA, camera_name, "camera_type", spec, now)
 
 
+# Says nothing: digits, dashes, a camera word; `open` an empty slot, asked by signature
+# like none and no filter (spina-normalize.md)
+_JUNK = re.compile(r"^(?:\d+|-+|dslr|open)$", re.IGNORECASE | re.ASCII)
+
+
 def says_no_filter(filter_raw: str | None) -> bool:
-    """Missing, garbage, or "none"."""
-    canonical = normalize_filter(filter_raw, bayer=False)
-    return canonical is None or passband_of(canonical) == Passband.NO_FILTER
+    """Missing, garbage, or the standard form "none"."""
+    written = (filter_raw or "").strip()
+    if not written or _JUNK.match(written):
+        return True
+    return decl.standard_of(written) == decl.StandardFilter.NONE
 
 
 def requeue(conn: sqlite3.Connection, camera_id: int) -> list[int]:

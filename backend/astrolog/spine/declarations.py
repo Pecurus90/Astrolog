@@ -8,6 +8,10 @@ from typing import Any
 
 from ..clock import now_iso
 from ..db.declared import declared as declared  # the stages read it from here
+from ..pipeline import filters as filter_words
+from ..pipeline.filters import FORMS as FORMS
+from ..pipeline.filters import StandardFilter
+from ..pipeline.filters import standard_of as standard_of  # the spine reads the one list here
 from ..site_of import COORDINATES as COORDINATES_ENTITY
 from ..site_of import COORDINATES_SITE
 from ..vocab.header_value import normalize_header_value
@@ -73,12 +77,47 @@ def forget(conn: sqlite3.Connection, entity_type: EntityType, entity_key: str, f
     ).rowcount
 
 
+def answer_key(kind: str, value: object) -> str:
+    """A filter matches exact, case and blanks aside (ADR 0031): `Filter (2)` is not `Filter`.
+    Instruments drop dots and ASCOM indexes (`normalize_header_value`)."""
+    if kind == "filter":
+        return filter_words.filter_key(str(value)) if value is not None else ""
+    return normalize_header_value(value)
+
+
 def alias_target(conn: sqlite3.Connection, kind: str, header_value: str) -> str | None:
+    """`header_value` already keyed by `answer_key`."""
     row = conn.execute(
         "SELECT target_key FROM header_aliases WHERE kind = ? AND header_value = ?",
         (kind, header_value),
     ).fetchone()
     return None if row is None else row["target_key"]
+
+
+class SpellingTakenError(ValueError):
+    """That name is already a spelling of another filter of yours: the scan takes it there."""
+
+
+def refuse_filter_key_taken(
+    conn: sqlite3.Connection, name: str, filter_id: int | None = None
+) -> None:
+    """Two filters on one key (`Antlia 3nm`, `ANTLIA  3nm`) would split its frames: refused."""
+    key = answer_key("filter", name)
+    for row in conn.execute("SELECT id, name FROM filters WHERE id IS NOT ?", (filter_id,)):
+        # the same name exactly: the unique index refuses it, as `name_taken`
+        if row["name"] != name and answer_key("filter", row["name"]) == key:
+            raise SpellingTakenError(f"{name} e' il tuo {row['name']}")
+
+
+def filters_changed(conn: sqlite3.Connection, now: str | None = None) -> None:
+    """A filter or a filter answer changed: the written names are read again (`resolve`)."""
+    filter_words.refresh(conn, now or now_iso())
+
+
+def forget_filter(conn: sqlite3.Connection, name: str, now: str | None = None) -> None:
+    """The answers naming a filter that goes: its spellings are questions again."""
+    conn.execute("DELETE FROM header_aliases WHERE kind = 'filter' AND target_key = ?", (name,))
+    filters_changed(conn, now)
 
 
 def instrument_name(conn: sqlite3.Connection, kind: InstrumentKind, raw: str | None) -> str | None:
@@ -275,23 +314,28 @@ def learn(
     conn: sqlite3.Connection,
     kind: str,
     header_value: str | None,
-    target_key: str,
+    target: str | StandardFilter,
     now: str | None = None,
 ) -> None:
-    """Normalised once here, as the schema declares and the readers expect: a raw spelling would
-    never match."""
+    """Keyed once here, as the readers expect: a raw spelling would never match. A filter's
+    target is your filter's name or a standard form; a standard spelling needs no answer."""
     if kind == "object":
         # cleaned of palette words as `identify` looks it up, here so write and read cannot diverge
         header_value = clean_object_name(header_value)
-    key = normalize_header_value(header_value)
+    key = answer_key(kind, header_value)
     if kind not in (*ALIAS_KINDS, "filter", "object") or not key:
         return
+    if kind == "filter" and key in filter_words.FORMS:
+        return  # the standard row carries it, through renames and merges (`filters.standard`)
+    standard = target if isinstance(target, StandardFilter) else None
     conn.execute(
-        "INSERT INTO header_aliases(kind, header_value, target_key, created_at)"
-        " VALUES(?, ?, ?, ?) ON CONFLICT(kind, header_value)"
-        " DO UPDATE SET target_key = excluded.target_key",
-        (kind, key, target_key, now or now_iso()),
+        "INSERT INTO header_aliases(kind, header_value, target_key, standard, created_at)"
+        " VALUES(?, ?, ?, ?, ?) ON CONFLICT(kind, header_value)"
+        " DO UPDATE SET target_key = excluded.target_key, standard = excluded.standard",
+        (kind, key, None if standard else target, standard, now or now_iso()),
     )
+    if kind == "filter":
+        filters_changed(conn, now)
 
 
 def rename(
@@ -304,3 +348,5 @@ def rename(
         "UPDATE header_aliases SET target_key = ? WHERE kind = ? AND target_key = ?",
         (new_name, kind, old_name),
     )
+    if kind == "filter":
+        filters_changed(conn, now)

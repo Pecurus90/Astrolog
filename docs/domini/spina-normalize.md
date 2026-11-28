@@ -8,7 +8,7 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 | richiesta | prova |
 |---|---|
 | I nomi dei filtri, degli strumenti e degli oggetti scritti in mille modi diventano i miei filtri, i miei strumenti, i miei oggetti; quando l'app non sa, me lo chiede una volta per gruppo e poi si ricorda | `test_normalize_vocab_corpus`, `test_normalize_alias_learned` |
-| Un filtro che l'app non riconosce (`H`, `Filter 3`) me lo chiede una volta -- e' uno dei miei, un modello in commercio (solo pipeline vecchia, ADR 0031), o nome e banda -- e la risposta vale per sempre; uno che riconosce non me lo chiede | `test_only_the_filters_the_app_does_not_know_are_asked`, `test_review_merges_two_filters`, `test_review_declares_a_filter_with_its_bands` |
+| Un filtro che l'app non riconosce (`H`, `Filter 3`) me lo chiede una volta -- e' uno dei miei, o nome e banda -- e la risposta vale per sempre; uno che riconosce non me lo chiede | `test_only_the_filters_the_app_does_not_know_are_asked`, `test_review_merges_two_filters`, `test_review_declares_a_filter_with_its_bands` |
 | Lo stesso pezzo scritto in due modi (`ATR2600M` e `ATR2600M(USB2.0)`) e' un pezzo solo: me lo chiede una volta e non ci torna piu' | `test_normalize_alias_learned` |
 | Un pezzo scritto in due modi lo unisco una volta, e da li' in poi l'app riconosce da sola la grafia vecchia | `test_merging_two_spellings_moves_the_poses_and_learns_the_rule` |
 | Cambio idea quante volte voglio: rinomino un pezzo gia' rinominato o gia' unito, e tutte le grafie di prima continuano a portare a lui -- anche per un filtro | `test_a_second_rename_carries_the_spelling_learned_by_the_first`, `test_renaming_a_piece_carries_the_spellings_it_absorbed`, `test_renaming_a_filter_carries_the_spelling_it_absorbed` |
@@ -49,28 +49,41 @@ suffisso di mosaico (*Pannello 2*) resta nel nome, perche' toglierlo e' interpre
 Non dipende da nessuno stadio: gira anche prima del solver.
 
 **I vocabolari dicono solo cio' che scrivono i programmi verificati** (ADR 0029). I filtri:
-lista standard, abbinamento esatto, cio' che non combacia si chiede (ADR 0031, 0033); nella
-pipeline vecchia restano le bande di `vocab/filters.json` (16 piu' `UNKNOWN`). Nella pipeline
-nuova le risposte stanno in `pipeline_filter_answers`, solo filtri
-(`test_an_answer_holds_for_a_file_scanned_later`): la colonna `kind` arriva quando le ottiche e le
-camere chiedono la loro (passo 40), un'astrazione alla seconda occorrenza. Il software
+lista standard, abbinamento esatto, cio' che non combacia si chiede (ADR 0031, 0033). **Un
+vocabolario solo** (passo 40.6): la lista di `pipeline/filters.py`; la scansione risolve ogni nome
+scritto (`pipeline_filter_spellings`) e la spina legge quella risposta
+(`test_a_standard_spelling_lands_on_its_row`). Parole senza fonte (`Lum`, `Clear`, `O3`, `Hb`,
+`Ha 7nm`, i nomi dei modelli) si chiedono (`test_a_word_without_a_source_is_a_question_on_a_mono_camera`).
+Una casa dei filtri, `filters`: la riga di una forma standard la sa per `standard`, e rinominarla
+non scrive regole (`test_a_renamed_standard_row_keeps_its_spelling_without_a_rule`); nasce quando
+un frame la usa, coi nomi di prima (`Lum`, `Hα`, `OSC`). Una casa delle risposte,
+`header_aliases`, col suo `kind` (filtro, ottica, camera e gli altri pezzi): la chiave di un
+filtro e' esatta, senza maiuscole ne' spazi in piu' (`test_two_wheel_slots_are_two_answers`),
+quella di uno strumento toglie punti e indici ASCOM. Il software
 riconosciuto e' solo quello verificato, e la copia calibrata
 si riconosce dal marchio che il file porta, non dal nome del programma. Le chiavi dell'header sono
 lo standard FITS piu' cio' che i verificati scrivono, salvo le due che dicono che il file e' stato
 riscritto (`CALSTAT`, `CALIBRAT`), da una convenzione pubblica. Le misure scritte nell'header
 (FWHM, SNR, stelle) non si leggono: si misurano (`test_the_measurements_a_header_writes_are_not_read`).
 
-**Prima l'alias, poi il vocabolario, poi la domanda.** Per ogni grezzo l'ordine e':
-`header_aliases` (cio' che l'utente ha gia' risposto) -> il vocabolario -> altrimenti il
-valore resta grezzo e il **gruppo** entra in Da confermare. Una risposta e' sempre una regola
+**Prima la lista, poi i tuoi nomi, poi la risposta, poi la domanda.** Per un filtro l'ordine e':
+la forma standard -> il nome di un tuo filtro con la banda nota -> `header_aliases` (cio' che hai
+gia' risposto) -> altrimenti il nome resta grezzo, con la banda ignota, ed entra in Da confermare;
+una risposta verso un filtro che non c'e' piu' non vale, ed eliminare un filtro toglie le sue
+(`test_deleting_a_filter_turns_its_answers_back_into_questions`). Per gli strumenti:
+`header_aliases` -> il grezzo. Una risposta e' sempre una regola
 riusabile, mai una correzione su un frame: si chiede per gruppo, mai per file. L'automatico
 non sovrascrive mai il dichiarato, e la risposta chiama `invalidate` sugli stadi a valle.
-Un'eccezione sola, dove non c'e' niente da sovrascrivere: su una camera a colori una parola che il
-**vocabolario stesso** conosce come banda larga (`L`, `Lum`, `B`) resta OSC anche se una rinomina o
+Un'eccezione sola, dove non c'e' niente da sovrascrivere: su una camera a colori una parola che
+l'app stessa conosce come banda larga (una forma della lista, o il nome di una riga standard:
+`L`, `Lum`, `B`) resta OSC anche se una rinomina o
 un filtro scritto a mano ne hanno fatto una regola -- quella regola parla dei frame mono, e sulla
 matrice il filtro e' la matrice (`test_a_colour_frame_that_writes_the_app_name_stays_osc_after_a_rename`).
-Una risposta su una parola che il vocabolario non conosce resta la tua
-(`test_an_answer_on_a_word_the_vocabulary_does_not_know_stays_on_a_colour_camera`).
+Una risposta su una parola che l'app non conosce resta la tua
+(`test_an_answer_on_a_word_the_vocabulary_does_not_know_stays_on_a_colour_camera`), e una parola
+che nessuno conosce si chiede anche su una camera a colori (ADR 0031; prima diventava OSC). Una
+riga OSC sola, ritrovata per `standard`: rinominata non rinasce
+(`test_a_renamed_colour_row_is_not_born_again`).
 
 **Da confermare chiede solo i filtri che l'app non riconosce** (Marco, 25/9/2026: *"scritto e
 riconosciuto si associa; scritto e sconosciuto, una domanda: che filtro e' H? per sempre"*). Uno
@@ -78,8 +91,7 @@ che il vocabolario riconosce non e' una domanda: non si elenca, non si conta, no
 lettere sole della ruota (`L`, `R`, `G`, `B`, e `H`, `O`, `S` per decisione di Marco, ADR 0031:
 lo fanno N.I.N.A. e ASIAIR) sono nella lista, la stessa della pipeline (un test le tiene uguali);
 una lettera fuori dalla lista (`N`) normalize non la indovina, ed e' una domanda. Si risponde in tre modi: **e' uno dei miei**, scelto fra i filtri con la banda nota
-(e' l'unione: la grafia dell'header diventa per sempre quel filtro); un **modello in commercio**
-dalla tendina (solo pipeline vecchia: muore col porting, ADR 0031); o **nome e banda** scritti -- per un duo o
+(e' l'unione: la grafia dell'header diventa per sempre quel filtro); o **nome e banda** scritti -- per un duo o
 tri-banda le bande che passa, e l'app ne ricava la banda canonica. Non nel wizard: al primo avvio
 l'utente dovrebbe elencare cio' che possiede prima di aver visto cosa ha ripreso. `FILTER = none / no filter / open`, o un `FILTER` che non dice niente, **si chiede** (Marco,
 2026-09-11): senza `BAYERPAT` una mono e una camera a colori non si distinguono. Si chiede nella

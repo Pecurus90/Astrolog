@@ -4,11 +4,15 @@ stessa mano di *Da confermare* (Marco, 25/9/2026).
 Regole, e il test che le rompe:
 
 * **Un setup prende un nome dall'Attrezzatura**, e il nome resta alla riga.
-* **Un filtro rinominato o unito non rinasce**: la regola imparata vale anche sul nome che il
-  vocabolario da' (`L` diventa `Lum`), dopo il colore -- quindi un frame con la matrice resta OSC.
-* **Un filtro si unisce solo in uno con la banda nota**, mai alla riga "nessun filtro" ne' da lei.
-* **Un modello del catalogo che non esiste si rifiuta**, prima di scrivere.
+* **Un filtro rinominato o unito non rinasce**: la riga standard porta la sua forma (`L` diventa
+  `Lum`), dopo il colore -- quindi un frame con la matrice resta OSC.
+* **Un filtro si unisce solo in uno con la banda nota**, mai alla riga "nessun filtro" ne' da lei;
+  una riga standard solo in una senza standard e con la stessa banda.
 * **Due strumenti si uniscono anche dall'Attrezzatura**, dalla stessa mano di *Da confermare*.
+
+test-tolto: test_a_catalog_model_that_does_not_exist_is_refused -- catalogo e `catalog_id` tolti.
+test-tolto: test_a_model_and_bands_that_contradict_it_are_refused -- niente modello che porti una
+banda: la banda la dicono solo le bande (passo 40.6).
 """
 
 import pytest
@@ -68,11 +72,24 @@ def test_a_colour_frame_stays_osc_after_a_rename(client, tmp_path):
 
 
 def test_a_merged_recognised_filter_does_not_come_back(client, tmp_path):
-    lum, red = _filtro(client, "Lum"), _filtro(client, "R")
-    r = client.patch(f"/api/v1/gear/filters/{lum['id']}", json={"merge_into": red["id"]})
+    """La riga standard si unisce in un filtro scritto a mano con la stessa banda: la forma `L` la
+    segue (`filters.standard`)."""
+    corpo = {"name": "Astronomik L", "bands": [{"band": "L"}]}
+    mio = client.post("/api/v1/gear/filters", json=corpo)
+    assert mio.status_code == 201, mio.text
+    lum = _filtro(client, "Lum")
+    r = client.patch(f"/api/v1/gear/filters/{lum['id']}", json={"merge_into": mio.json()["id"]})
     assert r.status_code == 200, r.text
-    assert _scansiona_un_altro(client, tmp_path, "L") == "R"
+    assert _scansiona_un_altro(client, tmp_path, "L") == "Astronomik L"
     assert "Lum" not in [f["name"] for f in _gear(client)["filters"]], "il filtro e' rinato"
+
+
+def test_a_standard_filter_is_not_merged_into_another_band(client):
+    """`Lum` dentro `R`: la forma `L` finirebbe su un filtro rosso; l'unione si rifiuta."""
+    lum, red = _filtro(client, "Lum"), _filtro(client, "R")
+    assert red["id"] not in lum["mergeable_into"]
+    r = client.patch(f"/api/v1/gear/filters/{lum['id']}", json={"merge_into": red["id"]})
+    assert (r.status_code, r.json()["detail"]["code"]) == (422, "merge_refused")
 
 
 def test_the_card_of_a_filter_is_written_from_the_gear_page(client):
@@ -110,13 +127,6 @@ def test_a_merge_into_a_filter_that_is_gone_says_the_page_is_old(client):
     assert (r.status_code, r.json()["detail"]["code"]) == (404, "not_found")
 
 
-def test_a_catalog_model_that_does_not_exist_is_refused(client):
-    lum = _filtro(client, "Lum")
-    r = client.patch(f"/api/v1/gear/filters/{lum['id']}", json={"catalog_id": "non-esiste"})
-    assert r.status_code == 404
-    assert _filtro(client, "Lum")["model"] is None
-
-
 def test_two_pieces_are_merged_from_the_gear_page_too(client):
     pezzi = {p["name"]: p for p in _gear(client)["instruments"]}
     assorbita, tenuta = pezzi["ATR2600M"], pezzi["ATR2600M(USB2.0)"]
@@ -128,27 +138,16 @@ def test_two_pieces_are_merged_from_the_gear_page_too(client):
     assert "ATR2600M" not in [p["name"] for p in _gear(client)["instruments"]]
 
 
-def test_a_model_and_bands_that_contradict_it_are_refused(client):
-    """Un modello porta la sua banda: scriverlo insieme a bande diverse dava un filtro che dice
-    "Antlia ALP-T" e conta come Ha. Le due risposte d'accordo invece passano."""
-    h = _filtro(client, "N")
-
-    def applica(**risposta):
-        return client.post("/api/v1/review/apply", json={"filters": [{"id": h["id"], **risposta}]})
-
-    r = applica(catalog_id="antlia-alp-t-3nm", bands=[{"band": "HA"}])
-    assert r.status_code == 422 and r.json()["detail"]["code"] == "model_contradicts_bands"
-    r = applica(catalog_id="antlia-alp-t-3nm", bands=[{"band": "HA"}, {"band": "OIII"}])
-    assert r.status_code == 200, r.text
-
-
 @pytest.mark.parametrize(
     ("prima", "banda_attesa"),
-    [({"bands": [{"band": "HA"}]}, "HA"), ({"catalog_id": "antlia-alp-t-3nm"}, "DUO_HAOIII")],
+    [
+        ({"bands": [{"band": "HA"}]}, "HA"),
+        ({"bands": [{"band": "HA"}, {"band": "OIII"}]}, "DUO_HAOIII"),  # era il modello ALP-T
+    ],
 )
 def test_taking_back_no_filter_finds_again_the_band_it_had(client, prima, banda_attesa):
-    """Le bande e il modello restano salvati sotto "nessun filtro": ritirato, il filtro torna a
-    dire la banda che dicevano, non "sconosciuta"."""
+    """Le bande restano salvate sotto "nessun filtro": ritirato, il filtro torna a dire la banda
+    che dicevano, non "sconosciuta"."""
     h = _filtro(client, "N")
     for risposta in (prima, {"is_none": True}, {"is_none": False}):
         r = client.post("/api/v1/review/apply", json={"filters": [{"id": h["id"], **risposta}]})

@@ -13,6 +13,13 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
 
 ## Da dare
 
+- [da dare] Da confermare, domanda del filtro, passo 40.6, 28/11: la strada «Modello da catalogo»
+  esce (ADR 0031, Marco 28/11: «Esce ora»), con lei gli stati «Filtri · nessun modello» e
+  «Filtri · elenco dei modelli non disponibile» (`Da confermare.dc.html` 124-130, 190;
+  `Da confermare stati.dc.html` 53) e il rifiuto «filtro contro le bande». Restano due strade,
+  «Filtro esistente» e «Nuovo filtro». Da ridisegnare: la domanda a due strade, quale e' la
+  predefinita, desktop e telefono. Anche: `OSC_LP` (anti inquinamento su camera a colori) non
+  esce piu' dall'API; la classe `as-filtro--colori-lp` resta nel foglio, senza uso.
 - [da dare] Attrezzatura, modulo del filtro, passo 39, 25/11: sotto ogni campo «Larghezza (nm)»
   (una per banda; un duo-band ne ha due) i suggerimenti **3 4 5 6 7 8 9 10 12 nm**, cliccabili:
   il clic scrive il numero nel campo, che resta libero (2,5, 3,5, 6,5 sono filtri veri) e vuoto
