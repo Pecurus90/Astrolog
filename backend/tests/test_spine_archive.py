@@ -6,11 +6,13 @@ cercare (`M 31` e `NGC 224` sono la stessa cosa). Un catalogo finto proverebbe l
 contro i nostri dati, che e' un banco che si fa dire di si'.
 """
 
+import sqlite3
+
 import pytest
 
 from astrolog.catalog import family
 from astrolog.spine import archive, archive_criteria, objects
-from conftest import ORDINE_OSTILE
+from conftest import ORDINE_OSTILE, insert_frame
 from group_bench import filtro as nasce_filtro
 
 ORA = "2026-09-22T12:00:00Z"
@@ -33,12 +35,21 @@ def oggetto(conn, nome, slug=None):
     return riga
 
 
-def posa(conn, oggetto_id, *, filtro=None, secondi=300.0):
-    return conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at, object_id,"
-        " filter_id, exposure_s) VALUES(?, 'light', ?, ?, ?, ?)",
-        (f"h{conn.total_changes}-{oggetto_id}", ORA, oggetto_id, filtro, secondi),
-    ).lastrowid
+def posa(
+    conn: sqlite3.Connection,
+    oggetto_id: int | None,
+    *,
+    filtro: int | None = None,
+    secondi: float | None = 300.0,
+) -> int:
+    return insert_frame(
+        conn,
+        f"h{conn.total_changes}-{oggetto_id}",
+        created_at=ORA,
+        object_id=oggetto_id,
+        filter_id=filtro,
+        exposure_s=secondi,
+    )
 
 
 def banco(conn):

@@ -1,11 +1,13 @@
 """Le regole fra frame scritte a fine giro (passo 40.7): eccentricita' rispetto al setup, nuvole
 nel gruppo di DSPX (impostazioni, filtro, posa; notti unite), un suggerimento a frame, il terzo."""
 
+import sqlite3
+
 import pytest
 
 from astrolog.pipeline import frame_suggestions
 from astrolog.spine.gear_create import create_filter
-from conftest import one
+from conftest import insert_frame, one
 
 
 def _rig(conn, focal=560.0):
@@ -13,13 +15,25 @@ def _rig(conn, focal=560.0):
     return one(conn, "SELECT MAX(id) FROM rigs")
 
 
-def _frame(conn, rig_id, n, *, night="2024-05-17", ecc=0.40, weight=10.0, stars=400, copy=None):
-    conn.execute(
-        "INSERT INTO frames (frame_hash, image_type, created_at, rig_id, exposure_s, local_night,"
-        " copy_of) VALUES (?, 'light', 'ora', ?, 300.0, ?, ?)",
-        (f"h{rig_id}-{night}-{n}", rig_id, night, copy),
+def _frame(
+    conn: sqlite3.Connection,
+    rig_id: int,
+    n: int,
+    *,
+    night: str = "2024-05-17",
+    ecc: float = 0.40,
+    weight: float = 10.0,
+    stars: int = 400,
+    copy: int | None = None,
+) -> int:
+    frame_id = insert_frame(
+        conn,
+        f"h{rig_id}-{night}-{n}",
+        rig_id=rig_id,
+        exposure_s=300.0,
+        local_night=night,
+        copy_of=copy,
     )
-    frame_id = one(conn, "SELECT MAX(id) FROM frames")
     conn.execute(
         "INSERT INTO pipeline_measures (frame_id, outcome, measured_at, hfd_px, stars, kept,"
         " background_adu, noise_adu, ceiling_adu, saturated, median_adu, sigma_adu, entropy_bits,"

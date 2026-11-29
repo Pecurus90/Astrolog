@@ -1,8 +1,10 @@
 """Conto dei frame per oggetto tenuto dai trigger (#16, passo 40.8): Da confermare legge e basta.
 La guardia di conftest confronta la tabella col conto vero a fine di ogni test."""
 
+import sqlite3
+
 from astrolog.spine import frame_proofs, objects
-from conftest import one
+from conftest import insert_frame, one
 
 
 def _object(conn, name):
@@ -18,13 +20,14 @@ def _object(conn, name):
     return object_id
 
 
-def _frame(conn, object_id, exposure=300.0, copy=None):
+def _frame(
+    conn: sqlite3.Connection,
+    object_id: int | None,
+    exposure: float | None = 300.0,
+    copy: int | None = None,
+) -> int:
     seen = one(conn, "SELECT COUNT(*) FROM frames")
-    conn.execute(
-        "INSERT INTO frames (frame_hash, image_type, created_at, object_id, exposure_s, copy_of)"
-        " VALUES (?, 'light', 'ora', ?, ?, ?)",
-        (f"h{seen}", object_id, exposure, copy),
-    )
+    insert_frame(conn, f"h{seen}", object_id=object_id, exposure_s=exposure, copy_of=copy)
     return one(conn, "SELECT MAX(id) FROM frames")
 
 

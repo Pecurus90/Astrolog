@@ -3,10 +3,13 @@ filtri a colori, poi gli altri riconosciuti per banda, poi gli sconosciuti, "sen
 A pari banda, per nome. Supera "dal piu' usato": la stessa pastiglia sta sempre allo stesso posto.
 """
 
+import sqlite3
+
 from astrolog.api import review_page
 from astrolog.clock import now_iso
 from astrolog.spine import archive, archive_criteria, counts, filters_used, inventory
 from astrolog.vocab.filters import DISPLAY_ORDER, Passband
+from conftest import insert_frame
 
 # Nate in disordine, e le ore crescono verso la fine dell'ordine giusto: "dal piu' usato" darebbe
 # l'ordine rovesciato, l'alfabeto un terzo ordine ancora.
@@ -36,7 +39,7 @@ ATTESO = [
 ]
 
 
-def banco(conn):
+def banco(conn: sqlite3.Connection) -> int:
     """Un oggetto ripreso con tutti i filtri; il tempo cresce col posto nell'ordine giusto."""
     oggetto = conn.execute(
         "INSERT INTO objects(identity_confidence, created_at) VALUES('high', ?)", (now_iso(),)
@@ -58,10 +61,13 @@ def banco(conn):
         (now_iso(),),
     ).lastrowid
     for secondi, nome in enumerate(["Nessun filtro", *reversed(ATTESO)], start=1):
-        conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, created_at, object_id,"
-            " filter_id, exposure_s) VALUES(?, 'light', ?, ?, ?, ?)",
-            (f"h-{nome}", now_iso(), oggetto, ids[nome], 60.0 / secondi),
+        insert_frame(
+            conn,
+            f"h-{nome}",
+            created_at=now_iso(),
+            object_id=oggetto,
+            filter_id=ids[nome],
+            exposure_s=60.0 / secondi,
         )
     return oggetto
 

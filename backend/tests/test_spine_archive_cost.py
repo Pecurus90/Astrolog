@@ -5,27 +5,28 @@ righe che mostra, non con i frame che le righe contengono, e un filtro non deve 
 catalogo intero per ogni riga.
 """
 
+import sqlite3
+
 from astrolog.db.connect import connect, create_database
 from astrolog.spine import archive, archive_criteria
 from astrolog.spine import declarations as decl
+from conftest import insert_frame
 
 ORA = "2026-09-23T12:00:00Z"
 
 
-def _banco(conn, oggetti, pose_a_testa):
+def _banco(conn: sqlite3.Connection, oggetti: int, pose_a_testa: int) -> None:
     """Oggetti senza catalogo, ognuno con i suoi frame, nessun mosaico: il caso di quasi tutti."""
     conn.executemany(
         "INSERT INTO objects(id, identity_confidence, created_at) VALUES(?, 'high', ?)",
         [(i, ORA) for i in range(1, oggetti + 1)],
     )
-    conn.executemany(
-        "INSERT INTO frames(frame_hash, image_type, created_at, object_id,"
-        " exposure_s) VALUES(?, 'light', ?, ?, 300.0)",
-        [(f"h{i}-{j}", ORA, i) for i in range(1, oggetti + 1) for j in range(pose_a_testa)],
-    )
+    for i in range(1, oggetti + 1):
+        for j in range(pose_a_testa):
+            insert_frame(conn, f"h{i}-{j}", created_at=ORA, object_id=i, exposure_s=300.0)
 
 
-def _mosaici(conn, quanti):
+def _mosaici(conn: sqlite3.Connection, quanti: int) -> None:
     """`quanti` mosaici confermati da due pannelli, ognuno di due oggetti NGC veri del catalogo e
     con la sua risposta: il costo dei mosaici si vede solo dove ce ne sono."""
     slug = [
@@ -54,11 +55,14 @@ def _mosaici(conn, quanti):
                 " VALUES(?, 'high', ?)",
                 (slug[2 * m + pannello - 1], ORA),
             ).lastrowid
-            conn.execute(
-                "INSERT INTO frames(frame_hash, image_type, created_at, object_id,"
-                " exposure_s, mosaic_key, panel_id)"
-                " VALUES(?, 'light', ?, ?, 300.0, ?, ?)",
-                (f"{chiave}-{pannello}", ORA, oggetto, chiave, pannello_id),
+            insert_frame(
+                conn,
+                f"{chiave}-{pannello}",
+                created_at=ORA,
+                object_id=oggetto,
+                exposure_s=300.0,
+                mosaic_key=chiave,
+                panel_id=pannello_id,
             )
 
 

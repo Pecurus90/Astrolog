@@ -8,9 +8,11 @@ import pytest
 from astrolog.db.transaction import transaction
 from astrolog.pipeline.changes import open_receipt
 from astrolog.spine import scan_store
-from conftest import add_folder
+from conftest import add_folder, insert_frame
 
-_A_FRAME = "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h', 'light', 'now')"
+
+def _a_frame(conn: sqlite3.Connection) -> None:
+    insert_frame(conn, "h", created_at="now")
 
 
 def _frames(conn):
@@ -19,7 +21,7 @@ def _frames(conn):
 
 def test_a_block_that_breaks_leaves_nothing(conn):
     with pytest.raises(RuntimeError), transaction(conn):
-        conn.execute(_A_FRAME)
+        _a_frame(conn)
         raise RuntimeError("guasto finto")
     assert _frames(conn) == 0
     assert not conn.in_transaction
@@ -28,7 +30,7 @@ def test_a_block_that_breaks_leaves_nothing(conn):
 def test_a_stop_in_the_middle_leaves_nothing(conn):
     """Una corsa fermata e' un `GeneratorExit`, che non e' un `Exception`: annulla lo stesso."""
     with pytest.raises(GeneratorExit), transaction(conn):
-        conn.execute(_A_FRAME)
+        _a_frame(conn)
         raise GeneratorExit
     assert _frames(conn) == 0
     assert not conn.in_transaction
@@ -39,7 +41,7 @@ def test_a_commit_that_is_refused_leaves_nothing(conn):
     aperta, e la scrittura dopo ci finirebbe dentro."""
     with pytest.raises(sqlite3.IntegrityError), transaction(conn):
         conn.execute("PRAGMA defer_foreign_keys = ON")
-        conn.execute(_A_FRAME)
+        _a_frame(conn)
         conn.execute(
             "INSERT INTO frame_stages(frame_id, stage, status, updated_at)"
             " VALUES(999, 'normalize', 'pending', 'now')"

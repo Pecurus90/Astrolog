@@ -7,20 +7,23 @@ Che poi l'app la faccia davvero lo guarda `test_review_gear.py`.
 """
 
 import json
+import sqlite3
 
 from astrolog.clock import night_date
 from astrolog.spine import declarations as decl
 from astrolog.spine import header_asks, signature
 from astrolog.spine import signature_page as cards
-from conftest import add_folder, files_gone, put_file
+from conftest import add_folder, files_gone, insert_frame, put_file
 
 CAM, OTT = "ZWO ASI2600MM", "Newton 200/800"
 NOTTE = "2026-03-14T21:00:00"  # la notte del 14
 
 
-def _posa(conn, folder_id, rel_path, *, instrument=None, telescope=None, focal=None, copy_of=None,
-          date: str | None = NOTTE, size=(6248, 4176), pixel=3.76,
-          filtro: str | None = "L"):  # fmt: skip
+def _posa(conn: sqlite3.Connection, folder_id: int, rel_path: str, *,
+          instrument: str | None = None, telescope: str | None = None,
+          focal: float | None = None, copy_of: int | None = None,
+          date: str | None = NOTTE, size: tuple[int, int] = (6248, 4176), pixel: float = 3.76,
+          filtro: str | None = "L") -> int:  # fmt: skip
     """Un frame con la sua posizione, senza scrivere un FITS: qui si guardano le query. Dice il
     filtro, salvo chiederlo: la domanda sul filtro ha le sue prove."""
     notte = night_date(date)  # come la scrive `scan` senza sito
@@ -28,27 +31,23 @@ def _posa(conn, folder_id, rel_path, *, instrument=None, telescope=None, focal=N
     giudizi = header_asks.of(
         {"instrument_raw": instrument, "telescope_raw": telescope, "filter_raw": filtro}
     )
-    frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, instrument_raw, telescope_raw, focal_mm_raw,"
-        " filter_raw, copy_of, date_obs, local_night, naxis1, naxis2, pixel_size_um, asks_camera,"
-        " asks_filter, names_optics, created_at)"
-        " VALUES(?, 'light', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ora')",
-        (
-            f"{folder_id}:{rel_path}",
-            instrument,
-            telescope,
-            focal,
-            filtro,
-            copy_of,
-            date,
-            notte,
-            *size,
-            pixel,
-            giudizi["asks_camera"],
-            giudizi["asks_filter"],
-            giudizi["names_optics"],
-        ),
-    ).lastrowid
+    frame_id = insert_frame(
+        conn,
+        f"{folder_id}:{rel_path}",
+        instrument_raw=instrument,
+        telescope_raw=telescope,
+        focal_mm_raw=focal,
+        filter_raw=filtro,
+        copy_of=copy_of,
+        date_obs=date,
+        local_night=notte,
+        naxis1=size[0],
+        naxis2=size[1],
+        pixel_size_um=pixel,
+        asks_camera=giudizi["asks_camera"],
+        asks_filter=giudizi["asks_filter"],
+        names_optics=giudizi["names_optics"],
+    )
     put_file(conn, frame_id, folder_id, rel_path)
     return frame_id
 

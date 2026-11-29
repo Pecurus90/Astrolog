@@ -12,7 +12,7 @@ import pytest
 from astrolog.clock import now_iso
 from astrolog.spine import declarations
 from astrolog.spine import rigs as setups
-from conftest import one, rows
+from conftest import insert_frame, one, rows
 from group_bench import attrezzo, prepara
 
 
@@ -141,11 +141,7 @@ def test_a_piece_the_frame_carries_reaches_it_without_a_rig(conn, kind):
         (kind, now_iso()),
     ).lastrowid
     for carica in (pezzo, None):
-        conn.execute(
-            f"INSERT INTO frames(frame_hash, image_type, created_at, {kind}_id)"
-            " VALUES(?, 'light', ?, ?)",
-            (f"h{carica}", now_iso(), carica),
-        )
+        insert_frame(conn, f"h{carica}", created_at=now_iso(), **{f"{kind}_id": carica})
     # built once at import: the count reads its copy, the builder is asked here
     legame = counts._piece("0")
     sql = f"SELECT COUNT(*) FROM frames f, instruments i WHERE i.id = ? AND {legame}"  # noqa: S608

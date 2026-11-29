@@ -15,7 +15,7 @@ from astrolog.pipeline import recognise, roots
 from astrolog.pipeline.scanner import scan_file
 from astrolog.spine import backup, typeless
 from astrolog.spine.declarations import TypeAnswer
-from conftest import add_folder, files_gone, move_folder, put_file, write_light
+from conftest import add_folder, files_gone, insert_frame, move_folder, put_file, write_light
 
 
 def _file(db_path):
@@ -174,9 +174,7 @@ def test_a_scan_reading_before_an_answer_cannot_write_after_it(db_path, monkeypa
     monkeypatch.setattr(backup, "collect", lenta)
     scansione = threading.Thread(target=backup.write_if_new_sample, args=(conn, db_path))
     # un file letto dopo l'ultimo backup: il campione e' nuovo, e la scansione scrive
-    frame = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h1', 'light', 'ora')"
-    ).lastrowid
+    frame = insert_frame(conn, "h1")
     put_file(conn, frame, cartella, "a.fits")
     scansione.start()
     assert letto.wait(10.0)
@@ -233,10 +231,7 @@ def test_the_sample_names_the_shot_on_disk_when_an_older_one_came_back(conn):
     di X, piu' vecchia di quella di Y. Il campione dice X, o l'altra macchina non la riconosce."""
     folder_id = add_folder(conn, "D:/Astro")
     for impronta in ("impronta-x", "impronta-y"):
-        conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, created_at) VALUES(?, 'light', 'ora')",
-            (impronta,),
-        )
+        insert_frame(conn, impronta)
     riga_x = put_file(conn, 1, folder_id, "a.fits")
     files_gone(conn)
     put_file(conn, 2, folder_id, "a.fits")
@@ -252,10 +247,7 @@ def test_the_answers_keep_their_keys_and_the_folder_its_sample(conn, tmp_path):
     """Le risposte di Da confermare tornano con la loro chiave; la cartella col campione di file
     che la riconosce sull'altra macchina."""
     folder_id = add_folder(conn, "D:/Astro")
-    conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at)"
-        " VALUES('impronta-1', 'unknown', 'ora')"
-    )
+    insert_frame(conn, "impronta-1", image_type="unknown")
     put_file(conn, 1, folder_id, "dark/a.fits")
     typeless.declare(conn, "D:/Astro/dark", TypeAnswer.CALIBRATION)
     data = backup.collect(conn, this_machine=True)

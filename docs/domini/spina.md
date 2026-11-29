@@ -30,8 +30,9 @@ Da confermare.
 
 ## Le decisioni
 
-**Un'identita' sola, decisa alla scansione.** `frame_hash` e' l'impronta della pipeline
-(`pipeline/fingerprint.py`, ADR 0030; `frames.id` = `pipeline_frames.id` dal passo 40.4): lo
+**Un'identita' sola, decisa alla scansione.** L'impronta e' quella della pipeline
+(`pipeline/fingerprint.py`, ADR 0030; `frames.id` = `pipeline_frames.id` dal passo 40.4, la spina la legge
+da `pipeline_frames.fingerprint` dal 40.9): lo
 scatto dall'header (camera, inizio posa alla frazione di secondo, dimensioni, posa), cosi' una
 copia `.fz` o con l'header riscritto e' lo stesso frame. Solo se l'header non dice lo scatto,
 sha256 delle dimensioni e di 64 KB di pixel presi dal **centro** del blocco dati: un frame

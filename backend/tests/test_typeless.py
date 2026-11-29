@@ -9,6 +9,7 @@ lo guarda `test_review_typeless.py`.
 """
 
 import importlib
+import sqlite3
 
 import pytest
 
@@ -24,7 +25,15 @@ from astrolog.spine.stages import (
     ready,
     set_status,
 )
-from conftest import add_folder, files_gone, put_file, run_normalize, sky_solved, sky_tried
+from conftest import (
+    add_folder,
+    files_gone,
+    insert_frame,
+    put_file,
+    run_normalize,
+    sky_solved,
+    sky_tried,
+)
 
 CHIAVI = [
     ("il file sta nella radice", "D:/Astro", "", "D:/Astro"),
@@ -37,15 +46,13 @@ CHIAVI = [
 ]  # fmt: skip
 
 
-def _frame(conn, folder_id, rel_path, *, image_type="unknown", copy_of=None,
-           sky: str | None = "no_solution", normalized=False):  # fmt: skip
+def _frame(conn: sqlite3.Connection, folder_id: int, rel_path: str, *,
+           image_type: str = "unknown", copy_of: int | None = None,
+           sky: str | None = "no_solution", normalized: bool = False) -> int:  # fmt: skip
     """Un frame con la sua posizione, senza scrivere un FITS. `sky` e' cio' che il cielo ha detto:
     `None` se non l'ha ancora guardato, `"done"` se l'ha risolto, altrimenti il motivo per cui ha
     rinunciato -- di norma "nessuna soluzione", cioe' il cielo che non sa dire."""
-    frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, copy_of, created_at) VALUES(?, ?, ?, 'ora')",
-        (f"{folder_id}:{rel_path}", image_type, copy_of),
-    ).lastrowid
+    frame_id = insert_frame(conn, f"{folder_id}:{rel_path}", image_type=image_type, copy_of=copy_of)
     put_file(conn, frame_id, folder_id, rel_path)
     mark_pending(conn, frame_id, "ora")
     # il cielo prima: una soluzione rimanda normalize in coda (schema `asks_type_sky_in`)

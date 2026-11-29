@@ -25,7 +25,7 @@ import confronto_pagine as cp
 
 EXAMPLES = 5
 # The scan's own bookkeeping, not what the frame says.
-SKIP_COLUMNS = {"id", "frame_hash", "created_at"}
+SKIP_COLUMNS = {"id", "created_at", "fingerprint", "frame_hash"}
 # Gear a frame points at, written by normalize: compared by name.
 REFERENCES = {
     "filter_id", "rig_id", "filter_wheel_id", "focuser_id", "guide_camera_id", "mount_id",
@@ -84,7 +84,7 @@ def _paths(conn: sqlite3.Connection, same: list[tuple[str, str]]) -> dict[int, s
 
 # the card file's header (pipeline_headers, step 40.7); NULL without a card
 _FRAMES = (
-    "SELECT f.*, h.header AS card_header FROM frames AS f"
+    "SELECT f.*, fr.fingerprint, h.header AS card_header FROM frames AS f"
     " LEFT JOIN pipeline_frames AS fr ON fr.id = f.id"
     " LEFT JOIN pipeline_headers AS h ON h.file_id = fr.card_file_id"
 )
@@ -134,7 +134,7 @@ def frames(db: Path, same: list[tuple[str, str]]) -> dict[str, dict[str, Any]]:
         card = d.pop("card_header", None)
         raw = held if held is not None else card
         d["header"] = None if raw is None else _header(raw)  # no card: absent, not empty
-        d["file"] = paths.get(d["id"], f"(no file) {d['frame_hash']}")
+        d["file"] = paths.get(d["id"], f"(no file) {d.get('frame_hash') or d['fingerprint']}")
         out[d["file"]] = d
     return out
 

@@ -7,20 +7,20 @@ archivio fatto a mano: notti e ottica e camera dei frame di un gruppo, in una qu
   prima di ogni nome, e l'ordine non dipende da quello delle notti.
 """
 
+import sqlite3
+
 from astrolog.spine import frame_proofs
 from astrolog.spine.frame_proofs import FrameRig
-from conftest import LATER
+from conftest import LATER, insert_frame
 from test_object_measures import _rig
 
 
-def _frame(conn, group, night=None, rig=None):
+def _frame(
+    conn: sqlite3.Connection, group: str, night: str | None = None, rig: int | None = None
+) -> None:
     """`group` va in `object_raw`: il proprietario delle prove, senza bisogno di un oggetto."""
     n = conn.execute("SELECT COUNT(*) FROM frames").fetchone()[0]
-    conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, object_raw, local_night, rig_id,"
-        " created_at) VALUES (?, 'light', ?, ?, ?, ?)",
-        (f"h{n}", group, night, rig, LATER),
-    )
+    insert_frame(conn, f"h{n}", created_at=LATER, object_raw=group, local_night=night, rig_id=rig)
 
 
 def _of(conn):

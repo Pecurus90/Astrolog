@@ -25,7 +25,7 @@ from astrolog.spine import run
 from astrolog.spine.scan_store import COUNTS
 from astrolog.spine.stages import mark_pending
 from astrolog.worker.worker import Stage, WorkerBusyError
-from conftest import add_folder, receipts, settle, wait_until, write_light
+from conftest import add_folder, insert_frame, receipts, settle, wait_until, write_light
 
 
 @contextlib.contextmanager
@@ -610,10 +610,7 @@ def test_resume_without_any_scan_behind_does_not_look_for_one(db_path, tmp_path)
     una scansione che non esiste, e Riprendi risponderebbe con un guasto."""
     with TestClient(create_app(db_path), base_url="http://localhost") as client:
         with connect(db_path) as conn:
-            frame_id = conn.execute(
-                "INSERT INTO frames(frame_hash, image_type, created_at)"
-                " VALUES('a-mano', 'light', '2026-09-16T00:00:00Z')"
-            ).lastrowid
+            frame_id = insert_frame(conn, "a-mano", created_at="2026-09-16T00:00:00Z")
             mark_pending(conn, frame_id, "2026-09-16T00:00:00Z")
 
         blocco, porta, visto = _holding("normalize_frames")
@@ -756,10 +753,7 @@ def test_run_with_work_waiting_while_a_job_runs_says_busy(db_path):
     """C'e' lavoro da avviare ma il worker sta gia' facendo altro: 409, non un secondo avvio."""
     with TestClient(create_app(db_path), base_url="http://localhost") as client:
         with connect(db_path) as conn:
-            frame_id = conn.execute(
-                "INSERT INTO frames(frame_hash, image_type, created_at)"
-                " VALUES('a-mano', 'light', '2026-09-16T00:00:00Z')"
-            ).lastrowid
+            frame_id = insert_frame(conn, "a-mano", created_at="2026-09-16T00:00:00Z")
             mark_pending(conn, frame_id, "2026-09-16T00:00:00Z")
         porta = _held_job(client.app.state.worker)
         try:

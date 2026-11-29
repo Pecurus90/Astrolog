@@ -239,7 +239,8 @@ def test_a_wrong_answer_can_be_changed(client):
     with db(client) as conn:
         dove = conn.execute(
             "SELECT s.name, COUNT(f.id) AS pose FROM frames f JOIN nights n ON n.id = f.night_id"
-            " JOIN sites s ON s.id = n.site_id WHERE f.frame_hash LIKE 'fuori%' GROUP BY s.id"
+            " JOIN sites s ON s.id = n.site_id JOIN pipeline_frames p ON p.id = f.id"
+            " WHERE p.fingerprint LIKE 'fuori%' GROUP BY s.id"
         ).fetchall()
     assert [(r["name"], r["pose"]) for r in dove] == [("Casa", 2)]
 
@@ -256,7 +257,8 @@ def test_a_site_deleted_after_the_answer_makes_the_app_ask_again(client):
         conn.execute("UPDATE sites SET name = 'Un altro nome' WHERE id = ?", (cima["id"],))
         conn.commit()
         for frame in conn.execute(
-            "SELECT id FROM frames WHERE frame_hash LIKE 'fuori%'"
+            "SELECT f.id FROM frames f JOIN pipeline_frames p ON p.id = f.id"
+            " WHERE p.fingerprint LIKE 'fuori%'"
         ).fetchall():
             conn.execute(
                 "UPDATE frame_stages SET status = 'pending', reason = NULL"
@@ -268,8 +270,9 @@ def test_a_site_deleted_after_the_answer_makes_the_app_ask_again(client):
         conn.commit()
         fermi = conn.execute(
             "SELECT COUNT(*) FROM frame_stages s JOIN frames f ON f.id = s.frame_id"
+            " JOIN pipeline_frames p ON p.id = f.id"
             " WHERE s.stage = 'group' AND s.reason = 'site_unclear'"
-            " AND f.frame_hash LIKE 'fuori%'"
+            " AND p.fingerprint LIKE 'fuori%'"
         ).fetchone()[0]
     assert fermi == 2, "una risposta che non aggancia piu' deve tornare a essere una domanda"
     # e la pagina dice la stessa cosa dello stadio: nessuna risposta accanto, e il posto conta
@@ -286,9 +289,9 @@ def test_a_calibrated_copy_is_not_another_pose(client):
     entra. Vale anche qui, dove il numero e' cio' che fa capire quanto pesa la domanda."""
     prima = next(n for n in notti(review(client)) if n["frames"] == 2)
     with db(client) as conn:
-        originale = conn.execute("SELECT id FROM frames WHERE frame_hash = 'fuori1'").fetchone()[
-            "id"
-        ]
+        originale = conn.execute(
+            "SELECT id FROM pipeline_frames WHERE fingerprint = 'fuori1'"
+        ).fetchone()["id"]
         copia = posa(conn, quando="2024-05-18T22:00:00Z", coord=VICINO, hash_="copia")
         conn.execute("UPDATE frames SET copy_of = ? WHERE id = ?", (originale, copia))
         conn.commit()
@@ -345,7 +348,8 @@ def test_the_answer_does_not_follow_a_reused_row_number(client):
         conn.commit()
         dove = conn.execute(
             "SELECT s.name FROM frames f JOIN nights n ON n.id = f.night_id"
-            " JOIN sites s ON s.id = n.site_id WHERE f.frame_hash = 'lontano'"
+            " JOIN sites s ON s.id = n.site_id JOIN pipeline_frames p ON p.id = f.id"
+            " WHERE p.fingerprint = 'lontano'"
         ).fetchone()
     assert dove is None, "la risposta ha seguito il numero di riga su un sito mai indicato"
 

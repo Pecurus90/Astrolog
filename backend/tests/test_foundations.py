@@ -14,7 +14,7 @@ from astrolog.spine import run as run_mod
 from astrolog.spine import scan_store, stages
 from astrolog.spine.run import ORDER, queue
 from astrolog.spine.stages import StageName
-from conftest import add_folder, settle, sky_tried, write_light
+from conftest import add_folder, insert_frame, settle, sky_tried, write_light
 
 
 def run(conn, fid):
@@ -28,8 +28,8 @@ def test_scan_uses_the_single_identity(conn, tmp_path):
     p = write_light(tmp_path / "a.fits")
     fid = add_folder(conn, tmp_path)
     run(conn, fid)
-    row = conn.execute("SELECT frame_hash FROM frames").fetchone()
-    assert len(row["frame_hash"]) == 64
+    row = conn.execute("SELECT fingerprint FROM pipeline_frames").fetchone()
+    assert len(row["fingerprint"]) == 64
     with fits.open(p, mode="update") as hdul:
         hdul[0].header["HISTORY"] = "riscritto"
     settle(p)
@@ -140,9 +140,7 @@ def test_running_does_not_exist_in_the_db(conn, tmp_path):
     with pytest.raises(ValueError):
         stages.set_status(conn, 1, "normalize", "running")
     assert "running" not in stages.StageStatus
-    conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h1', 'light', 'now')"
-    )
+    insert_frame(conn, "h1", created_at="now")
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(
             "INSERT INTO frame_stages(frame_id, stage, status, updated_at)"

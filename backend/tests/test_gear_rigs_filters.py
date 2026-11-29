@@ -20,7 +20,7 @@ import pytest
 import porta
 from astrolog.spine import gear
 from astrolog.vocab.filters import Passband
-from conftest import by_name, db, write_light
+from conftest import by_name, db, insert_frame, write_light
 
 
 def _gear(client):
@@ -301,11 +301,7 @@ def test_a_merge_writes_its_time_on_the_rule_and_on_the_frames_it_requeues(conn)
     ora = "2026-11-12T12:00:00+00:00"
     mio = _filtro_scritto(conn, "Filtro3", Passband.UNKNOWN)
     ha = _filtro_scritto(conn, "Ha", Passband.HA)
-    frame = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, filter_id, created_at)"
-        " VALUES('f', 'light', ?, 'prima')",
-        (mio,),
-    ).lastrowid
+    frame = insert_frame(conn, "f", created_at="prima", filter_id=mio)
     mark_pending(conn, frame, "prima")
     conn.execute("UPDATE frame_stages SET status = 'done' WHERE frame_id = ?", (frame,))
 

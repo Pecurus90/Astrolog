@@ -4,11 +4,12 @@ Nights page counts it."""
 
 import json
 import os
+from types import EllipsisType
 
 import pytest
 
 from astrolog import night_measures
-from conftest import LATER
+from conftest import LATER, insert_frame
 
 KEY = "hfd_px"
 
@@ -60,19 +61,25 @@ class _World:
             (name, name, LATER),
         ).lastrowid
 
-    def frame(self, *, night=..., obj=None, flt=None, copy_of=None, rel=None) -> int:
+    def frame(
+        self,
+        *,
+        night: int | None | EllipsisType = ...,
+        obj: int | None = None,
+        flt: int | None = None,
+        copy_of: int | None = None,
+        rel: str | None = None,
+    ) -> int:
         self.n += 1
-        # spine frame takes the id of its pipeline frame, as the scan writes it (step 40.4)
-        pframe = self.conn.execute(
-            "INSERT INTO pipeline_frames (fingerprint, created_at) VALUES (?, ?)",
-            (f"h{self.n}", LATER),
-        ).lastrowid
-        frame = self.conn.execute(
-            "INSERT INTO frames (id, frame_hash, image_type, created_at, night_id,"
-            " object_id, filter_id, copy_of) VALUES (?, ?, 'light', ?, ?, ?, ?, ?)",
-            (pframe, f"h{self.n}", LATER, self.night if night is ... else night, obj, flt,
-             copy_of),
-        ).lastrowid  # fmt: skip
+        frame = insert_frame(
+            self.conn,
+            f"h{self.n}",
+            created_at=LATER,
+            night_id=self.night if night is ... else night,
+            object_id=obj,
+            filter_id=flt,
+            copy_of=copy_of,
+        )
         self.conn.execute(
             "INSERT INTO pipeline_files (root_id, rel_path, size, mtime_ns, state, seen_scan_id,"
             " arrived_scan_id, frame_id) VALUES (?, ?, 1, 1, 'present', ?, ?, ?)",

@@ -20,6 +20,7 @@ import pytest
 
 from astrolog.db import idlist
 from astrolog.spine import gear, group_store, identify_store
+from conftest import insert_frame
 
 # Il tetto imposto, e abbastanza id da passarlo due volte.
 TETTO = 999
@@ -72,9 +73,7 @@ def test_the_list_behaves_like_the_placeholders_it_replaces(conn):
 
     Con una chiave primaria non era cosi': un id ripetuto sollevava (e prima non succedeva), e
     un `None` si prendeva un rowid -- cioe' `detach` avrebbe staccato l'oggetto della posa 1."""
-    conn.execute(
-        "INSERT INTO frames(id, frame_hash, image_type, created_at) VALUES(1, 'h1', 'light', 'now')"
-    )
+    insert_frame(conn, "h1", created_at="now", id=1)
     conn.execute("UPDATE frames SET object_id = NULL WHERE id = 1")
 
     identify_store.detach(conn, [7, 7, 9])  # il doppio non solleva
@@ -86,11 +85,7 @@ def test_a_cursor_still_open_after_the_block_does_not_lose_rows(conn):
     """La tabella si svuota all'INGRESSO, non all'uscita: svuotandola all'uscita un cursore
     ancora aperto perdeva righe **in silenzio**, che e' il guasto peggiore che ci sia."""
     for i in (1, 2, 3):
-        conn.execute(
-            "INSERT INTO frames(id, frame_hash, image_type, created_at)"
-            " VALUES(?, ?, 'light', 'now')",
-            (i, f"h{i}"),
-        )
+        insert_frame(conn, f"h{i}", created_at="now", id=i)
     with idlist.holding(conn, [1, 2, 3]) as listed:
         cursore = conn.execute(f"SELECT id FROM frames WHERE id IN {listed}")  # noqa: S608
         assert cursore.fetchone()[0] == 1

@@ -504,6 +504,8 @@ def test_scan_receipt(conn, tmp_path):
 def test_scan_writes_canonical_dates_and_the_pixel_fingerprint(conn, tmp_path):
     write_light(tmp_path / "a.fits", date="2024-05-17T21:00:00.123")
     run(conn, add_folder(conn, tmp_path))
-    row = conn.execute("SELECT date_obs, frame_hash FROM frames").fetchone()
+    row = conn.execute(
+        "SELECT f.date_obs, p.fingerprint FROM frames f JOIN pipeline_frames p ON p.id = f.id"
+    ).fetchone()
     assert row["date_obs"] == "2024-05-17T21:00:00.123"
-    assert len(row["frame_hash"]) == 64
+    assert len(row["fingerprint"]) == 64

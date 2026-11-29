@@ -3,6 +3,7 @@ per stadio."""
 
 import json
 import logging
+import sqlite3
 
 import pytest
 
@@ -17,7 +18,7 @@ from astrolog.spine.stages import (
     ready,
     set_status,
 )
-from conftest import add_folder, put_file, sky_tried
+from conftest import add_folder, insert_frame, put_file, sky_tried
 
 
 def test_log_writes_one_json_line_per_event_with_extras(tmp_path):
@@ -51,9 +52,7 @@ def test_data_dir_default_is_per_user(monkeypatch):
 
 
 def test_stages_status_and_pending(conn):
-    conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h1', 'light', 'now')"
-    )
+    insert_frame(conn, "h1", created_at="now")
     mark_pending(conn, 1)
     assert ready(conn, "normalize") == [1]
     set_status(conn, 1, "normalize", "failed", reason="boom")
@@ -71,9 +70,7 @@ def test_stages_status_and_pending(conn):
 def test_a_frame_held_by_a_failed_stage_is_not_work_left(conn):
     """Normalizzazione fallita: `identify` e `group` non lo prenderanno mai. Contato come lavoro
     da fare, Avvia partirebbe a vuoto a ogni giro."""
-    conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h9', 'light', 'now')"
-    )
+    insert_frame(conn, "h9", created_at="now")
     mark_pending(conn, 1)
     set_status(conn, 1, "normalize", "failed", reason="boom")
     assert ready(conn, "identify") == []
@@ -81,10 +78,8 @@ def test_a_frame_held_by_a_failed_stage_is_not_work_left(conn):
     assert count_pending(conn, "group") == 0
 
 
-def _una_posa(conn):
-    conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h1', 'light', 'now')"
-    )
+def _una_posa(conn: sqlite3.Connection) -> int:
+    insert_frame(conn, "h1", created_at="now")
     mark_pending(conn, 1)
     return 1
 

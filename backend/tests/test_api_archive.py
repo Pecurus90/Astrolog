@@ -6,7 +6,7 @@ suo perche' -- e qui si prova che valgono anche da questa parte.
 """
 
 from astrolog.db.connect import connect
-from conftest import ORDINE_OSTILE
+from conftest import ORDINE_OSTILE, insert_frame
 
 
 def archivio(client, **parametri):
@@ -34,10 +34,7 @@ def test_repeating_a_criterion_is_either(client):
 def test_a_missing_solver_is_said_with_the_frames_it_leaves(client, db_path, monkeypatch):
     """Senza ASTAP i frame senza oggetto restano non risolti, e la rotta lo dice con loro."""
     with connect(db_path) as conn:
-        conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, exposure_s, created_at)"
-            " VALUES('senza-oggetto', 'light', 60.0, 'x')"
-        )
+        insert_frame(conn, "senza-oggetto", created_at="x", exposure_s=60.0)
         conn.commit()
     monkeypatch.setattr("astrolog.api.archive.solver_where", lambda _conn: (None, None))
 
@@ -99,11 +96,13 @@ def test_a_rewritten_copy_is_not_another_hour_of_sky(client, db_path):
         nome = nome_di(conn, originale["object_id"])
         prima = per_nome(archivio(client))[nome]
 
-        conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, object_id, exposure_s,"
-            " copy_of, created_at)"
-            " VALUES('copia-di-prova', 'light', ?, ?, ?, '2026-09-16T00:00:00Z')",
-            (originale["object_id"], originale["exposure_s"] or 300.0, originale["id"]),
+        insert_frame(
+            conn,
+            "copia-di-prova",
+            created_at="2026-09-16T00:00:00Z",
+            object_id=originale["object_id"],
+            exposure_s=originale["exposure_s"] or 300.0,
+            copy_of=originale["id"],
         )
         conn.commit()
     finally:
@@ -123,10 +122,12 @@ def test_a_pose_without_a_time_is_not_zero_hours(client, db_path):
         nome = nome_di(conn, oggetto)
         ore_prima = per_nome(archivio(client))[nome]["integration_s"]
 
-        conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, object_id, exposure_s,"
-            " created_at) VALUES('senza-tempo', 'light', ?, NULL, '2026-09-16T00:00:00Z')",
-            (oggetto,),
+        insert_frame(
+            conn,
+            "senza-tempo",
+            created_at="2026-09-16T00:00:00Z",
+            object_id=oggetto,
+            exposure_s=None,
         )
         conn.commit()
     finally:
@@ -206,18 +207,23 @@ def test_the_filters_of_an_object_come_with_it_from_the_same_house(client, db_pa
         for filtro, quante, secondi in ((lum, 2, 600.0), (ha, 1, 300.0)):
             for _ in range(quante):
                 pose.append(
-                    conn.execute(
-                        "INSERT INTO frames(frame_hash, image_type,"
-                        " object_id, filter_id, exposure_s, created_at)"
-                        " VALUES(?, 'light', ?, ?, ?, 'x')",
-                        (f"filtri-{filtro}-{len(pose)}", oggetto, filtro, secondi),
-                    ).lastrowid
+                    insert_frame(
+                        conn,
+                        f"filtri-{filtro}-{len(pose)}",
+                        created_at="x",
+                        object_id=oggetto,
+                        filter_id=filtro,
+                        exposure_s=secondi,
+                    )
                 )
-        conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, object_id, filter_id,"
-            " exposure_s, copy_of, created_at) VALUES('filtri-copia', 'light', ?, ?, 600.0,"
-            " ?, 'x')",
-            (oggetto, ha, pose[0]),
+        insert_frame(
+            conn,
+            "filtri-copia",
+            created_at="x",
+            object_id=oggetto,
+            filter_id=ha,
+            exposure_s=600.0,
+            copy_of=pose[0],
         )
         conn.commit()
     finally:

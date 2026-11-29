@@ -467,7 +467,10 @@ def test_a_frame_without_a_time_is_not_zero_hours_of_gear(archivio):
     """ "Non lo so" e "zero ore" restano due risposte diverse anche qui: il frame muto esce dalla
     somma e si conta a parte."""
     with db(archivio) as conn:
-        conn.execute("UPDATE frames SET exposure_s = NULL WHERE frame_hash = 'p1'")
+        conn.execute(
+            "UPDATE frames SET exposure_s = NULL"
+            " WHERE id = (SELECT id FROM pipeline_frames WHERE fingerprint = 'p1')"
+        )
         gear_usage.write(conn)  # come a fine giro di uno stadio
         conn.commit()
 

@@ -6,19 +6,33 @@ un'altra sui **stessi frame** -- quindi qui si prova che la casa e' una e che i 
 escono con gli stessi numeri.
 """
 
+import sqlite3
+
 import pytest
 
 from astrolog.spine import counts, filters_used
-from conftest import one
+from conftest import insert_frame, one
 from group_bench import filtro, luogo
 
 
-def posa(conn, *, filtro, notte, oggetto, secondi=300.0, copia=None):
-    return conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at, filter_id,"
-        " night_id, object_id, exposure_s, copy_of) VALUES(?, 'light', 'ora', ?, ?, ?, ?, ?)",
-        (f"h{conn.total_changes}-{filtro}-{oggetto}", filtro, notte, oggetto, secondi, copia),
-    ).lastrowid
+def posa(
+    conn: sqlite3.Connection,
+    *,
+    filtro: int | None,
+    notte: int | None,
+    oggetto: int | None,
+    secondi: float | None = 300.0,
+    copia: int | None = None,
+) -> int:
+    return insert_frame(
+        conn,
+        f"h{conn.total_changes}-{filtro}-{oggetto}",
+        filter_id=filtro,
+        night_id=notte,
+        object_id=oggetto,
+        exposure_s=secondi,
+        copy_of=copia,
+    )
 
 
 def banco(conn):

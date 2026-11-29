@@ -316,6 +316,21 @@ def receipts(conn, where="1", args=()):
     ).fetchall()
 
 
+def insert_frame(conn, fingerprint, *, created_at="ora", **columns):
+    """Un frame scritto a mano con la sua posa, come la scansione: prima `pipeline_frames` con
+    l'impronta, poi la riga di `frames` allo stesso id. Light se non si dice."""
+    frame_id = conn.execute(
+        "INSERT INTO pipeline_frames (id, fingerprint, created_at) VALUES (?, ?, ?)",
+        (columns.pop("id", None), fingerprint, created_at),
+    ).lastrowid
+    row = {"id": frame_id, "image_type": "light", "created_at": created_at, **columns}
+    conn.execute(
+        f"INSERT INTO frames ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})",  # noqa: S608
+        tuple(row.values()),
+    )
+    return frame_id
+
+
 def put_file(conn, frame_id, root_id, rel_path):
     """Il file di un frame in una cartella, presente, come lo scrive la scansione: un file diverso
     allo stesso percorso prende il posto."""

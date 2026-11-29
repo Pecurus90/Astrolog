@@ -10,7 +10,9 @@ from ..db.inserted import inserted_id
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
     """The header's own object name, and the fingerprint the user's word on the frame hangs on."""
     return conn.execute(
-        "SELECT id, object_raw, frame_hash, found_key FROM frames WHERE id = ?", (frame_id,)
+        "SELECT f.id, f.object_raw, s.fingerprint, f.found_key FROM frames f"
+        " JOIN pipeline_frames s ON s.id = f.id WHERE f.id = ?",
+        (frame_id,),
     ).fetchone()
 
 

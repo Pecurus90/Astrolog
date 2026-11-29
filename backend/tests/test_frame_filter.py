@@ -3,6 +3,7 @@ trovata per forma, nata al primo uso, o una riga gia' chiamata cosi' che la adot
 giro e le date del gesto. Le prove dal file scansionato: `test_one_filter_vocabulary.py`."""
 
 import logging
+import sqlite3
 
 import pytest
 
@@ -11,6 +12,7 @@ from astrolog.spine.frame_filter import Spelled
 from astrolog.spine.gear_create import create_filter
 from astrolog.spine.stages import mark_pending
 from astrolog.vocab.filters import Passband
+from conftest import insert_frame
 
 ORA = "2026-11-29T12:00:00+00:00"
 
@@ -31,12 +33,8 @@ def _riga(conn, filter_id):
     )
 
 
-def _frame(conn, filter_id, nome):
-    frame = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, filter_id, created_at)"
-        " VALUES(?, 'light', ?, 'prima')",
-        (nome, filter_id),
-    ).lastrowid
+def _frame(conn: sqlite3.Connection, filter_id: int | None, nome: str) -> int:
+    frame = insert_frame(conn, nome, created_at="prima", filter_id=filter_id)
     mark_pending(conn, frame, "prima")
     conn.execute("UPDATE frame_stages SET status = 'done' WHERE frame_id = ?", (frame,))
     return frame

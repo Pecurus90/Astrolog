@@ -15,7 +15,7 @@ from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.spine.stages import mark_pending, set_status
-from conftest import rete_giu
+from conftest import insert_frame, rete_giu
 
 ASIAGO = {"name": "Asiago", "latitude": 45.8667, "longitude": 11.5167}
 
@@ -465,11 +465,9 @@ def test_moving_home_to_another_timezone_puts_the_nights_back_in_the_queue(clien
     lontano = create(client_vuoto, name="Deserto", latitude=33.45, longitude=-111.98)
     with connect(client_vuoto.app.state.db_path) as conn:
         notte = _notte(conn, casa["id"], "2024-05-17")
-        frame = conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, date_obs, night_id,"
-            " created_at) VALUES('h', 'light', '2024-05-18T18:00:00.000', ?, 'now')",
-            (notte,),
-        ).lastrowid
+        frame = insert_frame(
+            conn, "h", created_at="now", date_obs="2024-05-18T18:00:00.000", night_id=notte
+        )
         mark_pending(conn, frame)
         set_status(conn, frame, "group", "done")
 

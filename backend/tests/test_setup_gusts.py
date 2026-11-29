@@ -3,13 +3,14 @@ raffica, la mediana della FWHM dei frame originali del setup in quell'ora, il fi
 
 import json
 import math
+import sqlite3
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
 
 from astrolog.pipeline import behind, frame_suggestions, setup_gusts
-from conftest import one
+from conftest import insert_frame, one
 
 CALM, C = 2.0, 4e-5
 GUSTS = [float(v) for v in range(0, 60, 4)]  # 15 ore, fino a 56 km/h
@@ -60,13 +61,18 @@ def _rig(conn, focal=560.0):
 _count = iter(range(1_000_000))
 
 
-def _frame(conn, rig_id, night_id, mid: datetime, fwhm: float | None, *, copy=None):
-    conn.execute(
-        "INSERT INTO frames (frame_hash, image_type, created_at, rig_id, night_id, copy_of)"
-        " VALUES (?, 'light', 'ora', ?, ?, ?)",
-        (f"h{next(_count)}", rig_id, night_id, copy),
+def _frame(
+    conn: sqlite3.Connection,
+    rig_id: int | None,
+    night_id: int | None,
+    mid: datetime,
+    fwhm: float | None,
+    *,
+    copy: int | None = None,
+) -> int:
+    frame_id = insert_frame(
+        conn, f"h{next(_count)}", rig_id=rig_id, night_id=night_id, copy_of=copy
     )
-    frame_id = one(conn, "SELECT MAX(id) FROM frames")
     conn.execute(
         "INSERT INTO pipeline_measures (frame_id, outcome, measured_at)"
         " VALUES (?, 'unreadable', 'ora')",

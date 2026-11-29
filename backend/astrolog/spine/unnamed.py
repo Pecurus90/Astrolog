@@ -54,13 +54,13 @@ _FRAMES_OF_GROUP = f"SELECT f.id FROM frames f {folder.JOIN} WHERE f.unnamed_key
 # Two are enough to tell one answer from a disagreement. `CROSS JOIN` starts from the group's
 # frames, or SQLite would walk every frame answer for each group.
 _ANSWERS_OF_GROUP = f"""
-SELECT DISTINCT d.value FROM frames f CROSS JOIN declarations d ON d.entity_type = ?
-  AND d.entity_key = f.frame_hash AND d.field = ?
+SELECT DISTINCT d.value FROM frames f CROSS JOIN pipeline_frames s ON s.id = f.id
+  CROSS JOIN declarations d ON d.entity_type = ? AND d.entity_key = s.fingerprint AND d.field = ?
 WHERE f.unnamed_key = ? AND {_ASKED} LIMIT 2
 """  # noqa: S608 - constant fragment of this file
 _ANSWERS_OF_GROUPS = f"""
-SELECT DISTINCT f.unnamed_key AS key, d.value FROM frames f JOIN declarations d
-  ON d.entity_type = ? AND d.entity_key = f.frame_hash AND d.field = ?
+SELECT DISTINCT f.unnamed_key AS key, d.value FROM frames f JOIN pipeline_frames s ON s.id = f.id
+  JOIN declarations d ON d.entity_type = ? AND d.entity_key = s.fingerprint AND d.field = ?
 WHERE f.unnamed_key IS NOT NULL AND {_ASKED}
 """  # noqa: S608 - constant fragment of this file
 
@@ -165,12 +165,13 @@ def declare(  # noqa: PLR0913
     value = TargetKind.NONE if not_an_object else object_answer.target_value(slug, name)
     # every frame `answer` reads, missing ones too: a stale one would leave two answers
     rows = conn.execute(
-        f"SELECT f.frame_hash FROM frames f WHERE f.unnamed_key = ? AND {_ASKED}",  # noqa: S608
+        "SELECT s.fingerprint FROM frames f JOIN pipeline_frames s ON s.id = f.id"  # noqa: S608
+        f" WHERE f.unnamed_key = ? AND {_ASKED}",
         (key,),
     ).fetchall()
     for r in rows:
         decl.write_declaration(
-            conn, decl.EntityType.FRAME, r["frame_hash"], decl.FRAME_OBJECT, value, now
+            conn, decl.EntityType.FRAME, r["fingerprint"], decl.FRAME_OBJECT, value, now
         )
 
 

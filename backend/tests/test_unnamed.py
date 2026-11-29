@@ -6,12 +6,13 @@ Che poi l'app lo faccia davvero lo guardano `test_review_unnamed.py` e
 """
 
 import re
+import sqlite3
 from dataclasses import asdict
 
 from astrolog.catalog import load
 from astrolog.clock import night_date
 from astrolog.spine import unnamed
-from conftest import add_folder, files_gone, put_file, real_bundle, sky_tried
+from conftest import add_folder, files_gone, insert_frame, put_file, real_bundle, sky_tried
 
 
 def test_the_unnamed_groups_start_from_the_poses_without_a_name(conn):
@@ -26,31 +27,30 @@ NOTTE = "2024-03-12T21:00:00"
 ROSETTA, M81 = (98.0, 4.9), (149.0, 69.0)
 
 
-def _posa(conn, folder_id, rel_path, *, date: str | None = NOTTE, pointing=ROSETTA,
-          focal: float | None = 400.0, pixel=4.3, height=4000, instrument="Canon EOS 700D",
-          telescope=None):  # fmt: skip
+def _posa(conn: sqlite3.Connection, folder_id: int, rel_path: str, *,
+          date: str | None = NOTTE, pointing: tuple[float, float] | None = ROSETTA,
+          focal: float | None = 400.0, pixel: float | None = 4.3, height: int | None = 4000,
+          instrument: str | None = "Canon EOS 700D",
+          telescope: str | None = None) -> int:  # fmt: skip
     """Un frame senza nome e senza cielo, a solver concluso, che arriva: prende il suo gruppo come
     glielo da' `identify`."""
     ra, dec = pointing if pointing else (None, None)
     notte = night_date(date)  # come la scrive `scan` senza sito
-    frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, date_obs, local_night, object_raw,"
-        " instrument_raw, telescope_raw, ra_hint_deg, dec_hint_deg, focal_mm_raw, pixel_size_um,"
-        " naxis1, naxis2, created_at)"
-        " VALUES(?, 'light', ?, ?, NULL, ?, ?, ?, ?, ?, ?, 6000, ?, 'ora')",
-        (
-            f"{folder_id}:{rel_path}",
-            date,
-            notte,
-            instrument,
-            telescope,
-            ra,
-            dec,
-            focal,
-            pixel,
-            height,
-        ),
-    ).lastrowid
+    frame_id = insert_frame(
+        conn,
+        f"{folder_id}:{rel_path}",
+        date_obs=date,
+        local_night=notte,
+        object_raw=None,
+        instrument_raw=instrument,
+        telescope_raw=telescope,
+        ra_hint_deg=ra,
+        dec_hint_deg=dec,
+        focal_mm_raw=focal,
+        pixel_size_um=pixel,
+        naxis1=6000,
+        naxis2=height,
+    )
     put_file(conn, frame_id, folder_id, rel_path)
     sky_tried(conn, frame_id)
     unnamed.assign(conn, frame_id)

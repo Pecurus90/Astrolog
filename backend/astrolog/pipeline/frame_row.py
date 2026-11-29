@@ -17,7 +17,7 @@ ARCHIVED = {"light": "light", "unknown": "unknown"}
 _BAYER = re.compile(r"^(RGGB|GRBG|BGGR|GBRG|CMYG|CYGM)$", re.IGNORECASE | re.ASCII)
 
 _CARD = (
-    "SELECT fr.id, fr.fingerprint, fr.created_at, c.*, h.program, h.header, f.mtime_ns,"
+    "SELECT fr.id, fr.created_at, c.*, h.program, h.header, f.mtime_ns,"
     " f.rel_path, r.path AS root FROM pipeline_frames AS fr"
     " JOIN pipeline_cards AS c ON c.file_id = fr.card_file_id"
     " JOIN pipeline_headers AS h ON h.file_id = fr.card_file_id"
@@ -40,7 +40,7 @@ LEFT_OUT = (
 )
 # columns the card decides; a change sends the frame back through every stage
 COLUMNS = (
-    "frame_hash", "image_type", "date_obs", "exposure_s", "gain", "offset", "ccd_temp_c",
+    "image_type", "date_obs", "exposure_s", "gain", "offset", "ccd_temp_c",
     "naxis1", "naxis2", "binning", "pixel_size_um", "bayer_pattern", "focal_mm_raw",
     "filter_raw", "object_raw", "telescope_raw", "instrument_raw", "filter_wheel_raw",
     "focuser_raw", "guide_camera_raw", "software_raw", "ra_hint_deg", "dec_hint_deg",
@@ -98,7 +98,6 @@ def values_of(card: sqlite3.Row) -> dict[str, Any]:
     software = next((t for k in ACQUISITION_KEYS if (t := _text(header.get(k)))), None)
     start = card["start_utc"]
     return {
-        "frame_hash": card["fingerprint"],
         "image_type": ARCHIVED[card["frame_type"]],
         "date_obs": None if start is None else start[:23],  # UTC with milliseconds
         "exposure_s": card["exposure_s"],

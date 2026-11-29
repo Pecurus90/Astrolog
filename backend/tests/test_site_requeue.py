@@ -3,23 +3,35 @@ quelle; le notti di un sito spostato; il trasloco di casa che non tocca le notti
 siti. Le regole stanno in `spine/site_requeue.py` e in `docs/domini/sito.md`.
 """
 
+import sqlite3
+
 from astrolog import place, site_of
 from astrolog.db.connect import connect
 from astrolog.spine import declarations as decl
 from astrolog.spine.stages import mark_pending, set_status
+from conftest import insert_frame
 from test_sites import _notte, create
 
 
-def _in_attesa(conn, perche_, night=None, coord=(45.6, 11.667)):
+def _in_attesa(
+    conn: sqlite3.Connection,
+    perche_: str | None,
+    night: int | None = None,
+    coord: tuple[float | None, float | None] = (45.6, 11.667),
+) -> int:
     """Un frame fermo da `group` col suo perche', ripreso a quelle coordinate, con la sua notte e
     l'istante da cui viene."""
-    frame = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, date_obs, local_night, night_instant,"
-        " night_id, created_at, site_lat, site_lon) VALUES(?, 'light',"
-        " '2024-05-18T18:00:00.000', '2024-05-18', '2024-05-18T18:00:00.000', ?, 'now',"
-        " ?, ?)",
-        (f"h-{perche_}-{night}-{coord}", night, *coord),
-    ).lastrowid
+    frame = insert_frame(
+        conn,
+        f"h-{perche_}-{night}-{coord}",
+        created_at="now",
+        date_obs="2024-05-18T18:00:00.000",
+        local_night="2024-05-18",
+        night_instant="2024-05-18T18:00:00.000",
+        night_id=night,
+        site_lat=coord[0],
+        site_lon=coord[1],
+    )
     mark_pending(conn, frame)
     set_status(conn, frame, "group", "skipped" if perche_ else "done", reason=perche_)
     return frame

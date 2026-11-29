@@ -124,7 +124,7 @@ def _one_frame(conn: sqlite3.Connection, frame_id: int, counts: dict[str, int]) 
     decision = _as_the_user_said(conn, decision, named)
     # The user's "not an object" beats name and sky, a group's (no `found_key`) only without
     # candidates. What was found is the card's key; a frame finding nothing keeps the card's.
-    put_out = object_answer.said_not_an_object(conn, frame["frame_hash"]) and bool(
+    put_out = object_answer.said_not_an_object(conn, frame["fingerprint"]) and bool(
         frame["found_key"] or not cands
     )
     found_key = (decision.slug or decision.name or frame["found_key"]) if put_out else None

@@ -1,8 +1,10 @@
 """La tendina dei setup di Da confermare non conta i frame a ogni apertura (#16, passo 40.7): li
 tiene `rig_frames`, scritta dai trigger, e la guardia di `conftest` la confronta a fine test."""
 
+import sqlite3
+
 from astrolog.api import review_page
-from conftest import one
+from conftest import insert_frame, one
 
 
 def _rig(conn, camera, focal):
@@ -17,12 +19,8 @@ def _rig(conn, camera, focal):
     return one(conn, "SELECT MAX(id) FROM rigs")
 
 
-def _frame(conn, n, rig_id):
-    conn.execute(
-        "INSERT INTO frames (frame_hash, image_type, created_at, rig_id)"
-        " VALUES (?, 'light', 'ora', ?)",
-        (f"h{n}", rig_id),
-    )
+def _frame(conn: sqlite3.Connection, n: int, rig_id: int | None) -> int:
+    insert_frame(conn, f"h{n}", rig_id=rig_id)
     return one(conn, "SELECT MAX(id) FROM frames")
 
 

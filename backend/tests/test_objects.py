@@ -7,9 +7,11 @@ dalla pagina vorrebbe dire mettere la guardia a tre stanze da dove sta la regola
 """
 
 import itertools
+import sqlite3
 
 from astrolog.clock import now_iso
 from astrolog.spine import objects as obj
+from conftest import insert_frame
 
 # L'impronta di un frame e' il suo CONTENUTO, e due righe non possono condividerla.
 _progressivo = itertools.count(1)
@@ -28,13 +30,22 @@ def oggetto(conn, id_=1, slug="m-31"):
     return id_
 
 
-def posa(conn, *, oggetto_id=1, tempo=TEMPO, copia=None):
+def posa(
+    conn: sqlite3.Connection,
+    *,
+    oggetto_id: int | None = 1,
+    tempo: float | None = TEMPO,
+    copia: int | None = None,
+) -> int:
     """Un frame attaccato a quell'oggetto. `copia` lo rende la copia riscritta di un altro."""
-    return conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, object_id, copy_of, exposure_s,"
-        " created_at) VALUES(?, 'light', ?, ?, ?, ?)",
-        (f"o{next(_progressivo)}", oggetto_id, copia, tempo, now_iso()),
-    ).lastrowid
+    return insert_frame(
+        conn,
+        f"o{next(_progressivo)}",
+        created_at=now_iso(),
+        object_id=oggetto_id,
+        copy_of=copia,
+        exposure_s=tempo,
+    )
 
 
 def riga(conn, id_=1):

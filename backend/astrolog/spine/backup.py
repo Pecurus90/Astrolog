@@ -44,7 +44,8 @@ _FILTER = (
 )  # fmt: skip
 # one shot per path: the one on disk, else the last gone (a shot back reuses its older row)
 _SAMPLE = (
-    "SELECT p.rel_path, f.frame_hash FROM pipeline_files p JOIN frames f ON f.id = p.frame_id"
+    "SELECT p.rel_path, s.fingerprint FROM pipeline_files p JOIN frames f ON f.id = p.frame_id"
+    " JOIN pipeline_frames s ON s.id = f.id"
     " WHERE p.root_id = ? AND p.id = (SELECT q.id FROM pipeline_files q"
     "  JOIN frames g ON g.id = q.frame_id WHERE q.root_id = p.root_id AND q.rel_path = p.rel_path"
     "  ORDER BY q.state = 'present' DESC, q.id DESC LIMIT 1)"

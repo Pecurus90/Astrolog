@@ -82,7 +82,9 @@ def _di(client, sotto, value):
     chiave = _chiave(client, sotto)
     with db(client) as conn:
         for (impronta,) in conn.execute(
-            "SELECT frame_hash FROM frames WHERE unnamed_key = ?", (chiave,)
+            "SELECT p.fingerprint FROM frames f JOIN pipeline_frames p ON p.id = f.id"
+            " WHERE f.unnamed_key = ?",
+            (chiave,),
         ).fetchall():
             decl.write_declaration(conn, decl.EntityType.FRAME, impronta, decl.FRAME_OBJECT, value)
         conn.commit()

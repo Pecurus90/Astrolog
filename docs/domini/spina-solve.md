@@ -25,7 +25,7 @@ cielo, campi dei setup e cartelle senza tipo. Se il worker dell'utente gira, li 
 prossimo. identify aspetta finche' la pipeline ha detto qualcosa del cielo (`stages.SKY_TRIED`: una riga
 qualunque, o nessun file da provare); un cielo arrivato dopo un timeout lo rimanda indietro.
 
-**ASTAP**: `astap_cli -f <file> -o <cache>/<frame_hash> -fov <campo> -z 0`, `-ra/-spd` e raggio
+**ASTAP**: `astap_cli -f <file> -o <cartella nuova>/solve<n> -fov <campo> -z 0`, `-ra/-spd` e raggio
 30 gradi con un indizio, altrimenti cieco; mai `-update` ne' `-extract`. Pipeline nuova, solo dopo nessuna soluzione: `-z 1`, `-fov 0`, poi cieca col campo (failover di N.I.N.A.); senza tipo un tentativo; timeout ferma (dopo un no: `no_solution`). Dal WCS (`pipeline/footprint.py`, Paper II): scala sqrt|det CD|, specchiato se det<0 con righe dall'alto (N.I.N.A., ASIAIR; misurato su copie specchiate; ROWORDER con 'BOT' rovescia, letto come ASTAP lo legge per il Bayer), skew, campo, 4 angoli TAN. Nome fuori dalla code page
 ANSI: 8.3 o copia; cartella di lavoro illeggibile: `path_unsupported`, ferma; `.fz` con `astap_cli` < 2026.07.17 (la GUI dal 16): `fz_unsupported`.
 

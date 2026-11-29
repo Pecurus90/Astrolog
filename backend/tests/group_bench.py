@@ -5,12 +5,14 @@ stesso archivio da due parti: uno cosa finisce nel database, l'altro la domanda 
 quando non sa da dove hai ripreso.
 """
 
+import sqlite3
+
 from astrolog.clock import night_instant, now_iso
 from astrolog.pipeline.frame_row import night_columns
 from astrolog.site_of import home_timezone
 from astrolog.spine import group
 from astrolog.spine.stages import mark_pending, set_status
-from conftest import sky_solved
+from conftest import insert_frame, sky_solved
 
 # Due fusi lontani, perche' lo stesso istante cade in due notti diverse: e' cio' che il
 # progetto di prima sbagliava calcolando la notte in UTC.
@@ -75,18 +77,18 @@ def filtro(conn, nome, banda="ha"):
 
 
 def posa(
-    conn,
+    conn: sqlite3.Connection,
     *,
-    quando,
-    oggetto=1,
-    setup=1,
-    coord=None,
-    hash_=None,
-    identify="done",
-    filtro_id=None,
-    esposizione=None,
-    copia_di=None,
-):
+    quando: str | None,
+    oggetto: int | None = 1,
+    setup: int | None = 1,
+    coord: tuple[float, float] | None = None,
+    hash_: str | None = None,
+    identify: str = "done",
+    filtro_id: int | None = None,
+    esposizione: float | None = None,
+    copia_di: int | None = None,
+) -> int:
     """Un frame gia' passato dagli stadi a monte, pronto per `group`.
 
     `esposizione`, `filtro_id` e `copia_di` servono a chi conta ore e filtri."""
@@ -98,25 +100,22 @@ def posa(
         if quando
         else (None, None, None)
     )
-    frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, date_obs, local_night, local_tz, night_instant,"
-        " object_id, rig_id, site_lat, site_lon, filter_id, exposure_s, copy_of,"
-        " created_at) VALUES(?, 'light', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (
-            hash_ or f"h{quando}{oggetto}{setup}{coord}{filtro_id}{esposizione}{copia_di}",
-            quando,
-            notte,
-            fuso,
-            istante,
-            oggetto,
-            setup,
-            *(coord or (None, None)),
-            filtro_id,
-            esposizione,
-            copia_di,
-            now_iso(),
-        ),
-    ).lastrowid
+    frame_id = insert_frame(
+        conn,
+        hash_ or f"h{quando}{oggetto}{setup}{coord}{filtro_id}{esposizione}{copia_di}",
+        created_at=now_iso(),
+        date_obs=quando,
+        local_night=notte,
+        local_tz=fuso,
+        night_instant=istante,
+        object_id=oggetto,
+        rig_id=setup,
+        site_lat=lat,
+        site_lon=lon,
+        filter_id=filtro_id,
+        exposure_s=esposizione,
+        copy_of=copia_di,
+    )
     mark_pending(conn, frame_id)
     set_status(conn, frame_id, "normalize", "done")
     set_status(conn, frame_id, "identify", identify, reason=None if identify == "done" else "x")

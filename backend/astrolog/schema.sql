@@ -267,13 +267,12 @@ CREATE UNIQUE INDEX rigs_fingerprint
   ON rigs (COALESCE(optics_id, -1), COALESCE(camera_id, -1), COALESCE(focal_mm, -1));
 
 -- Un frame: un file light (o un file che non dice cosa e': `unknown`, e finisce in Da
--- completare). L'identita' e' quella della posa (ADR 0030): `id` = `pipeline_frames.id`,
--- `frame_hash` = la sua impronta; la riga la scrive la scansione dalla scheda della posa
+-- completare). L'identita' e' quella della posa (ADR 0030): `id` = `pipeline_frames.id`, la cui
+-- `fingerprint` porta le risposte sul frame; la riga la scrive la scansione dalla scheda della posa
 -- (`pipeline/frame_row.py`). Due copie dello stesso file sono un frame con due posizioni. I file
 -- di calibrazione non entrano.
 CREATE TABLE frames (
   id             INTEGER PRIMARY KEY REFERENCES pipeline_frames (id) ON DELETE CASCADE,
-  frame_hash     TEXT NOT NULL UNIQUE,
   image_type     TEXT NOT NULL CHECK (image_type IN ('light', 'unknown')),
   date_obs       TEXT,                             -- UTC ISO, dall'header: cio' che il file dice
   -- La notte della posa, da mezzogiorno a mezzogiorno nel fuso del posto (`local_tz`, NULL e'
@@ -432,10 +431,6 @@ CREATE TABLE frame_stages (
   PRIMARY KEY (frame_id, stage)
 ) STRICT;
 CREATE INDEX frame_stages_pending ON frame_stages (stage, status);
--- Un frame ha la sua posa: chi scrive la riga a mano (le prove) la ha con lui.
-CREATE TRIGGER frames_have_a_shot AFTER INSERT ON frames BEGIN
-  INSERT OR IGNORE INTO pipeline_frames (id, fingerprint, created_at)
-  VALUES (NEW.id, NEW.frame_hash, NEW.created_at); END;
 
 -- I mosaici: pannelli dello stesso setup che si toccano senza contenersi (`docs/domini/
 -- mosaico.md`). Li scrive `group` quando un frame apre un pannello, e nessuno li ricalcola.

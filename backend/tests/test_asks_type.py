@@ -11,6 +11,7 @@ scritte a fine stadio, e i piani di chi legge.
 """
 
 import re
+import sqlite3
 import threading
 
 from astrolog.fits.frame_type import FrameType
@@ -20,16 +21,24 @@ from astrolog.spine.declarations import TypeAnswer
 from astrolog.spine.normalize import normalize_frames
 from astrolog.spine.run import after_the_sky
 from astrolog.spine.stages import FOLDER_SAYS, WAITING_STAGES, mark_pending, waiting_sql
-from conftest import add_folder, file_present, put_file, scan, sky_solved, sky_tried, write_fits
+from conftest import (
+    add_folder,
+    file_present,
+    insert_frame,
+    put_file,
+    scan,
+    sky_solved,
+    sky_tried,
+    write_fits,
+)
 
 
-def _posa(conn, folder_id, rel_path, image_type="unknown"):
+def _posa(
+    conn: sqlite3.Connection, folder_id: int, rel_path: str, image_type: str = "unknown"
+) -> int:
     """Un frame con la sua posizione e i suoi stadi da fare, come lo fa la scansione: prima il
     frame, poi la posizione."""
-    frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES(?, ?, 'ora')",
-        (f"{folder_id}:{rel_path}", image_type),
-    ).lastrowid
+    frame_id = insert_frame(conn, f"{folder_id}:{rel_path}", image_type=image_type)
     mark_pending(conn, frame_id, "ora")
     put_file(conn, frame_id, folder_id, rel_path)
     return frame_id
@@ -153,9 +162,7 @@ def test_a_position_that_changes_file_moves_both_marks(conn):
     radice = add_folder(conn, "D:/Astro")
     typeless.declare(conn, "D:/Astro/luci", TypeAnswer.LIGHT)
     vecchio = _posa(conn, radice, "luci/a.fits")
-    nuovo = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('nuovo', 'unknown', 'ora')"
-    ).lastrowid
+    nuovo = insert_frame(conn, "nuovo", image_type="unknown")
     mark_pending(conn, nuovo, "ora")
     put_file(conn, nuovo, radice, "luci/a.fits")
     assert (_scritto(conn, vecchio), _scritto(conn, nuovo)) == (1, 0)

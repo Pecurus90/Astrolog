@@ -1,17 +1,18 @@
 """La guardia del frame e la ricevuta, scritte una volta per i tre stadi che lavorano frame per
 frame (`spine/stage_run.py`)."""
 
+import sqlite3
+
 import pytest
 
 from astrolog.spine import group, identify, normalize
 from astrolog.spine.stage_run import frame_safely
 from astrolog.spine.stages import set_status
+from conftest import insert_frame
 
 
-def _a_frame(conn):
-    return conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h', 'light', 'now')"
-    ).lastrowid
+def _a_frame(conn: sqlite3.Connection) -> int:
+    return insert_frame(conn, "h", created_at="now")
 
 
 def test_a_broken_pose_is_marked_failed_and_the_round_goes_on(conn):

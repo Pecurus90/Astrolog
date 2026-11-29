@@ -16,8 +16,8 @@ _SKY = ("ra_deg", "dec_deg", "width_deg", "height_deg", "rotation_deg")
 
 # In shooting order. Copies are not another frame.
 _FRAMES = f"""
-SELECT f.id, f.frame_hash, f.rig_id, f.panel_id, {", ".join("w." + c for c in _SKY)}
-FROM frames f JOIN frame_sky w ON w.frame_id = f.id
+SELECT f.id, s.fingerprint, f.rig_id, f.panel_id, {", ".join("w." + c for c in _SKY)}
+FROM frames f JOIN frame_sky w ON w.frame_id = f.id JOIN pipeline_frames s ON s.id = f.id
 WHERE f.id IN (SELECT value FROM json_each(?)) AND f.copy_of IS NULL
 ORDER BY f.date_obs IS NULL, f.date_obs, f.id
 """  # noqa: S608 - constant fragments
@@ -188,12 +188,12 @@ def _open(
     )
     touching = [p for p in band if overlap(p, frame) == Relation.PARTIAL]
     if touching:
-        _join(conn, panel_id, frame["frame_hash"], touching)
+        _join(conn, panel_id, frame["fingerprint"], touching)
     return panel_id
 
 
 def _join(
-    conn: sqlite3.Connection, panel_id: int, frame_hash: str, touching: list[dict[str, Any]]
+    conn: sqlite3.Connection, panel_id: int, fingerprint: str, touching: list[dict[str, Any]]
 ) -> None:
     """Into the oldest answered mosaic, or the oldest; it takes only the unanswered others: two
     user answers never merge silently."""
@@ -213,7 +213,7 @@ def _join(
         target = conn.execute(
             "INSERT INTO mosaics(key, ra_deg, dec_deg, proposed) VALUES(?, 0, 0, '')"
             " ON CONFLICT(key) DO UPDATE SET key = excluded.key RETURNING id",
-            (_new_key(conn, touching, frame_hash),),
+            (_new_key(conn, touching, fingerprint),),
         ).fetchone()[0]
         merged = []
     for i in merged:
@@ -223,17 +223,18 @@ def _join(
     conn.executemany("UPDATE panels SET mosaic_id = ? WHERE id = ?", [(target, i) for i in free])
 
 
-def _new_key(conn: sqlite3.Connection, panels: list[dict[str, Any]], frame_hash: str) -> str:
-    """The oldest frame's hash, fixed at birth, never a live mosaic's key: a frame that changed rig
-    carries its old mosaic's key, and reusing it would join the two across rigs."""
+def _new_key(conn: sqlite3.Connection, panels: list[dict[str, Any]], fingerprint: str) -> str:
+    """The oldest frame's fingerprint, fixed at birth, never a live mosaic's key: a frame that
+    changed rig carries its old mosaic's key, and reusing it would join the two across rigs."""
     for (candidate,) in conn.execute(
-        "SELECT frame_hash FROM frames WHERE panel_id IN (SELECT value FROM json_each(?))"
-        " ORDER BY date_obs IS NULL, date_obs, id",
+        "SELECT s.fingerprint FROM frames f JOIN pipeline_frames s ON s.id = f.id"
+        " WHERE f.panel_id IN (SELECT value FROM json_each(?))"
+        " ORDER BY f.date_obs IS NULL, f.date_obs, f.id",
         (json.dumps([p["id"] for p in panels]),),
     ):
         if not _alive(conn, candidate):
             return candidate
-    return frame_hash
+    return fingerprint
 
 
 def _alive(conn: sqlite3.Connection, key: str) -> bool:

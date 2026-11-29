@@ -4,6 +4,7 @@ quando si guarda dentro il posto nuovo."""
 
 import os
 import shutil
+import sqlite3
 import threading
 import time
 from types import SimpleNamespace
@@ -18,15 +19,20 @@ from astrolog.fits.walk import walk_dir
 from astrolog.pipeline import recognise
 from astrolog.spine import typeless, typeless_folders
 from astrolog.spine.declarations import TypeAnswer
-from conftest import add_folder, move_folder, put_file, sky_tried, write_fits, write_light
+from conftest import (
+    add_folder,
+    insert_frame,
+    move_folder,
+    put_file,
+    sky_tried,
+    write_fits,
+    write_light,
+)
 
 
-def _frame(conn, folder_id, rel_path):
+def _frame(conn: sqlite3.Connection, folder_id: int, rel_path: str) -> int:
     """Un frame senza tipo che il cielo non sa dire, con la sua posizione: senza FITS."""
-    frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES(?, 'unknown', 'ora')",
-        (f"{folder_id}:{rel_path}",),
-    ).lastrowid
+    frame_id = insert_frame(conn, f"{folder_id}:{rel_path}", image_type="unknown")
     put_file(conn, frame_id, folder_id, rel_path)
     sky_tried(conn, frame_id)
     return frame_id

@@ -7,6 +7,7 @@ import pytest
 from astrolog.spine import run
 from astrolog.spine.scan_store import COUNTS
 from astrolog.spine.stages import StageName
+from conftest import insert_frame
 
 
 def _lettura(esiti):
@@ -89,9 +90,7 @@ def test_after_the_sky_a_stage_with_nothing_to_do_does_not_stop_the_next(conn, m
 
     from astrolog.spine.stages import mark_pending, set_status
 
-    frame = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h', 'light', 'ora')"
-    ).lastrowid
+    frame = insert_frame(conn, "h")
     mark_pending(conn, frame, "ora")
     set_status(conn, frame, StageName.NORMALIZE, "done")
     girati = []

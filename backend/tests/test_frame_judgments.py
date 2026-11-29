@@ -5,7 +5,7 @@ import math
 
 from astrolog.optics_limits import seeing_floor_arcsec
 from astrolog.pipeline import frame_judgments
-from conftest import one
+from conftest import insert_frame, one
 
 
 def _site_night(conn, date="2024-05-17"):
@@ -44,14 +44,28 @@ class _Shots:
         self.conn = conn
         self.n = 0
 
-    def shot(self, rig, night, obj, *, hfd=2.0, snr=20.0, fwhm=2.5, scale=None, copy=None):
+    def shot(
+        self,
+        rig: int | None,
+        night: int | None,
+        obj: int | None,
+        *,
+        hfd: float = 2.0,
+        snr: float = 20.0,
+        fwhm: float = 2.5,
+        scale: float | None = None,
+        copy: int | None = None,
+    ) -> int:
         self.n += 1
-        self.conn.execute(
-            "INSERT INTO frames (frame_hash, image_type, created_at, rig_id, exposure_s, night_id,"
-            " object_id, copy_of) VALUES (?, 'light', 'ora', ?, 300.0, ?, ?, ?)",
-            (f"j{self.n}", rig, night, obj, copy),
+        frame_id = insert_frame(
+            self.conn,
+            f"j{self.n}",
+            rig_id=rig,
+            exposure_s=300.0,
+            night_id=night,
+            object_id=obj,
+            copy_of=copy,
         )
-        frame_id = one(self.conn, "SELECT MAX(id) FROM frames")
         self.conn.execute(
             "INSERT INTO pipeline_measures (frame_id, outcome, measured_at, hfd_px, stars, kept,"
             " background_adu, noise_adu, ceiling_adu, saturated, median_adu, sigma_adu,"

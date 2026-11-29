@@ -9,6 +9,7 @@ altro soggetto.
 """
 
 import itertools
+import sqlite3
 from dataclasses import asdict
 
 import pytest
@@ -18,7 +19,7 @@ from astrolog.spine import declarations as decl
 from astrolog.spine import mosaic
 from astrolog.spine import mosaic_proposals as proposte
 from astrolog.spine import objects as obj
-from conftest import sky_solved
+from conftest import insert_frame, sky_solved
 
 # L'impronta di un frame e' il suo CONTENUTO, e due righe non possono condividerla.
 _progressivo = itertools.count(1)
@@ -53,14 +54,27 @@ def prepara(conn):
 
 
 def posa(
-    conn, cielo, *, oggetto=1, setup=1, quando=NOTTE, campo=(0.6, 0.4), copia=None, tempo=TEMPO
-):
+    conn: sqlite3.Connection,
+    cielo: tuple[float, ...] | None,
+    *,
+    oggetto: int | None = 1,
+    setup: int | None = 1,
+    quando: str | None = NOTTE,
+    campo: tuple[float, float] = (0.6, 0.4),
+    copia: int | None = None,
+    tempo: float | None = TEMPO,
+) -> int:
     """Un frame risolto, gia' identificato e col suo setup, piazzato come la piazza `group`."""
-    frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, date_obs, object_id, rig_id, copy_of,"
-        " exposure_s, created_at) VALUES(?, 'light', ?, ?, ?, ?, ?, ?)",
-        (f"h{next(_progressivo)}", quando, oggetto, setup, copia, tempo, now_iso()),
-    ).lastrowid
+    frame_id = insert_frame(
+        conn,
+        f"h{next(_progressivo)}",
+        created_at=now_iso(),
+        date_obs=quando,
+        object_id=oggetto,
+        rig_id=setup,
+        copy_of=copia,
+        exposure_s=tempo,
+    )
     if cielo is not None:
         sky_solved(conn, frame_id, *cielo, scale=2.0, width=campo[0], height=campo[1])
     mosaic.place(conn, [frame_id])
@@ -95,7 +109,9 @@ def test_two_panels_side_by_side_are_a_mosaic(archivio):
     prima = posa(archivio, A)
     posa(archivio, B)
     assert chiavi(proposti(archivio)) == [("IC 401", 2, 2)]
-    impronta = archivio.execute("SELECT frame_hash FROM frames WHERE id = ?", (prima,)).fetchone()
+    impronta = archivio.execute(
+        "SELECT fingerprint FROM pipeline_frames WHERE id = ?", (prima,)
+    ).fetchone()
     assert proposti(archivio)[0]["key"] == impronta[0], "la chiave e' il frame piu' vecchio"
 
 

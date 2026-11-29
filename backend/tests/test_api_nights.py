@@ -162,7 +162,9 @@ def test_a_rewritten_copy_is_not_another_hour_of_the_night(archivio):
     raddoppierebbe la notte. E' la stessa regola dell'Archivio, e la stessa casa."""
     prima = notti(archivio)["items"][0]
     with db(archivio) as conn:
-        originale = conn.execute("SELECT id FROM frames WHERE frame_hash = 'b1'").fetchone()["id"]
+        originale = conn.execute(
+            "SELECT id FROM pipeline_frames WHERE fingerprint = 'b1'"
+        ).fetchone()["id"]
         copia = posa(
             conn,
             quando="2024-05-18T22:00:00Z",
@@ -184,7 +186,8 @@ def test_a_pose_without_a_time_is_not_zero_hours_of_the_night(archivio):
     prima = notti(archivio)["items"][0]
     with db(archivio) as conn:
         conn.execute(
-            "UPDATE frames SET exposure_s = NULL WHERE frame_hash = 'b2'",
+            "UPDATE frames SET exposure_s = NULL"
+            " WHERE id = (SELECT id FROM pipeline_frames WHERE fingerprint = 'b2')",
         )
         conn.commit()
 

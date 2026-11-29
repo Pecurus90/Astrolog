@@ -8,7 +8,7 @@ il generatore giri.
 from astrolog.db.connect import connect, create_database
 from astrolog.spine import object_answer as risposta
 from astrolog.spine.stages import invalidate
-from conftest import add_folder, put_file
+from conftest import add_folder, insert_frame, put_file
 from group_bench import corri as raggruppa
 from group_bench import luogo
 from identify_bench import M31, M45, NOTTE, ORIONE, corri, nomi_di, occupante, oggetto_di, posa
@@ -154,9 +154,7 @@ def test_the_user_answer_is_never_overwritten(archivio):
         " VALUES(9, 'm-31', 'user', 'user', 'now')"
     )
     # con un frame gia' attaccato: un oggetto a zero frame e' un residuo e la spazzata lo toglie
-    sua = archivio.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('gia-sua', 'light', 'now')"
-    ).lastrowid
+    sua = insert_frame(archivio, "gia-sua", created_at="now")
     archivio.execute("UPDATE frames SET object_id = 9 WHERE id = ?", (sua,))
     frame = posa(archivio, obj="M 31", cielo=M45)  # un frame dubbio, che vorrebbe abbassare
     corri(archivio)

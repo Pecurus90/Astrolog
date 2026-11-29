@@ -5,9 +5,11 @@ quello che guarda la parola dell'utente. Sta qui e non in `conftest.py` perche' 
 dominio solo; li' ci sono la fixture del catalogo (`db_path_col_catalogo`) e il recinto.
 """
 
+import sqlite3
+
 from astrolog.spine import identify
 from astrolog.spine.stages import mark_pending, set_status
-from conftest import sky_solved, sky_tried
+from conftest import insert_frame, sky_solved, sky_tried
 
 # Le coordinate vere dei bersagli su cui si prova: un cielo inventato proverebbe l'aritmetica.
 M31 = (10.684792, 41.269056)
@@ -23,18 +25,25 @@ ORIONE = (83.818667, -5.389667)
 NOTTE = "2024-05-17T22:00:00Z"
 
 
-def posa(conn, *, obj=None, cielo=None, solve="done", hash_="h", quando=None, campo=(1.5, 1.0)):
+def posa(
+    conn: sqlite3.Connection,
+    *,
+    obj: str | None = None,
+    cielo: tuple[float, float] | None = None,
+    solve: str = "done",
+    hash_: str = "h",
+    quando: str | None = None,
+    campo: tuple[float, float] = (1.5, 1.0),
+) -> int:
     """Un frame pronto per lo stadio: il nome che l'header portava, e il cielo se il solver
     l'ha risolto. Con `quando` (`DATE-OBS` in UTC) il frame arriva anche a `group`, che senza
     data la lascia fuori: serve ai test della spazzata, che si gioca fra i due stadi.
 
     `campo` e' quanto e' larga la foto in gradi: piu' e' larga, piu' candidati porta: serve ai
     test che si giocano su quanti ne arrivano alla decisione."""
-    frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, object_raw, date_obs,"
-        " created_at) VALUES(?, 'light', ?, ?, 'now')",
-        (f"{hash_}{obj}{cielo}", obj, quando),
-    ).lastrowid
+    frame_id = insert_frame(
+        conn, f"{hash_}{obj}{cielo}", created_at="now", object_raw=obj, date_obs=quando
+    )
     mark_pending(conn, frame_id)
     # il cielo prima: una soluzione scritta rimanda normalize in coda (schema `asks_type_sky_in`)
     if cielo:
@@ -45,7 +54,7 @@ def posa(conn, *, obj=None, cielo=None, solve="done", hash_="h", quando=None, ca
     return frame_id
 
 
-def occupante(conn, object_id, nomi):
+def occupante(conn: sqlite3.Connection, object_id: int, nomi: list[str]) -> None:
     """Un oggetto che tiene gia' quei nomi, **con un frame attaccato**: senza, la spazzata di
     inizio corsa se lo porterebbe via -- ed e' proprio cio' che deve fare."""
     conn.execute(
@@ -58,10 +67,7 @@ def occupante(conn, object_id, nomi):
             "INSERT INTO object_names(object_id, name, origin, is_primary) VALUES(?, ?, 'raw', ?)",
             (object_id, nome, int(i == 0)),
         )
-    frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES(?, 'light', 'now')",
-        (f"occupante{object_id}",),
-    ).lastrowid
+    frame_id = insert_frame(conn, f"occupante{object_id}", created_at="now")
     conn.execute("UPDATE frames SET object_id = ? WHERE id = ?", (object_id, frame_id))
 
 
