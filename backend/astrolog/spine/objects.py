@@ -7,7 +7,6 @@ from enum import StrEnum
 from typing import Any, cast
 
 from ..db.row import Row
-from . import counts
 
 # A name is two steps, not a column: the primary in `object_names`, else the catalog's name for the
 # slug (`docs/domini/spina-identify.md`, the three invariants of an object's name).
@@ -16,9 +15,11 @@ NAME_COLUMNS = """
          WHERE n.object_id = o.id AND n.is_primary = 1) AS primary_name,
        (SELECT e.name FROM catalog_entries e WHERE e.slug = o.catalog_slug) AS catalog_name"""
 
+# The counts the triggers keep (`object_frames`, #16): a reading does not count.
 _LIST = f"""
-SELECT o.*, {NAME_COLUMNS},{counts.counts_on(counts.Subject.OBJECT)}
-FROM objects o
+SELECT o.*, {NAME_COLUMNS}, COALESCE(h.frames, 0) AS frames,
+       COALESCE(h.exposure_us, 0) / 1e6 AS integration_s, COALESCE(h.untimed, 0) AS untimed
+FROM objects o LEFT JOIN object_frames h ON h.object_id = o.id
 """  # noqa: S608 - constant fragments of the spine
 
 

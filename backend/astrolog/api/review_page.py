@@ -137,7 +137,7 @@ def _found_cards(conn: sqlite3.Connection) -> list[ObjectCard]:
     linked_out = object_answer.linked_out(conn)
     candidates = _sky_candidates(conn)
     common = _common_names(conn)
-    proofs = frame_proofs.of(conn, "f.object_id")
+    proofs = frame_proofs.of_objects(conn)
     waiting = frame_proofs.waiting_for_sky(conn)
     out: list[ObjectCard] = []
     for row in obj.listing(conn):

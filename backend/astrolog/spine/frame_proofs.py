@@ -44,9 +44,27 @@ def of(
     args: Iterable[Any] = (),
 ) -> dict[Any, Proofs]:
     """`owner` is a column of `f` (or of `source`); `where` an `AND ...`. Rigs most used first."""
+    return _assembled(conn.execute(_sql(owner, source, where), tuple(args)))
+
+
+# What the triggers keep per object, night and rig (`object_proofs`): no frame is walked (#16).
+_OF_OBJECTS = """
+SELECT p.object_id AS owner, p.night, o.name AS optics, c.name AS camera, SUM(p.frames) AS n
+FROM object_proofs p LEFT JOIN rigs g ON g.id = p.rig_id
+LEFT JOIN instruments o ON o.id = g.optics_id LEFT JOIN instruments c ON c.id = g.camera_id
+GROUP BY owner, p.night, optics, camera
+"""
+
+
+def of_objects(conn: sqlite3.Connection) -> dict[Any, Proofs]:
+    """`of(conn, "f.object_id")`, read from what is written."""
+    return _assembled(conn.execute(_OF_OBJECTS))
+
+
+def _assembled(rows: Iterable[sqlite3.Row]) -> dict[Any, Proofs]:
     nights: dict[Any, set[str]] = {}
     rigs: dict[Any, dict[tuple[str | None, str | None], int]] = {}
-    for r in conn.execute(_sql(owner, source, where), tuple(args)):
+    for r in rows:
         if r["night"]:
             nights.setdefault(r["owner"], set()).add(r["night"])
         if r["optics"] or r["camera"]:

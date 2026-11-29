@@ -7,7 +7,6 @@ dalla pagina vorrebbe dire mettere la guardia a tre stanze da dove sta la regola
 """
 
 import itertools
-import re
 
 from astrolog.clock import now_iso
 from astrolog.spine import objects as obj
@@ -111,15 +110,6 @@ def test_an_object_with_no_poses_has_no_hours(conn):
     oggetto(conn)
     trovata = riga(conn)
     assert (trovata["frames"], trovata["integration_s"], trovata["untimed"]) == (0, 0.0, 0)
-
-
-def test_the_objects_listing_counts_the_poses_from_the_index_alone(conn):
-    """I conti di ogni oggetto leggono i suoi frame dall'indice, senza la tabella: senza, l'elenco
-    di Da confermare rileggerebbe le righe dell'archivio a ogni apertura."""
-    piano = [r[3] for r in conn.execute("EXPLAIN QUERY PLAN " + obj._LIST)]
-    pose = [p for p in piano if re.match(r"(SCAN|SEARCH) f\b", p)]
-    assert pose, piano
-    assert all(re.search(r"COVERING INDEX frames_object\b", p) for p in pose), piano
 
 
 def test_a_name_spelled_like_a_slug_loses_to_the_catalog_object(conn):

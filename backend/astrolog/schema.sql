@@ -1097,6 +1097,79 @@ CREATE TRIGGER rig_frames_frame_moved AFTER UPDATE OF rig_id ON frames
   UPDATE rig_frames SET frames = frames - 1 WHERE rig_id = OLD.rig_id;
   UPDATE rig_frames SET frames = frames + 1 WHERE rig_id = NEW.rig_id; END;
 
+-- DERIVATO. Frame originali di un oggetto e le loro ore, per l'elenco di Da confermare
+-- (`spine/objects.listing`). La scrivono i trigger: la lettura non conta (#16, passo 40.8).
+CREATE TABLE object_frames (
+  object_id   INTEGER PRIMARY KEY REFERENCES objects (id) ON DELETE CASCADE,
+  frames      INTEGER NOT NULL CHECK (frames >= 0),
+  exposure_us INTEGER NOT NULL CHECK (exposure_us >= 0),  -- intero: +/- su un REAL deriva
+  untimed     INTEGER NOT NULL CHECK (untimed >= 0)
+) STRICT;
+CREATE TRIGGER object_frames_object_in AFTER INSERT ON objects BEGIN
+  INSERT OR REPLACE INTO object_frames (object_id, frames, exposure_us, untimed)
+  SELECT NEW.id, COUNT(*), COALESCE(SUM(CAST(round(exposure_s * 1e6) AS INTEGER)), 0),
+    COUNT(*) - COUNT(exposure_s)
+  FROM frames WHERE object_id = NEW.id AND copy_of IS NULL; END;
+CREATE TRIGGER object_frames_frame_in AFTER INSERT ON frames
+  WHEN NEW.object_id IS NOT NULL AND NEW.copy_of IS NULL BEGIN
+  UPDATE object_frames SET frames = frames + 1,
+    exposure_us = exposure_us + COALESCE(CAST(round(NEW.exposure_s * 1e6) AS INTEGER), 0),
+    untimed = untimed + (NEW.exposure_s IS NULL)
+  WHERE object_id = NEW.object_id; END;
+CREATE TRIGGER object_frames_frame_out AFTER DELETE ON frames
+  WHEN OLD.object_id IS NOT NULL AND OLD.copy_of IS NULL BEGIN
+  UPDATE object_frames SET frames = frames - 1,
+    exposure_us = exposure_us - COALESCE(CAST(round(OLD.exposure_s * 1e6) AS INTEGER), 0),
+    untimed = untimed - (OLD.exposure_s IS NULL)
+  WHERE object_id = OLD.object_id; END;
+CREATE TRIGGER object_frames_frame_moved AFTER UPDATE OF object_id, copy_of, exposure_s ON frames
+  WHEN NEW.object_id IS NOT OLD.object_id OR NEW.copy_of IS NOT OLD.copy_of
+    OR NEW.exposure_s IS NOT OLD.exposure_s BEGIN
+  UPDATE object_frames SET frames = frames - 1,
+    exposure_us = exposure_us - COALESCE(CAST(round(OLD.exposure_s * 1e6) AS INTEGER), 0),
+    untimed = untimed - (OLD.exposure_s IS NULL)
+  WHERE object_id = OLD.object_id AND OLD.copy_of IS NULL;
+  UPDATE object_frames SET frames = frames + 1,
+    exposure_us = exposure_us + COALESCE(CAST(round(NEW.exposure_s * 1e6) AS INTEGER), 0),
+    untimed = untimed + (NEW.exposure_s IS NULL)
+  WHERE object_id = NEW.object_id AND NEW.copy_of IS NULL; END;
+
+-- DERIVATO. Le prove accanto a una card di Da confermare: frame originali per oggetto, notte e
+-- setup (`spine/frame_proofs.of_objects`); i nomi si leggono vivi. Trigger, mai la lettura (#16).
+CREATE TABLE object_proofs (
+  object_id INTEGER NOT NULL REFERENCES objects (id) ON DELETE CASCADE,
+  night     TEXT,     -- local_night; NULL: senza data
+  rig_id    INTEGER,  -- NULL: setup ancora da chiedere
+  frames    INTEGER NOT NULL CHECK (frames > 0)
+) STRICT;
+CREATE UNIQUE INDEX object_proofs_key ON object_proofs (object_id, ifnull(night, ''),
+  ifnull(rig_id, -1));
+CREATE TRIGGER object_proofs_frame_in AFTER INSERT ON frames
+  WHEN NEW.object_id IS NOT NULL AND NEW.copy_of IS NULL BEGIN
+  UPDATE object_proofs SET frames = frames + 1 WHERE object_id = NEW.object_id
+    AND night IS NEW.local_night AND rig_id IS NEW.rig_id;
+  INSERT INTO object_proofs (object_id, night, rig_id, frames)
+  SELECT NEW.object_id, NEW.local_night, NEW.rig_id, 1 WHERE changes() = 0; END;
+CREATE TRIGGER object_proofs_frame_out AFTER DELETE ON frames
+  WHEN OLD.object_id IS NOT NULL AND OLD.copy_of IS NULL BEGIN
+  UPDATE object_proofs SET frames = frames - 1 WHERE object_id = OLD.object_id
+    AND night IS OLD.local_night AND rig_id IS OLD.rig_id AND frames > 1;
+  DELETE FROM object_proofs WHERE changes() = 0 AND object_id = OLD.object_id
+    AND night IS OLD.local_night AND rig_id IS OLD.rig_id; END;
+CREATE TRIGGER object_proofs_frame_moved AFTER UPDATE OF object_id, copy_of, local_night, rig_id
+  ON frames WHEN NEW.object_id IS NOT OLD.object_id OR NEW.copy_of IS NOT OLD.copy_of
+    OR NEW.local_night IS NOT OLD.local_night OR NEW.rig_id IS NOT OLD.rig_id BEGIN
+  UPDATE object_proofs SET frames = frames - 1 WHERE OLD.copy_of IS NULL
+    AND object_id = OLD.object_id AND night IS OLD.local_night AND rig_id IS OLD.rig_id
+    AND frames > 1;
+  DELETE FROM object_proofs WHERE changes() = 0 AND OLD.copy_of IS NULL
+    AND object_id = OLD.object_id AND night IS OLD.local_night AND rig_id IS OLD.rig_id;
+  UPDATE object_proofs SET frames = frames + 1 WHERE NEW.copy_of IS NULL
+    AND object_id = NEW.object_id AND night IS NEW.local_night AND rig_id IS NEW.rig_id;
+  INSERT INTO object_proofs (object_id, night, rig_id, frames)
+  SELECT NEW.object_id, NEW.local_night, NEW.rig_id, 1
+  WHERE changes() = 0 AND NEW.copy_of IS NULL AND NEW.object_id IS NOT NULL; END;
+
 -- RILEVATO. Spostati trovati da una scansione, scritti con lei: lo schermo legge, mai ricalcola.
 CREATE TABLE pipeline_moves (
   scan_id  INTEGER NOT NULL REFERENCES pipeline_scans (id),

@@ -1012,3 +1012,4 @@ test_a_frame_without_weight_is_clouds_by_its_few_stars - passo 40.7: la regola d
 test_a_psf_signal_weight_under_half_the_median_is_clouds - passo 40.7: la regola delle nuvole si chiama segnale basso (Marco 29/11); rinominato test_a_psf_signal_weight_under_half_the_median_is_low_signal
 test_half_the_median_exactly_is_not_clouds - passo 40.7: la regola delle nuvole si chiama segnale basso (Marco 29/11); rinominato test_half_the_median_exactly_is_not_low_signal
 test_more_stars_than_usual_is_never_clouds - passo 40.7: la regola delle nuvole si chiama segnale basso (Marco 29/11); rinominato test_more_stars_than_usual_is_never_low_signal
+test_the_objects_listing_counts_the_poses_from_the_index_alone - passo 40.8: l'elenco non conta piu' i frame dall'indice, legge object_frames dei trigger; lo prova test_the_listing_and_its_proofs_do_not_walk_the_frames
