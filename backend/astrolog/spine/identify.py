@@ -12,6 +12,7 @@ from typing import Any
 from ..catalog import NamedEntry, lookup
 from ..clock import now_iso
 from ..db.transaction import transaction
+from ..pipeline import low_objects
 from ..vocab.header_value import normalize_header_value
 from ..vocab.object_label import clean_object_name
 from . import archive_criteria, gear_usage, object_answer, object_candidates, unnamed
@@ -89,6 +90,7 @@ def _at_round_end(conn: sqlite3.Connection) -> None:
     with transaction(conn):  # a writer between its reads would leave stale counts fresh
         archive_criteria.write(conn)
     object_candidates.write(conn)
+    low_objects.rebuild(conn)  # an object moved: its kind, its threshold
 
 
 def _sweep(conn: sqlite3.Connection) -> int:

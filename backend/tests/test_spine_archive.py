@@ -8,6 +8,7 @@ contro i nostri dati, che e' un banco che si fa dire di si'.
 
 import pytest
 
+from astrolog.catalog import family
 from astrolog.spine import archive, archive_criteria, objects
 from conftest import ORDINE_OSTILE
 from group_bench import filtro as nasce_filtro
@@ -334,11 +335,11 @@ def test_an_archive_with_nothing_in_it_offers_no_choices(archivio):
     assert archive_criteria.offered(archivio, archive.Criteria()) == []
 
 
-@pytest.mark.parametrize("code", [*archive.TYPE_FAMILY, None, "TIPO_INVENTATO"])
+@pytest.mark.parametrize("code", [*family.TYPE_FAMILY, None, "TIPO_INVENTATO"])
 def test_the_family_in_sql_is_the_one_in_python(conn, code):
     """La famiglia di un tipo la dice il database per stringere e ordinare, e il dizionario per
     mostrarla: dicono la stessa, anche per un tipo sconosciuto e per nessun tipo."""
-    sql = archive.family_sql("t.code")
+    sql = family.family_sql("t.code")
     got = conn.execute(f"SELECT {sql} FROM (SELECT ? AS code) t", (code,)).fetchone()[0]  # noqa: S608
-    expected = archive.Family.UNKNOWN if code is None else archive.TYPE_FAMILY.get(code)
-    assert got == (expected or archive.Family.OTHER)
+    expected = family.Family.UNKNOWN if code is None else family.TYPE_FAMILY.get(code)
+    assert got == (expected or family.Family.OTHER)

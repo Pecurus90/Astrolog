@@ -6,10 +6,11 @@ from dataclasses import replace
 from enum import StrEnum
 from typing import Any
 
+from ..catalog.family import Family, family_sql
 from ..db import derived_fresh
 from ..db.replace_table import replace_rows
 from . import archive, archive_rows, counts, filters_used
-from .archive import Criteria, Family, Form
+from .archive import Criteria, Form
 
 
 class Key(StrEnum):
@@ -83,7 +84,7 @@ _ROW_FACTS = {
         "JOIN catalog_entries e2 ON e2.slug = o2.catalog_slug",
     ),
     Key.TYPE: (
-        archive.family_sql("r.type_code"), archive.family_sql("e2.type_code"),
+        family_sql("r.type_code"), family_sql("e2.type_code"),
         "JOIN catalog_entries e2 ON e2.slug = o2.catalog_slug",
     ),
 }  # fmt: skip

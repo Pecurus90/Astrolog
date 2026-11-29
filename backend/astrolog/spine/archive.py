@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from ..catalog.family import Family, family_sql
 from ..db import derived_fresh, idlist
 from . import counts, filters_used
 from .declarations import MOSAIC_FIELD, EntityType
@@ -77,47 +78,6 @@ ORDERS = {
     # a row with no night goes last: it was never shot, or its frames do not say when
     Order.RECENT: "ORDER BY last_night IS NULL, last_night DESC, r.row_key",
 }
-
-
-class Family(StrEnum):
-    """What kind of thing, by family (archivio.md): the catalog's code is too fine to choose by."""
-
-    GALAXY = "galaxy"
-    NEBULA = "nebula"
-    CLUSTER = "cluster"
-    STAR = "star"
-    OTHER = "other"
-    UNKNOWN = "unknown"  # the catalog does not know the row
-
-
-# The catalog's codes (schema.sql, catalog_entries.type_code); one missing here reads "other".
-TYPE_FAMILY: dict[str, Family] = {
-    **dict.fromkeys(("GALAXY", "GALAXY_PAIR", "GALAXY_GROUP", "GALAXY_CLUSTER"), Family.GALAXY),
-    **dict.fromkeys(
-        (
-            "NEBULA",
-            "DARK_NEBULA",
-            "EMISSION_NEBULA",
-            "REFLECTION_NEBULA",
-            "PLANETARY_NEBULA",
-            "HII_REGION",
-            "SUPERNOVA_REMNANT",
-        ),
-        Family.NEBULA,
-    ),  # fmt: skip
-    **dict.fromkeys(("OPEN_CLUSTER", "GLOBULAR_CLUSTER", "STAR_CLUSTER"), Family.CLUSTER),
-    **dict.fromkeys(("STAR", "DOUBLE_STAR", "NOVA_WR"), Family.STAR),
-}
-
-
-def family_sql(column: str) -> str:
-    """The family of a `type_code` column, in SQL; constants only, so no placeholder."""
-    cases = "".join(
-        f" WHEN {column} IN ({', '.join(repr(c) for c, f in TYPE_FAMILY.items() if f == fam)})"
-        f" THEN '{fam}'"
-        for fam in dict.fromkeys(TYPE_FAMILY.values())
-    )
-    return f"(CASE WHEN {column} IS NULL THEN '{Family.UNKNOWN}'{cases} ELSE '{Family.OTHER}' END)"
 
 
 class Form(StrEnum):

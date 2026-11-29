@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Query
 
+from ..catalog.family import Family
 from ..db import derived_fresh
 from ..solver import solver_where
 from ..spine import (
@@ -18,7 +19,7 @@ from ..spine import (
     previews,
     productions,
 )
-from ..spine.archive import Family, Form
+from ..spine.archive import Form
 from ..spine.counts import Scope, Subject
 from .deps import get_db
 from .models_archive import (

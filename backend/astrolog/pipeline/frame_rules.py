@@ -1,5 +1,5 @@
-"""Rules on a single frame (ADR 0039, docs/domini/misure.md): the low object. Pure; wired at
-step 40 with the object's kind."""
+"""Rules on a single frame (ADR 0039, docs/domini/misure.md): the low object. Pure; written per
+frame with the object's kind by `low_objects`."""
 
 # Where exposure time doubles: airmass, sky background and seeing against the CCD equation; a star
 # loses faster than an extended object [P ADR 0039: Kasten-Young, Patat 2003, seeing X^0.6]

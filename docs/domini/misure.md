@@ -387,12 +387,12 @@ gruppo; solo originali light con un setup; nessuna pagina le legge ancora. Nessu
   13 dei 14 sono cielo basso, non nuvole (Bouguer): a schermo "segnale basso" (Marco, 29/11/2026).
   Oltre un terzo del gruppo (stesso manuale) la regola tace e lo dice nella nota.
 - **Raffiche per setup**: FWHM² = calma² + c v⁴ per ora dello storico, Theil-Sen (ADR 0039).
+- **Oggetto basso** (`pipeline/low_objects.py`): stella sotto 45°, esteso sotto 30°; tipo ignoto tace.
 
 ## Cosa non fa ancora, e con cosa arrivera'
 
 - **Bias (ADU) a schermo**: col porting di Attrezzatura (fase 5); oggi solo da `declare_bias`.
-- **Le regole fra frame lette**: al 40.8-40.9 e 40.1 (selezione, "al limite" a 1 Qn), coi
-  giudizi di gruppo (FWHM col limite del setup, fuoco, SNR, HFD, oggetto basso, SQM e Bortle).
+- **Le regole fra frame lette**: al 40.9 (giudizi di gruppo) e 40.1 (selezione, "al limite" a 1 Qn).
 - **A schermo**: col porting delle pagine (fase 5). Le tavole di Design (`handoff/design/`,
   26/10/2026) chiedono le stesse misure; quattro scarti vanno al censimento (passo 24.1):
   eccentricita' a soglie fisse 0,45/0,71 (ADR 0039 le ha tolte), soglia relativa con la MAD

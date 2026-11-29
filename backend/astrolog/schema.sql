@@ -1426,6 +1426,14 @@ CREATE UNIQUE INDEX pipeline_group_notes_key ON pipeline_group_notes (rule, rig_
   ifnull(filter_id, 'none'), ifnull(exposure_ms, 'none'), ifnull(gain, 'none'),
   ifnull("offset", 'none'), ifnull(binning, 'none'));  -- un testo: nessun numero lo imita
 
+-- RILEVATO. Oggetto basso (ADR 0039, `pipeline/low_objects.py`, fine giro identify e Behind):
+-- light originale, famiglia e altezza note; nessuna riga: non si sa.
+CREATE TABLE pipeline_low_objects (
+  frame_id INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
+  low      INTEGER NOT NULL CHECK (low IN (0, 1)),
+  star     INTEGER NOT NULL CHECK (star IN (0, 1))  -- la soglia della stella, se no dell'esteso
+) STRICT;
+
 -- RILEVATO. Raffiche del setup (ADR 0039, misure.md, `pipeline/setup_gusts.py`): riga se il conto
 -- regge. Il meteo non la legge ancora: 25 km/h fino al passo delle regole del meteo.
 CREATE TABLE pipeline_setup_gusts (
