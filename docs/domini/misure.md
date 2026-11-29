@@ -388,10 +388,11 @@ gruppo; solo originali light con un setup; nessuna pagina le legge ancora. Nessu
   Oltre un terzo del gruppo (stesso manuale) la regola tace e lo dice nella nota.
 - **Raffiche per setup**: FWHM² = calma² + c v⁴ per ora dello storico, Theil-Sen (ADR 0039).
 - **Oggetto basso** (`pipeline/low_objects.py`): stella sotto 45°, esteso sotto 30°; tipo ignoto tace.
+- **Giudizi di gruppo** (ADR 0050, `pipeline/frame_judgments.py`); letti al 40.1 e col porting.
+
 ## Cosa non fa ancora, e con cosa arrivera'
 
-- **Bias (ADU) a schermo**: col porting di Attrezzatura; oggi solo da `declare_bias`. **Regole e
-  giudizi di gruppo** (ADR 0050, `pipeline/frame_judgments.py`) letti al 40.1 (selezione, "al limite" a 1 Qn) e col porting.
+- **Bias (ADU) a schermo**: col porting di Attrezzatura (fase 5); oggi solo da `declare_bias`.
 - **A schermo**: col porting delle pagine (fase 5). Le tavole di Design (`handoff/design/`,
   26/10/2026) chiedono le stesse misure; quattro scarti vanno al censimento (passo 24.1):
   eccentricita' a soglie fisse 0,45/0,71 (ADR 0039 le ha tolte), soglia relativa con la MAD
