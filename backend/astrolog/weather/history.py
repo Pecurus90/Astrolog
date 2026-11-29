@@ -13,6 +13,7 @@ from typing import Any
 from .. import net
 from ..clock import iso_z, night_date
 from ..db.night_weather import GIVEN_UP, OF_THE_NIGHT
+from ..pipeline import setup_gusts
 from . import fetches, nights, openmeteo, score, verdict
 from .fetches import Source
 from .forecast import COLUMNS, NightRow, Outcome, Status
@@ -137,6 +138,11 @@ def step(
     )
     if due.alone is not None and outcome == Outcome.BAD_ANSWER:
         _count_refusal(conn, site, due.alone, moment)
+    if outcome == Outcome.OK:  # new hours of gust reach the setups' limits
+        try:
+            setup_gusts.rebuild(conn)
+        except Exception:  # the history is written: the round did not fall
+            log.warning("meteo: raffiche dei setup non riscritte", exc_info=True)
     return outcome
 
 

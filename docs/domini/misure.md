@@ -386,7 +386,7 @@ gruppo; solo originali light con un setup; nessuna pagina le legge ancora. Nessu
   LBN 576 di Marco prende tutti e 79 i frame che DSPX lascia fuori; per notte nessuno). Sul banco
   13 dei 14 sono cielo basso, non nuvole (Bouguer): a schermo "segnale basso" (Marco, 29/11/2026).
   Oltre un terzo del gruppo (stesso manuale) la regola tace e lo dice nella nota.
-- **Raffiche per setup**: FWHM² = calma² + c v⁴ per ora di meteo, Theil-Sen (ADR 0039).
+- **Raffiche per setup**: FWHM² = calma² + c v⁴ per ora dello storico, Theil-Sen (ADR 0039).
 
 ## Cosa non fa ancora, e con cosa arrivera'
 

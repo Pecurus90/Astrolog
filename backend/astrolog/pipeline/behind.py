@@ -212,9 +212,13 @@ class Behind:
 
 
 def _rules_between_frames(conn: sqlite3.Connection) -> None:
-    from . import frame_suggestions  # the measuring stack: here, not at the app's start
+    from . import frame_suggestions, setup_gusts  # the measuring stack: not at the app's start
 
     try:
         frame_suggestions.rebuild(conn)
     except Exception:  # behind the scenes, as the sites' sky
         log.warning("pipeline nuova: regole fra frame non riscritte", exc_info=True)
+    try:
+        setup_gusts.rebuild(conn)
+    except Exception:  # apart: one fallen rule does not stop the other
+        log.warning("pipeline nuova: raffiche dei setup non riscritte", exc_info=True)

@@ -342,6 +342,8 @@ forbidden_modules = ["astrolog.pipeline"]
 # Quinta: un vocabolario dei filtri, pipeline/filters.py; la spina lo legge da declarations (40.6).
 # Sesta: il marchio di riscrittura lo scrive la scansione (pipeline/rewrite.py, coi nomi dei
 # programmi di pipeline/software.py); la spina legge parole e nomi da li', fino al 40.11.
+# Settima: lo storico meteo arriva 5 giorni dopo i frame e rifa' le raffiche dei setup
+# (pipeline/setup_gusts.py, passo 40.7); le rotte lo importano, fino al 40.11.
 ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.api.scan -> astrolog.pipeline.changes",
                   "astrolog.api.scan_door -> astrolog.pipeline.changes",
@@ -354,7 +356,8 @@ ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.spine.backup -> astrolog.pipeline.roots",
                   "astrolog.spine.backup -> astrolog.pipeline.recognise",
                   "astrolog.spine.rewrite -> astrolog.pipeline.rewrite",
-                  "astrolog.vocab.software -> astrolog.pipeline.software"]
+                  "astrolog.vocab.software -> astrolog.pipeline.software",
+                  "astrolog.weather.history -> astrolog.pipeline.setup_gusts"]
 
 [[tool.importlinter.contracts]]
 # Mappa, passo 4: la scheda e' una funzione pura, si rifa' su tutti gli header senza database.

@@ -76,6 +76,39 @@ def test_a_night_older_than_five_days_gets_its_observed_weather(db):
     assert json.loads(riga["summary_json"])["verdict"] == "go"
 
 
+def test_new_observed_hours_reach_the_setups_gusts(db):
+    """Lo storico arriva cinque giorni dopo i frame: le raffiche dei setup si rifanno li'."""
+    db.execute("INSERT INTO rigs (focal_mm, detected, created_at) VALUES (560.0, 1, 'ora')")
+    db.execute(
+        "INSERT INTO pipeline_setup_gusts (rig_id, calm_fwhm_arcsec, uncertain_kmh, hours)"
+        " VALUES (1, 2.0, 20.0, 10)"
+    )
+    notte(db, "2026-03-10")
+    assert history.step(db, fetch=Finto(archivio()), now=ADESSO) == "ok"
+    assert db.execute("SELECT COUNT(*) FROM pipeline_setup_gusts").fetchone()[0] == 0
+
+
+def test_fallen_gusts_do_not_fail_a_written_history(db, monkeypatch):
+    def falls(_conn):
+        raise RuntimeError
+
+    monkeypatch.setattr(history.setup_gusts, "rebuild", falls)
+    notte(db, "2026-03-10")
+    assert history.step(db, fetch=Finto(archivio()), now=ADESSO) == "ok"
+    assert len(scritte(db)) == 1
+
+
+def test_a_failed_history_leaves_the_setups_gusts(db):
+    db.execute("INSERT INTO rigs (focal_mm, detected, created_at) VALUES (560.0, 1, 'ora')")
+    db.execute(
+        "INSERT INTO pipeline_setup_gusts (rig_id, calm_fwhm_arcsec, uncertain_kmh, hours)"
+        " VALUES (1, 2.0, 20.0, 10)"
+    )
+    notte(db, "2026-03-10")
+    assert history.step(db, fetch=Finto({"nope": 1}), now=ADESSO) != "ok"
+    assert db.execute("SELECT COUNT(*) FROM pipeline_setup_gusts").fetchone()[0] == 1
+
+
 def test_a_past_night_says_its_exposure_hours_out_of_its_dark(db):
     """«N ore di posa su M di buio» (ADR 0034): il buio e' quello del calendario della Luna,
     contato per altra via, e con il 10% di nuvole se ne posa il 90%; senza aerosol, detto."""

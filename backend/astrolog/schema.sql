@@ -1425,6 +1425,17 @@ CREATE UNIQUE INDEX pipeline_group_notes_key ON pipeline_group_notes (rule, rig_
   ifnull(filter_id, 'none'), ifnull(exposure_ms, 'none'), ifnull(gain, 'none'),
   ifnull("offset", 'none'), ifnull(binning, 'none'));  -- un testo: nessun numero lo imita
 
+-- RILEVATO. Raffiche del setup (ADR 0039, misure.md, `pipeline/setup_gusts.py`): riga se il conto
+-- regge. Il meteo non la legge ancora: 25 km/h fino al passo delle regole del meteo.
+CREATE TABLE pipeline_setup_gusts (
+  rig_id           INTEGER PRIMARY KEY REFERENCES rigs (id) ON DELETE CASCADE,
+  calm_fwhm_arcsec REAL NOT NULL CHECK (calm_fwhm_arcsec > 0),
+  uncertain_kmh    REAL NOT NULL CHECK (uncertain_kmh > 0),  -- il tempo di posa raddoppia
+  -- il frame e' perso; NULL: oltre la raffica piu' forte misurata, non si estrapola
+  unusable_kmh     REAL CHECK (unusable_kmh >= uncertain_kmh),
+  hours            INTEGER NOT NULL CHECK (hours >= 10)  -- i punti del conto
+) STRICT;
+
 -- RILEVATO. Misure col cielo (pipeline/sky_measure.py, docs/domini/misure.md): una riga per frame
 -- leggibile, riscritta all'arrivo della soluzione; sito e ora dalla scheda del file misurato.
 CREATE TABLE pipeline_sky (

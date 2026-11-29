@@ -114,7 +114,8 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
   continuo delle ore che la portano e il conto (tavola v82: due tratti non fanno un intervallo solo). Le soglie stanno in `backend/astrolog/weather/judge.py`, con
   la fonte accanto al numero (riverificate il 24/10/2026, ADR 0034), e la rotta le manda alla
   pagina (`scales`). ADR 0039 sostituira', quando i frame bastano, le raffiche (per setup: la
-  regola e' scritta, `pipeline/setup_rules.py` e `domini/misure.md`, e si collega al passo 40);
+  regola e' scritta, `pipeline/setup_rules.py` e `domini/misure.md`; le soglie per setup sono
+  in `pipeline_setup_gusts` dal 40.7, il giudizio le leggera' al passo delle regole del meteo);
   oggi valgono queste:
   - nuvole e nuvole basse: classi FEW e SCT (WMO/ICAO); pioggia: qualunque e' niente (ASCOM);
     vento medio: incerta da Beaufort 4 (20 km/h), niente da 5 (29 km/h, RMetS); raffiche: niente

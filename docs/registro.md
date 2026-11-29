@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 407; senza fonte: 0.
-Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T tecnico: 97.
+Valori: 408; senza fonte: 0.
+Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T tecnico: 98.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -484,6 +484,12 @@ Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T
 | simbolo | valore | fonte |
 |---|---|---|
 | MAX_HEADER_BLOCKS | `100` | T |
+
+### pipeline/setup_gusts.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _HALF_HOUR | `timedelta(minutes=30)` | T |
 
 ### pipeline/setup_rules.py
 
