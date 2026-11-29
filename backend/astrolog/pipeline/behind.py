@@ -168,7 +168,7 @@ class Behind:
                 done = event.get("current", done)
             self._followed(conn)  # a sky asked with the folders was taken by this round
             self._after_the_sky(conn, stop)
-            _rules_between_frames(conn)  # on the setups the stages after the sky just wrote
+            _end_of_round(conn, now)
         finally:
             with self._lock:
                 self._round = None
@@ -211,14 +211,18 @@ class Behind:
             log.warning("pipeline nuova: cio' che segue i siti non riscritto", exc_info=True)
 
 
-def _rules_between_frames(conn: sqlite3.Connection) -> None:
-    from . import frame_suggestions, setup_gusts  # the measuring stack: not at the app's start
+def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
+    """On the setups and cameras the stages after the sky just wrote; each apart, one fallen does
+    not stop the others."""
+    from . import frame_suggestions, setup_gusts, sqm_measure  # not at the app's start
 
-    try:
-        frame_suggestions.rebuild(conn)
-    except Exception:  # behind the scenes, as the sites' sky
-        log.warning("pipeline nuova: regole fra frame non riscritte", exc_info=True)
-    try:
-        setup_gusts.rebuild(conn)
-    except Exception:  # apart: one fallen rule does not stop the other
-        log.warning("pipeline nuova: raffiche dei setup non riscritte", exc_info=True)
+    works: tuple[tuple[Callable[[], object], str], ...] = (
+        (lambda: sqm_measure.inherit_biases(conn, now), "bias delle grafie nuove non dati"),
+        (lambda: frame_suggestions.rebuild(conn), "regole fra frame non riscritte"),
+        (lambda: setup_gusts.rebuild(conn), "raffiche dei setup non riscritte"),
+    )
+    for work, fallen in works:
+        try:
+            work()
+        except Exception:  # behind the scenes, as the sites' sky
+            log.warning("pipeline nuova: %s", fallen, exc_info=True)

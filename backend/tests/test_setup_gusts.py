@@ -224,5 +224,5 @@ def test_behinds_round_rebuilds_the_gusts_even_when_the_suggestions_fall(conn, m
     _weather(conn, site, GUSTS)
     rig = _rig(conn)
     _hourly(conn, rig, _night(conn, site))
-    behind._rules_between_frames(conn)
+    behind._end_of_round(conn, "2026-01-01T00:00:00Z")
     assert _rows(conn) == {rig: (*_expected(), 15)}

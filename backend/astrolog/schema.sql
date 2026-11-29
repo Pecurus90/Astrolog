@@ -1512,8 +1512,8 @@ CREATE TABLE pipeline_sqm (
   CHECK (sqm IS NULL OR colour = 0 OR bias_adu IS NOT NULL)
 ) STRICT;
 
--- DICHIARATO. Bias della camera in ADU per lo SQM, per camera e offset (ADR 0021), come scritti
--- nella scheda; offset NULL: i file non lo scrivono.
+-- DICHIARATO. Bias in ADU per lo SQM per grafia e offset della scheda (ADR 0021), offset NULL non
+-- scritto; una grafia nuova lo eredita dalle sorelle concordi (`sqm_measure.inherit_biases`).
 CREATE TABLE pipeline_camera_bias (
   camera   TEXT NOT NULL CHECK (camera <> ''),
   offset   INTEGER CHECK (offset >= 0),

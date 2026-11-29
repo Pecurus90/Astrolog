@@ -45,6 +45,31 @@ BIASES = (
     ") GROUP BY camera, offset ORDER BY camera, offset"
 )
 
+_FORGET_BIAS = "DELETE FROM pipeline_camera_bias WHERE camera = ? AND offset IS ?"
+_WRITE_BIAS = "INSERT INTO pipeline_camera_bias (camera, offset, bias_adu) VALUES (?, ?, ?)"
+_BIASED_SHOTS = (
+    "SELECT q.frame_id, q.zero_point_mag, q.sky_adu, q.colour, k.airmass, s.cd1_2, s.cd2_2"
+    " FROM pipeline_sqm AS q JOIN pipeline_sky AS k ON k.frame_id = q.frame_id"
+    " JOIN pipeline_solutions AS s ON s.frame_id = q.frame_id"
+    " JOIN pipeline_cards AS c ON c.file_id = q.file_id"
+    " WHERE q.outcome = 'measured' AND c.camera = ? AND c.offset IS ?"
+)
+_REWRITE_SQM = "UPDATE pipeline_sqm SET bias_adu = ?, sqm = ? WHERE frame_id = ?"
+# Spellings without a bias whose siblings (same camera of the page, same offset) have one bias
+_HEIRS = """
+SELECT o.camera, o.offset, MIN(b.bias_adu)
+FROM camera_offsets AS o
+JOIN camera_offsets AS s
+  ON s.camera_id = o.camera_id AND s.offset IS o.offset AND s.camera <> o.camera
+JOIN pipeline_camera_bias AS b ON b.camera = s.camera AND b.offset IS s.offset
+WHERE NOT EXISTS (
+  SELECT 1 FROM pipeline_camera_bias AS x WHERE x.camera = o.camera AND x.offset IS o.offset
+)
+GROUP BY o.camera, o.offset
+HAVING MIN(b.bias_adu) = MAX(b.bias_adu)
+ORDER BY o.camera, o.offset
+"""
+
 INSERT = (
     "INSERT INTO pipeline_sqm (frame_id, file_id, outcome, catalogue, zero_point_mag,"
     " calibration_stars, sky_adu, colour, bias_adu, sqm, duration_s, computed_at)"
@@ -93,28 +118,31 @@ def declare_bias(
 ) -> None:
     """The camera's bias at that offset; its shots' sky brightness written again, and the sites'."""
     with transaction(conn):
-        conn.execute(
-            "DELETE FROM pipeline_camera_bias WHERE camera = ? AND offset IS ?", (camera, offset)
-        )
-        conn.execute(
-            "INSERT INTO pipeline_camera_bias (camera, offset, bias_adu) VALUES (?, ?, ?)",
-            (camera, offset, bias_adu),
-        )
-        shots = conn.execute(
-            "SELECT q.frame_id, q.zero_point_mag, q.sky_adu, q.colour, k.airmass, s.cd1_2, s.cd2_2"
-            " FROM pipeline_sqm AS q JOIN pipeline_sky AS k ON k.frame_id = q.frame_id"
-            " JOIN pipeline_solutions AS s ON s.frame_id = q.frame_id"
-            " JOIN pipeline_cards AS c ON c.file_id = q.file_id"
-            " WHERE q.outcome = 'measured' AND c.camera = ? AND c.offset IS ?",
-            (camera, offset),
-        ).fetchall()
-        for shot in shots:
-            conn.execute(
-                "UPDATE pipeline_sqm SET bias_adu = ?, sqm = ? WHERE frame_id = ?",
-                (bias_adu, _brightness(shot, bias_adu), shot["frame_id"]),
-            )
+        _set_bias(conn, camera, offset, bias_adu)
         rebuild(conn, now)
     night_measures.rebuild(conn)  # its own transaction: after this one
+
+
+def inherit_biases(conn: sqlite3.Connection, now: str) -> int:
+    """A new spelling of a camera takes the bias its siblings at that offset agree on (drivers
+    rename, the camera stays: ADR 0048); how many did. Siblings that disagree: none, it waits."""
+    with transaction(conn):
+        heirs = conn.execute(_HEIRS).fetchall()
+        for camera, offset, bias_adu in heirs:
+            _set_bias(conn, camera, offset, bias_adu)
+        if heirs:
+            rebuild(conn, now)
+    if heirs:
+        night_measures.rebuild(conn)
+    return len(heirs)
+
+
+def _set_bias(conn: sqlite3.Connection, camera: str, offset: int | None, bias_adu: float) -> None:
+    """Under the caller's transaction."""
+    conn.execute(_FORGET_BIAS, (camera, offset))
+    conn.execute(_WRITE_BIAS, (camera, offset, bias_adu))
+    for shot in conn.execute(_BIASED_SHOTS, (camera, offset)).fetchall():
+        conn.execute(_REWRITE_SQM, (bias_adu, _brightness(shot, bias_adu), shot["frame_id"]))
 
 
 def _measured(
