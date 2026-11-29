@@ -48,14 +48,15 @@ def requeue_waiting(
     invalidate(conn, frames, StageName.GROUP)
 
 
-def requeue_nights_of(conn: sqlite3.Connection, site_id: int) -> None:
-    """The nights the app gave that site: moved, their coordinates may no longer fall there."""
+def requeue_nights_of(conn: sqlite3.Connection, site_id: int, *, new_zone: bool = False) -> None:
+    """The nights the app gave that site: moved, their coordinates may no longer fall there. With
+    a new zone also the declared ones, cut again with it (#16)."""
     frames = [
         r[0]
         for r in conn.execute(
             "SELECT f.id FROM frames f JOIN nights n ON n.id = f.night_id"
-            " WHERE n.site_id = ? AND n.site_source = 'detected'",
-            (site_id,),
+            " WHERE n.site_id = ? AND (n.site_source = 'detected' OR ?)",
+            (site_id, int(new_zone)),
         )
     ]
     invalidate(conn, frames, StageName.GROUP)

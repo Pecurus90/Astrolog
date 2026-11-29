@@ -135,6 +135,22 @@ def test_moving_a_site_puts_its_nights_back_in_the_queue(client_vuoto, offline):
     assert (_stato_di(client_vuoto, frame), _stato_di(client_vuoto, detta)) == ("pending", "done")
 
 
+def test_moving_a_site_to_another_zone_cuts_its_declared_nights_again(client_vuoto, offline):
+    """#16: in un altro fuso anche le notti nate da una risposta si ritagliano."""
+    create(client_vuoto)
+    cima = create(client_vuoto, name="Cima", latitude=46.05, longitude=11.316)
+    with connect(client_vuoto.app.state.db_path) as conn:
+        detta = _in_attesa(
+            conn, None, night=_notte(conn, cima["id"], "2024-05-20", source="declared")
+        )
+    r = client_vuoto.patch(
+        f"/api/v1/sites/{cima['id']}", json={"latitude": 40.71, "longitude": -74.0}
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["timezone"] == "America/New_York"
+    assert _stato_di(client_vuoto, detta) == "pending"
+
+
 def test_the_first_site_frees_the_frames_waiting_for_a_home(client_vuoto, offline):
     """A mani vuote i frame si fermano perche' casa non c'e'; il primo sito diventa casa, e
     ripartono tutte, anche quelle senza coordinate."""

@@ -207,7 +207,8 @@ le tocca
 (`test_moving_home_leaves_the_nights_of_the_other_sites_alone`). Ogni cambio del fuso di casa --
 anche la prima casa, e anche casa tolta -- riscrive la notte che i frame senza coordinate portano da
 quando sono entrati, e le risposte sui frame senza nome che la portano nella chiave (`spine/home_nights.py`,
-il contratto in `domini/spina-scan.md`). Un cambio dei siti rimette in coda i frame fermi perche' il posto non si sapeva, ma solo quelli che quel cambio puo'
+il contratto in `domini/spina-scan.md`), dietro, sul thread della pipeline subito dopo la risposta
+e a ogni suo giro, non dentro la richiesta (#16). Un cambio dei siti rimette in coda i frame fermi perche' il posto non si sapeva, ma solo quelli che quel cambio puo'
 sbloccare: entro 1 km da un sito nuovo, spostato o diventato casa; con una risposta che nomina un
 sito rinominato; fermi perche' casa non c'era. **Rinominare non richiede:** le risposte che nominano
 il sito seguono il nome nuovo, perche' e' un'altra parola e non un altro posto (Marco, 25/10/2026;
@@ -215,8 +216,9 @@ il sito seguono il nome nuovo, perche' e' un'altra parola e non un altro posto (
 fermi perche' casa non c'era, quando nasce; e sempre quelli fermi per un sito
 senza fuso, che sono pochi e che uno spostamento o una cancellazione possono sbloccare anche senza
 coordinate. Gli altri tornerebbero uguali. Spostare un sito rifa' anche le notti che l'app gli aveva
-dato
-(`test_declaring_a_site_puts_the_waiting_frames_back_in_the_queue`,
+dato, e in un altro fuso anche quelle dichiarate, ritagliate col fuso nuovo
+(`test_moving_a_site_to_another_zone_cuts_its_declared_nights_again`,
+`test_declaring_a_site_puts_the_waiting_frames_back_in_the_queue`,
 `test_a_change_that_cannot_help_puts_nothing_back_in_the_queue`,
 `test_renaming_a_site_to_the_name_an_answer_says_puts_those_frames_back`,
 `test_moving_a_site_puts_its_nights_back_in_the_queue`). Una notte che sul nuovo sito esisterebbe gia' (stessa data) **resta dov'e'**:

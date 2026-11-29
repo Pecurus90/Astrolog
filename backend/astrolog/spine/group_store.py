@@ -6,6 +6,7 @@ from collections.abc import Collection
 
 from ..db import idlist
 from ..db.inserted import inserted_id
+from ..site_of import Site
 
 
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
@@ -17,24 +18,25 @@ def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
 
 def night(conn: sqlite3.Connection, site_id: int, night_date: str) -> sqlite3.Row | None:
     return conn.execute(
-        "SELECT id FROM nights WHERE site_id = ? AND night_date = ?", (site_id, night_date)
+        "SELECT id, cut_tz FROM nights WHERE site_id = ? AND night_date = ?", (site_id, night_date)
     ).fetchone()
 
 
 def create_night(
-    conn: sqlite3.Connection,
-    site_id: int,
-    night_date: str,
-    now: str,
-    *,
-    declared: bool = False,
+    conn: sqlite3.Connection, site: Site, night_date: str, now: str, *, declared: bool = False
 ) -> int:
+    """Cut with the site's zone of now, written beside it (`cut_tz`)."""
     return inserted_id(
         conn.execute(
-            "INSERT INTO nights(site_id, night_date, site_source, created_at) VALUES(?, ?, ?, ?)",
-            (site_id, night_date, "declared" if declared else "detected", now),
+            "INSERT INTO nights(site_id, night_date, site_source, cut_tz, created_at)"
+            " VALUES(?, ?, ?, ?, ?)",
+            (site.id, night_date, "declared" if declared else "detected", site.timezone, now),
         )
     )
+
+
+def recut(conn: sqlite3.Connection, night_id: int, cut_tz: str | None) -> None:
+    conn.execute("UPDATE nights SET cut_tz = ? WHERE id = ?", (cut_tz, night_id))
 
 
 def session(
@@ -88,11 +90,12 @@ def drop_empty_sessions(conn: sqlite3.Connection) -> int:
 
 
 def drop_empty_nights(conn: sqlite3.Connection) -> int:
-    """Never a night the user declared: it may stay empty while its frames wait for another stage,
-    and removing it would silently delete an answer."""
+    """A night the user declared stays while empty, its frames may wait for another stage; unless
+    cut with a zone its site no longer has: that cut is wrong, the answer lives in declarations."""
     return conn.execute(
         "DELETE FROM nights"
-        " WHERE site_source != 'declared'"
+        " WHERE (site_source != 'declared' OR (cut_tz IS NOT NULL AND cut_tz IS NOT"
+        " (SELECT s.timezone FROM sites s WHERE s.id = nights.site_id)))"
         " AND id NOT IN (SELECT night_id FROM sessions)"
         " AND id NOT IN (SELECT night_id FROM frames WHERE night_id IS NOT NULL)"
     ).rowcount

@@ -138,13 +138,15 @@ def _with_timezone(site: Site, frame: sqlite3.Row, *, answered: bool) -> _Placed
 
 def _night(conn: sqlite3.Connection, placed: _Placed, now: str, counts: dict[str, int]) -> int:
     """`declared` when the site came from the user's answer, even "I was home": such a night is
-    moved by nobody, neither a home move nor the sweep."""
-    site_id = placed.site.id
+    moved by nobody, neither a home move nor the sweep, unless its site's zone changed (#16)."""
+    site_id, zone = placed.site.id, placed.site.timezone
     row = store.night(conn, site_id, placed.night_date)
     if row is not None:
+        if row["cut_tz"] != zone:
+            store.recut(conn, row["id"], zone)
         return row["id"]
     counts["nights"] += 1
-    return store.create_night(conn, site_id, placed.night_date, now, declared=placed.declared)
+    return store.create_night(conn, placed.site, placed.night_date, now, declared=placed.declared)
 
 
 def _session(

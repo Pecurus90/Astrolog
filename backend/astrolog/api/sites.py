@@ -15,7 +15,7 @@ from ..db import config
 from ..db.inserted import inserted_id
 from ..db.transaction import transaction
 from ..site_of import home_site
-from ..spine import declarations, home_nights, site_requeue
+from ..spine import declarations, site_requeue
 from ..units import SQM_MAX, SQM_MIN, bortle_of
 from ..weather import view
 from . import tonight_sky
@@ -202,7 +202,6 @@ def create_site(
             site_requeue.requeue_waiting(
                 conn, near=[(body.latitude, body.longitude)], homeless=body.is_default or first
             )
-            home_nights.follow_home(conn)
     except sqlite3.IntegrityError as err:
         _name_taken_or_raise(err)
     tonight_sky.follows(conn)
@@ -283,7 +282,7 @@ def edit_site(
                 ),
             )
             if moved:
-                site_requeue.requeue_nights_of(conn, site_id)
+                site_requeue.requeue_nights_of(conn, site_id, new_zone=timezone != old["timezone"])
                 # "Keep" answered that place's measure: the new place proposes its own
                 conn.execute("DELETE FROM site_sky_dismissed WHERE site_id = ?", (site_id,))
             new_name = fields.get("name", old["name"])
@@ -294,7 +293,6 @@ def edit_site(
                 near=[(old["latitude"], old["longitude"]), (latitude, longitude)] if moved else [],
                 names=[old["name"], new_name] if new_name != old["name"] else [],
             )
-            home_nights.follow_home(conn)
     except sqlite3.IntegrityError as err:
         _name_taken_or_raise(err)
     tonight_sky.follows(conn)
@@ -325,7 +323,6 @@ def set_default(
         site_requeue.requeue_waiting(
             conn, near=[(row["latitude"], row["longitude"])], homeless=no_home
         )
-        home_nights.follow_home(conn)
     tonight_sky.follows(conn)
     sky_follows(request)
     return _out(_row(conn, site_id))
@@ -345,7 +342,6 @@ def delete_site(
     with transaction(conn):
         conn.execute("DELETE FROM sites WHERE id = ?", (site_id,))
         site_requeue.requeue_waiting(conn)
-        home_nights.follow_home(conn)
     tonight_sky.follows(conn)
     sky_follows(request)
     return SiteDeleted(site_id=site_id, deleted=True)

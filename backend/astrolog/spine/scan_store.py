@@ -183,9 +183,3 @@ def blank_judgement(conn: sqlite3.Connection, row_id: int) -> None:
     reason, as the receipt always said."""
     with transaction(conn):
         conn.execute(_BLANK, (row_id,))
-
-
-def home_timezone(conn: sqlite3.Connection) -> str | None:
-    """The night zone of a frame that does not say where it was taken."""
-    row = conn.execute("SELECT timezone FROM sites WHERE is_default = 1").fetchone()
-    return None if row is None else row["timezone"]

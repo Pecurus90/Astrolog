@@ -690,6 +690,8 @@ CREATE TABLE nights (
   site_id     INTEGER NOT NULL REFERENCES sites (id),
   night_date  TEXT NOT NULL,                       -- YYYY-MM-DD nel fuso del sito
   site_source TEXT NOT NULL DEFAULT 'detected' CHECK (site_source IN ('detected', 'declared')),
+  -- il fuso col quale `group` l'ha tagliata: diverso da quello del sito, la dichiarata vuota cade
+  cut_tz      TEXT,
   created_at  TEXT NOT NULL,
   UNIQUE (site_id, night_date)
 ) STRICT;

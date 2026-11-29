@@ -1,6 +1,7 @@
 """The work lives in the worker, not in the request; the scan itself is the new pipeline's, on
 Behind's thread (`scan_door`), and a root a scan holds refuses a second one (`Behind.scanning`)."""
 
+import logging
 import sqlite3
 import threading
 from collections.abc import Container, Iterable, Sequence
@@ -15,7 +16,7 @@ from ..db.paths import cache_dir
 from ..pipeline.behind import Behind
 from ..pipeline.changes import open_receipt
 from ..solver import solver_path
-from ..spine import backup, night_moons
+from ..spine import backup, home_nights, night_moons
 from ..spine.run import ORDER, Reading, ScanWork, after_the_sky, queue, queue_folders
 from ..spine.scan_store import (
     FolderNotFoundError,
@@ -33,6 +34,7 @@ from .paths import root_readable
 from .scan_door import scan_events
 
 router = APIRouter(prefix="/api/v1", tags=["scan"])
+log = logging.getLogger(__name__)
 
 
 def scan_work(state: State) -> ScanWork:
@@ -129,7 +131,20 @@ def behind(db_path: str | Path, worker: Worker) -> Behind:
         if not worker.is_running():
             after_the_sky(conn, stop)
 
-    return Behind(db_path, cache_dir() / "astap", solver_path, night_moons.refresh, after)
+    return Behind(db_path, cache_dir() / "astap", solver_path, _follow_sites, after)
+
+
+def _follow_sites(conn: sqlite3.Connection) -> None:
+    """After a sky of the sites: home's zone first, out of the request (#16), then the Moon of the
+    nights. A no-op when home did not change; if it falls, only its writes go, the Moon runs."""
+    conn.execute("SAVEPOINT follow_home")
+    try:
+        home_nights.follow_home(conn)
+    except Exception:
+        conn.execute("ROLLBACK TO follow_home")
+        log.warning("notti: il fuso di casa non seguito", exc_info=True)
+    conn.execute("RELEASE follow_home")
+    night_moons.refresh(conn)
 
 
 def sky_follows(request: Request) -> None:

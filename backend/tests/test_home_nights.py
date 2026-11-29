@@ -65,10 +65,17 @@ def pagina(db_path, tmp_path, offline):
 def _casa(client, **body):
     r = client.post("/api/v1/sites", json={**TOKYO, **body})
     assert r.status_code == 201, r.text
+    _segue(client)
     return r.json()
 
 
+def _segue(client) -> None:
+    """Casa la seguono i frame dietro, sul thread di Behind, non dentro la richiesta (#16)."""
+    client.app.state.behind.join(10.0)
+
+
 def _notte(client, nome):
+    _segue(client)
     with db(client) as conn:
         riga = frame_by_file(conn, f"{nome}.fits")
     return riga["local_night"], riga["local_tz"]
@@ -110,6 +117,43 @@ def test_a_file_touched_after_it_entered_keeps_the_instant_of_its_night(pagina, 
     assert _notte(pagina, "e") == ("2026-03-13", None)
     _casa(pagina)
     assert _notte(pagina, "e") == ("2026-03-14", "Asia/Tokyo")
+
+
+def test_home_is_followed_behind_not_inside_the_request(pagina, monkeypatch):
+    """#16: i frame che cambiano data crescono con l'archivio; la richiesta non li aspetta."""
+    import threading
+
+    from astrolog.spine import home_nights
+
+    seen: list[str] = []
+    real = home_nights.follow_home
+    monkeypatch.setattr(
+        home_nights,
+        "follow_home",
+        lambda conn: (seen.append(threading.current_thread().name), real(conn))[1],
+    )
+    _casa(pagina)
+    assert seen and set(seen) == {"astrolog-pipeline"}  # Behind's thread, only
+    assert _notte(pagina, "b") == ("2026-03-14", "Asia/Tokyo")
+
+
+def test_home_that_falls_leaves_the_moon_of_the_nights(db_path, monkeypatch):
+    from astrolog.api import scan
+    from astrolog.db.connect import connect
+    from astrolog.spine import home_nights, night_moons
+
+    def broken(conn):
+        conn.execute("UPDATE frames SET local_tz = 'X'")
+        raise RuntimeError("rotto")
+
+    moons: list[bool] = []
+    monkeypatch.setattr(home_nights, "follow_home", broken)
+    monkeypatch.setattr(night_moons, "refresh", lambda conn: moons.append(True))
+    with connect(db_path) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        scan._follow_sites(conn)
+        conn.execute("COMMIT")
+    assert moons == [True]
 
 
 def test_moving_home_to_another_timezone_moves_them_again(pagina):

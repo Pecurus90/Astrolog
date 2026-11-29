@@ -9,6 +9,7 @@ from typing import Any
 
 from ..clock import night_date, night_instant
 from ..place import timezone_of_frame
+from ..site_of import home_timezone
 from .rewrite import ACQUISITION_KEYS, rewrite_mark
 
 # frame types the archive holds: calibration frames stay in the pipeline (SQM bias, darks)
@@ -63,8 +64,7 @@ def night_columns(
 def write(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> set[int]:
     """Caller's transaction. Frame without a standing card (every file gone): row kept, its hours
     too. Returns the frames born now."""
-    home = conn.execute("SELECT timezone FROM sites WHERE is_default = 1").fetchone()
-    home_tz = None if home is None else home["timezone"]
+    home_tz = home_timezone(conn)
     born: set[int] = set()
     for frame_id in sorted(set(frame_ids)):
         card = conn.execute(_CARD, (frame_id,)).fetchone()

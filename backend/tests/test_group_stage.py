@@ -12,7 +12,7 @@ import pytest
 from astrolog import place
 from astrolog.place import coordinates_key
 from astrolog.spine import declarations as decl
-from astrolog.spine import group
+from astrolog.spine import group, site_requeue
 from astrolog.spine.stages import invalidate
 from group_bench import (
     ARIZONA,
@@ -405,6 +405,39 @@ def test_a_night_the_user_declared_survives_an_empty_pass(archivio):
     corri(archivio)
     rimaste = archivio.execute("SELECT site_source FROM nights").fetchall()
     assert [r["site_source"] for r in rimaste] == ["declared"]
+
+
+def _declared_at_shelter(archivio, quando):
+    """Un frame a VICINO, la risposta "Rifugio" per quelle coordinate: notte dichiarata."""
+    luogo(archivio, ROMA)
+    rifugio = luogo(archivio, ("Rifugio", VICINO[0] + 0.04, VICINO[1], "Europe/Rome"), casa=False)
+    decl.declare_coordinates(archivio, coordinates_key(*VICINO), "Rifugio")
+    f = posa(archivio, quando=quando, coord=VICINO)
+    corri(archivio)
+    return rifugio, f
+
+
+def test_moving_a_site_cuts_its_declared_nights_with_the_new_zone(archivio):
+    """#16: spostato il sito in un altro fuso, la notte dichiarata si ritaglia col fuso nuovo, e
+    la notte tagliata col fuso vecchio, rimasta vuota, se ne va."""
+    rifugio, f = _declared_at_shelter(archivio, "2024-05-18T11:00:00Z")  # Roma 13:00
+    assert notte_di(archivio, f)["night_date"] == "2024-05-18"
+    archivio.execute(
+        "UPDATE sites SET timezone = 'America/New_York' WHERE id = ?", (rifugio,)
+    )  # New York 07:00
+    site_requeue.requeue_nights_of(archivio, rifugio, new_zone=True)
+    corri(archivio)
+    notte = notte_di(archivio, f)
+    assert (notte["night_date"], notte["site_source"]) == ("2024-05-17", "declared")
+    assert [r[0] for r in archivio.execute("SELECT night_date FROM nights")] == ["2024-05-17"]
+
+
+def test_a_declared_night_cut_again_in_the_same_zone_stays(archivio):
+    rifugio, f = _declared_at_shelter(archivio, "2024-05-18T11:00:00Z")
+    before = notte_di(archivio, f)["id"]
+    site_requeue.requeue_nights_of(archivio, rifugio, new_zone=True)
+    corri(archivio)
+    assert notte_di(archivio, f)["id"] == before
 
 
 def test_a_night_left_without_sessions_disappears(archivio):

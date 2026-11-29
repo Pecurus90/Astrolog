@@ -51,7 +51,10 @@ si riusano, e una risposta scritta su un id finirebbe addosso a un altro sito in
 quel sito cambia nome la risposta lo segue (`domini/sito.md`); se sparisce, la risposta non
 aggancia piu' e l'app torna a chiedere -- che e' la direzione sicura. La notte che ne nasce e' **`declared`** -- anche quando la risposta e'
 "ero a casa", perche' cio' che conta e' che l'abbia detto l'utente -- e da li' in poi non la
-sposta piu' nessuno: ne' il trasloco di casa, ne' la spazzata.
+sposta piu' nessuno: ne' il trasloco di casa, ne' la spazzata. Tranne il suo sito spostato in un
+altro fuso (#16): i suoi frame si ritagliano col fuso nuovo, e la notte tagliata col vecchio
+(`nights.cut_tz`), rimasta vuota, la spazzata la toglie; la risposta resta in `declarations`
+(`test_moving_a_site_cuts_its_declared_nights_with_the_new_zone`).
 
 **Un gruppo a cui si e' gia' risposto resta in pagina**, con la risposta accanto: un clic
 sbagliato attribuisce centinaia di frame, e rispondere di nuovo li sposta tutti. E' la stessa
@@ -75,7 +78,8 @@ arriverebbe mai a zero e il pulsante Avvia partirebbe a vuoto a ogni clic.
 
 **Si tocca solo cio' che e' in coda per questo stadio** -- a un frame rimesso in coda la
 sessione vecchia si stacca all'inizio della corsa -- e rifarla non ri-chiave niente:
-una notte il cui sito hai dichiarato tu non si sposta **mai** da sola, e cambiare il sito di
+una notte il cui sito hai dichiarato tu non si sposta **mai** da sola (si ritaglia solo se il suo
+sito cambia fuso), e cambiare il sito di
 casa adotta le notti attribuite in automatico e nessun'altra. Unire due grafie di un pezzo in Da
 confermare rimette in coda anche `group`, o le sessioni resterebbero appese al setup sparito.
 

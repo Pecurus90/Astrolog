@@ -66,6 +66,12 @@ def home_site(conn: sqlite3.Connection) -> Site | None:
     return _site(conn.execute(_SITE + " WHERE is_default = 1").fetchone())
 
 
+def home_timezone(conn: sqlite3.Connection) -> str | None:
+    """The night zone of a frame that does not say where it was taken."""
+    row = conn.execute("SELECT timezone FROM sites WHERE is_default = 1").fetchone()
+    return None if row is None else row["timezone"]
+
+
 def home_tonight(conn: sqlite3.Connection) -> dt.date:
     """Tonight's date at home, noon to noon: at two in the morning it is still last night. Without
     a home or its zone, today in UTC: the archive does not depend on the site."""

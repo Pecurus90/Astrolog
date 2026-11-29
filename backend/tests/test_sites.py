@@ -102,18 +102,18 @@ def test_two_sites_cannot_share_a_name(client_vuoto, offline):
 def test_another_broken_rule_is_not_called_a_taken_name(client_vuoto, offline, monkeypatch):
     """Solo il nome gia' usato e' un 409 `site_name_taken`: un altro vincolo violato dentro la
     stessa scrittura e' un guasto, e non si traveste da nome doppio."""
-    from astrolog.spine import home_nights
+    from astrolog.spine import site_requeue
 
-    def rotto(conn):
+    def rotto(conn, **_):
         raise sqlite3.IntegrityError("FOREIGN KEY constraint failed")
 
     with monkeypatch.context() as m:
-        m.setattr(home_nights, "follow_home", rotto)
+        m.setattr(site_requeue, "requeue_waiting", rotto)
         with pytest.raises(sqlite3.IntegrityError, match="FOREIGN KEY"):
             client_vuoto.post("/api/v1/sites", json=ASIAGO)
     sito = create(client_vuoto)
     with monkeypatch.context() as m:
-        m.setattr(home_nights, "follow_home", rotto)
+        m.setattr(site_requeue, "requeue_waiting", rotto)
         with pytest.raises(sqlite3.IntegrityError, match="FOREIGN KEY"):
             client_vuoto.patch(f"/api/v1/sites/{sito['id']}", json={"name": "Altro"})
 

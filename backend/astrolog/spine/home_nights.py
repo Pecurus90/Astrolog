@@ -6,8 +6,8 @@ import sqlite3
 
 from ..clock import NIGHT_SQL, night_date
 from ..place import timezone_of_frame
+from ..site_of import home_timezone
 from . import unnamed
-from .scan_store import home_timezone
 from .stages import StageName, invalidate
 
 _PLACES = "SELECT DISTINCT site_lat, site_lon FROM frames WHERE local_tz IS NOT ?"

@@ -7,8 +7,8 @@ quando non sa da dove hai ripreso.
 
 from astrolog.clock import night_instant, now_iso
 from astrolog.pipeline.frame_row import night_columns
+from astrolog.site_of import home_timezone
 from astrolog.spine import group
-from astrolog.spine.scan_store import home_timezone
 from astrolog.spine.stages import mark_pending, set_status
 from conftest import sky_solved
 
