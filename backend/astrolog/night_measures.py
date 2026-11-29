@@ -1,5 +1,5 @@
-"""A night's measures per object and filter; until step 40 each spine frame takes those of the
-pipeline frame with its id, while a file of it is present (ADR 0045). SQL on both, imports none."""
+"""A night's measures per object and filter: each frame takes those of the pipeline frame with its
+id, while a file of it is present and not broken (ADR 0049). SQL on both, imports none."""
 
 import json
 import sqlite3
@@ -19,33 +19,27 @@ TREND_MIN = 4  # fewer values draw no line [D tavola v76, MisureFrame:226]
 
 _ALIAS = {Table.MEASURES: "m", Table.SKY: "k", Table.SQM: "q"}
 _KEYS = tuple(e.key for e in MEASURES)
-# Every measure of a spine frame `f` through the bridge: the read of a night uses them too.
+# A file of a frame keeps lending its measures while present: unreadable, incomplete, fault are
+# tried again; a broken one keeps its frame (scan.KEEPS_FRAME) and lends none until it changes.
+_LENDS = """EXISTS (SELECT 1 FROM pipeline_files pf WHERE pf.frame_id = f.id
+  AND pf.state = 'present' AND pf.skip_reason IS NOT 'broken')"""
+# Why a frame of `f` will never be measured, or NULL: only broken files present.
+NEVER = """CASE WHEN b.id IS NULL AND EXISTS (SELECT 1 FROM pipeline_files pf
+  WHERE pf.frame_id = f.id AND pf.state = 'present' AND pf.skip_reason = 'broken')
+  THEN 'broken' END"""
+# Every measure of a frame `f`, `b` its pipeline frame while it lends: the night's read uses them.
 VALUES = ", ".join(f"{_ALIAS[e.table]}.{e.key}" for e in MEASURES)
-JOINS = """
-LEFT JOIN night_measure_frames b ON b.frame_id = f.id
-LEFT JOIN pipeline_measures m ON m.frame_id = b.pipeline_frame_id
-LEFT JOIN pipeline_sky k ON k.frame_id = b.pipeline_frame_id
-LEFT JOIN pipeline_sqm q ON q.frame_id = b.pipeline_frame_id"""
-NEVER = ("not_supported", "rewritten", "broken")  # read, no frame, never measured
+JOINS = f"""
+LEFT JOIN pipeline_frames b ON b.id = f.id AND {_LENDS}
+LEFT JOIN pipeline_measures m ON m.frame_id = b.id
+LEFT JOIN pipeline_sky k ON k.frame_id = b.id
+LEFT JOIN pipeline_sqm q ON q.frame_id = b.id"""
 
-# Per spine frame with a present file (same id, step 40.4): its pipeline frame, or why never one.
-# Unreadable, incomplete: tried again, no row. Damaged keeps frame (scan.KEEPS_FRAME), lends none.
-_PAIRS = f"""
-SELECT pf.frame_id,
-       MIN(CASE WHEN pf.skip_reason IS NULL OR pf.skip_reason NOT IN {NEVER}
-           THEN pf.frame_id END) AS pipeline_frame_id,
-       MIN(CASE WHEN pf.skip_reason IN {NEVER} THEN pf.skip_reason END) AS never
-FROM pipeline_files pf
-WHERE pf.state = 'present' AND pf.frame_id IN (SELECT id FROM frames)
-GROUP BY pf.frame_id
-HAVING pipeline_frame_id IS NOT NULL OR never IS NOT NULL
-"""  # noqa: S608 - our constants
-
-# The frames the Nights page counts (spine/counts.py), with their measures if bridged.
+# The frames the Nights page counts (spine/counts.py), with their measures while they lend.
 _FRAMES = f"""
 SELECT f.night_id, f.object_id, f.filter_id, f.mosaic_key, f.panel_id, g.optics_id, g.camera_id,
-       b.skip_reason, b.pipeline_frame_id, m.outcome, c.camera, c.gain, c.exposure_s,
-       c.pier_side, {VALUES}
+       {NEVER} AS skip_reason, b.id AS pipeline_frame_id, m.outcome, c.camera, c.gain,
+       c.exposure_s, c.pier_side, {VALUES}
 FROM frames f{JOINS}
 LEFT JOIN pipeline_cards c ON c.file_id = m.file_id
 LEFT JOIN rigs g ON g.id = f.rig_id
@@ -95,26 +89,23 @@ class _Group:
     sqm_silent: set[Silent | None] = field(default_factory=set)  # measured frames' reasons
 
 
-# A camera's offsets through the bridge (ADR 0045): the bias belongs to the camera as the files
-# write it, so a camera of the page reaches it through its frames' files.
-_OFFSETS = """
+# A camera's offsets (ADR 0048, 0049): the bias belongs to the camera as the files write it, so a
+# camera of the page reaches it through its frames' files.
+_OFFSETS = f"""
 SELECT g.camera_id, c.camera, c.offset, COUNT(DISTINCT f.id) AS frames
 FROM frames f JOIN rigs g ON g.id = f.rig_id
-JOIN night_measure_frames b ON b.frame_id = f.id
-JOIN pipeline_frames pr ON pr.id = b.pipeline_frame_id
+JOIN pipeline_frames pr ON pr.id = f.id AND {_LENDS}
 JOIN pipeline_cards c ON c.file_id = pr.card_file_id
 WHERE g.camera_id IS NOT NULL AND f.copy_of IS NULL AND c.camera IS NOT NULL
   AND c.frame_type = 'light'
 GROUP BY g.camera_id, c.camera, c.offset
-"""
+"""  # noqa: S608 - our constants
 
 
 def rebuild(conn: sqlite3.Connection) -> None:
     """All of it, in one transaction: whoever changes frames, files or nights calls it at its end
     (pipeline/run.py, spine/group.py, a camera's bias). The nights' and the Archive rows'."""
     with transaction(conn):
-        bridge = ("frame_id", "pipeline_frame_id", "skip_reason")
-        replace_rows(conn, "night_measure_frames", bridge, _bridge(conn))
         offsets = ("camera_id", "camera", "offset", "frames")
         replace_rows(conn, "camera_offsets", offsets, conn.execute(_OFFSETS).fetchall())
         nights: dict[GroupKey, _Group] = defaultdict(_Group)
@@ -131,11 +122,6 @@ def rebuild(conn: sqlite3.Connection) -> None:
         ):
             replace_rows(conn, f"{table}s", (*columns, *_STATS), _measure_rows(groups))
             replace_rows(conn, f"{table}_groups", (*columns, *_GROUP_STATS), _group_rows(groups))
-
-
-def _bridge(conn: sqlite3.Connection) -> list[tuple[int, int | None, str | None]]:
-    """Position and pipeline file of one root (one row for both, step 40.3), same path."""
-    return [(f, p, None if p is not None else why) for f, p, why in conn.execute(_PAIRS).fetchall()]
 
 
 def _keys_of(night: int, obj: int | None, flt: int | None) -> Iterator[GroupKey]:

@@ -1618,19 +1618,8 @@ CREATE TABLE site_sky_measures (
   CHECK (first_night <= last_night)
 ) STRICT;
 
--- RICAVATO. Ponte fino al passo 40 (ADR 0045): frame della spina e della nuova, stesso id, con un
--- file presente. Riscritto intero a fine giro della nuova e a fine `group`.
-CREATE TABLE night_measure_frames (
-  frame_id          INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
-  pipeline_frame_id INTEGER REFERENCES pipeline_frames (id) ON DELETE CASCADE,
-  -- la nuova ha letto il file e non lo misurera' mai (programma, riscritto, rotto): non e' attesa
-  skip_reason       TEXT CHECK (skip_reason IN ('not_supported', 'rewritten', 'broken')),
-  CHECK ((pipeline_frame_id IS NULL) = (skip_reason IS NOT NULL))
-) STRICT;
-CREATE INDEX night_measure_frames_pipeline ON night_measure_frames (pipeline_frame_id);
-
--- RICAVATO. Le misure di una notte, per oggetto e filtro (NULL: tutti), contate come la pagina
--- Notti conta i frame (`copy_of IS NULL`). Riscritta intera con `night_measure_frames`.
+-- RICAVATO. Misure di una notte per oggetto e filtro (NULL: tutti), frame contati come Notti;
+-- ognuno presta quelle del suo id finche' ha un file presente non rotto (ADR 0049).
 CREATE TABLE night_measures (
   night_id  INTEGER NOT NULL REFERENCES nights (id) ON DELETE CASCADE,
   object_id INTEGER REFERENCES objects (id) ON DELETE CASCADE,

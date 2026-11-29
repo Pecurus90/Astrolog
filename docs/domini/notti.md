@@ -168,7 +168,7 @@ nel fuso del sito, esiti, conteggi dei criteri -- e il layout non porta logica.
 ## Cosa non fa ancora, e con cosa arrivera'
 
 - **Le misure dei frame** nella notte: scritte e servite (`GET /api/v1/nights/{id}/measures`,
-  ADR 0045, [`misure.md`](misure.md)); a schermo con la finestra "Tutto della notte" (passo 33;
+  ADR 0045 e 0049, [`misure.md`](misure.md)); a schermo con la finestra "Tutto della notte" (passo 33;
   stati e testi in `misure.md`, *I testi a schermo*).
 - **"Tutto della notte"** (↗, il Riepilogo in finestra): col modale, lo stesso per notte,
   oggetto e libreria (passo 33). Fino ad allora il ↗ non c'e'.

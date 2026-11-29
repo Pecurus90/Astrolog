@@ -4,6 +4,7 @@
 passo 40; il ponte cade quando la pipeline nuova sostituisce la vecchia (ADR 0030).
 Superato in parte dal passo 40.4 (fd55a40e): un frame della spina e' il frame della nuova
 (`frames.id` = `pipeline_frames.id`), e il ponte passa per l'id, non piu' per cartella e percorso.
+**Superata da ADR 0049** (29/11/2026, passo 40.9): il ponte e' tolto, i totali restano scritti.
 
 ## Contesto
 

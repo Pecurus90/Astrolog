@@ -157,14 +157,40 @@ def world(conn, tmp_path):
 
 
 def test_a_frame_takes_the_measures_of_its_own_file(conn, world) -> None:
-    spine = world.shot(3.2)
+    world.shot(3.2)
     night_measures.rebuild(conn)
-    bridged = conn.execute("SELECT * FROM night_measure_frames").fetchall()
-    assert [(r["frame_id"], r["pipeline_frame_id"]) for r in bridged] == [
-        (spine, conn.execute("SELECT frame_id FROM pipeline_files").fetchone()[0])
-    ]
     row = _row(conn, world.night)
     assert (row["frames"], row["measured"], row["median"]) == (1, 1, 3.2)
+
+
+def test_no_bridge_is_written_a_frame_is_its_pipeline_frame(conn) -> None:
+    """ADR 0049: since step 40.4 the ids are the same; the bridge table is gone."""
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    assert "night_measure_frames" not in tables
+
+
+def test_a_frame_with_a_good_file_and_a_broken_copy_of_it_is_measured(conn, world) -> None:
+    spine = world.shot(3.2)
+    world.conn.execute(
+        "INSERT INTO pipeline_files (root_id, rel_path, size, mtime_ns, state, seen_scan_id,"
+        " arrived_scan_id, frame_id, skip_reason)"
+        " VALUES (?, 'doppio/f.fits', 1, 1, 'present', ?, ?, ?, 'broken')",
+        (world.root, world.scan, world.scan, spine),
+    )
+    night_measures.rebuild(conn)
+    row = _row(conn, world.night)
+    assert (row["frames"], row["measured"], row["median"]) == (1, 1, 3.2)
+    assert _group(conn, world.night)["pending"] == 0
+
+
+def test_the_series_of_a_night_looks_its_files_up_by_frame(conn, world) -> None:
+    """One read per frame on the index, never every file of the archive (a read does not
+    compute, ADR 0049)."""
+    from astrolog.spine.night_measures_read import _SERIES
+
+    plan = " ".join(r[3] for r in conn.execute(f"EXPLAIN QUERY PLAN {_SERIES}", (world.night,)))
+    assert "MATERIALIZE" not in plan
+    assert "SCAN pf" not in plan and "SCAN pipeline_files" not in plan
 
 
 def test_a_file_gone_from_the_pipeline_gives_no_measures(conn, world) -> None:
@@ -174,7 +200,6 @@ def test_a_file_gone_from_the_pipeline_gives_no_measures(conn, world) -> None:
     ).fetchone()[0]
     world.file(rel, state="gone", measured=3.0)
     night_measures.rebuild(conn)
-    assert conn.execute("SELECT COUNT(*) FROM night_measure_frames").fetchone()[0] == 0
     row = _row(conn, world.night)
     assert (row["frames"], row["measured"], row["median"]) == (1, 0, None)
     assert _group(conn, world.night)["pending"] == 1
@@ -187,13 +212,12 @@ def test_a_file_damaged_after_its_read_keeps_its_frame_and_is_not_waiting(conn, 
     rel = conn.execute(
         "SELECT rel_path FROM pipeline_files WHERE frame_id = ?", (spine,)
     ).fetchone()[0]
-    world.file(rel)
+    world.file(rel, measured=4.0)  # measured before it broke: no longer lent
     conn.execute("UPDATE pipeline_files SET skip_reason = 'broken' WHERE rel_path = ?", (rel,))
     night_measures.rebuild(conn)
-    bridged = conn.execute("SELECT * FROM night_measure_frames").fetchone()
-    assert (bridged["pipeline_frame_id"], bridged["skip_reason"]) == (None, "broken")
     group = _group(conn, world.night)
     assert (group["frames"], group["pending"]) == (1, 0)
+    assert _row(conn, world.night)["measured"] == 0
 
 
 def test_a_file_unreadable_for_now_is_still_waiting(conn, world) -> None:

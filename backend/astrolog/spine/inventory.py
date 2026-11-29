@@ -72,7 +72,7 @@ ORDER BY 1, 2, 3
 
 _MAKERS = "SELECT id, optics_id, camera_id FROM rigs ORDER BY id"
 
-# A camera's offsets as `night_measures.rebuild` wrote them, with the bridge (ADR 0048).
+# A camera's offsets as `night_measures.rebuild` wrote them (ADR 0048, 0049).
 _OFFSETS = """
 SELECT camera_id, camera, offset, frames FROM camera_offsets
 ORDER BY camera_id, camera, offset

@@ -1,4 +1,4 @@
-"""A night's measures for its window (`docs/domini/misure.md`, ADR 0045)."""
+"""A night's measures for its window (`docs/domini/misure.md`, ADR 0049)."""
 
 import sqlite3
 

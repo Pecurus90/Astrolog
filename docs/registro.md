@@ -1023,3 +1023,4 @@ Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T
 | 0046 | Sole, Luna e pianeti con Skyfield sulla DE421 | accettata, 20/11/2026 (Marco, scelta del 20/11 sul passo 6.9, Issue #87). I FITS restano |  |
 | 0047 | La Luna delle notti scritta da chi scrive, con la versione della formula | accettata, 20/11/2026 (Marco, passo 6.16: "dati derivati materializzati con la versione |  |
 | 0048 | Conteggi sull'intero archivio scritti da chi scrive, con un segno di freschezza | accettata, 21/11/2026 (passo 6.19; regola di Marco del 22/9/2026, "una lettura non |  |
+| 0049 | Le misure delle notti per id, il ponte per file tolto | accettata, 29/11/2026 (passo 40.9). Supera ADR 0045, che lo prevedeva: "il ponte e le |  |

@@ -154,8 +154,7 @@ def test_a_measure_carries_its_trend(conn, db_path, world) -> None:
 def _set_measures(conn, spine: int, **values: float | str) -> None:
     sets = ", ".join(f"{k} = ?" for k in values)
     conn.execute(
-        f"UPDATE pipeline_measures SET {sets} WHERE frame_id ="  # noqa: S608 - test keys
-        " (SELECT pipeline_frame_id FROM night_measure_frames WHERE frame_id = ?)",
+        f"UPDATE pipeline_measures SET {sets} WHERE frame_id = ?",  # noqa: S608 - test keys
         (*values.values(), spine),
     )
 
@@ -206,8 +205,8 @@ def test_a_frame_says_which_way_its_stars_stretch(conn, db_path, world) -> None:
     night_measures.rebuild(conn)
     conn.execute(
         "INSERT INTO pipeline_sky (frame_id, solved, angle_pa_deg, angle_axis, computed_at)"
-        " SELECT pipeline_frame_id, 1, 90, 'ra', ? FROM night_measure_frames WHERE frame_id = ?",
-        ("2026-10-13T10:00:00+00:00", spine),
+        " VALUES (?, 1, 90, 'ra', ?)",
+        (spine, "2026-10-13T10:00:00+00:00"),
     )
     conn.commit()
     assert _get(db_path, world.night).json()["series"][0]["angle_axis"] == "ra"
@@ -219,8 +218,8 @@ def test_a_solved_frame_says_where_its_sky_is_brighter(conn, db_path, world) -> 
     night_measures.rebuild(conn)
     conn.execute(
         "INSERT INTO pipeline_sky (frame_id, solved, gradient_pa_deg, gradient_side, computed_at)"
-        " SELECT pipeline_frame_id, 1, 95, 'E', ? FROM night_measure_frames WHERE frame_id = ?",
-        ("2026-10-13T10:00:00+00:00", spine),
+        " VALUES (?, 1, 95, 'E', ?)",
+        (spine, "2026-10-13T10:00:00+00:00"),
     )
     conn.commit()
     assert _get(db_path, world.night).json()["series"][0]["gradient_side"] == "E"
@@ -244,9 +243,7 @@ def test_the_pier_side_written_in_the_header_reaches_frames_and_sets(conn, db_pa
 def _solved(conn, spine: int, *, colour_without_bias: bool = False) -> None:
     """The frame solved; with `colour_without_bias` its sky brightness measured on the 2x2 blocks
     of a camera whose bias is not declared, so it has no value."""
-    pframe = conn.execute(
-        "SELECT pipeline_frame_id FROM night_measure_frames WHERE frame_id = ?", (spine,)
-    ).fetchone()[0]
+    pframe = spine  # the same id since step 40.4 (ADR 0049)
     conn.execute(
         "INSERT INTO pipeline_sky (frame_id, solved, computed_at) VALUES (?, 1, ?)", (pframe, T1)
     )
@@ -297,9 +294,8 @@ def _sky(conn, spine: int, sqm: float) -> None:
     conn.execute(
         "INSERT INTO pipeline_sqm (frame_id, outcome, catalogue, zero_point_mag,"
         " calibration_stars, sky_adu, colour, sqm, computed_at)"
-        " SELECT pipeline_frame_id, 'measured', 'd50', 21.0, 40, 900, 0, ?, ?"
-        " FROM night_measure_frames WHERE frame_id = ?",
-        (sqm, T1, spine),
+        " VALUES (?, 'measured', 'd50', 21.0, 40, 900, 0, ?, ?)",
+        (spine, sqm, T1),
     )
 
 

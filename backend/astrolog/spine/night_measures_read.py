@@ -1,5 +1,5 @@
 """A night's measures as `night_measures.py` wrote them, its objects the groups, and its frames
-one by one through the bridge (ADR 0045); `object_measures_read.py` reads an object's."""
+one by one by id (ADR 0049); `object_measures_read.py` reads an object's."""
 
 import json
 import sqlite3
@@ -8,7 +8,7 @@ from typing import Any
 
 from ..clock import local_iso
 from ..measure_list import MEASURES, Entry
-from ..night_measures import JOINS, VALUES
+from ..night_measures import JOINS, NEVER, VALUES
 from ..units import bortle_of
 from ..vocab.filters import Passband
 from . import filters_used
@@ -19,16 +19,15 @@ _NIGHT = (
     "SELECT s.timezone, s.sky_sqm FROM nights n JOIN sites s ON s.id = n.site_id WHERE n.id = ?"
 )
 
-# The columns of a frame of the series, `f` through the bridge; the caller adds FROM and WHERE.
+# The columns of a frame of the series, `f` with JOINS; the caller adds FROM and WHERE.
 SERIES = f"""
 SELECT f.id, f.object_id, f.night_id, f.filter_id, m.outcome, m.shape, m.tilt_level,
        m.sampling_class, k.angle_axis, k.gradient_side,
-       (SELECT c.start_utc FROM pipeline_frames pr JOIN pipeline_cards c
-         ON c.file_id = pr.card_file_id WHERE pr.id = b.pipeline_frame_id) AS start_utc,
+       (SELECT c.start_utc FROM pipeline_cards c WHERE c.file_id = b.card_file_id) AS start_utc,
        (SELECT c.pier_side FROM pipeline_cards c WHERE c.file_id = m.file_id) AS pier_side,
        {VALUES}"""  # noqa: S608 - our columns
-# Never measured (a program not read, a compressed file): not in the series.
-SERIES_WHERE = """f.copy_of IS NULL AND b.skip_reason IS NULL
+# Never measured (a broken file, a program not read, a compressed file): not in the series.
+SERIES_WHERE = f"""f.copy_of IS NULL AND {NEVER} IS NULL
   AND m.outcome IS NOT 'not_supported' AND m.outcome IS NOT 'fz_unsupported'"""
 SERIES_ORDER = "ORDER BY start_utc IS NULL, start_utc, f.id"
 

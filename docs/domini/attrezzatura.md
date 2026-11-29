@@ -352,8 +352,8 @@ montatura", che apre la scelta sul setup `rig_for_mount` (il piu' usato ancora s
 Il filtro porta `passband`, che da' il colore del disco. Sull'ottica `numbers.focal_ratio` e' il
 rapporto focale nativo (focale su apertura), accanto a Dawes. Il bias di una camera e' uno per
 offset (Marco 14/11/2026: un campo per offset, "Bias (ADU), offset {n}", uno solo senza offset
-diversi): `biases` elenca gli offset che i suoi file scrivono, passando dal ponte dei frame (ADR
-0045), e `PUT /gear/instruments/{id}/biases` lo scrive su ogni grafia dell'header di quella camera
+diversi): `biases` elenca gli offset che i suoi file scrivono, passando dai file dei suoi frame (ADR
+0049), e `PUT /gear/instruments/{id}/biases` lo scrive su ogni grafia dell'header di quella camera
 (404 `offset_not_found`, 409 `worker_busy`). La tendina "Marca" del modulo propone `brands`, le
 marche gia' scritte su pezzi e filtri, una per nome senza badare alle maiuscole.
 
