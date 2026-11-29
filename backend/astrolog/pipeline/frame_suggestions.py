@@ -1,5 +1,5 @@
 """The rules between frames, written at the end of Behind's round (step 40.7): eccentricity against
-the setup, clouds within DSPX's group, one suggestion per frame. Pages read, never recompute."""
+the setup, low signal within DSPX's group, one suggestion per frame. Pages read, never recompute."""
 
 import sqlite3
 from collections import defaultdict
@@ -7,7 +7,12 @@ from collections.abc import Iterable
 from typing import Any, NamedTuple
 
 from ..db.transaction import transaction
-from .setup_rules import cloud_outliers, eccentricity_outliers, elongated_stars, too_many_to_say
+from .setup_rules import (
+    eccentricity_outliers,
+    elongated_stars,
+    low_signal_outliers,
+    too_many_to_say,
+)
 
 # originals of a setup with their measures; a copy is the same sky, it would vote twice
 _FRAMES = """
@@ -44,7 +49,7 @@ def rebuild(conn: sqlite3.Connection) -> None:
         conn.execute("DELETE FROM pipeline_frame_suggestions")
         conn.execute("DELETE FROM pipeline_group_notes")
         suggested = _eccentricity(conn, rows)
-        _clouds(conn, rows, suggested)
+        _low_signal(conn, rows, suggested)
 
 
 def _eccentricity(conn: sqlite3.Connection, rows: Iterable[sqlite3.Row]) -> set[int]:
@@ -66,7 +71,7 @@ def _eccentricity(conn: sqlite3.Connection, rows: Iterable[sqlite3.Row]) -> set[
     return suggested
 
 
-def _clouds(conn: sqlite3.Connection, rows: Iterable[sqlite3.Row], suggested: set[int]) -> None:
+def _low_signal(conn: sqlite3.Connection, rows: Iterable[sqlite3.Row], suggested: set[int]) -> None:
     """By DSPX group; a frame already suggested keeps its first suggestion."""
     groups: dict[_Group, list[sqlite3.Row]] = defaultdict(list)
     for r in rows:
@@ -75,11 +80,13 @@ def _clouds(conn: sqlite3.Connection, rows: Iterable[sqlite3.Row], suggested: se
         )  # fmt: skip
         groups[key].append(r)
     for key, group in groups.items():
-        out = cloud_outliers([r["psf_signal_weight"] for r in group], [r["stars"] for r in group])
+        out = low_signal_outliers(
+            [r["psf_signal_weight"] for r in group], [r["stars"] for r in group]
+        )
         if too_many_to_say(len(out), len(group)):
-            conn.execute(_NOTE, ("clouds_is_the_group", *key))
+            conn.execute(_NOTE, ("low_signal_is_the_group", *key))
             continue
-        _suggest(conn, (group[i]["id"] for i in out), "clouds", suggested)
+        _suggest(conn, (group[i]["id"] for i in out), "low_signal", suggested)
 
 
 def _suggest(

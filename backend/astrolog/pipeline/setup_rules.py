@@ -1,5 +1,5 @@
 """Rules against the setup (ADR 0039, docs/domini/misure.md): eccentricity out on one tail, the
-"elongated stars" warning, clouds in the group, the gust limits from the setup's FWHM. Pure."""
+"elongated stars" warning, low signal in the group, the gust limits from the setup's FWHM. Pure."""
 
 import math
 import statistics
@@ -15,9 +15,9 @@ ELONGATED_ECCENTRICITY = 0.6  # [U ADR 0039: b/a 0.8, forum usage; sqrt(1 - 0.8^
 # adds it three times (FWHM x 2): the seeing rule against the setup floor [P ADR 0039]
 UNCERTAIN_SHARE = 1.0
 UNUSABLE_SHARE = 3.0  # [P ADR 0039]
-# Clouds: a PSF signal weight under half the group's median, or stars well below it (the relative
-# low bound, one tail); an outlier rule that would flag over a third says the group, not accidents.
-CLOUD_WEIGHT_SHARE = 0.5  # [C DSPX manual, pre-processing.html 9.2.4 Clouds; software-ok]
+# Low signal (DSPX's clouds, low sky too): PSF signal weight under half the group median, or stars
+# under the relative low bound; a rule over a third of the group says the group, not accidents.
+LOW_SIGNAL_SHARE = 0.5  # [C DSPX manual, pre-processing.html 9.2.4 Clouds; software-ok]
 GROUP_SHARE = 1 / 3  # [C DSPX manual, pre-processing.html 9.2.4, after the table; software-ok]
 
 
@@ -43,13 +43,13 @@ def elongated_stars(values: Sequence[float]) -> bool | None:
     return statistics.median(values) > ELONGATED_ECCENTRICITY
 
 
-def cloud_outliers(weights: Sequence[float | None], stars: Sequence[int | None]) -> set[int]:
+def low_signal_outliers(weights: Sequence[float | None], stars: Sequence[int | None]) -> set[int]:
     """Indexes of a group's frames with a PSF signal weight under half its median, or with stars
     under its relative low bound; a frame without weight counts by its stars. Empty under 10."""
     if len(weights) < MIN_VALUES:
         return set()
     known = [w for w in weights if w is not None]
-    floor = CLOUD_WEIGHT_SHARE * statistics.median(known) if len(known) >= MIN_VALUES else None
+    floor = LOW_SIGNAL_SHARE * statistics.median(known) if len(known) >= MIN_VALUES else None
     counted = [float(n) for n in stars if n is not None]
     bounds = relative_bounds(counted)
     out = set()

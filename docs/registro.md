@@ -491,7 +491,7 @@ Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T
 |---|---|---|
 | ELONGATED_ECCENTRICITY | `0.6` | U ADR 0039: b/a 0.8, forum usage; sqrt(1 - 0.8^2) = 0.6 |
 | UNUSABLE_SHARE | `3.0` | P ADR 0039 |
-| CLOUD_WEIGHT_SHARE | `0.5` | C DSPX manual, pre-processing.html 9.2.4 Clouds; software-ok |
+| LOW_SIGNAL_SHARE | `0.5` | C DSPX manual, pre-processing.html 9.2.4 Clouds; software-ok |
 | GROUP_SHARE | `1 / 3` | C DSPX manual, pre-processing.html 9.2.4, after the table; software-ok |
 
 ### pipeline/shape.py

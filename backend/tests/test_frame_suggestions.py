@@ -59,7 +59,7 @@ def test_a_bad_night_stands_out_against_the_good_ones(conn):
         _frame(conn, rig, n, night="2024-05-18", ecc=0.42 + n / 100, weight=3.0) for n in range(5)
     ]
     frame_suggestions.rebuild(conn)
-    assert _suggestions(conn) == dict.fromkeys(veiled, "clouds")
+    assert _suggestions(conn) == dict.fromkeys(veiled, "low_signal")
 
 
 def test_a_frame_gets_one_suggestion_the_first_one(conn):
@@ -79,7 +79,7 @@ def test_over_a_third_suggested_is_the_group_and_nobody_is(conn):
         _frame(conn, rig, n, ecc=0.45, weight=1.0)  # five of twelve under half the median
     frame_suggestions.rebuild(conn)
     assert _suggestions(conn) == {}
-    assert ("clouds_is_the_group", rig) in _notes(conn)
+    assert ("low_signal_is_the_group", rig) in _notes(conn)
 
 
 def test_a_copy_does_not_vote_and_a_setup_of_long_stars_is_said(conn):

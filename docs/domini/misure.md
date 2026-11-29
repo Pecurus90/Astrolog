@@ -380,11 +380,11 @@ gruppo; solo originali light con un setup; nessuna pagina le legge ancora. Nessu
   zero; fonti accanto ai numeri in `robust.py` (Rousseeuw e Croux 1993, robustbase 0.99-7).
 - **Eccentricita'** sul setup, tutte le notti: fuori sopra mediana + 2,5 Qn, una coda; avviso
   "stelle allungate" se la mediana supera 0,6 (b/a 0,8).
-- **Nuvole** (manuale di DSPX, `pre-processing.html` 9.2.4, metodo e mai codice): peso del
-  segnale PSF sotto meta' della mediana del gruppo, o stelle sotto la soglia relativa bassa.
-  Gruppo DSPX: setup, filtro, posa, guadagno, offset, binning, **notti unite** (su LBN 576 di
-  Marco prende tutti e 79 i frame che DSPX lascia fuori; per notte nessuno). Sul banco 13 dei 14
-  segnati sono cielo basso, non nuvole (estinzione di Bouguer): la parola a schermo e' di Marco.
+- **Segnale basso** (le "nuvole" del manuale di DSPX, `pre-processing.html` 9.2.4, metodo e mai
+  codice): peso del segnale PSF sotto meta' della mediana del gruppo, o stelle sotto la soglia
+  relativa bassa. Gruppo DSPX: setup, filtro, posa, guadagno, offset, binning, **notti unite** (su
+  LBN 576 di Marco prende tutti e 79 i frame che DSPX lascia fuori; per notte nessuno). Sul banco
+  13 dei 14 sono cielo basso, non nuvole (Bouguer): a schermo "segnale basso" (Marco, 29/11/2026).
   Oltre un terzo del gruppo (stesso manuale) la regola tace e lo dice nella nota.
 - **Raffiche per setup**: FWHM² = calma² + c v⁴ per ora di meteo, Theil-Sen (ADR 0039).
 

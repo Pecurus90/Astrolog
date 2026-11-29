@@ -1406,14 +1406,14 @@ CREATE TABLE pipeline_measures (
 -- frame: riscritte a fine giro di Behind (`pipeline/frame_suggestions.py`).
 CREATE TABLE pipeline_frame_suggestions (
   frame_id INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
-  rule     TEXT NOT NULL CHECK (rule IN ('eccentricity', 'clouds'))
+  rule     TEXT NOT NULL CHECK (rule IN ('eccentricity', 'low_signal'))
 ) STRICT;
 -- RILEVATO. Cio' che una regola dice del gruppo: stelle allungate nel setup, o una regola che
 -- segnerebbe oltre un terzo e tace (e' il gruppo, non incidenti). Eccentricita': solo il setup.
 CREATE TABLE pipeline_group_notes (
   id          INTEGER PRIMARY KEY,
   rule        TEXT NOT NULL CHECK (rule IN ('elongated_stars', 'eccentricity_is_the_group',
-                'clouds_is_the_group')),
+                'low_signal_is_the_group')),
   rig_id      INTEGER NOT NULL REFERENCES rigs (id) ON DELETE CASCADE,
   filter_id   INTEGER REFERENCES filters (id) ON DELETE CASCADE,
   exposure_ms INTEGER,  -- esposizione al ms: due uguali restano uguali

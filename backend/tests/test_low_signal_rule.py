@@ -1,40 +1,40 @@
 """Nuvole dentro il gruppo e la regola del terzo (passo 40.7, metodo citato dal manuale di DSPX,
 pre-processing.html, tabella 9.2.4 e righe sotto; software-ok: la fonte, mai il codice)."""
 
-from astrolog.pipeline.setup_rules import CLOUD_WEIGHT_SHARE, cloud_outliers, too_many_to_say
+from astrolog.pipeline.setup_rules import LOW_SIGNAL_SHARE, low_signal_outliers, too_many_to_say
 
 
 def _group(weights, stars=None):
     return list(weights), list(stars if stars is not None else [400] * len(weights))
 
 
-def test_a_psf_signal_weight_under_half_the_median_is_clouds():
+def test_a_psf_signal_weight_under_half_the_median_is_low_signal():
     weights, stars = _group([10.0] * 11 + [4.9])
-    assert CLOUD_WEIGHT_SHARE == 0.5
-    assert cloud_outliers(weights, stars) == {11}
+    assert LOW_SIGNAL_SHARE == 0.5
+    assert low_signal_outliers(weights, stars) == {11}
 
 
-def test_half_the_median_exactly_is_not_clouds():
+def test_half_the_median_exactly_is_not_low_signal():
     weights, stars = _group([10.0] * 11 + [5.0])
-    assert cloud_outliers(weights, stars) == set()
+    assert low_signal_outliers(weights, stars) == set()
 
 
-def test_a_frame_without_weight_is_clouds_by_its_few_stars():
+def test_a_frame_without_weight_is_low_signal_by_its_few_stars():
     """Il frame piu' nuvoloso non ha peso (meno di 5 stelle): lo prende l'altra meta', le stelle
     ben sotto la mediana, letta come la soglia relativa del progetto (ADR 0039, una coda)."""
     stars = [400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 3]
     weights = [10.0] * 11 + [None]
-    assert cloud_outliers(weights, stars) == {11}
+    assert low_signal_outliers(weights, stars) == {11}
 
 
-def test_more_stars_than_usual_is_never_clouds():
+def test_more_stars_than_usual_is_never_low_signal():
     stars = [400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 5000]
-    assert cloud_outliers([10.0] * 12, stars) == set()
+    assert low_signal_outliers([10.0] * 12, stars) == set()
 
 
 def test_under_ten_frames_the_rule_is_silent():
     weights, stars = _group([10.0] * 8 + [1.0])
-    assert cloud_outliers(weights, stars) == set()
+    assert low_signal_outliers(weights, stars) == set()
 
 
 def test_more_than_a_third_of_the_group_is_the_group_not_accidents():
