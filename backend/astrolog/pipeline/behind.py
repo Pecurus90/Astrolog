@@ -168,6 +168,7 @@ class Behind:
                 done = event.get("current", done)
             self._followed(conn)  # a sky asked with the folders was taken by this round
             self._after_the_sky(conn, stop)
+            _rules_between_frames(conn)  # on the setups the stages after the sky just wrote
         finally:
             with self._lock:
                 self._round = None
@@ -208,3 +209,12 @@ class Behind:
                 self._follow(conn)
         except Exception:  # behind the scenes, as the sites' sky
             log.warning("pipeline nuova: cio' che segue i siti non riscritto", exc_info=True)
+
+
+def _rules_between_frames(conn: sqlite3.Connection) -> None:
+    from . import frame_suggestions  # the measuring stack: here, not at the app's start
+
+    try:
+        frame_suggestions.rebuild(conn)
+    except Exception:  # behind the scenes, as the sites' sky
+        log.warning("pipeline nuova: regole fra frame non riscritte", exc_info=True)

@@ -372,27 +372,27 @@ dell'oggetto no. Un frame non misurabile (altro programma, riscritto, rotto, `.f
 
 ## Le regole fra frame (ADR 0039)
 
-Scritte come funzioni pure con i loro test (passo 26); le collega alla pipeline il passo 40, che
-porta setup e oggetti. Nessuna misura del frame cambia: il rumore del frame e' l'MRS (sopra),
-una scala su milioni di pixel, come il SubframeSelector la confronta.
+Dal passo 40.7 le scrive la pipeline a fine giro di Behind (`pipeline/frame_suggestions.py`):
+un suggerimento di scarto per frame al massimo (prima eccentricita', poi nuvole), una nota per
+gruppo; solo originali light con un setup; nessuna pagina le legge ancora. Nessuna misura cambia.
 
-- **Soglia relativa**: mediana ± 2,5 Qn (`robust.relative_bounds`), sotto 10 valori tace; tace
-  anche a Qn zero (valori ripetuti). Qn di Rousseeuw e Croux 1993, costante 2,21914 e fattori di
-  piccolo campione di robustbase 0.99-7; fonti e scelte accanto ai numeri in `robust.py`.
-- **Eccentricita' rispetto al setup** (`pipeline/setup_rules.py`): fuori solo sopra mediana +
-  2,5 Qn, una coda (stelle piu' tonde non sono uno scarto); avviso "stelle allungate" se la
-  mediana del setup supera 0,6 (b/a 0,8), sotto 10 frame non si dice.
-- **Raffiche per setup**: FWHM² = calma² + c v⁴ (ADR 0039) su un punto per ora di meteo (la
-  raffica e' oraria), fit di Theil-Sen; incerto a FWHM × √2, niente a FWHM doppia; senza dati
-  sufficienti resta il 25 km/h (`domini/meteo.md`, ADR 0039).
+- **Soglia relativa**: mediana ± 2,5 Qn (`robust.relative_bounds`), tace sotto 10 valori e a Qn
+  zero; fonti accanto ai numeri in `robust.py` (Rousseeuw e Croux 1993, robustbase 0.99-7).
+- **Eccentricita'** sul setup, tutte le notti: fuori sopra mediana + 2,5 Qn, una coda; avviso
+  "stelle allungate" se la mediana supera 0,6 (b/a 0,8).
+- **Nuvole** (manuale di DSPX, `pre-processing.html` 9.2.4, metodo e mai codice): peso del
+  segnale PSF sotto meta' della mediana del gruppo, o stelle sotto la soglia relativa bassa.
+  Gruppo DSPX: setup, filtro, posa, guadagno, offset, binning, **notti unite** (su LBN 576 di
+  Marco prende tutti e 79 i frame che DSPX lascia fuori; per notte nessuno). Sul banco 13 dei 14
+  segnati sono cielo basso, non nuvole (estinzione di Bouguer): la parola a schermo e' di Marco.
+  Oltre un terzo del gruppo (stesso manuale) la regola tace e lo dice nella nota.
+- **Raffiche per setup**: FWHM² = calma² + c v⁴ per ora di meteo, Theil-Sen (ADR 0039).
 
 ## Cosa non fa ancora, e con cosa arrivera'
 
-- **Bias (ADU) a schermo**: col porting di Attrezzatura (fase 5) e il setup della pipeline
-  (passo 40); oggi si dichiara solo da codice (`declare_bias`).
-- **Le regole fra frame collegate**: al passo 40 (setup, oggetti) e 40.1 (zona di selezione,
-  con "al limite" a 1 Qn), coi giudizi di gruppo o setup (FWHM col limite del setup, fuoco, SNR,
-  HFD, eccentricita', oggetto basso, SQM e Bortle) e i criteri della Selezione. Oggetto basso: `pipeline/frame_rules.py`, puro (Bortle: `domini/sito.md`).
+- **Bias (ADU) a schermo**: col porting di Attrezzatura (fase 5); oggi solo da `declare_bias`.
+- **Le regole fra frame lette**: al 40.8-40.9 e 40.1 (selezione, "al limite" a 1 Qn), coi
+  giudizi di gruppo (FWHM col limite del setup, fuoco, SNR, HFD, oggetto basso, SQM e Bortle).
 - **A schermo**: col porting delle pagine (fase 5). Le tavole di Design (`handoff/design/`,
   26/10/2026) chiedono le stesse misure; quattro scarti vanno al censimento (passo 24.1):
   eccentricita' a soglie fisse 0,45/0,71 (ADR 0039 le ha tolte), soglia relativa con la MAD

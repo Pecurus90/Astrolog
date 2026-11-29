@@ -1402,6 +1402,29 @@ CREATE TABLE pipeline_measures (
     ladder_801_dex, ladder_1601_dex, ladder_3201_dex, ladder_6401_dex) IS NULL OR stars >= 50)
 ) STRICT;
 
+-- RILEVATO. Le regole fra frame (misure.md, ADR 0039, manuale di DSPX), un suggerimento per
+-- frame: riscritte a fine giro di Behind (`pipeline/frame_suggestions.py`).
+CREATE TABLE pipeline_frame_suggestions (
+  frame_id INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
+  rule     TEXT NOT NULL CHECK (rule IN ('eccentricity', 'clouds'))
+) STRICT;
+-- RILEVATO. Cio' che una regola dice del gruppo: stelle allungate nel setup, o una regola che
+-- segnerebbe oltre un terzo e tace (e' il gruppo, non incidenti). Eccentricita': solo il setup.
+CREATE TABLE pipeline_group_notes (
+  id          INTEGER PRIMARY KEY,
+  rule        TEXT NOT NULL CHECK (rule IN ('elongated_stars', 'eccentricity_is_the_group',
+                'clouds_is_the_group')),
+  rig_id      INTEGER NOT NULL REFERENCES rigs (id) ON DELETE CASCADE,
+  filter_id   INTEGER REFERENCES filters (id) ON DELETE CASCADE,
+  exposure_ms INTEGER,  -- esposizione al ms: due uguali restano uguali
+  gain        REAL,
+  "offset"    REAL,
+  binning     INTEGER
+) STRICT;
+CREATE UNIQUE INDEX pipeline_group_notes_key ON pipeline_group_notes (rule, rig_id,
+  ifnull(filter_id, 'none'), ifnull(exposure_ms, 'none'), ifnull(gain, 'none'),
+  ifnull("offset", 'none'), ifnull(binning, 'none'));  -- un testo: nessun numero lo imita
+
 -- RILEVATO. Misure col cielo (pipeline/sky_measure.py, docs/domini/misure.md): una riga per frame
 -- leggibile, riscritta all'arrivo della soluzione; sito e ora dalla scheda del file misurato.
 CREATE TABLE pipeline_sky (
