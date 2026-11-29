@@ -4,11 +4,13 @@ and nobody recomputes them. The product rule lives in `docs/domini/mosaico.md`."
 import json
 import sqlite3
 from collections.abc import Iterable
-from typing import Any
+from dataclasses import dataclass, field
+from typing import Any, NamedTuple
 
 from ..db.inserted import inserted_id
-from . import archive_criteria, mosaic_describe, mosaic_proposals, mosaic_weight, object_answer
+from . import archive_criteria, mosaic_describe, mosaic_proposals, mosaic_split, object_answer
 from . import declarations as decl
+from . import mosaic_weight as weight
 from .identify_geometry import frame_radius_deg, frame_shape
 from .mosaic_geometry import Relation, overlap, same_pointing
 
@@ -16,14 +18,15 @@ _SKY = ("ra_deg", "dec_deg", "width_deg", "height_deg", "rotation_deg")
 
 # In shooting order. Copies are not another frame.
 _FRAMES = f"""
-SELECT f.id, s.fingerprint, f.rig_id, f.panel_id, {", ".join("w." + c for c in _SKY)}
+SELECT f.id, s.fingerprint, f.rig_id, f.panel_id, f.exposure_s, {", ".join("w." + c for c in _SKY)}
 FROM frames f JOIN frame_sky w ON w.frame_id = f.id JOIN pipeline_frames s ON s.id = f.id
 WHERE f.id IN (SELECT value FROM json_each(?)) AND f.copy_of IS NULL
 ORDER BY f.date_obs IS NULL, f.date_obs, f.id
 """  # noqa: S608 - constant fragments
 
+_PANEL_COLUMNS = f"id, rig_id, mosaic_id, counts_in_mosaic, radius_deg, {', '.join(_SKY)}"
 _BAND = f"""
-SELECT id, mosaic_id, {", ".join(_SKY)} FROM panels
+SELECT {_PANEL_COLUMNS} FROM panels
 WHERE rig_id IS ? AND dec_deg BETWEEN ? AND ?
 ORDER BY id
 """  # noqa: S608 - constant fragments
@@ -33,39 +36,56 @@ _NEW_PANEL = (
 )
 
 
+@dataclass(slots=True)
+class Changes:
+    """What a run did to the links: panels that took another rig, and where each panel stood
+    before a merge moved it (None: born in the run), so a split gives the answer back."""
+
+    moved: set[int] = field(default_factory=set)
+    origin: dict[int, int | None] = field(default_factory=dict)
+
+
 def place(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> None:
     """A panel is measured on the frame that opened it: without a fixed anchor, a chain of steps
     under the threshold would walk across the sky."""
     widest: dict[int | None, float] = {}
     panels: set[int] = set()
+    changes = Changes()
     for frame in map(dict, conn.execute(_FRAMES, (json.dumps(list(frame_ids)),)).fetchall()):
         if frame["panel_id"] is not None:
             panels.add(frame["panel_id"])  # the one it leaves too: its mosaic is reweighed
-            if _stays(conn, frame):
+            if _stays(conn, frame, changes):
                 continue
         if frame_shape(frame) is None or frame_radius_deg(frame) is None:
             continue  # without a sky, or the field's size, what it frames is unknown
         band = _band(conn, frame, widest)
         panel = next((p for p in band if same_pointing(p, frame)), None)
-        panel_id = panel["id"] if panel else _open(conn, frame, band, widest)
+        panel_id = panel["id"] if panel else _open(conn, frame, band, widest, changes)
         conn.execute("UPDATE frames SET panel_id = ? WHERE id = ?", (panel_id, frame["id"]))
         panels.add(panel_id)
-    settle(conn, _mosaics_of(conn, panels))
+    settle(conn, _mosaics_of(conn, panels), changes)
 
 
-def settle(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> None:
-    """Only the mosaics frames reached or left: reweighing them all would cost the whole archive
-    on every run."""
-    _sweep(conn)
-    live = [
-        r[0]
-        for r in conn.execute(
-            "SELECT id FROM mosaics WHERE id IN (SELECT value FROM json_each(?))",
-            (json.dumps(sorted(mosaic_ids)),),
-        )
-    ]
-    mosaic_weight.weigh(conn, live)
-    for mosaic_id in live:
+def settle(
+    conn: sqlite3.Connection, mosaic_ids: Iterable[int], changes: Changes | None = None
+) -> None:
+    """Only the mosaics frames reached or left. Links are looked at again only where a panel left,
+    stopped or started counting (`docs/domini/mosaico.md`), in a fixed order with no loop."""
+    changes = changes or Changes()
+    lost = _sweep(conn)
+    ids = _live(conn, {*mosaic_ids, *lost})
+    for panel_id, mosaic_id in _panels_of(conn, ids):
+        changes.origin.setdefault(panel_id, mosaic_id)
+    first = weight.weigh(conn, ids)
+    ids = _live(conn, {*ids, *_grow(conn, first.up | changes.moved, changes)})
+    second = weight.weigh(conn, ids)
+    # a panel started counting: a non-counting one may be all that binds it to the rest
+    started = _mosaics_of(conn, first.up | second.up)
+    broken = _live(conn, {*lost, *first.down_mosaics, *second.down_mosaics, *started})
+    parts = [p for m in broken for p in mosaic_split.split(conn, m, changes.origin)]
+    ids = _live(conn, {*ids, *parts})
+    weight.weigh(conn, ids)
+    for mosaic_id in ids:
         mosaic_describe.describe(conn, mosaic_id)
         _write_key(conn, mosaic_id)
     conn.execute(
@@ -73,6 +93,23 @@ def settle(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> None:
         " WHERE mosaic_key IS NOT NULL AND mosaic_key NOT IN"
         f" (SELECT m.key FROM mosaics m JOIN ({mosaic_proposals.LIVE}) r ON r.mosaic_id = m.id)"
     )
+
+
+def _live(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> list[int]:
+    return [
+        r[0]
+        for r in conn.execute(
+            "SELECT id FROM mosaics WHERE id IN (SELECT value FROM json_each(?)) ORDER BY id",
+            (json.dumps(sorted(set(mosaic_ids))),),
+        )
+    ]
+
+
+def _panels_of(conn: sqlite3.Connection, mosaic_ids: list[int]) -> list[tuple[int, int]]:
+    return conn.execute(
+        "SELECT id, mosaic_id FROM panels WHERE mosaic_id IN (SELECT value FROM json_each(?))",
+        (json.dumps(mosaic_ids),),
+    ).fetchall()
 
 
 def _mosaics_of(conn: sqlite3.Connection, panel_ids: Iterable[int]) -> set[int]:
@@ -106,7 +143,7 @@ def leave(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> set[int]:
     return left
 
 
-def _stays(conn: sqlite3.Connection, frame: dict[str, Any]) -> bool:
+def _stays(conn: sqlite3.Connection, frame: dict[str, Any], changes: Changes) -> bool:
     """A frame that changed rig stays if its mosaic has an answer, the panel taking the new rig
     once all its frames have it; otherwise it re-places and joins that rig's mosaic there."""
     row = conn.execute(
@@ -117,25 +154,34 @@ def _stays(conn: sqlite3.Connection, frame: dict[str, Any]) -> bool:
     if row["rig_id"] == frame["rig_id"]:
         return True
     if row["key"] is not None and answer_of(conn, row["key"]) is not None:
-        conn.execute(
+        taken = conn.execute(
             "UPDATE panels SET rig_id = ? WHERE id = ? AND NOT EXISTS"
             " (SELECT 1 FROM frames f WHERE f.panel_id = ? AND f.rig_id IS NOT ?)",
             (frame["rig_id"], frame["panel_id"], frame["panel_id"], frame["rig_id"]),
         )
+        if taken.rowcount:
+            changes.moved.add(frame["panel_id"])  # it may now lie on that rig's question
         return True
     leave(conn, [frame["id"]])
     return False
 
 
-def _sweep(conn: sqlite3.Connection) -> None:
-    """An empty panel would still bind its neighbours."""
-    conn.execute(
-        "DELETE FROM panels WHERE NOT EXISTS (SELECT 1 FROM frames f WHERE f.panel_id = panels.id)"
-    )
+def _sweep(conn: sqlite3.Connection) -> set[int]:
+    """An empty panel would still bind its neighbours: the mosaics that lost one are asked again
+    whether they still hold together."""
+    lost = {
+        r[0]
+        for r in conn.execute(
+            "DELETE FROM panels WHERE NOT EXISTS"
+            " (SELECT 1 FROM frames f WHERE f.panel_id = panels.id) RETURNING mosaic_id"
+        ).fetchall()
+        if r[0] is not None
+    }
     conn.execute(
         "DELETE FROM mosaics WHERE NOT EXISTS"
         " (SELECT 1 FROM panels p WHERE p.mosaic_id = mosaics.id)"
     )
+    return lost
 
 
 def write_answer(conn: sqlite3.Connection, key: str, value: str, now: str | None = None) -> None:
@@ -180,24 +226,135 @@ def _open(
     frame: dict[str, Any],
     band: list[dict[str, Any]],
     widest: dict[int | None, float],
+    changes: Changes,
 ) -> int:
     radius = frame_radius_deg(frame) or 0.0
     widest[frame["rig_id"]] = max(widest.get(frame["rig_id"], 0.0), radius)
     panel_id = inserted_id(
         conn.execute(_NEW_PANEL, (frame["rig_id"], *(frame[c] for c in _SKY), radius))
     )
+    changes.origin[panel_id] = None
     touching = [p for p in band if overlap(p, frame) == Relation.PARTIAL]
     if touching:
-        _join(conn, panel_id, frame["fingerprint"], touching)
+        seconds = frame["exposure_s"]
+        work = weight.Work(1, seconds or 0.0, int(seconds is None))
+        _attach(conn, _Opened(panel_id, frame["fingerprint"]), work, touching, changes)
     return panel_id
 
 
-def _join(
-    conn: sqlite3.Connection, panel_id: int, fingerprint: str, touching: list[dict[str, Any]]
+class _Opened(NamedTuple):
+    """A panel, and the fingerprint of the frame that opened it: a new mosaic's last key."""
+
+    id: int
+    fingerprint: str = ""
+
+
+def _attach(
+    conn: sqlite3.Connection,
+    opened: _Opened,
+    work: weight.Work,
+    touching: list[dict[str, Any]],
+    changes: Changes,
 ) -> None:
+    """Binds what it touches only if it, and every panel counting there, would count; else goes
+    alone beside the longest panel it touches: stray frames never join two mosaics."""
+    panel_id = opened.id
+    groups = _groups_around(conn, touching)
+    works = {pid: w for g in groups.values() for pid, w in g.items()} | {panel_id: work}
+    binding = [p for p in touching if _binds(p)]
+    if binding and weight.holds([*groups.values(), {panel_id: work}]):
+        _join(conn, opened, binding, changes)
+        return
+    shares = weight.shares(works)
+
+    def longest(group: tuple[int, int]) -> tuple[float, tuple[int, int]]:
+        # the older one if even: mosaics before free panels, lower id first
+        return max((shares[i] for i in groups[group]), default=0.0), (-group[0], -group[1])
+
+    best = max(groups, key=longest)
+    beside = next(p for p in touching if _group(p) == best)
+    _join(conn, opened, [beside], changes)
+    conn.execute("UPDATE panels SET counts_in_mosaic = 0 WHERE id = ?", (panel_id,))
+
+
+def _binds(panel: dict[str, Any]) -> bool:
+    return panel["mosaic_id"] is None or bool(panel["counts_in_mosaic"])
+
+
+def _group(panel: dict[str, Any]) -> tuple[int, int]:
+    """A touched panel stands in its mosaic, or alone if free."""
+    return (0, panel["mosaic_id"]) if panel["mosaic_id"] is not None else (1, panel["id"])
+
+
+def _groups_around(
+    conn: sqlite3.Connection, touching: list[dict[str, Any]]
+) -> dict[tuple[int, int], dict[int, weight.Work]]:
+    """The work of every panel of the mosaics touched, and of each free panel touched."""
+    mosaics = weight.of_mosaics(conn, {p["mosaic_id"] for p in touching} - {None})
+    free = weight.of_panels(conn, [p["id"] for p in touching if p["mosaic_id"] is None])
+    groups: dict[tuple[int, int], dict[int, weight.Work]] = {}
+    for p in touching:
+        key = _group(p)
+        if key[0] == 0:
+            groups[key] = mosaics.get(key[1], {})
+        else:
+            groups[key] = {p["id"]: free[p["id"]]} if p["id"] in free else {}
+    return groups
+
+
+def _grow(conn: sqlite3.Connection, panel_ids: set[int], changes: Changes) -> set[int]:
+    """A panel that started counting, or took another rig, binds the mosaics of that rig it now
+    touches, if no counting panel stops counting in the union. Returns the mosaics it reached."""
+    reached: set[int] = set()
+    for panel in map(dict, conn.execute(
+        f"SELECT {_PANEL_COLUMNS} FROM panels WHERE id IN (SELECT value FROM json_each(?))"  # noqa: S608
+        " AND mosaic_id IS NOT NULL AND counts_in_mosaic = 1 ORDER BY id",
+        (json.dumps(sorted(panel_ids)),),
+    ).fetchall()):  # fmt: skip
+        reached |= _grow_one(conn, panel, moved=panel["id"] in changes.moved, changes=changes)
+    return reached
+
+
+def _grow_one(
+    conn: sqlite3.Connection, panel: dict[str, Any], *, moved: bool, changes: Changes
+) -> set[int]:
+    own = panel["mosaic_id"]
+    band = [p for p in _band(conn, panel, {}) if p["id"] != panel["id"]]
+    others = [p for p in band if p["mosaic_id"] != own]
+    touching = [p for p in others if _binds(p) and overlap(p, panel) == Relation.PARTIAL]
+    # a twin may already be in its mosaic, brought by the panel moved before it
+    twins = [p for p in band if moved and same_pointing(p, panel)]
+    if not touching and not twins:
+        return set()
+    around = _groups_around(conn, touching + twins)
+    if not weight.holds([weight.of_mosaics(conn, [own]).get(own, {}), *around.values()]):
+        return set()  # it, or a panel it binds through, would stop counting
+    target = _join(conn, _Opened(panel["id"]), touching + twins, changes, own=own)
+    for twin in twins:
+        _absorb(conn, twin["id"], panel["id"], target)
+    return {target}
+
+
+def _absorb(conn: sqlite3.Connection, twin_id: int, panel_id: int, target: int) -> None:
+    """The same framing, now in the same mosaic: one panel, not two."""
+    (mosaic_id,) = conn.execute("SELECT mosaic_id FROM panels WHERE id = ?", (twin_id,)).fetchone()
+    if mosaic_id != target:
+        return  # its mosaic has an answer of its own: two answers never merge
+    conn.execute("UPDATE frames SET panel_id = ? WHERE panel_id = ?", (panel_id, twin_id))
+    conn.execute("DELETE FROM panels WHERE id = ?", (twin_id,))
+
+
+def _join(
+    conn: sqlite3.Connection,
+    opened: _Opened,
+    touching: list[dict[str, Any]],
+    changes: Changes,
+    own: int | None = None,
+) -> int:
     """Into the oldest answered mosaic, or the oldest; it takes only the unanswered others: two
-    user answers never merge silently."""
-    ids = sorted({p["mosaic_id"] for p in touching if p["mosaic_id"] is not None})
+    user answers never merge silently. A panel already in an answered mosaic keeps it."""
+    found: set[int] = {p["mosaic_id"] for p in touching if p["mosaic_id"] is not None}
+    ids = sorted(found if own is None else found | {own})
     keys = dict(
         conn.execute(
             "SELECT id, key FROM mosaics WHERE id IN (SELECT value FROM json_each(?))",
@@ -205,22 +362,26 @@ def _join(
         ).fetchall()
     )
     answered = [i for i in ids if answer_of(conn, keys[i]) is not None]
-    if ids:
+    target: int
+    if own is not None and own in answered:
+        target = own
+    elif ids:
         target = answered[0] if answered else ids[0]
-        merged = [i for i in ids if i != target and i not in answered]
     else:
         # the same frames remaking the same mosaic get the same key back, and its answer
         target = conn.execute(
             "INSERT INTO mosaics(key, ra_deg, dec_deg, proposed) VALUES(?, 0, 0, '')"
             " ON CONFLICT(key) DO UPDATE SET key = excluded.key RETURNING id",
-            (_new_key(conn, touching, fingerprint),),
+            (_new_key(conn, touching, opened.fingerprint),),
         ).fetchone()[0]
-        merged = []
-    for i in merged:
+    for i in (i for i in ids if i != target and i not in answered):
+        for (moved,) in conn.execute("SELECT id FROM panels WHERE mosaic_id = ?", (i,)).fetchall():
+            changes.origin.setdefault(moved, i)
         conn.execute("UPDATE panels SET mosaic_id = ? WHERE mosaic_id = ?", (target, i))
         conn.execute("DELETE FROM mosaics WHERE id = ?", (i,))
-    free = [p["id"] for p in touching if p["mosaic_id"] is None] + [panel_id]
+    free = [p["id"] for p in touching if p["mosaic_id"] is None] + [opened.id]
     conn.executemany("UPDATE panels SET mosaic_id = ? WHERE id = ?", [(target, i) for i in free])
+    return target
 
 
 def _new_key(conn: sqlite3.Connection, panels: list[dict[str, Any]], fingerprint: str) -> str:

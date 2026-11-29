@@ -53,7 +53,9 @@ sono gia' agganciate a chiavi stabili (impronta del frame, grafia dell'header, n
 - Un reset o una reinstallazione non costano piu' le risposte; il file sopravvive a
   `tools/reset_db.py`, che cancella solo il database.
 - Una risposta su un mosaico torna solo se la nuova lettura sceglie lo stesso frame piu' vecchio
-  come chiave (date uguali): rischio dichiarato.
+  come chiave (date uguali): rischio dichiarato. Dopo che un mosaico confermato si e' diviso
+  (passo 40.10, `docs/domini/mosaico.md`), la risposta torna sulla parte che contiene il frame
+  della chiave, e non sempre e' quella che la teneva: anche questo e' un rischio dichiarato.
 - Un'anteprima resta sul posto in cui e' stata messa: segue la rinomina e l'unione dei pezzi e la
   correzione dell'oggetto in Da confermare, ma non due mosaici uniti ne' un oggetto finito tutto
   in un mosaico. Li' la foto resta scritta senza carta, e non si cancella solo perche' la riga

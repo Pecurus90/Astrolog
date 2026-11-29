@@ -31,6 +31,9 @@ Le parole stanno in [`glossario.md`](glossario.md):
 | Un pannello ripreso dopo entra nel mosaico da solo, anche se la corsa si ferma a meta' | `test_poses_that_arrive_later_join_the_mosaic_when_the_spine_groups_them`, `test_a_group_run_stopped_halfway_still_writes_the_mosaic` |
 | Rinominare la camera, unirla a un'altra, o dire con che camera ho ripreso, non mi fa perdere la risposta | `test_renaming_the_camera_keeps_the_mosaic`, `test_merging_the_camera_into_another_keeps_the_mosaic`, `test_saying_the_camera_of_the_poses_keeps_the_mosaic` |
 | Una volta scritto, il mosaico non si ricalcola: un frame nuovo si confronta solo coi pannelli del suo setup nella sua fascia di cielo | `test_placing_again_does_not_redo_the_geometry`, `test_a_new_pose_is_compared_only_with_nearby_panels` |
+| Un mosaico che perde il pannello che univa due parti diventa due mosaici; se l'avevo confermato, la risposta resta alla parte con piu' lavoro e l'altra torna una domanda | `test_a_mosaic_that_loses_its_bridge_is_two_mosaics`, `test_a_confirmed_mosaic_that_splits_keeps_its_answer_on_the_longer_part`, `test_a_part_whose_frames_all_hold_live_keys_gets_a_key_of_its_own` (`backend/tests/test_mosaic_links.py`) |
+| Pochi frame fra due mosaici non li uniscono, e non portano la mia risposta all'altro; ripresi a lungo, il pannello conta e li unisce; un pannello che non conta non lega, in qualunque ordine arrivino i frame | `test_a_few_poses_beside_two_mosaics_do_not_join_them`, `test_an_answer_does_not_pass_to_the_mosaic_a_stray_pose_touches`, `test_a_panel_that_grows_to_count_joins_the_mosaics_it_touches`, `test_a_panel_that_starts_counting_is_not_bound_by_a_bridge_that_does_not` |
+| Unendo due grafie di una camera, il mosaico che avevo confermato si prende la domanda dell'altra grafia sullo stesso cielo; due risposte restano due | `test_merging_into_the_spelling_without_the_answer_takes_its_question`, `test_merging_two_spellings_with_two_answers_keeps_both` |
 
 ## Le decisioni
 
@@ -74,13 +77,30 @@ scrive e resta: un frame si confronta solo coi pannelli del suo setup che potreb
 mai con l'archivio, e un frame gia' piazzato non si confronta piu'. Un pannello che lega dei
 mosaici entra nel piu' vecchio con una risposta -- o nel piu' vecchio, se nessuno ne ha -- e
 quello si prende gli altri senza risposta: due mosaici con una risposta non si fondono mai.
+Scrive `group`, sul thread della scansione; i moduli `mosaic*` leggono solo la scansione nuova
+(`frame_sky`, `pipeline_frames.fingerprint`), e il thread cambia al passo 40.11.
+
+**Il legame si rivede solo dove qualcosa e' cambiato** (Marco, 29/11/2026). Il legame fra pannelli
+gia' scritti si guarda di nuovo, ma solo nel mosaico in cui un pannello e' sparito, ha smesso di
+contare o ha cominciato a contare, e solo fra i pannelli di quel mosaico (`mosaic.settle`, in un
+ordine fisso e senza ripetere il giro). Un pannello nuovo lega i mosaici che tocca solo se ci
+conterebbe, e se nell'unione conta ancora ogni pannello che contava; altrimenti entra, da solo,
+accanto al pannello piu' lungo che tocca. Quando comincia a contare lega, con la stessa condizione:
+una fusione non si disfa nello stesso giro, e una risposta non resta sulla parte piccola. Un mosaico i cui pannelli che contano non si toccano piu' diventa due
+(`spine/mosaic_split.py`): la parte con piu' lavoro proprio tiene chiave e risposta, e ogni altra
+parte e' una domanda nuova, con una chiave a cui nessuno ha mai risposto (Marco, 29/11/2026). Un
+pannello che non conta va con la parte del pannello piu' lungo, e cosi' non lega nessuno. Un
+limite del backup (ADR 0017): se la parte piu' lunga non contiene il frame della chiave, un
+database ricreato rimette la risposta sulla parte che lo contiene. A pari lavoro tiene la chiave
+la parte che ha quel frame, cosi' il caso resta raro.
 
 **La chiave del mosaico non porta la camera.** E' l'impronta di uno dei suoi frame, scelta quando
 nasce e poi ferma, e mai la chiave di un altro mosaico vivo: cosi' due setup non si ritrovano
 nello stesso (`test_a_mosaic_never_mixes_two_rigs`). Rinominare la camera, unirla a un'altra o
 dire con che camera erano i frame non la toccano.
 Un frame che cambia setup resta nel suo pannello se il mosaico ha una risposta -- e il pannello
-prende il setup nuovo quando tutti i suoi frame ce l'hanno; se non ce l'ha,
+prende il setup nuovo quando tutti i suoi frame ce l'hanno, e allora si prende anche i mosaici
+senza risposta di quel setup che tocca, e la stessa inquadratura diventa un pannello solo; se non ce l'ha,
 si ripiazza fra i pannelli del setup nuovo, e cosi' entra nel mosaico che quel setup ha gia'
 li' (`test_merging_two_spellings_of_a_camera_joins_the_confirmed_mosaic`,
 `test_a_pose_told_its_camera_later_joins_the_confirmed_mosaic`). Un frame che perde il cielo esce

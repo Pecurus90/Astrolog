@@ -3,32 +3,104 @@ frames, while a real mosaic has every panel shot at length."""
 
 import json
 import sqlite3
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field
 
 # Equal time per panel or seams show (Astrophotography Magazine, Mosaic Images; Smart Scope Tonight,
 # Mosaic Mode Explained; Chaotic Nebula). No number given: 25% of the longest panel doubles noise.
 MIN_SHARE = 0.25  # [P docs/domini/mosaico.md]
 
 _WORK = """
-SELECT p.id, p.mosaic_id, COUNT(f.id) AS frames, COALESCE(SUM(f.exposure_s), 0) AS seconds,
-       SUM(f.exposure_s IS NULL) AS untimed
+SELECT p.id, p.mosaic_id, p.counts_in_mosaic, COUNT(f.id) AS frames,
+       COALESCE(SUM(f.exposure_s), 0) AS seconds, SUM(f.exposure_s IS NULL) AS untimed
 FROM panels p JOIN frames f ON f.panel_id = p.id AND f.copy_of IS NULL
-WHERE p.mosaic_id IN (SELECT value FROM json_each(?))
+WHERE {where} IN (SELECT value FROM json_each(?))
 GROUP BY p.id
 """
+_BY_MOSAIC = _WORK.format(where="p.mosaic_id")
+_BY_PANEL = _WORK.format(where="p.id")
 
 
-def weigh(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> None:
-    """Time is weighed, frames only when one frame in the mosaic lacks its time, or a panel of
-    such frames would weigh zero."""
-    by_mosaic: dict[int, list[sqlite3.Row]] = {}
-    for r in conn.execute(_WORK, (json.dumps(sorted(mosaic_ids)),)):
-        by_mosaic.setdefault(r["mosaic_id"], []).append(r)
-    for panels in by_mosaic.values():
-        measure = "untimed" if any(p["untimed"] for p in panels) else "seconds"
-        work = {p["id"]: p["frames"] if measure == "untimed" else p["seconds"] for p in panels}
-        threshold = MIN_SHARE * max(work.values())
+@dataclass(frozen=True, slots=True)
+class Work:
+    """A panel's frames, their seconds, and how many of them do not tell their time."""
+
+    frames: int
+    seconds: float
+    untimed: int
+
+
+@dataclass(slots=True)
+class Flips:
+    """Panels that started (`up`) or stopped (`down`) counting, and the mosaics of the latter."""
+
+    up: set[int] = field(default_factory=set)
+    down: set[int] = field(default_factory=set)
+    down_mosaics: set[int] = field(default_factory=set)
+
+
+def of_panels(conn: sqlite3.Connection, panel_ids: Iterable[int]) -> dict[int, Work]:
+    return {r["id"]: _work(r) for r in _rows(conn, _BY_PANEL, panel_ids)}
+
+
+def of_mosaics(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> dict[int, dict[int, Work]]:
+    return _by_mosaic(_rows(conn, _BY_MOSAIC, mosaic_ids))
+
+
+def _by_mosaic(rows: Iterable[sqlite3.Row]) -> dict[int, dict[int, Work]]:
+    by_mosaic: dict[int, dict[int, Work]] = {}
+    for r in rows:
+        by_mosaic.setdefault(r["mosaic_id"], {})[r["id"]] = _work(r)
+    return by_mosaic
+
+
+def shares(works: Mapping[int, Work]) -> dict[int, float]:
+    """Time is weighed, frames only when one frame among them lacks its time, or a panel of such
+    frames would weigh zero."""
+    untimed = any(w.untimed for w in works.values())
+    return {k: float(w.frames if untimed else w.seconds) for k, w in works.items()}
+
+
+def counting(works: Mapping[int, Work]) -> set[int]:
+    weights = shares(works)
+    if not weights:
+        return set()
+    threshold = MIN_SHARE * max(weights.values())
+    return {k for k, v in weights.items() if v >= threshold}
+
+
+def holds(groups: Iterable[Mapping[int, Work]]) -> bool:
+    """Every panel counting in its group still counts once they are one: else the merge would
+    split again in the same run, and an answer would go with the smaller part."""
+    listed = list(groups)
+    kept = counting({k: w for g in listed for k, w in g.items()})
+    return all(counting(g) <= kept for g in listed)
+
+
+def weigh(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> Flips:
+    """Writes each panel's verdict within its mosaic, and says which ones changed."""
+    flips = Flips()
+    rows = _rows(conn, _BY_MOSAIC, mosaic_ids)
+    before = {r["id"]: r["counts_in_mosaic"] for r in rows}
+    for mosaic_id, works in _by_mosaic(rows).items():
+        counts = counting(works)
+        for panel_id in works:
+            now = int(panel_id in counts)
+            if now and not before[panel_id]:
+                flips.up.add(panel_id)
+            elif before[panel_id] and not now:
+                flips.down.add(panel_id)
+                flips.down_mosaics.add(mosaic_id)
         conn.executemany(
             "UPDATE panels SET counts_in_mosaic = ? WHERE id = ?",
-            [(int(weight >= threshold), pid) for pid, weight in work.items()],
+            [(int(pid in counts), pid) for pid in works],
         )
+    return flips
+
+
+def _rows(conn: sqlite3.Connection, sql: str, ids: Iterable[int]) -> list[sqlite3.Row]:
+    return conn.execute(sql, (json.dumps(sorted(ids)),)).fetchall()
+
+
+def _work(row: sqlite3.Row) -> Work:
+    return Work(row["frames"], row["seconds"], row["untimed"])

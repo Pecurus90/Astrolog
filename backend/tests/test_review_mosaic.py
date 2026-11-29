@@ -41,9 +41,10 @@ def _piano(conn, query, parametri=()):
         (mosaic_proposals.LIVE, ()),
         (mosaic_proposals._MOSAICS, (decl.EntityType.MOSAIC, decl.MOSAIC_FIELD)),
         (mosaic_proposals._SUBJECTS, ()),
-        (mosaic_weight._WORK, ("[]",)),
+        (mosaic_weight._BY_MOSAIC, ("[]",)),
+        (mosaic_weight._BY_PANEL, ("[]",)),
     ],
-    ids=["LIVE", "_MOSAICS", "_SUBJECTS", "mosaic_weight._WORK"],
+    ids=["LIVE", "_MOSAICS", "_SUBJECTS", "mosaic_weight._BY_MOSAIC", "mosaic_weight._BY_PANEL"],
 )
 def test_mosaic_proposals_read_the_poses_of_the_panels_from_the_index_alone(conn, query, parametri):
     """I mosaici proposti e chi pesa i pannelli contano i frame dei pannelli e ne cercano gli

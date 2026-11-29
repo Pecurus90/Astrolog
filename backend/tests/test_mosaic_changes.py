@@ -60,6 +60,48 @@ def test_merging_two_spellings_of_a_camera_joins_the_confirmed_mosaic(archivio):
     assert [chiave_di(archivio, p) for p in altre] == [confermato] * 2
 
 
+def test_merging_into_the_spelling_without_the_answer_takes_its_question(archivio):
+    """La risposta e' sulla grafia tolta: i suoi frame restano nel mosaico confermato, che col
+    setup tenuto si prende la domanda sovrapposta (#16) invece di lasciarla accanto."""
+    prepara(archivio)
+    tenute = [posa(archivio, A, setup=1), posa(archivio, B, setup=1)]
+    tolte = [posa(archivio, A, setup=2), posa(archivio, B, setup=2)]
+    riga = next(m for m in proposti(archivio) if m["key"] == chiave_nuova(archivio, tolte[0]))
+    mosaic.write_answer(archivio, riga["key"], SI)
+
+    archivio.execute("UPDATE frames SET rig_id = 1")
+    mosaic.place(archivio, tolte)
+
+    assert [(m["panels"], m["frames"], m["answer"]) for m in proposti(archivio)] == [
+        (2, 4, decl.MosaicAnswer.YES)
+    ]
+    assert {chiave_di(archivio, p) for p in tenute + tolte} == {riga["key"]}
+
+
+def test_merging_two_spellings_with_two_answers_keeps_both(archivio):
+    """Due risposte non si fondono mai, nemmeno quando le due grafie diventano una camera."""
+    prepara(archivio)
+    posa(archivio, A, setup=1)
+    posa(archivio, B, setup=1)
+    tolte = [posa(archivio, A, setup=2), posa(archivio, B, setup=2)]
+    for riga in proposti(archivio):
+        mosaic.write_answer(archivio, riga["key"], SI)
+
+    archivio.execute("UPDATE frames SET rig_id = 1")
+    mosaic.place(archivio, tolte)
+
+    assert [m["answer"] for m in proposti(archivio)] == [decl.MosaicAnswer.YES] * 2
+
+
+def chiave_nuova(conn, frame_id):
+    """La chiave del mosaico del frame, prima della risposta (`mosaic_key` la porta solo il si')."""
+    return conn.execute(
+        "SELECT m.key FROM frames f JOIN panels p ON p.id = f.panel_id"
+        " JOIN mosaics m ON m.id = p.mosaic_id WHERE f.id = ?",
+        (frame_id,),
+    ).fetchone()[0]
+
+
 def test_a_pose_told_its_camera_later_joins_the_confirmed_mosaic(archivio):
     """Un frame arrivato senza camera apre un pannello suo; detta la camera, entra nel pannello
     del setup vero, e con lui nel mosaico gia' confermato."""
