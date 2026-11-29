@@ -73,7 +73,7 @@ def _named(header: Mapping[str, Any], keys: tuple[str, ...]) -> Iterator[str]:
 
 def rewrite_mark(header: Mapping[str, Any]) -> RewriteMark | None:
     """`calibrated`, or `rewritten` when two programs the names tell apart are named and one is a
-    writer key: one name alone is the raw of a Voyager or SGP user, who sign exactly there."""
+    writer key: one name alone is how some acquiring programs sign their raw."""
     if says_calibrated(header):
         return RewriteMark.CALIBRATED
     writers = tuple(_named(header, WRITER_KEYS))

@@ -1,5 +1,5 @@
-"""Only the four supported programs get a canonical name; anything else stays in `software_raw`.
-Substring search in order: "nina" and "n.i.n.a" before anything that contains them."""
+"""Only the two verified programs get a canonical name (ADR 0029); anything else stays in
+`software_raw`. Substring search in order: "nina" and "n.i.n.a" before anything containing them."""
 
 from enum import StrEnum
 
@@ -8,18 +8,12 @@ from enum import StrEnum
 class Software(StrEnum):
     NINA = "N.I.N.A."
     ASIAIR = "ASIAIR"
-    VOYAGER = "Voyager"
-    SGP = "Sequence Generator Pro"
 
 
 SOFTWARE_PATTERNS = (
     ("nina", Software.NINA),
     ("n.i.n.a", Software.NINA),
     ("asiair", Software.ASIAIR),
-    ("voyager", Software.VOYAGER),
-    ("sequence generator", Software.SGP),
-    ("sgpro", Software.SGP),
-    ("sgp", Software.SGP),
 )
 
 

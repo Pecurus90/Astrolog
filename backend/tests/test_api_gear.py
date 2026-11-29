@@ -179,8 +179,8 @@ def test_a_kind_no_frame_of_yours_names_has_hours_the_app_cannot_know(db_path):
     ma allora le sue ore l'app non le sa, e un bel `0 frame` sarebbe un dato falso, non una misura.
 
     La regola e' **per archivio**, non per genere: la stessa ruota dice due cose diverse a due
-    utenti, e a deciderlo e' cio' che i loro file dicono. Senza questa riga, chi usa Voyager o SGP
-    leggeva zero accanto a uno strumento di cui non si sa niente."""
+    utenti, e a deciderlo e' cio' che i loro file dicono. Senza questa riga, chi usa un
+    programma che non la scrive leggeva zero accanto a uno strumento di cui non si sa niente."""
     conn = connect(db_path)
     try:
         prepara(conn)

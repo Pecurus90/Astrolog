@@ -3010,10 +3010,6 @@
             'count': 1,
             'reason': 'rewritten',
           }),
-          dict({
-            'count': 2,
-            'reason': 'not_supported',
-          }),
         ]),
         'new': 11,
         'outcome': 'completed',

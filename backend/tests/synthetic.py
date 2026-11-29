@@ -1,15 +1,13 @@
-"""L'archivio di prova sintetico: una dozzina di FITS veri con gli header dei quattro
-software supportati, piu' i casi che rompono le assunzioni. E' IL dataset di collaudo del
-dominio, mai la copia dell'archivio di Marco.
+"""L'archivio di prova sintetico: una dozzina di FITS veri con gli header dei due
+programmi verificati (ADR 0029), piu' i casi che rompono le assunzioni. E' IL dataset di
+collaudo del dominio, mai la copia dell'archivio di Marco.
 
-Vincolo non ovvio: i profili N.I.N.A. e ASIAIR ricalcano header veri (`tests/header/`); i
-profili Voyager e SGP ricalcano la forma nota, perche' in casa non c'e' un loro header vero
-(Issue #23: quando arrivera' entra prima della correzione che lo fa passare). Nessuna
-chiave inventata: solo grafie diverse di chiavi che i quattro scrivono davvero.
+Vincolo non ovvio: i profili N.I.N.A. e ASIAIR ricalcano header veri (`tests/header/`). Nessuna
+chiave inventata. Voyager e SGP sono usciti al passo 40.7: senza un loro file vero non hanno
+profilo (ADR 0029, Issue #23).
 
-Dal passo 40.4 la scansione legge solo N.I.N.A. e ASIAIR e salta le copie riscritte (ADR 0029,
-26/11/2026): i frame Voyager, SGP e `L_001_c` restano scritti ma non entrano; entrano 11 frame su
-14. I profili escono al passo 40.7.
+Dal passo 40.4 la scansione salta le copie riscritte (ADR 0029): `L_001_c` resta scritto ma non
+entra; entrano 11 frame su 12.
 """
 
 import sys
@@ -39,22 +37,6 @@ ASIAIR = {
     "CCDXBIN": 1,
     "BAYERPAT": "RGGB",
     "GUIDECAM": "ZWO ASI120MM-S",  # l'ASIAIR la scrive su ogni frame (3 header veri su 3)
-}
-VOYAGER = {
-    "SWCREATE": "Voyager",
-    "IMAGETYP": "LIGHT",
-    "TELESCOP": "TS 130 APO",
-    "INSTRUME": "ASI2600MM Pro",
-    "FOCALLEN": 910.0,
-    "XPIXSZ": 3.76,
-}
-SGP = {
-    "SWCREATE": "Sequence Generator Pro v4.4.0.1348",
-    "IMAGETYP": "LIGHT",
-    "TELESCOP": "RC8",
-    "INSTRUME": "QHY268M",
-    "FOCALLEN": 1624.0,
-    "XPIXSZ": 3.76,
 }
 
 # Un light riscritto da un software di elaborazione, nella forma DIFFICILE: la chiave di chi
@@ -102,10 +84,6 @@ FRAMES = [
     ),
     # camera a colori con un duo-banda avvitato davanti: il filtro c'e' e vale
     ("asiair/Light_003.fits", ASIAIR, "L-eXtreme", "IC 1396", 300.0, "2024-08-02T22:00:00", {}),
-    # Voyager e SGP: altre grafie, altra attrezzatura, i sette decimali di SGP sulla data.
-    # La scansione li salta come non supportati (ADR 0029)
-    ("voyager/ha_001.fits", VOYAGER, "Ha 3nm", "Sh2 155", 600.0, "2024-09-19T21:00:00.500", {}),
-    ("sgp/red_001.fits", SGP, "Red", "M 51", 240.0, "2024-04-05T22:12:33.1234567", {}),
     # la copia riscritta accanto al grezzo: stessa data, camera, esposizione. `PROGRAM`: la
     # scansione la salta come riscritta (ADR 0029)
     ("nina/L_001_c.fits", NINA, "L", "M 31", 120.0, "2024-10-31T21:00:00.100", REWRITTEN),

@@ -208,8 +208,8 @@ uguale**: le calibrazioni applicate dicono che sono cambiati i **pixel**, due pr
 insieme dicono solo che qualcuno ha toccato l'**header** -- e l'header di un grezzo lo riscrive
 anche chi non lo calibra (un solutore, un correttore di metadati). Fra un grezzo cosi' e la sua
 copia calibrata vince il grezzo. Che due grafie siano due
-programmi lo dice **il vocabolario dei programmi**, mai la somiglianza fra le stringhe: `SGPro 4.4`
-e `Sequence Generator Pro v4.4` sono lo stesso programma. Il marchio lo scrive la **scansione**
+programmi lo dice **il vocabolario dei programmi**, mai la somiglianza fra le stringhe: `NINA`
+e `N.I.N.A. 3.1.2.9001 (x64)` sono lo stesso programma. Il marchio lo scrive la **scansione**
 dall'header del file della scheda (`pipeline/rewrite.py`, coi nomi di `pipeline/software.py`),
 in `frames.rewrite_mark`: la riga del frame non porta piu' l'header intero (passo 40.7), e un
 marchio che cambia rimanda il frame a normalize. Il peso dei due marchi e la scelta fra gemelli

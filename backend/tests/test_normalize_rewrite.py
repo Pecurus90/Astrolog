@@ -1,6 +1,6 @@
 """Il marchio di riscrittura: questo file dice di non essere uscito cosi' dalla camera.
 
-Il marchio guarda le CHIAVI dell'header e il vocabolario dei quattro, mai un nome nuovo: non
+Il marchio guarda le CHIAVI dell'header e il vocabolario dei due verificati, mai un nome nuovo: non
 aggiunge nessun software supportato. Le due chiavi di stato vengono da una convenzione pubblica
 -- `CALSTAT` = stato di calibrazione (B/D/F: bias, dark, flat applicati) e `SWMODIFY` =
 "software that modified the file" -- documentata da Diffraction Limited in *FITS File Header
@@ -75,37 +75,35 @@ def test_two_programs_named_together_are_a_mark():
 
 
 def test_the_key_of_who_wrote_the_file_is_read_wherever_it_is():
-    """Si guardano tutte le chiavi, non la prima di ogni famiglia: chi riprende occupa quella
-    che vuole -- Voyager scrive `PROGRAM`, SGP `SWMODIFY` -- e chi elabora ci mette la propria
-    accanto. Fermandosi alla prima, la copia di quel grezzo tornava a somigliargli."""
-    assert rewrite_mark({"PROGRAM": "Voyager 2.3", "SWMODIFY": "Elab 1.9"}) == "rewritten"
-    assert rewrite_mark({"SWMODIFY": "SGPro 4.4", "PROGRAM": "Elab 1.9"}) == "rewritten"
+    """Si guardano tutte le chiavi, non la prima di ogni famiglia: chi riprende puo' firmare
+    anche una chiave di chi scrive, e chi elabora ci mette la propria accanto. Fermandosi alla
+    prima, la copia di quel grezzo tornava a somigliargli."""
+    header = {"SWCREATE": "N.I.N.A. 3.1", "PROGRAM": "NINA", "SWMODIFY": "Elab 1.9"}
+    assert rewrite_mark(header) == "rewritten"
+    header = {"SWCREATE": "N.I.N.A. 3.1", "PROGRAM": "Elab 1.9", "SWMODIFY": "NINA"}
+    assert rewrite_mark(header) == "rewritten"
 
 
 def test_two_spellings_of_the_same_program_are_not_a_mark():
     """E' il vocabolario a dire se sono lo stesso programma, mai la somiglianza fra le
-    stringhe: `SGPro 4.4` e `Sequence Generator Pro` non si somigliano affatto e sono lo
-    stesso, come `NINA` e `N.I.N.A.`. Chi lo decideva a occhio marchiava il grezzo di chi
+    stringhe: `NINA` e `N.I.N.A. 3.1.2.9001 (x64)` sono lo stesso, come `ZWO ASIAIR Plus` e
+    `ASIAIR`. Chi lo decideva a occhio marchiava il grezzo di chi
     riprende con quei due, e in un caso lo faceva passare per copia del file elaborato."""
-    assert (
-        rewrite_mark({"SWCREATE": "Sequence Generator Pro v4.4", "SWMODIFY": "SGPro 4.4"}) is None
-    )
     assert rewrite_mark({"SWCREATE": "N.I.N.A. 3.1.2.9001 (x64)", "PROGRAM": "NINA"}) is None
-    assert rewrite_mark({"SWCREATE": "Voyager", "PROGRAM": "voyager"}) is None
+    assert rewrite_mark({"CREATOR": "ZWO ASIAIR Plus", "SWMODIFY": "ASIAIR 2.1"}) is None
 
 
 def test_one_program_alone_is_not_a_mark():
-    """Un nome solo non dice niente, in qualunque chiave stia: `PROGRAM` e `SWMODIFY` sono le
-    grafie con cui due dei quattro si presentano, e prenderle per un marchio vorrebbe dire
-    marchiare il loro grezzo. Chi riscrive l'header da capo e perde per strada chi ha
-    acquisito resta riconoscibile dall'altro criterio: il suo nome non e' fra i quattro."""
-    assert rewrite_mark({"PROGRAM": "Voyager 2.3"}) is None
-    assert rewrite_mark({"SWMODIFY": "SGPro 4.4"}) is None
+    """Un nome solo non dice niente, in qualunque chiave stia: c'e' chi firma il grezzo proprio
+    li', e prenderlo per un marchio vorrebbe dire marchiare il suo grezzo. Chi riscrive l'header
+    da capo e perde per strada chi ha acquisito resta riconoscibile dall'altro criterio: il suo
+    nome non e' fra i verificati."""
     assert rewrite_mark({"PROGRAM": "Elab 1.9"}) is None
+    assert rewrite_mark({"SWMODIFY": "Elab 1.9"}) is None
 
 
 def test_two_names_that_nobody_recognizes_are_not_a_mark():
-    """Due nomi fuori dai quattro possono essere due programmi o due grafie dello stesso: non
+    """Due nomi fuori dai verificati possono essere due programmi o due grafie dello stesso: non
     lo sa nessuno, e non si indovina. E' il caso aperto nella Issue #23."""
     assert rewrite_mark({"SWCREATE": "Elab 1.9", "PROGRAM": "Altro 2"}) is None
 

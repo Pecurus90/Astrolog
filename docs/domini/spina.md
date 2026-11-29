@@ -75,8 +75,8 @@ residuo quando si preme Avvia, cio' che una risposta in Da confermare ha toccato
 che ordine: quando la decidevano in tre, i tre non dicevano la stessa cosa.
 
 **Le date nel DB sono in una forma sola**: UTC ISO 8601 con i millisecondi, qualunque cosa
-scriva il software (SGP a sette decimali, ASIAIR senza millisecondi, un fuso esplicito): il
-grezzo resta nell'header salvato.
+scriva il software (sette decimali, ASIAIR senza millisecondi, un fuso esplicito): il
+grezzo resta nell'header del file (`pipeline_headers`).
 
 **Il NAS senza login non e' senza guardia**: l'app risponde solo agli host ammessi
 (`localhost`, e sul NAS quelli dichiarati), e sul desktop la finestra porta una chiave di avvio

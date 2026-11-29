@@ -1,7 +1,7 @@
 """Da un nome scritto come capita alla coppia `(catalogo, numero)`.
 
 E' il punto in cui l'archivio di chiunque incontra la grafia di chiunque: N.I.N.A. scrive
-`M 31`, SGP `M31`, uno a mano `messier 31`, e un altro copia dal catalogo `M 031`. Se una di
+`M 31`, un altro `M31`, uno a mano `messier 31`, e un altro copia dal catalogo `M 031`. Se una di
 queste grafie cade fuori, le ore di quell'oggetto si sparpagliano su due voci.
 """
 

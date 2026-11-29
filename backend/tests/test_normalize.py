@@ -2,7 +2,7 @@
 dell'utente. Una regola, un test che si rompe se la regola si rompe.
 
 L'archivio di prova e' quello sintetico (`synthetic.py`), non quello di Marco: gli header
-sono dei quattro software supportati piu' i casi che rompono le assunzioni.
+sono dei due programmi verificati (ADR 0029) piu' i casi che rompono le assunzioni.
 
 test-tolto: test_normalize_says_it_when_a_rule_is_stale -- l'avviso "filtro sparito" non c'e' piu':
 una risposta verso un filtro che non esiste non vale, la grafia torna domanda (passo 40.6).
@@ -22,7 +22,7 @@ from conftest import (
 )
 from synthetic import build_archive
 
-# the 14 synthetic files minus Voyager, SGP and the rewritten copy, skipped by the scan (ADR 0029)
+# the 12 synthetic files minus the rewritten copy, skipped by the scan (ADR 0029)
 SYNTHETIC_FRAMES = 11
 
 
@@ -38,11 +38,11 @@ def test_each_frame_says_how_far_and_the_log_names_the_stage(conn, tmp_path, cap
     assert "normalize: inizio" in [r.getMessage() for r in caplog.records]
 
 
-# --- il corpus: cosa esce dai quattro software ------------------------------------------
+# --- il corpus: cosa esce dai due programmi ---------------------------------------------
 
 
 def test_normalize_vocab_corpus(conn, archive):
-    """Il vocabolario attraversa gli header dei quattro software: ogni frame esce con il suo
+    """Il vocabolario attraversa gli header dei due programmi: ogni frame esce con il suo
     software normalizzato, e i filtri riconosciuti diventano filtri con la loro banda."""
     assert archive["status"] == "ok" and archive["normalized"] == SYNTHETIC_FRAMES
 
@@ -50,7 +50,7 @@ def test_normalize_vocab_corpus(conn, archive):
         r["software"]: r["n"]
         for r in rows(conn, "SELECT software, COUNT(*) n FROM frames GROUP BY 1")
     }
-    # Voyager, SGP e la copia riscritta non entrano piu' (ADR 0029, 26/11/2026)
+    # la copia riscritta non entra (ADR 0029)
     assert software == {"N.I.N.A.": 8, "ASIAIR": 3}
 
     bands = {r["name"]: r["passband"] for r in rows(conn, "SELECT name, passband FROM filters")}
@@ -267,7 +267,7 @@ def test_normalize_rig_focal_is_the_median_and_ignores_the_file_order(conn, arch
     """Il rappresentante del gruppo di focali e' la mediana dei distinti, non la prima letta:
     con 561, 560 e 559 il setup si chiama 560 anche se il primo file letto porta 561."""
     focals = {r["focal_mm"] for r in rows(conn, "SELECT DISTINCT focal_mm FROM rigs")}
-    assert focals == {560.0}  # 910 di Voyager e 1624 di SGP non entrano piu' (ADR 0029)
+    assert focals == {560.0}
 
 
 def test_normalize_a_zero_focal_length_does_not_explode(conn, tmp_path):
@@ -340,8 +340,7 @@ def test_normalize_counts_what_is_left_to_confirm(conn, archive):
     # le due lettere N e X, il mono che dice "none", e L-eXtreme: un modello e' una domanda (40.6)
     assert archive["to_review"] == 4
     # nove strumenti: un'ottica, tre camere, DUE montature -- l'ASIAIR del banco ne scrive due nomi
-    # in TELESCOP -- piu' ruota e focheggiatore di N.I.N.A. e la camera di guida dell'ASIAIR; le
-    # ottiche e camere di Voyager e SGP non entrano piu' (ADR 0029)
+    # in TELESCOP -- piu' ruota e focheggiatore di N.I.N.A. e la camera di guida dell'ASIAIR
     assert archive["instruments"] == 9 and archive["rigs"] == 3
 
 

@@ -44,9 +44,10 @@ def test_object_name_rejects_non_strings():
     [
         ("N.I.N.A. 3.1.2.9001 (x64)", "N.I.N.A."),
         ("ZWO ASIAIR Plus", "ASIAIR"),
-        ("Voyager 2.3", "Voyager"),
-        ("Sequence Generator Pro 4.4", "Sequence Generator Pro"),
-        ("SGPro", "Sequence Generator Pro"),
+        # Voyager e SGP: nessun loro file vero, nessuna regola (ADR 0029)
+        ("Voyager 2.3", None),  # software-ok
+        ("Sequence Generator Pro 4.4", None),  # software-ok
+        ("SGPro", None),  # software-ok
         # tutto il resto resta com'e' scritto, in software_raw: non e' supportato
         # software-ok: e' la lista dei NEGATIVI -- una regola sui nomi senza i nomi
         # che non deve prendere e' un test a meta', e questa e' la sua casa
