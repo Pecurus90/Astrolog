@@ -83,6 +83,33 @@ def test_one_folder_asks_for_everything_its_reading_needs(db_path, folder_id, ru
         run.queue(db_path, [StageName.SCAN], folder_id=folder_id, run_id=run_id, scan=lettura)
 
 
+def test_after_the_sky_a_stage_with_nothing_to_do_does_not_stop_the_next(conn, monkeypatch):
+    """Il normalize senza lavoro si salta; l'oggetto, che ne ha, gira lo stesso."""
+    import threading
+
+    from astrolog.spine.stages import mark_pending, set_status
+
+    frame = conn.execute(
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h', 'light', 'ora')"
+    ).lastrowid
+    mark_pending(conn, frame, "ora")
+    set_status(conn, frame, StageName.NORMALIZE, "done")
+    girati = []
+
+    def stadio(nome):
+        def lavoro(_conn):
+            girati.append(nome)
+            yield {}
+
+        return lavoro
+
+    monkeypatch.setattr(run, "_AFTER_THE_SKY", (
+        (StageName.NORMALIZE, stadio("normalize")), (StageName.IDENTIFY, stadio("identify")),
+    ))  # fmt: skip
+    run.after_the_sky(conn, threading.Event())
+    assert girati == ["identify"]
+
+
 def test_one_folder_is_heard_when_its_reading_begins(db_path):
     """Una cartella sola: chi ascolta sente quando la lettura comincia."""
     cominciate = []

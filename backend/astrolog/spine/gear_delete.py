@@ -84,18 +84,22 @@ def delete_instrument(conn: sqlite3.Connection, instrument_id: int) -> None:
     _drop(conn, "instrument", "instruments", instrument_id)
 
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_OWN_FILTER = "SELECT name FROM filters WHERE id = ? AND is_none = 0"
+_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"
+_FILTERS = "filters"
+
+
 def delete_filter(conn: sqlite3.Connection, filter_id: int) -> None:
     """ "No filter" is not a filter you own: not found. Raises LookupError, InUseError."""
-    row = conn.execute(
-        "SELECT id, name FROM filters WHERE id = ? AND is_none = 0", (filter_id,)
-    ).fetchone()
+    row = conn.execute(_OWN_FILTER, (filter_id,)).fetchone()
     if row is None:
         raise LookupError(f"filtro {filter_id}")
-    frames = {r[0] for r in conn.execute("SELECT id FROM frames WHERE filter_id = ?", (filter_id,))}
+    frames = {r[0] for r in conn.execute(_FILTER_FRAMES, (filter_id,))}
     if frames:
         raise _users(conn, frames)
-    _drop(conn, "filter", "filters", filter_id)
-    declarations.forget_filter(conn, row["name"])  # its spellings are questions again
+    _drop(conn, "filter", _FILTERS, filter_id)
+    declarations.forget_filter(conn, row[0])  # its spellings are questions again
 
 
 def _drop(conn: sqlite3.Connection, subject: str, table: str, row_id: int) -> None:

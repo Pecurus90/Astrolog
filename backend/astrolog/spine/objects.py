@@ -139,13 +139,16 @@ def identities(conn: sqlite3.Connection) -> list[dict[str, Any]]:
 def a_frame_of(conn: sqlite3.Connection, object_id: int) -> dict[str, Any] | None:
     """One frame with a measured sky: an object's frames look at the same patch, and asking the cone
     for each would pay N times for one answer."""
-    row = conn.execute(
-        "SELECT w.ra_deg, w.dec_deg, w.scale_arcsec_px, w.rotation_deg, w.width_deg, w.height_deg"
-        " FROM frame_sky w JOIN frames f ON f.id = w.frame_id"
-        " WHERE f.object_id = ? ORDER BY f.id LIMIT 1",
-        (object_id,),
-    ).fetchone()
+    row = conn.execute(_A_FRAME_OF, (object_id,)).fetchone()
     return dict(row) if row else None
+
+
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_A_FRAME_OF = (
+    "SELECT w.ra_deg, w.dec_deg, w.scale_arcsec_px, w.rotation_deg, w.width_deg, w.height_deg"
+    " FROM frame_sky w JOIN frames f ON f.id = w.frame_id"
+    " WHERE f.object_id = ? ORDER BY f.id LIMIT 1"
+)
 
 
 def frames_of(conn: sqlite3.Connection, object_id: int) -> list[int]:

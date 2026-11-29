@@ -20,6 +20,11 @@ _FOCAL = (
     "  (SELECT w.scale_arcsec_px FROM frame_sky w WHERE w.frame_id = f.id)),"
     " f.focal_mm_raw)"
 )
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_OFF_FOCAL = (
+    f"SELECT f.id, r.focal_mm, {_FOCAL} FROM frames f"  # noqa: S608 - constants, listed ids
+    " JOIN rigs r ON r.id = f.rig_id WHERE f.id IN {listed}"
+)
 
 
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
@@ -33,11 +38,8 @@ def off_their_focal(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> list[
     """Of these frames, those whose rig is not at their focal (ADR 0016): one put on a rig only
     now reads its camera's pixel, and its measured focal can leave the header's."""
     with idlist.holding(conn, frame_ids) as listed:
-        rows = conn.execute(
-            f"SELECT f.id, r.focal_mm AS rig_focal, {_FOCAL} AS focal FROM frames f"  # noqa: S608
-            f" JOIN rigs r ON r.id = f.rig_id WHERE f.id IN {listed}"
-        ).fetchall()
-    return [r["id"] for r in rows if not same_focal(r["rig_focal"], r["focal"])]
+        rows = conn.execute(_OFF_FOCAL.format(listed=listed)).fetchall()
+    return [frame for frame, rig_focal, focal in rows if not same_focal(rig_focal, focal)]
 
 
 def none_filter_id(conn: sqlite3.Connection) -> int | None:

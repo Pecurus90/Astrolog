@@ -366,6 +366,36 @@ def test_a_folder_restored_without_a_sample_is_recognised_by_nothing(tmp_path):
     assert recognise.same_files(conn, vecchia, str(nuovo), [str(nuovo / "a.fits")]) is False
 
 
+def test_the_file_s_no_filter_and_standard_row_take_the_place_of_the_ones_here(conn):
+    """Un "nessun filtro" e una riga della lista sola per archivio: quelli del file vincono, e i
+    filtri di qui restano filtri tuoi, col loro nome. Un filtro senza bande nel file torna senza."""
+    from astrolog.spine.gear_create import create_filter
+
+    create_filter(conn, "Senza", "NO_FILTER", "prima", is_none=True)
+    create_filter(conn, "Lum", "L", "prima", standard="l")
+    create_filter(conn, "Ha 7nm", "HA", "prima")
+    conn.execute("INSERT INTO filter_bands(filter_id, band, width_nm) VALUES(3, 'HA', 7)")
+    filtro = {"brand": None, "model": None, "color": None, "standard": None, "is_none": 0}
+    backup.restore(
+        conn,
+        {
+            "version": backup.VERSION,
+            "filters": [
+                {**filtro, "name": "Nessun filtro", "passband": "NO_FILTER", "is_none": 1},
+                {**filtro, "name": "L", "passband": "L", "standard": "l", "bands": []},
+                {**filtro, "name": "Ha 7nm", "passband": "HA"},  # an older file: no bands
+            ],
+        },
+    )
+
+    righe = conn.execute("SELECT name, is_none, standard FROM filters ORDER BY name").fetchall()
+    assert [tuple(r) for r in righe] == [
+        ("Ha 7nm", 0, None), ("L", 0, "l"), ("Lum", 0, None),
+        ("Nessun filtro", 1, None), ("Senza", 0, None),
+    ]  # fmt: skip
+    assert conn.execute("SELECT COUNT(*) FROM filter_bands").fetchone()[0] == 0
+
+
 def test_no_row_id_goes_in_the_file(conn):
     """Due database con le stesse risposte danno lo stesso file: un id di riga lo cambierebbe."""
     conn.execute("INSERT INTO filters(name, passband, created_at) VALUES('Ha Antlia', 'HA', 'ora')")

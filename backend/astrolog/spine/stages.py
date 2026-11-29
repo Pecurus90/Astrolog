@@ -91,6 +91,21 @@ FOLDER_SAYS = f"""(
 # every write to an input of the rule
 WAITING_SQL = "f.asks_type = 1"
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_READY = (
+    "SELECT s.frame_id FROM frame_stages s JOIN frames f ON f.id = s.frame_id"
+    " WHERE s.stage = ? AND s.status = 'pending'"
+)
+_READY_ONE = " AND s.frame_id = ?"
+_READY_NOT_WAITING = f" AND NOT ({WAITING_SQL})"
+_READY_SKY_TRIED = " AND " + SKY_TRIED.format(frame="s.frame_id")
+_READY_SETTLED = (
+    " AND EXISTS (SELECT 1 FROM frame_stages d WHERE d.frame_id = s.frame_id"
+    " AND d.stage = ? AND d.status IN ({marks}))"
+)
+_READY_ORDER = " ORDER BY f.id"
+_READY_LIMIT = " LIMIT ?"
+
 
 def ready(
     conn: sqlite3.Connection,
@@ -101,31 +116,24 @@ def ready(
     """Settled upstream, oldest first; in `WAITING_STAGES` none waiting for a type. `frame_id` asks
     if that one is still ready: removing a folder mid-run can send it back."""
     needs = DEPENDS[stage]
-    sql = (
-        "SELECT s.frame_id FROM frame_stages s JOIN frames f ON f.id = s.frame_id"
-        " WHERE s.stage = ? AND s.status = 'pending'"
-    )
+    sql = _READY
     args: list[str | int] = [stage]
     if frame_id is not None:
-        sql += " AND s.frame_id = ?"
+        sql += _READY_ONE
         args.append(frame_id)
     if stage in WAITING_STAGES:
-        sql += f" AND NOT ({WAITING_SQL})"
+        sql += _READY_NOT_WAITING
     if stage in AFTER_THE_SKY:
-        sql += " AND " + SKY_TRIED.format(frame="s.frame_id")
+        sql += _READY_SKY_TRIED
     for dep in needs:
         settled = SETTLED.get((stage, dep), (StageStatus.DONE,))
         marks = ",".join("?" * len(settled))  # segnaposto-ok: two statuses, not one per frame
-        # S608: only placeholders, the statuses are bound
-        sql += (
-            " AND EXISTS (SELECT 1 FROM frame_stages d WHERE d.frame_id = s.frame_id"  # noqa: S608
-            f" AND d.stage = ? AND d.status IN ({marks}))"
-        )
+        sql += _READY_SETTLED.format(marks=marks)  # only placeholders, the statuses are bound
         args.append(dep)
         args.extend(settled)
-    sql += " ORDER BY f.id"
+    sql += _READY_ORDER
     if limit is not None:
-        sql += " LIMIT ?"
+        sql += _READY_LIMIT
         args.append(limit)
     return [r[0] for r in conn.execute(sql, args)]
 

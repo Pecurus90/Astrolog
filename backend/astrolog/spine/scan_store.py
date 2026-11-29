@@ -39,10 +39,15 @@ def last_gesture(conn: sqlite3.Connection) -> sqlite3.Row | None:
 def discard_run(conn: sqlite3.Connection, run_id: int) -> None:
     """For a placeholder whose folder was never read. Only placeholders still open, so it cannot
     take away the story of a folder already read."""
-    conn.execute(
-        "DELETE FROM pipeline_scans WHERE id = ? AND reachable IS NULL AND ended_at IS NULL",
-        (run_id,),
-    )
+    conn.execute(_DISCARD, (run_id,))
+
+
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_DISCARD = "DELETE FROM pipeline_scans WHERE id = ? AND reachable IS NULL AND ended_at IS NULL"
+_GESTURE_OF = "SELECT gesture FROM pipeline_scans WHERE id = ?"
+_OUTCOMES = (
+    "SELECT id, root_id, status, errors, ended_at FROM pipeline_scans WHERE gesture = ? ORDER BY id"
+)
 
 
 # The folder path is what the user recognises. The join is inner because a folder is retired,
@@ -56,7 +61,7 @@ SELECT_RUN = (
 def gesture_of(conn: sqlite3.Connection, run_id: int) -> int:
     """The gesture of a receipt: of the placeholder before its scan, which replaces it, then of
     the scan's row."""
-    row = conn.execute("SELECT gesture FROM pipeline_scans WHERE id = ?", (run_id,)).fetchone()
+    row = conn.execute(_GESTURE_OF, (run_id,)).fetchone()
     if row is None or row[0] is None:
         raise ValueError(f"ricevuta inesistente: id={run_id}")
     return row[0]
@@ -65,11 +70,7 @@ def gesture_of(conn: sqlite3.Connection, run_id: int) -> int:
 def run_outcomes(conn: sqlite3.Connection, gesture: int | None) -> list[sqlite3.Row]:
     """Without the unread-file list, which can hold thousands per receipt: it is asked at every
     status poll. Placeholders discarded do not come back."""
-    return conn.execute(
-        "SELECT id, root_id, status, errors, ended_at FROM pipeline_scans WHERE gesture = ?"
-        " ORDER BY id",
-        (gesture,),
-    ).fetchall()
+    return conn.execute(_OUTCOMES, (gesture,)).fetchall()
 
 
 class ScanStatus(StrEnum):
@@ -119,6 +120,11 @@ _KEEP_UNREAD = "SELECT MAX(id) FROM pipeline_scans WHERE root_id = ? AND status 
 _DROP_UNREAD = (
     "UPDATE pipeline_scans SET errors_detail = NULL WHERE root_id = ? AND id < ? AND id IS NOT ?"
 )
+_CLOSE = (
+    "UPDATE pipeline_scans SET ended_at = ?, status = ?, reason = ?,"  # noqa: S608 - our columns
+    f"{''.join(f' {name} = ?,' for name in TALLIES)} skipped_by_reason = ?,"
+    " errors_detail = ? WHERE id = ?"
+)
 
 
 def finish_run(  # noqa: PLR0913
@@ -144,11 +150,9 @@ def finish_run(  # noqa: PLR0913
         row = conn.execute(_TARGET, {"g": gesture, "p": run_id}).fetchone()
         if row is None:
             return None
-        # S608: columns from a constant of ours.
+        closed, root_id = row
         conn.execute(
-            "UPDATE pipeline_scans SET ended_at = ?, status = ?, reason = ?,"  # noqa: S608
-            f"{''.join(f' {name} = ?,' for name in TALLIES)} skipped_by_reason = ?,"
-            " errors_detail = ? WHERE id = ?",
+            _CLOSE,
             (
                 now,
                 status,
@@ -156,15 +160,15 @@ def finish_run(  # noqa: PLR0913
                 *(tallies.get(name, 0) for name in TALLIES),
                 json.dumps(dict(sorted(skipped.items()))),
                 json.dumps(errors, ensure_ascii=False) if errors else None,
-                row["id"],
+                closed,
             ),
         )
         # The unread-file list stays on a folder's last receipt, and on the last one that reached
         # the end if that did not: the database does not grow at every round of a flaky NAS.
-        last_ok = conn.execute(_KEEP_UNREAD, (row["root_id"], row["id"])).fetchone()[0]
-        kept = row["id"] if status == "ok" else last_ok
-        conn.execute(_DROP_UNREAD, (row["root_id"], row["id"], kept))
-    return row["id"]
+        last_ok = conn.execute(_KEEP_UNREAD, (root_id, closed)).fetchone()[0]
+        kept = closed if status == ScanStatus.OK else last_ok
+        conn.execute(_DROP_UNREAD, (root_id, closed, kept))
+    return closed
 
 
 # what the page shows of a scan's own judgement: unchanged, and the paths left out

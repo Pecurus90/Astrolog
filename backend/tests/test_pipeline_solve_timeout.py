@@ -23,6 +23,16 @@ def test_the_student_quantile_matches_the_printed_table(df, t):
     assert timeouts.t_quantile(0.999, df) == pytest.approx(t, abs=2e-3)
 
 
+@pytest.mark.parametrize("df", range(1, 13))
+def test_the_student_cdf_is_the_exact_one(df):
+    """La funzione di ripartizione stessa, pari e dispari, contro quella di SciPy: il quantile e'
+    in cache, e una cache piena non dice se la funzione sotto e' giusta."""
+    from scipy.stats import t as student
+
+    for t in (0.0, 0.3, 1.0, 2.5, 7.0, 40.0):
+        assert timeouts._t_cdf(t, df) == pytest.approx(student.cdf(t, df), rel=1e-12, abs=1e-15)
+
+
 def test_the_limit_is_the_prediction_bound_on_the_logs():
     """Hahn & Meeker 1991 pp. 61-62: media + t(n-1) s radice(1 + 1/n), qui sui logaritmi."""
     durations = [2.0, 3.0, 4.0, 5.0] * 5

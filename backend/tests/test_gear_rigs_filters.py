@@ -287,5 +287,39 @@ def test_a_merge_that_cannot_be_done_says_why_in_its_error(conn):
         gear.merge_filter(conn, 998, ha)
     with pytest.raises(LookupError, match=r"^filtro 999$"):
         gear.merge_filter(conn, ha, 999)
-    with pytest.raises(gear.MergeRefusedError, match="con la banda nota"):
+    with pytest.raises(
+        gear.MergeRefusedError, match=r"^si unisce un filtro vero in un altro, con la banda nota$"
+    ):
         gear.merge_filter(conn, nessuno, ha)
+
+
+def test_a_merge_writes_its_time_on_the_rule_and_on_the_frames_it_requeues(conn):
+    """L'ora del gesto, non quella dell'orologio: la regola nata dall'unione e il normalize
+    rimesso in coda ai frame la portano tutte e due."""
+    from astrolog.spine.stages import mark_pending
+
+    ora = "2026-11-12T12:00:00+00:00"
+    mio = _filtro_scritto(conn, "Filtro3", Passband.UNKNOWN)
+    ha = _filtro_scritto(conn, "Ha", Passband.HA)
+    frame = conn.execute(
+        "INSERT INTO frames(frame_hash, image_type, filter_id, created_at)"
+        " VALUES('f', 'light', ?, 'prima')",
+        (mio,),
+    ).lastrowid
+    mark_pending(conn, frame, "prima")
+    conn.execute("UPDATE frame_stages SET status = 'done' WHERE frame_id = ?", (frame,))
+
+    assert gear.merge_filter(conn, mio, ha, ora) == [frame]
+
+    regola = conn.execute(
+        "SELECT target_key, created_at FROM header_aliases WHERE kind = 'filter'"
+    ).fetchone()
+    assert tuple(regola) == ("Ha", ora)
+    stati = conn.execute(
+        "SELECT stage, status, updated_at FROM frame_stages WHERE frame_id = ? ORDER BY stage",
+        (frame,),
+    ).fetchall()
+    assert {tuple(s) for s in stati} == {
+        *((stage, "pending", ora) for stage in ("group", "identify", "normalize")),
+        ("measure", "done", "prima"),  # the pixels do not change with the filter's name
+    }

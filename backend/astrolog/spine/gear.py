@@ -229,9 +229,11 @@ def _rigs_using(conn: sqlite3.Connection, instrument_id: int) -> list[int]:
 
 def _saved_band(conn: sqlite3.Connection, filter_id: int) -> Passband:
     """What the filter's saved bands say, else unknown."""
-    saved = [r[0] for r in conn.execute("SELECT band FROM filter_bands WHERE filter_id = ?",
-                                         (filter_id,))]  # fmt: skip
+    saved = [r[0] for r in conn.execute(_SAVED_BANDS, (filter_id,))]
     return passband_from_bands(saved)
+
+
+_SAVED_BANDS = "SELECT band FROM filter_bands WHERE filter_id = ?"
 
 
 class MergeRefusedError(ValueError):
@@ -308,6 +310,14 @@ def filter_mergeable(src: Row, dst: Row) -> bool:
     return src["id"] != dst["id"] and not src["is_none"] and filter_target(dst) and standard_moves
 
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_FILTER_BY_ID = "SELECT id, name, is_none, passband, standard FROM filters WHERE id = ?"
+_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"
+_FRAMES_OFF_FILTER = "UPDATE frames SET filter_id = NULL WHERE filter_id = ?"
+_DELETE_FILTER = "DELETE FROM filters WHERE id = ?"
+_STANDARD_MOVES = "UPDATE filters SET standard = ? WHERE id = ?"
+
+
 def merge_filter(
     conn: sqlite3.Connection,
     from_id: int,
@@ -317,21 +327,22 @@ def merge_filter(
     into_none: bool = False,
 ) -> list[int]:
     """`into_none`: the answer "no filter" given when that row exists, the spelling joins it."""
-    by_id = "SELECT id, name, is_none, passband, standard FROM filters WHERE id = ?"
-    src = conn.execute(by_id, (from_id,)).fetchone()
-    dst = conn.execute(by_id, (into_id,)).fetchone()
+    src = conn.execute(_FILTER_BY_ID, (from_id,)).fetchone()
+    dst = conn.execute(_FILTER_BY_ID, (into_id,)).fetchone()
     if src is None or dst is None:
         raise LookupError(f"filtro {from_id if src is None else into_id}")
-    joins_none = into_none and dst["is_none"] and not src["is_none"]
+    _, src_name, src_none, _, src_standard = src
+    _, dst_name, dst_none, _, _ = dst
+    joins_none = into_none and dst_none and not src_none
     if not (joins_none or filter_mergeable(src, dst)):
         raise MergeRefusedError("si unisce un filtro vero in un altro, con la banda nota")
-    signature.follow_filter(conn, src["name"], dst["name"])  # "the same filter" there too
-    frames = [r[0] for r in conn.execute("SELECT id FROM frames WHERE filter_id = ?", (from_id,))]
-    conn.execute("UPDATE frames SET filter_id = NULL WHERE filter_id = ?", (from_id,))
-    conn.execute("DELETE FROM filters WHERE id = ?", (from_id,))
-    if src["standard"] is not None:  # after the delete: one row per standard
-        conn.execute("UPDATE filters SET standard = ? WHERE id = ?", (src["standard"], into_id))
-    rename(conn, "filter", src["name"], dst["name"], now)
+    signature.follow_filter(conn, src_name, dst_name)  # "the same filter" there too
+    frames = [r[0] for r in conn.execute(_FILTER_FRAMES, (from_id,))]
+    conn.execute(_FRAMES_OFF_FILTER, (from_id,))
+    conn.execute(_DELETE_FILTER, (from_id,))
+    if src_standard is not None:  # after the delete: one row per standard
+        conn.execute(_STANDARD_MOVES, (src_standard, into_id))
+    rename(conn, "filter", src_name, dst_name, now)
     invalidate(conn, frames, StageName.NORMALIZE, now=now)
     return frames
 

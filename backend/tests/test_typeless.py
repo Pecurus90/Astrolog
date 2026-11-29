@@ -284,6 +284,22 @@ def test_saying_it_is_a_photo_of_the_sky_sends_those_frames_on(conn):
     assert ready(conn, "identify") == [frame_id]
 
 
+@pytest.mark.parametrize(
+    ("risposta", "da"), [(TypeAnswer.LIGHT, "normalize"), (TypeAnswer.CALIBRATION, "identify")]
+)
+def test_an_answer_requeues_its_frames_at_the_time_it_was_given(conn, risposta, da):
+    """Una foto torna dal normalize, una calibrazione si ferma prima dell'oggetto: tutte e due
+    con l'ora della risposta, non con quella dell'orologio."""
+    ora = "2026-11-29T12:00:00+00:00"
+    frame_id = _frame(conn, add_folder(conn, "D:/Astro"), "M51/a.fits", normalized=True)
+    typeless.declare(conn, "D:/Astro/M51", risposta)
+    typeless_answer.apply_answer(conn, _riga(conn, "D:/Astro/M51"), ora)
+    quando = conn.execute(
+        "SELECT updated_at FROM frame_stages WHERE frame_id = ? AND stage = ?", (frame_id, da)
+    ).fetchone()[0]
+    assert quando == ora
+
+
 def test_saying_it_is_calibration_leaves_those_frames_where_they_are(conn):
     """ "E' un file di calibrazione" non manda avanti niente: i file di calibrazione nuovi non
     entrano, e questi, gia' entrati, restano dove sono, senza diventare ore."""

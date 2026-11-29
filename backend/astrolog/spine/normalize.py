@@ -192,6 +192,10 @@ def _one_frame(
         return not filter_known or rig_id is None
 
 
+# module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
+_BAYER, _FILTER_RAW = "bayer_pattern", "filter_raw"
+
+
 def _filter_for(
     conn: sqlite3.Connection,
     frame: sqlite3.Row,
@@ -203,10 +207,10 @@ def _filter_for(
     question until answered."""
     counts, now, answered = writing.counts, writing.now, given.answer
     # colour belongs to the camera, not the frame: a program that omits `BAYERPAT` is not mono
-    bayer = bool(frame["bayer_pattern"])
+    bayer = bool(frame[_BAYER])
     colour = bayer or unfiltered.is_colour(conn, given.camera, colours)
-    said = frame_filter.spelled(conn, frame["filter_raw"])
-    raw = frame["filter_raw"]
+    raw = frame[_FILTER_RAW]
+    said = frame_filter.spelled(conn, raw)
     known = said.standard or said.name or frame_filter.is_broad_word(raw)
     if colour and (unfiltered.says_no_filter(raw) or known):
         return frame_filter.on_colour(conn, raw, said, now, counts)
@@ -216,13 +220,13 @@ def _filter_for(
         if answered is not None and answered.filter == signature.FilterAnswer.NO_FILTER:
             return _no_filter(conn, frame, now)
         if answered is not None and answered.filter_name:
-            return _answered_filter(conn, frame, answered.filter_name, now)
+            return _answered_filter(conn, frame, answered.filter_name)
         return None, False
     return frame_filter.by_name(conn, raw, said, now, counts)
 
 
 def _answered_filter(
-    conn: sqlite3.Connection, frame: sqlite3.Row, name: str, now: str
+    conn: sqlite3.Connection, frame: sqlite3.Row, name: str
 ) -> tuple[int | None, bool]:
     filter_id = filter_id_by_name(conn, name)
     if filter_id is None:

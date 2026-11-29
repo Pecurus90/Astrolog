@@ -16,52 +16,55 @@ def object_measures(
     """`row` is `archive.page`'s; `scope` one of its productions or of its panels, or all."""
     production = scope.production
     on_g, values = _where(row, scope)
-    groups = conn.execute(f"SELECT * FROM object_measure_groups g WHERE {on_g}", values).fetchall()  # noqa: S608 - ours
-    rows = conn.execute(f"SELECT * FROM object_measures g WHERE {on_g}", values).fetchall()  # noqa: S608 - ours
-    nights = conn.execute(
-        "SELECT g.night_id, g.frames, g.pending, n.night_date FROM object_measure_groups g"  # noqa: S608 - ours
-        f" JOIN nights n ON n.id = g.night_id WHERE {on_g}"
-        " AND g.filter_id IS NULL AND g.unfiltered = 0 ORDER BY n.night_date, g.night_id",
-        values,
-    ).fetchall()
-    found = conn.execute(
-        "SELECT g.frames, g.unfiltered, x.id, x.name, x.passband FROM object_measure_groups g"  # noqa: S608 - ours
-        f" LEFT JOIN filters x ON x.id = g.filter_id WHERE {on_g}"
-        " AND g.night_id IS NULL AND (g.filter_id IS NOT NULL OR g.unfiltered = 1)"
-        f" ORDER BY g.unfiltered, {filters_used.order_by('x')}",
-        values,
-    ).fetchall()
-    names = {r["id"]: r["name"] for r in found if not r["unfiltered"]}
+    groups = conn.execute(_GROUPS.format(on_g=on_g), values).fetchall()
+    rows = conn.execute(_MEASURES.format(on_g=on_g), values).fetchall()
+    nights = conn.execute(_NIGHTS.format(on_g=on_g), values).fetchall()
+    found = conn.execute(_FILTERS.format(on_g=on_g), values).fetchall()
+    names = {r[_ID]: r[_NAME] for r in found if not r[_UNFILTERED]}
     series = _series(conn, row, scope, names)
-    whole = next(
-        (g for g in groups if g["night_id"] is None and g["filter_id"] is None
-         and not g["unfiltered"]),
-        None,
-    )  # fmt: skip
+    whole = next((g for g in groups if _is_whole(g)), None)
+    # not written yet (a scan still running): every frame is still to be measured
+    frames, pending = (len(series),) * 2 if whole is None else (whole[_FRAMES], whole[_PENDING])
     return {
         "key": row["key"],
-        # not written yet (a scan still running): every frame is still to be measured
-        "frames": whole["frames"] if whole else len(series),
-        "pending": whole["pending"] if whole else len(series),
+        "frames": frames,
+        "pending": pending,
         "one_production": production is not None or _productions(conn, row) <= 1,
         "groups": [
-            {
-                "key": str(n["night_id"]),
-                "name": None,
-                "night_date": n["night_date"],
-                "frames": n["frames"],
-                "pending": n["pending"],
-            }
-            for n in nights
-        ],  # fmt: skip
+            {"key": str(night), "name": None, "night_date": date, "frames": n, "pending": left}
+            for night, n, left, date in nights
+        ],
         "filters": filters(found),
-        "sets": sets(groups, rows, "night_id", _night_key, names),
+        "sets": sets(groups, rows, _NIGHT, _night_key, names),
         "series": series,
     }
 
 
+# module level: mutmut upper-cases SQL and row keys in functions, and SQLite ignores case
+_ID, _NAME, _NIGHT, _FILTER = "id", "name", "night_id", "filter_id"
+_UNFILTERED, _FRAMES, _PENDING = "unfiltered", "frames", "pending"
+_GROUPS = "SELECT * FROM object_measure_groups g WHERE {on_g}"
+_MEASURES = "SELECT * FROM object_measures g WHERE {on_g}"
+_NIGHTS = (
+    "SELECT g.night_id, g.frames, g.pending, n.night_date FROM object_measure_groups g"
+    " JOIN nights n ON n.id = g.night_id WHERE {on_g}"
+    " AND g.filter_id IS NULL AND g.unfiltered = 0 ORDER BY n.night_date, g.night_id"
+)
+_FILTERS = (
+    "SELECT g.frames, g.unfiltered, x.id, x.name, x.passband FROM object_measure_groups g"  # noqa: S608 - ours
+    " LEFT JOIN filters x ON x.id = g.filter_id WHERE {on_g}"
+    " AND g.night_id IS NULL AND (g.filter_id IS NOT NULL OR g.unfiltered = 1)"
+    f" ORDER BY g.unfiltered, {filters_used.order_by('x')}"
+)
+
+
+def _is_whole(g: sqlite3.Row) -> bool:
+    """The object's set over every night and filter."""
+    return g[_NIGHT] is None and g[_FILTER] is None and not g[_UNFILTERED]
+
+
 def _night_key(g: sqlite3.Row) -> str | None:
-    return None if g["night_id"] is None else str(g["night_id"])
+    return None if g[_NIGHT] is None else str(g[_NIGHT])
 
 
 def _owner(row: dict[str, Any]) -> tuple[int | None, str | None]:

@@ -38,6 +38,12 @@ _SPELLING = (
     " WHERE a.kind = 'filter' AND a.header_value = p.key) AS answered"
     " FROM pipeline_filter_spellings AS p WHERE p.written = ?"
 )
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_BY_NAME = "SELECT id, passband FROM filters WHERE name = ?"
+_BY_STANDARD = "SELECT id FROM filters WHERE standard = ?"
+_TAKEN = "SELECT id, passband, standard, is_none FROM filters WHERE name = ?"
+_ADOPT = "UPDATE filters SET standard = ?, passband = ? WHERE id = ?"
+_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"
 
 
 class Spelled(NamedTuple):
@@ -47,10 +53,11 @@ class Spelled(NamedTuple):
 
 
 def spelled(conn: sqlite3.Connection, raw: str | None) -> Spelled:
-    row = conn.execute(_SPELLING, (raw,)).fetchone() if raw else None
-    if row is None:
+    row = conn.execute(_SPELLING, (raw,)).fetchone()
+    if row is None:  # None or empty is never written (`values.as_name`): no row
         return Spelled(None, None, False)
-    return Spelled(row["standard"], row["filter_name"], bool(row["answered"]))
+    standard, name, answered = row
+    return Spelled(standard, name, bool(answered))
 
 
 def is_broad_word(raw: str | None) -> bool:
@@ -70,11 +77,10 @@ def on_colour(
         found = _said(conn, said, now, counts)
         if found[0] is not None:
             return found
-    if said.name is not None and not said.answered:
-        row = conn.execute("SELECT id, passband FROM filters WHERE name = ?", (said.name,))
-        mine = row.fetchone()
-        if mine is not None and mine["passband"] in SCREW_ON:
-            return mine["id"], True
+    if not said.answered:  # no name: no row, NULL matches nothing
+        mine = conn.execute(_BY_NAME, (said.name,)).fetchone()
+        if mine is not None and mine[1] in SCREW_ON:  # id, passband
+            return mine[0], True
     return standard_row(conn, OSC, now, counts)
 
 
@@ -102,8 +108,8 @@ def _said(
     if said.name is None:
         return None, False
     # the spelling's name is a key of `filters`: renamed it follows, deleted it is NULL
-    row = conn.execute("SELECT id, passband FROM filters WHERE name = ?", (said.name,)).fetchone()
-    return row["id"], row["passband"] != Passband.UNKNOWN
+    filter_id, band = conn.execute(_BY_NAME, (said.name,)).fetchone()
+    return filter_id, band != Passband.UNKNOWN
 
 
 def standard_row(
@@ -111,30 +117,19 @@ def standard_row(
 ) -> tuple[int | None, bool]:
     """Found by `standard`, not by name: renamed, it is still the one. Born when first used; a
     row already called so, with no standard and no other band, is the same filter."""
-    row = conn.execute("SELECT id FROM filters WHERE standard = ?", (standard,)).fetchone()
+    row = conn.execute(_BY_STANDARD, (standard,)).fetchone()
     if row is not None:
-        return row["id"], True
+        return row[0], True
     name, passband = STANDARD_ROWS[standard]
-    taken = conn.execute(
-        "SELECT id, passband, standard, is_none FROM filters WHERE name = ?", (name,)
-    ).fetchone()
+    taken = conn.execute(_TAKEN, (name,)).fetchone()
     if taken is None:
         filter_id = create_filter(conn, name, passband, now, standard=standard)
         counts["filters"] += 1
-    elif (
-        taken["standard"] is None
-        and not taken["is_none"]
-        and taken["passband"] in (passband, Passband.UNKNOWN)
-    ):
-        filter_id = taken["id"]
-        conn.execute(
-            "UPDATE filters SET standard = ?, passband = ? WHERE id = ?",
-            (standard, passband, filter_id),
-        )
+    elif taken[2] is None and not taken[3] and taken[1] in (passband, Passband.UNKNOWN):
+        filter_id = taken[0]  # id, passband, standard, is_none
+        conn.execute(_ADOPT, (standard, passband, filter_id))
         # its frames were a question under that name: they read the known band again
-        frames = [
-            r[0] for r in conn.execute("SELECT id FROM frames WHERE filter_id = ?", (filter_id,))
-        ]
+        frames = [r[0] for r in conn.execute(_FILTER_FRAMES, (filter_id,))]
         invalidate(conn, frames, StageName.NORMALIZE, now=now)
     else:
         log.warning("normalize: nome della lista preso", extra={"filter": name})

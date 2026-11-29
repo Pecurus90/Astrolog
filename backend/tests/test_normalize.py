@@ -36,6 +36,11 @@ def test_each_frame_says_how_far_and_the_log_names_the_stage(conn, tmp_path, cap
         eventi = list(normalize_frames(conn))
     assert [(e["current"], e["total"]) for e in eventi[:-1]] == [(1, 2), (2, 2)]
     assert "normalize: inizio" in [r.getMessage() for r in caplog.records]
+    assert eventi[-1]["total"] == 2
+
+
+def test_a_run_with_nothing_to_do_says_zero_frames(conn):
+    assert list(normalize_frames(conn))[-1]["total"] == 0
 
 
 # --- il corpus: cosa esce dai due programmi ---------------------------------------------

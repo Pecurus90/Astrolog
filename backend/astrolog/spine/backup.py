@@ -318,15 +318,19 @@ def _restore_folder(conn: sqlite3.Connection, folder: dict[str, Any], now: str) 
         log.warning("backup: folder %s not usable here, left out", folder["root_path"])
 
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_NONE_MOVES = "UPDATE filters SET is_none = 0 WHERE is_none = 1 AND name <> ?"
+_STANDARD_MOVES = "UPDATE filters SET standard = NULL WHERE standard = ? AND name <> ?"
+_FILTERS = _Table("filters", _FILTER, ("name",))
+_BANDS_OUT = "DELETE FROM filter_bands WHERE filter_id = ?"
+_BANDS_IN = "INSERT INTO filter_bands(filter_id, band, width_nm) VALUES(?, ?, ?)"
+
+
 def _restore_filter(conn: sqlite3.Connection, f: dict[str, Any], now: str) -> None:
     if f.get("is_none"):
-        conn.execute("UPDATE filters SET is_none = 0 WHERE is_none = 1 AND name <> ?", (f["name"],))
+        conn.execute(_NONE_MOVES, (f["name"],))
     if f.get("standard"):  # one row per standard: the file's wins, as for "no filter"
-        conn.execute("UPDATE filters SET standard = NULL WHERE standard = ? AND name <> ?",
-                     (f["standard"], f["name"]))  # fmt: skip
-    filter_id = _upsert(conn, _Table("filters", _FILTER, ("name",)), f, now)
-    conn.execute("DELETE FROM filter_bands WHERE filter_id = ?", (filter_id,))
-    conn.executemany(
-        "INSERT INTO filter_bands(filter_id, band, width_nm) VALUES(?, ?, ?)",
-        [(filter_id, b["band"], b["width_nm"]) for b in f.get("bands", [])],
-    )
+        conn.execute(_STANDARD_MOVES, (f["standard"], f["name"]))
+    filter_id = _upsert(conn, _FILTERS, f, now)
+    conn.execute(_BANDS_OUT, (filter_id,))
+    conn.executemany(_BANDS_IN, [(filter_id, b["band"], b["width_nm"]) for b in f.get("bands", [])])
