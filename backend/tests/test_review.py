@@ -490,12 +490,13 @@ def test_the_scan_receipt_survives_a_normalize_run(client, tmp_path):
     assert (ultima["id"], ultima["outcome"]) == (prima["run_id"], "completed")
 
 
-def test_the_rig_choices_count_the_poses_from_the_index(client):
-    """La tendina dei setup conta i frame di ogni setup dall'indice, senza leggere la tabella:
+def test_the_rig_choices_do_not_count_the_frames(client):
+    """La tendina dei setup legge i conti che i trigger tengono (`rig_frames`, #16), mai i frame:
     la chiedono la pagina e ogni Applica con una risposta sulla camera."""
     with db(client) as conn:
         plan = " ".join(r[3] for r in conn.execute("EXPLAIN QUERY PLAN " + review_page.USED_RIGS))
-    assert re.search(r"COVERING INDEX frames_rig\b", plan), plan
+    assert "rig_frames" in plan, plan
+    assert not re.search(r"\bframes\b", plan.replace("rig_frames", "")), plan
 
 
 @pytest.mark.parametrize(

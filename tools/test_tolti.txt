@@ -1007,3 +1007,4 @@ test_removed_spellings_are_no_longer_guessed - passo 40.6: il vocabolario vecchi
 test_spellings_to_canonical - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
 test_the_enum_and_the_file_the_frontend_reads_list_the_same_bands - passo 40.6: il vocabolario vecchio dei filtri esce, una lista sola in pipeline/filters.py, provata da test_pipeline_filters e test_one_filter_vocabulary
 test_two_filters_cannot_share_a_key - passo 40.6: pipeline_filters esce; sostituito da test_two_filters_never_share_a_key
+test_the_rig_choices_count_the_poses_from_the_index - passo 40.7: la tendina dei setup legge rig_frames, tenuta dai trigger (#16); sostituito da test_the_rig_choices_do_not_count_the_frames e test_rig_frames.py

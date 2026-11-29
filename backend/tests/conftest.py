@@ -122,18 +122,27 @@ _ROOT_FRAMES_WRONG = (
 )
 
 
+_RIG_FRAMES_WRONG = (
+    "SELECT r.id, h.frames, (SELECT COUNT(*) FROM frames f WHERE f.rig_id = r.id) AS counted"
+    " FROM rigs r LEFT JOIN rig_frames h ON h.rig_id = r.id WHERE h.frames IS NOT counted"
+)
+
+
 def _root_frames_hold(path):
-    """`root_frames` la tengono i trigger: a fine test vale il conto dalle tabelle vere (#16)."""
+    """`root_frames` e `rig_frames` li tengono i trigger: a fine test valgono il conto dalle
+    tabelle vere (#16)."""
     if not path.exists():
         return
     conn = connect(path)
     try:
         wrong = conn.execute(_ROOT_FRAMES_WRONG).fetchall()
+        rigs_wrong = conn.execute(_RIG_FRAMES_WRONG).fetchall()
     except sqlite3.DatabaseError:
         return  # chi rompe il file apposta
     finally:
         conn.close()
     assert not wrong, f"root_frames diverge dal conto: {[tuple(r) for r in wrong]}"
+    assert not rigs_wrong, f"rig_frames diverge dal conto: {[tuple(r) for r in rigs_wrong]}"
 
 
 @pytest.fixture

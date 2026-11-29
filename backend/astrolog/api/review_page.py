@@ -56,8 +56,8 @@ def optics_choices(conn: sqlite3.Connection) -> list[str]:
     return [r["name"] for r in rows]
 
 
-# copies included: the dropdown asks who is used, not the hours
-USED_RIGS = "SELECT rig_id, COUNT(*) AS n FROM frames WHERE rig_id IS NOT NULL GROUP BY rig_id"
+# copies included: the dropdown asks who is used, not the hours; the triggers keep it (#16)
+USED_RIGS = "SELECT rig_id, frames AS n FROM rig_frames WHERE frames > 0"
 
 
 def rig_choices(conn: sqlite3.Connection) -> list[RigChoice]:

@@ -1077,6 +1077,25 @@ CREATE TRIGGER root_frames_frame_out AFTER DELETE ON frames BEGIN
     WHERE p.frame_id = OLD.id AND p.state = 'present' AND p.root_id = root_frames.root_id)
   WHERE root_id IN (SELECT root_id FROM pipeline_files WHERE frame_id = OLD.id); END;
 
+-- DERIVATO. Frame di un setup, copie comprese, per la tendina dei setup di Da confermare e il suo
+-- writer (`api/review_page.rig_choices`). La scrivono i trigger: la lettura non conta (#16).
+CREATE TABLE rig_frames (
+  rig_id INTEGER PRIMARY KEY REFERENCES rigs (id) ON DELETE CASCADE,
+  frames INTEGER NOT NULL CHECK (frames >= 0)
+) STRICT;
+-- la riga nasce col conto dei frame che gia' puntano quell'id: mai uno zero falso
+CREATE TRIGGER rig_frames_rig_in AFTER INSERT ON rigs BEGIN
+  INSERT OR REPLACE INTO rig_frames (rig_id, frames)
+  VALUES (NEW.id, (SELECT COUNT(*) FROM frames WHERE rig_id = NEW.id)); END;
+CREATE TRIGGER rig_frames_frame_in AFTER INSERT ON frames WHEN NEW.rig_id IS NOT NULL BEGIN
+  UPDATE rig_frames SET frames = frames + 1 WHERE rig_id = NEW.rig_id; END;
+CREATE TRIGGER rig_frames_frame_out AFTER DELETE ON frames WHEN OLD.rig_id IS NOT NULL BEGIN
+  UPDATE rig_frames SET frames = frames - 1 WHERE rig_id = OLD.rig_id; END;
+CREATE TRIGGER rig_frames_frame_moved AFTER UPDATE OF rig_id ON frames
+  WHEN NEW.rig_id IS NOT OLD.rig_id BEGIN
+  UPDATE rig_frames SET frames = frames - 1 WHERE rig_id = OLD.rig_id;
+  UPDATE rig_frames SET frames = frames + 1 WHERE rig_id = NEW.rig_id; END;
+
 -- RILEVATO. Spostati trovati da una scansione, scritti con lei: lo schermo legge, mai ricalcola.
 CREATE TABLE pipeline_moves (
   scan_id  INTEGER NOT NULL REFERENCES pipeline_scans (id),
