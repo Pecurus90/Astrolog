@@ -214,11 +214,18 @@ class Behind:
 def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
     """On the setups and cameras the stages after the sky just wrote; each apart, one fallen does
     not stop the others."""
-    from . import frame_suggestions, low_objects, setup_gusts, sqm_measure  # not at app start
+    from . import (  # not at app start
+        frame_judgments,
+        frame_suggestions,
+        low_objects,
+        setup_gusts,
+        sqm_measure,
+    )
 
     works: tuple[tuple[Callable[[], object], str], ...] = (
         (lambda: sqm_measure.inherit_biases(conn, now), "bias delle grafie nuove non dati"),
         (lambda: frame_suggestions.rebuild(conn), "regole fra frame non riscritte"),
+        (lambda: frame_judgments.rebuild(conn), "giudizi di gruppo non riscritti"),
         (lambda: low_objects.rebuild(conn), "oggetti bassi non riscritti"),
         (lambda: setup_gusts.rebuild(conn), "raffiche dei setup non riscritte"),
     )

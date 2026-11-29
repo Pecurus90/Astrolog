@@ -11,6 +11,7 @@ from functools import partial
 from .. import night_measures
 from ..clock import night_date, now_iso
 from ..db.transaction import transaction
+from ..pipeline import frame_judgments
 from ..site_of import Site, Sites, known_sites, site_at
 from . import archive_criteria, gear_usage, mosaic, night_moons, undated
 from . import group_store as store
@@ -53,6 +54,7 @@ def group_frames(conn: sqlite3.Connection) -> Iterator[Event]:
             with transaction(conn):  # a writer between its reads would leave stale counts fresh
                 archive_criteria.write(conn)
             night_measures.rebuild(conn)
+            frame_judgments.rebuild(conn)  # a frame changed night: its night's judgments
             try:  # the Moon of the nights just made: if it falls, only the Moon waits
                 night_moons.refresh(conn)
             except Exception:

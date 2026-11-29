@@ -6,7 +6,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from ..units import ARCSEC_PER_RAD_PER_1000, scale_arcsec_px
+from ..optics_limits import seeing_floor_arcsec
+from ..units import scale_arcsec_px
 
 Card = Mapping[str, Any]
 Number = dict[str, Any]
@@ -20,12 +21,6 @@ GUIDE_SCALE_RANGE = (0.5, 4.0)
 DAWES_ARCSEC_MM = 116.0
 # Only the percentage, a warning above the payload: no maker publishes a margin. [P ADR 0021]
 FULL_LOAD_PERCENT = 100.0
-# Airy FWHM in lambda/D. [C en.wikipedia.org/wiki/Airy_disk: "full width at half maximum ... 1.029"]
-DIFFRACTION_FWHM_PER_LAMBDA_D = 1.029
-# Johnson V, where seeing and stars meet. [C en.wikipedia.org/wiki/Photometric_system: V 551 nm]
-V_BAND_NM = 551.0
-# A square pixel blurs as variance p^2/12; as FWHM 2 sqrt(2 ln 2) / sqrt(12) = 0.68 p. [P ADR 0039]
-PIXEL_FWHM_PER_PIXEL = 2 * math.sqrt(2 * math.log(2)) / math.sqrt(12)
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,9 +104,7 @@ def _seeing_floor(rig: RigCard) -> Number:
     """The star the rig draws with no seeing, F: diffraction and pixel in quadrature (ADR 0039)."""
     scale = _sampling(rig)
     aperture_mm = _need(rig.optics, "optics", "aperture_mm")
-    # nm over mm is 1e-6 rad; ARCSEC_PER_RAD_PER_1000 carries the other 1e3
-    airy = DIFFRACTION_FWHM_PER_LAMBDA_D * V_BAND_NM / aperture_mm * ARCSEC_PER_RAD_PER_1000 / 1000
-    return {"value": math.hypot(airy, PIXEL_FWHM_PER_PIXEL * scale)}
+    return {"value": seeing_floor_arcsec(aperture_mm, scale)}
 
 
 def _field(rig: RigCard) -> Number:

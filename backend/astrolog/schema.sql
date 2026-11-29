@@ -1507,6 +1507,15 @@ CREATE TABLE pipeline_low_objects (
   star     INTEGER NOT NULL CHECK (star IN (0, 1))  -- la soglia della stella, se no dell'esteso
 ) STRICT;
 
+-- RILEVATO. Giudizi di gruppo per frame (ADR 0022, 0039, `pipeline/frame_judgments.py`, fine giro
+-- di Behind e di group): piu' d'uno per frame; nessuna riga: niente da dire o meno di 10 frame.
+CREATE TABLE pipeline_frame_judgments (
+  frame_id INTEGER NOT NULL REFERENCES frames (id) ON DELETE CASCADE,
+  judgment TEXT NOT NULL CHECK (judgment IN ('focus_worse', 'snr_low_night', 'snr_low_object',
+                                             'hfd_high_object', 'at_setup_limit')),
+  PRIMARY KEY (frame_id, judgment)
+) STRICT, WITHOUT ROWID;
+
 -- RILEVATO. Raffiche del setup (ADR 0039, misure.md, `pipeline/setup_gusts.py`): riga se il conto
 -- regge. Il meteo non la legge ancora: 25 km/h fino al passo delle regole del meteo.
 CREATE TABLE pipeline_setup_gusts (

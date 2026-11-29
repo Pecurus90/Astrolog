@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 408; senza fonte: 0.
-Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T tecnico: 98.
+Valori: 411; senza fonte: 0.
+Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T tecnico: 98.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -265,6 +265,14 @@ Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T
 | TREND | `24` | D tavola v76, MisureFrame:226 |
 | TREND_MIN | `4` | D tavola v76, MisureFrame:226 |
 
+### optics_limits.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| DIFFRACTION_FWHM_PER_LAMBDA_D | `1.029` | C en.wikipedia.org/wiki/Airy_disk: "full width at half maximum ... 1.029" |
+| V_BAND_NM | `551.0` | C en.wikipedia.org/wiki/Photometric_system: V 551 nm |
+| PIXEL_FWHM_PER_PIXEL | `2 * math.sqrt(2 * math.log(2)) / math.sqrt(12)` | P ADR 0039 |
+
 ### pipeline/airmass.py
 
 | simbolo | valore | fonte |
@@ -499,6 +507,9 @@ Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T
 | UNUSABLE_SHARE | `3.0` | P ADR 0039 |
 | LOW_SIGNAL_SHARE | `0.5` | C DSPX manual, pre-processing.html 9.2.4 Clouds; software-ok |
 | GROUP_SHARE | `1 / 3` | C DSPX manual, pre-processing.html 9.2.4, after the table; software-ok |
+| FOCUS_WORSE_SHARE | `0.05` | C N.I.N.A. AutofocusAfterHFRIncreaseTrigger.cs, Amount Default = 5 |
+| FOCUS_BEST_PERCENTILE | `0.10` | P ADR 0022: the 10th percentile of the night and filter |
+| JUDGEABLE_FLOOR_ARCSEC | `3.0` | P ADR 0022: F over 3" is "not judgeable on this setup" |
 
 ### pipeline/shape.py
 
@@ -804,9 +815,6 @@ Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T
 | GUIDE_SCALE_RANGE | `(0.5, 4.0)` | U Waddington, PHD2: "preferred range is roughly between 0.5 and 4 arc-sec/px", 2022 |
 | DAWES_ARCSEC_MM | `116.0` | C Dawes limit, astronomy.tools/calculators/telescope_capabilities: 116 / aperture mm |
 | FULL_LOAD_PERCENT | `100.0` | P ADR 0021 |
-| DIFFRACTION_FWHM_PER_LAMBDA_D | `1.029` | C en.wikipedia.org/wiki/Airy_disk: "full width at half maximum ... 1.029" |
-| V_BAND_NM | `551.0` | C en.wikipedia.org/wiki/Photometric_system: V 551 nm |
-| PIXEL_FWHM_PER_PIXEL | `2 * math.sqrt(2 * math.log(2)) / math.sqrt(12)` | P ADR 0039 |
 
 ### spine/scan_history.py
 
@@ -1024,3 +1032,4 @@ Fonti: C norma: 212; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 40; T
 | 0047 | La Luna delle notti scritta da chi scrive, con la versione della formula | accettata, 20/11/2026 (Marco, passo 6.16: "dati derivati materializzati con la versione |  |
 | 0048 | Conteggi sull'intero archivio scritti da chi scrive, con un segno di freschezza | accettata, 21/11/2026 (passo 6.19; regola di Marco del 22/9/2026, "una lettura non |  |
 | 0049 | Le misure delle notti per id, il ponte per file tolto | accettata, 29/11/2026 (passo 40.9). Supera ADR 0045, che lo prevedeva: "il ponte e le |  |
+| 0050 | I giudizi di gruppo scritti per frame | accettata, 29/11/2026 (passo 40.9; Marco 29/11: "5% sulle migliori"). Costruisce i |  |

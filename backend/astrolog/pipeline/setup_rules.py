@@ -1,5 +1,5 @@
 """Rules against the setup (ADR 0039, docs/domini/misure.md): eccentricity out on one tail, the
-"elongated stars" warning, low signal in the group, the gust limits from the setup's FWHM. Pure."""
+"elongated stars" warning, low signal, gusts; focus, SNR, HFD in the group, the floor. Pure."""
 
 import math
 import statistics
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from ..robust import MIN_VALUES, relative_bounds
+from ..units import quantile
 
 ELONGATED_ECCENTRICITY = 0.6  # [U ADR 0039: b/a 0.8, forum usage; sqrt(1 - 0.8^2) = 0.6]
 # Time doubles where wind adds the calm FWHM^2 once (FWHM x sqrt 2), the frame is lost where it
@@ -19,6 +20,10 @@ UNUSABLE_SHARE = 3.0  # [P ADR 0039]
 # under the relative low bound; a rule over a third of the group says the group, not accidents.
 LOW_SIGNAL_SHARE = 0.5  # [C DSPX manual, pre-processing.html 9.2.4 Clouds; software-ok]
 GROUP_SHARE = 1 / 3  # [C DSPX manual, pre-processing.html 9.2.4, after the table; software-ok]
+# Focus worse: HFD past 5% over the night's best, the best its 10th percentile (misure.md).
+FOCUS_WORSE_SHARE = 0.05  # [C N.I.N.A. AutofocusAfterHFRIncreaseTrigger.cs, Amount Default = 5]
+FOCUS_BEST_PERCENTILE = 0.10  # [P ADR 0022: the 10th percentile of the night and filter]
+JUDGEABLE_FLOOR_ARCSEC = 3.0  # [P ADR 0022: F over 3" is "not judgeable on this setup"]
 
 
 @dataclass(frozen=True)
@@ -59,6 +64,31 @@ def low_signal_outliers(weights: Sequence[float | None], stars: Sequence[int | N
         ):
             out.add(i)
     return out
+
+
+def focus_worse(hfds: Sequence[float]) -> set[int]:
+    """Indexes past 5% over the night's best tenth (N.I.N.A.'s refocus trigger). Empty under 10."""
+    if len(hfds) < MIN_VALUES:
+        return set()
+    best = quantile(sorted(hfds), FOCUS_BEST_PERCENTILE)
+    return {i for i, hfd in enumerate(hfds) if hfd > (1 + FOCUS_WORSE_SHARE) * best}
+
+
+def under_low_bound(values: Sequence[float]) -> set[int]:
+    """Indexes under median - 2.5 Qn (ADR 0039). Empty under 10 or with Qn zero."""
+    bounds = relative_bounds(values)
+    return set() if bounds is None else {i for i, v in enumerate(values) if v < bounds.low}
+
+
+def over_high_bound(values: Sequence[float]) -> set[int]:
+    """Indexes over median + 2.5 Qn (ADR 0039). Empty under 10 or with Qn zero."""
+    bounds = relative_bounds(values)
+    return set() if bounds is None else {i for i, v in enumerate(values) if v > bounds.high}
+
+
+def at_setup_limit(fwhm_arcsec: float, floor_arcsec: float) -> bool:
+    """Stars under F, the setup's own floor; a floor over 3" judges nothing (ADR 0022)."""
+    return floor_arcsec <= JUDGEABLE_FLOOR_ARCSEC and fwhm_arcsec < floor_arcsec
 
 
 def too_many_to_say(flagged: int, frames: int) -> bool:

@@ -13,6 +13,13 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
 
 ## Da dare
 
+- [da dare] Giudizi di gruppo, passo 40.9, 29/11: DECISIONI.md:71 dice che SNR basso, fuoco e HFD
+  alta "arrivano piu' avanti, con la regola dei 2,5 Qn". Il fuoco no (Marco 29/11, "5% sulle
+  migliori"): «fuoco peggiore» = HFD oltre il 5% del 10° percentile della notte, la regola di
+  N.I.N.A. (come DECISIONI.md:2138); SNR basso per la notte e per l'oggetto e HFD alta per
+  l'oggetto restano a 2,5 Qn. Anche «al limite del setup» (FWHM sotto F; F oltre 3″: non
+  giudicabile) e' scritto per frame. Correggere la riga 71; i giudizi si disegnano al porting.
+
 - [da dare] Da confermare, domanda del filtro, passo 40.6, 28/11: la strada «Modello da catalogo»
   esce (ADR 0031, Marco 28/11: «Esce ora»), con lei gli stati «Filtri · nessun modello» e
   «Filtri · elenco dei modelli non disponibile» (`Da confermare.dc.html` 124-130, 190;
