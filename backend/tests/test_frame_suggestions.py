@@ -1,7 +1,10 @@
 """Le regole fra frame scritte a fine giro (passo 40.7): eccentricita' rispetto al setup, nuvole
 nel gruppo di DSPX (impostazioni, filtro, posa; notti unite), un suggerimento a frame, il terzo."""
 
+import pytest
+
 from astrolog.pipeline import frame_suggestions
+from astrolog.spine.gear_create import create_filter
 from conftest import one
 
 
@@ -91,6 +94,79 @@ def test_a_copy_does_not_vote_and_a_setup_of_long_stars_is_said(conn):
     frame_suggestions.rebuild(conn)
     assert _notes(conn) == {("elongated_stars", rig)}
     assert _suggestions(conn) == {}
+
+
+def _settings(conn, frame_id, **columns):
+    for name, value in columns.items():
+        conn.execute(f'UPDATE frames SET "{name}" = ? WHERE id = ?', (value, frame_id))  # noqa: S608
+
+
+def test_a_setup_whose_stars_are_all_like_that_is_said_and_the_next_one_still_judged(conn):
+    """Oltre un terzo dei frame del primo setup fuori: e' il setup, tace e lo dice. Il setup dopo
+    si giudica lo stesso, e il suo frame segnato non riceve un secondo suggerimento."""
+    tondo = _rig(conn)
+    for n in range(7):
+        _frame(conn, tondo, n, ecc=0.40 + n / 100)
+    for n in range(7, 12):
+        _frame(conn, tondo, n, ecc=0.90)
+    dopo = _rig(conn, focal=800.0)
+    for n in range(11):
+        _frame(conn, dopo, n, ecc=0.40 + n / 100)
+    odd = _frame(conn, dopo, 11, ecc=0.90, weight=1.0)  # out on both rules
+    frame_suggestions.rebuild(conn)
+    assert _suggestions(conn) == {odd: "eccentricity"}
+    note = conn.execute(
+        'SELECT rig_id, filter_id, exposure_ms, gain, "offset", binning FROM pipeline_group_notes'
+        " WHERE rule = 'eccentricity_is_the_group'"
+    ).fetchall()
+    assert [tuple(r) for r in note] == [(tondo, None, None, None, None, None)]
+
+
+def test_every_setup_s_suggestions_are_kept_for_the_second_rule(conn):
+    """I frame segnati dall'eccentricita' in ogni setup, non solo nell'ultimo, non tornano col
+    segnale basso."""
+    segnati = []
+    for focal in (560.0, 800.0):
+        rig = _rig(conn, focal=focal)
+        for n in range(11):
+            _frame(conn, rig, n, ecc=0.40 + n / 100)
+        segnati.append(_frame(conn, rig, 11, ecc=0.90, weight=1.0))
+    frame_suggestions.rebuild(conn)
+    assert _suggestions(conn) == dict.fromkeys(segnati, "eccentricity")
+
+
+@pytest.mark.parametrize(
+    ("column", "other"),
+    [("filter_id", "filtro"), ("exposure_s", 120.0), ("gain", 200), ("offset", 50),
+     ("binning", 2)],
+)  # fmt: skip
+def test_a_dspx_group_is_one_setting_apart_from_the_next(conn, column, other):
+    """Filtro, posa, guadagno, offset e binning fanno il gruppo: dodici frame deboli con un'altra
+    impostazione sono un altro gruppo, uniforme, e nessuno e' segnato."""
+    if other == "filtro":
+        other = create_filter(conn, "Ha", "HA", "ora")
+    rig = _rig(conn)
+    for n in range(12):
+        _frame(conn, rig, n, weight=10.0)
+    for n in range(12, 24):
+        _settings(conn, _frame(conn, rig, n, weight=3.0), **{column: other})
+    frame_suggestions.rebuild(conn)
+    assert (_suggestions(conn), _notes(conn)) == ({}, set())
+
+
+def test_a_group_that_is_all_low_does_not_silence_the_next(conn):
+    rig = _rig(conn)
+    for n in range(7):
+        _frame(conn, rig, n, weight=10.0)
+    for n in range(7, 12):
+        _frame(conn, rig, n, weight=1.0)  # five of twelve: the group, said
+    for n in range(12, 23):
+        _settings(conn, _frame(conn, rig, n, weight=10.0), gain=200)
+    debole = _frame(conn, rig, 23, weight=1.0)
+    _settings(conn, debole, gain=200)
+    frame_suggestions.rebuild(conn)
+    assert _suggestions(conn) == {debole: "low_signal"}
+    assert _notes(conn) == {("low_signal_is_the_group", rig)}
 
 
 def test_the_rules_are_written_again_not_added(conn):

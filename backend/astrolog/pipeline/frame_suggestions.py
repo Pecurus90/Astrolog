@@ -4,6 +4,8 @@ the setup, low signal within DSPX's group, one suggestion per frame. Pages read,
 import sqlite3
 from collections import defaultdict
 from collections.abc import Iterable
+from dataclasses import dataclass, fields
+from enum import StrEnum
 from typing import Any, NamedTuple
 
 from ..db.transaction import transaction
@@ -30,6 +32,21 @@ _NOTE = (
 )
 
 
+class Rule(StrEnum):
+    """`pipeline_frame_suggestions.rule`."""
+
+    ECCENTRICITY = "eccentricity"
+    LOW_SIGNAL = "low_signal"
+
+
+class GroupNote(StrEnum):
+    """`pipeline_group_notes.rule`."""
+
+    ELONGATED_STARS = "elongated_stars"
+    ECCENTRICITY_IS_THE_GROUP = "eccentricity_is_the_group"
+    LOW_SIGNAL_IS_THE_GROUP = "low_signal_is_the_group"
+
+
 class _Group(NamedTuple):
     """DSPX groups: same camera settings, filter and exposure (pre-processing.html 9.2.4), every
     night together: a whole bad night stands out against the good ones."""
@@ -42,59 +59,85 @@ class _Group(NamedTuple):
     binning: Any
 
 
+@dataclass(frozen=True)
+class _Shot:
+    """A row of `_FRAMES`, by name once: mutmut upper-cases a key written in a function, and
+    `sqlite3.Row` ignores case."""
+
+    id: int
+    rig_id: int
+    filter_id: int | None
+    exposure_ms: int | None
+    gain: Any
+    offset: Any
+    binning: Any
+    eccentricity: float | None
+    psf_signal_weight: float | None
+    stars: int | None
+
+    @classmethod
+    def of(cls, row: sqlite3.Row) -> "_Shot":
+        return cls(**{f.name: row[f.name] for f in fields(cls)})
+
+    @property
+    def group(self) -> _Group:
+        return _Group(
+            self.rig_id, self.filter_id, self.exposure_ms, self.gain, self.offset, self.binning
+        )
+
+
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_CLEAR = ("DELETE FROM pipeline_frame_suggestions", "DELETE FROM pipeline_group_notes")
+_SUGGEST = "INSERT INTO pipeline_frame_suggestions (frame_id, rule) VALUES (?, ?)"
+# a setup's note: no filter, exposure, gain, offset, binning
+_NO_SETTINGS = (None, None, None, None, None)
+
+
 def rebuild(conn: sqlite3.Connection) -> None:
     """Every suggestion and note again, in one transaction: a group is decided on all its frames."""
     with transaction(conn):  # read under the lock: a frame or a setup gone meanwhile cannot fail it
-        rows = conn.execute(_FRAMES).fetchall()
-        conn.execute("DELETE FROM pipeline_frame_suggestions")
-        conn.execute("DELETE FROM pipeline_group_notes")
-        suggested = _eccentricity(conn, rows)
-        _low_signal(conn, rows, suggested)
+        shots = [_Shot.of(r) for r in conn.execute(_FRAMES)]
+        for clear in _CLEAR:
+            conn.execute(clear)
+        suggested = _eccentricity(conn, shots)
+        _low_signal(conn, shots, suggested)
 
 
-def _eccentricity(conn: sqlite3.Connection, rows: Iterable[sqlite3.Row]) -> set[int]:
+def _eccentricity(conn: sqlite3.Connection, shots: Iterable[_Shot]) -> set[int]:
     """By setup over every night (ADR 0039: the shape of the stars is the setup's)."""
-    by_rig: dict[int, list[sqlite3.Row]] = defaultdict(list)
-    for r in rows:
-        if r["eccentricity"] is not None:
-            by_rig[r["rig_id"]].append(r)
+    by_rig: dict[int, list[_Shot]] = defaultdict(list)
+    for s in shots:
+        if s.eccentricity is not None:
+            by_rig[s.rig_id].append(s)
     suggested: set[int] = set()
     for rig_id, group in by_rig.items():
-        values = [r["eccentricity"] for r in group]
+        values = [s.eccentricity for s in group if s.eccentricity is not None]
         out = eccentricity_outliers(values)
         if elongated_stars(values):
-            conn.execute(_NOTE, ("elongated_stars", rig_id, *([None] * 5)))
+            conn.execute(_NOTE, (GroupNote.ELONGATED_STARS, rig_id, *_NO_SETTINGS))
         if too_many_to_say(len(out), len(values)):
-            conn.execute(_NOTE, ("eccentricity_is_the_group", rig_id, *([None] * 5)))
+            conn.execute(_NOTE, (GroupNote.ECCENTRICITY_IS_THE_GROUP, rig_id, *_NO_SETTINGS))
             continue
-        suggested |= _suggest(conn, (group[i]["id"] for i in out), "eccentricity", set())
+        suggested |= _suggest(conn, (group[i].id for i in out), Rule.ECCENTRICITY, set())
     return suggested
 
 
-def _low_signal(conn: sqlite3.Connection, rows: Iterable[sqlite3.Row], suggested: set[int]) -> None:
+def _low_signal(conn: sqlite3.Connection, shots: Iterable[_Shot], suggested: set[int]) -> None:
     """By DSPX group; a frame already suggested keeps its first suggestion."""
-    groups: dict[_Group, list[sqlite3.Row]] = defaultdict(list)
-    for r in rows:
-        key = _Group(
-            r["rig_id"], r["filter_id"], r["exposure_ms"], r["gain"], r["offset"], r["binning"]
-        )  # fmt: skip
-        groups[key].append(r)
+    groups: dict[_Group, list[_Shot]] = defaultdict(list)
+    for s in shots:
+        groups[s.group].append(s)
     for key, group in groups.items():
-        out = low_signal_outliers(
-            [r["psf_signal_weight"] for r in group], [r["stars"] for r in group]
-        )
+        out = low_signal_outliers([s.psf_signal_weight for s in group], [s.stars for s in group])
         if too_many_to_say(len(out), len(group)):
-            conn.execute(_NOTE, ("low_signal_is_the_group", *key))
+            conn.execute(_NOTE, (GroupNote.LOW_SIGNAL_IS_THE_GROUP, *key))
             continue
-        _suggest(conn, (group[i]["id"] for i in out), "low_signal", suggested)
+        _suggest(conn, (group[i].id for i in out), Rule.LOW_SIGNAL, suggested)
 
 
 def _suggest(
-    conn: sqlite3.Connection, frame_ids: Iterable[int], rule: str, taken: set[int]
+    conn: sqlite3.Connection, frame_ids: Iterable[int], rule: Rule, taken: set[int]
 ) -> set[int]:
     new = sorted(set(frame_ids) - taken)
-    conn.executemany(
-        "INSERT INTO pipeline_frame_suggestions (frame_id, rule) VALUES (?, ?)",
-        [(i, rule) for i in new],
-    )
+    conn.executemany(_SUGGEST, [(i, rule) for i in new])
     return set(new)

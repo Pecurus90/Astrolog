@@ -1,6 +1,8 @@
 """Nuvole dentro il gruppo e la regola del terzo (passo 40.7, metodo citato dal manuale di DSPX,
 pre-processing.html, tabella 9.2.4 e righe sotto; software-ok: la fonte, mai il codice)."""
 
+import pytest
+
 from astrolog.pipeline.setup_rules import LOW_SIGNAL_SHARE, low_signal_outliers, too_many_to_say
 
 
@@ -35,6 +37,19 @@ def test_more_stars_than_usual_is_never_low_signal():
 def test_under_ten_frames_the_rule_is_silent():
     weights, stars = _group([10.0] * 8 + [1.0])
     assert low_signal_outliers(weights, stars) == set()
+
+
+def test_ten_frames_are_enough_and_ten_weights_are_enough():
+    """Dieci frame bastano alla regola; dieci pesi bastano alla mediana anche se altri frame non
+    ne hanno. Con nove pesi resta la sola soglia delle stelle."""
+    assert low_signal_outliers(*_group([10.0] * 9 + [1.0])) == {9}
+    assert low_signal_outliers(*_group([10.0] * 9 + [1.0, None, None])) == {9}
+    assert low_signal_outliers(*_group([10.0] * 8 + [1.0, None, None, None])) == set()
+
+
+def test_a_weight_and_a_star_count_go_with_their_own_frame():
+    with pytest.raises(ValueError, match="zip"):
+        low_signal_outliers([10.0] * 12, [400] * 11)
 
 
 def test_more_than_a_third_of_the_group_is_the_group_not_accidents():

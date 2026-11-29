@@ -56,3 +56,4 @@ def test_an_apostrophe_is_part_of_the_name():
         assert text(nome) == nome
     assert text("'M 31'") == "M 31"
     assert text("''") is None
+    assert text("'") == "'"  # one quote alone wraps nothing
