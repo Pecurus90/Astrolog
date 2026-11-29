@@ -7,7 +7,8 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 
-from ..catalog import NamedEntry, lookup
+from ..catalog import CatalogEntry, NamedEntry, lookup
+from ..catalog.load import loaded_version
 from ..clock import now_iso
 from ..vocab.object_label import clean_object_name
 from . import objects, previews
@@ -28,6 +29,9 @@ log = logging.getLogger(__name__)
 # One field carrying the kind in its value: the key is (type, key, field), and two fields would let
 # two contradictory corrections stand on one object.
 CORRECTION = "correction"
+# Written beside it with no catalog: only then the key is a name the sky may later replace (#14);
+# with the catalog a name card is other frames, and must not take the sky's.
+WITHOUT_CATALOG = "correction_without_catalog"
 
 CATALOG, NAME = "catalog:", "name:"  # the target's kind, at the head of the value
 
@@ -170,11 +174,20 @@ def correct_object(
     take the frames back; a declaration is read every time and survives a reset."""
     target = _one_target(found_key, slug, name)
     write_declaration(conn, EntityType.OBJECT, found_key, CORRECTION, target_value(slug, name), now)
+    if loaded_version(conn) is None:
+        write_declaration(conn, EntityType.OBJECT, found_key, WITHOUT_CATALOG, 1, now)
+    else:
+        forget(conn, EntityType.OBJECT, found_key, WITHOUT_CATALOG)
     previews.follow_object(conn, found_key, target)
     if target != found_key and _leads_back(conn, target, found_key):
         # A second thought: the last word wins, so the older step that takes it back goes.
         forget(conn, EntityType.OBJECT, target, CORRECTION)
+        forget(conn, EntityType.OBJECT, target, WITHOUT_CATALOG)
     return target
+
+
+def made_without_catalog(conn: sqlite3.Connection, found_key: str) -> bool:
+    return declared(conn, EntityType.OBJECT, found_key, WITHOUT_CATALOG) == 1
 
 
 def _leads_back(conn: sqlite3.Connection, start: str, home: str) -> bool:
@@ -205,11 +218,19 @@ def target_value(slug: str | None, name: str | None) -> str:
     return f"{CATALOG}{slug}" if slug else f"{NAME}{name}"
 
 
-def catalog_target(conn: sqlite3.Connection, slug: str) -> tuple[str, NamedEntry] | None:
+def catalog_entry(conn: sqlite3.Connection, value: str) -> CatalogEntry | None:
+    """A slug, or a name the catalog knows as a designation: a target written before the catalog
+    came goes to its entry, as `resolved` does at writing (#14)."""
+    return lookup.by_slug(conn, value) or lookup.by_designation(conn, value)
+
+
+def catalog_target(conn: sqlite3.Connection, value: str) -> tuple[str, NamedEntry] | None:
     """`is_primary` because a rule points at the ENTRY, not one spelling: the decider says
     `exact_name` instead of `historic_name`."""
-    entry = lookup.by_slug(conn, slug)
-    return None if entry is None else (entry.name, NamedEntry(**asdict(entry), is_primary=1))
+    entry = catalog_entry(conn, value)
+    if entry is None:
+        return None
+    return entry.name, NamedEntry(**{**asdict(entry), "is_primary": 1})
 
 
 def resolved(
@@ -217,7 +238,7 @@ def resolved(
 ) -> tuple[str | None, str | None]:
     """A written name the catalog knows as a designation goes to its entry, or the hours split over
     two. Only without a slug: with both, "one target" refuses it later."""
-    hit = lookup.by_designation(conn, name) if name and not slug else None
+    hit = catalog_entry(conn, name) if name and not slug else None
     return (hit.slug, None) if hit else (slug, name)
 
 

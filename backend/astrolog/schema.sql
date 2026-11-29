@@ -213,7 +213,8 @@ CREATE TABLE header_aliases (
 -- Lo strato del dichiarato: un valore che l'utente ha impostato su un'entita', e che vince
 -- sul rilevato. In lettura "presenza della riga vince"; il rilevato resta nella sua colonna.
 -- `entity_key` e' una chiave che sopravvive ai reset del rilevato, mai un numero di riga:
--- per un oggetto il nome pulito o lo slug di catalogo, per
+-- per un oggetto il nome pulito o lo slug di catalogo (campo `correction`, e
+-- `correction_without_catalog` = 1 se scritta senza catalogo: #14), per
 -- una notte "sito:<id>|<data>", per una sessione "notte|oggetto|setup", e per delle
 -- COORDINATE quelle che l'header portava, arrotondate al chilometro ("45.60,11.67") -- li' il
 -- campo `site` dice il NOME del sito a cui appartengono i frame ripresi di li'. Sono la chiave

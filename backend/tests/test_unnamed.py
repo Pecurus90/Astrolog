@@ -8,9 +8,10 @@ Che poi l'app lo faccia davvero lo guardano `test_review_unnamed.py` e
 import re
 from dataclasses import asdict
 
+from astrolog.catalog import load
 from astrolog.clock import night_date
 from astrolog.spine import unnamed
-from conftest import add_folder, files_gone, put_file, sky_tried
+from conftest import add_folder, files_gone, put_file, real_bundle, sky_tried
 
 
 def test_the_unnamed_groups_start_from_the_poses_without_a_name(conn):
@@ -174,6 +175,16 @@ def test_the_answer_reaches_a_pose_of_the_same_group_in_another_folder(conn):
     b = _posa(conn, radice, "altrove/b.fits")
     unnamed.declare(conn, _chiave(conn, a), name="Rosetta")
     assert unnamed.named_by_group(conn, _chiave(conn, b)) == ("Rosetta", None)
+
+
+def test_a_group_answer_written_as_a_name_goes_to_its_catalog_entry(conn):
+    """Risposta "M 45" data senza catalogo: arrivato il catalogo, il gruppo va alla voce (#14)."""
+    a = _posa(conn, add_folder(conn, "D:/Astro"), "R/a.fits")
+    unnamed.declare(conn, _chiave(conn, a), name="M 45")
+    assert load.load_catalog(conn, real_bundle()) > 20000
+    named = unnamed.named_by_group(conn, _chiave(conn, a))
+    assert isinstance(named, tuple) and named[1] is not None
+    assert named[1].slug == "m-45"
 
 
 def test_the_answer_hangs_on_the_poses_not_on_a_key_with_the_night(conn):

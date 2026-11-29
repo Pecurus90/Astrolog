@@ -227,5 +227,5 @@ def named_by_group(
         return None
     kind, target = read
     if kind == TargetKind.NAME:
-        return target, None
+        return object_answer.catalog_target(conn, target) or (target, None)
     return object_answer.catalog_target(conn, target)

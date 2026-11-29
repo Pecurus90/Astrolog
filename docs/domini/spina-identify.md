@@ -3,6 +3,11 @@
 Lo stadio `identify` dice quale oggetto c'e' in ogni frame, e tiene le risposte sugli oggetti.
 Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 
+Dal passo 40.8 legge solo la scansione nuova: `frames` lo scrive `pipeline/frame_row.py`, il cielo
+e' la vista `frame_sky` su `pipeline_solutions`. Codice e coda (`frame_stages`) restano nella spina,
+e non c'e' uno stadio vecchio da togliere; il thread di Behind lo prende al 40.11 con la catena
+intera (normalize, identify, group).
+
 ## Cosa chiede l'utente
 
 | richiesta | prova |
@@ -40,6 +45,7 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 | Dove il cielo ha dei candidati decide lui, e l'oggetto del gruppo non lo scavalca; un frame risolto ma senza niente nel cono resta nella sua domanda anche dopo | `test_the_sky_wins_over_the_group_where_it_has_candidates`, `test_a_solved_pose_whose_sky_finds_nothing_is_reached_and_stays_in_the_group`, `test_a_pose_whose_sky_finds_nothing_stays_asked_while_it_waits_to_be_redone` |
 | Rispondo da Da confermare che quel gruppo e' un oggetto -- dal catalogo o scritto -- oppure che non e' un oggetto, una risposta sola; il gruppo resta in pagina con la mia risposta e la cambio, e l'oggetto che nomino non torna da confermare; finche' non rispondo il gruppo conta fra le cose da confermare | `test_answering_with_a_name_moves_the_poses_and_the_group_keeps_its_answer`, `test_an_open_group_counts_and_an_answered_one_does_not`, `test_the_object_named_by_the_answer_is_not_another_question`, `test_answering_with_a_catalog_entry`, `test_not_an_object_is_an_answer_too_and_i_can_change_my_mind`, `test_an_answer_that_says_two_things_or_none_is_refused` |
 | Un oggetto che l'app sa non me lo chiede: quello che il cielo riconosce con certezza, e una sigla del catalogo scritta nel file anche senza cielo (Marco, 6/10/2026); me lo chiede solo col dubbio. La pagina non mi blocca mai: i frame sono gia' in archivio | `test_an_object_the_sky_is_sure_of_is_not_asked`, `test_a_catalog_name_without_a_sky_is_not_asked`, `test_review_only_new_things` |
+| Se correggo un oggetto prima che arrivi il catalogo, la correzione resta quando arriva (#14); una correzione su una card di nomi non sposta i frame che il cielo ha messo altrove | `test_a_correction_made_without_the_catalog_holds_when_the_sky_names_the_object`, `test_a_free_header_name_corrected_without_the_catalog_holds_too`, `test_a_correction_rewritten_with_the_catalog_forgets_it_was_made_without`, `test_a_correction_on_a_card_of_names_leaves_the_frames_the_sky_put_elsewhere`, `test_a_rule_pointing_at_a_name_goes_to_its_catalog_entry`, `test_the_correction_under_the_slug_beats_the_one_under_the_old_name`, `test_a_group_answer_written_as_a_name_goes_to_its_catalog_entry` |
 
 ## Le decisioni
 
@@ -104,7 +110,19 @@ l'ultima, e quella vecchia che riporterebbe indietro si toglie quando la nuova s
 `test_a_renamed_object_comes_back_from_its_own_card`). Chi legge la catena tiene comunque conto
 di dove e' gia' passato: un anello scritto da fuori non gira all'infinito. E la risposta viaggia su una **chiave stabile** (lo slug, o il nome), mai
 sul numero di riga: gli oggetti rimasti senza frame si cancellano e rinascono con numeri nuovi, e
-una risposta agganciata a un numero punterebbe al nulla. Un bersaglio che il
+una risposta agganciata a un numero punterebbe al nulla. **Il catalogo che arriva dopo non la
+perde** (#14, passo 40.8): senza catalogo la chiave e' il nome che decideva (l'header ripulito,
+"M 31" o "Andromeda"), col catalogo lo slug che il cielo trova; se sotto lo slug non c'e'
+correzione, `identify` la cerca sotto quel nome, ma solo se la correzione e' nata **senza
+catalogo**: lo dice il campo `correction_without_catalog` scritto accanto (Marco, 29/11/2026).
+Col catalogo gia' dentro una card di nomi e' dei frame senza cielo, e chi ha il cielo su un'altra
+voce non la segue. Quella sotto lo slug, se c'e', vince. La parola
+dell'utente non si riscrive: si legge con la chiave che aveva. Allo stesso modo un bersaglio
+scritto come nome che il catalogo conosce come sigla ("M 45") va alla sua voce, nella
+correzione, nella regola appresa e nella risposta di un gruppo (`object_answer.catalog_entry`,
+come `resolved` alla scrittura). Il verso opposto, una correzione sotto lo slug con il catalogo
+che poi manca, non si ripara: il catalogo sta nel pacchetto. Le anteprime agganciate alla chiave
+hanno lo stesso buco: Issue #112. Un bersaglio che il
 catalogo non conosce si rifiuta **subito**, con un codice: una dichiarazione puo' spostare dei
 frame, mai farli sparire, e nemmeno puntare al nulla.
 

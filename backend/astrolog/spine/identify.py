@@ -119,7 +119,7 @@ def _one_frame(conn: sqlite3.Connection, frame_id: int, counts: dict[str, int]) 
     if ruled:
         # A rule is the user's word where the sky cannot contradict it: locked.
         decision = _users(decision)
-    decision = _as_the_user_said(conn, decision)
+    decision = _as_the_user_said(conn, decision, named)
     # The user's "not an object" beats name and sky, a group's (no `found_key`) only without
     # candidates. What was found is the card's key; a frame finding nothing keeps the card's.
     put_out = object_answer.said_not_an_object(conn, frame["frame_hash"]) and bool(
@@ -166,9 +166,12 @@ def _named_by_rule(
     return raw, lookup.by_designation(conn, raw), False
 
 
-def _as_the_user_said(conn: sqlite3.Connection, decision: Decision) -> Decision:
-    """The decision after the user's corrections, followed as a chain: a later one overrides."""
+def _as_the_user_said(conn: sqlite3.Connection, decision: Decision, named: str | None) -> Decision:
+    """The decision after the user's corrections, followed as a chain: a later one overrides.
+    Nothing under what was found: the key the frame had without the catalog, `named` (#14)."""
     found = decision.slug or decision.name
+    if found and named and named != found and object_answer.correction_of(conn, found) is None:
+        found = named if object_answer.made_without_catalog(conn, named) else found
     visited: set[str] = set()
     while found:
         target = object_answer.correction_of(conn, found)
@@ -187,14 +190,16 @@ def _towards(
     conn: sqlite3.Connection, decision: Decision, value: str, kind: TargetKind
 ) -> Decision:
     """The decision moved onto `value`, a catalog slug or a free-text name."""
-    entry = lookup.by_slug(conn, value)
-    if kind == TargetKind.CATALOG and entry is None:
+    # a name the catalog knows goes to its entry, as at writing
+    catalog = kind == TargetKind.CATALOG
+    entry = lookup.by_slug(conn, value) if catalog else object_answer.catalog_entry(conn, value)
+    if catalog and entry is None:
         log.warning(
             "identify: la parola dell'utente punta a uno slug che non c'e'", extra={"a": value}
         )
         return decision
     if entry is not None:
-        return replace(_users(decision), slug=value, name=None)
+        return replace(_users(decision), slug=entry.slug, name=None)
     return replace(_users(decision), slug=None, name=value)
 
 
