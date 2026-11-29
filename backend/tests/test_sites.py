@@ -466,8 +466,8 @@ def test_moving_home_to_another_timezone_puts_the_nights_back_in_the_queue(clien
     with connect(client_vuoto.app.state.db_path) as conn:
         notte = _notte(conn, casa["id"], "2024-05-17")
         frame = conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, date_obs, night_id, header_json,"
-            " created_at) VALUES('h', 'light', '2024-05-18T18:00:00.000', ?, '[]', 'now')",
+            "INSERT INTO frames(frame_hash, image_type, date_obs, night_id,"
+            " created_at) VALUES('h', 'light', '2024-05-18T18:00:00.000', ?, 'now')",
             (notte,),
         ).lastrowid
         mark_pending(conn, frame)

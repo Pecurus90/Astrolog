@@ -1,12 +1,11 @@
-"""Cio' che resta di `fits/`: il WCS che ASTAP scrive (lo legge `astap.py`), il marchio di
-calibrazione e il testo di una card salvata (li legge `spine/rewrite.py` da `frames.header_json`).
+"""Cio' che resta di `fits/`: il WCS che ASTAP scrive (lo legge `astap.py`), e il marchio di
+calibrazione, che la scansione scrive dalla scheda (`pipeline/rewrite.py`).
 I campi del frame li legge la scheda della pipeline (`test_pipeline_card.py`)."""
 
 import pytest
 
-from astrolog.fits.frame_type import says_calibrated
-from astrolog.fits.header_keys import text
 from astrolog.fits.header_wcs import solved, wcs_rotation_deg, wcs_scale
+from astrolog.pipeline.rewrite import says_calibrated, text
 
 
 def test_a_calibrated_frame_is_still_a_frame():

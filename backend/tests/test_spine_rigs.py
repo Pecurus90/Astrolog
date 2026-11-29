@@ -142,8 +142,8 @@ def test_a_piece_the_frame_carries_reaches_it_without_a_rig(conn, kind):
     ).lastrowid
     for carica in (pezzo, None):
         conn.execute(
-            f"INSERT INTO frames(frame_hash, image_type, header_json, created_at, {kind}_id)"
-            " VALUES(?, 'light', '[]', ?, ?)",
+            f"INSERT INTO frames(frame_hash, image_type, created_at, {kind}_id)"
+            " VALUES(?, 'light', ?, ?)",
             (f"h{carica}", now_iso(), carica),
         )
     # built once at import: the count reads its copy, the builder is asked here

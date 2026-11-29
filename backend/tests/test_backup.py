@@ -175,8 +175,7 @@ def test_a_scan_reading_before_an_answer_cannot_write_after_it(db_path, monkeypa
     scansione = threading.Thread(target=backup.write_if_new_sample, args=(conn, db_path))
     # un file letto dopo l'ultimo backup: il campione e' nuovo, e la scansione scrive
     frame = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES('h1', 'light', '[]', 'ora')"
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h1', 'light', 'ora')"
     ).lastrowid
     put_file(conn, frame, cartella, "a.fits")
     scansione.start()
@@ -235,8 +234,7 @@ def test_the_sample_names_the_shot_on_disk_when_an_older_one_came_back(conn):
     folder_id = add_folder(conn, "D:/Astro")
     for impronta in ("impronta-x", "impronta-y"):
         conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-            " VALUES(?, 'light', '[]', 'ora')",
+            "INSERT INTO frames(frame_hash, image_type, created_at) VALUES(?, 'light', 'ora')",
             (impronta,),
         )
     riga_x = put_file(conn, 1, folder_id, "a.fits")
@@ -255,8 +253,8 @@ def test_the_answers_keep_their_keys_and_the_folder_its_sample(conn, tmp_path):
     che la riconosce sull'altra macchina."""
     folder_id = add_folder(conn, "D:/Astro")
     conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES('impronta-1', 'unknown', '[]', 'ora')"
+        "INSERT INTO frames(frame_hash, image_type, created_at)"
+        " VALUES('impronta-1', 'unknown', 'ora')"
     )
     put_file(conn, 1, folder_id, "dark/a.fits")
     typeless.declare(conn, "D:/Astro/dark", TypeAnswer.CALIBRATION)

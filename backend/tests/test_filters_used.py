@@ -15,8 +15,8 @@ from group_bench import filtro, luogo
 
 def posa(conn, *, filtro, notte, oggetto, secondi=300.0, copia=None):
     return conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at, filter_id,"
-        " night_id, object_id, exposure_s, copy_of) VALUES(?, 'light', '[]', 'ora', ?, ?, ?, ?, ?)",
+        "INSERT INTO frames(frame_hash, image_type, created_at, filter_id,"
+        " night_id, object_id, exposure_s, copy_of) VALUES(?, 'light', 'ora', ?, ?, ?, ?, ?)",
         (f"h{conn.total_changes}-{filtro}-{oggetto}", filtro, notte, oggetto, secondi, copia),
     ).lastrowid
 

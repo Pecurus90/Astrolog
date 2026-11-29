@@ -324,14 +324,12 @@ CREATE TABLE frames (
   -- Il file dichiara di essere stato lavorato dopo la camera: le calibrazioni applicate
   -- (`calibrated`), o due programmi diversi nominati insieme (`rewritten`); il loro peso sta
   -- in `spine/rewrite.py`. Non dice CHI, e da solo non toglie niente a nessuno: decide quale di due gemelli e'
-  -- l'originale. Lo ricava `normalize` dall'header, perche' distinguere due programmi vuole
-  -- il vocabolario.
-  rewrite_mark   TEXT CHECK (rewrite_mark IN ('calibrated', 'rewritten')),   -- normalize
+  -- l'originale. Lo scrive la scansione dall'header della scheda (`pipeline/rewrite.py`).
+  rewrite_mark   TEXT CHECK (rewrite_mark IN ('calibrated', 'rewritten')),   -- scan
   ra_hint_deg    REAL,                             -- dall'header: indizio per il solver, non verita'
   dec_hint_deg   REAL,
   site_lat       REAL,                             -- dall'header: indizio per "rivedi i siti"
   site_lon       REAL,
-  header_json    TEXT NOT NULL,                    -- l'header intero, lista di coppie
   filter_id      INTEGER REFERENCES filters (id),  -- normalize
   object_id      INTEGER REFERENCES objects (id),  -- identify
   -- Il cielo misurato di questo frame non ha nessun candidato nel campo (1), ne ha (0), o non si sa

@@ -611,8 +611,8 @@ def test_resume_without_any_scan_behind_does_not_look_for_one(db_path, tmp_path)
     with TestClient(create_app(db_path), base_url="http://localhost") as client:
         with connect(db_path) as conn:
             frame_id = conn.execute(
-                "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-                " VALUES('a-mano', 'light', '[]', '2026-09-16T00:00:00Z')"
+                "INSERT INTO frames(frame_hash, image_type, created_at)"
+                " VALUES('a-mano', 'light', '2026-09-16T00:00:00Z')"
             ).lastrowid
             mark_pending(conn, frame_id, "2026-09-16T00:00:00Z")
 
@@ -757,8 +757,8 @@ def test_run_with_work_waiting_while_a_job_runs_says_busy(db_path):
     with TestClient(create_app(db_path), base_url="http://localhost") as client:
         with connect(db_path) as conn:
             frame_id = conn.execute(
-                "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-                " VALUES('a-mano', 'light', '[]', '2026-09-16T00:00:00Z')"
+                "INSERT INTO frames(frame_hash, image_type, created_at)"
+                " VALUES('a-mano', 'light', '2026-09-16T00:00:00Z')"
             ).lastrowid
             mark_pending(conn, frame_id, "2026-09-16T00:00:00Z")
         porta = _held_job(client.app.state.worker)

@@ -34,8 +34,8 @@ def oggetto(conn, nome, slug=None):
 
 def posa(conn, oggetto_id, *, filtro=None, secondi=300.0):
     return conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at, object_id,"
-        " filter_id, exposure_s) VALUES(?, 'light', '[]', ?, ?, ?, ?)",
+        "INSERT INTO frames(frame_hash, image_type, created_at, object_id,"
+        " filter_id, exposure_s) VALUES(?, 'light', ?, ?, ?, ?)",
         (f"h{conn.total_changes}-{oggetto_id}", ORA, oggetto_id, filtro, secondi),
     ).lastrowid
 

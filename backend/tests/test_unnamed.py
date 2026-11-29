@@ -35,8 +35,8 @@ def _posa(conn, folder_id, rel_path, *, date: str | None = NOTTE, pointing=ROSET
     frame_id = conn.execute(
         "INSERT INTO frames(frame_hash, image_type, date_obs, local_night, object_raw,"
         " instrument_raw, telescope_raw, ra_hint_deg, dec_hint_deg, focal_mm_raw, pixel_size_um,"
-        " naxis1, naxis2, header_json, created_at)"
-        " VALUES(?, 'light', ?, ?, NULL, ?, ?, ?, ?, ?, ?, 6000, ?, '[]', 'ora')",
+        " naxis1, naxis2, created_at)"
+        " VALUES(?, 'light', ?, ?, NULL, ?, ?, ?, ?, ?, ?, 6000, ?, 'ora')",
         (
             f"{folder_id}:{rel_path}",
             date,

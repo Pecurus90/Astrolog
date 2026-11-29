@@ -12,9 +12,9 @@ import pytest
 
 from astrolog.fits.header_wcs import solved, wcs_rotation_deg, wcs_scale
 from astrolog.pipeline.card import FrameType, read_card
+from astrolog.pipeline.rewrite import rewrite_mark
 from astrolog.pipeline.scanner import program_of, read_header
 from astrolog.pipeline.values import Program
-from astrolog.spine.rewrite import rewrite_mark
 from conftest import corpus_lines, fits_bytes
 
 CORPUS = Path(__file__).with_name("header")

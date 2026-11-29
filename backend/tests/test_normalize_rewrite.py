@@ -12,7 +12,7 @@ grafie sono lo stesso programma lo sa il vocabolario, e `fits` non puo' consulta
 
 import pytest
 
-from astrolog.spine.rewrite import rewrite_mark
+from astrolog.pipeline.rewrite import rewrite_mark
 
 # Lo stato di calibrazione: ogni valore che l'header puo' portare, e cosa deve rispondere
 # **ognuna** delle due chiavi. Le due convenzioni sono diverse -- `CALSTAT` e' un codice di

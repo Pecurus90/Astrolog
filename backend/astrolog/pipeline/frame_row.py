@@ -9,11 +9,10 @@ from typing import Any
 
 from ..clock import night_date, night_instant
 from ..place import timezone_of_frame
+from .rewrite import ACQUISITION_KEYS, rewrite_mark
 
 # frame types the archive holds: calibration frames stay in the pipeline (SQM bias, darks)
 ARCHIVED = {"light": "light", "unknown": "unknown"}
-# SBIG names; ACQUISITION before WRITER (fits/header_keys.py, until it goes)
-_SOFTWARE_KEYS = ("SWCREATE", "CREATOR")
 _BAYER = re.compile(r"^(RGGB|GRBG|BGGR|GBRG|CMYG|CYGM)$", re.IGNORECASE | re.ASCII)
 
 _CARD = (
@@ -44,7 +43,7 @@ COLUMNS = (
     "naxis1", "naxis2", "binning", "pixel_size_um", "bayer_pattern", "focal_mm_raw",
     "filter_raw", "object_raw", "telescope_raw", "instrument_raw", "filter_wheel_raw",
     "focuser_raw", "guide_camera_raw", "software_raw", "ra_hint_deg", "dec_hint_deg",
-    "site_lat", "site_lon", "header_json",
+    "site_lat", "site_lon", "rewrite_mark",
 )  # fmt: skip
 _NIGHT = ("local_night", "local_tz", "night_instant")
 # want the vocabulary: NULL until normalize judges them (spine/header_asks.fill)
@@ -96,7 +95,7 @@ def values_of(card: sqlite3.Row) -> dict[str, Any]:
     """The old scan's raw columns, from the card and, where it kept the raw text, the header."""
     header: dict[str, Any] = json.loads(card["header"])
     bayer = _text(header.get("BAYERPAT"))
-    software = next((t for k in _SOFTWARE_KEYS if (t := _text(header.get(k)))), None)
+    software = next((t for k in ACQUISITION_KEYS if (t := _text(header.get(k)))), None)
     start = card["start_utc"]
     return {
         "frame_hash": card["fingerprint"],
@@ -124,7 +123,7 @@ def values_of(card: sqlite3.Row) -> dict[str, Any]:
         "dec_hint_deg": card["pointing_dec_deg"],
         "site_lat": card["site_lat_deg"],
         "site_lon": card["site_lon_deg"],
-        "header_json": json.dumps(list(header.items()), ensure_ascii=False),
+        "rewrite_mark": rewrite_mark(header),
     }
 
 

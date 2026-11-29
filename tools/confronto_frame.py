@@ -82,6 +82,14 @@ def _paths(conn: sqlite3.Connection, same: list[tuple[str, str]]) -> dict[int, s
     return out
 
 
+# the card file's header (pipeline_headers, step 40.7); NULL without a card
+_FRAMES = (
+    "SELECT f.*, h.header AS card_header FROM frames AS f"
+    " LEFT JOIN pipeline_frames AS fr ON fr.id = f.id"
+    " LEFT JOIN pipeline_headers AS h ON h.file_id = fr.card_file_id"
+)
+
+
 def _header(raw: str) -> dict[str, Any]:
     pairs = json.loads(raw)
     items = pairs.items() if isinstance(pairs, dict) else pairs
@@ -118,10 +126,14 @@ def frames(db: Path, same: list[tuple[str, str]]) -> dict[str, dict[str, Any]]:
     paths = _paths(conn, same)
     names = _names(conn)
     out = {}
-    for row in conn.execute("SELECT * FROM frames"):
+    for row in conn.execute(_FRAMES):
         d = dict(row)
         _named(d, names)
-        d["header"] = _header(d.pop("header_json"))
+        # before step 40.7 the frame held its header; since, the card's file does
+        held = d.pop("header_json", None)
+        card = d.pop("card_header", None)
+        raw = held if held is not None else card
+        d["header"] = None if raw is None else _header(raw)  # no card: absent, not empty
         d["file"] = paths.get(d["id"], f"(no file) {d['frame_hash']}")
         out[d["file"]] = d
     return out

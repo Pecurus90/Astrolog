@@ -94,7 +94,7 @@ def test_scan_stores_raw_fields_and_marks_every_stage_pending(conn, tmp_path):
         "RGGB",
         3.76,
     )
-    assert row["image_type"] == "light" and row["header_json"].startswith("[")
+    assert row["image_type"] == "light"
     assert row["filter_id"] is None and row["object_id"] is None  # normalize non e' passato
     assert {r[0] for r in conn.execute("SELECT stage FROM frame_stages")} == set(STAGES)
     for stage in STAGES:

@@ -17,8 +17,8 @@ def _frame(conn, group, night=None, rig=None):
     """`group` va in `object_raw`: il proprietario delle prove, senza bisogno di un oggetto."""
     n = conn.execute("SELECT COUNT(*) FROM frames").fetchone()[0]
     conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, object_raw, local_night, rig_id, header_json,"
-        " created_at) VALUES (?, 'light', ?, ?, ?, '[]', ?)",
+        "INSERT INTO frames(frame_hash, image_type, object_raw, local_night, rig_id,"
+        " created_at) VALUES (?, 'light', ?, ?, ?, ?)",
         (f"h{n}", group, night, rig, LATER),
     )
 

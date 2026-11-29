@@ -155,8 +155,7 @@ def test_the_user_answer_is_never_overwritten(archivio):
     )
     # con un frame gia' attaccato: un oggetto a zero frame e' un residuo e la spazzata lo toglie
     sua = archivio.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES('gia-sua', 'light', '[]', 'now')"
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('gia-sua', 'light', 'now')"
     ).lastrowid
     archivio.execute("UPDATE frames SET object_id = 9 WHERE id = ?", (sua,))
     frame = posa(archivio, obj="M 31", cielo=M45)  # un frame dubbio, che vorrebbe abbassare

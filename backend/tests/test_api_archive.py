@@ -35,8 +35,8 @@ def test_a_missing_solver_is_said_with_the_frames_it_leaves(client, db_path, mon
     """Senza ASTAP i frame senza oggetto restano non risolti, e la rotta lo dice con loro."""
     with connect(db_path) as conn:
         conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, header_json, exposure_s, created_at)"
-            " VALUES('senza-oggetto', 'light', '[]', 60.0, 'x')"
+            "INSERT INTO frames(frame_hash, image_type, exposure_s, created_at)"
+            " VALUES('senza-oggetto', 'light', 60.0, 'x')"
         )
         conn.commit()
     monkeypatch.setattr("astrolog.api.archive.solver_where", lambda _conn: (None, None))
@@ -100,9 +100,9 @@ def test_a_rewritten_copy_is_not_another_hour_of_sky(client, db_path):
         prima = per_nome(archivio(client))[nome]
 
         conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, header_json, object_id, exposure_s,"
+            "INSERT INTO frames(frame_hash, image_type, object_id, exposure_s,"
             " copy_of, created_at)"
-            " VALUES('copia-di-prova', 'light', '{}', ?, ?, ?, '2026-09-16T00:00:00Z')",
+            " VALUES('copia-di-prova', 'light', ?, ?, ?, '2026-09-16T00:00:00Z')",
             (originale["object_id"], originale["exposure_s"] or 300.0, originale["id"]),
         )
         conn.commit()
@@ -124,8 +124,8 @@ def test_a_pose_without_a_time_is_not_zero_hours(client, db_path):
         ore_prima = per_nome(archivio(client))[nome]["integration_s"]
 
         conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, header_json, object_id, exposure_s,"
-            " created_at) VALUES('senza-tempo', 'light', '{}', ?, NULL, '2026-09-16T00:00:00Z')",
+            "INSERT INTO frames(frame_hash, image_type, object_id, exposure_s,"
+            " created_at) VALUES('senza-tempo', 'light', ?, NULL, '2026-09-16T00:00:00Z')",
             (oggetto,),
         )
         conn.commit()
@@ -207,15 +207,15 @@ def test_the_filters_of_an_object_come_with_it_from_the_same_house(client, db_pa
             for _ in range(quante):
                 pose.append(
                     conn.execute(
-                        "INSERT INTO frames(frame_hash, image_type, header_json,"
+                        "INSERT INTO frames(frame_hash, image_type,"
                         " object_id, filter_id, exposure_s, created_at)"
-                        " VALUES(?, 'light', '{}', ?, ?, ?, 'x')",
+                        " VALUES(?, 'light', ?, ?, ?, 'x')",
                         (f"filtri-{filtro}-{len(pose)}", oggetto, filtro, secondi),
                     ).lastrowid
                 )
         conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, header_json, object_id, filter_id,"
-            " exposure_s, copy_of, created_at) VALUES('filtri-copia', 'light', '{}', ?, ?, 600.0,"
+            "INSERT INTO frames(frame_hash, image_type, object_id, filter_id,"
+            " exposure_s, copy_of, created_at) VALUES('filtri-copia', 'light', ?, ?, 600.0,"
             " ?, 'x')",
             (oggetto, ha, pose[0]),
         )

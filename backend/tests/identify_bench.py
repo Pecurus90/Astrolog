@@ -31,8 +31,8 @@ def posa(conn, *, obj=None, cielo=None, solve="done", hash_="h", quando=None, ca
     `campo` e' quanto e' larga la foto in gradi: piu' e' larga, piu' candidati porta: serve ai
     test che si giocano su quanti ne arrivano alla decisione."""
     frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, object_raw, date_obs, header_json,"
-        " created_at) VALUES(?, 'light', ?, ?, '[]', 'now')",
+        "INSERT INTO frames(frame_hash, image_type, object_raw, date_obs,"
+        " created_at) VALUES(?, 'light', ?, ?, 'now')",
         (f"{hash_}{obj}{cielo}", obj, quando),
     ).lastrowid
     mark_pending(conn, frame_id)
@@ -59,8 +59,7 @@ def occupante(conn, object_id, nomi):
             (object_id, nome, int(i == 0)),
         )
     frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES(?, 'light', '[]', 'now')",
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES(?, 'light', 'now')",
         (f"occupante{object_id}",),
     ).lastrowid
     conn.execute("UPDATE frames SET object_id = ? WHERE id = ?", (object_id, frame_id))

@@ -10,10 +10,7 @@ from astrolog.pipeline.changes import open_receipt
 from astrolog.spine import scan_store
 from conftest import add_folder
 
-_A_FRAME = (
-    "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-    " VALUES('h', 'light', '[]', 'now')"
-)
+_A_FRAME = "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h', 'light', 'now')"
 
 
 def _frames(conn):

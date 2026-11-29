@@ -129,10 +129,11 @@ def test_a_frame_whose_rig_is_unknown_does_not_open_two_sessions(archivio):
 
 def test_the_date_of_the_pose_is_utc_even_when_the_local_one_disagrees(archivio):
     """Lo standard FITS dice che `DATE-OBS` e' UTC (accordo IAU-FWG sulle date,
-    <https://fits.gsfc.nasa.gov/year2000.html>, 4.4): un `DATE-LOC` che non torna col fuso non
-    ferma il frame e non lo sposta. 18:00 UTC in Arizona sono le 11:00 del 15, la notte del 14."""
+    <https://fits.gsfc.nasa.gov/year2000.html>, 4.4). 18:00 UTC in Arizona sono le 11:00 del 15,
+    la notte del 14. `DATE-LOC` lo legge solo la scheda, per l'orologio del PC
+    (`test_pipeline_card.py`): il frame non lo porta."""
     luogo(archivio, ARIZONA)
-    f = posa(archivio, quando="2024-01-15T18:00:00.000", ora_locale="2024-01-15T18:00:00.000")
+    f = posa(archivio, quando="2024-01-15T18:00:00.000")
     corri(archivio)
     assert stato(archivio, f) == ("done", None)
     assert notte_di(archivio, f)["night_date"] == "2024-01-14"

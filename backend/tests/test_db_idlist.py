@@ -73,8 +73,7 @@ def test_the_list_behaves_like_the_placeholders_it_replaces(conn):
     Con una chiave primaria non era cosi': un id ripetuto sollevava (e prima non succedeva), e
     un `None` si prendeva un rowid -- cioe' `detach` avrebbe staccato l'oggetto della posa 1."""
     conn.execute(
-        "INSERT INTO frames(id, frame_hash, image_type, header_json, created_at)"
-        " VALUES(1, 'h1', 'light', '[]', 'now')"
+        "INSERT INTO frames(id, frame_hash, image_type, created_at) VALUES(1, 'h1', 'light', 'now')"
     )
     conn.execute("UPDATE frames SET object_id = NULL WHERE id = 1")
 
@@ -88,8 +87,8 @@ def test_a_cursor_still_open_after_the_block_does_not_lose_rows(conn):
     ancora aperto perdeva righe **in silenzio**, che e' il guasto peggiore che ci sia."""
     for i in (1, 2, 3):
         conn.execute(
-            "INSERT INTO frames(id, frame_hash, image_type, header_json, created_at)"
-            " VALUES(?, ?, 'light', '[]', 'now')",
+            "INSERT INTO frames(id, frame_hash, image_type, created_at)"
+            " VALUES(?, ?, 'light', 'now')",
             (i, f"h{i}"),
         )
     with idlist.holding(conn, [1, 2, 3]) as listed:

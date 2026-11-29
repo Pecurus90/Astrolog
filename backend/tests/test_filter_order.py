@@ -59,8 +59,8 @@ def banco(conn):
     ).lastrowid
     for secondi, nome in enumerate(["Nessun filtro", *reversed(ATTESO)], start=1):
         conn.execute(
-            "INSERT INTO frames(frame_hash, image_type, header_json, created_at, object_id,"
-            " filter_id, exposure_s) VALUES(?, 'light', '[]', ?, ?, ?, ?)",
+            "INSERT INTO frames(frame_hash, image_type, created_at, object_id,"
+            " filter_id, exposure_s) VALUES(?, 'light', ?, ?, ?, ?)",
             (f"h-{nome}", now_iso(), oggetto, ids[nome], 60.0 / secondi),
         )
     return oggetto

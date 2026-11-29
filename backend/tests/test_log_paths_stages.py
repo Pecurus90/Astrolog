@@ -52,8 +52,7 @@ def test_data_dir_default_is_per_user(monkeypatch):
 
 def test_stages_status_and_pending(conn):
     conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES('h1', 'light', '[]', 'now')"
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h1', 'light', 'now')"
     )
     mark_pending(conn, 1)
     assert ready(conn, "normalize") == [1]
@@ -73,8 +72,7 @@ def test_a_frame_held_by_a_failed_stage_is_not_work_left(conn):
     """Normalizzazione fallita: `identify` e `group` non lo prenderanno mai. Contato come lavoro
     da fare, Avvia partirebbe a vuoto a ogni giro."""
     conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES('h9', 'light', '[]', 'now')"
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h9', 'light', 'now')"
     )
     mark_pending(conn, 1)
     set_status(conn, 1, "normalize", "failed", reason="boom")
@@ -85,8 +83,7 @@ def test_a_frame_held_by_a_failed_stage_is_not_work_left(conn):
 
 def _una_posa(conn):
     conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES('h1', 'light', '[]', 'now')"
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h1', 'light', 'now')"
     )
     mark_pending(conn, 1)
     return 1

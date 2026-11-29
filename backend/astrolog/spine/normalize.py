@@ -22,7 +22,6 @@ from . import (
     gear_usage,
     header_asks,
     night_rig,
-    rewrite,
     rigs,
     signature,
     typeless_folders,
@@ -86,7 +85,6 @@ class _Round(NamedTuple):
     buckets: store.CameraBuckets
     cameras: dict[int, Given]
     copy_of: dict[int, int | None]
-    marks: dict[int, rewrite.RewriteMark | None]
     colours: Colours
 
 
@@ -94,13 +92,13 @@ def _before_the_round(conn: sqlite3.Connection) -> tuple[list[int], _Round]:
     """Frames whose answers these decisions change join this same round."""
     frame_ids = ready(conn, StageName.NORMALIZE)
     if not frame_ids:
-        return [], _Round({}, {}, {}, {}, {})
+        return [], _Round({}, {}, {}, {})
     # a frame that names the camera can change the one its night gives to frames that do not
     neighbours = set(night_rig.in_nights_of(conn, frame_ids)) - set(frame_ids)
     if neighbours:
         invalidate(conn, neighbours, StageName.NORMALIZE)
     frame_ids = ready(conn, StageName.NORMALIZE)
-    copy_of, marks, redo = copies.decide(store.broods(conn, frame_ids), frame_ids)
+    copy_of, redo = copies.decide(store.broods(conn, frame_ids), frame_ids)
     if redo:
         invalidate(conn, redo, StageName.NORMALIZE)
     frame_ids = ready(conn, StageName.NORMALIZE)
@@ -134,7 +132,7 @@ def _before_the_round(conn: sqlite3.Connection) -> tuple[list[int], _Round]:
         for i in sorted(moved):
             cameras[i] = _camera_of(conn, store.frame(conn, i), nights, answers)
             frame_ids.append(i)
-    return frame_ids, _Round(buckets, cameras, copy_of, marks, colours)
+    return frame_ids, _Round(buckets, cameras, copy_of, colours)
 
 
 def _camera_of(
@@ -187,8 +185,7 @@ def _one_frame(
         if (filter_id, rig_id, software, copy_of) != was:
             # these change the answers downstream: always through here, never a hand UPDATE
             invalidate(conn, [frame["id"]], StageName.NORMALIZE, now=now)
-        mark = context.marks[frame_id] if frame_id in context.marks else rewrite.mark_of(frame)
-        written = store.Normalized(filter_id, rig_id, software, copy_of, mark, carried)
+        written = store.Normalized(filter_id, rig_id, software, copy_of, carried)
         store.set_normalized(conn, frame["id"], written)
         set_status(conn, frame["id"], StageName.NORMALIZE, StageStatus.DONE, now=now)
         counts["normalized"] += 1

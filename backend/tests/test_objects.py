@@ -33,7 +33,7 @@ def posa(conn, *, oggetto_id=1, tempo=TEMPO, copia=None):
     """Un frame attaccato a quell'oggetto. `copia` lo rende la copia riscritta di un altro."""
     return conn.execute(
         "INSERT INTO frames(frame_hash, image_type, object_id, copy_of, exposure_s,"
-        " header_json, created_at) VALUES(?, 'light', ?, ?, ?, '[]', ?)",
+        " created_at) VALUES(?, 'light', ?, ?, ?, ?)",
         (f"o{next(_progressivo)}", oggetto_id, copia, tempo, now_iso()),
     ).lastrowid
 

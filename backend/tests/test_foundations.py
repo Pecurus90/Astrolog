@@ -141,8 +141,7 @@ def test_running_does_not_exist_in_the_db(conn, tmp_path):
         stages.set_status(conn, 1, "normalize", "running")
     assert "running" not in stages.StageStatus
     conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES('h1', 'light', '[]', 'now')"
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h1', 'light', 'now')"
     )
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(

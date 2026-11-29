@@ -24,8 +24,7 @@ from conftest import add_folder, move_folder, put_file, sky_tried, write_fits, w
 def _frame(conn, folder_id, rel_path):
     """Un frame senza tipo che il cielo non sa dire, con la sua posizione: senza FITS."""
     frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES(?, 'unknown', '[]', 'ora')",
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES(?, 'unknown', 'ora')",
         (f"{folder_id}:{rel_path}",),
     ).lastrowid
     put_file(conn, frame_id, folder_id, rel_path)

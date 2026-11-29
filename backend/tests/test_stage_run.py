@@ -10,8 +10,7 @@ from astrolog.spine.stages import set_status
 
 def _a_frame(conn):
     return conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES('h', 'light', '[]', 'now')"
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('h', 'light', 'now')"
     ).lastrowid
 
 

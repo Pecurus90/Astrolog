@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from ..db import idlist
 from ..units import same_focal
 from . import counts
-from .rewrite import RewriteMark
 
 # Rig focal (ADR 0016): measured with the card's pixel; else scale x rig camera's pixel (yours over
 # the files') x binning, never the sky's pixel; else FOCALLEN. `focal_from_scale`: db/connect.
@@ -95,7 +94,7 @@ def set_camera_specs(conn: sqlite3.Connection, camera_id: int, said: CameraFromF
 # Every frame claiming to be the same shot as one given (date, camera, exposure). One without all
 # three has no brood: `NULL = NULL` would tie real frames together.
 _BROODS = """
-SELECT f.id, f.date_obs, f.instrument_raw, f.exposure_s, f.software_raw, f.header_json, f.copy_of
+SELECT f.id, f.date_obs, f.instrument_raw, f.exposure_s, f.software_raw, f.rewrite_mark, f.copy_of
 FROM frames f JOIN (
     SELECT DISTINCT date_obs, instrument_raw, exposure_s FROM frames WHERE id IN {listed}
     AND date_obs IS NOT NULL AND instrument_raw IS NOT NULL AND exposure_s IS NOT NULL
@@ -106,8 +105,7 @@ ORDER BY f.date_obs, f.instrument_raw, f.exposure_s
 
 
 def broods(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> Iterator[sqlite3.Row]:
-    """Row by row, so the headers of the whole queue are never in memory together; the id list
-    stays held until the reading ends."""
+    """Row by row; the id list stays held until the reading ends."""
     with idlist.holding(conn, frame_ids) as listed:
         yield from conn.execute(_BROODS.format(listed=listed))
 
@@ -170,7 +168,6 @@ class Normalized:
     rig_id: int | None
     software: str | None
     copy_of: int | None
-    rewrite_mark: RewriteMark | None
     on_frame: Mapping[str, int | None]
 
 
@@ -178,14 +175,13 @@ def set_normalized(conn: sqlite3.Connection, frame_id: int, row: Normalized) -> 
     columns = "".join(f", {k}_id = ?" for k in counts.CARRIED)
     # kinds are ours, never user values
     conn.execute(
-        "UPDATE frames SET filter_id = ?, rig_id = ?, software = ?, copy_of = ?,"  # noqa: S608
-        f" rewrite_mark = ?{columns} WHERE id = ?",
+        "UPDATE frames SET filter_id = ?, rig_id = ?, software = ?,"  # noqa: S608
+        f" copy_of = ?{columns} WHERE id = ?",
         (
             row.filter_id,
             row.rig_id,
             row.software,
             row.copy_of,
-            row.rewrite_mark,
             *(row.on_frame[k] for k in counts.CARRIED),
             frame_id,
         ),

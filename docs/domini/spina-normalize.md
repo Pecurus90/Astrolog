@@ -33,6 +33,7 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 | Cambio idea rispondendo di nuovo: i frame lasciano il setup di prima, e quelli che l'ottica la dicono restano col loro | `test_answering_again_moves_the_poses_to_the_new_rig`, `test_changing_the_answer_moves_the_poses` |
 | Un frame in due cartelle o una copia riscritta e' una posa sola; una cartella ritirata o un file sparito non chiedono niente; un setup con le sole copie resta fra le scelte | `test_a_pose_that_lives_in_two_folders_counts_once`, `test_a_rewritten_copy_is_not_another_pose_but_comes_back_in_the_queue`, `test_a_retired_folder_and_a_file_that_is_gone_do_not_ask_anything`, `test_a_rig_whose_only_poses_are_copies_stays_in_the_page` |
 | La copia calibrata di un frame non raddoppia il conteggio delle ore | `test_normalize_calibrated_copy` |
+| Il marchio di una copia si sa gia' alla scansione, e un file riscritto in posto col marchio torna a normalize | `test_the_scan_writes_the_mark_before_normalize`, `test_a_mark_that_appears_later_sends_the_frame_back_to_normalize` |
 | E se chi elabora lascia nell'header il nome del mio programma accanto al suo | `test_normalize_calibrated_copy` |
 | Un file elaborato da un altro programma -- pixel a virgola mobile, o le chiavi `PROGRAM` / `STACKCNT` -- non entra nell'archivio, anche se e' l'unico file di quello scatto: la ricevuta lo conta fra gli elaborati altrove (Marco, 26/11/2026; ADR 0029). Lo stesso per i file di un programma che l'app non legge | `test_the_receipt_counts_the_skipped_by_reason` |
 | E se due file dicono di essere lo stesso scatto e niente dice quale sia l'originale, l'app non indovina: li conta tutti e due | `test_normalize_does_not_guess_between_two_twins_that_say_nothing` |
@@ -208,9 +209,11 @@ insieme dicono solo che qualcuno ha toccato l'**header** -- e l'header di un gre
 anche chi non lo calibra (un solutore, un correttore di metadati). Fra un grezzo cosi' e la sua
 copia calibrata vince il grezzo. Che due grafie siano due
 programmi lo dice **il vocabolario dei programmi**, mai la somiglianza fra le stringhe: `SGPro 4.4`
-e `Sequence Generator Pro v4.4` sono lo stesso programma. Ed e' la ragione per cui la regola sta
-nella spina (`spine/rewrite.py`) e non nel lettore dell'header, che il vocabolario non puo'
-consultarlo. Un nome
+e `Sequence Generator Pro v4.4` sono lo stesso programma. Il marchio lo scrive la **scansione**
+dall'header del file della scheda (`pipeline/rewrite.py`, coi nomi di `pipeline/software.py`),
+in `frames.rewrite_mark`: la riga del frame non porta piu' l'header intero (passo 40.7), e un
+marchio che cambia rimanda il frame a normalize. Il peso dei due marchi e la scelta fra gemelli
+restano qui (`spine/rewrite.py`, `spine/copies.py`). Un nome
 solo non e' un marchio: e' la grafia con cui due programmi si presentano, e prenderla per un
 marchio marchierebbe i loro grezzi. A pari indizi si contano tutte e due:
 indovinare fonderebbe due frame veri ripresi nello stesso istante, e far sparire cielo vero e'

@@ -15,8 +15,8 @@ def _in_attesa(conn, perche_, night=None, coord=(45.6, 11.667)):
     l'istante da cui viene."""
     frame = conn.execute(
         "INSERT INTO frames(frame_hash, image_type, date_obs, local_night, night_instant,"
-        " night_id, header_json, created_at, site_lat, site_lon) VALUES(?, 'light',"
-        " '2024-05-18T18:00:00.000', '2024-05-18', '2024-05-18T18:00:00.000', ?, '[]', 'now',"
+        " night_id, created_at, site_lat, site_lon) VALUES(?, 'light',"
+        " '2024-05-18T18:00:00.000', '2024-05-18', '2024-05-18T18:00:00.000', ?, 'now',"
         " ?, ?)",
         (f"h-{perche_}-{night}-{coord}", night, *coord),
     ).lastrowid

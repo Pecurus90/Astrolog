@@ -19,8 +19,8 @@ def _banco(conn, oggetti, pose_a_testa):
         [(i, ORA) for i in range(1, oggetti + 1)],
     )
     conn.executemany(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at, object_id,"
-        " exposure_s) VALUES(?, 'light', '[]', ?, ?, 300.0)",
+        "INSERT INTO frames(frame_hash, image_type, created_at, object_id,"
+        " exposure_s) VALUES(?, 'light', ?, ?, 300.0)",
         [(f"h{i}-{j}", ORA, i) for i in range(1, oggetti + 1) for j in range(pose_a_testa)],
     )
 
@@ -55,9 +55,9 @@ def _mosaici(conn, quanti):
                 (slug[2 * m + pannello - 1], ORA),
             ).lastrowid
             conn.execute(
-                "INSERT INTO frames(frame_hash, image_type, header_json, created_at, object_id,"
+                "INSERT INTO frames(frame_hash, image_type, created_at, object_id,"
                 " exposure_s, mosaic_key, panel_id)"
-                " VALUES(?, 'light', '[]', ?, ?, 300.0, ?, ?)",
+                " VALUES(?, 'light', ?, ?, 300.0, ?, ?)",
                 (f"{chiave}-{pannello}", ORA, oggetto, chiave, pannello_id),
             )
 

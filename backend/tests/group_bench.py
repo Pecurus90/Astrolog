@@ -5,8 +5,6 @@ stesso archivio da due parti: uno cosa finisce nel database, l'altro la domanda 
 quando non sa da dove hai ripreso.
 """
 
-import json
-
 from astrolog.clock import night_instant, now_iso
 from astrolog.pipeline.frame_row import night_columns
 from astrolog.spine import group
@@ -85,17 +83,13 @@ def posa(
     coord=None,
     hash_=None,
     identify="done",
-    ora_locale=None,
     filtro_id=None,
     esposizione=None,
     copia_di=None,
 ):
     """Un frame gia' passato dagli stadi a monte, pronto per `group`.
 
-    `ora_locale` scrive `DATE-LOC` nell'header salvato, accanto al `DATE-OBS`: serve a provare
-    che l'app non lo usa per correggere l'ora. `esposizione`, `filtro_id` e `copia_di` servono a
-    chi conta ore e filtri."""
-    header = json.dumps([["DATE-OBS", quando], ["DATE-LOC", ora_locale]]) if ora_locale else "[]"
+    `esposizione`, `filtro_id` e `copia_di` servono a chi conta ore e filtri."""
     lat, lon = coord or (None, None)
     # la notte della posa come la scrive la scansione all'ingresso, con la sua stessa regola; un
     # frame senza data qui non ha un file da cui prenderla, e resta senza notte invece di inventarla
@@ -106,8 +100,8 @@ def posa(
     )
     frame_id = conn.execute(
         "INSERT INTO frames(frame_hash, image_type, date_obs, local_night, local_tz, night_instant,"
-        " object_id, rig_id, site_lat, site_lon, header_json, filter_id, exposure_s, copy_of,"
-        " created_at) VALUES(?, 'light', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        " object_id, rig_id, site_lat, site_lon, filter_id, exposure_s, copy_of,"
+        " created_at) VALUES(?, 'light', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             hash_ or f"h{quando}{oggetto}{setup}{coord}{filtro_id}{esposizione}{copia_di}",
             quando,
@@ -117,7 +111,6 @@ def posa(
             oggetto,
             setup,
             *(coord or (None, None)),
-            header,
             filtro_id,
             esposizione,
             copia_di,

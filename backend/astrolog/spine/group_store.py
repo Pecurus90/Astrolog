@@ -10,8 +10,7 @@ from ..db.inserted import inserted_id
 
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
     return conn.execute(
-        "SELECT id, date_obs, object_id, rig_id, site_lat, site_lon, header_json"
-        " FROM frames WHERE id = ?",
+        "SELECT id, date_obs, object_id, rig_id, site_lat, site_lon FROM frames WHERE id = ?",
         (frame_id,),
     ).fetchone()
 

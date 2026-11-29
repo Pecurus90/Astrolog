@@ -58,7 +58,7 @@ def posa(
     """Un frame risolto, gia' identificato e col suo setup, piazzato come la piazza `group`."""
     frame_id = conn.execute(
         "INSERT INTO frames(frame_hash, image_type, date_obs, object_id, rig_id, copy_of,"
-        " exposure_s, header_json, created_at) VALUES(?, 'light', ?, ?, ?, ?, ?, '[]', ?)",
+        " exposure_s, created_at) VALUES(?, 'light', ?, ?, ?, ?, ?, ?)",
         (f"h{next(_progressivo)}", quando, oggetto, setup, copia, tempo, now_iso()),
     ).lastrowid
     if cielo is not None:

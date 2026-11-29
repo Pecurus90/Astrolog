@@ -27,8 +27,7 @@ def _posa(conn, folder_id, rel_path, image_type="unknown"):
     """Un frame con la sua posizione e i suoi stadi da fare, come lo fa la scansione: prima il
     frame, poi la posizione."""
     frame_id = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES(?, ?, '[]', 'ora')",
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES(?, ?, 'ora')",
         (f"{folder_id}:{rel_path}", image_type),
     ).lastrowid
     mark_pending(conn, frame_id, "ora")
@@ -155,8 +154,7 @@ def test_a_position_that_changes_file_moves_both_marks(conn):
     typeless.declare(conn, "D:/Astro/luci", TypeAnswer.LIGHT)
     vecchio = _posa(conn, radice, "luci/a.fits")
     nuovo = conn.execute(
-        "INSERT INTO frames(frame_hash, image_type, header_json, created_at)"
-        " VALUES('nuovo', 'unknown', '[]', 'ora')"
+        "INSERT INTO frames(frame_hash, image_type, created_at) VALUES('nuovo', 'unknown', 'ora')"
     ).lastrowid
     mark_pending(conn, nuovo, "ora")
     put_file(conn, nuovo, radice, "luci/a.fits")

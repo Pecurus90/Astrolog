@@ -68,8 +68,8 @@ class _World:
             (f"h{self.n}", LATER),
         ).lastrowid
         frame = self.conn.execute(
-            "INSERT INTO frames (id, frame_hash, image_type, header_json, created_at, night_id,"
-            " object_id, filter_id, copy_of) VALUES (?, ?, 'light', '[]', ?, ?, ?, ?, ?)",
+            "INSERT INTO frames (id, frame_hash, image_type, created_at, night_id,"
+            " object_id, filter_id, copy_of) VALUES (?, ?, 'light', ?, ?, ?, ?, ?)",
             (pframe, f"h{self.n}", LATER, self.night if night is ... else night, obj, flt,
              copy_of),
         ).lastrowid  # fmt: skip

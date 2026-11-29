@@ -31,8 +31,8 @@ def _posa(conn, folder_id, rel_path, *, instrument=None, telescope=None, focal=N
     frame_id = conn.execute(
         "INSERT INTO frames(frame_hash, image_type, instrument_raw, telescope_raw, focal_mm_raw,"
         " filter_raw, copy_of, date_obs, local_night, naxis1, naxis2, pixel_size_um, asks_camera,"
-        " asks_filter, names_optics, header_json, created_at)"
-        " VALUES(?, 'light', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', 'ora')",
+        " asks_filter, names_optics, created_at)"
+        " VALUES(?, 'light', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ora')",
         (
             f"{folder_id}:{rel_path}",
             instrument,
