@@ -1,9 +1,8 @@
-"""The work lives in the worker, not in the request; the scan itself is the new pipeline's, on
-Behind's thread (`reading`), and a root a scan holds refuses a second one (`Behind.scanning`)."""
+"""The work lives on Behind's thread, not in the request (`board.Board`): the scan is the
+pipeline's (`reading`), and a root a scan holds refuses a second one (`Behind.scanning`)."""
 
 import logging
 import sqlite3
-import threading
 from collections.abc import Container, Iterable, Sequence
 from pathlib import Path
 
@@ -13,7 +12,9 @@ from starlette.datastructures import State
 from ..clock import now_iso
 from ..db.connect import connect
 from ..db.paths import cache_dir
+from ..events import Factory
 from ..pipeline.behind import Behind
+from ..pipeline.board import Stage, WorkerBusyError
 from ..pipeline.changes import open_receipt
 from ..pipeline.reading import scan_events
 from ..pipeline.receipts import (
@@ -27,8 +28,6 @@ from ..pipeline.receipts import (
 from ..solver import solver_path
 from ..spine import backup, home_nights, night_moons
 from ..spine.run import ORDER, Reading, ScanWork, after_the_sky, queue, queue_folders
-from ..spine.stage_run import Factory
-from ..worker.worker import Stage, Worker, WorkerBusyError
 from .deps import get_db
 from .models import FolderSkipped, ScanAllStarted, ScanStarted
 from .paths import root_readable
@@ -38,7 +37,7 @@ log = logging.getLogger(__name__)
 
 
 def scan_work(state: State) -> ScanWork:
-    """The user's scan: the new pipeline's, on Behind's thread, followed by the worker."""
+    """The user's scan: the pipeline's, in the reading door's thread while the board's job waits."""
     return lambda conn, folder_id, run_id: scan_events(
         conn, folder_id, run_id, state.behind.scan_now
     )
@@ -80,7 +79,7 @@ def _launch(state: State, pairs: Sequence[tuple[int, int]], stages: list[Stage])
     # before the start, and the receipts before the current one: a poll never sees the old run
     state.gesture = pairs[0][1]  # the first placeholder's id is the gesture
     state.last_scan = pairs[0]
-    state.worker.start(stages)
+    state.board.start(stages)
 
 
 def active_folder_ids(conn: sqlite3.Connection) -> list[int]:
@@ -113,7 +112,7 @@ def _stages_with_cleanup(
     def at_end() -> None:
         _discard_never_begun(state.db_path, started, begun)
         _backup_new_samples(state.db_path)
-        if not state.worker.stop_requested():
+        if not state.board.stop_requested():
             _feed_behind(state, locked)
 
     last = len(steps) - 1
@@ -123,15 +122,10 @@ def _stages_with_cleanup(
     ]
 
 
-def behind(db_path: str | Path, worker: Worker) -> Behind:
-    """The new pipeline on its own thread, the only ASTAP (ADR 0030); Stop kills it. The stages its
-    skies send back run after its round, unless the user's worker runs: then that run takes them."""
-
-    def after(conn: sqlite3.Connection, stop: threading.Event) -> None:
-        if not worker.is_running():
-            after_the_sky(conn, stop)
-
-    return Behind(db_path, cache_dir() / "astap", solver_path, _follow_sites, after)
+def behind(db_path: str | Path) -> Behind:
+    """The pipeline on its own thread, the only ASTAP (ADR 0030); Stop kills it. The stages its
+    skies send back run after its round, on the same thread as the user's jobs (step 40.11)."""
+    return Behind(db_path, cache_dir() / "astap", solver_path, _follow_sites, after_the_sky)
 
 
 def _follow_sites(conn: sqlite3.Connection) -> None:
@@ -160,7 +154,7 @@ def _feed_behind(state: State, folder_ids: Iterable[int]) -> None:
 
 def _backup_new_samples(db_path: str | Path) -> None:
     """The folders' samples into the backup when a scan changed one (`spine/backup.py`). Its own
-    connection: this runs in the worker's thread."""
+    connection: this runs on Behind's thread."""
     conn = connect(db_path)
     try:
         backup.write_if_new_sample(conn, db_path)
@@ -178,7 +172,7 @@ def _discard_never_begun(
     db_path: str | Path, opened: Iterable[ScanStarted], begun_runs: Container[int]
 ) -> None:
     """At the end of a run, its receipts whose reading never began go: no run would ever close them.
-    Its own connection: this runs in the worker's thread, the request's one was closed long ago."""
+    Its own connection: this runs on Behind's thread, the request's one was closed long ago."""
     orphans = [c.run_id for c in opened if c.run_id not in begun_runs]
     if not orphans:
         return

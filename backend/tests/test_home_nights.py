@@ -113,7 +113,7 @@ def test_a_file_touched_after_it_entered_keeps_the_instant_of_its_night(pagina, 
     os.utime(tmp_path / "lib" / "e.fits", (dopo, dopo))
     r = pagina.post("/api/v1/scan")
     assert r.status_code in (200, 202), r.text
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     assert _notte(pagina, "e") == ("2026-03-13", None)
     _casa(pagina)
     assert _notte(pagina, "e") == ("2026-03-14", "Asia/Tokyo")

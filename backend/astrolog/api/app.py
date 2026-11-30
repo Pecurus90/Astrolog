@@ -26,6 +26,7 @@ from ..clock import night_date, now_iso
 from ..db.connect import connect, ensure_database
 from ..db.paths import data_root as env_data_root
 from ..db.transaction import transaction
+from ..pipeline.board import Board
 from ..site_of import Site, home_site
 from ..spine import (
     archive_criteria,
@@ -37,7 +38,6 @@ from ..spine import (
 from ..spine.stages import StageName
 from ..startup import LOCAL_HOSTS
 from ..weather import climate, forecast, history, rounds, setups
-from ..worker.worker import Worker
 from . import (
     archive,
     backup,
@@ -98,7 +98,7 @@ def _scan_round(state: State, stop_event: threading.Event) -> None:
     conn = connect(state.db_path)
     try:
         for folder_id in scan.active_folder_ids(conn):
-            if stop_event.is_set() or state.worker.is_running():
+            if stop_event.is_set() or state.board.is_running():
                 break
             # A folder that cannot start is logged and skipped; the round goes on.
             try:
@@ -109,8 +109,8 @@ def _scan_round(state: State, stop_event: threading.Event) -> None:
                     extra={"folder_id": folder_id, "error": str(err)},
                 )
             if stop_event.is_set():  # closed while starting: the start cleared the app's stop
-                state.worker.stop()
-            state.worker.join()
+                state.board.stop()
+            state.board.join()  # the reading, never the round's solve
     finally:
         conn.close()
 
@@ -253,12 +253,13 @@ def _lifespan(
             stop_event.set()
             # a job outliving the app writes to a closed state: stopped at its next item, awaited;
             # the schedule first, or it starts the next folder
-            app.state.worker.stop()
+            app.state.board.stop()
             app.state.behind.stop()  # its ASTAP killed: the close does not wait for a folder
             if scheduler.is_alive():
                 scheduler.join()
-            app.state.worker.join()
-            app.state.behind.stop()  # again: the worker's last stage may have kicked it meanwhile
+            app.state.board.stop()  # again: the schedule may have started a job meanwhile
+            app.state.behind.close()  # no job taken after this; the one taken ends stopped
+            app.state.board.join()
             app.state.behind.join()
             keepalive.close()
 
@@ -294,8 +295,8 @@ def create_app(  # noqa: PLR0913
     app.state.web_dir = Path(web_dir) if web_dir else page.WEB_DIR
     app.state.db_path = str(db_path)
     app.state.data_root = root
-    app.state.worker = Worker()
-    app.state.behind = scan.behind(db_path, app.state.worker)
+    app.state.behind = scan.behind(db_path)
+    app.state.board = Board(app.state.behind.submit)  # the user's jobs, on Behind's thread
     app.state.token = token
     app.state.last_scan = None  # (folder_id, run_id) of the last scan started
     app.state.gesture = None  # that gesture (its first receipt's id): its outcome, its receipts

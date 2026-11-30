@@ -1,4 +1,4 @@
-"""Before writing, a busy worker is refused so the archive is not left half done; after writing it
+"""Before writing, a busy board is refused so the archive is not left half done; after writing it
 is not an error: the frames are queued in the database for the running job or the next Start."""
 
 import logging
@@ -7,23 +7,23 @@ from collections.abc import Iterable
 from fastapi import HTTPException
 from starlette.datastructures import State
 
+from ..events import Factory
+from ..pipeline.board import Snapshot, Stage, WorkerBusyError
 from ..spine.run import queue
-from ..spine.stage_run import Factory
 from ..spine.stages import StageName
-from ..worker.worker import Snapshot, Stage, WorkerBusyError
 
 log = logging.getLogger(__name__)
 
 
 def busy(state: State) -> None:
-    """Called before opening the transaction."""
-    if state.worker.is_running():
+    """Called before opening the transaction: the user's job, not the folders' round."""
+    if state.board.is_running():
         raise HTTPException(status_code=409, detail={"code": "worker_busy"})
 
 
 def start(state: State, steps: Iterable[tuple[StageName, Factory]]) -> Snapshot:
     """Raises `WorkerBusyError` while a job runs."""
-    return state.worker.start([Stage(n, f) for n, f in steps])
+    return state.board.start([Stage(n, f) for n, f in steps])
 
 
 def after(state: State, stages: Iterable[StageName]) -> bool:
@@ -31,6 +31,6 @@ def after(state: State, stages: Iterable[StageName]) -> bool:
     try:
         start(state, queue(state.db_path, stages))
     except WorkerBusyError:
-        log.info("il worker e' occupato: il lavoro resta in coda")
+        log.info("un lavoro e' in corso: il lavoro resta in coda")
         return False
     return True

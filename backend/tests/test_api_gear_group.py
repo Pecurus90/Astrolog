@@ -241,7 +241,7 @@ def test_a_bias_for_an_offset_the_camera_never_wrote_is_not_found(camera_con_off
 
 def test_a_bias_waits_while_the_worker_runs(camera_con_offset):
     client, camera = camera_con_offset
-    with mock.patch.object(client.app.state.worker, "is_running", return_value=True):
+    with mock.patch.object(client.app.state.board, "is_running", return_value=True):
         risposta = client.put(
             f"/api/v1/gear/instruments/{camera}/biases", json={"offset": 50, "bias_adu": 500}
         )

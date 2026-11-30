@@ -112,7 +112,7 @@ def _client_folder(client, root):
 
 def _scanned(client, folder_id):
     assert client.post(f"/api/v1/folders/{folder_id}/scan").status_code == 202
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
 
 
 def _archive(root):

@@ -334,11 +334,11 @@ def test_an_overlap_seen_only_on_disk_is_refused_as_the_written_one(
 
 def _scanned(client, folder_id):
     """Scansiona e torna i conti della scansione di quella cartella: nuovi, invariati, doppioni."""
-    client.app.state.worker.join(30.0)  # ritiro e riaggiunta mettono in coda identify: worker_busy
+    client.app.state.board.join(30.0)  # ritiro e riaggiunta mettono in coda identify: worker_busy
     started = client.post(f"/api/v1/folders/{folder_id}/scan")
     assert started.status_code == 202
     gesture = started.json()["run_id"]
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
 
     def scan():
         items = client.get("/api/v1/scans", params={"limit": 100}).json()["items"]

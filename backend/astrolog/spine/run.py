@@ -10,13 +10,12 @@ from typing import Any
 
 from ..db.connect import connect
 from ..db.transaction import transaction
-from ..events import Event, receipt
+from ..events import Event, Factory, receipt
 from ..pipeline.receipts import COUNTS, ScanStatus
 from . import camera_sky, gear_usage, typeless_answer, typeless_folders
 from .group import group_frames
 from .identify import identify_frames
 from .normalize import normalize_frames
-from .stage_run import Factory
 from .stages import StageName, count_pending, downstream
 
 ORDER = (

@@ -35,7 +35,7 @@ def _scansiona_un_altro(client, tmp_path, filtro, **header):
     """Un frame nuovo con quel filtro scritto nell'header, letto e normalizzato. Prima si aspetta
     il lavoro che il gesto ha fatto ripartire: due normalizzazioni insieme si chiudono il
     database a vicenda, o questa legge il frame prima che l'altra abbia finito."""
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     write_light(tmp_path / "lib" / "nina" / "dopo.fits", filt=filtro, INSTRUME="ATR2600M", **header)
     with db(client) as conn:
         porta.fill(conn, 1, porta.Upto.NORMALIZED)
@@ -152,7 +152,7 @@ def test_taking_back_no_filter_finds_again_the_band_it_had(client, prima, banda_
     for risposta in (prima, {"is_none": True}, {"is_none": False}):
         r = client.post("/api/v1/review/apply", json={"filters": [{"id": h["id"], **risposta}]})
         assert r.status_code == 200, r.text
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
     with db(client) as conn:
         sql = "SELECT passband FROM filters WHERE id = ?"
         assert conn.execute(sql, (h["id"],)).fetchone()[0] == banda_attesa
@@ -168,7 +168,7 @@ def test_taking_back_no_filter_redoes_its_frames(client):
             "/api/v1/review/apply", json={"filters": [{"id": h["id"], "is_none": is_none}]}
         )
         assert r.status_code == 200, r.text
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
 
     def banda():
         with db(client) as conn:

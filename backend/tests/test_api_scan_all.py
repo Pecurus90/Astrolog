@@ -21,11 +21,11 @@ from astrolog.api.app import create_app
 from astrolog.db.connect import connect
 from astrolog.pipeline import reading
 from astrolog.pipeline import scan as pipeline_scan
+from astrolog.pipeline.board import Stage, WorkerBusyError
 from astrolog.pipeline.changes import open_receipt
 from astrolog.pipeline.receipts import COUNTS
 from astrolog.spine import run
 from astrolog.spine.stages import mark_pending
-from astrolog.worker.worker import Stage, WorkerBusyError
 from conftest import add_folder, insert_frame, receipts, settle, wait_until, write_light
 
 
@@ -85,7 +85,7 @@ def test_one_gesture_reads_every_folder(app):
     assert set(avviate) == {uno, due}, "una cartella non e' stata letta"
     assert len(set(avviate.values())) == 2, "due cartelle, due ricevute"
 
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     ricevute = _rows(client)
     per_cartella = {r["root_id"]: r for r in ricevute}
     assert per_cartella[uno]["found"] == 3
@@ -112,7 +112,7 @@ def test_the_frames_of_every_folder_are_in_the_archive(app):
     per una ragione che non c'entra niente con le due cartelle."""
     client, uno, due = app
     scan_all(client)
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     assert wait_until(lambda: status(client)["worker"]["state"] != "running")
 
     per_cartella = _frames_per_folder(client)
@@ -126,7 +126,7 @@ def test_the_stage_numbers_are_the_sum_of_the_folders(app):
     aver finito due volte invece di aver finito."""
     client, _, _ = app
     scan_all(client)
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
 
     stadio = next(
         s
@@ -144,7 +144,7 @@ def test_the_last_scan_says_when_how_many_new_and_how_many_not_read(app, db_path
     assert status(client)["last_scan"] is None
 
     scan_all(client)
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     assert wait_until(lambda: status(client)["last_scan"] is not None)
     primo = status(client)["last_scan"]
     assert (primo["new"], primo["not_read"]) == (5, 0)
@@ -152,7 +152,7 @@ def test_the_last_scan_says_when_how_many_new_and_how_many_not_read(app, db_path
     assert primo["ended_at"] == max(r["ended_at"] for r in ricevute)
 
     scan_all(client)
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     assert wait_until(lambda: status(client)["last_scan"]["ended_at"] != primo["ended_at"])
     assert status(client)["last_scan"]["new"] == 0
 
@@ -165,7 +165,7 @@ def test_a_gesture_still_open_leaves_the_last_closed_one_said(app, db_path):
     gesto finito invece di tacere."""
     client, uno, _ = app
     scan_all(client)
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     assert wait_until(lambda: status(client)["last_scan"] is not None)
     chiuso = status(client)["last_scan"]
 
@@ -180,7 +180,7 @@ def test_a_stage_with_its_numbers_says_how_far_in_percent(app):
     piu' i suoi numeri, e la percentuale tace invece di dire zero."""
     client, _, _ = app
     scan_all(client)
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
 
     stadio = next(s for s in status(client)["worker"]["stages"] if s["name"] == "scan")
     assert stadio["total"] is None and stadio["pct"] is None
@@ -191,7 +191,7 @@ def test_the_end_of_the_run_is_not_a_number(db_path, tmp_path):
     """`done` dice "ho finito", non "quante": in Python **e' un intero** (`True`), quindi una
     somma che prendesse ogni intero lo conterebbe, e la riga finale direbbe `done: 2` con due
     cartelle. Si guarda l'**evento** e non il riassunto dello stadio: quello toglie `done` per
-    conto suo (`worker/worker.py`), quindi li' l'errore non si vedrebbe mai."""
+    conto suo (`pipeline/board.py`), quindi li' l'errore non si vedrebbe mai."""
     root = tmp_path / "lib"
     write_light(root / "a.fits", obj="M 1")
     with connect(db_path) as conn:
@@ -246,7 +246,7 @@ def test_a_folder_lost_while_reading_does_not_look_like_a_clean_run(app, tmp_pat
     client, uno, due = app
     with mock.patch.object(scan_api, "scan_events", _cade(tmp_path, "seconda", due)):
         scan_all(client)
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
 
     stadio = next(
         s
@@ -297,11 +297,11 @@ def test_the_first_folder_is_not_covered_by_the_last(app, tmp_path, prima_fa_alt
         settle(tmp_path / "prima" / "rotto.fits")
     with mock.patch.object(scan_api, "scan_events", lettura):
         scan_all(client)
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
     if prima_fa_altro:  # un lavoro che finisce bene, o lo stato del worker direbbe gia' `error`
-        client.app.state.worker.start([Stage("normalize", _un_lavoro_finito)])
-        client.app.state.worker.join(5.0)
-        assert client.app.state.worker.snapshot().state == "completed"
+        client.app.state.board.start([Stage("normalize", _un_lavoro_finito)])
+        client.app.state.board.join(5.0)
+        assert client.app.state.board.snapshot().state == "completed"
     assert status(client)["scan"]["state"] == esito
 
 
@@ -315,7 +315,7 @@ def test_a_reading_that_falls_before_the_first_folder_still_answers(app):
     client, _, _ = app
     with mock.patch.object(run, "connect", side_effect=OSError("disco staccato")):
         scan_all(client)
-        client.app.state.worker.join(10.0)
+        client.app.state.board.join(10.0)
     r = client.get("/api/v1/pipeline/status")
     assert r.status_code == 200, r.text
     assert r.json()["scan"]["state"] == "error"
@@ -342,7 +342,7 @@ def test_while_the_reading_is_being_settled_the_state_is_still_the_workers(app):
             scan = status(client)["scan"]
     finally:
         gate.set()
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
     assert scan["state"] == "running"
 
 
@@ -375,7 +375,7 @@ def test_a_folder_that_did_not_answer_blocks_the_scan_card(app, tmp_path):
     client.post("/api/v1/folders", json={"root_path": str(sparita)})
     sparita.rmdir()
     scan_all(client)
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     card = client.get("/api/v1/scans").json()["items"][0]
     assert (card["outcome"], card["reason"]) == ("blocked", "root_unreachable")
     assert card["reason_folder"] == str(sparita)
@@ -407,7 +407,7 @@ def test_a_stop_does_not_leave_receipts_open_forever(app):
     client, uno, due = app
     with _stops_while_reading(client, uno):
         scan_all(client)
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
 
     assert client.get("/api/v1/pipeline/status").json()["worker"]["state"] == "stopped"
     with connect(client.app.state.db_path) as conn:
@@ -428,11 +428,11 @@ def test_resume_after_a_stop_reads_the_files_that_were_left(app):
     client, uno, due = app
     with _stops_while_reading(client, uno):
         scan_all(client)
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
     assert client.get("/api/v1/pipeline/status").json()["action"] == "resume"
 
     client.post("/api/v1/pipeline/run")
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     per_cartella = _frames_per_folder(client)
     assert per_cartella == {uno: 3, due: 2}, "Riprendi ha detto fatto senza leggere i file rimasti"
 
@@ -447,12 +447,12 @@ def test_resume_that_reads_again_says_the_folders_it_skipped(app, tmp_path):
     terza = client.post("/api/v1/folders", json={"root_path": str(sparita)}).json()["id"]
     with _stops_while_reading(client, uno):
         scan_all(client)
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
     (sparita / "c0.fits").unlink()
     sparita.rmdir()
 
     r = client.post("/api/v1/pipeline/run")
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     assert r.status_code == 200, r.text
     assert [(c["folder_id"], c["reason"]) for c in r.json()["skipped"]] == [
         (terza, "root_unreachable")
@@ -502,7 +502,7 @@ def test_resume_reads_even_when_the_stop_came_before_the_first_folder(app):
     `stopped` -- quelle mai iniziate si buttano -- ma e' ferma lo stesso: Riprendi rilegge,
     invece di restare su Riprendi senza fare niente."""
     client, uno, due = app
-    worker = client.app.state.worker
+    worker = client.app.state.board
     # lo Stop arriva fra l'avvio e il primo passo: `start` azzera uno Stop premuto prima
     worker._stop_requested = lambda: True
     try:
@@ -531,7 +531,7 @@ def test_every_folder_stays_locked_until_the_whole_run_ends(app):
         r = client.post("/api/v1/scan")
         assert r.status_code == 409 and r.json()["detail"]["code"] == "worker_busy"
         porta.set()
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
     behind = client.app.state.behind
     assert not behind.scanning(uno) and not behind.scanning(due), "cartelle tenute per sempre"
 
@@ -543,7 +543,7 @@ def test_resume_does_not_re_read_when_the_reading_had_finished(app):
     sente."""
     client, _, _ = app
     scan_all(client)
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     prima = len(_rows(client))
 
     blocco, porta, visto = _holding("identify_frames")
@@ -553,10 +553,10 @@ def test_resume_does_not_re_read_when_the_reading_had_finished(app):
         assert wait_until(lambda: visto != [])
         client.post("/api/v1/pipeline/stop")
         porta.set()
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
 
     client.post("/api/v1/pipeline/run")
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     assert len(_rows(client)) == prima, (
         "Riprendi ha riletto le cartelle per un lavoro che non era una scansione"
     )
@@ -572,10 +572,10 @@ def test_resume_after_a_stop_in_the_same_run_after_the_reading_does_not_re_read(
         assert wait_until(lambda: visto != [])
         client.post("/api/v1/pipeline/stop")
         porta.set()
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
     prima = len(_rows(client))
     client.post("/api/v1/pipeline/run")
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     assert len(_rows(client)) == prima
 
 
@@ -585,7 +585,7 @@ def test_resume_reads_a_stopped_reading_even_after_another_stopped_job(app):
     client, uno, due = app
     with _stops_while_reading(client, uno):
         scan_all(client)
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
     porta = threading.Event()
 
     def un_altro_lavoro():
@@ -593,14 +593,14 @@ def test_resume_reads_a_stopped_reading_even_after_another_stopped_job(app):
         yield {"current": 1, "total": 1}
         yield {"done": True, "total": 1}
 
-    worker = client.app.state.worker
+    worker = client.app.state.board
     worker.start([Stage("normalize", un_altro_lavoro)])
     worker.stop()
     porta.set()
     worker.join(10.0)
     assert status(client)["action"] == "resume"
     client.post("/api/v1/pipeline/run")
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     assert _frames_per_folder(client) == {uno: 3, due: 2}
 
 
@@ -620,7 +620,7 @@ def test_resume_without_any_scan_behind_does_not_look_for_one(db_path, tmp_path)
             assert wait_until(lambda: visto != [])
             client.post("/api/v1/pipeline/stop")
             porta.set()
-            client.app.state.worker.join(30.0)
+            client.app.state.board.join(30.0)
 
         r = client.post("/api/v1/pipeline/run")
         assert r.status_code == 200, r.text
@@ -639,7 +639,7 @@ def test_a_folder_already_being_read_is_skipped_and_said(app):
             assert [(s["folder_id"], s["reason"]) for s in saltata] == [(uno, "scan_running")]
             assert saltata[0]["root_path"]
         finally:
-            client.app.state.worker.join(30.0)
+            client.app.state.board.join(30.0)
 
 
 def test_when_no_folder_can_be_read_it_says_which_ones(app, tmp_path):
@@ -665,7 +665,7 @@ def test_the_work_left_names_only_the_stages_that_run(app):
     per sempre e la pagina direbbe lavoro che nessuno fara'."""
     client, _, _ = app
     scan_all(client)
-    client.app.state.worker.join(30.0)
+    client.app.state.board.join(30.0)
     assert "measure" not in status(client)["pending"]
 
 
@@ -684,7 +684,7 @@ def test_a_busy_worker_leaves_no_folder_locked(app):
     chiusa a chiave da una corsa mai partita non si riaprirebbe fino al riavvio dell'app, e le
     ricevute aperte racconterebbero corse che non esistono."""
     client, _, _ = app
-    with mock.patch.object(client.app.state.worker, "start", side_effect=WorkerBusyError("gia")):
+    with mock.patch.object(client.app.state.board, "start", side_effect=WorkerBusyError("gia")):
         r = client.post("/api/v1/scan")
     assert r.status_code == 409 and r.json()["detail"]["code"] == "worker_busy"
     with connect(client.app.state.db_path) as conn:
@@ -695,7 +695,7 @@ def _stopped_while_reading(client, folder_id):
     """Una scansione fermata a meta': e' il solo caso in cui Riprendi rilegge le cartelle."""
     with _stops_while_reading(client, folder_id):
         scan_all(client)
-        client.app.state.worker.join(30.0)
+        client.app.state.board.join(30.0)
     assert status(client)["action"] == "resume"
 
 
@@ -756,12 +756,12 @@ def test_run_with_work_waiting_while_a_job_runs_says_busy(db_path):
         with connect(db_path) as conn:
             frame_id = insert_frame(conn, "a-mano", created_at="2026-09-16T00:00:00Z")
             mark_pending(conn, frame_id, "2026-09-16T00:00:00Z")
-        porta = _held_job(client.app.state.worker)
+        porta = _held_job(client.app.state.board)
         try:
             r = client.post("/api/v1/pipeline/run")
         finally:
             porta.set()
-            client.app.state.worker.join(10.0)
+            client.app.state.board.join(10.0)
     assert r.status_code == 409, r.text
     assert r.json()["detail"]["code"] == "worker_busy"
 
@@ -771,7 +771,7 @@ def test_run_with_nothing_to_do_returns_the_snapshot_and_starts_nothing(db_path,
     """Niente da fare: 200 con lo stato com'e', anche a meta' corsa (la cadenza del NAS non salta
     un giro), e nessun lavoro avviato."""
     with TestClient(create_app(db_path), base_url="http://localhost") as client:
-        worker = client.app.state.worker
+        worker = client.app.state.board
         porta = _held_job(worker) if a_meta_corsa else None
         try:
             prima = worker.snapshot()
@@ -791,7 +791,7 @@ def test_status_after_a_stop_before_the_first_folder_has_no_receipt(app):
     """Fermata prima della prima cartella non resta ricevuta: `receipt` e' `null` e lo stato e'
     quello del worker."""
     client, _, _ = app
-    worker = client.app.state.worker
+    worker = client.app.state.board
     worker._stop_requested = lambda: True
     try:
         scan_all(client)
@@ -828,7 +828,7 @@ def test_closing_the_app_stops_its_job_before_it_ends(db_path):
             yield {"current": 0, "total": 1}
 
     with TestClient(create_app(db_path), base_url="http://localhost") as client:
-        worker = client.app.state.worker
+        worker = client.app.state.board
         worker.start([Stage("solve", senza_fine)])
         assert passi.wait(10.0)
     assert not worker.is_running()

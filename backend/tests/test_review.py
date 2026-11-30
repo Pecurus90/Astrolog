@@ -306,7 +306,7 @@ def test_review_apply_refuses_while_the_worker_is_busy(client, tmp_path):
         r = client.post("/api/v1/review/apply", json={})
         assert r.status_code == 409 and r.json()["detail"]["code"] == "worker_busy"
         gate.set()
-        client.app.state.worker.join(10.0)
+        client.app.state.board.join(10.0)
     with db(client) as conn:
         assert conn.execute("SELECT COUNT(*) FROM declarations").fetchone()[0] == 0
 
@@ -433,7 +433,7 @@ def test_pipeline_run_picks_up_the_work_left_behind(client):
         conn.execute("DELETE FROM pipeline_solutions")
         assert stages.count_pending(conn, "normalize") == len(ids)
     assert client.post("/api/v1/pipeline/run").status_code == 200
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     client.app.state.behind.join(20.0)
     with db(client) as conn:
         assert stages.count_pending(conn, "normalize") == 0
@@ -445,7 +445,7 @@ def test_pipeline_run_picks_up_the_work_left_behind(client):
         for frame_id in ids:
             sky_tried(conn, frame_id)
     assert client.post("/api/v1/pipeline/run").json()["worker"]["state"] == "running"
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     with db(client) as conn:
         assert stages.count_pending(conn, "identify") == 0
 
@@ -467,7 +467,7 @@ def test_the_button_picks_up_group_when_it_is_the_only_one_left(client):
         assert stages.count_pending(conn, "group") == len(ids)
 
     assert client.post("/api/v1/pipeline/run").json()["worker"]["state"] == "running"
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     with db(client) as conn:
         assert stages.count_pending(conn, "group") == 0
 
@@ -479,7 +479,7 @@ def test_the_scan_receipt_survives_a_normalize_run(client, tmp_path):
     write_light(altra / "a.fits", obj="M 99")
     fid = client.post("/api/v1/folders", json={"root_path": str(altra)}).json()["id"]
     client.post(f"/api/v1/folders/{fid}/scan")
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     prima = client.get("/api/v1/pipeline/status").json()["scan"]
     assert prima["state"] == "completed"
 

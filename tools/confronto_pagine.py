@@ -68,12 +68,17 @@ def _post(client: Any, path: str, body: Any, code: int) -> Any:
     return r.json()
 
 
+def _jobs(state: Any) -> Any:
+    """The user's jobs: the board from step 40.11, the worker before (the tag's tree)."""
+    return getattr(state, "board", None) or state.worker
+
+
 def _idle(state: Any) -> None:
-    """The worker's last stage kicks the new pipeline: worker, then behind, until both rest."""
+    """The jobs' last stage kicks the pipeline: jobs, then behind, until both rest."""
     while True:
-        state.worker.join()
+        _jobs(state).join()
         state.behind.join()
-        if not state.worker.is_running():
+        if not _jobs(state).is_running():
             return
 
 
@@ -101,7 +106,7 @@ def build(folder: Path, db: Path, site: list[float] | None = None) -> None:
         answers = [{"key": u["key"], "site_id": home} for u in unclear]
         _post(client, "/review/apply", {"unclear": answers}, 200)
         _idle(client.app.state)
-    snap = client.app.state.worker.snapshot()
+    snap = _jobs(client.app.state).snapshot()
     nights = _getter(client)("/nights?limit=1")
     sys.stderr.write(f"{db}: worker {snap.state}, error {snap.error}, {nights['total']} nights\n")
     if not nights["total"]:  # e.g. a copy without its dates: every file "still writing"

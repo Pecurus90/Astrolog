@@ -660,7 +660,7 @@ def test_the_name_and_mount_of_the_rig_without_optics_go_with_its_poses(ottiche)
     assert ottiche.patch(setup, json={"name": "Il piccolo"}).status_code == 200
     r = ottiche.put(f"{setup}/parts/mount", json={"piece_id": montatura.json()["id"]})
     assert r.status_code == 200, r.text
-    ottiche.app.state.worker.join(10.0)
+    ottiche.app.state.board.join(10.0)
     chiave = _chiave(ottiche, "m_0.fits")
     # e anche cambiando idea: il setup della seconda risposta li ritrova
     for ottica in ("Takahashi FSQ-85", "Askar 107PHQ"):

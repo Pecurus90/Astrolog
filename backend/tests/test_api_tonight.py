@@ -328,7 +328,7 @@ def test_the_app_never_loads_astropy():
     import subprocess
     import sys
 
-    guarda = ("import sys, astrolog.__main__, astrolog.worker.worker; "
+    guarda = ("import sys, astrolog.__main__, astrolog.pipeline.board; "
               "print('astropy' in sys.modules)")  # fmt: skip
     fatto = subprocess.run(
         [sys.executable, "-I", "-c", guarda], capture_output=True, text=True, timeout=120,

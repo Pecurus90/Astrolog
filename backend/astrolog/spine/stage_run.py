@@ -3,16 +3,14 @@ frame stops the run, and what the frames moved is rewritten even after a stop or
 
 import logging
 import sqlite3
-from collections.abc import Callable, Generator, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any
 
-from ..events import Event
 from .stages import StageName, StageStatus, set_status
 
 log = logging.getLogger(__name__)
 
-type Factory = Callable[[], Generator[Event]]
 type FrameError = dict[str, int | str]
 
 

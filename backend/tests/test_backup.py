@@ -139,12 +139,12 @@ def test_a_scan_writes_the_file_only_for_a_new_sample(db_path, tmp_path):
     with _app(db_path) as c:
         folder = c.post("/api/v1/folders", json={"root_path": str(tmp_path / "lib")}).json()
         c.post(f"/api/v1/folders/{folder['id']}/scan")
-        c.app.state.worker.join(10.0)
+        c.app.state.board.join(10.0)
         dentro = backup.read(_file(db_path))
         assert dentro is not None and [f["sample"] for f in dentro["folders"]] != [[]]
         scritto = _file(db_path).stat().st_mtime_ns
         c.post(f"/api/v1/folders/{folder['id']}/scan")
-        c.app.state.worker.join(10.0)
+        c.app.state.board.join(10.0)
     assert _file(db_path).stat().st_mtime_ns == scritto
 
 

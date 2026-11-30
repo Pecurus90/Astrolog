@@ -141,8 +141,8 @@ show_missing = true
 #   astrolog.spine   gli stadi vecchi -- scan, normalize, identify, group, measure -- piu'
 #                    stages.py (lo stato per frame per stadio). Ogni stadio calcola cio' che
 #                    gli manca e scrive attraverso la connessione che riceve.
-#   astrolog.worker  l'unico scrittore: un thread che esegue gli stadi in sequenza, si ferma
-#                    in modo cooperativo e pubblica eventi.
+#   astrolog.pipeline la lettura, il cielo e le misure, e Behind: l'unico thread che lavora; il
+#                    lavoro dell'utente e il suo tabellone (pipeline/board.py) girano li'.
 #   astrolog.api     le rotte FastAPI: leggono, mettono in fila, rispondono. Non calcolano.
 #   astrolog.catalog il catalogo astronomico: 22.080 voci, il dato in data/ (casella 3).
 #   astrolog.ephemeris cosa fa il cielo da un posto e in un momento: la Luna, e domani il
@@ -155,7 +155,7 @@ root_package = "astrolog"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "L'app e' a strati: api -> worker -> spine -> (fits, vocab, db, catalog)"
+name = "L'app e' a strati: api -> spine -> (fits, vocab, db, catalog)"
 type = "layers"
 # `weather` sta accanto alla spina e i due non si conoscono: il meteo si scrive fuori dalla
 # lettura dei file. `ephemeris` sta sul fondo insieme agli altri puri: lo chiamano l'api, la spina
@@ -163,7 +163,6 @@ type = "layers"
 # spina e sopra il fondo: legge i siti con `place`, che porta `db.row`.
 layers = [
   "astrolog.api",
-  "astrolog.worker",
   "astrolog.spine | astrolog.weather",
   "astrolog.site_of",
   "astrolog.fits | astrolog.vocab | astrolog.db | astrolog.catalog | astrolog.ephemeris",
@@ -287,7 +286,7 @@ name = "decidere, pesare e misurare un oggetto sono puri: niente db, niente cata
 type = "forbidden"
 # I tre si importano fra loro: i contratti di fits, vocab ed effemeridi, che vietano la spina, no.
 source_modules = ["astrolog.spine.identify_decide", "astrolog.spine.identify_score", "astrolog.spine.identify_geometry"]
-forbidden_modules = ["sqlite3", "astrolog.db", "astrolog.catalog.lookup", "astrolog.catalog.load", "astrolog.api", "astrolog.worker", "astrolog.spine.identify", "astrolog.spine.identify_store", "astrolog.spine.identify_link", "astrolog.spine.stages"]
+forbidden_modules = ["sqlite3", "astrolog.db", "astrolog.catalog.lookup", "astrolog.catalog.load", "astrolog.api", "astrolog.spine.identify", "astrolog.spine.identify_store", "astrolog.spine.identify_link", "astrolog.spine.stages"]
 
 [[tool.importlinter.contracts]]
 name = "le effemeridi sono pure: niente db, niente spina, niente api, niente rete"
@@ -296,18 +295,18 @@ source_modules = ["astrolog.ephemeris"]
 # La rete in particolare: l'app gira su un NAS senza rete e su un portatile in montagna. Il
 # contratto non vede dentro skyfield (che ha un Loader capace di scaricare): contro quello regge
 # test_the_ephemeris_works_with_no_network_and_says_nothing, a interprete nuovo e socket rotto.
-forbidden_modules = ["astrolog.db", "astrolog.spine", "astrolog.worker", "astrolog.api", "sqlite3", "urllib", "httpx", "requests", "subprocess"]
+forbidden_modules = ["astrolog.db", "astrolog.spine", "astrolog.api", "sqlite3", "urllib", "httpx", "requests", "subprocess"]
 
 [[tool.importlinter.contracts]]
 name = "fits e vocab sono puri: niente db, niente spine, niente api, niente rete"
 type = "forbidden"
 source_modules = ["astrolog.fits", "astrolog.vocab"]
-forbidden_modules = ["astrolog.db", "astrolog.spine", "astrolog.worker", "astrolog.api", "sqlite3", "urllib", "httpx", "requests", "subprocess"]
+forbidden_modules = ["astrolog.db", "astrolog.spine", "astrolog.api", "sqlite3", "urllib", "httpx", "requests", "subprocess"]
 
 [[tool.importlinter.contracts]]
-name = "Solo la pipeline legge i file FITS: api e worker non li aprono mai"
+name = "Solo la pipeline legge i file FITS: l'api non li apre mai"
 type = "forbidden"
-source_modules = ["astrolog.api", "astrolog.worker"]
+source_modules = ["astrolog.api"]
 forbidden_modules = ["astrolog.pipeline.scanner", "astrolog.pipeline.pixels", "astrolog.astap", "subprocess"]
 allow_indirect_imports = true  # attraverso la porta si', in proprio mai (il walk delle cartelle e' ammesso)
 
@@ -323,14 +322,14 @@ forbidden_modules = ["astropy"]
 name = "pipeline nuova e vecchia non si conoscono"
 type = "forbidden"
 source_modules = ["astrolog.pipeline"]
-forbidden_modules = ["astrolog.fits", "astrolog.vocab", "astrolog.spine", "astrolog.worker", "astrolog.api"]
+forbidden_modules = ["astrolog.fits", "astrolog.vocab", "astrolog.spine", "astrolog.api"]
 # astap.py e' di tutte e due: legge il .ini di ASTAP col lettore WCS di fits. La nuova lo usa, mai fits.
 ignore_imports = ["astrolog.astap -> astrolog.fits.header_wcs", "astrolog.astap -> astrolog.fits.header_keys"]
 
 [[tool.importlinter.contracts]]
 name = "la vecchia non importa la nuova"
 type = "forbidden"
-source_modules = ["astrolog.fits", "astrolog.vocab", "astrolog.spine", "astrolog.worker", "astrolog.api", "astrolog.db"]
+source_modules = ["astrolog.fits", "astrolog.vocab", "astrolog.spine", "astrolog.api", "astrolog.db"]
 forbidden_modules = ["astrolog.pipeline"]
 # Una porta sola: la nuova dietro le scansioni dell'app, mai a schermo (Marco 26/10/2026, passo 24).
 # Seconda, dichiarata: il bias della camera e' una risposta che la nuova applica allo SQM (Marco
@@ -346,8 +345,14 @@ forbidden_modules = ["astrolog.pipeline"]
 # (pipeline/low_objects.py, passo 40.8), fino al 40.11. Nona: i giudizi di gruppo si riscrivono
 # quando group cambia la notte di un frame (pipeline/frame_judgments.py, passo 40.9), fino al 40.11.
 # Decima: ricevute e storia delle scansioni sono di pipeline_scans (passo 40.11, C0); le rotte
-# le leggono, fino a C1b.
+# le leggono. Undicesima: il lavoro dell'utente gira sul thread di Behind col suo tabellone
+# (pipeline/board.py, passo 40.11): le rotte lo avviano e lo mostrano.
 ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
+                  "astrolog.api.app -> astrolog.pipeline.board",
+                  "astrolog.api.pipeline -> astrolog.pipeline.board",
+                  "astrolog.api.scan -> astrolog.pipeline.board",
+                  "astrolog.api.scan_history -> astrolog.pipeline.board",
+                  "astrolog.api.work -> astrolog.pipeline.board",
                   "astrolog.api.scan -> astrolog.pipeline.changes",
                   "astrolog.api.scan -> astrolog.pipeline.reading",
                   "astrolog.api.scan -> astrolog.pipeline.receipts",

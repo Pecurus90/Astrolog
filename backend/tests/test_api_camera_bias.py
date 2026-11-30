@@ -52,7 +52,7 @@ def test_a_bias_for_a_camera_no_file_names_is_refused(client_vuoto):
 
 
 def test_a_bias_waits_while_the_worker_runs(client_vuoto, monkeypatch):
-    monkeypatch.setattr(client_vuoto.app.state.worker, "is_running", lambda: True)
+    monkeypatch.setattr(client_vuoto.app.state.board, "is_running", lambda: True)
     answer = client_vuoto.put(ROUTE, json={"camera": CAMERA, "offset": 50, "bias_adu": 500.0})
     assert (answer.status_code, answer.json()["detail"]) == (409, {"code": "worker_busy"})
 

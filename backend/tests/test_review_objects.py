@@ -467,7 +467,7 @@ def test_a_mixed_answer_runs_both_stages(client):
     page = review(client)
     h = by_name(page["filters"], "N")
     primo = page["objects"][0]
-    with mock.patch.object(client.app.state.worker, "start") as start:
+    with mock.patch.object(client.app.state.board, "start") as start:
         apply(
             client,
             objects=[{"key": primo["key"], "name": "La mia cometa"}],
@@ -485,7 +485,7 @@ def test_an_answer_on_a_filter_alone_also_redoes_the_names_and_the_nights(client
     grafo, e basta."""
     page = review(client)
     h = by_name(page["filters"], "N")
-    with mock.patch.object(client.app.state.worker, "start") as start:
+    with mock.patch.object(client.app.state.board, "start") as start:
         apply(
             client,
             filters=[{"id": h["id"], "bands": [{"band": "HA", "width_nm": 3.0}]}],
@@ -498,7 +498,7 @@ def test_an_answer_on_the_objects_alone_leaves_the_normalization_alone(client):
     sarebbe rileggere vocabolari che nessuno ha toccato."""
     page = review(client)
     primo = page["objects"][0]
-    with mock.patch.object(client.app.state.worker, "start") as start:
+    with mock.patch.object(client.app.state.board, "start") as start:
         apply(
             client,
             objects=[{"key": primo["key"], "name": "La mia cometa"}],

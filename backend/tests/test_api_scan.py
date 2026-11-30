@@ -14,9 +14,9 @@ from fastapi.testclient import TestClient
 from astrolog.api import scan as scan_api
 from astrolog.api.app import TOKEN_HEADER, create_app
 from astrolog.db.connect import connect
+from astrolog.pipeline.board import State
 from astrolog.pipeline.changes import open_receipt
 from astrolog.pipeline.receipts import run_outcomes
-from astrolog.worker.worker import State
 from conftest import add_folder, blocking_reader, receipts, settle, wait_until, write_light
 
 _FEED_BEHIND = scan_api._feed_behind  # the real one, before the suite's fence turns it off
@@ -60,17 +60,17 @@ def test_the_new_run_is_visible_before_the_worker_starts(app):
     client, fid, _ = app
     stato = client.app.state
     visto = []
-    vero = stato.worker.start
+    vero = stato.board.start
 
     def spia(stages):
         visto.append(stato.last_scan)  # cosa vedrebbe un poll in questo istante
         return vero(stages)
 
-    stato.worker.start = spia
+    stato.board.start = spia
     try:
         run_id = client.post(f"/api/v1/folders/{fid}/scan").json()["run_id"]
     finally:
-        stato.worker.start = vero
+        stato.board.start = vero
     assert visto == [(fid, run_id)], "all'avvio lo stato indicava ancora la corsa precedente"
     assert wait_until(lambda: finished(client))
 
@@ -123,11 +123,11 @@ def test_a_scan_feeds_the_new_pipeline_behind_the_scenes(app, db_path, monkeypat
     monkeypatch.setattr(run_module, "run_roots", held)
     monkeypatch.setattr(behind_module, "now_iso", late)
     client.post(f"/api/v1/folders/{fid}/scan")
-    client.app.state.worker.join(20.0)
+    client.app.state.board.join(20.0)
     assert wait_until(lambda: client.app.state.behind.solving_since() is not None)
     during = status(client)
     again = client.post(f"/api/v1/folders/{fid}/scan")
-    client.app.state.worker.join(20.0)
+    client.app.state.board.join(20.0)
     gate.set()
     client.app.state.behind.join(20.0)
     with connect(db_path) as conn:
@@ -156,7 +156,7 @@ def test_resume_reads_one_folder_stopped_before_it_began(app, stop_from_check):
     """A single folder stopped before it began, even after its stage was handed out, leaves no
     receipt open forever (as with many folders), and Resume reads it again."""
     client, fid, _ = app
-    worker = client.app.state.worker
+    worker = client.app.state.board
     checks = itertools.count(1)
     worker._stop_requested = lambda: next(checks) >= stop_from_check
     try:
@@ -183,11 +183,11 @@ def test_a_start_that_breaks_unexpectedly_leaves_nothing_behind(app):
     state = client.app.state
     # a run before, so "put back" and "reset" give different states
     assert client.post(f"/api/v1/folders/{fid}/scan").status_code == 202
-    state.worker.join(30.0)
+    state.board.join(30.0)
     previous = (state.last_scan, state.gesture)
     assert previous[0] is not None
     with (
-        mock.patch.object(state.worker, "start", side_effect=RuntimeError("boom")),
+        mock.patch.object(state.board, "start", side_effect=RuntimeError("boom")),
         pytest.raises(RuntimeError),
     ):
         client.post(f"/api/v1/folders/{fid}/scan")
@@ -208,7 +208,7 @@ def test_the_files_not_read_are_listed_a_page_at_a_time(app, db_path):
         settle(root / nome)
     prima = client.post(f"/api/v1/folders/{fid}/scan").json()["run_id"]
     assert wait_until(lambda: finished(client))
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     assert "errors_detail" not in str(status(client)["scan"])
     pagina = client.get(f"/api/v1/scans/{prima}/unread", params={"limit": 1, "offset": 1})
     pagina = pagina.json()
@@ -216,7 +216,7 @@ def test_the_files_not_read_are_listed_a_page_at_a_time(app, db_path):
     assert (pagina["total"], pagina["items"]) == (2, [rotto])
     dopo = client.post(f"/api/v1/folders/{fid}/scan").json()["run_id"]
     assert wait_until(lambda: finished(client) and status(client)["scan"]["run_id"] == dopo)
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     vecchia = client.get(f"/api/v1/scans/{prima}/unread")
     assert vecchia.status_code == 410 and vecchia.json()["detail"]["code"] == "errors_not_kept"
     assert client.get(f"/api/v1/scans/{dopo}/unread").json()["total"] == 2
@@ -259,7 +259,7 @@ def test_scan_answers_at_once_and_the_receipt_arrives_in_status(app):
     # la pagina dovrebbe leggersi le cartelle e appaiarle da se', cioe' fare un lavoro che e' del
     # backend. E' il percorso, come nella sezione Cartelle, non il nome dato alla cartella.
     assert [f.endswith(root.name) for f in carta["folders"]] == [True]
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     client.post(f"/api/v1/folders/{fid}/scan")
 
     def invariati():
@@ -271,7 +271,7 @@ def test_scan_answers_at_once_and_the_receipt_arrives_in_status(app):
 
 def test_scan_lock_stop_and_the_button_verb(app):
     client, fid, root = app
-    worker = client.app.state.worker
+    worker = client.app.state.board
     gate = threading.Event()
     seen = []
     import astrolog.pipeline.scan as scan_mod
@@ -320,13 +320,13 @@ def test_a_second_folder_finds_the_worker_busy_and_leaves_no_open_receipt(app, t
         assert status(client)["scan"]["folder_id"] == fid  # la corsa che gira, non la respinta
         assert open_receipts(client.app.state.db_path) == 1
         gate.set()
-        client.app.state.worker.join(10.0)
+        client.app.state.board.join(10.0)
     assert not client.app.state.behind.scanning(fid)
 
 
 def test_no_autostart_and_precheck_409s(app):
     client, fid, root = app
-    assert client.app.state.worker.snapshot().state == State.IDLE
+    assert client.app.state.board.snapshot().state == State.IDLE
     assert status(client)["action"] == "start" and status(client)["scan"] is None
     assert client.post("/api/v1/folders/9999/scan").status_code == 404
     scritta = client.get("/api/v1/folders").json()["items"][0]["root_path"]
@@ -346,7 +346,7 @@ def test_the_end_of_a_run_hands_its_folders_on_unless_stopped(db_path, monkeypat
     date = []
     fermato = [False]
     stato = mock.Mock(db_path=db_path)
-    stato.worker.stop_requested = lambda: fermato[0]
+    stato.board.stop_requested = lambda: fermato[0]
     stato.behind.kick = date.append
     passi = [(nome, mock.Mock()) for nome in ("scan", "normalize", "identify")]
     stadi = scan_api._stages_with_cleanup(stato, passi, iter([3, 5]), [], set())
@@ -398,7 +398,7 @@ def test_a_closed_app_starts_no_folder_of_its_round(db_path, tmp_path):
     import time
 
     import astrolog.api.scan as scan_api
-    from astrolog.worker.worker import Stage
+    from astrolog.pipeline.board import Stage
 
     partite = []
 
@@ -422,7 +422,7 @@ def test_a_closed_app_starts_no_folder_of_its_round(db_path, tmp_path):
         with TestClient(app, base_url="http://localhost"):
             assert wait_until(lambda: partite != [])
         time.sleep(0.5)
-    assert len(partite) == 1 and not app.state.worker.is_running()
+    assert len(partite) == 1 and not app.state.board.is_running()
 
 
 def test_a_folder_starting_while_the_app_closes_is_stopped_too(db_path, tmp_path):
@@ -431,7 +431,7 @@ def test_a_folder_starting_while_the_app_closes_is_stopped_too(db_path, tmp_path
     import time
 
     import astrolog.api.scan as scan_api
-    from astrolog.worker.worker import Stage
+    from astrolog.pipeline.board import Stage
 
     def senza_fine(state, folder_id, run_id):
         def passi():
@@ -462,9 +462,9 @@ def test_a_folder_starting_while_the_app_closes_is_stopped_too(db_path, tmp_path
         with mock.patch.object(scan_api, "start_scan", in_ritardo):
             threading.Thread(target=apri_e_chiudi, daemon=True).start()
             chiusa_in_tempo = chiusa.wait(10.0)
-            app.state.worker.stop()  # red: free the stuck closing before the patches go
+            app.state.board.stop()  # red: free the stuck closing before the patches go
             chiusa.wait(10.0)
-    assert chiusa_in_tempo and not app.state.worker.is_running()
+    assert chiusa_in_tempo and not app.state.board.is_running()
 
 
 def test_unknown_hosts_are_refused_and_declared_ones_admitted(db_path):
@@ -507,5 +507,5 @@ def test_the_folder_stays_locked_until_the_whole_run_ends(app):
         r = client.post(f"/api/v1/folders/{fid}/scan")
         assert r.status_code == 409 and r.json()["detail"]["code"] == "worker_busy"
         gate.set()
-        client.app.state.worker.join(10.0)
+        client.app.state.board.join(10.0)
     assert not client.app.state.behind.scanning(fid)

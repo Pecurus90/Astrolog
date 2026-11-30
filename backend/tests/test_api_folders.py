@@ -111,7 +111,7 @@ def test_duplicate_is_409_and_retire_reactivate_keep_data(client_vuoto, tmp_path
     f = add(client_vuoto, root)
     assert client_vuoto.post("/api/v1/folders", json={"root_path": str(root)}).status_code == 409
     assert client_vuoto.post(f"/api/v1/folders/{f['id']}/scan").status_code == 202
-    client_vuoto.app.state.worker.join(10.0)
+    client_vuoto.app.state.board.join(10.0)
     assert folders(client_vuoto)[0]["frames"] == 1
     r = client_vuoto.delete(f"/api/v1/folders/{f['id']}")
     assert r.json() == {"folder_id": f["id"], "retired": True, "kept_frames": 1}
@@ -147,7 +147,7 @@ def test_a_light_written_again_as_a_dark_leaves_the_folder_count(client_vuoto, t
     write_light(root / "b.fits")
     f = add(client_vuoto, root)
     client_vuoto.post(f"/api/v1/folders/{f['id']}/scan")
-    client_vuoto.app.state.worker.join(10.0)
+    client_vuoto.app.state.board.join(10.0)
     assert folders(client_vuoto)[0]["frames"] == 2
     c = connect(db_path)
     born = c.execute("SELECT id FROM frames WHERE id IN (SELECT frame_id FROM pipeline_files"
@@ -155,7 +155,7 @@ def test_a_light_written_again_as_a_dark_leaves_the_folder_count(client_vuoto, t
     write_light(root / "a.fits", IMAGETYP="DARK")  # same pixels: same frame, now a dark
     settle(root / "a.fits", age_s=300)
     client_vuoto.post(f"/api/v1/folders/{f['id']}/scan")
-    client_vuoto.app.state.worker.join(10.0)
+    client_vuoto.app.state.board.join(10.0)
     assert c.execute("SELECT COUNT(*) FROM frames WHERE id = ?", (born,)).fetchone()[0] == 0
     c.close()
     assert folders(client_vuoto)[0]["frames"] == 1

@@ -31,6 +31,7 @@ from astrolog.ephemeris import moon, planets, sun
 from astrolog.fits.frame_type import FrameType
 from astrolog.pipeline import receipts, scan_history
 from astrolog.pipeline import solve as pipeline_solve
+from astrolog.pipeline.board import STRUCTURAL_KEYS, State
 from astrolog.pipeline.changes import open_receipt
 from astrolog.pipeline.receipts import COUNTS
 from astrolog.spine import (
@@ -52,7 +53,6 @@ from astrolog.units import SQM_MAX, SQM_MIN
 from astrolog.vocab.filters import BANDS, PASSBANDS
 from astrolog.vocab.instruments import FilterSize, InstrumentKind, OpticalDesign
 from astrolog.weather import events, fetches, forecast, judge, score, verdict
-from astrolog.worker.worker import STRUCTURAL_KEYS, State
 from conftest import add_folder
 
 

@@ -17,7 +17,7 @@ from astrolog.api import work
 from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
-from astrolog.worker.worker import WorkerBusyError
+from astrolog.pipeline.board import WorkerBusyError
 from group_bench import ROMA, attrezzo, corri, filtro, luogo, posa, prepara
 
 CARTA = {"brand": "Baader", "model": "CMOS-optimized", "weight_kg": 0.2}
@@ -275,7 +275,7 @@ def test_you_cannot_write_gear_while_the_archive_is_being_read(archivio):
     """**Un lavoro alla volta.** Col worker in corsa non si scrive: e' la stessa regola
     dell'Applica, e la ragione e' la stessa -- meglio dirlo prima che lasciare l'archivio a meta'.
     Si risponde con un codice che la pagina sa leggere, non con un guasto."""
-    with mock.patch.object(archivio.app.state.worker, "is_running", return_value=True):
+    with mock.patch.object(archivio.app.state.board, "is_running", return_value=True):
         nato = crea(archivio, kind="focuser", name="EAF")
         corretto = correggi(archivio, pezzo(archivio, "optics", "TS 130 APO")["id"], notes="ciao")
 
@@ -292,7 +292,7 @@ def test_a_busy_worker_is_not_an_error_for_whoever_answered():
     rilavorare sono gia' segnate nel database: le raccoglie la corsa in corso o il prossimo
     *Avvia*. Fallire qui direbbe a chi ha risposto che la sua risposta e' andata persa."""
     finto = mock.Mock()
-    finto.worker.start.side_effect = WorkerBusyError()
+    finto.board.start.side_effect = WorkerBusyError()
 
     assert work.after(finto, {"normalize"}) is False
 

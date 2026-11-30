@@ -132,7 +132,7 @@ def test_a_filter_without_frames_goes_away_one_with_frames_stays(archivio):  # n
 
 def test_nothing_goes_away_while_the_archive_is_being_read(archivio):  # noqa: F811
     nato = crea(archivio, kind="focuser", name="EAF").json()["id"]
-    with mock.patch.object(archivio.app.state.worker, "is_running", return_value=True):
+    with mock.patch.object(archivio.app.state.board, "is_running", return_value=True):
         risposta = elimina(archivio, nato)
 
     assert (risposta.status_code, risposta.json()["detail"]["code"]) == (409, "worker_busy")

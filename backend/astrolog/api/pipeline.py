@@ -12,12 +12,12 @@ from starlette.datastructures import State
 
 from ..clock import parse_iso, relative_day
 from ..db.row import Row
+from ..pipeline.board import TERMINAL_STATES, Snapshot, WorkerBusyError
+from ..pipeline.board import State as WorkerState
 from ..pipeline.receipts import last_gesture, run_outcomes
 from ..site_of import home_site
 from ..spine.run import ORDER, queue
 from ..spine.stages import StageName, count_pending, pending_by_stage
-from ..worker.worker import TERMINAL_STATES, Snapshot, WorkerBusyError
-from ..worker.worker import State as WorkerState
 from . import work
 from .deps import get_db
 from .models import (
@@ -147,7 +147,7 @@ def scan_progress(state: State, conn: sqlite3.Connection) -> ScanProgress | None
     if state.last_scan is None:
         return None
     folder_id, run_id = state.last_scan
-    rec = state.worker.stage_record(StageName.SCAN)
+    rec = state.board.stage_record(StageName.SCAN)
     # receipts of folders never started are discarded at the end of the run
     rows = run_outcomes(conn, state.gesture)
     closed = bool(rows) and all(r[_ENDED_AT] is not None for r in rows)
@@ -186,7 +186,7 @@ def status(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Pipe
     worker's (`not_run` when the worker has no record of the scan). The receipts themselves are
     in `GET /scans`."""
     state = request.app.state
-    snapshot = state.worker.snapshot()
+    snapshot = state.board.snapshot()
     zone = _home_zone(conn)
     worker = _shown(snapshot)
     worker.ended_day = relative_day(worker.ended_at, zone)
@@ -229,7 +229,7 @@ def _solving(conn: sqlite3.Connection, state: State) -> WorkerSnapshot | None:
 def _reading_cut_short(conn: sqlite3.Connection, state: State) -> bool:
     """True when, with the worker stopped, the last read did not end (a receipt `stopped` or open,
     or none). Asked of the receipts: after another stopped job the worker no longer knows."""
-    if state.last_scan is None or state.worker.snapshot().state != WorkerState.STOPPED:
+    if state.last_scan is None or state.board.snapshot().state != WorkerState.STOPPED:
         return False
     rows = run_outcomes(conn, state.gesture)
     return not rows or any(r[_STATUS] == "stopped" or r[_ENDED_AT] is None for r in rows)
@@ -240,7 +240,7 @@ def stop(request: Request) -> WorkerOut:
     """Asks for the Stop and returns the worker snapshot. Cooperative: the worker stops within the
     item in progress, with the transaction closed. Always 200, even with nothing running. The new
     pipeline behind the scenes stops too: its ASTAP killed."""
-    snapshot = request.app.state.worker.stop()  # first: a scan ending now kicks nothing after
+    snapshot = request.app.state.board.stop()  # first: a scan ending now kicks nothing after
     request.app.state.behind.stop()
     return WorkerOut(worker=_shown(snapshot))
 
@@ -269,7 +269,7 @@ def run(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> WorkerO
     state = request.app.state
     if _reading_cut_short(conn, state):
         started = start_scan_all(state, conn)
-        return WorkerOut(worker=_shown(state.worker.snapshot()), skipped=started.skipped)
+        return WorkerOut(worker=_shown(state.board.snapshot()), skipped=started.skipped)
     if count_pending(conn, StageName.SOLVE):  # the sky is behind's: its round, its thread
         state.behind.kick(active_folder_ids(conn))
     # Only what has a remainder: the order and who pulls whom is `queue`'s.
@@ -278,7 +278,7 @@ def run(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> WorkerO
         [s for s in ORDER if s != StageName.SCAN and count_pending(conn, s)],
     )
     if not steps:
-        return WorkerOut(worker=_shown(state.worker.snapshot()))
+        return WorkerOut(worker=_shown(state.board.snapshot()))
     try:
         snapshot = work.start(state, steps)
     except WorkerBusyError as err:

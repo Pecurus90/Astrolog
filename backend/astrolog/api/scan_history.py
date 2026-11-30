@@ -8,9 +8,9 @@ from starlette.datastructures import State
 
 from ..clock import elapsed_s, relative_day
 from ..pipeline import scan_history
+from ..pipeline.board import State as WorkerState
 from ..site_of import home_site
 from ..spine.stages import StageName
-from ..worker.worker import State as WorkerState
 from .deps import get_db
 from .models import (
     DirLeftOut,
@@ -28,12 +28,12 @@ router = APIRouter(prefix="/api/v1", tags=["scan"])
 
 def _live(state: State) -> int | None:
     """The gesture the worker is still reading."""
-    running = state.worker.snapshot().state == WorkerState.RUNNING
+    running = state.board.snapshot().state == WorkerState.RUNNING
     return state.gesture if running else None
 
 
 def _progress(state: State, g: scan_history.Gesture) -> ScanProgressOut | None:
-    rec = state.worker.stage_record(StageName.SCAN)
+    rec = state.board.stage_record(StageName.SCAN)
     if g.outcome != scan_history.Outcome.RUNNING or rec is None:
         return None
     if rec.current is None or not rec.total:
@@ -44,7 +44,7 @@ def _progress(state: State, g: scan_history.Gesture) -> ScanProgressOut | None:
 
 
 def _out(state: State, g: scan_history.Gesture, zone: str | None, newest: bool) -> ScanOut:
-    idle = state.worker.snapshot().state != WorkerState.RUNNING
+    idle = state.board.snapshot().state != WorkerState.RUNNING
     return ScanOut(
         id=g.id,
         started_at=g.started_at,

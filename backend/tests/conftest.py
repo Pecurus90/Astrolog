@@ -430,7 +430,7 @@ def unnamed_cards(pagina):
 def apply(client, **body):
     r = client.post("/api/v1/review/apply", json=body)
     assert r.status_code == 200, r.text
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     return r.json()
 
 
@@ -466,7 +466,7 @@ def correct(client, instrument_id, **body):
     """La scheda di uno strumento corretta dall'Attrezzatura: e' li' che si scrive, non piu' in Da
     confermare."""
     r = client.patch(f"/api/v1/gear/instruments/{instrument_id}", json=body)
-    client.app.state.worker.join(10.0)
+    client.app.state.board.join(10.0)
     return r
 
 
@@ -480,7 +480,7 @@ def da_rivedere(client):
     """Quanti frame l'ultima normalizzazione ha lasciato da rivedere: e' il numero che dice se un
     frame e' a posto o se gli manca ancora qualcosa, e senza guardarlo un filtro dato male e un
     filtro dato bene si assomigliano troppo."""
-    stadi = client.app.state.worker.snapshot().stages
+    stadi = client.app.state.board.snapshot().stages
     return next(s for s in stadi if s.name == "normalize").tally["to_review"]
 
 

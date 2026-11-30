@@ -1,5 +1,5 @@
-"""State is volatile by choice: after a stop the next run resumes from what the DB lacks. The
-worker states are also the per-stage states: one vocabulary."""
+"""The user's jobs on Behind's thread, one at a time; state volatile by choice (a stop resumes from
+what the DB lacks). The board's states are also the per-stage states: one vocabulary."""
 
 import logging
 import threading
@@ -9,9 +9,12 @@ from enum import StrEnum
 from typing import Any
 
 from ..clock import now_iso
-from ..spine.stage_run import Factory
+from ..events import Factory
 
 log = logging.getLogger(__name__)
+
+# hands a job to the thread that runs it; False: that thread is closed
+type Launch = Callable[[Callable[[], None]], bool]
 
 
 class State(StrEnum):
@@ -74,7 +77,7 @@ class Stage:
         try:
             self.on_finish()
         except Exception:
-            log.exception("worker: on_finish dello stadio %s fallito", self.name)
+            log.exception("lavoro: on_finish dello stadio %s fallito", self.name)
 
 
 def tally_of(event: Mapping[str, Any]) -> dict[str, Any]:
@@ -108,10 +111,20 @@ class WorkerBusyError(RuntimeError):
     """A job is already running: the caller is told, rather than queued invisibly."""
 
 
-class Worker:
-    def __init__(self) -> None:
+def _own_thread(job: Callable[[], None]) -> bool:
+    """A board alone (tools, its own tests): the job on a thread of its own."""
+    threading.Thread(target=job, name="astrolog-board", daemon=True).start()
+    return True
+
+
+class Board:
+    """`launch` puts a job on the thread that runs it: Behind's in the app (`Behind.submit`)."""
+
+    def __init__(self, launch: Launch = _own_thread) -> None:
+        self._launch = launch
         self._lock = threading.Lock()
-        self._thread: threading.Thread | None = None
+        self._idle = threading.Event()  # set while no job is taken
+        self._idle.set()
         self._state = State.IDLE
         self._stage: str | None = None
         self._stages: list[StageRecord] = []
@@ -121,21 +134,29 @@ class Worker:
         self._ended_at: str | None = None
 
     def start(self, stages: Sequence[Stage]) -> Snapshot:
+        """Raises `WorkerBusyError` while a job is taken, or when its thread is closed."""
         with self._lock:
-            if self._thread is not None and self._thread.is_alive():
+            if not self._idle.is_set():
                 raise WorkerBusyError("un lavoro di sottofondo e' gia' in corso")
+            previous = (self._state, self._stage, self._stages, self._error, self._stop_flag,
+                        self._started_at)  # fmt: skip
             self._state = State.RUNNING
             self._stage = None
             self._stages = [StageRecord(s.name) for s in stages]
             self._error = None
             self._stop_flag = False
             self._started_at = now_iso()
-            t = threading.Thread(
-                target=self._run, args=(list(stages),), name="astrolog-worker", daemon=True
-            )
-            self._thread = t
-            t.start()
-            return self._snapshot_locked()
+            self._idle.clear()
+            snapshot = self._snapshot_locked()
+        if self._launch(lambda: self._run(list(stages))):
+            return snapshot
+        with self._lock:  # closed: nothing ran, the board says what it said before
+            (self._state, self._stage, self._stages, self._error, self._stop_flag,
+             self._started_at) = previous  # fmt: skip
+            self._idle.set()
+        for stage in stages:
+            stage.finish()
+        raise WorkerBusyError("l'app si sta chiudendo")
 
     def stop(self) -> Snapshot:
         """Picked up at the next boundary between items."""
@@ -145,9 +166,9 @@ class Worker:
 
     def reset(self) -> Snapshot:
         with self._lock:
-            if self._thread is not None and self._thread.is_alive():
+            if not self._idle.is_set():
                 raise RuntimeError("reset con un lavoro in corso")
-            self.__init__()
+            self.__init__(self._launch)
             return self._snapshot_locked()
 
     def snapshot(self) -> Snapshot:
@@ -155,17 +176,16 @@ class Worker:
             return self._snapshot_locked()
 
     def is_running(self) -> bool:
-        with self._lock:
-            return self._thread is not None and self._thread.is_alive()
+        """Taken and not ended: also while it waits for its thread."""
+        return not self._idle.is_set()
 
     def stage_record(self, name: str) -> StageRecord | None:
         with self._lock:
             return self._record(name)
 
     def join(self, timeout: float | None = None) -> None:
-        t = self._thread
-        if t is not None:
-            t.join(timeout)
+        """Waits for the job taken, not for the thread that runs it."""
+        self._idle.wait(timeout)
 
     def _snapshot_locked(self) -> Snapshot:
         return Snapshot(
@@ -274,7 +294,7 @@ class Worker:
                     return
             self._finish_from_stages()
         except Exception as err:
-            log.exception("worker: errore di sistema, corsa interrotta")
+            log.exception("lavoro: errore di sistema, corsa interrotta")
             with self._lock:
                 rec = self._record(self._stage) if self._stage else None
                 if rec is not None and rec.state == State.RUNNING:
@@ -283,6 +303,7 @@ class Worker:
         finally:
             for stage in stages:
                 stage.finish()
+            self._idle.set()  # after `on_finish`: who joins finds its kick and its receipts done
 
     def _finish(self, state: State, error: str | None = None) -> None:
         with self._lock:

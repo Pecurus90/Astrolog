@@ -5,7 +5,6 @@ import logging
 import sqlite3
 import threading
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..clock import now_iso
@@ -17,25 +16,16 @@ log = logging.getLogger(__name__)
 
 type Exe = Callable[[sqlite3.Connection], str | None]
 type Follow = Callable[[sqlite3.Connection], object]
-# the old stages the round's skies send back, on this thread under its stop (ADR 0030)
+# the stages the round's skies send back, on this thread under its stop (ADR 0030)
 type After = Callable[[sqlite3.Connection, threading.Event], object]
 
 
-@dataclass
-class _Ask:
-    """A scan the user waits on: served before the queue, on this thread (ADR 0030)."""
-
-    root_id: int
-    watch: Watch
-    receipt: int | None  # the gesture's placeholder (changes.open_receipt)
-    done: threading.Event = field(default_factory=threading.Event)
-    result: ScanResult | None = None
-    error: BaseException | None = None
+type Job = Callable[[], None]
 
 
 class Behind:
-    """The new pipeline's own thread, one only, never the user's worker: nothing on screen waits
-    on it. Folders kicked while it runs wait their turn; a stop kills its ASTAP, a kick goes on."""
+    """The only thread that works: the user's jobs first (a reading, the stages after an answer),
+    then the folders' round; kicked folders wait their turn, a stop kills ASTAP, a kick goes on."""
 
     # `follow`: what the app derives from sites, given by the app, run after the sites' sky
     def __init__(
@@ -54,29 +44,42 @@ class Behind:
         self._sky = False  # the site's sky asked again
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
-        self._asks: list[_Ask] = []
-        self._scanning: set[int] = set()  # roots a user's scan holds, asked or running
+        self._jobs: list[Job] = []
+        self._closed = False
+        self._scanning: set[int] = set()  # roots a user's scan reads now
 
-    def scan_now(self, root_id: int, watch: Watch, receipt: int | None = None) -> ScanResult:
-        """The user's scan, on this thread: the round in course yields (its ASTAP killed, its
-        roots back in the queue), the scan runs, the queue goes on. Blocks the caller."""
-        ask = _Ask(root_id, watch, receipt)
+    def submit(self, job: Job) -> bool:
+        """A user's job, on this thread before the queue: the round in course yields (its ASTAP
+        killed, its roots back in the queue). False once closed: the job never runs."""
         with self._lock:
-            self._asks.append(ask)
-            self._scanning.add(root_id)
+            if self._closed:
+                return False
+            self._jobs.append(job)
             if not self._stop.is_set():  # the round yields on its own event; a Stop after holds
                 self._stop.set()
                 self._stop = threading.Event()
             self._start()
+        return True
+
+    def close(self) -> None:
+        """The app closes: no job is taken any more, the round stops. A job taken still runs, and
+        a board stopped first ends it at once with its `on_finish`."""
+        with self._lock:
+            self._closed = True
+            self._stop.set()
+
+    def scan_now(self, root_id: int, watch: Watch, receipt: int | None = None) -> ScanResult:
+        """The user's scan in the caller's thread, the reading door's while a job of this thread
+        waits on it: no round runs meanwhile."""
+        with self._lock:
+            self._scanning.add(root_id)
+        conn = connect(self._db_path, check_same_thread=False)
         try:
-            ask.done.wait()
+            return scan_root(conn, root_id, now_iso(), watch=watch, receipt=receipt)
         finally:
+            conn.close()
             with self._lock:
                 self._scanning.discard(root_id)
-        if ask.error is not None:
-            raise ask.error
-        assert ask.result is not None
-        return ask.result
 
     def scanning(self, root_id: int) -> bool:
         """A user's scan holds the root: a second one is refused. Solving does not count."""
@@ -85,6 +88,8 @@ class Behind:
 
     def kick(self, root_ids: Iterable[int]) -> None:
         with self._lock:
+            if self._closed:
+                return
             self._pending += [r for r in root_ids if r not in self._pending]
             if self._stop.is_set():  # a new go: the round being stopped ends, then the queue runs
                 self._stop = threading.Event()
@@ -119,41 +124,36 @@ class Behind:
         try:
             while True:
                 with self._lock:  # stopped or empty, gone in one step: a kick never finds it dying
-                    asks, self._asks = self._asks, []
+                    jobs, self._jobs = self._jobs, []
                     stop = self._stop
-                    roots = [] if stop.is_set() or asks else self._pending
-                    self._pending = self._pending if stop.is_set() or asks else []
-                    sky, self._sky = (False, self._sky) if asks else (self._sky, False)
-                    if not asks and not roots and not sky:
+                    roots = [] if stop.is_set() or jobs else self._pending
+                    self._pending = self._pending if stop.is_set() or jobs else []
+                    sky, self._sky = (False, self._sky) if jobs else (self._sky, False)
+                    if not jobs and not roots and not sky:
                         self._thread = None
                         return
-                if asks:
-                    self._serve(asks)
-                elif roots:
-                    self._run(roots, stop)  # the sky at its end
-                else:
-                    self._rebuild_sky()
-        except Exception:
-            log.exception("pipeline nuova: il giro e' caduto")
+                if jobs:
+                    self._serve(jobs)
+                    continue
+                try:  # a round that falls goes alone: a user's job waiting is served next
+                    if roots:
+                        self._run(roots, stop)  # the sky at its end
+                    else:
+                        self._rebuild_sky()
+                except Exception:
+                    log.exception("pipeline: il giro e' caduto")
         finally:
             with self._lock:
                 if self._thread is threading.current_thread():
                     self._thread = None
 
-    def _serve(self, asks: list[_Ask]) -> None:
-        conn = connect(self._db_path, check_same_thread=False)
-        try:
-            for ask in asks:
-                try:
-                    ask.result = scan_root(
-                        conn, ask.root_id, now_iso(), watch=ask.watch, receipt=ask.receipt
-                    )
-                except BaseException as err:  # noqa: BLE001 - the caller raises it, in its thread
-                    ask.error = err
-                finally:
-                    ask.done.set()
-        finally:
-            conn.close()
+    def _serve(self, jobs: list[Job]) -> None:
+        """A job ends its own run (`Board._run`): one fallen does not hold the next."""
+        for job in jobs:
+            try:
+                job()
+            except Exception:
+                log.exception("pipeline: un lavoro chiesto e' caduto")
 
     def _run(self, roots: list[int], stop: threading.Event) -> None:
         from . import run  # the measuring stack: here, not at the app's start
@@ -173,8 +173,8 @@ class Behind:
             with self._lock:
                 self._round = None
             conn.close()
-            with self._lock:  # yielded to a user's scan: what it did not reach waits its turn
-                if self._asks:
+            with self._lock:  # yielded to a user's job: what it did not reach waits its turn
+                if self._jobs:
                     left = [r for r in roots[max(0, done - 1) :] if r not in self._pending]
                     self._pending = left + self._pending
 

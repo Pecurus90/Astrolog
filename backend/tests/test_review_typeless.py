@@ -180,7 +180,7 @@ def test_the_answer_holds_for_the_files_that_arrive_later_in_that_folder(pagina,
     _muto(tmp_path / "lib" / DARK / "d_9.fits")
     r = pagina.post("/api/v1/scan")
     assert r.status_code in (200, 202), r.text
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     with db(pagina) as conn:
         entrati = conn.execute(
             "SELECT COUNT(*) FROM pipeline_files WHERE rel_path LIKE '%d_9%'"
@@ -251,7 +251,7 @@ def _foto_con_le_ore(client):
     """Il file senza tipo di M51 detto "foto del cielo", con le sue ore."""
     _casa(client)
     apply(client, typeless=[{"key": _chiave(client, M51), "kind": "light"}])
-    client.app.state.worker.join(20.0)
+    client.app.state.board.join(20.0)
     assert None not in _attaccato(client, "a_0.fits")
 
 
@@ -261,7 +261,7 @@ def _rileggi(client, quale):
         (cartella,) = conn.execute("SELECT id FROM pipeline_roots").fetchone()
     r = client.post("/api/v1/scan" if quale == "tutte" else f"/api/v1/folders/{cartella}/scan")
     assert r.status_code in (200, 202), r.text
-    client.app.state.worker.join(20.0)
+    client.app.state.board.join(20.0)
 
 
 def _sposta(tmp_path, dove):
@@ -283,7 +283,7 @@ def test_a_frame_moved_where_no_one_answered_waits_again_without_its_hours(pagin
     assert _attaccato(pagina, "a_0.fits") == (None, None, None)
 
     apply(pagina, typeless=[{"key": _chiave(pagina, "altrove"), "kind": "light"}])
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     assert None not in _attaccato(pagina, "a_0.fits")
 
 
@@ -294,14 +294,14 @@ def test_a_frame_moved_into_a_folder_called_calibration_waits_without_its_hours(
     risposta della cartella in "foto del cielo", le riprende."""
     _foto_con_le_ore(pagina)
     apply(pagina, typeless=[{"key": _chiave(pagina, DARK), "kind": "calibration"}])
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     (tmp_path / "lib" / M51 / "a_0.fits").replace(tmp_path / "lib" / DARK / "a_0.fits")
     _rileggi(pagina, "tutte")
     assert _aspetta(pagina, "a_0.fits")
     assert _attaccato(pagina, "a_0.fits") == (None, None, None)
 
     apply(pagina, typeless=[{"key": _chiave(pagina, DARK), "kind": "light"}])
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     assert None not in _attaccato(pagina, "a_0.fits")
 
 
@@ -311,7 +311,7 @@ def test_a_frame_moved_back_out_of_calibration_goes_back_to_the_sky(pagina, tmp_
     chiederebbe -- il cielo lo rimette solo il solver, che ha la sua cache."""
     _risolto_dal_cielo(pagina)
     apply(pagina, typeless=[{"key": _chiave(pagina, DARK), "kind": "calibration"}])
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     (tmp_path / "lib" / M51 / "a_0.fits").replace(tmp_path / "lib" / DARK / "a_0.fits")
     _rileggi(pagina, "tutte")
     (tmp_path / "lib" / DARK / "a_0.fits").replace(tmp_path / "lib" / M51 / "a_0.fits")
@@ -324,7 +324,7 @@ def test_a_frame_moved_from_calibration_into_a_photo_folder_goes_back_to_the_sky
     `identify` lo riprenderebbe col cielo vuoto e il nome dell'header."""
     _risolto_dal_cielo(pagina)
     apply(pagina, typeless=[{"key": _chiave(pagina, DARK), "kind": "calibration"}])
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     (tmp_path / "lib" / M51 / "a_0.fits").replace(tmp_path / "lib" / DARK / "a_0.fits")
     _rileggi(pagina, "tutte")
     with db(pagina) as conn:
@@ -343,7 +343,7 @@ def test_a_detached_frame_left_without_a_live_folder_keeps_waiting(pagina, tmp_p
     riprenderebbe con un cielo vuoto e il nome dell'header."""
     _risolto_dal_cielo(pagina)
     apply(pagina, typeless=[{"key": _chiave(pagina, DARK), "kind": "calibration"}])
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     (tmp_path / "lib" / M51 / "a_0.fits").replace(tmp_path / "lib" / DARK / "a_0.fits")
     _rileggi(pagina, "tutte")
     if come == "file sparito":
@@ -353,7 +353,7 @@ def test_a_detached_frame_left_without_a_live_folder_keeps_waiting(pagina, tmp_p
         with db(pagina) as conn:
             (cartella,) = conn.execute("SELECT id FROM pipeline_roots").fetchone()
         assert pagina.delete(f"/api/v1/folders/{cartella}").status_code == 200
-        pagina.app.state.worker.join(20.0)
+        pagina.app.state.board.join(20.0)
     assert _aspetta(pagina, "a_0.fits")
     assert _attaccato(pagina, "a_0.fits") == (None, None, None)
     assert not _cielo_visto(pagina, "a_0.fits")
@@ -365,7 +365,7 @@ def test_a_copy_in_a_folder_called_calibration_keeps_the_hours_of_the_original(p
     (`spine/frame_folder.py`): finche' l'originale resta dov'era, le ore restano."""
     _foto_con_le_ore(pagina)
     apply(pagina, typeless=[{"key": _chiave(pagina, DARK), "kind": "calibration"}])
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     shutil.copy2(tmp_path / "lib" / M51 / "a_0.fits", tmp_path / "lib" / DARK / "a_0.fits")
     _rileggi(pagina, "tutte")
     with db(pagina) as conn:
@@ -418,7 +418,7 @@ def test_a_frame_the_sky_recognised_moved_into_calibration_waits_without_its_hou
     cartella lo ferma comunque."""
     _risolto_dal_cielo(pagina)
     apply(pagina, typeless=[{"key": _chiave(pagina, DARK), "kind": "calibration"}])
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     (tmp_path / "lib" / M51 / "a_0.fits").replace(tmp_path / "lib" / DARK / "a_0.fits")
     _rileggi(pagina, "tutte")
     assert _aspetta(pagina, "a_0.fits")
@@ -445,20 +445,20 @@ def _anche_altrove_poi_via_la_prima(pagina, tmp_path):
     r = pagina.post("/api/v1/folders", json={"root_path": str(altra), "name": "Altra"})
     assert r.status_code == 201, r.text
     assert pagina.post(f"/api/v1/folders/{r.json()['id']}/scan").status_code == 202
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     assert None not in _attaccato(pagina, "a_0.fits")
     with db(pagina) as conn:
         (prima,) = conn.execute("SELECT id FROM pipeline_roots ORDER BY id").fetchone()
     assert pagina.delete(f"/api/v1/folders/{prima}").status_code == 200
     assert _attaccato(pagina, "a_0.fits") == (None, None, None)
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     return altra
 
 
 def _rimetti_la_prima(pagina, tmp_path):
     r = pagina.post("/api/v1/folders", json={"root_path": str(tmp_path / "lib"), "name": "Lib"})
     assert r.status_code == 201, r.text
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
 
 
 def _cielo_visto(client, nome):
@@ -489,11 +489,11 @@ def test_putting_back_a_folder_sends_a_frame_that_lost_its_sky_back_to_the_sky(
     r = pagina.post("/api/v1/folders", json={"root_path": str(altra), "name": "Altra"})
     assert r.status_code == 201, r.text
     assert pagina.post(f"/api/v1/folders/{r.json()['id']}/scan").status_code == 202
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     with db(pagina) as conn:
         (prima,) = conn.execute("SELECT id FROM pipeline_roots ORDER BY id").fetchone()
     assert pagina.delete(f"/api/v1/folders/{prima}").status_code == 200
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     assert _attaccato(pagina, "a_0.fits") == (None, None, None)
 
     chiesti = []
@@ -512,7 +512,7 @@ def test_retiring_a_folder_moves_a_frame_that_is_also_elsewhere(pagina, tmp_path
         assert conn.execute("SELECT COUNT(*) FROM objects").fetchone()[0] == 0
 
     apply(pagina, typeless=[{"key": folder_key(str(altra), "altrove/"), "kind": "light"}])
-    pagina.app.state.worker.join(20.0)
+    pagina.app.state.board.join(20.0)
     assert None not in _attaccato(pagina, "a_0.fits")
     with db(pagina) as conn:  # la cartella ritirata non si chiede: la risposta si scrive dritta
         typeless.declare(conn, _chiave(pagina, M51), TypeAnswer.CALIBRATION)
@@ -566,7 +566,7 @@ def test_a_frame_that_waits_does_not_ask_for_the_filter(db_path, tmp_path):
     with TestClient(create_app(db_path), base_url="http://localhost") as c:
         assert [g for g in review(c)["gear"] if g["asks_filter"]] == []
         apply(c, typeless=[{"key": _chiave(c, "boh"), "kind": "light"}])
-        c.app.state.worker.join(20.0)
+        c.app.state.board.join(20.0)
         filtro = [(g["camera"], g["frames"]) for g in review(c)["gear"] if g["asks_filter"]]
         assert filtro == [("ZWO ASI2600MM", 1)]
 
