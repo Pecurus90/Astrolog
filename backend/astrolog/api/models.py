@@ -156,7 +156,7 @@ class ScanAllStarted(BaseModel):
     skipped: list[FolderSkipped]
 
 
-# The words of `spine/scan_store` for why a file did not get in.
+# The words of `pipeline/receipts` for why a file did not get in.
 FileError = Literal["file_unreadable", "header_unreadable", "name_not_utf8", "internal_error"]
 
 

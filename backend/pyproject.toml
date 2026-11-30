@@ -183,7 +183,7 @@ modules = ["astrolog.spine.normalize", "astrolog.spine.identify", "astrolog.spin
 name = "Lo store di uno stadio lo importa solo lui"
 type = "forbidden"
 source_modules = ["astrolog.spine.normalize", "astrolog.spine.identify", "astrolog.spine.group"]
-forbidden_modules = ["astrolog.spine.scan_store", "astrolog.spine.normalize_store", "astrolog.spine.identify_store", "astrolog.spine.group_store"]
+forbidden_modules = ["astrolog.spine.normalize_store", "astrolog.spine.identify_store", "astrolog.spine.group_store"]
 ignore_imports = [
   "astrolog.spine.normalize -> astrolog.spine.normalize_store",
   "astrolog.spine.identify -> astrolog.spine.identify_store",
@@ -310,8 +310,6 @@ type = "forbidden"
 source_modules = ["astrolog.api", "astrolog.worker"]
 forbidden_modules = ["astrolog.pipeline.scanner", "astrolog.pipeline.pixels", "astrolog.astap", "subprocess"]
 allow_indirect_imports = true  # attraverso la porta si', in proprio mai (il walk delle cartelle e' ammesso)
-# la porta della scansione nomina i motivi di scarto del lettore, non lo chiama
-ignore_imports = ["astrolog.api.scan_door -> astrolog.pipeline.scanner"]
 
 [[tool.importlinter.contracts]]
 # astropy solo nei test (FITS di prova, oracolo delle effemeridi): l'app legge header e pixel da se'.
@@ -347,11 +345,15 @@ forbidden_modules = ["astrolog.pipeline"]
 # Ottava: l'oggetto basso si riscrive quando identify sposta un oggetto, anche dal worker vecchio
 # (pipeline/low_objects.py, passo 40.8), fino al 40.11. Nona: i giudizi di gruppo si riscrivono
 # quando group cambia la notte di un frame (pipeline/frame_judgments.py, passo 40.9), fino al 40.11.
+# Decima: ricevute e storia delle scansioni sono di pipeline_scans (passo 40.11, C0); le rotte
+# le leggono, fino a C1b.
 ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.api.scan -> astrolog.pipeline.changes",
-                  "astrolog.api.scan_door -> astrolog.pipeline.changes",
-                  "astrolog.api.scan_door -> astrolog.pipeline.scan",
-                  "astrolog.api.scan_door -> astrolog.pipeline.scanner",
+                  "astrolog.api.scan -> astrolog.pipeline.reading",
+                  "astrolog.api.scan -> astrolog.pipeline.receipts",
+                  "astrolog.api.pipeline -> astrolog.pipeline.receipts",
+                  "astrolog.api.scan_history -> astrolog.pipeline.scan_history",
+                  "astrolog.spine.run -> astrolog.pipeline.receipts",
                   "astrolog.api.camera_bias -> astrolog.pipeline.sqm_measure",
                   "astrolog.api.folders -> astrolog.pipeline.roots",
                   "astrolog.api.folders -> astrolog.pipeline.recognise",

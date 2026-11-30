@@ -37,7 +37,7 @@ NOTE_CARDS = {"HISTORY", "COMMENT", ""}
 
 def _scan_one(conn: sqlite3.Connection, folder_id: int) -> Any:
     try:
-        from astrolog.api.scan_door import scan_once  # HEAD: the new pipeline's scan
+        from astrolog.pipeline.reading import scan_once  # HEAD: the new pipeline's scan
     except ImportError:
         from astrolog.spine.scan import scan_folder  # tag: the old scan
 

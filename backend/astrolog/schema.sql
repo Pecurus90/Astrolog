@@ -955,7 +955,7 @@ CREATE TABLE pipeline_scans (
   -- RAW non sembri vuota; le piu' frequenti (changes.LEFT_OUT_KEPT); NULL radice muta
   not_fits   TEXT CHECK (json_valid(not_fits) AND json_type(not_fits) = 'object'),
   finished   INTEGER NOT NULL CHECK (finished IN (0, 1)),  -- 0: fermata, il giro dopo rifa'
-  -- la ricevuta dell'utente (api/scan_door.close); NULL in un giro di Behind
+  -- la ricevuta dell'utente (pipeline/reading.close); NULL in un giro di Behind
   ended_at   TEXT,
   status     TEXT CHECK (status IN ('ok', 'stopped', 'aborted', 'error')),
   reason     TEXT,                                 -- codice chiuso, se stopped/aborted/error

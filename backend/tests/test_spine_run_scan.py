@@ -4,8 +4,8 @@ comincia. La lettura vera la da' l'app; qui una finta, che dice cosa si aspetta.
 
 import pytest
 
+from astrolog.pipeline.receipts import COUNTS
 from astrolog.spine import run
-from astrolog.spine.scan_store import COUNTS
 from astrolog.spine.stages import StageName
 from conftest import insert_frame
 

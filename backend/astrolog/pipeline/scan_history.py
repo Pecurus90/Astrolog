@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, fields
 from enum import StrEnum
 
-from .scan_store import SELECT_RUN, ScanStatus, SkipReason
+from .receipts import SELECT_RUN, ScanStatus, SkipReason
 
 
 class Outcome(StrEnum):

@@ -1,9 +1,9 @@
-"""La storia delle scansioni come l'utente le ha fatte (`spine/scan_history.py`): un gesto e' una
+"""La storia delle scansioni come l'utente le ha fatte (`pipeline/scan_history.py`): un gesto e' una
 scansione, quante che siano le cartelle lette; le sue ricevute si sommano."""
 
+from astrolog.pipeline import scan_history as sh
 from astrolog.pipeline.changes import open_receipt
-from astrolog.spine import scan_history as sh
-from astrolog.spine.scan_store import ScanStatus, finish_run
+from astrolog.pipeline.receipts import ScanStatus, finish_run
 from conftest import add_folder
 
 PRIMA, DOPO = "2026-11-29T12:00:00+00:00", "2026-11-29T12:05:00+00:00"

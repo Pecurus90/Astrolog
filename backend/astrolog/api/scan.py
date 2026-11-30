@@ -1,5 +1,5 @@
 """The work lives in the worker, not in the request; the scan itself is the new pipeline's, on
-Behind's thread (`scan_door`), and a root a scan holds refuses a second one (`Behind.scanning`)."""
+Behind's thread (`reading`), and a root a scan holds refuses a second one (`Behind.scanning`)."""
 
 import logging
 import sqlite3
@@ -15,10 +15,8 @@ from ..db.connect import connect
 from ..db.paths import cache_dir
 from ..pipeline.behind import Behind
 from ..pipeline.changes import open_receipt
-from ..solver import solver_path
-from ..spine import backup, home_nights, night_moons
-from ..spine.run import ORDER, Reading, ScanWork, after_the_sky, queue, queue_folders
-from ..spine.scan_store import (
+from ..pipeline.reading import scan_events
+from ..pipeline.receipts import (
     FolderNotFoundError,
     ScanReason,
     ScanStatus,
@@ -26,12 +24,14 @@ from ..spine.scan_store import (
     finish_run,
     folder_root,
 )
+from ..solver import solver_path
+from ..spine import backup, home_nights, night_moons
+from ..spine.run import ORDER, Reading, ScanWork, after_the_sky, queue, queue_folders
 from ..spine.stage_run import Factory
 from ..worker.worker import Stage, Worker, WorkerBusyError
 from .deps import get_db
 from .models import FolderSkipped, ScanAllStarted, ScanStarted
 from .paths import root_readable
-from .scan_door import scan_events
 
 router = APIRouter(prefix="/api/v1", tags=["scan"])
 log = logging.getLogger(__name__)

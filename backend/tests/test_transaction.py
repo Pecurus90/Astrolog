@@ -6,8 +6,8 @@ import sqlite3
 import pytest
 
 from astrolog.db.transaction import transaction
+from astrolog.pipeline import receipts
 from astrolog.pipeline.changes import open_receipt
-from astrolog.spine import scan_store
 from conftest import add_folder, insert_frame
 
 
@@ -55,6 +55,6 @@ def test_a_scan_receipt_that_breaks_leaves_nothing_open(conn):
     successiva della spina finirebbe nella stessa transazione."""
     run_id = open_receipt(conn, add_folder(conn, "x"), "now")
     with pytest.raises(sqlite3.IntegrityError):  # found < 0: lo schema la ferma a meta'
-        scan_store.finish_run(conn, run_id, run_id, "ok", None, {"found": -1}, {}, [], "now")
+        receipts.finish_run(conn, run_id, run_id, "ok", None, {"found": -1}, {}, [], "now")
     assert not conn.in_transaction
-    assert scan_store.run_outcomes(conn, run_id)[0]["ended_at"] is None
+    assert receipts.run_outcomes(conn, run_id)[0]["ended_at"] is None

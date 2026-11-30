@@ -9,6 +9,7 @@ from typing import Any, NamedTuple
 
 from ..clock import now_iso
 from ..db.transaction import transaction
+from ..events import Event, receipt
 from ..units import focal_buckets
 from ..vocab.filters import NO_FILTER_NAME, Passband
 from ..vocab.instruments import InstrumentKind
@@ -30,7 +31,7 @@ from . import (
 from . import normalize_store as store
 from .gear_create import create_filter, filter_id_by_name
 from .normalize_rig import Given, Writing, carried_by_frame, rig_for_frame
-from .stage_run import Event, FrameError, frame_safely, receipt, watched
+from .stage_run import FrameError, frame_safely, watched
 from .stages import StageName, StageStatus, invalidate, ready, set_status
 
 log = logging.getLogger(__name__)

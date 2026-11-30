@@ -1,6 +1,6 @@
 """La scansione vista dall'archivio: le richieste dell'utente in `docs/domini/spina-scan.md`, una
-per test, sulla porta della pipeline nuova (`api/scan_door.py`). FITS veri fabbricati con astropy,
-DB nato da schema.sql. I test della vecchia scansione tolti: `tools/test_tolti.txt`."""
+per test, sulla porta della pipeline nuova (`pipeline/reading.py`). FITS veri fabbricati con
+astropy, DB nato da schema.sql. I test della vecchia scansione tolti: `tools/test_tolti.txt`."""
 
 import json
 import os
@@ -11,8 +11,8 @@ import pytest
 import astrolog.pipeline.changes as changes_mod
 import astrolog.pipeline.scan as pipeline_scan
 import astrolog.pipeline.walk as walk_mod
-from astrolog.api import scan_door
-from astrolog.api.scan_door import scan_once
+from astrolog.pipeline import reading
+from astrolog.pipeline.reading import scan_once
 from astrolog.pipeline.scanner import Skip, Skipped
 from astrolog.pipeline.walk import long_path
 from astrolog.spine import frame_folder, typeless
@@ -306,9 +306,9 @@ def test_scan_partial_file(conn, tmp_path):
 
 
 def test_the_wait_the_door_passes_is_at_least_30_seconds():
-    """I 30 secondi sono quelli che passa la porta dell'utente (`scan_door.scan_events`); ogni
+    """I 30 secondi sono quelli che passa la porta dell'utente (`reading.scan_events`); ogni
     altro test li passa a mano: portarli a zero farebbe entrare i file che la camera scrive."""
-    assert scan_door.MIN_AGE_S >= 30
+    assert reading.MIN_AGE_S >= 30
 
 
 def test_scan_beyond_260_characters_reads_the_header(conn, tmp_path):

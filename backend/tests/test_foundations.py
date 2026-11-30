@@ -7,11 +7,12 @@ import sqlite3
 import pytest
 from astropy.io import fits
 
-from astrolog.api.scan_door import scan_once
 from astrolog.clock import NIGHT_SQL, night_date
+from astrolog.pipeline import receipts
 from astrolog.pipeline.changes import open_receipt
+from astrolog.pipeline.reading import scan_once
 from astrolog.spine import run as run_mod
-from astrolog.spine import scan_store, stages
+from astrolog.spine import stages
 from astrolog.spine.run import ORDER, queue
 from astrolog.spine.stages import StageName
 from conftest import add_folder, insert_frame, settle, sky_tried, write_light
@@ -153,7 +154,7 @@ def test_running_does_not_exist_in_the_db(conn, tmp_path):
             "UPDATE pipeline_scans SET status = 'running', ended_at = 'now' WHERE id = ?",
             (run_id,),
         )
-    assert scan_store.run_outcomes(conn, run_id)[0]["status"] is None
+    assert receipts.run_outcomes(conn, run_id)[0]["status"] is None
 
 
 # --- dichiarato su chiavi stabili ----------------------------------------------------------

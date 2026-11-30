@@ -25,8 +25,8 @@ from astrolog.api.review_write import constraint_code
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.pipeline.changes import open_receipt
+from astrolog.pipeline.receipts import ScanStatus, finish_run
 from astrolog.spine import stages
-from astrolog.spine.scan_store import ScanStatus, finish_run
 from astrolog.vocab.filters import Passband
 from conftest import (
     add_folder,

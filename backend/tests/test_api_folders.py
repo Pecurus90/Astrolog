@@ -14,7 +14,7 @@ from astrolog.api import paths
 from astrolog.api.app import create_app
 from astrolog.db.connect import connect
 from astrolog.fits import walk
-from astrolog.spine.scan_store import SELECT_RUN
+from astrolog.pipeline.receipts import SELECT_RUN
 from conftest import online_only, settle, unreadable_dir, write_light
 
 
@@ -118,7 +118,7 @@ def test_duplicate_is_409_and_retire_reactivate_keep_data(client_vuoto, tmp_path
     assert folders(client_vuoto) == []
     # **E le sue scansioni restano leggibili**, col percorso dentro: togliere una cartella e' un
     # ritiro, la sua riga non sparisce, e la ricevuta esce da una giunzione **interna**
-    # (`spine/scan_store.SELECT_RUN`). Che la riga non possa sparire lo tiene fermo lo schema --
+    # (`pipeline/receipts.SELECT_RUN`). Che la riga non possa sparire lo tiene fermo lo schema --
     # `pipeline_scans.root_id` la riferisce, e provato: sostituendo il ritiro con una cancellazione
     # vera si prende `FOREIGN KEY constraint failed`, non uno storico perso in silenzio.
     letture = client_vuoto.get("/api/v1/scans").json()["items"]

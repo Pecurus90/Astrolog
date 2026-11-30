@@ -487,6 +487,12 @@ Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T
 | UNKNOWN_TRACKED | `10_000` | T |
 | MIN_AGE_S | `30` | T |
 
+### pipeline/scan_history.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| UNREAD_SHOWN | `5` | T |
+
 ### pipeline/scanner.py
 
 | simbolo | valore | fonte |
@@ -815,12 +821,6 @@ Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T
 | GUIDE_SCALE_RANGE | `(0.5, 4.0)` | U Waddington, PHD2: "preferred range is roughly between 0.5 and 4 arc-sec/px", 2022 |
 | DAWES_ARCSEC_MM | `116.0` | C Dawes limit, astronomy.tools/calculators/telescope_capabilities: 116 / aperture mm |
 | FULL_LOAD_PERCENT | `100.0` | P ADR 0021 |
-
-### spine/scan_history.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| UNREAD_SHOWN | `5` | T |
 
 ### spine/search.py
 

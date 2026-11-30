@@ -6,7 +6,7 @@ import sqlite3
 from enum import IntEnum
 from typing import Any
 
-from astrolog.api.scan_door import scan_once
+from astrolog.pipeline.reading import scan_once
 from astrolog.spine import stages, typeless_folders
 from astrolog.spine.identify import identify_frames
 from astrolog.spine.normalize import normalize_frames

@@ -1,5 +1,5 @@
 """User's scan is the new pipeline's, on Behind's thread (step 40.4): followed per file, closed
-with the receipt (`pipeline_scans`, `spine/scan_store`)."""
+with the receipt (`pipeline_scans`, `pipeline/receipts`)."""
 
 import json
 import queue
@@ -12,10 +12,9 @@ from typing import Any
 
 from ..clock import now_iso
 from ..db.connect import connect
-from ..pipeline.changes import open_receipt
-from ..pipeline.scan import MIN_AGE_S, ScanResult, Watch, scan_root
-from ..pipeline.scanner import Skip
-from ..spine.scan_store import (
+from ..events import Event, receipt
+from .changes import open_receipt
+from .receipts import (
     COUNTS,
     FileError,
     ScanReason,
@@ -25,7 +24,8 @@ from ..spine.scan_store import (
     finish_run,
     gesture_of,
 )
-from ..spine.stage_run import Event, receipt
+from .scan import MIN_AGE_S, ScanResult, Watch, scan_root
+from .scanner import Skip
 
 # (root, watch, the gesture's placeholder): the scan replaces the placeholder with its own row
 type Runner = Callable[[int, Watch, int], ScanResult]

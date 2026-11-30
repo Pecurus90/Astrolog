@@ -10,12 +10,13 @@ from typing import Any
 
 from ..db.connect import connect
 from ..db.transaction import transaction
+from ..events import Event, receipt
+from ..pipeline.receipts import COUNTS, ScanStatus
 from . import camera_sky, gear_usage, typeless_answer, typeless_folders
 from .group import group_frames
 from .identify import identify_frames
 from .normalize import normalize_frames
-from .scan_store import COUNTS, ScanStatus
-from .stage_run import Event, Factory, receipt
+from .stage_run import Factory
 from .stages import StageName, count_pending, downstream
 
 ORDER = (
@@ -57,7 +58,7 @@ def _detach_waiting(conn: sqlite3.Connection) -> None:
 
 
 def _then_detach(conn: sqlite3.Connection, events: Iterable[Event]) -> Iterator[Event]:
-    """The detach runs before `done` (`stage_run.receipt`)."""
+    """The detach runs before `done` (`events.receipt`)."""
     for event in events:
         if event.get("done"):
             _detach_waiting(conn)

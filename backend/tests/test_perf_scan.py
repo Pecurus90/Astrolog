@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from astrolog.api.scan_door import scan_once
 from astrolog.db.connect import connect, create_database
+from astrolog.pipeline.reading import scan_once
 from conftest import add_folder, best_of, write_light
 
 BASELINE = Path(__file__).with_name("perf_baseline.json")

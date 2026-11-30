@@ -11,11 +11,12 @@ from functools import partial
 from .. import night_measures
 from ..clock import night_date, now_iso
 from ..db.transaction import transaction
+from ..events import Event, receipt
 from ..pipeline import frame_judgments
 from ..site_of import Site, Sites, known_sites, site_at
 from . import archive_criteria, gear_usage, mosaic, night_moons, undated
 from . import group_store as store
-from .stage_run import Event, FrameError, frame_safely, receipt, watched
+from .stage_run import FrameError, frame_safely, watched
 from .stages import StageName, StageStatus, ready, set_status
 
 log = logging.getLogger(__name__)

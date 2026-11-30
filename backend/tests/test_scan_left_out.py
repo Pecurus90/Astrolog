@@ -7,12 +7,10 @@ import json
 import logging
 import os
 
-from astrolog.api import scan_door
 from astrolog.pipeline import changes as changes_mod
+from astrolog.pipeline import reading, scan_history, scanner
 from astrolog.pipeline import scan as pipeline_scan
-from astrolog.pipeline import scanner
 from astrolog.pipeline.changes import open_receipt
-from astrolog.spine import scan_history
 from conftest import add_folder, receipts, settle, write_fits, write_light
 from test_scan_archive import count, run
 
@@ -111,7 +109,7 @@ def test_the_same_unexpected_fault_leaves_one_trace_in_the_log(conn, tmp_path, m
 def _stopped(conn, db_path, folder_id):
     """Una corsa fermata dall'utente al primo file: il rotto e' gia' contato."""
     corsa = open_receipt(conn, folder_id, "2026-11-27T10:00:00.000Z")
-    eventi = scan_door.scan_events(conn, folder_id, corsa, scan_door.direct(db_path))
+    eventi = reading.scan_events(conn, folder_id, corsa, reading.direct(db_path))
     next(eventi)
     eventi.close()
 

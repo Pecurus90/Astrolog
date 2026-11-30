@@ -55,7 +55,7 @@ impacchettare su tre bersagli); esegue gli stadi in sequenza; ASTAP gira come so
 (nella pipeline nuova piu' d'uno insieme: meta' dei core fisici, mai oltre un quarto della RAM, ADR 0033) e restituisce file nella cache, mai scritture nel DB. Stop cooperativo fra un frame e
 l'altro, a transazione chiusa: "fermare ferma, non trasforma". Un solo processo `uvicorn`,
 niente `workers`. Dal passo 40.4 la scansione dell'utente e' quella della pipeline nuova e gira
-sul thread di `Behind` (ADR 0030): lo stadio `scan` del worker la chiede (`api/scan_door.py`) e
+sul thread di `Behind` (ADR 0030): lo stadio `scan` del worker la chiede (`pipeline/reading.py`) e
 ne gira gli eventi file per file; il giro di `Behind` in corso (solve, misure) cede fra due file o
 due frame, poi riprende cio' che manca. Il lucchetto e' uno, `busy(root_id)`
 (`test_a_second_scan_of_the_same_root_is_refused_and_loses_nothing`): una cartella che una

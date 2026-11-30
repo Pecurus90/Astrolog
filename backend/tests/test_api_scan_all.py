@@ -15,14 +15,15 @@ from unittest import mock
 import pytest
 from fastapi.testclient import TestClient
 
-from astrolog.api import pipeline, scan_door
+from astrolog.api import pipeline
 from astrolog.api import scan as scan_api
 from astrolog.api.app import create_app
 from astrolog.db.connect import connect
+from astrolog.pipeline import reading
 from astrolog.pipeline import scan as pipeline_scan
 from astrolog.pipeline.changes import open_receipt
+from astrolog.pipeline.receipts import COUNTS
 from astrolog.spine import run
-from astrolog.spine.scan_store import COUNTS
 from astrolog.spine.stages import mark_pending
 from astrolog.worker.worker import Stage, WorkerBusyError
 from conftest import add_folder, insert_frame, receipts, settle, wait_until, write_light
@@ -120,7 +121,7 @@ def test_the_frames_of_every_folder_are_in_the_archive(app):
 
 def test_the_stage_numbers_are_the_sum_of_the_folders(app):
     """La riga dello stadio a schermo e' **una**, e i suoi numeri sono la somma delle cartelle:
-    3 + 2 = 5 trovati. Si sommano solo i conteggi veri (`spine/scan_store.COUNTS`): sommare ogni
+    3 + 2 = 5 trovati. Si sommano solo i conteggi veri (`pipeline/receipts.COUNTS`): sommare ogni
     intero prenderebbe anche `done`, che in Python **e'** un intero, e lo stadio direbbe di
     aver finito due volte invece di aver finito."""
     client, _, _ = app
@@ -200,9 +201,9 @@ def test_the_end_of_the_run_is_not_a_number(db_path, tmp_path):
         corse = [(uno, gesto), (due, open_receipt(conn, due, "2026-09-16T10:00:01.000Z", gesto))]
         # solo lo stadio della lettura: gli altri della catena hanno i loro numeri, e l'ultimo
         # evento della corsa sarebbe quello delle notti
-        lettura = scan_door.direct(db_path)
+        lettura = reading.direct(db_path)
         nome, fabbrica = run.queue_folders(
-            db_path, corse, lambda c, f, r: scan_door.scan_events(c, f, r, lettura)
+            db_path, corse, lambda c, f, r: reading.scan_events(c, f, r, lettura)
         )[0]
         assert nome == "scan"
         fine = list(fabbrica())[-1]
@@ -229,7 +230,7 @@ def test_the_scan_waits_for_the_worker_after_each_file(db_path, tmp_path):
     with connect(db_path) as conn, mock.patch.object(pipeline_scan, "scan_file", conta):
         uno = add_folder(conn, root)
         corsa = open_receipt(conn, uno, "2026-09-16T10:00:00.000Z")
-        eventi = scan_door.scan_events(conn, uno, corsa, scan_door.direct(db_path))
+        eventi = reading.scan_events(conn, uno, corsa, reading.direct(db_path))
         assert next(eventi)["current"] == 1
         assert not secondo.wait(0.5), "la lettura e' andata avanti senza aspettare il worker"
         eventi.close()

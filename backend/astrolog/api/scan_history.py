@@ -1,5 +1,5 @@
 """Impostazioni > Scansioni: the scans as the user made them, newest first, each with what entered,
-what was left out and why (`spine/scan_history`)."""
+what was left out and why (`pipeline/scan_history`)."""
 
 import sqlite3
 
@@ -7,8 +7,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from starlette.datastructures import State
 
 from ..clock import elapsed_s, relative_day
+from ..pipeline import scan_history
 from ..site_of import home_site
-from ..spine import scan_history
 from ..spine.stages import StageName
 from ..worker.worker import State as WorkerState
 from .deps import get_db
@@ -51,7 +51,7 @@ def _out(state: State, g: scan_history.Gesture, zone: str | None, newest: bool) 
         started_day=relative_day(g.started_at, zone),
         duration_s=elapsed_s(g.started_at, g.ended_at),
         outcome=g.outcome.value,
-        reason=g.reason,  # type: ignore[arg-type] - the closed codes of scan_store and LEFT_OPEN
+        reason=g.reason,  # type: ignore[arg-type] - the closed codes of receipts and LEFT_OPEN
         reason_folder=g.reason_folder,
         folders=g.folders,
         new=g.new,

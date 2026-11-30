@@ -15,7 +15,7 @@ from astrolog.api import scan as scan_api
 from astrolog.api.app import TOKEN_HEADER, create_app
 from astrolog.db.connect import connect
 from astrolog.pipeline.changes import open_receipt
-from astrolog.spine.scan_store import run_outcomes
+from astrolog.pipeline.receipts import run_outcomes
 from astrolog.worker.worker import State
 from conftest import add_folder, blocking_reader, receipts, settle, wait_until, write_light
 

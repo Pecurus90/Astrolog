@@ -1,6 +1,6 @@
-"""La porta fra la scansione dell'utente e la pipeline nuova (`api/scan_door.py`, passo 40.4): gli
-eventi file per file, la ricevuta coi conti della ricevuta vecchia, la chiusura quando la lettura
-si ferma o si rompe. FITS veri fabbricati con astropy e un DB nato da schema.sql."""
+"""La porta fra la scansione dell'utente e la pipeline nuova (`pipeline/reading.py`, passo 40.4):
+gli eventi file per file, la ricevuta coi conti della ricevuta vecchia, la chiusura quando la
+lettura si ferma o si rompe. FITS veri fabbricati con astropy e un DB nato da schema.sql."""
 
 import sqlite3
 import threading
@@ -8,14 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from astrolog.api import scan_door
 from astrolog.pipeline import changes as pipeline_changes
+from astrolog.pipeline import reading, scan_history
 from astrolog.pipeline import scan as pipeline_scan
 from astrolog.pipeline.changes import open_receipt
+from astrolog.pipeline.receipts import COUNTS, TALLIES
 from astrolog.pipeline.scan import ScanResult, Watch, scan_root
-from astrolog.spine import frame_folder, scan_history, typeless
+from astrolog.spine import frame_folder, typeless
 from astrolog.spine.declarations import TypeAnswer
-from astrolog.spine.scan_store import COUNTS, TALLIES
 from conftest import add_folder, online_only, settle, write_fits, write_light
 
 # by gesture: the scan replaces the placeholder with its own row
@@ -25,7 +25,7 @@ _ROW = "SELECT * FROM pipeline_scans WHERE id = ?"
 
 def _events(conn, db_path, folder_id, runner=None):
     corsa = open_receipt(conn, folder_id, "2026-11-27T10:00:00.000Z")
-    return corsa, scan_door.scan_events(conn, folder_id, corsa, runner or scan_door.direct(db_path))
+    return corsa, reading.scan_events(conn, folder_id, corsa, runner or reading.direct(db_path))
 
 
 def _truncated(path):
@@ -42,7 +42,7 @@ def test_each_file_read_says_its_name_and_the_counts_so_far(conn, db_path, tmp_p
     barra della scansione li mostra mentre legge."""
     write_light(tmp_path / "vecchio.fits", obj="M 1")
     fid = add_folder(conn, tmp_path)
-    scan_door.scan_once(conn, fid)
+    reading.scan_once(conn, fid)
     write_light(tmp_path / "notte" / "sotto" / "a.fits", obj="M 2")
     write_light(tmp_path / "notte" / "sotto" / "b.fits", obj="M 3")
     write_light(tmp_path / "nuvola.fits", obj="M 4")
@@ -67,7 +67,7 @@ def test_the_reading_runs_in_its_own_thread_that_does_not_hold_the_app_open(
     write_light(tmp_path / "a.fits")
     fid = add_folder(conn, tmp_path)
     visto = {}
-    vero = scan_door.direct(db_path)
+    vero = reading.direct(db_path)
 
     def guarda(root_id, watch, run_id):
         corrente = threading.current_thread()
@@ -121,10 +121,10 @@ def test_a_reading_stopped_then_broken_says_stopped_and_keeps_its_poses(conn, db
     write_light(tmp_path / "a.fits", obj="M 1")
     write_light(tmp_path / "b.fits", obj="M 2")
     fid = add_folder(conn, tmp_path)
-    scan_door.scan_once(conn, fid)
+    reading.scan_once(conn, fid)
     (tmp_path / "a.fits").unlink()
     write_light(tmp_path / "c.fits", obj="M 3")
-    vero = scan_door.direct(db_path)
+    vero = reading.direct(db_path)
 
     def legge_poi_rompe(root_id, watch, run_id):
         vero(root_id, watch, run_id)
@@ -153,8 +153,8 @@ def test_a_reading_broken_after_its_judgement_shows_nothing_left_out(conn, db_pa
     write_light(tmp_path / "b.fits", obj="M 2")
     write_light(tmp_path / "sotto" / ".cestino" / "x.fits", obj="M 3")
     fid = add_folder(conn, tmp_path)
-    scan_door.scan_once(conn, fid)
-    vero = scan_door.direct(db_path)
+    reading.scan_once(conn, fid)
+    vero = reading.direct(db_path)
 
     def legge_poi_rompe(root_id, watch, run_id):
         vero(root_id, watch, run_id)
@@ -193,14 +193,14 @@ def test_the_receipt_names_what_it_left_out_and_whose_it_is(conn, tmp_path):
     write_light(tmp_path / "sotto" / ".cestino" / "buttata.fits")
     fid = add_folder(conn, tmp_path)
     corsa = open_receipt(conn, fid, "2026-11-27T10:00:00.000Z")
-    fine = scan_door.scan_once(conn, fid, corsa)
+    fine = reading.scan_once(conn, fid, corsa)
     # run_id: la riga che ha preso il posto del segnaposto, del gesto della corsa
     riga = conn.execute(_ROW, (fine["run_id"],)).fetchone()
     assert (riga["gesture"], riga["root_id"], fine["folder_id"]) == (corsa, fid, fid)
     assert (fine["hidden_dirs"], fine["unreadable_dirs"]) == (["sotto/.cestino"], [])
     assert "linked_dirs" not in fine
     spenta = add_folder(conn, tmp_path / "spenta")
-    fine = scan_door.scan_once(conn, spenta)
+    fine = reading.scan_once(conn, spenta)
     assert (fine["status"], fine["reason"]) == ("aborted", "root_unreachable")
     riga = conn.execute(_ROW, (fine["run_id"],)).fetchone()
     assert (riga["status"], riga["reason"]) == ("aborted", "root_unreachable")
@@ -214,7 +214,7 @@ def test_found_counts_every_file_the_walk_saw(conn, tmp_path, monkeypatch):
     write_light(tmp_path / "cambia.fits", obj="M 2")
     _truncated(tmp_path / "corto.fits")
     fid = add_folder(conn, tmp_path)
-    scan_door.scan_once(conn, fid)
+    reading.scan_once(conn, fid)
     write_light(tmp_path / "cambia.fits", obj="M 22", age_s=300)
     write_light(tmp_path / "nuovo.fits", obj="M 3")
     settle(write_light(tmp_path / "fresco.fits", obj="M 4"), 0)
@@ -223,7 +223,7 @@ def test_found_counts_every_file_the_walk_saw(conn, tmp_path, monkeypatch):
     online_only(monkeypatch, tmp_path / "nuvola.fits")
     vero = pipeline_changes.is_text
     monkeypatch.setattr(pipeline_changes, "is_text", lambda p: "fantasma" not in p and vero(p))
-    fine = scan_door.scan_once(conn, fid, min_age_s=30)
+    fine = reading.scan_once(conn, fid, min_age_s=30)
     # nuovi 2 (uno fresco), cambiato 1, da rileggere 1, uguale 1, non guardato 1, online 1
     assert fine["found"] == 7
     assert fine["errors_detail"] == [{"file": "fantasma.fits", "reason": "file_unreadable"}]
@@ -240,11 +240,11 @@ def test_two_copies_of_a_frame_read_together_are_one_new_and_one_duplicate(conn,
     (tmp_path / "b" / "copia.fits").write_bytes(a.read_bytes())
     settle(tmp_path / "b" / "copia.fits")
     fid = add_folder(conn, tmp_path)
-    fine = scan_door.scan_once(conn, fid)
+    fine = reading.scan_once(conn, fid)
     assert (fine["new"], fine["duplicates"]) == (1, 1)
     (tmp_path / "c" / "terza.fits").write_bytes(a.read_bytes())
     settle(tmp_path / "c" / "terza.fits")
-    fine = scan_door.scan_once(conn, fid)
+    fine = reading.scan_once(conn, fid)
     assert (fine["new"], fine["duplicates"]) == (0, 1)
 
 
@@ -256,12 +256,12 @@ def test_a_copy_of_a_file_held_out_elsewhere_is_new_not_a_duplicate(conn, tmp_pa
     write_fits(a / "x.fits", {"OBJECT": "M 13", "EXPTIME": 60.0, "DATE-OBS": "2024-05-17T21:00:00"})
     cartella_a = add_folder(conn, a)
     typeless.declare(conn, frame_folder.folder_key(str(a)), TypeAnswer.CALIBRATION)
-    assert scan_door.scan_once(conn, cartella_a)["new"] == 0
+    assert reading.scan_once(conn, cartella_a)["new"] == 0
     typeless.declare(conn, frame_folder.folder_key(str(a)), TypeAnswer.LIGHT)
     b.mkdir()
     (b / "x.fits").write_bytes((a / "x.fits").read_bytes())
     settle(b / "x.fits")
-    fine = scan_door.scan_once(conn, add_folder(conn, b))
+    fine = reading.scan_once(conn, add_folder(conn, b))
     assert (fine["found"], fine["new"], fine["duplicates"]) == (1, 1, 0)
 
 
@@ -269,9 +269,9 @@ def test_a_name_that_is_not_text_is_said_readable_with_its_own_reason():
     """Un nome non UTF-8 (una condivisione Linux scritta da un sistema vecchio) si mostra con `?`
     al posto dei caratteri storti e si dice "nome non scrivibile"; un nome buono non guardato e'
     un file non leggibile."""
-    assert scan_door._shown("M31_\udce9.fits") == "M31_?.fits"
-    assert scan_door._unlooked("M31_\udce9.fits") == "name_not_utf8"
-    assert scan_door._unlooked("M31.fits") == "file_unreadable"
+    assert reading._shown("M31_\udce9.fits") == "M31_?.fits"
+    assert reading._unlooked("M31_\udce9.fits") == "name_not_utf8"
+    assert reading._unlooked("M31.fits") == "file_unreadable"
 
 
 def test_a_closed_result_without_a_finish_is_said_stopped(conn, tmp_path):
@@ -280,7 +280,7 @@ def test_a_closed_result_without_a_finish_is_said_stopped(conn, tmp_path):
     corsa = open_receipt(conn, fid, "2026-11-27T10:00:00.000Z")
     risultato = scan_root(conn, fid, "2026-11-27T10:00:01.000Z", watch=Watch(), receipt=corsa)
     risultato = ScanResult(risultato.changes, finished=False)
-    fine = scan_door.close(conn, fid, corsa, risultato)
+    fine = reading.close(conn, fid, corsa, risultato)
     assert (fine["status"], fine["reason"]) == ("stopped", "stop_requested")
     riga = conn.execute(_RUN, (corsa,)).fetchone()
     assert (riga["status"], riga["reason"]) == ("stopped", "stop_requested")

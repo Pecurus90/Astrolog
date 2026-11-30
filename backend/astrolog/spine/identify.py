@@ -12,6 +12,7 @@ from typing import Any
 from ..catalog import NamedEntry, lookup
 from ..clock import now_iso
 from ..db.transaction import transaction
+from ..events import Event, receipt
 from ..pipeline import low_objects
 from ..vocab.header_value import normalize_header_value
 from ..vocab.object_label import clean_object_name
@@ -25,7 +26,7 @@ from . import identify_store as store
 from .identify_decide import Branch, Decision, IdentifyReason, IdentityConfidence, IdentityMethod
 from .identify_score import Candidate
 from .object_answer import TargetKind
-from .stage_run import Event, frame_safely, receipt, watched
+from .stage_run import frame_safely, watched
 from .stages import StageName, StageStatus, ready, set_status
 
 log = logging.getLogger(__name__)

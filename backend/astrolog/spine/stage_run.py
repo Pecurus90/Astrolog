@@ -3,15 +3,15 @@ frame stops the run, and what the frames moved is rewritten even after a stop or
 
 import logging
 import sqlite3
-from collections.abc import Callable, Generator, Iterable, Iterator, Mapping
+from collections.abc import Callable, Generator, Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any
 
+from ..events import Event
 from .stages import StageName, StageStatus, set_status
 
 log = logging.getLogger(__name__)
 
-type Event = dict[str, Any]
 type Factory = Callable[[], Generator[Event]]
 type FrameError = dict[str, int | str]
 
@@ -54,21 +54,3 @@ def watched(
     finally:
         at_end()
     log.info("%s: fine", stage, extra={**outcome, **counts})
-
-
-def receipt(
-    status: str,
-    reason: str | None,
-    counts: Mapping[str, int],
-    errors: Iterable[Mapping[str, Any]],
-    **extra: object,
-) -> Event:
-    """The worker stops at the first event with `done`."""
-    return {
-        "done": True,
-        "status": status,
-        "reason": reason,
-        **counts,
-        "errors_detail": list(errors),
-        **extra,
-    }
