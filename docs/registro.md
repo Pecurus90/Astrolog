@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 412; senza fonte: 0.
-Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T tecnico: 99.
+Valori: 414; senza fonte: 0.
+Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T tecnico: 101.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -397,6 +397,13 @@ Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T
 |---|---|---|
 | THIRDS | `3` | C ASTAP unit_inspector_plot.pas CCDinspector: the nine areas; software-ok |
 | OUTER_SHARE | `0.75` | C ASTAP manual, hnsky.org/astap.htm, Image inspection; software-ok |
+
+### pipeline/measure.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FRAMES_AT_ONCE | `2` | T |
+| BYTES_PER_PIXEL | `85` | T |
 
 ### pipeline/mmt.py
 

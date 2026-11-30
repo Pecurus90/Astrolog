@@ -34,8 +34,8 @@ def _only(conn: sqlite3.Connection) -> str | None:
 def _measured(conn: sqlite3.Connection, rel: str) -> None:
     """A measure row read from `rel`, as measure.py would write it."""
     conn.execute(
-        "INSERT INTO pipeline_measures (frame_id, file_id, outcome, measured_at)"
-        " SELECT frame_id, id, 'not_supported', ? FROM pipeline_files"
+        "INSERT INTO pipeline_measures (frame_id, file_id, outcome, measured_at, version)"
+        " SELECT frame_id, id, 'not_supported', ?, 1 FROM pipeline_files"
         " WHERE rel_path = ? AND state = 'present'",
         (NOW, rel),
     )

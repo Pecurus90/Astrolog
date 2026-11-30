@@ -67,12 +67,13 @@ class _Shots:
             copy_of=copy,
         )
         self.conn.execute(
-            "INSERT INTO pipeline_measures (frame_id, outcome, measured_at, hfd_px, stars, kept,"
+            "INSERT INTO pipeline_measures (frame_id, outcome, measured_at, version, hfd_px, stars,"
+            " kept,"
             " background_adu, noise_adu, ceiling_adu, saturated, median_adu, sigma_adu,"
             " entropy_bits, noise_ratio, trails, shape, shape_stars, fwhm_px, sampling_class,"
             " eccentricity, eccentricity_sigma, psf_snr, psf_count, psf_flux_adu,"
             " psf_mean_flux_adu, mstar_adu, nstar_adu, psf_signal_weight)"
-            " VALUES (?, 'measured', 'ora', ?, 400, 400, 900, 12, 65535, 0, 900, 12, 5, 0.5, 0,"
+            " VALUES (?, 'measured', 'ora', 1, ?, 400, 400, 900, 12, 65535, 0, 900, 12, 5, 0.5, 0,"
             " 'fitted', 50, ?, 'ideal', 0.4, 0.01, ?, 50, 1000, 10, 3, 4, 10)",
             (frame_id, hfd, fwhm, snr),
         )

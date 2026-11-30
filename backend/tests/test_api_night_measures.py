@@ -130,8 +130,8 @@ def test_a_file_unreadable_now_waits_like_one_not_measured_yet(conn, db_path, wo
     ).fetchone()[0]
     world.file(rel)
     conn.execute(
-        "INSERT INTO pipeline_measures (frame_id, file_id, outcome, measured_at)"
-        " SELECT frame_id, id, 'unreadable', ? FROM pipeline_files WHERE rel_path = ?",
+        "INSERT INTO pipeline_measures (frame_id, file_id, outcome, measured_at, version)"
+        " SELECT frame_id, id, 'unreadable', ?, 1 FROM pipeline_files WHERE rel_path = ?",
         ("2026-10-13T10:00:00+00:00", rel),
     )
     night_measures.rebuild(conn)

@@ -74,8 +74,8 @@ def _frame(
         conn, f"h{next(_count)}", rig_id=rig_id, night_id=night_id, copy_of=copy
     )
     conn.execute(
-        "INSERT INTO pipeline_measures (frame_id, outcome, measured_at)"
-        " VALUES (?, 'unreadable', 'ora')",
+        "INSERT INTO pipeline_measures (frame_id, outcome, measured_at, version)"
+        " VALUES (?, 'unreadable', 'ora', 1)",
         (frame_id,),
     )
     conn.execute(

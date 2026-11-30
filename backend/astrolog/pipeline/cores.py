@@ -8,7 +8,8 @@ import multiprocessing
 import os
 import sys
 import threading
-from collections.abc import Callable, Sequence
+from collections import deque
+from collections.abc import Callable, Generator, Iterable, Sequence
 from concurrent.futures import Executor, Future, ProcessPoolExecutor, ThreadPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
 from functools import partial
@@ -33,6 +34,7 @@ log = logging.getLogger(__name__)
 _lock = threading.Lock()
 _writing = threading.Lock()
 _pool: list[Executor] = []
+_END = object()
 
 
 def side_by_side(*calls: Callable[[], Any]) -> list[Any]:
@@ -64,6 +66,26 @@ def each(fn: Callable[[Any], Any], items: Sequence[Any]) -> list[Any]:
         return [fn(item) for item in items]
     with ThreadPoolExecutor(min(CORES, len(items))) as threads:
         return list(threads.map(fn, items))
+
+
+def ahead(
+    fn: Callable[[Any], Any], items: Iterable[Any], width: int, stop: threading.Event | None
+) -> Generator[tuple[Any, Any]]:
+    """(item, fn(item)) in the items' order, `width` worked at once on threads; a stop starts
+    none more, those begun still come."""
+    queue = iter(items)
+    with ThreadPoolExecutor(max(1, width)) as threads:
+        flying: deque[tuple[Any, Future[Any]]] = deque()
+        while True:
+            while len(flying) < max(1, width) and not (stop is not None and stop.is_set()):
+                item = next(queue, _END)
+                if item is _END:
+                    break
+                flying.append((item, threads.submit(fn, item)))
+            if not flying:
+                return
+            item, done = flying.popleft()
+            yield item, done.result()
 
 
 def by_strips(fn: Callable[[np.ndarray], np.ndarray], image: np.ndarray, margin: int) -> np.ndarray:

@@ -201,6 +201,7 @@ NOT_MEASURES: dict[Table, frozenset[str]] = {
             "sampling_class",
             "duration_s",
             "measured_at",
+            "version",
         }
     ),  # fmt: skip
     _K: frozenset({"frame_id", "solved", "mid_utc", "angle_axis", "gradient_side", "computed_at"}),

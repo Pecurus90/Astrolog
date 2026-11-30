@@ -1,5 +1,5 @@
-"""How many ASTAP at once (D7, ADR 0033): half the physical cores, never past a quarter of the RAM.
-Read from the system with the standard library only, one way per platform."""
+"""How many ASTAP, or frames measured, at once (D7, ADR 0033): half the physical cores, never past
+a quarter of the RAM. Read with the standard library only, one way per platform."""
 
 import ctypes
 import os
@@ -13,12 +13,15 @@ THREADS_PER_CORE = 2  # [T] unknown physical cores: SMT's two threads, the safe 
 _CGROUP = Path("/sys/fs/cgroup")
 
 
-def workers(cores: int | None, ram: int | None, logical: int | None) -> int:
-    """At least one. Unknown cores: the logical ones halved; unknown RAM: cores alone."""
+def workers(
+    cores: int | None, ram: int | None, logical: int | None, each: int = ASTAP_RAM_BYTES
+) -> int:
+    """At least one, `each` bytes apiece. Unknown cores: the logical ones halved; unknown RAM:
+    cores alone."""
     if cores is None and logical is not None:
         cores = logical // THREADS_PER_CORE
     by_cores = (cores or 1) // CORE_SHARE
-    by_ram = by_cores if ram is None else ram // RAM_SHARE // ASTAP_RAM_BYTES
+    by_ram = by_cores if ram is None else ram // RAM_SHARE // each
     return max(1, min(by_cores, by_ram))
 
 

@@ -7,11 +7,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from astrolog.pipeline import measure
 from astrolog.pipeline.measure import measure_root
 from astrolog.pipeline.roots import add_root
 from astrolog.pipeline.scan import scan_root
 from conftest import LATER, NOW, fits_bytes, nina_light, settle
 from test_pipeline_stars import _field, _true_hfd
+
+_GIB = 2**30
 
 
 def _light(path: Path, data: np.ndarray, *cards: str, imagetyp: str = "LIGHT") -> Path:
@@ -257,3 +260,90 @@ def test_a_stop_measures_nothing_more(conn, tmp_path):
     stop.set()
     measure_root(conn, _scanned(conn, tmp_path / "nas"), LATER, stop=stop)
     assert _measures(conn) == []
+
+
+def _side_by_side(monkeypatch, then=lambda: None) -> None:
+    """Two frames at once, each measure waiting for the other: one frame at a time breaks it."""
+    both = threading.Barrier(2, timeout=10)
+    alone = measure.measure_frame
+
+    def together(*args, **kwargs):
+        both.wait()
+        then()
+        return alone(*args, **kwargs)
+
+    monkeypatch.setattr(measure, "frames_at_once", lambda *_: 2)
+    monkeypatch.setattr(measure, "measure_frame", together)
+
+
+def test_two_frames_at_once_write_what_one_at_a_time_writes(conn, tmp_path, monkeypatch):
+    """Two frames measured side by side, written in order by one writer. Before: one at a time."""
+    for name in ("a", "b", "c", "d"):
+        _light(tmp_path / "nas" / f"{name}.fits", _field(seed=ord(name)))
+    root = _scanned(conn, tmp_path / "nas")
+    measure_root(conn, root, LATER)
+    alone = [{**r, "duration_s": None} for r in _measures(conn)]
+    conn.execute("DELETE FROM pipeline_measures")
+    _side_by_side(monkeypatch)
+    measure_root(conn, root, LATER)
+    assert [{**r, "duration_s": None} for r in _measures(conn)] == alone
+
+
+def test_a_stop_writes_the_frames_in_flight_and_starts_none(conn, tmp_path, monkeypatch):
+    for name in ("a", "b", "c"):
+        _light(tmp_path / "nas" / f"{name}.fits", _field(seed=ord(name)))
+    root = _scanned(conn, tmp_path / "nas")
+    stop = threading.Event()
+    _side_by_side(monkeypatch, then=stop.set)
+    measure_root(conn, root, LATER, stop=stop)
+    assert [r["outcome"] for r in _measures(conn)] == ["measured", "measured"]
+
+
+@pytest.mark.parametrize(
+    ("cores", "ram", "pixels", "frames"),
+    [
+        (12, 64 * _GIB, 26_000_000, 2),  # 2 x 2.2 GB under 16 GB
+        (12, 16 * _GIB, 26_000_000, 1),  # 4 GB: one frame of 26 MP
+        (12, 16 * _GIB, 9_000_000, 2),
+        (2, 64 * _GIB, 26_000_000, 1),  # half of two cores: one
+        (12, None, 26_000_000, 2),
+        (12, 64 * _GIB, None, 1),  # size unknown: one
+    ],
+)
+def test_two_frames_at_once_only_within_half_the_cores_and_a_quarter_of_the_ram(
+    cores, ram, pixels, frames
+):
+    """ADR 0033, D7, as for ASTAP: 85 bytes a pixel at the peak of a measure (40.12)."""
+    assert measure.frames_at_once(cores, ram, pixels) == frames
+
+
+def _measured_long_ago(conn) -> None:
+    conn.execute("UPDATE pipeline_measures SET version = ?", (measure.VERSION - 1,))
+
+
+def test_a_new_version_of_the_measure_measures_each_frame_again_once(conn, tmp_path):
+    """Plan 40.12: each measure carries its code's version. Before: written once, never again."""
+    _light(tmp_path / "nas" / "a.fits", _field("gauss", 2.5))
+    root = _scanned(conn, tmp_path / "nas")
+    measure_root(conn, root, "2025-01-01T00:00:00+00:00")
+    conn.execute(
+        "INSERT INTO pipeline_sky (frame_id, solved, computed_at) SELECT frame_id, 0, ? "
+        "FROM pipeline_measures", (LATER,)
+    )  # fmt: skip
+    _measured_long_ago(conn)
+    assert measure_root(conn, root, LATER).measured == 1
+    (row,) = _measures(conn)
+    assert (row["version"], row["measured_at"]) == (measure.VERSION, LATER)
+    assert conn.execute("SELECT count(*) FROM pipeline_sky").fetchone()[0] == 0  # redone after
+    assert measure_root(conn, root, LATER).measured == 0
+
+
+def test_a_frame_unreadable_now_keeps_its_older_measure(conn, tmp_path):
+    path = _light(tmp_path / "nas" / "a.fits", _field())
+    root = _scanned(conn, tmp_path / "nas")
+    measure_root(conn, root, LATER)
+    _measured_long_ago(conn)
+    path.write_bytes(path.read_bytes()[:5000])
+    measure_root(conn, root, LATER)
+    (row,) = _measures(conn)
+    assert (row["outcome"], row["version"]) == ("measured", measure.VERSION - 1)

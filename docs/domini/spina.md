@@ -62,7 +62,7 @@ tabellone (`pipeline/board.py`: stati, un record per stadio, `on_finish`); quand
 in corso cede (ASTAP ucciso, radici rimesse in coda) e poi riprende cio' che manca; un giro che
 cade non blocca i lavori dell'utente. ASTAP gira come sottoprocesso (piu' d'uno insieme: meta'
 dei core fisici, mai oltre un quarto della RAM, ADR 0033) e restituisce file nella cache, mai
-scritture nel DB. Stop cooperativo fra un frame e l'altro, a transazione chiusa: "fermare ferma,
+scritture nel DB; con gli stessi limiti `measure` lavora due frame insieme su thread (misure.md). Stop cooperativo fra un frame e l'altro, a transazione chiusa: "fermare ferma,
 non trasforma". Un solo processo `uvicorn`, niente `workers`. Il lucchetto della cartella e' uno,
 `busy(root_id)` (`test_a_second_scan_of_the_same_root_is_refused_and_loses_nothing`): una
 cartella che una scansione tiene rifiuta la seconda (`scan_running`), e un lavoro dell'utente non

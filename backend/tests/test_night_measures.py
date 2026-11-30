@@ -116,10 +116,12 @@ class _World:
             )
         if measured is not None:
             self.conn.execute(
-                "INSERT INTO pipeline_measures (frame_id, file_id, outcome, measured_at, hfd_px,"
+                "INSERT INTO pipeline_measures (frame_id, file_id, outcome, measured_at, version,"
+                " hfd_px,"
                 " stars, kept, background_adu, noise_adu, ceiling_adu, saturated, median_adu,"
                 " sigma_adu, entropy_bits, noise_ratio, trails)"
-                " VALUES (?, ?, 'measured', ?, ?, 200, 180, 900, 12, 65535, 0, 900, 12, 5, 0.5, 0)",
+                " VALUES (?, ?, 'measured', ?, 1, ?, 200, 180, 900, 12, 65535, 0, 900, 12, 5,"
+                " 0.5, 0)",
                 (pframe, file, LATER, measured),
             )
         return pframe

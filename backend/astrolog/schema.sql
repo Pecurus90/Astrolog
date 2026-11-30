@@ -1351,7 +1351,7 @@ BEGIN
   WHERE frame_id = OLD.frame_id AND stage IN ('normalize', 'identify', 'group'); END;
 
 -- RILEVATO. Misure di un frame light dai suoi pixel (pipeline/measure.py, docs/domini/misure.md),
--- scritte una volta; nessuna riga: da misurare. unreadable si riprova, gli altri restano.
+-- una volta per versione; nessuna riga o versione vecchia: da misurare; unreadable si riprova.
 CREATE TABLE pipeline_measures (
   frame_id       INTEGER PRIMARY KEY REFERENCES pipeline_frames (id) ON DELETE CASCADE,
   file_id        INTEGER REFERENCES pipeline_files (id) ON DELETE SET NULL,  -- file letto
@@ -1431,6 +1431,7 @@ CREATE TABLE pipeline_measures (
   ladder_6401_dex REAL,
   duration_s     REAL CHECK (duration_s >= 0),
   measured_at    TEXT NOT NULL,
+  version        INTEGER NOT NULL,  -- measure.VERSION che l'ha scritta: un'altra la rimisura
   CHECK ((outcome = 'measured') = (hfd_px IS NOT NULL)),
   CHECK ((outcome IN ('measured', 'too_few_stars')) = (stars IS NOT NULL)
     AND (stars IS NULL) = (kept IS NULL) AND (stars IS NULL) = (background_adu IS NULL)

@@ -43,7 +43,7 @@ parole in [`glossario.md`](glossario.md).
 | Il debayer e' quello di PixInsight, pixel per pixel, col pattern letto come lo legge lui | `test_vng_is_pixinsights_pixel_for_pixel`, `test_the_pattern_is_read_as_pixinsights_auto` (`backend/tests/test_pipeline_debayer.py`) <!-- software-ok --> |
 | Un frame con troppo poche stelle (nuvole, frame di prova) lo dice, e il numero dell'HFD tace | `test_a_frame_without_enough_stars_says_so_and_keeps_the_count`, `test_a_cloudy_frame_keeps_its_stars_and_says_too_few`, `test_a_frame_of_one_adu_steps_has_no_stars_in_its_steps` |
 | Un file che non si legge ora si riprova; uno che non e' un'immagine da misurare lo dice | `test_a_file_unreadable_now_is_tried_again`, `test_a_frame_too_small_to_measure_says_so`, `test_a_cut_file_a_missing_one_and_a_compressed_one_say_why` (`backend/tests/test_pipeline_pixels.py`) |
-| Una fermata ferma la misura fra un frame e l'altro | `test_a_stop_measures_nothing_more` |
+| Una fermata ferma la misura fra un frame e l'altro; due frame insieme danno i numeri di uno alla volta; una versione nuova rimisura ogni posa una volta, un file ora illeggibile tiene la vecchia (passo 40.12) | `test_a_stop_measures_nothing_more`, `test_a_stop_writes_the_frames_in_flight_and_starts_none`, `test_two_frames_at_once_write_what_one_at_a_time_writes`, `test_two_frames_at_once_only_within_half_the_cores_and_a_quarter_of_the_ram`, `test_a_new_version_of_the_measure_measures_each_frame_again_once`, `test_a_frame_unreadable_now_keeps_its_older_measure` |
 | HFD e stelle non costano una seconda passata di ASTAP: ASTAP gira una volta per posa | `test_one_launch_per_shot_and_the_plain_copy_is_the_one` (`backend/tests/test_pipeline_solve.py`) |
 | La luminosita' del cielo (SQM) e' quella di ASTAP: zero point dalle stelle del catalogo, cielo dalla moda dell'istogramma | `test_the_zero_point_and_the_sky_come_back`, `test_the_sky_is_the_histogram_mode`, `test_a_mean_far_above_the_mode_wins`, `test_the_mode_leaves_out_the_frame_borders`, `test_star_flux_sums_the_star_over_its_ring`, `test_the_best_mean_drops_outliers_and_weighs_by_snr`, `test_the_sky_brightness_formula`, `test_the_brightest_stars_near_the_frame_top_are_left_out` (`backend/tests/test_pipeline_sqm.py`) |
 | Il catalogo e' quello che ASTAP ha gia' installato, letto come lo legge lui | `test_the_documented_star_decodes_to_sirius`, `test_a_position_falls_in_its_area`, `test_a_field_on_the_corner_of_four_areas_shares_its_quota`, `test_the_window_keeps_the_square_around_the_centre`, `test_the_catalogue_is_the_first_gaia_bp_one_in_astaps_order`, `test_the_real_d80_reads_bright_to_faint` (`backend/tests/test_pipeline_star_catalogue.py`) |
@@ -59,8 +59,8 @@ accanto ai FITS. Sotto 20 pixel di lato non e' un frame da misurare (`not_suppor
 `old/misura.py`); un `.fz` aspetta (`fz_unsupported`), come in `solve` prima di ASTAP 2026.07.17.
 
 **Quali frame.** I light presenti, uno per posa: il file semplice prima del suo `.fz`, poi quello
-della scheda della posa (ADR 0030; `pipeline/shots.py`, ordine di `solve`). `unreadable` si
-riprova al giro dopo; gli altri esiti restano. Un frame alla volta, il parallelo quando servira'.
+della scheda (ADR 0030; `pipeline/shots.py`). `unreadable` si riprova; gli altri restano fino a
+una `VERSION` nuova di `measure.py` (una volta, cielo e SQM con lei). Due frame insieme (D7).
 
 **Il metodo** (ADR 0022, punti 1, 2, 3, 7, 8, 9; ADR 0033, D1):
 

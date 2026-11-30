@@ -1,15 +1,20 @@
 """Light shots of a root measured from their pixels (ADR 0022, docs/domini/misure.md): one row
-per shot, from one present file, written once; never redone by a reader."""
+per shot, from one present file, written once per VERSION; never redone by a reader."""
 
+import os
 import sqlite3
 import threading
 import time
 from collections import Counter
+from contextlib import closing
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 
 from ..db.transaction import transaction
 from ..measure_list import STARTS
+from .capacity import physical_cores, total_ram, workers
+from .cores import ahead
 from .debayer import pattern_of
 from .inspection import sampling_class
 from .pixels import Pixels, Unmeasurable, Why, read_pixels
@@ -29,6 +34,7 @@ _CARD_SKIPPED = (
 # root (frame_card.py); a copy, plain before .fz, only while the card does not read.
 PENDING = (
     "SELECT f.id AS file_id, f.frame_id, f.rel_path, c.bayer, c.exposure_s,"  # noqa: S608 - ours
+    " c.width * c.height AS pixels,"
     " h.header ->> '$.BAYERPAT' AS BAYERPAT, h.header ->> '$.XBAYROFF' AS XBAYROFF,"
     " h.header ->> '$.YBAYROFF' AS YBAYROFF, h.header ->> '$.PEDESTAL' AS PEDESTAL"
     " FROM pipeline_files AS f JOIN pipeline_cards AS c ON c.file_id = f.id"
@@ -37,7 +43,7 @@ PENDING = (
     " WHERE f.root_id = :root AND f.state = 'present' AND f.skip_reason IS NULL"
     f" AND c.frame_type = 'light' AND (f.id = fr.card_file_id OR {_CARD_SKIPPED})"
     " AND NOT EXISTS (SELECT 1 FROM pipeline_measures AS m"
-    "   WHERE m.frame_id = f.frame_id AND m.outcome <> 'unreadable'"
+    "   WHERE m.frame_id = f.frame_id AND m.outcome <> 'unreadable' AND m.version = :version"
     f"   AND (m.file_id = fr.card_file_id OR {_CARD_SKIPPED}))"
     " ORDER BY f.frame_id, lower(f.rel_path) LIKE '%.fz', f.id IS NOT fr.card_file_id, f.rel_path"
 )
@@ -57,8 +63,9 @@ _LADDER = {start: f"ladder_{start}_dex" for start in STARTS}
 _CORNERS = ("hfd_corner_1_px", "hfd_corner_2_px", "hfd_corner_3_px", "hfd_corner_4_px")
 _INSPECTION = ("hfd_tilt_pct", "tilt_level", "off_axis_px", *_CORNERS, "hfd_centre_px")  # Measured
 _WRITTEN = ("file_id", "outcome", *_NUMBERS, *_SHAPE, "sampling_class", *_INSPECTION,
-            *_LADDER.values(), "sky_rate_adu_s", "duration_s", "measured_at")  # fmt: skip
-# Only an unreadable row is written over: the others stay (misure.md).
+            *_LADDER.values(), "sky_rate_adu_s", "duration_s", "measured_at",
+            "version")  # fmt: skip
+# Only an unreadable row is written over: the others stay (misure.md), an older version's goes.
 UPSERT = (
     f"INSERT INTO pipeline_measures (frame_id, {', '.join(_WRITTEN)})"  # noqa: S608 - our names
     f" VALUES (:frame_id, {', '.join(f':{c}' for c in _WRITTEN)})"
@@ -67,32 +74,68 @@ UPSERT = (
 )
 
 
+# Raised when the numbers measure_frame writes change: every shot is measured again, once.
+VERSION = 1
+FRAMES_AT_ONCE = 2  # [T] plan 40.12, 24 frames on 12 cores: x1.17 with 2, x1.23 the top from 3
+# [T] peak of one measure, tracemalloc on 3 cameras of 18-26 MP (plan 40.12): 84-85 B/px
+BYTES_PER_PIXEL = 85
+
+
 @dataclass
 class MeasureResult:
     measured: int = 0
     not_measured: Counter[str] = field(default_factory=Counter)  # outcome -> shots
 
 
+def frames_at_once(cores: int | None, ram: int | None, pixels: int | None) -> int:
+    """Two frames, within half the physical cores and a quarter of the RAM (D7, ADR 0033), for
+    frames of `pixels`; one when their size is unknown."""
+    if pixels is None:
+        return 1
+    each = BYTES_PER_PIXEL * pixels
+    return min(FRAMES_AT_ONCE, workers(cores, ram, os.cpu_count(), each=each))
+
+
 def measure_root(
     conn: sqlite3.Connection, root_id: int, now: str, *, stop: threading.Event | None = None
 ) -> MeasureResult:
-    """One frame at a time, a write each; a stop ends between two frames."""
+    """Frames measured side by side, written in order on this thread (one writer), a write
+    each; a stop starts none more."""
     with busy(root_id):
         root = conn.execute("SELECT path FROM pipeline_roots WHERE id = ?", (root_id,)).fetchone()
-        rows = first_per_shot(conn.execute(PENDING, {"root": root_id}).fetchall())
+        asked = {"root": root_id, "version": VERSION}
+        rows = first_per_shot(conn.execute(PENDING, asked).fetchall())
+        sizes = [row["pixels"] for row in rows]
+        largest = None if None in sizes else max(sizes, default=None)
+        width = frames_at_once(physical_cores(), total_ram(), largest)
         result = MeasureResult()
-        for row in rows:
-            if stop is not None and stop.is_set():
-                break
-            outcome = _measure(conn, Path(root["path"], row["rel_path"]), row, now)
-            if outcome == "measured":
-                result.measured += 1
-            else:
-                result.not_measured[outcome] += 1
+        measured = partial(_measured, Path(root["path"]), now)
+        with closing(ahead(measured, rows, width, stop)) as done:  # a failed write waits for both
+            for row, values in done:
+                outcome = _write(conn, row, values)
+                if outcome == "measured":
+                    result.measured += 1
+                else:
+                    result.not_measured[outcome] += 1
         return result
 
 
-def _measure(conn: sqlite3.Connection, path: Path, row: sqlite3.Row, now: str) -> str:
+def _write(conn: sqlite3.Connection, row: sqlite3.Row, values: dict[str, object]) -> str:
+    outcome = str(values["outcome"])
+    with transaction(conn):
+        if outcome != "unreadable":  # a copy's or an older version's goes, sky and SQM with it
+            conn.execute(
+                "DELETE FROM pipeline_measures WHERE frame_id = ?"
+                " AND (file_id IS NOT ? OR version <> ?)",
+                (row["frame_id"], row["file_id"], VERSION),
+            )
+        conn.execute(UPSERT, values)
+    return outcome
+
+
+def _measured(root: Path, now: str, row: sqlite3.Row) -> dict[str, object]:
+    """The row to write for `row`'s file, from its pixels; no database here (another thread)."""
+    path = root / row["rel_path"]
     start = time.perf_counter()
     values: dict[str, object] = {key: None for key in _WRITTEN}
     pattern = pattern_of(dict(row))
@@ -119,16 +162,9 @@ def _measure(conn: sqlite3.Connection, path: Path, row: sqlite3.Row, now: str) -
         outcome = read.why.value
     values |= {
         "frame_id": row["frame_id"], "file_id": row["file_id"], "outcome": outcome,
-        "duration_s": time.perf_counter() - start, "measured_at": now,
+        "duration_s": time.perf_counter() - start, "measured_at": now, "version": VERSION,
     }  # fmt: skip
-    with transaction(conn):
-        if outcome != "unreadable":  # a copy's measure goes, sky and SQM with it (cascade)
-            conn.execute(
-                "DELETE FROM pipeline_measures WHERE frame_id = ? AND file_id IS NOT ?",
-                (row["frame_id"], row["file_id"]),
-            )
-        conn.execute(UPSERT, values)
-    return outcome
+    return values
 
 
 def _shape_values(shape: Shape) -> dict[str, object]:

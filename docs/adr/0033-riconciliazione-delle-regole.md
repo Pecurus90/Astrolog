@@ -48,7 +48,12 @@ riscrive, porta in testa "superato in parte da ADR 0033".
   conta come il SubframeSelector (Marco, 27/10/2026; passo 25.15, `pipeline/detect.py`): <!-- software-ok -->
   riscritto dalla documentazione pubblica e tarato a scatola chiusa, mai dal sorgente PCL.
 - **D7 ASTAP in parallelo**: meta' dei core fisici, mai oltre un quarto della RAM (circa 160 MB a
-  processo, misurati su 26 MP). Lo scrittore del database resta uno.
+  processo, misurati su 26 MP). Lo scrittore del database resta uno. Dal passo 40.12 (30/11/2026)
+  gli stessi limiti valgono per `measure`: due frame insieme su thread (Marco), a 85 byte per pixel
+  del frame piu' grande in coda (picco tracemalloc, tre camere da 18 a 26 MP); dimensione ignota:
+  uno. Sulla copia, 24 frame su 12 core: un frame usa gia' tutti i core (2,1 s), due insieme
+  x1,17, da tre x1,23 e non oltre (il limite e' la memoria); processi x1,4 ma numeri diversi
+  all'ultima cifra. 125 light del banco: da 325 s a 253 s, ogni campo uguale.
 
 ### I conflitti
 
