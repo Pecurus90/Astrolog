@@ -157,6 +157,36 @@ def test_a_designation_does_not_find_the_nights_of_a_longer_one(banco):
     ]
 
 
+def _mosaico(conn, chiave, risposta, impronta):
+    """Un mosaico confermato: la risposta fra le dichiarazioni, la chiave sul suo frame."""
+    conn.execute(
+        "INSERT INTO declarations(entity_type, entity_key, field, value, created_at)"
+        " VALUES('mosaic', ?, 'answer', ?, ?)",
+        (chiave, risposta, now_iso()),
+    )
+    conn.execute(
+        "UPDATE frames SET mosaic_key = ?"
+        " WHERE id = (SELECT id FROM pipeline_frames WHERE fingerprint = ?)",
+        (chiave, impronta),
+    )
+    conn.commit()
+
+
+@pytest.mark.parametrize("fresco", [True, False])
+def test_a_night_is_found_by_the_name_given_to_its_mosaic(banco, fresco, monkeypatch):
+    """**#18**: la notte di un mosaico si trova col nome che gli hai dato, libero o di catalogo,
+    anche se i suoi pannelli sono identificati come altri oggetti."""
+    _mosaico(banco, "k-libero", "name:Testa del Drago", "a1")
+    _mosaico(banco, "k-catalogo", "catalog:ngc-7000", "c1")
+    monkeypatch.setattr(search.derived_fresh, "is_fresh", lambda _conn: fresco)
+
+    assert date_trovate(search.find(banco, "drago", limit=5)) == ["2024-05-17"]
+    assert date_trovate(search.find(banco, "NGC 7000", limit=5)) == ["2024-06-05"]
+    # un nome che non e' quello del mosaico non trova le sue notti
+    assert date_trovate(search.find(banco, "North America", limit=5)) == ["2024-06-05"]
+    assert date_trovate(search.find(banco, "NGC 700", limit=5)) == []
+
+
 def test_a_month_and_a_year_in_figures_are_a_date(banco):
     assert date_trovate(search.find(banco, "05/2024", limit=5)) == ["2024-05-18", "2024-05-17"]
 

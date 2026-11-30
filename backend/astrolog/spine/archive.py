@@ -28,8 +28,8 @@ WHERE o.id NOT IN (SELECT f.object_id FROM frames f WHERE f.mosaic_key IS NOT NU
 
 # The user's target, slug or written name; as in `read_target`, a blank target is not one.
 _SLUG, _NAME = f"substr(d.value, {len(CATALOG) + 1})", f"substr(d.value, {len(NAME) + 1})"
-_OF_SLUG = f"CASE WHEN d.value LIKE '{CATALOG}%' AND TRIM({_SLUG}) <> '' THEN {_SLUG} END"
-_OF_NAME = f"CASE WHEN d.value LIKE '{NAME}%' AND TRIM({_NAME}) <> '' THEN {_NAME} END"
+OF_SLUG = f"CASE WHEN d.value LIKE '{CATALOG}%' AND TRIM({_SLUG}) <> '' THEN {_SLUG} END"
+OF_NAME = f"CASE WHEN d.value LIKE '{NAME}%' AND TRIM({_NAME}) <> '' THEN {_NAME} END"
 
 # Grouped first, so the answer is found by mosaic key on the `declarations` index. Constant
 # fragments of the spine, hence the `noqa`.
@@ -39,7 +39,7 @@ SELECT 'm:' || g.mosaic_key AS row_key, NULL AS id, g.mosaic_key, t.slug AS cata
        e.constellation, e.type_code, e.common_name, c.catalog, c.designation, g.panels
 FROM (SELECT f.mosaic_key, COUNT(DISTINCT f.panel_id) AS panels FROM frames f
       WHERE f.mosaic_key IS NOT NULL AND f.copy_of IS NULL GROUP BY f.mosaic_key) g
-LEFT JOIN (SELECT d.entity_key, d.field, {_OF_SLUG} AS slug, {_OF_NAME} AS name
+LEFT JOIN (SELECT d.entity_key, d.field, {OF_SLUG} AS slug, {OF_NAME} AS name
            FROM declarations d
            WHERE d.entity_type = '{EntityType.MOSAIC}' AND d.field = '{MOSAIC_FIELD}') t
        ON t.entity_key = g.mosaic_key

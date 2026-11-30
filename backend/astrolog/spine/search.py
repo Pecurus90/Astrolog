@@ -8,6 +8,7 @@ from typing import Any
 
 from ..db import derived_fresh
 from . import archive, counts, inventory, objects
+from .declarations import MOSAIC_FIELD, EntityType
 
 # One group of the answer: `items`, `total`, and for the nights `why`.
 type Found = dict[str, Any]
@@ -131,17 +132,35 @@ _NAMED_OBJECTS = (
     " OR EXISTS (SELECT 1 FROM catalog_names k WHERE k.slug = o.catalog_slug AND "
     + _whole("k.catalog || k.designation") + "))"
 )  # fmt: skip
+# A confirmed mosaic so named, by the user's free name or its catalog entry's (#18): its frames
+# carry its key on `frames_mosaic`. The answer's two forms are the Archive's (`archive.OF_*`).
+_NAMED_MOSAIC = (
+    " OR n.id IN (SELECT f.night_id FROM frames f WHERE f.mosaic_key IN"  # noqa: S608
+    f" (SELECT d.entity_key FROM declarations d WHERE d.entity_type = '{EntityType.MOSAIC}'"
+    f" AND d.field = '{MOSAIC_FIELD}' AND ({_whole(archive.OF_NAME)}"
+    " OR EXISTS (SELECT 1 FROM catalog_names k WHERE k.slug = " + archive.OF_SLUG + " AND "
+    + _whole("k.catalog || k.designation") + ")"
+    # its common name too, as an object of that entry is found by it
+    " OR EXISTS (SELECT 1 FROM catalog_entries e WHERE e.slug = " + archive.OF_SLUG + " AND "
+    + _whole("e.common_name") + ")))"
+    " AND f.copy_of IS NULL AND f.night_id IS NOT NULL)"
+)  # fmt: skip
 _BY_OBJECT = (
-    "n.id IN (SELECT f.night_id FROM frames f WHERE f.object_id IN "  # noqa: S608
+    "(n.id IN (SELECT f.night_id FROM frames f WHERE f.object_id IN "  # noqa: S608
     + _NAMED_OBJECTS
     + " AND f.copy_of IS NULL AND f.night_id IS NOT NULL)"
+    + _NAMED_MOSAIC
+    + ")"
 )
 # The same nights, as `archive_rows.write` left them (ADR 0048).
 _WRITTEN_BY_OBJECT = (
-    "n.id IN (SELECT a.night_id FROM archive_object_nights a WHERE a.object_id IN "  # noqa: S608
+    "(n.id IN (SELECT a.night_id FROM archive_object_nights a WHERE a.object_id IN "  # noqa: S608
     + _NAMED_OBJECTS
     + ")"
+    + _NAMED_MOSAIC
+    + ")"
 )
+_NAMED_ARGS = 5 * _WHOLE_ARGS  # [T] two `_whole` for the object, three for the mosaic
 # The page's nights first, then their frames: counted for the twenty shown, not for all found.
 _LATEST = "ORDER BY n.night_date DESC, n.id DESC"
 _NIGHTS = f"""
@@ -161,7 +180,7 @@ def _nights(conn: sqlite3.Connection, q: str, limit: int, objects: Found) -> Fou
         values: list[str] = dates
     else:
         where = _WRITTEN_BY_OBJECT if derived_fresh.is_fresh(conn) else _BY_OBJECT
-        values = [archive.plain(q)] * (2 * _WHOLE_ARGS)
+        values = [archive.plain(q)] * _NAMED_ARGS
     rows = conn.execute(_NIGHTS.format(where=where), (*values, limit)).fetchall()
     total = conn.execute(
         f"SELECT COUNT(*) FROM nights n WHERE {where}",  # noqa: S608 - placeholders

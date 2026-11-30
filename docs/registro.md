@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 411; senza fonte: 0.
-Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T tecnico: 98.
+Valori: 412; senza fonte: 0.
+Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T tecnico: 99.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -828,6 +828,7 @@ Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T
 |---|---|---|
 | _ANY_YEAR | `2000` | T |
 | _WHOLE_ARGS | `4` | T |
+| _NAMED_ARGS | `5 * _WHOLE_ARGS` | T |
 
 ### spine/year.py
 
