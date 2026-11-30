@@ -163,6 +163,18 @@ def test_a_panel_without_a_weight_does_not_make_its_part_the_longest(archivio, m
     assert dict(righe) == {pa: mosaico, pb: mosaico, pc: mosaico, pd: nuovo, pe: nuovo}
 
 
+def test_split_leaves_the_row_to_the_part_with_its_own_work(archivio, monkeypatch):
+    """D-E ha piu' lavoro ma e' nato in questo giro: la riga resta ad A-B, D-E e' nuovo, e C va
+    col pannello piu' lungo, D."""
+    (pa, pb, pc, pd, pe), mosaico = _striscia_con_ponte(archivio)
+    archivio.execute("UPDATE panels SET counts_in_mosaic = 0 WHERE id = ?", (pc,))
+    pesi = {pa: 0.1, pb: 0.1, pc: 0.05, pd: 0.4, pe: 0.35}
+    monkeypatch.setattr(mosaic_split.mosaic_weight, "shares", lambda _works: pesi)
+    (nuovo,) = mosaic_split.split(archivio, mosaico, {pd: None, pe: None})
+    righe = archivio.execute("SELECT id, mosaic_id FROM panels").fetchall()
+    assert dict(righe) == {pa: mosaico, pb: mosaico, pc: nuovo, pd: nuovo, pe: nuovo}
+
+
 def test_the_part_with_more_of_its_own_work_keeps_the_row(archivio):
     (pa, pb, _, pd, pe), mosaico = _striscia_con_ponte(archivio)
     pesi = {pa: 1.5, pd: 1.0}  # un pannello senza peso pesa zero

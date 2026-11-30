@@ -432,6 +432,20 @@ def test_moving_a_site_cuts_its_declared_nights_with_the_new_zone(archivio):
     assert [r[0] for r in archivio.execute("SELECT night_date FROM nights")] == ["2024-05-17"]
 
 
+def test_a_declared_night_of_the_same_date_in_the_new_zone_is_cut_with_it(archivio):
+    """#16: la sera resta la stessa data anche a New York: la notte resta, col fuso nuovo."""
+    rifugio, f = _declared_at_shelter(archivio, "2024-05-18T20:00:00Z")  # Roma 22:00
+    archivio.execute("UPDATE sites SET timezone = 'America/New_York' WHERE id = ?", (rifugio,))
+    site_requeue.requeue_nights_of(archivio, rifugio, new_zone=True)  # New York 16:00
+    corri(archivio)
+    notte = archivio.execute(
+        "SELECT n.night_date, n.cut_tz FROM nights n JOIN frames f ON f.night_id = n.id"
+        " WHERE f.id = ?",
+        (f,),
+    ).fetchone()
+    assert tuple(notte) == ("2024-05-18", "America/New_York")
+
+
 def test_a_declared_night_cut_again_in_the_same_zone_stays(archivio):
     rifugio, f = _declared_at_shelter(archivio, "2024-05-18T11:00:00Z")
     before = notte_di(archivio, f)["id"]
