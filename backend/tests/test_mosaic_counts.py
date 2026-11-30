@@ -6,7 +6,20 @@ pannello che cresce, il verdetto riscritto, il mosaico che si divide (`spine/mos
 from astrolog.spine import declarations as decl
 from astrolog.spine import mosaic, mosaic_split
 from astrolog.spine import mosaic_weight as weight
-from test_mosaic import ACCANTO_A_LONTANO, LONTANO, A, B, C, D, E, posa, prepara, proposti
+from test_mosaic import (
+    ACCANTO_A_LONTANO,
+    ALTRA_NOTTE,
+    LONTANO,
+    NOTTE,
+    A,
+    B,
+    C,
+    D,
+    E,
+    posa,
+    prepara,
+    proposti,
+)
 
 
 def pannello(conn, cielo, n, **kw):
@@ -74,13 +87,21 @@ def test_a_pose_without_a_sky_does_not_stop_the_others_of_the_run(archivio):
 
 
 def test_a_panel_that_grows_binds_only_the_mosaics_it_touches(archivio):
-    """Un altro mosaico alla stessa declinazione, lontano in ascensione retta, resta com'e'."""
+    """Un altro mosaico alla stessa declinazione, lontano in ascensione retta, resta com'e', con la
+    sua chiave: unito e diviso di nuovo la prenderebbe dal frame piu' vecchio, ripreso dopo."""
     prepara(archivio)
     _strisce(archivio, 5)
-    pannello(archivio, LONTANO, 5)
-    pannello(archivio, ACCANTO_A_LONTANO, 5)
+    (primo, *_) = pannello(archivio, LONTANO, 5, quando=ALTRA_NOTTE)
+    pannello(archivio, ACCANTO_A_LONTANO, 5, quando=NOTTE)
     pannello(archivio, C, 2)
     assert forme(archivio) == [(2, 10), (5, 22)]
+    chiave, impronta = archivio.execute(
+        "SELECT m.key, s.fingerprint FROM frames f JOIN panels p ON p.id = f.panel_id"
+        " JOIN mosaics m ON m.id = p.mosaic_id JOIN pipeline_frames s ON s.id = f.id"
+        " WHERE f.id = ?",
+        (primo,),
+    ).fetchone()
+    assert chiave == impronta
 
 
 # --- il verdetto riscritto ---------------------------------------------------------------------

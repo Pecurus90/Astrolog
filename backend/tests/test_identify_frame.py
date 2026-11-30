@@ -9,6 +9,7 @@ from astrolog.spine import identify, identify_link
 from astrolog.spine import identify_geometry as geometry
 from astrolog.spine import identify_store as store
 from astrolog.spine import object_answer as risposta
+from astrolog.spine.identify_decide import Branch, Decision
 from astrolog.spine.stages import StageName, invalidate
 from conftest import real_bundle
 from identify_bench import M31, corri, nomi_di, oggetto_di, posa
@@ -111,6 +112,22 @@ def test_a_correction_towards_a_slug_the_catalog_lacks_is_logged_and_left(archiv
     [riga] = [r for r in caplog.records if r.name == identify.log.name]
     assert riga.getMessage() == "identify: la parola dell'utente punta a uno slug che non c'e'"
     assert riga.a == "xyz-999"
+
+
+def test_a_catalog_target_is_read_as_a_slug_never_as_a_designation(archivio):
+    """La sigla M 83 il catalogo la conosce, ma non e' uno slug: un bersaglio `catalog:` che non
+    trova il suo slug resta dov'e', come quello sparito."""
+    frame = posa(archivio, obj="M 31", cielo=M31)
+    risposta.correct_object(archivio, "m-31", slug="M 83")
+    corri(archivio)
+    assert oggetto_di(archivio, frame)["catalog_slug"] == "m-31"
+
+
+def test_a_decision_moved_to_a_catalog_entry_carries_no_free_name(archivio):
+    """Uno slug o un nome, mai tutti e due (`Decision`)."""
+    prima = Decision(Branch.FREE_NAME_ONLY, name="Andromeda")
+    dopo = identify._towards(archivio, prima, "M 31", risposta.TargetKind.NAME)
+    assert (dopo.slug, dopo.name) == ("m-31", None)
 
 
 def test_a_free_name_corrected_to_a_catalog_entry_drops_the_free_name(archivio):

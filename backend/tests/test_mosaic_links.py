@@ -17,6 +17,17 @@ def forme(conn):
     return sorted((m["panels"], m["frames"], m["answer"]) for m in proposti(conn))
 
 
+def pannello_di(conn, frame_id):
+    return conn.execute("SELECT panel_id FROM frames WHERE id = ?", (frame_id,)).fetchone()[0]
+
+
+def mosaic_di(conn, frame_id):
+    return conn.execute(
+        "SELECT p.mosaic_id FROM frames f JOIN panels p ON p.id = f.panel_id WHERE f.id = ?",
+        (frame_id,),
+    ).fetchone()[0]
+
+
 def togli(conn, frame_ids):
     typeless_answer.detach(conn, frame_ids)
     mosaic.place(conn, [])
@@ -105,6 +116,55 @@ def test_a_panel_that_grows_does_not_merge_through_a_bridge_that_would_stop_coun
 
     assert forme(archivio) == [(2, 5, decl.MosaicAnswer.YES), (3, 18, None)]
     assert {chiave_di(archivio, f) for f in confermati} == {riga["key"]}
+
+
+def test_a_panel_that_grows_takes_the_free_panel_it_touches(archivio):
+    """D lungo e da solo; C, accanto ad A-B senza contare, arriva a contare e lega anche D."""
+    prepara(archivio)
+    pannello(archivio, A, 5)
+    pannello(archivio, B, 5)
+    pannello(archivio, D, 5)
+
+    pannello(archivio, C, 2)
+
+    assert forme(archivio) == [(4, 17, None)]
+
+
+def test_a_merge_remembers_where_each_moved_panel_stood(archivio):
+    """La divisione nello stesso giro rende la risposta a chi l'aveva: chi e' stato portato da
+    un'unione lo dice, chi era gia' li' no."""
+    prepara(archivio)
+    (a, *_) = pannello(archivio, A, 5)
+    pannello(archivio, B, 5)
+    de = [pannello(archivio, D, 5)[0], pannello(archivio, E, 5)[0]]
+    vecchio, nuovo = mosaic_di(archivio, a), mosaic_di(archivio, de[0])
+    cambi = mosaic.Changes()
+
+    assert mosaic._merge(archivio, {vecchio, nuovo}, cambi) == vecchio
+
+    portati = {pannello_di(archivio, f) for f in de}
+    assert cambi.origin == dict.fromkeys(portati, nuovo)
+
+
+def test_two_panels_that_start_counting_together_join_once(archivio):
+    """D lungo e libero; C ed E corti gli stanno accanto senza contare. Tolta parte di D contano
+    tutti e due: C lega A-B, e il mosaico di E e' gia' quello dopo l'unione."""
+    prepara(archivio)
+    pannello(archivio, A, 5)
+    pannello(archivio, B, 5)
+    lunghi = pannello(archivio, D, 10)
+    corti = pannello(archivio, C, 2) + pannello(archivio, E, 2)
+    stati = archivio.execute(
+        "SELECT p.mosaic_id, p.counts_in_mosaic FROM frames f JOIN panels p ON p.id = f.panel_id"
+        " WHERE f.id IN (?, ?, ?) ORDER BY f.id",
+        (lunghi[0], corti[0], corti[2]),
+    ).fetchall()
+    assert len({m for m, _ in stati}) == 1
+    assert [c for _, c in stati] == [1, 0, 0]
+
+    togli(archivio, lunghi[:6])
+
+    assert forme(archivio) == [(5, 18, None)]
 
 
 def test_a_panel_that_starts_counting_is_not_bound_by_a_bridge_that_does_not(archivio):

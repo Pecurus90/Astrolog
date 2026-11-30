@@ -27,7 +27,7 @@ JOIN frames f ON f.id = s.id WHERE m.id = ?
 """
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
 _NEW_MOSAIC = "INSERT INTO mosaics(key, ra_deg, dec_deg, proposed) VALUES(?, 0, 0, '') RETURNING id"
-_MOVE_PANEL = "UPDATE panels SET mosaic_id = ? WHERE id = ?"
+MOVE_PANEL = "UPDATE panels SET mosaic_id = ? WHERE id = ?"
 _HELD = "SELECT 1 FROM mosaics WHERE key = ?"
 
 
@@ -49,7 +49,7 @@ def split(conn: sqlite3.Connection, mosaic_id: int, origin: Mapping[int, int | N
             continue
         ids = sorted(part)
         (new_id,) = conn.execute(_NEW_MOSAIC, (_fresh_key(conn, ids),)).fetchone()
-        conn.executemany(_MOVE_PANEL, [(new_id, i) for i in ids])
+        conn.executemany(MOVE_PANEL, [(new_id, i) for i in ids])
         new.append(new_id)
     return new
 
