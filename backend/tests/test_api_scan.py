@@ -4,6 +4,7 @@ NAS la cadenza; la guardia sull'host e il token del desktop."""
 
 import itertools
 import threading
+import time
 from pathlib import Path
 from unittest import mock
 
@@ -103,19 +104,27 @@ def test_a_scan_feeds_the_new_pipeline_behind_the_scenes(app, db_path, monkeypat
     """Dopo la lettura la pipeline nuova legge la stessa cartella sul suo thread: intanto la pagina
     mostra il suo solve (Ferma), una seconda scansione e' accettata, e senza ASTAP (il recinto)
     non rompe niente."""
+    import astrolog.pipeline.behind as behind_module
     import astrolog.pipeline.run as run_module
 
     monkeypatch.setattr(scan_api, "_feed_behind", _FEED_BEHIND)
     client, fid, _ = app
     gate, real = threading.Event(), run_module.run_roots
+    slow_clock = behind_module.now_iso
 
     def held(*args):
         gate.wait(10.0)
         yield from real(*args)
 
+    def late(*args):
+        time.sleep(0.3)  # the round's thread starts late: the CI's race, made sure (#111)
+        return slow_clock(*args)
+
     monkeypatch.setattr(run_module, "run_roots", held)
+    monkeypatch.setattr(behind_module, "now_iso", late)
     client.post(f"/api/v1/folders/{fid}/scan")
     client.app.state.worker.join(20.0)
+    assert wait_until(lambda: client.app.state.behind.solving_since() is not None)
     during = status(client)
     again = client.post(f"/api/v1/folders/{fid}/scan")
     client.app.state.worker.join(20.0)
