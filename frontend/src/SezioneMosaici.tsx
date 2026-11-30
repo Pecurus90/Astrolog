@@ -88,13 +88,22 @@ function RigaMosaici({
   const breve = risposta
     ? detto(risposta.answer, risposta.name ?? null)
     : detto(mosaico.answer, mosaico.answer_name)
-  const domanda = t("review.mosaics.question", { soggetti: mosaico.object, dove })
+  // Due setup sugli stessi pannelli sono due mosaici: il setup li distingue (#15)
+  const domanda = mosaico.rig
+    ? t("review.mosaics.question", { soggetti: mosaico.object, dove, setup: mosaico.rig })
+    : t("review.mosaics.question.norig", { soggetti: mosaico.object, dove })
   return (
     <Domanda
       id={`mosaics:${mosaico.key}`}
-      voce={`${mosaico.object}, ${dove}`}
+      voce={
+        mosaico.rig ? `${mosaico.object}, ${dove}, ${mosaico.rig}` : `${mosaico.object}, ${dove}`
+      }
       nome={mosaico.object}
-      frame={rigaDeiFrame(mosaico.frames, mosaico.integration_s, mosaico.untimed, mosaico.panels)}
+      // da chiuse, due righe dello stesso cielo si distinguono gia' dal setup (Marco, 29/11)
+      frame={t(mosaico.rig ? "review.mosaics.rigLine" : "review.mosaics.rigLine.none", {
+        setup: mosaico.rig ?? "",
+        frame: rigaDeiFrame(mosaico.frames, mosaico.integration_s, mosaico.untimed, mosaico.panels),
+      })}
       stato={statoDi(mosaico.answer !== null, risposta !== undefined)}
       era={detto(mosaico.answer, mosaico.answer_name) ?? undefined}
       detta={breve !== null}

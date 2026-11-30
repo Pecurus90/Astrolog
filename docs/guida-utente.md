@@ -889,7 +889,11 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
   Un gruppo di frame conta come pannello solo se ha almeno un quarto del tempo del pannello piu'
   lungo (i frame, se i file non dicono la durata): i pochi frame spostati di un giro al meridiano
   non ti fanno proporre un mosaico, e restano col loro oggetto. Un frame di cui non si sa quanto e'
-  grande il campo non entra nei mosaici.
+  grande il campo non entra nei mosaici. La domanda dice anche con quale **setup** hai ripreso il
+  mosaico, col suo nome o con ottica e camera, e lo scrive anche nella riga chiusa, prima dei
+  numeri: lo stesso cielo ripreso con due setup sono due mosaici, e cosi' li distingui. Se togli
+  un pannello che univa due parti, il mosaico diventa due: la tua risposta resta alla parte con
+  piu' ore, e l'altra torna una domanda.
 - **Che oggetto e'.** L'oggetto te lo chiede in **una scheda per gruppo di frame**, sempre uguale:
   i frame che l'app ha messo su un oggetto di cui non e' sicura, oppure un gruppo di frame che non
   dicono cosa hai ripreso e di cui il cielo non dice niente. Non ti chiede un oggetto che il cielo

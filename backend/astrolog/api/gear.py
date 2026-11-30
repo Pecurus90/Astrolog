@@ -63,11 +63,8 @@ def _holds(rig: dict[str, Any], kind: str) -> bool:
 def _card(rig: dict[str, Any]) -> None:
     """The index card of a rig: title and slots, from the row it already has."""
 
-    def piece(role: str) -> rig_card.Piece | None:
-        name = rig[role]
-        return name and rig_card.Piece(name, rig[f"{role}_brand"], rig[f"{role}_model"])
-
-    rig["title"] = rig_card.title(rig["name"], piece("optics"), piece("camera"))
+    pieces = (rig_card.piece_of(rig, "optics"), rig_card.piece_of(rig, "camera"))
+    rig["title"] = rig_card.title(rig["name"], *pieces)
     held = rig_card.slots(rig["optics"], rig["camera"], (p["kind"] for p in rig["parts"]))
     rig["slots"] = [{"kind": k, "filled": v} for k, v in held.items()]
     rig["slots_missing"] = sum(not v for v in held.values())

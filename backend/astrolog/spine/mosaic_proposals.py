@@ -4,7 +4,7 @@ geometry out. The answer goes by mosaic key, stable across a camera change."""
 import sqlite3
 from dataclasses import dataclass
 
-from . import counts, frame_proofs, object_answer
+from . import counts, frame_proofs, object_answer, rigs
 from . import declarations as decl
 from . import objects as obj
 
@@ -16,8 +16,15 @@ WHERE p.mosaic_id IS NOT NULL AND p.counts_in_mosaic = 1
 GROUP BY p.mosaic_id HAVING COUNT(DISTINCT f.panel_id) > 1
 """
 
+# A rig changes panel by panel (`mosaic._stays`): the mosaic says the one of its longest panel.
+_RIG = """
+(SELECT p.rig_id FROM panels p JOIN frames f ON f.panel_id = p.id AND f.copy_of IS NULL
+ WHERE p.mosaic_id = m.id AND p.counts_in_mosaic = 1
+ GROUP BY p.id ORDER BY COALESCE(SUM(f.exposure_s), 0) DESC, COUNT(*) DESC, p.id LIMIT 1)
+"""
+
 _MOSAICS = f"""
-SELECT m.id, m.key, m.ra_deg, m.dec_deg, m.proposed, d.value, r.panels,
+SELECT m.id, m.key, m.ra_deg, m.dec_deg, m.proposed, d.value, r.panels, {_RIG} AS rig_id,
        {counts.counts_on(counts.Subject.PROPOSAL)}
 FROM mosaics m
 JOIN ({LIVE}) r ON r.mosaic_id = m.id
@@ -53,6 +60,7 @@ class Proposal:
     answer_name: str | None
     names: list[str]
     proposed: str
+    rig: str | None
 
 
 def candidates(conn: sqlite3.Connection) -> list[Proposal]:
@@ -60,6 +68,7 @@ def candidates(conn: sqlite3.Connection) -> list[Proposal]:
     one can change one's mind."""
     subjects = obj.subjects_of(conn.execute(_SUBJECTS))
     proofs = frame_proofs.of(conn, "p.mosaic_id", source=PANEL_FRAMES, where=f"AND {COUNTING}")
+    titles = rigs.titles(conn)
     rows = []
     for r in conn.execute(_MOSAICS, (decl.EntityType.MOSAIC, decl.MOSAIC_FIELD)):
         value = r["value"]
@@ -81,6 +90,7 @@ def candidates(conn: sqlite3.Connection) -> list[Proposal]:
                 answer_name=None if said is None else said.name,
                 names=sorted({*names, r["proposed"]} - {""}),
                 proposed=r["proposed"],
+                rig=None if r["rig_id"] is None else titles.get(r["rig_id"]),
             )
         )
     return rows

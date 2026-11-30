@@ -221,3 +221,7 @@ class MosaicCandidate(BaseModel):
     proposed: str = Field(
         description="The catalog entry at the centre: the field arrives filled in with it."
     )
+    rig: str | None = Field(
+        description="The setup, titled as on Gear: its name, else its two pieces short. Two setups "
+        "on the same panels are two mosaics, and this tells them apart. None: setup not known."
+    )

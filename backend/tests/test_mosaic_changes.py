@@ -6,7 +6,7 @@ pannello nuovo lega due mosaici. Il banco e' quello di `test_mosaic.py`; le rego
 import pytest
 
 from astrolog.spine import declarations as decl
-from astrolog.spine import mosaic, typeless_answer
+from astrolog.spine import mosaic, rigs, typeless_answer
 from test_mosaic import (
     ALTRA_NOTTE,
     NOTTE,
@@ -255,3 +255,52 @@ def test_a_panel_joining_two_answers_does_not_merge_them(archivio):
         (3, decl.MosaicAnswer.YES),
         (2, decl.MosaicAnswer.NO),
     ]
+
+
+def _setup(conn, rig_id, ottica, camera):
+    """I due pezzi del setup, col nome e la marca."""
+    ids = []
+    for kind, (nome, marca) in (("optics", ottica), ("camera", camera)):
+        ids.append(
+            conn.execute(
+                "INSERT INTO instruments(kind, name, brand, created_at) VALUES(?, ?, ?, 'ora')"
+                " RETURNING id",
+                (kind, nome, marca),
+            ).fetchone()[0]
+        )
+    conn.execute("UPDATE rigs SET optics_id = ?, camera_id = ? WHERE id = ?", (*ids, rig_id))
+
+
+def test_two_setups_on_the_same_panels_say_which_setup(archivio):
+    """**#15**: due setup sugli stessi pannelli sono due mosaici, e la domanda dice di quale
+    setup e' ciascuno, come lo titola Attrezzatura (Marco, 29/11/2026)."""
+    prepara(archivio)
+    _setup(archivio, 1, ("William Optics RedCat 51", "William Optics"), ("ZWO ASI2600MC", "ZWO"))
+    _setup(archivio, 2, ("Sky-Watcher Esprit 100", "Sky-Watcher"), ("ZWO ASI2600MM", "ZWO"))
+    rigs.declare_rig(archivio, 2, "Il grande")
+    for setup in (1, 2, None):
+        posa(archivio, A, setup=setup)
+        posa(archivio, B, setup=setup)
+
+    assert sorted((m["rig"] or "") for m in proposti(archivio)) == [
+        "",
+        "Il grande",
+        "RedCat 51 · ASI2600MC",  # glifo-ok: board sep
+    ]
+
+
+def test_a_mosaic_whose_panels_have_two_setups_says_the_one_of_its_longest_panel(archivio):
+    """Detta la camera solo per i frame di un pannello, il mosaico confermato ha pannelli di due
+    setup: la domanda dice quello del pannello con piu' tempo."""
+    prepara(archivio)
+    _setup(archivio, 1, ("William Optics RedCat 51", "William Optics"), ("ZWO ASI2600MC", "ZWO"))
+    corte = [posa(archivio, A, setup=None)]
+    lunghe = [posa(archivio, B, setup=None) for _ in range(3)]
+    rispondi(archivio, SI)
+
+    archivio.execute("UPDATE frames SET rig_id = 1 WHERE id IN (?, ?, ?)", tuple(lunghe))
+    mosaic.place(archivio, lunghe)
+
+    (riga,) = proposti(archivio)
+    atteso = ("RedCat 51 · ASI2600MC", len(corte + lunghe))  # glifo-ok: board sep
+    assert (riga["rig"], riga["frames"]) == atteso

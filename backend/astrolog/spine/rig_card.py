@@ -5,6 +5,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
+from ..db.row import Row
+
 # The comparison frame: the widest field plus 15%, never under 0.9 deg, two thirds as tall.
 # [T] board Attrezzatura v82, `confronto` 323
 FRAME_MARGIN = 1.15
@@ -48,6 +50,12 @@ class Piece:
     name: str
     brand: str | None
     model: str | None
+
+
+def piece_of(row: Row, role: str) -> Piece | None:
+    """The optics or camera of a rig row read with `<role>`, `<role>_brand`, `<role>_model`."""
+    name = row[role]
+    return Piece(name, row[f"{role}_brand"], row[f"{role}_model"]) if name else None
 
 
 def slots(optics: str | None, camera: str | None, part_kinds: Iterable[str]) -> dict[Slot, bool]:

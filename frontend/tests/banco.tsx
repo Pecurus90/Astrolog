@@ -537,6 +537,7 @@ export const mosaicoProposto = fatta<Schema["MosaicCandidate"]>({
   answer_name: null,
   names: [],
   proposed: "",
+  rig: null,
 })
 
 /** Cio' che a schermo **non passa dal suo mattone**: i controlli scritti a mano e i pezzi di un

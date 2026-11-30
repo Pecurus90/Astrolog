@@ -622,6 +622,12 @@ diverse dalla tavola:
   campo» (228). App: «Nome proposto dall'app: Sadr.». Perche': il backend propone l'oggetto di
   catalogo al centro, o se non c'e' quello con piu' frame; il nome lo dice senza sbagliare il
   perche'.
+- **Mosaici, il setup nella domanda** (passo 40.10, 29/11). Tavola: «{soggetti}, {dove}:
+  mosaico?». App: «M 42, RA 83,8 Dec −5,4, con RedCat 51 · ASI2600MC: mosaico?». Senza setup
+  noto resta la forma della tavola. Anche la riga sotto il nome apre col setup: «Il grande — 2
+  pannelli · 2 frame · < 6 min», o «setup sconosciuto — …». Perche': due setup sugli stessi
+  pannelli sono due mosaici, e senza setup erano due domande uguali, anche da chiuse (#15; Marco,
+  29/11).
 - **Frame senza data, sito non dichiarato.** Tavola: «sul sito di Casa» (224). App: senza sito
   «La notte comincia la sera di quel giorno.». Senza notti dello stesso setup «Scelgo una notte»
   e' spenta.

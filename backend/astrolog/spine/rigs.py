@@ -11,7 +11,7 @@ from ..db.inserted import inserted_id
 from ..db.replace_table import replace_rows
 from ..units import same_focal
 from ..vocab.instruments import InstrumentKind
-from . import counts, signature
+from . import counts, rig_card, signature
 from .declarations import (
     EntityType,
     forget,
@@ -192,10 +192,22 @@ def restore_declared(conn: sqlite3.Connection, now: str | None = None) -> list[i
 
 
 RIG_ROWS = """
-SELECT g.id, g.focal_mm, o.name AS optics, c.name AS camera
+SELECT g.id, g.focal_mm, o.name AS optics, c.name AS camera, o.brand AS optics_brand,
+       o.model AS optics_model, c.brand AS camera_brand, c.model AS camera_model
 FROM rigs g LEFT JOIN instruments o ON o.id = g.optics_id
             LEFT JOIN instruments c ON c.id = g.camera_id
 """
+
+
+def titles(conn: sqlite3.Connection) -> dict[int, str | None]:
+    """Each rig as Gear titles it (`rig_card.title`): where a page names a rig away from Gear."""
+    names = rig_names(conn)
+    return {
+        r["id"]: rig_card.title(
+            names.get(key), rig_card.piece_of(r, "optics"), rig_card.piece_of(r, "camera")
+        )
+        for key, r in rigs_with_keys(conn)
+    }
 
 
 def rigs_with_keys(conn: sqlite3.Connection) -> list[tuple[str, sqlite3.Row]]:

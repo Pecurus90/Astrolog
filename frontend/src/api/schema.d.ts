@@ -3966,6 +3966,11 @@ export interface components {
              * @description The catalog entry at the centre: the field arrives filled in with it.
              */
             proposed: string;
+            /**
+             * Rig
+             * @description The setup, titled as on Gear: its name, else its two pieces short. Two setups on the same panels are two mosaics, and this tells them apart. None: setup not known.
+             */
+            rig: string | null;
         };
         /**
          * MosaicEdit

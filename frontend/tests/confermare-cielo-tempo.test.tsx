@@ -194,7 +194,7 @@ describe("Da confermare -- i mosaici proposti", () => {
     const sezione = await vaiASezione(/mosaici/i)
     const mosaico = riga(sezione, "M 42, NGC 1977")
     // fra le ore e i frame senza durata c'e' un punto, non uno spazio solo
-    expect(mosaico.querySelector(".al-conf__testo-7")?.textContent).toBe("3 pannelli · 90 frame · 3 h · 2 senza durata")
+    expect(mosaico.querySelector(".al-conf__testo-7")?.textContent).toBe("setup sconosciuto — 3 pannelli · 90 frame · 3 h · 2 senza durata")
     expect(prove(mosaico)).toEqual(["Oggetti nel campo=M 42, NGC 1977", "Notte=10 gen 2024"])
     expect(voci(mosaico)).toEqual(["Mosaico", "Non è un mosaico"])
   })
@@ -254,6 +254,29 @@ describe("Da confermare -- i mosaici proposti", () => {
     }
     expect(nomi[0]).toMatch(/M 42.*83,8/)
     expect(new Set(nomi).size).toBe(2)
+  })
+
+  it("due setup sugli stessi pannelli si distinguono col nome del setup", async () => {
+    // #15: stesso cielo, stessi soggetti, due setup; il setup e' nella domanda (Marco, 29/11)
+    const piccolo = { ...M42, rig: "RedCat 51 · ASI2600MC" }
+    const grande = { ...M42, key: "impronta-grande", rig: "Il grande" }
+    aperta({ ...PAGINA, mosaics: [piccolo, grande] })
+    const sezione = await vaiASezione(/mosaici/i)
+    const nomi: (string | null)[] = []
+    for (const quale of [/RedCat 51/, /Il grande/]) {
+      const gesto = within(sezione).queryByRole("button", { name: quale })
+      if (gesto) fireEvent.click(gesto)
+      nomi.push(within(sezione).getByRole("radiogroup").getAttribute("aria-label"))
+    }
+    expect(nomi).toEqual([
+      "M 42, NGC 1977, RA 83,8 Dec −5,4, con RedCat 51 · ASI2600MC: mosaico?",
+      "M 42, NGC 1977, RA 83,8 Dec −5,4, con Il grande: mosaico?",
+    ])
+    // anche da chiuse: il setup apre la riga sotto il nome
+    for (const setup of ["RedCat 51 · ASI2600MC", "Il grande"]) {
+      const testo = `${setup} — 3 pannelli · 90 frame · 3 h · 2 senza durata`
+      expect(within(sezione).getAllByText(testo).length).toBeGreaterThan(0)
+    }
   })
 
   it("un mosaico senza tempo non scrive zero ore", async () => {
