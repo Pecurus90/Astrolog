@@ -155,6 +155,25 @@ def test_normalize_calibrated_copy(conn, tmp_path):
     assert one(conn, "SELECT SUM(exposure_s) FROM frames WHERE copy_of IS NULL") == 300.0
 
 
+def test_normalize_a_twin_another_program_rewrote_is_a_copy(conn, tmp_path):
+    """Passo 40.11: `copy_of` resta perche' lo scanner lascia entrare un gemello a pixel interi
+    riscritto da un altro programma (`SWMODIFY` accanto a N.I.N.A., ritagliato: altra impronta).
+    Senza, le ore di quello scatto conterebbero due volte."""
+    same = {"INSTRUME": "ATR2600M", "date": "2024-10-31T21:00:00"}
+    write_light(tmp_path / "raw.fits", **same)
+    writer = "Siril"  # software-ok: a processing program, not a verified acquisition one
+    header = {"IMAGETYP": "LIGHT", "OBJECT": "M 31", "FILTER": "Ha", "EXPTIME": 300.0,
+              "DATE-OBS": same["date"], "INSTRUME": same["INSTRUME"],
+              "SWMODIFY": writer}  # fmt: skip
+    write_fits(tmp_path / "crop.fits", header, shape=(4, 4))  # cropped: 8x8 the raw
+    scan(conn, tmp_path)
+    assert run_normalize(conn)["copies"] == 1
+    copy_row, raw_row = frame_by_file(conn, "crop.fits"), frame_by_file(conn, "raw.fits")
+    assert copy_row["id"] != raw_row["id"]  # two frames: the crop has its own fingerprint
+    assert copy_row["rewrite_mark"] == "rewritten" and copy_row["copy_of"] == raw_row["id"]
+    assert one(conn, "SELECT SUM(exposure_s) FROM frames WHERE copy_of IS NULL") == 300.0
+
+
 def test_normalize_does_not_guess_between_two_twins_that_say_nothing(conn, tmp_path):
     """Lo stesso scatto due volte e nessun indizio su chi sia l'originale: si contano tutti e
     due (Marco, 10/9/2026). Indovinare fonderebbe due frame veri ripresi nello stesso istante,

@@ -48,6 +48,7 @@ class Applied:
     changed: int = 0
     requeued: set[int] = field(default_factory=set)
     none_filter_existed: bool = False  # a "no filter" answer joined the row already there
+    detached: bool = False  # a "calibration" answer: its frames left their nights (#114)
 
 
 def apply_answers(conn: sqlite3.Connection, body: ReviewApply, now: str) -> Applied:
@@ -68,7 +69,8 @@ def apply_answers(conn: sqlite3.Connection, body: ReviewApply, now: str) -> Appl
     for edit in body.typeless:
         requeued.update(folders.answer_typeless(conn, edit, now))
         changed += 1
-    if any(edit.kind == TypeAnswer.CALIBRATION for edit in body.typeless):
+    out.detached = any(edit.kind == TypeAnswer.CALIBRATION for edit in body.typeless)
+    if out.detached:
         typeless_answer.rewrite_derived(conn)
     for edit in body.mosaics:
         _answer_mosaic(conn, edit, now)

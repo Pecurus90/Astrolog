@@ -348,7 +348,7 @@ forbidden_modules = ["astrolog.pipeline"]
 # le leggono. Undicesima: il lavoro dell'utente gira sul thread di Behind col suo tabellone
 # (pipeline/board.py, passo 40.11): le rotte lo avviano e lo mostrano.
 # Dodicesima: le misure delle notti le riscrive la pipeline (pipeline/night_measures.py, passo
-# 40.11); la spina le legge e group le fa riscrivere.
+# 40.11); la spina le legge, group e la risposta "calibrazione" (#114) le fanno riscrivere.
 ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.api.app -> astrolog.pipeline.board",
                   "astrolog.api.pipeline -> astrolog.pipeline.board",
@@ -370,6 +370,7 @@ ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.spine.rewrite -> astrolog.pipeline.rewrite",
                   "astrolog.spine.identify -> astrolog.pipeline.low_objects",
                   "astrolog.spine.group -> astrolog.pipeline.frame_judgments",
+                  "astrolog.api.review -> astrolog.pipeline.night_measures",
                   "astrolog.spine.group -> astrolog.pipeline.night_measures",
                   "astrolog.spine.object_measures_read -> astrolog.pipeline.night_measures",
                   "astrolog.spine.night_measures_read -> astrolog.pipeline.night_measures",

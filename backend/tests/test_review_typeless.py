@@ -8,6 +8,7 @@ regole stanno in `spine/typeless.py`.
 """
 
 import shutil
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -569,6 +570,32 @@ def test_a_frame_that_waits_does_not_ask_for_the_filter(db_path, tmp_path):
         c.app.state.board.join(20.0)
         filtro = [(g["camera"], g["frames"]) for g in review(c)["gear"] if g["asks_filter"]]
         assert filtro == [("ZWO ASI2600MM", 1)]
+
+
+def test_saying_calibration_takes_those_frames_out_of_the_nights_measures(pagina):
+    """Issue #114: la risposta "calibrazione" stacca i frame dalla notte, ma le misure delle notti
+    restavano sulla notte vecchia fino al giro dopo: si riscrivono con la risposta."""
+    # a light of the same night and object elsewhere: the night stays, its count must drop
+    with db(pagina) as conn:
+        (radice,) = conn.execute("SELECT path FROM pipeline_roots").fetchone()
+    write_fits(Path(radice) / FOTO / "b_0.fits", {"IMAGETYP": "LIGHT", "EXPTIME": 300.0,
+               "INSTRUME": "ZWO ASI2600MM", "FILTER": "Ha", "OBJECT": "M 51",
+               "DATE-OBS": "2026-03-14T21:10:00"})  # fmt: skip
+    _foto_con_le_ore(pagina)
+    _rileggi(pagina, "tutte")  # with the home site: the new light gets its night
+    _cielo(pagina, FOTO, "done")  # its sky, as the solver would say it: then its name and night
+    assert pagina.post("/api/v1/pipeline/run").status_code == 200
+    pagina.app.state.board.join(20.0)
+    (_, notte, _) = _attaccato(pagina, "a_0.fits")
+    assert _attaccato(pagina, "b_0.fits")[1] == notte
+    sql = "SELECT MAX(frames) FROM night_measures WHERE night_id = ?"
+    with db(pagina) as conn:
+        assert conn.execute(sql, (notte,)).fetchone()[0] == 2
+    apply(pagina, typeless=[{"key": _chiave(pagina, M51), "kind": "calibration"}])
+    pagina.app.state.board.join(20.0)
+    assert _attaccato(pagina, "a_0.fits") == (None, None, None)
+    with db(pagina) as conn:
+        assert conn.execute(sql, (notte,)).fetchone()[0] == 1
 
 
 def test_the_derived_tables_are_rewritten_once_per_apply(pagina, monkeypatch):

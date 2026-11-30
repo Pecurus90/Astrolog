@@ -9,6 +9,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, Query, Request
 
 from ..clock import now_iso
+from ..pipeline import night_measures
 from ..spine import frame_proofs
 from ..spine import mosaic_proposals as mosaic_reader
 from ..spine import signature_page as gear_reader
@@ -166,6 +167,10 @@ def apply(
     now = now_iso()
     with write.writing(conn):
         done = write.apply_answers(conn, body, now)
+    if done.detached:
+        # detached frames: no stage takes them again, their nights' measures go now (#114);
+        # after the write block, the rebuild opens its own transaction
+        night_measures.rebuild(conn)
     if body.unclear:  # "these coordinates are that site": its sky from the frames follows
         sky_follows(request)
     # without frames to redo the worker is not taken for nothing
