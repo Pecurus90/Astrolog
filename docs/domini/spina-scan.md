@@ -23,7 +23,7 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 | Una sottocartella nascosta resta fuori, ma la ricevuta la nomina | `test_scan_names_the_hidden_folders_it_leaves_out` |
 | La cartella del NAS la registro come `\\NAS\Foto` o come disco collegato `Z:`, e la ritrovo con la lettera o il percorso di rete che ho scelto | `test_the_folder_is_saved_in_the_form_the_user_finds_again`, `test_a_network_folder_is_accepted` |
 | Aprire le cartelle di rete non apre le zone di sistema, comunque siano scritte, e su qualunque sistema: anche su Mac, dove `/etc` e `/var` sono collegamenti | `test_the_checks_look_at_where_the_path_leads`, `test_a_system_zone_that_leads_elsewhere_is_refused_too`, `test_the_forms_that_would_bypass_the_checks_are_refused`, `test_a_path_that_resolves_to_no_absolute_path_is_refused`, `test_a_folder_that_does_not_answer_is_checked_and_kept_as_written` |
-| Sul NAS in Docker scelgo la cartella da un elenco, invece di indovinarne il percorso (rotte e worker; il primo avvio e le Impostazioni le usano) | `test_the_nas_folder_is_chosen_from_a_list`, `test_the_folders_to_choose_from_are_the_ones_the_walk_walks`, *nell elenco del NAS si entra, e si registra la cartella dove sei* (`frontend/tests/wizard-cartelle.test.tsx`); le Impostazioni senza prova (Issue #13) |
+| Sul NAS in Docker scelgo la cartella da un elenco, invece di indovinarne il percorso (rotte e lettura; il primo avvio e le Impostazioni le usano) | `test_the_nas_folder_is_chosen_from_a_list`, `test_the_folders_to_choose_from_are_the_ones_the_walk_walks`, *nell elenco del NAS si entra, e si registra la cartella dove sei* (`frontend/tests/wizard-cartelle.test.tsx`); le Impostazioni senza prova (Issue #13) |
 | Una cartella raggiunta da un collegamento si legge, una volta sola anche se ci arrivano due collegamenti, e uno verso una cartella sopra non fa girare la scansione a vuoto (pipeline nuova: la ricevuta non nomina piu' i collegamenti) | `test_a_linked_folder_is_walked`, `test_a_folder_reached_by_two_links_is_walked_once`, `test_a_link_back_to_an_ancestor_does_not_loop` |
 | La stessa cartella aggiunta da un collegamento, o scritta in un altro modo, e' la stessa cartella: i suoi file non contano due volte; un collegamento scritto dentro una cartella gia' mia e' dentro (pipeline nuova) | `test_the_same_folder_through_a_link_is_the_same_root`, `test_the_same_folder_written_another_way_is_the_same_root`, `test_a_linked_folder_written_inside_a_root_is_inside` |
 | Una cartella il cui nome non e' testo (NAS Linux con nomi latin-1, PEP 383) si rifiuta come cartella che non c'e', invece di rompere l'app; un file o una sottocartella cosi' resta fuori e la ricevuta lo nomina (pipeline nuova) | `test_a_root_whose_name_is_not_text_is_refused_as_a_folder_not_found`, `test_a_name_that_is_not_text_is_left_out_and_the_scan_goes_on` |
@@ -52,10 +52,10 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 mai il resto** (`pipeline/scanner.py`, lettore suo senza astropy: header primario, piu' la
 pagina dell'immagine per i file compressi a tessere; una chiave ripetuta vale la prima). I pixel interi li leggono solo `solve` e `measure`. Un file
 modificato da meno di 30 secondi, o la cui dimensione cambia fra due letture, si salta e si
-rivede. Nello stato della spina lo `state` della lettura, mentre gira, e' del worker; finita,
-e' l'esito delle ricevute di **tutte** le cartelle di quel gesto, dalla peggiore: una radice
-caduta nella prima cartella e' `error` anche se l'ultima e' andata bene, e resta detto quando
-il worker passa a un altro lavoro. E' da quello stato che la pagina avvisa della cartella persa.
+rivede. Nello stato della spina lo `state` della lettura, mentre gira, e' del tabellone
+(`pipeline/board.py`); finita, e' l'esito delle ricevute di **tutte** le cartelle di quel gesto,
+dalla peggiore: una radice caduta nella prima cartella e' `error` anche se l'ultima e' andata
+bene, e resta detto quando il tabellone passa a un altro lavoro. E' da quello stato che la pagina avvisa della cartella persa.
 
 **Un file che non si legge si salta, si nomina, e la corsa va avanti** (Marco, 2026-09-11): un
 file solo non tiene fuori dall'archivio quelli che vengono dopo, e l'elenco ordinato farebbe
@@ -72,7 +72,7 @@ sani, e la ricevuta si chiude lo stesso, coi file non letti fin li' -- se il dat
 rispondere in tempo per scriverla: occupato oltre la sua attesa, la corsa resta aperta. La
 fermano anche la radice caduta e lo Stop. La ricevuta nello stato porta i numeri; **l'elenco dei
 file non letti si legge a pagine** (`GET /api/v1/scans/{id}/unread`), perche' puo' contare
-migliaia di nomi e la pagina interroga lo stato ogni pochi secondi; lo stato del worker dice solo
+migliaia di nomi e la pagina interroga lo stato ogni pochi secondi; lo stato del tabellone dice solo
 che ci sono. Lo tiene **l'ultima scansione di ogni cartella, e se non e' arrivata in
 fondo anche l'ultima che ci e' arrivata** (Marco, 2026-09-11): quei file si riprovano a ogni
 scansione arrivata in fondo, e le altre ricevute tengono i numeri (`errors_not_kept`). Cosi' il

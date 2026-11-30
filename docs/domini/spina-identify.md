@@ -4,9 +4,8 @@ Lo stadio `identify` dice quale oggetto c'e' in ogni frame, e tiene le risposte 
 Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 
 Dal passo 40.8 legge solo la scansione nuova: `frames` lo scrive `pipeline/frame_row.py`, il cielo
-e' la vista `frame_sky` su `pipeline_solutions`. Codice e coda (`frame_stages`) restano nella spina,
-e non c'e' uno stadio vecchio da togliere; il thread di Behind lo prende al 40.11 con la catena
-intera (normalize, identify, group).
+e' la vista `frame_sky` su `pipeline_solutions`. Codice e coda (`frame_stages`) stanno nella spina;
+gira sul thread di Behind con la catena intera (normalize, identify, group).
 
 ## Cosa chiede l'utente
 
@@ -60,7 +59,7 @@ niente da scegliere, stanno chiuse e si aprono a pagine, coi conteggi: a schermo
 volta, e si correggono a scheda sotto la riga (tavola v82). Frame, ore, notti e setup di ogni
 scheda li tengono i trigger (`object_frames`, `object_proofs`, passo 40.8, #16): aprire la pagina
 non conta i frame. Su 200.000 frame sintetici: elenco da 17 a 4 ms, prove da 522 a 2, pagina da
-580 a 36; dei 36, 23 sono i frame che aspettano il cielo, letti dalla coda che il 40.11 toglie.
+580 a 36; dei 36, 23 sono i frame che aspettano il cielo, letti dalla coda (`frame_stages`).
 
 **"Non e' un oggetto" vale anche su un oggetto trovato** (Marco, 6/10/2026): uno scatto di prova,
 una messa a fuoco. Si scrive sull'impronta di ogni frame della scheda, fissati al momento della
@@ -277,9 +276,10 @@ ricevuta conta i **nomi** non entrati, non i frame: quelli di catalogo e quello 
 frame solo puo' valerne tre.
 
 **Lo stadio parte anche su un frame che il solver ha rinunciato a risolvere**, mai su uno che e'
-ancora in coda: `failed` e' definitivo, `pending` no, e agganciare dal nome un frame che fra un
-minuto avra' il suo cielo sarebbe una risposta data in fretta. Senza questa eccezione -- che sta
-in `spine/stages.py`, dichiarata per la coppia `(identify, solve)` e per quella sola -- due delle
+ancora in coda: un esito del cielo scritto (`pipeline_solutions`) e' definitivo, nessun esito no, e
+agganciare dal nome un frame che fra un minuto avra' il suo cielo sarebbe una risposta data in
+fretta. Senza questa eccezione -- che sta in `spine/stages.py` (`SKY_TRIED`), dichiarata per
+`identify` e per lui solo -- due delle
 otto situazioni non potrebbero **mai** accadere.
 
 *E qui c'e' un'attesa voluta che va detta*: **finche' ASTAP non e' installato i frame non hanno

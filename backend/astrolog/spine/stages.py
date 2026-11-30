@@ -11,7 +11,7 @@ from . import frame_folder as folder
 
 
 class StageName(StrEnum):
-    """What the worker runs. `scan` reads folders and has no row in `frame_stages`; `solve` is
+    """What the board runs. `scan` reads folders and has no row in `frame_stages`; `solve` is
     the pipeline's, behind (ADR 0030): its state is `pipeline_solutions`, never a stage row."""
 
     SCAN = "scan"

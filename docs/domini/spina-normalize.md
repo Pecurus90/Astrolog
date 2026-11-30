@@ -149,7 +149,7 @@ millimetro -- `pipeline_solutions.measured_focal_mm` col pixel della scheda (`XP
 scala risolta col pixel della camera del setup per il binning (`normalize_store._FOCAL`), mai quello
 ricavato dal cielo; senza, `FOCALLEN`. Il setup nasce dall'header prima del cielo; un cielo scritto
 rimanda il frame a `normalize` (trigger dello schema), rifatto dopo il giro della pipeline
-(`run.after_the_sky`), e un frame messo ora su un setup che non e' alla sua focale fa un secondo giro
+(`chain.after_the_sky`), e un frame messo ora su un setup che non e' alla sua focale fa un secondo giro
 (`test_a_reducer_the_header_does_not_say_moves_the_frames_to_the_true_focal`,
 `test_the_frames_the_sky_sends_back_are_redone_in_the_same_run`,
 `test_a_measure_within_the_tolerance_keeps_the_rig_and_redoes_nothing`,
@@ -221,7 +221,11 @@ peggio che contarlo due volte. Il marchio guarda le **chiavi**, mai il nome che 
 (i programmi verificati restano due, ADR 0029), e da solo non toglie niente a nessuno: senza un
 gemello, un file calibrato e' semplicemente il frame -- c'e' chi tiene solo quello. Il grezzo
 vince, la copia porta `frames.copy_of` e resta in archivio con le sue posizioni; chi conta le
-ore filtra `copy_of IS NULL`.
+ore filtra `copy_of IS NULL`. Lo scanner salta gia' i file a pixel in virgola mobile e quelli con
+`PROGRAM`/`STACKCNT` ([`spina-scan.md`](spina-scan.md)), ma un gemello a pixel interi riscritto
+con `SWMODIFY` o `CALSTAT` (con un'altra impronta se ritagliato o binnato) entra, e senza `copy_of`
+conterebbe due volte (`test_normalize_a_twin_another_program_rewrote_is_a_copy`,
+`test_normalize_calibrated_copy`).
 Perche' due criteri e non uno: chi elabora **non cancella** sempre la chiave di chi ha
 acquisito, e chi riprende con un programma non verificato non e' riconosciuto nemmeno sul
 grezzo -- in tutti e due i casi il software da solo non distingue i gemelli. **Il caso che resta

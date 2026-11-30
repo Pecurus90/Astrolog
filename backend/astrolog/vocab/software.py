@@ -1,5 +1,5 @@
-"""The program names live in `pipeline/software.py` (step 40.7): the scan writes the rewrite mark
-with them. Kept here for the spine's readers until the cut (40.11)."""
+"""The program names live in `pipeline/software.py`: the scan writes the rewrite mark with them.
+The spine reads them here, its one declared door to them (ADR 0030)."""
 
 from ..pipeline.software import (
     SOFTWARE_PATTERNS,

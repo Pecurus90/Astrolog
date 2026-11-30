@@ -2,6 +2,7 @@
 
 **Stato:** accettata, 22/10/2026 (Marco). Vale per la pipeline rifatta da zero (`docs/piano.json`).
 Superata in parte da ADR 0040: tappa 5, un revisore, due su diff grandi, scelti dall'agente.
+Taglio fatto al passo 40.11 (30/11/2026): il worker vecchio e' tolto, il lavoro dell'utente gira sul thread di Behind; `frame_stages` e `copy_of` restano (perche' in docs/domini/spina.md, "La spina e' un grafo", e spina-normalize.md, "La copia calibrata non raddoppia le ore").
 
 ## Contesto
 

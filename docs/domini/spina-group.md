@@ -5,9 +5,8 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 
 **Dove gira** (passo 40.9): `group`, `group_store`, `home_nights`, `undated`, `site_requeue` e
 `night_moons` leggono solo la scansione nuova (`frames`, `pipeline_files`, `pipeline_roots`) e le
-tabelle di notti, siti e risposte; il thread e' ancora quello del worker, e `frame_stages` resta
-fino al passo 40.11, che porta la catena sul thread di Behind. Le misure delle notti per id:
-ADR 0049.
+tabelle di notti, siti e risposte; gira nella catena sul thread di Behind, e la sua coda e'
+`frame_stages`. Le misure delle notti per id: ADR 0049.
 
 ## Cosa chiede l'utente
 

@@ -119,7 +119,7 @@ dice **conteggio in corso**, che non e' "non indicato nei file".
 stessa misura letta all'incontrario: per ogni posa risolta, scala per focale del setup diviso il
 binning, e la camera prende la **mediana**, al centesimo di micron (`camera_sky.write`). Una posa
 che non dice il binning non vota: un binning ignoto non vale 1. Lo scrive
-chi cambia cio' da cui dipende -- `normalize`, la pipeline a fine giro (`run.after_the_sky`), la
+chi cambia cio' da cui dipende -- `normalize`, la pipeline a fine giro (`chain.after_the_sky`), la
 risposta "sono file di calibrazione" che nasconde il cielo -- e la pagina lo legge e basta. Si
 mostra solo dove i file e l'utente tacciono, e dice che e' ricavato: un riduttore che la focale
 dell'header non conta lo sposta. Per la stessa ragione non basta a proporre un'unione fra due

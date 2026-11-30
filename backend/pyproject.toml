@@ -138,9 +138,10 @@ show_missing = true
 #                    frame, coordinate. Puro: niente DB, niente rete, niente stato.
 #   astrolog.vocab   i vocabolari: filtri -> bande, nomi di oggetti, software, strumenti. Puri.
 #   astrolog.db      la connessione, lo schema (schema.sql), dove sta il file sui tre bersagli.
-#   astrolog.spine   gli stadi vecchi -- scan, normalize, identify, group, measure -- piu'
-#                    stages.py (lo stato per frame per stadio). Ogni stadio calcola cio' che
-#                    gli manca e scrive attraverso la connessione che riceve.
+#   astrolog.spine   la spina: gli stadi che decidono setup, oggetto, notte e mosaico --
+#                    normalize, identify, group, in fila in chain.py -- piu' stages.py, la loro
+#                    coda (frame_stages). Ogni stadio calcola cio' che gli manca e scrive
+#                    attraverso la connessione che riceve.
 #   astrolog.pipeline la lettura, il cielo e le misure, e Behind: l'unico thread che lavora; il
 #                    lavoro dell'utente e il suo tabellone (pipeline/board.py) girano li'.
 #   astrolog.api     le rotte FastAPI: leggono, mettono in fila, rispondono. Non calcolano.
@@ -318,7 +319,8 @@ source_modules = ["astrolog"]
 forbidden_modules = ["astropy"]
 
 [[tool.importlinter.contracts]]
-# ADR 0030: la nuova cresce accanto alla vecchia e la sostituisce, mai un import incrociato.
+# ADR 0030: la pipeline (lettura, cielo, misure) e la spina (gli stadi che decidono) non si
+# importano: la spina arriva alla pipeline solo dalle porte dichiarate sotto.
 name = "pipeline nuova e vecchia non si conoscono"
 type = "forbidden"
 source_modules = ["astrolog.pipeline"]
@@ -333,17 +335,17 @@ source_modules = ["astrolog.fits", "astrolog.vocab", "astrolog.spine", "astrolog
 forbidden_modules = ["astrolog.pipeline"]
 # Una porta sola: la nuova dietro le scansioni dell'app, mai a schermo (Marco 26/10/2026, passo 24).
 # Seconda, dichiarata: il bias della camera e' una risposta che la nuova applica allo SQM (Marco
-# 7/11/2026, passo 32), fino al passo 40. Terza: una radice, una riga per le due (passo 40.3):
-# cartelle e backup la scrivono da pipeline/roots.py, fino al taglio del 40.11. Quarta: la
+# 7/11/2026, passo 32). Terza: una radice, una riga per le due (passo 40.3): cartelle e backup la
+# scrivono da pipeline/roots.py. Quarta: la
 # ricevuta e' la riga della scansione, il gesto la apre da pipeline/changes.py (passo 40.4).
 # Quinta: un vocabolario dei filtri, pipeline/filters.py; la spina lo legge da declarations (40.6).
 # Sesta: il marchio di riscrittura lo scrive la scansione (pipeline/rewrite.py, coi nomi dei
-# programmi di pipeline/software.py); la spina legge parole e nomi da li', fino al 40.11.
+# programmi di pipeline/software.py); la spina legge parole e nomi da li', via vocab/software.py.
 # Settima: lo storico meteo arriva 5 giorni dopo i frame e rifa' le raffiche dei setup
-# (pipeline/setup_gusts.py, passo 40.7); le rotte lo importano, fino al 40.11.
-# Ottava: l'oggetto basso si riscrive quando identify sposta un oggetto, anche dal worker vecchio
-# (pipeline/low_objects.py, passo 40.8), fino al 40.11. Nona: i giudizi di gruppo si riscrivono
-# quando group cambia la notte di un frame (pipeline/frame_judgments.py, passo 40.9), fino al 40.11.
+# (pipeline/setup_gusts.py, passo 40.7); weather/history lo importa.
+# Ottava: l'oggetto basso si riscrive quando identify sposta un oggetto (pipeline/low_objects.py,
+# passo 40.8). Nona: i giudizi di gruppo si riscrivono quando group cambia la notte di un frame
+# (pipeline/frame_judgments.py, passo 40.9).
 # Decima: ricevute e storia delle scansioni sono di pipeline_scans (passo 40.11, C0); le rotte
 # le leggono. Undicesima: il lavoro dell'utente gira sul thread di Behind col suo tabellone
 # (pipeline/board.py, passo 40.11): le rotte lo avviano e lo mostrano.

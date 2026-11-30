@@ -77,8 +77,8 @@ scrive e resta: un frame si confronta solo coi pannelli del suo setup che potreb
 mai con l'archivio, e un frame gia' piazzato non si confronta piu'. Un pannello che lega dei
 mosaici entra nel piu' vecchio con una risposta -- o nel piu' vecchio, se nessuno ne ha -- e
 quello si prende gli altri senza risposta: due mosaici con una risposta non si fondono mai.
-Scrive `group`, sul thread della scansione; i moduli `mosaic*` leggono solo la scansione nuova
-(`frame_sky`, `pipeline_frames.fingerprint`), e il thread cambia al passo 40.11.
+Scrive `group`, nella catena sul thread di Behind; i moduli `mosaic*` leggono solo la scansione
+nuova (`frame_sky`, `pipeline_frames.fingerprint`).
 
 **Il legame si rivede solo dove qualcosa e' cambiato** (Marco, 29/11/2026). Il legame fra pannelli
 gia' scritti si guarda di nuovo, ma solo nel mosaico in cui un pannello e' sparito, ha smesso di

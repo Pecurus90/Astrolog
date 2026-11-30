@@ -1,7 +1,7 @@
 # La spina -- contratto
 
 La spina e' la catena che trasforma cartelle di FITS in un archivio interrogabile: **scan
--> normalize -> solve -> identify -> group** (e `measure`, che nel grafo della spina vecchia non
+-> normalize -> solve -> identify -> group** (e `measure`, che nel grafo della spina non
 ha lavoro: e' nato nella pipeline nuova, [`misure.md`](misure.md)). Non e' una linea ma un grafo: ogni
 stadio lavora su cio' che per lui manca (`frame_stages`), e la ripresa e' sempre "cio' che
 manca", mai "dal file N". Lo schema sta in `backend/astrolog/schema.sql`; il disegno nei
@@ -10,8 +10,8 @@ dominio sono state assorbite qui e tolte da `ereditato.md` man mano.
 
 Ogni stadio ha il suo contratto: [`scan`](spina-scan.md), [`normalize`](spina-normalize.md),
 [`solve`](spina-solve.md), [`identify`](spina-identify.md), [`group`](spina-group.md); `measure`
-in [`misure.md`](misure.md). Qui cio' che vale per tutta la catena: identita', grafo, worker,
-Da confermare.
+in [`misure.md`](misure.md). Qui cio' che vale per tutta la catena: identita', grafo, lavoro
+dell'utente, Da confermare.
 
 ## Cosa chiede l'utente
 
@@ -40,27 +40,34 @@ registrato ha i bordi a zero e un sensore puo' avere l'overscan, li' due frame d
 coincidere, al centro c'e' il rumore. Il pre-controllo incrementale e' (cartella, percorso
 relativo, dimensione, mtime al millisecondo).
 
-**La spina e' un grafo, e gli archi stanno nei dati.** `stages.DEPENDS` dice chi dipende da
+**La spina e' un grafo, e gli archi stanno nei dati.** `frame_stages` e' la coda della catena
+(`pending`/`done`/`skipped` per frame e stadio, `spine/stages.py`), scritta dalla pipeline
+(`pipeline/frame_row.py`) e dai trigger. `stages.DEPENDS` dice chi dipende da
 chi (group <- normalize, identify; identify <- solve, normalize; measure <- solve) e
 `invalidate(frame_ids, from_stage)` e' l'unica via per rimettere `pending` gli stadi a
 valle: ogni dichiarazione dell'utente la chiama. `running` non esiste nel DB: l'"in corso"
-vive nel worker, e un processo che muore non lascia righe appese.
+vive nel tabellone (`pipeline/board.py`), e un processo che muore non lascia righe appese.
 
 **Il dichiarato si aggancia a chiavi che sopravvivono**: per un frame la sua impronta, per un
 oggetto il nome pulito o la voce di catalogo, per una notte (sito, data). Mai a un numero
 di riga: un reset ricrea il rilevato e le dichiarazioni restano vere.
 
-**Un worker, un thread, unico scrittore.** Vive nel processo del backend (uno solo da
-impacchettare su tre bersagli); esegue gli stadi in sequenza; ASTAP gira come sottoprocesso
-(nella pipeline nuova piu' d'uno insieme: meta' dei core fisici, mai oltre un quarto della RAM, ADR 0033) e restituisce file nella cache, mai scritture nel DB. Stop cooperativo fra un frame e
-l'altro, a transazione chiusa: "fermare ferma, non trasforma". Un solo processo `uvicorn`,
-niente `workers`. Dal passo 40.4 la scansione dell'utente e' quella della pipeline nuova e gira
-sul thread di `Behind` (ADR 0030): lo stadio `scan` del worker la chiede (`pipeline/reading.py`) e
-ne gira gli eventi file per file; il giro di `Behind` in corso (solve, misure) cede fra due file o
-due frame, poi riprende cio' che manca. Il lucchetto e' uno, `busy(root_id)`
-(`test_a_second_scan_of_the_same_root_is_refused_and_loses_nothing`): una cartella che una
-scansione tiene rifiuta la seconda (`scan_running`), e una corsa del worker non ancora finita
-rifiuta il gesto (`worker_busy`), cosi' nessuno passa sopra frame che si stanno normalizzando.
+**Un thread solo lavora i frame: quello di `Behind`** (`pipeline/behind.py`, ADR 0030). Vive nel processo
+del backend (uno solo da impacchettare su tre bersagli); prima i lavori dell'utente, uno alla
+volta, poi il giro delle radici (scan, solve, measure, cielo, sqm) e, dopo il cielo del giro, la
+catena (`spine/chain.after_the_sky`). Il lavoro dell'utente -- la lettura delle cartelle chiesta
+da Scansiona o dalla cadenza (`pipeline/reading.py`), la catena normalize -> identify -> group
+dopo una risposta, Avvia/Riprendi o il catalogo caricato -- e' una lista di stadi col suo
+tabellone (`pipeline/board.py`: stati, un record per stadio, `on_finish`); quando arriva il giro
+in corso cede (ASTAP ucciso, radici rimesse in coda) e poi riprende cio' che manca; un giro che
+cade non blocca i lavori dell'utente. ASTAP gira come sottoprocesso (piu' d'uno insieme: meta'
+dei core fisici, mai oltre un quarto della RAM, ADR 0033) e restituisce file nella cache, mai
+scritture nel DB. Stop cooperativo fra un frame e l'altro, a transazione chiusa: "fermare ferma,
+non trasforma". Un solo processo `uvicorn`, niente `workers`. Il lucchetto della cartella e' uno,
+`busy(root_id)` (`test_a_second_scan_of_the_same_root_is_refused_and_loses_nothing`): una
+cartella che una scansione tiene rifiuta la seconda (`scan_running`), e un lavoro dell'utente non
+ancora finito rifiuta il gesto (`worker_busy`; il giro e il solve no), cosi' nessuno passa sopra
+frame che si stanno normalizzando.
 
 **Commit per frame.** Un'interruzione lascia un prefisso coerente, mai un DB a meta'.
 
@@ -69,7 +76,7 @@ rifiuta il gesto (`worker_busy`), cosi' nessuno passa sopra frame che si stanno 
 evento, l'esito e il verbo del pulsante (le ricevute in `GET /scans`) -- 1-3 s mentre gira, 60 s da fermo, zero a
 scheda nascosta: e' il ritmo che la pagina dovra' tenere. Vale per il desktop, per un'altra
 scheda e per il telefono allo stesso modo. La corsa (quali stadi, in che ordine) la compone
-la spina, e in un posto solo: `run.queue` prende gli stadi che servono, aggiunge quelli che
+la spina, e in un posto solo: `chain.queue` prende gli stadi che servono, aggiunge quelli che
 devono seguirli (`identify` si porta dietro `group`: un frame che cambia oggetto cambia sessione) e li mette nell'ordine
 della catena. Le rotte dicono **cosa** serve -- la scansione di una cartella, cio' che ha
 residuo quando si preme Avvia, cio' che una risposta in Da confermare ha toccato -- e mai in
@@ -144,7 +151,7 @@ si rispondono col numero, e un numero riciclato darebbe a una riga la risposta s
 quella di prima.
 
 **Il lavoro che aspetta si puo' far partire**: `POST /pipeline/run` avvia cio' che e' rimasto
-in coda. Senza, una risposta data mentre il worker era occupato aspetterebbe la prossima
+in coda. Senza, una risposta data mentre girava un altro lavoro aspetterebbe la prossima
 scansione.
 
 ## Cosa NON fa

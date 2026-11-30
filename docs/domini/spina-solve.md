@@ -1,8 +1,8 @@
 # La spina: `solve` -- contratto
 
 Il solve risolve ogni frame sul cielo con ASTAP: `pipeline/solve.py`, sul thread di `Behind`, e' l'unico
-che lancia ASTAP (passo 40.5; lo stadio `solve` del worker e' uscito). Lo stato di un frame e' la sua riga
-di `pipeline_solutions`; gli stadi vecchi leggono il cielo dalla vista `frame_sky`.
+che lancia ASTAP (ADR 0030). Lo stato di un frame e' la sua riga
+di `pipeline_solutions`; gli stadi della spina leggono il cielo dalla vista `frame_sky`.
 Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 
 ## Cosa chiede l'utente
@@ -18,11 +18,11 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 
 ## Le decisioni
 
-**Dopo il giro, gli stadi vecchi** (ADR 0030, la vecchia cede gli stadi): un cielo scritto rimette in
+**Dopo il giro, la catena** (ADR 0030): un cielo scritto rimette in
 coda normalize, identify e group del frame (trigger `asks_type_sky_*` dello schema), e alla fine del giro
 `spine/chain.after_the_sky` li fa girare sul thread di Behind, sotto il suo Stop, poi riscrive pixel dal
-cielo, campi dei setup e cartelle senza tipo. Se il worker dell'utente gira, li lascia al suo giro o al
-prossimo. identify aspetta finche' la pipeline ha detto qualcosa del cielo (`stages.SKY_TRIED`: una riga
+cielo, campi dei setup e cartelle senza tipo. Un lavoro dell'utente che arriva la ferma (il giro
+cede): cio' che resta in coda lo prende la catena di quel lavoro o il giro dopo. identify aspetta finche' la pipeline ha detto qualcosa del cielo (`stages.SKY_TRIED`: una riga
 qualunque, o nessun file da provare); un cielo arrivato dopo un timeout lo rimanda indietro.
 
 **ASTAP**: `astap_cli -f <file> -o <cartella nuova>/solve<n> -fov <campo> -z 0`, `-ra/-spd` e raggio
