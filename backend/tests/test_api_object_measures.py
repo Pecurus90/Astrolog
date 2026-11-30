@@ -4,9 +4,9 @@ as the groups (handoff/design/pagine/componenti/Riepilogo.dc.html 58, MisureFram
 import pytest
 from fastapi.testclient import TestClient
 
-from astrolog import night_measures
 from astrolog.api.app import create_app
 from astrolog.measure_list import MEASURES
+from astrolog.pipeline import night_measures
 from test_api_object_detail import _get as _detail
 from test_api_object_detail import _second_night
 from test_night_measures import _World

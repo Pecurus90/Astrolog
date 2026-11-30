@@ -24,7 +24,7 @@ from astrolog.pipeline import scan as pipeline_scan
 from astrolog.pipeline.board import Stage, WorkerBusyError
 from astrolog.pipeline.changes import open_receipt
 from astrolog.pipeline.receipts import COUNTS
-from astrolog.spine import run
+from astrolog.spine import chain
 from astrolog.spine.stages import mark_pending
 from conftest import add_folder, insert_frame, receipts, settle, wait_until, write_light
 
@@ -202,7 +202,7 @@ def test_the_end_of_the_run_is_not_a_number(db_path, tmp_path):
         # solo lo stadio della lettura: gli altri della catena hanno i loro numeri, e l'ultimo
         # evento della corsa sarebbe quello delle notti
         lettura = reading.direct(db_path)
-        nome, fabbrica = run.queue_folders(
+        nome, fabbrica = chain.queue_folders(
             db_path, corse, lambda c, f, r: reading.scan_events(c, f, r, lettura)
         )[0]
         assert nome == "scan"
@@ -313,7 +313,7 @@ def test_a_reading_that_falls_before_the_first_folder_still_answers(app):
     """Una corsa che cade prima di cominciare la prima cartella butta tutte le sue ricevute: lo
     stato risponde lo stesso, col guasto del worker, invece di cadere a ogni interrogazione."""
     client, _, _ = app
-    with mock.patch.object(run, "connect", side_effect=OSError("disco staccato")):
+    with mock.patch.object(chain, "connect", side_effect=OSError("disco staccato")):
         scan_all(client)
         client.app.state.board.join(10.0)
     r = client.get("/api/v1/pipeline/status")
@@ -328,7 +328,7 @@ def test_while_the_reading_is_being_settled_the_state_is_still_the_workers(app):
     finche' non ha finito lo stato e' quello del worker."""
     client, _, _ = app
     gate, dentro = threading.Event(), threading.Event()
-    vero = run._detach_waiting
+    vero = chain._detach_waiting
 
     def lento(conn):
         dentro.set()
@@ -336,7 +336,7 @@ def test_while_the_reading_is_being_settled_the_state_is_still_the_workers(app):
         vero(conn)
 
     try:
-        with mock.patch.object(run, "_detach_waiting", lento):
+        with mock.patch.object(chain, "_detach_waiting", lento):
             scan_all(client)
             assert dentro.wait(10.0)
             scan = status(client)["scan"]
@@ -474,17 +474,17 @@ def _stops_while_reading(client, folder_id):
 
 
 def _holding(stage):
-    """Sostituisce `stage` di `run` con uno che aspetta la porta: si guarda o si ferma la corsa
+    """Sostituisce `stage` di `chain` con uno che aspetta la porta: si guarda o si ferma la corsa
     mentre aspetta. Torna la sostituzione, la porta e l'elenco che dice se e' cominciato."""
     porta, visto = threading.Event(), []
-    vero = getattr(run, stage)
+    vero = getattr(chain, stage)
 
     def lenta(conn):
         visto.append(1)
         porta.wait(10.0)
         yield from vero(conn)
 
-    return mock.patch.object(run, stage, lenta), porta, visto
+    return mock.patch.object(chain, stage, lenta), porta, visto
 
 
 def _frames_per_folder(client):

@@ -4,9 +4,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from astrolog import night_measures
 from astrolog.api.app import create_app
 from astrolog.measure_list import MEASURES
+from astrolog.pipeline import night_measures
 from test_night_measures import _World
 
 T1 = "2026-10-12T21:00:00.000000+00:00"

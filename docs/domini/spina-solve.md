@@ -20,7 +20,7 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 
 **Dopo il giro, gli stadi vecchi** (ADR 0030, la vecchia cede gli stadi): un cielo scritto rimette in
 coda normalize, identify e group del frame (trigger `asks_type_sky_*` dello schema), e alla fine del giro
-`spine/run.after_the_sky` li fa girare sul thread di Behind, sotto il suo Stop, poi riscrive pixel dal
+`spine/chain.after_the_sky` li fa girare sul thread di Behind, sotto il suo Stop, poi riscrive pixel dal
 cielo, campi dei setup e cartelle senza tipo. Se il worker dell'utente gira, li lascia al suo giro o al
 prossimo. identify aspetta finche' la pipeline ha detto qualcosa del cielo (`stages.SKY_TRIED`: una riga
 qualunque, o nessun file da provare); un cielo arrivato dopo un timeout lo rimanda indietro.

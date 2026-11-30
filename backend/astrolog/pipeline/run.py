@@ -9,8 +9,9 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
-from .. import astap, night_measures
+from .. import astap
 from ..db.transaction import transaction
+from . import night_measures
 from .measure import measure_root
 from .scan import MIN_AGE_S, Watch, scan_root
 from .site_sky import rebuild

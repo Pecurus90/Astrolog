@@ -9,9 +9,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .. import night_measures
 from ..db.transaction import transaction
 from ..sqm_shots import SQM_SHOTS
+from . import night_measures
 from .pixels import Pixels, read_pixels
 from .scan import busy
 from .site_sky import rebuild

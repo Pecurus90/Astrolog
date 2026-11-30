@@ -16,7 +16,7 @@ from ..pipeline.board import TERMINAL_STATES, Snapshot, WorkerBusyError
 from ..pipeline.board import State as WorkerState
 from ..pipeline.receipts import last_gesture, run_outcomes
 from ..site_of import home_site
-from ..spine.run import ORDER, queue
+from ..spine.chain import ORDER, queue
 from ..spine.stages import StageName, count_pending, pending_by_stage
 from . import work
 from .deps import get_db

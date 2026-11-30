@@ -104,7 +104,7 @@ class SkipReason(StrEnum):
     STILL_WRITING = "still_writing"
 
 
-# The run's counts, as the worker's events carry them (`spine/run` sums them per gesture).
+# The run's counts, as the worker's events carry them (`spine/chain` sums them per gesture).
 COUNTS = ("found", "new", "unchanged", "duplicates", "missing", "skipped", "errors", "online_only")
 # What only the receipt writes; the scan's own columns (unchanged, gone, left_out) stay its own.
 TALLIES = ("found", "born", "same", "duplicates", "errors", "online_only")

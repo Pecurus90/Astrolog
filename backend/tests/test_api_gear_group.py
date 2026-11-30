@@ -6,10 +6,10 @@ from unittest import mock
 import pytest
 from fastapi.testclient import TestClient
 
-from astrolog import night_measures
 from astrolog.api import work
 from astrolog.api.app import create_app
 from astrolog.clock import now_iso
+from astrolog.pipeline import night_measures
 from test_api_gear_delete import filtro_nella_pagina
 from test_api_gear_write import archivio, correggi, crea, pezzo, scegli  # noqa: F401
 from test_night_measures import _World

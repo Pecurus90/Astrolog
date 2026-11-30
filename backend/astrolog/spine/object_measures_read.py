@@ -4,7 +4,7 @@ groups, and its frames one by one. Nothing computed here."""
 import sqlite3
 from typing import Any
 
-from ..night_measures import JOINS
+from ..pipeline.night_measures import JOINS
 from . import counts, filters_used
 from .night_measures_read import SERIES, SERIES_ORDER, SERIES_WHERE, filters, frame, sets
 from .object_detail import frames_of

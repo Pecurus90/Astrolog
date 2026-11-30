@@ -8,7 +8,7 @@ from types import EllipsisType
 
 import pytest
 
-from astrolog import night_measures
+from astrolog.pipeline import night_measures
 from conftest import LATER, insert_frame
 
 KEY = "hfd_px"

@@ -17,9 +17,9 @@ import threading
 from astrolog.fits.frame_type import FrameType
 from astrolog.spine import declarations as decl
 from astrolog.spine import typeless, typeless_answer
+from astrolog.spine.chain import after_the_sky
 from astrolog.spine.declarations import TypeAnswer
 from astrolog.spine.normalize import normalize_frames
-from astrolog.spine.run import after_the_sky
 from astrolog.spine.stages import FOLDER_SAYS, WAITING_STAGES, mark_pending, waiting_sql
 from conftest import (
     add_folder,

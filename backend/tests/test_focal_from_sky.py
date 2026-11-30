@@ -11,8 +11,7 @@ import threading
 
 from astrolog.api import instrument_answer
 from astrolog.db.connect import connect
-from astrolog.spine import gear, gear_create
-from astrolog.spine import run as run_mod
+from astrolog.spine import chain, gear, gear_create
 from astrolog.spine.normalize import normalize_frames
 from astrolog.spine.stages import StageName
 from astrolog.units import focal_from_scale
@@ -97,7 +96,7 @@ def test_the_frames_the_sky_sends_back_are_redone_in_the_same_run(db_path, tmp_p
     scan(conn, _archivio(tmp_path, FOCALLEN=700.0, XPIXSZ=PIXEL))
     list(normalize_frames(conn))
     _cielo(conn, 560.0, card_pixel=PIXEL)
-    run_mod.after_the_sky(conn, threading.Event())
+    chain.after_the_sky(conn, threading.Event())
     assert (_da_rifare(conn), _focali(conn)) == (0, [560] * 3)
 
 
@@ -165,7 +164,7 @@ def test_merged_into_a_camera_with_another_pixel_the_frames_measure_with_it(db_p
     gear.declare_instrument(conn, tenuta, {"pixel_size_um": 3.9})
     assert instrument_answer.merge(conn, grafia, tenuta, now)
     conn.commit()
-    for _, factory in run_mod.queue(db_path, [StageName.NORMALIZE]):  # come `api/gear_write`
+    for _, factory in chain.queue(db_path, [StageName.NORMALIZE]):  # come `api/gear_write`
         list(factory())
     assert _focali(conn) == [560] * 3
 

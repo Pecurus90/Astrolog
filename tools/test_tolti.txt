@@ -1013,3 +1013,8 @@ test_a_psf_signal_weight_under_half_the_median_is_clouds - passo 40.7: la regola
 test_half_the_median_exactly_is_not_clouds - passo 40.7: la regola delle nuvole si chiama segnale basso (Marco 29/11); rinominato test_half_the_median_exactly_is_not_low_signal
 test_more_stars_than_usual_is_never_clouds - passo 40.7: la regola delle nuvole si chiama segnale basso (Marco 29/11); rinominato test_more_stars_than_usual_is_never_low_signal
 test_the_objects_listing_counts_the_poses_from_the_index_alone - passo 40.8: l'elenco non conta piu' i frame dall'indice, legge object_frames dei trigger; lo prova test_the_listing_and_its_proofs_do_not_walk_the_frames
+test_a_frame_on_one_side_is_named_with_its_file_and_kind - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
+test_a_column_that_differs_is_counted_and_ids_are_not_a_difference - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
+test_a_column_on_one_side_only_is_listed_once - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
+test_a_reference_reads_as_the_name_it_points_at - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
+test_notes_leave_the_header_and_pairs_read_as_a_dict - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine

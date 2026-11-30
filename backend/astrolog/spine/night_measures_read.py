@@ -8,7 +8,7 @@ from typing import Any
 
 from ..clock import local_iso
 from ..measure_list import MEASURES, Entry
-from ..night_measures import JOINS, NEVER, VALUES
+from ..pipeline.night_measures import JOINS, NEVER, VALUES
 from ..units import bortle_of
 from ..vocab.filters import Passband
 from . import filters_used

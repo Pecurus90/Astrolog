@@ -5,9 +5,9 @@ import threading
 
 from astrolog.pipeline import solve as pipeline_solve
 from astrolog.spine import stages, typeless, typeless_answer
+from astrolog.spine.chain import ORDER, after_the_sky
 from astrolog.spine.declarations import TypeAnswer
 from astrolog.spine.normalize import normalize_frames
-from astrolog.spine.run import ORDER, after_the_sky
 from astrolog.spine.stages import StageName
 from conftest import add_folder, db, frame_by_file, one, sky_solved, sky_tried, write_light
 from porta import Upto, fill

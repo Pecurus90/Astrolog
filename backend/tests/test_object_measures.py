@@ -3,7 +3,7 @@ outside mosaics or a mosaic, per production or all of them, per night and filter
 
 import pytest
 
-from astrolog import night_measures
+from astrolog.pipeline import night_measures
 from conftest import LATER
 from test_night_measures import KEY, _World
 

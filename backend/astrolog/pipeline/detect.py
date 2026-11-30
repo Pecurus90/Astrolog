@@ -1,5 +1,5 @@
 """Stars as Image Analysis finds them (plans 25.15, 26.48, misure.md): from its public docs, probed
-black-box on its outputs, never on PCL sources. Pure: pixels in, positions out. software-ok"""
+black-box on its outputs, never on PCL sources. Pure: pixels in, star centroids out. software-ok"""
 
 from dataclasses import dataclass
 from typing import cast

@@ -9,7 +9,7 @@ from starlette.datastructures import State
 
 from ..events import Factory
 from ..pipeline.board import Snapshot, Stage, WorkerBusyError
-from ..spine.run import queue
+from ..spine.chain import queue
 from ..spine.stages import StageName
 
 log = logging.getLogger(__name__)

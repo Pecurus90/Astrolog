@@ -27,7 +27,7 @@ from ..pipeline.receipts import (
 )
 from ..solver import solver_path
 from ..spine import backup, home_nights, night_moons
-from ..spine.run import ORDER, Reading, ScanWork, after_the_sky, queue, queue_folders
+from ..spine.chain import ORDER, Reading, ScanWork, after_the_sky, queue, queue_folders
 from .deps import get_db
 from .models import FolderSkipped, ScanAllStarted, ScanStarted
 from .paths import root_readable

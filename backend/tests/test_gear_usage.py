@@ -23,10 +23,10 @@ from astrolog.spine import (
     typeless_answer,
     typeless_folders,
 )
+from astrolog.spine.chain import after_the_sky
 from astrolog.spine.declarations import TypeAnswer
 from astrolog.spine.group import group_frames
 from astrolog.spine.identify import identify_frames
-from astrolog.spine.run import after_the_sky
 from conftest import add_folder, by_name, db, gear, run_normalize, sky_solved
 from test_typeless import _frame
 

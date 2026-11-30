@@ -288,9 +288,9 @@ def test_review_apply_refuses_while_the_worker_is_busy(client, tmp_path):
     lo dice, invece di lasciare l'archivio a meta'."""
     gate = threading.Event()
     seen = []
-    import astrolog.spine.run as run_mod
+    from astrolog.spine import chain
 
-    real = run_mod.normalize_frames
+    real = chain.normalize_frames
 
     def slow(conn):
         seen.append(1)
@@ -300,7 +300,7 @@ def test_review_apply_refuses_while_the_worker_is_busy(client, tmp_path):
     altra = tmp_path / "altra"
     write_light(altra / "a.fits", obj="M 99")
     fid = client.post("/api/v1/folders", json={"root_path": str(altra)}).json()["id"]
-    with mock.patch.object(run_mod, "normalize_frames", slow):
+    with mock.patch.object(chain, "normalize_frames", slow):
         client.post(f"/api/v1/folders/{fid}/scan")
         assert wait_until(lambda: seen != [])
         r = client.post("/api/v1/review/apply", json={})

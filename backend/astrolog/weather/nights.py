@@ -86,7 +86,7 @@ def sky(
     latitude: float, longitude: float, night_list: Sequence[Night], *, shares: bool = True
 ) -> dict[datetime, HourSky]:
     """Every hour's band and shares in a single ephemeris call. Without `shares` the band stands
-    for the whole hour: twelve times fewer Sun positions, for whoever reads only the band."""
+    for the whole hour: twelve times fewer Sun lookups, for whoever reads only the band."""
     instants = [t for _, pairs in night_list for _, t in pairs]
     bands = sun.sky_at(instants, latitude, longitude)
     if not shares:

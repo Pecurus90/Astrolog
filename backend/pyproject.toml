@@ -169,7 +169,7 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Gli stadi non si conoscono fra loro: a metterli in fila e' spine.run"
+name = "Gli stadi non si conoscono fra loro: a metterli in fila e' spine.chain"
 type = "independence"
 # measure e' nato nella pipeline nuova (pipeline/measure.py), non qui.
 modules = ["astrolog.spine.normalize", "astrolog.spine.identify", "astrolog.spine.group"]
@@ -347,6 +347,8 @@ forbidden_modules = ["astrolog.pipeline"]
 # Decima: ricevute e storia delle scansioni sono di pipeline_scans (passo 40.11, C0); le rotte
 # le leggono. Undicesima: il lavoro dell'utente gira sul thread di Behind col suo tabellone
 # (pipeline/board.py, passo 40.11): le rotte lo avviano e lo mostrano.
+# Dodicesima: le misure delle notti le riscrive la pipeline (pipeline/night_measures.py, passo
+# 40.11); la spina le legge e group le fa riscrivere.
 ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.api.app -> astrolog.pipeline.board",
                   "astrolog.api.pipeline -> astrolog.pipeline.board",
@@ -358,7 +360,7 @@ ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.api.scan -> astrolog.pipeline.receipts",
                   "astrolog.api.pipeline -> astrolog.pipeline.receipts",
                   "astrolog.api.scan_history -> astrolog.pipeline.scan_history",
-                  "astrolog.spine.run -> astrolog.pipeline.receipts",
+                  "astrolog.spine.chain -> astrolog.pipeline.receipts",
                   "astrolog.api.camera_bias -> astrolog.pipeline.sqm_measure",
                   "astrolog.api.folders -> astrolog.pipeline.roots",
                   "astrolog.api.folders -> astrolog.pipeline.recognise",
@@ -368,6 +370,9 @@ ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.spine.rewrite -> astrolog.pipeline.rewrite",
                   "astrolog.spine.identify -> astrolog.pipeline.low_objects",
                   "astrolog.spine.group -> astrolog.pipeline.frame_judgments",
+                  "astrolog.spine.group -> astrolog.pipeline.night_measures",
+                  "astrolog.spine.object_measures_read -> astrolog.pipeline.night_measures",
+                  "astrolog.spine.night_measures_read -> astrolog.pipeline.night_measures",
                   "astrolog.vocab.software -> astrolog.pipeline.software",
                   "astrolog.weather.history -> astrolog.pipeline.setup_gusts"]
 

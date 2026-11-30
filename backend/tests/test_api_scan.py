@@ -492,16 +492,16 @@ def test_the_folder_stays_locked_until_the_whole_run_ends(app):
     client, fid, _ = app
     gate = threading.Event()
     seen = []
-    import astrolog.spine.run as run_mod
+    from astrolog.spine import chain
 
-    real = run_mod.normalize_frames
+    real = chain.normalize_frames
 
     def slow(conn):
         seen.append(1)
         gate.wait(10.0)
         yield from real(conn)
 
-    with mock.patch.object(run_mod, "normalize_frames", slow):
+    with mock.patch.object(chain, "normalize_frames", slow):
         assert client.post(f"/api/v1/folders/{fid}/scan").status_code == 202
         assert wait_until(lambda: seen != [])
         r = client.post(f"/api/v1/folders/{fid}/scan")

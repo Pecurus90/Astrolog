@@ -258,13 +258,6 @@ Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T
 | _REFUSALS | `frozenset({400, 401, 403})` | C RFC 9110 15.5.1-15.5.4 |
 | _LIMIT | `429` | C RFC 6585 4 |
 
-### night_measures.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| TREND | `24` | D tavola v76, MisureFrame:226 |
-| TREND_MIN | `4` | D tavola v76, MisureFrame:226 |
-
 ### optics_limits.py
 
 | simbolo | valore | fonte |
@@ -411,6 +404,13 @@ Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T
 |---|---|---|
 | LAYERS | `8` | C ImageWeighting par. 2.3: models at the scale of 256 pixels; software-ok |
 | SN_HALF_NORMAL | `2.054326` | C ImageWeighting eq. 15, 20: 1 / 0.4867777; software-ok |
+
+### pipeline/night_measures.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| TREND | `24` | D tavola v76, MisureFrame:226 |
+| TREND_MIN | `4` | D tavola v76, MisureFrame:226 |
 
 ### pipeline/noise.py
 

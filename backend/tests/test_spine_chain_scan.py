@@ -1,11 +1,11 @@
-"""La lettura nella catena degli stadi (`spine/run.py`): una cartella o tante in uno stadio solo,
+"""La lettura nella catena degli stadi (`spine/chain.py`): una cartella o tante in uno stadio solo,
 una ricevuta sola alla fine coi conti sommati e il primo guasto, e chi ascolta quando una cartella
 comincia. La lettura vera la da' l'app; qui una finta, che dice cosa si aspetta."""
 
 import pytest
 
 from astrolog.pipeline.receipts import COUNTS
-from astrolog.spine import run
+from astrolog.spine import chain
 from astrolog.spine.stages import StageName
 from conftest import insert_frame
 
@@ -42,7 +42,7 @@ def test_many_folders_end_in_one_receipt_with_the_sums_and_the_first_fault(db_pa
             "errors_detail": [{"file": "b.fits", "reason": "header_unreadable"}]},
     }  # fmt: skip
     cominciate = []
-    passi = run.queue_folders(
+    passi = chain.queue_folders(
         db_path, [(1, 11), (2, 12), (3, 13)], _lettura(esiti),
         on_folder=lambda f, r: cominciate.append((f, r)),
     )  # fmt: skip
@@ -59,7 +59,7 @@ def test_a_folder_whose_reading_never_begins_is_not_heard(db_path):
     """Una cartella la cui lettura non comincia nemmeno non si annuncia, e la corsa va avanti."""
     cominciate = []
     esiti = {2: {"status": "ok", "reason": None}}
-    passi = run.queue_folders(
+    passi = chain.queue_folders(
         db_path, [(1, 11), (2, 12)], _lettura(esiti),
         on_folder=lambda f, r: cominciate.append((f, r)),
     )  # fmt: skip
@@ -69,7 +69,7 @@ def test_a_folder_whose_reading_never_begins_is_not_heard(db_path):
 
 def test_no_folder_to_read_is_the_callers_mistake(db_path):
     with pytest.raises(ValueError, match="^nessuna cartella da leggere$"):
-        run.queue_folders(db_path, [], _lettura({}))
+        chain.queue_folders(db_path, [], _lettura({}))
 
 
 @pytest.mark.parametrize(
@@ -79,9 +79,9 @@ def test_no_folder_to_read_is_the_callers_mistake(db_path):
 def test_one_folder_asks_for_everything_its_reading_needs(db_path, folder_id, run_id, con_lettura):
     """Lo stadio della lettura vuole la cartella, la ricevuta e il lavoro: senza uno dei tre si
     rompe qui, non dopo nel thread del worker in silenzio."""
-    lettura = run.Reading(_lettura({})) if con_lettura else None
+    lettura = chain.Reading(_lettura({})) if con_lettura else None
     with pytest.raises(ValueError, match="^scan vuole folder_id, run_id e il lavoro"):
-        run.queue(db_path, [StageName.SCAN], folder_id=folder_id, run_id=run_id, scan=lettura)
+        chain.queue(db_path, [StageName.SCAN], folder_id=folder_id, run_id=run_id, scan=lettura)
 
 
 def test_after_the_sky_a_stage_with_nothing_to_do_does_not_stop_the_next(conn, monkeypatch):
@@ -102,10 +102,10 @@ def test_after_the_sky_a_stage_with_nothing_to_do_does_not_stop_the_next(conn, m
 
         return lavoro
 
-    monkeypatch.setattr(run, "_AFTER_THE_SKY", (
+    monkeypatch.setattr(chain, "_AFTER_THE_SKY", (
         (StageName.NORMALIZE, stadio("normalize")), (StageName.IDENTIFY, stadio("identify")),
     ))  # fmt: skip
-    run.after_the_sky(conn, threading.Event())
+    chain.after_the_sky(conn, threading.Event())
     assert girati == ["identify"]
 
 
@@ -113,7 +113,7 @@ def test_one_folder_is_heard_when_its_reading_begins(db_path):
     """Una cartella sola: chi ascolta sente quando la lettura comincia."""
     cominciate = []
     esiti = {1: {"status": "ok", "reason": None}}
-    lettura = run.Reading(_lettura(esiti), lambda f, r: cominciate.append((f, r)))
-    passi = run.queue(db_path, [StageName.SCAN], folder_id=1, run_id=11, scan=lettura)
+    lettura = chain.Reading(_lettura(esiti), lambda f, r: cominciate.append((f, r)))
+    passi = chain.queue(db_path, [StageName.SCAN], folder_id=1, run_id=11, scan=lettura)
     assert _scansione(passi)[-1]["done"] is True
     assert cominciate == [(1, 11)]

@@ -7,12 +7,12 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 
-from .db.replace_table import replace_rows
-from .db.transaction import transaction
-from .levels import sampling_class, tilt_level
-from .measure_list import MEASURES, Silent, Table
-from .measure_read import sqm_silent
-from .units import quantile
+from ..db.replace_table import replace_rows
+from ..db.transaction import transaction
+from ..levels import sampling_class, tilt_level
+from ..measure_list import MEASURES, Silent, Table
+from ..measure_read import sqm_silent
+from ..units import quantile
 
 TREND = 24  # points of the line under each tile [D tavola v76, MisureFrame:226]
 TREND_MIN = 4  # fewer values draw no line [D tavola v76, MisureFrame:226]

@@ -11,9 +11,8 @@ from astrolog.clock import NIGHT_SQL, night_date
 from astrolog.pipeline import receipts
 from astrolog.pipeline.changes import open_receipt
 from astrolog.pipeline.reading import scan_once
-from astrolog.spine import run as run_mod
-from astrolog.spine import stages
-from astrolog.spine.run import ORDER, queue
+from astrolog.spine import chain, stages
+from astrolog.spine.chain import ORDER, queue
 from astrolog.spine.stages import StageName
 from conftest import add_folder, insert_frame, settle, sky_tried, write_light
 
@@ -53,7 +52,7 @@ def test_the_queue_is_in_the_order_of_the_chain_whoever_asks(tmp_path):
     ordine. Prima erano tre posti a deciderlo -- questo file, il pulsante Avvia e l'Applica di
     Da confermare -- e i tre non dicevano la stessa cosa."""
     db = str(tmp_path / "x.db")
-    cartella = {"folder_id": 1, "run_id": 1, "scan": run_mod.Reading(lambda *_: iter(()))}
+    cartella = {"folder_id": 1, "run_id": 1, "scan": chain.Reading(lambda *_: iter(()))}
     chiesti = [StageName.GROUP, StageName.SCAN, StageName.NORMALIZE]  # in disordine apposta
     # `normalize` si porta dietro il nome e le notti (lo dice il grafo), e il tutto esce comunque
     # nell'ordine della catena, non in quello in cui e' stato chiesto
@@ -101,9 +100,9 @@ def test_every_stage_closes_its_own_connection(tmp_path, monkeypatch):
         def close(self):
             chiuse.append(1)
 
-    monkeypatch.setattr(run_mod, "connect", lambda *a, **k: FintaConnessione())
-    monkeypatch.setattr(run_mod, "group_frames", lambda conn: iter([{"n": 1}, {"n": 2}]))
-    ((_, fabbrica),) = run_mod.queue(str(tmp_path / "x.db"), [StageName.GROUP])
+    monkeypatch.setattr(chain, "connect", lambda *a, **k: FintaConnessione())
+    monkeypatch.setattr(chain, "group_frames", lambda conn: iter([{"n": 1}, {"n": 2}]))
+    ((_, fabbrica),) = chain.queue(str(tmp_path / "x.db"), [StageName.GROUP])
 
     list(fabbrica())  # corsa intera
     assert chiuse == [1]

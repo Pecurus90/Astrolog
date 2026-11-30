@@ -9,8 +9,8 @@ basta. Rischio dichiarato: un riduttore che la focale dell'header non conta spos
 import threading
 
 from astrolog.spine import camera_sky, stages, typeless, typeless_answer, typeless_folders
+from astrolog.spine.chain import after_the_sky
 from astrolog.spine.declarations import TypeAnswer
-from astrolog.spine.run import after_the_sky
 from astrolog.units import ARCSEC_PER_RAD_PER_1000
 from conftest import add_folder, by_name, correct, db, gear, run_normalize, sky_solved
 from test_typeless import _frame
