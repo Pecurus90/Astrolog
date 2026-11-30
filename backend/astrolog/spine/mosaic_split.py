@@ -25,6 +25,10 @@ _KEY_PANEL = """
 SELECT f.panel_id FROM mosaics m JOIN pipeline_frames s ON s.fingerprint = m.key
 JOIN frames f ON f.id = s.id WHERE m.id = ?
 """
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_NEW_MOSAIC = "INSERT INTO mosaics(key, ra_deg, dec_deg, proposed) VALUES(?, 0, 0, '') RETURNING id"
+_MOVE_PANEL = "UPDATE panels SET mosaic_id = ? WHERE id = ?"
+_HELD = "SELECT 1 FROM mosaics WHERE key = ?"
 
 
 def split(conn: sqlite3.Connection, mosaic_id: int, origin: Mapping[int, int | None]) -> list[int]:
@@ -44,11 +48,8 @@ def split(conn: sqlite3.Connection, mosaic_id: int, origin: Mapping[int, int | N
         if part is keeper:
             continue
         ids = sorted(part)
-        (new_id,) = conn.execute(
-            "INSERT INTO mosaics(key, ra_deg, dec_deg, proposed) VALUES(?, 0, 0, '') RETURNING id",
-            (_fresh_key(conn, ids),),
-        ).fetchone()
-        conn.executemany("UPDATE panels SET mosaic_id = ? WHERE id = ?", [(new_id, i) for i in ids])
+        (new_id,) = conn.execute(_NEW_MOSAIC, (_fresh_key(conn, ids),)).fetchone()
+        conn.executemany(_MOVE_PANEL, [(new_id, i) for i in ids])
         new.append(new_id)
     return new
 
@@ -104,7 +105,7 @@ def _fresh_key(conn: sqlite3.Connection, panel_ids: list[int]) -> str:
 
 
 def _taken(conn: sqlite3.Connection, key: str) -> bool:
-    held = conn.execute("SELECT 1 FROM mosaics WHERE key = ?", (key,)).fetchone()
+    held = conn.execute(_HELD, (key,)).fetchone()
     return held is not None or (
         decl.declared(conn, decl.EntityType.MOSAIC, key, decl.MOSAIC_FIELD) is not None
     )

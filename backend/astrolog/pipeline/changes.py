@@ -88,6 +88,8 @@ _OPEN = (
     " changed, reread, unchanged, gone, skipped, unknown_keys, unknown_more, finished)"
     " VALUES (?, ?, ?, ?, 0, 0, 0, 0, 0, 0, '{}', '{}', 0, 0)"
 )
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_OWN_GESTURE = "UPDATE pipeline_scans SET gesture = id WHERE id = ?"
 
 
 def open_receipt(
@@ -98,7 +100,7 @@ def open_receipt(
     with transaction(conn):
         receipt = inserted_id(conn.execute(_OPEN, (root_id, gesture, now, None)))
         if gesture is None:
-            conn.execute("UPDATE pipeline_scans SET gesture = id WHERE id = ?", (receipt,))
+            conn.execute(_OWN_GESTURE, (receipt,))
     return receipt
 
 

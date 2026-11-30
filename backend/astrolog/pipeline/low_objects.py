@@ -18,6 +18,8 @@ JOIN catalog_entries AS e ON e.slug = o.catalog_slug
 WHERE f.image_type = 'light' AND f.copy_of IS NULL AND s.altitude_deg IS NOT NULL
 """
 _EXTENDED = frozenset((Family.GALAXY, Family.NEBULA, Family.CLUSTER))
+# module level: mutmut upper-cases SQL names in functions, and SQLite ignores case
+_TABLE, _COLUMNS = "pipeline_low_objects", ("frame_id", "low", "star")
 
 
 def rebuild(conn: sqlite3.Connection) -> None:
@@ -30,4 +32,4 @@ def rebuild(conn: sqlite3.Connection) -> None:
                 continue
             star = family == Family.STAR
             rows.append((frame_id, int(bool(low_object(altitude, star=star))), int(star)))
-        replace_rows(conn, "pipeline_low_objects", ("frame_id", "low", "star"), rows)
+        replace_rows(conn, _TABLE, _COLUMNS, rows)

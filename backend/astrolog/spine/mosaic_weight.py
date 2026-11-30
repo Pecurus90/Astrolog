@@ -19,6 +19,9 @@ GROUP BY p.id
 """
 _BY_MOSAIC = _WORK.format(where="p.mosaic_id")
 _BY_PANEL = _WORK.format(where="p.id")
+# module level: mutmut upper-cases SQL and row keys in functions, and SQLite ignores case
+_ID, _MOSAIC_ID, _COUNTS = "id", "mosaic_id", "counts_in_mosaic"
+_SET_COUNTS = "UPDATE panels SET counts_in_mosaic = ? WHERE id = ?"
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,7 +53,7 @@ def of_mosaics(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> dict[int,
 def _by_mosaic(rows: Iterable[sqlite3.Row]) -> dict[int, dict[int, Work]]:
     by_mosaic: dict[int, dict[int, Work]] = {}
     for r in rows:
-        by_mosaic.setdefault(r["mosaic_id"], {})[r["id"]] = _work(r)
+        by_mosaic.setdefault(r[_MOSAIC_ID], {})[r[_ID]] = _work(r)
     return by_mosaic
 
 
@@ -81,7 +84,7 @@ def weigh(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> Flips:
     """Writes each panel's verdict within its mosaic, and says which ones changed."""
     flips = Flips()
     rows = _rows(conn, _BY_MOSAIC, mosaic_ids)
-    before = {r["id"]: r["counts_in_mosaic"] for r in rows}
+    before = {r[_ID]: r[_COUNTS] for r in rows}
     for mosaic_id, works in _by_mosaic(rows).items():
         counts = counting(works)
         for panel_id in works:
@@ -91,10 +94,7 @@ def weigh(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> Flips:
             elif before[panel_id] and not now:
                 flips.down.add(panel_id)
                 flips.down_mosaics.add(mosaic_id)
-        conn.executemany(
-            "UPDATE panels SET counts_in_mosaic = ? WHERE id = ?",
-            [(int(pid in counts), pid) for pid in works],
-        )
+        conn.executemany(_SET_COUNTS, [(int(pid in counts), pid) for pid in works])
     return flips
 
 

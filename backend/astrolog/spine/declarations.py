@@ -114,9 +114,14 @@ def filters_changed(conn: sqlite3.Connection, now: str | None = None) -> None:
     filter_words.refresh(conn, now or now_iso())
 
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_FORGET_FILTER = "DELETE FROM header_aliases WHERE kind = 'filter' AND target_key = ?"
+_RENAME = "UPDATE header_aliases SET target_key = ? WHERE kind = ? AND target_key = ?"
+
+
 def forget_filter(conn: sqlite3.Connection, name: str, now: str | None = None) -> None:
     """The answers naming a filter that goes: its spellings are questions again."""
-    conn.execute("DELETE FROM header_aliases WHERE kind = 'filter' AND target_key = ?", (name,))
+    conn.execute(_FORGET_FILTER, (name,))
     filters_changed(conn, now)
 
 
@@ -344,9 +349,6 @@ def rename(
     """Unlike `learn`, the rules leading to the old name follow: a rule points at a name, and one
     left behind points at nobody. Rename and merge are the same gesture here."""
     learn(conn, kind, old_name, new_name, now)
-    conn.execute(
-        "UPDATE header_aliases SET target_key = ? WHERE kind = ? AND target_key = ?",
-        (new_name, kind, old_name),
-    )
+    conn.execute(_RENAME, (new_name, kind, old_name))
     if kind == "filter":
         filters_changed(conn, now)

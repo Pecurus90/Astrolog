@@ -89,6 +89,8 @@ _FOR_THE_OBJECT: tuple[_Rule, ...] = (
     (Judgment.SNR_LOW_OBJECT, lambda s: s.psf_snr, under_low_bound),
     (Judgment.HFD_HIGH_OBJECT, lambda s: s.hfd_px, over_high_bound),
 )
+# module level: mutmut upper-cases SQL names in functions, and SQLite ignores case
+_TABLE, _COLUMNS = "pipeline_frame_judgments", ("frame_id", "judgment")
 
 
 def rebuild(conn: sqlite3.Connection) -> None:
@@ -99,7 +101,7 @@ def rebuild(conn: sqlite3.Connection) -> None:
         nightly = [s for s in shots if s.night_id is not None]
         rows |= _judged(_by(nightly, lambda s: s.group(s.night_id)), _IN_THE_NIGHT)
         rows |= _judged(_by(shots, lambda s: s.group(None)), _FOR_THE_OBJECT)
-        replace_rows(conn, "pipeline_frame_judgments", ("frame_id", "judgment"), sorted(rows))
+        replace_rows(conn, _TABLE, _COLUMNS, sorted(rows))
 
 
 def _by(shots: Iterable[_Shot], key: Callable[[_Shot], _Group]) -> dict[_Group, list[_Shot]]:

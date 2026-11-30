@@ -63,6 +63,11 @@ SELECT DISTINCT f.unnamed_key AS key, d.value FROM frames f JOIN pipeline_frames
   JOIN declarations d ON d.entity_type = ? AND d.entity_key = s.fingerprint AND d.field = ?
 WHERE f.unnamed_key IS NOT NULL AND {_ASKED}
 """  # noqa: S608 - constant fragment of this file
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_FINGERPRINTS_OF_GROUP = (
+    "SELECT s.fingerprint FROM frames f JOIN pipeline_frames s ON s.id = f.id"  # noqa: S608
+    f" WHERE f.unnamed_key = ? AND {_ASKED}"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,14 +169,10 @@ def declare(  # noqa: PLR0913
     slug, name = object_answer.resolved(conn, slug, name)
     value = TargetKind.NONE if not_an_object else object_answer.target_value(slug, name)
     # every frame `answer` reads, missing ones too: a stale one would leave two answers
-    rows = conn.execute(
-        "SELECT s.fingerprint FROM frames f JOIN pipeline_frames s ON s.id = f.id"  # noqa: S608
-        f" WHERE f.unnamed_key = ? AND {_ASKED}",
-        (key,),
-    ).fetchall()
-    for r in rows:
+    fingerprints = [r[0] for r in conn.execute(_FINGERPRINTS_OF_GROUP, (key,))]
+    for fingerprint in fingerprints:
         decl.write_declaration(
-            conn, decl.EntityType.FRAME, r["fingerprint"], decl.FRAME_OBJECT, value, now
+            conn, decl.EntityType.FRAME, fingerprint, decl.FRAME_OBJECT, value, now
         )
 
 

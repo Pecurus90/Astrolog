@@ -8,12 +8,20 @@ from ..db import idlist
 from ..db.inserted import inserted_id
 from ..site_of import Site
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_FRAME = "SELECT id, date_obs, object_id, rig_id, site_lat, site_lon FROM frames WHERE id = ?"
+_RECUT = "UPDATE nights SET cut_tz = ? WHERE id = ?"
+_DROP_EMPTY_NIGHTS = (
+    "DELETE FROM nights"
+    " WHERE (site_source != 'declared' OR (cut_tz IS NOT NULL AND cut_tz IS NOT"
+    " (SELECT s.timezone FROM sites s WHERE s.id = nights.site_id)))"
+    " AND id NOT IN (SELECT night_id FROM sessions)"
+    " AND id NOT IN (SELECT night_id FROM frames WHERE night_id IS NOT NULL)"
+)
+
 
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
-    return conn.execute(
-        "SELECT id, date_obs, object_id, rig_id, site_lat, site_lon FROM frames WHERE id = ?",
-        (frame_id,),
-    ).fetchone()
+    return conn.execute(_FRAME, (frame_id,)).fetchone()
 
 
 def night(conn: sqlite3.Connection, site_id: int, night_date: str) -> sqlite3.Row | None:
@@ -36,7 +44,7 @@ def create_night(
 
 
 def recut(conn: sqlite3.Connection, night_id: int, cut_tz: str | None) -> None:
-    conn.execute("UPDATE nights SET cut_tz = ? WHERE id = ?", (cut_tz, night_id))
+    conn.execute(_RECUT, (cut_tz, night_id))
 
 
 def session(
@@ -92,10 +100,4 @@ def drop_empty_sessions(conn: sqlite3.Connection) -> int:
 def drop_empty_nights(conn: sqlite3.Connection) -> int:
     """A night the user declared stays while empty, its frames may wait for another stage; unless
     cut with a zone its site no longer has: that cut is wrong, the answer lives in declarations."""
-    return conn.execute(
-        "DELETE FROM nights"
-        " WHERE (site_source != 'declared' OR (cut_tz IS NOT NULL AND cut_tz IS NOT"
-        " (SELECT s.timezone FROM sites s WHERE s.id = nights.site_id)))"
-        " AND id NOT IN (SELECT night_id FROM sessions)"
-        " AND id NOT IN (SELECT night_id FROM frames WHERE night_id IS NOT NULL)"
-    ).rowcount
+    return conn.execute(_DROP_EMPTY_NIGHTS).rowcount

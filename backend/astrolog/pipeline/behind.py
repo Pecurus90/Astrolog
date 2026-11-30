@@ -211,6 +211,14 @@ class Behind:
             log.warning("pipeline nuova: cio' che segue i siti non riscritto", exc_info=True)
 
 
+# module level: mutmut changes the case of text in functions, and a log line is read by nobody
+_BIASES_FALLEN = "bias delle grafie nuove non dati"
+_SUGGESTIONS_FALLEN = "regole fra frame non riscritte"
+_JUDGMENTS_FALLEN = "giudizi di gruppo non riscritti"
+_LOW_FALLEN = "oggetti bassi non riscritti"
+_GUSTS_FALLEN = "raffiche dei setup non riscritte"
+
+
 def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
     """On the setups and cameras the stages after the sky just wrote; each apart, one fallen does
     not stop the others."""
@@ -223,11 +231,11 @@ def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
     )
 
     works: tuple[tuple[Callable[[], object], str], ...] = (
-        (lambda: sqm_measure.inherit_biases(conn, now), "bias delle grafie nuove non dati"),
-        (lambda: frame_suggestions.rebuild(conn), "regole fra frame non riscritte"),
-        (lambda: frame_judgments.rebuild(conn), "giudizi di gruppo non riscritti"),
-        (lambda: low_objects.rebuild(conn), "oggetti bassi non riscritti"),
-        (lambda: setup_gusts.rebuild(conn), "raffiche dei setup non riscritte"),
+        (lambda: sqm_measure.inherit_biases(conn, now), _BIASES_FALLEN),
+        (lambda: frame_suggestions.rebuild(conn), _SUGGESTIONS_FALLEN),
+        (lambda: frame_judgments.rebuild(conn), _JUDGMENTS_FALLEN),
+        (lambda: low_objects.rebuild(conn), _LOW_FALLEN),
+        (lambda: setup_gusts.rebuild(conn), _GUSTS_FALLEN),
     )
     for work, fallen in works:
         try:

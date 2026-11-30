@@ -21,6 +21,8 @@ from .stages import StageName, StageStatus, ready, set_status
 log = logging.getLogger(__name__)
 
 COUNTS = ("linked", "nights", "sessions", "waiting", "swept", "errors")
+# module level: mutmut changes the case of text in functions, and a log line is read by nobody
+_MOON_FALLEN = "notti: la Luna delle notti non scritta"
 
 
 class GroupReason(StrEnum):
@@ -58,7 +60,7 @@ def group_frames(conn: sqlite3.Connection) -> Iterator[Event]:
             try:  # the Moon of the nights just made: if it falls, only the Moon waits
                 night_moons.refresh(conn)
             except Exception:
-                log.exception("notti: la Luna delle notti non scritta")
+                log.exception(_MOON_FALLEN)
 
     with watched(StageName.GROUP, counts, at_end):
         frame_ids = ready(conn, StageName.GROUP)

@@ -6,6 +6,7 @@ import sqlite3
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from enum import StrEnum
+from typing import NamedTuple
 
 from ..catalog import CatalogEntry, NamedEntry, lookup
 from ..catalog.load import loaded_version
@@ -105,14 +106,28 @@ def linked_out(conn: sqlite3.Connection) -> dict[int, int]:
     return dict(conn.execute(_LINKED_OUT).fetchall())
 
 
-def _card_frames(conn: sqlite3.Connection, key: str) -> list[sqlite3.Row]:
+# module level: mutmut upper-cases SQL and row keys in functions, and SQLite ignores case
+_CARD_FRAMES = (
+    "SELECT f.id, s.fingerprint, f.object_raw, f.empty_cone FROM frames f"
+    " JOIN pipeline_frames s ON s.id = f.id"
+    " WHERE (f.found_key = ? AND f.object_id IS NULL) OR f.object_id = ?"
+)
+_SET_FOUND_KEY = "UPDATE frames SET found_key = ? WHERE id = ?"
+
+
+class _CardFrame(NamedTuple):
+    """A row of `_CARD_FRAMES`, in its column order."""
+
+    id: int
+    fingerprint: str
+    object_raw: str | None
+    empty_cone: int | None
+
+
+def _card_frames(conn: sqlite3.Connection, key: str) -> list[_CardFrame]:
     """Every frame of the card, copies too: those on the object and those put out under its key."""
-    return conn.execute(
-        "SELECT f.id, s.fingerprint, f.object_raw, f.empty_cone FROM frames f"
-        " JOIN pipeline_frames s ON s.id = f.id"
-        " WHERE (f.found_key = ? AND f.object_id IS NULL) OR f.object_id = ?",
-        (key, (objects.by_key(conn, key) or {}).get("id")),
-    ).fetchall()
+    found = (objects.by_key(conn, key) or {}).get("id")
+    return [_CardFrame._make(r) for r in conn.execute(_CARD_FRAMES, (key, found))]
 
 
 def declare_not_an_object(conn: sqlite3.Connection, key: str, now: str | None = None) -> list[int]:
@@ -122,11 +137,9 @@ def declare_not_an_object(conn: sqlite3.Connection, key: str, now: str | None = 
     if not rows:
         raise LookupError(f"oggetto {key}")
     for r in rows:
-        write_declaration(
-            conn, EntityType.FRAME, r["fingerprint"], FRAME_OBJECT, TargetKind.NONE, now
-        )
-        conn.execute("UPDATE frames SET found_key = ? WHERE id = ?", (key, r["id"]))
-    frames = [r["id"] for r in rows]
+        write_declaration(conn, EntityType.FRAME, r.fingerprint, FRAME_OBJECT, TargetKind.NONE, now)
+        conn.execute(_SET_FOUND_KEY, (key, r.id))
+    frames = [r.id for r in rows]
     invalidate(conn, frames, StageName.IDENTIFY)
     return frames
 
@@ -153,13 +166,13 @@ def declare_found(
     # Without name and sky only the frame's own word can bring it back: the target, not silence.
     target = target_value(*resolved(conn, slug, name))
     for r in rows:
-        if not said_not_an_object(conn, r["fingerprint"]):
+        if not said_not_an_object(conn, r.fingerprint):
             continue
-        if not clean_object_name(r["object_raw"]) and r["empty_cone"] in (None, 1):
-            write_declaration(conn, EntityType.FRAME, r["fingerprint"], FRAME_OBJECT, target, now)
+        if not clean_object_name(r.object_raw) and r.empty_cone in (None, 1):
+            write_declaration(conn, EntityType.FRAME, r.fingerprint, FRAME_OBJECT, target, now)
         else:
-            forget(conn, EntityType.FRAME, r["fingerprint"], FRAME_OBJECT)
-    frames = [r["id"] for r in rows]
+            forget(conn, EntityType.FRAME, r.fingerprint, FRAME_OBJECT)
+    frames = [r.id for r in rows]
     invalidate(conn, frames, StageName.IDENTIFY)
     return frames
 

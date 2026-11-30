@@ -8,6 +8,9 @@ from typing import Any
 
 from . import rewrite
 
+# module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
+_ID, _COPY_OF = "id", "copy_of"
+
 
 def _shot(row: sqlite3.Row) -> tuple[Any, Any, Any]:
     return row["date_obs"], row["instrument_raw"], row["exposure_s"]
@@ -22,7 +25,7 @@ def decide(
     copy_of: dict[int, int | None] = dict.fromkeys(frame_ids)
     redo: list[int] = []
     for _, brood in groupby(rows, key=_shot):
-        seen = [(r["id"], rewrite.originality(r), r["copy_of"]) for r in brood]
+        seen = [(r[_ID], rewrite.originality(r), r[_COPY_OF]) for r in brood]
         best = min(rank for _, rank, _ in seen)
         leader = min(i for i, rank, _ in seen if rank == best)
         for i, rank, was in seen:

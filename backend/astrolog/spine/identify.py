@@ -32,6 +32,10 @@ log = logging.getLogger(__name__)
 
 COUNTS = ("linked", "new_objects", "review", "waiting", "name_taken", "swept", "errors")
 CANDIDATES_LIMIT = 6  # [P docs/domini/spina-identify.md]
+# module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
+_OBJECT_RAW, _FINGERPRINT, _FOUND_KEY = "object_raw", "fingerprint", "found_key"
+# and a log line's text and keys, read by nobody
+_NO_SLUG, _TO = "identify: la parola dell'utente punta a uno slug che non c'e'", "a"
 
 
 def candidates(
@@ -104,7 +108,7 @@ def _sweep(conn: sqlite3.Connection) -> int:
 def _one_frame(conn: sqlite3.Connection, frame_id: int, counts: dict[str, int]) -> None:
     """The frame's outcome in one transaction: what is done stays done even on a later failure."""
     frame = store.frame(conn, frame_id)
-    raw = clean_object_name(frame["object_raw"])
+    raw = clean_object_name(frame[_OBJECT_RAW])
     sky = store.wcs(conn, frame_id)
     # The whole list, not the page's cap: the header's designation may rank below it.
     cands = candidates(conn, sky, limit=None)
@@ -124,10 +128,10 @@ def _one_frame(conn: sqlite3.Connection, frame_id: int, counts: dict[str, int]) 
     decision = _as_the_user_said(conn, decision, named)
     # The user's "not an object" beats name and sky, a group's (no `found_key`) only without
     # candidates. What was found is the card's key; a frame finding nothing keeps the card's.
-    put_out = object_answer.said_not_an_object(conn, frame["fingerprint"]) and bool(
-        frame["found_key"] or not cands
+    put_out = object_answer.said_not_an_object(conn, frame[_FINGERPRINT]) and bool(
+        frame[_FOUND_KEY] or not cands
     )
-    found_key = (decision.slug or decision.name or frame["found_key"]) if put_out else None
+    found_key = (decision.slug or decision.name or frame[_FOUND_KEY]) if put_out else None
 
     now = now_iso()
     with transaction(conn):
@@ -196,9 +200,7 @@ def _towards(
     catalog = kind == TargetKind.CATALOG
     entry = lookup.by_slug(conn, value) if catalog else object_answer.catalog_entry(conn, value)
     if catalog and entry is None:
-        log.warning(
-            "identify: la parola dell'utente punta a uno slug che non c'e'", extra={"a": value}
-        )
+        log.warning(_NO_SLUG, extra={_TO: value})
         return decision
     if entry is not None:
         return replace(_users(decision), slug=entry.slug, name=None)

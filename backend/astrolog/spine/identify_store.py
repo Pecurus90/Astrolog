@@ -6,14 +6,16 @@ from typing import Any
 from ..db import idlist
 from ..db.inserted import inserted_id
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_FRAME = (
+    "SELECT f.id, f.object_raw, s.fingerprint, f.found_key FROM frames f"
+    " JOIN pipeline_frames s ON s.id = f.id WHERE f.id = ?"
+)
+
 
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
     """The header's own object name, and the fingerprint the user's word on the frame hangs on."""
-    return conn.execute(
-        "SELECT f.id, f.object_raw, s.fingerprint, f.found_key FROM frames f"
-        " JOIN pipeline_frames s ON s.id = f.id WHERE f.id = ?",
-        (frame_id,),
-    ).fetchone()
+    return conn.execute(_FRAME, (frame_id,)).fetchone()
 
 
 def wcs(conn: sqlite3.Connection, frame_id: int) -> dict[str, Any]:

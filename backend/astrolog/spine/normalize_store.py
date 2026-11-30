@@ -173,12 +173,16 @@ class Normalized:
     on_frame: Mapping[str, int | None]
 
 
+# module level: mutmut upper-cases SQL in functions; the kinds are ours, never user values
+_SET_NORMALIZED = (
+    "UPDATE frames SET filter_id = ?, rig_id = ?, software = ?,"  # noqa: S608
+    f" copy_of = ?{''.join(f', {k}_id = ?' for k in counts.CARRIED)} WHERE id = ?"
+)
+
+
 def set_normalized(conn: sqlite3.Connection, frame_id: int, row: Normalized) -> None:
-    columns = "".join(f", {k}_id = ?" for k in counts.CARRIED)
-    # kinds are ours, never user values
     conn.execute(
-        "UPDATE frames SET filter_id = ?, rig_id = ?, software = ?,"  # noqa: S608
-        f" copy_of = ?{columns} WHERE id = ?",
+        _SET_NORMALIZED,
         (
             row.filter_id,
             row.rig_id,

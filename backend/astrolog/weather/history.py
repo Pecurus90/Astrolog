@@ -32,6 +32,8 @@ VARIABLES = {k: v for k, v in openmeteo.VARIABLES.items() if "hPa" not in k and 
 
 # The real call, named in this module so tests replace it here.
 _fetch = net.fetch
+# module level: mutmut changes the case of text in functions, and a log line is read by nobody
+_GUSTS_FALLEN = "meteo: raffiche dei setup non riscritte"
 
 _MISSING = f"""
 SELECT n.site_id, n.night_date, s.latitude, s.longitude, s.timezone
@@ -142,7 +144,7 @@ def step(
         try:
             setup_gusts.rebuild(conn)
         except Exception:  # the history is written: the round did not fall
-            log.warning("meteo: raffiche dei setup non riscritte", exc_info=True)
+            log.warning(_GUSTS_FALLEN, exc_info=True)
     return outcome
 
 

@@ -42,6 +42,14 @@ Colours = dict[str, str | None]
 # a frame put on a rig reads its camera's pixel: its focal can move it once more [P ADR 0016]
 _ROUNDS = 2
 
+# module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
+_ID, _BAYER, _FILTER_RAW, _FOCAL = "id", "bayer_pattern", "filter_raw", "focal_mm"
+_COPY_OF, _SOFTWARE_RAW = "copy_of", "software_raw"
+_WAS = ("filter_id", "rig_id", "software", _COPY_OF)
+# and a log line's text and keys, read by nobody
+_FILTER_GONE = "normalize: la risposta dice un filtro sparito"
+_FILTER, _FRAME_ID = "filter", "frame_id"
+
 
 def normalize_frames(conn: sqlite3.Connection) -> Iterator[Event]:
     counts: dict[str, int] = dict.fromkeys(COUNTS, 0)
@@ -112,16 +120,16 @@ def _before_the_round(conn: sqlite3.Connection) -> tuple[list[int], _Round]:
         frame = store.frame(conn, i)
         cameras[i] = _camera_of(conn, frame, nights, answers)
         camera = cameras[i].camera
-        focals.setdefault(camera, []).append(frame["focal_mm"])
-        if camera and copy_of.get(i, frame["copy_of"]) is None:
-            voting.append((camera, frame["bayer_pattern"] is not None))
+        focals.setdefault(camera, []).append(frame[_FOCAL])
+        if camera and copy_of.get(i, frame[_COPY_OF]) is None:
+            voting.append((camera, frame[_BAYER] is not None))
     colours = camera_specs.ahead(conn, frame_ids, voting)
     # frames without a matrix of a camera that changed colour: only their filter changes
     for i in ready(conn, StageName.NORMALIZE):
         if i not in cameras:
             frame = store.frame(conn, i)
             cameras[i] = _camera_of(conn, frame, nights, answers)
-            focals.setdefault(cameras[i].camera, []).append(frame["focal_mm"])
+            focals.setdefault(cameras[i].camera, []).append(frame[_FOCAL])
             frame_ids.append(i)
     # each camera's groups over the whole archive, so 559, 560 and 561 give one rig in any order of
     # reading; a frame whose group moved joins the round, and its focal is already counted
@@ -175,25 +183,21 @@ def _one_frame(
     writing = Writing(counts, now, context.buckets)
     with transaction(conn):
         # software first: it says how `TELESCOP` is read, before any optics is built on it
-        software = normalize_software(frame["software_raw"])
+        software = normalize_software(frame[_SOFTWARE_RAW])
         filter_id, filter_known = _filter_for(conn, frame, writing, given, context.colours)
         rig_id = rig_for_frame(conn, frame, writing, given, software)
         carried = carried_by_frame(conn, frame, rig_id, software, counts, now)
-        copy_of = context.copy_of.get(frame_id, frame["copy_of"])
+        copy_of = context.copy_of.get(frame_id, frame[_COPY_OF])
         counts["copies"] += 1 if copy_of is not None else 0
-        was = (frame["filter_id"], frame["rig_id"], frame["software"], frame["copy_of"])
+        was = tuple(frame[k] for k in _WAS)
         if (filter_id, rig_id, software, copy_of) != was:
             # these change the answers downstream: always through here, never a hand UPDATE
-            invalidate(conn, [frame["id"]], StageName.NORMALIZE, now=now)
+            invalidate(conn, [frame[_ID]], StageName.NORMALIZE, now=now)
         written = store.Normalized(filter_id, rig_id, software, copy_of, carried)
-        store.set_normalized(conn, frame["id"], written)
-        set_status(conn, frame["id"], StageName.NORMALIZE, StageStatus.DONE, now=now)
+        store.set_normalized(conn, frame[_ID], written)
+        set_status(conn, frame[_ID], StageName.NORMALIZE, StageStatus.DONE, now=now)
         counts["normalized"] += 1
         return not filter_known or rig_id is None
-
-
-# module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
-_BAYER, _FILTER_RAW = "bayer_pattern", "filter_raw"
 
 
 def _filter_for(
@@ -230,10 +234,7 @@ def _answered_filter(
 ) -> tuple[int | None, bool]:
     filter_id = filter_id_by_name(conn, name)
     if filter_id is None:
-        log.warning(
-            "normalize: la risposta dice un filtro sparito",
-            extra={"filter": name, "frame_id": frame["id"]},
-        )
+        log.warning(_FILTER_GONE, extra={_FILTER: name, _FRAME_ID: frame[_ID]})
         return None, False
     return filter_id, True
 

@@ -121,6 +121,8 @@ _NEVER_READ = (
     " AND prev.status = 'ok' AND prev.gesture IS NOT :g) LIMIT 1"
 )
 _FOLDER_PATH = "SELECT path FROM pipeline_roots WHERE id = ?"
+# module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
+_STATUS, _ENDED_AT = "status", "ended_at"
 
 
 def is_first_scan(conn: sqlite3.Connection, gesture: int | None) -> bool:
@@ -148,7 +150,7 @@ def scan_progress(state: State, conn: sqlite3.Connection) -> ScanProgress | None
     rec = state.worker.stage_record(StageName.SCAN)
     # receipts of folders never started are discarded at the end of the run
     rows = run_outcomes(conn, state.gesture)
-    closed = bool(rows) and all(r["ended_at"] is not None for r in rows)
+    closed = bool(rows) and all(r[_ENDED_AT] is not None for r in rows)
     # the last receipt closes before the stage ends (the detach is still running)
     finished = closed and (rec is None or rec.state in TERMINAL_STATES)
     last = rec.last_event if rec is not None else None
@@ -230,7 +232,7 @@ def _reading_cut_short(conn: sqlite3.Connection, state: State) -> bool:
     if state.last_scan is None or state.worker.snapshot().state != WorkerState.STOPPED:
         return False
     rows = run_outcomes(conn, state.gesture)
-    return not rows or any(r["status"] == "stopped" or r["ended_at"] is None for r in rows)
+    return not rows or any(r[_STATUS] == "stopped" or r[_ENDED_AT] is None for r in rows)
 
 
 @router.post("/pipeline/stop", response_model=WorkerOut)

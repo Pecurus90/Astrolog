@@ -6,6 +6,8 @@ import math
 from .header_keys import HeaderLike, as_float, first
 
 ROTATION_KEYS = ("CROTA2", "CROTA1")
+# module level: mutmut changes the case of keys in a function, and a FITS header ignores case
+_CD_KEYS = ("CD1_1", "CD1_2", "CD2_1", "CD2_2")
 
 
 def solved(header: HeaderLike) -> bool:
@@ -16,7 +18,7 @@ def solved(header: HeaderLike) -> bool:
         return True
     if header.get("WCSAXES") is not None:
         return True
-    return any(header.get(k) is not None for k in ("CD1_1", "CD1_2", "CD2_1", "CD2_2"))
+    return any(header.get(k) is not None for k in _CD_KEYS)
 
 
 def wcs_scale(header: HeaderLike) -> float | None:
@@ -34,7 +36,7 @@ def wcs_scale(header: HeaderLike) -> float | None:
 def wcs_rotation_deg(header: HeaderLike) -> float | None:
     """CROTA2 convention in [0, 360). A matrix without `CD1_2` reads 0 (WCS Paper I); with `CD1_2`
     and `CD2_2` both zero it is degenerate and the angle stays unknown."""
-    cells = {k: as_float(header.get(k)) for k in ("CD1_1", "CD1_2", "CD2_1", "CD2_2")}
+    cells = {k: as_float(header.get(k)) for k in _CD_KEYS}
     if any(v is not None for v in cells.values()):
         cd12, cd22 = cells["CD1_2"] or 0.0, cells["CD2_2"] or 0.0
         if cd12 or cd22:

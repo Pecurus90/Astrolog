@@ -88,15 +88,14 @@ def answer(
     return requeued
 
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_CAMERA_FRAMES = "SELECT f.id FROM frames f JOIN rigs r ON r.id = f.rig_id WHERE r.camera_id = ?"
+_NO_PIXEL = " AND pixel_size_um IS NULL"
+
+
 def focal_again(conn: sqlite3.Connection, camera_id: int, now: str) -> list[int]:
     """The frames without `XPIXSZ` measure their focal with the card's pixel (Issue #62)."""
-    frames = [
-        r[0]
-        for r in conn.execute(
-            "SELECT f.id FROM frames f JOIN rigs r ON r.id = f.rig_id WHERE r.camera_id = ?",
-            (camera_id,),
-        )
-    ]
+    frames = [r[0] for r in conn.execute(_CAMERA_FRAMES, (camera_id,))]
     return _without_pixel(conn, frames, now)
 
 
@@ -107,8 +106,7 @@ def _without_pixel(conn: sqlite3.Connection, frames: Collection[int], now: str) 
         bare = [
             r[0]
             for r in conn.execute(
-                f"SELECT id FROM frames WHERE id IN {listed}"  # noqa: S608
-                " AND pixel_size_um IS NULL"
+                f"SELECT id FROM frames WHERE id IN {listed}{_NO_PIXEL}"  # noqa: S608
             )
         ]
     invalidate(conn, bare, StageName.NORMALIZE, now=now)
