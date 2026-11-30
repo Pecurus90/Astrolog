@@ -93,6 +93,73 @@ def test_a_rule_pointing_at_a_name_goes_to_its_catalog_entry(db_path):
     assert (obj["identity_method"], obj["identity_confidence"]) == ("user", "user")
 
 
+def _foto(conn, chiave, sha="a"):
+    conn.execute(
+        "INSERT INTO production_previews (owner_kind, owner_key, optics, camera, sha256,"
+        " updated_at) VALUES ('object', ?, 'RedCat', 'ASI', ?, 'x')",
+        (chiave, sha * 64),
+    )
+
+
+def _chiavi_delle_foto(conn):
+    return sorted(r[0] for r in conn.execute("SELECT owner_key FROM production_previews"))
+
+
+def test_a_photo_put_without_the_catalog_follows_the_object_to_its_slug(db_path):
+    """#112: la foto messa su "M 31" senza catalogo va su `m-31` quando il catalogo arriva."""
+    conn = connect(db_path)
+    frame = posa(conn, obj="M 31", cielo=M31, hash_="a")
+    corri(conn)
+    _foto(conn, "M 31")
+    _arriva_il_catalogo(conn, [frame])
+    assert oggetto_di(conn, frame)["catalog_slug"] == "m-31"
+    assert _chiavi_delle_foto(conn) == ["m-31"]
+
+
+def test_a_photo_on_a_card_answered_with_its_own_name_follows_it_too(db_path):
+    """Rispondere a "M 31" con "M 31" non sposta niente: la foto segue lo slug come senza
+    risposta (revisore di #112)."""
+    conn = connect(db_path)
+    frame = posa(conn, obj="M 31", cielo=M31, hash_="a")
+    corri(conn)
+    _foto(conn, "M 31")
+    risposta.declare_object(conn, "M 31", name="M 31")
+    corri(conn)
+    _arriva_il_catalogo(conn, [frame])
+    assert oggetto_di(conn, frame)["catalog_slug"] == "m-31"
+    assert _chiavi_delle_foto(conn) == ["m-31"]
+
+
+def test_a_photo_stays_on_the_name_another_object_still_carries(db_path):
+    """Due pose "Andromeda": una il cielo la porta su m-31, l'altra senza cielo resta la card
+    "Andromeda". La foto e' ancora di quella card: non si sposta."""
+    conn = connect(db_path)
+    senza = posa(conn, obj="Andromeda", hash_="a")
+    col_cielo = posa(conn, obj="Andromeda", cielo=M31, hash_="b")
+    corri(conn)
+    _foto(conn, "Andromeda")
+    _arriva_il_catalogo(conn, [senza, col_cielo])
+    assert oggetto_di(conn, col_cielo)["catalog_slug"] == "m-31"
+    assert oggetto_di(conn, senza)["catalog_slug"] is None
+    assert _chiavi_delle_foto(conn) == ["Andromeda"]
+
+
+def test_a_photo_left_by_a_merge_does_not_come_back_when_the_kept_one_goes(db_path):
+    """Unione "Pippo" in "Pluto": resta la foto di Pluto, quella di Pippo no. Tolta la foto di
+    Pluto, quella scartata non deve ricomparire al giro dopo (revisore di #112)."""
+    conn = connect(db_path)
+    frames = [posa(conn, obj="Pippo", hash_="a"), posa(conn, obj="Pluto", hash_="b")]
+    corri(conn)
+    _foto(conn, "Pippo", "a")
+    _foto(conn, "Pluto", "b")
+    risposta.declare_object(conn, "Pippo", name="Pluto")
+    corri(conn)
+    conn.execute("DELETE FROM production_previews WHERE owner_key = 'Pluto'")
+    invalidate(conn, frames, StageName.IDENTIFY)
+    corri(conn)
+    assert _chiavi_delle_foto(conn) == ["Pippo"]
+
+
 def test_the_correction_under_the_slug_beats_the_one_under_the_old_name(db_path):
     conn = connect(db_path)
     frame = posa(conn, obj="M 31", cielo=M31, hash_="a")

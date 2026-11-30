@@ -15,7 +15,7 @@ from ..db.transaction import transaction
 from ..pipeline import low_objects
 from ..vocab.header_value import normalize_header_value
 from ..vocab.object_label import clean_object_name
-from . import archive_criteria, gear_usage, object_answer, object_candidates, unnamed
+from . import archive_criteria, gear_usage, object_answer, object_candidates, previews, unnamed
 from . import declarations as decl
 from . import identify_decide as rule
 from . import identify_geometry as geometry
@@ -93,6 +93,8 @@ def _at_round_end(conn: sqlite3.Connection) -> None:
     gear_usage.write(conn)
     with transaction(conn):  # a writer between its reads would leave stale counts fresh
         archive_criteria.write(conn)
+    with transaction(conn):
+        previews.follow_names(conn, object_answer.CORRECTION, object_answer.NAME)
     object_candidates.write(conn)
     low_objects.rebuild(conn)  # an object moved: its kind, its threshold
 

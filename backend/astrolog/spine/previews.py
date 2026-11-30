@@ -264,6 +264,32 @@ def follow_object(conn: sqlite3.Connection, old_key: str, new_key: str) -> None:
     )
 
 
+def follow_names(conn: sqlite3.Connection, corrected: str, same_name: str) -> None:
+    """A photo whose key no object holds any more goes to the object carrying that name now: the
+    catalog arrived and `M 31` became `m-31` (#112). Where the target has one, it stays."""
+    # a key corrected elsewhere is follow_object's: its leftover lost a merge; onto itself, ours
+    # the stable key of `objects.stable_key`: the slug, or the primary name without one
+    conn.execute(
+        """
+        UPDATE OR IGNORE production_previews SET owner_key = (
+            SELECT COALESCE(o.catalog_slug, p.name) FROM object_names n
+            JOIN objects o ON o.id = n.object_id
+            LEFT JOIN object_names p ON p.object_id = o.id AND p.is_primary = 1
+            WHERE n.name = production_previews.owner_key)
+        WHERE owner_kind = 'object'
+          AND owner_key IN (SELECT name FROM object_names)
+          AND owner_key NOT IN (SELECT entity_key FROM declarations
+                                WHERE entity_type = 'object' AND field = ?
+                                  AND value <> ? || entity_key)
+          AND owner_key NOT IN (
+            SELECT catalog_slug FROM objects WHERE catalog_slug IS NOT NULL
+            UNION SELECT n.name FROM object_names n JOIN objects o ON o.id = n.object_id
+                  WHERE n.is_primary = 1 AND o.catalog_slug IS NULL)
+        """,
+        (corrected, same_name),
+    )
+
+
 _COLUMNS = ("owner_kind", "owner_key", "optics", "camera", "sha256", "updated_at")
 
 
