@@ -85,7 +85,7 @@ export function useGestiFile(dove: (id: number) => string, nome: (id: number) =>
       const ancora = ko.map((x) => x.frame_id)
       setMessaggio({
         segno: "!",
-        titolo: t(`selection.partial.${az}` as Chiave, {
+        titolo: t(`selection.partial.title.${az}` as Chiave, {
           fatti: numero(out.done.length),
           n: numero(ids.length),
         }),

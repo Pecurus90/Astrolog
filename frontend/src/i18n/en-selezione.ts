@@ -341,9 +341,9 @@ export const enSelezione = {
   "selection.done.deleted.mixed":
     "{cestino} in the trash, {sempre} deleted forever (disk without a trash).",
   "selection.done.deleted.trash": "They are in the computer's trash.",
-  "selection.partial.moved": "Moved {fatti} of {n} frames",
-  "selection.partial.returned": "Brought back {fatti} of {n} frames",
-  "selection.partial.deleted": "Deleted {fatti} of {n} frames",
+  "selection.partial.title.moved": "Moved {fatti} of {n} frames",
+  "selection.partial.title.returned": "Brought back {fatti} of {n} frames",
+  "selection.partial.title.deleted": "Deleted {fatti} of {n} frames",
   "selection.partial.moved.one": "1 not moved.",
   "selection.partial.moved.many": "{n} not moved.",
   "selection.partial.returned.one": "1 not brought back.",

@@ -92,7 +92,7 @@ function Calendario({
     )
   }
   const tot = vista.nights.length
-  const sub = t(vista.chosen.length === 1 ? "selection.calendar.one" : "selection.calendar.some", {
+  const sub = t(tot === 1 ? "selection.calendar.one" : "selection.calendar.some", {
     n: numero(vista.chosen.length),
     tot: numero(tot),
   })

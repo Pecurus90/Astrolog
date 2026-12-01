@@ -341,9 +341,9 @@ export const itSelezione = {
   "selection.done.deleted.mixed":
     "{cestino} nel cestino, {sempre} cancellati per sempre (disco senza cestino).",
   "selection.done.deleted.trash": "Sono nel cestino del computer.",
-  "selection.partial.moved": "Spostati {fatti} di {n} frame",
-  "selection.partial.returned": "Riportati indietro {fatti} di {n} frame",
-  "selection.partial.deleted": "Eliminati {fatti} di {n} frame",
+  "selection.partial.title.moved": "Spostati {fatti} di {n} frame",
+  "selection.partial.title.returned": "Riportati indietro {fatti} di {n} frame",
+  "selection.partial.title.deleted": "Eliminati {fatti} di {n} frame",
   "selection.partial.moved.one": "1 non spostato.",
   "selection.partial.moved.many": "{n} non spostati.",
   "selection.partial.returned.one": "1 non riportato indietro.",
