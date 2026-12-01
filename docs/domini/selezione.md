@@ -23,8 +23,8 @@ regole e verdetti; C3 file; C4 pagina; C5 anteprima). Le tabelle nominate qui na
 |---|---|
 | Scrivo una formula con le misure e le statistiche del gruppo; se e' sbagliata mi dice cosa manca, con le parole della tavola | `test_selection_formula.py` |
 | Scelgo da un progetto in corso o dalle notti, e vedo i frame gruppo per gruppo sul grafico «Frame per frame» | -- (C4) |
-| Accendo soglie dalla mediana o a valore per setup e filtro; vedo quanti frame scarterebbero prima di applicarle | -- (C2) |
-| Scarto o tengo un frame a mano, e la mia scelta vince sulle soglie e resta dopo ogni scansione | -- (C2) |
+| Accendo soglie dalla mediana o a valore per setup e filtro; vedo quanti frame scarterebbero prima di applicarle | `test_a_frame_past_median_plus_qn_is_to_discard_with_its_bound`, `test_a_draft_is_written_beside_the_applied_state`, `test_at_limit_is_on_the_good_side_within_one_qn_and_keeps`, `test_eccentricity_is_against_the_setup_over_every_object`, `test_the_altitude_row_reads_the_objects_low_mark`; rotte e pagina -- (C2, C4) |
+| Scarto o tengo un frame a mano, e la mia scelta vince sulle soglie e resta dopo ogni scansione | `test_the_hand_wins_over_the_rules_and_follows_the_fingerprint`; il gesto dalla pagina -- (C2) |
 | Sposto i frame da scartare in «scartate» con lo stesso percorso, e li riporto indietro | -- (C3) |
 | Elimino dal disco i frame in «scartate»: nel cestino se c'e', e se non c'e' l'app me lo dice prima | -- (C3) |
 | Le ore di Notti, Archivio, Oggetti contano solo i frame tenuti | -- (C3) |
@@ -94,8 +94,7 @@ Grammatica chiusa della tavola (`formula()` di `Selezione dei frame.dc.html`, v6
   dove la tavola sommava `true + 1`; `FWHM_`, `FWHM__min`, `FWHM_min_max` sono «Dopo «FWHM_» va…»,
   dove la tavola ne prendeva i primi due pezzi; `×` e `÷` attaccati a una parola la chiudono
   (`FWHM×2`), dove la tavola li leggeva dentro la misura; oltre 50 parentesi o meno uno dentro
-  l'altro: errore nuovo `too_deep`, testo da concordare col porting (proposta «Troppe parentesi
-  una dentro l'altra.»).
+  l'altro: errore nuovo `too_deep`, «Troppe parentesi una dentro l'altra.».
 
 ### Lo stato del frame
 

@@ -217,11 +217,13 @@ _SUGGESTIONS_FALLEN = "regole fra frame non riscritte"
 _JUDGMENTS_FALLEN = "giudizi di gruppo non riscritti"
 _LOW_FALLEN = "oggetti bassi non riscritti"
 _GUSTS_FALLEN = "raffiche dei setup non riscritte"
+_SELECTION_FALLEN = "selezione dei frame non riscritta"
 
 
 def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
     """On the setups and cameras the stages after the sky just wrote; each apart, one fallen does
     not stop the others."""
+    from ..selection import rewrite as selection_rewrite
     from . import (  # not at app start
         frame_judgments,
         frame_suggestions,
@@ -235,6 +237,7 @@ def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
         (lambda: frame_suggestions.rebuild(conn), _SUGGESTIONS_FALLEN),
         (lambda: frame_judgments.rebuild(conn), _JUDGMENTS_FALLEN),
         (lambda: low_objects.rebuild(conn), _LOW_FALLEN),
+        (lambda: selection_rewrite.rewrite(conn), _SELECTION_FALLEN),  # after the low marks
         (lambda: setup_gusts.rebuild(conn), _GUSTS_FALLEN),
     )
     for work, fallen in works:

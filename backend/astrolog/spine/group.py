@@ -12,6 +12,7 @@ from ..clock import night_date, now_iso
 from ..db.transaction import transaction
 from ..events import Event, receipt
 from ..pipeline import frame_judgments, night_measures
+from ..selection import rewrite as selection_rewrite
 from ..site_of import Site, Sites, known_sites, site_at
 from . import archive_criteria, gear_usage, mosaic, night_moons, undated
 from . import group_store as store
@@ -57,6 +58,7 @@ def group_frames(conn: sqlite3.Connection) -> Iterator[Event]:
                 archive_criteria.write(conn)
             night_measures.rebuild(conn)
             frame_judgments.rebuild(conn)  # a frame changed night: its night's judgments
+            selection_rewrite.rewrite(conn)  # and its group in the selection
             try:  # the Moon of the nights just made: if it falls, only the Moon waits
                 night_moons.refresh(conn)
             except Exception:

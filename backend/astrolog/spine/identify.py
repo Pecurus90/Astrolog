@@ -14,6 +14,7 @@ from ..clock import now_iso
 from ..db.transaction import transaction
 from ..events import Event, receipt
 from ..pipeline import low_objects
+from ..selection import rewrite as selection_rewrite
 from ..vocab.header_value import normalize_header_value
 from ..vocab.object_label import clean_object_name
 from . import archive_criteria, gear_usage, object_answer, object_candidates, previews, unnamed
@@ -98,6 +99,7 @@ def _at_round_end(conn: sqlite3.Connection) -> None:
         previews.follow_names(conn, object_answer.CORRECTION, object_answer.NAME)
     object_candidates.write(conn)
     low_objects.rebuild(conn)  # an object moved: its kind, its threshold
+    selection_rewrite.rewrite(conn)  # and its selection group
 
 
 def _sweep(conn: sqlite3.Connection) -> int:

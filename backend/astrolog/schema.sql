@@ -230,7 +230,8 @@ CREATE TABLE header_aliases (
 -- Per i frame che non dicono l'OGGETTO e di cui il cielo non dice niente (`frame`) la chiave e'
 -- l'impronta del frame, non il gruppo, che porta la notte (ADR 0014, S2): la risposta del gruppo
 -- si scrive su ognuno, e il campo `object` vale "catalog:<slug>", "name:<nome>" oppure "none",
--- cioe' non e' un oggetto (Marco, 15/9/2026).
+-- cioe' non e' un oggetto (Marco, 15/9/2026). Sul frame anche `choice` della Selezione dei frame
+-- (`selezione.md`): "discard" (Scarta) o "keep" (Tieni), che vince sulle soglie.
 -- Per un mosaico (`mosaic`) la chiave e' quella del mosaico -- l'impronta di uno dei suoi frame,
 -- scelta quando nasce e poi ferma, che non dipende dalla camera -- e il campo e' `answer`: il valore e'
 -- "no", oppure DI COSA e' il mosaico, "catalog:<slug>" o "name:<nome>", che e' il si' (Marco,
@@ -241,8 +242,9 @@ CREATE TABLE declarations (
   field       TEXT NOT NULL,
   value       ANY,
   created_at  TEXT NOT NULL,
-  -- the single frame carries only the answer on its object (ADR 0014, S2)
-  CHECK (entity_type <> 'frame' OR field = 'object'),
+  -- the single frame: the answer on its object (ADR 0014, S2), the selection's hand choice
+  CHECK (entity_type <> 'frame' OR field IN ('object', 'choice')),
+  CHECK (entity_type <> 'frame' OR field <> 'choice' OR value IN ('discard', 'keep')),
   PRIMARY KEY (entity_type, entity_key, field)
 ) STRICT;
 
@@ -1512,6 +1514,100 @@ CREATE TABLE pipeline_frame_judgments (
   judgment TEXT NOT NULL CHECK (judgment IN ('focus_worse', 'snr_low_night', 'snr_low_object',
                                              'hfd_high_object', 'at_setup_limit')),
   PRIMARY KEY (frame_id, judgment)
+) STRICT, WITHOUT ROWID;
+
+-- DICHIARATO. Soglie della Selezione (`selezione.md`): riga per misura cambiata, se no la partenza
+-- di `selection/rules.py`; chiavi che restano quando setup e gruppo si ricostruiscono.
+CREATE TABLE selection_rules (
+  rig_key    TEXT NOT NULL,     -- `declarations.rig_key`: ottica|camera|focale
+  filter_key TEXT NOT NULL,     -- `filter_words.filter_key` del nome del filtro; '' senza filtro
+  -- '' la partenza del setup e filtro (Impostazioni); se no il gruppo della pagina:
+  -- oggetto (`catalog:<slug>`/`name:<nome>`)|posa in ms|guadagno|offset|binning
+  group_key  TEXT NOT NULL,
+  draft      INTEGER NOT NULL CHECK (draft IN (0, 1)),  -- 1: la bozza, prima di Applica
+  measure    TEXT NOT NULL,     -- `selection.formula.Measure`, una delle righe
+  enabled    INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+  kind       TEXT NOT NULL CHECK (kind IN ('relative', 'value')),  -- dalla mediana o a valore
+  comparison TEXT NOT NULL CHECK (comparison IN ('>', '>=', '<', '<=')),
+  -- k (in Qn) dalla mediana, o il valore; NULL solo per l'altezza a valore: la soglia dell'oggetto
+  amount     REAL CHECK (amount IS NOT NULL OR (kind = 'value' AND measure = 'altitude'
+                                                 AND comparison IN ('<', '<='))),
+  -- l'eccentricita' scarta solo verso l'alto: le stelle piu' rotonde non sono un difetto (v63 2.2)
+  CHECK (measure <> 'eccentricity' OR comparison IN ('>', '>=')),
+  CHECK (draft = 0 OR group_key <> ''),  -- la bozza e' della pagina, che cambia un gruppo solo
+  PRIMARY KEY (rig_key, filter_key, group_key, draft, measure)
+) STRICT, WITHOUT ROWID;
+
+-- DICHIARATO. La formula della Selezione (`selection/formula.py`): per setup (filtro e gruppo
+-- vuoti, Impostazioni) o per il gruppo della pagina; le chiavi come `selection_rules`.
+CREATE TABLE selection_formulas (
+  rig_key    TEXT NOT NULL,
+  filter_key TEXT NOT NULL,
+  group_key  TEXT NOT NULL,
+  draft      INTEGER NOT NULL CHECK (draft IN (0, 1)),
+  text       TEXT NOT NULL,     -- come l'ha scritta; una formula che non si legge non si salva
+  enabled    INTEGER NOT NULL CHECK (enabled IN (0, 1)),
+  CHECK (draft = 0 OR group_key <> ''),
+  CHECK (group_key <> '' OR filter_key = ''),  -- la formula del setup vale per ogni filtro
+  PRIMARY KEY (rig_key, filter_key, group_key, draft)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. I gruppi della Selezione (`selection/rewrite.py`, ADR 0050): oggetto, setup, filtro,
+-- posa, guadagno, offset, binning, notti unite; solo light originali con un oggetto e un setup.
+CREATE TABLE selection_groups (
+  id          INTEGER PRIMARY KEY,
+  object_id   INTEGER NOT NULL REFERENCES objects (id) ON DELETE CASCADE,
+  rig_id      INTEGER NOT NULL REFERENCES rigs (id) ON DELETE CASCADE,
+  filter_id   INTEGER REFERENCES filters (id) ON DELETE CASCADE,
+  exposure_ms INTEGER,
+  gain        ANY,
+  "offset"    ANY,
+  binning     ANY,
+  rig_key     TEXT NOT NULL,    -- le chiavi delle regole, scritte qui: la pagina non le rifa'
+  filter_key  TEXT NOT NULL,
+  group_key   TEXT NOT NULL,
+  frames      INTEGER NOT NULL CHECK (frames > 0),
+  measured    INTEGER NOT NULL CHECK (measured BETWEEN 0 AND frames),
+  -- FWHM e HFD in secondi d'arco se ogni frame misurato ha la scala del cielo, se no in px
+  arcsec      INTEGER NOT NULL CHECK (arcsec IN (0, 1)),
+  -- F del setup (ADR 0050) sulla scala mediana del gruppo: una FWHM a valore sotto scarta tutto;
+  -- NULL senza scala o senza apertura
+  floor_arcsec REAL CHECK (floor_arcsec > 0),
+  draft       INTEGER NOT NULL CHECK (draft IN (0, 1))  -- il gruppo ha una bozza da applicare
+) STRICT;
+
+-- RILEVATO. Le statistiche del gruppo per misura, sui frame misurati, «in scartate» compresi.
+CREATE TABLE selection_group_stats (
+  group_id   INTEGER NOT NULL REFERENCES selection_groups (id) ON DELETE CASCADE,
+  measure    TEXT NOT NULL,
+  median     REAL NOT NULL,
+  dispersion REAL,              -- Qn (ADR 0039); NULL: sotto 10 valori o Qn zero, la soglia tace
+  minimum    REAL NOT NULL,
+  maximum    REAL NOT NULL,
+  n          INTEGER NOT NULL CHECK (n > 0),
+  PRIMARY KEY (group_id, measure)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. Lo stato di ogni frame dei gruppi, applicato (draft 0) e, per i gruppi con una
+-- bozza, quello che la bozza darebbe (draft 1): i conteggi della bozza sono righe, non conti.
+CREATE TABLE selection_frames (
+  frame_id INTEGER NOT NULL REFERENCES frames (id) ON DELETE CASCADE,
+  draft    INTEGER NOT NULL CHECK (draft IN (0, 1)),
+  group_id INTEGER NOT NULL REFERENCES selection_groups (id) ON DELETE CASCADE,
+  state    TEXT NOT NULL CHECK (state IN ('kept', 'discard', 'kept_by_hand', 'discard_by_hand',
+                                          'not_measured')),
+  PRIMARY KEY (frame_id, draft)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. Perche' un frame e' da scartare o al limite: una riga per regola che lo prende.
+CREATE TABLE selection_verdicts (
+  frame_id INTEGER NOT NULL REFERENCES frames (id) ON DELETE CASCADE,
+  draft    INTEGER NOT NULL CHECK (draft IN (0, 1)),
+  rule     TEXT NOT NULL,       -- la misura della riga, o 'formula'
+  at_limit INTEGER NOT NULL CHECK (at_limit IN (0, 1)),  -- 1: al limite, non scarta (entro 1 Qn)
+  value    REAL,                -- la misura del frame; NULL per la formula
+  bound    REAL,                -- la soglia calcolata; NULL per la formula
+  PRIMARY KEY (frame_id, draft, rule)
 ) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. Raffiche del setup (ADR 0039, misure.md, `pipeline/setup_gusts.py`): riga se il conto
