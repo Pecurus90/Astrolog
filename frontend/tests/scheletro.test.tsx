@@ -144,7 +144,7 @@ describe("le pillole e il menu Altro", () => {
     app()
     await disegna()
     const senza = PAGINE.filter((p) => p.elemento === undefined)
-    expect(senza.map((p) => p.a)).toEqual(["/progetti", "/statistiche", "/piano-della-notte", "/planner", "/selezione-dei-frame"])
+    expect(senza.map((p) => p.a)).toEqual(["/progetti", "/statistiche", "/piano-della-notte", "/planner"])
     for (const p of senza) {
       if (p.posto === "altro") {
         fireEvent.click(within(await pillole()).getByRole("link", { name: "Altro" }))

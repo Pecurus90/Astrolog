@@ -953,6 +953,27 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
 Quando scrivi a mano un oggetto una **sigla** che il
 catalogo conosce, come *M 81* o *m81*, diventa quella voce del catalogo; un altro nome resta com'e'.
 
+## Selezione dei frame
+
+Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu **Altro**.
+
+- **Si parte dalle notti**: nel calendario tocchi le notti con frame, anche piu' d'una. A destra
+  vedi, per oggetto e setup, quanti frame di ogni filtro sono tenuti e quante ore restano.
+- **Le soglie segnano, tu decidi.** Il grafico *Frame per frame* mostra un filtro alla volta, con
+  la misura che scegli e la soglia tratteggiata. Una soglia «rispetto al gruppo» parte dalla
+  mediana del gruppo (oggetto, setup, filtro, posa, guadagno, offset e binning) e tace finche' il
+  gruppo non ha almeno 10 frame misurati. Cambi una soglia o scrivi una formula: finche' non premi
+  **Applica** i frame non cambiano, e accanto vedi quanti ne scarterebbe.
+- **Scarta** e **Tieni** (anche coi tasti S e T) valgono su un frame per sempre, anche dopo una
+  nuova scansione; **Annulla** riprende gli ultimi gesti.
+- **Sposta in «scartate»** mette i file nella cartella «scartate» della stessa radice, con lo
+  stesso percorso: lo stacking non li vede piu', e le ore dell'app non li contano. **Riporta
+  indietro** li rimette dove erano. **Elimina dal disco** cancella solo i frame in «scartate»: nel
+  cestino del computer dove c'e', per sempre dove non c'e' (un NAS, una chiavetta) -- e l'app te lo
+  dice prima.
+- Sul telefono la pagina si guarda e basta: scartare, tenere e spostare si fa dal computer.
+- L'anteprima dell'immagine del frame arriva piu' avanti: per ora ci sono le sue misure.
+
 ## Cosa non fa ancora
 
 - **AstroLog gira su Windows, sui Mac con chip Apple e su Linux (anche NAS); i Mac con processore

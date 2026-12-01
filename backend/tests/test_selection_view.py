@@ -109,6 +109,7 @@ def test_discard_and_what_remains_for_stacking(api, world):
     assert folder["to"].replace("\\", "/").endswith("archivio/scartate/M31")
     remain = body["remain"]
     assert (remain["frames"], remain["seconds"], remain["total_s"]) == (14, 4200.0, 4500.0)
+    assert remain["total_frames"] == 15
     assert remain["not_measured"] == 0
 
 
@@ -151,11 +152,36 @@ def test_the_chart_has_the_frames_of_the_chosen_nights_with_their_group(api, wor
     (verdict,) = soft["verdicts"]
     assert (verdict["rule"], verdict["comparison"]) == ("fwhm", ">")
     assert soft["group"] in {g["key"] for g in body["groups"]}
+    rules = next(g for g in body["groups"] if g["key"] == soft["group"])["rules"]
+    assert next(r for r in rules if r["measure"] == "fwhm")["discards"] == 1
 
 
 def test_an_unknown_tab_is_a_404(api, world):
     answer = api.get("/api/v1/selection/frames", params={"night": [N2], "tab": "[1]"})
     assert (answer.status_code, answer.json()["detail"]) == (404, "tab_not_found")
+
+
+def test_the_frames_start_is_in_the_sites_zone(api, world, conn):
+    conn.execute(
+        "UPDATE frames SET date_obs = '2026-10-12T21:00:00' WHERE id = ?", (world["soft"],)
+    )
+    conn.commit()
+    tab = _view(api, N2)["tabs"][0]["key"]
+    body = api.get("/api/v1/selection/frames", params={"night": [N2], "tab": tab}).json()
+    soft = next(f for f in body["frames"] if f["id"] == world["soft"])
+    assert soft["start"] == "2026-10-12T23:00:00+02:00"
+
+
+def test_the_chart_keeps_the_true_order_across_the_clock_change(api, world, conn):
+    """25/10/2026 a Roma: 00:30Z e' 02:30+02:00, 01:10Z e' 02:10+01:00; l'ora locale mente."""
+    first, later = world["other"][0], world["other"][1]
+    conn.execute("UPDATE frames SET date_obs = '2026-10-25T00:30:00' WHERE id = ?", (first,))
+    conn.execute("UPDATE frames SET date_obs = '2026-10-25T01:10:00' WHERE id = ?", (later,))
+    conn.commit()
+    tab = _view(api, N2)["tabs"][0]["key"]
+    body = api.get("/api/v1/selection/frames", params={"night": [N2], "tab": tab}).json()
+    ids = [f["id"] for f in body["frames"]]
+    assert ids.index(first) < ids.index(later)
 
 
 def test_the_chart_has_the_airmass_of_the_sky(api, world, conn):

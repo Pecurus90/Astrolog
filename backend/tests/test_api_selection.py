@@ -54,6 +54,87 @@ def test_the_group_brings_its_frames_rows_and_stats(api, world):
     assert stats["n"] == 12
 
 
+def test_each_row_and_the_formula_say_how_many_they_discard(api, world):
+    """Tavola, «scarta N» per riga: le righe dei motivi gia' scritte, della bozza se c'e'."""
+    key = _group(api)["key"]
+    fwhm = next(r for r in _detail(api, key)["rules"] if r["measure"] == "fwhm")
+    assert fwhm["discards"] == 1
+    api.put("/api/v1/selection/group/draft", params={"key": key},
+            json={"rules": [], "expression": {"text": "SNR < 20,05", "enabled": True}})  # fmt: skip
+    body = _detail(api, key)
+    assert body["expression_discards"] == 2  # the first steady one and the soft one, SNR 20
+    assert next(r for r in body["rules"] if r["measure"] == "snr")["discards"] == 0
+
+
+def test_a_row_changed_for_the_group_says_so_and_brings_the_setups_start(api, world):
+    key = _group(api)["key"]
+    fwhm = next(r for r in _detail(api, key)["rules"] if r["measure"] == "fwhm")
+    assert fwhm["changed"] is False
+    assert fwhm["setup"] == {"enabled": True, "kind": "relative", "comparison": ">",
+                             "amount": 2.5}  # fmt: skip
+    tight = {"measure": "fwhm", "enabled": True, "kind": "value", "comparison": ">",
+             "amount": 0.1}  # fmt: skip
+    api.put("/api/v1/selection/group/draft", params={"key": key},
+            json={"rules": [tight], "expression": None})  # fmt: skip
+    fwhm = next(r for r in _detail(api, key)["rules"] if r["measure"] == "fwhm")
+    assert (fwhm["changed"], fwhm["setup"]["kind"]) == (True, "relative")
+
+
+def test_a_fwhm_value_under_the_setups_floor_says_it_would_take_all(api, conn):
+    shots, rig, obj = _Shots(conn), _rig(conn), _object(conn, "m42")
+    ids = shots.steady(rig, obj)
+    conn.execute(
+        "INSERT INTO pipeline_solutions (frame_id, outcome, ra_deg, dec_deg, scale_arcsec_px,"
+        " tried_at) SELECT id, 'solved', 10, 20, 1.0, 'ora' FROM frames"
+    )
+    conn.executemany(
+        "INSERT INTO pipeline_sky (frame_id, solved, fwhm_arcsec, hfd_arcsec, computed_at)"
+        " VALUES (?, 1, 2.5, 2.0, 'ora')",
+        [(i,) for i in ids],
+    )
+    rewrite.rewrite(conn)
+    conn.commit()
+    key = _group(api)["key"]
+    floor = _group(api)["floor_arcsec"]
+    assert floor is not None
+    low = {"measure": "fwhm", "enabled": True, "kind": "value", "comparison": ">",
+           "amount": floor / 2}  # fmt: skip
+    api.put("/api/v1/selection/group/draft", params={"key": key},
+            json={"rules": [low], "expression": None})  # fmt: skip
+    fwhm = next(r for r in _detail(api, key)["rules"] if r["measure"] == "fwhm")
+    assert fwhm["below_floor"] is True
+    snr = next(r for r in _detail(api, key)["rules"] if r["measure"] == "snr")
+    assert snr["below_floor"] is False
+
+
+def test_a_row_switched_off_still_says_the_bound_it_would_have(api, world):
+    """Tavola: la riga spenta mostra nel campo la soglia che varrebbe; i frame non la sentono."""
+    key = _group(api)["key"]
+    off = {"measure": "fwhm", "enabled": False, "kind": "relative", "comparison": ">",
+           "amount": 2.5}  # fmt: skip
+    api.put("/api/v1/selection/group/draft", params={"key": key},
+            json={"rules": [off], "expression": None})  # fmt: skip
+    fwhm = next(r for r in _detail(api, key)["rules"] if r["measure"] == "fwhm")
+    assert (fwhm["enabled"], fwhm["discards"]) == (False, 0)
+    assert fwhm["bound"] is not None
+
+
+def test_the_group_says_how_many_the_rules_alone_discard(api, world):
+    """Tavola, «N da scartare per le soglie applicate»: senza gli scarti a mano."""
+    api.put(f"/api/v1/selection/frames/{world['steady'][0]}/choice", json={"choice": "discard"})
+    group = _group(api)
+    assert (group["discard"], group["discard_by_rules"]) == (2, 1)
+
+
+def test_a_formula_is_checked_without_writing(api, world):
+    answer = api.get("/api/v1/selection/expression", params={"text": "FWHM / > 0,012"})
+    assert answer.status_code == 200
+    assert answer.json() == {"problem": "missing_operand", "word": ">"}
+    ok = api.get("/api/v1/selection/expression", params={"text": "FWHM > 3"}).json()
+    assert ok == {"problem": None, "word": ""}
+    assert _group(api)["has_draft"] is False
+
+
 def test_a_silent_row_says_why(api, conn):
     shots, rig, obj = _Shots(conn), _rig(conn), _object(conn, "m42")
     shots.steady(rig, obj, n=8)
@@ -274,6 +355,7 @@ def test_the_deletion_plan_says_the_trash_and_a_changed_one_stops(api, on_disk, 
     body = plan.json()
     assert (body["frames"], body["size_bytes"]) == ([frame_id], 100)
     assert body["trash"] == [{"root_id": root_id, "trash": False}]
+    assert (body["forever"], body["folders"][0]["size_bytes"]) == (1, 100)
     assert body["folders"][0]["path"].replace("\\", "/").endswith("archivio/scartate/M31/notte")
     said = {"frame_ids": [frame_id], "trash": [{"root_id": root_id, "trash": True}]}
     answer = api.post("/api/v1/selection/frames/delete", json=said)
@@ -282,3 +364,4 @@ def test_the_deletion_plan_says_the_trash_and_a_changed_one_stops(api, on_disk, 
     said["trash"][0]["trash"] = False
     answer = api.post("/api/v1/selection/frames/delete", json=said)
     assert (answer.json()["done"], answer.json()["to_trash"]) == ([frame_id], 0)
+    assert answer.json()["forever"] == 1

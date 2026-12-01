@@ -124,6 +124,15 @@ export function numero(n: number): string {
   return formatta(n)
 }
 
+/** Quanto pesano dei file, come la tavola della Selezione (`MB`): `52 MB`, `1,04 GB` da mille MB;
+ *  multipli decimali (SI), come li scrivono i dischi. Un file vero non e' mai "0 MB". */
+export function peso(byte: number): string {
+  const mb = byte / 1e6
+  if (mb >= 1000) return `${decimali(mb / 1000, 2)} GB`
+  if (byte > 0 && mb < 1) return `< ${formatta(1)} MB`
+  return `${formatta(Math.round(mb))} MB`
+}
+
 /** Un angolo intero coi gradi attaccati: "47 gradi". */
 export function gradi(v: number): string {
   return `${formatta(Math.round(v))}\u00b0`

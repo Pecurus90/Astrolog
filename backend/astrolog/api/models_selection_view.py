@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from .models_selection import SelectionFrameOut, SelectionGroupOut
+from .models_selection import RuleOut, SelectionFrameOut, SelectionGroupOut
 
 
 class NightOut(BaseModel):
@@ -48,18 +48,18 @@ class FilterCountOut(BaseModel):
     frames: int
 
 
-class FolderOut(BaseModel):
+class SelectionFolderOut(BaseModel):
     path: str | None = Field(description="The folder as the user finds it; null: no file known.")
     frames: int
     size_bytes: int
     frame_ids: list[int]
 
 
-class DiscardFolderOut(FolderOut):
+class DiscardFolderOut(SelectionFolderOut):
     to: str | None = Field(description="Where Sposta takes it: `<root>/scartate/<same path>`.")
 
 
-class AsideFolderOut(FolderOut):
+class AsideFolderOut(SelectionFolderOut):
     came_from: str | None = Field(description="Where Riporta indietro takes it back.")
 
 
@@ -77,6 +77,7 @@ class RemainOut(BaseModel):
     frames: int = Field(description="Kept, by hand and not measured included.")
     seconds: float
     total_s: float = Field(description="Every frame of the choice, 'scartate' included.")
+    total_frames: int = Field(description="Every frame of the choice, 'scartate' included.")
     not_measured: int
 
 
@@ -101,6 +102,10 @@ class ChartFrameOut(SelectionFrameOut):
     group: str = Field(description="The key of the frame's group.")
 
 
+class ChartGroupOut(SelectionGroupOut):
+    rules: list[RuleOut] = Field(description="Its rows, the draft's when there is one.")
+
+
 class SelectionChartOut(BaseModel):
-    groups: list[SelectionGroupOut]
+    groups: list[ChartGroupOut]
     frames: list[ChartFrameOut] = Field(description="By start time.")

@@ -25,6 +25,9 @@ class SelectionGroupOut(BaseModel):
     frames: int
     measured: int
     discard: int = Field(description="To discard, by the rows, the formula or the hand.")
+    discard_by_rules: int = Field(
+        description="By the rows and the formula, hand and scartate apart."
+    )
     draft_discard: int | None = Field(description="What the draft would discard; null: no draft.")
     has_draft: bool
     arcsec: bool = Field(description="FWHM and HFD in arcseconds; false: in px, no sky scale.")
@@ -33,6 +36,13 @@ class SelectionGroupOut(BaseModel):
 
 class SelectionGroupsOut(BaseModel):
     groups: list[SelectionGroupOut]
+
+
+class RuleStartOut(BaseModel):
+    enabled: bool
+    kind: Kind
+    comparison: Comparison
+    amount: float | None
 
 
 class RuleOut(BaseModel):
@@ -44,6 +54,10 @@ class RuleOut(BaseModel):
     origin: Origin
     bound: float | None = Field(description="The written bound; null when off or silent.")
     silent: Silent | None
+    discards: int = Field(description="Frames of the group this row takes, at limit apart.")
+    setup: RuleStartOut = Field(description="The setup and filter's start, for Ripristina.")
+    changed: bool = Field(description="Changed for this group: not the setup's start.")
+    below_floor: bool = Field(description="FWHM by value under the setup's F: it takes them all.")
 
 
 class ExpressionOut(BaseModel):
@@ -86,6 +100,7 @@ class SelectionGroupDetailOut(BaseModel):
     group: SelectionGroupOut
     rules: list[RuleOut] = Field(description="The draft's when there is one, in the board's order.")
     expression: ExpressionOut | None = Field(description="The formula that holds, null: none.")
+    expression_discards: int = Field(description="Frames the formula takes, the draft's if any.")
     stats: list[StatOut]
     frames: list[SelectionFrameOut]
 
@@ -120,6 +135,11 @@ class DraftIn(BaseModel):
     expression: ExpressionIn | None = Field(description="The formula; null leaves it as it is.")
 
 
+class ExpressionCheckOut(BaseModel):
+    problem: Problem | None = Field(description="Why it does not read; null: it reads.")
+    word: str
+
+
 class ExpressionRefusal(BaseModel):
     """422 detail for a formula that does not read: the board's problem and its word."""
 
@@ -146,6 +166,7 @@ class FilesOutcomeOut(BaseModel):
     size_bytes: int
     folders: int = Field(description="The folders the files left.")
     to_trash: int = Field(description="Elimina: frames in the trash; the other done ones are gone.")
+    forever: int = Field(description="Elimina: frames gone for good, without the trash.")
 
 
 class RootTrashIn(BaseModel):
@@ -161,6 +182,7 @@ class DeletionFolderOut(BaseModel):
     root_id: int
     path: str = Field(description="The folder in 'scartate', as the user finds it.")
     frames: int
+    size_bytes: int
     trash: bool
 
 
@@ -169,3 +191,4 @@ class DeletionPlanOut(BaseModel):
     size_bytes: int
     folders: list[DeletionFolderOut]
     trash: list[RootTrashIn] = Field(description="Each root: the computer's trash is there.")
+    forever: int = Field(description="Frames with a file where there is no trash: gone for good.")

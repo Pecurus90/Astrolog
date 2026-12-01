@@ -1,0 +1,251 @@
+/**
+ * I dati della **Selezione dei frame**: le tre letture (notti scelte, grafico di una linguetta,
+ * gruppo con le soglie) e come si scrivono a schermo misure, motivi, stati e linguette. Conti e
+ * soglie sono dell'API (`selection/view.py`, `rewrite.py`): qui si sceglie la parola.
+ */
+import { useQuery } from "@tanstack/react-query"
+
+import { api } from "./api/client"
+import type { components } from "./api/schema"
+import { nomeDelFiltro } from "./FiltriUsati"
+import { type Chiave, decimali, numero, t } from "./i18n"
+
+export type Vista = components["schemas"]["SelectionViewOut"]
+export type Linguetta = components["schemas"]["TabOut"]
+export type Grafico = components["schemas"]["SelectionChartOut"]
+export type FrameG = components["schemas"]["ChartFrameOut"]
+export type Gruppo = components["schemas"]["SelectionGroupOut"]
+export type Dettaglio = components["schemas"]["SelectionGroupDetailOut"]
+export type Regola = components["schemas"]["RuleOut"]
+export type Motivo = components["schemas"]["VerdictOut"]
+export type Esito = components["schemas"]["FilesOutcomeOut"]
+export type Piano = components["schemas"]["DeletionPlanOut"]
+export type StatoFrame = FrameG["state"]
+
+export const CHIAVE = ["selection"] as const
+
+export function useVista(notti: readonly string[]) {
+  return useQuery({
+    queryKey: [...CHIAVE, "view", notti],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/selection/view", {
+        params: { query: { night: [...notti] } },
+      })
+      if (error) throw new Error(t("selection.failed"))
+      return data
+    },
+    placeholderData: (prima) => prima,
+  })
+}
+
+export function useGrafico(notti: readonly string[], linguetta: string | null) {
+  return useQuery({
+    queryKey: [...CHIAVE, "frames", notti, linguetta],
+    enabled: linguetta !== null,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/selection/frames", {
+        params: { query: { night: [...notti], tab: linguetta ?? "" } },
+      })
+      if (error) throw new Error(t("selection.failed"))
+      return data
+    },
+    placeholderData: (prima) => prima,
+  })
+}
+
+export function useDettaglio(chiave: string | null) {
+  return useQuery({
+    queryKey: [...CHIAVE, "group", chiave],
+    enabled: chiave !== null,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/selection/group", {
+        params: { query: { key: chiave ?? "" } },
+      })
+      if (error) throw new Error(t("selection.failed"))
+      return data
+    },
+    placeholderData: (prima) => prima,
+  })
+}
+
+/** Come si scrive un valore: intero, a due decimali, in gradi, in percento (tavola, `fmtS`). */
+type Forma = "intero" | "due" | "uno" | "gradi" | "percento" | "sqm" | "sig"
+
+export interface Misura {
+  k: string
+  nome: Chiave
+  forma: Forma
+  /** L'unita' accanto; `""` per nessuna; la FWHM la sceglie la scala del gruppo. */
+  unita: string
+}
+
+const m = (k: string, forma: Forma, unita = ""): Misura => ({
+  k,
+  nome: `selection.m.${k}` as Chiave,
+  forma,
+  unita,
+})
+
+/** Le misure in linguette (tavola, `MK0`). */
+export const MISURE: readonly Misura[] = [
+  m("fwhm", "due", "\u2033"),
+  m("hfd", "due", "\u2033"),
+  m("eccentricity", "due"),
+  m("stars", "intero"),
+  m("snr", "sig"),
+  m("background", "intero", "ADU"),
+  m("gradient", "uno", "noise"),
+  m("airmass", "due"),
+  m("sky_brightness", "sqm"),
+  m("altitude", "gradi"),
+]
+
+/** Le altre, in tendina (tavola, `MKN`). */
+export const ALTRE_MISURE: readonly Misura[] = [
+  m("signal_weight", "due"),
+  m("trails", "intero"),
+  m("sky_rate", "due", "ADU/s"),
+  m("moon_altitude", "gradi"),
+  m("moon_separation", "gradi"),
+  m("moon_illumination", "percento"),
+]
+
+const TUTTE = new Map([...MISURE, ...ALTRE_MISURE].map((x) => [x.k, x]))
+
+export function misuraDi(k: string): Misura {
+  return TUTTE.get(k) ?? m(k, "due")
+}
+
+export function nomeMisura(k: string): string {
+  return TUTTE.has(k) ? t(misuraDi(k).nome) : k
+}
+
+/** I decimali di una misura a schermo (tavola, `fmtS`). L'SNR della tavola era intero (393); quello
+ *  della PSF che l'app misura sta sotto 1: tre decimali sotto 10, uno fino a 100. */
+export function cifre(k: string, v: number): number {
+  const forma = misuraDi(k).forma
+  if (forma === "intero" || forma === "gradi" || forma === "percento") return 0
+  if (forma === "uno") return 1
+  if (forma === "sig") return Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 3
+  return 2
+}
+
+/** Un valore con la sua unita', come la tavola: `4,29"`, `2,1 px`, `780 ADU`, `65%`, `SQM 19,62`. */
+export function valore(k: string, v: number, arcsec: boolean): string {
+  const x = misuraDi(k)
+  const angolo = x.unita === "\u2033"
+  const scritto = decimali(v, cifre(k, v))
+  if (x.forma === "intero") return x.unita ? `${scritto} ${x.unita}` : scritto
+  if (x.forma === "gradi") return `${scritto}\u00b0`
+  if (x.forma === "percento") return `${scritto}%`
+  if (x.forma === "sqm") return t("selection.u.sqm", { v: scritto })
+  if (angolo) return arcsec ? `${scritto}\u2033` : `${scritto} px`
+  if (x.unita === "noise") return `${scritto} ${t("selection.u.noise")}`
+  return x.unita ? `${scritto} ${x.unita}` : scritto
+}
+
+/** Il segno del confronto a schermo (tavola: `> \u2265 < \u2264`). */
+export const SEGNO: Record<string, string> = { ">": ">", ">=": "\u2265", "<": "<", "<=": "\u2264" }
+
+/** Un motivo: "FWHM > 4,29"" (tavola v56.31, solo il valore); la formula col suo nome. */
+export function motivo(v: Motivo, arcsec: boolean): string {
+  if (v.rule === "formula") return t("selection.reason.formula")
+  const soglia = v.bound === null ? "" : ` ${valore(v.rule, v.bound, arcsec)}`
+  return `${nomeMisura(v.rule)} ${SEGNO[v.comparison ?? ">"] ?? ""}${soglia}`
+}
+
+/** I motivi che scartano, senza quelli al limite. */
+export function motiviCheScartano(f: FrameG, arcsec: boolean): string[] {
+  return f.verdicts.filter((v) => !v.at_limit).map((v) => motivo(v, arcsec))
+}
+
+/** Lo stato del frame a schermo: segno, parola, la classe del segno (tavola, `ST`). */
+export type Stato = "aside" | "discardByHand" | "keptByHand" | "notMeasured" | "discard" | "kept"
+
+export function statoDi(f: FrameG): Stato {
+  if (f.in_scartate) return "aside"
+  const per: Record<StatoFrame, Stato> = {
+    discard_by_hand: "discardByHand",
+    kept_by_hand: "keptByHand",
+    not_measured: "notMeasured",
+    discard: "discard",
+    kept: "kept",
+  }
+  return per[f.state]
+}
+
+export const SEGNO_STATO: Record<Stato, string> = {
+  aside: "\u2192",
+  discardByHand: "\u2715",
+  keptByHand: "\u2713",
+  notMeasured: "?",
+  discard: "\u2715",
+  kept: "\u2713",
+}
+
+/** La classe del segno (tavola, `SG`). */
+export const CLASSE_STATO: Record<Stato, string> = {
+  aside: "scartata",
+  discardByHand: "scartare",
+  keptByHand: "tenuto-mano",
+  notMeasured: "tenuto",
+  discard: "scartare",
+  kept: "tenuto",
+}
+
+export const daScartare = (s: Stato): boolean => s === "discard" || s === "discardByHand"
+
+/** Il nome di una linguetta: "L - 300 s - guadagno 0", solo cio' che la distingue (tavola `cfO`). */
+export function nomeLinguetta(l: Linguetta): string {
+  const parti = [l.filter_name === null ? t("filters.none") : nomeDelFiltro(l.filter_name)]
+  if (l.shows_exposure && l.exposure_s !== null)
+    parti.push(t("selection.combo.exposure", { s: numero(l.exposure_s) }))
+  if (l.shows_gain && l.gain !== null) parti.push(t("selection.combo.gain", { g: String(l.gain) }))
+  if (l.shows_offset && l.offset !== null)
+    parti.push(t("selection.combo.offset", { o: String(l.offset) }))
+  if (l.shows_binning && l.binning !== null)
+    parti.push(t("selection.combo.binning", { b: String(l.binning) }))
+  return parti.join(" \u00b7 ")
+}
+
+/** Il gruppo per esteso, nel piede delle soglie: "M 31 - setup - L - 300 s - guadagno 100". */
+export function nomeGruppo(g: Gruppo): string {
+  const parti = [
+    g.object_name,
+    g.setup_name ?? "",
+    g.filter_name === null ? t("filters.none") : nomeDelFiltro(g.filter_name),
+  ]
+  if (g.exposure_s !== null) parti.push(t("selection.combo.exposure", { s: numero(g.exposure_s) }))
+  if (g.gain !== null) parti.push(t("selection.combo.gain", { g: String(g.gain) }))
+  return parti.filter(Boolean).join(" \u00b7 ")
+}
+
+export type Giudizio = "fuori" | "limite" | "dentro" | "spenta"
+
+/** Il giudizio di una riga sul frame, dai motivi scritti: null quando la riga non lo dice (frame
+ *  non misurato, misura che manca, soglia che tace). */
+export function giudizioDi(f: FrameG, r: Regola): Giudizio | null {
+  if (!r.enabled) return "spenta"
+  const v = f.verdicts.find((x) => x.rule === r.measure)
+  if (v) return v.at_limit ? "limite" : "fuori"
+  if (f.state === "not_measured" || f.values[r.measure] === undefined || r.silent !== null)
+    return null
+  return "dentro"
+}
+
+export const PILLOLA_GIUDIZIO: Record<
+  Giudizio,
+  { es: "buona" | "avviso" | "no" | "spenta"; s: string; t: Chiave }
+> = {
+  dentro: { es: "buona", s: "\u2713", t: "selection.verdict.in" },
+  limite: { es: "avviso", s: "!", t: "selection.verdict.limit" },
+  fuori: { es: "no", s: "\u2715", t: "selection.verdict.out" },
+  spenta: { es: "spenta", s: "", t: "selection.verdict.off" },
+}
+
+/** La scelta a mano che il frame porta: da riprendere con Annulla. */
+export function sceltaDi(f: FrameG): "keep" | "discard" | null {
+  if (f.state === "kept_by_hand") return "keep"
+  if (f.state === "discard_by_hand") return "discard"
+  return null
+}

@@ -80,6 +80,13 @@ def _floor(group: _Group) -> float | None:
     return seeing_floor_arcsec(aperture, statistics.median(scales))
 
 
+def _takes_all(rule: Rule, floor: float | None) -> bool:
+    """FWHM upward by value under the setup's F: every frame is over it (board, ADR 0050)."""
+    if rule.measure is not Measure.FWHM or rule.kind is not Kind.VALUE or rule.amount is None:
+        return False
+    return floor is not None and rule.comparison.upward and rule.amount < floor
+
+
 @dataclass(frozen=True)
 class _Bound:
     """A row's bound in a group; None with why it is silent, or for the object's altitude."""
@@ -158,9 +165,12 @@ def _judge_group(conn: sqlite3.Connection, group: _Group, draft: bool,
     discards = 0
     rig_key, filter_key, group_key = group.shots[0].rule_keys
     rules = rules_for(conn, rig_key, filter_key, group_key, draft=draft)
-    on = {r: _bound(r, group) for r in rules.values() if r.enabled}
+    every = {r: _bound(r, group) for r in rules.values()}  # off rows too: the field shows it
+    on = {r: b for r, b in every.items() if r.enabled}
+    floor = _floor(group)
     out.bounds.extend(
-        (group.id, int(draft), r.measure.value, b.bound, b.silent) for r, b in on.items()
+        (group.id, int(draft), r.measure.value, b.bound, b.silent, int(_takes_all(r, floor)))
+        for r, b in every.items()
     )
     judging = _Judging(
         group, on, _parsed(expression_for(conn, rig_key, filter_key, group_key, draft=draft)),
@@ -243,7 +253,7 @@ _GROUPS = ("id", "object_id", "rig_id", "filter_id", "exposure_ms", "gain", '"of
 _STATS = ("group_id", "measure", "median", "dispersion", "minimum", "maximum", "n")
 _FRAMES = ("frame_id", "draft", "group_id", "state")
 _VERDICTS = ("frame_id", "draft", "rule", "at_limit", "value", "bound")
-_BOUNDS = ("group_id", "draft", "measure", "bound", "silent")
+_BOUNDS = ("group_id", "draft", "measure", "bound", "silent", "takes_all")
 
 
 def rewrite(conn: sqlite3.Connection) -> None:

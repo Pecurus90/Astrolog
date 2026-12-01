@@ -1005,6 +1005,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/selection/expression": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Selection Expression
+         * @description Reads a formula while it is typed, writing nothing: the board's problem and its word, or
+         *     null when it reads. The draft takes it only once it reads.
+         */
+        get: operations["selection_expression"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/selection/view": {
         parameters: {
             query?: never;
@@ -2485,6 +2506,69 @@ export interface components {
              */
             group: string;
         };
+        /** ChartGroupOut */
+        ChartGroupOut: {
+            /**
+             * Key
+             * @description The group's key for the other routes; it stays across rewrites.
+             */
+            key: string;
+            /** Object Key */
+            object_key: string;
+            /** Object Name */
+            object_name: string;
+            /** Setup Name */
+            setup_name: string | null;
+            /**
+             * Filter Name
+             * @description Null: frames without a filter.
+             */
+            filter_name: string | null;
+            /** Exposure S */
+            exposure_s: number | null;
+            /** Gain */
+            gain: unknown;
+            /** Offset */
+            offset: unknown;
+            /** Binning */
+            binning: unknown;
+            /** Frames */
+            frames: number;
+            /** Measured */
+            measured: number;
+            /**
+             * Discard
+             * @description To discard, by the rows, the formula or the hand.
+             */
+            discard: number;
+            /**
+             * Discard By Rules
+             * @description By the rows and the formula, hand and scartate apart.
+             */
+            discard_by_rules: number;
+            /**
+             * Draft Discard
+             * @description What the draft would discard; null: no draft.
+             */
+            draft_discard: number | null;
+            /** Has Draft */
+            has_draft: boolean;
+            /**
+             * Arcsec
+             * @description FWHM and HFD in arcseconds; false: in px, no sky scale.
+             */
+            arcsec: boolean;
+            /**
+             * Floor Arcsec
+             * @description The setup's F; null in px or no aperture.
+             */
+            floor_arcsec: number | null;
+            /**
+             * Rules
+             * @description Its rows, the draft's when there is one.
+             */
+            rules: components["schemas"]["RuleOut"][];
+        };
         /**
          * ChartOut
          * @description The span the night chart draws and the instants it marks.
@@ -2694,6 +2778,8 @@ export interface components {
             path: string;
             /** Frames */
             frames: number;
+            /** Size Bytes */
+            size_bytes: number;
             /** Trash */
             trash: boolean;
         };
@@ -2713,6 +2799,11 @@ export interface components {
              * @description Each root: the computer's trash is there.
              */
             trash: components["schemas"]["RootTrashIn"][];
+            /**
+             * Forever
+             * @description Frames with a file where there is no trash: gone for good.
+             */
+            forever: number;
         };
         /** DirLeftOut */
         DirLeftOut: {
@@ -2779,6 +2870,13 @@ export interface components {
             rules: components["schemas"]["RuleIn"][];
             /** @description The formula; null leaves it as it is. */
             expression: components["schemas"]["ExpressionIn"] | null;
+        };
+        /** ExpressionCheckOut */
+        ExpressionCheckOut: {
+            /** @description Why it does not read; null: it reads. */
+            problem: components["schemas"]["Problem"] | null;
+            /** Word */
+            word: string;
         };
         /** ExpressionIn */
         ExpressionIn: {
@@ -2856,6 +2954,11 @@ export interface components {
              * @description Elimina: frames in the trash; the other done ones are gone.
              */
             to_trash: number;
+            /**
+             * Forever
+             * @description Elimina: frames gone for good, without the trash.
+             */
+            forever: number;
         };
         /**
          * FilterCandidate
@@ -5415,6 +5518,12 @@ export interface components {
             moved_from: components["schemas"]["MovedFrom"] | null;
             moved_check: components["schemas"]["MoveCheck"];
         };
+        /**
+         * Problem
+         * @description Why a formula does not read; the page says it with the board's words.
+         * @enum {string}
+         */
+        Problem: "empty" | "unknown_measure" | "bad_suffix" | "bad_sign" | "ends_early" | "missing_operand" | "missing_parenthesis" | "one_comparison" | "logic_needs_comparisons" | "trailing" | "missing_comparison" | "too_deep";
         /** Range */
         Range: {
             /** Min */
@@ -5442,6 +5551,11 @@ export interface components {
              * @description Every frame of the choice, 'scartate' included.
              */
             total_s: number;
+            /**
+             * Total Frames
+             * @description Every frame of the choice, 'scartate' included.
+             */
+            total_frames: number;
             /** Not Measured */
             not_measured: number;
         };
@@ -5879,6 +5993,32 @@ export interface components {
             bound: number | null;
             /** Silent */
             silent: ("few_frames" | "no_dispersion" | "no_values") | null;
+            /**
+             * Discards
+             * @description Frames of the group this row takes, at limit apart.
+             */
+            discards: number;
+            /** @description The setup and filter's start, for Ripristina. */
+            setup: components["schemas"]["RuleStartOut"];
+            /**
+             * Changed
+             * @description Changed for this group: not the setup's start.
+             */
+            changed: boolean;
+            /**
+             * Below Floor
+             * @description FWHM by value under the setup's F: it takes them all.
+             */
+            below_floor: boolean;
+        };
+        /** RuleStartOut */
+        RuleStartOut: {
+            /** Enabled */
+            enabled: boolean;
+            kind: components["schemas"]["Kind"];
+            comparison: components["schemas"]["Comparison"];
+            /** Amount */
+            amount: number | null;
         };
         /**
          * Sampling
@@ -6124,7 +6264,7 @@ export interface components {
         /** SelectionChartOut */
         SelectionChartOut: {
             /** Groups */
-            groups: components["schemas"]["SelectionGroupOut"][];
+            groups: components["schemas"]["ChartGroupOut"][];
             /**
              * Frames
              * @description By start time.
@@ -6178,6 +6318,11 @@ export interface components {
             rules: components["schemas"]["RuleOut"][];
             /** @description The formula that holds, null: none. */
             expression: components["schemas"]["ExpressionOut"] | null;
+            /**
+             * Expression Discards
+             * @description Frames the formula takes, the draft's if any.
+             */
+            expression_discards: number;
             /** Stats */
             stats: components["schemas"]["StatOut"][];
             /** Frames */
@@ -6218,6 +6363,11 @@ export interface components {
              * @description To discard, by the rows, the formula or the hand.
              */
             discard: number;
+            /**
+             * Discard By Rules
+             * @description By the rows and the formula, hand and scartate apart.
+             */
+            discard_by_rules: number;
             /**
              * Draft Discard
              * @description What the draft would discard; null: no draft.
@@ -9391,6 +9541,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SelectionGroupDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_expression: {
+        parameters: {
+            query: {
+                text: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpressionCheckOut"];
                 };
             };
             /** @description Validation Error */

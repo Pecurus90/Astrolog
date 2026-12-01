@@ -235,7 +235,8 @@ def view(conn: sqlite3.Connection, asked: Sequence[str]) -> dict[str, Any]:
             "folders": _folders(discard, aside=False),
         },
         "remain": {"frames": len(kept), "seconds": sum(r.seconds for r in kept),
-                   "total_s": sum(r.seconds for r in rows), "not_measured": not_measured},
+                   "total_s": sum(r.seconds for r in rows), "total_frames": len(rows),
+                   "not_measured": not_measured},
         "aside": {"frames": len(aside), "size_bytes": sum(r.size for r in aside),
                   "frame_ids": [r.frame_id for r in aside], "folders": _folders(aside, aside=True)},
         "tabs": [_tab_out(t, flags[tab_key(t.first)], bands.get(t.first.row["filter_id"]))
@@ -254,5 +255,8 @@ def chart(conn: sqlite3.Connection, asked: Sequence[str], tab: str) -> dict[str,
     for g in groups:
         key = g.summary()["key"]
         frames += [f | {"group": key} for f in read.frames(conn, g) if f["night"] in wanted]
-    frames.sort(key=lambda f: (f["start"] or "", f["id"]))
-    return {"groups": [g.summary() for g in groups], "frames": frames}
+    frames.sort(key=lambda f: (f["start_utc"] or "", f["id"]))
+    return {
+        "groups": [g.summary() | {"rules": read.rules(conn, g)} for g in groups],
+        "frames": frames,
+    }

@@ -888,3 +888,42 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
 - **Trasparenza della notte e dei tratti del verdetto.** Il verdetto legge il valore vero (69,97 e'
   «incerta», ADR 0034, come la tavola in `soglie.js` 194); il numero, intero come a schermo, resta
   dal suo lato: «69», non «70» (`score.shown_clarity`).
+
+## Selezione dei frame -- La pagina senza anteprima (passo 40.1 C4, tavola v82, 1/12)
+
+- **Solo dalle notti.** Tavola: «Un progetto in corso» o «Delle notti». App: lo stato della tavola
+  «progetti non ancora» (v63 2.8), finche' il passo 44 non porta i progetti; niente Avanzamento.
+- **Anteprima del frame.** Tavola: immagine, stretch, centro, angoli, schermo intero. App: lo stato
+  «anteprima non ancora» della tavola (ADR 0051, passo 40.1 C5); il blink scorre i frame nel
+  riquadro senza immagine.
+- **Il calendario** va di mese in mese fra i mesi con frame (la tavola mostra un mese solo,
+  frecce spente) e parte dall'ultima notte con frame.
+- **Dispersione.** Tavola: 1,4826 MAD. App: Qn (ADR 0039), sempre «rispetto al gruppo» a schermo.
+  Una riga dalla mediana tace anche coi valori tutti uguali, «tace: i frame del gruppo hanno tutti
+  lo stesso valore» (Marco 1/12).
+- **Altezza.** Tavola: `<` 30° a valore. App: la soglia dell'oggetto, esteso sotto 30°, stella
+  sotto 45° (ADR 0039, `pipeline_low_objects`); il campo del valore resta vuoto.
+- **Il gruppo** porta anche offset e binning (ADR 0050): linguette «L · offset 30», «L · bin 2»
+  quando un filtro ne ha due (chiesto a Design).
+- **Le soglie della pagina** sono del gruppo del frame nel riquadro quando il suo setup e' quello
+  scelto (tavola: il primo gruppo del setup): con due oggetti nella stessa linguetta, ognuno si
+  cambia guardando un suo frame.
+- **«scarta N» del titolo delle soglie** conta tutto il gruppo, ogni notte (la tavola le sole notti
+  scelte): le soglie valgono per il gruppo intero.
+- **Annulla** riprende le scelte a mano (Scarta, Tieni, Torna alle soglie) degli ultimi 30 gesti
+  di questa visita; non disfa Applica ne' gli spostamenti, che hanno Riporta indietro.
+- **Spostamento lento.** La barra c'e' quando i frame sono piu' di 10: avanza a lotti di 10; il
+  testo non nomina la cartella lenta («Condivisa/Astro risponde piano» della tavola: l'app non sa
+  quale disco e' lento).
+- **Errori dei file.** Oltre ai tre della tavola (sola lettura, disco staccato, file aperto):
+  «c'e' gia' un file», «altro disco», «file non piu' al suo posto», «cestino cambiato» (Marco 1/12).
+  «Il disco … non risponde» nomina la cartella, non il nome del disco.
+- **La formula** la legge il backend (`selection/formula.py`): le differenze di grammatica sono in
+  `selezione.md` («La formula»).
+- **«Dati simulati»** via dal sottotitolo.
+- **SNR coi decimali.** Tavola: intero (393). App: l'SNR della PSF misurato sta sotto 1 (0,136):
+  tre decimali sotto 10, uno fino a 100, intero oltre.
+- **Cartelle col percorso intero** della radice (la tavola mostra nomi corti come «Esterno/Astro»):
+  l'app non sa dare un nome corto a una cartella.
+- **Formula che non si legge**: la bozza non la prende (contratto), quindi niente «! modifiche da
+  applicare» finche' non si legge; l'errore a schermo e' quello della tavola.

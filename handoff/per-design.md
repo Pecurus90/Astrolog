@@ -13,6 +13,15 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
 
 ## Da dare
 
+- [da dare] Selezione dei frame, passo 40.1 C4, 1/12: (a) il gruppo d'oggetto porta anche offset e
+  binning (ADR 0050): linguette «L · offset 30», «L · bin 2» quando un filtro ne ha due, e la riga
+  del resoconto uguale; (b) i testi nuovi dei file scelti da Marco 1/12 («c'e' gia' un file con lo
+  stesso nome», «"scartate" e' su un altro disco», «il file non e' piu' al suo posto», «il cestino
+  e' cambiato: rileggi e conferma di nuovo») e la soglia che tace coi valori tutti uguali; (c) MAD
+  diventa Qn (ADR 0039) e l'Altezza parte dalla soglia dell'oggetto (30° esteso, 45° stella), non
+  da `<` 30 a valore; (d) la barra dello spostamento senza il nome della cartella lenta. Le
+  differenze sono in `handoff/differenze-dalle-tavole.md`, «Selezione dei frame».
+
 - [da dare] Giudizi di gruppo, passo 40.9, 29/11: DECISIONI.md:71 dice che SNR basso, fuoco e HFD
   alta "arrivano piu' avanti, con la regola dei 2,5 Qn". Il fuoco no (Marco 29/11, "5% sulle
   migliori"): «fuoco peggiore» = HFD oltre il 5% del 10° percentile della notte, la regola di

@@ -1598,13 +1598,15 @@ CREATE TABLE selection_group_stats (
   PRIMARY KEY (group_id, measure)
 ) STRICT, WITHOUT ROWID;
 
--- RILEVATO. La soglia di ogni riga accesa per gruppo, applicata e in bozza: «(3.42″)» del motivo.
+-- RILEVATO. La soglia di ogni riga per gruppo, applicata e in bozza, anche spenta (il campo la mostra).
 CREATE TABLE selection_bounds (
   group_id INTEGER NOT NULL REFERENCES selection_groups (id) ON DELETE CASCADE,
   draft    INTEGER NOT NULL CHECK (draft IN (0, 1)),
   measure  TEXT NOT NULL,
   bound    REAL,                -- NULL: la riga tace, col perche'; o l'altezza dell'oggetto
   silent   TEXT CHECK (silent IN ('few_frames', 'no_dispersion', 'no_values')),
+  -- 1: FWHM a valore verso l'alto sotto F del setup (ADR 0050): «scarterebbe tutto» (tavola)
+  takes_all INTEGER NOT NULL DEFAULT 0 CHECK (takes_all IN (0, 1)),
   CHECK (bound IS NULL OR silent IS NULL),
   PRIMARY KEY (group_id, draft, measure)
 ) STRICT, WITHOUT ROWID;

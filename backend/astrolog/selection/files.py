@@ -31,7 +31,8 @@ class Outcome:
     failed: dict[int, Reason] = field(default_factory=dict)
     size: int = 0  # bytes of the files that went
     folders: set[tuple[int, str]] = field(default_factory=set)  # root, folder they left
-    to_trash: int = 0  # Elimina: frames in the trash; the others are gone for good
+    to_trash: int = 0  # Elimina: frames in the trash
+    forever: int = 0  # Elimina: frames gone for good (a file where there is no trash)
 
 
 @dataclass(frozen=True)
@@ -152,8 +153,9 @@ class Plan:
 
     frames: list[int]
     size: int
-    folders: list[tuple[int, str, int]]  # root, folder in "scartate", frames
+    folders: list[tuple[int, str, int, int]]  # root, folder in "scartate", frames, bytes
     trash: dict[int, bool]  # root id: the computer's trash is there
+    forever: int  # frames with a file on a root without the trash: gone for good
 
 
 class TrashChangedError(Exception):
@@ -168,9 +170,10 @@ def deletion_plan(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> Plan:
     """Only frames in "scartate"; the others are not in it. Asks each root's disk."""
     frames: list[int] = []
     size = 0
-    folders: dict[tuple[int, str], int] = {}
+    folders: dict[tuple[int, str], list[int]] = {}  # frames, bytes
     total: dict[int, int] = {}
     roots: dict[int, Path] = {}
+    on: dict[int, set[int]] = {}  # frame: its roots
     for frame_id in dict.fromkeys(frame_ids):
         if _set_aside(conn, frame_id) != aside.SetAside.MOVED:
             continue
@@ -180,12 +183,17 @@ def deletion_plan(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> Plan:
             size += f.size
             total[f.root_id] = total.get(f.root_id, 0) + f.size
             roots[f.root_id] = f.root
-            seen.add((f.root_id, str(PurePosixPath(f.rel_path).parent)))
+            on.setdefault(frame_id, set()).add(f.root_id)
+            key = (f.root_id, str(PurePosixPath(f.rel_path).parent))
+            folders.setdefault(key, [0, 0])[1] += f.size
+            seen.add(key)
         for key in seen:
-            folders[key] = folders.get(key, 0) + 1
+            folders[key][0] += 1
+    has = {root: trash.has_trash(str(path), total[root]) for root, path in roots.items()}
+    forever = sum(1 for rs in on.values() if not all(has[r] for r in rs))
     return Plan(
-        frames, size, [(root, folder, n) for (root, folder), n in sorted(folders.items())],
-        {root: trash.has_trash(str(path), total[root]) for root, path in roots.items()},
+        frames, size, [(root, folder, n, b) for (root, folder), (n, b) in sorted(folders.items())],
+        has, forever,
     )  # fmt: skip
 
 
@@ -205,6 +213,7 @@ def delete(
         if _frame(out, frame_id, files, lambda f: _delete_one(conn, f, plan.trash[f.root_id])):
             in_trash = all(plan.trash[f.root_id] for f in files)
             out.to_trash += in_trash
+            out.forever += not in_trash
             with transaction(conn):
                 conn.execute(
                     "INSERT OR REPLACE INTO selection_deletions VALUES"

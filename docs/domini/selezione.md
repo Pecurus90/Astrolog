@@ -2,7 +2,7 @@
 
 La **Selezione dei frame** sceglie quali frame tenere prima dello stacking: soglie per setup e
 filtro, una formula scritta dall'utente, la scelta a mano, e i file spostati in «scartate» o
-eliminati. Pagina `/selezione`, voce del menu Altro ([`navigazione.md`](navigazione.md)); le
+eliminati. Pagina `/selezione-dei-frame`, voce del menu Altro ([`navigazione.md`](navigazione.md)); le
 partenze in Impostazioni › Selezione dei frame. E' la sola parte dell'app che sposta o cancella un
 FITS ([`spina.md`](spina.md), "Cosa NON fa").
 
@@ -14,16 +14,17 @@ sui numeri; ogni differenza va in `handoff/differenze-dalle-tavole.md`. Parole i
 [`glossario.md`](glossario.md): **Scarta** e **Tieni** (i gesti), **da scartare** (lo stato),
 **in «scartate»** (la cartella); i file che la scansione non legge sono **saltati**.
 
-Non portata (1/12/2026): passo 40.1, cinque commit (C1 questo contratto e la formula; C2 schema,
-regole e verdetti; C3a file, C3b ore; C4 pagina; C5 anteprima). Fatti C1, C2, C3.
+Non finita (1/12/2026): passo 40.1, cinque commit (C1 questo contratto e la formula; C2 schema,
+regole e verdetti; C3a file, C3b ore; C4 pagina; C5 anteprima). Fatti C1, C2, C3, C4a-b (pagina
+senza anteprima); restano C4c (Impostazioni e ingressi) e C5.
 
 ## Cosa chiede l'utente
 
 | richiesta | prova |
 |---|---|
-| Scrivo una formula con le misure e le statistiche del gruppo; se e' sbagliata mi dice cosa manca, con le parole della tavola | `test_selection_formula.py` |
+| Scrivo una formula con le misure e le statistiche del gruppo; se e' sbagliata mi dice cosa manca, con le parole della tavola | `test_selection_formula.py`, `test_a_formula_is_checked_without_writing` |
 | Scelgo da un progetto in corso o dalle notti, e vedo i frame gruppo per gruppo sul grafico «Frame per frame» | `test_the_calendar_has_every_night_with_frames_and_the_last_is_chosen`, `test_the_summary_counts_kept_frames_and_hours_per_object_and_setup`, `test_discard_and_what_remains_for_stacking`, `test_a_frame_in_scartate_is_neither_kept_nor_to_discard`, `test_one_tab_per_filter_and_exposure_with_both_objects`, `test_the_chart_has_the_frames_of_the_chosen_nights_with_their_group`; pagina -- (C4) |
-| Accendo soglie dalla mediana o a valore per setup e filtro; vedo quanti frame scarterebbero prima di applicarle | `test_a_frame_past_median_plus_qn_is_to_discard_with_its_bound`, `test_a_draft_is_written_beside_the_applied_state`, `test_at_limit_is_on_the_good_side_within_one_qn_and_keeps`, `test_eccentricity_is_against_the_setup_over_every_object`, `test_the_altitude_row_reads_the_objects_low_mark`, `test_a_draft_counts_beside_and_apply_makes_it_the_rule`, `test_cancel_drops_the_draft_and_restore_goes_back_to_the_starts`, `test_a_silent_row_says_why`, `test_a_row_the_rules_do_not_allow_is_refused`; pagina -- (C4) |
+| Accendo soglie dalla mediana o a valore per setup e filtro; vedo quanti frame scarterebbero prima di applicarle | `test_a_frame_past_median_plus_qn_is_to_discard_with_its_bound`, `test_a_draft_is_written_beside_the_applied_state`, `test_at_limit_is_on_the_good_side_within_one_qn_and_keeps`, `test_eccentricity_is_against_the_setup_over_every_object`, `test_the_altitude_row_reads_the_objects_low_mark`, `test_a_draft_counts_beside_and_apply_makes_it_the_rule`, `test_cancel_drops_the_draft_and_restore_goes_back_to_the_starts`, `test_a_silent_row_says_why`, `test_a_row_the_rules_do_not_allow_is_refused`, `test_each_row_and_the_formula_say_how_many_they_discard`, `test_a_row_changed_for_the_group_says_so_and_brings_the_setups_start`, `test_a_fwhm_value_under_the_setups_floor_says_it_would_take_all`, `test_a_row_switched_off_still_says_the_bound_it_would_have`, `test_the_group_says_how_many_the_rules_alone_discard`; pagina collaudata (C4) |
 | Scarto o tengo un frame a mano, e la mia scelta vince sulle soglie e resta dopo ogni scansione | `test_the_hand_wins_over_the_rules_and_follows_the_fingerprint`, `test_the_hand_choice_is_written_and_wins` |
 | Le soglie e la formula che ho scritto tornano con le altre risposte su un database nuovo | `test_the_rows_and_the_formula_go_into_the_answers_file_and_come_back` |
 | Sposto i frame da scartare in «scartate» con lo stesso percorso, e li riporto indietro | `test_move_takes_every_file_to_scartate_with_the_same_path_and_the_same_row`, `test_move_never_overwrites_a_file_already_there`, `test_a_frame_with_a_file_left_outside_is_not_in_scartate`, `test_bring_back_retraces_the_path_and_remakes_the_folder`, `test_bring_back_onto_a_taken_place_is_an_error`, `test_an_absorbed_root_keeps_the_way_back`, `test_a_real_scan_after_the_move_finds_the_file_unchanged_and_a_hand_move_counts`, `test_move_then_return_through_the_routes`; pagina -- (C4) |
@@ -77,14 +78,20 @@ frame a cascata. I frame eliminati ne escono.
   oggetto, posa, guadagno, offset, binning. Non sono chiavi delle Impostazioni (`db/config.py`).
 - **Bozza e Applica**: ogni modifica (anche valore ↔ dalla mediana) e' una bozza scritta; i
   conteggi della bozza li scrive chi la salva; i frame cambiano solo dopo Applica. Annulla toglie
-  la bozza, Ripristina riporta il gruppo alle partenze del setup.
+  la bozza, Ripristina riporta il gruppo alle partenze del setup. La bozza porta solo le righe
+  toccate: le altre seguono le partenze del setup anche dopo Applica.
+- **Riga spenta**: la soglia che varrebbe si scrive lo stesso (il campo la mostra, tavola), ma non
+  giudica e non conta. «N da scartare per le soglie applicate» conta solo righe e formula, senza
+  le scelte a mano ne' i frame in «scartate».
 - **Le rotte** (`api/selection.py`): un gruppo si chiama con la sua chiave (setup, filtro,
   gruppo), che resta quando la selezione si riscrive; l'id della riga no. Leggono soglie,
   statistiche, stati e motivi scritti; nessun conto in lettura. `GET /view` (le notti scelte,
   nessuna: l'ultima) e `GET /frames` (una linguetta del filtro, per il grafico) sommano solo righe
   scritte dei frame scelti (stato, posa, byte dei file): le notti le sceglie l'utente, nessuno puo'
   scriverne prima le somme. Il motivo porta il confronto della riga: la pagina scrive
-  «FWHM > 4,29″» (tavola v56.31, solo il valore).
+  «FWHM > 4,29″» (tavola v56.31, solo il valore). Per riga: quanti scarta (le righe dei motivi
+  gia' scritte, contate), la partenza del setup, «cambiata per questo gruppo», «sotto il limite
+  del setup». `GET /expression` legge una formula mentre si scrive, senza scrivere niente.
 
 ### La formula
 

@@ -10,17 +10,20 @@ from pydantic import StringConstraints
 
 from ..clock import now_iso
 from ..selection import files, gestures, read, view
-from ..selection.formula import ExpressionError
+from ..selection.formula import ExpressionError, parse
+from ..selection.rewrite import EXPRESSION_RULE
 from ..selection.rules import Rule, allowed
 from . import work
 from .deps import get_db
 from .models_selection import (
+    EXPRESSION_LENGTH,
     ChoiceIn,
     ChoiceOut,
     DeleteIn,
     DeletionFolderOut,
     DeletionPlanOut,
     DraftIn,
+    ExpressionCheckOut,
     ExpressionOut,
     ExpressionRefusal,
     FilesOutcomeOut,
@@ -73,12 +76,26 @@ def selection_group(
     return SelectionGroupDetailOut(
         group=SelectionGroupOut(**found.summary()),
         rules=[RuleOut(**r) for r in read.rules(conn, found)],
+        expression_discards=read.discards(conn, found).get(EXPRESSION_RULE, 0),
         expression=None if written is None else ExpressionOut(
             text=written.text, enabled=written.enabled, origin=written.origin
         ),
         stats=[StatOut(**dict(s)) for s in read.stats(conn, found)],
         frames=[SelectionFrameOut(**f) for f in read.frames(conn, found)],
     )  # fmt: skip
+
+
+@router.get("/expression", response_model=ExpressionCheckOut)
+def selection_expression(
+    text: Annotated[str, Query(max_length=EXPRESSION_LENGTH)],
+) -> ExpressionCheckOut:
+    """Reads a formula while it is typed, writing nothing: the board's problem and its word, or
+    null when it reads. The draft takes it only once it reads."""
+    try:
+        parse(text)
+    except ExpressionError as err:
+        return ExpressionCheckOut(problem=err.problem, word=err.word)
+    return ExpressionCheckOut(problem=None, word="")
 
 
 @router.get("/view", response_model=SelectionViewOut)
@@ -248,6 +265,7 @@ def _outcome(out: files.Outcome) -> FilesOutcomeOut:
         size_bytes=out.size,
         folders=len(out.folders),
         to_trash=out.to_trash,
+        forever=out.forever,
     )
 
 
@@ -258,10 +276,11 @@ def _plan(conn: sqlite3.Connection, plan: files.Plan) -> DeletionPlanOut:
         size_bytes=plan.size,
         folders=[
             DeletionFolderOut(root_id=root, path=str(Path(paths[root]) / folder), frames=n,
-                              trash=plan.trash[root])
-            for root, folder, n in plan.folders
+                              size_bytes=b, trash=plan.trash[root])
+            for root, folder, n, b in plan.folders
         ],
         trash=[RootTrashIn(root_id=r, trash=t) for r, t in sorted(plan.trash.items())],
+        forever=plan.forever,
     )  # fmt: skip
 
 

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Any
 
+from ..clock import local_iso
 from ..spine import objects
 from ..spine.rigs import titles
 from .aside import SetAside
@@ -19,7 +20,10 @@ from .shots import Shot, load
 MS_PER_S = 1000.0  # [U] exposure_ms is written in milliseconds
 
 _GROUPS = f"""
-SELECT g.*, o.catalog_slug, {objects.NAME_COLUMNS}, fl.name AS filter_name
+SELECT g.*, o.catalog_slug, {objects.NAME_COLUMNS}, fl.name AS filter_name,
+       (SELECT COUNT(*) FROM selection_frames AS d JOIN frames AS x ON x.id = d.frame_id
+        WHERE d.group_id = g.id AND d.draft = 0 AND d.state = 'discard'
+          AND x.set_aside IS NULL) AS discard_by_rules
 FROM selection_groups AS g JOIN objects AS o ON o.id = g.object_id
 LEFT JOIN filters AS fl ON fl.id = g.filter_id
 """  # noqa: S608 - constant fragments of the spine
@@ -50,6 +54,7 @@ class GroupRow:
             "exposure_s": None if r["exposure_ms"] is None else r["exposure_ms"] / MS_PER_S,
             "gain": r["gain"], "offset": r["offset"], "binning": r["binning"],
             "frames": r["frames"], "measured": r["measured"], "discard": r["discard"],
+            "discard_by_rules": r["discard_by_rules"],
             "draft_discard": r["draft_discard"], "has_draft": bool(r["draft"]),
             "arcsec": bool(r["arcsec"]), "floor_arcsec": r["floor_arcsec"],
         }  # fmt: skip
@@ -76,14 +81,43 @@ def rules(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
     """The rows in the board's order, the draft's when there is one, with their written bound."""
     draft = bool(found.row["draft"])
     layers = layered(conn, *found.keys, draft=draft)
+    rig_key, filter_key, _ = found.keys
+    setup = layered(conn, rig_key, filter_key, "", draft=False)  # Impostazioni: Ripristina's
     bounds = {
         r["measure"]: r
         for r in conn.execute(
-            "SELECT measure, bound, silent FROM selection_bounds WHERE group_id = ? AND draft = ?",
+            "SELECT measure, bound, silent, takes_all FROM selection_bounds"
+            " WHERE group_id = ? AND draft = ?",
             (found.row["id"], int(draft)),
         )
     }
-    return [_rule(rule, origin, bounds.get(m.value)) for m, (rule, origin) in layers.items()]
+    hits = discards(conn, found)
+    out = []
+    for m, (rule, origin) in layers.items():
+        start = setup[m][0]
+        bound = bounds.get(m.value)
+        out.append(_rule(rule, origin, bound) | {
+            "discards": hits.get(m.value, 0),
+            "setup": {"enabled": start.enabled, "kind": start.kind.value,
+                      "comparison": start.comparison.value, "amount": start.amount},
+            "changed": origin in (Origin.GROUP, Origin.DRAFT) and rule != start,
+            "below_floor": rule.enabled and bound is not None and bool(bound["takes_all"]),
+        })  # fmt: skip
+    return out
+
+
+_DISCARDS = """
+SELECT v.rule, COUNT(*) FROM selection_verdicts AS v JOIN selection_frames AS s
+  ON s.frame_id = v.frame_id AND s.draft = v.draft
+WHERE s.group_id = ? AND v.draft = ? AND v.at_limit = 0 GROUP BY v.rule
+"""
+
+
+def discards(conn: sqlite3.Connection, found: GroupRow) -> dict[str, int]:
+    """Per row and for the formula, the frames it takes: the verdict rows already written (the
+    draft's when there is one), counted, not judged."""
+    draft = int(bool(found.row["draft"]))
+    return dict(conn.execute(_DISCARDS, (found.row["id"], draft)).fetchall())
 
 
 def _rule(rule: Rule, origin: Origin, bound: sqlite3.Row | None) -> dict[str, Any]:
@@ -108,11 +142,12 @@ def stats(conn: sqlite3.Connection, found: GroupRow) -> list[sqlite3.Row]:
 
 
 _FRAMES = """
-SELECT s.frame_id, s.draft, s.state, f.date_obs, n.night_date, pf.rel_path, f.set_aside
+SELECT s.frame_id, s.draft, s.state, f.date_obs, n.night_date, pf.rel_path, f.set_aside, st.timezone
 FROM selection_frames AS s JOIN frames AS f ON f.id = s.frame_id
 JOIN pipeline_frames AS p ON p.id = f.id
 LEFT JOIN pipeline_files AS pf ON pf.id = p.card_file_id
 LEFT JOIN nights AS n ON n.id = f.night_id
+LEFT JOIN sites AS st ON st.id = n.site_id
 WHERE s.group_id = ? ORDER BY f.date_obs, s.frame_id, s.draft
 """
 # the chart's measures: the board's rows and the two sizes
@@ -163,7 +198,9 @@ def frames(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
         out[r["frame_id"]] = {
             "id": r["frame_id"],
             "name": PurePosixPath(r["rel_path"]).name if r["rel_path"] else None,
-            "night": r["night_date"], "start": r["date_obs"], "state": r["state"],
+            "night": r["night_date"], "start": local_iso(r["date_obs"], r["timezone"]),
+            "start_utc": r["date_obs"],  # the order: a local hour repeats at the clock change
+            "state": r["state"],
             "in_scartate": r["set_aside"] == SetAside.MOVED,
             "verdicts": verdicts[r["frame_id"], 0], "draft_state": None, "draft_verdicts": [],
             "values": {} if shot is None else _values(shot, arcsec),

@@ -146,7 +146,8 @@ def test_delete_without_trash_removes_for_good_and_the_frame_leaves_its_group(
     files.move_out(conn, [frame_id], "ora")
     plan = files.deletion_plan(conn, [frame_id, world["ids"][1]])
     assert (plan.frames, plan.size, plan.trash) == ([frame_id], 100, {world["root_id"]: False})
-    assert plan.folders == [(world["root_id"], "scartate/M31/notte", 1)]
+    assert plan.folders == [(world["root_id"], "scartate/M31/notte", 1, 100)]
+    assert plan.forever == 1  # no trash on this root
     out = files.delete(conn, [frame_id], {world["root_id"]: False}, "ora")
     assert (out.done, out.to_trash) == ([frame_id], 0)
     assert not (root / "scartate").exists()

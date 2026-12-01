@@ -11,6 +11,7 @@ const Confermare = pigra(() => import("./Confermare"), "Confermare")
 const Dashboard = pigra(() => import("./Dashboard"), "Dashboard")
 const Meteo = pigra(() => import("./Meteo"), "Meteo")
 const Notti = pigra(() => import("./Notti"), "Notti")
+const Selezione = pigra(() => import("./Selezione"), "Selezione")
 
 /**
  * Le pagine dell'app in un posto solo: il telaio le legge da qui, e le rotte pure. Due elenchi
@@ -62,7 +63,7 @@ export const PAGINE: readonly Pagina[] = [
   { a: "/meteo", chiave: "nav.weather", posto: "pillole", telefono: true, elemento: <Meteo /> },
   { a: "/piano-della-notte", chiave: "nav.plan", posto: "altro", sotto: "nav.plan.sub" },
   { a: "/planner", chiave: "nav.planner", posto: "altro", sotto: "nav.planner.sub" },
-  { a: "/selezione-dei-frame", chiave: "nav.selection", posto: "altro", sotto: "nav.selection.sub" },
+  { a: "/selezione-dei-frame", chiave: "nav.selection", posto: "altro", sotto: "nav.selection.sub", elemento: <Selezione /> },
   {
     a: "/attrezzatura",
     chiave: "nav.gear",
