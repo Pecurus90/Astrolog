@@ -144,6 +144,31 @@ export function valore(k: string, v: number, arcsec: boolean): string {
   return x.unita ? `${scritto} ${x.unita}` : scritto
 }
 
+/** I confronti di una riga, con la parola della tavola. */
+export const CONFRONTI: readonly (readonly [">" | ">=" | "<" | "<=", Chiave])[] = [
+  [">", "selection.rules.cmp.over"],
+  [">=", "selection.rules.cmp.from"],
+  ["<", "selection.rules.cmp.under"],
+  ["<=", "selection.rules.cmp.upTo"],
+]
+
+/** Quelli che la riga ammette (`rules.allowed`): eccentricita' solo verso l'alto, l'altezza
+ *  dell'oggetto solo sotto. */
+export function confrontiDi(measure: string, amount: number | null) {
+  return CONFRONTI.filter(([c]) =>
+    measure === "eccentricity" ? c.startsWith(">") : amount !== null || c.startsWith("<"),
+  )
+}
+
+/** L'unita' accanto al campo di una soglia a valore; `""` per nessuna. */
+export function unitaDi(k: string, arcsec: boolean): string {
+  const x = misuraDi(k)
+  if (x.unita === "\u2033") return arcsec ? "\u2033" : "px"
+  if (x.forma === "gradi") return "\u00b0"
+  if (x.forma === "percento") return "%"
+  return x.unita === "noise" ? t("selection.u.noise") : x.unita
+}
+
 /** Il segno del confronto a schermo (tavola: `> \u2265 < \u2264`). */
 export const SEGNO: Record<string, string> = { ">": ">", ">=": "\u2265", "<": "<", "<=": "\u2264" }
 

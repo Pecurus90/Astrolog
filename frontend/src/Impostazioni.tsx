@@ -20,6 +20,7 @@ const Cartelle = pigra(() => import("./ImpostazioniCartelle"), "Cartelle")
 const Luna = pigra(() => import("./ImpostazioniLuna"), "Luna")
 const Meteo = pigra(() => import("./ImpostazioniMeteo"), "Meteo")
 const Riconoscitore = pigra(() => import("./ImpostazioniRiconoscitore"), "Riconoscitore")
+const SelezioneDeiFrame = pigra(() => import("./ImpostazioniSelezione"), "SelezioneDeiFrame")
 const Siti = pigra(() => import("./ImpostazioniSiti"), "Siti")
 const PilloleSiti = pigra(() => import("./ImpostazioniSiti"), "PilloleSiti")
 
@@ -72,6 +73,12 @@ export const SEZIONI: readonly Sezione[] = [
     chiave: "settings.moon",
     sotto: "settings.moon.sub",
     elemento: <Luna />,
+  },
+  {
+    a: "/impostazioni/selezione",
+    chiave: "settings.selection",
+    sotto: "settings.selection.sub",
+    elemento: <SelezioneDeiFrame />,
   },
   {
     a: "/impostazioni/servizi",

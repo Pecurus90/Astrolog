@@ -101,9 +101,10 @@ Scelte diverse dalla tavola:
 ## Impostazioni -- il guscio e Generale (passo 33, Impostazioni commit B, 15/11)
 
 Tavola v82 `Impostazioni.dc.html` (desktop 14-41, telefono 216-243, logica 441-473). Fuori:
-- **Le linguette Meteo, Planner, Automazione, Selezione dei frame, Diagnostica.** Tavola: `SEZ`
-  (455). App: Generale, Siti, Cartelle e scansione, ASTAP, Luna, Servizi, Scansioni, Backup.
-  Perche': Meteo arriva al commit D; le altre quattro fuori dalla lista fissa del 14/11.
+- **Le linguette Meteo, Planner, Automazione, Diagnostica.** Tavola: `SEZ` (455). App: Generale,
+  Siti, Cartelle e scansione, Meteo, ASTAP, Luna, Selezione dei frame (40.1 C4c), Servizi,
+  Scansioni, Backup. Perche': Meteo arriva al commit D; le altre tre fuori dalla lista fissa del
+  14/11.
 - **Tema, «Automatico».** Tavola: scelta attiva (`SceltaTema`). App: spento (`aria-disabled`).
   Perche': Marco 15/11, arriva col passo Tema (serve l'ora del sole del sito).
 - **Cartelle, ASTAP, Luna, Servizi, Scansioni, Backup col contenuto di prima.** Tavola: le
@@ -378,8 +379,6 @@ Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla 
 - **Ordine «per ora».** Tavola: gli oggetti uno dopo l'altro (MisureFrame 275, `u.g - w.g`). App:
   l'ordine di ripresa, un separatore a ogni cambio di oggetto. Perche': la didascalia della tavola
   dice «nell'ordine di ripresa»; con oggetti alternati nella notte i due ordini divergono.
-- **Seleziona i frame ↗.** Tavola: il tondo accanto a «Frame per frame» (36). App: assente.
-  Perche': Selezione dei frame non e' ancora portata.
 - **Nota della luminosita' del cielo nel grafico.** Tavola: «c'e' solo con L, nessun filtro e a
   colori» o «serve il bias della camera» (310). App: le stesse frasi (Issue #75, 14/11); «non c'e'
   per questi frame» con motivi diversi o frame ancora da misurare.
@@ -927,3 +926,30 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
   l'app non sa dare un nome corto a una cartella.
 - **Formula che non si legge**: la bozza non la prende (contratto), quindi niente «! modifiche da
   applicare» finche' non si legge; l'errore a schermo e' quello della tavola.
+
+## Impostazioni -- Selezione dei frame e ingresso dalle Notti (passo 40.1 C4c, tavola v82, 1/12)
+
+Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725), `soglie.js`
+128-147; `componenti/MisureFrame.dc.html` 36 e `Riepilogo.dc.html` 188 per il tondo.
+- **Altezza.** Tavola: `< 30°` a valore, «massa d'aria 2 (AAVSO), come il Planner». App: la
+  soglia dell'oggetto (ADR 0039), campo vuoto col segnaposto «—» («dell'oggetto» non entra nei
+  72 px), fonte «la soglia dell'oggetto, … esteso sotto 30°, stella sotto 45°» (Marco 1/12).
+- **Confronti.** Tavola: le quattro voci in ogni riga. App: le quattro ci sono (stessa larghezza,
+  stessa colonna), ma Eccentricita' ha spente `<` e `≤` (solo verso l'alto, DECISIONI v63 2.2) e
+  Altezza dalla soglia dell'oggetto ha spente `>` e `≥`.
+- **Unita' nella fonte** senza spazio («< 30°», «> 65%»), come in italiano; la tavola «30 °».
+- **Rimetti** riporta anche cio' che e' scritto e non salvato (una formula che non si legge).
+- **Formula.** Tavola: parte con «FWHM / SNR > 0,012» spenta. App: vuota, la stessa frase come
+  segnaposto: nessuna formula finche' l'utente non la scrive. Una formula che non si legge non si
+  salva e dice perche', coi testi della Selezione (la tavola salvava tutto).
+- **Il gruppo** porta offset e binning (ADR 0050): «(oggetto, tempo di posa, guadagno, offset e
+  binning)» nel sotto-titolo e in «Come funzionano».
+- **Fondo cielo.** Tavola: «…, spenta · spenta: cambia con la Luna». App: il secondo «spenta» via
+  (errore evidente della tavola: la partenza lo dice gia').
+- **Setup.** Tavola: nome corto nella tendina («FRA400 + 2600MM»), intero sotto. App: il nome
+  del setup in tutti e due (l'app ne ha uno solo). I setup sono quelli con un gruppo della
+  Selezione, cioe' con light originali (anche non ancora misurati); senza: «Nessun setup con
+  frame misurati…» (Marco 1/12; la tavola non ha lo stato vuoto).
+- **Valore lasciando il campo**: si salva quando si esce dal campo (la tavola a ogni tasto).
+- **Il tondo ↗ accanto a «Frame per frame»** c'e' solo nella finestra della notte (come la tavola,
+  `T.notte`) e porta la Selezione su quella notte.

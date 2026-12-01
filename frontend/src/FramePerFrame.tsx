@@ -4,6 +4,7 @@
  * piena e la seconda tratteggiata. Valori ed estremi dall'API; qui il disegno e le scelte.
  */
 import { type MouseEvent, type PointerEvent, type TouchEvent, useState } from "react"
+import { Link } from "react-router"
 
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
@@ -58,6 +59,7 @@ export function FramePerFrame({
   met,
   sel,
   onSel,
+  selezione,
   formato,
 }: {
   misure: Misure
@@ -65,6 +67,8 @@ export function FramePerFrame({
   met: string[]
   sel: number | null
   onSel: (id: number) => void
+  /** The night's Selezione dei frame, for the round beside the title (tavola 36). */
+  selezione?: string | undefined
   formato: Formato
 }) {
   const tel = formato === "telefono"
@@ -110,6 +114,17 @@ export function FramePerFrame({
     <section className="al-c-misure-frame__colonna-4" aria-label={t("chart.section")}>
       <div className="al-c-misure-frame__riga-9">
         <h2 className="al-c-misure-frame__blocco-4">{t("chart.title")}</h2>
+        {selezione && (
+          <Link
+            to={selezione}
+            className="al-bottone al-bottone--tenue al-bottone--icona"
+            aria-label={t("chart.selection")}
+            title={t("nav.selection")}
+            style={{ borderRadius: "50%", width: 44 }}
+          >
+            {"\u2197"}
+          </Link>
+        )}
         <Comandi vista={vista} cambia={cambia} conZenit={conZenit} conLuna={conLuna} />
       </div>
       <div className="al-c-misure-frame__riga-19">

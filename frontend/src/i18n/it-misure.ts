@@ -145,6 +145,7 @@ export const itMisure = {
   // Frame per frame.
   "chart.section": "I grafici",
   "chart.title": "Frame per frame",
+  "chart.selection": "Apri Selezione dei frame",
   "chart.at.zenith": " allo zenit",
   "chart.per.filter": "Un grafico per filtro",
   "chart.per.filter.label": "Grafici per filtro",

@@ -1249,6 +1249,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/selection/starts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Selection Starts
+         * @description The setups of the selection's groups with their filters. Not paged: one per setup and
+         *     filter (ADR 0011).
+         */
+        get: operations["selection_starts"];
+        put?: never;
+        post?: never;
+        /**
+         * Selection Starts Reset
+         * @description Rimetti i valori di partenza: every filter of the setup and its formula back to the app's
+         *     starts; the rows a group changed on the page stay. 404 `setup_not_found`; 409 `worker_busy`.
+         */
+        delete: operations["selection_starts_reset"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/starts/rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Selection Start Rows
+         * @description The rows of a setup and filter with the app's start beside, and the setup's formula.
+         *     404 `setup_not_found`.
+         */
+        get: operations["selection_start_rows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/starts/rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Selection Start Rule
+         * @description Saves one row for the setup and filter; every group that follows it is judged again at
+         *     once. 404 `setup_not_found`; 409 `worker_busy`; 422 `{code: "rule_not_allowed", measure}`.
+         */
+        put: operations["selection_start_rule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/starts/expression": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Selection Start Expression
+         * @description Saves the setup's formula, for every filter (`filter` only picks the rows answered); a
+         *     blank text leaves none. 404 `setup_not_found`; 409 `worker_busy`; 422 `ExpressionRefusal`.
+         */
+        put: operations["selection_start_expression"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/services/sky-key": {
         parameters: {
             query?: never;
@@ -5215,6 +5304,16 @@ export interface components {
             extent_ly: number | null;
         };
         /**
+         * ObjectLowOut
+         * @description The object's altitude, the altitude row's start (ADR 0039).
+         */
+        ObjectLowOut: {
+            /** Extended Deg */
+            extended_deg: number;
+            /** Star Deg */
+            star_deg: number;
+        };
+        /**
          * ObjectMeasures
          * @description The groups are the row's nights, in shooting order; each frame's start in its own site's
          *     zone.
@@ -6873,6 +6972,90 @@ export interface components {
              * @description Why the stage stopped, when it stopped on its own: a code, never a sentence.
              */
             reason?: string | null;
+        };
+        /** StartExpressionOut */
+        StartExpressionOut: {
+            /** Text */
+            text: string;
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** StartFilterOut */
+        StartFilterOut: {
+            /**
+             * Key
+             * @description The filter's key for the other routes; '' without a filter.
+             */
+            key: string;
+            /**
+             * Name
+             * @description Null: frames without a filter.
+             */
+            name: string | null;
+            /** Passband */
+            passband: string | null;
+            /**
+             * Arcsec
+             * @description FWHM in arcseconds; false: in px, no sky scale.
+             */
+            arcsec: boolean;
+        };
+        /** StartRowsOut */
+        StartRowsOut: {
+            /**
+             * Rules
+             * @description In the board's order.
+             */
+            rules: components["schemas"]["StartRuleOut"][];
+            /** @description The setup's; null: none. */
+            expression: components["schemas"]["StartExpressionOut"] | null;
+            /** @description Where the altitude row's start stands. */
+            object_low: components["schemas"]["ObjectLowOut"];
+        };
+        /** StartRuleOut */
+        StartRuleOut: {
+            measure: components["schemas"]["Measure"];
+            /** Enabled */
+            enabled: boolean;
+            kind: components["schemas"]["Kind"];
+            comparison: components["schemas"]["Comparison"];
+            /**
+             * Amount
+             * @description k in Qn, or the value; null: the object's altitude.
+             */
+            amount: number | null;
+            /** @description The app's start, for the line under the row. */
+            start: components["schemas"]["RuleStartOut"];
+            /**
+             * Changed
+             * @description Saved here, not the app's start.
+             */
+            changed: boolean;
+        };
+        /** StartSetupOut */
+        StartSetupOut: {
+            /**
+             * Key
+             * @description The setup's key for the other routes; it stays across scans.
+             */
+            key: string;
+            /** Name */
+            name: string | null;
+            /**
+             * Changed
+             * @description A start or the formula saved here: Rimetti is on.
+             */
+            changed: boolean;
+            /** Filters */
+            filters: components["schemas"]["StartFilterOut"][];
+        };
+        /** StartSetupsOut */
+        StartSetupsOut: {
+            /**
+             * Setups
+             * @description The setups with a group in the selection.
+             */
+            setups: components["schemas"]["StartSetupOut"][];
         };
         /** StatOut */
         StatOut: {
@@ -9930,6 +10113,161 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FilesOutcomeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_starts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartSetupsOut"];
+                };
+            };
+        };
+    };
+    selection_starts_reset: {
+        parameters: {
+            query: {
+                rig: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartSetupsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_start_rows: {
+        parameters: {
+            query: {
+                rig: string;
+                filter: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartRowsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_start_rule: {
+        parameters: {
+            query: {
+                rig: string;
+                filter: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartRowsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_start_expression: {
+        parameters: {
+            query: {
+                rig: string;
+                filter: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpressionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartRowsOut"];
                 };
             };
             /** @description Validation Error */

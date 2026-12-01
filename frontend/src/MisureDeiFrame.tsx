@@ -65,12 +65,15 @@ export function MisureDeiFrame({
   formato,
   tipo = "notte",
   esiti,
+  selezione,
 }: {
   misure: Misure
   formato: Formato
   tipo?: Tipo
   /** L'esito di ogni gruppo accanto alla sua riga in *A confronto*: le notti dell'oggetto. */
   esiti?: ReadonlyMap<string, EsitoDelGruppo>
+  /** La Selezione dei frame della notte (tavola Riepilogo `SEL`): solo nelle Notti. */
+  selezione?: string
 }) {
   const tel = formato === "telefono"
   const [scelta, setScelta] = useState<Scelta>({ gruppo: null, filtro: null })
@@ -211,6 +214,7 @@ export function MisureDeiFrame({
           met={met}
           sel={sel}
           onSel={setSel}
+          selezione={selezione}
           formato={formato}
         />
         <IlFrame misure={misure} scelta={scelta} sel={sel} onSel={setSel} tipo={tipo} />

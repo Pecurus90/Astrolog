@@ -135,6 +135,7 @@ export const enMisure = {
 
   "chart.section": "The charts",
   "chart.title": "Frame by frame",
+  "chart.selection": "Open Frame selection",
   "chart.at.zenith": " at zenith",
   "chart.per.filter": "One chart per filter",
   "chart.per.filter.label": "Charts per filter",

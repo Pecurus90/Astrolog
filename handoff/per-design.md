@@ -179,6 +179,12 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
   tavola disegna anche il contenitore dei blocchi vuoto (`blocchi: []` e' vero per `sc-if`), 18 px
   in piu' prima di Salva; l'app non lo disegna; (b) nel filtro nuovo «Quante bande» non ha
   nessuna pillola scelta mentre una banda e' gia' in vista: l'app sceglie «1». Allineare la tavola.
+- [da dare] Impostazioni › Selezione dei frame (porting 1/12): (a) Altezza parte dalla soglia
+  dell'oggetto (esteso 30°, stella 45°, ADR 0039): campo vuoto con «—», fonte scritta; (b)
+  Eccentricita' solo `>` `≥` (v63 2.2) e Altezza dell'oggetto solo `<` `≤`: le altre voci spente;
+  (c) «spenta · spenta: cambia con la Luna» ripete; (d) unita' «30 °» con lo spazio; (e) al
+  telefono le pillole dei filtri a una lettera sono larghe 24-28 px (sotto 44); (f) manca lo stato
+  vuoto (nessun setup con frame); (g) il gruppo porta offset e binning. Allineare la tavola.
 ## Date, da controllare alla consegna
 
 - [fatta v82] Dashboard, Il 2026 e Filtri del 2026 (porting 11/11): (a) «4.6» col punto e' un

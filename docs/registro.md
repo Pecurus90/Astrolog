@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 426; senza fonte: 0.
-Fonti: C norma: 216; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T tecnico: 104.
+Valori: 427; senza fonte: 0.
+Fonti: C norma: 216; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T tecnico: 105.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -145,6 +145,12 @@ Fonti: C norma: 216; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T
 |---|---|---|
 | search_archive(q=) | `Query("", max_length=200)` | T |
 | search_archive(limit=) | `Query(5, ge=1, le=20)` | T |
+
+### api/selection_starts.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| Key | `Annotated[str, Query(max_length=500)]` | T |
 
 ### api/sites.py
 

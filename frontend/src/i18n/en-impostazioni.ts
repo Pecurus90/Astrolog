@@ -375,4 +375,61 @@ export const enImpostazioni = {
   "backup.found.question": "Restore the saved data? The folders will be read again.",
   "backup.found.restore": "Restore",
   "backup.found.decline": "Start from scratch",
+  "settings.selection": "Frame selection",
+  "settings.selection.sub": "the threshold defaults, per setup and filter",
+  "settings.selection.loading": "Loading the defaults",
+  "settings.selection.failed": "Defaults not available.",
+  "settings.selection.empty":
+    "No setup with measured frames: the defaults are chosen per setup and filter. Scan the folders, then come back here.",
+  "settings.selection.setup": "Setup",
+  "settings.selection.filter": "Filter",
+  "settings.selection.under":
+    "{setup} \u00b7 {filtro} \u00b7 they apply to every group of this setup and filter (object, exposure time, gain, offset and binning), until you change them for a group in Selection.",
+  "settings.selection.cmp": "Comparison for {misura}",
+  "settings.selection.value": "Value for {misura}",
+  "settings.selection.kind": "How {misura} is counted",
+  "settings.selection.kind.group": "relative to the group",
+  "settings.selection.kind.setup": "relative to the setup",
+  "settings.selection.kind.value": "value",
+  "settings.selection.kind.valueIn": "value, in {u}",
+  "settings.selection.changed": "\u00b7 changed",
+  "settings.selection.start": "default {soglia}{spenta} \u00b7 {fonte}",
+  "settings.selection.start.off": ", off",
+  "settings.selection.objectLow": "the object's threshold",
+  "settings.selection.objectLow.placeholder": "\u2014",
+  "settings.selection.src.qn": "Rousseeuw & Croux 1993",
+  "settings.selection.src.eccentricity":
+    "only the most elongated: the setup elongates them \u00b7 Rousseeuw & Croux 1993",
+  "settings.selection.src.background": "changes with the Moon \u00b7 Rousseeuw & Croux 1993",
+  "settings.selection.src.altitude": "extended below {e}\u00b0, star below {s}\u00b0",
+  "settings.selection.src.signal_weight":
+    "the weight used when integrating \u00b7 Rousseeuw & Croux 1993",
+  "settings.selection.src.trails": "every trail the app finds (from 0 to 16 per frame)",
+  "settings.selection.src.sky_rate":
+    "compared across different exposure times \u00b7 Rousseeuw & Croux 1993",
+  "settings.selection.src.moon_altitude":
+    "from the horizon, when it rises: like the Moon rule",
+  "settings.selection.src.moon_separation": "no convention: you choose",
+  "settings.selection.src.moon_illumination": "ING rule: grey up to 0.65",
+  "settings.selection.formula.source":
+    "for all the setup's filters \u00b7 checked in Selection, on the frames",
+  "settings.selection.note":
+    "Frame selection starts from these values. There you change them only for the group you are looking at; here they are saved for everyone.",
+  "settings.selection.reset": "Put back the default values",
+  "settings.selection.how": "How they work",
+  "settings.selection.how.mark":
+    "A threshold marks the frame to discard; moving it to \u201cscartate\u201d is up to you, and it can be undone.",
+  "settings.selection.how.hand": "A choice made by hand always wins, even if you change the threshold afterwards.",
+  "settings.selection.how.group":
+    "The group is object, setup, filter, exposure time, gain, offset and binning, with all the nights. Thresholds relative to the group are counted there, on the measured frames; below 10 frames they stay silent and say so.",
+  "settings.selection.how.relative":
+    "Relative to the group: how far a frame is from the median, in group dispersions; the default is {k}. Eccentricity is counted on the setup and only upwards: the setup elongates the stars.",
+  "settings.selection.how.limit":
+    "At the limit: on the good side, within one dispersion of the threshold. A threshold on a value has no \u201cat the limit\u201d.",
+  "settings.selection.how.here":
+    "Here the defaults are saved, for all groups. In Frame selection you change them only for the group you are looking at: there they stay \u201cchanged for this group\u201d, with Restore.",
+  "settings.selection.how.formula":
+    "The formula reads all the frame measures, even those without a threshold: the \u201cAdd\u2026\u201d list in Selection shows them.",
+  "settings.selection.how.unmeasured":
+    "Frames not yet measured stay out: the thresholds do not touch them.",
 }

@@ -958,7 +958,13 @@ catalogo conosce, come *M 81* o *m81*, diventa quella voce del catalogo; un altr
 Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu **Altro**.
 
 - **Si parte dalle notti**: nel calendario tocchi le notti con frame, anche piu' d'una. A destra
-  vedi, per oggetto e setup, quanti frame di ogni filtro sono tenuti e quante ore restano.
+  vedi, per oggetto e setup, quanti frame di ogni filtro sono tenuti e quante ore restano. Dalla
+  finestra di una notte ci arrivi col tondo ↗ accanto a *Frame per frame*.
+- **Le partenze stanno in Impostazioni**, *Selezione dei frame*: per ogni setup e filtro scegli
+  quali soglie sono accese e da dove partono, e una formula per il setup. Valgono subito per ogni
+  gruppo che non hai cambiato nella pagina; **Rimetti i valori di partenza** torna a quelle
+  dell'app. Accanto a ogni riga c'e' la fonte del numero. L'altezza parte dalla soglia
+  dell'oggetto: un oggetto esteso sotto 30°, una stella sotto 45°.
 - **Le soglie segnano, tu decidi.** Il grafico *Frame per frame* mostra un filtro alla volta, con
   la misura che scegli e la soglia tratteggiata. Una soglia «rispetto al gruppo» parte dalla
   mediana del gruppo (oggetto, setup, filtro, posa, guadagno, offset e binning) e tace finche' il

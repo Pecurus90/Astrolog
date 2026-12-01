@@ -383,4 +383,65 @@ export const itImpostazioni = {
   "backup.found.question": "Ripristinare i dati salvati? Le cartelle si rileggono.",
   "backup.found.restore": "Ripristina",
   "backup.found.decline": "Inizia da zero",
+  // Impostazioni.dc.html, Selezione dei frame (v82, 151-172); gruppo con offset e binning (ADR 0050)
+  "settings.selection": "Selezione dei frame",
+  "settings.selection.sub": "le partenze delle soglie, per setup e filtro",
+  "settings.selection.loading": "Caricamento delle partenze",
+  "settings.selection.failed": "Partenze non disponibili.",
+  "settings.selection.empty":
+    "Nessun setup con frame misurati: le partenze si scelgono per setup e filtro. Scansiona le cartelle, poi torna qui.",
+  "settings.selection.setup": "Setup",
+  "settings.selection.filter": "Filtro",
+  "settings.selection.under":
+    "{setup} \u00b7 {filtro} \u00b7 valgono per ogni gruppo di questo setup e filtro (oggetto, tempo di posa, guadagno, offset e binning), finch\u00e9 nella Selezione non le cambi per un gruppo.",
+  "settings.selection.cmp": "Confronto per {misura}",
+  "settings.selection.value": "Valore per {misura}",
+  "settings.selection.kind": "Come si conta {misura}",
+  "settings.selection.kind.group": "rispetto al gruppo",
+  "settings.selection.kind.setup": "rispetto al setup",
+  "settings.selection.kind.value": "valore",
+  "settings.selection.kind.valueIn": "valore, in {u}",
+  "settings.selection.changed": "\u00b7 cambiato",
+  "settings.selection.start": "partenza {soglia}{spenta} \u00b7 {fonte}",
+  "settings.selection.start.off": ", spenta",
+  // Marco 1/12/2026: la riga Altezza parte dalla soglia dell'oggetto (ADR 0039), campo vuoto
+  "settings.selection.objectLow": "la soglia dell'oggetto",
+  // Marco 1/12: "dell'oggetto" non entra nei 72 px della tavola; lo dice la fonte
+  "settings.selection.objectLow.placeholder": "\u2014",
+  "settings.selection.src.qn": "Rousseeuw & Croux 1993",
+  "settings.selection.src.eccentricity":
+    "solo le pi\u00f9 allungate: le allunga il setup \u00b7 Rousseeuw & Croux 1993",
+  // la tavola ripete "spenta": la riga lo dice gia' dalla partenza
+  "settings.selection.src.background": "cambia con la Luna \u00b7 Rousseeuw & Croux 1993",
+  "settings.selection.src.altitude": "esteso sotto {e}\u00b0, stella sotto {s}\u00b0",
+  "settings.selection.src.signal_weight":
+    "il peso con cui si integra \u00b7 Rousseeuw & Croux 1993",
+  "settings.selection.src.trails": "ogni scia trovata dall'app (da 0 a 16 per frame)",
+  "settings.selection.src.sky_rate":
+    "si confronta fra tempi di posa diversi \u00b7 Rousseeuw & Croux 1993",
+  "settings.selection.src.moon_altitude":
+    "dall'orizzonte, quando sorge: come la regola della Luna",
+  "settings.selection.src.moon_separation": "nessuna convenzione: scegli tu",
+  "settings.selection.src.moon_illumination": "regola di ING: grigio fino a 0,65",
+  "settings.selection.formula.source":
+    "per tutti i filtri del setup \u00b7 si controlla nella Selezione, sui frame",
+  "settings.selection.note":
+    "La Selezione dei frame parte da questi valori. L\u00ec li cambi solo per il gruppo che guardi; qui si salvano per tutti.",
+  "settings.selection.reset": "Rimetti i valori di partenza",
+  "settings.selection.how": "Come funzionano",
+  "settings.selection.how.mark":
+    "Una soglia segna il frame da scartare; lo spostamento in \u00abscartate\u00bb lo fai tu, e si annulla.",
+  "settings.selection.how.hand": "La scelta a mano vince sempre, anche se poi cambi la soglia.",
+  "settings.selection.how.group":
+    "Il gruppo \u00e8 oggetto, setup, filtro, tempo di posa, guadagno, offset e binning, con tutte le notti. Le soglie rispetto al gruppo si contano l\u00ec, sui frame misurati; sotto 10 frame tacciono e lo dicono.",
+  "settings.selection.how.relative":
+    "Rispetto al gruppo: quanto un frame si allontana dalla mediana, in dispersioni del gruppo; la partenza \u00e8 {k}. L'eccentricit\u00e0 si conta sul setup e solo verso l'alto: le stelle le allunga il setup.",
+  "settings.selection.how.limit":
+    "Al limite: dalla parte buona, entro una dispersione dalla soglia. Una soglia a valore non ha \u00abal limite\u00bb.",
+  "settings.selection.how.here":
+    "Qui si salvano le partenze, per tutti i gruppi. Nella Selezione dei frame le cambi solo per il gruppo che guardi: l\u00ec restano \u00abcambiata per questo gruppo\u00bb, con Ripristina.",
+  "settings.selection.how.formula":
+    "La formula legge tutte le misure dei frame, anche quelle senza soglia: l'elenco \u00abAggiungi\u2026\u00bb della Selezione le mostra.",
+  "settings.selection.how.unmeasured":
+    "I frame non ancora misurati restano fuori: le soglie non li toccano.",
 }

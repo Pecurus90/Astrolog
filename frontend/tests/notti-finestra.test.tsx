@@ -334,6 +334,13 @@ describe("frame per frame e tilt e curvatura", () => {
     expect(within(grafici).queryByRole("combobox", { name: "Valore" })).toBeNull()
   })
 
+  it("il tondo accanto a Frame per frame apre la Selezione dei frame di quella notte", async () => {
+    const d = await finestra()
+    const grafici = await within(d).findByRole("region", { name: "I grafici" })
+    const vai = within(grafici).getByRole("link", { name: "Apri Selezione dei frame" })
+    expect(vai.getAttribute("href")).toBe("/selezione-dei-frame?notte=2024-05-18")
+  })
+
   it("i frame senza filtro hanno pillola, riga per filtro e grafico col loro nome", async () => {
     const corpo = {
       ...MISURE,

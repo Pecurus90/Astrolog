@@ -16,9 +16,10 @@ import {
   type Regola,
   SEGNO,
   cifre,
-  misuraDi,
+  confrontiDi,
   nomeGruppo,
   nomeMisura,
+  unitaDi,
   valore,
 } from "./SelezioneDati"
 
@@ -28,13 +29,6 @@ export interface Bozza {
   expression: { text: string; enabled: boolean } | null
 }
 
-const CONFRONTI: [string, Chiave][] = [
-  [">", "selection.rules.cmp.over"],
-  [">=", "selection.rules.cmp.from"],
-  ["<", "selection.rules.cmp.under"],
-  ["<=", "selection.rules.cmp.upTo"],
-]
-
 /** Il valore nel campo: la soglia calcolata per una riga dalla mediana (tavola v56.31), il valore
  *  scritto per una a valore. */
 function nelCampo(r: Regola): string {
@@ -42,15 +36,6 @@ function nelCampo(r: Regola): string {
   if (v === null) return ""
   if (r.kind === "value") return alPiu(v, 2)
   return decimali(v, cifre(r.measure, v))
-}
-
-function unita(m: string, arcsec: boolean): string {
-  const u = misuraDi(m).unita
-  if (u === "\u2033") return arcsec ? "\u2033" : "px"
-  const forma = misuraDi(m).forma
-  if (forma === "gradi") return "\u00b0"
-  if (forma === "percento") return "%"
-  return u === "noise" ? t("selection.u.noise") : u
 }
 
 const riga = (r: Regola, cambia: Partial<RigaIn> = {}): RigaIn => ({
@@ -93,21 +78,19 @@ function Confronto({
         <>
           <div className="al-sel__strato-1" onClick={() => apri(false)} />
           <div className="al-sel__strato-11" role="listbox" aria-label={aria}>
-            {CONFRONTI.filter(([c]) => r.measure !== "eccentricity" || c.startsWith(">")).map(
-              ([c, w]) => (
-                <a
-                  key={c}
-                  className="al-sel__riga-28"
-                  href="#"
-                  role="option"
-                  aria-selected={c === r.comparison ? "true" : "false"}
-                  onClick={gesto(() => scegli(c))}
-                >
-                  <b className="al-sel__blocco-16">{SEGNO[c]}</b>
-                  <span className="al-sel__testo-29">{t(w)}</span>
-                </a>
-              ),
-            )}
+            {confrontiDi(r.measure, r.amount).map(([c, w]) => (
+              <a
+                key={c}
+                className="al-sel__riga-28"
+                href="#"
+                role="option"
+                aria-selected={c === r.comparison ? "true" : "false"}
+                onClick={gesto(() => scegli(c))}
+              >
+                <b className="al-sel__blocco-16">{SEGNO[c]}</b>
+                <span className="al-sel__testo-29">{t(w)}</span>
+              </a>
+            ))}
           </div>
         </>
       )}
@@ -200,7 +183,7 @@ function RigaSoglia({
           aria-invalid={cattivo ? "true" : "false"}
           className="al-campo al-campo--piccolo al-campo--numero al-sel__blocco-17"
         />
-        <span className="al-sel__testo-30">{unita(r.measure, arcsec)}</span>
+        <span className="al-sel__testo-30">{unitaDi(r.measure, arcsec)}</span>
         {r.changed && (
           <span
             style={{

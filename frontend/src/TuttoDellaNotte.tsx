@@ -131,7 +131,14 @@ export function TuttoDellaNotte({
         <Setups setups={d.rigs} formato={formato} />
         <Oggetti d={d} formato={formato} onChiudi={onChiudi} />
         <div className="al-c-riepilogo__blocco-4">
-          {mis.data && <MisureDeiFrame key={id} misure={mis.data} formato={formato} />}
+          {mis.data && (
+            <MisureDeiFrame
+              key={id}
+              misure={mis.data}
+              formato={formato}
+              selezione={`/selezione-dei-frame?notte=${d.night.night_date}`}
+            />
+          )}
           {mis.isError && !mis.data && (
             <Avviso
               formato={formato}
