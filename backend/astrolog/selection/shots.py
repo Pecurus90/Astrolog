@@ -71,8 +71,8 @@ LEFT JOIN pipeline_cards AS c ON c.file_id = p.card_file_id
 LEFT JOIN pipeline_solutions AS sol ON sol.frame_id = f.id AND sol.outcome = 'solved'
 LEFT JOIN pipeline_low_objects AS lo ON lo.frame_id = f.id
 WHERE f.image_type = 'light' AND f.copy_of IS NULL
-ORDER BY f.id
 """  # noqa: S608 - our column map, not user values
+_OF_GROUP = " AND f.id IN (SELECT frame_id FROM selection_frames WHERE group_id = ? AND draft = 0)"
 
 
 @dataclass(frozen=True)
@@ -144,6 +144,11 @@ def _shot(row: sqlite3.Row, rig_keys: dict[int, str]) -> Shot:
     )  # fmt: skip
 
 
-def load(conn: sqlite3.Connection) -> list[Shot]:
+def load(conn: sqlite3.Connection, group_id: int | None = None) -> list[Shot]:
+    """Every frame of the selection, or the ones a written group holds."""
     rig_keys = {r["id"]: key for key, r in rigs_with_keys(conn)}
-    return [_shot(r, rig_keys) for r in conn.execute(_FRAMES)]
+    if group_id is None:
+        rows = conn.execute(_FRAMES + " ORDER BY f.id")
+    else:
+        rows = conn.execute(_FRAMES + _OF_GROUP + " ORDER BY f.id", (group_id,))
+    return [_shot(r, rig_keys) for r in rows]

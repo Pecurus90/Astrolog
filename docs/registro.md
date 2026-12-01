@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 419; senza fonte: 0.
-Fonti: C norma: 213; U usanza: 4; D metodo: 37; M misura: 23; P decisione: 42; T tecnico: 102.
+Valori: 421; senza fonte: 0.
+Fonti: C norma: 213; U usanza: 5; D metodo: 37; M misura: 23; P decisione: 42; T tecnico: 103.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -50,6 +50,12 @@ Fonti: C norma: 213; U usanza: 4; D metodo: 37; M misura: 23; P decisione: 42; T
 | simbolo | valore | fonte |
 |---|---|---|
 | NightMeasures.site_bortle | `le=9,` | C Bortle 2001: nine classes |
+
+### api/models_selection.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| EXPRESSION_LENGTH | `2000` | T |
 
 ### api/models_site.py
 
@@ -721,6 +727,12 @@ Fonti: C norma: 213; U usanza: 4; D metodo: 37; M misura: 23; P decisione: 42; T
 | simbolo | valore | fonte |
 |---|---|---|
 | MAX_DEPTH | `50` | T |
+
+### selection/read.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| MS_PER_S | `1000.0` | U |
 
 ### selection/rules.py
 

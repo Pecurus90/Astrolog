@@ -961,6 +961,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/selection/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Selection Groups
+         * @description Every group of the selection, or those with a frame in the `night` evenings given. Not
+         *     paged: a group per object, setup, filter and exposure, it grows with the setups, not the
+         *     frames (ADR 0011).
+         */
+        get: operations["selection_groups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Selection Group
+         * @description One group: its rows (the draft's when there is one) with their written bound or why they are
+         *     silent, the formula, the stats, every frame with its state, the draft's beside and why. Not
+         *     paged: the chart draws the whole group (ADR 0011). 404 `group_not_found`.
+         */
+        get: operations["selection_group"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/frames/{frame_id}/choice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Selection Choice
+         * @description Scarta, Tieni, or null to take the hand back; it wins over the rows and holds across scans.
+         *     409 `worker_busy`; 404 `frame_not_found`: not a frame of the selection.
+         */
+        put: operations["selection_choice"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/group/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Selection Draft
+         * @description Replaces the group's draft; the frames change only at Applica. 404 `group_not_found`;
+         *     409 `worker_busy`; 422 `ExpressionRefusal` for a formula that does not read;
+         *     422 `{code: "rule_not_allowed", measure}` for a row the board does not have (eccentricity
+         *     downward, the object's altitude upward, a relative row without its k); 422
+         *     `{code: "rule_repeated", measure}` for a row given twice. A null `expression` keeps the
+         *     draft's formula.
+         */
+        put: operations["selection_draft"];
+        post?: never;
+        /**
+         * Selection Cancel
+         * @description Annulla: the draft goes. 404 `group_not_found`; 409 `worker_busy`.
+         */
+        delete: operations["selection_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/group/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Selection Apply
+         * @description Applica: the draft becomes the group's rows. 404 `group_not_found`; 409 `worker_busy`.
+         */
+        post: operations["selection_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/group/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Selection Restore
+         * @description Ripristina: the group goes back to the setup's rows, draft included. 404 `group_not_found`;
+         *     409 `worker_busy`.
+         */
+        delete: operations["selection_restore"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/services/sky-key": {
         parameters: {
             query?: never;
@@ -2172,6 +2307,29 @@ export interface components {
              */
             dark: components["schemas"]["DarkStretchOut"][];
         };
+        /** ChoiceIn */
+        ChoiceIn: {
+            /**
+             * Choice
+             * @description Null takes the hand back.
+             */
+            choice: ("discard" | "keep") | null;
+        };
+        /** ChoiceOut */
+        ChoiceOut: {
+            /** Frame Id */
+            frame_id: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured";
+        };
+        /**
+         * Comparison
+         * @enum {string}
+         */
+        Comparison: ">" | ">=" | "<" | "<=";
         /**
          * CoordinatesEdit
          * @description The answer about a place: "the frames taken at these coordinates are of this site".
@@ -2322,6 +2480,28 @@ export interface components {
              * @enum {string}
              */
             unit: "ly" | "million_ly";
+        };
+        /** DraftIn */
+        DraftIn: {
+            /** Rules */
+            rules: components["schemas"]["RuleIn"][];
+            /** @description The formula; null leaves it as it is. */
+            expression: components["schemas"]["ExpressionIn"] | null;
+        };
+        /** ExpressionIn */
+        ExpressionIn: {
+            /** Text */
+            text: string;
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** ExpressionOut */
+        ExpressionOut: {
+            /** Text */
+            text: string;
+            /** Enabled */
+            enabled: boolean;
+            origin: components["schemas"]["Origin"];
         };
         /**
          * Family
@@ -3337,6 +3517,11 @@ export interface components {
          */
         Key: "year" | "type" | "constellation" | "filter" | "form" | "site" | "optics" | "camera" | "catalog";
         /**
+         * Kind
+         * @enum {string}
+         */
+        Kind: "relative" | "value";
+        /**
          * LastScanOut
          * @description The newest gesture whose receipts have all closed, summed: the gear menu's last-scan line
          *     (Telaio v76).
@@ -3429,6 +3614,12 @@ export interface components {
             /** Pixel Um */
             pixel_um: number | null;
         };
+        /**
+         * Measure
+         * @description Frame measures the formula reads; columns live in selection.measures.
+         * @enum {string}
+         */
+        Measure: "fwhm" | "hfd" | "stars" | "eccentricity" | "snr" | "background" | "gradient" | "altitude" | "signal_weight" | "trails" | "sky_rate" | "moon_altitude" | "moon_separation" | "moon_illumination" | "psf_residual" | "fwhm_sigma" | "eccentricity_sigma" | "saturated" | "psf_flux" | "psf_mean_flux" | "psf_count" | "median" | "sigma" | "entropy" | "noise_ratio" | "mstar" | "nstar" | "row_banding" | "column_banding" | "gradient_angle" | "azimuth" | "hour_angle" | "pier_side" | "zero_point" | "sun_altitude";
         /** MeasureOut */
         MeasureOut: {
             /**
@@ -4684,6 +4875,12 @@ export interface components {
             bias_adu: number;
         };
         /**
+         * Origin
+         * @description Which layer a row comes from: the page says "cambiata per questo gruppo" for `group`.
+         * @enum {string}
+         */
+        Origin: "start" | "setup" | "group" | "draft";
+        /**
          * Overlapping
          * @description A registered folder the probed one holds or sits inside, with its present frames.
          */
@@ -5269,6 +5466,37 @@ export interface components {
          * @enum {string}
          */
         RowKind: "filter" | "others" | "no_filter";
+        /** RuleIn */
+        RuleIn: {
+            measure: components["schemas"]["Measure"];
+            /** Enabled */
+            enabled: boolean;
+            kind: components["schemas"]["Kind"];
+            comparison: components["schemas"]["Comparison"];
+            /** Amount */
+            amount: number | null;
+        };
+        /** RuleOut */
+        RuleOut: {
+            measure: components["schemas"]["Measure"];
+            /** Enabled */
+            enabled: boolean;
+            kind: components["schemas"]["Kind"];
+            comparison: components["schemas"]["Comparison"];
+            /**
+             * Amount
+             * @description k in Qn, or the value; null: the object's altitude.
+             */
+            amount: number | null;
+            origin: components["schemas"]["Origin"];
+            /**
+             * Bound
+             * @description The written bound; null when off or silent.
+             */
+            bound: number | null;
+            /** Silent */
+            silent: ("few_frames" | "no_dispersion" | "no_values") | null;
+        };
         /**
          * Sampling
          * @description The scale in "/px, and the seeing it is best for: from 2x to 3x the scale.
@@ -5509,6 +5737,111 @@ export interface components {
              */
             archive_empty: boolean;
             examples: components["schemas"]["SearchExamples"];
+        };
+        /** SelectionFrameOut */
+        SelectionFrameOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string | null;
+            /**
+             * Night
+             * @description The evening's date, in the site's time zone.
+             */
+            night: string | null;
+            /** Start */
+            start: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured";
+            /** Verdicts */
+            verdicts: components["schemas"]["VerdictOut"][];
+            /** Draft State */
+            draft_state: ("kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured") | null;
+            /** Draft Verdicts */
+            draft_verdicts: components["schemas"]["VerdictOut"][];
+            /**
+             * Values
+             * @description The chart's measures the frame has.
+             */
+            values: {
+                [key: string]: number;
+            };
+        };
+        /** SelectionGroupDetailOut */
+        SelectionGroupDetailOut: {
+            group: components["schemas"]["SelectionGroupOut"];
+            /**
+             * Rules
+             * @description The draft's when there is one, in the board's order.
+             */
+            rules: components["schemas"]["RuleOut"][];
+            /** @description The formula that holds, null: none. */
+            expression: components["schemas"]["ExpressionOut"] | null;
+            /** Stats */
+            stats: components["schemas"]["StatOut"][];
+            /** Frames */
+            frames: components["schemas"]["SelectionFrameOut"][];
+        };
+        /** SelectionGroupOut */
+        SelectionGroupOut: {
+            /**
+             * Key
+             * @description The group's key for the other routes; it stays across rewrites.
+             */
+            key: string;
+            /** Object Key */
+            object_key: string;
+            /** Object Name */
+            object_name: string;
+            /** Setup Name */
+            setup_name: string | null;
+            /**
+             * Filter Name
+             * @description Null: frames without a filter.
+             */
+            filter_name: string | null;
+            /** Exposure S */
+            exposure_s: number | null;
+            /** Gain */
+            gain: unknown;
+            /** Offset */
+            offset: unknown;
+            /** Binning */
+            binning: unknown;
+            /** Frames */
+            frames: number;
+            /** Measured */
+            measured: number;
+            /**
+             * Discard
+             * @description To discard, by the rows, the formula or the hand.
+             */
+            discard: number;
+            /**
+             * Draft Discard
+             * @description What the draft would discard; null: no draft.
+             */
+            draft_discard: number | null;
+            /** Has Draft */
+            has_draft: boolean;
+            /**
+             * Arcsec
+             * @description FWHM and HFD in arcseconds; false: in px, no sky scale.
+             */
+            arcsec: boolean;
+            /**
+             * Floor Arcsec
+             * @description The setup's F; null in px or no aperture.
+             */
+            floor_arcsec: number | null;
+        };
+        /** SelectionGroupsOut */
+        SelectionGroupsOut: {
+            /** Groups */
+            groups: components["schemas"]["SelectionGroupOut"][];
         };
         /** SettingsOut */
         SettingsOut: {
@@ -5970,6 +6303,23 @@ export interface components {
              */
             reason?: string | null;
         };
+        /** StatOut */
+        StatOut: {
+            measure: components["schemas"]["Measure"];
+            /** Median */
+            median: number;
+            /**
+             * Dispersion
+             * @description Qn; null under 10 frames or all equal.
+             */
+            dispersion: number | null;
+            /** Minimum */
+            minimum: number;
+            /** Maximum */
+            maximum: number;
+            /** N */
+            n: number;
+        };
         /**
          * Subject
          * @description An object the sky found in the frames of a group, and in how many.
@@ -6305,6 +6655,20 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VerdictOut */
+        VerdictOut: {
+            /**
+             * Rule
+             * @description The row's measure, or `formula`.
+             */
+            rule: string;
+            /** At Limit */
+            at_limit: boolean;
+            /** Value */
+            value: number | null;
+            /** Bound */
+            bound: number | null;
         };
         /**
          * WaitingPoses
@@ -8447,6 +8811,231 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScanErrorList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_groups: {
+        parameters: {
+            query?: {
+                night?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionGroupsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_group: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionGroupDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_choice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                frame_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChoiceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_draft: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionGroupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_cancel: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionGroupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_apply: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionGroupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_restore: {
+        parameters: {
+            query: {
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionGroupOut"];
                 };
             };
             /** @description Validation Error */

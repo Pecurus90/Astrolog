@@ -1,0 +1,137 @@
+"""The user's selection gestures (selezione.md): Scarta/Tieni, the draft, Applica, Annulla,
+Ripristina. Each writes what was said, then the selection is rewritten whole."""
+
+import json
+import sqlite3
+from collections.abc import Iterable
+from dataclasses import dataclass
+from enum import StrEnum
+
+from ..db.transaction import transaction
+from ..spine.declarations import EntityType, forget, write_declaration
+from . import rewrite
+from .formula import parse
+from .rules import Rule
+
+type GroupKeys = tuple[str, str, str]  # rig_key, filter_key, group_key of selection_rules
+CHOICE_FIELD = "choice"
+
+
+class Choice(StrEnum):
+    DISCARD = "discard"  # Scarta
+    KEEP = "keep"  # Tieni
+
+
+@dataclass(frozen=True)
+class Draft:
+    rules: list[Rule]
+    expression: tuple[str, bool] | None  # text and on/off; None: the formula stays as it is
+
+
+def keys_of(text: str) -> GroupKeys | None:
+    """The page's key: a JSON array of the three; None when it does not read."""
+    try:
+        found = json.loads(text)
+    except ValueError:
+        return None
+    if not (isinstance(found, list) and len(found) == 3 and all(isinstance(k, str) for k in found)):
+        return None
+    return found[0], found[1], found[2]
+
+
+def key_text(keys: Iterable[str]) -> str:
+    return json.dumps(list(keys), ensure_ascii=False)
+
+
+def set_choice(conn: sqlite3.Connection, frame_id: int, choice: Choice | None, now: str) -> bool:
+    """False when the frame is not in the selection; None takes the hand back."""
+    row = conn.execute(
+        "SELECT p.fingerprint FROM selection_frames AS s JOIN pipeline_frames AS p"
+        " ON p.id = s.frame_id WHERE s.frame_id = ? AND s.draft = 0",
+        (frame_id,),
+    ).fetchone()
+    if row is None:
+        return False
+    with transaction(conn):
+        if choice is None:
+            forget(conn, EntityType.FRAME, row["fingerprint"], CHOICE_FIELD)
+        else:
+            write_declaration(conn, EntityType.FRAME, row["fingerprint"], CHOICE_FIELD,
+                              choice.value, now)  # fmt: skip
+    rewrite.rewrite(conn)
+    return True
+
+
+_WHERE = "rig_key = ? AND filter_key = ? AND group_key = ?"
+
+
+def save_draft(conn: sqlite3.Connection, keys: GroupKeys, draft: Draft) -> None:
+    """Replaces the group's draft; raises ExpressionError for a formula that does not read."""
+    if draft.expression is not None:
+        parse(draft.expression[0])
+    with transaction(conn):
+        tables = _TABLES if draft.expression is not None else _TABLES[:1]  # null keeps it
+        _drop(conn, keys, draft=True, tables=tables)
+        conn.executemany(
+            "INSERT INTO selection_rules VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)",
+            [(*keys, r.measure.value, int(r.enabled), r.kind.value, r.comparison.value,
+              r.amount) for r in draft.rules],
+        )  # fmt: skip
+        if draft.expression is not None:
+            text, enabled = draft.expression
+            conn.execute(
+                "INSERT INTO selection_formulas VALUES (?, ?, ?, 1, ?, ?)",
+                (*keys, text.strip(), int(enabled)),
+            )
+    rewrite.rewrite(conn)
+
+
+def apply(conn: sqlite3.Connection, keys: GroupKeys) -> None:
+    """The draft becomes the group's rows; the rows it does not name stay."""
+    with transaction(conn):
+        conn.execute(_APPLIED_RULES_GO, (*keys, *keys))
+        conn.execute(_APPLIED_EXPRESSION_GOES, (*keys, *keys))
+        for table in ("selection_rules", "selection_formulas"):
+            conn.execute(
+                f"UPDATE {table} SET draft = 0 WHERE {_WHERE} AND draft = 1",  # noqa: S608
+                keys,
+            )
+    rewrite.rewrite(conn)
+
+
+_APPLIED_RULES_GO = f"""
+DELETE FROM selection_rules WHERE {_WHERE} AND draft = 0 AND measure IN
+  (SELECT measure FROM selection_rules WHERE {_WHERE} AND draft = 1)
+"""  # noqa: S608 - constant fragments
+_APPLIED_EXPRESSION_GOES = f"""
+DELETE FROM selection_formulas WHERE {_WHERE} AND draft = 0 AND EXISTS
+  (SELECT 1 FROM selection_formulas WHERE {_WHERE} AND draft = 1)
+"""  # noqa: S608 - constant fragments
+
+
+def cancel(conn: sqlite3.Connection, keys: GroupKeys) -> None:
+    """Annulla: the draft goes, the rows stay."""
+    with transaction(conn):
+        _drop(conn, keys, draft=True)
+    rewrite.rewrite(conn)
+
+
+def restore(conn: sqlite3.Connection, keys: GroupKeys) -> None:
+    """Ripristina: the group goes back to the setup's rows, its draft too."""
+    with transaction(conn):
+        _drop(conn, keys, draft=True)
+        _drop(conn, keys, draft=False)
+    rewrite.rewrite(conn)
+
+
+_TABLES = ("selection_rules", "selection_formulas")
+
+
+def _drop(
+    conn: sqlite3.Connection, keys: GroupKeys, *, draft: bool, tables: tuple[str, ...] = _TABLES
+) -> None:
+    for table in tables:
+        conn.execute(
+            f"DELETE FROM {table} WHERE {_WHERE} AND draft = ?",  # noqa: S608 - our tables
+            (*keys, int(draft)),
+        )

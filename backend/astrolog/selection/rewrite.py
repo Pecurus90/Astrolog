@@ -40,6 +40,7 @@ class _Out:
     stats: list[tuple[object, ...]] = field(default_factory=list)
     frames: list[tuple[object, ...]] = field(default_factory=list)
     verdicts: list[tuple[object, ...]] = field(default_factory=list)
+    bounds: list[tuple[object, ...]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -77,30 +78,42 @@ def _floor(group: _Group) -> float | None:
     return seeing_floor_arcsec(aperture, statistics.median(scales))
 
 
+@dataclass(frozen=True)
+class _Bound:
+    """A row's bound in a group; None with why it is silent, or for the object's altitude."""
+
+    bound: float | None
+    dispersion: float | None
+    silent: str | None
+
+
+def _bound(rule: Rule, group: _Group) -> _Bound:
+    if rule.kind is Kind.VALUE:
+        return _Bound(rule.amount, None, None)
+    ref = group.setup_eccentricity if rule.measure is Measure.ECCENTRICITY else (
+        group.stats.get(rule.measure)
+    )  # fmt: skip
+    if ref is None:
+        return _Bound(None, None, "no_values")
+    if ref.n < MIN_VALUES:
+        return _Bound(None, None, "few_frames")
+    if ref.dispersion is None:
+        return _Bound(None, None, "no_dispersion")
+    return _Bound(relative_bound(rule, ref.median, ref.dispersion), ref.dispersion, None)
+
+
 def _rule_verdict(
-    rule: Rule, shot: Shot, group: _Group
+    rule: Rule, bound: _Bound, shot: Shot, group: _Group
 ) -> tuple[Outcome, float | None, float | None] | None:
     if rule.measure is Measure.ALTITUDE and rule.kind is Kind.VALUE and rule.amount is None:
         if shot.low:  # the object's altitude, 30 extended, 45 star (ADR 0039)
             return Outcome.DISCARD, shot.values.get(Measure.ALTITUDE), None
         return None
     value = shot.value(rule.measure, group.arcsec)
-    if value is None:
+    if value is None or bound.bound is None:
         return None
-    if rule.kind is Kind.VALUE:
-        assert rule.amount is not None
-        outcome = judge(rule, value, rule.amount, None)
-        return None if outcome is None else (outcome, value, rule.amount)
-    ref = (
-        group.setup_eccentricity
-        if rule.measure is Measure.ECCENTRICITY
-        else (group.stats.get(rule.measure))
-    )
-    if ref is None or ref.dispersion is None:
-        return None
-    bound = relative_bound(rule, ref.median, ref.dispersion)
-    outcome = judge(rule, value, bound, ref.dispersion)
-    return None if outcome is None else (outcome, value, bound)
+    outcome = judge(rule, value, bound.bound, bound.dispersion)
+    return None if outcome is None else (outcome, value, bound.bound)
 
 
 def _parsed(text: str | None) -> Expression | None:
@@ -138,26 +151,52 @@ def _state(shot: Shot, choice: str | None, discarded: bool) -> str:
 
 
 def _judge_group(conn: sqlite3.Connection, group: _Group, draft: bool,
-                 choices: dict[str, str], out: _Out) -> None:  # fmt: skip
+                 choices: dict[str, str], out: _Out) -> int:  # fmt: skip
+    """The group's frames judged once; returns how many are to discard, hand included."""
+    discards = 0
     rig_key, filter_key, group_key = group.shots[0].rule_keys
     rules = rules_for(conn, rig_key, filter_key, group_key, draft=draft)
-    expression = _parsed(expression_for(conn, rig_key, filter_key, group_key, draft=draft))
+    on = {r: _bound(r, group) for r in rules.values() if r.enabled}
+    out.bounds.extend(
+        (group.id, int(draft), r.measure.value, b.bound, b.silent) for r, b in on.items()
+    )
+    judging = _Judging(
+        group, on, _parsed(expression_for(conn, rig_key, filter_key, group_key, draft=draft)),
+        int(draft),
+    )  # fmt: skip
     for shot in group.shots:
-        discarded = False
-        if shot.measured:
-            for rule in rules.values():
-                if not rule.enabled or (found := _rule_verdict(rule, shot, group)) is None:
-                    continue
-                outcome, value, bound = found
-                discarded |= outcome is Outcome.DISCARD
-                at_limit = int(outcome is Outcome.AT_LIMIT)
-                out.verdicts.append((shot.id, int(draft), rule.measure.value, at_limit, value,
-                                     bound))  # fmt: skip
-            if expression is not None and _expression_says(expression, shot, group):
-                discarded = True
-                out.verdicts.append((shot.id, int(draft), EXPRESSION_RULE, 0, None, None))
+        discarded = shot.measured and _judge_shot(shot, judging, out)
         state = _state(shot, choices.get(shot.fingerprint), discarded)
+        discards += state in ("discard", "discard_by_hand")
         out.frames.append((shot.id, int(draft), group.id, state))
+    return discards
+
+
+@dataclass(frozen=True)
+class _Judging:
+    """One pass on a group: rows switched on with their bounds, its formula, applied or draft."""
+
+    group: _Group
+    on: dict[Rule, _Bound]
+    expression: Expression | None
+    draft: int
+
+
+def _judge_shot(shot: Shot, judging: _Judging, out: _Out) -> bool:
+    """Verdict rows of one measured frame; True if any row or the formula discards it."""
+    discarded = False
+    for rule, bound in judging.on.items():
+        if (found := _rule_verdict(rule, bound, shot, judging.group)) is None:
+            continue
+        outcome, value, limit = found
+        discarded |= outcome is Outcome.DISCARD
+        out.verdicts.append((shot.id, judging.draft, rule.measure.value,
+                             int(outcome is Outcome.AT_LIMIT), value, limit))  # fmt: skip
+    if judging.expression is not None and _expression_says(judging.expression, shot,
+                                                           judging.group):  # fmt: skip
+        discarded = True
+        out.verdicts.append((shot.id, judging.draft, EXPRESSION_RULE, 0, None, None))
+    return discarded
 
 
 def _has_draft(conn: sqlite3.Connection, keys: tuple[str, str, str]) -> bool:
@@ -192,15 +231,17 @@ def _write(conn: sqlite3.Connection, out: _Out) -> None:
     replace_rows(conn, "selection_group_stats", _STATS, out.stats)
     replace_rows(conn, "selection_frames", _FRAMES, out.frames)
     replace_rows(conn, "selection_verdicts", _VERDICTS, out.verdicts)
+    replace_rows(conn, "selection_bounds", _BOUNDS, out.bounds)
 
 
 # module level: mutmut upper-cases SQL names in functions, and SQLite ignores case
 _GROUPS = ("id", "object_id", "rig_id", "filter_id", "exposure_ms", "gain", '"offset"',
-           "binning", "rig_key", "filter_key", "group_key", "frames", "measured", "arcsec",
-           "floor_arcsec", "draft")  # fmt: skip
+           "binning", "rig_key", "filter_key", "group_key", "frames", "measured", "discard",
+           "draft_discard", "arcsec", "floor_arcsec", "draft")  # fmt: skip
 _STATS = ("group_id", "measure", "median", "dispersion", "minimum", "maximum", "n")
 _FRAMES = ("frame_id", "draft", "group_id", "state")
 _VERDICTS = ("frame_id", "draft", "rule", "at_limit", "value", "bound")
+_BOUNDS = ("group_id", "draft", "measure", "bound", "silent")
 
 
 def rewrite(conn: sqlite3.Connection) -> None:
@@ -217,16 +258,16 @@ def rewrite(conn: sqlite3.Connection) -> None:
                                              start=1):  # fmt: skip
             group = _group(gid, key, members, setup_ecc.get(key.rig_id))
             draft = _has_draft(conn, members[0].rule_keys)
+            discard = _judge_group(conn, group, False, choices, out)
+            draft_discard = _judge_group(conn, group, True, choices, out) if draft else None
             out.groups.append((
                 gid, key.object_id, key.rig_id, key.filter_id, key.exposure_ms, key.gain,
                 key.offset, key.binning, *members[0].rule_keys, len(members),
-                sum(s.measured for s in members), int(group.arcsec), _floor(group), int(draft),
+                sum(s.measured for s in members), discard, draft_discard, int(group.arcsec),
+                _floor(group), int(draft),
             ))  # fmt: skip
             out.stats.extend(
                 (gid, m.value, st.median, st.dispersion, st.minimum, st.maximum, st.n)
                 for m, st in group.stats.items()
             )
-            _judge_group(conn, group, False, choices, out)
-            if draft:
-                _judge_group(conn, group, True, choices, out)
         _write(conn, out)

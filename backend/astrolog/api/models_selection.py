@@ -1,0 +1,125 @@
+"""The Selection of frames, ready for the screen (`docs/domini/selezione.md`)."""
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+from ..selection.formula import Measure, Problem
+from ..selection.rules import Comparison, Kind, Origin
+
+FrameState = Literal["kept", "discard", "kept_by_hand", "discard_by_hand", "not_measured"]
+Silent = Literal["few_frames", "no_dispersion", "no_values"]
+
+
+class SelectionGroupOut(BaseModel):
+    key: str = Field(description="The group's key for the other routes; it stays across rewrites.")
+    object_key: str
+    object_name: str
+    setup_name: str | None
+    filter_name: str | None = Field(description="Null: frames without a filter.")
+    exposure_s: float | None
+    gain: Any
+    offset: Any
+    binning: Any
+    frames: int
+    measured: int
+    discard: int = Field(description="To discard, by the rows, the formula or the hand.")
+    draft_discard: int | None = Field(description="What the draft would discard; null: no draft.")
+    has_draft: bool
+    arcsec: bool = Field(description="FWHM and HFD in arcseconds; false: in px, no sky scale.")
+    floor_arcsec: float | None = Field(description="The setup's F; null in px or no aperture.")
+
+
+class SelectionGroupsOut(BaseModel):
+    groups: list[SelectionGroupOut]
+
+
+class RuleOut(BaseModel):
+    measure: Measure
+    enabled: bool
+    kind: Kind
+    comparison: Comparison
+    amount: float | None = Field(description="k in Qn, or the value; null: the object's altitude.")
+    origin: Origin
+    bound: float | None = Field(description="The written bound; null when off or silent.")
+    silent: Silent | None
+
+
+class ExpressionOut(BaseModel):
+    text: str
+    enabled: bool
+    origin: Origin
+
+
+class StatOut(BaseModel):
+    measure: Measure
+    median: float
+    dispersion: float | None = Field(description="Qn; null under 10 frames or all equal.")
+    minimum: float
+    maximum: float
+    n: int
+
+
+class VerdictOut(BaseModel):
+    rule: str = Field(description="The row's measure, or `formula`.")
+    at_limit: bool
+    value: float | None
+    bound: float | None
+
+
+class SelectionFrameOut(BaseModel):
+    id: int
+    name: str | None
+    night: str | None = Field(description="The evening's date, in the site's time zone.")
+    start: str | None
+    state: FrameState
+    verdicts: list[VerdictOut]
+    draft_state: FrameState | None
+    draft_verdicts: list[VerdictOut]
+    values: dict[str, float] = Field(description="The chart's measures the frame has.")
+
+
+class SelectionGroupDetailOut(BaseModel):
+    group: SelectionGroupOut
+    rules: list[RuleOut] = Field(description="The draft's when there is one, in the board's order.")
+    expression: ExpressionOut | None = Field(description="The formula that holds, null: none.")
+    stats: list[StatOut]
+    frames: list[SelectionFrameOut]
+
+
+class ChoiceIn(BaseModel):
+    choice: Literal["discard", "keep"] | None = Field(description="Null takes the hand back.")
+
+
+class ChoiceOut(BaseModel):
+    frame_id: int
+    state: FrameState
+
+
+class RuleIn(BaseModel):
+    measure: Measure
+    enabled: bool
+    kind: Kind
+    comparison: Comparison
+    amount: float | None
+
+
+EXPRESSION_LENGTH = 2000  # [T] a formula of a hundred rows still fits; the parser stays bounded
+
+
+class ExpressionIn(BaseModel):
+    text: str = Field(max_length=EXPRESSION_LENGTH)
+    enabled: bool
+
+
+class DraftIn(BaseModel):
+    rules: list[RuleIn] = Field(max_length=len(Measure))
+    expression: ExpressionIn | None = Field(description="The formula; null leaves it as it is.")
+
+
+class ExpressionRefusal(BaseModel):
+    """422 detail for a formula that does not read: the board's problem and its word."""
+
+    code: Literal["expression"]
+    problem: Problem
+    word: str

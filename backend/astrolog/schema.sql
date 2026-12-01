@@ -1568,6 +1568,9 @@ CREATE TABLE selection_groups (
   group_key   TEXT NOT NULL,
   frames      INTEGER NOT NULL CHECK (frames > 0),
   measured    INTEGER NOT NULL CHECK (measured BETWEEN 0 AND frames),
+  discard     INTEGER NOT NULL CHECK (discard BETWEEN 0 AND frames),  -- da scartare, mano compresa
+  -- quanti la bozza darebbe da scartare; NULL senza bozza
+  draft_discard INTEGER CHECK (draft_discard BETWEEN 0 AND frames),
   -- FWHM e HFD in secondi d'arco se ogni frame misurato ha la scala del cielo, se no in px
   arcsec      INTEGER NOT NULL CHECK (arcsec IN (0, 1)),
   -- F del setup (ADR 0050) sulla scala mediana del gruppo: una FWHM a valore sotto scarta tutto;
@@ -1586,6 +1589,17 @@ CREATE TABLE selection_group_stats (
   maximum    REAL NOT NULL,
   n          INTEGER NOT NULL CHECK (n > 0),
   PRIMARY KEY (group_id, measure)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. La soglia di ogni riga accesa per gruppo, applicata e in bozza: «(3.42″)» del motivo.
+CREATE TABLE selection_bounds (
+  group_id INTEGER NOT NULL REFERENCES selection_groups (id) ON DELETE CASCADE,
+  draft    INTEGER NOT NULL CHECK (draft IN (0, 1)),
+  measure  TEXT NOT NULL,
+  bound    REAL,                -- NULL: la riga tace, col perche'; o l'altezza dell'oggetto
+  silent   TEXT CHECK (silent IN ('few_frames', 'no_dispersion', 'no_values')),
+  CHECK (bound IS NULL OR silent IS NULL),
+  PRIMARY KEY (group_id, draft, measure)
 ) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. Lo stato di ogni frame dei gruppi, applicato (draft 0) e, per i gruppi con una

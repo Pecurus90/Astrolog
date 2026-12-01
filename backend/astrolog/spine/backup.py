@@ -15,6 +15,7 @@ from ..db import config
 from ..db.transaction import transaction
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
+from ..selection import rewrite as selection_rewrite
 from . import declarations, gear, gear_usage, previews
 
 log = logging.getLogger(__name__)
@@ -94,6 +95,10 @@ def collect(
         "camera_biases": rows(
             "SELECT camera, offset, bias_adu FROM pipeline_camera_bias ORDER BY camera, offset"
         ),
+        **{
+            table: rows(f"SELECT {', '.join(columns)} FROM {table} ORDER BY {', '.join(columns)}")  # noqa: S608
+            for table, columns in _SELECTION
+        },
         # the file beside the database names each photo, the export carries it
         "previews": previews.for_backup(conn, photos),
     }
@@ -186,7 +191,7 @@ def has_answers(data: dict[str, Any]) -> bool:
 
 _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
-    "camera_biases", "previews",
+    "camera_biases", "previews", "selection_rules", "selection_formulas",
 )  # fmt: skip
 
 
@@ -199,7 +204,14 @@ def summary(data: dict[str, Any]) -> dict[str, Any]:
         "instruments": len(data.get("instruments", [])),
         "filters": len(data.get("filters", [])),
         "answers": sum(
-            len(data.get(k, [])) for k in ("declarations", "header_aliases", "camera_biases")
+            len(data.get(k, []))
+            for k in (
+                "declarations",
+                "header_aliases",
+                "camera_biases",
+                "selection_rules",
+                "selection_formulas",
+            )  # fmt: skip
         ),
     }
 
@@ -230,6 +242,7 @@ def restore(
         if db_path is not None:
             replaced = previews.restore(conn, db_path, data.get("previews", []))
         gear_usage.restore_rigs(conn, now)
+    selection_rewrite.rewrite(conn)  # the rows and choices that came back judge at once
     if db_path is not None:  # after the commit: a rolled-back import keeps its photos
         previews.drop_unused(conn, db_path, replaced)
 
@@ -266,6 +279,19 @@ def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -
             " VALUES (?, ?, ?)",
             (b["camera"], b["offset"], b["bias_adu"]),
         )
+    for table, columns in _SELECTION:  # the selection's rows, keyed by setup, filter and group
+        marks = ", ".join("?" * len(columns))  # segnaposto-ok: the columns, not the rows
+        conn.executemany(
+            f"INSERT OR REPLACE INTO {table} ({', '.join(columns)}) VALUES ({marks})",  # noqa: S608
+            [tuple(r[c] for c in columns) for r in data.get(table, [])],
+        )
+
+
+_SELECTION: Final = (
+    ("selection_rules", ("rig_key", "filter_key", "group_key", "draft", "measure", "enabled",
+                         "kind", "comparison", "amount")),
+    ("selection_formulas", ("rig_key", "filter_key", "group_key", "draft", "text", "enabled")),
+)  # fmt: skip
 
 
 class _Table(NamedTuple):

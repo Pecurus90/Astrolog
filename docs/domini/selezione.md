@@ -23,8 +23,9 @@ regole e verdetti; C3 file; C4 pagina; C5 anteprima). Le tabelle nominate qui na
 |---|---|
 | Scrivo una formula con le misure e le statistiche del gruppo; se e' sbagliata mi dice cosa manca, con le parole della tavola | `test_selection_formula.py` |
 | Scelgo da un progetto in corso o dalle notti, e vedo i frame gruppo per gruppo sul grafico «Frame per frame» | -- (C4) |
-| Accendo soglie dalla mediana o a valore per setup e filtro; vedo quanti frame scarterebbero prima di applicarle | `test_a_frame_past_median_plus_qn_is_to_discard_with_its_bound`, `test_a_draft_is_written_beside_the_applied_state`, `test_at_limit_is_on_the_good_side_within_one_qn_and_keeps`, `test_eccentricity_is_against_the_setup_over_every_object`, `test_the_altitude_row_reads_the_objects_low_mark`; rotte e pagina -- (C2, C4) |
-| Scarto o tengo un frame a mano, e la mia scelta vince sulle soglie e resta dopo ogni scansione | `test_the_hand_wins_over_the_rules_and_follows_the_fingerprint`; il gesto dalla pagina -- (C2) |
+| Accendo soglie dalla mediana o a valore per setup e filtro; vedo quanti frame scarterebbero prima di applicarle | `test_a_frame_past_median_plus_qn_is_to_discard_with_its_bound`, `test_a_draft_is_written_beside_the_applied_state`, `test_at_limit_is_on_the_good_side_within_one_qn_and_keeps`, `test_eccentricity_is_against_the_setup_over_every_object`, `test_the_altitude_row_reads_the_objects_low_mark`, `test_a_draft_counts_beside_and_apply_makes_it_the_rule`, `test_cancel_drops_the_draft_and_restore_goes_back_to_the_starts`, `test_a_silent_row_says_why`, `test_a_row_the_rules_do_not_allow_is_refused`; pagina -- (C4) |
+| Scarto o tengo un frame a mano, e la mia scelta vince sulle soglie e resta dopo ogni scansione | `test_the_hand_wins_over_the_rules_and_follows_the_fingerprint`, `test_the_hand_choice_is_written_and_wins` |
+| Le soglie e la formula che ho scritto tornano con le altre risposte su un database nuovo | `test_the_rows_and_the_formula_go_into_the_answers_file_and_come_back` |
 | Sposto i frame da scartare in «scartate» con lo stesso percorso, e li riporto indietro | -- (C3) |
 | Elimino dal disco i frame in «scartate»: nel cestino se c'e', e se non c'e' l'app me lo dice prima | -- (C3) |
 | Le ore di Notti, Archivio, Oggetti contano solo i frame tenuti | -- (C3) |
@@ -74,7 +75,11 @@ frame a cascata. I frame eliminati ne escono.
   ricostruisce: ottica, camera e focale come il nome del setup, nome del filtro, e per il gruppo
   oggetto, posa, guadagno, offset, binning. Non sono chiavi delle Impostazioni (`db/config.py`).
 - **Bozza e Applica**: ogni modifica (anche valore ↔ dalla mediana) e' una bozza scritta; i
-  conteggi della bozza li scrive chi la salva; i frame cambiano solo dopo Applica.
+  conteggi della bozza li scrive chi la salva; i frame cambiano solo dopo Applica. Annulla toglie
+  la bozza, Ripristina riporta il gruppo alle partenze del setup.
+- **Le rotte** (`api/selection.py`): un gruppo si chiama con la sua chiave (setup, filtro,
+  gruppo), che resta quando la selezione si riscrive; l'id della riga no. Leggono soglie,
+  statistiche, stati e motivi scritti; nessun conto in lettura.
 
 ### La formula
 

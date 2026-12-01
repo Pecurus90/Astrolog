@@ -105,39 +105,92 @@ ORDER BY group_key <> '', draft
 """
 
 
-def rules_for(
+class Origin(StrEnum):
+    """Which layer a row comes from: the page says "cambiata per questo gruppo" for `group`."""
+
+    START = "start"
+    SETUP = "setup"
+    GROUP = "group"
+    DRAFT = "draft"
+
+
+def layered(
     conn: sqlite3.Connection, rig_key: str, filter_key: str, group_key: str, *, draft: bool
-) -> dict[Measure, Rule]:
+) -> dict[Measure, tuple[Rule, Origin]]:
     """Starts, then the setup and filter's rows, then the group's, then its draft if asked."""
-    rules = dict(STARTS)
+    rules = {m: (r, Origin.START) for m, r in STARTS.items()}
     for row in conn.execute(_ROWS, (rig_key, filter_key, group_key, int(draft))):
         measure = Measure(row["measure"])
         if measure not in rules:
             continue
-        rules[measure] = replace(
-            rules[measure],
+        rule = replace(
+            rules[measure][0],
             enabled=bool(row["enabled"]),
             kind=Kind(row["kind"]),
             comparison=Comparison(row["comparison"]),
             amount=row["amount"],
         )
+        rules[measure] = (rule, _origin(row))
     return rules
 
 
+def _origin(row: sqlite3.Row) -> Origin:
+    if row["draft"]:
+        return Origin.DRAFT
+    return Origin.GROUP if row["group_key"] else Origin.SETUP
+
+
+def rules_for(
+    conn: sqlite3.Connection, rig_key: str, filter_key: str, group_key: str, *, draft: bool
+) -> dict[Measure, Rule]:
+    layers = layered(conn, rig_key, filter_key, group_key, draft=draft)
+    return {m: rule for m, (rule, _) in layers.items()}
+
+
+def allowed(rule: Rule) -> bool:
+    """The rows the schema and the board allow: a known row, eccentricity only upward, the
+    object's altitude only under, a relative row with its k."""
+    if rule.measure not in STARTS:
+        return False
+    if rule.measure is Measure.ECCENTRICITY and not rule.comparison.upward:
+        return False
+    if rule.amount is None:
+        return (rule.measure is Measure.ALTITUDE and rule.kind is Kind.VALUE
+                and not rule.comparison.upward)  # fmt: skip
+    return rule.kind is Kind.VALUE or rule.amount > 0
+
+
 _EXPRESSION = """
-SELECT text, enabled FROM selection_formulas
+SELECT text, enabled, group_key, draft FROM selection_formulas
 WHERE rig_key = ? AND ((filter_key = '' AND group_key = '') OR (filter_key = ? AND group_key = ?))
   AND draft <= ?
 ORDER BY group_key <> '', draft
 """
 
 
-def expression_for(
+@dataclass(frozen=True)
+class Written:
+    """The formula that holds for a group, as written, with its layer."""
+
+    text: str
+    enabled: bool
+    origin: Origin
+
+
+def expression_layer(
     conn: sqlite3.Connection, rig_key: str, filter_key: str, group_key: str, *, draft: bool
-) -> str | None:
-    """The group's formula, else the setup's; None when there is none or it is off."""
+) -> Written | None:
+    """The group's formula (its draft if asked), else the setup's; None when there is none."""
     rows = conn.execute(_EXPRESSION, (rig_key, filter_key, group_key, int(draft))).fetchall()
     if not rows:
         return None
-    chosen = rows[-1]
-    return chosen["text"] if chosen["enabled"] else None
+    row = rows[-1]
+    return Written(row["text"], bool(row["enabled"]), _origin(row))
+
+
+def expression_for(
+    conn: sqlite3.Connection, rig_key: str, filter_key: str, group_key: str, *, draft: bool
+) -> str | None:
+    """The formula text that judges, None when there is none or it is off."""
+    found = expression_layer(conn, rig_key, filter_key, group_key, draft=draft)
+    return found.text if found is not None and found.enabled else None
