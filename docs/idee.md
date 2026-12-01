@@ -9,8 +9,7 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
 - **Dividere i frame di una notte dal fondo cielo** (1/10/2026): il fondo separa bande larghe e
   strette di ordini di grandezza; si cercano gli scalini, non le soglie, campione i frame che il
   filtro lo scrivono. Il fondo lo misura `measure` (`pipeline_measures`); la divisione a mano resta.
-- **Il cielo dentro l'app senza chiave** (1/10/2026): il dato di luminosita' a 30" pesa 2,9 GB,
-  ridotto la casella diventa di 9 km. Si riapre se qualcuno pubblica un dato piu' compatto.
+- **Il cielo dentro l'app senza chiave** (1/10/2026): dato a 30" 2,9 GB, ridotto caselle di 9 km.
 - **Il dubbio sull'oggetto, non sul frame** (1/10/2026): un frame sbagliato dentro un oggetto
   lucchettato non fa arrivare domande. Voluto; si riapre con una vista per questo genere di segnale.
 - **La relazione parte/adiacenza fra oggetti** (1/10/2026): `NGC 2244` nella Rosetta, `M 110`
@@ -58,3 +57,4 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
 - **Attrezzatura come la tavola v82** (Marco, 14/11/2026): calcolati del modulo a ogni tasto (una
   rotta dalla bozza); «inserito manualmente» sui filtri (`detected` dall'API).
 - **Previsione prima della Luna nel giro** (15/11/2026): calendario 6 s prima, il sito nuovo aspetta.
+- **Difetti delle tavole gia' portate** (Marco, 1/12/2026): `auditore` sulla logica simulata, `/ripara`.
