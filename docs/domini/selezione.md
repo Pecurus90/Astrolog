@@ -15,7 +15,7 @@ sui numeri; ogni differenza va in `handoff/differenze-dalle-tavole.md`. Parole i
 **in «scartate»** (la cartella); i file che la scansione non legge sono **saltati**.
 
 Non portata (1/12/2026): passo 40.1, cinque commit (C1 questo contratto e la formula; C2 schema,
-regole e verdetti; C3 file; C4 pagina; C5 anteprima). Le tabelle nominate qui nascono col C2.
+regole e verdetti; C3a file, C3b ore; C4 pagina; C5 anteprima). Fatti C1, C2, C3a.
 
 ## Cosa chiede l'utente
 
@@ -26,9 +26,9 @@ regole e verdetti; C3 file; C4 pagina; C5 anteprima). Le tabelle nominate qui na
 | Accendo soglie dalla mediana o a valore per setup e filtro; vedo quanti frame scarterebbero prima di applicarle | `test_a_frame_past_median_plus_qn_is_to_discard_with_its_bound`, `test_a_draft_is_written_beside_the_applied_state`, `test_at_limit_is_on_the_good_side_within_one_qn_and_keeps`, `test_eccentricity_is_against_the_setup_over_every_object`, `test_the_altitude_row_reads_the_objects_low_mark`, `test_a_draft_counts_beside_and_apply_makes_it_the_rule`, `test_cancel_drops_the_draft_and_restore_goes_back_to_the_starts`, `test_a_silent_row_says_why`, `test_a_row_the_rules_do_not_allow_is_refused`; pagina -- (C4) |
 | Scarto o tengo un frame a mano, e la mia scelta vince sulle soglie e resta dopo ogni scansione | `test_the_hand_wins_over_the_rules_and_follows_the_fingerprint`, `test_the_hand_choice_is_written_and_wins` |
 | Le soglie e la formula che ho scritto tornano con le altre risposte su un database nuovo | `test_the_rows_and_the_formula_go_into_the_answers_file_and_come_back` |
-| Sposto i frame da scartare in «scartate» con lo stesso percorso, e li riporto indietro | -- (C3) |
-| Elimino dal disco i frame in «scartate»: nel cestino se c'e', e se non c'e' l'app me lo dice prima | -- (C3) |
-| Le ore di Notti, Archivio, Oggetti contano solo i frame tenuti | -- (C3) |
+| Sposto i frame da scartare in «scartate» con lo stesso percorso, e li riporto indietro | `test_move_takes_every_file_to_scartate_with_the_same_path_and_the_same_row`, `test_move_never_overwrites_a_file_already_there`, `test_a_frame_with_a_file_left_outside_is_not_in_scartate`, `test_bring_back_retraces_the_path_and_remakes_the_folder`, `test_bring_back_onto_a_taken_place_is_an_error`, `test_an_absorbed_root_keeps_the_way_back`, `test_a_real_scan_after_the_move_finds_the_file_unchanged_and_a_hand_move_counts`, `test_move_then_return_through_the_routes`; pagina -- (C4) |
+| Elimino dal disco i frame in «scartate»: nel cestino se c'e', e se non c'e' l'app me lo dice prima | `test_delete_without_trash_removes_for_good_and_the_frame_leaves_its_group`, `test_delete_with_the_trash_sends_it_there`, `test_a_trash_that_changed_since_the_confirmation_stops_everything`, `test_only_frames_in_scartate_are_deleted`, `test_the_windows_bin_only_on_a_fixed_volume_switched_on`, `test_docker_has_no_trash`, `test_the_deletion_plan_says_the_trash_and_a_changed_one_stops`; pagina -- (C4) |
+| Le ore di Notti, Archivio, Oggetti contano solo i frame tenuti | -- (C3b) |
 | Vedo l'immagine del frame, il centro e gli angoli, e la riproduco come un blink | -- (C5) |
 
 ## Le decisioni
@@ -122,19 +122,29 @@ Grammatica chiusa della tavola (`formula()` di `Selezione dei frame.dc.html`, v6
   assorbita o restituita non perde il ritorno. Il frame e' in «scartate» solo se nessun suo file e'
   rimasto fuori.
 - **Riporta indietro**: rifa' il percorso al contrario; la cartella d'origine sparita si ricrea; il
-  posto d'origine occupato e' un errore.
+  posto d'origine occupato e' un errore. Le cartelle di «scartate» rimaste vuote se ne vanno.
+- **Come lo sa**: l'app riscrive il percorso del file nella sua riga (`selection_moves` tiene da
+  dove viene), cosi' la scansione dopo lo trova invariato. Un file di «scartate» rimesso fuori a
+  mano dall'utente torna a contare alla scansione dopo; un frame eliminato e poi ripreso dal
+  cestino torna in «scartate» (`selection/aside.py`).
 - **Mai sovrascrivere**: un file con lo stesso nome gia' al suo posto e' un errore («c'e' gia'»);
   `scartate` su un altro disco (cartella montata) e' un errore.
 - **Elimina dal disco**: solo da «in scartate», con la conferma della tavola (frame, MB, cartelle).
   Cestino per radice, saputo prima della conferma e ricontrollato prima di eliminare; se e' cambiato
   ci si ferma e si richiede. C'e' solo su: Windows, disco fisso col cestino acceso per quel volume e
-  il file sotto la sua capienza (le chiavette e le cartelle di rete non l'hanno); Mac, volume locale;
-  Linux fuori da Docker, cestino della specifica freedesktop scrivibile. Docker (NAS) no. Nel dubbio,
+  i file da eliminare su quella cartella, tutti insieme, sotto la sua capienza (oltre, Windows
+  svuota i piu' vecchi per sempre) (le chiavette e le cartelle di rete non l'hanno); Mac, volume locale;
+  Linux fuori da Docker, cestino della specifica freedesktop scrivibile. Docker (NAS) no
+  (`ASTROLOG_TRASH=0` nell'immagine, o `/.dockerenv`). Nel dubbio,
   senza: l'avviso piu' forte, mai il contrario. Testi della tavola v36.2: «Mettere N frame nel
   cestino?» / «Eliminare N frame per sempre?», «Su questa cartella non c'è il cestino: i file si
   cancellano per sempre. Non si recuperano.», «Elimina per sempre».
 - **Errori per file**: sola lettura, disco staccato, file aperto da un altro programma, «c'e'
-  gia'», altro disco. L'avviso dice quanti si', quanti no e perche', con «Riprova».
+  gia'», altro disco, file non piu' al suo posto. L'avviso dice quanti si', quanti no e perche', con
+  «Riprova»; un frame a meta' tiene fuori i file gia' andati.
+- **Le rotte**: `POST /frames/move`, `/frames/return`, `/frames/deletion-plan` (la conferma: frame,
+  MB, cartelle, cestino per radice, chiesto al disco), `/frames/delete` (409 `trash_changed` col
+  piano nuovo). Spostamento lento sul NAS con la barra (tavola «spostamento in corso»): col C4.
 
 ### Le ore (Marco, 1/12/2026)
 

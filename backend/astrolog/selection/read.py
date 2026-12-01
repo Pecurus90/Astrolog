@@ -10,6 +10,7 @@ from typing import Any
 
 from ..spine import objects
 from ..spine.rigs import titles
+from .aside import SetAside
 from .formula import Measure
 from .gestures import GroupKeys, key_text
 from .rules import STARTS, Origin, Rule, Written, expression_layer, layered
@@ -107,7 +108,7 @@ def stats(conn: sqlite3.Connection, found: GroupRow) -> list[sqlite3.Row]:
 
 
 _FRAMES = """
-SELECT s.frame_id, s.draft, s.state, f.date_obs, n.night_date, pf.rel_path
+SELECT s.frame_id, s.draft, s.state, f.date_obs, n.night_date, pf.rel_path, f.set_aside
 FROM selection_frames AS s JOIN frames AS f ON f.id = s.frame_id
 JOIN pipeline_frames AS p ON p.id = f.id
 LEFT JOIN pipeline_files AS pf ON pf.id = p.card_file_id
@@ -148,6 +149,7 @@ def frames(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
             "id": r["frame_id"],
             "name": PurePosixPath(r["rel_path"]).name if r["rel_path"] else None,
             "night": r["night_date"], "start": r["date_obs"], "state": r["state"],
+            "in_scartate": r["set_aside"] == SetAside.MOVED,
             "verdicts": verdicts[r["frame_id"], 0], "draft_state": None, "draft_verdicts": [],
             "values": {} if shot is None else {
                 m.value: v for m in CHART if (v := shot.value(m, arcsec)) is not None

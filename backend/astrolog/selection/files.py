@@ -1,0 +1,234 @@
+"""Sposta in "scartate", Riporta indietro, Elimina dal disco (selezione.md, "I file"). Each file
+moved keeps its `pipeline_files` row, the path rewritten: the next scan finds it unchanged."""
+
+import os
+import sqlite3
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path, PurePosixPath
+
+from ..db.transaction import transaction
+from . import aside, rewrite, trash
+from .disk import DiskError, Failure, failure_of, move, prune
+
+FOLDER = "scartate"  # <radice>/scartate/<same path>: WBPP's "+ Directory" goes down into it
+
+
+class Refusal(StrEnum):
+    NOT_IN_SELECTION = "not_in_selection"  # Sposta: not a light of the selection, or set aside
+    NOT_MOVED = "not_moved"  # Riporta, Elimina: not in "scartate"
+
+
+type Reason = Failure | Refusal  # why a frame did not go: the disk's, or the gesture's
+
+
+@dataclass
+class Outcome:
+    """`done`: frames all of whose files went; `failed`: the first reason of each other one."""
+
+    done: list[int] = field(default_factory=list)
+    failed: dict[int, Reason] = field(default_factory=dict)
+    size: int = 0  # bytes of the files that went
+    folders: set[tuple[int, str]] = field(default_factory=set)  # root, folder they left
+    to_trash: int = 0  # Elimina: frames in the trash; the others are gone for good
+
+
+@dataclass(frozen=True)
+class _File:
+    id: int
+    frame_id: int
+    root_id: int
+    root: Path
+    rel_path: str
+    size: int
+    was: str | None  # where Riporta takes it back; None: not moved by the app
+
+    @property
+    def path(self) -> Path:
+        return self.root / self.rel_path
+
+
+_FILES = """
+SELECT pf.id, pf.frame_id, pf.root_id, r.path AS root, pf.rel_path, pf.size,
+       m.was_rel_path AS was
+FROM pipeline_files AS pf JOIN pipeline_roots AS r ON r.id = pf.root_id
+LEFT JOIN selection_moves AS m ON m.file_id = pf.id
+WHERE pf.state = 'present' AND pf.frame_id = ?
+ORDER BY pf.id
+"""
+
+
+def _files(conn: sqlite3.Connection, frame_id: int) -> list[_File]:
+    return [
+        _File(r["id"], r["frame_id"], r["root_id"], Path(r["root"]), r["rel_path"], r["size"],
+              r["was"])
+        for r in conn.execute(_FILES, (frame_id,))
+    ]  # fmt: skip
+
+
+def _set_aside(conn: sqlite3.Connection, frame_id: int) -> str | None:
+    row = conn.execute("SELECT set_aside FROM frames WHERE id = ?", (frame_id,)).fetchone()
+    return None if row is None else row["set_aside"]
+
+
+def _in_selection(conn: sqlite3.Connection, frame_id: int) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM selection_frames WHERE frame_id = ? AND draft = 0", (frame_id,)
+    ).fetchone()
+    return row is not None
+
+
+def _detached(f: _File) -> bool:
+    return not f.root.is_dir()
+
+
+def move_out(conn: sqlite3.Connection, frame_ids: Iterable[int], now: str) -> Outcome:
+    """Every present file of each frame to `<root>/scartate/<same path>`, on its own root."""
+    out = Outcome()
+    for frame_id in dict.fromkeys(frame_ids):
+        if _set_aside(conn, frame_id) is not None or not _in_selection(conn, frame_id):
+            out.failed[frame_id] = Refusal.NOT_IN_SELECTION
+            continue
+        _frame(out, frame_id, [f for f in _files(conn, frame_id) if f.was is None],
+               lambda f: _move_one_out(conn, f, now))  # fmt: skip
+    _rewrite(conn)
+    return out
+
+
+def _move_one_out(conn: sqlite3.Connection, f: _File, now: str) -> None:
+    target = f"{FOLDER}/{f.rel_path}"
+    move(f.path, f.root / target)
+    with transaction(conn):
+        conn.execute("UPDATE pipeline_files SET rel_path = ? WHERE id = ?", (target, f.id))
+        conn.execute("INSERT INTO selection_moves VALUES (?, ?, ?)", (f.id, f.rel_path, now))
+
+
+def bring_back(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> Outcome:
+    """Riporta indietro: the path backwards; a vanished folder is made again."""
+    out = Outcome()
+    for frame_id in dict.fromkeys(frame_ids):
+        moved = [f for f in _files(conn, frame_id) if f.was is not None]
+        if not moved:
+            out.failed[frame_id] = Refusal.NOT_MOVED
+            continue
+        _frame(out, frame_id, moved, lambda f: _bring_one_back(conn, f))
+    _rewrite(conn)
+    return out
+
+
+def _bring_one_back(conn: sqlite3.Connection, f: _File) -> None:
+    assert f.was is not None
+    move(f.path, f.root / f.was)
+    with transaction(conn):
+        conn.execute("UPDATE pipeline_files SET rel_path = ? WHERE id = ?", (f.was, f.id))
+        conn.execute("DELETE FROM selection_moves WHERE file_id = ?", (f.id,))
+    prune(f.path.parent, f.root / FOLDER)
+
+
+def _frame(out: Outcome, frame_id: int, files: list[_File], one: Callable[[_File], None]) -> bool:
+    """Each file in turn; the first failure stops the frame, the files gone stay gone."""
+    for f in files:
+        try:
+            if _detached(f):
+                raise DiskError(Failure.DETACHED)
+            one(f)
+        except DiskError as err:
+            out.failed[frame_id] = err.failure
+            return False
+        out.size += f.size
+        out.folders.add((f.root_id, str(PurePosixPath(f.was or f.rel_path).parent)))
+    out.done.append(frame_id)
+    return True
+
+
+def _rewrite(conn: sqlite3.Connection) -> None:
+    rewrite.rewrite(conn)  # marks set_aside first, then the groups
+
+
+@dataclass(frozen=True)
+class Plan:
+    """What Elimina would delete: the confirmation's frames, bytes, folders, trash per root."""
+
+    frames: list[int]
+    size: int
+    folders: list[tuple[int, str, int]]  # root, folder in "scartate", frames
+    trash: dict[int, bool]  # root id: the computer's trash is there
+
+
+class TrashChangedError(Exception):
+    """The trash of a root is not the one the user confirmed: nothing was deleted."""
+
+    def __init__(self, plan: Plan) -> None:
+        super().__init__("trash_changed")
+        self.plan = plan
+
+
+def deletion_plan(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> Plan:
+    """Only frames in "scartate"; the others are not in it. Asks each root's disk."""
+    frames: list[int] = []
+    size = 0
+    folders: dict[tuple[int, str], int] = {}
+    total: dict[int, int] = {}
+    roots: dict[int, Path] = {}
+    for frame_id in dict.fromkeys(frame_ids):
+        if _set_aside(conn, frame_id) != aside.SetAside.MOVED:
+            continue
+        frames.append(frame_id)
+        seen: set[tuple[int, str]] = set()
+        for f in _files(conn, frame_id):
+            size += f.size
+            total[f.root_id] = total.get(f.root_id, 0) + f.size
+            roots[f.root_id] = f.root
+            seen.add((f.root_id, str(PurePosixPath(f.rel_path).parent)))
+        for key in seen:
+            folders[key] = folders.get(key, 0) + 1
+    return Plan(
+        frames, size, [(root, folder, n) for (root, folder), n in sorted(folders.items())],
+        {root: trash.has_trash(str(path), total[root]) for root, path in roots.items()},
+    )  # fmt: skip
+
+
+def delete(
+    conn: sqlite3.Connection, frame_ids: Iterable[int], confirmed: Mapping[int, bool], now: str
+) -> Outcome:
+    """Raises TrashChangedError when a root's trash is not the confirmed one: ask again."""
+    plan = deletion_plan(conn, frame_ids)
+    if any(confirmed.get(root) is not has for root, has in plan.trash.items()):
+        raise TrashChangedError(plan)
+    out = Outcome()
+    for frame_id in dict.fromkeys(frame_ids):
+        if frame_id not in plan.frames:
+            out.failed[frame_id] = Refusal.NOT_MOVED
+            continue
+        files = _files(conn, frame_id)
+        if _frame(out, frame_id, files, lambda f: _delete_one(conn, f, plan.trash[f.root_id])):
+            in_trash = all(plan.trash[f.root_id] for f in files)
+            out.to_trash += in_trash
+            with transaction(conn):
+                conn.execute(
+                    "INSERT OR REPLACE INTO selection_deletions VALUES"
+                    " (?, (SELECT MAX(id) FROM pipeline_scans), ?, ?)",
+                    (frame_id, int(in_trash), now),
+                )
+    _rewrite(conn)
+    return out
+
+
+def _delete_one(conn: sqlite3.Connection, f: _File, to_trash: bool) -> None:
+    """The row is gone at once: Riprova skips it, and one put back from the bin is new to a scan."""
+    if not f.path.is_file():
+        raise DiskError(Failure.MISSING)
+    try:
+        trash.send(f.path) if to_trash else os.remove(f.path)
+    except OSError as err:
+        raise DiskError(failure_of(err)) from err
+    with transaction(conn):
+        conn.execute(_GONE, (f.id,))
+    prune(f.path.parent, f.root / FOLDER)
+
+
+_GONE = (
+    "UPDATE pipeline_files SET state = 'gone',"
+    " gone_scan_id = (SELECT MAX(id) FROM pipeline_scans) WHERE id = ?"
+)

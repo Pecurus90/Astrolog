@@ -70,7 +70,7 @@ LEFT JOIN pipeline_sqm AS q ON q.frame_id = f.id
 LEFT JOIN pipeline_cards AS c ON c.file_id = p.card_file_id
 LEFT JOIN pipeline_solutions AS sol ON sol.frame_id = f.id AND sol.outcome = 'solved'
 LEFT JOIN pipeline_low_objects AS lo ON lo.frame_id = f.id
-WHERE f.image_type = 'light' AND f.copy_of IS NULL
+WHERE f.image_type = 'light' AND f.copy_of IS NULL AND f.set_aside IS NOT 'deleted'
 """  # noqa: S608 - our column map, not user values
 _OF_GROUP = " AND f.id IN (SELECT frame_id FROM selection_frames WHERE group_id = ? AND draft = 0)"
 

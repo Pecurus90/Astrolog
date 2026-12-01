@@ -42,6 +42,8 @@ dependencies = [
                              #         piu' veloce di astropy, Python puro; porta jplephem e sgp4 (MIT)
   "skyfield-data>=7.0.0",      # MIT   - la DE421 del JPL dentro la ruota (17 MB, 1899-2053):
                              #         nessun download, mai
+  "send2trash>=2.2.0",         # BSD-3 - Elimina della Selezione nel cestino di Windows, Mac e
+                             #         Linux (spec freedesktop; passo 40.1); Python puro
 ]
 
 [project.optional-dependencies]

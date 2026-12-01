@@ -365,6 +365,9 @@ CREATE TABLE frames (
   -- acquisizione): resta in archivio con le sue posizioni, ma non e' un'altra ora di cielo.
   -- Chi conta le ore filtra `copy_of IS NULL`. Lo decide `normalize`; il grezzo vince.
   copy_of        INTEGER REFERENCES frames (id),   -- normalize
+  -- La Selezione dei frame l'ha tolto: in «scartate» o eliminato (`selezione.md`, `selection/
+  -- files.py`); NULL resta dov'e'. Lo riscrive chi sposta, riporta, elimina, e ogni `rewrite`.
+  set_aside      TEXT CHECK (set_aside IN ('moved', 'deleted')),            -- selection
   -- Il frame sopravvive alla sua notte e alla sua sessione: quelle sono derivate e si
   -- rifanno, lei no. `SET NULL` e non `CASCADE`, o cancellare una sessione porterebbe via
   -- dei frame.
@@ -396,6 +399,7 @@ CREATE INDEX frames_object ON frames (object_id, copy_of, exposure_s);
 -- apertura e a ogni Applica con una risposta sulla camera, e l'uso dell'Attrezzatura a fine giro.
 -- Sulla sola colonna, chi conta le ore leggerebbe comunque la riga di ogni frame.
 CREATE INDEX frames_rig ON frames (rig_id, copy_of, exposure_s, night_id);
+CREATE INDEX frames_set_aside ON frames (set_aside) WHERE set_aside IS NOT NULL;  -- `aside.mark`
 CREATE INDEX frames_session ON frames (session_id);
 CREATE INDEX frames_night ON frames (night_id);
 -- Cio' che i frame di una notte locale dicono del setup (`spine/night_rig.py`): lo chiedono la
@@ -1623,6 +1627,23 @@ CREATE TABLE selection_verdicts (
   bound    REAL,                -- la soglia calcolata; NULL per la formula
   PRIMARY KEY (frame_id, draft, rule)
 ) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. File spostati dall'app in «scartate» (`selection/files.py`): stessa riga, percorso
+-- riscritto; una `scartate` dell'utente non c'e'. Le radici annidate prefissano anche qui.
+CREATE TABLE selection_moves (
+  file_id      INTEGER PRIMARY KEY REFERENCES pipeline_files (id) ON DELETE CASCADE,
+  was_rel_path TEXT NOT NULL,   -- dove torna con Riporta indietro
+  moved_at     TEXT NOT NULL
+) STRICT;
+
+-- RILEVATO. I frame che l'app ha eliminato dal disco: escono da ore e conteggi finche' un loro
+-- file non torna dopo (`scan_id`: l'ultima scansione allora; un file arrivato dopo li rimette).
+CREATE TABLE selection_deletions (
+  frame_id   INTEGER PRIMARY KEY REFERENCES pipeline_frames (id) ON DELETE CASCADE,
+  scan_id    INTEGER NOT NULL REFERENCES pipeline_scans (id),
+  trash      INTEGER NOT NULL CHECK (trash IN (0, 1)),  -- 0: per sempre
+  deleted_at TEXT NOT NULL
+) STRICT;
 
 -- RILEVATO. Raffiche del setup (ADR 0039, misure.md, `pipeline/setup_gusts.py`): riga se il conto
 -- regge. Il meteo non la legge ancora: 25 km/h fino al passo delle regole del meteo.

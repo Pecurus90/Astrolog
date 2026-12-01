@@ -2,13 +2,14 @@
 and the user's gestures, each followed by the rewrite."""
 
 import sqlite3
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import StringConstraints
 
 from ..clock import now_iso
-from ..selection import gestures, read
+from ..selection import files, gestures, read
 from ..selection.formula import ExpressionError
 from ..selection.rules import Rule, allowed
 from . import work
@@ -16,9 +17,16 @@ from .deps import get_db
 from .models_selection import (
     ChoiceIn,
     ChoiceOut,
+    DeleteIn,
+    DeletionFolderOut,
+    DeletionPlanOut,
     DraftIn,
     ExpressionOut,
     ExpressionRefusal,
+    FilesOutcomeOut,
+    FrameFailureOut,
+    FramesIn,
+    RootTrashIn,
     RuleOut,
     SelectionFrameOut,
     SelectionGroupDetailOut,
@@ -154,6 +162,80 @@ def selection_restore(
     work.busy(request.app.state)
     gestures.restore(conn, found.keys)
     return _summary(conn, found)
+
+
+@router.post("/frames/move", response_model=FilesOutcomeOut)
+def selection_move(
+    body: FramesIn, request: Request, conn: sqlite3.Connection = Depends(get_db)
+) -> FilesOutcomeOut:
+    """Sposta in "scartate": every file of each frame to `<root>/scartate/<same path>`, never over
+    another file. Out of hours and counts everywhere until Riporta. 409 `worker_busy`; a frame
+    that fails is in `failed` with why (`exists`, `other_disk`, `read_only`, `in_use`,
+    `detached`, `missing`, `not_in_selection`)."""
+    work.busy(request.app.state)
+    return _outcome(files.move_out(conn, body.frame_ids, now_iso()))
+
+
+@router.post("/frames/return", response_model=FilesOutcomeOut)
+def selection_return(
+    body: FramesIn, request: Request, conn: sqlite3.Connection = Depends(get_db)
+) -> FilesOutcomeOut:
+    """Riporta indietro: each file back where it was; a vanished folder is made again, a taken
+    place is `exists`. 409 `worker_busy`; `not_moved` for a frame not in "scartate"."""
+    work.busy(request.app.state)
+    return _outcome(files.bring_back(conn, body.frame_ids))
+
+
+@router.post("/frames/deletion-plan", response_model=DeletionPlanOut)
+def selection_deletion_plan(
+    body: FramesIn, conn: sqlite3.Connection = Depends(get_db)
+) -> DeletionPlanOut:
+    """What Elimina would delete, for the confirmation: only frames in "scartate", their size,
+    folders, and whether each root has the computer's trash (asked to its disk now; in doubt,
+    none). Writes nothing."""
+    return _plan(conn, files.deletion_plan(conn, body.frame_ids))
+
+
+@router.post("/frames/delete", response_model=FilesOutcomeOut)
+def selection_delete(
+    body: DeleteIn, request: Request, conn: sqlite3.Connection = Depends(get_db)
+) -> FilesOutcomeOut:
+    """Elimina dal disco the frames in "scartate": to the trash where the confirmation said so,
+    else for good. 409 `worker_busy`; 409 `{code: "trash_changed", plan}` when a root's trash
+    is not the confirmed one: nothing is deleted, ask again with the new plan."""
+    work.busy(request.app.state)
+    confirmed = {r.root_id: r.trash for r in body.trash}
+    try:
+        return _outcome(files.delete(conn, body.frame_ids, confirmed, now_iso()))
+    except files.TrashChangedError as err:
+        plan = _plan(conn, err.plan).model_dump(mode="json")
+        raise HTTPException(
+            status_code=409, detail={"code": "trash_changed", "plan": plan}
+        ) from err
+
+
+def _outcome(out: files.Outcome) -> FilesOutcomeOut:
+    return FilesOutcomeOut(
+        done=out.done,
+        failed=[FrameFailureOut(frame_id=f, reason=r) for f, r in out.failed.items()],
+        size_bytes=out.size,
+        folders=len(out.folders),
+        to_trash=out.to_trash,
+    )
+
+
+def _plan(conn: sqlite3.Connection, plan: files.Plan) -> DeletionPlanOut:
+    paths = dict(conn.execute("SELECT id, path FROM pipeline_roots").fetchall())
+    return DeletionPlanOut(
+        frames=plan.frames,
+        size_bytes=plan.size,
+        folders=[
+            DeletionFolderOut(root_id=root, path=str(Path(paths[root]) / folder), frames=n,
+                              trash=plan.trash[root])
+            for root, folder, n in plan.folders
+        ],
+        trash=[RootTrashIn(root_id=r, trash=t) for r, t in sorted(plan.trash.items())],
+    )  # fmt: skip
 
 
 def _summary(conn: sqlite3.Connection, before: read.GroupRow) -> SelectionGroupOut:

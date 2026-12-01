@@ -1096,6 +1096,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/selection/frames/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Selection Move
+         * @description Sposta in "scartate": every file of each frame to `<root>/scartate/<same path>`, never over
+         *     another file. Out of hours and counts everywhere until Riporta. 409 `worker_busy`; a frame
+         *     that fails is in `failed` with why (`exists`, `other_disk`, `read_only`, `in_use`,
+         *     `detached`, `missing`, `not_in_selection`).
+         */
+        post: operations["selection_move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/frames/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Selection Return
+         * @description Riporta indietro: each file back where it was; a vanished folder is made again, a taken
+         *     place is `exists`. 409 `worker_busy`; `not_moved` for a frame not in "scartate".
+         */
+        post: operations["selection_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/frames/deletion-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Selection Deletion Plan
+         * @description What Elimina would delete, for the confirmation: only frames in "scartate", their size,
+         *     folders, and whether each root has the computer's trash (asked to its disk now; in doubt,
+         *     none). Writes nothing.
+         */
+        post: operations["selection_deletion_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/frames/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Selection Delete
+         * @description Elimina dal disco the frames in "scartate": to the trash where the confirmation said so,
+         *     else for good. 409 `worker_busy`; 409 `{code: "trash_changed", plan}` when a root's trash
+         *     is not the confirmed one: nothing is deleted, ask again with the new plan.
+         */
+        post: operations["selection_delete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/services/sky-key": {
         parameters: {
             query?: never;
@@ -2439,6 +2527,16 @@ export interface components {
              */
             verdict: ("go" | "marginal" | "nogo") | null;
         };
+        /** DeleteIn */
+        DeleteIn: {
+            /** Frame Ids */
+            frame_ids: number[];
+            /**
+             * Trash
+             * @description The trash of each root as confirmed.
+             */
+            trash: components["schemas"]["RootTrashIn"][];
+        };
         /**
          * DeleteRefused
          * @description Why Delete is off before the gesture: the same refusal the DELETE gives.
@@ -2457,6 +2555,37 @@ export interface components {
              * @description `in_use`: the rigs of those frames; `in_rig`: the rigs.
              */
             rigs: number[];
+        };
+        /** DeletionFolderOut */
+        DeletionFolderOut: {
+            /** Root Id */
+            root_id: number;
+            /**
+             * Path
+             * @description The folder in 'scartate', as the user finds it.
+             */
+            path: string;
+            /** Frames */
+            frames: number;
+            /** Trash */
+            trash: boolean;
+        };
+        /** DeletionPlanOut */
+        DeletionPlanOut: {
+            /**
+             * Frames
+             * @description Those in 'scartate': only they are deleted.
+             */
+            frames: number[];
+            /** Size Bytes */
+            size_bytes: number;
+            /** Folders */
+            folders: components["schemas"]["DeletionFolderOut"][];
+            /**
+             * Trash
+             * @description Each root: the computer's trash is there.
+             */
+            trash: components["schemas"]["RootTrashIn"][];
         };
         /** DirLeftOut */
         DirLeftOut: {
@@ -2504,6 +2633,11 @@ export interface components {
             origin: components["schemas"]["Origin"];
         };
         /**
+         * Failure
+         * @enum {string}
+         */
+        Failure: "exists" | "other_disk" | "read_only" | "in_use" | "detached" | "missing" | "failed";
+        /**
          * Family
          * @description What kind of thing, by family (archivio.md): the catalog's code is too fine to choose by.
          * @enum {string}
@@ -2537,6 +2671,28 @@ export interface components {
              * @enum {string}
              */
             reason: "file_unreadable" | "header_unreadable" | "name_not_utf8" | "internal_error";
+        };
+        /** FilesOutcomeOut */
+        FilesOutcomeOut: {
+            /**
+             * Done
+             * @description Frames all of whose files went.
+             */
+            done: number[];
+            /** Failed */
+            failed: components["schemas"]["FrameFailureOut"][];
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Folders
+             * @description The folders the files left.
+             */
+            folders: number;
+            /**
+             * To Trash
+             * @description Elimina: frames in the trash; the other done ones are gone.
+             */
+            to_trash: number;
         };
         /**
          * FilterCandidate
@@ -2952,6 +3108,13 @@ export interface components {
              */
             total: number;
         };
+        /** FrameFailureOut */
+        FrameFailureOut: {
+            /** Frame Id */
+            frame_id: number;
+            /** @description Why its files did not all go; the ones gone stay gone. */
+            reason: components["schemas"]["Reason"];
+        };
         /**
          * FrameMeasuresOut
          * @description What the three stages wrote for one frame; the words beside the numbers.
@@ -3005,6 +3168,11 @@ export interface components {
             camera: string | null;
             /** Frames */
             frames: number;
+        };
+        /** FramesIn */
+        FramesIn: {
+            /** Frame Ids */
+            frame_ids: number[];
         };
         /**
          * GearAnswer
@@ -5074,6 +5242,12 @@ export interface components {
             /** Max */
             max: number;
         };
+        Reason: components["schemas"]["Failure"] | components["schemas"]["Refusal"];
+        /**
+         * Refusal
+         * @enum {string}
+         */
+        Refusal: "not_in_selection" | "not_moved";
         /** RetireOut */
         RetireOut: {
             /** Folder Id */
@@ -5466,6 +5640,13 @@ export interface components {
             /** Piece Ids */
             piece_ids: number[];
         };
+        /** RootTrashIn */
+        RootTrashIn: {
+            /** Root Id */
+            root_id: number;
+            /** Trash */
+            trash: boolean;
+        };
         /**
          * RowKind
          * @enum {string}
@@ -5761,6 +5942,11 @@ export interface components {
              * @enum {string}
              */
             state: "kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured";
+            /**
+             * In Scartate
+             * @description Moved to 'scartate' by the app; it wins over the state.
+             */
+            in_scartate: boolean;
             /** Verdicts */
             verdicts: components["schemas"]["VerdictOut"][];
             /** Draft State */
@@ -9051,6 +9237,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SelectionGroupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FramesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilesOutcomeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_return: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FramesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilesOutcomeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_deletion_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FramesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletionPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilesOutcomeOut"];
                 };
             };
             /** @description Validation Error */

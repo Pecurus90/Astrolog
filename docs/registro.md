@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 421; senza fonte: 0.
-Fonti: C norma: 212; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T tecnico: 103.
+Valori: 426; senza fonte: 0.
+Fonti: C norma: 216; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T tecnico: 104.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -56,6 +56,7 @@ Fonti: C norma: 212; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T
 | simbolo | valore | fonte |
 |---|---|---|
 | EXPRESSION_LENGTH | `2000` | T |
+| MAX_FRAMES | `100_000` | T |
 
 ### api/models_site.py
 
@@ -722,6 +723,13 @@ Fonti: C norma: 212; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T
 | MEAN_CORRECTION | `(0.7240, 0.773)` | C Maples et al. 2018, Table 3, N > 100 |
 | CHAUVENET_MIN | `3` | C Maples et al. 2018, par. 2: at least two distinct values stay |
 
+### selection/disk.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _WINDOWS | `_WINDOWS = {5: Failure.READ_ONLY, 17: Failure.OTHER_DISK, 19: Failu...` | C Microsoft winerror.h |
+| _WINDOWS | `32: Failure.IN_USE, 33: Failure.IN_USE}` | C Microsoft winerror.h |
+
 ### selection/formula.py
 
 | simbolo | valore | fonte |
@@ -747,6 +755,17 @@ Fonti: C norma: 212; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T
 | simbolo | valore | fonte |
 |---|---|---|
 | PERCENT | `100.0` | U |
+
+### selection/trash.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| DRIVE_FIXED | `3` | C Microsoft fileapi.h GetDriveTypeW |
+| MNT_LOCAL | `0x1000` | C Apple sys/mount.h MNT_LOCAL |
+| _StatFs._fields_ | `("f_ffree", ctypes.c_uint64), ("f_fsid", ctypes.c_int32 * 2),` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
+| _StatFs._fields_ | `("f_fstypename", ctypes.c_char * 16), ("f_mntonname", ctypes.c_char...` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
+| _StatFs._fields_ | `("f_mntfromname", ctypes.c_char * 1024), ("f_flags_ext", ctypes.c_u...` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
+| _StatFs._fields_ | `("f_reserved", ctypes.c_uint32 * 7)]` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
 
 ### spine/gear_usage.py
 

@@ -47,6 +47,7 @@ ENV ASTROLOG_HOST=0.0.0.0 \
     ASTROLOG_DATA_DIR=/data \
     ASTROLOG_DATA_ROOT=/archivio \
     ASTROLOG_ASTAP=/data/astap/astap_cli \
+    ASTROLOG_TRASH=0 \
     NUMBA_CACHE_DIR=/data/cache/numba
 VOLUME ["/data"]
 EXPOSE 8765

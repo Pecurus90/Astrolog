@@ -238,3 +238,47 @@ def test_rows_restored_from_the_file_judge_at_once(api, world, tmp_path):
 def test_an_unknown_group_is_a_404(api, world):
     answer = api.get("/api/v1/selection/group", params={"key": '["a","b","c"]'})
     assert (answer.status_code, answer.json()["detail"]) == (404, "group_not_found")
+
+
+@pytest.fixture
+def on_disk(conn, tmp_path):
+    """Il mondo dei file di `test_selection_files`, scritto per le rotte."""
+    from test_selection_files import world as files_world
+
+    found = files_world.__wrapped__(conn, tmp_path)
+    conn.commit()
+    return found
+
+
+def test_move_then_return_through_the_routes(api, on_disk):
+    frame_id = on_disk["ids"][0]
+    answer = api.post("/api/v1/selection/frames/move", json={"frame_ids": [frame_id, 999]})
+    assert answer.status_code == 200
+    body = answer.json()
+    assert (body["done"], body["size_bytes"], body["folders"]) == ([frame_id], 100, 1)
+    assert body["failed"] == [{"frame_id": 999, "reason": "not_in_selection"}]
+    detail = _detail(api, _group(api)["key"])
+    assert next(f for f in detail["frames"] if f["id"] == frame_id)["in_scartate"] is True
+    answer = api.post("/api/v1/selection/frames/return", json={"frame_ids": [frame_id]})
+    assert answer.json()["done"] == [frame_id]
+    assert (on_disk["root"] / "M31/notte/L_00.fits").is_file()
+
+
+def test_the_deletion_plan_says_the_trash_and_a_changed_one_stops(api, on_disk, monkeypatch):
+    from astrolog.selection import trash
+
+    monkeypatch.setattr(trash, "has_trash", lambda folder, total: False)
+    frame_id, root_id = on_disk["ids"][0], on_disk["root_id"]
+    api.post("/api/v1/selection/frames/move", json={"frame_ids": [frame_id]})
+    plan = api.post("/api/v1/selection/frames/deletion-plan", json={"frame_ids": [frame_id]})
+    body = plan.json()
+    assert (body["frames"], body["size_bytes"]) == ([frame_id], 100)
+    assert body["trash"] == [{"root_id": root_id, "trash": False}]
+    assert body["folders"][0]["path"].replace("\\", "/").endswith("archivio/scartate/M31/notte")
+    said = {"frame_ids": [frame_id], "trash": [{"root_id": root_id, "trash": True}]}
+    answer = api.post("/api/v1/selection/frames/delete", json=said)
+    assert answer.status_code == 409
+    assert answer.json()["detail"]["code"] == "trash_changed"
+    said["trash"][0]["trash"] = False
+    answer = api.post("/api/v1/selection/frames/delete", json=said)
+    assert (answer.json()["done"], answer.json()["to_trash"]) == ([frame_id], 0)

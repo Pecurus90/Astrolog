@@ -4,6 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from ..selection.files import Reason
 from ..selection.formula import Measure, Problem
 from ..selection.rules import Comparison, Kind, Origin
 
@@ -73,6 +74,7 @@ class SelectionFrameOut(BaseModel):
     night: str | None = Field(description="The evening's date, in the site's time zone.")
     start: str | None
     state: FrameState
+    in_scartate: bool = Field(description="Moved to 'scartate' by the app; it wins over the state.")
     verdicts: list[VerdictOut]
     draft_state: FrameState | None
     draft_verdicts: list[VerdictOut]
@@ -123,3 +125,46 @@ class ExpressionRefusal(BaseModel):
     code: Literal["expression"]
     problem: Problem
     word: str
+
+
+MAX_FRAMES = 100_000  # [T] a whole archive in one gesture; the body stays a few MB
+
+
+class FramesIn(BaseModel):
+    frame_ids: list[int] = Field(min_length=1, max_length=MAX_FRAMES)
+
+
+class FrameFailureOut(BaseModel):
+    frame_id: int
+    reason: Reason = Field(description="Why its files did not all go; the ones gone stay gone.")
+
+
+class FilesOutcomeOut(BaseModel):
+    done: list[int] = Field(description="Frames all of whose files went.")
+    failed: list[FrameFailureOut]
+    size_bytes: int
+    folders: int = Field(description="The folders the files left.")
+    to_trash: int = Field(description="Elimina: frames in the trash; the other done ones are gone.")
+
+
+class RootTrashIn(BaseModel):
+    root_id: int
+    trash: bool
+
+
+class DeleteIn(FramesIn):
+    trash: list[RootTrashIn] = Field(description="The trash of each root as confirmed.")
+
+
+class DeletionFolderOut(BaseModel):
+    root_id: int
+    path: str = Field(description="The folder in 'scartate', as the user finds it.")
+    frames: int
+    trash: bool
+
+
+class DeletionPlanOut(BaseModel):
+    frames: list[int] = Field(description="Those in 'scartate': only they are deleted.")
+    size_bytes: int
+    folders: list[DeletionFolderOut]
+    trash: list[RootTrashIn] = Field(description="Each root: the computer's trash is there.")
