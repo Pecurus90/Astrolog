@@ -1,0 +1,258 @@
+"""The selection page for the nights the user picks (selezione.md, C4): sums of rows `rewrite`
+and the gestures wrote, per object and setup and per filter tab. No bound, no state redone."""
+
+import json
+import sqlite3
+from collections import defaultdict
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ..vocab.filters import DISPLAY_ORDER, Passband
+from . import read
+from .aside import SetAside
+from .files import FOLDER
+from .rewrite import DISCARD_STATES
+
+HAND_STATES = frozenset({"discard_by_hand"})
+
+_NIGHTS = """
+SELECT n.night_date AS date, COUNT(DISTINCT s.frame_id) AS frames
+FROM selection_frames AS s JOIN frames AS f ON f.id = s.frame_id
+JOIN nights AS n ON n.id = f.night_id
+WHERE s.draft = 0 GROUP BY n.night_date ORDER BY n.night_date
+"""
+_ROWS = """
+SELECT s.frame_id, s.state, s.group_id, f.exposure_s, f.set_aside,
+       (SELECT COALESCE(SUM(x.size), 0) FROM pipeline_files AS x
+        WHERE x.frame_id = f.id AND x.state = 'present') AS size,
+       r.path AS root, pf.rel_dir, mv.was_rel_path AS was
+FROM selection_frames AS s JOIN frames AS f ON f.id = s.frame_id
+JOIN nights AS n ON n.id = f.night_id
+LEFT JOIN pipeline_files AS pf ON pf.id = (SELECT MIN(y.id) FROM pipeline_files AS y
+                                            WHERE y.frame_id = f.id AND y.state = 'present')
+LEFT JOIN pipeline_roots AS r ON r.id = pf.root_id
+LEFT JOIN selection_moves AS mv ON mv.file_id = pf.id
+WHERE s.draft = 0 AND n.night_date IN ({marks})
+ORDER BY f.date_obs, f.id
+"""
+
+
+@dataclass(frozen=True)
+class _Row:
+    frame_id: int
+    state: str
+    group_id: int
+    seconds: float
+    size: int
+    aside: bool
+    root: str | None
+    rel_dir: str | None
+    was: str | None
+
+    @property
+    def discard(self) -> bool:
+        return not self.aside and self.state in DISCARD_STATES
+
+    @property
+    def kept(self) -> bool:
+        return not self.aside and self.state not in DISCARD_STATES
+
+    def folder(self) -> str | None:
+        return None if self.root is None else str(Path(self.root) / (self.rel_dir or ""))
+
+    def came_from(self) -> str | None:
+        if self.root is None or self.was is None:
+            return None
+        return str(Path(self.root) / Path(self.was).parent)
+
+
+def nights(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Every evening with a frame of the selection, for the calendar."""
+    return [dict(r) for r in conn.execute(_NIGHTS)]
+
+
+def chosen(conn: sqlite3.Connection, asked: Sequence[str]) -> list[str]:
+    """The nights asked, in order; none asked: the last one with frames (the board's start)."""
+    if asked:
+        return sorted(set(asked))
+    found = nights(conn)
+    return [found[-1]["date"]] if found else []
+
+
+def _rows(conn: sqlite3.Connection, dates: Sequence[str]) -> list[_Row]:
+    if not dates:
+        return []
+    sql = _ROWS.format(marks=", ".join("?" * len(dates)))  # segnaposto-ok: dates
+    return [
+        _Row(r["frame_id"], r["state"], r["group_id"], r["exposure_s"] or 0.0, r["size"],
+             r["set_aside"] == SetAside.MOVED, r["root"], r["rel_dir"], r["was"])
+        for r in conn.execute(sql, tuple(dates))
+    ]  # fmt: skip
+
+
+def tab_key(group: read.GroupRow) -> str:
+    """One tab: filter, exposure, gain, offset, binning (ADR 0050 without the object and setup)."""
+    r = group.row
+    return json.dumps([r["filter_key"], r["exposure_ms"], r["gain"], r["offset"], r["binning"]])
+
+
+_RANK = {band: i for i, band in enumerate(DISPLAY_ORDER)}
+
+
+def _order(group: read.GroupRow, passband: str | None) -> tuple[Any, ...]:
+    band = Passband(passband) if passband in _RANK else Passband.UNKNOWN
+    r = group.row
+    return (_RANK[band], (r["filter_name"] or "").lower(), -(r["exposure_ms"] or 0))
+
+
+@dataclass
+class _Tab:
+    """Frames of one tab, over one or more groups."""
+
+    groups: list[read.GroupRow]
+    rows: list[_Row]
+
+    @property
+    def first(self) -> read.GroupRow:
+        return self.groups[0]
+
+
+_VARIES = (("shows_exposure", "exposure_ms"), ("shows_gain", "gain"),
+           ("shows_offset", "offset"), ("shows_binning", "binning"))  # fmt: skip
+
+
+def _flags(tabs: Iterable[_Tab]) -> dict[str, dict[str, bool]]:
+    """Per tab: which of exposure, gain, offset, binning tell it from a tab of the same filter."""
+    by_filter: dict[Any, list[_Tab]] = defaultdict(list)
+    for tab in tabs:
+        by_filter[tab.first.row["filter_key"]].append(tab)
+    out: dict[str, dict[str, bool]] = {}
+    for same in by_filter.values():
+        for tab in same:
+            out[tab_key(tab.first)] = {
+                flag: len({t.first.row[col] for t in same}) > 1 for flag, col in _VARIES
+            }
+    return out
+
+
+def _tabs(groups: list[read.GroupRow], rows: list[_Row], bands: dict[int, str]) -> list[_Tab]:
+    by_group: dict[int, list[_Row]] = defaultdict(list)
+    for r in rows:
+        by_group[r.group_id].append(r)
+    tabs: dict[str, _Tab] = {}
+    for g in groups:
+        if not by_group[g.row["id"]]:
+            continue
+        tab = tabs.setdefault(tab_key(g), _Tab([], []))
+        tab.groups.append(g)
+        tab.rows.extend(by_group[g.row["id"]])
+    return sorted(tabs.values(), key=lambda t: _order(t.first, bands.get(t.first.row["filter_id"])))
+
+
+def _count(rows: Sequence[_Row]) -> dict[str, Any]:
+    kept = [r for r in rows if r.kept]
+    return {"kept": len(kept), "frames": len(rows), "kept_s": sum(r.seconds for r in kept),
+            "total_s": sum(r.seconds for r in rows)}  # fmt: skip
+
+
+def _tab_out(tab: _Tab, flags: dict[str, bool], band: str | None) -> dict[str, Any]:
+    head = tab.first.summary()
+    return {
+        "key": tab_key(tab.first), "filter_name": head["filter_name"], "passband": band,
+        "exposure_s": head["exposure_s"], "gain": head["gain"], "offset": head["offset"],
+        "binning": head["binning"], "frames": len(tab.rows), **flags,
+        "groups": [g.summary()["key"] for g in tab.groups],
+    }  # fmt: skip
+
+
+def _blocks(tabs: list[_Tab], bands: dict[int, str]) -> list[dict[str, Any]]:
+    """Per object and setup (their ids: two names can be alike), a row per filter tab; the flags of
+    the block's own tabs."""
+    cells: dict[tuple[int, int], list[tuple[read.GroupRow, list[_Row]]]] = defaultdict(list)
+    for tab in tabs:
+        for g in tab.groups:
+            mine = [r for r in tab.rows if r.group_id == g.row["id"]]
+            cells[g.row["object_id"], g.row["rig_id"]].append((g, mine))
+    out = []
+    for parts in cells.values():
+        own = [_Tab([g], rows) for g, rows in parts]
+        flags = _flags(own)
+        head = parts[0][0].summary()
+        out.append({
+            "object_name": head["object_name"], "object_key": head["object_key"],
+            "setup_name": head["setup_name"],
+            "rows": [_tab_out(t, flags[tab_key(t.first)], bands.get(t.first.row["filter_id"]))
+                     | _count(t.rows) for t in own],
+        })  # fmt: skip
+    return out
+
+
+def _folders(rows: Iterable[_Row], aside: bool) -> list[dict[str, Any]]:
+    """Discard: the folder and where it goes; aside: the folder in "scartate" and where it was."""
+    by: dict[tuple[str | None, str | None], list[_Row]] = defaultdict(list)
+    for r in rows:
+        key = (r.folder(), r.came_from()) if aside else (r.folder(), _target(r))
+        by[key].append(r)
+    return [
+        {"path": path, ("came_from" if aside else "to"): other, "frames": len(rs),
+         "size_bytes": sum(r.size for r in rs), "frame_ids": [r.frame_id for r in rs]}
+        for (path, other), rs in by.items()
+    ]  # fmt: skip
+
+
+def _target(r: _Row) -> str | None:
+    if r.root is None:
+        return None
+    return str(Path(r.root) / FOLDER / (r.rel_dir or ""))
+
+
+def view(conn: sqlite3.Connection, asked: Sequence[str]) -> dict[str, Any]:
+    dates = chosen(conn, asked)
+    groups = read.groups(conn, dates)
+    rows = _rows(conn, dates)
+    bands = dict(conn.execute("SELECT id, passband FROM filters").fetchall())
+    tabs = _tabs(groups, rows, bands)
+    flags = _flags(tabs)
+    discard = [r for r in rows if r.discard]
+    kept = [r for r in rows if r.kept]
+    aside = [r for r in rows if r.aside]
+    by_filter: dict[str | None, int] = defaultdict(int)
+    names = {g.row["id"]: g.row["filter_name"] for g in groups}
+    for r in discard:
+        by_filter[names.get(r.group_id)] += 1
+    not_measured = sum(1 for r in kept if r.state == "not_measured")
+    return {
+        "nights": nights(conn), "chosen": dates,
+        "blocks": _blocks(tabs, bands),
+        "discard": {
+            "frames": len(discard), "seconds": sum(r.seconds for r in discard),
+            "size_bytes": sum(r.size for r in discard),
+            "by_hand": sum(1 for r in discard if r.state in HAND_STATES),
+            "by_filter": [{"filter_name": k, "frames": n} for k, n in by_filter.items()],
+            "frame_ids": [r.frame_id for r in discard],
+            "folders": _folders(discard, aside=False),
+        },
+        "remain": {"frames": len(kept), "seconds": sum(r.seconds for r in kept),
+                   "total_s": sum(r.seconds for r in rows), "not_measured": not_measured},
+        "aside": {"frames": len(aside), "size_bytes": sum(r.size for r in aside),
+                  "frame_ids": [r.frame_id for r in aside], "folders": _folders(aside, aside=True)},
+        "tabs": [_tab_out(t, flags[tab_key(t.first)], bands.get(t.first.row["filter_id"]))
+                   for t in tabs],
+    }  # fmt: skip
+
+
+def chart(conn: sqlite3.Connection, asked: Sequence[str], tab: str) -> dict[str, Any] | None:
+    """The frames of one tab in the chosen nights, each with its group; None: no such tab."""
+    dates = chosen(conn, asked)
+    groups = [g for g in read.groups(conn, dates) if tab_key(g) == tab]
+    if not groups:
+        return None
+    wanted = set(dates)
+    frames = []
+    for g in groups:
+        key = g.summary()["key"]
+        frames += [f | {"group": key} for f in read.frames(conn, g) if f["night"] in wanted]
+    frames.sort(key=lambda f: (f["start"] or "", f["id"]))
+    return {"groups": [g.summary() for g in groups], "frames": frames}

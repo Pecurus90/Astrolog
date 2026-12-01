@@ -14,7 +14,7 @@ from .aside import SetAside
 from .formula import Measure
 from .gestures import GroupKeys, key_text
 from .rules import STARTS, Origin, Rule, Written, expression_layer, layered
-from .shots import load
+from .shots import Shot, load
 
 MS_PER_S = 1000.0  # [U] exposure_ms is written in milliseconds
 
@@ -119,9 +119,23 @@ WHERE s.group_id = ? ORDER BY f.date_obs, s.frame_id, s.draft
 CHART = (Measure.FWHM, Measure.HFD, *[m for m in STARTS if m is not Measure.FWHM])
 
 
+AIRMASS, SKY_BRIGHTNESS = "airmass", "sky_brightness"  # chart only, beside the rows' measures
+
+
+def _values(shot: Shot, arcsec: bool) -> dict[str, float]:
+    out = {m.value: v for m in CHART if (v := shot.value(m, arcsec)) is not None}
+    extra = ((AIRMASS, shot.airmass), (SKY_BRIGHTNESS, shot.sky_brightness))
+    return out | {k: v for k, v in extra if v is not None}
+
+
 def frames(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
     """Each frame with its state, the draft's beside, why, and the written measures."""
     gid, arcsec = found.row["id"], bool(found.row["arcsec"])
+    comparisons = {
+        draft: {m.value: rule.comparison.value
+                for m, (rule, _) in layered(conn, *found.keys, draft=bool(draft)).items()}
+        for draft in (0, 1)
+    }  # fmt: skip
     verdicts: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
     for v in conn.execute(
         "SELECT v.* FROM selection_verdicts AS v JOIN selection_frames AS s"
@@ -132,6 +146,7 @@ def frames(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
         verdicts[v["frame_id"], v["draft"]].append(
             {
                 "rule": v["rule"],
+                "comparison": comparisons[v["draft"]].get(v["rule"]),
                 "at_limit": bool(v["at_limit"]),
                 "value": v["value"],
                 "bound": v["bound"],
@@ -151,8 +166,6 @@ def frames(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
             "night": r["night_date"], "start": r["date_obs"], "state": r["state"],
             "in_scartate": r["set_aside"] == SetAside.MOVED,
             "verdicts": verdicts[r["frame_id"], 0], "draft_state": None, "draft_verdicts": [],
-            "values": {} if shot is None else {
-                m.value: v for m in CHART if (v := shot.value(m, arcsec)) is not None
-            },
+            "values": {} if shot is None else _values(shot, arcsec),
         }  # fmt: skip
     return list(out.values())

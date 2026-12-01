@@ -17,6 +17,7 @@ from .rules import Kind, Outcome, Rule, expression_for, judge, relative_bound, r
 from .shots import GroupKey, Shot, load
 
 EXPRESSION_RULE = "formula"  # the `rule` of a verdict the user's formula gives
+DISCARD_STATES = frozenset({"discard", "discard_by_hand"})  # to discard: rows, formula or hand
 
 
 @dataclass(frozen=True)
@@ -168,7 +169,7 @@ def _judge_group(conn: sqlite3.Connection, group: _Group, draft: bool,
     for shot in group.shots:
         discarded = shot.measured and _judge_shot(shot, judging, out)
         state = _state(shot, choices.get(shot.fingerprint), discarded)
-        discards += state in ("discard", "discard_by_hand")
+        discards += state in DISCARD_STATES
         out.frames.append((shot.id, int(draft), group.id, state))
     return discards
 

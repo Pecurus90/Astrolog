@@ -1005,6 +1005,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/selection/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Selection View
+         * @description The page for the `night` evenings chosen (none: the last with frames): the calendar, the
+         *     summary per object and setup, Da scartare, what remains, In "scartate" per folder, the filter
+         *     tabs. Sums of the written states, sizes and exposures of the chosen frames; no bound redone.
+         */
+        get: operations["selection_view"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/selection/frames": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Selection Chart
+         * @description The chart of one filter tab (`tab` from `GET /view`) in the chosen nights: its groups and
+         *     every frame with its group, by start time. Not paged, like the group (ADR 0011). 404
+         *     `tab_not_found`.
+         */
+        get: operations["selection_chart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/selection/frames/{frame_id}/choice": {
         parameters: {
             query?: never;
@@ -2177,6 +2221,36 @@ export interface components {
             /** Nights */
             nights: number;
         };
+        /** AsideFolderOut */
+        AsideFolderOut: {
+            /**
+             * Path
+             * @description The folder as the user finds it; null: no file known.
+             */
+            path: string | null;
+            /** Frames */
+            frames: number;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Frame Ids */
+            frame_ids: number[];
+            /**
+             * Came From
+             * @description Where Riporta indietro takes it back.
+             */
+            came_from: string | null;
+        };
+        /** AsideOut */
+        AsideOut: {
+            /** Frames */
+            frames: number;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Frame Ids */
+            frame_ids: number[];
+            /** Folders */
+            folders: components["schemas"]["AsideFolderOut"][];
+        };
         /**
          * Backfocus
          * @description The train's thickness minus the required backfocus: negative is short.
@@ -2290,6 +2364,17 @@ export interface components {
              */
             moons: number | null;
         };
+        /** BlockOut */
+        BlockOut: {
+            /** Object Name */
+            object_name: string;
+            /** Object Key */
+            object_key: string;
+            /** Setup Name */
+            setup_name: string | null;
+            /** Rows */
+            rows: components["schemas"]["SummaryRowOut"][];
+        };
         /** BrowseOut */
         BrowseOut: {
             /** Path */
@@ -2357,6 +2442,48 @@ export interface components {
             bias_adu: number | null;
             /** Frames */
             frames: number;
+        };
+        /** ChartFrameOut */
+        ChartFrameOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string | null;
+            /**
+             * Night
+             * @description The evening's date, in the site's time zone.
+             */
+            night: string | null;
+            /** Start */
+            start: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured";
+            /**
+             * In Scartate
+             * @description Moved to 'scartate' by the app; it wins over the state.
+             */
+            in_scartate: boolean;
+            /** Verdicts */
+            verdicts: components["schemas"]["VerdictOut"][];
+            /** Draft State */
+            draft_state: ("kept" | "discard" | "kept_by_hand" | "discard_by_hand" | "not_measured") | null;
+            /** Draft Verdicts */
+            draft_verdicts: components["schemas"]["VerdictOut"][];
+            /**
+             * Values
+             * @description The chart's measures the frame has.
+             */
+            values: {
+                [key: string]: number;
+            };
+            /**
+             * Group
+             * @description The key of the frame's group.
+             */
+            group: string;
         };
         /**
          * ChartOut
@@ -2597,6 +2724,42 @@ export interface components {
              */
             why: "unreadable" | "hidden";
         };
+        /** DiscardFolderOut */
+        DiscardFolderOut: {
+            /**
+             * Path
+             * @description The folder as the user finds it; null: no file known.
+             */
+            path: string | null;
+            /** Frames */
+            frames: number;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Frame Ids */
+            frame_ids: number[];
+            /**
+             * To
+             * @description Where Sposta takes it: `<root>/scartate/<same path>`.
+             */
+            to: string | null;
+        };
+        /** DiscardOut */
+        DiscardOut: {
+            /** Frames */
+            frames: number;
+            /** Seconds */
+            seconds: number;
+            /** Size Bytes */
+            size_bytes: number;
+            /** By Hand */
+            by_hand: number;
+            /** By Filter */
+            by_filter: components["schemas"]["FilterCountOut"][];
+            /** Frame Ids */
+            frame_ids: number[];
+            /** Folders */
+            folders: components["schemas"]["DiscardFolderOut"][];
+        };
         /** Distance */
         Distance: {
             /**
@@ -2732,6 +2895,13 @@ export interface components {
             bands?: components["schemas"]["BandIn"][] | null;
             /** Merge Into */
             merge_into?: number | null;
+        };
+        /** FilterCountOut */
+        FilterCountOut: {
+            /** Filter Name */
+            filter_name: string | null;
+            /** Frames */
+            frames: number;
         };
         /** FilterEdit */
         FilterEdit: {
@@ -4616,6 +4786,16 @@ export interface components {
              */
             bar_pct: number;
         };
+        /** NightOut */
+        NightOut: {
+            /**
+             * Date
+             * @description The evening's date, in the site's time zone.
+             */
+            date: string;
+            /** Frames */
+            frames: number;
+        };
         /**
          * NightRig
          * @description A setup that took the night: as the Gear page names it, with that night's frames.
@@ -5248,6 +5428,23 @@ export interface components {
          * @enum {string}
          */
         Refusal: "not_in_selection" | "not_moved";
+        /** RemainOut */
+        RemainOut: {
+            /**
+             * Frames
+             * @description Kept, by hand and not measured included.
+             */
+            frames: number;
+            /** Seconds */
+            seconds: number;
+            /**
+             * Total S
+             * @description Every frame of the choice, 'scartate' included.
+             */
+            total_s: number;
+            /** Not Measured */
+            not_measured: number;
+        };
         /** RetireOut */
         RetireOut: {
             /** Folder Id */
@@ -5924,6 +6121,16 @@ export interface components {
             archive_empty: boolean;
             examples: components["schemas"]["SearchExamples"];
         };
+        /** SelectionChartOut */
+        SelectionChartOut: {
+            /** Groups */
+            groups: components["schemas"]["SelectionGroupOut"][];
+            /**
+             * Frames
+             * @description By start time.
+             */
+            frames: components["schemas"]["ChartFrameOut"][];
+        };
         /** SelectionFrameOut */
         SelectionFrameOut: {
             /** Id */
@@ -6033,6 +6240,29 @@ export interface components {
         SelectionGroupsOut: {
             /** Groups */
             groups: components["schemas"]["SelectionGroupOut"][];
+        };
+        /** SelectionViewOut */
+        SelectionViewOut: {
+            /**
+             * Nights
+             * @description Every night with frames, for the calendar.
+             */
+            nights: components["schemas"]["NightOut"][];
+            /**
+             * Chosen
+             * @description The nights shown; none asked: the last one.
+             */
+            chosen: string[];
+            /** Blocks */
+            blocks: components["schemas"]["BlockOut"][];
+            discard: components["schemas"]["DiscardOut"];
+            remain: components["schemas"]["RemainOut"];
+            aside: components["schemas"]["AsideOut"];
+            /**
+             * Tabs
+             * @description The filter tabs, in the filters' order.
+             */
+            tabs: components["schemas"]["TabOut"][];
         };
         /** SettingsOut */
         SettingsOut: {
@@ -6537,6 +6767,91 @@ export interface components {
             /** Not Yet */
             not_yet: number;
         };
+        /** SummaryRowOut */
+        SummaryRowOut: {
+            /**
+             * Key
+             * @description The tab's key for `GET /frames`.
+             */
+            key: string;
+            /** Filter Name */
+            filter_name: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Exposure S */
+            exposure_s: number | null;
+            /** Gain */
+            gain: unknown;
+            /** Offset */
+            offset: unknown;
+            /** Binning */
+            binning: unknown;
+            /** Frames */
+            frames: number;
+            /**
+             * Shows Exposure
+             * @description Another tab of the same filter has another one.
+             */
+            shows_exposure: boolean;
+            /** Shows Gain */
+            shows_gain: boolean;
+            /** Shows Offset */
+            shows_offset: boolean;
+            /** Shows Binning */
+            shows_binning: boolean;
+            /**
+             * Groups
+             * @description The groups' keys, one per object and setup.
+             */
+            groups: string[];
+            /** Kept */
+            kept: number;
+            /** Kept S */
+            kept_s: number;
+            /** Total S */
+            total_s: number;
+        };
+        /**
+         * TabOut
+         * @description A filter tab: filter, exposure, gain, offset, binning; the flags say what tells it apart.
+         */
+        TabOut: {
+            /**
+             * Key
+             * @description The tab's key for `GET /frames`.
+             */
+            key: string;
+            /** Filter Name */
+            filter_name: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Exposure S */
+            exposure_s: number | null;
+            /** Gain */
+            gain: unknown;
+            /** Offset */
+            offset: unknown;
+            /** Binning */
+            binning: unknown;
+            /** Frames */
+            frames: number;
+            /**
+             * Shows Exposure
+             * @description Another tab of the same filter has another one.
+             */
+            shows_exposure: boolean;
+            /** Shows Gain */
+            shows_gain: boolean;
+            /** Shows Offset */
+            shows_offset: boolean;
+            /** Shows Binning */
+            shows_binning: boolean;
+            /**
+             * Groups
+             * @description The groups' keys, one per object and setup.
+             */
+            groups: string[];
+        };
         /** ThemeNowOut */
         ThemeNowOut: {
             /**
@@ -6854,6 +7169,8 @@ export interface components {
              * @description The row's measure, or `formula`.
              */
             rule: string;
+            /** @description The row's; null for the formula. */
+            comparison: components["schemas"]["Comparison"] | null;
             /** At Limit */
             at_limit: boolean;
             /** Value */
@@ -9074,6 +9391,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SelectionGroupDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_view: {
+        parameters: {
+            query?: {
+                night?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    selection_chart: {
+        parameters: {
+            query: {
+                tab: string;
+                night?: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectionChartOut"];
                 };
             };
             /** @description Validation Error */

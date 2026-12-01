@@ -63,6 +63,7 @@ class StatOut(BaseModel):
 
 class VerdictOut(BaseModel):
     rule: str = Field(description="The row's measure, or `formula`.")
+    comparison: Comparison | None = Field(description="The row's; null for the formula.")
     at_limit: bool
     value: float | None
     bound: float | None

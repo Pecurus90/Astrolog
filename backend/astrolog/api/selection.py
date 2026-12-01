@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import StringConstraints
 
 from ..clock import now_iso
-from ..selection import files, gestures, read
+from ..selection import files, gestures, read, view
 from ..selection.formula import ExpressionError
 from ..selection.rules import Rule, allowed
 from . import work
@@ -34,6 +34,7 @@ from .models_selection import (
     SelectionGroupsOut,
     StatOut,
 )
+from .models_selection_view import SelectionChartOut, SelectionViewOut
 
 router = APIRouter(prefix="/api/v1/selection", tags=["selection"])
 NightDate = Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$")]
@@ -78,6 +79,32 @@ def selection_group(
         stats=[StatOut(**dict(s)) for s in read.stats(conn, found)],
         frames=[SelectionFrameOut(**f) for f in read.frames(conn, found)],
     )  # fmt: skip
+
+
+@router.get("/view", response_model=SelectionViewOut)
+def selection_view(
+    night: Annotated[list[NightDate], Query(max_length=366)] = [],  # noqa: B006
+    conn: sqlite3.Connection = Depends(get_db),
+) -> SelectionViewOut:
+    """The page for the `night` evenings chosen (none: the last with frames): the calendar, the
+    summary per object and setup, Da scartare, what remains, In "scartate" per folder, the filter
+    tabs. Sums of the written states, sizes and exposures of the chosen frames; no bound redone."""
+    return SelectionViewOut(**view.view(conn, night))
+
+
+@router.get("/frames", response_model=SelectionChartOut)
+def selection_chart(
+    tab: str,
+    night: Annotated[list[NightDate], Query(max_length=366)] = [],  # noqa: B006
+    conn: sqlite3.Connection = Depends(get_db),
+) -> SelectionChartOut:
+    """The chart of one filter tab (`tab` from `GET /view`) in the chosen nights: its groups and
+    every frame with its group, by start time. Not paged, like the group (ADR 0011). 404
+    `tab_not_found`."""
+    found = view.chart(conn, night, tab)
+    if found is None:
+        raise HTTPException(status_code=404, detail="tab_not_found")
+    return SelectionChartOut(**found)
 
 
 @router.put("/frames/{frame_id}/choice", response_model=ChoiceOut)
