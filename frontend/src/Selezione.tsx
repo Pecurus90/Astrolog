@@ -536,6 +536,8 @@ function Piena({
             {curF && gCur && (
               <IlFrame
                 f={curF}
+                dopo={frames[iCur + 1]}
+                giro={grafico.dataUpdatedAt}
                 i={iCur}
                 n={frames.length}
                 gruppo={gCur}

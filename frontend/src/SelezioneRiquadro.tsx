@@ -1,12 +1,21 @@
 /**
  * **Il frame** della Selezione (tavola v82, righe 102-131): quale frame, i suoi passi avanti e
  * indietro, Scarta e Tieni, il suo stato col perche' e le misure col giudizio di ogni riga. Senza
- * anteprima per ora (ADR 0051, passo 40.1 C5): la tavola ha lo stato "non ancora".
+ * l'anteprima del frame (ADR 0051, `SelezioneAnteprima`) o il perche' non c'e'.
  */
 import { useEffect, useRef, useState } from "react"
 
 import { Pillola } from "./componenti/Pillola"
+import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
+import {
+  type Ingrandimento,
+  Nota,
+  Quadro,
+  SchermoIntero,
+  usePrecarica,
+  vistaDi,
+} from "./SelezioneAnteprima"
 import { type Chiave, decimali, giornoDelMese, numero, oraDelSito, t } from "./i18n"
 import {
   type FrameG,
@@ -95,6 +104,7 @@ function Gioca({ avanti }: { avanti: () => boolean }) {
 
 export function IlFrame({
   f,
+  dopo,
   i,
   n,
   gruppo,
@@ -107,8 +117,13 @@ export function IlFrame({
   tieni,
   alleSoglie,
   riporta,
+  giro,
 }: {
   f: FrameG
+  /** Il frame dopo: la sua foto si legge prima, per il blink. */
+  dopo: FrameG | undefined
+  /** Quando i frame sono stati letti: a ogni lettura le foto si richiedono (304 se uguali). */
+  giro: number
   /** La posizione fra i frame a schermo, da zero. */
   i: number
   n: number
@@ -126,6 +141,9 @@ export function IlFrame({
   alleSoglie: () => void
   riporta: () => void
 }) {
+  const [zoom, setZoom] = useState<Ingrandimento>("intero")
+  const [uguale, setUguale] = useState(true)
+  const [schermo, setSchermo] = useState(false)
   const k = statoDi(f)
   const filtro = gruppo.filter_name ?? t("filters.none")
   const giu = k === "discard" || k === "discardByHand"
@@ -154,6 +172,28 @@ export function IlFrame({
   ].filter(Boolean)
   const parola = sottoDi(f, k, regole, gruppo.arcsec, cartella)
   const formulaVera = f.verdicts.some((v) => v.rule === "formula")
+  const formato = tel ? "telefono" : "desktop"
+  const p = f.preview
+  // the 3 x 3 sheet and the centre exist on the frame's own stretch only (ADR 0051, Marco 1/12)
+  const scegliZoom = (z: Ingrandimento) => {
+    setZoom(z)
+    if (z !== "intero") setUguale(false)
+  }
+  const scegliUguale = (u: boolean) => {
+    setUguale(u)
+    if (u) setZoom("intero")
+  }
+  usePrecarica(dopo?.id ?? null, vistaDi(zoom, uguale), dopo?.preview ?? null, giro)
+  const nota =
+    p.state === "later"
+      ? t("selection.frame.noImage")
+      : p.state === "none"
+        ? t("selection.frame.none", {
+            motivo: t(`selection.frame.none.${p.reason ?? "unreadable"}` as Chiave),
+          })
+        : uguale && zoom === "intero" && p.same !== "ready"
+          ? t("selection.frame.sameLater")
+          : null
   return (
     <div className="al-sel__colonna-13" role="region" aria-label={t("selection.frame")}>
       <div className="al-sel__riga-13">
@@ -177,10 +217,21 @@ export function IlFrame({
           {"\u203a"}
         </button>
       </div>
-      <div className="al-sel__provvisorio" role="note">
-        <Pillola forma="segno" esito="mancante" fondo="carta2" />
-        <span>{t("selection.frame.noImage")}</span>
-      </div>
+      {nota ? (
+        <Nota testo={nota} />
+      ) : (
+        <Quadro
+          id={f.id}
+          nome={f.name ?? ""}
+          p={p}
+          giro={giro}
+          zoom={zoom}
+          setZoom={scegliZoom}
+          uguale={uguale}
+          vai={vai}
+          schermo={() => setSchermo(true)}
+        />
+      )}
       <div className="al-sel__riga-15">
         {!tel && (
           <button
@@ -216,6 +267,48 @@ export function IlFrame({
         >
           {t(extra.l)}
         </button>
+      )}
+      {p.state === "ready" && (
+        <>
+          <PillolaScelta
+            classe="al-scelta--sottili"
+            forma="segmentato"
+            ruolo="radio"
+            misura="piccola"
+            allinea="flex-start"
+            etichetta={t("selection.stretch")}
+            formato={formato}
+            opzioni={[
+              { l: t("selection.stretch.same"), sel: uguale, on: () => scegliUguale(true) },
+              { l: t("selection.stretch.own"), sel: !uguale, on: () => scegliUguale(false) },
+            ]}
+          />
+          <span className="al-sel__testo-19">
+            {t(uguale ? "selection.stretch.same.note" : "selection.stretch.own.note")}
+          </span>
+        </>
+      )}
+      {schermo && (
+        <SchermoIntero
+          id={f.id}
+          nome={f.name ?? ""}
+          sotto={`${sub.join(" \u00b7 ")} \u00b7 ${t(`selection.state.${k}` as Chiave)}`}
+          pos={t("selection.frame.position", { i: numero(i + 1), n: numero(n), filtro })}
+          p={p}
+          nota={nota}
+          giro={giro}
+          zoom={zoom}
+          setZoom={scegliZoom}
+          uguale={uguale}
+          tel={tel}
+          formato={formato}
+          vai={vai}
+          scarta={() => k !== "aside" && k !== "discardByHand" && scarta()}
+          tieni={() => k !== "aside" && k !== "kept" && tieni()}
+          ko={{ p: giu, l: t(ko) }}
+          ok={{ p: su, l: t(ok) }}
+          chiudi={() => setSchermo(false)}
+        />
       )}
       <div className="al-sel__colonna-12">
         <b className="al-sel__testo-20">{f.name ?? ""}</b>

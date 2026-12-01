@@ -892,9 +892,7 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
 
 - **Solo dalle notti.** Tavola: «Un progetto in corso» o «Delle notti». App: lo stato della tavola
   «progetti non ancora» (v63 2.8), finche' il passo 44 non porta i progetti; niente Avanzamento.
-- **Anteprima del frame.** Tavola: immagine, stretch, centro, angoli, schermo intero. App: lo stato
-  «anteprima non ancora» della tavola (ADR 0051, passo 40.1 C5); il blink scorre i frame nel
-  riquadro senza immagine.
+- **Anteprima del frame**: portata nel C5b, differenze nella sezione sotto.
 - **Il calendario** va di mese in mese fra i mesi con frame (la tavola mostra un mese solo,
   frecce spente) e parte dall'ultima notte con frame.
 - **Dispersione.** Tavola: 1,4826 MAD. App: Qn (ADR 0039), sempre «rispetto al gruppo» a schermo.
@@ -926,6 +924,27 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
   l'app non sa dare un nome corto a una cartella.
 - **Formula che non si legge**: la bozza non la prende (contratto), quindi niente «! modifiche da
   applicare» finche' non si legge; l'errore a schermo e' quello della tavola.
+
+## Selezione dei frame -- L'anteprima del frame (passo 40.1 C5b, tavola v82, 1/12)
+
+Tavola `Selezione dei frame.dc.html` 108-115 (riquadro), 125-126 (stretch), 560-586 (schermo
+intero e logica `PV`); ADR 0051.
+- **L'immagine** e' il frame vero (WebP scritto da chi misura), non il cielo simulato: via
+  l'etichetta «frame simulato» e il fondo calcolato dalla luminosita'. L'etichetta per chi ascolta
+  e' «Anteprima di <file>» (la tavola contava stelle e fondo simulati).
+- **La forma del riquadro** segue la foto (lato su lato del frame); la tavola la tiene a 3:2.
+- **Centro e angoli** vengono da un foglio solo di nove ritagli al 100 % (ADR 0051): il centro e'
+  la cella di mezzo. Esistono solo con lo stretch per frame (Marco 1/12): sceglierli passa a «Per
+  frame», e «Stretch uguale per tutti» torna a «Intero».
+- **Lo stretch** e' quello di Siril (`autostretch`, canali slegati, come lo STF; Marco 1/12). <!-- software-ok -->
+- **Stati che la tavola non ha** (Marco 1/12): «Questo frame non ha anteprima: <motivo>. Si scarta
+  e si tiene lo stesso.» (file compresso (.fz), colori non R G B, file illeggibile, file non
+  trovato); lo stretch uguale non ancora scritto mette al posto del riquadro «L'anteprima con lo
+  stretch uguale per tutti arriva a fine giro.», senza i tondi (centro e angoli vogliono «Per
+  frame», che resta li' sotto). «L'anteprima del frame arriva dopo…» della tavola
+  resta per il frame non ancora misurato, e per la foto che la riga dice scritta ma la rotta non
+  da' (cartella delle anteprime svuotata, errore): il giro dopo la riscrive. Lo schermo intero,
+  che nella tavola ha sempre la foto, dice gli stessi testi al posto della foto, senza i tondi.
 
 ## Impostazioni -- Selezione dei frame e ingresso dalle Notti (passo 40.1 C4c, tavola v82, 1/12)
 

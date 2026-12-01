@@ -70,8 +70,8 @@ export default defineConfig({
     react(),
     chiaveNellaPagina(),
     comprimiNelBuild(),
-    // measured 610 103 bytes on 21/11/2026 (step 6.17.1); +5% for growth, not for a whole page
-    guardieDelBuild({ pagina: "/src/Dashboard.tsx", tetto: 640_000 }),
+    // measured 641 111 bytes on 1/12/2026 (step 40.1, the Italian texts grew); +5% for growth
+    guardieDelBuild({ pagina: "/src/Dashboard.tsx", tetto: 673_000 }),
   ],
   build: {
     outDir: PAGINA_COSTRUITA,

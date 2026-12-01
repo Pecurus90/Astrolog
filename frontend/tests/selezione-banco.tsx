@@ -82,6 +82,7 @@ export function frame(id: number, campi: Record<string, unknown> = {}) {
     draft_verdicts: [],
     values: { fwhm: 2 + id / 10, snr: 0.15, stars: 1600, airmass: 1.2, trails: 0 },
     group: GRUPPO,
+    preview: { state: "later", reason: null, same: "later" },
     ...campi,
   }
 }

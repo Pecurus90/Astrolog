@@ -115,6 +115,30 @@ export const enSelezione = {
   "selection.frame.position": "{i} of {n} \u00b7 {filtro}",
   "selection.frame.noImage":
     "The frame preview comes later: for now only the measures, below. You can still discard and keep.",
+  "selection.frame.none": "This frame has no preview: {motivo}. You can still discard and keep it.",
+  "selection.frame.none.fz": "compressed file (.fz)",
+  "selection.frame.none.colours": "colours not R G B",
+  "selection.frame.none.unreadable": "unreadable file",
+  "selection.frame.none.missing": "file not found",
+  "selection.frame.sameLater":
+    "The preview with the same stretch for all comes at the end of the round.",
+  "selection.frame.image": "Preview of {file}",
+  "selection.frame.zoom": "Zoom",
+  "selection.frame.zoom.whole": "Whole",
+  "selection.frame.zoom.centre": "Centre enlarged",
+  "selection.frame.zoom.corners": "Corners and edges, 3 \u00d7 3",
+  "selection.frame.fullscreen": "Full screen",
+  "selection.frame.fullscreen.title": "The frame in full screen",
+  "selection.frame.fullscreen.keys":
+    "arrows to scroll \u00b7 S discards \u00b7 T keeps \u00b7 Esc to go back",
+  "selection.frame.fullscreen.back": "Back to the page",
+  "selection.stretch": "Stretch",
+  "selection.stretch.same": "Same stretch for all",
+  "selection.stretch.own": "Per frame",
+  "selection.stretch.same.note":
+    "The same stretch for every frame, as in Blink: a brighter sky looks brighter.",
+  "selection.stretch.own.note":
+    "Each frame with its own stretch: you look at the stars, the background always looks the same.",
   "selection.frame.play": "Play",
   "selection.frame.stop": "Stop",
   "selection.frame.speed":

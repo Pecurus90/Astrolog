@@ -115,6 +115,31 @@ export const itSelezione = {
   "selection.frame.position": "{i} di {n} \u00b7 {filtro}",
   "selection.frame.noImage":
     "L\u2019anteprima del frame arriva dopo: per ora le sole misure, qui sotto. Si scarta e si tiene lo stesso.",
+  "selection.frame.none":
+    "Questo frame non ha anteprima: {motivo}. Si scarta e si tiene lo stesso.",
+  "selection.frame.none.fz": "file compresso (.fz)",
+  "selection.frame.none.colours": "colori non R G B",
+  "selection.frame.none.unreadable": "file illeggibile",
+  "selection.frame.none.missing": "file non trovato",
+  "selection.frame.sameLater":
+    "L\u2019anteprima con lo stretch uguale per tutti arriva a fine giro.",
+  "selection.frame.image": "Anteprima di {file}",
+  "selection.frame.zoom": "Ingrandimento",
+  "selection.frame.zoom.whole": "Intero",
+  "selection.frame.zoom.centre": "Centro ingrandito",
+  "selection.frame.zoom.corners": "Angoli e bordi, 3 \u00d7 3",
+  "selection.frame.fullscreen": "Schermo intero",
+  "selection.frame.fullscreen.title": "Il frame a schermo intero",
+  "selection.frame.fullscreen.keys":
+    "frecce per scorrere \u00b7 S scarta \u00b7 T tiene \u00b7 Esc per tornare",
+  "selection.frame.fullscreen.back": "Torna alla pagina",
+  "selection.stretch": "Stretch",
+  "selection.stretch.same": "Stretch uguale per tutti",
+  "selection.stretch.own": "Per frame",
+  "selection.stretch.same.note":
+    "Lo stesso stretch per tutti i frame, come il Blink: un cielo pi\u00f9 chiaro si vede pi\u00f9 chiaro.",
+  "selection.stretch.own.note":
+    "Ogni frame col suo stretch: si guardano le stelle, il fondo sembra sempre uguale.",
   "selection.frame.play": "Riproduci",
   "selection.frame.stop": "Ferma",
   "selection.frame.speed":

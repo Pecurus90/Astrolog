@@ -14,10 +14,9 @@ sui numeri; ogni differenza va in `handoff/differenze-dalle-tavole.md`. Parole i
 [`glossario.md`](glossario.md): **Scarta** e **Tieni** (i gesti), **da scartare** (lo stato),
 **in «scartate»** (la cartella); i file che la scansione non legge sono **saltati**.
 
-Non finita (1/12/2026): passo 40.1, cinque commit (C1 questo contratto e la formula; C2 schema,
-regole e verdetti; C3a file, C3b ore; C4 pagina; C5 anteprima). Fatti C1, C2, C3, C4 (pagina
-senza anteprima, Impostazioni, ingresso dalle Notti) e C5a (anteprima scritta da chi misura, ADR
-0051); resta C5b, la pagina con l'immagine.
+Costruita (1/12/2026): passo 40.1, cinque commit (C1 questo contratto e la formula; C2 schema,
+regole e verdetti; C3a file, C3b ore; C4 pagina, Impostazioni, ingresso dalle Notti; C5a anteprima
+scritta da chi misura, ADR 0051; C5b la pagina con l'immagine).
 
 ## Cosa chiede l'utente
 
@@ -33,7 +32,7 @@ senza anteprima, Impostazioni, ingresso dalle Notti) e C5a (anteprima scritta da
 | Sposto i frame da scartare in «scartate» con lo stesso percorso, e li riporto indietro | `test_move_takes_every_file_to_scartate_with_the_same_path_and_the_same_row`, `test_move_never_overwrites_a_file_already_there`, `test_a_frame_with_a_file_left_outside_is_not_in_scartate`, `test_bring_back_retraces_the_path_and_remakes_the_folder`, `test_bring_back_onto_a_taken_place_is_an_error`, `test_an_absorbed_root_keeps_the_way_back`, `test_a_real_scan_after_the_move_finds_the_file_unchanged_and_a_hand_move_counts`, `test_move_then_return_through_the_routes`; pagina -- (C4) |
 | Elimino dal disco i frame in «scartate»: nel cestino se c'e', e se non c'e' l'app me lo dice prima | `test_delete_without_trash_removes_for_good_and_the_frame_leaves_its_group`, `test_delete_with_the_trash_sends_it_there`, `test_a_trash_that_changed_since_the_confirmation_stops_everything`, `test_only_frames_in_scartate_are_deleted`, `test_the_windows_bin_only_on_a_fixed_volume_switched_on`, `test_docker_has_no_trash`, `test_the_deletion_plan_says_the_trash_and_a_changed_one_stops`; pagina -- (C4) |
 | Le ore di Notti, Archivio, Oggetti, anno, misure della notte, Attrezzatura e Da confermare contano solo i frame tenuti; Riporta li rimette | `test_a_frame_set_aside_counts_no_more_and_comes_back`, `test_a_frame_set_aside_is_not_an_hour_of_the_night`, `test_a_night_all_set_aside_leaves_the_lists`, `test_a_frame_set_aside_is_not_an_hour_of_sky`, `test_a_frame_set_aside_leaves_the_year`, `test_a_frame_set_aside_leaves_the_night_measures`, `test_a_frame_set_aside_is_not_used_gear`, `test_a_frame_set_aside_is_not_counted_in_the_question`, `test_a_gesture_rewrites_the_hours_already_written` |
-| Vedo l'immagine del frame, il centro e gli angoli, e la riproduco come un blink | -- (C5) |
+| Vedo l'immagine del frame, il centro e gli angoli, e la riproduco come un blink | `test_the_curve_clips_shadows_at_2_8_sigma_and_lifts_the_median_to_a_quarter`, `test_colour_channels_get_a_curve_each_and_the_sky_comes_out_grey`, `test_the_sheet_holds_nine_tiles_of_600_by_400_at_full_scale`, `test_rewrite_gives_the_group_one_reference_and_its_curve`, `test_each_row_says_ready_later_or_never_and_why`, `test_the_picture_is_served_with_its_etag_and_304`; pagina `selezione-anteprima.test.tsx` |
 
 ## Le decisioni
 

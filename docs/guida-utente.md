@@ -978,7 +978,15 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
   cestino del computer dove c'e', per sempre dove non c'e' (un NAS, una chiavetta) -- e l'app te lo
   dice prima.
 - Sul telefono la pagina si guarda e basta: scartare, tenere e spostare si fa dal computer.
-- L'anteprima dell'immagine del frame arriva piu' avanti: per ora ci sono le sue misure.
+- Nel riquadro vedi l'**immagine del frame**: intera, col centro ingrandito o con gli angoli e i
+  bordi in nove riquadri al 100 %, per giudicare stelle allungate e campo storto. Con **Stretch
+  uguale per tutti** i frame hanno la stessa resa, come un blink: un cielo piu' chiaro (Luna,
+  nuvole, alba) si vede piu' chiaro. **Per frame** ognuno ha la sua, per guardare le stelle.
+  **Riproduci** li scorre uno dopo l'altro; **Schermo intero** li mostra grandi, con le frecce per
+  scorrere, S per scartare, T per tenere ed Esc per tornare. Sul telefono scorri col dito.
+- Un frame appena misurato ha subito la sua immagine; quella con lo stretch uguale per tutti
+  arriva a fine giro. Un frame compresso (.fz), a colori diversi da rosso, verde e blu, illeggibile
+  o non piu' sul disco non ha immagine, e la pagina dice perche': si scarta e si tiene lo stesso.
 
 ## Cosa non fa ancora
 
