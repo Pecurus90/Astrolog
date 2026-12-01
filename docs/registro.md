@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 427; senza fonte: 0.
-Fonti: C norma: 216; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T tecnico: 105.
+Valori: 436; senza fonte: 0.
+Fonti: C norma: 217; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 47; T tecnico: 108.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -146,6 +146,12 @@ Fonti: C norma: 216; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T
 | search_archive(q=) | `Query("", max_length=200)` | T |
 | search_archive(limit=) | `Query(5, ge=1, le=20)` | T |
 
+### api/selection_preview.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| frame_preview@router.get | `responses={200: {"content": {"image/webp": {}}}},` | C RFC 9110 15.3.1: 200 OK |
+
 ### api/selection_starts.py
 
 | simbolo | valore | fonte |
@@ -243,6 +249,12 @@ Fonti: C norma: 216; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T
 | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | `0x00400000` | C Microsoft File Attribute Constants |
 | SF_DATALESS | `0x40000000` | C Apple TN3150; xnu sys/stat.h |
 | LONG_PATH_THRESHOLD | `240` | T |
+
+### frame_previews.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FREE_BYTES | `2**30` | T |
 
 ### levels.py
 
@@ -462,6 +474,18 @@ Fonti: C norma: 216; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T
 |---|---|---|
 | MIN_IMAGE_SIDE_PX | `20` | T |
 | _TYPES | `{8: ">u1", 16: ">i2", 32: ">i4"}` | C FITS 4.0 table 8: BITPIX |
+
+### pipeline/preview.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| SHADOWS_CLIP | `-2.8` | P docs/adr/0051-anteprima-del-frame.md |
+| TARGET_BACKGROUND | `0.25` | P docs/adr/0051-anteprima-del-frame.md |
+| LONG_SIDE_PX | `1200` | P docs/adr/0051-anteprima-del-frame.md |
+| TILE_PX | `(600, 400)` | P docs/adr/0051-anteprima-del-frame.md |
+| QUALITY | `80` | P docs/adr/0051-anteprima-del-frame.md |
+| SAMPLE_STEP | `4` | T |
+| IDENTITY | `0.5` | T |
 
 ### pipeline/psf_fit.py
 
@@ -1098,4 +1122,4 @@ Fonti: C norma: 216; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T
 | 0048 | Conteggi sull'intero archivio scritti da chi scrive, con un segno di freschezza | accettata, 21/11/2026 (passo 6.19; regola di Marco del 22/9/2026, "una lettura non |  |
 | 0049 | Le misure delle notti per id, il ponte per file tolto | accettata, 29/11/2026 (passo 40.9). Supera ADR 0045, che lo prevedeva: "il ponte e le |  |
 | 0050 | I giudizi di gruppo scritti per frame | accettata, 29/11/2026 (passo 40.9; Marco 29/11: "5% sulle migliori"). Costruisce i |  |
-| 0051 | L'anteprima del frame, scritta da chi misura | accettata, 1/12/2026 (passo 40.1). Si costruisce nel commit C5 del passo; lato, formato |  |
+| 0051 | L'anteprima del frame, scritta da chi misura | accettata, 1/12/2026 (passo 40.1); backend costruito nel C5a, pagina nel C5b. Lato, |  |

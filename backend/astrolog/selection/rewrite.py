@@ -11,7 +11,7 @@ from ..db.replace_table import replace_rows
 from ..db.transaction import transaction
 from ..optics_limits import seeing_floor_arcsec
 from ..robust import MIN_VALUES, qn
-from . import aside, hours
+from . import aside, hours, reference
 from .formula import Expression, ExpressionError, GroupStat, Measure, parse
 from .rules import Kind, Outcome, Rule, expression_for, judge, relative_bound, rules_for
 from .shots import GroupKey, Shot, load
@@ -284,6 +284,8 @@ def rewrite(conn: sqlite3.Connection) -> None:
                 (gid, m.value, st.median, st.dispersion, st.minimum, st.maximum, st.n)
                 for m, st in group.stats.items()
             )
+        references = reference.rows_for(conn, by_group.values())
         _write(conn, out)
+        reference.write(conn, references)
     if recount:
         hours.rewrite(conn)

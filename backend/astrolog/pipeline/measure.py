@@ -12,12 +12,14 @@ from functools import partial
 from pathlib import Path
 
 from ..db.transaction import transaction
+from ..frame_previews import folder_here
 from ..measure_list import STARTS
 from .capacity import physical_cores, total_ram, workers
 from .cores import ahead
 from .debayer import pattern_of
 from .inspection import sampling_class
 from .pixels import Pixels, Unmeasurable, Why, read_pixels
+from .preview_stage import Made, made_safely, write_row
 from .scan import busy
 from .shape import Shape
 from .shots import first_per_shot
@@ -33,10 +35,11 @@ _CARD_SKIPPED = (
 # Light shots without a row read from their card, or last unreadable: the card's file, any
 # root (frame_card.py); a copy, plain before .fz, only while the card does not read.
 PENDING = (
-    "SELECT f.id AS file_id, f.frame_id, f.rel_path, c.bayer, c.exposure_s,"  # noqa: S608 - ours
+    "SELECT f.id AS file_id, f.frame_id, f.rel_path, c.bayer, c.exposure_s, fr.fingerprint,"  # noqa: S608 - ours
     " c.width * c.height AS pixels,"
     " h.header ->> '$.BAYERPAT' AS BAYERPAT, h.header ->> '$.XBAYROFF' AS XBAYROFF,"
-    " h.header ->> '$.YBAYROFF' AS YBAYROFF, h.header ->> '$.PEDESTAL' AS PEDESTAL"
+    " h.header ->> '$.YBAYROFF' AS YBAYROFF, h.header ->> '$.PEDESTAL' AS PEDESTAL,"
+    " h.header ->> '$.ROWORDER' AS ROWORDER"
     " FROM pipeline_files AS f JOIN pipeline_cards AS c ON c.file_id = f.id"
     " JOIN pipeline_headers AS h ON h.file_id = f.id"
     " JOIN pipeline_frames AS fr ON fr.id = f.frame_id"
@@ -65,6 +68,7 @@ _INSPECTION = ("hfd_tilt_pct", "tilt_level", "off_axis_px", *_CORNERS, "hfd_cent
 _WRITTEN = ("file_id", "outcome", *_NUMBERS, *_SHAPE, "sampling_class", *_INSPECTION,
             *_LADDER.values(), "sky_rate_adu_s", "duration_s", "measured_at",
             "version")  # fmt: skip
+_PREVIEW = "preview"  # not a column: the preview's own row, written beside (ADR 0051)
 # Only an unreadable row is written over: the others stay (misure.md), an older version's goes.
 UPSERT = (
     f"INSERT INTO pipeline_measures (frame_id, {', '.join(_WRITTEN)})"  # noqa: S608 - our names
@@ -109,7 +113,7 @@ def measure_root(
         largest = None if None in sizes else max(sizes, default=None)
         width = frames_at_once(physical_cores(), total_ram(), largest)
         result = MeasureResult()
-        measured = partial(_measured, Path(root["path"]), now)
+        measured = partial(_measured, Path(root["path"]), now, folder=folder_here(conn))
         with closing(ahead(measured, rows, width, stop)) as done:  # a failed write waits for both
             for row, values in done:
                 outcome = _write(conn, row, values)
@@ -122,6 +126,7 @@ def measure_root(
 
 def _write(conn: sqlite3.Connection, row: sqlite3.Row, values: dict[str, object]) -> str:
     outcome = str(values["outcome"])
+    made = values.pop(_PREVIEW, None)
     with transaction(conn):
         if outcome != "unreadable":  # a copy's or an older version's goes, sky and SQM with it
             conn.execute(
@@ -130,11 +135,15 @@ def _write(conn: sqlite3.Connection, row: sqlite3.Row, values: dict[str, object]
                 (row["frame_id"], row["file_id"], VERSION),
             )
         conn.execute(UPSERT, values)
+        if isinstance(made, Made):  # ADR 0051: who measures writes the preview
+            write_row(conn, row["frame_id"], row["file_id"], made, str(values["measured_at"]))
     return outcome
 
 
-def _measured(root: Path, now: str, row: sqlite3.Row) -> dict[str, object]:
-    """The row to write for `row`'s file, from its pixels; no database here (another thread)."""
+def _measured(root: Path, now: str, row: sqlite3.Row, *,
+              folder: Path | None = None) -> dict[str, object]:  # fmt: skip
+    """The row to write for `row`'s file, from its pixels, and its preview pictures written in
+    `folder`; no database here (another thread)."""
     path = root / row["rel_path"]
     start = time.perf_counter()
     values: dict[str, object] = {key: None for key in _WRITTEN}
@@ -164,6 +173,8 @@ def _measured(root: Path, now: str, row: sqlite3.Row) -> dict[str, object]:
         "frame_id": row["frame_id"], "file_id": row["file_id"], "outcome": outcome,
         "duration_s": time.perf_counter() - start, "measured_at": now, "version": VERSION,
     }  # fmt: skip
+    if folder is not None:  # after measure_frame: its peak and the picture's never add up
+        values[_PREVIEW] = made_safely(folder, row, path, read)
     return values
 
 

@@ -13,6 +13,7 @@ from .. import astap
 from ..db.transaction import transaction
 from . import night_measures
 from .measure import measure_root
+from .preview_stage import preview_root
 from .scan import MIN_AGE_S, Watch, scan_root
 from .site_sky import rebuild
 from .sky_measure import sky_root
@@ -49,6 +50,7 @@ def run_roots(
             scan_root(conn, root, now, watch=Watch(stop or threading.Event(), min_age_s=MIN_AGE_S))
             solve_root(conn, root, now, solver, work, stop=stop)
             measure_root(conn, root, now, stop=stop)
+            preview_root(conn, root, now, stop=stop)
             sky_root(conn, root, now, stop=stop)
             sqm_root(conn, root, now, astap.catalogue_folder(solver), stop=stop)
         except Exception:  # behind the scenes: the user's scan never breaks here

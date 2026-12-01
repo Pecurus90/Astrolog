@@ -1249,6 +1249,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/selection/frames/{frame_id}/preview/{view}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Frame Preview
+         * @description The frame's picture as WebP: `own` stretched on its own curve, `same` on its group's
+         *     reference curve, `tiles` the 3 x 3 sheet of corners, edges and centre at 100 %, three
+         *     tiles a side, top row first. The page reads it with its token; 304 when it has it already.
+         *
+         *     404 `no_preview`: the frame has none written (the row's `preview` says why), or none yet on
+         *     the curve asked. 422 for a view not in the list.
+         */
+        get: operations["frame_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/selection/starts": {
         parameters: {
             query?: never;
@@ -2589,6 +2614,8 @@ export interface components {
             values: {
                 [key: string]: number;
             };
+            /** @description Its pictures at /frames/{id}/preview/{view}. */
+            preview: components["schemas"]["PreviewOut"];
             /**
              * Group
              * @description The key of the frame's group.
@@ -5590,6 +5617,25 @@ export interface components {
              */
             elevation_m: number | null;
         };
+        /** PreviewOut */
+        PreviewOut: {
+            /** @description ready: `own` and `tiles` served; later: not yet. */
+            state: components["schemas"]["PreviewState"];
+            /** @description Why never, with state none; else null. */
+            reason: components["schemas"]["PreviewReason"] | null;
+            /** @description The 'same for all' picture on the group's curve. */
+            same: components["schemas"]["PreviewState"];
+        };
+        /**
+         * PreviewReason
+         * @enum {string}
+         */
+        PreviewReason: "fz" | "colours" | "unreadable" | "missing";
+        /**
+         * PreviewState
+         * @enum {string}
+         */
+        PreviewState: "ready" | "later" | "none";
         /** ProbeOut */
         ProbeOut: {
             /** Root Path */
@@ -6406,6 +6452,8 @@ export interface components {
             values: {
                 [key: string]: number;
             };
+            /** @description Its pictures at /frames/{id}/preview/{view}. */
+            preview: components["schemas"]["PreviewOut"];
         };
         /** SelectionGroupDetailOut */
         SelectionGroupDetailOut: {
@@ -7511,6 +7559,11 @@ export interface components {
             /** Bound */
             bound: number | null;
         };
+        /**
+         * View
+         * @enum {string}
+         */
+        View: "own" | "same" | "tiles";
         /**
          * WaitingPoses
          * @description Frames no night has gathered, grouped by **where the answer is given**: a question in
@@ -10113,6 +10166,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FilesOutcomeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    frame_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                frame_id: number;
+                view: components["schemas"]["View"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": unknown;
                 };
             };
             /** @description Validation Error */

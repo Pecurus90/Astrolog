@@ -57,6 +57,7 @@ from . import (
     scan_history,
     search,
     selection,
+    selection_preview,
     selection_starts,
     services,
     settings,
@@ -361,7 +362,8 @@ def create_app(  # noqa: PLR0913
         )
 
     for routes in (archive, backup, camera_bias, gear, gear_write, measures, night_measures, nights,
-                   objects, folders, previews, scan, scan_history, selection, selection_starts,
+                   objects, folders, previews, scan, scan_history, selection, selection_preview,
+                   selection_starts,
                    services, search, pipeline, review, sites, settings, tonight, weather,
                    year):  # fmt: skip
         app.include_router(routes.router)

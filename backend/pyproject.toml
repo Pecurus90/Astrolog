@@ -398,5 +398,14 @@ ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
 # Mappa, passo 4: la scheda e' una funzione pura, si rifa' su tutti gli header senza database.
 name = "leggere un file e farne la scheda e' puro: niente database"
 type = "forbidden"
-source_modules = ["astrolog.pipeline.card", "astrolog.pipeline.sky", "astrolog.pipeline.values", "astrolog.pipeline.scanner", "astrolog.pipeline.fingerprint", "astrolog.pipeline.walk", "astrolog.pipeline.footprint", "astrolog.pipeline.airmass", "astrolog.pipeline.altitude", "astrolog.pipeline.pixels", "astrolog.pipeline.stars", "astrolog.pipeline.detect"]
+source_modules = ["astrolog.pipeline.card", "astrolog.pipeline.sky", "astrolog.pipeline.values", "astrolog.pipeline.scanner", "astrolog.pipeline.fingerprint", "astrolog.pipeline.walk", "astrolog.pipeline.footprint", "astrolog.pipeline.airmass", "astrolog.pipeline.altitude", "astrolog.pipeline.pixels", "astrolog.pipeline.stars", "astrolog.pipeline.detect", "astrolog.pipeline.preview"]
 forbidden_modules = ["sqlite3", "astrolog.db"]
+
+[[tool.importlinter.contracts]]
+# ADR 0051: una lettura non disegna. La pagina legge le righe scritte e i file gia' fatti; lo stretch
+# e le immagini li fa solo chi misura (pipeline/preview_stage.py).
+name = "una lettura non disegna l'anteprima"
+type = "forbidden"
+source_modules = ["astrolog.api", "astrolog.selection.read", "astrolog.selection.view", "astrolog.selection.preview_read"]
+forbidden_modules = ["astrolog.pipeline.preview", "astrolog.pipeline.preview_stage"]
+allow_indirect_imports = true  # Behind, the door of every job, reaches them lazily

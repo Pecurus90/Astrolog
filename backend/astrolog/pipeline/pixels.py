@@ -28,6 +28,7 @@ class Why(StrEnum):
 class Pixels:
     data: np.ndarray  # float32, rows = NAXIS2, columns = NAXIS1
     saturation: float  # DATAMAX if written, else the type's top after BZERO and BSCALE
+    top: float  # the type's top after BZERO and BSCALE: the preview's scale (ADR 0051)
 
 
 @dataclass(frozen=True)
@@ -58,7 +59,7 @@ def read_pixels(path: Path) -> Pixels | Unmeasurable:
     scale, offset = _number(cards.get("BSCALE"), 1.0), _number(cards.get("BZERO"), 0.0)
     data = np.frombuffer(raw, dtype=kind).reshape(shape).astype(np.float64) * scale + offset
     top = float(np.iinfo(np.dtype(kind)).max) * scale + offset
-    return Pixels(data.astype(np.float32), _number(cards.get("DATAMAX"), top))
+    return Pixels(data.astype(np.float32), _number(cards.get("DATAMAX"), top), top)
 
 
 def _shape(cards: Mapping[str, object]) -> tuple[int, int] | None:

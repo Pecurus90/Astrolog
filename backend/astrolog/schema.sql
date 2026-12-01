@@ -1483,6 +1483,22 @@ CREATE TABLE pipeline_measures (
     ladder_801_dex, ladder_1601_dex, ladder_3201_dex, ladder_6401_dex) IS NULL OR stars >= 50)
 ) STRICT;
 
+-- RILEVATO. Anteprima di un frame light (ADR 0051): la scrive chi misura o `preview_stage.py`;
+-- nessuna riga o versione vecchia: da fare. File accanto al DB; la lettura guarda la riga, mai il disco.
+CREATE TABLE pipeline_previews (
+  frame_id   INTEGER PRIMARY KEY REFERENCES pipeline_frames (id) ON DELETE CASCADE,
+  file_id    INTEGER REFERENCES pipeline_files (id) ON DELETE SET NULL,  -- file letto
+  version    INTEGER NOT NULL,  -- frame_previews.VERSION
+  -- written: own e tiles scritti; gli altri: mai un'anteprima, col perche' (R3 del passo 40.1)
+  outcome    TEXT NOT NULL CHECK (outcome IN ('written', 'fz_unsupported', 'not_supported',
+               'colours', 'unreadable')),
+  curve      TEXT,              -- JSON [[ombre, mezzitono], ...] per canale, sul massimo del tipo
+  same_curve TEXT,              -- la curva con cui e' scritto il file same; NULL: non ancora
+  written_at TEXT NOT NULL,
+  CHECK ((outcome = 'written') = (curve IS NOT NULL)),
+  CHECK (same_curve IS NULL OR outcome = 'written')
+) STRICT;
+
 -- RILEVATO. Le regole fra frame (misure.md, ADR 0039, manuale di DSPX), un suggerimento per
 -- frame: riscritte a fine giro di Behind (`pipeline/frame_suggestions.py`).
 CREATE TABLE pipeline_frame_suggestions (
@@ -1584,6 +1600,14 @@ CREATE TABLE selection_groups (
   -- NULL senza scala o senza apertura
   floor_arcsec REAL CHECK (floor_arcsec > 0),
   draft       INTEGER NOT NULL CHECK (draft IN (0, 1))  -- il gruppo ha una bozza da applicare
+) STRICT;
+
+-- RILEVATO. Stretch «uguale per tutti» (ADR 0051): curva del riferimento, fondo piu' vicino alla
+-- mediana; resta finche' sta entro un Qn dalla mediana (`selection/reference.py`).
+CREATE TABLE selection_references (
+  frame_id     INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
+  reference_id INTEGER NOT NULL,  -- senza FK: un riferimento eliminato non ferma la cancellazione
+  curve        TEXT NOT NULL      -- come pipeline_previews.curve del riferimento
 ) STRICT;
 
 -- RILEVATO. Le statistiche del gruppo per misura, sui frame misurati, «in scartate» compresi.

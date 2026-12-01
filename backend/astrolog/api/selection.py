@@ -250,12 +250,14 @@ def selection_delete(
     work.busy(request.app.state)
     confirmed = {r.root_id: r.trash for r in body.trash}
     try:
-        return _outcome(files.delete(conn, body.frame_ids, confirmed, now_iso()))
+        done = _outcome(files.delete(conn, body.frame_ids, confirmed, now_iso()))
     except files.TrashChangedError as err:
         plan = _plan(conn, err.plan).model_dump(mode="json")
         raise HTTPException(
             status_code=409, detail={"code": "trash_changed", "plan": plan}
         ) from err
+    request.app.state.behind.refresh_previews()  # a reference deleted: the group's pictures
+    return done
 
 
 def _outcome(out: files.Outcome) -> FilesOutcomeOut:

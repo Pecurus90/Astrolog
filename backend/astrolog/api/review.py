@@ -173,6 +173,7 @@ def apply(
         # after the write block, the rebuild opens its own transaction
         night_measures.rebuild(conn)
         selection_rewrite.rewrite(conn)  # out of their selection group too
+        state.behind.refresh_previews()  # and a group's reference with them (ADR 0051)
     if body.unclear:  # "these coordinates are that site": its sky from the frames follows
         sky_follows(request)
     # without frames to redo the worker is not taken for nothing

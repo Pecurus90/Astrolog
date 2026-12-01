@@ -11,6 +11,7 @@ from typing import Any
 from ..clock import local_iso
 from ..spine import objects
 from ..spine.rigs import titles
+from . import preview_read
 from .aside import SetAside
 from .formula import Measure
 from .gestures import GroupKeys, key_text
@@ -141,15 +142,17 @@ def stats(conn: sqlite3.Connection, found: GroupRow) -> list[sqlite3.Row]:
     ).fetchall()
 
 
-_FRAMES = """
-SELECT s.frame_id, s.draft, s.state, f.date_obs, n.night_date, pf.rel_path, f.set_aside, st.timezone
+_FRAMES = f"""
+SELECT s.frame_id, s.draft, s.state, f.date_obs, n.night_date, pf.rel_path, f.set_aside,
+       st.timezone, {preview_read.COLUMNS}
 FROM selection_frames AS s JOIN frames AS f ON f.id = s.frame_id
 JOIN pipeline_frames AS p ON p.id = f.id
 LEFT JOIN pipeline_files AS pf ON pf.id = p.card_file_id
 LEFT JOIN nights AS n ON n.id = f.night_id
 LEFT JOIN sites AS st ON st.id = n.site_id
+{preview_read.JOINS}
 WHERE s.group_id = ? ORDER BY f.date_obs, s.frame_id, s.draft
-"""
+"""  # noqa: S608 - constant fragments
 # the chart's measures: the board's rows and the two sizes
 CHART = (Measure.FWHM, Measure.HFD, *[m for m in STARTS if m is not Measure.FWHM])
 
@@ -204,5 +207,6 @@ def frames(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
             "in_scartate": r["set_aside"] == SetAside.MOVED,
             "verdicts": verdicts[r["frame_id"], 0], "draft_state": None, "draft_verdicts": [],
             "values": {} if shot is None else _values(shot, arcsec),
+            "preview": preview_read.of(r),
         }  # fmt: skip
     return list(out.values())

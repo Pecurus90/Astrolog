@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from ..selection.files import Reason
 from ..selection.formula import Measure, Problem
+from ..selection.preview_read import PreviewReason, PreviewState
 from ..selection.rules import Comparison, Kind, Origin
 
 FrameState = Literal["kept", "discard", "kept_by_hand", "discard_by_hand", "not_measured"]
@@ -83,6 +84,12 @@ class VerdictOut(BaseModel):
     bound: float | None
 
 
+class PreviewOut(BaseModel):
+    state: PreviewState = Field(description="ready: `own` and `tiles` served; later: not yet.")
+    reason: PreviewReason | None = Field(description="Why never, with state none; else null.")
+    same: PreviewState = Field(description="The 'same for all' picture on the group's curve.")
+
+
 class SelectionFrameOut(BaseModel):
     id: int
     name: str | None
@@ -94,6 +101,7 @@ class SelectionFrameOut(BaseModel):
     draft_state: FrameState | None
     draft_verdicts: list[VerdictOut]
     values: dict[str, float] = Field(description="The chart's measures the frame has.")
+    preview: PreviewOut = Field(description="Its pictures at /frames/{id}/preview/{view}.")
 
 
 class SelectionGroupDetailOut(BaseModel):

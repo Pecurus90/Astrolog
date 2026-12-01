@@ -16,7 +16,8 @@ sui numeri; ogni differenza va in `handoff/differenze-dalle-tavole.md`. Parole i
 
 Non finita (1/12/2026): passo 40.1, cinque commit (C1 questo contratto e la formula; C2 schema,
 regole e verdetti; C3a file, C3b ore; C4 pagina; C5 anteprima). Fatti C1, C2, C3, C4 (pagina
-senza anteprima, Impostazioni, ingresso dalle Notti); resta C5.
+senza anteprima, Impostazioni, ingresso dalle Notti) e C5a (anteprima scritta da chi misura, ADR
+0051); resta C5b, la pagina con l'immagine.
 
 ## Cosa chiede l'utente
 

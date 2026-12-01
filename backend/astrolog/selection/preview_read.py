@@ -1,0 +1,61 @@
+"""A frame's preview as the page reads it (ADR 0051): from the rows the pipeline and rewrite
+wrote, never from the disk; the pictures come from their route."""
+
+import sqlite3
+from enum import StrEnum
+from typing import Any
+
+from .. import frame_previews
+
+
+class PreviewState(StrEnum):
+    READY = "ready"
+    LATER = "later"  # not written yet: the next round writes it
+    NONE = "none"  # never: `reason` says why
+
+
+class PreviewReason(StrEnum):
+    FZ = "fz"  # tile-compressed, not read yet
+    COLOURS = "colours"  # a colour matrix not R G B
+    UNREADABLE = "unreadable"
+    MISSING = "missing"  # the file is gone
+
+
+_REASONS = {
+    "fz_unsupported": PreviewReason.FZ,
+    "colours": PreviewReason.COLOURS,
+    "not_supported": PreviewReason.UNREADABLE,
+    "unreadable": PreviewReason.UNREADABLE,
+}
+
+# Columns `of` reads, for a query that joins pipeline_previews AS pv, selection_references AS sr
+# and the frame's card file AS pf.
+COLUMNS = (
+    "pv.outcome AS preview_outcome, pv.version AS preview_version,"
+    " pv.same_curve AS preview_same, sr.curve AS preview_wanted, pf.state AS file_state"
+)
+JOINS = (
+    " LEFT JOIN pipeline_previews AS pv ON pv.frame_id = f.id"
+    " LEFT JOIN selection_references AS sr ON sr.frame_id = f.id"
+)
+
+
+def of(row: sqlite3.Row) -> dict[str, Any]:
+    """{state, reason, same}: `same` is ready only when the "same for all" picture is on the
+    curve rewrite chose for the frame's group."""
+    current = row["preview_version"] == frame_previews.VERSION
+    outcome = row["preview_outcome"] if current else None
+    if outcome == "written":
+        wanted = row["preview_wanted"]
+        same_ready = wanted is not None and row["preview_same"] == wanted
+        same = PreviewState.READY if same_ready else PreviewState.LATER
+        return {"state": PreviewState.READY, "reason": None, "same": same}
+    if outcome in _REASONS:
+        return _never(_REASONS[outcome])
+    if row["file_state"] == "gone":
+        return _never(PreviewReason.MISSING)
+    return {"state": PreviewState.LATER, "reason": None, "same": PreviewState.LATER}
+
+
+def _never(reason: PreviewReason) -> dict[str, Any]:
+    return {"state": PreviewState.NONE, "reason": reason, "same": PreviewState.NONE}
