@@ -98,6 +98,37 @@ function Confronto({
   )
 }
 
+/** L'interruttore di una riga: il nome della misura, "Accendi ..." / "Spegni ..." per chi ascolta. */
+export function Accensione({
+  nome,
+  misura = nome,
+  acceso,
+  cambia,
+  formato,
+}: {
+  nome: string
+  /** La parola dopo "Accendi", quando non e' il nome. */
+  misura?: string
+  acceso: boolean
+  cambia: () => void
+  formato: Formato
+}) {
+  return (
+    <PillolaScelta
+      forma="interruttore"
+      formato={formato}
+      opzioni={[
+        {
+          l: nome,
+          sel: acceso,
+          titolo: t(acceso ? "selection.rules.switchOff" : "selection.rules.switchOn", { misura }),
+          on: cambia,
+        },
+      ]}
+    />
+  )
+}
+
 function RigaSoglia({
   r,
   arcsec,
@@ -143,19 +174,11 @@ function RigaSoglia({
       : t("selection.rules.count", { n: numero(r.discards) })
   return (
     <div className="al-sel__centro-5">
-      <PillolaScelta
-        forma="interruttore"
+      <Accensione
+        nome={nome}
+        acceso={r.enabled}
+        cambia={() => manda({ enabled: !r.enabled })}
         formato={formato}
-        opzioni={[
-          {
-            l: nome,
-            sel: r.enabled,
-            titolo: t(r.enabled ? "selection.rules.switchOff" : "selection.rules.switchOn", {
-              misura: nome,
-            }),
-            on: () => manda({ enabled: !r.enabled }),
-          },
-        ]}
       />
       <span className={r.enabled ? "al-sel__riga-26" : "al-sel__riga-26 al-sel__riga-26--spenta"}>
         <Confronto
@@ -307,19 +330,12 @@ function Formula({
   return (
     <div className="al-sel__colonna-17">
       <div className="al-sel__centro-6">
-        <PillolaScelta
-          forma="interruttore"
+        <Accensione
+          nome={t("selection.formula")}
+          misura={t("selection.formula.switch")}
+          acceso={acceso}
+          cambia={() => scrivi(testo, !acceso)}
           formato={formato}
-          opzioni={[
-            {
-              l: t("selection.formula"),
-              sel: acceso,
-              titolo: t(acceso ? "selection.rules.switchOff" : "selection.rules.switchOn", {
-                misura: t("selection.formula.switch"),
-              }),
-              on: () => scrivi(testo, !acceso),
-            },
-          ]}
         />
         <span className="al-sel__riga-26">
           <input

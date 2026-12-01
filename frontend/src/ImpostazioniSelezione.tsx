@@ -15,6 +15,7 @@ import { SalvataggioFallito } from "./ImpostazioniGenerale"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 import { tintaDi } from "./MisureDati"
 import { CHIAVE, CONFRONTI, SEGNO, confrontiDi, nomeMisura, unitaDi, valore } from "./SelezioneDati"
+import { Accensione } from "./SelezioneSoglie"
 
 type Setup = components["schemas"]["StartSetupOut"]
 type Righe = components["schemas"]["StartRowsOut"]
@@ -371,19 +372,11 @@ function RigaPartenza({
   const ammessi = new Set(confrontiDi(r.measure, r.amount).map(([c]) => c))
   return (
     <div className={r.enabled ? "al-imp__sel-riga" : "al-imp__sel-riga al-imp__sel-riga--spenta"}>
-      <PillolaScelta
-        forma="interruttore"
+      <Accensione
+        nome={nome}
+        acceso={r.enabled}
+        cambia={() => manda({ enabled: !r.enabled })}
         formato={formato}
-        opzioni={[
-          {
-            l: nome,
-            sel: r.enabled,
-            titolo: t(r.enabled ? "selection.rules.switchOff" : "selection.rules.switchOn", {
-              misura: nome,
-            }),
-            on: () => manda({ enabled: !r.enabled }),
-          },
-        ]}
       />
       <span className="al-imp__sel-campi">
         <select
@@ -495,19 +488,12 @@ function Formula({
   }
   return (
     <div className={acceso ? "al-imp__sel-riga" : "al-imp__sel-riga al-imp__sel-riga--spenta"}>
-      <PillolaScelta
-        forma="interruttore"
+      <Accensione
+        nome={t("selection.formula")}
+        misura={t("selection.formula.switch")}
+        acceso={acceso}
+        cambia={() => void prova(testo, !acceso)}
         formato={formato}
-        opzioni={[
-          {
-            l: t("selection.formula"),
-            sel: acceso,
-            titolo: t(acceso ? "selection.rules.switchOff" : "selection.rules.switchOn", {
-              misura: t("selection.formula.switch"),
-            }),
-            on: () => void prova(testo, !acceso),
-          },
-        ]}
       />
       <span className="al-imp__sel-campi">
         <input
