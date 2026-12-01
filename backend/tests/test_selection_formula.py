@@ -1,6 +1,9 @@
 """La formula della Selezione dei frame (tavola v36.3 e v63, `formula()` della pagina): grammatica
 chiusa, gli stessi errori della tavola, la misura che manca non tocca il frame."""
 
+import inspect
+import sys
+
 import pytest
 
 from astrolog.selection.formula import (
@@ -105,6 +108,17 @@ def test_a_wrong_formula_says_what_is_wrong(text: str, problem: Problem, word: s
 )
 def test_a_formula_nested_too_deep_says_so_and_does_not_break(text: str):
     assert _problem(text) is Problem.TOO_DEEP
+
+
+@pytest.mark.parametrize("text", ["(" * 100 + "FWHM" + ")" * 100 + " > 3", "-" * 1000 + "FWHM > 3"])
+def test_a_formula_too_deep_says_so_even_on_a_short_stack(text: str):
+    # mutmut and debuggers add frames to every call: the verdict must not spend the stack
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(len(inspect.stack()) + 60)
+    try:
+        assert _problem(text) is Problem.TOO_DEEP
+    finally:
+        sys.setrecursionlimit(limit)
 
 
 def test_a_formula_nested_as_deep_as_allowed_still_reads():

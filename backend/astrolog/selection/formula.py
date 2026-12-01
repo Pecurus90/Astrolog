@@ -271,13 +271,7 @@ class _Parser:
     def __init__(self, tokens: list[_Token]) -> None:
         self.tokens = tokens
         self.at = 0
-        self.depth = 0
         self.uses: set[Measure] = set()
-
-    def _deeper(self) -> None:
-        self.depth += 1
-        if self.depth > MAX_DEPTH:
-            raise ExpressionError(Problem.TOO_DEEP)
 
     def _op(self) -> str | None:
         """The operator under the cursor, None at the end or on a number or measure."""
@@ -303,21 +297,17 @@ class _Parser:
             return _Node(False, num=_measure(token))
         if token.text == "(":
             self.at += 1
-            self._deeper()
             node = self.either()
             if not self._is(")"):
                 raise ExpressionError(Problem.MISSING_PARENTHESIS)
             self.at += 1
-            self.depth -= 1
             return node
         raise ExpressionError(Problem.MISSING_OPERAND, token.text)
 
     def _unary(self) -> _Node:
         if self._is("-"):
             self.at += 1
-            self._deeper()
             inner = _number(self._unary())
-            self.depth -= 1
             return _Node(False, num=_negate(inner))
         return self._atom()
 
@@ -366,12 +356,36 @@ def _number(node: _Node) -> _Num:
     return node.num
 
 
+def _check_depth(tokens: list[_Token]) -> None:
+    """The parser's nesting counted on the tokens before any recursion: the verdict never spends
+    the stack, whatever wraps each call (mutmut, a debugger)."""
+    carried: list[int] = []  # unary minus signs waiting on each open parenthesis
+    signs = 0
+    previous: _Token | None = None
+    for token in tokens:
+        operand_start = previous is None or (previous.kind == "op" and previous.text != ")")
+        if token.text == "-" and operand_start:
+            signs += 1
+        elif token.text == "(":
+            carried.append(signs)
+            signs = 0
+        else:
+            if token.text == ")" and carried:
+                carried.pop()
+            signs = 0
+        if sum(carried) + len(carried) + signs > MAX_DEPTH:
+            raise ExpressionError(Problem.TOO_DEEP)
+        previous = token
+
+
 def parse(text: str) -> Expression:
     """Read a formula or raise ExpressionError with the board's problem."""
     stripped = text.strip()
     if not stripped:
         raise ExpressionError(Problem.EMPTY)
-    parser = _Parser(_tokens(stripped))
+    tokens = _tokens(stripped)
+    _check_depth(tokens)
+    parser = _Parser(tokens)
     node = parser.either()
     if parser.at < len(parser.tokens):
         raise ExpressionError(Problem.TRAILING)

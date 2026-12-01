@@ -370,6 +370,19 @@ def test_the_workflow_stop_lets_mutmut_save_on_ubuntu_26_04():
     assert all(" -k " not in line for line in stops)
 
 
+def test_a_mutmut_hung_after_its_stop_is_killed_before_the_step_limit():
+    """api at 120 minutes: INT, mutmut's KeyError in shutdown, then hung until the 270-minute step
+    limit, red with 3 mutants left (Nightly 46639923648). A KILL follows the INT."""
+    root = Path(__file__).resolve().parent.parent
+    workflow = (root / ".github" / "workflows" / "nightly.yml").read_text(encoding="utf-8")
+    stop = re.search(r"timeout -s KILL (\d+)m timeout --foreground -s INT (\d+)m", workflow)
+    assert stop is not None
+    step = re.search(r"Mutants of shard[^\n]*\n\s*timeout-minutes: (\d+)", workflow)
+    assert step is not None
+    assert int(stop[2]) < int(stop[1]) < int(step[1])
+    assert "[ $s -eq 137 ]" in workflow
+
+
 def test_a_mutant_that_eats_memory_fails_alone_instead_of_losing_the_runner():
     """rest-5 lost its runner at 82 and 102 minutes, before the 120-minute stop, and saved
     nothing (Nightly 44498987010, 44538093259): the run is capped per process."""

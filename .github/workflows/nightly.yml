@@ -80,7 +80,10 @@ jobs:
           # mutmut keeps each verdict it has. No -k: uutils timeout (Ubuntu 26.04) then KILLs at once.
           # A mutant eating memory lost rest-5's runner (19/11/2026): capped, it fails alone.
           ulimit -v 5242880
-          timeout -s INT 120m mutmut run --max-children 4 || [ $? -eq 124 ]
+          # INT to mutmut alone (--foreground); hung after it (KeyError, api 1/12/2026), the outer
+          # timeout KILLs the whole group 10 min later
+          stop="timeout -s KILL 130m timeout --foreground -s INT 120m"
+          $stop mutmut run --max-children 4 || { s=$?; [ $s -eq 124 ] || [ $s -eq 137 ]; }
           # stopped mid-write, a .meta stays empty: dropped before the cache and the report
           python ../tools/mutation_shards.py --drop-broken mutants
       - uses: actions/cache/save@v6
