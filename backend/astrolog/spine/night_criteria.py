@@ -9,7 +9,7 @@ from typing import Any
 
 from ..db.night_weather import OF_THE_NIGHT
 from ..levels import Verdict
-from . import filters_used, rigs
+from . import counts, filters_used, rigs
 from .archive import NAMED, folded
 
 
@@ -29,7 +29,7 @@ SKY_UNKNOWN = "unknown"
 NO_FILTER = "__no_filter__"
 _SKY_ORDER = [Verdict.GO, Verdict.MARGINAL, Verdict.NOGO, SKY_UNKNOWN]
 
-_FRAMED = "f.night_id IS NOT NULL AND f.copy_of IS NULL"
+_FRAMED = "f.night_id IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL"
 # Constant fragments, hence the `noqa`; the sky's `?` is the history's weather kind.
 _FACTS: dict[Key, str] = {
     Key.YEAR: "SELECT n.id, substr(n.night_date, 1, 4) FROM nights n",
@@ -45,7 +45,10 @@ _FACTS: dict[Key, str] = {
     f" '{SKY_UNKNOWN}') FROM nights n LEFT JOIN weather_nights w ON {OF_THE_NIGHT}",
 }
 
-_ORDERED = "SELECT id FROM nights ORDER BY night_date DESC, id DESC"
+_ORDERED = (
+    f"SELECT n.id FROM nights n WHERE {counts.SHOWN_NIGHT}"  # noqa: S608 - our fragment
+    " ORDER BY n.night_date DESC, n.id DESC"
+)
 _SEARCHED = (
     "SELECT DISTINCT f.night_id FROM frames f JOIN objects o2 ON o2.id = f.object_id"  # noqa: S608
     f" WHERE {_FRAMED} AND " + NAMED.format(o="o2")

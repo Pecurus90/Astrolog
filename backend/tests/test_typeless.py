@@ -163,6 +163,15 @@ def test_a_copy_does_not_count_as_another_frame(conn):
     assert [g["frames"] for g in _cartelle(conn)] == [1]
 
 
+def test_a_frame_set_aside_is_not_counted_in_the_question(conn):
+    """Selezione, "Le ore" (Marco 1/12: anche in Da confermare): un frame eliminato non si conta."""
+    radice = add_folder(conn, "D:/Astro")
+    _frame(conn, radice, "M51/a.fits")
+    tolto = _frame(conn, radice, "M51/b.fits")
+    conn.execute("UPDATE frames SET set_aside = 'deleted' WHERE id = ?", (tolto,))
+    assert [g["frames"] for g in _cartelle(conn)] == [1]
+
+
 def test_a_folder_with_only_copies_is_not_a_question(conn):
     """Una cartella dove ogni frame e' la copia di un altro non chiede niente: non c'e' nessun
     frame di cui dire che file e', e una domanda su zero frame non si capisce."""

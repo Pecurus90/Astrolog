@@ -46,7 +46,8 @@ _TABLES = (
     (
         "archive_object_nights",
         ("object_id", "night_id"),
-        "SELECT DISTINCT f.object_id, f.night_id FROM frames f WHERE f.copy_of IS NULL"
+        "SELECT DISTINCT f.object_id, f.night_id FROM frames f"
+        " WHERE f.copy_of IS NULL AND f.set_aside IS NULL"
         " AND f.object_id IS NOT NULL AND f.night_id IS NOT NULL",
     ),
 )  # fmt: skip

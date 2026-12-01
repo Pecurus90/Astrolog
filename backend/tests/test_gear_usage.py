@@ -55,6 +55,21 @@ def test_the_page_reads_what_was_written_not_the_frames(client):
     assert _pose(client) == prima - 1
 
 
+def test_a_frame_set_aside_is_not_used_gear(client):
+    """Selezione, "Le ore": un frame eliminato non conta nell'uso della camera."""
+    prima = _pose(client)
+    with db(client) as conn:
+        conn.execute(
+            "UPDATE frames SET set_aside = 'deleted' WHERE id = ("
+            " SELECT f.id FROM frames f JOIN rigs g ON g.id = f.rig_id"
+            " JOIN instruments c ON c.id = g.camera_id WHERE c.name = ? AND f.copy_of IS NULL"
+            " ORDER BY f.id DESC LIMIT 1)",
+            (CAMERA,),
+        )
+        gear_usage.write(conn)
+    assert _pose(client) == prima - 1
+
+
 def _normalize(conn, pose, tmp_path):
     stages.invalidate(conn, pose, "normalize")
     run_normalize(conn)

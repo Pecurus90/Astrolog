@@ -43,7 +43,7 @@ SELECT f.night_id, f.object_id, f.filter_id, f.mosaic_key, f.panel_id, g.optics_
 FROM frames f{JOINS}
 LEFT JOIN pipeline_cards c ON c.file_id = m.file_id
 LEFT JOIN rigs g ON g.id = f.rig_id
-WHERE f.night_id IS NOT NULL AND f.copy_of IS NULL
+WHERE f.night_id IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL
 ORDER BY c.start_utc IS NULL, c.start_utc, f.id
 """  # noqa: S608 - our columns
 

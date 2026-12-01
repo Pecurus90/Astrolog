@@ -15,7 +15,7 @@ from ..db import config
 from ..db.inserted import inserted_id
 from ..db.transaction import transaction
 from ..site_of import home_site
-from ..spine import declarations, site_requeue
+from ..spine import counts, declarations, site_requeue
 from ..units import SQM_MAX, SQM_MIN, bortle_of
 from ..weather import view
 from . import tonight_sky
@@ -37,15 +37,15 @@ from .scan import sky_follows
 
 router = APIRouter(prefix="/api/v1", tags=["sites"])
 
-_SELECT = (
-    "SELECT s.id, s.name, s.latitude, s.longitude, s.coords_source, s.elevation_m, s.timezone,"
-    " s.sky_sqm, s.elevation_source, s.sky_source, s.sky_nights, s.is_default,"
-    " (SELECT COUNT(*) FROM nights n WHERE n.site_id = s.id) AS nights,"
-    " m.nights AS m_nights, m.months AS m_months, m.sqm AS m_sqm, m.first_night AS m_first,"
-    " m.last_night AS m_last, m.marks_json AS m_marks, d.bortle AS dismissed"
-    " FROM sites s LEFT JOIN site_sky_measures m ON m.site_id = s.id"
-    " LEFT JOIN site_sky_dismissed d ON d.site_id = s.id"
-)
+# The nights shown: one all set aside is not (selezione.md, "Le ore").
+_SELECT = f"""
+SELECT s.id, s.name, s.latitude, s.longitude, s.coords_source, s.elevation_m, s.timezone,
+       s.sky_sqm, s.elevation_source, s.sky_source, s.sky_nights, s.is_default,
+       (SELECT COUNT(*) FROM nights n WHERE n.site_id = s.id AND {counts.SHOWN_NIGHT}) AS nights,
+       m.nights AS m_nights, m.months AS m_months, m.sqm AS m_sqm, m.first_night AS m_first,
+       m.last_night AS m_last, m.marks_json AS m_marks, d.bortle AS dismissed
+FROM sites s LEFT JOIN site_sky_measures m ON m.site_id = s.id
+LEFT JOIN site_sky_dismissed d ON d.site_id = s.id"""  # noqa: S608 - our fragment
 
 
 def _measured(data: dict[str, Any]) -> SiteSkyMeasured:
@@ -336,7 +336,9 @@ def delete_site(
     the home one, the app does not elect another by itself: it asks.
 
     404 `site_not_found`; 409 `site_has_nights` with the number of `nights`."""
-    nights = _row(conn, site_id)["nights"]
+    _row(conn, site_id)  # 404
+    # every night, those set aside too: Riporta puts them back on this site
+    nights = conn.execute("SELECT COUNT(*) FROM nights WHERE site_id = ?", (site_id,)).fetchone()[0]
     if nights:
         raise HTTPException(status_code=409, detail={"code": "site_has_nights", "nights": nights})
     with transaction(conn):

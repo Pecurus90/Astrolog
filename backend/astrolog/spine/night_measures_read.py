@@ -27,7 +27,7 @@ SELECT f.id, f.object_id, f.night_id, f.filter_id, m.outcome, m.shape, m.tilt_le
        (SELECT c.pier_side FROM pipeline_cards c WHERE c.file_id = m.file_id) AS pier_side,
        {VALUES}"""  # noqa: S608 - our columns
 # Never measured (a broken file, a program not read, a compressed file): not in the series.
-SERIES_WHERE = f"""f.copy_of IS NULL AND {NEVER} IS NULL
+SERIES_WHERE = f"""f.copy_of IS NULL AND f.set_aside IS NULL AND {NEVER} IS NULL
   AND m.outcome IS NOT 'not_supported' AND m.outcome IS NOT 'fz_unsupported'"""
 SERIES_ORDER = "ORDER BY start_utc IS NULL, start_utc, f.id"
 

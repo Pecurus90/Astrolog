@@ -14,7 +14,8 @@ _ROWS = f"""
 SELECT f.id, f.local_night, f.site_lat, f.site_lon, {obj.SUBJECT} AS subject
 FROM frames f
 {obj.SUBJECT_JOIN}
-WHERE f.copy_of IS NULL AND f.site_lat IS NOT NULL AND f.site_lon IS NOT NULL AND f.id IN (
+WHERE f.copy_of IS NULL AND f.set_aside IS NULL
+  AND f.site_lat IS NOT NULL AND f.site_lon IS NOT NULL AND f.id IN (
   SELECT s.frame_id FROM frame_stages s
   WHERE s.stage = 'group' AND s.status = 'skipped' AND s.reason = ?
   UNION

@@ -72,7 +72,7 @@ _SHOT_GROUPS = (
 # JOIN` starts from the mosaics' frames, or SQLite walks every object's frames.
 _PANEL_FRAMES = (
     "FROM frames f CROSS JOIN objects o2 ON o2.id = f.object_id {join}"
-    " WHERE f.mosaic_key IS NOT NULL AND f.copy_of IS NULL"
+    " WHERE f.mosaic_key IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL"
 )
 _ROW_FACTS = {
     Key.CATALOG: (

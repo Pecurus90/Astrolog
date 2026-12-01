@@ -15,7 +15,7 @@ sui numeri; ogni differenza va in `handoff/differenze-dalle-tavole.md`. Parole i
 **in «scartate»** (la cartella); i file che la scansione non legge sono **saltati**.
 
 Non portata (1/12/2026): passo 40.1, cinque commit (C1 questo contratto e la formula; C2 schema,
-regole e verdetti; C3a file, C3b ore; C4 pagina; C5 anteprima). Fatti C1, C2, C3a.
+regole e verdetti; C3a file, C3b ore; C4 pagina; C5 anteprima). Fatti C1, C2, C3.
 
 ## Cosa chiede l'utente
 
@@ -28,7 +28,7 @@ regole e verdetti; C3a file, C3b ore; C4 pagina; C5 anteprima). Fatti C1, C2, C3
 | Le soglie e la formula che ho scritto tornano con le altre risposte su un database nuovo | `test_the_rows_and_the_formula_go_into_the_answers_file_and_come_back` |
 | Sposto i frame da scartare in «scartate» con lo stesso percorso, e li riporto indietro | `test_move_takes_every_file_to_scartate_with_the_same_path_and_the_same_row`, `test_move_never_overwrites_a_file_already_there`, `test_a_frame_with_a_file_left_outside_is_not_in_scartate`, `test_bring_back_retraces_the_path_and_remakes_the_folder`, `test_bring_back_onto_a_taken_place_is_an_error`, `test_an_absorbed_root_keeps_the_way_back`, `test_a_real_scan_after_the_move_finds_the_file_unchanged_and_a_hand_move_counts`, `test_move_then_return_through_the_routes`; pagina -- (C4) |
 | Elimino dal disco i frame in «scartate»: nel cestino se c'e', e se non c'e' l'app me lo dice prima | `test_delete_without_trash_removes_for_good_and_the_frame_leaves_its_group`, `test_delete_with_the_trash_sends_it_there`, `test_a_trash_that_changed_since_the_confirmation_stops_everything`, `test_only_frames_in_scartate_are_deleted`, `test_the_windows_bin_only_on_a_fixed_volume_switched_on`, `test_docker_has_no_trash`, `test_the_deletion_plan_says_the_trash_and_a_changed_one_stops`; pagina -- (C4) |
-| Le ore di Notti, Archivio, Oggetti contano solo i frame tenuti | -- (C3b) |
+| Le ore di Notti, Archivio, Oggetti, anno, misure della notte, Attrezzatura e Da confermare contano solo i frame tenuti; Riporta li rimette | `test_a_frame_set_aside_counts_no_more_and_comes_back`, `test_a_frame_set_aside_is_not_an_hour_of_the_night`, `test_a_night_all_set_aside_leaves_the_lists`, `test_a_frame_set_aside_is_not_an_hour_of_sky`, `test_a_frame_set_aside_leaves_the_year`, `test_a_frame_set_aside_leaves_the_night_measures`, `test_a_frame_set_aside_is_not_used_gear`, `test_a_frame_set_aside_is_not_counted_in_the_question`, `test_a_gesture_rewrites_the_hours_already_written` |
 | Vedo l'immagine del frame, il centro e gli angoli, e la riproduco come un blink | -- (C5) |
 
 ## Le decisioni
@@ -149,8 +149,23 @@ Grammatica chiusa della tavola (`formula()` di `Selezione dei frame.dc.html`, v6
 ### Le ore (Marco, 1/12/2026)
 
 Un frame in «scartate» o eliminato dall'app esce da ore e conteggi **ovunque**: Notti, Archivio,
-Oggetti, Progetti, misure della notte. Riporta indietro lo rimette. Un file che sparisce da solo
-tiene le ore come prima ([`spina-scan.md`](spina-scan.md)).
+Oggetti, Progetti, misure della notte, anno, Attrezzatura, meteo e Da confermare (Marco 1/12: anche
+li'). Riporta indietro lo rimette. Un file che sparisce da solo tiene le ore come prima
+([`spina-scan.md`](spina-scan.md)).
+
+- **Una condizione**: chi conta ore e frame filtra `copy_of IS NULL AND set_aside IS NULL`, scritta
+  in chiaro: SQLite non legge una colonna generata da un indice coprente (misurato 1/12). Restano
+  su tutti i frame grezzi, come la mediana: giudizi e regole fra frame, oggetto basso, raffiche,
+  scala del cielo, forma e nome del mosaico (uno scartato non lo disfa).
+- **Una notte coi frame tutti tolti** esce da Notti, totale, calendario, Cerca e dal numero di
+  notti del Sito, come dall'anno (`counts.SHOWN_NIGHT`); una notte dichiarata ancora senza frame
+  resta. Eliminare il Sito invece la conta: i frame tolti sono ancora suoi, e Riporta li rimette li'.
+- **Subito**: un gesto, o una scansione che trova un file riportato a mano, riscrive le ore gia'
+  scritte (uso dell'Attrezzatura, Archivio, cartelle senza tipo, misure delle notti:
+  `selection/hours.py`) senza aspettare un giro degli stadi.
+- **Aperti (C3b)**: riga mosaico dell'Archivio a N-1 pannelli se uno e' tutto tolto (Da confermare
+  ne dice N); oggetto tutto tolto resta in Archivio a 0 frame; il meteo per setup si aggiorna al
+  giro dopo; mancano test su mosaici, senza nome e senza data.
 
 ## Cosa non fa
 

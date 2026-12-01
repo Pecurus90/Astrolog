@@ -12,7 +12,7 @@ from . import typeless
 
 # Starless frames are not asked (`typeless`); undecided: tried, no sky, not for lack of stars.
 _BY_FOLDER = f"""
-SELECT {folder.COLUMNS}, SUM(f.copy_of IS NULL) AS n,
+SELECT {folder.COLUMNS}, SUM(f.copy_of IS NULL AND f.set_aside IS NULL) AS n,
        SUM(sv.outcome NOT IN ('solved', 'no_stars')) AS undecided
 FROM frames f {folder.JOIN}
 LEFT JOIN pipeline_solutions sv ON sv.frame_id = f.id
@@ -23,9 +23,10 @@ GROUP BY root, sub
 # The proofs next to the question, per folder and night: the skip above is per folder, so apart.
 _PROOFS = f"""
 SELECT {folder.COLUMNS}, f.local_night AS night,
-       COALESCE(SUM(f.exposure_s) FILTER (WHERE f.copy_of IS NULL), 0) AS secs,
-       SUM(f.copy_of IS NULL AND f.exposure_s IS NULL) AS untimed,
-       SUM(f.copy_of IS NULL) AS originals
+       COALESCE(SUM(f.exposure_s)
+                FILTER (WHERE f.copy_of IS NULL AND f.set_aside IS NULL), 0) AS secs,
+       SUM(f.copy_of IS NULL AND f.set_aside IS NULL AND f.exposure_s IS NULL) AS untimed,
+       SUM(f.copy_of IS NULL AND f.set_aside IS NULL) AS originals
 FROM frames f {folder.JOIN}
 WHERE f.image_type = '{FrameType.UNKNOWN}'
 GROUP BY root, sub, night

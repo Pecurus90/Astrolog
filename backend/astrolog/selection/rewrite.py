@@ -11,7 +11,7 @@ from ..db.replace_table import replace_rows
 from ..db.transaction import transaction
 from ..optics_limits import seeing_floor_arcsec
 from ..robust import MIN_VALUES, qn
-from . import aside
+from . import aside, hours
 from .formula import Expression, ExpressionError, GroupStat, Measure, parse
 from .rules import Kind, Outcome, Rule, expression_for, judge, relative_bound, rules_for
 from .shots import GroupKey, Shot, load
@@ -246,9 +246,10 @@ _BOUNDS = ("group_id", "draft", "measure", "bound", "silent")
 
 
 def rewrite(conn: sqlite3.Connection) -> None:
-    """Every group again, in one transaction: a group is judged on all its frames."""
+    """Every group again, in one transaction: a group is judged on all its frames. A frame out of
+    the hours or back (gesture, or scan finding a file moved by hand): the hours written again."""
     with transaction(conn):
-        aside.mark(conn)  # a scan may have found a file of "scartate" moved back by hand
+        recount = aside.mark(conn)
         shots = load(conn)
         choices = _choices(conn)
         setup_ecc = _setup_eccentricity(shots)
@@ -273,3 +274,5 @@ def rewrite(conn: sqlite3.Connection) -> None:
                 for m, st in group.stats.items()
             )
         _write(conn, out)
+    if recount:
+        hours.rewrite(conn)

@@ -180,6 +180,51 @@ def test_a_rewritten_copy_is_not_another_hour_of_the_night(archivio):
     assert (dopo["frames"], dopo["integration_s"]) == (prima["frames"], prima["integration_s"])
 
 
+def test_a_frame_set_aside_is_not_an_hour_of_the_night(archivio):
+    """Selezione, "Le ore": un frame in «scartate» esce dalla notte, frame e ore."""
+    prima = notti(archivio)["items"][0]
+    with db(archivio) as conn:
+        tolto, esposizione = conn.execute(
+            "SELECT id, exposure_s FROM frames WHERE night_id = ? AND exposure_s IS NOT NULL"
+            " ORDER BY id LIMIT 1",
+            (prima["id"],),
+        ).fetchone()
+        conn.execute("UPDATE frames SET set_aside = 'moved' WHERE id = ?", (tolto,))
+        conn.commit()
+
+    dopo = next(n for n in notti(archivio)["items"] if n["id"] == prima["id"])
+    assert (dopo["frames"], dopo["integration_s"]) == (
+        prima["frames"] - 1,
+        prima["integration_s"] - esposizione,
+    )
+
+
+def test_a_night_all_set_aside_leaves_the_lists(archivio):
+    """Selezione, "Le ore": tolti tutti i frame del 17, la notte esce da Notti, totale,
+    calendario e Cerca, come dall'anno; Riporta la rimette."""
+    with db(archivio) as conn:
+        conn.execute("UPDATE frames SET set_aside = 'moved' WHERE date_obs LIKE '2024-05-17%'")
+        conn.commit()
+
+    pagina = notti(archivio)
+    assert [n["night_date"] for n in pagina["items"]] == ["2024-05-18"]
+    assert (pagina["total"], pagina["totals"]["nights"]) == (1, 1)
+    mese = archivio.get("/api/v1/nights/calendar", params={"month": "2024-05"}).json()
+    assert ([d["day"] for d in mese["days"]], mese["nights"]) == ([18], 1)
+    cerca = archivio.get("/api/v1/search", params={"q": "2024-05-17"}).json()
+    assert cerca["nights"]["total"] == 0
+    casa = next(s for s in archivio.get("/api/v1/sites").json()["items"] if s["name"] == "Casa")
+    siti = archivio.get("/api/v1/search", params={"q": "Casa"}).json()["sites"]["items"]
+    assert casa["nights"] == siti[0]["nights"] == 1
+    # il sito resta suo: non si cancella, o Riporta non saprebbe dove rimettere la notte
+    assert archivio.delete(f"/api/v1/sites/{casa['id']}").status_code == 409
+
+    with db(archivio) as conn:
+        conn.execute("UPDATE frames SET set_aside = NULL")
+        conn.commit()
+    assert notti(archivio)["total"] == 2
+
+
 def test_a_pose_without_a_time_is_not_zero_hours_of_the_night(archivio):
     """Un frame che non dice quanto e' durato **non vale zero**: resta fuori dalla somma e si
     conta a parte, o "non lo sappiamo" e "zero ore" diventerebbero la stessa cosa."""

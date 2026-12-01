@@ -22,9 +22,9 @@ FROM objects o
 LEFT JOIN catalog_entries e ON e.slug = o.catalog_slug
 LEFT JOIN catalog_names c ON c.slug = o.catalog_slug AND c.is_primary = 1
 WHERE o.id NOT IN (SELECT f.object_id FROM frames f WHERE f.mosaic_key IS NOT NULL
-                   AND f.copy_of IS NULL AND f.object_id IS NOT NULL)
-   OR EXISTS (SELECT 1 FROM frames f WHERE f.object_id = o.id AND f.copy_of IS NULL
-              AND {counts.ALONE})"""  # noqa: S608 - constant fragments of the spine
+                   AND f.copy_of IS NULL AND f.set_aside IS NULL AND f.object_id IS NOT NULL)
+   OR EXISTS (SELECT 1 FROM frames f WHERE f.object_id = o.id
+              AND f.copy_of IS NULL AND f.set_aside IS NULL AND {counts.ALONE})"""  # noqa: S608 - constant fragments of the spine
 
 # The user's target, slug or written name; as in `read_target`, a blank target is not one.
 _SLUG, _NAME = f"substr(d.value, {len(CATALOG) + 1})", f"substr(d.value, {len(NAME) + 1})"
@@ -38,7 +38,8 @@ SELECT 'm:' || g.mosaic_key AS row_key, NULL AS id, g.mosaic_key, t.slug AS cata
        t.name AS primary_name, e.name AS catalog_name,
        e.constellation, e.type_code, e.common_name, c.catalog, c.designation, g.panels
 FROM (SELECT f.mosaic_key, COUNT(DISTINCT f.panel_id) AS panels FROM frames f
-      WHERE f.mosaic_key IS NOT NULL AND f.copy_of IS NULL GROUP BY f.mosaic_key) g
+      WHERE f.mosaic_key IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL
+      GROUP BY f.mosaic_key) g
 LEFT JOIN (SELECT d.entity_key, d.field, {OF_SLUG} AS slug, {OF_NAME} AS name
            FROM declarations d
            WHERE d.entity_type = '{EntityType.MOSAIC}' AND d.field = '{MOSAIC_FIELD}') t
@@ -90,10 +91,10 @@ class Form(StrEnum):
 
 # An object row's objects are itself, even without frames, or a catalog filter would lose it;
 # panels are looked up only for a mosaic, elsewhere the search would find nothing new.
-_ROW_FRAMES = f"f.copy_of IS NULL AND {counts.of(counts.Subject.ROW)}"
+_ROW_FRAMES = f"f.copy_of IS NULL AND f.set_aside IS NULL AND {counts.of(counts.Subject.ROW)}"
 _IN_ROW_PANELS = (
     "r.mosaic_key IS NOT NULL AND o2.id IN (SELECT f.object_id FROM frames f"  # noqa: S608
-    f" WHERE f.copy_of IS NULL AND {counts.of(counts.Subject.MOSAIC)})"
+    f" WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND {counts.of(counts.Subject.MOSAIC)})"
 )
 _ROW_OBJECTS = f"(o2.id = r.id OR ({_IN_ROW_PANELS}))"
 
@@ -110,7 +111,8 @@ _IN_SCOPE = f"EXISTS (SELECT 1 FROM frames f WHERE {_ROW_FRAMES}{{scope}})"  # n
 # the chosen catalog's thousands of entries, for every mosaic.
 _FROM_PANELS = (
     "r.mosaic_key IS NOT NULL AND EXISTS (SELECT 1 FROM frames f CROSS JOIN objects o2"  # noqa: S608
-    " CROSS JOIN {table} WHERE f.copy_of IS NULL AND " + counts.of(counts.Subject.MOSAIC) +
+    " CROSS JOIN {table} WHERE f.copy_of IS NULL AND f.set_aside IS NULL"
+    " AND " + counts.of(counts.Subject.MOSAIC) +
     " AND o2.id = f.object_id AND {link} AND {column} IN ({marks}))"
 )  # fmt: skip
 _NAMES, _ENTRIES = "catalog_names c2", "catalog_entries e2"
@@ -305,7 +307,7 @@ def found(conn: sqlite3.Connection, **conditions: Any) -> dict[str, int]:
 
 # Frames that belong to a row: an object's alone, or a mosaic's even on a panel without one.
 SHOT = (
-    "f.copy_of IS NULL AND (f.mosaic_key IS NOT NULL"
+    "f.copy_of IS NULL AND f.set_aside IS NULL AND (f.mosaic_key IS NOT NULL"
     " OR (f.object_id IS NOT NULL AND " + counts.ALONE + "))"
 )
 # The row a frame belongs to, as `ROWS` keys it.
@@ -318,7 +320,8 @@ TOTALS = (
 )
 # Light frames that no object and no mosaic took: unsolved, or solved on a sky with nothing named.
 UNRESOLVED = (
-    "f.copy_of IS NULL AND f.image_type = 'light' AND f.object_id IS NULL AND f.mosaic_key IS NULL"
+    "f.copy_of IS NULL AND f.set_aside IS NULL AND f.image_type = 'light'"
+    " AND f.object_id IS NULL AND f.mosaic_key IS NULL"
 )
 LEFT = f"SELECT {counts.AGGREGATE}, {counts.UNTIMED} FROM frames f WHERE {UNRESOLVED}"  # noqa: S608
 # The same, as `archive_rows.write` left them.
@@ -369,7 +372,7 @@ def unresolved(conn: sqlite3.Connection) -> dict[str, Any] | None:
 _PANELS = f"""
 SELECT f.mosaic_key, f.panel_id, p.ra_deg, p.dec_deg, {counts.AGGREGATE}, {counts.UNTIMED}
 FROM frames f JOIN panels p ON p.id = f.panel_id
-WHERE f.mosaic_key IN {{listed}} AND f.copy_of IS NULL{{scope}}
+WHERE f.mosaic_key IN {{listed}} AND f.copy_of IS NULL AND f.set_aside IS NULL{{scope}}
 GROUP BY f.mosaic_key, f.panel_id
 {counts.ORDER_BY_TIME}, f.panel_id"""  # noqa: S608 - constant fragments, `listed` a placeholder
 _PANEL_OBJECTS = subjects_sql("f.panel_id", where="AND f.mosaic_key IN {listed}")

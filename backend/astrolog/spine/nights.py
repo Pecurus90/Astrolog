@@ -78,14 +78,16 @@ FROM nights n WHERE n.id IN {{listed}}
 
 # Objects with or without a night: `identify` names them before `group` places them.
 _TOTALS = f"""SELECT{counts.counts_on(counts.Subject.ARCHIVE)},
-       (SELECT COUNT(DISTINCT f.object_id) FROM frames f WHERE f.copy_of IS NULL) AS objects"""  # noqa: S608 - our columns
+       (SELECT COUNT(DISTINCT f.object_id) FROM frames f
+         WHERE f.copy_of IS NULL AND f.set_aside IS NULL) AS objects,
+       (SELECT COUNT(*) FROM nights n WHERE {counts.SHOWN_NIGHT}) AS nights"""  # noqa: S608
 
 # Asked for the whole page at once, never per row.
 _OBJECTS = f"""
 SELECT f.night_id, o.id AS object_id, o.catalog_slug,{obj.NAME_COLUMNS},
        {counts.AGGREGATE}, {counts.UNTIMED}
 FROM frames f JOIN objects o ON o.id = f.object_id
-WHERE f.night_id IN {{listed}} AND f.copy_of IS NULL
+WHERE f.night_id IN {{listed}} AND f.copy_of IS NULL AND f.set_aside IS NULL
 GROUP BY f.night_id, o.id
 {counts.ORDER_BY_TIME}, o.id
 """  # noqa: S608 - `listed` is a placeholder, not a value
@@ -228,7 +230,7 @@ def archive_totals(conn: sqlite3.Connection) -> dict[str, Any]:
     """Only what lies inside a night, or the top number would not add up with the rows."""
     r = conn.execute(_TOTALS).fetchone()
     return {
-        "nights": conn.execute("SELECT COUNT(*) FROM nights").fetchone()[0],
+        "nights": r["nights"],
         "frames": r["frames"],
         "integration_s": r["integration_s"],
         "untimed": r["untimed"],

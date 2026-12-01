@@ -77,7 +77,7 @@ def subjects_sql(per: str, source: str = "frames f", where: str = "") -> str:
     return f"""
 SELECT s.owner, o.id, o.catalog_slug, {NAME_COLUMNS}
 FROM (SELECT DISTINCT {per} AS owner, f.object_id FROM {source}
-      WHERE f.copy_of IS NULL {where}) s
+      WHERE f.copy_of IS NULL AND f.set_aside IS NULL {where}) s
 JOIN objects o ON o.id = s.object_id
 """  # noqa: S608 - constant fragments from the caller
 

@@ -15,12 +15,12 @@ SELECT n.id, n.night_date, s.name AS site,
        {counts.counts_on(counts.Subject.NIGHT)}
 FROM nights n JOIN sites s ON s.id = n.site_id
 LEFT JOIN weather_nights w ON {OF_THE_NIGHT}
-WHERE n.night_date >= ? AND n.night_date < ?
+WHERE n.night_date >= ? AND n.night_date < ? AND {counts.SHOWN_NIGHT}
 ORDER BY n.night_date, s.name COLLATE NOCASE, n.id
 """  # noqa: S608 - constant fragments of the spine
 
-_FIRST = "SELECT substr(MIN(night_date), 1, 7) FROM nights"
-_LAST = "SELECT substr(MAX(night_date), 1, 7) FROM nights"
+_FIRST = f"SELECT substr(MIN(n.night_date), 1, 7) FROM nights n WHERE {counts.SHOWN_NIGHT}"  # noqa: S608
+_LAST = f"SELECT substr(MAX(n.night_date), 1, 7) FROM nights n WHERE {counts.SHOWN_NIGHT}"  # noqa: S608
 
 
 def newest_month(conn: sqlite3.Connection, tonight: dt.date) -> dt.date:
@@ -32,7 +32,7 @@ def newest_month(conn: sqlite3.Connection, tonight: dt.date) -> dt.date:
 _SHOTS = f"""
 SELECT n.id, n.night_date, s.name AS site, {counts.counts_on(counts.Subject.NIGHT)}
 FROM nights n JOIN sites s ON s.id = n.site_id
-WHERE n.night_date BETWEEN ? AND ?
+WHERE n.night_date BETWEEN ? AND ? AND {counts.SHOWN_NIGHT}
 ORDER BY n.night_date, s.name COLLATE NOCASE, n.id
 """  # noqa: S608 - constant fragments of the spine
 

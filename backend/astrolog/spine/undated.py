@@ -16,8 +16,8 @@ FOLDER_NIGHT = "night"
 # `julianday` fails where `clock.night_date` fails on canonical dates; only the calendar's first and
 # last days differ. A frame grouped by the answer keeps a NULL date: the question stays.
 _UNDATED = f"""
-SELECT {folder.COLUMNS}, f.id, f.copy_of, f.exposure_s, f.local_night, f.rig_id, f.site_lat,
-       f.site_lon
+SELECT {folder.COLUMNS}, f.id, f.copy_of IS NULL AND f.set_aside IS NULL AS counted, f.exposure_s,
+       f.local_night, f.rig_id, f.site_lat, f.site_lon
 FROM frames f {folder.JOIN}
 WHERE f.image_type = 'light' AND julianday(f.date_obs) IS NULL
 ORDER BY f.id
@@ -41,7 +41,7 @@ def by_folder(conn: sqlite3.Connection) -> list[dict[str, Any]]:
                             file_nights=set(), rig_ids=set(), frame_ids=[],
                             site_lat=r["site_lat"], site_lon=r["site_lon"])  # fmt: skip
         g["frame_ids"].append(r["id"])
-        if r["copy_of"] is not None:
+        if not r["counted"]:
             continue
         g["frames"] += 1
         g["integration_s"] += r["exposure_s"] or 0.0

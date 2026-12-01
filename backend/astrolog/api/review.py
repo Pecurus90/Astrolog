@@ -43,11 +43,11 @@ def unanswered(rows: Iterable[Mapping[str, Any]]) -> int:
     return sum(1 for r in rows if r["answer"] is None)
 
 
-# Only filters with an unknown band: counting the others' frames would grow with the archive. A
-# copy is not another frame; `copy_of IS NULL` is spelled out: composed SQL is one less safety hold.
+# Only filters with an unknown band: counting the others' frames would grow with the archive.
+# Copies and frames set aside out, spelled out: composed SQL is one less safety hold.
 _FILTERS = """
 SELECT fi.*, (SELECT COUNT(*) FROM frames f
-              WHERE f.copy_of IS NULL AND f.filter_id = fi.id) AS frames
+              WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.filter_id = fi.id) AS frames
 FROM filters fi WHERE fi.passband = ?
 """
 

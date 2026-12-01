@@ -363,11 +363,12 @@ CREATE TABLE frames (
   oag_id           INTEGER REFERENCES instruments (id),   -- normalize
   -- La copia calibrata dello stesso scatto (l'elaborazione la riscrive nella cartella di
   -- acquisizione): resta in archivio con le sue posizioni, ma non e' un'altra ora di cielo.
-  -- Chi conta le ore filtra `copy_of IS NULL`. Lo decide `normalize`; il grezzo vince.
+  -- Lo decide `normalize`; il grezzo vince. Chi giudica il grezzo filtra `copy_of IS NULL`.
   copy_of        INTEGER REFERENCES frames (id),   -- normalize
   -- La Selezione dei frame l'ha tolto: in «scartate» o eliminato (`selezione.md`, `selection/
   -- files.py`); NULL resta dov'e'. Lo riscrive chi sposta, riporta, elimina, e ogni `rewrite`.
   set_aside      TEXT CHECK (set_aside IN ('moved', 'deleted')),            -- selection
+  -- Un'ora di cielo tenuta: chi conta ore e frame filtra `copy_of IS NULL AND set_aside IS NULL`.
   -- Il frame sopravvive alla sua notte e alla sua sessione: quelle sono derivate e si
   -- rifanno, lei no. `SET NULL` e non `CASCADE`, o cancellare una sessione porterebbe via
   -- dei frame.
@@ -385,7 +386,7 @@ CREATE INDEX frames_mosaic ON frames (mosaic_key) WHERE mosaic_key IS NOT NULL;
 -- I frame di un pannello, con cio' che serve a contarli e a dirne l'oggetto: i mosaici di Da
 -- confermare e chi pesa i pannelli li leggono dall'indice, senza la tabella. Il prezzo lo paga chi
 -- riscrive una di queste colonne su un frame gia' in un pannello, che aggiorna anche l'indice.
-CREATE INDEX frames_panel ON frames (panel_id, copy_of, object_id, exposure_s)
+CREATE INDEX frames_panel ON frames (panel_id, copy_of, set_aside, object_id, exposure_s)
   WHERE panel_id IS NOT NULL;
 CREATE INDEX frames_unnamed ON frames (unnamed_key) WHERE unnamed_key IS NOT NULL;
 -- Chi arriva cerca i gruppi della sua notte: senza, ogni frame rileggerebbe tutti gli altri.
@@ -394,11 +395,11 @@ CREATE INDEX frames_unnamed_night ON frames (json_extract(unnamed_key, '$[0]'))
 CREATE INDEX frames_found ON frames (found_key) WHERE found_key IS NOT NULL;
 -- I frame di un oggetto, con cio' che serve a contarli: l'elenco degli oggetti di Da confermare li
 -- conta tutti a ogni apertura, e dall'indice non legge la tabella.
-CREATE INDEX frames_object ON frames (object_id, copy_of, exposure_s);
+CREATE INDEX frames_object ON frames (object_id, copy_of, set_aside, exposure_s);
 -- I frame di un setup, con cio' che serve a contarli: li conta la tendina dei setup a ogni
 -- apertura e a ogni Applica con una risposta sulla camera, e l'uso dell'Attrezzatura a fine giro.
 -- Sulla sola colonna, chi conta le ore leggerebbe comunque la riga di ogni frame.
-CREATE INDEX frames_rig ON frames (rig_id, copy_of, exposure_s, night_id);
+CREATE INDEX frames_rig ON frames (rig_id, copy_of, set_aside, exposure_s, night_id);
 CREATE INDEX frames_set_aside ON frames (set_aside) WHERE set_aside IS NOT NULL;  -- `aside.mark`
 CREATE INDEX frames_session ON frames (session_id);
 CREATE INDEX frames_night ON frames (night_id);
@@ -410,7 +411,7 @@ CREATE INDEX frames_date ON frames (date_obs);
 -- I frame di un filtro: li conta Da confermare, e la tendina dell'Archivio ci cerca il primo buono
 -- (senza, anche un filtro con molti frame e nessuno buono scorrerebbe l'archivio), e l'uso
 -- dell'Attrezzatura li conta dall'indice come per i setup.
-CREATE INDEX frames_filter ON frames (filter_id, copy_of, exposure_s, night_id);
+CREATE INDEX frames_filter ON frames (filter_id, copy_of, set_aside, exposure_s, night_id);
 -- I frame su cui Da confermare chiede qualcosa, per i giudizi sul grezzo: la pagina legge solo
 -- quelli, e un archivio i cui header dicono camera, filtro e ottica non ne ha nessuno.
 CREATE INDEX frames_asks_camera ON frames (asks_camera) WHERE asks_camera = 1;
@@ -1112,30 +1113,31 @@ CREATE TRIGGER object_frames_object_in AFTER INSERT ON objects BEGIN
   INSERT OR REPLACE INTO object_frames (object_id, frames, exposure_us, untimed)
   SELECT NEW.id, COUNT(*), COALESCE(SUM(CAST(round(exposure_s * 1e6) AS INTEGER)), 0),
     COUNT(*) - COUNT(exposure_s)
-  FROM frames WHERE object_id = NEW.id AND copy_of IS NULL; END;
+  FROM frames WHERE object_id = NEW.id AND copy_of IS NULL AND set_aside IS NULL; END;
 CREATE TRIGGER object_frames_frame_in AFTER INSERT ON frames
-  WHEN NEW.object_id IS NOT NULL AND NEW.copy_of IS NULL BEGIN
+  WHEN NEW.object_id IS NOT NULL AND NEW.copy_of IS NULL AND NEW.set_aside IS NULL BEGIN
   UPDATE object_frames SET frames = frames + 1,
     exposure_us = exposure_us + COALESCE(CAST(round(NEW.exposure_s * 1e6) AS INTEGER), 0),
     untimed = untimed + (NEW.exposure_s IS NULL)
   WHERE object_id = NEW.object_id; END;
 CREATE TRIGGER object_frames_frame_out AFTER DELETE ON frames
-  WHEN OLD.object_id IS NOT NULL AND OLD.copy_of IS NULL BEGIN
+  WHEN OLD.object_id IS NOT NULL AND OLD.copy_of IS NULL AND OLD.set_aside IS NULL BEGIN
   UPDATE object_frames SET frames = frames - 1,
     exposure_us = exposure_us - COALESCE(CAST(round(OLD.exposure_s * 1e6) AS INTEGER), 0),
     untimed = untimed - (OLD.exposure_s IS NULL)
   WHERE object_id = OLD.object_id; END;
-CREATE TRIGGER object_frames_frame_moved AFTER UPDATE OF object_id, copy_of, exposure_s ON frames
+CREATE TRIGGER object_frames_frame_moved
+  AFTER UPDATE OF object_id, copy_of, set_aside, exposure_s ON frames
   WHEN NEW.object_id IS NOT OLD.object_id OR NEW.copy_of IS NOT OLD.copy_of
-    OR NEW.exposure_s IS NOT OLD.exposure_s BEGIN
+    OR NEW.set_aside IS NOT OLD.set_aside OR NEW.exposure_s IS NOT OLD.exposure_s BEGIN
   UPDATE object_frames SET frames = frames - 1,
     exposure_us = exposure_us - COALESCE(CAST(round(OLD.exposure_s * 1e6) AS INTEGER), 0),
     untimed = untimed - (OLD.exposure_s IS NULL)
-  WHERE object_id = OLD.object_id AND OLD.copy_of IS NULL;
+  WHERE object_id = OLD.object_id AND OLD.copy_of IS NULL AND OLD.set_aside IS NULL;
   UPDATE object_frames SET frames = frames + 1,
     exposure_us = exposure_us + COALESCE(CAST(round(NEW.exposure_s * 1e6) AS INTEGER), 0),
     untimed = untimed + (NEW.exposure_s IS NULL)
-  WHERE object_id = NEW.object_id AND NEW.copy_of IS NULL; END;
+  WHERE object_id = NEW.object_id AND NEW.copy_of IS NULL AND NEW.set_aside IS NULL; END;
 
 -- DERIVATO. Le prove accanto a una card di Da confermare: frame originali per oggetto, notte e
 -- setup (`spine/frame_proofs.of_objects`); i nomi si leggono vivi. Trigger, mai la lettura (#16).
@@ -1148,30 +1150,31 @@ CREATE TABLE object_proofs (
 CREATE UNIQUE INDEX object_proofs_key ON object_proofs (object_id, ifnull(night, ''),
   ifnull(rig_id, -1));
 CREATE TRIGGER object_proofs_frame_in AFTER INSERT ON frames
-  WHEN NEW.object_id IS NOT NULL AND NEW.copy_of IS NULL BEGIN
+  WHEN NEW.object_id IS NOT NULL AND NEW.copy_of IS NULL AND NEW.set_aside IS NULL BEGIN
   UPDATE object_proofs SET frames = frames + 1 WHERE object_id = NEW.object_id
     AND night IS NEW.local_night AND rig_id IS NEW.rig_id;
   INSERT INTO object_proofs (object_id, night, rig_id, frames)
   SELECT NEW.object_id, NEW.local_night, NEW.rig_id, 1 WHERE changes() = 0; END;
 CREATE TRIGGER object_proofs_frame_out AFTER DELETE ON frames
-  WHEN OLD.object_id IS NOT NULL AND OLD.copy_of IS NULL BEGIN
+  WHEN OLD.object_id IS NOT NULL AND OLD.copy_of IS NULL AND OLD.set_aside IS NULL BEGIN
   UPDATE object_proofs SET frames = frames - 1 WHERE object_id = OLD.object_id
     AND night IS OLD.local_night AND rig_id IS OLD.rig_id AND frames > 1;
   DELETE FROM object_proofs WHERE changes() = 0 AND object_id = OLD.object_id
     AND night IS OLD.local_night AND rig_id IS OLD.rig_id; END;
-CREATE TRIGGER object_proofs_frame_moved AFTER UPDATE OF object_id, copy_of, local_night, rig_id
-  ON frames WHEN NEW.object_id IS NOT OLD.object_id OR NEW.copy_of IS NOT OLD.copy_of
-    OR NEW.local_night IS NOT OLD.local_night OR NEW.rig_id IS NOT OLD.rig_id BEGIN
-  UPDATE object_proofs SET frames = frames - 1 WHERE OLD.copy_of IS NULL
+CREATE TRIGGER object_proofs_frame_moved AFTER UPDATE OF object_id, copy_of, set_aside, local_night,
+  rig_id ON frames WHEN NEW.object_id IS NOT OLD.object_id OR NEW.copy_of IS NOT OLD.copy_of
+    OR NEW.set_aside IS NOT OLD.set_aside OR NEW.local_night IS NOT OLD.local_night OR NEW.rig_id IS NOT OLD.rig_id BEGIN
+  UPDATE object_proofs SET frames = frames - 1 WHERE OLD.copy_of IS NULL AND OLD.set_aside IS NULL
     AND object_id = OLD.object_id AND night IS OLD.local_night AND rig_id IS OLD.rig_id
     AND frames > 1;
-  DELETE FROM object_proofs WHERE changes() = 0 AND OLD.copy_of IS NULL
+  DELETE FROM object_proofs WHERE changes() = 0 AND OLD.copy_of IS NULL AND OLD.set_aside IS NULL
     AND object_id = OLD.object_id AND night IS OLD.local_night AND rig_id IS OLD.rig_id;
-  UPDATE object_proofs SET frames = frames + 1 WHERE NEW.copy_of IS NULL
+  UPDATE object_proofs SET frames = frames + 1 WHERE NEW.copy_of IS NULL AND NEW.set_aside IS NULL
     AND object_id = NEW.object_id AND night IS NEW.local_night AND rig_id IS NEW.rig_id;
   INSERT INTO object_proofs (object_id, night, rig_id, frames)
   SELECT NEW.object_id, NEW.local_night, NEW.rig_id, 1
-  WHERE changes() = 0 AND NEW.copy_of IS NULL AND NEW.object_id IS NOT NULL; END;
+  WHERE changes() = 0 AND NEW.copy_of IS NULL AND NEW.set_aside IS NULL
+    AND NEW.object_id IS NOT NULL; END;
 
 -- RILEVATO. Spostati trovati da una scansione, scritti con lei: lo schermo legge, mai ricalcola.
 CREATE TABLE pipeline_moves (
@@ -2006,7 +2009,7 @@ CREATE TRIGGER archive_options_frame_in AFTER INSERT ON frames BEGIN
   DELETE FROM derived_fresh WHERE name = 'archive_options'; END;
 CREATE TRIGGER archive_options_frame_out AFTER DELETE ON frames BEGIN
   DELETE FROM derived_fresh WHERE name = 'archive_options'; END;
-CREATE TRIGGER archive_options_frame_moved AFTER UPDATE OF copy_of, mosaic_key, panel_id,
+CREATE TRIGGER archive_options_frame_moved AFTER UPDATE OF copy_of, set_aside, mosaic_key, panel_id,
   object_id, night_id, rig_id, filter_id, exposure_s, image_type ON frames BEGIN
   DELETE FROM derived_fresh WHERE name = 'archive_options'; END;
 CREATE TRIGGER archive_options_name_in AFTER INSERT ON object_names BEGIN

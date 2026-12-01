@@ -143,12 +143,12 @@ _NAMED_MOSAIC = (
     # its common name too, as an object of that entry is found by it
     " OR EXISTS (SELECT 1 FROM catalog_entries e WHERE e.slug = " + archive.OF_SLUG + " AND "
     + _whole("e.common_name") + ")))"
-    " AND f.copy_of IS NULL AND f.night_id IS NOT NULL)"
+    " AND f.copy_of IS NULL AND f.set_aside IS NULL AND f.night_id IS NOT NULL)"
 )  # fmt: skip
 _BY_OBJECT = (
     "(n.id IN (SELECT f.night_id FROM frames f WHERE f.object_id IN "  # noqa: S608
     + _NAMED_OBJECTS
-    + " AND f.copy_of IS NULL AND f.night_id IS NOT NULL)"
+    + " AND f.copy_of IS NULL AND f.set_aside IS NULL AND f.night_id IS NOT NULL)"
     + _NAMED_MOSAIC
     + ")"
 )
@@ -181,6 +181,7 @@ def _nights(conn: sqlite3.Connection, q: str, limit: int, objects: Found) -> Fou
     else:
         where = _WRITTEN_BY_OBJECT if derived_fresh.is_fresh(conn) else _BY_OBJECT
         values = [archive.plain(q)] * _NAMED_ARGS
+    where += f" AND {counts.SHOWN_NIGHT}"
     rows = conn.execute(_NIGHTS.format(where=where), (*values, limit)).fetchall()
     total = conn.execute(
         f"SELECT COUNT(*) FROM nights n WHERE {where}",  # noqa: S608 - placeholders
@@ -240,7 +241,8 @@ def _gear(conn: sqlite3.Connection, pattern: str, limit: int) -> tuple[list[dict
 
 
 _SITES = (
-    "SELECT s.id, s.name, (SELECT COUNT(*) FROM nights n WHERE n.site_id = s.id) AS nights"  # noqa: S608
+    "SELECT s.id, s.name, (SELECT COUNT(*) FROM nights n WHERE n.site_id = s.id"  # noqa: S608
+    " AND " + counts.SHOWN_NIGHT + ") AS nights"
     " FROM sites s WHERE " + archive.FOLDED.format("s.name") +
     " ORDER BY s.is_default DESC, s.name COLLATE NOCASE, s.id"
 )  # fmt: skip

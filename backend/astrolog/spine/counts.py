@@ -177,15 +177,25 @@ class Scope:
         return "".join(f" AND {p}" for p in parts), values
 
 
+# A night on `n` whose frames the Selection all set aside leaves the lists; one with no frame yet
+# (declared, waiting for a stage) stays as before.
+SHOWN_NIGHT = (
+    "(NOT EXISTS (SELECT 1 FROM frames a WHERE a.night_id = n.id AND a.set_aside IS NOT NULL)"
+    " OR EXISTS (SELECT 1 FROM frames k WHERE k.night_id = n.id"
+    " AND k.copy_of IS NULL AND k.set_aside IS NULL))"
+)
+
+
 def counts_on(subject: Subject, narrowed: str = "") -> str:
     """The three sub-selects `frames`, `integration_s`, `untimed` for that subject. `narrowed` is
     a `Scope`'s SQL: its values go three times, once per sub-select."""
     where = of(subject) + narrowed
     three = f"""
        (SELECT COUNT(*) FROM frames f
-         WHERE {where} AND f.copy_of IS NULL) AS frames,
+         WHERE {where} AND f.copy_of IS NULL AND f.set_aside IS NULL) AS frames,
        (SELECT COALESCE(SUM(f.exposure_s), 0) FROM frames f
-         WHERE {where} AND f.copy_of IS NULL) AS integration_s,
+         WHERE {where} AND f.copy_of IS NULL AND f.set_aside IS NULL) AS integration_s,
        (SELECT COUNT(*) FROM frames f
-         WHERE {where} AND f.copy_of IS NULL AND f.exposure_s IS NULL) AS untimed"""  # noqa: S608
+         WHERE {where} AND f.copy_of IS NULL AND f.set_aside IS NULL
+           AND f.exposure_s IS NULL) AS untimed"""  # noqa: S608
     return three

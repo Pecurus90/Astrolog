@@ -30,7 +30,7 @@ SELECT {owner} AS owner, f.local_night AS night, o.name AS optics, c.name AS cam
        COUNT(*) AS n
 FROM {source} LEFT JOIN rigs g ON g.id = f.rig_id
 LEFT JOIN instruments o ON o.id = g.optics_id LEFT JOIN instruments c ON c.id = g.camera_id
-WHERE f.copy_of IS NULL AND {owner} IS NOT NULL {where}
+WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND {owner} IS NOT NULL {where}
 GROUP BY owner, night, optics, camera
 """  # noqa: S608 - constant fragments from the caller
 

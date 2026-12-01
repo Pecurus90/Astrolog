@@ -18,7 +18,10 @@ NOGO_PER_FLOOR = math.sqrt(3)
 SHOWN_DIGITS = 1
 
 _RIGS = "SELECT subject_id, numbers_json FROM gear_numbers WHERE subject = 'rig'"
-_FRAMES = "SELECT rig_id, COUNT(*) FROM frames WHERE copy_of IS NULL GROUP BY rig_id"
+_FRAMES = (
+    "SELECT rig_id, COUNT(*) FROM frames WHERE copy_of IS NULL AND set_aside IS NULL"
+    " GROUP BY rig_id"
+)
 _NIGHTS = "SELECT rowid, summary_json FROM weather_view"
 
 

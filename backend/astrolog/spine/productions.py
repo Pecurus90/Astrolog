@@ -28,7 +28,7 @@ def of(
     column = counts.column_of(subject)  # from a closed list: an unknown key is a KeyError
     narrowed, values = (scope or counts.Scope()).sql
     where = (
-        f"f.{column} IN {{listed}} AND f.copy_of IS NULL"
+        f"f.{column} IN {{listed}} AND f.copy_of IS NULL AND f.set_aside IS NULL"
         + (f" AND {counts.ALONE}" if alone else "")
         + narrowed
     )

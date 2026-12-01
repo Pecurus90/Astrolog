@@ -225,7 +225,7 @@ def subjects_by(
     groups: dict[Any, dict[str, Any]] = {}
     for r in conn.execute(
         f"SELECT {owner} AS owner, f.object_id, COUNT(*) AS n FROM {source}"  # noqa: S608
-        f" WHERE f.copy_of IS NULL AND f.object_id IS NOT NULL {where}"
+        f" WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.object_id IS NOT NULL {where}"
         " GROUP BY owner, f.object_id",
         args,
     ):

@@ -132,12 +132,13 @@ _OBJECT_FRAMES_WRONG = (
     "SELECT o.id FROM objects o LEFT JOIN object_frames h ON h.object_id = o.id"
     " WHERE (h.frames, h.exposure_us, h.untimed) IS NOT (SELECT COUNT(*),"
     "  COALESCE(SUM(CAST(round(f.exposure_s * 1e6) AS INTEGER)), 0),"
-    "  COUNT(*) - COUNT(f.exposure_s) FROM frames f WHERE f.object_id = o.id AND f.copy_of IS NULL)"
+    "  COUNT(*) - COUNT(f.exposure_s) FROM frames f WHERE f.object_id = o.id"
+    "  AND f.copy_of IS NULL AND f.set_aside IS NULL)"
 )
 
 _PROOFS_COUNTED = (
-    "SELECT object_id, local_night, rig_id, COUNT(*) FROM frames"
-    " WHERE object_id IS NOT NULL AND copy_of IS NULL GROUP BY object_id, local_night, rig_id"
+    "SELECT object_id, local_night, rig_id, COUNT(*) FROM frames WHERE object_id IS NOT NULL"
+    " AND copy_of IS NULL AND set_aside IS NULL GROUP BY object_id, local_night, rig_id"
 )
 _PROOFS_WRITTEN = "SELECT object_id, night, rig_id, frames FROM object_proofs"
 # nei due versi: una riga che manca e una in piu' sono due errori diversi

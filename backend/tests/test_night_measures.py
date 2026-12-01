@@ -250,6 +250,16 @@ def test_the_night_counts_its_frames_as_the_nights_page(conn, world) -> None:
     assert (row["frames"], row["measured"], row["median"]) == (1, 1, 2.0)
 
 
+def test_a_frame_set_aside_leaves_the_night_measures(conn, world) -> None:
+    """Selezione, "Le ore": un frame in «scartate» esce anche dalle misure della notte."""
+    world.shot(2.0)
+    gone = world.shot(6.0)
+    conn.execute("UPDATE frames SET set_aside = 'moved' WHERE id = ?", (gone,))
+    night_measures.rebuild(conn)
+    row = _row(conn, world.night)
+    assert (row["frames"], row["measured"], row["median"]) == (1, 1, 2.0)
+
+
 def test_medians_and_quartiles_per_object_per_filter_and_for_the_night(conn, world) -> None:
     m31, m33 = world.object(), world.object()
     lum, red = world.filter("L"), world.filter("R")

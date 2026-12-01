@@ -36,7 +36,7 @@ SELECT i.id, i.kind, {_USED}
 FROM instruments i LEFT JOIN (
   SELECT l.piece AS id, {_COUNTS}
   FROM ({counts.PIECE_FRAMES}) l JOIN frames f ON f.id = l.frame
-  WHERE f.copy_of IS NULL GROUP BY l.piece
+  WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY l.piece
 ) u ON u.id = i.id
 """  # noqa: S608 - constant fragments of the spine, not user values
 
@@ -44,7 +44,7 @@ _RIGS = f"""
 SELECT g.id, {_USED}
 FROM rigs g LEFT JOIN (
   SELECT f.rig_id AS id, {_COUNTS} FROM frames f
-  WHERE f.copy_of IS NULL AND f.rig_id IS NOT NULL GROUP BY f.rig_id
+  WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.rig_id IS NOT NULL GROUP BY f.rig_id
 ) u ON u.id = g.id
 {counts.ORDER_BY_TIME}, g.id
 """  # noqa: S608 - constant fragments of the spine, not user values
@@ -53,7 +53,7 @@ _FILTERS = f"""
 SELECT x.id, {_USED}
 FROM filters x LEFT JOIN (
   SELECT f.filter_id AS id, {_COUNTS} FROM frames f
-  WHERE f.copy_of IS NULL AND f.filter_id IS NOT NULL GROUP BY f.filter_id
+  WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.filter_id IS NOT NULL GROUP BY f.filter_id
 ) u ON u.id = x.id
 WHERE x.is_none = 0
 {counts.ORDER_BY_TIME}, x.name
@@ -69,7 +69,8 @@ WHERE f.rig_id IN {listed} AND f.copy_of IS NULL
 # count, as in the hours; "no filter" is not a filter you own.
 _PIECE_PART = """
 SELECT f.rig_id, '{kind}' AS kind, f.{kind}_id AS piece_id, NULL AS software, COUNT(*) AS frames
-FROM frames f WHERE f.copy_of IS NULL AND f.rig_id IS NOT NULL AND f.{kind}_id IS NOT NULL
+FROM frames f WHERE f.copy_of IS NULL AND f.set_aside IS NULL
+  AND f.rig_id IS NOT NULL AND f.{kind}_id IS NOT NULL
 GROUP BY f.rig_id, f.{kind}_id
 """
 # The words of the `rig_parts.kind` CHECK, in the card's order.
@@ -80,18 +81,20 @@ _PARTS = (
     # a spacer is on all of its rig's frames: it is the rig's, not the file's
     """
 SELECT s.rig_id, 'spacer' AS kind, s.piece_id, NULL AS software, COUNT(f.id) AS frames
-FROM rig_spacers s LEFT JOIN frames f ON f.rig_id = s.rig_id AND f.copy_of IS NULL
+FROM rig_spacers s LEFT JOIN frames f
+  ON f.rig_id = s.rig_id AND f.copy_of IS NULL AND f.set_aside IS NULL
 GROUP BY s.rig_id, s.piece_id
 """,
     """
 SELECT f.rig_id, 'software' AS kind, NULL AS piece_id, f.software, COUNT(*) AS frames
-FROM frames f WHERE f.copy_of IS NULL AND f.rig_id IS NOT NULL AND f.software IS NOT NULL
+FROM frames f WHERE f.copy_of IS NULL AND f.set_aside IS NULL
+  AND f.rig_id IS NOT NULL AND f.software IS NOT NULL
 GROUP BY f.rig_id, f.software
 """,
     """
 SELECT f.rig_id, 'filter' AS kind, f.filter_id AS piece_id, NULL AS software, COUNT(*) AS frames
 FROM frames f JOIN filters x ON x.id = f.filter_id AND x.is_none = 0
-WHERE f.copy_of IS NULL AND f.rig_id IS NOT NULL
+WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.rig_id IS NOT NULL
 GROUP BY f.rig_id, f.filter_id
 """,
 )
@@ -185,7 +188,7 @@ SELECT i.id, i.kind, {_USED}
 FROM instruments i LEFT JOIN (
   SELECT s.piece_id AS id, {_COUNTS}
   FROM rig_spacers s JOIN frames f ON f.rig_id = s.rig_id
-  WHERE f.copy_of IS NULL GROUP BY s.piece_id
+  WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY s.piece_id
 ) u ON u.id = i.id
 WHERE i.kind = 'spacer'
 """  # noqa: S608 - constant fragments of the spine, not user values

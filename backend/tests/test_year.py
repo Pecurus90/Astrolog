@@ -40,6 +40,13 @@ def test_the_year_counts_its_nights_and_hours_until_today(conn):
     )
 
 
+def test_a_frame_set_aside_leaves_the_year(conn):
+    """Selezione, "Le ore": la notte del 17 fatta di un frame in «scartate» esce dall'anno."""
+    conn.execute("UPDATE frames SET set_aside = 'moved' WHERE exposure_s = 5400.0")
+    anno = year.of(conn, OGGI)
+    assert (anno.nights, anno.integration_s) == (1, 18000)
+
+
 def test_the_averages_are_per_night_and_per_elapsed_month(conn):
     """A notte: le ore diviso le notti. Al mese: le notti diviso i mesi passati, il mese in corso
     per la parte trascorsa (al 30 settembre, 9 mesi)."""

@@ -28,13 +28,13 @@ def detail(conn: sqlite3.Connection, row: dict[str, Any], scope: counts.Scope) -
     taken = conn.execute(
         f"SELECT f.night_id, n.night_date, s.name AS site, {counts.AGGREGATE}, {counts.UNTIMED}"  # noqa: S608
         " FROM frames f JOIN nights n ON n.id = f.night_id JOIN sites s ON s.id = n.site_id"
-        f" WHERE f.copy_of IS NULL{where}"
+        f" WHERE f.copy_of IS NULL AND f.set_aside IS NULL{where}"
         " GROUP BY f.night_id ORDER BY n.night_date, f.night_id",
         values,
     ).fetchall()
     rigs = conn.execute(
         f"SELECT f.rig_id, {counts.AGGREGATE}, {counts.UNTIMED} FROM frames f"  # noqa: S608
-        f" WHERE f.copy_of IS NULL AND f.rig_id IS NOT NULL{where}"
+        f" WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.rig_id IS NOT NULL{where}"
         f" GROUP BY f.rig_id {counts.ORDER_BY_TIME}, f.rig_id",
         values,
     )

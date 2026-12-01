@@ -58,6 +58,24 @@ def test_a_frame_in_scartate_stays_in_its_group_and_moves_no_median(conn, world)
     assert one(conn, "SELECT median FROM selection_group_stats WHERE measure = 'fwhm'") == median
 
 
+def _rig_frames(conn):
+    return one(conn, "SELECT frames FROM gear_usage WHERE subject = 'rig'")
+
+
+def test_a_gesture_rewrites_the_hours_already_written(conn, world):
+    """Selezione, "Le ore": Sposta toglie il frame dai conti scritti (uso, Archivio), Riporta
+    lo rimette, senza aspettare un giro degli stadi."""
+    from astrolog.db import derived_fresh
+    from astrolog.spine import gear_usage
+
+    gear_usage.write(conn)
+    assert _rig_frames(conn) == 11
+    files.move_out(conn, world["ids"][:2], "ora")
+    assert (_rig_frames(conn), derived_fresh.is_fresh(conn)) == (9, True)
+    files.bring_back(conn, world["ids"][:1])
+    assert _rig_frames(conn) == 10
+
+
 def test_move_never_overwrites_a_file_already_there(conn, world):
     frame_id, root = world["ids"][0], world["root"]
     (root / "scartate/M31/notte").mkdir(parents=True)

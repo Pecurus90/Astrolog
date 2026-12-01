@@ -34,9 +34,10 @@ WHERE unnamed_key IS NOT NULL AND json_extract(unnamed_key, '$[0]') IS ?
 # object would turn a calibration into hours. `EXISTS`, or SQLite starts from every frame's stages.
 _BY_GROUP = f"""
 SELECT f.unnamed_key AS key, MIN(f.instrument_raw) AS instrument_raw,
-  MIN(f.telescope_raw) AS telescope_raw, SUM(f.copy_of IS NULL) AS n,
-  COALESCE(SUM(f.exposure_s) FILTER (WHERE f.copy_of IS NULL), 0) AS integration_s,
-  SUM(f.copy_of IS NULL AND f.exposure_s IS NULL) AS untimed,
+  MIN(f.telescope_raw) AS telescope_raw, SUM(f.copy_of IS NULL AND f.set_aside IS NULL) AS n,
+  COALESCE(SUM(f.exposure_s) FILTER (WHERE f.copy_of IS NULL AND f.set_aside IS NULL), 0)
+    AS integration_s,
+  SUM(f.copy_of IS NULL AND f.set_aside IS NULL AND f.exposure_s IS NULL) AS untimed,
   MIN(f.date_obs) AS first_frame, MAX(f.date_obs) AS last_frame, MIN(f.local_tz) AS tz
 FROM frames f {folder.JOIN}
 WHERE f.unnamed_key IS NOT NULL AND NOT ({WAITING_SQL}) AND {SKY_TRIED.format(frame="f.id")} AND (

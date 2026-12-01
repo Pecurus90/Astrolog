@@ -329,9 +329,13 @@ source_modules = ["astrolog.pipeline"]
 forbidden_modules = ["astrolog.fits", "astrolog.vocab", "astrolog.spine", "astrolog.api"]
 # astap.py e' di tutte e due: legge il .ini di ASTAP col lettore WCS di fits. La nuova lo usa, mai fits.
 # Behind riscrive la Selezione, che prende le chiavi dichiarate (setup, oggetto) dalla loro casa.
+# Un frame tolto o riportato dalla Selezione: le ore scritte della spina si rifanno (40.1 C3b).
 ignore_imports = ["astrolog.astap -> astrolog.fits.header_wcs", "astrolog.astap -> astrolog.fits.header_keys",
                   "astrolog.selection.shots -> astrolog.spine.object_answer",
-                  "astrolog.selection.shots -> astrolog.spine.rigs"]
+                  "astrolog.selection.shots -> astrolog.spine.rigs",
+                  "astrolog.selection.hours -> astrolog.spine.archive_criteria",
+                  "astrolog.selection.hours -> astrolog.spine.gear_usage",
+                  "astrolog.selection.hours -> astrolog.spine.typeless_folders"]
 
 [[tool.importlinter.contracts]]
 name = "la vecchia non importa la nuova"
@@ -384,6 +388,8 @@ ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.vocab.software -> astrolog.pipeline.software",
                   # la Selezione legge i frame di tutte e due: la chiave del filtro e' una sola
                   "astrolog.selection.shots -> astrolog.pipeline.filters",
+                  # e un frame tolto o riportato rifa' le misure delle notti (40.1 C3b)
+                  "astrolog.selection.hours -> astrolog.pipeline.night_measures",
                   "astrolog.weather.history -> astrolog.pipeline.setup_gusts"]
 
 [[tool.importlinter.contracts]]

@@ -29,6 +29,11 @@ WHERE id IN (SELECT frame_id FROM selection_deletions
 """
 
 
-def mark(conn: sqlite3.Connection) -> None:
-    """Caller's transaction."""
+_ASIDE = "SELECT id FROM frames WHERE set_aside IS NOT NULL"
+
+
+def mark(conn: sqlite3.Connection) -> bool:
+    """Caller's transaction. True: a frame left the hours or came back (selezione.md, "Le ore")."""
+    before = {r[0] for r in conn.execute(_ASIDE)}
     conn.execute(_MARK)
+    return {r[0] for r in conn.execute(_ASIDE)} != before

@@ -112,6 +112,25 @@ def test_a_rewritten_copy_is_not_another_hour_of_sky(client, db_path):
     assert (dopo["frames"], dopo["integration_s"]) == (prima["frames"], prima["integration_s"])
 
 
+def test_a_frame_set_aside_is_not_an_hour_of_sky(client, db_path):
+    """Selezione, "Le ore": un frame eliminato esce dalla riga, anche dai conti gia' scritti."""
+    conn = connect(db_path)
+    try:
+        tolto = un_oggetto_con_pose(conn)
+        nome = nome_di(conn, tolto["object_id"])
+        prima = per_nome(archivio(client))[nome]
+        conn.execute("UPDATE frames SET set_aside = 'deleted' WHERE id = ?", (tolto["id"],))
+        conn.commit()
+    finally:
+        conn.close()
+
+    dopo = per_nome(archivio(client)).get(nome, {"frames": 0, "integration_s": 0})
+    assert (dopo["frames"], dopo["integration_s"]) == (
+        prima["frames"] - 1,
+        prima["integration_s"] - (tolto["exposure_s"] or 0),
+    )
+
+
 def test_a_pose_without_a_time_is_not_zero_hours(client, db_path):
     """Un frame che non dice quanto e' durato **non vale zero**: non entra nella somma e si
     conta a parte, cosi' "non lo sappiamo" e "nessuna ora" restano due cose diverse. E' la
