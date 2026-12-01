@@ -1,0 +1,380 @@
+"""User's selection formula, closed grammar of the Design board (v36.3, v63), no eval.
+True = frame goes; missing measure or division by zero = None, frame left alone."""
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class Measure(StrEnum):
+    """Frame measures the formula reads; columns live in selection.measures."""
+
+    FWHM = "fwhm"
+    HFD = "hfd"
+    STARS = "stars"
+    ECCENTRICITY = "eccentricity"
+    SNR = "snr"
+    BACKGROUND = "background"
+    GRADIENT = "gradient"
+    ALTITUDE = "altitude"
+    SIGNAL_WEIGHT = "signal_weight"
+    TRAILS = "trails"
+    SKY_RATE = "sky_rate"
+    MOON_ALTITUDE = "moon_altitude"
+    MOON_SEPARATION = "moon_separation"
+    MOON_ILLUMINATION = "moon_illumination"
+    PSF_RESIDUAL = "psf_residual"
+    FWHM_SIGMA = "fwhm_sigma"
+    ECCENTRICITY_SIGMA = "eccentricity_sigma"
+    SATURATED = "saturated"
+    PSF_FLUX = "psf_flux"
+    PSF_MEAN_FLUX = "psf_mean_flux"
+    PSF_COUNT = "psf_count"
+    MEDIAN = "median"
+    SIGMA = "sigma"
+    ENTROPY = "entropy"
+    NOISE_RATIO = "noise_ratio"
+    MSTAR = "mstar"
+    NSTAR = "nstar"
+    ROW_BANDING = "row_banding"
+    COLUMN_BANDING = "column_banding"
+    GRADIENT_ANGLE = "gradient_angle"
+    AZIMUTH = "azimuth"
+    HOUR_ANGLE = "hour_angle"
+    PIER_SIDE = "pier_side"
+    ZERO_POINT = "zero_point"
+    SUN_ALTITUDE = "sun_altitude"
+
+
+class GroupStat(StrEnum):
+    """Group statistic after `_`: dispersion is Qn (ADR 0039), `_mad` its old name."""
+
+    MEDIAN = "median"
+    DISPERSION = "dispersion"
+    MIN = "min"
+    MAX = "max"
+
+
+class Problem(StrEnum):
+    """Why a formula does not read; the page says it with the board's words."""
+
+    EMPTY = "empty"
+    UNKNOWN_MEASURE = "unknown_measure"
+    BAD_SUFFIX = "bad_suffix"
+    BAD_SIGN = "bad_sign"
+    ENDS_EARLY = "ends_early"
+    MISSING_OPERAND = "missing_operand"
+    MISSING_PARENTHESIS = "missing_parenthesis"
+    ONE_COMPARISON = "one_comparison"
+    LOGIC_NEEDS_COMPARISONS = "logic_needs_comparisons"
+    TRAILING = "trailing"
+    MISSING_COMPARISON = "missing_comparison"
+    TOO_DEEP = "too_deep"
+
+
+# Italian names and SubframeSelector names, lower case, as the board reads them (v63 2.1).
+NAMES: dict[str, Measure] = {
+    "fwhm": Measure.FWHM,
+    "hfd": Measure.HFD,
+    "stelle": Measure.STARS,
+    "eccentricità": Measure.ECCENTRICITY,  # glifo-ok: the word the user types
+    "eccentricita": Measure.ECCENTRICITY,
+    "ecc": Measure.ECCENTRICITY,
+    "snr": Measure.SNR,
+    "fondo": Measure.BACKGROUND,
+    "gradiente": Measure.GRADIENT,
+    "altezza": Measure.ALTITUDE,
+    "peso": Measure.SIGNAL_WEIGHT,
+    "psfsignalweight": Measure.SIGNAL_WEIGHT,
+    "scie": Measure.TRAILS,
+    "fondoalsecondo": Measure.SKY_RATE,
+    "skyrate": Measure.SKY_RATE,
+    "lunaaltezza": Measure.MOON_ALTITUDE,
+    "lunadistanza": Measure.MOON_SEPARATION,
+    "lunailluminata": Measure.MOON_ILLUMINATION,
+    "psfresidual": Measure.PSF_RESIDUAL,
+    "fwhmsigma": Measure.FWHM_SIGMA,
+    "eccentricitysigma": Measure.ECCENTRICITY_SIGMA,
+    "stellesature": Measure.SATURATED,
+    "psfflux": Measure.PSF_FLUX,
+    "psfmeanflux": Measure.PSF_MEAN_FLUX,
+    "psfcount": Measure.PSF_COUNT,
+    "median": Measure.MEDIAN,
+    "sigma": Measure.SIGMA,
+    "entropia": Measure.ENTROPY,
+    "noiseratio": Measure.NOISE_RATIO,
+    "mstar": Measure.MSTAR,
+    "nstar": Measure.NSTAR,
+    "banderighe": Measure.ROW_BANDING,
+    "bandecolonne": Measure.COLUMN_BANDING,
+    "latochiaro": Measure.GRADIENT_ANGLE,
+    "azimut": Measure.AZIMUTH,
+    "angoloorario": Measure.HOUR_ANGLE,
+    "latopilastro": Measure.PIER_SIDE,
+    "puntozero": Measure.ZERO_POINT,
+    "solealtezza": Measure.SUN_ALTITUDE,
+}
+SUFFIXES: dict[str, GroupStat] = {
+    "mediana": GroupStat.MEDIAN,
+    "dispersione": GroupStat.DISPERSION,
+    "mad": GroupStat.DISPERSION,
+    "min": GroupStat.MIN,
+    "max": GroupStat.MAX,
+}
+_DIGRAPHS = {"<=": "≤", ">=": "≥", "&&": "e", "||": "o"}  # glifo-ok: the board's signs
+_ONE_CHAR = {"×": "*", "÷": "/", "−": "-"}  # glifo-ok: the board's signs
+_SIGNS = "<>≤≥+-−*/×÷()"  # glifo-ok: the board's signs
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+# Latin-1 letters without times and divide, which the board read inside a word.
+_WORD = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ_]+")  # glifo-ok: accented letters of Italian words
+MAX_DEPTH = 50  # [T] parentheses or minus signs one inside the other; Python's stack holds ~90
+_COMPARE = "<>≤≥"  # glifo-ok: the board's signs
+
+Lookup = Callable[[Measure, GroupStat | None], float | None]
+_Num = Callable[[Lookup], float | None]
+_Bool = Callable[[Lookup], bool | None]
+
+
+class ExpressionError(ValueError):
+    """A formula that does not read: the problem and the word or sign it is about."""
+
+    def __init__(self, problem: Problem, word: str = "") -> None:
+        super().__init__(f"{problem}: {word}")
+        self.problem = problem
+        self.word = word
+
+
+@dataclass(frozen=True)
+class _Token:
+    kind: str  # op, num, measure
+    text: str
+    number: float = 0.0
+    measure: Measure | None = None
+    stat: GroupStat | None = None
+
+
+@dataclass(frozen=True)
+class _Node:
+    boolean: bool
+    num: _Num | None = None
+    test: _Bool | None = None
+
+
+@dataclass(frozen=True)
+class Expression:
+    """A formula that reads: `evaluate` says True (goes), False (stays) or None (no say)."""
+
+    text: str
+    uses: frozenset[Measure]
+    _test: _Bool
+
+    def evaluate(self, lookup: Lookup) -> bool | None:
+        return self._test(lookup)
+
+
+def _word_token(word: str) -> _Token:
+    low = word.lower()
+    if low in ("e", "and"):
+        return _Token("op", "e")
+    if low in ("o", "or"):
+        return _Token("op", "o")
+    base, _, suffix = low.partition("_")
+    if base not in NAMES:
+        raise ExpressionError(Problem.UNKNOWN_MEASURE, word)
+    if "_" in low and suffix not in SUFFIXES:
+        raise ExpressionError(Problem.BAD_SUFFIX, word.split("_")[0])
+    return _Token("measure", word, measure=NAMES[base], stat=SUFFIXES.get(suffix))
+
+
+def _tokens(text: str) -> list[_Token]:
+    out: list[_Token] = []
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c.isspace():
+            i += 1
+        elif text[i : i + 2] in _DIGRAPHS:
+            out.append(_Token("op", _DIGRAPHS[text[i : i + 2]]))
+            i += 2
+        elif c in _SIGNS:
+            out.append(_Token("op", _ONE_CHAR.get(c, c)))
+            i += 1
+        elif number := _NUMBER.match(text, i):
+            out.append(_Token("num", number[0], number=float(number[0].replace(",", "."))))
+            i = number.end()
+        elif word := _WORD.match(text, i):
+            out.append(_word_token(word[0]))
+            i = word.end()
+        else:
+            raise ExpressionError(Problem.BAD_SIGN, c)
+    return out
+
+
+def _arith(a: _Num, b: _Num, op: str) -> _Num:
+    def run(lookup: Lookup) -> float | None:
+        x, y = a(lookup), b(lookup)
+        if x is None or y is None:
+            return None
+        if op == "+":
+            return x + y
+        if op == "-":
+            return x - y
+        if op == "*":
+            return x * y
+        return None if y == 0 else x / y
+
+    return run
+
+
+def _compare(a: _Num, b: _Num, op: str) -> _Bool:
+    def run(lookup: Lookup) -> bool | None:
+        x, y = a(lookup), b(lookup)
+        if x is None or y is None:
+            return None
+        if op == "<":
+            return x < y
+        if op == ">":
+            return x > y
+        return x <= y if op == "≤" else x >= y  # glifo-ok: the board's sign
+
+    return run
+
+
+def _logic(a: _Bool, b: _Bool, word: str) -> _Bool:
+    def run(lookup: Lookup) -> bool | None:
+        x, y = a(lookup), b(lookup)
+        if x is None or y is None:
+            return None
+        return (x and y) if word == "e" else (x or y)
+
+    return run
+
+
+def _measure(token: _Token) -> _Num:
+    measure, stat = token.measure, token.stat
+    assert measure is not None
+    return lambda lookup: lookup(measure, stat)
+
+
+def _negate(a: _Num) -> _Num:
+    def run(lookup: Lookup) -> float | None:
+        v = a(lookup)
+        return None if v is None else -v
+
+    return run
+
+
+class _Parser:
+    """Recursive descent, the board's order: o < e < compare < + - < * / < unary minus."""
+
+    def __init__(self, tokens: list[_Token]) -> None:
+        self.tokens = tokens
+        self.at = 0
+        self.depth = 0
+        self.uses: set[Measure] = set()
+
+    def _deeper(self) -> None:
+        self.depth += 1
+        if self.depth > MAX_DEPTH:
+            raise ExpressionError(Problem.TOO_DEEP)
+
+    def _op(self) -> str | None:
+        """The operator under the cursor, None at the end or on a number or measure."""
+        if self.at < len(self.tokens) and self.tokens[self.at].kind == "op":
+            return self.tokens[self.at].text
+        return None
+
+    def _is(self, text: str) -> bool:
+        return self._op() == text
+
+    def _atom(self) -> _Node:
+        if self.at >= len(self.tokens):
+            raise ExpressionError(Problem.ENDS_EARLY)
+        token = self.tokens[self.at]
+        if token.kind == "num":
+            self.at += 1
+            value = token.number
+            return _Node(False, num=lambda _: value)
+        if token.kind == "measure":
+            self.at += 1
+            if token.stat is None and token.measure is not None:
+                self.uses.add(token.measure)
+            return _Node(False, num=_measure(token))
+        if token.text == "(":
+            self.at += 1
+            self._deeper()
+            node = self.either()
+            if not self._is(")"):
+                raise ExpressionError(Problem.MISSING_PARENTHESIS)
+            self.at += 1
+            self.depth -= 1
+            return node
+        raise ExpressionError(Problem.MISSING_OPERAND, token.text)
+
+    def _unary(self) -> _Node:
+        if self._is("-"):
+            self.at += 1
+            self._deeper()
+            inner = _number(self._unary())
+            self.depth -= 1
+            return _Node(False, num=_negate(inner))
+        return self._atom()
+
+    def _binary(self, sub: Callable[[], _Node], ops: str) -> _Node:
+        a = sub()
+        while (op := self._op()) is not None and op in ops:
+            self.at += 1
+            a = _Node(False, num=_arith(_number(a), _number(sub()), op))
+        return a
+
+    def _product(self) -> _Node:
+        return self._binary(self._unary, "*/")
+
+    def _sum(self) -> _Node:
+        return self._binary(self._product, "+-")
+
+    def _comparison(self) -> _Node:
+        a = self._sum()
+        if (op := self._op()) is not None and op in _COMPARE:
+            self.at += 1
+            b = self._sum()
+            return _Node(True, test=_compare(_number(a), _number(b), op))
+        return a
+
+    def _joined(self, sub: Callable[[], _Node], word: str) -> _Node:
+        a = sub()
+        while self._is(word):
+            self.at += 1
+            b = sub()
+            if not (a.boolean and b.boolean) or a.test is None or b.test is None:
+                raise ExpressionError(Problem.LOGIC_NEEDS_COMPARISONS, word)
+            a = _Node(True, test=_logic(a.test, b.test, word))
+        return a
+
+    def _both(self) -> _Node:
+        return self._joined(self._comparison, "e")
+
+    def either(self) -> _Node:
+        return self._joined(self._both, "o")
+
+
+def _number(node: _Node) -> _Num:
+    """A comparison where a number goes: one comparison at a time (the board's message)."""
+    if node.boolean or node.num is None:
+        raise ExpressionError(Problem.ONE_COMPARISON)
+    return node.num
+
+
+def parse(text: str) -> Expression:
+    """Read a formula or raise ExpressionError with the board's problem."""
+    stripped = text.strip()
+    if not stripped:
+        raise ExpressionError(Problem.EMPTY)
+    parser = _Parser(_tokens(stripped))
+    node = parser.either()
+    if parser.at < len(parser.tokens):
+        raise ExpressionError(Problem.TRAILING)
+    if not node.boolean or node.test is None:
+        raise ExpressionError(Problem.MISSING_COMPARISON)
+    return Expression(stripped, frozenset(parser.uses), node.test)

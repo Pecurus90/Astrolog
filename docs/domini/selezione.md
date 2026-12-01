@@ -1,0 +1,145 @@
+# La Selezione dei frame -- contratto
+
+La **Selezione dei frame** sceglie quali frame tenere prima dello stacking: soglie per setup e
+filtro, una formula scritta dall'utente, la scelta a mano, e i file spostati in «scartate» o
+eliminati. Pagina `/selezione`, voce del menu Altro ([`navigazione.md`](navigazione.md)); le
+partenze in Impostazioni › Selezione dei frame. E' la sola parte dell'app che sposta o cancella un
+FITS ([`spina.md`](spina.md), "Cosa NON fa").
+
+Decisioni: ADR 0032 (la zona), superata in parte da ADR 0039 (Qn, eccentricita', altezza), ADR
+0050 (il gruppo), ADR 0051 (l'anteprima del frame). Tavola: `handoff/design/pagine/Selezione dei
+frame*.dc.html`, brief v36.3 (`handoff/design/docs/archivio/per-claude-code-selezione-frame.md`) e
+DECISIONI v63 punto 2 (6/11/2026). La tavola vince sulla forma e sulle parole, gli ADR 0039 e 0050
+sui numeri; ogni differenza va in `handoff/differenze-dalle-tavole.md`. Parole in
+[`glossario.md`](glossario.md): **Scarta** e **Tieni** (i gesti), **da scartare** (lo stato),
+**in «scartate»** (la cartella); i file che la scansione non legge sono **saltati**.
+
+Non portata (1/12/2026): passo 40.1, cinque commit (C1 questo contratto e la formula; C2 schema,
+regole e verdetti; C3 file; C4 pagina; C5 anteprima). Le tabelle nominate qui nascono col C2.
+
+## Cosa chiede l'utente
+
+| richiesta | prova |
+|---|---|
+| Scrivo una formula con le misure e le statistiche del gruppo; se e' sbagliata mi dice cosa manca, con le parole della tavola | `test_selection_formula.py` |
+| Scelgo da un progetto in corso o dalle notti, e vedo i frame gruppo per gruppo sul grafico «Frame per frame» | -- (C4) |
+| Accendo soglie dalla mediana o a valore per setup e filtro; vedo quanti frame scarterebbero prima di applicarle | -- (C2) |
+| Scarto o tengo un frame a mano, e la mia scelta vince sulle soglie e resta dopo ogni scansione | -- (C2) |
+| Sposto i frame da scartare in «scartate» con lo stesso percorso, e li riporto indietro | -- (C3) |
+| Elimino dal disco i frame in «scartate»: nel cestino se c'e', e se non c'e' l'app me lo dice prima | -- (C3) |
+| Le ore di Notti, Archivio, Oggetti contano solo i frame tenuti | -- (C3) |
+| Vedo l'immagine del frame, il centro e gli angoli, e la riproduco come un blink | -- (C5) |
+
+## Le decisioni
+
+### Il gruppo
+
+Il gruppo d'oggetto di ADR 0050: oggetto + setup + filtro + posa + guadagno + offset + binning,
+notti unite, solo light originali misurati. ADR 0032 e la tavola non nominano offset e binning:
+WBPP raggruppa per binning, e due offset hanno fondi diversi. Linguette in piu' quando un filtro
+ne ha due: «L · offset 30», «L · bin 2» (proposta; differenza dalla tavola, richiesta a Design).
+
+Le statistiche del gruppo (mediana, dispersione Qn, minimo, massimo, numero) si contano su tutto
+il gruppo, «in scartate» compresi: uno spostamento non sposta la mediana e non fa scartare altri
+frame a cascata. I frame eliminati ne escono.
+
+### Le soglie
+
+- **Una riga per misura**, per setup e filtro: acceso/spento, confronto (`>` `≥` `<` `≤`), valore,
+  «dalla mediana» o «valore». Partenze uguali per ogni setup (ADR 0032, 0039, v63):
+
+  | misura | partenza |
+  |---|---|
+  | FWHM | accesa, > mediana + 2,5 Qn |
+  | Stelle | accesa, < mediana − 2,5 Qn |
+  | SNR | accesa, < mediana − 2,5 Qn |
+  | Fondo cielo | spenta, > mediana + 2,5 Qn |
+  | Eccentricita' | spenta; relativa al **setup** (tutte le notti), solo verso l'alto, 2,5 Qn (v63 2.2, ADR 0039; `setup_rules.eccentricity_outliers`) |
+  | Altezza | spenta; esteso sotto 30°, stella sotto 45° (ADR 0039, `pipeline_low_objects`); la tavola dice solo 30° |
+  | Peso del segnale, Fondo al secondo | spente, < / > 2,5 dalla mediana (v63 2.1) |
+  | Scie, Altezza della Luna, Distanza dalla Luna, Luna illuminata | spente, > 0, > 0°, < 30°, > 65 % (v63 2.1) |
+
+- **Dalla mediana**: mediana ± k Qn del gruppo (ADR 0039, `robust.py`), k della riga (partenza 2,5).
+  Tace sotto 10 frame («tace: 8 frame nel gruppo, ne servono 10») e quando Qn vale zero, cioe'
+  meta' delle coppie uguali (stato nuovo, differenza dalla tavola). La tavola scrive «MAD»: a
+  schermo «rispetto al gruppo» (v63), il motivo dice il numero: «FWHM > mediana + 2,5 Qn (3.42″)».
+- **Al limite** (giudizio, non scarta): solo dalla mediana, dalla parte buona, entro 1 Qn dalla
+  soglia (ADR 0039, carte di controllo).
+- **FWHM a valore sotto il limite F** del setup (ADR 0050, `optics_limits.py`, scala risolta
+  mediana del gruppo) scarterebbe tutto: la riga lo dice. Senza scala del cielo FWHM e HFD sono in
+  px e la riga non ha limite.
+- **Dove stanno**: le partenze per setup e filtro e la formula per setup si salvano in Impostazioni
+  › Selezione dei frame; la pagina le cambia solo per il gruppo che guardi («cambiata per questo
+  gruppo» · Ripristina). Una tabella dichiarata, con chiavi che restano quando il setup si
+  ricostruisce: ottica, camera e focale come il nome del setup, nome del filtro, e per il gruppo
+  oggetto, posa, guadagno, offset, binning. Non sono chiavi delle Impostazioni (`db/config.py`).
+- **Bozza e Applica**: ogni modifica (anche valore ↔ dalla mediana) e' una bozza scritta; i
+  conteggi della bozza li scrive chi la salva; i frame cambiano solo dopo Applica.
+
+### La formula
+
+Grammatica chiusa della tavola (`formula()` di `Selezione dei frame.dc.html`, v63 2.1), in
+`backend/astrolog/selection/formula.py`, nessun eval:
+
+- misure coi nomi italiani o del SubframeSelector (`FWHM`, `Stelle`, `PSFSignalWeight`, `SkyRate`…),
+  e del gruppo con `_mediana` `_dispersione` `_min` `_max` (`_mad` sinonimo di `_dispersione`, che
+  e' Qn);
+- numeri col punto o la virgola; `+ − × ÷` (anche `- * /`), parentesi; `< > ≤ ≥` (anche `<= >=`);
+  `e` / `o` (anche `&&` `||`, `and` `or`), «e» prima di «o»;
+- deve finire in un confronto; vera = il frame e' da scartare; una misura che manca al frame o una
+  divisione per zero: la formula non lo tocca;
+- errori con un codice (`Problem`) e la parola; i testi sono quelli della tavola, nella pagina.
+- **Differenze dalla tavola** (in `handoff/differenze-dalle-tavole.md` col porting della pagina):
+  un confronto dentro un conto (`(FWHM > 3) + 1 > 2`) e' un errore, «Un confronto alla volta…»,
+  dove la tavola sommava `true + 1`; `FWHM_`, `FWHM__min`, `FWHM_min_max` sono «Dopo «FWHM_» va…»,
+  dove la tavola ne prendeva i primi due pezzi; `×` e `÷` attaccati a una parola la chiudono
+  (`FWHM×2`), dove la tavola li leggeva dentro la misura; oltre 50 parentesi o meno uno dentro
+  l'altro: errore nuovo `too_deep`, testo da concordare col porting (proposta «Troppe parentesi
+  una dentro l'altra.»).
+
+### Lo stato del frame
+
+- **tenuto** · **da scartare** (soglie, formula o a mano) · **tenuto a mano** · **non misurato** ·
+  **in «scartate»** · eliminato (non si vede piu').
+- **La scelta a mano vince sempre**, anche se poi la soglia cambia. E' una dichiarazione sul frame
+  (`declarations`, campo `choice`, `keep` o `discard`), con la chiave dell'impronta: resta dopo
+  ogni scansione e segue l'originale quando un file e' riscritto.
+- **Da scartare** lo scrive chi scrive, mai una lettura: a fine giro della pipeline dove oggi si
+  riscrivono i giudizi di gruppo (Behind, `group`), quando un oggetto o una notte cambiano
+  (`identify`, Da confermare), ad Applica, a ogni Sposta, Riporta, Elimina. Ogni frame porta la
+  regola che l'ha segnato e il numero.
+
+### I file
+
+- **Sposta in «scartate»**: tutti i file presenti del frame vanno in
+  `<radice>/scartate/<stesso percorso>`, sulla stessa radice (il «+ Directory» di WBPP scende nelle
+  sottocartelle, ADR 0032). L'app scrive ogni spostamento legato alla posizione del file, non al
+  nome della cartella: una cartella `scartate` creata dall'utente non e' «in scartate», e una radice
+  assorbita o restituita non perde il ritorno. Il frame e' in «scartate» solo se nessun suo file e'
+  rimasto fuori.
+- **Riporta indietro**: rifa' il percorso al contrario; la cartella d'origine sparita si ricrea; il
+  posto d'origine occupato e' un errore.
+- **Mai sovrascrivere**: un file con lo stesso nome gia' al suo posto e' un errore («c'e' gia'»);
+  `scartate` su un altro disco (cartella montata) e' un errore.
+- **Elimina dal disco**: solo da «in scartate», con la conferma della tavola (frame, MB, cartelle).
+  Cestino per radice, saputo prima della conferma e ricontrollato prima di eliminare; se e' cambiato
+  ci si ferma e si richiede. C'e' solo su: Windows, disco fisso col cestino acceso per quel volume e
+  il file sotto la sua capienza (le chiavette e le cartelle di rete non l'hanno); Mac, volume locale;
+  Linux fuori da Docker, cestino della specifica freedesktop scrivibile. Docker (NAS) no. Nel dubbio,
+  senza: l'avviso piu' forte, mai il contrario. Testi della tavola v36.2: «Mettere N frame nel
+  cestino?» / «Eliminare N frame per sempre?», «Su questa cartella non c'è il cestino: i file si
+  cancellano per sempre. Non si recuperano.», «Elimina per sempre».
+- **Errori per file**: sola lettura, disco staccato, file aperto da un altro programma, «c'e'
+  gia'», altro disco. L'avviso dice quanti si', quanti no e perche', con «Riprova».
+
+### Le ore (Marco, 1/12/2026)
+
+Un frame in «scartate» o eliminato dall'app esce da ore e conteggi **ovunque**: Notti, Archivio,
+Oggetti, Progetti, misure della notte. Riporta indietro lo rimette. Un file che sparisce da solo
+tiene le ore come prima ([`spina-scan.md`](spina-scan.md)).
+
+## Cosa non fa
+
+- Non tocca un frame senza un gesto dell'utente, e non cancella mai senza la conferma.
+- Sul telefono si guarda e basta: niente Scarta, Tieni, Sposta, Elimina (tavola, brief §0).
+- Senza progetti (passo 44) si parte solo dalle notti (tavola v63 2.8).

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 414; senza fonte: 0.
-Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T tecnico: 101.
+Valori: 415; senza fonte: 0.
+Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T tecnico: 102.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -716,6 +716,12 @@ Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T
 | MEAN_CORRECTION | `(0.7240, 0.773)` | C Maples et al. 2018, Table 3, N > 100 |
 | CHAUVENET_MIN | `3` | C Maples et al. 2018, par. 2: at least two distinct values stay |
 
+### selection/formula.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| MAX_DEPTH | `50` | T |
+
 ### spine/gear_usage.py
 
 | simbolo | valore | fonte |
@@ -1041,3 +1047,4 @@ Fonti: C norma: 213; U usanza: 3; D metodo: 34; M misura: 23; P decisione: 42; T
 | 0048 | Conteggi sull'intero archivio scritti da chi scrive, con un segno di freschezza | accettata, 21/11/2026 (passo 6.19; regola di Marco del 22/9/2026, "una lettura non |  |
 | 0049 | Le misure delle notti per id, il ponte per file tolto | accettata, 29/11/2026 (passo 40.9). Supera ADR 0045, che lo prevedeva: "il ponte e le |  |
 | 0050 | I giudizi di gruppo scritti per frame | accettata, 29/11/2026 (passo 40.9; Marco 29/11: "5% sulle migliori"). Costruisce i |  |
+| 0051 | L'anteprima del frame, scritta da chi misura | accettata, 1/12/2026 (passo 40.1). Si costruisce nel commit C5 del passo; lato, formato |  |
