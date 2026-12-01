@@ -42,6 +42,8 @@ def windows_verdict(drive_type: int, nuke: int | None, max_mb: int | None, total
 
 
 def _windows(folder: str, total: int) -> bool:  # pragma: no cover - Windows only
+    if sys.platform != "win32":  # the type checker runs as Linux too
+        return False
     import winreg
 
     kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
@@ -62,6 +64,8 @@ def _windows(folder: str, total: int) -> bool:  # pragma: no cover - Windows onl
 
 
 def _value(hive: int, key: str, name: str) -> int | None:  # pragma: no cover - Windows only
+    if sys.platform != "win32":
+        return None
     import winreg
 
     try:
