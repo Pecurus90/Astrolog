@@ -59,6 +59,12 @@ def verdict_of(value: float | None) -> Verdict | None:
     return Verdict.MARGINAL if value >= UNCERTAIN_FROM else Verdict.NOGO
 
 
+def shown_clarity(value: float) -> int:
+    """Whole, as pages show it, on its verdict's side: 69.97 is "69", not a "70" saying good."""
+    near = math.floor(value + 0.5)
+    return near if verdict_of(near) == verdict_of(value) else math.floor(value)
+
+
 def hourly_exposure(hours: Sequence[Hour]) -> dict[str, float]:
     """Each window hour's Ore di posa, weighed by its share of dark as `assess` weighs it: summed
     they make the night's. Hours outside the window, or without clouds, are absent."""
@@ -79,13 +85,14 @@ def assess(hours: Sequence[Hour], rule: MoonRule = _FACTORY) -> Summary:
     narrow = sum(
         t * w for t, (h, w) in zip(lights, shares, strict=True) if t and narrowband_only(h, rule)
     )
-    clarity = round(kept / dark, 1) if complete and dark else None
+    true_clarity = kept / dark if complete and dark else None
+    clarity = None if true_clarity is None else shown_clarity(true_clarity)
     cover = [h.values.get("cloud_total_pct") for h in night]
     clouds_known = bool(night) and None not in cover
     since, until, clear = when(night, is_clear, after)
     shown_from, shown_until = shown(hours)
     return Summary(
-        verdict=verdict_of(clarity),
+        verdict=verdict_of(true_clarity),
         cloud_total_pct=mean_of(night, "cloud_total_pct") if clouds_known else None,
         usable_hours=clear if clouds_known else None,
         usable_since=since if clouds_known else None,

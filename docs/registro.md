@@ -7,7 +7,7 @@ un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura n
 P decisione di Marco, T tecnico (non una regola).
 
 Valori: 421; senza fonte: 0.
-Fonti: C norma: 213; U usanza: 5; D metodo: 37; M misura: 23; P decisione: 42; T tecnico: 103.
+Fonti: C norma: 212; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 42; T tecnico: 103.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -176,7 +176,7 @@ Fonti: C norma: 213; U usanza: 5; D metodo: 37; M misura: 23; P decisione: 42; T
 | simbolo | valore | fonte |
 |---|---|---|
 | PARSEC_LY | `3.2616` | C IAU 2015 Resolution B2: 1 pc = 648000/pi au = 3.26156 ly |
-| MOON_ARCMIN | `31` | C NASA Moon Fact Sheet: 3474.8 km at 384,400 km, 31.07' |
+| ARCMIN_PER_DEG | `60` | U |
 | MORE_MOONS | `1.5` | D tavola v76, Riepilogo:132 |
 | LIKE_THE_MOON | `0.9` | D tavola v76, Riepilogo:132 |
 | PARSEC_STEP | `10` | D tavola v76, Riepilogo:156 |

@@ -287,6 +287,7 @@
         'weather': dict({
           'arrives_on': None,
           'broadband_exposure_hours': None,
+          'cloud_shown_pct': None,
           'cloud_total_pct': None,
           'dark_hours': 0.0,
           'exposure_hours': None,
@@ -341,6 +342,7 @@
         'weather': dict({
           'arrives_on': None,
           'broadband_exposure_hours': None,
+          'cloud_shown_pct': None,
           'cloud_total_pct': None,
           'dark_hours': 0.0,
           'exposure_hours': None,

@@ -391,7 +391,7 @@ describe("protagonista: il numero grande della notte", () => {
     })
   })
   it("una tendenza: il buio, il cielo e l'accordo dei senza parola", () => {
-    const n = { ...TENDENZA, dark_hours: 9.6, cloud_total_pct: 32.6 } as unknown as Notte
+    const n = { ...TENDENZA, dark_hours: 9.6, cloud_shown_pct: 33 } as unknown as Notte
     expect(protagonista(n, false)).toEqual({
       top: "Buio · notte di martedì 29 · tendenza",
       valore: "10 ore",
@@ -402,7 +402,7 @@ describe("protagonista: il numero grande della notte", () => {
       grande: true,
       grafico: true,
     })
-    const nubi = { ...n, sky_word: null, cloud_total_pct: null } as unknown as Notte
+    const nubi = { ...n, sky_word: null, cloud_shown_pct: null } as unknown as Notte
     expect(protagonista(nubi, false).sotto).toMatch(/^Nubi non disponibili nel buio · /)
     const senza = { ...n, verdict: null } as unknown as Notte
     expect(protagonista(senza, false).pillola).toBeNull()
@@ -571,7 +571,7 @@ describe("tessera: una notte nella fila", () => {
     expect(r({ usable_until: null, sky_word: null })).toBe("")
   })
   it("una tendenza: il buio e il cielo", () => {
-    const n = { ...TENDENZA, dark_hours: 9.6, cloud_total_pct: 32.6 } as unknown as Notte
+    const n = { ...TENDENZA, dark_hours: 9.6, cloud_shown_pct: 33 } as unknown as Notte
     expect(tessera(n, false, false, on)).toMatchObject({
       tag: "",
       tagS: "tendenza",
@@ -583,7 +583,7 @@ describe("tessera: una notte nella fila", () => {
     })
     const senza = { ...n, sky_word: null } as unknown as Notte
     expect(tessera(senza, false, false, on).range).toBe("")
-    const senzaPct = { ...n, cloud_total_pct: null } as unknown as Notte
+    const senzaPct = { ...n, cloud_shown_pct: null } as unknown as Notte
     expect(tessera(senzaPct, false, false, on).range).toBe("Nuvole sparse · 0%")
   })
 })

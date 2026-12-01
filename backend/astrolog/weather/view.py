@@ -209,6 +209,7 @@ def _rows(
             else None,
             "agreement": _agreement(said, len(openmeteo.MODELS)),
             "sky_word": verdict.sky_word(w.summary.cloud_total_pct),
+            "cloud_shown_pct": verdict.shown_cloud_pct(w.summary.cloud_total_pct),
             # the dark with the Moon below the rule's floor: the hours good for broadband
             "moonless_dark_hours": sum(
                 1 for h in w.hours if h.sky == Sky.DARK and h.values.get("moon_pct") is None

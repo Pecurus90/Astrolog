@@ -1018,3 +1018,4 @@ test_a_column_that_differs_is_counted_and_ids_are_not_a_difference - passo 40.11
 test_a_column_on_one_side_only_is_listed_once - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
 test_a_reference_reads_as_the_name_it_points_at - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
 test_notes_leave_the_header_and_pairs_read_as_a_dict - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
+test_the_lowest_transparency_is_said_to_a_tenth - audit 1/12: rinominato in test_the_lowest_transparency_is_said_whole_on_its_verdicts_side, il numero e' intero dal lato del verdetto

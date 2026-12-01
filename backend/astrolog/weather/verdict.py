@@ -39,6 +39,17 @@ def sky_word(cloud_pct: float | None) -> SkyWord | None:
     return SkyWord.SCATTERED if eighths <= 4 else SkyWord.BROKEN
 
 
+def shown_cloud_pct(cloud_pct: float | None) -> int | None:
+    """The whole percent beside the sky word, on its class's side: 0.3 is "1%", not a clear "0%"."""
+    if cloud_pct is None:
+        return None
+    near = math.floor(cloud_pct + 0.5)
+    if sky_word(near) == sky_word(cloud_pct):
+        return near
+    return next(s for s in (math.floor(cloud_pct), math.ceil(cloud_pct))
+                if sky_word(s) == sky_word(cloud_pct))  # fmt: skip
+
+
 class Window(StrEnum):
     DARK = "dark"
     NAUTICAL = "nautical"

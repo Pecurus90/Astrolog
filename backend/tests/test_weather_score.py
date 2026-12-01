@@ -85,6 +85,16 @@ def test_the_verdict_is_good_from_70_and_uncertain_from_40():
     assert score.assess(notte({"precip_mm": 0.2})).verdict == "nogo"
 
 
+def test_the_verdict_reads_the_true_transparency_and_the_number_stays_on_its_side():
+    """69,97 non e' «buona da 70» (ADR 0034): verdetto sul vero, il numero non lo smentisce."""
+    detto = score.assess(notte({"cloud_total_pct": 30.03}))
+    assert detto.verdict == "marginal"
+    assert detto.transparency == 69  # a schermo intera: «70/100» accanto a «incerta» smentiva
+    assert score.shown_clarity(60.4) == 60
+    assert score.shown_clarity(39.9) == 39
+    assert score.shown_clarity(40.0) == 40
+
+
 def test_the_night_is_the_mean_of_its_dark_hours():
     detto = score.assess(notte({"cloud_total_pct": 0.0}, {"cloud_total_pct": 40.0}))
     assert detto.transparency == 80.0
@@ -108,7 +118,7 @@ def test_an_edge_hour_weighs_in_the_score_but_not_in_the_clear_hours():
     ]
     detto = score.assess(ore)
     assert (detto.window_hours, detto.usable_hours, detto.dark_hours) == (1, 1, 1.4)
-    assert detto.transparency == pytest.approx(round(100 / 1.4, 1))
+    assert detto.transparency == round(100 / 1.4)  # 71,4: shown whole, as the pages show it
 
 
 def test_the_exposure_hours_are_the_transparency_times_the_dark():

@@ -876,3 +876,15 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
   sua voce in legenda e la sua riga nel lettore dell'ora: la tavola non la disegna.
 - **La barretta delle ore fuori dal buio nella notte scelta** della striscia: grigia come le altre
   (`--carta-2`), non `rgba(inchiostro,.25)`; minuzia del componente Striscia, a Design se conta.
+
+## Difetti delle tavole corretti dopo l'audit (1/12)
+
+- **Luna piena dell'oggetto.** Tavola: 31′ (`Riepilogo.dc.html` 132). App: la Luna del campo di
+  Attrezzatura, 1896″ (`units.MOON_DIAMETER_DEG`): una Luna sola. Un oggetto di 28′ e' «meno della
+  Luna piena», non «come».
+- **Nuvole accanto alla parola del cielo.** Tavola: la media arrotondata (`soglie.js` 179,
+  «Nuvole sparse, in media 0%» a 0,3%). App: il numero resta dal lato della sua classe WMO
+  (`verdict.shown_cloud_pct`): 1% e 99%, 0 e 100 solo a cielo nudo o pieno.
+- **Trasparenza della notte e dei tratti del verdetto.** Il verdetto legge il valore vero (69,97 e'
+  «incerta», ADR 0034, come la tavola in `soglie.js` 194); il numero, intero come a schermo, resta
+  dal suo lato: «69», non «70» (`score.shown_clarity`).

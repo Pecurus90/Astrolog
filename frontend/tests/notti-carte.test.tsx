@@ -30,6 +30,7 @@ const METEO: Notte["weather"] = {
   dark_hours: 4,
   without_aerosol: false,
   sky_word: "scattered",
+  cloud_shown_pct: 8,
 }
 
 const oggetto = (key: string, integration_s: number, bar_pct: number) => ({

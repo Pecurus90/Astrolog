@@ -73,6 +73,7 @@ export const NOTTE = {
   wind_700hpa_tenths: 8,
   verdict: "marginal",
   cloud_total_pct: 40,
+  cloud_shown_pct: 40,
   usable_hours: 3,
   usable_since: "2026-09-26T23:00:00+02:00",
   usable_until: "2026-09-27T02:00:00+02:00",

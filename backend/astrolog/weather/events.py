@@ -124,10 +124,9 @@ def _verdicts(night: Sequence[Hour], hours: Sequence[Hour]) -> list[NightEvent]:
                 _event(run[0].at, Kind.SKY_UNKNOWN, Group.VERDICT, until=_next(hours, run[-1]))
             )
             continue
-        low = round(min(lights), 1)
-        out.append(
-            _event(run[0].at, Kind.VERDICT, Group.VERDICT, level=score.verdict_of(low), value=low)
-        )
+        low = min(lights)  # the verdict on the true value, the number on its side (ADR 0034)
+        out.append(_event(run[0].at, Kind.VERDICT, Group.VERDICT, level=score.verdict_of(low),
+                          value=score.shown_clarity(low)))  # fmt: skip
     return out
 
 

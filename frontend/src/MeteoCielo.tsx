@@ -423,7 +423,7 @@ export function MeteoCielo({
             >
               {t("meteo.chart.trend", {
                 cielo: t(`weather.sky.word.${n.sky_word}`),
-                pct: numero(Math.round(media)),
+                pct: numero(n.cloud_shown_pct ?? 0),
               })}
             </span>
           )}

@@ -11,7 +11,7 @@ from .models_nights import Night
 
 
 class BesideTheMoon(BaseModel):
-    """Its larger size against the full Moon's 31'."""
+    """Its larger size against the rigs' full Moon, 1896" (`units.MOON_DIAMETER_DEG`)."""
 
     compare: Literal["more", "like", "less"] = Field(
         description="`more` from 1.5 Moons, `like` from 0.9, `less` below."

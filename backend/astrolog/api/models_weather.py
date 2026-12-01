@@ -247,6 +247,10 @@ class WeatherBriefOut(WeatherSkyOut):
         "2700): 0 clear, 1-4 scattered, 5-7 broken, 8 overcast; 0 and 8 only for a bare or full "
         "sky. `None` without the clouds.",
     )
+    cloud_shown_pct: int | None = Field(
+        default=None,
+        description="The mean cover to the whole percent on its `sky_word`'s side, for beside it.",
+    )
     moonless_dark_hours: int | None = Field(
         default=None, description="Hours of dark with the Moon below the horizon."
     )

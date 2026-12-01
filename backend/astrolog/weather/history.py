@@ -72,7 +72,9 @@ def arrives_on(night: str, timezone: str, now: datetime | None = None) -> str | 
 def _summary_json(hours: list[verdict.Hour]) -> str:
     """The score and the clouds' okta word, written once: the Nights read them as they are."""
     summary = score.assess(hours)
-    return json.dumps({**asdict(summary), "sky_word": verdict.sky_word(summary.cloud_total_pct)})
+    cover = summary.cloud_total_pct
+    return json.dumps({**asdict(summary), "sky_word": verdict.sky_word(cover),
+                       "cloud_shown_pct": verdict.shown_cloud_pct(cover)})  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)

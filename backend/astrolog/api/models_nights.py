@@ -71,6 +71,10 @@ class NightWeather(WeatherSkyOut):
         description="The mean cover in the dark in okta classes (WMO 2700), written with the "
         "history; null without the clouds.",
     )
+    cloud_shown_pct: int | None = Field(
+        default=None,
+        description="The mean cover to the whole percent on its `sky_word`'s side, for beside it.",
+    )
     arrives_on: str | None = Field(
         description="`waiting` on a young night: the date (site zone) the reanalysis is asked. "
         "Null otherwise, also when it is due and only the service's answer is missing."

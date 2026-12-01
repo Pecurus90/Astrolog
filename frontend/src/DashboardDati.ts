@@ -160,9 +160,7 @@ export function cieloDellaNotte(n: NotteMeteo): string {
   if (!n.sky_word) return t("dashboard.next.noClouds")
   const pioggia = n.measures.find((m) => m.code === "rain" && m.level === "nogo")?.since ?? null
   const pct =
-    n.cloud_total_pct == null
-      ? ""
-      : t("dashboard.next.pct", { pct: numero(Math.round(n.cloud_total_pct)) })
+    n.cloud_shown_pct == null ? "" : t("dashboard.next.pct", { pct: numero(n.cloud_shown_pct) })
   const piove = pioggia ? t("dashboard.nights.rain", { ora: oraDelSito(pioggia).slice(0, 2) }) : ""
   return `${t(`weather.sky.word.${n.sky_word}`)}${pct}${piove}`
 }

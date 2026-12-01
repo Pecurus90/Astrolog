@@ -36,6 +36,7 @@ const n = (campi: Record<string, unknown> = {}) =>
     exposure_hours: 4,
     sky_word: "clear",
     cloud_total_pct: 12,
+    cloud_shown_pct: 12,
     measures: [],
     usable_since: null,
     usable_until: null,
@@ -233,15 +234,13 @@ describe("le prossime notti in parole", () => {
 
   it("il cielo: la parola, la copertura e la pioggia che arriva", () => {
     expect(cieloDellaNotte(n({ sky_word: null }))).toBe("Nuvole non disponibili")
-    expect(cieloDellaNotte(n({ sky_word: "overcast", cloud_total_pct: 95.6 }))).toBe(
-      "Coperto · 96%",
-    )
-    expect(cieloDellaNotte(n({ cloud_total_pct: null }))).toBe("Sereno")
+    expect(cieloDellaNotte(n({ sky_word: "overcast", cloud_shown_pct: 96 }))).toBe("Coperto · 96%")
+    expect(cieloDellaNotte(n({ cloud_shown_pct: null }))).toBe("Sereno")
     expect(
       cieloDellaNotte(
         n({
           sky_word: "overcast",
-          cloud_total_pct: 96,
+          cloud_shown_pct: 96,
           measures: [
             misura("rain", { level: "marginal", since: "2026-10-01T20:00:00+02:00" }),
             misura("rain", { level: "nogo", since: "2026-10-01T23:00:00+02:00" }),

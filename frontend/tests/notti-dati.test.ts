@@ -39,6 +39,7 @@ const METEO: Meteo = {
   dark_hours: 9.4,
   without_aerosol: false,
   sky_word: "scattered",
+  cloud_shown_pct: 8,
 }
 
 const NOTTE: Notte = {
@@ -203,7 +204,7 @@ describe("il cielo di una notte", () => {
 
   it("senza parola del cielo il titolo e' vuoto; senza nuvole la media e' zero", () => {
     expect(cielo(conMeteo({ sky_word: null })).titolo).toBe("")
-    expect(cielo(conMeteo({ sky_word: "clear", cloud_total_pct: null })).titolo).toBe(
+    expect(cielo(conMeteo({ sky_word: "clear", cloud_shown_pct: null })).titolo).toBe(
       "Sereno, in media 0%",
     )
   })

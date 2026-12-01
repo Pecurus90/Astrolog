@@ -9,13 +9,14 @@ from pathlib import Path
 from typing import Any
 
 from ..clock import now_iso
+from ..units import MOON_DIAMETER_DEG
 from . import bundle, designation
 
 log = logging.getLogger(__name__)
 
 PARSEC_LY = 3.2616  # [C IAU 2015 Resolution B2: 1 pc = 648000/pi au = 3.26156 ly]
-# Full Moon's diameter at mean distance [C NASA Moon Fact Sheet: 3474.8 km at 384,400 km, 31.07']
-MOON_ARCMIN = 31
+ARCMIN_PER_DEG = 60  # [U]
+MOON_ARCMIN = MOON_DIAMETER_DEG * ARCMIN_PER_DEG  # the one full Moon of the rigs' fields
 MORE_MOONS = 1.5  # from here "more than N Moons" [D tavola v76, Riepilogo:132]
 LIKE_THE_MOON = 0.9  # from here "like the full Moon" [D tavola v76, Riepilogo:132]
 PARSEC_STEP = 10  # parsecs to the ten [D tavola v76, Riepilogo:156]

@@ -24,6 +24,7 @@ const CIELO = {
   dark_hours: 9,
   without_aerosol: true,
   sky_word: "scattered",
+  cloud_shown_pct: 8,
 }
 
 const DICIOTTO = {

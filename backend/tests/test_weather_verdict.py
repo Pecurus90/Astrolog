@@ -175,3 +175,13 @@ def test_the_wind_aloft_is_told_but_does_not_change_the_verdict():
     tempesta = score.assess(notte({"wind_700hpa_kmh": 300.0}))
     assert tempesta.wind_700hpa_kmh == 300.0
     assert dataclasses.replace(tempesta, wind_700hpa_kmh=0.0) == calmo
+
+
+def test_the_cloud_percent_shown_stays_in_its_okta_class():
+    """«Nuvole sparse, in media 0%» si smentiva: 0 e 100 solo a cielo nudo o pieno (WMO)."""
+    assert verdict.shown_cloud_pct(0.3) == 1
+    assert verdict.shown_cloud_pct(99.6) == 99
+    assert verdict.shown_cloud_pct(30.4) == 30
+    assert verdict.shown_cloud_pct(30.5) == 31
+    assert verdict.shown_cloud_pct(0.0) == 0
+    assert verdict.shown_cloud_pct(None) is None

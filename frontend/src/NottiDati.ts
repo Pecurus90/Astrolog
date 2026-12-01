@@ -128,7 +128,7 @@ export function cielo(n: Notte): Cielo {
   const nuvole = m.sky_word
     ? t("nights.sky.mean", {
         cielo: t(`weather.sky.word.${m.sky_word}`),
-        pct: numero(Math.round(m.cloud_total_pct ?? 0)),
+        pct: numero(m.cloud_shown_pct ?? 0),
       })
     : ""
   const posa = unDecimale(m.exposure_hours)

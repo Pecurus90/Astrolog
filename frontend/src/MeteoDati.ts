@@ -292,12 +292,12 @@ export function protagonista(n: Notte, prima: boolean): Protagonista {
     }
   }
   if (n.trend) {
-    // sky_word and cloud_total_pct are null together (verdict.sky_word)
+    // sky_word and cloud_shown_pct are null together (verdict.shown_cloud_pct)
     const nubi =
-      n.sky_word && n.cloud_total_pct != null
+      n.sky_word && n.cloud_shown_pct != null
         ? t("meteo.trend.sky", {
             cielo: t(`weather.sky.word.${n.sky_word}`),
-            pct: numero(Math.round(n.cloud_total_pct)),
+            pct: numero(n.cloud_shown_pct),
           })
         : t("meteo.trend.skyNone")
     return {
@@ -406,7 +406,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
   const stretta = n.narrowband_exposure_hours ?? 0
   const range = n.trend
     ? n.sky_word
-      ? `${t(`weather.sky.word.${n.sky_word}`)} \u00b7 ${numero(Math.round(n.cloud_total_pct ?? 0))}%`
+      ? `${t(`weather.sky.word.${n.sky_word}`)} \u00b7 ${numero(n.cloud_shown_pct ?? 0)}%`
       : ""
     : larga >= 0.05 && stretta >= 0.05
       ? t("meteo.strip.split", { larga: unDecimale(larga), stretta: unDecimale(stretta) })

@@ -94,6 +94,13 @@ def test_a_night_without_dark_has_no_dark_events():
     assert di(Kind.SUNSET, lista) and di(Kind.SUNRISE, lista)
 
 
+def test_a_stretch_just_under_70_is_uncertain_and_says_a_number_under_70():
+    """Lo stesso difetto del riassunto: 69,97 arrotondato a 70 diceva «buona» (ADR 0034)."""
+    nuvole = {n: 0.0 for n in range(15)} | {7: 30.03}
+    lista = di(Kind.VERDICT, eventi(ore(cloud_total_pct=nuvole)))
+    assert (iso(7), Verdict.MARGINAL, 69) in [(e.at, e.level, e.value) for e in lista]
+
+
 def test_the_verdict_tells_each_stretch_of_the_dark_with_its_lowest_transparency():
     nuvole = {n: 0.0 for n in range(15)} | {7: 40.0, 8: 35.0}
     lista = di(Kind.VERDICT, eventi(ore(cloud_total_pct=nuvole)))
@@ -246,10 +253,11 @@ def cielo_di(fasce=FASCE, planets=()):
     return events.NightSky(fasce, None, list(planets), None)
 
 
-def test_the_lowest_transparency_is_said_to_a_tenth():
+def test_the_lowest_transparency_is_said_whole_on_its_verdicts_side():
+    """Intera come la mostrano le pagine (`score.shown_clarity`): 66,67 e' «67», incerta."""
     nuvole = {n: 33.33 for n in range(15)}
     (verdetto,) = di(Kind.VERDICT, eventi(ore(cloud_total_pct=nuvole)))
-    assert verdetto.value == 66.7
+    assert (verdetto.level, verdetto.value) == (Verdict.MARGINAL, 67)
 
 
 def test_an_hour_without_clouds_does_not_stop_the_cloud_events_after_it():

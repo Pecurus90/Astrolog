@@ -2187,7 +2187,7 @@ export interface components {
         };
         /**
          * BesideTheMoon
-         * @description Its larger size against the full Moon's 31'.
+         * @description Its larger size against the rigs' full Moon, 1896" (`units.MOON_DIAMETER_DEG`).
          */
         BesideTheMoon: {
             /**
@@ -4554,6 +4554,11 @@ export interface components {
              */
             sky_word?: ("clear" | "scattered" | "broken" | "overcast") | null;
             /**
+             * Cloud Shown Pct
+             * @description The mean cover to the whole percent on its `sky_word`'s side, for beside it.
+             */
+            cloud_shown_pct?: number | null;
+            /**
              * Arrives On
              * @description `waiting` on a young night: the date (site zone) the reanalysis is asked. Null otherwise, also when it is due and only the service's answer is missing.
              */
@@ -6769,6 +6774,11 @@ export interface components {
              */
             sky_word?: ("clear" | "scattered" | "broken" | "overcast") | null;
             /**
+             * Cloud Shown Pct
+             * @description The mean cover to the whole percent on its `sky_word`'s side, for beside it.
+             */
+            cloud_shown_pct?: number | null;
+            /**
              * Moonless Dark Hours
              * @description Hours of dark with the Moon below the horizon.
              */
@@ -7078,6 +7088,11 @@ export interface components {
              * @description The sky in words from the mean cover in the dark, in okta classes (WMO 2700): 0 clear, 1-4 scattered, 5-7 broken, 8 overcast; 0 and 8 only for a bare or full sky. `None` without the clouds.
              */
             sky_word?: ("clear" | "scattered" | "broken" | "overcast") | null;
+            /**
+             * Cloud Shown Pct
+             * @description The mean cover to the whole percent on its `sky_word`'s side, for beside it.
+             */
+            cloud_shown_pct?: number | null;
             /**
              * Moonless Dark Hours
              * @description Hours of dark with the Moon below the horizon.

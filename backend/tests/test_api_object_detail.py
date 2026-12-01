@@ -146,7 +146,7 @@ def test_what_the_catalog_says_with_its_size_on_the_sky(conn, db_path, world) ->
         # 2400 / 3.2616 = 735.8, to the ten as the board says it
         "distance_pc": 740.0,
         "size_arcmin": 60.0,
-        # 60' / 31' = 1.94 Moons: more than one
+        # 60' / 31.6' = 1.90 Moons: more than one
         "moon": {"compare": "more", "moons": 1},
     }
 
@@ -155,8 +155,9 @@ def test_what_the_catalog_says_with_its_size_on_the_sky(conn, db_path, world) ->
     ("size", "moon"),
     [
         (31.0, {"compare": "like", "moons": None}),
-        (28.0, {"compare": "like", "moons": None}),  # 0.90 of a Moon
-        (27.0, {"compare": "less", "moons": None}),
+        # the rigs' full Moon, 1896": 28' is 0.886 of it, under 0.9 (the board's 31' said like)
+        (28.0, {"compare": "less", "moons": None}),
+        (47.0, {"compare": "like", "moons": None}),  # 1.487 of a Moon, under 1.5
         (100.0, {"compare": "more", "moons": 3}),
     ],
 )
