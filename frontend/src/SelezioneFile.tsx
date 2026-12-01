@@ -296,7 +296,7 @@ export function DaScartare({
 
 export function Barra({ avanza }: { avanza: Avanzamento }) {
   return (
-    <div className="al-sel__sposta" role="status" aria-live="polite">
+    <div className="al-sel__sposta" aria-live="polite">
       <span className="al-sel__sposta-testa">
         <b>{t("selection.progress", { n: numero(avanza.tot) })}</b>
         <span>
@@ -492,7 +492,7 @@ export function ChiediElimina({
       onChiudi={chiudi}
     >
       {cambiato && (
-        <p className="al-sel__testo-43" role="alert">
+        <p className="al-sel__testo-43" aria-live="assertive">
           {t("selection.why.trash_changed")}
         </p>
       )}
@@ -567,7 +567,11 @@ export function BarraSelezione({
           key={a.l}
           type="button"
           onClick={a.on}
-          className={`al-bottone al-bottone--piccolo al-sel__sb${a.pieno ? " al-sel__sb--acceso" : ""}`}
+          className={
+            a.pieno
+              ? "al-bottone al-bottone--piccolo al-sel__sb al-sel__sb--acceso"
+              : "al-bottone al-bottone--piccolo al-sel__sb"
+          }
         >
           {a.l}
         </button>

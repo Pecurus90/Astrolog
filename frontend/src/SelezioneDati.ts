@@ -185,12 +185,12 @@ export const SEGNO_STATO: Record<Stato, string> = {
 
 /** La classe del segno (tavola, `SG`). */
 export const CLASSE_STATO: Record<Stato, string> = {
-  aside: "scartata",
-  discardByHand: "scartare",
-  keptByHand: "tenuto-mano",
-  notMeasured: "tenuto",
-  discard: "scartare",
-  kept: "tenuto",
+  aside: "al-segno al-sel__segno--scartata",
+  discardByHand: "al-segno al-sel__segno--scartare",
+  keptByHand: "al-segno al-sel__segno--tenuto-mano",
+  notMeasured: "al-segno al-sel__segno--tenuto",
+  discard: "al-segno al-sel__segno--scartare",
+  kept: "al-segno al-sel__segno--tenuto",
 }
 
 export const daScartare = (s: Stato): boolean => s === "discard" || s === "discardByHand"

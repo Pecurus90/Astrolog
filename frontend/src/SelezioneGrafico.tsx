@@ -343,24 +343,64 @@ export function Grafico({
   const scrivi = (m: string, v: number, f?: FrameG) =>
     valore(m, v, f ? arcsec(f) : arcsec(vf[0] as FrameG))
   const legenda = [
-    { l: t("selection.legend.kept"), d: "M4 3h6v10h-6z", c: "tenuto" },
-    { l: t("selection.legend.keptByHand"), d: circ(7, 7, 2.6), c: "tenuto-mano" },
-    { l: t("selection.legend.discard"), d: "M3.5 3.5l7 7m0 -7l-7 7", c: "scartare" },
-    { l: t("selection.legend.aside"), d: "M3 7h8", c: "scartata" },
-    { l: t("selection.legend.current"), d: "M4 3h6v10h-6z", c: "accesa" },
-    { l: t("selection.legend.selected"), d: "M4 3h6v10h-6z", c: "selezionata" },
+    {
+      l: t("selection.legend.kept"),
+      d: "M4 3h6v10h-6z",
+      cls: "al-sel__legenda al-sel__legenda--tenuto",
+    },
+    {
+      l: t("selection.legend.keptByHand"),
+      d: circ(7, 7, 2.6),
+      cls: "al-sel__legenda al-sel__legenda--tenuto-mano",
+    },
+    {
+      l: t("selection.legend.discard"),
+      d: "M3.5 3.5l7 7m0 -7l-7 7",
+      cls: "al-sel__legenda al-sel__legenda--scartare",
+    },
+    {
+      l: t("selection.legend.aside"),
+      d: "M3 7h8",
+      cls: "al-sel__legenda al-sel__legenda--scartata",
+    },
+    {
+      l: t("selection.legend.current"),
+      d: "M4 3h6v10h-6z",
+      cls: "al-sel__legenda al-sel__legenda--accesa",
+    },
+    {
+      l: t("selection.legend.selected"),
+      d: "M4 3h6v10h-6z",
+      cls: "al-sel__legenda al-sel__legenda--selezionata",
+    },
     ...(misuraB
       ? [
           {
             l: t("selection.legend.second", { misura: nomeMisura(misuraB) }),
             d: linee ? "M0 7h14" : "M2 7h10",
-            c: linee ? "seconda al-sel__legenda--seconda-linee" : "seconda",
+            cls: linee
+              ? "al-sel__legenda al-sel__legenda--seconda al-sel__legenda--seconda-linee"
+              : "al-sel__legenda al-sel__legenda--seconda",
           },
         ]
       : []),
-    ...(soglia !== null ? [{ l: t("selection.legend.bound"), d: "M0 7h14", c: "soglia" }] : []),
+    ...(soglia !== null
+      ? [
+          {
+            l: t("selection.legend.bound"),
+            d: "M0 7h14",
+            cls: "al-sel__legenda al-sel__legenda--soglia",
+          },
+        ]
+      : []),
     ...(vf.some((f) => f.state === "not_measured")
-      ? [{ l: t("selection.legend.unmeasured"), d: "M4.5 4.5h5v5h-5z", c: "non-misurato" }]
+      ? [
+          {
+            l: t("selection.legend.unmeasured"),
+            d: "M4.5 4.5h5v5h-5z",
+            cls: "al-sel__legenda al-sel__legenda--non-misurato",
+          },
+        ]
       : []),
   ]
   const nomeA = nomeMisura(misura)
@@ -407,7 +447,7 @@ export function Grafico({
             onPointerDown={(e) => e.stopPropagation()}
           >
             {pill.inUso ? (
-              <span role="status" style={IN_USO}>
+              <span aria-live="polite" style={IN_USO}>
                 <span aria-hidden="true">{"\u2713"}</span>
                 {t("selection.use.done", { soglia: pill.l })}
               </span>
@@ -475,7 +515,15 @@ export function Grafico({
             />
           )}
           {barre.map((b) => (
-            <rect key={b.id} className={b.cls} x={b.x} y={b.y} width={b.w} height={b.h} rx={b.r} />
+            <rect
+              key={b.id}
+              className={b.cls ?? "al-sel__barra"}
+              x={b.x}
+              y={b.y}
+              width={b.w}
+              height={b.h}
+              rx={b.r}
+            />
           ))}
           {tratti.map((d) => (
             <g key={d}>
@@ -500,7 +548,7 @@ export function Grafico({
             />
           )}
           {punti.map((p) => (
-            <path key={p.id} className={p.cls} d={p.d} />
+            <path key={p.id} className={p.cls ?? "al-sel__punto"} d={p.d} />
           ))}
           {soglia !== null && (
             <line
@@ -514,7 +562,12 @@ export function Grafico({
             />
           )}
           {segni.map((s, i) => (
-            <path key={`${s.d}${i}`} className={s.cls} d={s.d} strokeLinecap="round" />
+            <path
+              key={`${s.d}${i}`}
+              className={s.cls ?? "al-sel__segnetto"}
+              d={s.d}
+              strokeLinecap="round"
+            />
           ))}
           {fh && (
             <line
@@ -666,11 +719,7 @@ export function Grafico({
         {legenda.map((l) => (
           <span key={l.l} className="al-sel__riga-21">
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
-              <path
-                className={`al-sel__legenda al-sel__legenda--${l.c}`}
-                d={l.d}
-                strokeLinecap="round"
-              />
+              <path className={l.cls ?? "al-sel__legenda"} d={l.d} strokeLinecap="round" />
             </svg>
             {l.l}
           </span>

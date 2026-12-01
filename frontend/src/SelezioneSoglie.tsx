@@ -174,7 +174,7 @@ function RigaSoglia({
           },
         ]}
       />
-      <span className={`al-sel__riga-26${r.enabled ? "" : " al-sel__riga-26--spenta"}`}>
+      <span className={r.enabled ? "al-sel__riga-26" : "al-sel__riga-26 al-sel__riga-26--spenta"}>
         <Confronto
           r={r}
           aperto={aperto}
@@ -226,7 +226,7 @@ function RigaSoglia({
           </span>
         )}
         {errore && (
-          <span className="al-sel__testo-31" role="alert">
+          <span className="al-sel__testo-31" aria-live="assertive">
             {`\u2715 ${errore}`}
           </span>
         )}
@@ -316,7 +316,6 @@ function Formula({
         ? t("selection.formula.inUse")
         : t("selection.formula.ready")
   const segno = errore ? "\u2715" : bozza ? "!" : "\u2713"
-  const tono = errore ? "non-adatta" : bozza ? "avviso" : "buona"
   const conta = !acceso
     ? t("selection.rules.count.off")
     : errore
@@ -377,11 +376,19 @@ function Formula({
       </div>
       <div className="al-sel__riga-29">
         <span
-          className={`al-sel__riga-30${errore ? " al-sel__riga-30--errore" : ""}`}
-          role="status"
+          className={errore ? "al-sel__riga-30 al-sel__riga-30--errore" : "al-sel__riga-30"}
           aria-live="polite"
         >
-          <span aria-hidden="true" className={`al-segno al-sel__blocco-21 al-segno--${tono}`}>
+          <span
+            aria-hidden="true"
+            className={
+              errore
+                ? "al-segno al-sel__blocco-21 al-segno--non-adatta"
+                : bozza
+                  ? "al-segno al-sel__blocco-21 al-segno--avviso"
+                  : "al-segno al-sel__blocco-21 al-segno--buona"
+            }
+          >
             {segno}
           </span>
           <span className="al-sel__blocco-22">{es}</span>

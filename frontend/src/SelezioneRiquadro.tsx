@@ -222,7 +222,7 @@ export function IlFrame({
         <span className="al-sel__testo-8">{sub.join(" \u00b7 ")}</span>
       </div>
       <span className="al-sel__riga-16">
-        <span aria-hidden="true" className={`al-segno al-sel__segno--${CLASSE_STATO[k]}`}>
+        <span aria-hidden="true" className={CLASSE_STATO[k] ?? "al-segno"}>
           {SEGNO_STATO[k]}
         </span>
         <span className="al-sel__colonna-14">
