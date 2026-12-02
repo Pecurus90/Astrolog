@@ -13,6 +13,13 @@ from ..events import Factory
 
 log = logging.getLogger(__name__)
 
+# module level: mutmut changes the case of text in functions, and nobody reads these on screen
+ON_FINISH_FALLEN = "lavoro: on_finish dello stadio %s fallito"
+RUN_FALLEN = "lavoro: errore di sistema, corsa interrotta"
+_BUSY = "un lavoro di sottofondo e' gia' in corso"
+_CLOSING = "l'app si sta chiudendo"
+_RESET_BUSY = "reset con un lavoro in corso"
+
 # hands a job to the thread that runs it; False: that thread is closed
 type Launch = Callable[[Callable[[], None]], bool]
 
@@ -77,7 +84,7 @@ class Stage:
         try:
             self.on_finish()
         except Exception:
-            log.exception("lavoro: on_finish dello stadio %s fallito", self.name)
+            log.exception(ON_FINISH_FALLEN, self.name)
 
 
 def tally_of(event: Mapping[str, Any]) -> dict[str, Any]:
@@ -137,7 +144,7 @@ class Board:
         """Raises `WorkerBusyError` while a job is taken, or when its thread is closed."""
         with self._lock:
             if not self._idle.is_set():
-                raise WorkerBusyError("un lavoro di sottofondo e' gia' in corso")
+                raise WorkerBusyError(_BUSY)
             previous = (self._state, self._stage, self._stages, self._error, self._stop_flag,
                         self._started_at)  # fmt: skip
             self._state = State.RUNNING
@@ -156,7 +163,7 @@ class Board:
             self._idle.set()
         for stage in stages:
             stage.finish()
-        raise WorkerBusyError("l'app si sta chiudendo")
+        raise WorkerBusyError(_CLOSING)
 
     def stop(self) -> Snapshot:
         """Picked up at the next boundary between items."""
@@ -167,7 +174,7 @@ class Board:
     def reset(self) -> Snapshot:
         with self._lock:
             if not self._idle.is_set():
-                raise RuntimeError("reset con un lavoro in corso")
+                raise RuntimeError(_RESET_BUSY)
             self.__init__(self._launch)
             return self._snapshot_locked()
 
@@ -294,7 +301,7 @@ class Board:
                     return
             self._finish_from_stages()
         except Exception as err:
-            log.exception("lavoro: errore di sistema, corsa interrotta")
+            log.exception(RUN_FALLEN)
             with self._lock:
                 rec = self._record(self._stage) if self._stage else None
                 if rec is not None and rec.state == State.RUNNING:

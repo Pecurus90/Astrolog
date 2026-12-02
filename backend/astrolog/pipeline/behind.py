@@ -23,6 +23,10 @@ type After = Callable[[sqlite3.Connection, threading.Event], object]
 
 type Job = Callable[[], None]
 
+# module level: mutmut changes the case of text in functions, and a log line is read by nobody
+JOB_FALLEN = "pipeline: un lavoro chiesto e' caduto"
+AFTER_FALLEN = "pipeline nuova: stadi dopo il cielo non rifatti"
+
 
 class Behind:
     """The only thread that works: the user's jobs first (a reading, the stages after an answer),
@@ -169,7 +173,7 @@ class Behind:
             try:
                 job()
             except Exception:
-                log.exception("pipeline: un lavoro chiesto e' caduto")
+                log.exception(JOB_FALLEN)
 
     def _run(self, roots: list[int], stop: threading.Event) -> None:
         from . import run  # the measuring stack: here, not at the app's start
@@ -216,7 +220,7 @@ class Behind:
         try:
             self._after(conn, stop)
         except Exception:  # behind the scenes, as the sites' sky
-            log.warning("pipeline nuova: stadi dopo il cielo non rifatti", exc_info=True)
+            log.warning(AFTER_FALLEN, exc_info=True)
 
     def _followed(self, conn: sqlite3.Connection) -> None:
         if self._follow is None:
