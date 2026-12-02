@@ -122,7 +122,14 @@ def test_a_formula_too_deep_says_so_even_on_a_short_stack(text: str):
 
 
 def test_a_formula_nested_as_deep_as_allowed_still_reads():
-    assert _value("(" * 40 + "FWHM" + ")" * 40 + " > 2") is True
+    # mutmut wraps each call in 3+ frames: only under it the stack grows, plain runs prove ~90 holds
+    limit = sys.getrecursionlimit()
+    if "mutmut" in sys.modules:
+        sys.setrecursionlimit(limit * 4)
+    try:
+        assert _value("(" * 40 + "FWHM" + ")" * 40 + " > 2") is True
+    finally:
+        sys.setrecursionlimit(limit)
 
 
 def test_times_and_divide_close_a_word_without_spaces():
