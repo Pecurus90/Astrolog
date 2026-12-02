@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
-from astrolog.selection import rewrite
+from astrolog.selection import rewrite, starts
 from test_selection_rewrite import _object, _rig, _Shots
 
 STARTS = "/api/v1/selection/starts"
@@ -156,3 +156,30 @@ def test_an_unknown_setup_or_filter_is_a_404(api, world):
 
 def test_no_setup_before_the_first_light(api):
     assert api.get(STARTS).json() == {"setups": []}
+
+
+def test_setups_by_name_the_unnamed_last_each_with_its_own_filters(conn, monkeypatch):
+    shots, obj = _Shots(conn), _object(conn, "m31")
+    rigs = [_rig(conn) for _ in range(3)]
+    for rig in rigs:
+        shots.steady(rig, obj)
+    rewrite.rewrite(conn)
+    conn.execute("UPDATE selection_groups SET arcsec = 1 WHERE rig_id = ?", (rigs[2],))
+    named = {rigs[0]: None, rigs[1]: "B", rigs[2]: "A"}  # names against the keys' order
+    monkeypatch.setattr(starts, "titles", lambda conn: named)
+    found = starts.setups(conn)
+    assert [s["name"] for s in found] == ["A", "B", None]
+    assert [len(s["filters"]) for s in found] == [1, 1, 1]
+    assert [s["filters"][0]["arcsec"] for s in found] == [True, False, False]
+
+
+def test_a_row_equal_to_the_start_is_no_change(conn, world):
+    rig_key, filter_key = conn.execute(
+        "SELECT rig_key, filter_key FROM selection_groups"
+    ).fetchone()
+    conn.execute(
+        "INSERT INTO selection_rules VALUES (?, ?, '', 0, 'fwhm', 1, 'relative', '>', 2.5)",
+        (rig_key, filter_key),
+    )  # as a restored answers file may write it
+    rows = {r["measure"]: r for r in starts.starts(conn, rig_key, filter_key).rules}
+    assert (rows["fwhm"]["changed"], rows["fwhm"]["amount"]) == (False, 2.5)

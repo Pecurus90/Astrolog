@@ -37,6 +37,7 @@ LEFT JOIN selection_moves AS mv ON mv.file_id = pf.id
 WHERE s.draft = 0 AND n.night_date IN ({marks})
 ORDER BY f.date_obs, f.id
 """
+_BANDS = "SELECT id, passband FROM filters"
 
 
 @dataclass(frozen=True)
@@ -86,9 +87,10 @@ def _rows(conn: sqlite3.Connection, dates: Sequence[str]) -> list[_Row]:
         return []
     sql = _ROWS.format(marks=", ".join("?" * len(dates)))  # segnaposto-ok: dates
     return [
-        _Row(r["frame_id"], r["state"], r["group_id"], r["exposure_s"] or 0.0, r["size"],
-             r["set_aside"] == SetAside.MOVED, r["root"], r["rel_dir"], r["was"])
-        for r in conn.execute(sql, tuple(dates))
+        _Row(frame_id, state, group_id, exposure_s or 0.0, size, set_aside == SetAside.MOVED,
+             root, rel_dir, was)
+        for frame_id, state, group_id, exposure_s, set_aside, size, root, rel_dir, was
+        in conn.execute(sql, tuple(dates))
     ]  # fmt: skip
 
 
@@ -152,8 +154,9 @@ def _tabs(groups: list[read.GroupRow], rows: list[_Row], bands: dict[int, str]) 
 
 
 def _count(rows: Sequence[_Row]) -> dict[str, Any]:
+    """Beside `_tab_out`, which says the frames."""
     kept = [r for r in rows if r.kept]
-    return {"kept": len(kept), "frames": len(rows), "kept_s": sum(r.seconds for r in kept),
+    return {"kept": len(kept), "kept_s": sum(r.seconds for r in kept),
             "total_s": sum(r.seconds for r in rows)}  # fmt: skip
 
 
@@ -212,7 +215,7 @@ def view(conn: sqlite3.Connection, asked: Sequence[str]) -> dict[str, Any]:
     dates = chosen(conn, asked)
     groups = read.groups(conn, dates)
     rows = _rows(conn, dates)
-    bands = dict(conn.execute("SELECT id, passband FROM filters").fetchall())
+    bands = dict(conn.execute(_BANDS).fetchall())
     tabs = _tabs(groups, rows, bands)
     flags = _flags(tabs)
     discard = [r for r in rows if r.discard]

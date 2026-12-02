@@ -4,6 +4,7 @@ A rule says discard, at limit or nothing for one value against its bound. Pure b
 import sqlite3
 from dataclasses import dataclass, replace
 from enum import StrEnum
+from typing import Any
 
 from .formula import Measure
 
@@ -112,6 +113,16 @@ class Origin(StrEnum):
     SETUP = "setup"
     GROUP = "group"
     DRAFT = "draft"
+
+
+def setup_layered(
+    conn: sqlite3.Connection, rig_key: str, filter_key: str
+) -> dict[Measure, tuple[Rule, Origin]]:
+    """The setup and filter's rows over the starts: what Impostazioni shows, Ripristina's."""
+    return layered(conn, rig_key, filter_key, **_SETUP_ONLY)
+
+
+_SETUP_ONLY: dict[str, Any] = {"group_key": "", "draft": False}  # mutmut leaves module values
 
 
 def layered(

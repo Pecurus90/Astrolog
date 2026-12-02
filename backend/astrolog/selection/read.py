@@ -15,7 +15,7 @@ from . import preview_read
 from .aside import SetAside
 from .formula import Measure
 from .gestures import GroupKeys, key_text
-from .rules import STARTS, Origin, Rule, Written, expression_layer, layered
+from .rules import STARTS, Origin, Rule, Written, expression_layer, layered, setup_layered
 from .shots import Shot, load
 
 MS_PER_S = 1000.0  # [U] exposure_ms is written in milliseconds
@@ -37,7 +37,7 @@ WHERE EXISTS (SELECT 1 FROM selection_frames AS s JOIN frames AS f ON f.id = s.f
 
 @dataclass(frozen=True)
 class GroupRow:
-    row: sqlite3.Row
+    row: dict[str, Any]  # not a sqlite3.Row: exact key names
     rig_title: str | None
 
     @property
@@ -67,42 +67,52 @@ def groups(conn: sqlite3.Connection, nights: Sequence[str]) -> list[GroupRow]:
     if nights:
         sql += _IN_NIGHTS.format(marks=", ".join("?" * len(nights)))  # segnaposto-ok: dates
     names = titles(conn)
-    rows = conn.execute(sql + " ORDER BY g.id", tuple(nights)).fetchall()
-    return [GroupRow(r, names.get(r["rig_id"])) for r in rows]
+    rows = conn.execute(sql + _BY_ID, tuple(nights)).fetchall()
+    return [GroupRow(d, names.get(d["rig_id"])) for d in map(dict, rows)]
 
 
 def group(conn: sqlite3.Connection, keys: GroupKeys) -> GroupRow | None:
-    row = conn.execute(
-        _GROUPS + " WHERE g.rig_key = ? AND g.filter_key = ? AND g.group_key = ?", keys
-    ).fetchone()
-    return None if row is None else GroupRow(row, titles(conn).get(row["rig_id"]))
+    row = conn.execute(_ONE_GROUP, keys).fetchone()
+    if row is None:
+        return None
+    found = dict(row)
+    return GroupRow(found, titles(conn).get(found["rig_id"]))
+
+
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_BY_ID = " ORDER BY g.id"
+_ONE_GROUP = _GROUPS + " WHERE g.rig_key = ? AND g.filter_key = ? AND g.group_key = ?"
+_BOUNDS = (
+    "SELECT measure, bound, silent, takes_all FROM selection_bounds"
+    " WHERE group_id = ? AND draft = ?"
+)
 
 
 def rules(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
-    """The rows in the board's order, the draft's when there is one, with their written bound."""
+    """The rows in the board's order, the draft's when there is one, with their written bound:
+    rewrite writes one for every row, off ones too."""
     draft = bool(found.row["draft"])
     layers = layered(conn, *found.keys, draft=draft)
     rig_key, filter_key, _ = found.keys
-    setup = layered(conn, rig_key, filter_key, "", draft=False)  # Impostazioni: Ripristina's
+    setup = setup_layered(conn, rig_key, filter_key)  # Impostazioni: Ripristina's
     bounds = {
-        r["measure"]: r
-        for r in conn.execute(
-            "SELECT measure, bound, silent, takes_all FROM selection_bounds"
-            " WHERE group_id = ? AND draft = ?",
-            (found.row["id"], int(draft)),
+        measure: (bound, silent, bool(takes_all))
+        for measure, bound, silent, takes_all in conn.execute(
+            _BOUNDS, (found.row["id"], int(draft))
         )
     }
     hits = discards(conn, found)
     out = []
     for m, (rule, origin) in layers.items():
         start = setup[m][0]
-        bound = bounds.get(m.value)
-        out.append(_rule(rule, origin, bound) | {
+        bound, silent, takes_all = bounds[m.value]
+        out.append(_rule(rule, origin) | {
+            "bound": bound, "silent": silent,
             "discards": hits.get(m.value, 0),
             "setup": {"enabled": start.enabled, "kind": start.kind.value,
                       "comparison": start.comparison.value, "amount": start.amount},
-            "changed": origin in (Origin.GROUP, Origin.DRAFT) and rule != start,
-            "below_floor": rule.enabled and bound is not None and bool(bound["takes_all"]),
+            "changed": rule != start,  # only a group's or a draft's row differs from the setup
+            "below_floor": rule.enabled and takes_all,
         })  # fmt: skip
     return out
 
@@ -121,12 +131,10 @@ def discards(conn: sqlite3.Connection, found: GroupRow) -> dict[str, int]:
     return dict(conn.execute(_DISCARDS, (found.row["id"], draft)).fetchall())
 
 
-def _rule(rule: Rule, origin: Origin, bound: sqlite3.Row | None) -> dict[str, Any]:
+def _rule(rule: Rule, origin: Origin) -> dict[str, Any]:
     return {
         "measure": rule.measure.value, "enabled": rule.enabled, "kind": rule.kind.value,
         "comparison": rule.comparison.value, "amount": rule.amount, "origin": origin.value,
-        "bound": None if bound is None else bound["bound"],
-        "silent": None if bound is None else bound["silent"],
     }  # fmt: skip
 
 
@@ -135,11 +143,18 @@ def expression(conn: sqlite3.Connection, found: GroupRow) -> Written | None:
 
 
 def stats(conn: sqlite3.Connection, found: GroupRow) -> list[sqlite3.Row]:
-    return conn.execute(
-        "SELECT measure, median, dispersion, minimum, maximum, n FROM selection_group_stats"
-        " WHERE group_id = ? ORDER BY measure",
-        (found.row["id"],),
-    ).fetchall()
+    return conn.execute(_STATS, (found.row["id"],)).fetchall()
+
+
+_STATS = (
+    "SELECT measure, median, dispersion, minimum, maximum, n FROM selection_group_stats"
+    " WHERE group_id = ? ORDER BY measure"
+)
+_VERDICTS = (
+    "SELECT v.frame_id, v.draft, v.rule, v.at_limit, v.value, v.bound FROM selection_verdicts"
+    " AS v JOIN selection_frames AS s ON s.frame_id = v.frame_id AND s.draft = v.draft"
+    " WHERE s.group_id = ? ORDER BY v.rule"
+)
 
 
 _FRAMES = f"""
@@ -175,24 +190,19 @@ def frames(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
         for draft in (0, 1)
     }  # fmt: skip
     verdicts: dict[tuple[int, int], list[dict[str, Any]]] = defaultdict(list)
-    for v in conn.execute(
-        "SELECT v.* FROM selection_verdicts AS v JOIN selection_frames AS s"
-        " ON s.frame_id = v.frame_id AND s.draft = v.draft WHERE s.group_id = ?"
-        " ORDER BY v.rule",
-        (gid,),
-    ):
-        verdicts[v["frame_id"], v["draft"]].append(
+    for frame_id, draft, rule, at_limit, value, bound in conn.execute(_VERDICTS, (gid,)):
+        verdicts[frame_id, draft].append(
             {
-                "rule": v["rule"],
-                "comparison": comparisons[v["draft"]].get(v["rule"]),
-                "at_limit": bool(v["at_limit"]),
-                "value": v["value"],
-                "bound": v["bound"],
+                "rule": rule,
+                "comparison": comparisons[draft].get(rule),
+                "at_limit": bool(at_limit),
+                "value": value,
+                "bound": bound,
             }  # fmt: skip
         )
     values = {s.id: s for s in load(conn, group_id=gid)}
     out: dict[int, dict[str, Any]] = {}
-    for r in conn.execute(_FRAMES, (gid,)):
+    for r in map(dict, conn.execute(_FRAMES, (gid,))):
         if r["draft"]:
             out[r["frame_id"]] |= {"draft_state": r["state"],
                                    "draft_verdicts": verdicts[r["frame_id"], 1]}  # fmt: skip

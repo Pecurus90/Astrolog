@@ -130,6 +130,7 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 _WORD = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ_]+")  # glifo-ok: accented letters of Italian words
 MAX_DEPTH = 50  # [T] parentheses or minus signs one inside the other; Python's stack holds ~90
 _COMPARE = "<>≤≥"  # glifo-ok: the board's signs
+_PRODUCT, _SUM = "*/", "+-"
 
 Lookup = Callable[[Measure, GroupStat | None], float | None]
 _Num = Callable[[Lookup], float | None]
@@ -156,7 +157,8 @@ class _Token:
 
 @dataclass(frozen=True)
 class _Node:
-    boolean: bool
+    """A number (`num`) or a comparison (`test`), never both."""
+
     num: _Num | None = None
     test: _Bool | None = None
 
@@ -289,12 +291,12 @@ class _Parser:
         if token.kind == "num":
             self.at += 1
             value = token.number
-            return _Node(False, num=lambda _: value)
+            return _Node(num=lambda _: value)
         if token.kind == "measure":
             self.at += 1
             if token.stat is None and token.measure is not None:
                 self.uses.add(token.measure)
-            return _Node(False, num=_measure(token))
+            return _Node(num=_measure(token))
         if token.text == "(":
             self.at += 1
             node = self.either()
@@ -308,28 +310,28 @@ class _Parser:
         if self._is("-"):
             self.at += 1
             inner = _number(self._unary())
-            return _Node(False, num=_negate(inner))
+            return _Node(num=_negate(inner))
         return self._atom()
 
     def _binary(self, sub: Callable[[], _Node], ops: str) -> _Node:
         a = sub()
         while (op := self._op()) is not None and op in ops:
             self.at += 1
-            a = _Node(False, num=_arith(_number(a), _number(sub()), op))
+            a = _Node(num=_arith(_number(a), _number(sub()), op))
         return a
 
     def _product(self) -> _Node:
-        return self._binary(self._unary, "*/")
+        return self._binary(self._unary, _PRODUCT)
 
     def _sum(self) -> _Node:
-        return self._binary(self._product, "+-")
+        return self._binary(self._product, _SUM)
 
     def _comparison(self) -> _Node:
         a = self._sum()
         if (op := self._op()) is not None and op in _COMPARE:
             self.at += 1
             b = self._sum()
-            return _Node(True, test=_compare(_number(a), _number(b), op))
+            return _Node(test=_compare(_number(a), _number(b), op))
         return a
 
     def _joined(self, sub: Callable[[], _Node], word: str) -> _Node:
@@ -337,9 +339,9 @@ class _Parser:
         while self._is(word):
             self.at += 1
             b = sub()
-            if not (a.boolean and b.boolean) or a.test is None or b.test is None:
+            if a.test is None or b.test is None:
                 raise ExpressionError(Problem.LOGIC_NEEDS_COMPARISONS, word)
-            a = _Node(True, test=_logic(a.test, b.test, word))
+            a = _Node(test=_logic(a.test, b.test, word))
         return a
 
     def _both(self) -> _Node:
@@ -351,7 +353,7 @@ class _Parser:
 
 def _number(node: _Node) -> _Num:
     """A comparison where a number goes: one comparison at a time (the board's message)."""
-    if node.boolean or node.num is None:
+    if node.num is None:
         raise ExpressionError(Problem.ONE_COMPARISON)
     return node.num
 
@@ -389,6 +391,6 @@ def parse(text: str) -> Expression:
     node = parser.either()
     if parser.at < len(parser.tokens):
         raise ExpressionError(Problem.TRAILING)
-    if not node.boolean or node.test is None:
+    if node.test is None:
         raise ExpressionError(Problem.MISSING_COMPARISON)
     return Expression(stripped, frozenset(parser.uses), node.test)

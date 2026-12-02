@@ -219,6 +219,55 @@ def test_the_bin_must_hold_every_file_of_the_root_together(conn, world, monkeypa
     assert seen == [100 + 101]  # Windows empties the oldest past its size: the batch, not one
 
 
+def test_a_frame_of_two_files_counts_both(conn, world):
+    frame_id, root, root_id = world["ids"][0], world["root"], world["root_id"]
+    put_file(conn, frame_id, root_id, "M31/notte/L_00_copia.fits")
+    (root / "M31/notte/L_00_copia.fits").write_bytes(b"copia")
+    conn.execute("UPDATE pipeline_files SET size = 5 WHERE rel_path LIKE '%copia%'")
+    assert files.move_out(conn, [frame_id], "ora").size == 105
+
+
+def test_a_refused_frame_never_stops_the_others(conn, world, monkeypatch):
+    first, second = world["ids"][:2]
+    assert files.move_out(conn, [999, first], "ora").done == [first]
+    assert files.move_out(conn, [first], "ora").failed == {first: files.Refusal.NOT_IN_SELECTION}
+    assert files.bring_back(conn, [second, first]).done == [first]
+    monkeypatch.setattr(trash, "has_trash", lambda folder, total: False)
+    files.move_out(conn, [first], "ora")
+    assert files.deletion_plan(conn, [second, first]).frames == [first]
+    assert files.delete(conn, [second, first], {world["root_id"]: False}, "ora").done == [first]
+
+
+def test_the_plan_adds_every_frame_and_asks_the_roots_own_folder(conn, world, monkeypatch):
+    seen = []
+    monkeypatch.setattr(trash, "has_trash", lambda folder, total: seen.append(folder) or False)
+    ids, root_id = world["ids"][:2], world["root_id"]
+    files.move_out(conn, ids, "ora")
+    plan = files.deletion_plan(conn, ids)
+    assert (plan.size, plan.forever, seen) == (201, 2, [str(world["root"])])
+    assert plan.folders == [(root_id, "scartate/M31/notte", 2, 201)]
+    out = files.delete(conn, ids, {root_id: False}, "ora")
+    assert (out.to_trash, out.forever) == (0, 2)
+
+
+def test_every_frame_sent_to_the_trash_is_counted(conn, world, monkeypatch):
+    monkeypatch.setattr(trash, "has_trash", lambda folder, total: True)
+    monkeypatch.setattr(trash, "send", os.remove)
+    ids = world["ids"][:2]
+    files.move_out(conn, ids, "ora")
+    out = files.delete(conn, ids, {world["root_id"]: True}, "ora")
+    assert (out.to_trash, out.forever) == (2, 0)
+
+
+def test_a_file_gone_before_the_deletion_says_missing(conn, world, monkeypatch):
+    monkeypatch.setattr(trash, "has_trash", lambda folder, total: False)
+    frame_id, root = world["ids"][0], world["root"]
+    files.move_out(conn, [frame_id], "ora")
+    (root / "scartate/M31/notte/L_00.fits").unlink()
+    out = files.delete(conn, [frame_id], {world["root_id"]: False}, "ora")
+    assert out.failed == {frame_id: Failure.MISSING}
+
+
 def test_a_trash_that_changed_since_the_confirmation_stops_everything(conn, world, monkeypatch):
     monkeypatch.setattr(trash, "has_trash", lambda folder, total: False)
     frame_id, root = world["ids"][0], world["root"]
@@ -226,6 +275,7 @@ def test_a_trash_that_changed_since_the_confirmation_stops_everything(conn, worl
     with pytest.raises(files.TrashChangedError) as raised:
         files.delete(conn, [frame_id], {world["root_id"]: True}, "ora")
     assert raised.value.plan.trash == {world["root_id"]: False}
+    assert str(raised.value) == "trash_changed"
     assert (root / "scartate/M31/notte/L_00.fits").is_file()
 
 
@@ -257,6 +307,9 @@ def test_an_absorbed_root_keeps_the_way_back(conn, world, tmp_path):
         (2, 0, 100, 1024, False),  # removable: a USB stick has no bin
         (4, 0, 100, 1024, False),  # remote: a share has none
         (3, None, None, 1024, False),  # no key for the volume: in doubt, none
+        (3, 0, None, 1024, False),  # no size: in doubt, none
+        (3, 0, 1, 1024 * 1024, True),  # just as big as the bin
+        (3, 0, 1, 1024 * 1024 + 1, False),
     ],
 )
 def test_the_windows_bin_only_on_a_fixed_volume_switched_on(drive, nuke, max_mb, total, has):
@@ -266,6 +319,45 @@ def test_the_windows_bin_only_on_a_fixed_volume_switched_on(drive, nuke, max_mb,
 def test_docker_has_no_trash(monkeypatch, tmp_path):
     monkeypatch.setenv("ASTROLOG_TRASH", "0")
     assert trash.has_trash(str(tmp_path), 1) is False
+
+
+def test_inside_a_container_there_is_no_trash(monkeypatch):
+    monkeypatch.delenv("ASTROLOG_TRASH", raising=False)
+    monkeypatch.setattr(trash.os.path, "exists", lambda path: path == "/.dockerenv")
+    monkeypatch.setattr(trash, "_xdg", lambda folder: True)
+    assert trash.has_trash("/dati", 1) is False
+
+
+@pytest.mark.parametrize(
+    ("platform", "asked"),
+    [("win32", ("windows", "/dati", 7)), ("darwin", ("mac", "/dati")), ("linux", ("xdg", "/dati"))],
+)
+def test_each_system_asks_its_own_trash(monkeypatch, platform, asked):
+    calls = []
+    monkeypatch.delenv("ASTROLOG_TRASH", raising=False)
+    monkeypatch.setattr(trash.os.path, "exists", lambda path: False)
+    monkeypatch.setattr(trash.sys, "platform", platform)
+
+    def asks(*called):
+        calls.append(called)
+        return True
+
+    monkeypatch.setattr(trash, "_windows", lambda folder, total: asks("windows", folder, total))
+    monkeypatch.setattr(trash, "_mac_local", lambda folder: asks("mac", folder))
+    monkeypatch.setattr(trash, "_xdg", lambda folder: asks("xdg", folder.as_posix()))
+    assert trash.has_trash("/dati", 7) is True
+    assert calls == [asked]
+
+
+def test_a_system_that_will_not_say_has_no_trash(monkeypatch):
+    def refused(folder):
+        raise PermissionError(13, "negato")
+
+    monkeypatch.delenv("ASTROLOG_TRASH", raising=False)
+    monkeypatch.setattr(trash.os.path, "exists", lambda path: False)
+    monkeypatch.setattr(trash.sys, "platform", "linux")
+    monkeypatch.setattr(trash, "_xdg", refused)
+    assert trash.has_trash("/dati", 7) is False
 
 
 def test_a_real_scan_after_the_move_finds_the_file_unchanged_and_a_hand_move_counts(conn, tmp_path):

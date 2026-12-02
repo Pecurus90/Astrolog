@@ -38,7 +38,6 @@ class Outcome:
 @dataclass(frozen=True)
 class _File:
     id: int
-    frame_id: int
     root_id: int
     root: Path
     rel_path: str
@@ -51,7 +50,7 @@ class _File:
 
 
 _FILES = """
-SELECT pf.id, pf.frame_id, pf.root_id, r.path AS root, pf.rel_path, pf.size,
+SELECT pf.id, pf.root_id, r.path AS root, pf.rel_path, pf.size,
        m.was_rel_path AS was
 FROM pipeline_files AS pf JOIN pipeline_roots AS r ON r.id = pf.root_id
 LEFT JOIN selection_moves AS m ON m.file_id = pf.id
@@ -60,24 +59,32 @@ ORDER BY pf.id
 """
 
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_SET_ASIDE = "SELECT set_aside FROM frames WHERE id = ?"
+_IN_SELECTION = "SELECT 1 FROM selection_frames WHERE frame_id = ? AND draft = 0"
+_MOVED = "UPDATE pipeline_files SET rel_path = ? WHERE id = ?"
+_MOVE_KEPT = "INSERT INTO selection_moves VALUES (?, ?, ?)"
+_MOVE_DROPPED = "DELETE FROM selection_moves WHERE file_id = ?"
+_DELETED = (
+    "INSERT OR REPLACE INTO selection_deletions VALUES"
+    " (?, (SELECT MAX(id) FROM pipeline_scans), ?, ?)"
+)
+
+
 def _files(conn: sqlite3.Connection, frame_id: int) -> list[_File]:
     return [
-        _File(r["id"], r["frame_id"], r["root_id"], Path(r["root"]), r["rel_path"], r["size"],
-              r["was"])
-        for r in conn.execute(_FILES, (frame_id,))
-    ]  # fmt: skip
+        _File(file_id, root_id, Path(root), rel_path, size, was)
+        for file_id, root_id, root, rel_path, size, was in conn.execute(_FILES, (frame_id,))
+    ]
 
 
 def _set_aside(conn: sqlite3.Connection, frame_id: int) -> str | None:
-    row = conn.execute("SELECT set_aside FROM frames WHERE id = ?", (frame_id,)).fetchone()
-    return None if row is None else row["set_aside"]
+    row = conn.execute(_SET_ASIDE, (frame_id,)).fetchone()
+    return None if row is None else row[0]
 
 
 def _in_selection(conn: sqlite3.Connection, frame_id: int) -> bool:
-    row = conn.execute(
-        "SELECT 1 FROM selection_frames WHERE frame_id = ? AND draft = 0", (frame_id,)
-    ).fetchone()
-    return row is not None
+    return conn.execute(_IN_SELECTION, (frame_id,)).fetchone() is not None
 
 
 def _detached(f: _File) -> bool:
@@ -101,8 +108,8 @@ def _move_one_out(conn: sqlite3.Connection, f: _File, now: str) -> None:
     target = f"{FOLDER}/{f.rel_path}"
     move(f.path, f.root / target)
     with transaction(conn):
-        conn.execute("UPDATE pipeline_files SET rel_path = ? WHERE id = ?", (target, f.id))
-        conn.execute("INSERT INTO selection_moves VALUES (?, ?, ?)", (f.id, f.rel_path, now))
+        conn.execute(_MOVED, (target, f.id))
+        conn.execute(_MOVE_KEPT, (f.id, f.rel_path, now))
 
 
 def bring_back(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> Outcome:
@@ -122,8 +129,8 @@ def _bring_one_back(conn: sqlite3.Connection, f: _File) -> None:
     assert f.was is not None
     move(f.path, f.root / f.was)
     with transaction(conn):
-        conn.execute("UPDATE pipeline_files SET rel_path = ? WHERE id = ?", (f.was, f.id))
-        conn.execute("DELETE FROM selection_moves WHERE file_id = ?", (f.id,))
+        conn.execute(_MOVED, (f.was, f.id))
+        conn.execute(_MOVE_DROPPED, (f.id,))
     prune(f.path.parent, f.root / FOLDER)
 
 
@@ -215,11 +222,7 @@ def delete(
             out.to_trash += in_trash
             out.forever += not in_trash
             with transaction(conn):
-                conn.execute(
-                    "INSERT OR REPLACE INTO selection_deletions VALUES"
-                    " (?, (SELECT MAX(id) FROM pipeline_scans), ?, ?)",
-                    (frame_id, int(in_trash), now),
-                )
+                conn.execute(_DELETED, (frame_id, int(in_trash), now))
     _rewrite(conn)
     return out
 

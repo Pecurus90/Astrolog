@@ -1,7 +1,7 @@
 """A frame's preview as the page reads it (ADR 0051): from the rows the pipeline and rewrite
 wrote, never from the disk; the pictures come from their route."""
 
-import sqlite3
+from collections.abc import Mapping
 from enum import StrEnum
 from typing import Any
 
@@ -40,9 +40,9 @@ JOINS = (
 )
 
 
-def of(row: sqlite3.Row) -> dict[str, Any]:
+def of(row: Mapping[str, Any]) -> dict[str, Any]:
     """{state, reason, same}: `same` is ready only when the "same for all" picture is on the
-    curve rewrite chose for the frame's group."""
+    curve rewrite chose for the frame's group. A dict, not a sqlite3.Row: exact key names."""
     current = row["preview_version"] == frame_previews.VERSION
     outcome = row["preview_outcome"] if current else None
     if outcome == "written":

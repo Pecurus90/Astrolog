@@ -60,6 +60,16 @@ def _problem(text: str) -> Problem:
         ("PSFSignalWeight > 0", None),  # misura che il frame non ha
         ("FWHM / 0 > 1", None),  # divisione per zero: non vale
         ("Fondo > 1 o FWHM > 2", None),  # una misura che manca: la formula non tocca il frame
+        ("Fondo + 1 > 0", None),
+        ("-Fondo < 0", None),
+        ("FWHM - 1 < 2,5", True),  # 2
+        ("FWHM > 3", False),  # sul bordo: solo con l'uguale
+        ("FWHM < 3", False),
+        ("FWHM ≤ 3", True),
+        ("FWHM ≥ 3,5", False),
+        ("FWHM>=3", True),  # due segni attaccati al numero
+        ("FWHM > 2 and SNR < 100", False),
+        ("FWHM > 2 OR SNR < 100", True),
     ],
 )
 def test_the_formula_says_whether_the_frame_goes(text: str, expected: bool | None):
@@ -69,6 +79,20 @@ def test_the_formula_says_whether_the_frame_goes(text: str, expected: bool | Non
 def test_the_formula_names_the_frame_measures_it_uses():
     """Una misura del gruppo (`_mediana`) non e' una misura del frame che manca."""
     assert parse("FWHM / SNR > FWHM_mediana").uses == frozenset({Measure.FWHM, Measure.SNR})
+
+
+def test_a_group_measure_alone_is_no_frame_measure_used():
+    assert parse("SNR > FWHM_mediana").uses == frozenset({Measure.SNR})
+
+
+def test_the_formula_keeps_its_text_without_the_spaces_around():
+    assert parse("  FWHM > 2 ").text == "FWHM > 2"
+
+
+def test_the_error_reads_problem_and_word():
+    with pytest.raises(ExpressionError) as caught:
+        parse("xyz > 3")
+    assert str(caught.value) == "unknown_measure: xyz"
 
 
 def test_subframe_selector_names_are_the_same_measures():
@@ -130,6 +154,31 @@ def test_a_formula_nested_as_deep_as_allowed_still_reads():
         assert _value("(" * 40 + "FWHM" + ")" * 40 + " > 2") is True
     finally:
         sys.setrecursionlimit(limit)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "-" * 50 + "FWHM < 3",  # fifty signs: the limit itself
+        "FWHM > " + "-" * 50 + "3",  # the count starts again after a measure and a sign
+        "FWHM - " + "-" * 50 + "1 > 0",  # a minus after a measure takes away, it is no sign
+        "(FWHM) - " + "-" * 50 + "1 > 0",  # nor after a closed parenthesis
+        " + ".join(["(1)"] * 60) + " > 0",  # a closed parenthesis is no longer open
+    ],
+)
+def test_a_formula_at_the_depth_allowed_reads(text: str):
+    parse(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "-" * 51 + "FWHM < 3",
+        "(" * 25 + "FWHM + " + "-" * 26 + "1",  # open parentheses stay open past a measure
+    ],
+)
+def test_a_formula_one_past_the_depth_is_too_deep(text: str):
+    assert _problem(text) is Problem.TOO_DEEP
 
 
 def test_times_and_divide_close_a_word_without_spaces():
