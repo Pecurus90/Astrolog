@@ -115,7 +115,7 @@ export const TAB = {
   groups: [GRUPPO],
 }
 
-const MB = 52_000_000
+export const MB = 52_000_000
 
 export function vista(campi: Record<string, unknown> = {}) {
   return {
