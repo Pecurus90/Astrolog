@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from ..clock import now_iso
 from ..db import config
 from ..db.transaction import transaction
+from ..orbits import fetch
 from ..site_of import Site, home_site
 from ..solver import (
     NO_SOLVER,
@@ -26,7 +27,7 @@ from ..solver import (
 from ..spine import body_names, moon_calendar, object_candidates, theme
 from ..spine.group import GroupReason
 from ..weather import view
-from . import tonight_sky
+from . import orbits, tonight_sky
 from .deps import get_db
 from .models_site import (
     Missing,
@@ -158,6 +159,8 @@ def write_settings(
         raise HTTPException(status_code=422, detail={"code": "wrong_type"}) from err
     if config.MOON_KEYS & body.values.keys():
         sky_follows(request)  # the floor moves every night's dark without the Moon: behind
+    if body.values.get(fetch.SETTING) == 1:
+        orbits.wake(request.app.state)  # turned on: the first download without the hour's wait
     return _out(conn)
 
 

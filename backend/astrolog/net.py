@@ -3,10 +3,12 @@ the caller it means "unknown", never an error in the user's face."""
 
 import json
 import logging
+import shutil
 import urllib.error
 import urllib.request
 from collections.abc import Callable
 from enum import StrEnum
+from pathlib import Path
 from typing import Any
 
 log = logging.getLogger(__name__)
@@ -54,6 +56,16 @@ def fetch(url: str, *, timeout_s: float = TIMEOUT_S) -> Any:
         return json.loads(body)
     except ValueError:
         return body  # some services answer a bare number, not JSON
+
+
+def download(url: str, dest: Path, *, timeout_s: float = TIMEOUT_S) -> Path:
+    """To a file, in chunks: the MPC's 95 MB of orbits never pass through memory. The timeout is
+    per socket read, not for the whole file."""
+    # S310: https only, and the URLs are the callers' constants.
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
+    with urllib.request.urlopen(req, timeout=timeout_s) as r, dest.open("wb") as out:  # noqa: S310
+        shutil.copyfileobj(r, out)
+    return dest
 
 
 def ask_why(fetch_: Fetch, url: str) -> tuple[Any, Failure | None]:

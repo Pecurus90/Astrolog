@@ -611,6 +611,29 @@ CREATE TABLE weather_missing (
   PRIMARY KEY (site_id, night_date)
 ) STRICT;
 
+-- Le orbite di comete e asteroidi del Minor Planet Center (RILEVATO: le scarica `astrolog.orbits`
+-- se l'utente accende `orbits_auto`, passo 41.4, ADR 0026). La riga del MPC com'e': la legge
+-- `ephemeris.mpc`. Si accumula: una cometa uscita dal file del MPC resta, coi frame che la vedono.
+CREATE TABLE minor_bodies (
+  designation TEXT PRIMARY KEY,                    -- "12P", "C/2023 A3", "4": lo slug `minor:`
+  name        TEXT NOT NULL,                       -- "12P/Pons-Brooks", "(4) Vesta"
+  kind        TEXT NOT NULL CHECK (kind IN ('comet', 'asteroid')),
+  line        TEXT NOT NULL,
+  updated_at  TEXT NOT NULL
+) STRICT;
+
+-- L'ultimo scaricamento delle orbite, una riga sola: com'e' andato, e il prossimo previsto scritto
+-- da chi scarica (una lettura non calcola).
+CREATE TABLE minor_bodies_fetch (
+  id           INTEGER PRIMARY KEY CHECK (id = 1),
+  attempted_at TEXT NOT NULL,
+  status       TEXT NOT NULL CHECK (status IN ('ok', 'refused', 'limited', 'unreachable', 'bad_answer')),
+  succeeded_at TEXT,
+  comets       INTEGER NOT NULL DEFAULT 0,          -- righe in minor_bodies, dopo lo scaricamento
+  asteroids    INTEGER NOT NULL DEFAULT 0,
+  next_at      TEXT NOT NULL
+) STRICT;
+
 -- Il vento in quota tipico di un sito: i 101 percentili del vento a 700 hPa medio nelle ore di
 -- ogni notte dell'ultimo anno, quante notti li hanno fatti e le coordinate del posto che hanno
 -- misurato (`weather/climate.py`). Una riga per sito, rifatta una volta l'anno o se il sito si sposta.

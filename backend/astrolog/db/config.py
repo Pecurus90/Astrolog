@@ -68,6 +68,12 @@ KEYS: dict[str, Key] = {
         "la Luna conta da questa altezza: 0 e' quando sorge (ADR 0034); -5 la rete TESS, che"
         " sotto non la sente; 5 e 10 nessuna convenzione",
     ),
+    "orbits_auto": Key(
+        int,
+        0,
+        "le orbite di comete e asteroidi dal Minor Planet Center, riscaricate ogni mese: spente"
+        " di fabbrica, l'app scarica da sola solo cio' che l'utente accende (ADR 0003)",
+    ),
     "theme_mode": Key(str, "scuro", "il modo di partenza del foglio v58: scuro, per la notte"),
     "theme_accent": Key(str, "ambra", "l'accento di partenza del foglio v58 (AL.PREDEFINITO)"),
 }
@@ -88,6 +94,7 @@ class Preferences:
     moon_good_pct: int
     moon_limit_pct: int
     moon_above_deg: int
+    orbits_auto: int
     theme_mode: str
     theme_accent: str
 
@@ -109,6 +116,7 @@ CHOICES: dict[str, tuple[str, ...] | tuple[int, ...]] = {
     "language": LANGUAGES,
     "theme_mode": THEME_MODES,
     "theme_accent": THEME_ACCENTS,
+    "orbits_auto": (0, 1),  # off, on: a switch, stored as the integer the key's type reads
 }
 # A number outside its range would make every night good, or none. [T] percent
 RANGES = {"moon_good_pct": (0, 100), "moon_limit_pct": (0, 100)}

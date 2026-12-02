@@ -38,9 +38,18 @@ cache, `urllib`, niente `astroquery` (`docs/domini/catalogo.md`).
 - **Pianeti e Luna nel campo**: con le effemeridi gia' in casa (skyfield, DE421), se il centro di
   un corpo cade nel WCS all'ora del frame l'oggetto e' il corpo, salvo una sigla dell'header che
   il cielo conferma (Marco, 2/12/2026). Offline. Fatto nel passo 41.3 (`spina-identify.md`).
-- **Comete e asteroidi dal cielo e dalla data**: elementi orbitali del Minor Planet Center
-  (`CometEls.txt`, elenco dei numerati), scaricati a richiesta e poi offline, propagati da noi
-  senza dipendenze nuove (ADR 0019).
+- **Comete e asteroidi dal cielo e dalla data**: elementi orbitali del Minor Planet Center,
+  scaricati a richiesta e poi offline, propagati da noi senza dipendenze nuove (ADR 0019). Passo
+  41.4 (Marco, 2/12/2026), in tre commit: le orbite lette e propagate, lo scaricamento, e per
+  ultimo identify che le usa (finche' quello non c'e', nessun frame cambia oggetto). Un
+  interruttore `orbits_auto`, spento di fabbrica; acceso,
+  l'app scarica da sola e riscarica ogni mese. Tutte le comete (`AllCometEls.txt`: `CometEls.txt`
+  ha solo le correnti, e NEOWISE del 2020 non c'e'); degli asteroidi un estratto: quelli che
+  arrivano a magnitudine 12 all'opposizione (BAA) e Plutone, non l'elenco dei numerati (1,6
+  milioni). I NEO restano fuori: la loro luminosita' sta nell'incontro, non misurato. La copia
+  si accumula. Propagati **coi pianeti**, non a due corpi: a due corpi NEOWISE sbaglia di 205'
+  (`effemeridi.md`). Vince solo il corpo puntato al centro del campo, col nome completo del MPC
+  (`spina-identify.md`).
 - **Sesame (CDS)** per un OBJECT fuori catalogo e senza cielo: propone le coordinate in Da
   confermare. A richiesta, in cache, fuori dalla spina.
 - **Montature** (Marco, 24/10/2026; supera "un vocabolario di montature per ogni software"):

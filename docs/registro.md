@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 448; senza fonte: 0.
-Fonti: C norma: 225; U usanza: 6; D metodo: 37; M misura: 24; P decisione: 47; T tecnico: 111.
+Valori: 454; senza fonte: 0.
+Fonti: C norma: 228; U usanza: 7; D metodo: 37; M misura: 24; P decisione: 48; T tecnico: 112.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -92,6 +92,13 @@ Fonti: C norma: 225; U usanza: 6; D metodo: 37; M misura: 24; P decisione: 47; T
 | _Values | `Annotated[list[str] \| None, Query(max_length=120)]` | T |
 | night_list(limit=) | `Query(20, ge=1, le=500)` | P docs/domini/notti.md |
 | night_list(q=) | `Query(None, max_length=200)` | T |
+
+### api/orbits.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| TICK_S | `3600.0` | T |
+| refresh_orbits@router.post | `router.post("/orbits/refresh", response_model=OrbitsOut, status_cod...` | C RFC 9110 15.3.3: 202 Accepted, the work runs after the answer |
 
 ### api/pipeline.py
 
@@ -329,6 +336,15 @@ Fonti: C norma: 225; U usanza: 6; D metodo: 37; M misura: 24; P decisione: 47; T
 | DIFFRACTION_FWHM_PER_LAMBDA_D | `1.029` | C en.wikipedia.org/wiki/Airy_disk: "full width at half maximum ... 1.029" |
 | V_BAND_NM | `551.0` | C en.wikipedia.org/wiki/Photometric_system: V 551 nm |
 | PIXEL_FWHM_PER_PIXEL | `2 * math.sqrt(2 * math.log(2)) / math.sqrt(12)` | P ADR 0039 |
+
+### orbits/fetch.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| EVERY_DAYS | `30` | P ADR 0026 |
+| BRIGHT_AT_OPPOSITION | `12.0` | U BAA Computing Section, asteroid charts |
+| DEFAULT_G | `0.15` | C Bowell et al. 1989: G when none was measured |
+| NEAR_EARTH_Q_AU | `1.3` | C CNEOS: a near-Earth object has perihelion under 1.3 au |
 
 ### pipeline/airmass.py
 

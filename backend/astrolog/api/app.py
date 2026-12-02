@@ -49,6 +49,7 @@ from . import (
     night_measures,
     nights,
     objects,
+    orbits,
     page,
     pipeline,
     previews,
@@ -250,10 +251,18 @@ def _lifespan(
                 name="astrolog-weather",
                 daemon=True,
             ).start()
+            # the other round that goes out: with the weather's, never in the suite
+            threading.Thread(
+                target=orbits.scheduler,
+                args=(app.state, stop_event),
+                name="astrolog-orbits",
+                daemon=True,
+            ).start()
         try:
             yield
         finally:
             stop_event.set()
+            app.state.orbits_wake.set()  # its hour's wait ends with the app
             # a job outliving the app writes to a closed state: stopped at its next item, awaited;
             # the schedule first, or it starts the next folder
             app.state.board.stop()
@@ -304,6 +313,8 @@ def create_app(  # noqa: PLR0913
     app.state.last_scan = None  # (folder_id, run_id) of the last scan started
     app.state.gesture = None  # that gesture (its first receipt's id): its outcome, its receipts
     app.state.backup_offer = backup.offered_on_start(db_path)
+    app.state.orbits_wake = threading.Event()  # the switch turned on: no wait for the hour
+    app.state.orbits_forced = threading.Event()  # "download now", without the month
 
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=[*LOCAL_HOSTS, *(h for h in hosts if h)]
@@ -362,7 +373,8 @@ def create_app(  # noqa: PLR0913
         )
 
     for routes in (archive, backup, camera_bias, gear, gear_write, measures, night_measures, nights,
-                   objects, folders, previews, scan, scan_history, selection, selection_preview,
+                   objects, orbits, folders, previews, scan, scan_history, selection,
+                   selection_preview,
                    selection_starts,
                    services, search, pipeline, review, sites, settings, tonight, weather,
                    year):  # fmt: skip

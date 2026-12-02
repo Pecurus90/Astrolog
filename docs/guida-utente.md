@@ -1005,7 +1005,13 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
   Intel non sono supportati.**
 - **Sul NAS la scansione puo' partire da sola a intervalli**, se chi avvia l'app imposta
   `ASTROLOG_SCAN_EVERY_MIN`. Per il resto partono da soli solo i giri del meteo -- la previsione,
-  lo storico delle notti riprese e il solito del sito: la scansione si chiede col pulsante.
+  lo storico delle notti riprese e il solito del sito -- e, se li accendi tu, quello delle orbite
+  di comete e asteroidi: la scansione si chiede col pulsante.
+- **Le orbite di comete e asteroidi non hanno ancora il loro interruttore a schermo.** Accese,
+  l'app scarica dal **Minor Planet Center** tutte le comete e gli asteroidi piu' luminosi (circa
+  95 MB da scaricare, pochi MB tenuti), poi lo rifa' da sola ogni mese; spente, non scarica
+  niente. Il pulsante in *Impostazioni* arriva col suo disegno; per ora si accendono solo
+  dall'API (`orbits_auto`).
 - **ASTAP va installato a parte**, col suo catalogo: l'app ti dice se li trova e ti lascia
   indicare dove sta il programma -- al primo avvio e in Impostazioni -- ma non scarica ne' installa
   niente per te. In futuro viaggera' dentro l'app.

@@ -651,6 +651,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orbits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Orbits
+         * @description The state of the local copy of the orbits, as the last round wrote it. Always 200.
+         */
+        get: operations["read_orbits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orbits/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Orbits
+         * @description Asks the round to download now, without waiting for the month: 202, the download runs
+         *     behind (95 MB). 409 `orbits_off` while `orbits_auto` is off: the app downloads only what
+         *     the user turned on.
+         */
+        post: operations["refresh_orbits"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folders/path-info": {
         parameters: {
             query?: never;
@@ -5462,6 +5504,49 @@ export interface components {
              */
             bias_adu: number;
         };
+        /** OrbitsOut */
+        OrbitsOut: {
+            /**
+             * Enabled
+             * @description `orbits_auto` is on: the app downloads by itself.
+             */
+            enabled: boolean;
+            /**
+             * Status
+             * @description How the last download went: ok, refused, limited, unreachable, bad_answer; None if there was none.
+             */
+            status: string | null;
+            /**
+             * Attempted At
+             * @description The last try, UTC with the Z.
+             */
+            attempted_at: string | null;
+            /**
+             * Succeeded At
+             * @description The last download that went through.
+             */
+            succeeded_at: string | null;
+            /**
+             * Next At
+             * @description When the round downloads again, if the switch stays on: a month after a success, a day after a failure.
+             */
+            next_at: string | null;
+            /**
+             * Comets
+             * @description Comets in the local copy.
+             */
+            comets: number;
+            /**
+             * Asteroids
+             * @description Asteroids in the local copy (Pluto among them).
+             */
+            asteroids: number;
+            /**
+             * Source
+             * @description Who the orbits come from, for the credit.
+             */
+            source: string;
+        };
         /**
          * Origin
          * @description Which layer a row comes from: the page says "cambiata per questo gruppo" for `group`.
@@ -9263,6 +9348,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_orbits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrbitsOut"];
+                };
+            };
+        };
+    };
+    refresh_orbits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrbitsOut"];
                 };
             };
         };

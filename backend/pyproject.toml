@@ -160,13 +160,13 @@ include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "L'app e' a strati: api -> spine -> (fits, vocab, db, catalog)"
 type = "layers"
-# `weather` sta accanto alla spina e i due non si conoscono: il meteo si scrive fuori dalla
+# `weather` e `orbits` stanno accanto alla spina e non si conoscono: scaricano fuori dalla
 # lettura dei file. `ephemeris` sta sul fondo insieme agli altri puri: lo chiamano l'api, la spina
 # e il meteo, e lui non chiama nessuno di loro. `site_of` (a quale sito va un posto) sta sotto la
 # spina e sopra il fondo: legge i siti con `place`, che porta `db.row`.
 layers = [
   "astrolog.api",
-  "astrolog.spine | astrolog.weather",
+  "astrolog.spine | astrolog.weather | astrolog.orbits",
   "astrolog.site_of",
   "astrolog.fits | astrolog.vocab | astrolog.db | astrolog.catalog | astrolog.ephemeris",
 ]

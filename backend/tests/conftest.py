@@ -27,6 +27,7 @@ from astrolog.api.app import create_app
 from astrolog.catalog import bundle, load
 from astrolog.db.connect import connect, create_database
 from astrolog.db.transaction import transaction
+from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline import roots
 from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
 from astrolog.spine import folder_move
@@ -43,7 +44,12 @@ iers.conf.auto_max_age = None
 
 # I moduli che scaricano, ognuno col suo `_fetch` che le prove sostituiscono. Che l'elenco sia
 # completo lo tiene `test_place.test_every_module_that_downloads_is_fenced`, dai sorgenti.
-SCARICANO = (place, climate, forecast, history, meteoblue, sky)
+SCARICANO = (place, climate, forecast, history, meteoblue, sky, orbits_fetch)
+
+
+def porta_di(modulo) -> str:
+    """Da dove esce un modulo: `_fetch` per una risposta, `_download` per un file (le orbite)."""
+    return "_download" if hasattr(modulo, "_download") else "_fetch"
 
 
 @pytest.fixture(autouse=True)
@@ -109,7 +115,7 @@ def dentro_il_recinto(monkeypatch, tmp_path):
         raise SuiteInRete(f"la suite ha chiamato la rete: {url}")
 
     for modulo in SCARICANO:
-        monkeypatch.setattr(modulo, "_fetch", niente_scaricamento)
+        monkeypatch.setattr(modulo, porta_di(modulo), niente_scaricamento)
     # Il freno di una ricerca al secondo non rallenta la suite: chi lo prova lo rimette.
     monkeypatch.setattr(place, "SEARCH_MIN_INTERVAL_S", 0)
     monkeypatch.setattr(place, "_last_search", 0.0)
@@ -250,7 +256,7 @@ def rete_giu(monkeypatch):
         raise TimeoutError("rete assente")
 
     for modulo in SCARICANO:
-        monkeypatch.setattr(modulo, "_fetch", down)
+        monkeypatch.setattr(modulo, porta_di(modulo), down)
 
 
 @pytest.fixture

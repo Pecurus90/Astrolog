@@ -13,6 +13,14 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
 
 ## Da dare
 
+- [da dare] Orbite di comete e asteroidi, passo 41.4, 2/12: in *Impostazioni* (dove stanno i
+  servizi) un interruttore «Orbite di comete e asteroidi», spento di fabbrica (`orbits_auto`).
+  Acceso, l'app scarica dal Minor Planet Center (credito obbligatorio a schermo) e riscarica da
+  sola ogni mese. Stati da disegnare, da `GET /api/v1/orbits`: mai scaricate; ultimo
+  scaricamento riuscito con data, quante comete e quanti asteroidi; ultimo fallito (rete giu',
+  servizio che rifiuta, file illeggibile) con la data del prossimo tentativo; «Scarica ora»
+  (`POST /api/v1/orbits/refresh`, solo da acceso). Il peso: 95 MB da scaricare, pochi MB tenuti.
+
 - [da dare] Selezione dei frame, passo 40.1 C4, 1/12: (a) il gruppo d'oggetto porta anche offset e
   binning (ADR 0050): linguette «L · offset 30», «L · bin 2» quando un filtro ne ha due, e la riga
   del resoconto uguale; (b) i testi nuovi dei file scelti da Marco 1/12 («c'e' gia' un file con lo

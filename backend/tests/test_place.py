@@ -33,6 +33,10 @@ def test_a_download_the_app_would_swallow_still_fails_the_test():
         net.ask_why(net.fetch, "https://203.0.113.1/v1/forecast")
 
 
+# Le due porte verso fuori: una risposta (`net.fetch`) o un file (`net.download`, le orbite).
+PORTE = r"^_fetch = net\.fetch$|^_download = net\.download$"
+
+
 @pytest.mark.sorgente
 def test_every_module_that_downloads_is_fenced():
     """Il recinto conosce i moduli che scaricano per nome (`conftest.SCARICANO`): l'elenco si
@@ -41,7 +45,7 @@ def test_every_module_that_downloads_is_fenced():
     dai_sorgenti = {
         ".".join(p.relative_to(radice.parent).with_suffix("").parts)
         for p in radice.rglob("*.py")
-        if re.search(r"^_fetch = net\.fetch$", p.read_text(encoding="utf-8"), re.MULTILINE)
+        if re.search(PORTE, p.read_text(encoding="utf-8"), re.MULTILINE)
     }
     assert dai_sorgenti == {m.__name__ for m in SCARICANO}
 
