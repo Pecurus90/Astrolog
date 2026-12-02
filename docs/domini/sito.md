@@ -203,7 +203,9 @@ problema solo mandano a cercare due cose.
 predefinito **porta con se' i frame senza coordinate che l'app aveva dato alla casa vecchia**: le
 loro notti si rifanno, e quelli con le coordinate della casa vecchia ci tornano, perche' le
 coordinate dicono dove eri. Le notti dichiarate, e quelle che l'app ha dato a un altro sito, nessuno
-le tocca
+le tocca, nemmeno i frame senza coordinate che dentro ci sono per il sito della loro notte
+(`domini/notti.md`, passo 41.2); per la stessa regola, un frame senza coordinate in una notte che ha
+frame con le coordinate della casa vecchia resta con loro
 (`test_moving_home_leaves_the_nights_of_the_other_sites_alone`). Ogni cambio del fuso di casa --
 anche la prima casa, e anche casa tolta -- riscrive la notte che i frame senza coordinate portano da
 quando sono entrati, e le risposte sui frame senza nome che la portano nella chiave (`spine/home_nights.py`,

@@ -18,6 +18,24 @@ _DROP_EMPTY_NIGHTS = (
     " AND id NOT IN (SELECT night_id FROM sessions)"
     " AND id NOT IN (SELECT night_id FROM frames WHERE night_id IS NOT NULL)"
 )
+_NO_PLACE = "(f.site_lat IS NULL OR f.site_lon IS NULL)"
+_PLACED = "f.site_lat IS NOT NULL AND f.site_lon IS NOT NULL"
+_LENDING = f"""
+SELECT n.site_id, n.night_date FROM nights n WHERE n.night_date BETWEEN ? AND ?
+AND EXISTS (SELECT 1 FROM frames f WHERE f.night_id = n.id AND {_PLACED})
+"""  # noqa: S608 - constant fragments
+# Earlier frames without a place, one day around the nights this round's placed frames touched;
+# only the waits a lent site can end, or a whole round of `waiting` would be counted again.
+_NEAR_LENDERS = f"""
+WITH touched AS (SELECT DISTINCT n.night_date FROM frames f JOIN nights n ON n.id = f.night_id
+                 WHERE f.id IN {{listed}} AND {_PLACED})
+SELECT f.id FROM frames f JOIN frame_stages s ON s.frame_id = f.id AND s.stage = 'group'
+WHERE {_NO_PLACE} AND f.id NOT IN {{listed}}
+AND (s.status = 'done' OR (s.status = 'skipped' AND s.reason IN (?, ?)))
+AND EXISTS (SELECT 1 FROM touched t WHERE f.local_night IS NULL
+            OR abs(julianday(t.night_date) - julianday(f.local_night)) <= 1)
+ORDER BY f.id
+"""  # noqa: S608 - constant fragments, `listed` a placeholder
 
 
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
@@ -28,6 +46,31 @@ def night(conn: sqlite3.Connection, site_id: int, night_date: str) -> sqlite3.Ro
     return conn.execute(
         "SELECT id, cut_tz FROM nights WHERE site_id = ? AND night_date = ?", (site_id, night_date)
     ).fetchone()
+
+
+def lending_nights(conn: sqlite3.Connection, first: str, last: str) -> list[sqlite3.Row]:
+    """Nights between two dates with at least one frame that says where it was shot."""
+    return conn.execute(_LENDING, (first, last)).fetchall()
+
+
+def placed_first(conn: sqlite3.Connection, frame_ids: list[int]) -> list[int]:
+    """Frames that say where first: their nights exist when the others look for one."""
+    with idlist.holding(conn, frame_ids) as listed:
+        no_place = {
+            r[0]
+            for r in conn.execute(
+                f"SELECT f.id FROM frames f WHERE f.id IN {listed} AND {_NO_PLACE}"  # noqa: S608
+            )
+        }
+    return [i for i in frame_ids if i not in no_place] + [i for i in frame_ids if i in no_place]
+
+
+def near_lenders(
+    conn: sqlite3.Connection, frame_ids: Collection[int], waits: tuple[str, str]
+) -> list[int]:
+    """Ids of `_NEAR_LENDERS`; one without a readable date is always among them, it has no day."""
+    with idlist.holding(conn, frame_ids) as listed:
+        return [r[0] for r in conn.execute(_NEAR_LENDERS.format(listed=listed), waits)]
 
 
 def create_night(

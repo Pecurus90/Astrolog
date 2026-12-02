@@ -2,7 +2,8 @@
 
 **Stato:** accettata, 20/10/2026 (Marco, dal check di salute). Costruiti il centro WCS come
 indizio (`pipeline/sky.py`, `pipeline/solve.py`) e il nome del file (passo 41.1,
-`pipeline/file_name.py`); il resto in `docs/piano.json` (41.2-41.5). Le effemeridi in casa sono
+`pipeline/file_name.py`) e il sito dalla notte (passo 41.2, `spine/group.py:_lent`); il resto in
+`docs/piano.json` (41.3-41.5). Le effemeridi in casa sono
 skyfield con DE421 (`ephemeris/bodies.py`), non astropy, che resta solo nei test.
 Superato in parte da ADR 0033: XISF si ignorano (ADR 0031); Voyager e SGP fuori finche' Marco non li
 aggiunge con un file vero (ADR 0029). Montature: regola rifatta da Marco il 24/10/2026 (sotto).

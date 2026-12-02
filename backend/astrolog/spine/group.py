@@ -1,6 +1,7 @@
 """The `group` stage: frames into nights (`clock.night_date`, site's zone) and sessions (object x
-night x rig). Where a frame was shot is asked, never guessed: nobody notices a misplaced night."""
+night x rig). Where is read or asked, never guessed; a frame silent on it takes its night's site."""
 
+import datetime as dt
 import logging
 import sqlite3
 from collections.abc import Iterator
@@ -71,17 +72,39 @@ def group_frames(conn: sqlite3.Connection) -> Iterator[Event]:
         # would leave grouped frames, no longer ready, that nobody would place.
         mosaic.place(conn, frame_ids)
         # read once per run: nobody writes sites during a run
-        site, all_sites = known_sites(conn)
+        known = known_sites(conn)
+        frame_ids = store.placed_first(conn, frame_ids)
         total = len(frame_ids)
         for frame_id in frame_ids:
             # one that meanwhile is no longer ready is skipped (`stages.ready`)
             if ready(conn, StageName.GROUP, frame_id=frame_id):
-                work = partial(_one_frame, conn, frame_id, (site, all_sites), counts)
+                work = partial(_one_frame, conn, frame_id, known, counts)
                 frame_safely(conn, StageName.GROUP, frame_id, work, counts, errors)
             seen += 1
             yield {"current": seen, "total": total, **counts}
+        _lend_to_earlier(conn, frame_ids, known, counts, errors)
         counts["swept"] = _sweep(conn)
     yield receipt("ok", None, counts, errors, total=seen)
+
+
+def _lend_to_earlier(
+    conn: sqlite3.Connection,
+    frame_ids: list[int],
+    known: Sites,
+    counts: dict[str, int],
+    errors: list[FrameError],
+) -> None:
+    """Earlier frames without a place near this round's nights: a site lent, or taken back. Detached
+    first, or one now waiting keeps its old night; counted apart, the receipt counts this round."""
+    waits = (GroupReason.NO_ACTIVE_SITE, GroupReason.SITE_NO_TIMEZONE)
+    again = store.near_lenders(conn, frame_ids, waits)
+    store.detach(conn, again)
+    apart: dict[str, int] = dict.fromkeys(COUNTS, 0)
+    for frame_id in again:
+        work = partial(_one_frame, conn, frame_id, known, apart)
+        frame_safely(conn, StageName.GROUP, frame_id, work, apart, errors)
+    for key in ("nights", "sessions", "errors"):
+        counts[key] += apart[key]
 
 
 def _sweep(conn: sqlite3.Connection) -> int:
@@ -123,6 +146,10 @@ def _where(conn: sqlite3.Connection, frame: sqlite3.Row, known: Sites) -> _Place
         said = undated.answer_of_frame(conn, frame["id"])  # the evening, already local
         if said is None:
             return GroupReason.NO_DATE
+    if frame["site_lat"] is None or frame["site_lon"] is None:
+        lent = _lent(conn, frame, said, known[1])
+        if lent is not None:
+            return lent
     found = site_at(conn, frame["site_lat"], frame["site_lon"], known)
     if not isinstance(found, tuple):
         return GroupReason(found)  # the same codes
@@ -131,6 +158,27 @@ def _where(conn: sqlite3.Connection, frame: sqlite3.Row, known: Sites) -> _Place
             _Placed(found[0], said, found[1]) if found[0].timezone else GroupReason.SITE_NO_TIMEZONE
         )
     return _with_timezone(found[0], frame, answered=found[1])
+
+
+def _lent(
+    conn: sqlite3.Connection, frame: sqlite3.Row, said: str | None, all_sites: list[Site]
+) -> _Placed | None:
+    """The site of the frames of its night that say where, if they name one (ADR 0026); each
+    night is tried in its own site's zone. None: home, as for any frame without a place."""
+    utc = said or night_date(frame["date_obs"])
+    if utc is None:
+        return None
+    day = dt.date.fromisoformat(utc)
+    by_id = {s.id: s for s in all_sites}
+    found: dict[int, _Placed] = {}
+    first, last = (day - dt.timedelta(days=1)).isoformat(), (day + dt.timedelta(days=1)).isoformat()
+    for r in store.lending_nights(conn, first, last):
+        site = by_id.get(r["site_id"])
+        if site is None or not site.timezone:
+            continue
+        if (said or night_date(frame["date_obs"], site.timezone)) == r["night_date"]:
+            found[site.id] = _Placed(site, r["night_date"], declared=False)
+    return next(iter(found.values())) if len(found) == 1 else None
 
 
 def _with_timezone(site: Site, frame: sqlite3.Row, *, answered: bool) -> _Placed | GroupReason:

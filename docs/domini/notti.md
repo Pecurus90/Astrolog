@@ -31,6 +31,7 @@ Le prove del backend stanno in `backend/tests/test_api_nights.py` e nei file acc
 | Vedo con che filtri ho ripreso quella notte, e quanto ho dato a ciascuno | `test_a_night_says_which_filters_and_how_long_each_one_ran`, `test_a_night_or_an_object_lists_its_filters_in_the_one_order` (`backend/tests/test_filter_order.py`); *una notte dice i filtri, nell'ordine dei filtri* |
 | In fondo vedo quante notti, oggetti, frame e ore ho in tutto, e quanti frame senza durata | `test_the_page_opens_with_what_the_whole_archive_holds`; *in fondo c'e' tutto l'archivio* |
 | Due siti nella stessa data restano due notti, non una | `test_two_sites_on_the_same_date_stay_two_nights` |
+| Un frame che non dice dove (ASIAIR) va dove sono andati gli altri frame di quella notte, non a casa; se erano in due posti, a casa | `test_a_frame_without_coordinates_joins_the_site_of_its_night`, `test_frames_with_coordinates_arriving_later_take_it_from_home`, `test_two_sites_in_the_same_night_leave_it_at_home`, `test_without_a_home_the_night_still_gives_its_site` (`backend/tests/test_group_night_site.py`) |
 | Le copie calibrate che tengo accanto agli originali non mi raddoppiano le ore | `test_a_rewritten_copy_is_not_another_hour_of_the_night` |
 | Un frame che non dice quanto e' durato non diventa zero ore: me lo dice a parte | `test_a_pose_without_a_time_is_not_zero_hours_of_the_night`; *una notte di cui nessun frame dice la durata non scrive zero ore* |
 | I frame **fuori da ogni notte** non spariscono: in fondo, per motivo, e ognuno mi porta **dove si risponde** | `test_the_page_counts_the_poses_still_waiting_for_an_answer`, `test_a_frame_without_a_date_is_answered_in_review`; *ogni voce fuori da ogni notte porta a Da confermare* |
@@ -75,6 +76,14 @@ calendario un giorno con due notti ha due segni.
 **Il sito dice da dove viene** (DECISIONI v65, 5.4; Marco, 7/11/2026): «dalle coordinate nei
 frame» se almeno un frame le porta, «il sito predefinito, dalle Impostazioni» se nessuno le porta,
 «dalla tua risposta in Da confermare» se il sito l'hai scelto tu. Lo manda l'API.
+
+**Un frame senza coordinate prende il sito della sua notte** (ADR 0026, passo 41.2;
+`spine/group.py:_lent`): se i frame con coordinate di quella notte dicono **un sito solo**, va li';
+se ne dicono due, o nessuno, va alla casa come prima, e senza casa aspetta. Ogni notte si prova nel
+fuso del suo sito. Un frame con coordinate arrivato dopo sposta i senza della sua notte nello stesso
+giro, e un secondo sito li rimanda a casa. La provenienza resta «dalle coordinate nei frame»: la
+notte ne ha almeno uno (Marco, 2/12/2026, nessun testo nuovo). Il nome della notte nella scansione
+(`local_night`, gruppi senza nome) resta nel fuso di casa (`domini/spina-scan.md`).
 
 **Le ore si contano in una casa sola** (`spine/counts.py`): gli stessi numeri escono dallo
 **stesso** frammento SQL dell'Archivio, allargato dall'oggetto alla notte e all'archivio intero.
