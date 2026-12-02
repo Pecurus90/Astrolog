@@ -291,6 +291,7 @@ const METODI: Partial<Record<NonNullable<Scheda["method"]>, Chiave>> = {
   coord_review: "review.objects.method.sky",
   exact_name: "review.objects.method.name",
   historic_name: "review.objects.method.historic",
+  file_name: "review.objects.method.fileName",
 }
 const FIDUCIE: Partial<Record<NonNullable<Scheda["confidence"]>, Chiave>> = {
   low: "review.objects.confidence.low",
@@ -301,16 +302,16 @@ const FIDUCIE: Partial<Record<NonNullable<Scheda["confidence"]>, Chiave>> = {
 /** Le prove di una scheda: perche' l'app dubita di un nome, o cosa si sa dei frame senza nome. */
 function proveDi(scheda: Scheda): Prova[] {
   const gruppo = scheda.group
-  const campo: Prova[] =
-    scheda.candidates.length === 0
-      ? [
-          {
-            nome: t("review.proof.inField"),
-            righe: [t(scheda.searched ? "review.objects.notFound" : "review.objects.notSearched")],
-            tenue: true,
-          },
-        ]
-      : []
+  // la proposta dal nome del file non e' il cielo: "nessun oggetto trovato" resta vero
+  const campo: Prova[] = scheda.candidates.every((c) => c.source !== "sky")
+    ? [
+        {
+          nome: t("review.proof.inField"),
+          righe: [t(scheda.searched ? "review.objects.notFound" : "review.objects.notSearched")],
+          tenue: true,
+        },
+      ]
+    : []
   if (!gruppo) {
     const metodo = scheda.method ? METODI[scheda.method] : undefined
     const fiducia = scheda.confidence ? FIDUCIE[scheda.confidence] : undefined
@@ -434,11 +435,13 @@ function RigaOggetti({
                 etichetta(c),
                 () => manda(c.slug, scritto),
                 t(
-                  c.in_frame === null
-                    ? "review.objects.frame.unknown"
-                    : c.in_frame
-                      ? "review.objects.frame.in"
-                      : "review.objects.frame.out",
+                  c.source === "file_name"
+                    ? "review.objects.frame.fileName"
+                    : c.in_frame === null
+                      ? "review.objects.frame.unknown"
+                      : c.in_frame
+                        ? "review.objects.frame.in"
+                        : "review.objects.frame.out",
                 ),
               ),
             ),

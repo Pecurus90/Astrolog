@@ -5,7 +5,7 @@ import json
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Literal
+from typing import Final, Literal
 
 from ..catalog import NamedEntry
 from ..clock import NIGHT_SQL, local_iso
@@ -17,6 +17,9 @@ from . import frame_folder as folder
 from . import object_answer
 from .object_answer import Answer, TargetKind
 from .stages import SKY_TRIED, WAITING_SQL, StageName, invalidate
+
+# The head of a group card's key on Da confermare: the page and the candidates' writer share it.
+FRAMES_KEY: Final = "frames:"
 
 _OF_FRAME = f"""
 SELECT f.unnamed_key, {NIGHT_SQL} AS night, f.instrument_raw, f.telescope_raw, f.ra_hint_deg,

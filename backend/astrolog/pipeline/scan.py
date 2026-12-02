@@ -239,7 +239,8 @@ def _read(path: Path, size: int, traced: set[type[Exception]]) -> Read:
         got = scan_file(path, size)
         if isinstance(got, Skipped):
             return Read(got)
-        return Read(got, read_card(got.program, got.values), read_conditions(got.values))
+        card = read_card(got.program, got.values, path.name)
+        return Read(got, card, read_conditions(got.values))
     except Exception as err:  # any fault of one file, by contract
         if type(err) not in traced:
             traced.add(type(err))

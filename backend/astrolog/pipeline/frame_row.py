@@ -42,9 +42,9 @@ LEFT_OUT = (
 COLUMNS = (
     "image_type", "date_obs", "exposure_s", "gain", "offset", "ccd_temp_c",
     "naxis1", "naxis2", "binning", "pixel_size_um", "bayer_pattern", "focal_mm_raw",
-    "filter_raw", "object_raw", "telescope_raw", "instrument_raw", "filter_wheel_raw",
-    "focuser_raw", "guide_camera_raw", "software_raw", "ra_hint_deg", "dec_hint_deg",
-    "site_lat", "site_lon", "rewrite_mark",
+    "filter_raw", "object_raw", "file_object", "telescope_raw", "instrument_raw",
+    "filter_wheel_raw", "focuser_raw", "guide_camera_raw", "software_raw", "ra_hint_deg",
+    "dec_hint_deg", "site_lat", "site_lon", "rewrite_mark",
 )  # fmt: skip
 _NIGHT = ("local_night", "local_tz", "night_instant")
 # want the vocabulary: NULL until normalize judges them (spine/header_asks.fill)
@@ -112,6 +112,7 @@ def values_of(card: sqlite3.Row) -> dict[str, Any]:
         "focal_mm_raw": card["focal_mm"],
         "filter_raw": card["filter"],
         "object_raw": _text(header.get("OBJECT")),  # raw: N.I.N.A.'s placeholder is the stage's
+        "file_object": card["file_object"],
         "telescope_raw": _text(header.get("TELESCOP")),  # ASIAIR's mount too: normalize knows
         "instrument_raw": card["camera"],
         "filter_wheel_raw": card["filter_wheel"],

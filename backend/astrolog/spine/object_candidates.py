@@ -1,15 +1,22 @@
-"""Sky candidates for the cards that ask, written by whoever changes their inputs: doubtful objects,
-and frames put out as "not an object", to click back. A sure object has nothing to click."""
+"""Candidates for asking cards, written by whoever changes their inputs: the sky's (doubtful
+objects, frames put out), the file name's for an unnamed group (ADR 0026)."""
 
 import sqlite3
 from typing import Any
 
 from ..db.replace_table import replace_rows
-from . import identify
+from . import identify, unnamed
 from . import objects as obj
 from .identify_decide import DOUBT
 
-_COLUMNS = ("object_key", "rank", "slug", "name", "common_name", "in_frame")
+_COLUMNS = ("object_key", "rank", "slug", "name", "common_name", "in_frame", "source")
+_SKY, _FILE_NAME = "sky", "file_name"
+# Every counted frame's file name, NULL included: one name for all or no proposal, since the
+# answer covers the whole group. Wider than `by_group` (copies and set-aside out only): stricter.
+_FILE_NAMES_OF_GROUP = (
+    "SELECT DISTINCT file_object FROM frames"
+    " WHERE unnamed_key = ? AND copy_of IS NULL AND set_aside IS NULL LIMIT 2"
+)
 
 # One measured sky per key: its frames look at the same patch.
 _OUT_SKIES = """
@@ -33,5 +40,21 @@ def write(conn: sqlite3.Connection) -> None:
     rows: list[tuple[Any, ...]] = []
     for key, sky in skies.items():
         for rank, c in enumerate(identify.candidates(conn, sky)):
-            rows.append((key, rank, c.slug, c.name, c.common_name, c.in_frame))
+            rows.append((key, rank, c.slug, c.name, c.common_name, c.in_frame, _SKY))
+    rows.extend(_file_name_proposals(conn))
     replace_rows(conn, "object_candidates", _COLUMNS, rows)
+
+
+def _file_name_proposals(conn: sqlite3.Connection) -> list[tuple[Any, ...]]:
+    """A catalog entry only, read like a header name (learned rules too): a free name is written
+    by hand, it is no click."""
+    rows: list[tuple[Any, ...]] = []
+    for group in unnamed.by_group(conn):
+        names = [r[0] for r in conn.execute(_FILE_NAMES_OF_GROUP, (group.key,))]
+        if len(names) != 1 or names[0] is None:
+            continue
+        entry = identify.catalog_entry_of_name(conn, names[0])
+        if entry is not None:
+            key = unnamed.FRAMES_KEY + group.key
+            rows.append((key, 0, entry.slug, entry.name, entry.common_name, None, _FILE_NAME))
+    return rows

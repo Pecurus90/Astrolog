@@ -224,7 +224,7 @@ leggendo la prosa di un motivo non e' un test.
 
 | il nome dice | il cielo dice | esito | metodo / fiducia | `branch` |
 |---|---|---|---|---|
-| una cometa o un asteroide | **non si consulta** | **aggancia a un oggetto fuori catalogo che porta quel nome** | `exact_name` / `high` | `moving` |
+| una cometa o un asteroide | **non si consulta** | **aggancia a un oggetto fuori catalogo che porta quel nome** | `exact_name` / `high`; `file_name` / `high` se il nome viene dal nome del file | `moving` |
 | una sigla | fra i candidati c'e' quella sigla, in cima o no | **aggancia a lei** | `coord_confirmed` / `certain` | `name_and_sky_agree` |
 | una sigla | solo altre cose: quella sigla nel campo non c'e' | **Da confermare**, col nome agganciato come ipotesi e cosa c'e' invece a quelle coordinate | `coord_review` / `low` | `sky_disagrees` |
 | niente, o un nome libero | una cosa sola e sicura | **aggancia** | `coord_confirmed` / `certain` | `sky_only` |
@@ -233,6 +233,18 @@ leggendo la prosa di un motivo non e' un test.
 | un nome storico (`NGC 224` per M 31) | niente cielo | **aggancia dal nome** | `historic_name` / `high` | `name_only` |
 | un nome libero | niente cielo | **aggancia a un oggetto fuori catalogo che porta quel nome**, e va in Da confermare | `exact_name` / `low` | `free_name_only` |
 | niente | niente cielo, o un cielo senza candidati | nessun oggetto: lo stadio si chiude `skipped` col codice `no_name_no_sky`, e Da confermare lo chiede **per gruppo** (notte, camera, telescopio, puntamento); se l'utente ha detto che non e' un oggetto, `skipped` col codice `not_an_object` | -- | `nothing` |
+
+**Il nome del file** (ADR 0026, passo 41.1; `frames.file_object`, letto dalla scansione in
+[`spina-scan.md`](spina-scan.md)) e' un indizio, e conta solo dove l'header non dice nessun nome.
+Si tiene in due casi: una designazione mobile (`Light_12P_...`: riga `moving`, metodo
+`file_name`), o una voce del catalogo che il cielo vede fra i suoi candidati (riga
+`name_and_sky_agree`). Altrimenti e' come assente: col cielo decide il cielo, in silenzio; senza
+cielo il frame va fra i senza nome, e la scheda del gruppo **propone** quella voce
+(`object_candidates.source = 'file_name'`, a schermo "dal nome del file"; Marco 2/12/2026), solo
+se tutti i frame che il gruppo conta dicono lo stesso nome e il catalogo lo conosce. Le regole
+imparate traducono il nome per la proposta, non agganciano mai. Non entra in `object_names`, e
+nessuna regola si impara da lui, tranne per una cometa o un asteroide fuori catalogo: li' il nome
+del file e' il solo nome dell'oggetto (`12P`), scritto con `origin = 'raw'`.
 
 Prima di tutte le righe: un frame che l'utente ha detto **"non e' un oggetto"** -- dal suo gruppo
 (solo se il cielo non ha candidati) o dalla scheda di cio' che era stato trovato -- chiude `skipped` col codice `not_an_object`, e

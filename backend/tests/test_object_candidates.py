@@ -84,8 +84,8 @@ def test_calibration_answered_takes_the_candidates_of_that_sky_away(conn):
     frame_id = _frame(conn, radice, "dark/a.fits", sky="done")
     conn.execute("UPDATE frames SET object_id = ? WHERE id = ?", (oggetto, frame_id))
     conn.execute(
-        "INSERT INTO object_candidates(object_key, rank, slug, name)"
-        " VALUES('m-45', 0, 'm-31', 'M 31')"
+        "INSERT INTO object_candidates(object_key, rank, slug, name, source)"
+        " VALUES('m-45', 0, 'm-31', 'M 31', 'sky')"
     )
     typeless.declare(conn, "D:/Astro/dark", TypeAnswer.CALIBRATION)
     typeless_folders.write(conn)  # come a fine stadio: risolta dal cielo, chiede solo se risposta

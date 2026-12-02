@@ -299,6 +299,8 @@ CREATE TABLE frames (
   focal_mm_raw   REAL,
   filter_raw     TEXT,                             -- com'era scritto nell'header
   object_raw     TEXT,
+  -- l'oggetto del nome del file (pipeline_cards.file_object): propone, il cielo conferma
+  file_object    TEXT,
   telescope_raw  TEXT,
   instrument_raw TEXT,
   -- Gli altri strumenti che l'header nomina, com'erano scritti. A differenza della montatura,
@@ -551,7 +553,8 @@ CREATE TABLE objects (
   id                  INTEGER PRIMARY KEY AUTOINCREMENT,
   catalog_slug        TEXT,                        -- la voce di catalogo agganciata, se c'e'
   identity_method     TEXT CHECK (identity_method IN ('coord_confirmed', 'coord_review',
-                                                      'exact_name', 'historic_name', 'user')),
+                                                      'exact_name', 'historic_name', 'file_name',
+                                                      'user')),
   identity_confidence TEXT CHECK (identity_confidence IN ('certain', 'high', 'low', 'user')),
   identified_at       TEXT,
   created_at          TEXT NOT NULL
@@ -829,6 +832,8 @@ CREATE TABLE object_candidates (
   name        TEXT NOT NULL,
   common_name TEXT,
   in_frame    INTEGER CHECK (in_frame IN (0, 1)),
+  -- chi lo propone: il cielo, o il nome dei file di un gruppo senza nome (ADR 0026)
+  source      TEXT NOT NULL CHECK (source IN ('sky', 'file_name')),
   PRIMARY KEY (object_key, rank)
 ) STRICT;
 
@@ -1225,6 +1230,8 @@ CREATE TABLE pipeline_cards (
   pointing_source  TEXT CHECK (pointing_source IN ('solve', 'mount', 'target')),
   -- oggetto come scritto, indizio; NULL: non scritto o segnaposto di N.I.N.A.
   object_name TEXT CHECK (object_name <> ''),
+  -- oggetto dal nome del file nella forma ASIAIR (ADR 0026): indizio a parte, mai in object_name
+  file_object TEXT CHECK (file_object <> ''),
   -- sito come scritto, Est positivo; 0/0 profilo di fabbrica N.I.N.A.: mai salvato
   site_lat_deg REAL CHECK (site_lat_deg BETWEEN -90 AND 90),
   site_lon_deg REAL CHECK (site_lon_deg >= -180 AND site_lon_deg < 180),

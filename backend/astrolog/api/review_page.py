@@ -31,7 +31,7 @@ from .models_review_groups import (
 
 # The head of a card's key says which kind of group it is: one answer, two writers.
 OBJECT_KEY: Final = "object:"
-FRAMES_KEY: Final = "frames:"
+FRAMES_KEY: Final = unnamed.FRAMES_KEY
 
 
 def filter_choices(conn: sqlite3.Connection) -> list[FilterCandidate]:
@@ -121,7 +121,8 @@ def asks(card: ObjectCard) -> bool:
 def objects(conn: sqlite3.Connection) -> tuple[list[ObjectCard], list[ObjectCard]]:
     """`(open, settled)`: open asks, has something to click or an answer; questions first, so the
     work shows. Settled: found objects the app knows, with nothing to click."""
-    out = _found_cards(conn) + _group_cards(conn)
+    candidates = _candidates(conn)
+    out = _found_cards(conn, candidates) + _group_cards(conn, candidates)
     out.sort(key=lambda c: (not asks(c), c.confidence != DOUBT, -c.frames, c.name or c.key))
     open_cards: list[ObjectCard] = []
     settled: list[ObjectCard] = []
@@ -130,12 +131,13 @@ def objects(conn: sqlite3.Connection) -> tuple[list[ObjectCard], list[ObjectCard
     return open_cards, settled
 
 
-def _found_cards(conn: sqlite3.Connection) -> list[ObjectCard]:
+def _found_cards(
+    conn: sqlite3.Connection, candidates: dict[str, list[ObjectCandidate]]
+) -> list[ObjectCard]:
     """The archive's objects, joined by their key with the frames put out under it; then the keys
     whose frames are all out, which have no object row any more."""
     put_out = object_answer.out_of_archive(conn)
     linked_out = object_answer.linked_out(conn)
-    candidates = _sky_candidates(conn)
     common = _common_names(conn)
     proofs = frame_proofs.of_objects(conn)
     waiting = frame_proofs.waiting_for_sky(conn)
@@ -188,8 +190,10 @@ def _found_cards(conn: sqlite3.Connection) -> list[ObjectCard]:
     return out
 
 
-def _group_cards(conn: sqlite3.Connection) -> list[ObjectCard]:
-    """Frames with no name and no sky: the sky has nothing to click there."""
+def _group_cards(
+    conn: sqlite3.Connection, candidates: dict[str, list[ObjectCandidate]]
+) -> list[ObjectCard]:
+    """Frames with no name and no sky: the sky has nothing to click there, the file name may."""
     return [
         ObjectCard(
             key=FRAMES_KEY + g.key,
@@ -205,7 +209,7 @@ def _group_cards(conn: sqlite3.Connection) -> list[ObjectCard]:
             frames=g.frames,
             integration_s=g.integration_s,
             untimed=g.untimed,
-            candidates=[],
+            candidates=candidates.get(FRAMES_KEY + g.key, []),
             answer=None if g.answer is None else ObjectAnswer(**asdict(g.answer)),
         )
         for g in unnamed.by_group(conn)
@@ -283,11 +287,11 @@ def _common_names(conn: sqlite3.Connection) -> dict[str, str]:
     }
 
 
-def _sky_candidates(conn: sqlite3.Connection) -> dict[str, list[ObjectCandidate]]:
+def _candidates(conn: sqlite3.Connection) -> dict[str, list[ObjectCandidate]]:
     """What one clicks to answer, and for "the sky says something else" the answer to why."""
     out: dict[str, list[ObjectCandidate]] = {}
     for r in conn.execute(
-        "SELECT object_key, slug, name, common_name, in_frame FROM object_candidates"
+        "SELECT object_key, slug, name, common_name, in_frame, source FROM object_candidates"
         " ORDER BY object_key, rank"
     ):
         out.setdefault(r["object_key"], []).append(
@@ -296,6 +300,7 @@ def _sky_candidates(conn: sqlite3.Connection) -> dict[str, list[ObjectCandidate]
                 name=r["name"],
                 common_name=r["common_name"],
                 in_frame=None if r["in_frame"] is None else bool(r["in_frame"]),
+                source=r["source"],
             )
         )
     return out

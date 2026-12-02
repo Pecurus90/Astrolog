@@ -854,7 +854,8 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
   stato: *senza risposta*, *da applicare*, *salvata*. Chiusa, la riga dice in breve cosa hai gia'
   dato e cosa resta da indicare.
 - **Frame senza tipo.** Alcuni programmi non scrivono nel file se e' un Light o un file
-  di calibrazione. Lo capisce l'app guardando il cielo: se riesce a riconoscere dove punta e' un
+  di calibrazione. Se il nome del file e' quello che scrive ASIAIR (*Light_M101_600.0s_Bin1_...*,
+  *Dark_300.0s_Bin1_...*), il tipo lo dice il nome. Altrimenti lo capisce l'app guardando il cielo: se riesce a riconoscere dove punta e' un
   Light, se non trova stelle e' una calibrazione (bias, flat e dark con pochi pixel caldi non ne hanno; e
   nemmeno un Light tutto coperto dalle nuvole, che cosi' non conta nelle ore). Un dark con molti
   pixel caldi puo' sembrarle un cielo: quello te lo chiede. Te lo chiede in tutti gli altri
@@ -934,7 +935,11 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
   dice l'ora del primo e dell'ultimo frame (*dalle 21:10 alle 03:40*), nell'ora del posto; contano
   solo i frame che dicono quando sono stati ripresi, e un gruppo dove nessuno lo dice non mostra
   ore. Ogni notte
-  e' una domanda a parte. Scrivi l'oggetto oppure spunta *non e' un oggetto*, per un frame di prova o una
+  e' una domanda a parte. Se i file del gruppo hanno nel nome l'oggetto, come quelli di ASIAIR
+  (*Light_M101_...*), e tutti dicono lo stesso, la domanda te lo propone fra le risposte con la
+  nota *dal nome del file*: il cielo non l'ha confermato, ma e' quello che avevi scritto quando hai
+  ripreso. Quando invece il cielo riconosce il campo, il nome del file conta solo se il cielo lo
+  vede: altrimenti vince il cielo. Scrivi l'oggetto oppure spunta *non e' un oggetto*, per un frame di prova o una
   messa a fuoco: la risposta vale anche per i frame che arriveranno nello stesso gruppo. La
   risposta resta scritta sui frame: se cambi casa o il suo fuso e un frame passa a un'altra notte,
   la porta con se'; se in un gruppo finiscono frame con due risposte diverse, la domanda torna

@@ -5187,6 +5187,12 @@ export interface components {
              * @description None when the sky carries no sides or rotation: it was called a circle.
              */
             in_frame: boolean | null;
+            /**
+             * Source
+             * @description Who proposes it: the sky, or the file name of an unnamed group (ADR 0026), which on screen reads "dal nome del file".
+             * @enum {string}
+             */
+            source: "sky" | "file_name";
         };
         /**
          * ObjectCard
@@ -5212,7 +5218,7 @@ export interface components {
              */
             common_name: string | null;
             /** Method */
-            method: ("coord_confirmed" | "coord_review" | "exact_name" | "historic_name" | "user") | null;
+            method: ("coord_confirmed" | "coord_review" | "exact_name" | "historic_name" | "file_name" | "user") | null;
             /** Confidence */
             confidence: ("certain" | "high" | "low" | "user") | null;
             /**

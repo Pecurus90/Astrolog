@@ -28,10 +28,10 @@ def test_a_file_that_breaks_the_reading_is_named_and_the_scan_goes_on(conn, tmp_
             raise KeyError("una card che nessuno si aspettava (mock)")
         return vero_header(path, fh, size)
 
-    def scheda_imprevista(program, values):
+    def scheda_imprevista(program, values, file_name=None):
         if values.get("OBJECT") == "M 1":
             raise TypeError("un valore che nessuno si aspettava (mock)")
-        return vera_scheda(program, values)
+        return vera_scheda(program, values, file_name)
 
     monkeypatch.setattr(scanner, "_extract", header_imprevisto)
     monkeypatch.setattr(pipeline_scan, "read_card", scheda_imprevista)

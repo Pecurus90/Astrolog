@@ -972,3 +972,14 @@ Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725
 - **Valore lasciando il campo**: si salva quando si esce dal campo (la tavola a ogni tasto).
 - **Il tondo ↗ accanto a «Frame per frame»** c'e' solo nella finestra della notte (come la tavola,
   `T.notte`) e porta la Selezione su quella notte.
+
+## Da confermare -- La proposta dal nome del file (passo 41.1, 2/12)
+
+- **Frame senza nome.** La tavola non ha voci da cliccare su questa scheda. Nell'app, se tutti i file
+  del gruppo dicono nel nome lo stesso oggetto del catalogo (forma ASIAIR), la scheda lo propone
+  come prima voce, con la nota «dal nome del file» (Marco 2/12). «Oggetti nel campo» resta
+  «Nessun oggetto trovato», perche' la proposta non viene dal cielo.
+- **Metodo.** C'e' una voce nuova: «metodo: nome del file» (Marco 2/12). La porta un oggetto mobile
+  letto dal nome del file (`Light_12P_...`). Oggi non si vede: il metodo compare solo nelle schede
+  in dubbio, e quell'oggetto ha fiducia alta. Si vedra' dove gli oggetti identificati mostreranno il
+  metodo.

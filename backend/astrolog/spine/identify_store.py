@@ -8,7 +8,7 @@ from ..db.inserted import inserted_id
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
 _FRAME = (
-    "SELECT f.id, f.object_raw, s.fingerprint, f.found_key FROM frames f"
+    "SELECT f.id, f.object_raw, f.file_object, s.fingerprint, f.found_key FROM frames f"
     " JOIN pipeline_frames s ON s.id = f.id WHERE f.id = ?"
 )
 

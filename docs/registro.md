@@ -1097,7 +1097,7 @@ Fonti: C norma: 217; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 47; T
 | 0023 | Planner e Progetti: inquadratura, mosaico, setup di prova, filtri, modifiche | accettata, 18/10/2026 (Marco). ADR 0033: nel piano della notte il meteo e' una striscia (ADR 0013). Superata la riga "Planetario e solare: nessun progetto" (Marco, 19/10/2026: si salvano in Progetti senza ore). I progetti nascono solo nel Planner (Marco, 24/10/2026). La spec sta in `docs/domini/planner.md` (24/10/2026). |  |
 | 0024 | Statistiche: i confronti nel tempo | accettata, 20/10/2026 (Marco); superata in parte da ADR 0034 (qualita' della notte -> Trasparenza, seeing fuori, niente punti ripartiti). Nessun codice; la pagina e' ancora in lavorazione con Marco (24/10/2026). |  |
 | 0025 | Uno studio per ruoli: la pagina si collauda contro la tavola prima di Marco | accettata, 20/10/2026 (Marco, dal check di salute). Allarga ADR 0015: ricette, un giro |  |
-| 0026 | La pipeline usa cio' che ha gia': nome del file, posizione nell'header, effemeridi, notte | accettata, 20/10/2026 (Marco, dal check di salute). Costruito solo il centro WCS come |  |
+| 0026 | La pipeline usa cio' che ha gia': nome del file, posizione nell'header, effemeridi, notte | accettata, 20/10/2026 (Marco, dal check di salute). Costruiti il centro WCS come |  |
 | 0027 | Ogni cosa una casa e un tetto: piano, idee, Issue; niente coda | accettata, 20/10/2026 (Marco). Proposta completa e fonti: |  |
 | 0028 | Le ricette, gli audit e GitHub | accettata, 20/10/2026 (Marco). Proposta completa e fonti: |  |
 | 0029 | Due programmi verificati e una convenzione: N.I.N.A., ASIAIR, SBIG | accettata, 22/10/2026 (Marco). Supera "Software supportati: quattro" di CLAUDE.md. |  |

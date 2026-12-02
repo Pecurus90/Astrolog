@@ -16,6 +16,7 @@ from ..events import Event, receipt
 from ..pipeline import low_objects
 from ..selection import rewrite as selection_rewrite
 from ..vocab.header_value import normalize_header_value
+from ..vocab.moving import is_moving_designation
 from ..vocab.object_label import clean_object_name
 from . import archive_criteria, gear_usage, object_answer, object_candidates, previews, unnamed
 from . import declarations as decl
@@ -36,6 +37,7 @@ COUNTS = ("linked", "new_objects", "review", "waiting", "name_taken", "swept", "
 CANDIDATES_LIMIT = 6  # [P docs/domini/spina-identify.md]
 # module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
 _OBJECT_RAW, _FINGERPRINT, _FOUND_KEY = "object_raw", "fingerprint", "found_key"
+_FILE_OBJECT = "file_object"
 # and a log line's text and keys, read by nobody
 _NO_SLUG, _TO = "identify: la parola dell'utente punta a uno slug che non c'e'", "a"
 
@@ -120,13 +122,20 @@ def _one_frame(conn: sqlite3.Connection, frame_id: int, counts: dict[str, int]) 
     fov = geometry.frame_radius_deg(sky) if sky else None
     # `raw` stays the header's spelling; the name that DECIDES is the ruled one.
     named, hit, ruled = _named_by_rule(conn, raw, with_sky=bool(cands))
+    from_file = None if raw else _file_name_kept(conn, frame[_FILE_OBJECT], cands)
+    if from_file:
+        named, hit = from_file
     # No name and no candidates: fall back to the frame's group.
     group_said = (
-        None if raw or cands else unnamed.named_by_group(conn, unnamed.assign(conn, frame_id))
+        None
+        if raw or from_file or cands
+        else unnamed.named_by_group(conn, unnamed.assign(conn, frame_id))
     )
     if group_said and group_said != TargetKind.NONE:
         (named, hit), ruled = group_said, True
     decision = rule.decide(raw_name=named, hit=hit, cands=cands, fov_radius_deg=fov)
+    if from_file and decision.branch == Branch.MOVING:
+        decision = replace(decision, method=IdentityMethod.FILE_NAME)
     if ruled:
         # A rule is the user's word where the sky cannot contradict it: locked.
         decision = _users(decision)
@@ -175,6 +184,26 @@ def _named_by_rule(
         named, entry = object_answer.catalog_target(conn, target) or (target, None)
         return named, entry, True
     return raw, lookup.by_designation(conn, raw), False
+
+
+def catalog_entry_of_name(conn: sqlite3.Connection, name: str) -> NamedEntry | None:
+    """The entry a name points to as a header name without sky would: learned rules first."""
+    return _named_by_rule(conn, clean_object_name(name), with_sky=False)[1]
+
+
+def _file_name_kept(
+    conn: sqlite3.Connection, written: str | None, cands: list[Candidate]
+) -> tuple[str, NamedEntry | None] | None:
+    """The file name's target, kept only where it cannot mislead (ADR 0026): a moving designation,
+    or an entry the sky also sees. Else the sky decides, or the unnamed group proposes it."""
+    name = clean_object_name(written)
+    if not name:
+        return None
+    if is_moving_designation(name):
+        return name, None
+    entry = lookup.by_designation(conn, name)
+    seen = entry is not None and any(c.slug == entry.slug for c in cands)
+    return (name, entry) if seen else None
 
 
 def _as_the_user_said(conn: sqlite3.Connection, decision: Decision, named: str | None) -> Decision:

@@ -48,7 +48,7 @@ const DUBBIO = schedaOggetto({
   slug: "ngc-7000",
   confidence: "low",
   frames: 64,
-  candidates: [{ slug: "ic-5070", name: "IC 5070", common_name: null, in_frame: true }],
+  candidates: [{ slug: "ic-5070", name: "IC 5070", common_name: null, in_frame: true, source: "sky" }],
 })
 
 const PAGINA = daConfermare({ to_confirm: 1, objects: [DUBBIO], settled_objects: TOTALE })

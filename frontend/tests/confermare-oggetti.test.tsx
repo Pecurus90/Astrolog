@@ -41,9 +41,9 @@ const DUBBIO = schedaOggetto({
   integration_s: 19080,
   untimed: 3,
   candidates: [
-    { slug: "ngc-7000", name: "NGC 7000", common_name: "Nebulosa Nord America", in_frame: true },
-    { slug: "ic-5070", name: "IC 5070", common_name: "Nebulosa Pellicano", in_frame: false },
-    { slug: "ic-5068", name: "IC 5068", common_name: null, in_frame: null },
+    { slug: "ngc-7000", name: "NGC 7000", common_name: "Nebulosa Nord America", in_frame: true, source: "sky" },
+    { slug: "ic-5070", name: "IC 5070", common_name: "Nebulosa Pellicano", in_frame: false, source: "sky" },
+    { slug: "ic-5068", name: "IC 5068", common_name: null, in_frame: null, source: "sky" },
   ],
 })
 
@@ -158,6 +158,28 @@ describe("Da confermare -- gli oggetti", () => {
     ])
     // senza voci dal campo restano due modi
     expect(voci(scheda)).toEqual(["Altro nome", "Non \u00e8 un oggetto / frame di prova o di messa a fuoco: esclusi dalle ore"])
+  })
+
+  it("il nome dei file propone l'oggetto, che il cielo non ha visto, e lo si sceglie con un clic", async () => {
+    const proposta = { slug: "m-42", name: "M 42", common_name: "Nebulosa di Orione", in_frame: null, source: "file_name" as const }
+    aperta({ ...PAGINA, objects: [DUBBIO, { ...SENZA_NOME, candidates: [proposta] }] })
+    const scheda = riga(await vaiASezione(/^oggetti$/i), "Frame senza nome")
+    expect(voci(scheda)).toEqual([
+      "M 42 · Nebulosa di Orione / dal nome del file",
+      "Altro nome",
+      "Non è un oggetto / frame di prova o di messa a fuoco: esclusi dalle ore",
+    ])
+    // la proposta non e' il cielo: il plate solving resta senza oggetti
+    expect(prove(scheda)[0]).toBe("Oggetti nel campo=Nessun oggetto trovato: il plate solving non riconosce il campo")
+    fireEvent.click(scelta(scheda, /^M 42/))
+    expect(await mandati()).toEqual([{ key: "frames:abc", slug: "m-42", not_an_object: false }])
+  })
+
+  it("un oggetto preso dal nome del file lo dice nel metodo", async () => {
+    const cometa = { ...DUBBIO, method: "file_name" as const, confidence: "high" as const }
+    aperta({ ...PAGINA, objects: [cometa, SENZA_NOME] })
+    const scheda = riga(await vaiASezione(/^oggetti$/i), "NGC 7000")
+    expect(prove(scheda)).toContain("Perché l'app dubita=metodo: nome del file | fiducia alta")
   })
 
   it("frame senza nome che non dicono la notte, il puntamento o le ore lo dicono", async () => {

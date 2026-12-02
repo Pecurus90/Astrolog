@@ -34,15 +34,22 @@ def posa(
     hash_: str = "h",
     quando: str | None = None,
     campo: tuple[float, float] = (1.5, 1.0),
+    dal_file: str | None = None,
 ) -> int:
     """Un frame pronto per lo stadio: il nome che l'header portava, e il cielo se il solver
     l'ha risolto. Con `quando` (`DATE-OBS` in UTC) il frame arriva anche a `group`, che senza
     data la lascia fuori: serve ai test della spazzata, che si gioca fra i due stadi.
 
     `campo` e' quanto e' larga la foto in gradi: piu' e' larga, piu' candidati porta: serve ai
-    test che si giocano su quanti ne arrivano alla decisione."""
+    test che si giocano su quanti ne arrivano alla decisione. `dal_file`: l'oggetto che il nome
+    del file dice (ADR 0026)."""
     frame_id = insert_frame(
-        conn, f"{hash_}{obj}{cielo}", created_at="now", object_raw=obj, date_obs=quando
+        conn,
+        f"{hash_}{obj}{cielo}{dal_file}",
+        created_at="now",
+        object_raw=obj,
+        file_object=dal_file,
+        date_obs=quando,
     )
     mark_pending(conn, frame_id)
     # il cielo prima: una soluzione scritta rimanda normalize in coda (schema `asks_type_sky_in`)

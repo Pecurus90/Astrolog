@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 
+from . import file_name as file_names
 from .sky import PointingSource, pointing
 from .values import (
     Program,
@@ -56,9 +57,15 @@ def _word(value: Value | None) -> str | None:
     return value.strip().casefold() if isinstance(value, str) else None
 
 
-def frame_type(program: Program, values: dict[str, Value]) -> FrameType:
-    """N.I.N.A. writes SNAPSHOT as LIGHT (CFitsioFITS.cs): known by its default name only."""
-    kind = _WRITTEN.get(_word(values.get("IMAGETYP")) or "", FrameType.UNKNOWN)
+def frame_type(
+    program: Program, values: dict[str, Value], *, file_name: str | None = None
+) -> FrameType:
+    """N.I.N.A. writes SNAPSHOT as LIGHT (CFitsioFITS.cs): known by its default name only. The
+    file name speaks only where IMAGETYP says no known word (ADR 0026)."""
+    kind = _WRITTEN.get(_word(values.get("IMAGETYP")) or "")
+    if kind is None:
+        from_name = file_names.kind(file_name) if file_name else None
+        return _WRITTEN[from_name] if from_name else FrameType.UNKNOWN
     if kind is not FrameType.LIGHT:
         return kind
     name = _word(values.get("OBJECT"))
@@ -208,6 +215,7 @@ class Card:
     pointing_dec_deg: float | None
     pointing_source: PointingSource | None
     object_name: str | None  # hint: sky and catalogue confirm
+    file_object: str | None  # the file name's target, never mixed into object_name (ADR 0026)
     site_lat_deg: float | None
     site_lon_deg: float | None
     clock_offset_min: int | None
@@ -264,13 +272,13 @@ def read_conditions(values: dict[str, Value]) -> Conditions | None:
     return None if all(getattr(conditions, f) is None for f in conditions.__slots__) else conditions
 
 
-def read_card(program: Program, values: dict[str, Value]) -> Card:
+def read_card(program: Program, values: dict[str, Value], file_name: str | None = None) -> Card:
     width, height = frame_size(values)
     start = start_utc(values)
     ra, dec, source = pointing(program, values, start) or (None, None, None)
     lat, lon = site(values) or (None, None)
     return Card(
-        frame_type=frame_type(program, values),
+        frame_type=frame_type(program, values, file_name=file_name),
         start_utc=start,
         exposure_s=exposure_s(values),
         camera=camera(values),
@@ -292,6 +300,7 @@ def read_card(program: Program, values: dict[str, Value]) -> Card:
         pointing_dec_deg=dec,
         pointing_source=source,
         object_name=object_name(program, values),
+        file_object=file_names.target(file_name) if file_name else None,
         site_lat_deg=lat,
         site_lon_deg=lon,
         clock_offset_min=clock_offset_min(values),

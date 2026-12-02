@@ -39,7 +39,9 @@ CardField = Literal[
 ]  # fmt: skip
 # A test keeps these glued to `spine.identify_decide`, which is in turn guarded against the schema
 # CHECK.
-IdentityMethod = Literal["coord_confirmed", "coord_review", "exact_name", "historic_name", "user"]
+IdentityMethod = Literal[
+    "coord_confirmed", "coord_review", "exact_name", "historic_name", "file_name", "user"
+]
 IdentityConfidence = Literal["certain", "high", "low", "user"]
 
 
@@ -108,6 +110,10 @@ class ObjectCandidate(BaseModel):
     common_name: str | None
     in_frame: bool | None = Field(
         description="None when the sky carries no sides or rotation: it was called a circle."
+    )
+    source: Literal["sky", "file_name"] = Field(
+        description="Who proposes it: the sky, or the file name of an unnamed group (ADR 0026), "
+        'which on screen reads "dal nome del file".'
     )
 
 

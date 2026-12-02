@@ -11,7 +11,7 @@ from identify_bench import M31, corri, posa
 
 
 def _schede(conn):
-    return {c.key: c for c in review_page._found_cards(conn)}
+    return {c.key: c for c in review_page._found_cards(conn, review_page._candidates(conn))}
 
 
 def _tempo(conn, frame_id, secondi):

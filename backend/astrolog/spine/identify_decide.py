@@ -17,6 +17,7 @@ class IdentityMethod(StrEnum):
     COORD_REVIEW = "coord_review"
     EXACT_NAME = "exact_name"
     HISTORIC_NAME = "historic_name"
+    FILE_NAME = "file_name"  # a moving designation in the file name (ADR 0026)
     USER = "user"
 
 

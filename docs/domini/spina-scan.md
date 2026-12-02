@@ -219,7 +219,16 @@ frame sommati ma li elenca**: un `HISTORY` che nomina i file sorgente (`SOURCE1`
 si dichiaravano `LIGHT` proprio cosi'. `CALSTAT` e `CALIBRAT` **non** sono spie di stack:
 dicono "calibrato", non "sommato", e a chi tiene i frame calibrati accanto agli originali
 farebbero sparire l'archivio intero. Fanno un altro mestiere -- il **marchio di riscrittura**,
-in [`spina-normalize.md`](spina-normalize.md) -- che non fa sparire niente. Un file senza `IMAGETYP` e'
+in [`spina-normalize.md`](spina-normalize.md) -- che non fa sparire niente. **Il nome del file
+nella forma ASIAIR intera** (`Light_M101_600.0s_Bin1_...`, `Dark_300.0s_Bin1_...`; ADR 0026, passo
+41.1, `pipeline/file_name.py`) da' il tipo a chi l'header non lo dice: solo quando `IMAGETYP` manca
+o non e' una parola nota, mai contro l'header, e mai a un header che si contraddice (IMAGETYP e
+OBJECT in disaccordo restano `unknown`). Il prefisso da solo non basta: `Dark_Nebula_LDN1234.fit`
+e' un oggetto. Dal nome di un light si legge anche l'oggetto, in `pipeline_cards.file_object`,
+separato da `object_name`: e' un indizio per `identify` (in [`spina-identify.md`](spina-identify.md)).
+La scheda e' del file: un file rinominato e seguito come spostamento tiene la sua scheda di prima.
+Nessuna regola sui nomi di N.I.N.A.: lo schema lo sceglie l'utente, e OBJECT lo scrive sempre.
+Un file senza tipo ne' dall'header ne' dal nome e'
 `unknown` ed entra (alcuni software non lo scrivono), e che file e' **lo dice il cielo** (Marco,
 23/9/2026: *"se il cielo si risolve e' una foto, altrimenti calibrazione; si chiede solo quando il
 cielo non sa dirlo"*). Va al solver come gli altri: risolto e' una foto; "poche stelle" e' una
