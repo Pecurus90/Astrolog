@@ -72,8 +72,7 @@ def _one_side(  # noqa: PLR0913
     r, v = r0, v0
     for k in range(last + 1):
         for i in side[node_of == k]:
-            dt = wanted_jd[i] - (epoch_jd + h * k)
-            yield int(i), *kepler.propagate(r, v, np.full(len(r), dt))
+            yield int(i), *kepler.hop(r, v, float(wanted_jd[i] - (epoch_jd + h * k)))
         if k == last:
             break
         p0, pm, p1 = planets[2 * k], planets[2 * k + 1], planets[2 * k + 2]

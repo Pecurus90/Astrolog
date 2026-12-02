@@ -1010,8 +1010,13 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
 - **Le orbite di comete e asteroidi non hanno ancora il loro interruttore a schermo.** Accese,
   l'app scarica dal **Minor Planet Center** tutte le comete e gli asteroidi piu' luminosi (circa
   95 MB da scaricare, pochi MB tenuti), poi lo rifa' da sola ogni mese; spente, non scarica
-  niente. Il pulsante in *Impostazioni* arriva col suo disegno; per ora si accendono solo
-  dall'API (`orbits_auto`).
+  niente. Con le orbite, una cometa o un asteroide **al centro** di una foto risolta diventa il
+  suo oggetto, col nome completo del Minor Planet Center (*12P/Pons-Brooks*, *(4) Vesta*), e
+  il metodo e' *plate solving ed effemeridi*; un asteroide che passa vicino a una galassia non
+  le ruba il nome, e se la galassia e' anche lei nel campo l'app te lo chiede in *Da
+  confermare*. Una cometa scritta nel nome del file (*12P*) va allo stesso oggetto. Il pulsante
+  in *Impostazioni* arriva col suo disegno; per ora si accendono solo dall'API
+  (`orbits_auto`). Gli asteroidi che passano vicino alla Terra non ci sono ancora.
 - **ASTAP va installato a parte**, col suo catalogo: l'app ti dice se li trova e ti lascia
   indicare dove sta il programma -- al primo avvio e in Impostazioni -- ma non scarica ne' installa
   niente per te. In futuro viaggera' dentro l'app.

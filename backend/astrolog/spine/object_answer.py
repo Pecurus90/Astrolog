@@ -11,9 +11,8 @@ from typing import NamedTuple
 from ..catalog import CatalogEntry, NamedEntry, lookup
 from ..catalog.load import loaded_version
 from ..clock import now_iso
-from ..vocab.bodies import is_body_slug
 from ..vocab.object_label import clean_object_name
-from . import objects, previews
+from . import body_names, objects, previews
 from .declarations import (
     FRAME_OBJECT,
     EntityType,
@@ -261,7 +260,7 @@ def resolved(
 def refuse_unknown_slug(conn: sqlite3.Connection, slug: str | None) -> None:
     """Before writing: otherwise the answer points at nothing, and only the stage notices, much
     later, in a log nobody reads."""
-    if slug and not is_body_slug(slug) and lookup.by_slug(conn, slug) is None:
+    if slug and body_names.builtin_name(conn, slug) is None and lookup.by_slug(conn, slug) is None:
         raise UnknownTargetError(slug)
 
 

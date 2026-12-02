@@ -5,7 +5,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from .. import units
 from ..ephemeris.in_field import NEEDS_SITE, BodySeen
+from ..ephemeris.minor import MinorSeen
+from ..ephemeris.mpc import Kind
 from . import identify_geometry as geometry
 
 
@@ -28,6 +31,48 @@ def in_the_field(
         return None
     nearest = min(inside, key=lambda b: _off_centre(wcs, b))
     return InField(nearest.body, sure=site_said or nearest.body not in NEEDS_SITE)
+
+
+# A comet or asteroid is the frame's subject only near its centre ([P ADR 0026]): the
+# cone is a quarter of the short side, so a passing asteroid does not take the galaxy.
+POINTED_SIDE_FRACTION = 0.25  # [T] the inner half of the short side, across
+# On a wide lens a quarter is degrees, and a comet of magnitude 18 sits in that much sky. [T]
+POINTED_CAP_DEG = 0.25
+# What a frame aims at, at its instant: brighter than the BAA's lists, per kind. Without a
+# magnitude (an MPC comet with no H) nothing says it was visible: not a target.
+FAINTEST_TARGET = {
+    Kind.ASTEROID: 12.0,  # [T] the limit of orbits.fetch, at the instant instead of opposition
+    # [U BAA Comet Section, Comet Prospects for 2024: "comets brighter than magnitude 14"]
+    Kind.COMET: 14.0,
+}
+
+
+@dataclass(frozen=True, slots=True)
+class MinorPointed:
+    designation: str
+    off_deg: float  # from the field's centre: a catalog object nearer it wins
+
+
+def pointed_radius_deg(wcs: dict[str, Any]) -> float | None:
+    width, height = wcs.get("width_deg"), wcs.get("height_deg")
+    if not width or not height:
+        return None
+    return min(min(width, height) * POINTED_SIDE_FRACTION, POINTED_CAP_DEG)
+
+
+def minor_pointed(wcs: dict[str, Any], seen: Sequence[MinorSeen]) -> MinorPointed | None:
+    """The comet or bright asteroid nearest the centre, inside the pointed cone."""
+    radius = pointed_radius_deg(wcs)
+    if radius is None:
+        return None
+    near = [
+        MinorPointed(m.designation, units.angular_separation_deg(
+            wcs["ra_deg"], wcs["dec_deg"], m.ra_deg, m.dec_deg))
+        for m in seen
+        if m.magnitude is not None and m.magnitude <= FAINTEST_TARGET[m.kind]
+    ]  # fmt: skip
+    inside = [p for p in near if p.off_deg <= radius]
+    return min(inside, key=lambda p: p.off_deg) if inside else None
 
 
 def _off_centre(wcs: dict[str, Any], body: BodySeen) -> float:

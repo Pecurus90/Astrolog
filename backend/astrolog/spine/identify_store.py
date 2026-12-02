@@ -5,6 +5,7 @@ from typing import Any
 
 from ..db import idlist
 from ..db.inserted import inserted_id
+from ..ephemeris import mpc
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
 _FRAME = (
@@ -43,6 +44,21 @@ def sky_moments(conn: sqlite3.Connection, frame_ids: list[int]) -> list[dict[str
         return []
     with idlist.holding(conn, frame_ids) as listed:
         return [dict(r) for r in conn.execute(_MOMENTS + listed)]
+
+
+_ORBITS = "SELECT kind, line FROM minor_bodies"
+_DESIGNATED = "SELECT 1 FROM minor_bodies WHERE designation = ?"
+
+
+def minor_orbits(conn: sqlite3.Connection) -> list[mpc.Orbit]:
+    """The local copy of the MPC's orbits (`orbits.fetch` writes it); empty until downloaded."""
+    read = (mpc.comet(r["line"]) if r["kind"] == mpc.Kind.COMET else mpc.asteroid(r["line"])
+            for r in conn.execute(_ORBITS))  # fmt: skip
+    return [o for o in read if o is not None]
+
+
+def has_minor(conn: sqlite3.Connection, designation: str) -> bool:
+    return conn.execute(_DESIGNATED, (designation,)).fetchone() is not None
 
 
 def object_by_slug(conn: sqlite3.Connection, slug: str) -> dict[str, Any] | None:

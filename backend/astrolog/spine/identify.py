@@ -2,6 +2,7 @@
 A learned rule names only where the sky is silent; a user's correction applies even where it speaks.
 """
 
+import datetime as dt
 import logging
 import sqlite3
 from collections.abc import Iterator
@@ -12,14 +13,14 @@ from typing import Any
 from ..catalog import NamedEntry, lookup
 from ..clock import now_iso
 from ..db.transaction import transaction
-from ..ephemeris import in_field
+from ..ephemeris import in_field, minor
 from ..events import Event, receipt
 from ..pipeline import low_objects
 from ..selection import rewrite as selection_rewrite
 from ..site_of import home_site
-from ..vocab.bodies import is_body_slug
+from ..vocab.bodies import minor_slug
 from ..vocab.header_value import normalize_header_value
-from ..vocab.moving import is_moving_designation
+from ..vocab.moving import designation_of, is_moving_designation
 from ..vocab.object_label import clean_object_name
 from . import (
     archive_criteria,
@@ -37,7 +38,7 @@ from . import identify_geometry as geometry
 from . import identify_link as link
 from . import identify_score as score
 from . import identify_store as store
-from .identify_bodies import InField
+from .identify_bodies import InField, MinorPointed
 from .identify_decide import Branch, Decision, IdentifyReason, IdentityConfidence, IdentityMethod
 from .identify_score import Candidate
 from .object_answer import TargetKind
@@ -94,21 +95,24 @@ def identify_frames(conn: sqlite3.Connection) -> Iterator[Event]:
         frame_ids = ready(conn, StageName.IDENTIFY)
         store.detach(conn, frame_ids)
         counts["swept"] = _sweep(conn)
-        placed = _bodies_placed(conn, frame_ids)
+        placed, pointed = _bodies_placed(conn, frame_ids)
         total = len(frame_ids)
         for frame_id in frame_ids:
             # Removing a folder mid-run can send a listed frame back to waiting.
             if ready(conn, StageName.IDENTIFY, frame_id=frame_id):
-                work = partial(_one_frame, conn, frame_id, counts, placed.get(frame_id))
+                sky = (placed.get(frame_id), pointed.get(frame_id))
+                work = partial(_one_frame, conn, frame_id, counts, sky)
                 frame_safely(conn, StageName.IDENTIFY, frame_id, work, counts, errors)
             seen += 1
             yield {"current": seen, "total": total, **counts}
     yield receipt("ok", None, counts, errors, total=seen)
 
 
-def _bodies_placed(conn: sqlite3.Connection, frame_ids: list[int]) -> dict[int, InField]:
-    """The Moon or planet centred in each solved field, one ephemeris call per site for the
-    whole round. The site the header says, else the home: `group` lends the night's later."""
+def _bodies_placed(
+    conn: sqlite3.Connection, frame_ids: list[int]
+) -> tuple[dict[int, InField], dict[int, MinorPointed]]:
+    """The Moon or planet centred in each solved field, and the comet or asteroid pointed at, for
+    the whole round. The site the header says, else the home: `group` lends the night's later."""
     moments = store.sky_moments(conn, frame_ids)
     home = home_site(conn)
     fallback = None if home is None else (home.latitude, home.longitude)
@@ -119,7 +123,29 @@ def _bodies_placed(conn: sqlite3.Connection, frame_ids: list[int]) -> dict[int, 
         body = identify_bodies.in_the_field(moment, seen, site_said=_said_site(moment) is not None)
         if body:
             placed[moment["id"]] = body
-    return placed
+    return placed, _minors_pointed(conn, moments, instants, sites)
+
+
+def _minors_pointed(
+    conn: sqlite3.Connection,
+    moments: list[dict[str, Any]],
+    instants: list[dt.datetime],
+    sites: list[tuple[float, float] | None],
+) -> dict[int, MinorPointed]:
+    """Only with the orbits downloaded (`orbits.fetch`); a field of unknown size has no centre."""
+    orbits = store.minor_orbits(conn)
+    radii = [identify_bodies.pointed_radius_deg(m) for m in moments]
+    at = [i for i, r in enumerate(radii) if r]
+    if not orbits or not at:
+        return {}
+    cones = [minor.Cone(moments[i]["ra_deg"], moments[i]["dec_deg"], radii[i] or 0) for i in at]
+    seen = minor.minor_seen(orbits, [instants[i] for i in at], [sites[i] for i in at], cones)
+    pointed = {}
+    for i, near in zip(at, seen, strict=True):
+        aimed = identify_bodies.minor_pointed(moments[i], near)
+        if aimed:
+            pointed[moments[i]["id"]] = aimed
+    return pointed
 
 
 def _said_site(moment: dict[str, Any]) -> tuple[float, float] | None:
@@ -150,9 +176,13 @@ def _sweep(conn: sqlite3.Connection) -> int:
 
 
 def _one_frame(
-    conn: sqlite3.Connection, frame_id: int, counts: dict[str, int], body: InField | None
+    conn: sqlite3.Connection,
+    frame_id: int,
+    counts: dict[str, int],
+    sky_bodies: tuple[InField | None, MinorPointed | None],
 ) -> None:
     """The frame's outcome in one transaction: what is done stays done even on a later failure."""
+    body, aimed = sky_bodies
     frame = store.frame(conn, frame_id)
     raw = clean_object_name(frame[_OBJECT_RAW])
     sky = store.wcs(conn, frame_id)
@@ -160,25 +190,31 @@ def _one_frame(
     cands = candidates(conn, sky, limit=None)
     fov = geometry.frame_radius_deg(sky) if sky else None
     # `raw` stays the header's spelling; the name that DECIDES is the ruled one.
-    named, hit, ruled = _named_by_rule(conn, raw, with_sky=bool(cands or body))
+    named, hit, ruled = _named_by_rule(conn, raw, with_sky=bool(cands or body or aimed))
     from_file = None if raw else _file_name_kept(conn, frame[_FILE_OBJECT], cands)
     if from_file:
         named, hit = from_file
     # No name and no sky to speak: fall back to the frame's group.
     group_said = (
         None
-        if raw or from_file or cands or body
+        if raw or from_file or cands or body or aimed
         else unnamed.named_by_group(conn, unnamed.assign(conn, frame_id))
     )
     if group_said and group_said != TargetKind.NONE:
         (named, hit), ruled = group_said, True
-    decision = rule.decide(raw_name=named, hit=hit, cands=cands, fov_radius_deg=fov, body=body)
-    if from_file and decision.branch == Branch.MOVING:
+    decision = rule.decide(
+        raw_name=named, hit=hit, cands=cands, fov_radius_deg=fov, body=body or aimed
+    )
+    if (
+        from_file
+        and decision.method == IdentityMethod.EXACT_NAME
+        and decision.branch == Branch.MOVING
+    ):
         decision = replace(decision, method=IdentityMethod.FILE_NAME)
     if ruled:
         # A rule is the user's word where the sky cannot contradict it: locked.
         decision = _users(decision)
-    decision = _as_the_user_said(conn, decision, named)
+    decision = _to_minor_key(conn, _as_the_user_said(conn, decision, named))
     # The user's "not an object" beats name and sky, a group's (no `found_key`) only without
     # candidates. What was found is the card's key; a frame finding nothing keeps the card's.
     put_out = object_answer.said_not_an_object(conn, frame[_FINGERPRINT]) and bool(
@@ -220,7 +256,9 @@ def _named_by_rule(
         return raw, None, False
     target = None if with_sky else decl.alias_target(conn, "object", normalize_header_value(raw))
     if target:
-        named, entry = object_answer.catalog_target(conn, target) or (target, None)
+        # a key of the app's own (`minor:12P`, `body:moon`) is its name, which decides like one
+        own = body_names.builtin_name(conn, target)
+        named, entry = object_answer.catalog_target(conn, target) or (own or target, None)
         return named, entry, True
     return raw, lookup.by_designation(conn, raw), False
 
@@ -271,8 +309,8 @@ def _towards(
     """The decision moved onto `value`, a catalog slug or a free-text name."""
     # a name the catalog knows goes to its entry, as at writing
     catalog = kind == TargetKind.CATALOG
-    if catalog and is_body_slug(value):
-        return replace(_users(decision), slug=value, name=None)  # "it is the Moon": its key
+    if catalog and body_names.builtin_name(conn, value):
+        return replace(_users(decision), slug=value, name=None)  # "it is the Moon", "12P": its key
     entry = lookup.by_slug(conn, value) if catalog else object_answer.catalog_entry(conn, value)
     if catalog and entry is None:
         log.warning(_NO_SLUG, extra={_TO: value})
@@ -280,6 +318,15 @@ def _towards(
     if entry is not None:
         return replace(_users(decision), slug=entry.slug, name=None)
     return replace(_users(decision), slug=None, name=value)
+
+
+def _to_minor_key(conn: sqlite3.Connection, decision: Decision) -> Decision:
+    """A free name that is a designation the local orbits hold goes to that body's key, from the
+    header, a rule or a correction alike: one comet, never a second object beside it."""
+    designation = None if decision.slug else designation_of(decision.name)
+    if designation and store.has_minor(conn, designation):
+        return replace(decision, slug=minor_slug(designation), name=None)
+    return decision
 
 
 def _users(decision: Decision) -> Decision:

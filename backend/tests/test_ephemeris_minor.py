@@ -154,6 +154,19 @@ def test_a_comet_far_out_before_its_own_perihelion_is_found(
     assert _scarto_arcmin((visti[0].ra_deg, visti[0].dec_deg), (ra, dec)) < SOGLIA_ARCMIN, soluzione
 
 
+MESSIER_1771 = "    CH71G010  1771 04 19.6349  0.901835  1.000000   76.2251   30.9963   11.2891  17710420             C/1771 G1 (Messier)                                       86,  764"  # noqa: E501 - colonne fisse MPC
+
+
+def test_a_comet_whose_epoch_is_outside_de421_does_not_sink_the_others():
+    """Nel file vero del MPC 26 comete hanno l'epoca prima del 1899: integrarle esce dalla DE421
+    (il collaudo sui frame di 12P cadeva qui). Si lasciano fuori, le altre restano."""
+    istante = _utc("2024-03-11 18:10:50")
+    cono = minor.Cone(8.296967265, 32.666335348, 1.0)
+    orbite = [_orbita(MESSIER_1771), _orbita(DODICI_P)]
+    [visti] = minor.minor_seen(orbite, [istante], [None], [cono])
+    assert [v.designation for v in visti] == ["12P"]
+
+
 def test_a_body_outside_the_cone_does_not_come_back():
     o = _orbita(VESTA)
     lontano = minor.Cone(84.392275863 + 10, 23.928317445, 1.0)
@@ -172,11 +185,21 @@ def test_the_asteroid_magnitude_is_the_h_g_system():
     assert v[0] == pytest.approx(3.25 + 5 * np.log10(2.5 * 1.5))
 
 
-def test_a_comet_has_no_magnitude_and_an_asteroid_has_one():
+def test_the_comet_magnitude_is_the_mpc_h_and_k():
+    # H + 5 log Delta + 2,5 K log r: a r = Delta = 1 au e' H; il K1 della BAA e' 2,5 K
+    assert minor.comet_magnitude(5.0, 6.0, 1.0, 1.0) == pytest.approx(5.0)
+    assert minor.comet_magnitude(5.0, 6.0, 10.0, 1.0) == pytest.approx(5.0 + 15.0)
+    assert minor.comet_magnitude(5.0, 6.0, 1.0, 10.0) == pytest.approx(5.0 + 5.0)
+
+
+def test_a_comet_and_an_asteroid_both_say_their_magnitude_and_kind():
     istante = _utc("2024-03-11 18:10:50")
     coni = [minor.Cone(8.296967265, 32.666335348, 1.0)]
     [[cometa]] = minor.minor_seen([_orbita(DODICI_P)], [istante], [None], coni)
-    assert cometa.magnitude is None
+    # 12P a quell'ora, Horizons JPL#K242/85: r 1,077374 au, Delta 1,644272 au; H 5,0 e K 6,0
+    # del MPC danno 5 + 5 log 1,644272 + 15 log 1,077374 = 6,5654
+    assert cometa.magnitude == pytest.approx(6.5654, abs=0.002)
+    assert cometa.kind == mpc.Kind.COMET
     coni = [minor.Cone(84.392275863, 23.928317445, 1.0)]
     [[vesta]] = minor.minor_seen([_orbita(VESTA)], [istante], [None], coni)
     assert vesta.magnitude is not None

@@ -226,6 +226,10 @@ stretta); due tratti vicini della stessa banda sono uno. Insieme fanno `dark_s`
 
 ## Cosa NON promettiamo
 
+- **Gli asteroidi vicini alla Terra non si cercano dal cielo** (passo 41.4): i 43.300 NEO (q sotto
+  1,3 au) restano fuori dall'estratto. La loro luminosita' sta nell'incontro, e un incontro stretto
+  chiede un passo d'integrazione piu' fine, da misurare contro Horizons dal sito su un passaggio
+  vero (2024 MK, giugno 2024). Un NEO scritto nel nome del file si riconosce dal nome.
 - **I pianeti ci sono per la volta** della Dashboard e per il racconto della notte del Meteo:
   Saturno, Giove, Marte e Venere, la loro altezza ogni `TRACK_STEP_MIN` sulla notte intera
   (`ephemeris/planets.py`, `/tonight.planets`). Il sorgere, il tramonto (a -0,5667 gradi, USNO)
@@ -279,9 +283,12 @@ Center (comete: `CometOrbitFormat.html`, "Ephemerides and Orbital Elements Forma
 corpi**: gli elementi del MPC sono osculanti a un'epoca sola, e anni lontano da lei il moto
 kepleriano sbaglia di gradi (misura del 2/12/2026 contro JPL Horizons: NEOWISE 2020 fino a 205',
 ZTF 2023 104', 46P 2018 37 gradi). Si integra dall'epoca coi pianeti (`ephemeris/nbody.py`: Sole e
-otto baricentri della DE421, GM della DE430, Runge-Kutta 4 a un giorno; due corpi esatti solo fra
-nodo e istante, al piu' mezza giornata, e per le soluzioni non perturbate del MPC, che sono a due
-corpi). Poi tempo di luce e posizione **astrometrica** dal sito, come i corpi nel campo. Scarto
+otto baricentri della DE421, GM della DE430, Runge-Kutta 4 a un giorno; fra nodo e istante, al
+piu' mezza giornata, un passo di secondo ordine nella spinta del Sole, `kepler.hop`, sotto 2" per
+una cometa a 0,3 au: il salto esatto a due corpi per ogni frame costava 200 s sull'archivio di
+Marco. Le soluzioni non perturbate del MPC sono a due corpi, e si calcolano cosi', esatte una volta
+al giorno. Un'epoca fuori dalla DE421 (il MPC ha comete del 1558) non si integra. Poi tempo di
+luce e posizione **astrometrica** dal sito, come i corpi nel campo. Scarto
 misurato contro Horizons su sei comete e tre asteroidi, 1996-2024: 0,44' al piu', soglia 1'
 (`test_every_body_stands_where_jpl_horizons_puts_it`); a due corpi lo stesso test e' rosso su otto.
 **Una cometa si cerca solo nella sua apparizione**: fra l'epoca degli elementi e il frame non ci
@@ -292,9 +299,10 @@ Marsden, Sekanina e Yeomans 1973). Le forze non gravitazionali, che il modello n
 li': 46P del 2018 con gli elementi del 2025 sbaglia di 216'. Un perielio piu' stretto di quelli misurati
 (sotto 0,29 au, NEOWISE) non si attraversa: il passo di un giorno non lo segue. Per un asteroide la
 magnitudine e' quella del sistema H, G (Bowell et al. 1989), la stessa formula di Horizons
-(`test_the_h_g_magnitude_is_jpl_horizons_own`); per una cometa non si da' (H e K del MPC sono
-stime). Il costo: un corpo, sei anni, un decimo di secondo; i corpi della stessa epoca vanno
-insieme.
+(`test_the_h_g_magnitude_is_jpl_horizons_own`); per una cometa quella totale del MPC,
+H + 5 log Delta + 2,5 K log r (il K1 della BAA e' 2,5 K): una previsione, che le comete mancano di
+qualche magnitudine; senza H nessuna. Il costo: i corpi della stessa epoca vanno insieme;
+l'archivio di Marco intero, 12165 frame contro 4670 comete e 436 asteroidi, 19 s.
 
 Chi mostrera' questi numeri e' il **piede della barra**, gia' deciso e disegnato in
 [`navigazione.md`](navigazione.md): il sito attivo col suo cielo, e sotto la Luna.

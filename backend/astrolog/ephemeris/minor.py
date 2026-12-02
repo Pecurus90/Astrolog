@@ -39,7 +39,8 @@ class MinorSeen:
     designation: str
     ra_deg: float
     dec_deg: float
-    magnitude: float | None  # V of an asteroid from H, G; a comet's H, K is not trusted
+    magnitude: float | None  # V from H, G; a comet's total from H, K; None without H
+    kind: Kind = Kind.ASTEROID
 
 
 def perihelion_states(orbits: Sequence[Orbit]) -> tuple[Vectors, Vectors]:
@@ -102,6 +103,12 @@ def magnitude_hg(h: float, g: float, r: NDArray[np.float64], distance: NDArray[n
     return h + 5 * np.log10(r * distance) - 2.5 * np.log10((1 - g) * shade1 + g * shade2)
 
 
+def comet_magnitude(h: float, k: float, r: float, distance: float) -> float:
+    """Total magnitude as the MPC's H and K mean it: m = H + 5 log Delta + 2.5 K log r (B. Gray,
+    Project Pluto; the BAA's K1 is 2.5 K). A forecast: comets miss it by magnitudes."""
+    return float(h + 5 * np.log10(distance) + 2.5 * k * np.log10(r))
+
+
 def minor_seen(
     orbits: Sequence[Orbit],
     instants: Sequence[dt.datetime],
@@ -142,8 +149,11 @@ def _observers(
 def _groups(orbits: Sequence[Orbit], t_jd: NDArray[np.float64]) -> list[list[int]]:
     """Bodies sharing an epoch integrate together; a body valid at no frame is dropped."""
     by_epoch: dict[float | None, list[int]] = {}
+    first, last = (float(jd) for jd in bodies.as_times(list(bodies.covered())).tt)
     for n, orbit in enumerate(orbits):
-        if valid(orbit, t_jd).any():
+        # an epoch outside DE421 cannot be integrated from: the MPC has comets of 1558
+        outside = orbit.perturbed and not first <= orbit.epoch_jd <= last
+        if not outside and valid(orbit, t_jd).any():
             # the unperturbed fits go two-body from their own perihelion: one group for all
             by_epoch.setdefault(orbit.epoch_jd if orbit.perturbed else None, []).append(n)
     return list(by_epoch.values())
@@ -157,9 +167,12 @@ def _states(orbits: Sequence[Orbit], group: list[int], t_jd: NDArray[np.float64]
     tp = np.array([o.perihelion_jd for o in members])
     epoch = members[0].epoch_jd
     if not members[0].perturbed:
-        for k, t in enumerate(t_jd):
-            r, v = kepler.propagate(rp, vp, t - tp)
-            yield k, r, v
+        # one exact solve per day, then the same half-day hop as the integrated ones
+        days = np.rint(t_jd)
+        for day in np.unique(days):
+            r, v = kepler.propagate(rp, vp, day - tp)
+            for k in np.flatnonzero(days == day):
+                yield int(k), *kepler.hop(r, v, float(t_jd[k] - day))
         return
     r0, v0 = kepler.propagate(rp, vp, epoch - tp)
     yield from nbody.at_instants(r0, v0, epoch, t_jd)
@@ -197,13 +210,16 @@ class _Sky:
                     orbit.designation,
                     *_radec(unit[j]),
                     self._magnitude(orbit, k, r[j], distance[j]),
+                    orbit.kind,
                 )
             )
         return out
 
     def _magnitude(self, orbit: Orbit, k: int, r: Vectors, distance: float) -> float | None:
-        if orbit.kind == Kind.COMET or orbit.h is None or orbit.slope is None:
+        if orbit.h is None or orbit.slope is None:
             return None
+        if orbit.kind == Kind.COMET:
+            return comet_magnitude(orbit.h, orbit.slope, float(np.linalg.norm(r)), distance)
         sides = [np.linalg.norm(r), distance, np.linalg.norm(self.observer[k])]
         r_sun, d_obs, sun_obs = (np.array([x]) for x in sides)
         return float(magnitude_hg(orbit.h, orbit.slope, r_sun, d_obs, sun_obs)[0])

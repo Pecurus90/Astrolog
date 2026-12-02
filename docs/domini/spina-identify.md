@@ -226,7 +226,8 @@ leggendo la prosa di un motivo non e' un test.
 |---|---|---|---|---|
 | qualunque cosa, salvo una sigla che il cielo conferma | **il centro della Luna o di un pianeta** cade nel campo all'ora del frame | **aggancia al corpo**; Da confermare se la Luna e' messa dal sito di casa o se un oggetto di catalogo e' anche lui nel campo | `ephemeris` / `certain`, o `low` | `body` |
 | il nome di un corpo (`Moon`, `Luna`, `Giove`...) | niente cielo, o un cielo senza candidati | **aggancia al corpo** | `exact_name` / `high` | `body` |
-| una cometa o un asteroide | **non si consulta** | **aggancia a un oggetto fuori catalogo che porta quel nome** | `exact_name` / `high`; `file_name` / `high` se il nome viene dal nome del file | `moving` |
+| qualunque cosa, salvo una sigla che il cielo conferma | con le orbite scaricate, **una cometa o un asteroide puntato al centro** all'ora del frame, e nessun oggetto di catalogo piu' vicino al centro | **aggancia al corpo minore**, col nome del MPC; Da confermare se un oggetto di catalogo e' anche lui nel campo e il nome non dice quel corpo | `ephemeris` / `certain`, o `low` | `moving` |
+| una cometa o un asteroide | **non si consulta** | **aggancia a un oggetto fuori catalogo che porta quel nome**; con le orbite scaricate e quella designazione fra loro, al corpo minore | `exact_name` / `high`; `file_name` / `high` se il nome viene dal nome del file | `moving` |
 | una sigla | fra i candidati c'e' quella sigla, in cima o no | **aggancia a lei** | `coord_confirmed` / `certain` | `name_and_sky_agree` |
 | una sigla | solo altre cose: quella sigla nel campo non c'e' | **Da confermare**, col nome agganciato come ipotesi e cosa c'e' invece a quelle coordinate | `coord_review` / `low` | `sky_disagrees` |
 | niente, o un nome libero | una cosa sola e sicura | **aggancia** | `coord_confirmed` / `certain` | `sky_only` |
@@ -293,6 +294,20 @@ DE421 (un orologio sbagliato) nessun corpo: decide il cono.
   `ephemeris` / `certain`. Il disco del pianeta nei pixel sta a 16,3" e 53,9" dal centro, le
   effemeridi dicono 16,6" e 54,2". Nell'archivio di Marco, 10002 frame risolti, nessun corpo nel
   campo: nessun oggetto cambia.
+
+**Comete e asteroidi puntati** (passo 41.4, ADR 0026), solo con le orbite accese (`orbits_auto`):
+identify legge la copia `minor_bodies`, mai la rete. **Puntato vuol dire al centro** (Marco,
+2/12/2026): cono di un quarto del lato corto, mai oltre 15'; con due, il piu' vicino. Conta cio'
+che si poteva fotografare: asteroide fino a magnitudine 12 all'ora del frame, cometa fino a 14
+(BAA, comete); senza H no (C/2001 W5, SOHO, a 46 au cadeva in 21 frame di galassie di Marco).
+**Un oggetto di catalogo piu' vicino al centro vince**; piu' lontano, o un frame che nomina un'altra
+cometa: vince il corpo minore, Da confermare, salvo che il frame lo nomini. Luna e pianeti prima.
+Chiave `minor:<designazione MPC>`, nome primario quello completo del MPC (`12P/Pons-Brooks`,
+`(4) Vesta`), `origin = 'catalog'`, in ogni lingua; la sigla del frame resta nome grezzo. Una
+decisione finale con un nome libero che e' una designazione fra le orbite (`designation_of`:
+`12p_Pons-Brooks`, `C_2023_A3`) va al corpo (`_to_minor_key`), da header, regola o correzione.
+`body:`, `minor:`: `is_builtin_slug`, `builtin_name`. Sul vero: 37 frame di 12P di Marco, tutti
+`minor:12P` certi a 2,0-3,1' dal centro; l'archivio intero (12165 frame) in 19 s, solo 12P.
 
 **Un oggetto mobile si guarda subito dopo il corpo e sopprime il cielo.** Una cometa era li' quella notte
 e non ci sara' la prossima: il cono restituirebbe l'oggetto fisso che le stava dietro, con tutto

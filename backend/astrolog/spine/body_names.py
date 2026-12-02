@@ -5,7 +5,7 @@ import logging
 import sqlite3
 
 from ..db import config
-from ..vocab.bodies import BODY_SLUG, body_of_slug, name_in
+from ..vocab.bodies import BODY_SLUG, body_of_slug, is_body_slug, minor_of_slug, name_in
 
 log = logging.getLogger(__name__)
 
@@ -23,6 +23,19 @@ _TAKEN = "identify: il nome del corpo e' gia' di un altro oggetto"
 
 def name_now(conn: sqlite3.Connection, body: str) -> str:
     return name_in(body, config.read(conn).language)
+
+
+_MINOR_NAME = "SELECT name FROM minor_bodies WHERE designation = ?"
+
+
+def builtin_name(conn: sqlite3.Connection, slug: str | None) -> str | None:
+    """The name of one of the app's own keys: a body in the app's language, a minor body as the
+    MPC writes it. `None`: not one of them, or a minor body the local orbits do not hold."""
+    if is_body_slug(slug):
+        return name_now(conn, body_of_slug(slug) or "")
+    designation = minor_of_slug(slug)
+    row = conn.execute(_MINOR_NAME, (designation,)).fetchone() if designation else None
+    return row[0] if row else None
 
 
 def follow_language(conn: sqlite3.Connection) -> int:

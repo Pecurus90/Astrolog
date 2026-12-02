@@ -19,6 +19,31 @@ _MOVING = re.compile(
 )
 
 
+# The MPC's own spelling of each form above: "12P", "73P-C", "C/2023 A3", "4", "2023 DZ2".
+_NUMBERED_COMET = re.compile(r"^\s*0*(\d{1,4})([PDCI])(-[A-Z]{1,2}(?![a-z]))?", re.IGNORECASE)
+_PROVISIONAL_COMET = re.compile(
+    r"^\s*([PDCXAI])[/\s_-]\s*(\d{4})[\s_-]*([A-Z]{1,2}\d{0,3})(-[A-Z]{1,2})?\b", re.IGNORECASE
+)
+_NUMBERED_ASTEROID = re.compile(r"^\s*\(0*(\d{1,7})\)")
+_PROVISIONAL_ASTEROID = re.compile(r"^\s*(\d{4})\s+([A-Z]{2}\d*)\s*$", re.IGNORECASE)
+
+
+def designation_of(name: str | None) -> str | None:
+    """The MPC designation a written moving name means, as `minor_bodies` keys it; `None` for a
+    name that is no designation. The case and the separators are the writer's, not the MPC's."""
+    if not name or not is_moving_designation(name):
+        return None
+    if m := _NUMBERED_COMET.match(name):
+        return f"{m[1]}{m[2]}{m[3] or ''}".upper()
+    if m := _PROVISIONAL_COMET.match(name):
+        return f"{m[1]}/{m[2]} {m[3]}{m[4] or ''}".upper()
+    if m := _NUMBERED_ASTEROID.match(name):
+        return m[1]
+    if m := _PROVISIONAL_ASTEROID.match(name):
+        return f"{m[1]} {m[2]}".upper()
+    return None
+
+
 def is_moving_designation(name: str | None) -> bool:
     """A bare-numbered asteroid (`433 Eros`) is not recognised: it has the shape of a Flamsteed name
     (`104 Herculis`) and of working names (`600 Second Darks`)."""

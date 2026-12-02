@@ -6,7 +6,7 @@ import sqlite3
 from typing import Any, cast
 
 from ..catalog import CatalogEntry, NamedEntry, lookup
-from ..vocab.bodies import body_of_slug
+from ..vocab.bodies import is_builtin_slug
 from ..vocab.moving import is_moving_designation
 from . import body_names
 from . import identify_decide as rule
@@ -24,7 +24,7 @@ def entry_for(
     cands: list[Candidate],
 ) -> CatalogEntry | None:
     """The catalog entry the decision picked, taken from what is already in hand."""
-    if slug is None or body_of_slug(slug):
+    if slug is None or is_builtin_slug(slug):
         return None
     if hit and hit.slug == slug:
         return hit
@@ -80,9 +80,9 @@ def _name_it(
     entry: CatalogEntry | None,
 ) -> int:
     """Names a newborn object; returns how many of its names another object already owns."""
-    body = body_of_slug(decision.slug)
-    if body:
-        names = [(body_names.name_now(conn, body), "catalog")]
+    own = body_names.builtin_name(conn, decision.slug)
+    if own:
+        names = [(own, "catalog")]
     elif entry is None:
         # A corrected name is the user's word, not a header label: its origin says so.
         source = "user" if decision.method == IdentityMethod.USER else "raw"

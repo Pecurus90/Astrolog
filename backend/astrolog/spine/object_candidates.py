@@ -5,7 +5,6 @@ import sqlite3
 from typing import Any
 
 from ..db.replace_table import replace_rows
-from ..vocab.bodies import body_of_slug
 from . import body_names, identify, unnamed
 from . import objects as obj
 from .identify_decide import DOUBT
@@ -40,9 +39,9 @@ def write(conn: sqlite3.Connection) -> None:
             skies[obj.stable_key(row)] = sky
     rows: list[tuple[Any, ...]] = []
     for key, sky in skies.items():
-        # a doubted body is the first answer, or "it is the Moon" could not be said
-        body = body_of_slug(key)
-        first = [(key, 0, key, body_names.name_now(conn, body), None, 1, _SKY)] if body else []
+        # a doubted body or comet is the first answer, or "it is the Moon" could not be said
+        own = body_names.builtin_name(conn, key)
+        first = [(key, 0, key, own, None, 1, _SKY)] if own else []
         rows.extend(first)
         for rank, c in enumerate(identify.candidates(conn, sky), start=len(first)):
             rows.append((key, rank, c.slug, c.name, c.common_name, c.in_frame, _SKY))

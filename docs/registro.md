@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 454; senza fonte: 0.
-Fonti: C norma: 228; U usanza: 7; D metodo: 37; M misura: 24; P decisione: 48; T tecnico: 112.
+Valori: 457; senza fonte: 0.
+Fonti: C norma: 228; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T tecnico: 115.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -863,6 +863,15 @@ Fonti: C norma: 228; U usanza: 7; D metodo: 37; M misura: 24; P decisione: 48; T
 | simbolo | valore | fonte |
 |---|---|---|
 | CANDIDATES_LIMIT | `6` | P docs/domini/spina-identify.md |
+
+### spine/identify_bodies.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| POINTED_SIDE_FRACTION | `0.25` | P ADR 0026; T |
+| POINTED_CAP_DEG | `0.25` | T |
+| FAINTEST_TARGET | `Kind.ASTEROID: 12.0,` | T |
+| FAINTEST_TARGET | `Kind.COMET: 14.0,` | U BAA Comet Section, Comet Prospects for 2024: "comets brighter than magnitude 14" |
 
 ### spine/identify_decide.py
 

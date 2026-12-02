@@ -32,6 +32,24 @@ def is_body_slug(slug: str | None) -> bool:
     return body_of_slug(slug) in NAMES
 
 
+# A comet or an asteroid of the MPC's orbits (step 41.4): its designation is the key, its MPC
+# name the name, in every language. Known only if `minor_bodies` holds it.
+MINOR_SLUG = "minor:"
+
+
+def minor_slug(designation: str) -> str:
+    return MINOR_SLUG + designation
+
+
+def minor_of_slug(slug: str | None) -> str | None:
+    return slug.removeprefix(MINOR_SLUG) if slug and slug.startswith(MINOR_SLUG) else None
+
+
+def is_builtin_slug(slug: str | None) -> bool:
+    """A key of the app's own, without rows in `catalog_entries`: a body, or a minor body."""
+    return is_body_slug(slug) or bool(minor_of_slug(slug))
+
+
 def name_in(body: str, language: str) -> str:
     return NAMES[body][language]
 

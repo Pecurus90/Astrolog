@@ -6,10 +6,10 @@ from enum import StrEnum
 
 from .. import units
 from ..catalog import NamedEntry, NearEntry
-from ..vocab.bodies import body_named, slug_of
-from ..vocab.moving import is_moving_designation
+from ..vocab.bodies import body_named, minor_slug, slug_of
+from ..vocab.moving import designation_of, is_moving_designation
 from . import identify_score as score
-from .identify_bodies import InField
+from .identify_bodies import InField, MinorPointed
 from .identify_score import Candidate
 
 
@@ -90,15 +90,20 @@ def decide(
     hit: NamedEntry | None,
     cands: list[Candidate],
     fov_radius_deg: float | None,
-    body: InField | None = None,
+    body: InField | MinorPointed | None = None,
 ) -> Decision:
     """`hit`: catalog entry of `raw_name`; `cands` best first; `body` the Moon or planet centred
-    in the field. Only a name the sky confirms beats the body."""
+    in the field, else the comet or asteroid pointed at. Only a name the sky confirms beats it."""
     name = (raw_name or "").strip()
 
     confirmed = hit is not None and any(c.slug == hit.slug for c in cands)
-    if body and not confirmed:
+    if isinstance(body, InField) and not confirmed:
         return _the_body(body, cands)
+    pointed = (
+        _the_minor(body, cands, name) if isinstance(body, MinorPointed) and not confirmed else None
+    )
+    if pointed:
+        return pointed
     if is_moving_designation(name):
         # A comet moves: the cone would confidently return the fixed object behind it.
         return Decision(
@@ -141,6 +146,22 @@ def _the_body(body: InField, cands: list[Candidate]) -> Decision:
     return Decision(
         Branch.BODY,
         slug=slug_of(body.body),
+        method=IdentityMethod.EPHEMERIS,
+        confidence=IdentityConfidence.LOW if doubt else IdentityConfidence.CERTAIN,
+        review=doubt,
+    )
+
+
+def _the_minor(minor: MinorPointed, cands: list[Candidate], name: str) -> Decision | None:
+    """A catalog object nearer the centre was the aim, not the comet passing by. Farther out, or
+    with the frame naming another comet, the comet wins but asks, unless the frame names it."""
+    if any(c.in_frame and c.sep_deg < minor.off_deg for c in cands):
+        return None
+    said = designation_of(name)
+    doubt = said != minor.designation and (said is not None or any(c.in_frame for c in cands))
+    return Decision(
+        Branch.MOVING,
+        slug=minor_slug(minor.designation),
         method=IdentityMethod.EPHEMERIS,
         confidence=IdentityConfidence.LOW if doubt else IdentityConfidence.CERTAIN,
         review=doubt,

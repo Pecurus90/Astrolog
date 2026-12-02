@@ -40,8 +40,7 @@ cache, `urllib`, niente `astroquery` (`docs/domini/catalogo.md`).
   il cielo conferma (Marco, 2/12/2026). Offline. Fatto nel passo 41.3 (`spina-identify.md`).
 - **Comete e asteroidi dal cielo e dalla data**: elementi orbitali del Minor Planet Center,
   scaricati a richiesta e poi offline, propagati da noi senza dipendenze nuove (ADR 0019). Passo
-  41.4 (Marco, 2/12/2026), in tre commit: le orbite lette e propagate, lo scaricamento, e per
-  ultimo identify che le usa (finche' quello non c'e', nessun frame cambia oggetto). Un
+  41.4 (Marco, 2/12/2026): un
   interruttore `orbits_auto`, spento di fabbrica; acceso,
   l'app scarica da sola e riscarica ogni mese. Tutte le comete (`AllCometEls.txt`: `CometEls.txt`
   ha solo le correnti, e NEOWISE del 2020 non c'e'); degli asteroidi un estratto: quelli che

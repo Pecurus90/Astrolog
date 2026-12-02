@@ -1019,3 +1019,4 @@ test_a_column_on_one_side_only_is_listed_once - passo 40.11: confronto_frame tol
 test_a_reference_reads_as_the_name_it_points_at - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
 test_notes_leave_the_header_and_pairs_read_as_a_dict - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
 test_the_lowest_transparency_is_said_to_a_tenth - audit 1/12: rinominato in test_the_lowest_transparency_is_said_whole_on_its_verdicts_side, il numero e' intero dal lato del verdetto
+test_a_comet_has_no_magnitude_and_an_asteroid_has_one - passo 41.4 C3: le comete ora hanno la magnitudine del MPC; diventa test_a_comet_and_an_asteroid_both_say_their_magnitude_and_kind
