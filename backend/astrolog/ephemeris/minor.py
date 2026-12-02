@@ -1,0 +1,215 @@
+"""Comets and asteroids inside each frame's cone at its instant (ADR 0026): MPC elements, the
+planets' pull, light time, astrometric ICRS from the site like `in_field`."""
+
+import datetime as dt
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+from numpy.typing import NDArray
+from skyfield.api import wgs84
+from skyfield.constants import C_AUDAY
+from skyfield.data.spice import inertial_frames
+
+from . import bodies, kepler, nbody
+from .frames import directions
+from .kepler import Vectors
+from .mpc import Kind, Orbit
+
+# Water ice stops driving a comet beyond this distance: past it no jets push it off its orbit.
+# [C Marsden, Sekanina & Yeomans 1973, AJ 78, 211: g(r), r0 = 2.808 au]
+ACTIVE_AU = 2.808
+# [M NEOWISE, q 0.293 au: the closest perihelion crossed in test_ephemeris_minor, 0,01']
+MEASURED_Q_AU = 0.29
+# [C Bowell et al. 1989, Asteroids II, p. 549: the H, G phase function]
+_HG = ((3.33, 0.63), (1.87, 1.22))
+# MPC elements are ecliptic J2000; skyfield's matrix turns ICRS into that ecliptic.
+_ECLIPTIC = np.asarray(inertial_frames["ECLIPJ2000"])
+
+
+@dataclass(frozen=True, slots=True)
+class Cone:
+    ra_deg: float
+    dec_deg: float
+    radius_deg: float
+
+
+@dataclass(frozen=True, slots=True)
+class MinorSeen:
+    designation: str
+    ra_deg: float
+    dec_deg: float
+    magnitude: float | None  # V of an asteroid from H, G; a comet's H, K is not trusted
+
+
+def perihelion_states(orbits: Sequence[Orbit]) -> tuple[Vectors, Vectors]:
+    """Position and velocity at perihelion, ICRS axes."""
+    w, node, i = (
+        np.radians([getattr(o, k) for o in orbits])
+        for k in ("perihelion_arg_deg", "node_deg", "incl_deg")
+    )
+    q = np.array([o.q_au for o in orbits])
+    e = np.array([o.e for o in orbits])
+    p = np.stack([np.cos(w) * np.cos(node) - np.sin(w) * np.sin(node) * np.cos(i),
+                  np.cos(w) * np.sin(node) + np.sin(w) * np.cos(node) * np.cos(i),
+                  np.sin(w) * np.sin(i)], axis=1)  # fmt: skip
+    qv = np.stack([-np.sin(w) * np.cos(node) - np.cos(w) * np.sin(node) * np.cos(i),
+                   -np.sin(w) * np.sin(node) + np.cos(w) * np.cos(node) * np.cos(i),
+                   np.cos(w) * np.sin(i)], axis=1)  # fmt: skip
+    speed = np.sqrt(kepler.MU_SUN * (1 + e) / q)
+    return (q[:, None] * p) @ _ECLIPTIC, (speed[:, None] * qv) @ _ECLIPTIC
+
+
+def valid(orbit: Orbit, t_jd: NDArray[np.float64]) -> NDArray[np.bool_]:
+    """A comet only in its elements' apparition, at any distance: another perihelion between
+    them and the frame pushed it (46P 2018, 2025 elements: 216'). Asteroids always."""
+    if orbit.kind == Kind.ASTEROID:
+        return np.ones_like(t_jd, dtype=bool)
+    # a one-day step cannot follow a perihelion closer than the measured ones: not crossed
+    tight = orbit.perturbed and orbit.q_au < MEASURED_Q_AU
+    lo, hi = np.minimum(t_jd, orbit.epoch_jd), np.maximum(t_jd, orbit.epoch_jd)
+    crosses = tight & (lo < orbit.perihelion_jd) & (orbit.perihelion_jd < hi)
+    return ~crosses & _apparition(orbit, t_jd)
+
+
+def _apparition(orbit: Orbit, t_jd: NDArray[np.float64]) -> NDArray[np.bool_]:
+    if orbit.e >= 1 or orbit.q_au >= ACTIVE_AU:
+        return np.ones_like(t_jd, dtype=bool)
+    a = orbit.q_au / (1 - orbit.e)
+    period = 2 * np.pi * np.sqrt(a**3 / kepler.MU_SUN)
+    cos_e = (1 - ACTIVE_AU / a) / orbit.e
+    anomaly = np.arccos(np.clip(cos_e, -1, 1))
+    active = (anomaly - orbit.e * np.sin(anomaly)) * period / (2 * np.pi)
+    lo, hi = np.minimum(t_jd, orbit.epoch_jd), np.maximum(t_jd, orbit.epoch_jd)
+    first = np.ceil((lo - orbit.perihelion_jd) / period)
+    last = np.floor((hi - orbit.perihelion_jd) / period)
+    between = last - first + 1
+    passage = orbit.perihelion_jd + first * period
+    # own apparition: nearest perihelion is the elements' one, no other crossed (12P 2023 0,44')
+    own = (np.rint((t_jd - orbit.perihelion_jd) / period) == 0) & (
+        between - ((first <= 0) & (last >= 0)) <= 0
+    )
+    # one passage between, with the frame inside it: only part of its push, measured (67P 0,37')
+    return own | (between <= 0) | ((between == 1) & (np.abs(t_jd - passage) <= active))
+
+
+def magnitude_hg(h: float, g: float, r: NDArray[np.float64], distance: NDArray[np.float64],
+                 sun_obs: NDArray[np.float64]) -> NDArray[np.float64]:  # fmt: skip
+    cos_phase = np.clip((r**2 + distance**2 - sun_obs**2) / (2 * r * distance), -1, 1)
+    tan_half = np.tan(np.arccos(cos_phase) / 2)
+    (a1, b1), (a2, b2) = _HG
+    shade1, shade2 = np.exp(-a1 * tan_half**b1), np.exp(-a2 * tan_half**b2)
+    return h + 5 * np.log10(r * distance) - 2.5 * np.log10((1 - g) * shade1 + g * shade2)
+
+
+def minor_seen(
+    orbits: Sequence[Orbit],
+    instants: Sequence[dt.datetime],
+    sites: Sequence[tuple[float, float] | None],
+    cones: Sequence[Cone],
+) -> list[list[MinorSeen]]:
+    """One list per frame: the bodies inside its cone. A frame outside DE421 gets none."""
+    found: list[list[MinorSeen]] = [[] for _ in instants]
+    inside = [i for i, t in enumerate(instants) if bodies.covers(t)]
+    if not orbits or not inside:
+        return found
+    t_jd = np.array(bodies.as_times([instants[i] for i in inside]).tt)
+    observer = _observers([instants[i] for i in inside], [sites[i] for i in inside])
+    sky = _Sky(orbits, t_jd, observer, [cones[i] for i in inside])
+    for group in _groups(orbits, t_jd):
+        for k, r, v in _states(orbits, group, t_jd):
+            for seen in sky.look(group, k, r, v):
+                found[inside[k]].append(seen)
+    return found
+
+
+def _observers(
+    instants: Sequence[dt.datetime], sites: Sequence[tuple[float, float] | None]
+) -> NDArray[np.float64]:
+    """Heliocentric observer, (instants, 3): the Earth's centre, or the site on it."""
+    out = np.empty((len(instants), 3))
+    kernel = bodies.kernel()
+    for site in dict.fromkeys(sites):
+        at = [i for i, s in enumerate(sites) if s == site]
+        times = bodies.as_times([instants[i] for i in at])
+        earth = kernel["earth"]
+        where = earth if site is None else earth + wgs84.latlon(site[0], site[1])
+        here = where.at(times).position.au - kernel["sun"].at(times).position.au  # pyright: ignore[reportAttributeAccessIssue, reportOperatorIssue]
+        out[at] = np.asarray(here).T
+    return out
+
+
+def _groups(orbits: Sequence[Orbit], t_jd: NDArray[np.float64]) -> list[list[int]]:
+    """Bodies sharing an epoch integrate together; a body valid at no frame is dropped."""
+    by_epoch: dict[float | None, list[int]] = {}
+    for n, orbit in enumerate(orbits):
+        if valid(orbit, t_jd).any():
+            # the unperturbed fits go two-body from their own perihelion: one group for all
+            by_epoch.setdefault(orbit.epoch_jd if orbit.perturbed else None, []).append(n)
+    return list(by_epoch.values())
+
+
+def _states(orbits: Sequence[Orbit], group: list[int], t_jd: NDArray[np.float64]):  # noqa: ANN202
+    """`(frame, r, v)` for the group at every frame instant: integrated from the epoch, or two-body
+    for the MPC's unperturbed fits, which is how the MPC made them."""
+    members = [orbits[n] for n in group]
+    rp, vp = perihelion_states(members)
+    tp = np.array([o.perihelion_jd for o in members])
+    epoch = members[0].epoch_jd
+    if not members[0].perturbed:
+        for k, t in enumerate(t_jd):
+            r, v = kepler.propagate(rp, vp, t - tp)
+            yield k, r, v
+        return
+    r0, v0 = kepler.propagate(rp, vp, epoch - tp)
+    yield from nbody.at_instants(r0, v0, epoch, t_jd)
+
+
+class _Sky:
+    """What one frame sees of a group's bodies at its instant."""
+
+    def __init__(
+        self,
+        orbits: Sequence[Orbit],
+        t_jd: NDArray[np.float64],
+        observer: NDArray[np.float64],
+        cones: Sequence[Cone],
+    ) -> None:
+        self.orbits, self.t_jd, self.observer = orbits, t_jd, observer
+        self.centre = directions([(c.ra_deg, c.dec_deg) for c in cones]).T
+        self.cos_radius = np.cos(np.radians([c.radius_deg for c in cones]))
+
+    def look(self, group: list[int], k: int, r: Vectors, v: Vectors) -> list[MinorSeen]:
+        # light time: the body where it was when the light left; the hop is minutes long
+        seen = r - self.observer[k]
+        for _ in range(2):
+            seen = r - v * (np.linalg.norm(seen, axis=1) / C_AUDAY)[:, None] - self.observer[k]
+        distance = np.linalg.norm(seen, axis=1)
+        unit = seen / distance[:, None]
+        hit = np.flatnonzero(unit @ self.centre[k] >= self.cos_radius[k])
+        out = []
+        for j in hit:
+            orbit = self.orbits[group[j]]
+            if not valid(orbit, self.t_jd[k : k + 1])[0]:
+                continue
+            out.append(
+                MinorSeen(
+                    orbit.designation,
+                    *_radec(unit[j]),
+                    self._magnitude(orbit, k, r[j], distance[j]),
+                )
+            )
+        return out
+
+    def _magnitude(self, orbit: Orbit, k: int, r: Vectors, distance: float) -> float | None:
+        if orbit.kind == Kind.COMET or orbit.h is None or orbit.slope is None:
+            return None
+        sides = [np.linalg.norm(r), distance, np.linalg.norm(self.observer[k])]
+        r_sun, d_obs, sun_obs = (np.array([x]) for x in sides)
+        return float(magnitude_hg(orbit.h, orbit.slope, r_sun, d_obs, sun_obs)[0])
+
+
+def _radec(unit: NDArray[np.float64]) -> tuple[float, float]:
+    """RA in [0, 360): a tiny negative angle modulo 360 rounds to 360.0."""
+    ra = float(np.degrees(np.arctan2(unit[1], unit[0])) % 360)
+    return (0.0 if ra >= 360 else ra), float(np.degrees(np.arcsin(np.clip(unit[2], -1, 1))))

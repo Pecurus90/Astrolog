@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from importlib.resources import files
 from typing import Literal
 
+import numpy as np
 from skyfield.api import load, load_file, wgs84
 from skyfield.jpllib import SpiceKernel
 from skyfield.nutationlib import iau2000b_radians
@@ -67,6 +68,11 @@ def as_times(instants: Sequence[dt.datetime]) -> Time:
     # Skyfield docs, "Accuracy and efficiency": the pattern to skip the full 2000A series.
     times._nutation_angles_radians = iau2000b_radians(times)  # pyright: ignore[reportAttributeAccessIssue]
     return times
+
+
+def tt_times(jd: Sequence[float] | np.ndarray) -> Time:
+    """Julian days in TT, the scale of orbital elements: no zone to check."""
+    return _timescale().tt_jd(np.asarray(jd, dtype=float))
 
 
 def astrometric(

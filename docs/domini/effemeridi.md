@@ -273,5 +273,28 @@ nel test, scarto misurato 0,06" su otto corpi e 40 date (2/12/2026), soglia 1":
 `test_every_body_stands_where_astropy_puts_it_on_the_same_de421`. Cosa se ne fa, in
 [`spina-identify.md`](spina-identify.md).
 
+**Comete e asteroidi** (passo 41.4, ADR 0026): `ephemeris/mpc.py` legge le righe del Minor Planet
+Center (comete: `CometOrbitFormat.html`, "Ephemerides and Orbital Elements Format"; asteroidi:
+`MPOrbitFormat.html`); `ephemeris/minor.py` dice quali stanno nel cono di ogni frame. **Non a due
+corpi**: gli elementi del MPC sono osculanti a un'epoca sola, e anni lontano da lei il moto
+kepleriano sbaglia di gradi (misura del 2/12/2026 contro JPL Horizons: NEOWISE 2020 fino a 205',
+ZTF 2023 104', 46P 2018 37 gradi). Si integra dall'epoca coi pianeti (`ephemeris/nbody.py`: Sole e
+otto baricentri della DE421, GM della DE430, Runge-Kutta 4 a un giorno; due corpi esatti solo fra
+nodo e istante, al piu' mezza giornata, e per le soluzioni non perturbate del MPC, che sono a due
+corpi). Poi tempo di luce e posizione **astrometrica** dal sito, come i corpi nel campo. Scarto
+misurato contro Horizons su sei comete e tre asteroidi, 1996-2024: 0,44' al piu', soglia 1'
+(`test_every_body_stands_where_jpl_horizons_puts_it`); a due corpi lo stesso test e' rosso su otto.
+**Una cometa si cerca solo nella sua apparizione**: fra l'epoca degli elementi e il frame non ci
+dev'essere un passaggio al perielio, salvo quello degli elementi quando il frame cade nella loro
+apparizione (il perielio piu' vicino e' il loro, a qualunque distanza: 12P a luglio 2023 sta a
+0,44' da Horizons) o quello in cui cade il frame (contato finche' la cometa e' entro 2,808 au,
+Marsden, Sekanina e Yeomans 1973). Le forze non gravitazionali, che il modello non ha, agiscono
+li': 46P del 2018 con gli elementi del 2025 sbaglia di 216'. Un perielio piu' stretto di quelli misurati
+(sotto 0,29 au, NEOWISE) non si attraversa: il passo di un giorno non lo segue. Per un asteroide la
+magnitudine e' quella del sistema H, G (Bowell et al. 1989), la stessa formula di Horizons
+(`test_the_h_g_magnitude_is_jpl_horizons_own`); per una cometa non si da' (H e K del MPC sono
+stime). Il costo: un corpo, sei anni, un decimo di secondo; i corpi della stessa epoca vanno
+insieme.
+
 Chi mostrera' questi numeri e' il **piede della barra**, gia' deciso e disegnato in
 [`navigazione.md`](navigazione.md): il sito attivo col suo cielo, e sotto la Luna.

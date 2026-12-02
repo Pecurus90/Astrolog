@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 436; senza fonte: 0.
-Fonti: C norma: 217; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 47; T tecnico: 108.
+Valori: 448; senza fonte: 0.
+Fonti: C norma: 225; U usanza: 6; D metodo: 37; M misura: 24; P decisione: 47; T tecnico: 111.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -219,12 +219,51 @@ Fonti: C norma: 217; U usanza: 6; D metodo: 37; M misura: 23; P decisione: 47; T
 | MAX_DECLINATION_DEG | `28.8` | C lunar standstill: declination up to 28.725 degrees, Wikipedia "Lunar standstill" |
 | CEILING_STEP_DEG | `15` | T |
 
+### ephemeris/kepler.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| DAY_S | `86400.0` | C IAU: the day of 86400 SI seconds |
+| MU_SUN | `GM_SUN_DE440_km3_s2 / AU_KM**3 * DAY_S**2` | C JPL DE440: GM of the Sun, via skyfield.constants |
+| _LAGUERRE_N | `5` | C |
+| _ITERATIONS | `60` | T |
+| _TOLERANCE | `1e-13` | T |
+| _SERIES_BELOW | `0.1` | T |
+
+### ephemeris/minor.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| ACTIVE_AU | `2.808` | C Marsden, Sekanina & Yeomans 1973, AJ 78, 211: g(r), r0 = 2.808 au |
+| MEASURED_Q_AU | `0.29` | M NEOWISE, q 0.293 au: the closest perihelion crossed in test_ephemeris_minor, 0,01' |
+| _HG | `((3.33, 0.63), (1.87, 1.22))` | C Bowell et al. 1989, Asteroids II, p. 549: the H, G phase function |
+
 ### ephemeris/moon.py
 
 | simbolo | valore | fonte |
 |---|---|---|
 | _MAIN_PHASES | `_MAIN_PHASES = ((0, MoonPhase.NEW), (90, MoonPhase.FIRST_QUARTER), ...` | C USNO https://aa.usno.navy.mil/faq/moon_phases: phase angle 0, 90, 180, 270; crescent < half |
 | _MAIN_PHASES | `(270, MoonPhase.LAST_QUARTER))` | C USNO https://aa.usno.navy.mil/faq/moon_phases: phase angle 0, 90, 180, 270; crescent < half |
+
+### ephemeris/mpc.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _CENTURY | `{"I": 1800, "J": 1900, "K": 2000}` | C MPC MPOrbitFormat.html: packed dates, century letter I=1800, J=1900, K=2000 |
+
+### ephemeris/nbody.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _PLANETS_GM | `"mercury barycenter": 22031.780000,` | C Folkner et al. 2014, DE430 and DE431, IPN Progress Report 42-196, table 8 |
+| _PLANETS_GM | `"venus barycenter": 324858.592000,` | C Folkner et al. 2014, DE430 and DE431, IPN Progress Report 42-196, table 8 |
+| _PLANETS_GM | `"earth barycenter": 403503.235502,` | C Folkner et al. 2014, DE430 and DE431, IPN Progress Report 42-196, table 8 |
+| _PLANETS_GM | `"mars barycenter": 42828.375214,` | C Folkner et al. 2014, DE430 and DE431, IPN Progress Report 42-196, table 8 |
+| _PLANETS_GM | `"jupiter barycenter": 126712764.800000,` | C Folkner et al. 2014, DE430 and DE431, IPN Progress Report 42-196, table 8 |
+| _PLANETS_GM | `"saturn barycenter": 37940585.200000,` | C Folkner et al. 2014, DE430 and DE431, IPN Progress Report 42-196, table 8 |
+| _PLANETS_GM | `"uranus barycenter": 5794548.600000,` | C Folkner et al. 2014, DE430 and DE431, IPN Progress Report 42-196, table 8 |
+| _PLANETS_GM | `"neptune barycenter": 6836527.100580,` | C Folkner et al. 2014, DE430 and DE431, IPN Progress Report 42-196, table 8 |
+| _GM | `np.array(list(_PLANETS_GM.values())) / AU_KM**3 * DAY_S**2` | C Folkner 2014, above |
 
 ### ephemeris/planets.py
 

@@ -37,7 +37,7 @@ def moon_and_sun(
     return found
 
 
-def _directions(centres: list[tuple[float, float] | None]) -> np.ndarray:
+def directions(centres: list[tuple[float, float] | None]) -> np.ndarray:
     """Unit vectors on ICRS axes, (3, n); an unknown centre points anywhere, its answer is None."""
     ra, dec = (np.radians([(c or (0.0, 0.0))[k] for c in centres]) for k in (0, 1))
     return np.array([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
@@ -53,7 +53,7 @@ def _from_site(
     toward = bodies.astrometric("moon", instants, site)
     moon_alt = np.asarray(toward.apparent().altaz()[0].degrees)
     sun_alt = np.asarray(bodies.observed("sun", instants, site).altaz()[0].degrees)
-    separation = np.degrees(angle_between(toward.position.au, _directions(centres)))
+    separation = np.degrees(angle_between(toward.position.au, directions(centres)))
     lit = moon.lit_fractions(instants)
     return [
         MoonAndSun(float(moon_alt[k]), None if centres[k] is None else float(separation[k]),
