@@ -983,3 +983,12 @@ Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725
   letto dal nome del file (`Light_12P_...`). Oggi non si vede: il metodo compare solo nelle schede
   in dubbio, e quell'oggetto ha fiducia alta. Si vedra' dove gli oggetti identificati mostreranno il
   metodo.
+
+## Da confermare -- La Luna e i pianeti nel campo (passo 41.3, 2/12)
+
+- **Metodo.** C'e' una voce nuova: «metodo: plate solving ed effemeridi» (Marco 2/12). La porta un
+  oggetto che e' la Luna o un pianeta, il cui centro cade nel campo risolto. Si vede sulla scheda
+  quando l'app dubita: la Luna calcolata dalla casa, o un oggetto del catalogo anche lui nel campo.
+- **Prima voce.** La tavola non ha un corpo del Sistema solare. Nell'app, sulla scheda in dubbio di
+  un corpo, la prima voce e' il corpo stesso (*Luna*, «nell'inquadratura»), seguita dai candidati
+  del catalogo. Il nome e' nella lingua dell'app (Marco 2/12).

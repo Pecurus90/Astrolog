@@ -6,9 +6,12 @@ import sqlite3
 from typing import Any, cast
 
 from ..catalog import CatalogEntry, NamedEntry, lookup
+from ..vocab.bodies import body_of_slug
+from ..vocab.moving import is_moving_designation
+from . import body_names
 from . import identify_decide as rule
 from . import identify_store as store
-from .identify_decide import Decision, IdentityConfidence, IdentityMethod
+from .identify_decide import Branch, Decision, IdentityConfidence, IdentityMethod
 from .identify_score import Candidate
 
 log = logging.getLogger(__name__)
@@ -21,7 +24,7 @@ def entry_for(
     cands: list[Candidate],
 ) -> CatalogEntry | None:
     """The catalog entry the decision picked, taken from what is already in hand."""
-    if slug is None:
+    if slug is None or body_of_slug(slug):
         return None
     if hit and hit.slug == slug:
         return hit
@@ -62,7 +65,9 @@ def hang(  # noqa: PLR0913
         object_id = existing["id"]
         _restate(conn, existing, decision, now)
 
-    if raw and not store.add_name(conn, object_id, raw, origin="raw"):
+    # A comet's designation on a frame the Moon crossed is not a name of the Moon.
+    keeps_raw = not (decision.branch == Branch.BODY and is_moving_designation(raw))
+    if raw and keeps_raw and not store.add_name(conn, object_id, raw, origin="raw"):
         counts["name_taken"] += 1
         log.info("identify: nome gia' di un altro oggetto", extra={"nome": raw, "obj": object_id})
     return object_id, locked
@@ -75,7 +80,10 @@ def _name_it(
     entry: CatalogEntry | None,
 ) -> int:
     """Names a newborn object; returns how many of its names another object already owns."""
-    if entry is None:
+    body = body_of_slug(decision.slug)
+    if body:
+        names = [(body_names.name_now(conn, body), "catalog")]
+    elif entry is None:
         # A corrected name is the user's word, not a header label: its origin says so.
         source = "user" if decision.method == IdentityMethod.USER else "raw"
         # `decide` and `_towards` give a decision without an entry its free name.

@@ -40,7 +40,13 @@ CardField = Literal[
 # A test keeps these glued to `spine.identify_decide`, which is in turn guarded against the schema
 # CHECK.
 IdentityMethod = Literal[
-    "coord_confirmed", "coord_review", "exact_name", "historic_name", "file_name", "user"
+    "coord_confirmed",
+    "coord_review",
+    "exact_name",
+    "historic_name",
+    "file_name",
+    "ephemeris",
+    "user",
 ]
 IdentityConfidence = Literal["certain", "high", "low", "user"]
 

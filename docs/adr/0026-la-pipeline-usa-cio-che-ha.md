@@ -35,8 +35,9 @@ cache, `urllib`, niente `astroquery` (`docs/domini/catalogo.md`).
 - **Posizione dell'header come partenza del solve** (Marco, 20/10/2026): il centro WCS
   (ASIAIR, riscritture PixInsight) fa da indizio come RA/DEC per N.I.N.A. Il cielo resta quello <!-- software-ok -->
   di ASTAP (`spine/solve.py`).
-- **Pianeti e Luna nel campo**: con le effemeridi di astropy gia' in casa, se un corpo cade nel
-  WCS all'ora del frame l'oggetto e' il corpo. Offline.
+- **Pianeti e Luna nel campo**: con le effemeridi gia' in casa (skyfield, DE421), se il centro di
+  un corpo cade nel WCS all'ora del frame l'oggetto e' il corpo, salvo una sigla dell'header che
+  il cielo conferma (Marco, 2/12/2026). Offline. Fatto nel passo 41.3 (`spina-identify.md`).
 - **Comete e asteroidi dal cielo e dalla data**: elementi orbitali del Minor Planet Center
   (`CometEls.txt`, elenco dei numerati), scaricati a richiesta e poi offline, propagati da noi
   senza dipendenze nuove (ADR 0019).

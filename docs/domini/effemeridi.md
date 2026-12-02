@@ -262,5 +262,16 @@ pipeline (`ephemeris/frames.py`, passo 26.54): Luna e Sole a meta' posa, la dist
 dal centro e la sua luce non arrotondata (`moon.lit_fractions`, la stessa della fase); contratto
 in [`misure.md`](misure.md), "Col cielo".
 
+**I corpi nel campo** (passo 41.3, `ephemeris/in_field.py`): la Luna e i sette pianeti
+(`FIELD_BODIES`; i giganti come baricentri) per i frame di un giro di `identify`, una chiamata per
+corpo e per sito. Posizione **astrometrica** dal sito: tempo di luce si', aberrazione no, come le
+stelle di catalogo su cui il solver aggancia il WCS (le stelle e il corpo hanno la stessa
+aberrazione sullo stesso campo, e il fit la assorbe). Senza sito la Luna non si mette
+(`NEEDS_SITE`); fuori dalla DE421 il frame non ha corpi. L'istante e' `mid_exposure`, uno per
+tutti (anche lo stadio `sky`). Oracolo: astropy sulla **stessa DE421** con una riduzione scritta
+nel test, scarto misurato 0,06" su otto corpi e 40 date (2/12/2026), soglia 1":
+`test_every_body_stands_where_astropy_puts_it_on_the_same_de421`. Cosa se ne fa, in
+[`spina-identify.md`](spina-identify.md).
+
 Chi mostrera' questi numeri e' il **piede della barra**, gia' deciso e disegnato in
 [`navigazione.md`](navigazione.md): il sito attivo col suo cielo, e sotto la Luna.

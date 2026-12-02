@@ -175,6 +175,7 @@ export const en = {
   "review.objects.method.name": "method: name in the files",
   "review.objects.method.historic": "method: historic name in the files",
   "review.objects.method.fileName": "method: file name",
+  "review.objects.method.ephemeris": "method: plate solving and ephemerides",
   "review.objects.confidence.low": "low confidence",
   "review.objects.confidence.high": "high confidence",
   "review.objects.notSearched": "Not searched yet: plate solving has not run on these frames yet",

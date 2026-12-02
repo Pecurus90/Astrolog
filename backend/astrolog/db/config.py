@@ -94,6 +94,8 @@ class Preferences:
 
 # The languages the app is translated into (`frontend/src/i18n/lingue.ts`).
 LANGUAGES = ("it", "en")
+# Its change renames the Moon's and the planets' objects (`spine.body_names`).
+LANGUAGE = "language"
 # Automatico: dark from sunset to sunrise at the home site (`spine/theme.py`).
 THEME_MODES = ("scuro", "chiaro", "automatico")
 THEME_ACCENTS = ("originale", "ambra", "turchese", "corallo", "ghiaccio")

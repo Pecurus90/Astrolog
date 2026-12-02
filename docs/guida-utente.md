@@ -905,7 +905,13 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
   che il catalogo non conosce, e quello su cui nome e cielo non vanno d'accordo, o il cielo esita
   fra piu' oggetti vicini. Quando un oggetto sta dentro un altro (una galassia nana dentro la sua
   ospite, un ammasso dentro la sua nebulosa) l'app sceglie da sola il soggetto che spicca; se i due
-  si equivalgono quasi, te lo chiede una volta, e la risposta vale per l'oggetto. A ogni scheda rispondi allo stesso modo: scegli una
+  si equivalgono quasi, te lo chiede una volta, e la risposta vale per l'oggetto. Se nel campo
+  che il cielo riconosce c'era **la Luna o un pianeta** all'ora del frame, l'oggetto e' quello
+  (*Luna*, *Giove*, nella lingua dell'app; la scheda dice *metodo: plate solving ed effemeridi*):
+  conta il centro del corpo dentro l'inquadratura. Vince solo una sigla scritta nel file che il
+  cielo conferma, come *M 45* con la Luna davanti. Te lo chiede quando nel campo c'e' anche un
+  oggetto del catalogo, o quando la Luna e' calcolata dalla tua casa perche' il file non dice da
+  dove riprendevi. I frame con scritto *Moon* o *Luna* finiscono sullo stesso oggetto. A ogni scheda rispondi allo stesso modo: scegli una
   voce fra quelle che il cielo ha trovato -- quando ne ha trovate --, scrivi il nome, oppure spunta
   *non e' un oggetto*, per un frame di prova o una messa a fuoco. *Non e' un oggetto* vale anche
   per un oggetto che l'app ha riconosciuto: quei frame escono dalle ore, e la scheda resta, con

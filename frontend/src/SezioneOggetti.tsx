@@ -292,6 +292,7 @@ const METODI: Partial<Record<NonNullable<Scheda["method"]>, Chiave>> = {
   exact_name: "review.objects.method.name",
   historic_name: "review.objects.method.historic",
   file_name: "review.objects.method.fileName",
+  ephemeris: "review.objects.method.ephemeris",
 }
 const FIDUCIE: Partial<Record<NonNullable<Scheda["confidence"]>, Chiave>> = {
   low: "review.objects.confidence.low",

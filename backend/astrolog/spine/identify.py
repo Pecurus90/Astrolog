@@ -12,19 +12,32 @@ from typing import Any
 from ..catalog import NamedEntry, lookup
 from ..clock import now_iso
 from ..db.transaction import transaction
+from ..ephemeris import in_field
 from ..events import Event, receipt
 from ..pipeline import low_objects
 from ..selection import rewrite as selection_rewrite
+from ..site_of import home_site
+from ..vocab.bodies import is_body_slug
 from ..vocab.header_value import normalize_header_value
 from ..vocab.moving import is_moving_designation
 from ..vocab.object_label import clean_object_name
-from . import archive_criteria, gear_usage, object_answer, object_candidates, previews, unnamed
+from . import (
+    archive_criteria,
+    body_names,
+    gear_usage,
+    identify_bodies,
+    object_answer,
+    object_candidates,
+    previews,
+    unnamed,
+)
 from . import declarations as decl
 from . import identify_decide as rule
 from . import identify_geometry as geometry
 from . import identify_link as link
 from . import identify_score as score
 from . import identify_store as store
+from .identify_bodies import InField
 from .identify_decide import Branch, Decision, IdentifyReason, IdentityConfidence, IdentityMethod
 from .identify_score import Candidate
 from .object_answer import TargetKind
@@ -81,19 +94,43 @@ def identify_frames(conn: sqlite3.Connection) -> Iterator[Event]:
         frame_ids = ready(conn, StageName.IDENTIFY)
         store.detach(conn, frame_ids)
         counts["swept"] = _sweep(conn)
+        placed = _bodies_placed(conn, frame_ids)
         total = len(frame_ids)
         for frame_id in frame_ids:
             # Removing a folder mid-run can send a listed frame back to waiting.
             if ready(conn, StageName.IDENTIFY, frame_id=frame_id):
-                work = partial(_one_frame, conn, frame_id, counts)
+                work = partial(_one_frame, conn, frame_id, counts, placed.get(frame_id))
                 frame_safely(conn, StageName.IDENTIFY, frame_id, work, counts, errors)
             seen += 1
             yield {"current": seen, "total": total, **counts}
     yield receipt("ok", None, counts, errors, total=seen)
 
 
+def _bodies_placed(conn: sqlite3.Connection, frame_ids: list[int]) -> dict[int, InField]:
+    """The Moon or planet centred in each solved field, one ephemeris call per site for the
+    whole round. The site the header says, else the home: `group` lends the night's later."""
+    moments = store.sky_moments(conn, frame_ids)
+    home = home_site(conn)
+    fallback = None if home is None else (home.latitude, home.longitude)
+    sites = [_said_site(m) or fallback for m in moments]
+    instants = [in_field.mid_instant(m["date_obs"], m["exposure_s"]) for m in moments]
+    placed = {}
+    for moment, seen in zip(moments, in_field.bodies_seen(instants, sites), strict=True):
+        body = identify_bodies.in_the_field(moment, seen, site_said=_said_site(moment) is not None)
+        if body:
+            placed[moment["id"]] = body
+    return placed
+
+
+def _said_site(moment: dict[str, Any]) -> tuple[float, float] | None:
+    lat, lon = moment["site_lat"], moment["site_lon"]
+    return None if lat is None or lon is None else (lat, lon)
+
+
 def _at_round_end(conn: sqlite3.Connection) -> None:
     """Rewrites what a name move affects."""
+    with transaction(conn):  # never a body object without its primary name
+        body_names.follow_language(conn)  # a language changed mid-round: the bodies' names
     gear_usage.write(conn)
     with transaction(conn):  # a writer between its reads would leave stale counts fresh
         archive_criteria.write(conn)
@@ -112,7 +149,9 @@ def _sweep(conn: sqlite3.Connection) -> int:
     return dropped
 
 
-def _one_frame(conn: sqlite3.Connection, frame_id: int, counts: dict[str, int]) -> None:
+def _one_frame(
+    conn: sqlite3.Connection, frame_id: int, counts: dict[str, int], body: InField | None
+) -> None:
     """The frame's outcome in one transaction: what is done stays done even on a later failure."""
     frame = store.frame(conn, frame_id)
     raw = clean_object_name(frame[_OBJECT_RAW])
@@ -121,19 +160,19 @@ def _one_frame(conn: sqlite3.Connection, frame_id: int, counts: dict[str, int]) 
     cands = candidates(conn, sky, limit=None)
     fov = geometry.frame_radius_deg(sky) if sky else None
     # `raw` stays the header's spelling; the name that DECIDES is the ruled one.
-    named, hit, ruled = _named_by_rule(conn, raw, with_sky=bool(cands))
+    named, hit, ruled = _named_by_rule(conn, raw, with_sky=bool(cands or body))
     from_file = None if raw else _file_name_kept(conn, frame[_FILE_OBJECT], cands)
     if from_file:
         named, hit = from_file
-    # No name and no candidates: fall back to the frame's group.
+    # No name and no sky to speak: fall back to the frame's group.
     group_said = (
         None
-        if raw or from_file or cands
+        if raw or from_file or cands or body
         else unnamed.named_by_group(conn, unnamed.assign(conn, frame_id))
     )
     if group_said and group_said != TargetKind.NONE:
         (named, hit), ruled = group_said, True
-    decision = rule.decide(raw_name=named, hit=hit, cands=cands, fov_radius_deg=fov)
+    decision = rule.decide(raw_name=named, hit=hit, cands=cands, fov_radius_deg=fov, body=body)
     if from_file and decision.branch == Branch.MOVING:
         decision = replace(decision, method=IdentityMethod.FILE_NAME)
     if ruled:
@@ -232,6 +271,8 @@ def _towards(
     """The decision moved onto `value`, a catalog slug or a free-text name."""
     # a name the catalog knows goes to its entry, as at writing
     catalog = kind == TargetKind.CATALOG
+    if catalog and is_body_slug(value):
+        return replace(_users(decision), slug=value, name=None)  # "it is the Moon": its key
     entry = lookup.by_slug(conn, value) if catalog else object_answer.catalog_entry(conn, value)
     if catalog and entry is None:
         log.warning(_NO_SLUG, extra={_TO: value})

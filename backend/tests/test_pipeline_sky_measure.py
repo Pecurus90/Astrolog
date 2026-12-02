@@ -7,11 +7,12 @@ import threading
 import pytest
 
 from astrolog.ephemeris.frames import moon_and_sun
+from astrolog.ephemeris.in_field import mid_exposure
 from astrolog.pipeline.airmass import airmass_of, apparent_altitude, at_zenith
 from astrolog.pipeline.altitude import observed
 from astrolog.pipeline.footprint import position_angle
 from astrolog.pipeline.measure import measure_root
-from astrolog.pipeline.sky_measure import mid_exposure, sky_axis, sky_root, sky_side
+from astrolog.pipeline.sky_measure import sky_axis, sky_root, sky_side
 from astrolog.pipeline.solve import forget
 from conftest import LATER
 from test_pipeline_measure import _light, _scanned

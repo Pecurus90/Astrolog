@@ -17,11 +17,14 @@ from skyfield.timelib import Time, Timescale
 from . import GRID_STEP_MIN
 from .grid import night_grid, require_zone
 
-Body = Literal["sun", "moon", "saturn", "jupiter", "mars", "venus"]
+Body = Literal[
+    "sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune"
+]  # fmt: skip
 
-# DE421 has Jupiter and Saturn only as barycentres; their moons move them by milliarcseconds.
-_TARGET = {"sun": "sun", "moon": "moon", "venus": "venus", "mars": "mars",
-           "jupiter": "jupiter barycenter", "saturn": "saturn barycenter"}  # fmt: skip
+# DE421 has the giants only as barycentres; their moons move them by milliarcseconds.
+_TARGET = {"sun": "sun", "moon": "moon", "mercury": "mercury", "venus": "venus", "mars": "mars",
+           "jupiter": "jupiter barycenter", "saturn": "saturn barycenter",
+           "uranus": "uranus barycenter", "neptune": "neptune barycenter"}  # fmt: skip
 
 
 @functools.cache

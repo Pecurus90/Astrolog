@@ -5218,7 +5218,7 @@ export interface components {
              */
             common_name: string | null;
             /** Method */
-            method: ("coord_confirmed" | "coord_review" | "exact_name" | "historic_name" | "file_name" | "user") | null;
+            method: ("coord_confirmed" | "coord_review" | "exact_name" | "historic_name" | "file_name" | "ephemeris" | "user") | null;
             /** Confidence */
             confidence: ("certain" | "high" | "low" | "user") | null;
             /**

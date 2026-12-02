@@ -29,6 +29,22 @@ def wcs(conn: sqlite3.Connection, frame_id: int) -> dict[str, Any]:
     return dict(row) if row else {}
 
 
+_MOMENTS = (
+    "SELECT f.id, f.date_obs, f.exposure_s, f.site_lat, f.site_lon, s.ra_deg, s.dec_deg,"
+    " s.scale_arcsec_px, s.rotation_deg, s.width_deg, s.height_deg"
+    " FROM frames f JOIN frame_sky s ON s.frame_id = f.id"
+    " WHERE f.date_obs IS NOT NULL AND s.ra_deg IS NOT NULL AND f.id IN "
+)
+
+
+def sky_moments(conn: sqlite3.Connection, frame_ids: list[int]) -> list[dict[str, Any]]:
+    """The solved, dated frames of a round: when, from where the header says, and the field."""
+    if not frame_ids:
+        return []
+    with idlist.holding(conn, frame_ids) as listed:
+        return [dict(r) for r in conn.execute(_MOMENTS + listed)]
+
+
 def object_by_slug(conn: sqlite3.Connection, slug: str) -> dict[str, Any] | None:
     row = conn.execute("SELECT * FROM objects WHERE catalog_slug = ?", (slug,)).fetchone()
     return dict(row) if row else None

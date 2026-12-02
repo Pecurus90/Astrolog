@@ -1,4 +1,4 @@
-"""Le otto situazioni del contratto: dato cio' che dice il nome e cio' che dice il cielo, quale
+"""Le situazioni del contratto: dato cio' che dice il nome e cio' che dice il cielo, quale
 ramo, quale metodo, quale fiducia, e se si chiede conferma.
 
 Una riga della tabella, un test. Si guarda il `branch` e non la prosa: un banco che distinguesse
@@ -343,5 +343,6 @@ def test_every_branch_has_a_case_that_produces_it():
         dict(raw_name="M 31", hit=sigla("m-31"), cands=[], fov_radius_deg=None),
         dict(raw_name="Snapshot", hit=None, cands=[], fov_radius_deg=None),
         dict(raw_name=None, hit=None, cands=[], fov_radius_deg=None),
+        dict(raw_name="Moon", hit=None, cands=[], fov_radius_deg=None),
     ]
     assert {decide.decide(**c).branch for c in casi} == set(decide.Branch)

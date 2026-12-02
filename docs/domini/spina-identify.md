@@ -189,7 +189,7 @@ qui sopra, perche' dopo l'Applica i frame sono `done` e nessuna corsa lo ripassa
 
 **`identify` -- il nome decide, il cielo controlla.** Ha due fonti che possono contraddirsi: il
 nome scritto nell'header e il cielo misurato dal solver, e nessuna delle due vince muta. Le
-otto situazioni qui sotto sono l'incrocio delle due.
+nove situazioni qui sotto sono l'incrocio delle due.
 
 *Il fatto da cui parte tutto*: su cinque bersagli su sei **il candidato piu' vicino al centro e'
 quello sbagliato** -- puntando M 31 il piu' vicino e' M 32, puntando M 101 e' NGC 5447, sulla
@@ -216,7 +216,7 @@ dei frame non era risolto e le coordinate venivano dal GoTo. Qui `frames.ra_hint
 dichiarato *indizio per il solver, non verita'*, e i casi sono due soli: cielo misurato, o
 nessun cielo. Il caso di mezzo non esiste piu'.
 
-**Le otto situazioni, e cosa fa l'app in ognuna** -- `name_only` occupa due righe perche' il
+**Le nove situazioni, e cosa fa l'app in ognuna** -- `body` e `name_only` occupano due righe perche' il
 metodo cambia col nome usato, ma la situazione e' una. Nessun'altra: e' il vocabolario chiuso di
 `objects.identity_method` e `identity_confidence`, gia' nello schema, e ogni riga qui sotto ha
 il suo `branch` nel codice -- un nome, non una frase, perche' un test che distingue i rami
@@ -224,6 +224,8 @@ leggendo la prosa di un motivo non e' un test.
 
 | il nome dice | il cielo dice | esito | metodo / fiducia | `branch` |
 |---|---|---|---|---|
+| qualunque cosa, salvo una sigla che il cielo conferma | **il centro della Luna o di un pianeta** cade nel campo all'ora del frame | **aggancia al corpo**; Da confermare se la Luna e' messa dal sito di casa o se un oggetto di catalogo e' anche lui nel campo | `ephemeris` / `certain`, o `low` | `body` |
+| il nome di un corpo (`Moon`, `Luna`, `Giove`...) | niente cielo, o un cielo senza candidati | **aggancia al corpo** | `exact_name` / `high` | `body` |
 | una cometa o un asteroide | **non si consulta** | **aggancia a un oggetto fuori catalogo che porta quel nome** | `exact_name` / `high`; `file_name` / `high` se il nome viene dal nome del file | `moving` |
 | una sigla | fra i candidati c'e' quella sigla, in cima o no | **aggancia a lei** | `coord_confirmed` / `certain` | `name_and_sky_agree` |
 | una sigla | solo altre cose: quella sigla nel campo non c'e' | **Da confermare**, col nome agganciato come ipotesi e cosa c'e' invece a quelle coordinate | `coord_review` / `low` | `sky_disagrees` |
@@ -261,7 +263,38 @@ Il ramo Da confermare **aggancia comunque** il suo best-guess: un frame non rest
 e nessuna ora si perde. La risposta dell'utente vale `user` / `user` e non si sovrascrive mai:
 chi scrive controlla il lucchetto prima di toccare un oggetto.
 
-**Un oggetto mobile si guarda per primo e sopprime il cielo.** Una cometa era li' quella notte
+**La Luna e i pianeti nel campo** (ADR 0026, passo 41.3). Un frame risolto e datato guarda dove
+stanno la Luna e i sette pianeti alla **meta' posa**, visti dal sito che l'header dice, altrimenti
+da casa (`group`, che presta il sito della notte, gira dopo). Le posizioni sono **astrometriche**
+(tempo di luce si', aberrazione no), come le stelle di catalogo su cui il solver aggancia il WCS
+([`effemeridi.md`](effemeridi.md)). Conta il **centro** del corpo nel rettangolo del campo, non il
+disco che sfiora il bordo; con due corpi, il piu' vicino al centro. Senza nessun sito la Luna non
+si cerca (la parallasse arriva a un grado), i pianeti si' (al massimo 33", Venere). Fuori dalla
+DE421 (un orologio sbagliato) nessun corpo: decide il cono.
+- Vince il corpo, anche sulla sigla di una cometa; solo una sigla che il cielo conferma lo batte
+  (Marco, 2/12/2026): `M 45` scritto e visto resta `M 45` con la Luna davanti. La sigla della
+  cometa non diventa un nome del corpo.
+- `certain` se il corpo e' solo nel campo; `low` e Da confermare se la Luna e' messa dal sito di
+  casa (puo' sbagliare di qualche primo) o se anche un oggetto di catalogo e' nel campo: quale dei
+  due l'utente fotografava, lo dice lui. La scheda propone il corpo per primo, poi i candidati del
+  cono: un clic sul corpo lo conferma (`user`/`user`) e la chiave resta `body:<corpo>`.
+- Il nome di un corpo scritto nell'header, intero (`Moon`, `Luna`, `Jupiter`, `Giove`; le lingue
+  dell'app, `vocab.bodies`), aggancia lo stesso oggetto senza cielo: la Luna non risolta e quella
+  risolta sono un oggetto solo, in qualunque ordine arrivino.
+- L'oggetto e' **uno per corpo**: `objects.catalog_slug = 'body:moon'`, un catalogo incorporato di
+  otto voci senza righe in `catalog_entries`. La chiave non cambia con la lingua; il nome si':
+  il primario e' nella lingua dell'app (Marco, 2/12/2026), `origin = 'catalog'`, e cambiare
+  lingua nelle Impostazioni lo riscrive subito (`spine.body_names`), lasciando il vecchio accanto.
+  A schermo il metodo e' "plate solving ed effemeridi".
+- Prova sul vero (2/12/2026): due grezzi pubblici LCO da 0,4 m (Urano 6/9/2026 da Teide, Nettuno
+  26/10/2026 da Haleakala; CC BY-NC 2.0, fuori dal repo). La scansione non li prende (programma
+  non verificato, ADR 0029): risolti da `astap.solve` dell'app (0,747"/px), passati da
+  `in_field`, `in_the_field` e `decide` col sito dell'header: `body:uranus` e `body:neptune`,
+  `ephemeris` / `certain`. Il disco del pianeta nei pixel sta a 16,3" e 53,9" dal centro, le
+  effemeridi dicono 16,6" e 54,2". Nell'archivio di Marco, 10002 frame risolti, nessun corpo nel
+  campo: nessun oggetto cambia.
+
+**Un oggetto mobile si guarda subito dopo il corpo e sopprime il cielo.** Una cometa era li' quella notte
 e non ci sara' la prossima: il cono restituirebbe l'oggetto fisso che le stava dietro, con tutto
 il punteggio del caso, e lo direbbe **sicuro di se'**. Il lessico che la riconosce sta in
 `vocab.moving` e sbaglia apposta per difetto: dichiarare mobile un oggetto fisso lo toglierebbe
@@ -292,7 +325,7 @@ ancora in coda: un esito del cielo scritto (`pipeline_solutions`) e' definitivo,
 agganciare dal nome un frame che fra un minuto avra' il suo cielo sarebbe una risposta data in
 fretta. Senza questa eccezione -- che sta in `spine/stages.py` (`SKY_TRIED`), dichiarata per
 `identify` e per lui solo -- due delle
-otto situazioni non potrebbero **mai** accadere.
+nove situazioni non potrebbero **mai** accadere.
 
 *E qui c'e' un'attesa voluta che va detta*: **finche' ASTAP non e' installato i frame non hanno
 oggetto**. Il solver li lascia `pending` -- non `failed` -- perche' li riprovera' da solo appena

@@ -173,6 +173,7 @@ export const it = {
   "review.objects.method.name": "metodo: nome nei file",
   "review.objects.method.historic": "metodo: nome storico nei file",
   "review.objects.method.fileName": "metodo: nome del file",
+  "review.objects.method.ephemeris": "metodo: plate solving ed effemeridi",
   "review.objects.confidence.low": "fiducia bassa",
   "review.objects.confidence.high": "fiducia alta",
   "review.objects.notSearched": "Non ancora cercato: il plate solving non \u00e8 ancora passato su questi frame",

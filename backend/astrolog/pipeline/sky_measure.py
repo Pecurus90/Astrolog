@@ -10,6 +10,7 @@ from typing import Any
 
 from ..db.transaction import transaction
 from ..ephemeris.frames import MoonAndSun, moon_and_sun
+from ..ephemeris.in_field import mid_exposure
 from ..measure_list import SIDES, SkySide
 from .airmass import airmass_of, apparent_altitude, at_zenith
 from .altitude import Observed, observed
@@ -68,16 +69,6 @@ def sky_root(
         with transaction(conn):
             conn.executemany(UPSERT, values)
         return SkyResult(written=len(values))
-
-
-def mid_exposure(start_utc: str | None, exposure_s: float | None) -> str | None:
-    """Start plus half the exposure; exposure unknown: the start."""
-    if start_utc is None:
-        return None
-    start = dt.datetime.fromisoformat(start_utc)
-    return (start + dt.timedelta(seconds=(exposure_s or 0.0) / 2)).isoformat(
-        timespec="microseconds"
-    )
 
 
 def sky_side(position_deg: float) -> SkySide:

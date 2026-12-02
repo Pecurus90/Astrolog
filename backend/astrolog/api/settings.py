@@ -2,6 +2,7 @@
 reopen the wizard. Key types and defaults live in `db/config.py`; here a refusal becomes a reply."""
 
 import sqlite3
+from collections.abc import KeysView
 from dataclasses import asdict
 from datetime import datetime
 from typing import cast
@@ -22,7 +23,7 @@ from ..solver import (
     solver_where,
     solver_wrong_env,
 )
-from ..spine import moon_calendar, theme
+from ..spine import body_names, moon_calendar, object_candidates, theme
 from ..spine.group import GroupReason
 from ..weather import view
 from . import tonight_sky
@@ -90,6 +91,15 @@ def _moon_rule_changed(conn: sqlite3.Connection) -> None:
     moon_rule_follows(conn)
 
 
+def _what_follows(conn: sqlite3.Connection, keys: KeysView[str]) -> None:
+    """In the writing transaction: what the written keys judged or named, rewritten."""
+    if config.MOON_KEYS & keys:
+        _moon_rule_changed(conn)
+    if config.LANGUAGE in keys:
+        body_names.follow_language(conn)  # the Moon's object becomes "Moon"
+        object_candidates.write(conn)  # and the first answer on its card
+
+
 def moon_rule_follows(conn: sqlite3.Connection) -> None:
     """What the Moon rule judged, rewritten at once: the settings page and a restored backup."""
     home = home_site(conn)
@@ -143,8 +153,7 @@ def write_settings(
                 raise HTTPException(
                     status_code=422, detail={"code": "out_of_range", "keys": sorted(outside)}
                 )
-            if config.MOON_KEYS & body.values.keys():
-                _moon_rule_changed(conn)
+            _what_follows(conn, body.values.keys())
     except ValueError as err:
         raise HTTPException(status_code=422, detail={"code": "wrong_type"}) from err
     if config.MOON_KEYS & body.values.keys():

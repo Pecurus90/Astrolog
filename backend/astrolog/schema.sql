@@ -551,10 +551,11 @@ CREATE TRIGGER asks_type_folder_moved AFTER UPDATE OF path, retired_at ON pipeli
 -- in SQLite i NULL non contendono un indice unico.
 CREATE TABLE objects (
   id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-  catalog_slug        TEXT,                        -- la voce di catalogo agganciata, se c'e'
+  catalog_slug        TEXT,                        -- la voce di catalogo agganciata, se c'e';
+                                                   -- `body:moon`... per Luna e pianeti (41.3)
   identity_method     TEXT CHECK (identity_method IN ('coord_confirmed', 'coord_review',
                                                       'exact_name', 'historic_name', 'file_name',
-                                                      'user')),
+                                                      'ephemeris', 'user')),
   identity_confidence TEXT CHECK (identity_confidence IN ('certain', 'high', 'low', 'user')),
   identified_at       TEXT,
   created_at          TEXT NOT NULL

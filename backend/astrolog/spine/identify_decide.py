@@ -6,8 +6,10 @@ from enum import StrEnum
 
 from .. import units
 from ..catalog import NamedEntry, NearEntry
+from ..vocab.bodies import body_named, slug_of
 from ..vocab.moving import is_moving_designation
 from . import identify_score as score
+from .identify_bodies import InField
 from .identify_score import Candidate
 
 
@@ -18,6 +20,7 @@ class IdentityMethod(StrEnum):
     EXACT_NAME = "exact_name"
     HISTORIC_NAME = "historic_name"
     FILE_NAME = "file_name"  # a moving designation in the file name (ADR 0026)
+    EPHEMERIS = "ephemeris"  # a body's centre in the solved field (step 41.3)
     USER = "user"
 
 
@@ -29,6 +32,7 @@ class IdentityConfidence(StrEnum):
 
 
 class Branch(StrEnum):
+    BODY = "body"
     MOVING = "moving"
     NAME_AND_SKY_AGREE = "name_and_sky_agree"
     SKY_DISAGREES = "sky_disagrees"
@@ -48,7 +52,8 @@ class IdentifyReason(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Decision:
-    """A catalog `slug` or a free `name`, never both; `nothing` carries neither."""
+    """A catalog `slug` or a free `name`, never both; `nothing` carries neither. A body is a
+    slug of `vocab.bodies`, named by the language at link time."""
 
     branch: Branch
     slug: str | None = None
@@ -85,10 +90,15 @@ def decide(
     hit: NamedEntry | None,
     cands: list[Candidate],
     fov_radius_deg: float | None,
+    body: InField | None = None,
 ) -> Decision:
-    """`hit` is the catalog entry matching `raw_name`, if any; `cands` come best first."""
+    """`hit`: catalog entry of `raw_name`; `cands` best first; `body` the Moon or planet centred
+    in the field. Only a name the sky confirms beats the body."""
     name = (raw_name or "").strip()
 
+    confirmed = hit is not None and any(c.slug == hit.slug for c in cands)
+    if body and not confirmed:
+        return _the_body(body, cands)
     if is_moving_designation(name):
         # A comet moves: the cone would confidently return the fixed object behind it.
         return Decision(
@@ -99,6 +109,15 @@ def decide(
         )
     if cands:
         return _from_the_sky(hit, cands, fov_radius_deg)
+    named_body = body_named(name)
+    if named_body:
+        # So an unsolved Moon and a solved one are one object, in any order.
+        return Decision(
+            Branch.BODY,
+            slug=slug_of(named_body),
+            method=IdentityMethod.EXACT_NAME,
+            confidence=IdentityConfidence.HIGH,
+        )
     if hit:
         method = IdentityMethod.EXACT_NAME if hit.is_primary else IdentityMethod.HISTORIC_NAME
         return Decision(
@@ -113,6 +132,19 @@ def decide(
             review=True,
         )
     return Decision(Branch.NOTHING)
+
+
+def _the_body(body: InField, cands: list[Candidate]) -> Decision:
+    """Certain alone; it asks when the Moon's site is a guess, or a catalog object is also inside
+    the field (which of the two did the user point at?)."""
+    doubt = not body.sure or any(c.in_frame for c in cands)
+    return Decision(
+        Branch.BODY,
+        slug=slug_of(body.body),
+        method=IdentityMethod.EPHEMERIS,
+        confidence=IdentityConfidence.LOW if doubt else IdentityConfidence.CERTAIN,
+        review=doubt,
+    )
 
 
 def _from_the_sky(
