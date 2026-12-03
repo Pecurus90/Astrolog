@@ -41,6 +41,8 @@ def windows_verdict(drive_type: int, nuke: int | None, max_mb: int | None, total
     return nuke == 0 and total <= max_mb * 1024 * 1024
 
 
+# Mutation runs on Linux only: Windows and macOS code never runs there, so never mutated.
+# pragma: no mutate start
 def _windows(folder: str, total: int) -> bool:  # pragma: no cover - Windows only
     if sys.platform != "win32":  # the type checker runs as Linux too
         return False
@@ -97,6 +99,7 @@ def _mac_local(folder: str) -> bool:  # pragma: no cover - macOS only
     return bool(found.f_flags & MNT_LOCAL)
 
 
+# pragma: no mutate end
 def _xdg(folder: Path) -> bool:
     """freedesktop.org Trash spec 1.0: the home trash on the home's disk, else the volume's
     `.Trash/$uid` (sticky, not a link) or `.Trash-$uid`."""

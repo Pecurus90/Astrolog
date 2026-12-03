@@ -188,7 +188,7 @@ def _one_frame(
     sky = store.wcs(conn, frame_id)
     # The whole list, not the page's cap: the header's designation may rank below it.
     cands = candidates(conn, sky, limit=None)
-    fov = geometry.frame_radius_deg(sky) if sky else None
+    fov = geometry.frame_radius_deg(sky)
     # `raw` stays the header's spelling; the name that DECIDES is the ruled one.
     named, hit, ruled = _named_by_rule(conn, raw, with_sky=bool(cands or body or aimed))
     from_file = None if raw else _file_name_kept(conn, frame[_FILE_OBJECT], cands)

@@ -64,3 +64,16 @@ def test_the_header_name_beats_the_file_name(archivio):
     frame = posa(archivio, obj="M 45", dal_file="M31", cielo=M45)
     corri(archivio)
     assert oggetto_di(archivio, frame)["catalog_slug"] == "m-45"
+
+
+def test_the_file_name_picks_among_what_the_sky_sees(archivio):
+    # nel campo di M 31 c'e' anche M 32: il nome del file sceglie quello, il cielo lo conferma
+    frame = posa(archivio, dal_file="M32", cielo=M31)
+    corri(archivio)
+    assert oggetto_di(archivio, frame)["catalog_slug"] == "m-32"
+
+
+def test_the_header_name_beats_a_file_name_the_sky_also_sees(archivio):
+    frame = posa(archivio, obj="M 31", dal_file="M32", cielo=M31)
+    corri(archivio)
+    assert oggetto_di(archivio, frame)["catalog_slug"] == "m-31"

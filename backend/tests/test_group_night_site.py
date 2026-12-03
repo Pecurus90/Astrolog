@@ -4,7 +4,7 @@ frame della stessa notte, se ne dicono uno solo; altrimenti la casa, come prima.
 import pytest
 
 from astrolog.levels import MoonRule
-from astrolog.spine import nights
+from astrolog.spine import group, nights
 from group_bench import (
     ARIZONA,
     ROMA,
@@ -68,6 +68,38 @@ def test_frames_with_coordinates_arriving_later_take_it_from_home(archivio):
     corri(archivio)
     assert _sito(archivio, senza) == "Deserto"
     assert archivio.execute("SELECT COUNT(*) FROM nights").fetchone()[0] == 1
+
+
+def test_the_receipt_counts_the_session_of_a_frame_lent_later(archivio):
+    luogo(archivio, ROMA)
+    luogo(archivio, ARIZONA, casa=False)
+    posa(archivio, quando=UN_ORA_DOPO, oggetto=2)
+    corri(archivio)
+    posa(archivio, quando=SERA_ARIZONA, coord=ARIZONA[1:3])
+    ricevuta = corri(archivio)
+    # la sessione del frame con le coordinate, e quella del frame ripassato nella sua notte
+    assert (ricevuta["nights"], ricevuta["sessions"], ricevuta["errors"]) == (1, 2, 0)
+
+
+def test_a_lent_frame_that_breaks_is_failed_and_told_in_the_receipt(archivio, monkeypatch):
+    luogo(archivio, ROMA)
+    luogo(archivio, ARIZONA, casa=False)
+    senza = posa(archivio, quando=UN_ORA_DOPO, oggetto=2)
+    corri(archivio)
+    con = posa(archivio, quando=SERA_ARIZONA, coord=ARIZONA[1:3])
+    lavora = group._one_frame
+
+    def rotto(conn, frame_id, known, counts):
+        if frame_id == senza:
+            raise RuntimeError("rotto")
+        lavora(conn, frame_id, known, counts)
+
+    monkeypatch.setattr(group, "_one_frame", rotto)
+    ricevuta = corri(archivio)
+    assert stato(archivio, senza) == ("failed", "internal_error")
+    assert stato(archivio, con) == ("done", None)
+    assert ricevuta["errors"] == 1
+    assert ricevuta["errors_detail"] == [{"frame_id": senza, "reason": "RuntimeError: rotto"}]
 
 
 def test_two_sites_in_the_same_night_leave_it_at_home(archivio):

@@ -46,28 +46,23 @@ class Rule:
     amount: float | None
 
 
-def _start(measure: Measure, on: bool, kind: Kind, cmp: Comparison, amount: float | None) -> Rule:
-    return Rule(measure, on, kind, cmp, amount)
-
-
 # The board's rows in its order; starts equal for every setup (ADR 0032, 0039, v63 2.1).
 STARTS: dict[Measure, Rule] = {
     r.measure: r
     for r in (
-        _start(Measure.FWHM, True, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
-        _start(Measure.ECCENTRICITY, False, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
-        _start(Measure.STARS, True, Kind.RELATIVE, Comparison.UNDER, RELATIVE_START),
-        _start(Measure.SNR, True, Kind.RELATIVE, Comparison.UNDER, RELATIVE_START),
-        _start(Measure.BACKGROUND, False, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
-        _start(Measure.ALTITUDE, False, Kind.VALUE, Comparison.UNDER, None),
-        _start(Measure.SIGNAL_WEIGHT, False, Kind.RELATIVE, Comparison.UNDER, RELATIVE_START),
-        _start(Measure.TRAILS, False, Kind.VALUE, Comparison.OVER, 0.0),
-        _start(Measure.SKY_RATE, False, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
-        _start(Measure.MOON_ALTITUDE, False, Kind.VALUE, Comparison.OVER, 0.0),
-        _start(Measure.MOON_SEPARATION, False, Kind.VALUE, Comparison.UNDER,
-               MOON_SEPARATION_START),
-        _start(Measure.MOON_ILLUMINATION, False, Kind.VALUE, Comparison.OVER,
-               MOON_ILLUMINATION_START),
+        Rule(Measure.FWHM, True, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
+        Rule(Measure.ECCENTRICITY, False, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
+        Rule(Measure.STARS, True, Kind.RELATIVE, Comparison.UNDER, RELATIVE_START),
+        Rule(Measure.SNR, True, Kind.RELATIVE, Comparison.UNDER, RELATIVE_START),
+        Rule(Measure.BACKGROUND, False, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
+        Rule(Measure.ALTITUDE, False, Kind.VALUE, Comparison.UNDER, None),
+        Rule(Measure.SIGNAL_WEIGHT, False, Kind.RELATIVE, Comparison.UNDER, RELATIVE_START),
+        Rule(Measure.TRAILS, False, Kind.VALUE, Comparison.OVER, 0.0),
+        Rule(Measure.SKY_RATE, False, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
+        Rule(Measure.MOON_ALTITUDE, False, Kind.VALUE, Comparison.OVER, 0.0),
+        Rule(Measure.MOON_SEPARATION, False, Kind.VALUE, Comparison.UNDER, MOON_SEPARATION_START),
+        Rule(Measure.MOON_ILLUMINATION, False, Kind.VALUE, Comparison.OVER,
+             MOON_ILLUMINATION_START),
     )
 }  # fmt: skip
 
