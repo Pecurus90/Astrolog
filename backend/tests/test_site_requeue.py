@@ -240,3 +240,17 @@ def test_a_restore_that_moves_home_takes_along_the_nights_the_app_assigned(conn)
     )
     assert dove == {"2024-05-19": "Montagna", "2024-05-20": "Casa"}
     assert (_stato(conn, data), _stato(conn, detta)) == ("pending", "done")
+
+
+def test_a_restore_listing_the_old_home_first_still_moves_its_nights(conn):
+    """#122: l'export ordina per nome, e porta anche la casa vecchia con `is_default` 0: anche
+    se arriva prima della nuova, le notti dell'app seguono la casa nuova."""
+    backup.restore(conn, _dal_file(name="Casa", latitude=45.6, longitude=11.667, is_default=1))
+    (casa,) = conn.execute("SELECT id FROM sites WHERE name = 'Casa'").fetchone()
+    _notte(conn, casa, "2024-05-19")
+    file = _dal_file(latitude=46.05, longitude=11.316, is_default=1)
+    vecchia = {"name": "Casa", "latitude": 45.6, "longitude": 11.667, "is_default": 0}
+    file["sites"].insert(0, vecchia)
+    backup.restore(conn, file)
+    (dove,) = conn.execute("SELECT s.name FROM nights JOIN sites s ON s.id = site_id").fetchone()
+    assert dove == "Montagna"

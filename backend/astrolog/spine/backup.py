@@ -229,8 +229,7 @@ def restore(
     replaced: list[str] = []
     with transaction(conn):
         _restore_config(conn, data, this_machine=this_machine)
-        for site in data.get("sites", []):
-            _restore_site(conn, site, now)
+        _restore_sites(conn, data.get("sites", []), now)
         for folder in data.get("folders", []):
             _restore_folder(conn, folder, now)
         for instrument in data.get("instruments", []):
@@ -320,10 +319,19 @@ _HOME = "SELECT id FROM sites WHERE is_default = 1"
 _KEEP_OUT = "DELETE FROM site_sky_dismissed WHERE site_id = ?"
 
 
+def _restore_sites(conn: sqlite3.Connection, sites: list[dict[str, Any]], now: str) -> None:
+    """Home read before the file and after it: the old home may come first in the file (#122)."""
+    before = conn.execute(_HOME).fetchone()
+    for site in sites:
+        _restore_site(conn, site, now)
+    after = conn.execute(_HOME).fetchone()
+    if before is not None and after is not None and before[0] != after[0]:
+        site_requeue.adopt_nights(conn, after[0], before[0])  # as POST /sites/{id}/default
+
+
 def _restore_site(conn: sqlite3.Connection, site: dict[str, Any], now: str) -> None:
     """The zone is computed again, offline: it follows the coordinates, which are in the file."""
-    home = conn.execute(_HOME).fetchone()
-    homeless = home is None
+    homeless = conn.execute(_HOME).fetchone() is None
     if site.get("is_default"):
         conn.execute("UPDATE sites SET is_default = 0 WHERE is_default = 1 AND name <> ?",
                      (site["name"],))  # fmt: skip
@@ -333,8 +341,6 @@ def _restore_site(conn: sqlite3.Connection, site: dict[str, Any], now: str) -> N
     site_id = _upsert(conn, _Table("sites", _SITE, ("name",)), site, now)
     timezone = place.timezone_of(site["latitude"], site["longitude"])
     conn.execute("UPDATE sites SET timezone = ? WHERE id = ?", (timezone, site_id))
-    if site.get("is_default") and home is not None and home[0] != site_id:
-        site_requeue.adopt_nights(conn, site_id, home[0])  # as POST /sites/{id}/default (#122)
     near = [(site["latitude"], site["longitude"])]
     if old is not None and (old[0], old[1]) != near[0]:
         # moved, as PATCH /sites/{id} does: its nights cut again (#113), its "Keep" gone (#121)
