@@ -188,6 +188,17 @@ def test_no_designation_and_two_contenders_in_the_sky():
     assert d.review is True
 
 
+def test_the_field_of_the_frame_weighs_the_contenders():
+    """M 42 quasi al centro, M 43 a meta' del campo: con il campo noto e' M 42; senza, si chiede."""
+    cands = [voce("m-42", size=5.0, sep=0.01), voce("m-43", size=5.0, sep=0.3)]
+    assert decide.decide(raw_name=None, hit=None, cands=cands, fov_radius_deg=0.5).branch == (
+        "sky_only"
+    )
+    assert decide.decide(raw_name=None, hit=None, cands=cands, fov_radius_deg=None).branch == (
+        "sky_ambiguous"
+    )
+
+
 def test_a_free_name_never_creates_an_object_when_the_sky_is_there():
     """Dove il cielo c'e', il cielo e' la misura e il nome e' un'etichetta: nessun oggetto
     fuori catalogo, mai."""

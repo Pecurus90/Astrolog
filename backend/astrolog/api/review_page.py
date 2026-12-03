@@ -157,7 +157,7 @@ def _found_cards(
         object_key = obj.stable_key(row)
         extra = put_out.pop(object_key, None)
         # every frame answered "not an object", the ones still waiting for `identify` included
-        all_out = row["frames"] and linked_out.get(row["id"], 0) == row["frames"]
+        all_out = row["frames"] and linked_out.get(row["id"]) == row["frames"]
         seen = proofs.get(row["id"], frame_proofs.Proofs())
         out.append(
             ObjectCard(
@@ -184,7 +184,7 @@ def _found_cards(
                 key=OBJECT_KEY + object_key,
                 name=totals.name or object_key,
                 slug=object_key if totals.name else None,
-                common_name=common.get(object_key) if totals.name else None,
+                common_name=common.get(object_key),  # a key with no entry is never a slug
                 method=None,
                 confidence=None,
                 searched=True,  # put out by an answer: nothing is asked of the sky
@@ -283,24 +283,29 @@ def _group_cards(
     ]
 
 
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_FRAMES = "frames f"
+_BY_OWNER = " GROUP BY owner, f.object_id"
+
+
 def subjects_by(
     conn: sqlite3.Connection,
     owner: str,
     where: str,
     args: tuple[Any, ...],
     *,
-    source: str = "frames f",
+    source: str = _FRAMES,
 ) -> dict[Any, list[Subject]]:
     """The objects in the field per `owner` (a column of `frames f` or of `source`), the most taken
     first: the same names and order as the other groups' subjects (`objects.subjects`)."""
     groups: dict[Any, dict[str, Any]] = {}
-    for r in conn.execute(
+    for key, object_id, n in conn.execute(
         f"SELECT {owner} AS owner, f.object_id, COUNT(*) AS n FROM {source}"  # noqa: S608
         f" WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.object_id IS NOT NULL {where}"
-        " GROUP BY owner, f.object_id",
+        + _BY_OWNER,
         args,
     ):
-        obj.count_subject(groups.setdefault(r["owner"], {}), r["object_id"], r["n"])
+        obj.count_subject(groups.setdefault(key, {}), object_id, n)
     obj.subjects(conn, groups.values())
     return {k: [Subject(**s) for s in g["subjects"]["found"]] for k, g in groups.items()}
 
@@ -354,20 +359,23 @@ def _common_names(conn: sqlite3.Connection) -> dict[str, str]:
     }
 
 
+_CANDIDATES = (
+    "SELECT object_key, slug, name, common_name, in_frame, source FROM object_candidates"
+    " ORDER BY object_key, rank"
+)
+
+
 def _candidates(conn: sqlite3.Connection) -> dict[str, list[ObjectCandidate]]:
     """What one clicks to answer, and for "the sky says something else" the answer to why."""
     out: dict[str, list[ObjectCandidate]] = {}
-    for r in conn.execute(
-        "SELECT object_key, slug, name, common_name, in_frame, source FROM object_candidates"
-        " ORDER BY object_key, rank"
-    ):
-        out.setdefault(r["object_key"], []).append(
+    for key, slug, name, common_name, in_frame, source in conn.execute(_CANDIDATES):
+        out.setdefault(key, []).append(
             ObjectCandidate(
-                slug=r["slug"],
-                name=r["name"],
-                common_name=r["common_name"],
-                in_frame=None if r["in_frame"] is None else bool(r["in_frame"]),
-                source=r["source"],
+                slug=slug,
+                name=name,
+                common_name=common_name,
+                in_frame=None if in_frame is None else bool(in_frame),
+                source=source,
             )
         )
     return out

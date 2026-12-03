@@ -287,14 +287,16 @@ def test_you_cannot_write_gear_while_the_archive_is_being_read(archivio):
     assert pezzo(archivio, "optics", "TS 130 APO")["notes"] is None
 
 
-def test_a_busy_worker_is_not_an_error_for_whoever_answered():
+def test_a_busy_worker_is_not_an_error_for_whoever_answered(caplog):
     """La risposta **e' gia' scritta** quando si prova a far ripartire il lavoro, e i frame da
     rilavorare sono gia' segnate nel database: le raccoglie la corsa in corso o il prossimo
     *Avvia*. Fallire qui direbbe a chi ha risposto che la sua risposta e' andata persa."""
     finto = mock.Mock()
     finto.board.start.side_effect = WorkerBusyError()
 
-    assert work.after(finto, {"normalize"}) is False
+    with caplog.at_level("INFO"):
+        assert work.after(finto, {"normalize"}) is False
+    assert "un lavoro e' in corso: il lavoro resta in coda" in caplog.messages
 
 
 def test_writing_a_piece_does_not_start_the_work(vuoto):

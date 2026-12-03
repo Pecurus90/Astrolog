@@ -52,8 +52,8 @@ _DESIGNATED = "SELECT 1 FROM minor_bodies WHERE designation = ?"
 
 def minor_orbits(conn: sqlite3.Connection) -> list[mpc.Orbit]:
     """The local copy of the MPC's orbits (`orbits.fetch` writes it); empty until downloaded."""
-    read = (mpc.comet(r["line"]) if r["kind"] == mpc.Kind.COMET else mpc.asteroid(r["line"])
-            for r in conn.execute(_ORBITS))  # fmt: skip
+    read = (mpc.comet(line) if kind == mpc.Kind.COMET else mpc.asteroid(line)
+            for kind, line in conn.execute(_ORBITS))  # fmt: skip
     return [o for o in read if o is not None]
 
 

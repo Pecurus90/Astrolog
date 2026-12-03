@@ -168,7 +168,9 @@ def test_a_draft_counts_beside_and_apply_makes_it_the_rule(api, world):
     assert answer.status_code == 200
     group = _group(api)
     assert (group["discard"], group["draft_discard"], group["has_draft"]) == (1, 0, True)
-    assert api.post("/api/v1/selection/group/apply", params={"key": key}).status_code == 200
+    assert answer.json() == group  # la risposta e' il gruppo dopo la bozza
+    answer = api.post("/api/v1/selection/group/apply", params={"key": key})
+    assert (answer.status_code, answer.json()["discard"]) == (200, 0)
     group = _group(api)
     assert (group["discard"], group["draft_discard"], group["has_draft"]) == (0, None, False)
     fwhm = next(r for r in _detail(api, key)["rules"] if r["measure"] == "fwhm")
@@ -317,8 +319,9 @@ def test_rows_restored_from_the_file_judge_at_once(api, world, tmp_path):
 
 
 def test_an_unknown_group_is_a_404(api, world):
-    answer = api.get("/api/v1/selection/group", params={"key": '["a","b","c"]'})
-    assert (answer.status_code, answer.json()["detail"]) == (404, "group_not_found")
+    for key in ('["a","b","c"]', "non e' una chiave"):
+        answer = api.get("/api/v1/selection/group", params={"key": key})
+        assert (answer.status_code, answer.json()["detail"]) == (404, "group_not_found")
 
 
 @pytest.fixture

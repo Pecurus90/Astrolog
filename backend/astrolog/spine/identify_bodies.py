@@ -1,6 +1,7 @@
 """Which body is a solved frame's own (step 41.3, ADR 0026): its centre inside the field at the
 frame's instant. Pure, like the geometry it leans on."""
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -77,4 +78,4 @@ def minor_pointed(wcs: dict[str, Any], seen: Sequence[MinorSeen]) -> MinorPointe
 
 def _off_centre(wcs: dict[str, Any], body: BodySeen) -> float:
     offset = geometry.tangent_offset_deg(wcs["ra_deg"], wcs["dec_deg"], body.ra_deg, body.dec_deg)
-    return float("inf") if offset is None else offset[0] ** 2 + offset[1] ** 2
+    return math.inf if offset is None else offset[0] ** 2 + offset[1] ** 2

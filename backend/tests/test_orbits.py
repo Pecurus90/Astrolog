@@ -2,6 +2,7 @@
 la copia che si accumula e non si guasta. Risposte registrate: righe vere del MPC del 2/12/2026."""
 
 import gzip
+import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from astrolog.db.transaction import transaction
 from astrolog.orbits import fetch
 from astrolog.spine import stages
 from astrolog.spine.stages import StageName
+from conftest import insert_frame
 from test_ephemeris_minor import DODICI_P, NEOWISE, PIAZZIA, PLUTONE, VESTA, WIRTANEN
 
 CERERE = "00001    3.34  0.15 K2669 274.41935   73.29420   80.24863   10.58803  0.0796923  0.21430445   2.7655526  0 E2026-SD4  7376 127 1801-2026 0.82 M-v 30k MPCORBFIT  4000      (1) Ceres              20260922"  # noqa: E501 - colonne fisse MPC
@@ -191,6 +193,74 @@ def test_new_orbits_send_back_every_frame_identify_passed(db_path, cartella, mon
     # di nuovo, nulla di cambiato: nessuno rimandato, nessun lavoro
     assert api_orbits.round_once(app.state, forced=True) == 0
     assert len(partiti) == 1
+
+
+class Orologio:
+    """`datetime` del giro: l'ora fissa, e solo in UTC."""
+
+    @staticmethod
+    def now(tz):
+        assert tz is UTC
+        return ORA
+
+
+def test_a_round_passes_its_frames_and_the_route_says_what_it_wrote(db_path, cartella, monkeypatch):
+    monkeypatch.setattr(fetch, "_download", Mpc(_risposte([DODICI_P], [VESTA])))
+    monkeypatch.setattr(api_orbits, "cache_dir", lambda: cartella)
+    monkeypatch.setattr(api_orbits, "datetime", Orologio)
+    partiti = []
+    monkeypatch.setattr(api_orbits.work, "after", lambda s, quali: partiti.append((s, list(quali))))
+    app = create_app(db_path)
+    with connect(db_path) as c, transaction(c):
+        config.write(c, fetch.SETTING, 1)
+        fatto = insert_frame(c, "fatto")
+        stages.set_status(c, fatto, StageName.IDENTIFY, stages.StageStatus.DONE)
+    assert api_orbits.round_once(app.state) == 2
+    assert partiti == [(app.state, [StageName.IDENTIFY])]
+    with connect(db_path) as c:
+        assert stages.passed_by(c, StageName.IDENTIFY) == []  # rimandato a identify
+        assert api_orbits.round_once(app.state) is None  # non forzato: il mese non e' passato
+    with TestClient(app, base_url="http://localhost") as client:
+        assert client.get("/api/v1/orbits").json() == {
+            "enabled": True, "status": "ok", "attempted_at": "2026-12-02T20:00:00.000Z",
+            "succeeded_at": "2026-12-02T20:00:00.000Z", "next_at": "2027-01-01T20:00:00.000Z",
+            "comets": 1, "asteroids": 1, "source": "Minor Planet Center",
+        }  # fmt: skip
+
+
+class Sveglia(threading.Event):
+    """`orbits_wake` del giro: suona subito, annota quanto il giro voleva aspettare e lo ferma."""
+
+    def __init__(self, ferma) -> None:
+        super().__init__()
+        self.ferma, self.attese = ferma, []
+
+    def wait(self, timeout=None):
+        self.attese.append(timeout)
+        self.ferma.set()
+        return True
+
+
+def test_the_scheduler_runs_a_forced_round_and_survives_its_fall(db_path, monkeypatch, caplog):
+    app = create_app(db_path)
+    giri = []
+
+    def giro(state, *, forced):
+        giri.append((state, forced, state.orbits_forced.is_set()))
+        state.orbits_forced.set()  # un secondo "scarica ora" durante il giro
+        raise RuntimeError("cade")
+
+    monkeypatch.setattr(api_orbits, "round_once", giro)
+    ferma = threading.Event()
+    app.state.orbits_wake = Sveglia(ferma)
+    api_orbits.wake(app.state)
+    assert not app.state.orbits_forced.is_set()  # svegliare non forza
+    api_orbits.wake(app.state, forced=True)
+    api_orbits.scheduler(app.state, ferma)
+    assert giri == [(app.state, True, False)]
+    assert not app.state.orbits_forced.is_set()  # il giro appena fatto e' gia' fresco
+    assert app.state.orbits_wake.attese == [api_orbits.TICK_S]
+    assert "orbite: il giro e' caduto" in caplog.messages
 
 
 def test_the_routes_say_the_state_and_refuse_a_download_while_off(db_path):

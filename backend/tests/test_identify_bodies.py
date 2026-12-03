@@ -7,6 +7,7 @@ dove le effemeridi lo mettono. Un cielo inventato proverebbe l'aritmetica, non l
 """
 
 import datetime as dt
+import math
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,13 +17,15 @@ from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.ephemeris import in_field
 from astrolog.spine import body_names as nomi_dei_corpi
+from astrolog.spine import declarations as decl
+from astrolog.spine import identify, object_answer
 from astrolog.spine import identify_bodies as corpi
 from astrolog.spine import identify_decide as decide
-from astrolog.spine import object_answer
 from astrolog.spine.declarations import UnknownTargetError
 from astrolog.vocab import bodies as nomi_corpi
 from group_bench import luogo
 from identify_bench import M45, corri, nomi_di, oggetto_di, posa
+from test_identify_decide import sigla, voce
 
 CASA = (45.5455, 11.5354)
 LUNA_SULLE_PLEIADI = "2025-04-01T22:00:00"
@@ -104,6 +107,58 @@ def test_a_field_of_unknown_size_places_no_body():
     assert corpi.in_the_field(con_lati, [giove], site_said=True) == corpi.InField("jupiter", True)
 
 
+def test_a_header_name_the_sky_confirms_beats_the_moon_in_front():
+    """Il nome dell'header confermato dal cielo, anche unico candidato, vince il corpo."""
+    d = decide.decide(raw_name="M 45", hit=sigla("m-45"), cands=[voce("m-45")],
+                      fov_radius_deg=0.9, body=_visto("moon"))  # fmt: skip
+    assert (d.branch, d.slug) == (decide.Branch.NAME_AND_SKY_AGREE, "m-45")
+
+
+def _luna_nel_campo(monkeypatch, frame):
+    """Il corpo da solo, senza candidati del catalogo: il cono ne porta sempre qualcuno, anche
+    fuori campo, quindi il frame non ha cielo e la Luna gliela si da' a mano."""
+    monkeypatch.setattr(identify, "_bodies_placed",
+                        lambda _c, _ids: ({frame: corpi.InField("moon", True)}, {}))  # fmt: skip
+
+
+def test_a_body_in_the_field_speaks_before_the_group_and_the_learned_rule(archivio, monkeypatch):
+    """Il corpo e' cielo che parla: il gruppo senza nome non si consulta, e la regola imparata
+    (che vale solo senza cielo) non si applica. Senza corpo diventerebbero parola dell'utente."""
+    muto = posa(archivio, solve="failed", hash_="muto")
+    _luna_nel_campo(monkeypatch, muto)
+    monkeypatch.setattr(identify.unnamed, "assign", lambda _c, _f: "gruppo")
+    monkeypatch.setattr(identify.unnamed, "named_by_group", lambda _c, _k: ("M 31", None))
+    corri(archivio)
+    o = oggetto_di(archivio, muto)
+    assert (o["catalog_slug"], o["identity_method"]) == ("body:moon", "ephemeris")
+    decl.learn(archivio, "object", "Pippo", "M 31")
+    pippo = posa(archivio, obj="Pippo", solve="failed", hash_="pippo")
+    _luna_nel_campo(monkeypatch, pippo)
+    corri(archivio)
+    o = oggetto_di(archivio, pippo)
+    assert (o["catalog_slug"], o["identity_method"]) == ("body:moon", "ephemeris")
+
+
+def test_of_two_bodies_inside_the_nearest_to_the_centre_is_the_object():
+    """Una congiunzione: due centri nel campo, vince il piu' vicino al centro, in ogni ordine."""
+    campo = {"ra_deg": 40.0, "dec_deg": 10.0, "width_deg": 2.0, "height_deg": 2.0,
+             "rotation_deg": 0.0}  # fmt: skip
+    lontano = in_field.BodySeen("saturn", 40.3, 10.5)
+    vicino = in_field.BodySeen("jupiter", 40.2, 10.1)
+    for visti in ([lontano, vicino], [vicino, lontano]):
+        assert corpi.in_the_field(campo, visti, site_said=True) == corpi.InField("jupiter", True)
+
+
+def test_the_distance_from_the_centre_is_the_square_of_both_offsets():
+    """Sul piano tangente, est e nord insieme; dall'altra parte del cielo, infinita."""
+    campo = {"ra_deg": 40.0, "dec_deg": 10.0}
+    corpo = in_field.BodySeen("jupiter", 40.3, 10.2)
+    est, nord = corpi.geometry.tangent_offset_deg(40.0, 10.0, 40.3, 10.2)
+    assert corpi._off_centre(campo, corpo) == pytest.approx(est**2 + nord**2)
+    dietro = in_field.BodySeen("jupiter", 220.0, -10.0)
+    assert corpi._off_centre(campo, dietro) == math.inf
+
+
 def test_a_header_body_name_without_the_sky_goes_to_the_body():
     d = decide.decide(raw_name="Moon", hit=None, cands=[], fov_radius_deg=None)
     assert d.branch == decide.Branch.BODY
@@ -152,6 +207,28 @@ def test_the_moon_on_the_pleiades_without_a_name_is_the_moon_but_asks(archivio):
     assert obj["catalog_slug"] == "body:moon"
     assert obj["identity_confidence"] == "low"
     assert ricevuta["review"] == 1
+
+
+def test_the_moon_is_sure_only_from_the_site_the_frame_says(archivio, monkeypatch):
+    """Il sito dell'header fa la Luna sicura; quello di casa no, e mezzo sito non e' un sito. Un
+    corpo per ogni frame."""
+    detto = posa(archivio, cielo=M45, quando=LUNA_SULLE_PLEIADI, hash_="detto")
+    _sul_sito(archivio, detto)
+    prestato = posa(archivio, cielo=M45, quando=LUNA_SULLE_PLEIADI, hash_="prestato")
+    mezzo = posa(archivio, cielo=M45, quando=LUNA_SULLE_PLEIADI, hash_="mezzo")
+    archivio.execute("UPDATE frames SET site_lat = 45.0 WHERE id = ?", (mezzo,))
+    _casa(archivio)
+    luna = in_field.BodySeen("moon", *M45)
+    monkeypatch.setattr(identify.in_field, "bodies_seen", lambda istanti, siti: [[luna]] * 3)
+    piazzati, _ = identify._bodies_placed(archivio, [detto, prestato, mezzo])
+    assert piazzati == {
+        detto: corpi.InField("moon", True),
+        prestato: corpi.InField("moon", False),
+        mezzo: corpi.InField("moon", False),
+    }
+    monkeypatch.setattr(identify.in_field, "bodies_seen", lambda istanti, siti: [[luna]])
+    with pytest.raises(ValueError, match="zip"):
+        identify._bodies_placed(archivio, [detto, prestato])
 
 
 def test_the_moon_in_doubt_offers_the_moon_first_on_its_card(archivio):

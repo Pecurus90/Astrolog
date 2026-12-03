@@ -3,8 +3,13 @@ cartelle, cosa e' entrato, cosa e' rimasto fuori e perche'. Le ricevute si scriv
 regola e' sul raggruppamento, non sulla lettura dei file."""
 
 import json
+from types import SimpleNamespace
 
+from astrolog.clock import now_iso
 from astrolog.db.connect import connect
+from astrolog.pipeline.board import StageRecord
+from astrolog.pipeline.board import State as WorkerState
+from astrolog.spine.stages import StageName
 from conftest import add_folder
 
 T0 = "2026-11-15T21:05:00+00:00"
@@ -142,6 +147,58 @@ def test_an_unread_list_no_longer_kept_says_so(client_vuoto, db_path):
     assert r.status_code == 410 and r.json()["detail"]["code"] == "errors_not_kept"
     r = client_vuoto.get("/api/v1/scans/9999/unread")
     assert r.status_code == 404 and r.json()["detail"]["code"] == "scan_not_found"
+
+
+class Tabellone:
+    """Il tabellone del lavoro: in corso o fermo, col record della scansione che dice."""
+
+    def __init__(self, stato, record=None) -> None:
+        self.stato, self.record = stato, record
+
+    def snapshot(self):
+        return SimpleNamespace(state=self.stato)
+
+    def stage_record(self, name):
+        return self.record if name == StageName.SCAN else None
+
+
+def _casa(conn) -> None:
+    conn.execute(
+        "INSERT INTO sites (name, latitude, longitude, timezone, is_default, created_at)"
+        " VALUES ('Casa', 45.0, 9.0, 'Europe/Rome', 1, ?)",
+        (T0,),
+    )
+    conn.commit()
+
+
+def test_the_scan_still_read_says_how_far_it_is(client_vuoto, db_path):
+    """Il gesto che il lavoro sta leggendo e' in corso, col punto a cui e' e il giorno di casa;
+    quello piu' vecchio no. Fermo il lavoro, la ricevuta aperta e' bloccata."""
+    conn = connect(db_path)
+    _casa(conn)
+    a = _folder(conn, "D:/Astro")
+    vecchio = _run(conn, a)
+    corsa = _run(conn, a, ended=False, scanned_at=now_iso())
+    conn.close()
+    stato = client_vuoto.app.state  # pyright: ignore[reportAttributeAccessIssue]
+    vero = (stato.board, stato.gesture)  # lo chiude l'app, alla fine
+    stato.gesture = corsa
+    record = StageRecord(StageName.SCAN, current=3, total=4)
+    try:
+        stato.board = Tabellone(WorkerState.RUNNING, record)
+        nuova, prima = _scans(client_vuoto)["items"]
+        assert (nuova["id"], nuova["outcome"], nuova["started_day"]) == (corsa, "running", "today")
+        assert nuova["progress"] == {"read": 3, "total": 4, "pct": 75}
+        assert nuova["can_retry"] is False  # in corso, non si riprova
+        assert (prima["id"], prima["progress"]) == (vecchio, None)
+        for senza in (StageRecord(StageName.SCAN, total=3), StageRecord(StageName.SCAN, current=0)):
+            stato.board = Tabellone(WorkerState.RUNNING, senza)
+            assert _scans(client_vuoto)["items"][0]["progress"] is None
+        stato.board = Tabellone(WorkerState.IDLE, record)
+        nuova = _scans(client_vuoto)["items"][0]
+        assert (nuova["outcome"], nuova["progress"]) == ("blocked", None)
+    finally:
+        stato.board, stato.gesture = vero
 
 
 def test_no_scan_yet(client_vuoto):

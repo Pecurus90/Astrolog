@@ -9,6 +9,7 @@ Il cielo dei test e' vero: 12P/Pons-Brooks l'11/3/2024 alle 18:10:50 UTC sta, pe
 
 import pytest
 
+from astrolog import units
 from astrolog.ephemeris.minor import MinorSeen
 from astrolog.ephemeris.mpc import Kind
 from astrolog.spine import identify, object_answer
@@ -101,6 +102,16 @@ def test_a_comet_fainter_than_fourteen_or_without_magnitude_is_not_pointed():
     assert corpi.minor_pointed(WCS, [_visto(mag=13.9)]) is not None
 
 
+def test_the_edges_are_inside_the_cone_and_the_magnitude_limit():
+    """Al limite esatto si e' dentro: il cono e la magnitudine sono "fino a"."""
+    sul_bordo = units.angular_separation_deg(8.2607, 32.6922, 8.2607, 32.8922)
+    stretto = {**WCS, "width_deg": sul_bordo * 4, "height_deg": sul_bordo * 4}
+    assert corpi.pointed_radius_deg(stretto) == sul_bordo
+    assert corpi.minor_pointed(stretto, [_visto(dec=32.8922)]) is not None
+    asteroide = _visto(des="4", mag=12.0, kind=Kind.ASTEROID)
+    assert corpi.minor_pointed(WCS, [asteroide]) is not None
+
+
 def test_of_two_the_nearest_to_the_centre():
     p = corpi.minor_pointed(WCS, [_visto(dec=32.6922 + 0.1, des="A"), _visto(des="B")])
     assert p is not None
@@ -131,6 +142,12 @@ def test_a_galaxy_nearer_the_centre_keeps_its_frame():
     assert d.slug == "m-31"
 
 
+def test_a_galaxy_as_far_as_the_comet_lets_the_comet_win_but_asks():
+    d = decide.decide(raw_name=None, hit=None, cands=[_galassia(0.1)], fov_radius_deg=1.4,
+                      body=_puntata(off=0.1))  # fmt: skip
+    assert (d.slug, d.confidence, d.review) == ("minor:12P", "low", True)
+
+
 def test_a_galaxy_farther_out_lets_the_comet_win_but_asks():
     d = decide.decide(raw_name=None, hit=None, cands=[_galassia(0.5)], fov_radius_deg=1.4,
                       body=_puntata(off=0.05))  # fmt: skip
@@ -158,6 +175,22 @@ def test_a_planet_in_the_field_beats_a_comet(archivio, monkeypatch):
 
 
 # --- con l'archivio -----------------------------------------------------------------------
+
+
+def test_a_designation_the_orbits_hold_becomes_the_key_and_drops_the_free_name(archivio):
+    _dodici_p(archivio)
+    libero = decide.Decision(decide.Branch.MOVING, name="12P/Pons-Brooks")
+    d = identify._to_minor_key(archivio, libero)
+    assert (d.slug, d.name) == ("minor:12P", None)
+
+
+def test_the_comets_seen_are_one_list_per_frame_pointed(archivio, monkeypatch):
+    _dodici_p(archivio)
+    f1 = posa(archivio, cielo=DODICI_P_IN_CIELO, quando=QUANDO, campo=CAMPO, hash_="a")
+    f2 = posa(archivio, cielo=DODICI_P_IN_CIELO, quando=QUANDO, campo=CAMPO, hash_="b")
+    monkeypatch.setattr(identify.minor, "minor_seen", lambda orbite, istanti, siti, coni: [[]])
+    with pytest.raises(ValueError, match="zip"):
+        identify._bodies_placed(archivio, [f1, f2])
 
 
 def test_twelve_p_pointed_is_its_object_named_by_the_mpc(archivio):

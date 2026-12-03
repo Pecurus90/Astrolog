@@ -7,9 +7,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 import porta
+from astrolog.api import review_write
 from astrolog.api.app import create_app
 from astrolog.catalog import sesame
 from astrolog.db.connect import connect
+from astrolog.spine import online_names
 from conftest import apply, db
 from identify_bench import M31, posa
 from sesame_bench import REAL_NOTHING, REAL_PGC_2557, REAL_UGC_12158, asks
@@ -42,6 +44,56 @@ def test_a_free_name_card_says_it_can_be_asked_online_and_nothing_yet(client_lib
     card = _card(client_libero, "UGC 12158")
     assert card["online"] == {"can_ask": True, "answer": None}
     assert _card(client_libero, "M 45")["online"] == {"can_ask": False, "answer": None}
+
+
+def test_a_card_that_cannot_ask_never_shows_nor_uses_an_answer(client_libero, monkeypatch):
+    """Una risposta di Sesame per M 45 (scritta da un'altra strada) non vale per la sua scheda: M 45
+    il catalogo lo ha. Neanche M 31, confermato dal cielo e senza candidati, chiede."""
+    monkeypatch.setattr(sesame, "_fetch", lambda url, timeout_s: REAL_UGC_12158)
+    conn = db(client_libero)
+    try:
+        online_names.ask(conn, "M 45", "2026-12-03T10:00:00.000Z")
+        posa(conn, obj="M 31", cielo=M31, hash_="sicuro")
+        posa(conn, obj="M 33", solve="failed", hash_="solo nome")  # nome esatto, a catalogo
+        porta.identify(conn)
+        conn.commit()
+    finally:
+        conn.close()
+    dubbio = _card(client_libero, "M 45")
+    assert dubbio["online"] == {"can_ask": False, "answer": None}
+    assert dubbio["candidates"][0] == {
+        "slug": "m-31", "name": "M 31", "common_name": "Andromeda Galaxy", "in_frame": True,
+        "source": "sky",
+    }  # fmt: skip
+    chiusi = client_libero.get("/api/v1/review/objects/settled").json()["items"]
+    for nome in ("M 31", "M 33"):
+        sicuro = next(c for c in chiusi if c["name"] == nome)
+        assert sicuro["online"] == {"can_ask": False, "answer": None}
+    r = client_libero.post(
+        "/api/v1/review/apply", json={"objects": [{"key": dubbio["key"], "online": True}]}
+    )
+    assert (r.status_code, r.json()["detail"]["code"]) == (409, "online_not_found")
+
+
+def test_an_answered_card_comes_after_the_questions(client_libero):
+    key = _card(client_libero, "PGC 2557")["key"]
+    apply(client_libero, objects=[{"key": key, "not_an_object": True}])
+    aperte = client_libero.get("/api/v1/review").json()["objects"]
+    assert [c["key"] for c in aperte][-1] == key
+    assert len(aperte) == 3
+
+
+def test_using_coordinates_on_a_card_not_on_the_page_is_not_found(client_libero):
+    r = client_libero.post(
+        "/api/v1/review/apply", json={"objects": [{"key": "object:nessuno", "online": True}]}
+    )
+    assert (r.status_code, r.json()["detail"]["code"]) == (404, "not_found")
+    conn = db(client_libero)
+    try:
+        with pytest.raises(LookupError, match="scheda object:nessuno"):
+            review_write._added(conn, "object:nessuno", "2026-12-03T10:00:00.000Z")
+    finally:
+        conn.close()
 
 
 def test_asking_finds_it_and_the_card_shows_the_answer(client_libero, monkeypatch):

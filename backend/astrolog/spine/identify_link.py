@@ -3,7 +3,7 @@ one: the catalog's names for an object may already belong to another."""
 
 import logging
 import sqlite3
-from typing import Any, cast
+from typing import Any
 
 from ..catalog import CatalogEntry, NamedEntry, lookup
 from ..vocab.bodies import is_builtin_slug
@@ -87,7 +87,8 @@ def _name_it(
         # A corrected name is the user's word, not a header label: its origin says so.
         source = "user" if decision.method == IdentityMethod.USER else "raw"
         # `decide` and `_towards` give a decision without an entry its free name.
-        names = [(cast(str, decision.name), source)]
+        free: str = decision.name  # type: ignore[assignment]
+        names = [(free, source)]
     else:
         names = [(entry.name, "catalog")]
         if entry.common_name:

@@ -4,6 +4,7 @@ A learned rule names only where the sky is silent; a user's correction applies e
 
 import datetime as dt
 import logging
+import math
 import sqlite3
 from collections.abc import Iterator
 from dataclasses import asdict, replace
@@ -136,11 +137,14 @@ def _minors_pointed(
 ) -> dict[int, MinorPointed]:
     """Only with the orbits downloaded (`orbits.fetch`); a field of unknown size has no centre."""
     orbits = store.minor_orbits(conn)
-    radii = [identify_bodies.pointed_radius_deg(m) for m in moments]
-    at = [i for i, r in enumerate(radii) if r]
-    if not orbits or not at:
+    if not orbits:
         return {}
-    cones = [minor.Cone(moments[i]["ra_deg"], moments[i]["dec_deg"], radii[i] or 0) for i in at]
+    sized = [(i, identify_bodies.pointed_radius_deg(m)) for i, m in enumerate(moments)]
+    radius_at = [(i, r) for i, r in sized if r]
+    if not radius_at:
+        return {}
+    at = [i for i, _ in radius_at]
+    cones = [minor.Cone(moments[i]["ra_deg"], moments[i]["dec_deg"], r) for i, r in radius_at]
     seen = minor.minor_seen(orbits, [instants[i] for i in at], [sites[i] for i in at], cones)
     pointed = {}
     for i, near in zip(at, seen, strict=True):
@@ -282,7 +286,7 @@ def _with_added(
         return cands
     fields = {k: v for k, v in asdict(hit).items() if k != "is_primary"}
     sep = angular_separation_deg(sky["ra_deg"], sky["dec_deg"], hit.ra_deg, hit.dec_deg)
-    return [Candidate(**fields, sep_deg=sep, score=float("inf"), in_frame=True), *cands]
+    return [Candidate(**fields, sep_deg=sep, score=math.inf, in_frame=True), *cands]
 
 
 def _file_name_kept(

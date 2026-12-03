@@ -2,8 +2,13 @@
 accettato dalla risposta di Sesame, si riconosce come una voce di catalogo: senza cielo per nome,
 col cielo solo se il suo centro cade nel campo (ADR 0026: il cielo decide)."""
 
+import math
+
+import pytest
+
+from astrolog import units
 from astrolog.catalog import sesame
-from astrolog.spine import added_objects, online_names
+from astrolog.spine import added_objects, identify, online_names
 from identify_bench import M31, corri, nomi_di, oggetto_di, posa
 
 UGC_12158 = (340.54386908, 19.99691312)
@@ -63,6 +68,19 @@ def test_a_sky_that_holds_it_confirms_it(archivio):
         "coord_confirmed",
         "certain",
     )
+
+
+def test_the_added_object_in_the_field_competes_first_with_its_distance(archivio):
+    _aggiunto(archivio)
+    voce = added_objects.entry(archivio, "UGC 12158")
+    assert voce is not None
+    campo = {"ra_deg": UGC_12158[0] + 0.1, "dec_deg": UGC_12158[1], "width_deg": 1.0,
+             "height_deg": 1.0, "rotation_deg": 0.0}  # fmt: skip
+    [primo] = identify._with_added([], voce, campo)
+    lontano = units.angular_separation_deg(campo["ra_deg"], campo["dec_deg"], *UGC_12158)
+    assert (primo.slug, primo.score, primo.in_frame) == ("added:ugc 12158", math.inf, True)
+    assert primo.sep_deg == pytest.approx(lontano)
+    assert lontano > 0.09
 
 
 def test_a_sky_elsewhere_asks_as_for_a_catalog_name(archivio):
