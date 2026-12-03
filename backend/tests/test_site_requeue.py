@@ -225,3 +225,18 @@ def test_a_restore_that_moves_a_site_drops_the_keep_of_the_old_place(conn):
     backup.restore(conn, _dal_file(latitude=45.6, longitude=11.667, sky_dismissed=4))
     backup.restore(conn, _dal_file(latitude=46.3, longitude=11.667))
     assert conn.execute("SELECT COUNT(*) FROM site_sky_dismissed").fetchone()[0] == 0
+
+
+def test_a_restore_that_moves_home_takes_along_the_nights_the_app_assigned(conn):
+    """#122: il file fa casa un altro sito; come `POST /sites/{id}/default`, le notti che l'app
+    aveva dato alla casa vecchia la seguono e si ritagliano. Quelle dichiarate restano."""
+    backup.restore(conn, _dal_file(name="Casa", latitude=45.6, longitude=11.667, is_default=1))
+    (casa,) = conn.execute("SELECT id FROM sites WHERE name = 'Casa'").fetchone()
+    data = _in_attesa(conn, None, night=_notte(conn, casa, "2024-05-19"))
+    detta = _in_attesa(conn, None, night=_notte(conn, casa, "2024-05-20", source="declared"))
+    backup.restore(conn, _dal_file(latitude=46.05, longitude=11.316, is_default=1))
+    dove = dict(
+        conn.execute("SELECT night_date, s.name FROM nights JOIN sites s ON s.id = site_id")
+    )
+    assert dove == {"2024-05-19": "Montagna", "2024-05-20": "Casa"}
+    assert (_stato(conn, data), _stato(conn, detta)) == ("pending", "done")
