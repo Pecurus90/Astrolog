@@ -77,6 +77,45 @@ def test_a_chrome_dead_at_start_is_told_at_once_with_its_code(tmp_path):
     assert time.monotonic() - began < 2, "no waiting for a port a dead Chrome never opens"
 
 
+# a Chrome alive but slow to open its port, like a cold CI runner (Issue #51)
+SLOW_CHROME = """import http.server, json, os, sys, time
+open(sys.argv[1], "a").write("x")
+time.sleep(float(sys.argv[2]))
+profile = next(a.split("=", 1)[1] for a in sys.argv if a.startswith("--user-data-dir="))
+class Tabs(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = json.dumps([{"type": "page", "webSocketDebuggerUrl": "ws://lenta"}]).encode()
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(body)
+server = http.server.HTTPServer(("127.0.0.1", 0), Tabs)
+os.makedirs(profile, exist_ok=True)
+open(os.path.join(profile, "DevToolsActivePort"), "w").write(str(server.server_port))
+server.serve_forever()"""
+
+
+def test_a_living_chrome_slower_than_one_try_is_waited_not_started_again(tmp_path, monkeypatch):
+    fake = tmp_path / "lenta.py"
+    fake.write_text(SLOW_CHROME, encoding="utf-8")
+    starts = tmp_path / "avvii"
+    monkeypatch.setattr(cattura, "START_S", 2.0)
+    monkeypatch.setattr(
+        cattura,
+        "chrome_command",
+        lambda chrome, size, profile: [
+            sys.executable,
+            str(fake),
+            str(starts),
+            "2.5",
+            f"--user-data-dir={profile}",
+        ],
+    )
+    proc, url = cattura._start("chrome", (390, 844), str(tmp_path / "profilo"))
+    cattura._kill_tree(proc)
+    assert url == "ws://lenta"
+    assert starts.read_text() == "x", "its start work is not thrown away by a restart"
+
+
 needs_chrome = pytest.mark.skipif(cattura.find_chrome() is None, reason="Chrome is not installed")
 
 PAGE = """<!doctype html><html><body style="margin:0">

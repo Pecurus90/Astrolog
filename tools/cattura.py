@@ -19,7 +19,7 @@ SIZES = {"desktop": (1440, 900), "stretto": (1280, 800), "telefono": (390, 844)}
 LOAD_S = 3.0  # after navigate: the page's scripts and first fetches
 STEP_MS = 800  # after a step's script, before its shot
 START_S = 15.0
-START_TRIES = 2  # a CI runner's Chrome at times dies or hangs at start, Issue #51
+START_TRIES = 2  # a CI runner's Chrome at times dies or is slow at start, Issue #51
 CANDIDATES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
@@ -143,8 +143,8 @@ class ChromeStartError(RuntimeError):
     """Chrome exited or never opened its debugging port."""
 
 
-def _debugger_url(profile: str, proc: subprocess.Popen) -> str:
-    deadline = time.monotonic() + START_S
+def _debugger_url(profile: str, proc: subprocess.Popen, wait_s: float | None = None) -> str:
+    deadline = time.monotonic() + (START_S if wait_s is None else wait_s)
     port_file = os.path.join(profile, "DevToolsActivePort")
     while time.monotonic() < deadline:
         if proc.poll() is not None:
@@ -161,7 +161,9 @@ def _debugger_url(profile: str, proc: subprocess.Popen) -> str:
 
 
 def _start(chrome: str, size: tuple[int, int], profile: str) -> tuple[subprocess.Popen, str]:
-    """Chrome and its page's debugger URL; a failed start is tried again in a clean profile."""
+    """Chrome and its page's debugger URL; a Chrome that dies is tried again in a clean profile."""
+    # a living but slow Chrome keeps the whole time: a restart throws its start work away
+    deadline = time.monotonic() + START_S * START_TRIES
     attempt = 0
     while True:
         folder = os.path.join(profile, str(attempt))
@@ -171,11 +173,11 @@ def _start(chrome: str, size: tuple[int, int], profile: str) -> tuple[subprocess
             stderr=subprocess.DEVNULL,
         )
         try:
-            return proc, _debugger_url(folder, proc)
+            return proc, _debugger_url(folder, proc, deadline - time.monotonic())
         except ChromeStartError:
             _kill_tree(proc)
             attempt += 1
-            if attempt == START_TRIES:
+            if attempt == START_TRIES or time.monotonic() >= deadline:
                 raise
         except BaseException:
             _kill_tree(proc)
