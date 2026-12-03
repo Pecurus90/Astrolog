@@ -7,6 +7,7 @@ import sqlite3
 
 from astrolog import place, site_of
 from astrolog.db.connect import connect
+from astrolog.spine import backup
 from astrolog.spine import declarations as decl
 from astrolog.spine.stages import mark_pending, set_status
 from conftest import insert_frame
@@ -180,3 +181,47 @@ def test_a_second_site_does_not_free_the_frames_waiting_for_a_home(client_vuoto,
         frame = _in_attesa(conn, "no_active_site", coord=(None, None))
     create(client_vuoto, name="Deserto", latitude=33.45, longitude=-111.98)
     assert _stato_di(client_vuoto, frame) == "skipped"
+
+
+def _dal_file(**sito):
+    return {"version": backup.VERSION, "sites": [{"name": "Montagna", "is_default": 0, **sito}]}
+
+
+def _stato(conn, frame):
+    return conn.execute(
+        "SELECT status FROM frame_stages WHERE frame_id = ? AND stage = 'group'", (frame,)
+    ).fetchone()["status"]
+
+
+def test_a_restore_that_brings_a_site_near_waiting_frames_frees_them(conn):
+    """#121: il ripristino porta un sito vicino ai frame fermi sul posto, come lo dichiarasse
+    l'utente: ripartono. Quelli lontani no."""
+    vicino = _in_attesa(conn, "site_unclear")
+    lontano = _in_attesa(conn, "site_unclear", coord=(33.45, -111.98))
+    backup.restore(conn, _dal_file(latitude=45.6, longitude=11.667))
+    assert (_stato(conn, vicino), _stato(conn, lontano)) == ("pending", "skipped")
+
+
+def test_a_restore_that_moves_a_site_frees_the_frames_near_its_old_place(conn):
+    """#121: spostato dal file, il luogo vecchio non ha piu' un sito; i frame fermi li'
+    ripartono, come dopo `PATCH /sites/{id}`, e la domanda torna se serve."""
+    backup.restore(conn, _dal_file(latitude=45.6, longitude=11.667))
+    frame = _in_attesa(conn, "site_unclear")
+    backup.restore(conn, _dal_file(latitude=33.45, longitude=-111.98))
+    assert _stato(conn, frame) == "pending"
+
+
+def test_a_restored_home_frees_the_frames_waiting_for_a_home(conn):
+    """#121: a mani vuote, il file porta la casa: i frame fermi perche' casa non c'era
+    ripartono, come col primo sito dichiarato."""
+    frame = _in_attesa(conn, "no_active_site", coord=(None, None))
+    backup.restore(conn, _dal_file(latitude=33.45, longitude=-111.98, is_default=1))
+    assert _stato(conn, frame) == "pending"
+
+
+def test_a_restore_that_moves_a_site_drops_the_keep_of_the_old_place(conn):
+    """#121: "Tieni" rispondeva alla misura del luogo vecchio; spostato dal file, che non ha
+    una scelta sua, il luogo nuovo propone la sua, come dopo `PATCH /sites/{id}`."""
+    backup.restore(conn, _dal_file(latitude=45.6, longitude=11.667, sky_dismissed=4))
+    backup.restore(conn, _dal_file(latitude=46.3, longitude=11.667))
+    assert conn.execute("SELECT COUNT(*) FROM site_sky_dismissed").fetchone()[0] == 0

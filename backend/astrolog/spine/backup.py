@@ -316,10 +316,13 @@ def _upsert(conn: sqlite3.Connection, t: _Table, row: dict[str, Any], now: str) 
 
 
 _SITE_WHERE = "SELECT latitude, longitude, timezone FROM sites WHERE name = ?"
+_HOME = "SELECT 1 FROM sites WHERE is_default = 1"
+_KEEP_OUT = "DELETE FROM site_sky_dismissed WHERE site_id = ?"
 
 
 def _restore_site(conn: sqlite3.Connection, site: dict[str, Any], now: str) -> None:
     """The zone is computed again, offline: it follows the coordinates, which are in the file."""
+    homeless = conn.execute(_HOME).fetchone() is None
     if site.get("is_default"):
         conn.execute("UPDATE sites SET is_default = 0 WHERE is_default = 1 AND name <> ?",
                      (site["name"],))  # fmt: skip
@@ -329,9 +332,15 @@ def _restore_site(conn: sqlite3.Connection, site: dict[str, Any], now: str) -> N
     site_id = _upsert(conn, _Table("sites", _SITE, ("name",)), site, now)
     timezone = place.timezone_of(site["latitude"], site["longitude"])
     conn.execute("UPDATE sites SET timezone = ? WHERE id = ?", (timezone, site_id))
-    if old is not None and (old[0], old[1]) != (site["latitude"], site["longitude"]):
-        # moved, as PATCH /sites/{id} does: its nights cut again (#113)
+    near = [(site["latitude"], site["longitude"])]
+    if old is not None and (old[0], old[1]) != near[0]:
+        # moved, as PATCH /sites/{id} does: its nights cut again (#113), its "Keep" gone (#121)
         site_requeue.requeue_nights_of(conn, site_id, new_zone=timezone != old[2])
+        conn.execute(_KEEP_OUT, (site_id,))
+        near.append((old[0], old[1]))
+    site_requeue.requeue_waiting(
+        conn, near=near, homeless=homeless and bool(site.get("is_default"))
+    )
     if site.get("sky_dismissed") is not None:
         conn.execute(
             "INSERT OR REPLACE INTO site_sky_dismissed (site_id, bortle) VALUES (?, ?)",
