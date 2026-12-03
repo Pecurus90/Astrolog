@@ -181,3 +181,66 @@ def test_a_mapped_drive_is_one_row_however_it_is_written(monkeypatch):
     )
     assert validate_root("Z:\\Foto", None) == validate_root("z:\\FOTO\\", None) == "Z:\\Foto"
     assert ntpath.splitdrive(validate_root("\\Astro", None))[0] != ""
+
+
+ZONE_DI_WINDOWS = ("SystemDrive", "SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")
+
+
+def test_the_windows_system_zones_without_their_variables(monkeypatch):
+    """Senza le variabili d'ambiente le zone di Windows stanno dove le mette l'installazione."""
+    for nome in ZONE_DI_WINDOWS:
+        monkeypatch.delenv(nome, raising=False)
+    assert paths.blocklist_nt() == (
+        "C:\\",
+        "C:\\Windows",
+        "C:\\Program Files",
+        "C:\\Program Files (x86)",
+        "C:\\ProgramData",
+    )
+
+
+def test_the_windows_system_zones_follow_their_variables(monkeypatch):
+    """Ogni zona letta dalla sua variabile; il disco di sistema sposta le altre; una vuota cade."""
+    for nome in ZONE_DI_WINDOWS:
+        monkeypatch.delenv(nome, raising=False)
+    monkeypatch.setenv("SystemDrive", "D:")
+    assert paths.blocklist_nt()[1:] == (
+        "D:\\Windows",
+        "D:\\Program Files",
+        "D:\\Program Files (x86)",
+        "D:\\ProgramData",
+    )
+    monkeypatch.setenv("SystemRoot", "E:\\Win")
+    monkeypatch.setenv("ProgramFiles", "F:\\Prog")
+    monkeypatch.setenv("ProgramFiles(x86)", "G:\\Prog32")
+    monkeypatch.setenv("ProgramData", "")
+    assert paths.blocklist_nt() == ("D:\\", "E:\\Win", "F:\\Prog", "G:\\Prog32")
+
+
+def test_a_path_takes_the_case_the_disk_lists(tmp_path):
+    """Ogni nome come lo elenca il disco, anche fra fratelli; chi non c'e' resta come scritto,
+    e cosi' chi sta sotto un file o chiude con il separatore."""
+    (tmp_path / "Astro" / "Notte").mkdir(parents=True)
+    (tmp_path / "Astro" / "Altra").mkdir()
+    (tmp_path / "file.txt").write_text("", encoding="utf-8")
+    base = str(tmp_path)
+    assert paths._disk_case(os.path.join(base, "astro", "NOTTE")) == os.path.join(
+        base, "Astro", "Notte"
+    )
+    assert paths._disk_case(os.path.join(base, "ASTRO", "Manca")) == os.path.join(
+        base, "Astro", "Manca"
+    )
+    assert paths._disk_case(os.path.join(base, "file.txt", "x")) == os.path.join(
+        base, "file.txt", "x"
+    )
+    chiuso = os.path.join(base, "astro") + os.sep
+    assert paths._disk_case(chiuso) == chiuso
+
+
+def test_a_name_the_disk_lists_as_written_is_kept(tmp_path):
+    """Su un disco che distingue le maiuscole, 'notte' accanto a 'Notte' resta 'notte'."""
+    (tmp_path / "Notte").mkdir()
+    (tmp_path / "notte").mkdir(exist_ok=True)
+    if len(os.listdir(tmp_path)) < 2:
+        pytest.skip("il disco non distingue le maiuscole")
+    assert paths._disk_case(str(tmp_path / "notte")) == str(tmp_path / "notte")
