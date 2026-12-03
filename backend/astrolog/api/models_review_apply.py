@@ -50,20 +50,25 @@ class LookalikeEdit(BaseModel):
 
 class ObjectEdit(BaseModel):
     """The answer on an object card: a catalog slug (usually a clicked candidate), a hand-written
-    name, or "it is not an object"."""
+    name, "it is not an object", or "Usa queste coordinate" on Sesame's answer (step 41.5)."""
 
     key: str = Field(min_length=1, description="The card's key read from the page.")
     slug: str | None = Field(None, min_length=1)
     name: str | None = Field(None, min_length=1)
     not_an_object: bool = False
+    online: bool = Field(
+        False,
+        description="The card's name becomes an added object with Sesame's coordinates; 409 "
+        "`online_not_found` if Sesame did not find it, or found a catalog entry (send its `slug`).",
+    )
 
     @model_validator(mode="after")
     def one_answer_only(self) -> Self:
         """Exactly one: accepting two would mean choosing for the user which one wins. A name of
         only spaces is no answer: Apply would say "done" with nothing changed."""
         named = bool(self.name and self.name.strip())
-        if [bool(self.slug), named, self.not_an_object].count(True) != 1:
-            raise ValueError("una risposta sola: slug, name oppure not_an_object")
+        if [bool(self.slug), named, self.not_an_object, self.online].count(True) != 1:
+            raise ValueError("una risposta sola: slug, name, not_an_object oppure online")
         return self
 
 

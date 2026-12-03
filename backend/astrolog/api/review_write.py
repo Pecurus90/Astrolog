@@ -8,20 +8,22 @@ from dataclasses import dataclass, field
 from fastapi import HTTPException
 
 from ..db.transaction import transaction
-from ..spine import coordinates as places
-from ..spine import declarations as decl
 from ..spine import (
+    added_objects,
     gear,
     gear_create,
     gear_numbers,
     mosaic,
     object_answer,
+    online_names,
     previews,
     rigs,
     typeless_answer,
     undated,
     unnamed,
 )
+from ..spine import coordinates as places
+from ..spine import declarations as decl
 from ..spine.declarations import TypeAnswer
 from ..spine.group import GroupReason
 from ..spine.stages import StageName, invalidate
@@ -155,6 +157,7 @@ _REFUSALS: tuple[tuple[type[Exception], int, str], ...] = (
     (rigs.WrongKindError, 422, "wrong_kind"),  # [C RFC 9110 15.5.21: 422]
     (gear_create.SpellingTakenError, 409, "spelling_taken"),  # [C RFC 9110 15.5.10: 409]
     (rigs.RigExistsError, 409, "rig_exists"),  # [C RFC 9110 15.5.10: 409]
+    (added_objects.OnlineNotFoundError, 409, "online_not_found"),  # [C RFC 9110 15.5.10: 409]
 )
 
 
@@ -197,7 +200,17 @@ def _answer_object(
     object_key = edit.key.removeprefix(page.OBJECT_KEY)
     if edit.not_an_object:
         return object_answer.declare_not_an_object(conn, object_key, now)
-    return object_answer.declare_found(conn, object_key, slug=edit.slug, name=edit.name, now=now)
+    slug = _added(conn, edit.key, now) if edit.online else edit.slug
+    return object_answer.declare_found(conn, object_key, slug=slug, name=edit.name, now=now)
+
+
+def _added(conn: sqlite3.Connection, key: str, now: str) -> str:
+    """Use these coordinates: Sesame's last answer for the card's name becomes an added object."""
+    card = next((c for c in page.objects(conn)[0] if c.key == key), None)
+    if card is None or not card.name:
+        raise LookupError(f"scheda {key}")
+    said = online_names.read(conn).get(online_names.key_of(card.name))
+    return added_objects.add(conn, said if card.online.can_ask else None, now)
 
 
 def _answer_where(conn: sqlite3.Connection, edit: CoordinatesEdit, now: str) -> list[int]:

@@ -9,15 +9,26 @@ from typing import Any, Final
 from ..place import by_distance, distance_km
 from ..site_of import coordinates_answers, known_sites, site_at
 from ..spine import coordinates as places
-from ..spine import filters_used, frame_proofs, gear, object_answer, rigs, undated, unnamed
+from ..spine import (
+    filters_used,
+    frame_proofs,
+    gear,
+    object_answer,
+    online_names,
+    rigs,
+    undated,
+    unnamed,
+)
 from ..spine import objects as obj
 from ..spine.group import GroupReason
-from ..spine.identify_decide import DOUBT
+from ..spine.identify_decide import DOUBT, IdentityMethod
 from .models_review import (
+    CardOnline,
     FilterCandidate,
     ObjectAnswer,
     ObjectCandidate,
     ObjectCard,
+    OnlineFound,
     RigChoice,
 )
 from .models_review_groups import (
@@ -122,7 +133,7 @@ def objects(conn: sqlite3.Connection) -> tuple[list[ObjectCard], list[ObjectCard
     """`(open, settled)`: open asks, has something to click or an answer; questions first, so the
     work shows. Settled: found objects the app knows, with nothing to click."""
     candidates = _candidates(conn)
-    out = _found_cards(conn, candidates) + _group_cards(conn, candidates)
+    out = _with_online(conn, _found_cards(conn, candidates)) + _group_cards(conn, candidates)
     out.sort(key=lambda c: (not asks(c), c.confidence != DOUBT, -c.frames, c.name or c.key))
     open_cards: list[ObjectCard] = []
     settled: list[ObjectCard] = []
@@ -188,6 +199,62 @@ def _found_cards(
             )
         )
     return out
+
+
+def asks_online(card: ObjectCard) -> bool:
+    """The card of a name the catalog lacks, with no sky to speak (FREE_NAME_ONLY): only there
+    Sesame is offered (ADR 0026)."""
+    return (
+        asks(card)
+        and card.group is None
+        and card.slug is None
+        and card.method == IdentityMethod.EXACT_NAME
+        and not card.candidates
+    )
+
+
+def _with_online(conn: sqlite3.Connection, cards: list[ObjectCard]) -> list[ObjectCard]:
+    """What Sesame said at the last click; landed on a catalog entry, that entry is a candidate."""
+    said = online_names.read(conn)
+    out = []
+    for card in cards:
+        can_ask = asks_online(card)
+        lookup = said.get(online_names.key_of(card.name)) if can_ask and card.name else None
+        entry = _entry(conn, lookup.slug) if lookup and lookup.slug else None
+        out.append(
+            card.model_copy(
+                update={
+                    "online": CardOnline(can_ask=can_ask, answer=_answer(lookup)),
+                    "candidates": [entry] if entry else card.candidates,
+                }
+            )
+        )
+    return out
+
+
+def _answer(lookup: online_names.Lookup | None) -> OnlineFound | None:
+    if lookup is None:
+        return None
+    return OnlineFound(
+        found=lookup.found,
+        name=lookup.oname,
+        ra_deg=lookup.ra_deg,
+        dec_deg=lookup.dec_deg,
+        type_code=lookup.type_code,
+        source=lookup.resolver,
+    )
+
+
+def _entry(conn: sqlite3.Connection, slug: str) -> ObjectCandidate | None:
+    row = conn.execute(_ENTRY, (slug,)).fetchone()
+    if row is None:
+        return None  # a catalog rebuilt since the click: the entry is gone
+    return ObjectCandidate(
+        slug=slug, name=row[0], common_name=row[1], in_frame=None, source="online"
+    )
+
+
+_ENTRY = "SELECT name, common_name FROM catalog_entries WHERE slug = ?"
 
 
 def _group_cards(

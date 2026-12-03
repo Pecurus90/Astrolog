@@ -487,6 +487,7 @@ export const schedaOggetto = fatta<Schema["ObjectCard"]>({
   untimed: 0,
   candidates: [],
   answer: null,
+  online: { can_ask: false, answer: null },
 })
 
 export const cartellaSenzaTipo = fatta<Schema["TypelessFolder"]>({

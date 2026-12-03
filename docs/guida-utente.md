@@ -1017,6 +1017,14 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
   confermare*. Una cometa scritta nel nome del file (*12P*) va allo stesso oggetto. Il pulsante
   in *Impostazioni* arriva col suo disegno; per ora si accendono solo dall'API
   (`orbits_auto`). Gli asteroidi che passano vicino alla Terra non ci sono ancora.
+- **Un nome che l'app non conosce si puo' cercare online, una scheda alla volta.** In *Da
+  confermare*, sulla scheda di un oggetto scritto nei file ma assente dal catalogo dell'app e
+  senza plate solving, *Cerca online* chiede a **Sesame** del CDS di Strasburgo: esce solo il
+  nome, e solo quando premi. Se Sesame lo porta a un oggetto che l'app ha gia' (*PGC 2557* e'
+  *M 31*), te lo propone fra le scelte; altrimenti ti mostra tipo e coordinate, e *Usa queste
+  coordinate* lo aggiunge all'app con la sua fonte: da li' i frame con quel nome lo trovano da
+  soli, e quelli risolti solo se l'oggetto cade nel loro campo. La costellazione e le dimensioni
+  non ci sono: Sesame non le da'.
 - **ASTAP va installato a parte**, col suo catalogo: l'app ti dice se li trova e ti lascia
   indicare dove sta il programma -- al primo avvio e in Impostazioni -- ma non scarica ne' installa
   niente per te. In futuro viaggera' dentro l'app.

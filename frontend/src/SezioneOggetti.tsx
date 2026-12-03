@@ -15,6 +15,7 @@ import {
   rigaDeiFrame,
   voce,
 } from "./Domanda"
+import { OggettoOnline, nomeTrovato, proponeCoordinate } from "./OggettoOnline"
 import { Sezione } from "./Sezione"
 import { provaDegliStrumenti } from "./Soggetti"
 import { api } from "./api/client"
@@ -27,6 +28,7 @@ type Risposta = components["schemas"]["ObjectEdit"]
 // Le due risposte che non sono una voce del campo. Una voce si riconosce dalla sua sigla.
 const ALTRO_NOME = "nome"
 const NON_OGGETTO = "nessuno"
+const ONLINE = "online" // "Usa queste coordinate": la risposta di Sesame diventa un oggetto aggiunto
 
 /** "m31" and "M 31" are one name to whoever types it: not a correction to send. */
 const stessoNome = (a: string, b: string) =>
@@ -203,13 +205,13 @@ function Identificato({
     setAltro(quale === ALTRO_NOME)
     setScritto(nuovo)
     if (quale === NON_OGGETTO)
-      return onRisposta(scheda.key, { key: scheda.key, not_an_object: true })
+      return onRisposta(scheda.key, { key: scheda.key, not_an_object: true, online: false })
     const pulito = nuovo.trim()
     // il nome di adesso riscritto non e' una correzione
     const nuovoNome = quale === ALTRO_NOME && pulito !== "" && !stessoNome(pulito, nome)
     onRisposta(
       scheda.key,
-      nuovoNome ? { key: scheda.key, name: pulito, not_an_object: false } : null,
+      nuovoNome ? { key: scheda.key, name: pulito, not_an_object: false, online: false } : null,
     )
   }
   const titolo = t("review.settled.which", { nome })
@@ -369,7 +371,13 @@ function RigaOggetti({
   const nomeSalvato = salvata === ALTRO_NOME ? (scheda.answer?.name ?? "") : ""
   // La scelta e il nome sono della riga: un nome a meta' non sta nell'accumulo.
   const [scelta, setScelta] = useState<string | null>(
-    risposta ? (risposta.not_an_object ? NON_OGGETTO : (risposta.slug ?? ALTRO_NOME)) : salvata,
+    risposta
+      ? risposta.not_an_object
+        ? NON_OGGETTO
+        : risposta.online
+          ? ONLINE
+          : (risposta.slug ?? ALTRO_NOME)
+      : salvata,
   )
   const [scritto, setScritto] = useState(risposta?.name ?? nomeSalvato)
 
@@ -380,12 +388,14 @@ function RigaOggetti({
     const uguale = quale === salvata && (quale !== ALTRO_NOME || stessoNome(pulito, nomeSalvato))
     if (uguale || (quale === ALTRO_NOME && pulito === "")) return onRisposta(scheda.key, null)
     if (quale === NON_OGGETTO)
-      return onRisposta(scheda.key, { key: scheda.key, not_an_object: true })
+      return onRisposta(scheda.key, { key: scheda.key, not_an_object: true, online: false })
+    if (quale === ONLINE)
+      return onRisposta(scheda.key, { key: scheda.key, online: true, not_an_object: false })
     onRisposta(
       scheda.key,
       quale === ALTRO_NOME
-        ? { key: scheda.key, name: pulito, not_an_object: false }
-        : { key: scheda.key, slug: quale, not_an_object: false },
+        ? { key: scheda.key, name: pulito, not_an_object: false, online: false }
+        : { key: scheda.key, slug: quale, not_an_object: false, online: false },
     )
   }
 
@@ -399,10 +409,13 @@ function RigaOggetti({
     : titolo
   const etichetta = (c: Scheda["candidates"][number]) =>
     c.common_name ? `${c.name} \u00b7 ${c.common_name}` : c.name
+  const coordinate = proponeCoordinate(scheda)
   const nomeDi = (r: Risposta) =>
     r.not_an_object
       ? t("review.objects.none")
-      : (r.name ?? scheda.candidates.find((c) => c.slug === r.slug)?.name ?? "")
+      : r.online && coordinate
+        ? nomeTrovato(scheda, coordinate)
+        : (r.name ?? scheda.candidates.find((c) => c.slug === r.slug)?.name ?? "")
   const salvataDetta = scheda.answer
     ? scheda.answer.kind === "none"
       ? t("review.objects.none")
@@ -427,6 +440,7 @@ function RigaOggetti({
       prova={proveDi(scheda)}
     >
       <Parte capo={capo} prima>
+        {scheda.online.can_ask && <OggettoOnline scheda={scheda} />}
         <Risposte
           etichetta={capo}
           opzioni={[
@@ -435,17 +449,26 @@ function RigaOggetti({
                 scelta === c.slug,
                 etichetta(c),
                 () => manda(c.slug, scritto),
-                t(
-                  c.source === "file_name"
-                    ? "review.objects.frame.fileName"
-                    : c.in_frame === null
-                      ? "review.objects.frame.unknown"
-                      : c.in_frame
-                        ? "review.objects.frame.in"
-                        : "review.objects.frame.out",
-                ),
+                c.source === "online"
+                  ? t("review.objects.online.foundAs", { nome: titolo })
+                  : t(
+                      c.source === "file_name"
+                        ? "review.objects.frame.fileName"
+                        : c.in_frame === null
+                          ? "review.objects.frame.unknown"
+                          : c.in_frame
+                            ? "review.objects.frame.in"
+                            : "review.objects.frame.out",
+                    ),
               ),
             ),
+            ...(coordinate
+              ? [
+                  voce(scelta === ONLINE, t("review.objects.online.use"), () =>
+                    manda(ONLINE, scritto),
+                  ),
+                ]
+              : []),
             voce(scelta === ALTRO_NOME, t("review.objects.other"), () =>
               manda(ALTRO_NOME, scritto),
             ),

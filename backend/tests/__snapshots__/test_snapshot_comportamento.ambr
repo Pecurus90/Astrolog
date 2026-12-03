@@ -2798,6 +2798,10 @@
           '2024-10-31',
           '2024-11-01',
         ]),
+        'online': dict({
+          'answer': None,
+          'can_ask': True,
+        }),
         'rigs': list([
           dict({
             'camera': 'ATR2600M(USB2.0)',
@@ -2829,6 +2833,10 @@
         'nights': list([
           '2024-07-14',
         ]),
+        'online': dict({
+          'answer': None,
+          'can_ask': True,
+        }),
         'rigs': list([
           dict({
             'camera': 'ATR2600M(USB2.0)',
@@ -2855,6 +2863,10 @@
         'nights': list([
           '2024-08-02',
         ]),
+        'online': dict({
+          'answer': None,
+          'can_ask': True,
+        }),
         'rigs': list([
           dict({
             'camera': 'Canon EOS 700D',
@@ -2881,6 +2893,10 @@
         'nights': list([
           '2024-12-20',
         ]),
+        'online': dict({
+          'answer': None,
+          'can_ask': True,
+        }),
         'rigs': list([
           dict({
             'camera': 'ATR2600M(USB2.0)',
@@ -2914,6 +2930,10 @@
         'name': None,
         'nights': list([
         ]),
+        'online': dict({
+          'answer': None,
+          'can_ask': False,
+        }),
         'rigs': list([
         ]),
         'searched': True,
@@ -2942,6 +2962,10 @@
         'name': None,
         'nights': list([
         ]),
+        'online': dict({
+          'answer': None,
+          'can_ask': False,
+        }),
         'rigs': list([
         ]),
         'searched': True,

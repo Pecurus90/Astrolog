@@ -18,11 +18,13 @@ from ..events import Event, receipt
 from ..pipeline import low_objects
 from ..selection import rewrite as selection_rewrite
 from ..site_of import home_site
-from ..vocab.bodies import minor_slug
+from ..units import angular_separation_deg
+from ..vocab.bodies import added_of_slug, minor_slug
 from ..vocab.header_value import normalize_header_value
 from ..vocab.moving import designation_of, is_moving_designation
 from ..vocab.object_label import clean_object_name
 from . import (
+    added_objects,
     archive_criteria,
     body_names,
     gear_usage,
@@ -191,6 +193,7 @@ def _one_frame(
     fov = geometry.frame_radius_deg(sky)
     # `raw` stays the header's spelling; the name that DECIDES is the ruled one.
     named, hit, ruled = _named_by_rule(conn, raw, with_sky=bool(cands or body or aimed))
+    cands = _with_added(cands, hit, sky)
     from_file = None if raw else _file_name_kept(conn, frame[_FILE_OBJECT], cands)
     if from_file:
         named, hit = from_file
@@ -260,12 +263,26 @@ def _named_by_rule(
         own = body_names.builtin_name(conn, target)
         named, entry = object_answer.catalog_target(conn, target) or (own or target, None)
         return named, entry, True
-    return raw, lookup.by_designation(conn, raw), False
+    return raw, lookup.by_designation(conn, raw) or added_objects.entry(conn, raw), False
 
 
 def catalog_entry_of_name(conn: sqlite3.Connection, name: str) -> NamedEntry | None:
     """The entry a name points to as a header name without sky would: learned rules first."""
     return _named_by_rule(conn, clean_object_name(name), with_sky=False)[1]
+
+
+def _with_added(
+    cands: list[Candidate], hit: NamedEntry | None, sky: dict[str, Any]
+) -> list[Candidate]:
+    """An added object the field holds competes first, as its name confirmed by the sky; one
+    outside the field stays out, and the sky disagrees as for a catalog name (ADR 0026)."""
+    if hit is None or not added_of_slug(hit.slug):
+        return cands
+    if not geometry.in_frame(sky, hit.ra_deg, hit.dec_deg):
+        return cands
+    fields = {k: v for k, v in asdict(hit).items() if k != "is_primary"}
+    sep = angular_separation_deg(sky["ra_deg"], sky["dec_deg"], hit.ra_deg, hit.dec_deg)
+    return [Candidate(**fields, sep_deg=sep, score=float("inf"), in_frame=True), *cands]
 
 
 def _file_name_kept(

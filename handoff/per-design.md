@@ -13,6 +13,15 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
 
 ## Da dare
 
+- [da dare] Cerca online in *Da confermare*, passo 41.5, 3/12: la tavola non disegna la scheda
+  di un nome che il catalogo non ha, senza cielo. Nell'app oggi, sopra le scelte: il pulsante a
+  testo «Cerca online» con la nota «Manda solo il nome al CDS di Strasburgo.»; trovato, le righe
+  del Planner («Non è nel catalogo dell'app. Trovato online:», «UGC 12158 · Z 452-45», «galassia
+  · RA 22h 42m · Dec +20° 00′», «Sesame · SIMBAD (CDS)») e la scelta «Usa queste coordinate»;
+  non trovato, la frase del Planner; «Senza rete: riprova più tardi.». Una voce del catalogo
+  trovata online e' una scelta come le altre, con sotto «trovato online come PGC 2557 (Sesame,
+  CDS)» (testi di Marco 3/12). Da disegnare: dove sta il blocco, lo stato «sto chiedendo».
+
 - [da dare] Orbite di comete e asteroidi, passo 41.4, 2/12: in *Impostazioni* (dove stanno i
   servizi) un interruttore «Orbite di comete e asteroidi», spento di fabbrica (`orbits_auto`).
   Acceso, l'app scarica dal Minor Planet Center (credito obbligatorio a schermo) e riscarica da

@@ -131,6 +131,7 @@ Fonti: C norma: 228; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T
 | _REFUSALS | `(rigs.WrongKindError, 422, "wrong_kind"),` | C RFC 9110 15.5.21: 422 |
 | _REFUSALS | `(gear_create.SpellingTakenError, 409, "spelling_taken"),` | C RFC 9110 15.5.10: 409 |
 | _REFUSALS | `(rigs.RigExistsError, 409, "rig_exists"),` | C RFC 9110 15.5.10: 409 |
+| _REFUSALS | `(added_objects.OnlineNotFoundError, 409, "online_not_found"),` | C RFC 9110 15.5.10: 409 |
 
 ### api/scan.py
 

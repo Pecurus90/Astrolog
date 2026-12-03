@@ -125,6 +125,7 @@ def _scheda(key, ra_deg, dec_deg, frames, answer):
         "untimed": 0,
         "candidates": [],
         "answer": answer,
+        "online": {"can_ask": False, "answer": None},  # nessun nome da cercare
     }
 
 

@@ -121,7 +121,7 @@ describe("Da confermare -- gli oggetti", () => {
     aperta()
     const scheda = riga(await vaiASezione(/^oggetti$/i), "NGC 7000")
     fireEvent.click(scelta(scheda, /IC 5070/))
-    expect(await mandati()).toEqual([{ key: "object:ngc-7000", slug: "ic-5070", not_an_object: false }])
+    expect(await mandati()).toEqual([{ key: "object:ngc-7000", slug: "ic-5070", not_an_object: false, online: false }])
   })
 
   it("il nome si scrive, e un nome vuoto non e' una risposta", async () => {
@@ -133,14 +133,14 @@ describe("Da confermare -- gli oggetti", () => {
     fireEvent.change(campo, { target: { value: "   " } })
     applicaSpento()
     fireEvent.change(campo, { target: { value: " Sh2-117 " } })
-    expect(await mandati()).toEqual([{ key: "object:ngc-7000", name: "Sh2-117", not_an_object: false }])
+    expect(await mandati()).toEqual([{ key: "object:ngc-7000", name: "Sh2-117", not_an_object: false, online: false }])
   })
 
   it("non e' un oggetto e' una risposta, e porta solo quella", async () => {
     aperta()
     const scheda = riga(await vaiASezione(/^oggetti$/i), "NGC 7000")
     fireEvent.click(scelta(scheda, /^Non \u00e8 un oggetto/))
-    expect(await mandati()).toEqual([{ key: "object:ngc-7000", not_an_object: true }])
+    expect(await mandati()).toEqual([{ key: "object:ngc-7000", not_an_object: true, online: false }])
   })
 
   it("i frame senza nome si chiamano cosi', e la notte, gli strumenti, il puntamento e l'arco stanno nelle prove", async () => {
@@ -172,7 +172,7 @@ describe("Da confermare -- gli oggetti", () => {
     // la proposta non e' il cielo: il plate solving resta senza oggetti
     expect(prove(scheda)[0]).toBe("Oggetti nel campo=Nessun oggetto trovato: il plate solving non riconosce il campo")
     fireEvent.click(scelta(scheda, /^M 42/))
-    expect(await mandati()).toEqual([{ key: "frames:abc", slug: "m-42", not_an_object: false }])
+    expect(await mandati()).toEqual([{ key: "frames:abc", slug: "m-42", not_an_object: false, online: false }])
   })
 
   it("un oggetto preso dal nome del file lo dice nel metodo", async () => {

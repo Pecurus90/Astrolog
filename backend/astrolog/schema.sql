@@ -634,6 +634,40 @@ CREATE TABLE minor_bodies_fetch (
   next_at      TEXT NOT NULL
 ) STRICT;
 
+-- Cio' che Sesame del CDS ha risposto per un nome che il catalogo non ha (passo 41.5; DERIVATO:
+-- lo scrive `spine/online_names.py` a ogni clic su «Cerca online», Da confermare lo legge). `key`
+-- e' `online_names.key_of`; un guasto di rete non si scrive. `slug`: la voce del catalogo in cui
+-- la risposta cade, che si propone al posto di un oggetto nuovo.
+CREATE TABLE online_lookups (
+  key       TEXT PRIMARY KEY,
+  name      TEXT NOT NULL,                          -- come l'header lo scrive
+  found     INTEGER NOT NULL CHECK (found IN (0, 1)),
+  oname     TEXT,                                   -- il nome principale per Sesame
+  ra_deg    REAL CHECK (ra_deg BETWEEN 0 AND 360),
+  dec_deg   REAL CHECK (dec_deg BETWEEN -90 AND 90),
+  type_code TEXT,
+  resolver  TEXT CHECK (resolver IN ('simbad', 'ned', 'vizier')),
+  slug      TEXT,
+  asked_at  TEXT NOT NULL,
+  CHECK ((found = 1) = (oname IS NOT NULL AND ra_deg IS NOT NULL AND dec_deg IS NOT NULL
+                        AND resolver IS NOT NULL))
+) STRICT;
+
+-- Gli oggetti aggiunti (planner.md, "Oggetti aggiunti e fonti online"; DICHIARATO: la parola
+-- dell'utente che accetta la risposta di Sesame in Da confermare). Fuori dal catalogo, con la fonte:
+-- la chiave dell'app e' `added:` + `key` (`vocab/bodies.py`), e identify li riconosce per nome
+-- senza cielo, col cielo se il centro cade nel campo.
+CREATE TABLE added_objects (
+  key       TEXT PRIMARY KEY,                       -- `online_names.key_of`
+  name      TEXT NOT NULL,                          -- come l'header lo scrive: il nome a schermo
+  oname     TEXT NOT NULL,                          -- il nome principale per Sesame
+  ra_deg    REAL NOT NULL CHECK (ra_deg BETWEEN 0 AND 360),
+  dec_deg   REAL NOT NULL CHECK (dec_deg BETWEEN -90 AND 90),
+  type_code TEXT,
+  resolver  TEXT NOT NULL CHECK (resolver IN ('simbad', 'ned', 'vizier')),
+  added_at  TEXT NOT NULL
+) STRICT;
+
 -- Il vento in quota tipico di un sito: i 101 percentili del vento a 700 hPa medio nelle ore di
 -- ogni notte dell'ultimo anno, quante notti li hanno fatti e le coordinate del posto che hanno
 -- misurato (`weather/climate.py`). Una riga per sito, rifatta una volta l'anno o se il sito si sposta.

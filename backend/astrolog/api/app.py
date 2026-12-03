@@ -54,6 +54,7 @@ from . import (
     pipeline,
     previews,
     review,
+    review_online,
     scan,
     scan_history,
     search,
@@ -376,7 +377,8 @@ def create_app(  # noqa: PLR0913
                    objects, orbits, folders, previews, scan, scan_history, selection,
                    selection_preview,
                    selection_starts,
-                   services, search, pipeline, review, sites, settings, tonight, weather,
+                   services, search, pipeline, review, review_online, sites, settings, tonight,
+                   weather,
                    year):  # fmt: skip
         app.include_router(routes.router)
     page.mount_fallback(app)  # last: `page.mount_fallback` says why

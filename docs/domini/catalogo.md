@@ -164,6 +164,18 @@ User-Agent con un contatto (`net.USER_AGENT`): senza, Wikimedia concede 10 richi
 Dove la fonte tace, "non arricchito" e' un campo. La spina non tocca la rete in nessun punto, ma
 l'app non e' offline-first: arricchimento e meteo sono benvenuti dove non sono il cuore.
 
+**Sesame del CDS (passo 41.5, ADR 0026), solo al clic.** In Da confermare, sulla scheda di un nome
+che il catalogo non ha e senza cielo, «Cerca online» manda **solo quel nome** (`catalog/sesame.py`,
+cascata SIMBAD, NED, VizieR); ogni clic chiede di nuovo, la risposta resta scritta
+(`online_lookups`), un guasto di rete no. Il tipo SIMBAD si legge nei nostri codici
+(`otypedef`). **Il catalogo prima**: se Sesame porta il nome a una voce che abbiamo -- per il
+suo nome, o perche' il punto cade nella sua estensione (semiasse, almeno 1') -- la proposta e'
+quella voce, mai un secondo oggetto per lo stesso cielo. Altrimenti «Usa queste coordinate»
+scrive un **oggetto aggiunto** (`added_objects`, chiave `added:`), con la fonte
+([`planner.md`](planner.md), *Oggetti aggiunti*). Identify lo trova come una sigla: senza cielo
+per nome (`name_only`, anche in un'altra grafia con la stessa chiave); col cielo solo se il suo
+centro cade nel campo (`name_and_sky_agree`), altrimenti il cielo dissente e chiede.
+
 ## Cosa NON fa
 
 Non si aggiorna da solo e non scarica niente all'avvio. Non inventa un valore mancante. Non

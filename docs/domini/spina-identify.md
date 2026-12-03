@@ -234,7 +234,7 @@ leggendo la prosa di un motivo non e' un test.
 | niente, o un nome libero | piu' candidati vicini di punteggio: distinti, il secondo almeno 0,6 del primo; uno dentro l'altro, almeno 0,9 | **Da confermare**, agganciato al migliore | `coord_review` / `low` | `sky_ambiguous` |
 | una sigla | niente cielo (frame non risolto) | **aggancia dal nome** | `exact_name` / `high` | `name_only` |
 | un nome storico (`NGC 224` per M 31) | niente cielo | **aggancia dal nome** | `historic_name` / `high` | `name_only` |
-| un nome libero | niente cielo | **aggancia a un oggetto fuori catalogo che porta quel nome**, e va in Da confermare | `exact_name` / `low` | `free_name_only` |
+| un nome libero | niente cielo | **aggancia a un oggetto fuori catalogo che porta quel nome**, e va in Da confermare; un oggetto aggiunto da Sesame (`added:`, [`catalogo.md`](catalogo.md)) vale come una sigla | `exact_name` / `low` | `free_name_only` |
 | niente | niente cielo, o un cielo senza candidati | nessun oggetto: lo stadio si chiude `skipped` col codice `no_name_no_sky`, e Da confermare lo chiede **per gruppo** (notte, camera, telescopio, puntamento); se l'utente ha detto che non e' un oggetto, `skipped` col codice `not_an_object` | -- | `nothing` |
 
 **Il nome del file** (ADR 0026, passo 41.1; `frames.file_object`, letto dalla scansione in

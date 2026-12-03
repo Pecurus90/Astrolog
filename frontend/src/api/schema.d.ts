@@ -1620,6 +1620,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/review/objects/online": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search Online
+         * @description Asks Sesame for the name of one card, every click anew.
+         *
+         *     404 `not_found` if the card is gone or no longer asked (an old page); 409 `not_a_free_name`
+         *     if the card is not a name the catalog lacks with no sky.
+         */
+        post: operations["search_online"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/places": {
         parameters: {
             query?: never;
@@ -2619,6 +2642,16 @@ export interface components {
             bias_adu: number | null;
             /** Frames */
             frames: number;
+        };
+        /** CardOnline */
+        CardOnline: {
+            /**
+             * Can Ask
+             * @description Search online is offered: an open card of a name the catalog lacks, no sky.
+             */
+            can_ask: boolean;
+            /** @description The last answer; none before the first click. */
+            answer: components["schemas"]["OnlineFound"] | null;
         };
         /** ChartFrameOut */
         ChartFrameOut: {
@@ -5231,10 +5264,10 @@ export interface components {
             in_frame: boolean | null;
             /**
              * Source
-             * @description Who proposes it: the sky, or the file name of an unnamed group (ADR 0026), which on screen reads "dal nome del file".
+             * @description Who proposes it: the sky, the file name of an unnamed group (ADR 0026), which on screen reads "dal nome del file", or Sesame, which brought the card's name to this entry ("trovato online come ...").
              * @enum {string}
              */
-            source: "sky" | "file_name";
+            source: "sky" | "file_name" | "online";
         };
         /**
          * ObjectCard
@@ -5299,6 +5332,12 @@ export interface components {
             candidates: components["schemas"]["ObjectCandidate"][];
             /** @description An answered card stays on the page, so one can change one's mind. */
             answer: components["schemas"]["ObjectAnswer"] | null;
+            /**
+             * @default {
+             *       "can_ask": false
+             *     }
+             */
+            online: components["schemas"]["CardOnline"];
         };
         /** ObjectDetail */
         ObjectDetail: {
@@ -5331,7 +5370,7 @@ export interface components {
         /**
          * ObjectEdit
          * @description The answer on an object card: a catalog slug (usually a clicked candidate), a hand-written
-         *     name, or "it is not an object".
+         *     name, "it is not an object", or "Usa queste coordinate" on Sesame's answer (step 41.5).
          */
         ObjectEdit: {
             /**
@@ -5348,6 +5387,12 @@ export interface components {
              * @default false
              */
             not_an_object: boolean;
+            /**
+             * Online
+             * @description The card's name becomes an added object with Sesame's coordinates; 409 `online_not_found` if Sesame did not find it, or found a catalog entry (send its `slug`).
+             * @default false
+             */
+            online: boolean;
         };
         /**
          * ObjectFacts
@@ -5503,6 +5548,48 @@ export interface components {
              * @description A bias of zero is no bias: it is not declared.
              */
             bias_adu: number;
+        };
+        /** OnlineAsk */
+        OnlineAsk: {
+            /**
+             * Key
+             * @description The card's key, as `GET /review` gives it.
+             */
+            key: string;
+        };
+        /** OnlineAsked */
+        OnlineAsked: {
+            /**
+             * Status
+             * @description `offline`: the service did not answer; on screen it says so, and the card keeps its last answer.
+             * @enum {string}
+             */
+            status: "found" | "not_found" | "offline";
+            answer: components["schemas"]["OnlineFound"] | null;
+        };
+        /**
+         * OnlineFound
+         * @description What Sesame of the CDS answered for the card's name (step 41.5), as written at the click.
+         */
+        OnlineFound: {
+            /** Found */
+            found: boolean;
+            /**
+             * Name
+             * @description Sesame's main name for it, spaces made single.
+             */
+            name: string | null;
+            /** Ra Deg */
+            ra_deg: number | null;
+            /** Dec Deg */
+            dec_deg: number | null;
+            /**
+             * Type Code
+             * @description In the catalog's codes; empty if none fits.
+             */
+            type_code: string | null;
+            /** @description Which list of the CDS knew it: on screen with Sesame and the CDS. */
+            source: components["schemas"]["Resolver"] | null;
         };
         /** OrbitsOut */
         OrbitsOut: {
@@ -5795,6 +5882,11 @@ export interface components {
             /** Not Measured */
             not_measured: number;
         };
+        /**
+         * Resolver
+         * @enum {string}
+         */
+        Resolver: "simbad" | "ned" | "vizier";
         /** RetireOut */
         RetireOut: {
             /** Folder Id */
@@ -10694,6 +10786,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewApplied"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_online: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnlineAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnlineAsked"];
                 };
             };
             /** @description Validation Error */

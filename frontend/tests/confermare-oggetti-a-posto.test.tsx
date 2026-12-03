@@ -168,7 +168,7 @@ describe("Da confermare -- gli oggetti identificati", () => {
     fireEvent.click(scelta(correzione(sezione), /^Non è un oggetto/))
     expect(scelto(scelta(correzione(sezione), /^Non è un oggetto/))).toBe(true)
     expect(piede()).toBe("1modifica da applicare")
-    expect(await mandati()).toEqual([{ key: "object:m-3", not_an_object: true }])
+    expect(await mandati()).toEqual([{ key: "object:m-3", not_an_object: true, online: false }])
   })
 
   it("un altro nome si scrive; vuoto, o tornati a Resta, non c'e' niente da mandare", async () => {
@@ -187,7 +187,7 @@ describe("Da confermare -- gli oggetti identificati", () => {
     fireEvent.click(scelta(correzione(sezione), "Altro nome"))
     // il nome scritto e' della riga: torna com'era
     expect(within(correzione(sezione)).getByLabelText("Nome dell'oggetto")).toHaveProperty("value", " NGC 5272 ")
-    expect(await mandati()).toEqual([{ key: "object:m-3", name: "NGC 5272", not_an_object: false }])
+    expect(await mandati()).toEqual([{ key: "object:m-3", name: "NGC 5272", not_an_object: false, online: false }])
   })
 
   it("il nome di adesso riscritto in Altro nome non e' una correzione", async () => {

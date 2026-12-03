@@ -5,7 +5,15 @@ import logging
 import sqlite3
 
 from ..db import config
-from ..vocab.bodies import BODY_SLUG, body_of_slug, is_body_slug, minor_of_slug, name_in
+from ..vocab.bodies import (
+    BODY_SLUG,
+    added_of_slug,
+    body_of_slug,
+    is_body_slug,
+    minor_of_slug,
+    name_in,
+)
+from . import added_objects
 
 log = logging.getLogger(__name__)
 
@@ -29,10 +37,12 @@ _MINOR_NAME = "SELECT name FROM minor_bodies WHERE designation = ?"
 
 
 def builtin_name(conn: sqlite3.Connection, slug: str | None) -> str | None:
-    """The name of one of the app's own keys: a body in the app's language, a minor body as the
-    MPC writes it. `None`: not one of them, or a minor body the local orbits do not hold."""
+    """The name of an app key: a body in the app's language, a minor body as the MPC writes it, an
+    added object as its header did. `None`: not one, or one the local tables do not hold."""
     if is_body_slug(slug):
         return name_now(conn, body_of_slug(slug) or "")
+    if added_of_slug(slug):
+        return added_objects.name_of(conn, slug)
     designation = minor_of_slug(slug)
     row = conn.execute(_MINOR_NAME, (designation,)).fetchone() if designation else None
     return row[0] if row else None

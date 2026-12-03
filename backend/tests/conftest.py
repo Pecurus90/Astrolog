@@ -24,7 +24,7 @@ import porta
 from astrolog import astap, place
 from astrolog.api import scan as api_scan
 from astrolog.api.app import create_app
-from astrolog.catalog import bundle, load
+from astrolog.catalog import bundle, load, sesame
 from astrolog.db.connect import connect, create_database
 from astrolog.db.transaction import transaction
 from astrolog.orbits import fetch as orbits_fetch
@@ -44,7 +44,7 @@ iers.conf.auto_max_age = None
 
 # I moduli che scaricano, ognuno col suo `_fetch` che le prove sostituiscono. Che l'elenco sia
 # completo lo tiene `test_place.test_every_module_that_downloads_is_fenced`, dai sorgenti.
-SCARICANO = (place, climate, forecast, history, meteoblue, sky, orbits_fetch)
+SCARICANO = (place, climate, forecast, history, meteoblue, sky, orbits_fetch, sesame)
 
 
 def porta_di(modulo) -> str:

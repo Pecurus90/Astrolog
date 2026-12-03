@@ -92,6 +92,18 @@ export function cielo(ra: number, dec: number): string {
   return t("sky.point", { ra: numero(decimo(ra) % 360), dec: numero(decimo(dec)) })
 }
 
+/** Un punto del cielo come lo scrive la tavola del Planner (`sky.pointHm`): ore e minuti, gradi e
+ *  primi, al minuto arrotondato (21h 11,8m e' 21h 12m). Il segno della declinazione c'e' sempre. */
+export function cieloOre(ra: number, dec: number): string {
+  const minuti = Math.round((((ra % 360) + 360) % 360) * 4) % (24 * 60) // un grado, 4 minuti di tempo
+  const primi = Math.round(Math.abs(dec) * 60)
+  const due = (n: number) => String(n).padStart(2, "0")
+  const ascensione = `${Math.floor(minuti / 60)}h ${due(minuti % 60)}m`
+  const segno = dec < 0 && primi > 0 ? MENO : "+"
+  const declinazione = `${segno}${Math.floor(primi / 60)}\u00b0 ${due(primi % 60)}\u2032`
+  return t("sky.pointHm", { ra: ascensione, dec: declinazione })
+}
+
 // Spazio sottile non separabile (U+202F): la cifra non va a capo a meta'.
 const SPAZIO_SOTTILE = "\u202F"
 // Il meno vero (U+2212), come la tavola (`AL.virg`): il trattino e' piu' corto della cifra.

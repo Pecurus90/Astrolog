@@ -45,9 +45,22 @@ def minor_of_slug(slug: str | None) -> str | None:
     return slug.removeprefix(MINOR_SLUG) if slug and slug.startswith(MINOR_SLUG) else None
 
 
+# An object the user added from Sesame's answer (step 41.5): the key of `added_objects` follows.
+ADDED_SLUG = "added:"
+
+
+def added_slug(key: str) -> str:
+    return ADDED_SLUG + key
+
+
+def added_of_slug(slug: str | None) -> str | None:
+    return slug.removeprefix(ADDED_SLUG) if slug and slug.startswith(ADDED_SLUG) else None
+
+
 def is_builtin_slug(slug: str | None) -> bool:
-    """A key of the app's own, without rows in `catalog_entries`: a body, or a minor body."""
-    return is_body_slug(slug) or bool(minor_of_slug(slug))
+    """A key of the app's own, without rows in `catalog_entries`: a body, a minor body, an added
+    object."""
+    return is_body_slug(slug) or bool(minor_of_slug(slug)) or bool(added_of_slug(slug))
 
 
 def name_in(body: str, language: str) -> str:

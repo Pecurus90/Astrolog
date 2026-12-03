@@ -992,3 +992,14 @@ Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725
 - **Prima voce.** La tavola non ha un corpo del Sistema solare. Nell'app, sulla scheda in dubbio di
   un corpo, la prima voce e' il corpo stesso (*Luna*, «nell'inquadratura»), seguita dai candidati
   del catalogo. Il nome e' nella lingua dell'app (Marco 2/12).
+
+## Da confermare -- Cerca online (passo 41.5, 3/12)
+
+- **Il blocco non e' disegnato.** La tavola di Da confermare non ha la ricerca online: l'app la
+  mette sopra le scelte della scheda di un nome fuori catalogo e senza cielo, col pulsante a testo
+  delle altre pagine e le note della scheda (voce in `per-design.md`).
+- **Parole dal Planner, riga piu' corta.** Le frasi vengono dalla tavola del Planner (727-729), ma
+  la riga dei dettagli non ha costellazione ne' dimensioni («galassia · RA 22h 42m · Dec +20° 00′»):
+  Sesame non le da'. Il nome e' quello della scheda seguito da quello di Sesame, non un nome proprio.
+- **Testi nuovi** (Marco 3/12): «Cerca online», «Manda solo il nome al CDS di Strasburgo.», «Usa
+  queste coordinate», «Senza rete: riprova più tardi.», «trovato online come …».

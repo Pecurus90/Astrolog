@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from ..catalog.sesame import Resolver
 from .models_page import Page
 from .models_review_groups import (
     FrameRig,
@@ -117,10 +118,31 @@ class ObjectCandidate(BaseModel):
     in_frame: bool | None = Field(
         description="None when the sky carries no sides or rotation: it was called a circle."
     )
-    source: Literal["sky", "file_name"] = Field(
-        description="Who proposes it: the sky, or the file name of an unnamed group (ADR 0026), "
-        'which on screen reads "dal nome del file".'
+    source: Literal["sky", "file_name", "online"] = Field(
+        description="Who proposes it: the sky, the file name of an unnamed group (ADR 0026), "
+        'which on screen reads "dal nome del file", or Sesame, which brought the card\'s name to '
+        'this entry ("trovato online come ...").'
     )
+
+
+class OnlineFound(BaseModel):
+    """What Sesame of the CDS answered for the card's name (step 41.5), as written at the click."""
+
+    found: bool
+    name: str | None = Field(description="Sesame's main name for it, spaces made single.")
+    ra_deg: float | None
+    dec_deg: float | None
+    type_code: str | None = Field(description="In the catalog's codes; empty if none fits.")
+    source: Resolver | None = Field(
+        description="Which list of the CDS knew it: on screen with Sesame and the CDS."
+    )
+
+
+class CardOnline(BaseModel):
+    can_ask: bool = Field(
+        description="Search online is offered: an open card of a name the catalog lacks, no sky."
+    )
+    answer: OnlineFound | None = Field(description="The last answer; none before the first click.")
 
 
 class ObjectAnswer(BaseModel):
@@ -173,6 +195,7 @@ class ObjectCard(BaseModel):
     answer: ObjectAnswer | None = Field(
         description="An answered card stays on the page, so one can change one's mind."
     )
+    online: CardOnline = Field(default=CardOnline(can_ask=False, answer=None))
 
 
 class SettledObjects(Page[ObjectCard]):
