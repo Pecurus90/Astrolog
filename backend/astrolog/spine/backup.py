@@ -16,7 +16,7 @@ from ..db.transaction import transaction
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
 from ..selection import rewrite as selection_rewrite
-from . import declarations, gear, gear_usage, previews
+from . import declarations, gear, gear_usage, previews, site_requeue
 
 log = logging.getLogger(__name__)
 
@@ -315,6 +315,9 @@ def _upsert(conn: sqlite3.Connection, t: _Table, row: dict[str, Any], now: str) 
     return found.fetchone()[0]
 
 
+_SITE_WHERE = "SELECT latitude, longitude, timezone FROM sites WHERE name = ?"
+
+
 def _restore_site(conn: sqlite3.Connection, site: dict[str, Any], now: str) -> None:
     """The zone is computed again, offline: it follows the coordinates, which are in the file."""
     if site.get("is_default"):
@@ -322,11 +325,13 @@ def _restore_site(conn: sqlite3.Connection, site: dict[str, Any], now: str) -> N
                      (site["name"],))  # fmt: skip
     if "sky_source" in site:  # the sky is whole: a file older than sky_nights says none
         site = {"sky_nights": None, **site}
+    old = conn.execute(_SITE_WHERE, (site["name"],)).fetchone()
     site_id = _upsert(conn, _Table("sites", _SITE, ("name",)), site, now)
-    conn.execute(
-        "UPDATE sites SET timezone = ? WHERE name = ?",
-        (place.timezone_of(site["latitude"], site["longitude"]), site["name"]),
-    )
+    timezone = place.timezone_of(site["latitude"], site["longitude"])
+    conn.execute("UPDATE sites SET timezone = ? WHERE id = ?", (timezone, site_id))
+    if old is not None and (old[0], old[1]) != (site["latitude"], site["longitude"]):
+        # moved, as PATCH /sites/{id} does: its nights cut again (#113)
+        site_requeue.requeue_nights_of(conn, site_id, new_zone=timezone != old[2])
     if site.get("sky_dismissed") is not None:
         conn.execute(
             "INSERT OR REPLACE INTO site_sky_dismissed (site_id, bortle) VALUES (?, ?)",
