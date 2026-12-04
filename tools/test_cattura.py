@@ -78,7 +78,7 @@ def test_a_chrome_dead_at_start_is_told_at_once_with_its_code(tmp_path):
 
 
 # a Chrome alive but slow to open its port, like a cold CI runner (Issue #51)
-SLOW_CHROME = """import http.server, json, os, sys, time
+SLOW_CHROME = """import http.server, json, os, socketserver, sys, time
 open(sys.argv[1], "a").write("x")
 time.sleep(max(0.0, float(sys.argv[2]) - time.time()))
 profile = next(a.split("=", 1)[1] for a in sys.argv if a.startswith("--user-data-dir="))
@@ -88,9 +88,10 @@ class Tabs(http.server.BaseHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
         self.wfile.write(body)
-server = http.server.HTTPServer(("127.0.0.1", 0), Tabs)
+# not HTTPServer: its bind asks getfqdn, seconds on a macOS runner (#123)
+server = socketserver.TCPServer(("127.0.0.1", 0), Tabs)
 os.makedirs(profile, exist_ok=True)
-open(os.path.join(profile, "DevToolsActivePort"), "w").write(str(server.server_port))
+open(os.path.join(profile, "DevToolsActivePort"), "w").write(str(server.server_address[1]))
 server.serve_forever()"""
 
 
