@@ -80,7 +80,7 @@ def test_a_chrome_dead_at_start_is_told_at_once_with_its_code(tmp_path):
 # a Chrome alive but slow to open its port, like a cold CI runner (Issue #51)
 SLOW_CHROME = """import http.server, json, os, sys, time
 open(sys.argv[1], "a").write("x")
-time.sleep(float(sys.argv[2]))
+time.sleep(max(0.0, float(sys.argv[2]) - time.time()))
 profile = next(a.split("=", 1)[1] for a in sys.argv if a.startswith("--user-data-dir="))
 class Tabs(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -99,6 +99,8 @@ def test_a_living_chrome_slower_than_one_try_is_waited_not_started_again(tmp_pat
     fake.write_text(SLOW_CHROME, encoding="utf-8")
     starts = tmp_path / "avvii"
     monkeypatch.setattr(cattura, "START_S", 2.0)
+    # port open at a fixed time past one try, not after the fake's own start: slow on macOS (#123)
+    port_at = str(time.time() + 2.5)
     monkeypatch.setattr(
         cattura,
         "chrome_command",
@@ -106,7 +108,7 @@ def test_a_living_chrome_slower_than_one_try_is_waited_not_started_again(tmp_pat
             sys.executable,
             str(fake),
             str(starts),
-            "2.5",
+            port_at,
             f"--user-data-dir={profile}",
         ],
     )
