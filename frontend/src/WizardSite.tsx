@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { Avviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
@@ -8,7 +8,7 @@ import { CampoAvvio, Comando } from "./PrimoAvvioCornice"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { type Chiave, coordinate, t } from "./i18n"
-import { CLASSI, type ClasseDiCielo, useCampiDelSito, useCercaPosto } from "./sito"
+import { CLASSI, type ClasseDiCielo, casaDi, useCampiDelSito, useCercaPosto } from "./sito"
 
 type Posto = components["schemas"]["PlaceOut"]
 
@@ -19,13 +19,39 @@ const chiave = (p: Posto) => `${p.name}-${p.latitude}-${p.longitude}`
  * The site step's state, held by the shell: the first site is the home one (without it no night
  * is born), and a failed write keeps the user on the step. Saved, the form stays as the board
  * keeps it: going back, Salva sito with nothing changed moves on, a change edits the same site.
+ * A first run reopened before its stamp starts from the home site the database holds (#124).
  */
 export function useSitoDelPasso(onSaved: () => void) {
   const campi = useCampiDelSito()
   const cache = useQueryClient()
-  const [rotto, setRotto] = useState(false)
+  // `nome`: the API refused the name (409 `site_name_taken`), it did answer
+  const [rotto, setRotto] = useState<false | "rete" | "nome">(false)
   const [salvando, setSalvando] = useState(false)
   const [salvato, setSalvato] = useState<{ id: number; firma: string } | null>(null)
+  const [ripreso, setRipreso] = useState<number | null>(null)
+
+  useEffect(() => {
+    let vivo = true
+    void api.GET("/api/v1/sites").then(
+      ({ data }) => {
+        const casa = data ? casaDi(data.items) : undefined
+        if (!vivo || !casa) return
+        campi.riprendi(casa)
+        setRipreso(casa.id)
+      },
+      () => undefined,
+    )
+    return () => {
+      vivo = false
+    }
+    // once on entry, like the steps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  // signed after the fields took the site, so an unchanged Salva sito writes nothing
+  useEffect(() => {
+    if (ripreso !== null) setSalvato({ id: ripreso, firma: JSON.stringify(campi.corpo()) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ripreso])
 
   const salva = async () => {
     if (!campi.valido || salvando) return
@@ -43,12 +69,17 @@ export function useSitoDelPasso(onSaved: () => void) {
           body: corpo,
         })
       : api.POST("/api/v1/sites", { body: { ...corpo, is_default: true } })
-    const id = await scrivi.then(
-      ({ data, error }) => (error || !data ? null : data.id),
-      () => null,
+    const esito = await scrivi.then(
+      ({ data, error }) => {
+        if (data && !error) return data.id
+        const codice = (error as { detail?: { code?: string } } | undefined)?.detail?.code
+        return codice === "site_name_taken" ? ("nome" as const) : ("rete" as const)
+      },
+      () => "rete" as const,
     )
     setSalvando(false)
-    setRotto(id === null)
+    const id = typeof esito === "number" ? esito : null
+    setRotto(id === null ? (esito as "rete" | "nome") : false)
     if (id === null) return
     setSalvato({ id, firma })
     // the Tema step next: Automatico needs this site (`theme_site`)
@@ -57,7 +88,7 @@ export function useSitoDelPasso(onSaved: () => void) {
   }
   // leaving the step drops a failed write: back on it, nothing was retried yet
   const dimentica = () => setRotto(false)
-  return { campi, rotto, salvando, salva, dimentica }
+  return { campi, rotto, salvando, salva, dimentica, presente: salvato !== null }
 }
 
 type Sito = ReturnType<typeof useSitoDelPasso>

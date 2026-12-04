@@ -16,7 +16,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { CASA, SALUTE, SPINA, STANOTTE, cambia, chiamate, disegna, fuoriDaiMattoni, impostazioni, nomiDeiPassi, pulisci, quantiControlli, rispondi, scritture, tornaSullaScheda } from "./banco"
+import { CASA, SALUTE, SENZA_SITI, SPINA, STANOTTE, cambia, chiamate, disegna, fuoriDaiMattoni, impostazioni, nomiDeiPassi, pulisci, quantiControlli, rispondi, scritture, tornaSullaScheda } from "./banco"
 
 afterEach(pulisci)
 
@@ -36,6 +36,7 @@ const DOPO = {
 function conTimbro(fatto: boolean, extra: Parameters<typeof rispondi>[0] = {}) {
   rispondi({
     ...STANOTTE,
+    ...(fatto ? {} : SENZA_SITI),
     // Il terzo passo chiede sempre queste due: dove stanno i dati (per sapere se le cartelle si
     // scelgono o si scrivono) e quelle gia' registrate, che mostra in elenco.
     "GET /api/v1/folders/path-info": { stato: 200, corpo: { family: "windows", data_root: null } },
@@ -585,6 +586,7 @@ describe("il primo avvio", () => {
         stato: 200,
         corpo: { ...impostazioni(true), values: { ...impostazioni(true).values, user_name: "Marco" } },
       },
+      "GET /api/v1/sites": STANOTTE["/api/v1/sites"],
     })
     await disegna()
     await screen.findByRole("button", { name: /salta/i })

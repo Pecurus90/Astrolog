@@ -5,10 +5,15 @@ import type { components } from "./api/schema"
 import { type Asse, coordinataDa, numero, numeroNelCampo, t } from "./i18n"
 
 type Posto = components["schemas"]["PlaceOut"]
+type Sito = components["schemas"]["SiteOut"]
 
 /** The nine Bortle classes, in reading order: the scale, not a computed range. */
 export const CLASSI = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 export type ClasseDiCielo = (typeof CLASSI)[number]
+
+/** The home site of a list: the default one, else the first. */
+export const casaDi = <S extends { is_default: boolean }>(siti: readonly S[]) =>
+  siti.find((s) => s.is_default) ?? siti[0]
 
 /** [C WGS 84] latitude up to 90 degrees from the equator, longitude up to 180 from Greenwich. */
 export const TETTO: Record<Asse, number> = { lat: 90, lon: 180 }
@@ -79,6 +84,14 @@ export function useCampiDelSito() {
       setLat(numeroNelCampo(p.latitude))
       setLon(numeroNelCampo(p.longitude))
       setTrovate(true)
+    },
+    /** A site the database already holds, as written: the class only if declared on the scale. */
+    riprendi: (s: Sito) => {
+      setNome(s.name)
+      setLat(numeroNelCampo(s.latitude))
+      setLon(numeroNelCampo(s.longitude))
+      setTrovate(s.coords_source === "place")
+      setCielo(s.sky_source === "scale" && s.bortle ? (s.bortle as ClasseDiCielo) : undefined)
     },
   }
 }

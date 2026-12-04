@@ -10,7 +10,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { STANOTTE, type Voce, chiamate, disegna, impostazioni, pulisci, rispondi, scritture } from "./banco"
+import { SENZA_SITI, SITO_DI_CASA, STANOTTE, type Voce, chiamate, disegna, impostazioni, pulisci, rispondi, scritture } from "./banco"
 
 afterEach(pulisci)
 
@@ -21,6 +21,7 @@ afterEach(pulisci)
 function senzaTimbro(extra: Record<string, Voce> = {}) {
   rispondi({
     ...STANOTTE,
+    ...SENZA_SITI,
     "GET /api/v1/folders/path-info": { stato: 200, corpo: { family: "windows", data_root: null } },
     "GET /api/v1/folders": { stato: 200, corpo: { items: [], total: 0 } },
     "/api/v1/settings/wizard-done": { stato: 200, corpo: impostazioni(true) },
@@ -557,5 +558,41 @@ describe("il posto da cui osservi", () => {
     expect(screen.getAllByText(/selezionato$/i)).toHaveLength(1)
     // e quella salvata e' la prima, non la seconda
     expect(screen.getByLabelText(/latitudine/i).getAttribute("value")).toBe("45,44")
+  })
+})
+
+describe("il primo avvio riaperto prima del timbro (#124)", () => {
+  it("il passo mostra il sito che il database ha gia', e lo segna fatto", async () => {
+    // pagina chiusa dopo Salva sito e riaperta: il sito c'e', il timbro no
+    senzaTimbro({
+      "GET /api/v1/sites": { stato: 200, corpo: { items: [SITO_DI_CASA], total: 1, limit: 100, offset: 0 } },
+    })
+    await disegna()
+    await screen.findByRole("button", { name: /salta/i })
+    vaiAlPasso(1)
+    await waitFor(() => expect(screen.getByLabelText(/nome del sito/i).getAttribute("value")).toBe("Vicenza"))
+    // niente cambiato: Salva sito va avanti senza riscrivere, e il sito resta uno
+    fireEvent.click(screen.getByRole("button", { name: /salva sito/i }))
+    const tappa = (inizio: string) =>
+      [...document.querySelectorAll(".al-avvio__riga-1")]
+        .map((li) => li.getAttribute("aria-label"))
+        .find((l) => l?.startsWith(inizio))
+    await waitFor(() => expect(tappa("Tema")).toBe("Tema, passo attuale"))
+    expect(tappa("Sito")).toBe("Sito di osservazione, fatto")
+    expect(scritture().filter((s) => s.url.includes("/api/v1/sites"))).toEqual([])
+  })
+  it("un nome gia' preso dice il rifiuto, non che l'app non ha risposto", async () => {
+    senzaTimbro({
+      "POST /api/v1/sites": { stato: 409, corpo: { detail: { code: "site_name_taken" } } },
+    })
+    await disegna()
+    await screen.findByRole("button", { name: /salta/i })
+    vaiAlPasso(1)
+    fireEvent.change(screen.getByLabelText(/nome del sito/i), { target: { value: "Casa" } })
+    fireEvent.change(screen.getByLabelText(/latitudine/i), { target: { value: "45,5" } })
+    fireEvent.change(screen.getByLabelText(/longitudine/i), { target: { value: "11,5" } })
+    fireEvent.click(screen.getByRole("button", { name: /salva sito/i }))
+    expect(await screen.findByText(/c'è già un sito con questo nome/i)).toBeTruthy()
+    expect(screen.queryByText(/non ha risposto/i)).toBeNull()
   })
 })

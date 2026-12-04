@@ -222,6 +222,12 @@ export const STANOTTE = {
   "/api/v1/sites": { stato: 200, corpo: { items: [SITO_DI_CASA], total: 1, limit: 50, offset: 0 } },
 }
 
+/** Il database del primo avvio: nessun sito. Va dopo `STANOTTE`; il passo del sito riprende quello
+ *  che c'e' (#124), quindi un sito qui vorrebbe dire primo avvio riaperto. */
+export const SENZA_SITI = {
+  "GET /api/v1/sites": { stato: 200, corpo: { items: [], total: 0, limit: 100, offset: 0 } },
+}
+
 /** Cio' che la Dashboard chiede appena dopo il primo avvio: il sito e una cartella ci sono, la
  *  previsione e le notti non ancora. Si sparge come `STANOTTE`, nelle prove che aprono l'app sulla
  *  sua prima pagina. (Senza sito la Dashboard mostra solo i passi per cominciare.) */

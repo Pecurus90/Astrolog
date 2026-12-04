@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import {
   SALUTE,
   SPINA,
+  SENZA_SITI,
   STANOTTE,
   type Voce,
   disegna,
@@ -23,6 +24,7 @@ afterEach(pulisci)
 function primoAvvio(manca: string[] = [], extra: Record<string, Voce> = {}) {
   rispondi({
     ...STANOTTE,
+    ...SENZA_SITI,
     "GET /api/v1/folders/path-info": { stato: 200, corpo: { family: "windows", data_root: null } },
     "GET /api/v1/folders": { stato: 200, corpo: { items: [], total: 0 } },
     "/api/v1/settings/wizard-done": { stato: 200, corpo: impostazioni(true) },

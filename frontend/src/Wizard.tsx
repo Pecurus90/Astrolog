@@ -11,6 +11,7 @@ import { ChiusuraAvvio, type Chiuso } from "./WizardChiusura"
 import { WizardFolders } from "./WizardFolders"
 import { WizardSeeing } from "./WizardSeeing"
 import { WizardSite, useSitoDelPasso } from "./WizardSite"
+import { casaDi } from "./sito"
 import { WizardSolver } from "./WizardSolver"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
@@ -51,7 +52,7 @@ const RICONOSCITORE_NON_PRONTO = ["no_solver", "no_star_database"] as const
 async function sitoDiCasa() {
   const { data } = await api.GET("/api/v1/sites").catch(() => ({ data: undefined }))
   if (!data) return undefined
-  const sito = data.items.find((s) => s.is_default) ?? data.items[0]
+  const sito = casaDi(data.items)
   return sito ? { nome: sito.name, bortle: sito.bortle } : null
 }
 
@@ -152,7 +153,7 @@ export function Wizard({
     const missing = preferenze.data?.missing ?? manca
     const dato: Record<Passo, boolean> = {
       nome: Boolean(saved.current || valori?.["user_name"]),
-      sito: segnati.sito === "fatto",
+      sito: segnati.sito === "fatto" || sito.presente,
       tema: true,
       cartelle: (cache.getQueryData<Cartelle>(["folders"])?.items.length ?? 0) > 0,
       seeing: Boolean(valori?.["meteoblue_key"]),
@@ -327,7 +328,9 @@ export function Wizard({
             titolo={t(
               qui === "sito" && sito.rotto ? "wizard.site.failedTitle" : "wizard.savedFailedTitle",
             )}
-            testo={t("wizard.saveFailed.text")}
+            testo={t(
+              qui === "sito" && sito.rotto === "nome" ? "sites.name.taken" : "wizard.saveFailed.text",
+            )}
           />
         )}
       </CorniceAvvio>
