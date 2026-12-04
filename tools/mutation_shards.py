@@ -19,9 +19,11 @@ FRONTEND_DIR = PACKAGE.parent.parent / "frontend"
 FRONTEND_SHARDS = 10
 DICTIONARY = re.compile(r"[a-z]{2}(-[a-z]+)?\.ts")  # i18n/it-meteo.ts; not index.ts, the logic
 
-# Statuses of mutmut 3 and of the Stryker JSON report; any other one was not run.
+# mutmut 3 and Stryker statuses, others not run; invalid and ignored outside score, not "not run":
+# https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/
 DETECTED = {"killed", "timeout", "segfault", "caught by type check", "Killed", "Timeout"}
 MISSED = {"survived", "no tests", "suspicious", "Survived", "NoCoverage"}
+INVALID_OR_IGNORED = {"skipped", "RuntimeError", "CompileError", "Ignored"}
 
 # Split by package; anything these miss falls into the computed rest shard.
 FIXED = {
@@ -329,9 +331,11 @@ def below_reference(shard: str, statuses: Counter[str], reference: Path) -> bool
     detected = sum(n for s, n in statuses.items() if s in DETECTED)
     checked = detected + sum(n for s, n in statuses.items() if s in MISSED)
     score = detected / checked if checked else 0.0
-    not_run = statuses.total() - checked
+    invalid_or_ignored = sum(n for s, n in statuses.items() if s in INVALID_OR_IGNORED)
+    not_run = statuses.total() - checked - invalid_or_ignored
     sys.stderr.write(
-        f"shard {shard}: score {score:.4f} ({detected} of {checked} detected, {not_run} not run)\n"
+        f"shard {shard}: score {score:.4f} ({detected} of {checked} detected, {not_run} not run,"
+        f" {invalid_or_ignored} invalid or ignored)\n"
     )
     saved = json.loads(reference.read_text(encoding="utf-8")).get(shard)
     if saved is None:

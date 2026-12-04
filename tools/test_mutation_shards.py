@@ -253,7 +253,20 @@ def test_the_score_fails_only_below_the_reference(tmp_path, capsys, reference, c
     # 2 detected of 4 checked: not checked and skipped count neither way
     path = write_reference(tmp_path, api=reference)
     assert main(["mutation_shards.py", "api", "--filter"], io.StringIO(API_RESULTS), path) == code
-    assert "shard api: score 0.5000 (2 of 4 detected, 2 not run)" in capsys.readouterr().err
+    expected = "shard api: score 0.5000 (2 of 4 detected, 1 not run, 1 invalid or ignored)"
+    assert expected in capsys.readouterr().err
+
+
+def test_only_a_pending_stryker_mutant_is_not_run(tmp_path, capsys):
+    """Stryker's states: RuntimeError and CompileError are invalid, Ignored is ignored, only Pending
+    was never run (#87: 21 RuntimeError and 11 Ignored kept frontend at 32 not run)."""
+    states = ["Killed", "Pending", "RuntimeError", "CompileError", "Ignored"]
+    paths, table = write_reports(tmp_path, {"src/a.ts": [{"status": s} for s in states]})
+    argv = ["mutation_shards.py", "frontend", "--filter", *paths]
+    assert main(argv, reference=write_reference(tmp_path), parts=table) == 0
+    detected = FRONTEND_SHARDS
+    expected = f"({detected} of {detected} detected, 1 not run, 3 invalid or ignored)"
+    assert expected in capsys.readouterr().err
 
 
 def test_a_shard_without_reference_passes_and_says_so(tmp_path, capsys):
