@@ -271,10 +271,15 @@ tabella `site_sky_measures`). L'app **propone**, l'utente sceglie; mai un cambio
   c'e' Bortle {b0}.» · «Usa Bortle {b}» · «Lascia Bortle {b0}»; sito senza cielo (Marco,
   5/11/2026): la prima frase sola, e «Usa Bortle {b}» · «Lascia vuoto». Sotto il Bortle del sito:
   «misurato su {n} notti» / «scritto a mano». Dati scarsi: «Servono notti in almeno 4 mesi, senza
-  buchi di oltre 3: finora {n} notti in {m} mesi.» (Marco, 24/10/2026). L'API manda codici e
+  buchi di oltre 3: finora {n} notti in {m} mesi.» (Marco, 24/10/2026). Nessuna notte ma frame
+  che conterebbero col bias (passo 42.2, Marco 5/12/2026: 1824 frame con lo SQM e nessun bias):
+  chi scrive la misura scrive il motivo (`site_sky_missing`), l'API lo manda come `status`
+  `no_camera_bias`, la carta dice «Nessuna notte misurata: serve il bias della camera · Bias (ADU)
+  in Attrezzatura.» Un frame che col bias non conterebbe comunque (crepuscolo, Luna, basso) non
+  lo chiede (`test_frames_that_would_not_count_with_the_bias_do_not_blame_it`). L'API manda codici e
   numeri (`measured` in `SiteOut`); le frasi entrano con la pagina (fase 5).
-- **Oggi tace per tutti**: un bias si dichiara solo da codice finche' il setup della pipeline non
-  arriva a schermo (passo 40, `domini/misure.md`), quindi nessun frame conta ancora.
+- **Il bias** si dichiara in Attrezzatura, «Bias (ADU)» della camera (`domini/misure.md`): finche'
+  manca, nessun frame di quella camera conta.
 - Il giudizio di un frame «come / piu' chiaro del Bortle del sito» resta: una classe e' larga, e
   un frame che esce dal basso ha Luna, foschia o luci.
 

@@ -315,16 +315,18 @@ function Mesi({ sito }: { sito: Sito }) {
       ? t("sites.months.months.one")
       : t("sites.months.months", { n: numero(misurati) })
   const testo =
-    m.nights === 0
-      ? t("sites.months.none")
-      : m.status === "enough" && m.sqm !== null && m.bortle !== null
-        ? t("sites.months.enough", {
-            n: numero(m.nights),
-            m: numero(misurati),
-            sqm: sqm(m.sqm),
-            classe: classe(m.bortle),
-          })
-        : t("sites.months.few", { notti, mesi })
+    m.status === "no_camera_bias"
+      ? t("sites.months.noBias")
+      : m.nights === 0
+        ? t("sites.months.none")
+        : m.status === "enough" && m.sqm !== null && m.bortle !== null
+          ? t("sites.months.enough", {
+              n: numero(m.nights),
+              m: numero(misurati),
+              sqm: sqm(m.sqm),
+              classe: classe(m.bortle),
+            })
+          : t("sites.months.few", { notti, mesi })
   return (
     <div className="al-imp__cielo-riga">
       <span className="al-imp__testo-2">{t("sites.months")}</span>

@@ -302,6 +302,7 @@ export const enImpostazioni = {
   "sites.month.on": "{mese}: measured",
   "sites.month.off": "{mese}: no nights",
   "sites.months.none": "No night measured: measurements come with the nights.",
+  "sites.months.noBias": "No night measured: needs the camera bias \u00b7 Bias (ADU) in Equipment.",
   "sites.months.enough": "Measured over {n} nights in {m} months: SQM {sqm}, {classe}.",
   "sites.months.few": "It needs nights in at least 4 months, with no gaps over 3: so far {notti} in {mesi}.",
   "sites.months.nights": "{n} nights",

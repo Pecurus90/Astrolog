@@ -309,6 +309,7 @@ export const itImpostazioni = {
   "sites.month.on": "{mese}: misurato",
   "sites.month.off": "{mese}: nessuna notte",
   "sites.months.none": "Nessuna notte misurata: le misure arrivano con le notti.",
+  "sites.months.noBias": "Nessuna notte misurata: serve il bias della camera \u00b7 Bias (ADU) in Attrezzatura.",
   "sites.months.enough": "Misurato su {n} notti in {m} mesi: SQM {sqm}, {classe}.",
   "sites.months.few": "Servono notti in almeno 4 mesi, senza buchi di oltre 3: finora {notti} in {mesi}.",
   "sites.months.nights": "{n} notti",

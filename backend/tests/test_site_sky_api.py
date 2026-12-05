@@ -86,6 +86,25 @@ def test_too_few_data_say_how_many_nights_in_how_many_months(client_vuoto, db_pa
     assert measured["propose"] is False
 
 
+def test_frames_without_the_camera_bias_say_it_with_a_code(client_vuoto, db_path, offline):
+    """Passo 42.2: notti con lo SQM ma nessuna camera col bias; la carta lo dice."""
+    site = create(client_vuoto, bortle=4)
+    conn = connect(db_path)
+    conn.execute(
+        "INSERT INTO site_sky_missing (site_id, reason, computed_at)"
+        " VALUES (?, 'no_camera_bias', ?)",
+        (site["id"], LATER),
+    )
+    conn.commit()
+    conn.close()
+    measured = _site(client_vuoto, site["id"])["measured"]
+    assert (measured["status"], measured["nights"], measured["propose"]) == (
+        "no_camera_bias",
+        0,
+        False,
+    )
+
+
 def test_use_writes_the_measure_with_its_nights(client_vuoto, db_path, offline):
     site = create(client_vuoto, bortle=6)
     _measured(db_path, site["id"], 21.4)

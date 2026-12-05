@@ -43,8 +43,10 @@ SELECT s.id, s.name, s.latitude, s.longitude, s.coords_source, s.elevation_m, s.
        s.sky_sqm, s.elevation_source, s.sky_source, s.sky_nights, s.is_default,
        (SELECT COUNT(*) FROM nights n WHERE n.site_id = s.id AND {counts.SHOWN_NIGHT}) AS nights,
        m.nights AS m_nights, m.months AS m_months, m.sqm AS m_sqm, m.first_night AS m_first,
-       m.last_night AS m_last, m.marks_json AS m_marks, d.bortle AS dismissed
+       m.last_night AS m_last, m.marks_json AS m_marks, d.bortle AS dismissed,
+       x.reason AS m_missing
 FROM sites s LEFT JOIN site_sky_measures m ON m.site_id = s.id
+LEFT JOIN site_sky_missing x ON x.site_id = s.id
 LEFT JOIN site_sky_dismissed d ON d.site_id = s.id"""  # noqa: S608 - our fragment
 
 
@@ -54,8 +56,9 @@ def _measured(data: dict[str, Any]) -> SiteSkyMeasured:
     sqm = data.pop("m_sqm")
     bortle = bortle_of(sqm)
     dismissed = data.pop("dismissed")
+    missing = data.pop("m_missing")
     return SiteSkyMeasured(
-        status="enough" if sqm is not None else "too_few",
+        status="enough" if sqm is not None else missing or "too_few",
         nights=data.pop("m_nights") or 0, months=data.pop("m_months") or 0,
         sqm=sqm, bortle=bortle, first_night=data.pop("m_first"), last_night=data.pop("m_last"),
         propose=bortle is not None

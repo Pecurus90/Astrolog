@@ -7018,10 +7018,10 @@ export interface components {
         SiteSkyMeasured: {
             /**
              * Status
-             * @description too_few: nights in under 4 of the 12 months up to the last, or a hole over 3.
+             * @description too_few: nights in under 4 of the 12 months up to the last, or a hole over 3. no_camera_bias: no night, and frames at the site would count with the camera bias.
              * @enum {string}
              */
-            status: "enough" | "too_few";
+            status: "enough" | "too_few" | "no_camera_bias";
             /**
              * Nights
              * @description Nights in those 12 months; 0 when no frame counts yet.

@@ -1850,6 +1850,14 @@ CREATE TABLE site_sky_measures (
   CHECK (first_night <= last_night)
 ) STRICT;
 
+-- RICAVATO. Perche' un sito non ha notti misurate, scritto con site_sky_measures (passo 42.2):
+-- no_camera_bias, frame che conterebbero col bias della camera. Nessuna riga: nessun motivo noto.
+CREATE TABLE site_sky_missing (
+  site_id     INTEGER PRIMARY KEY REFERENCES sites (id) ON DELETE CASCADE,
+  reason      TEXT NOT NULL CHECK (reason IN ('no_camera_bias')),
+  computed_at TEXT NOT NULL
+) STRICT;
+
 -- RICAVATO. Misure di una notte per oggetto e filtro (NULL: tutti), frame contati come Notti;
 -- ognuno presta quelle del suo id finche' ha un file presente non rotto (ADR 0049).
 CREATE TABLE night_measures (

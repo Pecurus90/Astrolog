@@ -140,6 +140,9 @@ Scelte diverse:
 - **I 12 mesi** portano l'anno in ogni nome («gennaio 2026: nessuna notte»; tavola solo il primo e
   l'ultimo) e non ci sono finche' nessun frame conta (tavola: 12 tacche vuote): l'app non sa quali
   12 mesi siano.
+- **Nessuna notte misurata per il bias** (passo 42.2, Marco 5/12). Tavola: tre frasi di *Le misure
+  dei frame* (`mesiT`, 515). App: anche «Nessuna notte misurata: serve il bias della camera · Bias
+  (ADU) in Attrezzatura.» quando i frame conterebbero col bias. Perche': la tavola non ha il caso.
 - **Nuovo sito**: l'altitudine non e' obbligatoria (tavola: *Salva sito* spento senza); senza rete
   il sito si salva e l'altitudine resta «non nota». I risultati della ricerca col nome che il
   servizio da' (tavola: il nome lungo e un nome corto precompilato). Senza nessun sito la sezione

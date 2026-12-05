@@ -154,12 +154,52 @@ def test_twilight_moon_and_a_low_sky_do_not_count(conn, tmp_path, sky):
     assert _measures(conn) == []
 
 
-def test_without_the_camera_bias_a_frame_does_not_count(conn, tmp_path):
-    _site(conn)
+def _missing(conn) -> list[tuple[int, str]]:
+    return [tuple(r) for r in conn.execute("SELECT site_id, reason FROM site_sky_missing")]
+
+
+@pytest.mark.parametrize(
+    "unset",
+    [
+        "bias_adu = NULL",  # mono senza bias: lo SQM resta scritto (sqm_measure._brightness)
+        "bias_adu = NULL, sqm = NULL",
+    ],
+)
+def test_without_the_camera_bias_a_frame_does_not_count(conn, tmp_path, unset):
+    """Passo 42: 1824 frame con lo SQM e nessun bias, e la carta diceva «arrivano con le notti»."""
+    site = _site(conn)
     _nights_in_four_seasons(conn, _measured(conn, tmp_path))
-    conn.execute("UPDATE pipeline_sqm SET bias_adu = NULL")
+    conn.execute(f"UPDATE pipeline_sqm SET {unset}")  # noqa: S608
     rebuild(conn, LATER)
     assert _measures(conn) == []
+    assert _missing(conn) == [(site, "no_camera_bias")]
+
+
+def test_a_measured_site_misses_nothing(conn, tmp_path):
+    _site(conn)
+    _nights_in_four_seasons(conn, _measured(conn, tmp_path))
+    rebuild(conn, LATER)
+    assert _missing(conn) == []
+
+
+def test_frames_that_would_not_count_with_the_bias_do_not_blame_it(conn, tmp_path):
+    """Crepuscolo e niente bias: il bias non basterebbe, e la carta non lo chiede."""
+    _site(conn)
+    _nights_in_four_seasons(conn, _measured(conn, tmp_path), sun_altitude_deg=-17.0)
+    conn.execute("UPDATE pipeline_sqm SET bias_adu = NULL, sqm = NULL")
+    rebuild(conn, LATER)
+    assert _missing(conn) == []
+
+
+def test_a_bias_declared_later_takes_the_reason_away(conn, tmp_path):
+    _site(conn)
+    _nights_in_four_seasons(conn, _measured(conn, tmp_path))
+    conn.execute("UPDATE pipeline_sqm SET bias_adu = NULL, sqm = NULL")
+    conn.execute("DELETE FROM pipeline_camera_bias")
+    rebuild(conn, LATER)
+    declare_bias(conn, "ZWO ASI2600MM Pro", 50, 500.0, LATER)
+    assert _missing(conn) == []
+    assert [r["nights"] for r in _measures(conn)] == [4]
 
 
 def test_the_frame_goes_to_the_site_its_night_goes_to(conn, tmp_path):

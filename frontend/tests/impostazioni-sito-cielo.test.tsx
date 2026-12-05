@@ -395,6 +395,10 @@ describe("Impostazioni / Il cielo del sito", () => {
     const casi: [Misurato, string][] = [
       [SITO_DI_CASA.measured, "Nessuna notte misurata: le misure arrivano con le notti."],
       [
+        { ...SITO_DI_CASA.measured, status: "no_camera_bias" },
+        "Nessuna notte misurata: serve il bias della camera · Bias (ADU) in Attrezzatura.",
+      ],
+      [
         { ...POCHE, nights: 1, month_marks: [{ year: 2026, month: 3, measured: true }] },
         "Servono notti in almeno 4 mesi, senza buchi di oltre 3: finora 1 notte in 1 mese.",
       ],

@@ -14,7 +14,7 @@ from .models_page import Page
 Missing = Literal["no_active_site", "no_solver", "no_star_database"]
 SolverSource = Literal["declared", "env", "path", "known_place"]
 SkySource = Literal["measured", "service", "scale", "frames"]
-SkyMeasuredStatus = Literal["enough", "too_few"]
+SkyMeasuredStatus = Literal["enough", "too_few", "no_camera_bias"]
 ElevationSource = Literal["declared", "service"]
 CoordsSource = Literal["place", "declared"]  # found by name, written by hand
 
@@ -27,6 +27,7 @@ class SiteSkyMeasured(BaseModel):
 
     status: SkyMeasuredStatus = Field(
         description="too_few: nights in under 4 of the 12 months up to the last, or a hole over 3."
+        " no_camera_bias: no night, and frames at the site would count with the camera bias."
     )
     nights: int = Field(description="Nights in those 12 months; 0 when no frame counts yet.")
     months: int

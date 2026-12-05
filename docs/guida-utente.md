@@ -693,6 +693,8 @@ dati e li aggiorna quando salvi; se manca un dato te lo dice (*servono apertura 
 Il **bias** di una camera serve all'app per misurare quanto e' luminoso il cielo dalle foto a
 colori. Il bias cambia con l'offset, quindi ne scrivi uno per ogni offset che i tuoi file usano:
 *Bias (ADU), offset 50*, e cosi' via. Scritto il bias, l'app ricalcola il cielo di quelle foto.
+Senza il bias il Bortle del sito non si misura dalle foto: se nessuna camera del sito lo ha, in
+Impostazioni la carta del cielo del sito te lo dice.
 
 **Uno strumento che non usi piu' lo elimini** dalla sua scheda, con *Elimina* in fondo: l'app ti
 chiede conferma e ti dice da quali setup esce. Si elimina solo uno strumento senza frame, cosi'
