@@ -9,7 +9,7 @@ from importlib.resources import files
 from typing import Literal
 
 import numpy as np
-from skyfield.api import load, load_file, wgs84
+from skyfield.api import Star, load, load_file, wgs84
 from skyfield.jpllib import SpiceKernel
 from skyfield.nutationlib import iau2000b_radians
 from skyfield.positionlib import Apparent, Astrometric
@@ -113,6 +113,27 @@ def body_azimuths(
 ) -> list[float]:
     """Degrees east of north."""
     return _altaz(body, instants, latitude, longitude)[1]
+
+
+def fixed_altaz(
+    ra_deg: float,
+    dec_deg: float,
+    instants: Sequence[dt.datetime],
+    latitude: float,
+    longitude: float,
+) -> tuple[list[float], list[float], list[float]]:
+    """A point fixed on the ICRS sky (J2000 catalogue coordinates, no proper motion): altitude
+    and azimuth geometric like the bodies', and local hour angle in degrees, -180 to 180."""
+    star = Star(ra_hours=ra_deg / 15, dec_degrees=dec_deg)
+    site = kernel()["earth"] + wgs84.latlon(latitude, longitude)
+    seen = site.at(as_times(instants)).observe(star).apparent()  # pyright: ignore[reportAttributeAccessIssue]
+    alt, az, _ = seen.altaz()
+    ha, _, _ = seen.hadec()
+    return (
+        [float(a) for a in alt.degrees],  # pyright: ignore[reportGeneralTypeIssues]
+        [float(a) for a in az.degrees],  # pyright: ignore[reportGeneralTypeIssues]
+        [(float(h) * 15 + 180) % 360 - 180 for h in ha.hours],  # pyright: ignore[reportGeneralTypeIssues]
+    )
 
 
 def sampled_night(

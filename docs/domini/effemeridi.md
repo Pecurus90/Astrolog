@@ -29,6 +29,10 @@ Cosa l'utente ottiene, e la prova che lo difende.
 | Se il fuso del mio sito non esiste piu', la pagina non cade | `test_a_site_whose_timezone_no_longer_exists_does_not_break_the_page` |
 | Funziona senza rete, che e' esattamente dove osservo | `test_the_ephemeris_works_with_no_network_and_says_nothing`, e il **recinto di rete** su tutta la suite (`tests/conftest.py`) |
 | Gli orari che leggo sono quelli di un'altra effemeride seria, entro pochi secondi | `test_rise_and_set_agree_with_astropy_within_five_seconds`, `test_new_and_full_moons_agree_with_astropy_within_twenty_seconds` (`test_ephemeris_against_astropy.py`) |
+| Tramonto, crepuscoli e alba sono quelli dell'USNO, entro il suo minuto | `test_the_sun_times_are_the_usno_ones_within_half_a_minute` |
+| Dove il Sole non sorge non leggo un'alba inventata | `test_where_the_sun_does_not_rise_there_is_no_sunset_nor_sunrise_not_an_invented_time` |
+| So quanto sale un oggetto **nel buio**, non a mezzogiorno | `test_a_star_culminating_in_daylight_is_highest_where_the_dark_begins` |
+| Le ore visibili rispettano l'orizzonte del mio sito dove e' piu' alto del minimo | `test_a_horizon_higher_than_the_minimum_wins_in_its_direction` |
 | Un FITS con l'orologio sbagliato (1850, 2099) non mi toglie la Luna degli altri frame | `test_a_clock_outside_the_ephemeris_leaves_moon_and_sun_unknown_not_the_root`, `test_a_night_outside_the_ephemeris_says_nothing_about_the_moon`, `test_a_date_outside_de421_is_said_before_it_is_asked` |
 
 ## Le decisioni
@@ -224,6 +228,39 @@ banda larga; con la Luna su decide la scala della Luna del Meteo (dal 65%, `nogo
 stretta); due tratti vicini della stessa banda sono uno. Insieme fanno `dark_s`
 (`test_the_dark_comes_split_by_what_the_moon_lets_you_shoot`).
 
+**Gli orari del Sole sono istanti, letti dalle fasce** (passo 43). `sun.sun_events` dice
+tramonto, fine dei tre crepuscoli, inizio dei tre crepuscoli e alba come istanti col fuso del
+sito, dagli stessi bordi delle fasce: il Sole si campiona una volta. La sera e' il **primo**
+attraversamento in discesa, il mattino l'**ultimo** in salita: un buio rotto dal crepuscolo non
+fa una seconda sera. `None` vuol dire "non in questa notte", come per la Luna. Contro l'USNO
+(API `rstt/oneday` 4.0.1, Washington, Citta' del Capo, Tromso; nautico e astronomico dalla sua
+tabella annuale, `calculated/rstt/year`, Washington): scarto misurato fino a 32 s
+contro orari che l'USNO arrotonda al minuto, soglia 35 s
+(`test_the_sun_times_are_the_usno_ones_within_half_a_minute`); a Tromso il 21/12 niente alba ne'
+tramonto, come scrive l'USNO, ma i crepuscoli si'.
+
+**Il buio che si accetta e' un tratto, non una fascia.** `sun.sky_spans(fasce, da)` unisce le
+fasce buie almeno quanto `da`: `Sky.DARK` e' il buio (le ore di buio di `/tonight`, che lo
+leggono da qui), `Sky.NAUTICAL` e' il Sole sotto -6 gradi che il Planner ammette per la banda
+stretta (`planner.md`, "Crepuscolo ammesso").
+
+**Quanto sale un oggetto stanotte** (passo 43, `ephemeris/target.py`). Un punto fisso del cielo
+(ICRS J2000 del catalogo, senza moto proprio) visto dal sito: altezza geometrica come per Sole e
+Luna, una chiamata per la notte intera. `target_night` dice:
+- la **culminazione** (`transit`): l'angolo orario locale che passa zero dentro la finestra, buio
+  o no -- un oggetto del Planner culmina davvero (`glossario.md`);
+- il **punto piu' alto** (`highest`) dentro il cielo accettato: a dicembre Vega culmina a
+  mezzogiorno, e nel buio e' piu' alta al suo inizio; senza buio non c'e';
+- le **ore visibili** (`visible`, `visible_s`): dentro il cielo accettato e sopra il piu' alto fra
+  altezza minima e orizzonte in quella direzione (`planner.md`); dove l'orizzonte non e' misurato
+  conta solo il minimo.
+
+Contro l'USNO (API `celnav` 4.0.1, quattro stelle di Hipparcos 2007 da Washington): altezza
+entro 9" (soglia 20", il moto proprio di 27 anni), culminazione entro 0,5 s dall'angolo orario
+pubblicato (soglia 5 s piu' il moto proprio: Polaris 5,5 s, che a 89 gradi sono 6,2 s di moto),
+punto piu' alto entro un primo da 90 - |latitudine - declinazione|
+(`test_ephemeris_target.py`).
+
 ## Cosa NON promettiamo
 
 - **Gli asteroidi vicini alla Terra non si cercano dal cielo** (passo 41.4): i 43.300 NEO (q sotto
@@ -243,12 +280,10 @@ stretta); due tratti vicini della stessa banda sono uno. Insieme fanno `dark_s`
   l'alba delle 07:50 resta dentro (fine 08:30):
   `test_the_chart_runs_from_half_an_hour_before_the_sunset_hour_to_half_after_the_sunrise_hour`,
   `test_the_chart_ends_in_the_column_that_holds_the_sunrise`.
-- **La visibilita' di un oggetto** non c'e'. Il codice esiste in `old/`, e si
-  porta quando nasce la schermata che lo chiede -- non prima: cio' che si porta senza una
-  superficie che lo mostri e' codice che nessuno guida. **Del Sole c'e' quello che serve a dire
-  dov'e' il buio** -- le cinque fasce del cielo, le ore di buio e di buio senza Luna --; il
-  tramonto e l'alba come orari sono i bordi del giorno nelle fasce, e li dice il racconto della
-  notte del Meteo (passo 13.1, tavola v82), senza un calcolo a se'.
+- **Nessuna schermata mostra ancora** gli orari del Sole come campi, ne' quanto sale un oggetto:
+  li leggeranno Planner e Progetti (passi 44 e 44.2). Non c'e' la separazione dalla Luna per
+  oggetto (la lorentziana di `planner.md`), ne' la lettura del file d'orizzonte di N.I.N.A.:
+  stanno col Planner. Il Meteo dice tramonto e alba dalle sue fasce (`weather/events.py`).
 - **Il meteo non e' un'effemeride**: dipende da un servizio, e sta in [`meteo.md`](meteo.md), col
   verdetto della notte.
 

@@ -123,7 +123,7 @@ def sky_of(conn: sqlite3.Connection, home: Site, the_night: str) -> TonightOut |
     moon_phase = moon.phase(midnight)
     moon_night = moon.night_track(window_start, home.latitude, home.longitude, hours=window_hours)
     bands = sun.night_bands(window_start, home.latitude, home.longitude, hours=window_hours)
-    dark = [(b.starts_at, b.ends_at) for b in bands if b.kind == sun.Sky.DARK]
+    dark = sun.sky_spans(bands, sun.Sky.DARK)
     rule = config.moon_rule(config.read(conn))
     word = moon_level(moon_phase.illumination_pct, rule)
     moonless_left = moon.moonless_dark_left_s(moon_night, dark, rule.floor_deg)

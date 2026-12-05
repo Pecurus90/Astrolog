@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 457; senza fonte: 0.
-Fonti: C norma: 228; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T tecnico: 115.
+Valori: 458; senza fonte: 0.
+Fonti: C norma: 228; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T tecnico: 116.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -287,6 +287,12 @@ Fonti: C norma: 228; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T
 | _YEAR | `366` | T |
 | _AROUND_MIDNIGHT | `range(-30, 31, 10)` | T |
 | _HAIR | `1e-9` | T |
+
+### ephemeris/target.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _WRAP_DEG | `90.0` | T |
 
 ### fits/walk.py
 

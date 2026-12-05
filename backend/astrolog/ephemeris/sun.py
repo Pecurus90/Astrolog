@@ -132,6 +132,53 @@ def sky_bands(instants: Sequence[dt.datetime], alts: Sequence[float]) -> list[Sk
     return bands
 
 
+@dataclass(frozen=True, slots=True)
+class SunEvents:
+    """None: not in this night. Evening is the first crossing down, morning the last up: a dark
+    broken by twilight does not make a second evening."""
+
+    sunset: dt.datetime | None
+    civil_dusk: dt.datetime | None
+    nautical_dusk: dt.datetime | None
+    astronomical_dusk: dt.datetime | None
+    astronomical_dawn: dt.datetime | None
+    nautical_dawn: dt.datetime | None
+    civil_dawn: dt.datetime | None
+    sunrise: dt.datetime | None
+
+
+_RANK = {kind: i for i, kind in enumerate(Sky)}  # brightest first
+_EVENING = ("sunset", "civil_dusk", "nautical_dusk", "astronomical_dusk")  # by floor crossed
+_MORNING = ("sunrise", "civil_dawn", "nautical_dawn", "astronomical_dawn")
+
+
+def sun_events(bands: Sequence[SkyBand]) -> SunEvents:
+    """Read off the band edges, so the Sun is sampled once (contract: one body, one sampling)."""
+    found: dict[str, dt.datetime] = {}
+    for before, after in zip(bands, bands[1:], strict=False):
+        a, b = _RANK[before.kind], _RANK[after.kind]
+        if a < b:  # going down across the floors of bands a..b-1
+            for floor in range(a, b):
+                found.setdefault(_EVENING[floor], after.starts_at)
+        for floor in range(b, a):  # going up: the last one wins
+            found[_MORNING[floor]] = after.starts_at
+    return SunEvents(**{name: found.get(name) for name in _EVENING + _MORNING})
+
+
+def sky_spans(bands: Sequence[SkyBand], darkest_from: Sky) -> list[tuple[dt.datetime, dt.datetime]]:
+    """The stretches with a sky at least as dark as `darkest_from`, touching bands joined: the
+    dark, or the dark with the twilights a filter allows (planner.md, "Crepuscolo ammesso")."""
+    out: list[tuple[dt.datetime, dt.datetime]] = []
+    for band in bands:
+        if _RANK[band.kind] < _RANK[darkest_from]:
+            continue
+        if out and out[-1][1] == band.starts_at:
+            out[-1] = (out[-1][0], band.ends_at)
+        else:
+            out.append((band.starts_at, band.ends_at))
+    return out
+
+
 def _band_of(altitude: float) -> Sky:
     for name, floor in FLOORS:
         if altitude > floor:
