@@ -2,7 +2,7 @@
 is not an error: the frames are queued in the database for the running job or the next Start."""
 
 import logging
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 from fastapi import HTTPException
 from starlette.datastructures import State
@@ -22,8 +22,23 @@ def busy(state: State) -> None:
 
 
 def start(state: State, steps: Iterable[tuple[StageName, Factory]]) -> Snapshot:
-    """Raises `WorkerBusyError` while a job runs."""
-    return state.board.start([Stage(n, f) for n, f in steps])
+    """Raises `WorkerBusyError` while a job runs. Its end redoes the "same for all" pictures: a
+    group stage moves references, and no round may come (ADR 0051)."""
+    steps = list(steps)
+    last = len(steps) - 1
+    return state.board.start(
+        [
+            Stage(n, f, on_finish=_same_pictures(state) if i == last else None)
+            for i, (n, f) in enumerate(steps)
+        ]
+    )
+
+
+def _same_pictures(state: State) -> Callable[[], object]:
+    def at_end() -> object:
+        return None if state.board.stop_requested() else state.behind.refresh_previews()
+
+    return at_end
 
 
 def after(state: State, stages: Iterable[StageName]) -> bool:

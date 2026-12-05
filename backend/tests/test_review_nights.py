@@ -179,6 +179,17 @@ def test_answering_where_i_was_rewrites_the_site_sky(client, monkeypatch):
     assert asked == [True]
 
 
+def test_the_nights_an_answer_makes_get_their_same_pictures(client, monkeypatch):
+    """Passo 42: le notti nate da una risposta hanno gruppi e riferimenti nuovi; le anteprime
+    "uguali per tutti" si rifanno a fine lavoro, non al prossimo giro (che puo' non venire)."""
+    asked = []
+    monkeypatch.setattr(client.app.state.behind, "refresh_previews", lambda: asked.append(True))
+    gruppo = next(n for n in notti(review(client)) if n["frames"] == 2)
+    cima = next(c for c in gruppo["candidates"] if c["name"] == "Cima Ekar")
+    apply(client, unclear=[{"key": gruppo["key"], "site_id": cima["id"]}])  # joins the job
+    assert asked == [True]
+
+
 def test_an_answered_place_stays_on_the_page_but_no_longer_counts(client):
     """Un posto risposto resta in pagina, per poter cambiare idea, ma **non conta piu'** fra le cose
     da confermare: come le camere."""

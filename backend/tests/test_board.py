@@ -563,6 +563,21 @@ def test_the_same_pictures_are_written_again_as_a_job(tmp_path, monkeypatch):
     assert calls == [("same", conn), ("swept", conn)]
 
 
+def test_the_same_pictures_after_a_stop_are_written_all_the_same(tmp_path, monkeypatch):
+    """Passo 42: uno Stop di prima non ferma il gesto dopo; lo Stop durante si'."""
+    from astrolog.pipeline import behind as behind_mod
+
+    seen = []
+    monkeypatch.setattr(behind_mod, "connect", lambda *a, **k: _NoConn())
+    monkeypatch.setattr(behind_mod, "_same_for_all", lambda c, stop: seen.append(stop.is_set()))
+    monkeypatch.setattr(behind_mod, "_swept", lambda c: None)
+    behind = _behind(tmp_path)
+    behind.stop()
+    assert behind.refresh_previews()
+    behind.join(5.0)
+    assert seen == [False]
+
+
 def test_the_end_of_the_round_rewrites_the_selection(conn, monkeypatch):
     from astrolog.pipeline import behind as behind_mod
     from astrolog.selection import rewrite

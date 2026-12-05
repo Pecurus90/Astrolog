@@ -109,7 +109,10 @@ class Behind:
 
     def refresh_previews(self) -> bool:
         """A gesture moved a group's reference (Elimina, an answer): the "same for all" pictures
-        written again as a job (ADR 0051). False once closed."""
+        written again as a job (ADR 0051). False once closed. A Stop before does not hold it."""
+        with self._lock:
+            if self._stop.is_set() and not self._closed:  # as `kick`: a new gesture, a new event
+                self._stop = threading.Event()
         return self.submit(self._same_job)
 
     def _same_job(self) -> None:
