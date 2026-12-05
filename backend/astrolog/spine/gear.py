@@ -16,6 +16,7 @@ from .declarations import (
     CAMERA_SPECS,
     declare_instrument_spec,
     filters_changed,
+    follow_filter_key,
     follow_not_same_as,
     instrument_key,
     refuse_filter_key_taken,
@@ -181,6 +182,7 @@ def declare_filter(  # noqa: PLR0913
         # every camera in place of its answer.
         rename(conn, "filter", row["name"], new_name, now)
         signature.follow_filter(conn, row["name"], new_name)  # the answer keeps the NAME
+        follow_filter_key(conn, row["name"], new_name)  # the selection's thresholds too (#125)
     _set_fields(conn, "filters", filter_id, fields, FILTER_FIELDS)
     if is_none is not None:
         # "no filter" IS a band of the closed domain: the switch alone would leave the old band,
@@ -337,6 +339,7 @@ def merge_filter(
     if not (joins_none or filter_mergeable(src, dst)):
         raise MergeRefusedError("si unisce un filtro vero in un altro, con la banda nota")
     signature.follow_filter(conn, src_name, dst_name)  # "the same filter" there too
+    follow_filter_key(conn, src_name, dst_name)
     frames = [r[0] for r in conn.execute(_FILTER_FRAMES, (from_id,))]
     conn.execute(_FRAMES_OFF_FILTER, (from_id,))
     conn.execute(_DELETE_FILTER, (from_id,))

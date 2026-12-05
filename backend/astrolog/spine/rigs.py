@@ -14,8 +14,11 @@ from ..vocab.instruments import InstrumentKind
 from . import counts, rig_card, signature
 from .declarations import (
     EntityType,
+    follow_key,
     forget,
     instrument_id,
+    name_keyed_rigs,
+    renamed_rig_key,
     rig_key,
     rig_key_parts,
     values_of,
@@ -400,12 +403,13 @@ def follow_rename(
         "SELECT entity_key, field, value FROM declarations WHERE entity_type = 'rig'"
     ).fetchall()
     with_spacers = {r["entity_key"] for r in declared if r["field"].startswith(SPACER_FIELD)}
+    for key in name_keyed_rigs(conn):  # the selection's thresholds too (#125)
+        if (moved := renamed_rig_key(key, old_name, new_name)) is not None:
+            follow_key(conn, "rig_key", key, moved)
     for r in declared:
-        parts = rig_key_parts(r["entity_key"])
-        if parts is None or old_name not in parts[:2]:
+        new_key = renamed_rig_key(r["entity_key"], old_name, new_name)
+        if new_key is None:
             continue
-        optics, camera = (new_name if p == old_name else p for p in parts[:2])
-        new_key = rig_key(optics, camera, parts[2])
         forget(conn, EntityType.RIG, r["entity_key"], r["field"])
         if r["field"].startswith(SPACER_FIELD) and new_key in with_spacers:
             continue  # the kept rig's spacers win whole, like its mount

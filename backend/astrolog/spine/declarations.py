@@ -280,6 +280,43 @@ def rig_key_parts(key: str) -> tuple[str | None, str | None, float | None] | Non
     return optics or None, camera or None, float(focal) if focal else None
 
 
+# Answers keyed by a setup's or a filter's name (#125): one list, followed on rename and merge.
+NAME_KEYED = ("selection_rules", "selection_formulas")
+# Derived, keys written in: a rename requeues nothing, so they follow at once too.
+NAME_KEYED_DERIVED = ("selection_groups",)
+
+
+def renamed_rig_key(key: str, old_name: str, new_name: str) -> str | None:
+    """The key with the piece renamed; `None` when the piece is not its optics or camera."""
+    parts = rig_key_parts(key)
+    if parts is None or old_name not in parts[:2]:
+        return None
+    optics, camera = (new_name if p == old_name else p for p in parts[:2])
+    return rig_key(optics, camera, parts[2])
+
+
+def name_keyed_rigs(conn: sqlite3.Connection) -> set[str]:
+    tables = (*NAME_KEYED, *NAME_KEYED_DERIVED)
+    return {r[0] for t in tables for r in conn.execute(f"SELECT rig_key FROM {t}")}  # noqa: S608
+
+
+def follow_key(conn: sqlite3.Connection, column: str, old: str, new: str) -> None:
+    """`column` is `rig_key` or `filter_key`. The kept key's own rows win, as for the name."""
+    if old == new:
+        return
+    for table in NAME_KEYED:
+        conn.execute(f"UPDATE OR IGNORE {table} SET {column} = ? WHERE {column} = ?", (new, old))  # noqa: S608
+        conn.execute(f"DELETE FROM {table} WHERE {column} = ?", (old,))  # noqa: S608
+    for table in NAME_KEYED_DERIVED:
+        conn.execute(f"UPDATE {table} SET {column} = ? WHERE {column} = ?", (new, old))  # noqa: S608
+
+
+def follow_filter_key(conn: sqlite3.Connection, old_name: str, new_name: str) -> None:
+    follow_key(
+        conn, "filter_key", filter_words.filter_key(old_name), filter_words.filter_key(new_name)
+    )
+
+
 def values_of(
     conn: sqlite3.Connection, entity_type: EntityType, field: str
 ) -> list[tuple[str, Any]]:
