@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 458; senza fonte: 0.
-Fonti: C norma: 228; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T tecnico: 116.
+Valori: 459; senza fonte: 0.
+Fonti: C norma: 229; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T tecnico: 116.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -957,6 +957,12 @@ Fonti: C norma: 228; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T
 | _ORIENTATION | `7: Image.Transpose.TRANSVERSE,` | C CIPA DC-008 Exif 2.32, tag 0x0112 Orientation |
 | _ORIENTATION | `8: Image.Transpose.ROTATE_90,` | C CIPA DC-008 Exif 2.32, tag 0x0112 Orientation |
 | _EXIF_ORIENTATION | `0x0112` | C CIPA DC-008 Exif 2.32: Orientation |
+
+### spine/project_panels.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _BRANCH_TOLERANCE | `1e-5` | C N.I.N.A. Coordinates.cs ShiftStenographic: asin branch picked when mg misses deltaY by 1e-5 |
 
 ### spine/rewrite.py
 

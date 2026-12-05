@@ -11,7 +11,7 @@ from ..db import idlist
 from ..db.replace_table import replace_rows
 from ..units import MOON_DIAMETER_DEG, hundredths, median
 from ..vocab.instruments import InstrumentKind
-from . import counts, gear_numbers, rig_card, rigs
+from . import counts, gear_numbers, project_frames, rig_card, rigs
 
 
 class UsageSubject(StrEnum):
@@ -157,6 +157,7 @@ def write(conn: sqlite3.Connection) -> None:
     write_bars(conn)
     write_fields(conn)
     write_parts(conn)
+    project_frames.write(conn)  # the projects' hours, on the rigs' fields just written
 
 
 _FIELDS = """SELECT subject_id, width_deg, height_deg FROM gear_usage

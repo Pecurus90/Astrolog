@@ -1739,6 +1739,59 @@ CREATE TABLE selection_deletions (
   deleted_at TEXT NOT NULL
 ) STRICT;
 
+-- DICHIARATO. Progetti (planner.md, "Progetti"; ADR 0023): uno per oggetto e setup, chiavi come
+-- `selection_rules` (risposte.json, rinomina, unione). Senza inquadratura i frame contano per nome.
+CREATE TABLE projects (
+  id           INTEGER PRIMARY KEY,
+  catalog_slug TEXT NOT NULL CHECK (catalog_slug <> ''),  -- `objects.catalog_slug`
+  rig_key      TEXT NOT NULL,     -- `declarations.rig_key`: ottica|camera|focale
+  -- centro del campo o del mosaico, J2000; angolo dal Nord verso Est (planner.md, "Rotazione")
+  ra_deg       REAL CHECK (ra_deg >= 0 AND ra_deg < 360),
+  dec_deg      REAL CHECK (dec_deg BETWEEN -90 AND 90),
+  rotation_deg REAL CHECK (rotation_deg >= 0 AND rotation_deg < 180),  -- 0-180 (ADR 0023)
+  cols         INTEGER NOT NULL DEFAULT 1 CHECK (cols >= 1),
+  "rows"       INTEGER NOT NULL DEFAULT 1 CHECK ("rows" >= 1),
+  -- partenza 20%, `overlapPercentage = 0.2` del Framing Assistant di N.I.N.A.
+  overlap_pct  REAL NOT NULL DEFAULT 20 CHECK (overlap_pct >= 0 AND overlap_pct < 100),
+  finished_at  TEXT,              -- «Segna come finito» dell'utente; NULL: aperto
+  created_at   TEXT NOT NULL,
+  UNIQUE (catalog_slug, rig_key),
+  CHECK ((ra_deg IS NULL) = (dec_deg IS NULL) AND (ra_deg IS NULL) = (rotation_deg IS NULL))
+) STRICT;
+
+-- DICHIARATO. Obiettivi di un progetto per filtro: pannello 0 il campo intero, se no il pannello
+-- del mosaico (da 1, riga per riga dall'alto a sinistra). Il totale e' la somma, mai una colonna.
+CREATE TABLE project_goals (
+  project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+  panel      INTEGER NOT NULL CHECK (panel >= 0),
+  filter_key TEXT NOT NULL,       -- `filter_words.filter_key` del nome del filtro; '' senza filtro
+  goal_s     REAL CHECK (goal_s > 0),
+  exposure_s REAL CHECK (exposure_s > 0),  -- la posa proposta per il filtro
+  CHECK (goal_s IS NOT NULL OR exposure_s IS NOT NULL),
+  PRIMARY KEY (project_id, panel, filter_key)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. Progetto di ogni frame grezzo (planner.md, "Avanzamento"; `spine/project_frames.py`):
+-- stesso oggetto e setup, centro nel campo. Pannello 0: non mosaico, non risolto o campo ignoto.
+CREATE TABLE project_frames (
+  frame_id   INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
+  project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+  panel      INTEGER NOT NULL CHECK (panel >= 0)
+) STRICT;
+
+CREATE INDEX project_frames_project ON project_frames (project_id);
+
+-- RILEVATO. Ore di un progetto per pannello e filtro, scritte con `project_frames`: solo i frame
+-- che contano (non copie, non scartati: selezione.md, "Le ore"). Le leggono Dashboard e Progetti.
+CREATE TABLE project_hours (
+  project_id    INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+  panel         INTEGER NOT NULL CHECK (panel >= 0),
+  filter_key    TEXT NOT NULL,    -- come `project_goals`
+  frames        INTEGER NOT NULL CHECK (frames > 0),
+  integration_s REAL NOT NULL CHECK (integration_s >= 0),  -- i frame senza posa non sommano
+  PRIMARY KEY (project_id, panel, filter_key)
+) STRICT, WITHOUT ROWID;
+
 -- RILEVATO. Raffiche del setup (ADR 0039, misure.md, `pipeline/setup_gusts.py`): riga se il conto
 -- regge. Il meteo non la legge ancora: 25 km/h fino al passo delle regole del meteo.
 CREATE TABLE pipeline_setup_gusts (

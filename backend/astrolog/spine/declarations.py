@@ -281,9 +281,17 @@ def rig_key_parts(key: str) -> tuple[str | None, str | None, float | None] | Non
 
 
 # Answers keyed by a setup's or a filter's name (#125): one list, followed on rename and merge.
-NAME_KEYED = ("selection_rules", "selection_formulas")
+# Table -> the key columns it carries. The project's hours are derived but meet on a merge too.
+_BOTH = ("rig_key", "filter_key")
+NAME_KEYED: dict[str, tuple[str, ...]] = {
+    "selection_rules": _BOTH,
+    "selection_formulas": _BOTH,
+    "projects": ("rig_key",),
+    "project_goals": ("filter_key",),
+    "project_hours": ("filter_key",),
+}
 # Derived, keys written in: a rename requeues nothing, so they follow at once too.
-NAME_KEYED_DERIVED = ("selection_groups",)
+NAME_KEYED_DERIVED: dict[str, tuple[str, ...]] = {"selection_groups": _BOTH}
 
 
 def renamed_rig_key(key: str, old_name: str, new_name: str) -> str | None:
@@ -296,18 +304,19 @@ def renamed_rig_key(key: str, old_name: str, new_name: str) -> str | None:
 
 
 def name_keyed_rigs(conn: sqlite3.Connection) -> set[str]:
-    tables = (*NAME_KEYED, *NAME_KEYED_DERIVED)
+    tables = [t for t, cs in (NAME_KEYED | NAME_KEYED_DERIVED).items() if "rig_key" in cs]
     return {r[0] for t in tables for r in conn.execute(f"SELECT rig_key FROM {t}")}  # noqa: S608
 
 
 def follow_key(conn: sqlite3.Connection, column: str, old: str, new: str) -> None:
-    """`column` is `rig_key` or `filter_key`. The kept key's own rows win, as for the name."""
+    """`column` is `rig_key` or `filter_key`. The kept key's own rows win, as for the name: a
+    project merged onto a kept one goes, its goals with it."""
     if old == new:
         return
-    for table in NAME_KEYED:
+    for table in (t for t, cs in NAME_KEYED.items() if column in cs):
         conn.execute(f"UPDATE OR IGNORE {table} SET {column} = ? WHERE {column} = ?", (new, old))  # noqa: S608
         conn.execute(f"DELETE FROM {table} WHERE {column} = ?", (old,))  # noqa: S608
-    for table in NAME_KEYED_DERIVED:
+    for table in (t for t, cs in NAME_KEYED_DERIVED.items() if column in cs):
         conn.execute(f"UPDATE {table} SET {column} = ? WHERE {column} = ?", (new, old))  # noqa: S608
 
 

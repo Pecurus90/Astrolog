@@ -16,7 +16,7 @@ from ..db.transaction import transaction
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
 from ..selection import rewrite as selection_rewrite
-from . import declarations, gear, gear_usage, previews, site_requeue
+from . import declarations, gear, gear_usage, previews, project_frames, site_requeue
 
 log = logging.getLogger(__name__)
 
@@ -99,6 +99,7 @@ def collect(
             table: rows(f"SELECT {', '.join(columns)} FROM {table} ORDER BY {', '.join(columns)}")  # noqa: S608
             for table, columns in _SELECTION
         },
+        "projects": _projects(conn),
         # the file beside the database names each photo, the export carries it
         "previews": previews.for_backup(conn, photos),
     }
@@ -191,7 +192,7 @@ def has_answers(data: dict[str, Any]) -> bool:
 
 _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
-    "camera_biases", "previews", "selection_rules", "selection_formulas",
+    "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
 )  # fmt: skip
 
 
@@ -211,6 +212,7 @@ def summary(data: dict[str, Any]) -> dict[str, Any]:
                 "camera_biases",
                 "selection_rules",
                 "selection_formulas",
+                "projects",
             )  # fmt: skip
         ),
     }
@@ -241,6 +243,7 @@ def restore(
         if db_path is not None:
             replaced = previews.restore(conn, db_path, data.get("previews", []))
         gear_usage.restore_rigs(conn, now)
+        project_frames.write(conn)  # the projects that came back hold their frames at once
     selection_rewrite.rewrite(conn)  # the rows and choices that came back judge at once
     if db_path is not None:  # after the commit: a rolled-back import keeps its photos
         previews.drop_unused(conn, db_path, replaced)
@@ -283,6 +286,48 @@ def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -
         conn.executemany(
             f"INSERT OR REPLACE INTO {table} ({', '.join(columns)}) VALUES ({marks})",  # noqa: S608
             [tuple(r[c] for c in columns) for r in data.get(table, [])],
+        )
+    _restore_projects(conn, data.get("projects", []))
+
+
+_PROJECT: Final = (
+    "catalog_slug", "rig_key", "ra_deg", "dec_deg", "rotation_deg", "cols", "rows",
+    "overlap_pct", "finished_at", "created_at",
+)  # fmt: skip
+_GOAL: Final = ("panel", "filter_key", "goal_s", "exposure_s")
+_PROJECT_COLUMNS: Final = ", ".join(f'"{c}"' for c in _PROJECT)  # "rows" is a word of SQL
+
+
+def _projects(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Keyed by object and rig, each with its goals: the row id stays here."""
+    out = []
+    projects = conn.execute(
+        f"SELECT id, {_PROJECT_COLUMNS} FROM projects ORDER BY catalog_slug, rig_key"  # noqa: S608
+    ).fetchall()
+    for r in projects:
+        goals = conn.execute(
+            f"SELECT {', '.join(_GOAL)} FROM project_goals WHERE project_id = ?"  # noqa: S608
+            " ORDER BY panel, filter_key",
+            (r["id"],),
+        )
+        out.append({**{c: r[c] for c in _PROJECT}, "goals": [dict(g) for g in goals]})
+    return out
+
+
+def _restore_projects(conn: sqlite3.Connection, projects: list[dict[str, Any]]) -> None:
+    """Same object and rig: the file's framing and goals win, goals it does not name stay."""
+    marks = ", ".join("?" * len(_PROJECT))  # segnaposto-ok: the columns, not the rows
+    updates = ", ".join(f'"{c}" = excluded."{c}"' for c in _PROJECT[2:])
+    for p in projects:
+        project_id = conn.execute(
+            f"INSERT INTO projects ({_PROJECT_COLUMNS}) VALUES ({marks})"  # noqa: S608
+            f" ON CONFLICT (catalog_slug, rig_key) DO UPDATE SET {updates} RETURNING id",
+            tuple(p.get(c) for c in _PROJECT),
+        ).fetchone()[0]
+        conn.executemany(
+            "INSERT OR REPLACE INTO project_goals (project_id, panel, filter_key, goal_s,"
+            " exposure_s) VALUES (?, ?, ?, ?, ?)",
+            [(project_id, *(g.get(c) for c in _GOAL)) for g in p.get("goals", [])],
         )
 
 

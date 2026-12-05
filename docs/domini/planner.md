@@ -130,8 +130,10 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
 
 Dal Framing Assistant di N.I.N.A. (`FramingAssistantVM.cs`): colonne × righe, partenza 1 × 1;
 **sovrapposizione 20% di partenza** (`overlapPercentage = 0.2`), si cambia; pannelli numerati riga
-per riga dall'alto a sinistra, «Pannello N»; centro di ogni pannello sulla sfera (spostamento
-ruotato, poi gnomonica inversa: `ShiftGnomonic` in `Coordinates.cs`, riscritta in Python); sotto,
+per riga dall'alto a sinistra, «Pannello N»; passo = lato × (1 − sovrapposizione); centro di ogni
+pannello sulla sfera (spostamento ruotato, poi proiezione **stereografica** inversa: il Framing
+Assistant chiama `Coordinates.Shift` senza tipo, e la partenza e' `ShiftStenographic`; la rotazione
+di N.I.N.A. e' oraria, la nostra e' 360 − la sua; riscritta in `spine/project_panels.py`); sotto,
 il campo totale. **Obiettivo per pannello**, il totale e' la somma. Il riconoscimento dei mosaici
 dai frame resta senza soglia minima (`mosaico.md`).
 
@@ -335,7 +337,12 @@ minima.», «Il file non si legge: servono almeno due righe azimut altezza.», �
 
 Lo scrive la scansione (anche quella automatica sul NAS), non la lettura. Un frame conta se ha
 stesso oggetto, stesso setup e centro risolto dentro il campo del progetto o del pannello; senza
-soluzione conta per nome, senza pannello. Dashboard e Progetti leggono lo stesso numero. Il nome
+soluzione, o col campo del setup non ancora misurato, conta per nome, senza pannello; un centro
+nella striscia comune a due pannelli va al centro piu' vicino. Conta ogni grezzo; le ore escludono
+gli scartati (selezione.md, "Le ore"). Lo scrittore e' `spine/project_frames.py`, con l'uso
+dell'attrezzatura: tabelle `project_frames` e `project_hours`. Dashboard e Progetti leggono lo
+stesso numero. Un'ottica, una camera o un filtro rinominati o uniti portano con se' progetti e
+obiettivi; nell'unione vincono quelli del pezzo che resta (#125). Il nome
 che il nostro export scrive in `OBJECT` e' quello che l'app riconosce.
 
 ### Oggetti aggiunti e fonti online

@@ -18,7 +18,8 @@ Ricerca del 18/10/2026 sul codice di N.I.N.A. (MPL-2.0, branch develop), ASCOM, 
 - **Rotazione** dal Nord verso Est, 0-180° (quadrati 0-90°), confronto modulo 180 con tolleranza
   1°, come N.I.N.A. e Calabretta & Greisen.
 - **Mosaico** come il Framing Assistant di N.I.N.A.: colonne × righe, sovrapposizione 20% di
-  partenza, centri per gnomonica, obiettivo per pannello.
+  partenza, centri per proiezione stereografica (la partenza di `Coordinates.Shift`, che il
+  Framing Assistant usa; corretto il 5/12/2026, prima diceva gnomonica), obiettivo per pannello.
 - **Setup di prova solo per guardare**; lista dei sensori nostra, solo camere astronomiche
   dedicate, con l'uso dichiarato dal produttore; sensore personalizzato.
 - **Filtri per camera** dal numero di bande, gli altri in «Tutti i filtri»; ore per filtro, posa
