@@ -121,7 +121,7 @@ export const en = {
   "review.objects.untimed": "{n} without duration",
   "review.lookalikes": "Duplicate instruments",
   "review.lookalikes.why":
-    "Instruments with a similar name and the same features: they may be the same instrument detected by two programs. Merging cannot be undone.",
+    "Instruments of the same kind with almost the same name (and, for cameras, the same sensor): they may be the same instrument detected by two programs. Merging cannot be undone.",
   "review.lookalikes.question": "Are {nome} and {altra} the same instrument?",
   "review.lookalikes.same": "Yes, merge into {nome}",
   "review.lookalikes.distinct": "No, they are distinct",
@@ -271,6 +271,7 @@ export const en = {
   "review.closed.saved": "{n} answers saved",
   "review.closed.saved.one": "1 answer saved",
   "review.proof.like": "Similar to",
+  "review.proof.kind": "Kind",
   "review.proof.others": "Other frames",
   "review.proof.distance": "Distance",
   "review.proof.nights": "Nights",

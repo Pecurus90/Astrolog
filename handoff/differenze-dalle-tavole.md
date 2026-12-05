@@ -1006,3 +1006,15 @@ Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725
   Sesame non le da'. Il nome e' quello della scheda seguito da quello di Sesame, non un nome proprio.
 - **Testi nuovi** (Marco 3/12): «Cerca online», «Manda solo il nome al CDS di Strasburgo.», «Usa
   queste coordinate», «Senza rete: riprova più tardi.», «trovato online come …».
+
+## Da confermare -- Strumenti duplicati di ogni genere (passo 42.1, 5/12)
+
+- **La prova, riga «Genere».** Tavola: tre righe, «Simile a», «Sensore», «Altri frame»
+  (`Da confermare.dc.html` 318). App: in cima una quarta, «Genere» (es. «focheggiatore»); il
+  «Sensore» solo per le camere. Perche': ora si chiedono anche ottiche, montature, ruote,
+  focheggiatori e camere di guida, e due pezzi con lo stesso nome possono essere di generi diversi
+  (Marco 5/12). Voce in `per-design.md`.
+- **La frase della sezione.** Tavola: «Strumenti con nome simile e stesse caratteristiche: ...»
+  (303). App: «Strumenti dello stesso genere con nome quasi uguale (e, per le camere, stesso
+  sensore): possono essere lo stesso strumento rilevato da due programmi. L'unione non è
+  reversibile.» (Marco 5/12). Perche': fuori dalle camere non c'e' un sensore che provi.

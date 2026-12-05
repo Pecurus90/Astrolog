@@ -94,16 +94,19 @@ class RigChoice(BaseModel):
 
 
 class LookalikeOut(BaseModel):
-    """Two spellings that look very much like the same camera: "are they the same piece?". Yes
+    """Two spellings that look very much like the same piece: "are they the same piece?". Yes
     merges `id` into `into_id`, no stops proposing it."""
 
     id: int
+    kind: InstrumentKind = Field(description="Both share it: the proof shows it.")
     name: str
     frames: int
     into_id: int
     into_name: str
     into_frames: int
-    width_px: int | None = Field(description="The sensor of `id`, the proof they are one camera.")
+    width_px: int | None = Field(
+        description="The sensor of `id`, the proof they are one camera; empty for other kinds."
+    )
     height_px: int | None
     pixel_um: float | None
 

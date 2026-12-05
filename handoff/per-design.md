@@ -13,6 +13,14 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
 
 ## Da dare
 
+- [da dare] Strumenti duplicati in *Da confermare*, passo 42.1, 5/12: la domanda vale ora per
+  ogni genere (ottiche, montature, ruote portafiltri, focheggiatori, camere di guida), non solo
+  per le camere. Nell'app oggi: la prova apre con la riga «Genere» (es. «focheggiatore») sopra
+  «Simile a», «Sensore» solo per le camere; la frase della sezione e' «Strumenti dello stesso
+  genere con nome quasi uguale (e, per le camere, stesso sensore): possono essere lo stesso
+  strumento rilevato da due programmi. L'unione non è reversibile.» (testi di Marco 5/12). Da
+  aggiornare: tavola `Da confermare.dc.html` 303 e 318, con un esempio fuori dalle camere.
+
 - [da dare] Cerca online in *Da confermare*, passo 41.5, 3/12: la tavola non disegna la scheda
   di un nome che il catalogo non ha, senza cielo. Nell'app oggi, sopra le scelte: il pulsante a
   testo «Cerca online» con la nota «Manda solo il nome al CDS di Strasburgo.»; trovato, le righe

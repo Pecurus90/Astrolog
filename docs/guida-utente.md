@@ -774,7 +774,7 @@ di una scheda si legge solo in quella su cui stai lavorando.
 
 Nella domanda aperta, sotto il nome, una tabellina raccoglie **i dati che aiutano a rispondere**:
 a sinistra la parola (*Oggetti*, *Altri frame*, *Distanza*, *Notti*, *Durata*, *Posizione*, *Simile
-a*), a destra il dato. In un mosaico i pannelli stanno accanto ai frame. Le notti sono raggruppate per mese, e le coordinate di un posto sono scritte come si
+a*, *Genere*), a destra il dato. In un mosaico i pannelli stanno accanto ai frame. Le notti sono raggruppate per mese, e le coordinate di un posto sono scritte come si
 leggono (*46,1000 N - 12,0000 E*).
 
 In cima leggi **quante domande aspettano**. A sinistra c'e' l'**indice** delle schede: accanto a
@@ -792,8 +792,8 @@ ancora nessun frame la pagina lo dice e ti porta ad *Aggiungi cartelle*: le doma
 quando l'app ha letto i file.
 
 Il conto scende quando **rispondi**, non quando guardi: *Applica* scrive solo le risposte che hai
-dato. Le cose su cui l'app ti sta chiedendo qualcosa -- un filtro che non riconosce, due camere che
-sembrano la stessa, un oggetto su cui ha un dubbio, un gruppo di frame senza risposta -- restano
+dato. Le cose su cui l'app ti sta chiedendo qualcosa -- un filtro che non riconosce, due strumenti che
+sembrano lo stesso, un oggetto su cui ha un dubbio, un gruppo di frame senza risposta -- restano
 contate finche' non rispondi. Il tuo equipaggiamento qui non c'e': uno strumento nuovo, trovato nei
 file o scritto da te, lo vedi e lo completi nell'*Attrezzatura*.
 
@@ -808,8 +808,12 @@ frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la s
   stesso modello, e questo l'app non puo' saperlo. Te lo chiede sulla camera con meno frame: *Si',
   unisci a* la unisce a quella con piu' frame, *No, sono distinti* e la domanda non torna piu' per
   quelle due. Niente e'
-  scelto prima di te, perche' un'unione non si disfa. Per gli altri strumenti non te lo chiede, perche'
-  non ha un dato per esserne sicura: l'unione la scegli dall'*Attrezzatura*.
+  scelto prima di te, perche' un'unione non si disfa. Lo chiede anche per gli altri strumenti --
+  ruote portafiltri, focheggiatori, montature, ottiche, camere di guida -- quando sono dello stesso
+  genere e hanno lo stesso nome a parte spazi, segni o un numero in fondo che solo uno dei due porta
+  (per esempio `ASCOM ToupTek AAF` e `ASCOM.ToupTek.AAF1`). Qui non c'e' un sensore da confrontare,
+  quindi l'app si basa sul solo nome: la riga ti dice il *Genere*, e se sono due pezzi diversi
+  rispondi *No*. Le altre unioni le scegli dall'*Attrezzatura*.
 - **Filtri.** Qui arrivano solo i filtri che l'app non riconosce, come una `H` sola: dici cos'e',
   una volta, e vale anche per i frame che arriveranno. Scegli come rispondere fra tre modi, uno
   alla volta: *Filtro esistente* (lo scegli fra quelli che l'app conosce), *Modello da catalogo*

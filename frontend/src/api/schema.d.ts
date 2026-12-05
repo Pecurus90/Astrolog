@@ -4220,12 +4220,18 @@ export interface components {
         };
         /**
          * LookalikeOut
-         * @description Two spellings that look very much like the same camera: "are they the same piece?". Yes
+         * @description Two spellings that look very much like the same piece: "are they the same piece?". Yes
          *     merges `id` into `into_id`, no stops proposing it.
          */
         LookalikeOut: {
             /** Id */
             id: number;
+            /**
+             * Kind
+             * @description Both share it: the proof shows it.
+             * @enum {string}
+             */
+            kind: "optics" | "camera" | "mount" | "reducer" | "filter_wheel" | "guide_scope" | "guide_camera" | "focuser" | "oag" | "spacer";
             /** Name */
             name: string;
             /** Frames */
@@ -4238,7 +4244,7 @@ export interface components {
             into_frames: number;
             /**
              * Width Px
-             * @description The sensor of `id`, the proof they are one camera.
+             * @description The sensor of `id`, the proof they are one camera; empty for other kinds.
              */
             width_px: number | null;
             /** Height Px */

@@ -97,12 +97,93 @@ def test_the_colour_must_be_the_same_and_unknown_is_not_colour(client):
     assert _proposte(client, "Atik 460EX (Mono)", "Canon EOS 700D (mod)") == [None, None]
 
 
-def test_only_cameras_are_proposed(client):
-    """Marco ha chiesto delle camere, ed e' li' che esiste una prova (il sensore). Un'ottica o una
-    montatura non ne hanno: `Canon EF (50mm)` e `(200mm)` sarebbero proposte per il solo nome."""
-    _pezzo(client, "optics", "Canon EF (200mm)", pixel_size_um=PIXEL)
-    _pezzo(client, "optics", "Canon EF (50mm)", pixel_size_um=PIXEL)
-    assert _proposte(client, "Canon EF (50mm)") == [None]
+def test_spellings_of_a_piece_that_is_not_a_camera_are_proposed(client):
+    """Marco, 4/12/2026, dalla copia del passo 42: tre grafie della stessa ruota ToupTek. Fuori
+    dalle camere non c'e' un sensore: basta lo stesso genere e il nome uguale a meno di
+    punteggiatura, spazi e un numero in coda. La ruota dei frame N.I.N.A. sintetici e' la tenuta."""
+    for nome in ("ASCOM.ToupTek.FilterWheel", "ASCOM.ToupTek.FilterWheel1"):
+        _pezzo(client, "filter_wheel", nome)
+    tenuta = _id(client, "ASCOM ToupTek FilterWheel")
+    nomi = ("ASCOM.ToupTek.FilterWheel", "ASCOM.ToupTek.FilterWheel1", "ASCOM ToupTek FilterWheel")
+    assert _proposte(client, *nomi) == [tenuta, tenuta, None]
+    generi = {q["name"]: q["kind"] for q in review(client)["lookalikes"]}
+    assert generi["ASCOM.ToupTek.FilterWheel1"] == "filter_wheel"
+
+
+def test_a_number_on_both_names_is_two_models(client):
+    """Il numero in coda e' l'indice di un driver solo se l'altra grafia non ne ha uno: `EQ6` e
+    `EQ8`, `QHY5` e `QHY268` sono modelli diversi."""
+    _pezzo(client, "mount", "Sky-Watcher EQ6")
+    _pezzo(client, "mount", "Sky-Watcher EQ8")
+    _pezzo(client, "guide_camera", "QHY5")
+    _pezzo(client, "guide_camera", "QHY268")
+    assert _proposte(client, "Sky-Watcher EQ6", "Sky-Watcher EQ8", "QHY5", "QHY268") == [None] * 4
+
+
+def test_a_name_without_number_between_two_models_is_not_asked(client):
+    """`EQ` accanto a `EQ6` ed `EQ8`: non si sa di quale sia, e un gruppo solo chiederebbe `EQ8`
+    verso `EQ6`. Nessuna coppia."""
+    for nome in ("Sky-Watcher EQ6", "Sky-Watcher EQ8", "Sky-Watcher EQ"):
+        _pezzo(client, "mount", nome)
+    nomi = ("Sky-Watcher EQ6", "Sky-Watcher EQ8", "Sky-Watcher EQ")
+    assert _proposte(client, *nomi) == [None] * 3
+
+
+def test_the_kind_must_be_the_same(client):
+    _pezzo(client, "focuser", "Gemini")
+    _pezzo(client, "filter_wheel", "Gemini 1")
+    assert _proposte(client, "Gemini", "Gemini 1") == [None, None]
+
+
+def test_outside_cameras_what_is_in_parentheses_is_the_name(client):
+    """Senza un sensore che provi, la parentesi e' parte del nome: `Canon EF (50mm)` e `(200mm)`
+    sono due obiettivi, `C8 (Hyperstar)` un'altra ottica del `C8`. L'indice ASCOM `(1)` si toglie
+    gia' prima (`normalize_header_value`)."""
+    _pezzo(client, "optics", "Canon EF (200mm)")
+    _pezzo(client, "optics", "Canon EF (50mm)")
+    _pezzo(client, "optics", "C8")
+    _pezzo(client, "optics", "C8 (Hyperstar)")
+    _pezzo(client, "focuser", "ZWO Focuser")
+    _pezzo(client, "focuser", "ZWO Focuser (1)")
+    nomi = ("Canon EF (50mm)", "C8 (Hyperstar)", "ZWO Focuser (1)")
+    assert _proposte(client, *nomi) == [None, None, _id(client, "ZWO Focuser")]
+
+
+def test_a_no_on_a_focuser_is_written_on_the_focuser(client):
+    """Il no si scrive sul pezzo chiesto col suo genere: scritto sulla camera non lo leggerebbe
+    nessuno, e la domanda non tacerebbe dopo una rinomina."""
+    _pezzo(client, "focuser", "ASCOM.ToupTek.AAF1")
+    leggera, tenuta = _id(client, "ASCOM.ToupTek.AAF1"), _id(client, "ASCOM ToupTek AAF")
+    apply(client, lookalikes=[{"id": leggera, "into_id": tenuta, "same": False}])
+    assert _proposte(client, "ASCOM.ToupTek.AAF1") == [None]
+    with connect(client.app.state.db_path) as conn:
+        chiavi = [r[0] for r in conn.execute("SELECT entity_key FROM declarations")]
+    assert "focuser|ASCOM.ToupTek.AAF1" in chiavi
+    assert correct(client, tenuta, name="ToupTek AAF").status_code == 200
+    assert _proposte(client, "ASCOM.ToupTek.AAF1") == [None]
+
+
+def test_a_no_on_one_kind_leaves_the_same_names_of_another_kind_asked(client):
+    """Un no sul focheggiatore `Gem1`/`Gem` non risponde alla ruota con gli stessi nomi: la
+    coppia e' di un genere, e la ruota nessuno l'ha chiesta."""
+    for kind in ("focuser", "filter_wheel"):
+        _pezzo(client, kind, "Gem")
+        _pezzo(client, kind, "Gem1")
+    q = {(q["kind"], q["name"]): q for q in review(client)["lookalikes"]}
+    fuoco, ruota = q[("focuser", "Gem1")], q[("filter_wheel", "Gem1")]
+    apply(client, lookalikes=[{"id": fuoco["id"], "into_id": fuoco["into_id"], "same": False}])
+    rimaste = {(q["kind"], q["name"]) for q in review(client)["lookalikes"]}
+    assert ("focuser", "Gem1") not in rimaste
+    assert ("filter_wheel", "Gem1") in rimaste, ruota
+
+
+def test_a_yes_merges_two_focusers(client):
+    _pezzo(client, "focuser", "ASCOM.ToupTek.AAF")
+    leggera, tenuta = _id(client, "ASCOM.ToupTek.AAF"), _id(client, "ASCOM ToupTek AAF")
+    fatto = apply(client, lookalikes=[{"id": leggera, "into_id": tenuta, "same": True}])
+    assert fatto["changed"] == 1
+    with connect(client.app.state.db_path) as conn:
+        assert not conn.execute("SELECT 1 FROM instruments WHERE id = ?", (leggera,)).fetchone()
 
 
 def test_at_equal_frames_the_first_arrived_is_kept(client):
@@ -206,7 +287,7 @@ def test_the_cameras_do_not_search_the_rigs_row_by_row(client):
     with connect(client.app.state.db_path) as conn:
         piano = [
             r["detail"]
-            for r in conn.execute("EXPLAIN QUERY PLAN " + lookalike._CAMERAS, ("[1, 2]",))
+            for r in conn.execute("EXPLAIN QUERY PLAN " + lookalike._FRAMES, ("[1, 2]",))
         ]
     assert not any("CORRELATED" in riga for riga in piano), piano
 

@@ -435,6 +435,7 @@ export const daConfermare = fatta<Schema["ReviewOut"]>({
 
 export const doppione = fatta<Schema["LookalikeOut"]>({
   id: 1,
+  kind: "camera",
   name: "",
   frames: 0,
   into_id: 2,

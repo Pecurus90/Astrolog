@@ -118,7 +118,7 @@ export const it = {
   "review.objects.untimed": "{n} senza durata",
   "review.lookalikes": "Strumenti duplicati",
   "review.lookalikes.why":
-    "Strumenti con nome simile e stesse caratteristiche: possono essere lo stesso strumento rilevato da due programmi. L'unione non \u00e8 reversibile.",
+    "Strumenti dello stesso genere con nome quasi uguale (e, per le camere, stesso sensore): possono essere lo stesso strumento rilevato da due programmi. L'unione non \u00e8 reversibile.",
   "review.lookalikes.question": "{nome} e {altra} sono lo stesso strumento?",
   "review.lookalikes.same": "S\u00ec, unisci a {nome}",
   "review.lookalikes.distinct": "No, sono distinti",
@@ -269,6 +269,7 @@ export const it = {
   "review.closed.saved": "{n} risposte salvate",
   "review.closed.saved.one": "1 risposta salvata",
   "review.proof.like": "Simile a",
+  "review.proof.kind": "Genere",
   "review.proof.others": "Altri frame",
   "review.proof.distance": "Distanza",
   "review.proof.nights": "Notti",

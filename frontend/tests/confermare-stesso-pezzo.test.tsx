@@ -74,10 +74,11 @@ async function mandato() {
 }
 
 describe("Da confermare -- strumenti duplicati", () => {
-  it("le prove dicono a chi somiglia, il sensore, e quanti frame ha l'altra grafia", async () => {
+  it("le prove dicono il genere, a chi somiglia, il sensore, e quanti frame ha l'altra grafia", async () => {
     aperta()
     const sezione = await vaiASezione(/strumenti duplicati/i)
     expect(prove(riga(sezione, "ATR 2600M"))).toEqual([
+      "Genere=camera",
       "Simile a=ATR2600M(USB2.0)",
       "Sensore=6248 × 4176 px · 3,76 µm",
       "Altri frame=6558 frame con ATR2600M(USB2.0)",

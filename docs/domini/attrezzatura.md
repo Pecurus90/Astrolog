@@ -192,7 +192,7 @@ e i pezzi di un archivio vero sono una manciata, non mille.
 **Un pezzo nuovo non e' una domanda** (Marco, 25/9/2026): che l'abbiano trovato i file o l'abbia
 scritto tu, si vede qui, e Da confermare non si riaccende per lui. Da confermare chiede
 dell'attrezzatura solo cio' che l'app non puo' sapere -- che filtro e' uno che non riconosce, e se due
-grafie che sembrano la stessa camera sono lo stesso pezzo -- e alcune sue risposte scrivono anche qui:
+grafie che sembrano lo stesso pezzo lo sono (spina-normalize.md, *Due grafie dello stesso pezzo*) -- e alcune sue risposte scrivono anche qui:
 "nessun filtro" scrive mono sulla scheda della camera, "a colori" scrive colore, e la camera scritta
 nella scheda della firma diventa un pezzo.
 

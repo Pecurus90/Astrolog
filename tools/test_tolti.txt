@@ -1020,3 +1020,5 @@ test_a_reference_reads_as_the_name_it_points_at - passo 40.11: confronto_frame t
 test_notes_leave_the_header_and_pairs_read_as_a_dict - passo 40.11: confronto_frame tolto, il banco del 40.4 e' chiuso; il confronto passa da confronto_pagine
 test_the_lowest_transparency_is_said_to_a_tenth - audit 1/12: rinominato in test_the_lowest_transparency_is_said_whole_on_its_verdicts_side, il numero e' intero dal lato del verdetto
 test_a_comet_has_no_magnitude_and_an_asteroid_has_one - passo 41.4 C3: le comete ora hanno la magnitudine del MPC; diventa test_a_comet_and_an_asteroid_both_say_their_magnitude_and_kind
+test_only_cameras_are_proposed - passo 42.1, Marco 4/12/2026: si chiedono tutti i generi; diventa test_outside_cameras_what_is_in_parentheses_is_the_name e test_spellings_of_a_piece_that_is_not_a_camera_are_proposed
+le prove dicono a chi somiglia, il sensore, e quanti frame ha l'altra grafia - passo 42.1: la prova apre col genere; rinominato in le prove dicono il genere, a chi somiglia, il sensore, e quanti frame ha l'altra grafia

@@ -13,7 +13,7 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 | Un pezzo scritto in due modi lo unisco una volta, e da li' in poi l'app riconosce da sola la grafia vecchia | `test_merging_two_spellings_moves_the_poses_and_learns_the_rule` |
 | Cambio idea quante volte voglio: rinomino un pezzo gia' rinominato o gia' unito, e tutte le grafie di prima continuano a portare a lui -- anche per un filtro | `test_a_second_rename_carries_the_spelling_learned_by_the_first`, `test_renaming_a_piece_carries_the_spellings_it_absorbed`, `test_renaming_a_filter_carries_the_spelling_it_absorbed` |
 | Dichiaro un filtro che possiedo con la sua marca, il suo modello e le larghezze di banda, e i frame che lo usano lo prendono | `test_review_declares_a_filter_with_its_bands` |
-| Due grafie che hanno l'aria di essere la stessa camera me le chiede -- "sono lo stesso strumento?" --; si' le unisce, no non me lo chiede piu' per quella coppia, e guardare non e' rispondere | `test_a_yes_merges_the_two_spellings`, `test_a_no_silences_the_pair_for_good_whichever_way_it_leans`, `test_seeing_the_page_does_not_answer_the_question` |
+| Due grafie che hanno l'aria di essere la stessa camera me le chiede -- "sono lo stesso strumento?" --; si' le unisce, no non me lo chiede piu' per quella coppia, e guardare non e' rispondere | `test_a_yes_merges_the_two_spellings`, `test_a_no_silences_the_pair_for_good_whichever_way_it_leans`, `test_a_no_on_one_kind_leaves_the_same_names_of_another_kind_asked`, `test_seeing_the_page_does_not_answer_the_question` |
 | L'attrezzatura che i file non dicono -- la camera, l'ottica, il filtro -- me la chiede in **una scheda per firma dell'header** (grafia di camera e telescopio, focale entro il 5 %, sensore), non per notte ne' per cartella, e solo le parti che mancano; un `TELESCOP` che il programma dice montatura (l'ASIAIR) non entra nella firma (ADR 0014, S1) | `test_a_question_per_group_with_the_largest_first`, `test_the_signature_is_the_header_not_the_night_or_the_folder`, `test_each_value_of_the_key_makes_its_own_group_and_the_row_says_it`, `test_the_key_is_made_in_one_place_from_what_the_header_says`, `test_renaming_the_optics_does_not_move_the_key`, `test_only_the_poses_whose_header_does_not_say_the_camera_are_asked`, `test_a_part_the_files_say_is_not_asked`, `test_the_focal_is_shown_only_when_the_poses_agree`, `test_two_mount_names_of_one_asiair_are_one_card`, `test_poses_that_do_not_name_the_optics_are_asked_once_per_camera_and_focal`, `test_the_answer_is_for_that_camera_only` |
 | Rispondo alla camera scegliendo un setup che l'app conosce o scrivendo camera e focale (e l'ottica se serve), all'ottica scegliendone una mia o scrivendone il nome: i pezzi scritti a mano diventano miei, i frame vanno nel setup che quei pezzi hanno gia', e la risposta vale anche per i frame che arriveranno con la stessa firma, **in qualunque notte** | `test_answering_with_the_pieces_makes_the_rig_and_moves_the_poses`, `test_choosing_a_rig_from_the_list_writes_its_names`, `test_the_camera_written_by_hand_becomes_a_piece_and_the_filter_question_follows`, `test_the_answer_holds_for_the_poses_that_arrive_later_in_that_group`, `test_the_answer_gives_the_optics_and_the_poses_join_the_rig_that_has_it`, `test_an_optics_written_by_name_is_born_like_from_a_header`, `test_a_pose_that_arrives_later_takes_the_answer_by_itself`, `test_the_pose_reads_the_answer_of_its_own_group`, `test_a_focal_that_drifts_finds_the_same_answer`, `test_the_answer_is_read_back_with_its_pieces`, `test_the_key_is_never_split_to_find_the_pieces` |
 | Una scheda conta fra le cose da confermare finche' ogni parte che chiede non ha la sua risposta; risposta, resta in pagina; una parte che non mando tiene la risposta di prima; una risposta illeggibile vale nessuna risposta | `test_an_unanswered_group_counts_among_the_things_to_confirm`, `test_the_camera_written_by_hand_becomes_a_piece_and_the_filter_question_follows`, `test_an_answer_that_cannot_be_read_is_no_answer`, `test_a_focal_that_is_not_a_focal_leaves_the_answer_standing`, `test_an_optics_that_is_not_a_name_is_no_optics`, `test_a_filter_word_that_is_not_an_answer_is_no_filter_answer` |
@@ -240,7 +240,7 @@ quali siano lo dice *Le schede* piu' sotto, scritto una volta in
 un tipo con grafie da unire): la regola e' una, `gear.mergeable`, e la leggono sia la pagina sia
 l'unione vera.
 
-**Due grafie della stessa camera sono una domanda** (Marco, 15/9/2026: `ATR2600M` e
+**Due grafie dello stesso pezzo sono una domanda** (Marco, 15/9/2026: `ATR2600M` e
 `ATR2600M(USB2.0)` sono la stessa camera vista da due driver). Un'unione non si disfa, quindi serve
 una **prova positiva** e non l'assenza di differenze: la regola larga proponeva `Canon EF (50mm)`
 con `(200mm)` e `Atik 460EX (Mono)` con `(Color)`, 7 false su 28 coppie plausibili. Somigliano due
@@ -248,16 +248,25 @@ con `(200mm)` e `Atik 460EX (Mono)` con `(Color)`, 7 false su 28 coppie plausibi
 dove il driver scrive un'annotazione come l'indice ASCOM `(1)` --, **lo stesso pixel noto per tutte
 e due** dai file o dall'utente -- quello ricavato dal cielo no, porta l'errore della focale --, e **lo stesso colore**, dove il colore che manca vale mono (una mono letta dai file non lo
 porta mai, e dire "mono" su una sola grafia non deve separare le due). "Comincia come l'altro" non basta: `QHY268M` e `QHY268MC` sono due sensori.
-Gli altri generi no -- ottiche, montature, ruote, focheggiatori, camere di guida: non hanno un
-dato che provi niente, e si uniscono dall'Attrezzatura. Si chiede
+**Gli altri generi si chiedono per il solo nome** (Marco, 4/12/2026, dalla copia del passo 42:
+tre grafie della stessa ruota ToupTek, tre del focheggiatore): ottiche, montature, ruote,
+focheggiatori e camere di guida non hanno un sensore che provi, quindi servono **lo stesso genere**
+e **lo stesso nome** tolti maiuscole, spazi e segni, piu' al massimo **un numero in coda che una
+sola delle due porta** -- l'indice del driver per la seconda istanza (`ASCOM.ToupTek.AAF1` con
+`ASCOM ToupTek AAF`). Due numeri diversi sono due modelli (`EQ6` ed `EQ8`, `QHY5` e `QHY268`), e
+la grafia senza numero accanto a due modelli non si chiede con nessuno: non si sa di quale sia; e
+qui la parentesi e' nome: `Canon EF (50mm)` e `(200mm)` sono due obiettivi, `C8 (Hyperstar)` non
+e' il `C8`. Somigliare non prova niente: per questo e' una domanda, il no la fa tacere, e la riga
+mostra il genere. Si chiede
 sulla grafia con meno frame, verso quella con piu' frame (`lookalike.lookalikes`): "sono lo stesso
 strumento?", perche' l'app non puo' saperlo -- due camere dello stesso modello sono due pezzi (Marco,
 25/9/2026). Niente e' preselezionato, e conta fra le cose da confermare finche' non si risponde:
 guardarla non e' rispondere. Si' e' l'unione; **no e' una risposta come il si'** -- senza, l'unico
 modo di far tacere una domanda sbagliata, come due corpi distinti apposta con una parentesi
-(`Canon EOS 6D (Ha mod)`), sarebbe accettarla. Il no si scrive sulla camera chiesta col **nome**
-dell'altra (`declarations.not_same_as`), uno per ogni coppia, e vale in tutte e due le direzioni,
-perche' quale grafia ha piu' frame puo' cambiare. Il nome dell'altra la segue quando si rinomina o si
+(`Canon EOS 6D (Ha mod)`), sarebbe accettarla. Il no si scrive sul pezzo chiesto, col suo
+**genere**, e col **nome** dell'altro (`declarations.not_same_as`), uno per ogni coppia, e vale in
+tutte e due le direzioni, perche' quale grafia ha piu' frame puo' cambiare; non vale per due pezzi
+di un altro genere con gli stessi nomi, che nessuno ha risposto. Il nome dell'altra la segue quando si rinomina o si
 unisce a una terza (`declarations.follow_not_same_as`).
 
 **Le bande che si dichiarano sono quelle fisiche** (L, R, G, B, Ha, Hb, OIII, SII): "duo",

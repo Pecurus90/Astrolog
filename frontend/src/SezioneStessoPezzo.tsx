@@ -60,6 +60,7 @@ function RigaStessoPezzo({
       detta={risposta !== undefined}
       breve={risposta ? (risposta.same ? unisci : distinti) : `${unisci} \u00b7 ${distinti}`}
       prova={[
+        { nome: t("review.proof.kind"), righe: [t(`review.kind.${coppia.kind}`)] },
         { nome: t("review.proof.like"), righe: [coppia.into_name] },
         ...(sens ? [{ nome: t("review.proof.sensor"), righe: [sens] }] : []),
         {

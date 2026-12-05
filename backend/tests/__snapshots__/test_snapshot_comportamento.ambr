@@ -2774,6 +2774,7 @@
         'into_frames': 7,
         'into_id': 6,
         'into_name': 'ATR2600M(USB2.0)',
+        'kind': 'camera',
         'name': 'ATR2600M',
         'pixel_um': 3.76,
         'width_px': 4,
