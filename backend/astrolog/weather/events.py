@@ -9,7 +9,7 @@ from enum import StrEnum
 from ..ephemeris import RISESET_DEG
 from ..ephemeris.moon import MoonNight
 from ..ephemeris.planets import Planet, PlanetNight, within
-from ..ephemeris.sun import Sky, SkyBand
+from ..ephemeris.sun import Sky, SkyBand, sky_spans, sun_events
 from ..levels import MoonRule, Verdict, moon_level
 from . import dew, judge, score
 from .judge import Measure
@@ -80,18 +80,17 @@ def _event(at: datetime | str, kind: Kind, group: Group, **rest: object) -> Nigh
 
 
 def _sun(bands: Sequence[SkyBand]) -> list[NightEvent]:
-    """Sunset and sunrise are the day band's inner edges; the dark, each dark band's edges."""
+    """Sunset and sunrise from the Sun's events; the dark, each dark stretch's edges."""
+    sun = sun_events(bands)
     out = []
-    for prev, band in zip(bands, bands[1:], strict=False):
-        if prev.kind == Sky.DAY:
-            out.append(_event(band.starts_at, Kind.SUNSET, Group.SUN))
-        if band.kind == Sky.DAY:
-            out.append(_event(band.starts_at, Kind.SUNRISE, Group.SUN))
-    for band in bands:
-        if band.kind == Sky.DARK:
-            until = band.ends_at.isoformat(timespec="minutes")
-            out.append(_event(band.starts_at, Kind.DARK_START, Group.SKY, until=until))
-            out.append(_event(band.ends_at, Kind.DARK_END, Group.SKY))
+    if sun.sunset is not None:
+        out.append(_event(sun.sunset, Kind.SUNSET, Group.SUN))
+    if sun.sunrise is not None:
+        out.append(_event(sun.sunrise, Kind.SUNRISE, Group.SUN))
+    for start, end in sky_spans(bands, Sky.DARK):
+        until = end.isoformat(timespec="minutes")
+        out.append(_event(start, Kind.DARK_START, Group.SKY, until=until))
+        out.append(_event(end, Kind.DARK_END, Group.SKY))
     return out
 
 
@@ -246,9 +245,8 @@ def _span(bands: Sequence[SkyBand]) -> tuple[datetime, datetime] | None:
     """Sunset to sunrise; where the Sun does not set, the bands' own reach."""
     if not bands:
         return None
-    sets = [b.starts_at for p, b in zip(bands, bands[1:], strict=False) if p.kind == Sky.DAY]
-    rises = [b.starts_at for b in bands[1:] if b.kind == Sky.DAY]
-    return (sets[0] if sets else bands[0].starts_at, rises[-1] if rises else bands[-1].ends_at)
+    sun = sun_events(bands)
+    return (sun.sunset or bands[0].starts_at, sun.sunrise or bands[-1].ends_at)
 
 
 @dataclass(frozen=True, slots=True)
