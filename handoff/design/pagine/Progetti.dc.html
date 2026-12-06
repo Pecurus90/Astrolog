@@ -114,7 +114,7 @@ class Component extends DCLogic {
   componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v81'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
@@ -211,7 +211,10 @@ class Component extends DCLogic {
     const qq = (this.state.q || '').trim().toLowerCase(), ordK = this.state.ord || 'data', OD = { data: 'Data', manca: 'Ore che mancano', nome: 'Nome' };
     const cerca = { v: this.state.q || '', on: e => set({ q: e.target.value }), nessuno: '' };
     const ordine = Object.keys(OD).map(k => { const on = ordK === k; return { l: OD[k], sel: on ? 'true' : 'false', fw: on ? 600 : 500, bg: on ? t.text : 'transparent', fg: on ? t.card : t.text, ring: on ? t.text : t.line, bgA: on ? t.accent : 'transparent', fgA: on ? t.hPillFg : t.text, on: e => { prev(e); set({ ord: k }); } }; });
-    const trova = x => !qq || (x.n + ' ' + (x.com || '')).toLowerCase().includes(qq), ordF = (a, b) => ordK === 'nome' ? a.n.localeCompare(b.n, 'it', { numeric: true }) : ordK === 'manca' ? (b.ob - b.fatte) - (a.ob - a.fatte) : 0;
+    // «Data»: l'ultima notte, la piu' recente in cima (da «domenica 27 settembre», «martedì 28 aprile 2025», «agosto 2025»; «mai» in fondo)
+    const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+    const dataU = x => { const t = String(x.ultima || '').toLowerCase(), m = MESI.findIndex(q => t.includes(q)); if (m < 0) return 0; const g = (t.match(/(\d{1,2})\s+[a-z]/) || [])[1], y = (t.match(/(\d{4})/) || [])[1]; return (+y || 2026) * 10000 + (m + 1) * 100 + (+g || 15); };
+    const trova = x => !qq || (x.n + ' ' + (x.com || '')).toLowerCase().includes(qq), ordF = (a, b) => ordK === 'nome' ? a.n.localeCompare(b.n, 'it', { numeric: true }) : ordK === 'manca' ? (b.ob - b.fatte) - (a.ob - a.fatte) : dataU(b) - dataU(a);
     if (qq && !PR.some(trova)) cerca.nessuno = 'Nessun progetto col nome «' + this.state.q.trim() + '».';
     const gruppi = GR.filter(([k]) => !tel || k === gK).map(([k, l, nota]) => { const rr = PR.filter(x => x.gr === k && trova(x)).sort(ordF), ap = k === 'corso' || tel || !!qq || !!this.state.aperti[k] || rr.length <= 3, vis = ap ? rr : rr.slice(0, 3).concat(rr.slice(3).filter(x => x.id === selId));
       const piu = k === 'corso' || tel || qq || rr.length <= 3 ? null : { l: ap ? 'Mostra meno' : 'Mostra tutti · ' + rr.length, exp: ap ? 'true' : 'false', on: e => { prev(e); set({ aperti: { ...this.state.aperti, [k]: !ap } }); } };

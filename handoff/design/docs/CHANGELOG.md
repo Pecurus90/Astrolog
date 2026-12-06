@@ -1,5 +1,18 @@
 # AstroLog — cronologia
 
+## v84 — Giro A: 11 correzioni piccole — 6/12/2026
+
+- Impostazioni: nota ed errori della Luna per oggetto; Servizi, Scansioni e Backup; percorsi lunghi e 44 px; Selezione dei frame (Altezza dall'oggetto, confronti, offset e binning, stato vuoto).
+- Progetti: ordine «Data». Dashboard: legenda della Luna. Primo avvio: Scheletro e data. Attrezzatura: tasselli e «Quante bande».
+- «setup» al posto di «corredo» nel codice delle tavole; DECISIONI v66 riga 11 corretta.
+
+## v83 — Passo 44: i progetti nell'Archivio e il Planner compilato — 6/12/2026
+
+- Archivio: etichetta «✓ Progetto finito» su carta ed elenco, link a Progetti; filtro «Progetto»; NGC 6992 esce (in corso), entra NGC 1499.
+- Finestra dell'oggetto (Riepilogo, solo dall'Archivio): per setup «Progetto finito ↗» o il gesto «È un progetto in corso ↗» verso il Planner.
+- `catalogo.js`: NGC 1499.
+- Planner › Cielo profondo: nome del progetto, ore fatte per filtro (anche senza obiettivo o aggiunti a mano), inquadratura «dai tuoi frame» da confermare o spostare, frame con due setup, vista senza carta (schema alla scala vera). Stati «dall'Archivio», «dall'Archivio, due setup», «senza carta».
+
 ## v82 — Tutto IAU e console pulita — 11/11/2026
 
 - Stelle della Carta del cielo coi nomi IAU; «Pleiades» nel Primo avvio.

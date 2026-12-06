@@ -1,4 +1,4 @@
-# Per Claude Code · porting (v77, 10/11/2026)
+# Per Claude Code · porting (v84, 6/12/2026)
 
 Da Claude Design. Versione finale dopo il brief del 6/11 (v60–v73): sostituisce in `handoff/design/` la consegna v58.6. La tavola e' la specifica, aspetto e funzioni (regola del 27/10); controlla ogni pagina con la lista di /porta-tavola prima di portarla. Sostituisce `docs/archivio/per-claude-code-porting-v32.md` (resta valido per tutto cio' che qui non e' detto).
 
@@ -35,7 +35,7 @@ Ogni pagina e' desktop e telefono nello stesso file (formato automatico, o `?for
 | `Misure dei frame.dc.html` | MisureFrame, Pillola, PillolaScelta, Quartili, Telaio | — |
 | `Notti.dc.html` | Avviso, BarraFiltri, CalendarioNotti, Carta, Filtri, FinestraRiepilogo, Luna, Pillola, Ripresa, Scheletro, Striscia, Telaio | — |
 | `Piano della notte.dc.html` | Carta, Finestra, Luna, Telaio | `?stato=` |
-| `Planner.dc.html` | Avviso, BarraFiltri, Carta, CieloCriteri, CieloLista, CieloNotte, Finestra, Menu, PlannerEventi2, PlannerSolare2, Telaio | `?ora=` `?vista=` `?livello=` `?sel=` `?disp=` `?lista=` `?piano=` `?vola=` `?pianifica=` `?stato=` `?da=` `?n=` `?c=` `?rot=` `?mos=` `?fil=` `?fatte=` `?ob=` |
+| `Planner.dc.html` | Avviso, BarraFiltri, Carta, CieloCriteri, CieloLista, CieloNotte, Finestra, Menu, PlannerEventi2, PlannerSolare2, Telaio | `?ora=` `?vista=` `?livello=` `?sel=` `?disp=` `?lista=` `?piano=` `?vola=` `?pianifica=` `?stato=` `?da=` `?n=` `?c=` `?rot=` `?mos=` `?fil=` `?fatte=` `?ob=` `?oggetto=` `?setup=` |
 | `Primo avvio.dc.html` | Avviso, SceltaTema | — |
 | `Progetti.dc.html` | Avanzamento, CalendarioNotti, Carta, Telaio | `?nuovo=` `?n=` `?solnuovo=` `?p=` `?com=` `?mos=` `?filtro=` `?c=` `?ra=` `?dec=` `?rot=` `?fil=` `?vis=` |
 | `Riepilogo.dc.html` | Riepilogo | — |
@@ -94,6 +94,20 @@ Il brief intero e' in `docs/archivio/brief-porting-v59.md`; ogni punto ha la sua
 **Restano disegnati, arrivano dopo**: esportazioni N.I.N.A. e SharpCap, ricerche online (JPL, MPC, VizieR, AAVSO, TNS), eventi dall'orbita vera, la mappa del transito, la carta Sole del Meteo, Diagnostica e «Ultimo tentativo» dei servizi.
 
 **Stato**: v60–v73 da approvare da Marco sulla tavola, parole comprese.
+
+## v84 (6/12): giro A, 11 correzioni piccole
+
+Dettaglio in `docs/DECISIONI.md`, «v84». Per il porting: i testi di Impostazioni (Luna per oggetto, Servizi, Backup, Selezione dei frame), l'ordine «Data» di Progetti, la legenda della Luna della Dashboard, le regole nuove in fondo a `astrolog.css` (blocco «v84»). I nomi `setups`, `setupDi`, `setupV` e la prop `setup` sono solo delle tavole.
+
+## v83 (6/12): passo 44, i progetti nell'Archivio e il Planner compilato
+
+Dettaglio in `docs/DECISIONI.md`, «v83».
+
+1. **Archivio** (44.1): etichetta «✓ Progetto finito» con data (o «1 di 5 produzioni») su carta ed elenco, link a sé verso Progetti con l'oggetto; filtro «Progetto». Un progetto in corso esce dall'Archivio coi frame del suo setup e ci torna finito: l'etichetta vale solo per i finiti.
+2. **Finestra dell'oggetto** (componente Riepilogo, solo se chi apre passa `oggetto.prog`): nella carta Setup, per setup, «Progetto finito il … · Apri in Progetti ↗» oppure il gesto «È un progetto in corso ↗» verso `Planner.dc.html?da=archivio&oggetto=…&setup=…`.
+3. **Planner › Cielo profondo** (44.3): nome del progetto in cima al piano; ore fatte per filtro accanto all'obiettivo (anche «senza obiettivo» e «aggiunto a mano», barretta, frame che mancano); inquadratura «dai tuoi frame» con «Va bene» / «Torna ai frame»; frame con due setup («Setup ▾» e la nota nel piano); vista senza carta (schema alla scala vera, ellisse, griglia, N/E, riquadro «Schema»). Stati delle tavole: «dall'Archivio», «dall'Archivio, due setup», «senza carta».
+4. **Dati**: l'ellisse vuole asse minore e angolo dal catalogo (OpenNGC). `FRAME` e `FORMA` nel Planner sono simulati. `catalogo.js`: NGC 1499.
+5. **Obiettivo**: coi frame per filtro l'obiettivo di un progetto in corso e' il totale (fatte + mancanti). Da confermare col modello dei progetti dell'app.
 
 ## v82 (11/11): tutto IAU, console pulita
 

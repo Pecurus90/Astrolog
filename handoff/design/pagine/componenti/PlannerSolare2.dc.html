@@ -179,7 +179,7 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1300,&quot;height&quot;:900},&quot;corredo&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;pv&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;sensori&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Array&quot;},&quot;onPv&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Function&quot;},&quot;preset&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;modi&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Array&quot;},&quot;rete&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1300,&quot;height&quot;:900},&quot;setup&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;pv&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;sensori&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Array&quot;},&quot;onPv&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Function&quot;},&quot;preset&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;modi&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Array&quot;},&quot;rete&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 const AL_MX = (x, y, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return 'matrix(' + [c, s, -s, c, x, y].map(v => +v.toFixed(5)).join(' ') + ')'; };
 class Component extends DCLogic {
   state = { o: {}, sw: 860, img: {} };
@@ -305,8 +305,8 @@ class Component extends DCLogic {
     const cielo = aNow >= 0 ? 'Alle ' + hh(quando0) + ' ' + b0[0].toLowerCase().replace(/^./, c => c.toUpperCase()) + ' è a ' + Math.round(aNow) + '° sull\u0027orizzonte' + (tram ? ' · tramonta alle ' + fh(tram) : '') + '.'
       : 'Alle ' + hh(quando0) + ' ' + (corpo === 'luna' ? 'la Luna' : corpo === 'sole' ? 'il Sole' : b0[0]) + ' è sotto l\u0027orizzonte' + (sorge ? ': sorge alle ' + fh(sorge) + '.' : '.');
 
-    // Corredo: quello del cielo profondo; barlow e riduttore cambiano la scala subito
-    const c = p.corredo || { n: 'Setup', f: 2350, ap: 235, px: 2.9, rw: 1936, rh: 1096 }, pv = p.pv || {};
+    // Setup: quello del cielo profondo; barlow e riduttore cambiano la scala subito
+    const c = p.setup || { n: 'Setup', f: 2350, ap: 235, px: 2.9, rw: 1936, rh: 1096 }, pv = p.pv || {};
     const x = parseFloat(g('x')) || 1, f = (c.prova ? c.f0 : c.f) * x;
     const scala = 206.265 * c.px / f, fw = c.rw * c.px / f * 206.265, fh2 = c.rh * c.px / f * 206.265;
     const FILT = [['nessuno', 'nessun filtro', 400], ['l', 'L', 550], ['r', 'R', 600], ['g', 'G', 530], ['b', 'B', 450], ['ir', 'IR 685', 685], ['ch4', 'CH4 889', 889], ['ha', 'Hα', 656], ['cont', 'Solar Continuum', 540], ['cak', 'CaK', 393]];
@@ -447,7 +447,7 @@ class Component extends DCLogic {
       let od = giorniA(b0[5]); const syn = 1 / Math.abs(1 / 365.25 - 1 / b0[4]); while (od < dt) od += syn;
       return { l: 'Prossima opposizione', v: breve(new Date(T0.getTime() + od * 864e5)) + ' · ' + fmtA(b0[6]), s: 'diametro più grande dell\u0027anno', on: e => { prev(e); set({ dt: od }); } }; })() : null;
 
-    // Corredo di prova: la lista apre su Planetario (su Solare col Sole)
+    // Setup di prova: la lista apre su Planetario (su Solare col Sole)
     const SENS = p.sensori || [], sP = SENS.find(z => z.n === pv.sens) || SENS[0];
     const voce = z => ({ n: z.n, sub: PT(z.px, 2) + ' µm · ' + z.rw + ' × ' + z.rh, bg: sP && z.n === sP.n && !pv.pers ? t.card2 : 'transparent', on: e => { prev(e); p.onPv && p.onPv({ sens: z.n, pers: false, mc: z.mc === 'mc' ? pv.mc : z.mc }); set({ sensOpen: false }); } });
     const ordine = isSun ? [['so', 'Solare'], ['pl', 'Planetario'], ['ds', 'Deep sky'], [null, 'Altri']] : [['pl', 'Planetario'], ['so', 'Solare'], ['ds', 'Deep sky'], [null, 'Altri']];

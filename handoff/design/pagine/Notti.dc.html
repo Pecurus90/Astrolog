@@ -175,7 +175,7 @@ class Component extends DCLogic {
   // Token, soglie, catalogo e dati simulati stanno in componenti/ (tema.js, soglie.js, catalogo.js, dati.js)
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v81'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   renderVals() {
@@ -247,10 +247,10 @@ class Component extends DCLogic {
         aria: titolo(x) + ', ' + x.sito + ', ' + (x.ore != null ? fh(x.ore) : 'senza durata') + ', cielo: ' + c.pillT + (x.met.u != null && SZ ? ', ' + c.corto + SZ : '') }; };
     const righeTutte = notti.map(riga);
     const somma = arr => { const h = arr.reduce((s, x) => s + (x.ore || 0), 0); return arr.length ? arr.length + (arr.length === 1 ? ' notte' : ' notti') + (h ? ' · ' + fh(h) : '') : 'nessuna notte'; };
-    const CORN = st => ALdati.corredi[ALdati.corredoDi(st)].breve, ESW = ['buona', 'incerta', 'non adatta'];
-    const FAC = notti.map(x => { const e = esito(x); return { anno: [String(x.y)], sito: [x.sito], corredo: [CORN(x.sito)], filtri: x.fil.map(f => f[0]), cost: [...new Set(x.ogg.map(o => (CAT[o[0]] || [])[2]).filter(Boolean))], cielo: [e >= 0 ? ESW[e] : 'senza meteo'] }; });
+    const CORN = st => ALdati.setups[ALdati.setupDi(st)].breve, ESW = ['buona', 'incerta', 'non adatta'];
+    const FAC = notti.map(x => { const e = esito(x); return { anno: [String(x.y)], sito: [x.sito], setup: [CORN(x.sito)], filtri: x.fil.map(f => f[0]), cost: [...new Set(x.ogg.map(o => (CAT[o[0]] || [])[2]).filter(Boolean))], cielo: [e >= 0 ? ESW[e] : 'senza meteo'] }; });
     const FS = this.state.f || {}, q = (this.state.q || '').trim().toLowerCase().replace(/\s+/g, '');
-    const GR = [['anno', 'Anno'], ['sito', 'Sito'], ['corredo', 'Setup'], ['filtri', 'Filtri'], ['cost', 'Costellazione'], ['cielo', 'Cielo']];
+    const GR = [['anno', 'Anno'], ['sito', 'Sito'], ['setup', 'Setup'], ['filtri', 'Filtri'], ['cost', 'Costellazione'], ['cielo', 'Cielo']];
     const okQ = x => !q || x.ogg.some(o => (o[0] + ((CAT[o[0]] || [])[0] || '')).toLowerCase().replace(/\s+/g, '').includes(q));
     const passa = (i, salta) => okQ(notti[i]) && GR.every(([k]) => k === salta || !(FS[k] && FS[k].length) || FS[k].some(v => FAC[i][k].includes(v)));
     const ORD = { filtri: Object.keys(FD), cielo: ['buona', 'incerta', 'non adatta', 'senza meteo'] };

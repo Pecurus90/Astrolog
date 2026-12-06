@@ -1,13 +1,13 @@
 // AstroLog · dati simulati, in un posto solo. Oggi e' mercoledi' 30 settembre 2026.
-// Notti e oggetti vengono dal vecchio sistema (spostati sul 30 settembre); corredi, produzioni, pannelli e frame sono simulati.
+// Notti e oggetti vengono dal vecchio sistema (spostati sul 30 settembre); setup, produzioni, pannelli e frame sono simulati.
 // Il catalogo vero sta in catalogo.js (ALcat).
 window.ALdati = (function () {
   const oggi = { y: 2026, m: 9, d: 30 };
-  // I corredi: nome breve (filtri delle notti, produzioni) e pezzi coi nomi del vecchio sistema
-  const corredi = {
+  // I setups: nome breve (filtri delle notti, produzioni) e pezzi coi nomi del vecchio sistema
+  const setups = {
     ekar: { breve: 'Notte in quota', n: 'Askar FRA400 · ASI2600MM Pro', sito: 'Cima Ekar', righe: [['ottica', 'Askar FRA400, 72/400'], ['riduttore', 'spianatore integrato'], ['ruota', 'ZWO EFW, 7 × 36 mm'], ['camera', 'ZWO ASI2600MM Pro, −10 °C'], ['montatura', 'Sky-Watcher EQ6-R Pro'], ['focheggiatore', 'ZWO EAF'], ['guida', 'cercatore 30/120 · ASI120MM Mini'], ['programma', 'N.I.N.A.'], ['campo', '3,4° × 2,2° · 1,94″/px']] },
     casa: { breve: 'Casa leggero', n: 'RedCat 51 · ASI294MC Pro', sito: 'Casa', righe: [['ottica', 'William Optics RedCat 51, 51/250'], ['riduttore', 'spianatore integrato'], ['ruota', 'cassetto da 2″, un filtro'], ['camera', 'ZWO ASI294MC Pro, a colori, −5 °C'], ['montatura', 'Sky-Watcher HEQ5 Pro'], ['focheggiatore', 'manuale'], ['guida', 'fuori asse · ASI220MM Mini'], ['programma', 'N.I.N.A.'], ['campo', '4,4° × 3,0° · 3,82″/px']] } };
-  const corredoDi = sito => sito === 'Casa' ? 'casa' : 'ekar';
+  const setupDi = sito => sito === 'Casa' ? 'casa' : 'ekar';
   // Le notti: s sito, ore di posa, fr frame, ogg [oggetto, ore], fil [filtro, frame, ore], luna [fase, %, crescente], met (meteo: u ore di posa su b di buio, simulate, n nuvole %; a arriva il; tace; fuso; sb ore serene senza buio)
   // solo: la notte esiste solo in quello stato della pagina Notti. Archivio di 212 notti.
   const notti = [
@@ -43,8 +43,8 @@ window.ALdati = (function () {
     ['NGC 7331', null, 4.7, 280, 1, [['l', 90, 1.5], ['r', 30, 0.5], ['g', 30, 0.5], ['b', 30, 0.5], ['ha', 40, 0.7], ['oiii', 30, 0.5], ['sii', 30, 0.5]], 11],
     ['Velo intero', 'mosaico', 28.8, 864, 1, [['ha', 480, 16.0], ['oiii', 384, 12.8]], 0] ]
     .map(([n, spec, ore, fr, prod, fil, rec]) => ({ n, spec, ore, fr, prod, fil, rec }));
-  // Produzioni: l'oggetto ripreso con un corredo. La linguetta dice ottica e camera, sotto le ore (v77; prima anno e sito)
-  const produzioni = o => { const pr = (anno, c, ore, fr, fil) => ({ l: corredi[c].n, sub: window.AL ? AL.ore(ore) : '', sito: corredi[c].sito, anno, ore, fr, fil });
+  // Produzioni: l'oggetto ripreso con un setup. La linguetta dice ottica e camera, sotto le ore (v77; prima anno e sito)
+  const produzioni = o => { const pr = (anno, c, ore, fr, fil) => ({ l: setups[c].n, sub: window.AL ? AL.ore(ore) : '', sito: setups[c].sito, anno, ore, fr, fil });
     if (o.n === 'IC 1396') return [pr(2026, 'ekar', 5.4, 162, [['l', 5, 0.17], ['ha', 86, 2.87], ['oiii', 71, 2.37]]), pr(2025, 'casa', 2.0, 40, [['ha', 20, 1.0], ['hb', 6, 0.3], ['oiii', 14, 0.7]])];
     if (o.prod < 2) return null; const W = { 2: [0.58, 0.42], 3: [0.45, 0.35, 0.2], 5: [0.3, 0.25, 0.2, 0.15, 0.1] }[o.prod] || Array(o.prod).fill(1 / o.prod);
     return W.map((w, i) => { const fil = o.fil.map(([k, fr, h]) => [k, Math.max(1, Math.round(fr * w)), h == null ? null : h * w]);
@@ -65,5 +65,5 @@ window.ALdati = (function () {
     const f = az => { az = ((az % 360) + 360) % 360; for (let i = 0; i < q.length - 1; i++) { const a = q[i], b = q[i + 1]; if (az >= a[0] && az <= b[0]) return b[0] === a[0] ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (az - a[0]) / (b[0] - a[0]); } return p[0][1]; };
     f.punti = p; return f; };
   const orizzonte = { 'Cima Ekar': leggiOrizzonte(orizzonteFile['Cima Ekar']) };
-  return { oggi, corredi, corredoDi, notti, oggetti, produzioni, pannelli, ripresa, orizzonteFile, leggiOrizzonte, orizzonte };
+  return { oggi, setups, setupDi, notti, oggetti, produzioni, pannelli, ripresa, orizzonteFile, leggiOrizzonte, orizzonte };
 })();

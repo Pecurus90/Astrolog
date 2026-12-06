@@ -109,7 +109,7 @@
 <sc-if value="{{ p.uso.ore }}" hint-placeholder-val="{{ true }}"><span class="al-attr__testo-28">{{ p.uso.ore }}</span><span class="al-attr__riga-33" aria-hidden="true"><span class="al-attr__riquadro-3" data-an="barra" style="width:{{ p.uso.barra }}"></span></span></sc-if>
 <sc-if value="{{ p.uso.attesa }}" hint-placeholder-val="{{ false }}"><span class="al-attr__riga-34"><span class="al-attr__tondo-16" aria-hidden="true"></span>conteggio in corso</span></sc-if>
 <sc-if value="{{ p.uso.file }}" hint-placeholder-val="{{ false }}"><span class="al-attr__riga-34"><span class="al-attr__tondo-17" aria-hidden="true"></span>non indicato nei file</span></sc-if>
-<sc-if value="{{ p.uso.corredo }}" hint-placeholder-val="{{ false }}"><span class="al-attr__riga-34"><span class="al-attr__tondo-18" aria-hidden="true"></span>{{ p.uso.corredo }}</span></sc-if>
+<sc-if value="{{ p.uso.setup }}" hint-placeholder-val="{{ false }}"><span class="al-attr__riga-34"><span class="al-attr__tondo-18" aria-hidden="true"></span>{{ p.uso.setup }}</span></sc-if>
 <sc-if value="{{ p.uso.sel }}" hint-placeholder-val="{{ false }}"><a href="#" role="button" onClick="{{ p.uso.sel.on }}" class="al-bottone al-bottone--testo al-bottone--a-filo al-bottone--sottolineato al-attr__blocco-9">Seleziona montatura</a></sc-if>
 </span>
 <sc-if value="{{ p.mod }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Modulo" m="{{ p.mod }}" t="{{ t }}" hint-size="100%,380px"></dc-import></sc-if>
@@ -121,11 +121,11 @@
 </div>
 </dc-import></sc-if></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;caricamento&quot;,&quot;non si legge&quot;,&quot;vuota&quot;,&quot;poca attrezzatura&quot;,&quot;scansione in corso&quot;,&quot;dopo il salvataggio&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;vista&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;setup più usato&quot;,&quot;Planetarie · conteggio in corso&quot;,&quot;Camere&quot;,&quot;Filtri&quot;],&quot;default&quot;:&quot;setup più usato&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;aperto&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;niente&quot;,&quot;Aggiungi · prima del tipo&quot;,&quot;Aggiungi · ottica, marca nuova&quot;,&quot;Aggiungi · camera ancora vuota&quot;,&quot;Aggiungi · filtro, due bande&quot;,&quot;Aggiungi · setup&quot;,&quot;Modifica · camera&quot;,&quot;Modifica · mono o a colori&quot;,&quot;Modifica · unisci a&quot;,&quot;Elimina · pezzo senza frame&quot;,&quot;Elimina · conferma&quot;,&quot;Elimina · usato da un setup&quot;,&quot;Elimina · usato da più setup&quot;,&quot;Elimina · non riuscita&quot;,&quot;Corredo · seleziona la montatura&quot;,&quot;Corredo · rinomina&quot;,&quot;Aggiungi · camera, tutti i campi&quot;,&quot;Aggiungi · guida fuori asse&quot;,&quot;Aggiungi · distanziale&quot;,&quot;Corredo · seleziona i distanziali&quot;],&quot;default&quot;:&quot;niente&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;errore&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;nessuno&quot;,&quot;nome già usato (strumento)&quot;,&quot;nome già usato (filtro)&quot;,&quot;scansione in corso&quot;,&quot;unione non possibile&quot;,&quot;dati non aggiornati&quot;,&quot;setup già presente&quot;,&quot;ottica e camera non valide&quot;,&quot;altro errore&quot;],&quot;default&quot;:&quot;nessuno&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;telefono&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;indice&quot;,&quot;dettaglio&quot;],&quot;default&quot;:&quot;indice&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;caricamento&quot;,&quot;non si legge&quot;,&quot;vuota&quot;,&quot;poca attrezzatura&quot;,&quot;scansione in corso&quot;,&quot;dopo il salvataggio&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;vista&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;setup più usato&quot;,&quot;Planetarie · conteggio in corso&quot;,&quot;Camere&quot;,&quot;Filtri&quot;],&quot;default&quot;:&quot;setup più usato&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;aperto&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;niente&quot;,&quot;Aggiungi · prima del tipo&quot;,&quot;Aggiungi · ottica, marca nuova&quot;,&quot;Aggiungi · camera ancora vuota&quot;,&quot;Aggiungi · filtro, due bande&quot;,&quot;Aggiungi · setup&quot;,&quot;Modifica · camera&quot;,&quot;Modifica · mono o a colori&quot;,&quot;Modifica · unisci a&quot;,&quot;Elimina · pezzo senza frame&quot;,&quot;Elimina · conferma&quot;,&quot;Elimina · usato da un setup&quot;,&quot;Elimina · usato da più setup&quot;,&quot;Elimina · non riuscita&quot;,&quot;Setup · seleziona la montatura&quot;,&quot;Setup · rinomina&quot;,&quot;Aggiungi · camera, tutti i campi&quot;,&quot;Aggiungi · guida fuori asse&quot;,&quot;Aggiungi · distanziale&quot;,&quot;Setup · seleziona i distanziali&quot;],&quot;default&quot;:&quot;niente&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;errore&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;nessuno&quot;,&quot;nome già usato (strumento)&quot;,&quot;nome già usato (filtro)&quot;,&quot;scansione in corso&quot;,&quot;unione non possibile&quot;,&quot;dati non aggiornati&quot;,&quot;setup già presente&quot;,&quot;ottica e camera non valide&quot;,&quot;altro errore&quot;],&quot;default&quot;:&quot;nessuno&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;telefono&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;indice&quot;,&quot;dettaglio&quot;],&quot;default&quot;:&quot;indice&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
 class Component extends DCLogic {
   state = this.preset(this.props);
   componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
-  // Animazioni (componenti/moto.js): barre una volta all'arrivo; al cambio di corredo o gruppo il numero sale e le righe entrano in fila
+  // Animazioni (componenti/moto.js): barre una volta all'arrivo; al cambio di setup o gruppo il numero sale e le righe entrano in fila
   rifDett = el => { this._dett = el; };
   rifInd = el => { this._ind = el; };
   rifTr = el => { if (!el) return; const w = el.offsetWidth; if (w && Math.abs(w - (this.state.trW || 0)) > 4) setTimeout(() => this.setState({ trW: w }), 0); };
@@ -138,13 +138,13 @@ class Component extends DCLogic {
   dopo(ms, f) { (this._t = this._t || []).push(setTimeout(f, ms)); }
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v81'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
-  // Stato di partenza dai Tweaks. sel: cosa mostra il dettaglio (corredo i, gruppo n, nuovo). ap: il modulo aperto.
+  // Stato di partenza dai Tweaks. sel: cosa mostra il dettaglio (setup i, gruppo n, nuovo). ap: il modulo aperto.
   preset(p) {
     const stato = p.stato || 'normale', D = DATI(stato), a = p.aperto || 'niente', vista = p.vista || 'setup più usato';
-    let sel = vista === 'Planetarie · conteggio in corso' && D.corredi[4] ? { k: 'c', i: 4 } : vista === 'Camere' && D.comp.length ? { k: 'g', n: 'Camere' } : vista === 'Filtri' && D.filtri.length ? { k: 'g', n: 'Filtri' } : { k: 'c', i: 0 };
+    let sel = vista === 'Planetarie · conteggio in corso' && D.setups[4] ? { k: 'c', i: 4 } : vista === 'Camere' && D.comp.length ? { k: 'g', n: 'Camere' } : vista === 'Filtri' && D.filtri.length ? { k: 'g', n: 'Filtri' } : { k: 'c', i: 0 };
     const N = (tipo, v, passo) => ({ k: 'nuovo', tipo, v: v || {}, passo: passo || 'chi' });
     const M = (id, x, passo) => { const c = trova(D, id); if (!c) return null; const v0 = valori(c); return { k: 'mod', id, v0, v: { ...v0, ...(x || {}) }, passo: passo || 'chi' }; };
     const ap = ({
@@ -161,12 +161,12 @@ class Component extends DCLogic {
       'Elimina · usato da un setup': () => M('o2'),
       'Elimina · usato da più setup': () => M('m1'),
       'Elimina · non riuscita': () => { const x = M('m2'); return x && { ...x, delErr: ERR['dati non aggiornati'] }; },
-      'Setup · seleziona la montatura': () => D.corredi[2] ? { k: 'scegli', ci: 2, parte: 'montatura', v: { sel: '--' } } : null,
+      'Setup · seleziona la montatura': () => D.setups[2] ? { k: 'scegli', ci: 2, parte: 'montatura', v: { sel: '--' } } : null,
       'Aggiungi · camera, tutti i campi': () => N('camera', { Nome: 'ZWO ASI533MM Pro', Marca: 'ZWO', Modello: 'ASI533MM Pro', SensNome: 'IMX533', Ris: '3008 × 3008', Pixel: '3.76', Sensore: 'mono', ADC: '14', Raffreddata: 'sì', Raffr: '35', Spess: '17.5', Peso: '0.47' }, 'dati'),
       'Aggiungi · guida fuori asse': () => N('guida fuori asse', { Nome: 'ZWO OAG-L', Marca: 'ZWO', Spess: '16.5' }, 'dati'),
       'Aggiungi · distanziale': () => N('distanziale', { Nome: 'Distanziale M48 7,5 mm', Spess: '7.5' }, 'dati'),
-      'Setup · seleziona i distanziali': () => D.corredi[0] ? { k: 'scegli', ci: 0, parte: 'distanziali', v: { sel: ['Distanziale M42 0,5 mm'] } } : null,
-      'Setup · rinomina': () => D.corredi[0] ? { k: 'rinomina', ci: 0, v: { Nome: '' } } : null
+      'Setup · seleziona i distanziali': () => D.setups[0] ? { k: 'scegli', ci: 0, parte: 'distanziali', v: { sel: ['Distanziale M42 0,5 mm'] } } : null,
+      'Setup · rinomina': () => D.setups[0] ? { k: 'rinomina', ci: 0, v: { Nome: '' } } : null
     }[a] || (() => null))();
     if (ap && ap.k === 'nuovo') sel = { k: 'nuovo' };
     if (ap && ap.ci != null) sel = { k: 'c', i: ap.ci };
@@ -178,10 +178,10 @@ class Component extends DCLogic {
   // Salva: il modulo si chiude e la pagina si aggiorna, nessun messaggio (salvo i frame da rielaborare).
   applica() { const s = this.state, ap = s.ap || s.nuovo; if (!ap) return; const D = JSON.parse(JSON.stringify(s.D)), v = ap.v; let rielab = s.rielab, sel = s.sel;
     const marca = v.Marca === 'altra…' ? (v.NuovaMarca || '').trim() : v.Marca && v.Marca !== '--' ? v.Marca : '';
-    if (ap.k === 'rinomina') D.corredi[ap.ci].nome = v.Nome.trim();
-    if (ap.k === 'scegli') { const c = D.corredi[ap.ci]; if (Array.isArray(v.sel) ? v.sel.length : v.sel && v.sel !== '--') c.scelte[ap.parte] = v.sel; else delete c.scelte[ap.parte]; }
+    if (ap.k === 'rinomina') D.setups[ap.ci].nome = v.Nome.trim();
+    if (ap.k === 'scegli') { const c = D.setups[ap.ci]; if (Array.isArray(v.sel) ? v.sel.length : v.sel && v.sel !== '--') c.scelte[ap.parte] = v.sel; else delete c.scelte[ap.parte]; }
     if (ap.k === 'nuovo') {
-      if (ap.tipo === 'Setup') { D.corredi.push({ ottica: v.ottica, camera: v.camera, focale: pos(v.FocaleEff), ore: 'attesa', scelte: {}, parti: {}, filtri: null }); sel = { k: 'c', i: D.corredi.length - 1 }; }
+      if (ap.tipo === 'Setup') { D.setups.push({ ottica: v.ottica, camera: v.camera, focale: pos(v.FocaleEff), ore: 'attesa', scelte: {}, parti: {}, filtri: null }); sel = { k: 'c', i: D.setups.length - 1 }; }
       else if (ap.tipo === 'Filtro') { D.filtri.push({ id: 'n' + Date.now(), nome: v.Nome.trim(), marca, modello: v.Modello || '', man: 1, bande: bandeV(v).map(([b, nm]) => [b, pos(nm) || null]), s: specV(v, 'Filtro'), ore: 'file' }); sel = { k: 'g', n: 'Filtri' }; }
       else { D.comp.push({ id: 'n' + Date.now(), tipo: ap.tipo, nome: v.Nome.trim(), marca, modello: v.Modello || '', note: v.Note || '', man: 1, s: specV(v, ap.tipo), ore: 'file' }); sel = { k: 'g', n: gruppoDi({ tipo: ap.tipo }) }; } }
     if (ap.k === 'mod') { const lista = D.filtri.some(c => c.id === ap.id) ? D.filtri : D.comp, i = lista.findIndex(c => c.id === ap.id), c = lista[i];
@@ -190,7 +190,7 @@ class Component extends DCLogic {
         Object.assign(c, { nome: nuovo, marca, modello: v.Modello || '' });
         if (c.bande) { c.bande = bandeV(v).map(([b, nm]) => [b, pos(nm) || null]); c.s = { ...c.s, ...specV(v, 'Filtro') }; }
         else { c.note = v.Note || ''; c.s = { ...c.s, ...specV(v, c.tipo) }; const V0 = ap.v0 || {}; if (c.frame && ['Sensore', 'Pixel', 'Ris', 'Focale', 'Fattore', 'Tipo'].some(k => (v[k] || '') !== (V0[k] || ''))) rielab = c.frame; /* 10.3: ogni modifica che cambia il cielo (scala, campo, colori) */ }
-        if (vecchio !== nuovo) D.corredi.forEach(k => { if (k.ottica === vecchio) k.ottica = nuovo; if (k.camera === vecchio) k.camera = nuovo;
+        if (vecchio !== nuovo) D.setups.forEach(k => { if (k.ottica === vecchio) k.ottica = nuovo; if (k.camera === vecchio) k.camera = nuovo;
           Object.values(k.parti).forEach(arr => (arr || []).forEach(x => { if (x[0] === vecchio) x[0] = nuovo; }));
           Object.keys(k.scelte).forEach(q => { if (k.scelte[q] === vecchio) k.scelte[q] = nuovo; }); (k.filtri || []).forEach(x => { if (x[0] === vecchio) x[0] = nuovo; }); }); } }
     this.setState({ D, ap: null, nuovo: null, busy: false, err: null, rielab, sel });
@@ -199,7 +199,7 @@ class Component extends DCLogic {
   elimina() { const s = this.state, ap = s.ap; if (!ap || ap.k !== 'mod') return;
     if (s.errFix) { this.setState({ err: s.errFix, ap: { ...ap, del: null } }); return; }
     this.setState({ busy: true, err: null }); this.dopo(700, () => { const D = JSON.parse(JSON.stringify(this.state.D)), lista = D.filtri.some(c => c.id === ap.id) ? D.filtri : D.comp, c = lista.find(x => x.id === ap.id);
-      if (c) { lista.splice(lista.indexOf(c), 1); D.corredi.forEach(k => Object.keys(k.scelte).forEach(q => { const v = k.scelte[q]; if (v === c.nome) delete k.scelte[q]; else if (Array.isArray(v)) k.scelte[q] = v.filter(x => x !== c.nome); })); }
+      if (c) { lista.splice(lista.indexOf(c), 1); D.setups.forEach(k => Object.keys(k.scelte).forEach(q => { const v = k.scelte[q]; if (v === c.nome) delete k.scelte[q]; else if (Array.isArray(v)) k.scelte[q] = v.filter(x => x !== c.nome); })); }
       this.setState({ D, ap: null, busy: false, err: null }); }); }
   renderVals() {
     if (!this.alPronto()) return { pronto: false };
@@ -235,9 +235,9 @@ class Component extends DCLogic {
       const scritti = (n, m) => n + ' di ' + m + ' scritti';
       let titolo = 'Nuovo strumento', disco = null, tipi = null, tipoR = null, blocchi = [], righe = [], perche = '', ok = true, soloAnnulla = false;
       const tipoRiga = () => ({ l: tipo, ic: IC[ICT[tipo]], cambia: e => { e.preventDefault(); setAp(x => ({ ...x, tipo: null })); } });
-      if (a.k === 'rinomina') { const c = D.corredi[a.ci]; titolo = 'Nome di ' + nomeC(c); blocchi = [blocco('n', '', [TX('Nome', { largo: true, orig: '' })])];
+      if (a.k === 'rinomina') { const c = D.setups[a.ci]; titolo = 'Nome di ' + nomeC(c); blocchi = [blocco('n', '', [TX('Nome', { largo: true, orig: '' })])];
         if (!(v.Nome || '').trim()) { ok = false; perche = 'Per salvare serve il nome.'; } }
-      else if (a.k === 'scegli') { const c = D.corredi[a.ci], k = a.parte, voci = vociParte(D, k); titolo = cap(k) + ' di ' + nomeC(c);
+      else if (a.k === 'scegli') { const c = D.setups[a.ci], k = a.parte, voci = vociParte(D, k); titolo = cap(k) + ' di ' + nomeC(c);
         if (voci.length && k === 'distanziali') { const arr = Array.isArray(v.sel) ? v.sel : []; blocchi = [blocco('s', '', [F('sel', { lab: 'Distanziali', largo: true, orig: '', x: { pillole: voci.map(x => pick(arr.includes(x), x, () => setV({ sel: arr.includes(x) ? arr.filter(y => y !== x) : [...arr, x] }))) } })])]; }
         else if (voci.length) blocchi = [blocco('s', '', [F('sel', { lab: cap(k) + (k === 'riduttore' || k === 'guida' ? '' : ' (vuoto: dai file)'), largo: true, orig: '', x: { tendina: true, opts: ['--', ...voci], v: v.sel || '--', on: e => setV({ sel: e.target.value }) } })])];
         else { soloAnnulla = true; blocchi = [blocco('s', '', [F('sel', { lab: '', largo: true, orig: '', x: { azione: { l: 'aggiungine uno', on: e => { e.preventDefault(); set({ ap: null, nuovo: { k: 'nuovo', tipo: k === 'guida' ? null : k === 'distanziali' ? 'distanziale' : k, v: {}, passo: 'chi' }, sel: { k: 'nuovo' }, err: null }); sopra(); } } } })])]; } }
@@ -256,7 +256,7 @@ class Component extends DCLogic {
         const chiN = chiK.filter(k => k === 'Marca' ? v.Marca && v.Marca !== '--' : (v[k] || '').trim()).length;
         let tec, tecR;
         if (isF) { const nb = +(v.nb || 1), bb = v.bande || [];
-          tec = [PL('nb', ['1', '2', '3', '4'], { lab: 'Quante bande', largo: true, orig: '' })];
+          tec = [F('nb', { lab: 'Quante bande', largo: true, orig: '', x: { pillole: ['1', '2', '3', '4'].map(x => pick(String(nb) === x, x, () => setV({ nb: x }))) } })]; // v84: una banda in vista = «1» scelta
           for (let i = 0; i < nb; i++) { const b = bb[i] || ['--', ''];
             const setB = (j, val) => { const n = (v.bande || []).map(x => x.slice()); while (n.length <= i) n.push(['--', '']); n[i][j] = val; setV({ bande: n }); };
             tec.push(F('b' + i, { lab: nb > 1 ? 'Banda ' + (i + 1) : 'Banda', orig: '', x: { tendina: true, opts: ['--', ...BANDE], v: b[0] || '--', on: e => setB(0, e.target.value) } }),
@@ -282,7 +282,7 @@ class Component extends DCLogic {
       if (scan && !soloAnnulla) { ok = false; perche = 'Scansione in corso: si salva al termine.'; }
       let elimina = null;
       if (a.k === 'mod' && comp) { const uso = usoDi(D, comp), fr = uso.reduce((n, u) => n + u.f, 0) || comp.frame || 0, usato = fr > 0 || typeof comp.ore === 'number', chiede = a.del === 'chiede' && !usato;
-        const nomi = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1], scelto = D.corredi.filter(k => Object.values(k.scelte).some(v => v === comp.nome || (Array.isArray(v) && v.includes(comp.nome))));
+        const nomi = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1], scelto = D.setups.filter(k => Object.values(k.scelte).some(v => v === comp.nome || (Array.isArray(v) && v.includes(comp.nome))));
         const haUnisci = blocchi.some(b => b.id === 'u'), bloccato = scan || s.busy;
         elimina = { chiede, bottone: !chiede, dis: usato || bloccato ? 'true' : undefined, cls: usato || bloccato ? 'al-c-modulo__elimina-l al-c-modulo__elimina-l--spento' : 'al-c-modulo__elimina-l',
           perche: usato ? 'Lo usano ' + (fr ? num(fr) + ' frame' : 'i frame') + (uso.length ? ' di ' + nomi(uso.map(u => nomeC(u.k))) : '') + ': nessuna ora si perde. Uniscilo a un altro pezzo, se è lo stesso.' : scan ? 'Scansione in corso: si elimina al termine.' : '',
@@ -292,7 +292,7 @@ class Component extends DCLogic {
           apri: e => { e.preventDefault(); if (usato || bloccato) return; setAp(x => ({ ...x, del: 'chiede' })); set({ err: null }); },
           si: e => { e.preventDefault(); if (!s.busy) this.elimina(); }, no: e => { e.preventDefault(); if (!s.busy) setAp(x => ({ ...x, del: null })); } }; }
       const dis = !ok || s.busy; this._dis = dis;
-      return { al: titolo, titolo, disco, modo, accento: p.accento, formato: tel ? 'telefono' : 'desktop', tipi, tipo: tipoR, blocchi, righe, errore: s.err || '', perche, elimina, bg, sub, cs: modo === 'scuro' ? 'dark' : 'light',
+      return { al: titolo, titolo, disco, modo, accento: p.accento, formato: tel ? 'telefono' : 'desktop', tipi, tipo: tipoR, blocchi: blocchi.length ? blocchi : null, righe, errore: s.err || '', perche, elimina, bg, sub, cs: modo === 'scuro' ? 'dark' : 'light',
         rad: ctx === 'top' ? L.rad : '20px', pad: ctx === 'top' ? L.pad : (tel ? '16px' : '22px'), hfs: ctx === 'top' ? L.hc : '17px', sh: ctx === 'top' ? 'none' : 'inset 0 0 0 2px ' + t.accent,
         tipiCols: tel ? 'repeat(2,minmax(0,1fr))' : 'repeat(6,minmax(0,1fr))', bCols: tel ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))', fs: tel ? '16px' : '15px', hit: L.hit,
         salva: soloAnnulla ? null : { l: s.busy ? 'Salvataggio…' : 'Salva', busy: s.busy ? 'true' : undefined, dis: dis ? 'true' : undefined, op: dis && !s.busy ? 0.45 : 1, cur: s.busy ? 'progress' : dis ? 'not-allowed' : 'pointer', on: salva },
@@ -300,13 +300,13 @@ class Component extends DCLogic {
         gPos: tel ? 'sticky' : 'static', gBg: tel ? AL.rgba(bg, 0.92) : 'transparent', gPad: tel ? '10px' : '0', gMar: tel ? '0 -6px' : '0', gSh: tel ? '0 8px 24px rgba(0,0,0,.18)' : 'none' };
     };
     const vaiComp = (nome, extra) => { const c = D.comp.find(x => x.nome === nome); if (!c) return null; return e => { e.preventDefault(); set({ sel: { k: 'g', n: gruppoDi(c) }, ap: null, nuovo: null, telDett: true, ...(extra || {}) }); sopra(); }; };
-    // Le parti di un corredo: dai file (coi frame), scelta a mano, da indicare
+    // Le parti di un setup: dai file (coi frame), scelta a mano, da indicare
     const parte = (c, k) => { if (k === 'ottica' || k === 'camera') return c[k] ? { st: 'file', nomi: [[c[k], '']] } : { st: 'vuoto', nomi: [] };
       if (c.scelte[k] && [].concat(c.scelte[k]).length) return { st: 'mano', nomi: [].concat(c.scelte[k]).map(n => [n, '(scelta a mano)']) };
       const pp = c.parti[k]; return pp && pp.length ? { st: 'file', nomi: pp.map(([n, f]) => [n, f ? num(f) + ' frame' : '']) } : { st: 'vuoto', nomi: [] }; };
     const mancano = c => PARTI.filter(k => parte(c, k).st === 'vuoto').length;
     const daInd = n => n ? n + ' da indicare' : '';
-    const corredoV = (c, i) => { const nome = nomeC(c), ott = D.comp.find(x => x.nome === c.ottica), apt = ott && ott.s && ott.s.apertura;
+    const setupV = (c, i) => { const nome = nomeC(c), ott = D.comp.find(x => x.nome === c.ottica), apt = ott && ott.s && ott.s.apertura;
       const mont = c.scelte.montatura || (c.parti.montatura && c.parti.montatura[0] && c.parti.montatura[0][0]);
       const rf = apt && c.focale ? 'f/' + AL.virg(c.focale / apt, 1) : '';
       const misure = [c.focale && { v: num(c.focale) + ' mm', calc: '' }, rf && { v: rf, calc: '(calcolato)' }, mont && { v: 'su ' + mont, calc: '' }].filter(Boolean);
@@ -320,7 +320,7 @@ class Component extends DCLogic {
           sel: fisso ? null : { exp: exp ? 'true' : 'false', al: 'Seleziona ' + k, ...btn(exp || x.st === 'vuoto'), on: e => { e.preventDefault(); if (exp) chiudi(); else apri({ k: 'scegli', ci: i, parte: k, v: { sel: c.scelte[k] || (k === 'distanziali' ? [] : '--') } }); } },
           pannello: exp ? modulo('dentro') : null }; });
       const n = mancano(c), seg = PARTI.map(k => parte(c, k).st === 'vuoto' ? { bg: 'transparent', bd: '1.5px solid ' + t.muted } : { bg: t.accent, bd: '0' });
-      const col = D.corredi.map((k, j) => ({ k, j })).filter(x => x.k.scala), W = Math.max(...col.map(x => x.k.campo[0]), 0.9) * 1.15, H = W / 1.5;
+      const col = D.setups.map((k, j) => ({ k, j })).filter(x => x.k.scala), W = Math.max(...col.map(x => x.k.campo[0]), 0.9) * 1.15, H = W / 1.5;
       const confronto = c.scala ? col.sort((a, b) => b.k.campo[0] - a.k.campo[0]).map((x, k) => { const on = x.j === i;
         return { w: (x.k.campo[0] / W * 100).toFixed(1) + '%', h: Math.min(100, x.k.campo[1] / H * 100).toFixed(1) + '%', bd: on ? '2px solid ' + t.accent : '1.5px solid ' + t.muted, bg: on ? AL.rgba(t.accent, 0.16) : 'transparent', z: on ? 2 : 1, l: corto(x.k), lt: k % 2 ? 'auto' : '4px', lb: k % 2 ? '4px' : 'auto', fw: on ? 600 : 500, fg: on ? t.text : t.muted }; }) : null;
       const chi = [['ottica', c.ottica], ['camera', c.camera]].map(([k, n]) => { const q = D.comp.find(x => x.nome === n); return { tipo: k, n: n || k + ' non indicata', ic: IC[ICT[k]], sp: q ? specs(q).filter(x => !/^peso/.test(x.v)).slice(0, 3).map(x => x.v).join(' · ') : '' }; });
@@ -328,7 +328,7 @@ class Component extends DCLogic {
       return { nome, seg, confronto, chi, conti: conti(c), treno: TT ? treno(TT, { modo, t, hov: s.hov, set: n => set({ hov: n }), vai: vaiComp, nome, tel, w: s.trW, ref: this.rifTr }) : null, luna: (0.52 / W * 100).toFixed(1) + '%', lunaBg: modo === 'scuro' ? 'rgba(236,230,214,.85)' : 'rgba(138,132,116,.35)', confrontoAl: confronto ? 'Il campo di ' + nome + ' a confronto con ' + (col.length > 1 ? 'gli altri setup e ' : '') + 'la Luna piena' : '', segAl: (PARTI.length - n) + ' parti su ' + PARTI.length, def: c.nome ? defC(c) : '', misure, ore: attesa ? '' : AL.ore(c.ore), attesa, campo, parti, manca: daInd(n), pCol: fl ? L.s8 : '1 / -1',
         rin: { exp: rinExp ? 'true' : 'false', al: 'Rinomina ' + nome, on: e => { e.preventDefault(); if (rinExp) chiudi(); else apri({ k: 'rinomina', ci: i, v: { Nome: c.nome || '' } }); } },
         rinM: rinExp ? modulo('dentro') : null, filtri: fl, ring: fl ? anello(t, c.filtri) : '', nFil: fl ? String(fl.length) : '', nFilL: fl && fl.length === 1 ? 'filtro' : 'filtri', filtriAl: fl ? 'Filtri, in proporzione ai frame: ' + fl.map(f => f.n).join(', ') : '' }; };
-    // I conti del corredo (regole di Claude Code, 18/10): ognuno solo coi suoi dati, se no dice cosa manca
+    // I conti del setup (regole di Claude Code, 18/10): ognuno solo coi suoi dati, se no dice cosa manca
     const trenoDi = c => { const pz = k => parte(c, k).nomi.map(([n]) => D.comp.find(q => q.nome === n)).filter(Boolean);
       const ott = D.comp.find(q => q.nome === c.ottica); if (!ott) return null; const gui = pz('guida')[0];
       return { ott, cam: D.comp.find(q => q.nome === c.camera), rid: pz('riduttore')[0], oag: gui && gui.tipo === 'guida fuori asse' ? gui : null, gs: gui && gui.tipo === 'ottica di guida' ? gui : null, camG: pz('camera di guida')[0], ruota: pz('ruota portafiltri')[0], foc: pz('focheggiatore')[0], dist: pz('distanziali') }; };
@@ -363,32 +363,32 @@ class Component extends DCLogic {
     const usoT = c => { const o = c.ore;
       if (typeof o === 'number') { const max = Math.max(...D.comp.concat(D.filtri).filter(x => (x.bande ? 'Filtro' : x.tipo) === (c.bande ? 'Filtro' : c.tipo) && typeof x.ore === 'number').map(x => x.ore));
         return { ore: AL.ore(o), barra: Math.max(3, o / max * 100).toFixed(1) + '%' }; } if (o === 'attesa') return { attesa: true }; if (o === 'file') return { file: true };
-      return { corredo: ['riduttore', 'focheggiatore', 'distanziale'].includes(c.tipo) ? 'non associato a un setup' : 'non associata a un setup', sel: c.tipo === 'montatura' ? { on: e => { e.preventDefault();
-        const ci = D.corredi.findIndex(k => !k.scelte.montatura && !(k.parti.montatura && k.parti.montatura.length)); if (ci >= 0) { apri({ k: 'scegli', ci, parte: 'montatura', v: { sel: c.nome } }, { sel: { k: 'c', i: ci }, nuovo: null, telDett: true }); sopra(); } } } : null }; };
+      return { setup: ['riduttore', 'focheggiatore', 'distanziale'].includes(c.tipo) ? 'non associato a un setup' : 'non associata a un setup', sel: c.tipo === 'montatura' ? { on: e => { e.preventDefault();
+        const ci = D.setups.findIndex(k => !k.scelte.montatura && !(k.parti.montatura && k.parti.montatura.length)); if (ci >= 0) { apri({ k: 'scegli', ci, parte: 'montatura', v: { sel: c.nome } }, { sel: { k: 'c', i: ci }, nuovo: null, telDett: true }); sopra(); } } } : null }; };
     const voce = (c, isF) => { const exp = !!(ap && ap.k === 'mod' && ap.id === c.id), sub = [c.marca, c.modello && c.modello !== c.nome ? c.modello : ''].filter(Boolean).join(' · ');
       const scheda = isF ? c.bande.map(([b, nm]) => ({ v: nm ? b + ' ' + vir(nm) + ' nm' : b, pal: AL.tinta(t, BK[b] || 'ignoto'), td: 'none', calc: false })).concat(specs(c)) : specs(c);
       return { nome: c.nome, sub, man: !!c.man, ic: isF ? '' : IC[ICT[c.tipo]], col: exp ? '1 / -1' : 'auto', disco: isF ? AL.tinta(t, discoK(c.bande)) : null, scheda, sh: exp ? 'inset 0 0 0 2px ' + t.accent : 'none',
-        uso: { ore: '', attesa: false, file: false, corredo: '', sel: null, ...usoT(c) }, mod: exp ? modulo('dentro') : null,
+        uso: { ore: '', attesa: false, file: false, setup: '', sel: null, ...usoT(c) }, mod: exp ? modulo('dentro') : null,
         pen: { al: 'Modifica ' + c.nome, exp: exp ? 'true' : 'false', ...btn(exp), on: e => { e.preventDefault(); if (exp) chiudi(); else { const v0 = valori(c); apri({ k: 'mod', id: c.id, v0, v: { ...v0 }, passo: 'chi' }, { nuovo: null }); } } } }; };
     const GR = GRUPPI.map(([n, tipo]) => ({ n, tipo, lista: tipo === 'Filtro' ? D.filtri : D.comp.filter(c => c.tipo === tipo) })).filter(g => g.lista.length);
     const st = s.stato, carica = st === 'caricamento';
     const av = st === 'non si legge' ? { s: '!', t: 'Attrezzatura non disponibile', x: '', a: 'Riprova' } : st === 'vuota' ? { s: '?', t: 'Nessuna attrezzatura', x: 'L\u0027attrezzatura viene rilevata dagli header dei file FITS dopo la scansione.', a: 'Aggiungi cartella' } : null;
     const nuovoAp = !!nv;
     const pieno = !carica && (!av || nuovoAp);
-    let sel = s.sel; if (sel.k === 'c' && !D.corredi[sel.i]) sel = D.corredi.length ? { k: 'c', i: 0 } : GR.length ? { k: 'g', n: GR[0].n } : { k: 'nessuno' };
-    if (sel.k === 'g' && !GR.some(g => g.n === sel.n)) sel = D.corredi.length ? { k: 'c', i: 0 } : { k: 'nessuno' };
-    if (sel.k === 'nuovo' && !nuovoAp) sel = D.corredi.length ? { k: 'c', i: 0 } : { k: 'nessuno' };
+    let sel = s.sel; if (sel.k === 'c' && !D.setups[sel.i]) sel = D.setups.length ? { k: 'c', i: 0 } : GR.length ? { k: 'g', n: GR[0].n } : { k: 'nessuno' };
+    if (sel.k === 'g' && !GR.some(g => g.n === sel.n)) sel = D.setups.length ? { k: 'c', i: 0 } : { k: 'nessuno' };
+    if (sel.k === 'nuovo' && !nuovoAp) sel = D.setups.length ? { k: 'c', i: 0 } : { k: 'nessuno' };
     const dett = tel ? s.telDett || nuovoAp : true;
     const scegliSel = x => e => { e.preventDefault(); set({ sel: x, ap: null, nuovo: null, err: null, telDett: true }); if (tel) sopra(); };
-    const maxC = Math.max(1, ...D.corredi.map(c => typeof c.ore === 'number' ? c.ore : 0));
-    const indC = D.corredi.map((c, i) => { const on = !tel && sel.k === 'c' && sel.i === i, n = mancano(c), num0 = typeof c.ore === 'number';
+    const maxC = Math.max(1, ...D.setups.map(c => typeof c.ore === 'number' ? c.ore : 0));
+    const indC = D.setups.map((c, i) => { const on = !tel && sel.k === 'c' && sel.i === i, n = mancano(c), num0 = typeof c.ore === 'number';
       return { n: corto(c), pezzi: [c.ottica || 'ottica non indicata', c.camera || 'camera non indicata'], foc: c.focale ? num(c.focale) + ' mm' : '', seg: PARTI.map(k => parte(c, k).st === 'vuoto' ? { bg: 'transparent', bd: '1.5px solid ' + t.muted } : { bg: t.accent, bd: '0' }), ore: c.ore === 'attesa' ? 'conteggio in corso' : AL.ore(c.ore), oFs: c.ore === 'attesa' ? '14px' : '34px', manca: daInd(n),
         barra: num0 ? Math.max(3, c.ore / maxC * 100).toFixed(1) + '%' : '', track: t.track, bc: t.accent,
         // v54: la cosa scelta ha l'anello nell'accento, non il fondo pieno (come sul telefono)
         cur: on ? 'true' : undefined, bg: t.card, fg: t.text, mu: t.muted, mRing: t.muted, sh: on ? 'inset 0 0 0 2px ' + t.accent : 'none', chev: tel, on: scegliSel({ k: 'c', i }) }; });
     const indG = GR.map(g => { const on = !tel && sel.k === 'g' && sel.n === g.n;
       return { n: g.n, ic: IC[ICT[g.tipo]], q: String(g.lista.length), cur: on ? 'true' : undefined, bg: t.card, fg: t.text, mu: t.muted, fw: on ? 600 : 500, icBg: t.card2, sh: on ? 'inset 0 0 0 2px ' + t.accent : 'none', chev: tel, on: scegliSel({ k: 'g', n: g.n }) }; });
-    const cor = pieno && dett && sel.k === 'c' ? corredoV(D.corredi[sel.i], sel.i) : null;
+    const cor = pieno && dett && sel.k === 'c' ? setupV(D.setups[sel.i], sel.i) : null;
     const g = pieno && dett && sel.k === 'g' ? GR.find(x => x.n === sel.n) : null;
     const grp = g ? { n: g.n, q: String(g.lista.length), voci: g.lista.map(c => voce(c, g.tipo === 'Filtro')) } : null;
     const P = { bg: t.card, fg: t.text, mu: t.muted, track: t.card2, line: t.line };
@@ -398,7 +398,7 @@ class Component extends DCLogic {
       rielab: s.rielab ? { l: num(s.rielab) + ' frame da rielaborare', chiudi: e => { e.preventDefault(); set({ rielab: null }); } } : null,
       carica, sk: tel ? SK.tel : SK.desk, av: nuovoAp ? null : av,
       V: { h1: !tel, main: pieno, indice: !tel || !dett, dett },
-      indC, indG, nCor: String(D.corredi.length), nComp: String(D.comp.length + D.filtri.length), modTop: nuovoAp && dett ? modulo('top') : null, cor, grp };
+      indC, indG, nCor: String(D.setups.length), nComp: String(D.comp.length + D.filtri.length), modTop: nuovoAp && dett ? modulo('top') : null, cor, grp };
   }
 }
 const SK = { desk: [{ col: '1', h: '420px', blocchi: [{ h: '14px', w: '80px' }, { h: '56px', r: '18px' }, { h: '56px', r: '18px' }, { h: '56px', r: '18px' }, { flex: '1' }] }, { col: '2', h: '420px', blocchi: [{ riga: [{ h: '30px', w: '320px' }, 'Caricamento…'], tra: true }, { h: '64px', w: '200px' }, { riga: [{ h: '36px', w: '90px', r: '999px' }, { h: '36px', w: '90px', r: '999px' }, { h: '36px', w: '160px', r: '999px' }], gap: '8px' }] }, { col: '1', h: '440px', blocchi: [{ h: '14px', w: '100px' }, { flex: '1' }] }, { col: '2', h: '440px', blocchi: [{ h: '24px', w: '120px' }, { h: '52px', r: '18px' }, { h: '52px', r: '18px' }, { h: '52px', r: '18px' }, { h: '52px', r: '18px' }] }],
@@ -419,8 +419,8 @@ const IC = {
   filtro: C(12, 12, 9) + C(12, 12, 6) + 'M9 9.5l2-1.5',
   oag: R(4, 9, 16, 7, 1.5) + 'M12 9V4.5M9.5 4.5h5M12 16v3.5M8 12.5h8',
   dist: R(5, 7, 14, 10, 1.5) + 'M9 7v10M15 7v10',
-  corredo: 'M2.8 9.2l11-3.8 1.3 3.7-11 3.8zM13.8 5.4l3.1-1 1.7 4.7-3.1 1.1' + R(18.4, 5, 3.6, 4.4, 0.8) + 'M12 21.5V15.5M7.5 21.5l4.5-6 4.5 6M8.6 12.5l3.4 3' };
-const ICT = { ottica: 'ottica', camera: 'camera', montatura: 'montatura', riduttore: 'riduttore', 'ruota portafiltri': 'ruota', 'ottica di guida': 'guida', guida: 'guida', 'guida fuori asse': 'oag', 'camera di guida': 'camguida', focheggiatore: 'fuoco', distanziale: 'dist', distanziali: 'dist', 'programma di ripresa': 'programma', Filtro: 'filtro', Setup: 'corredo' };
+  setup: 'M2.8 9.2l11-3.8 1.3 3.7-11 3.8zM13.8 5.4l3.1-1 1.7 4.7-3.1 1.1' + R(18.4, 5, 3.6, 4.4, 0.8) + 'M12 21.5V15.5M7.5 21.5l4.5-6 4.5 6M8.6 12.5l3.4 3' };
+const ICT = { ottica: 'ottica', camera: 'camera', montatura: 'montatura', riduttore: 'riduttore', 'ruota portafiltri': 'ruota', 'ottica di guida': 'guida', guida: 'guida', 'guida fuori asse': 'oag', 'camera di guida': 'camguida', focheggiatore: 'fuoco', distanziale: 'dist', distanziali: 'dist', 'programma di ripresa': 'programma', Filtro: 'filtro', Setup: 'setup' };
 // Parole e ordini dell'app (risposta di Claude Code, 17/10/2026)
 const TIPI = ['ottica', 'camera', 'montatura', 'riduttore', 'ruota portafiltri', 'ottica di guida', 'guida fuori asse', 'camera di guida', 'focheggiatore', 'distanziale', 'Filtro', 'Setup'];
 const GRUPPI = [['Telescopi e obiettivi', 'ottica'], ['Camere', 'camera'], ['Montature', 'montatura'], ['Riduttori e spianatori', 'riduttore'], ['Ruote portafiltri', 'ruota portafiltri'], ['Guide', 'ottica di guida'], ['Guide fuori asse', 'guida fuori asse'], ['Camere di guida', 'camera di guida'], ['Focheggiatori', 'focheggiatore'], ['Distanziali', 'distanziale'], ['Filtri', 'Filtro']];
@@ -552,7 +552,7 @@ const pos = x => { const n = parseFloat(String(x || '').replace(/[\s\u202F]/g, '
 const nomeC = c => c.nome || defC(c);
 const defC = c => (c.ottica || 'ottica non indicata') + ' · ' + (c.camera || 'camera non indicata');
 // Chi usa un pezzo: i setup con i frame che lo tengono (ottica e camera: tutti i frame del setup; le altre parti e i filtri: i loro)
-const usoDi = (D, c) => D.corredi.map(k => { const n = c.nome, tutti = k.filtri ? k.filtri.reduce((a, x) => a + (x[1] || 0), 0) : Math.max(0, ...Object.values(k.parti).flat().map(x => x[1] || 0));
+const usoDi = (D, c) => D.setups.map(k => { const n = c.nome, tutti = k.filtri ? k.filtri.reduce((a, x) => a + (x[1] || 0), 0) : Math.max(0, ...Object.values(k.parti).flat().map(x => x[1] || 0));
   let f = k.ottica === n || k.camera === n ? tutti : 0;
   Object.values(k.parti).forEach(arr => (arr || []).forEach(x => { if (x[0] === n) f = Math.max(f, x[1] || 0); })); (k.filtri || []).forEach(x => { if (x[0] === n) f = Math.max(f, x[1] || 0); });
   return { k, f }; }).filter(u => u.f > 0);
@@ -606,7 +606,7 @@ const specs = c => { const s = c.s || {}, o = [], sp = (v, calc) => o.push({ v, 
   return o; };
 // Dati d'esempio (dalla tavola vecchia; "Notte in quota" e' Askar FRA400 · ZWO ASI2600MM Pro, come in Da confermare). Setup dal piu' usato.
 function DATI(stato) {
-  if (stato === 'vuota' || stato === 'caricamento' || stato === 'non si legge') return { comp: [], filtri: [], corredi: [] };
+  if (stato === 'vuota' || stato === 'caricamento' || stato === 'non si legge') return { comp: [], filtri: [], setups: [] };
   const comp = [
     { id: 'o1', col: 'bianco', tipo: 'ottica', nome: 'Askar 103APO F/6.8 Triplet', marca: 'Askar', modello: '103APO', s: { schema: 'rifrattore', apertura: 103, focale: 700, cerchio: 44, backfocus: 55, toll: 1, peso: 4.5 }, ore: 79.6 },
     { id: 'o2', col: 'bianco', tipo: 'ottica', nome: 'Askar FRA400', marca: 'Askar', s: { schema: 'rifrattore', apertura: 72, focale: 400, cerchio: 44, backfocus: 55, peso: 3.2 }, ore: 22.3 },
@@ -617,7 +617,7 @@ function DATI(stato) {
     { id: 'cam3', col: 'nero', tipo: 'camera', nome: 'QHY268M', s: { risW: 6280, risH: 4210, sensore: 'mono', pixel: 3.76, spessore: 17.5 }, da: { Nome: 'file', Pixel: 'file', Sensore: 'file', Ris: 'file' }, ore: 'attesa' },
     { id: 'cam4', col: 'nero', tipo: 'camera', nome: 'ATR2600M', s: { risW: 6248, risH: 4176, sensore: 'mono', pixel: 3.76 }, da: { Nome: 'file', Pixel: 'file', Sensore: 'file', Ris: 'file' }, ore: 11.4, frame: 412 },
     { id: 'm1', col: 'rosso', tipo: 'montatura', nome: 'ZWO AM5', marca: 'ZWO', s: { caricoCon: 20, caricoSenza: 13, peso: 5.5 }, ore: 51 },
-    { id: 'm2', col: 'bianco', tipo: 'montatura', nome: 'Sky-Watcher EQ6-R Pro', marca: 'Sky-Watcher', man: 1, note: 'Ferma in garage da marzo.', s: { caricoCon: 20, peso: 17.3 }, ore: 'corredo' },
+    { id: 'm2', col: 'bianco', tipo: 'montatura', nome: 'Sky-Watcher EQ6-R Pro', marca: 'Sky-Watcher', man: 1, note: 'Ferma in garage da marzo.', s: { caricoCon: 20, peso: 17.3 }, ore: 'setup' },
     { id: 'r1', col: 'nero', tipo: 'riduttore', nome: 'Celestron 0,7×', marca: 'Celestron', man: 1, s: { riduzione: 0.7, backfocus: 105, toll: 0.5, cerchio: 27 }, ore: 'file' },
     { id: 'w1', col: 'rosso', tipo: 'ruota portafiltri', nome: 'ZWO EFW 7x36 II', marca: 'ZWO', s: { posizioni: 7, misura: '36 mm', spessore: 20, peso: 0.6 }, ore: 63.5 },
     { id: 'w2', col: 'rosso', tipo: 'ruota portafiltri', nome: 'ZWO EFW 5x2"', marca: 'ZWO', s: { posizioni: 5, misura: '2″', spessore: 20 }, ore: 20.2 },
@@ -626,7 +626,7 @@ function DATI(stato) {
     { id: 'gc1', col: 'rosso', tipo: 'camera di guida', nome: 'ZWO ASI220MM Mini', marca: 'ZWO', s: { sensNome: 'IMX220', risW: 1920, risH: 1080, sensore: 'mono', pixel: 3.75, adc: 12, spessore: 8.5, peso: 0.1 }, da: { Nome: 'file' }, ore: 42.5 },
     { id: 'fo1', col: 'rosso', tipo: 'focheggiatore', nome: 'ZWO EAF', marca: 'ZWO', s: { passo: 5, passiTot: 60000, peso: 0.3 }, ore: 59.4 },
     { id: 'd1', col: 'grigio', tipo: 'distanziale', nome: 'Distanziale M42 0,5 mm', man: 1, s: { spessore: 0.5, peso: 0.01 }, ore: 'file' },
-    { id: 'd2', col: 'grigio', tipo: 'distanziale', nome: 'Distanziale M48 16,5 mm', man: 1, s: { spessore: 16.5, peso: 0.05 }, ore: 'corredo' }];
+    { id: 'd2', col: 'grigio', tipo: 'distanziale', nome: 'Distanziale M48 16,5 mm', man: 1, s: { spessore: 16.5, peso: 0.05 }, ore: 'setup' }];
   const NB = { misura: '36 mm', spessore: 1, montato: true, veloci: true }, LRGB = { misura: '36 mm', spessore: 2, montato: true };
   const filtri = [
     { id: 'f1', nome: 'Antlia Ha 3nm Pro', marca: 'Antlia', modello: '3nm Narrowband H-alpha Pro', bande: [['HA', 3]], s: NB, ore: 26.1 },
@@ -637,7 +637,7 @@ function DATI(stato) {
     { id: 'f6', nome: 'Baader R', marca: 'Baader', bande: [['R', null]], s: LRGB, ore: 2.6 },
     { id: 'f7', nome: 'Baader G', marca: 'Baader', bande: [['G', null]], s: LRGB, ore: 2.6 },
     { id: 'f8', nome: 'Baader B', marca: 'Baader', bande: [['B', null]], s: LRGB, ore: 2.6 }];
-  const corredi = [
+  const setups = [
     { ottica: 'Askar 103APO F/6.8 Triplet', camera: 'ZWO ASI2600MM Pro', focale: 700, scala: 1.11, campo: [1.93, 1.29], ore: 61.4, scelte: { guida: 'ZWO OAG-L', distanziali: ['Distanziale M42 0,5 mm'] },
       parti: { montatura: [['ZWO AM5', 632]], 'ruota portafiltri': [['ZWO EFW 7x36 II', 1420], ['ZWO EFW 5x2"', 632]], focheggiatore: [['ZWO EAF', 1420]], 'camera di guida': [['ZWO ASI220MM Mini', 632]], 'programma di ripresa': [['N.I.N.A.', 1420], ['ASIAIR', 632]] },
       filtri: [['Antlia Ha 3nm Pro', 620, 'ha'], ['Antlia OIII 3nm Pro', 540, 'oiii'], ['Antlia SII 3nm Pro', 410, 'sii'], ['Baader L', 212, 'l'], ['Baader R', 90, 'r'], ['Baader G', 90, 'g'], ['Baader B', 90, 'b']] },
@@ -648,8 +648,8 @@ function DATI(stato) {
       parti: { focheggiatore: [['ZWO EAF', 640]], 'programma di ripresa': [['N.I.N.A.', 640]] }, filtri: [['Optolong L-eXtreme', 640, 'ha-oiii']] },
     { nome: 'Casa leggero', ottica: 'RedCat 51', camera: 'ZWO ASI294MC Pro', focale: 250, ore: 4.1, scelte: {}, parti: { montatura: [['ZWO AM5', 120]], 'programma di ripresa': [['ASIAIR', 120]] }, filtri: null },
     { nome: 'Planetarie', ottica: 'Celestron EdgeHD 8', camera: 'QHY268M', focale: 1422, ore: 'attesa', scelte: { riduttore: 'Celestron 0,7×' }, parti: { 'programma di ripresa': [['N.I.N.A.', null]] }, filtri: null }];
-  if (stato === 'poca attrezzatura') return { comp: comp.filter(c => c.id === 'o3' || c.id === 'cam2'), filtri: [], corredi: [{ ...corredi[3], parti: { 'programma di ripresa': [['ASIAIR', 120]] } }] };
-  return { comp, filtri, corredi };
+  if (stato === 'poca attrezzatura') return { comp: comp.filter(c => c.id === 'o3' || c.id === 'cam2'), filtri: [], setups: [{ ...setups[3], parti: { 'programma di ripresa': [['ASIAIR', 120]] } }] };
+  return { comp, filtri, setups };
 }
 </script>
 </body>

@@ -114,7 +114,7 @@ class Component extends DCLogic {
   dopo(ms, f) { (this._t = this._t || []).push(setTimeout(f, ms)); }
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v81'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.setState(this.preset(this.props)); } }, 25);
     return false; }
   // Stato di partenza da stato + domanda (Tweaks). sel0 = risposte salvate; sel = risposte date ora, non applicate.
@@ -199,7 +199,7 @@ class Component extends DCLogic {
         if (m === 'nuovo' && (cur.bande || []).length) P('Larghezza delle bande', { campi: cur.bande.map(b => fld('nm-' + id + '-' + b, b + ', in nm', (cur.nm || {})[b], v => S({ nm: { ...(cur.nm || {}), [b]: v } }), 'per esempio 7', 'Facoltativa.')) }); }
       if (q.tipo === 'attrezzatura') { const v = vals(q, cur), v0 = vals(q, merge(q, {}, s.noMod)), camOk = q.parti.indexOf('camera') < 0 || !!v[0];
         q.parti.forEach((k, j) => { const st = !v[j] ? PL.indicare : v[j] === v0[j] ? PL.salvata : PL.ora, o = { st };
-          if (k === 'camera') { o.scelte = CORREDI.map(([n, sub]) => pick(cur.camera === n, n, sub, () => S({ camera: n }))).concat([pick(cur.camera === 'altra', 'Altra camera', '', () => S({ camera: 'altra' }))]);
+          if (k === 'camera') { o.scelte = SETUP_NOTI.map(([n, sub]) => pick(cur.camera === n, n, sub, () => S({ camera: n }))).concat([pick(cur.camera === 'altra', 'Altra camera', '', () => S({ camera: 'altra' }))]);
             if (cur.camera === 'altra') o.campi = [fld('cn-' + id, 'Camera', cur.cNome, x => S({ cNome: x })), fld('cf-' + id, 'Focale (mm)', cur.cFoc, x => S({ cFoc: x }), '', q.focP ? 'Proposta dall\u0027ottica nei frame, ' + q.focO + '.' : ''), fld('co-' + id, 'Ottica', cur.cOtt, x => S({ cOtt: x }), '', 'Facoltativa.')]; }
           if (k === 'ottica') { o.scelte = OTTICHE.map(n => pick(cur.ottica === n, n, '', () => S({ ottica: n }))).concat([pick(cur.ottica === 'altra', 'Altra ottica', '', () => S({ ottica: 'altra' }))]);
             if (cur.ottica === 'altra') o.campi = [fld('on-' + id, 'Nome dell\u0027ottica', cur.oNome, x => S({ oNome: x }))]; }
@@ -342,7 +342,7 @@ const A_UNA = { nome: 'ZWO ASI2600MM Pro', parti: ['filtro'], prove: [['Camera n
 const A_TRE = { nome: SENS, parti: ['camera', 'ottica', 'filtro'], prove: [['Camera nel file', ['Non indicata'], 1], ['Telescopio nel file', ['Non indicato'], 1], ['Sensore', [SENS]], ['Ottica nei frame', ['Non indicata'], 1]] };
 const MOLTE = [['mag 2025', '3, 4, 24, 25, 31'], ['giu 2025', '1, 20, 21, 22, 27, 28'], ['lug 2025', '4, 5, 18, 19, 25, 26, 27'], ['ago 2025', '1, 2, 12, 13, 14, 22, 23, 29'], ['set 2025', '12, 13, 19, 20, 26, 27, 28'], ['ott 2025', '3']];
 const TUTTE = () => ({ u1: { u: 'mont' }, d1: { d: 'notte', notte: '12 ago 2025, Casa' }, a1: { camera: 'Notte in quota', filtro: 'nessuno' }, o1: { o: 'NGC 7000 · ' + AN('NGC 7000') }, t2: { t: 'Calibrazione' }, m1: { m: 'mosaico' } });
-const CORREDI = [['Notte in quota', 'Askar FRA400 · ZWO ASI2600MM Pro'], ['Casa leggero', 'RedCat 51 · ZWO ASI294MC Pro']];
+const SETUP_NOTI = [['Notte in quota', 'Askar FRA400 · ZWO ASI2600MM Pro'], ['Casa leggero', 'RedCat 51 · ZWO ASI294MC Pro']];
 const OTTICHE = ['Askar FRA400', 'RedCat 51', 'Askar 107PHQ'];
 const MIEI = ['Antlia 3nm Narrowband H-alpha Pro', 'Baader L 36 mm', 'Optolong L-eXtreme'];
 const MODELLI = [['Antlia', '3nm Narrowband OIII Pro'], ['Antlia', '4.5nm Narrowband OIII'], ['Antlia', '3nm Narrowband H-alpha Pro'], ['Antlia', '3nm Narrowband SII Pro'], ['Baader', 'OIII 6.5nm CMOS'], ['Optolong', 'OIII 6.5nm'], ['Chroma', 'OIII 3nm']];

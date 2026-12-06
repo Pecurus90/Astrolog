@@ -4276,7 +4276,7 @@ button.al-scelta__voce { border: 0; background: transparent; font: inherit; colo
   .al-sel__centro-1, .al-sel__centro-3 { grid-template-columns: minmax(0, 1fr); }
   /* Dashboard, Meteo della notte: sei carte su tre colonne */
   .al-dash__griglia-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* Attrezzatura: le due colonne del corredo una sotto l'altra */
+  /* Attrezzatura: le due colonne del setup una sotto l'altra */
   .al-attr__centro-2 > .al-attr__colonna-1 { grid-column: 1 / -1 !important; }
   /* Meteo, Campionamento: i cinque setup su tre colonne, il titolo sopra */
   .al-c-carta__blocco-1:has(.al-meteo__colonna-13) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
@@ -4326,3 +4326,10 @@ button.al-scelta__voce { border: 0; background: transparent; font: inherit; colo
 .al-dash__testo-25 { white-space: nowrap; }
 .al-dash__riga-27 { flex-wrap: wrap; row-gap: 4px; }
 .al-dash__tondo-12, .al-dash__tondo-17 { box-sizing: border-box; }
+
+/* v84 (giro A, 6/12) · Impostazioni 33 C e 33 D: percorsi lunghi senza spazi vanno a capo; pillole a 44 px sul telefono; la classe delle cartelle */
+.al-c-avviso__testo-1, .al-c-avviso__testo-2, .al-c-avviso__testo-3, .al-c-avviso__testo-4, .al-c-avviso__testo-5, .al-c-avviso__testo-6, .al-c-avviso__testo-7, .al-c-avviso__testo-8, .al-c-avviso__blocco-2, .al-imp__cart-pannello { overflow-wrap: anywhere; }
+.al-imp__cart { min-width: 0; }
+[data-formato="telefono"] .al-imp__riga-18 { min-height: 44px; min-width: 44px; justify-content: center; box-sizing: border-box; }
+/* v84 · Impostazioni › Selezione dei frame: i filtri a una lettera a 44 px sul telefono */
+[data-formato="telefono"] .al-imp__sel-filtri .al-scelta__voce { min-width: 44px; min-height: 44px; justify-content: center; box-sizing: border-box; }

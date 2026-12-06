@@ -2,6 +2,7 @@
 // AstroLog · catalogo degli oggetti (dati veri), come lo da' l'app (v80): nome comune in inglese, costellazione latina IAU; nome comune, tipo, costellazione, distanza in anni luce (null = non nota: succede spesso), dimensione maggiore in primi d'arco.
 window.ALcat = {
   'NGC 7000': ['North America Nebula', 'nebulosa a emissione', 'Cygnus', 2590, 120],
+  'NGC 1499': ['California Nebula', 'nebulosa a emissione', 'Perseus', 1000, 145],
   'IC 5070': ['Pelican Nebula', 'nebulosa a emissione', 'Cygnus', 1800, 60],
   'M 31': ['Andromeda Galaxy', 'galassia a spirale', 'Andromeda', 2500000, 190],
   'NGC 7331': ['', 'galassia a spirale', 'Pegasus', 40000000, 10],

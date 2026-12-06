@@ -92,7 +92,7 @@
   const qn = (a, q) => { const b = a.slice().sort((x, y) => x - y); if (!b.length) return null; const i = (b.length - 1) * q, lo = Math.floor(i); return b[lo] + (b[Math.min(lo + 1, b.length - 1)] - b[lo]) * (i - lo); };
   const G = (e, t) => ({ e, s: e === 'neutra' ? '–' : ['✓', '!', '✕'][e], t });
   const MISURE = {
-    // F: il limite del corredo, due pixel per stella o la diffrazione (116/D, in mm), il maggiore
+    // F: il limite del setup, due pixel per stella o la diffrazione (116/D, in mm), il maggiore
     F: (scala, apertura) => Math.max(2 * scala, apertura ? 116 / apertura : 0),
     // v77: niente giudizio della FWHM (nessuna convenzione pubblica), ne' dell'eccentricita', ne' «oggetto basso»: l'app non li da'. Restano i numeri.
     nonGiudicabile: F => F > 3,

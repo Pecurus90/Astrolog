@@ -158,7 +158,7 @@
 <div class="al-sel__colonna-16" role="group" aria-label="Le soglie">
 <div class="al-sel__riga-22">
 <span class="al-sel__riga-23"><b class="al-sel__testo-26">Scarta i frame con…</b><span class="al-sel__testo-4">{{ TB.tot }}</span></span>
-<span class="al-sel__riga-24"><sc-if value="{{ TB.corredi }}" hint-placeholder-val="{{ false }}"><select key="{{ TB.corT.v }}" defaultValue="{{ TB.corT.v }}" onChange="{{ TB.corT.on }}" aria-label="Setup" class="al-tendina al-tendina--tondo" style="flex:none;align-self:flex-start;max-width:100%;min-height:44px;box-sizing:border-box;font-family:var(--carattere)"><sc-for list="{{ TB.corT.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></sc-if><sc-if value="{{ TB.stato }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="avviso" segno="!" testo="modifiche da applicare" classe="al-sel__pillola-3" modo="{{ modo }}" accento="{{ accento }}" hint-size="180px,22px"></dc-import></sc-if><button type="button" onClick="{{ TB.applica }}" aria-disabled="{{ TB.appNo }}" class="al-bottone al-bottone--pieno al-bottone--piccolo">{{ TB.appL }}</button></span>
+<span class="al-sel__riga-24"><sc-if value="{{ TB.setups }}" hint-placeholder-val="{{ false }}"><select key="{{ TB.corT.v }}" defaultValue="{{ TB.corT.v }}" onChange="{{ TB.corT.on }}" aria-label="Setup" class="al-tendina al-tendina--tondo" style="flex:none;align-self:flex-start;max-width:100%;min-height:44px;box-sizing:border-box;font-family:var(--carattere)"><sc-for list="{{ TB.corT.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></sc-if><sc-if value="{{ TB.stato }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="avviso" segno="!" testo="modifiche da applicare" classe="al-sel__pillola-3" modo="{{ modo }}" accento="{{ accento }}" hint-size="180px,22px"></dc-import></sc-if><button type="button" onClick="{{ TB.applica }}" aria-disabled="{{ TB.appNo }}" class="al-bottone al-bottone--pieno al-bottone--piccolo">{{ TB.appL }}</button></span>
 </div>
 <sc-for list="{{ TB.righe }}" as="r" hint-placeholder-count="5"><div class="al-sel__centro-5">
 <dc-import name="componenti/PillolaScelta" forma="interruttore" opzioni="{{ r.sw }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,44px"></dc-import>
@@ -266,7 +266,7 @@ class Component extends DCLogic {
   componentDidUpdate(pp) { if (pp.stato !== this.props.stato || pp.errore !== this.props.errore) this.setState(this.inizio(this.props.stato)); }
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v81'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   // Archivio simulato: sei gruppi (oggetto + setup + filtro + tempo di posa + guadagno) in tre notti
@@ -623,7 +623,7 @@ class Component extends DCLogic {
     const corrV = [...new Set(V.map(f => f.s))], skP = corrV.includes(s.sk) ? s.sk : G1 && corrV.includes(G1.s) ? G1.s : corrV[0] || 'fra';
     const gP = G1 && G1.s === skP ? G1 : A.GR.find(g => g.s === skP && V.some(f => f.g === g.k && f.f === fk && f.posa === pk && f.gain === gk2)) || A.GR.find(g => g.s === skP && g.f === fk && g.posa === pk && V.some(f => f.g === g.k)) || A.GR.find(g => g.s === skP && g.f === fk && V.some(f => f.g === g.k)) || A.GR.find(g => g.s === skP && g.f === fk) || A.GR.find(g => g.s === skP);
     const nTot = V.filter(f => f.g === gP.k && ST[f.id].k === 'escr').length;
-    const TB = { ...tabella(skP, fk || gP.f, V, gP), corredi: corrV.length > 1 ? corrV.map(k => ({ l: A.SET[k].b, sel: k === skP ? 'true' : 'false', on: e => { no(e); set({ sk: k }); } })) : null,
+    const TB = { ...tabella(skP, fk || gP.f, V, gP), setups: corrV.length > 1 ? corrV.map(k => ({ l: A.SET[k].b, sel: k === skP ? 'true' : 'false', on: e => { no(e); set({ sk: k }); } })) : null,
       cor: '', gruppo: gP.o + ' · ' + A.SET[gP.s].b + ' · ' + FDn(gP.f) + ' · ' + gP.posa + ' s · guadagno ' + (gP.gain != null ? gP.gain : A.SET[gP.s].gain), tot: FDn(fk || gP.f) + (fk && piuPose(fk) ? ' · ' + pk + ' s' : '') + (fk && piuGu(fk) ? ' · guadagno ' + gk2 : '') + ' · ' + nTot + ' da scartare per le soglie applicate' };
     // Da scartare e cosa resta
     const vEsc = V.filter(escluso), vTen = V.filter(tenuto), nMan = vEsc.filter(f => ST[f.id].k === 'escm').length, nNm = V.filter(f => ST[f.id].k === 'nm').length, perF = [...new Set(vEsc.map(f => f.f))].map(k => FDn(k) + ' ' + vEsc.filter(f => f.f === k).length).join(' · ');
@@ -651,7 +651,7 @@ class Component extends DCLogic {
         dir: dd.map((x, j) => ({ p: x.fr[0].radice + '/scartate/' + x.fr[0].rel, n: x.n + (senzaC(x.fr[0]) ? ' · senza cestino' : ' · nel cestino') })),
         testo: tutti ? 'Su questa cartella non c\u0027è il cestino: i file si cancellano per sempre. Non si recuperano.' : nNo ? 'I file vanno nel cestino del computer. ' + nNo + ' sono su un disco senza cestino: quelli si cancellano per sempre e non si recuperano.' : 'I file vanno nel cestino del computer: da lì si possono ancora recuperare.',
         okL: tutti ? 'Elimina per sempre' : nNo ? 'Elimina · ' + nNo + ' per sempre' : 'Metti nel cestino', okCls: tutti || nNo ? 'al-bottone al-bottone--pericolo' : 'al-bottone al-bottone--pieno', ok: e => { no(e); esegui('cancella', scF.map(f => f.id)); } }; }
-    TB.corT = TB.corredi ? tSel(TB.corredi) : null;
+    TB.corT = TB.setups ? tSel(TB.setups) : null;
     return { pronto: true, ordT: tSel(ordO), gvI, t, modo, accento, fmt, L, anteprima: qs.get('anteprima') !== 'no', setModo: m => set({ modo: m }), telPag: 'Selezione dei frame', etichetta: 'Selezione dei frame', V: { pagina: true }, misAltO, misAltV, misAltCambia, SPO,
       partiO, partiSub, DD, CAL, rvO, h2: tel ? 'Da rivedere' : 'Frame per frame', TS: TB.righe.filter(r => r.conta !== 'spenta').map(r => ({ l: r.nome + ' ' + r.opV + ' ' + r.v + ' ' + r.u, c: r.conta })), RS, PC, TB, cfO, misO, misBO, gvO, ordO, misBV: misB || '', misBCambia: e => set({ misB: e.target.value || null, hov: null }), G, PV, PVF: !!(PV && s.fs), ES, E, SB: tel ? { on: false } : SB, SC, CN, FS, FC, chiudiFin: () => set({ fin: null }),
     };

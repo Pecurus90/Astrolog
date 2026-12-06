@@ -13,7 +13,7 @@
 </helmet>
 <div class="al-avvio__blocco-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-avvio__colonna-1" data-screen-label="Primo avvio">
-<sc-if value="{{ appCar }}" hint-placeholder-val="{{ false }}"><div style="max-width:{{ L.max }};width:100%;margin:0 auto;padding:{{ L.pad }};box-sizing:border-box"><dc-import name="componenti/Scheletro" formato="{{ formato }}" carte="{{ appSk }}" testo="Leggo le impostazioni…" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px"></dc-import></div></sc-if>
+<sc-if value="{{ appCar }}" hint-placeholder-val="{{ false }}"><div style="max-width:{{ L.max }};width:100%;margin:0 auto;padding:{{ L.pad }};box-sizing:border-box"><dc-import name="componenti/Scheletro" formato="{{ formato }}" carte="{{ appSk }}" griglia="minmax(0,1fr)" testo="Leggo le impostazioni…" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px"></dc-import></div></sc-if>
 <sc-if value="{{ appErr }}" hint-placeholder-val="{{ false }}"><div style="max-width:{{ L.max }};width:100%;margin:0 auto;padding:{{ L.pad }};box-sizing:border-box"><dc-import name="componenti/Avviso" tipo="pagina" formato="{{ formato }}" segno="!" titolo="AstroLog non risponde, riprova" testo="Le impostazioni non si leggono. Nessun dato è cambiato." azione="Riprova" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px"></dc-import></div></sc-if>
 <div class="al-avvio__centro-1" style="display:{{ appD }};max-width:{{ L.max }};padding:{{ L.pad }};grid-template-columns:{{ L.cols }};gap:{{ L.gap }}">
 
@@ -112,7 +112,7 @@ class Component extends DCLogic {
   dopo(ms, f) { (this._t = this._t || []).push(setTimeout(f, ms)); }
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v81'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   // Lo stato di partenza da passo + stato (Tweaks). I passi prima di quello scelto risultano fatti, il seeing saltato.
@@ -273,7 +273,7 @@ class Component extends DCLogic {
       riga('Tema', true, s.modo.charAt(0).toUpperCase() + s.modo.slice(1) + ' · ' + s.accento),
       riga('Cartelle', n > 0, s.scansione ? n + ' · scansione avviata' : String(n), 'Nessuna', n > 0 && !s.scansione),
       riga('Seeing', !!s.chiaveSalvata, 'Chiave salvata', 'Senza chiave')];
-    const PERCHE = { backup: 'Ultimo backup: 12 ottobre 2026, 22:14.', nome: 'Usato per intestare le statistiche.', sito: 'Serve a calcolare le notti e l\u0027altezza degli oggetti. Altri siti si aggiungono dalle Impostazioni.',
+    const PERCHE = { backup: 'Ultimo backup: 12 ott 2026, 22:14.', nome: 'Usato per intestare le statistiche.', sito: 'Serve a calcolare le notti e l\u0027altezza degli oggetti. Altri siti si aggiungono dalle Impostazioni.',
       tema: 'Come si vede l\u0027app. Si cambia quando si vuole dalle Impostazioni.',
       cartelle: nas ? 'L\u0027app è in un container e vede percorsi diversi da quelli del computer. Seleziona la cartella dall\u0027elenco.' : 'Indica una cartella: vengono lette anche le sottocartelle. Se ne possono aggiungere più di una.',
       seeing: 'Con una chiave Meteoblue il seeing è disponibile ora per ora, per sette notti. Senza chiave il resto del meteo funziona. Si può aggiungere dalle Impostazioni.',

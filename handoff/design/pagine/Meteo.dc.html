@@ -178,7 +178,7 @@ class Component extends DCLogic {
   // Token e soglie stanno in componenti/tema.js e componenti/soglie.js
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v81'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
@@ -435,7 +435,7 @@ class Component extends DCLogic {
     S.scale = S.cards;
     const cardsTitle = SUN ? 'Le misure del giorno' : 'Le misure della notte';
     const extra = N0.extra ? N0.extra.map(([k, v, u, n]) => ({ k, v, u, n: X.storia && k === 'Vento a 700 hPa' ? 'confronto con lo storico non ancora disponibile' : n })) : [];
-    // Campionamento dei corredi col seeing previsto (scale simulate: nell'app arrivano gia' calcolate) (regola di Claude Code, 18/10): sotto se la scala supera meta' del seeing, sovra se e' sotto un terzo
+    // Campionamento dei setup col seeing previsto (scale simulate: nell'app arrivano gia' calcolate) (regola di Claude Code, 18/10): sotto se la scala supera meta' del seeing, sovra se e' sotto un terzo
     const seeV = !SUN && N0.m && N0.m.seeing && N0.m.seeing.v && !X.seeKey && !X.seeBad ? parseFloat(String(N0.m.seeing.v).replace(',', '.')) : null;
     const camp = seeV ? { see: N0.m.seeing.v, righe: [['103APO · ASI2600MM', 1.11], ['Notte in quota', 1.94], ['103APO · ASI294MC', 1.36], ['Casa leggero', 3.82], ['Planetarie', 0.55]].map(([n, sc]) => { const k = sc > seeV / 2 ? 'sotto' : sc < seeV / 3 ? 'sovra' : 'ok';
       return { n, sc: SO.num(sc, 2) + '″/px', es: k === 'ok' ? 0 : 1, l: k === 'ok' ? 'ottimo' : k === 'sotto' ? 'sottocampionato' : 'sovracampionato', nota: 'ottimo con seeing fra ' + SO.num(2 * sc, 1) + ' e ' + SO.num(3 * sc, 1) + '″' }; }) } : null;

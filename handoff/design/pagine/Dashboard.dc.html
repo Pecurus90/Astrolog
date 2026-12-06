@@ -284,7 +284,7 @@ class Component extends DCLogic {
   // Token e soglie stanno in componenti/tema.js e componenti/soglie.js
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v81'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
@@ -621,7 +621,7 @@ class Component extends DCLogic {
     const ldOn = this.state.lunaDet ?? stato === 'dettaglio Luna';
     const lunaDet = { on: ldOn, x: F.tel ? '44px' : '28px', apri: e => { e && e.preventDefault(); set({ lunaDet: !ldOn }); }, chiudi: e => { e && e.preventDefault(); set({ lunaDet: false }); },
       v: [{ l: 'età', v: '21 giorni', s: 'piena il 24 settembre' }, { l: 'distanza', v: '371 240 km', s: 'vicina al perigeo' }, { l: 'sorge', v: 'est-nord-est', s: 'alle 23:40' }],
-      legenda: 'Tre gradini: banda larga buona con la Luna fino al ' + SO.sogliaRipresa.buona + '%, al limite fino al ' + SO.sogliaRipresa.limite + '%, poi solo banda stretta. Accanto, le ore di buio con la Luna ' + SO.sopraT().replace('sopra', 'sotto') + ' (le soglie stanno nelle Impostazioni, gruppo Luna).' };
+      legenda: 'Tre gradini: banda larga buona con la Luna fino al 25%, al limite fino al 65%, poi solo banda stretta. Accanto, le ore di buio con la Luna ' + SO.sopraT().replace('sopra', 'sotto') + ' (le soglie vengono dalla scala della Luna del Meteo).' }; // Issue #70: i gradini sono la scala fissa del Meteo, non le Impostazioni
     const hvVal = ce('span', { key: view + uid, style: { display: 'inline-block', animation: 'alFadeUp .45s ease-out both' } }, cv.hv.value);
     const nAp = !!this.state.nextAp, nextAll = typeof next !== 'undefined' ? next : [];
     const nextT = { voci: nAp ? nextAll : nextAll.slice(0, 1), altre: nextAll.length > 1, exp: nAp ? 'true' : 'false', l: nAp ? 'Mostra meno' : 'Le altre ' + (nextAll.length - 1) + ' notti', chev: nAp ? '▴' : '▾', on: e => { e.preventDefault(); set({ nextAp: !nAp }); } };
