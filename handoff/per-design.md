@@ -9,7 +9,7 @@ Quando la consegna nuova arriva in `handoff/design/`, Claude Code controlla ogni
 sulle tavole: `[fatta vN]` se c'e', di nuovo `[data]` con cio' che manca se no. Le voci fatte
 escono alla consegna dopo. Il testo lungo di un brief sta nel suo file accanto (`design-v59.md`).
 
-Consegna controllata: v84 (6/12, zip di Marco, cumulativa con la v83), in `handoff/design/` al posto della v82.
+Consegna controllata: 555ceebb (v84, 6/12, zip di Marco, cumulativa con la v83), in `handoff/design/` al posto della v82.
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che
 chiude): la consegna nuova arriva come link a un artefatto, non in `handoff/design/`. Claude Code
