@@ -6,9 +6,8 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
 
 - **La previsione accanto al meteo vero** (1/10/2026): tenere la previsione di una notte passata
   per misurare quanto ci azzeccava su quel sito, e il seeing previsto per notte (oggi si butta).
-- **Dividere i frame di una notte dal fondo cielo** (1/10/2026): il fondo separa bande larghe e
-  strette di ordini di grandezza; si cercano gli scalini, non le soglie, campione i frame che il
-  filtro lo scrivono. Il fondo lo misura `measure` (`pipeline_measures`); la divisione a mano resta.
+- **Dividere i frame di una notte dal fondo cielo** (1/10/2026): scalini, non soglie, fra bande
+  larghe e strette; campione i frame che scrivono il filtro; fondo da `measure`, mano che resta.
 - **Il cielo dentro l'app senza chiave** (1/10/2026): dato a 30" 2,9 GB, ridotto caselle di 9 km.
 - **Il dubbio sull'oggetto, non sul frame** (1/10/2026): un frame sbagliato dentro un oggetto
   lucchettato non fa arrivare domande. Voluto; si riapre con una vista per questo genere di segnale.
@@ -16,16 +15,14 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
   accanto a `M 31`. In `old/` misurata, mai costruita; serve al Planner e alla Carta del cielo.
 - **Cosa il cielo ha trovato accanto a un gruppo senza nome** (1/10/2026): negli altri frame della
   stessa notte e dello stesso puntamento; servirebbe un campo `subjects` sul gruppo.
-- **Il setup simulato del Planner** (19/10/2026): "e se avessi", l'unico caso in cui il campo si
-  deriva invece di misurarsi.
+- **Il setup simulato del Planner** (19/10/2026): "e se avessi", l'unico campo derivato e non misurato.
 - **Occultazioni di asteroidi nel Planner** (19/10/2026): campagne coi dati IOTA (Occult, <!-- software-ok -->
   OccultWatcher). Gli altri eventi del Sistema solare sono decisi (ADR 0023).
 - **Meteo, le aggiunte** (12/10/2026, dal confronto con Astrospheric, Clear Outside, Clear Sky
   Chart, 7Timer, meteoblue): probabilita' di sereno dai membri dell'ensemble (Open-Meteo,
-  `cloud_cover`, si mostra il numero: nessuna convenzione da' una soglia); previsto contro ripreso
-  nelle notti con frame (vuole le previsioni archiviate); via le carte doppie (*Vento a 200 hPa*
-  ripete il jet stream a 250; *Umidita'* e *Temperatura e rugiada* da pesare contro la *Condensa*).
-  Fuori: trasparenza, instabilita', aurora, satelliti.
+  `cloud_cover`, il numero: nessuna convenzione da' una soglia); previsto contro ripreso (vuole le
+  previsioni archiviate); via le carte doppie (*Vento a 200 hPa* = jet stream a 250; *Umidita'* e
+  *Temperatura e rugiada* contro la *Condensa*). Fuori: trasparenza, instabilita', aurora, satelliti.
 - **Dashboard, le colonne dei progetti** (12/10/2026, dal confronto con Target Scheduler, Voyager,
   Telescopius, SkyTools, TheAstroImagingPlanner): distanza dalla Luna stanotte; ore utili stanotte
   al posto di *sopra 30 gradi*; transito e finestra che si chiude, e con le tre l'ordine *meglio
@@ -35,17 +32,14 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
   `history_days` 1-4 del Package API di Meteoblue, se il pacchetto del seeing lo accetta (non
   verificato); stimarlo da ERA5 con Osborn e Sarazin, solo come "stimato" e solo se Marco lo vuole.
 - **Il fuoco e la temperatura** (Marco, 22/10/2026, con `measure`): dalla posizione e dalla
-  temperatura del focheggiatore (gia' nella scheda del file) lo spostamento in step per grado, per
-  notte e setup, come il coefficiente di N.I.N.A.; con la nitidezza delle stelle, i frame sfocati
-  e se il fuoco ha seguito la temperatura.
+  temperatura del focheggiatore gli step per grado, per notte e setup, come N.I.N.A.; con la
+  nitidezza delle stelle, i frame sfocati e se il fuoco ha seguito la temperatura.
 - **La durata della posa per filtro** (Marco, 27/10/2026, da The Night Manager): dal fondo cielo
-  misurato sui frame (`measure`) e dal rumore di lettura della camera, la posa piu' corta che
-  rende trascurabile il rumore di lettura, col metodo di Robin Glover (SharpCap Brain); <!-- software-ok -->
-  formula da verificare sulla fonte e da citare; serve il rumore di lettura per guadagno.
+  (`measure`) e dal rumore di lettura per guadagno, la posa piu' corta che lo rende trascurabile,
+  metodo di Robin Glover (SharpCap Brain), formula da verificare sulla fonte. <!-- software-ok -->
 - **La scheda di un NEO o di una cometa in Ricerca** (Marco, 23/10/2026): toccato l'oggetto, una
-  finestra coi dati scaricati (Marco dice "NPC": MPC o JPL, da scegliere): grandezza, periodo,
-  velocita' e velocita' angolare, distanza dalla Terra; accanto il Sistema solare in scala con
-  l'orbita dell'oggetto, dove sta adesso e dove andra', rispetto alla Terra.
+  finestra coi dati di MPC o JPL: grandezza, periodo, velocita' anche angolare, distanza; accanto
+  il Sistema solare in scala con l'orbita, dove sta ora e dove andra', rispetto alla Terra.
 - **Pesi e approvazione dei frame come Image Analysis** (30/10/2026, ADR 0042): le sue espressioni
   di approvazione e di peso con media biweight, Qn e z-score sulla serie, al posto delle nostre
   soglie relative (mediana +- 2,5 Qn); da decidere prima del passo 40.1. <!-- software-ok -->
@@ -58,3 +52,9 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
   rotta dalla bozza); «inserito manualmente» sui filtri (`detected` dall'API).
 - **Previsione prima della Luna nel giro** (15/11/2026): calendario 6 s prima, il sito nuovo aspetta.
 - **Difetti delle tavole gia' portate** (Marco, 1/12/2026): `auditore` sulla logica simulata, `/ripara`.
+- **Plugin N.I.N.A. "Stanotte"** (Marco, 6/12/2026): all'avvio chiede Deep sky (oggetti o scelta
+  fra i progetti) o Ricerca (NEO, variabili, esopianeti, AAVSO, supernove, notte autogestita);
+  piano ed effemeridi da AstroLog (`mpc.py`, `minor.py`), il plugin mostra la notte, costruisce una
+  sequenza N.I.N.A. con la sicurezza bloccata, la avvia, riferisce ogni posa. Niente login (utenti
+  separati dal desktop remoto), niente plugin altrui: idee da NEOCP Helper (R. Barbera: NEOCP,
+  posa dalla scia in pixel, durata nel sensore) e Orbitals (G. Hilios), MPL-2.0 coi loro autori.
