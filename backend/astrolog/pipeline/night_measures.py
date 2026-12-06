@@ -12,7 +12,7 @@ from ..db.transaction import transaction
 from ..levels import sampling_class, tilt_level
 from ..measure_list import MEASURES, Silent, Table
 from ..measure_read import sqm_silent
-from ..units import quantile
+from ..units import median, quantile
 
 TREND = 24  # points of the line under each tile [D tavola v76, MisureFrame:226]
 TREND_MIN = 4  # fewer values draw no line [D tavola v76, MisureFrame:226]
@@ -101,6 +101,32 @@ WHERE g.camera_id IS NOT NULL AND f.copy_of IS NULL AND c.camera IS NOT NULL
 GROUP BY g.camera_id, c.camera, c.offset
 """  # noqa: S608 - our constants
 
+# A project's three medians, every filter together (planner.md, "La pagina Progetti")
+_PROJECT_KEYS = ("fwhm_arcsec", "fwhm_px", "eccentricity", "sqm")
+_PROJECT_FRAMES = f"""
+SELECT pf.project_id, k.fwhm_arcsec, m.fwhm_px, m.eccentricity, q.sqm
+FROM project_frames pf JOIN frames f ON f.id = pf.frame_id{JOINS}
+WHERE f.copy_of IS NULL AND f.set_aside IS NULL
+"""  # noqa: S608 - our constants
+
+
+def _project_rows(conn: sqlite3.Connection) -> Iterator[tuple[object, ...]]:
+    by: dict[int, list[tuple[float | None, ...]]] = defaultdict(list)
+    for r in conn.execute(_PROJECT_FRAMES):
+        values = tuple(r[k] for k in _PROJECT_KEYS)
+        if any(v is not None for v in values):
+            by[r["project_id"]].append(values)
+    for project_id, seen in by.items():
+        medians = (median(col) for col in zip(*seen, strict=True))
+        yield (project_id, len(seen), *medians)
+
+
+def rebuild_projects(conn: sqlite3.Connection) -> None:
+    """After a project gesture moved its frames; `rebuild` does it with the rest."""
+    replace_rows(
+        conn, "project_measures", ("project_id", "frames", *_PROJECT_KEYS), _project_rows(conn)
+    )
+
 
 def rebuild(conn: sqlite3.Connection) -> None:
     """All of it, in one transaction: whoever changes frames, files or nights calls it at its end
@@ -122,6 +148,7 @@ def rebuild(conn: sqlite3.Connection) -> None:
         ):
             replace_rows(conn, f"{table}s", (*columns, *_STATS), _measure_rows(groups))
             replace_rows(conn, f"{table}_groups", (*columns, *_GROUP_STATS), _group_rows(groups))
+        rebuild_projects(conn)
 
 
 def _keys_of(night: int, obj: int | None, flt: int | None) -> Iterator[GroupKey]:

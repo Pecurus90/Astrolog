@@ -907,6 +907,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Project List
+         * @description Every project with its group, hours and next night as the round wrote them. `home_site`
+         *     null: no good months, so only running and finished.
+         */
+        get: operations["project_list"];
+        put?: never;
+        /**
+         * Create Project
+         * @description A project for an object and a rig of Gear; frames already shot count at once.
+         *
+         *     404 `object_not_found`, `rig_not_found`; 422 `moving_object` for a body or a comet;
+         *     409 `project_exists` with its `project_id`, one per object and rig.
+         */
+        post: operations["create_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Project Detail
+         * @description The card: hours per panel and filter, nights with their kind of shooting, good months,
+         *     the three medians. 404 `project_not_found`.
+         */
+        get: operations["project_detail"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Project
+         * @description The project goes; its frames stay in the archive. Its derived rows go with it (ON DELETE
+         *     CASCADE): a frame belongs to one project, so no other takes it. 404 `project_not_found`.
+         */
+        delete: operations["delete_project"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Project
+         * @description Goals, filters and exposures always free. A rig or a framing that would drop hours already
+         *     shot asks first: 409 `hours_would_drop` with `lost_s`, counted on the real frames; `confirm`
+         *     saves anyway. 404 `project_not_found`, `rig_not_found`; 409 `project_exists`.
+         */
+        patch: operations["edit_project"];
+        trace?: never;
+    };
     "/api/v1/scan": {
         parameters: {
             query?: never;
@@ -3225,6 +3285,31 @@ export interface components {
             /** Is None */
             is_none?: boolean | null;
         };
+        /** FilterHours */
+        FilterHours: {
+            /**
+             * Filter Key
+             * @description '' for frames without a filter.
+             */
+            filter_key: string;
+            /**
+             * Filter Name
+             * @description Gear's name; null: no filter row has that key.
+             */
+            filter_name: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Panel */
+            panel: number;
+            /** Done S */
+            done_s: number;
+            /** Frames */
+            frames: number;
+            /** Goal S */
+            goal_s: number | null;
+            /** Exposure S */
+            exposure_s: number | null;
+        };
         /**
          * FilterNew
          * @description A filter you write: the name, and the band it lets through -- it is what unblocks the
@@ -3639,6 +3724,33 @@ export interface components {
             frame_ids: number[];
         };
         /**
+         * Framing
+         * @description Centre of the field or of the mosaic, J2000; angle from North through East, 0-180.
+         */
+        Framing: {
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /** Rotation Deg */
+            rotation_deg: number;
+            /**
+             * Cols
+             * @default 1
+             */
+            cols: number;
+            /**
+             * Rows
+             * @default 1
+             */
+            rows: number;
+            /**
+             * Overlap Pct
+             * @default 20
+             */
+            overlap_pct: number;
+        };
+        /**
          * GearAnswer
          * @description What the user said about a signature: the **names** of the pieces, never row numbers. An
          *     empty field is a part not answered, not a part that was not there.
@@ -3802,6 +3914,24 @@ export interface components {
             requeued: number;
             /** Run Started */
             run_started: boolean;
+        };
+        /** GoalIn */
+        GoalIn: {
+            /**
+             * Filter
+             * @description The filter's name as Gear shows it; null: no filter.
+             */
+            filter: string | null;
+            /**
+             * Panel
+             * @description 0 the whole field, else the mosaic panel.
+             * @default 0
+             */
+            panel: number;
+            /** Goal S */
+            goal_s?: number | null;
+            /** Exposure S */
+            exposure_s?: number | null;
         };
         /**
          * Group
@@ -4853,6 +4983,13 @@ export interface components {
             /** Exposure Hours */
             exposure_hours: number | null;
         };
+        /** NextNight */
+        NextNight: {
+            /** Night Date */
+            night_date: string;
+            /** Visible S */
+            visible_s: number;
+        };
         /**
          * Night
          * @description A row: **one night**, with what you did in it.
@@ -5853,6 +5990,208 @@ export interface components {
          * @enum {string}
          */
         Problem: "empty" | "unknown_measure" | "bad_suffix" | "bad_sign" | "ends_early" | "missing_operand" | "missing_parenthesis" | "one_comparison" | "logic_needs_comparisons" | "trailing" | "missing_comparison" | "too_deep";
+        /** ProjectCreate */
+        ProjectCreate: {
+            /** Catalog Slug */
+            catalog_slug: string;
+            /** Rig Id */
+            rig_id: number;
+            framing?: components["schemas"]["Framing"] | null;
+            /** Goals */
+            goals?: components["schemas"]["GoalIn"][];
+        };
+        /** ProjectDeleted */
+        ProjectDeleted: {
+            /** Project Id */
+            project_id: number;
+            /** Deleted */
+            deleted: boolean;
+        };
+        /** ProjectDetail */
+        ProjectDetail: {
+            /** Id */
+            id: number;
+            /** Catalog Slug */
+            catalog_slug: string;
+            /** Object Name */
+            object_name: string;
+            /** Common Name */
+            common_name: string | null;
+            /**
+             * Rig Id
+             * @description Null when no rig has its key any more.
+             */
+            rig_id: number | null;
+            /** Rig Title */
+            rig_title: string | null;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "running" | "waiting" | "stalled" | "finished";
+            /**
+             * Done S
+             * @description Hours of frames that count, every panel and filter.
+             */
+            done_s: number;
+            /**
+             * Goal S
+             * @description Sum of the goals per filter; a mosaic's panels replace it only when all are declared. Null: no goal written.
+             */
+            goal_s: number | null;
+            /**
+             * Missing S
+             * @description Goal minus done, never under 0.
+             */
+            missing_s: number | null;
+            /** Goal Reached */
+            goal_reached: boolean;
+            /** Last Night */
+            last_night: string | null;
+            /** @description Running only; null without a home site. */
+            next_night: components["schemas"]["NextNight"] | null;
+            /**
+             * Back Month
+             * @description Waiting: the month it comes back; null: never.
+             */
+            back_month: number | null;
+            stalled: components["schemas"]["Stalled"] | null;
+            /** Finished At */
+            finished_at: string | null;
+            framing: components["schemas"]["Framing"] | null;
+            /** Filters */
+            filters: components["schemas"]["FilterHours"][];
+            /** Nights */
+            nights: components["schemas"]["ProjectNight"][];
+            /** Months */
+            months: components["schemas"]["ProjectMonth"][];
+            measures: components["schemas"]["ProjectMeasures"] | null;
+        };
+        /**
+         * ProjectEdit
+         * @description Sent wins, even empty; not sent stays. `framing` null clears it: frames count by name.
+         */
+        ProjectEdit: {
+            /** Rig Id */
+            rig_id?: number | null;
+            framing?: components["schemas"]["Framing"] | null;
+            /** Goals */
+            goals?: components["schemas"]["GoalIn"][] | null;
+            /** Finished */
+            finished?: boolean | null;
+            /**
+             * Confirm
+             * @description Save even if hours already shot would stop counting (409 hours_would_drop).
+             * @default false
+             */
+            confirm: boolean;
+        };
+        /** ProjectList */
+        ProjectList: {
+            /** Projects */
+            projects: components["schemas"]["ProjectRow"][];
+            /**
+             * Home Site
+             * @description Null: no home site, so no good months.
+             */
+            home_site: string | null;
+        };
+        /** ProjectMeasures */
+        ProjectMeasures: {
+            /**
+             * Frames
+             * @description Frames with at least one of the four.
+             */
+            frames: number;
+            /** Fwhm Arcsec */
+            fwhm_arcsec: number | null;
+            /** Fwhm Px */
+            fwhm_px: number | null;
+            /** Eccentricity */
+            eccentricity: number | null;
+            /** Sqm */
+            sqm: number | null;
+        };
+        /** ProjectMonth */
+        ProjectMonth: {
+            /** Month */
+            month: number;
+            /** Visible S */
+            visible_s: number;
+            /** Good */
+            good: boolean;
+        };
+        /** ProjectNight */
+        ProjectNight: {
+            /** Night Id */
+            night_id: number;
+            /** Night Date */
+            night_date: string;
+            /** Site */
+            site: string;
+            /** Integration S */
+            integration_s: number;
+            /** Frames */
+            frames: number;
+            /**
+             * Shooting
+             * @description Null without Moon, zone or dark.
+             */
+            shooting: ("broadband" | "mixed" | "narrowband") | null;
+        };
+        /** ProjectRow */
+        ProjectRow: {
+            /** Id */
+            id: number;
+            /** Catalog Slug */
+            catalog_slug: string;
+            /** Object Name */
+            object_name: string;
+            /** Common Name */
+            common_name: string | null;
+            /**
+             * Rig Id
+             * @description Null when no rig has its key any more.
+             */
+            rig_id: number | null;
+            /** Rig Title */
+            rig_title: string | null;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "running" | "waiting" | "stalled" | "finished";
+            /**
+             * Done S
+             * @description Hours of frames that count, every panel and filter.
+             */
+            done_s: number;
+            /**
+             * Goal S
+             * @description Sum of the goals per filter; a mosaic's panels replace it only when all are declared. Null: no goal written.
+             */
+            goal_s: number | null;
+            /**
+             * Missing S
+             * @description Goal minus done, never under 0.
+             */
+            missing_s: number | null;
+            /** Goal Reached */
+            goal_reached: boolean;
+            /** Last Night */
+            last_night: string | null;
+            /** @description Running only; null without a home site. */
+            next_night: components["schemas"]["NextNight"] | null;
+            /**
+             * Back Month
+             * @description Waiting: the month it comes back; null: never.
+             */
+            back_month: number | null;
+            stalled: components["schemas"]["Stalled"] | null;
+            /** Finished At */
+            finished_at: string | null;
+            framing: components["schemas"]["Framing"] | null;
+        };
         /** Range */
         Range: {
             /** Min */
@@ -7209,6 +7548,21 @@ export interface components {
              * @description Why the stage stopped, when it stopped on its own: a code, never a sentence.
              */
             reason?: string | null;
+        };
+        /** Stalled */
+        Stalled: {
+            /**
+             * Since
+             * @description The last counted night, or the creation, as YYYY-MM-DD.
+             */
+            since: string;
+            /**
+             * First Month
+             * @description The good months that passed empty, YYYY-MM.
+             */
+            first_month: string;
+            /** Last Month */
+            last_month: string;
         };
         /** StartExpressionOut */
         StartExpressionOut: {
@@ -9828,6 +10182,156 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectList"];
+                };
+            };
+        };
+    };
+    create_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDeleted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDetail"];
+                };
             };
             /** @description Validation Error */
             422: {

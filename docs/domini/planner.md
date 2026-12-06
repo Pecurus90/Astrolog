@@ -329,7 +329,9 @@ minima.», «Il file non si legge: servono almeno due righe azimut altezza.», �
 - **Scheda**: miniatura (foto finale se c'e', altrimenti l'inquadratura), anello di avanzamento
   (ore fatte / obiettivo, lo stesso della Dashboard), barre per filtro, griglia dei pannelli col
   loro avanzamento, ultima notte, prossima notte buona, «fermo da {tempo}», mediane delle misure
-  coi giudizi di ADR 0022. Ore a zero: «0 h di 8 h». Sistema solare: al posto della barra «ultima
+  (FWHM ″ e px, eccentricita', SQM, tutti i filtri, sui frame che contano; solo numeri, DECISIONI
+  v77 n.11), scritte con le misure delle notti. Notti del progetto come Notti: una riga per sito e
+  notte, col tipo di ripresa della sua regola della Luna. Ore a zero: «0 h di 8 h». Sistema solare: al posto della barra «ultima
   volta nel piano: {data}».
 - **Azioni**: «Apri nel Planner», «Segna come finito» / «Riapri», «Elimina» («Il progetto sparisce.
   I frame restano nell'archivio.»).

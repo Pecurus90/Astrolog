@@ -1792,6 +1792,17 @@ CREATE TABLE project_hours (
   PRIMARY KEY (project_id, panel, filter_key)
 ) STRICT, WITHOUT ROWID;
 
+-- RILEVATO. Le misure di un progetto, tutti i filtri insieme: mediane sui frame che contano
+-- (selezione.md, "Le ore"), scritte con quelle delle notti (`pipeline/night_measures.py`).
+CREATE TABLE project_measures (
+  project_id   INTEGER PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
+  frames       INTEGER NOT NULL CHECK (frames > 0),  -- i frame con almeno una delle quattro
+  fwhm_arcsec  REAL,               -- NULL: nessun frame risolto misurato
+  fwhm_px      REAL,
+  eccentricity REAL,
+  sqm          REAL
+) STRICT;
+
 -- DERIVATO. I mesi buoni di un progetto al sito di casa (planner.md, "Le soglie dell'utente";
 -- `spine/project_seasons.py`): il 15 di ogni mese. `basis` dice come sono stati calcolati.
 CREATE TABLE project_seasons (

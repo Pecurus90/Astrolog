@@ -150,6 +150,17 @@ def _shooting(
     return out
 
 
+def shooting_of(rows: Sequence[sqlite3.Row], rule: MoonRule) -> dict[int, dict[str, Any]]:
+    """`_shooting` for rows carrying their own `illumination_pct` (NULL: no Moon): a project's
+    nights judged as the Nights page judges them."""
+    moons = {
+        r["id"]: {"illumination_pct": r["illumination_pct"]}
+        for r in rows
+        if r["illumination_pct"] is not None
+    }
+    return _shooting(rows, moons, rule)
+
+
 def _site_from(r: sqlite3.Row) -> SiteFrom:
     if r["site_source"] == "declared":
         return SiteFrom.ANSWER

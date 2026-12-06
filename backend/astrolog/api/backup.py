@@ -31,7 +31,7 @@ router = APIRouter(prefix="/api/v1", tags=["settings"])
 _USER_WRITES = re.compile(
     r"^/api/v1/(review/apply|gear/.+|settings|settings/wizard-done|weather/meteoblue-key"
     r"|services/sky-key"
-    r"|sites(/\d+(/default|/sky/use|/sky/dismiss)?)?|folders|folders/\d+(/move)?"
+    r"|sites(/\d+(/default|/sky/use|/sky/dismiss)?)?|folders|folders/\d+(/move)?|projects(/\d+)?"
     r"|backup/(restore|import)|archive/preview"
     r"|selection/frames/\d+/choice|selection/group/(draft|apply|rules))$"
 )

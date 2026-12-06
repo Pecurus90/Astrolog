@@ -54,6 +54,7 @@ from . import (
     page,
     pipeline,
     previews,
+    projects,
     review,
     review_online,
     scan,
@@ -380,7 +381,7 @@ def create_app(  # noqa: PLR0913
         )
 
     for routes in (archive, backup, camera_bias, gear, gear_write, measures, night_measures, nights,
-                   objects, orbits, folders, previews, scan, scan_history, selection,
+                   objects, orbits, folders, previews, projects, scan, scan_history, selection,
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, settings, tonight,

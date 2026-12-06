@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 462; senza fonte: 0.
-Fonti: C norma: 230; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 52; T tecnico: 116.
+Valori: 469; senza fonte: 0.
+Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 120.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -50,6 +50,17 @@ Fonti: C norma: 230; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 52; T
 | simbolo | valore | fonte |
 |---|---|---|
 | NightMeasures.site_bortle | `le=9,` | C Bortle 2001: nine classes |
+
+### api/models_projects.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| Framing.ra_deg | `Field(ge=0, lt=360)` | T |
+| Framing.dec_deg | `Field(ge=-90, le=90)` | T |
+| Framing.rotation_deg | `Field(ge=0, lt=180)` | P ADR 0023 |
+| Framing.cols | `Field(default=1, ge=1, le=20)` | T |
+| Framing.rows | `Field(default=1, ge=1, le=20)` | T |
+| Framing.overlap_pct | `Field(default=20, ge=0, lt=100)` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
 
 ### api/models_selection.py
 
@@ -113,6 +124,12 @@ Fonti: C norma: 230; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 52; T
 | _KEY | `Query(..., max_length=200)` | T |
 | get_preview@router.get | `router.get(PATH, response_class=Response, responses={200: {"content...` | C RFC 9110 15.3.1: 200 OK |
 | delete_preview@router.delete | `router.delete(PATH, status_code=204, response_class=Response)` | C RFC 9110 15.3.5: 204 No Content |
+
+### api/projects.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| create_project@router.post | `router.post("/projects", response_model=ProjectDetail, status_code=...` | C RFC 9110 15.3.2: 201 Created |
 
 ### api/review.py
 

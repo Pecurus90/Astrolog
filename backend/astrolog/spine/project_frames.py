@@ -11,6 +11,13 @@ from .project_panels import Framing, panel_of
 from .rigs import rigs_with_keys
 
 NO_PANEL = 0
+# a project's framing, as `projects` stores it
+FRAMING_COLUMNS = ("ra_deg", "dec_deg", "rotation_deg", "cols", "rows", "overlap_pct")
+# each project's last night of a frame that counts (selezione.md, "Le ore")
+LAST_NIGHTS = """
+SELECT pf.project_id, MAX(f.local_night) FROM project_frames pf JOIN frames f ON f.id = pf.frame_id
+WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY pf.project_id
+"""
 
 _FRAMES = """
 SELECT f.id, f.rig_id, o.catalog_slug, fl.name AS filter_name, f.exposure_s,

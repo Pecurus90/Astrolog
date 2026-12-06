@@ -14,7 +14,7 @@ from ..ephemeris import moon, sun
 from ..ephemeris.target import Night, Target, target_night
 from ..site_of import Site, home_site
 from ..vocab.filters import MoonBand
-from . import project_seasons
+from . import project_frames, project_seasons
 
 # Raised when a group or a night is computed another way: every row is rewritten.
 VERSION = 1
@@ -25,12 +25,6 @@ COLUMNS = (
     "project_id", "basis", "grp", "back_month", "stalled_since", "stalled_first",
     "stalled_last", "next_night", "next_visible_s",
 )  # fmt: skip
-
-# the last night of a frame that counts (selezione.md, "Le ore")
-_LAST_NIGHTS = """
-SELECT pf.project_id, MAX(f.local_night) FROM project_frames pf JOIN frames f ON f.id = pf.frame_id
-WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY pf.project_id
-"""
 
 
 class Group(StrEnum):
@@ -190,7 +184,7 @@ def refresh(conn: sqlite3.Connection, today: dt.date) -> int:
     months = _months(conn)
     centres = project_seasons.centres(conn)
     bands = project_seasons.goal_bands(conn)
-    last = dict(conn.execute(_LAST_NIGHTS).fetchall())
+    last = dict(conn.execute(project_frames.LAST_NIGHTS).fetchall())
     written = dict(conn.execute("SELECT project_id, basis FROM project_ahead").fetchall())
     keys = [getattr(prefs, k) for k in sorted(config.AHEAD_KEYS)]
     place = None if site is None else (site.latitude, site.longitude, site.timezone)
