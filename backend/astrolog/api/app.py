@@ -27,12 +27,13 @@ from ..db.connect import connect, ensure_database
 from ..db.paths import data_root as env_data_root
 from ..db.transaction import transaction
 from ..pipeline.board import Board
-from ..site_of import Site, home_site
+from ..site_of import Site, home_site, home_tonight
 from ..spine import (
     archive_criteria,
     moon_calendar,
     night_moons,
     object_candidates,
+    project_seasons,
     stages,
 )
 from ..spine.stages import StageName
@@ -145,6 +146,11 @@ def _tonight_step(conn: sqlite3.Connection, site: Site | None) -> None:
             conn.commit()
     except Exception:
         log.exception("stanotte: il giro del cielo e' caduto")
+    try:  # a new year or a new formula: the months follow without a gesture
+        if project_seasons.refresh(conn, home_tonight(conn)):
+            conn.commit()
+    except Exception:
+        log.exception("progetti: i mesi buoni non riscritti")
 
 
 def _tonight_at_start(db_path: str | Path) -> None:

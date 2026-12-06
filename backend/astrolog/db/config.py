@@ -68,6 +68,20 @@ KEYS: dict[str, Key] = {
         "la Luna conta da questa altezza: 0 e' quando sorge (ADR 0034); -5 la rete TESS, che"
         " sotto non la sente; 5 e 10 nessuna convenzione",
     ),
+    # [C AAVSO, IRAF: airmass 2, 30 degrees]
+    "planner_alt_deg": Key(int, 30, "massa d'aria 2 (AAVSO, IRAF)"),
+    # [P docs/domini/planner.md] one hour
+    "planner_min_min": Key(int, 60, "nessuna convenzione: scegli tu"),
+    # [P docs/domini/planner.md] two thirds
+    "planner_season_pct": Key(int, 67, "nessuna convenzione: scegli tu (due terzi)"),
+    # [P docs/domini/planner.md] three hours on the 15th
+    "planner_month_min": Key(int, 180, "nessuna convenzione: scegli tu"),
+    "planner_twilight": Key(
+        str,
+        "astronomical",
+        "banda stretta: buio astronomico o crepuscolo nautico, come Target Scheduler; la banda"
+        " larga resta al buio astronomico",
+    ),
     "orbits_auto": Key(
         int,
         0,
@@ -94,6 +108,11 @@ class Preferences:
     moon_good_pct: int
     moon_limit_pct: int
     moon_above_deg: int
+    planner_alt_deg: int
+    planner_min_min: int
+    planner_season_pct: int
+    planner_month_min: int
+    planner_twilight: str
     orbits_auto: int
     theme_mode: str
     theme_accent: str
@@ -110,6 +129,8 @@ THEME_ACCENTS = ("originale", "ambra", "turchese", "corallo", "ghiaccio")
 WEATHER_MODELS = ("best_match", "ecmwf_ifs025", "icon_seamless", "gfs_seamless")
 # [C Bara et al. 2021, arXiv 2104.10616: TESS, under -5 degrees the Moon is not felt]
 MOON_FLOORS = (-5, 0, 5, 10)
+# [C Target Scheduler: narrowband allowed from astronomical dark or nautical twilight]
+TWILIGHTS = ("astronomical", "nautical")
 CHOICES: dict[str, tuple[str, ...] | tuple[int, ...]] = {
     "weather_model": WEATHER_MODELS,
     "moon_above_deg": MOON_FLOORS,
@@ -117,9 +138,22 @@ CHOICES: dict[str, tuple[str, ...] | tuple[int, ...]] = {
     "theme_mode": THEME_MODES,
     "theme_accent": THEME_ACCENTS,
     "orbits_auto": (0, 1),  # off, on: a switch, stored as the integer the key's type reads
+    "planner_twilight": TWILIGHTS,
 }
-# A number outside its range would make every night good, or none. [T] percent
-RANGES = {"moon_good_pct": (0, 100), "moon_limit_pct": (0, 100)}
+# A number outside its range would make every night good, or none; the planner's are the
+# bounds of the board (Impostazioni.dc.html, Planner). [T]
+RANGES = {
+    "moon_good_pct": (0, 100),
+    "moon_limit_pct": (0, 100),
+    "planner_alt_deg": (0, 90),
+    "planner_min_min": (15, 720),
+    "planner_season_pct": (10, 100),
+    "planner_month_min": (0, 720),
+}
+# What a project's good months are computed from (`spine/project_seasons.py`).
+SEASON_KEYS = frozenset({
+    "planner_alt_deg", "planner_season_pct", "planner_month_min", "planner_twilight",
+})  # fmt: skip
 # The Moon's rule, read together: a change rewrites what it judged (`moon_rule`).
 MOON_KEYS = frozenset({"moon_good_pct", "moon_limit_pct", "moon_above_deg"})
 

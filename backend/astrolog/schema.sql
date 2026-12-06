@@ -1792,6 +1792,17 @@ CREATE TABLE project_hours (
   PRIMARY KEY (project_id, panel, filter_key)
 ) STRICT, WITHOUT ROWID;
 
+-- DERIVATO. I mesi buoni di un progetto al sito di casa (planner.md, "Le soglie dell'utente";
+-- `spine/project_seasons.py`): il 15 di ogni mese. `basis` dice come sono stati calcolati.
+CREATE TABLE project_seasons (
+  project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+  month      INTEGER NOT NULL CHECK (month BETWEEN 1 AND 12),
+  basis      TEXT NOT NULL,     -- versione, anno, sito, centro, soglie: un altro la riscrive
+  visible_s  INTEGER NOT NULL CHECK (visible_s >= 0),
+  good       INTEGER NOT NULL CHECK (good IN (0, 1)),
+  PRIMARY KEY (project_id, month)
+) STRICT, WITHOUT ROWID;
+
 -- RILEVATO. Raffiche del setup (ADR 0039, misure.md, `pipeline/setup_gusts.py`): riga se il conto
 -- regge. Il meteo non la legge ancora: 25 km/h fino al passo delle regole del meteo.
 CREATE TABLE pipeline_setup_gusts (

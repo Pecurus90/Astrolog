@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 459; senza fonte: 0.
-Fonti: C norma: 229; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T tecnico: 116.
+Valori: 461; senza fonte: 0.
+Fonti: C norma: 230; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 51; T tecnico: 116.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -213,8 +213,17 @@ Fonti: C norma: 229; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T
 
 | simbolo | valore | fonte |
 |---|---|---|
+| KEYS | `"planner_alt_deg": Key(int, 30, "massa d'aria 2 (AAVSO, IRAF)"),` | C AAVSO, IRAF: airmass 2, 30 degrees |
+| KEYS | `"planner_min_min": Key(int, 60, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
+| KEYS | `"planner_season_pct": Key(int, 67, "nessuna convenzione: scegli tu ...` | P docs/domini/planner.md |
+| KEYS | `"planner_month_min": Key(int, 180, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
 | MOON_FLOORS | `(-5, 0, 5, 10)` | C Bara et al. 2021, arXiv 2104.10616: TESS, under -5 degrees the Moon is not felt |
-| RANGES | `{"moon_good_pct": (0, 100), "moon_limit_pct": (0, 100)}` | T |
+| RANGES | `"moon_good_pct": (0, 100),` | T |
+| RANGES | `"moon_limit_pct": (0, 100),` | T |
+| RANGES | `"planner_alt_deg": (0, 90),` | T |
+| RANGES | `"planner_min_min": (15, 720),` | T |
+| RANGES | `"planner_season_pct": (10, 100),` | T |
+| RANGES | `"planner_month_min": (0, 720),` | T |
 
 ### ephemeris/__init__.py
 
@@ -963,6 +972,12 @@ Fonti: C norma: 229; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 49; T
 | simbolo | valore | fonte |
 |---|---|---|
 | _BRANCH_TOLERANCE | `1e-5` | C N.I.N.A. Coordinates.cs ShiftStenographic: asin branch picked when mg misses deltaY by 1e-5 |
+
+### spine/project_seasons.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| MID_MONTH | `15` | P docs/domini/planner.md, "Le soglie dell'utente": the 15th of the month |
 
 ### spine/rewrite.py
 

@@ -142,8 +142,12 @@ dai frame resta senza soglia minima (`mosaico.md`).
 Accanto alla carta, per l'oggetto e il sito attivo: **curva d'altezza** della notte (fasce del
 cielo, altezza minima, orizzonte del sito, Luna, «adesso»), ore visibili; **periodo migliore**: 12
 punti, il 15 di ogni mese, con le ore visibili, i mesi buoni segnati. **Mese buono** = il 15 l'oggetto ha almeno
-**3 ore visibili**: Impostazione, nessuna convenzione (N.I.N.A. Sky Atlas «visible for» e
-Telescopius lasciano scegliere), legenda «mese buono: da 3 ore, cambia in Impostazioni». Il meteo
+**3 ore visibili** e almeno i **due terzi** (67%) delle ore del mese migliore (tavola Impostazioni
+› Planner): due Impostazioni, nessuna convenzione (N.I.N.A. Sky Atlas «visible for» e
+Telescopius lasciano scegliere), legenda «mese buono: da 3 ore, cambia in Impostazioni». Visibili
+nel buio astronomico; un progetto di soli filtri stretti conta anche il crepuscolo nautico se
+l'Impostazione lo ammette. Per i progetti li scrive `spine/project_seasons.py` (sito di casa; all'avvio,
+a ogni giro del cielo e subito dopo un gesto su siti e soglie); la Luna non sceglie i mesi. Il meteo
 non sta qui: rimando «Meteo di stanotte» (Marco). Senza sito: «Sito mancante» · «Aggiungi sito».
 
 ### Crea
@@ -285,7 +289,7 @@ di partenza e la fonte accanto; dove il Planner la usa, una riga dice «da Impos
 | Luna, Hα, SII, dual band | 60° a Luna piena, meta' a 7 giorni | Target Scheduler |
 | Crepuscolo ammesso | larga: buio astronomico; stretta: buio astronomico o «crepuscolo nautico · Sole sotto -6°» | Target Scheduler |
 | Altezza massima | spenta | Target Scheduler |
-| Mese buono | 3 h visibili il 15 del mese | nessuna convenzione: scegli tu |
+| Mese buono | 3 h visibili il 15 del mese, e 67% del mese migliore | nessuna convenzione: scegli tu |
 | Altezza minima di pianeti, Luna e Sole | 30° | massa d'aria 2 |
 | ADC sotto | 35° | BAA, Lewis 2021 |
 | Macchia Rossa | 91° (Sistema II) al 1/6/2026, 1.75° al mese | Sky & Telescope, JUPOS |
