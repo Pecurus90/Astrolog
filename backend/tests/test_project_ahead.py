@@ -16,7 +16,7 @@ from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.ephemeris import moon
 from astrolog.spine import project_ahead
-from astrolog.spine.project_ahead import Group, group_of
+from astrolog.spine.project_ahead import Group, group_of, whole_months
 from conftest import rows
 
 M42 = (83.8221, -5.3911)
@@ -65,6 +65,20 @@ def test_a_whole_run_of_good_months_without_frames_stalls_it():
         dt.date(2025, 3, 2),
         ("2025-11", "2026-01"),
     )
+    assert g.stalled_for_months == 15  # «fermo da 1 anno e 3 mesi»: mesi interi fino a oggi
+
+
+@pytest.mark.parametrize(
+    ("da", "oggi", "mesi"),
+    [
+        (dt.date(2025, 3, 2), dt.date(2025, 4, 1), 0),  # meno di un mese intero
+        (dt.date(2025, 3, 2), dt.date(2025, 4, 2), 1),
+        (dt.date(2025, 1, 31), dt.date(2025, 2, 28), 0),  # febbraio non arriva al 31
+        (dt.date(2024, 12, 20), dt.date(2026, 6, 10), 17),
+    ],
+)
+def test_whole_months_count_like_a_calendar(da, oggi, mesi):
+    assert whole_months(da, oggi) == mesi
 
 
 def test_a_run_only_partly_after_the_last_night_does_not_stall_it():
@@ -167,6 +181,7 @@ def test_without_frames_it_is_stalled_from_its_creation(conn):
     project_ahead.follow(conn, dt.date(2026, 6, 10))
     assert _riga(conn, p)["grp"] == "stalled"
     assert _riga(conn, p)["stalled_since"] == "2025-01-10"
+    assert _riga(conn, p)["stalled_for_months"] == 17
 
 
 def test_nothing_changed_costs_no_search(conn):

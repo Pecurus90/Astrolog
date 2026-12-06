@@ -1745,6 +1745,7 @@ CREATE TABLE projects (
   id           INTEGER PRIMARY KEY,
   catalog_slug TEXT NOT NULL CHECK (catalog_slug <> ''),  -- `objects.catalog_slug`
   rig_key      TEXT NOT NULL,     -- `declarations.rig_key`: ottica|camera|focale
+  name         TEXT CHECK (name IS NULL OR trim(name) <> ''),  -- Modifica; NULL: l'oggetto
   -- centro del campo o del mosaico, J2000; angolo dal Nord verso Est (planner.md, "Rotazione")
   ra_deg       REAL CHECK (ra_deg >= 0 AND ra_deg < 360),
   dec_deg      REAL CHECK (dec_deg BETWEEN -90 AND 90),
@@ -1800,7 +1801,9 @@ CREATE TABLE project_measures (
   fwhm_arcsec  REAL,               -- NULL: nessun frame risolto misurato
   fwhm_px      REAL,
   eccentricity REAL,
-  sqm          REAL
+  sqm          REAL,
+  -- `levels.sampling_class` sulla mediana in px (ADR 0022); NULL senza
+  sampling     TEXT CHECK (sampling IN ('severe_under', 'under', 'ideal', 'over'))
 ) STRICT;
 
 -- DERIVATO. I mesi buoni di un progetto al sito di casa (planner.md, "Le soglie dell'utente";
@@ -1824,12 +1827,14 @@ CREATE TABLE project_ahead (
   stalled_since  TEXT,            -- fermo: l'ultima notte contata, o la creazione
   stalled_first  TEXT,            -- la corsa passata vuota, primo e ultimo mese: YYYY-MM
   stalled_last   TEXT,
+  stalled_for_months INTEGER CHECK (stalled_for_months >= 0),  -- «fermo da»: mesi interi a oggi
   -- in corso: la prima notte da stanotte entro un anno; NULL senza sito o senza una notte
   next_night     TEXT,
   next_visible_s INTEGER CHECK (next_visible_s > 0),
   CHECK ((next_night IS NULL) = (next_visible_s IS NULL)),
   CHECK ((stalled_since IS NULL) = (grp <> 'stalled')),
   CHECK ((stalled_first IS NULL) = (grp <> 'stalled')),
+  CHECK ((stalled_for_months IS NULL) = (grp <> 'stalled')),
   CHECK (back_month IS NULL OR grp = 'waiting')
 ) STRICT;
 

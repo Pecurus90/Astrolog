@@ -19,12 +19,12 @@ SELECT p.*, COALESCE(
            WHERE o.catalog_slug = p.catalog_slug AND n.is_primary = 1),
          c.name, a.name, p.catalog_slug) AS object_name,
        c.common_name, h.grp, h.back_month, h.stalled_since, h.stalled_first, h.stalled_last,
-       h.next_night, h.next_visible_s
+       h.stalled_for_months, h.next_night, h.next_visible_s
 FROM projects p LEFT JOIN catalog_entries c ON c.slug = p.catalog_slug
 LEFT JOIN added_objects a ON :added || a.key = p.catalog_slug
 LEFT JOIN project_ahead h ON h.project_id = p.id
 """
-_MEASURES = ("frames", "fwhm_arcsec", "fwhm_px", "eccentricity", "sqm")
+_MEASURES = ("frames", "fwhm_arcsec", "fwhm_px", "eccentricity", "sqm", "sampling")
 _NIGHTS = """
 SELECT n.id, n.night_date, s.name AS site, m.dark_s, m.moonless_dark_s, m.illumination_pct,
        COUNT(*) AS frames, COALESCE(SUM(f.exposure_s), 0) AS integration_s
@@ -67,16 +67,18 @@ def _hours(conn: sqlite3.Connection, where: str, args: tuple[Any, ...]) -> dict[
     return out
 
 
-def goal_of(slots: list[dict], panels: int) -> float | None:
+def goal_rows(slots: list[dict], panels: int) -> list[dict]:
     """A mosaic's panel goals replace the whole only when every panel has one (planner.md)."""
-    by_panel: dict[int, float] = defaultdict(float)
-    for s in slots:
-        if s.get("goal_s"):
-            by_panel[s["panel"]] += s["goal_s"]
-    panel_goals = {p for p in by_panel if p > 0}
-    if panels > 1 and panel_goals == set(range(1, panels + 1)):
-        return sum(v for p, v in by_panel.items() if p > 0)
-    return by_panel.get(0)
+    with_goal = [s for s in slots if s.get("goal_s")]
+    by_panel = {s["panel"] for s in with_goal if s["panel"] > 0}
+    if panels > 1 and by_panel == set(range(1, panels + 1)):
+        return [s for s in with_goal if s["panel"] > 0]
+    return [s for s in with_goal if s["panel"] == 0]
+
+
+def goal_of(slots: list[dict], panels: int) -> float | None:
+    rows = goal_rows(slots, panels)
+    return sum(s["goal_s"] for s in rows) if rows else None
 
 
 def _framing(r: sqlite3.Row) -> dict | None:
@@ -85,25 +87,77 @@ def _framing(r: sqlite3.Row) -> dict | None:
     return {k: r[k] for k in FRAMING_COLUMNS}
 
 
+def _panels_of(r: sqlite3.Row) -> int:
+    return r["cols"] * r["rows"] if r["ra_deg"] is not None else 1
+
+
+def done_pct(done: float, goal: float | None) -> int | None:
+    """Rounded, but never 100 before the goal: the ring's tick and the number agree."""
+    if not goal:
+        return None
+    pct = round(done / goal * 100)
+    return min(pct, 99) if done < goal else pct
+
+
+def _bar(slots: list[dict], panels: int) -> list[dict]:
+    """Every panel of a filter together; its goal from the rows the project's goal counts."""
+    by: dict[str, dict] = {}
+    for s in slots:
+        b = by.setdefault(s["filter_key"], {
+            "filter_key": s["filter_key"], "filter_name": s["filter_name"],
+            "passband": s["passband"], "done_s": 0.0, "goal_s": None,
+        })  # fmt: skip
+        b["done_s"] += s["done_s"]
+    for s in goal_rows(slots, panels):
+        b = by[s["filter_key"]]
+        b["goal_s"] = (b["goal_s"] or 0) + s["goal_s"]
+    return sorted(by.values(), key=lambda b: (-b["done_s"], b["filter_key"]))
+
+
+def panels(slots: list[dict], count: int) -> list[dict]:
+    """Panels 1..count. With no panel goal at all each takes an even share of the whole
+    field's (tavola Progetti); else each its own, null where it has none."""
+    if count <= 1:
+        return []
+    own = {p for s in slots if s.get("goal_s") and (p := s["panel"]) > 0}
+    whole = sum(s["goal_s"] for s in slots if s["panel"] == 0 and s.get("goal_s")) or None
+    share = None if own or whole is None else whole / count
+    out = []
+    for p in range(1, count + 1):
+        mine = [s for s in slots if s["panel"] == p]
+        goal = sum(s["goal_s"] for s in mine if s.get("goal_s")) if p in own else share
+        out.append({
+            "panel": p, "done_s": sum(s["done_s"] for s in mine),
+            "frames": sum(s["frames"] for s in mine), "goal_s": goal,
+        })  # fmt: skip
+    return out
+
+
+def _stalled(r: sqlite3.Row) -> dict:
+    return {
+        "since": r["stalled_since"], "first_month": r["stalled_first"],
+        "last_month": r["stalled_last"], "for_months": r["stalled_for_months"],
+    }  # fmt: skip
+
+
 def _row(
     r: sqlite3.Row, slots: list[dict], rig: tuple[int | None, str | None], last: str | None
 ) -> dict:
     done = sum(s["done_s"] for s in slots)
-    goal = goal_of(slots, r["cols"] * r["rows"] if r["ra_deg"] is not None else 1)
+    goal = goal_of(slots, _panels_of(r))
     group = r["grp"] or ("finished" if r["finished_at"] else "running")
-    stalled = None
-    if group == "stalled":
-        stalled = {"since": r["stalled_since"], "first_month": r["stalled_first"],
-                   "last_month": r["stalled_last"]}  # fmt: skip
     nxt = None
     if r["next_night"]:
         nxt = {"night_date": r["next_night"], "visible_s": r["next_visible_s"]}
     return {
-        "id": r["id"], "catalog_slug": r["catalog_slug"], "object_name": r["object_name"],
-        "common_name": r["common_name"], "rig_id": rig[0], "rig_title": rig[1], "group": group,
-        "done_s": done, "goal_s": goal, "missing_s": None if goal is None else max(goal - done, 0),
-        "goal_reached": goal is not None and done >= goal, "last_night": last,
-        "next_night": nxt, "back_month": r["back_month"], "stalled": stalled,
+        "id": r["id"], "catalog_slug": r["catalog_slug"], "name": r["name"],
+        "object_name": r["object_name"], "common_name": r["common_name"], "rig_id": rig[0],
+        "rig_title": rig[1], "group": group, "done_s": done, "goal_s": goal,
+        "missing_s": None if goal is None else max(goal - done, 0),
+        "over_s": 0.0 if goal is None else max(done - goal, 0), "done_pct": done_pct(done, goal),
+        "goal_reached": goal is not None and done >= goal, "bar": _bar(slots, _panels_of(r)),
+        "last_night": last, "next_night": nxt, "back_month": r["back_month"],
+        "stalled": _stalled(r) if group == "stalled" else None,
         "finished_at": r["finished_at"], "framing": _framing(r),
     }  # fmt: skip
 
@@ -131,6 +185,11 @@ def detail(conn: sqlite3.Connection, project_id: int) -> dict | None:
         return None
     out = found[0]
     out["filters"] = _hours(conn, "project_id = ?", (project_id,)).get(project_id, [])
+    f = out["framing"]
+    count = f["cols"] * f["rows"] if f else 1
+    out["panels"] = panels(out["filters"], count)
+    unplaced = sum(s["frames"] for s in out["filters"] if s["panel"] == 0)
+    out["unplaced_frames"] = unplaced if count > 1 else 0
     out["nights"] = _nights(conn, project_id)
     out["months"] = [
         {"month": r[0], "visible_s": r[1], "good": bool(r[2])}

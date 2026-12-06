@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 469; senza fonte: 0.
-Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 120.
+Valori: 471; senza fonte: 0.
+Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 122.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -61,6 +61,7 @@ Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | Framing.cols | `Field(default=1, ge=1, le=20)` | T |
 | Framing.rows | `Field(default=1, ge=1, le=20)` | T |
 | Framing.overlap_pct | `Field(default=20, ge=0, lt=100)` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
+| ProjectEdit.name | `max_length=120,` | T |
 
 ### api/models_selection.py
 
@@ -1000,6 +1001,7 @@ Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 
 | simbolo | valore | fonte |
 |---|---|---|
+| VERSION | `2` | T |
 | HORIZON_NIGHTS | `366` | P docs/domini/planner.md, "La pagina Progetti": the next night, within a year |
 
 ### spine/project_panels.py

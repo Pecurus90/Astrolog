@@ -58,6 +58,81 @@ def test_a_new_project_counts_the_frames_already_shot(banco):
     assert (ha["filter_name"], ha["frames"], ha["goal_s"]) == ("Ha", 3, 3600)
 
 
+def test_the_row_carries_its_ring_and_its_bar(banco):
+    """La riga dell'elenco disegna anello e barra senza contare: percentuale e filtri pronti."""
+    client, rig = banco
+    _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 3600}])
+    p = client.get(URL).json()["projects"][0]
+    assert (p["done_pct"], p["over_s"]) == (25, 0)
+    assert p["bar"] == [
+        {"filter_key": "ha", "filter_name": "Ha", "passband": "HA", "done_s": 900, "goal_s": 3600}
+    ]
+
+
+@pytest.mark.parametrize(
+    ("obiettivo", "pct", "oltre", "raggiunto"),
+    [
+        (600, 150, 300, True),  # oltre il 100%: «+ 5 min»
+        (901, 99, 0, False),  # 99,9 non si arrotonda a 100: non e' raggiunto
+        (None, None, 0, False),  # senza obiettivo: niente percentuale
+    ],
+)
+def test_the_percentage_never_says_done_before_the_goal(banco, obiettivo, pct, oltre, raggiunto):
+    client, rig = banco
+    goals = [] if obiettivo is None else [{"filter": "Ha", "goal_s": obiettivo}]
+    p = _crea(client, rig, goals=goals).json()
+    assert (p["done_pct"], p["over_s"], p["goal_reached"]) == (pct, oltre, raggiunto)
+
+
+def test_the_user_names_a_project_and_can_take_the_name_back(banco):
+    """Il nome in Modifica (tavola Progetti): scritto vince, null torna all'oggetto."""
+    client, rig = banco
+    p = _crea(client, rig).json()
+    assert p["name"] is None
+    r = client.patch(f"{URL}/{p['id']}", json={"name": "Andromeda HOO"}).json()
+    assert (r["name"], r["object_name"]) == ("Andromeda HOO", "M 31")
+    assert client.patch(f"{URL}/{p['id']}", json={"name": None}).json()["name"] is None
+    assert client.patch(f"{URL}/{p['id']}", json={"name": "  "}).status_code == 422
+
+
+def test_a_mosaic_card_has_one_row_per_panel(banco):
+    """Pannelli 1..n con fatte e obiettivo; l'obiettivo del campo intero diviso fra i pannelli
+    (tavola Progetti); i frame che non cadono in un pannello contati a parte."""
+    client, rig = banco
+    griglia = {"ra_deg": M31[0], "dec_deg": M31[1], "rotation_deg": 0, "cols": 2, "rows": 1}
+    p = _crea(client, rig, framing=griglia, goals=[{"filter": "Ha", "goal_s": 3600}]).json()
+    assert [(x["panel"], x["goal_s"]) for x in p["panels"]] == [(1, 1800), (2, 1800)]
+    assert sum(x["frames"] for x in p["panels"]) + p["unplaced_frames"] == 3
+    per_pannello = [{"filter": "Ha", "panel": 1, "goal_s": 1200}]
+    p = client.patch(f"{URL}/{p['id']}", json={"goals": per_pannello}).json()
+    assert [(x["panel"], x["goal_s"]) for x in p["panels"]] == [(1, 1200), (2, None)]
+
+
+@pytest.mark.parametrize(
+    ("pannelli", "atteso"),
+    [
+        ({1: 1800}, 3600),  # non tutti i pannelli: vale il campo intero
+        ({1: 1800, 2: 1500}, 3300),  # tutti: valgono i pannelli
+    ],
+)
+def test_the_bar_goal_follows_the_project_goal(banco, pannelli, atteso):
+    """Campo intero e pannelli scritti insieme: la barra per filtro somma le stesse righe del
+    totale, mai le due insieme."""
+    client, rig = banco
+    griglia = {"ra_deg": M31[0], "dec_deg": M31[1], "rotation_deg": 0, "cols": 2, "rows": 1}
+    goals = [{"filter": "Ha", "goal_s": 3600}]
+    goals += [{"filter": "Ha", "panel": k, "goal_s": v} for k, v in pannelli.items()]
+    p = _crea(client, rig, framing=griglia, goals=goals).json()
+    assert p["goal_s"] == atteso
+    assert [b["goal_s"] for b in p["bar"]] == [atteso]
+
+
+def test_a_single_field_has_no_panels(banco):
+    client, rig = banco
+    p = _crea(client, rig).json()
+    assert (p["panels"], p["unplaced_frames"]) == ([], 0)
+
+
 def test_one_project_per_object_and_rig(banco):
     client, rig = banco
     primo = _crea(client, rig).json()["id"]

@@ -291,7 +291,7 @@ def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -
 
 
 _PROJECT: Final = (
-    "catalog_slug", "rig_key", "ra_deg", "dec_deg", "rotation_deg", "cols", "rows",
+    "catalog_slug", "rig_key", "name", "ra_deg", "dec_deg", "rotation_deg", "cols", "rows",
     "overlap_pct", "finished_at", "created_at",
 )  # fmt: skip
 _GOAL: Final = ("panel", "filter_key", "goal_s", "exposure_s")

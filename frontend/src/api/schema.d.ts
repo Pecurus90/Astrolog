@@ -3212,6 +3212,22 @@ export interface components {
             forever: number;
         };
         /**
+         * FilterBar
+         * @description One filter over every panel: the list's bar and the card's "Per filtro".
+         */
+        FilterBar: {
+            /** Filter Key */
+            filter_key: string;
+            /** Filter Name */
+            filter_name: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Done S */
+            done_s: number;
+            /** Goal S */
+            goal_s: number | null;
+        };
+        /**
          * FilterCandidate
          * @description One of your filters, among which an answer is chosen: one with a known band.
          */
@@ -5795,6 +5811,20 @@ export interface components {
             /** Frames */
             frames: number;
         };
+        /** PanelHours */
+        PanelHours: {
+            /** Panel */
+            panel: number;
+            /** Done S */
+            done_s: number;
+            /** Frames */
+            frames: number;
+            /**
+             * Goal S
+             * @description Its own goals; without any, the whole field's goal shared evenly; null: none.
+             */
+            goal_s: number | null;
+        };
         /** PathInfo */
         PathInfo: {
             /**
@@ -6013,6 +6043,11 @@ export interface components {
             id: number;
             /** Catalog Slug */
             catalog_slug: string;
+            /**
+             * Name
+             * @description Written in Modifica; null: show the object's name.
+             */
+            name: string | null;
             /** Object Name */
             object_name: string;
             /** Common Name */
@@ -6044,8 +6079,23 @@ export interface components {
              * @description Goal minus done, never under 0.
              */
             missing_s: number | null;
+            /**
+             * Over S
+             * @description Done past the goal; 0 under it or without one.
+             */
+            over_s: number;
+            /**
+             * Done Pct
+             * @description Done over goal, rounded, 99 until the goal is reached; null without a goal.
+             */
+            done_pct: number | null;
             /** Goal Reached */
             goal_reached: boolean;
+            /**
+             * Bar
+             * @description Per filter, most done first.
+             */
+            bar: components["schemas"]["FilterBar"][];
             /** Last Night */
             last_night: string | null;
             /** @description Running only; null without a home site. */
@@ -6061,6 +6111,16 @@ export interface components {
             framing: components["schemas"]["Framing"] | null;
             /** Filters */
             filters: components["schemas"]["FilterHours"][];
+            /**
+             * Panels
+             * @description Empty for a single field.
+             */
+            panels: components["schemas"]["PanelHours"][];
+            /**
+             * Unplaced Frames
+             * @description A mosaic's frames in no panel: '{n} frame senza pannello: non risolti.'
+             */
+            unplaced_frames: number;
             /** Nights */
             nights: components["schemas"]["ProjectNight"][];
             /** Months */
@@ -6072,6 +6132,11 @@ export interface components {
          * @description Sent wins, even empty; not sent stays. `framing` null clears it: frames count by name.
          */
         ProjectEdit: {
+            /**
+             * Name
+             * @description Null: the object's name.
+             */
+            name?: string | null;
             /** Rig Id */
             rig_id?: number | null;
             framing?: components["schemas"]["Framing"] | null;
@@ -6111,6 +6176,8 @@ export interface components {
             eccentricity: number | null;
             /** Sqm */
             sqm: number | null;
+            /** @description Of the FWHM in px (ADR 0022). */
+            sampling: components["schemas"]["SamplingClass"] | null;
         };
         /** ProjectMonth */
         ProjectMonth: {
@@ -6145,6 +6212,11 @@ export interface components {
             id: number;
             /** Catalog Slug */
             catalog_slug: string;
+            /**
+             * Name
+             * @description Written in Modifica; null: show the object's name.
+             */
+            name: string | null;
             /** Object Name */
             object_name: string;
             /** Common Name */
@@ -6176,8 +6248,23 @@ export interface components {
              * @description Goal minus done, never under 0.
              */
             missing_s: number | null;
+            /**
+             * Over S
+             * @description Done past the goal; 0 under it or without one.
+             */
+            over_s: number;
+            /**
+             * Done Pct
+             * @description Done over goal, rounded, 99 until the goal is reached; null without a goal.
+             */
+            done_pct: number | null;
             /** Goal Reached */
             goal_reached: boolean;
+            /**
+             * Bar
+             * @description Per filter, most done first.
+             */
+            bar: components["schemas"]["FilterBar"][];
             /** Last Night */
             last_night: string | null;
             /** @description Running only; null without a home site. */
@@ -6706,6 +6793,11 @@ export interface components {
             seeing_to: number | null;
             missing: components["schemas"]["Missing"] | null;
         };
+        /**
+         * SamplingClass
+         * @enum {string}
+         */
+        SamplingClass: "severe_under" | "under" | "ideal" | "over";
         /**
          * ScanAllStarted
          * @description What the "read them all" action did: the folders started, each with its receipt, and the
@@ -7563,6 +7655,11 @@ export interface components {
             first_month: string;
             /** Last Month */
             last_month: string;
+            /**
+             * For Months
+             * @description Whole months from `since` to today: 'fermo da'.
+             */
+            for_months: number;
         };
         /** StartExpressionOut */
         StartExpressionOut: {

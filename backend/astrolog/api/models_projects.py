@@ -1,9 +1,11 @@
 """Project shapes (planner.md, "La pagina Progetti"): numbers ready for the screen, words left to
-it. A project's name is its object and its rig, never written."""
+it. A project's name is its object unless the user writes one."""
 
 from typing import Literal
 
 from pydantic import BaseModel, Field
+
+from ..levels import SamplingClass
 
 Group = Literal["running", "waiting", "stalled", "finished"]
 Shooting = Literal["broadband", "mixed", "narrowband"]
@@ -38,6 +40,13 @@ class ProjectCreate(BaseModel):
 class ProjectEdit(BaseModel):
     """Sent wins, even empty; not sent stays. `framing` null clears it: frames count by name."""
 
+    name: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=120,  # [T] a guard, not a rule
+        pattern=r"\S",
+        description="Null: the object's name.",
+    )
     rig_id: int | None = None
     framing: Framing | None = None
     goals: list[GoalIn] | None = None
@@ -59,6 +68,25 @@ class FilterHours(BaseModel):
     exposure_s: float | None
 
 
+class FilterBar(BaseModel):
+    """One filter over every panel: the list's bar and the card's "Per filtro"."""
+
+    filter_key: str
+    filter_name: str | None
+    passband: str | None
+    done_s: float
+    goal_s: float | None
+
+
+class PanelHours(BaseModel):
+    panel: int = Field(ge=1)
+    done_s: float
+    frames: int
+    goal_s: float | None = Field(
+        description="Its own goals; without any, the whole field's goal shared evenly; null: none."
+    )
+
+
 class NextNight(BaseModel):
     night_date: str
     visible_s: int
@@ -68,11 +96,13 @@ class Stalled(BaseModel):
     since: str = Field(description="The last counted night, or the creation, as YYYY-MM-DD.")
     first_month: str = Field(description="The good months that passed empty, YYYY-MM.")
     last_month: str
+    for_months: int = Field(description="Whole months from `since` to today: 'fermo da'.")
 
 
 class ProjectRow(BaseModel):
     id: int
     catalog_slug: str
+    name: str | None = Field(description="Written in Modifica; null: show the object's name.")
     object_name: str
     common_name: str | None
     rig_id: int | None = Field(description="Null when no rig has its key any more.")
@@ -84,7 +114,12 @@ class ProjectRow(BaseModel):
         " declared. Null: no goal written."
     )
     missing_s: float | None = Field(description="Goal minus done, never under 0.")
+    over_s: float = Field(description="Done past the goal; 0 under it or without one.")
+    done_pct: int | None = Field(
+        description="Done over goal, rounded, 99 until the goal is reached; null without a goal."
+    )
     goal_reached: bool
+    bar: list[FilterBar] = Field(description="Per filter, most done first.")
     last_night: str | None
     next_night: NextNight | None = Field(description="Running only; null without a home site.")
     back_month: int | None = Field(description="Waiting: the month it comes back; null: never.")
@@ -119,10 +154,15 @@ class ProjectMeasures(BaseModel):
     fwhm_px: float | None
     eccentricity: float | None
     sqm: float | None
+    sampling: SamplingClass | None = Field(description="Of the FWHM in px (ADR 0022).")
 
 
 class ProjectDetail(ProjectRow):
     filters: list[FilterHours]
+    panels: list[PanelHours] = Field(description="Empty for a single field.")
+    unplaced_frames: int = Field(
+        description="A mosaic's frames in no panel: '{n} frame senza pannello: non risolti.'"
+    )
     nights: list[ProjectNight]
     months: list[ProjectMonth]
     measures: ProjectMeasures | None

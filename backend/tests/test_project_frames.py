@@ -197,6 +197,7 @@ def test_projects_travel_in_the_answers_file_and_hold_their_frames_on_return(ban
         " VALUES (?, 3, 'l', 36000, 120)",
         (p,),
     )
+    conn.execute("UPDATE projects SET name = 'Andromeda HOO' WHERE id = ?", (p,))
     dati = backup.collect(conn, this_machine=True)
     f = _frame(conn, rig)
     conn.execute("DELETE FROM projects")
@@ -206,7 +207,7 @@ def test_projects_travel_in_the_answers_file_and_hold_their_frames_on_return(ban
     (tornato,) = dati["projects"]
     assert tornato["rows"] == 2 and tornato["rotation_deg"] == 30.0
     assert "id" not in tornato
-    nuovo = one(conn, "SELECT id FROM projects WHERE catalog_slug = 'm-31'")
+    nuovo = one(conn, "SELECT id FROM projects WHERE name = 'Andromeda HOO'")
     assert rows(conn, "SELECT panel, filter_key, goal_s, exposure_s FROM project_goals") == [
         {"panel": 3, "filter_key": "l", "goal_s": 36000.0, "exposure_s": 120.0}
     ]

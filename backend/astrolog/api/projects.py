@@ -163,6 +163,9 @@ def create_project(
 
 def _edit(conn: sqlite3.Connection, project_id: int, body: ProjectEdit, sent: set[str]) -> None:
     """Inside the transaction. Raising the goal reopens a finished project (planner.md)."""
+    if "name" in sent:
+        name = body.name.strip() if body.name else None
+        conn.execute("UPDATE projects SET name = ? WHERE id = ?", (name, project_id))
     if "rig_id" in sent and body.rig_id is not None:
         conn.execute(
             "UPDATE projects SET rig_key = ? WHERE id = ?",

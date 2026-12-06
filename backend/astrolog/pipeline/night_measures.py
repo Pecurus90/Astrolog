@@ -117,15 +117,15 @@ def _project_rows(conn: sqlite3.Connection) -> Iterator[tuple[object, ...]]:
         if any(v is not None for v in values):
             by[r["project_id"]].append(values)
     for project_id, seen in by.items():
-        medians = (median(col) for col in zip(*seen, strict=True))
-        yield (project_id, len(seen), *medians)
+        medians = [median(col) for col in zip(*seen, strict=True)]
+        sampling = sampling_class(medians[_PROJECT_KEYS.index("fwhm_px")])
+        yield (project_id, len(seen), *medians, sampling)
 
 
 def rebuild_projects(conn: sqlite3.Connection) -> None:
     """After a project gesture moved its frames; `rebuild` does it with the rest."""
-    replace_rows(
-        conn, "project_measures", ("project_id", "frames", *_PROJECT_KEYS), _project_rows(conn)
-    )
+    columns = ("project_id", "frames", *_PROJECT_KEYS, "sampling")
+    replace_rows(conn, "project_measures", columns, _project_rows(conn))
 
 
 def rebuild(conn: sqlite3.Connection) -> None:

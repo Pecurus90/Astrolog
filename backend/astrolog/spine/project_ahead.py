@@ -17,13 +17,13 @@ from ..vocab.filters import MoonBand
 from . import project_frames, project_seasons
 
 # Raised when a group or a night is computed another way: every row is rewritten.
-VERSION = 1
+VERSION = 2  # [T] a counter, not a rule
 # [P docs/domini/planner.md, "La pagina Progetti": the next night, within a year]
 HORIZON_NIGHTS = 366
 
 COLUMNS = (
     "project_id", "basis", "grp", "back_month", "stalled_since", "stalled_first",
-    "stalled_last", "next_night", "next_visible_s",
+    "stalled_last", "stalled_for_months", "next_night", "next_visible_s",
 )  # fmt: skip
 
 
@@ -40,6 +40,13 @@ class Standing:
     back_month: int | None = None
     stalled_since: dt.date | None = None
     stalled_months: tuple[str, str] | None = None  # first and last month of the empty run, YYYY-MM
+    stalled_for_months: int | None = None  # "fermo da": whole months from `stalled_since` to today
+
+
+def whole_months(since: dt.date, today: dt.date) -> int:
+    """Calendar months: 2 March to 1 April is none, to 2 April one."""
+    months = (today.year - since.year) * 12 + today.month - since.month
+    return max(months - (today.day < since.day), 0)
 
 
 def _runs(good: Sequence[bool]) -> list[list[int]]:
@@ -82,7 +89,12 @@ def group_of(
     passed = _last_passed(runs, today)
     if passed is not None and since < passed[0]:
         first, last = (d.isoformat()[:7] for d in passed)
-        return Standing(Group.STALLED, stalled_since=since, stalled_months=(first, last))
+        return Standing(
+            Group.STALLED,
+            stalled_since=since,
+            stalled_months=(first, last),
+            stalled_for_months=whole_months(since, today),
+        )
     ahead = [r[0] for r in runs]
     back = min(ahead, key=lambda m: (m - today.month) % 12, default=None)
     return Standing(Group.WAITING, back_month=back)
@@ -168,7 +180,10 @@ def _row(
     stalled = standing.stalled_months or (None, None)
     since = standing.stalled_since.isoformat() if standing.stalled_since else None
     day, seconds = night if night and night[0] else (None, None)
-    return (pid, basis, standing.group.value, standing.back_month, since, *stalled, day, seconds)
+    return (
+        pid, basis, standing.group.value, standing.back_month, since, *stalled,
+        standing.stalled_for_months, day, seconds,
+    )  # fmt: skip
 
 
 def follow(conn: sqlite3.Connection, today: dt.date) -> int:

@@ -47,6 +47,7 @@ def test_the_project_takes_the_medians_of_its_frames(conn, world):
     m = _misure(conn)[p]
     assert (m["frames"], m["fwhm_px"], m["eccentricity"]) == (3, 3.0, 0.4)
     assert m["fwhm_arcsec"] is None  # nessun frame risolto: non si inventa
+    assert m["sampling"] == "ideal"  # 3 px, la regola dei frame (ADR 0022) sulla mediana
 
 
 def test_a_set_aside_frame_leaves_the_medians(conn, world):
