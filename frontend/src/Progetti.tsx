@@ -193,11 +193,7 @@ export function Progetti() {
         {tel ? (
           <>
             <div className="al-prog__riga-2">
-              <CampoCerca
-                valore={cerca}
-                onCambia={setCerca}
-                classe="al-campo al-campo--tondo al-prog__blocco-2"
-              />
+              <CampoCerca valore={cerca} onCambia={setCerca} tel />
               <TendinaOrdine valore={ordine} onCambia={setOrdine} />
             </div>
             <div
@@ -224,11 +220,7 @@ export function Progetti() {
           </>
         ) : (
           <>
-            <CampoCerca
-              valore={cerca}
-              onCambia={setCerca}
-              classe="al-campo al-campo--tondo al-campo--piccolo al-prog__testo-5"
-            />
+            <CampoCerca valore={cerca} onCambia={setCerca} tel={false} />
             <TendinaOrdine valore={ordine} onCambia={setOrdine} />
           </>
         )}
@@ -333,11 +325,11 @@ export function Progetti() {
 function CampoCerca({
   valore,
   onCambia,
-  classe,
+  tel,
 }: {
   valore: string
   onCambia: (v: string) => void
-  classe: string
+  tel: boolean
 }) {
   return (
     <input
@@ -346,7 +338,11 @@ function CampoCerca({
       placeholder={t("projects.search")}
       aria-label={t("projects.search")}
       type="search"
-      className={classe}
+      className={
+        tel
+          ? "al-campo al-campo--tondo al-prog__blocco-2"
+          : "al-campo al-campo--tondo al-campo--piccolo al-prog__testo-5"
+      }
     />
   )
 }

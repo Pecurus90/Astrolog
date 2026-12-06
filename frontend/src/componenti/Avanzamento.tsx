@@ -44,7 +44,6 @@ export function Avanzamento({
   formato?: Formato
 }) {
   const { modo, accento } = useTema()
-  const pic = piccola ? " al-c-avanzamento--piccola" : ""
   return (
     <div
       className="al-c-avanzamento__blocco-1"
@@ -52,7 +51,13 @@ export function Avanzamento({
       data-accento={accento}
       data-formato={formato}
     >
-      <div className={`al-c-avanzamento__colonna-1${pic}`}>
+      <div
+        className={
+          piccola
+            ? "al-c-avanzamento__colonna-1 al-c-avanzamento--piccola"
+            : "al-c-avanzamento__colonna-1"
+        }
+      >
         <span
           className="al-c-avanzamento__tondo-1"
           role="img"
@@ -70,7 +75,11 @@ export function Avanzamento({
         </span>
       </div>
       <div
-        className={`al-c-avanzamento__colonna-3${pic}`}
+        className={
+          piccola
+            ? "al-c-avanzamento__colonna-3 al-c-avanzamento--piccola"
+            : "al-c-avanzamento__colonna-3"
+        }
         style={colonna ? { gridColumn: colonna } : undefined}
       >
         <span className="al-c-avanzamento__testo-4">{titolo}</span>

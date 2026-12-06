@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
+import { Avviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { type Riga, type Scheda, oreDi } from "./ProgettiDati"
@@ -154,9 +155,11 @@ export function ProgettiModifica({
           ))}
         </select>
         {(doppione || doppioServer) && (
-          <span role="alert" style={{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }}>
-            {`2715 ${t("projects.edit.double", { oggetto: riga.object_name, setup: titoloDi(rig) })}`}
-          </span>
+          <Avviso
+            tipo="riga"
+            formato={formato}
+            titolo={t("projects.edit.double", { oggetto: riga.object_name, setup: titoloDi(rig) })}
+          />
         )}
       </div>
       <div className="al-prog__colonna-8">
@@ -222,11 +225,7 @@ export function ProgettiModifica({
           </span>
         </div>
       )}
-      {salva.isError && (
-        <span role="alert" style={{ fontSize: "13px", lineHeight: 1.4 }}>
-          {t("projects.edit.failed")}
-        </span>
-      )}
+      {salva.isError && <Avviso tipo="riga" formato={formato} titolo={t("projects.edit.failed")} />}
       <span className="al-prog__riga-14">
         <a
           href="#"

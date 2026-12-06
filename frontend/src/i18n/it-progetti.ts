@@ -76,9 +76,9 @@ export const itProgetti = {
   "projects.proposal": "Obiettivo raggiunto. Segnarlo come finito?",
   "projects.delete.aria": "Eliminare il progetto?",
   "projects.delete.what": "Il progetto sparisce. I frame restano nell'archivio.",
-  "projects.delete.failed": "! Non eliminato: AstroLog non risponde. Riprova.",
+  "projects.delete.failed": "Non eliminato: AstroLog non risponde. Riprova.",
   "projects.cancel": "Annulla",
-  "projects.gesture.failed": "! Non salvato: AstroLog non risponde. Riprova.",
+  "projects.gesture.failed": "Non salvato: AstroLog non risponde. Riprova.",
 
   "projects.edit": "Modifica",
   "projects.edit.aria": "Modifica il progetto",
@@ -96,7 +96,7 @@ export const itProgetti = {
   "projects.edit.ask": "! Prima di salvare",
   "projects.edit.ask.what":
     "Con {setup} le {ore} gi\u00e0 riprese non conterebbero pi\u00f9: sono di un altro setup. I frame restano nell'archivio.",
-  "projects.edit.failed": "! Modifica non salvata: AstroLog non risponde. Riprova.",
+  "projects.edit.failed": "Modifica non salvata: AstroLog non risponde. Riprova.",
   "projects.save": "Salva",
   "projects.save.anyway": "Salva lo stesso",
 

@@ -3,6 +3,7 @@ import { type ReactNode, useState } from "react"
 import { useNavigate } from "react-router"
 
 import { Avanzamento } from "./componenti/Avanzamento"
+import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
@@ -260,7 +261,7 @@ export function ProgettiScheda({
           <span className="al-prog__testo-7">{inquadratura(riga)}</span>
         </div>
         {proposta && (
-          <div className="al-prog__riga-11" role="status">
+          <div className="al-prog__riga-11" aria-live="polite">
             <span className="al-prog__tondo-6" aria-hidden="true">
               {"✓" /* glifo-ok: segno della tavola */}
             </span>
@@ -276,9 +277,7 @@ export function ProgettiScheda({
           </div>
         )}
         {segna.isError && (
-          <span role="alert" style={{ fontSize: "13px", lineHeight: 1.4 }}>
-            {t("projects.gesture.failed")}
-          </span>
+          <Avviso tipo="riga" formato={formato} titolo={t("projects.gesture.failed")} />
         )}
         {conferma && (
           <div
@@ -291,9 +290,7 @@ export function ProgettiScheda({
             </span>
             <b className="al-prog__blocco-11">{t("projects.delete.what")}</b>
             {elimina.isError && (
-              <span role="alert" style={{ fontSize: "13px", lineHeight: 1.4 }}>
-                {t("projects.delete.failed")}
-              </span>
+              <Avviso tipo="riga" formato={formato} titolo={t("projects.delete.failed")} />
             )}
             <span className="al-prog__riga-14">
               <a

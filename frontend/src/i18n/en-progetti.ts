@@ -77,9 +77,9 @@ export const enProgetti = {
   "projects.proposal": "Goal reached. Mark it as finished?",
   "projects.delete.aria": "Delete the project?",
   "projects.delete.what": "The project disappears. The frames stay in the archive.",
-  "projects.delete.failed": "! Not deleted: AstroLog is not responding. Try again.",
+  "projects.delete.failed": "Not deleted: AstroLog is not responding. Try again.",
   "projects.cancel": "Cancel",
-  "projects.gesture.failed": "! Not saved: AstroLog is not responding. Try again.",
+  "projects.gesture.failed": "Not saved: AstroLog is not responding. Try again.",
 
   "projects.edit": "Edit",
   "projects.edit.aria": "Edit the project",
@@ -97,7 +97,7 @@ export const enProgetti = {
   "projects.edit.ask": "! Before saving",
   "projects.edit.ask.what":
     "With {setup} the {ore} already shot would no longer count: they belong to another setup. The frames stay in the archive.",
-  "projects.edit.failed": "! Change not saved: AstroLog is not responding. Try again.",
+  "projects.edit.failed": "Change not saved: AstroLog is not responding. Try again.",
   "projects.save": "Save",
   "projects.save.anyway": "Save anyway",
 
