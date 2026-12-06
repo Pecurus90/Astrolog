@@ -19,11 +19,15 @@ SELECT p.*, COALESCE(
            WHERE o.catalog_slug = p.catalog_slug AND n.is_primary = 1),
          c.name, a.name, p.catalog_slug) AS object_name,
        c.common_name, h.grp, h.back_month, h.stalled_since, h.stalled_first, h.stalled_last,
-       h.stalled_for_months, h.next_night, h.next_visible_s
+       h.stalled_for_months, h.next_night, h.next_visible_s, h.shooting, h.window_until,
+       t.night_date AS t_night, t.state AS t_state, t.transit AS t_transit,
+       t.moon_deg AS t_moon_deg, t.visible_s AS t_visible_s, t.exposure_s AS t_exposure_s
 FROM projects p LEFT JOIN catalog_entries c ON c.slug = p.catalog_slug
 LEFT JOIN added_objects a ON :added || a.key = p.catalog_slug
 LEFT JOIN project_ahead h ON h.project_id = p.id
+LEFT JOIN project_tonight t ON t.project_id = p.id
 """
+_TONIGHT = ("state", "transit", "moon_deg", "visible_s", "exposure_s")
 _MEASURES = ("frames", "fwhm_arcsec", "fwhm_px", "eccentricity", "sqm", "sampling")
 _NIGHTS = """
 SELECT n.id, n.night_date, s.name AS site, m.dark_s, m.moonless_dark_s, m.illumination_pct,
@@ -147,7 +151,8 @@ def _row(
     r: sqlite3.Row, slots: list[dict], rig: tuple[int | None, str | None], last: str | None
 ) -> dict:
     done = sum(s["done_s"] for s in slots)
-    goal = goal_of(slots, _panels_of(r))
+    count = _panels_of(r)
+    goal = goal_of(slots, count)
     group = r["grp"] or ("finished" if r["finished_at"] else "running")
     nxt = None
     if r["next_night"]:
@@ -158,11 +163,20 @@ def _row(
         "rig_title": rig[1], "group": group, "done_s": done, "goal_s": goal,
         "missing_s": None if goal is None else max(goal - done, 0),
         "over_s": 0.0 if goal is None else max(done - goal, 0), "done_pct": done_pct(done, goal),
-        "goal_reached": goal is not None and done >= goal, "bar": _bar(slots, _panels_of(r)),
+        "goal_reached": goal is not None and done >= goal, "bar": _bar(slots, count),
         "last_night": last, "next_night": nxt, "back_month": r["back_month"],
         "stalled": _stalled(r) if group == "stalled" else None,
         "finished_at": r["finished_at"], "framing": _framing(r),
+        "kind": "mosaic" if count > 1 else r["shooting"], "panel_count": count,
+        "panels": panels(slots, count), "window_until_month": r["window_until"],
+        "tonight": _tonight(r),
     }  # fmt: skip
+
+
+def _tonight(r: sqlite3.Row) -> dict | None:
+    if r["t_state"] is None:
+        return None
+    return {"night_date": r["t_night"], **{k: r[f"t_{k}"] for k in _TONIGHT}}
 
 
 def _rigs(conn: sqlite3.Connection) -> dict[str, tuple[int, str | None]]:
@@ -188,11 +202,8 @@ def detail(conn: sqlite3.Connection, project_id: int) -> dict | None:
         return None
     out = found[0]
     out["filters"] = _hours(conn, "project_id = ?", (project_id,)).get(project_id, [])
-    f = out["framing"]
-    count = f["cols"] * f["rows"] if f else 1
-    out["panels"] = panels(out["filters"], count)
     unplaced = sum(s["frames"] for s in out["filters"] if s["panel"] == 0)
-    out["unplaced_frames"] = unplaced if count > 1 else 0
+    out["unplaced_frames"] = unplaced if out["panel_count"] > 1 else 0
     out["nights"] = _nights(conn, project_id)
     out["months"] = [
         {"month": r[0], "visible_s": r[1], "good": bool(r[2])}

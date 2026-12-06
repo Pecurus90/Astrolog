@@ -319,6 +319,15 @@ La pagina principale ti dice **com'e' stanotte** e cosa resta da fare.
   Vento, Condensa, Aerosol -- col valore della notte, le barrette ora per ora nei colori del
   giudizio, il picco e il giudizio. Senza chiave Meteoblue il seeing non c'e', e la carta lo dice;
   con un jet stream molto forte scrive *scarso*, la stima di Meteoblue. La freccia porta al Meteo.
+- **Progetti in corso**, quando ne hai: ogni progetto con il suo anello, la barra dei filtri e le
+  ore fatte sull'obiettivo, che tipo e' (*banda larga*, *banda stretta*, *banda larga e stretta*,
+  *mosaico*) e fino a che mese resta nella sua stagione buona. A destra, per stanotte: le **ore di
+  posa** dell'oggetto, cioe' la Trasparenza della previsione nelle ore in cui e' abbastanza alto e
+  nel buio che i suoi filtri ammettono (per questo non sono le ore di posa della carta grande, che
+  valgono per tutto il cielo), l'ora del **transito** e quanti gradi e' lontano dalla **Luna** a
+  mezzanotte. *Per ore* mette prima chi ne ha fatte di piu', *Meglio stanotte* chi ne posa di
+  piu'. Senza previsione le ore dicono *?* e *serve la previsione*. Tocca una riga e apri il
+  progetto.
 - **Le prossime 3 notti**: il giorno, cosa permette la Luna, il verdetto, le ore di posa con le
   ore buone, il cielo in parole (*Sereno*, *Nuvole sparse*, *Nuvoloso*, *Coperto*, contati in
   ottavi di cielo come i bollettini meteo) con la pioggia, e una piccola curva della Trasparenza.
@@ -1047,8 +1056,7 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
 - **Il Meteo ha ancora la veste di prima**: col tema chiaro o con Automatico di giorno resta in
   un riquadro scuro, finche' non arriva il suo disegno. Il modo non si cambia ancora dalla barra
   in alto: si cambia da *Impostazioni*, *Generale*.
-- **Nella Dashboard**, nella volta le curve dei progetti arrivano coi
-  progetti.
+- **Nella Dashboard** il grafico non ha ancora la vista dei progetti, con le loro curve.
 - **Gli avvisi dicono com'e' andata anche senza il colore**: ogni messaggio dell'app porta un
   tondo con la sua forma -- con una spunta se e' andata bene, un punto esclamativo se c'e' un
   problema, tratteggiato se aspetta -- perche' chi non distingue il verde dal rosso deve capire lo

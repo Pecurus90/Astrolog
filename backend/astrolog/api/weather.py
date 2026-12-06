@@ -13,7 +13,8 @@ from .. import net
 from ..clock import night_date, now_iso
 from ..db import config
 from ..db.transaction import transaction
-from ..site_of import home_site
+from ..site_of import Site, home_site, home_tonight
+from ..spine import project_tonight
 from ..weather import fetches, forecast, judge, meteoblue, openmeteo, rounds, sky, view
 from .deps import get_db
 from .models_tonight import NextGoodNightOut
@@ -161,12 +162,21 @@ def weather(conn: sqlite3.Connection = Depends(get_db)) -> WeatherOut:
     )
 
 
+def weather_round(conn: sqlite3.Connection, site: Site | None) -> forecast.Status:
+    """A weather round, then each running project's exposure tonight on the new hours: the
+    weather does not know the spine (pyproject, the layers), so the two meet here."""
+    status = rounds.refresh(conn, site)
+    if status not in (forecast.Outcome.NO_SITE, forecast.Outcome.NO_TIMEZONE):
+        project_tonight.refresh(conn, home_tonight(conn))
+    return status
+
+
 @router.post("/weather/refresh", response_model=WeatherRefreshOut)
 def refresh(conn: sqlite3.Connection = Depends(get_db)) -> WeatherRefreshOut:
     """Asks for the forecast now. If the service is silent the previous one stays, and the reply
     says why."""
     home = home_site(conn)
-    status = rounds.refresh(conn, home)
+    status = weather_round(conn, home)
     return WeatherRefreshOut(status=cast(RefreshStatus, status))
 
 
@@ -246,5 +256,5 @@ def put_meteoblue_key(
         if outcome == net.Failure.LIMITED and home is not None:
             meteoblue.record(conn, home.id, outcome, now)  # asking now would be refused again
     if home is not None and outcome == forecast.Outcome.OK:
-        rounds.refresh(conn, home)
+        weather_round(conn, home)
     return MeteoblueKeyOut(status=cast(KeyStatus, outcome), hint=config.hint(trimmed))

@@ -99,6 +99,17 @@ export function ordina(righe: Riga[], ordine: Ordine): Riga[] {
   return copia.sort((a, b) => (b.last_night ?? "").localeCompare(a.last_night ?? ""))
 }
 
+/** The Dashboard's two orders (Dashboard.dc.html:511): most hours done, or most exposure tonight
+ *  and the earliest transit; what tonight does not know goes last. */
+export type OrdineStanotte = "ore" | "stanotte"
+export function ordinaStanotte(righe: Riga[], ordine: OrdineStanotte): Riga[] {
+  const copia = [...righe]
+  if (ordine === "ore") return copia.sort((a, b) => b.done_s - a.done_s)
+  const posa = (p: Riga) => p.tonight?.exposure_s ?? -1
+  const transito = (p: Riga) => p.tonight?.transit ?? "\uffff"
+  return copia.sort((a, b) => posa(b) - posa(a) || transito(a).localeCompare(transito(b)))
+}
+
 /** The stalled run as the board writes it: "marzo-giugno 2026", the year once when it is one. */
 export function corsaDi(p: Riga): string {
   if (!p.stalled) return ""

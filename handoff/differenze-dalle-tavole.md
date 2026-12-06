@@ -482,10 +482,14 @@ Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla 
 ## Dashboard -- La pagina (passo 33, commit C, 11/11)
 
 Fuori per ora (esiti della lista fissa):
-- **Progetti in corso, vista Progetti, «Prima scansione finita».** Tavola: carta dei progetti, la
-  vista del grafico e la domanda dei progetti finiti (Dashboard.dc.html 21-24, 85-98). App:
-  assenti; le prossime 3 notti prendono la riga intera, come la tavola senza progetti (297).
-  Perche': i progetti non esistono ancora (passi 44, 44.1).
+- **Vista Progetti, «Prima scansione finita».** Tavola: la vista del grafico e la domanda dei
+  progetti finiti (Dashboard.dc.html 21-24, 416-439). App: assenti. Perche': passo 44.1 e il
+  grafico per progetto; la carta «Progetti in corso» c'e' dal passo 44 (6/12).
+- **Progetti in corso, finestra e tipo misto** (passo 44, 6/12). Tavola: «finestra 6 settimane»,
+  tipi «banda stretta», «banda larga», «mosaico, 2 pannelli» (343-348). App: «finestra fino a
+  {mese}», perche' i mesi buoni hanno la risoluzione del mese; un progetto con filtri larghi e
+  stretti «banda larga e stretta». Perche': Marco, 6/12. Senza cielo (corpo mobile, sito senza
+  fuso) le tre celle dicono «—», stato che la tavola non disegna.
 - **Il Sole.** Tavola: la scelta Luna/Sole e la carta del Sole con Kp (55-72). App: la scelta ha
   solo «Luna», come lo stato «Sole non disponibile» della tavola (570). Perche': passi 46.10-46.12.
 

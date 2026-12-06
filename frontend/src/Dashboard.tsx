@@ -4,6 +4,7 @@ import { Link } from "react-router"
 
 import { AnnoDellaDashboard } from "./Anno"
 import { api } from "./api/client"
+import { useProgetti } from "./api/progetti"
 import { useRevisione } from "./api/revisione"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
@@ -14,6 +15,7 @@ import type { Formato } from "./componenti/Tema"
 import { DashboardLuna } from "./DashboardLuna"
 import { MeteoDellaNotte, ProssimeNotti } from "./DashboardMeteo"
 import { DashboardNotte } from "./DashboardNotte"
+import { DashboardProgetti } from "./DashboardProgetti"
 import { mesiBrevi, mesiIniziali, numero, oreEMinuti, t } from "./i18n"
 import { usePrevisione } from "./api/previsione"
 import { MENTRE_LEGGE_MS } from "./api/rilettura"
@@ -22,12 +24,13 @@ import { useStanotte } from "./Stanotte"
 
 /**
  * The **Dashboard** on board v79: tonight's big card (Night and Solar System), the Moon with its
- * calendar, the night's weather in six cards, the next three nights, what is left to answer, and
- * the year with its filters.
- * Nothing is computed here: the numbers arrive written by `/tonight`, `/weather` and the archive.
+ * calendar, the night's weather in six cards, the running projects, the next three nights, what
+ * is left to answer, and the year with its filters.
+ * Nothing is computed here: the numbers arrive written by `/tonight`, `/weather`, `/projects` and
+ * the archive.
  *
- * - **Out until their step**: projects and the finished-projects question (44, 44.1), the Sun
- *   and Kp (46.10-46.12).
+ * - **Out until their step**: the chart's Progetti view and the finished-projects question
+ *   (44.1), the Sun and Kp (46.10-46.12).
  */
 
 // the skeleton's cards at the real ones' sizes (board v79, `SK`)
@@ -373,6 +376,7 @@ export function Dashboard() {
     (scan?.first === true && scan.state === "running") ||
     (scan?.first === true && (archivio ? archivio.still_reading > 0 : primaInCorso))
   const revisione = useRevisione()
+  const progetti = useProgetti().data
   const s = stanotte.data
   const m = meteo.data
 
@@ -501,8 +505,17 @@ export function Dashboard() {
     const notte = sito && <DashboardNotte stanotte={s} notte={m?.nights[0]} formato={formato} />
     const luna = sito && <DashboardLuna stanotte={s} meteo={m} formato={formato} />
     const tempo = sito && m && <MeteoDellaNotte meteo={m} formato={formato} />
+    // [T] Dashboard.dc.html:306: the card only with running projects, the next nights beside it
+    const inCorso = senzaArchivio
+      ? []
+      : (progetti?.projects ?? []).filter((p) => p.group === "running")
+    const lavori = inCorso.length > 0 && <DashboardProgetti righe={inCorso} formato={formato} />
     const prossime = sito && m && (
-      <ProssimeNotti meteo={m} colonne={senzaArchivio ? 4 : 12} formato={formato} />
+      <ProssimeNotti
+        meteo={m}
+        colonne={senzaArchivio || inCorso.length > 0 ? 4 : 12}
+        formato={formato}
+      />
     )
     const inizio = passi.length > 0 && <PerCominciare passi={passi} formato={formato} />
     // a zero on an archive that did not answer would be a reassuring lie: it is said
@@ -518,6 +531,7 @@ export function Dashboard() {
           {notte}
           {luna}
           {tempo}
+          {lavori}
           {inizio}
           {prossime}
           {!senzaArchivio && <AnnoDellaDashboard formato={formato} anno={anno} />}
@@ -531,6 +545,7 @@ export function Dashboard() {
           {notte}
           {luna}
           {tempo}
+          {lavori}
           {(inizio || senzaArchivio) && (
             <div
               className="al-dash__colonna-13"

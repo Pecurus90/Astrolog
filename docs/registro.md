@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 471; senza fonte: 0.
-Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 122.
+Valori: 473; senza fonte: 0.
+Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 124.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1001,7 +1001,7 @@ Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 
 | simbolo | valore | fonte |
 |---|---|---|
-| VERSION | `2` | T |
+| VERSION | `3` | T |
 | HORIZON_NIGHTS | `366` | P docs/domini/planner.md, "La pagina Progetti": the next night, within a year |
 
 ### spine/project_panels.py
@@ -1015,6 +1015,13 @@ Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | simbolo | valore | fonte |
 |---|---|---|
 | MID_MONTH | `15` | P docs/domini/planner.md, "Le soglie dell'utente": the 15th of the month |
+
+### spine/project_tonight.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _HALF_HOUR | `dt.timedelta(minutes=30)` | T |
+| _GAP_S | `60` | T |
 
 ### spine/rewrite.py
 

@@ -6119,13 +6119,30 @@ export interface components {
             /** Finished At */
             finished_at: string | null;
             framing: components["schemas"]["Framing"] | null;
-            /** Filters */
-            filters: components["schemas"]["FilterHours"][];
+            /**
+             * Kind
+             * @description A mosaic by its panels, else the goal filters' bands; null: no goal.
+             */
+            kind: ("mosaic" | "broadband" | "narrowband" | "mixed") | null;
+            /**
+             * Panel Count
+             * @description Panels of the framing; 1 without a mosaic.
+             */
+            panel_count: number;
             /**
              * Panels
              * @description Empty for a single field.
              */
             panels: components["schemas"]["PanelHours"][];
+            /**
+             * Window Until Month
+             * @description Running: last good month of this season, 'finestra fino a'; null: no end.
+             */
+            window_until_month: number | null;
+            /** @description Running only. */
+            tonight: components["schemas"]["ProjectTonight"] | null;
+            /** Filters */
+            filters: components["schemas"]["FilterHours"][];
             /**
              * Unplaced Frames
              * @description A mosaic's frames in no panel: '{n} frame senza pannello: non risolti.'
@@ -6288,6 +6305,63 @@ export interface components {
             /** Finished At */
             finished_at: string | null;
             framing: components["schemas"]["Framing"] | null;
+            /**
+             * Kind
+             * @description A mosaic by its panels, else the goal filters' bands; null: no goal.
+             */
+            kind: ("mosaic" | "broadband" | "narrowband" | "mixed") | null;
+            /**
+             * Panel Count
+             * @description Panels of the framing; 1 without a mosaic.
+             */
+            panel_count: number;
+            /**
+             * Panels
+             * @description Empty for a single field.
+             */
+            panels: components["schemas"]["PanelHours"][];
+            /**
+             * Window Until Month
+             * @description Running: last good month of this season, 'finestra fino a'; null: no end.
+             */
+            window_until_month: number | null;
+            /** @description Running only. */
+            tonight: components["schemas"]["ProjectTonight"] | null;
+        };
+        /**
+         * ProjectTonight
+         * @description Running only, at the home site: the Dashboard's row (planner.md, "La carta della
+         *     Dashboard").
+         */
+        ProjectTonight: {
+            /** Night Date */
+            night_date: string;
+            /**
+             * State
+             * @description known: exposure counted; no_forecast: no clouds for a visible hour; no_place: no home site, zone or centre (a moving body), so nothing below is known.
+             * @enum {string}
+             */
+            state: "known" | "no_forecast" | "no_place";
+            /**
+             * Transit
+             * @description Upper culmination with the Sun below the horizon, ISO with the site's zone; null: by day or outside the night.
+             */
+            transit: string | null;
+            /**
+             * Moon Deg
+             * @description Distance from the Moon at local midnight, 0-180.
+             */
+            moon_deg: number | null;
+            /**
+             * Visible S
+             * @description Inside the allowed sky, above the minimum altitude.
+             */
+            visible_s: number | null;
+            /**
+             * Exposure S
+             * @description Transparency times the visible seconds, hour by hour: 'di posa stanotte'.
+             */
+            exposure_s: number | null;
         };
         /** Range */
         Range: {

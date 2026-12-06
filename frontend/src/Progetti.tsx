@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import { type ReactNode, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 
@@ -25,7 +24,7 @@ import {
   trova,
 } from "./ProgettiDati"
 import { tintaDi } from "./MisureDati"
-import { api } from "./api/client"
+import { useProgetti } from "./api/progetti"
 import { type Chiave, numero, t } from "./i18n"
 
 // [T] Progetti.dc.html `L` (302-303): the page measures per format
@@ -110,14 +109,7 @@ export function Progetti() {
   const m = MISURE[formato]
   const vai = useNavigate()
   const [indirizzo, setIndirizzo] = useSearchParams()
-  const elenco = useQuery({
-    queryKey: ["projects"],
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/projects")
-      if (error) throw new Error(t("projects.failed"))
-      return data
-    },
-  })
+  const elenco = useProgetti()
   const [cerca, setCerca] = useState("")
   const [ordine, setOrdine] = useState<Ordine>("data")
   const [linguetta, setLinguetta] = useState<Gruppo | null>(null)

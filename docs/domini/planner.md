@@ -344,6 +344,29 @@ minima.», «Il file non si legge: servono almeno due righe azimut altezza.», �
   · «Apri il Planner». Nessun pulsante «aggiorna».
 - Dashboard: la carta «Progetti in corso» resta; il ↗ apre Progetti, una riga apre la sua scheda.
 
+### La carta della Dashboard
+
+Solo i progetti In corso; nessuno, niente carta e le prossime 3 notti prendono la riga. Riga:
+anello e barra come Progetti; «{tipo} · {fatte} di {obiettivo} · finestra fino a {mese}»; ore di
+posa, transito, distanza dalla Luna. Ordini «Per ore» (ore fatte) e «Meglio stanotte» (ore di posa,
+poi transito prima); senza previsione solo «Per ore». Scrive `spine/project_tonight.py`, dopo i
+gruppi, e di nuovo a ogni previsione nuova o modello cambiato:
+
+- **Tipo**: «mosaico, {n} pannelli» con piu' pannelli; se no dalle bande dei filtri degli
+  obiettivi: «banda larga», «banda stretta», entrambe «banda larga e stretta» (Marco, 6/12);
+  senza obiettivi niente.
+- **Finestra**: l'ultimo mese buono della stagione in corso (Marco, 6/12: la risoluzione e' il
+  mese); sempre buono o senza sito, niente.
+- **Ore di posa del progetto**: ora per ora della previsione del modello scelto, la Trasparenza
+  (ADR 0034) per i secondi in cui l'oggetto e' visibile dentro l'ora, con la regola della prossima
+  notte (buio ammesso dalle bande, altezza minima, Luna). **Non sono le Ore di posa del Meteo**:
+  quelle pesano tutto il buio del sito, queste il cielo dell'oggetto; in banda stretta col nautico
+  ammesso contano anche il crepuscolo. Un'ora visibile senza nuvole: «?» · «serve la previsione»;
+  senza previsione per la notte «?» a ogni riga, anche dove l'oggetto non e' visibile.
+- **Transito**: la culminazione col Sole sotto l'orizzonte; di giorno «—».
+- **Dalla Luna**: gradi interi a mezzanotte, l'istante della regola della Luna.
+- Senza sito, fuso o centro (un corpo mobile): «—» nelle tre celle.
+
 ### L'avanzamento
 
 Lo scrive la scansione (anche quella automatica sul NAS), non la lettura. Un frame conta se ha

@@ -187,9 +187,9 @@ def test_without_frames_it_is_stalled_from_its_creation(conn):
 def test_nothing_changed_costs_no_search(conn):
     _casa(conn)
     _progetto(conn)
-    assert project_ahead.follow(conn, OGGI) == 1
+    assert project_ahead.follow(conn, OGGI) == 2  # il gruppo e stanotte
     assert project_ahead.follow(conn, OGGI) == 0
-    assert project_ahead.follow(conn, OGGI + dt.timedelta(days=1)) == 1
+    assert project_ahead.follow(conn, OGGI + dt.timedelta(days=1)) == 2
 
 
 def test_a_moon_distance_saved_in_settings_moves_the_night_at_once(client_vuoto, db_path):

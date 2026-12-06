@@ -94,6 +94,29 @@ class NextNight(BaseModel):
     visible_s: int
 
 
+class ProjectTonight(BaseModel):
+    """Running only, at the home site: the Dashboard's row (planner.md, "La carta della
+    Dashboard")."""
+
+    night_date: str
+    state: Literal["known", "no_forecast", "no_place"] = Field(
+        description="known: exposure counted; no_forecast: no clouds for a visible hour;"
+        " no_place: no home site, zone or centre (a moving body), so nothing below is known."
+    )
+    transit: str | None = Field(
+        description="Upper culmination with the Sun below the horizon, ISO with the site's zone;"
+        " null: by day or outside the night."
+    )
+    moon_deg: int | None = Field(description="Distance from the Moon at local midnight, 0-180.")
+    visible_s: int | None = Field(description="Inside the allowed sky, above the minimum altitude.")
+    exposure_s: int | None = Field(
+        description="Transparency times the visible seconds, hour by hour: 'di posa stanotte'."
+    )
+
+
+Kind = Literal["mosaic", "broadband", "narrowband", "mixed"]
+
+
 class Stalled(BaseModel):
     since: str = Field(description="The last counted night, or the creation, as YYYY-MM-DD.")
     first_month: str = Field(description="The good months that passed empty, YYYY-MM.")
@@ -128,6 +151,15 @@ class ProjectRow(BaseModel):
     stalled: Stalled | None
     finished_at: str | None
     framing: Framing | None
+    kind: Kind | None = Field(
+        description="A mosaic by its panels, else the goal filters' bands; null: no goal."
+    )
+    panel_count: int = Field(ge=1, description="Panels of the framing; 1 without a mosaic.")
+    panels: list[PanelHours] = Field(description="Empty for a single field.")
+    window_until_month: int | None = Field(
+        description="Running: last good month of this season, 'finestra fino a'; null: no end."
+    )
+    tonight: ProjectTonight | None = Field(description="Running only.")
 
 
 class ProjectList(BaseModel):
@@ -161,7 +193,6 @@ class ProjectMeasures(BaseModel):
 
 class ProjectDetail(ProjectRow):
     filters: list[FilterHours]
-    panels: list[PanelHours] = Field(description="Empty for a single field.")
     unplaced_frames: int = Field(
         description="A mosaic's frames in no panel: '{n} frame senza pannello: non risolti.'"
     )

@@ -1831,11 +1831,31 @@ CREATE TABLE project_ahead (
   -- in corso: la prima notte da stanotte entro un anno; NULL senza sito o senza una notte
   next_night     TEXT,
   next_visible_s INTEGER CHECK (next_visible_s > 0),
+  -- dalle bande dei filtri degli obiettivi; NULL: nessun obiettivo
+  shooting       TEXT CHECK (shooting IN ('broadband', 'narrowband', 'mixed')),
+  -- in corso: l'ultimo mese buono della stagione in corso, «finestra fino a»; NULL: nessuna fine
+  window_until   INTEGER CHECK (window_until BETWEEN 1 AND 12),
   CHECK ((next_night IS NULL) = (next_visible_s IS NULL)),
   CHECK ((stalled_since IS NULL) = (grp <> 'stalled')),
   CHECK ((stalled_first IS NULL) = (grp <> 'stalled')),
   CHECK ((stalled_for_months IS NULL) = (grp <> 'stalled')),
   CHECK (back_month IS NULL OR grp = 'waiting')
+) STRICT;
+
+-- DERIVATO. Un progetto in corso stanotte (planner.md, "La carta della Dashboard";
+-- `spine/project_tonight.py`): riscritto quando cambia la notte, il progetto o la previsione.
+CREATE TABLE project_tonight (
+  project_id  INTEGER PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
+  basis       TEXT NOT NULL,      -- notte, sito, soglie, centro, bande, luce delle ore
+  night_date  TEXT NOT NULL,
+  -- known: ore di posa sapute; no_forecast: manca la previsione; no_place: senza sito, fuso o centro
+  state       TEXT NOT NULL CHECK (state IN ('known', 'no_forecast', 'no_place')),
+  transit     TEXT,               -- culminazione col Sole sotto l'orizzonte, ISO col fuso del sito
+  moon_deg    INTEGER CHECK (moon_deg BETWEEN 0 AND 180),  -- dalla Luna a mezzanotte
+  visible_s   INTEGER CHECK (visible_s >= 0),
+  exposure_s  INTEGER CHECK (exposure_s >= 0),  -- trasparenza x secondi visibili, ora per ora
+  CHECK ((state = 'known') = (exposure_s IS NOT NULL)),
+  CHECK ((state = 'no_place') = (visible_s IS NULL))
 ) STRICT;
 
 -- RILEVATO. Raffiche del setup (ADR 0039, misure.md, `pipeline/setup_gusts.py`): riga se il conto

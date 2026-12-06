@@ -38,7 +38,7 @@ from ..spine import (
 )
 from ..spine.stages import StageName
 from ..startup import LOCAL_HOSTS
-from ..weather import climate, forecast, history, rounds, setups
+from ..weather import climate, forecast, history, setups
 from . import (
     archive,
     backup,
@@ -193,7 +193,7 @@ def _weather_round(db_path: str, cadence: forecast.Cadence) -> None:
         except Exception:
             log.exception("meteo: i setup delle notti non riscritti")
         if cadence.due(site, time.monotonic()):
-            outcome = rounds.refresh(conn, site)
+            outcome = weather.weather_round(conn, site)
             log.debug("meteo: previsione a %.2f, esito %s", time.monotonic(), outcome)
             cadence.done(site, outcome, time.monotonic())
     except Exception:

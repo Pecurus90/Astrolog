@@ -20,6 +20,13 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
   «Un numero.» (647): nell'app «Un numero da 0 a 180.» per i gradi e «da 1 a 15» per i giorni,
   come le soglie sopra. Da correggere nella tavola.
 
+- [da dare] Dashboard › Progetti in corso, passo 44, 6/12: (a) «finestra fino a {mese}» al posto
+  di «finestra 6 settimane» (Marco: i mesi buoni hanno la risoluzione del mese); (b) un tipo nuovo,
+  «banda larga e stretta», per filtri larghi e stretti insieme; (c) lo stato senza cielo (corpo
+  mobile, sito senza fuso): «—» nelle tre celle di stanotte; (d) con due progetti le righe si
+  allargano a tutta l'altezza della carta accanto alle prossime notti (`al-dash__griglia-7`
+  `flex: 1`): disegnare la carta con pochi progetti. Da mettere nella tavola.
+
 - [da dare] Progetti, ordine «Data», passo 44, 6/12: in `Progetti.dc.html` 214 `ordF` torna 0
   per «Data», mentre il commento (210) dice «per data dell'ultima notte». Nell'app ordina per
   ultima notte, la piu' recente in cima: da correggere nella tavola.
