@@ -4,7 +4,7 @@ who writes: Progetti reads them. The 15th stands for its month; the Moon does no
 import datetime as dt
 import json
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from ..clock import night_window
@@ -14,7 +14,7 @@ from ..ephemeris import sun
 from ..ephemeris.target import Night, Target, target_night
 from ..site_of import Site, home_site
 from ..vocab.bodies import ADDED_SLUG
-from ..vocab.filters import SCREW_ON
+from ..vocab.filters import MoonBand, moon_band
 from .declarations import answer_key
 
 # Raised when a month is computed another way: every row is rewritten.
@@ -42,38 +42,45 @@ class _Project:
     basis: str
 
 
-def _passbands(conn: sqlite3.Connection) -> dict[str, str]:
-    return {
+def goal_bands(conn: sqlite3.Connection) -> dict[int, frozenset[MoonBand]]:
+    """The Moon bands of each project's goal filters; a project without goals is absent."""
+    passbands = {
         answer_key("filter", r[0]): r[1] for r in conn.execute("SELECT name, passband FROM filters")
     }
+    out: dict[int, set[MoonBand]] = {}
+    for project_id, key in conn.execute(_GOAL_FILTERS):
+        out.setdefault(project_id, set()).add(moon_band(passbands.get(key)))
+    return {p: frozenset(b) for p, b in out.items()}
 
 
-def _darkest(conn: sqlite3.Connection, prefs: config.Preferences) -> dict[int, sun.Sky]:
+def darkest(bands: frozenset[MoonBand] | None, prefs: config.Preferences) -> sun.Sky:
     """Nautical only where it is allowed and every goal filter is narrow: a broad one keeps the
     astronomical dark (planner.md, "Crepuscolo ammesso"). Without goals, broad."""
-    bands = _passbands(conn)
-    narrow: dict[int, bool] = {}
-    for project_id, key in conn.execute(_GOAL_FILTERS):
-        is_narrow = bands.get(key) in SCREW_ON
-        narrow[project_id] = narrow.get(project_id, True) and is_narrow
-    lets = prefs.planner_twilight == "nautical"
-    return {p: sun.Sky.NAUTICAL if lets and n else sun.Sky.DARK for p, n in narrow.items()}
+    narrow = bool(bands) and MoonBand.BROAD not in bands
+    return sun.Sky.NAUTICAL if prefs.planner_twilight == "nautical" and narrow else sun.Sky.DARK
+
+
+def centres(conn: sqlite3.Connection) -> dict[int, Target]:
+    """A body moves: no centre, no season (planner.md, Sistema solare)."""
+    return {
+        r["id"]: Target(r["ra_deg"], r["dec_deg"])
+        for r in conn.execute(_PROJECTS, {"added": ADDED_SLUG})
+        if r["ra_deg"] is not None
+    }
 
 
 def _projects(conn: sqlite3.Connection, site: Site, year: int) -> list[_Project]:
     prefs = config.read(conn)
-    darkest = _darkest(conn, prefs)
+    bands = goal_bands(conn)
     out = []
-    for r in conn.execute(_PROJECTS, {"added": ADDED_SLUG}):
-        if r["ra_deg"] is None:
-            continue  # a body moves: no season (planner.md, Sistema solare)
-        sky = darkest.get(r["id"], sun.Sky.DARK)
+    for pid, target in centres(conn).items():
+        sky = darkest(bands.get(pid), prefs)
         basis = json.dumps([
-            VERSION, year, site.latitude, site.longitude, site.timezone, r["ra_deg"],
-            r["dec_deg"], sky.value, prefs.planner_alt_deg, prefs.planner_month_min,
+            VERSION, year, site.latitude, site.longitude, site.timezone, target.ra_deg,
+            target.dec_deg, sky.value, prefs.planner_alt_deg, prefs.planner_month_min,
             prefs.planner_season_pct,
         ])  # fmt: skip
-        out.append(_Project(r["id"], Target(r["ra_deg"], r["dec_deg"]), sky, basis))
+        out.append(_Project(pid, target, sky, basis))
     return out
 
 
@@ -113,7 +120,11 @@ def refresh(conn: sqlite3.Connection, today: dt.date) -> int:
         return 0
     year = today.year
     written = _written(conn)
-    stale = [p for p in _projects(conn, site, year) if written.get(p.id) != p.basis]
+    projects = _projects(conn, site, year)
+    gone = set(written) - {p.id for p in projects}
+    if gone:  # a project that lost its centre keeps no months
+        conn.execute(f"DELETE FROM project_seasons WHERE project_id IN ({_ids(gone)})")  # noqa: S608
+    stale = [p for p in projects if written.get(p.id) != p.basis]
     if not stale:
         return 0
     prefs = config.read(conn)
@@ -124,6 +135,11 @@ def refresh(conn: sqlite3.Connection, today: dt.date) -> int:
             zip(seconds[p.id], _good(seconds[p.id], prefs), strict=True), 1
         ):
             rows.append((p.id, month, p.basis, s, int(good)))
-    ids = ", ".join(str(p.id) for p in stale)
-    replace_rows(conn, "project_seasons", COLUMNS, rows, f"project_id IN ({ids})")
+    where = f"project_id IN ({_ids(p.id for p in stale)})"
+    replace_rows(conn, "project_seasons", COLUMNS, rows, where)
     return len(stale)
+
+
+def _ids(ids: Iterable[int]) -> str:
+    """Integer ids from the database, never user text: safe inside the statement."""
+    return ", ".join(str(int(i)) for i in ids)

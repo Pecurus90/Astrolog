@@ -263,8 +263,35 @@ def azimuth_deg(instant: dt.datetime, latitude: float, longitude: float) -> floa
 def age_days(instant: dt.datetime) -> float:
     """Days since new Moon, from the phase angle on the mean synodic month: good to about half a
     day, and the screen says whole days."""
-    offsets, _ = _offsets_and_elongations([instant])
-    return float(offsets[0]) % 360 / 360 * SYNODIC_MONTH_DAYS
+    return ages_days([instant])[0]
+
+
+def ages_days(instants: Sequence[dt.datetime]) -> list[float]:
+    """`age_days` for many instants, one ephemeris call."""
+    offsets, _ = _offsets_and_elongations(instants)
+    return [float(o) % 360 / 360 * SYNODIC_MONTH_DAYS for o in offsets]
+
+
+def avoidance_deg(distance_deg: float, half_days: float, age: float) -> float:
+    """Target Scheduler's Lorentzian (planner.md, "Luna per oggetto"): the full distance at full
+    Moon, half of it `half_days` away from full."""
+    # [C Target Scheduler AstrometryUtils.GetMoonAvoidanceLorentzianSeparation]
+    from_full = abs(age - SYNODIC_MONTH_DAYS / 2)
+    return distance_deg / (1 + (from_full / half_days) ** 2)
+
+
+def separations_deg(
+    instants: Sequence[dt.datetime], ra_deg: float, dec_deg: float, site: tuple[float, float]
+) -> list[float]:
+    """Moon to a J2000 point, from the site: the Moon's parallax is nearly a degree. Astrometric,
+    so both sit in ICRS like the catalogue."""
+    ra, dec, _ = cast(Any, bodies.astrometric("moon", instants, site).radec())
+    m_ra, m_dec = np.asarray(ra.radians), np.asarray(dec.radians)
+    t_ra, t_dec = math.radians(ra_deg), math.radians(dec_deg)
+    cos_sep = np.sin(m_dec) * math.sin(t_dec) + np.cos(m_dec) * math.cos(t_dec) * np.cos(
+        m_ra - t_ra
+    )
+    return [float(s) for s in np.degrees(np.arccos(np.clip(cos_sep, -1.0, 1.0)))]
 
 
 def distance_km(instant: dt.datetime) -> float:

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 461; senza fonte: 0.
-Fonti: C norma: 230; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 51; T tecnico: 116.
+Valori: 462; senza fonte: 0.
+Fonti: C norma: 230; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 52; T tecnico: 116.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -217,6 +217,12 @@ Fonti: C norma: 230; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 51; T
 | KEYS | `"planner_min_min": Key(int, 60, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
 | KEYS | `"planner_season_pct": Key(int, 67, "nessuna convenzione: scegli tu ...` | P docs/domini/planner.md |
 | KEYS | `"planner_month_min": Key(int, 180, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
+| KEYS | `"moon_broad_deg": Key(int, 120, "ACP e Telescopius"),` | U ACP, Telescopius; C Target Scheduler GetMoonAvoidanceLorentzianSeparation |
+| KEYS | `"moon_broad_days": Key(int, 10, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
+| KEYS | `"moon_oiii_deg": Key(int, 90, "Telescopius"),` | U Telescopius |
+| KEYS | `"moon_oiii_days": Key(int, 10, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
+| KEYS | `"moon_narrow_deg": Key(int, 60, "Target Scheduler"),` | C Target Scheduler |
+| KEYS | `"moon_narrow_days": Key(int, 7, "Target Scheduler"),` | C Target Scheduler |
 | MOON_FLOORS | `(-5, 0, 5, 10)` | C Bara et al. 2021, arXiv 2104.10616: TESS, under -5 degrees the Moon is not felt |
 | RANGES | `"moon_good_pct": (0, 100),` | T |
 | RANGES | `"moon_limit_pct": (0, 100),` | T |
@@ -224,6 +230,12 @@ Fonti: C norma: 230; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 51; T
 | RANGES | `"planner_min_min": (15, 720),` | T |
 | RANGES | `"planner_season_pct": (10, 100),` | T |
 | RANGES | `"planner_month_min": (0, 720),` | T |
+| RANGES | `"moon_broad_deg": (0, 180),` | T |
+| RANGES | `"moon_broad_days": (1, 15),` | T |
+| RANGES | `"moon_oiii_deg": (0, 180),` | T |
+| RANGES | `"moon_oiii_days": (1, 15),` | T |
+| RANGES | `"moon_narrow_deg": (0, 180),` | T |
+| RANGES | `"moon_narrow_days": (1, 15),` | T |
 
 ### ephemeris/__init__.py
 
@@ -966,6 +978,12 @@ Fonti: C norma: 230; U usanza: 8; D metodo: 37; M misura: 24; P decisione: 51; T
 | _ORIENTATION | `7: Image.Transpose.TRANSVERSE,` | C CIPA DC-008 Exif 2.32, tag 0x0112 Orientation |
 | _ORIENTATION | `8: Image.Transpose.ROTATE_90,` | C CIPA DC-008 Exif 2.32, tag 0x0112 Orientation |
 | _EXIF_ORIENTATION | `0x0112` | C CIPA DC-008 Exif 2.32: Orientation |
+
+### spine/project_ahead.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| HORIZON_NIGHTS | `366` | P docs/domini/planner.md, "La pagina Progetti": the next night, within a year |
 
 ### spine/project_panels.py
 

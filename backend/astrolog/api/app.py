@@ -33,7 +33,7 @@ from ..spine import (
     moon_calendar,
     night_moons,
     object_candidates,
-    project_seasons,
+    project_ahead,
     stages,
 )
 from ..spine.stages import StageName
@@ -146,11 +146,11 @@ def _tonight_step(conn: sqlite3.Connection, site: Site | None) -> None:
             conn.commit()
     except Exception:
         log.exception("stanotte: il giro del cielo e' caduto")
-    try:  # a new year or a new formula: the months follow without a gesture
-        if project_seasons.refresh(conn, home_tonight(conn)):
+    try:  # a new day, a scan, a new formula: months, groups and nights follow without a gesture
+        if project_ahead.follow(conn, home_tonight(conn)):
             conn.commit()
     except Exception:
-        log.exception("progetti: i mesi buoni non riscritti")
+        log.exception("progetti: mesi buoni e prossime notti non riscritti")
 
 
 def _tonight_at_start(db_path: str | Path) -> None:

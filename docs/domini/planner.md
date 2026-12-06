@@ -318,8 +318,13 @@ minima.», «Il file non si legge: servono almeno due righe azimut altezza.», �
 
 - Nome: «oggetto · ottica · camera», come la produzione.
 - **Gruppi** dai mesi buoni: «In corso» = mese buono adesso; «In attesa» = fuori, «torna buono a
-  {mese}», un circumpolare mai; «Fermi» = mesi buoni passati tutti senza frame; «Finiti» =
-  confermati dall'utente. Finito lo propone l'app a ore raggiunte («Obiettivo raggiunto. Segnarlo
+  {mese}», un circumpolare mai; «Fermi» = una corsa intera di mesi buoni cominciata e finita dopo
+  l'ultima notte contata (o la creazione) senza frame, «fermo da» quella data; «Finiti» =
+  confermati dall'utente. Senza sito di casa solo «In corso» e «Finiti». **Prossima notte** (solo In
+  corso): la prima da stanotte, entro un anno, con la durata minima sopra l'altezza minima nel buio
+  ammesso; con la Luna a mezzanotte piu' vicina della lorentziana della banda che chiede meno
+  distanza fra i filtri del progetto conta solo il buio con la Luna sotto la sua altezza (ADR 0034). Gruppo e
+  notte li scrive `spine/project_ahead.py` una volta al giorno e a ogni gesto su siti e soglie. Finito lo propone l'app a ore raggiunte («Obiettivo raggiunto. Segnarlo
   come finito?»), lo conferma l'utente; alzare l'obiettivo lo riapre.
 - **Scheda**: miniatura (foto finale se c'e', altrimenti l'inquadratura), anello di avanzamento
   (ore fatte / obiettivo, lo stesso della Dashboard), barre per filtro, griglia dei pannelli col

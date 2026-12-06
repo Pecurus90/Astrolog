@@ -24,7 +24,7 @@ from ..solver import (
     solver_where,
     solver_wrong_env,
 )
-from ..spine import body_names, moon_calendar, object_candidates, project_seasons, theme
+from ..spine import body_names, moon_calendar, object_candidates, project_ahead, theme
 from ..spine.group import GroupReason
 from ..weather import view
 from . import orbits, tonight_sky
@@ -96,8 +96,8 @@ def _what_follows(conn: sqlite3.Connection, keys: KeysView[str]) -> None:
     """In the writing transaction: what the written keys judged or named, rewritten."""
     if config.MOON_KEYS & keys:
         _moon_rule_changed(conn)
-    if config.SEASON_KEYS & keys:
-        project_seasons.refresh(conn, home_tonight(conn))
+    if config.AHEAD_KEYS & keys:
+        project_ahead.follow(conn, home_tonight(conn))
     if config.LANGUAGE in keys:
         body_names.follow_language(conn)  # the Moon's object becomes "Moon"
         object_candidates.write(conn)  # and the first answer on its card

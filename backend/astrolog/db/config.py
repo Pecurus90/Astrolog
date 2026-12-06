@@ -82,6 +82,14 @@ KEYS: dict[str, Key] = {
         "banda stretta: buio astronomico o crepuscolo nautico, come Target Scheduler; la banda"
         " larga resta al buio astronomico",
     ),
+    # The Moon per object (planner.md, "Luna per oggetto"): distance at full Moon, half of it
+    # so many days away from full. [C Target Scheduler GetMoonAvoidanceLorentzianSeparation]
+    "moon_broad_deg": Key(int, 120, "ACP e Telescopius"),  # [U ACP, Telescopius]
+    "moon_broad_days": Key(int, 10, "nessuna convenzione: scegli tu"),  # [P docs/domini/planner.md]
+    "moon_oiii_deg": Key(int, 90, "Telescopius"),  # [U Telescopius]
+    "moon_oiii_days": Key(int, 10, "nessuna convenzione: scegli tu"),  # [P docs/domini/planner.md]
+    "moon_narrow_deg": Key(int, 60, "Target Scheduler"),  # [C Target Scheduler]
+    "moon_narrow_days": Key(int, 7, "Target Scheduler"),  # [C Target Scheduler]
     "orbits_auto": Key(
         int,
         0,
@@ -113,6 +121,12 @@ class Preferences:
     planner_season_pct: int
     planner_month_min: int
     planner_twilight: str
+    moon_broad_deg: int
+    moon_broad_days: int
+    moon_oiii_deg: int
+    moon_oiii_days: int
+    moon_narrow_deg: int
+    moon_narrow_days: int
     orbits_auto: int
     theme_mode: str
     theme_accent: str
@@ -149,10 +163,21 @@ RANGES = {
     "planner_min_min": (15, 720),
     "planner_season_pct": (10, 100),
     "planner_month_min": (0, 720),
+    "moon_broad_deg": (0, 180),
+    "moon_broad_days": (1, 15),
+    "moon_oiii_deg": (0, 180),
+    "moon_oiii_days": (1, 15),
+    "moon_narrow_deg": (0, 180),
+    "moon_narrow_days": (1, 15),
 }
 # What a project's good months are computed from (`spine/project_seasons.py`).
 SEASON_KEYS = frozenset({
     "planner_alt_deg", "planner_season_pct", "planner_month_min", "planner_twilight",
+})  # fmt: skip
+# What its group and next night are computed from, besides its months (`spine/project_ahead.py`).
+AHEAD_KEYS = SEASON_KEYS | frozenset({
+    "planner_min_min", "moon_above_deg", "moon_broad_deg", "moon_broad_days", "moon_oiii_deg",
+    "moon_oiii_days", "moon_narrow_deg", "moon_narrow_days",
 })  # fmt: skip
 # The Moon's rule, read together: a change rewrites what it judged (`moon_rule`).
 MOON_KEYS = frozenset({"moon_good_pct", "moon_limit_pct", "moon_above_deg"})
@@ -161,6 +186,11 @@ MOON_KEYS = frozenset({"moon_good_pct", "moon_limit_pct", "moon_above_deg"})
 def moon_rule_holds(prefs: Preferences) -> bool:
     """Marginal never under good, or a night would be marginal and good at once."""
     return prefs.moon_limit_pct >= prefs.moon_good_pct
+
+
+def moon_avoidance(prefs: Preferences, band: str) -> tuple[int, int]:
+    """(distance at full Moon, days to its half) for `vocab.filters.MoonBand`."""
+    return getattr(prefs, f"moon_{band}_deg"), getattr(prefs, f"moon_{band}_days")
 
 
 def moon_rule(prefs: Preferences) -> MoonRule:

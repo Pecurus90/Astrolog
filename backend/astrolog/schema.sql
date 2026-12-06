@@ -1803,6 +1803,25 @@ CREATE TABLE project_seasons (
   PRIMARY KEY (project_id, month)
 ) STRICT, WITHOUT ROWID;
 
+-- DERIVATO. Il gruppo di un progetto e la sua prossima notte (planner.md, "La pagina Progetti";
+-- `spine/project_ahead.py`): scritti una volta al giorno o a un gesto, la pagina li legge.
+CREATE TABLE project_ahead (
+  project_id     INTEGER PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
+  basis          TEXT NOT NULL,   -- data, sito, mesi, soglie, ultima notte: un altro la riscrive
+  grp            TEXT NOT NULL CHECK (grp IN ('running', 'waiting', 'stalled', 'finished')),
+  back_month     INTEGER CHECK (back_month BETWEEN 1 AND 12),  -- in attesa: «torna buono a»
+  stalled_since  TEXT,            -- fermo: l'ultima notte contata, o la creazione
+  stalled_first  TEXT,            -- la corsa passata vuota, primo e ultimo mese: YYYY-MM
+  stalled_last   TEXT,
+  -- in corso: la prima notte da stanotte entro un anno; NULL senza sito o senza una notte
+  next_night     TEXT,
+  next_visible_s INTEGER CHECK (next_visible_s > 0),
+  CHECK ((next_night IS NULL) = (next_visible_s IS NULL)),
+  CHECK ((stalled_since IS NULL) = (grp <> 'stalled')),
+  CHECK ((stalled_first IS NULL) = (grp <> 'stalled')),
+  CHECK (back_month IS NULL OR grp = 'waiting')
+) STRICT;
+
 -- RILEVATO. Raffiche del setup (ADR 0039, misure.md, `pipeline/setup_gusts.py`): riga se il conto
 -- regge. Il meteo non la legge ancora: 25 km/h fino al passo delle regole del meteo.
 CREATE TABLE pipeline_setup_gusts (

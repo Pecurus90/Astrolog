@@ -12,7 +12,7 @@ from ..db.replace_table import replace_rows
 from ..ephemeris import moon, planets, sun
 from ..levels import Verdict, moon_level
 from ..site_of import Site, home_site, home_tonight
-from ..spine import project_seasons
+from ..spine import project_ahead
 from .models_tonight import (
     ChartOut,
     Compass,
@@ -231,10 +231,10 @@ def follows(conn: sqlite3.Connection) -> None:
         step(conn, home_site(conn))
     except Exception:
         log.exception("stanotte: il cielo non si e' riscritto dopo i siti")
-    try:  # the good months are the home site's too
-        project_seasons.refresh(conn, home_tonight(conn))
+    try:  # good months and next nights are the home site's too
+        project_ahead.follow(conn, home_tonight(conn))
     except Exception:
-        log.exception("progetti: i mesi buoni non riscritti dopo i siti")
+        log.exception("progetti: mesi buoni e prossime notti non riscritti dopo i siti")
 
 
 def rebuild(conn: sqlite3.Connection, site: Site | None, now: str | None = None) -> None:

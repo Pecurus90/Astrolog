@@ -83,6 +83,30 @@ def passband_from_bands(bands: Iterable[str]) -> Passband:
     return Passband.TRI_NB if len(chosen) == 3 else Passband.MULTI_NB
 
 
+# Narrowband for the sky (planner.md, "Crepuscolo ammesso", "Luna per oggetto"): a name of its
+# own, not `SCREW_ON`, which answers another question.
+NARROWBAND = frozenset({
+    Passband.HA, Passband.OIII, Passband.SII, Passband.HB, Passband.DUO_HAOIII,
+    Passband.DUO_SIIOIII, Passband.TRI_NB, Passband.MULTI_NB,
+})  # fmt: skip
+
+
+class MoonBand(StrEnum):
+    """The three rows of "Luna per oggetto", strictest first."""
+
+    BROAD = "broad"
+    OIII = "oiii"
+    NARROW = "narrow"
+
+
+def moon_band(passband: str | None) -> MoonBand:
+    """OIII alone has its own row; any other narrow filter, dual band too, is "Ha, SII, dual
+    band"; the rest, unknown included, is broadband."""
+    if passband == Passband.OIII:
+        return MoonBand.OIII
+    return MoonBand.NARROW if passband in NARROWBAND else MoonBand.BROAD
+
+
 def band_passbands() -> dict[str, Passband]:
     """`passband_from_bands` for every set of bands, keyed by the bands sorted and joined with
     "+": a form colours a filter not saved yet with no rule of its own."""
