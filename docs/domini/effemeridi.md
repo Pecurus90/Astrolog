@@ -252,8 +252,8 @@ Luna, una chiamata per la notte intera. `target_night` dice:
 - il **punto piu' alto** (`highest`) dentro il cielo accettato: a dicembre Vega culmina a
   mezzogiorno, e nel buio e' piu' alta al suo inizio; senza buio non c'e';
 - le **ore visibili** (`visible`, `visible_s`): dentro il cielo accettato e sopra il piu' alto fra
-  altezza minima e orizzonte in quella direzione (`planner.md`); dove l'orizzonte non e' misurato
-  conta solo il minimo.
+  altezza minima e orizzonte in quella direzione (`planner.md`); l'orizzonte importato copre i
+  360 gradi, come in N.I.N.A.; senza orizzonte conta solo il minimo.
 
 Contro l'USNO (API `celnav` 4.0.1, quattro stelle di Hipparcos 2007 da Washington): altezza
 entro 9" (soglia 20", il moto proprio di 27 anni), culminazione entro 0,5 s dall'angolo orario

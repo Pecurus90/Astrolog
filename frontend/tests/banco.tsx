@@ -243,6 +243,7 @@ export const SITO_DI_CASA: components["schemas"]["SiteOut"] = {
   is_default: true,
   nights: 0,
   unknown: [],
+  horizon: null,
 }
 
 /** Il cielo di stanotte **senza sito**: lo stato quieto del piede della barra, che vive nello

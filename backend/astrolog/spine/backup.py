@@ -31,7 +31,7 @@ _INSTRUMENT = ("kind", *gear.INSTRUMENT_FIELDS)
 _SITE = (
     "name", "latitude", "longitude", "coords_source", "elevation_m", "elevation_source",
     "sky_sqm", "sky_source",
-    "sky_nights", "horizon_json", "is_default",
+    "sky_nights", "horizon_json", "horizon_file", "horizon_read", "horizon_at", "is_default",
 )  # fmt: skip
 # "Keep Bortle b0" travels with its site: the class not wanted, or nothing
 _SITES = (

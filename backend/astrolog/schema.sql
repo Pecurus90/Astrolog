@@ -40,8 +40,8 @@ CREATE TABLE config (
 -- a una classe. `sky_source` e `elevation_source` dicono COME lo si sa, perche' una misura
 -- vale piu' di una stima -- e perche' spostando il sito si rifa' solo cio' che dalle
 -- coordinate veniva: cio' che l'utente ha scritto resta sua parola.
--- L'orizzonte e' una lista di punti (azimut, altezza) in JSON, qualunque sia la strada con
--- cui e' entrato (.hrz, disegnato, libero = NULL).
+-- L'orizzonte e' il file .hrz letto come N.I.N.A. (ephemeris/horizon.py) all'import: in JSON
+-- i punti coi bordi chiusi e il profilo a ogni grado che la pagina disegna; NULL = nessuno.
 CREATE TABLE sites (
   id           INTEGER PRIMARY KEY,
   name         TEXT NOT NULL,
@@ -59,10 +59,16 @@ CREATE TABLE sites (
   -- frames: il Bortle misurato sui frame, adottato con «Usa» (pipeline/site_sky.py)
   sky_source   TEXT CHECK (sky_source IN ('measured', 'service', 'scale', 'frames')),
   sky_nights   INTEGER CHECK (sky_nights > 0),  -- notti di quella misura, al momento di «Usa»
-  horizon_json TEXT,
+  horizon_json TEXT CHECK (json_valid(horizon_json)),  -- {"points": [[az, alt]], "profile": [...]}
+  horizon_file TEXT,                    -- il nome del file importato, come la pagina lo mostra
+  horizon_read INTEGER CHECK (horizon_read >= 2),  -- coppie lette, prima dei bordi
+  horizon_at   TEXT,                    -- quando e' stato importato, ISO col fuso
   is_default   INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
   created_at   TEXT NOT NULL,
   CHECK ((elevation_m IS NULL) = (elevation_source IS NULL)),
+  CHECK ((horizon_json IS NULL) = (horizon_file IS NULL)
+     AND (horizon_json IS NULL) = (horizon_read IS NULL)
+     AND (horizon_json IS NULL) = (horizon_at IS NULL)),
   CHECK ((sky_sqm IS NULL) = (sky_source IS NULL)),  -- un numero senza la sua provenienza
                                                      -- non si sa quanto valga
   CHECK ((sky_source IS 'frames') = (sky_nights IS NOT NULL))

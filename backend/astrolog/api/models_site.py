@@ -81,6 +81,24 @@ class SiteOut(BaseModel):
         description="How many nights hold it: whoever deletes it knows before trying."
     )
     unknown: list[Unknown] = Field(description="The empty fields, with their reason.")
+    horizon: "SiteHorizon | None" = Field(
+        description="The imported N.I.N.A. horizon file; None: only the minimum altitude counts."
+    )
+
+
+class SiteHorizon(BaseModel):
+    """Read once at import, as N.I.N.A. reads it (planner.md, "L'orizzonte del sito")."""
+
+    file: str = Field(description="The file's name as imported.")
+    points: int = Field(description="Azimuth-altitude pairs read from the file, at least 2.")
+    imported_at: str = Field(description="ISO with the zone.")
+    imported_day: RelativeDay | None = Field(
+        description="Today or yesterday by the site's clock; None for older days or no zone."
+    )
+    profile_deg: list[float] = Field(
+        description="The horizon's altitude at each whole degree of azimuth, from north (0)"
+        " through east (90): 360 values, in degrees."
+    )
 
 
 class SiteList(Page[SiteOut]):

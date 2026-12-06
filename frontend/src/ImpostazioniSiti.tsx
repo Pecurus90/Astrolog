@@ -12,6 +12,7 @@ import type { components } from "./api/schema"
 import { useSiti } from "./api/siti"
 import { CieloDelSito } from "./ImpostazioniSitiCielo"
 import { NuovoSito } from "./ImpostazioniSitiNuovo"
+import { OrizzonteA360 } from "./ImpostazioniSitiOrizzonte"
 import { IlSito } from "./ImpostazioniSitiSito"
 import { SalvataggioFallito } from "./ImpostazioniGenerale"
 import { t } from "./i18n"
@@ -118,7 +119,7 @@ export function PilloleSiti() {
 
 /**
  * **Siti** (tavola Impostazioni v82, 43-105 and 245-305): the chosen site in two cards, Il sito
- * and Il cielo del sito, or the Nuovo sito card. The horizon card is out (lista fissa 14/11).
+ * Il cielo del sito and L'orizzonte a 360 gradi, or the Nuovo sito card.
  */
 export function Siti() {
   const formato = useFormato()
@@ -166,6 +167,7 @@ export function Siti() {
       <>
         <IlSito key={`sito-${scelto.id}`} formato={formato} sito={scelto} />
         <CieloDelSito key={`cielo-${scelto.id}`} formato={formato} sito={scelto} />
+        <OrizzonteA360 key={`orizzonte-${scelto.id}`} formato={formato} sito={scelto} />
       </>
     )
   }

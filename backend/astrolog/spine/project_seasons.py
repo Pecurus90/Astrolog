@@ -76,7 +76,7 @@ def _projects(conn: sqlite3.Connection, site: Site, year: int) -> list[_Project]
     for pid, target in centres(conn).items():
         sky = darkest(bands.get(pid), prefs)
         basis = json.dumps([
-            VERSION, year, site.latitude, site.longitude, site.timezone, target.ra_deg,
+            VERSION, year, site.place(), target.ra_deg,
             target.dec_deg, sky.value, prefs.planner_alt_deg, prefs.planner_month_min,
             prefs.planner_season_pct,
         ])  # fmt: skip
@@ -98,6 +98,7 @@ def _good(visible: Sequence[int], prefs: config.Preferences) -> list[bool]:
 def _months(site: Site, year: int, projects: Sequence[_Project], alt: int) -> dict[int, list[int]]:
     """The night is the expensive part, shared: twelve per site, not twelve per project."""
     seconds: dict[int, list[int]] = {p.id: [] for p in projects}
+    wall = site.horizon_at()
     for month in range(1, 13):
         start, hours = night_window(dt.date(year, month, MID_MONTH).isoformat(), site.timezone)
         night = Night(start, hours, site.latitude, site.longitude)
@@ -105,7 +106,7 @@ def _months(site: Site, year: int, projects: Sequence[_Project], alt: int) -> di
         spans = {sky: sun.sky_spans(bands, sky) for sky in {p.twilight for p in projects}}
         for p in projects:
             seen = target_night(
-                p.target, night, sky=spans[p.twilight], min_altitude_deg=alt, horizon=None
+                p.target, night, sky=spans[p.twilight], min_altitude_deg=alt, horizon=wall
             )
             seconds[p.id].append(seen.visible_s)
     return seconds

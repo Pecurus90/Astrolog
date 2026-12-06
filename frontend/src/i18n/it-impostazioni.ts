@@ -304,6 +304,41 @@ export const itImpostazioni = {
   "sites.delete.free": "Non ha notti: si elimina senza perdere niente.",
   "sites.delete.ask": "Eliminare {nome}? Non ha notti.",
   "sites.delete.yes": "Elimina",
+  // Impostazioni.dc.html, l'orizzonte (v82, 51-58 e 79-90)
+  "sites.horizon": "Orizzonte",
+  "sites.horizon.none": "Nessun orizzonte: conta solo l'altezza minima.",
+  "sites.horizon.unreadable": "Il file non si legge: servono almeno due righe azimut altezza.",
+  "sites.horizon.read": "{n} punti · importato il {giorno}", // glifo-ok: testo della tavola
+  "sites.horizon.read.today": "{n} punti · importato oggi", // glifo-ok: testo della tavola
+  "sites.horizon.read.yesterday": "{n} punti · importato ieri", // glifo-ok: testo della tavola
+  "sites.horizon.import": "Importa file",
+  "sites.horizon.replace": "Sostituisci",
+  "sites.horizon.remove": "Togli",
+  "sites.horizon.file": "File dell'orizzonte del sito",
+  "sites.horizon.what":
+    "File dell'orizzonte di N.I.N.A.: azimut e altezza in gradi, una coppia per riga.",
+  "sites.horizon.card": "L'orizzonte a 360°", // glifo-ok: testo della tavola
+  "sites.horizon.card.sub": "visto dall'alto · N in alto, E a destra", // glifo-ok: testo della tavola
+  "sites.horizon.reading": "{direzione} {az}°: ostacolo fino a {h}°", // glifo-ok: testo della tavola
+  "sites.horizon.reading.floor": "{direzione} {az}°: ostacolo fino a {h}° · conta l'altezza minima", // glifo-ok: testo della tavola
+  "sites.horizon.dir.0": "Nord",
+  "sites.horizon.dir.1": "Nord-est",
+  "sites.horizon.dir.2": "Est",
+  "sites.horizon.dir.3": "Sud-est",
+  "sites.horizon.dir.4": "Sud",
+  "sites.horizon.dir.5": "Sud-ovest",
+  "sites.horizon.dir.6": "Ovest",
+  "sites.horizon.dir.7": "Nord-ovest",
+  "sites.horizon.n": "N",
+  "sites.horizon.e": "E",
+  "sites.horizon.s": "S",
+  "sites.horizon.w": "O",
+  "sites.horizon.legend.shape": "sagoma degli ostacoli",
+  "sites.horizon.legend.floor": "altezza minima, deep sky: {n}° · dal Planner", // glifo-ok: testo della tavola
+  "sites.horizon.legend.over": "tratto spesso = la sagoma supera la linea: conta la sagoma",
+  "sites.horizon.hint": "Passa sul disegno, o usa le frecce, per leggere ogni direzione.",
+  "sites.horizon.hint.phone": "Tocca il disegno per leggere ogni direzione.",
+  "sites.horizon.aria": "Orizzonte del sito a 360°. Frecce: un grado. Maiusc e frecce: 15°.", // glifo-ok: testo della tavola
   "sites.sky.card": "Il cielo del sito",
   "sites.sky.sub": "quattro vie, una alla volta",
   "sites.sky.now": "Ora",
@@ -386,7 +421,7 @@ export const itImpostazioni = {
   "sites.new.elevation.hand": "scritta a mano \u00b7 il modello del terreno dice {n} m",
   "sites.new.preview.failed": "Fuso e altitudine non letti: AstroLog non risponde, riprova.",
   "sites.new.save": "Salva sito",
-  "sites.new.after": "Il cielo si sceglie dopo, nel sito.",
+  "sites.new.after": "Il cielo e l'orizzonte si scelgono dopo, nel sito.",
   "settings.site.title": "Siti di osservazione",
   "settings.site.what":
     "Il sito predefinito \u00e8 usato per le notti, Stanotte e il Meteo.",

@@ -8,14 +8,17 @@ from datetime import UTC, datetime
 from typing import Any, NoReturn
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 
 from .. import place
-from ..clock import now_iso
+from ..clock import now_iso, relative_day
 from ..db import config
+from ..db.connect import connect
 from ..db.inserted import inserted_id
 from ..db.transaction import transaction
+from ..ephemeris.horizon import HorizonError
 from ..site_of import home_site
-from ..spine import counts, declarations, site_requeue
+from ..spine import counts, declarations, site_horizon, site_requeue
 from ..units import SQM_MAX, SQM_MIN, bortle_of
 from ..weather import view
 from . import tonight_sky
@@ -28,6 +31,7 @@ from .models_site import (
     SiteCreate,
     SiteDeleted,
     SiteEdit,
+    SiteHorizon,
     SiteList,
     SiteOut,
     SiteSkyMeasured,
@@ -41,6 +45,8 @@ router = APIRouter(prefix="/api/v1", tags=["sites"])
 _SELECT = f"""
 SELECT s.id, s.name, s.latitude, s.longitude, s.coords_source, s.elevation_m, s.timezone,
        s.sky_sqm, s.elevation_source, s.sky_source, s.sky_nights, s.is_default,
+       s.horizon_json ->> '$.profile' AS h_profile, s.horizon_file AS h_file,
+       s.horizon_read AS h_read, s.horizon_at AS h_at,
        (SELECT COUNT(*) FROM nights n WHERE n.site_id = s.id AND {counts.SHOWN_NIGHT}) AS nights,
        m.nights AS m_nights, m.months AS m_months, m.sqm AS m_sqm, m.first_night AS m_first,
        m.last_night AS m_last, m.marks_json AS m_marks, d.bortle AS dismissed,
@@ -68,11 +74,25 @@ def _measured(data: dict[str, Any]) -> SiteSkyMeasured:
     )  # fmt: skip
 
 
+def _horizon(data: dict[str, Any]) -> SiteHorizon | None:
+    profile, file, read, at = (data.pop(k) for k in ("h_profile", "h_file", "h_read", "h_at"))
+    if profile is None:
+        return None
+    return SiteHorizon(
+        file=file,
+        points=read,
+        imported_at=at,
+        imported_day=relative_day(at, data["timezone"]),
+        profile_deg=json.loads(profile),
+    )
+
+
 def _out(row: sqlite3.Row) -> SiteOut:
     """Bortle is derived here from the brightness and never stored: a convention, not a datum."""
     data = dict(row)
     data["is_default"] = bool(data["is_default"])
     data["measured"] = _measured(data)
+    data["horizon"] = _horizon(data)
     blanks: tuple[tuple[Unknown, object], ...] = (
         ("site_no_timezone", data["timezone"]),
         ("site_no_elevation", data["elevation_m"]),
@@ -409,4 +429,57 @@ def dismiss_measured_sky(site_id: int, conn: sqlite3.Connection = Depends(get_db
             "INSERT OR REPLACE INTO site_sky_dismissed (site_id, bortle) VALUES (?, ?)",
             (site_id, bortle_of(row["m_sqm"])),
         )
+    return _out(_row(conn, site_id))
+
+
+_HORIZON = "/sites/{site_id}/horizon"
+_FILE_NAME = Query(min_length=1, max_length=120)  # [T] as a project name (models_projects)
+_TEXT_BODY = {
+    "requestBody": {
+        "required": True,
+        "content": {"text/plain": {"schema": {"type": "string", "format": "binary"}}},
+    }
+}
+
+
+@router.put(_HORIZON, response_model=SiteOut, openapi_extra=_TEXT_BODY)
+async def put_horizon(site_id: int, request: Request, name: str = _FILE_NAME) -> SiteOut:
+    """Imports or replaces the site's horizon: the body is the N.I.N.A. horizon file itself
+    (`.hrz`, UTF-8 or UTF-16 with its mark), `name` its file name. The projects' hours, good
+    months and next nights follow at once. Returns the site as it now is.
+
+    413 `too_large` past 256 KiB; 422 `horizon_unreadable` with fewer than two azimuth-altitude
+    pairs; 404 `site_not_found`."""
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw += chunk
+        if len(raw) > site_horizon.MAX_BYTES:
+            raise HTTPException(status_code=413, detail={"code": "too_large"})
+    db_path = request.app.state.db_path
+    return await run_in_threadpool(_put_horizon, db_path, site_id, name, bytes(raw))
+
+
+def _put_horizon(db_path: str, site_id: int, name: str, raw: bytes) -> SiteOut:
+    """Its own connection, off the event loop, like every streamed body."""
+    conn = connect(db_path)
+    try:
+        with transaction(conn):
+            row = _row(conn, site_id)
+            try:
+                site_horizon.put(conn, row["id"], name, raw)
+            except HorizonError as err:
+                raise HTTPException(status_code=422, detail={"code": "horizon_unreadable"}) from err
+        return _out(_row(conn, site_id))
+    finally:
+        conn.close()
+
+
+@router.delete(_HORIZON, response_model=SiteOut)
+def delete_horizon(site_id: int, conn: sqlite3.Connection = Depends(get_db)) -> SiteOut:
+    """Takes the horizon away: only the minimum altitude counts again. Returns the site as it
+    now is.
+
+    404 `site_not_found`."""
+    with transaction(conn):
+        site_horizon.remove(conn, _row(conn, site_id)["id"])
     return _out(_row(conn, site_id))

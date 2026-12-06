@@ -296,6 +296,40 @@ export const enImpostazioni = {
   "sites.delete.free": "It has no nights: it can be deleted without losing anything.",
   "sites.delete.ask": "Delete {nome}? It has no nights.",
   "sites.delete.yes": "Delete",
+  "sites.horizon": "Horizon",
+  "sites.horizon.none": "No horizon: only the minimum altitude counts.",
+  "sites.horizon.unreadable": "The file cannot be read: it needs at least two azimuth altitude lines.",
+  "sites.horizon.read": "{n} points · imported on {giorno}", // glifo-ok: testo della tavola
+  "sites.horizon.read.today": "{n} points · imported today", // glifo-ok: testo della tavola
+  "sites.horizon.read.yesterday": "{n} points · imported yesterday", // glifo-ok: testo della tavola
+  "sites.horizon.import": "Import file",
+  "sites.horizon.replace": "Replace",
+  "sites.horizon.remove": "Remove",
+  "sites.horizon.file": "Site horizon file",
+  "sites.horizon.what":
+    "N.I.N.A. horizon file: azimuth and altitude in degrees, one pair per line.",
+  "sites.horizon.card": "The 360° horizon", // glifo-ok: testo della tavola
+  "sites.horizon.card.sub": "seen from above · N at the top, E on the right", // glifo-ok: testo della tavola
+  "sites.horizon.reading": "{direzione} {az}°: obstacle up to {h}°", // glifo-ok: testo della tavola
+  "sites.horizon.reading.floor": "{direzione} {az}°: obstacle up to {h}° · the minimum altitude counts", // glifo-ok: testo della tavola
+  "sites.horizon.dir.0": "North",
+  "sites.horizon.dir.1": "North-east",
+  "sites.horizon.dir.2": "East",
+  "sites.horizon.dir.3": "South-east",
+  "sites.horizon.dir.4": "South",
+  "sites.horizon.dir.5": "South-west",
+  "sites.horizon.dir.6": "West",
+  "sites.horizon.dir.7": "North-west",
+  "sites.horizon.n": "N",
+  "sites.horizon.e": "E",
+  "sites.horizon.s": "S",
+  "sites.horizon.w": "W",
+  "sites.horizon.legend.shape": "obstacle outline",
+  "sites.horizon.legend.floor": "minimum altitude, deep sky: {n}° · from the Planner", // glifo-ok: testo della tavola
+  "sites.horizon.legend.over": "thick stroke = the outline exceeds the line: the outline counts",
+  "sites.horizon.hint": "Hover over the drawing, or use the arrow keys, to read each direction.",
+  "sites.horizon.hint.phone": "Tap the drawing to read each direction.",
+  "sites.horizon.aria": "Site horizon, 360°. Arrows: one degree. Shift and arrows: 15°.", // glifo-ok: testo della tavola
   "sites.sky.card": "The site's sky",
   "sites.sky.sub": "four ways, one at a time",
   "sites.sky.now": "Now",
@@ -378,7 +412,7 @@ export const enImpostazioni = {
   "sites.new.elevation.hand": "entered by hand \u00b7 the terrain model says {n} m",
   "sites.new.preview.failed": "Time zone and elevation not read: AstroLog is not responding, try again.",
   "sites.new.save": "Save site",
-  "sites.new.after": "The sky is chosen afterwards, in the site.",
+  "sites.new.after": "The sky and the horizon are chosen afterwards, in the site.",
   "settings.site.title": "Observing sites",
   "settings.site.what":
     "The default site is used for nights, Tonight and Weather.",

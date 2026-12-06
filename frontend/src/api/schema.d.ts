@@ -1949,6 +1949,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sites/{site_id}/horizon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Horizon
+         * @description Imports or replaces the site's horizon: the body is the N.I.N.A. horizon file itself
+         *     (`.hrz`, UTF-8 or UTF-16 with its mark), `name` its file name. The projects' hours, good
+         *     months and next nights follow at once. Returns the site as it now is.
+         *
+         *     413 `too_large` past 256 KiB; 422 `horizon_unreadable` with fewer than two azimuth-altitude
+         *     pairs; 404 `site_not_found`.
+         */
+        put: operations["put_horizon"];
+        post?: never;
+        /**
+         * Delete Horizon
+         * @description Takes the horizon away: only the minimum altitude counts again. Returns the site as it
+         *     now is.
+         *
+         *     404 `site_not_found`.
+         */
+        delete: operations["delete_horizon"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings": {
         parameters: {
             query?: never;
@@ -7625,6 +7657,37 @@ export interface components {
             /** Bortle */
             bortle?: number | null;
         };
+        /**
+         * SiteHorizon
+         * @description Read once at import, as N.I.N.A. reads it (planner.md, "L'orizzonte del sito").
+         */
+        SiteHorizon: {
+            /**
+             * File
+             * @description The file's name as imported.
+             */
+            file: string;
+            /**
+             * Points
+             * @description Azimuth-altitude pairs read from the file, at least 2.
+             */
+            points: number;
+            /**
+             * Imported At
+             * @description ISO with the zone.
+             */
+            imported_at: string;
+            /**
+             * Imported Day
+             * @description Today or yesterday by the site's clock; None for older days or no zone.
+             */
+            imported_day: ("today" | "yesterday") | null;
+            /**
+             * Profile Deg
+             * @description The horizon's altitude at each whole degree of azimuth, from north (0) through east (90): 360 values, in degrees.
+             */
+            profile_deg: number[];
+        };
         /** SiteList */
         SiteList: {
             /** Items */
@@ -7697,6 +7760,8 @@ export interface components {
              * @description The empty fields, with their reason.
              */
             unknown: ("site_no_timezone" | "site_no_elevation" | "site_no_sky")[];
+            /** @description The imported N.I.N.A. horizon file; None: only the minimum altitude counts. */
+            horizon: components["schemas"]["SiteHorizon"] | null;
         };
         /**
          * SiteSkyMeasured
@@ -12030,6 +12095,74 @@ export interface operations {
         };
     };
     dismiss_measured_sky: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_horizon: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "text/plain": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_horizon: {
         parameters: {
             query?: never;
             header?: never;

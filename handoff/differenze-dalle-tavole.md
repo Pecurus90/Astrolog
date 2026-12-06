@@ -120,9 +120,6 @@ Tavola v82 `Impostazioni.dc.html` (desktop 14-41, telefono 216-243, logica 441-4
 ## Impostazioni -- Siti (passo 33, Impostazioni commit C, 15/11)
 
 Tavola v82 `Impostazioni.dc.html` (desktop 20 e 43-105, telefono 245-305, logica 475-545). Fuori:
-- **L'orizzonte**: la riga della carta *Il sito* e la carta *L'orizzonte a 360°*. Perche': lista
-  fissa del 14/11, arriva col Planner che lo legge. Per lo stesso motivo *Nuovo sito* dice «Il
-  cielo si sceglie dopo, nel sito.» invece di «Il cielo e l'orizzonte si scelgono dopo».
 - **«dalle coordinate nei frame»** (Passo Coe in `SITI0`). App: «dalla ricerca per nome» o
   «scritte a mano». Perche': nessun sito nasce dalle coordinate dei frame (`sito.md`).
 
@@ -1102,3 +1099,25 @@ quattro soglie, Luna per oggetto e il crepuscolo; partenze, misure e scelte dal 
 - **Mosaici e corpi mobili.** Tavola: non li distingue. App: fuori dalla domanda (un campo solo
   dividerebbe i pannelli; un corpo mobile non ha un progetto fisso).
 - **Gesto nell'Archivio.** Tavola: non c'e'. App: niente, chiesto a Design (per-design.md, 6/12).
+
+## Impostazioni -- L'orizzonte del sito (passo 44.2, tavola v82, 6/12)
+
+Tavola `Impostazioni.dc.html` (riga di *Il sito* 51-58 e 254-261, carta 79-90 e 282-288, logica
+476-488 e 680-705).
+- **Come si legge il file.** Tavola (`dati.js`, `leggiOrizzonte`): chiude il giro fra l'ultimo e
+  il primo punto, la virgola separa, ogni numero passa. App: come N.I.N.A. (`CustomHorizon.cs`):
+  senza 0 e 360 il punto piu' vicino a un bordo li chiude tutti e due; righe con NaN, azimut
+  fuori da 0-360 o altezza fuori da ±90 saltate. Perche': principio 1, il programma che l'utente
+  usa decide il formato.
+- **«importato il 19 ottobre 2026».** App: il giorno breve dell'app («19 ott 2026»), e anche
+  «importato ieri» oltre a «oggi».
+- **File troppo grande** (oltre 256 KiB): tavola non lo prevede; app: lo stesso avviso del file che
+  non si legge.
+- **File che non si legge con un orizzonte gia' importato** (Sostituisci, poi un file rotto).
+  Tavola: l'orizzonte sparisce, «Importa file» e «Nessun orizzonte…» nella carta. App: resta
+  quello di prima e conta per i progetti, quindi la riga ne tiene nome e punti accanto all'avviso,
+  con Sostituisci e Togli, e la carta ne disegna la sagoma. Perche': un import fallito non toglie
+  cio' che c'era.
+- **«Profilo d'esempio: dati simulati.»** fuori: il profilo e' quello del file.
+- **Senza altezza minima letta** (Impostazioni non ancora arrivate): niente cerchio tratteggiato
+  ne' tratto spesso finche' non arriva.

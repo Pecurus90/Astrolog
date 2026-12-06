@@ -82,7 +82,7 @@ def refresh(conn: sqlite3.Connection, tonight: dt.date) -> int:
     ids = running(conn)
     centres = project_seasons.centres(conn)
     bands = project_seasons.goal_bands(conn)
-    place = None if site is None else (site.latitude, site.longitude, site.timezone)
+    place = None if site is None else site.place()
     hours = _hours(conn, site.id, day) if site else []
     light = [(h["at"], h.get("transparency")) for h in hours]
     keys = [getattr(prefs, k) for k in sorted(config.AHEAD_KEYS)]

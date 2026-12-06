@@ -202,6 +202,16 @@ Un sito che tiene delle notti **non si rimuove**: l'app te lo dice, e ti dice qu
 Aggiungerne uno lo cerchi per nome, oppure ne scrivi le coordinate a mano -- e la strada a mano e'
 sempre aperta, perche' dove si osserva la rete spesso non c'e'.
 
+**L'orizzonte del sito** -- alberi, case, montagne -- si importa dal file che usa N.I.N.A.: un
+testo con una coppia *azimut altezza* in gradi per riga (*Importa file*, poi *Sostituisci* o
+*Togli*). L'app lo legge come lo legge N.I.N.A.: dove il file non arriva a nord, chiude il giro
+col punto piu' vicino, e fra due punti traccia una retta. Se il file non ha almeno due righe
+buone te lo dice e tiene quello di prima. Sotto, **L'orizzonte a 360°** lo disegna visto
+dall'alto, nord in alto, con l'altezza minima del Planner tratteggiata: passando sul disegno, o
+con le frecce, leggi quanto e' alto l'ostacolo in ogni direzione. Dove l'ostacolo e' piu' alto del
+minimo conta lui: le ore visibili e i mesi buoni dei tuoi progetti si rifanno subito. Senza
+orizzonte conta solo l'altezza minima.
+
 Poi **Meteo**: su quale pagina si apre il Meteo -- oggi il deep sky; il Sole arriva insieme al
 Sistema solare -- e da dove vengono i dati: Open-Meteo per il meteo, Meteoblue per il seeing. La
 chiave di Meteoblue sta in *Servizi*, e *Apri Servizi* ti ci porta.

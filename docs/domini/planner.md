@@ -306,9 +306,9 @@ di partenza e la fonte accanto; dove il Planner la usa, una riga dice «da Impos
 
 ### L'orizzonte del sito (Marco, 19/10/2026)
 
-Si importa in Impostazioni, uno per sito (`sites.horizon_json`). Formato di N.I.N.A.: testo,
-coppie azimut altezza, riga `#` d'intestazione, almeno due coppie, i vuoti interpolati. Disegno a
-360° (N in alto, E a destra) con la sagoma e l'altezza minima tratteggiata. Caricato, vale ovunque
+Si importa in Impostazioni, uno per sito (`sites.horizon_*`), e si legge come N.I.N.A. [C N.I.N.A.
+`CustomHorizon.cs`]: regole, righe saltate (NaN, esponente, fuori da 0-360 o ±90) e codifiche in
+`ephemeris/horizon.py` e `spine/site_horizon.py`, coi test. Disegno a 360° (N in alto, E a destra) con la sagoma e l'altezza minima tratteggiata. Caricato, vale ovunque
 conta l'altezza: ore visibili, momento migliore, mese buono, carta, Sistema solare, Eventi, Piano
 della notte; il minimo per direzione e' il piu' alto fra orizzonte e altezza minima. Meteo no: la
 Luna dietro un albero illumina lo stesso. Proposte: «Nessun orizzonte: conta solo l'altezza

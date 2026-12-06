@@ -42,6 +42,7 @@ class Nights:
         self.site = site
         self.floor = config.moon_rule(prefs).floor_deg
         self.min_alt = prefs.planner_alt_deg
+        self.horizon = site.horizon_at()
         self.cache: dict[str, tuple[Night, list[sun.SkyBand], moon.MoonNight, float]] = {}
 
     def of(self, day: str) -> tuple[Night, list[sun.SkyBand], moon.MoonNight, float]:
@@ -71,7 +72,9 @@ class Nights:
         sky = sun.sky_spans(bands, ask.sky)
         if self.moon_apart_deg(ask.target, day) < ask.apart_deg(age):
             sky = moon.dark_spans(track, sky, self.floor).moonless
-        return target_night(ask.target, night, sky=sky, min_altitude_deg=self.min_alt, horizon=None)
+        return target_night(
+            ask.target, night, sky=sky, min_altitude_deg=self.min_alt, horizon=self.horizon
+        )
 
     def sun_down(self, day: str) -> list[Span]:
         """The Sun under the horizon: civil twilight and darker."""

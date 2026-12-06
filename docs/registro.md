@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 474; senza fonte: 0.
-Fonti: C norma: 233; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 124.
+Valori: 479; senza fonte: 0.
+Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 127.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -192,6 +192,7 @@ Fonti: C norma: 233; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | preview_point(longitude=) | `Query(ge=-180, le=180)` | C geographic longitude |
 | list_sites(limit=) | `Query(100, ge=1, le=1000)` | T |
 | create_site@router.post | `router.post("/sites", response_model=SiteOut, status_code=201)` | C RFC 9110 15.3.2: 201 Created |
+| _FILE_NAME | `Query(min_length=1, max_length=120)` | T |
 
 ### api/weather.py
 
@@ -265,6 +266,13 @@ Fonti: C norma: 233; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | SYNODIC_MONTH_DAYS | `29.530588861` | C Meeus, Astronomical Algorithms, 2nd ed., ch. 49 |
 | MAX_DECLINATION_DEG | `28.8` | C lunar standstill: declination up to 28.725 degrees, Wikipedia "Lunar standstill" |
 | CEILING_STEP_DEG | `15` | T |
+
+### ephemeris/horizon.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| MIN_POINTS | `2` | C N.I.N.A. CustomHorizon.cs, GroomHorizonData: fewer than two entries is not a horizon |
+| FULL_TURN | `360.0` | C N.I.N.A. CustomHorizon.cs, GroomHorizonData: the edges 0 and 360 |
 
 ### ephemeris/kepler.py
 
@@ -1059,6 +1067,13 @@ Fonti: C norma: 233; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | _ANY_YEAR | `2000` | T |
 | _WHOLE_ARGS | `4` | T |
 | _NAMED_ARGS | `5 * _WHOLE_ARGS` | T |
+
+### spine/site_horizon.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| MAX_BYTES | `256 * 1024` | T |
+| _ROUND | `2` | T |
 
 ### spine/year.py
 

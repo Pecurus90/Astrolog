@@ -2,14 +2,19 @@
 site's sky from the frames, below both pipelines (ADR 0030). Reads sites and declarations only."""
 
 import datetime as dt
+import hashlib
+import json
 import sqlite3
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import partial
 from typing import Self
 
 from .clock import night_date, now_iso
 from .db.declared import declared, declared_by_key
+from .ephemeris.horizon import Point, altitude_at
+from .ephemeris.target import Horizon
 from .place import by_distance, coordinates_key, distance_km
 
 # Below this the header's coordinates and the site's are the same place: two decimals already
@@ -20,7 +25,10 @@ SAME_PLACE_KM = 1.0
 COORDINATES = "coordinates"
 COORDINATES_SITE = "site"
 
-_SITE = "SELECT id, name, latitude, longitude, timezone, sky_sqm, elevation_m FROM sites"
+_SITE = (
+    "SELECT id, name, latitude, longitude, timezone, sky_sqm, elevation_m,"
+    " horizon_json ->> '$.points' AS horizon FROM sites"
+)
 
 
 class SiteMiss(StrEnum):
@@ -41,9 +49,12 @@ class Site:
     timezone: str | None
     sky_sqm: float | None
     elevation_m: float | None = None
+    # the imported .hrz, edges closed (`ephemeris.horizon`); None: only the minimum altitude counts
+    horizon: tuple[Point, ...] | None = None
 
     @classmethod
     def of(cls, row: sqlite3.Row) -> Self:
+        points = row["horizon"]
         return cls(
             row["id"],
             row["name"],
@@ -52,7 +63,17 @@ class Site:
             row["timezone"],
             row["sky_sqm"],
             row["elevation_m"],
+            None if points is None else tuple((az, alt) for az, alt in json.loads(points)),
         )
+
+    def horizon_at(self) -> Horizon | None:
+        points = self.horizon
+        return None if points is None else partial(altitude_at, points)
+
+    def place(self) -> tuple[object, ...]:
+        """What a night's sky here is computed from: a key for the rows written from it."""
+        drawn = None if self.horizon is None else hashlib.sha256(repr(self.horizon).encode())
+        return (self.latitude, self.longitude, self.timezone, drawn and drawn.hexdigest())
 
 
 def _site(row: sqlite3.Row | None) -> Site | None:

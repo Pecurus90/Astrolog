@@ -5,6 +5,7 @@ import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
 import { type Sito, useScriviSito, useSitoScelto } from "./ImpostazioniSiti"
+import { RigaOrizzonte } from "./ImpostazioniSitiOrizzonte"
 import { coordinate, numero, t } from "./i18n"
 
 /** "UTC+1", "UTC+5:30", "UTC-3": the offset the API gives, as the tavola writes it. */
@@ -140,6 +141,7 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
           <span className="al-imp__testo-8">{t("sites.default.what")}</span>
         </span>
       </div>
+      <RigaOrizzonte sito={sito} />
       <div className="al-imp__sito-fondo">
         {elimina ? (
           <div

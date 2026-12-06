@@ -177,6 +177,8 @@ MATTONI_CHE_PARLANO = {
     "frontend/src/componenti/Modulo.tsx",
     # the outcome of Apply in To confirm: board v82 draws it as its own block, not an Avviso
     "frontend/src/ConfermareGuscio.tsx",
+    # unreadable horizon file: board v82 (Impostazioni 55) draws its own al-imp__riga-7 alert row
+    "frontend/src/ImpostazioniSitiOrizzonte.tsx",
 }
 
 

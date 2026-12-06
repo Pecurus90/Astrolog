@@ -100,6 +100,36 @@ body {
   color: var(--inchiostro);
   border-radius: 28px;
 }
+/* The site's horizon at 360 degrees (Impostazioni.dc.html 680-705): the tavola's inline styles. */
+.app-orizzonte {
+  display: block;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: none;
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.app-orizzonte__sagoma {
+  fill-opacity: 0.42;
+}
+[data-modo="chiaro"] .app-orizzonte__sagoma {
+  fill-opacity: 0.32;
+}
+.app-orizzonte__segno-sagoma {
+  background: color-mix(in srgb, var(--tenue) 42%, transparent);
+  border-top: 0;
+}
+[data-modo="chiaro"] .app-orizzonte__segno-sagoma {
+  background: color-mix(in srgb, var(--tenue) 32%, transparent);
+}
+.app-orizzonte__segno-minimo {
+  background: transparent;
+  border-top: 2px dashed var(--testo);
+}
+.app-orizzonte__segno-sopra {
+  background: transparent;
+  border-top: 3.5px solid var(--testo);
+}
 /* The first run's steps still on the old sheet (until commit C) sit boxed inside the card. */
 .al-avvio__colonna-8 > .app-vecchio {
   padding: 20px;
