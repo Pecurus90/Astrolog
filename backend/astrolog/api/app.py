@@ -30,6 +30,7 @@ from ..pipeline.board import Board
 from ..site_of import Site, home_site, home_tonight
 from ..spine import (
     archive_criteria,
+    catalog_sky,
     moon_calendar,
     night_moons,
     object_candidates,
@@ -154,6 +155,15 @@ def _tonight_step(conn: sqlite3.Connection, site: Site | None) -> None:
         log.exception("progetti: mesi buoni e prossime notti non riscritti")
 
 
+def _catalog_step(conn: sqlite3.Connection) -> None:
+    """Seconds of work: in the round only, never at start nor inside a gesture."""
+    try:
+        if catalog_sky.follow(conn, home_tonight(conn)):
+            conn.commit()
+    except Exception:
+        log.exception("planner: il cielo del catalogo non riscritto")
+
+
 def _tonight_at_start(db_path: str | Path) -> None:
     conn = connect(db_path)
     try:
@@ -187,6 +197,7 @@ def _weather_round(db_path: str, cadence: forecast.Cadence) -> None:
         except Exception:
             log.exception("luna: il giro del calendario e' caduto")
         _tonight_step(conn, site)
+        _catalog_step(conn)
         try:
             if setups.step(conn):  # a setup changed reaches the written nights
                 conn.commit()

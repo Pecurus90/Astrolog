@@ -286,12 +286,22 @@ def separations_deg(
     """Moon to a J2000 point, from the site: the Moon's parallax is nearly a degree. Astrometric,
     so both sit in ICRS like the catalogue."""
     ra, dec, _ = cast(Any, bodies.astrometric("moon", instants, site).radec())
-    m_ra, m_dec = np.asarray(ra.radians), np.asarray(dec.radians)
-    t_ra, t_dec = math.radians(ra_deg), math.radians(dec_deg)
-    cos_sep = np.sin(m_dec) * math.sin(t_dec) + np.cos(m_dec) * math.cos(t_dec) * np.cos(
-        m_ra - t_ra
-    )
-    return [float(s) for s in np.degrees(np.arccos(np.clip(cos_sep, -1.0, 1.0)))]
+    seps = _apart(np.asarray(ra.radians), np.asarray(dec.radians), ra_deg, dec_deg)
+    return [float(s) for s in seps]
+
+
+def separations_many_deg(
+    instant: dt.datetime, ra_deg: np.ndarray, dec_deg: np.ndarray, site: tuple[float, float]
+) -> np.ndarray:
+    """The same, one instant and many points: the catalogue at midnight."""
+    ra, dec, _ = cast(Any, bodies.astrometric("moon", [instant], site).radec())
+    return _apart(float(ra.radians[0]), float(dec.radians[0]), ra_deg, dec_deg)
+
+
+def _apart(m_ra: Any, m_dec: Any, ra_deg: Any, dec_deg: Any) -> np.ndarray:
+    t_ra, t_dec = np.radians(ra_deg), np.radians(dec_deg)
+    cos_sep = np.sin(m_dec) * np.sin(t_dec) + np.cos(m_dec) * np.cos(t_dec) * np.cos(m_ra - t_ra)
+    return np.degrees(np.arccos(np.clip(cos_sep, -1.0, 1.0)))
 
 
 def distance_km(instant: dt.datetime) -> float:

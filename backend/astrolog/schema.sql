@@ -1886,6 +1886,31 @@ CREATE TABLE project_ahead (
   CHECK (back_month IS NULL OR grp = 'waiting')
 ) STRICT;
 
+-- DERIVATO. Il cielo del catalogo e degli aggiunti al sito di casa (`spine/catalog_sky.py`):
+-- matrici con gli oggetti sull'ultimo asse; il Planner legge, mai calcola.
+CREATE TABLE catalog_sky (
+  -- hours: minuti stanotte banda x verso x altezza; track: altezze a 15 min; year, good: i mesi
+  part       TEXT PRIMARY KEY CHECK (part IN ('hours', 'track', 'year', 'good')),
+  basis      TEXT NOT NULL,     -- versione, notte o anno, sito, soglie, catalogo, aggiunti
+  night      TEXT,              -- hours e track: la notte; year e good: NULL
+  keys_json  TEXT NOT NULL,     -- la chiave dell'oggetto di ogni colonna
+  grid_json  TEXT NOT NULL,     -- gli altri assi: bande, versi, altezze; istanti; mesi
+  dtype      TEXT NOT NULL,     -- numpy, es. '<i2'
+  shape_json TEXT NOT NULL,
+  data       BLOB NOT NULL      -- zlib dei numeri
+) STRICT;
+
+-- DERIVATO. Per oggetto del catalogo stanotte, con `catalog_sky`: punto piu' alto nel buio
+-- astronomico, culminazione, Luna a mezzanotte (l'istante della sua regola, ADR 0034).
+CREATE TABLE catalog_tonight (
+  key         TEXT PRIMARY KEY,  -- `catalog_entries.slug` o `added:` + chiave
+  highest_alt REAL,              -- NULL: nessun buio stanotte
+  highest_at  TEXT,
+  transit_at  TEXT,              -- NULL: la culminazione cade fuori dalla notte
+  moon_deg    INTEGER NOT NULL CHECK (moon_deg BETWEEN 0 AND 180),
+  CHECK ((highest_alt IS NULL) = (highest_at IS NULL))
+) STRICT, WITHOUT ROWID;
+
 -- DERIVATO. Un progetto in corso stanotte (planner.md, "La carta della Dashboard";
 -- `spine/project_tonight.py`): riscritto quando cambia la notte, il progetto o la previsione.
 CREATE TABLE project_tonight (

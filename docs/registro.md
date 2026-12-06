@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 479; senza fonte: 0.
-Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 127.
+Valori: 484; senza fonte: 0.
+Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 57; T tecnico: 128.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -285,6 +285,13 @@ Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | _TOLERANCE | `1e-13` | T |
 | _SERIES_BELOW | `0.1` | T |
 
+### ephemeris/many.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _BLOCK | `1_000_000` | T |
+| _WRAP_DEG | `90.0` | T |
+
 ### ephemeris/minor.py
 
 | simbolo | valore | fonte |
@@ -334,12 +341,6 @@ Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | _YEAR | `366` | T |
 | _AROUND_MIDNIGHT | `range(-30, 31, 10)` | T |
 | _HAIR | `1e-9` | T |
-
-### ephemeris/target.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| _WRAP_DEG | `90.0` | T |
 
 ### fits/walk.py
 
@@ -905,6 +906,15 @@ Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | _StatFs._fields_ | `("f_fstypename", ctypes.c_char * 16), ("f_mntonname", ctypes.c_char...` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
 | _StatFs._fields_ | `("f_mntfromname", ctypes.c_char * 1024), ("f_flags_ext", ctypes.c_u...` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
 | _StatFs._fields_ | `("f_reserved", ctypes.c_uint32 * 7)]` | C Apple sys/mount.h: struct statfs with 64-bit inodes |
+
+### spine/catalog_sky.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| STEP_DEG | `5` | P docs/domini/planner.md, "Trova": altitude from 0 to 80 in steps of 5 |
+| TOP_DEG | `80` | P docs/domini/planner.md, "Trova" |
+| SECTORS | `8` | P docs/domini/planner.md, "Trova": eight sectors of 45 degrees from north |
+| SECTOR_DEG | `360 / SECTORS` | P docs/domini/planner.md, "Trova" |
 
 ### spine/gear_usage.py
 

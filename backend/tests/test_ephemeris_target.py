@@ -14,7 +14,7 @@ import math
 import pytest
 
 from astrolog.clock import night_window
-from astrolog.ephemeris import bodies
+from astrolog.ephemeris import many
 from astrolog.ephemeris.sun import Sky, night_bands, sky_spans, sun_events
 from astrolog.ephemeris.target import Night, Target, target_night
 
@@ -59,7 +59,7 @@ def notte_di(stella, minima=30.0, orizzonte=None, cielo=Sky.DARK):
 
 @pytest.mark.parametrize(("stella", "hc", "gha", "dec"), CELNAV)
 def test_the_altitude_of_a_star_is_the_usno_one_within_twenty_arcseconds(stella, hc, gha, dec):
-    (alt,), _, _ = bodies.fixed_altaz(stella.ra_deg, stella.dec_deg, [ISTANTE], LAT, LON)
+    (alt,), _, _ = many.fixed_altaz(stella.ra_deg, stella.dec_deg, [ISTANTE], LAT, LON)
 
     assert abs(alt - hc) * 3600 <= 20
 
@@ -133,7 +133,7 @@ def test_the_visible_stretch_ends_where_the_star_crosses_the_minimum():
     notte, fasce = notte_di(VEGA, minima=20.0)
 
     ((da, a),) = notte.visible
-    (alt,), _, _ = bodies.fixed_altaz(VEGA.ra_deg, VEGA.dec_deg, [a], LAT, LON)
+    (alt,), _, _ = many.fixed_altaz(VEGA.ra_deg, VEGA.dec_deg, [a], LAT, LON)
     assert da == sun_events(fasce).astronomical_dusk
     assert abs(alt - 20) <= 0.05
 
@@ -197,13 +197,13 @@ def test_without_dark_there_is_no_highest_point_nor_visible_hours():
 
 def test_the_star_is_asked_once_for_the_whole_night(monkeypatch):
     chiamate = []
-    vera = bodies.fixed_altaz
+    vera = many.fixed_altaz
 
     def contata(*args, **kwargs):
         chiamate.append(1)
         return vera(*args, **kwargs)
 
-    monkeypatch.setattr(bodies, "fixed_altaz", contata)
+    monkeypatch.setattr(many, "fixed_altaz", contata)
     notte_di(CAPELLA)
 
     assert len(chiamate) == 1

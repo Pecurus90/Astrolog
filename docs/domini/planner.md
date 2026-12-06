@@ -50,6 +50,9 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
   costellazione, catalogo, magnitudine, RA, Dec) e del cielo (altezza minima per una durata
   minima, Luna per filtro). Partenza dalle Impostazioni; nel Planner si cambiano per una ricerca
   senza salvarli. «Togli il criterio» / «Togli i criteri»; la parola «filtro» resta ai vetri.
+  Le ore di ogni scelta (altezza da 0 a 80° a passi di 5°, verso fra 8 settori di 45° da nord,
+  Luna per filtro o «non conta») e i 12 mesi di tutto il
+  catalogo li scrive il giro del cielo (`spine/catalog_sky.py`, ~12 s): la lista li legge.
 - **«Gia' ripreso»** (Marco, 19/10/2026): nella riga le ore gia' in archivio («12 h in
   archivio»); Criterio «Archivio»: «Tutti» · «Mai ripresi» · «Gia' ripresi». Nessun altro
   pianificatore conosce l'archivio dell'utente. Archivio vuoto: il Criterio e' spento,

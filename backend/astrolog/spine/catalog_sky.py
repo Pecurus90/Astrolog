@@ -1,0 +1,314 @@
+"""The catalogue's sky at home, written by the sky round for every Criteri choice and the 12
+months, so the Planner only reads (planner.md, "Trova", "Stanotte e l'anno")."""
+
+import datetime as dt
+import json
+import sqlite3
+import zlib
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+
+from ..clock import midnight_of, night_window
+from ..db import config
+from ..ephemeris import GRID_STEP_MIN, TRACK_STEP_MIN, many, moon, sun
+from ..ephemeris.grid import night_grid
+from ..site_of import Site, home_site
+from ..vocab.bodies import ADDED_SLUG
+from ..vocab.filters import MoonBand
+from . import project_seasons
+
+# Raised when a number here is computed another way: every part is rewritten.
+VERSION = 1
+# [P docs/domini/planner.md, "Trova": altitude from 0 to 80 in steps of 5]
+STEP_DEG = 5
+TOP_DEG = 80  # [P docs/domini/planner.md, "Trova"]
+# [P docs/domini/planner.md, "Trova": eight sectors of 45 degrees from north]
+SECTORS = 8
+SECTOR_DEG = 360 / SECTORS  # [P docs/domini/planner.md, "Trova"]
+# the Criteri's "does not count": no Moon rule, then each `MoonBand`
+NO_MOON = "none"
+BANDS = (NO_MOON, *[b.value for b in MoonBand])
+TRACK_EVERY = TRACK_STEP_MIN // GRID_STEP_MIN
+
+_OBJECTS = """
+SELECT slug AS key, ra_deg, dec_deg FROM catalog_entries
+UNION ALL SELECT :added || key, ra_deg, dec_deg FROM added_objects
+ORDER BY key
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class Objects:
+    keys: list[str]
+    ra: np.ndarray
+    dec: np.ndarray
+
+
+@dataclass(frozen=True, slots=True)
+class Part:
+    """A matrix of one night or of the year, objects on the last axis."""
+
+    basis: str
+    night: str | None
+    keys: list[str]
+    grid: dict[str, list]
+    data: np.ndarray
+
+
+def objects(conn: sqlite3.Connection) -> Objects:
+    rows = conn.execute(_OBJECTS, {"added": ADDED_SLUG}).fetchall()
+    return Objects(
+        [r[0] for r in rows],
+        np.array([r[1] for r in rows], dtype=float),
+        np.array([r[2] for r in rows], dtype=float),
+    )
+
+
+def altitudes_of(prefs: config.Preferences) -> list[int]:
+    """The Criteri's steps and the Impostazioni's own altitude, which may sit between two."""
+    return sorted({*range(0, TOP_DEG + 1, STEP_DEG), prefs.planner_alt_deg})
+
+
+def _catalogue(conn: sqlite3.Connection) -> list[object]:
+    version = conn.execute("SELECT version FROM catalog_version").fetchone()
+    added = conn.execute("SELECT COUNT(*), MAX(added_at) FROM added_objects").fetchone()
+    return [version[0] if version else None, *added]
+
+
+def _tonight_basis(conn: sqlite3.Connection, site: Site, night: str, p: config.Preferences) -> str:
+    moon_keys = [config.moon_avoidance(p, b) for b in MoonBand]
+    return json.dumps([
+        VERSION, night, site.place(), p.planner_alt_deg, p.planner_twilight, moon_keys,
+        p.moon_above_deg, _catalogue(conn),
+    ])  # fmt: skip
+
+
+def _year_basis(conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences) -> str:
+    return json.dumps([
+        VERSION, year, site.place(), p.planner_alt_deg, p.planner_month_min,
+        p.planner_season_pct, _catalogue(conn),
+    ])  # fmt: skip
+
+
+def _floor(site: Site, az: np.ndarray) -> np.ndarray | None:
+    return None if site.horizon is None else many.horizon_many(site.horizon, az)
+
+
+def _margin(alt: np.ndarray, floor: np.ndarray | None, minimum: float) -> np.ndarray:
+    """Above the higher of the minimum and the horizon in that direction (planner.md)."""
+    low = alt - minimum
+    return low if floor is None else np.minimum(low, alt - floor)
+
+
+def _sector_margin(az: np.ndarray, sector: int) -> np.ndarray:
+    """Degrees inside the sector, negative outside: zero on its edges, like an altitude's."""
+    off = (az - sector * SECTOR_DEG + 180) % 360 - 180
+    return SECTOR_DEG / 2 - np.abs(off)
+
+
+@dataclass(frozen=True, slots=True)
+class _Night:
+    instants: list[dt.datetime]
+    sky: many.Sky
+    floor: np.ndarray | None
+    bands: list[sun.SkyBand]
+    moon: moon.MoonNight
+    age: float
+    apart: np.ndarray  # Moon to each object at midnight
+    zone: dt.tzinfo | None  # the site's, for the instants written
+
+
+def _cropped(
+    instants: list[dt.datetime], widest: Sequence[tuple[dt.datetime, dt.datetime]]
+) -> list[dt.datetime]:
+    """Only the samples around the Sun under the horizon: day hours never count (a culmination
+    by day is none, as on the Dashboard), and cost half. From a quarter hour, as the track."""
+    if not widest:
+        return instants[:2]
+    before = [i for i, t in enumerate(instants) if t <= widest[0][0]]
+    lo = before[-1] if before else 0
+    after = [i for i, t in enumerate(instants) if t >= widest[-1][1]]
+    return instants[lo - lo % TRACK_EVERY : (after[0] if after else len(instants) - 1) + 1]
+
+
+def _night(site: Site, night: str, objs: Objects) -> _Night:
+    start, hours = night_window(night, site.timezone)
+    bands = sun.night_bands(start, site.latitude, site.longitude, hours=hours)
+    instants = _cropped(
+        night_grid(start, hours=hours, step_min=GRID_STEP_MIN),
+        sun.sky_spans(bands, sun.Sky.CIVIL),
+    )
+    sky = many.fixed_altaz_many(objs.ra, objs.dec, instants, site.latitude, site.longitude)
+    where = (site.latitude, site.longitude)
+    midnight = midnight_of(night, site.timezone) or start
+    return _Night(
+        instants,
+        sky,
+        _floor(site, sky.az),
+        bands,
+        moon.night_track(start, site.latitude, site.longitude, hours=hours),
+        moon.ages_days([midnight])[0],
+        moon.separations_many_deg(midnight, objs.ra, objs.dec, where),
+        start.tzinfo,
+    )
+
+
+def _kind(band: str, p: config.Preferences) -> sun.Sky:
+    return project_seasons.darkest(None if band == NO_MOON else frozenset({MoonBand(band)}), p)
+
+
+def _skies(n: _Night, kind: sun.Sky, p: config.Preferences) -> tuple[list, list]:
+    """The allowed sky, whole and with the Moon under the rule's floor (ADR 0034)."""
+    whole = sun.sky_spans(n.bands, kind)
+    return whole, moon.dark_spans(n.moon, whole, config.moon_rule(p).floor_deg).moonless
+
+
+def _near(n: _Night, band: str, p: config.Preferences) -> np.ndarray:
+    """Nearer the Moon than the band's Lorentzian at midnight: only the moonless dark counts."""
+    if band == NO_MOON:
+        return np.zeros(n.apart.shape, dtype=bool)
+    d, w = config.moon_avoidance(p, band)
+    return n.apart < moon.avoidance_deg(d, w, n.age)
+
+
+def _minutes(n: _Night, skies: Sequence[Sequence], alts: list[int]) -> np.ndarray:
+    """Skies by directions (all, then the eight sectors) by altitudes by objects. Each margin
+    is made once and counted on every sky."""
+    out = np.empty((len(skies), SECTORS + 1, len(alts), n.sky.alt.shape[1]))
+    wall = None if n.floor is None else n.sky.alt - n.floor
+    for i in range(SECTORS + 1):
+        cap = wall
+        if i:
+            sector = _sector_margin(n.sky.az, i - 1)
+            cap = sector if wall is None else np.minimum(wall, sector)
+        for j, minimum in enumerate(alts):
+            margin = n.sky.alt - minimum
+            if cap is not None:
+                margin = np.minimum(margin, cap)
+            for k, sky in enumerate(skies):
+                out[k, i, j] = many.visible_s_many(n.instants, margin, sky)
+    return np.round(out / 60)
+
+
+def _hours(n: _Night, p: config.Preferences, alts: list[int]) -> np.ndarray:
+    """Bands by directions by altitudes by objects, visible minutes."""
+    kinds = sorted({_kind(b, p) for b in BANDS})
+    skies = [s for kind in kinds for s in _skies(n, kind, p)]  # whole, moonless per kind
+    counted = _minutes(n, skies, alts)
+    out = []
+    for band in BANDS:
+        at = 2 * kinds.index(_kind(band, p))
+        whole, moonless = counted[at], counted[at + 1]
+        out.append(np.where(_near(n, band, p), moonless, whole))
+    return np.stack(out).astype(np.int16)
+
+
+def _pack(data: np.ndarray) -> bytes:
+    return zlib.compress(np.ascontiguousarray(data).tobytes())
+
+
+def read_part(conn: sqlite3.Connection, part: str) -> Part | None:
+    row = conn.execute(
+        "SELECT basis, night, keys_json, grid_json, dtype, shape_json, data FROM catalog_sky"
+        " WHERE part = ?",
+        (part,),
+    ).fetchone()
+    if row is None:
+        return None
+    data = np.frombuffer(zlib.decompress(row[6]), dtype=row[4]).reshape(json.loads(row[5]))
+    return Part(row[0], row[1], json.loads(row[2]), json.loads(row[3]), data)
+
+
+def _write_part(conn: sqlite3.Connection, part: str, value: Part) -> None:
+    conn.execute(
+        "INSERT OR REPLACE INTO catalog_sky"
+        " (part, basis, night, keys_json, grid_json, dtype, shape_json, data)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            part, value.basis, value.night, json.dumps(value.keys), json.dumps(value.grid),
+            value.data.dtype.str, json.dumps(list(value.data.shape)), _pack(value.data),
+        ),
+    )  # fmt: skip
+
+
+def _basis_of(conn: sqlite3.Connection, part: str) -> str | None:
+    row = conn.execute("SELECT basis FROM catalog_sky WHERE part = ?", (part,)).fetchone()
+    return row[0] if row else None
+
+
+def _tonight(conn: sqlite3.Connection, site: Site, night: str, p: config.Preferences) -> bool:
+    basis = _tonight_basis(conn, site, night, p)
+    if _basis_of(conn, "hours") == basis:
+        return False
+    objs = objects(conn)
+    n = _night(site, night, objs)
+    alts = altitudes_of(p)
+    grid = {"bands": list(BANDS), "sectors": SECTORS + 1, "altitudes": alts}
+    _write_part(conn, "hours", Part(basis, night, objs.keys, grid, _hours(n, p, alts)))
+    track = np.round(n.sky.alt[::TRACK_EVERY] * 10).astype(np.int16)  # tenths of a degree
+    times = [t.astimezone(n.zone).isoformat() for t in n.instants[::TRACK_EVERY]]
+    _write_part(conn, "track", Part(basis, night, objs.keys, {"instants": times}, track))
+    _write_points(conn, n, objs)
+    return True
+
+
+def _write_points(conn: sqlite3.Connection, n: _Night, objs: Objects) -> None:
+    """Per object: highest in the dark as `target_night`, the culmination with the Sun under the
+    horizon as the Dashboard (planner.md), the Moon at midnight."""
+    tops = many.highest_many(n.instants, n.sky.alt, sun.sky_spans(n.bands, sun.Sky.DARK))
+    sun_down = sun.sky_spans(n.bands, sun.Sky.CIVIL)
+    tz = n.zone
+    rows = []
+    for k, (top, transit) in enumerate(zip(tops, many.transits(n.instants, n.sky.ha), strict=True)):
+        by_night = transit is not None and any(a <= transit <= b for a, b in sun_down)
+        rows.append((
+            objs.keys[k],
+            None if top is None else round(top[1], 1),
+            None if top is None else top[0].astimezone(tz).isoformat(),
+            transit.astimezone(tz).isoformat() if by_night and transit else None,
+            round(float(n.apart[k])),
+        ))  # fmt: skip
+    conn.execute("DELETE FROM catalog_tonight")
+    conn.executemany("INSERT INTO catalog_tonight VALUES (?, ?, ?, ?, ?)", rows)
+
+
+def _year(conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences) -> bool:
+    """The 15th of each month, astronomical dark, the Moon not counted: as projects' months."""
+    basis = _year_basis(conn, site, year, p)
+    if _basis_of(conn, "year") == basis:
+        return False
+    objs = objects(conn)
+    months = np.empty((12, len(objs.keys)))
+    for m in range(12):
+        day = dt.date(year, m + 1, project_seasons.MID_MONTH).isoformat()
+        start, hours = night_window(day, site.timezone)
+        dark = sun.sky_spans(
+            sun.night_bands(start, site.latitude, site.longitude, hours=hours), sun.Sky.DARK
+        )
+        instants = _cropped(night_grid(start, hours=hours, step_min=GRID_STEP_MIN), dark)
+        sky = many.fixed_altaz_many(objs.ra, objs.dec, instants, site.latitude, site.longitude)
+        margin = _margin(sky.alt, _floor(site, sky.az), p.planner_alt_deg)
+        months[m] = many.visible_s_many(instants, margin, dark)
+    seconds = months.astype(np.int32)
+    good = np.array(
+        [project_seasons.good_months(seconds[:, k].tolist(), p) for k in range(len(objs.keys))]
+    )
+    grid = {"months": list(range(1, 13))}
+    _write_part(conn, "year", Part(basis, None, objs.keys, grid, seconds))
+    _write_part(conn, "good", Part(basis, None, objs.keys, grid, good.T.astype(np.int8)))
+    return True
+
+
+def follow(conn: sqlite3.Connection, night: dt.date) -> bool:
+    """Only what is stale; whether anything was written. Without a home site or its zone, no
+    sky is known and none is kept."""
+    site = home_site(conn)
+    if site is None or not site.timezone:
+        gone = conn.execute("DELETE FROM catalog_sky").rowcount
+        gone += conn.execute("DELETE FROM catalog_tonight").rowcount
+        return gone > 0
+    prefs = config.read(conn)
+    wrote = _tonight(conn, site, night.isoformat(), prefs)
+    return _year(conn, site, night.year, prefs) or wrote

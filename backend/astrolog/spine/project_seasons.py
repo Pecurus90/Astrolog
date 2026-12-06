@@ -88,7 +88,7 @@ def _written(conn: sqlite3.Connection) -> dict[int, str]:
     return dict(conn.execute("SELECT project_id, MIN(basis) FROM project_seasons GROUP BY 1"))
 
 
-def _good(visible: Sequence[int], prefs: config.Preferences) -> list[bool]:
+def good_months(visible: Sequence[int], prefs: config.Preferences) -> list[bool]:
     """Enough hours on the 15th and a share of the best month: both from Impostazioni."""
     best = max(visible, default=0)
     floor = max(prefs.planner_month_min * 60, best * prefs.planner_season_pct / 100)
@@ -133,7 +133,7 @@ def refresh(conn: sqlite3.Connection, today: dt.date) -> int:
     rows = []
     for p in stale:
         for month, (s, good) in enumerate(
-            zip(seconds[p.id], _good(seconds[p.id], prefs), strict=True), 1
+            zip(seconds[p.id], good_months(seconds[p.id], prefs), strict=True), 1
         ):
             rows.append((p.id, month, p.basis, s, int(good)))
     where = f"project_id IN ({_ids(p.id for p in stale)})"
