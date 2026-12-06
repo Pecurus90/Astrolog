@@ -8,11 +8,11 @@ in [`glossario.md`](glossario.md): setup (mai corredo), oggetto (mai bersaglio),
 piano), Criteri (mai filtri), pannello (mai tessera), ore visibili (mai ore utili), mesi buoni
 (mai stagione), Deep sky (mai cielo profondo).
 
-Nessuna delle due pagine e' portata (24/10/2026): niente Aladin nel frontend, nessuna tabella dei
-progetti in `schema.sql`. Le decisioni vengono da ADR 0005, 0006, 0013, 0023 e dalle tavole
-approvate da Marco in Claude Design (Planner v23.1, Progetti, riordino v32); il disegno vince sulla
-forma, questo contratto su cosa si fa e perche'. I testi fra «» sono quelli approvati; le
-proposte non approvate sono dette tali.
+Progetti e' portata (passi 44, 44.1); il Planner Deep sky al passo 44.3, senza Aladin (passo 45).
+Le decisioni vengono da ADR 0005, 0006, 0013, 0023 e dalle tavole di Claude Design (Planner e
+Progetti v82, DECISIONI v71-v73): la tavola vince sul contratto piu' vecchio (Marco, 27/10), una
+decisione di Marco piu' recente sulla tavola. I testi fra «» sono quelli approvati; le proposte
+non approvate sono dette tali.
 
 ## Cosa chiede l'utente
 
@@ -37,8 +37,9 @@ Le prove nascono col porting, una per riga.
 **Trova, Scegli il setup, Inquadra, Crea, Salva, Segui** (ADR 0023). Il Planner fa i primi cinque,
 Progetti l'ultimo. Un progetto = oggetto + setup + inquadratura + ore per filtro; si crea una volta
 e vale tutto l'anno. **Un progetto, un setup** (R1, ADR 0033): lo stesso oggetto con due telescopi
-fa due progetti, ognuno col suo avanzamento. **I progetti nascono solo nel Planner** (Marco,
-24/10/2026): l'archivio non li propone; resta la produzione (`archivio.md`). Tre modi in testa,
+fa due progetti, ognuno col suo avanzamento. **Il Planner e' il posto unico per creare e
+completare un progetto** (Marco, 6/12/2026), anche da un oggetto dell'archivio; l'archivio chiede
+una volta sola, dopo la prima scansione, quali oggetti ripresi sono finiti (ADR 0052). Tre modi in testa,
 stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto resta cambiando modo.
 
 ### Trova
@@ -58,11 +59,15 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
   pillola li nomina («di {setup 1} e {setup 2}»). Senza setup e' spenta, e il perche' si legge in
   una riga sotto, non solo al passaggio (sul telefono il passaggio non c'e'): «Spento: scegli un
   setup, serve il suo campo.» (Marco, 19/10/2026, «setup» al posto di «corredo»).
-- **Ordina**: Catalogo (partenza) · Dimensione · Magnitudine · Luminosita' superficiale · Ora del
-  transito («transita alle 01:15»). **Mai per ore visibili**: niente classifica «i migliori
-  stanotte».
-- Riga del risultato: nome, tipo, dimensione, ore visibili stanotte, «sale fino a {alt}° alle
-  {ora}», la Luna per la banda del filtro, il segno se c'e' gia' un progetto.
+- **Liste** (tavola v82): «Migliori di stanotte» (gli oggetti che rispettano i Criteri) ·
+  «Progetti in corso» · «Le mie riprese»; 12 righe, poi «Mostra tutti i {n}». La ricerca per nome
+  ignora i Criteri.
+- **Ordina**: Ore visibili (partenza) · Altezza · Catalogo · Dimensione · Magnitudine ·
+  Luminosita' superficiale · Ora del piu' alto. Ordinare per ore visibili e' un numero, non un
+  punteggio d'insieme (tavola v82, che supera la regola del 19/10).
+- Riga del risultato: sigla, nome, ore visibili stanotte, «fino a {alt}° alle {ora} · Luna a
+  {sep}°», pillola d'altezza; nei progetti la barra e «{fatte} di {obiettivo} · {setup}»; nelle
+  riprese «{n} frame · {n} produzioni».
 
 ### Il setup
 
@@ -84,37 +89,11 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
 
 ### La carta
 
-- **Aladin Lite v3, versione stabile 3.8.1**, LGPL-3.0-or-later (ADR 0005); la beta 3.9.0 non
-  aggiunge il supporto ai telefoni, che il README dice non finito: si prova su tablet e telefono
-  prima del disegno definitivo. Scartati: Stellarium Web Engine (AGPL, nessuna release), <!-- software-ok -->
-  d3-celestial (fermo dal 2022), VirtualSky (non open source). Una carta sola per Planner e Carta
-  del cielo.
-- **Logo di Aladin visibile** («please leave the Aladin logo and link intact») e credito «CDS
-  Aladin Sky Atlas, Unistra/CNRS · {mappa}»; con NSNS anche «Northern Sky Narrowband Survey, S.
-  Ziegenbalg, CC BY-NC-SA».
-- **Mappe a scelta** (Marco), dal registro HiPS del CDS (MocServer, 18/10/2026):
-
-| mappa | ID HiPS | cielo | copyright |
-|---|---|---|---|
-| DSS2 colore (partenza) | CDS/P/DSS2/color | 100% | STScI/NASA, CDS |
-| PanSTARRS colore | CDS/P/PanSTARRS/DR1/color-i-r-g | 76% | PS1 Science Consortium |
-| Hα | simg.de/P/NSNS/DR0_2/halpha8 | 65% (nord) | Ziegenbalg, CC-BY-NC-SA 4.0 |
-| OIII | simg.de/P/NSNS/DR0_2/oiii8 | 65% (nord) | idem |
-| SII | simg.de/P/NSNS/DR0_2/sii8 | 65% (nord) | idem |
-| OIII · Hα · SII | simg.de/P/NSNS/DR0_2/ohs8 | 65% (nord) | idem |
-| Hα sud | CDS/P/SHASSA/H | 100% | Swarthmore College |
-
-- NSNS e' non commerciale: mai nel pacchetto, ammessa solo scaricata in cache, col credito
-  accanto alla carta (Marco, 24/10/2026; ADR 0003). Fuori Mellinger («All rights reserved»). «DSS2 Hα» non esiste. La
-  copertura delle mappe del nord la da' il MOC della mappa; fuori, la carta lo dice (proposta:
-  «Mappa non disponibile in questa zona del cielo») invece di restare nera.
-- **Solo cache, nessun pulsante «scarica il cielo»** (ADR 0006): le tessere passano dal nostro
-  server, che le tiene. Senza rete: stelle vettoriali HYG fino a mag 6.5 (ADR 0005) e una riga
-  (proposta: «Cielo fotografico non disponibile senza rete»). Nessuno spinner sulla carta intera.
-- Sopra la carta, nostri: rettangolo del campo (poligono coi vertici dal backend), mirino
-  dell'oggetto (non un'ellisse), griglia dei pannelli, orizzonte del sito. Trascinare sposta
-  l'inquadratura; centro in RA/Dec con la virgola come ogni decimale («RA 10,68 Dec 41,27»; glossario, Marco 6/11/2026). La carta occupa la maggior
-  parte della pagina (Marco).
+- Il cielo fotografato (Aladin, mappe, crediti, cache) sta in [`carta.md`](carta.md).
+- **Schema senza carta** (Marco, 6/12/2026): finche' Aladin non c'e' (passo 45), e dopo quando
+  l'immagine non arriva, al centro uno schema: ellisse dell'oggetto in scala col suo angolo,
+  rettangolo del campo o pannelli del mosaico, nord in alto ed est a sinistra, maniglia della
+  rotazione, secondo setup tratteggiato. Le forme le da' il backend.
 
 ### La rotazione
 
@@ -162,8 +141,13 @@ non sta qui: rimando «Meteo di stanotte» (Marco). Senza sito: «Sito mancante�
   l'Hα su camera a colori e' un uso reale (Marco).
 - **Ore per filtro** in ore e minuti, totale sotto; col mosaico «per pannello» e il totale. **Posa**
   per filtro facoltativa: serve solo a «mancano circa {n} frame».
-- **Crea parte vuota** (Marco): filtri dello schema, ore a 0, posa vuota. Nessuna ora ne' posa
-  suggerita: nessuna fonte.
+- **Partenza da Impostazioni › Planner** (tavola v82, DECISIONI v71 8.7): ore in tutto (10 h)
+  divise fra i filtri, posa 120 s in banda larga e 300 s in banda stretta, fonte «nessuna
+  convenzione: scegli tu». Progetto in corso: le ore che mancano. Supera «Crea parte vuota».
+- **Priorita'** Alta · Media · Bassa (tavola v82): l'ordine in Progetti e nella Dashboard.
+- **Da un progetto o dall'archivio** (Marco, 6/12/2026): nome modificabile, ore fatte per filtro
+  accanto all'obiettivo (anche i filtri ripresi senza obiettivo), filtri aggiunti, inquadratura
+  di partenza dai frame; caso di prova NGC 1499.
 - **Salva** porta alla scheda appena nata in Progetti. Stesso oggetto e setup: nessun doppione, si
   mostra quello (proposta: «Questo oggetto ha gia' un progetto con questo setup.» · «Apri il
   progetto»).
@@ -291,6 +275,8 @@ di partenza e la fonte accanto; dove il Planner la usa, una riga dice «da Impos
 | Crepuscolo ammesso | larga: buio astronomico; stretta: buio astronomico o «crepuscolo nautico · Sole sotto -6°» | Target Scheduler |
 | Altezza massima | spenta | Target Scheduler |
 | Mese buono | 3 h visibili il 15 del mese, e 67% del mese migliore | nessuna convenzione: scegli tu |
+| Progetto nuovo: ore in tutto, divise fra i filtri | 10 h | nessuna convenzione: scegli tu |
+| Progetto nuovo: posa in banda larga / stretta | 120 s / 300 s | nessuna convenzione: dipende da cielo e camera |
 | Altezza minima di pianeti, Luna e Sole | 30° | massa d'aria 2 |
 | ADC sotto | 35° | BAA, Lewis 2021 |
 | Macchia Rossa | 91° (Sistema II) al 1/6/2026, 1.75° al mese | Sky & Telescope, JUPOS |
@@ -334,13 +320,13 @@ minima.», «Il file non si legge: servono almeno due righe azimut altezza.», �
   v77 n.11), scritte con le misure delle notti. Notti del progetto come Notti: una riga per sito e
   notte, col tipo di ripresa della sua regola della Luna. Ore a zero: «0 h di 8 h». Sistema solare: al posto della barra «ultima
   volta nel piano: {data}».
-- **Azioni**: «Apri nel Planner», «Segna come finito» / «Riapri», «Elimina» («Il progetto sparisce.
-  I frame restano nell'archivio.»).
+- **Azioni**: «Reinquadra ↗», «Scrivi l'obiettivo» (senza obiettivo), «Modifica», «Segna come
+  finito» / «Riapri», «Elimina» («Il progetto sparisce. I frame restano nell'archivio.»).
 - **Modifiche** (Marco): ore, filtri e tempi di posa sempre liberi. Inquadratura, griglia o setup su un
   progetto iniziato: «{durata} gia' riprese non conterebbero piu'.» · «Salva lo stesso» /
   «Annulla», contato sui frame veri. Supera «griglia congelata» (`ereditato.md` A).
-- **«Apri nel Planner»** riapre inquadratura, griglia, setup e ore com'erano: e' la via per
-  rifare l'inquadratura e per dare l'obiettivo a un progetto gia' cominciato.
+- **«Reinquadra ↗»** riapre il Planner con inquadratura, griglia, setup e ore com'erano: e' la via
+  per rifare l'inquadratura e per dare l'obiettivo a un progetto gia' cominciato (DECISIONI v72).
 - Frame senza pannello: «{n} frame senza pannello: non risolti.». Vuoto: «Nessun progetto ancora.»
   · «Apri il Planner». Nessun pulsante «aggiorna».
 - Dashboard: la carta «Progetti in corso» resta; il ↗ apre Progetti, una riga apre la sua scheda.
@@ -390,7 +376,7 @@ che il nostro export scrive in `OBJECT` e' quello che l'app riconosce.
 
 ## Cosa NON fa
 
-Non comanda montatura, camera o tetto. Non fa classifiche ne' punteggi d'insieme. Non scarica il
+Non comanda montatura, camera o tetto. Non fa punteggi d'insieme: le liste ordinano per un numero. Non scarica il
 cielo per l'uso senza rete. Non salva un progetto su un setup di prova. Non propone progetti
 dall'archivio da solo: chiede una volta dopo la prima scansione, poi decide l'utente. Non giudica dove nessuna fonte fissa un confine: mostra il numero. Fuori, idee per
 dopo: macchie solari, esposizioni previste col S/N (`ereditato.md` F, parcheggio).
