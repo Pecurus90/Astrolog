@@ -49,12 +49,5 @@ def search_online(body: OnlineAsk, conn: sqlite3.Connection = Depends(get_db)) -
         return OnlineAsked(status="offline", answer=None)
     return OnlineAsked(
         status="found" if said.found else "not_found",
-        answer=OnlineFound(
-            found=said.found,
-            name=said.oname,
-            ra_deg=said.ra_deg,
-            dec_deg=said.dec_deg,
-            type_code=said.type_code,
-            source=said.resolver,
-        ),
+        answer=OnlineFound.of(said),
     )

@@ -233,16 +233,7 @@ def _with_online(conn: sqlite3.Connection, cards: list[ObjectCard]) -> list[Obje
 
 
 def _answer(lookup: online_names.Lookup | None) -> OnlineFound | None:
-    if lookup is None:
-        return None
-    return OnlineFound(
-        found=lookup.found,
-        name=lookup.oname,
-        ra_deg=lookup.ra_deg,
-        dec_deg=lookup.dec_deg,
-        type_code=lookup.type_code,
-        source=lookup.resolver,
-    )
+    return None if lookup is None else OnlineFound.of(lookup)
 
 
 def _entry(conn: sqlite3.Connection, slug: str) -> ObjectCandidate | None:

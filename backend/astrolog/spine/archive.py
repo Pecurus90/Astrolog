@@ -199,8 +199,12 @@ def folded(q: str | None) -> str | None:
     typed = plain(q)
     if not typed:
         return None
-    escaped = typed.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    return f"%{escaped}%"
+    return f"%{like_escaped(typed)}%"
+
+
+def like_escaped(text: str) -> str:
+    """For `LIKE ... ESCAPE '\\'`: `%` and `_` as letters."""
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def _searching(q: str | None) -> tuple[str, list[str]]:

@@ -869,6 +869,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Search Name
+         * @description Objects of the catalogue and added ones whose designation or common name matches `q`; the
+         *     Criteri do not count.
+         *
+         *     - **Designation** in any common spelling (`m31`, `Messier 31`, `NGC 224`): the one written is
+         *       `name`, the main one `primary`. While typing, designations that start so (`M 3`: `M 31`).
+         *     - **Common name** from three characters: whole, its start, a word's start, inside.
+         *     - **`misspelt`**: only when nothing else is found, from four characters, one letter off.
+         *
+         *     Strongest match first, then objects in the archive, then the known and the brighter. A blank
+         *     `q` finds nothing. `total` counts them all.
+         */
+        get: operations["planner_search_name"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/online": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Planner Online
+         * @description Asks Sesame of the CDS for a name the catalogue lacks, every gesture anew. Only the name
+         *     leaves the app; the answer is written, nothing is added.
+         */
+        post: operations["planner_online"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planner/added": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Planner Add Found
+         * @description Fly there: the object Sesame found for `name` joins the added objects.
+         *
+         *     404 `not_found` if never asked or not found; 409 `in_catalog` if the answer lands on a
+         *     catalogue entry, which is already there.
+         */
+        post: operations["planner_add_found"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/archive/preview": {
         parameters: {
             query?: never;
@@ -4478,6 +4551,12 @@ export interface components {
             pixel_um: number | null;
         };
         /**
+         * Match
+         * @description How the name was found, strongest first: the order of the list.
+         * @enum {string}
+         */
+        Match: "designation" | "name" | "name_start" | "designation_start" | "word_start" | "inside" | "misspelt";
+        /**
          * Measure
          * @description Frame measures the formula reads; columns live in selection.measures.
          * @enum {string}
@@ -5066,6 +5145,54 @@ export interface components {
             id: number;
             /** Root Path */
             root_path: string;
+        };
+        /** NameRow */
+        NameRow: {
+            /**
+             * Key
+             * @description The catalogue slug, or `added:` and the key of an added object.
+             */
+            key: string;
+            /**
+             * Name
+             * @description The designation written when one was found, else the main one.
+             */
+            name: string;
+            /**
+             * Primary
+             * @description The main designation, beside `name` when the search found another; null for an added object.
+             */
+            primary: string | null;
+            /** Common Name */
+            common_name: string | null;
+            /**
+             * Type Code
+             * @description The catalogue's code; null: Sesame gave none.
+             */
+            type_code: string | null;
+            /**
+             * Constellation
+             * @description IAU code; null for an added object.
+             */
+            constellation: string | null;
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /** @description How it was found, strongest first; `misspelt`: one letter off. */
+            match: components["schemas"]["Match"];
+            /** In Archive */
+            in_archive: boolean;
+        };
+        /** NameSearch */
+        NameSearch: {
+            /**
+             * Total
+             * @description Every object found; `rows` are the first `limit`.
+             */
+            total: number;
+            /** Rows */
+            rows: components["schemas"]["NameRow"][];
         };
         /**
          * NextGoodNightOut
@@ -5869,6 +5996,11 @@ export interface components {
             /** @description Which list of the CDS knew it: on screen with Sesame and the CDS. */
             source: components["schemas"]["Resolver"] | null;
         };
+        /** OnlineName */
+        OnlineName: {
+            /** Name */
+            name: string;
+        };
         /** OrbitsOut */
         OrbitsOut: {
             /**
@@ -6076,6 +6208,29 @@ export interface components {
             set?: string | null;
             /** @description Its top inside the chart's span; `None` without a chart. */
             highest?: components["schemas"]["SkyPointOut"] | null;
+        };
+        /** PlannerAdded */
+        PlannerAdded: {
+            /**
+             * Key
+             * @description The added object's key, `added:` and its key.
+             */
+            key: string;
+        };
+        /** PlannerOnline */
+        PlannerOnline: {
+            /**
+             * Status
+             * @description `offline`: the service did not answer, nothing is written.
+             * @enum {string}
+             */
+            status: "found" | "not_found" | "offline";
+            answer: components["schemas"]["OnlineFound"] | null;
+            /**
+             * Key
+             * @description Where it is already: the catalogue entry Sesame's answer lands on, or the added object; null: flying there adds it.
+             */
+            key: string | null;
         };
         /**
          * PointOut
@@ -10493,6 +10648,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RetireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_search_name: {
+        parameters: {
+            query?: {
+                q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NameSearch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_online: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnlineName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerOnline"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_add_found: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnlineName"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerAdded"];
                 };
             };
             /** @description Validation Error */

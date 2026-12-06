@@ -1,0 +1,201 @@
+"""Trova by name in the Planner: the whole catalogue and the added objects, the Criteri ignored
+(planner.md, "Trova"). Rules from old catalogs/lookup.py, ranks from the tavola's type-ahead."""
+
+import json
+import math
+import sqlite3
+from dataclasses import dataclass
+from enum import StrEnum
+
+from ..catalog import designation
+from ..catalog.fuzzy import loose, within_one_edit
+from ..vocab.bodies import added_slug
+from .archive import like_escaped
+from .online_names import key_of
+
+# [D tavola v84 cupola.js:86-98: common names from three characters]
+NAME_FROM = 3
+# [D old catalogs/lookup.py:363: one letter off from four characters]
+MISSPELT_FROM = 4
+
+
+class Match(StrEnum):
+    """How the name was found, strongest first: the order of the list."""
+
+    DESIGNATION = "designation"
+    NAME = "name"
+    NAME_START = "name_start"
+    DESIGNATION_START = "designation_start"
+    WORD_START = "word_start"
+    INSIDE = "inside"
+    MISSPELT = "misspelt"
+
+
+_RANK = {m: i for i, m in enumerate(Match)}
+
+
+@dataclass(frozen=True, slots=True)
+class NameHit:
+    key: str  # catalogue slug, or `added:` + key
+    name: str  # the designation written when one was found, else the main one
+    primary: str | None  # the main designation; None for an added object
+    common_name: str | None
+    type_code: str | None
+    constellation: str | None
+    ra_deg: float
+    dec_deg: float
+    match: Match
+    in_archive: bool
+    magnitude: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class Found:
+    total: int
+    rows: list[NameHit]
+
+
+def _raw_key(q: str) -> str | None:
+    """A code the parser does not read is still in the table as `CODE|NUMBER` (catalog/load.py)."""
+    parts = q.split(None, 1)
+    return f"{parts[0]}|{parts[1]}".upper() if len(parts) == 2 else None
+
+
+def _designations(conn: sqlite3.Connection, q: str) -> dict[str, tuple[Match, str]]:
+    """Catalogue designations, and an added object by its key (`online_names.key_of`)."""
+    keys = [k for k in (designation.key(q), _raw_key(q)) if k]
+    out: dict[str, tuple[Match, str]] = {}
+    for row in conn.execute(
+        "SELECT slug, catalog, designation FROM catalog_names WHERE key IN"
+        " (SELECT value FROM json_each(?))",
+        (json.dumps(keys),),
+    ):
+        out.setdefault(row[0], (Match.DESIGNATION, f"{row[1]} {row[2]}"))
+    for key, name in conn.execute(
+        "SELECT key, name FROM added_objects WHERE key = ?", (key_of(q),)
+    ):
+        out[added_slug(key)] = (Match.DESIGNATION, name)
+    parsed = designation.key(q)
+    if parsed:
+        for row in conn.execute(
+            "SELECT slug, catalog, designation FROM catalog_names"
+            " WHERE key LIKE ? ESCAPE '\\' AND key <> ?",
+            (like_escaped(parsed) + "%", parsed),
+        ):
+            out.setdefault(row[0], (Match.DESIGNATION_START, f"{row[1]} {row[2]}"))
+    return out
+
+
+def _by_text(text: str, q: str) -> Match | None:
+    if text == q:
+        return Match.NAME
+    if text.startswith(q):
+        return Match.NAME_START
+    if any(w.startswith(q) for w in text.replace("-", " ").split()):
+        return Match.WORD_START
+    return Match.INSIDE if q in text else None
+
+
+def _misspelt(text: str, q: str) -> bool:
+    words = [w for w in text.replace("-", " ").split() if len(w) >= MISSPELT_FROM]
+    return within_one_edit(text, q) or any(within_one_edit(w, q) for w in words)
+
+
+def _names(conn: sqlite3.Connection) -> list[tuple[str, str, str]]:
+    """Every name to read as text: (key, name shown, loose text)."""
+    rows = conn.execute(
+        "SELECT slug, name, common_name FROM catalog_entries WHERE common_name IS NOT NULL"
+    ).fetchall()
+    out = [(r[0], r[1], loose(r[2])) for r in rows]
+    for key, name, oname in conn.execute("SELECT key, name, oname FROM added_objects"):
+        out += [(added_slug(key), name, loose(name)), (added_slug(key), name, loose(oname))]
+    return out
+
+
+def _texts(conn: sqlite3.Connection, q: str, *, misspelt: bool) -> dict[str, tuple[Match, str]]:
+    folded = loose(q)
+    if len(folded) < NAME_FROM:
+        return {}
+    names = _names(conn)
+    out: dict[str, tuple[Match, str]] = {}
+    for key, shown, text in names:
+        found = _by_text(text, folded)
+        if found and (key not in out or _RANK[found] < _RANK[out[key][0]]):
+            out[key] = (found, shown)
+    if out or not misspelt or len(folded) < MISSPELT_FROM:
+        return out
+    return {key: (Match.MISSPELT, shown) for key, shown, text in names if _misspelt(text, folded)}
+
+
+_ENTRIES = (
+    "SELECT slug, name, common_name, type_code, constellation, ra_deg, dec_deg, magnitude"
+    " FROM catalog_entries WHERE slug IN (SELECT value FROM json_each(?))"
+)
+_ADDED = (
+    "SELECT :added || key, NULL, NULL, type_code, NULL, ra_deg, dec_deg, NULL FROM added_objects"
+    " WHERE :added || key IN (SELECT value FROM json_each(:keys))"
+)
+
+
+def _hits(conn: sqlite3.Connection, found: dict[str, tuple[Match, str]]) -> list[NameHit]:
+    keys = json.dumps(sorted(found))
+    rows = conn.execute(_ENTRIES, (keys,)).fetchall()
+    rows += conn.execute(_ADDED, {"added": added_slug(""), "keys": keys}).fetchall()
+    shot = {
+        r[0]
+        for r in conn.execute(
+            "SELECT DISTINCT catalog_slug FROM archive_rows WHERE catalog_slug IN"
+            " (SELECT value FROM json_each(?))",
+            (keys,),
+        )
+    }
+    return [
+        NameHit(
+            key=r[0],
+            name=found[r[0]][1],
+            primary=r[1],
+            common_name=r[2],
+            type_code=r[3],
+            constellation=r[4],
+            ra_deg=r[5],
+            dec_deg=r[6],
+            match=found[r[0]][0],
+            in_archive=r[0] in shot,
+            magnitude=r[7],
+        )
+        for r in rows
+    ]
+
+
+def _number(name: str) -> tuple[str, int, str]:
+    code, _, rest = name.partition(" ")
+    digits = "".join(c for c in rest if c.isdigit())
+    return code, int(digits) if digits else 0, rest
+
+
+def _order(hit: NameHit) -> tuple[object, ...]:
+    """Strongest match; then the archive, the shorter designation while typing, the known
+    objects (a common name or Messier), the brighter (tavola cupola.js:74)."""
+    known = hit.common_name is not None or (hit.primary or "").startswith("M ")
+    return (
+        _RANK[hit.match],
+        not hit.in_archive,
+        len(hit.name) if hit.match == Match.DESIGNATION_START else 0,
+        not known,
+        math.inf if hit.magnitude is None else hit.magnitude,
+        _number(hit.name),
+    )
+
+
+def find(conn: sqlite3.Connection, q: str, *, limit: int) -> Found:
+    """`total` counts every hit, the rows are the first `limit`."""
+    q = " ".join(q.split())
+    if not q:
+        return Found(0, [])
+    designated = _designations(conn, q)
+    found = _texts(conn, q, misspelt=not designated)
+    for key, value in designated.items():
+        if key not in found or _RANK[value[0]] < _RANK[found[key][0]]:
+            found[key] = value
+    hits = sorted(_hits(conn, found), key=_order)
+    return Found(len(hits), hits[:limit])

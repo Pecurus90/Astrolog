@@ -1,10 +1,11 @@
 """The "To confirm" page: what the app cannot settle alone."""
 
-from typing import Literal
+from typing import Literal, Self
 
 from pydantic import BaseModel, Field
 
 from ..catalog.sesame import Resolver
+from ..spine.online_names import Lookup
 from .models_page import Page
 from .models_review_groups import (
     FrameRig,
@@ -139,6 +140,17 @@ class OnlineFound(BaseModel):
     source: Resolver | None = Field(
         description="Which list of the CDS knew it: on screen with Sesame and the CDS."
     )
+
+    @classmethod
+    def of(cls, said: Lookup) -> Self:
+        return cls(
+            found=said.found,
+            name=said.oname,
+            ra_deg=said.ra_deg,
+            dec_deg=said.dec_deg,
+            type_code=said.type_code,
+            source=said.resolver,
+        )
 
 
 class CardOnline(BaseModel):

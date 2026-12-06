@@ -44,8 +44,14 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
 
 ### Trova
 
-- Per nome su **tutto il catalogo** dell'app, non solo l'archivio. Se il nome non c'e', Sesame del
-  CDS, con la fonte accanto (fonti online sotto, *Oggetti aggiunti*).
+- Per nome su **tutto il catalogo** dell'app e sugli oggetti aggiunti, non solo l'archivio
+  (`spine/planner_search.py`, `GET /planner/search`): sigla in ogni grafia (`m31`, `Messier 31`;
+  si mostra la sigla scritta, la principale accanto), sigla che comincia cosi' mentre si scrive,
+  nome comune da 3 caratteri (intero, inizio, inizio di parola, dentro); una lettera sbagliata da
+  4 caratteri solo se niente altro risponde, mai un aggancio. Prima il riscontro piu' forte, poi
+  l'archivio, i noti e i piu' luminosi (tavola v84, `cupola.js`). Se il nome non c'e', Sesame del
+  CDS al gesto (`POST /planner/online`), con la fonte accanto; «Vola fin lì» lo aggiunge
+  (`POST /planner/added`; fonti online sotto, *Oggetti aggiunti*).
 - **Criteri**: di catalogo (tipo, dimensione da ... fino a, come `size` min e max di Telescopius;
   costellazione, catalogo, magnitudine, RA, Dec) e del cielo (altezza minima per una durata
   minima, Luna per filtro). Partenza dalle Impostazioni; nel Planner si cambiano per una ricerca

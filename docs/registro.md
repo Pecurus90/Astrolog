@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 484; senza fonte: 0.
-Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 57; T tecnico: 128.
+Valori: 489; senza fonte: 0.
+Fonti: C norma: 235; U usanza: 9; D metodo: 40; M misura: 24; P decisione: 57; T tecnico: 130.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -50,6 +50,12 @@ Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 57; T
 | simbolo | valore | fonte |
 |---|---|---|
 | NightMeasures.site_bortle | `le=9,` | C Bortle 2001: nine classes |
+
+### api/models_planner.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| OnlineName.name | `Field(min_length=1, max_length=200)` | T |
 
 ### api/models_projects.py
 
@@ -117,6 +123,13 @@ Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 57; T
 | simbolo | valore | fonte |
 |---|---|---|
 | ETA_AFTER_S | `60` | P docs/domini/navigazione.md |
+
+### api/planner.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| planner_search_name(q=) | `Query("", max_length=200)` | T |
+| planner_search_name(limit=) | `Query(7, ge=1, le=20)` | D tavola v84 Planner:749: 7 on the desktop |
 
 ### api/previews.py
 
@@ -997,6 +1010,13 @@ Fonti: C norma: 235; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 57; T
 | simbolo | valore | fonte |
 |---|---|---|
 | _ROUNDS | `2` | P ADR 0016 |
+
+### spine/planner_search.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| NAME_FROM | `3` | D tavola v84 cupola.js:86-98: common names from three characters |
+| MISSPELT_FROM | `4` | D old catalogs/lookup.py:363: one letter off from four characters |
 
 ### spine/previews.py
 
