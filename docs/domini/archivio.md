@@ -328,7 +328,8 @@ dalla tavola sta in `handoff/differenze-dalle-tavole.md`.
 
 ## Cosa NON fa
 
-Non ha ancora l'etichetta dei **progetti**, che non esistono. I
+Non ha ancora l'etichetta dei **progetti**: i progetti esistono (passo 44), ma la tavola v82 non
+la disegna, ed e' chiesta a Design (`handoff/per-design.md`). I
 pannelli di un mosaico stanno nella **finestra** dell'oggetto, non nella carta (tavola v76). Non
 mostra l'anteprima nella finestra dell'oggetto ne' nell'elenco: la tavola la disegna solo sulla
 carta. Non mostra **l'ultima notte** (Marco, 22/9/2026): ordina per lei, ma

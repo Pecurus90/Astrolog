@@ -31,6 +31,13 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
   per «Data», mentre il commento (210) dice «per data dell'ultima notte». Nell'app ordina per
   ultima notte, la piu' recente in cima: da correggere nella tavola.
 
+- [da dare] Archivio › etichetta dei progetti, passo 44, 6/12: i progetti ora esistono (pagina
+  Progetti, gruppi In corso, Fermi, Finiti). `archivio.md` vuole la riga dell'Archivio come
+  riepilogo di un progetto concluso, ma la tavola v82 non disegna come la carta, l'elenco e la
+  finestra dell'oggetto dicono che quel gruppo di frame e' un progetto (in corso o finito), ne'
+  il passaggio a Progetti. Da disegnare: l'etichetta sulla carta e nell'elenco, il suo testo, e
+  dove porta il clic.
+
 - [da dare, dopo il porting delle pagine desktop] Telefono come app, 6/12 (Marco: «portarla a
   livello di applicazione stile iPhone / Android»; `docs/idee.md`): oggi alcune pagine sul
   telefono sono la pagina desktop impilata. L'app installata (PWA a tutto schermo) deve sembrare
