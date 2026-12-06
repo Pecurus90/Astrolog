@@ -531,12 +531,15 @@ export function SezioneChiusa({
   sezione,
   inMano,
   salvate,
+  pillola,
   m,
   onRiapri,
 }: {
   sezione: QualeSezione
   inMano: number
   salvate: number
+  /** Al posto del conto: una sezione chiusa da un gesto, non dalle risposte (Decido dopo). */
+  pillola?: string | undefined
   m: Misure
   onRiapri: () => void
 }) {
@@ -549,9 +552,10 @@ export function SezioneChiusa({
     >
       <h2 className="al-conf__blocco-7">{nome}</h2>
       <Pillola stato={inMano > 0 ? "ora" : "salvata"}>
-        {inMano > 0
-          ? t("review.closed.inHand", { n: numero(inMano) })
-          : t("review.closed.saved", { n: numero(salvate) })}
+        {pillola ??
+          (inMano > 0
+            ? t("review.closed.inHand", { n: numero(inMano) })
+            : t("review.closed.saved", { n: numero(salvate) }))}
       </Pillola>
       <a
         className="al-conf__riga-10"

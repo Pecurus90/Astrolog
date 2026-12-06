@@ -158,7 +158,7 @@ export async function montaDashboard({ previsione = {}, stanotte = {}, altre = {
       "/api/v1/tonight": { stato: 200, corpo: { ...STANOTTE_PIENA, ...stanotte } },
       ...notti([NOTTE_ARCHIVIO]), ...cartelle(1), ...calendario(),
       "/api/v1/review": { stato: 200, corpo: { to_confirm: 32 } },
-      "/api/v1/projects": { stato: 200, corpo: { projects: [], home_site: "Cima Ekar" } }, ...altre,
+      "/api/v1/projects": { stato: 200, corpo: { projects: [], home_site: "Cima Ekar", offers: { asked: 0, later: false } } }, ...altre,
     } as never,
   )
   // il formato della consegna: sotto i 700 px il telefono, che si chiede dall'indirizzo

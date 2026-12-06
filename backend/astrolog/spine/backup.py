@@ -193,6 +193,7 @@ def has_answers(data: dict[str, Any]) -> bool:
 _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
+    "project_offer_answers",
 )  # fmt: skip
 
 
@@ -213,6 +214,7 @@ def summary(data: dict[str, Any]) -> dict[str, Any]:
                 "selection_rules",
                 "selection_formulas",
                 "projects",
+                "project_offer_answers",
             )  # fmt: skip
         ),
     }
@@ -292,8 +294,10 @@ def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -
 
 _PROJECT: Final = (
     "catalog_slug", "rig_key", "name", "ra_deg", "dec_deg", "rotation_deg", "cols", "rows",
-    "overlap_pct", "finished_at", "created_at",
+    "overlap_pct", "finished_at", "origin", "created_at",
 )  # fmt: skip
+# a file written before a column was added: its value as the schema's default
+_PROJECT_DEFAULTS: Final = {"origin": "planner"}
 _GOAL: Final = ("panel", "filter_key", "goal_s", "exposure_s")
 _PROJECT_COLUMNS: Final = ", ".join(f'"{c}"' for c in _PROJECT)  # "rows" is a word of SQL
 
@@ -322,7 +326,7 @@ def _restore_projects(conn: sqlite3.Connection, projects: list[dict[str, Any]]) 
         project_id = conn.execute(
             f"INSERT INTO projects ({_PROJECT_COLUMNS}) VALUES ({marks})"  # noqa: S608
             f" ON CONFLICT (catalog_slug, rig_key) DO UPDATE SET {updates} RETURNING id",
-            tuple(p.get(c) for c in _PROJECT),
+            tuple(p.get(c, _PROJECT_DEFAULTS.get(c)) for c in _PROJECT),
         ).fetchone()[0]
         conn.executemany(
             "INSERT OR REPLACE INTO project_goals (project_id, panel, filter_key, goal_s,"
@@ -335,6 +339,8 @@ _SELECTION: Final = (
     ("selection_rules", ("rig_key", "filter_key", "group_key", "draft", "measure", "enabled",
                          "kind", "comparison", "amount")),
     ("selection_formulas", ("rig_key", "filter_key", "group_key", "draft", "text", "enabled")),
+    # "Finito" in the first reading's question (ADR 0052)
+    ("project_offer_answers", ("catalog_slug", "rig_key", "answered_at")),
 )  # fmt: skip
 
 

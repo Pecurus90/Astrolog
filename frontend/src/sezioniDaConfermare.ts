@@ -5,6 +5,8 @@ import type { Chiave } from "./i18n"
  * rispondono. Le leggono l'indice e la sezione stessa, cosi' il nome e l'ancora hanno una casa.
  */
 export const SEZIONI = {
+  // la prima: dopo la prima scansione si chiede una volta (DECISIONI 286, tavola `finiti`)
+  projects: { ancora: "finiti", titolo: "review.projects" },
   lookalikes: { ancora: "strumenti-duplicati", titolo: "review.lookalikes" },
   filters: { ancora: "filtri", titolo: "review.filters" },
   gear: { ancora: "attrezzatura-da-completare", titolo: "review.gear" },

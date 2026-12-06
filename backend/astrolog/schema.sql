@@ -1755,6 +1755,8 @@ CREATE TABLE projects (
   -- partenza 20%, `overlapPercentage = 0.2` del Framing Assistant di N.I.N.A.
   overlap_pct  REAL NOT NULL DEFAULT 20 CHECK (overlap_pct >= 0 AND overlap_pct < 100),
   finished_at  TEXT,              -- «Segna come finito» dell'utente; NULL: aperto
+  -- da dove e' nato: il Planner, o «In corso» nella domanda della prima lettura (44.1)
+  origin       TEXT NOT NULL DEFAULT 'planner' CHECK (origin IN ('planner', 'first_reading')),
   created_at   TEXT NOT NULL,
   UNIQUE (catalog_slug, rig_key),
   CHECK ((ra_deg IS NULL) = (dec_deg IS NULL) AND (ra_deg IS NULL) = (rotation_deg IS NULL))
@@ -1791,6 +1793,42 @@ CREATE TABLE project_hours (
   frames        INTEGER NOT NULL CHECK (frames > 0),
   integration_s REAL NOT NULL CHECK (integration_s >= 0),  -- i frame senza posa non sommano
   PRIMARY KEY (project_id, panel, filter_key)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. Domanda della prima lettura (ADR 0052): oggetto e setup
+-- senza progetto, letti allora; scritte con `project_frames`, ore e inquadratura del progetto.
+CREATE TABLE project_offers (
+  catalog_slug  TEXT NOT NULL,
+  rig_key       TEXT NOT NULL,
+  rig_id        INTEGER NOT NULL,
+  frames        INTEGER NOT NULL CHECK (frames > 0),  -- quelli che contano, come project_hours
+  integration_s REAL NOT NULL CHECK (integration_s >= 0),
+  last_night    TEXT,             -- frames.local_night; NULL: nessun frame sa la notte
+  -- dai frame risolti (`project_offers.framing_of`); NULL: i frame conteranno per nome
+  ra_deg        REAL CHECK (ra_deg >= 0 AND ra_deg < 360),
+  dec_deg       REAL CHECK (dec_deg BETWEEN -90 AND 90),
+  rotation_deg  REAL CHECK (rotation_deg >= 0 AND rotation_deg < 180),
+  CHECK ((ra_deg IS NULL) = (dec_deg IS NULL) AND (ra_deg IS NULL) = (rotation_deg IS NULL)),
+  PRIMARY KEY (catalog_slug, rig_key)
+) STRICT, WITHOUT ROWID;
+
+-- RILEVATO. Le ore per filtro di ogni coppia della domanda, come `project_hours`.
+CREATE TABLE project_offer_hours (
+  catalog_slug  TEXT NOT NULL,
+  rig_key       TEXT NOT NULL,
+  filter_key    TEXT NOT NULL,    -- come `project_goals`
+  frames        INTEGER NOT NULL CHECK (frames > 0),
+  integration_s REAL NOT NULL CHECK (integration_s >= 0),
+  PRIMARY KEY (catalog_slug, rig_key, filter_key)
+) STRICT, WITHOUT ROWID;
+
+-- DICHIARATO. «Finito» nella domanda della prima lettura: la coppia resta in Archivio e esce
+-- dalla domanda. «In corso» non si scrive qui: e' un progetto (`projects.origin`).
+CREATE TABLE project_offer_answers (
+  catalog_slug TEXT NOT NULL,
+  rig_key      TEXT NOT NULL,     -- come `projects`: segue rinomina e unione del setup
+  answered_at  TEXT NOT NULL,
+  PRIMARY KEY (catalog_slug, rig_key)
 ) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. Le misure di un progetto, tutti i filtri insieme: mediane sui frame che contano
@@ -2274,6 +2312,12 @@ CREATE TRIGGER archive_options_filter_in AFTER INSERT ON filters BEGIN
 CREATE TRIGGER archive_options_filter_out AFTER DELETE ON filters BEGIN
   DELETE FROM derived_fresh WHERE name = 'archive_options'; END;
 CREATE TRIGGER archive_options_filter_moved AFTER UPDATE OF name, is_none ON filters BEGIN
+  DELETE FROM derived_fresh WHERE name = 'archive_options'; END;
+-- un progetto aperto toglie i suoi frame dall'Archivio (`counts.ALONE`); i frame che tiene li
+-- guarda `project_frames.write`, che li riscrive interi
+CREATE TRIGGER archive_options_project_out AFTER DELETE ON projects BEGIN
+  DELETE FROM derived_fresh WHERE name = 'archive_options'; END;
+CREATE TRIGGER archive_options_project_moved AFTER UPDATE OF finished_at ON projects BEGIN
   DELETE FROM derived_fresh WHERE name = 'archive_options'; END;
 
 -- DERIVATO (ADR 0048): camera e offset che i file dei frame scrivono, con quanti frame. Le

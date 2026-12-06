@@ -51,6 +51,22 @@ export const enProgetti = {
   "projects.row.of": "of {ore}",
   "projects.row.over": "+ {ore}",
   "projects.row.noGoal": "no goal",
+  "projects.row.fromReading": "from the first scan \u00b7 goal to write",
+  "projects.offers.title": "First scan done",
+  "projects.offers.question": "Which projects are finished?",
+  "projects.offers.done": "first scan done",
+  "projects.offers.text.one":
+    "1 object already shot. Finished stays in the Archive; In progress becomes a project with the hours already done, you write the goal. Asked once.",
+  "projects.offers.text":
+    "{n} objects already shot. Finished stays in the Archive; In progress becomes a project with the hours already done, you write the goal. Asked once.",
+  "projects.offers.dash.one":
+    "1 object shot. Finished stays in the Archive; In progress becomes a project, with the hours already done. Asked once.",
+  "projects.offers.dash":
+    "{n} objects shot. Finished stays in the Archive; In progress becomes a project, with the hours already done. Asked once.",
+  "projects.offers.dash.sub": "{file} files read, {notti} nights",
+  "projects.offers.all": "All finished",
+  "projects.offers.choose": "I choose \u2197",
+  "projects.offers.later": "Decide later",
   "projects.zero": "0 h",
 
   "projects.months.lessThanOne": "less than a month",

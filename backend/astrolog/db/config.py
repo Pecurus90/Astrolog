@@ -26,6 +26,9 @@ KEYS: dict[str, Key] = {
     "user_name": Key(str, None, "lo dice l'utente nel wizard"),
     "language": Key(str, "it", "la lingua in cui l'app si costruisce; l'inglese e' la seconda"),
     "onboarding_done_at": Key(str, None, "il timbro del primo avvio: un fatto, non un'euristica"),
+    "offers_later_at": Key(
+        str, None, "il timbro di 'Decido dopo' sulla domanda dei progetti finiti: un fatto"
+    ),
     "astap_path": Key(
         str,
         None,
@@ -109,6 +112,7 @@ class Preferences:
     user_name: str | None
     language: str
     onboarding_done_at: str | None
+    offers_later_at: str | None
     astap_path: str | None
     sky_service_key: str | None
     meteoblue_key: str | None

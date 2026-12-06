@@ -125,6 +125,7 @@ function progetti(
   righe: (typeof RIGA)[],
   porte: Parameters<typeof rispondi>[0] = {},
   casa: string | null = "Casa",
+  offers = { asked: 0, later: false },
 ) {
   rispondi({
     ...porte,
@@ -132,7 +133,10 @@ function progetti(
     ...Object.fromEntries(
       righe.map((r) => [`/api/v1/projects/${r.id}`, { stato: 200, corpo: scheda(r) }]),
     ),
-    "/api/v1/projects": { stato: 200, corpo: { projects: righe, home_site: casa } },
+    "/api/v1/projects": {
+      stato: 200,
+      corpo: { projects: righe, home_site: casa, offers },
+    },
     "/api/v1/gear": {
       stato: 200,
       corpo: {
@@ -165,6 +169,24 @@ async function apri(indirizzo = "/progetti") {
 }
 
 describe("la pagina Progetti", () => {
+  it("un progetto nato dalla prima scansione senza obiettivo lo dice nella riga", async () => {
+    // [T] Progetti.dc.html 191, 201: «dalla prima scansione · obiettivo da scrivere», anello «—»
+    const nato = { ...RIGA, origin: "first_reading", goal_s: null, done_pct: null }
+    progetti([nato as unknown as typeof RIGA])
+    await apri()
+    expect(await screen.findByText("dalla prima scansione · obiettivo da scrivere")).toBeDefined()
+    expect(screen.getAllByText("senza obiettivo").length).toBeGreaterThan(0)
+  })
+
+  it("la domanda della prima scansione sta in cima all'elenco, anche senza progetti", async () => {
+    // [T] Progetti.dc.html 37, 305
+    progetti([], {}, "Casa", { asked: 3, later: false })
+    await apri()
+    const c = within(await screen.findByRole("region", { name: "Prima scansione finita" }))
+    expect(c.getByText(/^3 oggetti già ripresi\. Finito resta in Archivio/)).toBeDefined()
+    expect(c.getByRole("button", { name: "Decido dopo" })).toBeDefined()
+  })
+
   it("mette ogni progetto nel suo gruppo con la riga che l'API gli da'", async () => {
     progetti([RIGA, ATTESA, FERMO, FINITO])
     await apri()

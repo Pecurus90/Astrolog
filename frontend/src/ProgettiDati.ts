@@ -40,6 +40,8 @@ export function durataDi(mesi: number): string {
 
 /** The list row's state line (Progetti.dc.html `statoDi`, 191). */
 export function statoDi(p: Riga): string {
+  // [T] Progetti.dc.html 191: nato da "In corso" dopo la prima scansione, obiettivo vuoto
+  if (p.origin === "first_reading" && p.goal_s === null) return t("projects.row.fromReading")
   switch (p.group) {
     case "running":
       if (p.goal_reached) return t("projects.row.reached")

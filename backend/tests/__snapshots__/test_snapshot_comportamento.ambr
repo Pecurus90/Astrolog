@@ -2977,6 +2977,9 @@
     'optics_choices': list([
       'Askar 103Apo',
     ]),
+    'projects': list([
+    ]),
+    'projects_later': False,
     'rig_choices': list([
       dict({
         'camera': 'ATR2600M(USB2.0)',

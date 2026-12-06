@@ -12,6 +12,11 @@ def is_fresh(conn: sqlite3.Connection) -> bool:
     return found is not None
 
 
+def mark_stale(conn: sqlite3.Connection) -> None:
+    """For an input a trigger cannot watch: a table its writer rewrites whole every round."""
+    conn.execute("DELETE FROM derived_fresh WHERE name = ?", (ARCHIVE,))
+
+
 def mark_fresh(conn: sqlite3.Connection) -> None:
     """Inside the writer's BEGIN IMMEDIATE, after the tables: no write can fall in between."""
     conn.execute("INSERT OR IGNORE INTO derived_fresh(name) VALUES (?)", (ARCHIVE,))

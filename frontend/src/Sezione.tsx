@@ -29,6 +29,7 @@ export function Sezione<V>({
   chiave,
   riga,
   piede,
+  corpo,
 }: {
   quale: QualeSezione
   domanda?: string
@@ -40,6 +41,9 @@ export function Sezione<V>({
   riga: (v: V, indice: number) => ReactNode
   /** Cio' che sta sotto le domande: gli oggetti gia' riconosciuti. */
   piede?: ReactNode
+  /** Una sezione che e' una domanda sola su tante righe (Progetti finiti): al posto delle voci,
+   *  col perche' sempre in vista. */
+  corpo?: ReactNode
 }) {
   const { ancora, titolo } = SEZIONI[quale]
   const m = MISURE[useContext(FormatoConf)]
@@ -47,7 +51,9 @@ export function Sezione<V>({
   const { aperta } = useContext(DomandaAperta)
   // `quale:` da solo e' un elenco aperto senza domanda (gli oggetti identificati): niente perche'
   const quiSiLavora =
-    caso !== null || ((aperta?.startsWith(`${quale}:`) ?? false) && aperta !== `${quale}:`)
+    corpo !== undefined ||
+    caso !== null ||
+    ((aperta?.startsWith(`${quale}:`) ?? false) && aperta !== `${quale}:`)
   const sola = caso === null ? null : voci[caso]
   return (
     <section
@@ -64,15 +70,16 @@ export function Sezione<V>({
           {/* senza domande la sezione c'e' per il suo piede: "0 domande" non direbbe niente */}
           {voci.length > 0 && (
             <span className="al-conf__testo-10">
-              {t("review.questions", { n: numero(voci.length) })}
+              {t("review.questions", { n: numero(corpo === undefined ? voci.length : 1) })}
             </span>
           )}
         </span>
         {domanda && quiSiLavora && <p className="al-conf__blocco-8">{domanda}</p>}
       </header>
-      {caso === null
-        ? voci.map((v, indice) => <Fragment key={chiave(v)}>{riga(v, indice)}</Fragment>)
-        : sola !== undefined && sola !== null && riga(sola, caso)}
+      {corpo ??
+        (caso === null
+          ? voci.map((v, indice) => <Fragment key={chiave(v)}>{riga(v, indice)}</Fragment>)
+          : sola !== undefined && sola !== null && riga(sola, caso))}
       {/* sul telefono un caso solo: il piede c'e' solo se la sezione non ha casi */}
       {(caso === null || voci.length === 0) && piede}
     </section>

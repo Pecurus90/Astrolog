@@ -32,10 +32,12 @@ import { SezioneFiltri } from "./SezioneFiltri"
 import { SezioneLuoghi } from "./SezioneLuoghi"
 import { SezioneMosaici } from "./SezioneMosaici"
 import { SezioneOggetti } from "./SezioneOggetti"
+import { SezioneProgettiFiniti } from "./SezioneProgettiFiniti"
 import { SezioneSenzaData } from "./SezioneSenzaData"
 import { SezioneSenzaTipo } from "./SezioneSenzaTipo"
 import { api } from "./api/client"
 import { motivo } from "./api/motivo"
+import { useDomandaDeiFiniti } from "./api/progetti"
 import { useRevisione } from "./api/revisione"
 import type { components } from "./api/schema"
 import { type Chiave, numero, t } from "./i18n"
@@ -45,6 +47,7 @@ type Schema = components["schemas"]
 // Le risposte in mano, una voce per sezione, coi nomi dell'API: cosi' l'Applica le manda come
 // sono, e una sezione nuova e' una riga qui e non uno stato in piu' da tenere in pari.
 type Accumulo = {
+  projects: Record<string, Schema["ProjectOfferEdit"]>
   lookalikes: Record<string, Schema["LookalikeEdit"]>
   filters: Record<number, Schema["FilterEdit"]>
   gear: Record<string, Schema["GearEdit"]>
@@ -55,6 +58,7 @@ type Accumulo = {
   mosaics: Record<string, Schema["MosaicEdit"]>
 }
 const VUOTO: Accumulo = {
+  projects: {},
   lookalikes: {},
   filters: {},
   gear: {},
@@ -126,6 +130,7 @@ function LaPagina({ formato }: { formato: Formato }) {
   // L'esito dell'ultimo Applica si chiude: non deve restare a schermo fino al prossimo.
   const [esitoChiuso, setEsitoChiuso] = useState(false)
   const cache = useQueryClient()
+  const { riapri } = useDomandaDeiFiniti()
   /** Chi scrive nella voce di una sezione: una risposta tolta (`null`) **sparisce** -- lasciarla
    *  dentro vuota manderebbe una domanda a cui l'utente ha smesso di rispondere, e terrebbe acceso
    *  l'Applica su niente. Lo scrittore di una sezione e' **sempre lo stesso**: una sezione
@@ -158,6 +163,7 @@ function LaPagina({ formato }: { formato: Formato }) {
       // dicono "di queste non ho risposto", e il contratto le vuole tutte.
       const { data, error } = await api.POST("/api/v1/review/apply", {
         body: {
+          projects: Object.values(accumulo.projects),
           lookalikes: Object.values(accumulo.lookalikes),
           filters: Object.values(accumulo.filters),
           gear: Object.values(accumulo.gear),
@@ -220,7 +226,12 @@ function LaPagina({ formato }: { formato: Formato }) {
   const inMano = Object.values(accumulo).reduce((quante, r) => quante + Object.keys(r).length, 0)
   // Per ogni sezione, le sue domande come le vede la pagina: la chiave, e se ha una risposta
   // salvata. Nell'ordine dell'API, che e' quello in cui si disegnano.
+  // "Decido dopo" le toglie dal conto: la sezione resta, chiusa (DECISIONI 288)
+  const offerte = dati.projects ?? []
   const domande: Record<QualeSezione, { chiave: string; salvata: boolean }[]> = {
+    // una domanda sola su tante righe (tavola 317): conta 1, come nell'API
+    projects:
+      dati.projects_later || offerte.length === 0 ? [] : [{ chiave: "projects", salvata: false }],
     lookalikes: (dati.lookalikes ?? []).map((g) => ({ chiave: String(g.id), salvata: false })),
     filters: (dati.filters ?? []).map((f) => ({ chiave: String(f.id), salvata: false })),
     // una scheda a meta' conta finche' non ha tutte le parti che chiede
@@ -231,12 +242,22 @@ function LaPagina({ formato }: { formato: Formato }) {
     undated: (dati.undated ?? []).map((g) => ({ chiave: g.key, salvata: g.answer !== null })),
     mosaics: (dati.mosaics ?? []).map((x) => ({ chiave: x.key, salvata: x.answer !== null })),
   }
-  const inManoDi = (s: QualeSezione) => accumulo[s] as Record<string, unknown>
+  // Progetti finiti: una scelta su una riga qualsiasi mette in mano la domanda intera
+  const inManoDi = (s: QualeSezione) =>
+    s === "projects"
+      ? Object.keys(accumulo.projects).length > 0
+        ? { projects: true }
+        : {}
+      : (accumulo[s] as Record<string, unknown>)
   const senzaRisposta = (s: QualeSezione) =>
     domande[s].filter((d) => !d.salvata && !inManoDi(s)[d.chiave])
   // Oggetti c'e' anche senza domande: gli oggetti a posto si correggono da li'.
   const soloAPosto = domande.objects.length === 0 && dati.settled_objects > 0
-  const presenti = TUTTE.filter((s) => domande[s].length > 0 || (s === "objects" && soloAPosto))
+  const rimandata = dati.projects_later && offerte.length > 0
+  const presenti = TUTTE.filter(
+    (s) =>
+      domande[s].length > 0 || (s === "objects" && soloAPosto) || (s === "projects" && rimandata),
+  )
   // Quante domande di ogni sezione aspettano ancora: senza risposta salvata e senza una in mano.
   // Dipende da cio' che l'utente ha appena scelto, quindi si conta qui e non nell'API.
   const aspettano = Object.fromEntries(TUTTE.map((s) => [s, senzaRisposta(s).length])) as Record<
@@ -262,11 +283,14 @@ function LaPagina({ formato }: { formato: Formato }) {
   if (scelta === undefined && partenza !== null) setScelta(partenza)
   // Una sezione con tutte le risposte si chiude in una riga, al suo posto. Non quella su cui si
   // sta lavorando: si chiuderebbe sotto le mani.
+  // Progetti finiti si chiude solo con "Decido dopo": con le scelte in mano resta aperta (tavola 269)
   const chiusa = (s: QualeSezione) =>
-    domande[s].length > 0 &&
-    aspettano[s] === 0 &&
-    !riaperte.includes(s) &&
-    !(aperta?.startsWith(`${s}:`) ?? false)
+    s === "projects"
+      ? rimandata && !riaperte.includes(s)
+      : domande[s].length > 0 &&
+        aspettano[s] === 0 &&
+        !riaperte.includes(s) &&
+        !(aperta?.startsWith(`${s}:`) ?? false)
   const statoDelle = (s: QualeSezione): StatoRisposta[] =>
     domande[s].map((d) => statoDi(d.salvata, Boolean(inManoDi(s)[d.chiave])))
 
@@ -346,6 +370,13 @@ function LaPagina({ formato }: { formato: Formato }) {
 
   // Le sezioni, scritte una volta: la pagina larga le mette in fila, il telefono una alla volta.
   const sezioni: Record<QualeSezione, ReactNode> = {
+    projects: (
+      <SezioneProgettiFiniti
+        offerte={offerte}
+        risposte={accumulo.projects}
+        onRisposta={scrivi("projects")}
+      />
+    ),
     lookalikes: (
       <SezioneStessoPezzo
         gruppi={dati.lookalikes}
@@ -478,7 +509,8 @@ function LaPagina({ formato }: { formato: Formato }) {
         </Guscio>
       )
     }
-    const casi = domande[qui]
+    // Progetti finiti e' una domanda sola su tante righe: tutte insieme, niente casi
+    const casi = qui === "projects" ? [] : domande[qui]
     const k = Math.min(caso, Math.max(0, casi.length - 1))
     const idCaso = casi[k] ? `${qui}:${casi[k].chiave}` : null
     return (
@@ -571,8 +603,13 @@ function LaPagina({ formato }: { formato: Formato }) {
                   // tutte quelle in mano, anche la correzione di un oggetto a posto
                   inMano={Object.keys(inManoDi(s)).length}
                   salvate={domande[s].length}
+                  pillola={s === "projects" ? t("review.projects.closed") : undefined}
                   m={m}
-                  onRiapri={() => setRiaperte((prima) => [...prima, s])}
+                  onRiapri={() => {
+                    setRiaperte((prima) => [...prima, s])
+                    // Decido dopo sta sul server: Riapri lo toglie, la domanda torna nel conto
+                    if (s === "projects" && rimandata) riapri.mutate()
+                  }}
                 />
               ) : (
                 <Fragment key={s}>{sezioni[s]}</Fragment>

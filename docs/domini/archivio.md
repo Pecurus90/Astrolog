@@ -80,11 +80,15 @@ in `backend/tests/test_spine_archive_mosaic.py` (le righe dei mosaici) e in
 
 ## Le decisioni
 
-**L'Archivio e' la vetrina del lavoro finito** (Marco, 22/9/2026). Un progetto nasce **solo nel
-Planner**, e l'Archivio non lo propone (Marco, 24/10/2026): si sceglie un oggetto e ci si da' un
-obiettivo -- tante ore, tanti frame, quel che sara'. Finche' e' aperto si guarda nei Progetti e nelle Notti; **quando e' concluso
-passa in Archivio**, e la riga e' il **riepilogo di quel progetto**. Quindi la riga dell'Archivio
-sara' un **progetto chiuso, non un oggetto**.
+**L'Archivio e' la vetrina del lavoro finito** (Marco, 22/9/2026). Un progetto nasce nel
+Planner, e l'Archivio non lo propone da solo (Marco, 24/10/2026): si sceglie un oggetto e ci si da'
+un obiettivo -- tante ore, tanti frame, quel che sara'. Dopo la prima scansione l'app chiede una
+volta quali oggetti gia' ripresi sono finiti, e «In corso» crea il progetto (Marco, 27/10 e 6/12;
+ADR 0052). Finche' e' aperto si guarda nei Progetti e nelle Notti:
+**i frame che un progetto aperto tiene escono dall'Archivio** (solo quelli del suo setup; righe,
+conti, criteri e finestra dell'oggetto; i mosaici confermati restano nella loro riga), e **quando
+e' concluso tornano in Archivio**. Domani la riga sara' il **riepilogo di quel progetto**: un
+progetto chiuso, non un oggetto.
 
 **Due progetti sullo stesso oggetto si distinguono dal puntamento** (Marco, 22/9/2026): se le
 coordinate coincidono e' la stessa cosa -- riprese aggiunte allo stesso progetto, anche a un anno

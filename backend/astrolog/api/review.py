@@ -9,9 +9,11 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, Query, Request
 
 from ..clock import now_iso
+from ..db import config
 from ..pipeline import night_measures
 from ..selection import rewrite as selection_rewrite
-from ..spine import frame_proofs
+from ..site_of import home_tonight
+from ..spine import frame_proofs, project_ahead, project_read
 from ..spine import mosaic_proposals as mosaic_reader
 from ..spine import signature_page as gear_reader
 from ..spine import typeless as typeless_reader
@@ -25,6 +27,7 @@ from .models_page import page_of
 from .models_review import (
     BandOut,
     FilterOut,
+    ProjectOffer,
     ReviewOut,
     ReviewSectionKey,
     ReviewSectionOut,
@@ -89,9 +92,13 @@ def review(conn: sqlite3.Connection = Depends(get_db)) -> ReviewOut:
     mosaic_rows = mosaic_reader.candidates(conn)
     mosaics = [MosaicCandidate(**asdict(m)) for m in mosaic_rows]
     pairs = lookalike.lookalikes(conn)
+    offers = [ProjectOffer(**o) for o in project_read.offers(conn)]
+    later = config.read(conn).offers_later_at is not None
     # Seeing a question is not answering it: each counts until answered. In the page's order
     # (frontend `sezioniDaConfermare.ts`).
     counts: dict[ReviewSectionKey, int] = {
+        # one question over many rows (tavola v72); "Decido dopo" closes it, or it never ends
+        "projects": 0 if later else min(len(offers), 1),
         "lookalikes": len(pairs),
         "filters": len(filters),
         # a card counts until every part it asks is answered
@@ -106,6 +113,8 @@ def review(conn: sqlite3.Connection = Depends(get_db)) -> ReviewOut:
     sections = [ReviewSectionOut(key=k, count=n) for k, n in counts.items() if n]
     to_confirm = sum(counts.values())
     return ReviewOut(
+        projects=offers,
+        projects_later=later,
         lookalikes=pairs,
         filters=filters,
         filter_choices=page.filter_choices(conn),
@@ -176,6 +185,9 @@ def apply(
         state.behind.refresh_previews()  # and a group's reference with them (ADR 0051)
     if body.unclear:  # "these coordinates are that site": its sky from the frames follows
         sky_follows(request)
+    if body.projects:  # a project born from In corso: its group and next night, after the write
+        project_ahead.follow(conn, home_tonight(conn))
+        conn.commit()
     # without frames to redo the worker is not taken for nothing
     started = bool(done.requeued) and work.after(state, _stages_touched(body))
     return ReviewApplied(

@@ -206,8 +206,39 @@ class SettledObjects(Page[ObjectCard]):
     they grow with the archive. They open from the Objects section, and are corrected from there."""
 
 
+class OfferFilter(BaseModel):
+    filter_key: str = Field(description="'' for frames without a filter.")
+    filter_name: str | None = Field(description="Gear's name; null: no filter row has that key.")
+    passband: str | None
+    done_s: float
+    frames: int
+
+
+class ProjectOffer(BaseModel):
+    """One object and rig of the first reading without a project (ADR 0052): Finito stays in the
+    Archivio, In corso becomes a project at once."""
+
+    catalog_slug: str
+    rig_key: str
+    object_name: str
+    common_name: str | None
+    rig_title: str | None
+    done_s: float = Field(description="The hours the project would start from, as it counts them.")
+    frames: int
+    last_night: str | None = Field(description="YYYY-MM-DD; null: no frame knows its night.")
+    filters: list[OfferFilter] = Field(description="Most done first.")
+
+
 class ReviewOut(BaseModel):
     """The whole page in one response: it is not a paged list, it is the open questions."""
+
+    projects: list[ProjectOffer] = Field(
+        description="The first reading's question: which objects already shot are finished."
+        " Empty until the first reading and its sky are done."
+    )
+    projects_later: bool = Field(
+        description="'Decido dopo': the section shows closed and does not count in `to_confirm`."
+    )
 
     lookalikes: list[LookalikeOut] = Field(
         description="Two spellings that look like the same camera."
@@ -254,7 +285,15 @@ class ReviewOut(BaseModel):
 
 
 ReviewSectionKey = Literal[
-    "lookalikes", "filters", "gear", "objects", "typeless", "unclear", "undated", "mosaics"
+    "projects",
+    "lookalikes",
+    "filters",
+    "gear",
+    "objects",
+    "typeless",
+    "unclear",
+    "undated",
+    "mosaics",
 ]
 
 

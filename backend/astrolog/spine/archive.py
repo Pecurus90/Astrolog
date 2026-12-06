@@ -21,8 +21,11 @@ SELECT 'o:' || o.id AS row_key, o.id, NULL AS mosaic_key, o.catalog_slug, {NAME_
 FROM objects o
 LEFT JOIN catalog_entries e ON e.slug = o.catalog_slug
 LEFT JOIN catalog_names c ON c.slug = o.catalog_slug AND c.is_primary = 1
-WHERE o.id NOT IN (SELECT f.object_id FROM frames f WHERE f.mosaic_key IS NOT NULL
-                   AND f.copy_of IS NULL AND f.set_aside IS NULL AND f.object_id IS NOT NULL)
+WHERE (o.id NOT IN (SELECT f.object_id FROM frames f WHERE f.mosaic_key IS NOT NULL
+                    AND f.copy_of IS NULL AND f.set_aside IS NULL AND f.object_id IS NOT NULL)
+       AND o.id NOT IN (SELECT f.object_id FROM project_frames pf
+                        JOIN frames f ON f.id = pf.frame_id
+                        JOIN projects pj ON pj.id = pf.project_id WHERE pj.finished_at IS NULL))
    OR EXISTS (SELECT 1 FROM frames f WHERE f.object_id = o.id
               AND f.copy_of IS NULL AND f.set_aside IS NULL AND {counts.ALONE})"""  # noqa: S608 - constant fragments of the spine
 

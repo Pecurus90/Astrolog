@@ -50,6 +50,22 @@ export const itProgetti = {
   "projects.row.of": "di {ore}",
   "projects.row.over": "+ {ore}",
   "projects.row.noGoal": "senza obiettivo",
+  "projects.row.fromReading": "dalla prima scansione \u00b7 obiettivo da scrivere",
+  "projects.offers.title": "Prima scansione finita",
+  "projects.offers.question": "Quali progetti sono finiti?",
+  "projects.offers.done": "prima scansione finita",
+  "projects.offers.text.one":
+    "1 oggetto gi\u00e0 ripreso. Finito resta in Archivio; In corso diventa un progetto con le ore gi\u00e0 fatte, l'obiettivo lo scrivi tu. Si chiede una volta.",
+  "projects.offers.text":
+    "{n} oggetti gi\u00e0 ripresi. Finito resta in Archivio; In corso diventa un progetto con le ore gi\u00e0 fatte, l'obiettivo lo scrivi tu. Si chiede una volta.",
+  "projects.offers.dash.one":
+    "1 oggetto ripreso. Finito resta in Archivio; In corso diventa un progetto, con le ore gi\u00e0 fatte. Si chiede una volta.",
+  "projects.offers.dash":
+    "{n} oggetti ripresi. Finito resta in Archivio; In corso diventa un progetto, con le ore gi\u00e0 fatte. Si chiede una volta.",
+  "projects.offers.dash.sub": "{file} file letti, {notti} notti",
+  "projects.offers.all": "Tutti finiti",
+  "projects.offers.choose": "Scelgo io \u2197",
+  "projects.offers.later": "Decido dopo",
   "projects.zero": "0 h",
 
   "projects.months.lessThanOne": "meno di un mese",

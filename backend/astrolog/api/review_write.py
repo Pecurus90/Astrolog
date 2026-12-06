@@ -17,6 +17,7 @@ from ..spine import (
     object_answer,
     online_names,
     previews,
+    project_write,
     rigs,
     typeless_answer,
     undated,
@@ -104,8 +105,16 @@ def apply_answers(conn: sqlite3.Connection, body: ReviewApply, now: str) -> Appl
     for edit in body.undated:
         requeued.update(undated.declare(conn, edit.key, edit.night.isoformat(), now))
         changed += 1
-    out.changed = changed
+    out.changed = changed + _answer_projects(conn, body)
     return out
+
+
+def _answer_projects(conn: sqlite3.Connection, body: ReviewApply) -> int:
+    """The first reading's question; a pair no longer asked is an old page."""
+    answers = [(e.catalog_slug, e.rig_key, e.answer == "finished") for e in body.projects]
+    if project_write.answer_all(conn, answers) < len(answers):
+        raise HTTPException(status_code=404, detail={"code": "not_found"})
+    return len(answers)
 
 
 def _other_none_filter(conn: sqlite3.Connection, filter_id: int) -> int | None:

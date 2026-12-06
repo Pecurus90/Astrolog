@@ -63,6 +63,12 @@ def is_builtin_slug(slug: str | None) -> bool:
     return is_body_slug(slug) or bool(minor_of_slug(slug)) or bool(added_of_slug(slug))
 
 
+def moves(slug: str | None) -> bool:
+    """A body or a comet: no fixed project yet (planner.md, Sistema solare); an added object
+    stays put."""
+    return is_builtin_slug(slug) and added_of_slug(slug) is None
+
+
 def name_in(body: str, language: str) -> str:
     return NAMES[body][language]
 

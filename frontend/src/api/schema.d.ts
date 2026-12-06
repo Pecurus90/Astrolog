@@ -967,6 +967,48 @@ export interface paths {
         patch: operations["edit_project"];
         trace?: never;
     };
+    "/api/v1/projects/offers/finished": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Offers All Finished
+         * @description Tutti finiti, from the Dashboard or Progetti: every pair still asked stays in the
+         *     Archivio, and the question closes.
+         */
+        post: operations["offers_all_finished"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/offers/later": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Offers Later
+         * @description Decido dopo hides the cards and stops counting in Da confermare; the question stays
+         *     there, closed, until "Riapri" (`later` false).
+         */
+        put: operations["offers_later"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scan": {
         parameters: {
             query?: never;
@@ -5682,6 +5724,46 @@ export interface components {
             size_arcmin: number | null;
             moon: components["schemas"]["BesideTheMoon"] | null;
         };
+        /** OfferFilter */
+        OfferFilter: {
+            /**
+             * Filter Key
+             * @description '' for frames without a filter.
+             */
+            filter_key: string;
+            /**
+             * Filter Name
+             * @description Gear's name; null: no filter row has that key.
+             */
+            filter_name: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Done S */
+            done_s: number;
+            /** Frames */
+            frames: number;
+        };
+        /** OffersLater */
+        OffersLater: {
+            /** Later */
+            later: boolean;
+        };
+        /**
+         * OffersOut
+         * @description The first reading's question, for the cards of Dashboard and Progetti (ADR 0052).
+         */
+        OffersOut: {
+            /**
+             * Asked
+             * @description Pairs of object and rig still to answer; 0 before the first reading and its sky are done.
+             */
+            asked: number;
+            /**
+             * Later
+             * @description 'Decido dopo': the cards hide, Da confermare keeps it.
+             */
+            later: boolean;
+        };
         /**
          * OffsetBias
          * @description A camera's bias at one offset its files write (ADR 0022): it gives the sky brightness.
@@ -6118,6 +6200,12 @@ export interface components {
             stalled: components["schemas"]["Stalled"] | null;
             /** Finished At */
             finished_at: string | null;
+            /**
+             * Origin
+             * @description first_reading: born from 'In corso' after the first reading.
+             * @enum {string}
+             */
+            origin: "planner" | "first_reading";
             framing: components["schemas"]["Framing"] | null;
             /**
              * Kind
@@ -6187,6 +6275,7 @@ export interface components {
              * @description Null: no home site, so no good months.
              */
             home_site: string | null;
+            offers: components["schemas"]["OffersOut"];
         };
         /** ProjectMeasures */
         ProjectMeasures: {
@@ -6232,6 +6321,55 @@ export interface components {
              * @description Null without Moon, zone or dark.
              */
             shooting: ("broadband" | "mixed" | "narrowband") | null;
+        };
+        /**
+         * ProjectOffer
+         * @description One object and rig of the first reading without a project (ADR 0052): Finito stays in the
+         *     Archivio, In corso becomes a project at once.
+         */
+        ProjectOffer: {
+            /** Catalog Slug */
+            catalog_slug: string;
+            /** Rig Key */
+            rig_key: string;
+            /** Object Name */
+            object_name: string;
+            /** Common Name */
+            common_name: string | null;
+            /** Rig Title */
+            rig_title: string | null;
+            /**
+             * Done S
+             * @description The hours the project would start from, as it counts them.
+             */
+            done_s: number;
+            /** Frames */
+            frames: number;
+            /**
+             * Last Night
+             * @description YYYY-MM-DD; null: no frame knows its night.
+             */
+            last_night: string | null;
+            /**
+             * Filters
+             * @description Most done first.
+             */
+            filters: components["schemas"]["OfferFilter"][];
+        };
+        /**
+         * ProjectOfferEdit
+         * @description The first reading's question: finished stays in the Archivio, running is a project.
+         */
+        ProjectOfferEdit: {
+            /** Catalog Slug */
+            catalog_slug: string;
+            /** Rig Key */
+            rig_key: string;
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "finished" | "running";
         };
         /** ProjectRow */
         ProjectRow: {
@@ -6304,6 +6442,12 @@ export interface components {
             stalled: components["schemas"]["Stalled"] | null;
             /** Finished At */
             finished_at: string | null;
+            /**
+             * Origin
+             * @description first_reading: born from 'In corso' after the first reading.
+             * @enum {string}
+             */
+            origin: "planner" | "first_reading";
             framing: components["schemas"]["Framing"] | null;
             /**
              * Kind
@@ -6448,6 +6592,11 @@ export interface components {
          */
         ReviewApply: {
             /**
+             * Projects
+             * @default []
+             */
+            projects: components["schemas"]["ProjectOfferEdit"][];
+            /**
              * Lookalikes
              * @default []
              */
@@ -6493,6 +6642,16 @@ export interface components {
          * @description The whole page in one response: it is not a paged list, it is the open questions.
          */
         ReviewOut: {
+            /**
+             * Projects
+             * @description The first reading's question: which objects already shot are finished. Empty until the first reading and its sky are done.
+             */
+            projects: components["schemas"]["ProjectOffer"][];
+            /**
+             * Projects Later
+             * @description 'Decido dopo': the section shows closed and does not count in `to_confirm`.
+             */
+            projects_later: boolean;
             /**
              * Lookalikes
              * @description Two spellings that look like the same camera.
@@ -6569,7 +6728,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "lookalikes" | "filters" | "gear" | "objects" | "typeless" | "unclear" | "undated" | "mosaics";
+            key: "projects" | "lookalikes" | "filters" | "gear" | "objects" | "typeless" | "unclear" | "undated" | "mosaics";
             /** Count */
             count: number;
         };
@@ -10519,6 +10678,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    offers_all_finished: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OffersOut"];
+                };
+            };
+        };
+    };
+    offers_later: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OffersLater"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OffersOut"];
                 };
             };
             /** @description Validation Error */

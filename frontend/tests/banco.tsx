@@ -450,6 +450,8 @@ const fatta =
 /** La pagina di *Da confermare* come la manda `GET /api/v1/review`, tipata dallo schema: un campo
  *  che il backend aggiunge fa rosso qui, non una sezione che cade su `undefined`. */
 export const daConfermare = fatta<Schema["ReviewOut"]>({
+  projects: [],
+  projects_later: false,
   lookalikes: [],
   filters: [],
   rig_choices: [],

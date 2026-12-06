@@ -8,6 +8,7 @@ import { gesto } from "./componenti/gesto"
 import { Pagina as Cornice } from "./componenti/Pagina"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
 import type { Formato } from "./componenti/Tema"
+import { CartaPrimaLettura } from "./CartaPrimaLettura"
 import { ProgettiScheda } from "./ProgettiScheda"
 import {
   GRUPPI,
@@ -116,6 +117,11 @@ export function Progetti() {
   const [aperti, setAperti] = useState<Partial<Record<Gruppo, boolean>>>({})
 
   const progetti = elenco.data?.projects ?? []
+  // [T] Progetti.dc.html 37: la domanda della prima scansione in cima all'elenco, una volta
+  const offerte = elenco.data?.offers
+  const domanda = offerte && offerte.asked > 0 && !offerte.later && (
+    <CartaPrimaLettura dove="progetti" asked={offerte.asked} formato={formato} />
+  )
   const chiesto = Number(indirizzo.get("p")) || null
   // the desktop opens on the first project; the phone on the list
   const scelto = progetti.find((p) => p.id === chiesto) ?? (tel ? null : (progetti[0] ?? null))
@@ -150,25 +156,28 @@ export function Progetti() {
     )
   } else if (progetti.length === 0) {
     corpo = (
-      <Carta
-        formato={formato}
-        padding={m.padV}
-        gap={14}
-        allinea="flex-start"
-        etichetta={t("projects.empty.label")}
-      >
-        <span className="al-prog__tondo-1" aria-hidden="true">
-          {"◉" /* glifo-ok: segno della tavola */}
-        </span>
-        <span className="al-prog__testo-3">{t("projects.empty")}</span>
-        <a
-          href="/planner"
-          onClick={gesto(() => void vai("/planner"))}
-          className="al-bottone al-bottone--pieno al-bottone--blocco al-bottone--a-sinistra"
+      <>
+        {domanda}
+        <Carta
+          formato={formato}
+          padding={m.padV}
+          gap={14}
+          allinea="flex-start"
+          etichetta={t("projects.empty.label")}
         >
-          {t("projects.empty.how")}
-        </a>
-      </Carta>
+          <span className="al-prog__tondo-1" aria-hidden="true">
+            {"◉" /* glifo-ok: segno della tavola */}
+          </span>
+          <span className="al-prog__testo-3">{t("projects.empty")}</span>
+          <a
+            href="/planner"
+            onClick={gesto(() => void vai("/planner"))}
+            className="al-bottone al-bottone--pieno al-bottone--blocco al-bottone--a-sinistra"
+          >
+            {t("projects.empty.how")}
+          </a>
+        </Carta>
+      </>
     )
   }
 
@@ -217,6 +226,7 @@ export function Progetti() {
           </>
         )}
       </div>
+      {domanda}
       {elenco.data?.home_site === null && (
         <Avviso
           tipo="riga"

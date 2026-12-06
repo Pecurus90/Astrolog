@@ -7,17 +7,18 @@ from typing import Any, NoReturn
 from fastapi import APIRouter, Depends, HTTPException
 
 from ..clock import now_iso
-from ..db.inserted import inserted_id
+from ..db import config
 from ..db.transaction import transaction
-from ..pipeline import night_measures
 from ..site_of import home_site, home_tonight
-from ..spine import project_ahead, project_frames, project_read, rigs
+from ..spine import project_ahead, project_frames, project_read, project_write, rigs
 from ..spine.declarations import answer_key
-from ..vocab.bodies import added_of_slug, is_builtin_slug
+from ..vocab.bodies import added_of_slug, moves
 from .deps import get_db
 from .models_projects import (
     Framing,
     GoalIn,
+    OffersLater,
+    OffersOut,
     ProjectCreate,
     ProjectDeleted,
     ProjectDetail,
@@ -42,11 +43,9 @@ def _counted(conn: sqlite3.Connection, project_id: int) -> dict[int, float]:
     return {fid: float(exp) for fid, exp in rows}
 
 
-def _follow(conn: sqlite3.Connection) -> None:
-    """Frames, hours and medians in the write; group and next night after it (a slow search
-    must not hold the lock)."""
-    project_frames.write(conn)
-    night_measures.rebuild_projects(conn)
+# Frames, hours and medians in the write; group and next night after it (a slow search must not
+# hold the lock).
+_follow = project_write.follow
 
 
 def _ahead(conn: sqlite3.Connection) -> None:
@@ -62,10 +61,9 @@ def _rig_key(conn: sqlite3.Connection, rig_id: int) -> str:
 
 
 def _object_or_raise(conn: sqlite3.Connection, slug: str) -> None:
-    """A body or a comet moves: no fixed project yet (planner.md, Sistema solare)."""
-    added = added_of_slug(slug)
-    if is_builtin_slug(slug) and added is None:
+    if moves(slug):
         raise HTTPException(status_code=422, detail={"code": "moving_object"})
+    added = added_of_slug(slug)
     found = conn.execute(
         "SELECT 1 FROM catalog_entries WHERE slug = ? UNION ALL"
         " SELECT 1 FROM added_objects WHERE key = ?",
@@ -123,6 +121,7 @@ def project_list(conn: sqlite3.Connection = Depends(get_db)) -> ProjectList:
     return ProjectList(
         projects=[ProjectRow(**r) for r in project_read.rows(conn)],
         home_site=None if home is None else home.name,
+        offers=_offers(conn),
     )
 
 
@@ -146,12 +145,8 @@ def create_project(
     key = _rig_key(conn, body.rig_id)
     try:
         with transaction(conn):
-            project_id = inserted_id(
-                conn.execute(
-                    "INSERT INTO projects (catalog_slug, rig_key, ra_deg, dec_deg, rotation_deg,"
-                    ' cols, "rows", overlap_pct, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    (body.catalog_slug, key, *_framing_values(body.framing), now_iso()),
-                )
+            project_id = project_write.insert(
+                conn, body.catalog_slug, key, _framing_values(body.framing)
             )
             _write_goals(conn, project_id, body.goals)
             _follow(conn)
@@ -232,4 +227,27 @@ def delete_project(project_id: int, conn: sqlite3.Connection = Depends(get_db)) 
     _detail(conn, project_id)  # 404
     with transaction(conn):
         conn.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+        _follow(conn)  # a pair of the first reading is asked again
     return ProjectDeleted(project_id=project_id, deleted=True)
+
+
+@router.post("/projects/offers/finished", response_model=OffersOut)
+def offers_all_finished(conn: sqlite3.Connection = Depends(get_db)) -> OffersOut:
+    """Tutti finiti, from the Dashboard or Progetti: every pair still asked stays in the
+    Archivio, and the question closes."""
+    with transaction(conn):
+        project_write.all_finished(conn)
+    return _offers(conn)
+
+
+@router.put("/projects/offers/later", response_model=OffersOut)
+def offers_later(body: OffersLater, conn: sqlite3.Connection = Depends(get_db)) -> OffersOut:
+    """Decido dopo hides the cards and stops counting in Da confermare; the question stays
+    there, closed, until "Riapri" (`later` false)."""
+    with transaction(conn):
+        config.write(conn, "offers_later_at", now_iso() if body.later else None)
+    return _offers(conn)
+
+
+def _offers(conn: sqlite3.Connection) -> OffersOut:
+    return OffersOut(**project_read.offers_state(conn))

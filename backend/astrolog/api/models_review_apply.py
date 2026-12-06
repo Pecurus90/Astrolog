@@ -2,7 +2,7 @@
 stable key read from the page, never with the row number."""
 
 from datetime import date
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -160,6 +160,16 @@ class MosaicEdit(BaseModel):
         return self
 
 
+class ProjectOfferEdit(BaseModel):
+    """The first reading's question: finished stays in the Archivio, running is a project."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    catalog_slug: str = Field(min_length=1)
+    rig_key: str = Field(min_length=1)
+    answer: Literal["finished", "running"]
+
+
 class ReviewApply(BaseModel):
     """All the answers together, written in a single transaction; only what is answered is
     written (ADR 0014, S4).
@@ -171,6 +181,7 @@ class ReviewApply(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    projects: list[ProjectOfferEdit] = []
     lookalikes: list[LookalikeEdit] = []
     filters: list[FilterEdit] = []
     objects: list[ObjectEdit] = []

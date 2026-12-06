@@ -15,6 +15,7 @@ import type { Formato } from "./componenti/Tema"
 import { DashboardLuna } from "./DashboardLuna"
 import { MeteoDellaNotte, ProssimeNotti } from "./DashboardMeteo"
 import { DashboardNotte } from "./DashboardNotte"
+import { CartaPrimaLettura } from "./CartaPrimaLettura"
 import { DashboardProgetti } from "./DashboardProgetti"
 import { mesiBrevi, mesiIniziali, numero, oreEMinuti, t } from "./i18n"
 import { usePrevisione } from "./api/previsione"
@@ -510,6 +511,17 @@ export function Dashboard() {
       ? []
       : (progetti?.projects ?? []).filter((p) => p.group === "running")
     const lavori = inCorso.length > 0 && <DashboardProgetti righe={inCorso} formato={formato} />
+    // [T] Dashboard.dc.html 21-24: la domanda della prima scansione, una volta, in testa
+    const domanda = progetti?.offers
+    // "18 430 file letti, 212 notti": i file dalla ricevuta della prima lettura, finche' e' l'ultima
+    const fatto = scan?.first === true ? scan.last_event : null
+    const letti =
+      fatto && archivio?.totals
+        ? { file: fatto.found ?? fatto.total, notti: archivio.totals.nights }
+        : undefined
+    const finiti = !senzaArchivio && domanda && domanda.asked > 0 && !domanda.later && (
+      <CartaPrimaLettura dove="dashboard" asked={domanda.asked} totali={letti} formato={formato} />
+    )
     const prossime = sito && m && (
       <ProssimeNotti
         meteo={m}
@@ -527,6 +539,7 @@ export function Dashboard() {
       corpo = (
         <div className="al-dash__colonna-17">
           {avviso}
+          {finiti}
           {riprendi}
           {notte}
           {luna}
@@ -541,6 +554,7 @@ export function Dashboard() {
       corpo = (
         <div className="al-dash__griglia-1">
           {avviso}
+          {finiti}
           {riprendi}
           {notte}
           {luna}

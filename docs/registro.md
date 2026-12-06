@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 473; senza fonte: 0.
-Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 124.
+Valori: 474; senza fonte: 0.
+Fonti: C norma: 233; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T tecnico: 124.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1004,6 +1004,12 @@ Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | VERSION | `3` | T |
 | HORIZON_NIGHTS | `366` | P docs/domini/planner.md, "La pagina Progetti": the next night, within a year |
 
+### spine/project_offers.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| OVERLAP_PCT | `20.0` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
+
 ### spine/project_panels.py
 
 | simbolo | valore | fonte |
@@ -1259,3 +1265,4 @@ Fonti: C norma: 232; U usanza: 9; D metodo: 37; M misura: 24; P decisione: 53; T
 | 0049 | Le misure delle notti per id, il ponte per file tolto | accettata, 29/11/2026 (passo 40.9). Supera ADR 0045, che lo prevedeva: "il ponte e le |  |
 | 0050 | I giudizi di gruppo scritti per frame | accettata, 29/11/2026 (passo 40.9; Marco 29/11: "5% sulle migliori"). Costruisce i |  |
 | 0051 | L'anteprima del frame, scritta da chi misura | accettata, 1/12/2026 (passo 40.1); backend costruito nel C5a, pagina nel C5b. Lato, |  |
+| 0052 | I progetti dalla prima lettura | accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`, |  |

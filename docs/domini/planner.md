@@ -26,6 +26,7 @@ Le prove nascono col porting, una per riga.
 | Inquadro su un cielo fotografato vero: rotazione, mosaico, campo che entra | -- |
 | Creo un progetto con ore per filtro; un doppione non nasce, mi mostra quello che c'e' | -- |
 | Il progetto si aggiorna da solo dopo ogni scansione, anche sul NAS | -- |
+| Dopo la prima scansione mi chiede una volta quali oggetti ripresi sono finiti; In corso diventa un progetto con le ore fatte, fuori dall'Archivio finche' e' aperto (ADR 0052) | `test_api_project_offers.py`, `test_project_offers.py`, *confermare-progetti-finiti* |
 | Simulo pianeti, Luna e Sole col mio setup, e li salvo per il Piano della notte | -- |
 | Vedo gli eventi del sito: ISS su Sole e Luna, eclissi, occultazioni lunari | -- |
 
@@ -391,7 +392,7 @@ che il nostro export scrive in `OBJECT` e' quello che l'app riconosce.
 
 Non comanda montatura, camera o tetto. Non fa classifiche ne' punteggi d'insieme. Non scarica il
 cielo per l'uso senza rete. Non salva un progetto su un setup di prova. Non propone progetti
-dall'archivio. Non giudica dove nessuna fonte fissa un confine: mostra il numero. Fuori, idee per
+dall'archivio da solo: chiede una volta dopo la prima scansione, poi decide l'utente. Non giudica dove nessuna fonte fissa un confine: mostra il numero. Fuori, idee per
 dopo: macchie solari, esposizioni previste col S/N (`ereditato.md` F, parcheggio).
 
 Al porting nascono: le tabelle progetti, pannelli con inquadratura, obiettivi per filtro, oggetti

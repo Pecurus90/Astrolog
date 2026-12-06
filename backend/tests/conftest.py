@@ -314,6 +314,27 @@ def scan_of(conn, root_id):
     ).lastrowid
 
 
+_folders = iter(range(100_000))
+
+
+def folder_read(conn, ended_at="2026-10-01T12:00:00Z", *, gesture=1, still_open=False):
+    """Una cartella nuova letta dal gesto dell'utente: ricevuta chiusa ok a `ended_at`, o ancora
+    aperta. Il primo gesto chiuso cosi' e' la prima lettura (`project_offers`)."""
+    path = f"C:/lettura-{next(_folders)}"
+    root = conn.execute(
+        "INSERT INTO pipeline_roots (path, written_key, real_key, ancestors, created_at)"
+        " VALUES (?, ?, ?, '[]', 'ora')",
+        (path, path, path),
+    ).lastrowid
+    conn.execute(
+        "INSERT INTO pipeline_scans (root_id, gesture, scanned_at, reachable, volume_changed, new,"
+        " changed, reread, unchanged, gone, skipped, unknown_keys, unknown_more, finished,"
+        " ended_at, status) VALUES (?, ?, 'ora', 0, 0, 0, 0, 0, 0, 0, '{}', '{}', 0, 1, ?, ?)",
+        (root, gesture, None if still_open else ended_at, None if still_open else "ok"),
+    )
+    return root
+
+
 def receipts(conn, where="1", args=()):
     """Le ricevute dell'utente (gesture non NULL), dalla piu' vecchia; `where` le sceglie."""
     return conn.execute(

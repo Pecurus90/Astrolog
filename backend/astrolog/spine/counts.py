@@ -52,9 +52,13 @@ PIECE_FRAMES = " UNION ".join(
     ]
 )
 
-# Frames no confirmed mosaic took: the Archive counts by groups, and a mosaic's frames are counted
-# in its own row only.
-ALONE = "f.mosaic_key IS NULL"
+# Frames no open project holds (archivio.md: the Archive shows finished work).
+OUT_OF_PROJECTS = (
+    "NOT EXISTS (SELECT 1 FROM project_frames pf JOIN projects pj ON pj.id = pf.project_id"
+    " WHERE pf.frame_id = f.id AND pj.finished_at IS NULL)"
+)
+# Frames no confirmed mosaic took and no open project holds: a mosaic's frames count in its row.
+ALONE = f"f.mosaic_key IS NULL AND {OUT_OF_PROJECTS}"
 _OF_MOSAIC = "f.mosaic_key = r.mosaic_key"
 
 

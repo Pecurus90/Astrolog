@@ -348,6 +348,10 @@ Quando manca qualcosa, la parte che manca lo dice, e il resto resta:
   meteo ci sono gia', perche' dipendono solo dal sito.
 - **Durante la prima scansione** *Per cominciare* dice quanti file ha letto su quanti e quanto
   manca; i casi da confermare arrivano a scansione finita.
+- **Finita la prima scansione**, quando l'app ha riconosciuto gli oggetti, la carta *Prima
+  scansione finita* chiede una volta *Quali progetti sono finiti?*: *Tutti finiti* lascia tutto in
+  Archivio, *Scelgo io* ti porta in *Da confermare* a scegliere oggetto per oggetto, *Decido dopo*
+  toglie la carta (la domanda resta in *Da confermare*). La stessa carta sta in cima a *Progetti*.
 - **Se il meteo non risponde** e non resta una previsione che valga, la carta del meteo lo dice,
   con *Riprova ora*: l'app riprova anche da sola. In testa leggi quanto dura il buio, che si
   calcola. Prima della prima previsione la carta dice che e' in arrivo.
@@ -361,6 +365,11 @@ non ha potuto leggere.
 **Cosa hai ripreso, e quanto.** In cima leggi tutto il tuo archivio: quanti oggetti, quanti di
 loro sono mosaici, e le ore, i frame e le notti di tutto quello che hai ripreso. Questi numeri non
 cambiano coi criteri: sono quello che hai, non quello che stai guardando.
+
+L'Archivio e' il lavoro **finito**: i frame di un progetto ancora in corso stanno in *Progetti* e
+nelle *Notti*, non qui. Solo quelli del setup del progetto: se lo stesso oggetto l'hai ripreso
+anche con un altro setup, quelle ore restano in Archivio. Quando segni il progetto come finito, i
+suoi frame tornano qui. I mosaici confermati restano nella loro riga.
 
 Ogni riga e' un oggetto, o un mosaico: quante **ore** gli hai dedicato, quanti **frame**, e con che
 **filtri**, in una barra divisa nei colori dei filtri, larga per ognuno quanto le sue ore. Leggi
@@ -811,6 +820,16 @@ quei frame, con quanti frame ciascuno (i primi tre, e un *+ N* per gli altri), p
 ricordare -- anche se il file non scrive l'oggetto, come succede con molte reflex. A parte dice i
 frame *senza oggetti identificati* e quelli *non risolti*, perche' non sono la stessa cosa.
 
+- **Progetti finiti.** La prima scheda, dopo la prima scansione e una volta sola: fra gli oggetti
+  che avevi gia' ripreso, quali sono lavori finiti e quali sono ancora in corso? Una riga per oggetto
+  e setup, con le ore per filtro e l'ultima notte; scegli *Finito* o *In corso*. *Finito* resta in
+  Archivio, come prima. *In corso* diventa un progetto in *Progetti*, con le ore che hai gia' fatto
+  e l'inquadratura presa dai tuoi frame; l'obiettivo lo scrivi tu. *Tutti finiti* mette *Finito*
+  su tutte le righe che non hai detto *In corso*. L'ordine si cambia (ultima notte, nome, ore), e
+  con molti oggetti la scheda ne mostra 12 e poi *Mostra altri*. Se non vuoi pensarci adesso,
+  *Decido dopo*: restano tutti in Archivio, la scheda si chiude e non conta piu' fra le domande;
+  *Riapri* la riporta quando vuoi. La domanda riguarda solo gli oggetti della prima scansione:
+  un progetto nuovo nasce dal Planner. Un mosaico non e' nella domanda.
 - **Strumenti duplicati.** Quando due camere hanno lo stesso nome a parte spazi, segni o un'aggiunta fra
   parentesi (per esempio `ATR2600M` e `ATR2600M(USB2.0)`), e lo stesso pixel e lo stesso colore,
   spesso sono la stessa camera vista da due programmi -- ma possono anche essere due camere dello

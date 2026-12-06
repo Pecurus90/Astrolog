@@ -4,10 +4,10 @@
  * corso con anello, filtri e stanotte (ore di posa, transito, Luna) come li scrive l'API; senza
  * previsione solo «Per ore»; senza progetti in corso la carta non c'e'.
  */
-import { fireEvent, screen, within } from "@testing-library/react"
+import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { pulisci } from "./banco"
+import { pulisci, scritture } from "./banco"
 import { montaDashboard } from "./dashboard-banco"
 
 afterEach(pulisci)
@@ -86,7 +86,10 @@ const NGC = {
 const ATTESA = { ...IC, id: 3, object_name: "M 101", group: "waiting", tonight: null }
 
 const progetti = (righe: unknown[]) => ({
-  "/api/v1/projects": { stato: 200, corpo: { projects: righe, home_site: "Cima Ekar" } },
+  "/api/v1/projects": {
+    stato: 200,
+    corpo: { projects: righe, home_site: "Cima Ekar", offers: { asked: 0, later: false } },
+  },
 })
 const carta = async () => within(await screen.findByRole("region", { name: "Progetti in corso" }))
 
@@ -146,6 +149,45 @@ describe("la carta Progetti in corso", () => {
     await montaDashboard({ altre: progetti([ATTESA]) })
     await screen.findByText("Ore di posa stanotte")
     expect(screen.queryByText("Progetti in corso")).toBeNull()
+  })
+
+  it("finita la prima scansione chiede una volta quali progetti sono finiti", async () => {
+    // [T] Dashboard.dc.html 21-24: Tutti finiti, Scelgo io verso Da confermare, Decido dopo
+    await montaDashboard({
+      altre: {
+        "/api/v1/projects": {
+          stato: 200,
+          corpo: { projects: [], home_site: "Cima Ekar", offers: { asked: 5, later: false } },
+        },
+        "/api/v1/projects/offers/finished": { stato: 200, corpo: { asked: 0, later: false } },
+      },
+    })
+    const c = within(await screen.findByRole("region", { name: "Prima scansione finita" }))
+    expect(
+      c.getByText(
+        "5 oggetti ripresi. Finito resta in Archivio; In corso diventa un progetto, con le ore già fatte. Si chiede una volta.",
+      ),
+    ).toBeDefined()
+    expect(c.getByRole("link", { name: "Scelgo io ↗" }).getAttribute("href")).toBe(
+      "/da-confermare#finiti",
+    )
+    fireEvent.click(c.getByRole("button", { name: "Tutti finiti" }))
+    await waitFor(() =>
+      expect(scritture().some((s) => s.url.includes("/projects/offers/finished"))).toBe(true),
+    )
+  })
+
+  it("dopo Decido dopo la carta non c'e'", async () => {
+    await montaDashboard({
+      altre: {
+        "/api/v1/projects": {
+          stato: 200,
+          corpo: { projects: [], home_site: "Cima Ekar", offers: { asked: 5, later: true } },
+        },
+      },
+    })
+    await screen.findByText("Ore di posa stanotte")
+    expect(screen.queryByText("Prima scansione finita")).toBeNull()
   })
 
   it("sul telefono la riga dice ore, transito e Luna in una frase", async () => {

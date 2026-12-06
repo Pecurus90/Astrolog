@@ -7,26 +7,29 @@ from typing import Any
 
 from ..db import config
 from ..vocab.bodies import ADDED_SLUG
-from . import rigs
+from . import project_offers, rigs
 from .declarations import answer_key
 from .nights import shooting_of
 from .project_frames import FRAMING_COLUMNS, LAST_NIGHTS
+from .project_write import UNANSWERED
 
 # its name: the object's primary, else the catalog's, else the added object's
-_PROJECTS = """
-SELECT p.*, COALESCE(
+_OBJECT_NAME = """COALESCE(
          (SELECT n.name FROM objects o JOIN object_names n ON n.object_id = o.id
            WHERE o.catalog_slug = p.catalog_slug AND n.is_primary = 1),
-         c.name, a.name, p.catalog_slug) AS object_name,
+         c.name, a.name, p.catalog_slug) AS object_name"""
+_NAMES = """LEFT JOIN catalog_entries c ON c.slug = p.catalog_slug
+LEFT JOIN added_objects a ON :added || a.key = p.catalog_slug"""
+_PROJECTS = f"""
+SELECT p.*, {_OBJECT_NAME},
        c.common_name, h.grp, h.back_month, h.stalled_since, h.stalled_first, h.stalled_last,
        h.stalled_for_months, h.next_night, h.next_visible_s, h.shooting, h.window_until,
        t.night_date AS t_night, t.state AS t_state, t.transit AS t_transit,
        t.moon_deg AS t_moon_deg, t.visible_s AS t_visible_s, t.exposure_s AS t_exposure_s
-FROM projects p LEFT JOIN catalog_entries c ON c.slug = p.catalog_slug
-LEFT JOIN added_objects a ON :added || a.key = p.catalog_slug
+FROM projects p {_NAMES}
 LEFT JOIN project_ahead h ON h.project_id = p.id
 LEFT JOIN project_tonight t ON t.project_id = p.id
-"""
+"""  # noqa: S608 - constant fragments of this file
 _TONIGHT = ("state", "transit", "moon_deg", "visible_s", "exposure_s")
 _MEASURES = ("frames", "fwhm_arcsec", "fwhm_px", "eccentricity", "sqm", "sampling")
 _NIGHTS = """
@@ -166,7 +169,7 @@ def _row(
         "goal_reached": goal is not None and done >= goal, "bar": _bar(slots, count),
         "last_night": last, "next_night": nxt, "back_month": r["back_month"],
         "stalled": _stalled(r) if group == "stalled" else None,
-        "finished_at": r["finished_at"], "framing": _framing(r),
+        "finished_at": r["finished_at"], "origin": r["origin"], "framing": _framing(r),
         "kind": "mosaic" if count > 1 else r["shooting"], "panel_count": count,
         "panels": panels(slots, count), "window_until_month": r["window_until"],
         "tonight": _tonight(r),
@@ -237,3 +240,55 @@ def _nights(conn: sqlite3.Connection, project_id: int) -> list[dict]:
         }  # fmt: skip
         for r in found
     ]
+
+
+# The first reading's question (`project_offers`): the pairs no answer closed, most recent first.
+_OFFERS = f"""
+SELECT p.*, {_OBJECT_NAME}, c.common_name FROM project_offers p {_NAMES}
+WHERE NOT EXISTS (SELECT 1 FROM project_offer_answers x
+                  WHERE x.catalog_slug = p.catalog_slug AND x.rig_key = p.rig_key)
+ORDER BY p.last_night IS NULL, p.last_night DESC, object_name
+"""  # noqa: S608 - constant fragments of this file
+
+
+def _offer_hours(conn: sqlite3.Connection) -> dict[tuple[str, str], list[dict]]:
+    names = _filters(conn)
+    hours: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for h in conn.execute("SELECT * FROM project_offer_hours"):
+        name, band = names.get(h["filter_key"], (None, None))
+        hours[(h["catalog_slug"], h["rig_key"])].append({
+            "filter_key": h["filter_key"], "filter_name": name, "passband": band,
+            "done_s": h["integration_s"], "frames": h["frames"],
+        })  # fmt: skip
+    for slots in hours.values():
+        slots.sort(key=lambda h: (-h["done_s"], h["filter_key"]))  # most done first
+    return hours
+
+
+def offers(conn: sqlite3.Connection) -> list[dict]:
+    """Each pair still asked with its hours per filter; empty until the question is asked."""
+    if not project_offers.asked(conn):
+        return []
+    hours = _offer_hours(conn)
+    titles = rigs.titles(conn)
+    return [
+        {
+            "catalog_slug": r["catalog_slug"],
+            "rig_key": r["rig_key"],
+            "object_name": r["object_name"],
+            "common_name": r["common_name"],
+            "rig_title": titles.get(r["rig_id"]),
+            "done_s": r["integration_s"],
+            "frames": r["frames"],
+            "last_night": r["last_night"],
+            "filters": hours[(r["catalog_slug"], r["rig_key"])],
+        }  # fmt: skip
+        for r in conn.execute(_OFFERS, {"added": ADDED_SLUG})
+    ]
+
+
+def offers_state(conn: sqlite3.Connection) -> dict[str, Any]:
+    """How many pairs wait, and whether "Decido dopo" hid the cards."""
+    waiting = conn.execute(f"SELECT COUNT(*) FROM ({UNANSWERED})").fetchone()[0]  # noqa: S608
+    asked = waiting if waiting and project_offers.asked(conn) else 0
+    return {"asked": asked, "later": config.read(conn).offers_later_at is not None}

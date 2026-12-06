@@ -150,6 +150,9 @@ class ProjectRow(BaseModel):
     back_month: int | None = Field(description="Waiting: the month it comes back; null: never.")
     stalled: Stalled | None
     finished_at: str | None
+    origin: Literal["planner", "first_reading"] = Field(
+        description="first_reading: born from 'In corso' after the first reading."
+    )
     framing: Framing | None
     kind: Kind | None = Field(
         description="A mosaic by its panels, else the goal filters' bands; null: no goal."
@@ -162,9 +165,24 @@ class ProjectRow(BaseModel):
     tonight: ProjectTonight | None = Field(description="Running only.")
 
 
+class OffersOut(BaseModel):
+    """The first reading's question, for the cards of Dashboard and Progetti (ADR 0052)."""
+
+    asked: int = Field(
+        description="Pairs of object and rig still to answer; 0 before the first reading and"
+        " its sky are done."
+    )
+    later: bool = Field(description="'Decido dopo': the cards hide, Da confermare keeps it.")
+
+
+class OffersLater(BaseModel):
+    later: bool
+
+
 class ProjectList(BaseModel):
     projects: list[ProjectRow]
     home_site: str | None = Field(description="Null: no home site, so no good months.")
+    offers: OffersOut
 
 
 class ProjectNight(BaseModel):

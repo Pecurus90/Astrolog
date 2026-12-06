@@ -482,9 +482,9 @@ Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla 
 ## Dashboard -- La pagina (passo 33, commit C, 11/11)
 
 Fuori per ora (esiti della lista fissa):
-- **Vista Progetti, «Prima scansione finita».** Tavola: la vista del grafico e la domanda dei
-  progetti finiti (Dashboard.dc.html 21-24, 416-439). App: assenti. Perche': passo 44.1 e il
-  grafico per progetto; la carta «Progetti in corso» c'e' dal passo 44 (6/12).
+- **Vista Progetti.** Tavola: la vista del grafico (Dashboard.dc.html 416-439). App: assente.
+  Perche': il grafico per progetto; la carta «Progetti in corso» c'e' dal passo 44 (6/12), la
+  carta «Prima scansione finita» dal 44.1 (vedi la sezione del 44.1).
 - **Progetti in corso, finestra e tipo misto** (passo 44, 6/12). Tavola: «finestra 6 settimane»,
   tipi «banda stretta», «banda larga», «mosaico, 2 pannelli» (343-348). App: «finestra fino a
   {mese}», perche' i mesi buoni hanno la risoluzione del mese; un progetto con filtri larghi e
@@ -563,7 +563,7 @@ il 12/11. Restano diverse dalla tavola:
   `tests/header/` l'ASIAIR scrive la montatura, N.I.N.A. l'ottica), e la tavola non dice cosa fa
   «La montatura è un'altra»; Marco, 12/11: «non saprei cosa fare qua». Entra quando un file vero
   porta il caso (Issue #24).
-- **Progetti finiti** (tavola 232-245): fuori fino ai Progetti (passo 44.1).
+- **Progetti finiti** (tavola 232-245): portata nel passo 44.1 (vedi la sua sezione).
 - **«Nessun filtro» c'era già**: tavola, esito di Applica; prima l'app rifiutava con un 409.
   Ora i frame passano alla riga che c'e' (contratto `docs/domini/spina.md`).
 
@@ -1039,9 +1039,11 @@ classi `al-prog__` (`Progetti.dc.html` 13-104). Restano diverse dalla tavola:
   planner.md 94-107), e il campo del setup non e' ancora nella risposta.
 - **«Seleziona i frame ↗».** Tavola: tondo verso Selezione col progetto (238). App: niente.
   Perche': Selezione non sa ancora scegliere per progetto.
-- **Prima scansione.** Tavola: carta «Quali progetti sono finiti?», «dalla prima scansione»,
-  nota dei Finiti «… o dalla prima scansione» (37, 191, 189). App: niente, nota «segnati come
-  finiti». Perche': passo 44.1.
+- **Prima scansione.** Tavola: Finiti «dalla prima scansione · {mese anno}», «Finito · dalla prima
+  scansione», nota dei Finiti «… o dalla prima scansione» (189, 191, 230). App: nota «segnati come
+  finiti», nessun finito dalla prima scansione. Perche': Finito resta in Archivio e non diventa un
+  progetto (DECISIONI 131, 286; Marco 6/12); la carta e «dalla prima scansione · obiettivo da
+  scrivere» ci sono dal 44.1.
 - **Ordine «Data».** Tavola: non ordina (`ordF` torna 0, 214), il commento dice «per data
   dell'ultima notte» (210). App: ultima notte piu' recente in cima. Errore della tavola: a Design.
 - **Sottotitolo.** Tavola: «… del Sistema solare · ultima scansione oggi, 07:12» (308). App:
@@ -1084,3 +1086,19 @@ quattro soglie, Luna per oggetto e il crepuscolo; partenze, misure e scelte dal 
 - **Ore in ore, salvate in minuti.** Durata minima e ore del 15 si scrivono in ore come la tavola
   (0,25-12 h) e partono in minuti, arrotondati al minuto (1,33 h sono 80 minuti).
 - **Valore lasciando il campo**: si salva uscendo dal campo o con Invio (la tavola a ogni tasto).
+
+## Da confermare, Dashboard, Progetti -- Progetti dall'archivio (passo 44.1, tavola v72, 6/12)
+
+- **«file letti».** Tavola Dashboard 22: «18 430 file letti, 212 notti», sempre. App: i file della
+  ricevuta della prima lettura e le notti dell'archivio, solo finche' l'ultima lettura e' la prima;
+  dopo una lettura nuova la riga tace (i file letti sarebbero quelli dell'ultima).
+- **«Tutti finiti» in Dashboard e Progetti.** Tavola: chiude solo la carta (`fineDopo`, 620). App:
+  scrive Finito su tutte le coppie senza risposta e la domanda si chiude, come dice il bottone.
+- **«Decido dopo» in Da confermare.** Tavola: chiude la sezione nello stato della pagina (243).
+  App: lo scrive (`offers_later_at`), cosi' vale anche per le carte e dopo un riavvio; la sezione
+  chiusa dice «decido dopo: restano in Archivio» con «Riapri» (DECISIONI 288).
+- **Telefono.** Tavola: la sezione fra i tipi, un caso alla volta. App: la sezione e' una domanda
+  sola su tante righe, tutte insieme, senza «caso 1 di N».
+- **Mosaici e corpi mobili.** Tavola: non li distingue. App: fuori dalla domanda (un campo solo
+  dividerebbe i pannelli; un corpo mobile non ha un progetto fisso).
+- **Gesto nell'Archivio.** Tavola: non c'e'. App: niente, chiesto a Design (per-design.md, 6/12).
