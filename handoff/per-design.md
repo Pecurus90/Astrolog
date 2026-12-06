@@ -13,6 +13,13 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
 
 ## Da dare
 
+- [da dare] Impostazioni › Planner, passo 44 C3c, 6/12: (a) la nota di «Luna per oggetto» dice
+  «Sotto −5° la Luna non conta.» fisso (`Impostazioni.dc.html` 652), ma l'altezza da cui la Luna
+  conta e' la scelta di Impostazioni › Luna (−5°, l'orizzonte, 5°, 10°; partenza l'orizzonte):
+  nell'app «Sotto {quella scelta} la Luna non conta.»; (b) l'errore dei due campi della Luna e'
+  «Un numero.» (647): nell'app «Un numero da 0 a 180.» per i gradi e «da 1 a 15» per i giorni,
+  come le soglie sopra. Da correggere nella tavola.
+
 - [da dare] Progetti, ordine «Data», passo 44, 6/12: in `Progetti.dc.html` 214 `ordF` torna 0
   per «Data», mentre il commento (210) dice «per data dell'ultima notte». Nell'app ordina per
   ultima notte, la piu' recente in cima: da correggere nella tavola.

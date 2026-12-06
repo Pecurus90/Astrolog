@@ -78,6 +78,8 @@ export const enGuscio = {
   "search.set.astap.w": "catalog, D50, D80, plate solving",
   "search.set.moon": "Moon rule",
   "search.set.moon.w": "broadband, phase",
+  "search.set.planner": "Planner thresholds",
+  "search.set.planner.w": "minimum altitude, visible hours, distance from the Moon",
   "search.set.services": "Services",
   "search.set.services.w": "keys",
   "search.set.backup": "Backup",

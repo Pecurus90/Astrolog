@@ -46,6 +46,21 @@ export const SALUTE = {
  * sempre, prima di decidere se mostrare il primo avvio o se stessa. Scriverla in ogni file
  * sarebbe lo stesso pezzo in tre case -- e un banco che non la prevede fa cadere le prove per
  * la ragione sbagliata. */
+// The planner's keys at their factory values (`config.KEYS`): minutes, degrees, days.
+const PLANNER = {
+  planner_alt_deg: 30,
+  planner_min_min: 60,
+  planner_season_pct: 67,
+  planner_month_min: 180,
+  planner_twilight: "astronomical",
+  moon_broad_deg: 120,
+  moon_broad_days: 10,
+  moon_oiii_deg: 90,
+  moon_oiii_days: 10,
+  moon_narrow_deg: 60,
+  moon_narrow_days: 7,
+}
+
 export function impostazioni(fatto: boolean, manca?: readonly string[]) {
   return {
     values: {
@@ -59,15 +74,34 @@ export function impostazioni(fatto: boolean, manca?: readonly string[]) {
       moon_good_pct: 25,
       moon_limit_pct: 65,
       moon_above_deg: 0,
+      ...PLANNER,
       theme_mode: "scuro",
       theme_accent: "ambra",
     },
+    factory: { moon_good_pct: 25, moon_limit_pct: 65, moon_above_deg: 0, ...PLANNER },
     wizard_done: fatto,
     // Cosa manca si puo' dire, perche' e' la risposta che **una scrittura** restituisce: chi
     // scrive il percorso del solver guarda li' per sapere se ha indovinato.
     missing: manca ?? (fatto ? [] : ["no_active_site"]),
-    ranges: { moon_good_pct: { min: 0, max: 100 }, moon_limit_pct: { min: 0, max: 100 } },
-    choices: { moon_above_deg: [-5, 0, 5, 10], language: ["it", "en"] },
+    ranges: {
+      moon_good_pct: { min: 0, max: 100 },
+      moon_limit_pct: { min: 0, max: 100 },
+      planner_alt_deg: { min: 0, max: 90 },
+      planner_min_min: { min: 15, max: 720 },
+      planner_season_pct: { min: 10, max: 100 },
+      planner_month_min: { min: 0, max: 720 },
+      moon_broad_deg: { min: 0, max: 180 },
+      moon_broad_days: { min: 1, max: 15 },
+      moon_oiii_deg: { min: 0, max: 180 },
+      moon_oiii_days: { min: 1, max: 15 },
+      moon_narrow_deg: { min: 0, max: 180 },
+      moon_narrow_days: { min: 1, max: 15 },
+    },
+    choices: {
+      moon_above_deg: [-5, 0, 5, 10],
+      language: ["it", "en"],
+      planner_twilight: ["astronomical", "nautical"],
+    },
     // col timbro c'e' il sito predefinito (`missing` vuoto); Automatico non scelto, niente ora
     theme_now: null,
     theme_site: fatto && !(manca ?? []).includes("no_active_site") ? "Vicenza" : null,

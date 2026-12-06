@@ -7205,6 +7205,13 @@ export interface components {
             /** Missing */
             missing: ("no_active_site" | "no_solver" | "no_star_database")[];
             /**
+             * Factory
+             * @description The keys with a factory value, and that value: the page writes it beside the field and puts it back (board v82, Planner). The keys without one are not here.
+             */
+            factory: {
+                [key: string]: string | number;
+            };
+            /**
              * Ranges
              * @description The numeric keys' allowed range, both ends included: a write outside is `out_of_range`.
              */

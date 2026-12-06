@@ -45,6 +45,16 @@ def test_the_settings_come_with_their_factory_values(client_vuoto):
     assert values["onboarding_done_at"] is None
 
 
+def test_a_changed_threshold_still_shows_its_factory_value(client_vuoto):
+    """Impostazioni > Planner writes "partenza 30°" beside the field and can put it back."""
+    out = patch(client_vuoto, planner_alt_deg=40, moon_narrow_days=9)
+    assert out["values"]["planner_alt_deg"] == 40
+    assert out["factory"]["planner_alt_deg"] == 30
+    assert out["factory"]["moon_narrow_days"] == 7
+    assert out["factory"]["planner_twilight"] == "astronomical"
+    assert "user_name" not in out["factory"]  # no factory value, nothing to put back
+
+
 def test_an_unknown_setting_or_a_wrong_type_is_refused(client_vuoto):
     """Le chiavi sono un elenco chiuso: si respinge qui, dove si puo' rispondere col motivo."""
     r = client_vuoto.patch("/api/v1/settings", json={"values": {"colore_preferito": "blu"}})

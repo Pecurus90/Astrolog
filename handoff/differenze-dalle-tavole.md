@@ -102,7 +102,7 @@ Scelte diverse dalla tavola:
 
 Tavola v82 `Impostazioni.dc.html` (desktop 14-41, telefono 216-243, logica 441-473). Fuori:
 - **Le linguette Meteo, Planner, Automazione, Diagnostica.** Tavola: `SEZ` (455). App: Generale,
-  Siti, Cartelle e scansione, Meteo, ASTAP, Luna, Selezione dei frame (40.1 C4c), Servizi,
+  Siti, Cartelle e scansione, Meteo, ASTAP, Luna, Planner (44 C3c), Selezione dei frame (40.1 C4c), Servizi,
   Scansioni, Backup. Perche': Meteo arriva al commit D; le altre tre fuori dalla lista fissa del
   14/11.
 - **Tema, «Automatico».** Tavola: scelta attiva (`SceltaTema`). App: spento (`aria-disabled`).
@@ -1056,3 +1056,27 @@ classi `al-prog__` (`Progetti.dc.html` 13-104). Restano diverse dalla tavola:
   ore ci sono ma nessun frame ha misure (la tavola ha solo «Le misure arrivano con i primi frame.»).
 - **Scheda sul telefono.** Tavola: «da scegliere» fra Com'era, A · Affiancata, B · Carosello
   (Progetti stati 21). App: A, la partenza della tavola.
+
+## Impostazioni -- Planner (passo 44 C3c, tavola v82, 6/12)
+
+Tavola `Impostazioni.dc.html` (desktop 191-212, telefono 400-421, logica 610-664). L'app porta le
+quattro soglie, Luna per oggetto e il crepuscolo; partenze, misure e scelte dal backend
+(`config.KEYS`, `SettingsOut.factory`). Restano diverse dalla tavola:
+- **Righe fuori dalla carta Planner.** Tavola: Progetto nuovo (ore, posa larga, posa stretta),
+  altezza di pianeti, Luna e Sole, ADC, Macchia Rossa (tre righe). App: niente. Perche': le usano
+  il Planner (44.2) e il Sistema solare (45.1), che non ci sono.
+- **Carte Ricerca e Tempi della notte; Altezza massima e Pausa.** Tavola: ci sono. App: niente.
+  Perche': le legge solo il Piano della notte, che non c'e'. Il sottotitolo della linguetta perde
+  «e tempi della notte» («soglie, con la fonte»), quello della Notte del piano diventa
+  «crepuscolo».
+- **La curva della Luna per oggetto.** Tavola: distanza richiesta lungo il mese, «stanotte
+  servono …» (dati simulati). App: niente. Perche': la distanza di stanotte deve arrivare
+  dall'API (/tonight non la da' ancora), il componente non calcola.
+- **Nota della Luna per oggetto.** Tavola: «Sotto −5° la Luna non conta.» fisso. App: l'altezza
+  scelta in Impostazioni › Luna («Sotto l'orizzonte …»), che e' quella che il backend usa.
+  Errore della tavola: a Design.
+- **Errore dei campi della Luna.** Tavola: «Un numero.». App: «Un numero da 0 a 180.» / «da 1 a
+  15», le misure del backend. A Design.
+- **Ore in ore, salvate in minuti.** Durata minima e ore del 15 si scrivono in ore come la tavola
+  (0,25-12 h) e partono in minuti, arrotondati al minuto (1,33 h sono 80 minuti).
+- **Valore lasciando il campo**: si salva uscendo dal campo o con Invio (la tavola a ogni tasto).

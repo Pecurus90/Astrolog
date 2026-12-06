@@ -13,7 +13,7 @@ import { usePreferenze } from "./preferenze"
 type Valori = { buona: number; limite: number; sopra: number }
 
 /** The altitude as the board writes it: the horizon in words, the others in degrees. */
-function altezza(a: number): string {
+export function altezza(a: number): string {
   return a === 0
     ? t("settings.moon.horizon")
     : t("settings.moon.deg", { n: numero(a).replace("-", "\u2212") })

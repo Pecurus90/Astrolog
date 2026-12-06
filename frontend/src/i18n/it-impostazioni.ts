@@ -8,6 +8,8 @@ export const itImpostazioni = {
   "settings.folders.sub": "dove sono i file",
   "settings.solver.sub": "identificazione degli oggetti",
   "settings.moon.sub": "la regola della banda larga, in tutta l'app",
+  // la tavola: "soglie e tempi della notte, con la fonte"; i tempi arrivano col Piano della notte
+  "settings.planner.index": "soglie, con la fonte",
   "settings.services.sub": "le chiavi dei servizi, in un posto solo",
   "settings.readings.sub": "le scansioni passate e cosa è rimasto fuori", // glifo-ok: testo della tavola
   "settings.backup.sub": "il file delle risposte",
@@ -104,6 +106,48 @@ export const itImpostazioni = {
   "settings.moon.atLeast": "Deve essere almeno {n}%.",
   "settings.moon.dark": "Sotto un cielo buio la Luna disturba prima: abbassa le percentuali.",
   "settings.moon.now": "Ora: buona fino al {buona}%, al limite fino al {limite}%, conta sopra {sopra}.",
+  // Impostazioni.dc.html, Planner (v82, 191-203 and 400-412): SG, lbR, notteR
+  "settings.planner": "Planner",
+  "settings.planner.sub": "soglie, con la partenza e la fonte",
+  "settings.planner.alt": "Altezza minima, deep sky",
+  "settings.planner.alt.source": "massa d'aria 2",
+  "settings.planner.min": "Durata minima sopra l'altezza",
+  "settings.planner.season": "Mesi buoni: quota delle ore del mese migliore",
+  "settings.planner.season.source": "nessuna convenzione: scegli tu (due terzi)",
+  "settings.planner.month": "Mesi buoni: ore visibili almeno, il 15 del mese",
+  "settings.planner.none": "nessuna convenzione: scegli tu",
+  "settings.planner.start": "partenza {v} · {fonte}", // glifo-ok: testo della tavola
+  "settings.planner.changed": "· cambiato", // glifo-ok: testo della tavola
+  "settings.planner.readers": "Il Planner, Progetti e il Piano della notte leggono questi valori.",
+  "settings.planner.reset": "Rimetti i valori di partenza",
+  "settings.planner.range": "Un numero da {min} a {max}.",
+  "settings.planner.deg": "{n}°", // glifo-ok: testo della tavola
+  "settings.planner.hours": "{n} h",
+  "settings.planner.pct": "{n} %",
+  "settings.planner.moon": "Luna per oggetto",
+  "settings.planner.moon.sub": "per la banda del filtro · al posto della distanza fissa", // glifo-ok: testo della tavola
+  "settings.planner.moon.broad": "Luna, banda larga (L, RGB, colore)",
+  "settings.planner.moon.broad.source": "ACP e Telescopius; giorni: nessuna convenzione, scegli tu",
+  "settings.planner.moon.oiii": "Luna, OIII",
+  "settings.planner.moon.oiii.source": "Telescopius; giorni: nessuna convenzione, scegli tu",
+  "settings.planner.moon.narrow": "Luna, Hα, SII, dual band", // glifo-ok: testo della tavola
+  "settings.planner.moon.narrow.source": "Target Scheduler",
+  "settings.planner.moon.full": "° a Luna piena", // glifo-ok: testo della tavola
+  "settings.planner.moon.half": "metà a", // glifo-ok: testo della tavola
+  "settings.planner.moon.days": "giorni",
+  "settings.planner.moon.aria.deg": "{riga}, gradi a Luna piena",
+  "settings.planner.moon.aria.days": "{riga}, giorni per la metà", // glifo-ok: testo della tavola
+  "settings.planner.moon.start": "partenza {deg}° · metà a {giorni} giorni · {fonte}", // glifo-ok: testo della tavola
+  "settings.planner.moon.note":
+    "Più la Luna è piena, più l'oggetto deve stare lontano. Sotto {sopra} la Luna non conta.", // glifo-ok: testo della tavola
+  "settings.planner.night": "La notte del piano",
+  "settings.planner.night.sub": "crepuscolo",
+  "settings.planner.twilight.broad": "Crepuscolo ammesso, banda larga",
+  "settings.planner.twilight.narrow": "Crepuscolo ammesso, banda stretta",
+  "settings.planner.twilight.fixed": "fisso",
+  "settings.planner.twilight.astronomical": "buio astronomico",
+  "settings.planner.twilight.nautical": "crepuscolo nautico · Sole sotto −6°", // glifo-ok: testo della tavola
+  "settings.planner.twilight.start": "partenza {v}",
   "settings.readings": "Scansioni",
   "settings.services": "Servizi",
   // SezioneServizi.dc.html, Servizi (v82); "non vanno nel file esportato": Marco 16/11

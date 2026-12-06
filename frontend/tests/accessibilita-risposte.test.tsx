@@ -171,6 +171,9 @@ describe("l accessibilita di dove si risponde", () => {
     vai("/impostazioni/luna")
     await screen.findByRole("radiogroup", { name: "La Luna conta sopra" })
     expect(await violazioni(container)).toEqual([])
+    vai("/impostazioni/planner")
+    await screen.findByRole("radiogroup", { name: "Crepuscolo ammesso, banda stretta" })
+    expect(await violazioni(container)).toEqual([])
   })
 
   it("e nemmeno Siti, con la proposta, le classi e Nuovo sito per coordinate", async () => {

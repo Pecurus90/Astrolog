@@ -7,6 +7,7 @@ export const enImpostazioni = {
   "settings.folders.sub": "where the files are",
   "settings.solver.sub": "identifying the objects",
   "settings.moon.sub": "the broadband rule, across the app",
+  "settings.planner.index": "thresholds, with the source",
   "settings.services.sub": "the service keys, in one place",
   "settings.readings.sub": "past scans and what was left out", // glifo-ok: testo della tavola
   "settings.backup.sub": "the answers file",
@@ -102,6 +103,48 @@ export const enImpostazioni = {
   "settings.moon.atLeast": "It must be at least {n}%.",
   "settings.moon.dark": "Under a dark sky the Moon interferes sooner: lower the percentages.",
   "settings.moon.now": "Now: good up to {buona}%, marginal up to {limite}%, counts above {sopra}.",
+  // Impostazioni.dc.html, Planner (v82, 191-203 and 400-412): SG, lbR, notteR
+  "settings.planner": "Planner",
+  "settings.planner.sub": "thresholds, with the default and the source",
+  "settings.planner.alt": "Minimum altitude, deep sky",
+  "settings.planner.alt.source": "airmass 2",
+  "settings.planner.min": "Minimum time above the altitude",
+  "settings.planner.season": "Good months: share of the best month's hours",
+  "settings.planner.season.source": "no convention: you choose (two thirds)",
+  "settings.planner.month": "Good months: hours visible at least, on the 15th of the month",
+  "settings.planner.none": "no convention: you choose",
+  "settings.planner.start": "default {v} · {fonte}", // glifo-ok: testo della tavola
+  "settings.planner.changed": "· changed", // glifo-ok: testo della tavola
+  "settings.planner.readers": "The Planner, Projects and the Night plan read these values.",
+  "settings.planner.reset": "Restore the default values",
+  "settings.planner.range": "A number from {min} to {max}.",
+  "settings.planner.deg": "{n}°", // glifo-ok: testo della tavola
+  "settings.planner.hours": "{n} h",
+  "settings.planner.pct": "{n} %",
+  "settings.planner.moon": "Moon per object",
+  "settings.planner.moon.sub": "by the filter's band · in place of the fixed distance", // glifo-ok: testo della tavola
+  "settings.planner.moon.broad": "Moon, broadband (L, RGB, colour)",
+  "settings.planner.moon.broad.source": "ACP and Telescopius; days: no convention, you choose",
+  "settings.planner.moon.oiii": "Moon, OIII",
+  "settings.planner.moon.oiii.source": "Telescopius; days: no convention, you choose",
+  "settings.planner.moon.narrow": "Moon, Hα, SII, dual band", // glifo-ok: testo della tavola
+  "settings.planner.moon.narrow.source": "Target Scheduler",
+  "settings.planner.moon.full": "° at full Moon", // glifo-ok: testo della tavola
+  "settings.planner.moon.half": "half at",
+  "settings.planner.moon.days": "days",
+  "settings.planner.moon.aria.deg": "{riga}, degrees at full Moon",
+  "settings.planner.moon.aria.days": "{riga}, days for the half",
+  "settings.planner.moon.start": "default {deg}° · half at {giorni} days · {fonte}", // glifo-ok: testo della tavola
+  "settings.planner.moon.note":
+    "The fuller the Moon, the farther the object must be. Below {sopra} the Moon does not count.",
+  "settings.planner.night": "The night of the plan",
+  "settings.planner.night.sub": "twilight",
+  "settings.planner.twilight.broad": "Twilight allowed, broadband",
+  "settings.planner.twilight.narrow": "Twilight allowed, narrowband",
+  "settings.planner.twilight.fixed": "fixed",
+  "settings.planner.twilight.astronomical": "astronomical darkness",
+  "settings.planner.twilight.nautical": "nautical twilight · Sun below −6°", // glifo-ok: testo della tavola
+  "settings.planner.twilight.start": "default {v}",
   "settings.readings": "Scans",
   "settings.services": "Services",
   "settings.services.intro":

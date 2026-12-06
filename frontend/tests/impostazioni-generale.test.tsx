@@ -69,6 +69,7 @@ describe("Impostazioni, il guscio", () => {
       "Meteo",
       "ASTAP",
       "Luna",
+      "Planner",
       "Selezione dei frame",
       "Servizi",
       "Scansioni",

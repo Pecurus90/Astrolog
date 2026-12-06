@@ -50,6 +50,11 @@ const IMPOSTAZIONI: readonly { nome: Chiave; parole?: Chiave; sezione: string }[
   },
   { nome: "search.set.moon", parole: "search.set.moon.w", sezione: "/impostazioni/luna" },
   {
+    nome: "search.set.planner",
+    parole: "search.set.planner.w",
+    sezione: "/impostazioni/planner",
+  },
+  {
     nome: "search.set.services",
     parole: "search.set.services.w",
     sezione: "/impostazioni/servizi",

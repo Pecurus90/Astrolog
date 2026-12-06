@@ -162,6 +162,10 @@ class SettingsOut(BaseModel):
         description='The stamp is there: a written fact, not "it looks empty".'
     )
     missing: list[Missing]
+    factory: dict[str, str | int] = Field(
+        description="The keys with a factory value, and that value: the page writes it beside "
+        "the field and puts it back (board v82, Planner). The keys without one are not here."
+    )
     ranges: dict[str, Range] = Field(
         description="The numeric keys' allowed range, both ends included: a write outside is "
         "`out_of_range`."

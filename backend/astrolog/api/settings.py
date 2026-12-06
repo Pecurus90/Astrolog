@@ -67,6 +67,7 @@ def _out(conn: sqlite3.Connection) -> SettingsOut:
         values=values,
         wizard_done=values["onboarding_done_at"] is not None,
         missing=_missing(conn),
+        factory={k: key.factory for k, key in config.KEYS.items() if key.factory is not None},
         ranges={k: Range(min=lo, max=hi) for k, (lo, hi) in config.RANGES.items()},
         choices={k: list(v) for k, v in config.CHOICES.items()},
         theme_now=_theme_now(conn, saved["theme_mode"], site),

@@ -84,6 +84,8 @@ export const itGuscio = {
   "search.set.astap.w": "catalogo, D50, D80, plate solving",
   "search.set.moon": "Regola della Luna",
   "search.set.moon.w": "banda larga, fase",
+  "search.set.planner": "Soglie del Planner",
+  "search.set.planner.w": "altezza minima, ore visibili, distanza dalla Luna",
   "search.set.services": "Servizi",
   "search.set.services.w": "chiavi",
   "search.set.backup": "Backup",

@@ -18,6 +18,7 @@ import { usePreferenze } from "./preferenze"
 // Downloaded when opened; Generale, Scansioni, Servizi and Backup stay, the frame imports them.
 const Cartelle = pigra(() => import("./ImpostazioniCartelle"), "Cartelle")
 const Luna = pigra(() => import("./ImpostazioniLuna"), "Luna")
+const Planner = pigra(() => import("./ImpostazioniPlanner"), "Planner")
 const Meteo = pigra(() => import("./ImpostazioniMeteo"), "Meteo")
 const Riconoscitore = pigra(() => import("./ImpostazioniRiconoscitore"), "Riconoscitore")
 const SelezioneDeiFrame = pigra(() => import("./ImpostazioniSelezione"), "SelezioneDeiFrame")
@@ -73,6 +74,12 @@ export const SEZIONI: readonly Sezione[] = [
     chiave: "settings.moon",
     sotto: "settings.moon.sub",
     elemento: <Luna />,
+  },
+  {
+    a: "/impostazioni/planner",
+    chiave: "settings.planner",
+    sotto: "settings.planner.index",
+    elemento: <Planner />,
   },
   {
     a: "/impostazioni/selezione",
