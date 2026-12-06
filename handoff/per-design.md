@@ -37,6 +37,14 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
   finestra dell'oggetto dicono che quel gruppo di frame e' un progetto (in corso o finito), ne'
   il passaggio a Progetti. Da disegnare: l'etichetta sulla carta e nell'elenco, il suo testo, e
   dove porta il clic.
+  Aggiunta 6/12, passo 44.1 (Marco): (a) un progetto in corso esce dall'Archivio (solo i frame
+  del suo setup; gli altri setup dello stesso oggetto restano) e ci torna quando e' finito:
+  l'etichetta quindi vale per i finiti; (b) da disegnare il gesto «E' un progetto in corso» su un
+  oggetto dell'Archivio (carta, elenco o finestra dell'oggetto: scegliete voi), che apre il
+  Planner (Cielo profondo) gia' compilato dall'archivio: il Planner e' il posto unico per creare
+  un progetto (Marco). Nel Planner mancano: il nome modificabile in creazione, le ore fatte per
+  filtro accanto all'obiettivo, l'inquadratura di partenza presa dai frame (centro e rotazione,
+  mosaico confermato). Con due setup, quale si sceglie e dove.
 
 - [da dare, dopo il porting delle pagine desktop] Telefono come app, 6/12 (Marco: «portarla a
   livello di applicazione stile iPhone / Android»; `docs/idee.md`): oggi alcune pagine sul
