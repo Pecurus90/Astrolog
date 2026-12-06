@@ -42,9 +42,24 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
   l'etichetta quindi vale per i finiti; (b) da disegnare il gesto «E' un progetto in corso» su un
   oggetto dell'Archivio (carta, elenco o finestra dell'oggetto: scegliete voi), che apre il
   Planner (Cielo profondo) gia' compilato dall'archivio: il Planner e' il posto unico per creare
-  un progetto (Marco). Nel Planner mancano: il nome modificabile in creazione, le ore fatte per
-  filtro accanto all'obiettivo, l'inquadratura di partenza presa dai frame (centro e rotazione,
-  mosaico confermato). Con due setup, quale si sceglie e dove.
+  un progetto (Marco). Cosa manca nel Planner: voce «Planner › Cielo profondo» qui sotto.
+
+- [da dare] Planner › Cielo profondo, passo 44.3, 6/12 (Marco): la tavola v82 e' la base; tre
+  cose nuove e una vista senza carta. 1) Il Planner aperto da un progetto o da un oggetto
+  dell'Archivio («Reinquadra ↗», «Scrivi l'obiettivo», il gesto dell'Archivio) arriva gia'
+  compilato: (a) il nome del progetto modificabile nel pannello «Il piano di {oggetto}» (oggi solo
+  in Modifica di Progetti); (b) nella parte dei filtri, accanto all'obiettivo di ogni filtro, le ore gia' fatte
+  per quel filtro (come `f.fatte` in Modifica), i filtri ripresi senza obiettivo compresi, e i
+  filtri aggiunti a mano; (c) l'inquadratura di partenza presa dai frame (centro, rotazione,
+  mosaico) mostrata come tale («dai tuoi frame») e confermabile o spostabile; (d) con due setup
+  sullo stesso oggetto, quale si sceglie e dove. Caso di prova: NGC 1499 (Nebulosa California),
+  ripresa in piu' notti, un setup. 2) Vista senza carta: la carta del cielo (Aladin, Dentro,
+  Cupola, Sfera) arriva in un passo successivo, e anche dopo serve quando l'immagine non si
+  scarica (niente rete, NAS isolato). Da disegnare uno schema semplice al centro: l'ellisse
+  dell'oggetto alla sua scala e col suo angolo, il rettangolo del campo del setup (o i pannelli
+  del mosaico con la sovrapposizione), nord in alto ed est a sinistra, la maniglia della
+  rotazione, il confronto tratteggiato con un secondo setup; stati entra / se lo ruoti / esce.
+  Telefono compreso.
 
 - [da dare, dopo il porting delle pagine desktop] Telefono come app, 6/12 (Marco: «portarla a
   livello di applicazione stile iPhone / Android»; `docs/idee.md`): oggi alcune pagine sul
