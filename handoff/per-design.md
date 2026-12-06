@@ -13,6 +13,22 @@ Consegna controllata: b173aada (v82, 11/11), in `handoff/design/` al posto della
 
 ## Da dare
 
+- [da dare] Progetti, ordine «Data», passo 44, 6/12: in `Progetti.dc.html` 214 `ordF` torna 0
+  per «Data», mentre il commento (210) dice «per data dell'ultima notte». Nell'app ordina per
+  ultima notte, la piu' recente in cima: da correggere nella tavola.
+
+- [da dare, dopo il porting delle pagine desktop] Telefono come app, 6/12 (Marco: «portarla a
+  livello di applicazione stile iPhone / Android»; `docs/idee.md`): oggi alcune pagine sul
+  telefono sono la pagina desktop impilata. L'app installata (PWA a tutto schermo) deve sembrare
+  un'app, non un sito. 1) Prima le regole, in Sistema: navigazione a pila (elenco, dettaglio con
+  «indietro» e gesto dal bordo), barra in basso a 4-5 schede, fogli dal basso al posto di modali
+  e menu, testata fissa col titolo grande che si riduce scorrendo, aree sicure (notch, barra
+  Home), bersagli da 44 px, liste a righe piene al posto di carte su carte, un'azione principale
+  per schermata. 2) Poi ogni pagina con le regole, segnando cosa cambia: nessun dato nuovo, solo
+  la forma. 3) Stati: vuoto, caricamento, errore, offline (il server non risponde da fuori casa).
+  4) Prima Dashboard, Notti, Progetti, Meteo (le pagine della sera al telescopio), poi il resto.
+  5) Icona e schermata d'avvio per l'installazione. Una consegna sola, portata in un passo suo.
+
 - [da dare] Strumenti duplicati in *Da confermare*, passo 42.1, 5/12: la domanda vale ora per
   ogni genere (ottiche, montature, ruote portafiltri, focheggiatori, camere di guida), non solo
   per le camere. Nell'app oggi: la prova apre con la riga «Genere» (es. «focheggiatore») sopra

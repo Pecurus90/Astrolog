@@ -65,8 +65,9 @@ def test_the_row_carries_its_ring_and_its_bar(banco):
     p = client.get(URL).json()["projects"][0]
     assert (p["done_pct"], p["over_s"]) == (25, 0)
     assert p["bar"] == [
-        {"filter_key": "ha", "filter_name": "Ha", "passband": "HA", "done_s": 900, "goal_s": 3600}
-    ]
+        {"filter_key": "ha", "filter_name": "Ha", "passband": "HA", "done_s": 900, "goal_s": 3600,
+         "done_pct": 25}
+    ]  # fmt: skip
 
 
 @pytest.mark.parametrize(
@@ -103,6 +104,12 @@ def test_a_mosaic_card_has_one_row_per_panel(banco):
     p = _crea(client, rig, framing=griglia, goals=[{"filter": "Ha", "goal_s": 3600}]).json()
     assert [(x["panel"], x["goal_s"]) for x in p["panels"]] == [(1, 1800), (2, 1800)]
     assert sum(x["frames"] for x in p["panels"]) + p["unplaced_frames"] == 3
+    # oltre l'obiettivo la percentuale non si ferma a 100: 900 s su 600 sono il 150%
+    tanti = [{"filter": "Ha", "panel": k, "goal_s": 600} for k in (1, 2)]
+    p = client.patch(f"{URL}/{p['id']}", json={"goals": tanti}).json()
+    assert [x["done_pct"] for x in p["panels"]] == [
+        None if x["goal_s"] is None else round(x["done_s"] / 6) for x in p["panels"]
+    ]
     per_pannello = [{"filter": "Ha", "panel": 1, "goal_s": 1200}]
     p = client.patch(f"{URL}/{p['id']}", json={"goals": per_pannello}).json()
     assert [(x["panel"], x["goal_s"]) for x in p["panels"]] == [(1, 1200), (2, None)]

@@ -11,6 +11,7 @@ const Confermare = pigra(() => import("./Confermare"), "Confermare")
 const Dashboard = pigra(() => import("./Dashboard"), "Dashboard")
 const Meteo = pigra(() => import("./Meteo"), "Meteo")
 const Notti = pigra(() => import("./Notti"), "Notti")
+const Progetti = pigra(() => import("./Progetti"), "Progetti")
 const Selezione = pigra(() => import("./Selezione"), "Selezione")
 
 /**
@@ -58,7 +59,7 @@ export const PAGINE: readonly Pagina[] = [
   { a: "/", chiave: "nav.home", posto: "pillole", telefono: true, elemento: <Dashboard /> },
   { a: "/notti", chiave: "nav.nights", posto: "pillole", telefono: true, elemento: <Notti /> },
   { a: "/archivio", chiave: "nav.archive", posto: "pillole", telefono: true, elemento: <Archivio /> },
-  { a: "/progetti", chiave: "nav.projects", posto: "pillole" },
+  { a: "/progetti", chiave: "nav.projects", posto: "pillole", elemento: <Progetti /> },
   { a: "/statistiche", chiave: "nav.stats", posto: "pillole" },
   { a: "/meteo", chiave: "nav.weather", posto: "pillole", telefono: true, elemento: <Meteo /> },
   { a: "/piano-della-notte", chiave: "nav.plan", posto: "altro", sotto: "nav.plan.sub" },

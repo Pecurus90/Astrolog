@@ -111,6 +111,8 @@ def _bar(slots: list[dict], panels: int) -> list[dict]:
     for s in goal_rows(slots, panels):
         b = by[s["filter_key"]]
         b["goal_s"] = (b["goal_s"] or 0) + s["goal_s"]
+    for b in by.values():
+        b["done_pct"] = done_pct(b["done_s"], b["goal_s"])
     return sorted(by.values(), key=lambda b: (-b["done_s"], b["filter_key"]))
 
 
@@ -126,9 +128,10 @@ def panels(slots: list[dict], count: int) -> list[dict]:
     for p in range(1, count + 1):
         mine = [s for s in slots if s["panel"] == p]
         goal = sum(s["goal_s"] for s in mine if s.get("goal_s")) if p in own else share
+        done = sum(s["done_s"] for s in mine)
         out.append({
-            "panel": p, "done_s": sum(s["done_s"] for s in mine),
-            "frames": sum(s["frames"] for s in mine), "goal_s": goal,
+            "panel": p, "done_s": done, "frames": sum(s["frames"] for s in mine),
+            "goal_s": goal, "done_pct": done_pct(done, goal),
         })  # fmt: skip
     return out
 

@@ -76,6 +76,7 @@ class FilterBar(BaseModel):
     passband: str | None
     done_s: float
     goal_s: float | None
+    done_pct: int | None = Field(description="As the project's; the bar's width and its number.")
 
 
 class PanelHours(BaseModel):
@@ -85,6 +86,7 @@ class PanelHours(BaseModel):
     goal_s: float | None = Field(
         description="Its own goals; without any, the whole field's goal shared evenly; null: none."
     )
+    done_pct: int | None = Field(description="As the project's, past 100 when past the goal.")
 
 
 class NextNight(BaseModel):

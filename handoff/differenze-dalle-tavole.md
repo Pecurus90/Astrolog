@@ -1018,3 +1018,41 @@ Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725
   (303). App: «Strumenti dello stesso genere con nome quasi uguale (e, per le camere, stesso
   sensore): possono essere lo stesso strumento rilevato da due programmi. L'unione non è
   reversibile.» (Marco 5/12). Perche': fuori dalle camere non c'e' un sensore che provi.
+
+## Progetti -- La pagina (passo 44 C3b, tavola v82, 6/12)
+
+Elenco a gruppi, scheda, Modifica, Elimina, mosaico, Le notti col calendario, Le misure, sulle
+classi `al-prog__` (`Progetti.dc.html` 13-104). Restano diverse dalla tavola:
+- **Sistema solare.** Tavola: quinto gruppo, righe e scheda dei corpi (189, 277). App: quattro
+  gruppi. Perche': i progetti del Sistema solare nascono dal Planner del Sistema solare (45.1).
+- **Il Piano della notte.** Tavola: «nel piano stanotte · {fascia}», riga «Stanotte», «Aggiungi al
+  piano ↗», «Apri il piano ↗» (191, 233, 257). App: niente. Perche': il Piano non c'e' (44.2).
+- **Reinquadra e «Apri il Planner».** Tavola: aprono il Planner coi parametri del progetto (234,
+  23). App: `/planner?p={id}` e `/planner`, che dicono «in arrivo». Perche': il Planner e' 44.2.
+- **La miniatura.** Tavola: immagine DSS2 da hips2fits col rettangolo del campo (225-229, 293).
+  App: la riga «{c} × {r} · rotazione {rot}°», o «nessuna inquadratura: i frame contano per nome»
+  (Marco 6/12). Perche': le immagini del cielo passano dal proxy HiPS del Planner (44.2,
+  planner.md 94-107), e il campo del setup non e' ancora nella risposta.
+- **«Seleziona i frame ↗».** Tavola: tondo verso Selezione col progetto (238). App: niente.
+  Perche': Selezione non sa ancora scegliere per progetto.
+- **Prima scansione.** Tavola: carta «Quali progetti sono finiti?», «dalla prima scansione»,
+  nota dei Finiti «… o dalla prima scansione» (37, 191, 189). App: niente, nota «segnati come
+  finiti». Perche': passo 44.1.
+- **Ordine «Data».** Tavola: non ordina (`ordF` torna 0, 214), il commento dice «per data
+  dell'ultima notte» (210). App: ultima notte piu' recente in cima. Errore della tavola: a Design.
+- **Sottotitolo.** Tavola: «… del Sistema solare · ultima scansione oggi, 07:12» (308). App:
+  «{n} progetti, {n} in corso». Perche': Sistema solare fuori; l'ultima scansione la dice gia' il
+  telaio.
+- **Le misure.** Tavola: «non giudicabile su questo setup», SQM contro il Bortle del sito (253,
+  255). App: FWHM ″ e px col campionamento (ADR 0022), eccentricita', SQM, senza giudizio.
+  Perche': niente giudizi FWHM (DECISIONI v77 n.11); le notti di un progetto possono essere di
+  siti diversi, come la finestra dell'oggetto.
+- **«con l'orizzonte di {sito}».** Tavola: sotto la prossima notte (259). App: niente. Perche':
+  l'orizzonte del sito arriva col 44.2.
+- **Testi che la tavola non ha** (Marco 6/12): «mai nei mesi buoni», «In attesa · mai nei mesi
+  buoni», «Nessun mese buono»; «Sito mancante» · «Senza sito di casa i mesi buoni non si sanno:
+  solo In corso e Finiti.» · «Aggiungi sito»; «Fermo da meno di un mese»; «nessuna entro un anno»
+  per la prossima notte. Mio, da confermare a schermo: «Nessun frame misurato ancora.» quando le
+  ore ci sono ma nessun frame ha misure (la tavola ha solo «Le misure arrivano con i primi frame.»).
+- **Scheda sul telefono.** Tavola: «da scegliere» fra Com'era, A · Affiancata, B · Carosello
+  (Progetti stati 21). App: A, la partenza della tavola.

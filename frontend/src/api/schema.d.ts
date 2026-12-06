@@ -3226,6 +3226,11 @@ export interface components {
             done_s: number;
             /** Goal S */
             goal_s: number | null;
+            /**
+             * Done Pct
+             * @description As the project's; the bar's width and its number.
+             */
+            done_pct: number | null;
         };
         /**
          * FilterCandidate
@@ -5824,6 +5829,11 @@ export interface components {
              * @description Its own goals; without any, the whole field's goal shared evenly; null: none.
              */
             goal_s: number | null;
+            /**
+             * Done Pct
+             * @description As the project's, past 100 when past the goal.
+             */
+            done_pct: number | null;
         };
         /** PathInfo */
         PathInfo: {

@@ -12,6 +12,7 @@ import { itMeteo } from "./it-meteo"
 import { itMisure } from "./it-misure"
 import { itNotti } from "./it-notti"
 import { itOggetto } from "./it-oggetto"
+import { itProgetti } from "./it-progetti"
 import { itSelezione } from "./it-selezione"
 import { itSito } from "./it-sito"
 import { itSolver } from "./it-solver"
@@ -37,6 +38,7 @@ export const it = {
   ...itComponenti,
   ...itTelaio,
   ...itSelezione,
+  ...itProgetti,
   "scan.start": "Scansiona",
   "scan.stop": "Interrompi",
   "scan.resume": "Riprendi",

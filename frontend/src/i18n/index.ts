@@ -458,6 +458,11 @@ export function unite(parti: readonly string[]): string {
   return new Intl.ListFormat(lingua, { type: "conjunction" }).format(parti)
 }
 
+/** Il nome di un mese, 1-12: *novembre*. */
+export function nomeDelMese(mese: number): string {
+  return new Intl.DateTimeFormat(lingua, { month: "long", timeZone: "UTC" }).format(Date.UTC(2000, mese - 1, 1))
+}
+
 /** I dodici mesi in breve, senza punto: *gen*, *feb*. */
 export function mesiBrevi(): string[] {
   const breve = new Intl.DateTimeFormat(lingua, { month: "short", timeZone: "UTC" })

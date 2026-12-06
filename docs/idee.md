@@ -52,8 +52,8 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
 - **Estinzione assoluta dal catalogo Gaia** (Marco, 4/11/2026): il punto zero di ogni frame dalle
   stelle Gaia, come lo SQM, dice k e le nuvole senza finestre di stelle; su M51 0,40 contro il
   nostro 0,37 (misure.md, Trasparenza). Altri usi: magnitudine limite, colore.
-- **Sul telefono un'app, non un sito ristretto** (Marco, 6/11 e 29/11/2026): PWA installabile (HTTPS
-  al passo 47); il mobile visto pare un sito trasportato: a mo' di app iPhone, stesso stile, dopo.
+- **Sul telefono un'app, non un sito ristretto** (Marco, 6/11, 29/11, 6/12): PWA installabile, non
+  nativa (HTTPS al passo 47); brief a Design in `handoff/per-design.md` a porting desktop finito.
 - **Attrezzatura come la tavola v82** (Marco, 14/11/2026): calcolati del modulo a ogni tasto (una
   rotta dalla bozza); «inserito manualmente» sui filtri (`detected` dall'API).
 - **Previsione prima della Luna nel giro** (15/11/2026): calendario 6 s prima, il sito nuovo aspetta.

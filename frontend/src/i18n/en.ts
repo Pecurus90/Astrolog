@@ -15,6 +15,7 @@ import { enMeteo } from "./en-meteo"
 import { enMisure } from "./en-misure"
 import { enNotti } from "./en-notti"
 import { enOggetto } from "./en-oggetto"
+import { enProgetti } from "./en-progetti"
 import { enSelezione } from "./en-selezione"
 import { enSito } from "./en-sito"
 import { enSolver } from "./en-solver"
@@ -40,6 +41,7 @@ export const en = {
   ...enComponenti,
   ...enTelaio,
   ...enSelezione,
+  ...enProgetti,
   "scan.start": "Scan",
   "scan.stop": "Stop",
   "scan.resume": "Resume",
