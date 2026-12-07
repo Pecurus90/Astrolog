@@ -52,9 +52,8 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
   rotta dalla bozza); «inserito manualmente» sui filtri (`detected` dall'API).
 - **Previsione prima della Luna nel giro** (15/11/2026): calendario 6 s prima, il sito nuovo aspetta.
 - **Difetti delle tavole gia' portate** (Marco, 1/12/2026): `auditore` sulla logica simulata, `/ripara`.
-- **Plugin N.I.N.A. "Stanotte"** (Marco, 6/12/2026): all'avvio chiede Deep sky (oggetti o scelta
-  fra i progetti) o Ricerca (NEO, variabili, esopianeti, AAVSO, supernove, notte autogestita);
-  piano ed effemeridi da AstroLog (`mpc.py`, `minor.py`), il plugin mostra la notte, costruisce una
-  sequenza N.I.N.A. con la sicurezza bloccata, la avvia, riferisce ogni posa. Niente login (utenti
-  separati dal desktop remoto), niente plugin altrui: idee da NEOCP Helper (R. Barbera: NEOCP,
-  posa dalla scia in pixel, durata nel sensore) e Orbitals (G. Hilios), MPL-2.0 coi loro autori.
+- **Plugin N.I.N.A. "Stanotte"** (Marco, 6/12/2026; lo scrive lui, 7/12): Deep sky (oggetti o
+  progetti) o Ricerca (NEO, variabili, esopianeti, AAVSO, supernove); legge da AstroLog target,
+  serata, filtri, posa, gain, offset, binning ed effemeridi, non calcola; costruisce la sequenza
+  con la sicurezza bloccata, la avvia, riferisce ogni posa. Idee da NEOCP Helper (R. Barbera) e
+  Orbitals (G. Hilios), MPL-2.0. Quando Marco porta il codice: cosa manca all'output di AstroLog.

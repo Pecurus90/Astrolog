@@ -146,25 +146,25 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
 
 ### Crea
 
-- **Schema suggerito** dal tipo (emissione SHO, planetarie e resti HOO, il resto LRGB), cambiabile;
-  su camera a colori niente SHO e HOO, schemi «Nessun filtro» e «Multibanda» (aiuto: «dual band,
-  tri band, quad band»).
-- **Filtri** di Attrezzatura usati o scelti per quel setup. Colore: nessun filtro, UV/IR,
-  multibanda, anti-inquinamento; mono: L, R, G, B, banda singola. Regola dal numero di bande (la
-  matrice di Bayer, non una convenzione). Gli altri **in «Tutti i filtri»**, chiuso, mai tolti:
-  l'Hα su camera a colori e' un uso reale (Marco).
-- **Ore per filtro** in ore e minuti, totale sotto; col mosaico «per pannello» e il totale. **Posa**
-  per filtro facoltativa: serve solo a «mancano circa {n} frame».
+- **Schema suggerito** dal tipo (emissione SHO, planetarie e resti HOO, il resto LRGB); a colori
+  niente SHO e HOO, schemi «Nessun filtro» e «Multibanda» (aiuto: «dual band, tri band, quad band»).
+- **Filtri** di Attrezzatura usati o scelti per il setup. Colore: nessun filtro, UV/IR, multibanda,
+  anti-inquinamento; mono: L, R, G, B, banda singola (dal numero di bande: la matrice di Bayer). Gli
+  altri **in «Tutti i filtri»**, chiuso, mai tolti: l'Hα su camera a colori e' un uso reale (Marco).
+- **Ore per filtro** in ore e minuti, totale sotto; col mosaico «per pannello» e il totale. Per
+  filtro **posa, gain, offset, binning** (Marco, 7/12/2026: il gruppo di frame di N.I.N.A.); gain,
+  offset e binning partono dalla camera in Attrezzatura, cambiabili nel piano.
+- **Frame per le stelle** (Marco, 7/12/2026), spunta: una riga sotto i filtri con filtri, posa,
+  totale, gain, offset, binning propri. Colore: un filtro (L-Pro, 30 s, 1 h); mono: R, G, B col
+  totale in parti uguali (1 h: 20 min per canale).
 - **Partenza da Impostazioni › Planner** (tavola v82, DECISIONI v71 8.7): ore in tutto (10 h)
   divise fra i filtri, posa 120 s in banda larga e 300 s in banda stretta, fonte «nessuna
   convenzione: scegli tu». Progetto in corso: le ore che mancano. Supera «Crea parte vuota».
 - **Priorita'** Alta · Media · Bassa (tavola v82): l'ordine in Progetti e nella Dashboard.
 - **Da un progetto o dall'archivio** (Marco, 6/12/2026): nome modificabile, ore fatte per filtro
-  accanto all'obiettivo (anche i filtri ripresi senza obiettivo), filtri aggiunti, inquadratura
-  di partenza dai frame; caso di prova NGC 1499.
-- **Salva** porta alla scheda appena nata in Progetti. Stesso oggetto e setup: nessun doppione, si
-  mostra quello (proposta: «Questo oggetto ha gia' un progetto con questo setup.» · «Apri il
-  progetto»).
+  (anche senza obiettivo), filtri aggiunti, inquadratura dai frame; caso di prova NGC 1499.
+- **Salva** porta alla scheda nuova in Progetti. Stesso oggetto e setup: nessun doppione, si mostra
+  quello («Questo oggetto ha gia' un progetto con questo setup.» · «Apri il progetto»).
 
 ### I giudizi (Marco, 18-19/10/2026)
 
