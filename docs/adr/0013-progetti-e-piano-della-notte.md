@@ -28,9 +28,9 @@ andare da sola dal crepuscolo all'alba.
   90°/10, 60°/7); supera la distanza unica di 40°.
 - **Tempi della notte in Impostazioni, vuoti**, scritti dall'utente col margine dentro: nessuna
   fonte da' tempi standard. **Automazione** della postazione solo Si'/No; la ruota dal setup.
-- **Un file per notte**: N.I.N.A. per Deep sky e Ricerca; **SharpCap Pro solo per il Sistema <!-- software-ok -->
-  solare** (video, `.scs`), da provare su una postazione vera. Il piano interno non dipende dal
-  programma. Formati letti da file veri.
+- **Un file per notte**: N.I.N.A. per Deep sky e Ricerca; il Sistema solare a video da decidere di
+  nuovo con Marco (7/12/2026, ADR 0029). Il piano interno non dipende dal programma. Formati letti
+  da file veri.
 - **Ricerca**: esopianeti, variabili (VizieR), NEO (MPC, uso personale), campagne AAVSO, supernove
   TNS; niente occultazioni asteroidali, scoperta, fotometria.
 - **Nell'archivio come oggetti solo DSO e comete**; un DSO trovato online va in una tabella di

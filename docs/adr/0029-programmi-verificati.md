@@ -1,7 +1,8 @@
 # 0029 -- Due programmi verificati e una convenzione: N.I.N.A., ASIAIR, SBIG
 
 **Stato:** accettata, 22/10/2026 (Marco). Supera "Software supportati: quattro" di CLAUDE.md.
-Superato in parte da ADR 0033: la lettura comune SBIG resta solo nella pipeline vecchia.
+Superato in parte da ADR 0033: la lettura comune SBIG resta solo nella pipeline vecchia. Marco,
+7/12/2026: tolto l'export video del Sistema solare (Decisione, ultimo punto).
 
 ## Contesto
 
@@ -21,7 +22,9 @@ fonti vere, non da memoria.
 - **Nessun alias, nessuna regola propria per altri programmi** (Voyager, SGP, MaxIm e gli altri): <!-- software-ok -->
   se i loro file funzionano con la lettura comune, meglio; non si scrive niente per loro finche'
   Marco non decide di aggiungerli, e un programma si aggiunge solo con un suo file vero.
-- Resta SharpCap Pro solo per l'export del Sistema solare (ADR 0013). <!-- software-ok -->
+- **Nessun programma di ripresa video** (Marco, 7/12/2026): tolto l'export per il Sistema solare
+  che stava qui; come e con che cosa riprendere Luna, pianeti e Sole si decide di nuovo con Marco.
+  Gli eventi del modo Eventi restano informazione del Planner, fuori dal piano che legge N.I.N.A.
 
 ## Conseguenze
 

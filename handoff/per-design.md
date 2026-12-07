@@ -18,6 +18,15 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
 
 ## Da dare
 
+- Niente SharpCap, da nessuna parte, 7/12 (Marco; `piano-della-notte.md`, ADR 0029): (a) in <!-- software-ok -->
+  `Piano della notte.dc.html` togliere «Esporta per SharpCap», la riga «Un file di sequenza per <!-- software-ok -->
+  SharpCap Pro: parte da solo all'avvio.», i due avvisi (plate solving sul disco, video in SER), lo <!-- software-ok -->
+  stato «esportato per SharpCap» e «export per SharpCap» nella linguetta Sistema solare: per ora la <!-- software-ok -->
+  linguetta non esporta, come e con che cosa si riprende si decide di nuovo con Marco; (b) gli
+  «Eventi di stanotte» sono **solo informazione**: non si trascinano sulla linea del tempo, niente
+  blocco ne' lucchetto nel piano; (c) in `componenti/PlannerSolare2` e `componenti/PlannerEventi2`
+  togliere ogni sequenza o export per SharpCap. <!-- software-ok -->
+
 - Planner › Crea, passo 44.3 C4, 7/12 (Marco; `planner.md`, «Crea»): (a) ogni riga di filtro porta,
   oltre a ore e posa, **gain, offset e binning**, partenza da Impostazioni › N.I.N.A., cambiabili
   qui; (b) una spunta **«Frame per le stelle»** apre una riga sotto i filtri con filtri, posa,

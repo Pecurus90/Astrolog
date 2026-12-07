@@ -6,7 +6,7 @@ Si punta alle cartelle dei FITS; l'app legge gli header, **risolve ogni frame su
 ricostruisce una cronologia osservativa interrogabile. Backend Python, frontend React, SQLite,
 nessun login.
 
-**Programmi letti**: N.I.N.A. e ASIAIR (ADR 0029, 0033); SharpCap solo per il Sistema solare. <!-- software-ok -->
+**Programmi letti**: N.I.N.A. e ASIAIR (ADR 0029, 0033).
 I frame di altri programmi, quelli riscritti da un programma di elaborazione e i `.fz` compressi
 entrano nelle notti ma non si misurano.
 

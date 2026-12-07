@@ -51,13 +51,14 @@ con blocchi nel piano chiede «Il piano di stanotte si svuota: cambio?» · «Ca
   posizione della cometa.». Export per N.I.N.A.
 - **Sistema solare**: Luna, pianeti, Sole, a video. Interruttore «Notte · Giorno»: Notte da
   tramonto ad alba, Giorno da alba a tramonto (Sole), con la striscia del Meteo di giorno e la riga
-  fissa «Filtro solare sempre davanti all'ottica. Tetto e sicurezza li gestisce N.I.N.A.». Export
-  per SharpCap Pro. <!-- software-ok -->
+  fissa «Filtro solare sempre davanti all'ottica. Tetto e sicurezza li gestisce N.I.N.A.». Come e
+  con che cosa si riprende: da decidere di nuovo con Marco (7/12/2026, niente export).
 - **Ricerca**: un elenco solo, Criteri «Esopianeti · NEO · Variabili · Campagne AAVSO ·
   Supernove», accesi di partenza; i tipi sono Criteri, non pagine. Export per N.I.N.A.
 - In tutte, sotto le proposte, **«Eventi di stanotte»** dal modo Eventi del Planner (ISS, eclissi,
-  occultazioni lunari), ora fissa e lucchetto: «Dal modo Eventi del Planner: l'ora e' fissa.». Un
-  oggetto o un evento si trascina sulla linea del tempo, o «Aggiungi».
+  occultazioni lunari): **solo informazione** (Marco, 7/12/2026), fuori dal piano che legge N.I.N.A.:
+  niente blocco, niente buco, nessun tipo «evento»; se ne arriva uno, il plugin lo scarta. Un
+  oggetto si trascina sulla linea del tempo, o «Aggiungi».
 
 ### Le proposte
 
@@ -149,15 +150,8 @@ Da tramonto ad alba (Giorno: da alba a tramonto), orizzontale sul desktop.
   il programma li applica all'ora della ripresa, inseguendo il corpo. Sul disco niente plate
   solving: i buchi li copre la sovrapposizione. I frame si tengono fuori dalle cartelle
   dell'archivio.
-- **Il video lo esegue SharpCap Pro, solo qui** (ADR 0029): N.I.N.A. con Lucky Imaging salva FITS <!-- software-ok -->
-  e nessuna fonte conferma 30-40 fps. L'app scrive un `.scs` del Sequence Editor (corpo con
-  spostamento, inseguimento, filtro, posa, frame), `SharpCap.exe /runsequence <file>` lo esegue <!-- software-ok -->
-  all'avvio (docs.sharpcap.co.uk/4.1/15_AdvancedTopics.htm). Il formato si legge da un file vero <!-- software-ok -->
-  al porting, **da provare su una postazione vera** prima di costruire l'export.
-- «Esporta per SharpCap», «Un file di sequenza per SharpCap Pro: parte da solo all'avvio.». Avvisi: <!-- software-ok -->
-  «Sul disco non c'e' plate solving: il puntamento e' quello della montatura. Se restano buchi fra
-  i pannelli, alza la sovrapposizione.» · «Il video esce in SER: tienilo fuori dalle cartelle
-  dell'archivio.». Non apre il tetto, non mette il filtro solare, non corregge la rotazione.
+- **Chi esegue il video: da decidere** (Marco, 7/12/2026: tolto l'export per un programma video e
+  ADR 0029 su questo punto); come e con che cosa riprendere Luna, pianeti e Sole si decide di nuovo.
 - Conflitto del Giorno: «Sole sotto 30° dalle 16:40.».
 
 ### Ricerca: i tipi e le fonti
@@ -216,7 +210,7 @@ di prova sul picco ADU (metodo ExoPlanets), poi fissa, e rimanda quella usata; c
 (UTC, RA, Dec) ogni 10 min sul blocco, il plugin interpola; cadenza AAVSO: `cadence_s` e fine,
 un giro di filtri a ogni tacca, una tacca persa non si recupera; flip in un evento tenuto: il
 primo momento fuori da ingresso-uscita che i limiti del flip di N.I.N.A. ammettono; eventi del
-modo Eventi: buco nel piano, li riprende SharpCap (ADR 0029); cartella dei frame di ricerca: <!-- software-ok -->
+modo Eventi: fuori dal piano (sopra, «Eventi di stanotte»); cartella dei frame di ricerca:
 opzione del plugin (il percorso vive sulla macchina di N.I.N.A.).
 
 ### La Luna
@@ -280,7 +274,8 @@ in cima, i due pulsanti sotto; bersagli da 44 px.
 
 ### L'ordine di costruzione (ADR 0013)
 
-Prima Deep sky (progetti, inquadratura, piano, export N.I.N.A.) e gli eventi del modo Eventi; poi
+Prima Deep sky (progetti, inquadratura, piano, export N.I.N.A.), gli eventi del modo Eventi come
+informazione; poi
 esopianeti, variabili e campagne AAVSO (coordinate fisse, conti in locale); poi supernove e
 transienti; per ultimi comete e NEO, che chiedono la rete ogni notte.
 
