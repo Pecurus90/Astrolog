@@ -156,11 +156,11 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
   offset e binning partono da Impostazioni › N.I.N.A. (per nome della camera e banda; vuoto: come
   N.I.N.A.), cambiabili nel piano; Modifica in Progetti non li tocca.
 - **Frame per le stelle** (Marco, 7/12/2026), spunta: righe proprie, fuori da obiettivo e banda del
-  progetto. Colore: un filtro (L-Pro, 30 s, 1 h); mono: R, G, B in parti uguali (1 h: 20 min).
-  Le ore fatte restano per filtro: un frame R per le stelle avanza anche la R della luce.
-- **Partenza da Impostazioni › Planner** (tavola v82): 10 h divise fra i filtri, posa 120 s larga,
-  300 s stretta, «nessuna convenzione: scegli tu». Progetto in corso: le ore che mancano.
-- **Priorita'** Alta · Media · Bassa (tavola v82): l'ordine in Progetti e nella Dashboard.
+  progetto. Colore: un filtro (L-Pro, 30 s, 1 h; senza banda larga, senza filtro); mono: R, G, B
+  in parti uguali (1 h: 20 min). Le ore fatte restano per filtro: un frame R stelle avanza la R.
+- **Partenza** (Impostazioni): 10 h coi pesi (LRGB 4:1:1:1, SHO 4:3:3, HOO 1:1) a mezz'ore col resto
+  maggiore; posa 120 s larga, 300 s stretta. In corso: le sue righe, o cio' che manca sopra le fatte.
+  «Nessun filtro» sempre ai colori (`filter` null). `POST /planner/object/{key}/create`. **Priorita'**.
 - **Da un progetto o dall'archivio** (Marco, 6/12/2026): nome modificabile, ore fatte per filtro
   (anche senza obiettivo), filtri aggiunti, inquadratura dai frame; caso di prova NGC 1499.
 - **Salva** porta alla scheda in Progetti. Stesso oggetto e setup: si aggiorna quello (tavola v84,

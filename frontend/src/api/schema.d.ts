@@ -981,6 +981,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/object/{key}/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Planner Object Create
+         * @description Crea's proposal for the object on a rig or the trial setup: a calculation on the gesture's
+         *     input, nothing written; saving goes through `/projects` (planner.md, "Crea").
+         *
+         *     - **Scheme** from the type (emission SHO, planetary and remnants HOO, the rest LRGB; colour:
+         *       Multibanda, Nessun filtro), the first the setup has every filter of.
+         *     - **Rows**: the project's saved rows; a new project: Impostazioni > Planner's hours split by
+         *       the scheme's weights in half hours (largest remainder), the exposure by band; another scheme
+         *       on a running project: what is missing, over the hours done. Gain, offset, binning from
+         *       Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows, recounted.
+         *     - **Stars**: their own rows, out of the goal (mono R, G, B; colour one filter).
+         *     - **Nights**: what is to do over the visible hours of the best month.
+         *
+         *     404 `not_found`: no object; 404 `no_rig`; 422 `unknown_filter`: a row names no Gear filter.
+         */
+        post: operations["planner_object_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/online": {
         parameters: {
             query?: never;
@@ -3190,6 +3222,110 @@ export interface components {
             covers: boolean | null;
             missing: components["schemas"]["Missing"] | null;
         };
+        /** CreateFilter */
+        CreateFilter: {
+            /** Name */
+            name: string;
+            /** Passband */
+            passband: string;
+        };
+        /**
+         * CreateIn
+         * @description One of `rig_id` and `trial`.
+         */
+        CreateIn: {
+            /** Rig Id */
+            rig_id?: number | null;
+            trial?: components["schemas"]["TrialIn"] | null;
+            /**
+             * Camera
+             * @description The trial setup's camera (tavola v84:954); a rig knows its own.
+             * @default mono
+             * @enum {string}
+             */
+            camera: "mono" | "color";
+            /** @description Null: the project's, else the suggested. */
+            scheme?: components["schemas"]["Scheme"] | null;
+            /**
+             * Filters
+             * @description The rows as the page shows them; null: the proposal.
+             */
+            filters?: components["schemas"]["FilterRowIn"][] | null;
+            /**
+             * Stars
+             * @description Null: on if the project has star rows.
+             */
+            stars?: boolean | null;
+            /** Star Filters */
+            star_filters?: components["schemas"]["FilterRowIn"][] | null;
+            /**
+             * Cols
+             * @default 1
+             */
+            cols: number;
+            /**
+             * Rows
+             * @default 1
+             */
+            rows: number;
+        };
+        /** CreateRow */
+        CreateRow: {
+            /**
+             * Filter Name
+             * @description Null: no filter, sent back as `filter` null.
+             */
+            filter_name: string | null;
+            /** Filter Key */
+            filter_key: string;
+            /** Passband */
+            passband: string;
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "broad" | "narrow";
+            /**
+             * Goal S
+             * @description Per panel; null: 'senza obiettivo'.
+             */
+            goal_s: number | null;
+            /** Exposure S */
+            exposure_s: number;
+            /** Gain */
+            gain: number | null;
+            /** Offset */
+            offset: number | null;
+            /** Binning */
+            binning: number | null;
+            /**
+             * Done S
+             * @description Every panel; stars: 0, the hours count by filter.
+             */
+            done_s: number;
+            /**
+             * Frames Left
+             * @description Frames still to shoot, every panel.
+             */
+            frames_left: number | null;
+            /**
+             * Added By Hand
+             * @description Outside the scheme: 'aggiunto a mano'.
+             */
+            added_by_hand: boolean;
+        };
+        /**
+         * CreateStart
+         * @description 'Partenza da Impostazioni > Planner'.
+         */
+        CreateStart: {
+            /** Hours Min */
+            hours_min: number;
+            /** Broad S */
+            broad_s: number;
+            /** Narrow S */
+            narrow_s: number;
+        };
         /** Criterion */
         Criterion: {
             /**
@@ -3729,6 +3865,33 @@ export interface components {
              * @description Optics and camera of its frames, most used first.
              */
             rigs: components["schemas"]["FrameRig"][];
+        };
+        /** FilterRowIn */
+        FilterRowIn: {
+            /**
+             * Filter
+             * @description Gear's name; the trial setup's rows: the passband; null: no filter.
+             */
+            filter: string | null;
+            /**
+             * Goal S
+             * @description Per panel; null: to write.
+             */
+            goal_s?: number | null;
+            /**
+             * Exposure S
+             * @description Null: the start of Impostazioni.
+             */
+            exposure_s?: number | null;
+            /**
+             * Gain
+             * @description Null: as in N.I.N.A.
+             */
+            gain?: number | null;
+            /** Offset */
+            offset?: number | null;
+            /** Binning */
+            binning?: number | null;
         };
         /**
          * FilterUsed
@@ -6541,6 +6704,73 @@ export interface components {
              */
             key: string;
         };
+        /** PlannerCreate */
+        PlannerCreate: {
+            /** Schemes */
+            schemes: components["schemas"]["SchemeOut"][];
+            scheme: components["schemas"]["Scheme"];
+            /** Filters */
+            filters: components["schemas"]["CreateRow"][];
+            /** Stars */
+            stars: boolean;
+            /** Star Filters */
+            star_filters: components["schemas"]["CreateRow"][];
+            /**
+             * Addable
+             * @description The setup's filters not in the rows.
+             */
+            addable: components["schemas"]["CreateFilter"][];
+            /**
+             * Others
+             * @description 'Tutti i filtri': Gear's others.
+             */
+            others: components["schemas"]["CreateFilter"][];
+            /** Panels */
+            panels: number;
+            /**
+             * Total S
+             * @description Goal of every panel; null: none written.
+             */
+            total_s: number | null;
+            /** Done S */
+            done_s: number;
+            /** Left S */
+            left_s: number;
+            /**
+             * Nights
+             * @description Nights of the best month for what is to do.
+             */
+            nights: number | null;
+            /** Best Month */
+            best_month: number | null;
+            /**
+             * Sky
+             * @enum {string}
+             */
+            sky: "known" | "not_rising" | "unknown";
+            start: components["schemas"]["CreateStart"];
+            /** Name Default */
+            name_default: string;
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "high" | "medium" | "low";
+            /**
+             * Project Id
+             * @description This object and setup's project: saving updates.
+             */
+            project_id: number | null;
+            /**
+             * Other Setups
+             * @description Setups of this object's other projects.
+             */
+            other_setups: string[];
+            /** Can Save */
+            can_save: boolean;
+            /** Reason */
+            reason: ("trial" | "no_hours" | "no_goal") | null;
+        };
         /** PlannerFrame */
         PlannerFrame: {
             /**
@@ -7900,6 +8130,20 @@ export interface components {
             run_id: number;
             /** Folder Id */
             folder_id: number;
+        };
+        /**
+         * Scheme
+         * @enum {string}
+         */
+        Scheme: "sho" | "hoo" | "lrgb" | "multiband" | "no_filter";
+        /** SchemeOut */
+        SchemeOut: {
+            scheme: components["schemas"]["Scheme"];
+            /**
+             * Offered
+             * @description The setup has every filter of it.
+             */
+            offered: boolean;
         };
         /**
          * SearchExamples
@@ -11440,6 +11684,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlannerFrame"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_object_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerCreate"];
                 };
             };
             /** @description Validation Error */

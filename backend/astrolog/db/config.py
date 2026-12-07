@@ -22,6 +22,7 @@ def _fraction(pct: float) -> str:
     return f"{pct / 100:.2f}".replace(".", ",")
 
 
+_YOURS = "nessuna convenzione: scegli tu"
 KEYS: dict[str, Key] = {
     "user_name": Key(str, None, "lo dice l'utente nel wizard"),
     "language": Key(str, "it", "la lingua in cui l'app si costruisce; l'inglese e' la seconda"),
@@ -85,6 +86,20 @@ KEYS: dict[str, Key] = {
         "banda stretta: buio astronomico o crepuscolo nautico, come Target Scheduler; la banda"
         " larga resta al buio astronomico",
     ),
+    # Crea's start (planner.md, "Crea"; tavola v84 Impostazioni:610-616): hours of a new project,
+    # poses, the scheme's weights, Frame per le stelle.
+    "planner_new_min": Key(int, 600, _YOURS),  # [P docs/domini/planner.md]
+    "planner_broad_s": Key(int, 120, _YOURS),  # [P docs/domini/planner.md]
+    "planner_narrow_s": Key(int, 300, _YOURS),  # [P docs/domini/planner.md]
+    "planner_lrgb_l": Key(int, 4, _YOURS),  # [P docs/domini/planner.md]
+    "planner_lrgb_rgb": Key(int, 1, _YOURS),  # [P docs/domini/planner.md]
+    "planner_sho_ha": Key(int, 4, _YOURS),  # [P docs/domini/planner.md]
+    "planner_sho_oiii": Key(int, 3, _YOURS),  # [P docs/domini/planner.md]
+    "planner_sho_sii": Key(int, 3, _YOURS),  # [P docs/domini/planner.md]
+    "planner_hoo_ha": Key(int, 1, _YOURS),  # [P docs/domini/planner.md]
+    "planner_hoo_oiii": Key(int, 1, _YOURS),  # [P docs/domini/planner.md]
+    "planner_stars_min": Key(int, 60, _YOURS),  # [P docs/domini/planner.md]
+    "planner_stars_s": Key(int, 30, _YOURS),  # [P docs/domini/planner.md]
     # The Moon per object (planner.md, "Luna per oggetto"): distance at full Moon, half of it
     # so many days away from full. [C Target Scheduler GetMoonAvoidanceLorentzianSeparation]
     "moon_broad_deg": Key(int, 120, "ACP e Telescopius"),  # [U ACP, Telescopius]
@@ -125,6 +140,18 @@ class Preferences:
     planner_season_pct: int
     planner_month_min: int
     planner_twilight: str
+    planner_new_min: int
+    planner_broad_s: int
+    planner_narrow_s: int
+    planner_lrgb_l: int
+    planner_lrgb_rgb: int
+    planner_sho_ha: int
+    planner_sho_oiii: int
+    planner_sho_sii: int
+    planner_hoo_ha: int
+    planner_hoo_oiii: int
+    planner_stars_min: int
+    planner_stars_s: int
     moon_broad_deg: int
     moon_broad_days: int
     moon_oiii_deg: int
@@ -167,6 +194,23 @@ RANGES = {
     "planner_min_min": (15, 720),
     "planner_season_pct": (10, 100),
     "planner_month_min": (0, 720),
+    "planner_new_min": (30, 6000),
+    "planner_broad_s": (1, 1800),
+    "planner_narrow_s": (1, 1800),
+    **dict.fromkeys(
+        (
+            "planner_lrgb_l",
+            "planner_lrgb_rgb",
+            "planner_sho_ha",
+            "planner_sho_oiii",
+            "planner_sho_sii",
+            "planner_hoo_ha",
+            "planner_hoo_oiii",
+        ),
+        (1, 20),
+    ),  # fmt: skip
+    "planner_stars_min": (1, 600),
+    "planner_stars_s": (1, 1800),
     "moon_broad_deg": (0, 180),
     "moon_broad_days": (1, 15),
     "moon_oiii_deg": (0, 180),
@@ -174,6 +218,8 @@ RANGES = {
     "moon_narrow_deg": (0, 180),
     "moon_narrow_days": (1, 15),
 }
+# Crea splits the hours in half hours: a start off the step never sums.
+STEPS = {"planner_new_min": 30}  # [D tavola v84 Planner:922]
 # What a project's good months are computed from (`spine/project_seasons.py`).
 SEASON_KEYS = frozenset({
     "planner_alt_deg", "planner_season_pct", "planner_month_min", "planner_twilight",
@@ -247,6 +293,8 @@ def write(conn: sqlite3.Connection, key: str, value: object) -> None:
         raise ValueError(f"{key} vuole uno di {CHOICES[key]}, non {value!r}")
     if isinstance(value, int) and key in RANGES and not RANGES[key][0] <= value <= RANGES[key][1]:
         raise OutOfRangeError(key)
+    if isinstance(value, int) and key in STEPS and value % STEPS[key]:
+        raise ValueError(f"{key} vuole un multiplo di {STEPS[key]}, non {value!r}")
     conn.execute(
         "INSERT INTO config(key, value, updated_at) VALUES(?, ?, ?)"
         " ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",

@@ -2,7 +2,7 @@
 only at the user's gesture, the answer added when the user flies to it."""
 
 import sqlite3
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -21,10 +21,13 @@ from ..spine import (
     planner_search,
     planner_setups,
     project_panels,
+    rigs,
 )
+from ..spine import planner_create as pc
 from ..spine.planner_frame import Shape
 from ..spine.planner_setups import Trial
 from ..spine.project_panels import Framing
+from . import settings_nina
 from .deps import get_db
 from .models_planner import (
     ListQuery,
@@ -41,6 +44,15 @@ from .models_planner import (
     SkyMonth,
     SkyTrackPoint,
     SkyWhere,
+)
+from .models_planner_create import (
+    CreateFilter,
+    CreateIn,
+    CreateRow,
+    CreateStart,
+    FilterRowIn,
+    PlannerCreate,
+    SchemeOut,
 )
 from .models_planner_frame import FrameIn, PlannerFrame, SamplingOut, SetupFrame
 from .models_projects import ProjectRow
@@ -246,6 +258,94 @@ def planner_object_frame(
         seeing_state=state,
         setups=[_setup_frame(s, f, shape, seeing) for s in setups],
     )
+
+
+def _create_setup(
+    conn: sqlite3.Connection, body: CreateIn, slug: str
+) -> tuple[pc.Setup, pc.Project | None, str | None]:
+    """The setup, this object's project with it, and the rig's title."""
+    if body.rig_id is None:
+        return pc.Setup(pc.trial_filters(body.camera == "mono"), pc.owned(conn),
+                        body.camera == "mono", trial=True), None, None  # fmt: skip
+    rig = pc.rig_filters(conn, body.rig_id)
+    if rig is None:
+        raise HTTPException(status_code=404, detail={"code": "no_rig", "rig_id": body.rig_id})
+    key = next(k for k, r in rigs.rigs_with_keys(conn) if r["id"] == body.rig_id)
+    project = pc.project_of(conn, slug, key)
+    found = settings_nina.starts(conn)
+    nina: dict[str, pc.Start] = {}
+    for band in ("broad", "narrow"):
+        if (n := found.get((rig.camera or "", band))) is not None:
+            nina[band] = (n["gain"], n["offset"], n["binning"])
+    setup = pc.Setup(
+        rig.filters, pc.owned(conn), rig.mono, starts=nina,
+        saved=project.saved if project else {}, saved_stars=project.saved_stars if project else {},
+        done=project.done if project else {},
+    )  # fmt: skip
+    return setup, project, rigs.titles(conn).get(body.rig_id)
+
+
+def _ask(body: CreateIn) -> pc.Ask:
+    def rows(found: list[FilterRowIn] | None) -> list[pc.RowAsk] | None:
+        return None if found is None else [pc.RowAsk(**r.model_dump()) for r in found]
+
+    return pc.Ask(body.scheme, rows(body.filters), body.stars, rows(body.star_filters),
+                  body.cols * body.rows)  # fmt: skip
+
+
+def _create_row(r: pc.Row) -> CreateRow:
+    return CreateRow.model_validate({**asdict(r), "filter_name": r.filter_name or None})
+
+
+@router.post("/planner/object/{key}/create", response_model=PlannerCreate)
+def planner_object_create(
+    key: str, body: CreateIn, conn: sqlite3.Connection = Depends(get_db)
+) -> PlannerCreate:
+    """Crea's proposal for the object on a rig or the trial setup: a calculation on the gesture's
+    input, nothing written; saving goes through `/projects` (planner.md, "Crea").
+
+    - **Scheme** from the type (emission SHO, planetary and remnants HOO, the rest LRGB; colour:
+      Multibanda, Nessun filtro), the first the setup has every filter of.
+    - **Rows**: the project's saved rows; a new project: Impostazioni > Planner's hours split by
+      the scheme's weights in half hours (largest remainder), the exposure by band; another scheme
+      on a running project: what is missing, over the hours done. Gain, offset, binning from
+      Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows, recounted.
+    - **Stars**: their own rows, out of the goal (mono R, G, B; colour one filter).
+    - **Nights**: what is to do over the visible hours of the best month.
+
+    404 `not_found`: no object; 404 `no_rig`; 422 `unknown_filter`: a row names no Gear filter."""
+    prefs = config.read(conn)
+    card = planner_object.card(
+        conn, key, altitude_deg=prefs.planner_alt_deg, moon="none", night=home_tonight(conn)
+    )
+    if card is None:
+        raise HTTPException(status_code=404, detail={"code": "not_found"})
+    setup, project, title = _create_setup(conn, body, key)
+    months = [m.visible_s for m in card.months] or None
+    setup = replace(setup, months=months)
+    try:
+        p = pc.propose(setup, card.entry.type_code, _ask(body), prefs)
+    except LookupError as err:
+        raise HTTPException(
+            status_code=422, detail={"code": "unknown_filter", "filter": str(err)}
+        ) from None
+    others = [r["rig_title"] or "" for r in card.projects if r["rig_id"] != body.rig_id]
+    dot = " · "  # glifo-ok: the tavola's name separator
+    name = card.entry.name if not others or title is None else f"{card.entry.name}{dot}{title}"
+    return PlannerCreate(
+        schemes=[SchemeOut(scheme=s, offered=o) for s, o in p.schemes], scheme=p.scheme,
+        filters=[_create_row(r) for r in p.rows], stars=p.stars,
+        star_filters=[_create_row(r) for r in p.star_rows],
+        addable=[CreateFilter(**asdict(f)) for f in p.addable],
+        others=[CreateFilter(**asdict(f)) for f in p.others], panels=body.cols * body.rows,
+        total_s=p.total_s, done_s=p.done_s, left_s=p.left_s, nights=p.nights,
+        best_month=p.best_month, sky=p.sky,
+        start=CreateStart(hours_min=prefs.planner_new_min, broad_s=prefs.planner_broad_s,
+                          narrow_s=prefs.planner_narrow_s),
+        name_default=name, priority=project.priority if project else "medium",
+        project_id=project.id if project else None, other_setups=others,
+        can_save=p.can_save, reason=p.reason,
+    )  # fmt: skip
 
 
 def _known(conn: sqlite3.Connection, said: online_names.Lookup) -> str | None:

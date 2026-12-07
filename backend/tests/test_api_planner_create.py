@@ -1,0 +1,129 @@
+"""La rotta di Crea (planner.md, "Crea"; tavola v84 Planner:916-993): proposta dal setup, righe del
+progetto salvato, partenze di N.I.N.A. per camera e banda, setup di prova che non si salva."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from astrolog.api.app import create_app
+from astrolog.clock import now_iso
+from astrolog.db.connect import connect
+from astrolog.spine import gear_usage
+from group_bench import attrezzo, filtro, prepara
+
+URL = "/api/v1/planner/object/{}/create"
+PROVA = {"focal_mm": 530, "pixel_um": 3.76, "width_px": 6248, "height_px": 4176}
+
+
+@pytest.fixture
+def banco(db_path_col_catalogo):
+    """Catalogo vero, un setup mono con L, R, G, B e Ha nella ruota, nessun frame."""
+    c = connect(db_path_col_catalogo)
+    prepara(c)
+    o = attrezzo(c, "optics", "Askar 103Apo")
+    k = attrezzo(c, "camera", "ASI2600MM", camera_type="mono")
+    rig = c.execute(
+        "INSERT INTO rigs(optics_id, camera_id, focal_mm, detected, created_at)"
+        " VALUES(?, ?, 560.0, 1, ?)",
+        (o, k, now_iso()),
+    ).lastrowid
+    ruota = [filtro(c, n, b) for n, b in (("L", "L"), ("R", "R"), ("G", "G"), ("B", "B"),
+                                           ("Ha", "HA"))]  # fmt: skip
+    filtro(c, "O3", "OIII")
+    gear_usage.write(c)
+    c.executemany(
+        "INSERT INTO rig_parts(rig_id, kind, piece_id, frames, chosen, position)"
+        " VALUES(?, 'filter', ?, 0, 1, ?)",
+        [(rig, fid, i) for i, fid in enumerate(ruota)],
+    )
+    c.commit()
+    with TestClient(create_app(db_path_col_catalogo), base_url="http://localhost") as client:
+        yield client, rig, k
+    c.close()
+
+
+def test_a_galaxy_on_a_mono_rig_gets_lrgb_from_the_start_hours(banco):
+    client, rig, _ = banco
+    p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+    assert p["scheme"] == "lrgb" and p["schemes"][0] == {"scheme": "lrgb", "offered": True}
+    assert [(r["filter_name"], r["goal_s"], r["exposure_s"]) for r in p["filters"]] == [
+        ("L", 19800, 120), ("R", 5400, 120), ("G", 5400, 120), ("B", 5400, 120),
+    ]  # fmt: skip
+    assert [f["name"] for f in p["addable"]] == ["Ha"]
+    assert [f["name"] for f in p["others"]] == ["O3"]
+    assert p["total_s"] == 36000 and p["can_save"] and p["project_id"] is None
+    assert p["name_default"] == "M 31" and p["priority"] == "medium"
+    assert p["start"] == {"hours_min": 600, "broad_s": 120, "narrow_s": 300}
+
+
+def test_the_camera_start_values_fill_the_rows(banco):
+    client, rig, camera = banco
+    body = {"camera_id": camera, "band": "broad", "gain": 100, "offset": 50, "binning": 1}
+    assert client.put("/api/v1/settings/nina/cameras", json=body).status_code == 200
+    p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+    assert {(r["gain"], r["offset"], r["binning"]) for r in p["filters"]} == {(100, 50, 1)}
+
+
+def test_a_saved_project_comes_back_with_its_rows_and_priority(banco):
+    client, rig, _ = banco
+    goals = [{"filter": "Ha", "goal_s": 7200, "exposure_s": 600, "gain": 120}]
+    stars = [{"filter": "R", "goal_s": 600, "exposure_s": 20}]
+    pid = client.post("/api/v1/projects", json={
+        "catalog_slug": "m-31", "rig_id": rig, "goals": goals, "stars": stars, "priority": "high",
+    }).json()["id"]  # fmt: skip
+    p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+    assert p["project_id"] == pid and p["priority"] == "high"
+    assert [(r["filter_name"], r["goal_s"], r["exposure_s"], r["gain"]) for r in p["filters"]] == [
+        ("Ha", 7200, 600, 120),
+    ]
+    assert p["stars"] and [r["filter_name"] for r in p["star_filters"]] == ["R"]
+
+
+def test_a_saved_row_without_a_filter_comes_back_and_goes_back_as_null(banco):
+    """/projects scrive `filter` null come chiave '': Crea la ridà, e «Aggiorna» la rimanda."""
+    client, rig, _ = banco
+    goals = [{"filter": None, "goal_s": 7200, "exposure_s": 60}]
+    client.post("/api/v1/projects", json={"catalog_slug": "m-31", "rig_id": rig, "goals": goals})
+    p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+    assert [(r["filter_name"], r["filter_key"], r["goal_s"]) for r in p["filters"]] == [
+        (None, "", 7200)
+    ]
+    assert p["can_save"]
+    body = {"rig_id": rig, "filters": [{"filter": None, "goal_s": 3600, "exposure_s": 60}]}
+    (row,) = client.post(URL.format("m-31"), json=body).json()["filters"]
+    assert row["filter_key"] == "" and row["frames_left"] == 60
+
+
+def test_the_rows_sent_are_recounted(banco):
+    client, rig, _ = banco
+    body = {"rig_id": rig, "filters": [{"filter": "O3", "goal_s": 3600}], "cols": 2}
+    p = client.post(URL.format("m-31"), json=body).json()
+    (o3,) = p["filters"]
+    assert o3["added_by_hand"] and o3["exposure_s"] == 300 and o3["frames_left"] == 24
+    assert p["total_s"] == 7200 and p["panels"] == 2
+
+
+def test_the_trial_setup_proposes_but_never_saves(banco):
+    client, _, _ = banco
+    p = client.post(URL.format("ngc-7000"), json={"trial": PROVA, "camera": "color"}).json()
+    assert p["scheme"] == "multiband" and not p["can_save"] and p["reason"] == "trial"
+
+
+@pytest.mark.parametrize(
+    ("body", "codice", "stato"),
+    [
+        ({"rig_id": 999}, "no_rig", 404),
+        ({"rig_id": None, "filters": [{"filter": "Nessuno", "goal_s": 60}]}, "unknown_filter", 422),
+    ],
+)
+def test_errors_say_why(banco, body, codice, stato):
+    client, rig, _ = banco
+    body = {**body, "rig_id": body["rig_id"] or rig}
+    r = client.post(URL.format("m-31"), json=body)
+    assert r.status_code == stato and r.json()["detail"]["code"] == codice
+
+
+def test_an_unknown_object_and_two_setups_are_refused(banco):
+    client, rig, _ = banco
+    assert client.post(URL.format("non-esiste"), json={"rig_id": rig}).status_code == 404
+    both = client.post(URL.format("m-31"), json={"rig_id": rig, "trial": PROVA})
+    assert both.status_code == 422

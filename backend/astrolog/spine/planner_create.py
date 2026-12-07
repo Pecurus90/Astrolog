@@ -1,0 +1,457 @@
+"""Crea of the Planner (planner.md, "Crea"): scheme from type and filters, hours split by weights,
+a running project's rows, stars. A proposal on the gesture: nothing written here."""
+
+import math
+import sqlite3
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from enum import StrEnum
+from typing import Literal
+
+from ..db import config
+from ..vocab.filters import NARROWBAND, MoonBand, Passband
+from .declarations import answer_key
+
+SkyKind = Literal["known", "not_rising", "unknown"]
+Reason = Literal["trial", "no_hours", "no_goal"]
+Priority = Literal["high", "medium", "low"]
+
+
+class Scheme(StrEnum):
+    SHO = "sho"
+    HOO = "hoo"
+    LRGB = "lrgb"
+    MULTIBAND = "multiband"  # dual, tri, quad band on a colour camera
+    NO_FILTER = "no_filter"
+
+
+_MULTI = frozenset({Passband.DUO_HAOIII, Passband.DUO_SIIOIII, Passband.TRI_NB, Passband.MULTI_NB})
+_CLEAR = frozenset({Passband.NO_FILTER, Passband.OSC, Passband.OSC_UVIR})
+# Each slot: the passbands that fill it and the Impostazione of its weight (None: alone).
+_SLOTS: dict[Scheme, tuple[tuple[frozenset[str], str | None], ...]] = {
+    Scheme.SHO: (
+        (frozenset({Passband.HA}), "planner_sho_ha"),
+        (frozenset({Passband.OIII}), "planner_sho_oiii"),
+        (frozenset({Passband.SII}), "planner_sho_sii"),
+    ),
+    Scheme.HOO: (
+        (frozenset({Passband.HA}), "planner_hoo_ha"),
+        (frozenset({Passband.OIII}), "planner_hoo_oiii"),
+    ),
+    Scheme.LRGB: (
+        (frozenset({Passband.L}), "planner_lrgb_l"),
+        (frozenset({Passband.R}), "planner_lrgb_rgb"),
+        (frozenset({Passband.G}), "planner_lrgb_rgb"),
+        (frozenset({Passband.B}), "planner_lrgb_rgb"),
+    ),
+    Scheme.MULTIBAND: ((_MULTI, None),),
+    Scheme.NO_FILTER: ((_CLEAR, None),),
+}
+_MONO = (Scheme.SHO, Scheme.HOO, Scheme.LRGB)
+_COLOUR = (Scheme.MULTIBAND, Scheme.NO_FILTER)
+# [D tavola v84 Planner:918: emission SHO first, planetary and remnants HOO first]
+_EMISSION = frozenset({"EMISSION_NEBULA", "HII_REGION"})
+_OXYGEN = frozenset({"PLANETARY_NEBULA", "SUPERNOVA_REMNANT"})
+_STEP_MIN = 30  # [D tavola v84 Planner:922: half hours, 30 min the least per filter]
+_STAR_STEP_MIN = 1  # [P docs/domini/planner.md: 1 h of stars, 20 min each]
+
+
+@dataclass(frozen=True, slots=True)
+class Filter:
+    name: str  # Gear's name; the trial setup's: the passband
+    passband: str
+
+    @property
+    def key(self) -> str:
+        return answer_key("filter", self.name)
+
+    @property
+    def band(self) -> str:
+        return "narrow" if self.passband in NARROWBAND else "broad"
+
+
+# Frames and rows without a filter: key '' as /projects writes filter null.
+_NONE = Filter("", Passband.NO_FILTER)
+
+
+@dataclass(frozen=True, slots=True)
+class Saved:
+    """A saved row of the project: goal per panel (a mosaic's: their mean), exposure, N.I.N.A."""
+
+    goal_s: float | None
+    exposure_s: float | None
+    gain: int | None
+    offset: int | None
+    binning: int | None
+
+
+Start = tuple[int | None, int | None, int | None]  # gain, offset, binning
+
+
+@dataclass(frozen=True, slots=True)
+class Setup:
+    filters: Sequence[Filter]  # the setup's, in its order
+    owned: Sequence[Filter]  # every filter of Gear: "Tutti i filtri"
+    mono: bool | None  # None: the camera type is unknown
+    trial: bool = False
+    starts: dict[str, Start] = field(default_factory=dict)  # by band, Impostazioni > N.I.N.A.
+    saved: dict[str, Saved] = field(default_factory=dict)  # light rows by filter key
+    saved_stars: dict[str, Saved] = field(default_factory=dict)
+    done: dict[str, float] = field(default_factory=dict)  # seconds by filter key, all panels
+    months: Sequence[int] | None = None  # visible seconds on the 15th, January first
+
+
+@dataclass(frozen=True, slots=True)
+class RowAsk:
+    filter: str | None  # None: no filter
+    goal_s: float | None
+    exposure_s: float | None
+    gain: int | None = None
+    offset: int | None = None
+    binning: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Ask:
+    scheme: Scheme | None = None
+    rows: Sequence[RowAsk] | None = None
+    stars: bool | None = None  # None: on if the project has star rows
+    star_rows: Sequence[RowAsk] | None = None
+    panels: int = 1
+
+
+@dataclass(frozen=True, slots=True)
+class Row:
+    filter_name: str
+    filter_key: str
+    passband: str
+    band: str
+    goal_s: float | None  # per panel
+    exposure_s: float
+    gain: int | None
+    offset: int | None
+    binning: int | None
+    done_s: float
+    frames_left: int | None  # every panel; None without a goal
+    added_by_hand: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Proposal:
+    schemes: list[tuple[Scheme, bool]]  # (scheme, the setup has all its filters)
+    scheme: Scheme
+    rows: list[Row]
+    stars: bool
+    star_rows: list[Row]
+    addable: list[Filter]  # the setup's filters not in the rows
+    others: list[Filter]  # the other filters of Gear, closed under "Tutti i filtri"
+    total_s: float | None
+    done_s: float
+    left_s: float
+    nights: int | None
+    best_month: int | None
+    sky: SkyKind
+    reason: Reason | None
+    can_save: bool
+
+
+def split(total: int, weights: Sequence[int], step: int) -> list[int]:
+    """`total` in steps by largest remainder, so the sum holds; a step at least each."""
+    units, whole = total // step, sum(weights)
+    shares = [units * w / whole for w in weights]
+    out = [math.floor(s) for s in shares]
+    by_rest = sorted(range(len(weights)), key=lambda i: out[i] - shares[i])
+    for i in by_rest[: units - sum(out)]:
+        out[i] += 1
+    return [max(1, n) * step for n in out]
+
+
+def _schemes(mono: bool | None) -> tuple[Scheme, ...]:
+    if mono is None:
+        return _MONO + _COLOUR
+    return _MONO if mono else _COLOUR
+
+
+def _order(type_code: str | None, mono: bool | None) -> tuple[Scheme, ...]:
+    if type_code in _EMISSION:
+        mono_order = (Scheme.SHO, Scheme.HOO, Scheme.LRGB)
+    elif type_code in _OXYGEN:
+        mono_order = (Scheme.HOO, Scheme.SHO, Scheme.LRGB)
+    else:
+        mono_order = (Scheme.LRGB, Scheme.HOO, Scheme.SHO)
+    nebula = type_code in _EMISSION | _OXYGEN
+    colour = (
+        (Scheme.MULTIBAND, Scheme.NO_FILTER) if nebula else (Scheme.NO_FILTER, Scheme.MULTIBAND)
+    )
+    return tuple(s for s in mono_order + colour if s in _schemes(mono))
+
+
+def offered(scheme: Scheme, filters: Sequence[Filter]) -> bool:
+    if scheme is Scheme.NO_FILTER:
+        return True  # wants no filter: every setup has it
+    return all(any(f.passband in bands for f in filters) for bands, _ in _SLOTS[scheme])
+
+
+def suggested(type_code: str | None, mono: bool | None, filters: Sequence[Filter]) -> Scheme:
+    order = _order(type_code, mono)
+    return next((s for s in order if offered(s, filters)), order[0])
+
+
+def pick(scheme: Scheme, filters: Sequence[Filter]) -> list[tuple[Filter, str | None]]:
+    """The first filter of each slot in the setup's order; none: everything on its first.
+    No filter, without a clear one in the setup: the row without a filter."""
+    out = []
+    for bands, weight in _SLOTS[scheme]:
+        none = _NONE if scheme is Scheme.NO_FILTER else None
+        found = next((f for f in filters if f.passband in bands), none)
+        if found is not None and found not in (f for f, _ in out):
+            out.append((found, weight))
+    if not out and filters:
+        return [(filters[0], None)]
+    return out
+
+
+def star_filters(mono: bool | None, filters: Sequence[Filter]) -> list[Filter]:
+    """Mono: R, G, B; lacking one, L; then the first broad.
+    Colour: the first broad; none: the row without a filter."""
+    broad = [f for f in filters if f.band == "broad"]
+    if mono is not False:
+        rgb = [next((f for f in filters if f.passband == p), None) for p in "RGB"]
+        if all(rgb):
+            return [f for f in rgb if f is not None]
+        lum = [f for f in filters if f.passband == Passband.L]
+        return lum[:1] or broad[:1]
+    return broad[:1] or [_NONE]
+
+
+def _exposure(f: Filter, prefs: config.Preferences) -> int:
+    return prefs.planner_narrow_s if f.band == MoonBand.NARROW else prefs.planner_broad_s
+
+
+@dataclass(frozen=True, slots=True)
+class _Ctx:
+    setup: Setup
+    prefs: config.Preferences
+    panels: int
+    picked: frozenset[str]
+
+    def row(
+        self,
+        f: Filter,
+        goal: float | None,
+        given: Saved | RowAsk | None = None,
+        *,
+        done: bool = True,
+    ) -> Row:
+        """Exposure and N.I.N.A. numbers as given (a saved or sent row), else the starts."""
+        exposure = (given.exposure_s if given else None) or _exposure(f, self.prefs)
+        nina = (
+            (given.gain, given.offset, given.binning)
+            if given
+            else self.setup.starts.get(f.band, (None, None, None))
+        )
+        spent = self.setup.done.get(f.key, 0.0) if done else 0.0
+        left = None if goal is None else math.ceil(max(0.0, goal * self.panels - spent) / exposure)
+        by_hand = f.key not in self.picked
+        return Row(f.name, f.key, f.passband, f.band, goal, exposure, *nina, spent, left, by_hand)
+
+
+def _owned(setup: Setup, name: str | None) -> Filter:
+    key = answer_key("filter", name)
+    project = _keyed(setup, {**setup.saved, **setup.saved_stars, **setup.done})
+    found = next((f for f in (*setup.filters, *setup.owned, *project, _NONE) if f.key == key), None)
+    if found is None:
+        raise LookupError(name)
+    return found
+
+
+def _keyed(setup: Setup, keys: Mapping[str, object]) -> list[Filter]:
+    """The filters of `keys`, Gear's order; no filter or gone from Gear: named by the key."""
+    known = [f for f in setup.owned if f.key in keys]
+    have = {f.key for f in known}
+    return known + [_NONE if k == "" else Filter(k, "") for k in keys if k not in have]
+
+
+def _asked(ctx: _Ctx, rows: Sequence[RowAsk], *, done: bool = True) -> list[Row]:
+    return [ctx.row(_owned(ctx.setup, a.filter), a.goal_s, a, done=done) for a in rows]
+
+
+def _weights(picked: list[tuple[Filter, str | None]], prefs: config.Preferences) -> list[int]:
+    return [1 if w is None else getattr(prefs, w) for _, w in picked]
+
+
+def _missing_s(setup: Setup, panels: int) -> int:
+    """A running project's goal less what is done, per panel, a half hour at least (tavola
+    v84:922)."""
+    goal = sum(s.goal_s or 0 for s in setup.saved.values())
+    return max(_STEP_MIN * 60, int(goal - sum(setup.done.values()) / panels))
+
+
+def _split_rows(ctx: _Ctx, picked: list[tuple[Filter, str | None]]) -> list[Row]:
+    s, weights = ctx.setup, _weights(picked, ctx.prefs)
+    if not s.saved:
+        minutes = split(ctx.prefs.planner_new_min, weights, _STEP_MIN)
+        return [ctx.row(f, m * 60) for (f, _), m in zip(picked, minutes, strict=True)]
+    minutes = split(_missing_s(s, ctx.panels) // 60, weights, _STEP_MIN)
+    step = _STEP_MIN * 60
+    return [
+        ctx.row(f, math.ceil((s.done.get(f.key, 0.0) / ctx.panels + m * 60) / step) * step)
+        for (f, _), m in zip(picked, minutes, strict=True)
+    ]
+
+
+def _with_done(ctx: _Ctx, rows: list[Row]) -> list[Row]:
+    """Filters with hours done stay in the rows, their goal to write (tavola v84:925)."""
+    have = {r.filter_key for r in rows}
+    extra = [f for f in _keyed(ctx.setup, ctx.setup.done) if f.key not in have]
+    return rows + [ctx.row(f, None) for f in extra]
+
+
+def _light(ctx: _Ctx, ask: Ask, picked: list[tuple[Filter, str | None]]) -> list[Row]:
+    s = ctx.setup
+    if ask.rows is not None:
+        return _asked(ctx, ask.rows)
+    if s.saved and ask.scheme is None:
+        saved = _keyed(s, s.saved)
+        return _with_done(ctx, [ctx.row(f, s.saved[f.key].goal_s, s.saved[f.key]) for f in saved])
+    if s.done and not s.saved:
+        return _with_done(ctx, [ctx.row(f, None) for f, _ in picked])
+    return _with_done(ctx, _split_rows(ctx, picked))
+
+
+def _star_rows(ctx: _Ctx, ask: Ask) -> list[Row]:
+    s = ctx.setup
+    if ask.star_rows is not None:
+        return _asked(ctx, ask.star_rows, done=False)
+    if ask.stars is False or (ask.stars is None and not s.saved_stars):
+        return []
+    if s.saved_stars:
+        return [ctx.row(f, s.saved_stars[f.key].goal_s, s.saved_stars[f.key], done=False)
+                for f in _keyed(s, s.saved_stars)]  # fmt: skip
+    filters = star_filters(s.mono, s.filters)
+    minutes = split(ctx.prefs.planner_stars_min, [1] * len(filters), _STAR_STEP_MIN)
+    start = Saved(None, ctx.prefs.planner_stars_s, *s.starts.get("broad", (None, None, None)))
+    return [ctx.row(f, m * 60, start, done=False) for f, m in zip(filters, minutes, strict=True)]
+
+
+def _stars(ctx: _Ctx, ask: Ask) -> list[Row]:
+    """Out of the scheme by nature: never "aggiunto a mano"."""
+    return [replace(r, added_by_hand=False) for r in _star_rows(ctx, ask)]
+
+
+def _scheme_of(setup: Setup, ask: Ask, type_code: str | None) -> Scheme:
+    if ask.scheme is not None:
+        return ask.scheme
+    keys = set(setup.saved)
+    for s in _order(type_code, setup.mono):
+        if keys and {f.key for f, _ in pick(s, setup.filters)} == keys:
+            return s
+    return suggested(type_code, setup.mono, setup.filters)
+
+
+def _nights(months: Sequence[int] | None, left_s: float) -> tuple[SkyKind, int | None, int | None]:
+    if not months:
+        return "unknown", None, None
+    best = max(months)
+    if best <= 0:
+        return "not_rising", None, None
+    return "known", math.ceil(left_s / best), months.index(best) + 1
+
+
+def _reason(setup: Setup, rows: list[Row], total: float | None) -> Reason | None:
+    if setup.trial:
+        return "trial"
+    if total is None:
+        return "no_goal" if any(r.done_s for r in rows) else "no_hours"
+    return None
+
+
+def propose(setup: Setup, type_code: str | None, ask: Ask, prefs: config.Preferences) -> Proposal:
+    scheme = _scheme_of(setup, ask, type_code)
+    picked = pick(scheme, setup.filters)
+    ctx = _Ctx(setup, prefs, ask.panels, frozenset(f.key for f, _ in picked))
+    rows = _light(ctx, ask, picked)
+    goals = [r for r in rows if r.goal_s is not None]
+    total = sum(r.goal_s or 0 for r in goals) * ask.panels if goals else None
+    left = sum(max(0.0, (r.goal_s or 0) * ask.panels - r.done_s) for r in goals)
+    sky, nights, best = _nights(setup.months, left)
+    star_rows = _stars(ctx, ask)
+    have = {r.filter_key for r in rows}
+    reason = _reason(setup, rows, total)
+    return Proposal(
+        schemes=[(s, offered(s, setup.filters)) for s in _order(type_code, setup.mono)],
+        scheme=scheme, rows=rows, stars=bool(star_rows), star_rows=star_rows,
+        addable=[f for f in setup.filters if f.key not in have],
+        others=[f for f in setup.owned
+                if f.key not in have and f not in setup.filters],  # fmt: skip
+        total_s=total, done_s=sum(r.done_s for r in rows), left_s=left,
+        nights=nights, best_month=best, sky=sky, reason=reason, can_save=reason is None,
+    )  # fmt: skip
+
+
+_RIG = """
+SELECT c.name, c.camera_type FROM rigs AS g LEFT JOIN instruments AS c ON c.id = g.camera_id
+WHERE g.id = ?
+"""
+_RIG_FILTERS = """
+SELECT f.name, f.passband FROM rig_parts AS p JOIN filters AS f ON f.id = p.piece_id
+WHERE p.kind = 'filter' AND p.rig_id = ? ORDER BY p.position
+"""
+_OWNED = "SELECT name, passband FROM filters ORDER BY id"
+_PROJECT = "SELECT id, priority FROM projects WHERE catalog_slug = ? AND rig_key = ?"
+# A mosaic's panels read as their mean (V9): Crea writes them equal.
+_SAVED = """
+SELECT role, filter_key, AVG(goal_s), MAX(exposure_s), MAX(gain), MAX("offset"), MAX(binning)
+FROM project_goals WHERE project_id = ? GROUP BY role, filter_key
+"""
+_DONE = "SELECT filter_key, SUM(integration_s) FROM project_hours WHERE project_id = ? GROUP BY 1"
+
+
+@dataclass(frozen=True, slots=True)
+class RigFilters:
+    camera: str | None
+    mono: bool | None
+    filters: list[Filter]
+
+
+def rig_filters(conn: sqlite3.Connection, rig_id: int) -> RigFilters | None:
+    """None: no such rig."""
+    row = conn.execute(_RIG, (rig_id,)).fetchone()
+    if row is None:
+        return None
+    mono = None if row[1] is None else row[1] == "mono"
+    return RigFilters(row[0], mono, [Filter(*r) for r in conn.execute(_RIG_FILTERS, (rig_id,))])
+
+
+def owned(conn: sqlite3.Connection) -> list[Filter]:
+    return [Filter(*r) for r in conn.execute(_OWNED)]
+
+
+def trial_filters(mono: bool) -> list[Filter]:
+    """The trial setup has no wheel: the bands its schemes ask, named by passband."""
+    bands = (
+        (Passband.L, Passband.R, Passband.G, Passband.B, Passband.HA, Passband.OIII, Passband.SII)
+        if mono
+        else (Passband.NO_FILTER, Passband.DUO_HAOIII)
+    )
+    return [Filter(str(p), str(p)) for p in bands]
+
+
+@dataclass(frozen=True, slots=True)
+class Project:
+    id: int
+    priority: Priority
+    saved: dict[str, Saved]
+    saved_stars: dict[str, Saved]
+    done: dict[str, float]
+
+
+def project_of(conn: sqlite3.Connection, slug: str, rig_key: str) -> Project | None:
+    row = conn.execute(_PROJECT, (slug, rig_key)).fetchone()
+    if row is None:
+        return None
+    saved: dict[str, dict[str, Saved]] = {"light": {}, "stars": {}}
+    for role, key, *numbers in conn.execute(_SAVED, (row[0],)):
+        saved[role][key] = Saved(*numbers)
+    done = {k: float(s) for k, s in conn.execute(_DONE, (row[0],))}
+    return Project(row[0], row[1], saved["light"], saved["stars"], done)

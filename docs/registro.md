@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 518; senza fonte: 0.
-Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T tecnico: 150.
+Valori: 526; senza fonte: 0.
+Fonti: C norma: 239; U usanza: 9; D metodo: 49; M misura: 24; P decisione: 57; T tecnico: 154.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -67,6 +67,17 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T
 | ListQuery.ra_min | `Field(None, ge=0, le=360, description="Round: from 300 to 30 crosse...` | T |
 | ListQuery.ra_max | `Field(None, ge=0, le=360)` | T |
 | ListQuery.constellation | `Field(None, max_length=3, description="IAU code.")` | C IAU constellation abbreviations: three letters |
+
+### api/models_planner_create.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| FilterRowIn.filter | `max_length=200,` | T |
+| FilterRowIn.binning | `Field(None, ge=1, le=4)` | T |
+| CreateIn.filters | `max_length=64,` | T |
+| CreateIn.star_filters | `Field(None, max_length=64)` | T |
+| CreateIn.cols | `Field(1, ge=1, le=6)` | D tavola v84 Planner:957-958 |
+| CreateIn.rows | `Field(1, ge=1, le=6)` | D tavola v84 Planner:957-958 |
 
 ### api/models_planner_frame.py
 
@@ -286,6 +297,15 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T
 | KEYS | `"planner_min_min": Key(int, 60, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
 | KEYS | `"planner_season_pct": Key(int, 67, "nessuna convenzione: scegli tu ...` | P docs/domini/planner.md |
 | KEYS | `"planner_month_min": Key(int, 180, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
+| KEYS | `"planner_new_min": Key(int, 600, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_broad_s": Key(int, 120, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_narrow_s": Key(int, 300, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_lrgb_l": Key(int, 4, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_sho_ha": Key(int, 4, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_sho_oiii": Key(int, 3, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_sho_sii": Key(int, 3, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_stars_min": Key(int, 60, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_stars_s": Key(int, 30, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"moon_broad_deg": Key(int, 120, "ACP e Telescopius"),` | U ACP, Telescopius; C Target Scheduler GetMoonAvoidanceLorentzianSeparation |
 | KEYS | `"moon_broad_days": Key(int, 10, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
 | KEYS | `"moon_oiii_deg": Key(int, 90, "Telescopius"),` | U Telescopius |
@@ -299,12 +319,19 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T
 | RANGES | `"planner_min_min": (15, 720),` | T |
 | RANGES | `"planner_season_pct": (10, 100),` | T |
 | RANGES | `"planner_month_min": (0, 720),` | T |
+| RANGES | `"planner_new_min": (30, 6000),` | T |
+| RANGES | `"planner_broad_s": (1, 1800),` | T |
+| RANGES | `"planner_narrow_s": (1, 1800),` | T |
+| RANGES | `(1, 20),` | T |
+| RANGES | `"planner_stars_min": (1, 600),` | T |
+| RANGES | `"planner_stars_s": (1, 1800),` | T |
 | RANGES | `"moon_broad_deg": (0, 180),` | T |
 | RANGES | `"moon_broad_days": (1, 15),` | T |
 | RANGES | `"moon_oiii_deg": (0, 180),` | T |
 | RANGES | `"moon_oiii_days": (1, 15),` | T |
 | RANGES | `"moon_narrow_deg": (0, 180),` | T |
 | RANGES | `"moon_narrow_days": (1, 15),` | T |
+| STEPS | `{"planner_new_min": 30}` | D tavola v84 Planner:922 |
 
 ### ephemeris/__init__.py
 
@@ -1048,6 +1075,12 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T
 | simbolo | valore | fonte |
 |---|---|---|
 | _ROUNDS | `2` | P ADR 0016 |
+
+### spine/planner_create.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _STEP_MIN | `30` | D tavola v84 Planner:922: half hours, 30 min the least per filter |
 
 ### spine/planner_frame.py
 
