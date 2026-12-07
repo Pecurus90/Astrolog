@@ -22,7 +22,7 @@ DOPO = "2026-12-04T09:00:00Z"
         ("Sh2 129", "SH2|129"),
         ("UGC 12158", "ugc 12158"),
         ("  North   America Nebula ", "north america nebula"),
-        ("SH  2-129", "sh 2-129"),
+        ("SH  2-129", "SH2|129"),  # la grafia di SIMBAD e' la stessa sigla
     ],
 )
 def test_one_key_for_every_spelling_the_catalog_or_the_header_unites(name, key):

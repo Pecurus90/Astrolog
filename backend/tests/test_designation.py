@@ -57,13 +57,31 @@ def test_a_designation_reads_the_same_however_it_is_written(scritto, atteso):
 
 
 @pytest.mark.parametrize(
-    "scritto", ["Sh2 155", "Sh2-155", "sh2155", "SH2 155", "Sh2 0155", "Sharpless 155"]
+    "scritto",
+    [
+        "Sh2 155",
+        "Sh2-155",
+        "sh2155",
+        "SH2 155",
+        "Sh2 0155",
+        "Sharpless 155",
+        "Sh 2-155",
+        "Sh 2 155",
+        "sh-2-155",
+    ],
 )
 def test_sharpless_survives_its_digit_in_the_prefix(scritto):
     """`Sh2` porta una cifra nel prefisso, e una regola "lettere, poi numero" lo spezza in
     `SH` + `2155`: sono 313 voci Sharpless irraggiungibili, e sono proprio quelle che si
     scrivono negli header a banda stretta -- Cave, Cuore, Anima, Proboscide, Tulipano."""
     assert designation.parse(scritto) == ("Sh2", "155")
+
+
+@pytest.mark.parametrize("niente", ["Sh 21", "Sh 2155", "Sh 2"])
+def test_spaced_sharpless_needs_the_separator_after_its_2(niente):
+    """`Sh 2-155` e' la grafia di SIMBAD; staccato da `Sh`, il `2` e' prefisso solo se un
+    separatore lo divide dal numero: `Sh 21` non e' `Sh2 1`, e non si inventa."""
+    assert designation.parse(niente) is None
 
 
 def test_ngc_and_ic_keep_their_letter_suffix():

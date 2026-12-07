@@ -45,6 +45,9 @@ _PATTERNS = [(code, _pattern(forms)) for code, forms in _CATALOGS]
 # Perek-Kohoutek has no number but a galactic coordinate (`PK 205+14.1`).
 _PK = re.compile(r"^(?:Perek[\s-]*Kohoutek|PK)[\s-]*(\d+[+-]\d+(?:\.\d+)?)$", _FLAGS)
 
+# SIMBAD writes `Sh 2-155`; detached from `Sh`, the 2 needs a separator after it (`Sh 21` is none).
+_SH2_SPACED = re.compile(r"^Sh[\s-]+2[\s-]+0*(\d+)([A-Za-z]{0,2})$", _FLAGS)
+
 # The code the shipped file uses where the user knows the extended spelling.
 _AS_WRITTEN = {"Caldwell": "C", "Barnard": "B"}
 
@@ -60,6 +63,9 @@ def parse(raw: str | None) -> tuple[str, str] | None:
     pk = _PK.match(name)
     if pk:
         return "PK", pk.group(1)
+    sh2 = _SH2_SPACED.match(name)
+    if sh2:
+        return "Sh2", sh2.group(1) + sh2.group(2).upper()
     for code, pattern in _PATTERNS:
         m = pattern.match(name)
         if m:
