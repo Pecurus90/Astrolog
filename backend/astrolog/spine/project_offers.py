@@ -1,5 +1,5 @@
-"""The first reading's question (ADR 0052): each object and rig read then, without a project,
-with the hours and framing the project born from "In corso" would have."""
+"""Each object-rig pair with frames and no project: hours and framing of the project born from them.
+The Planner reads them all; the first reading's question (ADR 0052) only those read then."""
 
 import math
 import sqlite3
@@ -88,24 +88,23 @@ class Pair:
     mosaic: bool = False
     frames: int = 0
     integration_s: float = 0.0
-    last_night: str | None = None
+    nights: set[str] = field(default_factory=set)
     skies: list[Sky] = field(default_factory=list)
     hours: dict[str, list[float]] = field(default_factory=lambda: defaultdict(lambda: [0, 0.0]))
 
 
 def meet(pair: Pair, frame: sqlite3.Row, filter_key: str, first_end: str | None) -> None:
-    """One frame into its pair: read in the first reading, in a mosaic, solved, counted."""
+    """One frame into its pair: read in the first reading, in a mosaic, counted, solved."""
     pair.first |= first_end is not None and frame["read_at"] <= first_end
     pair.mosaic |= frame["mosaic_key"] is not None
+    if frame["set_aside"] is not None:
+        return  # hours and framing count as a project's would (selezione.md, "Le ore")
     if frame["ra_deg"] is not None:
         pair.skies.append(
             Sky(frame["ra_deg"], frame["dec_deg"], frame["crota_deg"], bool(frame["mirrored"]))
         )
-    if frame["set_aside"] is not None:
-        return  # the hours count as a project's would (selezione.md, "Le ore")
-    night = frame["local_night"]
-    if night is not None and (pair.last_night is None or night > pair.last_night):
-        pair.last_night = night
+    if frame["local_night"] is not None:
+        pair.nights.add(frame["local_night"])
     pair.frames += 1
     pair.integration_s += frame["exposure_s"] or 0.0
     tally = pair.hours[filter_key]
@@ -118,22 +117,25 @@ def write(
     pairs: dict[tuple[str, str], Pair],
     fields: dict[int, tuple[float, float]],
 ) -> None:
-    """Whole, with `project_frames`. A mosaic's pair stays out: one field would split its panels
-    (the mosaic is answered in Da confermare); so do bodies and comets."""
+    """Whole, with `project_frames`; bodies and comets stay out. A mosaic's pair has no framing
+    (one field would split its panels) and is not asked: Da confermare answers the mosaic."""
     offers: list[tuple[object, ...]] = []
     hours: list[tuple[object, ...]] = []
     for (slug, key), p in pairs.items():
-        if not p.first or p.mosaic or p.frames == 0 or moves(slug):
+        if p.frames == 0 or moves(slug):
             continue
-        f = framing_of(p.skies, fields.get(p.rig_id))
+        f = None if p.mosaic else framing_of(p.skies, fields.get(p.rig_id))
         sky = (None, None, None) if f is None else (f.ra_deg, f.dec_deg, f.rotation_deg)
-        offers.append((slug, key, p.rig_id, p.frames, p.integration_s, p.last_night, *sky))
+        last = max(p.nights, default=None)
+        asked = int(p.first and not p.mosaic)
+        offers.append((slug, key, p.rig_id, p.frames, p.integration_s, last,
+                       len(p.nights) or None, asked, *sky))  # fmt: skip
         hours += [(slug, key, k, int(n), s) for k, (n, s) in p.hours.items()]
     replace_rows(
         conn,
         "project_offers",
         ("catalog_slug", "rig_key", "rig_id", "frames", "integration_s", "last_night",
-         "ra_deg", "dec_deg", "rotation_deg"),
+         "nights", "asked", "ra_deg", "dec_deg", "rotation_deg"),
         offers,
     )  # fmt: skip
     replace_rows(

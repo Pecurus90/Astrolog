@@ -30,6 +30,7 @@ from ..spine.project_panels import Framing
 from . import settings_nina
 from .deps import get_db
 from .models_planner import (
+    FoundSetup,
     ListQuery,
     ListRow,
     ListShot,
@@ -189,6 +190,7 @@ def planner_object_card(
         window_until=c.window_until,
         back_month=c.back_month,
         projects=[ProjectRow.model_validate(p) for p in c.projects],
+        found=[FoundSetup.model_validate(f) for f in c.found],
     )
 
 
@@ -280,7 +282,7 @@ def _create_setup(
     setup = pc.Setup(
         rig.filters, pc.owned(conn), rig.mono, starts=nina,
         saved=project.saved if project else {}, saved_stars=project.saved_stars if project else {},
-        done=project.done if project else {},
+        done=project.done if project else pc.found_done(conn, slug, key),
     )  # fmt: skip
     return setup, project, rigs.titles(conn).get(body.rig_id)
 

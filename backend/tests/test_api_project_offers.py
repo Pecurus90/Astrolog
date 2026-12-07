@@ -75,6 +75,33 @@ def test_the_question_lists_each_object_and_rig_with_its_hours(banco):
     assert client.get("/api/v1/projects").json()["offers"] == {"asked": 2, "later": False}
 
 
+def test_a_pair_read_after_the_first_reading_stays_out_of_the_question(banco):
+    """La riga c'e' per il Planner (44.3), la domanda no: ne' carta, ne' conta, ne' risposta, ne'
+    «Tutti finiti»."""
+    client, c = banco
+    c.execute(
+        "INSERT INTO objects(id, catalog_slug, identity_method, identity_confidence, created_at)"
+        " VALUES(3, 'm-42', 'coord_confirmed', 'certain', 'ora')"
+    )
+    insert_frame(
+        c, "m42", object_id=3, rig_id=3, exposure_s=60.0, local_night="2026-11-02",
+        created_at="2026-11-02T10:00:00Z",
+    )  # fmt: skip
+    gear_usage.write(c)
+    c.commit()
+    asked = "SELECT asked FROM project_offers WHERE catalog_slug = 'm-42'"
+    assert [tuple(r) for r in c.execute(asked)] == [(0,)]
+
+    assert [p["catalog_slug"] for p in client.get("/api/v1/review").json()["projects"]] == [
+        "m-31", "m-45",
+    ]  # fmt: skip
+    assert client.get("/api/v1/projects").json()["offers"]["asked"] == 2
+    _risposte(client, ("m-42", "finished"))
+    client.post("/api/v1/projects/offers/finished")
+    answered = "SELECT COUNT(*) FROM project_offer_answers WHERE catalog_slug = 'm-42'"
+    assert c.execute(answered).fetchone()[0] == 0
+
+
 def test_in_corso_makes_a_project_with_the_hours_done_and_no_goal(banco):
     """Inquadratura dai frame risolti; nessun obiettivo; «dalla prima scansione»."""
     client, _ = banco

@@ -151,9 +151,8 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
 - **Filtri** di Attrezzatura usati o scelti per il setup. Colore: nessun filtro, UV/IR, multibanda,
   anti-inquinamento; mono: L, R, G, B, banda singola (dal numero di bande: la matrice di Bayer). Gli
   altri **in «Tutti i filtri»**, chiuso, mai tolti: l'Hα su camera a colori e' un uso reale (Marco).
-- **Ore per filtro** in ore e minuti, totale sotto; col mosaico «per pannello» e il totale. Per
-  filtro **posa, gain, offset, binning** (Marco, 7/12/2026: il gruppo di frame di N.I.N.A.); gain,
-  offset e binning partono da Impostazioni › N.I.N.A. (per nome della camera e banda; vuoto: come
+- **Ore per filtro** (col mosaico «per pannello» e il totale); **posa, gain, offset, binning** (Marco,
+  7/12/2026: gruppo di N.I.N.A.), da Impostazioni › N.I.N.A. per camera e banda (vuoto: come
   N.I.N.A.), cambiabili nel piano; Modifica in Progetti non li tocca.
 - **Frame per le stelle** (Marco, 7/12/2026), spunta: righe proprie, fuori da obiettivo e banda del
   progetto. Colore: un filtro (L-Pro, 30 s, 1 h; senza banda larga, senza filtro); mono: R, G, B
@@ -161,10 +160,11 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
 - **Partenza** (Impostazioni): 10 h coi pesi (LRGB 4:1:1:1, SHO 4:3:3, HOO 1:1) a mezz'ore col resto
   maggiore; posa 120 s larga, 300 s stretta. In corso: le sue righe, o cio' che manca sopra le fatte.
   «Nessun filtro» sempre ai colori (`filter` null). `POST /planner/object/{key}/create`. **Priorita'**.
-- **Da un progetto o dall'archivio** (Marco, 6/12/2026): nome modificabile, ore fatte per filtro
-  (anche senza obiettivo), filtri aggiunti, inquadratura dai frame; caso di prova NGC 1499.
-- **Salva** porta alla scheda in Progetti. Stesso oggetto e setup: si aggiorna quello (tavola v84,
-  «Aggiorna il progetto»); la creazione resta 409 `project_exists`.
+- **Da un progetto o dall'archivio** (Marco, 6/12/2026): nome, ore fatte per filtro (anche senza
+  obiettivo), filtri aggiunti, inquadratura dai frame (NGC 1499). Senza progetto, per setup
+  (`project_offers`, scheda `found`): frame che contano, notti, centro mediano e rotazione media
+  modulo 180 dei risolti; niente inquadratura se uno e' specchiato, senza angolo o fuori, o mosaico.
+- **Salva** va in Progetti; stesso oggetto e setup: «Aggiorna il progetto» (v84), POST 409 `project_exists`.
 
 ### I giudizi (Marco, 18-19/10/2026)
 

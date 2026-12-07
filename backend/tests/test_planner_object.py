@@ -157,7 +157,32 @@ def test_the_card_has_the_catalogue_and_the_archive(cielo):  # noqa: F811
     s = _scheda(cielo)
     assert s.state is SkyState.READY and s.night == NOTTE.isoformat()
     assert s.entry.name == "M 31" and s.entry.size_major == 190.0
-    assert s.shot is None and s.projects == [] and s.altitude_deg == 30
+    assert s.shot is None and s.projects == [] and s.found == [] and s.altitude_deg == 30
+
+
+def test_the_card_reads_each_setup_found_in_the_frames(cielo):  # noqa: F811
+    """Le coppie senza progetto scritte da `project_frames` (DECISIONI v83: «◎ i tuoi frame»): piu'
+    ore prima, filtri piu' fatti prima, inquadratura o null; altri oggetti fuori."""
+    cielo.executemany(
+        "INSERT INTO project_offers (catalog_slug, rig_key, rig_id, frames, integration_s,"
+        " last_night, nights, asked, ra_deg, dec_deg, rotation_deg)"
+        " VALUES (?, ?, ?, ?, ?, NULL, ?, 0, ?, ?, ?)",
+        [("m-31", "a|b|400", 7, 30, 9000.0, None, None, None, None),
+         ("m-31", "c|d|560", 8, 186, 33480.0, 4, 10.7, 41.3, 12.0),
+         ("m-42", "c|d|560", 8, 5, 600.0, 1, None, None, None)],
+    )  # fmt: skip
+    cielo.executemany(
+        "INSERT INTO project_offer_hours (catalog_slug, rig_key, filter_key, frames,"
+        " integration_s) VALUES ('m-31', 'c|d|560', ?, ?, ?)",
+        [("oiii", 60, 10800.0), ("ha", 126, 22680.0)],
+    )
+    found = _scheda(cielo).found
+    assert [(f["rig_key"], f["frames"], f["nights"]) for f in found] == [
+        ("c|d|560", 186, 4), ("a|b|400", 30, None),
+    ]  # fmt: skip
+    assert [h["filter_key"] for h in found[0]["filters"]] == ["ha", "oiii"]
+    assert found[0]["framing"] == {"ra_deg": 10.7, "dec_deg": 41.3, "rotation_deg": 12.0}
+    assert found[1]["framing"] is None and found[1]["filters"] == []
 
 
 def test_an_unknown_key_has_no_card(cielo):  # noqa: F811

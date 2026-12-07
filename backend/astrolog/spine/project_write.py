@@ -47,7 +47,7 @@ def follow(conn: sqlite3.Connection) -> None:
 
 _OFFER = (
     "SELECT ra_deg, dec_deg, rotation_deg FROM project_offers"
-    " WHERE catalog_slug = ? AND rig_key = ?"
+    " WHERE catalog_slug = ? AND rig_key = ? AND asked = 1"
 )
 
 
@@ -82,7 +82,7 @@ def answer_all(conn: sqlite3.Connection, answers: Iterable[tuple[str, str, bool]
 
 UNANSWERED = """
 SELECT o.catalog_slug, o.rig_key FROM project_offers o
-WHERE NOT EXISTS (SELECT 1 FROM project_offer_answers a
+WHERE o.asked = 1 AND NOT EXISTS (SELECT 1 FROM project_offer_answers a
                   WHERE a.catalog_slug = o.catalog_slug AND a.rig_key = o.rig_key)
 """
 

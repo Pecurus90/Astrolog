@@ -8,6 +8,7 @@ from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.spine import gear_usage
+from conftest import insert_frame
 from group_bench import attrezzo, filtro, prepara
 
 URL = "/api/v1/planner/object/{}/create"
@@ -76,6 +77,23 @@ def test_a_saved_project_comes_back_with_its_rows_and_priority(banco):
         ("Ha", 7200, 600, 120),
     ]
     assert p["stars"] and [r["filter_name"] for r in p["star_filters"]] == ["R"]
+
+
+def test_from_the_archive_the_hours_done_come_without_a_goal(banco, db_path_col_catalogo):
+    """Nessun progetto, frame d'archivio con questo setup: ore fatte per filtro, senza obiettivo
+    (tavola v84, DECISIONI v83: «5 h 30 fatte · senza obiettivo»)."""
+    client, rig, _ = banco
+    c = connect(db_path_col_catalogo)
+    ha = c.execute("SELECT id FROM filters WHERE name = 'Ha'").fetchone()[0]
+    for n in range(3):
+        insert_frame(c, f"h{n}", object_id=1, rig_id=rig, filter_id=ha, exposure_s=600.0)
+    gear_usage.write(c)
+    c.commit()
+    c.close()
+    p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+    ha_row = next(r for r in p["filters"] if r["filter_name"] == "Ha")
+    assert (ha_row["done_s"], ha_row["goal_s"]) == (1800.0, None)
+    assert p["project_id"] is None
 
 
 def test_a_saved_row_without_a_filter_comes_back_and_goes_back_as_null(banco):

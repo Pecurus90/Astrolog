@@ -17,7 +17,7 @@ from ..spine.planner_list import (
 from ..spine.planner_search import Match
 from ..vocab.filters import MoonBand
 from .models_projects import MOSAIC_MAX, ProjectRow
-from .models_review import OnlineFound
+from .models_review import OfferFilter, OnlineFound
 
 # `catalog_sky.BANDS`: no Moon rule, then each `MoonBand`
 MoonChoice = Literal["none", "broad", "oiii", "narrow"]
@@ -178,6 +178,32 @@ class SkyMonth(BaseModel):
     good: bool
 
 
+class FoundFraming(BaseModel):
+    """One field over the frames' median centre, turned as they were (`project_offers`)."""
+
+    ra_deg: float
+    dec_deg: float
+    rotation_deg: float = Field(description="North through East, 0-180, as `projects`.")
+
+
+class FoundSetup(BaseModel):
+    """A rig with frames of this object and no project: the hours and framing its project would
+    start from. A rig with a project is in `projects`."""
+
+    rig_id: int
+    rig_key: str
+    rig_title: str | None
+    frames: int = Field(description="Those that count, as a project's.")
+    nights: int | None = Field(description="Distinct nights; null: no frame knows its night.")
+    done_s: float
+    last_night: str | None = Field(description="YYYY-MM-DD; null: no frame knows its night.")
+    filters: list[OfferFilter] = Field(description="Most done first.")
+    framing: FoundFraming | None = Field(
+        description="Null: a mosaic, a mirrored or unsolved frame, no rig field, or a frame "
+        "outside one field; the page centres the object."
+    )
+
+
 class PlannerObject(BaseModel):
     state: SkyState = Field(description="As the list's; without the sky, catalogue and archive.")
     night: str | None
@@ -201,6 +227,9 @@ class PlannerObject(BaseModel):
     window_until: int | None = Field(description="Last good month of the season it is in.")
     back_month: int | None = Field(description="Out of season: first month of the next one.")
     projects: list[ProjectRow]
+    found: list[FoundSetup] = Field(
+        description="Rigs with frames and no project, most hours first."
+    )
 
 
 class PlannerAdded(BaseModel):

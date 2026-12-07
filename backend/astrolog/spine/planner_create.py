@@ -410,6 +410,11 @@ SELECT role, filter_key, AVG(goal_s), MAX(exposure_s), MAX(gain), MAX("offset"),
 FROM project_goals WHERE project_id = ? GROUP BY role, filter_key
 """
 _DONE = "SELECT filter_key, SUM(integration_s) FROM project_hours WHERE project_id = ? GROUP BY 1"
+# A rig with frames and no project (`project_offers`): the hours its project would start from
+_FOUND_DONE = (
+    "SELECT filter_key, integration_s FROM project_offer_hours"
+    " WHERE catalog_slug = ? AND rig_key = ?"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -461,3 +466,8 @@ def project_of(conn: sqlite3.Connection, slug: str, rig_key: str) -> Project | N
         saved[role][key] = Saved(*numbers)
     done = {k: float(s) for k, s in conn.execute(_DONE, (row[0],))}
     return Project(row[0], row[1], saved["light"], saved["stars"], done, row[2])
+
+
+def found_done(conn: sqlite3.Connection, slug: str, rig_key: str) -> dict[str, float]:
+    """Hours per filter of the archive's frames with this rig and no project."""
+    return {k: float(s) for k, s in conn.execute(_FOUND_DONE, (slug, rig_key))}

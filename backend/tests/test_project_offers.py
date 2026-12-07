@@ -128,28 +128,20 @@ def test_a_pair_read_in_the_first_reading_is_asked_with_its_hours_and_framing(ba
     gear_usage.write(conn)
 
     o = _offerte(conn)[("m-31", CHIAVE)]
-    assert (o["rig_id"], o["frames"], o["integration_s"], o["last_night"]) == (
-        rig, 3, 1200.0, "2026-09-27",
+    assert (o["rig_id"], o["frames"], o["integration_s"], o["last_night"], o["asked"]) == (
+        rig, 3, 1200.0, "2026-09-27", 1,
     )  # fmt: skip
     assert (o["ra_deg"], o["dec_deg"]) == pytest.approx(M31)
     assert o["rotation_deg"] == 0.0
     assert _ore(conn) == {"ha": (2, 600.0), "oiii": (1, 600.0)}
 
 
-@pytest.mark.parametrize(
-    "caso", ["con progetto", "letto dopo", "mosaico", "lettura aperta", "tutti scartati"]
-)
-def test_these_pairs_are_not_asked(banco, caso):
-    """Ha gia' un progetto; nessun frame della prima lettura; un mosaico (un campo solo ne
-    dividerebbe i pannelli); la prima lettura non e' finita; nessun frame che conta."""
+@pytest.mark.parametrize("caso", ["con progetto", "tutti scartati"])
+def test_these_pairs_have_no_row(banco, caso):
+    """Ha gia' un progetto (le ore sono sue); nessun frame che conta."""
     conn, rig = banco
-    _lettura(conn, aperta=caso == "lettura aperta")
-    _frame(
-        conn, rig,
-        letto=DOPO if caso == "letto dopo" else PRIMA,
-        mosaic_key="mk" if caso == "mosaico" else None,
-        set_aside="deleted" if caso == "tutti scartati" else None,
-    )  # fmt: skip
+    _lettura(conn)
+    _frame(conn, rig, set_aside="deleted" if caso == "tutti scartati" else None)
     if caso == "con progetto":
         conn.execute(
             "INSERT INTO projects (catalog_slug, rig_key, created_at) VALUES ('m-31', ?, 'ora')",
@@ -159,6 +151,55 @@ def test_these_pairs_are_not_asked(banco, caso):
     gear_usage.write(conn)
 
     assert _offerte(conn) == {}
+
+
+@pytest.mark.parametrize("caso", ["letto dopo", "mosaico", "lettura aperta"])
+def test_these_pairs_are_written_but_not_asked(banco, caso):
+    """Il Planner aperto dall'Archivio le legge (44.3); la domanda no: nessun frame della prima
+    lettura, un mosaico (un campo solo ne dividerebbe i pannelli), la prima lettura aperta."""
+    conn, rig = banco
+    _lettura(conn, aperta=caso == "lettura aperta")
+    _frame(
+        conn, rig,
+        letto=DOPO if caso == "letto dopo" else PRIMA,
+        mosaic_key="mk" if caso == "mosaico" else None,
+    )  # fmt: skip
+
+    gear_usage.write(conn)
+
+    o = _offerte(conn)[("m-31", CHIAVE)]
+    assert (o["asked"], o["frames"]) == (0, 1)
+    assert (o["ra_deg"] is None) == (caso == "mosaico")
+
+
+def test_nights_are_the_distinct_nights_of_the_frames_that_count(banco):
+    """Lo scartato non porta la sua notte; nessuna notte nota: NULL, mai «in 0 notti»."""
+    conn, rig = banco
+    _lettura(conn)
+    _frame(conn, rig, local_night="2026-09-20")
+    _frame(conn, rig, local_night="2026-09-20")
+    _frame(conn, rig, local_night="2026-09-21")
+    _frame(conn, rig, local_night="2026-09-22", set_aside="deleted")
+    _frame(conn, rig, oggetto=2)
+
+    gear_usage.write(conn)
+
+    offerte = _offerte(conn)
+    assert offerte[("m-31", CHIAVE)]["nights"] == 2
+    assert [o["nights"] for k, o in offerte.items() if k[0] != "m-31"] == [None]
+
+
+def test_a_frame_set_aside_does_not_move_the_framing(banco):
+    """Messo da parte (magari perche' puntato male): ne' il centro ne' il campo lo seguono."""
+    conn, rig = banco
+    _lettura(conn)
+    _frame(conn, rig)
+    _frame(conn, rig, cielo=(M31[0] + 3.0, M31[1]), set_aside="deleted")
+
+    gear_usage.write(conn)
+
+    o = _offerte(conn)[("m-31", CHIAVE)]
+    assert (o["ra_deg"], o["dec_deg"]) == pytest.approx(M31)
 
 
 def test_a_pair_with_one_frame_from_the_first_reading_brings_all_its_hours(banco):

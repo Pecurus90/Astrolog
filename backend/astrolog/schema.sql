@@ -1819,8 +1819,8 @@ CREATE TABLE project_hours (
   PRIMARY KEY (project_id, panel, filter_key)
 ) STRICT, WITHOUT ROWID;
 
--- RILEVATO. Domanda della prima lettura (ADR 0052): oggetto e setup
--- senza progetto, letti allora; scritte con `project_frames`, ore e inquadratura del progetto.
+-- RILEVATO. Ogni oggetto e setup con frame e senza progetto, scritte con `project_frames`: ore e
+-- inquadratura del progetto che nascerebbe. Le legge il Planner (44.3) e la domanda (ADR 0052).
 CREATE TABLE project_offers (
   catalog_slug  TEXT NOT NULL,
   rig_key       TEXT NOT NULL,
@@ -1828,6 +1828,8 @@ CREATE TABLE project_offers (
   frames        INTEGER NOT NULL CHECK (frames > 0),  -- quelli che contano, come project_hours
   integration_s REAL NOT NULL CHECK (integration_s >= 0),
   last_night    TEXT,             -- frames.local_night; NULL: nessun frame sa la notte
+  nights        INTEGER CHECK (nights > 0),  -- local_night distinte; NULL: nessuna nota
+  asked         INTEGER NOT NULL CHECK (asked IN (0, 1)),  -- nella domanda: prima lettura, no mosaico
   -- dai frame risolti (`project_offers.framing_of`); NULL: i frame conteranno per nome
   ra_deg        REAL CHECK (ra_deg >= 0 AND ra_deg < 360),
   dec_deg       REAL CHECK (dec_deg BETWEEN -90 AND 90),
@@ -1836,7 +1838,7 @@ CREATE TABLE project_offers (
   PRIMARY KEY (catalog_slug, rig_key)
 ) STRICT, WITHOUT ROWID;
 
--- RILEVATO. Le ore per filtro di ogni coppia della domanda, come `project_hours`.
+-- RILEVATO. Le ore per filtro di ogni coppia di `project_offers`, come `project_hours`.
 CREATE TABLE project_offer_hours (
   catalog_slug  TEXT NOT NULL,
   rig_key       TEXT NOT NULL,

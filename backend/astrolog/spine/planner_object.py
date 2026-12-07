@@ -57,6 +57,7 @@ class Card:
     back_month: int | None
     shot: Shot | None
     projects: list[dict]  # `project_read.rows`' rows on this object
+    found: list[dict]  # `project_read.found`: rigs with frames and no project
 
 
 def _column(conn: sqlite3.Connection, part: str, key: str) -> tuple[catalog_sky.Part, int] | None:
@@ -142,4 +143,5 @@ def card(
         back_month=back,
         shot=planner_list.shots(conn).get(key),
         projects=[p for p in project_read.rows(conn) if p["catalog_slug"] == key],
+        found=project_read.found(conn, key),
     )

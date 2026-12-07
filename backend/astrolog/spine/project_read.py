@@ -54,7 +54,8 @@ _BY_ID = " WHERE p.id = :id"
 _IN_ORDER = " ORDER BY CASE p.priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, p.id"
 _SEASONS = "SELECT month, visible_s, good FROM project_seasons WHERE project_id = ? ORDER BY month"
 _MEASURED = f"SELECT {', '.join(_MEASURES)} FROM project_measures WHERE project_id = ?"  # noqa: S608
-_OFFER_HOURS = "SELECT * FROM project_offer_hours"
+_OFFER_HOURS = "SELECT * FROM project_offer_hours WHERE {}"
+_OF_SLUG = "catalog_slug = ?"
 _WAITING = f"SELECT COUNT(*) FROM ({UNANSWERED})"  # noqa: S608 - constant fragments
 
 
@@ -268,16 +269,21 @@ def _nights(conn: sqlite3.Connection, project_id: int) -> list[dict]:
 # The first reading's question (`project_offers`): the pairs no answer closed, most recent first.
 _OFFERS = f"""
 SELECT p.*, {_OBJECT_NAME}, c.common_name FROM project_offers p {_NAMES}
-WHERE NOT EXISTS (SELECT 1 FROM project_offer_answers x
+WHERE p.asked = 1 AND NOT EXISTS (SELECT 1 FROM project_offer_answers x
                   WHERE x.catalog_slug = p.catalog_slug AND x.rig_key = p.rig_key)
 ORDER BY p.last_night IS NULL, p.last_night DESC, object_name
 """  # noqa: S608 - constant fragments of this file
+# Every pair of one object, most hours first (the Planner's "your frames").
+_FOUND = "SELECT * FROM project_offers WHERE catalog_slug = ? ORDER BY integration_s DESC, rig_key"
 
 
-def _offer_hours(conn: sqlite3.Connection) -> dict[tuple[str, str], list[dict]]:
+def _offer_hours(
+    conn: sqlite3.Connection, slug: str | None = None
+) -> dict[tuple[str, str], list[dict]]:
     names = _filters(conn)
     hours: dict[tuple[str, str], list[dict]] = defaultdict(list)
-    for h in _dicts(conn.execute(_OFFER_HOURS)):
+    where, args = (_ALL, ()) if slug is None else (_OF_SLUG, (slug,))
+    for h in _dicts(conn.execute(_OFFER_HOURS.format(where), args)):
         name, band = names.get(h["filter_key"], (None, None))
         hours[(h["catalog_slug"], h["rig_key"])].append({
             "filter_key": h["filter_key"], "filter_name": name, "passband": band,
@@ -307,6 +313,33 @@ def offers(conn: sqlite3.Connection) -> list[dict]:
             "filters": hours[(r["catalog_slug"], r["rig_key"])],
         }  # fmt: skip
         for r in _dicts(conn.execute(_OFFERS, {"added": ADDED_SLUG}))
+    ]
+
+
+def found(conn: sqlite3.Connection, slug: str) -> list[dict]:
+    """Each rig with frames of this object and no project, as written now: not waiting for the
+    question, the frames still being read move it. A rig with a project is in `rows`."""
+    hours = _offer_hours(conn, slug)
+    titles = rigs.titles(conn)
+    return [
+        {
+            "rig_id": r["rig_id"],
+            "rig_key": r["rig_key"],
+            "rig_title": titles.get(r["rig_id"]),
+            "frames": r["frames"],
+            "nights": r["nights"],
+            "done_s": r["integration_s"],
+            "last_night": r["last_night"],
+            "filters": hours[(slug, r["rig_key"])],
+            "framing": None
+            if r["ra_deg"] is None
+            else {
+                "ra_deg": r["ra_deg"],
+                "dec_deg": r["dec_deg"],
+                "rotation_deg": r["rotation_deg"],
+            },
+        }  # fmt: skip
+        for r in _dicts(conn.execute(_FOUND, (slug,)))
     ]
 
 

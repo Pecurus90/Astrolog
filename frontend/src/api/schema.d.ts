@@ -4011,6 +4011,21 @@ export interface components {
          */
         Form: "one" | "several" | "mosaic";
         /**
+         * FoundFraming
+         * @description One field over the frames' median centre, turned as they were (`project_offers`).
+         */
+        FoundFraming: {
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /**
+             * Rotation Deg
+             * @description North through East, 0-180, as `projects`.
+             */
+            rotation_deg: number;
+        };
+        /**
          * FoundNight
          * @description A night, found by date or by an object shot in it; its counts are the whole night's.
          */
@@ -4094,6 +4109,43 @@ export interface components {
             untimed: number | null;
             /** No Hours */
             no_hours: ("files_silent" | "no_rig") | null;
+        };
+        /**
+         * FoundSetup
+         * @description A rig with frames of this object and no project: the hours and framing its project would
+         *     start from. A rig with a project is in `projects`.
+         */
+        FoundSetup: {
+            /** Rig Id */
+            rig_id: number;
+            /** Rig Key */
+            rig_key: string;
+            /** Rig Title */
+            rig_title: string | null;
+            /**
+             * Frames
+             * @description Those that count, as a project's.
+             */
+            frames: number;
+            /**
+             * Nights
+             * @description Distinct nights; null: no frame knows its night.
+             */
+            nights: number | null;
+            /** Done S */
+            done_s: number;
+            /**
+             * Last Night
+             * @description YYYY-MM-DD; null: no frame knows its night.
+             */
+            last_night: string | null;
+            /**
+             * Filters
+             * @description Most done first.
+             */
+            filters: components["schemas"]["OfferFilter"][];
+            /** @description Null: a mosaic, a mirrored or unsolved frame, no rig field, or a frame outside one field; the page centres the object. */
+            framing: components["schemas"]["FoundFraming"] | null;
         };
         /** FoundSite */
         FoundSite: {
@@ -6870,6 +6922,11 @@ export interface components {
             back_month: number | null;
             /** Projects */
             projects: components["schemas"]["ProjectRow"][];
+            /**
+             * Found
+             * @description Rigs with frames and no project, most hours first.
+             */
+            found: components["schemas"]["FoundSetup"][];
         };
         /** PlannerOnline */
         PlannerOnline: {
