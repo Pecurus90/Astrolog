@@ -5,6 +5,8 @@ E' il punto in cui l'archivio di chiunque incontra la grafia di chiunque: N.I.N.
 queste grafie cade fuori, le ore di quell'oggetto si sparpagliano su due voci.
 """
 
+import time
+
 import pytest
 
 from astrolog.catalog import bundle, designation
@@ -82,6 +84,17 @@ def test_spaced_sharpless_needs_the_separator_after_its_2(niente):
     """`Sh 2-155` e' la grafia di SIMBAD; staccato da `Sh`, il `2` e' prefisso solo se un
     separatore lo divide dal numero: `Sh 21` non e' `Sh2 1`, e non si inventa."""
     assert designation.parse(niente) is None
+
+
+@pytest.mark.parametrize("prefisso", ["Sh 2 ", "M ", "NGC-"])
+def test_a_long_run_of_zeros_is_read_in_linear_time(prefisso):
+    """Il nome arriva da un header o da una ricerca: chiunque lo scrive. Con zeri iniziali che
+    si possono contare in due modi il motore ritenta ogni divisione, e il tempo cresce col
+    quadrato (CodeQL py/polynomial-redos)."""
+    nome = prefisso + "0" * 10_000 + "!"
+    inizio = time.perf_counter()
+    assert designation.parse(nome) is None
+    assert time.perf_counter() - inizio < 0.2
 
 
 def test_ngc_and_ic_keep_their_letter_suffix():

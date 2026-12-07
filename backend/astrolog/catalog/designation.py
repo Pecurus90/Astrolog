@@ -30,7 +30,9 @@ _CATALOGS: list[tuple[str, tuple[str, ...]]] = [
 ]
 
 # Leading zeros do not count (`NGC 0224`); up to two trailing letters do (`NGC 7331A` is another).
-_NUMBER = r"[\s-]*0*(\d+)([A-Za-z]{0,2})$"
+# The number starts at a non-zero digit: `0*(\d+)` splits zeros many ways, quadratic backtracking.
+_DIGITS = r"0*([1-9]\d*|0)([A-Za-z]{0,2})$"
+_NUMBER = r"[\s-]*" + _DIGITS
 
 
 def _pattern(forms: tuple[str, ...]) -> re.Pattern[str]:
@@ -46,7 +48,7 @@ _PATTERNS = [(code, _pattern(forms)) for code, forms in _CATALOGS]
 _PK = re.compile(r"^(?:Perek[\s-]*Kohoutek|PK)[\s-]*(\d+[+-]\d+(?:\.\d+)?)$", _FLAGS)
 
 # SIMBAD writes `Sh 2-155`; detached from `Sh`, the 2 needs a separator after it (`Sh 21` is none).
-_SH2_SPACED = re.compile(r"^Sh[\s-]+2[\s-]+0*(\d+)([A-Za-z]{0,2})$", _FLAGS)
+_SH2_SPACED = re.compile(r"^Sh[\s-]+2[\s-]+" + _DIGITS, _FLAGS)
 
 # The code the shipped file uses where the user knows the extended spelling.
 _AS_WRITTEN = {"Caldwell": "C", "Barnard": "B"}
