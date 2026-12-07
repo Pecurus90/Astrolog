@@ -116,6 +116,16 @@ def shooting_of(bands: frozenset[MoonBand] | None) -> str | None:
     return "broadband" if broad else "narrowband"
 
 
+def best_run(good: Sequence[bool]) -> tuple[int, int] | None:
+    """'Periodo migliore' (tavola CieloNotte 1033-1035): first and last month of the longest
+    run, the earlier on a tie. Every month or none: None, the words say it."""
+    runs = _runs(good)
+    if not runs:
+        return None
+    run = max(runs, key=len)
+    return run[0], run[-1]
+
+
 def window_until(good: Sequence[bool] | None, month: int) -> int | None:
     """The last good month of the season this month is in: "finestra fino a". Never good, always
     good, or out of season: no end to tell."""

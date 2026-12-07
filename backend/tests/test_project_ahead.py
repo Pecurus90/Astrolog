@@ -87,6 +87,25 @@ def test_a_run_only_partly_after_the_last_night_does_not_stall_it():
     assert g.group == Group.WAITING
 
 
+def _mesi(*buoni: int) -> list[bool]:
+    return [m in buoni for m in range(1, 13)]
+
+
+@pytest.mark.parametrize(
+    ("buoni", "atteso"),
+    [
+        (_mesi(*range(1, 13)), None),  # «Tutto l'anno»
+        (_mesi(), None),  # «Nessun mese con 3 ore»
+        (_mesi(10), (10, 10)),  # «A ottobre»
+        (_mesi(11, 12, 1, 2), (11, 2)),  # dicembre e gennaio si toccano
+        (_mesi(3, 7, 8, 9), (7, 9)),  # il tratto piu' lungo
+        (_mesi(2, 3, 8, 9), (2, 3)),  # a pari lunghezza il primo
+    ],
+)
+def test_the_best_period_is_the_longest_run_of_good_months(buoni, atteso):
+    assert project_ahead.best_run(buoni) == atteso
+
+
 def test_a_circumpolar_project_never_waits():
     sempre = [True] * 12
     g = group_of(sempre, dt.date(2026, 6, 10), dt.date(2020, 1, 1), finished=False)

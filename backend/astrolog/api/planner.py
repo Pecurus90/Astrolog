@@ -200,6 +200,8 @@ def planner_object_card(
         months=[SkyMonth(**asdict(m)) for m in c.months],
         window_until=c.window_until,
         back_month=c.back_month,
+        best_from=None if c.best is None else c.best[0],
+        best_to=None if c.best is None else c.best[1],
         projects=[ProjectRow.model_validate(p) for p in c.projects],
         found=[FoundSetup.model_validate(f) for f in c.found],
     )

@@ -164,6 +164,7 @@ class SkyWhere(BaseModel):
     at: str = Field(description="ISO with the site's offset.")
     altitude_deg: float
     azimuth_deg: float = Field(description="East of north; on the meridian 180 or 0.")
+    toward: Direction = Field(description="The azimuth's sector: 'verso sud-est'.")
 
 
 class SkyTrackPoint(BaseModel):
@@ -224,6 +225,11 @@ class PlannerObject(BaseModel):
     months: list[SkyMonth] = Field(description="January to December; empty without the year.")
     window_until: int | None = Field(description="Last good month of the season it is in.")
     back_month: int | None = Field(description="Out of season: first month of the next one.")
+    best_from: int | None = Field(
+        description="'Periodo migliore': first month of the longest good run; null: every month "
+        "or none, `months` says which."
+    )
+    best_to: int | None = Field(description="Its last month; equal to `best_from`: one month.")
     projects: list[ProjectRow]
     found: list[FoundSetup] = Field(
         description="Rigs with frames and no project, most hours first."

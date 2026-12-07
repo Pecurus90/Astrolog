@@ -101,6 +101,12 @@ class Direction(StrEnum):
     NW = "nw"
 
 
+def direction_of(azimuth_deg: float) -> Direction:
+    """The sector an azimuth falls in, centred on its compass point: 'verso sud-est'."""
+    sectors = list(Direction)
+    return sectors[round(azimuth_deg / catalog_sky.SECTOR_DEG) % len(sectors)]
+
+
 class SkyState(StrEnum):
     READY = "ready"
     STALE = "stale"  # written for older thresholds or catalogue: shown, being rewritten

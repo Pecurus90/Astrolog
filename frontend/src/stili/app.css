@@ -82,6 +82,17 @@ body {
   text-decoration: none;
 }
 
+/* The Planner board's head (Planner.dc.html 12): buttons and fields take the page's font and
+   colour, the example text at half; zero specificity, the sheet's classes still win. */
+:where([data-pagina="planner"]) :where(button, input) {
+  font: inherit;
+  color: inherit;
+}
+:where([data-pagina="planner"]) input::placeholder {
+  color: currentColor;
+  opacity: 0.5;
+}
+
 /* Five boards' heads grey a field's example text to the text colour at half; only pages whose
    board says so (Primo avvio, Da confermare, Impostazioni): the others keep the browser's grey. */
 :where([class*="al-avvio__"], [class*="al-conf__"], [class*="al-imp__"]) input::placeholder {

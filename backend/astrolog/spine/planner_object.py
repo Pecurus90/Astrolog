@@ -6,8 +6,8 @@ import sqlite3
 from dataclasses import dataclass
 
 from ..vocab.filters import MoonBand
-from . import catalog_sky, planner_list, project_read
-from .planner_list import Criteria, Entry, Shot, SkyState
+from . import catalog_sky, planner_list, project_ahead, project_read
+from .planner_list import Criteria, Direction, Entry, Shot, SkyState, direction_of
 
 _POINT = """
 SELECT highest_alt, highest_at, highest_az, transit_at, transit_alt, transit_az, moon_deg,
@@ -22,6 +22,7 @@ class Where:
     at: str  # ISO with the site's offset
     altitude_deg: float
     azimuth_deg: float
+    toward: Direction
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +56,7 @@ class Card:
     months: list[Month]
     window_until: int | None
     back_month: int | None
+    best: tuple[int, int] | None  # `project_ahead.best_run`: 'Periodo migliore'
     shot: Shot | None
     projects: list[dict]  # `project_read.rows`' rows on this object
     found: list[dict]  # `project_read.found`: rigs with frames and no project
@@ -108,7 +110,9 @@ def _months(conn: sqlite3.Connection, key: str) -> tuple[list[Month], int | None
 
 
 def _where(at: str | None, alt: float | None, az: float | None) -> Where | None:
-    return None if at is None or alt is None or az is None else Where(at, alt, az)
+    if at is None or alt is None or az is None:
+        return None
+    return Where(at, alt, az, direction_of(az))
 
 
 def card(
@@ -141,6 +145,7 @@ def card(
         months=months,
         window_until=until,
         back_month=back,
+        best=project_ahead.best_run([m.good for m in months]) if months else None,
         shot=planner_list.shots(conn).get(key),
         projects=[p for p in project_read.rows(conn) if p["catalog_slug"] == key],
         found=project_read.found(conn, key),

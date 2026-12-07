@@ -1,0 +1,194 @@
+import type { ListQuery, NameRow, PlannerObject } from "./api/planner"
+import type { components } from "./api/schema"
+import { costellazione } from "./costellazioni"
+import { type Chiave, alPiu, gradi, nomeDelMese, numero, oraDelSito, t } from "./i18n"
+import { tipoDi } from "./RigaDellArchivio"
+
+type Direction = components["schemas"]["Direction"]
+type Punto = PlannerObject["track"][number]
+
+// [T] Planner v84 734: the Criteri's eight sectors, in catalog_sky's order
+export const DIREZIONI: readonly Direction[] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
+
+/** The word of the backend's sector ("sud-est"). */
+export function verso(settore: Direction): string {
+  return t(`planner.toward.${settore}` as Chiave)
+}
+
+/** "nebulosa a emissione , Cygnus": the catalogue's type word and the constellation's name. */
+export function tipoECostellazione(r: Pick<NameRow, "type_code" | "constellation">): string {
+  const tipo = tipoDi(r)
+  return [tipo ? t(tipo) : "", r.constellation ? costellazione(r.constellation) : ""]
+    .filter(Boolean)
+    .join(" \u00b7 ")
+}
+
+/** "magnitudine 3,4 , grande 3,2 deg": what the catalogue says, as the tavola writes it (789). */
+export function datiDelCatalogo(magnitudine: number | null, dimensione: number | null): string {
+  const parti: string[] = []
+  if (magnitudine !== null) parti.push(t("planner.card.magnitude", { m: decimale(magnitudine) }))
+  if (dimensione !== null) parti.push(t("planner.card.size", { d: misuraAngolare(dimensione) }))
+  return parti.join(" \u00b7 ")
+}
+
+function decimale(n: number): string {
+  return alPiu(n, 1)
+}
+
+// [T] Planner v84 786: a degree from 60 arcmin up, whole arcmin from 10
+function misuraAngolare(arcmin: number): string {
+  if (arcmin >= 60) return `${decimale(arcmin / 60)}\u00b0`
+  return `${arcmin >= 10 ? Math.round(arcmin) : decimale(arcmin)}\u2032`
+}
+
+/** The night's frame of a curve: x of an instant over the track's span, 0..larghezza. */
+export function asseDellaNotte(track: readonly Punto[], larghezza: number) {
+  const t0 = Date.parse(track[0]?.at ?? "")
+  const t1 = Date.parse(track[track.length - 1]?.at ?? "")
+  const x = (istante: string) =>
+    t1 > t0 ? ((Date.parse(istante) - t0) / (t1 - t0)) * larghezza : 0
+  return { x, t0, t1 }
+}
+
+/** Every `ogni`-th whole hour of the track, as a label at its share of the width. */
+export function oreDellAsse(track: readonly Punto[], ogni: number) {
+  const { x } = asseDellaNotte(track, 100)
+  return track
+    .filter((p) => p.at.slice(14, 16) === "00")
+    .filter((_, i) => i % ogni === 0)
+    .map((p) => ({ x: `${x(p.at).toFixed(2)}%`, l: oraDelSito(p.at).slice(0, 2) }))
+}
+
+/** An SVG path through the points; `dentro` keeps only the stretch the backend called useful. */
+export function percorso(
+  track: readonly Punto[],
+  x: (istante: string) => number,
+  y: (alt: number) => number,
+  dentro?: readonly [string, string] | null,
+): string {
+  const a = dentro ? Date.parse(dentro[0]) : -Infinity
+  const b = dentro ? Date.parse(dentro[1]) : Infinity
+  return track
+    .filter((p) => Date.parse(p.at) >= a && Date.parse(p.at) <= b)
+    .map((p, i) => `${i ? "L" : "M"}${x(p.at).toFixed(1)} ${y(p.altitude_deg).toFixed(1)}`)
+    .join("")
+}
+
+/** The best period as the tavola names it (CieloNotte 1033-1035), from the backend's run. */
+export function periodo(o: PlannerObject, oreMese: number): string {
+  if (o.best_from === null || o.best_to === null)
+    return o.months.some((m) => m.good)
+      ? t("planner.year.all")
+      : t("planner.year.none", { ore: numero(oreMese) })
+  if (o.best_from === o.best_to) return t("planner.year.one", { mese: nomeDelMese(o.best_from) })
+  return t("planner.year.span", { da: nomeDelMese(o.best_from), a: nomeDelMese(o.best_to) })
+}
+
+/** The Criteri the user chose; null fields are the Impostazioni's (planner.md, "Trova"). */
+export type Criteri = {
+  alt: number | null
+  dur: number | null
+  luna: NonNullable<ListQuery["moon"]>
+  dir: Direction[]
+  tipi: NonNullable<ListQuery["kind"]>
+  cats: NonNullable<ListQuery["catalogue"]>
+  arch: NonNullable<ListQuery["archive"]>
+  altri: Record<CampoAltro, string>
+  cost: string
+  ord: NonNullable<ListQuery["order"]>
+}
+
+export const CAMPI_ALTRI = [
+  "magnitude_max",
+  "surface_max",
+  "size_min",
+  "size_max",
+  "dec_min",
+  "dec_max",
+  "ra_min",
+  "ra_max",
+] as const
+export type CampoAltro = (typeof CAMPI_ALTRI)[number]
+
+export const CRITERI_DI_PARTENZA: Criteri = {
+  alt: null,
+  dur: null,
+  luna: "broad",
+  dir: [],
+  tipi: [],
+  cats: [],
+  arch: "all",
+  altri: Object.fromEntries(CAMPI_ALTRI.map((k) => [k, ""])) as Record<CampoAltro, string>,
+  cost: "",
+  ord: "hours",
+}
+
+/** A number the user wrote, comma or point; blank or unreadable: not a criterion. */
+function letto(scritto: string): number | null {
+  const s = scritto.trim().replace(",", ".").replace("\u2212", "-")
+  if (s === "") return null
+  const n = Number(s)
+  return Number.isFinite(n) ? n : null
+}
+
+/** The query of a list from the Criteri: what the user chose, nothing derived. */
+export function domanda(
+  c: Criteri,
+  quale: NonNullable<ListQuery["which"]>,
+  limite: number,
+): ListQuery {
+  const altri = Object.fromEntries(CAMPI_ALTRI.map((k) => [k, letto(c.altri[k])]))
+  return {
+    which: quale,
+    order: c.ord,
+    limit: limite,
+    altitude_deg: c.alt,
+    duration_min: c.dur,
+    moon: c.luna,
+    direction: c.dir,
+    kind: c.tipi,
+    catalogue: c.cats,
+    archive: c.arch,
+    constellation: c.cost || null,
+    ...altri,
+  }
+}
+
+/** How many "Altri criteri" are written (CieloCriteri "Altri criteri , n"). */
+export function altriScritti(c: Criteri): number {
+  return CAMPI_ALTRI.filter((k) => letto(c.altri[k]) !== null).length + (c.cost ? 1 : 0)
+}
+
+/** The Criteri's one line under the list (Planner v84 874), without the Moon's degrees. */
+export function riassunto(c: Criteri, alt: number, durataScritta: string): string {
+  const parti = [t("planner.criteria.summary", { alt: gradi(alt), durata: durataScritta })]
+  parti.push(
+    c.luna === "none"
+      ? t("planner.criteria.summary.moonNone")
+      : t("planner.criteria.summary.moon", {
+          banda: t(`planner.criteria.summary.band.${c.luna}` as Chiave),
+        }),
+  )
+  if (c.dir.length)
+    parti.push(
+      t("planner.criteria.summary.toward", {
+        dir: c.dir.map((d) => t(`planner.dir.${d}` as Chiave)).join(", "),
+      }),
+    )
+  if (c.tipi.length) parti.push(c.tipi.map((k) => t(`planner.kind.${k}` as Chiave)).join(", "))
+  if (c.cats.length) parti.push(c.cats.map(nomeDelCatalogo).join(", "))
+  if (c.arch !== "all")
+    parti.push(
+      t(c.arch === "never" ? "planner.criteria.summary.never" : "planner.criteria.summary.shot"),
+    )
+  const n = altriScritti(c)
+  if (n) parti.push(t("planner.criteria.summary.others", { n }))
+  return parti.join(" \u00b7 ")
+}
+
+// [T] Planner v84 886: the catalogues' own names, never translated
+const CATALOGHI: Record<string, string> = { messier: "Messier", ngc: "NGC", ic: "IC", sh2: "Sh2" }
+
+export function nomeDelCatalogo(k: string): string {
+  return CATALOGHI[k] ?? t("planner.criteria.catalogue.other")
+}

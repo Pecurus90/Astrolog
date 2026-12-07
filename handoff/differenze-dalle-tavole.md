@@ -1121,3 +1121,47 @@ Tavola `Impostazioni.dc.html` (riga di *Il sito* 51-58 e 254-261, carta 79-90 e 
 - **«Profilo d'esempio: dati simulati.»** fuori: il profilo e' quello del file.
 - **Senza altezza minima letta** (Impostazioni non ancora arrivate): niente cerchio tratteggiato
   ne' tratto spesso finche' non arriva.
+
+## Planner -- Cielo profondo, il modo Cielo senza carta (passo 44.3 C6b, tavola v84, 7/12)
+
+Tavola `Planner.dc.html` (desktop 17-120 e 252-256, telefono 267-346), `CieloCriteri`,
+`CieloLista`, `CieloNotte`. Brief a Design: `per-design.md`, «Planner › Cielo profondo senza carta».
+- **La carta del cielo.** Tavola: cupola, sfera e dentro, barra dell'ora, legenda, zoom, «Cosa
+  mostrare», crediti, striscia dei numeri, avviso «sotto l'orizzonte» con «Cercalo sulla sfera».
+  App: il fondo del cielo vuoto con sopra ricerca, Criteri, lista e scheda. Perche': la carta e'
+  il passo 45 (`carta.md`; Marco 6/12, M1).
+- **La pillola «alle {hh}».** Tavola: nelle righe di lista e ricerca, e nel sottotitolo della lista
+  «la pillola dice com'è alle {hh}». App: niente; la scheda dice il punto piu' alto della notte
+  («alto alle {hh}, verso {dir}») e la curva non ha la riga dell'ora. Perche': senza barra
+  dell'ora non c'e' un'ora a cui riferirla. Le righe della ricerca non hanno l'altezza a destra.
+- **I modi.** Tavola: Cielo profondo, Sistema solare, Eventi. App: le tre voci, le ultime due
+  spente; niente nota «il piano si apre sull'immagine di Aladin». Perche': Sistema solare ed
+  Eventi sono il 45.1, Aladin il 45.
+- **Criteri, la Luna.** Tavola: la Luna esclude l'oggetto, con la nota «Stanotte Luna al N%: oltre
+  …» e il riassunto «, oltre N°». App: la Luna per banda del contratto (ore col buio senza Luna,
+  `planner.md`, «Trova»), senza la nota e senza i gradi nel riassunto. Perche': il contratto vince
+  sulla tavola (C3b, 7/12); i gradi per banda non sono nella risposta della lista.
+- **Criteri, «Entra nel campo di {setup}».** App: non ancora; arriva col setup del piano (C6c).
+- **Scheda dell'oggetto.** Tavola: pallino colorato del tipo; «Le mie riprese · dati simulati» con
+  la barra dei filtri. App: niente pallino (l'API non dice il gruppo del tipo); le ore e i frame
+  senza la barra (la lista non da' le ore per filtro). «Archivio ↗» apre l'Archivio cercando il
+  nome. «Pianifica» apre il piano (C6c).
+- **Stanotte (CieloNotte).** Tavola: la curva della Luna e la riga dell'ora della barra. App:
+  niente (la curva della Luna non e' nella risposta di `/tonight`); il sottotitolo dice gli estremi
+  della curva; la voce «orizzonte del sito» solo quando il sito ha un orizzonte.
+- **Testi nuovi** (la tavola non li ha): «Leggo il cielo di stanotte…» (caricamento); «Il cielo di
+  stanotte è in preparazione: le ore arrivano fra poco.» e «Soglie cambiate: le ore si stanno
+  riscrivendo.» (lista in preparazione o vecchia); Sesame che non risponde; «AstroLog non risponde,
+  riprova» come in Progetti. Chiesti a Design nello stesso brief.
+- **Scheda che non arriva.** Tavola: nessuno stato. App: Avviso sotto il cielo con «Chiudi la
+  scheda»; titolo «Oggetto non trovato» (dell'Archivio) se la chiave non c'e' (link `?sel=`
+  vecchio), «AstroLog non risponde, riprova» altrimenti. Con le ore in riscrittura la scheda dice
+  «—» invece di «resta sotto l'orizzonte» e «mai», e lista e scheda si rileggono ogni 15 s.
+- **Colori dei sei tipi.** Presi da `cupola.js`: il foglio non ha token per i tipi.
+- **Caricamento.** Tavola: «Preparo il cielo: 15 544 stelle…» al centro del cielo. App: «Leggo il
+  cielo di stanotte…» al centro del cielo, non lo Scheletro: la pagina e' il cielo, come la tavola.
+- **Scheda al telefono.** Tavola (267-346): titolo, altezza, Più alto, Sopra i 30°, Pianifica.
+  App: anche la riga del catalogo e la curva della notte, come al desktop. Perche': senza la carta
+  la scheda e' l'unico posto che dice come sale l'oggetto; a Design nello stesso brief.
+- **«Soglie cambiate: le ore si stanno riscrivendo.»** compare per ogni riscrittura (anche dopo un
+  oggetto aggiunto o un sito cambiato). Parola da rivedere con Design nel brief.

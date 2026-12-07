@@ -104,10 +104,13 @@ def test_highest_and_meridian_say_where(cielo):  # noqa: F811
         alt, _, _ = many.fixed_altaz(*centro, [uno.transit], LAT, LON)
         assert abs(s.transit.altitude_deg - alt[0]) <= 0.1
         assert s.transit.azimuth_deg == 180.0  # dec under the latitude: south
+        assert s.transit.toward == "s"  # «verso sud»
     m42 = _scheda(cielo, "m-42")
     assert m42.highest is not None
     _, az, _ = many.fixed_altaz(*M42, [dt.datetime.fromisoformat(m42.highest.at)], LAT, LON)
     assert abs(m42.highest.azimuth_deg - az[0]) <= 2
+    settore = round(m42.highest.azimuth_deg / 45) % 8
+    assert m42.highest.toward == ["n", "ne", "e", "se", "s", "sw", "w", "nw"][settore]
 
 
 def test_the_moon_rule_of_each_band_is_written(conn):
@@ -144,6 +147,7 @@ def test_months_and_season_are_the_projects(cielo):  # noqa: F811
     assert [m.good for m in s.months] == good
     assert s.window_until == project_ahead.window_until(good, NOTTE.month)
     assert s.back_month == project_ahead.back_month(good, NOTTE.month)
+    assert s.best == project_ahead.best_run(good)  # «Periodo migliore»
 
 
 def test_a_season_out_of_its_months_says_when_it_comes_back(cielo):  # noqa: F811

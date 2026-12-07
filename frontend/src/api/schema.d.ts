@@ -6971,6 +6971,16 @@ export interface components {
              * @description Out of season: first month of the next one.
              */
             back_month: number | null;
+            /**
+             * Best From
+             * @description 'Periodo migliore': first month of the longest good run; null: every month or none, `months` says which.
+             */
+            best_from: number | null;
+            /**
+             * Best To
+             * @description Its last month; equal to `best_from`: one month.
+             */
+            best_to: number | null;
             /** Projects */
             projects: components["schemas"]["ProjectRow"][];
             /**
@@ -9009,6 +9019,8 @@ export interface components {
              * @description East of north; on the meridian 180 or 0.
              */
             azimuth_deg: number;
+            /** @description The azimuth's sector: 'verso sud-est'. */
+            toward: components["schemas"]["Direction"];
         };
         /**
          * Slot
