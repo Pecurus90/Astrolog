@@ -80,6 +80,10 @@ class CreateRow(BaseModel):
     binning: int | None
     done_s: float = Field(description="Every panel; stars: 0, the hours count by filter.")
     frames_left: int | None = Field(description="Frames still to shoot, every panel.")
+    done_pct: int | None = Field(
+        description="Done over the goal of every panel, as the project's; null without a goal."
+    )
+    reached: bool = Field(description="Done reached the goal: 'obiettivo raggiunto'.")
     added_by_hand: bool = Field(description="Outside the scheme: 'aggiunto a mano'.")
 
 

@@ -100,8 +100,8 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 | Framing.dec_deg | `Field(ge=-90, le=90)` | T |
 | Framing.rotation_deg | `Field(ge=0, lt=180, description="North through East, 0-180.")` | P ADR 0023 |
 | Framing.overlap_pct | `Field(default=20, ge=0, lt=100)` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
+| _Name | `Annotated[str, StringConstraints(strip_whitespace=True, min_length=...` | T |
 | GoalIn.binning | `Field(default=None, ge=1, le=4)` | T |
-| ProjectEdit.name | `max_length=120,` | T |
 
 ### api/models_selection.py
 

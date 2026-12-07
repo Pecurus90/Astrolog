@@ -1,9 +1,9 @@
 """Project shapes (planner.md, "La pagina Progetti"): numbers ready for the screen, words left to
 it. A project's name is its object unless the user writes one."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from ..levels import SamplingClass
 from ..spine.project_panels import MOSAIC_MAX
@@ -27,6 +27,12 @@ class Framing(BaseModel):
 
 Priority = Literal["high", "medium", "low"]
 Role = Literal["light", "stars"]
+# [T] 120: a guard, not a rule
+_Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+ProjectName = Annotated[
+    _Name | None,
+    Field(description="Written in Modifica or the Planner, trimmed; null: the object's name."),
+]
 
 
 class GoalIn(BaseModel):
@@ -58,6 +64,7 @@ class GoalOut(BaseModel):
 
 class ProjectCreate(BaseModel):
     catalog_slug: str = Field(min_length=1)
+    name: ProjectName = None
     rig_id: int
     framing: Framing | None = None
     goals: list[GoalIn] = Field(default_factory=list)
@@ -70,13 +77,7 @@ class ProjectCreate(BaseModel):
 class ProjectEdit(BaseModel):
     """Sent wins, even empty; not sent stays. `framing` null clears it: frames count by name."""
 
-    name: str | None = Field(
-        default=None,
-        min_length=1,
-        max_length=120,  # [T] a guard, not a rule
-        pattern=r"\S",
-        description="Null: the object's name.",
-    )
+    name: ProjectName = None
     rig_id: int | None = None
     framing: Framing | None = None
     goals: list[GoalIn] | None = None

@@ -3331,6 +3331,16 @@ export interface components {
              */
             frames_left: number | null;
             /**
+             * Done Pct
+             * @description Done over the goal of every panel, as the project's; null without a goal.
+             */
+            done_pct: number | null;
+            /**
+             * Reached
+             * @description Done reached the goal: 'obiettivo raggiunto'.
+             */
+            reached: boolean;
+            /**
              * Added By Hand
              * @description Outside the scheme: 'aggiunto a mano'.
              */
@@ -7055,6 +7065,11 @@ export interface components {
         ProjectCreate: {
             /** Catalog Slug */
             catalog_slug: string;
+            /**
+             * Name
+             * @description Written in Modifica or the Planner, trimmed; null: the object's name.
+             */
+            name?: string | null;
             /** Rig Id */
             rig_id: number;
             framing?: components["schemas"]["Framing"] | null;
@@ -7210,7 +7225,7 @@ export interface components {
         ProjectEdit: {
             /**
              * Name
-             * @description Null: the object's name.
+             * @description Written in Modifica or the Planner, trimmed; null: the object's name.
              */
             name?: string | null;
             /** Rig Id */

@@ -96,6 +96,13 @@ def test_the_user_names_a_project_and_can_take_the_name_back(banco):
     assert client.patch(f"{URL}/{p['id']}", json={"name": "  "}).status_code == 422
 
 
+def test_the_planner_saves_the_name_with_the_new_project(banco):
+    """«Nome del progetto» sta in cima al piano (tavola v84, DECISIONI v83 a): si salva subito."""
+    client, rig = banco
+    assert _crea(client, rig, name=" M 31 · Askar ").json()["name"] == "M 31 · Askar"
+    assert _crea(client, rig, name="  ").status_code == 422
+
+
 def test_a_mosaic_card_has_one_row_per_panel(banco):
     """Pannelli 1..n con fatte e obiettivo; l'obiettivo del campo intero diviso fra i pannelli
     (tavola Progetti); i frame che non cadono in un pannello contati a parte."""

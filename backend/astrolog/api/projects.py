@@ -168,7 +168,8 @@ def create_project(
             _write_goals(conn, project_id, body.goals)
             _write_goals(conn, project_id, body.stars, "stars")
             conn.execute(
-                "UPDATE projects SET priority = ? WHERE id = ?", (body.priority, project_id)
+                "UPDATE projects SET priority = ?, name = ? WHERE id = ?",
+                (body.priority, body.name, project_id),
             )
             _follow(conn)
     except sqlite3.IntegrityError as err:
@@ -180,7 +181,7 @@ def create_project(
 def _edit(conn: sqlite3.Connection, project_id: int, body: ProjectEdit, sent: set[str]) -> None:
     """Inside the transaction. Raising the goal reopens a finished project (planner.md)."""
     if "name" in sent:
-        name = body.name.strip() if body.name else None
+        name = body.name
         conn.execute("UPDATE projects SET name = ? WHERE id = ?", (name, project_id))
     if "rig_id" in sent and body.rig_id is not None:
         conn.execute(

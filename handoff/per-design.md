@@ -37,6 +37,16 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   ognuna gain, offset, binning di partenza; la chiave per il plugin, da copiare. Filtro
   dell'autofocus e offset di fuoco restano in N.I.N.A. Al telefono le righe non scorrono di lato.
 
+- Planner › Cielo profondo senza carta, passo 44.3 C6, 7/12: la Carta del cielo (cupola, sfera,
+  dentro, barra dell'ora, legenda, zoom, «Cosa mostrare», crediti) arriva al passo 45. Fino ad
+  allora nel modo Cielo l'app tiene ricerca, Criteri, lista e scheda dell'oggetto sopra un fondo
+  senza cielo, e le righe dicono il punto piu' alto della notte invece della pillola «alle {hh}».
+  Disegnare lo stato «senza carta» anche per il modo Cielo (desktop e telefono). Nella tavola v84
+  anche: (a) «Confronta col campo di, tratteggiato» (Planner 198) sembra una frase mutila; (b)
+  `basso.testo` (1067) e' definito ma nessun nodo lo mostra; (c) mancano le parole per: lista in
+  preparazione o vecchia, ricerca online senza rete (Sesame `offline`), setup senza campo (camera
+  o focale mancanti), seeing senza previsione, oggetto non trovato.
+
 ## Date, da controllare alla consegna
 
 - [fatta v84] Impostazioni › Planner, passo 44 C3c, 6/12: (a) la nota di «Luna per oggetto» dice

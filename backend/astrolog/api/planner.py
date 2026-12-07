@@ -21,6 +21,7 @@ from ..spine import (
     planner_search,
     planner_setups,
     project_panels,
+    project_read,
     rigs,
 )
 from ..spine import planner_create as pc
@@ -344,8 +345,13 @@ def _ask(body: CreateIn, panels: int) -> pc.Ask:
     return pc.Ask(body.scheme, rows(body.filters), body.stars, rows(body.star_filters), panels)
 
 
-def _create_row(r: pc.Row) -> CreateRow:
-    return CreateRow.model_validate({**asdict(r), "filter_name": r.filter_name or None})
+def _create_row(r: pc.Row, panels: int) -> CreateRow:
+    goal = None if r.goal_s is None else r.goal_s * panels
+    return CreateRow.model_validate({
+        **asdict(r), "filter_name": r.filter_name or None,
+        "done_pct": project_read.done_pct(r.done_s, goal),
+        "reached": goal is not None and r.done_s >= goal,
+    })  # fmt: skip
 
 
 @router.post("/planner/object/{key}/create", response_model=PlannerCreate)
@@ -386,8 +392,8 @@ def planner_object_create(
     name = card.entry.name if not others or title is None else f"{card.entry.name}{dot}{title}"
     return PlannerCreate(
         schemes=[SchemeOut(scheme=s, offered=o) for s, o in p.schemes], scheme=p.scheme,
-        filters=[_create_row(r) for r in p.rows], stars=p.stars,
-        star_filters=[_create_row(r) for r in p.star_rows],
+        filters=[_create_row(r, panels) for r in p.rows], stars=p.stars,
+        star_filters=[_create_row(r, panels) for r in p.star_rows],
         addable=[CreateFilter(**asdict(f)) for f in p.addable],
         others=[CreateFilter(**asdict(f)) for f in p.others], panels=panels,
         total_s=p.total_s, done_s=p.done_s, left_s=p.left_s, nights=p.nights,
