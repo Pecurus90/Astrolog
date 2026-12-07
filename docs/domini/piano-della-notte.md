@@ -165,12 +165,16 @@ Da tramonto ad alba (Giorno: da alba a tramonto), orizzontale sul desktop.
 Elenco unico, «Aggiungi oggetto» per nome, ognuno col suo segno:
 - **Esopianeta** («WASP-12 b»): ora fissa; blocco da 1 h prima dell'ingresso a 1 h dopo l'uscita,
   base almeno 30 min (D. Conti, *A Guide to TTV Target Observing*, BAA 2022; Swarthmore Transit
-  Finder): «transito 22:41-01:12 · base 1 h prima e dopo». Fonte NASA Exoplanet Archive.
+  Finder): «transito 22:41-01:12 · base 1 h prima e dopo». Fonti NASA Exoplanet Archive ed
+  ExoClock, effemeridi rifinite dai dilettanti (Marco, 7/12/2026). Transito o minimo a cavallo
+  del meridiano: resta, con conflitto e ora del meridiano; decide l'utente (Marco, 7/12/2026).
 - **Variabile** («Algol»): binaria a eclisse col minimo a ora fissa («minimo 23:58»), le altre
   blocchi brevi e flessibili. Da VizieR (B/vsx, J/AcA/54/207 Kreiner), non dall'API VSX non
   ufficiale.
 - **NEO** («2026 TX»): flessibile, «posizione dal Minor Planet Center, serve la rete». NEOCP solo
-  per uso personale, scaricato per l'utente, mai ripubblicato.
+  per uso personale, scaricato per l'utente, mai ripubblicato. Posa, durata e centro del blocco
+  li calcola AstroLog; strisciata ammessa (px) e quota del sensore stanno nel setup, non nel
+  plugin (Marco, 7/12/2026).
 - **Campagna AAVSO**: Target Tool API con la chiave dell'utente; stella, filtro, cadenza («ogni 2
   min per 4 h» o «istantanea»), priorita', «ultima: 3 giorni fa», «Alert ↗».
 - **Supernova**: Transient Name Server con la chiave bot dell'utente, piu' brillanti di mag 17 (la
@@ -178,7 +182,8 @@ Elenco unico, «Aggiungi oggetto» per nome, ognuno col suo segno:
 - Senza chiave: «Serve la chiave {AAVSO / TNS} in Impostazioni.». Vuoto: «Nessun oggetto di
   ricerca stanotte. Aggiungine uno per nome.».
 - Fuori: occultazioni asteroidali (tempo GPS, nessuna API pubblica), scoperta e segnalazione,
-  fotometria (AstroImageJ, software AAVSO), allarmi in tempo reale. I frame di ricerca si tengono
+  fotometria (AstroImageJ, software AAVSO), rapporti ADES e AAVSO (né AstroLog né il plugin:
+  Marco, 7/12/2026), allarmi in tempo reale. I frame di ricerca si tengono
   fuori dalle cartelle: dentro li paga il solver e finiscono in Da confermare.
 
 ### Conflitti in rosso
