@@ -209,7 +209,15 @@ corregge all'ultimo minuto (righe, fasce, fine del blocco, un filtro solo): ogni
 versione nuova con l'origine, vince l'ultima, 409 sulla versione vecchia; a notte avviata cio'
 che N.I.N.A. esegue non si sostituisce. La pagina mostra «letto da N.I.N.A. alle {ora}». I frame
 annunciati si abbinano alla scansione per camera, inizio UTC, durata e filtro. Autofocus e offset
-di fuoco restano in N.I.N.A. Contratto v1 e ADR da scrivere dopo il passo 44.3 C4b.
+di fuoco restano in N.I.N.A. Contratto v1 e ADR da scrivere dopo il passo 44.3 C4b. Gia' fissato
+(7/12/2026): il piano porta tutto risolto per la notte (passi dell'automazione accesi, filtri che
+vogliono i flat stanotte); transiti e minimi: posa di AstroLog, il plugin la corregge con 2-5 frame
+di prova sul picco ADU (metodo ExoPlanets), poi fissa, e rimanda quella usata; comete: punti
+(UTC, RA, Dec) ogni 10 min sul blocco, il plugin interpola; cadenza AAVSO: `cadence_s` e fine,
+un giro di filtri a ogni tacca, una tacca persa non si recupera; flip in un evento tenuto: il
+primo momento fuori da ingresso-uscita che i limiti del flip di N.I.N.A. ammettono; eventi del
+modo Eventi: buco nel piano, li riprende SharpCap (ADR 0029); cartella dei frame di ricerca: <!-- software-ok -->
+opzione del plugin (il percorso vive sulla macchina di N.I.N.A.).
 
 ### La Luna
 
