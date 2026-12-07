@@ -56,4 +56,5 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
   progetti) o Ricerca (NEO, variabili, esopianeti, AAVSO, supernove); legge da AstroLog target,
   serata, filtri, posa, gain, offset, binning ed effemeridi, non calcola; costruisce la sequenza
   con la sicurezza bloccata, la avvia, riferisce ogni posa. Idee da NEOCP Helper (R. Barbera) e
-  Orbitals (G. Hilios), MPL-2.0. Quando Marco porta il codice: cosa manca all'output di AstroLog.
+  Orbitals (G. Hilios), MPL-2.0. Quando Marco porta il codice: cosa manca all'output di AstroLog,
+  e se una pagina Impostazioni › N.I.N.A. raccoglie i valori (Marco 7/12; intanto nella camera).
