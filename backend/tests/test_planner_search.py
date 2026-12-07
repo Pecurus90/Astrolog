@@ -73,6 +73,7 @@ def test_a_designation_start_lists_the_shorter_first(catalogo):
         Match.DESIGNATION_START,
         Match.DESIGNATION_START,
     ]
+    assert [r.name for r in found.rows] == ["M 3", "M 31", "M 33"]
 
 
 def test_a_common_name_exact_start_word_and_inside(catalogo):
@@ -115,7 +116,7 @@ def test_like_wildcards_are_letters(catalogo):
 
 
 def test_an_empty_query_finds_nothing(catalogo):
-    assert planner_search.find(catalogo, "   ", limit=7).total == 0
+    assert planner_search.find(catalogo, "   ", limit=7) == planner_search.Found(0, [])
 
 
 def test_an_added_object_is_found_by_name_and_key(catalogo):
@@ -161,3 +162,74 @@ def test_loose_folds_case_accents_and_spaces():
 )
 def test_within_one_edit(a, b, near):
     assert within_one_edit(a, b) is near
+
+
+def _hit(name, *, match=Match.NAME, primary=None, common=None, magnitude=None):
+    return planner_search.NameHit(
+        key=name, name=name, primary=primary, common_name=common, type_code=None,
+        constellation=None, ra_deg=0.0, dec_deg=0.0, match=match, in_archive=False,
+        magnitude=magnitude,
+    )  # fmt: skip
+
+
+def _ordered(*hits):
+    return [h.name for h in sorted(hits, key=planner_search._order)]
+
+
+def test_a_known_object_comes_before_a_brighter_one():
+    """Noto: un nome comune o Messier (tavola cupola.js:74); poi il piu' luminoso."""
+    messier = _hit("M 3", primary="M 3", magnitude=6.2)
+    comune = _hit("Sh2 1", primary="Sh2 1", common="Pelican", magnitude=9.0)
+    ignoto = _hit("NGC 5", primary="NGC 5", magnitude=1.0)
+    assert _ordered(ignoto, messier) == ["M 3", "NGC 5"]
+    assert _ordered(ignoto, comune) == ["Sh2 1", "NGC 5"]
+    assert _ordered(_hit("IC 9", primary="IC 9"), ignoto) == ["NGC 5", "IC 9"]
+
+
+def test_only_a_designation_start_puts_the_shorter_first():
+    def coppia(match):
+        lungo = _hit("NGC 12345", match=match, primary="NGC 2", magnitude=1.0)
+        return _ordered(lungo, _hit("NGC 1", match=match, primary="NGC 1", magnitude=9.0))
+
+    assert coppia(Match.DESIGNATION_START) == ["NGC 1", "NGC 12345"]
+    assert coppia(Match.NAME) == ["NGC 12345", "NGC 1"]
+
+
+def test_without_magnitude_last_then_by_number():
+    senza = _hit("NGC 20", primary="NGC 20")
+    assert _ordered(senza, _hit("NGC 30", primary="NGC 30", magnitude=12.0)) == ["NGC 30", "NGC 20"]
+    assert _ordered(_hit("NGC 300", primary="NGC 300"), _hit("NGC 40", primary="NGC 40")) == [
+        "NGC 40", "NGC 300",
+    ]  # fmt: skip
+
+
+def test_a_name_splits_into_code_number_and_rest():
+    assert planner_search._number("NGC 7000") == ("NGC", 7000, "7000")
+    assert planner_search._number("WR 145a") == ("WR", 145, "145a")
+    assert planner_search._number("Abell 2151 A") == ("Abell", 2151, "2151 A")
+    assert planner_search._number("Melotte") == ("Melotte", 0, "")
+    assert planner_search._number("Ced B") == ("Ced", 0, "B")
+
+
+def test_a_raw_key_is_code_and_the_rest():
+    assert planner_search._raw_key("wr 145a") == "WR|145A"
+    assert planner_search._raw_key("vdb 14 a") == "VDB|14 A"
+    assert planner_search._raw_key("barnard") is None
+
+
+def test_a_hyphen_splits_words_for_starts_and_misspellings():
+    assert planner_search._by_text("north-america nebula", "america") == Match.WORD_START
+    assert planner_search._misspelt("north-america nebula", "amerika")
+    assert planner_search._misspelt("veil nebula", "vail")  # quattro lettere bastano
+    assert not planner_search._misspelt("ic 1", "ic 2x")
+
+
+def test_every_name_read_as_text(catalogo):
+    catalogo.execute(
+        "INSERT INTO added_objects VALUES ('ugc|12158', 'UGC 12158', 'Z 452-45', 340.3, 20.0,"
+        " 'GALAXY', 'simbad', '2026-12-06T10:00:00Z')"
+    )
+    nomi = planner_search._names(catalogo)
+    assert ("m-31", "M 31", "andromeda galaxy") in nomi
+    assert ("added:ugc|12158", "UGC 12158", "ugc 12158") in nomi
+    assert ("added:ugc|12158", "UGC 12158", "z 452-45") in nomi

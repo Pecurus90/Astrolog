@@ -32,6 +32,17 @@ class Match(StrEnum):
 
 
 _RANK = {m: i for i, m in enumerate(Match)}
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_BY_KEY = (
+    "SELECT slug, catalog, designation FROM catalog_names WHERE key IN"
+    " (SELECT value FROM json_each(?))"
+)
+_ADDED_BY_KEY = "SELECT key, name FROM added_objects WHERE key = ?"
+_BY_KEY_START = (
+    "SELECT slug, catalog, designation FROM catalog_names WHERE key LIKE ? ESCAPE '\\' AND key <> ?"
+)
+_COMMON = "SELECT slug, name, common_name FROM catalog_entries WHERE common_name IS NOT NULL"
+_ADDED_NAMES = "SELECT key, name, oname FROM added_objects"
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,23 +76,13 @@ def _designations(conn: sqlite3.Connection, q: str) -> dict[str, tuple[Match, st
     """Catalogue designations, and an added object by its key (`online_names.key_of`)."""
     keys = [k for k in (designation.key(q), _raw_key(q)) if k]
     out: dict[str, tuple[Match, str]] = {}
-    for row in conn.execute(
-        "SELECT slug, catalog, designation FROM catalog_names WHERE key IN"
-        " (SELECT value FROM json_each(?))",
-        (json.dumps(keys),),
-    ):
+    for row in conn.execute(_BY_KEY, (json.dumps(keys),)):
         out.setdefault(row[0], (Match.DESIGNATION, f"{row[1]} {row[2]}"))
-    for key, name in conn.execute(
-        "SELECT key, name FROM added_objects WHERE key = ?", (key_of(q),)
-    ):
+    for key, name in conn.execute(_ADDED_BY_KEY, (key_of(q),)):
         out[added_slug(key)] = (Match.DESIGNATION, name)
     parsed = designation.key(q)
     if parsed:
-        for row in conn.execute(
-            "SELECT slug, catalog, designation FROM catalog_names"
-            " WHERE key LIKE ? ESCAPE '\\' AND key <> ?",
-            (like_escaped(parsed) + "%", parsed),
-        ):
+        for row in conn.execute(_BY_KEY_START, (like_escaped(parsed) + "%", parsed)):
             out.setdefault(row[0], (Match.DESIGNATION_START, f"{row[1]} {row[2]}"))
     return out
 
@@ -103,11 +104,9 @@ def _misspelt(text: str, q: str) -> bool:
 
 def _names(conn: sqlite3.Connection) -> list[tuple[str, str, str]]:
     """Every name to read as text: (key, name shown, loose text)."""
-    rows = conn.execute(
-        "SELECT slug, name, common_name FROM catalog_entries WHERE common_name IS NOT NULL"
-    ).fetchall()
+    rows = conn.execute(_COMMON).fetchall()
     out = [(r[0], r[1], loose(r[2])) for r in rows]
-    for key, name, oname in conn.execute("SELECT key, name, oname FROM added_objects"):
+    for key, name, oname in conn.execute(_ADDED_NAMES):
         out += [(added_slug(key), name, loose(name)), (added_slug(key), name, loose(oname))]
     return out
 

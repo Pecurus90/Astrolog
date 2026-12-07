@@ -272,6 +272,58 @@ def test_the_card_lists_the_nights_of_the_project(banco, db_path_col_catalogo):
     assert p["months"] == []  # nessun sito di casa
 
 
+def test_the_card_read_directly_carries_its_nights_filters_and_offers(banco, db_path_col_catalogo):
+    """Letta qui, non dalla rotta: la scheda giusta fra due, la notte col suo tipo di ripresa
+    e i nomi dei filtri di Attrezzatura."""
+    from astrolog.db import config
+    from astrolog.spine import nights, project_read
+
+    client, rig = banco
+    c = connect(db_path_col_catalogo)
+    sito = c.execute(
+        "INSERT INTO sites(name, latitude, longitude, timezone, is_default, created_at)"
+        " VALUES ('Casa', 45, 11, 'Europe/Rome', 0, ?)",
+        (now_iso(),),
+    ).lastrowid
+    notte = c.execute(
+        "INSERT INTO nights (site_id, night_date, created_at) VALUES (?, '2026-10-12', ?)",
+        (sito, now_iso()),
+    ).lastrowid
+    c.execute(
+        "INSERT INTO night_moons (night_id, version, night_date, latitude, longitude, timezone,"
+        " floor_deg, phase_key, illumination_pct, dark_s, moonless_dark_s)"
+        " VALUES (?, 1, '2026-10-12', 45, 11, 'Europe/Rome', 0, 'new', 2, 30000, 30000)",
+        (notte,),
+    )
+    c.execute("UPDATE frames SET night_id = ?", (notte,))
+    c.commit()
+    primo = _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 3600}]).json()["id"]
+    secondo = client.post(URL, json={"catalog_slug": "m-33", "rig_id": rig}).json()["id"]
+
+    letta = project_read.detail(c, primo)
+    assert letta is not None
+    assert (letta["id"], letta["catalog_slug"]) == (primo, "m-31")
+    assert project_read.detail(c, secondo)["catalog_slug"] == "m-33"  # pyright: ignore[reportOptionalSubscript]
+    assert project_read.detail(c, secondo + 1) is None
+    assert notte is not None
+    luna = c.execute(
+        "SELECT ? AS id, 2 AS illumination_pct, 30000 AS dark_s, 30000 AS moonless_dark_s",
+        (notte,),
+    ).fetchall()
+    attesa = nights.shooting_of(luna, config.moon_rule(config.read(c)))[notte]["kind"]
+    assert attesa is not None
+    assert letta["nights"] == [
+        {"night_id": notte, "night_date": "2026-10-12", "site": "Casa", "integration_s": 900,
+         "frames": 3, "shooting": attesa}
+    ]  # fmt: skip
+    assert [(f["filter_key"], f["filter_name"], f["passband"]) for f in letta["filters"]] == [
+        ("ha", "Ha", "HA")
+    ]
+    assert [r["id"] for r in project_read.rows(c)] == [primo, secondo]
+    assert project_read.offers_state(c) == {"asked": 0, "later": False}
+    c.close()
+
+
 def test_the_project_goes_into_the_backup(banco):
     """Un gesto dell'utente: la scrittura del file delle risposte lo segue (ADR 0017)."""
     from astrolog.api.backup import is_user_write

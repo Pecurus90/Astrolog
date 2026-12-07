@@ -37,6 +37,23 @@ SELECT slug AS key, ra_deg, dec_deg FROM catalog_entries
 UNION ALL SELECT :added || key, ra_deg, dec_deg FROM added_objects
 ORDER BY key
 """
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+_VERSION = "SELECT version FROM catalog_version"
+_ADDED = "SELECT COUNT(*), MAX(added_at) FROM added_objects"
+_READ = (
+    "SELECT basis, night, keys_json, grid_json, dtype, shape_json, data FROM catalog_sky"
+    " WHERE part = ?"
+)
+_WRITE = (
+    "INSERT OR REPLACE INTO catalog_sky"
+    " (part, basis, night, keys_json, grid_json, dtype, shape_json, data)"
+    " VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+)
+_BASIS = "SELECT basis FROM catalog_sky WHERE part = ?"
+_DROP_PART = "DELETE FROM catalog_sky WHERE part = ?"
+_DROP_SKY = "DELETE FROM catalog_sky"
+_DROP_TONIGHT = "DELETE FROM catalog_tonight"
+_TONIGHT = "INSERT INTO catalog_tonight VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,8 +89,8 @@ def altitudes_of(prefs: config.Preferences) -> list[int]:
 
 
 def _catalogue(conn: sqlite3.Connection) -> list[object]:
-    version = conn.execute("SELECT version FROM catalog_version").fetchone()
-    added = conn.execute("SELECT COUNT(*), MAX(added_at) FROM added_objects").fetchone()
+    version = conn.execute(_VERSION).fetchone()
+    added = conn.execute(_ADDED).fetchone()
     return [version[0] if version else None, *added]
 
 
@@ -210,11 +227,7 @@ def _pack(data: np.ndarray) -> bytes:
 
 
 def read_part(conn: sqlite3.Connection, part: str) -> Part | None:
-    row = conn.execute(
-        "SELECT basis, night, keys_json, grid_json, dtype, shape_json, data FROM catalog_sky"
-        " WHERE part = ?",
-        (part,),
-    ).fetchone()
+    row = conn.execute(_READ, (part,)).fetchone()
     if row is None:
         return None
     data = np.frombuffer(zlib.decompress(row[6]), dtype=row[4]).reshape(json.loads(row[5]))
@@ -223,9 +236,7 @@ def read_part(conn: sqlite3.Connection, part: str) -> Part | None:
 
 def _write_part(conn: sqlite3.Connection, part: str, value: Part) -> None:
     conn.execute(
-        "INSERT OR REPLACE INTO catalog_sky"
-        " (part, basis, night, keys_json, grid_json, dtype, shape_json, data)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        _WRITE,
         (
             part, value.basis, value.night, json.dumps(value.keys), json.dumps(value.grid),
             value.data.dtype.str, json.dumps(list(value.data.shape)), _pack(value.data),
@@ -234,7 +245,7 @@ def _write_part(conn: sqlite3.Connection, part: str, value: Part) -> None:
 
 
 def _basis_of(conn: sqlite3.Connection, part: str) -> str | None:
-    row = conn.execute("SELECT basis FROM catalog_sky WHERE part = ?", (part,)).fetchone()
+    row = conn.execute(_BASIS, (part,)).fetchone()
     return row[0] if row else None
 
 
@@ -251,7 +262,7 @@ def _tonight(conn: sqlite3.Connection, site: Site, night: str, p: config.Prefere
     tracks = {"track": n.sky.alt, "track_az": n.sky.az, "floor": n.floor}
     for part, values in tracks.items():
         if values is None:  # no horizon drawn: none under the track
-            conn.execute("DELETE FROM catalog_sky WHERE part = ?", (part,))
+            conn.execute(_DROP_PART, (part,))
             continue
         tenths = np.round(values[::TRACK_EVERY] * 10).astype(np.int16)
         _write_part(conn, part, Part(basis, night, objs.keys, {"instants": times}, tenths))
@@ -310,8 +321,8 @@ def _write_points(
             round(float(n.apart[k])),
             *(int(bool(band[k])) for band in near),
         ))  # fmt: skip
-    conn.execute("DELETE FROM catalog_tonight")
-    conn.executemany("INSERT INTO catalog_tonight VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
+    conn.execute(_DROP_TONIGHT)
+    conn.executemany(_TONIGHT, rows)
 
 
 def _year(conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences) -> bool:
@@ -346,8 +357,8 @@ def follow(conn: sqlite3.Connection, night: dt.date) -> bool:
     sky is known and none is kept."""
     site = home_site(conn)
     if site is None or not site.timezone:
-        gone = conn.execute("DELETE FROM catalog_sky").rowcount
-        gone += conn.execute("DELETE FROM catalog_tonight").rowcount
+        gone = conn.execute(_DROP_SKY).rowcount
+        gone += conn.execute(_DROP_TONIGHT).rowcount
         return gone > 0
     prefs = config.read(conn)
     wrote = _tonight(conn, site, night.isoformat(), prefs)

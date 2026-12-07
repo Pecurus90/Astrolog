@@ -41,25 +41,39 @@ LEFT JOIN night_moons m ON m.night_id = n.id
 WHERE pf.project_id = ? AND f.copy_of IS NULL AND f.set_aside IS NULL
 GROUP BY n.id ORDER BY n.night_date DESC, n.id DESC
 """
+# module level: mutmut upper-cases SQL in functions, and SQLite ignores case; rows are read
+# as dicts for the same reason, `sqlite3.Row` ignores a key's case too
+_FILTERS = "SELECT name, passband FROM filters"
+_HOURS = "SELECT * FROM project_hours WHERE {}"
+_GOALS = "SELECT * FROM project_goals WHERE {}"
+_ONE = "project_id = ?"
+_ALL = "1"
+_BY_ID = " WHERE p.id = :id"
+_IN_ORDER = " ORDER BY p.id"
+_SEASONS = "SELECT month, visible_s, good FROM project_seasons WHERE project_id = ? ORDER BY month"
+_MEASURED = f"SELECT {', '.join(_MEASURES)} FROM project_measures WHERE project_id = ?"  # noqa: S608
+_OFFER_HOURS = "SELECT * FROM project_offer_hours"
+_WAITING = f"SELECT COUNT(*) FROM ({UNANSWERED})"  # noqa: S608 - constant fragments
 
 
 def _filters(conn: sqlite3.Connection) -> dict[str, tuple[str, str]]:
     """filter key -> (Gear's name, passband)."""
-    return {
-        answer_key("filter", r[0]): (r[0], r[1])
-        for r in conn.execute("SELECT name, passband FROM filters")
-    }
+    return {answer_key("filter", r[0]): (r[0], r[1]) for r in conn.execute(_FILTERS)}
+
+
+def _dicts(cursor: sqlite3.Cursor) -> list[dict[str, Any]]:
+    return [dict(r) for r in cursor]
 
 
 def _hours(conn: sqlite3.Connection, where: str, args: tuple[Any, ...]) -> dict[int, list[dict]]:
     """Done and goals per (panel, filter), one list per project: a goal without frames shows."""
     rows: dict[int, dict[tuple[int, str], dict]] = defaultdict(dict)
-    for r in conn.execute(f"SELECT * FROM project_hours WHERE {where}", args):  # noqa: S608
+    for r in _dicts(conn.execute(_HOURS.format(where), args)):
         rows[r["project_id"]][(r["panel"], r["filter_key"])] = {
             "panel": r["panel"], "filter_key": r["filter_key"], "done_s": r["integration_s"],
             "frames": r["frames"], "goal_s": None, "exposure_s": None,
         }  # fmt: skip
-    for r in conn.execute(f"SELECT * FROM project_goals WHERE {where}", args):  # noqa: S608
+    for r in _dicts(conn.execute(_GOALS.format(where), args)):
         slot = rows[r["project_id"]].setdefault(
             (r["panel"], r["filter_key"]),
             {"panel": r["panel"], "filter_key": r["filter_key"], "done_s": 0.0, "frames": 0},
@@ -88,13 +102,13 @@ def goal_of(slots: list[dict], panels: int) -> float | None:
     return sum(s["goal_s"] for s in rows) if rows else None
 
 
-def _framing(r: sqlite3.Row) -> dict | None:
+def _framing(r: dict[str, Any]) -> dict | None:
     if r["ra_deg"] is None:
         return None
     return {k: r[k] for k in FRAMING_COLUMNS}
 
 
-def _panels_of(r: sqlite3.Row) -> int:
+def _panels_of(r: dict[str, Any]) -> int:
     return r["cols"] * r["rows"] if r["ra_deg"] is not None else 1
 
 
@@ -143,7 +157,7 @@ def panels(slots: list[dict], count: int) -> list[dict]:
     return out
 
 
-def _stalled(r: sqlite3.Row) -> dict:
+def _stalled(r: dict[str, Any]) -> dict:
     return {
         "since": r["stalled_since"], "first_month": r["stalled_first"],
         "last_month": r["stalled_last"], "for_months": r["stalled_for_months"],
@@ -151,7 +165,7 @@ def _stalled(r: sqlite3.Row) -> dict:
 
 
 def _row(
-    r: sqlite3.Row, slots: list[dict], rig: tuple[int | None, str | None], last: str | None
+    r: dict[str, Any], slots: list[dict], rig: tuple[int | None, str | None], last: str | None
 ) -> dict:
     done = sum(s["done_s"] for s in slots)
     count = _panels_of(r)
@@ -176,7 +190,7 @@ def _row(
     }  # fmt: skip
 
 
-def _tonight(r: sqlite3.Row) -> dict | None:
+def _tonight(r: dict[str, Any]) -> dict | None:
     if r["t_state"] is None:
         return None
     return {"night_date": r["t_night"], **{k: r[f"t_{k}"] for k in _TONIGHT}}
@@ -188,14 +202,14 @@ def _rigs(conn: sqlite3.Connection) -> dict[str, tuple[int, str | None]]:
 
 
 def rows(conn: sqlite3.Connection, project_id: int | None = None) -> list[dict]:
-    where, args = ("project_id = ?", (project_id,)) if project_id is not None else ("1", ())
+    where, args = (_ONE, (project_id,)) if project_id is not None else (_ALL, ())
     hours = _hours(conn, where, args)
     by_key = _rigs(conn)
     last = dict(conn.execute(LAST_NIGHTS).fetchall())
-    sql = _PROJECTS + (" WHERE p.id = :id" if project_id is not None else "") + " ORDER BY p.id"
+    sql = _PROJECTS + (_BY_ID if project_id is not None else "") + _IN_ORDER
     return [
         _row(r, hours.get(r["id"], []), by_key.get(r["rig_key"], (None, None)), last.get(r["id"]))
-        for r in conn.execute(sql, {"added": ADDED_SLUG, "id": project_id})
+        for r in _dicts(conn.execute(sql, {"added": ADDED_SLUG, "id": project_id}))
     ]
 
 
@@ -204,22 +218,15 @@ def detail(conn: sqlite3.Connection, project_id: int) -> dict | None:
     if not found:
         return None
     out = found[0]
-    out["filters"] = _hours(conn, "project_id = ?", (project_id,)).get(project_id, [])
+    out["filters"] = _hours(conn, _ONE, (project_id,)).get(project_id, [])
     unplaced = sum(s["frames"] for s in out["filters"] if s["panel"] == 0)
     out["unplaced_frames"] = unplaced if out["panel_count"] > 1 else 0
     out["nights"] = _nights(conn, project_id)
     out["months"] = [
         {"month": r[0], "visible_s": r[1], "good": bool(r[2])}
-        for r in conn.execute(
-            "SELECT month, visible_s, good FROM project_seasons WHERE project_id = ?"
-            " ORDER BY month",
-            (project_id,),
-        )
+        for r in conn.execute(_SEASONS, (project_id,))
     ]
-    m = conn.execute(
-        f"SELECT {', '.join(_MEASURES)} FROM project_measures WHERE project_id = ?",  # noqa: S608
-        (project_id,),
-    ).fetchone()
+    m = conn.execute(_MEASURED, (project_id,)).fetchone()
     out["measures"] = None if m is None else dict(zip(_MEASURES, m, strict=True))
     return out
 
@@ -227,8 +234,9 @@ def detail(conn: sqlite3.Connection, project_id: int) -> dict | None:
 def _nights(conn: sqlite3.Connection, project_id: int) -> list[dict]:
     """The night's kind of shooting, by the Nights page's own rule (`nights.shooting_of`)."""
     rule = config.moon_rule(config.read(conn))
-    found = conn.execute(_NIGHTS, (project_id,)).fetchall()
-    kinds = shooting_of(found, rule)
+    read = conn.execute(_NIGHTS, (project_id,)).fetchall()
+    found = [dict(r) for r in read]
+    kinds = shooting_of(read, rule)
     return [
         {
             "night_id": r["id"],
@@ -254,7 +262,7 @@ ORDER BY p.last_night IS NULL, p.last_night DESC, object_name
 def _offer_hours(conn: sqlite3.Connection) -> dict[tuple[str, str], list[dict]]:
     names = _filters(conn)
     hours: dict[tuple[str, str], list[dict]] = defaultdict(list)
-    for h in conn.execute("SELECT * FROM project_offer_hours"):
+    for h in _dicts(conn.execute(_OFFER_HOURS)):
         name, band = names.get(h["filter_key"], (None, None))
         hours[(h["catalog_slug"], h["rig_key"])].append({
             "filter_key": h["filter_key"], "filter_name": name, "passband": band,
@@ -283,12 +291,12 @@ def offers(conn: sqlite3.Connection) -> list[dict]:
             "last_night": r["last_night"],
             "filters": hours[(r["catalog_slug"], r["rig_key"])],
         }  # fmt: skip
-        for r in conn.execute(_OFFERS, {"added": ADDED_SLUG})
+        for r in _dicts(conn.execute(_OFFERS, {"added": ADDED_SLUG}))
     ]
 
 
 def offers_state(conn: sqlite3.Connection) -> dict[str, Any]:
     """How many pairs wait, and whether "Decido dopo" hid the cards."""
-    waiting = conn.execute(f"SELECT COUNT(*) FROM ({UNANSWERED})").fetchone()[0]  # noqa: S608
+    waiting = conn.execute(_WAITING).fetchone()[0]
     asked = waiting if waiting and project_offers.asked(conn) else 0
     return {"asked": asked, "later": config.read(conn).offers_later_at is not None}
