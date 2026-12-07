@@ -1889,8 +1889,10 @@ CREATE TABLE project_ahead (
 -- DERIVATO. Il cielo del catalogo e degli aggiunti al sito di casa (`spine/catalog_sky.py`):
 -- matrici con gli oggetti sull'ultimo asse; il Planner legge, mai calcola.
 CREATE TABLE catalog_sky (
-  -- hours: minuti stanotte banda x verso x altezza; track: altezze a 15 min; year, good: i mesi
-  part       TEXT PRIMARY KEY CHECK (part IN ('hours', 'track', 'year', 'good')),
+  -- hours: minuti banda x verso x altezza; track, track_az, floor: a 15 min; window: primo e
+  -- ultimo campione visibile per altezza; year, good: i mesi; season: fine e ritorno della stagione
+  part      TEXT PRIMARY KEY CHECK (part IN (
+    'hours', 'track', 'track_az', 'floor', 'window', 'year', 'good', 'season')),
   basis      TEXT NOT NULL,     -- versione, notte o anno, sito, soglie, catalogo, aggiunti
   night      TEXT,              -- hours e track: la notte; year e good: NULL
   keys_json  TEXT NOT NULL,     -- la chiave dell'oggetto di ogni colonna
@@ -1906,9 +1908,19 @@ CREATE TABLE catalog_tonight (
   key         TEXT PRIMARY KEY,  -- `catalog_entries.slug` o `added:` + chiave
   highest_alt REAL,              -- NULL: nessun buio stanotte
   highest_at  TEXT,
+  highest_az  REAL,              -- al campione piu' vicino: dice il verso
   transit_at  TEXT,              -- NULL: la culminazione cade fuori dalla notte
+  transit_alt REAL,
+  transit_az  REAL,
   moon_deg    INTEGER NOT NULL CHECK (moon_deg BETWEEN 0 AND 180),
-  CHECK ((highest_alt IS NULL) = (highest_at IS NULL))
+  -- 1: piu' vicino alla Luna della Lorentziana della banda (ADR 0034), conta il buio senza Luna
+  near_broad  INTEGER NOT NULL CHECK (near_broad IN (0, 1)),
+  near_oiii   INTEGER NOT NULL CHECK (near_oiii IN (0, 1)),
+  near_narrow INTEGER NOT NULL CHECK (near_narrow IN (0, 1)),
+  CHECK ((highest_alt IS NULL) = (highest_at IS NULL)),
+  CHECK ((highest_alt IS NULL) = (highest_az IS NULL)),
+  CHECK ((transit_at IS NULL) = (transit_alt IS NULL)),
+  CHECK ((transit_at IS NULL) = (transit_az IS NULL))
 ) STRICT, WITHOUT ROWID;
 
 -- DERIVATO. Un progetto in corso stanotte (planner.md, "La carta della Dashboard";

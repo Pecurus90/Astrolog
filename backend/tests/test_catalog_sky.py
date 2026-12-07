@@ -274,7 +274,7 @@ def test_the_weather_round_writes_the_catalogues_sky(db_path, monkeypatch):
 
     with connect(db_path) as c:
         assert {r["part"] for r in rows(c, "SELECT part FROM catalog_sky")} == {
-            "hours", "track", "year", "good",
+            "hours", "track", "track_az", "window", "year", "good", "season",
         }  # fmt: skip
 
 

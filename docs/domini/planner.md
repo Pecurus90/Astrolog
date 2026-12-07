@@ -142,6 +142,7 @@ nel buio astronomico; un progetto di soli filtri stretti conta anche il crepusco
 l'Impostazione lo ammette. Per i progetti li scrive `spine/project_seasons.py` (sito di casa; all'avvio,
 a ogni giro del cielo e subito dopo un gesto su siti e soglie); la Luna non sceglie i mesi. Il meteo
 non sta qui: rimando «Meteo di stanotte» (Marco). Senza sito: «Sito mancante» · «Aggiungi sito».
+Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; finestra a 3 min.
 
 ### Crea
 

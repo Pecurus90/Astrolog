@@ -328,7 +328,7 @@ _ORDERS: dict[Order, Callable[[Row], tuple[object, ...]]] = {
 
 
 @dataclass(frozen=True, slots=True)
-class _Sky:
+class TonightSky:
     state: SkyState
     night: str | None
     altitudes: list[int]
@@ -336,18 +336,18 @@ class _Sky:
     points: dict[str, tuple]
 
 
-def _sky(conn: sqlite3.Connection, c: Criteria, night: dt.date) -> _Sky:
+def tonight_sky(conn: sqlite3.Connection, c: Criteria, night: dt.date) -> TonightSky:
     site = home_site(conn)
     if site is None or not site.timezone:
-        return _Sky(SkyState.NO_SITE, None, [], None, {})
+        return TonightSky(SkyState.NO_SITE, None, [], None, {})
     part = catalog_sky.read_part(conn, "hours")
     if part is None or part.night != night.isoformat():
-        return _Sky(SkyState.PENDING, None, [], None, {})
+        return TonightSky(SkyState.PENDING, None, [], None, {})
     fresh = part.basis == catalog_sky.tonight_basis(
         conn, site, night.isoformat(), config.read(conn)
     )
     points = {r[0]: r[1:] for r in conn.execute(_TONIGHT)}
-    return _Sky(
+    return TonightSky(
         SkyState.READY if fresh else SkyState.STALE,
         part.night,
         part.grid["altitudes"],
@@ -356,13 +356,15 @@ def _sky(conn: sqlite3.Connection, c: Criteria, night: dt.date) -> _Sky:
     )
 
 
-def _row(e: Entry, sky: _Sky, shot: Shot | None, project: dict | None = None) -> Row:
+def _row(e: Entry, sky: TonightSky, shot: Shot | None, project: dict | None = None) -> Row:
     point = sky.points.get(e.key, (None, None, None, None))
     minutes = None if sky.minutes is None else sky.minutes.get(e.key)
     return Row(e, minutes, *point, shot=shot, project=project)
 
 
-def _best(entries_: dict[str, Entry], sky: _Sky, shot: dict[str, Shot], c: Criteria) -> list[Row]:
+def _best(
+    entries_: dict[str, Entry], sky: TonightSky, shot: dict[str, Shot], c: Criteria
+) -> list[Row]:
     if sky.minutes is None:
         return []
     out = []
@@ -374,7 +376,7 @@ def _best(entries_: dict[str, Entry], sky: _Sky, shot: dict[str, Shot], c: Crite
     return out
 
 
-def _projects(conn: sqlite3.Connection, entries_: dict[str, Entry], sky: _Sky) -> list[Row]:
+def _projects(conn: sqlite3.Connection, entries_: dict[str, Entry], sky: TonightSky) -> list[Row]:
     """In corso as the Progetti page; hours at the Criteri's altitude and Moon, any direction."""
     out = []
     for p in project_read.rows(conn):
@@ -384,7 +386,7 @@ def _projects(conn: sqlite3.Connection, entries_: dict[str, Entry], sky: _Sky) -
     return sorted(out, key=_ORDERS[Order.HOURS])
 
 
-def _shot_rows(entries_: dict[str, Entry], sky: _Sky, shot: dict[str, Shot]) -> list[Row]:
+def _shot_rows(entries_: dict[str, Entry], sky: TonightSky, shot: dict[str, Shot]) -> list[Row]:
     """Objects of the archive in the catalogue (a comet moves: none), longest exposure first."""
     out = [_row(entries_[k], sky, s) for k, s in shot.items() if k in entries_]
     return sorted(out, key=lambda r: (-(r.shot.integration_s if r.shot else 0), _tie(r)))
@@ -400,7 +402,9 @@ def listing(
 ) -> Listing:
     """Every row, in `order`; projects and shots keep their own."""
     # projects and shots: any direction (planner.md, "Trova")
-    sky = _sky(conn, c if which is ListName.BEST else replace(c, directions=frozenset()), night)
+    sky = tonight_sky(
+        conn, c if which is ListName.BEST else replace(c, directions=frozenset()), night
+    )
     entries_ = entries(conn)
     shot = shots(conn)
     if which is ListName.BEST:

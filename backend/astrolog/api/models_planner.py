@@ -15,8 +15,12 @@ from ..spine.planner_list import (
     TypeGroup,
 )
 from ..spine.planner_search import Match
+from ..vocab.filters import MoonBand
 from .models_projects import ProjectRow
 from .models_review import OnlineFound
+
+# `catalog_sky.BANDS`: no Moon rule, then each `MoonBand`
+MoonChoice = Literal["none", "broad", "oiii", "narrow"]
 
 
 class NameRow(BaseModel):
@@ -78,7 +82,7 @@ class ListQuery(BaseModel):
         le=480,
         description="[D tavola v84 Planner:879: 0.5 to 8 h]; null: Impostazioni.",
     )
-    moon: Literal["none", "broad", "oiii", "narrow"] = Field(
+    moon: MoonChoice = Field(
         "broad", description="The band whose Moon rule counts; `none`: the Moon does not count."
     )
     direction: list[Direction] = Field([], description="Sectors from north; none: every one.")
@@ -144,6 +148,59 @@ class PlannerList(BaseModel):
     archive_empty: bool = Field(description="No frame in the archive: the Archivio choice is off.")
     total: int = Field(description="Every row; `rows` are the first `limit`.")
     rows: list[ListRow]
+
+
+class ObjectQuery(BaseModel):
+    """The Criteri's altitude and Moon, as the list that opened the card."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    altitude_deg: int | None = Field(None, description="Null: the Impostazioni's.")
+    moon: MoonChoice = "broad"
+
+
+class SkyWhere(BaseModel):
+    at: str = Field(description="ISO with the site's offset.")
+    altitude_deg: float
+    azimuth_deg: float = Field(description="East of north; on the meridian 180 or 0.")
+
+
+class SkyTrackPoint(BaseModel):
+    at: str
+    altitude_deg: float
+    azimuth_deg: float
+    horizon_deg: float | None = Field(description="The site's horizon under it; null: none drawn.")
+
+
+class SkyMonth(BaseModel):
+    month: int
+    visible_s: int = Field(description="Above the Impostazioni's altitude in the dark, the 15th.")
+    good: bool
+
+
+class PlannerObject(BaseModel):
+    state: SkyState = Field(description="As the list's; without the sky, catalogue and archive.")
+    night: str | None
+    row: ListRow = Field(description="As in the lists; `visible_min` in any direction.")
+    size_minor_arcmin: float | None
+    angle_deg: float | None = Field(description="Position angle, north through east.")
+    altitude_deg: int | None = Field(description="The written altitude read, nearest the asked.")
+    window: list[str] | None = Field(
+        description="First and last instant visible in the astronomical dark, to 3 minutes: "
+        "above the altitude and the site's horizon; null: none tonight."
+    )
+    highest: SkyWhere | None = Field(description="Highest in the dark; below 0: never rises.")
+    transit: SkyWhere | None = Field(description="Culmination with the Sun down; null: by day.")
+    moon_near: list[MoonBand] = Field(
+        description="Bands nearer the Moon than their rule (ADR 0034): only moonless dark counts."
+    )
+    track: list[SkyTrackPoint] = Field(
+        description="Every 15 minutes, the Sun under the horizon; dark and Moon: `/tonight`."
+    )
+    months: list[SkyMonth] = Field(description="January to December; empty without the year.")
+    window_until: int | None = Field(description="Last good month of the season it is in.")
+    back_month: int | None = Field(description="Out of season: first month of the next one.")
+    projects: list[ProjectRow]
 
 
 class PlannerAdded(BaseModel):

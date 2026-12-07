@@ -17,10 +17,10 @@ from ..ephemeris.grid import night_grid
 from ..site_of import Site, home_site
 from ..vocab.bodies import ADDED_SLUG
 from ..vocab.filters import MoonBand
-from . import project_seasons
+from . import project_ahead, project_seasons
 
 # Raised when a number here is computed another way: every part is rewritten.
-VERSION = 1
+VERSION = 2  # [T]
 # [P docs/domini/planner.md, "Trova": altitude from 0 to 80 in steps of 5]
 STEP_DEG = 5
 TOP_DEG = 80  # [P docs/domini/planner.md, "Trova"]
@@ -247,31 +247,71 @@ def _tonight(conn: sqlite3.Connection, site: Site, night: str, p: config.Prefere
     alts = altitudes_of(p)
     grid = {"bands": list(BANDS), "sectors": SECTORS + 1, "altitudes": alts}
     _write_part(conn, "hours", Part(basis, night, objs.keys, grid, _hours(n, p, alts)))
-    track = np.round(n.sky.alt[::TRACK_EVERY] * 10).astype(np.int16)  # tenths of a degree
     times = [t.astimezone(n.zone).isoformat() for t in n.instants[::TRACK_EVERY]]
-    _write_part(conn, "track", Part(basis, night, objs.keys, {"instants": times}, track))
-    _write_points(conn, n, objs)
+    tracks = {"track": n.sky.alt, "track_az": n.sky.az, "floor": n.floor}
+    for part, values in tracks.items():
+        if values is None:  # no horizon drawn: none under the track
+            conn.execute("DELETE FROM catalog_sky WHERE part = ?", (part,))
+            continue
+        tenths = np.round(values[::TRACK_EVERY] * 10).astype(np.int16)
+        _write_part(conn, part, Part(basis, night, objs.keys, {"instants": times}, tenths))
+    every = [t.astimezone(n.zone).isoformat() for t in n.instants]
+    grid = {"altitudes": alts, "instants": every}
+    _write_part(conn, "window", Part(basis, night, objs.keys, grid, _windows(n, alts)))
+    _write_points(conn, n, objs, p)
     return True
 
 
-def _write_points(conn: sqlite3.Connection, n: _Night, objs: Objects) -> None:
+def _windows(n: _Night, alts: list[int]) -> np.ndarray:
+    """First and last sample above the minimum and the horizon in the astronomical dark, any
+    direction, the Moon not counted (tavola Planner v84:1027); -1: none. On the 3-minute grid."""
+    dark = sun.sky_spans(n.bands, sun.Sky.DARK)
+    in_dark = np.array([any(a <= t <= b for a, b in dark) for t in n.instants])
+    last = len(n.instants) - 1
+    out = np.full((2, len(alts), n.sky.alt.shape[1]), -1, dtype=np.int16)
+    for j, minimum in enumerate(alts):
+        ok = (_margin(n.sky.alt, n.floor, minimum) >= 0) & in_dark[:, None]
+        seen = ok.any(axis=0)
+        out[0, j] = np.where(seen, np.argmax(ok, axis=0), -1)
+        out[1, j] = np.where(seen, last - np.argmax(ok[::-1], axis=0), -1)
+    return out
+
+
+def _nearest(n: _Night, at: dt.datetime) -> int:
+    """The sample closest to `at` on the even grid: enough to say a direction."""
+    i = round((at - n.instants[0]).total_seconds() / (GRID_STEP_MIN * 60))
+    return min(max(i, 0), len(n.instants) - 1)
+
+
+def _write_points(
+    conn: sqlite3.Connection, n: _Night, objs: Objects, p: config.Preferences
+) -> None:
     """Per object: highest in the dark as `target_night`, the culmination with the Sun under the
-    horizon as the Dashboard (planner.md), the Moon at midnight."""
+    horizon as the Dashboard (planner.md), the Moon at midnight and each band's rule on it."""
     tops = many.highest_many(n.instants, n.sky.alt, sun.sky_spans(n.bands, sun.Sky.DARK))
     sun_down = sun.sky_spans(n.bands, sun.Sky.CIVIL)
+    near = [_near(n, b.value, p) for b in MoonBand]
     tz = n.zone
     rows = []
     for k, (top, transit) in enumerate(zip(tops, many.transits(n.instants, n.sky.ha), strict=True)):
-        by_night = transit is not None and any(a <= transit <= b for a, b in sun_down)
+        if transit is not None and not any(a <= transit <= b for a, b in sun_down):
+            transit = None
+        i, t = (None, None) if top is None else (_nearest(n, top[0]), top)
+        m = None if transit is None else _nearest(n, transit)
         rows.append((
             objs.keys[k],
-            None if top is None else round(top[1], 1),
-            None if top is None else top[0].astimezone(tz).isoformat(),
-            transit.astimezone(tz).isoformat() if by_night and transit else None,
+            None if t is None else round(t[1], 1),
+            None if t is None else t[0].astimezone(tz).isoformat(),
+            None if i is None else round(float(n.sky.az[i, k]), 1),
+            None if transit is None else transit.astimezone(tz).isoformat(),
+            None if m is None else round(float(n.sky.alt[m, k]), 1),
+            # on the meridian: due south or due north, whatever the sample's few degrees off
+            None if m is None else 180.0 if np.cos(np.radians(n.sky.az[m, k])) < 0 else 0.0,
             round(float(n.apart[k])),
+            *(int(bool(band[k])) for band in near),
         ))  # fmt: skip
     conn.execute("DELETE FROM catalog_tonight")
-    conn.executemany("INSERT INTO catalog_tonight VALUES (?, ?, ?, ?, ?)", rows)
+    conn.executemany("INSERT INTO catalog_tonight VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
 
 
 def _year(conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences) -> bool:
@@ -311,4 +351,23 @@ def follow(conn: sqlite3.Connection, night: dt.date) -> bool:
         return gone > 0
     prefs = config.read(conn)
     wrote = _tonight(conn, site, night.isoformat(), prefs)
-    return _year(conn, site, night.year, prefs) or wrote
+    wrote = _year(conn, site, night.year, prefs) or wrote
+    return _season(conn, night.month) or wrote
+
+
+def _season(conn: sqlite3.Connection, month: int) -> bool:
+    """The night's month in each object's year, as a project's: last good month of the season it
+    is in, and the first of the next one out of it (`project_ahead`); 0 for none."""
+    good = read_part(conn, "good")
+    if good is None:
+        return False
+    basis = json.dumps([good.basis, month])
+    if _basis_of(conn, "season") == basis:
+        return False
+    out = np.zeros((2, len(good.keys)), dtype=np.int8)
+    for k in range(len(good.keys)):
+        months = good.data[:, k].astype(bool).tolist()
+        out[0, k] = project_ahead.window_until(months, month) or 0
+        out[1, k] = project_ahead.back_month(months, month) or 0
+    _write_part(conn, "season", Part(basis, None, good.keys, {"rows": ["until", "back"]}, out))
+    return True

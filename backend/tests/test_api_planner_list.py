@@ -103,4 +103,30 @@ def test_without_site(db_path, tmp_path):
     _prepara(db_path, tmp_path, sito=False)
     with TestClient(create_app(db_path), base_url="http://localhost") as c:
         body = c.get(LIST).json()
+        card = c.get(OBJECT + "m-31").json()
     assert body["state"] == "no_site" and body["rows"] == [] and body["altitudes"] == []
+    assert card["state"] == "no_site" and card["track"] == [] and card["row"]["name"] == "M 31"
+
+
+OBJECT = "/api/v1/planner/object/"
+
+
+def test_an_objects_card_is_ready_for_the_screen(client):
+    """Scheda dell'oggetto (tavola v84 Planner:782-800, 1013-1065): la riga della lista e il
+    cielo di stanotte e dell'anno; la stessa altezza e la stessa Luna della lista."""
+    body = client.get(OBJECT + "m-42", params={"altitude_deg": 30, "moon": "none"}).json()
+    assert body["state"] == "ready" and body["altitude_deg"] == 30
+    assert body["row"]["name"] == "M 42" and body["size_minor_arcmin"] == 60.0
+    assert len(body["months"]) == 12 and body["track"][0]["horizon_deg"] is None
+    listed = client.get(LIST, params={"altitude_deg": 30, "moon": "none", "limit": 50}).json()
+    same = [r for r in listed["rows"] if r["key"] == "m-42"]
+    if same:
+        assert same[0]["visible_min"] == body["row"]["visible_min"]
+    assert body["window"] is None or len(body["window"]) == 2
+    assert all(b in ("broad", "oiii", "narrow") for b in body["moon_near"])
+
+
+def test_an_unknown_object_is_404_and_bad_choices_422(client):
+    answer = client.get(OBJECT + "m-999")
+    assert answer.status_code == 404 and answer.json()["detail"] == {"code": "not_found"}
+    assert client.get(OBJECT + "m-31", params={"moon": "red"}).status_code == 422

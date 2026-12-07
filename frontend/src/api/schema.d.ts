@@ -927,6 +927,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/object/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Object Card
+         * @description One object's card tonight at home and over the year, read from what the sky round wrote:
+         *     its curve every 15 minutes with the site's horizon under it, the window above the altitude in
+         *     the dark, highest and culmination with their direction, which bands the Moon is near, the 12
+         *     months with the good ones and the season. The dark and the Moon: `/tonight`.
+         *
+         *     404 `not_found`: no object with this key.
+         */
+        get: operations["planner_object_card"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/online": {
         parameters: {
             query?: never;
@@ -4952,6 +4977,12 @@ export interface components {
             /** Untimed */
             untimed: number;
         };
+        /**
+         * MoonBand
+         * @description The three rows of "Luna per oggetto", strictest first.
+         * @enum {string}
+         */
+        MoonBand: "broad" | "oiii" | "narrow";
         /** MoonCalendarNightOut */
         MoonCalendarNightOut: {
             /** Date */
@@ -6369,6 +6400,63 @@ export interface components {
             total: number;
             /** Rows */
             rows: components["schemas"]["ListRow"][];
+        };
+        /** PlannerObject */
+        PlannerObject: {
+            /** @description As the list's; without the sky, catalogue and archive. */
+            state: components["schemas"]["SkyState"];
+            /** Night */
+            night: string | null;
+            /** @description As in the lists; `visible_min` in any direction. */
+            row: components["schemas"]["ListRow"];
+            /** Size Minor Arcmin */
+            size_minor_arcmin: number | null;
+            /**
+             * Angle Deg
+             * @description Position angle, north through east.
+             */
+            angle_deg: number | null;
+            /**
+             * Altitude Deg
+             * @description The written altitude read, nearest the asked.
+             */
+            altitude_deg: number | null;
+            /**
+             * Window
+             * @description First and last instant visible in the astronomical dark, to 3 minutes: above the altitude and the site's horizon; null: none tonight.
+             */
+            window: string[] | null;
+            /** @description Highest in the dark; below 0: never rises. */
+            highest: components["schemas"]["SkyWhere"] | null;
+            /** @description Culmination with the Sun down; null: by day. */
+            transit: components["schemas"]["SkyWhere"] | null;
+            /**
+             * Moon Near
+             * @description Bands nearer the Moon than their rule (ADR 0034): only moonless dark counts.
+             */
+            moon_near: components["schemas"]["MoonBand"][];
+            /**
+             * Track
+             * @description Every 15 minutes, the Sun under the horizon; dark and Moon: `/tonight`.
+             */
+            track: components["schemas"]["SkyTrackPoint"][];
+            /**
+             * Months
+             * @description January to December; empty without the year.
+             */
+            months: components["schemas"]["SkyMonth"][];
+            /**
+             * Window Until
+             * @description Last good month of the season it is in.
+             */
+            window_until: number | null;
+            /**
+             * Back Month
+             * @description Out of season: first month of the next one.
+             */
+            back_month: number | null;
+            /** Projects */
+            projects: components["schemas"]["ProjectRow"][];
         };
         /** PlannerOnline */
         PlannerOnline: {
@@ -8169,6 +8257,18 @@ export interface components {
             /** Hint */
             hint: string | null;
         };
+        /** SkyMonth */
+        SkyMonth: {
+            /** Month */
+            month: number;
+            /**
+             * Visible S
+             * @description Above the Impostazioni's altitude in the dark, the 15th.
+             */
+            visible_s: number;
+            /** Good */
+            good: boolean;
+        };
         /** SkyMonthMark */
         SkyMonthMark: {
             /** Year */
@@ -8196,6 +8296,35 @@ export interface components {
          * @enum {string}
          */
         SkyState: "ready" | "stale" | "pending" | "no_site";
+        /** SkyTrackPoint */
+        SkyTrackPoint: {
+            /** At */
+            at: string;
+            /** Altitude Deg */
+            altitude_deg: number;
+            /** Azimuth Deg */
+            azimuth_deg: number;
+            /**
+             * Horizon Deg
+             * @description The site's horizon under it; null: none drawn.
+             */
+            horizon_deg: number | null;
+        };
+        /** SkyWhere */
+        SkyWhere: {
+            /**
+             * At
+             * @description ISO with the site's offset.
+             */
+            at: string;
+            /** Altitude Deg */
+            altitude_deg: number;
+            /**
+             * Azimuth Deg
+             * @description East of north; on the meridian 180 or 0.
+             */
+            azimuth_deg: number;
+        };
         /**
          * Slot
          * @description The ten parts of a rig, in the card's order (board v82 `PARTI`).
@@ -10908,6 +11037,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlannerList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_object_card: {
+        parameters: {
+            query?: {
+                /** @description Null: the Impostazioni's. */
+                altitude_deg?: number | null;
+                moon?: "none" | "broad" | "oiii" | "narrow";
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerObject"];
                 };
             };
             /** @description Validation Error */

@@ -12,7 +12,7 @@ from ..clock import now_iso
 from ..db import config
 from ..db.transaction import transaction
 from ..site_of import home_tonight
-from ..spine import added_objects, online_names, planner_list, planner_search
+from ..spine import added_objects, online_names, planner_list, planner_object, planner_search
 from .deps import get_db
 from .models_planner import (
     ListQuery,
@@ -20,10 +20,15 @@ from .models_planner import (
     ListShot,
     NameRow,
     NameSearch,
+    ObjectQuery,
     OnlineName,
     PlannerAdded,
     PlannerList,
+    PlannerObject,
     PlannerOnline,
+    SkyMonth,
+    SkyTrackPoint,
+    SkyWhere,
 )
 from .models_projects import ProjectRow
 from .models_review import OnlineFound
@@ -119,6 +124,46 @@ def planner_list_rows(
         archive_empty=found.archive_empty,
         total=len(found.rows),
         rows=[_list_row(r) for r in found.rows[: q.limit]],
+    )
+
+
+@router.get("/planner/object/{key}", response_model=PlannerObject)
+def planner_object_card(
+    key: str, q: Annotated[ObjectQuery, Query()], conn: sqlite3.Connection = Depends(get_db)
+) -> PlannerObject:
+    """One object's card tonight at home and over the year, read from what the sky round wrote:
+    its curve every 15 minutes with the site's horizon under it, the window above the altitude in
+    the dark, highest and culmination with their direction, which bands the Moon is near, the 12
+    months with the good ones and the season. The dark and the Moon: `/tonight`.
+
+    404 `not_found`: no object with this key."""
+    prefs = config.read(conn)
+    altitude = prefs.planner_alt_deg if q.altitude_deg is None else q.altitude_deg
+    c = planner_object.card(conn, key, altitude_deg=altitude, moon=q.moon, night=home_tonight(conn))
+    if c is None:
+        raise HTTPException(status_code=404, detail={"code": "not_found"})
+    row = planner_list.Row(
+        c.entry, c.visible_min,
+        None if c.highest is None else c.highest.altitude_deg,
+        None if c.highest is None else c.highest.at,
+        None if c.transit is None else c.transit.at, c.moon_deg, c.shot,
+    )  # fmt: skip
+    return PlannerObject(
+        state=c.state,
+        night=c.night,
+        row=_list_row(row),
+        size_minor_arcmin=c.entry.size_minor,
+        angle_deg=c.entry.angle_deg,
+        altitude_deg=c.altitude_deg,
+        window=None if c.window is None else list(c.window),
+        highest=None if c.highest is None else SkyWhere(**asdict(c.highest)),
+        transit=None if c.transit is None else SkyWhere(**asdict(c.transit)),
+        moon_near=c.moon_near,
+        track=[SkyTrackPoint(**asdict(p)) for p in c.track],
+        months=[SkyMonth(**asdict(m)) for m in c.months],
+        window_until=c.window_until,
+        back_month=c.back_month,
+        projects=[ProjectRow.model_validate(p) for p in c.projects],
     )
 
 

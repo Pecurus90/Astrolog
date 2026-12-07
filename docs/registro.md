@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 499; senza fonte: 0.
-Fonti: C norma: 237; U usanza: 9; D metodo: 42; M misura: 24; P decisione: 57; T tecnico: 136.
+Valori: 500; senza fonte: 0.
+Fonti: C norma: 237; U usanza: 9; D metodo: 42; M misura: 24; P decisione: 57; T tecnico: 137.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -935,6 +935,7 @@ Fonti: C norma: 237; U usanza: 9; D metodo: 42; M misura: 24; P decisione: 57; T
 
 | simbolo | valore | fonte |
 |---|---|---|
+| VERSION | `2` | T |
 | STEP_DEG | `5` | P docs/domini/planner.md, "Trova": altitude from 0 to 80 in steps of 5 |
 | TOP_DEG | `80` | P docs/domini/planner.md, "Trova" |
 | SECTORS | `8` | P docs/domini/planner.md, "Trova": eight sectors of 45 degrees from north |

@@ -85,8 +85,7 @@ def group_of(
         return Standing(Group.FINISHED)
     if good is None or all(good) or good[today.month - 1]:
         return Standing(Group.RUNNING)
-    runs = _runs(good)
-    passed = _last_passed(runs, today)
+    passed = _last_passed(_runs(good), today)
     if passed is not None and since < passed[0]:
         first, last = (d.isoformat()[:7] for d in passed)
         return Standing(
@@ -95,9 +94,16 @@ def group_of(
             stalled_months=(first, last),
             stalled_for_months=whole_months(since, today),
         )
-    ahead = [r[0] for r in runs]
-    back = min(ahead, key=lambda m: (m - today.month) % 12, default=None)
-    return Standing(Group.WAITING, back_month=back)
+    return Standing(Group.WAITING, back_month=back_month(good, today.month))
+
+
+def back_month(good: Sequence[bool], month: int) -> int | None:
+    """Out of season: the first month of the next good run, "in attesa, da". In season or never
+    good: None."""
+    if good[month - 1]:
+        return None
+    ahead = [r[0] for r in _runs(good)]
+    return min(ahead, key=lambda m: (m - month) % 12, default=None)
 
 
 def shooting_of(bands: frozenset[MoonBand] | None) -> str | None:
