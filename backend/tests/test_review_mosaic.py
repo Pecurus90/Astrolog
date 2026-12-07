@@ -184,6 +184,32 @@ def test_the_answer_is_written_on_the_poses_of_the_mosaic_only(pagina):
     assert {v for k, v in chiavi.items() if k.startswith("sola")} == {None}
 
 
+def test_after_the_yes_the_planner_finds_the_mosaic_without_a_round(pagina):
+    """Il si' a un oggetto del catalogo fa una coppia sola (44.3 C4c2a), subito: nessun frame torna
+    in coda, quindi lo riscrive la risposta stessa."""
+    with db(pagina) as conn:
+        conn.execute(
+            "INSERT INTO catalog_entries(slug, name, ra_deg, dec_deg, x, y, z, constellation,"
+            " type_code) VALUES('ic-405', 'IC 405', 79.0, 34.3, 0.15, 0.80, 0.56, 'Aur', 'NEB')"
+        )
+        conn.execute(
+            "INSERT INTO catalog_names(catalog, designation, key, slug, is_primary)"
+            " VALUES('IC', '405', 'IC|405', 'ic-405', 1)"
+        )
+        # questo banco non ha il passo che dice il tipo: le pose sono light, come le direbbe
+        conn.execute("UPDATE frames SET image_type = 'light'")
+        conn.commit()
+
+    _risposta(pagina, _mosaici(pagina)[0], "yes", name="IC 405")
+
+    with db(pagina) as conn:
+        offerte = {
+            r["catalog_slug"]: r["frames"]
+            for r in conn.execute("SELECT catalog_slug, frames FROM project_offers")
+        }
+    assert offerte.get("ic-405") == 8
+
+
 def test_after_the_yes_the_archive_shows_the_mosaic_as_one_row(pagina):
     """**L'uscita del piano**: rispondo che quei pannelli sono IC 405, apro
     l'Archivio e c'e' una riga sola, IC 405, con i frame di tutti i pannelli. I tre oggetti dei

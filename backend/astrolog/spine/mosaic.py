@@ -8,7 +8,14 @@ from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
 from ..db.inserted import inserted_id
-from . import archive_criteria, mosaic_describe, mosaic_proposals, mosaic_split, object_answer
+from . import (
+    archive_criteria,
+    mosaic_describe,
+    mosaic_proposals,
+    mosaic_split,
+    object_answer,
+    project_frames,
+)
 from . import declarations as decl
 from . import mosaic_weight as weight
 from .identify_geometry import frame_radius_deg, frame_shape
@@ -198,6 +205,7 @@ def write_answer(conn: sqlite3.Connection, key: str, value: str, now: str | None
     decl.write_declaration(conn, decl.EntityType.MOSAIC, key, decl.MOSAIC_FIELD, value, now)
     _write_key(conn, row["id"])
     archive_criteria.write(conn)  # no round follows: the answer itself moves the rows
+    project_frames.write(conn)  # and the pair of the mosaic, for Planner and projects (C4c2a)
 
 
 def answer_of(conn: sqlite3.Connection, key: str) -> str | None:

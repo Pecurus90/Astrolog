@@ -8,7 +8,12 @@ from dataclasses import dataclass
 from ..db import derived_fresh
 from ..db.replace_table import replace_rows
 from . import project_offers
-from .declarations import answer_key  # the spine's door to the filter words (ADR 0030)
+from .archive import OF_SLUG
+from .declarations import (  # the spine's door to the filter words (ADR 0030)
+    MOSAIC_FIELD,
+    EntityType,
+    answer_key,
+)
 from .project_panels import Framing, panel_of
 from .rigs import rigs_with_keys
 
@@ -21,18 +26,22 @@ SELECT pf.project_id, MAX(f.local_night) FROM project_frames pf JOIN frames f ON
 WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY pf.project_id
 """
 
-_FRAMES = """
-SELECT f.id, f.rig_id, o.catalog_slug, fl.name AS filter_name, f.exposure_s,
-       f.set_aside, f.mosaic_key, f.local_night, s.ra_deg, s.dec_deg,
+# A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).
+_FRAMES = f"""
+SELECT f.id, f.rig_id, o.catalog_slug, e.slug AS mosaic_slug, fl.name AS filter_name,
+       f.exposure_s, f.set_aside, f.mosaic_key, f.local_night, s.ra_deg, s.dec_deg,
        w.rotation_deg AS crota_deg, w.mirrored, p.created_at AS read_at
-FROM frames f JOIN objects o ON o.id = f.object_id
+FROM frames f LEFT JOIN objects o ON o.id = f.object_id
 JOIN pipeline_frames p ON p.id = f.id
+LEFT JOIN declarations d ON d.entity_type = '{EntityType.MOSAIC}' AND d.field = '{MOSAIC_FIELD}'
+     AND d.entity_key = f.mosaic_key
+LEFT JOIN catalog_entries e ON e.slug = {OF_SLUG}
 LEFT JOIN filters fl ON fl.id = f.filter_id
 LEFT JOIN frame_sky s ON s.frame_id = f.id
 LEFT JOIN pipeline_solutions w ON w.frame_id = s.frame_id
 WHERE f.image_type = 'light' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
-  AND o.catalog_slug IS NOT NULL
-"""
+  AND (o.catalog_slug IS NOT NULL OR e.slug IS NOT NULL)
+"""  # noqa: S608 - constant fragments of the spine
 
 # the rig's measured field (`gear_usage.write_fields` reads the same)
 _FIELDS = """SELECT subject_id, width_deg, height_deg FROM gear_usage
@@ -74,6 +83,25 @@ def _panel(project: _Project, field: tuple[float, float] | None, frame: sqlite3.
     return n if f.cols * f.rows > 1 else NO_PANEL
 
 
+def _home(
+    projects: dict[tuple[str, str], _Project],
+    field: tuple[float, float] | None,
+    frame: sqlite3.Row,
+    key: str,
+) -> tuple[_Project | None, int | None, str | None]:
+    """Project and panel, or the slug of the offer. Its object's project first (born before the
+    mosaic's yes); then the mosaic's, if the frame is inside; else back to its object (C4c2a)."""
+    own, mosaic = frame["catalog_slug"], frame["mosaic_slug"]
+    project = projects.get((own, key)) if own else None
+    if project is not None:
+        return project, _panel(project, field, frame), None
+    project = projects.get((mosaic, key)) if mosaic else None
+    if project is None:
+        return None, None, mosaic or own
+    panel = _panel(project, field, frame)
+    return (project, panel, None) if panel is not None else (None, None, own)
+
+
 def _open_held(conn: sqlite3.Connection) -> set[int]:
     return {r[0] for r in conn.execute(_OPEN_HELD)}
 
@@ -89,15 +117,14 @@ def write(conn: sqlite3.Connection) -> None:
     hours: dict[tuple[int, int, str], list[float]] = defaultdict(lambda: [0, 0.0])
     pairs: dict[tuple[str, str], project_offers.Pair] = {}
     for frame in conn.execute(_FRAMES):
-        pair = (frame["catalog_slug"], keys.get(frame["rig_id"], ""))
+        key = keys.get(frame["rig_id"], "")
         filter_key = answer_key("filter", frame["filter_name"])
-        project = projects.get(pair)
+        project, panel, offer_slug = _home(projects, fields.get(frame["rig_id"]), frame, key)
         if project is None:
-            if pair[1]:  # a rig without a key cannot make a project
-                offer = pairs.setdefault(pair, project_offers.Pair(frame["rig_id"]))
+            if key and offer_slug:  # a rig without a key cannot make a project
+                offer = pairs.setdefault((offer_slug, key), project_offers.Pair(frame["rig_id"]))
                 project_offers.meet(offer, frame, filter_key, first_end)
             continue
-        panel = _panel(project, fields.get(frame["rig_id"]), frame)
         if panel is None:
             continue
         owned.append((frame["id"], project.id, panel))
