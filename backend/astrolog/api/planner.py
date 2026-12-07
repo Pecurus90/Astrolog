@@ -3,7 +3,7 @@ only at the user's gesture, the answer added when the user flies to it."""
 
 import sqlite3
 from dataclasses import asdict, replace
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
@@ -27,6 +27,8 @@ from ..spine import planner_create as pc
 from ..spine.planner_frame import Shape
 from ..spine.planner_setups import Trial
 from ..spine.project_panels import Framing
+from ..vocab import sensors
+from ..vocab.sensors import Use
 from . import settings_nina
 from .deps import get_db
 from .models_planner import (
@@ -55,7 +57,15 @@ from .models_planner_create import (
     PlannerCreate,
     SchemeOut,
 )
-from .models_planner_frame import FrameIn, PlannerFrame, SamplingOut, SetupFrame
+from .models_planner_frame import (
+    FrameIn,
+    PlannerFrame,
+    SamplingOut,
+    SensorGroup,
+    SensorList,
+    SensorOut,
+    SetupFrame,
+)
 from .models_projects import ProjectRow
 from .models_review import OnlineFound
 
@@ -223,6 +233,37 @@ def _setup_frame(
         panels=planner_frame.panels(f, s.width_deg, s.height_deg),
         sampling=SamplingOut(**asdict(planner_setups.sampling(s, seeing))),
     )  # fmt: skip
+
+
+@router.get("/planner/sensors", response_model=SensorList)
+def planner_sensors(
+    first: Annotated[Literal["deep_sky", "planetary", "solar"], Query()] = "deep_sky",
+) -> SensorList:
+    """Our list of sensors for the trial setup, grouped by the use the makers declare
+    (planner.md, "Il setup"): `first` opens on that group (Planetario in the solar system, Solare
+    with the Sun), `other` last. A sensor of two uses sits in both groups."""
+    return SensorList(
+        groups=[
+            SensorGroup(
+                use=g.use,
+                sensors=[
+                    SensorOut(
+                        id=s.id,
+                        name=s.name,
+                        pixel_um=s.pixel_um,
+                        width_px=s.width_px,
+                        height_px=s.height_px,
+                        width_mm=s.width_mm,
+                        height_mm=s.height_mm,
+                        color=s.color,
+                        url=s.url,
+                    )  # fmt: skip
+                    for s in g.sensors
+                ],
+            )
+            for g in sensors.groups(Use(first))
+        ]
+    )
 
 
 @router.post("/planner/object/{key}/frame", response_model=PlannerFrame)

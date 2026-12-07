@@ -72,6 +72,11 @@ def pixel_um_from_scale(
     return scale_arcsec_px * focal_mm / ARCSEC_PER_RAD_PER_1000 / binning
 
 
+def sensor_side_mm(pixel_um: float, pixels: int) -> float:
+    """One side of the sensor: never written, always derived from pixel and count."""
+    return pixel_um * pixels / 1000
+
+
 def focal_from_scale(binned_pixel_um: float | None, scale: float | None) -> int | None:
     """The focal of the whole optical train, reducer included (ADR 0016); the pixel is the binned
     one, as `XPIXSZ`. Rounded to the millimetre: the measure spreads 0.2 %, the mm is below it."""

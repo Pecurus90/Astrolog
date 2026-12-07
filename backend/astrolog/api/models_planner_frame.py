@@ -1,12 +1,15 @@
 """The object in the field (planner.md, "Il setup", "La carta", "I giudizi"): shapes and judgements
 ready for the screen. Plane: North up, East left; x toward West, y toward South, in arcmin."""
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..levels import SamplingClass
 from ..spine.planner_frame import Fit
 from ..spine.planner_setups import SeeingState
 from ..spine.project_panels import MOSAIC_MAX
+from ..vocab.sensors import Use
 
 Point = tuple[float, float]
 
@@ -96,3 +99,26 @@ class PlannerFrame(BaseModel):
     )
     seeing_state: SeeingState
     setups: list[SetupFrame]
+
+
+class SensorOut(BaseModel):
+    id: str
+    name: str = Field(description="The sensor, never a camera brand (planner.md, Il setup).")
+    pixel_um: float
+    width_px: int
+    height_px: int
+    width_mm: float = Field(description="Derived from pixel and count.")
+    height_mm: float
+    color: Literal["mono", "color", "both"] | None = Field(
+        description="Mono, colour or both among the cameras; null: no maker says."
+    )
+    url: str = Field(description="The maker's page the row was checked on.")
+
+
+class SensorGroup(BaseModel):
+    use: Use = Field(description="Declared by the makers; `other`: none declared.")
+    sensors: list[SensorOut] = Field(description="Largest first.")
+
+
+class SensorList(BaseModel):
+    groups: list[SensorGroup] = Field(description="The use asked first; empty groups left out.")

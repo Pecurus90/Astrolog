@@ -952,6 +952,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/sensors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner Sensors
+         * @description Our list of sensors for the trial setup, grouped by the use the makers declare
+         *     (planner.md, "Il setup"): `first` opens on that group (Planetario in the solar system, Solare
+         *     with the Sun), `other` last. A sensor of two uses sits in both groups.
+         */
+        get: operations["planner_sensors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/object/{key}/frame": {
         parameters: {
             query?: never;
@@ -8410,6 +8432,57 @@ export interface components {
              */
             tabs: components["schemas"]["TabOut"][];
         };
+        /** SensorGroup */
+        SensorGroup: {
+            /** @description Declared by the makers; `other`: none declared. */
+            use: components["schemas"]["Use"];
+            /**
+             * Sensors
+             * @description Largest first.
+             */
+            sensors: components["schemas"]["SensorOut"][];
+        };
+        /** SensorList */
+        SensorList: {
+            /**
+             * Groups
+             * @description The use asked first; empty groups left out.
+             */
+            groups: components["schemas"]["SensorGroup"][];
+        };
+        /** SensorOut */
+        SensorOut: {
+            /** Id */
+            id: string;
+            /**
+             * Name
+             * @description The sensor, never a camera brand (planner.md, Il setup).
+             */
+            name: string;
+            /** Pixel Um */
+            pixel_um: number;
+            /** Width Px */
+            width_px: number;
+            /** Height Px */
+            height_px: number;
+            /**
+             * Width Mm
+             * @description Derived from pixel and count.
+             */
+            width_mm: number;
+            /** Height Mm */
+            height_mm: number;
+            /**
+             * Color
+             * @description Mono, colour or both among the cameras; null: no maker says.
+             */
+            color: ("mono" | "color" | "both") | null;
+            /**
+             * Url
+             * @description The maker's page the row was checked on.
+             */
+            url: string;
+        };
         /** SettingsOut */
         SettingsOut: {
             /** Values */
@@ -9586,6 +9659,11 @@ export interface components {
             /** Last Frame */
             last_frame: string | null;
         };
+        /**
+         * Use
+         * @enum {string}
+         */
+        Use: "deep_sky" | "planetary" | "solar" | "other";
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -11725,6 +11803,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlannerObject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_sensors: {
+        parameters: {
+            query?: {
+                first?: "deep_sky" | "planetary" | "solar";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensorList"];
                 };
             };
             /** @description Validation Error */

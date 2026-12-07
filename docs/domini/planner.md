@@ -91,12 +91,12 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
 - **Lista dei sensori nostra**: nessun elenco aperto e' riusabile (AstroBin e Telescopius <!-- software-ok -->
   proprietari, Stellarium Oculars 17 reflex). Una riga per geometria, senza marca: nome, pixel, <!-- software-ok -->
   risoluzione, URL del produttore; millimetri calcolati. **Solo sensori di camere astronomiche
-  dedicate**, reflex e mirrorless fuori (Marco). Base: le righe adatte dei 36 sensori di
-  `old/backend/astrolog/equipment/data/sensori.json`, ricontrollate sui produttori. Risoluzioni
-  diverse fra produttori (pixel utili o totali) sotto l'1%: la stessa riga, si tiene l'utile.
-- **Uso del sensore** (Marco): Deep sky, Planetario, Solare, anche piu' d'uno; viene dall'uso che
-  il produttore dichiara per le sue camere (URL accanto); senza dichiarazione, «Altri». Il
-  selettore raggruppa per uso; nel Sistema solare apre su Planetario (Solare col Sole).
+  dedicate**, reflex e mirrorless fuori (Marco). `vocab/data/sensors.json`, letto sui produttori
+  il 7/12/2026, senza pagina aperta niente riga. Pixel diversi fra produttori (fino al 2%): una
+  riga, la cifra piu' piccola; i frame veri del corpus cadono su una riga entro l'1% (test).
+- **Uso del sensore** (Marco): Deep sky, Planetario, Solare, anche piu' d'uno, come il produttore
+  lo dichiara (citato nel file); «astrofotografia» generica, guida, meteore: «Altri». Selettore
+  per uso (`GET /planner/sensors`); nel Sistema solare apre su Planetario (Solare col Sole).
 - Accanto: campo, campionamento e rapporto focale come la scheda del setup (ADR 0021). Due setup =
   due rettangoli concentrici, stesso centro e angolo.
 
