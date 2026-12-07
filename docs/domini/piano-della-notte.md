@@ -85,9 +85,11 @@ mano, nessun punteggio. Una riga d'aiuto sotto i pulsanti.
    Soonest di Target Scheduler); a pari merito l'ordine delle proposte.
 3. Ogni blocco si sposta il piu' vicino possibile al suo transito, se c'e' spazio.
 4. Un blocco non scende sotto la durata minima (meno cambi: Target Switch Penalty).
-5. Filtri **a blocchi**: tutti i frame di un filtro, poi il successivo; ogni filtro nelle ore in
-   cui la sua regola della Luna passa: la banda larga senza Luna, la stretta con la Luna (Brecher,
-   S&T nov. 2017). Nessun ordine per altezza.
+5. Filtri **per fasce** (Marco, 7/12/2026; supera «a blocchi» del 19/10): ogni fascia oraria del
+   blocco ammette le righe la cui regola della Luna passa (banda larga senza Luna, stretta con la
+   Luna: Brecher, S&T nov. 2017); dentro la fascia il **giro**: «dithering ogni N» frame, poi la
+   riga piu' indietro sul suo obiettivo (i rapporti escono dalle ore). Le fasce sono una proposta:
+   l'utente le cambia o tiene un filtro solo, con un avviso, mai un blocco. Nessun ordine per altezza.
 6. Le ore «non adatte» del meteo si evitano finche' c'e' altro posto: non sono un conflitto
    (scelta nostra: Target Scheduler reagisce solo durante la notte).
 7. Due eventi di ricerca sovrapposti: entra quello che ci sta tutto coi margini, a pari merito il
@@ -195,11 +197,14 @@ Il meteo non e' un conflitto.
 ### Totali ed export
 
 «Buio 7 h 40 · pianificato 6 h 10 · avvio, cambi, chiusura e flat 1 h 05 · libero 25 min».
-**«Esporta per N.I.N.A.»** (Deep sky, Ricerca), un file per il sequencer avanzato: il formato si
-legge da un file vero esportato da N.I.N.A., nessuno schema pubblico. Spento col piano vuoto. Con
-conflitti: «{n} conflitti: esporto lo stesso?» · «Esporta» / «Annulla»; poi «Esportato alle
-18:42». Riga: «Un file per la notte intera, nel sequencer avanzato di N.I.N.A. La chiusura
-d'emergenza col maltempo si imposta in N.I.N.A.».
+**N.I.N.A. legge il piano** (Marco, 7/12/2026; supera il file esportato): AstroLog e' il planner,
+il plugin N.I.N.A. di Marco esegue. Il piano e' salvato per postazione e notte, con versioni; il
+plugin lo legge (mai push), puo' comporlo con le regole di qui (`deepsky` o `research`) e lo
+corregge all'ultimo minuto (righe, fasce, fine del blocco, un filtro solo): ogni scrittura e' una
+versione nuova con l'origine, vince l'ultima, 409 sulla versione vecchia; a notte avviata cio'
+che N.I.N.A. esegue non si sostituisce. La pagina mostra «letto da N.I.N.A. alle {ora}». I frame
+annunciati si abbinano alla scansione per camera, inizio UTC, durata e filtro. Autofocus e offset
+di fuoco restano in N.I.N.A. Contratto v1 e ADR da scrivere dopo il passo 44.3 C4b.
 
 ### La Luna
 

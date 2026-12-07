@@ -153,7 +153,7 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
   altri **in «Tutti i filtri»**, chiuso, mai tolti: l'Hα su camera a colori e' un uso reale (Marco).
 - **Ore per filtro** in ore e minuti, totale sotto; col mosaico «per pannello» e il totale. Per
   filtro **posa, gain, offset, binning** (Marco, 7/12/2026: il gruppo di frame di N.I.N.A.); gain,
-  offset e binning partono dalla camera in Attrezzatura, cambiabili nel piano.
+  offset e binning partono da Impostazioni › N.I.N.A., per camera e banda, cambiabili nel piano.
 - **Frame per le stelle** (Marco, 7/12/2026), spunta: una riga sotto i filtri con filtri, posa,
   totale, gain, offset, binning propri. Colore: un filtro (L-Pro, 30 s, 1 h); mono: R, G, B col
   totale in parti uguali (1 h: 20 min per canale).

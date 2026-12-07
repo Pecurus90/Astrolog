@@ -19,11 +19,14 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
 ## Da dare
 
 - Planner › Crea, passo 44.3 C4, 7/12 (Marco; `planner.md`, «Crea»): (a) ogni riga di filtro porta,
-  oltre a ore e posa, **gain, offset e binning**, partenza dalla camera in Attrezzatura, cambiabili
+  oltre a ore e posa, **gain, offset e binning**, partenza da Impostazioni › N.I.N.A., cambiabili
   qui; (b) una spunta **«Frame per le stelle»** apre una riga sotto i filtri con filtri, posa,
   totale, gain, offset, binning propri: camera a colori un filtro (esempio L-Pro, 30 s, 1 h), mono
-  R, G, B col totale in parti uguali (1 h: 20 min per canale); (c) in Attrezzatura › camera i tre
-  valori di partenza. Al telefono le righe non devono scorrere di lato.
+  R, G, B col totale in parti uguali (1 h: 20 min per canale); (c) una sezione nuova **Impostazioni
+  › N.I.N.A.** (Marco 7/12, sera): «dithering ogni N frame» (i frame di fila prima di riscegliere il
+  filtro) e una tabella con una riga per camera di Attrezzatura, colonne banda larga e banda stretta,
+  ognuna gain, offset, binning di partenza; la chiave per il plugin, da copiare. Filtro
+  dell'autofocus e offset di fuoco restano in N.I.N.A. Al telefono le righe non scorrono di lato.
 
 ## Date, da controllare alla consegna
 
