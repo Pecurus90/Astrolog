@@ -193,7 +193,7 @@ def has_answers(data: dict[str, Any]) -> bool:
 _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
-    "project_offer_answers",
+    "project_offer_answers", "nina_camera_start",
 )  # fmt: skip
 
 
@@ -215,6 +215,7 @@ def summary(data: dict[str, Any]) -> dict[str, Any]:
                 "selection_formulas",
                 "projects",
                 "project_offer_answers",
+                "nina_camera_start",
             )  # fmt: skip
         ),
     }
@@ -294,11 +295,12 @@ def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -
 
 _PROJECT: Final = (
     "catalog_slug", "rig_key", "name", "ra_deg", "dec_deg", "rotation_deg", "cols", "rows",
-    "overlap_pct", "finished_at", "origin", "created_at",
+    "overlap_pct", "finished_at", "origin", "priority", "created_at",
 )  # fmt: skip
 # a file written before a column was added: its value as the schema's default
-_PROJECT_DEFAULTS: Final = {"origin": "planner"}
-_GOAL: Final = ("panel", "filter_key", "goal_s", "exposure_s")
+_PROJECT_DEFAULTS: Final = {"origin": "planner", "priority": "medium"}
+_GOAL: Final = ("panel", "role", "filter_key", "goal_s", "exposure_s", "gain", "offset", "binning")
+_GOAL_DEFAULTS: Final = {"role": "light"}
 _PROJECT_COLUMNS: Final = ", ".join(f'"{c}"' for c in _PROJECT)  # "rows" is a word of SQL
 
 
@@ -311,7 +313,7 @@ def _projects(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     for r in projects:
         goals = conn.execute(
             f"SELECT {', '.join(_GOAL)} FROM project_goals WHERE project_id = ?"  # noqa: S608
-            " ORDER BY panel, filter_key",
+            " ORDER BY panel, role, filter_key",
             (r["id"],),
         )
         out.append({**{c: r[c] for c in _PROJECT}, "goals": [dict(g) for g in goals]})
@@ -329,9 +331,12 @@ def _restore_projects(conn: sqlite3.Connection, projects: list[dict[str, Any]]) 
             tuple(p.get(c, _PROJECT_DEFAULTS.get(c)) for c in _PROJECT),
         ).fetchone()[0]
         conn.executemany(
-            "INSERT OR REPLACE INTO project_goals (project_id, panel, filter_key, goal_s,"
-            " exposure_s) VALUES (?, ?, ?, ?, ?)",
-            [(project_id, *(g.get(c) for c in _GOAL)) for g in p.get("goals", [])],
+            f"INSERT OR REPLACE INTO project_goals (project_id, {', '.join(_GOAL)})"  # noqa: S608
+            f" VALUES (?, {', '.join('?' * len(_GOAL))})",  # segnaposto-ok: the columns
+            [
+                (project_id, *(g.get(c, _GOAL_DEFAULTS.get(c)) for c in _GOAL))
+                for g in p.get("goals", [])
+            ],
         )
 
 
@@ -341,6 +346,8 @@ _SELECTION: Final = (
     ("selection_formulas", ("rig_key", "filter_key", "group_key", "draft", "text", "enabled")),
     # "Finito" in the first reading's question (ADR 0052)
     ("project_offer_answers", ("catalog_slug", "rig_key", "answered_at")),
+    # Impostazioni > N.I.N.A., by camera name
+    ("nina_camera_start", ("camera", "band", "gain", "offset", "binning")),
 )  # fmt: skip
 
 

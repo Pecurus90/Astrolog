@@ -23,11 +23,35 @@ class Framing(BaseModel):
     overlap_pct: float = Field(default=20, ge=0, lt=100)
 
 
+Priority = Literal["high", "medium", "low"]
+Role = Literal["light", "stars"]
+
+
 class GoalIn(BaseModel):
+    """gain, offset, binning not sent keep what the row had: Modifica sends hours only."""
+
     filter: str | None = Field(description="The filter's name as Gear shows it; null: no filter.")
     panel: int = Field(default=0, ge=0, description="0 the whole field, else the mosaic panel.")
     goal_s: float | None = Field(default=None, gt=0)
     exposure_s: float | None = Field(default=None, gt=0)
+    gain: int | None = Field(default=None, ge=0, description="Null: as in N.I.N.A.")
+    offset: int | None = Field(default=None, ge=0)
+    binning: int | None = Field(default=None, ge=1, le=4)  # [T] a guard, as the schema
+
+
+class GoalOut(BaseModel):
+    """A saved row of Crea, as written: the Planner opens the project with it."""
+
+    role: Role
+    panel: int
+    filter_key: str
+    filter_name: str | None = Field(description="Gear's name; null: no filter row has that key.")
+    passband: str | None
+    goal_s: float | None
+    exposure_s: float | None
+    gain: int | None
+    offset: int | None
+    binning: int | None
 
 
 class ProjectCreate(BaseModel):
@@ -35,6 +59,10 @@ class ProjectCreate(BaseModel):
     rig_id: int
     framing: Framing | None = None
     goals: list[GoalIn] = Field(default_factory=list)
+    stars: list[GoalIn] = Field(
+        default_factory=list, description="'Frame per le stelle': no goal of the project."
+    )
+    priority: Priority = "medium"  # [P docs/domini/planner.md] Media, the board's start
 
 
 class ProjectEdit(BaseModel):
@@ -50,6 +78,8 @@ class ProjectEdit(BaseModel):
     rig_id: int | None = None
     framing: Framing | None = None
     goals: list[GoalIn] | None = None
+    stars: list[GoalIn] | None = Field(default=None, description="Sent: replaces the star rows.")
+    priority: Priority | None = None
     finished: bool | None = None
     confirm: bool = Field(
         default=False,
@@ -150,6 +180,7 @@ class ProjectRow(BaseModel):
     back_month: int | None = Field(description="Waiting: the month it comes back; null: never.")
     stalled: Stalled | None
     finished_at: str | None
+    priority: Priority = Field(description="The list's first order, high first.")
     origin: Literal["planner", "first_reading"] = Field(
         description="first_reading: born from 'In corso' after the first reading."
     )
@@ -215,6 +246,7 @@ class ProjectDetail(ProjectRow):
         description="A mosaic's frames in no panel: '{n} frame senza pannello: non risolti.'"
     )
     nights: list[ProjectNight]
+    plan: list[GoalOut] = Field(description="Crea's rows as saved, light first.")
     months: list[ProjectMonth]
     measures: ProjectMeasures | None
 

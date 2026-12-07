@@ -92,17 +92,34 @@ def _framing_values(f: Framing | None) -> tuple[Any, ...]:
     return tuple(getattr(f, k) for k in _FRAMING)
 
 
-def _write_goals(conn: sqlite3.Connection, project_id: int, goals: list[GoalIn]) -> None:
-    conn.execute("DELETE FROM project_goals WHERE project_id = ?", (project_id,))
-    rows: dict[tuple[int, str], GoalIn] = {}
+_KEPT = ("gain", "offset", "binning")
+_OLD = (
+    'SELECT panel, filter_key, gain, "offset", binning FROM project_goals'
+    " WHERE project_id = ? AND role = ?"
+)
+_DROP = "DELETE FROM project_goals WHERE project_id = ? AND role = ?"
+
+
+def _write_goals(
+    conn: sqlite3.Connection, project_id: int, goals: list[GoalIn], role: str = "light"
+) -> None:
+    """Replaces the rows of one role; a number not sent stays as the row had it."""
+    old = {(r[0], r[1]): tuple(r[2:]) for r in conn.execute(_OLD, (project_id, role))}
+    conn.execute(_DROP, (project_id, role))
+    rows: dict[tuple[int, str], tuple[Any, ...]] = {}
     for g in goals:
         if g.goal_s is None and g.exposure_s is None:
             continue
-        rows[(g.panel, answer_key("filter", g.filter))] = g  # the last one written wins
+        key = (g.panel, answer_key("filter", g.filter))
+        was = old.get(key, (None, None, None))
+        kept = tuple(
+            getattr(g, f) if f in g.model_fields_set else was[i] for i, f in enumerate(_KEPT)
+        )
+        rows[key] = (g.goal_s, g.exposure_s, *kept)  # the last one written wins
     conn.executemany(
-        "INSERT INTO project_goals (project_id, panel, filter_key, goal_s, exposure_s)"
-        " VALUES (?, ?, ?, ?, ?)",
-        [(project_id, p, k, g.goal_s, g.exposure_s) for (p, k), g in rows.items()],
+        "INSERT INTO project_goals (project_id, panel, role, filter_key, goal_s, exposure_s, gain,"
+        ' "offset", binning) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [(project_id, p, role, k, *values) for (p, k), values in rows.items()],
     )
 
 
@@ -149,6 +166,10 @@ def create_project(
                 conn, body.catalog_slug, key, _framing_values(body.framing)
             )
             _write_goals(conn, project_id, body.goals)
+            _write_goals(conn, project_id, body.stars, "stars")
+            conn.execute(
+                "UPDATE projects SET priority = ? WHERE id = ?", (body.priority, project_id)
+            )
             _follow(conn)
     except sqlite3.IntegrityError as err:
         _exists_or_raise(conn, err, body.catalog_slug, key)
@@ -174,6 +195,10 @@ def _edit(conn: sqlite3.Connection, project_id: int, body: ProjectEdit, sent: se
         )
     if body.goals is not None:
         _write_goals(conn, project_id, body.goals)
+    if body.stars is not None:
+        _write_goals(conn, project_id, body.stars, "stars")
+    if body.priority is not None:
+        conn.execute("UPDATE projects SET priority = ? WHERE id = ?", (body.priority, project_id))
     if body.finished is not None:
         conn.execute(
             "UPDATE projects SET finished_at = ? WHERE id = ?",

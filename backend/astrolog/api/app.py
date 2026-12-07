@@ -67,6 +67,7 @@ from . import (
     selection_starts,
     services,
     settings,
+    settings_nina,
     sites,
     tonight,
     tonight_sky,
@@ -397,7 +398,8 @@ def create_app(  # noqa: PLR0913
                    selection,
                    selection_preview,
                    selection_starts,
-                   services, search, pipeline, review, review_online, sites, settings, tonight,
+                   services, search, pipeline, review, review_online, sites, settings,
+                   settings_nina, tonight,
                    weather,
                    year):  # fmt: skip
         app.include_router(routes.router)

@@ -24,8 +24,9 @@ def _riga(**altro: Any) -> dict[str, Any]:
         "common_name": "Andromeda", "grp": None, "finished_at": None, "next_night": None,
         "next_visible_s": None, "back_month": None, "stalled_since": None,
         "stalled_first": None, "stalled_last": None, "stalled_for_months": None,
-        "origin": "planner", "ra_deg": None, "dec_deg": None, "rotation_deg": None, "cols": 1,
-        "rows": 1, "overlap_pct": None, "shooting": "broadband", "window_until": 4,
+        "origin": "planner", "priority": "medium", "ra_deg": None, "dec_deg": None,
+        "rotation_deg": None, "cols": 1, "rows": 1, "overlap_pct": None, "shooting": "broadband",
+        "window_until": 4,
         "t_state": None, "t_night": None, "t_transit": None, "t_moon_deg": None,
         "t_visible_s": None, "t_exposure_s": None,
     }  # fmt: skip
@@ -70,12 +71,12 @@ def test_the_row_carries_what_the_page_shows():
     letta = _letta(riga, [_slot("ha", 600, 1000)], last="2026-12-01")
     assert {k: letta[k] for k in (
         "id", "catalog_slug", "name", "object_name", "common_name", "rig_id", "rig_title",
-        "back_month", "origin", "window_until_month", "last_night", "kind", "framing",
+        "back_month", "origin", "priority", "window_until_month", "last_night", "kind", "framing",
     )} == {
         "id": 7, "catalog_slug": "m-31", "name": "Andromeda HOO", "object_name": "M 31",
         "common_name": "Andromeda", "rig_id": 3, "rig_title": "Askar", "back_month": 9,
-        "origin": "planner", "window_until_month": 4, "last_night": "2026-12-01",
-        "kind": "broadband", "framing": None,
+        "origin": "planner", "priority": "medium", "window_until_month": 4,
+        "last_night": "2026-12-01", "kind": "broadband", "framing": None,
     }  # fmt: skip
     assert letta["next_night"] == {"night_date": "2026-12-08", "visible_s": 7200}
     assert letta["tonight"] == {

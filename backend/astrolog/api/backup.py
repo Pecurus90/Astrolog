@@ -29,7 +29,8 @@ router = APIRouter(prefix="/api/v1", tags=["settings"])
 # What the user says, not what the app does on its own: scans, the pipeline, the weather
 # refresh and the probe are left out. A rule, not a list of routes, as `app._is_open`.
 _USER_WRITES = re.compile(
-    r"^/api/v1/(review/apply|gear/.+|settings|settings/wizard-done|weather/meteoblue-key"
+    r"^/api/v1/(review/apply|gear/.+|settings|settings/wizard-done|settings/nina/cameras"
+    r"|weather/meteoblue-key"
     r"|services/sky-key"
     r"|sites(/\d+(/default|/sky/use|/sky/dismiss|/horizon)?)?|folders|folders/\d+(/move)?|projects(/\d+|/offers/(finished|later))?"
     r"|backup/(restore|import)|archive/preview"

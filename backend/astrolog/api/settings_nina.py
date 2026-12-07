@@ -1,0 +1,84 @@
+"""Impostazioni > N.I.N.A. (planner.md, "Crea"): gain, offset and binning each camera starts
+Crea's rows with, broadband and narrowband. Kept by camera name; null: as N.I.N.A.'s profile."""
+
+import sqlite3
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from ..db.transaction import transaction
+from .deps import get_db
+
+router = APIRouter(prefix="/api/v1", tags=["settings"])
+
+_CAMERAS = "SELECT id, name FROM instruments WHERE kind = 'camera' ORDER BY name, id"
+_STARTS = 'SELECT camera, band, gain, "offset", binning FROM nina_camera_start'
+_WRITE = (
+    'INSERT INTO nina_camera_start (camera, band, gain, "offset", binning) VALUES (?, ?, ?, ?, ?)'
+    " ON CONFLICT (camera, band) DO UPDATE SET gain = excluded.gain,"
+    ' "offset" = excluded."offset", binning = excluded.binning'
+)
+_FIELDS = ("gain", "offset", "binning")
+
+
+class Start(BaseModel):
+    gain: int | None = Field(default=None, ge=0, description="Null: as in N.I.N.A.")
+    offset: int | None = Field(default=None, ge=0)
+    binning: int | None = Field(default=None, ge=1, le=4)  # [T] a guard, as the schema
+
+
+class CameraStart(BaseModel):
+    camera_id: int
+    camera_name: str
+    broad: Start
+    narrow: Start
+
+
+class CameraStarts(BaseModel):
+    cameras: list[CameraStart] = Field(description="Every camera of Gear, by name.")
+
+
+class StartIn(Start):
+    camera_id: int
+    band: Literal["broad", "narrow"]
+
+
+def starts(conn: sqlite3.Connection) -> dict[tuple[str, str], dict]:
+    """(camera name, band) -> gain, offset, binning: the start of Crea's rows."""
+    return {(r[0], r[1]): dict(zip(_FIELDS, r[2:], strict=True)) for r in conn.execute(_STARTS)}
+
+
+def _list(conn: sqlite3.Connection) -> CameraStarts:
+    found = starts(conn)
+    empty = dict.fromkeys(_FIELDS)
+    return CameraStarts(
+        cameras=[
+            CameraStart(
+                camera_id=cid,
+                camera_name=name,
+                broad=Start(**found.get((name, "broad"), empty)),
+                narrow=Start(**found.get((name, "narrow"), empty)),
+            )
+            for cid, name in conn.execute(_CAMERAS)
+        ]
+    )
+
+
+@router.get("/settings/nina/cameras", response_model=CameraStarts)
+def camera_starts(conn: sqlite3.Connection = Depends(get_db)) -> CameraStarts:
+    """One row per camera of Gear, broadband and narrowband, null where nothing is written."""
+    return _list(conn)
+
+
+@router.put("/settings/nina/cameras", response_model=CameraStarts)
+def write_camera_start(body: StartIn, conn: sqlite3.Connection = Depends(get_db)) -> CameraStarts:
+    """Writes one camera's band whole: a null clears it. 404 `camera_not_found`."""
+    row = conn.execute(
+        "SELECT name FROM instruments WHERE id = ? AND kind = 'camera'", (body.camera_id,)
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail={"code": "camera_not_found"})
+    with transaction(conn):
+        conn.execute(_WRITE, (row[0], body.band, body.gain, body.offset, body.binning))
+    return _list(conn)

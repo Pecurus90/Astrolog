@@ -1763,21 +1763,39 @@ CREATE TABLE projects (
   finished_at  TEXT,              -- «Segna come finito» dell'utente; NULL: aperto
   -- da dove e' nato: il Planner, o «In corso» nella domanda della prima lettura (44.1)
   origin       TEXT NOT NULL DEFAULT 'planner' CHECK (origin IN ('planner', 'first_reading')),
+  -- Alta, Media, Bassa (tavola Planner v82): primo ordine in Progetti e nella Dashboard
+  priority     TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('high', 'medium', 'low')),
   created_at   TEXT NOT NULL,
   UNIQUE (catalog_slug, rig_key),
   CHECK ((ra_deg IS NULL) = (dec_deg IS NULL) AND (ra_deg IS NULL) = (rotation_deg IS NULL))
 ) STRICT;
 
 -- DICHIARATO. Obiettivi di un progetto per filtro: pannello 0 il campo intero, se no il pannello
--- del mosaico (da 1, riga per riga dall'alto a sinistra). Il totale e' la somma, mai una colonna.
+-- del mosaico (da 1, dall'alto a sinistra). Totale = somma; righe 'stars' fuori dall'obiettivo.
 CREATE TABLE project_goals (
   project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
   panel      INTEGER NOT NULL CHECK (panel >= 0),
+  role       TEXT NOT NULL DEFAULT 'light' CHECK (role IN ('light', 'stars')),
   filter_key TEXT NOT NULL,       -- `filter_words.filter_key` del nome del filtro; '' senza filtro
   goal_s     REAL CHECK (goal_s > 0),
   exposure_s REAL CHECK (exposure_s > 0),  -- la posa proposta per il filtro
+  -- il gruppo di frame di N.I.N.A. (planner.md, "Crea"); NULL: come in N.I.N.A.
+  gain       INTEGER CHECK (gain >= 0),
+  "offset"   INTEGER CHECK ("offset" >= 0),
+  binning    INTEGER CHECK (binning BETWEEN 1 AND 4),  -- 1x1-4x4: una guardia, non una regola
   CHECK (goal_s IS NOT NULL OR exposure_s IS NOT NULL),
-  PRIMARY KEY (project_id, panel, filter_key)
+  PRIMARY KEY (project_id, panel, role, filter_key)
+) STRICT, WITHOUT ROWID;
+
+-- DICHIARATO. Impostazioni > N.I.N.A. (planner.md, "Crea"): partenza di Crea per camera e banda;
+-- NULL = come N.I.N.A. Per nome come `pipeline_camera_bias` (backup, `rigs.follow_rename`).
+CREATE TABLE nina_camera_start (
+  camera   TEXT NOT NULL CHECK (camera <> ''),  -- `instruments.name` della camera
+  band     TEXT NOT NULL CHECK (band IN ('broad', 'narrow')),
+  gain     INTEGER CHECK (gain >= 0),
+  "offset" INTEGER CHECK ("offset" >= 0),
+  binning  INTEGER CHECK (binning BETWEEN 1 AND 4),  -- come `project_goals`
+  PRIMARY KEY (camera, band)
 ) STRICT, WITHOUT ROWID;
 
 -- RILEVATO. Progetto di ogni frame grezzo (planner.md, "Avanzamento"; `spine/project_frames.py`):

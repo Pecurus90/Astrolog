@@ -2244,6 +2244,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/nina/cameras": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Camera Starts
+         * @description One row per camera of Gear, broadband and narrowband, null where nothing is written.
+         */
+        get: operations["camera_starts"];
+        /**
+         * Write Camera Start
+         * @description Writes one camera's band whole: a null clears it. 404 `camera_not_found`.
+         */
+        put: operations["write_camera_start"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/moon/calendar": {
         parameters: {
             query?: never;
@@ -2937,6 +2961,23 @@ export interface components {
             bias_adu: number | null;
             /** Frames */
             frames: number;
+        };
+        /** CameraStart */
+        CameraStart: {
+            /** Camera Id */
+            camera_id: number;
+            /** Camera Name */
+            camera_name: string;
+            broad: components["schemas"]["Start"];
+            narrow: components["schemas"]["Start"];
+        };
+        /** CameraStarts */
+        CameraStarts: {
+            /**
+             * Cameras
+             * @description Every camera of Gear, by name.
+             */
+            cameras: components["schemas"]["CameraStart"][];
         };
         /** CardOnline */
         CardOnline: {
@@ -4232,7 +4273,10 @@ export interface components {
             /** Run Started */
             run_started: boolean;
         };
-        /** GoalIn */
+        /**
+         * GoalIn
+         * @description gain, offset, binning not sent keep what the row had: Modifica sends hours only.
+         */
         GoalIn: {
             /**
              * Filter
@@ -4249,6 +4293,47 @@ export interface components {
             goal_s?: number | null;
             /** Exposure S */
             exposure_s?: number | null;
+            /**
+             * Gain
+             * @description Null: as in N.I.N.A.
+             */
+            gain?: number | null;
+            /** Offset */
+            offset?: number | null;
+            /** Binning */
+            binning?: number | null;
+        };
+        /**
+         * GoalOut
+         * @description A saved row of Crea, as written: the Planner opens the project with it.
+         */
+        GoalOut: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "light" | "stars";
+            /** Panel */
+            panel: number;
+            /** Filter Key */
+            filter_key: string;
+            /**
+             * Filter Name
+             * @description Gear's name; null: no filter row has that key.
+             */
+            filter_name: string | null;
+            /** Passband */
+            passband: string | null;
+            /** Goal S */
+            goal_s: number | null;
+            /** Exposure S */
+            exposure_s: number | null;
+            /** Gain */
+            gain: number | null;
+            /** Offset */
+            offset: number | null;
+            /** Binning */
+            binning: number | null;
         };
         /**
          * Group
@@ -6647,6 +6732,17 @@ export interface components {
             framing?: components["schemas"]["Framing"] | null;
             /** Goals */
             goals?: components["schemas"]["GoalIn"][];
+            /**
+             * Stars
+             * @description 'Frame per le stelle': no goal of the project.
+             */
+            stars?: components["schemas"]["GoalIn"][];
+            /**
+             * Priority
+             * @default medium
+             * @enum {string}
+             */
+            priority: "high" | "medium" | "low";
         };
         /** ProjectDeleted */
         ProjectDeleted: {
@@ -6727,6 +6823,12 @@ export interface components {
             /** Finished At */
             finished_at: string | null;
             /**
+             * Priority
+             * @description The list's first order, high first.
+             * @enum {string}
+             */
+            priority: "high" | "medium" | "low";
+            /**
              * Origin
              * @description first_reading: born from 'In corso' after the first reading.
              * @enum {string}
@@ -6764,6 +6866,11 @@ export interface components {
             unplaced_frames: number;
             /** Nights */
             nights: components["schemas"]["ProjectNight"][];
+            /**
+             * Plan
+             * @description Crea's rows as saved, light first.
+             */
+            plan: components["schemas"]["GoalOut"][];
             /** Months */
             months: components["schemas"]["ProjectMonth"][];
             measures: components["schemas"]["ProjectMeasures"] | null;
@@ -6783,6 +6890,13 @@ export interface components {
             framing?: components["schemas"]["Framing"] | null;
             /** Goals */
             goals?: components["schemas"]["GoalIn"][] | null;
+            /**
+             * Stars
+             * @description Sent: replaces the star rows.
+             */
+            stars?: components["schemas"]["GoalIn"][] | null;
+            /** Priority */
+            priority?: ("high" | "medium" | "low") | null;
             /** Finished */
             finished?: boolean | null;
             /**
@@ -6968,6 +7082,12 @@ export interface components {
             stalled: components["schemas"]["Stalled"] | null;
             /** Finished At */
             finished_at: string | null;
+            /**
+             * Priority
+             * @description The list's first order, high first.
+             * @enum {string}
+             */
+            priority: "high" | "medium" | "low";
             /**
              * Origin
              * @description first_reading: born from 'In corso' after the first reading.
@@ -8575,6 +8695,18 @@ export interface components {
              */
             for_months: number;
         };
+        /** Start */
+        Start: {
+            /**
+             * Gain
+             * @description Null: as in N.I.N.A.
+             */
+            gain?: number | null;
+            /** Offset */
+            offset?: number | null;
+            /** Binning */
+            binning?: number | null;
+        };
         /** StartExpressionOut */
         StartExpressionOut: {
             /** Text */
@@ -8601,6 +8733,25 @@ export interface components {
              * @description FWHM in arcseconds; false: in px, no sky scale.
              */
             arcsec: boolean;
+        };
+        /** StartIn */
+        StartIn: {
+            /**
+             * Gain
+             * @description Null: as in N.I.N.A.
+             */
+            gain?: number | null;
+            /** Offset */
+            offset?: number | null;
+            /** Binning */
+            binning?: number | null;
+            /** Camera Id */
+            camera_id: number;
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "broad" | "narrow";
         };
         /** StartRowsOut */
         StartRowsOut: {
@@ -13164,6 +13315,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+        };
+    };
+    camera_starts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CameraStarts"];
+                };
+            };
+        };
+    };
+    write_camera_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CameraStarts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -45,11 +45,13 @@ GROUP BY n.id ORDER BY n.night_date DESC, n.id DESC
 # as dicts for the same reason, `sqlite3.Row` ignores a key's case too
 _FILTERS = "SELECT name, passband FROM filters"
 _HOURS = "SELECT * FROM project_hours WHERE {}"
-_GOALS = "SELECT * FROM project_goals WHERE {}"
+_GOALS = "SELECT * FROM project_goals WHERE role = 'light' AND {}"  # stars have no goal
+_PLAN = "SELECT * FROM project_goals WHERE project_id = ? ORDER BY role, panel, filter_key"
 _ONE = "project_id = ?"
 _ALL = "1"
 _BY_ID = " WHERE p.id = :id"
-_IN_ORDER = " ORDER BY p.id"
+# Alta, Media, Bassa first (planner.md, "Crea"), then the order of creation
+_IN_ORDER = " ORDER BY CASE p.priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, p.id"
 _SEASONS = "SELECT month, visible_s, good FROM project_seasons WHERE project_id = ? ORDER BY month"
 _MEASURED = f"SELECT {', '.join(_MEASURES)} FROM project_measures WHERE project_id = ?"  # noqa: S608
 _OFFER_HOURS = "SELECT * FROM project_offer_hours"
@@ -183,7 +185,8 @@ def _row(
         "goal_reached": goal is not None and done >= goal, "bar": _bar(slots, count),
         "last_night": last, "next_night": nxt, "back_month": r["back_month"],
         "stalled": _stalled(r) if group == "stalled" else None,
-        "finished_at": r["finished_at"], "origin": r["origin"], "framing": _framing(r),
+        "finished_at": r["finished_at"], "origin": r["origin"], "priority": r["priority"],
+        "framing": _framing(r),
         "kind": "mosaic" if count > 1 else r["shooting"], "panel_count": count,
         "panels": panels(slots, count), "window_until_month": r["window_until"],
         "tonight": _tonight(r),
@@ -222,12 +225,24 @@ def detail(conn: sqlite3.Connection, project_id: int) -> dict | None:
     unplaced = sum(s["frames"] for s in out["filters"] if s["panel"] == 0)
     out["unplaced_frames"] = unplaced if out["panel_count"] > 1 else 0
     out["nights"] = _nights(conn, project_id)
+    out["plan"] = _plan(conn, project_id)
     out["months"] = [
         {"month": r[0], "visible_s": r[1], "good": bool(r[2])}
         for r in conn.execute(_SEASONS, (project_id,))
     ]
     m = conn.execute(_MEASURED, (project_id,)).fetchone()
     out["measures"] = None if m is None else dict(zip(_MEASURES, m, strict=True))
+    return out
+
+
+def _plan(conn: sqlite3.Connection, project_id: int) -> list[dict]:
+    """Crea's rows as saved, light first, with Gear's name of each filter."""
+    names = _filters(conn)
+    out = []
+    for r in _dicts(conn.execute(_PLAN, (project_id,))):
+        r.pop("project_id")
+        r["filter_name"], r["passband"] = names.get(r["filter_key"], (None, None))
+        out.append(r)
     return out
 
 

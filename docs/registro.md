@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 516; senza fonte: 0.
-Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T tecnico: 148.
+Valori: 518; senza fonte: 0.
+Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T tecnico: 150.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -97,6 +97,7 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T
 | Framing.cols | `Field(default=1, ge=1, le=20)` | T |
 | Framing.rows | `Field(default=1, ge=1, le=20)` | T |
 | Framing.overlap_pct | `Field(default=20, ge=0, lt=100)` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
+| GoalIn.binning | `Field(default=None, ge=1, le=4)` | T |
 | ProjectEdit.name | `max_length=120,` | T |
 
 ### api/models_selection.py
@@ -226,6 +227,12 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T
 | simbolo | valore | fonte |
 |---|---|---|
 | Key | `Annotated[str, Query(max_length=500)]` | T |
+
+### api/settings_nina.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| Start.binning | `Field(default=None, ge=1, le=4)` | T |
 
 ### api/sites.py
 

@@ -31,7 +31,8 @@ SELECT p.id, COALESCE(p.ra_deg, c.ra_deg, a.ra_deg) AS ra_deg,
 FROM projects p LEFT JOIN catalog_entries c ON c.slug = p.catalog_slug
 LEFT JOIN added_objects a ON :added || a.key = p.catalog_slug
 """
-_GOAL_FILTERS = "SELECT DISTINCT project_id, filter_key FROM project_goals"
+# the light's filters: frames for the stars do not make a project broadband
+_GOAL_FILTERS = "SELECT DISTINCT project_id, filter_key FROM project_goals WHERE role = 'light'"
 
 
 @dataclass(frozen=True, slots=True)

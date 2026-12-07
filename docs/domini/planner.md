@@ -153,18 +153,18 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
   altri **in «Tutti i filtri»**, chiuso, mai tolti: l'Hα su camera a colori e' un uso reale (Marco).
 - **Ore per filtro** in ore e minuti, totale sotto; col mosaico «per pannello» e il totale. Per
   filtro **posa, gain, offset, binning** (Marco, 7/12/2026: il gruppo di frame di N.I.N.A.); gain,
-  offset e binning partono da Impostazioni › N.I.N.A., per camera e banda, cambiabili nel piano.
-- **Frame per le stelle** (Marco, 7/12/2026), spunta: una riga sotto i filtri con filtri, posa,
-  totale, gain, offset, binning propri. Colore: un filtro (L-Pro, 30 s, 1 h); mono: R, G, B col
-  totale in parti uguali (1 h: 20 min per canale).
-- **Partenza da Impostazioni › Planner** (tavola v82, DECISIONI v71 8.7): ore in tutto (10 h)
-  divise fra i filtri, posa 120 s in banda larga e 300 s in banda stretta, fonte «nessuna
-  convenzione: scegli tu». Progetto in corso: le ore che mancano. Supera «Crea parte vuota».
+  offset e binning partono da Impostazioni › N.I.N.A. (per nome della camera e banda; vuoto: come
+  N.I.N.A.), cambiabili nel piano; Modifica in Progetti non li tocca.
+- **Frame per le stelle** (Marco, 7/12/2026), spunta: righe proprie, fuori da obiettivo e banda del
+  progetto. Colore: un filtro (L-Pro, 30 s, 1 h); mono: R, G, B in parti uguali (1 h: 20 min).
+  Le ore fatte restano per filtro: un frame R per le stelle avanza anche la R della luce.
+- **Partenza da Impostazioni › Planner** (tavola v82): 10 h divise fra i filtri, posa 120 s larga,
+  300 s stretta, «nessuna convenzione: scegli tu». Progetto in corso: le ore che mancano.
 - **Priorita'** Alta · Media · Bassa (tavola v82): l'ordine in Progetti e nella Dashboard.
 - **Da un progetto o dall'archivio** (Marco, 6/12/2026): nome modificabile, ore fatte per filtro
   (anche senza obiettivo), filtri aggiunti, inquadratura dai frame; caso di prova NGC 1499.
-- **Salva** porta alla scheda nuova in Progetti. Stesso oggetto e setup: nessun doppione, si mostra
-  quello («Questo oggetto ha gia' un progetto con questo setup.» · «Apri il progetto»).
+- **Salva** porta alla scheda in Progetti. Stesso oggetto e setup: si aggiorna quello (tavola v84,
+  «Aggiorna il progetto»); la creazione resta 409 `project_exists`.
 
 ### I giudizi (Marco, 18-19/10/2026)
 

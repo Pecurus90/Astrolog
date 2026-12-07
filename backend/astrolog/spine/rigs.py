@@ -375,6 +375,13 @@ def follow_piece(
     if kind in KEY_KINDS:
         follow_rename(conn, old_name, new_name, now)
         signature.follow_piece(conn, kind, old_name, new_name, now)  # and the gear answers
+    if kind == InstrumentKind.CAMERA and old_name != new_name:
+        # N.I.N.A.'s start values by camera name, cameras only: the kept camera's win
+        conn.execute(
+            "UPDATE OR IGNORE nina_camera_start SET camera = ? WHERE camera = ?",
+            (new_name, old_name),
+        )
+        conn.execute("DELETE FROM nina_camera_start WHERE camera = ?", (old_name,))
     if kind in VALUE_KINDS:
         conn.execute(
             "UPDATE declarations SET value = ?"
