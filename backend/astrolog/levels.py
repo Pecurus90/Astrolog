@@ -51,6 +51,20 @@ class SamplingClass(StrEnum):
     OVER = "over"
 
 
+# Arcsec as the page shows them, so "limite 0,7" and an hour at 0,7 agree. [T]
+SHOWN_DIGITS = 1
+
+
+def sampling_of(seeing_from: float, seeing_to: float, seeing: float) -> SamplingClass:
+    """Ideal inside the band the rig's scale is best for, edges included (ADR 0021); all as
+    shown, to a tenth: Meteo and the Planner judge alike."""
+    seeing_from, seeing_to = round(seeing_from, SHOWN_DIGITS), round(seeing_to, SHOWN_DIGITS)
+    seeing = round(seeing, SHOWN_DIGITS)
+    if seeing < seeing_from:
+        return SamplingClass.UNDER
+    return SamplingClass.OVER if seeing > seeing_to else SamplingClass.IDEAL
+
+
 def tilt_level(tilt_pct: float) -> Verdict:
     """ADR 0044: a frame's tilt, or a night's median of it."""
     if tilt_pct <= TILT_GOOD_PCT:

@@ -25,7 +25,7 @@ def mosaic_side(side_deg: float, panels: int, overlap_pct: float) -> float:
     return side_deg * (1 + (panels - 1) * (1 - overlap_pct / 100))
 
 
-def _offsets(f: Framing, width_deg: float, height_deg: float) -> list[tuple[float, float]]:
+def offsets(f: Framing, width_deg: float, height_deg: float) -> list[tuple[float, float]]:
     """Image offsets of the panel centres in degrees, x right, y down, panel 1 first."""
     step_x = width_deg * (1 - f.overlap_pct / 100)
     step_y = height_deg * (1 - f.overlap_pct / 100)
@@ -42,7 +42,7 @@ def _turn(f: Framing) -> tuple[float, float]:
     return math.cos(r), math.sin(r)
 
 
-def _shift(f: Framing, dx_deg: float, dy_deg: float) -> tuple[float, float]:
+def shift(f: Framing, dx_deg: float, dy_deg: float) -> tuple[float, float]:
     """`ShiftStenographic`: image offset to sky, on the stereographic plane at the centre."""
     x, y = math.radians(-dx_deg), math.radians(-dy_deg)
     c, s = _turn(f)
@@ -66,7 +66,7 @@ def _clamp(v: float) -> float:
     return max(-1.0, min(1.0, v))
 
 
-def _unshift(f: Framing, ra_deg: float, dec_deg: float) -> tuple[float, float] | None:
+def unshift(f: Framing, ra_deg: float, dec_deg: float) -> tuple[float, float] | None:
     """The inverse: sky to image offset; `None` on the far side, which has no projection."""
     d0, d = math.radians(f.dec_deg), math.radians(dec_deg)
     d_ra = math.radians(ra_deg - f.ra_deg)
@@ -83,7 +83,7 @@ def _unshift(f: Framing, ra_deg: float, dec_deg: float) -> tuple[float, float] |
 
 def panel_centers(f: Framing, width_deg: float, height_deg: float) -> list[tuple[float, float]]:
     """(RA, Dec) of each panel, panel 1 first."""
-    return [_shift(f, dx, dy) for dx, dy in _offsets(f, width_deg, height_deg)]
+    return [shift(f, dx, dy) for dx, dy in offsets(f, width_deg, height_deg)]
 
 
 def panel_of(
@@ -91,13 +91,13 @@ def panel_of(
 ) -> int | None:
     """The panel, from 1, whose field holds the point; in an overlap the nearer centre wins.
     `None` outside every panel. The frame's own angle does not count (planner.md)."""
-    point = _unshift(f, ra_deg, dec_deg)
+    point = unshift(f, ra_deg, dec_deg)
     if point is None:
         return None
     x, y = point
     inside = [
         (math.hypot(x - cx, y - cy), n)
-        for n, (cx, cy) in enumerate(_offsets(f, width_deg, height_deg), start=1)
+        for n, (cx, cy) in enumerate(offsets(f, width_deg, height_deg), start=1)
         if abs(x - cx) <= width_deg / 2 and abs(y - cy) <= height_deg / 2
     ]
     return min(inside)[1] if inside else None

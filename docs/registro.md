@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 500; senza fonte: 0.
-Fonti: C norma: 237; U usanza: 9; D metodo: 42; M misura: 24; P decisione: 57; T tecnico: 137.
+Valori: 516; senza fonte: 0.
+Fonti: C norma: 239; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T tecnico: 148.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -67,6 +67,25 @@ Fonti: C norma: 237; U usanza: 9; D metodo: 42; M misura: 24; P decisione: 57; T
 | ListQuery.ra_min | `Field(None, ge=0, le=360, description="Round: from 300 to 30 crosse...` | T |
 | ListQuery.ra_max | `Field(None, ge=0, le=360)` | T |
 | ListQuery.constellation | `Field(None, max_length=3, description="IAU code.")` | C IAU constellation abbreviations: three letters |
+
+### api/models_planner_frame.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| TrialIn.focal_mm | `Field(gt=0, le=20000)` | T |
+| TrialIn.factor | `Field(1.0, gt=0, le=5, description="Reducer below 1, Barlow above.")` | T |
+| TrialIn.pixel_um | `Field(gt=0, le=50)` | T |
+| TrialIn.width_px | `Field(gt=0, le=100000)` | T |
+| TrialIn.height_px | `Field(gt=0, le=100000)` | T |
+| TrialIn.aperture_mm | `le=5000,` | T |
+| FrameIn.rigs | `max_length=2,` | D tavola v84 Planner:949: a second setup, dashed |
+| FrameIn.rotation_deg | `lt=360,` | T |
+| FrameIn.cols | `Field(1, ge=1, le=6)` | D tavola v84 Planner:957-958 |
+| FrameIn.rows | `Field(1, ge=1, le=6)` | D tavola v84 Planner:957-958 |
+| FrameIn.overlap_pct | `Field(20.0, ge=0, le=90)` | C N.I.N.A. overlapPercentage = 0.2 |
+| FrameIn.ra_deg | `lt=360,` | T |
+| FrameIn.dec_deg | `Field(None, ge=-90, le=90)` | T |
+| FrameIn.altitude_deg | `le=90,` | T |
 
 ### api/models_projects.py
 
@@ -1023,12 +1042,24 @@ Fonti: C norma: 237; U usanza: 9; D metodo: 42; M misura: 24; P decisione: 57; T
 |---|---|---|
 | _ROUNDS | `2` | P ADR 0016 |
 
+### spine/planner_frame.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| OUTLINE_POINTS | `72` | T |
+
 ### spine/planner_search.py
 
 | simbolo | valore | fonte |
 |---|---|---|
 | NAME_FROM | `3` | D tavola v84 cupola.js:86-98: common names from three characters |
 | MISSPELT_FROM | `4` | D old catalogs/lookup.py:363: one letter off from four characters |
+
+### spine/planner_setups.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _ARCSEC_UM_PER_MM | `206.265` | C planner.md:221, Fruchter & Hook 1998 |
 
 ### spine/previews.py
 
@@ -1076,7 +1107,7 @@ Fonti: C norma: 237; U usanza: 9; D metodo: 42; M misura: 24; P decisione: 57; T
 
 | simbolo | valore | fonte |
 |---|---|---|
-| _HALF_HOUR | `dt.timedelta(minutes=30)` | T |
+| HALF_HOUR | `dt.timedelta(minutes=30)` | T |
 | _GAP_S | `60` | T |
 
 ### spine/rewrite.py

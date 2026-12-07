@@ -952,6 +952,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/object/{key}/frame": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Planner Object Frame
+         * @description The object in the field of each setup, at the angle, mosaic and centre asked: a
+         *     calculation on the gesture's input, nothing written (planner.md, "Il setup", "I giudizi").
+         *
+         *     - **`fit`**: the object's ellipse (catalogue axes and angle; a circle of the major without
+         *       an angle) inside the whole field; `fits_rotated`: another angle holds it, same centre.
+         *     - **Shapes** on the screen plane at the field's centre, North up and East left.
+         *     - **Sampling** against the median forecast seeing over the object's visible hours tonight,
+         *       above the altitude; `seeing_state` says why there is none.
+         *
+         *     404 `not_found`: no object; 404 `no_rig`; 409 `no_field`: a rig lacks its field or scale.
+         */
+        post: operations["planner_object_frame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/online": {
         parameters: {
             query?: never;
@@ -3683,6 +3712,12 @@ export interface components {
             /** Integration S */
             integration_s: number;
         };
+        /**
+         * Fit
+         * @description Tavola v84 Planner:960: "entra nel campo", "entra se lo ruoti", "esce dal campo".
+         * @enum {string}
+         */
+        Fit: "fits" | "fits_rotated" | "out" | "unknown";
         /** FolderCreate */
         FolderCreate: {
             /** Root Path */
@@ -3901,6 +3936,50 @@ export interface components {
             frame_id: number;
             /** @description Why its files did not all go; the ones gone stay gone. */
             reason: components["schemas"]["Reason"];
+        };
+        /** FrameIn */
+        FrameIn: {
+            /**
+             * Rigs
+             * @description Attrezzatura's rigs, the second dashed (planner.md:100).
+             * @default []
+             */
+            rigs: number[];
+            /** @description Drawn first, before the rigs. */
+            trial?: components["schemas"]["TrialIn"] | null;
+            /**
+             * Rotation Deg
+             * @description From North through East.
+             * @default 0
+             */
+            rotation_deg: number;
+            /**
+             * Cols
+             * @default 1
+             */
+            cols: number;
+            /**
+             * Rows
+             * @default 1
+             */
+            rows: number;
+            /**
+             * Overlap Pct
+             * @default 20
+             */
+            overlap_pct: number;
+            /**
+             * Ra Deg
+             * @description Field centre; null: the object.
+             */
+            ra_deg?: number | null;
+            /** Dec Deg */
+            dec_deg?: number | null;
+            /**
+             * Altitude Deg
+             * @description For the seeing's hours; null: the Impostazioni's.
+             */
+            altitude_deg?: number | null;
         };
         /**
          * FrameMeasuresOut
@@ -6377,6 +6456,25 @@ export interface components {
              */
             key: string;
         };
+        /** PlannerFrame */
+        PlannerFrame: {
+            /**
+             * Outline
+             * @description The object's ellipse, a circle of the major without an angle; empty without a size.
+             */
+            outline: [
+                number,
+                number
+            ][];
+            /**
+             * Seeing Arcsec
+             * @description Median forecast over the visible hours tonight (planner.md:176).
+             */
+            seeing_arcsec: number | null;
+            seeing_state: components["schemas"]["SeeingState"];
+            /** Setups */
+            setups: components["schemas"]["SetupFrame"][];
+        };
         /** PlannerList */
         PlannerList: {
             /** @description `stale`: written for older thresholds or catalogue, shown while the sky round rewrites it; `pending`: tonight not written yet; `no_site`: no home site or zone. */
@@ -7469,6 +7567,21 @@ export interface components {
          * @enum {string}
          */
         SamplingClass: "severe_under" | "under" | "ideal" | "over";
+        /** SamplingOut */
+        SamplingOut: {
+            /** @description Against the forecast seeing (ADR 0021); null without it. */
+            seeing_class: components["schemas"]["SamplingClass"] | null;
+            /**
+             * Bin2 Scale
+             * @description Arcsec per pixel binned 2 x 2.
+             */
+            bin2_scale: number;
+            /**
+             * Pixel Max Um
+             * @description Largest pixel that samples the seeing at half, at this focal.
+             */
+            pixel_max_um: number | null;
+        };
         /**
          * ScanAllStarted
          * @description What the "read them all" action did: the folders started, each with its receipt, and the
@@ -7697,6 +7810,11 @@ export interface components {
             archive_empty: boolean;
             examples: components["schemas"]["SearchExamples"];
         };
+        /**
+         * SeeingState
+         * @enum {string}
+         */
+        SeeingState: "known" | "no_sky" | "not_visible" | "no_key" | "no_forecast";
         /** SelectionChartOut */
         SelectionChartOut: {
             /** Groups */
@@ -7921,6 +8039,45 @@ export interface components {
             limit: number;
             /** Offset */
             offset: number;
+        };
+        /** SetupFrame */
+        SetupFrame: {
+            /**
+             * Rig Id
+             * @description Null: the trial setup.
+             */
+            rig_id: number | null;
+            /** Name */
+            name: string | null;
+            /**
+             * Width Deg
+             * @description One panel.
+             */
+            width_deg: number;
+            /** Height Deg */
+            height_deg: number;
+            /**
+             * Total Width Deg
+             * @description The mosaic's whole field.
+             */
+            total_width_deg: number;
+            /** Total Height Deg */
+            total_height_deg: number;
+            /** Scale Arcsec Px */
+            scale_arcsec_px: number;
+            /** Focal Ratio */
+            focal_ratio: number | null;
+            /** @description At the angle and centre asked; `fits_rotated`: another angle. */
+            fit: components["schemas"]["Fit"];
+            /**
+             * Panels
+             * @description Four corners each, panel 1 first, row by row.
+             */
+            panels: [
+                number,
+                number
+            ][][];
+            sampling: components["schemas"]["SamplingOut"];
         };
         /**
          * Shooting
@@ -8721,6 +8878,31 @@ export interface components {
              * @description When `dark_s` is 0 (midnight sun, white nights): the first night (`YYYY-MM-DD`) with astronomical dark again. `None` when tonight has dark, or no night.
              */
             dark_returns?: string | null;
+        };
+        /**
+         * TrialIn
+         * @description Only to look: never saved.
+         */
+        TrialIn: {
+            /** Focal Mm */
+            focal_mm: number;
+            /**
+             * Factor
+             * @description Reducer below 1, Barlow above.
+             * @default 1
+             */
+            factor: number;
+            /** Pixel Um */
+            pixel_um: number;
+            /** Width Px */
+            width_px: number;
+            /** Height Px */
+            height_px: number;
+            /**
+             * Aperture Mm
+             * @description Null: no focal ratio.
+             */
+            aperture_mm?: number | null;
         };
         /**
          * TypeGroup
@@ -11072,6 +11254,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlannerObject"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_object_frame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FrameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerFrame"];
                 };
             };
             /** @description Validation Error */

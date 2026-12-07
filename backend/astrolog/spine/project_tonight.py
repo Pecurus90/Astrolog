@@ -20,7 +20,7 @@ COLUMNS = (
     "exposure_s",
 )  # fmt: skip
 # [T] as weather/nights.py: an hourly value stands for the hour around its instant
-_HALF_HOUR = dt.timedelta(minutes=30)
+HALF_HOUR = dt.timedelta(minutes=30)
 # A visible stretch the forecast does not reach, past this, makes the exposure unknown.
 _GAP_S = 60  # [T] a minute of rounding at the edges, not a rule
 _HOURS = "SELECT hours_json FROM weather_view WHERE site_id = ? AND model = ? AND night_date = ?"
@@ -42,7 +42,7 @@ def exposure_s(visible: Sequence[Span], hours: Sequence[dict]) -> int | None:
     kept = covered = 0.0
     for h in hours:
         at = dt.datetime.fromisoformat(h["at"])
-        seconds = sum(_overlap_s(s, at - _HALF_HOUR, at + _HALF_HOUR) for s in visible)
+        seconds = sum(_overlap_s(s, at - HALF_HOUR, at + HALF_HOUR) for s in visible)
         if not seconds:
             continue
         if h.get("transparency") is None:
@@ -53,7 +53,8 @@ def exposure_s(visible: Sequence[Span], hours: Sequence[dict]) -> int | None:
     return None if total - covered > _GAP_S else round(kept)
 
 
-def _hours(conn: sqlite3.Connection, site_id: int, day: str) -> list[dict]:
+def forecast_hours(conn: sqlite3.Connection, site_id: int, day: str) -> list[dict]:
+    """The night's hours of the weather model the Impostazioni chose, as the Meteo shows them."""
     row = conn.execute(_HOURS, (site_id, config.read(conn).weather_model, day)).fetchone()
     return json.loads(row[0]) if row else []
 
@@ -83,7 +84,7 @@ def refresh(conn: sqlite3.Connection, tonight: dt.date) -> int:
     centres = project_seasons.centres(conn)
     bands = project_seasons.goal_bands(conn)
     place = None if site is None else site.place()
-    hours = _hours(conn, site.id, day) if site else []
+    hours = forecast_hours(conn, site.id, day) if site else []
     light = [(h["at"], h.get("transparency")) for h in hours]
     keys = [getattr(prefs, k) for k in sorted(config.AHEAD_KEYS)]
     nights = Nights(site, prefs) if site and site.timezone else None

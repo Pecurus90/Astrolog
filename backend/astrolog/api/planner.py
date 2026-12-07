@@ -12,7 +12,19 @@ from ..clock import now_iso
 from ..db import config
 from ..db.transaction import transaction
 from ..site_of import home_tonight
-from ..spine import added_objects, online_names, planner_list, planner_object, planner_search
+from ..spine import (
+    added_objects,
+    online_names,
+    planner_frame,
+    planner_list,
+    planner_object,
+    planner_search,
+    planner_setups,
+    project_panels,
+)
+from ..spine.planner_frame import Shape
+from ..spine.planner_setups import Trial
+from ..spine.project_panels import Framing
 from .deps import get_db
 from .models_planner import (
     ListQuery,
@@ -30,6 +42,7 @@ from .models_planner import (
     SkyTrackPoint,
     SkyWhere,
 )
+from .models_planner_frame import FrameIn, PlannerFrame, SamplingOut, SetupFrame
 from .models_projects import ProjectRow
 from .models_review import OnlineFound
 
@@ -164,6 +177,74 @@ def planner_object_card(
         window_until=c.window_until,
         back_month=c.back_month,
         projects=[ProjectRow.model_validate(p) for p in c.projects],
+    )
+
+
+def _setups(conn: sqlite3.Connection, body: FrameIn) -> list[planner_setups.Setup]:
+    out = (
+        [] if body.trial is None else [planner_setups.trial_setup(Trial(**body.trial.model_dump()))]
+    )
+    for rig_id in body.rigs:
+        try:
+            found = planner_setups.rig_setup(conn, rig_id)
+        except planner_setups.NoFieldError:
+            raise HTTPException(
+                status_code=409, detail={"code": "no_field", "rig_id": rig_id}
+            ) from None
+        if found is None:
+            raise HTTPException(status_code=404, detail={"code": "no_rig", "rig_id": rig_id})
+        out.append(found)
+    return out
+
+
+def _setup_frame(
+    s: planner_setups.Setup, f: Framing, shape: Shape, seeing: float | None
+) -> SetupFrame:
+    return SetupFrame(
+        rig_id=s.rig_id, name=s.name, width_deg=s.width_deg, height_deg=s.height_deg,
+        total_width_deg=project_panels.mosaic_side(s.width_deg, f.cols, f.overlap_pct),
+        total_height_deg=project_panels.mosaic_side(s.height_deg, f.rows, f.overlap_pct),
+        scale_arcsec_px=s.scale_arcsec_px, focal_ratio=s.focal_ratio,
+        fit=planner_frame.fit(shape, f, s.width_deg, s.height_deg),
+        panels=planner_frame.panels(f, s.width_deg, s.height_deg),
+        sampling=SamplingOut(**asdict(planner_setups.sampling(s, seeing))),
+    )  # fmt: skip
+
+
+@router.post("/planner/object/{key}/frame", response_model=PlannerFrame)
+def planner_object_frame(
+    key: str, body: FrameIn, conn: sqlite3.Connection = Depends(get_db)
+) -> PlannerFrame:
+    """The object in the field of each setup, at the angle, mosaic and centre asked: a
+    calculation on the gesture's input, nothing written (planner.md, "Il setup", "I giudizi").
+
+    - **`fit`**: the object's ellipse (catalogue axes and angle; a circle of the major without
+      an angle) inside the whole field; `fits_rotated`: another angle holds it, same centre.
+    - **Shapes** on the screen plane at the field's centre, North up and East left.
+    - **Sampling** against the median forecast seeing over the object's visible hours tonight,
+      above the altitude; `seeing_state` says why there is none.
+
+    404 `not_found`: no object; 404 `no_rig`; 409 `no_field`: a rig lacks its field or scale."""
+    prefs = config.read(conn)
+    altitude = prefs.planner_alt_deg if body.altitude_deg is None else body.altitude_deg
+    night = home_tonight(conn)
+    card = planner_object.card(conn, key, altitude_deg=altitude, moon="none", night=night)
+    if card is None:
+        raise HTTPException(status_code=404, detail={"code": "not_found"})
+    e = card.entry
+    shape = Shape(e.size_major, e.size_minor, e.angle_deg, e.ra_deg, e.dec_deg)
+    f = Framing(
+        e.ra_deg if body.ra_deg is None else body.ra_deg,
+        e.dec_deg if body.dec_deg is None else body.dec_deg,
+        body.rotation_deg, body.cols, body.rows, body.overlap_pct,
+    )  # fmt: skip
+    setups = _setups(conn, body)
+    seeing, state = planner_setups.sky_seeing(conn, card)
+    return PlannerFrame(
+        outline=planner_frame.outline(shape, f),
+        seeing_arcsec=seeing,
+        seeing_state=state,
+        setups=[_setup_frame(s, f, shape, seeing) for s in setups],
     )
 
 

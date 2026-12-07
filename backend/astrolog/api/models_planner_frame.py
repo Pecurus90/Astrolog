@@ -1,0 +1,97 @@
+"""The object in the field (planner.md, "Il setup", "La carta", "I giudizi"): shapes and judgements
+ready for the screen. Plane: North up, East left; x toward West, y toward South, in arcmin."""
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from ..levels import SamplingClass
+from ..spine.planner_frame import Fit
+from ..spine.planner_setups import SeeingState
+
+Point = tuple[float, float]
+
+
+class TrialIn(BaseModel):
+    """Only to look: never saved."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    focal_mm: float = Field(gt=0, le=20000)  # [T] past any amateur focal
+    factor: float = Field(1.0, gt=0, le=5, description="Reducer below 1, Barlow above.")  # [T]
+    pixel_um: float = Field(gt=0, le=50)  # [T]
+    width_px: int = Field(gt=0, le=100000)  # [T]
+    height_px: int = Field(gt=0, le=100000)  # [T]
+    aperture_mm: float | None = Field(
+        None,
+        gt=0,
+        le=5000,  # [T] past any amateur aperture
+        description="Null: no focal ratio.",
+    )
+
+
+class FrameIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    rigs: list[int] = Field(
+        [],
+        max_length=2,  # [D tavola v84 Planner:949: a second setup, dashed]
+        description="Attrezzatura's rigs, the second dashed (planner.md:100).",
+    )
+    trial: TrialIn | None = Field(None, description="Drawn first, before the rigs.")
+    rotation_deg: float = Field(
+        0.0,
+        ge=0,
+        lt=360,  # [T] one turn; the page shows it modulo 180 (planner.md:115)
+        description="From North through East.",
+    )
+    cols: int = Field(1, ge=1, le=6)  # [D tavola v84 Planner:957-958]
+    rows: int = Field(1, ge=1, le=6)  # [D tavola v84 Planner:957-958]
+    overlap_pct: float = Field(20.0, ge=0, le=90)  # [C N.I.N.A. overlapPercentage = 0.2]
+    ra_deg: float | None = Field(
+        None,
+        ge=0,
+        lt=360,  # [T] the sphere
+        description="Field centre; null: the object.",
+    )
+    dec_deg: float | None = Field(None, ge=-90, le=90)  # [T] the sphere
+    altitude_deg: int | None = Field(
+        None,
+        ge=0,
+        le=90,  # [T] as RANGES planner_alt_deg in db/config.py
+        description="For the seeing's hours; null: the Impostazioni's.",
+    )
+
+
+class SamplingOut(BaseModel):
+    seeing_class: SamplingClass | None = Field(
+        description="Against the forecast seeing (ADR 0021); null without it."
+    )
+    bin2_scale: float = Field(description="Arcsec per pixel binned 2 x 2.")
+    pixel_max_um: float | None = Field(
+        description="Largest pixel that samples the seeing at half, at this focal."
+    )
+
+
+class SetupFrame(BaseModel):
+    rig_id: int | None = Field(description="Null: the trial setup.")
+    name: str | None
+    width_deg: float = Field(description="One panel.")
+    height_deg: float
+    total_width_deg: float = Field(description="The mosaic's whole field.")
+    total_height_deg: float
+    scale_arcsec_px: float
+    focal_ratio: float | None
+    fit: Fit = Field(description="At the angle and centre asked; `fits_rotated`: another angle.")
+    panels: list[list[Point]] = Field(description="Four corners each, panel 1 first, row by row.")
+    sampling: SamplingOut
+
+
+class PlannerFrame(BaseModel):
+    outline: list[Point] = Field(
+        description="The object's ellipse, a circle of the major without an angle; empty "
+        "without a size."
+    )
+    seeing_arcsec: float | None = Field(
+        description="Median forecast over the visible hours tonight (planner.md:176)."
+    )
+    seeing_state: SeeingState
+    setups: list[SetupFrame]

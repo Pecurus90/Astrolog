@@ -8,14 +8,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from ..levels import SamplingClass, Verdict
+from ..levels import SHOWN_DIGITS, Verdict, sampling_of
 
 # Seeing as F: star FWHM^2 doubles, exposure x2 for stars. [P ADR 0039]
 MARGINAL_PER_FLOOR = 1.0
 # Seeing as sqrt(3) F: star FWHM doubles. [P ADR 0039]
 NOGO_PER_FLOOR = math.sqrt(3)
-# Arcsec as the page shows them, so "limite 0,7" and an hour at 0,7 agree. [T]
-SHOWN_DIGITS = 1
 
 _RIGS = "SELECT subject_id, numbers_json FROM gear_numbers WHERE subject = 'rig'"
 _FRAMES = (
@@ -38,14 +36,6 @@ class Rig:
     seeing_to: float
     floor_arcsec: float | None
     floor_missing: Mapping[str, Any] | None
-
-
-def _sampling(seeing_from: float, seeing_to: float, seeing: float) -> SamplingClass:
-    # ideal inside the written band, edges included (ADR 0021); all as shown, to a tenth
-    seeing = round(seeing, SHOWN_DIGITS)
-    if seeing < seeing_from:
-        return SamplingClass.UNDER
-    return SamplingClass.OVER if seeing > seeing_to else SamplingClass.IDEAL
 
 
 def _level(floor: float | None, worst: float | None) -> Verdict | None:
@@ -76,7 +66,7 @@ def judged(seeing: Mapping[str, Any] | None, rigs: Sequence[Rig]) -> list[dict[s
                 "scale_arcsec_px": scale,
                 "seeing_from": seeing_from,
                 "seeing_to": seeing_to,
-                "sampling": _sampling(seeing_from, seeing_to, mean),
+                "sampling": sampling_of(seeing_from, seeing_to, mean),
                 "floor_arcsec": floor,
                 "floor_missing": None if floor is not None else rig.floor_missing,
                 "seeing_level": _level(floor, worst),

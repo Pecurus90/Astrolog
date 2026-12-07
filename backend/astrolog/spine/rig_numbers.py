@@ -107,11 +107,20 @@ def _seeing_floor(rig: RigCard) -> Number:
     return {"value": seeing_floor_arcsec(aperture_mm, scale)}
 
 
+def field_deg(
+    pixel_um: float, width_px: int, height_px: int, focal_mm: float
+) -> tuple[float, float]:
+    """The sensor's sides on the sky, in degrees: a rig's or the Planner's trial setup."""
+    side = lambda px: math.degrees(2 * math.atan(pixel_um * px / 1000 / (2 * focal_mm)))  # noqa: E731
+    return side(width_px), side(height_px)
+
+
 def _field(rig: RigCard) -> Number:
-    width, height = _sensor_mm(rig.camera)
-    focal = _focal(rig)
-    side = lambda mm: math.degrees(2 * math.atan(mm / (2 * focal)))  # noqa: E731
-    return {"width": side(width), "height": side(height)}
+    camera = rig.camera
+    pixel = _need(camera, "camera", "pixel_size_um")
+    width_px, height_px = _need(camera, "camera", "width_px"), _need(camera, "camera", "height_px")
+    width, height = field_deg(pixel, width_px, height_px, _focal(rig))
+    return {"width": width, "height": height}
 
 
 def _sensor_size(camera: Card | None, kind: str = "camera") -> Number:
