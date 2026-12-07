@@ -126,9 +126,11 @@ Da tramonto ad alba (Giorno: da alba a tramonto), orizzontale sul desktop.
   autofocus 1 × 3 min → 1 h 05».
 - **Mosaico Deep sky**: tutti i pannelli ogni notte, dal piu' indietro, e il primo cambia ogni
   notte (Mosaic Completion di Target Scheduler): «pannelli 3 · 4 · 1 · 2».
-- **Meridian flip**: un blocco puo' passare il meridiano e paga il flip (tacca «Flip»). Con la
-  «pausa prima del meridiano» scritta in Impostazioni il piano evita la zona da transito - pausa a
-  transito + minuti dopo il meridiano (formula di Target Scheduler): fascia grigia.
+- **Meridian flip**: un blocco puo' passare il meridiano e paga il flip (tacca «Flip»). **Zona del
+  flip** = da transito − «pausa prima del meridiano» a transito + «minuti massimi dopo il
+  meridiano», coi numeri della postazione uguali al profilo di N.I.N.A. (Marco, 7/12/2026; doc
+  N.I.N.A. Options › Imaging: il flip cade fra «Minutes after meridian» e «Max. minutes after
+  meridian», la pausa ferma l'inseguimento prima): fascia grigia.
 - **Avvio** (raffreddamento, unpark, e i passi accesi della postazione: «aspetta che sia sicuro ·
   apre il tetto · apre il coperchio»), **cambio** fra due oggetti (puntamento e centratura,
   autofocus), **chiusura** (park, chiude il tetto, riscaldamento), **flat** dopo la chiusura
@@ -160,8 +162,14 @@ Elenco unico, «Aggiungi oggetto» per nome, ognuno col suo segno:
 - **Esopianeta** («WASP-12 b»): ora fissa; blocco da 1 h prima dell'ingresso a 1 h dopo l'uscita,
   base almeno 30 min (D. Conti, *A Guide to TTV Target Observing*, BAA 2022; Swarthmore Transit
   Finder): «transito 22:41-01:12 · base 1 h prima e dopo». Fonti NASA Exoplanet Archive ed
-  ExoClock, effemeridi rifinite dai dilettanti (Marco, 7/12/2026). Transito o minimo a cavallo
-  del meridiano: resta, con conflitto e ora del meridiano; decide l'utente (Marco, 7/12/2026).
+  ExoClock, effemeridi rifinite dai dilettanti (Marco, 7/12/2026).
+- **Il flip nelle serie** (transiti, minimi, campagne) lo decide AstroLog, non il plugin (Marco,
+  7/12/2026, supera «decide l'utente» e la risposta 6 al plugin). Impostazione della postazione
+  «Flip al meridiano durante le serie di Ricerca: Si' / No». No: nessuna serie attraversa la zona
+  del flip; zona nella sola base o fuori dall'evento di una campagna: la serie si accorcia prima
+  della zona (base sotto 30 min: il conflitto della base); zona nell'evento: l'oggetto non entra.
+  Si': la zona sta nella base, fuori da ingresso-uscita (minimo: minimo ± durata/2); nell'evento
+  l'oggetto non entra, conflitto in rosso.
 - **Variabile** («Algol»): binaria a eclisse col minimo a ora fissa («minimo 23:58»), le altre
   blocchi brevi e flessibili. Da VizieR (B/vsx, J/AcA/54/207 Kreiner), non dall'API VSX non
   ufficiale.
@@ -190,7 +198,8 @@ Solo regole decise, sul blocco e nell'elenco sotto («{n} conflitti»):
 - «Base prima del transito sotto 30 min.»;
 - «Arrivi al transito con 5 min di margine.» (tempo libero prima di un evento fisso minore di
   puntamento + autofocus + cambio filtro);
-- «Il flip cade nella pausa prima del meridiano.».
+- «Il flip cade nella pausa prima del meridiano.»;
+- «Il flip cade nel transito: zona 23:40-00:25.» («nel minimo», «nella serie»; Marco, 7/12/2026).
 Il meteo non e' un conflitto.
 
 ### Totali ed export
@@ -208,8 +217,9 @@ di fuoco restano in N.I.N.A. Contratto v1 e ADR da scrivere dopo il passo 44.3 C
 vogliono i flat stanotte); transiti e minimi: posa di AstroLog, il plugin la corregge con 2-5 frame
 di prova sul picco ADU (metodo ExoPlanets), poi fissa, e rimanda quella usata; comete: punti
 (UTC, RA, Dec) ogni 10 min sul blocco, il plugin interpola; cadenza AAVSO: `cadence_s` e fine,
-un giro di filtri a ogni tacca, una tacca persa non si recupera; flip in un evento tenuto: il
-primo momento fuori da ingresso-uscita che i limiti del flip di N.I.N.A. ammettono; eventi del
+un giro di filtri a ogni tacca, una tacca persa non si recupera; flip: il piano arriva gia' giusto
+(«Il flip nelle serie»), il plugin non lo controlla e lascia il flip al trigger di N.I.N.A., niente
+`meridian_utc`; una serie che passa comunque il meridiano il plugin la mostra in giallo; eventi del
 modo Eventi: fuori dal piano (sopra, «Eventi di stanotte»); cartella dei frame di ricerca:
 opzione del plugin (il percorso vive sulla macchina di N.I.N.A.).
 
@@ -225,9 +235,12 @@ opzione del plugin (il percorso vive sulla macchina di N.I.N.A.).
 
 ### Impostazioni › Planner e postazione
 
-- **Soglie** del Planner ([`planner.md`](planner.md)), piu': «Pausa prima del meridiano» (minuti,
-  vuota: «Solo se la usi nel programma di ripresa.»); «Altezza massima» vuota = spenta («Per
+- **Soglie** del Planner ([`planner.md`](planner.md)), piu' «Altezza massima» vuota = spenta («Per
   montature altazimutali o setup che allo zenit toccano.»).
+- **Flip, per postazione**, accanto ai tempi (Marco, 7/12/2026): «Pausa prima del meridiano» ·
+  «Minuti dopo il meridiano» · «Minuti massimi dopo il meridiano», gli stessi del profilo di
+  N.I.N.A. (se no il piano dice «flip nella base» e N.I.N.A. flippa nel transito); «Flip al
+  meridiano durante le serie di Ricerca: Si' / No».
 - **Tempi della notte**, uguali per tutta l'app, vuoti, fonte «nessuna convenzione: scegli tu»
   (nessuna fonte da' tempi standard; Target Scheduler non li stima). Il margine sta dentro il
   numero: «Scrivi tempi larghi: il margine sta dentro il numero.».
