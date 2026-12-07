@@ -15,8 +15,9 @@ from ..spine.planner_list import (
     TypeGroup,
 )
 from ..spine.planner_search import Match
+from ..spine.project_panels import MOSAIC_MAX
 from ..vocab.filters import MoonBand
-from .models_projects import MOSAIC_MAX, ProjectRow
+from .models_projects import Framing, ProjectRow
 from .models_review import OfferFilter, OnlineFound
 
 # `catalog_sky.BANDS`: no Moon rule, then each `MoonBand`
@@ -178,12 +179,9 @@ class SkyMonth(BaseModel):
     good: bool
 
 
-class FoundFraming(BaseModel):
-    """One field over the frames' median centre, turned as they were (`project_offers`)."""
-
-    ra_deg: float
-    dec_deg: float
-    rotation_deg: float = Field(description="North through East, 0-180, as `projects`.")
+class FoundFraming(Framing):
+    """The frames' median centre, turned as they were; a confirmed mosaic's grid from its panels
+    (`project_offers`). Crea counts its panels."""
 
 
 class FoundSetup(BaseModel):
@@ -199,8 +197,8 @@ class FoundSetup(BaseModel):
     last_night: str | None = Field(description="YYYY-MM-DD; null: no frame knows its night.")
     filters: list[OfferFilter] = Field(description="Most done first.")
     framing: FoundFraming | None = Field(
-        description="Null: a mosaic, a mirrored or unsolved frame, no rig field, or a frame "
-        "outside one field; the page centres the object."
+        description="Null: a mirrored or unsolved frame, no rig field, a frame outside one field "
+        "or a mosaic's panels that hold no grid; the page centres the object."
     )
 
 

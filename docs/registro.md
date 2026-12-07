@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 519; senza fonte: 0.
-Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T tecnico: 150.
+Valori: 520; senza fonte: 0.
+Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T tecnico: 151.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -96,10 +96,9 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 
 | simbolo | valore | fonte |
 |---|---|---|
-| MOSAIC_MAX | `6` | D tavola v84 Planner:957-958 |
 | Framing.ra_deg | `Field(ge=0, lt=360)` | T |
 | Framing.dec_deg | `Field(ge=-90, le=90)` | T |
-| Framing.rotation_deg | `Field(ge=0, lt=180)` | P ADR 0023 |
+| Framing.rotation_deg | `Field(ge=0, lt=180, description="North through East, 0-180.")` | P ADR 0023 |
 | Framing.overlap_pct | `Field(default=20, ge=0, lt=100)` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
 | GoalIn.binning | `Field(default=None, ge=1, le=4)` | T |
 | ProjectEdit.name | `max_length=120,` | T |
@@ -1123,12 +1122,14 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 | simbolo | valore | fonte |
 |---|---|---|
 | OVERLAP_PCT | `20.0` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
+| _OVERLAP_AGREE_PCT | `5.0` | T a grid has one overlap: two axes measured apart by rounding and dither, not by more |
 
 ### spine/project_panels.py
 
 | simbolo | valore | fonte |
 |---|---|---|
 | _BRANCH_TOLERANCE | `1e-5` | C N.I.N.A. Coordinates.cs ShiftStenographic: asin branch picked when mg misses deltaY by 1e-5 |
+| MOSAIC_MAX | `6` | D tavola v84 Planner:957-958 |
 
 ### spine/project_seasons.py
 

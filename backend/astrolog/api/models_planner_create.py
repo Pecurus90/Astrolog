@@ -6,8 +6,9 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..spine.planner_create import Scheme
+from ..spine.project_panels import MOSAIC_MAX
 from .models_planner_frame import TrialIn
-from .models_projects import MOSAIC_MAX, Priority
+from .models_projects import Priority
 
 
 class FilterRowIn(BaseModel):
@@ -43,8 +44,12 @@ class CreateIn(BaseModel):
     )
     stars: bool | None = Field(None, description="Null: on if the project has star rows.")
     star_filters: list[FilterRowIn] | None = Field(None, max_length=64)  # [T] a guard
-    cols: int | None = Field(None, ge=1, le=MOSAIC_MAX, description="Null: the project's, else 1.")
-    rows: int | None = Field(None, ge=1, le=MOSAIC_MAX, description="Null: the project's, else 1.")
+    cols: int | None = Field(
+        None, ge=1, le=MOSAIC_MAX, description="Null: the project's, else the frames' grid."
+    )
+    rows: int | None = Field(
+        None, ge=1, le=MOSAIC_MAX, description="Null: the project's, else the frames' grid."
+    )
 
     @model_validator(mode="after")
     def _one_setup(self) -> Self:

@@ -6,10 +6,10 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from ..levels import SamplingClass
+from ..spine.project_panels import MOSAIC_MAX
 
 Group = Literal["running", "waiting", "stalled", "finished"]
 Shooting = Literal["broadband", "mixed", "narrowband"]
-MOSAIC_MAX = 6  # [D tavola v84 Planner:957-958] panels a side, one ceiling for every route
 
 
 class Framing(BaseModel):
@@ -17,7 +17,8 @@ class Framing(BaseModel):
 
     ra_deg: float = Field(ge=0, lt=360)  # [T] the sky's own bounds
     dec_deg: float = Field(ge=-90, le=90)  # [T]
-    rotation_deg: float = Field(ge=0, lt=180)  # [P ADR 0023] a field turned 180 is the same
+    # [P ADR 0023] a field turned 180 is the same
+    rotation_deg: float = Field(ge=0, lt=180, description="North through East, 0-180.")
     cols: int = Field(default=1, ge=1, le=MOSAIC_MAX)
     rows: int = Field(default=1, ge=1, le=MOSAIC_MAX)
     # [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2]

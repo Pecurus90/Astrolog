@@ -3260,12 +3260,12 @@ export interface components {
             star_filters?: components["schemas"]["FilterRowIn"][] | null;
             /**
              * Cols
-             * @description Null: the project's, else 1.
+             * @description Null: the project's, else the frames' grid.
              */
             cols?: number | null;
             /**
              * Rows
-             * @description Null: the project's, else 1.
+             * @description Null: the project's, else the frames' grid.
              */
             rows?: number | null;
         };
@@ -4012,7 +4012,8 @@ export interface components {
         Form: "one" | "several" | "mosaic";
         /**
          * FoundFraming
-         * @description One field over the frames' median centre, turned as they were (`project_offers`).
+         * @description The frames' median centre, turned as they were; a confirmed mosaic's grid from its panels
+         *     (`project_offers`). Crea counts its panels.
          */
         FoundFraming: {
             /** Ra Deg */
@@ -4021,9 +4022,24 @@ export interface components {
             dec_deg: number;
             /**
              * Rotation Deg
-             * @description North through East, 0-180, as `projects`.
+             * @description North through East, 0-180.
              */
             rotation_deg: number;
+            /**
+             * Cols
+             * @default 1
+             */
+            cols: number;
+            /**
+             * Rows
+             * @default 1
+             */
+            rows: number;
+            /**
+             * Overlap Pct
+             * @default 20
+             */
+            overlap_pct: number;
         };
         /**
          * FoundNight
@@ -4144,7 +4160,7 @@ export interface components {
              * @description Most done first.
              */
             filters: components["schemas"]["OfferFilter"][];
-            /** @description Null: a mosaic, a mirrored or unsolved frame, no rig field, or a frame outside one field; the page centres the object. */
+            /** @description Null: a mirrored or unsolved frame, no rig field, a frame outside one field or a mosaic's panels that hold no grid; the page centres the object. */
             framing: components["schemas"]["FoundFraming"] | null;
         };
         /** FoundSite */
@@ -4305,7 +4321,10 @@ export interface components {
             ra_deg: number;
             /** Dec Deg */
             dec_deg: number;
-            /** Rotation Deg */
+            /**
+             * Rotation Deg
+             * @description North through East, 0-180.
+             */
             rotation_deg: number;
             /**
              * Cols

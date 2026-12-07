@@ -331,13 +331,7 @@ def found(conn: sqlite3.Connection, slug: str) -> list[dict]:
             "done_s": r["integration_s"],
             "last_night": r["last_night"],
             "filters": hours[(slug, r["rig_key"])],
-            "framing": None
-            if r["ra_deg"] is None
-            else {
-                "ra_deg": r["ra_deg"],
-                "dec_deg": r["dec_deg"],
-                "rotation_deg": r["rotation_deg"],
-            },
+            "framing": _framing(r),
         }  # fmt: skip
         for r in _dicts(conn.execute(_FOUND, (slug,)))
     ]

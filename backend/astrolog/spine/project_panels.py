@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 # [C N.I.N.A. Coordinates.cs ShiftStenographic: asin branch picked when mg misses deltaY by 1e-5]
 _BRANCH_TOLERANCE = 1e-5
+MOSAIC_MAX = 6  # [D tavola v84 Planner:957-958] panels a side, one ceiling for every route
 
 
 @dataclass(frozen=True)

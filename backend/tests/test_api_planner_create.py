@@ -8,7 +8,8 @@ from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
 from astrolog.spine import gear_usage
-from conftest import insert_frame
+from astrolog.spine.project_panels import Framing, panel_centers
+from conftest import insert_frame, sky_solved
 from group_bench import attrezzo, filtro, prepara
 
 URL = "/api/v1/planner/object/{}/create"
@@ -136,6 +137,37 @@ def test_the_gear_row_without_a_filter_is_not_an_other_filter(banco, db_path_col
     body = {"rig_id": rig, "filters": [{"filter": "No filter", "goal_s": 3600}]}
     r = client.post(URL.format("m-31"), json=body)
     assert r.status_code == 422 and r.json()["detail"]["code"] == "unknown_filter"
+
+
+def test_a_confirmed_mosaic_without_a_project_starts_from_its_grid(banco, db_path_col_catalogo):
+    """Pannelli d'archivio di un mosaico confermato M 31 (C4c2b): la scheda li da' come griglia
+    2 x 1, e Crea parte da 2 pannelli senza che la pagina mandi colonne e righe."""
+    client, rig, _ = banco
+    c = connect(db_path_col_catalogo)
+    c.execute(
+        "INSERT INTO declarations (entity_type, entity_key, field, value, created_at)"
+        " VALUES ('mosaic', 'mk', 'answer', 'catalog:m-31', ?)",
+        (now_iso(),),
+    )
+    lum = c.execute("SELECT id FROM filters WHERE name = 'L'").fetchone()[0]
+    grid = Framing(10.6847, 41.269, 30.0, 2, 1, 20.0)
+    for n, (ra, dec) in enumerate(panel_centers(grid, 1.6, 1.07)):
+        panel = c.execute(
+            "INSERT INTO panels (ra_deg, dec_deg, radius_deg) VALUES (?, ?, 1.0)", (ra, dec)
+        ).lastrowid
+        f = insert_frame(c, f"p{n}", object_id=1, rig_id=rig, exposure_s=600.0, filter_id=lum,
+                         mosaic_key="mk", panel_id=panel)  # fmt: skip
+        sky_solved(c, f, ra, dec, rotation=150.0, width=1.6, height=1.07)
+    gear_usage.write(c)
+    c.commit()
+    c.close()
+    (found,) = client.get("/api/v1/planner/object/m-31").json()["found"]
+    assert (found["framing"]["cols"], found["framing"]["rows"]) == (2, 1)
+    p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+    assert p["panels"] == 2
+    assert [(r["filter_name"], r["done_s"], r["goal_s"]) for r in p["filters"]] == [
+        ("L", 1200.0, None)
+    ]
 
 
 def test_a_saved_mosaic_comes_back_with_its_panels(banco):

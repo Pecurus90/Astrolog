@@ -415,6 +415,8 @@ _FOUND_DONE = (
     "SELECT filter_key, integration_s FROM project_offer_hours"
     " WHERE catalog_slug = ? AND rig_key = ?"
 )
+# and the panels of the grid its frames hold (`project_offers.mosaic_framing`)
+_FOUND_PANELS = 'SELECT cols * "rows" FROM project_offers WHERE catalog_slug = ? AND rig_key = ?'
 
 
 @dataclass(frozen=True, slots=True)
@@ -471,3 +473,9 @@ def project_of(conn: sqlite3.Connection, slug: str, rig_key: str) -> Project | N
 def found_done(conn: sqlite3.Connection, slug: str, rig_key: str) -> dict[str, float]:
     """Hours per filter of the archive's frames with this rig and no project."""
     return {k: float(s) for k, s in conn.execute(_FOUND_DONE, (slug, rig_key))}
+
+
+def found_panels(conn: sqlite3.Connection, slug: str, rig_key: str) -> int:
+    """1 without frames or without a grid (the schema's 1 x 1)."""
+    row = conn.execute(_FOUND_PANELS, (slug, rig_key)).fetchone()
+    return 1 if row is None else row[0]

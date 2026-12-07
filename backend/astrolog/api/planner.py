@@ -264,11 +264,12 @@ def planner_object_frame(
 
 def _create_setup(
     conn: sqlite3.Connection, body: CreateIn, slug: str
-) -> tuple[pc.Setup, pc.Project | None, str | None]:
-    """The setup, this object's project with it, and the rig's title."""
+) -> tuple[pc.Setup, pc.Project | None, str | None, int]:
+    """The setup, this object's project with it, the rig's title, and the panels the project or
+    the frames without one hold (a confirmed mosaic's grid)."""
     if body.rig_id is None:
         return pc.Setup(pc.trial_filters(body.camera == "mono"), pc.owned(conn),
-                        body.camera == "mono", trial=True), None, None  # fmt: skip
+                        body.camera == "mono", trial=True), None, None, 1  # fmt: skip
     rig = pc.rig_filters(conn, body.rig_id)
     if rig is None:
         raise HTTPException(status_code=404, detail={"code": "no_rig", "rig_id": body.rig_id})
@@ -284,13 +285,14 @@ def _create_setup(
         saved=project.saved if project else {}, saved_stars=project.saved_stars if project else {},
         done=project.done if project else pc.found_done(conn, slug, key),
     )  # fmt: skip
-    return setup, project, rigs.titles(conn).get(body.rig_id)
+    panels = project.panels if project else pc.found_panels(conn, slug, key)
+    return setup, project, rigs.titles(conn).get(body.rig_id), panels
 
 
-def _panels(body: CreateIn, project: pc.Project | None) -> int:
-    """Not sent: the saved project's mosaic, as its hours done count every panel."""
+def _panels(body: CreateIn, held: int) -> int:
+    """Not sent: the panels held, as the hours done count every one."""
     if body.cols is None and body.rows is None:
-        return project.panels if project else 1
+        return held
     return (body.cols or 1) * (body.rows or 1)
 
 
@@ -328,10 +330,10 @@ def planner_object_create(
     )
     if card is None:
         raise HTTPException(status_code=404, detail={"code": "not_found"})
-    setup, project, title = _create_setup(conn, body, key)
+    setup, project, title, held = _create_setup(conn, body, key)
     months = [m.visible_s for m in card.months] or None
     setup = replace(setup, months=months)
-    panels = _panels(body, project)
+    panels = _panels(body, held)
     try:
         p = pc.propose(setup, card.entry.type_code, _ask(body, panels), prefs)
     except LookupError as err:

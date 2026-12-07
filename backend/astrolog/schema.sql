@@ -1830,10 +1830,14 @@ CREATE TABLE project_offers (
   last_night    TEXT,             -- frames.local_night; NULL: nessun frame sa la notte
   nights        INTEGER CHECK (nights > 0),  -- local_night distinte; NULL: nessuna nota
   asked         INTEGER NOT NULL CHECK (asked IN (0, 1)),  -- nella domanda: prima lettura, no mosaico
-  -- dai frame risolti (`project_offers.framing_of`); NULL: i frame conteranno per nome
+  -- dai frame risolti (`project_offers.framing_of`, `mosaic_framing` per un mosaico confermato);
+  -- NULL: i frame conteranno per nome. La griglia come `projects`: 1 x 1 al 20% senza inquadratura
   ra_deg        REAL CHECK (ra_deg >= 0 AND ra_deg < 360),
   dec_deg       REAL CHECK (dec_deg BETWEEN -90 AND 90),
   rotation_deg  REAL CHECK (rotation_deg >= 0 AND rotation_deg < 180),
+  cols          INTEGER NOT NULL DEFAULT 1 CHECK (cols >= 1),
+  "rows"        INTEGER NOT NULL DEFAULT 1 CHECK ("rows" >= 1),
+  overlap_pct   REAL NOT NULL DEFAULT 20 CHECK (overlap_pct >= 0 AND overlap_pct < 100),
   CHECK ((ra_deg IS NULL) = (dec_deg IS NULL) AND (ra_deg IS NULL) = (rotation_deg IS NULL)),
   PRIMARY KEY (catalog_slug, rig_key)
 ) STRICT, WITHOUT ROWID;

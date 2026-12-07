@@ -181,7 +181,10 @@ def test_the_card_reads_each_setup_found_in_the_frames(cielo):  # noqa: F811
         ("c|d|560", 186, 4), ("a|b|400", 30, None),
     ]  # fmt: skip
     assert [h["filter_key"] for h in found[0]["filters"]] == ["ha", "oiii"]
-    assert found[0]["framing"] == {"ra_deg": 10.7, "dec_deg": 41.3, "rotation_deg": 12.0}
+    assert found[0]["framing"] == {
+        "ra_deg": 10.7, "dec_deg": 41.3, "rotation_deg": 12.0, "cols": 1, "rows": 1,
+        "overlap_pct": 20.0,
+    }  # fmt: skip
     assert found[1]["framing"] is None and found[1]["filters"] == []
 
 

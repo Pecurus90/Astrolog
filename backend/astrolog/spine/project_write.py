@@ -18,15 +18,11 @@ class Origin(StrEnum):
     FIRST_READING = "first_reading"
 
 
-# no framing: frames count by name; 1 x 1 at N.I.N.A.'s 20% (`projects` defaults)
-NO_FRAMING = (None, None, None, 1, 1, project_offers.OVERLAP_PCT)
-
-
 def insert(
     conn: sqlite3.Connection,
     slug: str,
     rig_key: str,
-    framing: tuple[object, ...] = NO_FRAMING,
+    framing: tuple[object, ...] = project_offers.NO_FRAMING,
     origin: Origin = Origin.PLANNER,
 ) -> int:
     """Raises `sqlite3.IntegrityError` when the pair has one: one project per object and rig."""
@@ -46,7 +42,7 @@ def follow(conn: sqlite3.Connection) -> None:
 
 
 _OFFER = (
-    "SELECT ra_deg, dec_deg, rotation_deg FROM project_offers"
+    'SELECT ra_deg, dec_deg, rotation_deg, cols, "rows", overlap_pct FROM project_offers'
     " WHERE catalog_slug = ? AND rig_key = ? AND asked = 1"
 )
 
@@ -64,8 +60,7 @@ def answer(conn: sqlite3.Connection, slug: str, rig_key: str, *, finished: bool)
             (slug, rig_key, now_iso()),
         )
         return True
-    framing = NO_FRAMING if offer[0] is None else (*offer, *NO_FRAMING[3:])
-    insert(conn, slug, rig_key, framing, Origin.FIRST_READING)
+    insert(conn, slug, rig_key, tuple(offer), Origin.FIRST_READING)
     conn.execute(
         "DELETE FROM project_offer_answers WHERE catalog_slug = ? AND rig_key = ?", (slug, rig_key)
     )

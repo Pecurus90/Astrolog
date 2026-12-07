@@ -162,8 +162,8 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
   «Nessun filtro» sempre ai colori (`filter` null). `POST /planner/object/{key}/create`. **Priorita'**.
 - **Da un progetto o dall'archivio** (Marco, 6/12/2026): nome, ore fatte per filtro (anche senza
   obiettivo), filtri aggiunti, inquadratura dai frame (NGC 1499). Senza progetto, per setup
-  (`project_offers`, `found`): frame che contano, notti, centro mediano, rotazione media modulo 180;
-  niente se uno e' specchiato, senza angolo, fuori o mosaico. Mosaico confermato: la risposta.
+  (`project_offers`, `found`): frame che contano, notti, centro mediano, rotazione media modulo 180
+  (niente se specchiato, senza angolo, fuori). Mosaico confermato: la risposta, griglia dai pannelli.
 - **Salva** va in Progetti; stesso oggetto e setup: «Aggiorna il progetto» (v84), POST 409 `project_exists`.
 
 ### I giudizi (Marco, 18-19/10/2026)

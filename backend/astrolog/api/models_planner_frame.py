@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..levels import SamplingClass
 from ..spine.planner_frame import Fit
 from ..spine.planner_setups import SeeingState
-from .models_projects import MOSAIC_MAX
+from ..spine.project_panels import MOSAIC_MAX
 
 Point = tuple[float, float]
 

@@ -29,7 +29,7 @@ WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY pf.project_id
 # A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).
 _FRAMES = f"""
 SELECT f.id, f.rig_id, o.catalog_slug, e.slug AS mosaic_slug, fl.name AS filter_name,
-       f.exposure_s, f.set_aside, f.mosaic_key, f.local_night, s.ra_deg, s.dec_deg,
+       f.exposure_s, f.set_aside, f.mosaic_key, f.panel_id, f.local_night, s.ra_deg, s.dec_deg,
        w.rotation_deg AS crota_deg, w.mirrored, p.created_at AS read_at
 FROM frames f LEFT JOIN objects o ON o.id = f.object_id
 JOIN pipeline_frames p ON p.id = f.id
@@ -123,7 +123,7 @@ def write(conn: sqlite3.Connection) -> None:
         if project is None:
             if key and offer_slug:  # a rig without a key cannot make a project
                 offer = pairs.setdefault((offer_slug, key), project_offers.Pair(frame["rig_id"]))
-                project_offers.meet(offer, frame, filter_key, first_end)
+                project_offers.meet(offer, frame, filter_key, first_end, offer_slug)
             continue
         if panel is None:
             continue
