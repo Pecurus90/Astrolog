@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..levels import SamplingClass
 from ..spine.planner_frame import Fit
 from ..spine.planner_setups import SeeingState
+from .models_projects import MOSAIC_MAX
 
 Point = tuple[float, float]
 
@@ -43,8 +44,8 @@ class FrameIn(BaseModel):
         lt=360,  # [T] one turn; the page shows it modulo 180 (planner.md:115)
         description="From North through East.",
     )
-    cols: int = Field(1, ge=1, le=6)  # [D tavola v84 Planner:957-958]
-    rows: int = Field(1, ge=1, le=6)  # [D tavola v84 Planner:957-958]
+    cols: int = Field(1, ge=1, le=MOSAIC_MAX)
+    rows: int = Field(1, ge=1, le=MOSAIC_MAX)
     overlap_pct: float = Field(20.0, ge=0, le=90)  # [C N.I.N.A. overlapPercentage = 0.2]
     ra_deg: float | None = Field(
         None,

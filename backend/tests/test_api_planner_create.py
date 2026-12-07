@@ -102,6 +102,39 @@ def test_the_rows_sent_are_recounted(banco):
     assert p["total_s"] == 7200 and p["panels"] == 2
 
 
+def test_the_gear_row_without_a_filter_is_not_an_other_filter(banco, db_path_col_catalogo):
+    """Gear's «No filter» (`is_none`) is no owned filter: only `filter` null names it (#129)."""
+    client, rig, _ = banco
+    c = connect(db_path_col_catalogo)
+    c.execute(
+        "INSERT INTO filters(name, passband, is_none, created_at)"
+        " VALUES('No filter', 'no_filter', 1, ?)",
+        (now_iso(),),
+    )
+    c.commit()
+    c.close()
+    p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+    assert [f["name"] for f in p["others"]] == ["O3"]
+    body = {"rig_id": rig, "filters": [{"filter": "No filter", "goal_s": 3600}]}
+    r = client.post(URL.format("m-31"), json=body)
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "unknown_filter"
+
+
+def test_a_saved_mosaic_comes_back_with_its_panels(banco):
+    """One ceiling for /projects and Crea; a saved mosaic's panels count when not sent (#129)."""
+    client, rig, _ = banco
+    framing = {"ra_deg": 10.7, "dec_deg": 41.3, "rotation_deg": 0, "cols": 7, "rows": 1}
+    body = {"catalog_slug": "m-31", "rig_id": rig, "framing": framing,
+            "goals": [{"filter": "Ha", "goal_s": 3600, "exposure_s": 300}]}  # fmt: skip
+    assert client.post("/api/v1/projects", json=body).status_code == 422
+    framing["cols"] = 3
+    assert client.post("/api/v1/projects", json=body).status_code == 201
+    p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
+    assert p["panels"] == 3 and p["total_s"] == 3 * 3600
+    p = client.post(URL.format("m-31"), json={"rig_id": rig, "cols": 1}).json()
+    assert p["panels"] == 1 and p["total_s"] == 3600
+
+
 def test_the_trial_setup_proposes_but_never_saves(banco):
     client, _, _ = banco
     p = client.post(URL.format("ngc-7000"), json={"trial": PROVA, "camera": "color"}).json()

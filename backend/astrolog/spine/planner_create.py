@@ -397,8 +397,13 @@ _RIG_FILTERS = """
 SELECT f.name, f.passband FROM rig_parts AS p JOIN filters AS f ON f.id = p.piece_id
 WHERE p.kind = 'filter' AND p.rig_id = ? ORDER BY p.position
 """
-_OWNED = "SELECT name, passband FROM filters ORDER BY id"
-_PROJECT = "SELECT id, priority FROM projects WHERE catalog_slug = ? AND rig_key = ?"
+# Gear's "No filter" is no owned filter (inventory.py): filter null names it
+_OWNED = "SELECT name, passband FROM filters WHERE is_none = 0 ORDER BY id"
+# Panels as project_read: a mosaic only with its framing
+_PROJECT = """
+SELECT id, priority, CASE WHEN ra_deg IS NULL THEN 1 ELSE cols * "rows" END
+FROM projects WHERE catalog_slug = ? AND rig_key = ?
+"""
 # A mosaic's panels read as their mean (V9): Crea writes them equal.
 _SAVED = """
 SELECT role, filter_key, AVG(goal_s), MAX(exposure_s), MAX(gain), MAX("offset"), MAX(binning)
@@ -444,6 +449,7 @@ class Project:
     saved: dict[str, Saved]
     saved_stars: dict[str, Saved]
     done: dict[str, float]
+    panels: int
 
 
 def project_of(conn: sqlite3.Connection, slug: str, rig_key: str) -> Project | None:
@@ -454,4 +460,4 @@ def project_of(conn: sqlite3.Connection, slug: str, rig_key: str) -> Project | N
     for role, key, *numbers in conn.execute(_SAVED, (row[0],)):
         saved[role][key] = Saved(*numbers)
     done = {k: float(s) for k, s in conn.execute(_DONE, (row[0],))}
-    return Project(row[0], row[1], saved["light"], saved["stars"], done)
+    return Project(row[0], row[1], saved["light"], saved["stars"], done, row[2])

@@ -16,7 +16,7 @@ from ..spine.planner_list import (
 )
 from ..spine.planner_search import Match
 from ..vocab.filters import MoonBand
-from .models_projects import ProjectRow
+from .models_projects import MOSAIC_MAX, ProjectRow
 from .models_review import OnlineFound
 
 # `catalog_sky.BANDS`: no Moon rule, then each `MoonBand`
@@ -90,8 +90,8 @@ class ListQuery(BaseModel):
     catalogue: list[CatalogueGroup] = Field([], description="Any designation of the object.")
     archive: ArchiveChoice = ArchiveChoice.ALL
     rig: list[int] = Field([], description="Fits the field of every rig, of the mosaic if asked.")
-    cols: int = Field(1, ge=1, le=20)  # [T]
-    rows: int = Field(1, ge=1, le=20)  # [T]
+    cols: int = Field(1, ge=1, le=MOSAIC_MAX)
+    rows: int = Field(1, ge=1, le=MOSAIC_MAX)
     # [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2]
     overlap_pct: float = Field(20, ge=0, lt=100, description="N.I.N.A.'s 20% to start.")
     magnitude_max: float | None = None

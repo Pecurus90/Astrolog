@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 526; senza fonte: 0.
-Fonti: C norma: 239; U usanza: 9; D metodo: 49; M misura: 24; P decisione: 57; T tecnico: 154.
+Valori: 519; senza fonte: 0.
+Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T tecnico: 150.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -59,8 +59,6 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 49; M misura: 24; P decisione: 57; T
 | ListQuery.limit | `Field(12, ge=1, description="All of them: `total`.")` | D tavola v84 Planner:870 |
 | ListQuery.duration_min | `ge=30,` | D tavola v84 Planner:879 |
 | ListQuery.duration_min | `le=480,` | D tavola v84 Planner:879 |
-| ListQuery.cols | `Field(1, ge=1, le=20)` | T |
-| ListQuery.rows | `Field(1, ge=1, le=20)` | T |
 | ListQuery.overlap_pct | `Field(20, ge=0, lt=100, description="N.I.N.A.'s 20% to start.")` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
 | ListQuery.dec_min | `Field(None, ge=-90, le=90)` | T |
 | ListQuery.dec_max | `Field(None, ge=-90, le=90)` | T |
@@ -76,8 +74,6 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 49; M misura: 24; P decisione: 57; T
 | FilterRowIn.binning | `Field(None, ge=1, le=4)` | T |
 | CreateIn.filters | `max_length=64,` | T |
 | CreateIn.star_filters | `Field(None, max_length=64)` | T |
-| CreateIn.cols | `Field(1, ge=1, le=6)` | D tavola v84 Planner:957-958 |
-| CreateIn.rows | `Field(1, ge=1, le=6)` | D tavola v84 Planner:957-958 |
 
 ### api/models_planner_frame.py
 
@@ -91,8 +87,6 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 49; M misura: 24; P decisione: 57; T
 | TrialIn.aperture_mm | `le=5000,` | T |
 | FrameIn.rigs | `max_length=2,` | D tavola v84 Planner:949: a second setup, dashed |
 | FrameIn.rotation_deg | `lt=360,` | T |
-| FrameIn.cols | `Field(1, ge=1, le=6)` | D tavola v84 Planner:957-958 |
-| FrameIn.rows | `Field(1, ge=1, le=6)` | D tavola v84 Planner:957-958 |
 | FrameIn.overlap_pct | `Field(20.0, ge=0, le=90)` | C N.I.N.A. overlapPercentage = 0.2 |
 | FrameIn.ra_deg | `lt=360,` | T |
 | FrameIn.dec_deg | `Field(None, ge=-90, le=90)` | T |
@@ -102,11 +96,10 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 49; M misura: 24; P decisione: 57; T
 
 | simbolo | valore | fonte |
 |---|---|---|
+| MOSAIC_MAX | `6` | D tavola v84 Planner:957-958 |
 | Framing.ra_deg | `Field(ge=0, lt=360)` | T |
 | Framing.dec_deg | `Field(ge=-90, le=90)` | T |
 | Framing.rotation_deg | `Field(ge=0, lt=180)` | P ADR 0023 |
-| Framing.cols | `Field(default=1, ge=1, le=20)` | T |
-| Framing.rows | `Field(default=1, ge=1, le=20)` | T |
 | Framing.overlap_pct | `Field(default=20, ge=0, lt=100)` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
 | GoalIn.binning | `Field(default=None, ge=1, le=4)` | T |
 | ProjectEdit.name | `max_length=120,` | T |

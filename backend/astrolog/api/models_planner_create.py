@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..spine.planner_create import Scheme
 from .models_planner_frame import TrialIn
-from .models_projects import Priority
+from .models_projects import MOSAIC_MAX, Priority
 
 
 class FilterRowIn(BaseModel):
@@ -43,8 +43,8 @@ class CreateIn(BaseModel):
     )
     stars: bool | None = Field(None, description="Null: on if the project has star rows.")
     star_filters: list[FilterRowIn] | None = Field(None, max_length=64)  # [T] a guard
-    cols: int = Field(1, ge=1, le=6)  # [D tavola v84 Planner:957-958]
-    rows: int = Field(1, ge=1, le=6)  # [D tavola v84 Planner:957-958]
+    cols: int | None = Field(None, ge=1, le=MOSAIC_MAX, description="Null: the project's, else 1.")
+    rows: int | None = Field(None, ge=1, le=MOSAIC_MAX, description="Null: the project's, else 1.")
 
     @model_validator(mode="after")
     def _one_setup(self) -> Self:

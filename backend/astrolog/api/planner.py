@@ -285,12 +285,18 @@ def _create_setup(
     return setup, project, rigs.titles(conn).get(body.rig_id)
 
 
-def _ask(body: CreateIn) -> pc.Ask:
+def _panels(body: CreateIn, project: pc.Project | None) -> int:
+    """Not sent: the saved project's mosaic, as its hours done count every panel."""
+    if body.cols is None and body.rows is None:
+        return project.panels if project else 1
+    return (body.cols or 1) * (body.rows or 1)
+
+
+def _ask(body: CreateIn, panels: int) -> pc.Ask:
     def rows(found: list[FilterRowIn] | None) -> list[pc.RowAsk] | None:
         return None if found is None else [pc.RowAsk(**r.model_dump()) for r in found]
 
-    return pc.Ask(body.scheme, rows(body.filters), body.stars, rows(body.star_filters),
-                  body.cols * body.rows)  # fmt: skip
+    return pc.Ask(body.scheme, rows(body.filters), body.stars, rows(body.star_filters), panels)
 
 
 def _create_row(r: pc.Row) -> CreateRow:
@@ -323,8 +329,9 @@ def planner_object_create(
     setup, project, title = _create_setup(conn, body, key)
     months = [m.visible_s for m in card.months] or None
     setup = replace(setup, months=months)
+    panels = _panels(body, project)
     try:
-        p = pc.propose(setup, card.entry.type_code, _ask(body), prefs)
+        p = pc.propose(setup, card.entry.type_code, _ask(body, panels), prefs)
     except LookupError as err:
         raise HTTPException(
             status_code=422, detail={"code": "unknown_filter", "filter": str(err)}
@@ -337,7 +344,7 @@ def planner_object_create(
         filters=[_create_row(r) for r in p.rows], stars=p.stars,
         star_filters=[_create_row(r) for r in p.star_rows],
         addable=[CreateFilter(**asdict(f)) for f in p.addable],
-        others=[CreateFilter(**asdict(f)) for f in p.others], panels=body.cols * body.rows,
+        others=[CreateFilter(**asdict(f)) for f in p.others], panels=panels,
         total_s=p.total_s, done_s=p.done_s, left_s=p.left_s, nights=p.nights,
         best_month=p.best_month, sky=p.sky,
         start=CreateStart(hours_min=prefs.planner_new_min, broad_s=prefs.planner_broad_s,

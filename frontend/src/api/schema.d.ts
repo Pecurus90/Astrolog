@@ -3260,14 +3260,14 @@ export interface components {
             star_filters?: components["schemas"]["FilterRowIn"][] | null;
             /**
              * Cols
-             * @default 1
+             * @description Null: the project's, else 1.
              */
-            cols: number;
+            cols?: number | null;
             /**
              * Rows
-             * @default 1
+             * @description Null: the project's, else 1.
              */
-            rows: number;
+            rows?: number | null;
         };
         /** CreateRow */
         CreateRow: {
