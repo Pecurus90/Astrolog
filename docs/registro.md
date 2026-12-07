@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 489; senza fonte: 0.
-Fonti: C norma: 235; U usanza: 9; D metodo: 40; M misura: 24; P decisione: 57; T tecnico: 130.
+Valori: 499; senza fonte: 0.
+Fonti: C norma: 237; U usanza: 9; D metodo: 42; M misura: 24; P decisione: 57; T tecnico: 136.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -56,6 +56,17 @@ Fonti: C norma: 235; U usanza: 9; D metodo: 40; M misura: 24; P decisione: 57; T
 | simbolo | valore | fonte |
 |---|---|---|
 | OnlineName.name | `Field(min_length=1, max_length=200)` | T |
+| ListQuery.limit | `Field(12, ge=1, description="All of them: `total`.")` | D tavola v84 Planner:870 |
+| ListQuery.duration_min | `ge=30,` | D tavola v84 Planner:879 |
+| ListQuery.duration_min | `le=480,` | D tavola v84 Planner:879 |
+| ListQuery.cols | `Field(1, ge=1, le=20)` | T |
+| ListQuery.rows | `Field(1, ge=1, le=20)` | T |
+| ListQuery.overlap_pct | `Field(20, ge=0, lt=100, description="N.I.N.A.'s 20% to start.")` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
+| ListQuery.dec_min | `Field(None, ge=-90, le=90)` | T |
+| ListQuery.dec_max | `Field(None, ge=-90, le=90)` | T |
+| ListQuery.ra_min | `Field(None, ge=0, le=360, description="Round: from 300 to 30 crosse...` | T |
+| ListQuery.ra_max | `Field(None, ge=0, le=360)` | T |
+| ListQuery.constellation | `Field(None, max_length=3, description="IAU code.")` | C IAU constellation abbreviations: three letters |
 
 ### api/models_projects.py
 

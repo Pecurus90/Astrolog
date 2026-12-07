@@ -69,11 +69,15 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
   una riga sotto, non solo al passaggio (sul telefono il passaggio non c'e'): «Spento: scegli un
   setup, serve il suo campo.» (Marco, 19/10/2026, «setup» al posto di «corredo»).
 - **Liste** (tavola v82): «Migliori di stanotte» (gli oggetti che rispettano i Criteri) ·
-  «Progetti in corso» · «Le mie riprese»; 12 righe, poi «Mostra tutti i {n}». La ricerca per nome
-  ignora i Criteri.
+  «Progetti in corso» · «Le mie riprese»; 12 righe, poi «Mostra tutti i {n}» (`limit={n}`).
+  `GET /planner/list` (`spine/planner_list.py`) legge le ore scritte: Criteri in AND, versi
+  sommati, Luna = la banda di `catalog_sky` (non l'esclusione della tavola), catalogo su ogni
+  sigla, un limite chiesto esclude chi non ha il numero. Progetti = In corso di Progetti, ogni
+  verso; riprese = posa piu' lunga prima. Soglie cambiate: righe vecchie, `stale`.
 - **Ordina**: Ore visibili (partenza) · Altezza · Catalogo · Dimensione · Magnitudine ·
   Luminosita' superficiale · Ora del piu' alto. Ordinare per ore visibili e' un numero, non un
-  punteggio d'insieme (tavola v82, che supera la regola del 19/10).
+  punteggio d'insieme (tavola v82, che supera la regola del 19/10). A pari numero i noti (nome
+  comune o Messier), poi i piu' luminosi; chi non ha il numero va in fondo.
 - Riga del risultato: sigla, nome, ore visibili stanotte, «fino a {alt}° alle {ora} · Luna a
   {sep}°», pillola d'altezza; nei progetti la barra e «{fatte} di {obiettivo} · {setup}»; nelle
   riprese «{n} frame · {n} produzioni».

@@ -77,7 +77,7 @@ def _catalogue(conn: sqlite3.Connection) -> list[object]:
     return [version[0] if version else None, *added]
 
 
-def _tonight_basis(conn: sqlite3.Connection, site: Site, night: str, p: config.Preferences) -> str:
+def tonight_basis(conn: sqlite3.Connection, site: Site, night: str, p: config.Preferences) -> str:
     moon_keys = [config.moon_avoidance(p, b) for b in MoonBand]
     return json.dumps([
         VERSION, night, site.place(), p.planner_alt_deg, p.planner_twilight, moon_keys,
@@ -239,7 +239,7 @@ def _basis_of(conn: sqlite3.Connection, part: str) -> str | None:
 
 
 def _tonight(conn: sqlite3.Connection, site: Site, night: str, p: config.Preferences) -> bool:
-    basis = _tonight_basis(conn, site, night, p)
+    basis = tonight_basis(conn, site, night, p)
     if _basis_of(conn, "hours") == basis:
         return False
     objs = objects(conn)

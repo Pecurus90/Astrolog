@@ -1,0 +1,412 @@
+"""The Planner's lists (planner.md, "Trova"): Migliori di stanotte under the Criteri, Progetti in
+corso, Le mie riprese. Reads the hours the sky round wrote: picks and orders, never counts."""
+
+import datetime as dt
+import json
+import sqlite3
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
+from enum import StrEnum
+
+import numpy as np
+
+from ..catalog.family import TYPE_FAMILY, Family
+from ..db import config
+from ..site_of import home_site
+from ..vocab.bodies import ADDED_SLUG
+from . import catalog_sky, project_panels, project_read
+
+
+class ListName(StrEnum):
+    BEST = "best"
+    PROJECTS = "projects"
+    SHOTS = "shots"
+
+
+class Order(StrEnum):
+    """The tavola's seven (Planner v84:857-859); hours first."""
+
+    HOURS = "hours"
+    ALTITUDE = "altitude"
+    CATALOGUE = "catalogue"
+    SIZE = "size"
+    MAGNITUDE = "magnitude"
+    SURFACE = "surface_brightness"
+    HIGHEST_AT = "highest_at"
+
+
+class TypeGroup(StrEnum):
+    """The tavola's six kinds (cupola.js:58)."""
+
+    GALAXIES = "galaxies"
+    NEBULAE = "nebulae"
+    PLANETARY = "planetary_nebulae"
+    REMNANTS = "supernova_remnants"
+    OPEN = "open_clusters"
+    GLOBULAR = "globular_clusters"
+
+
+_OWN_GROUP = {
+    "PLANETARY_NEBULA": TypeGroup.PLANETARY,
+    "SUPERNOVA_REMNANT": TypeGroup.REMNANTS,
+    "GLOBULAR_CLUSTER": TypeGroup.GLOBULAR,
+    # OpenNGC `Cl+N` and Sesame `Cl*`: young clusters, the open ones
+    "OPEN_CLUSTER": TypeGroup.OPEN,
+    "STAR_CLUSTER": TypeGroup.OPEN,
+}
+_FAMILY_GROUP = {Family.GALAXY: TypeGroup.GALAXIES, Family.NEBULA: TypeGroup.NEBULAE}
+
+
+def type_group(type_code: str | None) -> TypeGroup | None:
+    """None: stars and the rest, in no kind of the Criteri."""
+    if type_code is None:
+        return None
+    if type_code in _OWN_GROUP:
+        return _OWN_GROUP[type_code]
+    return _FAMILY_GROUP.get(TYPE_FAMILY.get(type_code, Family.UNKNOWN))
+
+
+class CatalogueGroup(StrEnum):
+    MESSIER = "messier"
+    NGC = "ngc"
+    IC = "ic"
+    SH2 = "sh2"
+    OTHER = "other"
+
+
+_CATALOGUE_GROUP = {
+    "M": CatalogueGroup.MESSIER,
+    "NGC": CatalogueGroup.NGC,
+    "IC": CatalogueGroup.IC,
+    "Sh2": CatalogueGroup.SH2,
+}
+
+
+class ArchiveChoice(StrEnum):
+    ALL = "all"
+    NEVER = "never"
+    SHOT = "shot"
+
+
+class Direction(StrEnum):
+    """Sectors of 45 degrees from north, in `catalog_sky`'s order."""
+
+    N = "n"
+    NE = "ne"
+    E = "e"
+    SE = "se"
+    S = "s"
+    SW = "sw"
+    W = "w"
+    NW = "nw"
+
+
+class SkyState(StrEnum):
+    READY = "ready"
+    STALE = "stale"  # written for older thresholds or catalogue: shown, being rewritten
+    PENDING = "pending"  # tonight not written yet
+    NO_SITE = "no_site"  # no home site or no zone
+
+
+@dataclass(frozen=True, slots=True)
+class Criteria:
+    altitude_deg: int
+    duration_min: int
+    moon: str = "broad"  # a `catalog_sky.BANDS`
+    directions: frozenset[Direction] = frozenset()
+    types: frozenset[TypeGroup] = frozenset()
+    catalogues: frozenset[CatalogueGroup] = frozenset()
+    archive: ArchiveChoice = ArchiveChoice.ALL
+    fields: tuple[tuple[float, float], ...] = ()  # sides in degrees, every one must hold it
+    magnitude_max: float | None = None
+    surface_max: float | None = None
+    size_min: float | None = None
+    size_max: float | None = None
+    dec_min: float | None = None
+    dec_max: float | None = None
+    ra_min: float | None = None
+    ra_max: float | None = None
+    constellation: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Entry:
+    key: str
+    name: str
+    common_name: str | None
+    type_code: str | None
+    constellation: str | None
+    ra_deg: float
+    dec_deg: float
+    size_major: float | None  # arcmin
+    size_minor: float | None
+    angle_deg: float | None
+    magnitude: float | None
+    surface: float | None
+    catalogues: frozenset[CatalogueGroup]
+
+    @property
+    def known(self) -> bool:
+        """A common name or Messier, as the search's order."""
+        return self.common_name is not None or CatalogueGroup.MESSIER in self.catalogues
+
+
+@dataclass(frozen=True, slots=True)
+class Shot:
+    frames: int
+    integration_s: float
+    untimed: int
+    productions: int
+
+
+@dataclass(frozen=True, slots=True)
+class Row:
+    entry: Entry
+    visible_min: int | None  # None: tonight not written
+    highest_alt: float | None
+    highest_at: str | None
+    transit_at: str | None
+    moon_deg: int | None
+    shot: Shot | None
+    project: dict | None = None  # `project_read.rows`' row
+
+
+@dataclass(frozen=True, slots=True)
+class Listing:
+    state: SkyState
+    night: str | None
+    altitudes: list[int]  # the altitudes written, the Criteri's choices
+    archive_empty: bool
+    rows: list[Row]
+
+
+_ENTRIES = """
+SELECT e.slug, e.name, e.common_name, e.type_code, e.constellation, e.ra_deg, e.dec_deg,
+       e.size_major_arcmin, e.size_minor_arcmin, e.position_angle_deg, e.magnitude,
+       e.surface_brightness, (SELECT json_group_array(n.catalog) FROM catalog_names n
+                              WHERE n.slug = e.slug)
+FROM catalog_entries e
+UNION ALL
+SELECT :added || key, name, NULL, type_code, NULL, ra_deg, dec_deg, NULL, NULL, NULL, NULL, NULL,
+       '[]'
+FROM added_objects
+"""
+_SHOTS = """
+SELECT r.catalog_slug, SUM(r.frames), SUM(COALESCE(r.integration_s, 0)),
+       SUM(COALESCE(r.untimed, 0)),
+       (SELECT COUNT(*) FROM archive_productions p JOIN archive_rows q ON q.row_key = p.row_key
+        WHERE q.catalog_slug = r.catalog_slug)
+FROM archive_rows r WHERE r.catalog_slug IS NOT NULL GROUP BY r.catalog_slug
+"""
+_TONIGHT = "SELECT key, highest_alt, highest_at, transit_at, moon_deg FROM catalog_tonight"
+
+
+def _groups(codes: Iterable[str]) -> frozenset[CatalogueGroup]:
+    return frozenset(_CATALOGUE_GROUP.get(c, CatalogueGroup.OTHER) for c in codes) or frozenset(
+        {CatalogueGroup.OTHER}
+    )
+
+
+def entries(conn: sqlite3.Connection) -> dict[str, Entry]:
+    return {
+        r[0]: Entry(*r[:12], catalogues=_groups(json.loads(r[12])))
+        for r in conn.execute(_ENTRIES, {"added": ADDED_SLUG})
+    }
+
+
+def shots(conn: sqlite3.Connection) -> dict[str, Shot]:
+    return {r[0]: Shot(int(r[1]), float(r[2]), int(r[3]), int(r[4])) for r in conn.execute(_SHOTS)}
+
+
+def fits(entry: Entry, width_deg: float, height_deg: float) -> bool:
+    """An angle exists that holds the ellipse (planner.md, "I giudizi"): its box at any angle has
+    sides^2 between b^2 and a^2, summing to a^2+b^2. No angle or minor axis: major, short side."""
+    if entry.size_major is None:
+        return False
+    a, short = entry.size_major / 60, min(width_deg, height_deg)
+    if entry.size_minor is None or entry.angle_deg is None:
+        return a <= short
+    b = entry.size_minor / 60
+    return b <= short and a * a + b * b <= width_deg**2 + height_deg**2
+
+
+def rig_field(
+    conn: sqlite3.Connection, rig_id: int, cols: int = 1, rows: int = 1, overlap_pct: float = 0
+) -> tuple[float, float] | None:
+    """The field `gear_numbers` wrote, of the mosaic when asked; None: the rig lacks a datum."""
+    row = conn.execute(
+        "SELECT numbers_json FROM gear_numbers WHERE subject = 'rig' AND subject_id = ?", (rig_id,)
+    ).fetchone()
+    side = json.loads(row[0]).get("field", {}) if row else {}
+    if side.get("width") is None or side.get("height") is None:
+        return None
+    return (
+        project_panels.mosaic_side(side["width"], cols, overlap_pct),
+        project_panels.mosaic_side(side["height"], rows, overlap_pct),
+    )
+
+
+def _within(value: float | None, low: float | None, high: float | None) -> bool:
+    if low is None and high is None:
+        return True
+    if value is None:
+        return False
+    return (low is None or value >= low) and (high is None or value <= high)
+
+
+def _ra_within(ra: float, low: float | None, high: float | None) -> bool:
+    """Circular: from 300 to 30 goes through 0, as the tavola (Planner v84:845)."""
+    if low is None and high is None:
+        return True
+    lo, hi = 0.0 if low is None else low, 360.0 if high is None else high
+    return lo <= ra <= hi if lo <= hi else ra >= lo or ra <= hi
+
+
+def _catalogue_ok(e: Entry, c: Criteria, shot: bool) -> bool:
+    if c.types and type_group(e.type_code) not in c.types:
+        return False
+    if c.catalogues and not e.catalogues & c.catalogues:
+        return False
+    if c.archive is ArchiveChoice.NEVER and shot:
+        return False
+    if c.archive is ArchiveChoice.SHOT and not shot:
+        return False
+    if c.constellation is not None and e.constellation != c.constellation:
+        return False
+    return all(fits(e, w, h) for w, h in c.fields)
+
+
+def _limits_ok(e: Entry, c: Criteria) -> bool:
+    return (
+        _within(e.magnitude, None, c.magnitude_max)
+        and _within(e.surface, None, c.surface_max)
+        and _within(e.size_major, c.size_min, c.size_max)
+        and _within(e.dec_deg, c.dec_min, c.dec_max)
+        and _ra_within(e.ra_deg, c.ra_min, c.ra_max)
+    )
+
+
+def _minutes(part: catalog_sky.Part, c: Criteria) -> dict[str, int] | None:
+    """Visible minutes per object for the choice; chosen sectors add up, each sample in one.
+    Altitude off the written grid (Impostazioni just changed): the nearest written one."""
+    alts = part.grid["altitudes"]
+    if not alts or c.moon not in part.grid["bands"]:
+        return None
+    alt = min(alts, key=lambda a: (abs(a - c.altitude_deg), -a))
+    cube = part.data[part.grid["bands"].index(c.moon), :, alts.index(alt)]
+    sectors = [list(Direction).index(d) + 1 for d in c.directions]
+    picked = cube[sectors].sum(axis=0) if sectors else cube[0]
+    return dict(zip(part.keys, np.asarray(picked).tolist(), strict=True))
+
+
+def _last(value: float | str | None, *, descending: bool = False) -> tuple[bool, object]:
+    """Missing values last whichever the direction."""
+    if value is None:
+        return (True, 0)
+    return (False, -value if descending and not isinstance(value, str) else value)
+
+
+def _number(name: str) -> tuple[str, int, str]:
+    code, _, rest = name.partition(" ")
+    digits = "".join(ch for ch in rest if ch.isdigit())
+    return code, int(digits) if digits else 0, rest
+
+
+def _tie(r: Row) -> tuple[object, ...]:
+    return (not r.entry.known, *_last(r.entry.magnitude), _number(r.entry.name))
+
+
+_ORDERS: dict[Order, Callable[[Row], tuple[object, ...]]] = {
+    Order.HOURS: lambda r: (*_last(r.visible_min, descending=True), *_tie(r)),
+    Order.ALTITUDE: lambda r: (*_last(r.highest_alt, descending=True), *_tie(r)),
+    Order.CATALOGUE: lambda r: _number(r.entry.name),
+    Order.SIZE: lambda r: (*_last(r.entry.size_major, descending=True), *_tie(r)),
+    Order.MAGNITUDE: lambda r: (*_last(r.entry.magnitude), _number(r.entry.name)),
+    Order.SURFACE: lambda r: (*_last(r.entry.surface), *_tie(r)),
+    Order.HIGHEST_AT: lambda r: (*_last(r.highest_at), *_tie(r)),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class _Sky:
+    state: SkyState
+    night: str | None
+    altitudes: list[int]
+    minutes: dict[str, int] | None
+    points: dict[str, tuple]
+
+
+def _sky(conn: sqlite3.Connection, c: Criteria, night: dt.date) -> _Sky:
+    site = home_site(conn)
+    if site is None or not site.timezone:
+        return _Sky(SkyState.NO_SITE, None, [], None, {})
+    part = catalog_sky.read_part(conn, "hours")
+    if part is None or part.night != night.isoformat():
+        return _Sky(SkyState.PENDING, None, [], None, {})
+    fresh = part.basis == catalog_sky.tonight_basis(
+        conn, site, night.isoformat(), config.read(conn)
+    )
+    points = {r[0]: r[1:] for r in conn.execute(_TONIGHT)}
+    return _Sky(
+        SkyState.READY if fresh else SkyState.STALE,
+        part.night,
+        part.grid["altitudes"],
+        _minutes(part, c),
+        points,
+    )
+
+
+def _row(e: Entry, sky: _Sky, shot: Shot | None, project: dict | None = None) -> Row:
+    point = sky.points.get(e.key, (None, None, None, None))
+    minutes = None if sky.minutes is None else sky.minutes.get(e.key)
+    return Row(e, minutes, *point, shot=shot, project=project)
+
+
+def _best(entries_: dict[str, Entry], sky: _Sky, shot: dict[str, Shot], c: Criteria) -> list[Row]:
+    if sky.minutes is None:
+        return []
+    out = []
+    for key, e in entries_.items():
+        if sky.minutes.get(key, 0) < c.duration_min:
+            continue
+        if _catalogue_ok(e, c, key in shot) and _limits_ok(e, c):
+            out.append(_row(e, sky, shot.get(key)))
+    return out
+
+
+def _projects(conn: sqlite3.Connection, entries_: dict[str, Entry], sky: _Sky) -> list[Row]:
+    """In corso as the Progetti page; hours at the Criteri's altitude and Moon, any direction."""
+    out = []
+    for p in project_read.rows(conn):
+        e = entries_.get(p["catalog_slug"])
+        if p["group"] == "running" and e is not None:
+            out.append(_row(e, sky, None, p))
+    return sorted(out, key=_ORDERS[Order.HOURS])
+
+
+def _shot_rows(entries_: dict[str, Entry], sky: _Sky, shot: dict[str, Shot]) -> list[Row]:
+    """Objects of the archive in the catalogue (a comet moves: none), longest exposure first."""
+    out = [_row(entries_[k], sky, s) for k, s in shot.items() if k in entries_]
+    return sorted(out, key=lambda r: (-(r.shot.integration_s if r.shot else 0), _tie(r)))
+
+
+def listing(
+    conn: sqlite3.Connection,
+    which: ListName,
+    c: Criteria,
+    *,
+    night: dt.date,
+    order: Order = Order.HOURS,
+) -> Listing:
+    """Every row, in `order`; projects and shots keep their own."""
+    # projects and shots: any direction (planner.md, "Trova")
+    sky = _sky(conn, c if which is ListName.BEST else replace(c, directions=frozenset()), night)
+    entries_ = entries(conn)
+    shot = shots(conn)
+    if which is ListName.BEST:
+        rows = sorted(_best(entries_, sky, shot, c), key=_ORDERS[order])
+    elif which is ListName.PROJECTS:
+        rows = _projects(conn, entries_, sky)
+    else:
+        rows = _shot_rows(entries_, sky, shot)
+    return Listing(sky.state, sky.night, sky.altitudes, not shot, rows)

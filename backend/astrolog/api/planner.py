@@ -3,15 +3,29 @@ only at the user's gesture, the answer added when the user flies to it."""
 
 import sqlite3
 from dataclasses import asdict
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from .. import net
 from ..clock import now_iso
+from ..db import config
 from ..db.transaction import transaction
-from ..spine import added_objects, online_names, planner_search
+from ..site_of import home_tonight
+from ..spine import added_objects, online_names, planner_list, planner_search
 from .deps import get_db
-from .models_planner import NameRow, NameSearch, OnlineName, PlannerAdded, PlannerOnline
+from .models_planner import (
+    ListQuery,
+    ListRow,
+    ListShot,
+    NameRow,
+    NameSearch,
+    OnlineName,
+    PlannerAdded,
+    PlannerList,
+    PlannerOnline,
+)
+from .models_projects import ProjectRow
 from .models_review import OnlineFound
 
 router = APIRouter(prefix="/api/v1", tags=["planner"])
@@ -37,6 +51,74 @@ def planner_search_name(
     return NameSearch(
         total=found.total,
         rows=[NameRow.model_validate(asdict(r)) for r in found.rows],
+    )
+
+
+def _criteria(conn: sqlite3.Connection, q: ListQuery) -> planner_list.Criteria:
+    prefs = config.read(conn)
+    fields = []
+    for rig_id in q.rig:
+        side = planner_list.rig_field(conn, rig_id, q.cols, q.rows, q.overlap_pct)
+        if side is None:
+            raise HTTPException(status_code=409, detail={"code": "no_field", "rig_id": rig_id})
+        fields.append(side)
+    return planner_list.Criteria(
+        altitude_deg=prefs.planner_alt_deg if q.altitude_deg is None else q.altitude_deg,
+        duration_min=prefs.planner_min_min if q.duration_min is None else q.duration_min,
+        moon=q.moon,
+        directions=frozenset(q.direction),
+        types=frozenset(q.kind),
+        catalogues=frozenset(q.catalogue),
+        archive=q.archive,
+        fields=tuple(fields),
+        magnitude_max=q.magnitude_max,
+        surface_max=q.surface_max,
+        size_min=q.size_min,
+        size_max=q.size_max,
+        dec_min=q.dec_min,
+        dec_max=q.dec_max,
+        ra_min=q.ra_min,
+        ra_max=q.ra_max,
+        constellation=q.constellation,
+    )
+
+
+def _list_row(r: planner_list.Row) -> ListRow:
+    e = r.entry
+    return ListRow(
+        key=e.key, name=e.name, common_name=e.common_name, type_code=e.type_code,
+        constellation=e.constellation, ra_deg=e.ra_deg, dec_deg=e.dec_deg,
+        size_arcmin=e.size_major, magnitude=e.magnitude, surface_brightness=e.surface,
+        visible_min=r.visible_min, highest_alt=r.highest_alt, highest_at=r.highest_at,
+        moon_deg=r.moon_deg, shot=None if r.shot is None else ListShot(**asdict(r.shot)),
+        project=None if r.project is None else ProjectRow.model_validate(r.project),
+    )  # fmt: skip
+
+
+@router.get("/planner/list", response_model=PlannerList)
+def planner_list_rows(
+    q: Annotated[ListQuery, Query()], conn: sqlite3.Connection = Depends(get_db)
+) -> PlannerList:
+    """A list of the Planner tonight at home, read from what the sky round wrote.
+
+    - **`best`**, Migliori di stanotte: every object of the catalogue and added one that meets all
+      the Criteri, in `order`; ties go to the known (a common name or Messier), then the brighter.
+    - **`projects`**, Progetti in corso: the running projects, most hours first.
+    - **`shots`**, Le mie riprese: the archive's objects in the catalogue, longest exposure first.
+
+    Visible minutes = above the altitude and the site's horizon in the allowed dark, the Moon by
+    its band (planner.md, "Trova"). An altitude not written reads the nearest. 409 `no_field`:
+    a rig asked lacks the data of its field."""
+    found = planner_list.listing(
+        conn, q.which, _criteria(conn, q), night=home_tonight(conn), order=q.order
+    )
+    return PlannerList(
+        state=found.state,
+        night=found.night,
+        altitudes=found.altitudes,
+        archive_empty=found.archive_empty,
+        total=len(found.rows),
+        rows=[_list_row(r) for r in found.rows[: q.limit]],
     )
 
 

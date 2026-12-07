@@ -898,6 +898,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planner/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Planner List Rows
+         * @description A list of the Planner tonight at home, read from what the sky round wrote.
+         *
+         *     - **`best`**, Migliori di stanotte: every object of the catalogue and added one that meets all
+         *       the Criteri, in `order`; ties go to the known (a common name or Messier), then the brighter.
+         *     - **`projects`**, Progetti in corso: the running projects, most hours first.
+         *     - **`shots`**, Le mie riprese: the archive's objects in the catalogue, longest exposure first.
+         *
+         *     Visible minutes = above the altitude and the site's horizon in the allowed dark, the Moon by
+         *     its band (planner.md, "Trova"). An altitude not written reads the nearest. 409 `no_field`:
+         *     a rig asked lacks the data of its field.
+         */
+        get: operations["planner_list_rows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planner/online": {
         parameters: {
             query?: never;
@@ -2328,6 +2357,11 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * ArchiveChoice
+         * @enum {string}
+         */
+        ArchiveChoice: "all" | "never" | "shot";
+        /**
          * ArchiveCriterion
          * @description A criterion the archive can narrow by: only from two options up, or while one is chosen.
          */
@@ -2860,6 +2894,11 @@ export interface components {
             /** @description The last answer; none before the first click. */
             answer: components["schemas"]["OnlineFound"] | null;
         };
+        /**
+         * CatalogueGroup
+         * @enum {string}
+         */
+        CatalogueGroup: "messier" | "ngc" | "ic" | "sh2" | "other";
         /** ChartFrameOut */
         ChartFrameOut: {
             /** Id */
@@ -3213,6 +3252,12 @@ export interface components {
              */
             why: "unreadable" | "hidden";
         };
+        /**
+         * Direction
+         * @description Sectors of 45 degrees from north, in `catalog_sky`'s order.
+         * @enum {string}
+         */
+        Direction: "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
         /** DiscardFolderOut */
         DiscardFolderOut: {
             /**
@@ -4481,6 +4526,84 @@ export interface components {
             reason: "unchanged" | "duplicates" | "calibration" | "rewritten" | "not_supported" | "still_writing" | "online_only";
             /** Count */
             count: number;
+        };
+        /**
+         * ListName
+         * @enum {string}
+         */
+        ListName: "best" | "projects" | "shots";
+        /** ListRow */
+        ListRow: {
+            /**
+             * Key
+             * @description The catalogue slug, or `added:` and the key of an added object.
+             */
+            key: string;
+            /**
+             * Name
+             * @description The main designation, or the added object's name.
+             */
+            name: string;
+            /** Common Name */
+            common_name: string | null;
+            /** Type Code */
+            type_code: string | null;
+            /** Constellation */
+            constellation: string | null;
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /**
+             * Size Arcmin
+             * @description Major axis.
+             */
+            size_arcmin: number | null;
+            /** Magnitude */
+            magnitude: number | null;
+            /** Surface Brightness */
+            surface_brightness: number | null;
+            /**
+             * Visible Min
+             * @description Visible minutes tonight for the Criteri's altitude, Moon and directions; null: tonight not written yet.
+             */
+            visible_min: number | null;
+            /**
+             * Highest Alt
+             * @description Highest in the astronomical dark; null: none.
+             */
+            highest_alt: number | null;
+            /**
+             * Highest At
+             * @description ISO with the site's offset.
+             */
+            highest_at: string | null;
+            /**
+             * Moon Deg
+             * @description From the Moon at midnight (ADR 0034).
+             */
+            moon_deg: number | null;
+            /** @description Its frames in the archive; null: never shot. */
+            shot: components["schemas"]["ListShot"] | null;
+            /** @description Only in `projects`: the project's row. */
+            project: components["schemas"]["ProjectRow"] | null;
+        };
+        /** ListShot */
+        ListShot: {
+            /** Frames */
+            frames: number;
+            /**
+             * Integration S
+             * @description Exposure in the archive; 0 with `untimed` frames only.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description Frames without an exposure time.
+             */
+            untimed: number;
+            /** Productions */
+            productions: number;
         };
         /** Load */
         Load: {
@@ -6045,6 +6168,12 @@ export interface components {
             source: string;
         };
         /**
+         * Order
+         * @description The tavola's seven (Planner v84:857-859); hours first.
+         * @enum {string}
+         */
+        Order: "hours" | "altitude" | "catalogue" | "size" | "magnitude" | "surface_brightness" | "highest_at";
+        /**
          * Origin
          * @description Which layer a row comes from: the page says "cambiata per questo gruppo" for `group`.
          * @enum {string}
@@ -6216,6 +6345,30 @@ export interface components {
              * @description The added object's key, `added:` and its key.
              */
             key: string;
+        };
+        /** PlannerList */
+        PlannerList: {
+            /** @description `stale`: written for older thresholds or catalogue, shown while the sky round rewrites it; `pending`: tonight not written yet; `no_site`: no home site or zone. */
+            state: components["schemas"]["SkyState"];
+            /** Night */
+            night: string | null;
+            /**
+             * Altitudes
+             * @description The altitudes the Criteri may choose.
+             */
+            altitudes: number[];
+            /**
+             * Archive Empty
+             * @description No frame in the archive: the Archivio choice is off.
+             */
+            archive_empty: boolean;
+            /**
+             * Total
+             * @description Every row; `rows` are the first `limit`.
+             */
+            total: number;
+            /** Rows */
+            rows: components["schemas"]["ListRow"][];
         };
         /** PlannerOnline */
         PlannerOnline: {
@@ -8039,6 +8192,11 @@ export interface components {
             altitude_deg: number;
         };
         /**
+         * SkyState
+         * @enum {string}
+         */
+        SkyState: "ready" | "stale" | "pending" | "no_site";
+        /**
          * Slot
          * @description The ten parts of a rig, in the card's order (board v82 `PARTI`).
          * @enum {string}
@@ -8435,6 +8593,12 @@ export interface components {
              */
             dark_returns?: string | null;
         };
+        /**
+         * TypeGroup
+         * @description The tavola's six kinds (cupola.js:58).
+         * @enum {string}
+         */
+        TypeGroup: "galaxies" | "nebulae" | "planetary_nebulae" | "supernova_remnants" | "open_clusters" | "globular_clusters";
         /**
          * TypelessFolder
          * @description The frames that do not tell what file they are, grouped by **folder**: whoever shoots keeps
@@ -10680,6 +10844,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NameSearch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    planner_list_rows: {
+        parameters: {
+            query?: {
+                which?: components["schemas"]["ListName"];
+                order?: components["schemas"]["Order"];
+                /** @description All of them: `total`. */
+                limit?: number;
+                /** @description One of `altitudes`; null: the Impostazioni's. */
+                altitude_deg?: number | null;
+                /** @description [D tavola v84 Planner:879: 0.5 to 8 h]; null: Impostazioni. */
+                duration_min?: number | null;
+                /** @description The band whose Moon rule counts; `none`: the Moon does not count. */
+                moon?: "none" | "broad" | "oiii" | "narrow";
+                /** @description Sectors from north; none: every one. */
+                direction?: components["schemas"]["Direction"][];
+                kind?: components["schemas"]["TypeGroup"][];
+                /** @description Any designation of the object. */
+                catalogue?: components["schemas"]["CatalogueGroup"][];
+                archive?: components["schemas"]["ArchiveChoice"];
+                /** @description Fits the field of every rig, of the mosaic if asked. */
+                rig?: number[];
+                cols?: number;
+                rows?: number;
+                /** @description N.I.N.A.'s 20% to start. */
+                overlap_pct?: number;
+                magnitude_max?: number | null;
+                surface_max?: number | null;
+                /** @description Arcmin. */
+                size_min?: number | null;
+                size_max?: number | null;
+                dec_min?: number | null;
+                dec_max?: number | null;
+                /** @description Round: from 300 to 30 crosses 0. */
+                ra_min?: number | null;
+                ra_max?: number | null;
+                /** @description IAU code. */
+                constellation?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannerList"];
                 };
             };
             /** @description Validation Error */

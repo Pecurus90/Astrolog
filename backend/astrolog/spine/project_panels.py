@@ -20,6 +20,11 @@ class Framing:
     overlap_pct: float
 
 
+def mosaic_side(side_deg: float, panels: int, overlap_pct: float) -> float:
+    """The whole mosaic along one side: one panel, then a step for each next one."""
+    return side_deg * (1 + (panels - 1) * (1 - overlap_pct / 100))
+
+
 def _offsets(f: Framing, width_deg: float, height_deg: float) -> list[tuple[float, float]]:
     """Image offsets of the panel centres in degrees, x right, y down, panel 1 first."""
     step_x = width_deg * (1 - f.overlap_pct / 100)
