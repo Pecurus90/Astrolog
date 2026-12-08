@@ -341,10 +341,19 @@ perche' due finestre insieme si chiuderebbero insieme con lo stesso Esc. Le frec
 l'ordine e' quello di una pagina dell'Archivio. Cambiare pagina la chiude. Cosa fa diverso
 dalla tavola sta in `handoff/differenze-dalle-tavole.md`.
 
+**I progetti finiti a schermo** (tavola v83). Una riga con una produzione finita porta la pillola
+«✓ Progetto finito» con la data corta («12 feb 2026»), il mese per il Finito della prima
+scansione («giugno 2025»), o «1 di 5 produzioni»: sulla carta sotto i filtri, nell'elenco sotto
+il nome comune. E' un link suo a Progetti (`/progetti?p=`), separato dal resto della carta; il
+Finito della prima scansione non ha link, perche' in Progetti non c'e'. Nella finestra aperta
+dall'Archivio (non da Cerca o dalle Notti, tavola Riepilogo 177-182), in fondo a ogni setup: «✓ Progetto finito il …» con «Apri in Progetti ↗», oppure il gesto «È un progetto
+in corso ↗», che apre il Planner su oggetto e setup (`/planner?sel=&piano=&setup=`); manca per
+un oggetto che non puo' essere un progetto (`plannable`: fuori catalogo, corpo, cometa).
+
 ## Cosa NON fa
 
-Non ha ancora l'etichetta dei **progetti**: i progetti esistono (passo 44), ma la tavola v82 non
-la disegna, ed e' chiesta a Design (`handoff/per-design.md`). I
+Non dice, di un oggetto, che e' **in corso con un altro setup** (tavola v83, «Da decidere»): si
+guarda in Progetti (`docs/idee.md`). I
 pannelli di un mosaico stanno nella **finestra** dell'oggetto, non nella carta (tavola v76). Non
 mostra l'anteprima nella finestra dell'oggetto ne' nell'elenco: la tavola la disegna solo sulla
 carta. Non mostra **l'ultima notte** (Marco, 22/9/2026): ordina per lei, ma

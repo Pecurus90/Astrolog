@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import { t } from "../src/i18n"
 import { distanza, estensione } from "../src/TuttoDellaNotte"
+import { M31 } from "./archivio-banco"
 import { type Voce, pulisci, una } from "./banco"
 import { DICIOTTO, apri, chieste, notte, pagina, rotte } from "./notti-banco"
 
@@ -219,6 +220,31 @@ describe("la finestra della notte", () => {
     // una finestra sola: due insieme chiuderebbero insieme con lo stesso Esc
     expect(screen.queryByRole("dialog", { name: "Tutto della notte" })).toBeNull()
     expect(chieste("/api/v1/objects/m-51").length).toBeGreaterThan(0)
+  })
+
+  it("la finestra dell'oggetto aperta da qui non ha il piede del progetto: e' dell'Archivio", async () => {
+    const setup = { ...DETTAGLIO.rigs[0], parts: [], finished: null }
+    const oggetto = {
+      row: { ...M31, key: "m-51", name: "M 51", slug: "m-51" },
+      nights: [{ night: DICIOTTO, frames: 3, integration_s: 10800, untimed: 0 }],
+      first_night: "2024-05-18",
+      last_night: "2024-05-18",
+      sites: ["Cima Ekar"],
+      rigs: [setup],
+      facts: { ...DETTAGLIO.objects[0], distance_pc: null, size_arcmin: null, moon: null },
+      plannable: true,
+    }
+    const d = await finestra({
+      ...FINESTRA,
+      "/api/v1/objects/m-51/measures": { stato: 500, corpo: {} },
+      "/api/v1/objects/m-51": { stato: 200, corpo: oggetto },
+    })
+    const ogg = await within(d).findByRole("region", { name: "Gli oggetti" })
+    fireEvent.click(within(ogg).getByRole("link", { name: "M 51" }))
+    const f = await screen.findByRole("dialog", { name: "Riepilogo: M 51" })
+    expect(await within(f).findByRole("region", { name: "Setup" })).toBeTruthy()
+    expect(within(f).queryByText(/progetto in corso/)).toBeNull()
+    expect(within(f).queryByText(/Progetto finito/)).toBeNull()
   })
 
   it("Esc la chiude", async () => {

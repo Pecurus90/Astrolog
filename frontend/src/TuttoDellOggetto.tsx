@@ -42,7 +42,9 @@ import {
   RigaDiTesta,
   SCHELETRO,
   Setups,
+  nomeSetup,
 } from "./RiepilogoComune"
+import { ProgettoDelSetup } from "./ArchivioProgetto"
 import { tipoDi } from "./RigaDellArchivio"
 import { distanza, estensione } from "./TuttoDellaNotte"
 
@@ -129,6 +131,7 @@ export function TuttoDellOggetto({
   onChiudi,
   onPrima,
   onDopo,
+  progetti = false,
 }: {
   chiave: string
   nome: string
@@ -136,6 +139,8 @@ export function TuttoDellOggetto({
   onChiudi: () => void
   onPrima?: (() => void) | undefined
   onDopo?: (() => void) | undefined
+  /** Il piede del progetto in fondo ai setup: solo dall'Archivio (tavola v83, Riepilogo 177-182). */
+  progetti?: boolean
 }) {
   const [scelta, setScelta] = useState(0)
   const intera = useQuery({
@@ -215,7 +220,23 @@ export function TuttoDellOggetto({
           onPrima={onPrima}
           onDopo={onDopo}
         />
-        <Setups setups={d.rigs} formato={formato} />
+        <Setups
+          setups={d.rigs}
+          formato={formato}
+          piede={
+            progetti
+              ? (s) => (
+                  <ProgettoDelSetup
+                    setup={s}
+                    nome={d.row.name ?? d.row.key}
+                    nomeSetup={nomeSetup(s)}
+                    slug={d.row.slug}
+                    pianificabile={d.plannable}
+                  />
+                )
+              : undefined
+          }
+        />
         <InCielo f={d.facts} formato={formato} />
         <div className="al-c-riepilogo__blocco-4">
           {mis.data && (

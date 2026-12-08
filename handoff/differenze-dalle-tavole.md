@@ -1310,3 +1310,22 @@ le righe che non hanno un campo.
   nascondi le pagine» come etichette per chi legge lo schermo (le ultime quattro sono gli `aria`
   della tavola). L'inglese delle chiavi
   nuove e' provvisorio fino al `traduttore`.
+
+## Archivio -- i progetti finiti (passo 44, tavola v83, 8/12)
+
+- **Dove porta la pillola.** Tavola: `Progetti.dc.html?oggetto={nome}` (Archivio 162, Riepilogo
+  181), che Progetti non legge. App: `/progetti?p={id}`, il progetto stesso (con piu' produzioni,
+  quello finito per ultimo). Perche': Progetti apre un progetto per id dal passo 44.
+- **Il Finito della prima scansione non e' un link.** Tavola: «Progetto finito · dalla prima
+  scansione» porta a Progetti come gli altri (Riepilogo 181). App: pillola senza ↗ e niente
+  «Apri in Progetti». Perche': non e' un progetto (ADR 0052), in Progetti non c'e' (Marco 8/12).
+- **La data del Finito della prima scansione.** Tavola: un mese simulato. App: il mese
+  dell'ultima notte ripresa prima della risposta.
+- **Il gesto verso il Planner.** Tavola: `Planner.dc.html?oggetto=&setup=&da=archivio`
+  (Riepilogo 182). App: `/planner?sel=&piano=&setup=`, i parametri del Planner (passo 44.3); il
+  gesto manca per un oggetto che non puo' essere un progetto (fuori catalogo, corpo, cometa).
+- **Una riga per setup, non per linguetta.** Tavola: la produzione della linguetta scelta
+  (Riepilogo 179). App: ogni setup della carta Setup ha la sua riga, perche' un progetto e'
+  oggetto e setup. La riga «Anche in corso con {setup}» (DECISIONI v83, da decidere) non c'e'.
+- **Testi nuovi**: «Progetto finito: apri {nome} in Progetti» della tavola anche come nome del
+  link; l'inglese delle chiavi nuove e' provvisorio fino al `traduttore`.

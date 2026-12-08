@@ -231,7 +231,25 @@ const SETUP_IN_LETTERE: Chiave[] = [
   "window.rigs.nine",
 ]
 
-export function Setups({ setups, formato }: { setups: Setup[]; formato: Formato }) {
+/** Il nome di un setup: quello che gli hai dato, o ottica e camera. */
+export const nomeSetup = (s: Setup): string =>
+  s.name ??
+  t("gear.rig", {
+    ottica: s.optics ?? t("gear.rig.noOptics"),
+    camera: s.camera ?? t("gear.rig.noCamera"),
+  })
+
+/** `piede`: una riga in fondo a ogni setup, solo dove la finestra la vuole (l'oggetto aperto
+ *  dall'Archivio, v83). */
+export function Setups<S extends Setup>({
+  setups,
+  formato,
+  piede,
+}: {
+  setups: S[]
+  formato: Formato
+  piede?: ((s: S) => ReactNode) | undefined
+}) {
   const [aperti, setAperti] = useState<Record<number, boolean>>({})
   if (!setups.length) return null
   const lettere = SETUP_IN_LETTERE[setups.length - 1]
@@ -258,13 +276,7 @@ export function Setups({ setups, formato }: { setups: Setup[]; formato: Formato 
         return (
           <div key={s.id} className="al-c-riepilogo__colonna-15">
             <span className="al-c-riepilogo__colonna-6">
-              <b className="al-c-riepilogo__testo-24">
-                {s.name ??
-                  t("gear.rig", {
-                    ottica: s.optics ?? t("gear.rig.noOptics"),
-                    camera: s.camera ?? t("gear.rig.noCamera"),
-                  })}
-              </b>
+              <b className="al-c-riepilogo__testo-24">{nomeSetup(s)}</b>
               <span className="al-c-riepilogo__testo-8">
                 {t("window.rig.use", { frame: t("window.frames", { n: numero(s.frames) }), ore })}
               </span>
@@ -317,6 +329,7 @@ export function Setups({ setups, formato }: { setups: Setup[]; formato: Formato 
                 <span aria-hidden="true">{aperto ? "\u25B4" : "\u25BE"}</span>
               </a>
             ) : null}
+            {piede?.(s)}
           </div>
         )
       })}

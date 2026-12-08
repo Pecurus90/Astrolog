@@ -149,6 +149,7 @@ export function Archivio() {
       onChiudi={() => setAperta(null)}
       onPrima={vicina(-1)}
       onDopo={vicina(1)}
+      progetti
     />
   )
 

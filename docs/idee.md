@@ -57,3 +57,4 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
 - **Notifiche della Torre di controllo** (Marco, 8/12/2026, proposta del plugin): guida persa,
   notte finita, nuvole, errore; le decide AstroLog dagli eventi, il plugin non ne sa nulla. Da
   scegliere il canale (Officina o altro) prima del passo 44.7.
+- **Archivio, «Anche in corso con {setup}»** (tavola v83, da decidere): oggi lo dice Progetti.

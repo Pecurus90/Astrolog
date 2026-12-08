@@ -1,4 +1,5 @@
 import { type Anteprima, FotoParti, FotoTasti } from "./ArchivioAnteprime"
+import { PillolaFinito } from "./ArchivioProgetto"
 import { Carta } from "./componenti/Carta"
 import { BarraFiltri } from "./componenti/BarraFiltri"
 import { gesto } from "./componenti/gesto"
@@ -10,6 +11,8 @@ import { filtri } from "./NottiDati"
 interface Mostrata {
   chiave: string
   p: Pezzi
+  /** La riga con un progetto finito (tavola v83); i frame senza oggetto non ne hanno. */
+  fine?: Riga["finished"]
   barra: ReturnType<typeof filtri>
   /** I posti della foto dall'API: uno per produzione, uno per un mosaico; nessuno per i frame
    *  senza oggetto, che hanno il riquadro ma non una riga a cui legare la foto. */
@@ -25,6 +28,7 @@ function mostrate(righe: Riga[], fuori: Fuori | null, onApri: (k: string) => voi
     righe.map((r) => ({
       chiave: r.key,
       p: pezzi(r),
+      fine: r.finished,
       barra: filtri(r),
       anteprime: r.previews,
       onApri: () => onApri(r.key),
@@ -109,6 +113,7 @@ export function CarteArchivio({
                   {corpo}
                 </div>
               )}
+              {m.fine && <PillolaFinito fine={m.fine} nome={m.p.nome} formato={formato} />}
               {m.anteprime.length > 0 && (
                 <FotoTasti
                   anteprime={m.anteprime}
@@ -174,6 +179,7 @@ export function ElencoArchivio({
               <b className="al-arch__blocco-10">{m.p.nome}</b>
             )}
             <span className="al-arch__blocco-9">{m.p.comune}</span>
+            {m.fine && <PillolaFinito fine={m.fine} nome={m.p.nome} formato={formato} elenco />}
           </span>
           <span className="al-arch__blocco-11 al-arch__solo-desk">{m.p.sub}</span>
           <span className="al-arch__colonna-1 al-arch__elenco-ore">

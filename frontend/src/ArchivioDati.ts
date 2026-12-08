@@ -14,7 +14,7 @@ export type Fuori = components["schemas"]["ArchiveUnresolved"]
 // Il punto in mezzo che separa i pezzi di una riga (tavola).
 export const PUNTO = ` ${String.fromCharCode(0xb7)} `
 
-// I criteri nell'ordine della tavola (Archivio.dc.html 140): anche l'indirizzo li scrive cosi'.
+// I criteri nell'ordine della tavola (Archivio.dc.html 133): anche l'indirizzo li scrive cosi'.
 export const CRITERI: readonly ChiaveCriterio[] = [
   "year",
   "type",
@@ -25,6 +25,7 @@ export const CRITERI: readonly ChiaveCriterio[] = [
   "optics",
   "camera",
   "catalog",
+  "project",
 ]
 
 export const ORDINI = ["name", "hours", "recent"] as const
@@ -51,6 +52,7 @@ export function nomeVoce(k: ChiaveCriterio, v: Voce): string {
   if (k === "constellation") return costellazione(v.value)
   if (k === "type") return t(`archive.family.${v.value}` as Chiave)
   if (k === "form") return t(`archive.form.${v.value}` as Chiave)
+  if (k === "project") return t(`archive.project.${v.value}` as Chiave)
   return v.label ?? v.value
 }
 

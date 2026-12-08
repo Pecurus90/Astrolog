@@ -38,4 +38,12 @@ export const enOggetto = {
   "object.nights": "The nights",
   "object.nights.sub": "the nights with {nome}",
   "object.night.open": "Open the night of {data}",
+  "object.project.finished": "Project finished on {data}",
+  "object.project.firstScan": "Finished project \u00b7 from the first scan, {mese}",
+  "object.project.open": "Open in Projects",
+  "object.project.open.aria": "Open the finished project of {nome} in Projects",
+  "object.project.running": "It is a project in progress",
+  "object.project.running.aria": "{nome} with {setup} is a project in progress: open the Planner",
+  "object.project.running.why":
+    "Opens the Planner with this setup, the framing and the hours already done: you write the goal there. While the project is in progress, these frames leave the Archive.",
 }

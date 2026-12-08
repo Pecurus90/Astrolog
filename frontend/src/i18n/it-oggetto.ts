@@ -38,4 +38,12 @@ export const itOggetto = {
   "object.nights": "Le notti",
   "object.nights.sub": "le notti con {nome}",
   "object.night.open": "Apri la notte di {data}",
+  "object.project.finished": "Progetto finito il {data}",
+  "object.project.firstScan": "Progetto finito \u00b7 dalla prima scansione, {mese}",
+  "object.project.open": "Apri in Progetti",
+  "object.project.open.aria": "Apri il progetto finito di {nome} in Progetti",
+  "object.project.running": "\u00c8 un progetto in corso",
+  "object.project.running.aria": "{nome} con {setup} \u00e8 un progetto in corso: apri il Planner",
+  "object.project.running.why":
+    "Apre il Planner con questo setup, l'inquadratura e le ore gi\u00e0 fatte: l'obiettivo lo scrivi l\u00ec. Finch\u00e9 il progetto \u00e8 in corso, questi frame escono dall'Archivio.",
 }

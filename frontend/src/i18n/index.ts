@@ -425,11 +425,11 @@ export function dataLunga(data: string): string {
   return maiuscola(scritta)
 }
 
-/** Il giorno col mese e l'anno: *27 settembre 2026*. */
-export function giornoMeseAnno(data: string): string {
+/** Il giorno col mese e l'anno: *27 settembre 2026*; `breve`, *27 set 2026*. */
+export function giornoMeseAnno(data: string, breve = false): string {
   return new Intl.DateTimeFormat(lingua, {
     day: "numeric",
-    month: "long",
+    month: breve ? "short" : "long",
     year: "numeric",
     timeZone: "UTC",
   }).format(mezzanotteUtc(data))
