@@ -13,6 +13,13 @@ Le decisioni del vecchio sistema (fino alla v38) stanno in
 4. Carta «È stagione» nella Dashboard (progetti salvati, per priorita').
 5. Poi si cancellano le tavole di prova: `Planner proposte`, `Telefono comandi`, `Telaio vivo` (restano `Planner telefono` e `Planner desktop` come riferimento finche' il porting non e' fatto).
 
+## v93.1 — Torre, l'avviso (8/12/2026, chat del plugin; da approvare)
+
+- Un «avviso» non chiude la notte: segno «!» in ambra, nel diario e nella scheda, in una riga «Ultimo avviso · la notte va avanti» accanto a «Ultimo errore» (✕ rosso).
+- Esempi: Ovest 21:40, il driver non sa dire il lato del pilastro (AstroLog lo ricava dall'angolo orario; la pillola del pilastro diventa ambra e dice «ricavato»); Est 23:18, la guida riparte dopo 40 s di attesa.
+- Un avviso di codice che AstroLog non conosce si legge «altro avviso», col codice del plugin tra parentesi (stato «avviso, motivo nuovo»).
+- Corretto in componenti/nina-ricerca.js l'ultimo «ripreso da SharpCap».
+
 ## v93 — Le ultime quattro voci della coda (8/12/2026, Marco e la chat del plugin; da approvare)
 
 - **Niente SharpCap.** Piano della notte, PlannerSolare2, PlannerEventi2, Sistema, Ricerca: nessuna sequenza ne' esportazione per SharpCap. Si esporta solo per N.I.N.A.; la linguetta del Sistema solare per ora non esporta («il piano resta a video»). Gli «Eventi di stanotte» sono solo informazione: un orologio al posto del lucchetto, non si trascinano, non entrano nel piano. Nella Ricerca l'evento resta come attesa: N.I.N.A. si ferma e riparte.
