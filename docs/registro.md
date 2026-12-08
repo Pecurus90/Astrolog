@@ -1390,3 +1390,4 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 | 0050 | I giudizi di gruppo scritti per frame | accettata, 29/11/2026 (passo 40.9; Marco 29/11: "5% sulle migliori"). Costruisce i |  |
 | 0051 | L'anteprima del frame, scritta da chi misura | accettata, 1/12/2026 (passo 40.1); backend costruito nel C5a, pagina nel C5b. Lato, |  |
 | 0052 | I progetti dalla prima lettura | accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`, |  |
+| 0053 | Il cielo del catalogo, scritto dal giro | accettata, 8/12/2026 (passo 44.3, C1-C3). Contratto: `planner.md`, "Trova" e "Stanotte |  |

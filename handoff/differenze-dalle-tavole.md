@@ -1271,6 +1271,10 @@ scrive con `POST /projects` (nuovo) o `PATCH /projects/{id}` (stesso oggetto e s
   altri nell'ordine di Attrezzatura.
 - **Nomi dei filtri del setup virtuale.** Tavola: `FD` di `tema.js`. App: le bande come le scrive
   l'app (Hα, OIII…), «Hα + OIII» e «Nessun filtro».
+- **Ore divise fra i filtri.** Tavola: arrotonda ogni filtro per conto suo, e la somma puo' non
+  fare le ore di partenza. App: mezz'ore col resto maggiore (`planner.md`, «Crea»), la somma e'
+  sempre quella. I frame da fare arrotondano per eccesso (la tavola al piu' vicino): l'ultimo
+  frame che manca si fa.
 
 ## Planner -- Cielo profondo, l'Inquadratura sul telefono (passo 44.3 C6c3b, tavola v84, 8/12)
 

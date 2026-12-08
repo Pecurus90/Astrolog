@@ -20,12 +20,12 @@ Le prove nascono col porting, una per riga.
 
 | richiesta | prova |
 |---|---|
-| Cerco un oggetto per nome in tutto il catalogo; se non c'e', online, con la fonte accanto | -- |
-| Restringo con i Criteri e vedo quanto sale stanotte, e se l'ho gia' ripreso | -- |
-| Provo un setup che non ho ancora, solo per guardare | -- |
-| Inquadro su un cielo fotografato vero: rotazione, mosaico, campo che entra | -- |
-| Creo un progetto con ore per filtro; un doppione non nasce, mi mostra quello che c'e' | -- |
-| Il progetto si aggiorna da solo dopo ogni scansione, anche sul NAS | -- |
+| Cerco un oggetto per nome in tutto il catalogo; se non c'e', online, con la fonte accanto | `test_planner_search.py`, `test_api_planner_search.py` |
+| Restringo con i Criteri e vedo quanto sale stanotte, e se l'ho gia' ripreso | `test_catalog_sky.py`, `test_planner_list.py`, `test_api_planner_list.py` (ADR 0053) |
+| Provo un setup che non ho ancora, solo per guardare | `test_sensors.py`, `test_api_planner_frame.py`, *planner-inquadra* |
+| Inquadro su un cielo fotografato vero: rotazione, mosaico, campo che entra | schema senza carta: `test_planner_frame.py`, *planner-inquadra*; la carta al passo 45 |
+| Creo un progetto con ore per filtro; un doppione non nasce, mi mostra quello che c'e' | `test_planner_create.py`, `test_api_projects.py` (`project_exists`), *planner-pose* |
+| Il progetto si aggiorna da solo dopo ogni scansione, anche sul NAS | `test_project_frames.py` |
 | Dopo la prima scansione mi chiede una volta quali oggetti ripresi sono finiti; In corso diventa un progetto con le ore fatte, fuori dall'Archivio finche' e' aperto (ADR 0052) | `test_api_project_offers.py`, `test_project_offers.py`, *confermare-progetti-finiti* |
 | Simulo pianeti, Luna e Sole col mio setup, e li salvo per il Piano della notte | -- |
 | Vedo gli eventi del sito: ISS su Sole e Luna, eclissi, occultazioni lunari | -- |
@@ -58,7 +58,7 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
   senza salvarli. «Togli il criterio» / «Togli i criteri»; la parola «filtro» resta ai vetri.
   Le ore di ogni scelta (altezza da 0 a 80° a passi di 5°, verso fra 8 settori di 45° da nord,
   Luna per filtro o «non conta») e i 12 mesi di tutto il
-  catalogo li scrive il giro del cielo (`spine/catalog_sky.py`, ~12 s): la lista li legge.
+  catalogo li scrive il giro del cielo (`spine/catalog_sky.py`, ~12 s, ADR 0053): la lista li legge.
 - **«Gia' ripreso»** (Marco, 19/10/2026): nella riga le ore gia' in archivio («12 h in
   archivio»); Criterio «Archivio»: «Tutti» · «Mai ripresi» · «Gia' ripresi». Nessun altro
   pianificatore conosce l'archivio dell'utente. Archivio vuoto: il Criterio e' spento,

@@ -532,6 +532,104 @@ dice che il meteo non si puo' sapere.
 Non ci sono ancora le **misure** dei tuoi frame di quella notte: arrivano, e finche' non ci sono
 la pagina tace invece di scrivere un numero che nessuno ha misurato.
 
+## Planner
+
+**Dove decidi una ripresa che non hai ancora fatto**: cerchi un oggetto, scegli il setup, lo
+inquadri, scrivi le ore per filtro e lo salvi come **progetto**. E' il posto unico dove un progetto
+nasce e si completa: ci arrivi anche da *Progetti* (*Reinquadra* e *Scrivi l'obiettivo*), dalla
+*Dashboard* (*Crea un progetto*) e da un oggetto dell'*Archivio*. Per ora il Planner fa il
+**Cielo profondo**; *Sistema solare* ed *Eventi* sono in testa ma spenti, e al centro non c'e'
+ancora la carta del cielo fotografato (vedi *Cosa non fa ancora*).
+
+**Trovare un oggetto.** Scrivi nella ricerca la sigla in qualunque grafia (*m31*, *Messier 31*,
+*NGC 7000*) o il nome comune (*Velo*): cerca in **tutto il catalogo** dell'app, non solo fra cio'
+che hai ripreso. Se il nome non c'e', l'app chiede a **Sesame** del CDS di Strasburgo e ti mostra
+cosa ha trovato, con la fonte accanto; *Vola fin lì* lo aggiunge all'app. Senza rete la ricerca
+online non parte, e l'app te lo dice.
+
+**Le liste.** Sotto la ricerca tre liste pronte: **Migliori di stanotte** (gli oggetti che
+rispettano i Criteri, coi loro numeri dal tuo sito di casa), **Progetti in corso** (ore visibili
+stanotte e ore gia' fatte) e **Le mie riprese** (le ore di posa che hai per ogni oggetto). Ogni
+riga dice quante ore e' visibile stanotte, fin dove sale e a che ora, quanto e' lontano dalla
+Luna e, se l'hai gia' ripreso, quanto ne hai. Si vedono le prime 12 righe; *Mostra tutti* le apre
+tutte.
+
+**I Criteri** restringono *Migliori di stanotte*: altezza minima e per quanto tempo l'oggetto ci
+deve stare col buio, la **Luna per il filtro** (banda larga, OIII, banda stretta o *Non conta*:
+piu' la Luna e' piena, piu' l'oggetto le deve stare lontano), il **verso** del cielo in cui lo
+vuoi (utile se una casa o un albero ti chiudono un lato), il tipo, il catalogo, l'**Archivio**
+(*Mai ripresi* o *Già ripresi*: nessun altro pianificatore conosce il tuo archivio) e in *Altri
+criteri* magnitudine, luminosita' superficiale, dimensione, coordinate e costellazione. *Ordina*
+mette in fila per ore visibili, altezza, catalogo, dimensione, magnitudine, luminosita'
+superficiale o ora del piu' alto. I Criteri partono da *Impostazioni*, *Planner*; qui li cambi
+per una ricerca, senza salvarli, e *Ripristina* li rimette come erano. La ricerca per nome li
+ignora.
+
+Le ore di tutto il catalogo le calcola l'app da sola, in un giro di fondo che gira ogni minuto, e
+le scrive: il Planner le legge e risponde subito. Dopo un cambio di sito o di soglie la pagina
+dice *Soglie cambiate: le ore si stanno riscrivendo.* e si aggiorna da sola entro poco; al primo
+avvio dice *Il cielo di stanotte è in preparazione*. Senza un sito di casa le ore non ci sono e
+la pagina te lo chiede (*Aggiungi sito*).
+
+**La scheda dell'oggetto.** Toccando un oggetto si apre la sua scheda: magnitudine, dimensione,
+fin dove sale stanotte e per quanto sta sopra la tua altezza minima col buio, la curva
+dell'altezza lungo la notte (con l'orizzonte del sito, se l'hai importato), le tue riprese
+(*Archivio ↗* le apre). **Stanotte** aggiunge la finestra utile, la Luna per ogni filtro, il
+passaggio al meridiano (la montatura gira) e il rimando al *Meteo di stanotte*. **Periodo
+migliore** mostra le ore visibili il 15 di ogni mese, coi **mesi buoni** segnati: per partenza un
+mese e' buono se l'oggetto ha almeno 3 ore visibili e almeno due terzi delle ore del mese
+migliore; le due soglie si cambiano in *Impostazioni*, *Planner*. *Pianifica* apre
+l'inquadratura.
+
+**Il setup.** Scegli uno dei setup di *Attrezzatura*: accanto vedi il campo, la scala in ″/px e
+il rapporto focale. Il **campionamento** ha un giudizio -- *ottimo*, *sottocampionato*,
+*sovracampionato*, le stesse parole del Meteo -- solo se c'e' il **seeing previsto** per le ore in
+cui l'oggetto e' visibile stanotte (serve la chiave Meteoblue); sotto, quando serve, come
+arrivarci (bin 2 × 2 o un riduttore; dithering e drizzle). Puoi confrontare il campo con quello
+di un altro setup, tratteggiato. Con **+ Setup virtuale** provi una focale, un riduttore o una
+barlow e un sensore dall'elenco (camere astronomiche, raggruppate per uso) senza averli: serve
+per guardare, **non si salva**; per salvare un progetto il setup va aggiunto in Attrezzatura.
+
+**L'inquadratura.** Al centro uno **schema alla scala vera**: l'ellisse dell'oggetto col suo
+angolo, il campo del setup, nord in alto ed est a sinistra. L'app ti dice se l'oggetto **entra nel campo**, **entra se lo ruoti** o **esce dal campo**. La **rotazione** si
+cambia con la maniglia tonda sul campo o col righello, da 0 a 179° **da nord verso est**, come
+la misurano ASTAP e N.I.N.A.: girato di mezzo giro il campo copre lo stesso cielo. Da tastiera
+`[` e `]` ruotano, `+` e `−` avvicinano, `A` (*Adatta*) rimette il campo intero al centro.
+**Mosaico** aggiunge colonne e righe di pannelli, con una sovrapposizione che parte dal 20% come
+in N.I.N.A. **Copia** mette negli appunti centro e rotazione (*RA … · Dec … · rotazione 20° da
+nord verso est*) da incollare in N.I.N.A. o ASIAIR. Se hai gia' frame risolti dell'oggetto con
+quel setup, l'inquadratura parte da loro (*Inquadratura dai tuoi frame*: centro, rotazione e
+mosaico come li hai ripresi); se la cambi, *Torna ai frame* la rimette.
+
+**Ore e frame.** Nella carta *Pose* scegli lo **schema dei filtri** -- SHO, HOO, LRGB, Multibanda o <!-- glossario-ok: titolo della carta (Marco, 8/12/2026) -->
+Nessun filtro, con quello adatto al tipo dell'oggetto in testa -- e per ogni filtro le **ore**
+(a mezz'ore, coi pulsanti − e +), la **posa** di ogni frame e, sotto, quanti **frame** mancano.
+Per partenza un progetto nuovo ha 10 ore divise fra i filtri, la posa e' di 120 s in banda larga
+e di 300 s in banda stretta: tutti valori di *Impostazioni*, *Planner*, perche' non c'e' una
+convenzione e dipendono dal tuo cielo e dalla tua camera. Gain, offset e binning partono da
+*Impostazioni*, *N.I.N.A.* e si cambiano per il progetto. **+ Aggiungi un filtro** porta un
+altro filtro del setup. Con **Frame per le stelle** aggiungi frame corti per le stelle delle
+immagini a banda stretta (per partenza 20 frame per filtro da 30 s), fuori dall'obiettivo.
+Scegli la **priorita'** (Alta, Media, Bassa), che ordina Progetti e Dashboard; in fondo leggi il
+totale e circa quante notti servono nel mese migliore. Se l'oggetto l'hai gia' ripreso con quel
+setup, accanto a ogni filtro vedi le ore fatte e l'obiettivo lo scrivi tu, partendo da quelle.
+
+**Salvare.** *Salva il progetto* lo mette in *Progetti*; un messaggio ti dice se si puo' iniziare
+e ti lascia *Annulla*. Un oggetto ha **un progetto per setup**: se ne ha gia' uno con lo stesso
+setup il pulsante diventa *Aggiorna il progetto* e aggiorna quello. Se su un progetto gia'
+cominciato cambi rotazione o mosaico, l'app prima ti dice quante ore gia' riprese non
+conterebbero piu', e decidi tu. Un oggetto che dal tuo sito non sale si salva lo stesso (*Salva
+lo stesso*, per un altro sito); un setup virtuale no.
+
+**Sul telefono** *Pianifica* apre lo schema a tutto schermo, con il righello in basso e il piano
+in un foglio che tiri su dal fondo; la prima volta l'app ti mostra *Come si inquadra*.
+
+**Impostazioni, N.I.N.A.** tiene cio' che il Planner usa per la sequenza: il **dithering** ogni
+quanti frame (per partenza 1, come N.I.N.A.) e, per ogni camera di Attrezzatura, **gain, offset e
+binning** di partenza in banda larga e in banda stretta (una riga sola per una camera a colori).
+Un campo vuoto vuol dire «come il profilo di N.I.N.A.». I progetti non arrivano ancora a
+N.I.N.A.: li leggera' il suo plugin.
+
 ## Meteo
 
 **Com'e' il cielo nelle prossime notti del tuo sito predefinito, e quante ore ci riprendi.** In
@@ -1086,6 +1184,10 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
   un riquadro scuro, finche' non arriva il suo disegno. Il modo non si cambia ancora dalla barra
   in alto: si cambia da *Impostazioni*, *Generale*.
 - **Nella Dashboard** il grafico non ha ancora la vista dei progetti, con le loro curve.
+- **Nel Planner manca la carta del cielo fotografato**: al suo posto lo schema alla scala vera,
+  e il centro dell'inquadratura e' quello dell'oggetto o dei tuoi frame, non si sposta a mano.
+  *Sistema solare* ed *Eventi* non ci sono ancora, e il cielo del catalogo si calcola solo per il
+  sito di casa.
 - **Gli avvisi dicono com'e' andata anche senza il colore**: ogni messaggio dell'app porta un
   tondo con la sua forma -- con una spunta se e' andata bene, un punto esclamativo se c'e' un
   problema, tratteggiato se aspetta -- perche' chi non distingue il verde dal rosso deve capire lo
