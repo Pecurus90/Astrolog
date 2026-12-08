@@ -125,6 +125,12 @@ class PlannerCreate(BaseModel):
         description="Frames of each star filter, per panel: '20 frame ciascuno'; null: no stars."
     )
     stars_s: float = Field(description="The star rows' hours, every panel.")
+    star_title: str | None = Field(
+        description="'Baader R, G, B': the names, a shared brand once; null: no filter."
+    )
+    stars_missing: bool = Field(
+        description="On, mono, no R, G and B in the setup: 'mancano R, G, B', no rows."
+    )
     addable: list[CreateFilter] = Field(description="The setup's filters not in the rows.")
     others: list[CreateFilter] = Field(description="'Tutti i filtri': Gear's others.")
     panels: int

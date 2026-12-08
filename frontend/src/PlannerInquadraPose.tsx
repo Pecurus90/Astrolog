@@ -339,7 +339,6 @@ export function CartaDellePose({
       })}
       <Stelle
         p={p}
-        nomi={p.star_filters.map((r) => nomeDi(r, prova))}
         righe={p.star_filters.map((r) => richiestaDi(r, prova))}
         foglio={foglio}
         onStelle={onStelle}

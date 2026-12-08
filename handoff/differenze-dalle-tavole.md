@@ -1342,11 +1342,8 @@ le righe che non hanno un campo.
   (Progetti.dc.html:240-245), menu Segna come finito ed Elimina. App: niente tondo, la meta e'
   la stessa della prima azione; nel menu anche «Modifica», cosi' resta raggiungibile.
 
-## Planner e Impostazioni -- gain, offset, binning, stelle, N.I.N.A. (passo 44.3 C6e, tavola v93.1, 8/12)
+## Planner e Impostazioni -- gain, offset, binning, stelle, N.I.N.A. (passo 44.3 C6e, tavola v93.2, 8/12)
 
-- **Dithering, partenza.** Tavola: «ogni 3 frame» (SezioneServizi:107-121). App: 1, la partenza
-  di N.I.N.A. (`DitherAfterExposures.cs`: `AfterExposures = 1`), come Marco 7/12 («dalla doc di
-  N.I.N.A.») e principio 1. Il «Dither col settle» resta nei Tempi della notte.
 - **Postazioni e chiavi fuori.** Tavola: carta «Postazioni» e l'introduzione che le nomina
   (SezioneServizi:34-40). App: nessuna, le chiavi nascono col passo 44.5 (piano.json); la riga
   del menu dice «il plugin: camere, dithering» finche' non arrivano.
@@ -1354,11 +1351,8 @@ le righe che non hanno un campo.
   guardia dello schema e' 1-4) e «—» quando non e' scritto: vale il profilo di N.I.N.A.
 - **Gain, offset vuoti.** Tavola: sempre un numero. App: campo vuoto = come il profilo di
   N.I.N.A. (planner.md); nella riga delle stelle «—».
-- **Stelle con un filtro.** Tavola: «Stelle · un filtro» e «20 frame, 10 min · col filtro a
-  colori della camera». App: stesso titolo, sotto «20 frame, 10 min» senza la coda: un filtro
-  solo capita anche alla mono con la sola L, e l'app non sa se il filtro e' «a colori».
-- **Stelle mono.** Tavola: «Stelle · R, G, B» fisso. App: i nomi dei filtri di Attrezzatura, e
-  «R, G e B» col nome vero (anche «L» se manca un colore, planner.md).
+- **Mancano R, G, B.** Tavola: la riga tiene posa, meno e piu' accanto a «—». App: solo «—»,
+  perche' non c'e' una riga da cambiare.
 - **Stelle in frame, non in ore.** Contratto 7/12 (1 h a 30 s): superato dalla tavola v93, 20
   frame per filtro, passo 5; planner.md riscritto. Le ore le conta Crea (`stars_s`).
 - **«cambiati per questo progetto».** Tavola: confronto col valore di partenza in pagina. App:

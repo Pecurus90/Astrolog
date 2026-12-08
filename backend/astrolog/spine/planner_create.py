@@ -145,6 +145,7 @@ class Proposal:
     rows: list[Row]
     stars: bool
     star_rows: list[Row]
+    stars_missing: bool  # on, mono, the setup lacks R, G or B
     addable: list[Filter]  # the setup's filters not in the rows
     others: list[Filter]  # the other filters of Gear, closed under "Tutti i filtri"
     total_s: float | None
@@ -213,17 +214,25 @@ def pick(scheme: Scheme, filters: Sequence[Filter]) -> list[tuple[Filter, str | 
     return out
 
 
-def star_filters(mono: bool | None, filters: Sequence[Filter]) -> list[Filter]:
-    """Mono: R, G, B; lacking one, L; then the first broad.
-    Colour: the first broad; none: the row without a filter."""
-    broad = [f for f in filters if f.band == "broad"]
+def star_filters(
+    mono: bool | None, filters: Sequence[Filter], project: Sequence[Filter] = ()
+) -> list[Filter]:
+    """Mono: R, G, B, else none ("mancano R, G, B", tavola v93.2 Planner:968).
+    Colour: the project's first broad, else the setup's; none: the row without a filter."""
     if mono is not False:
         rgb = [next((f for f in filters if f.passband == p), None) for p in "RGB"]
-        if all(rgb):
-            return [f for f in rgb if f is not None]
-        lum = [f for f in filters if f.passband == Passband.L]
-        return lum[:1] or broad[:1]
-    return broad[:1] or [_NONE]
+        return [f for f in rgb if f is not None] if all(rgb) else []
+    return [f for f in (*project, *filters) if f.band == "broad"][:1] or [_NONE]
+
+
+def star_title(names: Sequence[str]) -> str | None:
+    """The star filters' names, a brand they share written once ("Baader R, G, B", tavola v93.2
+    Planner:966); None: no filter."""
+    names = [n for n in names if n]
+    words = [n.split(" ") for n in names]
+    if len(words) > 1 and all(len(w) > 1 and w[0] == words[0][0] for w in words):
+        return words[0][0] + " " + ", ".join(" ".join(w[1:]) for w in words)
+    return ", ".join(names) or None
 
 
 def _exposure(f: Filter, prefs: config.Preferences) -> int:
@@ -337,7 +346,8 @@ def _star_rows(ctx: _Ctx, ask: Ask) -> list[Row]:
     exposure = ctx.prefs.planner_stars_s
     start = Saved(None, exposure, *s.starts.get("broad", (None, None, None)))
     goal = ctx.prefs.planner_stars_frames * exposure
-    return [ctx.row(f, goal, start, done=False) for f in star_filters(s.mono, s.filters)]
+    project = [f for f in (*s.filters, *s.owned) if f.key in s.saved]
+    return [ctx.row(f, goal, start, done=False) for f in star_filters(s.mono, s.filters, project)]
 
 
 def _stars(ctx: _Ctx, ask: Ask) -> list[Row]:
@@ -382,11 +392,13 @@ def propose(setup: Setup, type_code: str | None, ask: Ask, prefs: config.Prefere
     left = sum(max(0.0, (r.goal_s or 0) * ask.panels - r.done_s) for r in goals)
     sky, nights, best = _nights(setup.months, left)
     star_rows = _stars(ctx, ask)
+    stars = bool(star_rows) or ask.stars is True
     have = {r.filter_key for r in rows}
     reason = _reason(setup, rows, total)
     return Proposal(
         schemes=[(s, offered(s, setup.filters)) for s in _order(type_code, setup.mono)],
-        scheme=scheme, rows=rows, stars=bool(star_rows), star_rows=star_rows,
+        scheme=scheme, rows=rows, stars=stars, star_rows=star_rows,
+        stars_missing=stars and not star_rows,
         addable=[f for f in setup.filters if f.key not in have],
         others=[f for f in setup.owned
                 if f.key not in have and f not in setup.filters],  # fmt: skip

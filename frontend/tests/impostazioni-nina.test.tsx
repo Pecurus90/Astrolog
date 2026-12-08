@@ -67,7 +67,7 @@ describe("Impostazioni, N.I.N.A.", () => {
   it("camere: due bande per la mono, una «a colori»; una modifica scrive la banda intera", async () => {
     await vaiANina()
     const carta = await screen.findByRole("region", { name: "Camere" })
-    const tabella = within(carta).getByRole("table")
+    const tabella = await within(carta).findByRole("table")
     expect(within(tabella).getAllByRole("row")).toHaveLength(4) // intestazione + 3 righe
     expect(tabella.textContent).toContain("a colori")
     expect(within(carta).queryByLabelText("Gain, ASI294MC, banda stretta")).toBeNull()
@@ -98,9 +98,24 @@ describe("Impostazioni, N.I.N.A.", () => {
     )
   })
 
-  it("se le camere non arrivano: l'avviso con Riprova", async () => {
+  it("la nota del dithering dice la partenza di N.I.N.A. (v93.2)", async () => {
+    await vaiANina()
+    const carta = await screen.findByRole("region", { name: "Sequenze del Planner" })
+    expect(carta.textContent).toContain("Parte da 1, come \u{00ab}Dither after exposures\u{00bb}")
+  })
+
+  it("se le camere non arrivano: l'avviso con Riprova, dentro la carta", async () => {
     await vaiANina({ stato: 500, corpo: {} })
-    expect(await screen.findByText("Camere non disponibili.")).toBeDefined()
-    expect(screen.getByRole("button", { name: "Riprova" })).toBeDefined()
+    const carta = await screen.findByRole("region", { name: "Camere" })
+    expect(await within(carta).findByText("Le camere non si caricano")).toBeDefined()
+    expect(within(carta).getByRole("button", { name: "Riprova" })).toBeDefined()
+  })
+
+  it("nessuna camera in Attrezzatura: l'avviso che porta in Attrezzatura", async () => {
+    await vaiANina({ stato: 200, corpo: { cameras: [] } })
+    const carta = await screen.findByRole("region", { name: "Camere" })
+    fireEvent.click(await within(carta).findByRole("button", { name: "Apri Attrezzatura" }))
+    expect(within(carta).queryByRole("table")).toBeNull()
+    await waitFor(() => expect(window.location.pathname).toBe("/attrezzatura"))
   })
 })

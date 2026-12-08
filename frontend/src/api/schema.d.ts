@@ -6961,6 +6961,16 @@ export interface components {
              */
             stars_s: number;
             /**
+             * Star Title
+             * @description 'Baader R, G, B': the names, a shared brand once; null: no filter.
+             */
+            star_title: string | null;
+            /**
+             * Stars Missing
+             * @description On, mono, no R, G and B in the setup: 'mancano R, G, B', no rows.
+             */
+            stars_missing: boolean;
+            /**
              * Addable
              * @description The setup's filters not in the rows.
              */

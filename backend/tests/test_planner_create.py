@@ -15,6 +15,7 @@ from astrolog.spine.planner_create import (
     propose,
     split,
     star_filters,
+    star_title,
     suggested,
 )
 from astrolog.vocab.filters import Passband
@@ -87,11 +88,44 @@ def test_pick_without_any_band_of_the_scheme_puts_everything_on_the_first_filter
     assert pick(Scheme.SHO, []) == []
 
 
-def test_stars_mono_are_r_g_b_else_l_else_the_first_broad():
+def test_stars_mono_are_r_g_b_or_none():
+    """Tavola v93.2 Planner:965-969: senza R, G e B «Stelle · mancano R, G, B», nessuna riga."""
     assert [f.name for f in star_filters(True, LRGBHA)] == ["R", "G", "B"]
-    assert [f.name for f in star_filters(True, [LRGBHA[0], LRGBHA[1], LRGBHA[4]])] == ["L"]
-    assert [f.name for f in star_filters(True, [Filter("Ha", P.HA), Filter("R", P.R)])] == ["R"]
+    assert star_filters(True, [LRGBHA[0], LRGBHA[1], LRGBHA[4]]) == []
     assert star_filters(True, [Filter("Ha", P.HA)]) == []
+
+
+def test_colour_stars_take_the_project_broad_filter_before_the_setup_one():
+    """DECISIONI v93.2: «a colori il filtro a banda larga del progetto o del setup»."""
+    fs = [Filter("UV/IR Cut", P.OSC_UVIR), Filter("L-Pro", P.OSC_UVIR), Filter("Duo", P.DUO_HAOIII)]
+    progetto = _setup(fs, mono=False, saved={fs[1].key: Saved(3600, 120, None, None, None)})
+    p = propose(progetto, "GALAXY", Ask(stars=True), PREFS)
+    assert [r.filter_name for r in p.star_rows] == ["L-Pro"]
+    solo_duo = _setup(fs, mono=False, saved={fs[2].key: Saved(3600, 300, None, None, None)})
+    p = propose(solo_duo, "GALAXY", Ask(stars=True), PREFS)
+    assert [r.filter_name for r in p.star_rows] == ["UV/IR Cut"]
+
+
+def test_a_mono_setup_without_r_g_b_keeps_stars_on_and_says_they_are_missing():
+    p = propose(_setup([LRGBHA[0], LRGBHA[4]]), "GALAXY", Ask(stars=True), PREFS)
+    assert (p.stars, p.star_rows, p.stars_missing) == (True, [], True)
+    assert not propose(_setup(), "GALAXY", Ask(stars=True), PREFS).stars_missing
+
+
+@pytest.mark.parametrize(
+    ("nomi", "titolo"),
+    [
+        (["Baader R", "Baader G", "Baader B"], "Baader R, G, B"),
+        (["R", "G", "B"], "R, G, B"),
+        (["Astronomik R", "Baader G", "Baader B"], "Astronomik R, Baader G, Baader B"),
+        (["Baader UV/IR Cut"], "Baader UV/IR Cut"),
+        ([""], None),
+        ([], None),
+    ],
+)
+def test_star_title_writes_the_common_brand_once(nomi, titolo):
+    """Tavola v93.2 Planner:966: «Stelle · Baader R, G, B», «Stelle · senza filtro»."""
+    assert star_title(nomi) == titolo
 
 
 def test_stars_colour_are_the_first_filter_not_narrow():

@@ -156,8 +156,16 @@ export const itImpostazioni = {
   "settings.readings": "Scansioni",
   "settings.nina": "N.I.N.A.",
   "settings.nina.sub": "il plugin: camere, dithering",
-  "settings.nina.loading": "Caricamento delle camere",
-  "settings.nina.failed": "Camere non disponibili.",
+  "settings.nina.loading": "Carico le camere dall\u{2019}Attrezzatura\u{2026}",
+  "settings.nina.failed": "Le camere non si caricano",
+  "settings.nina.failed.why":
+    "AstroLog non risponde: gain, offset e binning restano quelli salvati, il Planner li usa lo stesso.",
+  "settings.nina.empty": "Nessuna camera in Attrezzatura",
+  "settings.nina.empty.why":
+    "Gain, offset e binning si danno per camera. Aggiungi la camera in Attrezzatura: la riga compare qui da sola.",
+  "settings.nina.empty.gear": "Apri Attrezzatura",
+  "settings.nina.dither.note":
+    "Parte da {n}, come \u{00ab}Dither after exposures\u{00bb} in N.I.N.A.: un dithering dopo ogni frame.",
   "settings.nina.sequences": "Sequenze del Planner",
   "settings.nina.sequences.sub": "Come il Planner prepara la sequenza di N.I.N.A.",
   "settings.nina.dither": "Dithering",

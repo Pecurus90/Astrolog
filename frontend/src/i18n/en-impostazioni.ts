@@ -153,8 +153,16 @@ export const enImpostazioni = {
   "settings.readings": "Scans",
   "settings.nina": "N.I.N.A.",
   "settings.nina.sub": "the plugin: cameras, dithering",
-  "settings.nina.loading": "Loading the cameras",
-  "settings.nina.failed": "Cameras not available.",
+  "settings.nina.loading": "Loading the cameras from Equipment\u{2026}",
+  "settings.nina.failed": "The cameras do not load",
+  "settings.nina.failed.why":
+    "AstroLog is not responding: gain, offset and binning stay as saved, and the Planner still uses them.",
+  "settings.nina.empty": "No camera in Equipment",
+  "settings.nina.empty.why":
+    "Gain, offset and binning are set per camera. Add the camera in Equipment: its row appears here by itself.",
+  "settings.nina.empty.gear": "Open Equipment",
+  "settings.nina.dither.note":
+    "Starts at {n}, like \u{00ab}Dither after exposures\u{00bb} in N.I.N.A.: one dither after every frame.",
   "settings.nina.sequences": "Planner sequences",
   "settings.nina.sequences.sub": "How the Planner prepares the N.I.N.A. sequence.",
   "settings.nina.dither": "Dithering",

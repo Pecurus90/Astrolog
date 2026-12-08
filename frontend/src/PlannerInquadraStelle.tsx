@@ -4,7 +4,6 @@ import type { PlannerCreate } from "./api/planner"
 import type { components } from "./api/schema"
 import { CampoIntero, NIENTE, SceltaBinning, binningDi } from "./componenti/CampoIntero"
 import { numero, oreEMinuti, t } from "./i18n"
-import { pallinoDi } from "./MisureDati"
 
 type RigaChiesta = components["schemas"]["FilterRowIn"]
 type Riga = components["schemas"]["CreateRow"]
@@ -150,25 +149,24 @@ export function RigaNina({
 const valoreDi = (n: number | null) => (n === null ? NIENTE : String(n))
 
 /**
- * "Frame per le stelle" (tavola v93 Planner:239-241, 964-967): a switch, then one row for every
- * star filter, moved together: frames per filter and their exposure. Crea counts the hours.
+ * "Frame per le stelle" (tavola v93.2 Planner:239-241, 964-970): a switch, then one row for the
+ * star filters, moved together: frames per filter and their exposure. Crea counts the hours and
+ * names the filters; a mono setup without R, G and B gets the row that says so.
  */
 export function Stelle({
   p,
-  nomi,
   righe,
   foglio,
   onStelle,
 }: {
   p: PlannerCreate
-  nomi: string[]
   righe: RigaChiesta[]
   foglio: boolean
   onStelle: (on: boolean, righe: RigaChiesta[] | null) => void
 }) {
   const r0 = p.star_filters[0]
   const n = p.star_frames ?? 0
-  const piu = nomi.length > 1
+  const piu = righe.length > 1
   const manda = (frame: number, posa?: number) =>
     onStelle(
       true,
@@ -210,7 +208,7 @@ export function Stelle({
           <span className="al-interruttore__pomello" />
         </span>
       </button>
-      {p.stars && r0 && (
+      {p.stars && (
         <div
           style={{
             display: "grid",
@@ -228,87 +226,109 @@ export function Stelle({
                 width: 11,
                 height: 11,
                 borderRadius: "50%",
-                boxSizing: "border-box",
-                ...(piu ? { background: RGB } : pallinoDi(r0.passband)),
+                background: p.stars_missing ? "var(--tenue)" : piu ? RGB : "var(--testo)",
               }}
             />
             <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
               <b style={{ fontSize: foglio ? 15 : 14, fontWeight: 600 }}>
-                {piu
-                  ? t("planner.crea.stars.many", { f: nomi.join(", ") })
-                  : t("planner.crea.stars.one")}
+                {p.stars_missing
+                  ? t("planner.crea.stars.missing")
+                  : p.star_title === null
+                    ? t("planner.crea.stars.none")
+                    : t("planner.crea.stars.title", { f: p.star_title })}
               </b>
               <span style={{ ...TENUE, fontSize: 11, textWrap: "pretty", lineHeight: 1.3 }}>
-                {piu
-                  ? t("planner.crea.stars.many.sub", {
-                      f: t("planner.crea.stars.and", {
-                        a: nomi.slice(0, -1).join(", "),
-                        b: nomi.at(-1) ?? "",
-                      }),
-                      n: numero(n),
-                      ore,
-                    })
-                  : t("planner.crea.stars.one.sub", { n: numero(n), ore })}
+                {p.stars_missing
+                  ? t("planner.crea.stars.missing.sub")
+                  : piu
+                    ? t("planner.crea.stars.many.sub", { n: numero(n), ore })
+                    : t("planner.crea.stars.one.sub", { n: numero(n), ore })}
               </span>
             </span>
           </span>
-          <Posa
-            valore={r0.exposure_s}
-            aria={t("planner.crea.stars.exposure.aria")}
-            onPosa={(s) => manda(n, s)}
-            foglio={foglio}
-          />
-          <span style={{ display: "flex", alignItems: "center" }}>
-            <button
-              type="button"
-              className={
-                "al-bottone al-bottone--tenue al-bottone--icona" +
-                (foglio ? "" : " al-bottone--piccolo")
-              }
-              onClick={n > PASSO_STELLE ? () => manda(n - PASSO_STELLE) : undefined}
-              aria-disabled={n <= PASSO_STELLE || undefined}
-              aria-label={t("planner.crea.stars.less")}
-            >
-              {"\u{2212}"}
-            </button>
-            <b
-              style={{
-                minWidth: foglio ? 58 : 54,
-                textAlign: "center",
-                fontSize: foglio ? 15 : 14,
-                fontWeight: 500,
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              {piu ? `${numero(n)} \u{00d7} ${numero(nomi.length)}` : numero(n)}
-            </b>
-            <button
-              type="button"
-              className={
-                "al-bottone al-bottone--tenue al-bottone--icona" +
-                (foglio ? "" : " al-bottone--piccolo")
-              }
-              onClick={() => manda(n + PASSO_STELLE)}
-              aria-label={t("planner.crea.stars.more")}
-            >
-              +
-            </button>
-          </span>
-          <span
-            style={{
-              gridColumn: "1 / -1",
-              margin: "-6px 0 4px 20px",
-              ...TENUE,
-            }}
-          >
-            {t("planner.crea.stars.nina", {
-              g: valoreDi(r0.gain),
-              o: valoreDi(r0.offset),
-              b: binningDi(r0.binning),
-            })}
-          </span>
+          {!r0 && <b style={{ gridColumn: "3", minWidth: 54, textAlign: "center" }}>{NIENTE}</b>}
+          {r0 && (
+            <Controlli r0={r0} n={n} piu={piu} k={righe.length} foglio={foglio} manda={manda} />
+          )}
         </div>
       )}
     </div>
+  )
+}
+
+/** Exposure, frames with minus and plus, and N.I.N.A.'s numbers, read only. */
+function Controlli({
+  r0,
+  n,
+  piu,
+  k,
+  foglio,
+  manda,
+}: {
+  r0: Riga
+  n: number
+  piu: boolean
+  k: number
+  foglio: boolean
+  manda: (frame: number, posa?: number) => void
+}) {
+  return (
+    <>
+      <Posa
+        valore={r0.exposure_s}
+        aria={t("planner.crea.stars.exposure.aria")}
+        onPosa={(s) => manda(n, s)}
+        foglio={foglio}
+      />
+      <span style={{ display: "flex", alignItems: "center" }}>
+        <button
+          type="button"
+          className={
+            "al-bottone al-bottone--tenue al-bottone--icona" +
+            (foglio ? "" : " al-bottone--piccolo")
+          }
+          onClick={n > PASSO_STELLE ? () => manda(n - PASSO_STELLE) : undefined}
+          aria-disabled={n <= PASSO_STELLE || undefined}
+          aria-label={t("planner.crea.stars.less")}
+        >
+          {"\u{2212}"}
+        </button>
+        <b
+          style={{
+            minWidth: foglio ? 58 : 54,
+            textAlign: "center",
+            fontSize: foglio ? 15 : 14,
+            fontWeight: 500,
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {piu ? `${numero(n)} \u{00d7} ${numero(k)}` : numero(n)}
+        </b>
+        <button
+          type="button"
+          className={
+            "al-bottone al-bottone--tenue al-bottone--icona" +
+            (foglio ? "" : " al-bottone--piccolo")
+          }
+          onClick={() => manda(n + PASSO_STELLE)}
+          aria-label={t("planner.crea.stars.more")}
+        >
+          +
+        </button>
+      </span>
+      <span
+        style={{
+          gridColumn: "1 / -1",
+          margin: "-6px 0 4px 20px",
+          ...TENUE,
+        }}
+      >
+        {t("planner.crea.stars.nina", {
+          g: valoreDi(r0.gain),
+          o: valoreDi(r0.offset),
+          b: binningDi(r0.binning),
+        })}
+      </span>
+    </>
   )
 }

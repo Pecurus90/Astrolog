@@ -74,6 +74,8 @@ export function crea(p: Partial<PlannerCreate> = {}): PlannerCreate {
     star_filters: [],
     star_frames: null,
     stars_s: 0,
+    star_title: null,
+    stars_missing: false,
     addable: [],
     others: [],
     panels: 1,

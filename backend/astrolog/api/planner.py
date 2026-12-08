@@ -415,6 +415,8 @@ def planner_object_create(
         star_filters=[_create_row(r, panels) for r in p.star_rows],
         star_frames=_star_frames(p.star_rows),
         stars_s=sum(r.goal_s or 0 for r in p.star_rows) * panels,
+        star_title=pc.star_title([r.filter_name for r in p.star_rows]),
+        stars_missing=p.stars_missing,
         addable=[CreateFilter(**asdict(f)) for f in p.addable],
         others=[CreateFilter(**asdict(f)) for f in p.others], panels=panels,
         total_s=p.total_s, done_s=p.done_s, left_s=p.left_s, nights=p.nights,

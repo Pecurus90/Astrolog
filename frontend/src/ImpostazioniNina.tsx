@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useContext, useState } from "react"
+import { useNavigate } from "react-router"
 
 import { api } from "./api/client"
 import type { components } from "./api/schema"
@@ -21,42 +22,15 @@ const DITHER = "nina_dither_every"
 const CAMERE = ["settings", "nina", "cameras"] as const
 
 /**
- * **N.I.N.A.** (tavola Impostazioni v93, `SezioneServizi` sezione `nina`): how the Planner
+ * **N.I.N.A.** (tavola Impostazioni v93.2, `SezioneServizi` sezione `nina`): how the Planner
  * prepares N.I.N.A.'s sequence (dithering) and each camera's gain, offset and binning to start
  * Crea's rows from. "Postazioni" comes with their keys (piano 44.5).
  */
 export function Nina() {
-  const formato = useFormato()
-  const camere = useQuery({
-    queryKey: CAMERE,
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/settings/nina/cameras")
-      if (error) throw new Error(t("settings.nina.failed"))
-      return data
-    },
-  })
   return (
     <Sezione>
       <CartaSequenze />
-      {camere.isPending && (
-        <Scheletro
-          formato={formato}
-          testo={t("settings.nina.loading")}
-          griglia="minmax(0,1fr)"
-          carte={[{ h: "220px", blocchi: [{ h: "24px", w: "180px" }, { flex: "1" }] }]}
-        />
-      )}
-      {camere.isError && (
-        <Avviso
-          tipo="blocco"
-          formato={formato}
-          segno="!"
-          titolo={t("settings.nina.failed")}
-          azione={t("settings.retry")}
-          onAzione={() => void camere.refetch()}
-        />
-      )}
-      {camere.data && <CartaCamere camere={camere.data.cameras} />}
+      <CartaCamere />
     </Sezione>
   )
 }
@@ -110,11 +84,11 @@ function CartaSequenze() {
           <span style={{ fontSize: 14 }}>{t("settings.nina.dither.frames")}</span>
         </span>
       </div>
-      {fuori && (
-        <p className="al-imp-nota" aria-live="polite">
-          {t("settings.planner.range", { min: numero(m.min), max: numero(m.max) })}
-        </p>
-      )}
+      <p className="al-imp-nota" aria-live="polite">
+        {fuori
+          ? t("settings.planner.range", { min: numero(m.min), max: numero(m.max) })
+          : t("settings.nina.dither.note", { n: numero(Number(preferenze.factory[DITHER])) })}
+      </p>
     </section>
   )
 }
@@ -124,8 +98,75 @@ const BANDE: Record<Banda, Chiave> = {
   narrow: "settings.nina.band.narrow",
 }
 
-/** "Camere": one row per band, one for a colour camera; a change writes that band whole. */
-function CartaCamere({ camere }: { camere: Camera[] }) {
+/** "Camere" (tavola v93.2 SezioneServizi:46-55): its states inside the card. */
+function CartaCamere() {
+  const formato = useFormato()
+  const vai = useNavigate()
+  const camere = useQuery({
+    queryKey: CAMERE,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/settings/nina/cameras")
+      if (error) throw new Error(t("settings.nina.failed"))
+      return data
+    },
+  })
+  return (
+    <section className="al-imp-carta" aria-label={t("settings.nina.cameras")}>
+      <div className="al-imp-testa">
+        <span className="al-imp-titoli">
+          <b className="al-imp-titolo">{t("settings.nina.cameras")}</b>
+          <span className="al-imp-sotto">{t("settings.nina.cameras.sub")}</span>
+        </span>
+      </div>
+      {camere.isPending && (
+        <Scheletro
+          formato={formato}
+          testo={t("settings.nina.loading")}
+          griglia="minmax(0,1fr)"
+          carte={[
+            {
+              h: "150px",
+              pad: "8px 0",
+              gap: "14px",
+              blocchi: [
+                { h: "14px", w: "60%" },
+                { h: "36px", w: "100%" },
+                { h: "36px", w: "100%" },
+                { h: "36px", w: "80%" },
+              ],
+            },
+          ]}
+        />
+      )}
+      {camere.isError && (
+        <Avviso
+          tipo="blocco"
+          formato={formato}
+          segno="!"
+          titolo={t("settings.nina.failed")}
+          testo={t("settings.nina.failed.why")}
+          azione={t("settings.retry")}
+          onAzione={() => void camere.refetch()}
+        />
+      )}
+      {camere.data?.cameras.length === 0 && (
+        <Avviso
+          tipo="blocco"
+          formato={formato}
+          segno="?"
+          titolo={t("settings.nina.empty")}
+          testo={t("settings.nina.empty.why")}
+          azione={t("settings.nina.empty.gear")}
+          onAzione={() => void vai("/attrezzatura")}
+        />
+      )}
+      {!!camere.data?.cameras.length && <TabellaCamere camere={camere.data.cameras} />}
+    </section>
+  )
+}
+
+/** One row per band, one for a colour camera; a change writes that band whole. */
+function TabellaCamere({ camere }: { camere: Camera[] }) {
   const formato = useFormato()
   const tel = formato === "telefono"
   const cache = useQueryClient()
@@ -154,13 +195,7 @@ function CartaCamere({ camere }: { camere: Camera[] }) {
   const cella = { display: "flex", alignItems: "center", minHeight: 48 }
   const testa = { padding: "6px 0", fontSize: 12, color: "var(--tenue)" }
   return (
-    <section className="al-imp-carta" aria-label={t("settings.nina.cameras")}>
-      <div className="al-imp-testa">
-        <span className="al-imp-titoli">
-          <b className="al-imp-titolo">{t("settings.nina.cameras")}</b>
-          <span className="al-imp-sotto">{t("settings.nina.cameras.sub")}</span>
-        </span>
-      </div>
+    <>
       <div
         role="table"
         aria-label={t("settings.nina.cameras.table")}
@@ -245,7 +280,7 @@ function CartaCamere({ camere }: { camere: Camera[] }) {
         })}
       </div>
       <p className="al-imp-nota">{t("settings.nina.cameras.note")}</p>
-    </section>
+    </>
   )
 }
 

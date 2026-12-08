@@ -154,9 +154,9 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
 - **Ore per filtro** (col mosaico «per pannello» e il totale); **posa, gain, offset, binning** (Marco,
   7/12), da Impostazioni › N.I.N.A. per camera e banda (a colori una riga; vuoto: come N.I.N.A.),
   anche a mano; cambiabili nel piano («cambiati per questo progetto»); Modifica non li tocca.
-- **Frame per le stelle** (tavola v93, 8/12/2026), interruttore: righe proprie, fuori da obiettivo
-  e banda. Colore: un filtro (senza banda larga, senza filtro); mono: R, G, B in parti uguali; 20
-  frame per filtro da 30 s, passo 5, gain della banda larga. Le ore restano per filtro.
+- **Frame per le stelle** (tavola v93.2), interruttore: righe fuori da obiettivo e banda, coi nomi
+  veri. Colore: il largo del progetto o del setup, se no senza filtro; mono: R, G, B uguali, se
+  no nessuna riga («mancano R, G, B»); 20 frame per filtro da 30 s, passo 5, gain banda larga.
 - **Partenza** (Impostazioni): 10 h coi pesi (LRGB 4:1:1:1, SHO 4:3:3, HOO 1:1) a mezz'ore col resto
   maggiore; posa 120 s larga, 300 s stretta. In corso: le sue righe, o cio' che manca sopra le fatte.
   «Nessun filtro» sempre ai colori (`filter` null). `POST /planner/object/{key}/create`. **Priorita'**.

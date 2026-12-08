@@ -59,6 +59,8 @@ function proposta(p: Partial<PlannerCreate> = {}): PlannerCreate {
     star_filters: [],
     star_frames: null,
     stars_s: 0,
+    star_title: null,
+    stars_missing: false,
     addable: [{ name: "SII", passband: "SII" }],
     others: [],
     panels: 1,
@@ -260,7 +262,7 @@ describe("Pose", () => {
   it("una riga diversa dalla partenza dice «cambiati per questo progetto»", () => {
     const { carta } = pose(proposta({ filters: [riga({ gain: 139, start_gain: 100 })] }))
     expect(carta.textContent).toContain("cambiati per questo progetto")
-    expect(carta.textContent).not.toContain("da Impostazioni {203a} N.I.N.A.")
+    expect(carta.textContent).not.toContain("da Impostazioni \u{203a} N.I.N.A.")
   })
 
   it("Frame per le stelle: l'interruttore chiede a Crea, la riga va a passi di cinque", () => {
@@ -271,7 +273,7 @@ describe("Pose", () => {
     expect(onStelle).toHaveBeenCalledWith(true, null)
   })
 
-  it("stelle mono: R, G e B in parti uguali, gain della banda larga in sola lettura", () => {
+  it("stelle mono: i nomi da Crea, in parti uguali, gain della banda larga in sola lettura", () => {
     const stella = (n: string) =>
       riga({ filter_name: n, filter_key: n.toLowerCase(), passband: n, band: "broad",
              goal_s: 600, exposure_s: 30, gain: 100, offset: 50, binning: 1 }) // prettier-ignore
@@ -281,10 +283,11 @@ describe("Pose", () => {
         star_filters: ["R", "G", "B"].map(stella),
         star_frames: 20,
         stars_s: 1800,
+        star_title: "Baader R, G, B",
       }),
     )
-    expect(carta.textContent).toContain("Stelle \u{00b7} R, G, B")
-    expect(carta.textContent).toContain("R, G e B in parti uguali: 20 frame ciascuno, 30 min")
+    expect(carta.textContent).toContain("Stelle \u{00b7} Baader R, G, B")
+    expect(carta.textContent).toContain("in parti uguali: 20 frame per filtro, 30 min")
     expect(carta.textContent).toContain("20 \u{00d7} 3")
     expect(carta.textContent).toContain(
       "gain 100 \u{00b7} offset 50 \u{00b7} binning 1 \u{00d7} 1 \u{00b7} banda larga",
@@ -307,14 +310,34 @@ describe("Pose", () => {
     const una = riga({ filter_name: "L-Pro", filter_key: "l-pro", passband: "UV_IR_CUT",
                        band: "broad", goal_s: 150, exposure_s: 30 }) // prettier-ignore
     const { carta, onStelle } = pose(
-      proposta({ stars: true, star_filters: [una], star_frames: 5, stars_s: 150 }),
+      proposta({
+        stars: true,
+        star_filters: [una],
+        star_frames: 5,
+        stars_s: 150,
+        star_title: "L-Pro",
+      }),
     )
-    expect(carta.textContent).toContain("Stelle \u{00b7} un filtro")
+    expect(carta.textContent).toContain("Stelle \u{00b7} L-Pro")
     expect(carta.textContent).toContain("5 frame, ")
     const meno = screen.getByRole("button", { name: "Cinque frame in meno" })
     expect(meno.getAttribute("aria-disabled")).toBe("true")
     fireEvent.click(meno)
     expect(onStelle).not.toHaveBeenCalled()
+  })
+
+  it("stelle senza filtro e mono senza R, G e B (v93.2)", () => {
+    const senza = riga({ filter_name: null, filter_key: "", passband: "NONE", band: "broad",
+                         goal_s: 600, exposure_s: 30 }) // prettier-ignore
+    const { carta } = pose(
+      proposta({ stars: true, star_filters: [senza], star_frames: 20, stars_s: 600 }),
+    )
+    expect(carta.textContent).toContain("Stelle \u{00b7} senza filtro")
+    pulisci()
+    const mancano = pose(proposta({ stars: true, stars_missing: true }))
+    expect(mancano.carta.textContent).toContain("Stelle \u{00b7} mancano R, G, B")
+    expect(mancano.carta.textContent).toContain("In Attrezzatura questo setup non ha R, G e B")
+    expect(screen.queryByRole("button", { name: "Cinque frame in pi\u{00f9}" })).toBeNull()
   })
 })
 
