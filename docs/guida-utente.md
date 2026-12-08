@@ -542,17 +542,16 @@ nasce e si completa: ci arrivi anche da *Progetti* (*Reinquadra* e *Scrivi l'obi
 ancora la carta del cielo fotografato (vedi *Cosa non fa ancora*).
 
 **Trovare un oggetto.** Scrivi nella ricerca la sigla in qualunque grafia (*m31*, *Messier 31*,
-*NGC 7000*) o il nome comune (*Velo*): cerca in **tutto il catalogo** dell'app, non solo fra cio'
+*NGC 7000*) o il nome comune come lo scrive il catalogo, per ora in inglese (*Veil*): cerca in **tutto il catalogo** dell'app, non solo fra cio'
 che hai ripreso. Se il nome non c'e', l'app chiede a **Sesame** del CDS di Strasburgo e ti mostra
 cosa ha trovato, con la fonte accanto; *Vola fin lì* lo aggiunge all'app. Senza rete la ricerca
 online non parte, e l'app te lo dice.
 
-**Le liste.** Sotto la ricerca tre liste pronte: **Migliori di stanotte** (gli oggetti che
-rispettano i Criteri, coi loro numeri dal tuo sito di casa), **Progetti in corso** (ore visibili
-stanotte e ore gia' fatte) e **Le mie riprese** (le ore di posa che hai per ogni oggetto). Ogni
-riga dice quante ore e' visibile stanotte, fin dove sale e a che ora, quanto e' lontano dalla
-Luna e, se l'hai gia' ripreso, quanto ne hai. Si vedono le prime 12 righe; *Mostra tutti* le apre
-tutte.
+**Le liste.** Toccando la ricerca compaiono tre liste pronte: **Migliori di stanotte** (gli
+oggetti che rispettano i Criteri, coi loro numeri dal tuo sito di casa: ore visibili stanotte, fin
+dove sale e a che ora, quanto e' lontano dalla Luna), **Progetti in corso** (ore visibili stanotte
+e ore gia' fatte) e **Le mie riprese** (frame e ore di posa che hai per ogni oggetto). Si vedono le
+prime 12 righe; *Mostra tutti* le apre tutte.
 
 **I Criteri** restringono *Migliori di stanotte*: altezza minima e per quanto tempo l'oggetto ci
 deve stare col buio, la **Luna per il filtro** (banda larga, OIII, banda stretta o *Non conta*:
