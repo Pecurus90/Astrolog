@@ -1232,3 +1232,38 @@ Archivio: C6c2.
   compresi.
 - **Testi nuovi** (la tavola non li ha): «Inquadratura in calcolo…» (detto dallo scheletro), «Campi in calcolo…», «Scrivi
   la focale per vedere il campo.», «Centro: {RA Dec}» nella pillola del centro.
+
+## Planner -- Cielo profondo, carta `Pose` e Salva nell'Inquadratura (passo 44.3 C6c2, tavola v84, 8/12)
+
+Tavola `Planner.dc.html` 232-247, 263-265, script 916-993. Ogni gesto della carta rimanda le righe a
+Crea (`POST /planner/object/{key}/create`), che risponde con ore, frame, barrette e totale; Salva
+scrive con `POST /projects` (nuovo) o `PATCH /projects/{id}` (stesso oggetto e setup).
+- **Il titolo e i secondi.** Tavola: titolo `Pose`, `Pose di partenza…`, `pose di 120 s`. App:
+  titolo `Pose` (i frame da fare, come il glossario), i secondi al singolare: «Posa di partenza da
+  Impostazioni › Planner: 120 s in banda larga, 300 s in banda stretta.» (Marco, 8/12/2026).
+- **Frame per le stelle, gain, offset, binning, «Tutti i filtri».** Tavola: non li disegna. App:
+  non si vedono ancora; Salva scrive quelli che Crea propone (da Impostazioni › N.I.N.A. e dal
+  progetto). A Design: la richiesta (c) di `per-design.md` e' aperta.
+- **Schemi.** Tavola: gli schemi che il setup puo' fare, altrimenti tutti. App: uguale, da `offered`
+  di Crea; l'ordine e' quello di Crea (il suggerito per il tipo dell'oggetto).
+- **Annulla del toast.** Tavola: simulato. App: un progetto nuovo si elimina; uno aggiornato torna
+  com'era (nome, inquadratura, righe, stelle, priorita' letti prima di salvare).
+- **«Prima di salvare».** Tavola: «la rotazione (0° → 20°)» e «il centro», durata dalla tavola. App:
+  le ore vere di `hours_would_drop`; cambi detti: la rotazione e «il mosaico ({a} → {b})» (testo
+  nuovo); senza cambi detti «l'inquadratura» (testo nuovo). Il centro non si sposta ancora (carta).
+- **Progetto in corso senza obiettivo.** Tavola: solo «In corso · {fatte} di {ob}». App: «In corso ·
+  {fatte} fatte · {setup}» (testo nuovo), barretta vuota.
+- **Un doppione nato altrove.** Tavola: nessuno stato. App: se `POST` risponde `project_exists`, Crea
+  si rilegge e Salva diventa «Aggiorna il progetto».
+- **Caricamento ed errori.** Tavola: nessuno stato. App: lo `Scheletro` «Preparo il piano…» mentre
+  Crea risponde, l'`Avviso` «!» con «Riprova» se non risponde (testo nuovo).
+- **Ingressi.** Tavola: `?da=progetto&p=…&rot=…&fil=…` e `?da=archivio&oggetto=&setup=`. App:
+  «Reinquadra» di Progetti apre `/planner?p={id}`, che diventa `?sel={oggetto}&piano={oggetto}&
+  setup={setup}`: rotazione, mosaico, righe e ore li ridanno il progetto e Crea, non l'indirizzo.
+  Il gesto nell'Archivio e' del passo 44 (aspetta Design); la pagina gia' legge `setup`.
+- **Frame senza progetto.** Tavola (dall'Archivio, `daiFrame`): solo i filtri coi frame. App: anche i
+  filtri dello schema, «senza obiettivo» col − spento (Crea dal 44.3 C4c1); il + scrive
+  l'obiettivo. Le righe di un progetto salvato tornano nell'ordine dello schema (L R G B), poi gli
+  altri nell'ordine di Attrezzatura.
+- **Nomi dei filtri del setup virtuale.** Tavola: `FD` di `tema.js`. App: le bande come le scrive
+  l'app (Hα, OIII…), «Hα + OIII» e «Nessun filtro».

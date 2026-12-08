@@ -141,6 +141,8 @@ describe("la testa della scheda", () => {
   })
 })
 
+const PIANO_DEL_PROGETTO = "/planner?sel=m-42&piano=m-42&setup=7"
+
 describe("le azioni", () => {
   it("con l'obiettivo: Reinquadra porta al Planner col progetto", async () => {
     const carta = await apriScheda(riga())
@@ -154,8 +156,9 @@ describe("le azioni", () => {
     expect(prima.style.background).toBe("var(--scelta)")
     expect(prima.style.color).toBe("var(--scelta-testo)")
     fireEvent.click(prima)
+    // the Planner reads `p` once: the plan of its object on its setup
     await waitFor(() =>
-      expect(window.location.pathname + window.location.search).toBe("/planner?p=1"),
+      expect(window.location.pathname + window.location.search).toBe(PIANO_DEL_PROGETTO),
     )
   })
 
@@ -174,7 +177,7 @@ describe("le azioni", () => {
     fireEvent.click(altro)
     fireEvent.click(screen.getByRole("menuitem", { name: "Reinquadra" }))
     await waitFor(() =>
-      expect(window.location.pathname + window.location.search).toBe("/planner?p=1"),
+      expect(window.location.pathname + window.location.search).toBe(PIANO_DEL_PROGETTO),
     )
   })
 

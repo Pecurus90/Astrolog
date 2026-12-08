@@ -231,7 +231,7 @@ def _setup_frame(
         rig_id=s.rig_id, name=s.name, width_deg=s.width_deg, height_deg=s.height_deg,
         total_width_deg=project_panels.mosaic_side(s.width_deg, f.cols, f.overlap_pct),
         total_height_deg=project_panels.mosaic_side(s.height_deg, f.rows, f.overlap_pct),
-        scale_arcsec_px=s.scale_arcsec_px, focal_ratio=s.focal_ratio,
+        scale_arcsec_px=s.scale_arcsec_px, focal_ratio=s.focal_ratio, focal_mm=s.focal_mm,
         fit=planner_frame.fit(shape, f, s.width_deg, s.height_deg),
         panels=planner_frame.panels(f, s.width_deg, s.height_deg),
         sampling=SamplingOut(**asdict(planner_setups.sampling(s, seeing))),
@@ -353,6 +353,7 @@ def _create_row(r: pc.Row, panels: int) -> CreateRow:
         **asdict(r), "filter_name": r.filter_name or None,
         "done_pct": project_read.done_pct(r.done_s, goal),
         "reached": goal is not None and r.done_s >= goal,
+        "left_s": None if goal is None else max(0.0, goal - r.done_s),
     })  # fmt: skip
 
 

@@ -1,0 +1,103 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+
+import { t } from "../i18n"
+import { api } from "./client"
+import type { components } from "./schema"
+
+export type ProgettoNuovo = components["schemas"]["ProjectCreate"]
+export type ProgettoCambiato = components["schemas"]["ProjectEdit"]
+type Dettaglio = components["schemas"]["ProjectDetail"]
+type Obiettivo = components["schemas"]["GoalIn"]
+
+/** Planner's Salva: a new project, or the one of this object and setup. */
+export type Salvataggio =
+  | { nuovo: ProgettoNuovo }
+  | { id: number; cambi: Omit<ProgettoCambiato, "confirm">; conferma: boolean }
+
+/** How a save ended: saved (with what Annulla puts back), asked first, or already there. */
+export type Esito =
+  | { ok: true; id: number; aggiornato: boolean; prima: ProgettoCambiato | null }
+  | { ok: false; codice: "hours_would_drop"; perse: number }
+  | { ok: false; codice: "project_exists" }
+
+/** The project as it was, as a PATCH that writes it back (rows Gear no longer names stay out). */
+function comeEra(d: Dettaglio): ProgettoCambiato {
+  const righe = (ruolo: "light" | "stars"): Obiettivo[] =>
+    d.plan
+      .filter((g) => g.role === ruolo && (g.filter_key === "" || g.filter_name !== null))
+      .map((g) => ({
+        filter: g.filter_name,
+        panel: g.panel,
+        goal_s: g.goal_s,
+        exposure_s: g.exposure_s,
+        gain: g.gain,
+        offset: g.offset,
+        binning: g.binning,
+      }))
+  return {
+    name: d.name,
+    framing: d.framing,
+    goals: righe("light"),
+    stars: righe("stars"),
+    priority: d.priority,
+    // a goal raised reopens a finished project: Annulla closes it again
+    finished: d.finished_at !== null,
+    confirm: true,
+  }
+}
+
+function codiceDi(error: unknown): { code?: string; lost_s?: number } {
+  return (error as { detail?: { code?: string; lost_s?: number } }).detail ?? {}
+}
+
+/** Salva (POST or PATCH `/projects`); 409s come back as an answer, not as an error. */
+export function useSalvaProgetto() {
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: async (s: Salvataggio): Promise<Esito> => {
+      if ("nuovo" in s) {
+        const { data, error, response } = await api.POST("/api/v1/projects", { body: s.nuovo })
+        if (data) return { ok: true, id: data.id, aggiornato: false, prima: null }
+        if (response.status === 409 && codiceDi(error).code === "project_exists")
+          return { ok: false, codice: "project_exists" }
+        throw new Error(t("planner.save.failed"))
+      }
+      const prima = await api.GET("/api/v1/projects/{project_id}", {
+        params: { path: { project_id: s.id } },
+      })
+      if (!prima.data) throw new Error(t("planner.save.failed"))
+      const { data, error, response } = await api.PATCH("/api/v1/projects/{project_id}", {
+        params: { path: { project_id: s.id } },
+        body: { ...s.cambi, confirm: s.conferma },
+      })
+      if (data) return { ok: true, id: data.id, aggiornato: true, prima: comeEra(prima.data) }
+      const d = codiceDi(error)
+      if (response.status === 409 && d.code === "hours_would_drop")
+        return { ok: false, codice: "hours_would_drop", perse: d.lost_s ?? 0 }
+      if (response.status === 409 && d.code === "project_exists")
+        return { ok: false, codice: "project_exists" }
+      throw new Error(t("planner.save.failed"))
+    },
+    // not awaited: the answer shows at once, the Planner reads again behind it
+    onSuccess: () => void cache.invalidateQueries({ queryKey: ["projects"] }),
+    onSettled: () => void cache.invalidateQueries({ queryKey: ["planner"] }),
+  })
+}
+
+/** The toast's Annulla: a new project goes away, an updated one gets back what it had. */
+export function useAnnullaSalvataggio() {
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: async (e: Extract<Esito, { ok: true }>) => {
+      const path = { params: { path: { project_id: e.id } } }
+      const { error } = e.prima
+        ? await api.PATCH("/api/v1/projects/{project_id}", { ...path, body: e.prima })
+        : await api.DELETE("/api/v1/projects/{project_id}", path)
+      if (error) throw new Error(t("planner.save.failed"))
+    },
+    onSettled: () => {
+      void cache.invalidateQueries({ queryKey: ["projects"] })
+      void cache.invalidateQueries({ queryKey: ["planner"] })
+    },
+  })
+}

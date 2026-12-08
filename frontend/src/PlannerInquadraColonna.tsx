@@ -97,7 +97,15 @@ export function CartaDelProgetto({
   )
 }
 
-type Stagione = "noSite" | "never" | "good" | "waiting"
+export type Stagione = "noSite" | "never" | "good" | "waiting"
+
+/** Where the object's season stands: the pill of Mesi buoni, Salva's toast and summary. */
+export function stagioneDi(oggetto: PlannerObject): Stagione {
+  const mesi = oggetto.months
+  if (oggetto.state === "no_site" || mesi.length !== 12) return "noSite"
+  if (!mesi.some((m) => m.good)) return "never"
+  return oggetto.back_month !== null && oggetto.window_until === null ? "waiting" : "good"
+}
 
 /** **Mesi buoni** (tavola v84 224-231, 1047-1064) from the card's months, season and best month. */
 export function CartaDeiMesi({
@@ -114,16 +122,8 @@ export function CartaDeiMesi({
 }) {
   const mesi = oggetto.months
   const alt = gradi(oggetto.altitude_deg ?? 0)
-  const buoni = mesi.some((m) => m.good)
   const nessuna = mesi.every((m) => m.visible_s === 0)
-  const stato: Stagione =
-    oggetto.state === "no_site" || mesi.length !== 12
-      ? "noSite"
-      : !buoni
-        ? "never"
-        : oggetto.back_month !== null && oggetto.window_until === null
-          ? "waiting"
-          : "good"
+  const stato = stagioneDi(oggetto)
   const back = oggetto.back_month
   const pillola: Record<Stagione, { esito: Esito; testo: string }> = {
     noSite: { esito: "mancante", testo: t("planner.season.noSite") },

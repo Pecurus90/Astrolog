@@ -4,9 +4,10 @@ import { t } from "../i18n"
 import { api } from "./client"
 
 /** I progetti come li scrive il backend: li leggono Progetti e la carta della Dashboard. */
-export function useProgetti() {
+export function useProgetti(attiva = true) {
   return useQuery({
     queryKey: ["projects"],
+    enabled: attiva,
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/projects")
       if (error) throw new Error(t("projects.failed"))

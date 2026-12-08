@@ -92,7 +92,7 @@ const RIQUADRO: CSSProperties = {
 const TENUE: CSSProperties = { fontSize: 12, color: "var(--tenue)" }
 
 /** A choice among few (the tavola's `pillC`), as the shared radio pills. */
-function Scelta({
+export function Scelta({
   voci,
   aria,
   flex,

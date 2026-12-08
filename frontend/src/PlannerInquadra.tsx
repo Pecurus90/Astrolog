@@ -14,9 +14,18 @@ import {
 import type { components } from "./api/schema"
 import { Avviso, type SegnoAvviso } from "./componenti/Avviso"
 import { Scheletro } from "./componenti/Scheletro"
-import { cieloOre, gradi, numero, oreEMinuti, t } from "./i18n"
+import { cieloOre, gradi, nomeDelMese, numero, oreEMinuti, t } from "./i18n"
 import { campoScritto, misuraAngolare, puntoDiAdesso } from "./PlannerDati"
-import { CartaDeiMesi, CartaDelProgetto } from "./PlannerInquadraColonna"
+import type { Salvataggio } from "./api/salvataggio"
+import { CartaDeiMesi, CartaDelProgetto, stagioneDi } from "./PlannerInquadraColonna"
+import {
+  CartaDellePose,
+  type Priorita,
+  type RigaChiesta,
+  type Schema,
+  SCHEMI,
+} from "./PlannerInquadraPose"
+import { CartaDelSalva } from "./PlannerInquadraSalva"
 import { PlannerInquadraSchema, disponi, passoDellaGriglia } from "./PlannerInquadraSchema"
 import { CartaDelloSchema, GIRO, RigaDellaRotazione } from "./PlannerInquadraComandi"
 import {
@@ -50,12 +59,15 @@ const haCampo = (r: Rig) => r.numbers?.field.width != null && r.numbers.field.he
  */
 export function PlannerInquadra({
   oggetto,
+  setupIniziale,
   notte,
   sito,
   oreMese,
   onTorna,
 }: {
   oggetto: PlannerObject
+  /** The rig the entry asks (`?setup=`, Progetti, Archivio); null: the project's, the frames'. */
+  setupIniziale: number | null
   notte: Notte | undefined
   sito: string
   oreMese: number
@@ -64,7 +76,7 @@ export function PlannerInquadra({
   const key = oggetto.row.key
   const gear = useSetupDellAttrezzatura()
   const rigs = gear.data?.rigs ?? []
-  const [rigScelto, setRigScelto] = useState<number | null>(null)
+  const [rigScelto, setRigScelto] = useState<number | null>(setupIniziale)
   const [prova, setProva] = useState(false)
   const [dati, setDati] = useState<Prova>({ focale: "", fattore: 1, sensore: null, camera: "mono" })
   const [confronto, setConfronto] = useState<number | null>(null)
@@ -74,6 +86,10 @@ export function PlannerInquadra({
   const [snAperto, setSnAperto] = useState(false)
   const [zoom, setZoom] = useState(1)
   const [nome, setNome] = useState<string | null>(null)
+  // Crea's rows as the gestures left them; null: Crea's proposal (a new setup or scheme)
+  const [righeCrea, setRigheCrea] = useState<RigaChiesta[] | null>(null)
+  const [schema, setSchema] = useState<Schema | null>(null)
+  const [priorita, setPriorita] = useState<Priorita | null>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
   const tela = useRef<HTMLDivElement>(null)
 
@@ -150,9 +166,20 @@ export function PlannerInquadra({
   )
   const crea = useCreaPlanner(
     key,
-    prova ? { trial, camera: dati.camera } : { rig_id: rig, camera: "mono" },
+    {
+      ...(prova ? { trial, camera: dati.camera } : { rig_id: rig, camera: "mono" }),
+      scheme: schema,
+      filters: righeCrea,
+      cols,
+      rows,
+    },
     prova ? trial !== null : rig !== null,
   )
+  const nuovoPiano = () => {
+    setRigheCrea(null)
+    setSchema(null)
+    setPriorita(null)
+  }
 
   const nomeSetup = prova ? t("planner.frame.trial") : titolo(rig)
   const vaiSetup = (id: number) => {
@@ -161,6 +188,7 @@ export function PlannerInquadra({
     setCambi({})
     setInqOk(false)
     setPop(null)
+    nuovoPiano()
     if (confronto === id) setConfronto(null)
   }
   const ruota = (r: number) => setCambi({ ...cambi, rot: giro(r) })
@@ -312,6 +340,125 @@ export function PlannerInquadra({
     : ""
   const ra = centro.ra_deg ?? r.ra_deg
   const dec = centro.dec_deg ?? r.dec_deg
+
+  // ---- Salva (tavola v84 966-993): POST a new project, PATCH this setup's
+  const pc = crea.data
+  const stagione = stagioneDi(oggetto)
+  const meseDiRitorno = oggetto.back_month ? nomeDelMese(oggetto.back_month) : ""
+  const prio = priorita ?? pc?.priority ?? "medium"
+  const pannelli = pc?.panels ?? 1
+  // A mosaic's goals go to every panel, equal (planner_create `_SAVED`); one field: panel 0
+  type RigaCrea = NonNullable<typeof pc>["filters"][number]
+  const obiettivo = (x: RigaCrea, panel: number) => ({
+    filter: x.filter_name,
+    panel,
+    goal_s: x.goal_s,
+    exposure_s: x.exposure_s,
+    gain: x.gain,
+    offset: x.offset,
+    binning: x.binning,
+  })
+  const numeri = pannelli > 1 ? Array.from({ length: pannelli }, (_, i) => i + 1) : [0]
+  const perPannello = (rr: RigaCrea[]) => rr.flatMap((x) => numeri.map((n) => obiettivo(x, n)))
+  // Star frames are no goal of the project: the whole field
+  const stelle = pc?.stars ? pc.star_filters.map((x) => obiettivo(x, 0)) : []
+  const scritto = nomeScritto.trim()
+  const nomeSalvato = scritto && scritto !== r.name ? scritto : null
+  const spostato = Object.keys(cambi).length > 0
+  const inquadratura = { ra_deg: ra, dec_deg: dec, rotation_deg: rot, cols, rows, overlap_pct: ov }
+  const salvataggio: Salvataggio | null =
+    !pc || !pc.can_save || prova || rig === null
+      ? null
+      : pc.project_id !== null
+        ? {
+            id: pc.project_id,
+            conferma: false,
+            cambi: {
+              name: nomeSalvato,
+              // a project counted by name keeps none until the framing is touched
+              ...(spostato || progetto?.framing ? { framing: inquadratura } : {}),
+              goals: perPannello(pc.filters),
+              stars: stelle,
+              priority: prio,
+            },
+          }
+        : {
+            nuovo: {
+              catalog_slug: key,
+              name: nomeSalvato,
+              rig_id: rig,
+              framing: inquadratura,
+              goals: perPannello(pc.filters),
+              stars: stelle,
+              priority: prio,
+            },
+          }
+  const fr0 = progetto?.framing ?? null
+  const cambiSalva = fr0
+    ? [
+        rot !== fr0.rotation_deg
+          ? t("planner.save.ask.rotation", { a: gradi(fr0.rotation_deg), b: gradi(rot) })
+          : "",
+        cols !== fr0.cols || rows !== fr0.rows
+          ? t("planner.save.ask.mosaic", { a: mos(fr0.cols, fr0.rows), b: mos(cols, rows) })
+          : "",
+      ].filter(Boolean)
+    : []
+  const avvisoSalva =
+    prova || !pc
+      ? null
+      : pc.project_id !== null
+        ? t("planner.save.same", { id: r.name })
+        : pc.other_setups.length
+          ? t("planner.save.other", {
+              id: r.name,
+              altro: pc.other_setups.join(t("planner.plan.two.and")),
+              setup: nomeSetup,
+            })
+          : null
+  const inCorso =
+    progetto && !prova
+      ? {
+          id: progetto.id,
+          pct: progetto.done_pct ?? 0,
+          l:
+            progetto.goal_s === null
+              ? t("planner.save.running.noGoal", {
+                  fatte: oreEMinuti(progetto.done_s),
+                  setup: nomeSetup,
+                })
+              : t("planner.save.running", {
+                  fatte: oreEMinuti(progetto.done_s),
+                  ob: oreEMinuti(progetto.goal_s),
+                  setup: nomeSetup,
+                }),
+        }
+      : null
+  const statoL = {
+    noSite: t("planner.save.state.noSite"),
+    good: t("planner.season.good"),
+    never: t("planner.save.state.never", { sito }),
+    waiting: t("planner.season.waiting", { mese: meseDiRitorno }),
+  }[stagione]
+  const riassunto = pc
+    ? (prova
+        ? t("planner.save.summary.trial")
+        : pc.reason === "no_goal"
+          ? t("planner.save.summary.noGoal")
+          : pc.reason === "no_hours"
+            ? t("planner.save.summary.noHours")
+            : "") +
+      [
+        r.name,
+        prova && s0
+          ? t("planner.frame.trial.short", { f: numero(Math.round(s0.focal_mm)) })
+          : nomeSetup,
+        gradi(rot),
+        mos(cols, rows),
+        `${t(SCHEMI[pc.scheme])} ${oreEMinuti(pc.total_s ?? 0)}`,
+      ].join(" \u{00b7} ") +
+      (prova ? "" : ` \u{00b7} ${statoL}`)
+    : ""
 
   const tasto = (e: KeyboardEvent<HTMLDivElement>) => {
     const azione: Record<string, () => void> = {
@@ -669,7 +816,10 @@ export function PlannerInquadra({
         {pop === "trial" && (
           <SetupVirtuale
             prova={{ ...dati, sensore: idSensore }}
-            onProva={setDati}
+            onProva={(d) => {
+              if (d.camera !== dati.camera) nuovoPiano()
+              setDati(d)
+            }}
             gruppi={gruppi}
             sensoriCarico={sensori.isPending}
             campo={anteprima.data?.setups[0] ?? null}
@@ -678,6 +828,7 @@ export function PlannerInquadra({
                 ? () => {
                     setProva(true)
                     setPop(null)
+                    nuovoPiano()
                   }
                 : null
             }
@@ -685,6 +836,7 @@ export function PlannerInquadra({
             onTorna={() => {
               setProva(false)
               setPop(null)
+              nuovoPiano()
             }}
             onChiudi={() => setPop(null)}
           />
@@ -721,6 +873,44 @@ export function PlannerInquadra({
           sito={sito}
           oreMese={oreMese}
           meseMigliore={crea.data?.best_month ?? null}
+        />
+        {pc ? (
+          <CartaDellePose
+            proposta={pc}
+            prova={prova}
+            sito={sito}
+            setup={nomeSetup}
+            priorita={prio}
+            onSchema={(s) => {
+              setSchema(s)
+              setRigheCrea(null)
+            }}
+            onRighe={setRigheCrea}
+            onPriorita={setPriorita}
+          />
+        ) : crea.isError ? (
+          <Avviso
+            segno="!"
+            titolo={t("planner.failed")}
+            azione={t("action.retry")}
+            onAzione={() => void crea.refetch()}
+          />
+        ) : (
+          <Scheletro
+            testo={t("planner.crea.loading")}
+            griglia="minmax(0,1fr)"
+            carte={[{ h: "240px", blocchi: [{ h: "16px", w: "40%" }, { flex: "1" }] }]}
+          />
+        )}
+        <CartaDelSalva
+          proposta={pc}
+          avviso={avvisoSalva}
+          inCorso={inCorso}
+          riassunto={riassunto}
+          stagione={stagione}
+          mese={meseDiRitorno}
+          salvataggio={salvataggio}
+          cambi={cambiSalva}
         />
       </aside>
     </div>

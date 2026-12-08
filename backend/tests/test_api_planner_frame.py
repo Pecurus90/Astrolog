@@ -92,6 +92,8 @@ def test_the_trial_setup_comes_first_and_is_never_a_rig(client):
         "setups"
     ][0]
     assert ridotto["width_deg"] > prova["width_deg"] * 1.2
+    # «Virtuale {f} mm» (tavola v84:522): the focal with the reducer, from the API
+    assert (prova["focal_mm"], ridotto["focal_mm"]) == (pytest.approx(530), pytest.approx(424))
 
 
 def test_without_a_key_the_sampling_has_no_judgement(client):

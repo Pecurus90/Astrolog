@@ -84,6 +84,7 @@ class SetupFrame(BaseModel):
     total_height_deg: float
     scale_arcsec_px: float
     focal_ratio: float | None
+    focal_mm: float = Field(description="With the reducer or Barlow: 'Virtuale {f} mm'.")
     fit: Fit = Field(description="At the angle and centre asked; `fits_rotated`: another angle.")
     panels: list[list[Point]] = Field(description="Four corners each, panel 1 first, row by row.")
     sampling: SamplingOut

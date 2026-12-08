@@ -312,7 +312,9 @@ def _light(ctx: _Ctx, ask: Ask, picked: list[tuple[Filter, str | None]]) -> list
     if ask.rows is not None:
         return _asked(ctx, ask.rows)
     if s.saved and ask.scheme is None:
-        saved = _keyed(s, s.saved)
+        # the scheme's order, as the proposal (tavola v84:916); the rest in Gear's
+        place = {f.key: i for i, (f, _) in enumerate(picked)}
+        saved = sorted(_keyed(s, s.saved), key=lambda f: place.get(f.key, len(place)))
         return _with_done(ctx, [ctx.row(f, s.saved[f.key].goal_s, s.saved[f.key]) for f in saved])
     if s.done and not s.saved:
         return _with_done(ctx, [ctx.row(f, None) for f, _ in picked])

@@ -19,7 +19,7 @@ backfocus, setup, Deep sky.
 
 | cosa e' | nel codice | a schermo (it) | non si dice |
 |---|---|---|---|
-| un file di ripresa letto dalle cartelle: un light, o un file che non dice che tipo e' finche' non lo dici tu | `frame` | frame | posa (e' il tempo, `exposure_s`; al plurale «pose» sono frame), scatto, sub, immagine, esposizione |
+| un file di ripresa letto dalle cartelle: un light, o un file che non dice che tipo e' finche' non lo dici tu | `frame` | frame | posa (e' il tempo, `exposure_s`; al plurale «pose» sono frame: «Pose», titolo della carta del Planner, sono i frame da fare, Marco 8/12/2026), scatto, sub, immagine, esposizione |
 | cio' che identifica un frame per sempre. Nella pipeline nuova (ADR 0030) viene dall'header: camera, inizio posa alla frazione di secondo, dimensioni ed esposizione, e i pixel dal centro solo se questi mancano; una copia `.fz` e una riscritta sono lo stesso frame. La spina la legge da `pipeline_frames.fingerprint` per `frames.id` (passo 40.9) | `fingerprint` | impronta | hash, checksum, firma (e' `signature` (`spine/signature.py`)) |
 | il tempo di un frame, in secondi: «posa 300 s» (Marco, 19/10/2026, uso dei forum italiani) | `exposure_s` | posa | esposizione, durata |
 | la somma del tempo dei frame -- di un oggetto, di un mosaico -- in secondi. Le copie riscritte non contano, e un frame che non dice il tempo **non vale zero**: resta fuori dalla somma e si conta in `untimed`. Se **nessun** frame lo dice, a schermo le ore non compaiono affatto: restano i frame senza durata | `integration_s` | Integrazione nei titoli, ore nel numero («12 h») (Marco, 19/10/2026, uso dei forum italiani) | tempo totale, somma, esposizione, 0 h (per un tempo che non si sa) |

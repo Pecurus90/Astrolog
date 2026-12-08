@@ -94,14 +94,15 @@ def test_from_the_archive_the_hours_done_come_without_a_goal(banco, db_path_col_
     p = client.post(URL.format("m-31"), json={"rig_id": rig}).json()
     ha_row = next(r for r in p["filters"] if r["filter_name"] == "Ha")
     assert (ha_row["done_s"], ha_row["goal_s"]) == (1800.0, None)
-    assert (ha_row["done_pct"], ha_row["reached"]) == (None, False)
+    assert (ha_row["done_pct"], ha_row["reached"], ha_row["left_s"]) == (None, False, None)
     assert p["project_id"] is None
     # la barretta della riga (DECISIONI v83 b): fatte sull'obiettivo di ogni pannello
-    for goal, cols, attese in ((3600, 1, (50, False)), (900, 2, (100, True))):
+    # e «mancano {ore}» (tavola v84:930): l'obiettivo di ogni pannello meno le fatte, mai sotto 0
+    for goal, cols, attese in ((3600, 1, (50, False, 1800)), (900, 2, (100, True, 0))):
         rows = [{"filter": "Ha", "goal_s": goal, "exposure_s": 600}]
         body = {"rig_id": rig, "filters": rows, "cols": cols, "rows": 1}
         r = client.post(URL.format("m-31"), json=body).json()["filters"][0]
-        assert (r["done_pct"], r["reached"]) == attese
+        assert (r["done_pct"], r["reached"], r["left_s"]) == attese
 
 
 def test_a_saved_row_without_a_filter_comes_back_and_goes_back_as_null(banco):

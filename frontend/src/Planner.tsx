@@ -1,7 +1,8 @@
-import { type CSSProperties, type ReactNode, useState } from "react"
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 
 import { useListaPlanner, useOggettoPlanner } from "./api/planner"
+import { useProgetti } from "./api/progetti"
 import { CieloCriteri } from "./CieloCriteri"
 import { CieloLista, type QualeLista, RIGHE_DELLA_LISTA } from "./CieloLista"
 import { CieloNotte } from "./CieloNotte"
@@ -80,6 +81,11 @@ export function Planner() {
 
   const scelto = indirizzo.get("sel")
   const piano = indirizzo.get("piano")
+  // `setup`: the rig the plan opens on (Archivio, Progetti); `p`: a project, read once
+  const setupScritto = Number(indirizzo.get("setup"))
+  const setupIniziale = Number.isInteger(setupScritto) && setupScritto > 0 ? setupScritto : null
+  const daProgetto = indirizzo.get("p")
+  const progettiDaAprire = useProgetti(daProgetto !== null)
   const altezzaImp = impostazione(preferenze, "planner_alt_deg")
   const durataImp = impostazione(preferenze, "planner_min_min")
   const oreMese = impostazione(preferenze, "planner_month_min") / 60
@@ -103,18 +109,34 @@ export function Planner() {
   const stato = migliori.data?.state
   const senzaSito = stato === "no_site"
 
-  // Keep other params (formato=telefono); touch only sel and piano.
+  // Keep other params (formato=telefono); touch only sel and piano, and drop the entry's setup.
   const segna = (sel: string | null, piano: string | null) => {
     const dopo = new URLSearchParams(indirizzo)
     for (const [k, v] of [
       ["sel", sel],
       ["piano", piano],
+      ["setup", null],
     ] as const) {
       if (v) dopo.set(k, v)
       else dopo.delete(k)
     }
     setIndirizzo(dopo, { replace: true })
   }
+  // Progetti's Reinquadra (`?p=`): the plan of its object on its setup, as it was saved
+  const progettoDaAprire = progettiDaAprire.data?.projects.find((x) => String(x.id) === daProgetto)
+  const progettiLetti = progettiDaAprire.isSuccess || progettiDaAprire.isError
+  useEffect(() => {
+    if (daProgetto === null || !progettiLetti) return
+    const dopo = new URLSearchParams(indirizzo)
+    dopo.delete("p")
+    if (progettoDaAprire) {
+      dopo.set("sel", progettoDaAprire.catalog_slug)
+      dopo.set("piano", progettoDaAprire.catalog_slug)
+      if (progettoDaAprire.rig_id !== null) dopo.set("setup", String(progettoDaAprire.rig_id))
+    }
+    setIndirizzo(dopo, { replace: true })
+  }, [daProgetto, progettiLetti, progettoDaAprire, indirizzo, setIndirizzo])
+
   const scegli = (key: string) => {
     segna(key, null)
     setQ("")
@@ -307,6 +329,7 @@ export function Planner() {
         <PlannerInquadra
           key={piano}
           oggetto={oggetto.data}
+          setupIniziale={setupIniziale}
           notte={stanotte}
           sito={sito}
           oreMese={oreMese}

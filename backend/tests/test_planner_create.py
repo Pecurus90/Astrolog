@@ -149,6 +149,17 @@ def test_a_running_project_shows_its_saved_rows_and_what_is_done():
     assert p.total_s == 10800 and p.done_s == 5400 and p.left_s == 7200
 
 
+def test_a_saved_project_comes_back_in_the_order_of_its_scheme_not_of_gear():
+    """Collaudo 8/12: un'Attrezzatura con L R B G salvava LRGB e lo rileggeva L R B G; la proposta
+    e la tavola (v84:916) vanno nell'ordine dello schema, e la pagina riconosce il salvato."""
+    ruota = [Filter("L", P.L), Filter("R", P.R), Filter("B", P.B), Filter("G", P.G)]
+    nuovo = propose(_setup(filters=ruota), "GALAXY", Ask(), PREFS)
+    saved = {r.filter_key: Saved(r.goal_s, r.exposure_s, None, None, None) for r in nuovo.rows}
+    letto = propose(_setup(filters=ruota, saved=saved), "GALAXY", Ask(), PREFS)
+    assert [r.filter_name for r in nuovo.rows] == ["L", "R", "G", "B"]
+    assert [r.filter_name for r in letto.rows] == ["L", "R", "G", "B"]
+
+
 def test_a_running_project_changing_scheme_splits_what_is_missing_over_the_done():
     """Obiettivo 10 h, fatte 4 h in Ha: mancano 6 h divise SHO 4:3:3; Ha = fatte + quota (V7)."""
     filtri = [Filter("Ha", P.HA), Filter("O3", P.OIII), Filter("S2", P.SII)]

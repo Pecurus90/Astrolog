@@ -3341,6 +3341,11 @@ export interface components {
              */
             reached: boolean;
             /**
+             * Left S
+             * @description Goal of every panel less done, never under 0: 'mancano'; null without a goal.
+             */
+            left_s: number | null;
+            /**
              * Added By Hand
              * @description Outside the scheme: 'aggiunto a mano'.
              */
@@ -8605,6 +8610,11 @@ export interface components {
             scale_arcsec_px: number;
             /** Focal Ratio */
             focal_ratio: number | null;
+            /**
+             * Focal Mm
+             * @description With the reducer or Barlow: 'Virtuale {f} mm'.
+             */
+            focal_mm: number;
             /** @description At the angle and centre asked; `fits_rotated`: another angle. */
             fit: components["schemas"]["Fit"];
             /**

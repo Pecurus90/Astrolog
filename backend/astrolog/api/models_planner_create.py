@@ -84,6 +84,9 @@ class CreateRow(BaseModel):
         description="Done over the goal of every panel, as the project's; null without a goal."
     )
     reached: bool = Field(description="Done reached the goal: 'obiettivo raggiunto'.")
+    left_s: float | None = Field(
+        description="Goal of every panel less done, never under 0: 'mancano'; null without a goal."
+    )
     added_by_hand: bool = Field(description="Outside the scheme: 'aggiunto a mano'.")
 
 
