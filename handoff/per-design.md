@@ -9,7 +9,7 @@ Quando la consegna nuova arriva in `handoff/design/`, Claude Code controlla ogni
 sulle tavole: `[fatta vN]` se c'e', di nuovo `[data]` con cio' che manca se no. Le voci fatte
 escono alla consegna dopo. Il testo lungo di un brief sta nel suo file accanto (`design-v59.md`).
 
-Consegna controllata: 555ceebb (v84, 6/12, zip di Marco, cumulativa con la v83), in `handoff/design/` al posto della v82.
+Consegna controllata: 4cf0475d (v92, 8/12, zip di Marco dall'artefatto «Astrolog v2»), in `handoff/design/` al posto della v84.
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che
 chiude): la consegna nuova arriva come link a un artefatto, non in `handoff/design/`. Claude Code
@@ -30,6 +30,9 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   «Eventi di stanotte» sono **solo informazione**: non si trascinano sulla linea del tempo, niente
   blocco ne' lucchetto nel piano; (c) in `componenti/PlannerSolare2` e `componenti/PlannerEventi2`
   togliere ogni sequenza o export per SharpCap. <!-- software-ok -->
+  **Manca nella v92 (8/12), tutta**: `Piano della notte.dc.html` 333, 636, 726;
+  `componenti/PlannerSolare2.dc.html` 68, 145, 577-578; `componenti/PlannerEventi2.dc.html` 54,
+  114, 304-305; `Sistema.dc.html` 339, 346. <!-- software-ok -->
 
 - [data] Planner › Crea, passo 44.3 C4, 7/12 (Marco; `planner.md`, «Crea»): (a) ogni riga di filtro porta,
   oltre a ore e posa, **gain, offset e binning**, partenza da Impostazioni › N.I.N.A., cambiabili
@@ -40,6 +43,8 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   filtro) e una tabella con una riga per camera di Attrezzatura, colonne banda larga e banda stretta,
   ognuna gain, offset, binning di partenza; la chiave per il plugin, da copiare. Filtro
   dell'autofocus e offset di fuoco restano in N.I.N.A. Al telefono le righe non scorrono di lato.
+  **Manca nella v92 (8/12), tutta**: nessuna tavola ha gain, offset, binning per riga, «Frame per
+  le stelle», ne' la sezione Impostazioni › N.I.N.A.
 
 - [data] Planner › Cielo profondo senza carta, passo 44.3 C6, 7/12: la Carta del cielo (cupola, sfera,
   dentro, barra dell'ora, legenda, zoom, «Cosa mostrare», crediti) arriva al passo 45. Fino ad
@@ -50,6 +55,8 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   `basso.testo` (1067) e' definito ma nessun nodo lo mostra; (c) mancano le parole per: lista in
   preparazione o vecchia, ricerca online senza rete (Sesame `offline`), setup senza campo (camera
   o focale mancanti), seeing senza previsione, oggetto non trovato.
+  **Manca nella v92 (8/12), tutta**: lo stato «senza carta» c'e' solo per il Cielo profondo da un
+  progetto (v83, `Planner.dc.html` 585-587); (a), (b), (c) come nella v84.
 
 - [data] Dal plugin N.I.N.A., 8/12 (Marco; `docs/piano.json` passi 44.5 e 44.7): (a) nell'Inquadratura
   del Planner, desktop e telefono, il gesto «Usa la rotazione della camera» (risposta di Design
@@ -85,6 +92,13 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   eventi (avvio, cambio d'oggetto, pause, autofocus, guida persa e ripresa, flip, dither, nuvole,
   oggetto saltato, chiusura per sicurezza, errori, fine). Stati: nessuna postazione (come si
   aggiunge), tutte fuori linea, giorno (nessuna notte in corso). Solo lettura, nessun comando.
+  **Nella v92 (8/12)**: (a) fatta v89 (`Planner.dc.html` 678-679, «Usa» nella riga «Rotazione
+  della camera», scelta di Marco); (b) manca: Impostazioni non ha la sezione N.I.N.A. ne' «Nuova
+  chiave»; (c) fatta in parte v92-v92.3 (`Torre di controllo` + `stati`: schede, diario, guida RA
+  e Dec, HFR e stelle, pausa col motivo, fuori linea, chiuso, nessuna postazione). Mancano:
+  istogramma e mediana dell'ADU; la curva dell'autofocus coi punti, il fit e R²; «Ultimo errore»;
+  nell'Attrezzatura lato del pilastro e rugiada; la miniatura da 512 px; «stella persa»; gli stati
+  «tutte fuori linea» e «giorno».
 
 - [fatta v84] Impostazioni › Planner, passo 44 C3c, 6/12: (a) la nota di «Luna per oggetto» dice
   «Sotto −5° la Luna non conta.» fisso (`Impostazioni.dc.html` 652), ma l'altezza da cui la Luna
@@ -93,7 +107,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   «Un numero.» (647): nell'app «Un numero da 0 a 180.» per i gradi e «da 1 a 15» per i giorni,
   come le soglie sopra. Da correggere nella tavola.
 
-- [data 6/12] Dashboard › Progetti in corso, passo 44, 6/12: (a) «finestra fino a {mese}» al posto
+- [fatta v91] Dashboard › Progetti in corso, passo 44, 6/12: (a) «finestra fino a {mese}» al posto
   di «finestra 6 settimane» (Marco: i mesi buoni hanno la risoluzione del mese); (b) un tipo nuovo,
   «banda larga e stretta», per filtri larghi e stretti insieme; (c) lo stato senza cielo (corpo
   mobile, sito senza fuso): «—» nelle tre celle di stanotte; (d) con due progetti le righe si
@@ -146,7 +160,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   4) Prima Dashboard, Notti, Progetti, Meteo (le pagine della sera al telescopio), poi il resto.
   5) Icona e schermata d'avvio per l'installazione. Una consegna sola, portata in un passo suo.
 
-- [data 6/12] Strumenti duplicati in *Da confermare*, passo 42.1, 5/12: la domanda vale ora per
+- [fatta v91] Strumenti duplicati in *Da confermare*, passo 42.1, 5/12: la domanda vale ora per
   ogni genere (ottiche, montature, ruote portafiltri, focheggiatori, camere di guida), non solo
   per le camere. Nell'app oggi: la prova apre con la riga «Genere» (es. «focheggiatore») sopra
   «Simile a», «Sensore» solo per le camere; la frase della sezione e' «Strumenti dello stesso
@@ -154,7 +168,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   strumento rilevato da due programmi. L'unione non è reversibile.» (testi di Marco 5/12). Da
   aggiornare: tavola `Da confermare.dc.html` 303 e 318, con un esempio fuori dalle camere.
 
-- [data 6/12] Cerca online in *Da confermare*, passo 41.5, 3/12: la tavola non disegna la scheda
+- [fatta v91] Cerca online in *Da confermare*, passo 41.5, 3/12: la tavola non disegna la scheda
   di un nome che il catalogo non ha, senza cielo. Nell'app oggi, sopra le scelte: il pulsante a
   testo «Cerca online» con la nota «Manda solo il nome al CDS di Strasburgo.»; trovato, le righe
   del Planner («Non è nel catalogo dell'app. Trovato online:», «UGC 12158 · Z 452-45», «galassia
@@ -163,7 +177,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   trovata online e' una scelta come le altre, con sotto «trovato online come PGC 2557 (Sesame,
   CDS)» (testi di Marco 3/12). Da disegnare: dove sta il blocco, lo stato «sto chiedendo».
 
-- [data 6/12] Orbite di comete e asteroidi, passo 41.4, 2/12: in *Impostazioni* (dove stanno i
+- [fatta v91] Orbite di comete e asteroidi, passo 41.4, 2/12: in *Impostazioni* (dove stanno i
   servizi) un interruttore «Orbite di comete e asteroidi», spento di fabbrica (`orbits_auto`).
   Acceso, l'app scarica dal Minor Planet Center (credito obbligatorio a schermo) e riscarica da
   sola ogni mese. Stati da disegnare, da `GET /api/v1/orbits`: mai scaricate; ultimo
@@ -171,7 +185,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   servizio che rifiuta, file illeggibile) con la data del prossimo tentativo; «Scarica ora»
   (`POST /api/v1/orbits/refresh`, solo da acceso). Il peso: 95 MB da scaricare, pochi MB tenuti.
 
-- [data 6/12] Selezione dei frame, passo 40.1 C4, 1/12: (a) il gruppo d'oggetto porta anche offset e
+- [fatta v90] Selezione dei frame, passo 40.1 C4, 1/12: (a) il gruppo d'oggetto porta anche offset e
   binning (ADR 0050): linguette «L · offset 30», «L · bin 2» quando un filtro ne ha due, e la riga
   del resoconto uguale; (b) i testi nuovi dei file scelti da Marco 1/12 («c'e' gia' un file con lo
   stesso nome», «"scartate" e' su un altro disco», «il file non e' piu' al suo posto», «il cestino
@@ -187,19 +201,19 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   l'oggetto restano a 2,5 Qn. Anche «al limite del setup» (FWHM sotto F; F oltre 3″: non
   giudicabile) e' scritto per frame. Correggere la riga 71; i giudizi si disegnano al porting.
 
-- [data 6/12] Da confermare, domanda del filtro, passo 40.6, 28/11: la strada «Modello da catalogo»
+- [fatta v90] Da confermare, domanda del filtro, passo 40.6, 28/11: la strada «Modello da catalogo»
   esce (ADR 0031, Marco 28/11: «Esce ora»), con lei gli stati «Filtri · nessun modello» e
   «Filtri · elenco dei modelli non disponibile» (`Da confermare.dc.html` 124-130, 190;
   `Da confermare stati.dc.html` 53) e il rifiuto «filtro contro le bande». Restano due strade,
   «Filtro esistente» e «Nuovo filtro». Da ridisegnare: la domanda a due strade, quale e' la
   predefinita, desktop e telefono. Anche: `OSC_LP` (anti inquinamento su camera a colori) non
   esce piu' dall'API; la classe `as-filtro--colori-lp` resta nel foglio, senza uso.
-- [data 6/12] Attrezzatura, modulo del filtro, passo 39, 25/11: sotto ogni campo «Larghezza (nm)»
+- [fatta v91] Attrezzatura, modulo del filtro, passo 39, 25/11: sotto ogni campo «Larghezza (nm)»
   (una per banda; un duo-band ne ha due) i suggerimenti **3 4 5 6 7 8 9 10 12 nm**, cliccabili:
   il clic scrive il numero nel campo, che resta libero (2,5, 3,5, 6,5 sono filtri veri) e vuoto
   vuol dire "non detta". Marco ha scelto campo + suggerimenti. Da disegnare: i suggerimenti, il
   valore scelto, desktop e telefono.
-- [data 6/12] Cartelle che si sovrappongono, Primo avvio (passo Cartelle) e Impostazioni (Cartelle
+- [fatta v91] Cartelle che si sovrappongono, Primo avvio (passo Cartelle) e Impostazioni (Cartelle
   e scansione), passo 38, 25/11: dopo *Verifica*, una cartella che ne contiene altre gia' in
   elenco mostra l'esito «Contiene una cartella gia' in elenco» / «Contiene cartelle gia' in
   elenco» con le cartelle e i loro frame in una frase e il tasto **Sostituisci** al posto di
@@ -212,7 +226,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   `.as-produzioni__corredo` e l'area `corredo` di `.as-produzioni__voce` (`astrolog.css`, che
   nessuna pagina usa piu'), il commento di `consegna/astrolog.css:4279`, `corredi` e `corredoV`
   in `componenti/dati.js` e nelle tavole, e `DECISIONI.md`. Da rinominare alla prossima consegna.
-- [data 6/12] Meteo, carta Condensa e cielo della notte (passo 15, 24/11): la soglia non e' piu' 3
+- [fatta v91] Meteo, carta Condensa e cielo della notte (passo 15, 24/11): la soglia non e' piu' 3
   gradi fissi ma una **per ora** (modello di Beysens: nuvole, vento, quota del sito). L'app oggi:
   scarto con un decimale; sotto il valore «sotto la soglia di 4,9 °C dalle 22:00» o «mai sotto
   la soglia, al più 4,9 °C»; con la condensa accesa a destra una **linea tratteggiata «Soglia di
@@ -220,7 +234,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   carta aggiunge «quota del sito non nota: soglia calcolata al livello del mare»: Marco vuole li'
   un **link alle Impostazioni del sito**, che la nota di CardMeteo (solo testo) non permette. Da
   disegnare: la linea della soglia (desktop e telefono) e il link nella carta.
-- [data 6/12] Meteo, carta Campionamento (passo 14, 24/11): ogni casella di setup ha ora, dopo la
+- [fatta v91] Meteo, carta Campionamento (passo 14, 24/11): ogni casella di setup ha ora, dopo la
   pillola del campionamento, una **seconda pillola** «seeing buono / incerto / non adatto» (il
   seeing rispetto al limite del setup, ADR 0039; Marco: per ogni setup) e, sotto la nota «ottimo
   con seeing fra…», una seconda nota «limite del setup 0,7″»; senza apertura dell'ottica la nota
@@ -228,7 +242,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   pillole stanno a destra una sopra l'altra (affiancate stringevano le righe del setup) e il
   limite e' una riga sotto la scala. Da ridisegnare nella
   tavola Meteo (righe 80-83 e 152), desktop e telefono, coi setup veri dei dati simulati.
-- [data 6/12] Riquadro della scansione nel menu dell'ingranaggio (Issue #20, 18/11): (a) la catena
+- [fatta v91] Riquadro della scansione nel menu dell'ingranaggio (Issue #20, 18/11): (a) la catena
   delle fasi -- oggi il riquadro dice solo la fase corrente («Lettura dei file»), il backend sa
   tutte le fasi della corsa (lettura, impronta, cielo, oggetti, notti) con fatto/in corso/da fare;
   serve il disegno di come si vedono insieme, desktop e telefono. (b) La ricevuta dell'ultima corsa
@@ -270,7 +284,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   L'app le porta uguali alla tavola finche' il foglio non cambia. Le differenze della sezione in
   `differenze-dalle-tavole.md`, «Impostazioni -- Siti».
 
-- [data 6/12] Attrezzatura, modulo di un pezzo (passo 33 D, Marco 14/11): (a) il bias della camera
+- [fatta v90] Attrezzatura, modulo di un pezzo (passo 33 D, Marco 14/11): (a) il bias della camera
   e' uno per offset dei file: un campo per offset «Bias (ADU), offset 50», «Bias (ADU)» se
   l'offset e' uno, «Bias (ADU), senza offset» se i file non lo scrivono; nella scheda «bias 500
   ADU, offset 50». (b) Elimina spento per l'ottica o la camera di un setup senza frame, con «Fa
@@ -283,7 +297,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   dalla scala della Luna del Meteo, fissa; le Impostazioni (25% o 4 h senza Luna) decidono solo la
   notte buona per la banda larga, che la Dashboard non mostra. Marco 13/11: l'app scrive «(le
   soglie vengono dalla scala della Luna del Meteo)»; la tavola si allinea.
-- [data 6/12] Da confermare, porting delle domande (12/11): (a) «Perche' l'app dubita» dice due
+- [fatta v90] Da confermare, porting delle domande (12/11): (a) «Perche' l'app dubita» dice due
   righe, «metodo: plate solving» (o «nome nei file», «nome storico nei file») e «fiducia bassa» o
   «alta» (Marco, 12/11): la fiducia «media» e la frase dopo i due punti non esistono; (b)
   l'aiuto del mosaico dice il nome proposto («Nome proposto dall'app: Sadr. Si cambia.»): il
@@ -294,7 +308,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   nell'app: nella risposta scelta (`al-scelta--risposta`, `aria-checked`) il tondo e la riga
   sotto quasi spariscono, bordo `rgb(31,20,6)` su fondo `rgb(24,24,28)` (si vede in «Resta M 31»).
   Allineare la tavola. Dettaglio in `differenze-dalle-tavole.md`.
-- [data 6/12] Attrezzatura, porting del dettaglio del setup (13/11): (a) le schede scrivono i numeri
+- [fatta v90] Attrezzatura, porting del dettaglio del setup (13/11): (a) le schede scrivono i numeri
   col punto («pixel 3.76 µm», `vir`): la virgola, come il resto; (b) una parte scelta a mano sta
   accanto ai pezzi che i file nominano, ognuno coi suoi frame (fuori dalla montatura la scelta vale
   solo dove il file tace); (c) il programma di ripresa non ha «Seleziona»: lo dicono solo i file;
@@ -303,7 +317,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   (nome, modello o nome senza la marca scritta sul pezzo, senza lista di marche): un nome lungo
   («Askar 103Apo · ATR2600M») esce dal riquadro piccolo e copre la Luna. Disegnare l'etichetta
   lunga su un campo stretto. Allineare la tavola. Dettaglio in `differenze-dalle-tavole.md`.
-- [data 6/12] Attrezzatura, porting del treno ottico (14/11): (a) `@keyframes alDraw` (il treno che
+- [fatta v90] Attrezzatura, porting del treno ottico (14/11): (a) `@keyframes alDraw` (il treno che
   si disegna in 0,9 s) vive solo nell'helmet delle tavole, non in `astrolog.css`: portarlo nel
   foglio coi movimenti nominati (riga 542 e seguenti), col movimento ridotto; (b) nell'app il
   disegno legge lo schema ottico della scheda: un obiettivo fotografico o «altro» si disegna
