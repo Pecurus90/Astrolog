@@ -102,21 +102,21 @@ stesso selettore: **Deep sky · Sistema solare · Eventi**; il setup scelto rest
 
 ### La carta
 
-- Il cielo fotografato (Aladin, mappe, crediti, cache) sta in [`carta.md`](carta.md).
-- **Schema senza carta** (Marco, 6/12/2026): finche' Aladin non c'e' (passo 45), e dopo quando
-  l'immagine non arriva, al centro uno schema: ellisse dell'oggetto in scala col suo angolo,
-  rettangolo del campo o pannelli del mosaico, nord in alto ed est a sinistra, maniglia della
-  rotazione, secondo setup tratteggiato. Le forme le da' il backend.
+- Il cielo fotografato (Aladin, mappe, crediti, cache): [`carta.md`](carta.md). **Schema senza
+  carta** (Marco, 6/12/2026): finche' Aladin non c'e' (passo 45), e dopo quando l'immagine non
+  arriva, al centro uno schema: ellisse dell'oggetto in scala col suo angolo, campo o pannelli del
+  mosaico, nord in alto ed est a sinistra, maniglia, secondo setup tratteggiato; forme dal backend.
 
 ### La rotazione
 
 - Angolo **dal Nord verso Est**, antiorario: ASCOM («angle from North... counterclockwise»), ASTAP
-  («rotate east from north»), `pipeline_solutions.rotation_deg` (CROTA2). Est a sinistra.
-- **0-180°** (Marco): girato di 180° il rettangolo copre lo stesso cielo («Solutions for CROTA2 come
-  in pairs separated by 180°», Calabretta & Greisen 2002, §6.2); N.I.N.A. col rotatore pieno
-  sceglie fra angolo e angolo + 180 (`CenterAndRotate.cs`). Sensore quadrato 0-90° (N.I.N.A.).
-- L'avanzamento non dipende dall'angolo. L'angolo dei frame si mostra accanto a quello del
-  progetto, confrontato modulo 180 (90 sui quadrati), tolleranza 1° (`rotationTolerance = 1.0`,
+  («rotate east from north»), CROTA2 (`pipeline_solutions.rotation_deg`); est a sinistra. **0-180°**
+  (Marco): girato di 180° copre lo stesso cielo (Calabretta & Greisen 2002, §6.2: «come in pairs
+  separated by 180°»); N.I.N.A. sceglie fra angolo e +180 (`CenterAndRotate.cs`), quadrato 0-90°.
+- **«Copia»**: «RA hh mm ss · Dec ±g pp ss · rotazione N° da nord verso est»; N.I.N.A. 3.0 salva lo
+  stesso angolo (release notes 3.0, «counter-clockwise… East of North»), ASIAIR senza fonte ZWO:
+  il verso e' scritto (Marco, 8/12/2026). L'avanzamento non dipende dall'angolo; quello dei frame
+  accanto al progetto, modulo 180 (90 sui quadrati), tolleranza 1° (`rotationTolerance = 1.0`,
   `PlateSolveSettings.cs`).
 
 ### Il mosaico
@@ -125,8 +125,8 @@ Dal Framing Assistant di N.I.N.A. (`FramingAssistantVM.cs`): colonne × righe, p
 **sovrapposizione 20% di partenza** (`overlapPercentage = 0.2`), si cambia; pannelli numerati riga
 per riga dall'alto a sinistra, «Pannello N»; passo = lato × (1 − sovrapposizione); centro di ogni
 pannello sulla sfera (spostamento ruotato, poi proiezione **stereografica** inversa: il Framing
-Assistant chiama `Coordinates.Shift` senza tipo, e la partenza e' `ShiftStenographic`; la rotazione
-di N.I.N.A. e' oraria, la nostra e' 360 − la sua; riscritta in `spine/project_panels.py`); sotto,
+Assistant chiama `Coordinates.Shift` senza tipo, e la partenza e' `ShiftStenographic`; il suo
+rettangolo gira orario, 360 − il nostro angolo; riscritta in `spine/project_panels.py`); sotto,
 il campo totale. **Obiettivo per pannello**, il totale e' la somma. Il riconoscimento dei mosaici
 dai frame resta senza soglia minima (`mosaico.md`).
 

@@ -222,7 +222,12 @@ export const itPlanner = {
   "planner.frame.hint": "[ ] ruota \u{00b7} + \u{2212} zoom \u{00b7} A adatta",
   "planner.frame.label": "{setup} \u{00b7} {campo}",
   "planner.frame.size": "{l} \u{00d7} {a}",
-  "planner.frame.centre": "Centro: {cielo}",
+  "planner.frame.centre": "{ra} \u{00b7} {dec} \u{00b7} {rot}",
+  "planner.frame.copy": "Copia",
+  "planner.frame.copy.done": "\u{2713} Copiato",
+  "planner.frame.copy.aria": "Copia centro e rotazione per N.I.N.A. o ASIAIR",
+  "planner.frame.copy.text":
+    "RA {ra} \u{00b7} Dec {dec} \u{00b7} rotazione {rot} da nord verso est",
   "planner.frame.fit.fits": "entra nel campo",
   "planner.frame.fit.fits_rotated": "entra se lo ruoti",
   "planner.frame.fit.out": "esce dal campo",

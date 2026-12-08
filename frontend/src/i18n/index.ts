@@ -104,6 +104,18 @@ export function cieloOre(ra: number, dec: number): string {
   return t("sky.pointHm", { ra: ascensione, dec: declinazione })
 }
 
+/** Il centro di un'inquadratura come lo prendono N.I.N.A. e ASIAIR (tavola Planner v84 `hms`,
+ *  `dms`): ore, minuti e secondi; gradi, primi e secondi, il segno sempre. */
+export function cieloSecondi(ra: number, dec: number): { ra: string; dec: string } {
+  const due = (n: number) => String(n).padStart(2, "0")
+  const ts = Math.round((((ra / 15) % 24) + 24) % 24 * 3600) % 86400
+  const ascensione = `${due(Math.floor(ts / 3600))}h ${due(Math.floor((ts % 3600) / 60))}m ${due(ts % 60)}s`
+  const ta = Math.round(Math.abs(dec) * 3600)
+  const segno = dec < 0 && ta > 0 ? MENO : "+"
+  const declinazione = `${segno}${Math.floor(ta / 3600)}\u00b0 ${due(Math.floor((ta % 3600) / 60))}\u2032 ${due(ta % 60)}\u2033`
+  return { ra: ascensione, dec: declinazione }
+}
+
 // Spazio sottile non separabile (U+202F): la cifra non va a capo a meta'.
 const SPAZIO_SOTTILE = "\u202F"
 // Il meno vero (U+2212), come la tavola (`AL.virg`): il trattino e' piu' corto della cifra.

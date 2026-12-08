@@ -6,7 +6,7 @@
  * risponde; il setup virtuale che non si salva.
  */
 import { QueryClientProvider } from "@tanstack/react-query"
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -333,5 +333,46 @@ describe("Inquadratura, Pose e Salva", () => {
         /^Scrivi l'obiettivo di almeno un filtro · M 31 .*mesi buoni da calcolare: manca il sito$/,
       ),
     ).toBeDefined()
+  })
+})
+
+describe("Inquadratura, Copia", () => {
+  it("copia centro e rotazione col verso, poi «✓ Copiato»", async () => {
+    const writeText = vi.fn(() => Promise.resolve())
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } })
+    await inquadra(oggetto({ projects: [PROGETTO] as PlannerObject["projects"] }), {
+      "POST /api/v1/planner/object/m-31/create": { stato: 200, corpo: crea({ project_id: 7 }) },
+    })
+    // the pill as the tavola writes it (1126): RA, Dec to the second, the angle
+    expect(await screen.findByText("00h 42m 43s · +41° 16′ 12″ · 20°")).toBeDefined()
+    // fake timers before the click: «✓ Copiato» goes back to «Copia» after the tavola's 2 s
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Copia centro e rotazione per N.I.N.A. o ASIAIR" }),
+      )
+      expect(writeText).toHaveBeenCalledWith(
+        "RA 00h 42m 43s · Dec +41° 16′ 12″ · rotazione 20° da nord verso est",
+      )
+      await act(async () => {}) // the clipboard's promise
+      expect(screen.getByText("✓ Copiato")).toBeDefined()
+      act(() => vi.advanceTimersByTime(1900))
+      expect(screen.getByText("✓ Copiato")).toBeDefined()
+      act(() => vi.advanceTimersByTime(200))
+      expect(screen.getByText("Copia")).toBeDefined()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("senza appunti (pagina in http) niente «Copia»; con Mosaico aperto niente pillola", async () => {
+    vi.stubGlobal("navigator", { ...navigator, clipboard: undefined })
+    await inquadra(oggetto({ projects: [PROGETTO] as PlannerObject["projects"] }), {
+      "POST /api/v1/planner/object/m-31/create": { stato: 200, corpo: crea({ project_id: 7 }) },
+    })
+    expect(await screen.findByText("00h 42m 43s · +41° 16′ 12″ · 20°")).toBeDefined()
+    expect(screen.queryByRole("button", { name: /^Copia centro/ })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: /^Mosaico/ }))
+    expect(screen.queryByText("00h 42m 43s · +41° 16′ 12″ · 20°")).toBeNull()
   })
 })

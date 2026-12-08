@@ -220,7 +220,12 @@ export const enPlanner = {
   "planner.frame.hint": "[ ] rotate \u{00b7} + \u{2212} zoom \u{00b7} A fit",
   "planner.frame.label": "{setup} \u{00b7} {campo}",
   "planner.frame.size": "{l} \u{00d7} {a}",
-  "planner.frame.centre": "Centre: {cielo}",
+  "planner.frame.centre": "{ra} \u{00b7} {dec} \u{00b7} {rot}",
+  "planner.frame.copy": "Copy",
+  "planner.frame.copy.done": "\u{2713} Copied",
+  "planner.frame.copy.aria": "Copy centre and rotation for N.I.N.A. or ASIAIR",
+  "planner.frame.copy.text":
+    "RA {ra} \u{00b7} Dec {dec} \u{00b7} rotation {rot} from north through east",
   "planner.frame.fit.fits": "fits the field",
   "planner.frame.fit.fits_rotated": "fits if rotated",
   "planner.frame.fit.out": "outside the field",

@@ -1178,9 +1178,10 @@ Archivio: C6c2.
   centro e' quello dei frame (o del progetto) oppure l'oggetto; niente gesto. Perche': serve la
   conversione piano → RA/Dec, che e' della carta (piano C6). Il suggerimento dice «[ ] ruota · + −
   zoom · A adatta» senza «Frecce sposta»; la pillola dei frame non dice «trascina per spostarla».
-- **«Copia» centro e rotazione per N.I.N.A. o ASIAIR.** App: la pillola del centro senza «Copia».
-  Perche': la rotazione di N.I.N.A. e' 360 meno la nostra (`planner.md`) e quella di ASIAIR non e'
-  ancora verificata: serve un campo dall'API (C6c3).
+- **«Copia» centro e rotazione per N.I.N.A. o ASIAIR** (C6c3a). Tavola: «RA … · Dec … · rotazione
+  20°». App: «… · rotazione 20° da nord verso est» (Marco, 8/12/2026): N.I.N.A. dalla 3.0 misura
+  come AstroLog, il verso di ASIAIR non ha una fonte ZWO. La pillola del centro e' quella della
+  tavola, «00h 42m 43s · +41° 16′ 12″ · 20°».
 - **Rotazione 0-179°.** Tavola: 0-359. App: 0-179, il contratto (`planner.md`, «La rotazione»,
   Marco): girato di mezzo giro il campo copre lo stesso cielo. La maniglia salta dall'altra parte
   passando i 180°.
@@ -1231,7 +1232,7 @@ Archivio: C6c2.
   uno stato annunciato e' di `Avviso` (`tools/controlli_veste.py`); la pillola resta, segno e parole
   compresi.
 - **Testi nuovi** (la tavola non li ha): «Inquadratura in calcolo…» (detto dallo scheletro), «Campi in calcolo…», «Scrivi
-  la focale per vedere il campo.», «Centro: {RA Dec}» nella pillola del centro.
+  la focale per vedere il campo.».
 
 ## Planner -- Cielo profondo, carta `Pose` e Salva nell'Inquadratura (passo 44.3 C6c2, tavola v84, 8/12)
 

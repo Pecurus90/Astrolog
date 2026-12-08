@@ -1,5 +1,5 @@
 import type { PointerEvent as EventoPuntatore } from "react"
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import type { PlannerFrame, SetupFrame } from "./api/planner"
 import { t } from "./i18n"
@@ -64,8 +64,9 @@ export function PlannerInquadraSchema({
   etichetta,
   centro,
 }: {
-  /** "Centro: 21h 12m ...", the field's centre as sent. */
-  centro: string
+  /** The centre's pill: "21h 12m 03s, +59 deg 59' 10", 20 deg" and the text "Copia" writes; null on
+   *  the phone (tavola v84 348-357 has none). */
+  centro: { l: string; copia: string } | null
   /** The object's ellipse; empty without a size. */
   contorno: readonly Punto[]
   campo: SetupFrame
@@ -219,28 +220,67 @@ export function PlannerInquadraSchema({
       >
         {etichetta}
       </span>
-      <span
-        style={{
-          ...VETRO,
-          position: "absolute",
-          left: d.cx,
-          top: d.cy + fondo * d.k + 46,
-          transform: "translateX(-50%)",
-          display: "flex",
-          alignItems: "center",
-          height: 36,
-          padding: "0 14px",
-          borderRadius: 999,
-          color: "var(--bianco)",
-          fontSize: 13,
-          whiteSpace: "nowrap",
-          fontVariantNumeric: "tabular-nums",
-          pointerEvents: "none",
-        }}
-      >
-        {centro}
-      </span>
+      {centro && (
+        <span
+          style={{
+            ...VETRO,
+            position: "absolute",
+            left: d.cx,
+            top: d.cy + fondo * d.k + 46,
+            transform: "translateX(-50%)",
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            height: 36,
+            padding: "0 4px 0 14px",
+            borderRadius: 999,
+            color: "var(--bianco)",
+            fontSize: 13,
+            whiteSpace: "nowrap",
+            pointerEvents: "none",
+          }}
+        >
+          <span style={{ fontVariantNumeric: "tabular-nums" }}>{centro.l}</span>
+          <Copia testo={centro.copia} />
+        </span>
+      )}
     </>
+  )
+}
+
+// [T] Planner v84 1132: "Copiato" with its check for 2 s
+const COPIATO_MS = 2000
+
+/** "Copia" (tavola v84 151): the centre and the angle with its sense, to paste in N.I.N.A. or
+ *  ASIAIR. Without a clipboard (http page, as a NAS over Tailscale) no button: it would do nothing. */
+function Copia({ testo }: { testo: string }) {
+  const [fatto, setFatto] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  const appunti = typeof navigator === "undefined" ? undefined : navigator.clipboard
+  if (!appunti) return null
+  const copia = () => {
+    void appunti.writeText(testo).then(
+      () => {
+        setFatto(true)
+        window.clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => setFatto(false), COPIATO_MS)
+      },
+      () => setFatto(false),
+    )
+  }
+  return (
+    <button
+      type="button"
+      onClick={copia}
+      className="al-bottone al-bottone--cielo al-bottone--piccolo al-bottone--copia"
+      aria-label={t("planner.frame.copy.aria")}
+      title={t("planner.frame.copy.aria")}
+      // the pill lets the pointer through to the handle; the button alone takes it
+      style={{ pointerEvents: "auto" }}
+    >
+      {fatto ? t("planner.frame.copy.done") : t("planner.frame.copy")}
+    </button>
   )
 }
 
