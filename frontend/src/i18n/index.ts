@@ -65,10 +65,10 @@ export function t(chiave: Chiave, valori?: Record<string, string | number>): str
   )
 }
 
-// Articolo davanti a una percentuale che si legge con vocale (otto, undici, ottanta): 110 no.
-const ARTICOLO_ELISO = /\b(il|al|dal|del|nel|sul) (?=(?:8|11(?!\d))[\d.,]*%)/g
+// Articolo davanti a un numero che si legge con vocale (otto, undici, uno, ottanta): 110 e 1.000 no.
+const ARTICOLO_ELISO = /\b(il|al|dal|del|nel|sul) (?=8|11(?!\d)|1(?![\d.]))/g
 
-/** "al 83%" -> "all'83%": il numero arriva dopo, e la chiave non sa quale sara'. */
+/** "al 83%" -> "all'83%", "il 8 dicembre" -> "l'8 dicembre": la chiave non sa il numero. */
 function elisione(testo: string): string {
   if (lingua !== "it") return testo
   return testo.replace(ARTICOLO_ELISO, (_, articolo: string) => (articolo === "il" ? "l'" : `${articolo}l'`))

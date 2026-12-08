@@ -28,3 +28,22 @@ describe("l'articolo davanti a una percentuale", () => {
     expect(t("tonight.illuminated", { pct: 110 })).toBe("illuminata al 110%")
   })
 })
+
+describe("l'articolo davanti a una data", () => {
+  it.each([
+    ["8 dicembre 2026", "Progetto finito l'8 dicembre 2026"],
+    ["11 marzo 2026", "Progetto finito l'11 marzo 2026"],
+    ["1 giugno 2025", "Progetto finito l'1 giugno 2025"],
+    ["12 febbraio 2026", "Progetto finito il 12 febbraio 2026"],
+    ["18 aprile 2026", "Progetto finito il 18 aprile 2026"],
+  ])("con %s si scrive come si legge", (data, atteso) => {
+    expect(t("object.project.finished", { data })).toBe(atteso)
+  })
+
+  it("vale per ogni articolo: dal, al, del", () => {
+    expect(t("object.period", { da: "8 marzo", a: "11 aprile 2026", n: 3 })).toBe(
+      "dall'8 marzo all'11 aprile 2026 · 3 notti",
+    )
+    expect(t("selection.summary.night", { data: "1 ottobre" })).toBe("Notte dell'1 ottobre")
+  })
+})
