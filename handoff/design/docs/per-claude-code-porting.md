@@ -1,4 +1,4 @@
-# Per Claude Code · porting (v92, 8/12/2026)
+# Per Claude Code · porting (v93, 8/12/2026)
 
 Da Claude Design. Versione finale dopo il brief del 6/11 (v60–v73): sostituisce in `handoff/design/` la consegna v58.6. La tavola e' la specifica, aspetto e funzioni (regola del 27/10); controlla ogni pagina con la lista di /porta-tavola prima di portarla. Sostituisce `docs/archivio/per-claude-code-porting-v32.md` (resta valido per tutto cio' che qui non e' detto).
 
@@ -94,6 +94,26 @@ Il brief intero e' in `docs/archivio/brief-porting-v59.md`; ogni punto ha la sua
 **Restano disegnati, arrivano dopo**: esportazioni N.I.N.A. e SharpCap, ricerche online (JPL, MPC, VizieR, AAVSO, TNS), eventi dall'orbita vera, la mappa del transito, la carta Sole del Meteo, Diagnostica e «Ultimo tentativo» dei servizi.
 
 **Stato**: v60–v73 da approvare da Marco sulla tavola, parole comprese.
+
+## Da v92 a v93 (8/12/2026)
+
+| Voce della coda | Dove | Cosa portare |
+|---|---|---|
+| Niente SharpCap | Piano della notte, componenti/PlannerSolare2, componenti/PlannerEventi2, Sistema, componenti/nina-ricerca.js | Togliere ogni export e sequenza SharpCap. Linguetta Sistema solare: nessun export. Eventi di stanotte: righe informative (icona orologio), niente drag, niente «nel piano». |
+| Crea: gain/offset/binning | Planner (`goDi`, riga sotto i filtri) | Valori da Impostazioni › N.I.N.A. per camera e banda; modifica per progetto salvata sul progetto. |
+| Frame per le stelle | Planner (`stelle`) | Mono: «Stelle · R, G, B» n×3; colori: «Stelle · un filtro». Entra nell'export N.I.N.A. |
+| Impostazioni › N.I.N.A. | Impostazioni (`sezione=nina`), componenti/SezioneServizi (`S.nina`) | Postazioni (nome, ultima volta sentita, chiave mostrata una volta, «…a3f9», Nuova chiave, Spegni), dithering ogni N frame, camere × banda larga/stretta. |
+| Cielo senza carta | Planner Cielo senza carta (+ stati) | Quando WebGL non c'è: lista con il punto più alto della notte; Tweak `caso` con i sei casi a parole. |
+| Torre, blocchi del plugin | Torre di controllo (+ stati) | Numeri Fuoco e Fondo con grafici `af`/`ist`; `errore` per scheda; Attrezzatura in pillole; stati `stella persa`, `tutte fuori linea`, `giorno`. |
+
+Campi che la Torre si aspetta dal contratto (nomi da confermare con la chat del plugin):
+- istogramma ultima posa: 100 classi (conteggi), estremi in ADU, mediana ADU;
+- ultimo autofocus: punti (posizione, HFR), parametri della curva adattata, posizione scelta, R², ora;
+- ultimo errore: ora, testo, origine (plate solve, guida, sicurezza…);
+- lato del pilastro e ora del prossimo flip; rugiada: margine °C sul punto di rugiada, potenza della fascia %;
+- guida: evento «stella persa» (PHD2 StarLost) distinto da RMS alto.
+
+Stati della Torre: «tutte fuori linea» quando nessuna postazione invia da più di 3 × interval_s; «giorno» quando nessuna sequenza è in corso e il buio non è ancora cominciato (mostra l'ultima notte di ciascuna).
 
 ## Da v85 a v92 (7–8/12): plugin N.I.N.A., giri B e C della coda, rotazione, Torre di controllo
 

@@ -9,7 +9,8 @@ consegna nuova.
 `[data]` sulle tavole: una voce fatta **si cancella subito**; di una fatta a meta' resta solo
 cio' che manca, di nuovo `[da dare]`. Il testo lungo di un brief sta nel suo file accanto.
 
-Consegna controllata: 4cf0475d (v92, 8/12, zip di Marco dall'artefatto «Astrolog v2»), in `handoff/design/` al posto della v84.
+Consegna controllata: v93 (8/12, zip di Marco), in `handoff/design/` al posto della v92: fatte le
+quattro voci della coda (niente export per altri programmi, Crea e Impostazioni › N.I.N.A., Cielo senza carta, Torre).
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che
 chiude): la consegna nuova arriva come link a un artefatto o come zip in chat. Claude Code la
@@ -18,39 +19,8 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
-- [da dare] Niente SharpCap, da nessuna parte (Marco 7/12; `piano-della-notte.md`, ADR 0029), non <!-- software-ok -->
-  fatta nella v92: togliere ogni export e sequenza per SharpCap in `Piano della notte` (333, 636, <!-- software-ok -->
-  726: «Esporta per SharpCap», la riga «Un file di sequenza per SharpCap Pro…», i due avvisi, lo <!-- software-ok -->
-  stato «esportato»), `componenti/PlannerSolare2` (68, 145, 577-578), `componenti/PlannerEventi2`
-  (54, 114, 304-305) e `Sistema` (339, 346); la linguetta Sistema solare per ora non esporta. Gli
-  «Eventi di stanotte» sono solo informazione: non si trascinano sulla linea del tempo, niente
-  blocco ne' lucchetto.
-
-- [da dare] Planner › Crea (Marco 7/12; `planner.md`, «Crea»), non fatta nella v92: (a) ogni riga di
-  filtro porta, oltre a ore e posa, gain, offset e binning, partenza da Impostazioni › N.I.N.A.,
-  cambiabili qui; (b) la spunta «Frame per le stelle» apre una riga sotto i filtri con filtri,
-  posa, totale, gain, offset, binning propri: camera a colori un filtro (es. L-Pro, 30 s, 1 h), mono
-  R, G, B in parti uguali (1 h: 20 min per canale); (c) la sezione Impostazioni › N.I.N.A.:
-  «dithering ogni N frame» (i frame di fila prima di riscegliere il filtro), una tabella con una
-  riga per camera di Attrezzatura, colonne banda larga e banda stretta, ognuna gain, offset,
-  binning di partenza; le postazioni del plugin: nome, ultima volta sentita, chiave vista una volta
-  sola poi «…a3f9», «Nuova chiave», «Spegni». Filtro dell'autofocus e offset di fuoco restano in
-  N.I.N.A. Al telefono le righe non scorrono di lato.
-
-- [da dare] Planner, modo Cielo senza carta (7/12), non fatto nella v92 (lo «senza carta» della
-  v83 e' solo del Cielo profondo da un progetto): fino al passo 45 il modo Cielo ha ricerca,
-  Criteri, lista e scheda dell'oggetto su un fondo senza cielo, e le righe dicono il punto piu'
-  alto della notte al posto della pillola «alle {hh}». Disegnarlo, desktop e telefono. Anche:
-  «Confronta col campo di, tratteggiato» (Planner 198) e' mutila; `basso.testo` non lo mostra
-  nessun nodo; mancano le parole per lista in preparazione o vecchia, ricerca online senza rete,
-  setup senza campo (camera o focale mancanti), seeing senza previsione, oggetto non trovato.
-
-- [da dare] Torre di controllo, cio' che manca nella v92 (plugin 8/12, coi dati che N.I.N.A. 3.2 da'):
-  istogramma dell'ultima posa (100 classi) e mediana dell'ADU; la curva dell'ultimo autofocus
-  (punti posizione-HFR, il fit, la posizione scelta, R²); il blocco «Ultimo errore» (testo, da
-  N.I.N.A. o dal plugin); nell'Attrezzatura lato del pilastro e rugiada della stazione meteo; la
-  miniatura dell'ultima posa (512 px, stirata come N.I.N.A.); «stella persa» nella guida; gli stati
-  «tutte fuori linea» e «giorno» (nessuna notte in corso).
+Nessuna voce. (Resta nella v93 un «ripreso da SharpCap» in `componenti/nina-ricerca.js` 46: <!-- software-ok -->
+difetto della tavola, si corregge al porting del 44.6.)
 
 ## Date, da controllare alla consegna
 

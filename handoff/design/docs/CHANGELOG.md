@@ -1,5 +1,13 @@
 # AstroLog — cronologia
 
+## v93 — Le ultime quattro voci della coda — 8/12/2026
+
+- Niente SharpCap: si esporta solo per N.I.N.A.; Sistema solare per ora senza export; Eventi di stanotte solo informazione.
+- Planner › Crea: gain, offset, binning per filtro; «Frame per le stelle».
+- Impostazioni › N.I.N.A.: postazioni e chiavi, dithering, camere.
+- Nuove pagine: Planner Cielo senza carta e la sua tavola stati.
+- Torre: Fuoco (curva autofocus), Fondo (istogramma, mediana ADU), Ultimo errore, Attrezzatura (pilastro, rugiada), stella persa, stati «tutte fuori linea» e «giorno».
+
 ## v92 — Torre di controllo — 8/12/2026
 
 - v92.1: Altezza, Guida e HFR aprono un grafico nella scheda; la miniatura si apre grande.

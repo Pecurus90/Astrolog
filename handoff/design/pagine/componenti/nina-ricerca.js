@@ -17,9 +17,9 @@ window.ALninaR = (() => {
       det: [['Ingresso', '20:29'], ['Metà', '21:08'], ['Uscita', '21:47'], ['Profondità', '2,7%'], ['Base', '1 h prima dell’ingresso e dopo l’uscita'], ['Posa', '60 s stimati da AstroLog: prima della serie 2–5 pose di prova sulla stella, finché il picco arriva al 60% della saturazione']],
       ing: '20:29', usc: '21:47', mer: '21:58', avv: [{ t: 'Passa il meridiano alle 21:58, nella base:', s: 'il flip interrompe la serie per qualche minuto.' }],
       corso: ['adesso', 'serie dalle 19:29 · uscita alle 21:47'], fine: ['fatto', '268 × 42 s', 'posa fissata a 42 s (AstroLog 60 s) · flip alle 21:58, 4 min fermi nella base'] },
-    { id: 'ev', t: 'evento', n: 'Occultazione di (319) Leona', a: '22:53', b: '22:56', fissa: true, f: '', cosa: 'Lo riprende SharpCap: N.I.N.A. aspetta la fine', nota: 'Dal modo Eventi: video a 50 fotogrammi al secondo.',
-      det: [['Stella', 'TYC 1878-01123-1 (di prova)'], ['Durata attesa', '12 s'], ['Chi riprende', 'SharpCap, a video'], ['N.I.N.A.', 'aspetta fino alle 22:56, poi passa all’oggetto dopo']],
-      corso: ['dopo', 'lo riprende SharpCap · riparto alle 22:56'], fine: ['fatto', 'a video', 'ripreso da SharpCap; N.I.N.A. ha aspettato 3 min'] },
+    { id: 'ev', t: 'evento', n: 'Occultazione di (319) Leona', a: '22:53', b: '22:56', fissa: true, f: '', cosa: 'N.I.N.A. si ferma e aspetta la fine dell’evento', nota: 'Dal modo Eventi: video a 50 fotogrammi al secondo.',
+      det: [['Stella', 'TYC 1878-01123-1 (di prova)'], ['Durata attesa', '12 s'], ['N.I.N.A.', 'non riprende: si ferma'], ['N.I.N.A.', 'aspetta fino alle 22:56, poi passa all’oggetto dopo']],
+      corso: ['dopo', 'N.I.N.A. fermo per l’evento · riparto alle 22:56'], fine: ['fatto', 'a video', 'N.I.N.A. ha aspettato 3 min'] },
     { id: 'min', t: 'ecl', n: 'AR Lac', a: '23:10', b: '01:15', fissa: true, f: 'V', cosa: 'V · 45 s stimati, corretti sulla stella · serie senza interruzioni', nota: 'Minimo previsto alle 00:12; O-C recente +3 min.',
       det: [['Minimo', '00:12'], ['O-C', '+3 min'], ['Serie', 'minimo ± 1 h'], ['Posa', '45 s stimati, corretti sulla stella come per il transito']],
       mer: '00:05', avv: [{ t: 'Passa il meridiano alle 00:05, durante il minimo:', s: 'il flip taglia la serie.' }],
@@ -43,7 +43,7 @@ window.ALninaR = (() => {
     // In corso lo stato viene dall'ora (o.ora): fatto se finito, adesso se dentro la sua finestra, dopo se non e' cominciato
     const oraM = o.corso ? mm(o.ora || '21:20') : null;
     const stDi = x => o.fine ? x.fine[0] : o.corso ? (mm(x.b) <= oraM ? 'fatto' : mm(x.a) <= oraM ? 'adesso' : 'dopo') : '';
-    const subDi = (x, st) => o.fine ? x.fine[2] : !o.corso ? '' : x.id === 'neo' ? 'ricentrato 3 volte · ultimo alle 19:04' : x.id === 'tr' ? (st === 'fatto' ? '268 pose da 42 s' : 'serie dalle 19:29 · uscita alle 21:47') : x.id === 'ev' ? (st === 'fatto' ? 'ripreso da SharpCap' : 'lo riprende SharpCap · riparto alle 22:56') : x.id === 'min' ? (st === 'fatto' ? '158 pose da 45 s' : 'serie dalle 23:10 · minimo alle 00:12') : x.id === 'aavso' ? (st === 'adesso' ? 'tacca 7 di 30' : '30 tacche dalle 01:30') : '';
+    const subDi = (x, st) => o.fine ? x.fine[2] : !o.corso ? '' : x.id === 'neo' ? 'ricentrato 3 volte · ultimo alle 19:04' : x.id === 'tr' ? (st === 'fatto' ? '268 pose da 42 s' : 'serie dalle 19:29 · uscita alle 21:47') : x.id === 'ev' ? (st === 'fatto' ? 'ripreso da SharpCap' : 'N.I.N.A. fermo per l’evento · riparto alle 22:56') : x.id === 'min' ? (st === 'fatto' ? '158 pose da 45 s' : 'serie dalle 23:10 · minimo alle 00:12') : x.id === 'aavso' ? (st === 'adesso' ? 'tacca 7 di 30' : '30 tacche dalle 01:30') : '';
     const oggetti = O0.map((x, i) => { const T = TIPI[x.t], dentro = !tolti[x.id], st = stDi(x), S = ST[st] || null;
       return { ...x, det: x.det.map(([k, v]) => ({ k, v })), i, tl: T[0], c: T[1], ora: x.a + ' → ' + x.b, modo: x.fissa ? 'ora fissa' : 'flessibile', dur: ore(mm(x.b) - mm(x.a)), dentro,
         aperto: o.aperto === x.id, scelto: o.scelto === x.id, bordo: i ? '1px solid var(--linea)' : 'none', fl: x.f ? FIL[x.f][0] : '', fc: x.f ? FIL[x.f][1] : 'transparent',
@@ -93,8 +93,8 @@ window.ALninaR = (() => {
       grande: 'ricentrato 3 volte · ultimo alle 19:04', sub: 'posa 42 di 80 · si muove di 1,8′ al minuto: ricentra oltre 2′', pose: { pct: '52%', l: '42 di 80' },
       riquadro: 'ricentrato 3 volte · posa 42 di 80', avvio: 'Avviata alle 18:47', invii: '42 pose inviate ad AstroLog, nessuna in attesa' },
     '22:54': { tipo: 'evento', n: 'Occultazione di (319) Leona', tl: 'evento', c: 'var(--tipo-evento)', f: '', fc: 'transparent', ultima: '22:47 · TrES-3 b, ultima della serie',
-      grande: 'lo riprende SharpCap · riparto alle 22:56', sub: 'N.I.N.A. aspetta, poi passa ad AR Lac', attesa: { pct: frac('22:53', '22:56', '22:54'), a: '22:53', b: '22:56' },
-      riquadro: 'SharpCap · riparto alle 22:56', avvio: 'Avviata alle 18:47', invii: '348 pose inviate ad AstroLog, nessuna in attesa' },
+      grande: 'N.I.N.A. fermo per l’evento · riparto alle 22:56', sub: 'N.I.N.A. aspetta, poi passa ad AR Lac', attesa: { pct: frac('22:53', '22:56', '22:54'), a: '22:53', b: '22:56' },
+      riquadro: 'evento · riparto alle 22:56', avvio: 'Avviata alle 18:47', invii: '348 pose inviate ad AstroLog, nessuna in attesa' },
     '01:42': { tipo: 'campagna', n: 'RS Oph', tl: 'campagna', c: 'var(--tipo-aavso)', f: 'V', fc: 'var(--filtro-v)', ultima: '01:40 · V 30 s · picco 48%',
       grande: 'tacca 7 di 30', sub: '5 fatte · 1 persa (01:34, nuvola) · 23 mancano · ogni 2 min fino alle 02:30',
       tacche: Array.from({ length: 30 }, (_, k) => k < 6 ? (k === 2 ? 'persa' : 'fatta') : k === 6 ? 'adesso' : 'manca').map(st => ({ st, bg: st === 'fatta' ? 'var(--tipo-aavso)' : st === 'adesso' ? 'var(--accento)' : 'transparent', bd: st === 'persa' ? 'inset 0 0 0 1.5px var(--incerto-testo)' : st === 'manca' ? 'inset 0 0 0 1.5px var(--linea)' : 'none', x: st === 'persa' })),

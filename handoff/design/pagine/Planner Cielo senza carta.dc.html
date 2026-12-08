@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="caratteri.css" rel="stylesheet">
+<link href="astrolog.css" rel="stylesheet">
+<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}@keyframes alSpin{to{transform:rotate(360deg)}}@keyframes alSk{50%{opacity:.45}}</style>
+</helmet>
+<div data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" style="font-family:var(--carattere);color:var(--testo)">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" app="normale" formato="{{ L.f }}" pagina="Planner" etichetta="Planner" sito="Cima Ekar" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100vh">
+<div style="display:flex;flex-direction:column;gap:{{ L.gap }}">
+<div style="display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap"><sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><h1 style="margin:0;font-size:34px;font-weight:600">Planner</h1></sc-if><span role="radiogroup" aria-label="Modo del Planner" style="display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:var(--carta)"><sc-for list="{{ modi }}" as="m" hint-placeholder-count="4"><a href="#" role="radio" aria-checked="{{ m.sel }}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;background:{{ m.bg }};color:{{ m.fg }};font-weight:{{ m.fw }}">{{ m.l }}</a></sc-for></span></div>
+
+<section role="status" aria-label="Senza la carta del cielo" style="display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:{{ L.rad }};background:var(--carta)"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--tenue);margin-top:2px"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18M5 5l14 14"></path></svg><span style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0"><b style="font-size:16px;font-weight:600">La carta del cielo non si apre qui</b><span style="font-size:14px;color:var(--tenue);text-wrap:pretty">{{ banner }}</span></span><a href="#" class="al-bottone al-bottone--contorno al-bottone--piccolo" style="flex:none">Riprova</a></section>
+
+<div style="display:grid;grid-template-columns:{{ L.cols }};gap:{{ L.gap }};align-items:start">
+<section aria-label="Lista" style="display:flex;flex-direction:column;gap:12px;padding:{{ L.pad }};border-radius:{{ L.rad }};background:var(--carta);min-width:0">
+<label style="display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--carta-2)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input value="{{ cerca.v }}" placeholder="Cerca: M 31, NGC 7000, Velo…" aria-label="Cerca un oggetto" style="flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;outline:none"></label>
+<sc-if value="{{ cerca.msg }}" hint-placeholder-val="{{ false }}"><span role="status" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--carta-2);font-size:13px;line-height:1.4;text-wrap:pretty"><b aria-hidden="true" style="flex:none;color:var(--tenue)">{{ cerca.segno }}</b><span style="flex:1">{{ cerca.msg }}</span><sc-if value="{{ cerca.az }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--testo al-bottone--piccolo" style="flex:none">{{ cerca.az }}</a></sc-if></span></sc-if>
+<sc-if value="{{ vecchia }}" hint-placeholder-val="{{ false }}"><span role="status" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:16px;background:var(--incerto-fondo);color:var(--incerto-testo);font-size:13px"><b aria-hidden="true">!</b><span style="flex:1;min-width:200px">{{ vecchia }}</span><a href="#" class="al-bottone al-bottone--contorno al-bottone--piccolo">Ricalcola</a></span></sc-if>
+<sc-if value="{{ prep }}" hint-placeholder-val="{{ false }}"><div role="status" aria-label="Lista in preparazione" style="display:flex;flex-direction:column;gap:10px"><span style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--tenue)"><span aria-hidden="true" style="width:14px;height:14px;border-radius:50%;box-sizing:border-box;box-shadow:inset 0 0 0 2px var(--linea);border-top:2px solid var(--accento);animation:alSpin 1s linear infinite"></span>{{ prep }}</span><sc-for list="{{ sk }}" as="k" hint-placeholder-count="6"><span aria-hidden="true" style="height:44px;border-radius:14px;background:var(--carta-2);animation:alSk 1.4s ease-in-out infinite"></span></sc-for></div></sc-if>
+<sc-if value="{{ lista }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/CieloLista" lista="{{ lista }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,640px"></dc-import></sc-if>
+</section>
+
+<section aria-label="L'oggetto scelto" style="display:flex;flex-direction:column;gap:12px;padding:{{ L.pad }};border-radius:{{ L.rad }};background:var(--carta);min-width:0">
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--tenue)">Stanotte, da Cima Ekar</span><b style="font-size:24px;font-weight:600">{{ ogg.n }}</b><span style="font-size:14px;color:var(--tenue)">{{ ogg.sub }}</span></span>
+<span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:40px;font-weight:300;line-height:1">{{ ogg.alt }}</b><span style="font-size:14px">{{ ogg.altL }}</span></span>
+<dl style="margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;font-size:14px"><sc-for list="{{ ogg.righe }}" as="r" hint-placeholder-count="5"><dt style="color:var(--tenue)">{{ r.k }}</dt><dd style="margin:0;color:{{ r.c }};text-wrap:pretty">{{ r.v }}<sc-if value="{{ r.link }}" hint-placeholder-val="{{ false }}"> <a href="{{ r.link.h }}" style="font-weight:600;color:var(--accento)">{{ r.link.t }} ↗</a></sc-if></dd></sc-for></dl>
+<a href="Planner.dc.html?stato=senza%20carta" class="al-bottone al-bottone--pieno" style="align-self:flex-start">Pianifica</a>
+<span style="font-size:12px;color:var(--tenue);text-wrap:pretty">Pianifica apre il piano con lo schema alla scala vera al posto dell’immagine, come nel Cielo profondo senza carta.</span>
+</section>
+</div>
+</div>
+</dc-import></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;caso&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;normale&quot;, &quot;lista in preparazione&quot;, &quot;lista vecchia&quot;, &quot;ricerca online senza rete&quot;, &quot;oggetto non trovato&quot;, &quot;setup senza campo&quot;, &quot;seeing senza previsione&quot;], &quot;default&quot;: &quot;normale&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;automatico&quot;, &quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;automatico&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;'scuro' | 'chiaro'&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
+// v93 · Planner, modo Cielo senza la carta del cielo (coda 7/12): niente cupola. La lista resta e ogni riga dice il punto piu' alto di stanotte; a destra l'oggetto scelto.
+// Le parole dei casi: lista in preparazione, lista vecchia, ricerca online senza rete, oggetto non trovato, setup senza campo, seeing senza previsione. Dati simulati, notte dell'8 dicembre 2026.
+class Component extends DCLogic {
+  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null };
+  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
+  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  renderVals() {
+    if (!this.alPronto()) return { pronto: false };
+    const p = this.props, caso = p.caso || 'normale', modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
+    const fmt = AL.formatoScelto(p.formato), tel = AL.telefono(fmt, this.state.w);
+    const L = tel ? { f: 'telefono', desk: false, gap: '12px', pad: '18px', rad: '24px', cols: 'minmax(0,1fr)' } : { f: 'desktop', desk: true, gap: '16px', pad: '22px', rad: '28px', cols: 'minmax(0,1.25fr) minmax(0,1fr)' };
+    const modi = ['Cielo', 'Cielo profondo', 'Sistema solare', 'Eventi'].map((l, i) => ({ l, sel: i ? 'false' : 'true', bg: i ? 'transparent' : 'var(--scelta)', fg: i ? 'var(--testo)' : 'var(--scelta-testo)', fw: i ? 400 : 600 }));
+    const P = (cls, segno, l) => ({ cls: 'al-pillola al-pillola--' + cls + ' al-pillola--piccola', segno, l });
+    const R = [['NGC 7000', 'North America Nebula', '84°', 'alle 18:20', 'sopra 30° fino alle 01:10', 'buona', 'nebulosa · Cygnus · 120′ × 100′'], ['IC 1396', 'Elephant’s Trunk', '81°', 'alle 19:40', 'sopra 30° fino alle 03:05', 'buona', 'nebulosa · Cepheus · 170′'],
+      ['M 31', 'Andromeda Galaxy', '86°', 'alle 20:55', 'sopra 30° fino alle 04:30', 'buona', 'galassia · Andromeda · 190′ × 60′'], ['NGC 1499', 'California Nebula', '81°', 'alle 23:40', 'sopra 30° dalle 18:30', 'buona', 'nebulosa · Perseus · 145′ × 40′'],
+      ['M 33', 'Triangulum Galaxy', '75°', 'alle 21:50', 'sopra 30° fino alle 03:20', 'buona', 'galassia · Triangulum · 70′ × 40′'], ['M 42', 'Orion Nebula', '39°', 'alle 01:00', 'sopra 30° dalle 22:40', 'incerta', 'nebulosa · Orion · 85′ × 60′'],
+      ['M 81', 'Bode’s Galaxy', '86°', 'alle 04:55', 'sopra 30° dalle 19:45', 'buona', 'galassia · Ursa Major · 27′ × 14′'], ['Sh2-155', 'Cave Nebula', '76°', 'alle 18:35', 'sopra 30° fino alle 02:30', 'buona', 'nebulosa · Cepheus · 50′']];
+    const righe = R.map(([id, nome, a, ora, sotto, g, info], i) => ({ n: String(i + 1), id, nome, v: a + ' ' + ora, vSub: 'il punto più alto · ' + sotto, info, pill: g === 'buona' ? P('buona', '✓', 'alto') : P('incerta', '!', 'basso'), op: 1, cur: i ? undefined : 'true', bg: i ? 'transparent' : 'var(--carta-2)', vai: () => {} }));
+    const prep = caso === 'lista in preparazione' ? 'Preparo la lista di stanotte: altezze e ore per 13 889 oggetti, da Cima Ekar…' : '';
+    const vuota = caso === 'oggetto non trovato';
+    const lista = prep ? null : { titolo: 'Migliori di stanotte', sub: 'Ordinati per ore sopra 30° col buio. Accanto al nome, il punto più alto della notte e quando.', num: vuota ? '0' : '148', numL: 'oggetti', righe: vuota ? [] : righe,
+      vuoto: vuota ? 'Nessun oggetto con questo nome. Prova con la sigla (M 31, NGC 7000) o col nome comune.' : '', piu: vuota ? null : { l: 'Mostra altri 140', on: () => {} }, nota: 'Senza la carta i numeri sulla cupola non ci sono: la lista è la stessa, coi criteri di Migliori di stanotte.' };
+    const cerca = caso === 'ricerca online senza rete' ? { v: 'Sh2-129', segno: '?', msg: '«Sh2-129» non è nel catalogo dell’app, e senza rete non si cerca online (Sesame, CDS). Riprova quando torna la rete.', az: 'Riprova' }
+      : caso === 'oggetto non trovato' ? { v: 'Andromedra', segno: '?', msg: 'Nessun oggetto «Andromedra», né nel catalogo dell’app né online (Sesame, CDS). Forse cercavi Andromeda Galaxy (M 31)?', az: 'Cerca M 31' } : { v: '', msg: '' };
+    const vecchia = caso === 'lista vecchia' ? 'Lista calcolata alle 18:10 per Cima Ekar: da allora hai cambiato setup. Le ore restano giuste, il campo no.' : '';
+    const senzaCampo = caso === 'setup senza campo', senzaSee = caso === 'seeing senza previsione';
+    const ogg = { n: 'NGC 7000', sub: 'North America Nebula · nebulosa · Cygnus', alt: '84°', altL: 'il punto più alto, alle 18:20',
+      righe: [{ k: 'Sopra 30°', v: 'dal buio (17:52) alle 01:10 · 7 h 18', c: 'var(--testo)' }, { k: 'Luna', v: 'al 38%, sorge alle 23:10: a 96° dall’oggetto', c: 'var(--testo)' },
+        senzaCampo ? { k: 'Campo', v: 'Il setup «Notte in quota» non ha campo: manca il sensore della camera. Le righe non dicono se l’oggetto entra.', c: 'var(--incerto-testo)', link: { t: 'Completa in Attrezzatura', h: 'Attrezzatura.dc.html' } } : { k: 'Campo', v: 'entra nel FRA400 · 3,36° × 2,25°', c: 'var(--testo)' },
+        senzaSee ? { k: 'Seeing', v: 'senza previsione per stanotte: il campionamento si giudica col seeing tipico di Cima Ekar, 2,1″.', c: 'var(--incerto-testo)' } : { k: 'Seeing', v: '1,9″ previsto · campionamento ottimo', c: 'var(--testo)' },
+        { k: 'Ripreso', v: '11 h 45 in 4 notti · progetto in corso', c: 'var(--testo)' }] };
+    const banner = 'Questo dispositivo non disegna la grafica 3D (WebGL). Il Planner resta in lista: per ogni oggetto il punto più alto di stanotte e quando; il resto del Cielo funziona uguale.';
+    return { pronto: true, t, L, modo, accento: p.accento, modi, banner, cerca, vecchia, prep, sk: Array.from({ length: 6 }, (_, i) => ({ i })), lista, ogg };
+  }
+}
+</script>
+</body>
+</html>

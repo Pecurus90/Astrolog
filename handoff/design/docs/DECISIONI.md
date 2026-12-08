@@ -13,6 +13,15 @@ Le decisioni del vecchio sistema (fino alla v38) stanno in
 4. Carta «È stagione» nella Dashboard (progetti salvati, per priorita').
 5. Poi si cancellano le tavole di prova: `Planner proposte`, `Telefono comandi`, `Telaio vivo` (restano `Planner telefono` e `Planner desktop` come riferimento finche' il porting non e' fatto).
 
+## v93 — Le ultime quattro voci della coda (8/12/2026, Marco e la chat del plugin; da approvare)
+
+- **Niente SharpCap.** Piano della notte, PlannerSolare2, PlannerEventi2, Sistema, Ricerca: nessuna sequenza ne' esportazione per SharpCap. Si esporta solo per N.I.N.A.; la linguetta del Sistema solare per ora non esporta («il piano resta a video»). Gli «Eventi di stanotte» sono solo informazione: un orologio al posto del lucchetto, non si trascinano, non entrano nel piano. Nella Ricerca l'evento resta come attesa: N.I.N.A. si ferma e riparte.
+- **Planner › Crea.** Ogni riga di filtro porta gain, offset e binning, presi da Impostazioni › N.I.N.A. per camera e banda (larga/stretta) e cambiabili per il progetto («cambiati per questo progetto»). Interruttore «Frame per le stelle» con riga sua: camera a colori un filtro; mono R, G, B in parti uguali.
+- **Impostazioni › N.I.N.A.** (sezione nuova, prima di Servizi): postazioni (nome, ultima volta sentita, chiave mostrata una volta sola con Copia e poi «…a3f9», «Nuova chiave», «Spegni» con conferma); dithering ogni N frame; tabella una riga per camera con banda larga e stretta, ciascuna gain/offset/binning.
+- **Planner, modo Cielo senza carta** (desktop e telefono, pagina e tavola stati): la riga dice il punto più alto della notte («84° alle 18:20»); parole per lista in preparazione, lista vecchia, ricerca online senza rete, setup senza campo, seeing senza previsione, oggetto non trovato. Corretta la frase «Confronta: il campo di un altro setup, tratteggiato»; tolto `basso`, che nessun nodo mostrava.
+- **Torre di controllo, dal plugin.** Numeri: Altezza, HFR, Stelle, Guida, Fuoco (posizione dell'ultimo autofocus, ora, R²), Fondo (mediana ADU). Fuoco apre la curva dell'ultimo autofocus (punti, curva adattata, posizione scelta, R²); Fondo apre l'istogramma dell'ultima posa (100 classi, mediana). Riga «Ultimo errore» in ogni scheda («nessuno stanotte» se vuota). Blocco «Attrezzatura»: camera, lato del pilastro col prossimo flip, rugiada (margine e fascia), disco, tetto, montatura, sicurezza. «Guida persa» diventa «stella persa». Stati nuovi: «tutte fuori linea» (fascia in alto, schede spente, ipotesi rete di casa) e «giorno» (nessuna notte in corso: com'è finita l'ultima, quando comincia il buio).
+- Da confermare: R² sotto 0,9 = curva poco credibile; rugiada in giallo sotto 2,5 °C di margine, rosso sotto 1 °C; «tutte fuori linea» quando nessuna risponde da più di tre invii.
+
 ## v92 — Torre di controllo, con dati simulati (8/12/2026, Marco; da approvare)
 
 - **Cosa è**: una pagina di AstroLog con una scheda dal vivo per ogni postazione (un PC con N.I.N.A. e il plugin), una accanto all'altra sul desktop, una sotto l'altra sul telefono con i salti alle postazioni in alto. Solo lettura: AstroLog non comanda i telescopi. Si apre dal menu «Altro».
