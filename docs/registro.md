@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 520; senza fonte: 0.
-Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T tecnico: 151.
+Valori: 521; senza fonte: 0.
+Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T tecnico: 152.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -72,6 +72,7 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 |---|---|---|
 | FilterRowIn.filter | `max_length=200,` | T |
 | FilterRowIn.binning | `Field(None, ge=1, le=4)` | T |
+| FilterRowIn.frames | `le=10000,` | T |
 | CreateIn.filters | `max_length=64,` | T |
 | CreateIn.star_filters | `Field(None, max_length=64)` | T |
 
@@ -296,7 +297,7 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 | KEYS | `"planner_sho_ha": Key(int, 4, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"planner_sho_oiii": Key(int, 3, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"planner_sho_sii": Key(int, 3, _YOURS),` | P docs/domini/planner.md |
-| KEYS | `"planner_stars_min": Key(int, 60, _YOURS),` | P docs/domini/planner.md |
+| KEYS | `"planner_stars_frames": Key(int, 20, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"planner_stars_s": Key(int, 30, _YOURS),` | P docs/domini/planner.md |
 | KEYS | `"moon_broad_deg": Key(int, 120, "ACP e Telescopius"),` | U ACP, Telescopius; C Target Scheduler GetMoonAvoidanceLorentzianSeparation |
 | KEYS | `"moon_broad_days": Key(int, 10, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
@@ -315,7 +316,7 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 | RANGES | `"planner_broad_s": (1, 1800),` | T |
 | RANGES | `"planner_narrow_s": (1, 1800),` | T |
 | RANGES | `(1, 20),` | T |
-| RANGES | `"planner_stars_min": (1, 600),` | T |
+| RANGES | `"planner_stars_frames": (1, 1000),` | T |
 | RANGES | `"planner_stars_s": (1, 1800),` | T |
 | RANGES | `"moon_broad_deg": (0, 180),` | T |
 | RANGES | `"moon_broad_days": (1, 15),` | T |
@@ -323,6 +324,7 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 | RANGES | `"moon_oiii_days": (1, 15),` | T |
 | RANGES | `"moon_narrow_deg": (0, 180),` | T |
 | RANGES | `"moon_narrow_days": (1, 15),` | T |
+| RANGES | `"nina_dither_every": (1, 100),` | T |
 | STEPS | `{"planner_new_min": 30}` | D tavola v84 Planner:922 |
 
 ### ephemeris/__init__.py

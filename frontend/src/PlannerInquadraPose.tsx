@@ -6,6 +6,7 @@ import { nomeDellaBanda, BANDE } from "./bande"
 import { pallinoDi } from "./MisureDati"
 import { nomeDelMese, numero, oreEMinuti, t } from "./i18n"
 import { Scelta } from "./PlannerInquadraSetup"
+import { Posa, RigaNina, Stelle } from "./PlannerInquadraStelle"
 
 export type RigaChiesta = components["schemas"]["FilterRowIn"]
 export type Schema = components["schemas"]["Scheme"]
@@ -85,6 +86,7 @@ export function CartaDellePose({
   onSchema,
   onRighe,
   onPriorita,
+  onStelle,
   foglio = false,
 }: {
   /** Inside the phone's sheet (tavola v84 419-428): no card, 44 px targets. */
@@ -97,6 +99,7 @@ export function CartaDellePose({
   onSchema: (s: Schema) => void
   onRighe: (r: RigaChiesta[]) => void
   onPriorita: (p: Priorita) => void
+  onStelle: (on: boolean, righe: RigaChiesta[] | null) => void
 }) {
   const [aggiungi, setAggiungi] = useState(false)
   const p = proposta
@@ -308,6 +311,7 @@ export function CartaDellePose({
                 +
               </button>
             </span>
+            <RigaNina r={r} riga={riga} nome={nome} foglio={foglio} onRiga={(x) => cambia(i, x)} />
             {conFatte && r.done_pct !== null && (
               <span
                 aria-hidden="true"
@@ -333,6 +337,13 @@ export function CartaDellePose({
           </div>
         )
       })}
+      <Stelle
+        p={p}
+        nomi={p.star_filters.map((r) => nomeDi(r, prova))}
+        righe={p.star_filters.map((r) => richiestaDi(r, prova))}
+        foglio={foglio}
+        onStelle={onStelle}
+      />
       <span style={{ ...TENUE, textWrap: "pretty", padding: "2px 0 8px" }}>{partenza}</span>
       <div style={{ ...LINEA, display: "flex", flexDirection: "column", gap: 8, padding: "8px 0" }}>
         <button
@@ -352,6 +363,7 @@ export function CartaDellePose({
                 type="button"
                 className="al-bottone al-bottone--scelta al-bottone--tenue"
                 onClick={() => {
+                  // no gain, offset, binning: Crea starts the row from Impostazioni > N.I.N.A.
                   onRighe([...righe, { filter: f.name, goal_s: AGGIUNTO_S, exposure_s: null }])
                   setAggiungi(false)
                 }}
@@ -415,53 +427,5 @@ export function CartaDellePose({
         />
       </span>
     </section>
-  )
-}
-
-/** The exposure in seconds: written freely, sent when it is a number above 0. */
-function Posa({
-  valore,
-  aria,
-  onPosa,
-  foglio,
-}: {
-  valore: number
-  aria: string
-  onPosa: (s: number) => void
-  foglio: boolean
-}) {
-  const [scritto, setScritto] = useState<string | null>(null)
-  const manda = () => {
-    const n = Number((scritto ?? "").replace(",", "."))
-    if (scritto !== null && n > 0 && n !== valore) onPosa(n)
-    setScritto(null)
-  }
-  return (
-    <label
-      style={{ display: "flex", alignItems: "center", gap: 4, ...TENUE }}
-      title={t("planner.crea.exposure.title")}
-    >
-      <input
-        className="al-campo"
-        type="text"
-        inputMode="numeric"
-        value={scritto ?? numero(valore)}
-        onChange={(e) => setScritto(e.target.value.replace(/[^0-9,.]/g, ""))}
-        onBlur={manda}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") manda()
-        }}
-        aria-label={aria}
-        style={{
-          width: foglio ? 56 : 52,
-          minHeight: foglio ? 44 : 36,
-          padding: "0 8px",
-          boxSizing: "border-box",
-          fontSize: foglio ? 16 : 14,
-          textAlign: "right",
-        }}
-      />
-      {t("planner.crea.s")}
-    </label>
   )
 }

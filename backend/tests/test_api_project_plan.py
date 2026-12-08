@@ -116,6 +116,8 @@ def test_camera_start_values_per_band(banco):
         (camera, "ASI2600MM", {"gain": None, "offset": None, "binning": None},
          {"gain": None, "offset": None, "binning": None}),
     ]  # fmt: skip
+    # tavola v93 SezioneServizi:51: a colori una riga sola; tipo ignoto: le due bande
+    assert rows[0]["colour"] is False
     put = {"camera_id": camera, "band": "narrow", "gain": 200, "offset": 50, "binning": 1}
     assert client.put(url, json=put).status_code == 200
     row = client.get(url).json()["cameras"][0]

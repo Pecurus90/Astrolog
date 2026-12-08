@@ -322,7 +322,9 @@ def _create_setup(
     found = settings_nina.starts(conn)
     nina: dict[str, pc.Start] = {}
     for band in ("broad", "narrow"):
-        if (n := found.get((rig.camera or "", band))) is not None:
+        # a colour camera has one row, broad (tavola v93 SezioneServizi:51)
+        written = "broad" if rig.mono is False else band
+        if (n := found.get((rig.camera or "", written))) is not None:
             nina[band] = (n["gain"], n["offset"], n["binning"])
     setup = pc.Setup(
         rig.filters, pc.owned(conn), rig.mono, starts=nina,
@@ -342,7 +344,13 @@ def _panels(body: CreateIn, held: int) -> int:
 
 def _ask(body: CreateIn, panels: int) -> pc.Ask:
     def rows(found: list[FilterRowIn] | None) -> list[pc.RowAsk] | None:
-        return None if found is None else [pc.RowAsk(**r.model_dump()) for r in found]
+        # none of gain, offset, binning sent: a row just added, from Impostazioni
+        nina = {"gain", "offset", "binning"}
+        if found is None:
+            return None
+        return [
+            pc.RowAsk(**r.model_dump(), nina_sent=bool(nina & r.model_fields_set)) for r in found
+        ]
 
     return pc.Ask(body.scheme, rows(body.filters), body.stars, rows(body.star_filters), panels)
 
@@ -354,7 +362,15 @@ def _create_row(r: pc.Row, panels: int) -> CreateRow:
         "done_pct": project_read.done_pct(r.done_s, goal),
         "reached": goal is not None and r.done_s >= goal,
         "left_s": None if goal is None else max(0.0, goal - r.done_s),
+        **dict(zip(("start_gain", "start_offset", "start_binning"), r.start, strict=True)),
     })  # fmt: skip
+
+
+def _star_frames(rows: list[pc.Row]) -> int | None:
+    """The page moves the star rows together: the first one's frames per panel."""
+    if not rows or rows[0].goal_s is None:
+        return None
+    return round(rows[0].goal_s / rows[0].exposure_s)
 
 
 @router.post("/planner/object/{key}/create", response_model=PlannerCreate)
@@ -397,6 +413,8 @@ def planner_object_create(
         schemes=[SchemeOut(scheme=s, offered=o) for s, o in p.schemes], scheme=p.scheme,
         filters=[_create_row(r, panels) for r in p.rows], stars=p.stars,
         star_filters=[_create_row(r, panels) for r in p.star_rows],
+        star_frames=_star_frames(p.star_rows),
+        stars_s=sum(r.goal_s or 0 for r in p.star_rows) * panels,
         addable=[CreateFilter(**asdict(f)) for f in p.addable],
         others=[CreateFilter(**asdict(f)) for f in p.others], panels=panels,
         total_s=p.total_s, done_s=p.done_s, left_s=p.left_s, nights=p.nights,

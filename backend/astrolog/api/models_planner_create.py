@@ -21,9 +21,20 @@ class FilterRowIn(BaseModel):
     )
     goal_s: float | None = Field(None, gt=0, description="Per panel; null: to write.")
     exposure_s: float | None = Field(None, gt=0, description="Null: the start of Impostazioni.")
-    gain: int | None = Field(None, ge=0, description="Null: as in N.I.N.A.")
+    gain: int | None = Field(
+        None,
+        ge=0,
+        description="Null: as in N.I.N.A.; gain, offset and binning all left out: "
+        "Impostazioni > N.I.N.A. (a row just added).",
+    )
     offset: int | None = Field(None, ge=0)
     binning: int | None = Field(None, ge=1, le=4)  # [T] a guard, as the schema
+    frames: int | None = Field(
+        None,
+        ge=1,
+        le=10000,  # [T] a guard
+        description="Stars (tavola v93 Planner:965): the goal is frames x exposure.",
+    )
 
 
 class CreateIn(BaseModel):
@@ -88,6 +99,12 @@ class CreateRow(BaseModel):
         description="Goal of every panel less done, never under 0: 'mancano'; null without a goal."
     )
     added_by_hand: bool = Field(description="Outside the scheme: 'aggiunto a mano'.")
+    start_gain: int | None = Field(
+        description="Impostazioni > N.I.N.A. for this camera and band: a row that differs reads "
+        "'cambiati per questo progetto' (tavola v93 Planner:961)."
+    )
+    start_offset: int | None
+    start_binning: int | None
 
 
 class CreateStart(BaseModel):
@@ -104,6 +121,10 @@ class PlannerCreate(BaseModel):
     filters: list[CreateRow]
     stars: bool
     star_filters: list[CreateRow]
+    star_frames: int | None = Field(
+        description="Frames of each star filter, per panel: '20 frame ciascuno'; null: no stars."
+    )
+    stars_s: float = Field(description="The star rows' hours, every panel.")
     addable: list[CreateFilter] = Field(description="The setup's filters not in the rows.")
     others: list[CreateFilter] = Field(description="'Tutti i filtri': Gear's others.")
     panels: int

@@ -62,6 +62,7 @@ const PLANNER = {
   moon_oiii_days: 10,
   moon_narrow_deg: 60,
   moon_narrow_days: 7,
+  nina_dither_every: 1,
 }
 
 export function impostazioni(fatto: boolean, manca?: readonly string[]) {
@@ -102,6 +103,7 @@ export function impostazioni(fatto: boolean, manca?: readonly string[]) {
       moon_oiii_days: { min: 1, max: 15 },
       moon_narrow_deg: { min: 0, max: 180 },
       moon_narrow_days: { min: 1, max: 15 },
+      nina_dither_every: { min: 1, max: 100 },
     },
     choices: {
       moon_above_deg: [-5, 0, 5, 10],

@@ -39,6 +39,9 @@ function riga(r: Partial<Riga> = {}): Riga {
     reached: false,
     left_s: 7200,
     added_by_hand: false,
+    start_gain: null,
+    start_offset: null,
+    start_binning: null,
     ...r,
   }
 }
@@ -54,6 +57,8 @@ function proposta(p: Partial<PlannerCreate> = {}): PlannerCreate {
     filters: [riga()],
     stars: false,
     star_filters: [],
+    star_frames: null,
+    stars_s: 0,
     addable: [{ name: "SII", passband: "SII" }],
     others: [],
     panels: 1,
@@ -78,6 +83,7 @@ function pose(p: PlannerCreate) {
   const onRighe = vi.fn()
   const onSchema = vi.fn()
   const onPriorita = vi.fn()
+  const onStelle = vi.fn()
   render(
     <CartaDellePose
       proposta={p}
@@ -88,9 +94,16 @@ function pose(p: PlannerCreate) {
       onSchema={onSchema}
       onRighe={onRighe}
       onPriorita={onPriorita}
+      onStelle={onStelle}
     />,
   )
-  return { carta: screen.getByRole("region", { name: "Pose" }), onRighe, onSchema, onPriorita }
+  return {
+    carta: screen.getByRole("region", { name: "Pose" }),
+    onRighe,
+    onSchema,
+    onPriorita,
+    onStelle,
+  }
 }
 
 describe("Pose", () => {
@@ -219,6 +232,89 @@ describe("Pose", () => {
     expect(onRighe).not.toHaveBeenCalled()
     fireEvent.blur(posa)
     expect(onRighe).toHaveBeenCalledWith([expect.objectContaining({ exposure_s: 600 })])
+  })
+
+  it("gain, offset e binning partono da Impostazioni e cambiano per il progetto (v93)", () => {
+    const partenza = { start_gain: 100, start_offset: 50, start_binning: 1 }
+    const { carta, onRighe } = pose(
+      proposta({ filters: [riga({ gain: 100, offset: 50, binning: 1, ...partenza })] }),
+    )
+    expect(carta.textContent).toContain("da Impostazioni \u{203a} N.I.N.A.")
+    const gain = screen.getByLabelText("Gain di Ha")
+    fireEvent.change(gain, { target: { value: "139a" } })
+    fireEvent.blur(gain)
+    expect(onRighe).toHaveBeenLastCalledWith([expect.objectContaining({ gain: 139, offset: 50 })])
+    fireEvent.change(screen.getByLabelText("Binning di Ha"), { target: { value: "2" } })
+    expect(onRighe).toHaveBeenLastCalledWith([expect.objectContaining({ binning: 2 })])
+    fireEvent.change(screen.getByLabelText("Offset di Ha"), { target: { value: "" } })
+    fireEvent.blur(screen.getByLabelText("Offset di Ha"))
+    expect(onRighe).toHaveBeenLastCalledWith([expect.objectContaining({ offset: null })])
+  })
+
+  it("un binning scritto torna al trattino, il profilo di N.I.N.A.", () => {
+    const { onRighe } = pose(proposta({ filters: [riga({ binning: 2 })] }))
+    fireEvent.change(screen.getByLabelText("Binning di Ha"), { target: { value: "" } })
+    expect(onRighe).toHaveBeenLastCalledWith([expect.objectContaining({ binning: null })])
+  })
+
+  it("una riga diversa dalla partenza dice «cambiati per questo progetto»", () => {
+    const { carta } = pose(proposta({ filters: [riga({ gain: 139, start_gain: 100 })] }))
+    expect(carta.textContent).toContain("cambiati per questo progetto")
+    expect(carta.textContent).not.toContain("da Impostazioni {203a} N.I.N.A.")
+  })
+
+  it("Frame per le stelle: l'interruttore chiede a Crea, la riga va a passi di cinque", () => {
+    const { onStelle } = pose(proposta())
+    const interruttore = screen.getByRole("switch", { name: /Frame per le stelle/ })
+    expect(interruttore.getAttribute("aria-checked")).toBe("false")
+    fireEvent.click(interruttore)
+    expect(onStelle).toHaveBeenCalledWith(true, null)
+  })
+
+  it("stelle mono: R, G e B in parti uguali, gain della banda larga in sola lettura", () => {
+    const stella = (n: string) =>
+      riga({ filter_name: n, filter_key: n.toLowerCase(), passband: n, band: "broad",
+             goal_s: 600, exposure_s: 30, gain: 100, offset: 50, binning: 1 }) // prettier-ignore
+    const { carta, onStelle } = pose(
+      proposta({
+        stars: true,
+        star_filters: ["R", "G", "B"].map(stella),
+        star_frames: 20,
+        stars_s: 1800,
+      }),
+    )
+    expect(carta.textContent).toContain("Stelle \u{00b7} R, G, B")
+    expect(carta.textContent).toContain("R, G e B in parti uguali: 20 frame ciascuno, 30 min")
+    expect(carta.textContent).toContain("20 \u{00d7} 3")
+    expect(carta.textContent).toContain(
+      "gain 100 \u{00b7} offset 50 \u{00b7} binning 1 \u{00d7} 1 \u{00b7} banda larga",
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Cinque frame in pi\u{00f9}" }))
+    expect(onStelle).toHaveBeenLastCalledWith(
+      true,
+      ["R", "G", "B"].map((f) => expect.objectContaining({ filter: f, frames: 25, goal_s: null })),
+    )
+    const posa = screen.getByLabelText("Posa dei frame per le stelle, in secondi")
+    fireEvent.change(posa, { target: { value: "60" } })
+    fireEvent.blur(posa)
+    expect(onStelle).toHaveBeenLastCalledWith(
+      true,
+      ["R", "G", "B"].map(() => expect.objectContaining({ frames: 20, exposure_s: 60 })),
+    )
+  })
+
+  it("stelle con un filtro: meno si ferma a cinque frame", () => {
+    const una = riga({ filter_name: "L-Pro", filter_key: "l-pro", passband: "UV_IR_CUT",
+                       band: "broad", goal_s: 150, exposure_s: 30 }) // prettier-ignore
+    const { carta, onStelle } = pose(
+      proposta({ stars: true, star_filters: [una], star_frames: 5, stars_s: 150 }),
+    )
+    expect(carta.textContent).toContain("Stelle \u{00b7} un filtro")
+    expect(carta.textContent).toContain("5 frame, ")
+    const meno = screen.getByRole("button", { name: "Cinque frame in meno" })
+    expect(meno.getAttribute("aria-disabled")).toBe("true")
+    fireEvent.click(meno)
+    expect(onStelle).not.toHaveBeenCalled()
   })
 })
 

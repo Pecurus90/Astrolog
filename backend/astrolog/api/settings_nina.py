@@ -12,7 +12,10 @@ from .deps import get_db
 
 router = APIRouter(prefix="/api/v1", tags=["settings"])
 
-_CAMERAS = "SELECT id, name FROM instruments WHERE kind = 'camera' ORDER BY name, id"
+_CAMERAS = (
+    "SELECT id, name, camera_type = 'color' FROM instruments WHERE kind = 'camera'"
+    " ORDER BY name, id"
+)
 _STARTS = 'SELECT camera, band, gain, "offset", binning FROM nina_camera_start'
 _WRITE = (
     'INSERT INTO nina_camera_start (camera, band, gain, "offset", binning) VALUES (?, ?, ?, ?, ?)'
@@ -31,6 +34,10 @@ class Start(BaseModel):
 class CameraStart(BaseModel):
     camera_id: int
     camera_name: str
+    colour: bool = Field(
+        description="One row, broad: Crea starts every band from it (tavola v93 SezioneServizi:51)."
+        " Type unknown: false, both bands."
+    )
     broad: Start
     narrow: Start
 
@@ -57,10 +64,11 @@ def _list(conn: sqlite3.Connection) -> CameraStarts:
             CameraStart(
                 camera_id=cid,
                 camera_name=name,
+                colour=bool(colour),
                 broad=Start(**found.get((name, "broad"), empty)),
                 narrow=Start(**found.get((name, "narrow"), empty)),
             )
-            for cid, name in conn.execute(_CAMERAS)
+            for cid, name, colour in conn.execute(_CAMERAS)
         ]
     )
 

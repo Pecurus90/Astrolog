@@ -103,7 +103,7 @@ def test_stars_colour_without_a_broad_filter_take_the_row_without_a_filter():
     for filtri in ([], [Filter("Duo", P.DUO_HAOIII)]):
         p = propose(_setup(filtri, mono=False), "GALAXY", Ask(stars=True), PREFS)
         assert p.stars and [(r.filter_key, r.goal_s, r.exposure_s) for r in p.star_rows] == [
-            ("", 3600, 30)
+            ("", 600, 30)
         ]
 
 
@@ -201,14 +201,38 @@ def test_a_filter_not_owned_is_refused():
         propose(_setup(), "GALAXY", Ask(rows=[RowAsk("Sconosciuto", 3600, None)]), PREFS)
 
 
-def test_stars_split_the_hour_in_minutes():
+def test_stars_start_at_twenty_frames_each():
+    """Tavola v93 Planner:964-966: 20 frame per filtro da 30 s, R, G e B in parti uguali."""
     p = propose(_setup(), "GALAXY", Ask(stars=True), PREFS)
-    assert [(r.filter_name, r.goal_s, r.exposure_s) for r in p.star_rows] == [
-        ("R", 1200, 30),
-        ("G", 1200, 30),
-        ("B", 1200, 30),
+    assert [(r.filter_name, r.goal_s, r.exposure_s, r.frames_left) for r in p.star_rows] == [
+        ("R", 600, 30, 20),
+        ("G", 600, 30, 20),
+        ("B", 600, 30, 20),
     ]
     assert p.total_s == 36000  # le stelle stanno fuori dall'obiettivo
+
+
+def test_star_rows_sent_in_frames_take_frames_times_the_pose():
+    rows = [RowAsk("R", None, 60, frames=25), RowAsk("G", 9, 60, frames=25)]
+    p = propose(_setup(), "GALAXY", Ask(stars=True, star_rows=rows), PREFS)
+    assert [(r.goal_s, r.frames_left) for r in p.star_rows] == [(1500, 25), (1500, 25)]
+
+
+def test_every_row_carries_the_camera_start_to_tell_a_change():
+    """«cambiati per questo progetto» (tavola v93 Planner:961): la partenza accanto al valore."""
+    s = _setup(starts={"broad": (100, 50, 2)}, saved={"l": Saved(3600, 120, 139, 50, 2)})
+    (l_row,) = propose(s, "GALAXY", Ask(), PREFS).rows
+    assert (l_row.gain, l_row.start) == (139, (100, 50, 2))
+    (ha,) = propose(_setup(), "HII_REGION", Ask(scheme=Scheme.HOO), PREFS).rows
+    assert ha.start == (None, None, None)
+
+
+def test_a_row_added_without_its_numbers_takes_the_camera_start():
+    """Tavola v93 Planner:958-962: ogni riga parte da Impostazioni › N.I.N.A."""
+    s = _setup(starts={"narrow": (200, 30, 1)})
+    rows = [RowAsk("Ha", 3600, None, nina_sent=False), RowAsk("Ha", 3600, None)]
+    p = propose(s, "GALAXY", Ask(rows=rows), PREFS)
+    assert [(r.gain, r.offset, r.binning) for r in p.rows] == [(200, 30, 1), (None, None, None)]
 
 
 def test_saved_stars_come_back_on():

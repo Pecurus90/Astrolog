@@ -19,6 +19,7 @@ import { usePreferenze } from "./preferenze"
 const Cartelle = pigra(() => import("./ImpostazioniCartelle"), "Cartelle")
 const Luna = pigra(() => import("./ImpostazioniLuna"), "Luna")
 const Planner = pigra(() => import("./ImpostazioniPlanner"), "Planner")
+const Nina = pigra(() => import("./ImpostazioniNina"), "Nina")
 const Meteo = pigra(() => import("./ImpostazioniMeteo"), "Meteo")
 const Riconoscitore = pigra(() => import("./ImpostazioniRiconoscitore"), "Riconoscitore")
 const SelezioneDeiFrame = pigra(() => import("./ImpostazioniSelezione"), "SelezioneDeiFrame")
@@ -86,6 +87,12 @@ export const SEZIONI: readonly Sezione[] = [
     chiave: "settings.selection",
     sotto: "settings.selection.sub",
     elemento: <SelezioneDeiFrame />,
+  },
+  {
+    a: "/impostazioni/nina",
+    chiave: "settings.nina",
+    sotto: "settings.nina.sub",
+    elemento: <Nina />,
   },
   {
     a: "/impostazioni/servizi",

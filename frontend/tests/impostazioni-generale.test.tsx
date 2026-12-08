@@ -71,6 +71,7 @@ describe("Impostazioni, il guscio", () => {
       "Luna",
       "Planner",
       "Selezione dei frame",
+      "N.I.N.A.",
       "Servizi",
       "Scansioni",
       "Backup",

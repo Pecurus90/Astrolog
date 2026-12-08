@@ -154,6 +154,33 @@ export const itImpostazioni = {
   "settings.planner.twilight.nautical": "crepuscolo nautico · Sole sotto −6°", // glifo-ok: testo della tavola
   "settings.planner.twilight.start": "partenza {v}",
   "settings.readings": "Scansioni",
+  "settings.nina": "N.I.N.A.",
+  "settings.nina.sub": "il plugin: camere, dithering",
+  "settings.nina.loading": "Caricamento delle camere",
+  "settings.nina.failed": "Camere non disponibili.",
+  "settings.nina.sequences": "Sequenze del Planner",
+  "settings.nina.sequences.sub": "Come il Planner prepara la sequenza di N.I.N.A.",
+  "settings.nina.dither": "Dithering",
+  "settings.nina.dither.every": "ogni",
+  "settings.nina.dither.frames": "frame",
+  "settings.nina.dither.aria": "Dithering ogni quanti frame",
+  "settings.nina.cameras": "Camere",
+  "settings.nina.cameras.sub":
+    "Gain, offset e binning di partenza, uno per la banda larga e uno per la banda stretta. Nel Planner ogni riga di filtro parte da qui e si cambia per il progetto.",
+  "settings.nina.cameras.table": "Gain, offset e binning per camera",
+  "settings.nina.cameras.note":
+    "Una camera a colori ha una riga sola: niente filtri a banda stretta separati. Le camere vengono dall\u{2019}Attrezzatura.",
+  "settings.nina.col.camera": "Camera",
+  "settings.nina.col.band": "Banda",
+  "settings.nina.col.gain": "Gain",
+  "settings.nina.col.offset": "Offset",
+  "settings.nina.col.binning": "Binning",
+  "settings.nina.band.broad": "banda larga",
+  "settings.nina.band.narrow": "banda stretta",
+  "settings.nina.band.colour": "a colori",
+  "settings.nina.gain.aria": "Gain, {c}, {b}",
+  "settings.nina.offset.aria": "Offset, {c}, {b}",
+  "settings.nina.binning.aria": "Binning, {c}, {b}",
   "settings.services": "Servizi",
   // SezioneServizi.dc.html, Servizi (v82); "non vanno nel file esportato": Marco 16/11
   "settings.services.intro":

@@ -254,7 +254,8 @@ plugin non aggiunge regole.
     «Park» · «Chiusura del tetto» · «Riscaldamento della camera» (le due del tetto solo se una
     postazione ha il tetto);
   - Per oggetto (min): «Puntamento e centratura» · «Autofocus»;
-  - Durante i frame: «Cambio filtro» (s) · «Dither col settle» (s) · «Dither ogni» (frame) ·
+  - Durante i frame: «Cambio filtro» (s) · «Dither col settle» (s) (il «Dithering ogni» N frame
+    sta in Impostazioni › N.I.N.A., tavola v93; partenza 1 come N.I.N.A.) ·
     «Scaricamento del frame» (s) · «Un autofocus ogni» (ore, stima) · «Meridian flip» (min) ·
     «Spostamento fra pannelli» (s) · «Flat e dark-flat per filtro» (min).
 - **Automazione**, per postazione, Si'/No (passi di N.I.N.A.: Open/Close Dome Shutter, Park Dome,

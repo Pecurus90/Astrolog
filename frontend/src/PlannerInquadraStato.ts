@@ -67,6 +67,11 @@ export function useInquadra({
   const [nome, setNome] = useState<string | null>(null)
   // Crea's rows as the gestures left them; null: Crea's proposal (a new setup or scheme)
   const [righeCrea, setRigheCrea] = useState<RigaChiesta[] | null>(null)
+  // "Frame per le stelle" as the gestures left it; null: the project's, or off
+  const [stelleCrea, setStelleCrea] = useState<{
+    on: boolean
+    righe: RigaChiesta[] | null
+  } | null>(null)
   const [schema, setSchema] = useState<Schema | null>(null)
   const [priorita, setPriorita] = useState<Priorita | null>(null)
   const [box, setBox] = useState({ w: 0, h: 0 })
@@ -149,6 +154,8 @@ export function useInquadra({
       ...(prova ? { trial, camera: dati.camera } : { rig_id: rig, camera: "mono" }),
       scheme: schema,
       filters: righeCrea,
+      stars: stelleCrea?.on ?? null,
+      star_filters: stelleCrea?.righe ?? null,
       cols,
       rows,
     },
@@ -156,6 +163,7 @@ export function useInquadra({
   )
   const nuovoPiano = () => {
     setRigheCrea(null)
+    setStelleCrea(null)
     setSchema(null)
     setPriorita(null)
   }
@@ -574,6 +582,7 @@ export function useInquadra({
     prio,
     cambiaSchema,
     setRigheCrea,
+    cambiaStelle: (on: boolean, righe: RigaChiesta[] | null) => setStelleCrea({ on, righe }),
     setPriorita,
     avvisoSalva,
     inCorso,

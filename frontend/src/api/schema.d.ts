@@ -3081,6 +3081,11 @@ export interface components {
             camera_id: number;
             /** Camera Name */
             camera_name: string;
+            /**
+             * Colour
+             * @description One row, broad: Crea starts every band from it (tavola v93 SezioneServizi:51). Type unknown: false, both bands.
+             */
+            colour: boolean;
             broad: components["schemas"]["Start"];
             narrow: components["schemas"]["Start"];
         };
@@ -3409,6 +3414,15 @@ export interface components {
              * @description Outside the scheme: 'aggiunto a mano'.
              */
             added_by_hand: boolean;
+            /**
+             * Start Gain
+             * @description Impostazioni > N.I.N.A. for this camera and band: a row that differs reads 'cambiati per questo progetto' (tavola v93 Planner:961).
+             */
+            start_gain: number | null;
+            /** Start Offset */
+            start_offset: number | null;
+            /** Start Binning */
+            start_binning: number | null;
         };
         /**
          * CreateStart
@@ -3981,13 +3995,18 @@ export interface components {
             exposure_s?: number | null;
             /**
              * Gain
-             * @description Null: as in N.I.N.A.
+             * @description Null: as in N.I.N.A.; gain, offset and binning all left out: Impostazioni > N.I.N.A. (a row just added).
              */
             gain?: number | null;
             /** Offset */
             offset?: number | null;
             /** Binning */
             binning?: number | null;
+            /**
+             * Frames
+             * @description Stars (tavola v93 Planner:965): the goal is frames x exposure.
+             */
+            frames?: number | null;
         };
         /**
          * FilterUsed
@@ -6931,6 +6950,16 @@ export interface components {
             stars: boolean;
             /** Star Filters */
             star_filters: components["schemas"]["CreateRow"][];
+            /**
+             * Star Frames
+             * @description Frames of each star filter, per panel: '20 frame ciascuno'; null: no stars.
+             */
+            star_frames: number | null;
+            /**
+             * Stars S
+             * @description The star rows' hours, every panel.
+             */
+            stars_s: number;
             /**
              * Addable
              * @description The setup's filters not in the rows.

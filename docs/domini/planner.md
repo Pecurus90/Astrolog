@@ -152,11 +152,11 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
   anti-inquinamento; mono: L, R, G, B, banda singola (dal numero di bande: la matrice di Bayer). Gli
   altri **in «Tutti i filtri»**, chiuso, mai tolti: l'Hα su camera a colori e' un uso reale (Marco).
 - **Ore per filtro** (col mosaico «per pannello» e il totale); **posa, gain, offset, binning** (Marco,
-  7/12/2026: gruppo di N.I.N.A.), da Impostazioni › N.I.N.A. per camera e banda (vuoto: come
-  N.I.N.A.), cambiabili nel piano; Modifica in Progetti non li tocca.
-- **Frame per le stelle** (Marco, 7/12/2026), spunta: righe proprie, fuori da obiettivo e banda del
-  progetto. Colore: un filtro (L-Pro, 30 s, 1 h; senza banda larga, senza filtro); mono: R, G, B
-  in parti uguali (1 h: 20 min). Le ore fatte restano per filtro: un frame R stelle avanza la R.
+  7/12), da Impostazioni › N.I.N.A. per camera e banda (a colori una riga; vuoto: come N.I.N.A.),
+  anche a mano; cambiabili nel piano («cambiati per questo progetto»); Modifica non li tocca.
+- **Frame per le stelle** (tavola v93, 8/12/2026), interruttore: righe proprie, fuori da obiettivo
+  e banda. Colore: un filtro (senza banda larga, senza filtro); mono: R, G, B in parti uguali; 20
+  frame per filtro da 30 s, passo 5, gain della banda larga. Le ore restano per filtro.
 - **Partenza** (Impostazioni): 10 h coi pesi (LRGB 4:1:1:1, SHO 4:3:3, HOO 1:1) a mezz'ore col resto
   maggiore; posa 120 s larga, 300 s stretta. In corso: le sue righe, o cio' che manca sopra le fatte.
   «Nessun filtro» sempre ai colori (`filter` null). `POST /planner/object/{key}/create`. **Priorita'**.

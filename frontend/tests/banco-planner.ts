@@ -58,6 +58,9 @@ export function riga(r: Partial<PlannerCreate["filters"][number]> = {}) {
     reached: false,
     left_s: 7200,
     added_by_hand: false,
+    start_gain: null,
+    start_offset: null,
+    start_binning: null,
     ...r,
   }
 }
@@ -69,6 +72,8 @@ export function crea(p: Partial<PlannerCreate> = {}): PlannerCreate {
     filters: [riga(), riga({ filter_name: "OIII", filter_key: "oiii", passband: "OIII" })],
     stars: false,
     star_filters: [],
+    star_frames: null,
+    stars_s: 0,
     addable: [],
     others: [],
     panels: 1,

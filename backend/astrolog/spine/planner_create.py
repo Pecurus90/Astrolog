@@ -53,7 +53,6 @@ _COLOUR = (Scheme.MULTIBAND, Scheme.NO_FILTER)
 _EMISSION = frozenset({"EMISSION_NEBULA", "HII_REGION"})
 _OXYGEN = frozenset({"PLANETARY_NEBULA", "SUPERNOVA_REMNANT"})
 _STEP_MIN = 30  # [D tavola v84 Planner:922: half hours, 30 min the least per filter]
-_STAR_STEP_MIN = 1  # [P docs/domini/planner.md: 1 h of stars, 20 min each]
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +108,8 @@ class RowAsk:
     gain: int | None = None
     offset: int | None = None
     binning: int | None = None
+    frames: int | None = None  # stars: the goal is frames x exposure
+    nina_sent: bool = True  # False: a row just added, the starts of Impostazioni > N.I.N.A.
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +135,7 @@ class Row:
     done_s: float
     frames_left: int | None  # every panel; None without a goal
     added_by_hand: bool
+    start: Start = (None, None, None)  # Impostazioni > N.I.N.A.: "cambiati per questo progetto"
 
 
 @dataclass(frozen=True, slots=True)
@@ -245,15 +247,17 @@ class _Ctx:
     ) -> Row:
         """Exposure and N.I.N.A. numbers as given (a saved or sent row), else the starts."""
         exposure = (given.exposure_s if given else None) or _exposure(f, self.prefs)
-        nina = (
-            (given.gain, given.offset, given.binning)
-            if given
-            else self.setup.starts.get(f.band, (None, None, None))
-        )
+        if isinstance(given, RowAsk) and given.frames:
+            goal = given.frames * exposure
+        start = self.setup.starts.get(f.band, (None, None, None))
+        unsent = given is None or (isinstance(given, RowAsk) and not given.nina_sent)
+        nina = start if given is None or unsent else (given.gain, given.offset, given.binning)
         spent = self.setup.done.get(f.key, 0.0) if done else 0.0
         left = None if goal is None else math.ceil(max(0.0, goal * self.panels - spent) / exposure)
         by_hand = f.key not in self.picked
-        return Row(f.name, f.key, f.passband, f.band, goal, exposure, *nina, spent, left, by_hand)
+        return Row(
+            f.name, f.key, f.passband, f.band, goal, exposure, *nina, spent, left, by_hand, start
+        )
 
 
 def _owned(setup: Setup, name: str | None) -> Filter:
@@ -330,10 +334,10 @@ def _star_rows(ctx: _Ctx, ask: Ask) -> list[Row]:
     if s.saved_stars:
         return [ctx.row(f, s.saved_stars[f.key].goal_s, s.saved_stars[f.key], done=False)
                 for f in _keyed(s, s.saved_stars)]  # fmt: skip
-    filters = star_filters(s.mono, s.filters)
-    minutes = split(ctx.prefs.planner_stars_min, [1] * len(filters), _STAR_STEP_MIN)
-    start = Saved(None, ctx.prefs.planner_stars_s, *s.starts.get("broad", (None, None, None)))
-    return [ctx.row(f, m * 60, start, done=False) for f, m in zip(filters, minutes, strict=True)]
+    exposure = ctx.prefs.planner_stars_s
+    start = Saved(None, exposure, *s.starts.get("broad", (None, None, None)))
+    goal = ctx.prefs.planner_stars_frames * exposure
+    return [ctx.row(f, goal, start, done=False) for f in star_filters(s.mono, s.filters)]
 
 
 def _stars(ctx: _Ctx, ask: Ask) -> list[Row]:

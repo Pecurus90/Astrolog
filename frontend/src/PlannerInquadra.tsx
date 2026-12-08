@@ -568,6 +568,7 @@ export function CartaPose({
         onSchema={q.cambiaSchema}
         onRighe={q.setRigheCrea}
         onPriorita={q.setPriorita}
+        onStelle={q.cambiaStelle}
       />
     )
   if (q.crea.isError)

@@ -98,7 +98,7 @@ KEYS: dict[str, Key] = {
     "planner_sho_sii": Key(int, 3, _YOURS),  # [P docs/domini/planner.md]
     "planner_hoo_ha": Key(int, 1, _YOURS),  # [P docs/domini/planner.md]
     "planner_hoo_oiii": Key(int, 1, _YOURS),  # [P docs/domini/planner.md]
-    "planner_stars_min": Key(int, 60, _YOURS),  # [P docs/domini/planner.md]
+    "planner_stars_frames": Key(int, 20, _YOURS),  # [P docs/domini/planner.md] per filter
     "planner_stars_s": Key(int, 30, _YOURS),  # [P docs/domini/planner.md]
     # The Moon per object (planner.md, "Luna per oggetto"): distance at full Moon, half of it
     # so many days away from full. [C Target Scheduler GetMoonAvoidanceLorentzianSeparation]
@@ -108,6 +108,9 @@ KEYS: dict[str, Key] = {
     "moon_oiii_days": Key(int, 10, "nessuna convenzione: scegli tu"),  # [P docs/domini/planner.md]
     "moon_narrow_deg": Key(int, 60, "Target Scheduler"),  # [C Target Scheduler]
     "moon_narrow_days": Key(int, 7, "Target Scheduler"),  # [C Target Scheduler]
+    # Impostazioni > N.I.N.A. (piano-della-notte.md): frames between two dithers.
+    # [C N.I.N.A. DitherAfterExposures.cs: AfterExposures = 1]
+    "nina_dither_every": Key(int, 1, "N.I.N.A., Dither after exposures"),
     "orbits_auto": Key(
         int,
         0,
@@ -150,7 +153,7 @@ class Preferences:
     planner_sho_sii: int
     planner_hoo_ha: int
     planner_hoo_oiii: int
-    planner_stars_min: int
+    planner_stars_frames: int
     planner_stars_s: int
     moon_broad_deg: int
     moon_broad_days: int
@@ -158,6 +161,7 @@ class Preferences:
     moon_oiii_days: int
     moon_narrow_deg: int
     moon_narrow_days: int
+    nina_dither_every: int
     orbits_auto: int
     theme_mode: str
     theme_accent: str
@@ -209,7 +213,7 @@ RANGES = {
         ),
         (1, 20),
     ),  # fmt: skip
-    "planner_stars_min": (1, 600),
+    "planner_stars_frames": (1, 1000),
     "planner_stars_s": (1, 1800),
     "moon_broad_deg": (0, 180),
     "moon_broad_days": (1, 15),
@@ -217,6 +221,7 @@ RANGES = {
     "moon_oiii_days": (1, 15),
     "moon_narrow_deg": (0, 180),
     "moon_narrow_days": (1, 15),
+    "nina_dither_every": (1, 100),
 }
 # Crea splits the hours in half hours: a start off the step never sums.
 STEPS = {"planner_new_min": 30}  # [D tavola v84 Planner:922]

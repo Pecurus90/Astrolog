@@ -65,6 +65,68 @@ def test_the_camera_start_values_fill_the_rows(banco):
     assert {(r["gain"], r["offset"], r["binning"]) for r in p["filters"]} == {(100, 50, 1)}
 
 
+def test_a_row_added_without_its_numbers_starts_from_impostazioni(banco):
+    """Tavola v93 Planner:958-962 «ogni riga di filtro parte da qui»; null mandato: come N.I.N.A."""
+    client, rig, camera = banco
+    body = {"camera_id": camera, "band": "broad", "gain": 100, "offset": 50, "binning": 1}
+    client.put("/api/v1/settings/nina/cameras", json=body)
+    rows = [{"filter": "L", "goal_s": 1800, "exposure_s": None}]
+    rows.append({"filter": "R", "goal_s": 1800, "exposure_s": None, "gain": None})
+    p = client.post(URL.format("m-31"), json={"rig_id": rig, "filters": rows}).json()
+    assert [(r["gain"], r["offset"], r["binning"]) for r in p["filters"]] == [
+        (100, 50, 1),
+        (None, None, None),
+    ]
+
+
+def test_stars_come_in_frames_with_their_hours_and_every_row_its_start(banco):
+    """Tavola v93 Planner:964-967: «20 frame ciascuno, 30 min»; la partenza per «cambiati»."""
+    client, rig, camera = banco
+    body = {"camera_id": camera, "band": "broad", "gain": 100, "offset": 50, "binning": 1}
+    client.put("/api/v1/settings/nina/cameras", json=body)
+    p = client.post(URL.format("m-31"), json={"rig_id": rig, "stars": True}).json()
+    assert (p["star_frames"], p["stars_s"]) == (20, 1800)
+    assert {(r["start_gain"], r["start_offset"], r["start_binning"]) for r in p["filters"]} == {
+        (100, 50, 1)
+    }
+    rows = [{"filter": n, "goal_s": None, "exposure_s": 60, "frames": 25} for n in "RGB"]
+    p = client.post(URL.format("m-31"), json={"rig_id": rig, "star_filters": rows}).json()
+    assert (p["star_frames"], p["stars_s"]) == (25, 4500)
+    assert client.post(URL.format("m-31"), json={"rig_id": rig}).json()["star_frames"] is None
+
+
+def test_a_colour_camera_starts_every_band_from_its_one_row(banco, db_path_col_catalogo):
+    """Tavola v93 SezioneServizi:51: «Una camera a colori ha una riga sola»; il duo e' stretto."""
+    client, _, _ = banco
+    c = connect(db_path_col_catalogo)
+    o = c.execute("SELECT id FROM instruments WHERE kind = 'optics'").fetchone()[0]
+    k = attrezzo(c, "camera", "ASI294MC", camera_type="color")
+    rig = c.execute(
+        "INSERT INTO rigs(optics_id, camera_id, focal_mm, detected, created_at)"
+        " VALUES(?, ?, 560.0, 1, ?)",
+        (o, k, now_iso()),
+    ).lastrowid
+    duo = filtro(c, "L-eXtreme", "DUO_HAOIII")
+    c.execute(
+        "INSERT INTO rig_parts(rig_id, kind, piece_id, frames, chosen, position)"
+        " VALUES(?, 'filter', ?, 0, 1, 0)",
+        (rig, duo),
+    )
+    c.commit()
+    c.close()
+    for band, gain in (("broad", 120), ("narrow", 300)):
+        body = {"camera_id": k, "band": band, "gain": gain, "offset": 30, "binning": 1}
+        client.put("/api/v1/settings/nina/cameras", json=body)
+    p = client.post(URL.format("m-1"), json={"rig_id": rig, "scheme": "multiband"}).json()
+    assert [(r["filter_name"], r["band"], r["gain"]) for r in p["filters"]] == [
+        ("L-eXtreme", "narrow", 120)
+    ]
+    cams = client.get("/api/v1/settings/nina/cameras").json()["cameras"]
+    assert [(r["camera_name"], r["colour"]) for r in cams] == [
+        ("ASI2600MM", False), ("ASI294MC", True),
+    ]  # fmt: skip
+
+
 def test_a_saved_project_comes_back_with_its_rows_and_priority(banco):
     client, rig, _ = banco
     goals = [{"filter": "Ha", "goal_s": 7200, "exposure_s": 600, "gain": 120}]
