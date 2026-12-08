@@ -19,7 +19,7 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
-- [da dare] Torre di controllo, l'avviso (plugin 8/12): un evento «avviso», che non chiude la
+- [data 8/12] Torre di controllo, l'avviso (plugin 8/12): un evento «avviso», che non chiude la
   notte (es. il driver non sa dire il lato del pilastro, la guida riparte dopo un'attesa). Come
   si vede nel diario e nella scheda, accanto a «Ultimo errore»; un avviso di motivo ignoto si
   legge «altro avviso».
