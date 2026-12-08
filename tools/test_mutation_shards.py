@@ -657,6 +657,14 @@ def test_the_frontend_mutants_run_two_per_runner_and_skip_the_static_ones():
     assert config["ignoreStatic"] is True
 
 
+def test_the_frontend_initial_test_run_has_room_to_grow():
+    """Stryker stops the dry run at 5 min by default: part 9 timed out, others took 2.5-4.8 min
+    (Nightly 48017308216). Three times the slowest, so a growing suite does not redden a night."""
+    config = json.loads((FRONTEND_DIR / "stryker.config.json").read_text(encoding="utf-8"))
+    slowest_dry_run_min = 4.8
+    assert config.get("dryRunTimeoutMinutes", 5) >= 3 * slowest_dry_run_min
+
+
 def test_the_frontend_parts_run_as_long_as_a_github_job_allows():
     """A survivor reruns when a test covering it changes: 582 are covered by >300 tests, ~90 s
     each, and 7 parts stopped at 160 min with part 0 at 101 of 532 (Nightly 45010205147)."""
