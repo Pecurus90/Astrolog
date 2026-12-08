@@ -9,8 +9,8 @@ consegna nuova.
 `[data]` sulle tavole: una voce fatta **si cancella subito**; di una fatta a meta' resta solo
 cio' che manca, di nuovo `[da dare]`. Il testo lungo di un brief sta nel suo file accanto.
 
-Consegna controllata: 167f125b (v93.1, 8/12, zip di Marco), in `handoff/design/` al posto della v93:
-fatta la voce dell'avviso nella Torre, tolto l'ultimo programma non verificato dalla Ricerca.
+Consegna controllata: v93.2 (8/12, zip di Marco), in `handoff/design/` al posto della v93.1:
+fatte le due voci del C6e (stati delle camere N.I.N.A., dithering da 1, nomi veri delle stelle).
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che
 chiude): la consegna nuova arriva come link a un artefatto o come zip in chat. Claude Code la
@@ -19,14 +19,7 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
-- [da dare 8/12] Impostazioni › N.I.N.A. (v93): mancano gli stati della sezione nella tavola
-  «Impostazioni stati»: caricamento delle camere, camere non disponibili (errore con Riprova),
-  nessuna camera in Attrezzatura (oggi la tabella resta con le sole intestazioni). L'app usa per
-  ora Scheletro e Avviso come Servizi. Nella Torre (v92, DECISIONI.md:40) «Aggiungi una
-  postazione» porta a Impostazioni › Servizi: dalla v93 le postazioni stanno in › N.I.N.A.
-- [da dare 8/12] Dithering: la partenza e' 1, come N.I.N.A. («Dither after exposures»), non 3;
-  e il Planner nomina i filtri veri delle stelle («Stelle · R, G, B» dai nomi di Attrezzatura;
-  con un filtro solo niente «col filtro a colori della camera»). Da riportare nelle tavole.
+Niente da dare.
 
 ## Date, da controllare alla consegna
 

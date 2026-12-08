@@ -1,6 +1,6 @@
 // AstroLog · plugin N.I.N.A. (v86, 7/12/2026): i dati finti del brief e i conti della notte.
 // Lo usano Stanotte NINA v2, Stanotte NINA stati, Stanotte NINA riquadro e il Sistema.
-// Regola dei filtri (Marco con AstroLog, 7/12): dentro una fascia i filtri girano, dithering ogni 3 pose, poi il filtro piu' indietro;
+// Regola dei filtri (Marco con AstroLog, 7/12): dentro una fascia i filtri girano, 3 pose per filtro, poi il filtro piu' indietro (dithering: da Impostazioni › N.I.N.A., di partenza 1 come N.I.N.A.);
 // le fasce cambiano solo con la Luna o per scelta dell'utente. Rotazione: senza rotatore un avviso per ogni blocco con un angolo diverso dalla camera.
 window.ALnina = (() => {
   const T0 = 18 * 60, LUNGO = 750; // asse della notte: 18:00 → 06:30

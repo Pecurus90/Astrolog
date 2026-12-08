@@ -2,6 +2,7 @@
 
 ## v93 — Le ultime quattro voci della coda — 8/12/2026
 
+- v93.2: Impostazioni › N.I.N.A., stati delle camere (caricamento, non disponibili con Riprova, nessuna camera); dithering da 1 come N.I.N.A.; Frame per le stelle coi nomi veri dei filtri.
 - v93.1: Torre, l’avviso (non chiude la notte): «!» ambra nel diario, riga «Ultimo avviso» nella scheda, «altro avviso» per i codici ignoti; tolto l’ultimo SharpCap dalla Ricerca.
 - Niente SharpCap: si esporta solo per N.I.N.A.; Sistema solare per ora senza export; Eventi di stanotte solo informazione.
 - Planner › Crea: gain, offset, binning per filtro; «Frame per le stelle».

@@ -1,4 +1,4 @@
-# Per Claude Code · porting (v93.1, 8/12/2026)
+# Per Claude Code · porting (v93.2, 8/12/2026)
 
 Da Claude Design. Versione finale dopo il brief del 6/11 (v60–v73): sostituisce in `handoff/design/` la consegna v58.6. La tavola e' la specifica, aspetto e funzioni (regola del 27/10); controlla ogni pagina con la lista di /porta-tavola prima di portarla. Sostituisce `docs/archivio/per-claude-code-porting-v32.md` (resta valido per tutto cio' che qui non e' detto).
 
@@ -112,6 +112,8 @@ Campi che la Torre si aspetta dal contratto (nomi da confermare con la chat del 
 - ultimo errore: ora, testo, origine (plate solve, guida, sicurezza…);
 - lato del pilastro e ora del prossimo flip; rugiada: margine °C sul punto di rugiada, potenza della fascia %;
 - guida: evento «stella persa» (PHD2 StarLost) distinto da RMS alto.
+
+v93.2: Impostazioni › N.I.N.A. ha tre stati per le camere (`stato` di SezioneServizi: «nina: camere in caricamento», «nina: camere non disponibili», «nina: nessuna camera»), con Scheletro e Avviso come Servizi; il dithering parte da 1; il Planner nomina i filtri delle stelle da Attrezzatura (mono: R, G, B del setup; colori: il filtro a banda larga del progetto, se no quello del setup; mono senza RGB: «mancano R, G, B»).
 
 v93.1, l'avviso: evento del plugin di tipo «avviso» (codice, ora, testo, postazione) distinto da «errore»; la Torre mostra l'ultimo per scheda e ogni avviso nel diario col segno «!». Codice ignoto → «altro avviso» con il codice. Se il lato del pilastro arriva ricavato e non dal driver, il plugin lo dica (campo da concordare), perche' la pillola lo scrive.
 

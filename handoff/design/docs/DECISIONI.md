@@ -13,6 +13,13 @@ Le decisioni del vecchio sistema (fino alla v38) stanno in
 4. Carta «È stagione» nella Dashboard (progetti salvati, per priorita').
 5. Poi si cancellano le tavole di prova: `Planner proposte`, `Telefono comandi`, `Telaio vivo` (restano `Planner telefono` e `Planner desktop` come riferimento finche' il porting non e' fatto).
 
+## v93.2 — Impostazioni › N.I.N.A., gli stati; dithering da 1; i filtri veri delle stelle (8/12/2026, coda; da approvare)
+
+- **Camere, tre stati** (in «Impostazioni stati», gruppo N.I.N.A., e nel Tweak `stato`): «nina: camere in caricamento» (Scheletro nella carta Camere), «nina: camere non disponibili» (Avviso «Le camere non si caricano» con Riprova; il Planner usa i valori salvati), «nina: nessuna camera» (Avviso «Nessuna camera in Attrezzatura» con «Apri Attrezzatura», al posto della tabella con le sole intestazioni). Scheletro e Avviso come in Servizi.
+- **Dithering**: parte da 1, come «Dither after exposures» di N.I.N.A., con la nota sotto il campo. Corretti anche NinaBlocco, Stanotte NINA v1 e nina.js: il giro resta di 3 pose per filtro, il dithering viene da Impostazioni.
+- **Frame per le stelle, i nomi veri** da Attrezzatura: mono «Stelle · Baader R, G, B» (prefisso comune scritto una volta); a colori il filtro a banda larga del progetto o del setup («Stelle · Baader UV/IR Cut»; «Stelle · senza filtro» se non ce n'è). Tolto «col filtro a colori della camera». Setup mono senza R, G, B: «Stelle · mancano R, G, B», con l'invito ad aggiungerli in Attrezzatura.
+- Torre: «Aggiungi una postazione» porta gia' a Impostazioni › N.I.N.A. (dalla v93); corretta la riga della v92 qui sopra.
+
 ## v93.1 — Torre, l'avviso (8/12/2026, chat del plugin; da approvare)
 
 - Un «avviso» non chiude la notte: segno «!» in ambra, nel diario e nella scheda, in una riga «Ultimo avviso · la notte va avanti» accanto a «Ultimo errore» (✕ rosso).
@@ -37,7 +44,7 @@ Le decisioni del vecchio sistema (fino alla v38) stanno in
 - **Fuori linea**: dopo tre invii mancati, sull'ora di arrivo in AstroLog. La scheda resta con l'ultimo stato attenuato e l'avviso «Nessuno stato da 14 minuti. Se il PC è acceso, controlla la rete o N.I.N.A.». La chiusura normale (evento `shutdown`) non è fuori linea: «chiusa alle 05:41 · N.I.N.A. chiuso normalmente» col riepilogo della notte.
 - **Avvisi nella scheda**: guida persa (rosso, posa ferma), pausa per le nuvole (giallo, tetto chiuso), disco sotto i 100 GB in giallo nel numero.
 - **Diario della notte**: sotto le schede, scritto dagli eventi delle postazioni (avvio, messa a fuoco, cambio d'oggetto, evento, pausa, ultimo stato, errore, flip, fine), il più recente in alto, filtro per postazione. I perché arrivano come codici e AstroLog scrive la frase. Resta nella sessione salvata.
-- **Stati** (Tweak e tavola «Torre di controllo stati»): tre postazioni, una postazione, in pausa per le nuvole, guida persa, campagna in corso, notte finita, nessuna postazione (con «Aggiungi una postazione» verso Impostazioni › Servizi), caricamento, errore dell'app.
+- **Stati** (Tweak e tavola «Torre di controllo stati»): tre postazioni, una postazione, in pausa per le nuvole, guida persa, campagna in corso, notte finita, nessuna postazione (con «Aggiungi una postazione» verso Impostazioni › N.I.N.A., dalla v93), caricamento, errore dell'app.
 - **Da decidere con Claude Code**: dove vive nel menu (qui in «Altro»); la soglia del disco libero (qui 100 GB); se la miniatura si apre a schermo intero.
 - **v92.1 · Grafici nella scheda** (Marco): Altezza, Guida e HFR sono bottoni con il segno del grafico; il tocco apre il grafico dentro la scheda, sotto i numeri, uno alla volta per postazione; di nuovo o × lo chiude. Flip, Camera e Disco restano numeri.
   - **Altezza**: la curva dell'oggetto per tutta la notte, più scura la parte già ripresa, «adesso», il flip, il limite 30° tratteggiato. La calcola AstroLog, non serve nulla dal plugin.
@@ -116,7 +123,7 @@ Sei voci della coda, tutte allineamenti dal porting. Dettagli in `differenze-dal
 ## v86 — Plugin N.I.N.A.: scelta la versione 2 e completata (7/12/2026, Marco e la chat del plugin; da approvare)
 
 - **Scelta**: la versione 2, «una pagina sola». La versione 1 («percorso a passi», `Stanotte NINA v1.dc.html`) resta nel progetto come alternativa scartata.
-- **Filtri a giro** (deciso con AstroLog): dentro una fascia i filtri girano, dithering ogni 3 pose, poi il filtro piu' indietro: se la notte si interrompe ogni filtro e' avanzato. Le fasce cambiano solo con la Luna o per scelta dell'utente («Dividi in due fasce»).
+- **Filtri a giro** (deciso con AstroLog): dentro una fascia i filtri girano, 3 pose per filtro, poi il filtro piu' indietro (dithering da Impostazioni › N.I.N.A., di partenza 1 come in N.I.N.A.: corretto l'8/12): se la notte si interrompe ogni filtro e' avanzato. Le fasce cambiano solo con la Luna o per scelta dell'utente («Dividi in due fasce»).
   - Linea del tempo: una barra per fascia coi colori dei suoi filtri a strisce, i nomi dei filtri sotto; niente pezzi in fila per filtro.
   - Blocco aperto: per fascia l'orario e il motivo («Luna sotto l'orizzonte», «Luna alta, 38%»), poi i filtri come pulsanti accesi o spenti con le pose (OIII 30 × 300 s · R★ G★ B★ 30 × 30 s, ★ = stelle); niente tendina per fascia. Accendere un filtro contro le regole (H-alfa senza Luna) da' un avviso giallo, non blocca.
   - Blocco chiuso: i totali per filtro senza «poi» («OIII 30 × 300 s = 2 h 30 · stelle R G B 30 × 30 s ciascuno = 45 min»).
