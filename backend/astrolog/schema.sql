@@ -2243,7 +2243,7 @@ CREATE UNIQUE INDEX production_previews_slot ON production_previews
 -- Le scrive `archive_criteria.write`; la pagina le legge solo se `derived_fresh` le dice fresche.
 CREATE TABLE archive_options (
   key   TEXT NOT NULL CHECK (key IN ('year', 'type', 'constellation', 'filter', 'form', 'site',
-          'optics', 'camera', 'catalog')),
+          'optics', 'camera', 'catalog', 'project')),
   value TEXT NOT NULL,
   rows  INTEGER NOT NULL CHECK (rows >= 0),
   PRIMARY KEY (key, value)
@@ -2280,6 +2280,21 @@ CREATE TABLE archive_productions (
   untimed       ANY
 ) STRICT;
 CREATE INDEX archive_productions_row ON archive_productions (row_key);
+
+-- DERIVATO (tavola v83, `project_frames.write`): riga dell'Archivio per setup; finita se ogni frame
+-- e' in un progetto chiuso o in un Finito della prima lettura (`month_only`). Regole: archivio.md.
+CREATE TABLE archive_finished (
+  row_key         TEXT NOT NULL,
+  rig_id          INTEGER NOT NULL,
+  optics_id       INTEGER,
+  camera_id       INTEGER,
+  finished_on     TEXT,
+  month_only      INTEGER CHECK (month_only IN (0, 1)),
+  project_id      INTEGER,
+  production_done INTEGER NOT NULL CHECK (production_done IN (0, 1)),
+  PRIMARY KEY (row_key, rig_id),
+  CHECK ((finished_on IS NULL) = (month_only IS NULL))
+) STRICT;
 
 -- DERIVATO (ADR 0048): i filtri di ogni produzione.
 CREATE TABLE archive_production_filters (

@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .models_archive import ArchiveObject
+from .models_archive import ArchiveFinished, ArchiveObject
 from .models_night_detail import NightRig, ObjectFacts
 from .models_nights import Night
 
@@ -38,13 +38,26 @@ class ObjectNight(BaseModel):
     untimed: int
 
 
+class ObjectRig(NightRig):
+    """A setup of the row: the Night's, and whether it is a finished project (tavola v83)."""
+
+    finished: ArchiveFinished | None = Field(
+        description="Every frame of the row with it in a finished project; null: the 'in corso' "
+        "label when `plannable`."
+    )
+
+
 class ObjectDetail(BaseModel):
     row: ArchiveObject = Field(description="The Archive's row, narrowed as asked.")
     nights: list[ObjectNight] = Field(description="In shooting order, the first night first.")
     first_night: str | None = Field(description="`YYYY-MM-DD`, the site's night; null: no night.")
     last_night: str | None
     sites: list[str] = Field(description="The sites' names, in the order of their first night.")
-    rigs: list[NightRig] = Field(
+    rigs: list[ObjectRig] = Field(
         description="Most time first, with the row's frames; frames with no known rig are out."
+    )
+    plannable: bool = Field(
+        description="The row's slug can be a project (`POST /projects`): the Planner opens on it "
+        "with `?sel=&piano=&setup=`. False outside the catalog, for a body or a comet."
     )
     facts: ObjectWindowFacts

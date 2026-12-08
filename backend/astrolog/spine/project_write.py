@@ -8,6 +8,7 @@ from enum import StrEnum
 from ..clock import now_iso
 from ..db.inserted import inserted_id
 from ..pipeline import night_measures
+from ..vocab.bodies import added_of_slug, moves
 from . import project_frames, project_offers
 
 
@@ -16,6 +17,22 @@ class Origin(StrEnum):
 
     PLANNER = "planner"
     FIRST_READING = "first_reading"
+
+
+MOVING, NOT_FOUND = "moving_object", "object_not_found"
+
+
+def refusal(conn: sqlite3.Connection, slug: str) -> str | None:
+    """Why `slug` cannot be a project, or None: a body or a comet moves; neither in the catalog
+    nor added by hand. The Archive's 'in corso' label asks it too."""
+    if moves(slug):
+        return MOVING
+    found = conn.execute(
+        "SELECT 1 FROM catalog_entries WHERE slug = ? UNION ALL"
+        " SELECT 1 FROM added_objects WHERE key = ?",
+        (slug, added_of_slug(slug)),
+    ).fetchone()
+    return None if found is not None else NOT_FOUND
 
 
 def insert(

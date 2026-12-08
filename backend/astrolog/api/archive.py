@@ -13,13 +13,14 @@ from ..solver import solver_where
 from ..spine import (
     archive,
     archive_criteria,
+    archive_finished,
     archive_rows,
     filters_used,
     objects,
     previews,
     productions,
 )
-from ..spine.archive import Form
+from ..spine.archive import Form, ProjectState
 from ..spine.counts import Scope, Subject
 from .deps import get_db
 from .models_archive import (
@@ -30,6 +31,7 @@ from .models_archive import (
     ArchivePanel,
     ArchivePreview,
     ArchiveProduction,
+    ArchiveRowFinished,
     ArchiveUnresolved,
     ArchiveWhole,
 )
@@ -60,6 +62,7 @@ def archive_page(  # noqa: PLR0913
     optics: Ids = [],  # noqa: B006
     camera: Ids = [],  # noqa: B006
     catalog: Texts = [],  # noqa: B006
+    project: Annotated[list[ProjectState], Query(max_length=2)] = [],  # noqa: B006
     sort: Sort = "name",
     conn: sqlite3.Connection = Depends(get_db),
 ) -> ArchiveList:
@@ -70,6 +73,8 @@ def archive_page(  # noqa: PLR0913
     `year`, `site`, `optics` and `camera` narrow the **frames**: a row passes with one of its
     frames in them, and its hours, filters, productions and panels are those frames' only --
     narrowed to 2025, a row tells 2025. `filter` asks the same frames and leaves the hours.
+    `project` asks the whole row: `finished` has a production all finished projects (the label),
+    `none` has not; period and gear chosen do not narrow it.
 
     `key` narrows to the one row with that key (`items[].key`): the search opens an object so,
     where `q` would also find `M 10` and `M 101` for `M 1`. With `key`, `q` is not applied.
@@ -88,6 +93,7 @@ def archive_page(  # noqa: PLR0913
         types=tuple(type_),
         forms=tuple(form),
         filters=tuple(filter_name),
+        projects=tuple(project),
         scope=scope,
     )
     asked = vars(criteria)
@@ -120,6 +126,10 @@ def items_of(
     filters_by_key, made_by_key = _filters_and_productions(conn, rows, scope)
     panels_by_key = archive.panels(conn, mosaic_keys, scope)
     put = previews.of(conn, (r["key"] for r in rows))
+    ends = archive_finished.of_productions(conn, [r["row_key"] for r in rows])
+    for row_key, made in made_by_key.items():
+        for p in made:
+            p["finished"] = ends.get((row_key, p["optics_id"], p["camera_id"]))
     return [
         ArchiveObject(
             key=r["key"],
@@ -136,9 +146,15 @@ def items_of(
             panels=r["panels"],
             panel_list=[ArchivePanel(**p) for p in panels_by_key.get(r["mosaic_key"], [])],
             previews=_previews(r, made_by_key.get(r["row_key"], []), put),
+            finished=_row_finished(made_by_key.get(r["row_key"], [])),
         )
         for r in rows
     ]
+
+
+def _row_finished(made: list[dict[str, Any]]) -> ArchiveRowFinished | None:
+    label = archive_finished.of_row(made)
+    return None if label is None else ArchiveRowFinished(**label)
 
 
 type ByRow = dict[Any, list[Any]]

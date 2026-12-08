@@ -9,6 +9,7 @@ from typing import Any
 from ..catalog.family import Family, family_sql
 from ..db import derived_fresh, idlist
 from . import counts, filters_used
+from .archive_finished import FINISHED_ROWS
 from .declarations import MOSAIC_FIELD, EntityType
 from .object_answer import CATALOG, NAME
 from .objects import NAME_COLUMNS, subjects_of, subjects_sql, together
@@ -135,6 +136,22 @@ PRODUCTIONS = (
     f"(SELECT COUNT(DISTINCT {PAIR})"  # noqa: S608
     f" FROM frames f LEFT JOIN rigs pg ON pg.id = f.rig_id WHERE {_ROW_FRAMES}{{scope}})"
 )
+
+
+class ProjectState(StrEnum):
+    """Whether the row has a finished project (tavola v83, filter 'Progetto'): an open one has
+    left the Archive."""
+
+    FINISHED = "finished"
+    NONE = "none"
+
+
+_FINISHED = f"r.row_key IN ({FINISHED_ROWS})"
+PROJECT_STATES = {
+    ProjectState.FINISHED: _FINISHED,
+    ProjectState.NONE: f"NOT {_FINISHED}",
+}
+
 _FORMS = {
     Form.MOSAIC: "r.mosaic_key IS NOT NULL",
     Form.ONE: f"(r.mosaic_key IS NULL AND {PRODUCTIONS} = 1)",
@@ -216,8 +233,8 @@ def _searching(q: str | None) -> tuple[str, list[str]]:
 
 @dataclass(frozen=True)
 class Criteria:
-    """What the bar asks: q, key, catalogs, constellations, types, forms ask the row; filters and
-    `scope` its frames. Values of one field are either, fields hold together."""
+    """What the bar asks: q, key, catalogs, constellations, types, forms, projects ask the row;
+    filters and `scope` its frames. Values of one field are either, fields hold together."""
 
     q: str | None = None
     key: str | None = None
@@ -226,6 +243,7 @@ class Criteria:
     types: tuple[Family, ...] = ()
     forms: tuple[Form, ...] = ()
     filters: tuple[str, ...] = ()
+    projects: tuple[ProjectState, ...] = ()
     scope: counts.Scope = field(default_factory=counts.Scope)
 
 
@@ -245,6 +263,8 @@ def where(c: Criteria) -> tuple[str, list[Any]]:
             part, its_values = _row_or_panel(name, tuple(chosen))
             parts.append(part)
             values += its_values
+    if c.projects:
+        parts.append("(" + " OR ".join(PROJECT_STATES[ProjectState(p)] for p in c.projects) + ")")
     narrowed, scope_values = c.scope.sql
     if c.forms:
         part, its_values = _forms(c.forms, narrowed, scope_values)

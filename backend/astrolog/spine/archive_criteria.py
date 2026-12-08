@@ -1,4 +1,4 @@
-"""The Archive's nine criteria (archivio.md): each option counted by `archive.where`, the other
+"""The Archive's ten criteria (archivio.md): each option counted by `archive.where`, the other
 choices on; offered from two options up, or while one is chosen."""
 
 import sqlite3
@@ -10,11 +10,11 @@ from ..catalog.family import Family, family_sql
 from ..db import derived_fresh
 from ..db.replace_table import replace_rows
 from . import archive, archive_rows, counts, filters_used
-from .archive import Criteria, Form
+from .archive import Criteria, Form, ProjectState
 
 
 class Key(StrEnum):
-    """In the sheet's order (Archivio.dc.html 140)."""
+    """In the sheet's order (Archivio.dc.html 133, 'Progetto' last since v83)."""
 
     YEAR = "year"
     TYPE = "type"
@@ -25,6 +25,7 @@ class Key(StrEnum):
     OPTICS = "optics"
     CAMERA = "camera"
     CATALOG = "catalog"
+    PROJECT = "project"
 
 
 # Asked of a frame of the row: one pass over the frames, by option and row (`_frame_counts`).
@@ -36,6 +37,7 @@ _IN_CRITERIA = {
     Key.FILTER: "filters",
     Key.FORM: "forms",
     Key.CATALOG: "catalogs",
+    Key.PROJECT: "projects",
 }
 
 # (value, label, order, owner, link) of what the frames carry: the small table that holds the
@@ -62,7 +64,7 @@ _FRAME_FACTS = {
 }  # fmt: skip
 
 # The frames of the rows, one line per row, night, rig and filter: everything a frame-level
-# option asks, read once for the nine criteria instead of once per criterion.
+# option asks, read once for the ten criteria instead of once per criterion.
 _SHOT_GROUPS = (
     f"shot AS MATERIALIZED (SELECT {archive.ROW_OF_FRAME} AS row_key,"  # noqa: S608 - constants
     f" f.night_id, f.rig_id, f.filter_id FROM frames f WHERE {archive.SHOT} GROUP BY 1, 2, 3, 4)"
@@ -215,6 +217,10 @@ def _row_values(key: Key, criteria: Criteria) -> tuple[str, list[Any]]:
         narrowed, values = criteria.scope.sql
         form = _form("r.mosaic_key IS NOT NULL", archive.PRODUCTIONS.format(scope=narrowed))
         return f"SELECT r.row_key, {form} AS value FROM {_ROWS}", values  # noqa: S608
+    if key == Key.PROJECT:
+        finished, yes, no = archive.PROJECT_STATES[ProjectState.FINISHED], *ProjectState
+        state = f"CASE WHEN {finished} THEN '{yes}' ELSE '{no}' END"
+        return f"SELECT r.row_key, {state} AS value FROM {_ROWS}", []  # noqa: S608
     own, panel, join = _ROW_FACTS[key]
     sql = (
         f"SELECT r.row_key, {own} AS value FROM {_ROWS} UNION"  # noqa: S608 - constants
@@ -235,6 +241,11 @@ def _row_counts(conn: sqlite3.Connection, key: Key, criteria: Criteria) -> dict[
     return dict(conn.execute(sql, [*fact_values, *where_values]).fetchall())
 
 
+_ORDERS: dict[Key, list[str]] = {
+    Key.TYPE: list(Family), Key.FORM: list(Form), Key.PROJECT: list(ProjectState),
+}  # fmt: skip
+
+
 def _options(
     conn: sqlite3.Connection,
     key: Key,
@@ -246,7 +257,7 @@ def _options(
     if key in _ON_FRAMES:
         return _frame_universe(conn, key, written is not None), on_frames[key]
     held_rows = written[key] if written is not None else _row_counts(conn, key, Criteria())
-    order: list[str] = list(Family) if key == Key.TYPE else list(Form) if key == Key.FORM else []
+    order: list[str] = _ORDERS.get(key, [])
     values = sorted(held_rows, key=lambda v: (order.index(v) if v in order else 0, v.casefold()))
     # nothing else chosen: the counts are what the archive holds, already asked
     alone = choosing(criteria, key, ()) == Criteria()

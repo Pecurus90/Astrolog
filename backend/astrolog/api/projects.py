@@ -12,7 +12,6 @@ from ..db.transaction import transaction
 from ..site_of import home_site, home_tonight
 from ..spine import project_ahead, project_frames, project_read, project_write, rigs
 from ..spine.declarations import answer_key
-from ..vocab.bodies import added_of_slug, moves
 from .deps import get_db
 from .models_projects import (
     Framing,
@@ -61,16 +60,10 @@ def _rig_key(conn: sqlite3.Connection, rig_id: int) -> str:
 
 
 def _object_or_raise(conn: sqlite3.Connection, slug: str) -> None:
-    if moves(slug):
-        raise HTTPException(status_code=422, detail={"code": "moving_object"})
-    added = added_of_slug(slug)
-    found = conn.execute(
-        "SELECT 1 FROM catalog_entries WHERE slug = ? UNION ALL"
-        " SELECT 1 FROM added_objects WHERE key = ?",
-        (slug, added),
-    ).fetchone()
-    if found is None:
-        raise HTTPException(status_code=404, detail={"code": "object_not_found"})
+    code = project_write.refusal(conn, slug)
+    if code is not None:
+        status = 422 if code == project_write.MOVING else 404
+        raise HTTPException(status_code=status, detail={"code": code})
 
 
 def _exists_or_raise(
@@ -208,11 +201,13 @@ def _edit(conn: sqlite3.Connection, project_id: int, body: ProjectEdit, sent: se
 
 
 def _reopen_if_raised(conn: sqlite3.Connection, project_id: int, goal_before: float | None) -> None:
+    """Reopened, its frames leave the Archive: the derived rows follow again."""
     row = project_read.rows(conn, project_id)[0]
     goal = row["goal_s"]
     raised = goal is not None and (goal_before is None or goal > goal_before)
     if row["finished_at"] and raised and row["done_s"] < goal:
         conn.execute("UPDATE projects SET finished_at = NULL WHERE id = ?", (project_id,))
+        _follow(conn)
 
 
 @router.patch("/projects/{project_id}", response_model=ProjectDetail)

@@ -12,7 +12,7 @@ Le prove del frontend si chiamano col loro titolo e stanno in `frontend/tests/ar
 (la pagina), in `frontend/tests/archivio-criteri.test.tsx` (ricerca e criteri), e i nomi delle
 costellazioni in `frontend/tests/costellazioni.test.ts`;
 quelle del backend in `backend/tests/test_spine_archive.py` (cerca, ordina), in
-`backend/tests/test_spine_archive_criteria.py` (i nove criteri, la testa, i frame senza oggetto),
+`backend/tests/test_spine_archive_criteria.py` (i dieci criteri, la testa, i frame senza oggetto),
 in `backend/tests/test_spine_archive_mosaic.py` (le righe dei mosaici) e in
 `backend/tests/test_api_archive.py` (cosa la rotta manda).
 
@@ -90,6 +90,16 @@ conti, criteri e finestra dell'oggetto; i mosaici confermati restano nella loro 
 e' concluso tornano in Archivio**. Domani la riga sara' il **riepilogo di quel progetto**: un
 progetto chiuso, non un oggetto.
 
+**Chi non e' in corso e' finito** (Marco, 8/12/2026; tavola v83). Un setup di una riga e' un
+**progetto finito** quando ogni suo frame sta in un progetto chiuso («Segna come finito») o in un
+oggetto e setup segnati «Finito» alla prima scansione; una produzione lo e' quando lo sono tutti i
+suoi setup. La data e' il giorno del gesto; per il Finito della prima scansione, che non e' un
+progetto e in Progetti non c'e', il mese dell'ultima notte ripresa prima della risposta (i frame
+venuti dopo non la spostano). Un mosaico con un pannello ancora in corso non e' finito. Lo
+scrive chi scrive i frame dei progetti (`project_frames.write`, tabella `archive_finished`);
+l'Archivio lo legge su produzione, riga e setup della finestra (`spine/archive_finished.py`).
+Riaprire un progetto alzando l'obiettivo toglie l'etichetta nella stessa scrittura.
+
 **Due progetti sullo stesso oggetto si distinguono dal puntamento** (Marco, 22/9/2026): se le
 coordinate coincidono e' la stessa cosa -- riprese aggiunte allo stesso progetto, anche a un anno
 di distanza -- e se divergono sono **due progetti diversi sullo stesso oggetto**. Non e' l'anno a
@@ -132,10 +142,11 @@ la ASI533, non un oggetto che ha frame dell'una e dell'altra. Il periodo si legg
 trentuno dicembre, le due estreme comprese. Il numero dei pannelli di un mosaico resta quello del
 mosaico: e' cio' che il mosaico e', non cio' che e' stato ripreso nel periodo.
 
-**I criteri sono nove, a scelta multipla, e ogni voce dice quante righe darebbe** (tavola v56.11
-e v78, `Archivio.dc.html` 139-148; superano le tendine a una voce del disegno v31). In ordine:
+**I criteri sono dieci, a scelta multipla, e ogni voce dice quante righe darebbe** (tavola v56.11,
+v78 e v83, `Archivio.dc.html` 132-133; superano le tendine a una voce del disegno v31). In ordine:
 Periodo (gli anni delle notti), Tipo, Costellazione, Filtri, Produzioni (una, piu', mosaico),
-Sito, Ottica, Camera, Catalogo. Dentro un criterio basta una voce (o), fra criteri valgono tutti
+Sito, Ottica, Camera, Catalogo, Progetto (progetto finito, nessun progetto). Progetto guarda la
+riga intera: periodo e attrezzatura scelti non lo stringono (l'etichetta dice invece le produzioni mostrate). Dentro un criterio basta una voce (o), fra criteri valgono tutti
 (e). La regola che fa passare una riga e' una sola (`spine/archive.where`): la conta di una voce
 e' quella regola con le altre scelte accese e questa voce al posto di quelle del suo criterio,
 (`spine/archive_criteria.py`): una domanda raggruppata per i criteri della riga (tipo,

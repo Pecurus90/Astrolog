@@ -37,6 +37,27 @@ class ArchivePreview(BaseModel):
     )
 
 
+class ArchiveFinished(BaseModel):
+    """A finished project: closed with 'Segna come finito', or a Finito of the first reading
+    (tavola v83, `docs/domini/archivio.md`)."""
+
+    on: str = Field(
+        description="`YYYY-MM-DD`: the day it was closed; with `month_only`, the last night shot "
+        "before the first reading's answer, to be shown as its month."
+    )
+    month_only: bool = Field(description="A Finito of the first reading: not in Projects.")
+    project_id: int | None = Field(
+        description="To open it in Projects (`/progetti?p=`); null for a first reading's Finito."
+    )
+
+
+class ArchiveRowFinished(ArchiveFinished):
+    """The row's label: the latest finished production, and how many of them are finished."""
+
+    finished: int = Field(description="Its productions that are finished projects.")
+    productions: int = Field(description="All its productions: '1 di 5 produzioni' from two.")
+
+
 class ArchiveProduction(BaseModel):
     """The row shot with one optics and one camera: a production, until projects exist."""
 
@@ -49,6 +70,9 @@ class ArchiveProduction(BaseModel):
     untimed: int = Field(description="How many of its frames do not say how long they lasted.")
     filters: list[FilterUsed] = Field(
         description="The filters of these frames, in the one filter order; empty if unknown."
+    )
+    finished: ArchiveFinished | None = Field(
+        description="Every setup of it a finished project, the latest one's end; null otherwise."
     )
 
 
@@ -94,6 +118,10 @@ class ArchiveObject(BaseModel):
     previews: list[ArchivePreview] = Field(
         description="The card's photo places in order: one per production, as `productions`; "
         "one for a mosaic, of all its productions."
+    )
+    finished: ArchiveRowFinished | None = Field(
+        description="Null without a finished production: no label. An open project is not "
+        "here at all: its frames leave the Archive."
     )
 
 

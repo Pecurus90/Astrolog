@@ -4,7 +4,7 @@ took in each, the setups that took it, what the catalog says of it. The row is `
 import sqlite3
 from typing import Any
 
-from . import counts
+from . import archive_finished, counts, project_write
 from .night_detail import distance, rigs_with
 
 _FACTS = (
@@ -38,12 +38,15 @@ def detail(conn: sqlite3.Connection, row: dict[str, Any], scope: counts.Scope) -
         f" GROUP BY f.rig_id {counts.ORDER_BY_TIME}, f.rig_id",
         values,
     )
+    ends = archive_finished.of_rigs(conn, row["row_key"])
+    slug = row["catalog_slug"]
     return {
         "nights": [(t["night_id"], _counted(t)) for t in taken],
         "first_night": taken[0]["night_date"] if taken else None,
         "last_night": taken[-1]["night_date"] if taken else None,
         "sites": list(dict.fromkeys(t["site"] for t in taken)),
-        "rigs": rigs_with(conn, rigs),
+        "rigs": [r | {"finished": ends.get(r["id"])} for r in rigs_with(conn, rigs)],
+        "plannable": slug is not None and project_write.refusal(conn, slug) is None,
         "facts": facts(conn, row, _panel_slug(conn, scope.panel) if scope.panel else None),
     }
 

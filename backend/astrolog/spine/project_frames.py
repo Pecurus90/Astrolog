@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from ..db import derived_fresh
 from ..db.replace_table import replace_rows
-from . import project_offers
+from . import archive_finished, project_offers
 from .archive import OF_SLUG
 from .declarations import (  # the spine's door to the filter words (ADR 0030)
     MOSAIC_FIELD,
@@ -28,7 +28,7 @@ WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY pf.project_id
 
 # A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).
 _FRAMES = f"""
-SELECT f.id, f.rig_id, o.catalog_slug, e.slug AS mosaic_slug, fl.name AS filter_name,
+SELECT f.id, f.rig_id, f.object_id, o.catalog_slug, e.slug AS mosaic_slug, fl.name AS filter_name,
        f.exposure_s, f.set_aside, f.mosaic_key, f.panel_id, f.local_night, s.ra_deg, s.dec_deg,
        w.rotation_deg AS crota_deg, w.mirrored, p.created_at AS read_at
 FROM frames f LEFT JOIN objects o ON o.id = f.object_id
@@ -57,6 +57,7 @@ WHERE p.finished_at IS NULL"""
 class _Project:
     id: int
     framing: Framing | None
+    finished: bool = False
 
 
 def _projects(conn: sqlite3.Connection) -> dict[tuple[str, str], _Project]:
@@ -68,8 +69,29 @@ def _projects(conn: sqlite3.Connection) -> dict[tuple[str, str], _Project]:
                 r["ra_deg"], r["dec_deg"], r["rotation_deg"], r["cols"], r["rows"],
                 r["overlap_pct"],
             )  # fmt: skip
-        out[(r["catalog_slug"], r["rig_key"])] = _Project(r["id"], framing)
+        out[(r["catalog_slug"], r["rig_key"])] = _Project(
+            r["id"], framing, r["finished_at"] is not None
+        )
     return out
+
+
+def _seen(
+    frame: sqlite3.Row, project: _Project | None, panel: int | None, pair: tuple[str, str] | None
+) -> archive_finished.Seen | None:
+    """The frame as the Archive has it, with its holder (a closed project's even off its framing);
+    None out of the Archive (set aside, or an open project's outside a mosaic: `counts.ALONE`)."""
+    held = project if panel is not None or (project and project.finished) else None
+    mosaic = frame["mosaic_key"]
+    if frame["set_aside"] is not None or (held and not held.finished and mosaic is None):
+        return None
+    return archive_finished.Seen(
+        f"m:{mosaic}" if mosaic is not None else f"o:{frame['object_id']}",
+        frame["rig_id"],
+        held.id if held else None,
+        None if held else pair,
+        frame["read_at"],
+        frame["local_night"],
+    )
 
 
 def _panel(project: _Project, field: tuple[float, float] | None, frame: sqlite3.Row) -> int | None:
@@ -116,10 +138,13 @@ def write(conn: sqlite3.Connection) -> None:
     owned: list[tuple[int, int, int]] = []
     hours: dict[tuple[int, int, str], list[float]] = defaultdict(lambda: [0, 0.0])
     pairs: dict[tuple[str, str], project_offers.Pair] = {}
+    seen: list[archive_finished.Seen | None] = []
     for frame in conn.execute(_FRAMES):
         key = keys.get(frame["rig_id"], "")
         filter_key = answer_key("filter", frame["filter_name"])
         project, panel, offer_slug = _home(projects, fields.get(frame["rig_id"]), frame, key)
+        pair = (offer_slug, key) if key and offer_slug else None
+        seen.append(_seen(frame, project, panel, pair))
         if project is None:
             if key and offer_slug:  # a rig without a key cannot make a project
                 offer = pairs.setdefault((offer_slug, key), project_offers.Pair(frame["rig_id"]))
@@ -134,6 +159,7 @@ def write(conn: sqlite3.Connection) -> None:
         tally[0] += 1
         tally[1] += frame["exposure_s"] or 0.0
     project_offers.write(conn, pairs, fields)
+    archive_finished.write(conn, (s for s in seen if s is not None))
     held = _open_held(conn)
     replace_rows(conn, "project_frames", ("frame_id", "project_id", "panel"), owned)
     if _open_held(conn) != held:

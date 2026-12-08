@@ -45,6 +45,8 @@ export interface paths {
          *     `year`, `site`, `optics` and `camera` narrow the **frames**: a row passes with one of its
          *     frames in them, and its hours, filters, productions and panels are those frames' only --
          *     narrowed to 2025, a row tells 2025. `filter` asks the same frames and leaves the hours.
+         *     `project` asks the whole row: `finished` has a production all finished projects (the label),
+         *     `none` has not; period and gear chosen do not narrow it.
          *
          *     `key` narrows to the one row with that key (`items[].key`): the search opens an object so,
          *     where `q` would also find `M 10` and `M 101` for `M 1`. With `key`, `q` is not applied.
@@ -2506,6 +2508,28 @@ export interface components {
             options: components["schemas"]["ArchiveOption"][];
         };
         /**
+         * ArchiveFinished
+         * @description A finished project: closed with 'Segna come finito', or a Finito of the first reading
+         *     (tavola v83, `docs/domini/archivio.md`).
+         */
+        ArchiveFinished: {
+            /**
+             * On
+             * @description `YYYY-MM-DD`: the day it was closed; with `month_only`, the last night shot before the first reading's answer, to be shown as its month.
+             */
+            on: string;
+            /**
+             * Month Only
+             * @description A Finito of the first reading: not in Projects.
+             */
+            month_only: boolean;
+            /**
+             * Project Id
+             * @description To open it in Projects (`/progetti?p=`); null for a first reading's Finito.
+             */
+            project_id: number | null;
+        };
+        /**
          * ArchiveFound
          * @description How many of the rows found are objects and how many mosaics.
          */
@@ -2615,6 +2639,8 @@ export interface components {
              * @description The card's photo places in order: one per production, as `productions`; one for a mosaic, of all its productions.
              */
             previews: components["schemas"]["ArchivePreview"][];
+            /** @description Null without a finished production: no label. An open project is not here at all: its frames leave the Archive. */
+            finished: components["schemas"]["ArchiveRowFinished"] | null;
         };
         /**
          * ArchiveOption
@@ -2731,6 +2757,39 @@ export interface components {
              * @description The filters of these frames, in the one filter order; empty if unknown.
              */
             filters: components["schemas"]["FilterUsed"][];
+            /** @description Every setup of it a finished project, the latest one's end; null otherwise. */
+            finished: components["schemas"]["ArchiveFinished"] | null;
+        };
+        /**
+         * ArchiveRowFinished
+         * @description The row's label: the latest finished production, and how many of them are finished.
+         */
+        ArchiveRowFinished: {
+            /**
+             * On
+             * @description `YYYY-MM-DD`: the day it was closed; with `month_only`, the last night shot before the first reading's answer, to be shown as its month.
+             */
+            on: string;
+            /**
+             * Month Only
+             * @description A Finito of the first reading: not in Projects.
+             */
+            month_only: boolean;
+            /**
+             * Project Id
+             * @description To open it in Projects (`/progetti?p=`); null for a first reading's Finito.
+             */
+            project_id: number | null;
+            /**
+             * Finished
+             * @description Its productions that are finished projects.
+             */
+            finished: number;
+            /**
+             * Productions
+             * @description All its productions: '1 di 5 produzioni' from two.
+             */
+            productions: number;
         };
         /**
          * ArchiveTotals
@@ -4947,10 +5006,10 @@ export interface components {
         };
         /**
          * Key
-         * @description In the sheet's order (Archivio.dc.html 140).
+         * @description In the sheet's order (Archivio.dc.html 133, 'Progetto' last since v83).
          * @enum {string}
          */
-        Key: "year" | "type" | "constellation" | "filter" | "form" | "site" | "optics" | "camera" | "catalog";
+        Key: "year" | "type" | "constellation" | "filter" | "form" | "site" | "optics" | "camera" | "catalog" | "project";
         /**
          * Kind
          * @enum {string}
@@ -6318,7 +6377,12 @@ export interface components {
              * Rigs
              * @description Most time first, with the row's frames; frames with no known rig are out.
              */
-            rigs: components["schemas"]["NightRig"][];
+            rigs: components["schemas"]["ObjectRig"][];
+            /**
+             * Plannable
+             * @description The row's slug can be a project (`POST /projects`): the Planner opens on it with `?sel=&piano=&setup=`. False outside the catalog, for a body or a comet.
+             */
+            plannable: boolean;
             facts: components["schemas"]["ObjectWindowFacts"];
         };
         /**
@@ -6431,6 +6495,50 @@ export interface components {
             integration_s: number;
             /** Untimed */
             untimed: number;
+        };
+        /**
+         * ObjectRig
+         * @description A setup of the row: the Night's, and whether it is a finished project (tavola v83).
+         */
+        ObjectRig: {
+            /** Id */
+            id: number;
+            /**
+             * Name
+             * @description The name you gave it, if you gave it one.
+             */
+            name: string | null;
+            /** Optics */
+            optics: string | null;
+            /** Camera */
+            camera: string | null;
+            /** Focal Mm */
+            focal_mm: number | null;
+            /**
+             * Scale Arcsec Px
+             * @description Measured on its solved frames, median.
+             */
+            scale_arcsec_px: number | null;
+            /** Width Deg */
+            width_deg: number | null;
+            /** Height Deg */
+            height_deg: number | null;
+            /**
+             * Parts
+             * @description As in the Gear page, in the card's order.
+             */
+            parts: components["schemas"]["RigPart"][];
+            /**
+             * Frames
+             * @description Its frames that night.
+             */
+            frames: number;
+            /** Integration S */
+            integration_s: number;
+            /** Untimed */
+            untimed: number;
+            /** @description Every frame of the row with it in a finished project; null: the 'in corso' label when `plannable`. */
+            finished: components["schemas"]["ArchiveFinished"] | null;
         };
         /**
          * ObjectWindowFacts
@@ -7476,6 +7584,13 @@ export interface components {
             /** @description Running only. */
             tonight: components["schemas"]["ProjectTonight"] | null;
         };
+        /**
+         * ProjectState
+         * @description Whether the row has a finished project (tavola v83, filter 'Progetto'): an open one has
+         *     left the Archive.
+         * @enum {string}
+         */
+        ProjectState: "finished" | "none";
         /**
          * ProjectTonight
          * @description Running only, at the home site: the Dashboard's row (planner.md, "La carta della
@@ -10614,6 +10729,7 @@ export interface operations {
                 optics?: number[];
                 camera?: number[];
                 catalog?: string[];
+                project?: components["schemas"]["ProjectState"][];
                 sort?: "name" | "hours" | "recent";
             };
             header?: never;
