@@ -9,7 +9,7 @@ consegna nuova.
 `[data]` sulle tavole: una voce fatta **si cancella subito**; di una fatta a meta' resta solo
 cio' che manca, di nuovo `[da dare]`. Il testo lungo di un brief sta nel suo file accanto.
 
-Consegna controllata: v93.2 (8/12, zip di Marco), in `handoff/design/` al posto della v93.1:
+Consegna controllata: c879762e (v93.2, 8/12, zip di Marco), in `handoff/design/` al posto della v93.1:
 fatte le due voci del C6e (stati delle camere N.I.N.A., dithering da 1, nomi veri delle stelle).
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che
