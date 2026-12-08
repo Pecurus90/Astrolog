@@ -1165,3 +1165,70 @@ Tavola `Planner.dc.html` (desktop 17-120 e 252-256, telefono 267-346), `CieloCri
   la scheda e' l'unico posto che dice come sale l'oggetto; a Design nello stesso brief.
 - **«Soglie cambiate: le ore si stanno riscrivendo.»** compare per ogni riscrittura (anche dopo un
   oggetto aggiunto o un sito cambiato). Parola da rivedere con Design nel brief.
+
+## Planner -- Cielo profondo, il modo Inquadratura senza carta (passo 44.3 C6c1, tavola v84, 8/12)
+
+Tavola `Planner.dc.html` desktop 143-249, script 907-1065. Si entra da «Pianifica» (`?piano=`), si
+esce con «← Cielo» o Esc. Telefono (foglio a tre altezze, linguette, «Come si inquadra»): C6c3; per
+ora al telefono «Pianifica» non cambia la pagina. La carta `Pose`, Salva, avvisi e ingressi da Progetti e
+Archivio: C6c2.
+- **Immagine di Aladin, «Immagine ▾», crediti.** App: solo lo schema alla scala vera, con «Senza la
+  carta del cielo: lo schema è alla scala vera.». Perche': Aladin e' il passo 45 (`carta.md`).
+- **Spostare il centro.** Tavola: trascinare il cielo, frecce, «Rimetti al centro», pinch. App: il
+  centro e' quello dei frame (o del progetto) oppure l'oggetto; niente gesto. Perche': serve la
+  conversione piano → RA/Dec, che e' della carta (piano C6). Il suggerimento dice «[ ] ruota · + −
+  zoom · A adatta» senza «Frecce sposta»; la pillola dei frame non dice «trascina per spostarla».
+- **«Copia» centro e rotazione per N.I.N.A. o ASIAIR.** App: la pillola del centro senza «Copia».
+  Perche': la rotazione di N.I.N.A. e' 360 meno la nostra (`planner.md`) e quella di ASIAIR non e'
+  ancora verificata: serve un campo dall'API (C6c3).
+- **Rotazione 0-179°.** Tavola: 0-359. App: 0-179, il contratto (`planner.md`, «La rotazione»,
+  Marco): girato di mezzo giro il campo copre lo stesso cielo. La maniglia salta dall'altra parte
+  passando i 180°.
+- **Il segno dell'oggetto e la tacca del lato alto.** Tavola: un anello sul centro dell'oggetto e una
+  tacca accesa sul lato alto del campo. App: solo l'ellisse dell'oggetto (dall'API) e i pannelli.
+- **Zoom.** Tavola: pinch e scala libera. App: + e − da tastiera attorno alla scala che fa stare
+  tutto, «Adatta» la rimette; la scala non cambia ruotando (il raggio del disegno, non il suo
+  ingombro).
+- **Altezza adesso.** Tavola: «52° NE» nella pillola dell'oggetto. App: solo «52°». Perche': i punti
+  del `track` hanno l'azimut ma non il settore (`toward`); campo da aggiungere all'API.
+- **Setup ▾, campionamento.** Tavola: «2,6 px per stella, ideale · consiglio: dithering ogni pochi
+  frame». App: le parole di Meteo («ottimo», «sottocampionato», «sovracampionato», `planner.md` «I
+  giudizi») e i consigli approvati di `planner.md` («Bin 2 × 2 … con bin 2 × 2, {s}″/px», «Dithering
+  e drizzle … pixel fino a {p} µm»); niente «px per stella» (non e' un campo) e nessun consiglio
+  quando e' ottimo. A Design: le parole di Meteo anche qui.
+- **Seeing.** Tavola: «Seeing tipico di Cima Ekar: 2,6″, dalle tue riprese (simulato)». App: il
+  seeing previsto (mediana delle ore visibili stanotte) e quattro frasi per quando manca: sito o
+  cielo non pronto, nessuna ora visibile, chiave Meteoblue, nessuna previsione. Testi nuovi.
+- **«Confronta col campo di, tratteggiato».** Frase monca della tavola (198): «Confronta col campo
+  di un altro setup, tratteggiato». A Design.
+- **Setup virtuale.** Tavola: sensore «{id} · {forma} · {µm} µm», campo con la focale risultante.
+  App: «{nome} · {µm} µm» raggruppati per uso (Cielo profondo, Pianeti, Sole, Altri, come
+  `planner.md` «Il setup»), campo «{W} × {H} · {s}″/px» senza la focale. Perche': l'API non da' la
+  forma del sensore. La focale parte da quella del setup scelto; senza sensori «Elenco dei sensori
+  vuoto.»
+- **Setup senza campo.** Tavola: nessuno stato. App: la riga con «Campo sconosciuto: in
+  Attrezzatura mancano la focale o il sensore.», non sceglibile; nessun setup in Attrezzatura: al
+  centro «Il setup non ha un campo…» e resta «+ Setup virtuale».
+- **Entra nel campo, senza dimensione.** Tavola: nessuno stato. App: «? dimensione sconosciuta»
+  (Fit `unknown`).
+- **Mesi buoni.** Tavola: «Più alta da {sito}», «Senza Luna», «Mesi buoni ancora per», «Inizia
+  tra». App: niente; restano la pillola, il periodo, le barre, «Una notte di {mese}» (il mese
+  migliore di Crea) e «Un altro sito». Perche': nessun campo (C3d parcheggiato); «non sale mai» e
+  «resta sotto i 30°» sono una frase sola, «Da {sito} resta sotto i {alt}». Note senza «dati
+  simulati».
+- **Il riquadro libero, la scala.** Le misure del riquadro (246 px in alto, 186 in basso) sono
+  quelle della tavola; il mosaico aperto non lo restringe.
+- **Il telaio.** Tavola: telaio `pieno` (testa di 64 px, niente cornice, cielo alto `100vh − 80`).
+  App: niente modi (Cielo profondo, Sistema solare, Eventi) come la tavola, ma cornice e testa del
+  telaio restano; il cielo e' alto `100vh − 194` (minimo 560), cosi' righello e Mosaico stanno nella
+  finestra. Perche': il telaio pieno e' del guscio (`Layout`), non della pagina.
+- **Caricamento ed errori.** Tavola: nessuno stato. App: al centro lo `Scheletro` mentre si calcola,
+  l'`Avviso` «!» con «Riprova» se AstroLog non risponde (anche l'elenco dei setup), «?» per oggetto
+  sparito o setup senza campo.
+- **Scelte piccole** (confronto, fattore, mono/colore, sovrapposizione). Tavola: `pillC`, la scelta
+  con l'anello e senza fondo. App: le pillole comuni (`PillolaScelta`), la scelta piena.
+- **La pillola «Inquadratura dai tuoi frame».** Tavola: `role="status"` (160). App: `role="note"`:
+  uno stato annunciato e' di `Avviso` (`tools/controlli_veste.py`); la pillola resta, segno e parole
+  compresi.
+- **Testi nuovi** (la tavola non li ha): «Inquadratura in calcolo…» (detto dallo scheletro), «Campi in calcolo…», «Scrivi
+  la focale per vedere il campo.», «Centro: {RA Dec}» nella pillola del centro.

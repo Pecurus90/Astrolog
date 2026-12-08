@@ -36,9 +36,37 @@ function decimale(n: number): string {
 }
 
 // [T] Planner v84 786: a degree from 60 arcmin up, whole arcmin from 10
-function misuraAngolare(arcmin: number): string {
+export function misuraAngolare(arcmin: number): string {
   if (arcmin >= 60) return `${decimale(arcmin / 60)}\u00b0`
   return `${arcmin >= 10 ? Math.round(arcmin) : decimale(arcmin)}\u2032`
+}
+
+/** A field as the tavola writes it (947): "1,2\u00b0 \u00d7 0,8\u00b0", from the backend's degrees. */
+export function campoScritto(larghezza: number, altezza: number): string {
+  return t("planner.frame.size", {
+    l: misuraAngolare(larghezza * 60),
+    a: misuraAngolare(altezza * 60),
+  })
+}
+
+/** The track's point nearest the computer's clock, or null outside the night it covers. */
+export function puntoDiAdesso(track: readonly Punto[], adesso = Date.now()): Punto | null {
+  const primo = track[0]
+  const ultimo = track[track.length - 1]
+  if (!primo || !ultimo || adesso < Date.parse(primo.at) || adesso > Date.parse(ultimo.at))
+    return null
+  let vicino = primo
+  for (const p of track)
+    if (Math.abs(Date.parse(p.at) - adesso) < Math.abs(Date.parse(vicino.at) - adesso)) vicino = p
+  return vicino
+}
+
+// [T] CieloNotte v84 1037: a month's bar at 12 h fills 80%
+const ORE_PIENE_S = 12 * 3600
+
+/** A month's bar height, its visible hours on a 12 h scale, never under `minimo` percent. */
+export function altezzaDelMese(visibili: number, minimo: number): string {
+  return `max(${minimo}%, min(100%, ${((visibili / ORE_PIENE_S) * 80).toFixed(0)}%))`
 }
 
 /** The night's frame of a curve: x of an instant over the track's span, 0..larghezza. */

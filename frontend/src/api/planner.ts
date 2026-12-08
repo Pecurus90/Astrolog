@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query"
 
 import { t } from "../i18n"
 import { api } from "./client"
@@ -87,6 +93,104 @@ export function useOggettoPlanner(key: string | null, altitudine: number | null,
       })
       // 404: an old ?sel= link or a removed object; anything else, the backend failed
       if (error) throw new Error(t(response.status === 404 ? "archive.gone" : "planner.failed"))
+      return data
+    },
+  })
+}
+
+export type FrameIn = components["schemas"]["FrameIn"]
+export type PlannerFrame = components["schemas"]["PlannerFrame"]
+export type SetupFrame = components["schemas"]["SetupFrame"]
+export type TrialIn = components["schemas"]["TrialIn"]
+export type CreateIn = components["schemas"]["CreateIn"]
+export type PlannerCreate = components["schemas"]["PlannerCreate"]
+export type SensorOut = components["schemas"]["SensorOut"]
+
+/** Why the field has no answer: the object is gone, a rig lacks its field, or the backend. */
+export type ErroreCampo = "not_found" | "no_field" | "failed"
+
+/** The object in the field of each setup at the angle and mosaic asked (`POST .../frame`). */
+export function useCampoPlanner(key: string, domanda: FrameIn, attiva = true) {
+  return useQuery({
+    queryKey: ["planner", "frame", key, domanda],
+    enabled: attiva,
+    placeholderData: keepPreviousData,
+    retry: false,
+    queryFn: async () => {
+      const { data, error, response } = await api.POST("/api/v1/planner/object/{key}/frame", {
+        params: { path: { key } },
+        body: domanda,
+      })
+      if (error) {
+        const codice: ErroreCampo =
+          response.status === 404 ? "not_found" : response.status === 409 ? "no_field" : "failed"
+        throw new Error(codice)
+      }
+      // openapi-fetch widens the points' [x, y] pairs to number[]: the schema's own type
+      return data as PlannerFrame
+    },
+  })
+}
+
+/** One field per setup of the list, as `useCampoPlanner` (the Setup popover: each row its own field). */
+export function useCampiDeiSetup(key: string, domande: readonly FrameIn[], attiva: boolean) {
+  return useQueries({
+    queries: domande.map((domanda) => ({
+      queryKey: ["planner", "frame", key, domanda],
+      enabled: attiva,
+      retry: false,
+      queryFn: async () => {
+        const { data, error } = await api.POST("/api/v1/planner/object/{key}/frame", {
+          params: { path: { key } },
+          body: domanda,
+        })
+        if (error) throw new Error("failed")
+        return data as PlannerFrame
+      },
+    })),
+  })
+}
+
+/** Crea's proposal for this object and setup (`POST .../create`): name, best month, rows. */
+export function useCreaPlanner(key: string, domanda: CreateIn, attiva = true) {
+  return useQuery({
+    queryKey: ["planner", "create", key, domanda],
+    enabled: attiva,
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error } = await api.POST("/api/v1/planner/object/{key}/create", {
+        params: { path: { key } },
+        body: domanda,
+      })
+      if (error) throw new Error(t("planner.failed"))
+      return data
+    },
+  })
+}
+
+/** Our sensors for the trial setup, deep sky first (`GET /planner/sensors`). */
+export function useSensori(attiva: boolean) {
+  return useQuery({
+    queryKey: ["planner", "sensors"],
+    enabled: attiva,
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/planner/sensors", {
+        params: { query: { first: "deep_sky" } },
+      })
+      if (error) throw new Error(t("planner.failed"))
+      return data
+    },
+  })
+}
+
+/** Attrezzatura's rigs, as Progetti's Modifica reads them. */
+export function useSetupDellAttrezzatura() {
+  return useQuery({
+    queryKey: ["gear"],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/gear")
+      if (error) throw new Error(t("planner.failed"))
       return data
     },
   })

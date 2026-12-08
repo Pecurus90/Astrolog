@@ -11,6 +11,7 @@ import { useFormato } from "./componenti/formato"
 import { Pagina } from "./componenti/Pagina"
 import { type Chiave, oraDelSito, oreEMinuti, t } from "./i18n"
 import { PlannerCerca } from "./PlannerCerca"
+import { PlannerInquadra } from "./PlannerInquadra"
 import { CRITERI_DI_PARTENZA, type Criteri, domanda, riassunto } from "./PlannerDati"
 import { PlannerScheda } from "./PlannerScheda"
 import { usePreferenze } from "./preferenze"
@@ -29,6 +30,9 @@ const ALTEZZA = {
   desktop: "clamp(620px, calc(100vh - 150px), 940px)",
   telefono: "max(470px, calc(100svh - 236px))",
 }
+// [T] Planner v84 1079 `altD`: the Inquadratura on desktop, minus the frame the app keeps
+// (padding 40+24 above and below, head and gap): the ruler stays above the fold
+const ALTEZZA_INQUADRA = "max(560px, calc(100vh - 194px))"
 const POPOVER: CSSProperties = {
   background: "var(--carta)",
   color: "var(--testo)",
@@ -75,6 +79,7 @@ export function Planner() {
   const [altriOn, setAltriOn] = useState(false)
 
   const scelto = indirizzo.get("sel")
+  const piano = indirizzo.get("piano")
   const altezzaImp = impostazione(preferenze, "planner_alt_deg")
   const durataImp = impostazione(preferenze, "planner_min_min")
   const oreMese = impostazione(preferenze, "planner_month_min") / 60
@@ -282,9 +287,11 @@ export function Planner() {
     </div>
   )
 
+  // The phone's Inquadratura (a sheet) is C6c3: there the plan stays the card for now
+  const inquadra = !tel && piano !== null && piano === scelto && oggetto.data !== undefined
   const cielo: CSSProperties = {
     position: "relative",
-    height: ALTEZZA[formato],
+    height: inquadra ? ALTEZZA_INQUADRA : ALTEZZA[formato],
     borderRadius: tel ? "var(--raggio-carta-tel)" : "var(--raggio-carta)",
     overflow: "hidden",
     background: `radial-gradient(120% 90% at 50% ${tel ? 52 : 58}%, var(--cielo-fondo) 0%, var(--cielo) 64%)`,
@@ -294,7 +301,20 @@ export function Planner() {
   }
 
   let sezione: ReactNode
-  if (tel) {
+  if (inquadra && oggetto.data) {
+    sezione = (
+      <section aria-label={t("planner.plan.aria", { id: oggetto.data.row.name })} style={cielo}>
+        <PlannerInquadra
+          key={piano}
+          oggetto={oggetto.data}
+          notte={stanotte}
+          sito={sito}
+          oreMese={oreMese}
+          onTorna={() => segna(scelto, null)}
+        />
+      </section>
+    )
+  } else if (tel) {
     sezione = (
       <section
         aria-label={sito ? t("planner.sky", { sito }) : t("planner.sky.noSite")}
@@ -537,6 +557,7 @@ export function Planner() {
           oreMese={oreMese}
           pctStagione={pctStagione}
           formato={formato}
+          intero={inquadra}
         />
       )}
     </>
@@ -548,7 +569,8 @@ export function Planner() {
         data-pagina="planner"
         style={{ display: "flex", flexDirection: "column", gap: tel ? 12 : 16 }}
       >
-        {modi}
+        {/* [T] v84 `M.sopra && !qOn`: the Inquadratura hides the modes */}
+        {!inquadra && modi}
         {sezione}
         {tel && listaOn && (
           <Carta formato="telefono" colonne={12} padding="14px 18px 18px" gap={8}>

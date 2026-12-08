@@ -6,7 +6,14 @@ import type { components } from "./api/schema"
 import { Carta } from "./componenti/Carta"
 import type { Formato } from "./componenti/Tema"
 import { gradi, mesiBrevi, nomeDelMese, numero, oraDelSito, oreEMinuti, t } from "./i18n"
-import { asseDellaNotte, oreDellAsse, percorso, periodo, verso } from "./PlannerDati"
+import {
+  altezzaDelMese,
+  asseDellaNotte,
+  oreDellAsse,
+  percorso,
+  periodo,
+  verso,
+} from "./PlannerDati"
 
 type Notte = components["schemas"]["TonightOut"]
 
@@ -16,8 +23,6 @@ const H = 200
 const Y = (a: number) => ((90 - Math.max(-5, Math.min(90, a))) / 95) * H
 // [T] CieloNotte v84 1025: the altitude scale's marks
 const TACCHE = [90, 60, 30, 0]
-// [T] CieloNotte v84 1037: a month's bar at 12 h fills 80%
-const ORE_PIENE_S = 12 * 3600
 const BANDE = ["broad", "oiii", "narrow"] as const
 
 const NOTA: CSSProperties = { fontSize: 13, color: "var(--tenue)", textWrap: "pretty" }
@@ -34,6 +39,7 @@ export function CieloNotte({
   oreMese,
   pctStagione,
   formato,
+  intero = false,
 }: {
   oggetto: PlannerObject
   notte: Notte | undefined
@@ -41,8 +47,11 @@ export function CieloNotte({
   oreMese: number
   pctStagione: number
   formato: Formato
+  /** Under the Inquadratura the two cards take the whole row (tavola v84 1079, colA/colB). */
+  intero?: boolean
 }) {
   const tel = formato === "telefono"
+  const largo = tel || intero
   const r = oggetto.row
   const alt = oggetto.altitude_deg ?? 0
   const traccia = oggetto.track
@@ -126,7 +135,7 @@ export function CieloNotte({
       {traccia.length > 1 && (
         <Carta
           formato={formato}
-          colonne={tel ? 12 : 8}
+          colonne={largo ? 12 : 8}
           padding={pad}
           gap={14}
           ritardo={0}
@@ -366,7 +375,7 @@ export function CieloNotte({
       {mesi.length === 12 && (
         <Carta
           formato={formato}
-          colonne={tel ? 12 : 4}
+          colonne={largo ? 12 : 4}
           padding={pad}
           gap={14}
           ritardo={60}
@@ -429,7 +438,7 @@ export function CieloNotte({
                     width: "100%",
                     maxWidth: 24,
                     borderRadius: "6px 6px 3px 3px",
-                    height: `max(3%, min(100%, ${((m.visible_s / ORE_PIENE_S) * 80).toFixed(0)}%))`,
+                    height: altezzaDelMese(m.visible_s, 3),
                     background: m.good ? "var(--accento)" : "var(--traccia)",
                     boxShadow: meseDiStanotte === i + 1 ? "0 0 0 2px var(--testo)" : "none",
                   }}
