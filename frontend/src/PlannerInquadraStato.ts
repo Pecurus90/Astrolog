@@ -19,7 +19,7 @@ import { campoScritto, misuraAngolare, puntoDiAdesso } from "./PlannerDati"
 import { stagioneDi } from "./PlannerInquadraColonna"
 import { GIRO } from "./PlannerInquadraComandi"
 import { type Priorita, type RigaChiesta, type Schema, SCHEMI } from "./PlannerInquadraPose"
-import { disponi } from "./PlannerInquadraSchema"
+import { type Foglio, disponi } from "./PlannerInquadraSchema"
 import { type Prova, type RigaSetup, frameDelSetup } from "./PlannerInquadraSetup"
 
 type Rig = components["schemas"]["RigOnPage"]
@@ -44,11 +44,14 @@ export function useInquadra({
   setupIniziale,
   sito,
   onTorna,
+  foglio = null,
 }: {
   oggetto: PlannerObject
   setupIniziale: number | null
   sito: string
   onTorna: () => void
+  /** The phone's sheet, where the field sits; null on the desktop. */
+  foglio?: Foglio | null
 }) {
   const key = oggetto.row.key
   const gear = useSetupDellAttrezzatura()
@@ -274,7 +277,8 @@ export function useInquadra({
     ...(campo.data?.outline ?? []),
     ...(paragone.data?.setups[0]?.panels.flat() ?? []),
   ]
-  const d = disponi(box.w, box.h, punti, zoom)
+  // tavola v84 1083: with Mosaico open the phone's field goes above its card, the sheet closed
+  const d = disponi(box.w, box.h, punti, zoom, foglio && pop === "mos" ? "mos" : foglio)
   const adesso = puntoDiAdesso(oggetto.track)
   const senzaSito = oggetto.state === "no_site"
   const oraL = senzaSito
@@ -440,6 +444,27 @@ export function useInquadra({
       (prova ? "" : ` \u{00b7} ${statoL}`)
     : ""
 
+  // tavola v84 990 `riassT`: the phone's line, without the object (its pill says it) and the season
+  const inCorsoBreve =
+    progetto && !prova
+      ? progetto.goal_s === null
+        ? t("planner.save.running.noGoal.short", { fatte: oreEMinuti(progetto.done_s) })
+        : t("planner.save.running.short", {
+            fatte: oreEMinuti(progetto.done_s),
+            ob: oreEMinuti(progetto.goal_s),
+          })
+      : null
+  const riassuntoBreve = pc
+    ? (prova ? t("planner.save.summary.trial") : inCorsoBreve ? `${inCorsoBreve} \u{00b7} ` : "") +
+      [
+        prova && s0
+          ? t("planner.frame.trial.short", { f: numero(Math.round(s0.focal_mm)) })
+          : nomeSetup,
+        mos(cols, rows),
+        `${t(SCHEMI[pc.scheme])} ${oreEMinuti(pc.total_s ?? 0)}`,
+      ].join(" \u{00b7} ")
+    : ""
+
   const adatta = () => setZoom(1)
   const tasto = (e: KeyboardEvent<HTMLDivElement>) => {
     const azione: Record<string, () => void> = {
@@ -553,6 +578,7 @@ export function useInquadra({
     avvisoSalva,
     inCorso,
     riassunto,
+    riassuntoBreve,
     stagione,
     meseDiRitorno,
     salvataggio,

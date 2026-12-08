@@ -1,4 +1,4 @@
-import type { PointerEvent as EventoPuntatore } from "react"
+import type { CSSProperties, PointerEvent as EventoPuntatore } from "react"
 import { useEffect, useRef, useState } from "react"
 
 import type { PlannerFrame, SetupFrame } from "./api/planner"
@@ -26,6 +26,19 @@ export interface Disposizione {
   k: number
 }
 
+/** The phone's sheet: closed, half, full; `mos` while the Mosaico card is open. */
+export type Foglio = "chiuso" | "meta" | "pieno" | "mos"
+
+// [T] Planner v84 533: on the phone the field follows the sheet: centre y and box height as
+// fractions of the height, then a zoom factor; 30 px a side
+const TELEFONO: Record<Foglio, readonly [number, number, number]> = {
+  chiuso: [0.51, 0.45, 1],
+  meta: [0.27, 0.45, 0.7],
+  pieno: [0.12, 0.45, 0.6],
+  mos: [0.305, 0.22, 1],
+}
+const LATI_TEL = 30
+
 /** Where the plane sits: the field's centre in the free box, the whole drawing inside it at
  *  any angle (its farthest point as radius), times the zoom. Layout only. */
 export function disponi(
@@ -33,10 +46,16 @@ export function disponi(
   altezza: number,
   punti: readonly Punto[],
   zoom: number,
+  foglio: Foglio | null = null,
 ): Disposizione {
+  const raggio = Math.max(1, ...punti.map(([x, y]) => Math.hypot(x, y)))
+  if (foglio) {
+    const [fy, fh, zf] = TELEFONO[foglio]
+    const lato = Math.min(Math.max(200, larghezza - 2 * LATI_TEL), altezza * fh)
+    return { cx: larghezza / 2, cy: altezza * fy, k: (lato / (2 * raggio)) * zoom * zf }
+  }
   const alto = Math.max(110, altezza - BASSO - ALTO)
   const cy = ALTO + alto / 2
-  const raggio = Math.max(1, ...punti.map(([x, y]) => Math.hypot(x, y)))
   const k = (Math.min(Math.max(220, larghezza - 2 * LATI), alto) / (2 * raggio)) * zoom
   return { cx: larghezza / 2, cy, k }
 }
@@ -63,6 +82,7 @@ export function PlannerInquadraSchema({
   onRotazione,
   etichetta,
   centro,
+  ritirati = false,
 }: {
   /** The centre's pill: "21h 12m 03s, +59 deg 59' 10", 20 deg" and the text "Copia" writes; null on
    *  the phone (tavola v84 348-357 has none). */
@@ -77,8 +97,14 @@ export function PlannerInquadraSchema({
   rotazione: number
   onRotazione: (gradi: number) => void
   etichetta: string
+  /** Handle and label withdrawn (phone, sheet full: tavola v84 1116 `hOp`). */
+  ritirati?: boolean
 }) {
   const presa = useRef<boolean>(false)
+  const via: CSSProperties = {
+    opacity: ritirati ? 0 : 1,
+    transition: "opacity .3s",
+  }
   const passo = PASSI.find((g) => g * d.k >= PASSO_PX) ?? PASSI[PASSI.length - 1] ?? 600
   const pg = passo * d.k
   const pannelli = campo.panels
@@ -173,6 +199,8 @@ export function PlannerInquadraSchema({
           background: "transparent",
           padding: 0,
           cursor: "grab",
+          ...via,
+          pointerEvents: ritirati ? "none" : "auto",
         }}
       >
         <span
@@ -216,6 +244,7 @@ export function PlannerInquadraSchema({
           color: "var(--cielo-accento-testo)",
           whiteSpace: "nowrap",
           pointerEvents: "none",
+          ...via,
         }}
       >
         {etichetta}

@@ -14,6 +14,14 @@ import {
 } from "./i18n"
 import { altezzaDelMese } from "./PlannerDati"
 
+// [T] tavola v84 397-418: a section of the phone's sheet, a line under it
+const SEZIONE: CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 6,
+  borderBottom: "1px solid var(--linea)",
+}
+
 const CARTA: CSSProperties = {
   flex: "none",
   background: "var(--carta)",
@@ -28,14 +36,22 @@ export function CartaDelProgetto({
   nome,
   onNome,
   due,
+  foglio = false,
 }: {
+  /** Inside the phone's sheet (tavola v84 397-398): a line under it, no card. */
+  foglio?: boolean
   nome: string
   onNome: (n: string) => void
   /** "{id} ha frame con 2 setup...": the note and its "Passa a" buttons; null with one. */
   due: { l: string; alt: { l: string; on: () => void }[] } | null
 }) {
   return (
-    <section aria-label={t("planner.plan.name")} style={{ ...CARTA, padding: "12px 18px 14px" }}>
+    <section
+      aria-label={t("planner.plan.name")}
+      style={
+        foglio ? { ...SEZIONE, padding: "14px 0 12px" } : { ...CARTA, padding: "12px 18px 14px" }
+      }
+    >
       <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <span
           style={{
@@ -55,10 +71,10 @@ export function CartaDelProgetto({
           onChange={(e) => onNome(e.target.value)}
           style={{
             width: "100%",
-            minHeight: 40,
+            minHeight: foglio ? 44 : 40,
             boxSizing: "border-box",
             padding: "0 14px",
-            fontSize: 15,
+            fontSize: foglio ? 16 : 15,
           }}
         />
       </label>
@@ -107,13 +123,44 @@ export function stagioneDi(oggetto: PlannerObject): Stagione {
   return oggetto.back_month !== null && oggetto.window_until === null ? "waiting" : "good"
 }
 
+/** The season's pill: good, waiting until a month, never, no site. */
+export function pillolaDellaStagione(oggetto: PlannerObject): { esito: Esito; testo: string } {
+  const back = oggetto.back_month
+  return {
+    noSite: { esito: "mancante" as const, testo: t("planner.season.noSite") },
+    never: { esito: "non adatta" as const, testo: t("planner.season.never") },
+    good: { esito: "buona" as const, testo: t("planner.season.good") },
+    waiting: {
+      esito: "incerta" as const,
+      testo: t("planner.season.waiting", { mese: back ? nomeDelMese(back) : "" }),
+    },
+  }[stagioneDi(oggetto)]
+}
+
+/** The good months in short (tavola v84 1052-1058 `breve`): "Ott - feb", "Mai", "Senza sito". */
+export function stagioneBreve(oggetto: PlannerObject): string {
+  const stato = stagioneDi(oggetto)
+  if (stato === "noSite") return t("planner.season.noSite.short")
+  if (stato === "never") return t("planner.season.never.short")
+  const f = oggetto.best_from
+  const a = oggetto.best_to
+  const b = mesiBrevi()
+  if (f === null || a === null) return t("planner.season.all")
+  if (f === a) return maiuscola(b[f - 1] ?? "")
+  return t("planner.season.span", { da: maiuscola(b[f - 1] ?? ""), a: b[a - 1] ?? "" })
+}
+
 /** **Mesi buoni** (tavola v84 224-231, 1047-1064) from the card's months, season and best month. */
 export function CartaDeiMesi({
   oggetto,
   sito,
   oreMese,
   meseMigliore,
+  foglio = false,
 }: {
+  /** Inside the phone's sheet (tavola v84 411-418): the site where the pill was, the pill is
+   *  in the sheet's head; no card. */
+  foglio?: boolean
   oggetto: PlannerObject
   sito: string
   oreMese: number
@@ -125,15 +172,7 @@ export function CartaDeiMesi({
   const nessuna = mesi.every((m) => m.visible_s === 0)
   const stato = stagioneDi(oggetto)
   const back = oggetto.back_month
-  const pillola: Record<Stagione, { esito: Esito; testo: string }> = {
-    noSite: { esito: "mancante", testo: t("planner.season.noSite") },
-    never: { esito: "non adatta", testo: t("planner.season.never") },
-    good: { esito: "buona", testo: t("planner.season.good") },
-    waiting: {
-      esito: "incerta",
-      testo: t("planner.season.waiting", { mese: back ? nomeDelMese(back) : "" }),
-    },
-  }
+  const pillola = pillolaDellaStagione(oggetto)
   const f = oggetto.best_from
   const a = oggetto.best_to
   const lungo =
@@ -207,18 +246,38 @@ export function CartaDeiMesi({
         })
 
   return (
-    <section aria-label={t("planner.season.title")} style={{ ...CARTA, padding: "14px 18px" }}>
+    <section
+      aria-label={t("planner.season.title")}
+      style={
+        foglio ? { ...SEZIONE, gap: 10, padding: "16px 0" } : { ...CARTA, padding: "14px 18px" }
+      }
+    >
       <span
         style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
       >
-        <b style={{ fontSize: 15, fontWeight: 600 }}>{t("planner.season.title")}</b>
-        <Pillola esito={pillola[stato].esito} testo={pillola[stato].testo} dimensione="piccola" />
+        <b style={{ fontSize: foglio ? 16 : 15, fontWeight: 600 }}>{t("planner.season.title")}</b>
+        {foglio ? (
+          <span style={{ fontSize: 12, color: "var(--tenue)" }}>
+            {t("planner.season.from", { sito })}
+          </span>
+        ) : (
+          <Pillola esito={pillola.esito} testo={pillola.testo} dimensione="piccola" />
+        )}
       </span>
       <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <b style={{ fontSize: 24, fontWeight: 300, lineHeight: 1.1, textWrap: "pretty" }}>
+        <b
+          style={{
+            fontSize: foglio ? 26 : 24,
+            fontWeight: 300,
+            lineHeight: 1.1,
+            textWrap: "pretty",
+          }}
+        >
           {lungo}
         </b>
-        <span style={{ fontSize: 12, color: "var(--tenue)", textWrap: "pretty" }}>{sub}</span>
+        <span style={{ fontSize: foglio ? 13 : 12, color: "var(--tenue)", textWrap: "pretty" }}>
+          {sub}
+        </span>
       </span>
       <div
         role="img"
@@ -228,7 +287,7 @@ export function CartaDeiMesi({
           gridTemplateColumns: "repeat(12,minmax(0,1fr))",
           gap: 4,
           alignItems: "end",
-          height: 44,
+          height: foglio ? 64 : 44,
         }}
       >
         {Array.from({ length: 12 }, (_, i) => (
@@ -274,13 +333,18 @@ export function CartaDeiMesi({
       {righe.map((r) => (
         <span
           key={r.l}
-          style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13 }}
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            gap: 12,
+            fontSize: foglio ? 14 : 13,
+          }}
         >
           <span style={{ flex: "none", color: "var(--tenue)" }}>{r.l}</span>
           <span style={{ textAlign: "right", textWrap: "pretty" }}>{r.v}</span>
         </span>
       ))}
-      <span style={{ fontSize: 11, color: "var(--tenue)" }}>{nota}</span>
+      <span style={{ fontSize: foglio ? 12 : 11, color: "var(--tenue)" }}>{nota}</span>
     </section>
   )
 }

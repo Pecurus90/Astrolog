@@ -50,6 +50,7 @@ function nomeDi(r: { filter_name: string | null; passband: string }, prova: bool
 
 const LINEA: CSSProperties = { borderTop: "1px solid var(--linea)" }
 const TENUE: CSSProperties = { fontSize: 12, color: "var(--tenue)" }
+const PICCOLO = " al-bottone--piccolo"
 
 /** The line under a row's name (tavola v84 929-930): hours done, what is left, the frames. */
 function sottoDi(r: Riga, pannelli: number): string {
@@ -84,7 +85,10 @@ export function CartaDellePose({
   onSchema,
   onRighe,
   onPriorita,
+  foglio = false,
 }: {
+  /** Inside the phone's sheet (tavola v84 419-428): no card, 44 px targets. */
+  foglio?: boolean
   proposta: PlannerCreate
   prova: boolean
   sito: string
@@ -157,18 +161,22 @@ export function CartaDellePose({
   return (
     <section
       aria-label={t("planner.crea.title")}
-      style={{
-        flex: 1,
-        minHeight: 0,
-        overflow: "auto",
-        scrollbarWidth: "thin",
-        background: "var(--carta)",
-        borderRadius: 24,
-        padding: "14px 18px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 4,
-      }}
+      style={
+        foglio
+          ? { display: "flex", flexDirection: "column", gap: 6, padding: "16px 0 8px" }
+          : {
+              flex: 1,
+              minHeight: 0,
+              overflow: "auto",
+              scrollbarWidth: "thin",
+              background: "var(--carta)",
+              borderRadius: 24,
+              padding: "14px 18px",
+              display: "flex",
+              flexDirection: "column",
+              gap: 4,
+            }
+      }
     >
       <span
         style={{
@@ -180,7 +188,7 @@ export function CartaDellePose({
           paddingBottom: 6,
         }}
       >
-        <b style={{ fontSize: 15, fontWeight: 600 }}>{t("planner.crea.title")}</b>
+        <b style={{ fontSize: foglio ? 16 : 15, fontWeight: 600 }}>{t("planner.crea.title")}</b>
         <Scelta voci={schemi} aria={t("planner.crea.schemes.aria")} />
       </span>
       {p.filters.map((r, i) => {
@@ -228,7 +236,7 @@ export function CartaDellePose({
               gridTemplateColumns: "minmax(0,1fr) auto auto",
               gap: 8,
               alignItems: "center",
-              minHeight: 46,
+              minHeight: foglio ? 56 : 46,
             }}
           >
             <span style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
@@ -246,7 +254,7 @@ export function CartaDellePose({
               <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
                 <b
                   style={{
-                    fontSize: 14,
+                    fontSize: foglio ? 15 : 14,
                     fontWeight: 600,
                     whiteSpace: "nowrap",
                     overflow: "hidden",
@@ -264,11 +272,14 @@ export function CartaDellePose({
               valore={r.exposure_s}
               aria={t("planner.crea.exposure.aria", { f: nome })}
               onPosa={(s) => cambia(i, { ...riga, exposure_s: s })}
+              foglio={foglio}
             />
             <span style={{ display: "flex", alignItems: "center" }}>
               <button
                 type="button"
-                className="al-bottone al-bottone--tenue al-bottone--icona al-bottone--piccolo"
+                className={
+                  "al-bottone al-bottone--tenue al-bottone--icona" + (foglio ? "" : PICCOLO)
+                }
                 onClick={menoNo ? undefined : meno}
                 aria-disabled={menoNo || undefined}
                 aria-label={menoL}
@@ -277,9 +288,9 @@ export function CartaDellePose({
               </button>
               <b
                 style={{
-                  minWidth: 54,
+                  minWidth: foglio ? 58 : 54,
                   textAlign: "center",
-                  fontSize: 14,
+                  fontSize: foglio ? 15 : 14,
                   fontWeight: 500,
                   fontVariantNumeric: "tabular-nums",
                 }}
@@ -288,7 +299,9 @@ export function CartaDellePose({
               </b>
               <button
                 type="button"
-                className="al-bottone al-bottone--tenue al-bottone--icona al-bottone--piccolo"
+                className={
+                  "al-bottone al-bottone--tenue al-bottone--icona" + (foglio ? "" : PICCOLO)
+                }
                 onClick={piu}
                 aria-label={piuL}
               >
@@ -326,7 +339,7 @@ export function CartaDellePose({
           type="button"
           onClick={() => setAggiungi(!aggiungi)}
           aria-expanded={aggiungi}
-          className="al-bottone al-bottone--tenue al-bottone--piccolo"
+          className={"al-bottone al-bottone--tenue" + (foglio ? "" : PICCOLO)}
           style={{ alignSelf: "flex-start" }}
         >
           {aggiungi ? t("planner.crea.add.close") : t("planner.crea.add")}
@@ -410,10 +423,12 @@ function Posa({
   valore,
   aria,
   onPosa,
+  foglio,
 }: {
   valore: number
   aria: string
   onPosa: (s: number) => void
+  foglio: boolean
 }) {
   const [scritto, setScritto] = useState<string | null>(null)
   const manda = () => {
@@ -438,11 +453,11 @@ function Posa({
         }}
         aria-label={aria}
         style={{
-          width: 52,
-          minHeight: 36,
+          width: foglio ? 56 : 52,
+          minHeight: foglio ? 44 : 36,
           padding: "0 8px",
           boxSizing: "border-box",
-          fontSize: 14,
+          fontSize: foglio ? 16 : 14,
           textAlign: "right",
         }}
       />

@@ -1268,3 +1268,39 @@ scrive con `POST /projects` (nuovo) o `PATCH /projects/{id}` (stesso oggetto e s
   altri nell'ordine di Attrezzatura.
 - **Nomi dei filtri del setup virtuale.** Tavola: `FD` di `tema.js`. App: le bande come le scrive
   l'app (Hα, OIII…), «Hα + OIII» e «Nessun filtro».
+
+## Planner -- Cielo profondo, l'Inquadratura sul telefono (passo 44.3 C6c3b, tavola v84, 8/12)
+
+Tavola `Planner.dc.html` 348-463, script 531-563, 1074-1153. «Pianifica» al telefono apre lo schema a
+tutto schermo, con le barre sopra, il righello, la barra d'accesso e il foglio a tre altezze
+(chiuso, 58%, 91%). Valgono qui le differenze del desktop (C6c1, C6c2): niente Aladin, niente
+spostamento del centro, zoom senza scala libera, altezza adesso senza il settore, Mesi buoni senza
+le righe che non hanno un campo.
+- **La pillola delle pagine, «Altro», «Come si inquadra».** Tavola: la pillola in basso a sinistra
+  che si apre sulle sei pagine, il menu Altro, l'aiuto al primo ingresso. App: non ancora (C6c3b2);
+  si esce con «Torna al cielo» o Esc (Esc chiude prima il riquadro, poi il foglio, come la
+  tavola). La barra d'accesso ha 12 px a sinistra, non gli 88 che
+  lasciano posto alla pillola.
+- **Pinch e trascinamento.** Tavola: due dita avvicinano, un dito sposta il cielo. App: niente
+  (come il desktop); un tocco sul cielo chiude il riquadro aperto, poi il foglio, come la tavola.
+- **Righello e Mosaico.** Come la tavola: pieno all'ingresso, pillola dopo 4,5 s, dopo un
+  trascinamento 3,5 s; il Mosaico aperto lo tiene pieno e abbassa il foglio. Lo spostamento del
+  campo col Mosaico aperto segue le misure della tavola (centro al 30,5%, riquadro al 22%).
+- **La nota Schema.** Tavola: «griglia di 15′ · N ↑ E ←», la pillola, «{oggetto} · {stato}». App:
+  uguale; la pillola dice il giudizio in breve («! se lo ruoti»).
+- **Stanotte nel foglio.** Tavola: «Più alta», «Luna, per il filtro», «Meridiano», la data
+  simulata. App: le righe della carta Stanotte del Cielo (finestra, più alta, Luna per filtro) e
+  «Passa al meridiano», la parola della carta Notte; la data e' la notte dell'oggetto.
+- **La barra d'accesso.** Tavola: «Set – dic · mese buono» e la riga «In corso · … · setup · 1 × 1
+  · schema ore». App: uguale; la stagione in breve coi mesi abbreviati dell'app, «Mai» o «Senza
+  sito» quando non c'e'.
+- **Di giorno.** Tavola: «dov'è adesso · 51° E» sempre (l'ora e' simulata). App: fuori dalla notte
+  dell'oggetto la pillola e Stanotte dicono «—», come il desktop: l'altezza adesso c'e' solo nella
+  traccia della notte.
+- **Linguette larghe almeno 44 px.** La terza linguetta e' piu' stretta del bersaglio: l'app le da' 44 px di
+  larghezza minima.
+- **Testi nuovi** (non nella tavola, presi dalle sue parole): «Senza sito» e «Mai» per i mesi
+  buoni in breve; «dal nord» sotto la rotazione; «Rotazione {rot} dal nord: apri il righello»,
+  «Sezioni del piano», «Torna al cielo», «Apri tutto il piano», «Abbassa il piano» come etichette
+  per chi legge lo schermo (le ultime tre sono gli `aria` della tavola). L'inglese delle chiavi
+  nuove e' provvisorio fino al `traduttore`.

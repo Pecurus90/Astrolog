@@ -13,6 +13,7 @@ import { Pagina } from "./componenti/Pagina"
 import { type Chiave, oraDelSito, oreEMinuti, t } from "./i18n"
 import { PlannerCerca } from "./PlannerCerca"
 import { PlannerInquadra } from "./PlannerInquadra"
+import { PlannerInquadraTelefono } from "./PlannerInquadraTelefono"
 import { CRITERI_DI_PARTENZA, type Criteri, domanda, riassunto } from "./PlannerDati"
 import { PlannerScheda } from "./PlannerScheda"
 import { usePreferenze } from "./preferenze"
@@ -309,8 +310,7 @@ export function Planner() {
     </div>
   )
 
-  // The phone's Inquadratura (a sheet) is C6c3: there the plan stays the card for now
-  const inquadra = !tel && piano !== null && piano === scelto && oggetto.data !== undefined
+  const inquadra = piano !== null && piano === scelto && oggetto.data !== undefined
   const cielo: CSSProperties = {
     position: "relative",
     height: inquadra ? ALTEZZA_INQUADRA : ALTEZZA[formato],
@@ -323,7 +323,20 @@ export function Planner() {
   }
 
   let sezione: ReactNode
-  if (inquadra && oggetto.data) {
+  if (inquadra && oggetto.data && tel) {
+    // tavola v84 348: on the phone the Inquadratura takes the whole screen
+    sezione = (
+      <PlannerInquadraTelefono
+        key={piano}
+        oggetto={oggetto.data}
+        setupIniziale={setupIniziale}
+        notte={stanotte}
+        sito={sito}
+        oreMese={oreMese}
+        onTorna={() => segna(scelto, null)}
+      />
+    )
+  } else if (inquadra && oggetto.data) {
     sezione = (
       <section aria-label={t("planner.plan.aria", { id: oggetto.data.row.name })} style={cielo}>
         <PlannerInquadra
@@ -595,7 +608,7 @@ export function Planner() {
         {/* [T] v84 `M.sopra && !qOn`: the Inquadratura hides the modes */}
         {!inquadra && modi}
         {sezione}
-        {tel && listaOn && (
+        {tel && listaOn && !inquadra && (
           <Carta formato="telefono" colonne={12} padding="14px 18px 18px" gap={8}>
             <div
               style={{
@@ -618,8 +631,9 @@ export function Planner() {
             {laLista}
           </Carta>
         )}
+        {/* [T] v84 `M.sotto = M.cielo && !qOn`: under the phone's Inquadratura nothing */}
         {tel ? (
-          sottoIlCielo
+          !inquadra && sottoIlCielo
         ) : (
           <div
             style={{ display: "grid", gridTemplateColumns: "repeat(12,minmax(0,1fr))", gap: 16 }}

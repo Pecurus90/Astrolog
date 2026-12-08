@@ -28,6 +28,52 @@ const BANDE = ["broad", "oiii", "narrow"] as const
 const NOTA: CSSProperties = { fontSize: 13, color: "var(--tenue)", textWrap: "pretty" }
 const LEGENDA: CSSProperties = { display: "flex", alignItems: "center", gap: 6 }
 
+/** "Luna, per il filtro": lit part and distance, then each band with or without the Moon. */
+export function lunaPerFiltro(oggetto: PlannerObject, notte: Notte | undefined): string {
+  const luna = notte?.moon
+  const d = oggetto.row.moon_deg
+  if (!luna || d === null) return "\u2014"
+  return [
+    t("planner.night.moon.v", { pct: `${numero(luna.illumination_pct)}%`, luna: gradi(d) }),
+    ...BANDE.map(
+      (b) =>
+        `${oggetto.moon_near.includes(b) ? "\u2715" : "\u2713"} ${t(`planner.night.moon.${b}`)}`,
+    ),
+  ].join(" \u00b7 ")
+}
+
+/** "Passa al meridiano": hour, altitude and direction, or not tonight. */
+export function meridianoDi(oggetto: PlannerObject): string {
+  const m = oggetto.transit
+  if (oggetto.state !== "ready") return "\u2014"
+  return m
+    ? t("planner.night.meridian.v", {
+        ora: oraDelSito(m.at),
+        alt: gradi(m.altitude_deg),
+        dir: verso(m.toward),
+      })
+    : t("planner.night.meridian.none")
+}
+
+/** The hours under a night curve; the sky's glass passes its smaller type and colour. */
+export function OreSottoLaCurva({
+  traccia,
+  stile = { height: 14, fontSize: 11, color: "var(--tenue)" },
+}: {
+  traccia: PlannerObject["track"]
+  stile?: CSSProperties | undefined
+}) {
+  return (
+    <div style={{ position: "relative", ...stile }}>
+      {oreDellAsse(traccia, 2).map((o) => (
+        <span key={o.x} style={{ position: "absolute", left: o.x, transform: "translateX(-50%)" }}>
+          {o.l}
+        </span>
+      ))}
+    </div>
+  )
+}
+
 /**
  * **CieloNotte** (tavola v84): the chosen object's night with the site's horizon and its year,
  * month by month on the 15th. Curve, window, highest and meridian come from the backend.
@@ -69,20 +115,7 @@ export function CieloNotte({
     ? `M0 ${H}${traccia.map((p) => `L${x(p.at).toFixed(1)} ${Y(p.horizon_deg ?? 0).toFixed(1)}`).join("")}L${W} ${H}Z`
     : ""
   const h = tel ? "160px" : "220px"
-  const luna = notte?.moon
-  const lunaV =
-    luna && r.moon_deg !== null
-      ? [
-          t("planner.night.moon.v", {
-            pct: `${numero(luna.illumination_pct)}%`,
-            luna: gradi(r.moon_deg),
-          }),
-          ...BANDE.map(
-            (b) =>
-              `${oggetto.moon_near.includes(b) ? "\u2715" : "\u2713"} ${t(`planner.night.moon.${b}`)}`,
-          ),
-        ].join(" \u00b7 ")
-      : "\u2014"
+  const lunaV = lunaPerFiltro(oggetto, notte)
   const righe = [
     {
       l: t("planner.night.window"),
@@ -112,18 +145,7 @@ export function CieloNotte({
           ? `${oraDelSito(buio.dark_from)}\u2013${oraDelSito(buio.dark_until)}`
           : "\u2014",
     },
-    {
-      l: t("planner.night.meridian"),
-      v: !pronto
-        ? "\u2014"
-        : transito
-          ? t("planner.night.meridian.v", {
-              ora: oraDelSito(transito.at),
-              alt: gradi(transito.altitude_deg),
-              dir: verso(transito.toward),
-            })
-          : t("planner.night.meridian.none"),
-    },
+    { l: t("planner.night.meridian"), v: meridianoDi(oggetto) },
   ]
   const mesi = oggetto.months
   const brevi = mesiBrevi()
@@ -282,18 +304,7 @@ export function CieloNotte({
                   />
                 )}
               </svg>
-              <div
-                style={{ position: "relative", height: 14, fontSize: 11, color: "var(--tenue)" }}
-              >
-                {oreDellAsse(traccia, 2).map((o) => (
-                  <span
-                    key={o.x}
-                    style={{ position: "absolute", left: o.x, transform: "translateX(-50%)" }}
-                  >
-                    {o.l}
-                  </span>
-                ))}
-              </div>
+              <OreSottoLaCurva traccia={traccia} />
             </div>
           </div>
           <div

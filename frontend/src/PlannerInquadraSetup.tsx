@@ -166,7 +166,10 @@ export function SceltaDelSetup({
   onProva,
   prova,
   onChiudi,
+  posto,
 }: {
+  /** Where the box goes when not the desktop's place (the phone). */
+  posto?: CSSProperties
   righe: RigaSetup[]
   carico: boolean
   seeing: string
@@ -181,7 +184,7 @@ export function SceltaDelSetup({
       onChiudi={onChiudi}
       ruolo="listbox"
       aria={t("planner.setup.list")}
-      stile={{ top: 112, left: 16, width: 380, padding: 6, borderRadius: 22, gap: 2 }}
+      stile={{ top: 112, left: 16, width: 380, padding: 6, borderRadius: 22, gap: 2, ...posto }}
     >
       {righe.map((c) => (
         <button
@@ -305,7 +308,10 @@ export function SetupVirtuale({
   tornaA,
   onTorna,
   onChiudi,
+  posto,
 }: {
+  /** Where the box goes when not the desktop's place (the phone). */
+  posto?: CSSProperties
   prova: Prova
   onProva: (p: Prova) => void
   gruppi: { use: Use; sensors: SensorOut[] }[]
@@ -322,7 +328,7 @@ export function SetupVirtuale({
       onChiudi={onChiudi}
       ruolo="dialog"
       aria={t("planner.trial.title")}
-      stile={{ top: 112, left: 16, width: 420, padding: 16, borderRadius: 24, gap: 12 }}
+      stile={{ top: 112, left: 16, width: 420, padding: 16, borderRadius: 24, gap: 12, ...posto }}
     >
       <span
         style={{
@@ -440,7 +446,10 @@ export function SceltaDelMosaico({
   campo,
   onMosaico,
   onChiudi,
+  posto,
 }: {
+  /** Where the box goes when not the desktop's place (the phone). */
+  posto?: CSSProperties
   cols: number
   rows: number
   sovrapposizione: number
@@ -493,6 +502,7 @@ export function SceltaDelMosaico({
         padding: "16px 18px",
         borderRadius: 24,
         gap: 10,
+        ...posto,
       }}
     >
       <span

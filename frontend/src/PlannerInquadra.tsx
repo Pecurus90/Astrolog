@@ -17,7 +17,7 @@ import {
   SetupVirtuale,
   notaDelSeeing,
 } from "./PlannerInquadraSetup"
-import { type Inquadra, useInquadra } from "./PlannerInquadraStato"
+import { type Inquadra, type Pop, useInquadra } from "./PlannerInquadraStato"
 import { PlannerInquadraStanotte, VETRO } from "./PlannerInquadraStanotte"
 
 type Notte = components["schemas"]["TonightOut"]
@@ -218,11 +218,13 @@ export function PlannerInquadra({
 export function Disegno({
   q,
   centro,
-  larghezzaNota = 360,
+  telefono = null,
 }: {
   q: Inquadra
   centro: { l: string; copia: string } | null
-  larghezzaNota?: number | string
+  /** Phone: the label carries the angle (tavola v84 1116), handle and label withdrawn under
+   *  the full sheet, a narrower note. */
+  telefono?: { ritirati: boolean } | null
 }) {
   const { s0, box, nota } = q
   return (
@@ -239,9 +241,10 @@ export function Disegno({
           onRotazione={q.ruota}
           etichetta={t("planner.frame.label", {
             setup: q.nomeSetup,
-            campo: campoScritto(s0.width_deg, s0.height_deg),
+            campo: telefono ? gradi(q.rot) : campoScritto(s0.width_deg, s0.height_deg),
           })}
           centro={centro}
+          ritirati={telefono?.ritirati ?? false}
         />
       )}
       {(nota || !s0) && (
@@ -251,7 +254,7 @@ export function Disegno({
             left: "50%",
             top: "45%",
             transform: "translate(-50%,-50%)",
-            width: larghezzaNota,
+            width: telefono ? 280 : 360,
           }}
         >
           {nota ? (
@@ -274,7 +277,16 @@ export function Disegno({
 }
 
 /** The object's pill: id, common name, altitude now (tavola v84 152, phone 360). */
-export function PillolaOggetto({ q, altezza }: { q: Inquadra; altezza: number }) {
+export function PillolaOggetto({
+  q,
+  altezza,
+  riempie = false,
+}: {
+  q: Inquadra
+  altezza: number
+  /** Phone: the pill takes the row, the altitude at its end (tavola v84 360). */
+  riempie?: boolean
+}) {
   const { r } = q
   return (
     <span
@@ -285,6 +297,7 @@ export function PillolaOggetto({ q, altezza }: { q: Inquadra; altezza: number })
         gap: 10,
         height: altezza,
         minWidth: 0,
+        ...(riempie && { flex: 1 }),
         overflow: "hidden",
         padding: "0 16px",
         boxSizing: "border-box",
@@ -307,7 +320,15 @@ export function PillolaOggetto({ q, altezza }: { q: Inquadra; altezza: number })
           {r.common_name}
         </span>
       )}
-      <span style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{q.oraL}</span>
+      <span
+        style={{
+          whiteSpace: "nowrap",
+          fontVariantNumeric: "tabular-nums",
+          ...(riempie && { marginLeft: "auto" }),
+        }}
+      >
+        {q.oraL}
+      </span>
     </span>
   )
 }
@@ -454,9 +475,33 @@ export function PillolaDeiFrame({ q }: { q: Inquadra }) {
   )
 }
 
+// [T] Planner v84 433, 438, 449: the phone's popovers, under the top bars or above the ruler
+const SOTTO_BARRE = "calc(116px + env(safe-area-inset-top, 0px))"
+const POSTO_TEL: Record<Exclude<Pop, null>, CSSProperties> = {
+  setup: { top: SOTTO_BARRE, left: 12, width: "min(340px, calc(100% - 24px))" },
+  trial: { top: SOTTO_BARRE, left: 12, right: 12, width: "auto" },
+  mos: {
+    left: 12,
+    right: 12,
+    bottom: "calc(198px + env(safe-area-inset-bottom, 0px))",
+    transform: "none",
+    width: "auto",
+    maxWidth: "none",
+  },
+}
+
 /** Setup, Setup virtuale and Mosaico, whichever is open. */
-export function Popover({ q, sito }: { q: Inquadra; sito: string }) {
+export function Popover({
+  q,
+  sito,
+  telefono = false,
+}: {
+  q: Inquadra
+  sito: string
+  telefono?: boolean
+}) {
   const { pop, setPop } = q
+  const posto = telefono ? POSTO_TEL[pop ?? "setup"] : {}
   if (pop === "setup")
     return (
       <SceltaDelSetup
@@ -468,6 +513,7 @@ export function Popover({ q, sito }: { q: Inquadra; sito: string }) {
         prova={q.prova}
         onProva={q.apriProva}
         onChiudi={() => setPop(null)}
+        posto={posto}
       />
     )
   if (pop === "trial")
@@ -482,6 +528,7 @@ export function Popover({ q, sito }: { q: Inquadra; sito: string }) {
         tornaA={q.tornaA}
         onTorna={q.lasciaProva}
         onChiudi={() => setPop(null)}
+        posto={posto}
       />
     )
   if (pop === "mos")
@@ -493,16 +540,26 @@ export function Popover({ q, sito }: { q: Inquadra; sito: string }) {
         campo={q.s0}
         onMosaico={q.cambiaMosaico}
         onChiudi={() => setPop(null)}
+        posto={posto}
       />
     )
   return null
 }
 
 /** The `Pose` card, its skeleton or its error. */
-export function CartaPose({ q, sito }: { q: Inquadra; sito: string }) {
+export function CartaPose({
+  q,
+  sito,
+  foglio = false,
+}: {
+  q: Inquadra
+  sito: string
+  foglio?: boolean
+}) {
   if (q.pc)
     return (
       <CartaDellePose
+        foglio={foglio}
         proposta={q.pc}
         prova={q.prova}
         sito={sito}

@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { type CSSProperties, type ReactNode, useRef } from "react"
 
 import type { SetupFrame } from "./api/planner"
 import { gradi, t } from "./i18n"
@@ -7,6 +7,8 @@ import { VETRO } from "./PlannerInquadraStanotte"
 
 // [T] Planner v84 964: the ruler moves 5 px a degree
 const PX_PER_GRADO = 5
+// [T] Planner v84 369-373: on the phone the ruler and its pill sit 126 px above the bottom
+export const SOPRA_ACCESSO = "calc(126px + env(safe-area-inset-bottom, 0px))"
 // [P planner.md "La rotazione"] 0-180: a field turned by a half turn covers the same sky
 export const GIRO = 180
 
@@ -17,7 +19,11 @@ export function RigaDellaRotazione({
   mosaico,
   mosaicoAperto,
   onMosaico,
+  telefono = null,
 }: {
+  /** On the phone (tavola v84 373): above the access bar, withdrawn while the sheet is open;
+   *  `onFine` when a drag ends, to fold it back into the pill. */
+  telefono?: { visibile: boolean; onFine: () => void } | null
   rot: number
   onRuota: (gradi: number) => void
   /** The grid, columns by rows. */
@@ -26,6 +32,32 @@ export function RigaDellaRotazione({
   onMosaico: () => void
 }) {
   const presa = useRef<{ x: number; r0: number } | null>(null)
+  const lascia = () => {
+    if (presa.current) telefono?.onFine()
+    presa.current = null
+  }
+  const posto: CSSProperties = telefono
+    ? {
+        left: 12,
+        right: 12,
+        bottom: SOPRA_ACCESSO,
+        height: 60,
+        gap: 6,
+        padding: "0 6px 0 14px",
+        opacity: telefono.visibile ? 1 : 0,
+        pointerEvents: telefono.visibile ? "auto" : "none",
+        transform: `translateY(${telefono.visibile ? 0 : 30}px)`,
+        transition: "opacity .3s, transform .4s var(--curva-entrata)",
+      }
+    : {
+        left: "50%",
+        bottom: 18,
+        transform: "translateX(-50%)",
+        width: "min(540px, calc(100% - 32px))",
+        height: 62,
+        gap: 8,
+        padding: "0 8px 0 16px",
+      }
   return (
     <div
       role="group"
@@ -33,20 +65,14 @@ export function RigaDellaRotazione({
       style={{
         ...VETRO,
         position: "absolute",
-        left: "50%",
-        bottom: 18,
-        transform: "translateX(-50%)",
-        width: "min(540px, calc(100% - 32px))",
-        height: 62,
         boxSizing: "border-box",
         display: "flex",
         alignItems: "center",
-        gap: 8,
-        padding: "0 8px 0 16px",
         borderRadius: 22,
         color: "var(--bianco)",
         zIndex: 5,
         boxShadow: "inset 0 0 0 1px var(--vetro-bordo), var(--ombra-vetro)",
+        ...posto,
       }}
     >
       <span
@@ -54,18 +80,18 @@ export function RigaDellaRotazione({
           display: "flex",
           flexDirection: "column",
           flex: "none",
-          minWidth: 92,
+          minWidth: telefono ? 50 : 92,
           lineHeight: 1.15,
         }}
       >
-        <span style={{ fontSize: 11, color: "var(--cielo-testo-2)" }}>
+        <span style={{ fontSize: telefono ? 10 : 11, color: "var(--cielo-testo-2)" }}>
           {t("planner.frame.rotation")}
         </span>
         <b style={{ fontSize: 18, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>
           {gradi(rot)}
         </b>
         <span style={{ fontSize: 10, color: "var(--cielo-testo-2)" }}>
-          {t("planner.frame.rotation.sub")}
+          {t(telefono ? "planner.frame.rotation.sub.short" : "planner.frame.rotation.sub")}
         </span>
       </span>
       <div
@@ -83,8 +109,8 @@ export function RigaDellaRotazione({
           const q = presa.current
           if (q) onRuota(q.r0 + (q.x - e.clientX) / PX_PER_GRADO)
         }}
-        onPointerUp={() => (presa.current = null)}
-        onPointerCancel={() => (presa.current = null)}
+        onPointerUp={lascia}
+        onPointerCancel={lascia}
         onKeyDown={(e) => {
           const k: Record<string, number> = {
             ArrowLeft: -1,
@@ -150,7 +176,7 @@ export function RigaDellaRotazione({
           flexDirection: "column",
           alignItems: "flex-start",
           justifyContent: "center",
-          minWidth: 76,
+          minWidth: telefono ? 64 : 76,
         }}
       >
         <span style={{ fontSize: 10, color: "var(--cielo-testo-2)" }}>
@@ -159,6 +185,92 @@ export function RigaDellaRotazione({
         <b style={{ fontSize: 16, fontWeight: 500 }}>{mosaico}</b>
       </button>
     </div>
+  )
+}
+
+/** The phone's folded ruler (tavola v84 369-372): the angle, which opens the ruler, and the mosaic. */
+export function RotazioneMini({
+  rot,
+  mosaico,
+  visibile,
+  onApri,
+  onMosaico,
+}: {
+  rot: number
+  mosaico: string
+  visibile: boolean
+  onApri: () => void
+  onMosaico: () => void
+}) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 12,
+        bottom: SOPRA_ACCESSO,
+        display: "flex",
+        gap: 8,
+        zIndex: 5,
+        opacity: visibile ? 1 : 0,
+        pointerEvents: visibile ? "auto" : "none",
+        transition: "opacity .3s",
+      }}
+    >
+      <BottoneMini
+        onClick={onApri}
+        aria={t("planner.frame.rotation.open", { rot: gradi(rot) })}
+        d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"
+        tondo
+      >
+        {gradi(rot)}
+      </BottoneMini>
+      <BottoneMini
+        onClick={onMosaico}
+        aria={t("planner.frame.mosaic.aria", { m: mosaico })}
+        d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"
+      >
+        {mosaico}
+      </BottoneMini>
+    </div>
+  )
+}
+
+/** One glass pill of the folded ruler: a 16 px icon and its value. */
+function BottoneMini({
+  onClick,
+  aria,
+  d,
+  tondo,
+  children,
+}: {
+  onClick: () => void
+  aria: string
+  d: string
+  tondo?: boolean
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      className="al-bottone al-bottone--vetro"
+      onClick={onClick}
+      aria-label={aria}
+      style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap={tondo ? "round" : undefined}
+        aria-hidden="true"
+      >
+        <path d={d} />
+      </svg>
+      {children}
+    </button>
   )
 }
 
