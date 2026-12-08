@@ -93,6 +93,8 @@
   --durata-entrata: .55s;
   --curva-entrata: cubic-bezier(.2,.7,.2,1);
   --durata-breve: .2s;
+  --durata-disegno: .9s; /* v90: il treno ottico che si disegna */
+  --curva-disegno: cubic-bezier(.3,.6,.2,1);
 }
 
 /* Modo scuro · accento ambra (predefinito) */
@@ -180,6 +182,10 @@
   --tipo-sn: #fff0a0;
   --tipo-cometa: #a8e6ff;
   --tipo-evento: #c8ccd6;
+  --tipo-aavso: #4fd6b0; /* v87: campagna AAVSO, verde acqua; 9.8:1 su carta */
+  --filtro-v: #e8c547; /* v87: filtro V, giallo; 10.5:1 su carta */
+  --filtro-i: #b48cff; /* v87: filtro I, viola; 6.9:1 su carta */
+  --filtro-trasparente: #dfe4ee; /* v87: come L */
   --banda-colore: #ffffff;
   --banda-0: 0.13;
   --banda-1: 0.09;
@@ -328,6 +334,10 @@
   --tipo-sn: #7a6a00;
   --tipo-cometa: #1a6c90;
   --tipo-evento: #5a6070;
+  --tipo-aavso: #00806a;
+  --filtro-v: #8a6d00;
+  --filtro-i: #6a3fc8;
+  --filtro-trasparente: #7a8291;
   --banda-colore: #17181c;
   --banda-0: 0;
   --banda-1: 0.03;
@@ -532,6 +542,10 @@
 [data-formato="telefono"] .al-finestra__gesti { padding: 4px 0 0; }
 [data-formato="telefono"] .al-finestra__gesti > .al-bottone { flex: 1 1 0; }
 @media (prefers-reduced-motion: reduce) { .al-finestra__pannello { animation: none; } }
+/* v90 · Il treno ottico che si disegna (prima @keyframes alDraw nell'helmet della tavola): ogni tratto ha pathLength 1 */
+@keyframes al-tratto-disegna { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.al-treno__tratto { stroke-dasharray: 1; animation: al-tratto-disegna var(--durata-disegno) var(--curva-disegno) both; }
+@media (prefers-reduced-motion: reduce) { .al-treno__tratto { animation: none; stroke-dasharray: none; } }
 
 /* Pannello (v32): le scelte che si aprono sopra la carta senza velo (Setup, Ordine, Vista e ordine). Si chiude con × o Esc. */
 .al-pannello { background: var(--carta); color: var(--testo); border: 1px solid var(--linea); border-radius: 22px; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 10px;
@@ -4044,6 +4058,9 @@ select.al-tendina { -webkit-appearance: none; -moz-appearance: none; appearance:
 /* v56.37: la risposta scelta con l'anello nell'accento, non piena (come le altre scelte) */
 .al-scelta--risposta .al-scelta__voce[aria-checked="true"] { background: var(--carta); color: var(--testo); font-weight: 600; box-shadow: inset 0 0 0 2px var(--accento); }
 .al-scelta--risposta.al-scelta--fondo-carta-2 .al-scelta__voce[aria-checked="true"] { background: var(--carta-2); }
+/* v90: con l'anello il tondo e la riga sotto non prendono piu' --scelta-testo (scuro su scuro): tondo nell'accento, riga tenue */
+.al-scelta--risposta .al-scelta__voce[aria-checked="true"] .al-scelta__tondo { border-color: var(--accento); }
+.al-scelta--risposta .al-scelta__voce[aria-checked="true"] .al-scelta__riga { color: var(--tenue); }
 /* v56.39 Planner: la scelta con l'anello, non piena (sul cielo l'anello e' l'accento del cielo) */
 .al-bottone--scelta[aria-checked="true"], .al-bottone--scelta[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accento); }
 .al-bottone--cielo.al-bottone--scelta[aria-checked="true"], [role="radiogroup"] > .al-bottone--cielo[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--cielo-accento); }

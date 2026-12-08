@@ -1,5 +1,59 @@
 # AstroLog — cronologia
 
+## v92 — Torre di controllo — 8/12/2026
+
+- v92.1: Altezza, Guida e HFR aprono un grafico nella scheda; la miniatura si apre grande.
+- v92.3: stati della Torre con parola e segno propri (in corso, in pausa col motivo, fuori linea da n min, N.I.N.A. chiuso).
+- v92.2: Guida in RA e Dec (colori di PHD2), numero e grafico delle Stelle, HFR con ultima e media; Flip fuori dai numeri.
+
+- Nuove pagine: Torre di controllo (schede dal vivo per postazione, diario della notte) e Torre di controllo stati.
+- Menu «Altro»: voce Torre di controllo.
+
+## v91 — Giro C della coda — 8/12/2026
+
+- Dashboard: Progetti in corso (finestra fino a un mese, banda larga e stretta, senza cielo, pochi progetti).
+- Da confermare: duplicati di ogni genere; Cerca online.
+- Impostazioni: orbite MPC in Servizi; cartelle che si sovrappongono (anche Primo avvio).
+- Attrezzatura: suggerimenti della larghezza (componente Modulo: `sugg`).
+- Meteo: soglia di rugiada per ora (CardMeteo: `collegamento`, `indirizzo`); seeing rispetto al limite del setup.
+- Menu: fasi della scansione, ricevuta dell'ultima corsa, interrotta con la fase.
+
+## v90 — Giro B della coda — 8/12/2026
+
+- Da confermare: domande allineate al porting; il filtro a due strade (esce Modello da catalogo); contrasto della risposta scelta.
+- Attrezzatura: virgola, scelte a mano accanto ai file, programma senza Seleziona, primo dato mancante, confronto dei campi con legenda, treno (animazione nel foglio, obiettivo fotografico, numeri coi nomi lunghi), bias per offset, Elimina per i pezzi di un setup senza frame, niente riga prima di Salva.
+- Selezione dei frame: offset e binning nei gruppi, Qn, soglia che tace coi valori uguali, Altezza dalla soglia dell'oggetto, testi dei file, barra senza nome della cartella.
+- Stati nuovi nelle tavole «… stati».
+
+## v89 — La rotazione della camera nel Planner — 8/12/2026
+
+- Planner: riga «Rotazione della camera» con Usa / Usa lo stesso, avvisi per setup diverso, misura vecchia, rotatore, nessuna misura; Tweak «camera».
+- Planner: rotazione 0–179° (righello, tasti, trascinamento).
+- Opzioni NINA: «Postazione e sito», la postazione dalla chiave.
+
+## v88 — Plugin N.I.N.A., Ricerca B completa, riquadro e impostazioni — 7/12/2026
+
+- Ricerca NINA B: aree da toccare ≥ 24 px, «Adesso» sopra la linea del tempo, corsie strette sotto 960 px, stati vuoto/offline/pronta/in corso per tipo/fine.
+- Nuove pagine: Ricerca NINA riquadro (320 px), Opzioni NINA (sezione Ricerca, tabella filtri con V, I, Trasparente).
+- nina-ricerca.js?v88: stati dall'ora, CORSO per tipo, aree da toccare.
+- Ricerca NINA A segnata come scartata.
+
+## v87 — Plugin N.I.N.A., la Ricerca in due versioni — 7/12/2026
+
+- `Ricerca NINA A.dc.html` (elenco) e `Ricerca NINA B.dc.html` (linea del tempo a corsie), 900 px, tre momenti; da scegliere.
+- Mattoni nuovi `NinaIcona`, `NinaRicercaLinea`; dati `componenti/nina-ricerca.js`. Token `--tipo-aavso`, `--filtro-v`, `--filtro-i`, `--filtro-trasparente`.
+- V2 Deep sky: icone disegnate al posto dei glifi, chip «Dentro / Fuori» al posto della spunta, «oggetti» al posto di «bersagli».
+
+## v86 — Plugin N.I.N.A., versione 2 completata — 7/12/2026
+
+- Filtri a giro dentro le fasce (linea del tempo a strisce, pulsanti dei filtri accesi o spenti), «Riempi», riepilogo in testa alla notte e in fondo (niente barra fissa), avviso della rotazione.
+- 1600 px, Ricerca (struttura), ingresso, sequenza pronta, notte finita; `Stanotte NINA stati.dc.html`, `Stanotte NINA riquadro.dc.html`.
+- Mattoni nuovi: `NinaLinea`, `NinaBlocco`, `NinaAvanzamento` (Sistema, sezione 4); dati in `componenti/nina.js`. V1 scartata, resta.
+
+## v85 — Plugin N.I.N.A., due versioni — 7/12/2026
+
+- `Stanotte NINA v1.dc.html` (a passi) e `Stanotte NINA v2.dc.html` (una pagina), a 900 px, tre momenti; da scegliere.
+
 ## v84 — Giro A: 11 correzioni piccole — 6/12/2026
 
 - Impostazioni: nota ed errori della Luna per oggetto; Servizi, Scansioni e Backup; percorsi lunghi e 44 px; Selezione dei frame (Altezza dall'oggetto, confronti, offset e binning, stato vuoto).

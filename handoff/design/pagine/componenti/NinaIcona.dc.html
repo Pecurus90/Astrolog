@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<svg width="{{ d }}" height="{{ d }}" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;display:inline-block;vertical-align:-0.15em;color:{{ c }}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<sc-if value="{{ I.spunta }}" hint-placeholder-val="{{ false }}"><path d="M5 12.5l4.5 4.5L19 7.5"></path></sc-if>
+<sc-if value="{{ I.croce }}" hint-placeholder-val="{{ false }}"><path d="M6 6l12 12M18 6L6 18"></path></sc-if>
+<sc-if value="{{ I.punto }}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"></circle></sc-if>
+<sc-if value="{{ I.anello }}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="7" stroke-dasharray="30 14"></circle></sc-if>
+<sc-if value="{{ I.luna }}" hint-placeholder-val="{{ false }}"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="currentColor" stroke="none"></path></sc-if>
+<sc-if value="{{ I.stella }}" hint-placeholder-val="{{ false }}"><path d="M12 3.5l2.5 5.6 6 .6-4.5 4 1.3 6-5.3-3.1-5.3 3.1 1.3-6-4.5-4 6-.6z" fill="currentColor" stroke="none"></path></sc-if>
+<sc-if value="{{ I.lucchetto }}" hint-placeholder-val="{{ false }}"><rect x="5" y="11" width="14" height="9.5" rx="2" fill="currentColor" stroke="none"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></sc-if>
+<sc-if value="{{ I.destra }}" hint-placeholder-val="{{ false }}"><path d="M9 5.5l6.5 6.5L9 18.5"></path></sc-if>
+<sc-if value="{{ I.giu }}" hint-placeholder-val="{{ false }}"><path d="M5.5 9l6.5 6.5L18.5 9"></path></sc-if>
+<sc-if value="{{ I.rotatore }}" hint-placeholder-val="{{ false }}"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5"></path></sc-if>
+<sc-if value="{{ I.avviso }}" hint-placeholder-val="{{ false }}"><path d="M12 3.5l9.5 16.5h-19z" fill="currentColor" stroke="none"></path><path d="M12 10v4.5M12 17.5v.1" stroke="var(--carta)" stroke-width="2.2"></path></sc-if>
+<sc-if value="{{ I.meridiano }}" hint-placeholder-val="{{ false }}"><path d="M12 3v18" stroke-dasharray="3 3"></path><path d="M7 8l5-4 5 4"></path></sc-if>
+</svg>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":40,"height":40},"nome":{"editor":"enum","options":["spunta","croce","punto","anello","luna","stella","lucchetto","destra","giu","rotatore","avviso","meridiano"],"default":"spunta","tsType":"string"},"dim":{"editor":"int","default":14,"tsType":"number"},"colore":{"editor":"text","default":"currentColor","tsType":"string"}}'>
+// Mattone «Icona» del plugin N.I.N.A. (v87): disegnate al posto dei glifi, che Outfit non ha (☾ ★ ✓ ✕ ● ▸ ▾ ↻ ◌). Solo tratti e aree piene: WPF le rifà con Path.
+class Component extends DCLogic {
+  renderVals() { const n = this.props.nome || 'spunta', I = {}; I[n] = true; return { I, d: String(this.props.dim || 14), c: this.props.colore || 'currentColor' }; }
+}
+</script>
+</body>
+</html>

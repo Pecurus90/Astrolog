@@ -10,7 +10,7 @@
 <helmet>
 <link href="caratteri.css" rel="stylesheet">
 <script src="componenti/moto.js"></script>
-<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}a:hover{opacity:.85}@keyframes alSpin{to{transform:rotate(360deg)}}@keyframes alDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes skPulse{0%,100%{opacity:1}50%{opacity:.45}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}a:hover{opacity:.85}@keyframes alSpin{to{transform:rotate(360deg)}}@keyframes skPulse{0%,100%{opacity:1}50%{opacity:.45}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
 </helmet>
 <div class="al-attr__blocco-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" formato="{{ fmt }}" pagina="Attrezzatura" etichetta="Attrezzatura" altezza="{{ altezza }}" domande="{{ domande }}" da-confermare="{{ true }}" scansione="{{ scan }}" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
@@ -68,7 +68,7 @@
 <header class="al-attr__riga-20"><h3 class="al-attr__testo-2" id="dt-parti">Parti</h3><sc-if value="{{ cor.manca }}" hint-placeholder-val="{{ false }}"><span class="al-attr__riga-21"><span aria-hidden="true">○</span>{{ cor.manca }}</span></sc-if></header>
 <ul class="al-attr__centro-4" style="grid-template-columns:{{ L.tCols }}"><sc-for list="{{ cor.parti }}" as="r" hint-placeholder-count="9"><li class="al-attr__colonna-12" data-an="riga" style="grid-column:{{ r.col }};min-height:{{ L.tH }};background:{{ r.bg }};box-shadow:{{ r.sh }}">
 <span class="al-attr__riga-22"><span class="al-attr__tondo-6" aria-hidden="true" style="background:{{ r.icBg }};border:{{ r.icBd }}"><svg class="al-attr__grafico-1" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><sc-if value="{{ r.ic }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ r.ic }}"></path></sc-if></svg></span><span class="al-attr__testo-14">{{ r.tipo }}</span></span>
-<span class="al-attr__colonna-9"><sc-for list="{{ r.nomi }}" as="x" hint-placeholder-count="1"><span class="al-attr__colonna-13"><sc-if value="{{ x.vai }}" hint-placeholder-val="{{ false }}"><a class="al-attr__testo-15" href="#" onClick="{{ x.vai }}" aria-label="{{ x.al }}" style="font-size:{{ x.fs }}">{{ x.n }} <span class="al-attr__testo-16" aria-hidden="true">↗</span></a></sc-if><sc-if value="{{ x.solo }}" hint-placeholder-val="{{ true }}"><span class="al-attr__testo-15" style="font-size:{{ x.fs }}">{{ x.n }}</span></sc-if><sc-if value="{{ x.f }}" hint-placeholder-val="{{ false }}"><span class="al-attr__testo-12">{{ x.f }}</span></sc-if></span></sc-for><sc-if value="{{ r.vuoto }}" hint-placeholder-val="{{ false }}"><span class="al-attr__riga-23"><span aria-hidden="true">○</span>da indicare</span></sc-if></span>
+<span class="al-attr__colonna-9"><sc-for list="{{ r.nomi }}" as="x" hint-placeholder-count="1"><span class="al-attr__colonna-13"><sc-if value="{{ x.vai }}" hint-placeholder-val="{{ false }}"><a class="al-attr__testo-15" href="#" onClick="{{ x.vai }}" aria-label="{{ x.al }}" style="font-size:{{ x.fs }}">{{ x.n }} <span class="al-attr__testo-16" aria-hidden="true">↗</span></a></sc-if><sc-if value="{{ x.solo }}" hint-placeholder-val="{{ true }}"><span class="al-attr__testo-15" style="font-size:{{ x.fs }}">{{ x.n }}</span></sc-if><sc-if value="{{ x.f }}" hint-placeholder-val="{{ false }}"><span class="al-attr__testo-12">{{ x.f }}</span></sc-if></span></sc-for><sc-if value="{{ r.vuoto }}" hint-placeholder-val="{{ false }}"><span class="al-attr__riga-23"><span aria-hidden="true">○</span>{{ r.vuotoL }}</span></sc-if></span>
 <sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}"><a class="al-attr__riga-24" href="#" role="button" aria-expanded="{{ r.sel.exp }}" aria-label="{{ r.sel.al }}" onClick="{{ r.sel.on }}" style="min-height:{{ L.bh }};background:{{ r.sel.bg }};color:{{ r.sel.fg }};box-shadow:inset 0 0 0 1.5px {{ r.sel.ring }}">Seleziona</a></sc-if>
 <sc-if value="{{ r.pannello }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Modulo" m="{{ r.pannello }}" t="{{ t }}" hint-size="100%,200px"></dc-import></sc-if>
 </li></sc-for></ul>
@@ -78,7 +78,7 @@
 <section class="al-attr__colonna-14" aria-label="Campo" style="border-radius:{{ L.rad }};padding:{{ L.pad }}">
 <sc-if value="{{ cor.campo.ok }}" hint-placeholder-val="{{ true }}"><span class="al-attr__testo-17">campo</span><span class="al-attr__testo-18" data-an="big" style="font-size:{{ L.mid }}">{{ cor.campo.dim }}</span><span class="al-attr__testo-19"><b class="al-attr__testo-20">{{ cor.campo.scala }}</b> <span class="al-attr__testo-16">{{ cor.campo.scalaL }}</span></span></sc-if>
 <sc-if value="{{ cor.campo.no }}" hint-placeholder-val="{{ false }}"><span class="al-attr__riga-25"><span class="al-attr__tondo-7" aria-hidden="true"></span>campo non ancora disponibile</span></sc-if>
-<sc-if value="{{ cor.confronto }}" hint-placeholder-val="{{ false }}"><div class="al-attr__riquadro-2" role="img" aria-label="{{ cor.confrontoAl }}"><sc-for list="{{ cor.confronto }}" as="q" hint-placeholder-count="3"><span class="al-attr__strato-1" style="width:{{ q.w }};height:{{ q.h }};border:{{ q.bd }};background:{{ q.bg }};z-index:{{ q.z }}"><span class="al-attr__strato-2" style="top:{{ q.lt }};bottom:{{ q.lb }};font-weight:{{ q.fw }};color:{{ q.fg }}">{{ q.l }}</span></span></sc-for><span class="al-attr__strato-3" style="width:{{ cor.luna }}"><span class="al-attr__tondo-8" style="background:{{ cor.lunaBg }}"></span><span class="al-attr__strato-4">Luna piena, per misura</span></span></div></sc-if>
+<sc-if value="{{ cor.confronto }}" hint-placeholder-val="{{ false }}"><div class="al-attr__riquadro-2" role="img" aria-label="{{ cor.confrontoAl }}"><sc-for list="{{ cor.confronto }}" as="q" hint-placeholder-count="3"><span class="al-attr__strato-1" title="{{ q.titolo }}" style="width:{{ q.w }};height:{{ q.h }};border:{{ q.bd }};background:{{ q.bg }};z-index:{{ q.z }};overflow:hidden"><span class="al-attr__strato-2" style="top:{{ q.lt }};bottom:{{ q.lb }};font-weight:{{ q.fw }};color:{{ q.fg }}">{{ q.l }}</span></span></sc-for><span class="al-attr__strato-3" style="width:{{ cor.luna }}"><span class="al-attr__tondo-8" style="background:{{ cor.lunaBg }}"></span><span class="al-attr__strato-4">Luna piena, per misura</span></span></div></sc-if><sc-if value="{{ cor.legendaC }}" hint-placeholder-val="{{ false }}"><ul aria-label="Setup a confronto" style="list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12px"><sc-for list="{{ cor.legendaC }}" as="g" hint-placeholder-count="3"><li style="display:flex;align-items:center;gap:8px;min-width:0;color:{{ g.fg }};font-weight:{{ g.fw }}"><span aria-hidden="true" style="width:18px;height:18px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;display:grid;place-items:center;font-size:10px;font-weight:700">{{ g.k }}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ g.n }}</span><span style="margin-left:auto;flex:none;font-variant-numeric:tabular-nums">{{ g.dim }}</span></li></sc-for></ul></sc-if>
 </section>
 <section class="al-attr__colonna-15" aria-labelledby="dt-num" style="border-radius:{{ L.rad }};padding:{{ L.pad }}">
 <div class="al-attr__colonna-16"><h3 class="al-attr__testo-2" id="dt-num">Dati del setup</h3><span class="al-attr__testo-12">Dalle schede tecniche degli strumenti.</span></div>
@@ -121,7 +121,7 @@
 </div>
 </dc-import></sc-if></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;caricamento&quot;,&quot;non si legge&quot;,&quot;vuota&quot;,&quot;poca attrezzatura&quot;,&quot;scansione in corso&quot;,&quot;dopo il salvataggio&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;vista&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;setup più usato&quot;,&quot;Planetarie · conteggio in corso&quot;,&quot;Camere&quot;,&quot;Filtri&quot;],&quot;default&quot;:&quot;setup più usato&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;aperto&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;niente&quot;,&quot;Aggiungi · prima del tipo&quot;,&quot;Aggiungi · ottica, marca nuova&quot;,&quot;Aggiungi · camera ancora vuota&quot;,&quot;Aggiungi · filtro, due bande&quot;,&quot;Aggiungi · setup&quot;,&quot;Modifica · camera&quot;,&quot;Modifica · mono o a colori&quot;,&quot;Modifica · unisci a&quot;,&quot;Elimina · pezzo senza frame&quot;,&quot;Elimina · conferma&quot;,&quot;Elimina · usato da un setup&quot;,&quot;Elimina · usato da più setup&quot;,&quot;Elimina · non riuscita&quot;,&quot;Setup · seleziona la montatura&quot;,&quot;Setup · rinomina&quot;,&quot;Aggiungi · camera, tutti i campi&quot;,&quot;Aggiungi · guida fuori asse&quot;,&quot;Aggiungi · distanziale&quot;,&quot;Setup · seleziona i distanziali&quot;],&quot;default&quot;:&quot;niente&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;errore&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;nessuno&quot;,&quot;nome già usato (strumento)&quot;,&quot;nome già usato (filtro)&quot;,&quot;scansione in corso&quot;,&quot;unione non possibile&quot;,&quot;dati non aggiornati&quot;,&quot;setup già presente&quot;,&quot;ottica e camera non valide&quot;,&quot;altro errore&quot;],&quot;default&quot;:&quot;nessuno&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;telefono&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;indice&quot;,&quot;dettaglio&quot;],&quot;default&quot;:&quot;indice&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;normale&quot;, &quot;caricamento&quot;, &quot;non si legge&quot;, &quot;vuota&quot;, &quot;poca attrezzatura&quot;, &quot;scansione in corso&quot;, &quot;dopo il salvataggio&quot;, &quot;obiettivo fotografico&quot;, &quot;nomi lunghi nel treno&quot;, &quot;campo stretto, nome lungo&quot;], &quot;default&quot;: &quot;normale&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;vista&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;setup più usato&quot;, &quot;Planetarie · conteggio in corso&quot;, &quot;Camere&quot;, &quot;Filtri&quot;], &quot;default&quot;: &quot;setup più usato&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;aperto&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;niente&quot;, &quot;Aggiungi · prima del tipo&quot;, &quot;Aggiungi · ottica, marca nuova&quot;, &quot;Aggiungi · camera ancora vuota&quot;, &quot;Aggiungi · filtro, due bande&quot;, &quot;Aggiungi · setup&quot;, &quot;Modifica · camera&quot;, &quot;Modifica · camera, due offset&quot;, &quot;Modifica · camera, senza offset&quot;, &quot;Modifica · mono o a colori&quot;, &quot;Modifica · unisci a&quot;, &quot;Elimina · pezzo senza frame&quot;, &quot;Elimina · conferma&quot;, &quot;Elimina · usato da un setup&quot;, &quot;Elimina · usato da più setup&quot;, &quot;Elimina · fa parte di un setup senza frame&quot;, &quot;Elimina · non riuscita&quot;, &quot;Setup · seleziona la montatura&quot;, &quot;Setup · rinomina&quot;, &quot;Aggiungi · camera, tutti i campi&quot;, &quot;Aggiungi · guida fuori asse&quot;, &quot;Aggiungi · distanziale&quot;, &quot;Setup · seleziona i distanziali&quot;], &quot;default&quot;: &quot;niente&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;errore&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;nessuno&quot;, &quot;nome già usato (strumento)&quot;, &quot;nome già usato (filtro)&quot;, &quot;scansione in corso&quot;, &quot;unione non possibile&quot;, &quot;dati non aggiornati&quot;, &quot;setup già presente&quot;, &quot;ottica e camera non valide&quot;, &quot;altro errore&quot;], &quot;default&quot;: &quot;nessuno&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;telefono&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;indice&quot;, &quot;dettaglio&quot;], &quot;default&quot;: &quot;indice&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;automatico&quot;, &quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;automatico&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
 class Component extends DCLogic {
   state = this.preset(this.props);
   componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
@@ -154,6 +154,9 @@ class Component extends DCLogic {
       'Aggiungi · filtro, due bande': () => N('Filtro', { Nome: 'Antlia ALP-T 5nm', Marca: 'Antlia', Modello: 'ALP-T', nb: '2', bande: [['HA', '5'], ['OIII', '5']] }, 'dati'),
       'Aggiungi · setup': () => N('Setup', { ottica: 'RedCat 51', camera: 'ZWO ASI2600MM Pro', FocaleEff: '250' }),
       'Modifica · camera': () => M('cam1', null, 'dati'),
+      'Modifica · camera, due offset': () => M('cam2', null, 'dati'),
+      'Modifica · camera, senza offset': () => M('cam3', null, 'dati'),
+      'Elimina · fa parte di un setup senza frame': () => M('o4'),
       'Modifica · mono o a colori': () => M('cam1', { Sensore: 'a colori' }, 'dati'),
       'Modifica · unisci a': () => M('cam4', { unisci: 'ZWO ASI2600MM Pro' }),
       'Elimina · pezzo senza frame': () => M('m2'),
@@ -224,7 +227,7 @@ class Component extends DCLogic {
       const a = cur, v = a.v, comp = a.k === 'mod' ? trova(D, a.id) : null, tipo = comp ? (comp.bande ? 'Filtro' : comp.tipo) : a.tipo;
       const bg = ctx === 'top' ? t.card : t.card2, sub = ctx === 'top' ? t.card2 : t.card;
       const or = k => comp && v[k] ? (comp.da && comp.da[k] === 'file' && v[k] === a.v0[k] ? 'dai file' : 'inserito') : '';
-      const F = (k, o) => { const f = { id: 'at-' + k, lid: 'atl-' + k, lab: o.lab != null ? o.lab : FLD[k], col: o.largo ? '1 / -1' : 'auto', orig: o.orig != null ? o.orig : or(k), testo: false, tendina: false, pillole: null, calc: null, azione: null, v: '', ...o.x };
+      const F = (k, o) => { const f = { id: 'at-' + k, lid: 'atl-' + k, lab: o.lab != null ? o.lab : FLD[k], col: o.largo ? '1 / -1' : 'auto', orig: o.orig != null ? o.orig : or(k), testo: false, tendina: false, pillole: null, calc: null, azione: null, sugg: null, suggA: '', v: '', ...o.x };
         if (f.tendina) f.opts = f.opts.map(x => React.createElement('option', { key: x, value: x }, x)); return f; };
       const TX = (k, o = {}) => F(k, { ...o, x: { testo: true, v: v[k] || '', on: e => setV({ [k]: e.target.value }) } });
       const TD = (k, opts, o = {}) => F(k, { ...o, x: { tendina: true, opts, v: v[k] || '--', on: e => setV({ [k]: e.target.value }) } });
@@ -260,17 +263,21 @@ class Component extends DCLogic {
           for (let i = 0; i < nb; i++) { const b = bb[i] || ['--', ''];
             const setB = (j, val) => { const n = (v.bande || []).map(x => x.slice()); while (n.length <= i) n.push(['--', '']); n[i][j] = val; setV({ bande: n }); };
             tec.push(F('b' + i, { lab: nb > 1 ? 'Banda ' + (i + 1) : 'Banda', orig: '', x: { tendina: true, opts: ['--', ...BANDE], v: b[0] || '--', on: e => setB(0, e.target.value) } }),
-              F('nm' + i, { lab: 'Larghezza (nm)', orig: '', x: { testo: true, v: b[1] || '', on: e => setB(1, e.target.value) } })); }
+              // v91 (passo 39, Marco): campo libero + suggerimenti 3…12 nm; il clic scrive il numero, vuoto = non detta (2,5, 3,5, 6,5 sono filtri veri)
+              F('nm' + i, { lab: 'Larghezza (nm)', orig: '', x: { testo: true, v: b[1] || '', on: e => setB(1, e.target.value), suggA: 'Larghezze comuni, in nm', sugg: ['3', '4', '5', '6', '7', '8', '9', '10', '12'].map(n => ({ l: n, sel: String(b[1] || '') === n ? 'true' : 'false', h: tel ? '44px' : '32px', on: () => setB(1, String(b[1] || '') === n ? '' : n) })) } })); }
           TECF.forEach(k => tec.push(PLF[k] ? PL(k, PLF[k], { lab: FLD[k], largo: k === 'Misura' }) : TX(k, { lab: FLD[k] })));
           tecR = scritti(bandeV(v).length + TECF.filter(k => (v[k] || '').trim()).length, nb + TECF.length); }
         else { const K = TEC[tipo].filter(k => k !== 'Raffr' || v.Raffreddata === 'sì'); tec = [];
           const CALC = (id, lab, val, miss) => F(id, { lab, orig: 'calcolato', x: { calc: val ? { v: val, c: t.text, td: 'underline dotted', fs: '16px' } : { v: miss, c: t.muted, td: 'none', fs: '14px' } } });
-          K.forEach(k => { const lab = LABT(tipo, k); tec.push(PLF[k] ? PL(k, PLF[k], { lab, largo: k === 'Sensore' || k === 'Misura' || k === 'Schema' }) : TX(k, { lab }));
+          K.forEach(k => { const lab = LABT(tipo, k);
+            // v90 (33 D): il bias e' uno per offset dei file. Un offset: «Bias (ADU)»; nessuno scritto: «Bias (ADU), senza offset»
+            if (k === 'Bias') { const of = comp && comp.s && comp.s.offsets; if (of && of.length > 1) of.forEach(o => tec.push(TX('BiasO' + o, { lab: 'Bias (ADU), offset ' + o }))); else tec.push(TX(of && of.length ? 'BiasO' + of[0] : 'Bias', { lab: comp && !(of && of.length) ? 'Bias (ADU), senza offset' : 'Bias (ADU)' })); return; }
+            tec.push(PLF[k] ? PL(k, PLF[k], { lab, largo: k === 'Sensore' || k === 'Misura' || k === 'Schema' }) : TX(k, { lab }));
             if (k === 'Focale' && tipo === 'ottica') { const ap0 = pos(v.Apertura), f = pos(v.Focale);
               tec.push(CALC('rf', 'Rapporto focale', ap0 && f ? 'f/' + AL.virg(f / ap0, 1) : '', 'servono apertura e focale'), CALC('pr', 'Potere risolutore', ap0 ? PT(116 / ap0, 2) + '″' : '', 'serve l\u0027apertura')); }
             if (k === 'Pixel') { const r = risP(v.Ris), px = pos(v.Pixel); tec.push(CALC('ds', 'Dimensione del sensore (mm)', r && px ? VG(r[0] * px / 1000, 1) + ' × ' + VG(r[1] * px / 1000, 1) : '', 'servono risoluzione e pixel')); } });
           tecR = scritti(K.filter(k => (v[k] || '').trim()).length, K.length);
-          const V0 = a.v0 || {}; if (comp && comp.frame && ['Sensore', 'Pixel', 'Ris', 'Focale', 'Fattore', 'Tipo'].some(k => (v[k] || '') !== (V0[k] || ''))) righe.push({ s: '↻', l: num(comp.frame) + ' frame da rielaborare: cambia il cielo dei frame', bg: 'transparent', fg: t.text, bd: '1.5px solid ' + t.accent }); }
+          /* v90 (33 D): prima di Salva niente riga «N frame da rielaborare»: il numero arriva dopo, ed e' solo quello vero */ }
         const unito = comp && v.unisci && v.unisci !== '--';
         if (!unito) blocchi = [blocco('chi', 'nome e modello', chi, scritti(chiN, chiK.length)), blocco('dati', 'dati tecnici', tec, tecR)];
         if (comp) { const altri = (isF ? D.filtri : D.comp.filter(c => c.tipo === tipo)).filter(c => c.id !== comp.id).map(c => c.nome);
@@ -284,12 +291,14 @@ class Component extends DCLogic {
       if (a.k === 'mod' && comp) { const uso = usoDi(D, comp), fr = uso.reduce((n, u) => n + u.f, 0) || comp.frame || 0, usato = fr > 0 || typeof comp.ore === 'number', chiede = a.del === 'chiede' && !usato;
         const nomi = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1], scelto = D.setups.filter(k => Object.values(k.scelte).some(v => v === comp.nome || (Array.isArray(v) && v.includes(comp.nome))));
         const haUnisci = blocchi.some(b => b.id === 'u'), bloccato = scan || s.busy;
-        elimina = { chiede, bottone: !chiede, dis: usato || bloccato ? 'true' : undefined, cls: usato || bloccato ? 'al-c-modulo__elimina-l al-c-modulo__elimina-l--spento' : 'al-c-modulo__elimina-l',
-          perche: usato ? 'Lo usano ' + (fr ? num(fr) + ' frame' : 'i frame') + (uso.length ? ' di ' + nomi(uso.map(u => nomeC(u.k))) : '') + ': nessuna ora si perde. Uniscilo a un altro pezzo, se è lo stesso.' : scan ? 'Scansione in corso: si elimina al termine.' : '',
+        // v90 (33 D): l'ottica o la camera di un setup senza frame non si elimina: il setup e' fatto di loro due
+        const diSetup = !usato && D.setups.find(k => k.ottica === comp.nome || k.camera === comp.nome), fermo = usato || !!diSetup;
+        elimina = { chiede: chiede && !diSetup, bottone: !(chiede && !diSetup), dis: fermo || bloccato ? 'true' : undefined, cls: fermo || bloccato ? 'al-c-modulo__elimina-l al-c-modulo__elimina-l--spento' : 'al-c-modulo__elimina-l',
+          perche: diSetup ? 'Fa parte di ' + nomeC(diSetup) + ': un setup è fatto della sua ottica e della sua camera.' : usato ? 'Lo usano ' + (fr ? num(fr) + ' frame' : 'i frame') + (uso.length ? ' di ' + nomi(uso.map(u => nomeC(u.k))) : '') + ': nessuna ora si perde. Uniscilo a un altro pezzo, se è lo stesso.' : scan ? 'Scansione in corso: si elimina al termine.' : '',
           haVai: usato && haUnisci, vaiUnisci: e => { e.preventDefault(); const el = document.getElementById('at-unisci'); if (el) el.focus(); },
           domanda: 'Eliminare ' + comp.nome + '? Non tiene frame.', esce: scelto.length ? 'Esce anche da ' + nomi(scelto.map(nomeC)) + '.' : '',
           siL: s.busy ? 'Eliminazione…' : 'Elimina', busy: s.busy ? 'true' : undefined,
-          apri: e => { e.preventDefault(); if (usato || bloccato) return; setAp(x => ({ ...x, del: 'chiede' })); set({ err: null }); },
+          apri: e => { e.preventDefault(); if (fermo || bloccato) return; setAp(x => ({ ...x, del: 'chiede' })); set({ err: null }); },
           si: e => { e.preventDefault(); if (!s.busy) this.elimina(); }, no: e => { e.preventDefault(); if (!s.busy) setAp(x => ({ ...x, del: null })); } }; }
       const dis = !ok || s.busy; this._dis = dis;
       return { al: titolo, titolo, disco, modo, accento: p.accento, formato: tel ? 'telefono' : 'desktop', tipi, tipo: tipoR, blocchi: blocchi.length ? blocchi : null, righe, errore: s.err || '', perche, elimina, bg, sub, cs: modo === 'scuro' ? 'dark' : 'light',
@@ -302,8 +311,10 @@ class Component extends DCLogic {
     const vaiComp = (nome, extra) => { const c = D.comp.find(x => x.nome === nome); if (!c) return null; return e => { e.preventDefault(); set({ sel: { k: 'g', n: gruppoDi(c) }, ap: null, nuovo: null, telDett: true, ...(extra || {}) }); sopra(); }; };
     // Le parti di un setup: dai file (coi frame), scelta a mano, da indicare
     const parte = (c, k) => { if (k === 'ottica' || k === 'camera') return c[k] ? { st: 'file', nomi: [[c[k], '']] } : { st: 'vuoto', nomi: [] };
-      if (c.scelte[k] && [].concat(c.scelte[k]).length) return { st: 'mano', nomi: [].concat(c.scelte[k]).map(n => [n, '(scelta a mano)']) };
-      const pp = c.parti[k]; return pp && pp.length ? { st: 'file', nomi: pp.map(([n, f]) => [n, f ? num(f) + ' frame' : '']) } : { st: 'vuoto', nomi: [] }; };
+      // v90 (porting 13/11): la scelta a mano sta accanto ai pezzi che i file nominano, ognuno coi suoi frame. Fuori dalla montatura vale solo dove il file tace.
+      const pp = (c.parti[k] || []).map(([n, f]) => [n, f ? num(f) + ' frame' : '']), mm = c.scelte[k] ? [].concat(c.scelte[k]) : [];
+      const nm = mm.map(n => [n, k === 'montatura' ? 'scelta a mano · vale per tutti i frame' : pp.length ? 'scelta a mano · dove i file non la dicono' : 'scelta a mano']);
+      return pp.length ? { st: 'file', nomi: pp.concat(nm) } : nm.length ? { st: 'mano', nomi: nm } : { st: 'vuoto', nomi: [] }; };
     const mancano = c => PARTI.filter(k => parte(c, k).st === 'vuoto').length;
     const daInd = n => n ? n + ' da indicare' : '';
     const setupV = (c, i) => { const nome = nomeC(c), ott = D.comp.find(x => x.nome === c.ottica), apt = ott && ott.s && ott.s.apertura;
@@ -314,18 +325,21 @@ class Component extends DCLogic {
       const cw = c.campo && c.campo[0], ch = c.campo && c.campo[1];
       const campo = c.scala ? { ok: true, no: false, dim: AL.virg(cw, 2) + '° × ' + AL.virg(ch, 2) + '°', scala: PT(c.scala, 2), scalaL: (c.scala === 1 ? 'arcosecondo per pixel' : 'arcosecondi per pixel') + ' · ricavati dal cielo' } : { ok: false, no: true };
       const fl = c.filtri && c.filtri.length ? c.filtri.map(([n, f, k]) => ({ n, peso: f, ...AL.tinta(t, k) })) : null;
-      const parti = PARTI.map(k => { const x = parte(c, k), fisso = k === 'ottica' || k === 'camera', exp = !!(ap && ap.k === 'scegli' && ap.ci === i && ap.parte === k);
-        return { tipo: k, ic: IC[ICT[k]], col: exp || (tel && fisso) ? '1 / -1' : fisso ? 'span 2' : 'auto', icBg: x.st === 'vuoto' ? 'transparent' : t.card, icBd: x.st === 'vuoto' ? '1.5px dashed ' + t.muted : '0', vuoto: x.st === 'vuoto', bg: x.st === 'vuoto' ? 'transparent' : t.card2, sh: exp ? 'inset 0 0 0 2px ' + t.accent : x.st === 'vuoto' ? 'inset 0 0 0 1.5px ' + t.line : 'none',
+      const parti = PARTI.map(k => { const x = parte(c, k), fisso = k === 'ottica' || k === 'camera', soloFile = k === 'programma di ripresa', exp = !!(ap && ap.k === 'scegli' && ap.ci === i && ap.parte === k);
+        return { tipo: k, vuotoL: soloFile ? 'non scritto nei file: lo dicono solo i file' : 'da indicare', ic: IC[ICT[k]], col: exp || (tel && fisso) ? '1 / -1' : fisso ? 'span 2' : 'auto', icBg: x.st === 'vuoto' ? 'transparent' : t.card, icBd: x.st === 'vuoto' ? '1.5px dashed ' + t.muted : '0', vuoto: x.st === 'vuoto', bg: x.st === 'vuoto' ? 'transparent' : t.card2, sh: exp ? 'inset 0 0 0 2px ' + t.accent : x.st === 'vuoto' ? 'inset 0 0 0 1.5px ' + t.line : 'none',
           nomi: x.nomi.map(([n, f]) => { const vai = k !== 'programma di ripresa' ? vaiComp(n) : null; return { n, f, vai, solo: !vai, fs: fisso ? '19px' : '15px', al: 'Apri ' + n + ' fra i componenti' }; }),
-          sel: fisso ? null : { exp: exp ? 'true' : 'false', al: 'Seleziona ' + k, ...btn(exp || x.st === 'vuoto'), on: e => { e.preventDefault(); if (exp) chiudi(); else apri({ k: 'scegli', ci: i, parte: k, v: { sel: c.scelte[k] || (k === 'distanziali' ? [] : '--') } }); } },
+          sel: fisso || k === 'programma di ripresa' ? null : { exp: exp ? 'true' : 'false', al: 'Seleziona ' + k, ...btn(exp || x.st === 'vuoto'), on: e => { e.preventDefault(); if (exp) chiudi(); else apri({ k: 'scegli', ci: i, parte: k, v: { sel: c.scelte[k] || (k === 'distanziali' ? [] : '--') } }); } },
           pannello: exp ? modulo('dentro') : null }; });
       const n = mancano(c), seg = PARTI.map(k => parte(c, k).st === 'vuoto' ? { bg: 'transparent', bd: '1.5px solid ' + t.muted } : { bg: t.accent, bd: '0' });
       const col = D.setups.map((k, j) => ({ k, j })).filter(x => x.k.scala), W = Math.max(...col.map(x => x.k.campo[0]), 0.9) * 1.15, H = W / 1.5;
-      const confronto = c.scala ? col.sort((a, b) => b.k.campo[0] - a.k.campo[0]).map((x, k) => { const on = x.j === i;
-        return { w: (x.k.campo[0] / W * 100).toFixed(1) + '%', h: Math.min(100, x.k.campo[1] / H * 100).toFixed(1) + '%', bd: on ? '2px solid ' + t.accent : '1.5px solid ' + t.muted, bg: on ? AL.rgba(t.accent, 0.16) : 'transparent', z: on ? 2 : 1, l: corto(x.k), lt: k % 2 ? 'auto' : '4px', lb: k % 2 ? '4px' : 'auto', fw: on ? 600 : 500, fg: on ? t.text : t.muted }; }) : null;
+      // v90: l'etichetta e' il titolo dell'API; se una non sta nel suo riquadro (circa 340 px di larghezza, 6,3 px a lettera), tutti i riquadri hanno il numero e i nomi vanno nella legenda sotto
+      const ordC = col.slice().sort((a, b) => b.k.campo[0] - a.k.campo[0]), stretto = ordC.some(x => corto(x.k).length * 6.3 + 14 > x.k.campo[0] / W * 340);
+      const legendaC = c.scala && stretto ? ordC.map((x, k) => ({ k: String(k + 1), n: corto(x.k), dim: AL.virg(x.k.campo[0], 2) + '° × ' + AL.virg(x.k.campo[1], 2) + '°', fw: x.j === i ? 600 : 400, fg: x.j === i ? t.text : t.muted })) : null;
+      const confronto = c.scala ? ordC.map((x, k) => { const on = x.j === i;
+        return { titolo: corto(x.k), w: (x.k.campo[0] / W * 100).toFixed(1) + '%', h: Math.min(100, x.k.campo[1] / H * 100).toFixed(1) + '%', bd: on ? '2px solid ' + t.accent : '1.5px solid ' + t.muted, bg: on ? AL.rgba(t.accent, 0.16) : 'transparent', z: on ? 2 : 1, l: corto(x.k), lt: k % 2 ? 'auto' : '4px', lb: k % 2 ? '4px' : 'auto', fw: on ? 600 : 500, fg: on ? t.text : t.muted, l: stretto ? String(k + 1) : corto(x.k) }; }) : null;
       const chi = [['ottica', c.ottica], ['camera', c.camera]].map(([k, n]) => { const q = D.comp.find(x => x.nome === n); return { tipo: k, n: n || k + ' non indicata', ic: IC[ICT[k]], sp: q ? specs(q).filter(x => !/^peso/.test(x.v)).slice(0, 3).map(x => x.v).join(' · ') : '' }; });
       const TT = trenoDi(c);
-      return { nome, seg, confronto, chi, conti: conti(c), treno: TT ? treno(TT, { modo, t, hov: s.hov, set: n => set({ hov: n }), vai: vaiComp, nome, tel, w: s.trW, ref: this.rifTr }) : null, luna: (0.52 / W * 100).toFixed(1) + '%', lunaBg: modo === 'scuro' ? 'rgba(236,230,214,.85)' : 'rgba(138,132,116,.35)', confrontoAl: confronto ? 'Il campo di ' + nome + ' a confronto con ' + (col.length > 1 ? 'gli altri setup e ' : '') + 'la Luna piena' : '', segAl: (PARTI.length - n) + ' parti su ' + PARTI.length, def: c.nome ? defC(c) : '', misure, ore: attesa ? '' : AL.ore(c.ore), attesa, campo, parti, manca: daInd(n), pCol: fl ? L.s8 : '1 / -1',
+      return { nome, seg, confronto, legendaC, chi, conti: conti(c), treno: TT ? treno(TT, { modo, t, hov: s.hov, set: n => set({ hov: n }), vai: vaiComp, nome, tel, w: s.trW, ref: this.rifTr }) : null, luna: (0.52 / W * 100).toFixed(1) + '%', lunaBg: modo === 'scuro' ? 'rgba(236,230,214,.85)' : 'rgba(138,132,116,.35)', confrontoAl: confronto ? 'Il campo di ' + nome + ' a confronto con ' + (col.length > 1 ? 'gli altri setup e ' : '') + 'la Luna piena' : '', segAl: (PARTI.length - n) + ' parti su ' + PARTI.length, def: c.nome ? defC(c) : '', misure, ore: attesa ? '' : AL.ore(c.ore), attesa, campo, parti, manca: daInd(n), pCol: fl ? L.s8 : '1 / -1',
         rin: { exp: rinExp ? 'true' : 'false', al: 'Rinomina ' + nome, on: e => { e.preventDefault(); if (rinExp) chiudi(); else apri({ k: 'rinomina', ci: i, v: { Nome: c.nome || '' } }); } },
         rinM: rinExp ? modulo('dentro') : null, filtri: fl, ring: fl ? anello(t, c.filtri) : '', nFil: fl ? String(fl.length) : '', nFilL: fl && fl.length === 1 ? 'filtro' : 'filtri', filtriAl: fl ? 'Filtri, in proporzione ai frame: ' + fl.map(f => f.n).join(', ') : '' }; };
     // I conti del setup (regole di Claude Code, 18/10): ognuno solo coi suoi dati, se no dice cosa manca
@@ -350,7 +364,8 @@ class Component extends DCLogic {
       const oag = gui && gui.tipo === 'guida fuori asse', fg = oag ? f : S(gui).focale, pg = S(camG).pixel, sg = fg && pg ? 206.265 * pg / fg : null;
       if (!gui) NO('Scala di guida', 'manca la guida'); else if (!camG) NO('Scala di guida', 'manca la camera di guida'); else if (!pg) NO('Scala di guida', 'manca il pixel della camera di guida'); else if (!fg) NO('Scala di guida', 'manca la focale dell\u0027ottica di guida');
       else OK('Scala di guida', PT(sg, 2) + '″/px', (oag ? 'fuori asse, con la focale del setup' : 'con ' + gui.nome) + ' · consigliata fra 0,5 e 4″/px', sg < 0.5 || sg > 4 ? 1 : 0, sg < 0.5 || sg > 4 ? 'fuori intervallo' : 'nell\u0027intervallo');
-      if (!sr) NO('Rapporto guida/ripresa', 'manca il campionamento'); else if (!sg) NO('Rapporto guida/ripresa', 'manca la scala di guida'); else OK('Rapporto guida/ripresa', VG(sg / sr, 1) + '×', 'scala di guida su campionamento');
+      // v90: cio' che manca e' il primo dato che manca, non il conto intermedio
+      if (!sr) NO('Rapporto guida/ripresa', !px ? 'manca il pixel della camera' : 'manca la focale'); else if (!sg) NO('Rapporto guida/ripresa', !gui ? 'manca la guida' : !camG ? 'manca la camera di guida' : !pg ? 'manca il pixel della camera di guida' : 'manca la focale dell\u0027ottica di guida'); else OK('Rapporto guida/ripresa', VG(sg / sr, 1) + '×', 'scala di guida su campionamento');
       const ric = rid ? S(rid).backfocus : S(ott).backfocus, treno = [oag ? gui : null, ruota, ...dist, cam].filter(Boolean), senza = treno.find(q => !S(q).spessore);
       if (!ric) NO('Backfocus del treno', 'manca il backfocus richiesto ' + (rid ? 'del riduttore' : 'dell\u0027ottica')); else if (senza) NO('Backfocus del treno', 'manca lo spessore ' + ARTD[senza.tipo]);
       else { const tot = treno.reduce((a, q) => a + S(q).spessore, 0), d = tot - ric; const tol = rid ? S(rid).toll : S(ott).toll, dif = (d > 0 ? '+' : '−') + VG(Math.abs(d), 1) + ' mm', da = 'richiesto ' + VG(ric, 1) + ' mm ' + (rid ? 'dal riduttore' : 'dall\u0027ottica');
@@ -451,7 +466,7 @@ function treno(T, o) {
   const grp = (q, tipo, x, y, z) => { g = { n: q.nome, tipo, d: -x + y + z, els: [], b: [1e9, 1e9, -1e9, -1e9] }; G.push(g); };
   const bb = pts => pts.forEach(([u, v]) => { B = [Math.min(B[0], u), Math.min(B[1], v), Math.max(B[2], u), Math.max(B[3], v)]; g.b = [Math.min(g.b[0], u), Math.min(g.b[1], v), Math.max(g.b[2], u), Math.max(g.b[3], v)]; });
   const path = (pts, close) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('') + (close ? 'Z' : '');
-  const add = (d, fill, op) => g.els.push(ce('path', { key: g.els.length, d, fill: fill ? o.t.card2 : 'none', strokeOpacity: op == null ? 1 : op, vectorEffect: VE, strokeLinejoin: 'round', strokeLinecap: 'round', pathLength: 1, strokeDasharray: 1, style: { animation: 'alDraw .9s cubic-bezier(.3,.6,.2,1) both' } }));
+  const add = (d, fill, op) => g.els.push(ce('path', { key: g.els.length, d, fill: fill ? o.t.card2 : 'none', strokeOpacity: op == null ? 1 : op, vectorEffect: VE, strokeLinejoin: 'round', strokeLinecap: 'round', pathLength: 1, className: 'al-treno__tratto' }));
   const hull = pts => { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (k, a, b) => (a[0] - k[0]) * (b[1] - k[1]) - (a[1] - k[1]) * (b[0] - k[0]), lo = [], up = [];
     for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
     for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
@@ -467,23 +482,28 @@ function treno(T, o) {
     f.forEach(q => add(path(q, true), true)); bb([].concat(...f)); };
   const S = q => (q && q.s) || {}, E = 30;
   const ott = T.ott, so = S(ott), sch = so.schema || 'rifrattore', ap = so.apertura || 80, fo = so.focale || 500;
-  const SC = /Schmidt|Maksutov/.test(sch), RC = /Ritchey/.test(sch), NW = sch === 'Newton';
-  const R = (ap + (SC ? 26 : 22)) / 2, L = SC ? ap * 2.1 : NW ? fo * 0.92 : RC ? ap * 2.2 : fo * 0.78, rf = ap > 80 ? 32 : 26;
-  const dew = SC || NW || RC ? 0 : Math.min(ap * 1.3, L * 0.32), Lt = L - dew;
+  // v90 (porting 14/11): obiettivo fotografico e «altro» hanno un disegno loro, non quello del rifrattore
+  const SC = /Schmidt|Maksutov/.test(sch), RC = /Ritchey/.test(sch), NW = sch === 'Newton', OB = sch === 'obiettivo fotografico', AL_ = sch === 'altro';
+  const R = OB ? ap / 2 + 16 : (ap + (SC ? 26 : 22)) / 2, L = SC ? ap * 2.1 : NW ? fo * 0.92 : RC ? ap * 2.2 : OB ? Math.max(ap * 1.7, fo * 0.55) : AL_ ? Math.max(ap * 2, fo * 0.5) : fo * 0.78, rf = ap > 80 ? 32 : 26;
+  const dew = SC || NW || RC || OB || AL_ ? 0 : Math.min(ap * 1.3, L * 0.32), Lt = L - dew;
   // l'ottica, dal fondo al davanti
   grp(ott, 'ottica', L / 2, 0, 0);
-  box(dew + Lt * 0.15, -R - 16, -16, Lt * 0.7, 10, 32);
+  if (!OB) box(dew + Lt * 0.15, -R - 16, -16, Lt * 0.7, 10, 32);
   let xf;
-  if (SC) { cyl('x', L + 40, 30, 30); cyl('x', L, 40, R * 0.86); xf = L + 70; }
+  if (OB) { cyl('x', L, 16, R * 0.78); arco('x', L + 8, R * 0.78, [0, 0], 0.5); xf = L + 16; }
+  else if (AL_) { cyl('x', L, 24, R * 0.62); xf = L + 24; }
+  else if (SC) { cyl('x', L + 40, 30, 30); cyl('x', L, 40, R * 0.86); xf = L + 70; }
   else if (NW) xf = 0;
   else { cyl('x', dew + Lt + 70, 36, rf - 6); cyl('x', dew + Lt, 70, rf); arco('x', dew + Lt + 70 + 12, rf - 6, [0, 0], 0.4); xf = dew + Lt + 106; }
   cyl('x', dew, Lt, R);
-  [0.28, 0.66].forEach(f => { const x = dew + Lt * f; box(x, -R - 6, -7, 14, 6, 14); arco('x', x, R + 3, [0, 0], 0.9); arco('x', x + 14, R + 3, [0, 0], 0.9); });
+  if (OB) { for (let f = 0.22; f < 0.52; f += 0.035) arco('x', L * f, R + 1, [0, 0], 0.5); arco('x', L * 0.7, R + 1, [0, 0], 0.8); arco('x', L * 0.78, R + 1, [0, 0], 0.8); box(L * 0.6, -R - 12, -9, 22, 12, 18); }
+  else if (!AL_) [0.28, 0.66].forEach(f => { const x = dew + Lt * f; box(x, -R - 6, -7, 14, 6, 14); arco('x', x, R + 3, [0, 0], 0.9); arco('x', x + 14, R + 3, [0, 0], 0.9); });
   const fr = dew ? R + 6 : R;
   if (dew) cyl('x', 0, dew, fr);
   faccia('x', 0, fr * 0.84, [0, 0]);
-  if (!SC && !NW) faccia('x', 0, fr * 0.7, [0, 0], 0.35);
-  if (sch !== 'rifrattore') faccia('x', 0, fr * 0.3, [0, 0], 0.9);
+  if (!SC && !NW && !AL_) faccia('x', 0, fr * 0.7, [0, 0], 0.35);
+  if (OB) faccia('x', 0, fr * 0.5, [0, 0], 0.25);
+  if (SC || RC || NW) faccia('x', 0, fr * 0.3, [0, 0], 0.9);
   if (NW || RC) { add(path([P(0, fr * 0.84, 0), P(0, -fr * 0.84, 0)]), false, 0.6); add(path([P(0, 0, fr * 0.84), P(0, 0, -fr * 0.84)]), false, 0.6); }
   if (NW) cyl('y', R - 4, 60, rf, [L * 0.16, 0]);
   // il treno, in esploso
@@ -505,7 +525,7 @@ function treno(T, o) {
       if (it.oag) { cyl('x', fx - it.r - 56, 62, 11, [y + it.len / 2, 0]); cyl('y', y, it.len, it.r, [fx, 0]); oagCam = { x: fx - it.r - 62 - 22 - 44, y: y + it.len / 2, lato: true }; }
       else cyl('y', y, it.len, it.r, [fx + (it.off || 0), 0]);
       y += it.len + E; }); }
-  if (T.foc) { const m = SC ? [L + 4, R * 0.86] : NW ? [L * 0.16 + rf + 6, R + 6] : [dew + Lt + 12, rf]; grp(T.foc, 'focheggiatore', m[0] + 25, m[1] + 30, 0); box(m[0], m[1] + 10, -22, 48, 40, 44); }
+  if (T.foc) { const m = SC ? [L + 4, R * 0.86] : NW ? [L * 0.16 + rf + 6, R + 6] : OB || AL_ ? [L * 0.3, R] : [dew + Lt + 12, rf]; grp(T.foc, 'focheggiatore', m[0] + 25, m[1] + 30, 0); box(m[0], m[1] + 10, -22, 48, 40, 44); }
   if (T.gs) { const sg = S(T.gs), rg = ((sg.apertura || 30) + 12) / 2, lg = (sg.focale || 120) * 1.15, xg = dew + Lt * 0.4, yg = R + 30 + rg;
     if (T.camG) { grp(T.camG, 'camera di guida', xg + lg + E + 22, yg, 0); cyl('x', xg + lg + E, 44, 18, [yg, 0]); }
     grp(T.gs, 'ottica di guida', xg + lg / 2, yg, 0); [0.18, 0.68].forEach(f => { const x = xg + lg * f; box(x, R + 2, -6, 12, yg - rg - R, 12); });
@@ -525,11 +545,14 @@ function treno(T, o) {
   let alt = 0; lab.forEach(l => { l.su = ALTO.includes(l.q.tipo) ? true : (alt++ % 2 === 1); });
   const PXW = o.w || (o.tel ? 330 : 800), sc = (B[2] - B[0] + 48) / PXW;
   const num = new Map(pezziTreno(T).map(([, q], k) => [q.nome, k + 1]));
-  lab.forEach(l => { l.k = num.get(l.q.n) || 0; l.w = (o.tel ? 30 : l.q.n.length * 7.9 + 30) * sc; });
+  // v90 (porting 14/11): se un nome non sta (spinto fuori a sinistra), anche sul desktop i numeri con la legenda, come sul telefono
+  let nu = !!o.tel; const larg = () => lab.forEach(l => { l.w = (nu ? 30 : l.q.n.length * 7.9 + 30) * sc; });
+  lab.forEach(l => { l.k = num.get(l.q.n) || 0; }); larg();
   const spingi = arr => { for (let i = 1; i < arr.length; i++) arr[i].x = Math.max(arr[i].cx, arr[i - 1].x + (arr[i - 1].w + arr[i].w) / 2 + 6 * sc);
     const maxX = B[2] + 24, over = arr.length ? arr[arr.length - 1].x + arr[arr.length - 1].w / 2 - maxX : 0;
     if (over > 0) { arr[arr.length - 1].x -= over; for (let i = arr.length - 2; i >= 0; i--) arr[i].x = Math.min(arr[i].x, arr[i + 1].x - (arr[i].w + arr[i + 1].w) / 2 - 6 * sc); } };
-  const su = lab.filter(l => l.su), giu = lab.filter(l => !l.su); [su, giu].forEach(a => { a.forEach(l => { l.x = l.cx; }); spingi(a); });
+  const su = lab.filter(l => l.su), giu = lab.filter(l => !l.su), metti = () => [su, giu].forEach(a => { a.forEach(l => { l.x = l.cx; }); spingi(a); }); metti();
+  if (!nu && lab.some(l => l.x - l.w / 2 < vx - 1 || l.x + l.w / 2 > vx + W + 1)) { nu = true; larg(); metti(); }
   const fili = lab.map(l => { const on = o.hov === l.q.n, ay = l.su ? l.q.b[1] : l.q.b[3], ey = l.su ? vy : vy + H;
     return ce('g', { key: 'f' + l.q.n + l.q.tipo, pointerEvents: 'none', stroke: on ? o.t.accent : o.t.muted, strokeOpacity: o.hov && !on ? 0.3 : 0.8 },
       ce('path', { d: 'M' + l.cx + ' ' + ay + 'L' + l.cx + ' ' + (l.su ? ay - 14 : ay + 14) + 'L' + l.x + ' ' + ey, fill: 'none', vectorEffect: VE, strokeWidth: on ? 1.6 : 1 }),
@@ -538,16 +561,17 @@ function treno(T, o) {
   const pill = (l, extra) => { const n = l.q.n, on = o.hov === n, vai = o.vai(n);
     return ce('a', { key: 'l' + n + l.q.tipo, href: '#', onClick: vai || (e => e.preventDefault()), onMouseEnter: () => o.set(n), onMouseLeave: () => o.set(null), onFocus: () => o.set(n), onBlur: () => o.set(null), 'aria-label': l.q.tipo + ': ' + n + ', apri',
       style: { display: 'inline-flex', alignItems: 'center', gap: 6, boxSizing: 'border-box', whiteSpace: 'nowrap', width: 'max-content', borderRadius: 999, background: on ? o.t.hPill : o.t.card, color: on ? o.t.hPillFg : o.t.text, fontSize: 12, fontWeight: 600, transition: 'background .15s', ...extra } },
-      o.tel ? String(l.k) : n); };
-  const riga = (arr, su) => ce('div', { style: { position: 'relative', height: o.tel ? 30 : 30 } }, arr.map(l => pill(l, { position: 'absolute', left: ((l.x - vx) / W * 100) + '%', [su ? 'bottom' : 'top']: 0, transform: 'translateX(-50%)', height: o.tel ? 28 : 28, minWidth: o.tel ? 28 : 0, justifyContent: 'center', padding: o.tel ? 0 : '0 11px' })));
-  const leg = o.tel ? ce('ul', { style: { listStyle: 'none', margin: '12px 0 0', padding: 0, display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 6 } }, lab.slice().sort((a, b) => a.k - b.k).map(l => { const n = l.q.n, on = o.hov === n, vai = o.vai(n);
+      nu ? String(l.k) : n); };
+  const riga = (arr, su) => ce('div', { style: { position: 'relative', height: o.tel ? 30 : 30 } }, arr.map(l => pill(l, { position: 'absolute', left: ((l.x - vx) / W * 100) + '%', [su ? 'bottom' : 'top']: 0, transform: 'translateX(-50%)', height: 28, minWidth: nu ? 28 : 0, justifyContent: 'center', padding: nu ? 0 : '0 11px' })));
+  const leg = nu ? ce('ul', { 'aria-label': 'Pezzi del treno', style: { listStyle: 'none', margin: '12px 0 0', padding: 0, display: 'grid', gridTemplateColumns: o.tel ? 'repeat(2,minmax(0,1fr))' : 'repeat(3,minmax(0,1fr))', gap: 6 } }, lab.slice().sort((a, b) => a.k - b.k).map(l => { const n = l.q.n, on = o.hov === n, vai = o.vai(n);
     return ce('li', { key: n + l.q.tipo, style: { display: 'flex', minWidth: 0 } }, ce('a', { href: '#', onClick: vai || (e => e.preventDefault()), style: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, boxSizing: 'border-box', padding: '0 12px 0 8px', borderRadius: 16, background: on ? o.t.hPill : o.t.card, color: on ? o.t.hPillFg : o.t.text, fontSize: 13 } },
       ce('span', { style: { width: 22, height: 22, flex: 'none', borderRadius: '50%', boxShadow: 'inset 0 0 0 1.5px currentColor', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 700 } }, String(l.k)), ce('span', { style: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, n))); })) : null;
   return ce('div', null, ce('div', { ref: o.ref, style: { maxWidth: Math.round((o.tel ? 300 : 400) * W / H), margin: '0 auto' } }, riga(su, true), svg, riga(giu, false)), leg);
 
 }
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const vir = x => x == null ? '' : String(x);
+// v90: la virgola, come il resto dell'app (pixel 3,76 µm)
+const vir = x => x == null ? '' : String(x).replace('.', ',');
 const pos = x => { const n = parseFloat(String(x || '').replace(/[\s\u202F]/g, '').replace(',', '.')); return n > 0 ? n : 0; };
 const nomeC = c => c.nome || defC(c);
 const defC = c => (c.ottica || 'ottica non indicata') + ' · ' + (c.camera || 'camera non indicata');
@@ -573,6 +597,7 @@ const valori = c => { const s = c.s || {}, v = { Nome: c.nome, Marca: c.marca ||
   Object.keys(MAPN).forEach(k => { v[k] = vir(s[MAPN[k]]); });
   Object.assign(v, { Schema: s.schema || '', SensNome: s.sensNome || '', Ris: s.risW ? AL.num(s.risW) + ' × ' + AL.num(s.risH) : '', Sensore: s.sensore === 'mono' ? 'mono' : s.sensore === 'colori' ? 'a colori' : '', Raffreddata: SN(s.raffreddata), Misura: s.misura || '', Montato: SN(s.montato), Veloci: SN(s.veloci) });
   if (c.bande) Object.assign(v, { nb: String(c.bande.length || 1), bande: c.bande.map(([b, nm]) => [b, nm != null ? vir(nm) : '']) });
+  (s.offsets || []).forEach(o => { v['BiasO' + o] = vir((s.biasO || {})[o]); });
   return v; };
 const specV = (v, tipo) => { const K = tipo === 'Filtro' ? TECF : TEC[tipo] || [], o = {};
   K.forEach(k => { if (MAPN[k]) o[MAPN[k]] = pos(v[k]) || undefined; });
@@ -595,7 +620,7 @@ const specs = c => { const s = c.s || {}, o = [], sp = (v, calc) => o.push({ v, 
   if (s.sensore) sp(s.sensore === 'mono' ? 'monocromatica' : 'a colori');
   if (s.pixel) sp('pixel ' + vir(s.pixel) + ' µm'); else if (s.pixelCalc) sp('pixel ' + vir(s.pixelCalc) + ' µm', true);
   if (s.risW && s.pixel) sp(VG(s.risW * s.pixel / 1000, 1) + ' × ' + VG(s.risH * s.pixel / 1000, 1) + ' mm', true);
-  if (s.adc) sp(s.adc + ' bit'); if (s.bias) sp('bias ' + AL.num(s.bias) + ' ADU'); if (s.raffreddata) sp('raffreddata' + (s.raffr ? ', ' + vir(s.raffr) + ' °C sotto l\u0027ambiente' : ''));
+  if (s.adc) sp(s.adc + ' bit'); if (s.offsets) s.offsets.forEach(o => { if ((s.biasO || {})[o]) sp('bias ' + AL.num(s.biasO[o]) + ' ADU, offset ' + o); }); else if (s.bias) sp('bias ' + AL.num(s.bias) + ' ADU'); if (s.raffreddata) sp('raffreddata' + (s.raffr ? ', ' + vir(s.raffr) + ' °C sotto l\u0027ambiente' : ''));
   if (s.caricoCon) sp('carico ' + vir(s.caricoCon) + ' kg con contrappeso'); if (s.caricoSenza) sp(vir(s.caricoSenza) + ' kg senza');
   if (s.posizioni) sp(s.posizioni === 1 ? '1 posizione' : s.posizioni + ' posizioni'); if (s.misura) sp(c.tipo === 'ruota portafiltri' ? 'filtri da ' + s.misura : s.misura);
   if (s.riduzione) sp((s.riduzione > 1 ? 'barlow ' : 'riduzione ') + vir(s.riduzione) + '×');
@@ -612,8 +637,8 @@ function DATI(stato) {
     { id: 'o2', col: 'bianco', tipo: 'ottica', nome: 'Askar FRA400', marca: 'Askar', s: { schema: 'rifrattore', apertura: 72, focale: 400, cerchio: 44, backfocus: 55, peso: 3.2 }, ore: 22.3 },
     { id: 'o3', col: 'rosso', tipo: 'ottica', nome: 'RedCat 51', marca: 'William Optics', s: { schema: 'rifrattore', apertura: 51, focale: 250, cerchio: 44, backfocus: 55, peso: 1.5 }, ore: 4.1 },
     { id: 'o4', col: 'nero', tipo: 'ottica', nome: 'Celestron EdgeHD 8', marca: 'Celestron', s: { schema: 'Schmidt-Cassegrain', apertura: 203, focale: 2032, cerchio: 42, backfocus: 133.4, peso: 6.4 }, ore: 'attesa' },
-    { id: 'cam1', col: 'rosso', tipo: 'camera', nome: 'ZWO ASI2600MM Pro', marca: 'ZWO', modello: 'ASI2600MM Pro', s: { sensNome: 'IMX571', risW: 6248, risH: 4176, sensore: 'mono', pixel: 3.76, adc: 16, bias: 500, raffreddata: true, raffr: 35, spessore: 17.5, peso: 0.7 }, da: { Nome: 'file', Pixel: 'file', Sensore: 'file', Ris: 'file' }, ore: 83.7, frame: 3032 },
-    { id: 'cam2', col: 'rosso', tipo: 'camera', nome: 'ZWO ASI294MC Pro', marca: 'ZWO', modello: 'ASI294MC Pro', s: { sensNome: 'IMX294', risW: 4144, risH: 2822, sensore: 'colori', pixel: 4.63, adc: 14, raffreddata: true, raffr: 35, spessore: 6.5, peso: 0.41 }, da: { Nome: 'file', Pixel: 'file', Sensore: 'file', Ris: 'file' }, ore: 22.3, frame: 760 },
+    { id: 'cam1', col: 'rosso', tipo: 'camera', nome: 'ZWO ASI2600MM Pro', marca: 'ZWO', modello: 'ASI2600MM Pro', s: { sensNome: 'IMX571', risW: 6248, risH: 4176, sensore: 'mono', pixel: 3.76, adc: 16, offsets: [50], biasO: { 50: 500 }, raffreddata: true, raffr: 35, spessore: 17.5, peso: 0.7 }, da: { Nome: 'file', Pixel: 'file', Sensore: 'file', Ris: 'file' }, ore: 83.7, frame: 3032 },
+    { id: 'cam2', col: 'rosso', tipo: 'camera', nome: 'ZWO ASI294MC Pro', marca: 'ZWO', modello: 'ASI294MC Pro', s: { sensNome: 'IMX294', risW: 4144, risH: 2822, sensore: 'colori', pixel: 4.63, adc: 14, offsets: [30, 10], biasO: { 30: 1920 }, raffreddata: true, raffr: 35, spessore: 6.5, peso: 0.41 }, da: { Nome: 'file', Pixel: 'file', Sensore: 'file', Ris: 'file' }, ore: 22.3, frame: 760 },
     { id: 'cam3', col: 'nero', tipo: 'camera', nome: 'QHY268M', s: { risW: 6280, risH: 4210, sensore: 'mono', pixel: 3.76, spessore: 17.5 }, da: { Nome: 'file', Pixel: 'file', Sensore: 'file', Ris: 'file' }, ore: 'attesa' },
     { id: 'cam4', col: 'nero', tipo: 'camera', nome: 'ATR2600M', s: { risW: 6248, risH: 4176, sensore: 'mono', pixel: 3.76 }, da: { Nome: 'file', Pixel: 'file', Sensore: 'file', Ris: 'file' }, ore: 11.4, frame: 412 },
     { id: 'm1', col: 'rosso', tipo: 'montatura', nome: 'ZWO AM5', marca: 'ZWO', s: { caricoCon: 20, caricoSenza: 13, peso: 5.5 }, ore: 51 },
@@ -638,7 +663,7 @@ function DATI(stato) {
     { id: 'f7', nome: 'Baader G', marca: 'Baader', bande: [['G', null]], s: LRGB, ore: 2.6 },
     { id: 'f8', nome: 'Baader B', marca: 'Baader', bande: [['B', null]], s: LRGB, ore: 2.6 }];
   const setups = [
-    { ottica: 'Askar 103APO F/6.8 Triplet', camera: 'ZWO ASI2600MM Pro', focale: 700, scala: 1.11, campo: [1.93, 1.29], ore: 61.4, scelte: { guida: 'ZWO OAG-L', distanziali: ['Distanziale M42 0,5 mm'] },
+    { ottica: 'Askar 103APO F/6.8 Triplet', camera: 'ZWO ASI2600MM Pro', focale: 700, scala: 1.11, campo: [1.93, 1.29], ore: 61.4, scelte: { guida: 'ZWO OAG-L', distanziali: ['Distanziale M42 0,5 mm'], focheggiatore: 'Pegasus FocusCube 3' },
       parti: { montatura: [['ZWO AM5', 632]], 'ruota portafiltri': [['ZWO EFW 7x36 II', 1420], ['ZWO EFW 5x2"', 632]], focheggiatore: [['ZWO EAF', 1420]], 'camera di guida': [['ZWO ASI220MM Mini', 632]], 'programma di ripresa': [['N.I.N.A.', 1420], ['ASIAIR', 632]] },
       filtri: [['Antlia Ha 3nm Pro', 620, 'ha'], ['Antlia OIII 3nm Pro', 540, 'oiii'], ['Antlia SII 3nm Pro', 410, 'sii'], ['Baader L', 212, 'l'], ['Baader R', 90, 'r'], ['Baader G', 90, 'g'], ['Baader B', 90, 'b']] },
     { nome: 'Notte in quota', ottica: 'Askar FRA400', camera: 'ZWO ASI2600MM Pro', focale: 400, scala: 1.94, campo: [3.36, 2.25], ore: 22.3, scelte: { guida: 'ZWO 30 mm f/4' },
@@ -648,6 +673,12 @@ function DATI(stato) {
       parti: { focheggiatore: [['ZWO EAF', 640]], 'programma di ripresa': [['N.I.N.A.', 640]] }, filtri: [['Optolong L-eXtreme', 640, 'ha-oiii']] },
     { nome: 'Casa leggero', ottica: 'RedCat 51', camera: 'ZWO ASI294MC Pro', focale: 250, ore: 4.1, scelte: {}, parti: { montatura: [['ZWO AM5', 120]], 'programma di ripresa': [['ASIAIR', 120]] }, filtri: null },
     { nome: 'Planetarie', ottica: 'Celestron EdgeHD 8', camera: 'QHY268M', focale: 1422, ore: 'attesa', scelte: { riduttore: 'Celestron 0,7×' }, parti: { 'programma di ripresa': [['N.I.N.A.', null]] }, filtri: null }];
+  // v90: tre tavole del porting
+  if (stato === 'obiettivo fotografico') { comp.push({ id: 'o5', col: 'nero', tipo: 'ottica', nome: 'Samyang 135 mm f/2', marca: 'Samyang', s: { schema: 'obiettivo fotografico', apertura: 67.5, focale: 135, cerchio: 43.3, peso: 0.83 }, ore: 3.2 });
+    setups.unshift({ nome: 'Grandangolo', ottica: 'Samyang 135 mm f/2', camera: 'ZWO ASI294MC Pro', focale: 135, scala: 7.07, campo: [8.14, 5.54], ore: 3.2, scelte: {}, parti: { focheggiatore: [['ZWO EAF', 96]], 'programma di ripresa': [['ASIAIR', 96]] }, filtri: null }); }
+  if (stato === 'nomi lunghi nel treno') { const L = { 'ZWO EFW 7x36 II': 'ZWO EFW 7x36 II (ASCOM Filter Wheel Driver 2.3)', 'ZWO EAF': 'ZWO EAF Electronic Automatic Focuser (ASCOM)' };
+    comp.forEach(c => { if (L[c.nome]) c.nome = L[c.nome]; }); setups.forEach(k => Object.values(k.parti).forEach(arr => (arr || []).forEach(x => { if (L[x[0]]) x[0] = L[x[0]]; }))); }
+  if (stato === 'campo stretto, nome lungo') { Object.assign(setups[4], { scala: 0.55, campo: [0.96, 0.64], ore: 2.1, parti: { 'programma di ripresa': [['N.I.N.A.', 140]] } }); delete setups[4].nome; }
   if (stato === 'poca attrezzatura') return { comp: comp.filter(c => c.id === 'o3' || c.id === 'cam2'), filtri: [], setups: [{ ...setups[3], parti: { 'programma di ripresa': [['ASIAIR', 120]] } }] };
   return { comp, filtri, setups };
 }

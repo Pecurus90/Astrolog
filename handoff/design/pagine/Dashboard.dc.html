@@ -85,7 +85,7 @@
 <sc-if value="{{ S.proj }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" colonne="8" ritardo="180" padding="24px 28px" gap="0" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-dash__riga-18"><span class="al-dash__testo-1">Progetti in corso</span><span class="al-dash__riga-19"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" opzioni="{{ sortOpts }}" etichetta="Ordine dei progetti" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="240px,40px"></dc-import><a class="al-dash__tondo-3" href="Progetti.dc.html" aria-label="Apri Progetti" title="Progetti">↗</a></span></div>
 <sc-for list="{{ proj }}" as="p" hint-placeholder-count="5">
-<a class="al-dash__griglia-7" href="{{ p.href }}">
+<a class="al-dash__griglia-7" href="{{ p.href }}" style="flex:{{ p.flex }}">
 <span class="al-dash__tondo-6" data-anim="1" style="background:{{ p.ring }}"><span class="al-dash__tondo-7">{{ p.pctS }}</span></span>
 <span class="al-dash__colonna-11"><span class="al-dash__blocco-7"><b class="al-dash__testo-20">{{ p.n }}</b><span class="al-dash__testo-19"> · {{ p.type }} · {{ p.done }} di {{ p.goal }} · finestra {{ p.window }}</span></span>
 <span class="al-dash__riga-20"><sc-for list="{{ p.segs }}" as="s" hint-placeholder-count="3"><span style="width:{{ s.w }};background:{{ s.c }}"></span></sc-for></span>
@@ -95,6 +95,7 @@
 <span class="al-dash__colonna-12"><span>{{ p.moon }}</span><span class="al-dash__testo-17">dalla Luna</span></span>
 </a>
 </sc-for>
+<sc-if value="{{ pochi }}" hint-placeholder-val="{{ false }}"><a href="Planner.dc.html" style="margin-top:auto;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--linea);border:1.5px dashed transparent;color:var(--testo)"><span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><b style="font-weight:600;font-size:14px">{{ pochi.t }}</b><span style="font-size:13px;color:var(--tenue);text-wrap:pretty">{{ pochi.x }}</span></span><span style="flex:none;font-size:14px;font-weight:600;color:var(--accento)">Apri il Planner ↗</span></a></sc-if>
 </dc-import></sc-if>
 <sc-if value="{{ S.noArchive }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-13" data-anim="1" style="grid-column:{{ S.pcSpan }}">
 <dc-import name="componenti/Carta" padding="24px 28px" gap="16" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
@@ -223,6 +224,7 @@
 <span class="al-dash__riga-40"><sc-for list="{{ p.segs }}" as="s" hint-placeholder-count="3"><span style="width:{{ s.w }};background:{{ s.c }}"></span></sc-for></span>
 <span class="al-dash__testo-13">{{ p.done }} di {{ p.goal }} · transito {{ p.transit }} · {{ p.moon }} dalla Luna · ore {{ p.uL }}</span></span>
 </a></sc-for>
+<sc-if value="{{ pochi }}" hint-placeholder-val="{{ false }}"><a href="Planner.dc.html" style="margin-top:auto;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--linea);border:1.5px dashed transparent;color:var(--testo)"><span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1"><b style="font-weight:600;font-size:14px">{{ pochi.t }}</b><span style="font-size:13px;color:var(--tenue);text-wrap:pretty">{{ pochi.x }}</span></span><span style="flex:none;font-size:14px;font-weight:600;color:var(--accento)">Apri il Planner ↗</span></a></sc-if>
 </dc-import></sc-if>
 
 <sc-if value="{{ S.noArchive }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="telefono" etichetta="Per cominciare" ritardo="240" padding="20px" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
@@ -267,7 +269,7 @@
 
 </sc-if></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;'scuro' | 'chiaro'&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;prima volta&quot;,&quot;caricamento&quot;,&quot;senza previsione&quot;,&quot;notte coperta&quot;,&quot;seeing senza chiave&quot;,&quot;senza sito&quot;,&quot;prima scansione&quot;,&quot;prima scansione finita&quot;,&quot;da riprendere&quot;,&quot;dettaglio Luna&quot;,&quot;senza progetti&quot;,&quot;sito senza fuso&quot;,&quot;Luna che non sorge&quot;,&quot;Luna che non tramonta&quot;,&quot;calendario non ancora scritto&quot;,&quot;prima previsione non arrivata&quot;,&quot;seeing, chiave non valida&quot;,&quot;giorni polari&quot;,&quot;anno con molti filtri&quot;,&quot;anno senza notti prima&quot;,&quot;anno senza ore&quot;,&quot;anno che non risponde&quot;,&quot;errore dell'app&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;sole&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;non disponibile&quot;,&quot;disponibile&quot;],&quot;default&quot;:&quot;non disponibile&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;luna&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dalle Impostazioni&quot;],&quot;default&quot;:&quot;dalle Impostazioni&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Luna&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;'scuro' | 'chiaro'&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;normale&quot;, &quot;prima volta&quot;, &quot;caricamento&quot;, &quot;senza previsione&quot;, &quot;notte coperta&quot;, &quot;seeing senza chiave&quot;, &quot;senza sito&quot;, &quot;prima scansione&quot;, &quot;prima scansione finita&quot;, &quot;da riprendere&quot;, &quot;dettaglio Luna&quot;, &quot;senza progetti&quot;, &quot;due progetti&quot;, &quot;progetto su un corpo mobile&quot;, &quot;sito senza fuso&quot;, &quot;Luna che non sorge&quot;, &quot;Luna che non tramonta&quot;, &quot;calendario non ancora scritto&quot;, &quot;prima previsione non arrivata&quot;, &quot;seeing, chiave non valida&quot;, &quot;giorni polari&quot;, &quot;anno con molti filtri&quot;, &quot;anno senza notti prima&quot;, &quot;anno senza ore&quot;, &quot;anno che non risponde&quot;, &quot;errore dell'app&quot;], &quot;default&quot;: &quot;normale&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;sole&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;non disponibile&quot;, &quot;disponibile&quot;], &quot;default&quot;: &quot;non disponibile&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;automatico&quot;, &quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;automatico&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;luna&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;dalle Impostazioni&quot;], &quot;default&quot;: &quot;dalle Impostazioni&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Luna&quot;}}">
 class Component extends DCLogic {
   state = { cf: false, w: typeof window !== 'undefined' ? window.innerWidth : 1440, calOpen: false, modo: null, menu: null, view: 'notte', hover: null, month: 'set', sel: null, psort: 'ore', ls: 'luna' };
   componentDidMount() {
@@ -341,12 +343,14 @@ class Component extends DCLogic {
     const signs = ['✓','!','✕'];
     const toMin = s => { const m = s.match(/(\d+) h(?: (\d+))?/); return +m[1] * 60 + (+m[2] || 0); };
     const projects = [
-      { n:'IC 1396', type:'banda stretta', done:'14 h 20', goal:'20 h', f:['Hα 6 h 10','OIII 5 h','SII 3 h 10'], posa:'4,1 ore', transit:'22:10', moon:'74°', window:'6 settimane' },
-      { n:'NGC 7000', type:'mosaico, 2 pannelli', done:'11 h 45', goal:'15 h', f:['Hα 6 h 28','OIII 5 h 17','pannello 1: 6 h','pannello 2: 5 h 45'], posa:'3,6 ore', transit:'21:30', moon:'80°', window:'4 settimane' },
-      { n:'M 31', type:'banda larga', done:'9 h 10', goal:'12 h', f:['L 3 h 40','R 1 h 50','G 1 h 50','B 1 h 50'], posa:'2,7 ore', transit:'01:10', moon:'52°', window:'3 mesi' },
-      { n:'Sh2-155', type:'banda stretta', done:'6 h 30', goal:'10 h', f:['Hα 3 h 54','OIII 2 h 36'], posa:'3,2 ore', transit:'23:25', moon:'68°', window:'2 mesi' },
-      { n:'NGC 6992', type:'banda stretta', done:'5 h 05', goal:'8 h', f:['Hα 2 h 33','OIII 2 h 32'], posa:'1,6 ore', transit:'21:25', moon:'88°', window:'3 settimane' },
-    ].map(p => { const pct = Math.round(toMin(p.done) / toMin(p.goal) * 100); return { ...p, pct, pctS: pct + '%', href: 'Progetti.dc.html?p=' + p.n.toLowerCase().replace(/[^a-z0-9]/g, '') }; });
+      { n:'IC 1396', type:'banda stretta', done:'14 h 20', goal:'20 h', f:['Hα 6 h 10','OIII 5 h','SII 3 h 10'], posa:'4,1 ore', transit:'22:10', moon:'74°', window:'fino a novembre' },
+      { n:'NGC 7000', type:'mosaico, 2 pannelli', done:'11 h 45', goal:'15 h', f:['Hα 6 h 28','OIII 5 h 17','pannello 1: 6 h','pannello 2: 5 h 45'], posa:'3,6 ore', transit:'21:30', moon:'80°', window:'fino a ottobre' },
+      { n:'M 31', type:'banda larga', done:'9 h 10', goal:'12 h', f:['L 3 h 40','R 1 h 50','G 1 h 50','B 1 h 50'], posa:'2,7 ore', transit:'01:10', moon:'52°', window:'fino a dicembre' },
+      { n:'Sh2-155', type:'banda stretta', done:'6 h 30', goal:'10 h', f:['Hα 3 h 54','OIII 2 h 36'], posa:'3,2 ore', transit:'23:25', moon:'68°', window:'fino a novembre' },
+      // v91 (passo 44): un tipo nuovo, filtri larghi e stretti insieme
+      { n:'M 33', type:'banda larga e stretta', done:'5 h 50', goal:'9 h', f:['L 2 h','R 0 h 50','G 0 h 50','B 0 h 50','Hα 1 h 20'], posa:'2,4 ore', transit:'00:15', moon:'61°', window:'fino a gennaio' },
+      ...(stato === 'progetto su un corpo mobile' ? [{ n:'C/2025 R2 (SWAN)', type:'cometa', done:'1 h 20', goal:'4 h', f:['L 1 h 20'], posa:'—', transit:'—', moon:'—', window:'fino a ottobre', cielo: false }] : []),
+    ].slice(0, stato === 'due progetti' ? 2 : 9).map(p => { const pct = Math.round(toMin(p.done) / toMin(p.goal) * 100); return { ...p, pct, pctS: pct + '%', href: 'Progetti.dc.html?p=' + p.n.toLowerCase().replace(/[^a-z0-9]/g, '') }; });
     const nextRaw = [
       { day:'Giovedì 1', hours:'nessuna ora di posa', sky:'Coperto · 96%, pioggia dalle 17', verdict:'non adatta', s:2 },
       { day:'Venerdì 2', hours:'8,4 ore di posa · 21–06', sky:'Sereno · 4%', verdict:'buona', s:0 },
@@ -390,7 +394,7 @@ class Component extends DCLogic {
     const posaN = SO.posa(Array.from({ length: RI1 - RI0 }, (_, j) => { const i = RI0 + j; return { h: 0.25, banda: SO.ripresa(62, moonAlt[i]), tr: qual[i].v }; }));
     const spanR = k => trR.filter(s => s.tipo === k).map(s => oraR(s.a) + '\u2013' + oraR(s.b)).join(' \u00b7 ') || 'nessuna ora';
     const ripLati = [{ tipo: 'larga', n: SO.nomeTratto({ tipo: 'larga' }, 62), v: oreL ? AL.ore(oreL) : 'nessuna ora', s: spanR('larga') }, { tipo: 'stretta', n: 'solo banda stretta', v: oreS ? AL.ore(oreS) : 'nessuna ora', s: spanR('stretta') }];
-    const projAlt = [[22.167, 57.5], [21.5, 44.3], [25.167, 41.27], [23.417, 62.6], [21.417, 31.7]].map(([a, b]) => alt(a, b));
+    const projAlt = [[22.167, 57.5], [21.5, 44.3], [25.167, 41.27], [23.417, 62.6], [1.567, 30.66]].map(([a, b]) => alt(a, b));
     const planets = [['Saturno', 1.25, 3], ['Giove', 8.9, 18], ['Marte', 9.3, 19], ['Venere', 14.0, -17], ['Luna', 7.5, 24]].map(([n, a, b]) => ({ n, vals: alt(a, b) }));
     const riseT = v => { for (let i = 1; i < N; i++) if (v[i - 1] < 0 && v[i] >= 0) return fmtT(i); return null; };
     const setT = v => { for (let i = 1; i < N; i++) if (v[i - 1] >= 0 && v[i] < 0) return fmtT(i); return null; };
@@ -413,8 +417,8 @@ class Component extends DCLogic {
         { n: 'Luna', vals: moonAlt.map(a => a < 0 ? -1 : a / 90 * 100), c: MOON.line, dash: true, fmt: i => fmtAlt(moonAlt[i]) + (moonAlt[i] >= 0 ? ' · illuminata al 62%' : '') + (i >= RI0 && i < RI1 ? ' · ' + SO.nomiRipresa[SO.ripresa(62, moonAlt[i])] : '') } ],
         legend: [{ n: 'Trasparenza della notte', c: t.hBar, note: '' }, { n: 'Luna', c: MOON.line, note: 'sorge 23:40 · tramonta domani 15:17' }, { n: 'Buio', c: t.hMu, note: '20:48–05:48 · senza Luna 20:48–23:40' }],
         hv: { label: 'Ore di posa stanotte', value: SO.posaOre(posaN), pill: ['✓', '!', '✕'][vNotte] + ' notte ' + AL.PAROLE[vNotte], sub: (SO.posaBande(posaN) ? SO.posaBande(posaN) + ' · ' : '') + 'buio 20:48–05:48, senza Luna 20:48–23:40 · trasparenza media ' + Math.round(qMed) + '/100' + (SO.senzaRiga(SO.senzaTutte(qBuio)) ? ' · ' + SO.senzaRiga(SO.senzaTutte(qBuio)) : '') + ' · 3 modelli d\u0027accordo su 4 · vento a 700 hPa 15 km/h, meno vento in 2 notti su 10 dell\u0027ultimo anno' } },
-      progetti: { vmax: 90, ylab: ['90°', '45°', '0°'], def: 17, series: projects.map((p, k) => ({ n: p.n, vals: projAlt[k], c: t.pal[k], fmt: i => fmtAlt(projAlt[k][i]) })),
-        legend: projects.map((p, k) => ({ n: p.n, c: t.pal[k], note: 'transito ' + p.transit })),
+      progetti: { vmax: 90, ylab: ['90°', '45°', '0°'], def: 17, series: projects.filter(p => p.cielo !== false).map((p, k) => ({ n: p.n, vals: projAlt[k], c: t.pal[k], fmt: i => fmtAlt(projAlt[k][i]) })),
+        legend: projects.filter(p => p.cielo !== false).map((p, k) => ({ n: p.n, c: t.pal[k], note: 'transito ' + p.transit })),
         hv: { label: 'Meglio stanotte, fra i progetti', value: 'IC 1396', pill: '4,1 ore di posa', sub: 'transito alle 22:10 a ' + icMax.m + '° · 14 h 20 di 20 h' } },
       sole: { vmax: 90, ylab: ['90°', '45°', '0°'], def: satMax.k, series: planets.map((p, k) => ({ n: p.n, vals: p.vals, c: pl[k], dash: k === 4, fmt: i => fmtAlt(p.vals[i]) })),
         legend: planets.map((p, k) => { const r = riseT(p.vals), st = setT(p.vals), m = maxOf(p.vals); return { n: p.n, c: pl[k], note: r ? 'sorge ' + r : st ? 'tramonta ' + st : 'massimo ' + m.m + '°' }; }),
@@ -505,10 +509,14 @@ class Component extends DCLogic {
     const fre = /^(Hα|OIII|SII|L|R|G|B) /;
     const sortK = S.noMeteo ? 'ore' : this.state.psort;
     const sortOpts = [['ore', 'Per ore'], ['stanotte', 'Meglio stanotte']].filter(([kk]) => S.meteo || kk === 'ore').map(([kk, l]) => ({ l, sel: kk === sortK, on: () => set({ psort: kk }) }));
-    const proj = projects.map(p => { const g = toMin(p.goal); return { ...p, ring: 'conic-gradient(' + t.ring + ' 0 ' + p.pct + '%, ' + t.track + ' ' + p.pct + '% 100%)',
+    const proj = projects.map(p => { const g = toMin(p.goal); return { ...p, flex: projects.length <= 2 ? 'none' : '1', ring: 'conic-gradient(' + t.ring + ' 0 ' + p.pct + '%, ' + t.track + ' ' + p.pct + '% 100%)',
       segs: p.f.filter(s => fre.test(s)).map(s => { const kk = s.split(' ')[0]; return { l: s, c: fcMap[kk], w: toMin(s.slice(kk.length + 1)) / g * 100 + '%' }; }), extra: p.f.filter(s => !fre.test(s)).join(' · ') }; })
-      .map(p => S.coperta ? { ...p, posa: '0 ore', uL: 'di posa stanotte' } : S.noMeteo ? { ...p, posa: '?', uL: 'serve la previsione' } : { ...p, uL: 'di posa stanotte' })
+      // v91: senza cielo (corpo mobile, sito senza fuso) «—» nelle tre celle di stanotte
+      .map(p => p.cielo === false || stato === 'sito senza fuso' ? { ...p, posa: '—', transit: '—', moon: '—', uL: p.cielo === false ? 'corpo mobile: nel Planner' : 'serve il fuso del sito' } : p)
+      .map(p => p.posa === '—' ? p : S.coperta ? { ...p, posa: '0 ore', uL: 'di posa stanotte' } : S.noMeteo ? { ...p, posa: '?', uL: 'serve la previsione' } : { ...p, uL: 'di posa stanotte' })
       .sort((a, b) => sortK === 'ore' ? toMin(b.done) - toMin(a.done) : ((parseFloat(String(b.posa).replace(',', '.')) || 0) - (parseFloat(String(a.posa).replace(',', '.')) || 0)) || a.transit.localeCompare(b.transit));
+    // v91: con uno o due progetti le righe non si allargano: sotto, l'invito al Planner
+    const pochi = proj.length <= 2 ? { t: proj.length === 1 ? 'Un solo progetto in corso.' : 'Due progetti in corso.', x: 'Nel Planner trovi cosa sale bene nelle prossime notti con i tuoi setup.' } : null;
 
     // Prossime notti, stessa grammatica del grafico grande
     const mEdges = edges, mLvl = lvl, yq = v => 46 - v / 100 * 42;
@@ -626,7 +634,7 @@ class Component extends DCLogic {
     const nAp = !!this.state.nextAp, nextAll = typeof next !== 'undefined' ? next : [];
     const nextT = { voci: nAp ? nextAll : nextAll.slice(0, 1), altre: nextAll.length > 1, exp: nAp ? 'true' : 'false', l: nAp ? 'Mostra meno' : 'Le altre ' + (nextAll.length - 1) + ' notti', chev: nAp ? '▴' : '▾', on: e => { e.preventDefault(); set({ nextAp: !nAp }); } };
     return { mt, avT, lunaT, fmtL: F.tel ? 'telefono' : 'desktop', pronto: true, passi, riprendi, fine, nextT, lunaDet, ripV: view === 'notte' ? rip : null, ripLati, sitoT: S.sito ? 'Cima Ekar' : '', scanT: stato === 'prima scansione' ? 'in corso' : 'ferma', SK, modo, accento: this.props.accento, setModo: m => set({ modo: m }), hvVal, hvSubTel: String(cv.hv.sub || '').split(' · ')[0], F, calOpen: this.state.calOpen, calChev: this.state.calOpen ? '▴' : '▾', calToggle: () => set({ calOpen: !this.state.calOpen }), S, meteoSub, monthsEmpty, t, views, hv: cv.hv, chart, legend: cv.legend, bandKey, meteo, calNav, selNight, sunEl, sunChart, kpEl, lsOpts,
-      lunaVis: lsK === 'luna' ? 'visible' : 'hidden', soleVis: lsK === 'sole' ? 'visible' : 'hidden', sortOpts, proj, next, months, filterRing, filters, anno, fTop,
+      lunaVis: lsK === 'luna' ? 'visible' : 'hidden', soleVis: lsK === 'sole' ? 'visible' : 'hidden', sortOpts, proj, pochi, next, months, filterRing, filters, anno, fTop,
       tickHours: ['18','20','22','00','02','04','06','08'], dow: ['lu','ma','me','gi','ve','sa','do'],
       moonPills: [((i, m) => { for (let j = 1; j < N; j++) if (moonAlt[j] > m) { m = moonAlt[j]; i = j; } const h = (18 + i * 0.25) % 24; return 'sale fino a ' + Math.round(m) + '° alle ' + String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round(h % 1 * 60)).padStart(2, '0'); })(0, moonAlt[0]) /* dalla curva della carta */, 'distanza 371 240 km', 'età 21 giorni', 'sorge a est-nord-est'],
       sunPills: ['flusso solare 168', 'brillamento M1.2 alle 14:05', 'protuberanza al bordo ovest'],

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stanotte NINA v1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="caratteri.css" rel="stylesheet">
+<link href="astrolog.css" rel="stylesheet">
+<style>html,body{margin:0;background:#0d0d10}a{color:inherit;text-decoration:none}</style>
+</helmet>
+<div data-modo="scuro" style="width:900px;min-height:100vh;box-sizing:border-box;background:var(--telaio);color:var(--testo);font-family:var(--carattere);display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:14px;min-height:44px;padding:0 24px;background:#1b1b1f;border-bottom:1px solid var(--linea);font-size:13px;color:var(--tenue)"><b style="color:var(--testo);font-weight:600">Astrolog</b><span>0.4.0</span><span style="margin-left:auto">Disinstalla</span><span aria-hidden="true" style="font-size:11px;opacity:.7">· testata di N.I.N.A.</span></div>
+<div style="padding:10px 24px 0;font-size:13px;color:var(--tenue)">Opzioni</div>
+<div style="display:flex;flex-direction:column;gap:22px;padding:18px 28px 32px">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:13px;color:var(--tenue)"><span style="display:inline-flex;align-items:center;gap:6px;color:var(--buono-testo)"><span aria-hidden="true">●</span>Collegato ad AstroLog</span><span>catalogo aggiornato alle 18:12</span><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo al-bottone--piccolo" style="padding:0 6px">Prova il collegamento</a></div></div>
+<sc-if value="{{ passiOn }}" hint-placeholder-val="{{ true }}"><ol aria-label="Passi" style="display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:14px"><sc-for list="{{ passi }}" as="p" hint-placeholder-count="4"><li aria-current="{{ p.cur }}" style="display:flex;align-items:center;gap:8px;color:{{ p.fg }};font-weight:{{ p.fw }}"><span aria-hidden="true" style="display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:13px;font-weight:600;background:{{ p.bg }};color:{{ p.nfg }}">{{ p.segno }}</span>{{ p.l }}</li></sc-for></ol></sc-if>
+<sc-if value="{{ M.scelta }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:26px;font-weight:600">Quali oggetti stanotte?</h1><span style="font-size:14px;color:var(--tenue)">Buio {{ D.notte.buio }} · {{ D.notte.luna }} · {{ D.notte.vel }}</span></div>
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div role="radiogroup" aria-label="Come fare la notte" style="display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:var(--carta-2)"><sc-for list="{{ modi }}" as="m" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ m.on }}" onClick="{{ m.set }}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:{{ m.fw }};background:{{ m.bg }};color:{{ m.fg }}">{{ m.l }}</a></sc-for></div><span style="font-size:13px;color:var(--tenue);max-width:420px;text-wrap:pretty">{{ modoNota }}</span></div>
+<div style="background:var(--carta);border-radius:24px;padding:4px 22px">
+<sc-for list="{{ D.oggetti }}" as="o" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:52px minmax(0,1fr) 140px 210px;gap:14px;align-items:start;padding:16px 0;border-top:{{ o.bordo }}">
+<span style="display:flex;align-items:center;gap:8px;min-height:44px"><sc-if value="{{ o.check }}" hint-placeholder-val="{{ true }}"><input type="checkbox" checked="{{ o.on }}" onChange="{{ o.tog }}" aria-label="Scegli {{ o.n }}" style="width:20px;height:20px;accent-color:var(--accento);margin:0"></sc-if><b style="font-size:16px;font-variant-numeric:tabular-nums;color:var(--accento)">{{ o.ord }}</b></span>
+<span style="display:flex;flex-direction:column;gap:4px;min-width:0;padding-top:8px"><span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:18px;font-weight:600">{{ o.n }}</b><span style="font-size:13px;color:var(--tenue)">{{ o.c }}</span></span><span style="font-size:13px;line-height:1.45;color:var(--tenue);text-wrap:pretty">{{ o.nota }}</span></span>
+<span style="display:flex;flex-direction:column;gap:4px;padding-top:8px"><span style="font-size:12px;color:var(--tenue)">Libero</span><span style="font-size:14px;font-variant-numeric:tabular-nums">{{ o.lib }}</span><svg width="112" height="28" viewBox="0 0 112 28" role="img" aria-label="Altezza nella notte, libero {{ o.lib }}"><rect sc-camel-x="{{ o.sp.fx }}" y="0" sc-camel-width="{{ o.sp.fw }}" height="28" fill="var(--accento-14)"></rect><path sc-camel-d="{{ o.sp.d }}" fill="none" stroke="var(--tenue)" stroke-width="1.5"></path></svg></span>
+<span style="display:flex;flex-direction:column;gap:6px;padding-top:8px"><span style="display:flex;justify-content:space-between;font-size:14px;font-variant-numeric:tabular-nums"><span>{{ o.ore }}</span><b style="font-weight:600">{{ o.pct }}</b></span><span aria-hidden="true" style="height:4px;border-radius:999px;background:var(--linea);overflow:hidden"><i style="display:block;height:100%;width:{{ o.pct }};background:var(--accento)"></i></span><span style="font-size:12px;line-height:1.4;color:var(--tenue);text-wrap:pretty">Mancano: {{ o.manca }}</span></span>
+</div></sc-for>
+<div style="display:flex;align-items:center;gap:8px;padding:14px 0;border-top:1px solid var(--linea);font-size:13px;color:var(--tenue)"><span aria-hidden="true">▸</span>2 oggetti non fattibili stanotte</div>
+</div>
+<div style="display:flex;align-items:center;gap:14px;padding-top:4px"><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo">← Tipo</a><span style="margin-left:auto;font-size:14px;color:var(--tenue)">{{ scelti }}</span><a href="#" onClick="{{ vai.notte }}" class="al-bottone al-bottone--pieno" style="padding:0 22px">Avanti: la notte →</a></div>
+</sc-if><sc-if value="{{ M.notte }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:26px;font-weight:600">La notte</h1><span style="font-size:14px;color:var(--tenue)">{{ D.notte.pose }} · 3 oggetti · <span style="color:var(--incerto-testo)">! {{ D.notte.avv }}</span></span></div><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno al-bottone--piccolo" style="margin-left:auto">Un filtro solo per tutta la notte…</a></div>
+<div style="background:var(--carta);border-radius:24px;padding:18px 22px 14px"><figure role="img" aria-label="La notte: buio 18:41 → 05:52; NGC 6888 fino alle 21:56, M 81 · M 82 fino alle 23:10, LDN 1400 fino alle 05:30; Luna al 38% dalle 23:10, velature dalle 02:00" style="margin:0;position:relative;height:118px">
+<span aria-hidden="true" style="position:absolute;top:20px;bottom:22px;left:{{ D.TL.crep1.x }};width:{{ D.TL.crep1.w }};background:var(--carta-2);border-radius:8px 0 0 8px"></span><span aria-hidden="true" style="position:absolute;top:20px;bottom:22px;left:{{ D.TL.crep2.x }};width:{{ D.TL.crep2.w }};background:var(--carta-2);border-radius:0 8px 8px 0"></span>
+<sc-for list="{{ D.TL.nomi }}" as="n" hint-placeholder-count="3"><span style="position:absolute;top:24px;left:{{ n.x }};width:{{ n.w }};padding:0 6px;box-sizing:border-box;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.n }}</span></sc-for>
+<sc-for list="{{ D.TL.seg }}" as="s" hint-placeholder-count="9"><span title="{{ s.t }}" style="position:absolute;top:44px;height:16px;left:{{ s.x }};width:{{ s.w }};box-sizing:border-box;border-right:2px solid var(--carta);background:{{ s.c }}"></span></sc-for>
+<span style="position:absolute;top:66px;height:8px;left:{{ D.TL.luna.x }};width:{{ D.TL.luna.w }};border-radius:4px;background:var(--luna-chiara);opacity:.55"></span>
+<span style="position:absolute;top:78px;left:{{ D.TL.luna.x }};font-size:12px;color:var(--tenue);white-space:nowrap">☾ Luna 38%</span>
+<span style="position:absolute;top:8px;left:{{ D.TL.vel.x }};width:{{ D.TL.vel.w }};height:0;border-top:2px dashed var(--incerto-testo)"></span><span style="position:absolute;top:-4px;left:{{ D.TL.vel.x }};transform:translateX(4px);font-size:12px;color:var(--incerto-testo);white-space:nowrap">! velature</span>
+<sc-for list="{{ D.TL.ore }}" as="h" hint-placeholder-count="6"><span style="position:absolute;bottom:0;left:{{ h.x }};transform:translateX(-50%);font-size:12px;color:var(--tenue);font-variant-numeric:tabular-nums">{{ h.h }}</span></sc-for>
+<span style="position:absolute;bottom:0;left:0;font-size:12px;color:var(--tenue)">crepuscolo</span>
+</figure></div>
+<div style="background:var(--carta);border-radius:24px;padding:4px 22px">
+<sc-for list="{{ D.blocchi }}" as="b" hint-placeholder-count="3"><div style="border-top:{{ b.bordo }}">
+<a href="#" onClick="{{ b.apri }}" aria-expanded="{{ b.aperto }}" aria-controls="{{ b.idD }}" style="display:grid;grid-template-columns:100px minmax(0,1fr) 24px;gap:12px;align-items:start;padding:16px 0;cursor:pointer">
+<span style="font-size:14px;font-variant-numeric:tabular-nums;line-height:1.5;color:var(--tenue)">{{ b.a }}<br>→ {{ b.b }}</span>
+<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:18px;font-weight:600">{{ b.n }}</b><span style="font-size:13px;color:var(--tenue)">{{ b.c }}</span><sc-if value="{{ b.statoL }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:{{ b.statoC }}">{{ b.statoL }}</span></sc-if></span><span style="font-size:14px;line-height:1.45;text-wrap:pretty">{{ b.piano }}</span>
+<sc-for list="{{ b.avv }}" as="w" hint-placeholder-count="0"><span style="display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--incerto-fondo);color:var(--incerto-testo);font-size:13px;line-height:1.4"><b aria-hidden="true">!</b><span><b style="font-weight:600">{{ w.t }}</b> {{ w.s }}</span></span></sc-for></span>
+<span aria-hidden="true" style="font-size:14px;color:var(--tenue);padding-top:4px">{{ b.chev }}</span></a><sc-if value="{{ b.aperto }}" hint-placeholder-val="{{ false }}"><div id="{{ b.idD }}" style="display:flex;flex-direction:column;gap:14px;padding:4px 0 18px 112px">
+<span style="font-size:13px;line-height:1.45;color:var(--tenue);text-wrap:pretty">{{ b.perche }}</span>
+<div role="table" aria-label="Le pose di {{ b.n }}" style="display:grid;grid-template-columns:120px minmax(0,1fr) 96px 72px 80px;gap:0 12px;font-size:14px;font-variant-numeric:tabular-nums">
+<span role="columnheader" style="font-size:12px;color:var(--tenue);padding-bottom:6px">Fascia</span><span role="columnheader" style="font-size:12px;color:var(--tenue)">Filtro</span><span role="columnheader" style="font-size:12px;color:var(--tenue)">Posa</span><span role="columnheader" style="font-size:12px;color:var(--tenue)">Pose</span><span role="columnheader" style="font-size:12px;color:var(--tenue)">Durata</span>
+<sc-for list="{{ b.righe }}" as="r" hint-placeholder-count="4"><span role="cell" style="display:flex;align-items:center;min-height:44px;border-top:1px solid var(--linea)">{{ r.fasciaT }}</span><span role="cell" style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--linea)"><i aria-hidden="true" style="width:10px;height:10px;border-radius:3px;background:{{ r.c }}"></i><select class="al-tendina al-tendina--freccia" aria-label="Filtro dalle {{ r.a }}" style="min-height:36px;width:auto;padding-right:28px"><option>{{ r.fl }}</option><option>H-alfa</option><option>OIII</option><option>L</option></select></span><span role="cell" style="display:flex;align-items:center;border-top:1px solid var(--linea)"><input class="al-campo" aria-label="Posa dalle {{ r.a }}" value="{{ r.posa }}" onChange="{{ no }}" style="width:84px;min-height:36px;box-sizing:border-box;padding:0 10px"></span><span role="cell" style="display:flex;align-items:center;border-top:1px solid var(--linea)">{{ r.n }}</span><span role="cell" style="display:flex;align-items:center;border-top:1px solid var(--linea)">{{ r.dur }}</span></sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;color:var(--tenue)"><span>Gain 100</span><span>Offset 50</span><span>Binning 1×1</span><span>Dithering ogni 3 pose</span><span>Autofocus con L, offset di fuoco OIII +5, R +7, G +11, B +30</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><label style="display:inline-flex;align-items:center;gap:8px;font-size:14px">Cambio target alle <input class="al-campo" value="{{ b.b }}" onChange="{{ no }}" style="width:76px;min-height:36px;box-sizing:border-box;padding:0 10px"></label><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno al-bottone--piccolo">Altri valori…</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo al-bottone--piccolo" style="margin-left:auto">Salta {{ b.n }}</a></div>
+<span style="font-size:12px;color:var(--tenue)">Quello che cambi è tuo: AstroLog avvisa se va contro le sue regole, ma non blocca.</span>
+</div></sc-if>
+</div></sc-for></div>
+<div style="display:flex;align-items:center;gap:14px;padding-top:4px"><a href="#" onClick="{{ vai.scelta }}" class="al-bottone al-bottone--testo">← Oggetti</a><span style="margin-left:auto;font-size:13px;color:var(--tenue);text-align:right">La crea nel Sequencer avanzato.<br>Start lo premi tu.</span><a href="#" onClick="{{ vai.corso }}" class="al-bottone al-bottone--pieno" style="padding:0 22px">Crea la sequenza</a></div>
+</sc-if><sc-if value="{{ M.corso }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:flex-end;gap:14px"><div style="display:flex;flex-direction:column;gap:6px"><h1 style="margin:0;font-size:26px;font-weight:600">Notte in corso</h1><span style="font-size:14px;color:var(--tenue)">Sequenza nel Sequencer avanzato · {{ D.corso.avvio }}</span></div><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--pieno" style="margin-left:auto;padding:0 22px">Vai al Sequencer</a></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;background:var(--carta);border-radius:24px;padding:22px 24px">
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px;color:var(--tenue)">Adesso</span><span style="display:flex;align-items:center;gap:12px"><b style="font-size:30px;font-weight:600;line-height:1.1">{{ D.corso.ogg }}</b><span style="display:inline-flex;align-items:center;gap:6px;font-size:18px"><i aria-hidden="true" style="width:12px;height:12px;border-radius:3px;background:{{ D.corso.c }}"></i>{{ D.corso.f }}</span></span>
+<span style="display:flex;justify-content:space-between;font-size:14px;font-variant-numeric:tabular-nums"><span>Posa {{ D.corso.posa }} · {{ D.corso.s }}</span><span style="color:var(--tenue)">{{ D.corso.avvio }}</span></span><span aria-hidden="true" style="height:6px;border-radius:999px;background:var(--linea);overflow:hidden"><i style="display:block;height:100%;width:{{ D.corso.posaPct }};background:var(--accento)"></i></span></div>
+<div style="display:flex;flex-direction:column;gap:14px;font-size:14px"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--tenue)">Prossimo cambio</span><b style="font-size:18px;font-weight:600;font-variant-numeric:tabular-nums">{{ D.corso.prossimo }}</b><span style="font-size:13px;color:var(--tenue)">{{ D.corso.prossimoS }}</span></span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:var(--tenue)">Ultima posa, {{ D.corso.ultima }}</span><span style="font-variant-numeric:tabular-nums">HFR {{ D.corso.hfr }} · {{ D.corso.stelle }} stelle · <span style="color:var(--buono-testo)">✓ inviata</span></span></span></div>
+</div>
+<div style="background:var(--carta);border-radius:24px;padding:22px 22px 14px"><figure role="img" aria-label="La notte: buio 18:41 → 05:52; NGC 6888 fino alle 21:56, M 81 · M 82 fino alle 23:10, LDN 1400 fino alle 05:30; Luna al 38% dalle 23:10, velature dalle 02:00" style="margin:0;position:relative;height:118px">
+<span aria-hidden="true" style="position:absolute;top:20px;bottom:22px;left:{{ D.TL.crep1.x }};width:{{ D.TL.crep1.w }};background:var(--carta-2);border-radius:8px 0 0 8px"></span><span aria-hidden="true" style="position:absolute;top:20px;bottom:22px;left:{{ D.TL.crep2.x }};width:{{ D.TL.crep2.w }};background:var(--carta-2);border-radius:0 8px 8px 0"></span>
+<sc-for list="{{ D.TL.nomi }}" as="n" hint-placeholder-count="3"><span style="position:absolute;top:24px;left:{{ n.x }};width:{{ n.w }};padding:0 6px;box-sizing:border-box;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.n }}</span></sc-for>
+<sc-for list="{{ D.TL.seg }}" as="s" hint-placeholder-count="9"><span title="{{ s.t }}" style="position:absolute;top:44px;height:16px;left:{{ s.x }};width:{{ s.w }};box-sizing:border-box;border-right:2px solid var(--carta);background:{{ s.c }}"></span></sc-for>
+<span style="position:absolute;top:66px;height:8px;left:{{ D.TL.luna.x }};width:{{ D.TL.luna.w }};border-radius:4px;background:var(--luna-chiara);opacity:.55"></span>
+<span style="position:absolute;top:78px;left:{{ D.TL.luna.x }};font-size:12px;color:var(--tenue);white-space:nowrap">☾ Luna 38%</span>
+<span style="position:absolute;top:8px;left:{{ D.TL.vel.x }};width:{{ D.TL.vel.w }};height:0;border-top:2px dashed var(--incerto-testo)"></span><span style="position:absolute;top:-4px;left:{{ D.TL.vel.x }};transform:translateX(4px);font-size:12px;color:var(--incerto-testo);white-space:nowrap">! velature</span>
+<sc-for list="{{ D.TL.ore }}" as="h" hint-placeholder-count="6"><span style="position:absolute;bottom:0;left:{{ h.x }};transform:translateX(-50%);font-size:12px;color:var(--tenue);font-variant-numeric:tabular-nums">{{ h.h }}</span></sc-for>
+<span style="position:absolute;bottom:0;left:0;font-size:12px;color:var(--tenue)">crepuscolo</span>
+<sc-if value="{{ true }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:0;bottom:22px;left:{{ D.TL.ora.x }};width:2px;margin-left:-1px;background:var(--accento)"></span><span style="position:absolute;top:-2px;left:{{ D.TL.ora.x }};transform:translateX(6px);font-size:12px;font-weight:600;color:var(--accento)">ora {{ D.TL.ora.h }}</span></sc-if></figure></div>
+<div style="background:var(--carta);border-radius:24px;padding:4px 22px">
+<sc-for list="{{ D.blocchi }}" as="b" hint-placeholder-count="3"><div style="border-top:{{ b.bordo }}">
+<a href="#" onClick="{{ b.apri }}" aria-expanded="{{ b.aperto }}" aria-controls="{{ b.idD }}" style="display:grid;grid-template-columns:100px minmax(0,1fr) 24px;gap:12px;align-items:start;padding:16px 0;cursor:pointer">
+<span style="font-size:14px;font-variant-numeric:tabular-nums;line-height:1.5;color:var(--tenue)">{{ b.a }}<br>→ {{ b.b }}</span>
+<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:18px;font-weight:600">{{ b.n }}</b><span style="font-size:13px;color:var(--tenue)">{{ b.c }}</span><sc-if value="{{ b.statoL }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:{{ b.statoC }}">{{ b.statoL }}</span></sc-if></span><span style="display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;font-variant-numeric:tabular-nums"><sc-for list="{{ b.righe }}" as="r" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:6px;color:{{ r.tc }}"><i aria-hidden="true" style="width:8px;height:8px;border-radius:2px;background:{{ r.c }}"></i>{{ r.fl }} {{ r.conto }}<sc-if value="{{ r.fatto }}" hint-placeholder-val="{{ false }}"><span aria-label="finito">✓</span></sc-if><sc-if value="{{ r.corso }}" hint-placeholder-val="{{ false }}"><span style="font-weight:600;color:var(--accento)">· adesso</span></sc-if></span></sc-for></span>
+<sc-for list="{{ b.avv }}" as="w" hint-placeholder-count="0"><span style="display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--incerto-fondo);color:var(--incerto-testo);font-size:13px;line-height:1.4"><b aria-hidden="true">!</b><span><b style="font-weight:600">{{ w.t }}</b> {{ w.s }}</span></span></sc-for></span>
+<span aria-hidden="true" style="font-size:14px;color:var(--tenue);padding-top:4px">{{ b.chev }}</span></a>
+</div></sc-for></div>
+<span style="font-size:13px;color:var(--tenue)">{{ D.corso.invii }}</span>
+</sc-if></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;momento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scelta Deep Sky&quot;, &quot;notte ideale&quot;, &quot;notte in corso&quot;], &quot;default&quot;: &quot;scelta Deep Sky&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tavola&quot;}, &quot;larghezza&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;900&quot;], &quot;default&quot;: &quot;900&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tavola&quot;}, &quot;$preview&quot;: {&quot;width&quot;: 900, &quot;height&quot;: 1400}}">
+class Component extends DCLogic {
+  state = { mom: null, modo: 'io', aperto: 'ngc6888', tolti: {} };
+
+  // Dati dell'Astrolog finto del brief (7/12): notte coerente. NGC 6888 prima della Luna in OIII e stelle RGB; M 81 · M 82 in L fino alla Luna; LDN 1400 con la Luna.
+  dati() {
+    const T0 = 18 * 60, LUNGO = 750; // asse 18:00 → 06:30
+    const mm = s => { const [h, m] = s.split(':').map(Number); let t = h * 60 + m; if (t < 12 * 60) t += 1440; return t - T0; };
+    const pc = s => (mm(s) / LUNGO * 100).toFixed(2) + '%', lp = (a, b) => ((mm(b) - mm(a)) / LUNGO * 100).toFixed(2) + '%';
+    const ore = min => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : '') : m + ' min'; };
+    const FIL = { O: { l: 'OIII', c: '#2fd8c4' }, H: { l: 'H-alfa', c: '#ff3b5c' }, L: { l: 'L', c: '#dfe4ee' }, R: { l: 'R', c: '#ff7a45' }, G: { l: 'G', c: '#4fc05a' }, B: { l: 'B', c: '#4a78f0' } };
+    const spark = (alt, a, b) => { const W = 112, H = 28, x = i => (i * 60 / LUNGO * W).toFixed(1), y = v => (H - Math.max(0, v) / 90 * H).toFixed(1);
+      return { d: alt.map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v)).join(' '), fx: (mm(a) / LUNGO * W).toFixed(1), fw: ((mm(b) - mm(a)) / LUNGO * W).toFixed(1) }; };
+    const OGG = [
+      { id: 'ngc6888', n: 'NGC 6888', c: 'Crescent Nebula', a: '18:41', b: '21:56', alt: [58, 52, 45, 38, 31, 24, 18, 12, 6, 1, -4, -8, -10],
+        fatto: 510, tot: 1245, manca: 'H-alfa 4 h · OIII 7 h 30 · stelle R G B 45 min', nota: 'Banda stretta: va bene anche con la Luna. Mancano le stelle RGB.' },
+      { id: 'm81', n: 'M 81 · M 82', c: "Bode's Galaxy · Cigar Galaxy", a: '18:41', b: '05:41', alt: [30, 32, 35, 39, 44, 49, 55, 60, 65, 70, 74, 76, 75],
+        fatto: 480, tot: 1800, manca: 'L 10 h 30 · R 3 h 40 · G 3 h 55 · B 3 h 55', nota: 'Galassie: banda larga, meglio senza Luna.' },
+      { id: 'ldn1400', n: 'LDN 1400', c: 'nebulosa oscura', a: '18:41', b: '05:41', alt: [45, 55, 65, 75, 82, 85, 82, 75, 66, 57, 48, 40, 33],
+        fatto: 1890, tot: 3000, manca: 'L 4 h 25 · R 4 h 30 · G 5 h · B 4 h 35', nota: 'Esce di stagione fra 3 settimane: precedenza.' }
+    ].map(o => ({ ...o, lib: o.a + ' → ' + o.b, sp: spark(o.alt, o.a, o.b), pct: Math.round(o.fatto / o.tot * 100) + '%', ore: ore(o.fatto) + ' di ' + ore(o.tot) }));
+    const SEG = [['NGC 6888', 'O', '18:41', '21:11'], ['NGC 6888', 'R', '21:11', '21:26'], ['NGC 6888', 'G', '21:26', '21:41'], ['NGC 6888', 'B', '21:41', '21:56'],
+      ['M 81 · M 82', 'L', '21:56', '23:06'], ['LDN 1400', 'L', '23:10', '02:00'], ['LDN 1400', 'R', '02:00', '03:10'], ['LDN 1400', 'G', '03:10', '04:20'], ['LDN 1400', 'B', '04:20', '05:30']]
+      .map(([o, f, a, b]) => ({ o, f: FIL[f].l, c: FIL[f].c, x: pc(a), w: lp(a, b), t: o + ', ' + FIL[f].l + ', ' + a + ' → ' + b }));
+    const NOMI = [['NGC 6888', '18:41', '21:56'], ['M 81 · M 82', '21:56', '23:10'], ['LDN 1400', '23:10', '05:30']].map(([n, a, b]) => ({ n, x: pc(a), w: lp(a, b) }));
+    const TL = { seg: SEG, nomi: NOMI, crep1: { x: '0%', w: pc('18:41') }, crep2: { x: pc('05:52'), w: (100 - mm('05:52') / LUNGO * 100).toFixed(2) + '%' },
+      luna: { x: pc('23:10'), w: lp('23:10', '06:30') }, vel: { x: pc('02:00'), w: lp('02:00', '06:30') },
+      ore: ['19:00', '21:00', '23:00', '01:00', '03:00', '05:00'].map(h => ({ h, x: pc(h) })), ora: { x: pc('00:35'), h: '00:35' } };
+    // f: filtro, n pose, s secondi, a → b; ok: fatte (notte in corso)
+    const BL = [
+      { id: 'ngc6888', n: 'NGC 6888', c: 'Crescent Nebula', a: '18:41', b: '21:56',
+        righe: [{ f: 'O', n: 30, s: 300, a: '18:41', b: '21:11', ok: 30 }, { f: 'R', n: 30, s: 30, a: '21:11', b: '21:26', ok: 30 }, { f: 'G', n: 30, s: 30, a: '21:26', b: '21:41', ok: 30 }, { f: 'B', n: 30, s: 30, a: '21:41', b: '21:56', ok: 30 }],
+        piano: 'OIII 30 × 300 s = 2 h 30, poi stelle R, G, B 30 × 30 s ciascuno = 45 min', dopo: 'OIII 2,5 → 5,0 di 10 h · stelle R G B finite',
+        perche: "Prima che sorga la Luna: OIII e le stelle che mancano. L’H-alfa si fa con la Luna alta, un’altra notte.", avv: [] },
+      { id: 'm81', n: 'M 81 · M 82', c: "Bode's Galaxy · Cigar Galaxy", a: '21:56', b: '23:10',
+        righe: [{ f: 'L', n: 14, s: 300, a: '21:56', b: '23:06', ok: 14 }], piano: 'L 14 × 300 s = 1 h 10', dopo: 'L 4,5 → 5,7 di 15 h',
+        perche: 'Galassie: banda larga finché la Luna non sorge, alle 23:10.', avv: [] },
+      { id: 'ldn1400', n: 'LDN 1400', c: 'nebulosa oscura', a: '23:10', b: '05:30',
+        righe: [{ f: 'L', n: 34, s: 300, a: '23:10', b: '02:00', ok: 17 }, { f: 'R', n: 14, s: 300, a: '02:00', b: '03:10', ok: 0 }, { f: 'G', n: 14, s: 300, a: '03:10', b: '04:20', ok: 0 }, { f: 'B', n: 14, s: 300, a: '04:20', b: '05:30', ok: 0 }],
+        piano: 'L 34 × 300 s = 2 h 50, poi R, G, B 14 × 300 s ciascuno = 3 h 30', dopo: 'L 15,6 → 18,4 di 20 h · R, G, B +1,2 h ciascuno',
+        perche: 'Esce di stagione fra 3 settimane: precedenza, anche con la Luna.',
+        avv: [{ t: 'Banda larga con la Luna al 38%, alta.', s: 'AstroLog la sconsiglia, ma è la precedenza di stagione: la proposta resta, decidi tu.' },
+              { t: 'Velature previste dalle 02:00.', s: 'Le pose R, G, B potrebbero non servire.' }] }
+    ].map(x => ({ ...x, righe: x.righe.map(r => ({ ...r, fl: FIL[r.f].l, c: FIL[r.f].c, dur: ore(r.n * r.s / 60), posa: r.s + ' s', conto: r.ok + '/' + r.n, fatto: r.ok === r.n, corso: r.ok > 0 && r.ok < r.n,
+        bar: (r.ok / r.n * 100).toFixed(0) + '%', fasciaT: r.a + ' → ' + r.b })), lib: x.a + ' → ' + x.b, nAvv: x.avv.length }));
+    return { OGG, TL, BL, ore,
+      notte: { buio: '18:41 → 05:52', luna: 'Luna 38% dalle 23:10', vel: 'velature dalle 02', pose: '10 h 45 di pose su 11 h 11 di buio', avv: '2 avvisi' },
+      corso: { ogg: 'LDN 1400', f: 'L', c: '#dfe4ee', posa: '17 di 34', posaPct: '50%', s: '300 s', prossimo: '02:00 → R', prossimoS: 'LDN 1400, autofocus con L, poi offset di fuoco +7',
+        ultima: '00:32', hfr: '2,1 px', stelle: '1.842', invii: '150 pose inviate ad AstroLog, 1 in attesa: ritento fra 40 s', avvio: 'Avviata alle 18:38' } };
+  }
+
+  renderVals() {
+    const p = this.props, s = this.state, D0 = this.dati(), no = e => e && e.preventDefault && e.preventDefault();
+    const MOM = { 'scelta Deep Sky': 'scelta', 'notte ideale': 'notte', 'notte in corso': 'corso' }, mom = s.mom || MOM[p.momento] || 'scelta';
+    const M = { scelta: mom === 'scelta', notte: mom === 'notte', corso: mom === 'corso' }, io = s.modo === 'io';
+    const vai = { scelta: e => { no(e); this.setState({ mom: 'scelta' }); }, notte: e => { no(e); this.setState({ mom: 'notte' }); }, corso: e => { no(e); this.setState({ mom: 'corso' }); } };
+    const ordine = ['ngc6888', 'm81', 'ldn1400'];
+    const oggetti = ordine.map(id => D0.OGG.find(o => o.id === id)).map((o, i) => ({ ...o, ord: String(i + 1), check: io, on: !s.tolti[o.id], tog: () => this.setState({ tolti: { ...s.tolti, [o.id]: !s.tolti[o.id] } }), bordo: i ? '1px solid var(--linea)' : 'none' }));
+    const apertoOk = M.notte || (false && M.notte);
+    const blocchi = D0.BL.map((b, i) => { const ap = !M.corso && M.notte && s.aperto === b.id, fatto = b.righe.every(r => r.fatto), corso = b.righe.some(r => r.corso);
+      return { ...b, aperto: ap, idD: 'det-' + b.id, chev: M.corso ? '' : ap ? '▾' : '▸', bordo: i ? '1px solid var(--linea)' : 'none', apri: e => { no(e); if (!M.corso) this.setState({ aperto: ap ? null : b.id }); },
+        avv: M.corso && !corso ? [] : b.avv, statoL: M.corso ? (fatto ? '✓ fatto' : corso ? '● adesso' : 'dopo') : '', statoC: fatto ? 'var(--buono-testo)' : corso ? 'var(--accento)' : 'var(--tenue)',
+        righe: b.righe.map(r => ({ ...r, tc: M.corso && !r.fatto && !r.corso ? 'var(--tenue)' : 'var(--testo)' })) }; });
+    const modi = [['io', 'Scelgo io'], ['astrolog', 'Compone AstroLog']].map(([k, l]) => ({ l, on: String(s.modo === k), fw: s.modo === k ? 600 : 400, bg: s.modo === k ? 'var(--scelta)' : 'transparent', fg: s.modo === k ? 'var(--scelta-testo)' : 'var(--testo)', set: e => { no(e); this.setState({ modo: k }); } }));
+    const nS = oggetti.filter(o => o.on).length;
+    const passi = [['Tipo · Deep Sky', 0], ['Oggetti', 1], ['La notte', 2], ['Sequenza', 3]].map(([l, i]) => { const cur = { scelta: 1, notte: 2, corso: 4 }[mom], fatto = i < cur, qui = i === cur;
+      return { l, cur: qui ? 'step' : undefined, segno: fatto ? '✓' : String(i + 1), fg: qui ? 'var(--testo)' : 'var(--tenue)', fw: qui ? 600 : 400, bg: qui ? 'var(--accento)' : fatto ? 'var(--carta-2)' : 'transparent', nfg: qui ? 'var(--scelta-testo)' : 'var(--tenue)' }; });
+    return { no, M, vai, modi, passi, passiOn: !M.corso, nonCorso: !M.corso,
+      modoNota: io ? 'Spunta gli oggetti e mettili in ordine: AstroLog compone la notte con quelli.' : 'AstroLog sceglie e ordina con le sue regole. Nella notte cambi quello che vuoi.',
+      scelti: nS + (nS === 1 ? ' oggetto scelto' : ' oggetti scelti'),
+      D: { ...D0, oggetti: oggetti.map(o => ({ ...o, check: io })), blocchi } };
+  }
+}
+</script>
+</body>
+</html>

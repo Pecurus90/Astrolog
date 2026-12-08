@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<div style="border-top:{{ bordo }};font-family:var(--carattere);color:var(--testo)">
+<a href="#" onClick="{{ b.apri }}" aria-expanded="{{ aperto }}" aria-controls="{{ b.idD }}" style="display:grid;grid-template-columns:{{ cols }};gap:12px;align-items:start;padding:16px 0;cursor:{{ cur }}">
+<span style="font-size:14px;font-variant-numeric:tabular-nums;line-height:1.5;color:var(--tenue)">{{ b.a }}<br>→ {{ b.b }}</span>
+<span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:18px;font-weight:600">{{ b.n }}</b><span style="font-size:13px;color:var(--tenue)">{{ b.c }}</span><sc-if value="{{ b.statoL }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:{{ b.statoC }}"><sc-if value="{{ b.statoI }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaIcona" nome="{{ b.statoI }}" dim="{{ 12 }}" hint-size="12px,12px"></dc-import></sc-if>{{ b.statoL }}</span></sc-if></span>
+<sc-if value="{{ piano }}" hint-placeholder-val="{{ true }}"><span style="font-size:14px;line-height:1.45;text-wrap:pretty">{{ b.piano }}</span></sc-if>
+<sc-if value="{{ corso }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaAvanzamento" righe="{{ b.avanz }}" forma="riga" hint-size="100%,20px"></dc-import></sc-if>
+<sc-for list="{{ avv }}" as="w" hint-placeholder-count="0"><span style="display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--incerto-fondo);color:var(--incerto-testo);font-size:13px;line-height:1.4"><b aria-hidden="true">!</b><span><b style="font-weight:600">{{ w.t }}</b> {{ w.s }}</span></span></sc-for></span>
+<span aria-hidden="true" style="display:flex;color:var(--tenue);padding-top:4px"><sc-if value="{{ chev }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/NinaIcona" nome="{{ chev }}" dim="{{ 16 }}" hint-size="16px,16px"></dc-import></sc-if></span></a>
+<sc-if value="{{ aperto }}" hint-placeholder-val="{{ false }}"><div id="{{ b.idD }}" style="display:flex;flex-direction:column;gap:16px;padding:0 0 20px {{ rientro }}">
+<span style="font-size:13px;line-height:1.45;color:var(--tenue);text-wrap:pretty">{{ b.perche }}</span>
+<sc-for list="{{ b.fasce }}" as="fa" hint-placeholder-count="1"><div style="display:flex;flex-direction:column;gap:10px">
+<span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{ fa.fascia }}</b><span style="font-size:13px;color:var(--tenue)">{{ fa.m }}</span></span>
+<div role="group" aria-label="Filtri della fascia {{ fa.fascia }}, a giro" style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ fa.fil }}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{ f.premuto }}" aria-label="{{ f.aria }}" onClick="{{ f.tog }}" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 14px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;text-align:left;background:{{ f.bg }};box-shadow:{{ f.bd }};color:{{ f.fg }}"><span style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600"><i aria-hidden="true" style="width:10px;height:10px;border-radius:3px;background:{{ f.c }};opacity:{{ f.op }}"></i>{{ f.lab }}<sc-if value="{{ f.st }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaIcona" nome="stella" dim="{{ 12 }}" colore="currentColor" hint-size="12px,12px"></dc-import></sc-if></span><span style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--tenue)">{{ f.pose }}</span></button></sc-for></div>
+<span style="font-size:13px;color:var(--tenue)">{{ fa.sint }} · a giro: dithering ogni 3 pose, poi il filtro più indietro.</span>
+</div></sc-for>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:13px;color:var(--tenue)"><span>Gain 100</span><span>Offset 50</span><span>Binning 1×1</span><span>Dithering ogni 3 pose</span><span>Autofocus con L, offset di fuoco OIII +5, R +7, G +11, B +30</span><a href="#" onClick="{{ no }}" style="color:var(--accento);font-weight:600">Cambia…</a></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><label style="display:inline-flex;align-items:center;gap:8px;font-size:14px">Cambio target alle <input class="al-campo" value="{{ b.b }}" onChange="{{ no }}" style="width:76px;min-height:36px;box-sizing:border-box;padding:0 10px"></label><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno al-bottone--piccolo">Dividi in due fasce…</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo al-bottone--piccolo" style="margin-left:auto">Salta {{ b.n }}</a></div>
+<span style="font-size:12px;color:var(--tenue)">Quello che cambi è tuo: AstroLog avvisa se va contro le sue regole, ma non blocca.</span>
+</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":420},"b":{"editor":null,"tsType":"object"},"stato":{"editor":"enum","options":["chiuso","aperto","in corso"],"default":"chiuso","tsType":"string"},"primo":{"editor":"boolean","default":false,"tsType":"boolean"},"largo":{"editor":"boolean","default":false,"tsType":"boolean"}}'>
+// Mattone «Blocco della notte» (plugin N.I.N.A., v86). Chiuso: orario, oggetto, totali per filtro senza «poi», avvisi gialli. Aperto: per fascia orario e motivo,
+// i filtri come pulsanti accesi o spenti con le pose (girano dentro la fascia), le impostazioni discrete, «Cambio target alle», «Dividi in due fasce», «Salta».
+// In corso: l'avanzamento per filtro. I pulsanti dei filtri chiamano f.tog, la riga b.apri: li da' la pagina.
+class Component extends DCLogic {
+  renderVals() { const p = this.props, b = p.b || { fasce: [], avv: [], avanz: [] }, st = p.stato || 'chiuso', corso = st === 'in corso', aperto = st === 'aperto', no = e => e && e.preventDefault && e.preventDefault();
+    return { b: { ...b, apri: b.apri || no, fasce: (b.fasce || []).map(fa => ({ ...fa, fil: fa.fil.map(f => ({ ...f, tog: f.tog || no, op: f.on ? 1 : 0.45 })) })) }, no, corso, aperto, piano: !corso,
+      avv: corso && !b.inCorso ? [] : (b.avv || []), chev: corso ? '' : aperto ? 'giu' : 'destra', cur: corso ? 'default' : 'pointer', bordo: p.primo ? 'none' : '1px solid var(--linea)',
+      cols: (p.largo ? '120px' : '100px') + ' minmax(0,1fr) 24px', rientro: p.largo ? '132px' : '112px' }; }
+}
+</script>
+</body>
+</html>

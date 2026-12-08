@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<sc-if value="{{ riga }}" hint-placeholder-val="{{ true }}"><span style="display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;font-variant-numeric:tabular-nums;font-family:var(--carattere)"><sc-for list="{{ righe }}" as="r" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:6px;color:{{ r.tc }}"><i aria-hidden="true" style="width:8px;height:8px;border-radius:2px;background:{{ r.c }}"></i>{{ r.fl }}<sc-if value="{{ r.st }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaIcona" nome="stella" dim="{{ 11 }}" colore="currentColor" hint-size="11px,11px"></dc-import></sc-if> {{ r.conto }}<sc-if value="{{ r.fatto }}" hint-placeholder-val="{{ false }}"><span aria-label="finito" style="display:inline-flex"><dc-import name="componenti/NinaIcona" nome="spunta" dim="{{ 13 }}" colore="var(--buono-testo)" hint-size="13px,13px"></dc-import></span></sc-if><sc-if value="{{ r.adesso }}" hint-placeholder-val="{{ false }}"><span style="font-weight:600;color:var(--accento)">· adesso</span></sc-if></span></sc-for></span></sc-if>
+<sc-if value="{{ barre }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:{{ cols }};gap:8px 14px;font-size:13px;font-variant-numeric:tabular-nums;font-family:var(--carattere)"><sc-for list="{{ righe }}" as="r" hint-placeholder-count="4"><span style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;gap:6px;min-width:42px"><i aria-hidden="true" style="width:8px;height:8px;border-radius:2px;background:{{ r.c }}"></i>{{ r.fl }}<sc-if value="{{ r.st }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaIcona" nome="stella" dim="{{ 11 }}" colore="currentColor" hint-size="11px,11px"></dc-import></sc-if></span><span aria-hidden="true" style="height:4px;border-radius:999px;background:var(--linea);overflow:hidden"><i style="display:block;height:100%;width:{{ r.bar }};background:{{ r.c }}"></i></span><span style="color:{{ r.tc }}">{{ r.conto }}</span></span></sc-for></div></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":520,"height":80},"righe":{"editor":null,"tsType":"Array"},"forma":{"editor":"enum","options":["riga","barre"],"default":"riga","tsType":"string"},"colonne":{"editor":"int","default":1,"tsType":"number"}}'>
+// Mattone «Avanzamento per filtro» (plugin N.I.N.A., v86): «L 8/34» per filtro; in riga (nei blocchi) o a barre (riquadro). Il colore ha sempre il nome del filtro accanto.
+class Component extends DCLogic {
+  renderVals() { const p = this.props, f = p.forma || 'riga', c = Math.max(1, p.colonne || 1);
+    return { righe: p.righe || [], riga: f === 'riga', barre: f === 'barre', cols: 'repeat(' + c + ',minmax(0,1fr))' }; }
+}
+</script>
+</body>
+</html>

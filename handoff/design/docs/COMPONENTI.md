@@ -573,3 +573,29 @@ In `astrolog.css`, sez. 1, per i due modi e i cinque accenti (i colori col signi
 `--cielo`, `--luna-scura`, `--luna-chiara`, `--luna-linea`, `--cielo-testo`, `--cielo-tenue`, `--cielo-credito`, `--cielo-ombra`, `--cielo-velo`, `--cielo-bottone`, `--cielo-bottone-testo`, `--su-immagine`, `--punto-chiaro`, `--aladin-testo`, `--aladin-segno`, `--cielo-stella`, `--cielo-orizzonte`, `--cielo-traccia`, `--cielo-segno`, `--cielo-disco`, `--cielo-disco-bordo`, `--cielo-luna-eclisse`, `--cielo-luna-bordo`, `--cielo-eclisse`, `--cielo-penombra`, `--cielo-anelli`, `--cielo-anelli-chiari`, `--cielo-macchia`, `--corpo-mercurio`, `--corpo-venere`, `--corpo-marte`, `--corpo-giove`, `--corpo-saturno`, `--corpo-urano`, `--corpo-nettuno`, `--sole`, `--sole-esterno`, `--sole-medio`, `--sole-interno`, `--sole-raggio`, `--sole-macchia`, `--sole-numero`, `--bianco`, `--cornice-telefono`, `--nero`, `--raggio-carta`, `--raggio-carta-tel`, `--raggio-interno`, `--raggio-pillola`, `--durata-entrata`, `--curva-entrata`, `--durata-breve`, `--foto-fondo`, `--umidita`, `--strumento-1`, `--strumento-2`, `--strumento-3`, `--strumento-4`, `--inchiostro`, `--carattere`, `--pagina`, `--telaio`, `--carta`, `--carta-2`, `--linea`, `--testo`, `--tenue`, `--nav-su`, `--nav-su-testo`, `--prot-fondo`, `--prot-testo`, `--prot-tenue`, `--prot-traccia`, `--prot-barra`, `--riquadro-fondo`, `--riquadro-testo`, `--barretta-spenta`, `--barretta`, `--traccia`, `--avviso`, `--avviso-testo`, `--male`, `--da-confermare-fondo`, `--da-confermare-testo`, `--accento`, `--scelta`, `--scelta-testo`, `--giorno-su`, `--giorno-su-testo`, `--anello`, `--barra-mese`, `--macchia`, `--buono-fondo`, `--buono-testo`, `--incerto-fondo`, `--incerto-testo`, `--non-adatto-fondo`, `--non-adatto-testo`, `--setup-1`, `--setup-2`, `--setup-3`, `--setup-4`, `--setup-5`, `--pianeta-0`, `--pianeta-1`, `--pianeta-2`, `--pianeta-3`, `--pianeta-4`, `--pianeta-5`, `--pianeta-6`, `--filtro-0`, `--filtro-1`, `--filtro-2`, `--filtro-3`, `--filtro-4`, `--filtro-5`, `--filtro-6`, `--filtro-7`, `--filtro-8`, `--filtro-9`, `--banda-colore`, `--banda-0`, `--banda-1`, `--banda-2`, `--banda-3`, `--banda-4`.
 
 Tipi della Ricerca e degli eventi (v32, barretta dei blocchi nel Piano della notte): `--tipo-exo`, `--tipo-ecl`, `--tipo-var` (anche AAVSO), `--tipo-neo`, `--tipo-sn`, `--tipo-cometa`, `--tipo-evento`; in tema.js `t.tipi`. Non cambiano con l'accento.
+
+
+## NinaLinea · NinaBlocco · NinaAvanzamento (plugin N.I.N.A., v86)
+
+Mattoni del plugin N.I.N.A. (solo scuro, accento ambra). Dati e conti in `componenti/nina.js` (`ALnina.notte(opzioni)`); i componenti mostrano e basta.
+
+| componente | parametri | cosa |
+|---|---|---|
+| NinaLinea | `linea` (object: crepuscoli, `nomi`, `seg` con lo sfondo a strisce dei filtri, `flt`, `luna`, `vel`, `ore`, `ora`, `alto`, `aria`) | La linea del tempo della notte: una barra per fascia coi filtri a strisce. |
+| NinaBlocco | `b` (object), `stato` (chiuso, aperto, in corso), `primo`, `largo` | Il blocco: chiuso coi totali per filtro; aperto per fascia coi filtri come pulsanti (`f.tog`) e le correzioni; in corso con l'avanzamento. |
+| NinaAvanzamento | `righe` (Array: `fl`, `c`, `conto`, `bar`, `fatto`, `adesso`, `tc`), `forma` (riga, barre), `colonne` | «L 8/34» per filtro. |
+
+Li usano: Stanotte NINA v2, Stanotte NINA riquadro, Sistema.
+
+## NinaIcona · NinaRicercaLinea (plugin N.I.N.A., v87)
+
+| componente | parametri | cosa |
+|---|---|---|
+| NinaIcona | `nome` (spunta, croce, punto, anello, luna, stella, lucchetto, destra, giu, rotatore, avviso, meridiano), `dim`, `colore` | Le icone disegnate al posto dei glifi che Outfit non ha. |
+| NinaRicercaLinea | `linea` (object da `ALninaR.notte`), `scegli` (funzione, riceve l'id) | La notte della Ricerca: un blocco per oggetto col colore del tipo, transito con base e ingresso/uscita, campagna a tacche, evento a righe, meridiano; `linea.corsie` una corsia per tipo. |
+
+Li usano: Ricerca NINA A, Ricerca NINA B; NinaIcona anche Stanotte NINA v2, NinaLinea, NinaBlocco, NinaAvanzamento.
+
+### NinaRicercaLinea · v88
+- Prop `stretta` (bool): corsie con solo il pallino del tipo (14 px), traccia da 22 px invece di 112 px. Il nome sta nella legenda.
+- Aree da toccare: `linea.tocchi` → `{id, t, cx, w: 'max(24px, …%)', top, h, cur}`; il disegno dei blocchi è aria-hidden, i link trasparenti sopra sono centrati sul blocco.

@@ -1,4 +1,4 @@
-# Per Claude Code · porting (v84, 6/12/2026)
+# Per Claude Code · porting (v92, 8/12/2026)
 
 Da Claude Design. Versione finale dopo il brief del 6/11 (v60–v73): sostituisce in `handoff/design/` la consegna v58.6. La tavola e' la specifica, aspetto e funzioni (regola del 27/10); controlla ogni pagina con la lista di /porta-tavola prima di portarla. Sostituisce `docs/archivio/per-claude-code-porting-v32.md` (resta valido per tutto cio' che qui non e' detto).
 
@@ -94,6 +94,72 @@ Il brief intero e' in `docs/archivio/brief-porting-v59.md`; ogni punto ha la sua
 **Restano disegnati, arrivano dopo**: esportazioni N.I.N.A. e SharpCap, ricerche online (JPL, MPC, VizieR, AAVSO, TNS), eventi dall'orbita vera, la mappa del transito, la carta Sole del Meteo, Diagnostica e «Ultimo tentativo» dei servizi.
 
 **Stato**: v60–v73 da approvare da Marco sulla tavola, parole comprese.
+
+## Da v85 a v92 (7–8/12): plugin N.I.N.A., giri B e C della coda, rotazione, Torre di controllo
+
+Dettaglio di ogni voce in `docs/DECISIONI.md`, alle sezioni con lo stesso numero. Le voci della coda «Per Claude Design» date il 6/12 sono tutte fatte, tranne «Telefono come app» (dopo il porting).
+
+### Voci della coda: dove sono fatte
+
+| voce della coda | versione | dove nella tavola |
+|---|---|---|
+| Impostazioni › Planner, Luna per oggetto (44 C3c) | v84 | Impostazioni › Planner |
+| Progetti, ordine «Data» | v84 | Progetti |
+| Archivio › etichetta dei progetti (44, 44.1) | v83 | Archivio |
+| Planner › Cielo profondo compilato, vista senza carta (44.3) | v83 | Planner |
+| Dashboard, dettaglio della Luna (#70) | v84 | Dashboard |
+| Primo avvio, il guscio (33 B) | v84 | Primo avvio |
+| Impostazioni: Servizi, Scansioni, Backup (33 E); Cartelle e ASTAP (33 D); Siti (33 C); Selezione dei frame | v84 | Impostazioni |
+| Attrezzatura, «Aggiungi strumento» coi tasselli | v84 | Attrezzatura |
+| Giudizi di gruppo, DECISIONI riga 71 (40.9) | v84 | DECISIONI |
+| Parola «corredo» (passo 17) | v84 | codice delle tavole |
+| Da confermare, porting delle domande (12/11) | v90 | Da confermare |
+| Da confermare, domanda del filtro a due strade (40.6) | v90 | Da confermare (+ stati) |
+| Attrezzatura, dettaglio del setup (13/11) | v90 | Attrezzatura |
+| Attrezzatura, treno ottico (14/11) | v90 | Attrezzatura, `astrolog.css` (`.al-treno__tratto`) |
+| Attrezzatura, modulo di un pezzo (33 D) | v90 | Attrezzatura |
+| Selezione dei frame C4 (40.1) | v90 | Selezione dei frame (+ stati) |
+| Dashboard › Progetti in corso (44) | v91 | Dashboard (+ stati) |
+| Strumenti duplicati di ogni genere (42.1) | v91 | Da confermare |
+| Cerca online in Da confermare (41.5) | v91 | Da confermare (+ stati) |
+| Orbite di comete e asteroidi (41.4) | v91 | Impostazioni › Servizi (`SezioneServizi`) |
+| Attrezzatura, larghezza (nm) coi suggerimenti (39) | v91 | Attrezzatura, `Modulo` (`sugg`) |
+| Cartelle che si sovrappongono (38) | v91 | Primo avvio, Impostazioni › Cartelle |
+| Meteo, Condensa (15) | v91 | Meteo, `CardMeteo` (`collegamento`, `indirizzo`) |
+| Meteo, Campionamento (14) | v91 | Meteo |
+| Riquadro della scansione (#20) | v91 | `Menu` (`scansione`), Sistema |
+
+### Pagine e componenti nuovi o cambiati
+
+- **Pagine nuove**: `Torre di controllo` (+ `stati`), `Opzioni NINA`, `Ricerca NINA B` (scelta), `Ricerca NINA riquadro`, `Stanotte NINA v2` (+ `stati`, `riquadro`). Scartate e tenute come archivio: `Stanotte NINA v1`, `Ricerca NINA A`. Le pagine «NINA» sono il plugin (WPF, solo scuro): vanno alla chat del plugin, non nell'app.
+- **Planner** (v89): rotazione 0–179°, riga «Rotazione della camera» (Tweak `camera`).
+- **Componenti cambiati**: `Menu` (fasi, ricevuta, voce «Torre di controllo»), `Modulo` (`sugg`), `CardMeteo` (`collegamento`, `indirizzo`), `SezioneServizi` (orbite), `NinaRicercaLinea` (`stretta`, aree da toccare), `NinaIcona`.
+- **Foglio**: blocchi v87 (token `--tipo-aavso`, `--filtro-v`, `--filtro-i`, `--filtro-trasparente`) e v90 (`--durata-disegno`, `--curva-disegno`, `al-tratto-disegna`, `.al-treno__tratto`; tondo e riga della risposta scelta).
+
+### Contratto col plugin (v1), dalla Torre e dalla rotazione
+
+Rotte e campi in inglese, a schermo italiano: `/api/v1/nina/status` (dal vivo, senza coda), `/events` (con coda, `id` unico), `/exposures`, `/thumbnail`, `/rotation`. Fuori linea dopo tre invii mancati, sull'ora di arrivo. La postazione dalla chiave (una per postazione). Pausa come codice (`clouds`, `safety`, `waiting_target`), chiusura `shutdown`. Nuovo dalla v92: `guide_rms_ra_arcsec` e `guide_rms_dec_arcsec` nello stato, e AstroLog tiene per la notte la serie dell'RMS (per il grafico della guida); `star_count` in ogni posa. Rotazione: `rotation_deg` (angolo di posizione da nord verso est, 0–179), `pier_side`, `mirrored`, `has_rotator`, `camera`, `focal_mm`, `solved_at`.
+
+### Torre di controllo, gli stati (v92.3)
+
+In corso ● (pulsa, fermo col movimento ridotto) · in pausa · nuvole / sicurezza / aspetta l’oggetto / altro motivo ‖ · fuori linea da {n} min ○ (più di tre `interval_s` dall'ultimo arrivo; la scheda resta con l'ultimo stato attenuato) · N.I.N.A. chiuso ■ (`shutdown`, con l'ora e «chiusura voluta, non un guasto»). Tavola «Torre di controllo stati», desktop e telefono: pieno, una postazione, in pausa, in pausa con motivo nuovo, guida persa, campagna, notte finita (chiuso), nessuna postazione (vuoto), più i quattro grafici. Il diario mostra ogni evento una volta (per `id`).
+
+Nel Planner il bottone si chiama «Usa» dentro la riga «Rotazione della camera: 158°» (testo per i lettori di schermo: «Usa la rotazione della camera»): a schermo si dice «rotazione», non «angolo» (Marco).
+
+### Scelte di Design da confermare (con Marco)
+
+1. Da confermare, filtro: la strada di partenza è «Filtro esistente» se uno dei filtri ha la banda dei frame, se no «Nuovo filtro» con la banda già scelta.
+2. Selezione dei frame: «bin 1» non si scrive nelle linguette, anche con bin 2 nello stesso filtro.
+3. Meteo, Campionamento: seeing buono fino al limite del setup F, incerto fino a 1,5 F, poi non adatto.
+4. Meteo, Condensa: qui la soglia per ora è simulata dalle nuvole; l'app usa Beysens (nuvole, vento, quota).
+5. Da confermare, Cerca online: l'esempio usa UGC 12158 = PGC 69533 (il PGC 2557 del testo della coda è M 31).
+6. Planner, rotazione: dopo quanti giorni una misura è «vecchia» (qui 12 come esempio); se mostrare `mirrored`.
+7. Torre di controllo: voce nel menu «Altro»; disco libero giallo sotto 100 GB.
+8. Dashboard, pochi progetti: con uno o due, l'invito al Planner sotto le righe.
+
+### Cosa non è stato controllato
+
+Le tavole dalla v83 alla v92 sono state provate stato per stato (nessun errore nella logica), ma non guardate a schermo: va fatto col primo passaggio di /porta-tavola.
 
 ## v84 (6/12): giro A, 11 correzioni piccole
 

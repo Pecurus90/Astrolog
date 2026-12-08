@@ -1,0 +1,418 @@
+{
+ "v": 1,
+ "mode": "omelette",
+ "root": "project/",
+ "title": "Astrolog v2",
+ "entry": "pagine/Archivio.dc.html",
+ "pages": [
+  {
+   "path": "pagine/Archivio.dc.html",
+   "title": "Archivio",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Attrezzatura stati.dc.html",
+   "title": "Attrezzatura stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Cerca.dc.html",
+   "title": "Cerca",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Da confermare stati.dc.html",
+   "title": "Da confermare stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Dashboard stati.dc.html",
+   "title": "Dashboard stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Impostazioni stati.dc.html",
+   "title": "Impostazioni stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Mappa del transito.html",
+   "title": "Mappa del transito",
+   "kind": "plain"
+  },
+  {
+   "path": "pagine/Meteo stati.dc.html",
+   "title": "Meteo stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Misure dei frame.dc.html",
+   "title": "Misure dei frame",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Notti stati.dc.html",
+   "title": "Notti stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Piano della notte.dc.html",
+   "title": "Piano della notte",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Planner.dc.html",
+   "title": "Planner",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Primo avvio stati.dc.html",
+   "title": "Primo avvio stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Progetti stati.dc.html",
+   "title": "Progetti stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Riepilogo stati.dc.html",
+   "title": "Riepilogo stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Riepilogo.dc.html",
+   "title": "Riepilogo",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Selezione dei frame stati.dc.html",
+   "title": "Selezione dei frame stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Sistema.dc.html",
+   "title": "Sistema",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Statistiche.dc.html",
+   "title": "Statistiche",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Attrezzatura.dc.html",
+   "title": "Attrezzatura",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Da confermare.dc.html",
+   "title": "Da confermare",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Dashboard.dc.html",
+   "title": "Dashboard",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Impostazioni.dc.html",
+   "title": "Impostazioni",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Meteo.dc.html",
+   "title": "Meteo",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Notti.dc.html",
+   "title": "Notti",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Primo avvio.dc.html",
+   "title": "Primo avvio",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Progetti.dc.html",
+   "title": "Progetti",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Selezione dei frame.dc.html",
+   "title": "Selezione dei frame",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Avanzamento.dc.html",
+   "title": "Avanzamento",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Avviso.dc.html",
+   "title": "Avviso",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/BarraFiltri.dc.html",
+   "title": "BarraFiltri",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/CalendarioNotti.dc.html",
+   "title": "CalendarioNotti",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/CardMeteo.dc.html",
+   "title": "CardMeteo",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Carta.dc.html",
+   "title": "Carta",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Cerca.dc.html",
+   "title": "Cerca",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/CieloCriteri.dc.html",
+   "title": "CieloCriteri",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/CieloLista.dc.html",
+   "title": "CieloLista",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/CieloNotte.dc.html",
+   "title": "CieloNotte",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/DaConfermare.dc.html",
+   "title": "DaConfermare",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Filtri.dc.html",
+   "title": "Filtri",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Finestra.dc.html",
+   "title": "Finestra",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/FinestraRiepilogo.dc.html",
+   "title": "FinestraRiepilogo",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Luna.dc.html",
+   "title": "Luna",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Menu.dc.html",
+   "title": "Menu",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/MisureFrame.dc.html",
+   "title": "MisureFrame",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Modulo.dc.html",
+   "title": "Modulo",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Pillola.dc.html",
+   "title": "Pillola",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/PillolaScelta.dc.html",
+   "title": "PillolaScelta",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/PlannerEventi2.dc.html",
+   "title": "PlannerEventi2",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/PlannerSolare2.dc.html",
+   "title": "PlannerSolare2",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Quartili.dc.html",
+   "title": "Quartili",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Riepilogo.dc.html",
+   "title": "Riepilogo",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Ripresa.dc.html",
+   "title": "Ripresa",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/SceltaTema.dc.html",
+   "title": "SceltaTema",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Scheletro.dc.html",
+   "title": "Scheletro",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/SezioneServizi.dc.html",
+   "title": "SezioneServizi",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Striscia.dc.html",
+   "title": "Striscia",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/Telaio.dc.html",
+   "title": "Telaio",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Stanotte NINA v1.dc.html",
+   "title": "Stanotte NINA v1",
+   "kind": "page",
+   "name": "Stanotte NINA v1 (scartata)"
+  },
+  {
+   "path": "pagine/Stanotte NINA v2.dc.html",
+   "title": "Stanotte NINA v2",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Stanotte NINA stati.dc.html",
+   "title": "Stanotte NINA stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Stanotte NINA riquadro.dc.html",
+   "title": "Stanotte NINA riquadro",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/componenti/NinaLinea.dc.html",
+   "title": "NinaLinea",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/NinaBlocco.dc.html",
+   "title": "NinaBlocco",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/NinaAvanzamento.dc.html",
+   "title": "NinaAvanzamento",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/Ricerca NINA A.dc.html",
+   "title": "Ricerca NINA A",
+   "kind": "page",
+   "name": "Ricerca NINA A (scartata)"
+  },
+  {
+   "path": "pagine/Torre di controllo.dc.html",
+   "title": "Torre di controllo",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Torre di controllo stati.dc.html",
+   "title": "Torre di controllo stati",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Ricerca NINA B.dc.html",
+   "title": "Ricerca NINA B",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Ricerca NINA riquadro.dc.html",
+   "title": "Ricerca NINA riquadro",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/Opzioni NINA.dc.html",
+   "title": "Opzioni NINA",
+   "kind": "page"
+  },
+  {
+   "path": "pagine/componenti/NinaIcona.dc.html",
+   "title": "NinaIcona",
+   "kind": "component"
+  },
+  {
+   "path": "pagine/componenti/NinaRicercaLinea.dc.html",
+   "title": "NinaRicercaLinea",
+   "kind": "component"
+  }
+ ],
+ "migratorVersion": "artifact-migrator (claude-design-backend cdadca94e34a)",
+ "createdAt": "2026-12-02T09:28:51.546Z",
+ "source": {
+  "v": 1,
+  "app": "claude-design",
+  "url": "https://claude.ai/design/p/653edb1c-d69e-44e5-8bde-37cdab558348",
+  "projectId": "653edb1c-d69e-44e5-8bde-37cdab558348",
+  "exportedAt": "2026-12-02T09:28:51.546Z"
+ },
+ "report": {
+  "itemsVersion": 2,
+  "pages": {
+   "total": 19,
+   "ok": 18,
+   "partial": 1,
+   "notMigrated": 0
+  },
+  "items": [
+   {
+    "kind": "external_blocked",
+    "path": "pagine/componenti/PlannerEventi2.dc.html",
+    "text": "https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg"
+   },
+   {
+    "kind": "external_blocked",
+    "path": "pagine/componenti/PlannerSolare2.dc.html",
+    "text": "https://gong2.nso.edu/HA/hag/latest.jpg\nhttps://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg\nhttps://commons.wikimedia.org/wiki/Special:FilePath/Mars_Viking_MDIM21_ClrMosaic_1km.jpg?width=1024"
+   },
+   {
+    "kind": "external_blocked",
+    "path": "pagine/Mappa del transito.html",
+    "text": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+   },
+   {
+    "kind": "external_blocked",
+    "path": "pagine/Progetti.dc.html",
+    "text": "https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips="
+   }
+  ],
+  "truncated": 0,
+  "truncatedLeftOut": 0
+ }
+}
