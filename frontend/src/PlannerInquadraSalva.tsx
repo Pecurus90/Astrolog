@@ -230,8 +230,10 @@ export function CartaDelSalva({
         </button>
       </span>
       {(errore || nonAnnullato || (toast && salvato)) && (
+        // the tavola's toast (246) carries Annulla: not an Avviso, announced as one
         <div
-          role="status"
+          aria-live="polite"
+          data-toast=""
           style={{
             position: "absolute",
             left: 0,

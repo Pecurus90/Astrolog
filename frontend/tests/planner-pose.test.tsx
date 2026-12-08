@@ -268,6 +268,14 @@ async function salva(p: PlannerCreate, s: Salvataggio | null, cambi: string[] = 
   return (pp: PlannerCreate, ss: Salvataggio | null) => rerender(carta(pp, ss))
 }
 
+/** The toast: announced (`aria-live`), not an Avviso. */
+function toast(): HTMLElement {
+  const t = document.querySelector<HTMLElement>("[data-toast]")
+  if (!t || t.getAttribute("aria-live") !== "polite") throw new Error("nessun toast")
+  return t
+}
+const trovaToast = () => waitFor(toast)
+
 describe("Salva", () => {
   it("spento col perche': setup virtuale, senza ore, senza obiettivo", async () => {
     for (const [reason, l, aria] of [
@@ -290,8 +298,8 @@ describe("Salva", () => {
     })
     const crea = await salva(proposta(), NUOVO)
     fireEvent.click(screen.getByRole("button", { name: "Salva il progetto" }))
-    const toast = await screen.findByRole("status")
-    expect(toast.textContent).toContain(
+    const primo = await trovaToast()
+    expect(primo.textContent).toContain(
       "\u{2713} Salvato in Progetti \u{00b7} si pu\u{00f2} iniziare",
     )
     const { name, goals, stars, priority } = NUOVO.nuovo
@@ -305,7 +313,7 @@ describe("Salva", () => {
         priority: priority ?? "medium",
       },
     })
-    expect(screen.getByRole("status").textContent).toContain("\u{2713} Salvato in Progetti")
+    expect(toast().textContent).toContain("\u{2713} Salvato in Progetti")
     expect(screen.getByRole("button", { name: "Salvato: apri Progetti" }).textContent).toContain(
       "\u{2713} Salvato",
     )
@@ -323,13 +331,13 @@ describe("Salva", () => {
     const nuovo = { ...NUOVO.nuovo, goals: [l, g] }
     const crea = await salva(proposta(), { nuovo })
     fireEvent.click(screen.getByRole("button", { name: "Salva il progetto" }))
-    await screen.findByRole("status")
+    await trovaToast()
     crea(proposta({ project_id: 12 }), {
       id: 12,
       conferma: false,
       cambi: { name: null, goals: [g, l], stars: [], priority: "medium" },
     })
-    expect(screen.getByRole("status").textContent).toContain("\u{2713} Salvato in Progetti")
+    expect(toast().textContent).toContain("\u{2713} Salvato in Progetti")
     expect(screen.getByRole("button", { name: "Salvato: apri Progetti" })).toBeDefined()
   })
 
@@ -340,12 +348,10 @@ describe("Salva", () => {
     })
     await salva(proposta(), NUOVO)
     fireEvent.click(screen.getByRole("button", { name: "Salva il progetto" }))
-    await screen.findByRole("status")
+    await trovaToast()
     fireEvent.click(screen.getByRole("button", { name: "Annulla" }))
-    await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toContain("AstroLog non risponde, riprova"),
-    )
-    expect(screen.getByRole("status").textContent).not.toContain("Progetto non salvato")
+    await waitFor(() => expect(toast().textContent).toContain("AstroLog non risponde, riprova"))
+    expect(toast().textContent).not.toContain("Progetto non salvato")
     fireEvent.click(screen.getByRole("button", { name: "Riprova" }))
     await waitFor(() => expect(scritture().filter((x) => x.metodo === "DELETE").length).toBe(2))
     expect(scritture().filter((x) => x.metodo === "POST").length).toBe(1)
@@ -361,7 +367,7 @@ describe("Salva", () => {
     })
     await salva(proposta({ project_id: 7 }), AGGIORNA)
     fireEvent.click(screen.getByRole("button", { name: "Aggiorna il progetto" }))
-    await screen.findByRole("status")
+    await trovaToast()
     fireEvent.click(screen.getByRole("button", { name: "Annulla" }))
     await waitFor(() =>
       expect(
@@ -385,11 +391,9 @@ describe("Salva", () => {
     })
     const ancora = await salva(proposta(), NUOVO)
     fireEvent.click(screen.getByRole("button", { name: "Salva il progetto" }))
-    await screen.findByRole("status")
+    await trovaToast()
     fireEvent.click(screen.getByRole("button", { name: "Annulla" }))
-    await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toContain("AstroLog non risponde, riprova"),
-    )
+    await waitFor(() => expect(toast().textContent).toContain("AstroLog non risponde, riprova"))
     // the priority changes: Crea now answers with project 11, Salva updates it
     ancora(proposta({ project_id: 11 }), {
       id: 11,
@@ -397,9 +401,7 @@ describe("Salva", () => {
       cambi: { goals: [], priority: "high" },
     })
     fireEvent.click(screen.getByRole("button", { name: "Aggiorna il progetto" }))
-    await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toContain("\u{2713} Aggiornato in Progetti"),
-    )
+    await waitFor(() => expect(toast().textContent).toContain("\u{2713} Aggiornato in Progetti"))
     expect(screen.queryByRole("button", { name: "Riprova" })).toBeNull()
   })
 
@@ -433,8 +435,8 @@ describe("Salva", () => {
     rispondi({ "POST /api/v1/projects": { stato: 500, corpo: {} } })
     await salva(proposta(), NUOVO)
     fireEvent.click(screen.getByRole("button", { name: "Salva il progetto" }))
-    const toast = await screen.findByRole("status")
-    expect(toast.textContent).toContain("! Progetto non salvato: AstroLog non risponde.")
+    const errore = await trovaToast()
+    expect(errore.textContent).toContain("! Progetto non salvato: AstroLog non risponde.")
     fireEvent.click(screen.getByRole("button", { name: "Riprova" }))
     await waitFor(() => expect(scritture().filter((x) => x.metodo === "POST").length).toBe(2))
   })
