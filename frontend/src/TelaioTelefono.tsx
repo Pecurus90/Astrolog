@@ -10,7 +10,7 @@ import { useRevisione } from "./api/revisione"
 import { gesto } from "./componenti/gesto"
 import { Tema } from "./componenti/Tema"
 import { numero, t } from "./i18n"
-import { PAGINE, paginaDi } from "./pagine"
+import { PAGINE, type Pagina, paginaDi } from "./pagine"
 
 /**
  * Il telaio del telefono (Telaio v76, righe 42-68): la testa col titolo e il sito che apre
@@ -24,7 +24,7 @@ import { PAGINE, paginaDi } from "./pagine"
  */
 
 // [T] Telaio.dc.html `NV`: the tab icons, by address
-const ICONE: Record<string, string> = {
+export const ICONE: Record<string, string> = {
   "/": "M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z",
   "/notti": "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
   "/archivio": "M4 5h16v4H4zM5 9v10h14V9M10 13h4",
@@ -52,6 +52,24 @@ const POSTO_BOLLA: CSSProperties = {
 }
 const VETRO = "blur(18px) saturate(1.6)"
 
+/** The bubble's tabs for a page: the five, and a page outside them first (the sixth). The
+ *  Planner's framing on the phone draws the same tabs over the sky. */
+export function schedeDelTelefono(qui: Pagina | undefined): {
+  schede: string[]
+  corrente: string
+  fuori: boolean
+} {
+  const cinque = [...PAGINE.filter((p) => p.telefono).map((p) => p.a), "altro"]
+  const fuori = qui !== undefined && !qui.telefono
+  const corrente = qui?.a ?? "altro"
+  return { schede: fuori ? [corrente, ...cinque] : cinque, corrente, fuori }
+}
+
+/** A tab's name: the page's, or Altro. */
+export function nomeDellaScheda(a: string): string {
+  return a === "altro" ? t("frame.more") : t(paginaDi(a)?.chiave ?? "nav.unknown")
+}
+
 /** La bolla di vetro: la pagina, e toccata le cinque schede (Telaio.dc.html:148-177). */
 function Bolla({ comandi }: { comandi: Comandi }) {
   const dove = useLocation()
@@ -66,12 +84,7 @@ function Bolla({ comandi }: { comandi: Comandi }) {
     return () => window.removeEventListener("scroll", chiudi, true)
   }, [])
 
-  const cinque = [...PAGINE.filter((p) => p.telefono).map((p) => p.a), "altro"]
-  const fuori = qui !== undefined && !qui.telefono
-  const corrente = qui?.a ?? "altro"
-  const schede = fuori ? [corrente, ...cinque] : cinque
-  const nome = (a: string) =>
-    a === "altro" ? t("frame.more") : t(paginaDi(a)?.chiave ?? "nav.unknown")
+  const { schede, corrente, fuori } = schedeDelTelefono(qui)
 
   return (
     <div style={POSTO_BOLLA}>
@@ -135,7 +148,7 @@ function Bolla({ comandi }: { comandi: Comandi }) {
                   transition: "opacity .2s, max-height .3s",
                 }}
               >
-                {nome(a)}
+                {nomeDellaScheda(a)}
               </span>
               {altro && <SegnoDellaScansione stato={stato} dove="scheda" />}
             </>
@@ -151,7 +164,9 @@ function Bolla({ comandi }: { comandi: Comandi }) {
                   setAperta(!aperta)
                   comandi.apri(null)
                 })}
-                aria-label={aperta ? nome(a) : t("frame.tabs.show", { pagina: nome(a) })}
+                aria-label={
+                  aperta ? nomeDellaScheda(a) : t("frame.tabs.show", { pagina: nomeDellaScheda(a) })
+                }
                 aria-current={a === qui?.a ? "page" : undefined}
                 aria-expanded={aperta ? undefined : false}
               >
@@ -168,7 +183,7 @@ function Bolla({ comandi }: { comandi: Comandi }) {
                 data-menu="1"
                 onClick={comandi.tocca("altro")}
                 ref={comandi.segna("altro")}
-                aria-label={nomeConScansione(nome(a), stato)}
+                aria-label={nomeConScansione(nomeDellaScheda(a), stato)}
                 aria-haspopup="menu"
                 aria-expanded={comandi.aperto === "altro"}
                 {...nascosta}
@@ -178,7 +193,7 @@ function Bolla({ comandi }: { comandi: Comandi }) {
             )
           }
           return (
-            <Link key={a} to={a} style={stile} aria-label={nome(a)} {...nascosta}>
+            <Link key={a} to={a} style={stile} aria-label={nomeDellaScheda(a)} {...nascosta}>
               {dentro}
             </Link>
           )

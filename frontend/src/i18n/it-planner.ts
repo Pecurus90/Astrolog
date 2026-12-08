@@ -221,6 +221,13 @@ export const itPlanner = {
   "planner.sheet.access.never": "Non sale da {sito}",
   "planner.sheet.access.good": "{mesi} \u{00b7} mese buono",
   "planner.sheet.access.waiting": "{mesi} \u{00b7} in attesa",
+  "planner.tabs.hide": "{pagina}: nascondi le pagine",
+  "planner.help.title": "Come si inquadra",
+  "planner.help.fit": "\u{00ab}Adatta\u{00bb} rimette il campo intero al centro.",
+  "planner.help.handle": "Gira la maniglia tonda sul campo per ruotarlo.",
+  "planner.help.ruler":
+    "Il righello in basso ruota al grado; \u{00ab}Mosaico\u{00bb} aggiunge pannelli.",
+  "planner.help.ok": "Ho capito",
   "planner.frame.loading": "Inquadratura in calcolo\u{2026}",
   "planner.frame.noField":
     "Il setup non ha un campo: in Attrezzatura mancano la focale o il sensore.",

@@ -1276,11 +1276,16 @@ tutto schermo, con le barre sopra, il righello, la barra d'accesso e il foglio a
 (chiuso, 58%, 91%). Valgono qui le differenze del desktop (C6c1, C6c2): niente Aladin, niente
 spostamento del centro, zoom senza scala libera, altezza adesso senza il settore, Mesi buoni senza
 le righe che non hanno un campo.
-- **La pillola delle pagine, «Altro», «Come si inquadra».** Tavola: la pillola in basso a sinistra
-  che si apre sulle sei pagine, il menu Altro, l'aiuto al primo ingresso. App: non ancora (C6c3b2);
-  si esce con «Torna al cielo» o Esc (Esc chiude prima il riquadro, poi il foglio, come la
-  tavola). La barra d'accesso ha 12 px a sinistra, non gli 88 che
-  lasciano posto alla pillola.
+- **La pillola delle pagine e «Altro».** Tavola: la bolla del Planner in basso a sinistra apre
+  Dashboard, Notti, Planner, Archivio, Meteo, Altro, con le icone sue (un bersaglio per il Planner,
+  quattro quadrati per Altro). App: la bolla e il menu Altro sono quelli del telaio
+  (`schedeDelTelefono`, icone di `TelaioTelefono`), col Planner in testa come ogni pagina fuori
+  dalle cinque, e sul vetro del cielo; il Planner resta fra le schede aperte e le richiude. Esc
+  chiude prima il menu Altro, poi il riquadro, poi il foglio, poi torna al cielo.
+- **«Come si inquadra».** Tavola: «Trascina il cielo per spostare il centro; con due dita lo
+  avvicini.» in testa. App: «"Adatta" rimette il campo intero al centro.» (Marco 8/12: l'app non
+  sposta il centro e non ha il pinch); le altre due righe come la tavola. Si vede una volta per
+  browser (`astrolog.planner.gesti`), solo col foglio chiuso e senza riquadri aperti.
 - **Pinch e trascinamento.** Tavola: due dita avvicinano, un dito sposta il cielo. App: niente
   (come il desktop); un tocco sul cielo chiude il riquadro aperto, poi il foglio, come la tavola.
 - **Righello e Mosaico.** Come la tavola: pieno all'ingresso, pillola dopo 4,5 s, dopo un
@@ -1301,6 +1306,7 @@ le righe che non hanno un campo.
   larghezza minima.
 - **Testi nuovi** (non nella tavola, presi dalle sue parole): «Senza sito» e «Mai» per i mesi
   buoni in breve; «dal nord» sotto la rotazione; «Rotazione {rot} dal nord: apri il righello»,
-  «Sezioni del piano», «Torna al cielo», «Apri tutto il piano», «Abbassa il piano» come etichette
-  per chi legge lo schermo (le ultime tre sono gli `aria` della tavola). L'inglese delle chiavi
+  «Sezioni del piano», «Torna al cielo», «Apri tutto il piano», «Abbassa il piano», «{pagina}:
+  nascondi le pagine» come etichette per chi legge lo schermo (le ultime quattro sono gli `aria`
+  della tavola). L'inglese delle chiavi
   nuove e' provvisorio fino al `traduttore`.

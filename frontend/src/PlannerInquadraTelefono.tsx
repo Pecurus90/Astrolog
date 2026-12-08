@@ -28,6 +28,7 @@ import {
   useSalva,
 } from "./PlannerInquadraSalva"
 import { passoDellaGriglia } from "./PlannerInquadraSchema"
+import { AiutoDeiGesti, AltroSulCielo, PillolaDellePagine, useAiuto } from "./PlannerInquadraPagine"
 import { PillolaDelCampo } from "./PlannerInquadraSetup"
 import { type Inquadra, useInquadra } from "./PlannerInquadraStato"
 import { SezioneStanotte, VETRO } from "./PlannerInquadraStanotte"
@@ -78,13 +79,25 @@ export function PlannerInquadraTelefono({
   onTorna: () => void
 }) {
   const [altezza, setAltezza] = useState<Altezza>("chiuso")
+  const [pagine, setPagine] = useState(false)
+  const [altro, setAltro] = useState(false)
+  const aiuto = useAiuto()
   // tavola v84 601 `_esc`: Esc closes the open sheet before leaving
-  const esc = altezza === "chiuso" ? onTorna : () => setAltezza("chiuso")
+  const esc = altro
+    ? () => setAltro(false)
+    : altezza === "chiuso"
+      ? onTorna
+      : () => setAltezza("chiuso")
   const q = useInquadra({ oggetto, setupIniziale, sito, onTorna: esc, foglio: altezza })
   const { r, pop, setPop } = q
   // tavola v84 1083: Mosaico open keeps the sheet down
   const fg: Altezza = pop === "mos" ? "chiuso" : altezza
   const chiuso = fg === "chiuso"
+  // tavola v84 1134-1135: Setup and Mosaico fold the pages back into the bubble
+  useEffect(() => {
+    if (pop) setPagine(false)
+  }, [pop])
+  const pagineAperte = pagine && chiuso
   const salva = useSalva({
     proposta: q.pc,
     stagione: q.stagione,
@@ -96,7 +109,11 @@ export function PlannerInquadraTelefono({
 
   const apri = (a: Altezza) => {
     setAltezza(a)
-    if (a !== "chiuso") setPop(null)
+    if (a !== "chiuso") {
+      setPop(null)
+      setPagine(false)
+      setAltro(false)
+    }
   }
   const visibileAlto: CSSProperties = {
     opacity: fg === "pieno" ? 0 : 1,
@@ -237,8 +254,19 @@ export function PlannerInquadraTelefono({
         salva={salva}
         sito={sito}
         oggetto={oggetto}
-        visibile={chiuso}
+        visibile={chiuso && !pagineAperte}
+        spostata={pagineAperte}
         onApri={apri}
+      />
+      <PillolaDellePagine
+        aperta={pagineAperte}
+        visibile={chiuso}
+        altro={altro}
+        onAperta={(a) => {
+          setPagine(a)
+          setPop(null)
+        }}
+        onAltro={() => setAltro(true)}
       />
       <Foglio
         q={q}
@@ -252,6 +280,8 @@ export function PlannerInquadraTelefono({
       />
 
       <Popover q={q} sito={sito} telefono />
+      {altro && <AltroSulCielo onChiudi={() => setAltro(false)} />}
+      {aiuto.dovuto && chiuso && !pop && !altro && <AiutoDeiGesti onVia={aiuto.via} />}
       <AvvisoDelSalva
         s={salva}
         stile={{
@@ -360,6 +390,7 @@ function BarraDiAccesso({
   sito,
   oggetto,
   visibile,
+  spostata,
   onApri,
 }: {
   q: Inquadra
@@ -367,6 +398,8 @@ function BarraDiAccesso({
   sito: string
   oggetto: PlannerObject
   visibile: boolean
+  /** The pages are open over it: it steps aside (tavola v84 1142 `accX`). */
+  spostata: boolean
   onApri: (a: Altezza) => void
 }) {
   const presa = useRef<number | null>(null)
@@ -394,7 +427,8 @@ function BarraDiAccesso({
         bottom: 0,
         height: `calc(96px + ${SICURO_BASSO})`,
         boxSizing: "border-box",
-        padding: `18px 12px ${SICURO_BASSO} 12px`,
+        // [T] tavola v84 381: 88 px on the left, room for the pages' bubble
+        padding: `18px 12px ${SICURO_BASSO} 88px`,
         borderRadius: "28px 28px 0 0",
         display: "flex",
         alignItems: "center",
@@ -405,7 +439,8 @@ function BarraDiAccesso({
         zIndex: 5,
         opacity: visibile ? 1 : 0,
         pointerEvents: visibile ? "auto" : "none",
-        transition: "opacity .3s",
+        transform: `translateX(${spostata ? 30 : 0}px)`,
+        transition: "opacity .3s, transform .45s var(--curva-entrata)",
       }}
     >
       <span

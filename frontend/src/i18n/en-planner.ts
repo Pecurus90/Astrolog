@@ -219,6 +219,13 @@ export const enPlanner = {
   "planner.sheet.access.never": "Never rises from {sito}",
   "planner.sheet.access.good": "{mesi} \u{00b7} good month",
   "planner.sheet.access.waiting": "{mesi} \u{00b7} waiting",
+  "planner.tabs.hide": "{pagina}: hide the pages",
+  "planner.help.title": "How to frame",
+  "planner.help.fit": "\u{201c}Fit\u{201d} puts the whole field back in the centre.",
+  "planner.help.handle": "Turn the round handle on the field to rotate it.",
+  "planner.help.ruler":
+    "The ruler below rotates by the degree; \u{201c}Mosaic\u{201d} adds panels.",
+  "planner.help.ok": "Got it",
   "planner.frame.loading": "Computing the framing\u{2026}",
   "planner.frame.noField":
     "The setup has no field: Equipment lacks the focal length or the sensor.",

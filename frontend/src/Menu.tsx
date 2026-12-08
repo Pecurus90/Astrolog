@@ -66,8 +66,9 @@ function VoceDesktop({ pagina }: { pagina: Pagina }) {
   )
 }
 
-/** Un menu del telaio, col suo posto e le sue voci. */
-export function Menu({ tipo }: { tipo: TipoMenu }) {
+/** Un menu del telaio, col suo posto e le sue voci; `posto` lo mette altrove (il Planner sul
+ *  telefono lo apre sopra il cielo). */
+export function Menu({ tipo, posto }: { tipo: TipoMenu; posto?: CSSProperties }) {
   const stato = statoDi(useStato().data)
   const telefono = tipo === "altro telefono"
   let voci: ReactNode
@@ -102,7 +103,7 @@ export function Menu({ tipo }: { tipo: TipoMenu }) {
       data-menu="1"
       role="menu"
       aria-label={t(tipo === "impostazioni" ? "nav.settings" : "frame.more.menu")}
-      style={POSTI[tipo]}
+      style={posto ?? POSTI[tipo]}
     >
       {tipo !== "altro" && <RiquadroDellaScansione formato={telefono ? "telefono" : "desktop"} />}
       {voci}

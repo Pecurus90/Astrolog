@@ -17,6 +17,8 @@ import { CAMPO, RIG, crea, oggetto } from "./banco-planner"
 beforeEach(() => {
   // jsdom has no scrolling: the tabs scroll the sheet
   Element.prototype.scrollTo = vi.fn()
+  // the help of the first time is seen: its own tests clear it
+  localStorage.setItem("astrolog.planner.gesti", "1")
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -186,5 +188,70 @@ describe("Inquadratura sul telefono", () => {
     expect(torna).not.toHaveBeenCalled()
     fireEvent.keyDown(document, { key: "Escape" })
     expect(torna).toHaveBeenCalledOnce()
+  })
+
+  it("la prima volta l'aiuto dice solo i gesti che ci sono; Ho capito lo ricorda", async () => {
+    localStorage.removeItem("astrolog.planner.gesti")
+    await telefono(oggetto())
+    const aiuto = screen.getByRole("dialog", { name: "Come si inquadra" })
+    expect(aiuto.textContent).toContain("\u{00ab}Adatta\u{00bb} rimette il campo intero al centro.")
+    expect(aiuto.textContent).toContain("maniglia tonda")
+    expect(aiuto.textContent).not.toContain("Trascina il cielo")
+    fireEvent.click(screen.getByRole("button", { name: "Ho capito" }))
+    expect(screen.queryByRole("dialog", { name: "Come si inquadra" })).toBeNull()
+    expect(localStorage.getItem("astrolog.planner.gesti")).toBe("1")
+  })
+
+  it("l'aiuto non copre il foglio aperto", async () => {
+    localStorage.removeItem("astrolog.planner.gesti")
+    await telefono(oggetto())
+    fireEvent.click(apri())
+    expect(screen.queryByRole("dialog", { name: "Come si inquadra" })).toBeNull()
+  })
+
+  it("la bolla e' il Planner: toccata apre le pagine e sposta la barra d'accesso", async () => {
+    await telefono(oggetto())
+    const nav = screen.getByRole("navigation", { name: "Pagine dell'app" })
+    const planner = screen.getByRole("button", { name: "Planner: mostra le pagine dell'app" })
+    expect(planner.getAttribute("aria-current")).toBe("page")
+    expect(screen.queryByRole("link", { name: "Notti" })).toBeNull()
+    fireEvent.click(planner)
+    expect(nav.style.width).toBe("calc(100% - 24px)")
+    const voci = ["Dashboard", "Notti", "Archivio", "Meteo"]
+    for (const v of voci) expect(screen.getByRole("link", { name: v })).toBeDefined()
+    expect(apri().parentElement?.hasAttribute("inert")).toBe(true)
+    fireEvent.click(screen.getByRole("button", { name: "Planner: nascondi le pagine" }))
+    expect(screen.queryByRole("link", { name: "Notti" })).toBeNull()
+    expect(apri().parentElement?.hasAttribute("inert")).toBe(false)
+  })
+
+  it("Altro apre il suo menu sopra il cielo; Esc lo chiude senza lasciare il Planner", async () => {
+    const torna = vi.fn()
+    await telefono(oggetto(), {}, torna)
+    fireEvent.click(screen.getByRole("button", { name: "Planner: mostra le pagine dell'app" }))
+    fireEvent.click(screen.getByRole("button", { name: "Altro" }))
+    const menu = screen.getByRole("menu", { name: "Altre pagine" })
+    expect(screen.getByRole("menuitem", { name: "Progetti" })).toBeDefined()
+    const tab = screen.getByRole("button", { name: "Altro" })
+    tab.focus()
+    fireEvent.keyDown(menu, { key: "Escape" })
+    expect(screen.queryByRole("menu")).toBeNull()
+    expect(torna).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(tab)
+  })
+
+  it("il Mosaico richiude le pagine nella bolla", async () => {
+    await telefono(oggetto())
+    fireEvent.click(screen.getByRole("button", { name: "Planner: mostra le pagine dell'app" }))
+    fireEvent.click(screen.getByRole("button", { name: "Mosaico 1 × 1: scegli i pannelli" }))
+    expect(screen.getByRole("button", { name: "Planner: mostra le pagine dell'app" })).toBeDefined()
+  })
+
+  it("aprire il foglio richiude le pagine nella bolla", async () => {
+    await telefono(oggetto())
+    fireEvent.click(screen.getByRole("button", { name: "Planner: mostra le pagine dell'app" }))
+    fireEvent.click(apri())
+    fireEvent.click(screen.getByRole("application", { name: "Inquadratura di M 31" }))
+    expect(screen.getByRole("button", { name: "Planner: mostra le pagine dell'app" })).toBeDefined()
   })
 })
