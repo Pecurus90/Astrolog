@@ -221,7 +221,13 @@ un giro di filtri a ogni tacca, una tacca persa non si recupera; flip: il piano 
 («Il flip nelle serie»), il plugin non lo controlla e lascia il flip al trigger di N.I.N.A., niente
 `meridian_utc`; una serie che passa comunque il meridiano il plugin la mostra in giallo; eventi del
 modo Eventi: fuori dal piano (sopra, «Eventi di stanotte»); cartella dei frame di ricerca:
-opzione del plugin (il percorso vive sulla macchina di N.I.N.A.).
+opzione del plugin (il percorso vive sulla macchina di N.I.N.A.). Chiesto dal plugin (8/12/2026),
+rete di sicurezza in N.I.N.A.: `notte.altezza_minima` = l'Impostazione «Altezza minima, Deep sky»
+(`planner_alt_deg`); `notte.orizzonte_margine` = 0, perche' AstroLog conta sopra il piu' alto fra
+altezza minima e orizzonte del sito, senza margine. Campi opzionali: presenti, nel plugin sono di
+sola lettura; assenti, il plugin usa 30° e 0° (CONTRATTO.md del plugin, 8/12/2026). Crepuscolo e Luna per filtro li applica
+AstroLog (soglie di [`planner.md`](planner.md), ADR 0034): ogni filtro arriva gia' nelle sue ore, il
+plugin non aggiunge regole.
 
 ### La Luna
 
