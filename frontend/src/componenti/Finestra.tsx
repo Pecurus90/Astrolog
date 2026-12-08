@@ -26,7 +26,10 @@ const DENTRO =
 /** Tab turns among the window's controls and never slips behind the veil. */
 export function trattieni(e: KeyboardEvent<HTMLDivElement>): void {
   if (e.key !== "Tab") return
-  const voci = [...e.currentTarget.querySelectorAll<HTMLElement>(DENTRO)]
+  // inert parts and tabindex -1 controls take no Tab: they are not the edges
+  const voci = [...e.currentTarget.querySelectorAll<HTMLElement>(DENTRO)].filter(
+    (x) => x.tabIndex >= 0 && !x.closest("[inert]"),
+  )
   const primo = voci[0]
   const ultimo = voci[voci.length - 1]
   if (!primo || !ultimo) {

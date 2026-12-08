@@ -197,6 +197,7 @@ describe("Inquadratura sul telefono", () => {
     expect(aiuto.textContent).toContain("\u{00ab}Adatta\u{00bb} rimette il campo intero al centro.")
     expect(aiuto.textContent).toContain("maniglia tonda")
     expect(aiuto.textContent).not.toContain("Trascina il cielo")
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Ho capito"))
     fireEvent.click(screen.getByRole("button", { name: "Ho capito" }))
     expect(screen.queryByRole("dialog", { name: "Come si inquadra" })).toBeNull()
     expect(localStorage.getItem("astrolog.planner.gesti")).toBe("1")
@@ -229,15 +230,30 @@ describe("Inquadratura sul telefono", () => {
     const torna = vi.fn()
     await telefono(oggetto(), {}, torna)
     fireEvent.click(screen.getByRole("button", { name: "Planner: mostra le pagine dell'app" }))
-    fireEvent.click(screen.getByRole("button", { name: "Altro" }))
-    const menu = screen.getByRole("menu", { name: "Altre pagine" })
-    expect(screen.getByRole("menuitem", { name: "Progetti" })).toBeDefined()
+    // a tap focuses the tab before its click, as the browser does
     const tab = screen.getByRole("button", { name: "Altro" })
     tab.focus()
+    fireEvent.click(tab)
+    const menu = screen.getByRole("menu", { name: "Altre pagine" })
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Progetti" }))
     fireEvent.keyDown(menu, { key: "Escape" })
     expect(screen.queryByRole("menu")).toBeNull()
     expect(torna).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(tab)
+  })
+
+  it("il cielo copre il telaio: e' modale e Tab non esce dietro (Issue #131)", async () => {
+    await telefono(oggetto())
+    const cielo = screen.getByRole("dialog", { name: "Inquadratura di M 31" })
+    expect(cielo.getAttribute("aria-modal")).toBe("true")
+    // the button that opened it is gone: the focus starts inside, not on the frame behind
+    expect(document.activeElement).toBe(cielo)
+    const voci = [
+      ...cielo.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),[tabindex]"),
+    ].filter((x) => x.tabIndex >= 0 && !x.closest("[inert]"))
+    voci.at(-1)?.focus()
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Tab" })
+    expect(document.activeElement).toBe(voci[0])
   })
 
   it("il Mosaico richiude le pagine nella bolla", async () => {

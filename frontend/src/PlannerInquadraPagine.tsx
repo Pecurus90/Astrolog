@@ -210,7 +210,8 @@ export function useAiuto(): { dovuto: boolean; via: () => void } {
 /** "Come si inquadra" (tavola v84 458-462), the first time on the phone: only gestures the app has. */
 export function AiutoDeiGesti({ onVia }: { onVia: () => void }) {
   const ok = useRef<HTMLButtonElement>(null)
-  useEffect(() => ok.current?.focus(), [])
+  // after the sky's own focus on opening (its effect runs after this one)
+  useEffect(() => queueMicrotask(() => ok.current?.focus()), [])
   return (
     <div
       role="dialog"

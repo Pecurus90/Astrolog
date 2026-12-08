@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
 
 import type { PlannerObject } from "./api/planner"
+import { trattieni, useApertura } from "./componenti/Finestra"
 import type { components } from "./api/schema"
 import { Pillola } from "./componenti/Pillola"
 import { type Chiave, gradi, t } from "./i18n"
@@ -50,6 +51,7 @@ const DOPO_TIRA_MS = 400
 const SPIA_PX = 40
 const SPIA_FERMA_MS = 700
 
+const NIENTE = () => {}
 const SICURO_ALTO = "env(safe-area-inset-top, 0px)"
 const SICURO_BASSO = "env(safe-area-inset-bottom, 0px)"
 const LINGUETTE: readonly [Sezione, Chiave][] = [
@@ -82,6 +84,8 @@ export function PlannerInquadraTelefono({
   const [pagine, setPagine] = useState(false)
   const [altro, setAltro] = useState(false)
   const aiuto = useAiuto()
+  // focus in on opening, back on leaving; Esc is the sky's own chain (useInquadra)
+  const dentro = useApertura(NIENTE)
   // tavola v84 601 `_esc`: Esc closes the open sheet before leaving
   const esc = altro
     ? () => setAltro(false)
@@ -121,8 +125,15 @@ export function PlannerInquadraTelefono({
   }
 
   return (
+    // covers the frame's head and bubble: modal like a window, Tab stays over the sky (#131)
     <div
       data-formato="telefono"
+      ref={dentro}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("planner.frame.aria", { id: r.name })}
+      onKeyDown={trattieni}
       style={{
         position: "fixed",
         inset: 0,
