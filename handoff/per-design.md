@@ -18,7 +18,11 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
 
 ## Da dare
 
-- Niente SharpCap, da nessuna parte, 7/12 (Marco; `piano-della-notte.md`, ADR 0029): (a) in <!-- software-ok -->
+(nessuna)
+
+## Date, da controllare alla consegna
+
+- [data] Niente SharpCap, da nessuna parte, 7/12 (Marco; `piano-della-notte.md`, ADR 0029): (a) in <!-- software-ok -->
   `Piano della notte.dc.html` togliere «Esporta per SharpCap», la riga «Un file di sequenza per <!-- software-ok -->
   SharpCap Pro: parte da solo all'avvio.», i due avvisi (plate solving sul disco, video in SER), lo <!-- software-ok -->
   stato «esportato per SharpCap» e «export per SharpCap» nella linguetta Sistema solare: per ora la <!-- software-ok -->
@@ -27,7 +31,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   blocco ne' lucchetto nel piano; (c) in `componenti/PlannerSolare2` e `componenti/PlannerEventi2`
   togliere ogni sequenza o export per SharpCap. <!-- software-ok -->
 
-- Planner › Crea, passo 44.3 C4, 7/12 (Marco; `planner.md`, «Crea»): (a) ogni riga di filtro porta,
+- [data] Planner › Crea, passo 44.3 C4, 7/12 (Marco; `planner.md`, «Crea»): (a) ogni riga di filtro porta,
   oltre a ore e posa, **gain, offset e binning**, partenza da Impostazioni › N.I.N.A., cambiabili
   qui; (b) una spunta **«Frame per le stelle»** apre una riga sotto i filtri con filtri, posa,
   totale, gain, offset, binning propri: camera a colori un filtro (esempio L-Pro, 30 s, 1 h), mono
@@ -37,7 +41,7 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   ognuna gain, offset, binning di partenza; la chiave per il plugin, da copiare. Filtro
   dell'autofocus e offset di fuoco restano in N.I.N.A. Al telefono le righe non scorrono di lato.
 
-- Planner › Cielo profondo senza carta, passo 44.3 C6, 7/12: la Carta del cielo (cupola, sfera,
+- [data] Planner › Cielo profondo senza carta, passo 44.3 C6, 7/12: la Carta del cielo (cupola, sfera,
   dentro, barra dell'ora, legenda, zoom, «Cosa mostrare», crediti) arriva al passo 45. Fino ad
   allora nel modo Cielo l'app tiene ricerca, Criteri, lista e scheda dell'oggetto sopra un fondo
   senza cielo, e le righe dicono il punto piu' alto della notte invece della pillola «alle {hh}».
@@ -47,7 +51,40 @@ la legge con l'azione `read` dell'artefatto, la copia in `handoff/design/` e con
   preparazione o vecchia, ricerca online senza rete (Sesame `offline`), setup senza campo (camera
   o focale mancanti), seeing senza previsione, oggetto non trovato.
 
-## Date, da controllare alla consegna
+- [data] Dal plugin N.I.N.A., 8/12 (Marco; `docs/piano.json` passi 44.5 e 44.7): (a) nell'Inquadratura
+  del Planner, desktop e telefono, il gesto «Usa la rotazione della camera» (risposta di Design
+  8/12): mette la rotazione all'ultima misurata dal plate solve della postazione del setup scelto,
+  anche a N.I.N.A. spento, e dice da dove viene («158° · misurata l'8 dicembre alle 23:41 su M 81
+  · FRA400»); stati: nessuna nota, vecchia (la camera puo' essere stata smontata), setup diverso
+  (avvisa, non copia), postazione col rotatore; (b) in Impostazioni › N.I.N.A. (sezione decisa da
+  Marco 7/12, non Servizi) le postazioni: nome, ultima volta sentita, chiave vista una volta sola
+  poi «…a3f9», «Nuova chiave», «Spegni»; (c) una pagina nuova «Torre di controllo», coi dati che N.I.N.A. 3.2 da' davvero
+  (risposta del plugin, 8/12). Una scheda dal vivo per postazione, da 1 a N, una accanto
+  all'altra (Mac, iPhone, Apple TV; una postazione sola: la scheda occupa la pagina). Nella
+  scheda:
+  - **Sequenza**: in corso, ferma, in pausa col perche' (nuvole, sicurezza, attesa
+    dell'oggetto); oggetto e blocco del piano, filtro, posa in corso, frame del blocco {n} di {N},
+    prossimo cambio, tempo al flip;
+  - **Guida**: RMS totale, RA e Dec in ″; il grafico degli errori RA e Dec lungo la notte
+    (passi ogni 1-4 s); con PHD2 anche SNR e HFD della stella; «stella persa»;
+  - **Frame**: HFR e numero di stelle dell'ultima posa con la linea della notte; mediana
+    dell'ADU; l'istogramma dell'ultima posa (100 classi); miniatura da 512 px stirata come
+    N.I.N.A.; niente FWHM ne' eccentricita' (N.I.N.A. non li da');
+  - **Autofocus**: l'ultimo con la sua curva (punti posizione-HFR, il fit, la posizione
+    scelta, R²), temperatura, filtro, durata; i falliti senza il perche' quando N.I.N.A. non lo
+    dice; gli autofocus della notte;
+  - **Attrezzatura**: camera (temperatura, setpoint, raffreddamento %), montatura
+    (parcheggiata, lato del pilastro, inseguimento), focheggiatore, rotatore, tetto o cupola,
+    monitor di sicurezza, stazione meteo (nuvole, vento, umidita', rugiada), disco libero;
+  - **Ultimo errore**: testo, da N.I.N.A. o dal plugin;
+  - «fuori linea da {n} min» quando lo stato non arriva: la scheda resta con l'ultimo stato,
+    spenta.
+  Un blocco manca se l'attrezzatura non c'e' (senza guida, senza focheggiatore, senza
+  raffreddamento, senza ruota, senza cupola, sicurezza o meteo; camera a colori senza filtro):
+  disegnare una postazione completa e una con poca attrezzatura. Il diario della notte dagli
+  eventi (avvio, cambio d'oggetto, pause, autofocus, guida persa e ripresa, flip, dither, nuvole,
+  oggetto saltato, chiusura per sicurezza, errori, fine). Stati: nessuna postazione (come si
+  aggiunge), tutte fuori linea, giorno (nessuna notte in corso). Solo lettura, nessun comando.
 
 - [fatta v84] Impostazioni › Planner, passo 44 C3c, 6/12: (a) la nota di «Luna per oggetto» dice
   «Sotto −5° la Luna non conta.» fisso (`Impostazioni.dc.html` 652), ma l'altezza da cui la Luna
