@@ -133,14 +133,14 @@ export function ProgettiScheda({
 
   const gr = pillola(riga)
   const reinquadra = `/planner?p=${id}`
-  const prima: { l: string; href: string; on?: () => void } =
-    riga.goal_s === null
-      ? { l: t("projects.action.writeGoal"), href: "#", on: () => setModifica(true) }
-      : { l: t("projects.action.reframe"), href: reinquadra, on: () => void vai(reinquadra) }
+  // both open the Planner, the one place that writes a goal (44.1, Marco 6/12)
+  const prima: { l: string; href: string; on?: () => void } = {
+    l: t(riga.goal_s === null ? "projects.action.writeGoal" : "projects.action.reframe"),
+    href: reinquadra,
+    on: () => void vai(reinquadra),
+  }
   const voci: { l: string; on: () => void; rosso?: boolean }[] = [
-    ...(riga.goal_s === null
-      ? [{ l: t("projects.action.reframe").replace(" ↗", ""), on: () => void vai(reinquadra) }] // glifo-ok: freccia della tavola
-      : [{ l: t("projects.action.edit"), on: () => setModifica(true) }]),
+    { l: t("projects.action.edit"), on: () => setModifica(true) },
     riga.group === "finished"
       ? { l: t("projects.action.reopen"), on: () => segna.mutate({ finished: false }) }
       : { l: t("projects.action.finish"), on: () => segna.mutate({ finished: true }) },

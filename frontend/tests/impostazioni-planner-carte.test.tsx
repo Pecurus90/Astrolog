@@ -90,6 +90,27 @@ describe("le soglie", () => {
         "h",
         "partenza 3 h · nessuna convenzione: scegli tu",
       ],
+      [
+        "Progetto nuovo: ore in tutto, divise fra i filtri",
+        "10",
+        "10",
+        "h",
+        "partenza 10 h · nessuna convenzione: scegli tu",
+      ],
+      [
+        "Progetto nuovo: posa in banda larga",
+        "120",
+        "120",
+        "s",
+        "partenza 120 s · nessuna convenzione: dipende da cielo e camera",
+      ],
+      [
+        "Progetto nuovo: posa in banda stretta",
+        "300",
+        "300",
+        "s",
+        "partenza 300 s · nessuna convenzione: dipende da cielo e camera",
+      ],
     ])
     const alt = campo(carta, ALT)
     expect(alt.className).toBe("al-campo al-campo--numero al-campo--piccolo al-imp__blocco-19")
@@ -320,7 +341,7 @@ describe("sul telefono", () => {
     expect(carta.querySelector(".al-imp__testo-28")?.textContent).toBe("Planner")
     expect(carta.querySelector(".al-imp__riga-9")).toBeNull()
     const righe = [...carta.querySelectorAll(".al-imp__riga-41")]
-    expect(righe).toHaveLength(4)
+    expect(righe).toHaveLength(7)
     expect(righe[0]?.querySelector(".al-imp__testo-17")?.textContent).toBe(ALT)
     expect(righe[0]?.querySelector(".al-imp__testo-8")?.textContent).toBe(
       "partenza 30° · massa d'aria 2",

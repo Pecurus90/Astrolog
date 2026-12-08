@@ -104,6 +104,9 @@ describe("Impostazioni, il Planner", () => {
               planner_min_min: 60,
               planner_season_pct: 67,
               planner_month_min: 180,
+              planner_new_min: 600,
+              planner_broad_s: 120,
+              planner_narrow_s: 300,
             },
           },
         }),
@@ -144,5 +147,51 @@ describe("Impostazioni, il Planner", () => {
         expect.objectContaining({ corpo: { values: { planner_twilight: "nautical" } } }),
       ),
     )
+  })
+})
+
+describe("Impostazioni, il Planner: la partenza di un progetto nuovo", () => {
+  const ORE = "Progetto nuovo: ore in tutto, divise fra i filtri"
+  const LARGA = "Progetto nuovo: posa in banda larga"
+  const STRETTA = "Progetto nuovo: posa in banda stretta"
+
+  it("tre righe dopo i mesi buoni, ore in ore e pose in secondi, con la fonte", async () => {
+    const carta = await vaiAlPlanner()
+
+    const campi = within(carta).getAllByRole("textbox") as HTMLInputElement[]
+    const nomi = campi.map((c) => c.getAttribute("aria-label"))
+    expect(nomi.slice(4, 7)).toEqual([ORE, LARGA, STRETTA])
+    expect(campi.slice(4, 7).map((c) => c.value)).toEqual(["10", "120", "300"])
+    expect(carta.textContent).toContain("partenza 10 h · nessuna convenzione: scegli tu")
+    expect(carta.textContent).toContain(
+      "partenza 120 s · nessuna convenzione: dipende da cielo e camera",
+    )
+    expect(carta.textContent).toContain(
+      "partenza 300 s · nessuna convenzione: dipende da cielo e camera",
+    )
+  })
+
+  it("le ore vanno a mezz'ore, come le divide Crea: 10,3 h partono come 630 minuti", async () => {
+    const carta = await vaiAlPlanner()
+
+    const ore = within(carta).getByLabelText(ORE) as HTMLInputElement
+    fireEvent.change(ore, { target: { value: "10,3" } })
+    fireEvent.blur(ore)
+    await waitFor(() =>
+      expect(patch()).toContainEqual(
+        expect.objectContaining({ corpo: { values: { planner_new_min: 630 } } }),
+      ),
+    )
+    expect(ore.value).toBe("10,5")
+  })
+
+  it("una posa fuori misura non parte e dice la misura in secondi", async () => {
+    const carta = await vaiAlPlanner()
+
+    const stretta = within(carta).getByLabelText(STRETTA)
+    fireEvent.change(stretta, { target: { value: "2000" } })
+    expect(within(carta).getByText(/Un numero da 1 a 1800\./)).toBeTruthy()
+    fireEvent.blur(stretta)
+    expect(patch()).toEqual([])
   })
 })

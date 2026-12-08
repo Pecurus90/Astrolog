@@ -1065,9 +1065,12 @@ classi `al-prog__` (`Progetti.dc.html` 13-104). Restano diverse dalla tavola:
 Tavola `Impostazioni.dc.html` (desktop 191-212, telefono 400-421, logica 610-664). L'app porta le
 quattro soglie, Luna per oggetto e il crepuscolo; partenze, misure e scelte dal backend
 (`config.KEYS`, `SettingsOut.factory`). Restano diverse dalla tavola:
-- **Righe fuori dalla carta Planner.** Tavola: Progetto nuovo (ore, posa larga, posa stretta),
-  altezza di pianeti, Luna e Sole, ADC, Macchia Rossa (tre righe). App: niente. Perche': le usano
-  il Planner (44.2) e il Sistema solare (45.1), che non ci sono.
+- **Righe fuori dalla carta Planner.** Tavola: altezza di pianeti, Luna e Sole, ADC, Macchia
+  Rossa (tre righe). App: niente. Perche': le usa il Sistema solare (45.1), che non c'e'. Le tre
+  righe Progetto nuovo ci sono dal 44.3 C6d.
+- **Ore del progetto nuovo a mezz'ore** (44.3 C6d). Tavola: tiene il decimale scritto. App:
+  10,3 h parte come 10,5 h e il campo lo mostra. Perche': Crea divide le ore a mezz'ore e il
+  backend rifiuta un valore fuori passo (`config.STEPS`).
 - **Carte Ricerca e Tempi della notte; Altezza massima e Pausa.** Tavola: ci sono. App: niente.
   Perche': le legge solo il Piano della notte, che non c'e'. Il sottotitolo della linguetta perde
   «e tempi della notte» («soglie, con la fonte»), quello della Notte del piano diventa
@@ -1329,3 +1332,12 @@ le righe che non hanno un campo.
   oggetto e setup. La riga «Anche in corso con {setup}» (DECISIONI v83, da decidere) non c'e'.
 - **Testi nuovi**: «Progetto finito: apri {nome} in Progetti» della tavola anche come nome del
   link; l'inglese delle chiavi nuove e' provvisorio fino al `traduttore`.
+
+## Progetti e Dashboard -- gli ingressi del Planner (passo 44.3 C6d, tavola v93.1, 8/12)
+
+- **«Scrivi l'obiettivo» apre il Planner.** Tavola: apre Modifica con un'ora sopra le fatte
+  (DECISIONI.md:175 e :292, «resta non fatto»). App: `/planner?p={id}` come «Reinquadra ↗»,
+  perche' il Planner e' il posto unico che scrive l'obiettivo (Marco 6/12, piano 44.1).
+- **Le azioni senza obiettivo.** Tavola: accanto a «Scrivi l'obiettivo» il tondo «Reinquadra ↗»
+  (Progetti.dc.html:240-245), menu Segna come finito ed Elimina. App: niente tondo, la meta e'
+  la stessa della prima azione; nel menu anche «Modifica», cosi' resta raggiungibile.

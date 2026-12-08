@@ -456,7 +456,7 @@ export function Dashboard() {
                 testo: t("dashboard.start.project.sofar", {
                   n: numero(archivio?.totals?.objects ?? 0),
                 }),
-                azione: { l: t("dashboard.start.project.how"), a: "/progetti" },
+                azione: { l: t("dashboard.start.project.how"), a: "/planner" },
               },
             ]
           : [

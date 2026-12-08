@@ -334,8 +334,8 @@ minima.», «Il file non si legge: servono almeno due righe azimut altezza.», �
   v77 n.11), scritte con le misure delle notti. Notti del progetto come Notti: una riga per sito e
   notte, col tipo di ripresa della sua regola della Luna. Ore a zero: «0 h di 8 h». Sistema solare: al posto della barra «ultima
   volta nel piano: {data}».
-- **Azioni**: «Reinquadra ↗», «Scrivi l'obiettivo» (senza obiettivo), «Modifica», «Segna come
-  finito» / «Riapri», «Elimina» («Il progetto sparisce. I frame restano nell'archivio.»).
+- **Azioni**: «Reinquadra ↗» o, senza obiettivo, «Scrivi l'obiettivo»: aprono il Planner (44.1); menu
+  «Modifica», «Segna come finito» / «Riapri», «Elimina» («Il progetto sparisce. I frame restano nell'archivio.»).
 - **Modifiche** (Marco): ore, filtri e tempi di posa sempre liberi. Inquadratura, griglia o setup su un
   progetto iniziato: «{durata} gia' riprese non conterebbero piu'.» · «Salva lo stesso» /
   «Annulla», contato sui frame veri. Supera «griglia congelata» (`ereditato.md` A).
@@ -343,7 +343,7 @@ minima.», «Il file non si legge: servono almeno due righe azimut altezza.», �
   per rifare l'inquadratura e per dare l'obiettivo a un progetto gia' cominciato (DECISIONI v72).
 - Frame senza pannello: «{n} frame senza pannello: non risolti.». Vuoto: «Nessun progetto ancora.»
   · «Apri il Planner». Nessun pulsante «aggiorna».
-- Dashboard: la carta «Progetti in corso» resta; il ↗ apre Progetti, una riga apre la sua scheda.
+- Dashboard: «Progetti in corso» resta (↗ apre Progetti, una riga la sua scheda); «Crea un progetto» apre il Planner.
 
 ### La carta della Dashboard
 

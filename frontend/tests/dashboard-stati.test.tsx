@@ -50,6 +50,8 @@ describe("gli stati della Dashboard", () => {
     expect(await screen.findByText("Prima scansione in corso")).toBeDefined()
     expect(testo()).toContain("file letti 3412 su 18 430 · ancora circa 1 h 20")
     expect(screen.getByRole("progressbar", { name: "Prima scansione" }).getAttribute("aria-valuenow")).toBe("19")
+    // tavola Dashboard.dc.html:614, DECISIONI.md:407: a project starts in the Planner
+    expect(screen.getByRole("link", { name: "Crea un progetto" }).getAttribute("href")).toBe("/planner")
   })
 
   it("prima scansione: dice la cartella in lettura (tavola 583)", async () => {

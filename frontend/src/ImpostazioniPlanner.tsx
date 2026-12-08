@@ -15,8 +15,11 @@ type Valore = string | number | null | undefined
 type Misura = { min: number; max: number }
 type Scrivi = (values: Record<string, number | string>) => void
 
-/** A threshold of the board's `SG`: hours are stored in minutes, so `scala` 60. */
-type Soglia = { k: string; l: Chiave; fonte: Chiave; u: Chiave; scala: 1 | 60 }
+/**
+ * A threshold of the board's `SG`: hours are stored in minutes, so `scala` 60. `passo` is the
+ * stored multiple the backend wants (`config.STEPS`).
+ */
+type Soglia = { k: string; l: Chiave; fonte: Chiave; u: Chiave; scala: 1 | 60; passo?: number }
 
 const SOGLIE: readonly Soglia[] = [
   {
@@ -47,6 +50,28 @@ const SOGLIE: readonly Soglia[] = [
     u: "settings.planner.hours",
     scala: 60,
   },
+  {
+    k: "planner_new_min",
+    l: "settings.planner.new",
+    fonte: "settings.planner.none",
+    u: "settings.planner.hours",
+    scala: 60,
+    passo: 30, // Crea splits in half hours
+  },
+  {
+    k: "planner_broad_s",
+    l: "settings.planner.new.broad",
+    fonte: "settings.planner.new.frame.source",
+    u: "settings.planner.seconds",
+    scala: 1,
+  },
+  {
+    k: "planner_narrow_s",
+    l: "settings.planner.new.narrow",
+    fonte: "settings.planner.new.frame.source",
+    u: "settings.planner.seconds",
+    scala: 1,
+  },
 ]
 
 // The board's `luna.bersaglio` rows, one per `vocab.filters.MoonBand`.
@@ -62,10 +87,10 @@ const NOMI_CREPUSCOLO: Record<string, Chiave> = {
   nautical: "settings.planner.twilight.nautical",
 }
 
-/** What was typed, rounded to the stored unit (1,33 h is 80 min); NaN outside the range. */
-function letto(scritto: string, scala: number, m: Misura): number {
+/** What was typed, rounded to the stored step (1,33 h is 80 min); NaN outside the range. */
+function letto(scritto: string, scala: number, m: Misura, passo = 1): number {
   const s = scritto.trim().replace(",", ".")
-  const n = s === "" ? Number.NaN : Math.round(Number(s) * scala)
+  const n = s === "" ? Number.NaN : Math.round((Number(s) * scala) / passo) * passo
   return n >= m.min && n <= m.max ? n : Number.NaN
 }
 
@@ -85,7 +110,8 @@ export function Planner() {
   const preferenze = usePreferenze().data
   const cache = useQueryClient()
   const scrivi = useScriviImpostazioni(() => {
-    for (const k of ["projects", "tonight"]) void cache.invalidateQueries({ queryKey: [k] })
+    for (const k of ["projects", "tonight", "planner"])
+      void cache.invalidateQueries({ queryKey: [k] })
   })
   if (!preferenze) return null
   const { values, factory, ranges } = preferenze
@@ -156,13 +182,16 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
   )
   const righe = SOGLIE.map((s) => {
     const m = misura(s.k)
-    const n = letto(scritti[s.k] ?? "", s.scala, m)
+    const n = letto(scritti[s.k] ?? "", s.scala, m, s.passo)
     const err = Number.isNaN(n) ? fuori(m, s.scala) : ""
     const p0 = Number(factory[s.k])
     return { s, n, err, p0, cambiato: !err && n !== p0 }
   })
-  const salva = (k: string, n: number) => {
-    if (!Number.isNaN(n) && n !== Number(values[k])) manda({ [k]: n })
+  const salva = (s: Soglia, n: number) => {
+    if (Number.isNaN(n)) return
+    // a rounded step shows what leaves: 10,3 h stays 10,5
+    if (s.passo) setScritti((v) => ({ ...v, [s.k]: nelCampo(n, s.scala) }))
+    if (n !== Number(values[s.k])) manda({ [s.k]: n })
   }
   const diverse = SOGLIE.filter((s) => Number(values[s.k]) !== Number(factory[s.k]))
   const rimetti = () => {
@@ -205,7 +234,7 @@ function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
               inputMode="decimal"
               value={scritti[s.k] ?? ""}
               onChange={(e) => setScritti({ ...scritti, [s.k]: e.target.value.slice(0, 6) })}
-              onBlur={() => salva(s.k, n)}
+              onBlur={() => salva(s, n)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") e.currentTarget.blur() // blur saves, once
               }}

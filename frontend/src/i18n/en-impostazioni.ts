@@ -113,6 +113,10 @@ export const enImpostazioni = {
   "settings.planner.season.source": "no convention: you choose (two thirds)",
   "settings.planner.month": "Good months: hours visible at least, on the 15th of the month",
   "settings.planner.none": "no convention: you choose",
+  "settings.planner.new": "New project: total hours, split across the filters",
+  "settings.planner.new.broad": "New project: broadband exposure",
+  "settings.planner.new.narrow": "New project: narrowband exposure",
+  "settings.planner.new.frame.source": "no convention: depends on sky and camera",
   "settings.planner.start": "default {v} · {fonte}", // glifo-ok: testo della tavola
   "settings.planner.changed": "· changed", // glifo-ok: testo della tavola
   "settings.planner.readers": "The Planner, Projects and the Night plan read these values.",
@@ -121,6 +125,7 @@ export const enImpostazioni = {
   "settings.planner.deg": "{n}°", // glifo-ok: testo della tavola
   "settings.planner.hours": "{n} h",
   "settings.planner.pct": "{n} %",
+  "settings.planner.seconds": "{n} s",
   "settings.planner.moon": "Moon per object",
   "settings.planner.moon.sub": "by the filter's band · in place of the fixed distance", // glifo-ok: testo della tavola
   "settings.planner.moon.broad": "Moon, broadband (L, RGB, colour)",

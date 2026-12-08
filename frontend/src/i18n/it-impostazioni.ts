@@ -116,6 +116,10 @@ export const itImpostazioni = {
   "settings.planner.season.source": "nessuna convenzione: scegli tu (due terzi)",
   "settings.planner.month": "Mesi buoni: ore visibili almeno, il 15 del mese",
   "settings.planner.none": "nessuna convenzione: scegli tu",
+  "settings.planner.new": "Progetto nuovo: ore in tutto, divise fra i filtri",
+  "settings.planner.new.broad": "Progetto nuovo: posa in banda larga",
+  "settings.planner.new.narrow": "Progetto nuovo: posa in banda stretta",
+  "settings.planner.new.frame.source": "nessuna convenzione: dipende da cielo e camera",
   "settings.planner.start": "partenza {v} · {fonte}", // glifo-ok: testo della tavola
   "settings.planner.changed": "· cambiato", // glifo-ok: testo della tavola
   "settings.planner.readers": "Il Planner, Progetti e il Piano della notte leggono questi valori.",
@@ -124,6 +128,7 @@ export const itImpostazioni = {
   "settings.planner.deg": "{n}°", // glifo-ok: testo della tavola
   "settings.planner.hours": "{n} h",
   "settings.planner.pct": "{n} %",
+  "settings.planner.seconds": "{n} s",
   "settings.planner.moon": "Luna per oggetto",
   "settings.planner.moon.sub": "per la banda del filtro · al posto della distanza fissa", // glifo-ok: testo della tavola
   "settings.planner.moon.broad": "Luna, banda larga (L, RGB, colore)",

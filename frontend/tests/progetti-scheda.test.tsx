@@ -162,20 +162,17 @@ describe("le azioni", () => {
     )
   })
 
-  it("senza obiettivo: Scrivi l'obiettivo apre la modifica, e Reinquadra va nel menu", async () => {
+  it("senza obiettivo: Scrivi l'obiettivo apre il Planner, e Modifica va nel menu", async () => {
     const carta = await apriScheda(riga({ goal_s: null, done_pct: null }))
-    expect(screen.queryByRole("form", { name: "Modifica il progetto" })).toBeNull()
     const prima = within(carta).getByRole("link", { name: "Scrivi l'obiettivo" })
-    expect(prima.getAttribute("href")).toBe("#")
+    expect(prima.getAttribute("href")).toBe("/planner?p=1")
     const altro = within(carta).getByRole("button", { name: "Altre azioni sul progetto" })
     fireEvent.click(altro)
     const voci = within(screen.getByRole("menu")).getAllByRole("menuitem")
-    expect(voci.map((v) => v.textContent)).toEqual(["Reinquadra", "Segna come finito", "Elimina"])
-    fireEvent.click(altro)
-    fireEvent.click(prima)
+    expect(voci.map((v) => v.textContent)).toEqual(["Modifica", "Segna come finito", "Elimina"])
+    fireEvent.click(screen.getByRole("menuitem", { name: "Modifica" }))
     expect(await screen.findByRole("form", { name: "Modifica il progetto" })).toBeDefined()
-    fireEvent.click(altro)
-    fireEvent.click(screen.getByRole("menuitem", { name: "Reinquadra" }))
+    fireEvent.click(prima)
     await waitFor(() =>
       expect(window.location.pathname + window.location.search).toBe(PIANO_DEL_PROGETTO),
     )

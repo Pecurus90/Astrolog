@@ -1023,3 +1023,4 @@ test_a_comet_has_no_magnitude_and_an_asteroid_has_one - passo 41.4 C3: le comete
 test_only_cameras_are_proposed - passo 42.1, Marco 4/12/2026: si chiedono tutti i generi; diventa test_outside_cameras_what_is_in_parentheses_is_the_name e test_spellings_of_a_piece_that_is_not_a_camera_are_proposed
 le prove dicono a chi somiglia, il sensore, e quanti frame ha l'altra grafia - passo 42.1: la prova apre col genere; rinominato in le prove dicono il genere, a chi somiglia, il sensore, e quanti frame ha l'altra grafia
 test_these_pairs_are_not_asked - passo 44.3 C4c1: le coppie lette dopo, i mosaici e la lettura aperta ora si scrivono per il Planner; diventa test_these_pairs_have_no_row e test_these_pairs_are_written_but_not_asked
+senza obiettivo: Scrivi l'obiettivo apre la modifica, e Reinquadra va nel menu - passo 44.3 C6d, Marco 6/12/2026: l'obiettivo si scrive nel Planner; diventa senza obiettivo: Scrivi l'obiettivo apre il Planner, e Modifica va nel menu
