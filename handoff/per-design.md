@@ -9,8 +9,8 @@ consegna nuova.
 `[data]` sulle tavole: una voce fatta **si cancella subito**; di una fatta a meta' resta solo
 cio' che manca, di nuovo `[da dare]`. Il testo lungo di un brief sta nel suo file accanto.
 
-Consegna controllata: a617c2cd (v93, 8/12, zip di Marco), in `handoff/design/` al posto della v92: fatte le
-quattro voci della coda (niente export per altri programmi, Crea e Impostazioni › N.I.N.A., Cielo senza carta, Torre).
+Consegna controllata: 167f125b (v93.1, 8/12, zip di Marco), in `handoff/design/` al posto della v93:
+fatta la voce dell'avviso nella Torre, tolto l'ultimo programma non verificato dalla Ricerca.
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che
 chiude): la consegna nuova arriva come link a un artefatto o come zip in chat. Claude Code la
@@ -19,13 +19,7 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
-- [data 8/12] Torre di controllo, l'avviso (plugin 8/12): un evento «avviso», che non chiude la
-  notte (es. il driver non sa dire il lato del pilastro, la guida riparte dopo un'attesa). Come
-  si vede nel diario e nella scheda, accanto a «Ultimo errore»; un avviso di motivo ignoto si
-  legge «altro avviso».
-
-(Resta nella v93 un «ripreso da SharpCap» in `componenti/nina-ricerca.js` 46: <!-- software-ok -->
-difetto della tavola, si corregge al porting del 44.6.)
+Niente da dare.
 
 ## Date, da controllare alla consegna
 
