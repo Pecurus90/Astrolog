@@ -19,7 +19,12 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
-Nessuna voce. (Resta nella v93 un «ripreso da SharpCap» in `componenti/nina-ricerca.js` 46: <!-- software-ok -->
+- [da dare] Torre di controllo, l'avviso (plugin 8/12): un evento «avviso», che non chiude la
+  notte (es. il driver non sa dire il lato del pilastro, la guida riparte dopo un'attesa). Come
+  si vede nel diario e nella scheda, accanto a «Ultimo errore»; un avviso di motivo ignoto si
+  legge «altro avviso».
+
+(Resta nella v93 un «ripreso da SharpCap» in `componenti/nina-ricerca.js` 46: <!-- software-ok -->
 difetto della tavola, si corregge al porting del 44.6.)
 
 ## Date, da controllare alla consegna
