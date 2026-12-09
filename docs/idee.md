@@ -52,9 +52,9 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
   rotta dalla bozza); «inserito manualmente» sui filtri (`detected` dall'API).
 - **Previsione prima della Luna nel giro** (15/11/2026): calendario 6 s prima, il sito nuovo aspetta.
 - **Difetti delle tavole gia' portate** (Marco, 1/12/2026): `auditore` sulla logica simulata, `/ripara`.
-- **Plugin N.I.N.A.** (Marco, 6-7/12/2026): deciso, vive in `piano-della-notte.md` («N.I.N.A.
-  legge il piano») e `planner.md` («Crea»). Idee da NEOCP Helper (R. Barbera), Orbitals (G. Hilios).
 - **Notifiche della Torre di controllo** (Marco, 8/12/2026, proposta del plugin): guida persa,
   notte finita, nuvole, errore; le decide AstroLog dagli eventi, il plugin non ne sa nulla. Da
   scegliere il canale (Officina o altro) prima del passo 44.7.
 - **Archivio, «Anche in corso con {setup}»** (tavola v83, da decidere): oggi lo dice Progetti.
+- **Pagina Ricerca, registro dei contributi** (Marco, 9/12/2026): ogni oggetto ripreso registrato; da li' le citazioni (MPEC del MPC
+  col codice osservatorio, AAVSO, ExoClock, TNS): cos'era, chi altro, cosa hai aggiunto. Dopo 44.6.
