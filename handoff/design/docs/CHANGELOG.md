@@ -1,5 +1,9 @@
 # AstroLog — cronologia
 
+## v94 — Il Planner v84 nel foglio — 9/12/2026
+
+- Lo style= fisso del Planner, di CieloCriteri, CieloLista, CieloNotte, Cielo senza carta e di Impostazioni › N.I.N.A. passa in astrolog.css (`al-plan__`, `al-imp__nina-`); tolte le `al-plan__` della v32. Nessun cambio di aspetto.
+
 ## v93 — Le ultime quattro voci della coda — 8/12/2026
 
 - v93.2: Impostazioni › N.I.N.A., stati delle camere (caricamento, non disponibili con Riprova, nessuna camera); dithering da 1 come N.I.N.A.; Frame per le stelle coi nomi veri dei filtri.

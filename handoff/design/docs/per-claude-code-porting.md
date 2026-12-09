@@ -1,4 +1,4 @@
-# Per Claude Code · porting (v93.2, 8/12/2026)
+# Per Claude Code · porting (v94, 9/12/2026)
 
 Da Claude Design. Versione finale dopo il brief del 6/11 (v60–v73): sostituisce in `handoff/design/` la consegna v58.6. La tavola e' la specifica, aspetto e funzioni (regola del 27/10); controlla ogni pagina con la lista di /porta-tavola prima di portarla. Sostituisce `docs/archivio/per-claude-code-porting-v32.md` (resta valido per tutto cio' che qui non e' detto).
 
@@ -94,6 +94,13 @@ Il brief intero e' in `docs/archivio/brief-porting-v59.md`; ogni punto ha la sua
 **Restano disegnati, arrivano dopo**: esportazioni N.I.N.A. e SharpCap, ricerche online (JPL, MPC, VizieR, AAVSO, TNS), eventi dall'orbita vera, la mappa del transito, la carta Sole del Meteo, Diagnostica e «Ultimo tentativo» dei servizi.
 
 **Stato**: v60–v73 da approvare da Marco sulla tavola, parole comprese.
+
+## Da v93.2 a v94 (9/12/2026) · Planner nel foglio
+
+- astrolog.css: il blocco «Planner (v32…)» e' tolto (290 regole non usate); in fondo il blocco «v94 · Planner v84 nel foglio», diviso per file (Planner, CieloCriteri, CieloLista, CieloNotte, Planner Cielo senza carta) e poi «v94 · Impostazioni › N.I.N.A.».
+- Nelle tavole lo style= resta solo coi valori dai dati. Nel porting: ogni style= fisso dell'app per queste parti diventa la classe che la tavola porta sullo stesso elemento; le classi si leggono nella tavola, non vanno ricavate.
+- Le classi sono una per insieme di dichiarazioni: due elementi con la stessa classe hanno lo stesso aspetto, anche se stanno in parti diverse della pagina.
+- Restano fuori PlannerSolare2 e PlannerEventi2 (non erano nella voce).
 
 ## Da v92 a v93 (8/12/2026)
 

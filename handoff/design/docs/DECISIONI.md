@@ -13,6 +13,14 @@ Le decisioni del vecchio sistema (fino alla v38) stanno in
 4. Carta «È stagione» nella Dashboard (progetti salvati, per priorita').
 5. Poi si cancellano le tavole di prova: `Planner proposte`, `Telefono comandi`, `Telaio vivo` (restano `Planner telefono` e `Planner desktop` come riferimento finche' il porting non e' fatto).
 
+## v94 — Il Planner v84 nel foglio (9/12/2026, coda; da approvare)
+
+- Lo style= fisso del Planner v84 passa in astrolog.css con classi `al-plan__` (Planner.dc.html, componenti/CieloCriteri, CieloLista, CieloNotte, Planner Cielo senza carta); quello di Impostazioni › N.I.N.A. con classi `al-imp__nina-` (componenti/SezioneServizi, solo la sezione nina). Le classi `al-plan__` della v32, che nessuna pagina usava piu', sono tolte.
+- Nomi come nelle altre pagine: il tipo e un numero (`riga`, `colonna`, `griglia`, `testo`, `tondo`, `strato`, `blocco`, `grafico`). Una classe per ogni insieme di dichiarazioni uguali: 524 classi per 879 elementi.
+- Inline restano solo le dichiarazioni coi dati (`{{ }}`): larghezze e posizioni, colori dei filtri, opacita' e visibilita' che cambiano. Una dichiarazione fissa resta inline anche quando una dinamica della stessa proprieta' (o della sua abbreviazione) la seguirebbe, perche' l'ordine non cambi.
+- Nessun cambio di aspetto: controllato elemento per elemento che classe + style= diano le stesse dichiarazioni di prima (897 elementi, nessuna differenza). Le regole stanno in fondo al foglio; dove l'elemento ha gia' classi (`al-bottone`...) il selettore le ripete, cosi' vincono come vinceva lo style=. Nessuna regola del foglio o della pagina con specificita' maggiore tocca questi elementi nelle loro pagine.
+- Fuori da questa voce: PlannerSolare2 e PlannerEventi2 (linguette Sistema solare ed Eventi) hanno ancora 266 e 226 style= fissi.
+
 ## v93.2 — Impostazioni › N.I.N.A., gli stati; dithering da 1; i filtri veri delle stelle (8/12/2026, coda; da approvare)
 
 - **Camere, tre stati** (in «Impostazioni stati», gruppo N.I.N.A., e nel Tweak `stato`): «nina: camere in caricamento» (Scheletro nella carta Camere), «nina: camere non disponibili» (Avviso «Le camere non si caricano» con Riprova; il Planner usa i valori salvati), «nina: nessuna camera» (Avviso «Nessuna camera in Attrezzatura» con «Apri Attrezzatura», al posto della tabella con le sole intestazioni). Scheletro e Avviso come in Servizi.
