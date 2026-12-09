@@ -185,8 +185,7 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
       banda: c.colour ? t("settings.nina.band.colour") : t(BANDE[b]),
     })),
   )
-  const cella = (prima: boolean, piu = "") =>
-    "al-imp__nina-cella" + (prima && !tel ? " al-imp__nina-cella--prima" : "") + piu
+  const bordo = (prima: boolean) => (prima && !tel ? " al-imp__nina-cella--prima" : "")
   return (
     <>
       <div
@@ -235,24 +234,27 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
               >
                 {prima ? c.camera_name : ""}
               </span>
-              <span role="cell" className={cella(prima, " al-imp__nina-cella--banda")}>
+              <span
+                role="cell"
+                className={"al-imp__nina-cella al-imp__nina-cella--banda" + bordo(prima)}
+              >
                 {banda}
               </span>
-              <span role="cell" className={cella(prima)}>
+              <span role="cell" className={"al-imp__nina-cella" + bordo(prima)}>
                 <Campo
                   valore={p.gain ?? null}
                   aria={t("settings.nina.gain.aria", nomi)}
                   onNumero={(gain) => manda({ gain })}
                 />
               </span>
-              <span role="cell" className={cella(prima)}>
+              <span role="cell" className={"al-imp__nina-cella" + bordo(prima)}>
                 <Campo
                   valore={p.offset ?? null}
                   aria={t("settings.nina.offset.aria", nomi)}
                   onNumero={(offset) => manda({ offset })}
                 />
               </span>
-              <span role="cell" className={cella(prima)}>
+              <span role="cell" className={"al-imp__nina-cella" + bordo(prima)}>
                 <SceltaBinning
                   valore={p.binning ?? null}
                   aria={t("settings.nina.binning.aria", nomi)}

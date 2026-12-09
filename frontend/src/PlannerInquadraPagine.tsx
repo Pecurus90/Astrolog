@@ -49,13 +49,8 @@ export function PillolaDellePagine({
         const via = !aperta && !su
         const nome = nomeDellaScheda(a)
         // [T] tavola v84 1145: the Planner in the sky's accent, the others white
-        const linguetta = [
-          "al-plan__colonna-45 al-plan__linguetta",
-          su && "al-plan__linguetta--corrente",
-          via && "al-plan__linguetta--ritirata",
-        ]
-          .filter(Boolean)
-          .join(" ")
+        const forma =
+          (su ? " al-plan__linguetta--corrente" : "") + (via ? " al-plan__linguetta--ritirata" : "")
         const dentro = (
           <>
             <Tratto d={ICONE[a] ?? ""} lato={22} spessore={1.8} />
@@ -74,7 +69,11 @@ export function PillolaDellePagine({
             <button
               key={a}
               type="button"
-              className={`al-tocco ${linguetta}${aperta ? " al-plan__linguetta--barra-aperta" : ""}`}
+              className={
+                "al-tocco al-plan__colonna-45 al-plan__linguetta" +
+                forma +
+                (aperta ? " al-plan__linguetta--barra-aperta" : "")
+              }
               onClick={() => onAperta(!aperta)}
               aria-current="page"
               aria-expanded={aperta}
@@ -88,7 +87,7 @@ export function PillolaDellePagine({
             <button
               key={a}
               type="button"
-              className={`al-tocco ${linguetta}`}
+              className={"al-tocco al-plan__colonna-45 al-plan__linguetta" + forma}
               onClick={onAltro}
               aria-label={nomeConScansione(nome, stato)}
               aria-haspopup="menu"
@@ -99,7 +98,13 @@ export function PillolaDellePagine({
             </button>
           )
         return (
-          <Link key={a} to={a} className={linguetta} aria-label={nome} {...nascosta}>
+          <Link
+            key={a}
+            to={a}
+            className={"al-plan__colonna-45 al-plan__linguetta" + forma}
+            aria-label={nome}
+            {...nascosta}
+          >
             {dentro}
           </Link>
         )

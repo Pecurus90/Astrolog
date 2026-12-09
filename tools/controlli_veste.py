@@ -31,7 +31,7 @@ from controlli_foglio import pavimenti_del_cielo
 CONSEGNA = "consegna/astrolog.css"
 IMPRONTE = {
     FOGLIO: "bb013a10c969aabb410bee7114543e0a7b1fc9257eefc4c378e6353bdcb7e089",
-    CONSEGNA: "c19db9e38a7399ba65dbedc59152d49ef845b855ae3e023462d415774b2f2feb",
+    CONSEGNA: "8c67e3644a62e37492f7a43d5e3d429a7f9763fab05c1ea2c9a10d0c8b1f139a",
     "consegna/caratteri.css": "edf0e4ef85f0a477a69bb683f68ef01d1264a2176724602ee40e353290c4ba5d",
 }
 
