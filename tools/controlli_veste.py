@@ -76,12 +76,6 @@ MATTONI = {
     "frontend/src/Campo.tsx": ("as-campo-modulo", "as-campo-modulo__etichetta"),
     "frontend/src/CampoDiRicerca.tsx": ("as-campo-cerca",),
     "frontend/src/Ricerca.tsx": ("as-cerca", "as-trova"),
-    "frontend/src/Tendina.tsx": (
-        "as-tendina",
-        "as-tendina-elenco",
-        "as-tendina-coppia",
-        "as-tendina__togli",
-    ),
     "frontend/src/Bottone.tsx": ("as-bottone",),
     "frontend/src/Avviso.tsx": ("as-avviso",),
     # La fila dei filtri con cui hai ripreso: la stessa nell'Archivio e nelle Notti, col colore che

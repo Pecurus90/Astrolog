@@ -22,7 +22,6 @@ src/ImpostazioniCartelle.tsx
 src/ImpostazioniLuna.tsx
 src/Notti.tsx
 src/Ricerca.tsx
-src/Tendina.tsx
 src/Vuoto.tsx
 src/Wizard.tsx
 src/WizardFolders.tsx
