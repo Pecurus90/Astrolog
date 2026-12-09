@@ -66,7 +66,7 @@ v2»]. Regole del piano automatico, conflitti e Luna in [`piano-della-notte.md`]
 | **Bordo alto** (finestra: terrazzo, pompeiana): il sito ha bordo basso e alto per direzione; AstroLog calcola la finestra, N.I.N.A. non lo sa e basta la fine del blocco (§7.3). Passo 44.5.1 | [M 9/12]; nessuna convenzione pubblica | AL |
 | Zona del flip = conflitto nel piano; il flip lo fa il trigger di N.I.N.A. coi numeri del profilo, che il plugin manda | [M 7/12]; [NINA] Options › Imaging | AL, NI |
 | Piano **statico a blocchi**, la fine del blocco e' un limite rigido; niente ripianificazione dopo ogni frame | [M 19/10]; hard stop di [TS] | AL, PL |
-| **Stelle**: blocchi `tipo: stelle` nel crepuscolo, con righe proprie (frame brevi R, G, B) e `dither_ogni` piu' alto; fuori da `min_block_s` | [M 9/12, D4]; scenari C9 | AL |
+| **Stelle**: blocchi `tipo: stelle` nel crepuscolo, con righe proprie (frame brevi R, G, B) e `dither_ogni` piu' alto; fuori da `min_block_s`; senza obiettivo: giro sulle righe fino a `fine` | [M 9/12, D4]; scenari C9 | AL |
 | Flat: nessun blocco; stanno nella chiusura (§7.2) e il loro tempo nel totale | [M 9/12, D1] | AL, PL |
 | **Senza sensore di sicurezza**: decide la previsione: blocchi solo nelle ore non `nogo`, tratti `nogo` = blocchi `tipo: pausa_meteo` col park, notte tutta `nogo` senza piano. Con il sensore AstroLog non mette pause | [M 9/12, D6] | AL |
 | **Tetto motorizzato senza sensore**: la conferma e' bloccata, salvo la spunta «Apro il tetto senza sensore a mio rischio» | [M 9/12, D6 rivista]; scenari A1 | PL, UT |
@@ -84,6 +84,7 @@ vede e cambia la notte prima che parta [M 9/12]; lo sfasamento lo copre la fine 
 | «Compila la notte»: il plugin chiede, il backend di AstroLog compone col setup e il sito del profilo attivo (campo, posa, ZP), il plugin mostra, l'utente conferma. Backend spento: niente Ricerca | accordo a tre 9/12 | AL |
 | Tipi, fonti, finestre, conflitti: [`piano-della-notte.md`](piano-della-notte.md) *Ricerca*; posa, filtri, binning, frame, cadenza con le formule dell'8/12 (44.6) | [M 7/12, 8/12] | AL |
 | **Transito vince sulla campagna**: l'ora fissa resta, la campagna si accorcia alle tacche che cadono fuori | [M 9/12] | AL |
+| Senza sensore: nessun oggetto nelle ore `nogo`; i tratti `nogo` sono `pausa_meteo`, che «Astrolog: ricerca» esegue | [M 9/12, D6] | AL, PL |
 | Ogni oggetto: `inizio`, `fine`, `fissa`, `prep_s`, `seq_s`, filtri con posa, frame, gain, offset, binning; effemeride per NEO; `cadenza_s` per le campagne (`seq_s` = **una tacca**, <= `cadenza_s`, se no non entra) | piano-della-notte *Tempi* | AL |
 | Un oggetto si fa **intero o si salta**: con `fissa` e' intero se copre la finestra, 30 s di tolleranza sull'inizio; una visita parte in ritardo solo se `fine − inizio dei frame >= seq_s`, senza `seq_s` oltre 30 s si salta con un `warning`; una campagna in ritardo fa le tacche intere. Il controllo si ripete dopo la preparazione vera | 0010; `StartGrace` | PL |
 | Un oggetto che finirebbe dopo l'inizio della preparazione di uno a ora fissa successivo si salta; dopo un riavvio, uno che ha gia' frame resta «finito» | 0010 | PL |
@@ -183,15 +184,17 @@ Start   C'e' una notte da fare? · Connect per dispositivo · Avvio riuscito? ·
 Targets «Notte» (condizione Nostra: notte in corso e c'e' da fare)
           «Acquisizione» (Loop while safe): Attendi il sicuro continuo · Open shutter · Unpark ·
                          Tracking · Dome sync · Open cover · Astrolog: notte | ricerca
-          «Non sicuro»: Stop guiding · Close cover · [Park · Controllo di fine · Close shutter] ·
-                        Connect del sensore · La notte e' ancora buona?
-End     Connect · Stop guiding · Close cover · [Park · Controllo di fine · Close shutter] ·
-        Park dome · [Prova della ruota · Prova del pannello · Flat dei set usati] · luce spenta ·
-        Warm · Dew off · uscite spente · Disconnect (solo con park e tetto confermati)
+          «Non sicuro»: Stop guiding · Close cover · [Chiusura] · Connect del sensore ·
+                        La notte e' ancora buona?
+End     Connect · Stop guiding · Close cover · [Chiusura] · Park dome ·
+        [Prova della ruota · Prova del pannello · Flat dei set usati] · luce spenta ·
+        Warm · Dew off · uscite spente · Chiusura confermata? · Disconnect
+[Chiusura] = Park ×3 CoE · Controllo del park · Close shutter · Controllo del tetto chiuso
 ```
 
-`[...]` = sottogruppo con Salta-set: un passo fallito salta il resto del sottogruppo, non la
-chiusura. Le istruzioni Nostre senza prefisso sono «Astrolog: ...».
+`[...]` = sottogruppo: un Salta-set fallito salta il resto del sottogruppo. [Chiusura] uguale in fine,
+«Non sicuro» e `pausa_meteo`; Park CoE perche' `ParkScope` va in errore su «non parcheggiato»
+(`ParkScope.cs:68`) e il controllo non partirebbe. Nostre senza prefisso = «Astrolog: ...».
 
 | passo | perche' / fonte | se fallisce |
 |---|---|---|
@@ -205,13 +208,15 @@ chiusura. Le istruzioni Nostre senza prefisso sono «Astrolog: ...».
 | Open shutter, Unpark, Open cover | ottica chiusa = notte inutile | ×3 Alla-fine |
 | Rete del Sole [NINA] Sun altitude < −6° sul gruppo che apre | un piano sbagliato non apre col Sole alto | -- |
 | Close cover **prima** del park | ottica coperta anche se il park fallisce [Ded]; Marco lo fa gia' | ×3 CoE |
-| Controllo di fine (Nostra), dopo il park | `AtPark` e, col tetto, `ShutterStatus = Closed`; il driver puo' dire «parcheggiato» senza esserlo, e nessuno guarda il tetto | park fallito: **ferma l'inseguimento**, salta Close shutter, evento urgente; tetto non chiuso: evento urgente (0008, scenari A4-A5) |
+| Controllo del park (Nostra, Salta-set), dopo il park | legge `AtPark`: il driver puo' dire «parcheggiato» senza esserlo | non parcheggiata: **ferma l'inseguimento**, evento urgente, salta Close shutter (0008, scenari A4) |
+| Controllo del tetto chiuso (Nostra), dopo Close shutter | col tetto, `ShutterStatus = Closed`: nessuno guarda il tetto | evento urgente (scenari A5) |
+| Chiusura confermata? (Nostra) | legge l'esito dei due controlli della notte | park o tetto falliti: Disconnect saltato |
 | Connect del sensore ×3 CoE (in «Non sicuro») | sensore scollegato = non sicuro tutta la notte | evento «sensore scollegato», distinto da «non sicuro» (B10) |
 | La notte e' ancora buona? (Nostra) | se da adesso (ora in corso compresa) a `fine` ogni verdetto e' `nogo`, va alla chiusura e scrive «chiusa per meteo» nei registri; se no aspetta 60 s e il gruppo rigira | -- |
 | Prova della ruota, prova del pannello (Nostre) | ruota ferma o pannello muto = flat sbagliati, salvati come buoni | il sottogruppo dei flat salta, evento (scenari C1) |
 | Flat dei set usati (Nostra) | la chiusura si costruisce prima della notte e non sa i set: li legge dai registri a fine notte e crea al volo Trained flat × `quanti` e Trained dark flat per **set usato** (filtro + gain + offset + binning, come [TS]); set senza tempo addestrato saltato con evento; `KeepPanelClosed` acceso; set gia' fatti prima di un riavvio saltati | CoE |
 | Warm camera | 10 min [U] Marco | ×2 CoE |
-| Disconnect | mai dopo un park fallito: la montatura resterebbe senza rimedio | -- |
+| Disconnect | solo dietro «Chiusura confermata?»: dopo un park fallito la montatura resterebbe senza rimedio | -- |
 
 Niente flat di cielo e niente dark nella notte: dark dalla libreria dell'utente [M 9/12, D1]. Il
 dark-flat in 3.2 si salva `IMAGETYP = DARK`: la scansione lo vede come un dark corto [NINA]. Senza
@@ -229,16 +234,18 @@ driver del sensore, mai per la pioggia: guida).
 risponde, **solo per chiudere prima**: mai per aprire prima del piano (scenari A1, B11).
 
 **Senza sensore** [M 9/12, D6: «senza sensori meteo le nuvole sono ambigue»]: decide la previsione,
-gia' nel piano. «Acquisizione» non ha Loop while safe (per N.I.N.A. un sensore assente e' «non
-sicuro», `SafetyMonitorCondition.cs:94`) e l'apertura sta in testa al primo blocco di ripresa,
-dietro «L'ora di adesso non e' `nogo`?» (Nostra), mai nell'avvio: un riavvio in un'ora `nogo` non
-apre (scenari A2). Il blocco `pausa_meteo` fa Stop guiding, Close cover, Park, Controllo di fine,
-Close shutter, attende, poi riapre e sparcheggia da se'; dentro la pausa sono spenti controllo del
-tetto, «pronto per la posa», `min_block_s` e «intero o si salta» (scenari B5, fattibilita' D6).
+gia' nel piano. Spariscono Loop while safe, «Attendi il sicuro continuo» e «Non sicuro» (per
+N.I.N.A. un sensore assente non e' mai sicuro, `SafetyMonitorCondition.cs:94`); l'apertura sta in
+testa al primo blocco di ripresa, dietro «L'ora di adesso non e' `nogo`?» (Nostra), mai
+nell'avvio: un riavvio in un'ora `nogo` non apre (scenari A2). **I verdetti riletti li usano**
+«pronto per la posa» e l'inizio di ogni blocco: ora in corso `nogo` = chiusura e «chiusa per
+meteo», anche se il piano vecchio non aveva una pausa li'. Il blocco `pausa_meteo` (Deep sky e
+Ricerca) fa Stop guiding, Close cover, [Chiusura], attende, poi riapre e sparcheggia da se'; dentro
+la pausa sono spenti controllo del tetto, «pronto per la posa», `min_block_s` e «intero o si
+salta» (scenari B5, fattibilita' D6).
 Notte tutta `nogo`: niente piano, il plugin non apre e non raffredda. Il controllo nuvole del plugin
-non chiude. Col tetto motorizzato serve la spunta «a mio rischio» (§3).
-
-Avvisi «sessione avviata/conclusa»: li da' AstroLog dagli eventi del plugin.
+non chiude. Col tetto motorizzato serve la spunta «a mio rischio» (§3). Avvisi «sessione
+avviata/conclusa»: li da' AstroLog dagli eventi del plugin.
 
 ### 7.3 Deep sky: un blocco per oggetto
 
@@ -247,11 +254,11 @@ Avvisi «sessione avviata/conclusa»: li da' AstroLog dagli eventi del plugin.
 | trigger | fonte, numeri | chi |
 |---|---|---|
 | Meridian flip | [NINA], numeri del profilo | NI |
-| Astrolog: controllo del lato (Nostra) | il flip di 3.2 dice «riuscito» anche quando fallisce: lato sbagliato = chiusura (0008) | PL |
+| Astrolog: controllo del lato (Nostra) | il flip di 3.2 dice «riuscito» anche quando fallisce: lato sbagliato = chiusura, lato ignoto = solo avviso (0008) | PL |
 | Center after drift + Restore guiding | 2′ ogni frame [U] 1-3′; spento nei blocchi con effemeride | NI |
 | Dither after exposures | `dither_ogni`; default [NINA] 1 | NI |
 | AF after temperature change | **con la sonda** (temperatura del focheggiatore non NaN): 1 °C [U] 1-2 °C | NI |
-| AF after HFR increase | **senza la sonda**: 10 % su 10 frame [U]; mai mentre il controllo nuvole scarta, al massimo uno ogni `hfr_ogni_min` (scenari B8) | NI, PL |
+| AF after HFR increase | **senza la sonda**: 10 % su 10 frame [U]; mai mentre il controllo nuvole scarta, al massimo uno ogni `hfr_ogni_min` (scenari B8): il nativo non ha questi limiti, serve un trigger Nostro | PL |
 | Reconnect (focheggiatore, guida, ruota; camera al download fallito; montatura e sensore) | [U] Marco, comunita'; il plugin sceglie al banco fra trigger e Connect in «pronto per la posa» | NI, PL |
 | Astrolog: controllo nuvole, controllo del tetto, pronto per la posa (Nostre) | nessuna voce di N.I.N.A. legge le stelle o il tetto; Switch filter rende il filtro vecchio senza errore; disco §7.6 | PL |
 
@@ -279,7 +286,8 @@ interrotto dalla sicurezza rifa' il blocco interrotto con le regole della 0010 [
 ### 7.4 Ricerca: un blocco per oggetto
 
 **Preparazione**, da `inizio − prep_s`: attendi l'inizio · posizione di adesso (con effemeride) ·
-Center con la riprova (D3) · Astrolog: cambia filtro e controlla · Run autofocus e Start guiding
+Center con la riprova (D3; un Center fallito salta l'oggetto, perche' `riprova_min` supera
+`prep_s`, e non conta in `blocchi_falliti_max`) · Astrolog: cambia filtro e controlla · Run autofocus e Start guiding
 secondo le regole; attese con scadenza `fine`. Trigger: flip, controllo del lato, riconnessioni,
 tetto, pronto per la posa; niente Center after drift, controllo nuvole, fuoco o dither. Nelle serie
 niente dither, autofocus ne' cambi filtro.
@@ -361,17 +369,15 @@ platesolve e sync (la pagina del plugin mostra l'ora dell'ultimo sync).
 ## 11. Proposte di Claude, mostrate a Marco il 9/12/2026
 
 Soglie e metodo li decide Claude (CLAUDE.md, principio 2); qui perche' Marco le veda: valgono
-finche' non le cambia.
-- P1 Autofocus 1 °C con la sonda, HFR 10 % su 10 senza, al massimo uno ogni 30 min. P2 Dither 1.
-- P3 Margine 25 %, uno per l'app. P4 Disco: prima e durante, tutte le cartelle (§7.6).
-- P5 Start a mano; avvio pianificato di Windows nella guida. P6 Guida accesa nelle campagne.
-- P7 Variabili veloci come serie. P8 Scelte in AstroLog per setup, ripiego prudente nel plugin.
-- P9 Provvisorie fino alla scansione della loro notte, poi «non trovate». P10 Connect sempre;
-  Disconnect solo con park e tetto confermati.
-- P11 Riapertura dopo 5 min di sicuro continuo; piu' di 3 chiusure in un'ora: evento.
-- P12 Centratura: dopo 2 blocchi falliti di fila «cielo velato?», dopo 3 la notte chiude.
-- P13 Guida persa oltre 3 ripartenze nel blocco: blocco saltato (frame mossi = ore false).
-- P14 Battito ogni 2 min, cane da guardia a `fine` + 30 min. P15 Tempi per setup, non per sito.
+finche' non le cambia. P1 Autofocus 1 °C con la sonda, HFR 10 % su 10 senza, al massimo uno ogni
+30 min · P2 Dither 1 · P3 Margine 25 %, uno per l'app · P4 Disco: prima e durante, tutte le
+cartelle · P5 Start a mano, avvio di Windows nella guida · P6 Guida nelle campagne · P7 Variabili
+veloci come serie · P8 Scelte in AstroLog per setup, ripiego prudente nel plugin · P9 Provvisorie
+fino alla scansione della loro notte, poi «non trovate» · P10 Connect sempre, Disconnect solo con
+park e tetto confermati · P11 Riapertura dopo 5 min di sicuro continuo, oltre 3 chiusure in
+un'ora un evento · P12 Centratura: 2 blocchi falliti di fila «cielo velato?», 3 la notte chiude ·
+P13 Guida persa oltre 3 ripartenze: blocco saltato (frame mossi = ore false) · P14 Battito ogni
+2 min, cane da guardia a `fine` + 30 min · P15 Tempi per setup, non per sito.
 
 ## 12. Decisioni di Marco (9/12/2026, due giri)
 
@@ -389,7 +395,6 @@ finche' non le cambia.
 
 ## 13. Al banco del plugin (0002)
 
-Contenitore dentro un gruppo, col flip (B4) · chiusura che non si interrompe e sicuro continuo con
-un sensore che sfarfalla (A3) · Connect della montatura fallito nell'avvio (A8) · trigger HFR dopo
-un AF fallito (B8) · ripresa del blocco interrotto dalla sicurezza · trigger dell'utente salvati da
-N.I.N.A. · HFR presente nella cronologia delle immagini · ExoPlanets e Star Sentinel.
+Contenitore in un gruppo, col flip (B4) · chiusura e sicuro continuo con un sensore che sfarfalla
+(A3) · Connect della montatura fallito nell'avvio (A8) · trigger HFR dopo un AF fallito (B8) · blocco
+interrotto dalla sicurezza · trigger dell'utente salvati · HFR nella cronologia · ExoPlanets, Star Sentinel.
