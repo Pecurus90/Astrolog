@@ -216,7 +216,8 @@ e nome del file (Marco 9/12). **Con il plugin** (Marco 9/12, con la sua decision
 la propone AstroLog, l'utente la cambia e la conferma nel plugin; le ore dei progetti sono due
 cifre separate, provvisorie dai frame annunciati dal plugin subito dopo la notte e confermate solo dalla
 scansione; un margine per gli scarti in percentuale (Impostazione) alza le ore da pianificare; il
-finito lo segna solo l'utente; il plugin non manda flat, neanche della Ricerca. Autofocus e offset
+finito lo segna solo l'utente; tutto questo solo nel Deep sky: un oggetto della Ricerca nasce e
+finisce nella sua notte. Il plugin non manda flat, neanche della Ricerca. Autofocus e offset
 di fuoco restano in N.I.N.A. Contratto v1 e ADR da scrivere dopo il passo 44.3 C4b. Gia' fissato
 (7/12/2026): il piano porta tutto risolto per la notte (passi dell'automazione accesi, filtri che
 vogliono i flat stanotte); transiti e minimi: posa di AstroLog, il plugin la corregge con 2-5 frame
