@@ -258,7 +258,14 @@ plugin non aggiunge regole.
   mostrato col suo `name`); `POST /nina/night_report` a fine notte, in coda se AstroLog e' spento
   (`night_id`, `step_runs` con `id`, `group`, `start_utc`, `duration_s`, `ok`, `target_key` solo
   per oggetto); postazione dalla sua chiave. Misurato = mediana delle righe `ok` delle ultime 5
-  notti (scelta nostra: la mediana regge un puntamento finito male). Senza misure: vuoti, fonte «nessuna convenzione: scegli tu»
+  notti (scelta nostra: la mediana regge un puntamento finito male). Per ogni oggetto della
+  Ricerca, visite comprese (Marco, 9/12/2026, accordo col plugin): la preparazione parte a
+  `inizio − prep_s`, nella finestra solo la sequenza; `prep_s` = somma dei passi `oggetto`
+  accesi (`star_test` solo a ora fissa), mai avvio e chiusura; `seq_s` = il conto del blocco
+  (frame, scaricamenti, cambi filtro, dither, autofocus periodici, flip), per una campagna la
+  durata di una tacca, sempre <= `cadence_s` (se no l'oggetto non entra, conflitto). Una visita
+  in ritardo si fa solo se `fine − inizio dei frame >= seq_s`; senza `seq_s`, oltre 30 s di
+  ritardo si salta con un warning. Una campagna in ritardo fa le tacche che ci stanno intere. Senza misure: vuoti, fonte «nessuna convenzione: scegli tu»
   (nessuna fonte da' tempi standard; Target Scheduler non li stima). Il margine sta dentro il
   numero: «Scrivi tempi larghi: il margine sta dentro il numero.».
   - Avvio e chiusura (min): «Raffreddamento della camera» · «Unpark» · «Apertura del tetto» ·
