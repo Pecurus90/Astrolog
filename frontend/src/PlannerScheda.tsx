@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react"
 import { Link } from "react-router"
 
 import type { PlannerObject } from "./api/planner"
@@ -19,13 +18,6 @@ type Notte = components["schemas"]["TonightOut"]
 const W = 300
 const H = 90
 const Y = (h: number) => (90 - Math.max(-10, Math.min(90, h))) * 0.9
-
-const RIGA: CSSProperties = {
-  display: "flex",
-  justifyContent: "space-between",
-  gap: 12,
-  fontSize: 13,
-}
 
 /**
  * The card of the chosen object (tavola v84 Planner 62-98): its kind, the catalogue, my shots,
@@ -73,52 +65,33 @@ export function PlannerScheda({
         overflow: "auto",
       }}
     >
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1, minWidth: 0 }}>
-          <span style={{ fontSize: 12, color: "var(--tenue)" }}>{tipoECostellazione(r)}</span>
-          <b
-            style={{
-              fontSize: telefono ? 26 : 30,
-              fontWeight: 400,
-              letterSpacing: "-.01em",
-              lineHeight: 1.1,
-            }}
-          >
+      <div className="al-plan__riga-13">
+        <div className="al-plan__colonna-7">
+          <span className="al-plan__testo-7">{tipoECostellazione(r)}</span>
+          <b className="al-plan__testo-13" style={{ fontSize: telefono ? 26 : 30 }}>
             {r.name}
           </b>
-          {r.common_name && <span style={{ fontSize: 15 }}>{r.common_name}</span>}
-          <span style={{ fontSize: 12, color: "var(--tenue)" }}>
-            {datiDelCatalogo(r.magnitude, r.size_arcmin)}
-          </span>
+          {r.common_name && <span className="al-plan__testo-14">{r.common_name}</span>}
+          <span className="al-plan__testo-7">{datiDelCatalogo(r.magnitude, r.size_arcmin)}</span>
         </div>
         <button
           type="button"
-          className="al-bottone al-bottone--icona al-bottone--tenue"
+          className="al-bottone al-bottone--icona al-bottone--tenue al-plan__blocco-6"
           onClick={onChiudi}
           aria-label={t("planner.card.close")}
-          style={{ flex: "none" }}
         >
           {"\u00d7"}
         </button>
       </div>
 
       {s && (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 10,
-            padding: "14px 16px",
-            borderRadius: 18,
-            background: "var(--carta-2)",
-          }}
-        >
-          <span style={{ fontSize: 12, color: "var(--tenue)" }}>{t("planner.card.shots")}</span>
-          <span style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-            <b style={{ fontSize: 44, fontWeight: 300, lineHeight: 1, letterSpacing: "-.02em" }}>
+        <div className="al-plan__colonna-8">
+          <span className="al-plan__testo-7">{t("planner.card.shots")}</span>
+          <span className="al-plan__riga-15">
+            <b className="al-plan__testo-15">
               {s.integration_s > 0 ? oreEMinuti(s.integration_s) : t("planner.list.untimed")}
             </b>
-            <span style={{ fontSize: 13, color: "var(--tenue)" }}>
+            <span className="al-plan__testo-1">
               {t("planner.list.frames", {
                 n: numero(s.frames),
                 prod:
@@ -131,33 +104,25 @@ export function PlannerScheda({
         </div>
       )}
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <span style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-          <b
-            style={{
-              fontSize: s ? 30 : telefono ? 38 : 48,
-              fontWeight: 300,
-              lineHeight: 1,
-              letterSpacing: "-.02em",
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
+      <div className="al-plan__colonna-9">
+        <span className="al-plan__riga-17">
+          <b className="al-plan__testo-16" style={{ fontSize: s ? 30 : telefono ? 38 : 48 }}>
             {sale ? gradi(alto.altitude_deg) : "\u2014"}
           </b>
-          <span style={{ fontSize: 13, color: "var(--tenue)" }}>
+          <span className="al-plan__testo-1">
             {sale
               ? t("planner.card.high", { ora: oraDelSito(alto.at), dir: verso(alto.toward) })
               : sotto}
           </span>
         </span>
         {oggetto.track.length > 1 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <div className="al-plan__colonna-10">
             <svg
               viewBox={`0 0 ${W} ${H}`}
               preserveAspectRatio="none"
               role="img"
               aria-label={t("planner.card.curve", { alt: gradi(alt) })}
-              style={{ width: "100%", height: 58, display: "block", overflow: "visible" }}
+              className="al-plan__grafico-1"
             >
               <rect x={bx} y={0} width={Math.max(0, bw)} height={H} fill="var(--carta-2)" />
               <line
@@ -188,21 +153,18 @@ export function PlannerScheda({
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
-            <div style={{ position: "relative", height: 14, fontSize: 11, color: "var(--tenue)" }}>
+            <div className="al-plan__blocco-7">
               {oreDellAsse(oggetto.track, 3).map((h) => (
-                <span
-                  key={h.x}
-                  style={{ position: "absolute", left: h.x, transform: "translateX(-50%)" }}
-                >
+                <span key={h.x} className="al-plan__strato-8" style={{ left: h.x }}>
                   {h.l}
                 </span>
               ))}
             </div>
           </div>
         )}
-        <span style={RIGA}>
-          <span style={{ color: "var(--tenue)" }}>{t("planner.card.highest")}</span>
-          <span style={{ textAlign: "right" }}>
+        <span className="al-plan__riga-18">
+          <span className="al-plan__testo-5">{t("planner.card.highest")}</span>
+          <span className="al-plan__testo-17">
             {sale
               ? t("planner.card.highest.v", {
                   alt: gradi(alto.altitude_deg),
@@ -211,11 +173,9 @@ export function PlannerScheda({
               : sotto}
           </span>
         </span>
-        <span style={RIGA}>
-          <span style={{ color: "var(--tenue)" }}>
-            {t("planner.card.above", { alt: gradi(alt) })}
-          </span>
-          <span style={{ textAlign: "right" }}>
+        <span className="al-plan__riga-18">
+          <span className="al-plan__testo-5">{t("planner.card.above", { alt: gradi(alt) })}</span>
+          <span className="al-plan__testo-17">
             {finestra && finestra.length === 2
               ? `${oraDelSito(finestra[0] ?? "")}\u2013${oraDelSito(finestra[1] ?? "")}`
               : oggetto.state === "ready"
@@ -225,7 +185,7 @@ export function PlannerScheda({
         </span>
       </div>
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div className="al-plan__riga-19">
         <button
           type="button"
           className={`al-bottone al-bottone--pieno ${telefono ? "" : "al-bottone--piccolo"}`}

@@ -130,7 +130,8 @@ export function PlannerInquadraSchema({
         aria-hidden="true"
         width={larghezza}
         height={altezza}
-        style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}
+        className="al-plan__strato-25"
+        style={{ pointerEvents: "none" }}
       >
         <defs>
           <pattern
@@ -203,19 +204,7 @@ export function PlannerInquadraSchema({
           pointerEvents: ritirati ? "none" : "auto",
         }}
       >
-        <span
-          aria-hidden="true"
-          style={{
-            width: 24,
-            height: 24,
-            borderRadius: "50%",
-            background: "var(--cielo-accento)",
-            color: "var(--cielo-accento-testo)",
-            boxShadow: "0 0 0 3px rgba(0,0,0,.45)",
-            display: "grid",
-            placeItems: "center",
-          }}
-        >
+        <span aria-hidden="true" className="al-plan__tondo-11">
           <svg
             width="13"
             height="13"
@@ -269,7 +258,7 @@ export function PlannerInquadraSchema({
             pointerEvents: "none",
           }}
         >
-          <span style={{ fontVariantNumeric: "tabular-nums" }}>{centro.l}</span>
+          <span className="al-plan__testo-22">{centro.l}</span>
           <Copia testo={centro.copia} />
         </span>
       )}

@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react"
-
 import type { components } from "./api/schema"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
@@ -52,9 +50,6 @@ const ETICHETTE_ALTRI: Record<CampoAltro, [Chiave, string | null]> = {
   ra_min: ["planner.criteria.raMin", "0"],
   ra_max: ["planner.criteria.raMax", "360"],
 }
-
-const COLONNA: CSSProperties = { display: "flex", flexDirection: "column", gap: 8 }
-const NOTA: CSSProperties = { fontSize: 12, color: "var(--tenue)", textWrap: "pretty" }
 
 function scambia<T>(elenco: readonly T[], v: T): T[] {
   return elenco.includes(v) ? elenco.filter((x) => x !== v) : [...elenco, v]
@@ -119,11 +114,11 @@ export function CieloCriteri({
   const piccola = { misura: "piccola", fondo: "carta", formato } as const
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, minWidth: 0 }}>
-          <b style={{ fontSize: 15, fontWeight: 600 }}>{t("planner.criteria.title")}</b>
-          <span style={NOTA}>{t("planner.criteria.sub")}</span>
+    <div className="al-plan__colonna-52">
+      <div className="al-plan__riga-73">
+        <div className="al-plan__colonna-53">
+          <b className="al-plan__testo-95">{t("planner.criteria.title")}</b>
+          <span className="al-plan__testo-96">{t("planner.criteria.sub")}</span>
         </div>
         {onChiudi && (
           <button
@@ -136,20 +131,11 @@ export function CieloCriteri({
           </button>
         )}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <div className="al-plan__colonna-54">
         {passi.map((x) => (
-          <div
-            key={x.l}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-              minHeight: 44,
-            }}
-          >
-            <span style={{ fontSize: 14 }}>{x.l}</span>
-            <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <div key={x.l} className="al-plan__riga-74">
+            <span className="al-plan__testo-97">{x.l}</span>
+            <span className="al-plan__riga-75">
               <button
                 type="button"
                 className="al-bottone al-bottone--tenue al-bottone--icona al-bottone--piccolo"
@@ -159,16 +145,7 @@ export function CieloCriteri({
               >
                 {"\u2212"}
               </button>
-              <b
-                style={{
-                  minWidth: 66,
-                  textAlign: "center",
-                  fontWeight: 500,
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                {x.v}
-              </b>
+              <b className="al-plan__testo-98">{x.v}</b>
               <button
                 type="button"
                 className="al-bottone al-bottone--tenue al-bottone--icona al-bottone--piccolo"
@@ -182,8 +159,8 @@ export function CieloCriteri({
           </div>
         ))}
       </div>
-      <div style={COLONNA}>
-        <span style={NOTA}>{t("planner.criteria.moon")}</span>
+      <div className="al-plan__colonna-55">
+        <span className="al-plan__testo-96">{t("planner.criteria.moon")}</span>
         <PillolaScelta
           forma="segmentato"
           {...piccola}
@@ -195,8 +172,8 @@ export function CieloCriteri({
           }))}
         />
       </div>
-      <div style={COLONNA}>
-        <span style={NOTA}>{t("planner.criteria.direction")}</span>
+      <div className="al-plan__colonna-55">
+        <span className="al-plan__testo-96">{t("planner.criteria.direction")}</span>
         <PillolaScelta
           forma="spunta"
           {...piccola}
@@ -209,8 +186,8 @@ export function CieloCriteri({
           }))}
         />
       </div>
-      <div style={COLONNA}>
-        <span style={NOTA}>{t("planner.criteria.kind")}</span>
+      <div className="al-plan__colonna-55">
+        <span className="al-plan__testo-96">{t("planner.criteria.kind")}</span>
         <PillolaScelta
           forma="spunta"
           {...piccola}
@@ -224,8 +201,8 @@ export function CieloCriteri({
           }))}
         />
       </div>
-      <div style={COLONNA}>
-        <span style={NOTA}>{t("planner.criteria.catalogue")}</span>
+      <div className="al-plan__colonna-55">
+        <span className="al-plan__testo-96">{t("planner.criteria.catalogue")}</span>
         <PillolaScelta
           forma="spunta"
           {...piccola}
@@ -239,10 +216,10 @@ export function CieloCriteri({
         />
       </div>
       {archivioVuoto ? (
-        <span style={NOTA}>{t("planner.criteria.archive.empty")}</span>
+        <span className="al-plan__testo-96">{t("planner.criteria.archive.empty")}</span>
       ) : (
-        <div style={COLONNA}>
-          <span style={NOTA}>{t("planner.criteria.archive")}</span>
+        <div className="al-plan__colonna-55">
+          <span className="al-plan__testo-96">{t("planner.criteria.archive")}</span>
           <PillolaScelta
             forma="segmentato"
             {...piccola}
@@ -255,25 +232,12 @@ export function CieloCriteri({
           />
         </div>
       )}
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <div className="al-plan__colonna-57">
         <button
           type="button"
           onClick={onAltri}
           aria-expanded={altriAperti}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-            minHeight: 44,
-            padding: 0,
-            border: 0,
-            background: "transparent",
-            color: "inherit",
-            cursor: "pointer",
-            fontSize: 14,
-            fontWeight: 600,
-          }}
+          className="al-plan__riga-77"
         >
           <span>
             {n ? t("planner.criteria.others.n", { n: numero(n) }) : t("planner.criteria.others")}
@@ -281,47 +245,28 @@ export function CieloCriteri({
           <span aria-hidden="true">{altriAperti ? "\u25b4" : "\u25be"}</span>
         </button>
         {altriAperti && (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr)",
-              gap: 10,
-            }}
-          >
+          <div className="al-plan__griglia-15">
             {CAMPI_ALTRI.map((k) => {
               const [chiave, segnaposto] = ETICHETTE_ALTRI[k]
               return (
-                <label
-                  key={k}
-                  style={{ display: "flex", flexDirection: "column", gap: 5, ...NOTA, minWidth: 0 }}
-                >
+                <label key={k} className="al-plan__colonna-58" style={{ textWrap: "pretty" }}>
                   {t(chiave)}
                   <input
                     inputMode="decimal"
                     value={c.altri[k]}
                     placeholder={segnaposto ?? t("planner.criteria.all")}
                     onChange={(e) => metti({ altri: { ...c.altri, [k]: e.target.value } })}
-                    className="al-campo al-campo--numero al-campo--piccolo"
-                    style={{ width: "100%", textAlign: "left", padding: "0 12px" }}
+                    className="al-campo al-campo--numero al-campo--piccolo al-plan__blocco-38"
                   />
                 </label>
               )
             })}
-            <label
-              style={{
-                gridColumn: "1 / -1",
-                display: "flex",
-                flexDirection: "column",
-                gap: 5,
-                ...NOTA,
-              }}
-            >
+            <label className="al-plan__colonna-59" style={{ textWrap: "pretty" }}>
               {t("planner.criteria.constellation")}
               <select
-                className="al-tendina"
+                className="al-tendina al-plan__blocco-39"
                 value={c.cost}
                 onChange={(e) => metti({ cost: e.target.value })}
-                style={{ width: "100%" }}
               >
                 <option value="">{t("planner.criteria.constellation.all")}</option>
                 {inOrdineDiNome(Object.keys(COSTELLAZIONI)).map((k) => (
@@ -334,8 +279,8 @@ export function CieloCriteri({
           </div>
         )}
       </div>
-      <div style={COLONNA}>
-        <span style={NOTA}>{t("planner.criteria.order")}</span>
+      <div className="al-plan__colonna-55">
+        <span className="al-plan__testo-96">{t("planner.criteria.order")}</span>
         <PillolaScelta
           forma="pillole"
           {...piccola}
@@ -347,25 +292,15 @@ export function CieloCriteri({
           }))}
         />
       </div>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 12,
-          flexWrap: "wrap",
-          paddingTop: 10,
-          borderTop: "1px solid var(--linea)",
-        }}
-      >
-        <b style={{ fontSize: 13, fontWeight: 600 }}>
+      <div className="al-plan__riga-78">
+        <b className="al-plan__testo-100">
           {totale === null
             ? ""
             : totale === 1
               ? t("planner.criteria.count.one")
               : t("planner.criteria.count", { n: numero(totale) })}
         </b>
-        <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <span className="al-plan__riga-79">
           {cambiati && (
             <button
               type="button"

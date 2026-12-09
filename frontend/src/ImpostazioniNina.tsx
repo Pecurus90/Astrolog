@@ -60,9 +60,9 @@ function CartaSequenze() {
       <div className="al-imp-riga">
         <span className="al-imp-etichetta">{t("settings.nina.dither")}</span>
         <span className="al-imp-valore">
-          <span style={{ fontSize: 14 }}>{t("settings.nina.dither.every")}</span>
+          <span className="al-imp__nina-testo-5">{t("settings.nina.dither.every")}</span>
           <input
-            className="al-campo"
+            className="al-campo al-imp__nina-blocco-2"
             inputMode="numeric"
             aria-label={t("settings.nina.dither.aria")}
             aria-invalid={fuori ? "true" : "false"}
@@ -73,15 +73,8 @@ function CartaSequenze() {
             onKeyDown={(e) => {
               if (e.key === "Enter") e.currentTarget.blur()
             }}
-            style={{
-              width: 64,
-              minHeight: 40,
-              boxSizing: "border-box",
-              padding: "0 10px",
-              textAlign: "right",
-            }}
           />
-          <span style={{ fontSize: 14 }}>{t("settings.nina.dither.frames")}</span>
+          <span className="al-imp__nina-testo-5">{t("settings.nina.dither.frames")}</span>
         </span>
       </div>
       <p className="al-imp-nota" aria-live="polite">
@@ -199,14 +192,11 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
       <div
         role="table"
         aria-label={t("settings.nina.cameras.table")}
+        className="al-imp__nina-griglia-1"
         style={{
-          display: "grid",
           gridTemplateColumns: tel
             ? "minmax(0,1fr) auto auto auto"
             : "minmax(0,1.3fr) minmax(0,1fr) auto auto auto",
-          gap: "0 10px",
-          alignItems: "center",
-          fontSize: 14,
         }}
       >
         {!tel && (

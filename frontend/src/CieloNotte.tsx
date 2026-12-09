@@ -25,9 +25,6 @@ const Y = (a: number) => ((90 - Math.max(-5, Math.min(90, a))) / 95) * H
 const TACCHE = [90, 60, 30, 0]
 const BANDE = ["broad", "oiii", "narrow"] as const
 
-const NOTA: CSSProperties = { fontSize: 13, color: "var(--tenue)", textWrap: "pretty" }
-const LEGENDA: CSSProperties = { display: "flex", alignItems: "center", gap: 6 }
-
 /** "Luna, per il filtro": lit part and distance, then each band with or without the Moon. */
 export function lunaPerFiltro(oggetto: PlannerObject, notte: Notte | undefined): string {
   const luna = notte?.moon
@@ -66,7 +63,7 @@ export function OreSottoLaCurva({
   return (
     <div style={{ position: "relative", ...stile }}>
       {oreDellAsse(traccia, 2).map((o) => (
-        <span key={o.x} style={{ position: "absolute", left: o.x, transform: "translateX(-50%)" }}>
+        <span key={o.x} className="al-plan__strato-80" style={{ left: o.x }}>
           {o.l}
         </span>
       ))}
@@ -163,28 +160,10 @@ export function CieloNotte({
           ritardo={0}
           etichetta={t("planner.night.title", { id: r.name })}
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-              gap: "12px 16px",
-              flexWrap: "wrap",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 4,
-                minWidth: 0,
-                flex: "1 1 240px",
-              }}
-            >
-              <span style={{ fontSize: 22, fontWeight: 500 }}>
-                {t("planner.night.title", { id: r.name })}
-              </span>
-              <span style={NOTA}>
+          <div className="al-plan__riga-85">
+            <div className="al-plan__colonna-66">
+              <span className="al-plan__testo-117">{t("planner.night.title", { id: r.name })}</span>
+              <span className="al-plan__testo-118">
                 {t("planner.night.sub", {
                   sito,
                   da: oraDelSito(traccia[0]?.at ?? ""),
@@ -193,63 +172,42 @@ export function CieloNotte({
               </span>
               <Link
                 to="/meteo"
-                className="al-bottone al-bottone--testo al-bottone--piccolo"
-                style={{ alignSelf: "flex-start", marginLeft: -14 }}
+                className="al-bottone al-bottone--testo al-bottone--piccolo al-plan__testo-119"
               >
                 {t("planner.night.weather")}
               </Link>
             </div>
-            <span
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-end",
-                gap: 2,
-                marginLeft: "auto",
-                textAlign: "right",
-              }}
-            >
-              <b
-                style={{
-                  fontSize: 44,
-                  fontWeight: 300,
-                  lineHeight: 1,
-                  letterSpacing: "-.02em",
-                  whiteSpace: "nowrap",
-                }}
-              >
+            <span className="al-plan__colonna-67">
+              <b className="al-plan__testo-120">
                 {r.visible_min !== null && r.visible_min > 0
                   ? oreEMinuti(r.visible_min * 60)
                   : "\u2014"}
               </b>
-              <span style={{ fontSize: 12, color: "var(--tenue)" }}>
+              <span className="al-plan__testo-121">
                 {t("planner.night.hours", { alt: gradi(alt) })}
               </span>
             </span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "30px minmax(0,1fr)", gap: "0 8px" }}>
-            <div style={{ position: "relative", height: h, fontSize: 11, color: "var(--tenue)" }}>
+          <div className="al-plan__griglia-17">
+            <div className="al-plan__blocco-42" style={{ height: h }}>
               {TACCHE.map((a) => (
                 <span
                   key={a}
-                  style={{
-                    position: "absolute",
-                    right: 0,
-                    top: `${((Y(a) / H) * 100).toFixed(1)}%`,
-                    transform: "translateY(-50%)",
-                  }}
+                  className="al-plan__strato-79"
+                  style={{ top: `${((Y(a) / H) * 100).toFixed(1)}%` }}
                 >
                   {gradi(a)}
                 </span>
               ))}
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
+            <div className="al-plan__colonna-68">
               <svg
                 viewBox={`0 0 ${W} ${H}`}
                 preserveAspectRatio="none"
                 role="img"
                 aria-label={t("planner.night.aria", { id: r.name })}
-                style={{ width: "100%", height: h, display: "block", overflow: "visible" }}
+                className="al-plan__grafico-6"
+                style={{ height: h }}
               >
                 <rect x={bx} y={0} width={Math.max(0, bw)} height={H} fill="var(--carta-2)" />
                 {orizzonte && <path d={orizzonte} fill="var(--traccia)" />}
@@ -307,77 +265,37 @@ export function CieloNotte({
               <OreSottoLaCurva traccia={traccia} />
             </div>
           </div>
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "6px 16px",
-              fontSize: 12,
-              color: "var(--tenue)",
-            }}
-          >
-            <span style={LEGENDA}>
-              <i
-                aria-hidden="true"
-                style={{ width: 18, height: 3.5, borderRadius: 2, background: "var(--accento)" }}
-              />
+          <div className="al-plan__riga-86">
+            <span className="al-plan__riga-87">
+              <i aria-hidden="true" className="al-plan__testo-122" />
               {t("planner.night.legend.useful", { alt: gradi(alt), sito })}
             </span>
-            <span style={LEGENDA}>
-              <i
-                aria-hidden="true"
-                style={{ width: 18, height: 1.5, background: "var(--tenue)" }}
-              />
+            <span className="al-plan__riga-87">
+              <i aria-hidden="true" className="al-plan__testo-123" />
               {t("planner.night.legend.rest")}
             </span>
             {conOrizzonte && (
-              <span style={LEGENDA}>
-                <i
-                  aria-hidden="true"
-                  style={{ width: 14, height: 10, borderRadius: 3, background: "var(--traccia)" }}
-                />
+              <span className="al-plan__riga-87">
+                <i aria-hidden="true" className="al-plan__testo-125" />
                 {t("planner.night.legend.horizon")}
               </span>
             )}
             {transito && (
-              <span style={LEGENDA}>
-                <i
-                  aria-hidden="true"
-                  style={{ height: 12, borderLeft: "1.5px dotted var(--accento)" }}
-                />
+              <span className="al-plan__riga-87">
+                <i aria-hidden="true" className="al-plan__testo-126" />
                 {t("planner.night.legend.meridian", { ora: oraDelSito(transito.at) })}
               </span>
             )}
-            <span style={LEGENDA}>
-              <i
-                aria-hidden="true"
-                style={{
-                  width: 14,
-                  height: 10,
-                  borderRadius: 3,
-                  background: "var(--carta-2)",
-                  boxShadow: "inset 0 0 0 1px var(--linea)",
-                }}
-              />
+            <span className="al-plan__riga-87">
+              <i aria-hidden="true" className="al-plan__testo-127" />
               {t("planner.night.legend.dark")}
             </span>
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))",
-              gap: "10px 18px",
-              paddingTop: 12,
-              borderTop: "1px solid var(--linea)",
-            }}
-          >
+          <div className="al-plan__griglia-18">
             {righe.map((x) => (
-              <span
-                key={x.l}
-                style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}
-              >
-                <span style={{ fontSize: 12, color: "var(--tenue)" }}>{x.l}</span>
-                <b style={{ fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{x.v}</b>
+              <span key={x.l} className="al-plan__colonna-69">
+                <span className="al-plan__testo-121">{x.l}</span>
+                <b className="al-plan__testo-128">{x.v}</b>
               </span>
             ))}
           </div>
@@ -392,9 +310,9 @@ export function CieloNotte({
           ritardo={60}
           etichetta={t("planner.year.title")}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            <span style={{ fontSize: 22, fontWeight: 500 }}>{t("planner.year.title")}</span>
-            <span style={NOTA}>
+          <div className="al-plan__colonna-70">
+            <span className="al-plan__testo-117">{t("planner.year.title")}</span>
+            <span className="al-plan__testo-118">
               {t("planner.year.sub", {
                 alt: gradi(alt),
                 ore: numero(oreMese),
@@ -402,53 +320,25 @@ export function CieloNotte({
               })}
             </span>
           </div>
-          <b style={{ fontSize: 20, fontWeight: 500, textWrap: "pretty" }}>
-            {periodo(oggetto, oreMese)}
-          </b>
+          <b className="al-plan__testo-129">{periodo(oggetto, oreMese)}</b>
           <div
             role="img"
             aria-label={t("planner.year.aria", {
               mesi: mesi.map((m, i) => `${brevi[i]} ${oreEMinuti(m.visible_s)}`).join(", "),
             })}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(12,minmax(0,1fr))",
-              gap: 4,
-              alignItems: "end",
-              height: 150,
-            }}
+            className="al-plan__griglia-19"
           >
             {mesi.map((m, i) => (
-              <div
-                key={m.month}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "flex-end",
-                  gap: 4,
-                  height: "100%",
-                  minWidth: 0,
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: 10,
-                    color: "var(--tenue)",
-                    fontVariantNumeric: "tabular-nums",
-                    whiteSpace: "nowrap",
-                  }}
-                >
+              <div key={m.month} className="al-plan__colonna-71">
+                <span className="al-plan__testo-130">
                   {/* [T] Planner v84 1037: whole hours over each month's bar */}
                   {m.visible_s > 0
                     ? t("planner.year.bar", { ore: numero(Math.round(m.visible_s / 3600)) })
                     : "\u2014"}
                 </span>
                 <span
+                  className="al-plan__testo-131"
                   style={{
-                    width: "100%",
-                    maxWidth: 24,
-                    borderRadius: "6px 6px 3px 3px",
                     height: altezzaDelMese(m.visible_s, 3),
                     background: m.good ? "var(--accento)" : "var(--traccia)",
                     boxShadow: meseDiStanotte === i + 1 ? "0 0 0 2px var(--testo)" : "none",
@@ -457,22 +347,12 @@ export function CieloNotte({
               </div>
             ))}
           </div>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(12,minmax(0,1fr))",
-              gap: 4,
-              fontSize: 11,
-              textAlign: "center",
-            }}
-          >
+          <div className="al-plan__griglia-20">
             {mesi.map((m, i) => (
               <span
                 key={m.month}
+                className="al-plan__colonna-72"
                 style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 2,
                   color: meseDiStanotte === i + 1 ? "var(--testo)" : "var(--tenue)",
                   fontWeight: meseDiStanotte === i + 1 ? 600 : 400,
                 }}
@@ -483,7 +363,7 @@ export function CieloNotte({
             ))}
           </div>
           {meseDiStanotte !== null && (
-            <span style={{ fontSize: 12, color: "var(--tenue)", textWrap: "pretty" }}>
+            <span className="al-plan__testo-132">
               {t("planner.year.now", { mese: nomeDelMese(meseDiStanotte) })}
             </span>
           )}

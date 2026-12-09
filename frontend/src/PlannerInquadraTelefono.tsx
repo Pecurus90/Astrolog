@@ -134,18 +134,7 @@ export function PlannerInquadraTelefono({
       aria-modal="true"
       aria-label={t("planner.frame.aria", { id: r.name })}
       onKeyDown={trattieni}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 25,
-        overflow: "hidden",
-        background: "var(--cielo)",
-        color: "var(--cielo-testo)",
-        fontFamily: "var(--carattere)",
-        userSelect: "none",
-        WebkitUserSelect: "none",
-        isolation: "isolate",
-      }}
+      className="al-plan__strato-58"
     >
       <div
         ref={q.tela}
@@ -179,10 +168,9 @@ export function PlannerInquadraTelefono({
       >
         <button
           type="button"
-          className="al-bottone al-bottone--vetro al-bottone--icona"
+          className="al-bottone al-bottone--vetro al-bottone--icona al-plan__griglia-11"
           onClick={onTorna}
           aria-label={t("planner.frame.back.aria")}
-          style={{ flex: "none", display: "grid", placeItems: "center" }}
         >
           <svg
             width="20"
@@ -371,12 +359,12 @@ function NotaDelloSchema({ q }: { q: Inquadra }) {
         fontSize: 12,
       }}
     >
-      <b style={{ fontWeight: 600 }}>{t("planner.frame.schema")}</b>
-      <span style={{ color: "var(--cielo-testo-2)" }}>
+      <b className="al-plan__testo-4">{t("planner.frame.schema")}</b>
+      <span className="al-plan__testo-27">
         {t("planner.frame.schema.compass", { griglia: passoDellaGriglia(q.d) })}
       </span>
       <PillolaDelCampo fit={s0.fit} breve />
-      <span style={{ flexBasis: "100%", color: "var(--cielo-testo-2)", textWrap: "pretty" }}>
+      <span className="al-plan__testo-83">
         {q.oggettoL}
         {" \u{00b7} "}
         {t("planner.frame.schema.state")}
@@ -430,100 +418,44 @@ function BarraDiAccesso({
         }
       }}
       inert={!visibile}
+      className="al-plan__strato-68"
       style={{
-        touchAction: "none",
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
         height: `calc(96px + ${SICURO_BASSO})`,
-        boxSizing: "border-box",
         // [T] tavola v84 381: 88 px on the left, room for the pages' bubble
         padding: `18px 12px ${SICURO_BASSO} 88px`,
-        borderRadius: "28px 28px 0 0",
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        background: "var(--carta)",
-        color: "var(--testo)",
-        boxShadow: "var(--ombra-bordo)",
-        zIndex: 5,
         opacity: visibile ? 1 : 0,
         pointerEvents: visibile ? "auto" : "none",
         transform: `translateX(${spostata ? 30 : 0}px)`,
-        transition: "opacity .3s, transform .45s var(--curva-entrata)",
       }}
     >
-      <span
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: "50%",
-          top: 8,
-          width: 40,
-          height: 5,
-          marginLeft: -20,
-          borderRadius: 3,
-          background: "var(--linea)",
-          pointerEvents: "none",
-        }}
-      />
+      <span aria-hidden="true" className="al-plan__strato-69" />
       <button
         type="button"
-        className="al-tocco"
+        className="al-tocco al-plan__colonna-44"
         onClick={() => {
           if (Date.now() - tirato.current >= DOPO_TIRA_MS) onApri("meta")
         }}
         aria-label={t("planner.sheet.open.aria")}
-        style={{
-          flex: 1,
-          minWidth: 0,
-          height: 56,
-          borderRadius: 28,
-          paddingLeft: 14,
-          color: "inherit",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "flex-start",
-          textAlign: "left",
-        }}
       >
-        <b style={{ ...UNA_RIGA, fontSize: 17, fontWeight: 500, lineHeight: 1.1 }}>
-          {accessoDi(oggetto, q.stagione, sito)}
-        </b>
-        <span style={{ ...UNA_RIGA, fontSize: 11, color: "var(--tenue)" }}>{q.riassuntoBreve}</span>
+        <b className="al-plan__testo-84">{accessoDi(oggetto, q.stagione, sito)}</b>
+        <span className="al-plan__testo-85">{q.riassuntoBreve}</span>
       </button>
       <button
         type="button"
-        className="al-bottone al-bottone--icona"
+        className="al-bottone al-bottone--icona al-plan__tondo-20"
         onClick={salva.clic}
         aria-label={b.aria}
         aria-disabled={spento || undefined}
         style={{
-          flex: "none",
-          width: 56,
-          height: 56,
-          borderRadius: "50%",
-          display: "grid",
-          placeItems: "center",
           // [T] tavola v84 979: off in carta-2 on the sheet's edge, else the sky's accent
           background: spento ? "var(--carta-2)" : "var(--cielo-accento)",
           color: spento ? "var(--tenue)" : "var(--cielo-accento-testo)",
-          transition: "background .3s",
         }}
       >
         <IconaSalva salvato={salva.salvato} lato={20} />
       </button>
     </div>
   )
-}
-
-const UNA_RIGA: CSSProperties = {
-  maxWidth: "100%",
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
 }
 
 /** The sheet (tavola v84 388-431): handle, head with Salva, tabs that follow the scroll. */
@@ -591,30 +523,18 @@ function Foglio({
     <div
       aria-label={t("planner.plan.aria", { id: q.r.name })}
       inert={chiuso}
+      className="al-plan__strato-71"
       style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
-        zIndex: 10,
         // [T] Planner v84 1144: 58% half, 91% full
         height: pieno ? "91%" : "58%",
         transform: `translateY(${chiuso ? "100%" : "0%"})`,
-        transition: "height .42s var(--curva-entrata), transform .42s var(--curva-entrata)",
-        background: "var(--carta)",
-        color: "var(--testo)",
-        borderRadius: "28px 28px 0 0",
-        boxShadow: "var(--ombra-foglio)",
-        display: "flex",
-        flexDirection: "column",
-        overflow: "hidden",
         userSelect: "text",
         WebkitUserSelect: "text",
       }}
     >
       <button
         type="button"
-        className="al-tocco"
+        className="al-tocco al-plan__griglia-12"
         onPointerDown={(e) => {
           presa.current = e.clientY
           // drag ends here even off the 44 px handle
@@ -634,35 +554,16 @@ function Foglio({
           if (e.detail === 0) onAltezza(pieno ? "meta" : "pieno")
         }}
         aria-label={t(pieno ? "planner.sheet.lower" : "planner.sheet.raise")}
-        style={{
-          flex: "none",
-          height: 44,
-          marginBottom: -8,
-          display: "grid",
-          placeItems: "center",
-          touchAction: "none",
-        }}
       >
-        <span
-          aria-hidden="true"
-          style={{ width: 40, height: 5, borderRadius: 3, background: "var(--linea)" }}
-        />
+        <span aria-hidden="true" className="al-plan__testo-87" />
       </button>
-      <div
-        style={{
-          flex: "none",
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          padding: "0 16px 10px",
-        }}
-      >
-        <span style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
-          <span style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-            <b style={{ fontSize: 26, fontWeight: 300, lineHeight: 1 }}>{stagioneBreve(oggetto)}</b>
+      <div className="al-plan__riga-68">
+        <span className="al-plan__colonna-46">
+          <span className="al-plan__riga-69">
+            <b className="al-plan__testo-88">{stagioneBreve(oggetto)}</b>
             <Pillola esito={pillola.esito} testo={pillola.testo} dimensione="piccola" />
           </span>
-          <span style={{ ...UNA_RIGA, fontSize: 12, color: "var(--tenue)" }}>
+          <span className="al-plan__testo-89" style={{ maxWidth: "100%" }}>
             {q.r.name}
             {" \u{00b7} "}
             {q.riassuntoBreve}
@@ -673,8 +574,7 @@ function Foglio({
           onClick={salva.clic}
           aria-disabled={b.no || salva.attesa || undefined}
           aria-label={b.aria}
-          className="al-bottone al-bottone--pieno"
-          style={{ flex: "none", gap: 8, padding: "0 16px" }}
+          className="al-bottone al-bottone--pieno al-plan__blocco-32"
         >
           <IconaSalva salvato={salva.salvato} />
           {b.breve}
@@ -700,37 +600,21 @@ function Foglio({
           stile={{ flex: "none", margin: "-6px 16px 4px", minHeight: 44 }}
         />
       )}
-      <div
-        role="tablist"
-        aria-label={t("planner.sheet.tabs")}
-        style={{
-          flex: "none",
-          display: "flex",
-          gap: 18,
-          padding: "0 16px",
-          borderBottom: "1px solid var(--linea)",
-          overflowX: "auto",
-          scrollbarWidth: "none",
-        }}
-      >
+      <div role="tablist" aria-label={t("planner.sheet.tabs")} className="al-plan__riga-71">
         {LINGUETTE.map(([k, l]) => {
           const on = sez === k
           return (
             <button
               key={k}
               type="button"
-              className="al-tocco"
+              className="al-tocco al-plan__blocco-33"
               role="tab"
               aria-selected={on}
               onClick={() => vai(k)}
               style={{
-                flex: "none",
-                minHeight: 44,
                 minWidth: 44,
                 borderBottom: `2px solid ${on ? "var(--accento)" : "transparent"}`,
-                marginBottom: -1,
                 color: on ? "var(--testo)" : "var(--tenue)",
-                fontSize: 14,
                 fontWeight: on ? 600 : 500,
               }}
             >
@@ -742,14 +626,8 @@ function Foglio({
       <div
         ref={scorre}
         onScroll={(e) => spia(e.currentTarget)}
-        style={{
-          position: "relative",
-          flex: 1,
-          minHeight: 0,
-          overflowY: "auto",
-          padding: `0 16px calc(28px + ${SICURO_BASSO})`,
-          scrollbarWidth: "none",
-        }}
+        className="al-plan__blocco-34"
+        style={{ padding: `0 16px calc(28px + ${SICURO_BASSO})` }}
       >
         <CartaDelProgetto nome={q.nomeScritto} onNome={q.setNome} due={q.due} foglio />
         {sezione(

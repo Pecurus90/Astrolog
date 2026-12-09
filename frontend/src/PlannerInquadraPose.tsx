@@ -50,7 +50,6 @@ function nomeDi(r: { filter_name: string | null; passband: string }, prova: bool
 }
 
 const LINEA: CSSProperties = { borderTop: "1px solid var(--linea)" }
-const TENUE: CSSProperties = { fontSize: 12, color: "var(--tenue)" }
 const PICCOLO = " al-bottone--piccolo"
 
 /** The line under a row's name (tavola v84 929-930): hours done, what is left, the frames. */
@@ -181,17 +180,10 @@ export function CartaDellePose({
             }
       }
     >
-      <span
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 8,
-          flexWrap: "wrap",
-          paddingBottom: 6,
-        }}
-      >
-        <b style={{ fontSize: foglio ? 16 : 15, fontWeight: 600 }}>{t("planner.crea.title")}</b>
+      <span className="al-plan__riga-43">
+        <b className="al-plan__testo-4" style={{ fontSize: foglio ? 16 : 15 }}>
+          {t("planner.crea.title")}
+        </b>
         <Scelta voci={schemi} aria={t("planner.crea.schemes.aria")} />
       </span>
       {p.filters.map((r, i) => {
@@ -242,7 +234,7 @@ export function CartaDellePose({
               minHeight: foglio ? 56 : 46,
             }}
           >
-            <span style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
+            <span className="al-plan__riga-44">
               <i
                 aria-hidden="true"
                 style={{
@@ -254,7 +246,7 @@ export function CartaDellePose({
                   ...pallinoDi(r.passband),
                 }}
               />
-              <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+              <span className="al-plan__colonna-30">
                 <b
                   style={{
                     fontSize: foglio ? 15 : 14,
@@ -266,9 +258,7 @@ export function CartaDellePose({
                 >
                   {nome}
                 </b>
-                <span style={{ ...TENUE, fontSize: 11, textWrap: "pretty", lineHeight: 1.3 }}>
-                  {sottoDi(r, pannelli)}
-                </span>
+                <span className="al-plan__testo-61">{sottoDi(r, pannelli)}</span>
               </span>
             </span>
             <Posa
@@ -277,7 +267,7 @@ export function CartaDellePose({
               onPosa={(s) => cambia(i, { ...riga, exposure_s: s })}
               foglio={foglio}
             />
-            <span style={{ display: "flex", alignItems: "center" }}>
+            <span className="al-plan__riga-46">
               <button
                 type="button"
                 className={
@@ -313,24 +303,10 @@ export function CartaDellePose({
             </span>
             <RigaNina r={r} riga={riga} nome={nome} foglio={foglio} onRiga={(x) => cambia(i, x)} />
             {conFatte && r.done_pct !== null && (
-              <span
-                aria-hidden="true"
-                style={{
-                  gridColumn: "1 / -1",
-                  height: 4,
-                  margin: "-4px 0 8px 20px",
-                  borderRadius: 999,
-                  background: "var(--linea)",
-                  overflow: "hidden",
-                }}
-              >
+              <span aria-hidden="true" className="al-plan__testo-63">
                 <i
-                  style={{
-                    display: "block",
-                    height: "100%",
-                    width: `${r.done_pct}%`,
-                    background: pallinoDi(r.passband).background,
-                  }}
+                  className="al-plan__testo-64"
+                  style={{ width: `${r.done_pct}%`, background: pallinoDi(r.passband).background }}
                 />
               </span>
             )}
@@ -343,8 +319,8 @@ export function CartaDellePose({
         foglio={foglio}
         onStelle={onStelle}
       />
-      <span style={{ ...TENUE, textWrap: "pretty", padding: "2px 0 8px" }}>{partenza}</span>
-      <div style={{ ...LINEA, display: "flex", flexDirection: "column", gap: 8, padding: "8px 0" }}>
+      <span className="al-plan__testo-65">{partenza}</span>
+      <div className="al-plan__colonna-33">
         <button
           type="button"
           onClick={() => setAggiungi(!aggiungi)}
@@ -355,18 +331,17 @@ export function CartaDellePose({
           {aggiungi ? t("planner.crea.add.close") : t("planner.crea.add")}
         </button>
         {aggiungi && (
-          <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <span className="al-plan__riga-42">
             {p.addable.map((f) => (
               <button
                 key={f.name}
                 type="button"
-                className="al-bottone al-bottone--scelta al-bottone--tenue"
+                className="al-bottone al-bottone--scelta al-bottone--tenue al-plan__riga-50"
                 onClick={() => {
                   // no gain, offset, binning: Crea starts the row from Impostazioni > N.I.N.A.
                   onRighe([...righe, { filter: f.name, goal_s: AGGIUNTO_S, exposure_s: null }])
                   setAggiungi(false)
                 }}
-                style={{ display: "flex", alignItems: "center", gap: 7 }}
               >
                 <i
                   aria-hidden="true"
@@ -382,39 +357,19 @@ export function CartaDellePose({
               </button>
             ))}
             {p.addable.length === 0 && (
-              <span style={{ fontSize: 13, color: "var(--tenue)" }}>
-                {t("planner.crea.add.none")}
-              </span>
+              <span className="al-plan__testo-1">{t("planner.crea.add.none")}</span>
             )}
           </span>
         )}
       </div>
-      <span
-        style={{
-          ...LINEA,
-          display: "flex",
-          alignItems: "baseline",
-          gap: 8,
-          flexWrap: "wrap",
-          padding: "8px 0",
-        }}
-      >
-        <b style={{ fontSize: 28, fontWeight: 300, lineHeight: 1 }}>{totaleV}</b>
-        <span style={TENUE}>{totaleSub}</span>
+      <span className="al-plan__riga-51">
+        <b className="al-plan__testo-66">{totaleV}</b>
+        <span className="al-plan__testo-7">{totaleSub}</span>
       </span>
-      <span
-        style={{
-          ...LINEA,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
-          paddingTop: 8,
-        }}
-      >
-        <span style={{ display: "flex", flexDirection: "column" }}>
-          <span style={{ fontSize: 14 }}>{t("planner.crea.priority")}</span>
-          <span style={{ ...TENUE, fontSize: 11 }}>{t("planner.crea.priority.sub")}</span>
+      <span className="al-plan__riga-52">
+        <span className="al-plan__colonna-22">
+          <span className="al-plan__testo-52">{t("planner.crea.priority")}</span>
+          <span className="al-plan__testo-53">{t("planner.crea.priority.sub")}</span>
         </span>
         <Scelta
           aria={t("planner.crea.priority")}

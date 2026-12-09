@@ -3,6 +3,9 @@
  * ricerca, la scheda di un oggetto con la sua notte e il suo anno, a Cima Ekar. Lo usano la prova
  * della pagina (`planner-pagina.test.tsx`) e quella della scheda (`planner-scheda.test.tsx`).
  */
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+
 import type { ListRow, PlannerList } from "../src/api/planner"
 import { SALUTE, SPINA, STANOTTE, type Voce, disegna, impostazioni, rispondi } from "./banco"
 import { oggetto } from "./banco-planner"
@@ -164,7 +167,21 @@ export async function apriPlanner(
 ) {
   rispondi(rotte(porte))
   window.history.pushState({}, "", indirizzo)
+  conFoglioDelPlanner()
   await disegna()
+}
+
+// jsdom loads no sheet: names and roles read `display`, which v94 moved into al-plan__ classes
+const FOGLIO = readFileSync(resolve(process.cwd(), "src/stili/consegna/astrolog.css"), "utf-8")
+const PLANNER_V94 = FOGLIO.slice(FOGLIO.indexOf("/* v94 (coda 9/12)"))
+
+/** The sheet's v94 Planner block in the document, once, as the browser has it. */
+export function conFoglioDelPlanner(): void {
+  if (document.getElementById("foglio-planner-v94")) return
+  const s = document.createElement("style")
+  s.id = "foglio-planner-v94"
+  s.textContent = PLANNER_V94
+  document.head.append(s)
 }
 
 /** The query of every list the page asked, in order: `which`, `limit` and the Criteri. */

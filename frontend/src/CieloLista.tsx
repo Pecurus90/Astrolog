@@ -78,37 +78,19 @@ export function CieloLista({
       ? t(totale === 1 ? "planner.list.unit.best.one" : "planner.list.unit.best")
       : t(quale === "projects" ? "planner.list.unit.projects" : "planner.list.unit.shots")
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: 16,
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-          <span style={{ fontSize: 22, fontWeight: 500 }}>{t(TITOLI[quale])}</span>
-          <span style={{ fontSize: 13, color: "var(--tenue)", textWrap: "pretty" }}>{sotto}</span>
+    <div className="al-plan__colonna-60">
+      <div className="al-plan__riga-80">
+        <div className="al-plan__colonna-61">
+          <span className="al-plan__testo-101">{t(TITOLI[quale])}</span>
+          <span className="al-plan__testo-102">{sotto}</span>
         </div>
-        <span
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-end",
-            gap: 2,
-            flex: "none",
-            textAlign: "right",
-          }}
-        >
-          <b style={{ fontSize: 44, fontWeight: 300, lineHeight: 1, letterSpacing: "-.02em" }}>
-            {numero(totale)}
-          </b>
-          <span style={{ fontSize: 12, color: "var(--tenue)" }}>{unita}</span>
+        <span className="al-plan__colonna-62">
+          <b className="al-plan__testo-103">{numero(totale)}</b>
+          <span className="al-plan__testo-104">{unita}</span>
         </span>
       </div>
       {criteri}
-      <div style={{ display: "flex", flexDirection: "column" }}>
+      <div className="al-plan__colonna-63">
         {righe.map((r, i) => {
           const d = riga(quale, r)
           const corrente = scelto === r.key
@@ -119,97 +101,26 @@ export function CieloLista({
               type="button"
               onClick={() => onScegli(r.key)}
               aria-current={corrente ? "true" : undefined}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "26px minmax(0,1fr) auto",
-                gap: 12,
-                alignItems: "center",
-                minHeight: 52,
-                padding: "6px 10px",
-                margin: "0 -10px",
-                border: 0,
-                borderRadius: 14,
-                background: corrente ? "var(--carta-2)" : "transparent",
-                color: "inherit",
-                textAlign: "left",
-                cursor: "pointer",
-              }}
+              className="al-plan__griglia-16"
+              style={{ background: corrente ? "var(--carta-2)" : "transparent" }}
             >
-              <b
-                aria-hidden="true"
-                style={{
-                  display: "grid",
-                  placeItems: "center",
-                  width: 24,
-                  height: 24,
-                  borderRadius: 999,
-                  background: "var(--scelta)",
-                  color: "var(--scelta-testo)",
-                  fontSize: 12,
-                  fontWeight: 700,
-                }}
-              >
+              <b aria-hidden="true" className="al-plan__tondo-24">
                 {numero(i + 1)}
               </b>
-              <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "baseline",
-                    gap: 8,
-                    minWidth: 0,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                  }}
-                >
-                  <b style={{ fontWeight: 600 }}>{r.name}</b>
-                  {r.common_name && (
-                    <span
-                      style={{
-                        color: "var(--tenue)",
-                        fontSize: 13,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}
-                    >
-                      {r.common_name}
-                    </span>
-                  )}
+              <span className="al-plan__colonna-64">
+                <span className="al-plan__riga-82">
+                  <b className="al-plan__testo-107">{r.name}</b>
+                  {r.common_name && <span className="al-plan__testo-108">{r.common_name}</span>}
                 </span>
                 {p && (
-                  <span
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      fontSize: 12,
-                      color: "var(--tenue)",
-                      minWidth: 0,
-                    }}
-                  >
-                    <span
-                      style={{
-                        flex: "none",
-                        width: 72,
-                        height: 6,
-                        borderRadius: 999,
-                        background: "var(--traccia)",
-                        overflow: "hidden",
-                      }}
-                    >
+                  <span className="al-plan__riga-83">
+                    <span className="al-plan__tondo-25">
                       <i
-                        style={{
-                          display: "block",
-                          height: "100%",
-                          borderRadius: 999,
-                          background: "var(--accento)",
-                          width: `min(100%, ${p.done_pct ?? 0}%)`,
-                        }}
+                        className="al-plan__testo-109"
+                        style={{ width: `min(100%, ${p.done_pct ?? 0}%)` }}
                       />
                     </span>
-                    <span
-                      style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
-                    >
+                    <span className="al-plan__testo-110">
                       {p.goal_s === null
                         ? t("planner.list.project.noGoal", {
                             fatte: oreEMinuti(p.done_s),
@@ -223,59 +134,24 @@ export function CieloLista({
                     </span>
                   </span>
                 )}
-                {d.info && (
-                  <span
-                    style={{
-                      fontSize: 12,
-                      color: "var(--tenue)",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
-                    {d.info}
-                  </span>
-                )}
+                {d.info && <span className="al-plan__testo-111">{d.info}</span>}
               </span>
-              <span
-                style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 1 }}
-              >
-                <b
-                  style={{
-                    fontWeight: 500,
-                    fontVariantNumeric: "tabular-nums",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {d.v}
-                </b>
-                <span style={{ fontSize: 11, color: "var(--tenue)", whiteSpace: "nowrap" }}>
-                  {d.vSub}
-                </span>
+              <span className="al-plan__colonna-65">
+                <b className="al-plan__testo-112">{d.v}</b>
+                <span className="al-plan__testo-113">{d.vSub}</span>
               </span>
             </button>
           )
         })}
       </div>
       {lista && righe.length === 0 && quale === "best" && (
-        <span
-          style={{
-            padding: "14px 16px",
-            borderRadius: 16,
-            background: "var(--carta-2)",
-            fontSize: 13,
-            textWrap: "pretty",
-          }}
-        >
-          {t("planner.list.empty")}
-        </span>
+        <span className="al-plan__testo-115">{t("planner.list.empty")}</span>
       )}
       {totale > RIGHE_DELLA_LISTA && (
         <button
           type="button"
-          className="al-bottone al-bottone--tenue al-bottone--piccolo"
+          className="al-bottone al-bottone--tenue al-bottone--piccolo al-plan__blocco-41"
           onClick={onTutti}
-          style={{ alignSelf: "flex-start" }}
         >
           {tutti
             ? t("planner.list.first", { n: numero(RIGHE_DELLA_LISTA) })

@@ -1,4 +1,4 @@
-import { type CSSProperties, type KeyboardEvent, useEffect, useState } from "react"
+import { type KeyboardEvent, useEffect, useState } from "react"
 
 import { useAggiungi, useCercaNome, useCercaOnline } from "./api/planner"
 import type { QualeLista } from "./CieloLista"
@@ -11,14 +11,6 @@ const RISULTATI = { desktop: 7, telefono: 6 }
 // [T] typing pause before Sesame is asked: one question per word, not per letter
 const PAUSA_ONLINE_MS = 600
 const FONTI: Record<string, string> = { simbad: "SIMBAD", ned: "NED", vizier: "VizieR" }
-
-const CARTA: CSSProperties = {
-  background: "var(--carta)",
-  color: "var(--testo)",
-  borderRadius: 20,
-  boxShadow: "0 24px 60px rgba(0,0,0,.5)",
-  animation: "alFadeUp .18s ease-out both",
-}
 
 function useDopo<T>(valore: T, ms: number): T {
   const [fermo, setFermo] = useState(valore)
@@ -184,16 +176,11 @@ export function PlannerCerca({
         {onCriteri && (
           <button
             type="button"
-            className="al-bottone al-bottone--scelta"
+            className="al-bottone al-bottone--scelta al-plan__riga-6"
             onClick={onCriteri}
             aria-expanded={criteriOn}
             title={t("planner.criteria.button.title")}
             style={{
-              flex: "none",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              fontWeight: 600,
               background:
                 criteriOn || criteriCambiati ? "var(--cielo-accento)" : "rgba(255,255,255,.1)",
               color:
@@ -222,15 +209,8 @@ export function PlannerCerca({
         <div
           role="listbox"
           aria-label={t("planner.search.results")}
-          style={{
-            ...CARTA,
-            padding: 6,
-            display: "flex",
-            flexDirection: "column",
-            gap: 2,
-            maxHeight: telefono ? "56vh" : undefined,
-            overflow: "auto",
-          }}
+          className="al-plan__colonna-2"
+          style={{ maxHeight: telefono ? "56vh" : undefined, overflow: "auto" }}
         >
           {voci.map((r, i) => (
             <button
@@ -251,44 +231,30 @@ export function PlannerCerca({
                 background: i === qui ? "var(--carta-2)" : "transparent",
               }}
             >
-              <span
-                style={{
-                  minWidth: 0,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                <b style={{ fontWeight: 600 }}>{r.name}</b>
-                {r.common_name && <span style={{ color: "var(--tenue)" }}> {r.common_name}</span>}
+              <span className="al-plan__testo-3">
+                <b className="al-plan__testo-4">{r.name}</b>
+                {r.common_name && <span className="al-plan__testo-5"> {r.common_name}</span>}
               </span>
-              <span style={{ fontSize: 12, color: "var(--tenue)" }}>{tipoECostellazione(r)}</span>
+              <span className="al-plan__testo-7">{tipoECostellazione(r)}</span>
             </button>
           ))}
         </div>
       )}
       {mostraRisultati && senza && fermo === q && (
         <div
+          className="al-plan__colonna-3"
           style={{
-            ...CARTA,
-            display: "flex",
-            flexDirection: "column",
-            gap: 6,
-            padding: "12px 14px",
-            borderRadius: 16,
+            boxShadow: "0 24px 60px rgba(0,0,0,.5)",
+            animation: "alFadeUp .18s ease-out both",
           }}
         >
           {online.isPending ? (
-            <span style={{ fontSize: 13, color: "var(--tenue)", textWrap: "pretty" }}>
-              {t("planner.search.none")}
-            </span>
+            <span className="al-plan__testo-12">{t("planner.search.none")}</span>
           ) : risposta?.status === "found" && risposta.answer ? (
             <>
-              <span style={{ fontSize: 12, color: "var(--tenue)", textWrap: "pretty" }}>
-                {t("planner.search.online")}
-              </span>
-              <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                <b style={{ fontWeight: 600 }}>{risposta.answer.name ?? q.trim()}</b>
+              <span className="al-plan__testo-10">{t("planner.search.online")}</span>
+              <span className="al-plan__riga-7">
+                <b className="al-plan__testo-4">{risposta.answer.name ?? q.trim()}</b>
                 {risposta.answer.source && (
                   <span className="al-pillola al-pillola--neutra al-pillola--piccola">
                     {t("planner.search.online.source", {
@@ -297,7 +263,7 @@ export function PlannerCerca({
                   </span>
                 )}
               </span>
-              <span style={{ fontSize: 12, color: "var(--tenue)" }}>
+              <span className="al-plan__testo-7">
                 {[
                   tipoDi(risposta.answer) ? t(tipoDi(risposta.answer) as Chiave) : "",
                   risposta.answer.ra_deg !== null && risposta.answer.dec_deg !== null
@@ -309,19 +275,18 @@ export function PlannerCerca({
               </span>
               <button
                 type="button"
-                className="al-bottone al-bottone--pieno al-bottone--piccolo"
+                className="al-bottone al-bottone--pieno al-bottone--piccolo al-plan__blocco-4"
                 onMouseDown={(e) => {
                   e.preventDefault()
                   void vola()
                 }}
                 disabled={aggiungi.isPending}
-                style={{ alignSelf: "flex-start" }}
               >
                 {t("planner.fly")}
               </button>
             </>
           ) : (
-            <span style={{ fontSize: 12, color: "var(--tenue)", textWrap: "pretty" }}>
+            <span className="al-plan__testo-10">
               {t(
                 risposta?.status === "not_found"
                   ? "planner.search.online.none"
@@ -332,37 +297,25 @@ export function PlannerCerca({
         </div>
       )}
       {scorciatoie && (
-        <div
-          style={{
-            ...CARTA,
-            padding: "12px 14px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 8,
-          }}
-        >
-          <span style={{ fontSize: 12, color: "var(--tenue)" }}>{t("planner.search.lists")}</span>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <div className="al-plan__colonna-4">
+          <span className="al-plan__testo-7">{t("planner.search.lists")}</span>
+          <div className="al-plan__riga-8">
             {liste.map((x) => (
               <button
                 key={x.k}
                 type="button"
-                className="al-bottone al-bottone--scelta"
+                className="al-bottone al-bottone--scelta al-plan__riga-9"
                 onMouseDown={(e) => {
                   e.preventDefault()
                   onLista(x.k)
                 }}
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 6,
-                  fontWeight: 600,
                   background: x.sel ? "var(--scelta)" : "var(--carta-2)",
                   color: x.sel ? "var(--scelta-testo)" : "var(--testo)",
                 }}
               >
                 {t(`planner.list.${x.k}`)}
-                <span style={{ fontWeight: 400 }}>{x.n === null ? "" : numero(x.n)}</span>
+                <span className="al-plan__testo-11">{x.n === null ? "" : numero(x.n)}</span>
               </button>
             ))}
           </div>

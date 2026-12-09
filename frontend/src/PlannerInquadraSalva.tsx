@@ -254,11 +254,10 @@ export function AvvisoDelSalva({ s, stile }: { s: Salva; stile: CSSProperties })
         ...stile,
       }}
     >
-      <span style={{ flex: 1, fontSize: 14 }}>{a.testo}</span>
+      <span className="al-plan__testo-72">{a.testo}</span>
       <button
         type="button"
-        className="al-bottone al-bottone--testo al-bottone--piccolo"
-        style={{ fontWeight: 600 }}
+        className="al-bottone al-bottone--testo al-bottone--piccolo al-plan__testo-4"
         onClick={a.on}
       >
         {a.az}
@@ -288,26 +287,10 @@ export function BarraInCorso({
         ...stile,
       }}
     >
-      <span
-        aria-hidden="true"
-        style={{
-          flex: 1,
-          height: 6,
-          borderRadius: 999,
-          background: "var(--linea)",
-          overflow: "hidden",
-        }}
-      >
-        <i
-          style={{
-            display: "block",
-            height: "100%",
-            width: `${inCorso.pct}%`,
-            background: "var(--accento)",
-          }}
-        />
+      <span aria-hidden="true" className="al-plan__testo-68">
+        <i className="al-plan__testo-69" style={{ width: `${inCorso.pct}%` }} />
       </span>
-      <span style={{ whiteSpace: "nowrap", color: "var(--testo)" }}>
+      <span className="al-plan__testo-70">
         {inCorso.l}
         {" \u{2197}"}
       </span>
@@ -333,44 +316,21 @@ export function CartaDelSalva({
   const s = useSalva(dati)
   const b = s.bottone
   return (
-    <div
-      style={{
-        flex: "none",
-        position: "relative",
-        background: "var(--carta)",
-        borderRadius: 24,
-        padding: "12px 12px 12px 18px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-      }}
-    >
+    <div className="al-plan__colonna-34">
       {avviso && (
         <span role="note" style={{ fontSize: 12, lineHeight: 1.4, textWrap: "pretty" }}>
           {avviso}
         </span>
       )}
       {inCorso && <BarraInCorso inCorso={inCorso} />}
-      <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <span
-          style={{
-            flex: 1,
-            minWidth: 0,
-            fontSize: 13,
-            color: "var(--tenue)",
-            lineHeight: 1.35,
-            textWrap: "pretty",
-          }}
-        >
-          {riassunto}
-        </span>
+      <span className="al-plan__riga-54">
+        <span className="al-plan__testo-71">{riassunto}</span>
         <button
           type="button"
-          className="al-bottone al-bottone--pieno"
+          className="al-bottone al-bottone--pieno al-plan__blocco-25"
           aria-disabled={b.no || s.attesa || undefined}
           aria-label={b.aria}
           onClick={s.clic}
-          style={{ flex: "none", gap: 8 }}
         >
           <IconaSalva salvato={s.salvato} />
           {b.l}

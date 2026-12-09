@@ -71,13 +71,6 @@ export function notaDelSeeing(campo: PlannerFrame | undefined, sito: string): st
     return t("planner.setup.seeing.known", { sito, s: alPiu(campo.seeing_arcsec, 1) })
   return t(`planner.setup.seeing.${campo.seeing_state}` as Chiave)
 }
-
-const VELO: CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  zIndex: 20,
-  background: "rgba(0,0,0,.22)",
-}
 const RIQUADRO: CSSProperties = {
   position: "absolute",
   zIndex: 21,
@@ -89,7 +82,6 @@ const RIQUADRO: CSSProperties = {
   flexDirection: "column",
   animation: "alFadeUp .2s ease-out both",
 }
-const TENUE: CSSProperties = { fontSize: 12, color: "var(--tenue)" }
 
 /** A choice among few (the tavola's `pillC`), as the shared radio pills. */
 export function Scelta({
@@ -127,7 +119,7 @@ export function Riquadro({
 }) {
   return (
     <>
-      <div aria-hidden="true" onClick={onChiudi} style={VELO} />
+      <div aria-hidden="true" onClick={onChiudi} className="al-plan__strato-42" />
       <div
         role={ruolo === "listbox" ? "listbox" : "dialog"}
         aria-label={aria}
@@ -190,34 +182,16 @@ export function SceltaDelSetup({
         <button
           key={c.id}
           type="button"
-          className="al-bottone al-bottone--riga"
+          className="al-bottone al-bottone--riga al-plan__griglia-3"
           role="option"
           aria-selected={c.sel}
           aria-disabled={c.senzaCampo || undefined}
           onClick={() => !c.senzaCampo && onSetup(c.id)}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(0,1fr) auto",
-            gap: "2px 10px",
-            alignItems: "center",
-            background: c.sel ? "var(--accento-14)" : "transparent",
-            color: "var(--testo)",
-          }}
+          style={{ background: c.sel ? "var(--accento-14)" : "transparent" }}
         >
-          <b
-            style={{
-              fontSize: 14,
-              fontWeight: 600,
-              minWidth: 0,
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {c.nome}
-          </b>
+          <b className="al-plan__testo-42">{c.nome}</b>
           {c.campo ? <PillolaDelCampo fit={c.campo.fit} breve /> : <span />}
-          <span style={{ ...TENUE, gridColumn: "1 / -1", fontVariantNumeric: "tabular-nums" }}>
+          <span className="al-plan__testo-43">
             {c.senzaCampo
               ? t("planner.setup.noField")
               : c.campo
@@ -227,9 +201,7 @@ export function SceltaDelSetup({
                   : "\u{2014}"}
           </span>
           {c.campo && campionamento(c.campo) && (
-            <span style={{ ...TENUE, gridColumn: "1 / -1", textWrap: "pretty" }}>
-              {campionamento(c.campo)}
-            </span>
+            <span className="al-plan__testo-44">{campionamento(c.campo)}</span>
           )}
           {c.progetto && (
             <span style={{ gridColumn: "1 / -1", fontSize: 12, textWrap: "pretty" }}>
@@ -246,45 +218,30 @@ export function SceltaDelSetup({
         </button>
       ))}
       {seeing && (
-        <span style={{ padding: "2px 10px 6px", fontSize: 11, color: "var(--tenue)" }}>
+        <span className="al-plan__testo-53" style={{ padding: "2px 10px 6px" }}>
           {seeing}
         </span>
       )}
       {confronto && (
         <>
-          <span
-            aria-hidden="true"
-            style={{ height: 1, margin: "4px 10px", background: "var(--linea)" }}
-          />
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: 6, padding: "6px 12px 8px" }}
-          >
-            <span style={TENUE}>{t("planner.setup.compare")}</span>
+          <span aria-hidden="true" className="al-plan__testo-47" />
+          <div className="al-plan__colonna-19">
+            <span className="al-plan__testo-7">{t("planner.setup.compare")}</span>
             <span style={{ display: "flex", flexWrap: "wrap" }}>
               <Scelta voci={confronto} aria={t("planner.setup.compare.aria")} />
             </span>
           </div>
         </>
       )}
-      <span
-        aria-hidden="true"
-        style={{ height: 1, margin: "4px 10px", background: "var(--linea)" }}
-      />
+      <span aria-hidden="true" className="al-plan__testo-47" />
       <button
         type="button"
-        className="al-bottone al-bottone--riga"
+        className="al-bottone al-bottone--riga al-plan__colonna-20"
         onClick={onProva}
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          gap: 2,
-          background: prova ? "var(--accento-14)" : "transparent",
-          color: "var(--testo)",
-        }}
+        style={{ background: prova ? "var(--accento-14)" : "transparent" }}
       >
-        <b style={{ fontSize: 14, fontWeight: 600 }}>{t("planner.setup.trial")}</b>
-        <span style={TENUE}>{t("planner.setup.trial.sub")}</span>
+        <b className="al-plan__testo-38">{t("planner.setup.trial")}</b>
+        <span className="al-plan__testo-7">{t("planner.setup.trial.sub")}</span>
       </button>
     </Riquadro>
   )
@@ -330,37 +287,22 @@ export function SetupVirtuale({
       aria={t("planner.trial.title")}
       stile={{ top: 112, left: 16, width: 420, padding: 16, borderRadius: 24, gap: 12, ...posto }}
     >
-      <span
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "baseline",
-          gap: 10,
-        }}
-      >
-        <b style={{ fontSize: 17, fontWeight: 600 }}>{t("planner.trial.title")}</b>
-        <span style={TENUE}>{t("planner.trial.sub")}</span>
+      <span className="al-plan__riga-33">
+        <b className="al-plan__testo-48">{t("planner.trial.title")}</b>
+        <span className="al-plan__testo-7">{t("planner.trial.sub")}</span>
       </span>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0,1fr) minmax(0,1.5fr)",
-          gap: 10,
-          alignItems: "end",
-        }}
-      >
-        <label style={{ ...TENUE, display: "flex", flexDirection: "column", gap: 4 }}>
+      <div className="al-plan__griglia-4">
+        <label className="al-plan__colonna-21">
           {t("planner.trial.focal")}
           <input
-            className="al-campo"
+            className="al-campo al-plan__blocco-17"
             type="text"
             inputMode="numeric"
             value={prova.focale}
             onChange={(e) => onProva({ ...prova, focale: e.target.value.replace(/[^0-9]/g, "") })}
-            style={{ width: "100%", padding: "0 12px", boxSizing: "border-box" }}
           />
         </label>
-        <span style={{ ...TENUE, display: "flex", flexDirection: "column", gap: 4 }}>
+        <span className="al-plan__colonna-21">
           {t("planner.trial.factor")}
           <Scelta
             flex
@@ -373,13 +315,12 @@ export function SetupVirtuale({
           />
         </span>
       </div>
-      <label style={{ ...TENUE, display: "flex", flexDirection: "column", gap: 4 }}>
+      <label className="al-plan__colonna-21">
         {t("planner.trial.sensor")}
         <select
-          className="al-tendina"
+          className="al-tendina al-plan__blocco-19"
           value={prova.sensore ?? ""}
           onChange={(e) => onProva({ ...prova, sensore: e.target.value })}
-          style={{ width: "100%" }}
         >
           {gruppi.map((g) => (
             <optgroup key={g.use} label={t(`planner.use.${g.use}` as Chiave)}>
@@ -392,7 +333,7 @@ export function SetupVirtuale({
           ))}
         </select>
       </label>
-      {vuoto && <span style={TENUE}>{t("planner.trial.sensors.none")}</span>}
+      {vuoto && <span className="al-plan__testo-7">{t("planner.trial.sensors.none")}</span>}
       <Scelta
         flex
         aria={t("planner.trial.camera")}
@@ -402,15 +343,7 @@ export function SetupVirtuale({
           on: () => onProva({ ...prova, camera: k }),
         }))}
       />
-      <span
-        style={{
-          padding: "10px 12px",
-          borderRadius: 14,
-          background: "var(--carta-2)",
-          fontSize: 13,
-          fontVariantNumeric: "tabular-nums",
-        }}
-      >
+      <span className="al-plan__testo-49">
         {campo
           ? t("planner.trial.field", {
               campo: campoScritto(campo.width_deg, campo.height_deg),
@@ -418,13 +351,12 @@ export function SetupVirtuale({
             })
           : t("planner.trial.field.none")}
       </span>
-      <span style={{ display: "flex", gap: 8 }}>
+      <span className="al-plan__riga-40">
         <button
           type="button"
-          className="al-bottone al-bottone--pieno"
+          className="al-bottone al-bottone--pieno al-plan__blocco-18"
           onClick={() => onUsa?.()}
           aria-disabled={onUsa === null || undefined}
-          style={{ flex: 1 }}
         >
           {t("planner.trial.use")}
         </button>
@@ -459,11 +391,9 @@ export function SceltaDelMosaico({
 }) {
   const m = t("planner.frame.mosaic.grid", { c: numero(cols), r: numero(rows) })
   const passo = (l: string, v: number, meno: Chiave, piu: Chiave, cambia: (n: number) => void) => (
-    <span
-      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}
-    >
-      <span style={{ fontSize: 15 }}>{l}</span>
-      <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+    <span className="al-plan__riga-16">
+      <span className="al-plan__testo-14">{l}</span>
+      <span className="al-plan__riga-41">
         <button
           type="button"
           className="al-bottone al-bottone--tenue al-bottone--icona"
@@ -473,9 +403,7 @@ export function SceltaDelMosaico({
         >
           {"\u{2212}"}
         </button>
-        <b style={{ minWidth: 44, textAlign: "center", fontSize: 22, fontWeight: 400 }}>
-          {numero(v)}
-        </b>
+        <b className="al-plan__testo-51">{numero(v)}</b>
         <button
           type="button"
           className="al-bottone al-bottone--tenue al-bottone--icona"
@@ -505,16 +433,9 @@ export function SceltaDelMosaico({
         ...posto,
       }}
     >
-      <span
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "baseline",
-          gap: 10,
-        }}
-      >
-        <b style={{ fontSize: 17, fontWeight: 600 }}>{t("planner.frame.mosaic")}</b>
-        <span style={{ fontSize: 13, color: "var(--tenue)", fontVariantNumeric: "tabular-nums" }}>
+      <span className="al-plan__riga-33">
+        <b className="al-plan__testo-48">{t("planner.frame.mosaic")}</b>
+        <span className="al-plan__testo-50">
           {campo
             ? `${m} \u{00b7} ${campoScritto(campo.total_width_deg, campo.total_height_deg)}`
             : m}
@@ -535,19 +456,10 @@ export function SceltaDelMosaico({
         (n) => onMosaico({ cols, rows: n, ov: sovrapposizione }),
       )}
       {cols * rows > 1 && (
-        <span
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-          }}
-        >
-          <span style={{ display: "flex", flexDirection: "column" }}>
-            <span style={{ fontSize: 14 }}>{t("planner.frame.mosaic.overlap")}</span>
-            <span style={{ fontSize: 11, color: "var(--tenue)" }}>
-              {t("planner.frame.mosaic.overlap.sub")}
-            </span>
+        <span className="al-plan__riga-16">
+          <span className="al-plan__colonna-22">
+            <span className="al-plan__testo-52">{t("planner.frame.mosaic.overlap")}</span>
+            <span className="al-plan__testo-53">{t("planner.frame.mosaic.overlap.sub")}</span>
           </span>
           <Scelta
             aria={t("planner.frame.mosaic.overlap")}
@@ -559,9 +471,7 @@ export function SceltaDelMosaico({
           />
         </span>
       )}
-      <span
-        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}
-      >
+      <span className="al-plan__riga-16">
         {campo ? <PillolaDelCampo fit={campo.fit} /> : <span />}
         <button type="button" className="al-bottone al-bottone--pieno" onClick={onChiudi}>
           {t("planner.frame.mosaic.done")}

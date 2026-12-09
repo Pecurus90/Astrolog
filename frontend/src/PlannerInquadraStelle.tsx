@@ -33,10 +33,7 @@ export function Posa({
     setScritto(null)
   }
   return (
-    <label
-      style={{ display: "flex", alignItems: "center", gap: 4, ...TENUE }}
-      title={t("planner.crea.exposure.title")}
-    >
+    <label className="al-plan__riga-45" title={t("planner.crea.exposure.title")}>
       <input
         className="al-campo"
         type="text"
@@ -101,17 +98,7 @@ export function RigaNina({
     r.gain !== r.start_gain || r.offset !== r.start_offset || r.binning !== r.start_binning
   const etichetta: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 4 }
   return (
-    <span
-      style={{
-        gridColumn: "1 / -1",
-        display: "flex",
-        alignItems: "center",
-        gap: "6px 10px",
-        flexWrap: "wrap",
-        margin: "-6px 0 8px 20px",
-        ...TENUE,
-      }}
-    >
+    <span className="al-plan__riga-47">
       <label style={etichetta}>
         {t("planner.crea.gain")}
         <Numero
@@ -179,65 +166,40 @@ export function Stelle({
     )
   const ore = oreEMinuti(p.stars_s)
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 6,
-        padding: "8px 0",
-        borderTop: "1px solid var(--linea)",
-      }}
-    >
+    <div className="al-plan__colonna-31">
       <button
         type="button"
-        className="al-interruttore"
+        className="al-interruttore al-plan__blocco-24"
         role="switch"
         aria-checked={p.stars}
         onClick={() => onStelle(!p.stars, null)}
-        style={{
-          justifyContent: "space-between",
-          width: "100%",
-          minHeight: foglio ? 44 : undefined,
-        }}
+        style={{ minHeight: foglio ? 44 : undefined }}
       >
-        <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-          <span style={{ fontSize: 14 }}>{t("planner.crea.stars")}</span>
-          <span style={{ fontSize: 11, color: "var(--tenue)" }}>{t("planner.crea.stars.sub")}</span>
+        <span className="al-plan__colonna-32">
+          <span className="al-plan__testo-52">{t("planner.crea.stars")}</span>
+          <span className="al-plan__testo-53">{t("planner.crea.stars.sub")}</span>
         </span>
         <span className="al-interruttore__binario" aria-hidden="true">
           <span className="al-interruttore__pomello" />
         </span>
       </button>
       {p.stars && (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(0,1fr) auto auto",
-            gap: 8,
-            alignItems: "center",
-            minHeight: foglio ? 56 : 46,
-          }}
-        >
-          <span style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
+        <div className="al-plan__griglia-8" style={{ minHeight: foglio ? 56 : 46 }}>
+          <span className="al-plan__riga-44">
             <i
               aria-hidden="true"
-              style={{
-                flex: "none",
-                width: 11,
-                height: 11,
-                borderRadius: "50%",
-                background: p.stars_missing ? "var(--tenue)" : piu ? RGB : "var(--testo)",
-              }}
+              className="al-plan__tondo-13"
+              style={{ background: p.stars_missing ? "var(--tenue)" : piu ? RGB : "var(--testo)" }}
             />
-            <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-              <b style={{ fontSize: foglio ? 15 : 14, fontWeight: 600 }}>
+            <span className="al-plan__colonna-30">
+              <b className="al-plan__testo-4" style={{ fontSize: foglio ? 15 : 14 }}>
                 {p.stars_missing
                   ? t("planner.crea.stars.missing")
                   : p.star_title === null
                     ? t("planner.crea.stars.none")
                     : t("planner.crea.stars.title", { f: p.star_title })}
               </b>
-              <span style={{ ...TENUE, fontSize: 11, textWrap: "pretty", lineHeight: 1.3 }}>
+              <span className="al-plan__testo-61">
                 {p.stars_missing
                   ? t("planner.crea.stars.missing.sub")
                   : piu
@@ -280,7 +242,7 @@ function Controlli({
         onPosa={(s) => manda(n, s)}
         foglio={foglio}
       />
-      <span style={{ display: "flex", alignItems: "center" }}>
+      <span className="al-plan__riga-46">
         <button
           type="button"
           className={

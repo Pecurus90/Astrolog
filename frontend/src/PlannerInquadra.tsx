@@ -61,16 +61,7 @@ export function PlannerInquadra({
   }
 
   return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        zIndex: 3,
-        background: "var(--telaio)",
-        color: "var(--testo)",
-        fontFamily: "var(--carattere)",
-      }}
-    >
+    <div className="al-plan__strato-18">
       <div style={fondoCielo}>
         <div
           ref={q.tela}
@@ -84,45 +75,20 @@ export function PlannerInquadra({
           <Disegno q={q} centro={pop === "mos" ? null : { l: q.centroL, copia: q.copiaL }} />
         </div>
 
-        <div
-          style={{
-            position: "absolute",
-            top: 16,
-            left: 16,
-            right: 16,
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
-            gap: 8,
-            flexWrap: "wrap",
-            zIndex: 5,
-            pointerEvents: "none",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-              gap: 8,
-              flex: "1 1 220px",
-              minWidth: 0,
-              pointerEvents: "auto",
-            }}
-          >
-            <span style={{ display: "flex", gap: 8, alignItems: "center", maxWidth: "100%" }}>
+        <div className="al-plan__strato-33">
+          <div className="al-plan__colonna-14">
+            <span className="al-plan__riga-25">
               <button
                 type="button"
                 onClick={onTorna}
-                className="al-bottone al-bottone--vetro al-bottone--piccolo"
-                style={{ flex: "none" }}
+                className="al-bottone al-bottone--vetro al-bottone--piccolo al-plan__blocco-6"
                 title={t("planner.frame.back.title")}
               >
                 {t("planner.frame.back")}
               </button>
               <PillolaOggetto q={q} altezza={40} />
             </span>
-            <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+            <span className="al-plan__riga-27">
               <BottoneSetup q={q} />
               {!snAperto && (
                 <button
@@ -130,8 +96,7 @@ export function PlannerInquadra({
                   onClick={() => setSnAperto(true)}
                   aria-expanded="false"
                   aria-label={t("planner.frame.tonight.open.aria")}
-                  className="al-bottone al-bottone--vetro al-bottone--piccolo"
-                  style={{ flex: "none" }}
+                  className="al-bottone al-bottone--vetro al-bottone--piccolo al-plan__blocco-6"
                 >
                   {t("planner.frame.tonight.open")}
                 </button>
@@ -139,15 +104,7 @@ export function PlannerInquadra({
             </span>
             <PillolaDeiFrame q={q} />
           </div>
-          <div
-            style={{
-              display: "flex",
-              gap: 8,
-              flex: "none",
-              marginLeft: "auto",
-              pointerEvents: "auto",
-            }}
-          >
+          <div className="al-plan__riga-31" style={{ marginLeft: "auto", pointerEvents: "auto" }}>
             <BottoneAdatta q={q} />
           </div>
         </div>
@@ -179,17 +136,8 @@ export function PlannerInquadra({
 
       <aside
         aria-label={t("planner.plan.aria", { id: r.name })}
-        style={{
-          position: "absolute",
-          top: 0,
-          right: 0,
-          bottom: 0,
-          width: 424,
-          display: "flex",
-          flexDirection: "column",
-          gap: 10,
-          overflow: "auto",
-        }}
+        className="al-plan__strato-46"
+        style={{ overflow: "auto" }}
       >
         <CartaDelProgetto nome={q.nomeScritto} onNome={q.setNome} due={q.due} />
         <CartaDeiMesi
@@ -289,44 +237,10 @@ export function PillolaOggetto({
 }) {
   const { r } = q
   return (
-    <span
-      style={{
-        ...VETRO,
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        height: altezza,
-        minWidth: 0,
-        ...(riempie && { flex: 1 }),
-        overflow: "hidden",
-        padding: "0 16px",
-        boxSizing: "border-box",
-        borderRadius: 999,
-        color: "var(--bianco)",
-        fontSize: 14,
-      }}
-    >
-      <b style={{ fontWeight: 600, whiteSpace: "nowrap", flex: "none" }}>{r.name}</b>
-      {r.common_name && (
-        <span
-          style={{
-            minWidth: 0,
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            color: "var(--cielo-testo-2)",
-          }}
-        >
-          {r.common_name}
-        </span>
-      )}
-      <span
-        style={{
-          whiteSpace: "nowrap",
-          fontVariantNumeric: "tabular-nums",
-          ...(riempie && { marginLeft: "auto" }),
-        }}
-      >
+    <span className="al-plan__riga-26" style={{ height: altezza, ...(riempie && { flex: 1 }) }}>
+      <b className="al-plan__testo-24">{r.name}</b>
+      {r.common_name && <span className="al-plan__testo-25">{r.common_name}</span>}
+      <span className="al-plan__testo-26" style={{ ...(riempie && { marginLeft: "auto" }) }}>
         {q.oraL}
       </span>
     </span>
@@ -339,14 +253,11 @@ export function BottoneSetup({ q, telefono = false }: { q: Inquadra; telefono?: 
   return (
     <button
       type="button"
-      className="al-bottone al-bottone--vetro"
+      className="al-bottone al-bottone--vetro al-plan__riga-4"
       onClick={() => setPop(pop === "setup" ? null : "setup")}
       aria-haspopup="listbox"
       aria-expanded={pop === "setup"}
       style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
         minWidth: 0,
         ...(telefono && { height: 44 }),
         boxShadow: q.prova
@@ -354,24 +265,14 @@ export function BottoneSetup({ q, telefono = false }: { q: Inquadra; telefono?: 
           : "inset 0 0 0 1px rgba(255,255,255,.14)",
       }}
     >
-      <span style={{ color: "var(--cielo-testo-2)" }}>{t("planner.frame.setup")}</span>
-      <b
-        style={{
-          fontWeight: 600,
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          minWidth: 0,
-        }}
-      >
+      <span className="al-plan__testo-27">{t("planner.frame.setup")}</span>
+      <b className="al-plan__testo-3" style={{ fontWeight: 600 }}>
         {q.nomeSetup}
       </b>
       {s0 && !telefono && (
-        <span style={{ color: "var(--cielo-testo-2)", fontVariantNumeric: "tabular-nums" }}>
-          {campoScritto(s0.width_deg, s0.height_deg)}
-        </span>
+        <span className="al-plan__testo-29">{campoScritto(s0.width_deg, s0.height_deg)}</span>
       )}
-      <span aria-hidden="true" style={{ fontSize: 9, color: "var(--cielo-testo-2)" }}>
+      <span aria-hidden="true" className="al-plan__testo-30">
         {"\u{25be}"}
       </span>
     </button>
@@ -383,16 +284,10 @@ export function BottoneAdatta({ q, telefono = false }: { q: Inquadra; telefono?:
   return (
     <button
       type="button"
-      className="al-bottone al-bottone--vetro"
+      className="al-bottone al-bottone--vetro al-plan__riga-21"
       onClick={q.adatta}
       aria-label={t("planner.frame.adapt.aria")}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        flex: "none",
-        ...(telefono && { height: 44 }),
-      }}
+      style={{ flex: "none", ...(telefono && { height: 44 }) }}
     >
       <svg
         width="15"
@@ -432,26 +327,12 @@ export function PillolaDeiFrame({ q }: { q: Inquadra }) {
         fontSize: 13,
       }}
     >
-      <span
-        aria-hidden="true"
-        style={{ flex: "none", fontWeight: 700, color: "var(--cielo-accento)" }}
-      >
+      <span aria-hidden="true" className="al-plan__testo-31">
         {inq.segno}
       </span>
-      <span
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          minWidth: 0,
-          flex: 1,
-          lineHeight: 1.3,
-          padding: "4px 0",
-        }}
-      >
-        <b style={{ fontWeight: 600 }}>{inq.l}</b>
-        <span style={{ fontSize: 12, color: "var(--cielo-testo-2)", textWrap: "pretty" }}>
-          {inq.sub}
-        </span>
+      <span className="al-plan__colonna-15">
+        <b className="al-plan__testo-4">{inq.l}</b>
+        <span className="al-plan__testo-32">{inq.sub}</span>
       </span>
       {inq.az && (
         <button

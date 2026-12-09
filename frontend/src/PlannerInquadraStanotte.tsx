@@ -72,13 +72,14 @@ function Curva({
   const { bx, bw, xOra, d } = curvaDi(oggetto, notte, adesso)
   const yMin = Y(oggetto.altitude_deg ?? 0)
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+    <div className="al-plan__colonna-16">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="none"
         role="img"
         aria-label={t("planner.frame.tonight.curve")}
-        style={{ width: "100%", height: altezza, display: "block", overflow: "visible" }}
+        className="al-plan__grafico-6"
+        style={{ height: altezza }}
       >
         <rect x={bx} y={0} width={Math.max(0, bw)} height={H} fill={colori.buio} />
         <line
@@ -130,7 +131,7 @@ function Righe({
   return righe.map((r) => (
     <span key={r.l} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize }}>
       <span style={etichetta}>{r.l}</span>
-      <span style={{ textAlign: "right" }}>{r.v}</span>
+      <span className="al-plan__testo-17">{r.v}</span>
     </span>
   ))
 }
@@ -193,46 +194,24 @@ export function SezioneStanotte({
           { l: t("planner.night.meridian"), v: meridianoDi(oggetto) },
         ]
   return (
-    <section
-      aria-label={t("planner.frame.tonight.title")}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        padding: "16px 0",
-        borderBottom: "1px solid var(--linea)",
-      }}
-    >
-      <span
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "baseline",
-          gap: 10,
-        }}
-      >
-        <span style={{ display: "flex", flexDirection: "column" }}>
-          <b style={{ fontSize: 16, fontWeight: 600 }}>{t("planner.frame.tonight.title")}</b>
-          <span style={{ fontSize: 12, color: "var(--tenue)" }}>
+    <section aria-label={t("planner.frame.tonight.title")} className="al-plan__colonna-48">
+      <span className="al-plan__riga-33">
+        <span className="al-plan__colonna-22">
+          <b className="al-plan__testo-91">{t("planner.frame.tonight.title")}</b>
+          <span className="al-plan__testo-7">
             {senzaSito
               ? t("planner.frame.tonight.noSite")
               : t("planner.frame.tonight.now", { ora: adesso ?? "\u{2014}" })}
           </span>
         </span>
-        {oggetto.night && (
-          <span style={{ fontSize: 12, color: "var(--tenue)" }}>{giornoEMese(oggetto.night)}</span>
-        )}
+        {oggetto.night && <span className="al-plan__testo-7">{giornoEMese(oggetto.night)}</span>}
       </span>
       {!senzaSito && traccia.length > 1 && (
         <Curva oggetto={oggetto} notte={notte} adesso={adesso} altezza={96} colori={SU_CARTA} />
       )}
       <Righe righe={righe} fontSize={14} etichetta={{ flex: "none", color: "var(--tenue)" }} />
       {senzaSito && (
-        <Link
-          to="/impostazioni/siti"
-          className="al-bottone al-bottone--tenue"
-          style={{ alignSelf: "flex-start" }}
-        >
+        <Link to="/impostazioni/siti" className="al-bottone al-bottone--tenue al-plan__blocco-4">
           {t("planner.frame.tonight.addSite")}
         </Link>
       )}
@@ -280,37 +259,17 @@ export function PlannerInquadraStanotte({
         boxShadow: "inset 0 0 0 1px var(--vetro-bordo), var(--ombra-vetro)",
       }}
     >
-      <span
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "baseline",
-          gap: 10,
-        }}
-      >
+      <span className="al-plan__riga-33">
         <button
           type="button"
           onClick={onChiudi}
           aria-expanded="true"
           aria-label={t("planner.frame.tonight.close.aria")}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            minHeight: 32,
-            padding: 0,
-            border: 0,
-            background: "transparent",
-            color: "inherit",
-            font: "inherit",
-            fontSize: 15,
-            fontWeight: 600,
-            cursor: "pointer",
-          }}
+          className="al-plan__riga-34"
         >
           {t("planner.frame.tonight.close")}
         </button>
-        <span style={{ fontSize: 12, color: "var(--cielo-tenue)" }}>
+        <span className="al-plan__testo-21">
           {senzaSito
             ? t("planner.frame.tonight.noSite")
             : t("planner.frame.tonight.now", { ora: adesso ?? "\u{2014}" })}
@@ -328,18 +287,7 @@ export function PlannerInquadraStanotte({
       )}
       <Righe righe={righe} fontSize={13} etichetta={{ color: "var(--cielo-tenue)" }} />
       {senzaSito && (
-        <Link
-          to="/impostazioni/siti"
-          style={{
-            alignSelf: "flex-start",
-            minHeight: 32,
-            display: "flex",
-            alignItems: "center",
-            fontSize: 13,
-            fontWeight: 600,
-            color: "var(--cielo-accento)",
-          }}
-        >
+        <Link to="/impostazioni/siti" className="al-plan__riga-35">
           {t("planner.frame.tonight.addSite")}
         </Link>
       )}

@@ -84,13 +84,11 @@ export function RigaDellaRotazione({
           lineHeight: 1.15,
         }}
       >
-        <span style={{ fontSize: telefono ? 10 : 11, color: "var(--cielo-testo-2)" }}>
+        <span className="al-plan__testo-27" style={{ fontSize: telefono ? 10 : 11 }}>
           {t("planner.frame.rotation")}
         </span>
-        <b style={{ fontSize: 18, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>
-          {gradi(rot)}
-        </b>
-        <span style={{ fontSize: 10, color: "var(--cielo-testo-2)" }}>
+        <b className="al-plan__testo-35">{gradi(rot)}</b>
+        <span className="al-plan__testo-36">
           {t(telefono ? "planner.frame.rotation.sub.short" : "planner.frame.rotation.sub")}
         </span>
       </span>
@@ -125,43 +123,18 @@ export function RigaDellaRotazione({
             onRuota(rot + v)
           }
         }}
-        style={{
-          position: "relative",
-          flex: 1,
-          height: 44,
-          cursor: "ew-resize",
-          touchAction: "none",
-          outlineOffset: 2,
-        }}
+        className="al-plan__blocco-15"
       >
         <span
           aria-hidden="true"
+          className="al-plan__strato-37"
           style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: 12,
-            height: 20,
             background:
               "repeating-linear-gradient(90deg, rgba(255,255,255,.8) 0 1px, transparent 1px 10px)",
             backgroundPosition: `${-rot * PX_PER_GRADO}px 0`,
-            WebkitMask: "linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)",
-            mask: "linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)",
           }}
         />
-        <span
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: 6,
-            bottom: 6,
-            width: 2,
-            marginLeft: -1,
-            borderRadius: 1,
-            background: "var(--cielo-accento)",
-          }}
-        />
+        <span aria-hidden="true" className="al-plan__strato-38" />
       </div>
       <button
         type="button"
@@ -179,10 +152,8 @@ export function RigaDellaRotazione({
           minWidth: telefono ? 64 : 76,
         }}
       >
-        <span style={{ fontSize: 10, color: "var(--cielo-testo-2)" }}>
-          {t("planner.frame.mosaic")}
-        </span>
-        <b style={{ fontSize: 16, fontWeight: 500 }}>{mosaico}</b>
+        <span className="al-plan__testo-36">{t("planner.frame.mosaic")}</span>
+        <b className="al-plan__testo-37">{mosaico}</b>
       </button>
     </div>
   )
@@ -204,16 +175,12 @@ export function RotazioneMini({
 }) {
   return (
     <div
+      className="al-plan__strato-66"
       style={{
-        position: "absolute",
-        left: 12,
         bottom: SOPRA_ACCESSO,
-        display: "flex",
-        gap: 8,
         zIndex: 5,
         opacity: visibile ? 1 : 0,
         pointerEvents: visibile ? "auto" : "none",
-        transition: "opacity .3s",
       }}
     >
       <BottoneMini
@@ -252,10 +219,9 @@ function BottoneMini({
   return (
     <button
       type="button"
-      className="al-bottone al-bottone--vetro"
+      className="al-bottone al-bottone--vetro al-plan__riga-67"
       onClick={onClick}
       aria-label={aria}
-      style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 500 }}
     >
       <svg
         width="16"
@@ -289,80 +255,21 @@ export function CartaDelloSchema({
 }) {
   return (
     <>
-      <span
-        style={{
-          position: "absolute",
-          left: 18,
-          bottom: 92,
-          fontSize: 11,
-          color: "var(--cielo-credito)",
-          pointerEvents: "none",
-          zIndex: 4,
-        }}
-      >
-        {t("planner.frame.hint")}
-      </span>
+      <span className="al-plan__strato-40">{t("planner.frame.hint")}</span>
       {campo && (
-        <div
-          role="note"
-          aria-label={t("planner.frame.schema")}
-          style={{
-            ...VETRO,
-            position: "absolute",
-            left: 16,
-            bottom: 116,
-            width: 280,
-            boxSizing: "border-box",
-            zIndex: 4,
-            padding: "12px 14px",
-            borderRadius: 20,
-            display: "flex",
-            flexDirection: "column",
-            gap: 7,
-            color: "var(--bianco)",
-            fontSize: 12,
-          }}
-        >
-          <span
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "baseline",
-              gap: 8,
-            }}
-          >
-            <b style={{ fontSize: 14, fontWeight: 600 }}>{t("planner.frame.schema")}</b>
-            <span style={{ color: "var(--cielo-testo-2)" }}>{griglia}</span>
+        <div role="note" aria-label={t("planner.frame.schema")} className="al-plan__strato-41">
+          <span className="al-plan__riga-36">
+            <b className="al-plan__testo-38">{t("planner.frame.schema")}</b>
+            <span className="al-plan__testo-27">{griglia}</span>
           </span>
-          <span style={{ lineHeight: 1.4, color: "var(--cielo-testo-2)", textWrap: "pretty" }}>
-            {t("planner.frame.schema.state")}
-          </span>
-          <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <i
-              aria-hidden="true"
-              style={{
-                flex: "none",
-                width: 18,
-                height: 9,
-                boxSizing: "border-box",
-                borderRadius: "50%",
-                border: "1.5px solid var(--cielo-testo)",
-              }}
-            />
+          <span className="al-plan__testo-39">{t("planner.frame.schema.state")}</span>
+          <span className="al-plan__riga-4">
+            <i aria-hidden="true" className="al-plan__tondo-12" />
             {oggetto}
           </span>
-          <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <i
-              aria-hidden="true"
-              style={{
-                flex: "none",
-                width: 16,
-                height: 11,
-                boxSizing: "border-box",
-                border: "1.6px solid var(--cielo-accento)",
-              }}
-            />
-            <span style={{ minWidth: 0, textWrap: "pretty" }}>{setup}</span>
+          <span className="al-plan__riga-4">
+            <i aria-hidden="true" className="al-plan__testo-40" />
+            <span className="al-plan__testo-41">{setup}</span>
           </span>
           <span style={{ display: "flex" }}>
             <PillolaDelCampo fit={campo.fit} />
@@ -375,13 +282,7 @@ export function CartaDelloSchema({
         viewBox="0 0 64 64"
         role="img"
         aria-label={t("planner.frame.compass")}
-        style={{
-          position: "absolute",
-          right: 18,
-          bottom: 96,
-          zIndex: 4,
-          color: "var(--cielo-testo)",
-        }}
+        className="al-plan__grafico-3"
       >
         <path
           d="M46 46V14M46 46H14"

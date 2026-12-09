@@ -52,17 +52,10 @@ export function CartaDelProgetto({
         foglio ? { ...SEZIONE, padding: "14px 0 12px" } : { ...CARTA, padding: "12px 18px 14px" }
       }
     >
-      <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <span
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "baseline",
-            gap: 10,
-          }}
-        >
-          <b style={{ fontSize: 15, fontWeight: 600 }}>{t("planner.plan.name")}</b>
-          <span style={{ fontSize: 12, color: "var(--tenue)" }}>{t("planner.plan.name.sub")}</span>
+      <label className="al-plan__colonna-24">
+        <span className="al-plan__riga-33">
+          <b className="al-plan__testo-54">{t("planner.plan.name")}</b>
+          <span className="al-plan__testo-7">{t("planner.plan.name.sub")}</span>
         </span>
         <input
           className="al-campo"
@@ -95,7 +88,7 @@ export function CartaDelProgetto({
             {"\u{25cf} "}
             {due.l}
           </span>
-          <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <span className="al-plan__riga-42">
             {due.alt.map((x) => (
               <button
                 key={x.l}
@@ -252,19 +245,17 @@ export function CartaDeiMesi({
         foglio ? { ...SEZIONE, gap: 10, padding: "16px 0" } : { ...CARTA, padding: "14px 18px" }
       }
     >
-      <span
-        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}
-      >
-        <b style={{ fontSize: foglio ? 16 : 15, fontWeight: 600 }}>{t("planner.season.title")}</b>
+      <span className="al-plan__riga-10">
+        <b className="al-plan__testo-4" style={{ fontSize: foglio ? 16 : 15 }}>
+          {t("planner.season.title")}
+        </b>
         {foglio ? (
-          <span style={{ fontSize: 12, color: "var(--tenue)" }}>
-            {t("planner.season.from", { sito })}
-          </span>
+          <span className="al-plan__testo-7">{t("planner.season.from", { sito })}</span>
         ) : (
           <Pillola esito={pillola.esito} testo={pillola.testo} dimensione="piccola" />
         )}
       </span>
-      <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <span className="al-plan__colonna-27">
         <b
           style={{
             fontSize: foglio ? 26 : 24,
@@ -293,40 +284,27 @@ export function CartaDeiMesi({
         {Array.from({ length: 12 }, (_, i) => (
           <i
             key={i}
+            className="al-plan__testo-56"
             style={{
-              display: "block",
               height: stato === "noSite" ? "4%" : altezzaDelMese(mesi[i]?.visible_s ?? 0, 4),
-              borderRadius: 4,
               background: acceso(i) ? "var(--accento)" : "var(--traccia)",
               boxShadow: qui === i + 1 ? "0 0 0 2px var(--testo)" : "none",
             }}
           />
         ))}
       </div>
-      <div
-        aria-hidden="true"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(12,minmax(0,1fr))",
-          gap: 4,
-          fontSize: 10,
-          textAlign: "center",
-        }}
-      >
+      <div aria-hidden="true" className="al-plan__griglia-6">
         {iniziali.map((l, i) => (
           <span
             key={i}
+            className="al-plan__colonna-28"
             style={{
               color: acceso(i) || qui === i + 1 ? "var(--testo)" : "var(--tenue)",
               fontWeight: acceso(i) ? 700 : 400,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              lineHeight: 1.2,
             }}
           >
             {l}
-            <b style={{ minHeight: 12, fontWeight: 600 }}>{acceso(i) ? "\u{2713}" : ""}</b>
+            <b className="al-plan__testo-57">{acceso(i) ? "\u{2713}" : ""}</b>
           </span>
         ))}
       </div>
@@ -340,11 +318,13 @@ export function CartaDeiMesi({
             fontSize: foglio ? 14 : 13,
           }}
         >
-          <span style={{ flex: "none", color: "var(--tenue)" }}>{r.l}</span>
-          <span style={{ textAlign: "right", textWrap: "pretty" }}>{r.v}</span>
+          <span className="al-plan__testo-58">{r.l}</span>
+          <span className="al-plan__testo-59">{r.v}</span>
         </span>
       ))}
-      <span style={{ fontSize: foglio ? 12 : 11, color: "var(--tenue)" }}>{nota}</span>
+      <span className="al-plan__testo-5" style={{ fontSize: foglio ? 12 : 11 }}>
+        {nota}
+      </span>
     </section>
   )
 }

@@ -2,7 +2,6 @@ import { type CSSProperties, useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 
 import { Menu } from "./Menu"
-import { VETRO } from "./PlannerInquadraStanotte"
 import { SegnoDellaScansione, nomeConScansione, statoDi, useStato } from "./Scansiona"
 import { Tratto } from "./TelaioComune"
 import { ICONE, nomeDellaScheda, schedeDelTelefono } from "./TelaioTelefono"
@@ -36,24 +35,12 @@ export function PillolaDellePagine({
     <nav
       aria-label={t("frame.tabs.label")}
       inert={!visibile}
+      className="al-plan__strato-70"
       style={{
-        ...VETRO,
-        position: "absolute",
-        left: 12,
         bottom: `calc(14px + ${SICURO_BASSO})`,
-        zIndex: 6,
-        height: 64,
         width: aperta ? "calc(100% - 24px)" : 64,
-        boxSizing: "border-box",
-        padding: 5,
-        borderRadius: 32,
-        display: "flex",
-        justifyContent: "center",
-        overflow: "hidden",
         opacity: visibile ? 1 : 0,
         pointerEvents: visibile ? "auto" : "none",
-        boxShadow: "inset 0 0 0 1px var(--vetro-bordo), var(--ombra-vetro)",
-        transition: "width .5s var(--curva-entrata), opacity .3s",
       }}
     >
       {schede.map((a) => {
@@ -86,14 +73,8 @@ export function PillolaDellePagine({
           <>
             <Tratto d={ICONE[a] ?? ""} lato={22} spessore={1.8} />
             <span
-              style={{
-                fontSize: 10,
-                lineHeight: 1,
-                whiteSpace: "nowrap",
-                maxHeight: aperta ? 12 : 0,
-                opacity: aperta ? 1 : 0,
-                transition: "opacity .2s, max-height .3s",
-              }}
+              className="al-plan__testo-86"
+              style={{ maxHeight: aperta ? 12 : 0, opacity: aperta ? 1 : 0 }}
             >
               {nome}
             </span>
@@ -156,11 +137,7 @@ export function AltroSulCielo({ onChiudi }: { onChiudi: () => void }) {
   }, [])
   return (
     <>
-      <div
-        aria-hidden="true"
-        onClick={onChiudi}
-        style={{ position: "absolute", inset: 0, zIndex: 20, background: "rgba(0,0,0,.22)" }}
-      />
+      <div aria-hidden="true" onClick={onChiudi} className="al-plan__strato-42" />
       <div
         ref={dove}
         onKeyDown={(e) => {
@@ -168,14 +145,8 @@ export function AltroSulCielo({ onChiudi }: { onChiudi: () => void }) {
           e.stopPropagation()
           onChiudi()
         }}
-        style={{
-          position: "absolute",
-          left: 12,
-          right: 12,
-          bottom: `calc(100px + ${SICURO_BASSO})`,
-          zIndex: 21,
-          animation: "alFadeUp .2s ease-out both",
-        }}
+        className="al-plan__strato-76"
+        style={{ bottom: `calc(100px + ${SICURO_BASSO})` }}
       >
         <Menu tipo="altro telefono" posto={{ boxShadow: "0 24px 60px rgba(0,0,0,.5)" }} />
       </div>
@@ -213,31 +184,9 @@ export function AiutoDeiGesti({ onVia }: { onVia: () => void }) {
   // after the sky's own focus on opening (its effect runs after this one)
   useEffect(() => queueMicrotask(() => ok.current?.focus()), [])
   return (
-    <div
-      role="dialog"
-      aria-label={t("planner.help.title")}
-      style={{
-        position: "absolute",
-        left: 24,
-        right: 24,
-        top: "30%",
-        zIndex: 30,
-        boxSizing: "border-box",
-        padding: 18,
-        borderRadius: 24,
-        background: "var(--carta)",
-        color: "var(--testo)",
-        boxShadow: "0 24px 60px rgba(0,0,0,.55)",
-        display: "flex",
-        flexDirection: "column",
-        gap: 10,
-        animation: "alFadeUp .25s ease-out both",
-      }}
-    >
-      <b style={{ fontSize: 17, fontWeight: 600 }}>{t("planner.help.title")}</b>
-      <span
-        style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, lineHeight: 1.4 }}
-      >
+    <div role="dialog" aria-label={t("planner.help.title")} className="al-plan__strato-78">
+      <b className="al-plan__testo-48">{t("planner.help.title")}</b>
+      <span className="al-plan__colonna-51">
         <span>{t("planner.help.fit")}</span>
         <span>{t("planner.help.handle")}</span>
         <span>{t("planner.help.ruler")}</span>
@@ -246,8 +195,7 @@ export function AiutoDeiGesti({ onVia }: { onVia: () => void }) {
         ref={ok}
         type="button"
         onClick={onVia}
-        className="al-bottone al-bottone--pieno"
-        style={{ alignSelf: "flex-end" }}
+        className="al-bottone al-bottone--pieno al-plan__blocco-37"
       >
         {t("planner.help.ok")}
       </button>

@@ -35,14 +35,6 @@ const ALTEZZA = {
 // [T] Planner v84 1079 `altD`: the Inquadratura on desktop, minus the frame the app keeps
 // (padding 40+24 above and below, head and gap): the ruler stays above the fold
 const ALTEZZA_INQUADRA = "max(560px, calc(100vh - 194px))"
-const POPOVER: CSSProperties = {
-  background: "var(--carta)",
-  color: "var(--testo)",
-  borderRadius: 22,
-  overflow: "auto",
-  boxShadow: "0 24px 60px rgba(0,0,0,.5)",
-  animation: "alFadeUp .18s ease-out both",
-}
 
 /** A setting's number: the user's, else the factory's, else 0 while settings load. */
 function impostazione(
@@ -195,21 +187,7 @@ export function Planner() {
         type="button"
         onClick={() => setCritOn(!critOn)}
         aria-expanded={critOn}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          width: "100%",
-          minHeight: 44,
-          padding: "8px 14px",
-          border: 0,
-          borderRadius: 14,
-          background: "var(--carta-2)",
-          color: "inherit",
-          textAlign: "left",
-          cursor: "pointer",
-          fontSize: 13,
-        }}
+        className="al-plan__riga-81"
       >
         <svg
           width="16"
@@ -220,20 +198,20 @@ export function Planner() {
           strokeWidth="2"
           strokeLinecap="round"
           aria-hidden="true"
-          style={{ flex: "none" }}
+          className="al-plan__blocco-6"
         >
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
           <circle cx="16" cy="7" r="2" />
           <circle cx="10" cy="17" r="2" />
         </svg>
-        <span style={{ flex: 1, minWidth: 0, textWrap: "pretty" }}>
+        <span className="al-plan__testo-105">
           {riassunto(
             criteri,
             criteri.alt ?? altezzaImp,
             oreEMinuti((criteri.dur ?? durataImp) * 60),
           )}
         </span>
-        <span style={{ flex: "none", fontWeight: 600 }}>
+        <span className="al-plan__testo-106">
           {t(tel && critOn ? "planner.list.closeCriteria" : "planner.list.change")}
         </span>
       </button>
@@ -248,15 +226,7 @@ export function Planner() {
         <>
           {rigaCriteri}
           {tel && critOn && quale === "best" && (
-            <div
-              style={{
-                padding: "14px 16px",
-                borderRadius: 18,
-                boxShadow: "inset 0 0 0 1.5px var(--linea)",
-              }}
-            >
-              {pannelloCriteri()}
-            </div>
+            <div className="al-plan__blocco-40">{pannelloCriteri()}</div>
           )}
         </>
       }
@@ -380,19 +350,7 @@ export function Planner() {
           </button>
         </div>
         {cercaTel && (
-          <div
-            style={{
-              position: "absolute",
-              top: 10,
-              left: 10,
-              right: 10,
-              zIndex: 8,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-              animation: "alFadeUp .18s ease-out both",
-            }}
-          >
+          <div className="al-plan__strato-53">
             <PlannerCerca
               q={q}
               onQ={setQ}
@@ -437,16 +395,8 @@ export function Planner() {
       >
         {caricoIlCielo && <AlCentro>{t("planner.loading")}</AlCentro>}
         <div
-          style={{
-            position: "absolute",
-            top: 18,
-            right: 18,
-            width: `min(${listaOn && !critOn ? 440 : 360}px, calc(100% - 36px))`,
-            zIndex: 6,
-            display: "flex",
-            flexDirection: "column",
-            gap: 8,
-          }}
+          className="al-plan__strato-5"
+          style={{ width: `min(${listaOn && !critOn ? 440 : 360}px, calc(100% - 36px))` }}
         >
           <PlannerCerca
             q={q}
@@ -465,13 +415,7 @@ export function Planner() {
             onScegli={scegli}
           />
           {critOn && (
-            <div
-              style={{
-                ...POPOVER,
-                padding: "16px 18px",
-                maxHeight: "max(400px, min(600px, calc(100vh - 360px)))",
-              }}
-            >
+            <div className="al-plan__blocco-5">
               {pannelloCriteri(
                 () => setCritOn(false),
                 () => apriLista("best"),
@@ -479,27 +423,9 @@ export function Planner() {
             </div>
           )}
           {listaOn && !critOn && (
-            <div
-              style={{
-                ...POPOVER,
-                padding: "12px 18px 16px",
-                maxHeight: "max(420px, min(640px, calc(100vh - 340px)))",
-                display: "flex",
-                flexDirection: "column",
-                gap: 8,
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 10,
-                }}
-              >
-                <span style={{ fontSize: 12, color: "var(--tenue)" }}>
-                  {t("planner.list.onMap")}
-                </span>
+            <div className="al-plan__colonna-5">
+              <div className="al-plan__riga-10">
+                <span className="al-plan__testo-7">{t("planner.list.onMap")}</span>
                 <button
                   type="button"
                   className="al-bottone al-bottone--icona al-bottone--tenue"
@@ -601,24 +527,14 @@ export function Planner() {
 
   return (
     <Pagina formato={formato}>
-      <div
-        data-pagina="planner"
-        style={{ display: "flex", flexDirection: "column", gap: tel ? 12 : 16 }}
-      >
+      <div data-pagina="planner" className="al-plan__colonna-22" style={{ gap: tel ? 12 : 16 }}>
         {/* [T] v84 `M.sopra && !qOn`: the Inquadratura hides the modes */}
         {!inquadra && modi}
         {sezione}
         {tel && listaOn && !inquadra && (
           <Carta formato="telefono" colonne={12} padding="14px 18px 18px" gap={8}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 10,
-              }}
-            >
-              <span style={{ fontSize: 12, color: "var(--tenue)" }}>{t("planner.list.onMap")}</span>
+            <div className="al-plan__riga-10">
+              <span className="al-plan__testo-7">{t("planner.list.onMap")}</span>
               <button
                 type="button"
                 className="al-bottone al-bottone--icona al-bottone--tenue"
@@ -632,15 +548,7 @@ export function Planner() {
           </Carta>
         )}
         {/* [T] v84 `M.sotto = M.cielo && !qOn`: under the phone's Inquadratura nothing */}
-        {tel ? (
-          !inquadra && sottoIlCielo
-        ) : (
-          <div
-            style={{ display: "grid", gridTemplateColumns: "repeat(12,minmax(0,1fr))", gap: 16 }}
-          >
-            {sottoIlCielo}
-          </div>
-        )}
+        {tel ? !inquadra && sottoIlCielo : <div className="al-plan__griglia-9">{sottoIlCielo}</div>}
       </div>
     </Pagina>
   )
@@ -648,19 +556,8 @@ export function Planner() {
 
 function AlCentro({ children }: { children: ReactNode }) {
   return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        display: "grid",
-        placeItems: "center",
-        zIndex: 1,
-        pointerEvents: "none",
-        padding: 24,
-        textAlign: "center",
-      }}
-    >
-      <span style={{ fontSize: 14, color: "var(--cielo-tenue)" }}>{children}</span>
+    <div className="al-plan__strato-48">
+      <span className="al-plan__testo-2">{children}</span>
     </div>
   )
 }
