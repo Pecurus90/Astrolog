@@ -20,6 +20,7 @@ import {
   numero,
   orario,
   ore,
+  oreEMinuti,
   unDecimale,
   valoreEUnita,
 } from "../src/i18n"
@@ -88,6 +89,12 @@ describe("le ore", () => {
 
   it("zero vero resta zero", () => {
     expect(ore(0)).toBe("0")
+  })
+
+  it("ore e minuti: zero vero e' 0 h, un tempo sotto il decimo d'ora < 6 min (#135)", () => {
+    expect(oreEMinuti(0)).toBe("0 h")
+    expect(oreEMinuti(60)).toBe("< 6 min")
+    expect(oreEMinuti(5400)).toBe("1 h 30")
   })
 })
 

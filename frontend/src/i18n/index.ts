@@ -242,9 +242,10 @@ export function ore(secondi: number): string {
 }
 
 /** Le ore di una notte come le scrive la tavola v76 (`tema.js`, `ore`): `2 h 18`, `45 min`,
- *  `< 6 min` sotto il decimo d'ora, mai "0 h". */
+ *  `< 6 min` sotto il decimo d'ora; "0 h" solo lo zero vero (#135). */
 export function oreEMinuti(secondi: number): string {
   const h = secondi / 3600
+  if (secondi === 0) return `${numero(0)} h`
   if (h < 0.1) return `< ${numero(6)} min`
   if (h < 1) return `${numero(Math.round(h * 60))} min`
   const intere = Math.floor(h + 1e-9)

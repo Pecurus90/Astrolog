@@ -7,8 +7,17 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
+import type { ListRow } from "../src/api/planner"
 import { chiamate, cambia, adesso, pulisci, scritture } from "./banco"
-import { M31, apriPlanner, domandeDelleListe, lista, rotte } from "./planner-pagina-banco"
+import {
+  M31,
+  apriPlanner,
+  domandeDelleListe,
+  lista,
+  rigaDellaLista,
+  rotte,
+} from "./planner-pagina-banco"
+import { riga as rigaDelProgetto } from "./progetti-banco"
 
 afterEach(pulisci)
 
@@ -153,6 +162,26 @@ describe("le liste", () => {
     const barra = righe()[0]?.querySelector("i")
     expect(barra?.style.width).toBe("min(100%, 25%)")
     expect(righe()[1]?.querySelector("i")?.style.width).toBe("min(100%, 0%)")
+  })
+
+  it("un progetto con zero ore fatte dice 0 h, come Progetti, non meno di 6 minuti (#135)", async () => {
+    const zero = lista([
+      rigaDellaLista({
+        project: rigaDelProgetto({
+          catalog_slug: "m-31",
+          done_s: 0,
+          goal_s: 36000,
+          done_pct: 0,
+          rig_title: "Rifrattore",
+        }) as unknown as ListRow["project"],
+      }),
+    ])
+    await apriPlanner(undefined, {
+      "/api/v1/planner/list?which=projects": { stato: 200, corpo: zero },
+    })
+    await apriLista(/^Progetti in corso/)
+    expect(screen.getByText("0 h di 10 h · Rifrattore")).toBeDefined()
+    expect(testo()).not.toContain("< 6 min")
   })
 
   it("Le mie riprese: ore di posa, frame e produzioni; senza durata", async () => {
