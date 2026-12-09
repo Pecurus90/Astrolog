@@ -27,7 +27,7 @@ andare da sola dal crepuscolo all'alba.
 - **Luna per oggetto con la lorentziana** di Target Scheduler, tre coppie per filtro (120°/10,
   90°/10, 60°/7); supera la distanza unica di 40°.
 - **Tempi della notte in Impostazioni, vuoti**, scritti dall'utente col margine dentro: nessuna
-  fonte da' tempi standard. **Automazione** della postazione solo Si'/No; la ruota dal setup.
+  fonte da' tempi standard. Per postazione (Marco, 9/12/2026). **Automazione** della postazione solo Si'/No; la ruota dal setup.
 - **Un file per notte**: N.I.N.A. per Deep sky e Ricerca; il Sistema solare a video da decidere di
   nuovo con Marco (7/12/2026, ADR 0029). Il piano interno non dipende dal programma. Formati letti
   da file veri.

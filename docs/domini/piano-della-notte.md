@@ -247,7 +247,8 @@ plugin non aggiunge regole.
   «Minuti dopo il meridiano» · «Minuti massimi dopo il meridiano», gli stessi del profilo di
   N.I.N.A. (se no il piano dice «flip nella base» e N.I.N.A. flippa nel transito); «Flip al
   meridiano durante le serie di Ricerca: Si' / No».
-- **Tempi della notte**, uguali per tutta l'app, vuoti, fonte «nessuna convenzione: scegli tu»
+- **Tempi della notte, per postazione** (Marco, 9/12/2026: montatura, focheggiatore e ruota sono
+  della postazione; supera «uguali per tutta l'app»), vuoti, fonte «nessuna convenzione: scegli tu»
   (nessuna fonte da' tempi standard; Target Scheduler non li stima). Il margine sta dentro il
   numero: «Scrivi tempi larghi: il margine sta dentro il numero.».
   - Avvio e chiusura (min): «Raffreddamento della camera» · «Unpark» · «Apertura del tetto» ·

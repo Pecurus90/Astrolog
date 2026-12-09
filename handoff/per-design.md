@@ -19,7 +19,16 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
-Niente da dare.
+- [da dare] Tempi della notte per postazione (Marco, 9/12/2026). Oggi Impostazioni › Piano della
+  notte ha un gruppo solo «Tempi della notte» per tutta l'app; diventano **per postazione**, come
+  il Flip e l'Automazione che lo sono gia': montatura, focheggiatore, ruota e tetto sono della
+  postazione, quindi puntamento e centratura, autofocus, cambio filtro, flip, avvio e chiusura
+  cambiano con lei. Serve: dove si scelgono (la postazione in cima alla carta, o i tempi dentro
+  la carta della postazione accanto al Flip); la postazione senza tempi scritti (la riga «Scrivi
+  i tempi in Impostazioni: {mancanti}.» del Piano della notte nomina la postazione); con una
+  postazione sola nessuna scelta in piu' a schermo. Stesse righe, unita', fonte «nessuna
+  convenzione: scegli tu» e «Scrivi tempi larghi: il margine sta dentro il numero.». Desktop e
+  telefono.
 
 ## Date, da controllare alla consegna
 
