@@ -19,6 +19,17 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
+- [da dare] Ore provvisorie e margine per gli scarti (Marco, 9/12/2026, col plugin N.I.N.A.).
+  (1) Le ore di un progetto diventano **due cifre separate, mai sommate**: provvisorie, dai frame
+  che il plugin annuncia subito dopo la notte, e confermate, dai frame della scansione (rimasti e non
+  scartati). Dove oggi si scrive «{ore} fatte · mancano {ore}» (Planner, carta Crea; Progetti,
+  scheda e lista; Dashboard › Progetti in corso) serve come si mostrano le provvisorie accanto
+  alle fatte, e il caso «provvisorie che la scansione non ha trovato» (file spostati o scartati).
+  (2) **Margine per gli scarti**: Impostazione in percentuale (esempio: obiettivo 20 h, +20%: se ne
+  pianificano 24), con dove sta (Impostazioni › Planner accanto a Progetto nuovo, o Piano della
+  notte), il valore di partenza con la fonte o «scegli tu», e come il Planner e il Piano della
+  notte dicono che le ore da riprendere includono il margine. Desktop e telefono.
+
 - [da dare] Tempi della notte per postazione (Marco, 9/12/2026). Oggi Impostazioni › Piano della
   notte ha un gruppo solo «Tempi della notte» per tutta l'app; diventano **per postazione**, come
   il Flip e l'Automazione che lo sono gia': montatura, focheggiatore, ruota e tetto sono della
