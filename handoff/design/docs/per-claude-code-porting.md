@@ -1,4 +1,4 @@
-# Per Claude Code · porting (v94, 9/12/2026)
+# Per Claude Code · porting (v95, 9/12/2026)
 
 Da Claude Design. Versione finale dopo il brief del 6/11 (v60–v73): sostituisce in `handoff/design/` la consegna v58.6. La tavola e' la specifica, aspetto e funzioni (regola del 27/10); controlla ogni pagina con la lista di /porta-tavola prima di portarla. Sostituisce `docs/archivio/per-claude-code-porting-v32.md` (resta valido per tutto cio' che qui non e' detto).
 
@@ -94,6 +94,73 @@ Il brief intero e' in `docs/archivio/brief-porting-v59.md`; ogni punto ha la sua
 **Restano disegnati, arrivano dopo**: esportazioni N.I.N.A. e SharpCap, ricerche online (JPL, MPC, VizieR, AAVSO, TNS), eventi dall'orbita vera, la mappa del transito, la carta Sole del Meteo, Diagnostica e «Ultimo tentativo» dei servizi.
 
 **Stato**: v60–v73 da approvare da Marco sulla tavola, parole comprese.
+
+## Da v94 a v95 (9/12/2026) · gli stili fissi che la v94 non copriva (passo 44.3.1, Issue #139)
+
+Le classi stanno nel foglio, sezione «v95», in fondo ad astrolog.css. Hanno le stesse dichiarazioni che l'app usa oggi. In linea resta solo cio' che viene dai dati.
+
+### 1 · Un elemento, due forme
+| Elemento dell'app | Desktop | Telefono | In linea resta |
+|---|---|---|---|
+| Cielo del Planner (tre volte) | `al-plan__cielo` | `al-plan__cielo al-plan__cielo--tel` | l'altezza |
+| Fondo del cielo dell'Inquadratura | `al-plan__fondo-inquadratura` | — | — |
+| Carta Progetto | `al-plan__carta-colonna` | `al-plan__sezione-tel` | — |
+| Carta Mesi buoni | `al-plan__carta-colonna al-plan__carta-colonna--mesi` | `al-plan__sezione-tel al-plan__sezione-tel--mesi` | — |
+| Carta Crea | `al-plan__crea` | `al-plan__crea-tel` | — |
+| Nome del filtro nella riga | `al-plan__testo-60` | `al-plan__testo-60 al-plan__testo-60--tel` | — |
+| Campi gain, offset | `al-campo al-plan__blocco-22` (quella della tavola: ha anche text-align:right e box-sizing, l'app li prende) | `… al-plan__blocco-22--tel` | — |
+| Etichetta accanto ai campi | `al-plan__campo-etichetta` | uguale | — |
+| N.I.N.A., righe e testate | `al-imp__nina-contenuto` (display:contents) | uguale | — |
+| N.I.N.A., cella | `al-imp__nina-cella` (+ `--prima` sulla prima riga, `--banda` sulla cella della banda) | `al-imp__nina-cella--tel`; dopo la prima riga di ogni camera `--nascosta` | — |
+| N.I.N.A., intestazione | `al-imp__nina-testata` | uguale | — |
+
+### 2 · Stati
+- Linguette della barra del telefono: `al-plan__colonna-45 al-plan__linguetta` (la forma aperta: max-width 90px, padding 0 4px, bianco), poi `--corrente` (testo var(--cielo-accento)), `--ritirata` (max-width 0, opacity 0, padding 0), `--barra-aperta` (sfondo rgba(255,255,255,.16)). Nessuno stile in linea.
+- Pulsante dell'avviso nel cielo: `al-plan__avviso-pulsante` (var(--cielo-accento) e il suo testo); col segno «!» aggiungi `--segno`.
+- Scelta del crepuscolo in Impostazioni › Planner: `al-imp__anello`, scelta `al-imp__anello--scelto` (anello 1,5 px: var(--linea) / var(--accento); peso 500 / 600).
+
+### 3 · Elementi che la tavola non ha
+| Elemento | Classe | In linea resta |
+|---|---|---|
+| Angolo in alto a destra del cielo | `al-plan__angolo` | — |
+| Pannello della ricerca sopra il cielo | `al-plan__pannello-ricerca` | — |
+| Pannello della ricerca sul telefono | `al-plan__pannello-ricerca-tel` | — |
+| Tendina dei risultati | `al-plan__colonna-3 al-plan__colonna-3--tendina` | — |
+| Scheda dell'oggetto aperta sopra | `al-plan__scheda-sopra` | dimensioni e posto, se calcolati |
+| Riquadri Setup, Adatta | `al-plan__riquadro-sopra` | il posto e la larghezza |
+| Messaggio al centro del campo | `al-plan__messaggio-centro` | — |
+| Gruppo della rotazione | `al-vetro al-vetro--alto al-plan__rotazione` | il posto |
+| Pillola del nome sotto il campo | `al-vetro al-vetro--alto al-plan__pillola-nome` | il posto |
+| Etichetta del pannello di mosaico | `al-plan__etichetta-mosaico` | il posto |
+| Maniglia della rotazione | `al-plan__maniglia`; con i comandi ritirati anche `al-plan--senza-eventi` | il posto |
+| Telefono, comandi in alto a sinistra | quelli della tavola: `al-plan__strato-62` (12 px), `-63` (64 px), `-64` (116 px), gia' con l'area sicura; col foglio pieno anche `al-plan--senza-eventi`. Attenzione: -63 ha justify-content:space-between e -64 va in colonna, come nella tavola | — |
+| Avviso «salvato» | `al-plan__salvato` | — |
+| Riga del progetto in corso (Salva) | `al-plan__salva-riga` | — |
+| Pallino del filtro | `al-plan__pallino`; nel menu Aggiungi anche `--menu` | il colore |
+| Righe dei valori di Stanotte | `al-plan__riga-18` (13 px); dove e' 12 px anche `--piccola` | — |
+| Stelle, cella | `al-plan__stelle-cella` | — |
+| Testo copiabile del foglio del telefono | `al-plan__strato-71 al-plan__strato-71--copiabile` | — |
+| Curva della notte | `al-plan__curva` | — |
+
+### 4 · Una dichiarazione in piu' o in meno: le scelte di Design
+**Nella tavola c'e', nell'app no → l'app prende la classe com'e'**, tutte: colonna-25, testo-55, griglia-5, riga-18, colonna-17/-18, riga-29, griglia-7, testo-60, testo-98, testo-67/-90, testo-44, riga-8, strato-35, testo-41, blocco-3, strato-1, riga-28/-66. La tavola e' il riferimento; sono differenze di una dichiarazione, e lo stato calcolato cambia solo li'.
+- griglia-1: anche con una riga che ha un solo figlio l'app prende le due colonne della tavola. Se nella riga manca il valore a destra, va messo come nella tavola. Se non c'e' proprio, la colonna vuota toglie solo 12 px di spazio: va bene cosi'.
+
+**Nell'app c'e', nella tavola no:**
+| Classe | Dichiarazione dell'app | Scelta |
+|---|---|---|
+| colonna-22 | grid-column:1 / -1 | resta: aggiungi `al-plan--tutta` |
+| riga-22 | border-radius:999px | si toglie (la riga non ha sfondo: non si vede) |
+| strato-1 | outline-offset:-4px | resta: `al-plan__strato-1--fuoco` (il fuoco da tastiera dentro il campo, da tenere) |
+| blocco-16 | pointer-events:auto | resta: aggiungi `al-plan--eventi` |
+| blocco-17 | padding 0 14px | si allinea alla tavola: 12 px |
+| testo-5 | text-wrap:pretty | si toglie |
+| testo-3 | font-weight:600 | si toglie: il peso e' quello della tavola |
+| riga-21 | flex:none | si toglie |
+| testo-17 | padding 0 8px; box-sizing | si toglie |
+| testo-7 (nota delle stelle) | grid-column:1/-1; margin:-6px 0 4px 20px | resta: aggiungi `al-plan__stelle-nota` |
+| «Aggiungi» della carta Crea | align-self:flex-start | resta: aggiungi `al-plan--inizio` |
+| contenitori in display:contents dell'app | overflow, z-index, padding, max-width, min-width | su un display:contents non fanno niente: si tolgono. pointer-events invece passa ai figli: `al-plan--eventi` / `al-plan--senza-eventi`. Se il contenitore non e' display:contents, l'elemento va messo nel posto della tavola |
 
 ## Da v93.2 a v94 (9/12/2026) · Planner nel foglio
 

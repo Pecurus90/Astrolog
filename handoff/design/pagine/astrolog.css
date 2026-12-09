@@ -4597,3 +4597,67 @@ button.al-scelta__voce { border: 0; background: transparent; font: inherit; colo
 .al-imp__nina-riga-6 { display: flex; align-items: center; min-height: 48px; }
 .al-campo.al-imp__nina-blocco-3 { width: 64px; min-height: 36px; box-sizing: border-box; padding: 0 8px; text-align: right; }
 .al-tendina.al-tendina--freccia.al-imp__nina-blocco-4 { min-height: 36px; padding-right: 28px; }
+
+/* v95 (9/12, passo 44.3.1 di Claude Code) · Planner: gli elementi che l'app costruisce in un modo che la tavola non ha.
+   Stesse dichiarazioni dell'app di oggi. In linea resta solo cio' che viene dai dati (posizioni, altezze dal formato, colore del filtro).
+   La tabella «quale classe per quale elemento» e le scelte sulle differenze stanno in docs/per-claude-code-porting.md, «Da v94 a v95». */
+
+/* 1 · Un elemento, due forme */
+.al-plan__cielo { position: relative; overflow: hidden; isolation: isolate; color: var(--cielo-testo); font-family: var(--carattere); border-radius: var(--raggio-carta); background: radial-gradient(120% 90% at 50% 58%, var(--cielo-fondo) 0%, var(--cielo) 64%); }
+.al-plan__cielo.al-plan__cielo--tel { border-radius: var(--raggio-carta-tel); background: radial-gradient(120% 90% at 50% 52%, var(--cielo-fondo) 0%, var(--cielo) 64%); }
+.al-plan__fondo-inquadratura { position: absolute; left: 0; top: 0; bottom: 0; right: 436px; border-radius: var(--raggio-carta); overflow: hidden; background: var(--cielo); color: var(--cielo-testo); isolation: isolate; user-select: none; -webkit-user-select: none; }
+.al-plan__carta-colonna { flex: none; background: var(--carta); border-radius: 24px; display: flex; flex-direction: column; gap: 6px; padding: 12px 18px 14px; }
+.al-plan__carta-colonna.al-plan__carta-colonna--mesi { padding: 14px 18px; }
+.al-plan__sezione-tel { display: flex; flex-direction: column; gap: 6px; padding: 14px 0 12px; border-bottom: 1px solid var(--linea); }
+.al-plan__sezione-tel.al-plan__sezione-tel--mesi { padding: 16px 0; gap: 10px; }
+.al-plan__crea { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; background: var(--carta); border-radius: 24px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
+.al-plan__crea-tel { display: flex; flex-direction: column; gap: 6px; padding: 16px 0 8px; }
+.al-plan__testo-60.al-plan__testo-60--tel { font-size: 15px; }
+.al-campo.al-plan__blocco-22.al-plan__blocco-22--tel { min-height: 44px; font-size: 16px; }
+.al-plan__campo-etichetta { display: inline-flex; align-items: center; gap: 4px; }
+.al-imp__nina-contenuto { display: contents; }
+.al-imp__nina-cella { display: flex; align-items: center; min-height: 48px; }
+.al-imp__nina-cella.al-imp__nina-cella--tel { min-height: 36px; }
+.al-imp__nina-cella.al-imp__nina-cella--prima { border-top: 1px solid var(--linea); }
+.al-imp__nina-cella.al-imp__nina-cella--banda { color: var(--tenue); }
+.al-imp__nina-cella.al-imp__nina-cella--nascosta { display: none; border-top: 0; }
+.al-imp__nina-testata { padding: 6px 0; font-size: 12px; color: var(--tenue); }
+
+/* 2 · Stati: la stessa cosa accesa e spenta */
+.al-plan__colonna-45.al-plan__linguetta { text-decoration: none; position: relative; color: var(--bianco); background: transparent; max-width: 90px; opacity: 1; padding: 0 4px; }
+.al-plan__colonna-45.al-plan__linguetta--corrente { color: var(--cielo-accento); }
+.al-plan__colonna-45.al-plan__linguetta--ritirata { max-width: 0; opacity: 0; padding: 0; }
+.al-plan__colonna-45.al-plan__linguetta--barra-aperta { background: rgba(255,255,255,.16); }
+.al-plan__avviso-pulsante, .al-bottone.al-plan__avviso-pulsante { flex: none; background: var(--cielo-accento); color: var(--cielo-accento-testo); }
+.al-plan__avviso-pulsante.al-plan__avviso-pulsante--segno, .al-bottone.al-plan__avviso-pulsante.al-plan__avviso-pulsante--segno { background: rgba(255,255,255,.16); color: var(--bianco); }
+.al-imp__anello, .al-bottone.al-imp__anello { background: transparent; color: var(--testo); font-weight: 500; box-shadow: inset 0 0 0 1.5px var(--linea); }
+.al-imp__anello.al-imp__anello--scelto, .al-bottone.al-imp__anello.al-imp__anello--scelto { font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--accento); }
+
+/* 3 · Elementi che la tavola non ha */
+.al-plan__angolo { position: absolute; top: 10px; right: 10px; z-index: 4; }
+.al-plan__pannello-ricerca { position: absolute; top: 76px; right: 18px; width: 344px; max-height: calc(100% - 94px); z-index: 5; display: flex; flex-direction: column; }
+.al-plan__pannello-ricerca-tel { position: absolute; left: 8px; right: 8px; bottom: 8px; max-height: 74%; z-index: 7; display: flex; flex-direction: column; }
+.al-plan__colonna-3.al-plan__colonna-3--tendina { box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: alFadeUp .18s ease-out both; }
+.al-plan__scheda-sopra { box-sizing: border-box; background: var(--carta); color: var(--testo); border-radius: 24px; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,.45); animation: alFadeUp .22s ease-out both; overflow: auto; }
+.al-plan__riquadro-sopra { position: absolute; z-index: 21; box-sizing: border-box; background: var(--carta); color: var(--testo); box-shadow: 0 24px 60px rgba(0,0,0,.5); display: flex; flex-direction: column; animation: alFadeUp .2s ease-out both; }
+.al-plan__messaggio-centro { position: absolute; left: 50%; top: 45%; transform: translate(-50%,-50%); }
+.al-vetro.al-vetro--alto.al-plan__rotazione { position: absolute; box-sizing: border-box; display: flex; align-items: center; border-radius: 22px; z-index: 5; }
+.al-vetro.al-vetro--alto.al-plan__pillola-nome { position: absolute; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 4px 0 14px; border-radius: 999px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.al-plan__etichetta-mosaico { position: absolute; transform: translateX(-50%); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--cielo-accento); color: var(--cielo-accento-testo); white-space: nowrap; pointer-events: none; }
+.al-plan__maniglia { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; touch-action: none; display: grid; place-items: center; border: 0; background: transparent; padding: 0; cursor: grab; }
+.al-plan__salvato { box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 16px; color: var(--testo); animation: alFadeUp .2s ease-out both; }
+.al-plan__salva-riga { display: flex; align-items: center; gap: 10px; min-height: 24px; font-size: 12px; color: var(--tenue); }
+.al-plan__pallino { flex: none; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; }
+.al-plan__pallino.al-plan__pallino--menu { width: 9px; height: 9px; }
+.al-plan__riga-18.al-plan__riga-18--piccola { font-size: 12px; }
+.al-plan__stelle-cella { grid-column: 3; min-width: 54px; text-align: center; }
+.al-plan__stelle-nota { grid-column: 1 / -1; margin: -6px 0 4px 20px; }
+.al-plan__strato-71.al-plan__strato-71--copiabile { user-select: text; -webkit-user-select: text; }
+.al-plan__curva { position: relative; }
+.al-plan__strato-1.al-plan__strato-1--fuoco { outline-offset: -4px; }
+
+/* Aiuti (una dichiarazione): eventi accesi o spenti; a tutta larghezza in una griglia; allineato all'inizio */
+.al-plan--eventi { pointer-events: auto; }
+.al-plan--senza-eventi { pointer-events: none; }
+.al-plan--tutta { grid-column: 1 / -1; }
+.al-plan--inizio { align-self: flex-start; }

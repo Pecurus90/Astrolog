@@ -9,8 +9,8 @@ consegna nuova.
 `[data]` sulle tavole: una voce fatta **si cancella subito**; di una fatta a meta' resta solo
 cio' che manca, di nuovo `[da dare]`. Il testo lungo di un brief sta nel suo file accanto.
 
-Consegna controllata: 53058df9 (v94, 9/12, zip di Marco), in `handoff/design/` al posto della v93.2: fatta
-la voce del Planner v84 nel foglio (classi `al-plan__` e `al-imp__nina-`, style= solo coi dati).
+Consegna controllata: v95 (9/12, zip di Marco), in `handoff/design/` al posto della v94: fatta la
+voce dei 90 stili fissi del Planner (sezione «v95» del foglio, tabella in «Da v94 a v95»).
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che
 chiude): la consegna nuova arriva come link a un artefatto o come zip in chat. Claude Code la
@@ -18,11 +18,6 @@ copia in `handoff/design/` e controlla le voci `[data]` come sopra. `tools/stato
 l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
-
-- [data 9/12] Planner: 90 stili fissi che il foglio v94 non copre (9/12/2026, passo 44.3.1, Issue
-  #139). Brief completo in `handoff/planner-stili-v95.md`: elementi in due forme (desktop e
-  telefono), stati, elementi che la tavola non ha, classi che differiscono di una dichiarazione.
-  Serve una classe del foglio per ognuno, in una sezione v95; in linea solo i valori dai dati.
 
 - [da dare] Tempi della notte per postazione (Marco, 9/12/2026). Oggi Impostazioni › Piano della
   notte ha un gruppo solo «Tempi della notte» per tutta l'app; diventano **per postazione**, come

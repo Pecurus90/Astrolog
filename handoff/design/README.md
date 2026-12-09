@@ -1,6 +1,6 @@
 # AstroLog
 
-Il design dell'app nel linguaggio «bento», versione v94 (9/12/2026). E' la fonte del porting: Claude Code la mette in `handoff/design/` al posto della v84.
+Il design dell'app nel linguaggio «bento», versione v95 (9/12/2026). E' la fonte del porting: Claude Code la mette in `handoff/design/` al posto della v84.
 
 | dove | cos'e' |
 |---|---|

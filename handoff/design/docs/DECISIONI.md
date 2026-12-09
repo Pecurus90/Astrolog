@@ -13,6 +13,13 @@ Le decisioni del vecchio sistema (fino alla v38) stanno in
 4. Carta «È stagione» nella Dashboard (progetti salvati, per priorita').
 5. Poi si cancellano le tavole di prova: `Planner proposte`, `Telefono comandi`, `Telaio vivo` (restano `Planner telefono` e `Planner desktop` come riferimento finche' il porting non e' fatto).
 
+## v95 — Le classi per gli stili fissi che la v94 non copriva (9/12/2026, Claude Code passo 44.3.1; da approvare)
+
+- 90 style= dell'app con parti fisse, in elementi che l'app costruisce diversamente dalla tavola. Ora hanno una classe nel foglio, sezione «v95», con le stesse dichiarazioni di oggi. Dove bastava, ho usato una classe esistente con un modificatore (testo-60--tel, blocco-22--tel, riga-18--piccola, colonna-3--tendina, strato-71--copiabile, strato-1--fuoco; il vetro con al-vetro al-vetro--alto; i comandi del telefono con strato-62/63/64).
+- Quattro aiuti di una dichiarazione: al-plan--eventi, al-plan--senza-eventi, al-plan--tutta, al-plan--inizio.
+- Le differenze di una dichiarazione: dove la tavola ha qualcosa che l'app non ha, l'app si allinea alla tavola. Dove l'app ha qualcosa in piu', resta solo cio' che serve (fuoco dentro il campo, eventi, nota delle stelle a tutta riga, «Aggiungi» all'inizio, riga a tutta larghezza). Il resto si toglie. La tabella e' in per-claude-code-porting.md, «Da v94 a v95».
+- La tavola non cambia: queste classi servono all'app.
+
 ## v94 — Il Planner v84 nel foglio (9/12/2026, coda; da approvare)
 
 - Lo style= fisso del Planner v84 passa in astrolog.css con classi `al-plan__` (Planner.dc.html, componenti/CieloCriteri, CieloLista, CieloNotte, Planner Cielo senza carta); quello di Impostazioni › N.I.N.A. con classi `al-imp__nina-` (componenti/SezioneServizi, solo la sezione nina). Le classi `al-plan__` della v32, che nessuna pagina usava piu', sono tolte.

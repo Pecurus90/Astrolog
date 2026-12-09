@@ -1,5 +1,9 @@
 # AstroLog — cronologia
 
+## v95 — Classi per gli stili fissi dell'app — 9/12/2026
+
+- Sezione «v95» del foglio: le classi per i 90 style= fissi che l'app costruisce diversamente dalla tavola (due forme, stati, elementi solo dell'app), quattro aiuti di una dichiarazione e le scelte sulle differenze di una dichiarazione. La tavola non cambia.
+
 ## v94 — Il Planner v84 nel foglio — 9/12/2026
 
 - Lo style= fisso del Planner, di CieloCriteri, CieloLista, CieloNotte, Cielo senza carta e di Impostazioni › N.I.N.A. passa in astrolog.css (`al-plan__`, `al-imp__nina-`); tolte le `al-plan__` della v32. Nessun cambio di aspetto.
