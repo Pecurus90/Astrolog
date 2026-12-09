@@ -19,6 +19,11 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
+- [da dare] Planner: 90 stili fissi che il foglio v94 non copre (9/12/2026, passo 44.3.1, Issue
+  #139). Brief completo in `handoff/planner-stili-v95.md`: elementi in due forme (desktop e
+  telefono), stati, elementi che la tavola non ha, classi che differiscono di una dichiarazione.
+  Serve una classe del foglio per ognuno, in una sezione v95; in linea solo i valori dai dati.
+
 - [da dare] Tempi della notte per postazione (Marco, 9/12/2026). Oggi Impostazioni › Piano della
   notte ha un gruppo solo «Tempi della notte» per tutta l'app; diventano **per postazione**, come
   il Flip e l'Automazione che lo sono gia': montatura, focheggiatore, ruota e tetto sono della
