@@ -17,6 +17,9 @@ import { CAMPO, PROGETTO, RIG, crea, oggetto, riga } from "./banco-planner"
 
 afterEach(pulisci)
 
+// i progetti del banco portano solo i campi che l'Inquadratura legge
+const ogg = (o: Record<string, unknown>) => oggetto(o as Partial<PlannerObject>)
+
 const setup = (id: number, title: string, w: number | null, h: number | null) => ({
   id,
   title,
@@ -126,11 +129,11 @@ describe("il setup di partenza", () => {
   })
 
   it("i frame trovati vincono sul primo setup, il progetto sui frame, la scelta su tutto", async () => {
-    const trovato = oggetto({ found: [TROVATO] })
+    const trovato = ogg({ found: [TROVATO] })
     const a = await monta(trovato)
     await waitFor(() => expect(a.h.result.current.tornaA).toBe("Newton"))
     pulisci()
-    const b = await monta(oggetto({ projects: [PROGETTO], found: [TROVATO] }))
+    const b = await monta(ogg({ projects: [PROGETTO], found: [TROVATO] }))
     await waitFor(() => expect(b.h.result.current.tornaA).toBe("Rifrattore"))
     pulisci()
     const c = await monta(trovato, { setup: 3 })
@@ -150,7 +153,7 @@ describe("il setup di partenza", () => {
 describe("cosa chiede a frame", () => {
   it("l'inquadratura dei frame: centro, rotazione, mosaico e sovrapposizione", async () => {
     const framing = { ...TROVATO.framing, cols: 2, rows: 3, overlap_pct: 15 }
-    const { h } = await monta(oggetto({ found: [{ ...TROVATO, framing }] }))
+    const { h } = await monta(ogg({ found: [{ ...TROVATO, framing }] }))
     await waitFor(() => expect(corpi("/frame")[0]).toBeDefined())
     expect(corpi("/frame")[0]).toMatchObject({
       ra_deg: 10.7,
@@ -166,7 +169,7 @@ describe("cosa chiede a frame", () => {
   })
 
   it("il progetto del setup da' la sua inquadratura", async () => {
-    const { h } = await monta(oggetto({ projects: [PROGETTO] }))
+    const { h } = await monta(ogg({ projects: [PROGETTO] }))
     await waitFor(() => expect(corpi("/frame")[0]).toBeDefined())
     expect(corpi("/frame")[0]).toMatchObject({ ra_deg: 10.68, rotation_deg: 20, rigs: [3] })
     expect(h.result.current.rot).toBe(20)
@@ -217,7 +220,7 @@ describe("la nota", () => {
     })
     await waitFor(() => expect(h.result.current.nota).not.toBeNull())
     expect(h.result.current.nota?.segno).toBe(segno)
-    expect(h.result.current.nota?.l).toBe(t(chiave))
+    expect(h.result.current.nota?.l).toBe(t(chiave as never))
     expect(h.result.current.nota?.riprova !== undefined).toBe(riprova)
     if (riprova) {
       const prima = chiamate().filter((u) => u.endsWith("/frame")).length
@@ -237,7 +240,7 @@ describe("la nota", () => {
 
 describe("due setup coi frame", () => {
   const conDue = () =>
-    oggetto({
+    ogg({
       projects: [
         PROGETTO,
         { ...PROGETTO, id: 8, rig_id: 9, done_s: 0 },
@@ -267,7 +270,7 @@ describe("due setup coi frame", () => {
   })
 
   it("un setup solo coi frame: niente", async () => {
-    const { h } = await monta(oggetto({ projects: [PROGETTO] }))
+    const { h } = await monta(ogg({ projects: [PROGETTO] }))
     await waitFor(() => expect(h.result.current.tornaA).toBe("Rifrattore"))
     expect(h.result.current.due).toBeNull()
   })
@@ -311,7 +314,7 @@ describe("due setup coi frame", () => {
 
 describe("l'inquadratura dai frame", () => {
   it("confermata, poi spostata e rimessa", async () => {
-    const { h, t, numero, gradi } = await monta(oggetto({ found: [TROVATO] }))
+    const { h, t, numero, gradi } = await monta(ogg({ found: [TROVATO] }))
     await waitFor(() => expect(h.result.current.inq).not.toBeNull())
     const sub = t("planner.framing.sub", { n: numero(120), notti: numero(4), rot: gradi(30) })
     expect(h.result.current.inq).toMatchObject({
@@ -342,7 +345,7 @@ describe("l'inquadratura dai frame", () => {
   })
 
   it("le righe e la sovrapposizione spostano il mosaico", async () => {
-    const { h, t } = await monta(oggetto({ found: [TROVATO] }))
+    const { h, t } = await monta(ogg({ found: [TROVATO] }))
     await waitFor(() => expect(h.result.current.inq).not.toBeNull())
     const uno = h.result.current.mos(1, 1)
     act(() => h.result.current.cambiaMosaico({ cols: 1, rows: 2, ov: 20 }))
@@ -356,7 +359,7 @@ describe("l'inquadratura dai frame", () => {
   it("senza notti e con un mosaico", async () => {
     const framing = { ...TROVATO.framing, cols: 2, rows: 2 }
     const { h, t, numero, gradi } = await monta(
-      oggetto({ found: [{ ...TROVATO, nights: null, framing }] }),
+      ogg({ found: [{ ...TROVATO, nights: null, framing }] }),
     )
     await waitFor(() => expect(h.result.current.inq).not.toBeNull())
     expect(h.result.current.inq?.sub).toBe(
@@ -367,7 +370,7 @@ describe("l'inquadratura dai frame", () => {
 
   it("un mosaico di una riga sola resta un mosaico", async () => {
     const framing = { ...TROVATO.framing, cols: 2, rows: 1 }
-    const { h, t } = await monta(oggetto({ found: [{ ...TROVATO, framing }] }))
+    const { h, t } = await monta(ogg({ found: [{ ...TROVATO, framing }] }))
     await waitFor(() => expect(h.result.current.inq).not.toBeNull())
     expect(h.result.current.inq?.sub).toContain(
       t("planner.framing.mosaic", { m: h.result.current.mos(2, 1) }),
@@ -375,11 +378,11 @@ describe("l'inquadratura dai frame", () => {
   })
 
   it("col progetto, o senza frame inquadrati, niente", async () => {
-    const a = await monta(oggetto({ projects: [{ ...PROGETTO, rig_id: 5 }], found: [TROVATO] }))
+    const a = await monta(ogg({ projects: [{ ...PROGETTO, rig_id: 5 }], found: [TROVATO] }))
     await waitFor(() => expect(a.h.result.current.tornaA).toBe("Newton"))
     expect(a.h.result.current.inq).toBeNull()
     pulisci()
-    const b = await monta(oggetto({ found: [{ ...TROVATO, framing: null }] }))
+    const b = await monta(ogg({ found: [{ ...TROVATO, framing: null }] }))
     await waitFor(() => expect(b.h.result.current.tornaA).toBe("Newton"))
     expect(b.h.result.current.inq).toBeNull()
   })
@@ -387,7 +390,7 @@ describe("l'inquadratura dai frame", () => {
 
 describe("il popover Setup", () => {
   it("righe con progetto, frame e campo; il campo si chiede solo aperto", async () => {
-    const o = oggetto({
+    const o = ogg({
       projects: [PROGETTO, { ...PROGETTO, id: 8, rig_id: 5, goal_s: null, done_s: 1800 }],
       found: [{ ...TROVATO, rig_id: 9, frames: 10, done_s: 600 }],
     })
@@ -447,7 +450,7 @@ describe("le scritte della colonna", () => {
       }),
     )
     pulisci()
-    const b = await monta(oggetto({ size_minor_arcmin: null }))
+    const b = await monta(ogg({ size_minor_arcmin: null }))
     expect(b.h.result.current.oggettoL).toBe(
       t("planner.frame.schema.object", { id: "M 31", d: misuraAngolare(190) }),
     )
@@ -470,7 +473,7 @@ describe("le scritte della colonna", () => {
     )
     expect(a.h.result.current.campoL).toBe("")
     pulisci()
-    const b = await monta(oggetto({ found: [TROVATO] }))
+    const b = await monta(ogg({ found: [TROVATO] }))
     expect(b.h.result.current.centroL).toBe(
       t("planner.frame.centre", { ...cieloSecondi(10.7, 41.3), rot: gradi(30) }),
     )
@@ -492,11 +495,11 @@ describe("le scritte della colonna", () => {
         horizon_deg: null,
       },
     ]
-    const a = await monta(oggetto({ track }))
+    const a = await monta(ogg({ track }))
     expect(a.h.result.current.oraL).toBe(a.gradi(40))
     expect(a.h.result.current.adesso?.altitude_deg).toBe(40)
     pulisci()
-    const b = await monta(oggetto({ state: "no_site", track }))
+    const b = await monta(ogg({ state: "no_site", track }))
     expect(b.h.result.current.oraL).toBe(b.t("planner.season.noSite"))
     pulisci()
     const c = await monta(oggetto())
@@ -650,7 +653,7 @@ describe("Salva", () => {
     })
     await waitFor(() => expect(a.h.result.current.nomeScritto).toBe("Andromeda"))
     pulisci()
-    const b = await monta(oggetto({ projects: [{ ...PROGETTO, name: "La mia M31" }] }))
+    const b = await monta(ogg({ projects: [{ ...PROGETTO, name: "La mia M31" }] }))
     expect(b.h.result.current.nomeScritto).toBe("La mia M31")
   })
 
@@ -688,7 +691,7 @@ describe("Salva", () => {
   })
 
   it("il progetto dello stesso setup si aggiorna, con l'inquadratura e cosa cambia", async () => {
-    const { h, t, gradi } = await monta(oggetto({ projects: [PROGETTO] }), {
+    const { h, t, gradi } = await monta(ogg({ projects: [PROGETTO] }), {
       risposte: {
         "POST /api/v1/planner/object/m-31/create": { stato: 200, corpo: crea({ project_id: 7 }) },
       },
@@ -730,7 +733,7 @@ describe("Salva", () => {
   })
 
   it("un progetto contato per nome non prende l'inquadratura finche' non si tocca", async () => {
-    const { h } = await monta(oggetto({ projects: [{ ...PROGETTO, framing: null }] }), {
+    const { h } = await monta(ogg({ projects: [{ ...PROGETTO, framing: null }] }), {
       risposte: {
         "POST /api/v1/planner/object/m-31/create": { stato: 200, corpo: crea({ project_id: 7 }) },
       },
@@ -788,7 +791,7 @@ describe("Salva", () => {
 
 describe("In corso e il riassunto", () => {
   it("il progetto in corso, con e senza obiettivo", async () => {
-    const a = await monta(oggetto({ projects: [PROGETTO] }))
+    const a = await monta(ogg({ projects: [PROGETTO] }))
     const { t, oreEMinuti } = a
     await waitFor(() => expect(a.h.result.current.tornaA).toBe("Rifrattore"))
     expect(a.h.result.current.inCorso).toEqual({
@@ -801,7 +804,7 @@ describe("In corso e il riassunto", () => {
       }),
     })
     pulisci()
-    const b = await monta(oggetto({ projects: [{ ...PROGETTO, goal_s: null, done_pct: null }] }))
+    const b = await monta(ogg({ projects: [{ ...PROGETTO, goal_s: null, done_pct: null }] }))
     await waitFor(() => expect(b.h.result.current.tornaA).toBe("Rifrattore"))
     expect(b.h.result.current.inCorso).toEqual({
       id: 7,
@@ -826,7 +829,7 @@ describe("In corso e il riassunto", () => {
   })
 
   it("il riassunto col progetto in corso, senza ore totali", async () => {
-    const { h, t, oreEMinuti, SCHEMI } = await monta(oggetto({ projects: [PROGETTO] }), {
+    const { h, t, oreEMinuti, SCHEMI } = await monta(ogg({ projects: [PROGETTO] }), {
       risposte: {
         "POST /api/v1/planner/object/m-31/create": {
           stato: 200,
@@ -849,17 +852,14 @@ describe("In corso e il riassunto", () => {
   })
 
   it("senza obiettivo: le due righe lo dicono", async () => {
-    const { h, t, oreEMinuti } = await monta(
-      oggetto({ projects: [{ ...PROGETTO, goal_s: null }] }),
-      {
-        risposte: {
-          "POST /api/v1/planner/object/m-31/create": {
-            stato: 200,
-            corpo: crea({ reason: "no_goal" }),
-          },
+    const { h, t, oreEMinuti } = await monta(ogg({ projects: [{ ...PROGETTO, goal_s: null }] }), {
+      risposte: {
+        "POST /api/v1/planner/object/m-31/create": {
+          stato: 200,
+          corpo: crea({ reason: "no_goal" }),
         },
       },
-    )
+    })
     await waitFor(() => expect(h.result.current.pc).toBeDefined())
     expect(h.result.current.riassunto.startsWith(`${t("planner.save.summary.noGoal")}M 31`)).toBe(
       true,
