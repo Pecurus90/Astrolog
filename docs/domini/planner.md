@@ -287,7 +287,7 @@ di partenza e la fonte accanto; dove il Planner la usa, una riga dice «da Impos
 | Luna, OIII | 90° a Luna piena, meta' a 10 giorni | attribuito a Telescopius |
 | Luna, Hα, SII, dual band | 60° a Luna piena, meta' a 7 giorni | Target Scheduler |
 | Crepuscolo ammesso | larga: buio astronomico; stretta: buio astronomico o «crepuscolo nautico · Sole sotto -6°» | Target Scheduler |
-| Altezza massima | spenta | Target Scheduler |
+| Altezza massima | superata dal **bordo alto** del sito (Marco 9/12/2026, passo 44.5.1) | Target Scheduler |
 | Mese buono | 3 h visibili il 15 del mese, e 67% del mese migliore | nessuna convenzione: scegli tu |
 | Progetto nuovo: ore in tutto, divise fra i filtri | 10 h | nessuna convenzione: scegli tu |
 | Progetto nuovo: posa in banda larga / stretta | 120 s / 300 s | nessuna convenzione: dipende da cielo e camera |
@@ -313,8 +313,8 @@ conta l'altezza: ore visibili, momento migliore, mese buono, carta, Sistema sola
 della notte; il minimo per direzione e' il piu' alto fra orizzonte e altezza minima. Meteo no: la
 Luna dietro un albero illumina lo stesso. Proposte: «Nessun orizzonte: conta solo l'altezza
 minima.», «Il file non si legge: servono almeno due righe azimut altezza.», «con l'orizzonte di
-{sito}».
-
+{sito}». **Bordo alto** per direzione (finestra: terrazzo, pompeiana), segnato col telescopio dal
+plugin: [`notte-col-plugin.md`](notte-col-plugin.md), passo 44.5.1.
 ### La pagina Progetti
 
 - Nome: «oggetto · ottica · camera», come la produzione.
@@ -325,7 +325,7 @@ minima.», «Il file non si legge: servono almeno due righe azimut altezza.», �
   corso): la prima da stanotte, entro un anno, con la durata minima sopra l'altezza minima nel buio
   ammesso; con la Luna a mezzanotte piu' vicina della lorentziana della banda che chiede meno
   distanza fra i filtri del progetto conta solo il buio con la Luna sotto la sua altezza (ADR 0034). Gruppo e
-  notte li scrive `spine/project_ahead.py` una volta al giorno e a ogni gesto su siti e soglie. Finito lo propone l'app a ore raggiunte («Obiettivo raggiunto. Segnarlo
+  notte li scrive `spine/project_ahead.py` una volta al giorno e a ogni gesto su siti e soglie. Finito lo propone l'app a ore da riprendere zero (formula in [`notte-col-plugin.md`](notte-col-plugin.md) §2: «Obiettivo raggiunto. Segnarlo
   come finito?»), lo conferma l'utente; alzare l'obiettivo lo riapre.
 - **Scheda**: miniatura (foto finale se c'e', altrimenti l'inquadratura), anello di avanzamento
   (ore fatte / obiettivo, lo stesso della Dashboard), barre per filtro, griglia dei pannelli col

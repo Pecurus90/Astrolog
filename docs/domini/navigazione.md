@@ -55,7 +55,7 @@ sta arrivando (Progetti, Statistiche, Piano della notte, Planner, Selezione dei 
 
 **Impostazioni e' una pagina con dentro le sue sezioni** (Marco, 16/9/2026). Oggi in codice:
 Cartelle, Sito, Luna, ASTAP, Servizi, Scansioni, Backup (`Impostazioni.tsx`); col porting Planner
-(soglie; tempi della notte e automazione per postazione) e Diagnostica (ADR 0008). Ogni sezione ha
+(soglie; tempi della notte e attrezzatura per setup) e Diagnostica (ADR 0008). Ogni sezione ha
 il suo indirizzo, in parole che l'utente legge (`/impostazioni/cartelle`); il tasto indietro
 funziona e il collegamento si manda. **Tutto cio' che il primo avvio chiede sta anche in
 Impostazioni** (Marco, 21/10/2026). **Servizi** tiene le chiavi in un posto solo. **Luna**: la

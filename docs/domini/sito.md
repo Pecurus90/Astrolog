@@ -290,3 +290,7 @@ senza la misura accanto, tranne quello scelto a mano: nella carta *Il cielo del 
 si legge «scritto a mano», perche' il suo SQM e' il rappresentante della classe, non una misura. Non chiede la chiave del servizio per far partire l'app. Non scarica, non installa e non
 lancia programmi di sua iniziativa: dice dove si prendono. L'orizzonte
 non e' di questa casella: si importa in Impostazioni, uno per sito (`planner.md`, *L'orizzonte del sito*).
+Il **bordo alto** per direzione (finestra fra un bordo basso e uno alto: terrazzo, pompeiana) lo
+segna il plugin col telescopio, punto per punto, e arriva al sito (Marco, 9/12/2026; passo 44.5.1,
+[`notte-col-plugin.md`](notte-col-plugin.md) §3 e §8): AstroLog interpola fra gli azimut, una
+direzione senza bordo alto e' libera fino allo zenit. Nessuna convenzione pubblica: e' una scelta.

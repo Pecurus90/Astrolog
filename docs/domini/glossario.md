@@ -44,7 +44,7 @@ backfocus, setup, Deep sky.
 | oggetto x notte x setup | `session` | sessione | notte (e' `night`), serata, ripresa |
 | il posto da cui si osserva | `site` | sito | postazione (e' `station`), luogo (e' il risultato di una ricerca, `place`), localita' |
 | le coordinate che l'header porta, arrotondate al chilometro: sono cio' su cui l'app chiede quando non tornano con nessuno dei siti dichiarati. Un **sito** lo dichiara l'utente, le **coordinate** le dice il file | `coordinates` | coordinate | sito (e' `site`), posto, postazione (e' `station`) |
-| una montatura in campo in una notte (chi ne ha due riprende due cose) | `station` | postazione | sito (e' `site`) |
+| una montatura in campo in una notte: parola superata, la notte col plugin e' per **setup** e sito (Marco, 9/12/2026, [`notte-col-plugin.md`](notte-col-plugin.md) §5); resta nei testi vecchi | `station` | postazione | sito (e' `site`) |
 | il fuso orario del sito, ricavato dalle sue coordinate | `timezone` | fuso | zona, orario |
 | l'ora che il file dice, UTC come vuole lo standard FITS: e' l'istante su cui la posa conta | `date_obs` | ora della posa | ora vera, ora corretta |
 | quanto e' scuro il cielo di un sito, in magnitudini per arcosecondo quadrato: e' la misura | `sky_sqm` | luminosita' del cielo | brillanza |

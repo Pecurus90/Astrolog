@@ -36,29 +36,45 @@ l'artefatto: la consegna la annuncia Marco.
   (filtro + gain + offset + binning), «Flat per set» 25 e «Dark-flat» Si'/No; via la riga
   Automazione «Flat di cielo», la «Finestra dei flat di cielo» e «Quando» (ogni notte / ogni n
   giorni / a fine progetto): la chiusura li fa ogni notte se c'e' il pannello. Sulla linea del
-  tempo il blocco «Flat · Hα OIII · 25 + 25» resta, senza la variante del crepuscolo. (2) Nel
+  tempo «Flat · Hα OIII · 25 + 25» diventa una parte della chiusura (park, tetto, flat,
+  riscaldamento), non un blocco suo, senza la variante del crepuscolo. (2) Nel
   progetto (Planner, Crea e Modifica) un interruttore «Stelle» Si'/No: con Si' il Piano della notte
   mette blocchi brevi «Stelle · R G B» nel crepuscolo; serve come si vede il blocco sulla linea del
-  tempo e il suo perche' («stelle nel crepuscolo nautico, 05:10»). (3) Postazione senza sensore di
+  tempo e il suo perche' («stelle nel crepuscolo nautico, 05:10»). (3) Setup senza sensore di
   sicurezza (Marco 9/12, D6): le ore «non adatte» del Meteo restano senza riprese; sulla linea del
   tempo un blocco «Pausa meteo» (park, tetto chiuso, riapre alle {ora}) e, se la notte e' tutta
   non adatta, lo stato «Stanotte niente piano: il meteo non e' adatto.» (proposta di testo).
-  Desktop e telefono.
+  (4) Nessun progetto fuori dall'orizzonte in tutta la notte: accanto a «Nessun progetto alto piu'
+  di {n} gradi stanotte.» la notte in cui il primo torna su. Desktop e telefono.
 
-- [da dare] Tempi della notte per postazione (Marco, 9/12/2026). Oggi Impostazioni › Piano della
-  notte ha un gruppo solo «Tempi della notte» per tutta l'app; diventano **per postazione**, come
-  il Flip e l'Automazione che lo sono gia': montatura, focheggiatore, ruota e tetto sono della
-  postazione, quindi puntamento e centratura, autofocus, cambio filtro, flip, avvio e chiusura
-  cambiano con lei. Serve: dove si scelgono (la postazione in cima alla carta, o i tempi dentro
-  la carta della postazione accanto al Flip); la postazione senza tempi scritti (la riga «Scrivi
-  i tempi in Impostazioni: {mancanti}.» del Piano della notte nomina la postazione); con una
-  postazione sola nessuna scelta in piu' a schermo. Stesse righe, unita', fonte «nessuna
+- [da dare] Tempi della notte per setup (Marco, 9/12/2026: il **setup** sostituisce la postazione;
+  il plugin tiene setup e sito nel profilo di N.I.N.A.). Oggi Impostazioni › Piano della notte ha
+  un gruppo solo «Tempi della notte» per tutta l'app; diventano **per setup**. Cambia anche la
+  carta accanto: i tre numeri del Flip e l'attrezzatura (tetto o cupola, sensore di sicurezza,
+  pannello) non si scrivono piu': li legge il plugin dal profilo di N.I.N.A. e li manda, la carta
+  li mostra in sola lettura «dal profilo di N.I.N.A.» (via le spunte dell'Automazione; resta
+  «Flip durante le serie di Ricerca» Si'/No); senza plugin mai collegato, «Collega il plugin
+  N.I.N.A. per vederli.» (proposta). La carta «Postazioni» di Impostazioni › N.I.N.A. (chiavi)
+  diventa per **computer col plugin**, non per postazione: nome della carta da proporre a Marco,
+  e per ogni riga il setup e il sito che usa. Serve: dove si sceglie il setup (in cima alla carta,
+  o i tempi dentro la carta del setup); il setup senza tempi scritti (la riga «Scrivi i tempi in
+  Impostazioni: {mancanti}.» del Piano della notte nomina il setup); con un setup solo nessuna
+  scelta in piu' a schermo. Stesse righe, unita', fonte «nessuna
   convenzione: scegli tu» e «Scrivi tempi larghi: il margine sta dentro il numero.». Le righe non
   sono piu' un elenco fisso: sono i passi che il plugin N.I.N.A. dice di eseguire (Marco, 9/12),
   quindi la carta regge un passo in piu' o in meno e il caso «plugin mai collegato» (righe di
   partenza di oggi). Accanto a ogni campo il valore misurato dal plugin nelle ultime notti
   («misurato: 4 min, ultime 5 notti») con un gesto per usarlo; senza misure, niente. Conflitto nuovo per le visite della Ricerca: «Arrivi a {oggetto} con {n} min
   di margine.», accanto a quello del transito e del minimo. Desktop e telefono.
+
+- [da dare] Orizzonte con bordo basso e alto (Marco, 9/12/2026; passo 44.5.1). Chi riprende da un
+  terrazzo con la pompeiana vede il cielo in una **finestra**: sotto il parapetto, sopra il tetto.
+  Il plugin N.I.N.A. segna i punti col telescopio («Segna bordo basso» / «Segna bordo alto») e li
+  manda al sito. Serve: nella carta dell'orizzonte del sito (Impostazioni › Siti, disegno a 360°)
+  la finestra fra i due bordi, con i punti segnati e la loro data; una direzione senza bordo alto
+  e' libera fino allo zenit; il caso «solo .hrz importato, nessun punto»; dove si cancella un
+  punto sbagliato. Nel Planner e nel Piano della notte le ore che la finestra toglie si vedono come
+  quelle dell'orizzonte di oggi. Desktop e telefono.
 
 ## Date, da controllare alla consegna
 

@@ -18,8 +18,9 @@ andare da sola dal crepuscolo all'alba.
   scrive in `OBJECT` il nome che l'app riconosce.
 - **La serata si compone nel Piano della notte** (Marco, 19/10/2026), pagina a se':
   `/piano-della-notte`. «Piano» resta vietato per il progetto, «sequenza» per il piano.
-- **Un piano per postazione**, tre linguette per tecnica (Deep sky, Sistema solare, Ricerca), una
-  per notte e postazione: non si mischiano.
+- **Un piano per setup e sito** (Marco, 9/12/2026, supera «per postazione»:
+  `docs/domini/notte-col-plugin.md` §5), tre linguette per tecnica (Deep sky, Sistema solare,
+  Ricerca), una per notte e setup: non si mischiano.
 - **Proposte e piano automatico con regole fisse e citate** (Target Scheduler di N.I.N.A., letto
   tutto il 19/10/2026): prima le ore fisse, poi chi scende prima, vicino al transito; nessuna
   priorita' a mano ne' punteggio. Meteo come striscia del verdetto, mai conflitto. Conflitti in
@@ -27,7 +28,8 @@ andare da sola dal crepuscolo all'alba.
 - **Luna per oggetto con la lorentziana** di Target Scheduler, tre coppie per filtro (120°/10,
   90°/10, 60°/7); supera la distanza unica di 40°.
 - **Tempi della notte in Impostazioni, vuoti**, scritti dall'utente col margine dentro: nessuna
-  fonte da' tempi standard. Per postazione (Marco, 9/12/2026). **Automazione** della postazione solo Si'/No; la ruota dal setup.
+  fonte da' tempi standard. Per setup (Marco, 9/12/2026). Tetto, sensore e pannello li vede il plugin in N.I.N.A. e li
+  dichiara (9/12, supera l'**Automazione** Si'/No); la ruota dal setup.
 - **Un file per notte**: N.I.N.A. per Deep sky e Ricerca; il Sistema solare a video da decidere di
   nuovo con Marco (7/12/2026, ADR 0029). Il piano interno non dipende dal programma. Formati letti
   da file veri.

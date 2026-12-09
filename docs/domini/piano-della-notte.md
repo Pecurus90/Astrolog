@@ -34,16 +34,17 @@ Le prove nascono col porting, una per riga.
   ripresa; tutto passa dal file esportato.
 - **Il piano interno non dipende dal programma**: N.I.N.A. e' la prima traduzione, le altre si
   aggiungono senza rifare il piano. **Un file per la notte intera**.
-- **Un piano per postazione** (una montatura, un setup): due postazioni, due piani della stessa
-  notte. La postazione **si sceglie in tendina** (Marco, v26.1), con sotto in piccolo «mono · ruota
-  7 filtri» o «a colori · senza ruota» dal setup.
+- **Un piano per setup e sito** (Marco, 9/12/2026, supera «per postazione»; il plugin tiene setup
+  e sito nel profilo di N.I.N.A., [`notte-col-plugin.md`](notte-col-plugin.md) §5): due setup, due
+  piani della stessa notte. Il setup **si sceglie in tendina** (Marco, v26.1), con sotto in piccolo
+  «mono · ruota 7 filtri» o «a colori · senza ruota».
 - In testa: «Stanotte» di partenza, pillole per le notti dopo; il sito attivo e il verdetto della
   notte in una riga, col rimando «Meteo ↗».
 
 ### Tre linguette per tecnica (Marco, 19/10/2026)
 
-**«Deep sky» · «Sistema solare» · «Ricerca»**, una per notte e postazione: deep sky fa solo deep
-sky, ricerca solo ricerca. Due postazioni possono fare due linguette diverse. Cambiare linguetta
+**«Deep sky» · «Sistema solare» · «Ricerca»**, una per notte e setup: deep sky fa solo deep
+sky, ricerca solo ricerca. Due setup possono fare due linguette diverse. Cambiare linguetta
 con blocchi nel piano chiede «Il piano di stanotte si svuota: cambio?» · «Cambia» / «Annulla».
 
 - **Deep sky**: progetti DSO dal Planner e **comete** (posa lunga), per sigla («C/2026 A1»,
@@ -92,8 +93,8 @@ mano, nessun punteggio. Una riga d'aiuto sotto i pulsanti.
    riga piu' indietro sul suo obiettivo (i rapporti escono dalle ore). Le fasce sono una proposta:
    l'utente le cambia o tiene un filtro solo, con un avviso, mai un blocco. Nessun ordine per altezza.
 6. Le ore «non adatte» del meteo si evitano finche' c'e' altro posto: non sono un conflitto
-   (scelta nostra: Target Scheduler reagisce solo durante la notte). Per una postazione **senza
-   sensore di sicurezza** invece le ore «non adatte» restano vuote: «pausa meteo» col park, e una
+   (scelta nostra: Target Scheduler reagisce solo durante la notte). Per un setup **senza
+   sensore di sicurezza** (lo dichiara il plugin) invece le ore «non adatte» restano vuote: «pausa meteo» col park, e una
    notte tutta non adatta non ha piano (Marco 9/12, D6 di [`notte-col-plugin.md`](notte-col-plugin.md)).
 7. Due eventi di ricerca sovrapposti: entra quello che ci sta tutto coi margini, a pari merito il
    piu' alto; l'altro resta fra le proposte con «Si sovrappone a {oggetto}: escluso.».
@@ -130,15 +131,15 @@ Da tramonto ad alba (Giorno: da alba a tramonto), orizzontale sul desktop.
   notte (Mosaic Completion di Target Scheduler): «pannelli 3 · 4 · 1 · 2».
 - **Meridian flip**: un blocco puo' passare il meridiano e paga il flip (tacca «Flip»). **Zona del
   flip** = da transito − «pausa prima del meridiano» a transito + «minuti massimi dopo il
-  meridiano», coi numeri della postazione uguali al profilo di N.I.N.A. (Marco, 7/12/2026; doc
+  meridiano», coi numeri del profilo di N.I.N.A., che il plugin manda (Marco, 7/12/2026; doc
   N.I.N.A. Options › Imaging: il flip cade fra «Minutes after meridian» e «Max. minutes after
   meridian», la pausa ferma l'inseguimento prima): fascia grigia.
-- **Avvio** (raffreddamento, unpark, e i passi accesi della postazione: «aspetta che sia sicuro ·
+- **Avvio** (raffreddamento, unpark, e i passi accesi del setup: «aspetta che sia sicuro ·
   apre il tetto · apre il coperchio»), **cambio** fra due oggetti (puntamento e centratura,
-  autofocus), **chiusura** (park, chiude il tetto, riscaldamento), **flat** dopo la chiusura
-  («Flat · Hα OIII · 25 + 25», solo col pannello: Marco 9/12, D1 di
+  autofocus), **chiusura** (park, chiude il tetto, flat, riscaldamento): i flat sono una parte
+  della chiusura, non un blocco («Flat · Hα OIII · 25 + 25», solo col pannello: Marco 9/12, D1 di
   [`notte-col-plugin.md`](notte-col-plugin.md)), blocchi «stelle» nel crepuscolo per i progetti
-  che le chiedono (D4), eventi fissi col lucchetto.
+  che le chiedono (D4), «pausa meteo» senza sensore (D6), eventi fissi col lucchetto.
 - Un pezzo senza tempo scritto non si disegna: «Scrivi i tempi in Impostazioni: {elenco dei
   mancanti}.».
 
@@ -167,7 +168,7 @@ Elenco unico, «Aggiungi oggetto» per nome, ognuno col suo segno:
   Finder): «transito 22:41-01:12 · base 1 h prima e dopo». Fonti NASA Exoplanet Archive ed
   ExoClock, effemeridi rifinite dai dilettanti (Marco, 7/12/2026).
 - **Il flip nelle serie** (transiti, minimi, campagne) lo decide AstroLog, non il plugin (Marco,
-  7/12/2026, supera «decide l'utente» e la risposta 6 al plugin). Impostazione della postazione
+  7/12/2026, supera «decide l'utente» e la risposta 6 al plugin). Impostazione del setup
   «Flip al meridiano durante le serie di Ricerca: Si' / No». No: nessuna serie attraversa la zona
   del flip; zona nella sola base o fuori dall'evento di una campagna: la serie si accorcia prima
   della zona (base sotto 30 min: il conflitto della base); zona nell'evento: l'oggetto non entra.
@@ -209,7 +210,7 @@ Il meteo non e' un conflitto.
 
 «Buio 7 h 40 · pianificato 6 h 10 · avvio, cambi, chiusura e flat 1 h 05 · libero 25 min».
 **N.I.N.A. legge il piano** (Marco, 7/12/2026; supera il file esportato): AstroLog e' il planner,
-il plugin N.I.N.A. di Marco esegue. Il piano e' salvato per postazione e notte, con versioni; il
+il plugin N.I.N.A. di Marco esegue. Il piano e' salvato per setup, sito e notte, con versioni; il
 plugin lo legge (mai push), puo' comporlo con le regole di qui (`deepsky` o `research`) e lo
 corregge all'ultimo minuto (righe, fasce, fine del blocco, un filtro solo): ogni scrittura e' una
 versione nuova con l'origine, vince l'ultima, 409 sulla versione vecchia; a notte avviata cio'
@@ -220,9 +221,9 @@ la propone AstroLog, l'utente la cambia e la conferma nel plugin; le ore dei pro
 cifre separate, provvisorie dai frame annunciati dal plugin subito dopo la notte e confermate solo dalla
 scansione; un margine per gli scarti in percentuale (Impostazione) alza le ore da pianificare; il
 finito lo segna solo l'utente; tutto questo solo nel Deep sky: un oggetto della Ricerca nasce e
-finisce nella sua notte. Quanto manca (Marco 9/12, come Target Scheduler): prima della scansione
-obiettivo + margine − provvisorie, e al tetto il progetto esce dalle proposte con «Segnarlo come
-finito?»; dopo la scansione obiettivo − confermate, e se mancano ore torna nelle proposte. Flat: col
+finisce nella sua notte. Ore da riprendere (Marco 9/12, come Target Scheduler; formula in
+[`notte-col-plugin.md`](notte-col-plugin.md) §2): a zero il progetto esce dalle proposte con
+«Segnarlo come finito?»; se la scansione toglie ore torna nelle proposte. Flat: col
 pannello nella chiusura del plugin, dei soli set usati (Marco 9/12, D1). **Chi fa cosa nella notte
 col plugin, dal piano all'esecuzione: [`notte-col-plugin.md`](notte-col-plugin.md)**, che vince su
 questo paragrafo. Autofocus e offset
@@ -253,16 +254,17 @@ plugin non aggiunge regole.
 - **Luna per oggetto**: la lorentziana per filtro delle soglie del Planner
   ([`planner.md`](planner.md), *Le soglie dell'utente*); ogni filtro solo nelle ore in cui passa.
 
-### Impostazioni › Planner e postazione
+### Impostazioni › Planner e setup
 
-- **Soglie** del Planner ([`planner.md`](planner.md)), piu' «Altezza massima» vuota = spenta («Per
-  montature altazimutali o setup che allo zenit toccano.»).
-- **Flip, per postazione**, accanto ai tempi (Marco, 7/12/2026): «Pausa prima del meridiano» ·
-  «Minuti dopo il meridiano» · «Minuti massimi dopo il meridiano», gli stessi del profilo di
-  N.I.N.A. (se no il piano dice «flip nella base» e N.I.N.A. flippa nel transito); «Flip al
-  meridiano durante le serie di Ricerca: Si' / No».
-- **Tempi della notte, per postazione** (Marco, 9/12/2026: montatura, focheggiatore e ruota sono
-  della postazione; supera «uguali per tutta l'app»). **Le voci sono i passi della routine del
+- **Soglie** del Planner ([`planner.md`](planner.md)); «Altezza massima» superata dal bordo alto
+  del sito (Marco 9/12/2026, passo 44.5.1).
+- **Flip, per setup**, accanto ai tempi (Marco, 7/12/2026): «Pausa prima del meridiano» ·
+  «Minuti dopo il meridiano» · «Minuti massimi dopo il meridiano» si leggono dal profilo di
+  N.I.N.A., li manda il plugin, in sola lettura (una casa sola, 9/12: due copie divergono e il piano
+  dice «flip nella base» mentre N.I.N.A. flippa nel transito); «Flip al meridiano durante le serie
+  di Ricerca: Si' / No».
+- **Tempi della notte, per setup** (Marco, 9/12/2026: supera «per postazione» e «uguali per tutta
+  l'app»). **Le voci sono i passi della routine del
   plugin** (Marco, 9/12/2026): il plugin manda l'elenco dei passi che esegue, AstroLog ne fa le
   righe; dopo ogni notte il plugin manda quanto e' durato ogni passo, e AstroLog propone il
   valore misurato accanto al campo («misurato: 4 min, ultime 5 notti»), l'utente lo tiene o lo
@@ -271,7 +273,7 @@ plugin non aggiunge regole.
   passo e' gruppo + id, `filter_change` e `autofocus` stanno in due gruppi; id sconosciuto
   mostrato col suo `name`); `POST /nina/night_report` a fine notte, in coda se AstroLog e' spento
   (`night_id`, `step_runs` con `id`, `group`, `start_utc`, `duration_s`, `ok`, `target_key` solo
-  per oggetto); postazione dalla sua chiave. Misurato = mediana delle righe `ok` delle ultime 5
+  per oggetto); setup e sito in ogni chiamata. Misurato = mediana delle righe `ok` delle ultime 5
   notti (scelta nostra: la mediana regge un puntamento finito male). Per ogni oggetto della
   Ricerca, visite comprese (Marco, 9/12/2026, accordo col plugin): la preparazione parte a
   `inizio − prep_s`, nella finestra solo la sequenza; `prep_s` = somma dei passi `oggetto`
@@ -283,21 +285,23 @@ plugin non aggiunge regole.
   (nessuna fonte da' tempi standard; Target Scheduler non li stima). Il margine sta dentro il
   numero: «Scrivi tempi larghi: il margine sta dentro il numero.».
   - Avvio e chiusura (min): «Raffreddamento della camera» · «Unpark» · «Apertura del tetto» ·
-    «Park» · «Chiusura del tetto» · «Riscaldamento della camera» (le due del tetto solo se una
-    postazione ha il tetto);
+    «Park» · «Chiusura del tetto» · «Riscaldamento della camera» (le due del tetto solo se il
+    plugin vede un tetto);
   - Per oggetto (min): «Puntamento e centratura» · «Autofocus»;
   - Durante i frame: «Cambio filtro» (s) · «Dither col settle» (s) (il «Dithering ogni» N frame
     sta in Impostazioni › N.I.N.A., tavola v93; partenza 1 come N.I.N.A.) ·
     «Scaricamento del frame» (s) · «Un autofocus ogni» (ore, stima) · «Meridian flip» (min) ·
     «Spostamento fra pannelli» (s) · «Flat e dark-flat per filtro» (min).
-- **Automazione**, per postazione, Si'/No (passi di N.I.N.A.: Open/Close Dome Shutter, Park Dome,
-  Wait Until Safe, Open/Close Flat Panel Cover):
+- **Attrezzatura**, per setup, in sola lettura «dal profilo di N.I.N.A.» (Marco 9/12/2026: la vede il
+  plugin e la dichiara, supera le spunte Si'/No; passi di N.I.N.A.: Open/Close Dome Shutter, Park
+  Dome, Open/Close Flat Panel Cover). Tetto motorizzato senza sensore: la conferma si blocca salvo
+  «a mio rischio» ([`notte-col-plugin.md`](notte-col-plugin.md) §3):
 
-| riga | Si' nel piano e nell'export |
+| il plugin vede | nel piano |
 |---|---|
-| «Tetto o cupola motorizzati» | Avvio apre il tetto prima dell'unpark; Chiusura: park, poi chiude |
-| «Sensore di sicurezza» | Avvio: «aspetta che sia sicuro» prima di aprire |
-| «Pannello per i flat» | Avvio apre il coperchio; Chiusura lo chiude; flat a fine notte |
+| tetto o cupola motorizzati | si apre prima dell'unpark; chiusura: park, poi chiude |
+| sensore di sicurezza | si apre col sicuro; senza, decide la previsione («pausa meteo») |
+| pannello per i flat | si apre il coperchio; la chiusura lo chiude e fa i flat |
 
 - **Flat** solo col pannello, ogni notte, dei soli set usati (filtro + gain + offset + binning), a
   fine notte dopo il park (Marco 9/12, D1 di [`notte-col-plugin.md`](notte-col-plugin.md); supera
