@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react"
+import { useState } from "react"
 
 import type { PlannerCreate } from "./api/planner"
 import type { components } from "./api/schema"
@@ -12,7 +12,6 @@ type Riga = components["schemas"]["CreateRow"]
 const PASSO_STELLE = 5
 // tavola v93 Planner:965: R, G and B in one dot
 const RGB = "conic-gradient(#ff7a45 0 33%, #4fc05a 0 66%, #4a78f0 0)"
-const TENUE: CSSProperties = { fontSize: 12, color: "var(--tenue)" }
 
 /** The exposure in seconds: written freely, sent when it is a number above 0. */
 export function Posa({
@@ -35,7 +34,6 @@ export function Posa({
   return (
     <label className="al-plan__riga-45" title={t("planner.crea.exposure.title")}>
       <input
-        className="al-campo"
         type="text"
         inputMode="numeric"
         value={scritto ?? numero(valore)}
@@ -45,14 +43,7 @@ export function Posa({
           if (e.key === "Enter") manda()
         }}
         aria-label={aria}
-        style={{
-          width: foglio ? 56 : 52,
-          minHeight: foglio ? 44 : 36,
-          padding: "0 8px",
-          boxSizing: "border-box",
-          fontSize: foglio ? 16 : 14,
-          textAlign: "right",
-        }}
+        className={foglio ? "al-campo al-plan__blocco-36" : "al-campo al-plan__blocco-21"}
       />
       {t("planner.crea.s")}
     </label>
@@ -68,13 +59,12 @@ function Numero({
   onNumero: (n: number | null) => void
   foglio: boolean
 }) {
-  const stile = {
-    width: 48,
-    minHeight: foglio ? 44 : 32,
-    padding: "0 6px",
-    fontSize: foglio ? 16 : 13,
-  }
-  return <CampoIntero {...p} stile={stile} />
+  return (
+    <CampoIntero
+      {...p}
+      classe={foglio ? "al-plan__blocco-22 al-plan__blocco-22--tel" : "al-plan__blocco-22"}
+    />
+  )
 }
 
 /**
@@ -96,10 +86,9 @@ export function RigaNina({
 }) {
   const cambiati =
     r.gain !== r.start_gain || r.offset !== r.start_offset || r.binning !== r.start_binning
-  const etichetta: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 4 }
   return (
     <span className="al-plan__riga-47">
-      <label style={etichetta}>
+      <label className="al-plan__campo-etichetta">
         {t("planner.crea.gain")}
         <Numero
           valore={r.gain}
@@ -108,7 +97,7 @@ export function RigaNina({
           foglio={foglio}
         />
       </label>
-      <label style={etichetta}>
+      <label className="al-plan__campo-etichetta">
         {t("planner.crea.offset")}
         <Numero
           valore={r.offset}
@@ -117,7 +106,7 @@ export function RigaNina({
           foglio={foglio}
         />
       </label>
-      <label style={etichetta}>
+      <label className="al-plan__campo-etichetta">
         {t("planner.crea.binning")}
         <SceltaBinning
           valore={r.binning}
@@ -208,7 +197,7 @@ export function Stelle({
               </span>
             </span>
           </span>
-          {!r0 && <b style={{ gridColumn: "3", minWidth: 54, textAlign: "center" }}>{NIENTE}</b>}
+          {!r0 && <b className="al-plan__stelle-cella">{NIENTE}</b>}
           {r0 && (
             <Controlli r0={r0} n={n} piu={piu} k={righe.length} foglio={foglio} manda={manda} />
           )}
@@ -256,13 +245,8 @@ function Controlli({
           {"\u{2212}"}
         </button>
         <b
-          style={{
-            minWidth: foglio ? 58 : 54,
-            textAlign: "center",
-            fontSize: foglio ? 15 : 14,
-            fontWeight: 500,
-            fontVariantNumeric: "tabular-nums",
-          }}
+          className="al-plan__testo-98"
+          style={{ minWidth: foglio ? 58 : 54, fontSize: foglio ? 15 : 14 }}
         >
           {piu ? `${numero(n)} \u{00d7} ${numero(k)}` : numero(n)}
         </b>
@@ -278,13 +262,7 @@ function Controlli({
           +
         </button>
       </span>
-      <span
-        style={{
-          gridColumn: "1 / -1",
-          margin: "-6px 0 4px 20px",
-          ...TENUE,
-        }}
-      >
+      <span className="al-plan__testo-7 al-plan__stelle-nota">
         {t("planner.crea.stars.nina", {
           g: valoreDi(r0.gain),
           o: valoreDi(r0.offset),

@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react"
+import { useState } from "react"
 
 import type { PlannerCreate } from "./api/planner"
 import type { components } from "./api/schema"
@@ -49,7 +49,6 @@ function nomeDi(r: { filter_name: string | null; passband: string }, prova: bool
   return banda ? nomeDellaBanda(banda) : b
 }
 
-const LINEA: CSSProperties = { borderTop: "1px solid var(--linea)" }
 const PICCOLO = " al-bottone--piccolo"
 
 /** The line under a row's name (tavola v84 929-930): hours done, what is left, the frames. */
@@ -163,22 +162,7 @@ export function CartaDellePose({
   return (
     <section
       aria-label={t("planner.crea.title")}
-      style={
-        foglio
-          ? { display: "flex", flexDirection: "column", gap: 6, padding: "16px 0 8px" }
-          : {
-              flex: 1,
-              minHeight: 0,
-              overflow: "auto",
-              scrollbarWidth: "thin",
-              background: "var(--carta)",
-              borderRadius: 24,
-              padding: "14px 18px",
-              display: "flex",
-              flexDirection: "column",
-              gap: 4,
-            }
-      }
+      className={foglio ? "al-plan__crea-tel" : "al-plan__crea"}
     >
       <span className="al-plan__riga-43">
         <b className="al-plan__testo-4" style={{ fontSize: foglio ? 16 : 15 }}>
@@ -225,36 +209,16 @@ export function CartaDellePose({
         return (
           <div
             key={r.filter_key}
-            style={{
-              ...LINEA,
-              display: "grid",
-              gridTemplateColumns: "minmax(0,1fr) auto auto",
-              gap: 8,
-              alignItems: "center",
-              minHeight: foglio ? 56 : 46,
-            }}
+            className="al-plan__griglia-7"
+            style={foglio ? { minHeight: 56 } : undefined}
           >
             <span className="al-plan__riga-44">
-              <i
-                aria-hidden="true"
-                style={{
-                  flex: "none",
-                  width: 11,
-                  height: 11,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  ...pallinoDi(r.passband),
-                }}
-              />
+              <i aria-hidden="true" className="al-plan__pallino" style={pallinoDi(r.passband)} />
               <span className="al-plan__colonna-30">
                 <b
-                  style={{
-                    fontSize: foglio ? 15 : 14,
-                    fontWeight: 600,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
+                  className={
+                    foglio ? "al-plan__testo-60 al-plan__testo-60--tel" : "al-plan__testo-60"
+                  }
                 >
                   {nome}
                 </b>
@@ -280,13 +244,8 @@ export function CartaDellePose({
                 {!conFatte && goal !== null && goal <= MEZZORA ? "\u{00d7}" : "\u{2212}"}
               </button>
               <b
-                style={{
-                  minWidth: foglio ? 58 : 54,
-                  textAlign: "center",
-                  fontSize: foglio ? 15 : 14,
-                  fontWeight: 500,
-                  fontVariantNumeric: "tabular-nums",
-                }}
+                className="al-plan__testo-98"
+                style={{ minWidth: foglio ? 58 : 54, fontSize: foglio ? 15 : 14 }}
               >
                 {goal === null ? "\u{2014}" : oreEMinuti(goal)}
               </b>
@@ -325,8 +284,7 @@ export function CartaDellePose({
           type="button"
           onClick={() => setAggiungi(!aggiungi)}
           aria-expanded={aggiungi}
-          className={"al-bottone al-bottone--tenue" + (foglio ? "" : PICCOLO)}
-          style={{ alignSelf: "flex-start" }}
+          className={"al-bottone al-bottone--tenue al-plan--inizio" + (foglio ? "" : PICCOLO)}
         >
           {aggiungi ? t("planner.crea.add.close") : t("planner.crea.add")}
         </button>
@@ -345,13 +303,8 @@ export function CartaDellePose({
               >
                 <i
                   aria-hidden="true"
-                  style={{
-                    width: 9,
-                    height: 9,
-                    borderRadius: "50%",
-                    boxSizing: "border-box",
-                    ...pallinoDi(f.passband),
-                  }}
+                  className="al-plan__pallino al-plan__pallino--menu"
+                  style={pallinoDi(f.passband)}
                 />
                 {nomeDi({ filter_name: f.name, passband: f.passband }, prova)}
               </button>

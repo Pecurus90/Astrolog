@@ -16,12 +16,13 @@ export function CampoIntero({
   valore,
   aria,
   onNumero,
-  stile,
+  classe,
 }: {
   valore: number | null
   aria: string
   onNumero: (n: number | null) => void
-  stile: CSSProperties
+  /** The sheet's class that sizes the field, after `al-campo`. */
+  classe: string
 }) {
   const [scritto, setScritto] = useState<string | null>(null)
   const manda = () => {
@@ -30,7 +31,7 @@ export function CampoIntero({
   }
   return (
     <input
-      className="al-campo"
+      className={`al-campo ${classe}`}
       inputMode="numeric"
       aria-label={aria}
       value={scritto ?? (valore === null ? "" : String(valore))}
@@ -39,7 +40,6 @@ export function CampoIntero({
       onKeyDown={(e) => {
         if (e.key === "Enter") manda()
       }}
-      style={{ boxSizing: "border-box", textAlign: "right", ...stile }}
     />
   )
 }

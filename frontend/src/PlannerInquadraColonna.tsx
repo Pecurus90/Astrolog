@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react"
-
 import type { PlannerObject } from "./api/planner"
 import { Pillola, type Esito } from "./componenti/Pillola"
 import {
@@ -13,23 +11,6 @@ import {
   t,
 } from "./i18n"
 import { altezzaDelMese } from "./PlannerDati"
-
-// [T] tavola v84 397-418: a section of the phone's sheet, a line under it
-const SEZIONE: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 6,
-  borderBottom: "1px solid var(--linea)",
-}
-
-const CARTA: CSSProperties = {
-  flex: "none",
-  background: "var(--carta)",
-  borderRadius: 24,
-  display: "flex",
-  flexDirection: "column",
-  gap: 6,
-}
 
 /** **Progetto** (tavola v84 222-223): the name, as in Progetti, and the setups with frames. */
 export function CartaDelProgetto({
@@ -48,9 +29,7 @@ export function CartaDelProgetto({
   return (
     <section
       aria-label={t("planner.plan.name")}
-      style={
-        foglio ? { ...SEZIONE, padding: "14px 0 12px" } : { ...CARTA, padding: "12px 18px 14px" }
-      }
+      className={foglio ? "al-plan__sezione-tel" : "al-plan__carta-colonna"}
     >
       <label className="al-plan__colonna-24">
         <span className="al-plan__riga-33">
@@ -58,32 +37,15 @@ export function CartaDelProgetto({
           <span className="al-plan__testo-7">{t("planner.plan.name.sub")}</span>
         </span>
         <input
-          className="al-campo"
+          className="al-campo al-plan__blocco-17"
           type="text"
           value={nome}
           onChange={(e) => onNome(e.target.value)}
-          style={{
-            width: "100%",
-            minHeight: foglio ? 44 : 40,
-            boxSizing: "border-box",
-            padding: "0 14px",
-            fontSize: foglio ? 16 : 15,
-          }}
+          style={{ minHeight: foglio ? 44 : 40, fontSize: foglio ? 16 : 15 }}
         />
       </label>
       {due && (
-        <span
-          role="note"
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 8,
-            paddingTop: 4,
-            fontSize: 12,
-            lineHeight: 1.4,
-            textWrap: "pretty",
-          }}
-        >
+        <span role="note" className="al-plan__colonna-25">
           <span>
             {"\u{25cf} "}
             {due.l}
@@ -241,8 +203,10 @@ export function CartaDeiMesi({
   return (
     <section
       aria-label={t("planner.season.title")}
-      style={
-        foglio ? { ...SEZIONE, gap: 10, padding: "16px 0" } : { ...CARTA, padding: "14px 18px" }
+      className={
+        foglio
+          ? "al-plan__sezione-tel al-plan__sezione-tel--mesi"
+          : "al-plan__carta-colonna al-plan__carta-colonna--mesi"
       }
     >
       <span className="al-plan__riga-10">
@@ -256,30 +220,18 @@ export function CartaDeiMesi({
         )}
       </span>
       <span className="al-plan__colonna-27">
-        <b
-          style={{
-            fontSize: foglio ? 26 : 24,
-            fontWeight: 300,
-            lineHeight: 1.1,
-            textWrap: "pretty",
-          }}
-        >
+        <b className="al-plan__testo-55" style={{ fontSize: foglio ? 26 : 24 }}>
           {lungo}
         </b>
-        <span style={{ fontSize: foglio ? 13 : 12, color: "var(--tenue)", textWrap: "pretty" }}>
+        <span className="al-plan__testo-5" style={{ fontSize: foglio ? 13 : 12 }}>
           {sub}
         </span>
       </span>
       <div
         role="img"
         aria-label={aria}
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(12,minmax(0,1fr))",
-          gap: 4,
-          alignItems: "end",
-          height: foglio ? 64 : 44,
-        }}
+        className="al-plan__griglia-5"
+        style={{ height: foglio ? 64 : 44 }}
       >
         {Array.from({ length: 12 }, (_, i) => (
           <i
@@ -309,15 +261,7 @@ export function CartaDeiMesi({
         ))}
       </div>
       {righe.map((r) => (
-        <span
-          key={r.l}
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            gap: 12,
-            fontSize: foglio ? 14 : 13,
-          }}
-        >
+        <span key={r.l} className="al-plan__riga-18" style={{ fontSize: foglio ? 14 : 13 }}>
           <span className="al-plan__testo-58">{r.l}</span>
           <span className="al-plan__testo-59">{r.v}</span>
         </span>

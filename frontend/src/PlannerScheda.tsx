@@ -51,18 +51,10 @@ export function PlannerScheda({
   return (
     <aside
       aria-label={t("planner.card", { id: r.name })}
+      className="al-plan__scheda-sopra"
       style={{
-        boxSizing: "border-box",
-        background: "var(--carta)",
-        color: "var(--testo)",
-        borderRadius: 24,
         padding: telefono ? "10px 16px 16px" : "18px 18px 16px",
-        display: "flex",
-        flexDirection: "column",
         gap: telefono ? 14 : 12,
-        boxShadow: "0 24px 60px rgba(0,0,0,.45)",
-        animation: "alFadeUp .22s ease-out both",
-        overflow: "auto",
       }}
     >
       <div className="al-plan__riga-13">

@@ -7,7 +7,6 @@ import { gesto } from "./componenti/gesto"
 import { Tema, type Formato } from "./componenti/Tema"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { altezza } from "./ImpostazioniLuna"
-import { anello } from "./ImpostazioniSiti"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
@@ -431,14 +430,16 @@ function CartaNotte({
           {scelte.map((k) => (
             <a
               key={k}
-              className={tel ? "al-imp__riga-40" : "al-imp__riga-18"}
+              className={
+                (tel ? "al-imp__riga-40 al-imp__anello" : "al-imp__riga-18 al-imp__anello") +
+                (scelto === k ? " al-imp__anello--scelto" : "")
+              }
               href="#"
               role="radio"
               aria-checked={scelto === k ? "true" : "false"}
               onClick={gesto(() => {
                 if (k !== scelto) manda({ [TWILIGHT]: k })
               })}
-              style={anello(scelto === k, 1.5)}
             >
               {nome(k)}
             </a>

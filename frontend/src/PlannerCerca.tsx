@@ -241,13 +241,7 @@ export function PlannerCerca({
         </div>
       )}
       {mostraRisultati && senza && fermo === q && (
-        <div
-          className="al-plan__colonna-3"
-          style={{
-            boxShadow: "0 24px 60px rgba(0,0,0,.5)",
-            animation: "alFadeUp .18s ease-out both",
-          }}
-        >
+        <div className="al-plan__colonna-3 al-plan__colonna-3--tendina">
           {online.isPending ? (
             <span className="al-plan__testo-12">{t("planner.search.none")}</span>
           ) : risposta?.status === "found" && risposta.answer ? (

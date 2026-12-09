@@ -240,20 +240,7 @@ export function AvvisoDelSalva({ s, stile }: { s: Salva; stile: CSSProperties })
   const a = s.avviso
   if (!a) return null
   return (
-    <div
-      aria-live="polite"
-      data-toast=""
-      style={{
-        boxSizing: "border-box",
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        padding: "0 6px 0 16px",
-        color: "var(--testo)",
-        animation: "alFadeUp .2s ease-out both",
-        ...stile,
-      }}
-    >
+    <div aria-live="polite" data-toast="" className="al-plan__salvato" style={stile}>
       <span className="al-plan__testo-72">{a.testo}</span>
       <button
         type="button"
@@ -275,18 +262,7 @@ export function BarraInCorso({
   stile?: CSSProperties
 }) {
   return (
-    <Link
-      to={`/progetti?p=${inCorso.id}`}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        minHeight: 24,
-        fontSize: 12,
-        color: "var(--tenue)",
-        ...stile,
-      }}
-    >
+    <Link to={`/progetti?p=${inCorso.id}`} className="al-plan__salva-riga" style={stile}>
       <span aria-hidden="true" className="al-plan__testo-68">
         <i className="al-plan__testo-69" style={{ width: `${inCorso.pct}%` }} />
       </span>
@@ -318,7 +294,7 @@ export function CartaDelSalva({
   return (
     <div className="al-plan__colonna-34">
       {avviso && (
-        <span role="note" style={{ fontSize: 12, lineHeight: 1.4, textWrap: "pretty" }}>
+        <span role="note" className="al-plan__testo-67">
           {avviso}
         </span>
       )}

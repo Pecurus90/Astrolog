@@ -317,14 +317,10 @@ describe("la notte del piano", () => {
     const scelte = within(c).getAllByRole("radio")
     expect(scelte.map((s) => [s.textContent, s.getAttribute("aria-checked"), s.className])).toEqual(
       [
-        ["buio astronomico", "true", "al-imp__riga-18"],
-        ["crepuscolo nautico · Sole sotto −6°", "false", "al-imp__riga-18"],
+        ["buio astronomico", "true", "al-imp__riga-18 al-imp__anello al-imp__anello--scelto"],
+        ["crepuscolo nautico · Sole sotto −6°", "false", "al-imp__riga-18 al-imp__anello"],
       ],
     )
-    expect(scelte[0]?.style.fontWeight).toBe("600")
-    expect(scelte[0]?.style.boxShadow).toBe("inset 0 0 0 1.5px var(--accento)")
-    expect(scelte[1]?.style.fontWeight).toBe("500")
-    expect(scelte[1]?.style.boxShadow).toBe("inset 0 0 0 1.5px var(--linea)")
     // the one already chosen writes nothing
     fireEvent.click(scelte[0] as HTMLElement)
     await aspetta()
@@ -368,6 +364,9 @@ describe("sul telefono", () => {
       within(notte)
         .getAllByRole("radio")
         .map((r) => r.className),
-    ).toEqual(["al-imp__riga-40", "al-imp__riga-40"])
+    ).toEqual([
+      "al-imp__riga-40 al-imp__anello al-imp__anello--scelto",
+      "al-imp__riga-40 al-imp__anello",
+    ])
   })
 })

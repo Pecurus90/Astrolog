@@ -15,13 +15,6 @@ const W = 600
 const H = 200
 const Y = (a: number) => H - (Math.max(0, Math.min(ZENIT_DEG, a)) / ZENIT_DEG) * H
 
-export const VETRO: CSSProperties = {
-  background: "var(--vetro)",
-  backdropFilter: "var(--vetro-filtro)",
-  WebkitBackdropFilter: "var(--vetro-filtro)",
-  boxShadow: "inset 0 0 0 1px var(--vetro-bordo)",
-}
-
 type Riga = { l: string; v: string }
 
 /** The curve's pieces on the 600 x 200 box: dark band, line of now, path. */
@@ -129,7 +122,7 @@ function Righe({
   etichetta: CSSProperties
 }) {
   return righe.map((r) => (
-    <span key={r.l} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize }}>
+    <span key={r.l} className="al-plan__riga-18" style={{ fontSize }}>
       <span style={etichetta}>{r.l}</span>
       <span className="al-plan__testo-17">{r.v}</span>
     </span>
@@ -240,25 +233,7 @@ export function PlannerInquadraStanotte({
   const righe = righeDiStanotte(oggetto)
 
   return (
-    <section
-      aria-label={t("planner.frame.tonight.title")}
-      style={{
-        ...VETRO,
-        position: "absolute",
-        top: 64,
-        right: 16,
-        width: 300,
-        boxSizing: "border-box",
-        zIndex: 4,
-        borderRadius: 22,
-        padding: "12px 16px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 6,
-        color: "var(--bianco)",
-        boxShadow: "inset 0 0 0 1px var(--vetro-bordo), var(--ombra-vetro)",
-      }}
-    >
+    <section aria-label={t("planner.frame.tonight.title")} className="al-plan__strato-35">
       <span className="al-plan__riga-33">
         <button
           type="button"

@@ -61,7 +61,7 @@ export function OreSottoLaCurva({
   stile?: CSSProperties | undefined
 }) {
   return (
-    <div style={{ position: "relative", ...stile }}>
+    <div className="al-plan__curva" style={stile}>
       {oreDellAsse(traccia, 2).map((o) => (
         <span key={o.x} className="al-plan__strato-80" style={{ left: o.x }}>
           {o.l}

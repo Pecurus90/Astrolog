@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react"
 import type { PlannerFrame, SetupFrame } from "./api/planner"
 import { t } from "./i18n"
 import { misuraAngolare } from "./PlannerDati"
-import { VETRO } from "./PlannerInquadraStanotte"
 
 type Punto = PlannerFrame["outline"][number]
 
@@ -130,8 +129,7 @@ export function PlannerInquadraSchema({
         aria-hidden="true"
         width={larghezza}
         height={altezza}
-        className="al-plan__strato-25"
-        style={{ pointerEvents: "none" }}
+        className="al-plan__strato-25 al-plan--senza-eventi"
       >
         <defs>
           <pattern
@@ -175,7 +173,7 @@ export function PlannerInquadraSchema({
       </svg>
       <button
         type="button"
-        className="al-tocco"
+        className={"al-tocco al-plan__maniglia" + (ritirati ? " al-plan--senza-eventi" : "")}
         aria-label={t("planner.frame.rotation.handle")}
         title={t("planner.frame.rotation.handle.title")}
         onPointerDown={(e) => {
@@ -186,23 +184,7 @@ export function PlannerInquadraSchema({
         onPointerMove={tira}
         onPointerUp={() => (presa.current = false)}
         onPointerCancel={() => (presa.current = false)}
-        style={{
-          position: "absolute",
-          left: maniglia.x,
-          top: maniglia.y,
-          width: 44,
-          height: 44,
-          margin: "-22px 0 0 -22px",
-          touchAction: "none",
-          display: "grid",
-          placeItems: "center",
-          border: 0,
-          background: "transparent",
-          padding: 0,
-          cursor: "grab",
-          ...via,
-          pointerEvents: ritirati ? "none" : "auto",
-        }}
+        style={{ left: maniglia.x, top: maniglia.y, ...via }}
       >
         <span aria-hidden="true" className="al-plan__tondo-11">
           <svg
@@ -220,43 +202,15 @@ export function PlannerInquadraSchema({
         </span>
       </button>
       <span
-        style={{
-          position: "absolute",
-          left: d.cx,
-          top: d.cy + fondo * d.k + 14,
-          transform: "translateX(-50%)",
-          fontSize: 12,
-          fontWeight: 600,
-          padding: "4px 10px",
-          borderRadius: 999,
-          background: "var(--cielo-accento)",
-          color: "var(--cielo-accento-testo)",
-          whiteSpace: "nowrap",
-          pointerEvents: "none",
-          ...via,
-        }}
+        className="al-plan__etichetta-mosaico"
+        style={{ left: d.cx, top: d.cy + fondo * d.k + 14, ...via }}
       >
         {etichetta}
       </span>
       {centro && (
         <span
-          style={{
-            ...VETRO,
-            position: "absolute",
-            left: d.cx,
-            top: d.cy + fondo * d.k + 46,
-            transform: "translateX(-50%)",
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            height: 36,
-            padding: "0 4px 0 14px",
-            borderRadius: 999,
-            color: "var(--bianco)",
-            fontSize: 13,
-            whiteSpace: "nowrap",
-            pointerEvents: "none",
-          }}
+          className="al-vetro al-vetro--alto al-plan__pillola-nome"
+          style={{ left: d.cx, top: d.cy + fondo * d.k + 46 }}
         >
           <span className="al-plan__testo-22">{centro.l}</span>
           <Copia testo={centro.copia} />
@@ -291,11 +245,10 @@ function Copia({ testo }: { testo: string }) {
     <button
       type="button"
       onClick={copia}
-      className="al-bottone al-bottone--cielo al-bottone--piccolo al-bottone--copia"
+      // the pill lets the pointer through to the handle; the button alone takes it
+      className="al-bottone al-bottone--cielo al-bottone--piccolo al-bottone--copia al-plan--eventi"
       aria-label={t("planner.frame.copy.aria")}
       title={t("planner.frame.copy.aria")}
-      // the pill lets the pointer through to the handle; the button alone takes it
-      style={{ pointerEvents: "auto" }}
     >
       {fatto ? t("planner.frame.copy.done") : t("planner.frame.copy")}
     </button>

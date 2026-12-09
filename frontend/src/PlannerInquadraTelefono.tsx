@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 
 import type { PlannerObject } from "./api/planner"
 import { trattieni, useApertura } from "./componenti/Finestra"
@@ -32,7 +32,7 @@ import { passoDellaGriglia } from "./PlannerInquadraSchema"
 import { AiutoDeiGesti, AltroSulCielo, PillolaDellePagine, useAiuto } from "./PlannerInquadraPagine"
 import { PillolaDelCampo } from "./PlannerInquadraSetup"
 import { type Inquadra, useInquadra } from "./PlannerInquadraStato"
-import { SezioneStanotte, VETRO } from "./PlannerInquadraStanotte"
+import { SezioneStanotte } from "./PlannerInquadraStanotte"
 
 type Notte = components["schemas"]["TonightOut"]
 type Altezza = "chiuso" | "meta" | "pieno"
@@ -52,7 +52,6 @@ const SPIA_PX = 40
 const SPIA_FERMA_MS = 700
 
 const NIENTE = () => {}
-const SICURO_ALTO = "env(safe-area-inset-top, 0px)"
 const SICURO_BASSO = "env(safe-area-inset-bottom, 0px)"
 const LINGUETTE: readonly [Sezione, Chiave][] = [
   ["notte", "planner.frame.tonight.title"],
@@ -119,9 +118,10 @@ export function PlannerInquadraTelefono({
       setAltro(false)
     }
   }
-  const visibileAlto: CSSProperties = {
-    opacity: fg === "pieno" ? 0 : 1,
-    transition: "opacity .3s",
+  // the top controls withdraw under the full sheet (tavola v84 1104)
+  const alto = {
+    eventi: fg === "pieno" ? " al-plan--senza-eventi" : " al-plan--eventi",
+    style: { opacity: fg === "pieno" ? 0 : 1 },
   }
 
   return (
@@ -148,24 +148,12 @@ export function PlannerInquadraTelefono({
           else if (!chiuso) setAltezza("chiuso")
         }}
         aria-label={t("planner.frame.aria", { id: r.name })}
-        style={{ position: "absolute", inset: 0, outlineOffset: -4 }}
+        className="al-plan__strato-1 al-plan__strato-1--fuoco"
       >
         <Disegno q={q} centro={null} telefono={{ ritirati: fg === "pieno" }} />
       </div>
 
-      <div
-        style={{
-          position: "absolute",
-          top: `calc(12px + ${SICURO_ALTO})`,
-          left: 12,
-          right: 12,
-          display: "flex",
-          gap: 8,
-          alignItems: "center",
-          pointerEvents: fg === "pieno" ? "none" : "auto",
-          ...visibileAlto,
-        }}
-      >
+      <div className={"al-plan__strato-62" + alto.eventi} style={alto.style}>
         <button
           type="button"
           className="al-bottone al-bottone--vetro al-bottone--icona al-plan__griglia-11"
@@ -188,37 +176,11 @@ export function PlannerInquadraTelefono({
         </button>
         <PillolaOggetto q={q} altezza={44} riempie />
       </div>
-      <div
-        style={{
-          position: "absolute",
-          top: `calc(64px + ${SICURO_ALTO})`,
-          left: 12,
-          right: 12,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: 8,
-          pointerEvents: fg === "pieno" ? "none" : "auto",
-          ...visibileAlto,
-        }}
-      >
+      <div className={"al-plan__strato-63" + alto.eventi} style={alto.style}>
         <BottoneSetup q={q} telefono />
         <BottoneAdatta q={q} telefono />
       </div>
-      <div
-        style={{
-          position: "absolute",
-          top: `calc(116px + ${SICURO_ALTO})`,
-          left: 12,
-          right: 12,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "stretch",
-          gap: 6,
-          pointerEvents: fg === "pieno" ? "none" : "auto",
-          ...visibileAlto,
-        }}
-      >
+      <div className={"al-plan__strato-64" + alto.eventi} style={alto.style}>
         <PillolaDeiFrame q={q} />
         <NotaDelloSchema q={q} />
       </div>
@@ -341,24 +303,7 @@ function NotaDelloSchema({ q }: { q: Inquadra }) {
   const s0 = q.s0
   if (!s0) return null
   return (
-    <div
-      role="note"
-      aria-label={t("planner.frame.schema")}
-      style={{
-        ...VETRO,
-        alignSelf: "flex-start",
-        display: "flex",
-        alignItems: "center",
-        gap: "6px 10px",
-        flexWrap: "wrap",
-        maxWidth: "100%",
-        padding: "8px 12px",
-        boxSizing: "border-box",
-        borderRadius: 18,
-        color: "var(--bianco)",
-        fontSize: 12,
-      }}
-    >
+    <div role="note" aria-label={t("planner.frame.schema")} className="al-plan__riga-66">
       <b className="al-plan__testo-4">{t("planner.frame.schema")}</b>
       <span className="al-plan__testo-27">
         {t("planner.frame.schema.compass", { griglia: passoDellaGriglia(q.d) })}
@@ -523,13 +468,11 @@ function Foglio({
     <div
       aria-label={t("planner.plan.aria", { id: q.r.name })}
       inert={chiuso}
-      className="al-plan__strato-71"
+      className="al-plan__strato-71 al-plan__strato-71--copiabile"
       style={{
         // [T] Planner v84 1144: 58% half, 91% full
         height: pieno ? "91%" : "58%",
         transform: `translateY(${chiuso ? "100%" : "0%"})`,
-        userSelect: "text",
-        WebkitUserSelect: "text",
       }}
     >
       <button
@@ -581,16 +524,7 @@ function Foglio({
         </button>
       </div>
       {q.avvisoSalva && (
-        <span
-          role="note"
-          style={{
-            flex: "none",
-            margin: "0 16px 8px",
-            fontSize: 13,
-            lineHeight: 1.4,
-            textWrap: "pretty",
-          }}
-        >
+        <span role="note" className="al-plan__testo-90">
           {q.avvisoSalva}
         </span>
       )}

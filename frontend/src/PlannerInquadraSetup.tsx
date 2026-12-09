@@ -71,17 +71,6 @@ export function notaDelSeeing(campo: PlannerFrame | undefined, sito: string): st
     return t("planner.setup.seeing.known", { sito, s: alPiu(campo.seeing_arcsec, 1) })
   return t(`planner.setup.seeing.${campo.seeing_state}` as Chiave)
 }
-const RIQUADRO: CSSProperties = {
-  position: "absolute",
-  zIndex: 21,
-  boxSizing: "border-box",
-  background: "var(--carta)",
-  color: "var(--testo)",
-  boxShadow: "0 24px 60px rgba(0,0,0,.5)",
-  display: "flex",
-  flexDirection: "column",
-  animation: "alFadeUp .2s ease-out both",
-}
 
 /** A choice among few (the tavola's `pillC`), as the shared radio pills. */
 export function Scelta({
@@ -129,7 +118,8 @@ export function Riquadro({
             onChiudi()
           } else trattieni(e)
         }}
-        style={{ ...RIQUADRO, ...stile }}
+        className="al-plan__riquadro-sopra"
+        style={stile}
       >
         {children}
       </div>
@@ -204,13 +194,13 @@ export function SceltaDelSetup({
             <span className="al-plan__testo-44">{campionamento(c.campo)}</span>
           )}
           {c.progetto && (
-            <span style={{ gridColumn: "1 / -1", fontSize: 12, textWrap: "pretty" }}>
+            <span className="al-plan__testo-44">
               {"\u{25cf} "}
               {c.progetto}
             </span>
           )}
           {c.frame && (
-            <span style={{ gridColumn: "1 / -1", fontSize: 12, textWrap: "pretty" }}>
+            <span className="al-plan__testo-44">
               {"\u{25ce} "}
               {c.frame}
             </span>
@@ -227,7 +217,7 @@ export function SceltaDelSetup({
           <span aria-hidden="true" className="al-plan__testo-47" />
           <div className="al-plan__colonna-19">
             <span className="al-plan__testo-7">{t("planner.setup.compare")}</span>
-            <span style={{ display: "flex", flexWrap: "wrap" }}>
+            <span className="al-plan__riga-8">
               <Scelta voci={confronto} aria={t("planner.setup.compare.aria")} />
             </span>
           </div>

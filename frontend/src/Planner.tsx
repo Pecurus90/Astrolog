@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 
 import { useListaPlanner, useOggettoPlanner } from "./api/planner"
@@ -281,15 +281,9 @@ export function Planner() {
   )
 
   const inquadra = piano !== null && piano === scelto && oggetto.data !== undefined
-  const cielo: CSSProperties = {
-    position: "relative",
-    height: inquadra ? ALTEZZA_INQUADRA : ALTEZZA[formato],
-    borderRadius: tel ? "var(--raggio-carta-tel)" : "var(--raggio-carta)",
-    overflow: "hidden",
-    background: `radial-gradient(120% 90% at 50% ${tel ? 52 : 58}%, var(--cielo-fondo) 0%, var(--cielo) 64%)`,
-    color: "var(--cielo-testo)",
-    fontFamily: "var(--carattere)",
-    isolation: "isolate",
+  const cielo = {
+    className: tel ? "al-plan__cielo al-plan__cielo--tel" : "al-plan__cielo",
+    style: { height: inquadra ? ALTEZZA_INQUADRA : ALTEZZA[formato] },
   }
 
   let sezione: ReactNode
@@ -308,7 +302,7 @@ export function Planner() {
     )
   } else if (inquadra && oggetto.data) {
     sezione = (
-      <section aria-label={t("planner.plan.aria", { id: oggetto.data.row.name })} style={cielo}>
+      <section aria-label={t("planner.plan.aria", { id: oggetto.data.row.name })} {...cielo}>
         <PlannerInquadra
           key={piano}
           oggetto={oggetto.data}
@@ -322,12 +316,9 @@ export function Planner() {
     )
   } else if (tel) {
     sezione = (
-      <section
-        aria-label={sito ? t("planner.sky", { sito }) : t("planner.sky.noSite")}
-        style={cielo}
-      >
+      <section aria-label={sito ? t("planner.sky", { sito }) : t("planner.sky.noSite")} {...cielo}>
         {caricoIlCielo && <AlCentro>{t("planner.loading")}</AlCentro>}
-        <div style={{ position: "absolute", top: 10, right: 10, zIndex: 4 }}>
+        <div className="al-plan__angolo">
           <button
             type="button"
             className="al-bottone al-bottone--cielo al-bottone--icona"
@@ -369,30 +360,12 @@ export function Planner() {
             />
           </div>
         )}
-        {scheda && (
-          <div
-            style={{
-              position: "absolute",
-              left: 8,
-              right: 8,
-              bottom: 8,
-              maxHeight: "74%",
-              zIndex: 7,
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            {scheda}
-          </div>
-        )}
+        {scheda && <div className="al-plan__pannello-ricerca-tel">{scheda}</div>}
       </section>
     )
   } else {
     sezione = (
-      <section
-        aria-label={sito ? t("planner.sky", { sito }) : t("planner.sky.noSite")}
-        style={cielo}
-      >
+      <section aria-label={sito ? t("planner.sky", { sito }) : t("planner.sky.noSite")} {...cielo}>
         {caricoIlCielo && <AlCentro>{t("planner.loading")}</AlCentro>}
         <div
           className="al-plan__strato-5"
@@ -439,22 +412,7 @@ export function Planner() {
             </div>
           )}
         </div>
-        {scheda && !listaOn && !critOn && (
-          <div
-            style={{
-              position: "absolute",
-              top: 76,
-              right: 18,
-              width: 344,
-              maxHeight: "calc(100% - 94px)",
-              zIndex: 5,
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            {scheda}
-          </div>
-        )}
+        {scheda && !listaOn && !critOn && <div className="al-plan__pannello-ricerca">{scheda}</div>}
       </section>
     )
   }
@@ -462,9 +420,7 @@ export function Planner() {
   const conAvviso =
     errore || erroreScheda !== null || senzaSito || stato === "pending" || stato === "stale"
   const avvisi = conAvviso && (
-    <div
-      style={{ gridColumn: "1 / -1", display: "flex", flexDirection: "column", gap: tel ? 12 : 16 }}
-    >
+    <div className="al-plan__colonna-22 al-plan--tutta" style={{ gap: tel ? 12 : 16 }}>
       {errore && (
         <Avviso
           tipo="blocco"

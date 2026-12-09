@@ -185,8 +185,8 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
       banda: c.colour ? t("settings.nina.band.colour") : t(BANDE[b]),
     })),
   )
-  const cella = { display: "flex", alignItems: "center", minHeight: 48 }
-  const testa = { padding: "6px 0", fontSize: 12, color: "var(--tenue)" }
+  const cella = (prima: boolean, piu = "") =>
+    "al-imp__nina-cella" + (prima && !tel ? " al-imp__nina-cella--prima" : "") + piu
   return (
     <>
       <div
@@ -200,7 +200,7 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
         }}
       >
         {!tel && (
-          <div role="row" style={{ display: "contents" }}>
+          <div role="row" className="al-imp__nina-contenuto">
             {(
               [
                 "settings.nina.col.camera",
@@ -210,7 +210,7 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
                 "settings.nina.col.binning",
               ] as const
             ).map((k) => (
-              <span key={k} role="columnheader" style={testa}>
+              <span key={k} role="columnheader" className="al-imp__nina-testata">
                 {t(k)}
               </span>
             ))}
@@ -218,46 +218,41 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
         )}
         {righe.map(({ c, b, prima, banda }) => {
           const p = c[b]
-          const bordo = prima ? "1px solid var(--linea)" : "0"
           const manda = (nuova: Partenza) =>
             scrivi.mutate({ ...p, ...nuova, camera_id: c.camera_id, band: b })
           const nomi = { c: c.camera_name, b: banda }
           return (
-            <div key={`${c.camera_id}-${b}`} role="row" style={{ display: "contents" }}>
+            <div key={`${c.camera_id}-${b}`} role="row" className="al-imp__nina-contenuto">
               <span
                 role="cell"
-                style={{
-                  ...cella,
-                  minHeight: tel ? 36 : 48,
-                  display: tel && !prima ? "none" : "flex",
-                  borderTop: bordo,
-                  fontWeight: 600,
-                  gridColumn: tel ? "1 / -1" : "auto",
-                }}
+                className={
+                  "al-imp__nina-cella" +
+                  (prima ? " al-imp__nina-cella--prima" : "") +
+                  (tel ? " al-imp__nina-cella--tel" : "") +
+                  (tel && !prima ? " al-imp__nina-cella--nascosta" : "")
+                }
+                style={{ fontWeight: 600, gridColumn: tel ? "1 / -1" : "auto" }}
               >
                 {prima ? c.camera_name : ""}
               </span>
-              <span
-                role="cell"
-                style={{ ...cella, borderTop: tel ? "0" : bordo, color: "var(--tenue)" }}
-              >
+              <span role="cell" className={cella(prima, " al-imp__nina-cella--banda")}>
                 {banda}
               </span>
-              <span role="cell" style={{ ...cella, borderTop: tel ? "0" : bordo }}>
+              <span role="cell" className={cella(prima)}>
                 <Campo
                   valore={p.gain ?? null}
                   aria={t("settings.nina.gain.aria", nomi)}
                   onNumero={(gain) => manda({ gain })}
                 />
               </span>
-              <span role="cell" style={{ ...cella, borderTop: tel ? "0" : bordo }}>
+              <span role="cell" className={cella(prima)}>
                 <Campo
                   valore={p.offset ?? null}
                   aria={t("settings.nina.offset.aria", nomi)}
                   onNumero={(offset) => manda({ offset })}
                 />
               </span>
-              <span role="cell" style={{ ...cella, borderTop: tel ? "0" : bordo }}>
+              <span role="cell" className={cella(prima)}>
                 <SceltaBinning
                   valore={p.binning ?? null}
                   aria={t("settings.nina.binning.aria", nomi)}
@@ -275,5 +270,5 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
 }
 
 function Campo(p: { valore: number | null; aria: string; onNumero: (n: number | null) => void }) {
-  return <CampoIntero {...p} stile={{ width: 64, minHeight: 36, padding: "0 8px" }} />
+  return <CampoIntero {...p} classe="al-imp__nina-blocco-3" />
 }

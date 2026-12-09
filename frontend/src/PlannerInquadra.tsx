@@ -18,7 +18,7 @@ import {
   notaDelSeeing,
 } from "./PlannerInquadraSetup"
 import { type Inquadra, type Pop, useInquadra } from "./PlannerInquadraStato"
-import { PlannerInquadraStanotte, VETRO } from "./PlannerInquadraStanotte"
+import { PlannerInquadraStanotte } from "./PlannerInquadraStanotte"
 
 type Notte = components["schemas"]["TonightOut"]
 
@@ -46,30 +46,16 @@ export function PlannerInquadra({
   const [snAperto, setSnAperto] = useState(false)
   const { r, s0, pop, setPop } = q
 
-  const fondoCielo: CSSProperties = {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    bottom: 0,
-    right: 436,
-    borderRadius: "var(--raggio-carta)",
-    overflow: "hidden",
-    background: "var(--cielo)",
-    color: "var(--cielo-testo)",
-    isolation: "isolate",
-    userSelect: "none",
-  }
-
   return (
     <div className="al-plan__strato-18">
-      <div style={fondoCielo}>
+      <div className="al-plan__fondo-inquadratura">
         <div
           ref={q.tela}
           role="application"
           tabIndex={0}
           onKeyDown={q.tasto}
           aria-label={t("planner.frame.aria", { id: r.name })}
-          style={{ position: "absolute", inset: 0, outlineOffset: -4 }}
+          className="al-plan__strato-1 al-plan__strato-1--fuoco"
         >
           {/* tavola v84 1126: no centre pill while the Mosaico card is open */}
           <Disegno q={q} centro={pop === "mos" ? null : { l: q.centroL, copia: q.copiaL }} />
@@ -104,7 +90,7 @@ export function PlannerInquadra({
             </span>
             <PillolaDeiFrame q={q} />
           </div>
-          <div className="al-plan__riga-31" style={{ marginLeft: "auto", pointerEvents: "auto" }}>
+          <div className="al-plan__riga-31 al-plan--eventi" style={{ marginLeft: "auto" }}>
             <BottoneAdatta q={q} />
           </div>
         </div>
@@ -196,15 +182,7 @@ export function Disegno({
         />
       )}
       {(nota || !s0) && (
-        <div
-          style={{
-            position: "absolute",
-            left: "50%",
-            top: "45%",
-            transform: "translate(-50%,-50%)",
-            width: telefono ? 280 : 360,
-          }}
-        >
+        <div className="al-plan__messaggio-centro" style={{ width: telefono ? 280 : 360 }}>
           {nota ? (
             <Avviso
               segno={nota.segno}
@@ -266,9 +244,7 @@ export function BottoneSetup({ q, telefono = false }: { q: Inquadra; telefono?: 
       }}
     >
       <span className="al-plan__testo-27">{t("planner.frame.setup")}</span>
-      <b className="al-plan__testo-3" style={{ fontWeight: 600 }}>
-        {q.nomeSetup}
-      </b>
+      <b className="al-plan__testo-3 al-plan__testo-28">{q.nomeSetup}</b>
       {s0 && !telefono && (
         <span className="al-plan__testo-29">{campoScritto(s0.width_deg, s0.height_deg)}</span>
       )}
@@ -287,7 +263,7 @@ export function BottoneAdatta({ q, telefono = false }: { q: Inquadra; telefono?:
       className="al-bottone al-bottone--vetro al-plan__riga-21"
       onClick={q.adatta}
       aria-label={t("planner.frame.adapt.aria")}
-      style={{ flex: "none", ...(telefono && { height: 44 }) }}
+      style={telefono ? { height: 44 } : undefined}
     >
       <svg
         width="15"
@@ -311,22 +287,7 @@ export function PillolaDeiFrame({ q }: { q: Inquadra }) {
   const { inq } = q
   if (!inq) return null
   return (
-    <span
-      role="note"
-      style={{
-        ...VETRO,
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        maxWidth: 480,
-        minHeight: 44,
-        padding: "4px 4px 4px 14px",
-        boxSizing: "border-box",
-        borderRadius: 22,
-        color: "var(--bianco)",
-        fontSize: 13,
-      }}
-    >
+    <span role="note" className="al-plan__riga-28">
       <span aria-hidden="true" className="al-plan__testo-31">
         {inq.segno}
       </span>
@@ -338,15 +299,10 @@ export function PillolaDeiFrame({ q }: { q: Inquadra }) {
         <button
           type="button"
           onClick={inq.on}
-          className="al-bottone al-bottone--piccolo"
-          style={
+          className={
             inq.segno === "!"
-              ? { flex: "none", background: "rgba(255,255,255,.16)", color: "var(--bianco)" }
-              : {
-                  flex: "none",
-                  background: "var(--cielo-accento)",
-                  color: "var(--cielo-accento-testo)",
-                }
+              ? "al-bottone al-bottone--piccolo al-plan__avviso-pulsante al-plan__avviso-pulsante--segno"
+              : "al-bottone al-bottone--piccolo al-plan__avviso-pulsante"
           }
         >
           {inq.az}

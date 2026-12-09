@@ -3,7 +3,6 @@ import { type CSSProperties, type ReactNode, useRef } from "react"
 import type { SetupFrame } from "./api/planner"
 import { gradi, t } from "./i18n"
 import { PillolaDelCampo } from "./PlannerInquadraSetup"
-import { VETRO } from "./PlannerInquadraStanotte"
 
 // [T] Planner v84 964: the ruler moves 5 px a degree
 const PX_PER_GRADO = 5
@@ -62,28 +61,10 @@ export function RigaDellaRotazione({
     <div
       role="group"
       aria-label={t("planner.frame.rotation.group")}
-      style={{
-        ...VETRO,
-        position: "absolute",
-        boxSizing: "border-box",
-        display: "flex",
-        alignItems: "center",
-        borderRadius: 22,
-        color: "var(--bianco)",
-        zIndex: 5,
-        boxShadow: "inset 0 0 0 1px var(--vetro-bordo), var(--ombra-vetro)",
-        ...posto,
-      }}
+      className="al-vetro al-vetro--alto al-plan__rotazione"
+      style={posto}
     >
-      <span
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          flex: "none",
-          minWidth: telefono ? 50 : 92,
-          lineHeight: 1.15,
-        }}
-      >
+      <span className="al-plan__colonna-17" style={telefono ? { minWidth: 50 } : undefined}>
         <span className="al-plan__testo-27" style={{ fontSize: telefono ? 10 : 11 }}>
           {t("planner.frame.rotation")}
         </span>
@@ -138,19 +119,12 @@ export function RigaDellaRotazione({
       </div>
       <button
         type="button"
-        className="al-bottone al-bottone--cielo al-bottone--tessera"
+        className="al-bottone al-bottone--cielo al-bottone--tessera al-plan__colonna-18"
         onClick={onMosaico}
         aria-haspopup="dialog"
         aria-expanded={mosaicoAperto}
         aria-label={t("planner.frame.mosaic.aria", { m: mosaico })}
-        style={{
-          flex: "none",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          justifyContent: "center",
-          minWidth: telefono ? 64 : 76,
-        }}
+        style={telefono ? { minWidth: 64 } : undefined}
       >
         <span className="al-plan__testo-36">{t("planner.frame.mosaic")}</span>
         <b className="al-plan__testo-37">{mosaico}</b>
@@ -271,7 +245,7 @@ export function CartaDelloSchema({
             <i aria-hidden="true" className="al-plan__testo-40" />
             <span className="al-plan__testo-41">{setup}</span>
           </span>
-          <span style={{ display: "flex" }}>
+          <span className="al-plan__riga-29">
             <PillolaDelCampo fit={campo.fit} />
           </span>
         </div>

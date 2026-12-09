@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 
 import { Menu } from "./Menu"
@@ -48,27 +48,14 @@ export function PillolaDellePagine({
         // the Planner stays among the open tabs: a second tap folds them (tavola v84 1144)
         const via = !aperta && !su
         const nome = nomeDellaScheda(a)
-        const stile: CSSProperties = {
-          flex: "1 1 0",
-          maxWidth: via ? 0 : 90,
-          minWidth: 0,
-          opacity: via ? 0 : 1,
-          height: 54,
-          borderRadius: 27,
-          background: "transparent",
-          // [T] tavola v84 1145: the Planner in the sky's accent, the others white
-          color: su ? "var(--cielo-accento)" : "var(--bianco)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 3,
-          padding: via ? 0 : "0 4px",
-          overflow: "hidden",
-          textDecoration: "none",
-          position: "relative",
-          transition: "max-width .5s var(--curva-entrata), opacity .3s, background .3s",
-        }
+        // [T] tavola v84 1145: the Planner in the sky's accent, the others white
+        const linguetta = [
+          "al-plan__colonna-45 al-plan__linguetta",
+          su && "al-plan__linguetta--corrente",
+          via && "al-plan__linguetta--ritirata",
+        ]
+          .filter(Boolean)
+          .join(" ")
         const dentro = (
           <>
             <Tratto d={ICONE[a] ?? ""} lato={22} spessore={1.8} />
@@ -87,11 +74,7 @@ export function PillolaDellePagine({
             <button
               key={a}
               type="button"
-              className="al-tocco"
-              style={{
-                ...stile,
-                background: aperta ? "rgba(255,255,255,.16)" : "transparent",
-              }}
+              className={`al-tocco ${linguetta}${aperta ? " al-plan__linguetta--barra-aperta" : ""}`}
               onClick={() => onAperta(!aperta)}
               aria-current="page"
               aria-expanded={aperta}
@@ -105,8 +88,7 @@ export function PillolaDellePagine({
             <button
               key={a}
               type="button"
-              className="al-tocco"
-              style={stile}
+              className={`al-tocco ${linguetta}`}
               onClick={onAltro}
               aria-label={nomeConScansione(nome, stato)}
               aria-haspopup="menu"
@@ -117,7 +99,7 @@ export function PillolaDellePagine({
             </button>
           )
         return (
-          <Link key={a} to={a} style={stile} aria-label={nome} {...nascosta}>
+          <Link key={a} to={a} className={linguetta} aria-label={nome} {...nascosta}>
             {dentro}
           </Link>
         )
