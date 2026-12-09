@@ -6,6 +6,7 @@ import react from "@vitejs/plugin-react"
 import { defineConfig } from "vitest/config"
 
 import { guardieDelBuild } from "./guardieDelBuild"
+import { vetroNelBuild } from "./vetroNelBuild"
 
 // Il build finisce DENTRO il pacchetto Python, non in `dist/`: dopo un'installazione
 // `frontend/` non esiste piu', e "il frontend si serve da se'" resterebbe vero solo dal
@@ -70,6 +71,7 @@ export default defineConfig({
     react(),
     chiaveNellaPagina(),
     comprimiNelBuild(),
+    vetroNelBuild(),
     // measured 678 444 bytes on 8/12/2026 (step 44.3, Planner texts in the Italian chunk); +5%
     guardieDelBuild({ pagina: "/src/Dashboard.tsx", tetto: 712_000 }),
   ],
