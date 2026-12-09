@@ -27,8 +27,23 @@ l'artefatto: la consegna la annuncia Marco.
   alle fatte, e il caso «provvisorie che la scansione non ha trovato» (file spostati o scartati).
   (2) **Margine per gli scarti**: Impostazione in percentuale (esempio: obiettivo 20 h, +20%: se ne
   pianificano 24), con dove sta (Impostazioni › Planner accanto a Progetto nuovo, o Piano della
-  notte), il valore di partenza con la fonte o «scegli tu», e come il Planner e il Piano della
-  notte dicono che le ore da riprendere includono il margine. Desktop e telefono.
+  notte), partenza 25% (fonte: Exposure Throttle 125% di Target Scheduler), uno per tutta l'app e
+  applicato a ogni filtro, e come il Planner e il Piano della notte dicono che le ore da
+  riprendere includono il margine. Desktop e telefono.
+
+- [da dare] Flat e stelle (Marco, 9/12/2026, `docs/domini/notte-col-plugin.md`). (1) Impostazioni ›
+  Piano della notte, Flat: restano solo i flat col pannello a fine notte, dei soli set usati
+  (filtro + gain + offset + binning), «Flat per set» 25 e «Dark-flat» Si'/No; via la riga
+  Automazione «Flat di cielo», la «Finestra dei flat di cielo» e «Quando» (ogni notte / ogni n
+  giorni / a fine progetto): la chiusura li fa ogni notte se c'e' il pannello. Sulla linea del
+  tempo il blocco «Flat · Hα OIII · 25 + 25» resta, senza la variante del crepuscolo. (2) Nel
+  progetto (Planner, Crea e Modifica) un interruttore «Stelle» Si'/No: con Si' il Piano della notte
+  mette blocchi brevi «Stelle · R G B» nel crepuscolo; serve come si vede il blocco sulla linea del
+  tempo e il suo perche' («stelle nel crepuscolo nautico, 05:10»). (3) Postazione senza sensore di
+  sicurezza (Marco 9/12, D6): le ore «non adatte» del Meteo restano senza riprese; sulla linea del
+  tempo un blocco «Pausa meteo» (park, tetto chiuso, riapre alle {ora}) e, se la notte e' tutta
+  non adatta, lo stato «Stanotte niente piano: il meteo non e' adatto.» (proposta di testo).
+  Desktop e telefono.
 
 - [da dare] Tempi della notte per postazione (Marco, 9/12/2026). Oggi Impostazioni › Piano della
   notte ha un gruppo solo «Tempi della notte» per tutta l'app; diventano **per postazione**, come

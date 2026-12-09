@@ -92,7 +92,9 @@ mano, nessun punteggio. Una riga d'aiuto sotto i pulsanti.
    riga piu' indietro sul suo obiettivo (i rapporti escono dalle ore). Le fasce sono una proposta:
    l'utente le cambia o tiene un filtro solo, con un avviso, mai un blocco. Nessun ordine per altezza.
 6. Le ore «non adatte» del meteo si evitano finche' c'e' altro posto: non sono un conflitto
-   (scelta nostra: Target Scheduler reagisce solo durante la notte).
+   (scelta nostra: Target Scheduler reagisce solo durante la notte). Per una postazione **senza
+   sensore di sicurezza** invece le ore «non adatte» restano vuote: «pausa meteo» col park, e una
+   notte tutta non adatta non ha piano (Marco 9/12, D6 di [`notte-col-plugin.md`](notte-col-plugin.md)).
 7. Due eventi di ricerca sovrapposti: entra quello che ci sta tutto coi margini, a pari merito il
    piu' alto; l'altro resta fra le proposte con «Si sovrappone a {oggetto}: escluso.».
 
@@ -134,8 +136,9 @@ Da tramonto ad alba (Giorno: da alba a tramonto), orizzontale sul desktop.
 - **Avvio** (raffreddamento, unpark, e i passi accesi della postazione: «aspetta che sia sicuro ·
   apre il tetto · apre il coperchio»), **cambio** fra due oggetti (puntamento e centratura,
   autofocus), **chiusura** (park, chiude il tetto, riscaldamento), **flat** dopo la chiusura
-  («Flat · Hα OIII · 25 + 25»; flat di cielo nella fascia del crepuscolo scelta), eventi fissi col
-  lucchetto.
+  («Flat · Hα OIII · 25 + 25», solo col pannello: Marco 9/12, D1 di
+  [`notte-col-plugin.md`](notte-col-plugin.md)), blocchi «stelle» nel crepuscolo per i progetti
+  che le chiedono (D4), eventi fissi col lucchetto.
 - Un pezzo senza tempo scritto non si disegna: «Scrivi i tempi in Impostazioni: {elenco dei
   mancanti}.».
 
@@ -219,8 +222,10 @@ scansione; un margine per gli scarti in percentuale (Impostazione) alza le ore d
 finito lo segna solo l'utente; tutto questo solo nel Deep sky: un oggetto della Ricerca nasce e
 finisce nella sua notte. Quanto manca (Marco 9/12, come Target Scheduler): prima della scansione
 obiettivo + margine − provvisorie, e al tetto il progetto esce dalle proposte con «Segnarlo come
-finito?»; dopo la scansione obiettivo − confermate, e se mancano ore torna nelle proposte. Flat:
-fuori da AstroLog e dal plugin, per ora (Marco 9/12). Autofocus e offset
+finito?»; dopo la scansione obiettivo − confermate, e se mancano ore torna nelle proposte. Flat: col
+pannello nella chiusura del plugin, dei soli set usati (Marco 9/12, D1). **Chi fa cosa nella notte
+col plugin, dal piano all'esecuzione: [`notte-col-plugin.md`](notte-col-plugin.md)**, che vince su
+questo paragrafo. Autofocus e offset
 di fuoco restano in N.I.N.A. Contratto v1 e ADR da scrivere dopo il passo 44.3 C4b. Gia' fissato
 (7/12/2026): il piano porta tutto risolto per la notte (passi dell'automazione accesi, filtri che
 vogliono i flat stanotte); transiti e minimi: posa di AstroLog, il plugin la corregge con 2-5 frame
@@ -293,15 +298,13 @@ plugin non aggiunge regole.
 | «Tetto o cupola motorizzati» | Avvio apre il tetto prima dell'unpark; Chiusura: park, poi chiude |
 | «Sensore di sicurezza» | Avvio: «aspetta che sia sicuro» prima di aprire |
 | «Pannello per i flat» | Avvio apre il coperchio; Chiusura lo chiude; flat a fine notte |
-| «Flat di cielo» (solo senza pannello) | flat al crepuscolo, Sole fra -2° e -7° |
 
-- **Flat** (con pannello o flat di cielo), solo i filtri usati, a fine notte dopo il park:
-  «Flat per filtro» 25 di partenza, avviso sotto 20 «Sotto 20 flat la calibrazione aggiunge
-  rumore.» (20: Sky at Night, forum; 30-50: High Point); «Dark-flat» Si' di partenza, stesso
-  numero, non coi flat di cielo (N.I.N.A. non li fa in quel modo); «Quando»: «ogni notte»
-  (partenza) · «ogni {n} giorni» · «a fine progetto» (Flats Handling di Target Scheduler);
-  «Finestra dei flat di cielo» Sole da -2° a -7°, «nessuna convenzione: scegli tu», istruzione
-  Sky Flat. I flat stanno solo qui: l'app non gestisce i file di calibrazione.
+- **Flat** solo col pannello, ogni notte, dei soli set usati (filtro + gain + offset + binning), a
+  fine notte dopo il park (Marco 9/12, D1 di [`notte-col-plugin.md`](notte-col-plugin.md); supera
+  flat di cielo, «Quando» e la loro finestra): «Flat per set» 25 di partenza, avviso sotto 20
+  «Sotto 20 flat la calibrazione aggiunge rumore.» (20: Sky at Night, forum; 30-50: High Point);
+  «Dark-flat» Si' di partenza, stesso numero. Dark dalla libreria dell'utente. I flat stanno solo
+  qui: l'app non gestisce i file di calibrazione.
 - **Ricerca**: «Supernove piu' brillanti di» mag 17. Le chiavi AAVSO e TNS stanno in Impostazioni ›
   Servizi, con Meteoblue ([`navigazione.md`](navigazione.md)).
 - **Ruota portafiltri**: nessuna opzione, viene dal setup; con la ruota contano i cambi filtro.
