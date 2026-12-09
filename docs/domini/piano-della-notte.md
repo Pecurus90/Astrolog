@@ -250,7 +250,9 @@ plugin non aggiunge regole.
 - **Tempi della notte, per postazione** (Marco, 9/12/2026: montatura, focheggiatore e ruota sono
   della postazione; supera «uguali per tutta l'app»). **Le voci sono i passi della routine del
   plugin** (Marco, 9/12/2026): il plugin manda l'elenco dei passi che esegue, AstroLog ne fa le
-  righe; i valori li scrive l'utente. Vuoti, fonte «nessuna convenzione: scegli tu»
+  righe; dopo ogni notte il plugin manda quanto e' durato ogni passo, e AstroLog propone il
+  valore misurato accanto al campo («misurato: 4 min, ultime 5 notti»), l'utente lo tiene o lo
+  cambia (Marco, 9/12/2026). Senza misure: vuoti, fonte «nessuna convenzione: scegli tu»
   (nessuna fonte da' tempi standard; Target Scheduler non li stima). Il margine sta dentro il
   numero: «Scrivi tempi larghi: il margine sta dentro il numero.».
   - Avvio e chiusura (min): «Raffreddamento della camera» · «Unpark» · «Apertura del tetto» ·

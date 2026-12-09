@@ -30,7 +30,8 @@ l'artefatto: la consegna la annuncia Marco.
   convenzione: scegli tu» e «Scrivi tempi larghi: il margine sta dentro il numero.». Le righe non
   sono piu' un elenco fisso: sono i passi che il plugin N.I.N.A. dice di eseguire (Marco, 9/12),
   quindi la carta regge un passo in piu' o in meno e il caso «plugin mai collegato» (righe di
-  partenza di oggi). Conflitto nuovo per le visite della Ricerca: «Arrivi a {oggetto} con {n} min
+  partenza di oggi). Accanto a ogni campo il valore misurato dal plugin nelle ultime notti
+  («misurato: 4 min, ultime 5 notti») con un gesto per usarlo; senza misure, niente. Conflitto nuovo per le visite della Ricerca: «Arrivi a {oggetto} con {n} min
   di margine.», accanto a quello del transito e del minimo. Desktop e telefono.
 
 ## Date, da controllare alla consegna
