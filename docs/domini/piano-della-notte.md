@@ -248,7 +248,9 @@ plugin non aggiunge regole.
   N.I.N.A. (se no il piano dice «flip nella base» e N.I.N.A. flippa nel transito); «Flip al
   meridiano durante le serie di Ricerca: Si' / No».
 - **Tempi della notte, per postazione** (Marco, 9/12/2026: montatura, focheggiatore e ruota sono
-  della postazione; supera «uguali per tutta l'app»), vuoti, fonte «nessuna convenzione: scegli tu»
+  della postazione; supera «uguali per tutta l'app»). **Le voci sono i passi della routine del
+  plugin** (Marco, 9/12/2026): il plugin manda l'elenco dei passi che esegue, AstroLog ne fa le
+  righe; i valori li scrive l'utente. Vuoti, fonte «nessuna convenzione: scegli tu»
   (nessuna fonte da' tempi standard; Target Scheduler non li stima). Il margine sta dentro il
   numero: «Scrivi tempi larghi: il margine sta dentro il numero.».
   - Avvio e chiusura (min): «Raffreddamento della camera» · «Unpark» · «Apertura del tetto» ·

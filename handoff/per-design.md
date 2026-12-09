@@ -27,8 +27,11 @@ l'artefatto: la consegna la annuncia Marco.
   la carta della postazione accanto al Flip); la postazione senza tempi scritti (la riga «Scrivi
   i tempi in Impostazioni: {mancanti}.» del Piano della notte nomina la postazione); con una
   postazione sola nessuna scelta in piu' a schermo. Stesse righe, unita', fonte «nessuna
-  convenzione: scegli tu» e «Scrivi tempi larghi: il margine sta dentro il numero.». Desktop e
-  telefono.
+  convenzione: scegli tu» e «Scrivi tempi larghi: il margine sta dentro il numero.». Le righe non
+  sono piu' un elenco fisso: sono i passi che il plugin N.I.N.A. dice di eseguire (Marco, 9/12),
+  quindi la carta regge un passo in piu' o in meno e il caso «plugin mai collegato» (righe di
+  partenza di oggi). Conflitto nuovo per le visite della Ricerca: «Arrivi a {oggetto} con {n} min
+  di margine.», accanto a quello del transito e del minimo. Desktop e telefono.
 
 ## Date, da controllare alla consegna
 
