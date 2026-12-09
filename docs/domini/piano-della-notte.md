@@ -252,7 +252,13 @@ plugin non aggiunge regole.
   plugin** (Marco, 9/12/2026): il plugin manda l'elenco dei passi che esegue, AstroLog ne fa le
   righe; dopo ogni notte il plugin manda quanto e' durato ogni passo, e AstroLog propone il
   valore misurato accanto al campo («misurato: 4 min, ultime 5 notti»), l'utente lo tiene o lo
-  cambia (Marco, 9/12/2026). Senza misure: vuoti, fonte «nessuna convenzione: scegli tu»
+  cambia (Marco, 9/12/2026). Forme (plugin, 9/12): `POST /nina/steps` (alla conferma della
+  notte e al cambio delle spunte; `id`, `name`, `group` avvio/oggetto/frame/chiusura, `on`; un
+  passo e' gruppo + id, `filter_change` e `autofocus` stanno in due gruppi; id sconosciuto
+  mostrato col suo `name`); `POST /nina/night_report` a fine notte, in coda se AstroLog e' spento
+  (`night_id`, `step_runs` con `id`, `group`, `start_utc`, `duration_s`, `ok`, `target_key` solo
+  per oggetto); postazione dalla sua chiave. Misurato = mediana delle righe `ok` delle ultime 5
+  notti (scelta nostra: la mediana regge un puntamento finito male). Senza misure: vuoti, fonte «nessuna convenzione: scegli tu»
   (nessuna fonte da' tempi standard; Target Scheduler non li stima). Il margine sta dentro il
   numero: «Scrivi tempi larghi: il margine sta dentro il numero.».
   - Avvio e chiusura (min): «Raffreddamento della camera» · «Unpark» · «Apertura del tetto» ·
