@@ -193,7 +193,8 @@ repos:
         entry: python -B -m pytest -n auto -m "not lento" --cov=astrolog --cov-config=backend/pyproject.toml --cov-fail-under=85 backend/tests
         language: system
         pass_filenames: false
-        always_run: true
+        # push and CI push: only when touched (Marco 9/12); --all-files (PR, Nightly) runs all
+        files: ^(backend/|docs/domini/|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]
       - id: pytest-tools
         name: tools tests
@@ -207,7 +208,7 @@ repos:
         entry: python -m pyright -p backend
         language: system
         pass_filenames: false
-        always_run: true
+        files: ^(backend/|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]
       # The local push runs on Windows only; CI also types the code as Linux and Mac.
       - id: pyright-linux
@@ -215,14 +216,14 @@ repos:
         entry: python -m pyright -p backend --pythonplatform Linux
         language: system
         pass_filenames: false
-        always_run: true
+        files: ^(backend/|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]
       - id: import-linter
         name: import-linter
         entry: lint-imports --config backend/pyproject.toml
         language: system
         pass_filenames: false
-        always_run: true
+        files: ^(backend/|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]
       - id: jscpd
         name: duplicated code
@@ -233,26 +234,27 @@ repos:
           backend/astrolog frontend/src backend/tests
         language: system
         pass_filenames: false
-        always_run: true
+        files: ^(backend/|frontend/src/|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]
       - id: api-types
         name: frontend types match the API
         entry: python tools/tipi.py --check
         language: system
         pass_filenames: false
-        always_run: true
+        files: ^(backend/astrolog/|frontend/src/api/|tools/tipi\.py$|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]
       - id: frontend-build
         name: frontend build (tsc + vite)
         entry: npm --prefix frontend run build --silent
         language: system
         pass_filenames: false
-        always_run: true
+        files: ^(frontend/|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]
       - id: vitest
         name: frontend tests + coverage
         entry: npm --prefix frontend test --silent -- --coverage
         language: system
         pass_filenames: false
-        always_run: true
+        # frontend tests also read the catalogue, the filter vocabulary and the waiting classes
+        files: ^(frontend/|backend/astrolog/(catalog/data|vocab)/|tools/classi_in_attesa\.txt$|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]

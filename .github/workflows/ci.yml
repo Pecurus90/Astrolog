@@ -25,8 +25,14 @@ jobs:
         # arm64 Macs short, a push waited 15 min then cancelled (#50); Intel has no llvmlite
         # wheel (ADR 0043): no Mac at push, arm64 in PRs and at night
         os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
+    env:
+      # a push checks only what it touched (Marco 9/12); PR, Nightly and a new branch check all
+      RANGE: ${{ github.event_name == 'push' && !github.event.created && format('--from-ref {0} --to-ref {1}', github.event.before, github.sha) || '--all-files' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # the push's first parent, for --from-ref
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -50,14 +56,15 @@ jobs:
         if: matrix.part == 'backend'
         env:
           SKIP: frontend-build,vitest
-        run: python -m pre_commit run --all-files --hook-stage manual --show-diff-on-failure
+        shell: bash
+        run: python -m pre_commit run $RANGE --hook-stage manual --show-diff-on-failure
       - name: Frontend build and tests
         if: matrix.part == 'frontend'
         # bash -e on Windows too: pwsh would judge only the last line's exit code
         shell: bash
         run: |
-          python -m pre_commit run --all-files --hook-stage manual frontend-build
-          python -m pre_commit run --all-files --hook-stage manual vitest
+          python -m pre_commit run $RANGE --hook-stage manual frontend-build
+          python -m pre_commit run $RANGE --hook-stage manual vitest
 
   falle:
     name: vulnerabilita' note (ubuntu)
