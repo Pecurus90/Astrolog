@@ -187,6 +187,20 @@ repos:
         entry: '(?i)\b(CREATE|ALTER|DROP)\s+TABLE\b(?!.*ddl-ok)'
         files: ^backend/astrolog/.*\.py$
         stages: [pre-commit, manual]
+      # Copies, dead code, fixed style=, duplicate CSS: tools/ordine_elenco.txt only shrinks.
+      - id: order
+        name: order list only shrinks (touched files)
+        entry: python tools/ordine.py
+        language: system
+        files: &order-files ^(backend/astrolog/.*\.(py|sql)|backend/tests/test_pipeline_.*\.py|frontend/(src|tests)/.*\.(ts|tsx|css)|tools/.*\.py|tools/ordine_elenco\.txt|frontend/(package\.json|knip\.jsonc|eslint\.ordine\.config\.js|stylelint\.ordine\.json)|\.pre-commit-config\.yaml)$
+        stages: [pre-commit]
+      - id: order-whole
+        name: order list only shrinks (whole tree)
+        entry: python tools/ordine.py
+        language: system
+        pass_filenames: false
+        files: *order-files
+        stages: [manual]
 
       - id: pytest-backend
         name: backend tests + coverage >= 85%
@@ -224,17 +238,6 @@ repos:
         language: system
         pass_filenames: false
         files: ^(backend/|\.pre-commit-config\.yaml$)
-        stages: [pre-push, manual]
-      - id: jscpd
-        name: duplicated code
-        # backend/tests: only test_pipeline_*.py (jscpd takes no glob as path; ignore keeps the rest out)
-        entry: >-
-          npx --yes jscpd@4 --min-tokens 60 --threshold 0.001 --reporters console
-          --ignore "**/backend/tests/[!t]*,**/backend/tests/*/**,**/backend/tests/test_[!p]*,**/backend/tests/test_p[!i]*"
-          backend/astrolog frontend/src backend/tests
-        language: system
-        pass_filenames: false
-        files: ^(backend/|frontend/src/|\.pre-commit-config\.yaml$)
         stages: [pre-push, manual]
       - id: api-types
         name: frontend types match the API

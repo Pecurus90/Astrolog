@@ -1,0 +1,222 @@
+# Disordine ancora da sistemare (tools/ordine.py, passo 44.3.2.1). Solo si accorcia.
+# strumento<TAB>file<TAB>voce; una voce nuova e' rosso, una sparita si toglie con --riscrivi.
+jscpd	backend/astrolog/api/objects.py | backend/astrolog/api/objects.py	python
+jscpd	backend/astrolog/fits/walk.py | backend/astrolog/pipeline/walk.py	python
+jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql
+jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql
+jscpd	frontend/src/ModuloDelPezzo.tsx | frontend/src/ModuloDelPezzo.tsx	tsx
+jscpd	frontend/src/TuttoDellOggetto.tsx | frontend/src/TuttoDellaNotte.tsx	tsx
+jscpd	frontend/src/componenti/Avviso.tsx | frontend/src/componenti/Avviso.tsx	tsx
+jscpd	tools/test_guard.py | tools/test_guard.py	python
+jscpd	tools/test_guard.py | tools/test_guard.py	python
+jscpd	tools/test_guard.py | tools/test_guard.py	python
+knip	frontend/package.json	devDependencies stylelint-config-standard
+knip	frontend/src/Avviso.tsx	exports Avanza
+knip	frontend/src/CampoDiRicerca.tsx	files src/CampoDiRicerca.tsx
+knip	frontend/src/CieloFasce.tsx	exports LIVELLO
+knip	frontend/src/ConfermareGuscio.tsx	exports Pillola
+knip	frontend/src/Elenco.tsx	exports Altre
+knip	frontend/src/EliminaDelModulo.tsx	exports inFila
+knip	frontend/src/EliminaDelModulo.tsx	exports percheNo
+knip	frontend/src/FiltriUsati.tsx	exports BarraDeiFiltri
+knip	frontend/src/FramePerFrameDati.ts	types Rettangolo
+knip	frontend/src/Icons.tsx	exports Icon
+knip	frontend/src/Icons.tsx	types IconName
+knip	frontend/src/Icons.tsx	types SegnoDellaMisura
+knip	frontend/src/ImpostazioniSitiSito.tsx	exports scarto
+knip	frontend/src/MeteoDati.ts	types Campo
+knip	frontend/src/ModuloDelPezzo.tsx	exports tecniciDi
+knip	frontend/src/PlannerInquadraComandi.tsx	exports SOPRA_ACCESSO
+knip	frontend/src/PlannerInquadraPose.tsx	exports richiestaDi
+knip	frontend/src/PlannerInquadraSetup.tsx	exports FATTORI
+knip	frontend/src/PlannerInquadraSetup.tsx	exports Riquadro
+knip	frontend/src/RiepilogoComune.tsx	exports Tondo
+knip	frontend/src/Riga.tsx	files src/Riga.tsx
+knip	frontend/src/SelezioneDati.ts	types Grafico
+knip	frontend/src/SelezioneDati.ts	types StatoFrame
+knip	frontend/src/SezioneProgettiFiniti.tsx	exports chiaveDi
+knip	frontend/src/SezioneSenzaData.tsx	exports dataScritta
+knip	frontend/src/TempoDellePose.tsx	files src/TempoDellePose.tsx
+knip	frontend/src/Vuoto.tsx	exports AzioniDelVuoto
+knip	frontend/src/Vuoto.tsx	exports NotaDelVuoto
+knip	frontend/src/api/salvataggio.ts	types ProgettoNuovo
+knip	frontend/src/componenti/CalendarioLuna.tsx	types GradinoLuna
+knip	frontend/src/componenti/Scheletro.tsx	types BloccoScheletro
+knip	frontend/src/componenti/Scheletro.tsx	types GruppoScheletro
+knip	frontend/src/componenti/Scheletro.tsx	types PezzoScheletro
+knip	frontend/src/componenti/Striscia.tsx	types CellaStriscia
+knip	frontend/src/disegnoDelTreno.ts	types Gruppo
+knip	frontend/src/disegnoDelTreno.ts	types Tratto
+knip	frontend/src/pagine.tsx	types Posto
+knip	frontend/src/riconoscitore.tsx	types DoveStaASTAP
+knip	frontend/src/scritto.ts	exports misura
+knip	frontend/src/sito.tsx	types CampiDelSito
+knip	frontend/tests/banco.tsx	exports SENZA_SOGGETTI
+knip	frontend/tests/banco.tsx	exports parolaDi
+knip	frontend/tests/dashboard-banco.tsx	exports NOTTE_ARCHIVIO
+knip	frontend/tests/foglio-compilato.test.ts	unlisted lightningcss
+knip	frontend/tests/meteo-banco.tsx	exports MODELLI
+knip	frontend/tests/notti-banco.tsx	exports APRILE
+knip	frontend/tests/notti-banco.tsx	exports APRILE_MESE
+knip	frontend/tests/notti-banco.tsx	exports Altrove
+knip	frontend/tests/notti-banco.tsx	exports CIELO
+knip	frontend/tests/notti-banco.tsx	exports CRITERI
+knip	frontend/tests/notti-banco.tsx	exports GIUGNO
+knip	frontend/tests/notti-banco.tsx	exports MAGGIO
+knip	frontend/tests/notti-banco.tsx	exports VENTI
+knip	frontend/tests/planner-pagina-banco.ts	exports IC1396
+knip	frontend/tests/planner-pagina-banco.ts	exports NGC7000
+knip	frontend/tests/planner-pagina-banco.ts	exports PROGETTI
+knip	frontend/tests/planner-pagina-banco.ts	exports RIPRESE
+knip	frontend/tests/planner-pagina-banco.ts	exports conFoglioDelPlanner
+knip	frontend/tests/progetti-banco.tsx	exports RIGA
+knip	frontend/tests/progetti-banco.tsx	exports RIGS
+knip	frontend/tests/selezione-banco.tsx	exports GRUPPO
+knip	frontend/tests/selezione-banco.tsx	exports LINGUETTA
+knip	frontend/tests/selezione-banco.tsx	exports NOTTE
+stile	frontend/src/Anno.tsx	{ alignItems: "center" }
+stile	frontend/src/Anno.tsx	{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }
+stile	frontend/src/ArchivioProgetto.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/ArchivioProgetto.tsx	{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 600, }
+stile	frontend/src/ArchivioProgetto.tsx	{ fontSize: 12, lineHeight: 1.45, color: "var(--tenue)", textWrap: "pretty" }
+stile	frontend/src/ArchivioProgetto.tsx	{ minHeight: 44 }
+stile	frontend/src/ArchivioProgetto.tsx	{ minHeight: 44, marginLeft: "auto" }
+stile	frontend/src/AttrezzaturaIndice.tsx	{ background: "var(--carta-2)" }
+stile	frontend/src/AttrezzaturaIndice.tsx	{ background: "var(--traccia)" }
+stile	frontend/src/AttrezzaturaIndice.tsx	{ boxShadow: "inset 0 0 0 1.5px var(--tenue)" }
+stile	frontend/src/AttrezzaturaIndice.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/AttrezzaturaIndice.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/AttrezzaturaIndice.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/CartaPrimaLettura.tsx	{ display: "flex", flexDirection: "column", gap: "10px", padding: "14px 16px", borderRadius: "20px", background: "var(--carta-2)", }
+stile	frontend/src/CartaPrimaLettura.tsx	{ display: "flex", gap: "10px", alignItems: "baseline", flexWrap: "wrap" }
+stile	frontend/src/CartaPrimaLettura.tsx	{ fontSize: "12px", color: "var(--tenue)" }
+stile	frontend/src/CartaPrimaLettura.tsx	{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }
+stile	frontend/src/CartaPrimaLettura.tsx	{ fontSize: "15px", fontWeight: 600 }
+stile	frontend/src/CieloCriteri.tsx	{ textWrap: "pretty" }
+stile	frontend/src/CieloCriteri.tsx	{ textWrap: "pretty" }
+stile	frontend/src/DashboardLuna.tsx	{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, }
+stile	frontend/src/DashboardLuna.tsx	{ display: "grid", gridTemplateColumns: "minmax(0,1fr) auto auto", alignItems: "center", gap: "4px 8px", }
+stile	frontend/src/DashboardLuna.tsx	{ gridColumn: "1 / -1" }
+stile	frontend/src/DashboardMeteo.tsx	{ alignSelf: "flex-start" }
+stile	frontend/src/DashboardMeteo.tsx	{ color: "var(--testo)", fontWeight: 600 }
+stile	frontend/src/DashboardMeteo.tsx	{ display: "flex", alignItems: "center", justifyContent: "flex-end", columnGap: 5, flexWrap: "wrap", }
+stile	frontend/src/DashboardMeteo.tsx	{ display: "flex", flexDirection: "column", gap: 4 }
+stile	frontend/src/DashboardMeteo.tsx	{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--tenue)", }
+stile	frontend/src/DashboardMeteo.tsx	{ display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" }
+stile	frontend/src/DashboardMeteo.tsx	{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", }
+stile	frontend/src/DashboardMeteo.tsx	{ position: "relative", height: 14, fontSize: 10, color: "var(--tenue)" }
+stile	frontend/src/DashboardMeteo.tsx	{ position: "relative", height: 48 }
+stile	frontend/src/DashboardMeteo.tsx	{ width: 12, borderTop: "2px dashed var(--luna-linea)" }
+stile	frontend/src/DashboardNotte.tsx	{ display: "flex", alignItems: "center", gap: 8 }
+stile	frontend/src/DashboardNotte.tsx	{ display: "inline-block" }
+stile	frontend/src/DashboardNotte.tsx	{ flex: 1 }
+stile	frontend/src/DashboardNotte.tsx	{ fontWeight: 600, fontSize: 13 }
+stile	frontend/src/DashboardNotte.tsx	{ fontWeight: 600, marginLeft: 12 }
+stile	frontend/src/DashboardNotte.tsx	{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", }
+stile	frontend/src/DashboardNotte.tsx	{ position: "relative", display: "block", flex: 1, height: 16 }
+stile	frontend/src/DashboardNotte.tsx	{ position: "relative", paddingTop: 34 }
+stile	frontend/src/DettaglioSetup.tsx	{ background: "var(--carta-2)" }
+stile	frontend/src/DettaglioSetup.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/DettaglioSetup.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/FramePerFrame.tsx	{ borderRadius: "50%", width: 44 }
+stile	frontend/src/FramePerFrame.tsx	{ display: "contents" }
+stile	frontend/src/FramePerFrame.tsx	{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginLeft: "auto", }
+stile	frontend/src/FramePerFrame.tsx	{ flex: "none", display: "flex", gap: 2, padding: 2, borderRadius: 999, background: "var(--carta-2)", }
+stile	frontend/src/Impostazioni.tsx	{ gridColumn: "1 / -1" }
+stile	frontend/src/ImpostazioniCartelle.tsx	{ overflowWrap: "anywhere" }
+stile	frontend/src/ImpostazioniSitiOrizzonte.tsx	{ background: "var(--incerto-fondo)", color: "var(--incerto-testo)" }
+stile	frontend/src/Layout.tsx	{ flex: "none" }
+stile	frontend/src/Layout.tsx	{ position: "relative" }
+stile	frontend/src/MeteoCielo.tsx	{ display: "flex", alignItems: "center", gap: 8 }
+stile	frontend/src/MeteoCielo.tsx	{ flex: 1 }
+stile	frontend/src/MeteoCielo.tsx	{ fontWeight: 600, fontSize: 13 }
+stile	frontend/src/MeteoCielo.tsx	{ fontWeight: 600, marginLeft: 12 }
+stile	frontend/src/MeteoCielo.tsx	{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible", }
+stile	frontend/src/MeteoCielo.tsx	{ position: "relative", paddingTop: 34 }
+stile	frontend/src/MeteoMisure.tsx	{ cursor: "pointer" }
+stile	frontend/src/MisureDeiFrame.tsx	{ alignItems: "center" }
+stile	frontend/src/MisureSezioni.tsx	{ alignItems: "flex-end" }
+stile	frontend/src/MisureSezioni.tsx	{ alignItems: "flex-end", textAlign: "right" }
+stile	frontend/src/MisureSezioni.tsx	{ alignItems: "flex-start" }
+stile	frontend/src/MisureSezioni.tsx	{ alignItems: "flex-start", textAlign: "left" }
+stile	frontend/src/MisureSezioni.tsx	{ flex: "none", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
+stile	frontend/src/MisureSezioni.tsx	{ fontWeight: 400 }
+stile	frontend/src/MisureSezioni.tsx	{ fontWeight: 600 }
+stile	frontend/src/MisureSezioni.tsx	{ textAlign: "left" }
+stile	frontend/src/MisureSezioni.tsx	{ textAlign: "right" }
+stile	frontend/src/ModuloDellaRiga.tsx	{ gridColumn: "1 / -1", background: "transparent", padding: 0 }
+stile	frontend/src/NottiCarte.tsx	{ display: "flex", alignItems: "center", gap: 10 }
+stile	frontend/src/NottiCarte.tsx	{ display: "flex", alignItems: "center", gap: 10 }
+stile	frontend/src/PlannerInquadra.tsx	{ marginLeft: "auto" }
+stile	frontend/src/PlannerInquadra.tsx	{ overflow: "auto" }
+stile	frontend/src/PlannerInquadraSetup.tsx	{ padding: "2px 10px 6px" }
+stile	frontend/src/PlannerInquadraTelefono.tsx	{ maxWidth: "100%" }
+stile	frontend/src/PrimoAvvioCornice.tsx	{ color: "var(--male)" }
+stile	frontend/src/Progetti.tsx	{ flex: "0 1 auto", maxWidth: "136px", minWidth: 0, textOverflow: "ellipsis", minHeight: "44px", boxSizing: "border-box", fontFamily: "var(--carattere)", }
+stile	frontend/src/Progetti.tsx	{ gap: "3px" }
+stile	frontend/src/Progetti.tsx	{ margin: "3px 0 1px" }
+stile	frontend/src/ProgettiModifica.tsx	{ alignSelf: "flex-start", maxWidth: "100%", minHeight: "44px", boxSizing: "border-box", fontFamily: "var(--carattere)", }
+stile	frontend/src/ProgettiModifica.tsx	{ display: "flex", flexDirection: "column", gap: "6px", padding: "12px 14px", borderRadius: "16px", boxShadow: "inset 0 0 0 1.5px var(--linea)", }
+stile	frontend/src/ProgettiModifica.tsx	{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }
+stile	frontend/src/ProgettiModifica.tsx	{ fontSize: "14px", fontWeight: 600 }
+stile	frontend/src/ProgettiNotti.tsx	{ borderTop: "1px solid var(--linea)" }
+stile	frontend/src/ProgettiScheda.tsx	{ borderRadius: "50%", width: "44px", fontSize: "18px" }
+stile	frontend/src/ProgettiScheda.tsx	{ display: "contents" }
+stile	frontend/src/ProgettiScheda.tsx	{ display: "grid", gridTemplateColumns: "minmax(0,1fr)" }
+stile	frontend/src/ProgettiScheda.tsx	{ fontWeight: 600, background: "var(--scelta)", color: "var(--scelta-testo)" }
+stile	frontend/src/Ricerca.tsx	{ color: "inherit", textDecoration: "none" }
+stile	frontend/src/RiepilogoComune.tsx	{ alignItems: "center" }
+stile	frontend/src/RiepilogoComune.tsx	{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }
+stile	frontend/src/RiepilogoComune.tsx	{ display: "flex", gap: 10, alignItems: "flex-start", minWidth: 0 }
+stile	frontend/src/RiepilogoComune.tsx	{ flex: "none", width: 32, height: 32, borderRadius: "50%", background: "var(--carta-2)", display: "grid", placeItems: "center", color: "var(--tenue)", }
+stile	frontend/src/RiepilogoComune.tsx	{ marginLeft: "auto" }
+stile	frontend/src/RiepilogoComune.tsx	{ textWrap: "pretty" }
+stile	frontend/src/RiepilogoComune.tsx	{ width: 44, height: 44, marginLeft: "auto", flex: "none" }
+stile	frontend/src/Selezione.tsx	{ borderRadius: "50%", width: 44, flex: "none" }
+stile	frontend/src/Selezione.tsx	{ flex: "none", alignSelf: "flex-start", maxWidth: "100%", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
+stile	frontend/src/Selezione.tsx	{ flex: "none", display: "flex", gap: 2, padding: 2, borderRadius: 999, background: "var(--carta-2)", }
+stile	frontend/src/Selezione.tsx	{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }
+stile	frontend/src/SelezioneSoglie.tsx	{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--tenue)", whiteSpace: "nowrap", }
+stile	frontend/src/SelezioneSoglie.tsx	{ flex: "none", alignSelf: "flex-start", maxWidth: "100%", minHeight: 44, boxSizing: "border-box", fontFamily: "var(--carattere)", }
+stile	frontend/src/SelezioneSoglie.tsx	{ minHeight: 44 }
+stile	frontend/src/TelaioComune.tsx	{ position: "relative", background: "var(--da-confermare-fondo)", color: "var(--da-confermare-testo)", borderRadius: 999, padding: "1px 8px", fontWeight: 600, fontSize: 13, animation: "alPulse 1.6s ease-in-out infinite", }
+stile	frontend/src/TelaioComune.tsx	{ position: "relative", display: "inline-grid", placeItems: "center" }
+stile	frontend/src/TelaioTelefono.tsx	{ display: "flex", gap: 4, maxWidth: "100%", fontSize: 12, lineHeight: 1.2, color: "var(--tenue)", whiteSpace: "nowrap", }
+stile	frontend/src/TelaioTelefono.tsx	{ flex: "none" }
+stile	frontend/src/TelaioTelefono.tsx	{ fontSize: 17, fontWeight: 600, lineHeight: 1.1, color: "var(--testo)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%", }
+stile	frontend/src/TelaioTelefono.tsx	{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }
+stile	frontend/src/TrenoOttico.tsx	{ animation: "alDraw .9s cubic-bezier(.3,.6,.2,1) both" }
+stile	frontend/src/TrenoOttico.tsx	{ cursor: "pointer", transition: "opacity .15s", outline: "none" }
+stile	frontend/src/TrenoOttico.tsx	{ display: "block" }
+stile	frontend/src/TrenoOttico.tsx	{ display: "flex", minWidth: 0 }
+stile	frontend/src/TrenoOttico.tsx	{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 6, }
+stile	frontend/src/TrenoOttico.tsx	{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", }
+stile	frontend/src/TrenoOttico.tsx	{ position: "relative", height: 30 }
+stile	frontend/src/TrenoOttico.tsx	{ width: 22, height: 22, flex: "none", borderRadius: "50%", boxShadow: "inset 0 0 0 1.5px currentColor", display: "grid", placeItems: "center", fontSize: 11, fontWeight: 700, }
+stile	frontend/src/TuttoDellOggetto.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/TuttoDellaNotte.tsx	{ display: "contents" }
+stile	frontend/src/TuttoDellaNotte.tsx	{ display: "flex", alignItems: "center", gap: 8, flex: "none" }
+stile	frontend/src/WizardSite.tsx	{ gridTemplateColumns: "repeat(2,minmax(0,1fr))" }
+stile	frontend/src/componenti/Filtri.tsx	{ background: "var(--scelta-testo)", color: "var(--scelta)" }
+stile	frontend/src/componenti/Modulo.tsx	{ gridColumn: "1 / -1", background: "transparent", padding: 0 }
+stile	frontend/src/componenti/SceltaTema.tsx	{ alignSelf: "flex-start" }
+stile	frontend/src/componenti/SceltaTema.tsx	{ background: "var(--carta)" }
+stile	frontend/src/componenti/SceltaTema.tsx	{ background: "var(--scelta)", color: "var(--scelta-testo)" }
+stile	frontend/src/componenti/SceltaTema.tsx	{ border: "3px solid var(--accento)" }
+stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/componenti/Striscia.tsx	{ color: "var(--tenue)" }
+stile	frontend/src/componenti/Tema.tsx	{ display: "contents" }
+vulture	backend/astrolog/api/models_site.py	class SkyMonthMark
+vulture	backend/astrolog/pipeline/debayer.py	function intensity
+vulture	backend/astrolog/pipeline/debayer.py	function vng
+vulture	backend/astrolog/pipeline/mmt.py	function background_model
+vulture	backend/astrolog/pipeline/reading.py	function scan_once
+vulture	backend/astrolog/pipeline/roots.py	function add_root
+vulture	backend/astrolog/pipeline/trails.py	function trails
+vulture	backend/astrolog/spine/project_panels.py	function panel_centers
+vulture	backend/astrolog/spine/stages.py	function mark_pending
+vulture	backend/astrolog/spine/typeless.py	function answer_at
+vulture	backend/astrolog/spine/undated.py	function rig_nights
+vulture	backend/astrolog/spine/unnamed.py	function key_of_frame

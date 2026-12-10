@@ -1,0 +1,8 @@
+// Run by tools/ordine.py against tools/ordine_elenco.txt (the list only shrinks).
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // called by .pre-commit-config.yaml and tools/, which knip does not read
+  "ignoreDependencies": ["jscpd", "openapi-typescript", "prettier", "stylelint"],
+  // schema.d.ts is generated from the OpenAPI; the second config is loaded by tools/ordine.py
+  "ignore": ["src/api/schema.d.ts", "eslint.ordine.config.js"]
+}

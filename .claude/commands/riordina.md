@@ -7,8 +7,9 @@ argument-hint: [cosa si toglie o si sposta]
 
 Regole comuni in ADR 0015. Passi:
 
-1. **Elenco da strumento**: jscpd per i doppioni, grep degli usi, vulture o knip se installati.
-   Cosa si toglie o si sposta, file per file, con il perche' in una riga.
+1. **Elenco da strumento**: `tools/ordine_elenco.txt` (`tools/ordine.py`: jscpd, knip, vulture,
+   style= fissi, stylelint), grep degli usi. Cosa si toglie o si sposta, file per file, con il
+   perche' in una riga; a lavoro fatto `python tools/ordine.py --riscrivi` toglie le voci sparite.
 2. Se sparisce qualcosa che l'utente vede: **domanda a Marco**. Altrimenti si procede.
 3. **Spostamenti con strumento semantico** (rope, LibCST, ast-grep) o, se a mano, dallo
    `sviluppatore`. Import aggiornati, nessun file lasciato a ponte.
