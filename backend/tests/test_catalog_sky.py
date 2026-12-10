@@ -137,6 +137,46 @@ def test_the_year_is_the_projects_good_months(conn):
     assert [bool(g) for g in buoni.data[:, k]] == [bool(r["good"]) for r in progetto]
 
 
+def _progetto_stretto(conn, chiave, ra, dec):
+    """Un progetto con un solo obiettivo Ha: banda stretta."""
+    p = conn.execute(
+        "INSERT INTO projects (catalog_slug, rig_key, ra_deg, dec_deg, rotation_deg, created_at)"
+        " VALUES (?, 'o|c|500.0', ?, ?, 0, ?)",
+        (chiave, ra, dec, now_iso()),
+    ).lastrowid
+    conn.execute(
+        "INSERT INTO filters(name, passband, created_at) VALUES ('Ha', 'HA', ?)", (now_iso(),)
+    )
+    conn.execute(
+        "INSERT INTO project_goals(project_id, panel, filter_key, goal_s)"
+        " VALUES (?, 0, 'ha', 3600)",
+        (p,),
+    )
+
+
+def test_a_narrowband_project_has_the_same_months_in_the_planner(conn):
+    """Issue #141, scelta di Marco: un progetto solo banda stretta col crepuscolo nautico ammesso
+    ha gli stessi mesi in Progetti e nel Planner, crepuscolo compreso; senza progetto, buio."""
+    _cielo(conn)
+    config.write(conn, "planner_twilight", "nautical")
+    _progetto_stretto(conn, *POLARIS)
+    project_seasons.refresh(conn, NOTTE)
+    catalog_sky.follow(conn, NOTTE)
+
+    anno = catalog_sky.read_part(conn, "year")
+    buoni = catalog_sky.read_part(conn, "good")
+    assert anno is not None and buoni is not None
+    k = anno.keys.index("polaris")
+    progetto = rows(conn, "SELECT visible_s, good FROM project_seasons ORDER BY month")
+    assert [int(s) for s in anno.data[:, k]] == pytest_approx_list(
+        [r["visible_s"] for r in progetto]
+    )
+    assert [bool(g) for g in buoni.data[:, k]] == [bool(r["good"]) for r in progetto]
+    # M 31 non e' un progetto: resta sul buio astronomico, come stanotte da solo
+    m31 = anno.keys.index("m-31")
+    assert abs(int(anno.data[11, m31]) - _da_solo(*M31[1:]).visible_s) <= 1
+
+
 def pytest_approx_list(valori):
     import pytest
 

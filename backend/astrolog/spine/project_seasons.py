@@ -63,6 +63,16 @@ def darkest(bands: frozenset[MoonBand] | None, prefs: config.Preferences) -> sun
     return sun.Sky.NAUTICAL if prefs.planner_twilight == "nautical" and narrow else sun.Sky.DARK
 
 
+def nautical_objects(conn: sqlite3.Connection, prefs: config.Preferences) -> frozenset[str]:
+    """Catalogue keys whose every project counts the nautical twilight: the Planner's months of
+    that object are its projects' (#141); any other object keeps the astronomical dark."""
+    bands = goal_bands(conn)
+    skies: dict[str, set[sun.Sky]] = {}
+    for project_id, key in conn.execute("SELECT id, catalog_slug FROM projects"):
+        skies.setdefault(key, set()).add(darkest(bands.get(project_id), prefs))
+    return frozenset(k for k, s in skies.items() if s == {sun.Sky.NAUTICAL})
+
+
 def centres(conn: sqlite3.Connection) -> dict[int, Target]:
     """A body moves: no centre, no season (planner.md, Sistema solare)."""
     return {

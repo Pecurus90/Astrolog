@@ -119,11 +119,14 @@ def tonight_basis(conn: sqlite3.Connection, site: Site, night: str, p: config.Pr
     ])  # fmt: skip
 
 
-def _year_basis(conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences) -> str:
-    """JSON of what the year's parts depend on: year, site, settings, catalogue."""
+def _year_basis(
+    conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences, nautical: frozenset[str]
+) -> str:
+    """JSON of what the year's parts depend on: year, site, settings, catalogue, the objects
+    counted in the nautical twilight."""
     return json.dumps([
         VERSION, year, site.place(), p.planner_alt_deg, p.planner_month_min,
-        p.planner_season_pct, _catalogue(conn),
+        p.planner_season_pct, _catalogue(conn), sorted(nautical),
     ])  # fmt: skip
 
 
@@ -352,22 +355,27 @@ def _write_points(
 
 
 def _year(conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences) -> bool:
-    """The 15th of each month, astronomical dark, the Moon not counted: as projects' months."""
-    basis = _year_basis(conn, site, year, p)
+    """The 15th of each month, the Moon not counted: as projects' months, astronomical dark, or
+    the nautical twilight for an object whose projects all count it (#141)."""
+    nautical = project_seasons.nautical_objects(conn, p)
+    basis = _year_basis(conn, site, year, p, nautical)
     if _basis_of(conn, "year") == basis:
         return False
     objs = objects(conn)
+    twilit = [k for k, key in enumerate(objs.keys) if key in nautical]
     months = np.empty((12, len(objs.keys)))
     for m in range(12):
         day = dt.date(year, m + 1, project_seasons.MID_MONTH).isoformat()
         start, hours = night_window(day, site.timezone)
-        dark = sun.sky_spans(
-            sun.night_bands(start, site.latitude, site.longitude, hours=hours), sun.Sky.DARK
-        )
-        instants = _cropped(night_grid(start, hours=hours, step_min=GRID_STEP_MIN), dark)
+        bands = sun.night_bands(start, site.latitude, site.longitude, hours=hours)
+        dark = sun.sky_spans(bands, sun.Sky.DARK)
+        widest = sun.sky_spans(bands, sun.Sky.NAUTICAL) if twilit else dark
+        instants = _cropped(night_grid(start, hours=hours, step_min=GRID_STEP_MIN), widest)
         sky = many.fixed_altaz_many(objs.ra, objs.dec, instants, site.latitude, site.longitude)
         margin = _margin(sky.alt, _floor(site, sky.az), p.planner_alt_deg)
         months[m] = many.visible_s_many(instants, margin, dark)
+        if twilit:
+            months[m, twilit] = many.visible_s_many(instants, margin[:, twilit], widest)
     seconds = months.astype(np.int32)
     good = np.array(
         [project_seasons.good_months(seconds[:, k].tolist(), p) for k in range(len(objs.keys))]

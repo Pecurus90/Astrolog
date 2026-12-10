@@ -252,6 +252,21 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/spine/catalog_sky.py _year_basis -> backend/astrolog/spine/catalog_sky.py tonight_basis: diversa perche' quella e' la base di stanotte, questa dell'anno
+backend/astrolog/spine/catalog_sky.py _year_basis -> backend/astrolog/api/year.py this_year: diversa perche' quella dice l'anno corrente alla pagina
+backend/astrolog/spine/catalog_sky.py _year_basis -> backend/astrolog/spine/catalog_sky.py _year: diversa perche' quella calcola l'anno, questa dice da cosa dipende
+backend/astrolog/spine/catalog_sky.py _year_basis -> backend/astrolog/spine/project_seasons.py nautical_objects: diversa perche' la riceve come parte della base
+backend/astrolog/spine/catalog_sky.py _year_basis -> frontend/src/Anno.tsx useAnno: diversa perche' quella e' un hook della pagina che legge l'anno
+backend/astrolog/spine/catalog_sky.py _year -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' quella calcola una notte sola
+backend/astrolog/spine/catalog_sky.py _year -> backend/astrolog/spine/catalog_sky.py _tonight: diversa perche' quella scrive stanotte, questa i 12 mesi
+backend/astrolog/spine/catalog_sky.py _year -> backend/astrolog/spine/catalog_sky.py _year_basis: diversa perche' la usa per sapere se riscrivere
+backend/astrolog/spine/catalog_sky.py _year -> backend/astrolog/spine/project_seasons.py nautical_objects: diversa perche' la usa per sapere quali oggetti contano il crepuscolo
+backend/astrolog/spine/catalog_sky.py _year -> backend/astrolog/spine/project_seasons.py _months: diversa perche' quella conta un progetto sul suo centro d'inquadratura, questa tutto il catalogo in blocco; stessi mesi a stesso centro (test_the_year_is_the_projects_good_months, test_a_narrowband_project_has_the_same_months_in_the_planner)
+backend/astrolog/spine/project_seasons.py nautical_objects -> backend/astrolog/spine/project_seasons.py darkest: diversa perche' la usa per ogni progetto e la riporta all'oggetto
+backend/astrolog/spine/project_seasons.py nautical_objects -> backend/astrolog/spine/catalog_sky.py _year: diversa perche' quella la chiama per i mesi del catalogo
+backend/astrolog/spine/project_seasons.py nautical_objects -> backend/astrolog/spine/catalog_sky.py _year_basis: diversa perche' quella la mette nella base dell'anno
+backend/astrolog/spine/project_seasons.py nautical_objects -> backend/astrolog/spine/project_seasons.py _projects: diversa perche' quella prepara i progetti da ricalcolare
+backend/astrolog/spine/project_seasons.py nautical_objects -> backend/astrolog/weather/verdict.py _share: diversa perche' quella e' la quota delle ore del Meteo
 backend/astrolog/spine/project_frames.py _seen -> backend/astrolog/spine/project_frames.py _home: diversa perche' quella trova il progetto del frame, questa compone la riga vista
 backend/astrolog/spine/project_frames.py _seen -> backend/astrolog/spine/project_frames.py write: diversa perche' quella scrive i frame dei progetti usando questa
 backend/astrolog/spine/project_frames.py _seen -> backend/astrolog/spine/archive_finished.py _done: diversa perche' quella dice quando il titolare ha finito, leggendo la notte che questa porta

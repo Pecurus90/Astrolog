@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5353 (funzioni 2922, componenti 409, costanti 2022).
+Voci: 5354 (funzioni 2923, componenti 409, costanti 2022).
 
 ## backend/astrolog/__main__.py
 
@@ -2827,8 +2827,8 @@ Voci: 5353 (funzioni 2922, componenti 409, costanti 2022).
 - `_windows` funzione: First and last sample above the minimum and the horizon in the astronomical dark, any direction, the Moon not counted (tavola Planner v84:1027); -1: none. On the 3-minute grid.
 - `_write_part` funzione: Stores a part, matrix compressed with its dtype and shape.
 - `_write_points` funzione: Per object: highest in the dark as `target_night`, the culmination with the Sun under the horizon as the Dashboard (planner.md), the Moon at midnight and each band's rule on it.
-- `_year` funzione: The 15th of each month, astronomical dark, the Moon not counted: as projects' months.
-- `_year_basis` funzione: JSON of what the year's parts depend on: year, site, settings, catalogue.
+- `_year` funzione: The 15th of each month, the Moon not counted: as projects' months, astronomical dark, or the nautical twilight for an object whose projects all count it (#141).
+- `_year_basis` funzione: JSON of what the year's parts depend on: year, site, settings, catalogue, the objects counted in the nautical twilight.
 - `altitudes_of` funzione: The Criteri's steps and the Impostazioni's own altitude, which may sit between two.
 - `follow` funzione: Only what is stale; whether anything was written. Without a home site or its zone, no sky is known and none is kept.
 - `objects` funzione: Catalogue entries and added objects: keys with RA and Dec arrays, degrees.
@@ -3998,6 +3998,7 @@ Voci: 5353 (funzioni 2922, componenti 409, costanti 2022).
 - `darkest` funzione: Nautical only where it is allowed and every goal filter is narrow: a broad one keeps the astronomical dark (planner.md, "Crepuscolo ammesso"). Without goals, broad.
 - `goal_bands` funzione: The Moon bands of each project's goal filters; a project without goals is absent.
 - `good_months` funzione: Enough hours on the 15th and a share of the best month: both from Impostazioni.
+- `nautical_objects` funzione: Catalogue keys whose every project counts the nautical twilight: the Planner's months of that object are its projects' (#141); any other object keeps the astronomical dark.
 - `refresh` funzione: Only the stale projects; how many were written. Without a home site, or its zone, no month is known and none is kept.
 
 ## backend/astrolog/spine/project_sky.py

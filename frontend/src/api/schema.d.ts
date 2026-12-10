@@ -9096,7 +9096,7 @@ export interface components {
             month: number;
             /**
              * Visible S
-             * @description Above the Impostazioni's altitude in the dark, the 15th.
+             * @description Above the Impostazioni's altitude in the dark, the 15th; in the nautical twilight too when every project of the object counts it (#141).
              */
             visible_s: number;
             /** Good */

@@ -176,7 +176,10 @@ class SkyTrackPoint(BaseModel):
 
 class SkyMonth(BaseModel):
     month: int
-    visible_s: int = Field(description="Above the Impostazioni's altitude in the dark, the 15th.")
+    visible_s: int = Field(
+        description="Above the Impostazioni's altitude in the dark, the 15th; in the nautical "
+        "twilight too when every project of the object counts it (#141)."
+    )
     good: bool
 
 
