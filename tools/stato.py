@@ -174,8 +174,11 @@ def design_lines(queue: str, last_delivery: str, dirty: bool) -> list[str]:
     if to_give or given:
         first = f"Per Design: {to_give} voci da dare, {given} data in attesa della consegna"
         first += f" ({QUEUE})"
-    match = re.search(r"^Consegna controllata: (\w+)", queue, re.M)
+    match = re.search(r"^Consegna controllata: ([0-9a-f]{7,40})\b", queue, re.M)
     checked = match[1] if match else ""
+    if not checked and re.search(r"^Consegna controllata:", queue, re.M):
+        return [first, f"Consegna di Design: la riga Consegna controllata di {QUEUE}"
+                " non porta l'hash della consegna"]  # fmt: skip
     same = bool(checked and last_delivery) and (
         last_delivery.startswith(checked) or checked.startswith(last_delivery)
     )

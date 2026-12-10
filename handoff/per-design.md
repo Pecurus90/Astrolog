@@ -9,7 +9,8 @@ consegna nuova.
 `[data]` sulle tavole: una voce fatta **si cancella subito**; di una fatta a meta' resta solo
 cio' che manca, di nuovo `[da dare]`. Il testo lungo di un brief sta nel suo file accanto.
 
-Consegna controllata: v95 (9/12, zip di Marco), in `handoff/design/` al posto della v94: fatta la
+Consegna controllata: 0de5e4c3 (v95, 9/12, zip di Marco; la riga apre con l'hash di
+`git log -1 --format=%h -- handoff/design`, mai col nome della versione), in `handoff/design/` al posto della v94: fatta la
 voce dei 90 stili fissi del Planner (sezione «v95» del foglio, tabella in «Da v94 a v95»).
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che

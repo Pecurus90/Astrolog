@@ -186,6 +186,15 @@ def test_a_delivery_not_yet_checked_is_said():
     )
 
 
+def test_a_checked_line_without_a_hash_is_named_not_taken_as_new():
+    """A version name (v95) never matches a commit: say the line is wrong, not NUOVA."""
+    text = QUEUE.replace("abc1234", "v95 (9/12)")
+    assert stato.design_lines(text, "abc1234", dirty=False)[1] == (
+        "Consegna di Design: la riga Consegna controllata di handoff/per-design.md"
+        " non porta l'hash della consegna"
+    )
+
+
 def test_an_empty_queue_says_so():
     text = "# Per Design\n\nConsegna controllata: abc1234\n\n- [fatta v63] x\n"
     assert stato.design_lines(text, "abc1234", dirty=False)[0] == "Per Design: niente da dare"
