@@ -2,9 +2,12 @@
 calibrazione, che la scansione scrive dalla scheda (`pipeline/rewrite.py`).
 I campi del frame li legge la scheda della pipeline (`test_pipeline_card.py`)."""
 
+import math
+
 import pytest
 
-from astrolog.fits.header_wcs import solved, wcs_rotation_deg, wcs_scale
+from astrolog.fits.header_wcs import scale_from_cd, solved, wcs_rotation_deg, wcs_scale
+from astrolog.pipeline.footprint import footprint
 from astrolog.pipeline.rewrite import says_calibrated, text
 
 
@@ -29,9 +32,19 @@ def test_the_scale_comes_from_the_cd_matrix_or_from_cdelt():
     e' un'altra cosa e vive in `units` (la prova `test_solve_field_from_the_header`)."""
     cd11, cd21 = 0.000402, 0.0000115
     header = {"CD1_1": cd11, "CD1_2": 0.0, "CD2_1": cd21, "CD2_2": cd11}
-    assert wcs_scale(header) == pytest.approx((cd11**2 + cd21**2) ** 0.5 * 3600.0, abs=1e-4)
+    assert wcs_scale(header) == pytest.approx(cd11 * 3600.0, abs=1e-4)  # radice di |det|
     assert wcs_scale({"CDELT1": -0.000402}) == pytest.approx(0.000402 * 3600.0, abs=1e-4)
     assert wcs_scale({"PIXSIZE1": 3.76}) is None
+
+
+def test_one_scale_for_one_solution():
+    """Issue #141: la scala salvata e quella del campo inquadrato venivano da due formule (asse 1
+    contro radice di |det|): pixel non quadrati, 3,60 contro 3,77"/px. Una sola, `scale_from_cd`."""
+    cd = (0.001, 0.0, 0.0, 0.0011)
+    header: dict[str, float] = dict(zip(("CD1_1", "CD1_2", "CD2_1", "CD2_2"), cd, strict=True))
+    shape = footprint(cd, (1.0, 1.0), (10.0, 20.0), (100, 100), bottom_up=False)
+    assert wcs_scale(header) == pytest.approx(shape.scale_arcsec_px)
+    assert scale_from_cd(cd) == pytest.approx(math.sqrt(0.001 * 0.0011) * 3600.0)
 
 
 def test_rotation_is_crota2_from_cd_matrix():

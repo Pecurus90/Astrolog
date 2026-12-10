@@ -22,12 +22,19 @@ def solved(header: HeaderLike) -> bool:
     return any(header.get(k) is not None for k in _CD_KEYS)
 
 
+def scale_from_cd(cd: tuple[float, float, float, float]) -> float:
+    """Arcsec per pixel of (CD1_1, CD1_2, CD2_1, CD2_2): root of the pixel area, square or not."""
+    cd11, cd12, cd21, cd22 = cd
+    # [C astrometry.net util/sip.c tan_pixel_scale: sqrt(fabs(det CD)) * 3600]
+    return math.sqrt(abs(cd11 * cd22 - cd12 * cd21)) * 3600.0
+
+
 def wcs_scale(header: HeaderLike) -> float | None:
-    """Arcseconds per pixel, binning included: from the CD matrix, falling back to `CDELT1`."""
-    cd11 = as_float(header.get("CD1_1"))
-    cd21 = as_float(header.get("CD2_1"))
-    if cd11 is not None and cd21 is not None:
-        return math.sqrt(cd11 * cd11 + cd21 * cd21) * 3600.0
+    """Arcseconds per pixel, binning included: from the CD matrix (a missing cell reads 0, WCS
+    Paper I), falling back to `CDELT1`."""
+    cd11, cd12, cd21, cd22 = (as_float(header.get(k)) or 0.0 for k in _CD_KEYS)
+    if scale := scale_from_cd((cd11, cd12, cd21, cd22)):
+        return scale
     cdelt1 = as_float(header.get("CDELT1"))
     if cdelt1 is not None:
         return abs(cdelt1) * 3600.0

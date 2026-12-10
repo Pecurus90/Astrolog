@@ -86,7 +86,8 @@ class Wcs:
 
 
 def scale_arcsec(cd1_2: float, cd2_2: float) -> float:
-    """ASTAP's cdelt2 from the matrix (new_to_old_WCS), in arcseconds."""
+    """ASTAP's cdelt2 from the matrix (new_to_old_WCS), in arcseconds: the port keeps ASTAP's
+    axis, not `header_wcs.scale_from_cd` (Issue #141, wanted variant)."""
     return math.hypot(cd1_2, cd2_2) * 3600.0
 
 

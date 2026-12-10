@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5342 (funzioni 2910, componenti 409, costanti 2023).
+Voci: 5343 (funzioni 2911, componenti 409, costanti 2023).
 
 ## backend/astrolog/__main__.py
 
@@ -992,9 +992,10 @@ Voci: 5342 (funzioni 2910, componenti 409, costanti 2023).
 
 - `ROTATION_KEYS` costante: header keys of the old-style rotation angle, first wins
 - `_CD_KEYS` costante: Header keys of the CD rotation-scale matrix.
+- `scale_from_cd` funzione: Arcsec per pixel of (CD1_1, CD1_2, CD2_1, CD2_2): root of the pixel area, square or not.
 - `solved` funzione: `PLTSOLVD` true, `WCSAXES`, or the CD matrix. A bare `CRVAL1` is the mount's pointing, not a solution.
 - `wcs_rotation_deg` funzione: CROTA2 convention in [0, 360). A matrix without `CD1_2` reads 0 (WCS Paper I); with `CD1_2` and `CD2_2` both zero it is degenerate and the angle stays unknown.
-- `wcs_scale` funzione: Arcseconds per pixel, binning included: from the CD matrix, falling back to `CDELT1`.
+- `wcs_scale` funzione: Arcseconds per pixel, binning included: from the CD matrix (a missing cell reads 0, WCS Paper I), falling back to `CDELT1`.
 
 ## backend/astrolog/fits/walk.py
 
@@ -2050,7 +2051,7 @@ Voci: 5342 (funzioni 2910, componenti 409, costanti 2023).
 - `as_sixteen_bit` funzione: The image and its top as ASTAP loads it: 0..1 or far over 16 bit rescaled to 65535.
 - `best_mean` funzione: get_best_mean: outside 1.5 sigma (from the MAD) out, the rest weighted by SNR.
 - `calibrate` funzione: Zero point from the catalogue stars, sky from the histogram; colour on 2x2 blocks. None: no star calibrates.
-- `scale_arcsec` funzione: ASTAP's cdelt2 from the matrix (new_to_old_WCS), in arcseconds.
+- `scale_arcsec` funzione: ASTAP's cdelt2 from the matrix (new_to_old_WCS), in arcseconds: the port keeps ASTAP's axis, not `header_wcs.scale_from_cd` (Issue #141, wanted variant).
 - `sky_brightness` funzione: ZP - 2.5 log10((sky - pedestal - bias) / scale^2) + extinction; nothing left: None.
 - `sky_mode` funzione: get_hist and get_background: the histogram's mode from 1 to the mean, borders left out; the mean if over 1.5 times the mode.
 - `smedian` funzione: ASTAP's SMedian: odd and over 3, the mean of the three middle values.

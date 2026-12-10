@@ -4,6 +4,7 @@ Formulas: Calabretta & Greisen 2002 (WCS Paper II), TAN projection, which ASTAP 
 import math
 from dataclasses import dataclass
 
+from ..fits.header_wcs import scale_from_cd
 from ..units import field_deg
 from .sky import deproject
 
@@ -31,7 +32,7 @@ def footprint(
     copies) give det > 0 on a normal frame; from bottom, rule reversed."""
     cd11, cd12, cd21, cd22 = cd
     det = cd11 * cd22 - cd12 * cd21
-    scale = math.sqrt(abs(det)) * 3600.0
+    scale = scale_from_cd(cd)
     sign = 1.0 if det > 0 else -1.0  # CDELT1's sign in ASTAP's .ini: 27 of 27 measured
     # Paper II eq. 189 angle of each axis; skew: their gap (Paper II wants it zero, no number)
     first_axis = math.atan2(sign * cd21, sign * cd11)

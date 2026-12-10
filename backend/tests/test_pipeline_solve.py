@@ -548,7 +548,10 @@ def test_a_result_with_decimal_commas_is_read(conn, tmp_path):
     nas = tmp_path / "nas"
     nina_light(nas / "a.fits", 1, _SKY)
     root = _scanned(conn, nas)
-    comma = "PLTSOLVD=T\nCRVAL1=100,5\nCRVAL2=20,25\nCD1_1=-2,6E-004\nCD2_1=-2,7E-004\n"
+    comma = (
+        "PLTSOLVD=T\nCRVAL1=100,5\nCRVAL2=20,25\nCD1_1=-2,6E-004\nCD1_2=2,7E-004\n"
+        "CD2_1=-2,7E-004\nCD2_2=-2,6E-004\n"
+    )
     _solve(conn, root, FakeAstap(comma), tmp_path)
     [row] = _solutions(conn)
     assert row["outcome"] == "solved" and row["ra_deg"] == pytest.approx(100.5)
