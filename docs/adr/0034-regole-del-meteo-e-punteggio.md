@@ -48,7 +48,7 @@ di Marco:
 - **Trasparenza** (si esce?), per ora = 100 x (1 - nuvole) x min(1, e^(-2 (AOD - 0,1))); 0 con
   un "no": pioggia, nebbia, nuvole oltre 50%, vento da 29, raffica oltre 25. Allo zenit, 550 nm.
   Notte = media delle ore di buio astronomico, ogni ora pesata per i suoi minuti di buio; senza
-  buio astronomico il buio nautico, detto. Aerosol assente: fuori, "senza aerosol" accanto.
+  buio astronomico il Sole sotto -12, detto in gradi (Issue #141). Aerosol assente: fuori, "senza aerosol" accanto.
 - **Verdetto**: buona da 70, incerta da 40. Misurato sull'archivio di Marco (105 notti con frame,
   76 piene, 684 senza, 2024-2026, storico Open-Meteo): l'86% delle notti piene sopra 70, delle
   notti senza frame il 21% (due terzi con la Luna oltre il 50%); 60/35 e 80/50 peggio.

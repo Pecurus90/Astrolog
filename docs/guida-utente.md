@@ -741,8 +741,8 @@ per un Schmidt-Cassegrain da 20 cm con pixel fini. Il giudizio guarda l'ora pegg
 come la carta Seeing. Se all'ottica manca l'apertura, la carta lo dice e la scrivi in Attrezzatura.
 Senza il numero del seeing la carta non c'e'.
 
-D'estate al nord, dove il buio astronomico non arriva, le ore di posa si contano nel buio nautico
-(il Sole sotto i 12 gradi) e la notte lo dice: *ore di posa nel buio nautico*; ancora piu' a nord,
+D'estate al nord, dove il buio astronomico non arriva, le ore di posa si contano col Sole sotto i 12 gradi
+e la notte lo dice: *ore di posa col Sole sotto −12°*; ancora piu' a nord,
 dove manca anche quello, si contano col Sole sotto l'orizzonte, e la notte dice anche questo. Dove
 il Sole non tramonta legge *Nessun buio* e, sotto, che non c'e' nessuna ora di buio, senza carte.
 Se il modello non da' le nuvole di tutte le ore la notte dice solo *Non disponibile*, senza ore di

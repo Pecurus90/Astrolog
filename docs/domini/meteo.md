@@ -27,7 +27,7 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
 | Senza sito predefinito la pagina mi manda a dichiararlo, e non chiede niente a nessuno | `test_without_a_home_site_the_page_says_so_and_asks_nothing`, *senza sito predefinito manda a dichiararlo* |
 | Un sito predefinito senza fuso orario lo dice, invece di aspettare una previsione che non arrivera' | `test_a_home_site_without_a_timezone_is_said`, *un sito predefinito senza fuso orario lo dice, e porta a sistemarlo* |
 | Una risposta senza notti intere non cancella la previsione di prima, e una nuova non tocca gli altri siti ne' il meteo osservato | `test_an_answer_that_brings_no_whole_night_leaves_the_last_forecast_alone`, `test_a_new_forecast_leaves_other_sites_and_the_observed_weather_alone` |
-| D'estate al nord, dove il buio astronomico non arriva, il verdetto guarda il buio nautico (Sole sotto -12°, ADR 0035) e lo dice; dove manca anche quello, le ore col Sole sotto l'orizzonte, detto; dove il Sole non tramonta non c'e' verdetto (tre gradini: Marco, 19/11/2026) | `test_without_astronomical_dark_the_night_is_the_nautical_dark`, `test_without_astronomical_dark_the_nautical_dark_is_judged_by_its_minutes`, `test_the_nautical_dark_shares_of_a_june_night_at_fifty_degrees`, `test_without_dark_the_night_is_the_hours_with_the_sun_down`, `test_where_the_sun_never_sets_there_is_no_verdict`, *dove il buio non arriva conta le ore col Sole sotto l'orizzonte, e dove il Sole non tramonta non da' un verdetto finto* |
+| D'estate al nord, dove il buio astronomico non arriva, il verdetto guarda le ore col Sole sotto -12° (ADR 0035) e dice i gradi, non «nautico», che per convenzione e' la fascia -6..-12 (Marco, Issue #141); dove manca anche quello, le ore col Sole sotto l'orizzonte, detto; dove il Sole non tramonta non c'e' verdetto (tre gradini: Marco, 19/11/2026) | `test_without_astronomical_dark_the_night_is_the_nautical_dark`, `test_without_astronomical_dark_the_nautical_dark_is_judged_by_its_minutes`, `test_the_nautical_dark_shares_of_a_june_night_at_fifty_degrees`, `test_without_dark_the_night_is_the_hours_with_the_sun_down`, `test_where_the_sun_never_sets_there_is_no_verdict`, *dove il buio non arriva conta le ore col Sole sotto l'orizzonte, e dove il Sole non tramonta non da' un verdetto finto* |
 | Le prime tre notti hanno le ore; dalla quarta alla settima vedo solo la tendenza, detta meno affidabile | `test_three_nights_are_full_and_the_following_are_a_trend`, `test_a_trend_night_keeps_the_moon_as_written`, *dalla quarta notte mostra la tendenza, senza ore* |
 | Accanto al verdetto leggo quanti modelli sono d'accordo | `test_each_night_says_how_many_models_agree`, *in testa le Ore di posa col semaforo, le bande e l'accordo, e nella fila da che ora a che ora* |
 | Per la planetaria vedo il jet stream, l'aerosol e, con la chiave Meteoblue, il seeing; nessun dato a fasce o ogni tre ore | `test_the_sky_aloft_joins_the_wind_of_the_model_and_the_seeing_of_its_hour`, `test_without_a_key_the_sky_is_asked_only_to_cams`, *un seeing che copre solo parte della notte lo dice nella media e nel picco* |
@@ -92,7 +92,7 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
   La **Trasparenza** di un'ora = 100 x (1 - nuvole) x la luce che passa l'aerosol (contata da AOD
   0,1, allo zenit); vale 0 con un "no": pioggia, nebbia, nuvole oltre il 50%, vento da 29 km/h,
   raffica oltre 25. La notte e' la media delle ore di buio, ogni ora per i suoi minuti di buio
-  (senza buio astronomico il buio nautico, detto); la
+  (senza buio astronomico il Sole sotto -12°, detto in gradi); la
   linea ora per ora sale e scende con lei, in Meteo e in Dashboard (100 = un'ora senza limiti). Il
   **verdetto** viene da li': buona da 70, incerta da 40, sotto non adatta (misurato sull'archivio
   di Marco, ADR 0034). Le **Ore di posa** sono le ore di buio contate per quanto rendono, divise
@@ -105,7 +105,7 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
   porting della Dashboard (11/11/2026): la Trasparenza di ogni ora (`transparency` dell'ora) e la
   divisione per banda della Luna (`broadband_exposure_hours`, `narrowband_exposure_hours`: un'ora
   con la Luna dal 65%, la scala della Luna qui sotto, e' solo banda stretta; le due fanno il
-  totale). Il buio nautico (ADR 0035, 19/11/2026): ogni ora pesa i suoi minuti col Sole sotto
+  totale). Il Sole sotto -12° (ADR 0035, 19/11/2026): ogni ora pesa i suoi minuti col Sole sotto
   -12; senza nemmeno quello, i minuti col Sole sotto l'orizzonte. Il gradino del peso e' quello
   della finestra (fascia all'istante): qualche minuto oltre -12 o -18 non lo cambia. Le ore serene (`usable_*`) restano le nuvole sole, per le pagine di
   oggi. Prove: `backend/tests/test_weather_score.py`.
@@ -208,7 +208,7 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
   nuova; il numero nuovo e' uno solo, i 30 gradi della culminazione.
   - **Dalle fasce del Sole al minuto**: tramonto e alba (i bordi interni del giorno), inizio e
     fine del buio astronomico con l'ora in cui finisce; senza buio, niente buio.
-  - **Dalle ore del buio** (`verdict.window`, ADR 0035: buio, o nautico, o Sole sotto
+  - **Dalle ore del buio** (`verdict.window`, ADR 0035: buio, o Sole sotto -12°, o Sole sotto
     l'orizzonte): un evento per tratto di una parola della Trasparenza (70/40), col minimo del
     tratto; le ore senza nuvole un tratto «Nuvole non disponibili» fino alla prima nota; le
     nuvole che cambiano classe (25%, 50%: oltre la nuova, sotto la vecchia); il massimo delle

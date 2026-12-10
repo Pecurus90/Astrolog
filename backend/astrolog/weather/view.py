@@ -152,7 +152,7 @@ def _sky_fields(
         free = moon.dark_spans(track, dark, rule.floor_deg).moonless
         return round(spans_s(dark)), round(spans_s(free))
 
-    # the kind in the window the Meteo judges: the nautical dark where none is astronomical
+    # the kind in the window the Meteo judges: the Sun below -12 where no astronomical dark
     window = w.summary.window
     window_s, window_free_s = moonless_in(Sky.DARK if window is None else _WINDOW_SKY[window])
     broad = (

@@ -173,7 +173,7 @@ def test_without_dark_the_hours_with_the_sun_down_are_judged():
 
 
 def test_without_astronomical_dark_the_nautical_dark_is_judged_by_its_minutes():
-    """Il buio nautico prima delle ore col Sole sotto (ADR 0035): ogni ora pesa i suoi minuti
+    """Il Sole sotto -12 prima delle ore col Sole sotto (ADR 0035): ogni ora pesa i suoi minuti
     col Sole sotto -12; il crepuscolo piu' chiaro resta fuori."""
     ore = [
         ora("2026-06-21T22:00:00+02:00", sky="nautical", dark=0.0, nautical=0.0, down=1.0),

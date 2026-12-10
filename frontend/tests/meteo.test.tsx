@@ -189,7 +189,7 @@ describe("il Meteo, la notte", () => {
 
     conNotti({ ...NOTTE, window: "nautical" })
     await apriMeteo()
-    expect((await scheda()).textContent).toContain("Ore di posa nel buio nautico · notte di sabato 26")
+    expect((await scheda()).textContent).toContain("Ore di posa col Sole sotto −12° · notte di sabato 26")
     pulisci()
 
     conNotti({ ...NOTTE, verdict: null, usable_hours: null, usable_since: null, usable_until: null, window: null, window_hours: 0 })

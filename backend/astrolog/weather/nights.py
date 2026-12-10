@@ -39,8 +39,8 @@ def covered(timezone: str, times: Sequence[datetime], first: str, *, whole: bool
 
 @dataclass(frozen=True, slots=True)
 class HourSky:
-    """The band at the hour's instant; the share of the hour in the dark, in the nautical dark
-    (Sun below -12) and with the Sun set."""
+    """The band at the hour's instant; the share of the hour in the dark, with the Sun
+    below -12 and with the Sun set."""
 
     band: sun.Sky
     dark: float

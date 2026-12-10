@@ -30,7 +30,7 @@ regola del Sole.
 | mese sinodico | 29,530588861 | resta | Meeus cap. 49 |
 | declinazione massima Luna | 28,8 | resta, tetto per eccesso | lunistizio: 28,725 |
 | km per grado | 111,2 | resta | IUGG, raggio medio 6371,0088 km |
-| senza buio astronomico | Sole sotto l'orizzonte | buio nautico (-12), detto | ADR 0034; USNO |
+| senza buio astronomico | Sole sotto l'orizzonte | Sole sotto -12, detto in gradi (Issue #141: «nautico» e' -6..-12) | ADR 0034; USNO |
 
 - La Luna "dall'orizzonte" di ADR 0034 vuol dire -0,833 sull'altezza topocentrica. Misurato
   (24/10, Vicenza, 4 date): geocentrica a +0,125 e topocentrica a -0,833 sorgono entro 2 minuti;

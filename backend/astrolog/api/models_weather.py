@@ -190,7 +190,7 @@ class WeatherAgreementOut(BaseModel):
 class WeatherSkyOut(BaseModel):
     """A night's sky as the verdict sums it up: the word, the mean cloud cover, and the usable hours
     out of the night's. `window` tells which hours were judged: the dark; where the dark never
-    comes, the nautical dark (Sun below -12, ADR 0035); without that either, the arc with the Sun
+    comes, the Sun below -12 (ADR 0035); without that either, the arc with the Sun
     below the horizon; `None` where the Sun does not set. The
     same shape serves the forecast (Weather) and the history (Nights)."""
 
@@ -222,7 +222,7 @@ class WeatherSkyOut(BaseModel):
     )
     dark_hours: float = Field(
         default=0.0,
-        description="The window's length in hours, tenths: the dark, the nautical dark, or the "
+        description="The window's length in hours, tenths: the dark, the Sun below -12, or the "
         "Sun down.",
     )
     without_aerosol: bool = Field(
@@ -259,7 +259,7 @@ class WeatherBriefOut(WeatherSkyOut):
     shooting: Shooting | None = Field(
         default=None,
         description="The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write "
-        "it, lit at midnight), in the window the night is judged on (the nautical dark where none "
+        "it, lit at midnight), in the window the night is judged on (the Sun below -12 where none "
         "is astronomical, ADR 0035); `None` without that window or without the night's sky.",
     )
     moon_event: Literal["rise", "set", "up", "down"] | None = Field(

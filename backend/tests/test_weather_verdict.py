@@ -74,7 +74,7 @@ def test_without_dark_the_night_is_the_hours_with_the_sun_down():
 
 
 def test_without_astronomical_dark_the_night_is_the_nautical_dark():
-    """Sole sotto -12 ma mai sotto -18 (giugno a 50 gradi): si giudica il buio nautico, detto, e
+    """Sole sotto -12 ma mai sotto -18 (giugno a 50 gradi): le ore col Sole sotto -12, in gradi, e
     non le ore del crepuscolo civile o nautico chiaro (ADR 0035; Marco, 19/11/2026)."""
     ore = [ora("2026-06-21T22:00:00+02:00", sky="nautical", cloud_total_pct=0.0)]
     ore.append(ora("2026-06-21T23:00:00+02:00", sky="astronomical", cloud_total_pct=80.0))

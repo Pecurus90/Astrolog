@@ -802,11 +802,11 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
 
 - **Un terzo gradino che le tavole non disegnano**: senza buio astronomico la tavola ha un testo
   solo, «{sb} ore visibili col Sole sotto l'orizzonte», corto «{sb} ore visibili, senza buio»
-  (Notti.dc.html riga 211). L'app ne ha due: col buio nautico (Sole sotto -12) «{n} ore visibili
-  col buio nautico», corto «{n} ore visibili, buio nautico»; senza nemmeno quello il testo della
+  (Notti.dc.html riga 211). L'app ne ha due: col Sole sotto -12 «{n} ore visibili
+  col Sole sotto −12°», corto «{n} ore visibili, Sole sotto −12°» (Marco 10/12, Issue #141: i gradi, «nautico» e' la fascia -6..-12); senza nemmeno quello il testo della
   tavola (Marco 19/11: tre gradini, testo nello stesso stampo).
 - **Dashboard, le ore serene**: accanto a «di buio sereno» e «serene col Sole sotto l'orizzonte»
-  l'app dice «di buio nautico sereno», e senza ore «Nessuna ora di buio nautico sereno».
+  l'app diceva «di buio nautico sereno»: testo tolto, e dal 10/12 (Issue #141) la parola e' «Sole sotto −12°».
 
 ## Tutte le pagine -- Il file della pagina che non arriva (passo 6.17.1, 21/11)
 
@@ -846,10 +846,10 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
 - **Il grafico a ore, non a quarti d'ora** (righe 337-338, 538): la tavola interpola le ore a 57
   punti; l'app disegna le ore che il backend scrive e il filo si sposta di un'ora (una lettura non
   calcola). Le fasce del crepuscolo invece sono al minuto, scritte con la previsione (`sky_bands`).
-- **Il buio nautico** (riga 516, Oslo): dove manca il buio astronomico l'app conta il buio
-  nautico (ADR 0035, 19/11, piu' recente della tavola) e lo dice: «Ore di posa nel buio nautico»,
-  nei fatti «Buio nautico 22:10-03:20 · mai buio astronomico» (Marco 23/11). Senza nemmeno quello,
-  il testo della tavola «col Sole sotto l'orizzonte», nei fatti «mai buio nautico» (testo nuovo).
+- **Il buio nautico** (riga 516, Oslo): dove manca il buio astronomico l'app conta le ore col
+  Sole sotto -12 (ADR 0035, 19/11, piu' recente della tavola) e lo dice in gradi: «ore di posa col Sole sotto −12°»,
+  nei fatti «Sole sotto −12° 22:10-03:20 · mai buio astronomico» (Marco 23/11 e 10/12, Issue #141). Senza nemmeno quello,
+  il testo della tavola «col Sole sotto l'orizzonte», nei fatti «mai sotto −12°» (testo nuovo).
 - **«decide il verdetto»** (righe 53-54, 119): blocco che la tavola non riempie mai (`verdict:
   null`, riga 448): non portato; il verdetto sta nel numero grande.
 - **«Non disponibile» di una misura**: vale il testo della pagina (riga 416, «Il servizio non ha

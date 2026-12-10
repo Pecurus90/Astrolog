@@ -341,7 +341,7 @@ describe("Come va: i fatti della notte", () => {
   })
   it("una finestra nautica dice che non c'e' buio astronomico; senza trasparenza non la dice", () => {
     expect(fatti(disegnaComeVa(notte({ window: "nautical", transparency: null })).carta)).toEqual([
-      ["Buio nautico", "20:25–23:00", "mai buio astronomico"],
+      ["Sole sotto −12°", "20:25–23:00", "mai buio astronomico"],
     ])
   })
   it("senza finestra niente buio; una tendenza tiene il buio solo", () => {

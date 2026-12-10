@@ -229,12 +229,12 @@ describe("il cielo di una notte", () => {
   it("col buio nautico (senza buio astronomico) lo dice, senza tacche", () => {
     const c = cielo(conMeteo({ verdict: "marginal", window: "nautical", dark_hours: 3.2 }))
     expect([c.sotto, c.corto, c.tacche]).toEqual([
-      "3 ore visibili col buio nautico",
-      "3 ore visibili, buio nautico",
+      "3 ore visibili col Sole sotto −12°",
+      "3 ore visibili, Sole sotto −12°",
       null,
     ])
     expect(cielo(conMeteo({ window: "nautical", dark_hours: 1 })).sotto).toBe(
-      "1 ora visibile col buio nautico",
+      "1 ora visibile col Sole sotto −12°",
     )
   })
 })

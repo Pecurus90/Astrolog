@@ -6207,7 +6207,7 @@ export interface components {
             narrowband_exposure_hours?: number | null;
             /**
              * Dark Hours
-             * @description The window's length in hours, tenths: the dark, the nautical dark, or the Sun down.
+             * @description The window's length in hours, tenths: the dark, the Sun below -12, or the Sun down.
              * @default 0
              */
             dark_hours: number;
@@ -9937,7 +9937,7 @@ export interface components {
             narrowband_exposure_hours?: number | null;
             /**
              * Dark Hours
-             * @description The window's length in hours, tenths: the dark, the nautical dark, or the Sun down.
+             * @description The window's length in hours, tenths: the dark, the Sun below -12, or the Sun down.
              * @default 0
              */
             dark_hours: number;
@@ -9971,7 +9971,7 @@ export interface components {
              * @description Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`), split as Tonight splits it; `None` without the night's sky.
              */
             moonless_dark_s?: number | null;
-            /** @description The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the nautical dark where none is astronomical, ADR 0035); `None` without that window or without the night's sky. */
+            /** @description The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the Sun below -12 where none is astronomical, ADR 0035); `None` without that window or without the night's sky. */
             shooting?: components["schemas"]["astrolog__levels__Shooting"] | null;
             /**
              * Moon Event
@@ -10254,7 +10254,7 @@ export interface components {
             narrowband_exposure_hours?: number | null;
             /**
              * Dark Hours
-             * @description The window's length in hours, tenths: the dark, the nautical dark, or the Sun down.
+             * @description The window's length in hours, tenths: the dark, the Sun below -12, or the Sun down.
              * @default 0
              */
             dark_hours: number;
@@ -10288,7 +10288,7 @@ export interface components {
              * @description Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`), split as Tonight splits it; `None` without the night's sky.
              */
             moonless_dark_s?: number | null;
-            /** @description The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the nautical dark where none is astronomical, ADR 0035); `None` without that window or without the night's sky. */
+            /** @description The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the Sun below -12 where none is astronomical, ADR 0035); `None` without that window or without the night's sky. */
             shooting?: components["schemas"]["astrolog__levels__Shooting"] | null;
             /**
              * Moon Event

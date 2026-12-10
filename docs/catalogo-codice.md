@@ -4700,7 +4700,7 @@ Voci: 5354 (funzioni 2923, componenti 409, costanti 2022).
 - `CLOUD_MARGINAL_MAX_PCT` costante: Cloud cover up to which the sky is marginal, percent: 4 oktas.
 - `_STEPS` costante: Each window with the bands it takes, darkest first: the first that has an hour is the night. An hour without a band is not day, as it always was here.
 - `_mean` funzione: Mean to a tenth; None when empty.
-- `_share` funzione: Share of the hour inside a window: dark, nautical dark or Sun down.
+- `_share` funzione: Share of the hour inside a window: dark, Sun below -12 or Sun down.
 - `_values` funzione: A quantity's known values over the hours.
 - `cloud_word` funzione: The clouds' own word, on the okta classes: no longer the night's verdict (`score`).
 - `is_clear` funzione: An hour the clouds call clear: one rule for the clear hours and the clear stretch.
@@ -4710,7 +4710,7 @@ Voci: 5354 (funzioni 2923, componenti 409, costanti 2022).
 - `sky_word` funzione: The nearest eighth of the sky, then its class; 0 and 8 only for a bare or full sky (WMO).
 - `weighted` funzione: Every hour holding some of `window`'s step, with its share: one step for both, so the weight never shrinks below the window. Only the score weighs edge hours.
 - `when` funzione: Start of the first hit hour, end of the last, and the count, so a patchy window does not look full. The end is the next hour of the night, not +60 min: clocks jump on change night.
-- `window` funzione: The dark, else the nautical dark (ADR 0035), else the hours with the Sun below the horizon, and which; none where the Sun never sets. Afternoon clouds never weigh on the night.
+- `window` funzione: The dark, else the Sun below -12 (ADR 0035), else the hours with the Sun below the horizon, and which; none where the Sun never sets. Afternoon clouds never weigh on the night.
 
 ## backend/astrolog/weather/view.py
 

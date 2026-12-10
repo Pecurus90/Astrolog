@@ -358,7 +358,7 @@ describe("protagonista: il numero grande della notte", () => {
       }),
       false,
     )
-    expect(p.top).toBe("Ore di posa nel buio nautico · notte di sabato 26")
+    expect(p.top).toBe("Ore di posa col Sole sotto −12° · notte di sabato 26")
     expect(p.sotto).toBe("nessuna ora di posa nel buio · 1 modello d'accordo su 4 · senza aerosol")
   })
   it("posa sulla soglia dei 0,05 ore", () => {

@@ -128,7 +128,7 @@ _STEPS: tuple[tuple[Window, set[Sky | None]], ...] = (
 
 
 def window(hours: Sequence[Hour]) -> tuple[list[Hour], Window | None]:
-    """The dark, else the nautical dark (ADR 0035), else the hours with the Sun below the horizon,
+    """The dark, else the Sun below -12 (ADR 0035), else the hours with the Sun below the horizon,
     and which; none where the Sun never sets. Afternoon clouds never weigh on the night."""
     for span, floor in _STEPS:
         picked = [h for h in hours if h.sky in floor]
@@ -147,7 +147,7 @@ def weighted(hours: Sequence[Hour]) -> tuple[list[tuple[Hour, float]], Window | 
 
 
 def _share(hour: Hour, span: Window) -> float:
-    """Share of the hour inside a window: dark, nautical dark or Sun down."""
+    """Share of the hour inside a window: dark, Sun below -12 or Sun down."""
     if span == Window.DARK:
         return hour.dark_share
     return hour.nautical_share if span == Window.NAUTICAL else hour.down_share
