@@ -351,7 +351,11 @@ export function useInquadra({
     binning: x.binning,
   })
   const numeri = pannelli > 1 ? Array.from({ length: pannelli }, (_, i) => i + 1) : [0]
-  const perPannello = (rr: RigaCrea[]) => rr.flatMap((x) => numeri.map((n) => obiettivo(x, n)))
+  // A row without goal and without hours done says nothing: not written (#134)
+  const perPannello = (rr: RigaCrea[]) =>
+    rr
+      .filter((x) => x.goal_s !== null || x.done_s > 0)
+      .flatMap((x) => numeri.map((n) => obiettivo(x, n)))
   // Star frames are no goal of the project: the whole field
   const stelle = pc?.stars ? pc.star_filters.map((x) => obiettivo(x, 0)) : []
   const scritto = nomeScritto.trim()
@@ -432,6 +436,17 @@ export function useInquadra({
     never: t("planner.save.state.never", { sito }),
     waiting: t("planner.season.waiting", { mese: meseDiRitorno }),
   }[stagione]
+  // Rows outside the scheme, or a scheme the setup lacks: their filters, not the scheme (#134)
+  const conObiettivo = pc?.filters.filter((x) => x.goal_s !== null) ?? []
+  const fuori =
+    conObiettivo.some((x) => x.added_by_hand) ||
+    !pc?.schemes.some((s) => s.scheme === pc.scheme && s.offered)
+  const nomeDelleRighe = !pc
+    ? ""
+    : fuori && conObiettivo.length
+      ? conObiettivo.map((x) => x.filter_name ?? t(SCHEMI.no_filter)).join(", ")
+      : t(SCHEMI[pc.scheme])
+  const righeEOre = pc ? `${nomeDelleRighe} ${oreEMinuti(pc.total_s ?? 0)}` : ""
   const riassunto = pc
     ? (prova
         ? t("planner.save.summary.trial")
@@ -447,7 +462,7 @@ export function useInquadra({
           : nomeSetup,
         gradi(rot),
         mos(cols, rows),
-        `${t(SCHEMI[pc.scheme])} ${oreEMinuti(pc.total_s ?? 0)}`,
+        righeEOre,
       ].join(" \u{00b7} ") +
       (prova ? "" : ` \u{00b7} ${statoL}`)
     : ""
@@ -469,7 +484,7 @@ export function useInquadra({
           ? t("planner.frame.trial.short", { f: numero(Math.round(s0.focal_mm)) })
           : nomeSetup,
         mos(cols, rows),
-        `${t(SCHEMI[pc.scheme])} ${oreEMinuti(pc.total_s ?? 0)}`,
+        righeEOre,
       ].join(" \u{00b7} ")
     : ""
 
