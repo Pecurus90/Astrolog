@@ -981,7 +981,7 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T
 
 | simbolo | valore | fonte |
 |---|---|---|
-| VERSION | `2` | T |
+| VERSION | `3` | T |
 | STEP_DEG | `5` | P docs/domini/planner.md, "Trova": altitude from 0 to 80 in steps of 5 |
 | TOP_DEG | `80` | P docs/domini/planner.md, "Trova" |
 | SECTORS | `8` | P docs/domini/planner.md, "Trova": eight sectors of 45 degrees from north |

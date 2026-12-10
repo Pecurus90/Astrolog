@@ -232,6 +232,11 @@ def angular_separation_deg(
     return float(angular_separations_deg(ra1_deg, dec1_deg, ra2_deg, dec2_deg))
 
 
+def whole_minutes(seconds: Any) -> Any:
+    """Half a minute goes up, as the page's `oreEMinuti` (Math.round), not numpy's to-even."""
+    return np.floor(np.asarray(seconds, dtype=float) / 60 + 0.5)
+
+
 def angular_separations_deg(ra1_deg: Any, dec1_deg: Any, ra2_deg: Any, dec2_deg: Any) -> Any:
     """The same over numpy arrays, broadcast: one point against a catalogue or a night (#141)."""
     ra1, dec1, ra2, dec2 = (np.radians(v) for v in (ra1_deg, dec1_deg, ra2_deg, dec2_deg))

@@ -4,6 +4,7 @@ dell'archivio reale)."""
 import math
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from astrolog import units
@@ -210,6 +211,15 @@ def test_the_mad_becomes_a_sigma():
     assert units.sigma_from_mad(2.0) == pytest.approx(2.9652)
     assert units.sigma_from_mad(0.0) == 0.0
     assert pytest.approx(1.4826) == units.MAD_TO_SIGMA
+
+
+def test_minutes_round_half_up_as_the_page_does():
+    """Issue #141: il Planner scrive minuti, Progetti secondi che la pagina arrotonda a meta' minuto
+    in su (`oreEMinuti`, Math.round): stessa regola, non quella al pari di numpy (150 s: 3)."""
+    assert units.whole_minutes(150) == 3
+    assert units.whole_minutes(90) == 2
+    assert units.whole_minutes(149) == 2
+    assert list(units.whole_minutes(np.array([30.0, 89.0, 210.0]))) == [1, 1, 4]
 
 
 def test_the_mad_factor_has_one_home():

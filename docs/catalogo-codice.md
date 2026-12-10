@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5353 (funzioni 2923, componenti 409, costanti 2021).
+Voci: 5354 (funzioni 2924, componenti 409, costanti 2021).
 
 ## backend/astrolog/__main__.py
 
@@ -4404,6 +4404,7 @@ Voci: 5353 (funzioni 2923, componenti 409, costanti 2021).
 - `sigma_from_mad` funzione: Robust sigma from a MAD already taken: one multiplication, one home (old/misura.py).
 - `sqm_from_brightness` funzione: From artificial light in millicandela per square metre, as the services give it, to magnitudes per square arcsecond. A negative value is not a brightness.
 - `sqm_of_bortle` funzione: Centre of class, so reading back gives same class. Class 1: natural sky, open above.
+- `whole_minutes` funzione: Half a minute goes up, as the page's `oreEMinuti` (Math.round), not numpy's to-even.
 
 ## backend/astrolog/vocab/bodies.py
 

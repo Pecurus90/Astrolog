@@ -9,6 +9,7 @@ import json
 
 import numpy as np
 
+from astrolog import units
 from astrolog.clock import now_iso
 from astrolog.db import config
 from astrolog.ephemeris import many
@@ -46,7 +47,7 @@ def _per_verso(conn, chiave, minima):
     for verso in range(8):
         scarto = np.degrees(np.angle(np.exp(1j * np.radians(az - verso * 45.0))))
         margine = np.minimum(alt - minima, 22.5 - np.abs(scarto))
-        out.append(int(round(many.visible_s_many(notte.instants, margine, buio)[0] / 60)))
+        out.append(int(units.whole_minutes(many.visible_s_many(notte.instants, margine, buio)[0])))
     return out
 
 

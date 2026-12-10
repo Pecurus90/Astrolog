@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .. import units
 from ..clock import midnight_of, night_window
 from ..db import config
 from ..ephemeris import GRID_STEP_MIN, TRACK_STEP_MIN, many, moon, sun
@@ -20,7 +21,7 @@ from ..vocab.filters import MoonBand
 from . import project_ahead, project_seasons
 
 # Raised when a number here is computed another way: every part is rewritten.
-VERSION = 2  # [T]
+VERSION = 3  # [T]
 # Step between the Criteri's minimum altitudes, degrees.
 # [P docs/domini/planner.md, "Trova": altitude from 0 to 80 in steps of 5]
 STEP_DEG = 5
@@ -230,7 +231,7 @@ def _minutes(n: _Night, skies: Sequence[Sequence], alts: list[int]) -> np.ndarra
                 margin = np.minimum(margin, cap)
             for k, sky in enumerate(skies):
                 out[k, i, j] = many.visible_s_many(n.instants, margin, sky)
-    return np.round(out / 60)
+    return units.whole_minutes(out)
 
 
 def _hours(n: _Night, p: config.Preferences, alts: list[int]) -> np.ndarray:

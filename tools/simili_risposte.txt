@@ -252,6 +252,16 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
+backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
+backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri
+backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _margin: diversa perche' quella e' il margine sull'orizzonte dei mesi
+backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _windows: diversa perche' quella trova le finestre della curva
+backend/astrolog/units.py whole_minutes -> backend/astrolog/pipeline/sky.py _sexagesimal: diversa perche' quella scrive gradi in sessagesimale
+backend/astrolog/units.py whole_minutes -> frontend/src/i18n/index.ts fa: diversa perche' quella dice quanto tempo fa
+backend/astrolog/units.py whole_minutes -> frontend/src/ProgettiDati.ts oreDi: diversa perche' quella formatta ore di un progetto
+backend/astrolog/units.py whole_minutes -> frontend/src/i18n/index.ts oreEMinuti: diversa perche' quella formatta i secondi; questa scrive i minuti con la sua stessa regola di arrotondamento
+backend/astrolog/units.py whole_minutes -> frontend/src/Anno.tsx ore: diversa perche' quella formatta le ore dell'anno
 backend/astrolog/spine/planner_setups.py sampling -> backend/astrolog/spine/rig_numbers.py _sampling_number: diversa perche' quella e' il numero del setup in Attrezzatura, questa il campionamento con il seeing di stanotte
 backend/astrolog/spine/planner_setups.py sampling -> backend/astrolog/levels.py sampling_of: diversa perche' la usa per la classe
 backend/astrolog/spine/planner_setups.py sampling -> backend/astrolog/spine/planner_setups.py _setup: diversa perche' quella compone il setup e la chiama
