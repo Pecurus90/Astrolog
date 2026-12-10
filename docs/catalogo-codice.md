@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5347 (funzioni 2919, componenti 409, costanti 2019).
+Voci: 5348 (funzioni 2920, componenti 409, costanti 2019).
 
 ## backend/astrolog/__main__.py
 
@@ -925,6 +925,7 @@ Voci: 5347 (funzioni 2919, componenti 409, costanti 2019).
 - `lit_fractions` funzione: 0-1, unrounded: the light of `phases` without the name. Empty in, empty out.
 - `lit_side` funzione: `"left"` or `"right"`: waxing is lit on the right, mirrored from the southern hemisphere, where the Moon is seen upside down.
 - `main_phases` funzione: New and full Moon between two instants: the phase angle crossing 0 and 180, on an hourly grid and interpolated. In UTC.
+- `midnight_phases` funzione: Each (night, zone) at its midnight (effemeridi.md), one ephemeris call; none without a zone or outside the ephemeris (a header's wrong clock).
 - `moonless_dark_left_s` funzione: For each track point: dark with the Moon below `floor_deg` from there to the end, read off `dark_spans` so both numbers of Tonight are one.
 - `night_track` funzione: The Moon over one window from the site: rise, set, highest point and altitude curve.
 - `night_tracks` funzione: Each window (start, hours) from one sampling for all: one ephemeris call per night, forty nights one by one, took seconds with astropy (#87).
@@ -3472,7 +3473,7 @@ Voci: 5347 (funzioni 2919, componenti 409, costanti 2019).
 ## backend/astrolog/spine/night_moons.py
 
 - `COLUMNS` costante: Columns of a night's Moon row: what it was computed for, phase, dark time with and without Moon.
-- `VERSION` costante: Raised when the Moon or the dark of a night is computed another way: every row is rewritten.
+- `VERSION` costante: a counter, not a rule
 - `_STALE` costante: A row that is missing, or was computed for another formula, place, zone, date or rule floor.
 - `_darks` funzione: Dark and dark without the Moon over the floor, one call per site.
 - `_phases` funzione: One call to the sky, at midnight in the site's zone; without a zone, or outside DE421 (a header's wrong clock), no Moon.
@@ -4723,7 +4724,7 @@ Voci: 5347 (funzioni 2919, componenti 409, costanti 2019).
 - `_agreement` funzione: How many models say go, marginal, nogo or do not know; a model that wrote nothing that night does not know, it is not one model fewer.
 - `_dew_top` funzione: The night window's highest dew threshold, written on the side of its hour's spread.
 - `_hours_json` funzione: Each hour with its words, whether the page draws it and whether it is one of the clear hours of the night, the same the usable hours count.
-- `_moon_by_hour` funzione: The Moon's lit percentage for the hours it counts (above the rule's floor), else `None`.
+- `_moon_by_hour` funzione: The Moon's lit percentage for the hours it counts (above the rule's floor), else `None`: one per night, at its midnight, as Tonight and effemeridi.md (#141); altitude by the hour.
 - `_moon_night` funzione: The Moon over the drawn hours, every quarter hour, and its first crossing: up at the start it sets or stays (`up`), down it rises or stays (`down`).
 - `_rows` funzione: One `weather_view` row per model night: hours with their words, summary with agreement, usual wind, measures, sky, events and setups.
 - `_skies` funzione: Each drawn window sampled once; the Moon of all windows in one ephemeris call.

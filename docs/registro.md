@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 519; senza fonte: 0.
-Fonti: C norma: 241; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 152.
+Valori: 520; senza fonte: 0.
+Fonti: C norma: 241; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 153.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1056,6 +1056,12 @@ Fonti: C norma: 241; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T
 |---|---|---|
 | MILLION | `1_000_000` | D tavola v76, Riepilogo:130 |
 | WHOLE_MILLIONS | `10_000_000` | D tavola v76, Riepilogo:130 |
+
+### spine/night_moons.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| VERSION | `2` | T |
 
 ### spine/nights.py
 

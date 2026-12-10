@@ -252,6 +252,21 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/ephemeris/moon.py midnight_phases -> backend/astrolog/spine/night_moons.py _phases: diversa perche' quella la usa e scrive le righe per id di notte
+backend/astrolog/ephemeris/moon.py midnight_phases -> backend/astrolog/clock.py midnight_of: diversa perche' quella compone la mezzanotte, questa ci chiede la fase
+backend/astrolog/ephemeris/moon.py midnight_phases -> backend/astrolog/weather/view.py _moon_by_hour: diversa perche' quella la usa e aggiunge l'altezza dell'ora
+backend/astrolog/ephemeris/moon.py midnight_phases -> backend/astrolog/ephemeris/moon.py phases: diversa perche' la usa sugli istanti delle mezzanotti
+backend/astrolog/ephemeris/moon.py midnight_phases -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone Stanotte per una notte sola
+backend/astrolog/spine/night_moons.py _phases -> backend/astrolog/ephemeris/moon.py midnight_phases: diversa perche' la usa e chiava per id di notte
+backend/astrolog/spine/night_moons.py _phases -> backend/astrolog/clock.py midnight_of: diversa perche' quella compone la mezzanotte
+backend/astrolog/spine/night_moons.py _phases -> backend/astrolog/weather/view.py _moon_by_hour: diversa perche' quella da' la Luna di ogni ora del Meteo; la fase viene da midnight_phases in entrambe
+backend/astrolog/spine/night_moons.py _phases -> backend/astrolog/spine/moon_calendar.py rebuild: diversa perche' quella riscrive il calendario del sito
+backend/astrolog/spine/night_moons.py _phases -> backend/astrolog/spine/nights.py _moons: diversa perche' quella legge le righe scritte
+backend/astrolog/weather/view.py _moon_by_hour -> backend/astrolog/spine/night_moons.py _phases: diversa perche' quella scrive la Luna delle notti dell'archivio
+backend/astrolog/weather/view.py _moon_by_hour -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' quella campiona gli oggetti del catalogo
+backend/astrolog/weather/view.py _moon_by_hour -> backend/astrolog/ephemeris/moon.py midnight_phases: diversa perche' la usa e aggiunge l'altezza dell'ora
+backend/astrolog/weather/view.py _moon_by_hour -> backend/astrolog/weather/view.py rebuild: diversa perche' quella la chiama
+backend/astrolog/weather/view.py _moon_by_hour -> backend/astrolog/spine/moon_calendar.py rebuild: diversa perche' quella riscrive il calendario del sito
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' quella legge il calendario scritto, questa compone la notte di oggi
 backend/astrolog/clock.py spans_s -> backend/astrolog/clock.py seconds_between: diversa perche' la usa per ogni tratto e somma
 backend/astrolog/ephemeris/moon.py moonless_dark_left_s -> backend/astrolog/ephemeris/moon.py _split: diversa perche' quella taglia, questa somma il resto da ogni punto

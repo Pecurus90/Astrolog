@@ -5,12 +5,12 @@ import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from ..clock import midnight_of, night_window
+from ..clock import night_window
 from ..db import config
-from ..ephemeris import bodies, moon
+from ..ephemeris import moon
 
 # Raised when the Moon or the dark of a night is computed another way: every row is rewritten.
-VERSION = 1
+VERSION = 2  # [T] a counter, not a rule
 
 # Columns of a night's Moon row: what it was computed for, phase, dark time with and without Moon.
 COLUMNS = (
@@ -79,11 +79,11 @@ def refresh(conn: sqlite3.Connection) -> int:
 def _phases(nights: Sequence[_Night]) -> dict[int, tuple[str, int]]:
     """One call to the sky, at midnight in the site's zone; without a zone, or outside DE421 (a
     header's wrong clock), no Moon."""
-    when = {n.id: midnight_of(n.night_date, n.timezone) for n in nights}
-    known = {i: q for i, q in when.items() if q is not None and bodies.covers(q)}
+    found = moon.midnight_phases((n.night_date, n.timezone) for n in nights)
     return {
-        i: (p.phase_key.value, p.illumination_pct)
-        for i, p in zip(known, moon.phases(list(known.values())), strict=True)
+        n.id: (p.phase_key.value, p.illumination_pct)
+        for n in nights
+        if (p := found.get((n.night_date, n.timezone))) is not None
     }
 
 

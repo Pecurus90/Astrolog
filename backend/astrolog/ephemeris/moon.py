@@ -4,7 +4,7 @@ the night's curve (topocentric), and how high it can ever climb from a site."""
 import datetime as dt
 import itertools
 import math
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Literal, cast
@@ -13,7 +13,7 @@ import numpy as np
 from skyfield.framelib import ecliptic_frame
 from skyfield.positionlib import Apparent
 
-from ..clock import night_span, seconds_between, spans_s
+from ..clock import midnight_of, night_span, seconds_between, spans_s
 from . import (
     ASTRO_DEG,
     CALENDAR_STEP_MIN,
@@ -106,6 +106,16 @@ def _offsets_and_elongations(instants: Sequence[dt.datetime]) -> tuple[Any, Any]
     sun, moon = bodies.observed("sun", instants), bodies.observed("moon", instants)
     offsets = _ecliptic_longitudes(moon) - _ecliptic_longitudes(sun)
     return offsets, sun.separation_from(moon).degrees
+
+
+def midnight_phases(
+    nights: Iterable[tuple[str, str | None]],
+) -> dict[tuple[str, str | None], Phase]:
+    """Each (night, zone) at its midnight (effemeridi.md), one ephemeris call; none without a zone
+    or outside the ephemeris (a header's wrong clock)."""
+    when = {k: midnight_of(*k) for k in set(nights)}
+    known = {k: q for k, q in when.items() if q is not None and bodies.covers(q)}
+    return dict(zip(known, phases(list(known.values())), strict=True))
 
 
 def phases(instants: Sequence[dt.datetime]) -> list[Phase]:

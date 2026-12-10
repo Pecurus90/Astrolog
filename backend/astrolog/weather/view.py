@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
 
-from ..clock import spans_s
+from ..clock import night_date, spans_s
 from ..db import config
 from ..db.replace_table import replace_rows
 from ..ephemeris import RISESET_DEG, moon, planets, sun
@@ -63,13 +63,16 @@ def _sky_by_hour(conn: sqlite3.Connection, site_id: int) -> dict[str, dict[str, 
 
 
 def _moon_by_hour(site: Site, instants: Sequence[str], floor_deg: float) -> dict[str, int | None]:
-    """The Moon's lit percentage for the hours it counts (above the rule's floor), else `None`."""
+    """The Moon's lit percentage for the hours it counts (above the rule's floor), else `None`:
+    one per night, at its midnight, as Tonight and effemeridi.md (#141); altitude by the hour."""
     times = [datetime.fromisoformat(a) for a in instants]
     alts = moon.altitudes(times, site.latitude, site.longitude)
-    lit = moon.phases(times)
+    zone = site.timezone
+    nights = [night_date(a, zone) for a in instants]
+    lit = moon.midnight_phases((n, zone) for n in nights if n)
     return {
-        a: p.illumination_pct if alt > floor_deg else None
-        for a, alt, p in zip(instants, alts, lit, strict=True)
+        a: p.illumination_pct if alt > floor_deg and (p := lit.get((n or "", zone))) else None
+        for a, alt, n in zip(instants, alts, nights, strict=True)
     }
 
 
