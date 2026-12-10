@@ -77,6 +77,23 @@ l'artefatto: la consegna la annuncia Marco.
   punto sbagliato. Nel Planner e nel Piano della notte le ore che la finestra toglie si vedono come
   quelle dell'orizzonte di oggi. Desktop e telefono.
 
+- [da dare] Planner, gli ultimi valori fissi senza classe (passo 44.3.1, 10/12/2026). L'app li
+  porta in linea perche' nel foglio v95 non c'e' la regola; servono come classi (o si dice che
+  vanno tolti): `PlannerInquadra` la riga di «Adatta» (`al-plan__riga-31`) con `margin-left:
+  auto`, il piano a destra (`al-plan__strato-46`) con `overflow: auto`, il bottone del setup
+  (`al-plan__riga-4`) con `min-width: 0` e `height: 44px` al telefono; i comandi sul cielo
+  (`al-plan__strato-66`) con `z-index: 5`; i risultati di Trova (`al-plan__colonna-2`) con
+  `overflow: auto`, e al telefono `max-height: 56vh` sulla stessa classe (la tavola usa
+  `al-plan__colonna-37`, ombra 20/50 invece di 24/60), righe a una colonna (la tavola
+  `al-plan__griglia-1` ne ha due, con l'altezza che l'app non scrive); le linguette del foglio
+  (`al-plan__blocco-33`) con `min-width: 44px`; il nome sotto la stagione (`al-plan__testo-89`)
+  con `max-width: 100%`; la nota del setup (`al-plan__testo-53`) con `padding: 2px 10px 6px`;
+  il riquadro del Setup virtuale a `top 112, left 16, width 420, padding 16, radius 24, gap 12`;
+  le etichette dei criteri (`al-plan__colonna-58`, `-59`) con `text-wrap: pretty`; in
+  Impostazioni › N.I.N.A. la cella col nome della camera (`font-weight: 600`, al telefono `grid-column: 1 /
+  -1`). Le fasce di Cielo (`CieloFasce.tsx`, lettere e tacche sopra la curva) non hanno tavola:
+  tutte in linea.
+
 ## Date, da controllare alla consegna
 
 - [data 6/12, da portare dopo le pagine desktop] Telefono come app, 6/12 (Marco: «portarla a
