@@ -92,28 +92,7 @@ export function PlannerCerca({
 
   return (
     <>
-      <label
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          height: telefono ? 48 : 44,
-          padding: telefono ? "0 4px 0 16px" : "0 6px 0 16px",
-          borderRadius: 999,
-          ...(telefono
-            ? {
-                background: "var(--carta)",
-                color: "var(--testo)",
-                boxShadow: "0 12px 30px rgba(0,0,0,.45)",
-              }
-            : {
-                background: "var(--cielo-velo)",
-                backdropFilter: "blur(8px)",
-                WebkitBackdropFilter: "blur(8px)",
-                boxShadow: "inset 0 0 0 1px rgba(255,255,255,.1)",
-              }),
-        }}
-      >
+      <label className={telefono ? "al-plan__riga-60" : "al-plan__riga-5"}>
         <svg
           width="16"
           height="16"
@@ -143,15 +122,7 @@ export function PlannerCerca({
           aria-label={t("planner.search")}
           aria-autocomplete="list"
           autoFocus={telefono}
-          style={{
-            flex: 1,
-            minWidth: 0,
-            background: "transparent",
-            border: 0,
-            outline: 0,
-            color: telefono ? "inherit" : "var(--cielo-testo)",
-            fontSize: telefono ? 16 : 15,
-          }}
+          className={telefono ? "al-plan__blocco-29" : "al-plan__blocco-3"}
         />
         {q && !telefono && (
           <button

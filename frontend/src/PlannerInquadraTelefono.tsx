@@ -365,9 +365,6 @@ function BarraDiAccesso({
       inert={!visibile}
       className="al-plan__strato-68"
       style={{
-        height: `calc(96px + ${SICURO_BASSO})`,
-        // [T] tavola v84 381: 88 px on the left, room for the pages' bubble
-        padding: `18px 12px ${SICURO_BASSO} 88px`,
         opacity: visibile ? 1 : 0,
         pointerEvents: visibile ? "auto" : "none",
         transform: `translateX(${spostata ? 30 : 0}px)`,
@@ -557,12 +554,7 @@ function Foglio({
           )
         })}
       </div>
-      <div
-        ref={scorre}
-        onScroll={(e) => spia(e.currentTarget)}
-        className="al-plan__blocco-34"
-        style={{ padding: `0 16px calc(28px + ${SICURO_BASSO})` }}
-      >
+      <div ref={scorre} onScroll={(e) => spia(e.currentTarget)} className="al-plan__blocco-34">
         <CartaDelProgetto nome={q.nomeScritto} onNome={q.setNome} due={q.due} foglio />
         {sezione(
           "notte",

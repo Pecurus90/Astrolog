@@ -9,7 +9,6 @@ import { ICONE, nomeDellaScheda, schedeDelTelefono } from "./TelaioTelefono"
 import { t } from "./i18n"
 import { paginaDi } from "./pagine"
 
-const SICURO_BASSO = "env(safe-area-inset-bottom, 0px)"
 // first framing on this browser: the help shows once (tavola v84 577 `astrolog-planner-gesti`)
 const GESTI_VISTI = "astrolog.planner.gesti"
 
@@ -38,7 +37,6 @@ export function PillolaDellePagine({
       inert={!visibile}
       className="al-plan__strato-70"
       style={{
-        bottom: `calc(14px + ${SICURO_BASSO})`,
         width: aperta ? "calc(100% - 24px)" : 64,
         opacity: visibile ? 1 : 0,
         pointerEvents: visibile ? "auto" : "none",
@@ -134,7 +132,6 @@ export function AltroSulCielo({ onChiudi }: { onChiudi: () => void }) {
           onChiudi()
         }}
         className="al-plan__strato-76"
-        style={{ bottom: `calc(100px + ${SICURO_BASSO})` }}
       >
         <Menu tipo="altro telefono" posto={{ boxShadow: "0 24px 60px rgba(0,0,0,.5)" }} />
       </div>

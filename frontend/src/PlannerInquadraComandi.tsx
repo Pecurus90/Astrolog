@@ -151,7 +151,6 @@ export function RotazioneMini({
     <div
       className="al-plan__strato-66"
       style={{
-        bottom: SOPRA_ACCESSO,
         zIndex: 5,
         opacity: visibile ? 1 : 0,
         pointerEvents: visibile ? "auto" : "none",
