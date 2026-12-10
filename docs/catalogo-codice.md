@@ -5407,7 +5407,7 @@ Voci: 5355 (funzioni 2925, componenti 409, costanti 2021).
 - `disegnate` funzione: The hours the page draws.
 - `giornoDellaNotte` funzione: The day the "Come va" card names: "stanotte", or "domenica 4".
 - `giudizioDi` funzione: The pill of a measure: its word, or the bounds a value with no word sits between.
-- `intervalli` funzione: "dalle 21:00 alle 23:00, 2 ore", runs joined; "tutta la notte" when they cover the window.
+- `intervalli` funzione: "dalle 21:00 alle 23:00, 2 ore", runs joined; "tutta la notte" when the backend says they cover the window (`all_night`).
 - `livelloDellOra` funzione: The hour's word on a measure: the backend's level, or neutral where the measure has none.
 - `lunaDellaNotte` funzione: The night's Moon for broadband (board `lunaNotte`): "Luna al 62% dalle 23:40 \u00b7 banda larga fino alle 23:40", and its short form for the strip. From the Moon measure the backend wrote.
 - `nomeDellaNotte` funzione: "Notte di mercoled\u00ec 30 \u00b7 stanotte", "\u00b7 tendenza" from the fourth.

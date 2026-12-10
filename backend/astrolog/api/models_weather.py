@@ -164,6 +164,12 @@ class WeatherMeasureOut(BaseModel):
     known_until: str | None
     known_from_start: bool
     known_to_end: bool
+    all_night: bool = Field(
+        default=False, description="The night's word covers every hour of the window."
+    )
+    known_all_night: bool = Field(
+        default=False, description="The known hours cover every hour of the window."
+    )
     estimated_from: Literal["jet"] | None
 
 

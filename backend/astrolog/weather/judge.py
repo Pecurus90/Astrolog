@@ -280,6 +280,9 @@ class MeasureNight:
     # the known hours reach the window's first / last hour
     known_from_start: bool
     known_to_end: bool
+    # the night's word, and the known hours, cover every hour of the window: "tutta la notte"
+    all_night: bool = False
+    known_all_night: bool = False
     # the word comes from another measure: seeing from the jet, without its own number
     estimated_from: Measure | None = None
 
@@ -426,6 +429,9 @@ def _night(
     known_span = when(night, lambda h: scale.read(h) is not None, after)
     peak_span = when(night, lambda h: peak_h is not None and h.at == peak_h.at, after)
     axis_min, axis_max = _axis(scale, shown)
+    spans = _spans(scale, night, after) if scale.steps else []
+    # the word's own runs, else the hours as bad as it: what the page lists
+    said = [s.hours for s in spans if s.level == worst] or [at_level[2]]
     return MeasureNight(
         code=scale.code,
         level=worst,
@@ -434,7 +440,7 @@ def _night(
         peak=None if peak is None else _shown(scale, peak),
         peak_at=peak_h.at if peak_h else None,
         peak_until=peak_span[1],
-        spans=_spans(scale, night, after) if scale.steps else [],
+        spans=spans,
         axis_min=axis_min,
         axis_max=axis_max,
         axis_curve=scale.curve,
@@ -446,6 +452,8 @@ def _night(
         known_until=known_span[1],
         known_from_start=bool(known) and known[0][0].at == night[0].at,
         known_to_end=bool(known) and known[-1][0].at == night[-1].at,
+        all_night=worst is not None and bool(night) and sum(said) >= len(night),
+        known_all_night=bool(night) and len(known) == len(night),
     )
 
 
@@ -478,6 +486,7 @@ def _seeing_from_jet(m: MeasureNight, judged: Sequence[MeasureNight]) -> Measure
         known_until=None,
         known_from_start=False,
         known_to_end=False,
+        known_all_night=False,
         estimated_from=Measure.JET,
     )
 

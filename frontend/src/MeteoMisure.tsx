@@ -101,7 +101,7 @@ function quandoLaLuna(m: Misura): string {
     da: oraDelSito(m.known_since),
     a: oraDelSito(m.known_until),
   }
-  if (m.known_from_start && m.known_to_end) return t("weather.weighs.moon.all", valori)
+  if (m.known_all_night) return t("weather.weighs.moon.all", valori)
   const forma = m.known_to_end ? "rises" : m.known_from_start ? "sets" : "middle"
   return t(`weather.weighs.moon.${forma}.${m.level}`, valori)
 }
@@ -149,7 +149,7 @@ function fattori(n: Notte, detto: Meteo): Fattore[] {
         n: nomeDellaMisura(m.code),
         esito: ESITO[m.level],
         parola: parola(m.code, m.level),
-        testo: `${quandoDellaMisura(m, n)}${valore}`,
+        testo: `${quandoDellaMisura(m)}${valore}`,
         mette: PLOTTABILI.includes(m.code),
       },
     ]
@@ -454,7 +454,7 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
           ora: oraDelSito(qui.at),
         })
       : m && m.level
-        ? `${notte.parola} ${quandoDellaMisura(m, n)}`
+        ? `${notte.parola} ${quandoDellaMisura(m)}`
         : notte.parola,
     sulGrafico: sel,
     mette: PLOTTABILI.includes(code) && stato.stato === "normale",

@@ -301,7 +301,9 @@ describe("Come va: la Luna", () => {
     cleanup()
     expect(detta({})?.[2]).toBe("al 55% dalle 23:00 alle 02:00 · banda larga prima e dopo")
     cleanup()
-    expect(detta({ known_from_start: true, known_to_end: true })?.[2]).toBe("al 55% tutta la notte")
+    expect(detta({ known_from_start: true, known_to_end: true, known_all_night: true })?.[2]).toBe(
+      "al 55% tutta la notte",
+    )
   })
   it("una Luna buona o senza ore non dice quando; senza ore date non c'e'", () => {
     expect(detta({ level: "go" })).toEqual(["Luna", "✓ buona per la banda larga", ""])

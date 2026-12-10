@@ -256,6 +256,26 @@ def test_a_measure_says_whether_its_known_hours_reach_the_ends_of_the_night(
     assert (luna.known_from_start, luna.known_to_end) == (da_subito, fino_in_fondo)
 
 
+def test_whole_night_is_said_by_the_backend_a_gap_in_the_middle_is_not_the_whole_night():
+    """Issue #141: "tutta la notte" lo dice il backend. La Luna su alla prima e all'ultima ora, giu'
+    in mezzo, tocca i due capi ma non copre la notte; la pagina diceva "tutta la notte"."""
+    a_meta = misure(notte({"moon_pct": 60.0}, {}, {"moon_pct": 60.0}))["moon"]
+    assert (a_meta.known_from_start, a_meta.known_to_end) == (True, True)
+    assert not a_meta.known_all_night
+    assert misure(notte(*[{"moon_pct": 60.0}] * 3))["moon"].known_all_night
+    ventosa = misure(notte(*[{"wind_kmh": 22.0}] * 3))["wind"]
+    assert (ventosa.level, ventosa.all_night) == ("marginal", True)
+    a_tratti = misure(notte({"wind_kmh": 22.0}, {}, {"wind_kmh": 22.0}))["wind"]
+    assert (a_tratti.level, a_tratti.all_night) == ("marginal", False)
+
+
+def test_seeing_estimated_from_the_jet_has_no_known_hours_so_not_the_whole_night():
+    """Revisione #141: il seeing preso dal jet non ha ore sue; non copre la notte."""
+    stimato = misure(notte(*[{"wind_250hpa_kmh": 150.0}] * 3))["seeing"]
+    assert (stimato.estimated_from, stimato.known_hours) == ("jet", 0)
+    assert not stimato.known_all_night
+
+
 def test_the_order_is_clouds_then_nogo_then_marginal_then_go_earliest_first_then_neutral():
     ore = notte(
         {"wind_kmh": 22.0},

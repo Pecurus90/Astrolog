@@ -10210,6 +10210,18 @@ export interface components {
             known_from_start: boolean;
             /** Known To End */
             known_to_end: boolean;
+            /**
+             * All Night
+             * @description The night's word covers every hour of the window.
+             * @default false
+             */
+            all_night: boolean;
+            /**
+             * Known All Night
+             * @description The known hours cover every hour of the window.
+             * @default false
+             */
+            known_all_night: boolean;
             /** Estimated From */
             estimated_from: "jet" | null;
         };

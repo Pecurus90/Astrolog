@@ -140,6 +140,7 @@ describe("il Meteo, la notte", () => {
   ])("la Luna %s (dall'inizio %s, fino in fondo %s) consiglia la banda e dice le ore senza Luna", async (level, daSubito, finoInFondo, parola, frase) => {
     const luna = misura("moon", {
       level, weighs: true, value: 55, known_from_start: daSubito, known_to_end: finoInFondo,
+      known_all_night: daSubito && finoInFondo,
       known_since: "2026-09-26T23:00:00+02:00", known_until: "2026-09-27T02:00:00+02:00",
     })
     conNotti(conFattori([], [luna]))

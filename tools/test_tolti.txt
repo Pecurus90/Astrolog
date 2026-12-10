@@ -1049,3 +1049,4 @@ test_a_pose_without_a_date_takes_the_date_of_its_file - Issue #141, Marco: senza
 test_the_hours_are_those_of_the_poses_that_say_when - Issue #141, Marco: il frame senza data non entra nella notte; diventa test_a_pose_without_a_date_is_not_in_the_question_of_a_night
 l'ora giudicata dipende dalla finestra della notte - Issue #141: la finestra giudicata la scrive il backend per ora e per fascia; la prova passa a test_hours_and_bands_say_whether_the_verdict_judged_them
 dal buio, dal nautico o dal Sole sotto l'orizzonte - Issue #141: buioDellaNotte legge il flag del backend; diventa "dalle fasce che il backend dice giudicate, o dal solo buio"
+i tratti uniti, le ore contate; tutta la notte quando coprono la finestra - Issue #141: "tutta la notte" lo dice il backend (`all_night`); diventa "i tratti uniti, le ore contate; tutta la notte quando il backend dice che coprono"

@@ -118,7 +118,7 @@ export function conUnita(code: Codice, v: number | null): string {
 
 /** The line under the value: what the number says, and over which hours. */
 export function sotto(m: Misura, n: Notte): string {
-  if (m.code === "seeing" && m.known_until && m.known_hours < (n.window_hours ?? 0)) {
+  if (m.code === "seeing" && m.known_until && !m.known_all_night) {
     return t("weather.card.seeing.part", { a: oraDelSito(m.known_until) })
   }
   if (m.code === "temperature") {
@@ -181,7 +181,7 @@ export function picco(m: Misura, n: Notte): string {
     da: oraDelSito(m.peak_at),
     a: oraDelSito(m.peak_until),
   })
-  if (m.code === "seeing" && m.known_until && m.known_hours < (n.window_hours ?? 0)) {
+  if (m.code === "seeing" && m.known_until && !m.known_all_night) {
     return `${detto} \u00b7 ${t("weather.card.missingSince", { da: oraDelSito(m.known_until) })}`
   }
   return detto
@@ -190,14 +190,15 @@ export function picco(m: Misura, n: Notte): string {
 /** The hours the page draws. */
 export const disegnate = (n: Notte): Ora[] => n.hours.filter((o) => o.shown)
 
-/** "dalle 21:00 alle 23:00, 2 ore", runs joined; "tutta la notte" when they cover the window. */
+/** "dalle 21:00 alle 23:00, 2 ore", runs joined; "tutta la notte" when the backend says they
+ * cover the window (`all_night`). */
 export function intervalli(
   tratti: { since: string; until: string; hours: number }[],
-  n: Notte,
+  tutta: boolean,
 ): string {
   const ore = tratti.reduce((k, s) => k + s.hours, 0)
   if (!tratti.length) return ""
-  if (n.window_hours !== null && ore >= n.window_hours) return t("meteo.when.all")
+  if (tutta) return t("meteo.when.all")
   const pezzi = tratti.map((s) =>
     t("meteo.when.span", { da: oraDelSito(s.since), a: oraDelSito(s.until) }),
   )
@@ -208,11 +209,12 @@ export function intervalli(
 }
 
 /** The hours that carry the measure's word for the night. */
-export function quandoDellaMisura(m: Misura, n: Notte): string {
+export function quandoDellaMisura(m: Misura): string {
   if (m.level === null) return ""
   const suoi = m.spans.filter((s) => s.level === m.level)
-  if (suoi.length) return intervalli(suoi, n)
-  if (m.since && m.until) return intervalli([{ since: m.since, until: m.until, hours: m.hours }], n)
+  if (suoi.length) return intervalli(suoi, m.all_night)
+  if (m.since && m.until)
+    return intervalli([{ since: m.since, until: m.until, hours: m.hours }], m.all_night)
   return t("meteo.when.all")
 }
 
@@ -344,7 +346,7 @@ export function lunaDellaNotte(
   const pct = numero(Math.round(m.value ?? 0))
   const da = oraDelSito(m.known_since)
   const a = oraDelSito(m.known_until)
-  const tutta = m.known_from_start && m.known_to_end
+  const tutta = m.known_all_night
   const quando = tutta
     ? t("meteo.when.all")
     : m.known_from_start

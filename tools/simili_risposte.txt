@@ -308,6 +308,46 @@ frontend/src/MeteoNotte.tsx ChiaveDelleFasce -> frontend/src/DashboardNotte.tsx 
 frontend/src/MeteoNotte.tsx ChiaveDelleFasce -> frontend/src/MeteoDati.ts buioDellaNotte: diversa perche' quella da' i capi del buio, questa la legenda
 frontend/src/MeteoNotte.tsx ChiaveDelleFasce -> backend/astrolog/api/tonight_sky.py _sky_band: diversa perche' quella fa il modello di una fascia nel backend
 frontend/src/MeteoNotte.tsx ChiaveDelleFasce -> frontend/src/DashboardDati.ts nomeDellaBanda: diversa perche' quella dice il nome di una banda nella Dashboard
+backend/astrolog/weather/judge.py _night -> backend/astrolog/weather/judge.py _as_bad: diversa perche' quella dice se un'ora e' cattiva quanto la parola
+backend/astrolog/weather/judge.py _night -> backend/astrolog/weather/events.py _extreme: diversa perche' quella trova l'estremo per il racconto della notte
+backend/astrolog/weather/judge.py _night -> backend/astrolog/weather/judge.py _axis: diversa perche' quella fa l'asse del grafico
+backend/astrolog/weather/judge.py _night -> frontend/src/MeteoDati.ts picco: diversa perche' quella scrive la riga del picco che questa calcola
+backend/astrolog/weather/judge.py _night -> backend/astrolog/weather/judge.py hour_level: diversa perche' quella e' la parola di un'ora sola
+frontend/src/MeteoDati.ts sotto -> frontend/src/DashboardDati.ts sottoDellaNotte: diversa perche' quella e' la riga sotto della Dashboard
+frontend/src/MeteoDati.ts sotto -> backend/astrolog/api/weather.py _night: diversa perche' quella compone la notte della rotta
+frontend/src/MeteoDati.ts sotto -> backend/astrolog/weather/view.py _rows: diversa perche' quella scrive le righe della tabella
+frontend/src/MeteoDati.ts sotto -> backend/astrolog/weather/dew.py threshold_c: diversa perche' quella calcola la soglia di rugiada
+frontend/src/MeteoDati.ts sotto -> frontend/src/MeteoDati.ts picco: diversa perche' quella scrive il picco, questa la riga sotto il valore
+frontend/src/MeteoDati.ts picco -> backend/astrolog/weather/judge.py _night: diversa perche' quella calcola il picco che questa scrive
+frontend/src/MeteoDati.ts picco -> backend/astrolog/pipeline/trails.py _thin: diversa perche' quella assottiglia le scie dei frame
+frontend/src/MeteoDati.ts picco -> frontend/src/MeteoMisure.tsx cartaDi: diversa perche' quella compone la carta intera
+frontend/src/MeteoDati.ts picco -> frontend/src/MeteoDati.ts sotto: diversa perche' quella scrive la riga sotto il valore
+frontend/src/MeteoDati.ts picco -> backend/astrolog/weather/view.py _dew_top: diversa perche' quella trova la soglia di rugiada piu' alta
+frontend/src/MeteoDati.ts intervalli -> frontend/src/Stanotte.tsx trattiSenzaLuna: diversa perche' quella elenca i tratti senza Luna di Stanotte
+frontend/src/MeteoDati.ts intervalli -> frontend/src/MeteoEventi.tsx RaccontoDellaNotte: diversa perche' quella e' il racconto della notte
+frontend/src/MeteoDati.ts intervalli -> frontend/src/MeteoDati.ts lunaDellaNotte: diversa perche' quella scrive la frase della Luna per la banda larga
+frontend/src/MeteoDati.ts intervalli -> frontend/src/Impostazioni.tsx Meteo: diversa perche' quella e' la sezione Meteo delle Impostazioni
+frontend/src/MeteoDati.ts intervalli -> frontend/src/pagine.tsx Meteo: diversa perche' quella e' la pagina Meteo
+frontend/src/MeteoDati.ts quandoDellaMisura -> frontend/src/MeteoDati.ts intervalli: diversa perche' quella scrive i tratti che questa sceglie
+frontend/src/MeteoDati.ts quandoDellaMisura -> frontend/src/MeteoMisure.tsx quandoLaLuna: diversa perche' quella dice sorge e tramonta della Luna, non le ore di una parola
+frontend/src/MeteoDati.ts quandoDellaMisura -> backend/astrolog/weather/judge.py _spans: diversa perche' quella calcola i tratti che questa legge
+frontend/src/MeteoDati.ts quandoDellaMisura -> frontend/src/SelezioneDati.ts nomeMisura: diversa perche' quella dice il nome di una misura della Selezione
+frontend/src/MeteoDati.ts quandoDellaMisura -> frontend/src/MeteoNotte.tsx nomeDellaMisura: diversa perche' quella dice il nome di una misura
+frontend/src/MeteoMisure.tsx quandoLaLuna -> frontend/src/MeteoDati.ts lunaDellaNotte: diversa perche' quella e' la frase della striscia, questa la riga della carta Luna
+frontend/src/MeteoMisure.tsx quandoLaLuna -> backend/astrolog/weather/judge.py _night: diversa perche' quella calcola le ore note che questa legge
+frontend/src/MeteoMisure.tsx quandoLaLuna -> frontend/src/MeteoDati.ts quandoDellaMisura: diversa perche' quella dice le ore della parola di una misura
+frontend/src/MeteoMisure.tsx quandoLaLuna -> backend/astrolog/selection/starts.py known: diversa perche' quella dice se una regola di partenza e' nota
+frontend/src/MeteoMisure.tsx quandoLaLuna -> frontend/src/Impostazioni.tsx Luna: diversa perche' quella e' la sezione Luna delle Impostazioni
+frontend/src/MeteoMisure.tsx fattori -> frontend/src/MeteoMisure.tsx cartaDi: diversa perche' quella compone una carta, questa elenca i fattori
+frontend/src/MeteoMisure.tsx fattori -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' quella e' il componente delle carte
+frontend/src/MeteoMisure.tsx fattori -> frontend/src/MeteoMisure.tsx statoDellaCarta: diversa perche' quella dice lo stato di una carta
+frontend/src/MeteoMisure.tsx fattori -> frontend/src/RigaDellArchivio.tsx tipoDi: diversa perche' quella dice il tipo di un file dell'archivio
+frontend/src/MeteoMisure.tsx fattori -> backend/astrolog/api/paths.py _refuse: diversa perche' quella rifiuta un percorso
+backend/astrolog/weather/judge.py _seeing_from_jet -> frontend/src/MeteoMisure.tsx statoDellaCarta: diversa perche' quella dice lo stato di una carta sullo schermo
+backend/astrolog/weather/judge.py _seeing_from_jet -> frontend/src/DashboardMeteo.tsx cartaDi: diversa perche' quella compone una carta della Dashboard
+backend/astrolog/weather/judge.py _seeing_from_jet -> backend/astrolog/weather/judge.py _night: diversa perche' quella giudica una misura, questa stima il seeing dal jet
+backend/astrolog/weather/judge.py _seeing_from_jet -> backend/astrolog/weather/events.py _extreme: diversa perche' quella trova l'estremo per il racconto
+backend/astrolog/weather/judge.py _seeing_from_jet -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' quella scrive la nota del seeing nel Planner
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

@@ -160,18 +160,12 @@ describe("sotto: la riga sotto il valore", () => {
     expect(sotto(m("seeing", { known_until: T("23:00"), known_hours: 2 }), n)).toBe(
       "media fino alle 23:00 · Meteoblue",
     )
-    expect(sotto(m("seeing", { known_until: T("23:00"), known_hours: 8 }), n)).toBe(
-      "media nel buio · Meteoblue",
-    )
+    // the backend says whether the known hours cover the window
+    const tutte = { known_until: T("23:00"), known_hours: 8, known_all_night: true }
+    expect(sotto(m("seeing", tutte), n)).toBe("media nel buio · Meteoblue")
     expect(sotto(m("seeing", { known_until: null, known_hours: 2 }), n)).toBe(
       "media nel buio · Meteoblue",
     )
-    expect(
-      sotto(
-        m("seeing", { known_until: T("23:00"), known_hours: 2 }),
-        notte({ window_hours: null }),
-      ),
-    ).toBe("media nel buio · Meteoblue")
   })
   it("la temperatura porta il punto di rugiada", () => {
     expect(sotto(m("temperature"), notte())).toBe("minima nel buio · punto di rugiada 4 °C")
@@ -252,10 +246,8 @@ describe("picco: il picco con le sue ore, o cio' che la carta dice al suo posto"
     expect(picco(m("seeing", { ...s, known_hours: 2 }), notte({ window_hours: 8 }))).toBe(
       "picco 2 ″ tra le 22:00 e le 23:00 · dalle 23:00 non disponibile",
     )
-    expect(picco(m("seeing", { ...s, known_hours: 8 }), notte({ window_hours: 8 }))).toBe(
-      "picco 2 ″ tra le 22:00 e le 23:00",
-    )
-    expect(picco(m("seeing", { ...s, known_hours: 2 }), notte({ window_hours: null }))).toBe(
+    const tutte = { ...s, known_hours: 8, known_all_night: true }
+    expect(picco(m("seeing", tutte), notte({ window_hours: 8 }))).toBe(
       "picco 2 ″ tra le 22:00 e le 23:00",
     )
     expect(picco(m("cloud", { ...s, known_hours: 2 }), notte({ window_hours: 8 }))).toBe(
@@ -265,30 +257,25 @@ describe("picco: il picco con le sue ore, o cio' che la carta dice al suo posto"
 })
 
 describe("intervalli, quandoDellaMisura", () => {
-  it("i tratti uniti, le ore contate; tutta la notte quando coprono la finestra", () => {
+  it("i tratti uniti, le ore contate; tutta la notte quando il backend dice che coprono", () => {
     const a = { since: T("21:00"), until: T("22:00"), hours: 1 }
     const b = { since: T("23:00"), until: T("01:00"), hours: 2 }
-    const n = notte({ window_hours: 8 })
-    expect(intervalli([], n)).toBe("")
-    expect(intervalli([a], n)).toBe("dalle 21:00 alle 22:00, 1 ora")
-    expect(intervalli([a, b], n)).toBe("dalle 21:00 alle 22:00 e dalle 23:00 alle 01:00, 3 ore")
-    expect(intervalli([a, b], notte({ window_hours: 3 }))).toBe("tutta la notte")
-    expect(intervalli([a, b], notte({ window_hours: 4 }))).toBe(
-      "dalle 21:00 alle 22:00 e dalle 23:00 alle 01:00, 3 ore",
-    )
-    expect(intervalli([a, b], notte({ window_hours: null }))).toBe(
-      "dalle 21:00 alle 22:00 e dalle 23:00 alle 01:00, 3 ore",
-    )
+    expect(intervalli([], false)).toBe("")
+    expect(intervalli([a], false)).toBe("dalle 21:00 alle 22:00, 1 ora")
+    expect(intervalli([a, b], false)).toBe("dalle 21:00 alle 22:00 e dalle 23:00 alle 01:00, 3 ore")
+    expect(intervalli([a, b], true)).toBe("tutta la notte")
   })
   it("le ore che portano la parola della misura", () => {
-    const n = notte({ window_hours: 8 })
     const vento = NOTTE.measures.find((x) => x.code === "wind") as unknown as Misura
-    expect(quandoDellaMisura(vento, n)).toBe("dalle 21:00 alle 23:00, 2 ore")
-    expect(quandoDellaMisura(m("cloud"), n)).toBe("")
+    expect(quandoDellaMisura(vento)).toBe("dalle 21:00 alle 23:00, 2 ore")
+    expect(quandoDellaMisura(m("cloud"))).toBe("")
     const senzaTratti = { level: "go", since: T("21:00"), until: T("22:00"), hours: 1 }
-    expect(quandoDellaMisura(m("cloud", senzaTratti), n)).toBe("dalle 21:00 alle 22:00, 1 ora")
-    expect(quandoDellaMisura(m("cloud", { ...senzaTratti, since: null }), n)).toBe("tutta la notte")
-    expect(quandoDellaMisura(m("cloud", { ...senzaTratti, until: null }), n)).toBe("tutta la notte")
+    expect(quandoDellaMisura(m("cloud", senzaTratti))).toBe("dalle 21:00 alle 22:00, 1 ora")
+    expect(quandoDellaMisura(m("cloud", { ...senzaTratti, all_night: true }))).toBe(
+      "tutta la notte",
+    )
+    expect(quandoDellaMisura(m("cloud", { ...senzaTratti, since: null }))).toBe("tutta la notte")
+    expect(quandoDellaMisura(m("cloud", { ...senzaTratti, until: null }))).toBe("tutta la notte")
   })
 })
 
@@ -425,7 +412,9 @@ describe("lunaDellaNotte: la Luna per la banda larga", () => {
     expect(luna({ known_until: null })).toBeNull()
   })
   it("tutta la notte: banda stretta", () => {
-    expect(luna({ known_from_start: true, known_to_end: true }, "narrowband")).toEqual({
+    expect(
+      luna({ known_from_start: true, known_to_end: true, known_all_night: true }, "narrowband"),
+    ).toEqual({
       tipo: "stretta",
       testo: "Luna al 62% tutta la notte",
       breve: "Luna al 62%",
@@ -478,6 +467,7 @@ describe("lunaDellaNotte: la Luna per la banda larga", () => {
           known_until: T("23:40"),
           known_from_start: true,
           known_to_end: true,
+          known_all_night: true,
         }),
       ],
     })
