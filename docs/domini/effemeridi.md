@@ -148,8 +148,8 @@ sempre diciassette gradi su centocinque, **un sesto della tela**. Il prezzo del 
 del sito e' che due posti a latitudini diverse non si confrontano a occhio, e si paga volentieri:
 chi osserva confronta stanotte con domani notte, non Vicenza con Palermo.
 
-**E si ferma a novanta.** La declinazione massima della Luna si scrive come somma dei due numeri
-pubblicati -- l'inclinazione dell'asse terrestre piu' quella dell'orbita lunare -- e sotto quella
+**E si ferma a novanta.** La declinazione massima della Luna e' quella del lunistizio maggiore,
+28,725 gradi (Wikipedia «Lunar standstill»), arrotondata in su a 28,8 (`MAX_DECLINATION_DEG`) -- e sotto quella
 latitudine la Luna passa **allo zenit**: li' il tetto e' novanta e basta. La forma senza quel
 limite, che e' quella arrivata dal disegno, alle Canarie da' 90,5 e a Singapore 117 -- un tetto di
 120 contro i 90 che servono, cioe' poco piu' di un quinto di tela vuota per sempre. Il numero lo
@@ -199,7 +199,8 @@ con la Luna sotto l'altezza da cui conta (regola della Luna). Cambiare la regola
 le stesse notti, cielo compreso: l'altezza sposta il buio senza Luna (`test_moon_calendar.py`).
 
 **La notte del calendario ha i tre gradini del Meteo** (decisione del 24/10/2026, su richiesta di
-Marco delle convenzioni): buia sotto il 25% illuminata, grigia fino al 65%, chiara oltre (ING
+Marco delle convenzioni): buia sotto il 25% illuminata, grigia dal 25 a sotto il 65%, chiara dal 65% (ogni soglia
+sta nel gradino sopra, `levels.moon_level`; ING
 Technical Note 127, come il Meteo; ADR 0034), con le **ore di buio senza
 Luna scritte accanto**. Le soglie sono una casa sola con il Meteo (`meteo.md`), di fabbrica 25 e 65
 dall'orizzonte, e si cambiano nelle Impostazioni (Marco, 24/10/2026). **La regola della Luna** e'
