@@ -134,3 +134,4 @@ backend/astrolog/api/settings.py moon_rule_follows -> backend/astrolog/api/backu
 backend/astrolog/api/settings.py moon_rule_follows -> backend/astrolog/api/settings.py _what_follows: diversa perche' _what_follows sceglie cosa riscrivere per ogni chiave
 backend/astrolog/api/settings.py moon_rule_follows -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' e' la rotta che legge il calendario della Luna
 backend/astrolog/api/settings.py moon_rule_follows -> backend/astrolog/api/settings.py forecast_follows: diversa perche' riscrive anche calendario e Stanotte, e chiama forecast_follows per il Meteo
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/backup.py _moon_follows: diversa perche' quella segue un backup ripristinato; write_settings scrive le chiavi della pagina
