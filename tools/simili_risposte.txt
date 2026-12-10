@@ -2,11 +2,11 @@
 #   <file> <nome> -> <file> <nome>: diversa perche' <motivo>
 #   <file> <nome> -> <file> <nome>: si usa quella     (ferma il commit: la nuova va tolta)
 # Una risposta resta: e' la ragione per cui due funzioni vicine esistono tutte e due.
-backend/astrolog/fits/header_wcs.py scale_from_cd -> backend/astrolog/pipeline/sky_measure.py _arcsec: diversa perche' converte una lunghezza in px con una scala gia' data, non ricava la scala dalla matrice
-backend/astrolog/fits/header_wcs.py scale_from_cd -> backend/astrolog/spine/rig_numbers.py _sampling: diversa perche' e' la scala nominale da pixel e focale, non quella misurata dal solver
-backend/astrolog/fits/header_wcs.py scale_from_cd -> backend/astrolog/units.py scale_arcsec_px: diversa perche' e' la scala derivata da pixel e focale, non quella misurata dal solver
-backend/astrolog/fits/header_wcs.py scale_from_cd -> backend/astrolog/spine/camera_sky.py write: diversa perche' scrive la mediana dei pixel per camera, non una scala
-backend/astrolog/fits/header_wcs.py scale_from_cd -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' e' l'inversa da scala a pixel, non dalla matrice
+backend/astrolog/units.py scale_from_cd -> backend/astrolog/pipeline/sky_measure.py _arcsec: diversa perche' converte una lunghezza in px con una scala gia' data, non ricava la scala dalla matrice
+backend/astrolog/units.py scale_from_cd -> backend/astrolog/spine/rig_numbers.py _sampling: diversa perche' e' la scala nominale da pixel e focale, non quella misurata dal solver
+backend/astrolog/units.py scale_from_cd -> backend/astrolog/units.py scale_arcsec_px: diversa perche' e' la scala derivata da pixel e focale, non quella misurata dal solver
+backend/astrolog/units.py scale_from_cd -> backend/astrolog/spine/camera_sky.py write: diversa perche' scrive la mediana dei pixel per camera, non una scala
+backend/astrolog/units.py scale_from_cd -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' e' l'inversa da scala a pixel, non dalla matrice
 backend/astrolog/fits/header_wcs.py wcs_scale -> backend/astrolog/pipeline/sqm.py scale_arcsec: diversa perche' il porting di ASTAP tiene il suo asse 2 (cdelt2), variante voluta dell'Issue #141
 backend/astrolog/fits/header_wcs.py wcs_scale -> backend/astrolog/pipeline/sqm_measure.py _wcs: diversa perche' legge il WCS salvato dal database, non la scala da un header
 backend/astrolog/fits/header_wcs.py wcs_scale -> backend/astrolog/fits/header_wcs.py wcs_rotation_deg: diversa perche' e' l'angolo della matrice, non la scala

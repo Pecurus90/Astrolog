@@ -4,8 +4,7 @@ Formulas: Calabretta & Greisen 2002 (WCS Paper II), TAN projection, which ASTAP 
 import math
 from dataclasses import dataclass
 
-from ..fits.header_wcs import scale_from_cd
-from ..units import field_deg
+from ..units import field_deg, scale_from_cd
 from .sky import deproject
 
 type Sky = tuple[float, float]  # RA, Dec J2000 degrees

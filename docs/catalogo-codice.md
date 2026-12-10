@@ -992,7 +992,6 @@ Voci: 5343 (funzioni 2911, componenti 409, costanti 2023).
 
 - `ROTATION_KEYS` costante: header keys of the old-style rotation angle, first wins
 - `_CD_KEYS` costante: Header keys of the CD rotation-scale matrix.
-- `scale_from_cd` funzione: Arcsec per pixel of (CD1_1, CD1_2, CD2_1, CD2_2): root of the pixel area, square or not.
 - `solved` funzione: `PLTSOLVD` true, `WCSAXES`, or the CD matrix. A bare `CRVAL1` is the mount's pointing, not a solution.
 - `wcs_rotation_deg` funzione: CROTA2 convention in [0, 360). A matrix without `CD1_2` reads 0 (WCS Paper I); with `CD1_2` and `CD2_2` both zero it is degenerate and the angle stays unknown.
 - `wcs_scale` funzione: Arcseconds per pixel, binning included: from the CD matrix (a missing cell reads 0, WCS Paper I), falling back to `CDELT1`.
@@ -2051,7 +2050,7 @@ Voci: 5343 (funzioni 2911, componenti 409, costanti 2023).
 - `as_sixteen_bit` funzione: The image and its top as ASTAP loads it: 0..1 or far over 16 bit rescaled to 65535.
 - `best_mean` funzione: get_best_mean: outside 1.5 sigma (from the MAD) out, the rest weighted by SNR.
 - `calibrate` funzione: Zero point from the catalogue stars, sky from the histogram; colour on 2x2 blocks. None: no star calibrates.
-- `scale_arcsec` funzione: ASTAP's cdelt2 from the matrix (new_to_old_WCS), in arcseconds: the port keeps ASTAP's axis, not `header_wcs.scale_from_cd` (Issue #141, wanted variant).
+- `scale_arcsec` funzione: ASTAP's cdelt2 from the matrix (new_to_old_WCS), in arcseconds: the port keeps ASTAP's axis, not `units.scale_from_cd` (Issue #141, wanted variant).
 - `sky_brightness` funzione: ZP - 2.5 log10((sky - pedestal - bias) / scale^2) + extinction; nothing left: None.
 - `sky_mode` funzione: get_hist and get_background: the histogram's mode from 1 to the mean, borders left out; the mean if over 1.5 times the mode.
 - `smedian` funzione: ASTAP's SMedian: odd and over 3, the mean of the three middle values.
@@ -4397,6 +4396,7 @@ Voci: 5343 (funzioni 2911, componenti 409, costanti 2023).
 - `radius_deg` funzione: Without a size the object is a point.
 - `same_focal` funzione: Unknown on one side only is not the same; unknown on both, it is.
 - `scale_arcsec_px` funzione: The derived scale knows neither binning nor the real optics: the solver's measured one always wins, this is the answer until a measure exists.
+- `scale_from_cd` funzione: Arcsec per pixel of (CD1_1, CD1_2, CD2_1, CD2_2): root of the pixel area, square or not.
 - `sensor_side_mm` funzione: One side of the sensor: never written, always derived from pixel and count.
 - `separation_deg_from_cosine` funzione: The clamp is not caution: two parallel unit vectors give a dot product like `1.0000000000000002`, and `acos` of that raises.
 - `sigma_from_mad` funzione: Robust sigma from a MAD already taken: one multiplication, one home (old/misura.py).

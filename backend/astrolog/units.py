@@ -194,6 +194,13 @@ def sqm_of_bortle(bortle: int) -> float | None:
     return hundredths((low + high) / 2)
 
 
+def scale_from_cd(cd: tuple[float, float, float, float]) -> float:
+    """Arcsec per pixel of (CD1_1, CD1_2, CD2_1, CD2_2): root of the pixel area, square or not."""
+    cd11, cd12, cd21, cd22 = cd
+    # [C astrometry.net util/sip.c tan_pixel_scale: sqrt(fabs(det CD)) * 3600]
+    return math.sqrt(abs(cd11 * cd22 - cd12 * cd21)) * 3600.0
+
+
 def field_deg(pixels: int | None, scale_arcsec_px_: float | None) -> float | None:
     """An unknown field is not invented: the solver would rather search by itself than search
     the wrong field."""

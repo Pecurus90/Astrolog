@@ -6,9 +6,10 @@ import math
 
 import pytest
 
-from astrolog.fits.header_wcs import scale_from_cd, solved, wcs_rotation_deg, wcs_scale
+from astrolog.fits.header_wcs import solved, wcs_rotation_deg, wcs_scale
 from astrolog.pipeline.footprint import footprint
 from astrolog.pipeline.rewrite import says_calibrated, text
+from astrolog.units import scale_from_cd
 
 
 def test_a_calibrated_frame_is_still_a_frame():

@@ -3,6 +3,7 @@ it is a sentinel more than a measurement, and its sign against CROTA2 is unknown
 
 import math
 
+from ..units import scale_from_cd
 from .header_keys import HeaderLike, as_float, first
 
 ROTATION_KEYS = ("CROTA2", "CROTA1")  # header keys of the old-style rotation angle, first wins
@@ -20,13 +21,6 @@ def solved(header: HeaderLike) -> bool:
     if header.get("WCSAXES") is not None:
         return True
     return any(header.get(k) is not None for k in _CD_KEYS)
-
-
-def scale_from_cd(cd: tuple[float, float, float, float]) -> float:
-    """Arcsec per pixel of (CD1_1, CD1_2, CD2_1, CD2_2): root of the pixel area, square or not."""
-    cd11, cd12, cd21, cd22 = cd
-    # [C astrometry.net util/sip.c tan_pixel_scale: sqrt(fabs(det CD)) * 3600]
-    return math.sqrt(abs(cd11 * cd22 - cd12 * cd21)) * 3600.0
 
 
 def wcs_scale(header: HeaderLike) -> float | None:
