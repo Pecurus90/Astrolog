@@ -75,6 +75,7 @@ class NightEvent:
 
 
 def _event(at: datetime | str, kind: Kind, group: Group, **rest: object) -> NightEvent:
+    """One night event at a minute, flagged a key moment when its group is one."""
     stamp = at if isinstance(at, str) else at.isoformat(timespec="minutes")
     return NightEvent(at=stamp, kind=kind, group=group, key_moment=group in _KEY, **rest)  # type: ignore[arg-type]
 
@@ -156,6 +157,7 @@ def _clouds(night: Sequence[Hour]) -> list[NightEvent]:
 
 
 def _rain(hours: Sequence[Hour]) -> list[NightEvent]:
+    """Where rain starts, with its amount, and where it stops, hour by hour."""
     scale, out, raining = judge.SCALES[Measure.RAIN], [], False
     for h in hours:
         wet = judge.level(scale, scale.read(h)) == Verdict.NOGO
@@ -168,6 +170,7 @@ def _rain(hours: Sequence[Hour]) -> list[NightEvent]:
 
 
 def _condensation(hours: Sequence[Hour]) -> list[NightEvent]:
+    """The first hour at risk of dew, with its spread and the shown threshold; none if no risk."""
     scale = judge.SCALES[Measure.CONDENSATION]
     first = next((h for h in hours if judge.hour_level(scale, h) == Verdict.MARGINAL), None)
     if first is None:
@@ -213,6 +216,7 @@ def _moon_weighs(night: Sequence[Hour], rule: MoonRule) -> list[NightEvent]:
 
 
 def _moon(moon: MoonNight | None, lit_at_rise: float | None) -> list[NightEvent]:
+    """Moonrise, with its light at rise, and moonset, when inside the night."""
     if moon is None:
         return []
     out = []
@@ -225,6 +229,7 @@ def _moon(moon: MoonNight | None, lit_at_rise: float | None) -> list[NightEvent]
 
 
 def _planet(night: PlanetNight) -> list[NightEvent]:
+    """A planet's rise and set in the night, and its culmination when inside and high enough."""
     if not night.track:
         return []
     span = within(night, night.track[0].at, night.track[-1].at)

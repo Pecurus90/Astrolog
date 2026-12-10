@@ -69,6 +69,7 @@ def hours(
 
 
 def hours_json(night: Sequence[Hour]) -> str:
+    """A night's hours as the JSON `weather_nights.hourly_json` holds."""
     return json.dumps([h.row() for h in night])
 
 
@@ -79,6 +80,7 @@ def empty(night: Sequence[Hour]) -> bool:
 
 # An hourly value stands for the hour around its instant; its shares are read on this grid. [T]
 _STEP_MIN = 5
+# Grid points across an hour, as offsets from its instant: the middle of each step.
 _OFFSETS = [timedelta(minutes=-30 + _STEP_MIN * (k + 0.5)) for k in range(60 // _STEP_MIN)]  # [T]
 
 

@@ -28,9 +28,11 @@ _ALWAYS = (InstrumentKind.OPTICS, InstrumentKind.CAMERA, InstrumentKind.SPACER)
 
 # Frames grouped once per list, not a correlated subselect per row, with `counts`'s link.
 _COUNTS = f"{counts.AGGREGATE}, {counts.UNTIMED}"
+# SELECT list of a piece's usage, zero when no frame used it.
 _USED = """COALESCE(u.frames, 0) AS frames, COALESCE(u.integration_s, 0) AS integration_s,
        COALESCE(u.untimed, 0) AS untimed"""
 
+# Usage of every instrument through its frames.
 _INSTRUMENTS = f"""
 SELECT i.id, i.kind, {_USED}
 FROM instruments i LEFT JOIN (
@@ -40,6 +42,7 @@ FROM instruments i LEFT JOIN (
 ) u ON u.id = i.id
 """  # noqa: S608 - constant fragments of the spine, not user values
 
+# Usage of every rig, most integration first.
 _RIGS = f"""
 SELECT g.id, {_USED}
 FROM rigs g LEFT JOIN (
@@ -49,6 +52,7 @@ FROM rigs g LEFT JOIN (
 {counts.ORDER_BY_TIME}, g.id
 """  # noqa: S608 - constant fragments of the spine, not user values
 
+# Usage of every real filter, most integration first.
 _FILTERS = f"""
 SELECT x.id, {_USED}
 FROM filters x LEFT JOIN (
@@ -59,6 +63,7 @@ WHERE x.is_none = 0
 {counts.ORDER_BY_TIME}, x.name
 """  # noqa: S608 - constant fragments of the spine, not user values
 
+# Plate scale and field of each solved frame of the listed rigs.
 _SKY = """
 SELECT f.rig_id AS owner, w.scale_arcsec_px, w.width_deg, w.height_deg
 FROM frames f JOIN frame_sky w ON w.frame_id = f.id
@@ -73,9 +78,12 @@ FROM frames f WHERE f.copy_of IS NULL AND f.set_aside IS NULL
   AND f.rig_id IS NOT NULL AND f.{kind}_id IS NOT NULL
 GROUP BY f.rig_id, f.{kind}_id
 """
-# The words of the `rig_parts.kind` CHECK, in the card's order.
+# Piece kinds a frame links in a column of its own, in the rig card's order: mount, then the kinds
+# the frame names, then those only the user chooses.
 _PIECE_KINDS = (InstrumentKind.MOUNT, *counts.ON_THE_FRAME, *counts.CHOSEN_ONLY)
+# Every kind of part a rig card lists, in the card's order: the words of the `rig_parts.kind` CHECK.
 PART_KINDS = (*_PIECE_KINDS, InstrumentKind.SPACER, "software", "filter")
+# SELECTs of a rig's parts and their frame counts, one per kind.
 _PARTS = (
     *(_PIECE_PART.format(kind=kind) for kind in _PIECE_KINDS),
     # a spacer is on all of its rig's frames: it is the rig's, not the file's
@@ -98,11 +106,13 @@ WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.rig_id IS NOT NULL
 GROUP BY f.rig_id, f.filter_id
 """,
 )
+# Columns of `rig_parts`: the part, its frames, whether chosen, its card order, filter ring share.
 _PART_COLUMNS = (
     "rig_id", "kind", "piece_id", "software", "frames", "chosen", "position",
     "ring_from", "ring_to",
 )  # fmt: skip
 
+# What a usage row counts: frames, seconds, frames without exposure time.
 USAGE = ("frames", "integration_s", "untimed")
 
 # A bar is never thinner than this, or a short one would vanish. [T] board Attrezzatura, v82
@@ -129,7 +139,9 @@ def write_bars(conn: sqlite3.Connection) -> None:
     conn.execute(_BARS, {"floor": BAR_FLOOR_PCT})
 
 
+# A rig's measured sky: plate scale in arcsec per pixel, field width and height in degrees.
 _SKY_FIELDS = ("scale_arcsec_px", "width_deg", "height_deg")
+# The `gear_usage` columns written whole.
 _COLUMNS = ("subject", "subject_id", *USAGE, *_SKY_FIELDS, "position")
 
 
@@ -160,6 +172,7 @@ def write(conn: sqlite3.Connection) -> None:
     project_frames.write(conn)  # the projects' hours, on the rigs' fields just written
 
 
+# Each rig's measured field width and height, degrees.
 _FIELDS = """SELECT subject_id, width_deg, height_deg FROM gear_usage
 WHERE subject = 'rig' AND width_deg IS NOT NULL AND height_deg IS NOT NULL"""
 
@@ -184,6 +197,7 @@ def write_parts(conn: sqlite3.Connection) -> None:
     gear_numbers.write(conn)
 
 
+# Usage of every spacer, through the frames of the rigs that carry it.
 _SPACER_USAGE = f"""
 SELECT i.id, i.kind, {_USED}
 FROM instruments i LEFT JOIN (
@@ -267,6 +281,8 @@ def add_new(conn: sqlite3.Connection, subject: UsageSubject, row_id: int) -> Non
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Writes one usage row; a rig's takes the next place in the rigs' order.
 _ADD_ROW = (
     "INSERT OR REPLACE INTO gear_usage(subject, subject_id, frames, integration_s, untimed,"
     " position) VALUES(?, ?, ?, ?, ?,"
@@ -302,6 +318,7 @@ def _row(
     known: bool = True,
     sky: Mapping[str, float | None] | None = None,
 ) -> UsageRow:
+    """A usage row from a counted row: counts NULL when not `known`, sky only if given."""
     usage: dict[str, Any] = {c: r[c] for c in USAGE} if known else dict.fromkeys(USAGE)
     sky = sky or {}
     return UsageRow(
@@ -317,12 +334,14 @@ def _row(
 
 
 def _instruments(conn: sqlite3.Connection) -> list[UsageRow]:
+    """Every piece's usage; NULL hours for a kind no frame names."""
     rows = conn.execute(_INSTRUMENTS).fetchall()
     with_hours = _with_hours(conn)
     return [_row(UsageSubject.INSTRUMENT, r, known=r["kind"] in with_hours) for r in rows]
 
 
 def _rigs(conn: sqlite3.Connection) -> list[UsageRow]:
+    """Every rig's usage, most used first, with the median scale and field of its solved frames."""
     rows = conn.execute(_RIGS).fetchall()
     seen = idlist.grouped(conn, _SKY, [r["id"] for r in rows], "owner", dict)
     return [
@@ -339,4 +358,5 @@ def _rigs(conn: sqlite3.Connection) -> list[UsageRow]:
 
 
 def _filters(conn: sqlite3.Connection) -> list[UsageRow]:
+    """Every filter's usage but "no filter", most used first."""
     return [_row(UsageSubject.FILTER, r) for r in conn.execute(_FILTERS).fetchall()]

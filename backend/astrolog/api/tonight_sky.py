@@ -31,14 +31,17 @@ from .models_weather import Level, SkyBandOut, SkyKind
 
 log = logging.getLogger(__name__)
 
+# Columns of `tonight_sky`: where and for which night the sky was computed, and the reply.
 COLUMNS = ("site_id", "night_date", "latitude", "longitude", "timezone", "sky_json")
 
 
 def _iso(instant: datetime | None) -> str | None:
+    """An instant as ISO 8601 text, None kept."""
     return instant.isoformat() if instant else None
 
 
 def _sky_band(band: sun.SkyBand) -> SkyBandOut:
+    """A band of the night's sky (day, a twilight, dark) for the reply, with start and end."""
     return SkyBandOut(
         starts_at=band.starts_at.isoformat(),
         ends_at=band.ends_at.isoformat(),
@@ -47,12 +50,15 @@ def _sky_band(band: sun.SkyBand) -> SkyBandOut:
 
 
 def _sky_point(point: moon.TrackPoint) -> SkyPointOut:
+    """A track point for the reply: instant and altitude in degrees."""
     return SkyPointOut(at=point.at.isoformat(), altitude_deg=point.altitude_deg)
 
 
 def _moon_in_dark(
     up: list[moon.Stretch], dark: list[moon.Stretch], word: Verdict
 ) -> MoonInDarkOut | None:
+    """The Moon up in the dark hours: its level, from when to when, whether it covers the start
+    or the end of the dark; None if it never is."""
     if not up:
         return None
     return MoonInDarkOut(
@@ -65,6 +71,7 @@ def _moon_in_dark(
 
 
 def _planet(night: planets.PlanetNight, span: sun.ChartWindow | None) -> PlanetOut:
+    """A planet's night: its track, and its rise, set and highest point inside the chart window."""
     track = [_sky_point(q) for q in night.track]
     out = PlanetOut(key=cast(PlanetKey, night.key.value), track=track)
     if span is None:
@@ -76,11 +83,13 @@ def _planet(night: planets.PlanetNight, span: sun.ChartWindow | None) -> PlanetO
 
 
 def _highest_in(track: list[moon.TrackPoint], span: sun.ChartWindow | None) -> SkyPointOut | None:
+    """The highest point of a track inside the chart window; None if none falls in it."""
     inside = [p for p in track if span and span.starts_at <= p.at <= span.ends_at]
     return _sky_point(max(inside, key=lambda p: p.altitude_deg)) if inside else None
 
 
 def _highest_planet(out: list[PlanetOut]) -> PlanetKey | None:
+    """The planet highest in the chart window among those risen; None if none rises."""
     up = [p for p in out if p.highest and p.highest.altitude_deg > planets.PLANET_RISESET_DEG]
     if not up:
         return None
@@ -202,6 +211,7 @@ def _nights(site: Site, now: str) -> list[str]:
 
 
 def _written(conn: sqlite3.Connection, site: Site) -> set[str]:
+    """Nights whose sky is written for where the site is now and in its zone."""
     return {
         r[0]
         for r in conn.execute(

@@ -85,9 +85,10 @@ def delete_instrument(conn: sqlite3.Connection, instrument_id: int) -> None:
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
-_OWN_FILTER = "SELECT name FROM filters WHERE id = ? AND is_none = 0"
-_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"
-_FILTERS = "filters"
+
+_OWN_FILTER = "SELECT name FROM filters WHERE id = ? AND is_none = 0"  # A real filter's name.
+_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"  # Frames shot through a filter.
+_FILTERS = "filters"  # Table of the filters.
 
 
 def delete_filter(conn: sqlite3.Connection, filter_id: int) -> None:

@@ -20,6 +20,7 @@ type Scrivi = (values: Record<string, number | string>) => void
  */
 type Soglia = { k: string; l: Chiave; fonte: Chiave; u: Chiave; scala: 1 | 60; passo?: number }
 
+// Planner thresholds in Settings: altitude, time above it, good months, new project's hours, subs.
 const SOGLIE: readonly Soglia[] = [
   {
     k: "planner_alt_deg",
@@ -80,7 +81,9 @@ const BANDE: readonly { b: string; l: Chiave; fonte: Chiave }[] = [
   { b: "narrow", l: "settings.planner.moon.narrow", fonte: "settings.planner.moon.narrow.source" },
 ]
 
+// Setting of the twilight allowed for narrowband in the Planner's night.
 const TWILIGHT = "planner_twilight"
+// Label key of each twilight choice: astronomical or nautical.
 const NOMI_CREPUSCOLO: Record<string, Chiave> = {
   astronomical: "settings.planner.twilight.astronomical",
   nautical: "settings.planner.twilight.nautical",
@@ -93,6 +96,7 @@ function letto(scritto: string, scala: number, m: Misura, passo = 1): number {
   return n >= m.min && n <= m.max ? n : Number.NaN
 }
 
+// A stored value as written in its field, in the field's unit (minutes shown as hours).
 const nelCampo = (v: Valore, scala: number) => (v == null ? "" : numeroNelCampo(Number(v) / scala))
 
 /** "Un numero da 0,25 a 12." in the field's unit. */
@@ -155,6 +159,7 @@ type Dati = {
   manda: Scrivi
 }
 
+// Title of a Planner settings card, its subtitle beside it on desktop only.
 function Testa({ tel, tit, sub }: { tel: boolean; tit: string; sub?: string }) {
   if (tel) return <span className="al-imp__testo-28">{tit}</span>
   return (
@@ -165,6 +170,7 @@ function Testa({ tel, tit, sub }: { tel: boolean; tit: string; sub?: string }) {
   )
 }
 
+// Error under a Planner settings field, announced; nothing when there is none.
 function Errore({ tel, testo }: { tel: boolean; testo: string }) {
   if (!testo) return null
   return (
@@ -174,6 +180,7 @@ function Errore({ tel, testo }: { tel: boolean; testo: string }) {
   )
 }
 
+// Planner thresholds card: a field per threshold with default and source, and a reset.
 function CartaSoglie({ formato, values, factory, misura, manda }: Dati) {
   const tel = formato === "telefono"
   const [scritti, setScritti] = useState<Record<string, string>>(() =>
@@ -318,6 +325,7 @@ function CartaRighe({
   )
 }
 
+// Line of a Planner settings card: label, control, then its default or note.
 function Riga({ l, s, children }: { l: string; s: string; children: ReactNode }) {
   return (
     <div className="al-imp__riga-15">
@@ -328,6 +336,7 @@ function Riga({ l, s, children }: { l: string; s: string; children: ReactNode })
   )
 }
 
+// Moon per object card: per filter band, distance at full Moon and days to halve it.
 function CartaLuna({ formato, values, factory, misura, manda, sopra }: Dati & { sopra: string }) {
   const tel = formato === "telefono"
   const chiavi = BANDE.flatMap(({ b }) => [`moon_${b}_deg`, `moon_${b}_days`])
@@ -400,6 +409,7 @@ function CartaLuna({ formato, values, factory, misura, manda, sopra }: Dati & { 
   )
 }
 
+// Night of the plan card: twilight fixed for broadband, chosen for narrowband.
 function CartaNotte({
   formato,
   scelto,

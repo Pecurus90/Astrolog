@@ -61,6 +61,7 @@ def normalized(path: str | os.PathLike[str]) -> str:
 
 
 def _place(path: str | os.PathLike[str]) -> _Place:
+    """A folder path normalised, with its written and real keys, disk identity and ancestors."""
     absolute = normalized(path)
     written, real = _keys(absolute)
     return _Place(absolute, written, real, identity(absolute), above(absolute))
@@ -82,6 +83,8 @@ def register(
 
 
 def _register(conn: sqlite3.Connection, place: _Place, now: str, name: str | None) -> int:
+    """`register` in the caller's transaction: the same root's id, else a new root that absorbs
+    the roots written inside it."""
     held = {
         r["id"] for r in conn.execute("SELECT id, written_key FROM pipeline_roots")
         if _inside(r["written_key"], place.written)
@@ -235,6 +238,7 @@ def holder(conn: sqlite3.Connection, path: str) -> Root | None:
 
 
 def _active(conn: sqlite3.Connection) -> list[sqlite3.Row]:
+    """Roots not retired, by id: id, path, written key."""
     return conn.execute(
         "SELECT id, path, written_key FROM pipeline_roots WHERE retired_at IS NULL ORDER BY id"
     ).fetchall()
@@ -326,6 +330,8 @@ def _same_root(conn: sqlite3.Connection, place: _Place, held: set[int]) -> int |
 
 
 def _refuse_overlap(row: sqlite3.Row, place: _Place, mine_id: str | None) -> None:
+    """RootOverlapError when the folder is inside or around this root, by written or real key
+    or by disk identity among the ancestors."""
     theirs_id = f"{row['device']}:{row['inode']}" if row["device"] is not None else None
     for mine, theirs in ((place.written, row["written_key"]), (place.real, row["real_key"])):
         if _inside(mine, theirs) or _inside(theirs, mine):

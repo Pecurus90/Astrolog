@@ -7,6 +7,7 @@ from typing import Any
 
 from ..db.row import Row
 
+# Sub-select: the frame's first file still on disk in a folder not retired.
 _FIRST_FILE = """
   SELECT p2.id FROM pipeline_files p2 JOIN pipeline_roots d2 ON d2.id = p2.root_id
   WHERE p2.frame_id = f.id AND p2.state = 'present' AND d2.retired_at IS NULL
@@ -16,12 +17,14 @@ _FIRST_FILE = """
 # `rtrim` strips from the right every character that is NOT a slash, i.e. the file name, leaving
 # `night/M51/`; a file in the root has no slash and leaves it empty.
 _SUB = "rtrim(p.rel_path, replace(p.rel_path, '/', ''))"
-COLUMNS = f"d.path AS root, {_SUB} AS sub"
+COLUMNS = f"d.path AS root, {_SUB} AS sub"  # SELECT list: the frame's root and subfolder.
+# Joins frame `f` to its first present file `p` and that file's folder `d`.
 JOIN = f"JOIN pipeline_files p ON p.id = ({_FIRST_FILE}) JOIN pipeline_roots d ON d.id = p.root_id"
 
 # `folder_key` in SQL, for comparing inside a query; the two must say the same thing.
-_ROOT_KEY = r"rtrim(replace(d.path, '\', '/'), '/')"
-_INSIDE = f"trim({_SUB}, '/')"
+_ROOT_KEY = r"rtrim(replace(d.path, '\', '/'), '/')"  # Root path, forward slashes, none trailing.
+_INSIDE = f"trim({_SUB}, '/')"  # The subfolder without its edge slashes.
+# SQL: the frame's folder key, root then subfolder.
 KEY = f"{_ROOT_KEY} || CASE WHEN {_INSIDE} = '' THEN '' ELSE '/' || {_INSIDE} END"
 # For a query that already has `frames f`.
 KEY_OF_FRAME = (

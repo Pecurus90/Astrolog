@@ -58,13 +58,17 @@ _NUMBERS = (  # TooFewStars: no hfd_px
     "fwhm_curvature", "elongation_angle_deg", "elongation_coherence", "median_adu", "sigma_adu",
     "entropy_bits", "noise_ratio", "snr", "mstar_adu", "nstar_adu",
 )  # fmt: skip
+# Star shape columns: FWHM, eccentricity, angle, their spreads and the PSF fit residual.
 _SHAPE = (
     "shape", "shape_stars", "fwhm_px", "eccentricity", "angle_deg", "fwhm_sigma_px",
     "eccentricity_sigma", "psf_residual", "psf_residual_sigma",
 )  # fmt: skip
-_LADDER = {start: f"ladder_{start}_dex" for start in STARTS}
+_LADDER = {start: f"ladder_{start}_dex" for start in STARTS}  # brightness ladder column per start
+# HFD columns of the four image corners, in pixels
 _CORNERS = ("hfd_corner_1_px", "hfd_corner_2_px", "hfd_corner_3_px", "hfd_corner_4_px")
+# Inspection columns: HFD tilt, off-axis shift, corner and centre HFD
 _INSPECTION = ("hfd_tilt_pct", "tilt_level", "off_axis_px", *_CORNERS, "hfd_centre_px")  # Measured
+# Every pipeline_measures column a measure writes, in UPSERT's order
 _WRITTEN = ("file_id", "outcome", *_NUMBERS, *_SHAPE, "sampling_class", *_INSPECTION,
             *_LADDER.values(), "sky_rate_adu_s", "duration_s", "measured_at",
             "version")  # fmt: skip
@@ -125,6 +129,8 @@ def measure_root(
 
 
 def _write(conn: sqlite3.Connection, row: sqlite3.Row, values: dict[str, object]) -> str:
+    """Writes one frame's measure and preview, first dropping a copy's or older version's row
+    (not when unreadable: the earlier measure stays); returns the outcome."""
     outcome = str(values["outcome"])
     made = values.pop(_PREVIEW, None)
     with transaction(conn):
@@ -179,6 +185,7 @@ def _measured(root: Path, now: str, row: sqlite3.Row, *,
 
 
 def _shape_values(shape: Shape) -> dict[str, object]:
+    """The star-shape columns of a measure: PSF kind, FWHM, eccentricity, angle, their spreads."""
     return {
         "shape": shape.kind.value, "shape_stars": shape.stars, "fwhm_px": shape.fwhm_px,
         "eccentricity": shape.eccentricity, "angle_deg": shape.angle_deg,

@@ -10,25 +10,30 @@ from . import declarations as decl
 from . import mosaic_weight
 from .mosaic_geometry import Relation, overlap
 
+# A mosaic's panels with their sky and whether they count.
 _PANELS = """
 SELECT id, ra_deg, dec_deg, width_deg, height_deg, rotation_deg, radius_deg, counts_in_mosaic
 FROM panels WHERE mosaic_id = ? ORDER BY id
 """
 
+# Fingerprints of the listed panels' frames, oldest first.
 _OLDEST = """
 SELECT s.fingerprint FROM frames f JOIN pipeline_frames s ON s.id = f.id
 WHERE f.panel_id IN (SELECT value FROM json_each(?))
 ORDER BY f.date_obs IS NULL, f.date_obs, f.id
 """
 
+# The panel of the frame whose fingerprint is the mosaic's key.
 _KEY_PANEL = """
 SELECT f.panel_id FROM mosaics m JOIN pipeline_frames s ON s.fingerprint = m.key
 JOIN frames f ON f.id = s.id WHERE m.id = ?
 """
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Opens an empty mosaic row on a key; returns its id.
 _NEW_MOSAIC = "INSERT INTO mosaics(key, ra_deg, dec_deg, proposed) VALUES(?, 0, 0, '') RETURNING id"
-MOVE_PANEL = "UPDATE panels SET mosaic_id = ? WHERE id = ?"
-_HELD = "SELECT 1 FROM mosaics WHERE key = ?"
+MOVE_PANEL = "UPDATE panels SET mosaic_id = ? WHERE id = ?"  # Moves a panel to another mosaic.
+_HELD = "SELECT 1 FROM mosaics WHERE key = ?"  # Whether a mosaic key is taken.
 
 
 def split(conn: sqlite3.Connection, mosaic_id: int, origin: Mapping[int, int | None]) -> list[int]:
@@ -105,6 +110,7 @@ def _fresh_key(conn: sqlite3.Connection, panel_ids: list[int]) -> str:
 
 
 def _taken(conn: sqlite3.Connection, key: str) -> bool:
+    """Whether a mosaic holds this key or an answer was given to it."""
     held = conn.execute(_HELD, (key,)).fetchone()
     return held is not None or (
         decl.declared(conn, decl.EntityType.MOSAIC, key, decl.MOSAIC_FIELD) is not None

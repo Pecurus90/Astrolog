@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 from typing import IO
 
-LOCAL_HOSTS = ("127.0.0.1", "localhost")
+LOCAL_HOSTS = ("127.0.0.1", "localhost")  # hosts that mean this machine only: they get a token
+# File mode of the token: read and write for its owner only.
 OWNER_ONLY = 0o600  # [C POSIX sys/stat.h: S_IRUSR | S_IWUSR]
 
 
@@ -35,6 +36,7 @@ def single_instance(data_dir: Path) -> IO[bytes]:
 
 
 def token_for(host: str, data_dir: Path) -> str | None:
+    """Access token for a local host, written to `token` in the data folder; None on a NAS host."""
     # On the NAS the home network is trusted by choice: a token on a shared disk would be one
     # more secret without one less defect.
     if host not in LOCAL_HOSTS:

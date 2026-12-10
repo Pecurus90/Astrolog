@@ -39,6 +39,7 @@ _USER_WRITES = re.compile(
 
 
 def is_user_write(method: str, path: str) -> bool:
+    """Whether a request writes one of the user's answers, so the backup file must follow."""
     return method != "GET" and _USER_WRITES.match(path) is not None
 
 
@@ -52,6 +53,7 @@ def rewrite(db_path: str) -> None:
 
 
 def _status(request: Request) -> BackupStatus:
+    """The answers' file state: offer, last counts, readability, path, size and written day."""
     path = backup.path_for(request.app.state.db_path)
     try:
         data = backup.read(path)
@@ -71,6 +73,7 @@ def _status(request: Request) -> BackupStatus:
 
 
 def _home_zone(request: Request) -> str | None:
+    """Time zone of the home site, on a connection of its own; None without a home site."""
     conn = connect(request.app.state.db_path)
     try:
         home = home_site(conn)

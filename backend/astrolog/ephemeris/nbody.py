@@ -22,7 +22,9 @@ _PLANETS_GM = {
     "uranus barycenter": 5794548.600000,
     "neptune barycenter": 6836527.100580,
 }
+# GM of each planet with its moons, au^3/d^2.
 _GM = np.array(list(_PLANETS_GM.values())) / AU_KM**3 * DAY_S**2  # [C Folkner 2014, above]
+# Runge-Kutta step of the integration, days.
 # [M one day: six comets, three asteroids within 0,5' of JPL Horizons, test_ephemeris_minor]
 STEP_DAYS = 1.0
 
@@ -64,6 +66,8 @@ def _one_side(  # noqa: PLR0913
     side: NDArray[np.intp],
     sign: float,
 ) -> Iterator[tuple[int, Vectors, Vectors]]:
+    """`at_instants` for the instants on one side of the epoch: Runge-Kutta steps away from it,
+    a two-body hop from the nearest node to each instant."""
     h = sign * STEP_DAYS
     node_of = np.rint((wanted_jd[side] - epoch_jd) / h).astype(int)
     last = int(node_of.max())

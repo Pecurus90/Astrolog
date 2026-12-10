@@ -23,6 +23,7 @@ def first(header: HeaderLike, *keys: str) -> Any:
 
 
 def as_float(v: Any) -> float | None:
+    """A header value as a finite float; missing, not a number, NaN or infinite: None."""
     if v is None:
         return None
     try:

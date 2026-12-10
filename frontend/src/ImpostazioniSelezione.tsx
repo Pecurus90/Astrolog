@@ -22,6 +22,7 @@ type Righe = components["schemas"]["StartRowsOut"]
 type Riga = components["schemas"]["StartRuleOut"]
 type RigaIn = components["schemas"]["RuleIn"]
 
+// Query key of the frame selection's starting rules, per setup and filter.
 const PARTENZE = [...CHIAVE, "starts"] as const
 
 // La fonte accanto a ogni partenza (tavola `SELM`, v75); la dispersione e' Qn (ADR 0039).
@@ -36,6 +37,7 @@ const FONTI: Record<string, Chiave> = {
   moon_illumination: "settings.selection.src.moon_illumination",
 }
 
+// "How they work" notes of the frame selection rules, each with its sign.
 const COME: [string, Chiave][] = [
   ["\u2715", "settings.selection.how.mark"],
   ["\u2713", "settings.selection.how.hand"],
@@ -47,6 +49,7 @@ const COME: [string, Chiave][] = [
   ["?", "settings.selection.how.unmeasured"],
 ]
 
+// Query of the setups and filters that have frame selection starting rules.
 function usePartenze() {
   return useQuery({
     queryKey: PARTENZE,
@@ -58,6 +61,7 @@ function usePartenze() {
   })
 }
 
+// Query of the starting rules of one setup and filter; the old ones stay while the new load.
 function useRighe(rig: string, filtro: string) {
   return useQuery({
     queryKey: [...PARTENZE, "rows", rig, filtro],
@@ -133,6 +137,7 @@ export function SelezioneDeiFrame() {
   )
 }
 
+// Starting rules card, opened on the chosen setup and filter (the first ones by default).
 function Partenze({ setups, formato }: { setups: Setup[]; formato: Formato }) {
   const [sk, setSk] = useState<string | null>(null)
   const [fk, setFk] = useState<string | null>(null)
@@ -154,6 +159,7 @@ function Partenze({ setups, formato }: { setups: Setup[]; formato: Formato }) {
   )
 }
 
+// Frame selection card of one setup and filter: setup and filter choice, a row per rule, formula.
 function Scheda({
   setups,
   setup,
@@ -331,9 +337,11 @@ function fonte(r: Riga, arcsec: boolean, basso: Righe["object_low"]): string {
   })
 }
 
+// Words of a relative rule: relative to the setup for eccentricity, to the group otherwise.
 const perGruppo = (m: string): Chiave =>
   m === "eccentricity" ? "settings.selection.kind.setup" : "settings.selection.kind.group"
 
+// Row of a starting rule: on/off, comparison, threshold, value or relative, default and source.
 function RigaPartenza({
   r,
   arcsec,
@@ -444,6 +452,7 @@ function RigaPartenza({
   )
 }
 
+// Selection formula field with its switch: checked while typing, saved only when it reads.
 function Formula({
   scritta,
   salva,

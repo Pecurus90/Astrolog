@@ -14,8 +14,8 @@ from starlette.datastructures import Headers
 from starlette.responses import Response
 from starlette.types import Scope
 
-WEB_DIR = Path(__file__).resolve().parent.parent / "web"
-PAGE_PATH = "/"
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"  # the built frontend, default
+PAGE_PATH = "/"  # where the app's single page is served
 ASSETS_PATH = "/assets"  # the files the build emits next to the page, with their hashed names
 # Hash in the name: new content, new name, so kept for good (RFC 9111 max-age, RFC 8246 immutable).
 ASSETS_CACHE = "public, max-age=31536000, immutable"
@@ -26,8 +26,9 @@ FONT_TYPES = {".woff2": "font/woff2", ".woff": "font/woff"}
 # Windows mimetypes reads the registry, each machine its own: .js as text/plain blocks the module.
 # JS per RFC 9239, CSS per RFC 2318.
 ASSET_TYPES = {".js": "text/javascript", ".css": "text/css", **FONT_TYPES}
+# Meta tag that hands the API token to the page, the key filled in.
 TOKEN_META = '<meta name="astrolog-token" content="{key}">'  # noqa: S105 - template, not a key
-API_PATH = "/api/"
+API_PATH = "/api/"  # URL prefix of the API: paths under it never get the page.
 # The page carries the key: only the backend's own files load and run, nothing inline (MDN, CSP).
 # blob: for the previews, read with the key and shown from memory: an <img> sends no header.
 CSP = (

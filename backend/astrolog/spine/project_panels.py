@@ -5,7 +5,7 @@ import math
 from dataclasses import dataclass
 
 # [C N.I.N.A. Coordinates.cs ShiftStenographic: asin branch picked when mg misses deltaY by 1e-5]
-_BRANCH_TOLERANCE = 1e-5
+_BRANCH_TOLERANCE = 1e-5  # plane gap past which `shift` takes asin's other branch
 MOSAIC_MAX = 6  # [D tavola v84 Planner:957-958] panels a side, one ceiling for every route
 
 
@@ -38,6 +38,7 @@ def offsets(f: Framing, width_deg: float, height_deg: float) -> list[tuple[float
 
 
 def _turn(f: Framing) -> tuple[float, float]:
+    """Cosine and sine of the framing's rotation, turned clockwise as N.I.N.A. does."""
     # N.I.N.A. turns clockwise: its rotation is minus ours
     r = math.radians(-f.rotation_deg)
     return math.cos(r), math.sin(r)
@@ -64,6 +65,7 @@ def shift(f: Framing, dx_deg: float, dy_deg: float) -> tuple[float, float]:
 
 
 def _clamp(v: float) -> float:
+    """A value held within -1 and 1, so rounding never puts asin out of its domain."""
     return max(-1.0, min(1.0, v))
 
 

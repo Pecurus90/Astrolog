@@ -28,6 +28,7 @@ class DiskError(Exception):
 # violation 32, lock violation 33
 _WINDOWS = {5: Failure.READ_ONLY, 17: Failure.OTHER_DISK, 19: Failure.READ_ONLY,
             32: Failure.IN_USE, 33: Failure.IN_USE}  # fmt: skip
+# POSIX errno of a failed move, as the failure the page says.
 _POSIX = {errno.EXDEV: Failure.OTHER_DISK, errno.EROFS: Failure.READ_ONLY,
           errno.EACCES: Failure.READ_ONLY, errno.EPERM: Failure.READ_ONLY,
           errno.EEXIST: Failure.EXISTS, errno.ENOENT: Failure.MISSING,
@@ -37,6 +38,7 @@ _NO_LINKS = {errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EMLINK, errno.E
 
 
 def failure_of(err: OSError) -> Failure:
+    """The reason a disk operation failed, from its Windows error or errno; `failed` if unknown."""
     winerror = getattr(err, "winerror", None)
     if winerror in _WINDOWS:
         return _WINDOWS[winerror]
@@ -57,6 +59,8 @@ def move(source: Path, target: Path) -> None:
 
 
 def _move_no_replace(source: Path, target: Path) -> None:
+    """Moves a file without ever replacing an existing target: rename on Windows, else hard link
+    then unlink, or rename where the disk has no links."""
     if sys.platform == "win32":
         os.rename(source, target)  # Windows never replaces: FileExistsError
         return

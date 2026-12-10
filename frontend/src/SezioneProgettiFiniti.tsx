@@ -14,11 +14,13 @@ type Ordine = "notte" | "nome" | "ore"
 
 // [T] Da confermare.dc.html 234, 244: 12 righe, poi 50 alla volta
 const PRIME = 12
+// how many more rows each "show more" adds
 const ALTRE = 50
 
 /** La chiave di una riga: oggetto e setup, come li risponde l'API. */
 export const chiaveDi = (o: Offerta) => `${o.catalog_slug}\u0000${o.rig_key}`
 
+// orders of the finished-projects rows: latest night, object name, hours done
 const ORDINI: Record<Ordine, (a: Offerta, b: Offerta) => number> = {
   notte: (a, b) => (b.last_night ?? "").localeCompare(a.last_night ?? ""),
   nome: (a, b) =>

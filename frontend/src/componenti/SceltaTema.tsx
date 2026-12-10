@@ -40,12 +40,14 @@ const MISURE: Record<
   },
 }
 
+// Text key of each theme mode: light, dark, automatic.
 export const NOMI_MODO: Record<ModoScelto, Chiave> = {
   chiaro: "theme.mode.light",
   scuro: "theme.mode.dark",
   automatico: "theme.mode.auto",
 }
 
+// Text key of each accent colour of the theme.
 export const NOMI_ACCENTO: Record<Accento, Chiave> = {
   originale: "theme.accent.original",
   ambra: "theme.accent.amber",

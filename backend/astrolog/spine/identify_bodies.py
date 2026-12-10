@@ -55,6 +55,7 @@ class MinorPointed:
 
 
 def pointed_radius_deg(wcs: dict[str, Any]) -> float | None:
+    """Radius of the pointed cone, degrees: a share of the short side, capped; None without size."""
     width, height = wcs.get("width_deg"), wcs.get("height_deg")
     if not width or not height:
         return None
@@ -77,5 +78,6 @@ def minor_pointed(wcs: dict[str, Any], seen: Sequence[MinorSeen]) -> MinorPointe
 
 
 def _off_centre(wcs: dict[str, Any], body: BodySeen) -> float:
+    """Squared tangent-plane distance of a body from the frame centre, degrees squared."""
     offset = geometry.tangent_offset_deg(wcs["ra_deg"], wcs["dec_deg"], body.ra_deg, body.dec_deg)
     return math.inf if offset is None else offset[0] ** 2 + offset[1] ** 2

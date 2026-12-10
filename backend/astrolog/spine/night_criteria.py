@@ -24,11 +24,13 @@ class Key(StrEnum):
     SKY = "sky"
 
 
+# Sky choice of a night without a weather verdict.
 SKY_UNKNOWN = "unknown"
 # frames whose header names no filter: a choice of their own, last (sheet: "nessun filtro")
 NO_FILTER = "__no_filter__"
-_SKY_ORDER = [Verdict.GO, Verdict.MARGINAL, Verdict.NOGO, SKY_UNKNOWN]
+_SKY_ORDER = [Verdict.GO, Verdict.MARGINAL, Verdict.NOGO, SKY_UNKNOWN]  # Order of sky choices.
 
+# SQL: frame `f` is on a night, not a copy, not set aside.
 _FRAMED = "f.night_id IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL"
 # Constant fragments, hence the `noqa`; the sky's `?` is the history's weather kind.
 _FACTS: dict[Key, str] = {
@@ -45,15 +47,19 @@ _FACTS: dict[Key, str] = {
     f" '{SKY_UNKNOWN}') FROM nights n LEFT JOIN weather_nights w ON {OF_THE_NIGHT}",
 }
 
+# The shown nights, newest first.
 _ORDERED = (
     f"SELECT n.id FROM nights n WHERE {counts.SHOWN_NIGHT}"  # noqa: S608 - our fragment
     " ORDER BY n.night_date DESC, n.id DESC"
 )
+# Nights with a frame whose object has a name matching the typed text.
 _SEARCHED = (
     "SELECT DISTINCT f.night_id FROM frames f JOIN objects o2 ON o2.id = f.object_id"  # noqa: S608
     f" WHERE {_FRAMED} AND " + NAMED.format(o="o2")
 )
+# Every site's id as text, with its name.
 _SITES = "SELECT CAST(id AS TEXT), name FROM sites"
+# Every filter's name and band, in display order.
 _FILTERS = "SELECT x.name, x.passband FROM filters x ORDER BY " + filters_used.order_by("x")  # noqa: S608
 
 
@@ -74,6 +80,7 @@ class Selection:
 
 
 def _facts(conn: sqlite3.Connection, kind: str) -> dict[Key, dict[int, set[str]]]:
+    """Per criterion, each night's values: year, site, setups, filters, constellations, sky."""
     out: dict[Key, dict[int, set[str]]] = {}
     for key, sql in _FACTS.items():
         rows = conn.execute(sql, (kind,) if key == Key.SKY else ())
@@ -85,6 +92,7 @@ def _facts(conn: sqlite3.Connection, kind: str) -> dict[Key, dict[int, set[str]]
 
 
 def _searched(conn: sqlite3.Connection, q: str | None) -> set[int] | None:
+    """Ids of nights with an object matching the text; None for a blank text."""
     pattern = folded(q)
     if pattern is None:
         return None
@@ -107,6 +115,7 @@ def _labels(conn: sqlite3.Connection) -> dict[Key, dict[str, dict[str, Any]]]:
 
 
 def _ordered(key: Key, values: set[str], labels: Mapping[str, dict[str, Any]]) -> list[str]:
+    """A criterion's options in display order: years newest first, sky by verdict, rest by label."""
     if key == Key.YEAR:
         return sorted(values, reverse=True)
     if key == Key.SKY:

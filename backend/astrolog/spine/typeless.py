@@ -14,6 +14,7 @@ from . import frame_folder as folder
 ANSWERS = tuple(decl.TypeAnswer)
 
 
+# The written typeless folders with the type the user answered on each.
 _WRITTEN = f"""
 SELECT t.key, t.root, t.sub, t.frames, t.nights, t.integration_s, t.untimed, dc.value AS answer
 FROM typeless_folders t
@@ -36,6 +37,7 @@ def by_folder(conn: sqlite3.Connection, only: str | None = None) -> list[dict[st
 
 
 def row_of(conn: sqlite3.Connection, key: str) -> dict[str, Any] | None:
+    """The one typeless-folder card of this folder key, None if it asks nothing."""
     return next(iter(by_folder(conn, only=key)), None)
 
 

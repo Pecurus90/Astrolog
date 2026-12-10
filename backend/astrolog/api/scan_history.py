@@ -33,6 +33,7 @@ def _live(state: State) -> int | None:
 
 
 def _progress(state: State, g: scan_history.Gesture) -> ScanProgressOut | None:
+    """Files read of total, and percent, of a scan still running; None otherwise."""
     rec = state.board.stage_record(StageName.SCAN)
     if g.outcome != scan_history.Outcome.RUNNING or rec is None:
         return None
@@ -44,6 +45,7 @@ def _progress(state: State, g: scan_history.Gesture) -> ScanProgressOut | None:
 
 
 def _out(state: State, g: scan_history.Gesture, zone: str | None, newest: bool) -> ScanOut:
+    """A scan gesture for the API: when, how long, outcome, what it found and left out, retry."""
     idle = state.board.snapshot().state != WorkerState.RUNNING
     return ScanOut(
         id=g.id,

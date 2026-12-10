@@ -18,6 +18,7 @@ import { provaDeiSoggetti } from "./Soggetti"
 import type { components } from "./api/schema"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 
+// a number as a form field writes it, empty when missing
 const campoDa = (n: number | null | undefined) => (n == null ? "" : numeroNelCampo(n))
 
 type Scheda = components["schemas"]["GearSignature"]
@@ -27,6 +28,7 @@ type Mio = components["schemas"]["FilterCandidate"]
 
 // La scelta che apre i campi da scrivere, nella camera e nell'ottica.
 const ALTRA = "altra"
+// question asked for each missing gear part: camera, optics, filter
 const PARTI = {
   camera: "review.gear.camera.question",
   ottica: "review.gear.optics.question",
@@ -95,6 +97,7 @@ export function SezioneAttrezzatura({
   )
 }
 
+// a setup's name as "optics, middle dot, camera"
 const setupDi = (c: Setup) => [c.optics, c.camera].filter(Boolean).join(" \u00b7 ")
 
 /** Da dove si parte: dalla risposta in mano, se c'e' (la sezione si rimonta), poi dalla salvata. */
@@ -148,6 +151,7 @@ function toccateDi(scheda: Scheda, risposta: Risposta | undefined): Parte[] {
   ]
 }
 
+// review card of one header group missing gear: asks camera or setup, optics, filter
 function RigaAttrezzatura({
   scheda,
   indice,

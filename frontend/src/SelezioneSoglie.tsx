@@ -38,6 +38,7 @@ function nelCampo(r: Regola): string {
   return decimali(v, cifre(r.measure, v))
 }
 
+// a threshold rule as the API takes it back, with the given changes applied
 const riga = (r: Regola, cambia: Partial<RigaIn> = {}): RigaIn => ({
   measure: r.measure,
   enabled: r.enabled,
@@ -47,6 +48,7 @@ const riga = (r: Regola, cambia: Partial<RigaIn> = {}): RigaIn => ({
   ...cambia,
 })
 
+// a threshold rule's comparison sign, opening a list of the comparisons it allows
 function Confronto({
   r,
   aperto,
@@ -129,6 +131,7 @@ export function Accensione({
   )
 }
 
+// one threshold row: on/off switch, comparison, value, errors or silence, and frames it discards
 function RigaSoglia({
   r,
   arcsec,
@@ -243,6 +246,7 @@ function RigaSoglia({
   )
 }
 
+// words the selection formula can insert, grouped: measures, stars, signal, pixels, sky, signs
 const AGGIUNGI: [Chiave, string[]][] = [
   [
     "selection.add.g.rules",
@@ -292,6 +296,7 @@ export interface ErroreFormula {
   word: string
 }
 
+// the selection formula row: switch, text field, insert menu, frames it discards and its error
 function Formula({
   dettaglio,
   errore,
@@ -397,6 +402,7 @@ function Formula({
   )
 }
 
+// thresholds card of a selection group: setup choice, rule rows, formula, apply
 export function Soglie({
   dettaglio,
   totale,

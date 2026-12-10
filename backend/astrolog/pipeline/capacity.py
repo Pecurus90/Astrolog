@@ -6,11 +6,11 @@ import os
 import sys
 from pathlib import Path
 
-ASTAP_RAM_BYTES = 160 * 2**20  # [P ADR 0033, D7: measured per process on 26 MP]
-RAM_SHARE = 4  # [P ADR 0033, D7]
-CORE_SHARE = 2  # [P ADR 0033, D7]
+ASTAP_RAM_BYTES = 160 * 2**20  # Bytes per ASTAP [P ADR 0033, D7: measured per process on 26 MP]
+RAM_SHARE = 4  # workers get at most 1/RAM_SHARE of the RAM [P ADR 0033, D7]
+CORE_SHARE = 2  # one worker per CORE_SHARE physical cores [P ADR 0033, D7]
 THREADS_PER_CORE = 2  # [T] unknown physical cores: SMT's two threads, the safe guess
-_CGROUP = Path("/sys/fs/cgroup")
+_CGROUP = Path("/sys/fs/cgroup")  # Linux cgroup root, where a container's limits are read
 
 
 def workers(
@@ -26,6 +26,7 @@ def workers(
 
 
 def capacity() -> int:
+    """How many ASTAP or frame measures run at once on this machine, from its cores and RAM."""
     return workers(physical_cores(), total_ram(), os.cpu_count())
 
 
@@ -90,6 +91,7 @@ def cgroup_cpus(root: Path = _CGROUP) -> int | None:
 
 
 def _read(path: Path) -> str | None:
+    """A cgroup file's text, stripped; None when it cannot be read."""
     try:
         return path.read_text(encoding="ascii").strip()
     except OSError:
@@ -97,6 +99,7 @@ def _read(path: Path) -> str | None:
 
 
 def _sysctl(name: str) -> int | None:
+    """A macOS sysctl integer by name; None off macOS, on failure or when zero."""
     if sys.platform != "darwin":
         return None
     value = ctypes.c_uint64(0)
@@ -122,6 +125,7 @@ class _MemoryStatus(ctypes.Structure):
 
 
 def _windows_ram() -> int | None:
+    """Total physical RAM in bytes on Windows; None elsewhere or when the call fails."""
     if sys.platform != "win32":
         return None
     status = _MemoryStatus()

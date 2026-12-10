@@ -9,8 +9,9 @@ from . import body_names, identify, unnamed
 from . import objects as obj
 from .identify_decide import DOUBT
 
+# Columns of `object_candidates`, in the order rows are built.
 _COLUMNS = ("object_key", "rank", "slug", "name", "common_name", "in_frame", "source")
-_SKY, _FILE_NAME = "sky", "file_name"
+_SKY, _FILE_NAME = "sky", "file_name"  # Candidate sources: the solved sky, the file names.
 # Every counted frame's file name, NULL included: one name for all or no proposal, since the
 # answer covers the whole group. Wider than `by_group` (copies and set-aside out only): stricter.
 _FILE_NAMES_OF_GROUP = (

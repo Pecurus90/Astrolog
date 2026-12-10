@@ -25,6 +25,7 @@ export function fuso(timezone: string | null, minuti: number | null): string {
     : t("sites.zone.value", { fuso: timezone, scarto: scarto(minuti) })
 }
 
+// Line of a site card: label, value in bold, where it comes from underneath.
 export function Riga({
   etichetta,
   valore,
@@ -45,6 +46,7 @@ export function Riga({
   )
 }
 
+// Lines of the site card: coordinates, elevation, time zone, nights, each with its source.
 function righe(sito: Sito) {
   const altitudine =
     sito.elevation_m === null

@@ -25,7 +25,9 @@ class Scheme(StrEnum):
     NO_FILTER = "no_filter"
 
 
+# Passbands of dual, tri and quad band filters, the multiband scheme's one slot.
 _MULTI = frozenset({Passband.DUO_HAOIII, Passband.DUO_SIIOIII, Passband.TRI_NB, Passband.MULTI_NB})
+# Passbands of a clear or colour-camera filter, the no-filter scheme's one slot.
 _CLEAR = frozenset({Passband.NO_FILTER, Passband.OSC, Passband.OSC_UVIR})
 # Each slot: the passbands that fill it and the Impostazione of its weight (None: alone).
 _SLOTS: dict[Scheme, tuple[tuple[frozenset[str], str | None], ...]] = {
@@ -47,11 +49,16 @@ _SLOTS: dict[Scheme, tuple[tuple[frozenset[str], str | None], ...]] = {
     Scheme.MULTIBAND: ((_MULTI, None),),
     Scheme.NO_FILTER: ((_CLEAR, None),),
 }
+# Schemes a mono camera can shoot.
 _MONO = (Scheme.SHO, Scheme.HOO, Scheme.LRGB)
+# Schemes a colour camera can shoot.
 _COLOUR = (Scheme.MULTIBAND, Scheme.NO_FILTER)
+# Catalog types whose mono schemes start with SHO.
 # [D tavola v84 Planner:918: emission SHO first, planetary and remnants HOO first]
 _EMISSION = frozenset({"EMISSION_NEBULA", "HII_REGION"})
+# Catalog types whose mono schemes start with HOO.
 _OXYGEN = frozenset({"PLANETARY_NEBULA", "SUPERNOVA_REMNANT"})
+# Step in minutes of the hours split, also the least time per filter.
 _STEP_MIN = 30  # [D tavola v84 Planner:922: half hours, 30 min the least per filter]
 
 
@@ -170,12 +177,15 @@ def split(total: int, weights: Sequence[int], step: int) -> list[int]:
 
 
 def _schemes(mono: bool | None) -> tuple[Scheme, ...]:
+    """Schemes the camera can shoot: mono's, colour's, or all when its type is unknown."""
     if mono is None:
         return _MONO + _COLOUR
     return _MONO if mono else _COLOUR
 
 
 def _order(type_code: str | None, mono: bool | None) -> tuple[Scheme, ...]:
+    """The camera's schemes, best first for the object type: emission SHO, oxygen HOO, else LRGB;
+    on colour, multiband first for nebulae."""
     if type_code in _EMISSION:
         mono_order = (Scheme.SHO, Scheme.HOO, Scheme.LRGB)
     elif type_code in _OXYGEN:
@@ -190,12 +200,14 @@ def _order(type_code: str | None, mono: bool | None) -> tuple[Scheme, ...]:
 
 
 def offered(scheme: Scheme, filters: Sequence[Filter]) -> bool:
+    """Whether the setup's filters fill every slot of the scheme; no filter always is."""
     if scheme is Scheme.NO_FILTER:
         return True  # wants no filter: every setup has it
     return all(any(f.passband in bands for f in filters) for bands, _ in _SLOTS[scheme])
 
 
 def suggested(type_code: str | None, mono: bool | None, filters: Sequence[Filter]) -> Scheme:
+    """The first scheme, in the object type's order, the setup's filters fill; else the first."""
     order = _order(type_code, mono)
     return next((s for s in order if offered(s, filters)), order[0])
 
@@ -242,6 +254,7 @@ def star_title(names: Sequence[str]) -> str | None:
 
 
 def _exposure(f: Filter, prefs: config.Preferences) -> int:
+    """A filter's default exposure in seconds from the Impostazioni, narrowband or broadband."""
     return prefs.planner_narrow_s if f.band == MoonBand.NARROW else prefs.planner_broad_s
 
 
@@ -276,6 +289,7 @@ class _Ctx:
 
 
 def _owned(setup: Setup, name: str | None) -> Filter:
+    """The filter of this name in the setup, Gear, the project or no filter; LookupError if none."""
     key = answer_key("filter", name)
     project = _keyed(setup, {**setup.saved, **setup.saved_stars, **setup.done})
     found = next((f for f in (*setup.filters, *setup.owned, *project, _NONE) if f.key == key), None)
@@ -292,10 +306,12 @@ def _keyed(setup: Setup, keys: Mapping[str, object]) -> list[Filter]:
 
 
 def _asked(ctx: _Ctx, rows: Sequence[RowAsk], *, done: bool = True) -> list[Row]:
+    """Proposal rows from the rows the page sent, filters found by name."""
     return [ctx.row(_owned(ctx.setup, a.filter), a.goal_s, a, done=done) for a in rows]
 
 
 def _weights(picked: list[tuple[Filter, str | None]], prefs: config.Preferences) -> list[int]:
+    """Each picked filter's hours weight from the Impostazioni, 1 for a slot with no setting."""
     return [1 if w is None else getattr(prefs, w) for _, w in picked]
 
 
@@ -307,6 +323,8 @@ def _missing_s(setup: Setup, panels: int) -> int:
 
 
 def _split_rows(ctx: _Ctx, picked: list[tuple[Filter, str | None]]) -> list[Row]:
+    """Rows with goals split by weight in 30-minute steps: a new project's preset hours, or a
+    running one's missing hours on top of what each filter has done."""
     s, weights = ctx.setup, _weights(picked, ctx.prefs)
     if not s.saved:
         minutes = split(ctx.prefs.planner_new_min, weights, _STEP_MIN)
@@ -327,6 +345,8 @@ def _with_done(ctx: _Ctx, rows: list[Row]) -> list[Row]:
 
 
 def _light(ctx: _Ctx, ask: Ask, picked: list[tuple[Filter, str | None]]) -> list[Row]:
+    """Light rows: as sent; else as saved, in the scheme's order; else, hours done and none
+    saved, the scheme's filters without goals; else split; filters with hours done always in."""
     s = ctx.setup
     if ask.rows is not None:
         return _asked(ctx, ask.rows)
@@ -341,6 +361,8 @@ def _light(ctx: _Ctx, ask: Ask, picked: list[tuple[Filter, str | None]]) -> list
 
 
 def _star_rows(ctx: _Ctx, ask: Ask) -> list[Row]:
+    """Star rows: as sent, else as saved, else preset frames x star exposure on the star filters;
+    none when stars are off."""
     s = ctx.setup
     if ask.star_rows is not None:
         return _asked(ctx, ask.star_rows, done=False)
@@ -362,6 +384,7 @@ def _stars(ctx: _Ctx, ask: Ask) -> list[Row]:
 
 
 def _scheme_of(setup: Setup, ask: Ask, type_code: str | None) -> Scheme:
+    """The scheme asked, else the one whose filters are the saved rows', else the suggested one."""
     if ask.scheme is not None:
         return ask.scheme
     keys = set(setup.saved)
@@ -372,6 +395,8 @@ def _scheme_of(setup: Setup, ask: Ask, type_code: str | None) -> Scheme:
 
 
 def _nights(months: Sequence[int] | None, left_s: float) -> tuple[SkyKind, int | None, int | None]:
+    """(sky kind, nights to finish, best month 1-12) from visible seconds per month and seconds
+    left; nights counted at the best month's."""
     if not months:
         return "unknown", None, None
     best = max(months)
@@ -381,6 +406,7 @@ def _nights(months: Sequence[int] | None, left_s: float) -> tuple[SkyKind, int |
 
 
 def _reason(setup: Setup, rows: list[Row], total: float | None) -> Reason | None:
+    """Why the proposal cannot be saved (trial setup, no goal, no hours), None if it can."""
     if setup.trial:
         return "trial"
     if total is None:
@@ -389,6 +415,7 @@ def _reason(setup: Setup, rows: list[Row], total: float | None) -> Reason | None
 
 
 def propose(setup: Setup, type_code: str | None, ask: Ask, prefs: config.Preferences) -> Proposal:
+    """Crea's proposal for a setup and object type: scheme, light and star rows, hours, nights."""
     scheme = _scheme_of(setup, ask, type_code)
     picked = pick(scheme, setup.filters)
     ctx = _Ctx(setup, prefs, ask.panels, frozenset(f.key for f, _ in picked))
@@ -413,10 +440,12 @@ def propose(setup: Setup, type_code: str | None, ask: Ask, prefs: config.Prefere
     )  # fmt: skip
 
 
+# A rig's camera name and type.
 _RIG = """
 SELECT c.name, c.camera_type FROM rigs AS g LEFT JOIN instruments AS c ON c.id = g.camera_id
 WHERE g.id = ?
 """
+# A rig's filters, name and passband, in their position on the rig.
 _RIG_FILTERS = """
 SELECT f.name, f.passband FROM rig_parts AS p JOIN filters AS f ON f.id = p.piece_id
 WHERE p.kind = 'filter' AND p.rig_id = ? ORDER BY p.position
@@ -433,6 +462,7 @@ _SAVED = """
 SELECT role, filter_key, AVG(goal_s), MAX(exposure_s), MAX(gain), MAX("offset"), MAX(binning)
 FROM project_goals WHERE project_id = ? GROUP BY role, filter_key
 """
+# A project's seconds done per filter key.
 _DONE = "SELECT filter_key, SUM(integration_s) FROM project_hours WHERE project_id = ? GROUP BY 1"
 # A rig with frames and no project (`project_offers`): the hours its project would start from
 _FOUND_DONE = (
@@ -460,6 +490,7 @@ def rig_filters(conn: sqlite3.Connection, rig_id: int) -> RigFilters | None:
 
 
 def owned(conn: sqlite3.Connection) -> list[Filter]:
+    """Every filter of Gear but "No filter", in creation order."""
     return [Filter(*r) for r in conn.execute(_OWNED)]
 
 
@@ -484,6 +515,7 @@ class Project:
 
 
 def project_of(conn: sqlite3.Connection, slug: str, rig_key: str) -> Project | None:
+    """The project of this object and rig with saved rows and seconds done per filter, or None."""
     row = conn.execute(_PROJECT, (slug, rig_key)).fetchone()
     if row is None:
         return None

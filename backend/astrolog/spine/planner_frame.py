@@ -48,6 +48,7 @@ class Shape:
 
 
 def _inside(shape: Shape, f: Framing, w: float, h: float) -> bool:
+    """Whether the object's ellipse, at the framing's angle, lies within a w x h degree field."""
     offset = project_panels.unshift(f, shape.ra_deg, shape.dec_deg)
     if offset is None:
         return False
@@ -74,6 +75,7 @@ def fit(shape: Shape, f: Framing, width_deg: float, height_deg: float) -> Fit:
 
 
 def _screen(f: Framing) -> Framing:
+    """The framing unturned, angle 0: the screen's plane, North up."""
     return replace(f, rotation_deg=0.0)
 
 

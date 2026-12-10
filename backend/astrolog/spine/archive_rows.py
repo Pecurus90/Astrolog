@@ -8,9 +8,11 @@ from typing import Any
 from ..db import idlist
 from . import archive, counts, filters_used, productions
 
-# (table, columns, SELECT): each written whole, from the frames, as the live reads count them.
-_PER_PRODUCTION = "pr.optics_id, pr.camera_id"
+_PER_PRODUCTION = "pr.optics_id, pr.camera_id"  # A production: the optics and camera pair.
+# The archived frames with their rig as `pr`.
 _FROM_SHOT = f"FROM frames f LEFT JOIN rigs pr ON pr.id = f.rig_id WHERE {archive.SHOT}"
+# Each written Archive table (name, columns, SELECT that fills it): written whole, from the
+# frames, as the live reads count them.
 _TABLES = (
     (
         "archive_rows",
@@ -70,11 +72,13 @@ LEFT JOIN instruments c ON c.id = p.camera_id
 WHERE p.row_key IN {listed}
 ORDER BY p.integration_s DESC, p.frames DESC, o.name COLLATE NOCASE, c.name COLLATE NOCASE,
          p.optics_id, p.camera_id"""
+# Written frames and seconds per filter of each production of the listed rows.
 _PRODUCTION_FILTERS = f"""
 SELECT q.row_key AS owner, q.optics_id, q.camera_id, x.name, x.passband, q.frames, q.integration_s
 FROM archive_production_filters q JOIN filters x ON x.id = q.filter_id
 WHERE q.row_key IN {{listed}}
 ORDER BY {filters_used.order_by("x")}"""  # noqa: S608 - constant fragments
+# Written frames and seconds per filter of the listed rows.
 _ROW_FILTERS = f"""
 SELECT a.row_key AS owner, x.name, x.passband, a.frames, a.integration_s
 FROM archive_row_filters a JOIN filters x ON x.id = a.filter_id

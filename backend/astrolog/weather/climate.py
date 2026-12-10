@@ -18,7 +18,7 @@ from .forecast import Outcome, Status
 
 # The reanalysis archive does not answer at 700 hPa; the historical forecast archive does.
 URL = "https://historical-forecast-api.open-meteo.com/v1/forecast"
-VARIABLE = "wind_speed_700hPa"
+VARIABLE = "wind_speed_700hPa"  # Open-Meteo's hourly upper wind at 700 hPa
 YEAR_DAYS = 365  # [T] one request a year
 # [D docs/adr/0039: Conover distribution-free quantiles, nights autocorrelated] fewer nights would
 # be one season's usual, and better no comparison than a wrong one.
@@ -39,6 +39,7 @@ def _moved(conn: sqlite3.Connection, site: Site) -> bool:
 
 
 def _due(conn: sqlite3.Connection, site: Site, now: datetime) -> bool:
+    """Whether to ask now: never asked, a year since, the site moved, or a failure's wait over."""
     attempt = fetches.last(conn, site.id, Source.CLIMATE)
     if attempt is None:
         return True
@@ -102,6 +103,7 @@ def step(
 
 
 def _write(conn: sqlite3.Connection, site: Site, answer: Any, now: datetime) -> Outcome:
+    """Writes the site's night-wind percentiles; too few nights or a bad answer: BAD_ANSWER."""
     try:
         times, series = openmeteo.parse_single(answer, {VARIABLE: "wind_700hpa_kmh"})
     except openmeteo.BadAnswerError:

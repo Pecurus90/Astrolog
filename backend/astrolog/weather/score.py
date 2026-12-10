@@ -12,12 +12,12 @@ from .verdict import Hour, Summary, is_clear, mean_of, shown, weighted, when, wi
 # The rules that zero an hour: their "no" is the judge's, one home for the thresholds.
 _BLOCKING = (Measure.RAIN, Measure.VISIBILITY, Measure.CLOUD, Measure.WIND, Measure.GUST)
 
-GOOD_FROM = 70.0  # [P ADR 0034]
-UNCERTAIN_FROM = 40.0  # [P ADR 0034]
+GOOD_FROM = 70.0  # Transparency from which the night is good. [P ADR 0034]
+UNCERTAIN_FROM = 40.0  # Transparency from which the night is uncertain, not bad. [P ADR 0034]
 # The aerosol scale's "clear" step: the haze starts where its word stops.
 CLEAR_AOD = judge.SCALES[Measure.AEROSOL].steps[-1].bound
 AOD_FACTOR = 2.0  # [P ADR 0034] e^(-2 (AOD - 0.1)), 550 nm at the zenith
-_FACTORY = MoonRule()
+_FACTORY = MoonRule()  # the factory Moon rule, for nights without the user's
 
 
 def transparency(h: Hour) -> float | None:
@@ -52,6 +52,7 @@ def _split(kept: float, narrow: float, known: bool) -> dict[str, float | None]:
 
 
 def verdict_of(value: float | None) -> Verdict | None:
+    """Verdict of a Transparency 0-100: good, uncertain or bad; None without one."""
     if value is None:
         return None
     if value >= GOOD_FROM:

@@ -16,6 +16,7 @@ from .walk import long_path
 # read, which on a NAS is the slow part.
 SAMPLE_FILES: Final = 5  # [P ADR 0017]
 
+# Fingerprint of the frame a present file of the root, at this path, belongs to
 _KNOWN = (
     "SELECT fr.fingerprint FROM pipeline_files AS f"
     " JOIN pipeline_frames AS fr ON fr.id = f.frame_id"
@@ -24,6 +25,7 @@ _KNOWN = (
 
 
 def _rel(path: str, root: str) -> str:
+    """A file's path relative to the root, with forward slashes."""
     return os.path.relpath(path, root).replace(os.sep, "/")
 
 

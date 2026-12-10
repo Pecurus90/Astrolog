@@ -101,18 +101,21 @@ class _Receipt:
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# One page of scan gestures, newest first.
 _GESTURES = """
 SELECT gesture AS g FROM pipeline_scans WHERE gesture IS NOT NULL GROUP BY g ORDER BY g DESC
 LIMIT ? OFFSET ?
 """
-_COUNT = "SELECT COUNT(DISTINCT gesture) FROM pipeline_scans"
-_OF_GESTURE = SELECT_RUN + " WHERE r.gesture = ? ORDER BY r.id"
-_NO_FILE = "[]"
-_NO_DIR = "{}"
-_BROKEN = (ScanStatus.ABORTED, ScanStatus.ERROR)
+_COUNT = "SELECT COUNT(DISTINCT gesture) FROM pipeline_scans"  # how many scan gestures exist
+_OF_GESTURE = SELECT_RUN + " WHERE r.gesture = ? ORDER BY r.id"  # a gesture's receipts, by id
+_NO_FILE = "[]"  # empty unread-file list, as JSON
+_NO_DIR = "{}"  # empty left-out folder lists, as JSON
+_BROKEN = (ScanStatus.ABORTED, ScanStatus.ERROR)  # receipt statuses that block a gesture
 
 
 def count(conn: sqlite3.Connection) -> int:
+    """How many scan gestures the history holds."""
     return conn.execute(_COUNT).fetchone()[0]
 
 
@@ -124,6 +127,7 @@ def page(conn: sqlite3.Connection, limit: int, offset: int, live: int | None) ->
 
 
 def one(conn: sqlite3.Connection, gesture_id: int, live: int | None) -> Gesture | None:
+    """One scan gesture from its receipts; None when it has none."""
     rows = [_Receipt.of(r) for r in conn.execute(_OF_GESTURE, (gesture_id,))]
     return _gesture(gesture_id, rows, live) if rows else None
 
@@ -153,6 +157,7 @@ def _outcome(rows: Sequence[_Receipt], live: int | None) -> tuple[Outcome, _Rece
 
 
 def _left_out(rows: Sequence[_Receipt]) -> list[tuple[LeftOut, int]]:
+    """Files found that became no frame, summed per reason over the receipts; zeros dropped."""
     total: dict[LeftOut, int] = dict.fromkeys(LeftOut, 0)
     for r in rows:
         total[LeftOut.UNCHANGED] += r.unchanged + r.same
@@ -175,6 +180,7 @@ def _shown(name: str) -> str:
 
 
 def _gesture(gesture_id: int, rows: Sequence[_Receipt], live: int | None) -> Gesture:
+    """A gesture summed over its receipts: times, outcome and cause, folders, counts, unread."""
     outcome, cause = _outcome(rows, live)
     ends = [r.ended_at for r in rows]
     files = [f for r in rows for f in r.unread]

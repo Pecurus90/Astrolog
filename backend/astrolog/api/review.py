@@ -133,6 +133,7 @@ def review(conn: sqlite3.Connection = Depends(get_db)) -> ReviewOut:
     )
 
 
+# Why the archive has no frames: no folders, folders unread, or nothing found; NULL with frames.
 _EMPTY = """
 SELECT CASE
   WHEN EXISTS (SELECT 1 FROM frames) THEN NULL

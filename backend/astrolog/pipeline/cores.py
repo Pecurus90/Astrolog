@@ -29,12 +29,13 @@ MIN_PARALLEL_VALUES = 1_000_000  # [T] fewer: one partition is quicker than the 
 STARS_A_CORE = 500  # [T] per-star windows: fewer a thread cost more in threads than they save
 MEDIAN_SAMPLE = 100_000  # [T] values sorted to bracket the middle
 MEDIAN_SAMPLE_SIGMAS = 6.0  # [T] the bracket misses once in ~1e9 frames, then np.median
+# Linux shared-memory mount: its free space caps the arrays shared with worker processes.
 SHM_DIR = "/dev/shm"  # noqa: S108 -- only its free space read. [D POSIX shm_open on Linux: a tmpfs mounted here]
 log = logging.getLogger(__name__)
 _lock = threading.Lock()
 _writing = threading.Lock()
 _pool: list[Executor] = []
-_END = object()
+_END = object()  # sentinel: the items to work ahead are over
 
 
 def side_by_side(*calls: Callable[[], Any]) -> list[Any]:
@@ -222,6 +223,7 @@ def _middle_sorted(flat: np.ndarray) -> tuple[float, float]:
 
 
 def _bracketed(part: np.ndarray, lo: float, hi: float) -> tuple[int, np.ndarray, int]:
+    """Count of values under lo, the values within [lo, hi], count over hi."""
     return (
         int(np.count_nonzero(part < lo)),
         part[(part >= lo) & (part <= hi)],
@@ -280,6 +282,7 @@ def _die_with_parent() -> None:
 
 
 def _exit_after(parent: BaseProcess) -> None:
+    """Waits for the parent process to end, then ends this worker at once."""
     parent.join()
     os._exit(1)
 

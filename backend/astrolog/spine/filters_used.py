@@ -9,6 +9,7 @@ from ..db import idlist
 from ..vocab.filters import DISPLAY_ORDER, Passband
 from . import counts
 
+# SQL `CASE` arms: each passband's place in `DISPLAY_ORDER`.
 _RANK = " ".join(f"WHEN '{band}' THEN {i}" for i, band in enumerate(DISPLAY_ORDER))
 
 

@@ -90,6 +90,7 @@ class Year:
 
 
 def _row(f: FilterShare) -> FilterRow:
+    """One filter's share as a row of the list beside the ring."""
     kind = RowKind.NO_FILTER if f.name == NO_FILTER else RowKind.FILTER
     return FilterRow(kind, f.name, [f.passband], f.integration_s, f.share_pct, 1)
 
@@ -114,11 +115,13 @@ def _rows(shares: list[FilterShare]) -> list[FilterRow]:
 
 
 def _per_date(conn: sqlite3.Connection, first: dt.date, last: dt.date) -> dict[str, float]:
+    """Integration seconds per night date between two dates, both included."""
     rows = conn.execute(_PER_DATE, (first.isoformat(), last.isoformat()))
     return {r["night_date"]: r["integration_s"] for r in rows}
 
 
 def _by_month(shot: dict[str, float]) -> list[int]:
+    """Seconds per night date summed into twelve months, January first, rounded."""
     hours = [0.0] * 12
     for date, seconds in shot.items():
         hours[int(date[5:7]) - 1] += seconds

@@ -42,6 +42,7 @@ export function SezioneLuoghi({
   )
 }
 
+// review question for frames shot outside any site: pick the site for those coordinates
 function RigaLuoghi({
   posto,
   risposta,

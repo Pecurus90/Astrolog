@@ -19,10 +19,13 @@ type Notte = components["schemas"]["TonightOut"]
 
 // [T] CieloNotte v84 1016: 600 x 200, from -5 to 90 degrees
 const W = 600
+// Height of the night altitude chart, in its own units.
 const H = 200
+// Vertical position on the night chart of an altitude in degrees, clamped to -5..90.
 const Y = (a: number) => ((90 - Math.max(-5, Math.min(90, a))) / 95) * H
 // [T] CieloNotte v84 1025: the altitude scale's marks
 const TACCHE = [90, 60, 30, 0]
+// Filter bands judged against the Moon: broadband, OIII, narrowband.
 const BANDE = ["broad", "oiii", "narrow"] as const
 
 /** "Luna, per il filtro": lit part and distance, then each band with or without the Moon. */

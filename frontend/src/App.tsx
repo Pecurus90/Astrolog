@@ -35,6 +35,7 @@ const Wizard = pigra(() => import("./Wizard"), "Wizard")
  *   montano le rotte, e il `Layout` ne fa il binario.
  */
 
+// Root of the app: first-start wizard until done, then the routed pages, in the chosen language.
 export function App() {
   const settings = usePreferenze()
   const backup = useBackup()

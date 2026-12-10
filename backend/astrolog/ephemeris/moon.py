@@ -42,7 +42,8 @@ class MoonPhase(StrEnum):
     WANING_CRESCENT = "waning_crescent"
 
 
-PHASES = tuple(MoonPhase)
+PHASES = tuple(MoonPhase)  # every phase name, in the order of the lunar month
+# Phases lit on the right as seen from the northern hemisphere.
 _WAXING = frozenset({MoonPhase.WAXING_CRESCENT, MoonPhase.FIRST_QUARTER, MoonPhase.WAXING_GIBBOUS})
 
 # Main phases are instants: the night holding one takes its name, between them half lit splits.
@@ -101,6 +102,7 @@ def phase(instant: dt.datetime) -> Phase:
 
 
 def _offsets_and_elongations(instants: Sequence[dt.datetime]) -> tuple[Any, Any]:
+    """Per instant, Moon minus Sun ecliptic longitude and their separation, degrees, geocentric."""
     sun, moon = bodies.observed("sun", instants), bodies.observed("moon", instants)
     offsets = _ecliptic_longitudes(moon) - _ecliptic_longitudes(sun)
     return offsets, sun.separation_from(moon).degrees
@@ -138,6 +140,7 @@ def _lit(elongation: Any) -> float:
 
 
 def altitudes(instants: Sequence[dt.datetime], latitude: float, longitude: float) -> list[float]:
+    """The Moon's altitude from the site at each instant, degrees."""
     return bodies.body_altitudes("moon", instants, latitude, longitude)
 
 
@@ -156,6 +159,7 @@ def sky_ceiling(latitude: float) -> int:
 
 
 def night_track(start: dt.datetime, latitude: float, longitude: float, hours: float) -> MoonNight:
+    """The Moon over one window from the site: rise, set, highest point and altitude curve."""
     return night_tracks([(start, hours)], latitude, longitude)[0]
 
 
@@ -174,6 +178,8 @@ def night_tracks(
 
 
 def _track(start: dt.datetime, instants: list[dt.datetime], alts: list[float]) -> MoonNight:
+    """A window's Moon from its sampled altitudes: rise, set, highest, thinned curve, full grid."""
+
     # Computed in UTC, answered in the caller's zone, where astimezone knows about DST.
     def local(instant: dt.datetime | None) -> dt.datetime | None:
         return instant.astimezone(start.tzinfo) if instant else None
@@ -227,6 +233,7 @@ class DarkSpans:
 
 
 def _join(spans: list[Stretch], start: dt.datetime, end: dt.datetime) -> None:
+    """Appends a stretch, merging it into the last one when they touch."""
     if spans and spans[-1][1] == start:
         spans[-1] = (spans[-1][0], end)
     else:
@@ -247,7 +254,8 @@ def dark_spans(
     return out
 
 
-_COMPASS = ("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+# The sixteen compass points, clockwise from north.
+_COMPASS = ("N","NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
             "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")  # fmt: skip
 
 
@@ -257,6 +265,7 @@ def compass(azimuth_deg: float) -> str:
 
 
 def azimuth_deg(instant: dt.datetime, latitude: float, longitude: float) -> float:
+    """The Moon's azimuth from the site at an instant, degrees."""
     return bodies.body_azimuths("moon", [instant], latitude, longitude)[0]
 
 
@@ -299,6 +308,7 @@ def separations_many_deg(
 
 
 def _apart(m_ra: Any, m_dec: Any, ra_deg: Any, dec_deg: Any) -> np.ndarray:
+    """Angular distance, degrees, from the Moon (radians) to points given in degrees."""
     t_ra, t_dec = np.radians(ra_deg), np.radians(dec_deg)
     cos_sep = np.sin(m_dec) * np.sin(t_dec) + np.cos(m_dec) * np.cos(t_dec) * np.cos(m_ra - t_ra)
     return np.degrees(np.arccos(np.clip(cos_sep, -1.0, 1.0)))

@@ -18,6 +18,7 @@ const MEZZORA = 1800
 // [T] tavola v84 939: a filter added by hand starts at one hour
 const AGGIUNTO_S = 3600
 
+// text key of each filter scheme: SHO, HOO, LRGB, multiband, no filter
 export const SCHEMI = {
   sho: "planner.scheme.sho",
   hoo: "planner.scheme.hoo",
@@ -25,6 +26,7 @@ export const SCHEMI = {
   multiband: "planner.scheme.multiband",
   no_filter: "planner.scheme.noFilter",
 } as const satisfies Record<Schema, string>
+// project priorities offered when creating one, highest first
 const PRIORITA: Priorita[] = ["high", "medium", "low"]
 
 /** A row as Crea takes it back: Gear's name, or the trial setup's passband. */
@@ -49,6 +51,7 @@ function nomeDi(r: { filter_name: string | null; passband: string }, prova: bool
   return banda ? nomeDellaBanda(banda) : b
 }
 
+// class suffix for small buttons outside the phone sheet
 const PICCOLO = " al-bottone--piccolo"
 
 /** The line under a row's name (tavola v84 929-930): hours done, what is left, the frames. */

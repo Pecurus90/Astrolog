@@ -21,6 +21,32 @@ const FINDINGS = {
   properties: { ran: { type: 'string' }, findings: { type: 'array', items: FINDING } },
   required: ['findings'],
 }
+// tools/simili.py's report and one answer per similar: "diversa" with why, or "si usa" that one.
+const SIMILAR = {
+  type: 'object',
+  properties: {
+    output: { type: 'string' },
+    answers: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          new: { type: 'string' },
+          other: { type: 'string' },
+          verdict: { enum: ['diversa', 'si usa'] },
+          why: { type: 'string' },
+        },
+        required: ['new', 'other', 'verdict', 'why'],
+      },
+    },
+  },
+  required: ['output', 'answers'],
+}
+const REVIEW = {
+  type: 'object',
+  properties: { ...FINDINGS.properties, similar: SIMILAR },
+  required: ['findings', 'similar'],
+}
 const WORK = {
   type: 'object',
   properties: {
@@ -62,7 +88,27 @@ const BLOCKING_RULE =
 const parked = []
 const rejected = []
 const fixed = []
-const end = (status, extra) => ({ status, parked, rejected, fixed, ...extra })
+let similar = []
+const end = (status, extra) => ({ status, parked, rejected, fixed, similar, ...extra })
+
+// Each similar line of the report needs its answer; "si usa" is a duplicate to fix.
+function similarFindings(report) {
+  const output = (report && report.output) || ''
+  const pairs = output.split('\n').filter((l) => /^\s+\d+\.\d\d\s/.test(l)).length
+  if (!output.trim()) return { open: ['il revisore non ha lanciato python tools/simili.py'] }
+  const answers = report.answers || []
+  if (answers.length < pairs) return { open: [`${pairs - answers.length} simili senza risposta`] }
+  similar = answers
+  const reuse = answers.filter((a) => a.verdict === 'si usa')
+  return {
+    findings: reuse.map((a) => ({
+      file: a.new,
+      problem: `doppione: si usa ${a.other} al posto della funzione nuova`,
+      blocking: true,
+      evidence: `tools/simili.py; ${a.why}`,
+    })),
+  }
+}
 
 // Keeps what blocks; the rest is noted once and never reopens the work.
 function sort(findings) {
@@ -118,11 +164,16 @@ if (args.mode !== 'logica') {
 phase('Review')
 const review = await agent(
   `${task}\n\nRivedi una volta il diff non committato (git diff; git diff --cached). Domanda: fa ` +
-    `cio che il compito chiede e nient altro? ${BLOCKING_RULE}`,
-  { phase: 'Review', label: 'review', schema: FINDINGS, agentType: 'revisore' },
+    `cio che il compito chiede e nient altro? ${BLOCKING_RULE}\n\nPoi lancia ` +
+    '`python tools/simili.py` e copia la sua uscita intera in `similar.output`; per ogni simile ' +
+    'elencato una risposta in `similar.answers`: `diversa` col perche, o `si usa` se la funzione ' +
+    'nuova rifa cio che fa gia quella.',
+  { phase: 'Review', label: 'review', schema: REVIEW, agentType: 'revisore' },
 )
 if (!review) return end('failed', { where: 'review' })
-const afterReview = await reviewAndFix('Review', review.findings)
+const checked = similarFindings(review.similar)
+if (checked.open) return end('stopped', { where: 'similar', open: checked.open })
+const afterReview = await reviewAndFix('Review', [...review.findings, ...checked.findings])
 if (afterReview) return afterReview
 
 phase('Audit')

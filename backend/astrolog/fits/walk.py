@@ -10,7 +10,7 @@ import time
 from collections.abc import Iterable
 from enum import StrEnum
 
-FITS_EXTENSION_RE = re.compile(r"\.(fits|fit)$", re.IGNORECASE | re.ASCII)
+FITS_EXTENSION_RE = re.compile(r"\.(fits|fit)$", re.IGNORECASE | re.ASCII)  # a FITS file name
 
 # One constant, so tests can set it and exercise every branch on any machine.
 PLATFORM = sys.platform
@@ -18,6 +18,7 @@ PLATFORM = sys.platform
 # An online-only placeholder downloads when opened. Windows, *File Attribute Constants* (Microsoft):
 # RECALL_ON_OPEN shows only in a listing, so the flag is read from it, not from a separate stat.
 FILE_ATTRIBUTE_RECALL_ON_OPEN = 0x00040000  # [C Microsoft File Attribute Constants]
+# Windows flag of a placeholder whose data downloads when read.
 FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS = 0x00400000  # [C Microsoft File Attribute Constants]
 SF_DATALESS = 0x40000000  # [C Apple TN3150; xnu sys/stat.h] Mac, in `st_flags`
 # Before macOS Sonoma iCloud left a hidden `.Name.fits.icloud` stub instead of a flag (The Eclectic

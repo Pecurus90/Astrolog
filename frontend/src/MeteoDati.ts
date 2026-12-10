@@ -46,6 +46,7 @@ export type Campo =
 
 // How each card shows a measure: the hour's field, the unit and the line under the value.
 export type Forma = { campo: Campo; unita?: Chiave; sotto?: Chiave }
+// hourly field, unit and subline of each weather measure card
 export const FORME: Partial<Record<Codice, Forma>> = {
   cloud: { campo: "cloud_total_pct", unita: "weather.unit.pct", sotto: "weather.card.mean" },
   cloud_low: { campo: "cloud_low_pct", unita: "weather.unit.pct", sotto: "weather.card.mean" },
@@ -77,6 +78,7 @@ export const CARTE: readonly Codice[] = [
   "jet",
   "aerosol",
 ]
+// weather measures outside the fixed cards: temperature, dust, 700 hPa wind
 export const ALTRE: readonly Codice[] = ["temperature", "dust", "wind_700"]
 
 /** How high a value sits on the scale the backend wrote, 0 (floor) to 1 (top). */
@@ -107,6 +109,7 @@ export function cifre(code: Codice, v: number): string {
   return code === "condensation" ? unDecimale(v) : numero(tondo(code, v))
 }
 
+// a measure's value with its unit, or "unknown" when the service gave none
 export function conUnita(code: Codice, v: number | null): string {
   if (v === null) return t("weather.card.unknown")
   const u = FORME[code]?.unita
@@ -187,6 +190,7 @@ export function picco(m: Misura, n: Notte): string {
 /** The hours the page draws. */
 export const disegnate = (n: Notte): Ora[] => n.hours.filter((o) => o.shown)
 
+// sky states of an hour that fall inside each judged night window
 const NEL_BUIO: Record<Finestra, readonly Ora["sky"][]> = {
   dark: ["dark"],
   nautical: ["dark", "astronomical"],
@@ -255,6 +259,7 @@ export function nomeDellaNotte(n: Notte, prima: boolean): string {
 export const giornoDellaNotte = (n: Notte, prima: boolean): string =>
   prima ? t("weather.night.tonight") : giornoENumero(n.night)
 
+// "n of total" forecast models agreeing with the night's verdict
 const accordo = (n: Notte): string => {
   const a = n.agreement
   const d = n.verdict ? a[n.verdict] : a.unknown
@@ -381,11 +386,13 @@ export function lunaDellaNotte(
   }
 }
 
+// the Moon's shooting advice (wide, narrow, mixed) with its long text, for the main card
 const ripresaLuna = (n: Notte): Protagonista["ripresa"] => {
   const r = lunaDellaNotte(n)
   return r ? { tipo: r.tipo, testo: r.testo } : null
 }
 
+// the Moon's shooting advice with its short text, for a strip tile
 const ripresaDi = (n: Notte): Pick<NotteStriscia, "rip"> => {
   const r = lunaDellaNotte(n)
   return r ? { rip: { tipo: r.tipo, testo: r.breve } } : {}
@@ -469,6 +476,7 @@ export type AvvisoDiPagina = {
   azione?: { l: string; a?: string; aggiorna?: boolean }
 }
 
+// weather page notice when there is no forecast: no site, no time zone, failed request, no nights
 export function avvisoDellaPagina(m: Meteo): AvvisoDiPagina | null {
   if (m.site === null) {
     return {

@@ -14,17 +14,25 @@ Regole comuni in ADR 0015 e ADR 0040. Passi:
 3. **Piano scritto** solo se il lavoro tocca piu' file o l'approccio e' incerto: se il diff si dice
    in una frase, niente piano. Ogni punto: Contesto / Obiettivo / Fuori perimetro / Prova finale /
    `mode` (`logica` = scrivo io; `meccanico` = `sviluppatore`) e `surface` se cambia lo schermo.
-4. **Un verificatore** a contesto fresco, con tre domande (logica, fattibilita', attacco), solo se
+4. **Controllo dell'ordine**, prima del codice: in `docs/catalogo-codice.md` si cercano le parole
+   del compito, e la funzione, il componente o la costante che fa gia' cio' che serve si usa;
+   `python tools/ordine.py` verde in partenza, e il piano non aggiunge voci al suo elenco.
+5. **Un verificatore** a contesto fresco, con tre domande (logica, fattibilita', attacco), solo se
    il piano tocca una convenzione o piu' di un dominio. Piano riscritto coi rilievi.
-5. **Se `logica`, costruisco io**: test visti rossi, codice, documenti nello stesso diff (guida
-   utente, contratto in `docs/domini/`, ADR, schema). File nuovi: `git add -N`.
-6. **Workflow `costruisci`** con `args: {task, plan, mode, surface, answers}`. Esiti:
-   - `done`: al punto 7.
+6. **Se `logica`, costruisco io**: test visti rossi, codice, documenti nello stesso diff (guida
+   utente, contratto in `docs/domini/`, ADR, schema). Ogni voce nuova con la sua descrizione,
+   poi `python tools/catalogo_codice.py --scrivi`. File nuovi: `git add -N`.
+7. **Workflow `costruisci`** con `args: {task, plan, mode, surface, answers}`; il revisore lancia
+   `python tools/simili.py` e risponde per ogni simile (`diversa` col perche', o `si usa`). Esiti:
+   - `done`: al punto 8.
    - `question`: a Marco come al punto 2, poi si rilancia con la risposta in `answers`.
-   - `stopped`, `checks_failing`, `failed`: si dice a Marco cosa resta aperto e dove. Niente commit.
-7. **Riassunto**, cinque righe: apre con *cosa funziona ora e prima no*; poi rilievi corretti,
-   rifiutati (col perche') e `parked`, elencati una volta.
-8. Se `surface`: **Marco guarda la fetta a schermo** prima del commit.
-9. **Commit e push automatici**: `git status`, `git add <file uno per uno>`,
+   - `stopped` (anche `where: similar`, simili senza risposta), `checks_failing`, `failed`: si
+     dice a Marco cosa resta aperto e dove. Niente commit.
+8. **Riassunto**, cinque righe: apre con *cosa funziona ora e prima no*; poi rilievi corretti,
+   rifiutati (col perche'), `parked` e simili con la risposta, elencati una volta.
+9. Se `surface`: **Marco guarda la fetta a schermo** prima del commit.
+10. **Commit e push automatici**: le risposte `similar` del workflow, una riga per coppia, in
+   `tools/simili_risposte.txt` (senza, l'hook `similar-answered` ferma il commit in ogni ricetta);
+   `git status`, `git add <file uno per uno>`,
    `git commit -m "feat: <una riga ASCII>"`, `git push origin main`. **Fatto quando la CI su
    GitHub e' verde**: si segue con `gh run watch`; se fallisce, il lavoro non e' chiuso.

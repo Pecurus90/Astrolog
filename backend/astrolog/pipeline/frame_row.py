@@ -14,8 +14,10 @@ from .rewrite import ACQUISITION_KEYS, rewrite_mark
 
 # frame types the archive holds: calibration frames stay in the pipeline (SQM bias, darks)
 ARCHIVED = {"light": "light", "unknown": "unknown"}
+# A colour filter array pattern as headers write it; anything else is not kept.
 _BAYER = re.compile(r"^(RGGB|GRBG|BGGR|GBRG|CMYG|CYGM)$", re.IGNORECASE | re.ASCII)
 
+# A shot's card file: card, header, program, file and root, by pipeline frame id.
 _CARD = (
     "SELECT fr.id, fr.created_at, c.*, h.program, h.header, f.mtime_ns,"
     " f.rel_path, r.path AS root FROM pipeline_frames AS fr"
@@ -46,6 +48,7 @@ COLUMNS = (
     "filter_wheel_raw", "focuser_raw", "guide_camera_raw", "software_raw", "ra_hint_deg",
     "dec_hint_deg", "site_lat", "site_lon", "rewrite_mark",
 )  # fmt: skip
+# frames columns of the local night, filled from night_columns
 _NIGHT = ("local_night", "local_tz", "night_instant")
 # want the vocabulary: NULL until normalize judges them (spine/header_asks.fill)
 _JUDGED = ("asks_camera", "asks_filter", "names_optics")
@@ -85,6 +88,7 @@ def left_out(conn: sqlite3.Connection, root_id: int) -> set[int]:
 
 
 def _text(value: object) -> str | None:
+    """A header value as trimmed text; None when missing or blank."""
     if value is None:
         return None
     text = str(value).strip()
@@ -186,4 +190,5 @@ def _upsert(conn: sqlite3.Connection, card: sqlite3.Row, home_tz: str | None) ->
 
 
 def _quoted(column: str) -> str:
+    """A column name in SQL double quotes."""
     return f'"{column}"'  # `offset` is a keyword

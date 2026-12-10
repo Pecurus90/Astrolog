@@ -17,8 +17,8 @@ from ..units import median, quantile
 TREND = 24  # points of the line under each tile [D tavola v76, MisureFrame:226]
 TREND_MIN = 4  # fewer values draw no line [D tavola v76, MisureFrame:226]
 
-_ALIAS = {Table.MEASURES: "m", Table.SKY: "k", Table.SQM: "q"}
-_KEYS = tuple(e.key for e in MEASURES)
+_ALIAS = {Table.MEASURES: "m", Table.SKY: "k", Table.SQM: "q"}  # SQL alias of each measure table
+_KEYS = tuple(e.key for e in MEASURES)  # column of every measure, in the list order
 # A file of a frame keeps lending its measures while present: unreadable, incomplete, fault are
 # tried again; a broken one keeps its frame (scan.KEEPS_FRAME) and lends none until it changes.
 _LENDS = """EXISTS (SELECT 1 FROM pipeline_files pf WHERE pf.frame_id = f.id
@@ -29,6 +29,7 @@ NEVER = """CASE WHEN b.id IS NULL AND EXISTS (SELECT 1 FROM pipeline_files pf
   THEN 'broken' END"""
 # Every measure of a frame `f`, `b` its pipeline frame while it lends: the night's read uses them.
 VALUES = ", ".join(f"{_ALIAS[e.table]}.{e.key}" for e in MEASURES)
+# Joins of frame `f` to its pipeline frame `b` and its measure, sky and SQM rows.
 JOINS = f"""
 LEFT JOIN pipeline_frames b ON b.id = f.id AND {_LENDS}
 LEFT JOIN pipeline_measures m ON m.frame_id = b.id
@@ -47,6 +48,7 @@ WHERE f.night_id IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL
 ORDER BY c.start_utc IS NULL, c.start_utc, f.id
 """  # noqa: S608 - our columns
 
+# Statistic columns of one measure in a night or Archive row group: spread, trend, verdict.
 _STATS = (
     "key", "frames", "measured", "median", "q1", "q3", "low", "high", "trend", "verdict",
     "per_filter", "silent",
@@ -57,6 +59,7 @@ _SQM_SET_SILENT = (
     (frozenset({Silent.SQM_NOT_THIS_FILTER}), Silent.SQM_NOT_THIS_FILTER),
     (frozenset({Silent.SQM_NOT_THIS_FILTER, Silent.NEEDS_CAMERA_BIAS}), Silent.NEEDS_CAMERA_BIAS),
 )
+# A night's set: the night, its object or all, its filter or all, frames naming no filter
 _NIGHT_KEY = ("night_id", "object_id", "filter_id", "unfiltered")
 # An Archive row (object outside mosaics, mosaic, or panel), its production or all, night, filter
 _OBJECT_KEY = (
@@ -71,7 +74,9 @@ _VERDICTS: dict[str, Callable[[float], str | None]] = {
     "hfd_tilt_pct": tilt_level,
     "fwhm_px": sampling_class,
 }
+# A set's group columns: frames, those still waiting, setup changes, pier side counts
 _GROUP_STATS = ("frames", "pending", "differs", "differs_values", "pier_east", "pier_west")
+# Setup fields a set's frames are compared on
 _SETUP = ("camera", "gain", "exposure")  # the same three, or background and noise do not compare
 
 # The columns of `_NIGHT_KEY` or `_OBJECT_KEY`, in their order; None: all
@@ -101,8 +106,9 @@ WHERE g.camera_id IS NOT NULL AND f.copy_of IS NULL AND c.camera IS NOT NULL
 GROUP BY g.camera_id, c.camera, c.offset
 """  # noqa: S608 - our constants
 
-# A project's three medians, every filter together (planner.md, "La pagina Progetti")
+# A project's four medians, every filter together (planner.md, "La pagina Progetti").
 _PROJECT_KEYS = ("fwhm_arcsec", "fwhm_px", "eccentricity", "sqm")
+# FWHM (arcsec, px), eccentricity and SQM of every project frame, originals only, not set aside.
 _PROJECT_FRAMES = f"""
 SELECT pf.project_id, k.fwhm_arcsec, m.fwhm_px, m.eccentricity, q.sqm
 FROM project_frames pf JOIN frames f ON f.id = pf.frame_id{JOINS}
@@ -111,6 +117,8 @@ WHERE f.copy_of IS NULL AND f.set_aside IS NULL
 
 
 def _project_rows(conn: sqlite3.Connection) -> Iterator[tuple[object, ...]]:
+    """Per project with any value: frames, medians of FWHM (arcsec, px), eccentricity and SQM,
+    and the sampling class of the FWHM."""
     by: dict[int, list[tuple[float | None, ...]]] = defaultdict(list)
     for r in conn.execute(_PROJECT_FRAMES):
         values = tuple(r[k] for k in _PROJECT_KEYS)
@@ -181,6 +189,7 @@ def _row_keys_of(row: sqlite3.Row) -> Iterator[GroupKey]:
 
 
 def _waits(row: sqlite3.Row) -> bool:
+    """Whether the frame is still to be measured: no outcome yet, or unreadable."""
     return row["outcome"] in (None, "unreadable")  # unreadable now is tried again: it waits
 
 
@@ -192,6 +201,7 @@ def _sqm_why(conn: sqlite3.Connection, row: sqlite3.Row) -> Silent | None:
 
 
 def _add(group: _Group, row: sqlite3.Row, sqm_why: Silent | None = None) -> None:
+    """Counts a frame in a set: pier side, waiting, setup and each measure value with its filter."""
     group.frames += 1
     if row["pier_side"] is not None:
         group.pier[row["pier_side"]] += 1
@@ -208,6 +218,7 @@ def _add(group: _Group, row: sqlite3.Row, sqm_why: Silent | None = None) -> None
 
 
 def _measure_rows(groups: dict[GroupKey, _Group]) -> Iterator[tuple[object, ...]]:
+    """Per set and measure: counts, median, quartiles, range, trend, verdict, or why silent."""
     for at, group in groups.items():
         for key in _KEYS:
             in_time = group.values.get(key, [])
@@ -257,6 +268,7 @@ def _differs(setups: set[tuple[object, object, object]]) -> dict[str, list[objec
 
 
 def _group_rows(groups: dict[GroupKey, _Group]) -> Iterable[tuple[object, ...]]:
+    """Per set: frames, waiting ones, setup fields that change with their values, pier counts."""
     rows = []
     for at, g in groups.items():
         differs = _differs(g.setups)

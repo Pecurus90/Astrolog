@@ -11,9 +11,11 @@ from ..vocab.instruments import InstrumentKind
 from . import gear, rigs
 from . import rig_numbers as rn
 
+# Part kinds that guide: scope or OAG, one guide per rig.
 _GUIDES = tuple(rigs.GUIDES)
 # module level: mutmut upper-cases names in functions, and SQLite ignores case
-_COLUMNS = ("subject", "subject_id", "numbers_json")
+
+_COLUMNS = ("subject", "subject_id", "numbers_json")  # Columns of a piece's or rig's numbers.
 # The parts a number reads, besides optics, camera and the guide.
 _ONE_OF_A_KIND = {
     "reducer": InstrumentKind.REDUCER,
@@ -23,6 +25,7 @@ _ONE_OF_A_KIND = {
     "mount": InstrumentKind.MOUNT,
 }
 
+# Each rig's parts with a piece, no software, filter or spacer, in card order.
 _PARTS = """
 SELECT rig_id, kind, piece_id, frames, chosen FROM rig_parts
 WHERE piece_id IS NOT NULL AND kind NOT IN ('software', 'filter', 'spacer')
@@ -59,6 +62,7 @@ def _rig_card(
     used: Mapping[str, int],
     spacers: list[int],
 ) -> rn.RigCard:
+    """A rig's cards together: optics, camera, guide, spacers and its one-of-a-kind parts."""
     card = lambda piece_id: None if piece_id is None else cards.get(piece_id)  # noqa: E731
     return rn.RigCard(
         focal_mm=rig["focal_mm"],
@@ -80,6 +84,7 @@ def _labels(conn: sqlite3.Connection) -> dict[int, dict[str, str | None]]:
 
 
 def write(conn: sqlite3.Connection) -> None:
+    """Rewrites `gear_numbers` whole: each piece's numbers, each rig's numbers, pieces, label."""
     cards = _cards(conn)
     used = _used(conn)
     spacers = rigs.spacers(conn)

@@ -12,6 +12,7 @@ from .deps import get_db
 
 router = APIRouter(prefix="/api/v1/selection", tags=["selection"])
 
+# A frame's written preview at a version: its file fingerprint, own curve and group curve.
 _ROW = (
     "SELECT p.fingerprint, v.curve, v.same_curve FROM pipeline_frames AS p"
     " JOIN pipeline_previews AS v ON v.frame_id = p.id"

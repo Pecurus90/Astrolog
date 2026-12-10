@@ -19,9 +19,11 @@ from .declarations import answer_key
 
 # Raised when a month is computed another way: every row is rewritten.
 VERSION = 1
+# Day of the month whose night stands for the whole month.
 # [P docs/domini/planner.md, "Le soglie dell'utente": the 15th of the month]
 MID_MONTH = 15
 
+# Columns of `project_seasons`, in row order.
 COLUMNS = ("project_id", "month", "basis", "visible_s", "good")
 
 # framing centre first, else the catalog's, else the added object's
@@ -71,6 +73,7 @@ def centres(conn: sqlite3.Connection) -> dict[int, Target]:
 
 
 def _projects(conn: sqlite3.Connection, site: Site, year: int) -> list[_Project]:
+    """Each project with a centre: target, darkest twilight allowed, and the basis of its months."""
     prefs = config.read(conn)
     bands = goal_bands(conn)
     out = []
@@ -86,6 +89,7 @@ def _projects(conn: sqlite3.Connection, site: Site, year: int) -> list[_Project]
 
 
 def _written(conn: sqlite3.Connection) -> dict[int, str]:
+    """The basis each project's good months were written with."""
     return dict(conn.execute("SELECT project_id, MIN(basis) FROM project_seasons GROUP BY 1"))
 
 

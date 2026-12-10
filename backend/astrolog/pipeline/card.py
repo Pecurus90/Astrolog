@@ -54,6 +54,7 @@ _PLACEHOLDERS = frozenset({_SNAPSHOT_NAME, "target", "flatwizard"})
 
 
 def _word(value: Value | None) -> str | None:
+    """A header text value trimmed and casefolded for matching; None when not text."""
     return value.strip().casefold() if isinstance(value, str) else None
 
 
@@ -147,6 +148,7 @@ def focuser_position(values: dict[str, Value]) -> int | None:
 
 
 def focuser_temp_c(values: dict[str, Value]) -> float | None:
+    """Focuser temperature in degrees C, from FOCTEMP or else FOCUSTEM."""
     return as_celsius(values.get("FOCTEMP", values.get("FOCUSTEM")))
 
 
@@ -247,6 +249,7 @@ class Conditions:
 
 
 def _wind_direction(written: Value | None) -> float | None:
+    """WINDDIR in degrees within [0, 360), 360 folded to 0; None outside 0-360 or not a number."""
     number = as_number(written, at_least=0)
     if number is None or number > 360:
         return None
@@ -273,6 +276,7 @@ def read_conditions(values: dict[str, Value]) -> Conditions | None:
 
 
 def read_card(program: Program, values: dict[str, Value], file_name: str | None = None) -> Card:
+    """A frame's FITS header, as the writing program fills it, turned into its Card."""
     width, height = frame_size(values)
     start = start_utc(values)
     ra, dec, source = pointing(program, values, start) or (None, None, None)

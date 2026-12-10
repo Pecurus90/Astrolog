@@ -108,6 +108,7 @@ function Uso({ cosa, onMontatura }: { cosa: Pezzo | Filtro; onMontatura?: () => 
   )
 }
 
+// A status round followed by its words, as in a gear row's use ("counting", "no hours").
 function Segno({ tondo, testo }: { tondo: ReactNode; testo: string }) {
   return (
     <span className="al-attr__riga-34">
@@ -204,6 +205,7 @@ function Riga({
   )
 }
 
+// Brand and model under a piece's name, the model left out when it is the name itself.
 const sottotitolo = (brand: string | null, model: string | null, nome: string) =>
   [brand, model && model !== nome ? model : null].filter(Boolean).join(" · ") // glifo-ok: board separator
 

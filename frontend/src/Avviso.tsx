@@ -54,6 +54,7 @@ export function Avanza({ pct, nome }: { pct: number; nome?: string }) {
   )
 }
 
+// Notice box: outcome sign, title, text with role by tone, optional progress and actions inside.
 export function Avviso({
   esito,
   titolo,

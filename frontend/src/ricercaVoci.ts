@@ -85,6 +85,7 @@ function prende(scritto: string, campi: readonly string[]): boolean {
   )
 }
 
+// a search results group: title, icon, first rows up to the cap, and the total found
 function gruppo(
   titolo: Chiave,
   segno: string,
@@ -119,6 +120,7 @@ export function gruppiDi(trovati: Trovati | undefined, scritto: string): Gruppo[
   return gruppi.filter((g) => g.voci.length > 0)
 }
 
+// search groups from the archive's answer: objects, nights, gear, sites
 function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
   const { objects, nights, gear, sites } = trovati
   return [

@@ -9,10 +9,15 @@ import numpy as np
 from .background import EDGE_SHARE
 from .cores import MIN_PARALLEL_VALUES, compiled, in_parts, median, middle, side_by_side
 
+# Biweight midvariance reach, in MADs from the median
 BWMV_MADS = 9.0  # [C ImageAnalysis eq. 10: u = (v - M) / (9 MAD); software-ok]
+# Factor on sqrt BWMV that gives Sigma
 BWMV_NORMAL = 0.990905  # [C ImageAnalysis eq. 9: sqrt BWMV consistent with a normal; software-ok]
+# Histogram bins per Sigma for the standardized entropy
 ENTROPY_BINS = 16  # [C ImageAnalysis eq. 11: bins of Sigma / 16; software-ok]
+# Noise scale rejection: values farther from the median than this many spreads drop out
 SCALE_REJECTION = 4.0  # [C ImageAnalysis par. 2.1.4: farther than four times; software-ok]
+# Times the noise scale is computed again after rejection
 SCALE_ROUNDS = 2  # [C ImageAnalysis par. 2.1.4: computed again twice; software-ok]
 
 
@@ -109,6 +114,7 @@ def _side_std(values: np.ndarray, centre: float, upper: bool, reach: float) -> t
 @compiled
 def _inside(flat: np.ndarray, span: tuple[int, int], low: float, high: float,
             out: np.ndarray) -> None:  # fmt: skip
+    """Marks in `out` the values of `span` strictly between low and high."""
     for i in range(*span):
         v = float(flat[i])
         out[i] = low < v < high
@@ -116,6 +122,7 @@ def _inside(flat: np.ndarray, span: tuple[int, int], low: float, high: float,
 
 @compiled
 def _away(values: np.ndarray, span: tuple[int, int], centre: float, out: np.ndarray) -> None:
+    """Writes into `out` each value's absolute distance from the centre, over `span`."""
     for i in range(*span):
         out[i] = abs(float(values[i]) - centre)
 
@@ -123,6 +130,7 @@ def _away(values: np.ndarray, span: tuple[int, int], centre: float, out: np.ndar
 @compiled
 def _biweight(values: np.ndarray, span: tuple[int, int], centre: float,
               reach: float) -> tuple[float, float]:  # fmt: skip
+    """Numerator and denominator sums of the biweight midvariance over `span`, within `reach`."""
     above, below = 0.0, 0.0
     for i in range(*span):
         d = float(values[i]) - centre
@@ -137,6 +145,7 @@ def _biweight(values: np.ndarray, span: tuple[int, int], centre: float,
 @compiled
 def _histogram(values: np.ndarray, span: tuple[int, int], low: float, width: float,
                bins: int) -> np.ndarray:  # fmt: skip
+    """Counts of the values of `span` in `bins` bins of `width` from `low`."""
     counts = np.zeros(bins, dtype=np.int64)
     for i in range(*span):
         counts[int(np.floor((float(values[i]) - low) / width))] += 1
@@ -146,6 +155,8 @@ def _histogram(values: np.ndarray, span: tuple[int, int], low: float, width: flo
 @compiled
 def _side(values: np.ndarray, span: tuple[int, int], around: tuple[float, float], upper: bool,
           mean: float) -> tuple[int, float, float]:  # fmt: skip
+    """Count, sum and squared deviations from `mean` of one side's values within reach, over
+    `span`; values equal to the centre on neither side."""
     centre, reach = around
     count, total, squares = 0, 0.0, 0.0
     for i in range(*span):

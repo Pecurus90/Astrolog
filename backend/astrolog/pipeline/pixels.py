@@ -37,6 +37,8 @@ class Unmeasurable:
 
 
 def read_pixels(path: Path) -> Pixels | Unmeasurable:
+    """A 2D integer FITS image as float32 ADU (BSCALE, BZERO applied) with its saturation and
+    full scale; why not, for .fz, other shapes or types, unreadable or short files."""
     if path.name.lower().endswith(".fz"):
         return Unmeasurable(Why.FZ_UNSUPPORTED)
     try:
@@ -73,6 +75,7 @@ def _shape(cards: Mapping[str, object]) -> tuple[int, int] | None:
 
 
 def _number(written: object, otherwise: float) -> float:
+    """A header number as float; `otherwise` when missing, boolean or not a number."""
     if isinstance(written, bool) or not isinstance(written, int | float):
         return otherwise
     return float(written)

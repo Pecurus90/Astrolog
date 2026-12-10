@@ -75,6 +75,8 @@ def _measured(data: dict[str, Any]) -> SiteSkyMeasured:
 
 
 def _horizon(data: dict[str, Any]) -> SiteHorizon | None:
+    """A site's imported horizon, its columns taken out of the row: file, points, when, profile
+    in degrees; None without one."""
     profile, file, read, at = (data.pop(k) for k in ("h_profile", "h_file", "h_read", "h_at"))
     if profile is None:
         return None
@@ -108,6 +110,7 @@ def _out(row: sqlite3.Row) -> SiteOut:
 
 
 def _row(conn: sqlite3.Connection, site_id: int) -> sqlite3.Row:
+    """A site's full row by id; 404 `site_not_found`."""
     row = conn.execute(_SELECT + " WHERE s.id = ?", (site_id,)).fetchone()
     if row is None:
         raise HTTPException(status_code=404, detail={"code": "site_not_found"})
@@ -373,6 +376,7 @@ def delete_site(
 
 
 def _enough_or_raise(row: sqlite3.Row) -> None:
+    """Refuses a site whose sky the frames have not measured yet: 409 `site_sky_not_measured`."""
     if row["m_sqm"] is None:
         raise HTTPException(status_code=409, detail={"code": "site_sky_not_measured"})
 
@@ -432,8 +436,9 @@ def dismiss_measured_sky(site_id: int, conn: sqlite3.Connection = Depends(get_db
     return _out(_row(conn, site_id))
 
 
-_HORIZON = "/sites/{site_id}/horizon"
+_HORIZON = "/sites/{site_id}/horizon"  # route of a site's horizon file
 _FILE_NAME = Query(min_length=1, max_length=120)  # [T] as a project name (models_projects)
+# OpenAPI request body of the horizon put: the file's raw text, required.
 _TEXT_BODY = {
     "requestBody": {
         "required": True,

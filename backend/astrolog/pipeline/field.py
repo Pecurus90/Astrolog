@@ -11,12 +11,16 @@ from .psf_fit import Fitted, folded
 
 # PSF SNR = c3 F^2 / (c4 sigma^2), F the fitted stars' summed signal (psf_fit.py), sigma the noise.
 PSF_SNR_C3 = 1.316e-7  # [C PixInsight ImageWeighting, eq. 23-24; software-ok]
+# Denominator constant c4 of the PSF SNR formula.
 PSF_SNR_C4 = 4.987e6  # [C PixInsight ImageWeighting, eq. 23-24; software-ok]
+# PSF signal weight = c1 sum(F) mean(F) / (c2 sigma M*): c1, the numerator constant.
 PSFSW_C1 = 5.326e-6  # [C PixInsight ImageWeighting, eq. 22; software-ok]
+# Denominator constant c2 of the PSF signal weight.
 PSFSW_C2 = 9.0e6  # [C PixInsight ImageWeighting, eq. 22; software-ok]
 MESH_PX = 64  # [C sep docs: Background bw, bh default] the reduced frame: one value a mesh
 # The bright side only when a plane holds more of the map's variance than it leaves.
 PLANE_EXPLAINS = 0.5  # [D R^2 over one half: the plane explains the larger part]
+# Fewest fitted stars for the FWHM tilt and curvature.
 TILT_MIN_STARS = 32  # [C ImageAnalysis par. 2.1.6: at least 32 fitted stars; software-ok]
 
 

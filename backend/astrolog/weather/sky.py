@@ -31,6 +31,7 @@ _fetch = net.fetch
 
 
 def _parsed(source: Source, parse: Parse, answer: Any) -> Series | None:
+    """A source's answer read as hourly series; None, logged, when it is not one."""
     try:
         return parse(answer)
     except BadAnswerError:
@@ -47,6 +48,7 @@ def _write(
     series: Series | None,
     now: datetime,
 ) -> Outcome:
+    """Replaces a source's forecast nights for the site, tonight on; nothing usable: BAD_ANSWER."""
     if series is None:
         return Outcome.BAD_ANSWER
     times, values = series
@@ -74,6 +76,7 @@ def _one(
     fetch: net.Fetch,
     now: datetime,
 ) -> Status:
+    """Asks one keyless sky source for the site and writes its nights; the outcome."""
     module = SOURCES[source]
     answer = net.ask(fetch, module.url(site.latitude, site.longitude))
     if answer is None:

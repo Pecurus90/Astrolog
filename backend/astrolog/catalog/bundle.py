@@ -8,7 +8,7 @@ from typing import Any
 
 log = logging.getLogger(__name__)
 
-DATA = Path(__file__).with_name("data")
+DATA = Path(__file__).with_name("data")  # folder of the shipped `catalogo-*.json` file
 
 
 def path() -> Path | None:
@@ -25,6 +25,7 @@ def path() -> Path | None:
 
 
 def read(file: str | Path | None = None) -> tuple[str | None, list[dict[str, Any]]]:
+    """Version and entries of the catalogue file; missing, unreadable or empty: (None, [])."""
     file = file if file is not None else path()
     if file is None:
         return None, []

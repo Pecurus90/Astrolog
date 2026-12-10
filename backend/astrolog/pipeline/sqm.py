@@ -14,26 +14,42 @@ from .star_catalogue import MAX_FIELD_DEG, find_areas, read_area, window
 
 # Flux calibration for extended objects: whole star flux inside a 14 px annulus.
 ANNULUS_RADIUS = 14  # [C ASTAP unit_sqm.pas calculate_sqm: annulus_radius:=14]
-SIGNAL_SIGMA = 3.0  # [C ASTAP HFD: val>3.0*sd_bg is signal]
+SIGNAL_SIGMA = 3.0  # Lit pixel: over sky noise sigmas. [C ASTAP HFD: val>3.0*sd_bg is signal]
+# Least summed star signal, in sky noise sigmas.
 STAR_FLOOR_SIGMA = 12.0  # [C ASTAP HFD: sumval<=12*sd_bg, no star]
+# Share of the box a star's lit pixels fill before the box stops shrinking.
 BOXED_SHARE = 2 / 9  # [C ASTAP HFD: 2 of the 9 pixels of the box lit]
+# Share of the fullest ring's lit pixels under which a ring marks the star's edge.
 DROP_OFF = 0.1  # [C ASTAP HFD: distance_histogram<=0.1*distance_top_value]
+# Least share of its square a star's lit pixels fill: under it, not a disk.
 DISK_SHARE = 0.35  # [C ASTAP HFD: illuminated_pixels<0.35*sqr(r+r-2), not a disk]
+# HFD range of a star kept for the zero point, px.
 MIN_HFD, MAX_HFD = 0.8, 15.0  # [C ASTAP plot_and_measure_stars: hfd1<15 and hfd1>=0.8]
+# Least SNR of a catalogue star for the zero point
 MIN_SNR = 30.0  # [C ASTAP plot_and_measure_stars: snr>30, "found emperical"]
 # Stars tried: 730 on a 2328 x 1760 frame, the brightest; fainter ones add noise.
 STARS_PER_PIXEL = 730 / (2328 * 1760)  # [C ASTAP plot_and_measure_stars]
+# Catalogue stars this far off the frame still taken, px.
 OUTSIDE_PX = 50  # [C ASTAP plot_star: x>-50 and x<=width+50, counted toward the quota]
+# ADU under the data top a star's peak must stay: nearer, it counts as saturated.
 SATURATION_MARGIN = 1001.0  # [C ASTAP plot_star: pixel<data_max-1000, data_max=datamax_org-1]
+# Star flux ratios farther than this many sigmas from their median are left out of the mean.
 OUTLIER_SIGMA = 1.5  # [C ASTAP get_best_mean: noise<1.50*sd]
+# Reference magnitude the flux ratios and the zero point are scaled to.
 FLUX_BIAS_MAG = 21.0  # [C ASTAP plot_and_measure_stars: 21 {bias}]
+# Shares of width and height cut from each side before the background histogram.
 EDGE_WIDTH, EDGE_HEIGHT = 0.042, 0.015  # [C ASTAP get_hist: unused sensor areas up to 4.2%, 1.5%]
+# Background histogram ceiling, ADU: brighter pixels are left out
 HISTOGRAM_TOP = 65000  # [C ASTAP get_hist: col<65000, bright stars out]
+# Background: the mean instead of the mode when over this many times the mode
 MEAN_OVER_MODE = 1.5  # [C ASTAP get_background: his_mean>1.5*backgr, use the mean]
+# Top of a 16 bit pixel
 SIXTEEN_BIT = 65535.0  # [T] top of a 16 bit pixel
+# Data top at or under this, or over this many times 16 bit: rescaled to 16 bit
 WIDE_RANGE = 1.5  # [C ASTAP load_fits: measured_max<=1.5 or >65535*1.5, rescaled]
 # Ozone 0.016 [Schaefer 1992] + Rayleigh 0.1451 + aerosol 0.120 per air mass; 0 at the zenith.
 EXTINCTION_MAG = 0.2811  # [C ASTAP unit_hjd.pas atmospheric_absorption]
+# Extinction subtracted so the correction is zero at the zenith, mag.
 ZENITH_EXTINCTION_MAG = 0.28  # [C ASTAP unit_sqm.pas: correction at zenith defined as zero]
 
 
@@ -249,6 +265,8 @@ def star_flux(image: np.ndarray, x1: int, y1: int, rs: int = ANNULUS_RADIUS) -> 
 
 
 def _ring_sky(image: np.ndarray, x1: int, y1: int, rs: int) -> tuple[float, float]:
+    """Sky around a star from the one-pixel ring just past radius rs: median, and MAD sigma at
+    least 1."""
     ring = rs + 1
     offsets = np.arange(-ring, ring + 1)
     dy, dx = np.meshgrid(offsets, offsets, indexing="ij")

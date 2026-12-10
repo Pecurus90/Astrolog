@@ -47,6 +47,7 @@ def observed(
 
 
 def _utc_days(instant: dt.datetime) -> tuple[float, float]:
+    """Aware instant as the two-part UTC Julian date ERFA takes; naive instant refused."""
     if instant.tzinfo is None:
         raise ValueError("istante senza fuso")
     t = instant.astimezone(dt.UTC)

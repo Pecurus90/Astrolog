@@ -23,6 +23,7 @@ export function fuocoSu(id: string) {
   window.setTimeout(() => document.getElementById(titoloDi(id))?.focus(), 0)
 }
 
+// Context of the To confirm page: which question is open, one at a time, and how to open one.
 export const DomandaAperta = createContext<{ aperta: string | null; apri: (id: string) => void }>({
   aperta: null,
   apri: () => {},
@@ -105,6 +106,7 @@ export const voce = (
   ...(no ? { no } : {}),
 })
 
+// Text key of each answer state, as said on a question's row.
 const STATI: Record<
   StatoRisposta,
   "review.state.open" | "review.state.inHand" | "review.state.saved" | "review.state.changed"

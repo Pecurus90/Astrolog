@@ -11,10 +11,11 @@ from .. import units
 from . import CatalogEntry, NamedEntry, NearEntry, designation
 from .load import unit_vector
 
-_FIELDS = tuple(f.name for f in fields(CatalogEntry))
+_FIELDS = tuple(f.name for f in fields(CatalogEntry))  # columns read into a CatalogEntry
 
 
 def _columns(prefix: str = "") -> str:
+    """SELECT list of the entry columns, each with an optional table prefix."""
     return ", ".join(prefix + f for f in _FIELDS)
 
 
@@ -44,6 +45,7 @@ def by_designation(conn: sqlite3.Connection, raw: str | None) -> NamedEntry | No
 
 
 def by_slug(conn: sqlite3.Connection, slug: str) -> CatalogEntry | None:
+    """The catalogue entry with this slug; None if absent."""
     row = conn.execute(
         f"SELECT {_columns()} FROM catalog_entries WHERE slug = ?",  # noqa: S608 - constant columns
         (slug,),

@@ -9,15 +9,17 @@ from ..units import radius_deg
 from .identify_geometry import reach_deg
 
 # Magnitude weighs slightly more than containment: it flips the faint clutter nearby.
-W_CONTAINMENT = 1.0
-W_MAGNITUDE = 1.4  # [M ADR 0038: archive, held out by object]
-W_SIZE = 0.6  # [M ADR 0038: archive, held out by object]
-W_CATALOG = 1.0
+W_CONTAINMENT = 1.0  # Score weight of the separation against the object's own radius.
+W_MAGNITUDE = 1.4  # Score weight of brightness. [M ADR 0038: archive, held out by object]
+W_SIZE = 0.6  # Score weight of apparent size. [M ADR 0038: archive, held out by object]
+W_CATALOG = 1.0  # Score weight of the catalog's tier.
+# Score weight of nearness to the field centre, within reach.
 W_CENTERING = 1.2  # [M ADR 0038: archive, held out by object]
 
 # Floor: the solver's error, below which two candidates can't be told apart.
 # Ceiling: a huge object need not "contain" half a constellation.
 SEP_FLOOR_DEG = 0.05  # [M ADR 0038: archive, held out by object]
+# Ceiling of the radius that scales a candidate's separation, deg.
 SCALE_CAP_DEG = 3.0  # [M ADR 0038: archive, held out by object]
 
 # Curated, well-known catalogs beat obscure ones; every code `designation.parse` gives has a tier.
@@ -62,6 +64,7 @@ def _size_term(size_major_arcmin: float | None) -> float:
 
 
 def catalog_priority(name: str | None) -> float:
+    """Weight of a designation's catalog in the score; the default for unknown or unparsed."""
     parsed = designation.parse(name)
     return (
         CATALOG_PRIORITY.get(parsed[0], CATALOG_PRIORITY_DEFAULT)
@@ -85,6 +88,7 @@ def centering_term(
 
 
 def score_candidate(entry: NearEntry, fov_radius_deg: float | None = None) -> float:
+    """Weighted score of a sky candidate: containment, centering, magnitude, size, catalog."""
     sep = entry.sep_deg
     size = entry.size_major_arcmin
     sep_norm = min(1.0, sep / ranking_scale_deg(size))

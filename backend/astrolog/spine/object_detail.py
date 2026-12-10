@@ -7,6 +7,7 @@ from typing import Any
 from . import archive_finished, counts, project_write
 from .night_detail import distance, rigs_with
 
+# Keys of an Archive row's catalog facts, all null for an object outside the catalog.
 _FACTS = (
     *("common_name", "type_code", "constellation", "distance", "extent_ly", "distance_pc"),
     *("size_arcmin", "moon"),
@@ -63,6 +64,7 @@ def _panel_slug(conn: sqlite3.Connection, panel: int) -> str | None:
 
 
 def _counted(t: sqlite3.Row) -> dict[str, Any]:
+    """A night's frames, integration in seconds and untimed frames, as a dict."""
     return {"frames": t["frames"], "integration_s": t["integration_s"], "untimed": t["untimed"]}
 
 

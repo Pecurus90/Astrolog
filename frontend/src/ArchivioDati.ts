@@ -28,20 +28,24 @@ export const CRITERI: readonly ChiaveCriterio[] = [
   "project",
 ]
 
+// Archive sort orders: by name, by hours of integration, most recent first.
 export const ORDINI = ["name", "hours", "recent"] as const
 export type Ordine = (typeof ORDINI)[number]
 
+// Text key of each archive sort order's name.
 const ORDINE: Record<Ordine, Chiave> = {
   name: "archive.sort.name",
   hours: "archive.sort.hours",
   recent: "archive.sort.recent",
 }
+// Text key of the summary beside the search without criteria (shown of total), per sort order.
 const SINTESI: Record<Ordine, Chiave> = {
   name: "archive.summary.name",
   hours: "archive.summary.hours",
   recent: "archive.summary.recent",
 }
 
+// Name of an archive sort order, in the user's language.
 export const parolaOrdine = (o: Ordine): string => t(ORDINE[o])
 
 /** Il nome di un criterio, come titolo del suo gruppo. */

@@ -153,6 +153,7 @@ def items_of(
 
 
 def _row_finished(made: list[dict[str, Any]]) -> ArchiveRowFinished | None:
+    """An archive row's finished label from its productions, or None when none is finished."""
     label = archive_finished.of_row(made)
     return None if label is None else ArchiveRowFinished(**label)
 
@@ -196,7 +197,7 @@ def _previews(
     ]
 
 
-PREVIEW_PATH = "/archive/preview"
+PREVIEW_PATH = "/archive/preview"  # route of a photo place's preview, under /api/v1
 
 
 def url_of(key: str, production: str | None) -> str:
@@ -207,4 +208,5 @@ def url_of(key: str, production: str | None) -> str:
 
 
 def _id(instrument_id: int | None) -> str:
+    """An instrument id as written in a production key: its number, or `none` when missing."""
     return "none" if instrument_id is None else str(instrument_id)

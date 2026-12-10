@@ -32,9 +32,11 @@ import {
   titoloDi,
 } from "./NottiDati"
 
+// SVG path of the map pin beside the site name
 const PIN =
   "M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"
 
+// a night's site with a pin and how it was known: from frames, home site or an answer
 function Sito({ notte, telefono }: { notte: Notte; telefono: boolean }) {
   const misura = telefono ? 13 : 14
   const fonte = fonteDelSito(notte)
@@ -68,6 +70,7 @@ function Sito({ notte, telefono }: { notte: Notte; telefono: boolean }) {
 // the full ticks take the outcome's colour (tavola: `t.pills[e][1]`)
 const PIENE = ["var(--buono-testo)", "var(--incerto-testo)", "var(--non-adatto-testo)"]
 
+// one tick per dark hour, filled ones for exposure hours, in the outcome's colour
 function Tacche({
   tutte,
   piene,
@@ -395,6 +398,7 @@ function Riga({
   )
 }
 
+// column headers of the nights comparison list
 const COLONNE: Chiave[] = [
   "nights.list.day",
   "nights.list.where",
@@ -492,6 +496,7 @@ export function AConfronto({
   )
 }
 
+// "Month year" capitalised, from a YYYY-MM month
 function meseMaiuscolo(mese: string): string {
   return maiuscola(meseEAnno(mese))
 }
@@ -502,6 +507,7 @@ export interface VoceFuori {
   a: string | null
 }
 
+// label and explanation of each kind of frames outside any night
 const FUORI: Record<VoceFuori["chiave"], { l: Chiave; sub: Chiave }> = {
   review: { l: "nights.out.review", sub: "nights.out.review.why" },
   site: { l: "nights.out.site", sub: "nights.out.site.why" },

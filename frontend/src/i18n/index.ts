@@ -21,6 +21,7 @@ import { LINGUA_SORGENTE, LINGUE, type Lingua } from "./lingue"
 // Only the source ships in the first download: a language arrives when chosen (caricaLingua).
 export const DIZIONARI: Partial<Record<Lingua, Record<string, string>>> = { it }
 
+// loader of each language's dictionary; English is fetched as a separate chunk
 const CARICA: Record<Lingua, () => Promise<Record<string, string>>> = {
   it: () => Promise.resolve(it),
   en: async () => (await import("./en")).en,
@@ -31,6 +32,7 @@ export type Chiave = keyof typeof it
 // La lingua di adesso: quella delle preferenze, scelta dall'App prima di montare le pagine.
 let lingua: Lingua = LINGUA_SORGENTE
 
+// the chosen language if the app has it, else the source language
 function linguaDa(scelta: string): Lingua {
   return (LINGUE as readonly string[]).includes(scelta) ? (scelta as Lingua) : LINGUA_SORGENTE
 }
@@ -52,6 +54,7 @@ export function usaLingua(scelta: string): Lingua {
   return lingua
 }
 
+// translated text of a key in the current language, placeholders filled, plural and elision applied
 export function t(chiave: Chiave, valori?: Record<string, string | number>): string {
   const testo = singolare(chiave, valori) ?? DIZIONARI[lingua]?.[chiave] ?? it[chiave]
   if (!valori) return testo

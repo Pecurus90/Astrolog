@@ -57,6 +57,7 @@ export function Luna() {
 
 type Misura = { min: number; max: number }
 
+// Moon card in Settings: broadband good and marginal illumination, altitude the Moon counts above.
 function CartaLuna({
   formato,
   salvati,

@@ -57,6 +57,7 @@ type Accumulo = {
   undated: Record<string, Schema["UndatedEdit"]>
   mosaics: Record<string, Schema["MosaicEdit"]>
 }
+// No answers in hand yet: every section empty, as at start and after Apply.
 const VUOTO: Accumulo = {
   projects: {},
   lookalikes: {},
@@ -71,6 +72,7 @@ const VUOTO: Accumulo = {
 
 // `?sezione=` coi nomi dei collegamenti delle altre pagine (tavola v82, `componentDidMount`)
 const PER_NOME: Record<string, QualeSezione> = { siti: "unclear", "senza-data": "undated" }
+// Every section of the To confirm page, in display order.
 const TUTTE = Object.keys(SEZIONI) as QualeSezione[]
 
 /** La sezione chiesta dall'indirizzo: l'ancora nell'hash, o `?sezione=`. */
@@ -106,6 +108,7 @@ export function Confermare() {
   )
 }
 
+// Body of the To confirm page: count, sections with open questions, answers in hand, Apply.
 function LaPagina({ formato }: { formato: Formato }) {
   const tel = formato === "telefono"
   const m = MISURE[formato]

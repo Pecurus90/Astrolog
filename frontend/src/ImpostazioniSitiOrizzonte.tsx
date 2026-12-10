@@ -15,14 +15,20 @@ type Orizzonte = NonNullable<Sito["horizon"]>
 /* The tavola's drawing (Impostazioni.dc.html 680-700): seen from above, the rim is 0 deg, the centre
    the zenith, north up and east right. */
 const S = 400
+// Centre of the horizon drawing: the zenith.
 const C = S / 2
+// Radius of the horizon drawing's rim, altitude 0.
 const RR = C - 30
+// Radians per degree.
 const RAD = Math.PI / 180
+// Distance from the centre of an altitude in degrees, clamped between horizon and zenith.
 const raggio = (alt: number) => RR * (1 - Math.max(0, Math.min(ZENIT_DEG, alt)) / ZENIT_DEG)
+// Point of the horizon drawing at an azimuth and altitude, north up and east right.
 const punto = (az: number, alt: number): [number, number] => [
   C + raggio(alt) * Math.sin(az * RAD),
   C - raggio(alt) * Math.cos(az * RAD),
 ]
+// Cardinal points around the horizon drawing, each with its azimuth.
 const CARDINALI: readonly [Chiave, number][] = [
   ["sites.horizon.n", 0],
   ["sites.horizon.e", 90],
@@ -32,12 +38,15 @@ const CARDINALI: readonly [Chiave, number][] = [
 // [T] the tavola's: one degree per arrow, fifteen with Shift
 const PASSO = 1
 const GRADO = "°" // glifo-ok: the tavola's degree sign
+// Degrees an arrow key moves with Shift held.
 const PASSO_LUNGO = 15
 // [T] the API's cap on the file name (api/sites.py, _FILE_NAME)
 const NOME_MAX = 120
 
+// Horizon altitude at an azimuth in whole degrees, wrapped to 0-359; 0 where unknown.
 const altezzaA = (o: Orizzonte, az: number) => o.profile_deg[((az % 360) + 360) % 360] ?? 0
 
+// "N points read today / yesterday / on day" under the horizon card's title.
 function sottotitolo(o: Orizzonte): string {
   const n = numero(o.points)
   if (o.imported_day === "today") return t("sites.horizon.read.today", { n })
@@ -146,6 +155,7 @@ export function RigaOrizzonte({ sito }: { sito: Sito }) {
   )
 }
 
+// SVG path of the hidden sky: the rim circle and the horizon profile, filled even-odd between.
 function sagoma(o: Orizzonte): string {
   const giro = `M${C} ${C - RR} A${RR} ${RR} 0 1 1 ${C} ${C + RR} A${RR} ${RR} 0 1 1 ${C} ${C - RR} Z `
   const bordo = Array.from({ length: 361 }, (_, az) => {

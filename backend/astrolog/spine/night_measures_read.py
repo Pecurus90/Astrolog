@@ -15,6 +15,7 @@ from . import filters_used
 from . import objects as obj
 from .night_criteria import NO_FILTER
 
+# A night's site zone and measured sky brightness (SQM).
 _NIGHT = (
     "SELECT s.timezone, s.sky_sqm FROM nights n JOIN sites s ON s.id = n.site_id WHERE n.id = ?"
 )
@@ -29,14 +30,17 @@ SELECT f.id, f.object_id, f.night_id, f.filter_id, m.outcome, m.shape, m.tilt_le
 # Never measured (a broken file, a program not read, a compressed file): not in the series.
 SERIES_WHERE = f"""f.copy_of IS NULL AND f.set_aside IS NULL AND {NEVER} IS NULL
   AND m.outcome IS NOT 'not_supported' AND m.outcome IS NOT 'fz_unsupported'"""
+# The series in shooting order, frames without a start last.
 SERIES_ORDER = "ORDER BY start_utc IS NULL, start_utc, f.id"
 
+# A night's measured series, in shooting order.
 _SERIES = f"""{SERIES}
 FROM frames f{JOINS}
 WHERE f.night_id = ? AND {SERIES_WHERE}
 {SERIES_ORDER}
 """
 
+# A night's objects among its measure groups, most frames first.
 _OBJECTS = f"""
 SELECT g.frames, g.pending, o.id, o.catalog_slug, {obj.NAME_COLUMNS}
 FROM night_measure_groups g JOIN objects o ON o.id = g.object_id
@@ -44,6 +48,7 @@ WHERE g.night_id = ? AND g.filter_id IS NULL AND g.unfiltered = 0
 ORDER BY g.frames DESC, o.id
 """  # noqa: S608 - constant fragments of the spine
 
+# A night's filters among its measure groups, no-filter frames last.
 _FILTERS = f"""
 SELECT g.frames, g.unfiltered, x.id, x.name, x.passband
 FROM night_measure_groups g LEFT JOIN filters x ON x.id = g.filter_id
@@ -51,8 +56,11 @@ WHERE g.night_id = ? AND g.object_id IS NULL AND (g.filter_id IS NOT NULL OR g.u
 ORDER BY g.unfiltered, {filters_used.order_by("x")}
 """  # noqa: S608 - constant fragments of the spine
 
+# A night's written measure groups.
 _GROUPS = "SELECT * FROM night_measure_groups WHERE night_id = ?"
+# A night's written measures, per group.
 _MEASURES = "SELECT * FROM night_measures WHERE night_id = ?"
+# Frame outcomes shown as they are; any other reads as pending.
 _STATES = {"measured", "too_few_stars"}
 
 
@@ -100,6 +108,7 @@ def night_measures(conn: sqlite3.Connection, night_id: int) -> dict[str, Any] | 
 
 
 def _whole(g: sqlite3.Row) -> bool:
+    """Whether a group is the whole night: no object, no filter."""
     return g["object_id"] is None and g["filter_id"] is None and g["unfiltered"] == 0
 
 
@@ -146,6 +155,7 @@ def sets(
 
 
 def _stat(entry: Entry, row: sqlite3.Row | None, measuring: bool) -> dict[str, Any]:
+    """One measure of a group: median, quartiles, range, trend, verdict, or why it is silent."""
     out: dict[str, Any] = {"key": entry.key, "unit": entry.unit, "group": entry.group}
     if row is None or row["median"] is None:
         silent = "measuring" if measuring else (row and row["silent"]) or "no_value"

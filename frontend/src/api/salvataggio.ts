@@ -55,6 +55,7 @@ function comeEra(d: Dettaglio): ProgettoCambiato {
   }
 }
 
+// Code and lost seconds an API refusal carries in its detail, or nothing.
 function codiceDi(error: unknown): { code?: string; lost_s?: number } {
   return (error as { detail?: { code?: string; lost_s?: number } }).detail ?? {}
 }

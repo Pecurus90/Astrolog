@@ -92,10 +92,16 @@ class Entry:
     on_airmass: bool = False  # NULL also below the horizon
 
 
-_M, _K, _Q = Table.MEASURES, Table.SKY, Table.SQM
-_SHAPE, _SIG, _BG, _FIELD = Group.STARS_SHAPE, Group.SIGNAL, Group.BACKGROUND, Group.FIELD
+_M = Table.MEASURES  # Short name of Table.MEASURES (pipeline_measures) in the MEASURES list.
+_K = Table.SKY  # Short name of Table.SKY (pipeline_sky) in the MEASURES list.
+_Q = Table.SQM  # Short name of Table.SQM (pipeline_sqm) in the MEASURES list.
+_SHAPE = Group.STARS_SHAPE  # Short name of Group.STARS_SHAPE in the MEASURES list.
+_SIG = Group.SIGNAL  # Short name of Group.SIGNAL in the MEASURES list.
+_BG = Group.BACKGROUND  # Short name of Group.BACKGROUND in the MEASURES list.
+_FIELD = Group.FIELD  # Short name of Group.FIELD in the MEASURES list.
 _NONE = None  # written on every row its stage wrote whole
 
+# Every measure a frame has: column, table, unit, group and why it may be NULL.
 MEASURES: tuple[Entry, ...] = (
     Entry("stars", _M, Unit.COUNT, _SHAPE, _NONE),
     Entry("kept", _M, Unit.COUNT, _SHAPE, _NONE),
@@ -186,6 +192,7 @@ MEASURES: tuple[Entry, ...] = (
 
 # Where a frame's sky is brighter, clockwise from North (pipeline/sky_measure.sky_side).
 SkySide = Literal["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+# The eight sky sides in order, clockwise from North, 45 degrees each.
 SIDES: tuple[SkySide, ...] = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
 
 

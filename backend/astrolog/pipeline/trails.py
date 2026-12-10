@@ -10,24 +10,37 @@ from scipy import ndimage  # pyright: ignore[reportMissingTypeStubs]
 from ..units import sigma_from_mad
 from .detect import Detections
 
+# Target largest side of the binned frame trails are searched on, in pixels
 BINNED_SIDE = 1500  # [C ImageAnalysis par. 2.1.3: about 1500 px on the largest side; software-ok]
+# Background tile side, in binned pixels
 TILE_PX = 32  # [C ImageAnalysis par. 2.1.3: tile medians of 32 x 32 binned px; software-ok]
+# Binned pixels this near an invalid one are unusable too
 INVALID_REACH = 3  # [C ImageAnalysis par. 2.1.3: and those within three binned px; software-ok]
+# A binned pixel is flagged this many sky sigmas over the background
 FLAG_SIGMA = 2.0  # [C ImageAnalysis par. 2.1.3: two standard deviations over; software-ok]
 # Disks proportional to the stars, three times larger for the brightest 2% (spikes).
 BRIGHT_SHARE = 0.02  # [C ImageAnalysis par. 2.1.3; software-ok]
+# Star mask disk scale for the brightest stars.
 BRIGHT_SCALE = 3.0  # [C ImageAnalysis par. 2.1.3; software-ok]
 STAR_PAD = 1.0  # [T] binned px past half the structure box's larger side
+# Hough transform angle step, degrees.
 ANGLE_STEP_DEG = 0.25  # [C ImageAnalysis par. 2.1.3: Hough in steps of 0.25 degrees; software-ok]
+# Distance from a line within which a flagged pixel votes for it, binned px.
 NEAR_PX = 1  # [C ImageAnalysis par. 2.1.3: flagged pixels within one binned px; software-ok]
+# Offset each side of a line sampled for a straddling flagged pixel, binned px.
 STRADDLE_PX = 0.5  # [D the two pixel centres within one px of a line lie half a px each side]
+# Shortest trail run, as a share of the binned frame's smaller side.
 RUN_SIDE_SHARE = 0.25  # [C ImageAnalysis par. 2.1.3: a quarter of the smallest side; software-ok]
+# Least share of flagged samples along a trail run.
 FLAGGED_SHARE = 0.35  # [C ImageAnalysis par. 2.1.3: at least 35% of the samples; software-ok]
 # Share over a sliding window: one over the whole run grows it twice its length on noise flags.
 RUN_WINDOW = 25  # [T]
+# Least rise of a trail's profile peak over each side, in sky sigmas.
 PEAK_SIGMA = 1.0  # [C ImageAnalysis par. 2.1.3: one standard deviation over each side; software-ok]
+# Offsets across a trail where its shoulders are read, binned px.
 SHOULDERS = (2, 3)  # [C ImageAnalysis par. 2.1.3: two and three binned px away; software-ok]
 SIDES = (4, 6)  # [T] a side: the mean profile from 4 to 6 binned px away
+# Most trails accepted on one frame.
 MAX_TRAILS = 16  # [C ImageAnalysis par. 2.1.3: up to 16 trails per frame; software-ok]
 MAX_CANDIDATES = 100  # [T] examined, accepted or not
 REMOVED_PX = 2  # [T] an accepted trail's flagged pixels this near go
@@ -35,6 +48,8 @@ FINE_ANGLE_DEG = 0.05  # [T] refinement steps over one Hough step each way
 FINE_SHIFT_PX = 0.1  # [T] over 1.5 binned px each way
 EXAMINED_REACH = (1.0, 3)  # [T] degrees, px: one candidate's neighbours are not examined again
 CHORD_SHAPES = 4  # [T] frame shapes whose chords stay kept, 17 MB each at 26 MP
+# 3x3 ones kernel: a flagged pixel plus its eight neighbours, diagonals included; over 1 means
+# not alone.
 _EIGHT = np.ones((3, 3), dtype=np.int8)  # [D 8-connected: diagonal pixels touch]
 
 
@@ -243,6 +258,8 @@ def _chord(angles: np.ndarray, distances: np.ndarray, rows: int, cols: int) -> n
 
 
 def _count(frame: _Frame) -> int:
+    """Trails in the frame: Hough candidates best first, refined and tested, each accepted one's
+    pixels removed; at most MAX_TRAILS out of MAX_CANDIDATES."""
     hough = _Hough(frame)
     ys, xs = np.nonzero(frame.flagged)
     flagged = frame.flagged.copy()
@@ -289,6 +306,7 @@ def _refined(ys: np.ndarray, xs: np.ndarray, line: _Line) -> _Line:
 
 
 def _accepted(frame: _Frame, flagged: np.ndarray, line: _Line) -> bool:
+    """Whether a candidate line is a trail: a long enough flagged run, thin across."""
     samples = _run(frame, flagged, line)
     return samples is not None and _thin(frame, line, samples)
 

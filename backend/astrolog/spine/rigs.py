@@ -194,6 +194,7 @@ def restore_declared(conn: sqlite3.Connection, now: str | None = None) -> list[i
     return remade
 
 
+# Every rig with focal in mm and its optics' and camera's names, brands and models.
 RIG_ROWS = """
 SELECT g.id, g.focal_mm, o.name AS optics, c.name AS camera, o.brand AS optics_brand,
        o.model AS optics_model, c.brand AS camera_brand, c.model AS camera_model
@@ -220,14 +221,17 @@ def rigs_with_keys(conn: sqlite3.Connection) -> list[tuple[str, sqlite3.Row]]:
 
 
 def decl_key(row: sqlite3.Row) -> str:
+    """A rig's stable key from optics, camera and focal: what its declarations hang on."""
     return rig_key(row["optics"], row["camera"], row["focal_mm"])
 
 
 def _rig_or_none(conn: sqlite3.Connection, rig_id: int) -> sqlite3.Row | None:
+    """One rig's `RIG_ROWS` row, None if there is no such rig."""
     return conn.execute(RIG_ROWS + " WHERE g.id = ?", (rig_id,)).fetchone()
 
 
 def _rig(conn: sqlite3.Connection, rig_id: int) -> sqlite3.Row:
+    """One rig's `RIG_ROWS` row; LookupError if there is no such rig."""
     row = _rig_or_none(conn, rig_id)
     if row is None:
         raise LookupError(f"setup {rig_id}")
@@ -311,6 +315,7 @@ def declare_spacers(
         write_declaration(conn, EntityType.RIG, key, SPACER_FIELD + name, name, now)
 
 
+# Spacers declared on each rig key, by name then id.
 _SPACERS = """
 SELECT d.entity_key, i.id FROM declarations d
 JOIN instruments i ON i.kind = 'spacer' AND i.name = d.value
@@ -334,6 +339,7 @@ def write_spacers(conn: sqlite3.Connection) -> None:
 
 
 def rig_names(conn: sqlite3.Connection) -> dict[str, str]:
+    """Rig key -> the name the user gave it."""
     return dict(values_of(conn, EntityType.RIG, RigField.NAME))
 
 

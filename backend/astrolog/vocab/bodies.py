@@ -12,6 +12,7 @@ NAMES: dict[str, dict[str, str]] = {
     "uranus": {"it": "Urano", "en": "Uranus"},
     "neptune": {"it": "Nettuno", "en": "Neptune"},
 }
+# Body key by any of its names, casefolded.
 _BY_NAME = {name.casefold(): body for body, names in NAMES.items() for name in names.values()}
 
 # A built-in catalogue of eight, without rows in `catalog_entries`: the key never changes with
@@ -20,10 +21,12 @@ BODY_SLUG = "body:"
 
 
 def slug_of(body: str) -> str:
+    """Object key of the Moon or a planet: `body:` and the body."""
     return BODY_SLUG + body
 
 
 def body_of_slug(slug: str | None) -> str | None:
+    """The body of a `body:` key; None for any other key."""
     return slug.removeprefix(BODY_SLUG) if slug and slug.startswith(BODY_SLUG) else None
 
 
@@ -38,10 +41,12 @@ MINOR_SLUG = "minor:"
 
 
 def minor_slug(designation: str) -> str:
+    """Object key of a comet or asteroid: `minor:` and its MPC designation."""
     return MINOR_SLUG + designation
 
 
 def minor_of_slug(slug: str | None) -> str | None:
+    """The MPC designation of a `minor:` key; None for any other key."""
     return slug.removeprefix(MINOR_SLUG) if slug and slug.startswith(MINOR_SLUG) else None
 
 
@@ -50,10 +55,12 @@ ADDED_SLUG = "added:"
 
 
 def added_slug(key: str) -> str:
+    """Object key of an object the user added from Sesame: `added:` and its key."""
     return ADDED_SLUG + key
 
 
 def added_of_slug(slug: str | None) -> str | None:
+    """The `added_objects` key of an `added:` key; None for any other key."""
     return slug.removeprefix(ADDED_SLUG) if slug and slug.startswith(ADDED_SLUG) else None
 
 
@@ -70,6 +77,7 @@ def moves(slug: str | None) -> bool:
 
 
 def name_in(body: str, language: str) -> str:
+    """A body's name in one of the app's languages."""
     return NAMES[body][language]
 
 

@@ -42,11 +42,15 @@ import { lettoDalBrowser, scrittoNelBrowser } from "./memoriaDelBrowser"
 import { AConfronto, IlFrame, PerFiltro } from "./MisureSezioni"
 import { TiltCurvatura } from "./TiltCurvatura"
 
+// browser storage key of the last "other measure" picked
 const RICORDA = "astrolog.misure.altra"
 
+// the "other measure" remembered in the browser, if any
 const letta = (): string | null => lettoDalBrowser(RICORDA)
+// remembers the picked "other measure" in the browser
 const ricorda = (v: string | null): void => scrittoNelBrowser(RICORDA, v)
 
+// "Misure dei frame" panel: measure tiles by group and filter, comparison and frame-by-frame chart
 export function MisureDeiFrame({
   misure,
   formato,
@@ -249,6 +253,7 @@ function valore(x: Tessera, set: Insieme | undefined): { v: string; chiave: stri
   return { v: scritto(x.chiave, s?.median), chiave: x.chiave }
 }
 
+// a measure tile's subline: zenith FWHM, saturated stars, SQM unit, or the quartile range
 function sotto(x: Tessera, set: Insieme | undefined, chiave: string): string {
   const s = statistica(set, chiave)
   const q = quartili(chiave, s)
@@ -275,6 +280,7 @@ const TACE: Record<Tace, Record<Tipo, Chiave>> = {
   needs_camera_bias: { notte: "measures.sqm.needsBias", oggetto: "measures.sqm.needsBias" },
 }
 
+// one clickable measure tile: name, median, subline, verdict pills and night sparkline
 function UnaTessera({
   tessera: x,
   set,

@@ -87,10 +87,12 @@ class Scale:
 
 
 def _field(name: str) -> Read:
+    """Reader of one named quantity of an hour."""
     return lambda h: h.values.get(name)
 
 
 def spread(h: Hour) -> float | None:
+    """Temperature minus dew point of the hour, degC to a tenth; None if either is missing."""
     temp, dew = h.values.get("temperature_c"), h.values.get("dew_point_c")
     return None if temp is None or dew is None else round(temp - dew, 1)
 
@@ -101,7 +103,9 @@ def dew_margin(h: Hour) -> float | None:
     return None if gap is None or threshold is None else gap - threshold
 
 
-NOGO, MARGINAL, GO = Verdict.NOGO, Verdict.MARGINAL, Verdict.GO
+NOGO = Verdict.NOGO  # Short name of Verdict.NOGO, the worst verdict.
+MARGINAL = Verdict.MARGINAL  # Short name of Verdict.MARGINAL, the middle verdict.
+GO = Verdict.GO  # Short name of Verdict.GO, the best verdict.
 
 
 def _moon_steps(rule: levels.MoonRule) -> list[Step]:
@@ -114,6 +118,7 @@ _EIGHTHS = [  # okta bounds, source beside them in verdict
     Step(MARGINAL, CLOUD_GO_MAX_PCT, strict=True),
 ]
 
+# Every judged measure's scale: how to read it, its steps, night value and chart axis.
 SCALES: dict[Measure, Scale] = {
     s.code: s
     for s in (
@@ -280,12 +285,14 @@ class MeasureNight:
 
 
 def _crosses(scale: Scale, step: Step, v: float) -> bool:
+    """Whether a value is past a step's bound, on the scale's bad side."""
     if scale.lower_is_worse:
         return v < step.bound if step.strict else v <= step.bound
     return v > step.bound if step.strict else v >= step.bound
 
 
 def level(scale: Scale, v: float | None) -> Verdict | None:
+    """A value's verdict on a scale: the first step it crosses, else go; None without a value."""
     if v is None:
         return None
     return next((s.level for s in scale.steps if _crosses(scale, s, v)), GO)
@@ -307,11 +314,13 @@ def hour_levels(hour: Hour, rule: levels.MoonRule) -> dict[str, Verdict | None]:
 
 
 def _as_bad(scale: Scale, h: Hour, worst: Verdict | None) -> bool:
+    """Whether the hour's verdict on the scale is at least as bad as `worst`."""
     word = hour_level(scale, h)
     return word is not None and _RANK[word] <= _RANK[worst]
 
 
 def _value(scale: Scale, values: Sequence[float]) -> float | None:
+    """The night's value of a measure (mean, total or minimum), as shown; None without values."""
     if not values:
         return None
     by = {

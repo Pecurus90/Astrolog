@@ -25,6 +25,7 @@ const TIPI: { kind: DaScrivere; l: Chiave }[] = [
   { kind: "filter", l: "gear.write.kind.filter" },
   { kind: "rig", l: "gear.write.kind.rig" },
 ]
+// Icon of a kind of gear to add: its group's icon, the setup icon for a setup.
 const icona = (kind: DaScrivere) =>
   ICONE[kind === "rig" ? "setup" : (GRUPPI.find((g) => g.kind === kind)?.icona ?? "setup")]
 

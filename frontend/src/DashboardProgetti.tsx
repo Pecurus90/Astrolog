@@ -60,6 +60,7 @@ function stanotteDi(p: Riga): { posa: string; sotto: string; transito: string; l
   }
 }
 
+// Progress ring of a running project, filled by its done hours, its figure in the middle.
 function Anello({ p }: { p: Riga }) {
   return (
     <span className="al-dash__tondo-6" data-anim="1" style={{ ...VIA, background: riempimento(p) }}>
@@ -68,6 +69,7 @@ function Anello({ p }: { p: Riga }) {
   )
 }
 
+// Bar of a project's hours by filter in band colours, the missing hours left empty.
 function Barra({ p, telefono }: { p: Riga; telefono: boolean }) {
   if (p.bar.length === 0 || p.done_s === 0)
     return (
@@ -89,6 +91,8 @@ function Barra({ p, telefono }: { p: Riga; telefono: boolean }) {
   )
 }
 
+// Desktop row of a running project: ring, name, filter bar and hours, tonight's exposure,
+// transit and Moon distance; opens the project in Projects.
 function RigaDesktop({ p }: { p: Riga }) {
   const s = stanotteDi(p)
   const pannelli = p.panels.map((x) =>
@@ -135,6 +139,7 @@ function RigaDesktop({ p }: { p: Riga }) {
   )
 }
 
+// Phone row of a running project: ring, name, tonight's exposure, bar, one line of the rest.
 function RigaTelefono({ p }: { p: Riga }) {
   const s = stanotteDi(p)
   return (

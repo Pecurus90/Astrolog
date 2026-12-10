@@ -45,6 +45,7 @@ def tangent_offset_deg(
 
 
 def frame_shape(wcs: dict[str, Any]) -> Literal["rectangle", "circle"] | None:
+    """Rectangle with size and rotation known, else circle; None without a centre."""
     if wcs.get("ra_deg") is None or wcs.get("dec_deg") is None:
         return None
     whole = wcs.get("width_deg") and wcs.get("height_deg") and wcs.get("rotation_deg") is not None

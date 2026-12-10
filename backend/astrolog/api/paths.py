@@ -10,6 +10,7 @@ from fastapi import HTTPException
 
 from ..fits.walk import absolute, long_path, trailing_dot_or_space
 
+# System zones of Mac and Linux, refused as archive folders.
 BLOCKLIST_POSIX = ("/", "/etc", "/sys", "/proc", "/dev", "/var", "/boot", "/root")
 
 # Device paths `\\?\` and `\\.\` (Microsoft, *File path formats on Windows systems*): the first
@@ -35,6 +36,8 @@ def root_readable(root: str) -> bool:
 
 
 def blocklist_nt() -> tuple[str, ...]:
+    """Windows system zones, refused as archive folders: system drive root, Windows, Program Files,
+    ProgramData."""
     env = os.environ
     drive = env.get("SystemDrive", "C:") + "\\"
     return tuple(
@@ -51,6 +54,7 @@ def blocklist_nt() -> tuple[str, ...]:
 
 
 def same_folder(a: str, b: str) -> bool:
+    """Whether two paths name one folder, under the system's case rules; resolves nothing."""
     return os.path.normcase(a) == os.path.normcase(b)
 
 
@@ -63,6 +67,8 @@ def is_under(child: str, parent: str) -> bool:
 
 
 def is_blocked_system_path(path: str) -> bool:
+    """Whether the path is a system zone of this machine or inside one; a disk root (`/`, a drive's
+    root) blocks only itself, not what it holds."""
     blocklist = blocklist_nt() if os.name == "nt" else BLOCKLIST_POSIX
     return any(is_under(path, bad) for bad in blocklist)
 
@@ -112,6 +118,7 @@ def _disk_case(path: str) -> str:
 
 
 def _refuse(code: str, path: str, **more: str) -> NoReturn:
+    """Refuses a folder path: HTTP 422 with the reason's code and the path."""
     raise HTTPException(status_code=422, detail={"code": code, "path": path, **more})
 
 

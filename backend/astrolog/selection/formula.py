@@ -115,6 +115,7 @@ NAMES: dict[str, Measure] = {
     "puntozero": Measure.ZERO_POINT,
     "solealtezza": Measure.SUN_ALTITUDE,
 }
+# Suffixes after `_` naming a group statistic, as the user types them.
 SUFFIXES: dict[str, GroupStat] = {
     "mediana": GroupStat.MEDIAN,
     "dispersione": GroupStat.DISPERSION,
@@ -125,12 +126,12 @@ SUFFIXES: dict[str, GroupStat] = {
 _DIGRAPHS = {"<=": "≤", ">=": "≥", "&&": "e", "||": "o"}  # glifo-ok: the board's signs
 _ONE_CHAR = {"×": "*", "÷": "/", "−": "-"}  # glifo-ok: the board's signs
 _SIGNS = "<>≤≥+-−*/×÷()"  # glifo-ok: the board's signs
-_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")  # a number, decimal point or comma
 # Latin-1 letters without times and divide, which the board read inside a word.
 _WORD = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ_]+")  # glifo-ok: accented letters of Italian words
 MAX_DEPTH = 50  # [T] parentheses or minus signs one inside the other; Python's stack holds ~90
 _COMPARE = "<>≤≥"  # glifo-ok: the board's signs
-_PRODUCT, _SUM = "*/", "+-"
+_PRODUCT, _SUM = "*/", "+-"  # Operators of the two precedence levels: product binds tighter.
 
 Lookup = Callable[[Measure, GroupStat | None], float | None]
 _Num = Callable[[Lookup], float | None]
@@ -176,6 +177,7 @@ class Expression:
 
 
 def _word_token(word: str) -> _Token:
+    """A formula word as a token: `e`/`o` (and/or), or a measure with its group statistic."""
     low = word.lower()
     if low in ("e", "and"):
         return _Token("op", "e")
@@ -190,6 +192,7 @@ def _word_token(word: str) -> _Token:
 
 
 def _tokens(text: str) -> list[_Token]:
+    """The formula split into signs, numbers and words; an unknown sign is an ExpressionError."""
     out: list[_Token] = []
     i = 0
     while i < len(text):
@@ -214,6 +217,8 @@ def _tokens(text: str) -> list[_Token]:
 
 
 def _arith(a: _Num, b: _Num, op: str) -> _Num:
+    """Sum, difference, product or quotient of two terms; None if a term is missing or on x/0."""
+
     def run(lookup: Lookup) -> float | None:
         x, y = a(lookup), b(lookup)
         if x is None or y is None:
@@ -230,6 +235,8 @@ def _arith(a: _Num, b: _Num, op: str) -> _Num:
 
 
 def _compare(a: _Num, b: _Num, op: str) -> _Bool:
+    """Comparison of two terms (less, greater, or equal-to variants); None on a missing term."""
+
     def run(lookup: Lookup) -> bool | None:
         x, y = a(lookup), b(lookup)
         if x is None or y is None:
@@ -244,6 +251,8 @@ def _compare(a: _Num, b: _Num, op: str) -> _Bool:
 
 
 def _logic(a: _Bool, b: _Bool, word: str) -> _Bool:
+    """`e` (and) or `o` (or) of two comparisons; None when either has no say."""
+
     def run(lookup: Lookup) -> bool | None:
         x, y = a(lookup), b(lookup)
         if x is None or y is None:
@@ -254,12 +263,15 @@ def _logic(a: _Bool, b: _Bool, word: str) -> _Bool:
 
 
 def _measure(token: _Token) -> _Num:
+    """A measure term: the frame's value, or its group's statistic, as the lookup gives it."""
     measure, stat = token.measure, token.stat
     assert measure is not None
     return lambda lookup: lookup(measure, stat)
 
 
 def _negate(a: _Num) -> _Num:
+    """Unary minus of a term; None stays None."""
+
     def run(lookup: Lookup) -> float | None:
         v = a(lookup)
         return None if v is None else -v

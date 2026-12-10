@@ -57,6 +57,7 @@ type Linguetta = { chiave: string; domanda: Domanda; titolo: string; sotto: stri
 
 class NonTrovato extends Error {}
 
+// fetches an object's detail for one production from the API; a missing object throws NonTrovato
 async function dettaglio(key: string, query: Domanda): Promise<Dettaglio> {
   const { data, error, response } = await api.GET("/api/v1/objects/{key}", {
     params: { path: { key }, query },
@@ -66,6 +67,7 @@ async function dettaglio(key: string, query: Domanda): Promise<Dettaglio> {
   return data
 }
 
+// fetches an object's frame measures for one production from the API
 async function misure(key: string, query: Domanda) {
   const { data, error } = await api.GET("/api/v1/objects/{key}/measures", {
     params: { path: { key }, query },
@@ -124,6 +126,7 @@ function nomeDelPannello(r: Dettaglio["row"], i: number): string {
     : t("object.panel.empty", { n: numero(i) })
 }
 
+// object summary window: head, setups and projects, sky facts, frame measures, its nights
 export function TuttoDellOggetto({
   chiave,
   nome,
@@ -286,6 +289,7 @@ function esitiDelleNotti(d: Dettaglio): Map<string, EsitoDelGruppo> {
   )
 }
 
+// the object's shooting period: first to last night, how many nights, and sites if several
 function periodo(d: Dettaglio): string {
   if (!d.first_night || !d.last_night) return ""
   // Due siti la stessa notte sono due notti con la stessa data.
@@ -301,6 +305,7 @@ function periodo(d: Dettaglio): string {
     : notti
 }
 
+// object summary head card: name, production tabs, period, hours or frames, filters, numbers
 function Testa({
   d,
   misure: m,
@@ -407,6 +412,7 @@ function primi(x: number): string {
   return decimali(x, x < 10 ? 1 : 0)
 }
 
+// an object's apparent size against the Full Moon: more than n, like, or less
 function lune(m: NonNullable<Dettaglio["facts"]["moon"]>): string {
   if (m.compare === "more")
     return m.moons === 1
@@ -415,6 +421,7 @@ function lune(m: NonNullable<Dettaglio["facts"]["moon"]>): string {
   return t(m.compare === "like" ? "object.moon.like" : "object.moon.less")
 }
 
+// "In the sky" card: type, constellation, distance and size of the object, or why unknown
 function InCielo({ f, formato }: { f: Dettaglio["facts"]; formato: Formato }) {
   const tipo = tipoDi(f)
   const tessere = !inCatalogo(f)
@@ -467,6 +474,7 @@ function InCielo({ f, formato }: { f: Dettaglio["facts"]; formato: Formato }) {
   )
 }
 
+// the object's nights card: each night with its sky outcome, frames and hours
 function LeNotti({ d, formato }: { d: Dettaglio; formato: Formato }) {
   return (
     <Carta formato={formato} etichetta={t("object.nights")} colonne={12} ritardo={300} gap={4}>

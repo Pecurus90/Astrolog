@@ -24,8 +24,9 @@ type After = Callable[[sqlite3.Connection, threading.Event], object]
 type Job = Callable[[], None]
 
 # module level: mutmut changes the case of text in functions, and a log line is read by nobody
-JOB_FALLEN = "pipeline: un lavoro chiesto e' caduto"
-AFTER_FALLEN = "pipeline nuova: stadi dopo il cielo non rifatti"
+
+JOB_FALLEN = "pipeline: un lavoro chiesto e' caduto"  # Log line: a queued job raised.
+AFTER_FALLEN = "pipeline nuova: stadi dopo il cielo non rifatti"  # Log: post-sky stages raised.
 
 
 class Behind:
@@ -236,14 +237,16 @@ class Behind:
 
 
 # module level: mutmut changes the case of text in functions, and a log line is read by nobody
-_BIASES_FALLEN = "bias delle grafie nuove non dati"
-_SUGGESTIONS_FALLEN = "regole fra frame non riscritte"
-_JUDGMENTS_FALLEN = "giudizi di gruppo non riscritti"
-_LOW_FALLEN = "oggetti bassi non riscritti"
-_GUSTS_FALLEN = "raffiche dei setup non riscritte"
-_SELECTION_FALLEN = "selezione dei frame non riscritta"
+
+_BIASES_FALLEN = "bias delle grafie nuove non dati"  # Log: SQM biases not inherited.
+_SUGGESTIONS_FALLEN = "regole fra frame non riscritte"  # Log: frame suggestions not rebuilt.
+_JUDGMENTS_FALLEN = "giudizi di gruppo non riscritti"  # Log: group judgments not rebuilt.
+_LOW_FALLEN = "oggetti bassi non riscritti"  # Log: low-object marks not rebuilt.
+_GUSTS_FALLEN = "raffiche dei setup non riscritte"  # Log: setup wind gusts not rebuilt.
+_SELECTION_FALLEN = "selezione dei frame non riscritta"  # Log: frame selection not rewritten.
 
 
+# Log text when the group-wide preview curves fail to refresh.
 _SAME_FALLEN = "anteprime uguali per tutti non riscritte"
 
 

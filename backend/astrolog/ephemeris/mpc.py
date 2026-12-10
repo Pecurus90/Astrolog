@@ -5,8 +5,10 @@ import math
 from dataclasses import dataclass
 from enum import StrEnum
 
+# Century of a packed date's first letter.
 # [C MPC MPOrbitFormat.html: packed dates, century letter I=1800, J=1900, K=2000]
 _CENTURY = {"I": 1800, "J": 1900, "K": 2000}
+# Packed month and day digits: the position of the character is the value.
 # [C MPC: packed month/day digits 1-9, then A=10 ... V=31]
 _PACKED_DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
 
@@ -48,6 +50,7 @@ def julian_day(year: int, month: int, day: float) -> float:
 
 
 def _number(text: str) -> float | None:
+    """A fixed-width column as a float; blank: None."""
     text = text.strip()
     return float(text) if text else None
 

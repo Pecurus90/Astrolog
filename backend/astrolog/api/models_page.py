@@ -15,6 +15,7 @@ class Page[Row](BaseModel):
 
 
 def page_of[T](rows: Sequence[T], limit: int, offset: int) -> dict[str, Any]:
+    """One page of rows (`limit` from `offset`) with the total, as a `Page` body."""
     return {
         "items": rows[offset : offset + limit],
         "total": len(rows),

@@ -17,13 +17,21 @@ import { usePreferenze } from "./preferenze"
 
 // Downloaded when opened; Generale, Scansioni, Servizi and Backup stay, the frame imports them.
 const Cartelle = pigra(() => import("./ImpostazioniCartelle"), "Cartelle")
+// Moon settings section, loaded when opened.
 const Luna = pigra(() => import("./ImpostazioniLuna"), "Luna")
+// Planner settings section, loaded when opened.
 const Planner = pigra(() => import("./ImpostazioniPlanner"), "Planner")
+// N.I.N.A. settings section, loaded when opened.
 const Nina = pigra(() => import("./ImpostazioniNina"), "Nina")
+// Weather settings section, loaded when opened.
 const Meteo = pigra(() => import("./ImpostazioniMeteo"), "Meteo")
+// Plate solver settings section, loaded when opened.
 const Riconoscitore = pigra(() => import("./ImpostazioniRiconoscitore"), "Riconoscitore")
+// Frame selection settings section, loaded when opened.
 const SelezioneDeiFrame = pigra(() => import("./ImpostazioniSelezione"), "SelezioneDeiFrame")
+// Sites settings section, loaded when opened.
 const Siti = pigra(() => import("./ImpostazioniSiti"), "Siti")
+// Site pills and "Add site" of the Sites section, loaded when opened.
 const PilloleSiti = pigra(() => import("./ImpostazioniSiti"), "PilloleSiti")
 
 /**
@@ -114,6 +122,7 @@ export const SEZIONI: readonly Sezione[] = [
   },
 ]
 
+// Settings page: one section at a time, tabs on desktop, an index of sections on phone.
 export function Impostazioni() {
   const formato = useFormato()
   const tel = formato === "telefono"
@@ -235,6 +244,7 @@ function Indice({ sezioni, search }: { sezioni: readonly Sezione[]; search: stri
   )
 }
 
+// One-line summary per settings section for the phone index: name and theme, sites and home.
 function useRiassunti(): Record<string, string> {
   const valori = usePreferenze().data?.values
   const siti = useSiti().data?.items

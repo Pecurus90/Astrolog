@@ -21,6 +21,7 @@ from .stages import SKY_TRIED, WAITING_SQL, StageName, invalidate
 # The head of a group card's key on Da confermare: the page and the candidates' writer share it.
 FRAMES_KEY: Final = "frames:"
 
+# What a frame's unnamed group is chosen from: night, camera, telescope, pointing, sensor.
 _OF_FRAME = f"""
 SELECT f.unnamed_key, {NIGHT_SQL} AS night, f.instrument_raw, f.telescope_raw, f.ra_hint_deg,
   f.dec_hint_deg, f.focal_mm_raw, f.pixel_size_um, f.naxis1, f.naxis2
@@ -62,12 +63,15 @@ SELECT DISTINCT d.value FROM frames f CROSS JOIN pipeline_frames s ON s.id = f.i
   CROSS JOIN declarations d ON d.entity_type = ? AND d.entity_key = s.fingerprint AND d.field = ?
 WHERE f.unnamed_key = ? AND {_ASKED} LIMIT 2
 """  # noqa: S608 - constant fragment of this file
+# Each unnamed group's distinct object answers on its asked frames.
 _ANSWERS_OF_GROUPS = f"""
 SELECT DISTINCT f.unnamed_key AS key, d.value FROM frames f JOIN pipeline_frames s ON s.id = f.id
   JOIN declarations d ON d.entity_type = ? AND d.entity_key = s.fingerprint AND d.field = ?
 WHERE f.unnamed_key IS NOT NULL AND {_ASKED}
 """  # noqa: S608 - constant fragment of this file
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Fingerprints (header identity) of an unnamed group's asked frames.
 _FINGERPRINTS_OF_GROUP = (
     "SELECT s.fingerprint FROM frames f JOIN pipeline_frames s ON s.id = f.id"  # noqa: S608
     f" WHERE f.unnamed_key = ? AND {_ASKED}"
@@ -131,6 +135,7 @@ def assign(conn: sqlite3.Connection, frame_id: int) -> str:
 
 
 def key_of_frame(conn: sqlite3.Connection, frame_id: int) -> str | None:
+    """The unnamed group key written on a frame, None if it has none."""
     return conn.execute("SELECT unnamed_key FROM frames WHERE id = ?", (frame_id,)).fetchone()[0]
 
 
@@ -205,6 +210,7 @@ def _answers(conn: sqlite3.Connection) -> dict[str, Answer | None]:
 
 
 def _shown(conn: sqlite3.Connection, values: Iterable[str]) -> dict[str, Answer | None]:
+    """Stored group answers as the page shows them, "not an object" included."""
     wanted = set(values)
     shown = object_answer.shown_targets(conn, wanted - {TargetKind.NONE})
     if TargetKind.NONE in wanted:

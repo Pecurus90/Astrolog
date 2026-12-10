@@ -21,6 +21,7 @@ import { LENTE } from "./TelaioComune"
 
 /** Quanto si aspetta dopo l'ultima lettera prima di chiedere: una richiesta per parola, non per tasto. */
 const RITARDO_MS = 250
+// DOM id of the search results list, prefix of each result's id
 const MENU = "cerca-lista"
 
 // [T] Cerca.dc.html:72-73 the two layouts, desktop window and phone page
@@ -31,6 +32,7 @@ const DESKTOP = {
   testo: 18,
   riga: 52,
 }
+// search panel layout on the phone: full page, sizes of field, list and rows
 const TELEFONO = {
   pannello: { maxWidth: "none", minHeight: "100%", background: "var(--telaio)", borderRadius: 0 },
   campo: "10px 16px",
@@ -336,6 +338,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
   )
 }
 
+// 18 px line icon of a search group or help row, from its SVG path
 function Segno({ d }: { d: string }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">

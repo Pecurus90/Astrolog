@@ -16,9 +16,11 @@ WIDTH = 50  # [C ImageAnalysis par. 2.1.7; software-ok]
 SATURATED_SHARE = 0.75  # [C ImageAnalysis par. 2.1.7; software-ok]
 # The median holds the same stars while under 40% of its window saturate.
 MAX_SATURATED = 0.4  # [C ImageAnalysis par. 2.1.7; software-ok]
+# Fewest frames with an air mass for the extinction fit.
 MIN_FIT_FRAMES = 5  # [C ImageAnalysis par. 2.1.7: five frames with air masses; software-ok]
+# Least air mass range for a fitted slope; narrower, only the constant is fitted.
 MIN_SPAN = 0.05  # [C ImageAnalysis par. 2.1.7: air masses closer, only the constant; software-ok]
-MAG = 2.5  # [D Pogson 1856: 5 magnitudes a factor 100]
+MAG = 2.5  # Magnitudes per decade of flux. [D Pogson 1856: 5 magnitudes a factor 100]
 
 
 @dataclass(frozen=True)

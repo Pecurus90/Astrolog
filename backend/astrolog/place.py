@@ -24,8 +24,8 @@ _KM_PER_DEGREE = 111.2
 # Elevation: Copernicus 90 m terrain model, free, no key, to be credited. Sky: World Atlas
 # artificial zenith brightness, free personal key (500 requests a day), to be credited.
 ELEVATION_URL = "https://api.open-meteo.com/v1/elevation"
-SKY_URL = "https://www.lightpollutionmap.info/QueryRaster/"
-SEARCH_URL = "https://nominatim.openstreetmap.org/search"
+SKY_URL = "https://www.lightpollutionmap.info/QueryRaster/"  # artificial sky brightness at a point
+SEARCH_URL = "https://nominatim.openstreetmap.org/search"  # places by name, OpenStreetMap
 
 # The search service's policy allows one request a second: a condition of the service, so it
 # holds for every caller, not only the route.
@@ -33,7 +33,7 @@ SEARCH_MIN_INTERVAL_S = 1.0
 _search_lock = threading.Lock()
 _last_search = 0.0
 
-_ZONES: set[str] | None = None
+_ZONES: set[str] | None = None  # known time zone names, read on first use
 
 
 # How a place's sky brightness is known; `sky_of` says which way wins.
@@ -71,6 +71,7 @@ _fetch = net.fetch
 
 
 def _ask(fetch: net.Fetch | None, url: str) -> Any:
+    """A service's answer through the given call or the module's; None when it fails."""
     return net.ask(fetch or _fetch, url)
 
 
@@ -156,6 +157,7 @@ def utc_offset_minutes(timezone: str | None, at: datetime.datetime) -> int | Non
 def elevation_of(
     latitude: float | None, longitude: float | None, *, fetch: net.Fetch | None = None
 ) -> float | None:
+    """Terrain elevation of a point from the elevation service, metres; None when unknown."""
     if latitude is None or longitude is None:
         return None
     query = urllib.parse.urlencode({"latitude": latitude, "longitude": longitude})
@@ -184,6 +186,7 @@ def sky_sqm_of(
 
 
 def _sky_point_url(point: str, key: str) -> str:
+    """Query of the World Atlas 2015 sky brightness at a `lon,lat` point, with the user's key."""
     query = urllib.parse.urlencode({"ql": "wa_2015", "qt": "point", "qd": point, "key": key})
     return f"{SKY_URL}?{query}"
 

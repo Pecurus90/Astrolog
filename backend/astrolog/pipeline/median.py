@@ -37,4 +37,5 @@ def _median3x3(image: np.ndarray, span: tuple[int, int], out: np.ndarray) -> Non
 
 @inlined
 def _med3(a: float, b: float, c: float) -> float:
+    """The middle one of three values, without branches."""
     return maximum(minimum(a, b), minimum(maximum(a, b), c))

@@ -27,6 +27,7 @@ const ICONE: Record<string, string> = {
   "/statistiche": "M5 20v-9M12 20V5M19 20v-7M3 20h18",
   "/impostazioni": "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4",
 }
+// Circular arrow icon path of the menu's Scan item.
 const SCANSIONA = "M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"
 
 // [T] where each menu opens (Menu.dc.html `P`): under its button on the desktop, over the bubble on the phone

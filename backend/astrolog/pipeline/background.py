@@ -12,7 +12,9 @@ from ..units import sigma_from_mad
 # Valid pixels: the open range (min + e, max - e), e this share of the full scale: no empty
 # border, no saturation; one DN at 16 bit.
 EDGE_SHARE = 1 / 65535  # [C ImageAnalysis par. 2.1.2: e = 1/65535 of [0, 1]; software-ok]
+# Most tiles per side of the background grid.
 MAX_TILES = 16  # [C ImageAnalysis par. 2.1.3: a grid of up to 16 x 16 tiles; software-ok]
+# Smallest side of a background tile, px.
 MIN_TILE_PX = 32  # [C ImageAnalysis par. 2.1.3: tiles of at least 32 x 32 pixels; software-ok]
 SURFACE_SAMPLES = 257  # [T] the surface's extremes read on 257 x 257 points of [-1, 1]
 # Row medians detrended by the median of the same parity's within this many rows.
@@ -63,6 +65,7 @@ def gradient(plane: np.ndarray, valid: np.ndarray, noise: float) -> float | None
 
 
 def _edges(side: int) -> np.ndarray:
+    """Tile edges along one image side, in pixels: up to MAX_TILES tiles of MIN_TILE_PX or more."""
     tiles = max(1, min(MAX_TILES, side // MIN_TILE_PX))
     return np.linspace(0, side, tiles + 1).round().astype(int)
 

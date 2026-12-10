@@ -35,6 +35,7 @@ export const SezioneStessoPezzo = memo(function SezioneStessoPezzo({
   )
 })
 
+// review question for two look-alike gear spellings: same instrument (merge) or distinct
 function RigaStessoPezzo({
   coppia,
   risposta,

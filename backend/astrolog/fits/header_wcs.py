@@ -5,9 +5,10 @@ import math
 
 from .header_keys import HeaderLike, as_float, first
 
-ROTATION_KEYS = ("CROTA2", "CROTA1")
+ROTATION_KEYS = ("CROTA2", "CROTA1")  # header keys of the old-style rotation angle, first wins
 # module level: mutmut changes the case of keys in a function, and a FITS header ignores case
-_CD_KEYS = ("CD1_1", "CD1_2", "CD2_1", "CD2_2")
+
+_CD_KEYS = ("CD1_1", "CD1_2", "CD2_1", "CD2_2")  # Header keys of the CD rotation-scale matrix.
 
 
 def solved(header: HeaderLike) -> bool:

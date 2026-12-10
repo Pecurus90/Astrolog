@@ -31,10 +31,12 @@ import {
   statistica,
 } from "./MisureDati"
 
+// the FWHM sampling verdict in words (ideal, under, over), or empty
 function campionamento(s: string | null | undefined): string {
   return s ? t(`measures.sampling.${s as "ideal"}`) : ""
 }
 
+// a frame's measure in arcseconds and pixels, or pixels only when there is no scale
 function due(f: FrameMisurato, arc: string, px: string): string {
   const a = f.values[arc]
   return a === undefined
@@ -52,6 +54,7 @@ interface Riquadro {
   grande?: boolean
 }
 
+// pill with the sky-darkness verdict of an SQM value
 function GiudizioDelCielo({ verdetto }: { verdetto: string }) {
   const g = CIELO[verdetto]
   if (!g) return null
@@ -167,6 +170,7 @@ function nota(
   return null
 }
 
+// "The frame" section: one measured frame's tiles, with previous and next to step through
 export function IlFrame({
   misure,
   scelta,
@@ -287,6 +291,7 @@ export function IlFrame({
   )
 }
 
+// "A confronto" section: one measure's median and quartiles per object or night on a shared scale
 export function AConfronto({
   misure,
   scelta,
@@ -402,6 +407,7 @@ export function AConfronto({
 // Le colonne della tabella, come la tavola (`PFK`).
 const COLONNE = ["fwhm", "hfd", "eccentricity", "snr", "background", "tilt", "curvature", "sqm"]
 
+// "Per filter" table: the main measures' medians, one row per filter
 export function PerFiltro({
   misure,
   scelta,
@@ -497,6 +503,7 @@ export function PerFiltro({
   )
 }
 
+// one cell of the per-filter table: median with sampling, noise or verdict pill
 function Cella({ id, set }: { id: string; set: ReturnType<typeof insieme> }) {
   const chiave = chiaveIn(id, set)
   const s = statistica(set, chiave)

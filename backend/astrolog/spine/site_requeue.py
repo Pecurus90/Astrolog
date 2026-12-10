@@ -12,6 +12,8 @@ from .group import GroupReason
 from .stages import StageName, invalidate
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Frames on a site's detected nights, or on all its nights when asked.
 _NIGHTS_FRAMES = (
     "SELECT f.id FROM frames f JOIN nights n ON n.id = f.night_id"
     " WHERE n.site_id = ? AND (n.site_source = 'detected' OR ?)"

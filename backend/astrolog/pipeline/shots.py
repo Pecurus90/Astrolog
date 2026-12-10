@@ -5,6 +5,7 @@ import sqlite3
 
 
 def is_fz(name: str) -> bool:
+    """Whether a file name is a tile-compressed FITS (.fz, any case)."""
     return name.lower().endswith(".fz")
 
 

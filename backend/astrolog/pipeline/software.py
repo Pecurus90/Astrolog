@@ -10,6 +10,7 @@ class Software(StrEnum):
     ASIAIR = "ASIAIR"
 
 
+# Lowercase substring and the program it names, searched in this order
 SOFTWARE_PATTERNS = (
     ("nina", Software.NINA),
     ("n.i.n.a", Software.NINA),
@@ -24,6 +25,7 @@ def telescope_is_mount(software: str | None) -> bool:
 
 
 def normalize_software(raw: str | None) -> Software | None:
+    """The verified program a written software name contains, case ignored; None for others."""
     if not raw:
         return None
     low = str(raw).lower()

@@ -16,6 +16,7 @@ import { type Chiave, giornoEMese, numero, oraDelSito, t, unDecimale, unite } fr
  * - **Ogni vuoto e' una frase, mai un trattino.**
  */
 
+// reads tonight's sky from the API: Moon, dark stretches, forecast, exposure hours
 export function useStanotte() {
   return useQuery(STANOTTE)
 }
@@ -108,6 +109,7 @@ function verdettoDelMeteo(notte: Notte): string {
 }
 
 type Tratto = { starts_at: string; ends_at: string }
+// a night stretch as "from-to" in the site's time
 const tratto = (s: Tratto) =>
   t("frame.tonight.stretch", { da: oraDelSito(s.starts_at), a: oraDelSito(s.ends_at) })
 

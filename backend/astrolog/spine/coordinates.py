@@ -66,6 +66,7 @@ def unclear_coordinates(conn: sqlite3.Connection, reason: str) -> list[dict[str,
 
 
 def frames_at(conn: sqlite3.Connection, coordinates: str, reason: str) -> list[int]:
+    """Ids of the unclear-site frames at one coordinates key."""
     return [
         r["id"]
         for r in _rows(conn, reason)

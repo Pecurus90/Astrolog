@@ -50,6 +50,7 @@ const POSTO_BOLLA: CSSProperties = {
   height: 0,
   pointerEvents: "none",
 }
+// frosted-glass backdrop filter of the phone's tab bubble
 const VETRO = "blur(18px) saturate(1.6)"
 
 /** The bubble's tabs for a page: the five, and a page outside them first (the sixth). The

@@ -14,8 +14,9 @@ from . import bundle, designation
 
 log = logging.getLogger(__name__)
 
+# Light years in one parsec.
 PARSEC_LY = 3.2616  # [C IAU 2015 Resolution B2: 1 pc = 648000/pi au = 3.26156 ly]
-ARCMIN_PER_DEG = 60  # [U]
+ARCMIN_PER_DEG = 60  # Arcminutes in one degree. [U]
 MOON_ARCMIN = MOON_DIAMETER_DEG * ARCMIN_PER_DEG  # the one full Moon of the rigs' fields
 MORE_MOONS = 1.5  # from here "more than N Moons" [D tavola v76, Riepilogo:132]
 LIKE_THE_MOON = 0.9  # from here "like the full Moon" [D tavola v76, Riepilogo:132]
@@ -31,6 +32,7 @@ def unit_vector(ra_deg: float, dec_deg: float) -> tuple[float, float, float]:
 
 
 def loaded_version(conn: sqlite3.Connection) -> str | None:
+    """Version of the catalogue now in the database; None before the first load."""
     row = conn.execute("SELECT version FROM catalog_version WHERE id = 1").fetchone()
     return row[0] if row else None
 
@@ -51,6 +53,7 @@ def _designations(entry: dict[str, Any]) -> list[Any]:
 
 
 def _entry_row(entry: dict[str, Any]) -> tuple[Any, ...]:
+    """One `catalog_entries` row from a file entry: position, unit vector, derived columns."""
     x, y, z = unit_vector(entry["ra"], entry["dec"])
     return (
         entry["slug"], entry["name"], entry.get("common_name"),

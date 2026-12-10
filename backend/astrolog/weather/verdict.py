@@ -14,6 +14,7 @@ from ..levels import Verdict
 # [C WMO/ICAO code D-8: FEW 1-2 oktas, SCT 3-4] go to FEW 2/8, marginal to SCT 4/8.
 # https://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome
 CLOUD_GO_MAX_PCT = 25.0
+# Cloud cover up to which the sky is marginal, percent: 4 oktas.
 CLOUD_MARGINAL_MAX_PCT = 50.0  # [C WMO/ICAO code D-8: SCT up to 4 oktas]
 
 
@@ -146,16 +147,19 @@ def weighted(hours: Sequence[Hour]) -> tuple[list[tuple[Hour, float]], Window | 
 
 
 def _share(hour: Hour, span: Window) -> float:
+    """Share of the hour inside a window: dark, nautical dark or Sun down."""
     if span == Window.DARK:
         return hour.dark_share
     return hour.nautical_share if span == Window.NAUTICAL else hour.down_share
 
 
 def _values(hours: Sequence[Hour], field: str) -> list[Any]:
+    """A quantity's known values over the hours."""
     return [h.values[field] for h in hours if h.values.get(field) is not None]
 
 
 def _mean(values: Sequence[float]) -> float | None:
+    """Mean to a tenth; None when empty."""
     return round(sum(values) / len(values), 1) if values else None
 
 
@@ -187,6 +191,7 @@ def is_clear(h: Hour) -> bool:
 
 
 def shown(hours: Sequence[Hour]) -> tuple[str | None, str | None]:
+    """First and last hour the chart shows: the night's, one daylight hour either side."""
     night = [i for i, h in enumerate(hours) if h.sky != Sky.DAY]
     if not night:
         return None, None
@@ -195,4 +200,5 @@ def shown(hours: Sequence[Hour]) -> tuple[str | None, str | None]:
 
 
 def mean_of(hours: Sequence[Hour], field: str) -> float | None:
+    """Mean of a quantity's known values over the hours, to a tenth; None if none known."""
     return _mean(_values(hours, field))

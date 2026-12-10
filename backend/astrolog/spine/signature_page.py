@@ -25,6 +25,7 @@ _COLUMNS = """
 f.instrument_raw, f.telescope_raw, f.focal_mm_raw, f.naxis1, f.naxis2, f.pixel_size_um,
 f.software_raw, f.asks_camera, f.names_optics
 """
+# Frames that ask camera, optics or filter, grouped by signature, night, subject; counted frames.
 _BY_FRAME = f"""
 SELECT {_COLUMNS}, {NIGHT_SQL} AS night, c.name AS rig_camera,
        (f.asks_filter = 1 AND f.bayer_pattern IS NULL AND NOT ({WAITING_SQL})) AS silent_filter,
@@ -36,6 +37,7 @@ WHERE f.asks_camera = 1 OR f.names_optics = 0 OR (f.asks_filter = 1 AND f.bayer_
 GROUP BY {_COLUMNS}, night, rig_camera, silent_filter, subject
 """  # noqa: S608 - constant fragments of the spine, not user values
 
+# Every optics' own focal in mm, by name.
 _NATIVE_FOCALS = "SELECT name, focal_mm FROM instruments WHERE kind = 'optics'"
 
 
@@ -106,6 +108,7 @@ def _only[T](values: set[T | None]) -> T | None:
 
 
 def _card(key: str, r: Row) -> dict[str, Any]:
+    """A new gear card from its first row: header camera, telescope, sensor, nothing counted yet."""
     return {
         "key": key,
         "camera": (r["instrument_raw"] or "").strip() or None,
@@ -159,6 +162,7 @@ def by_signature(conn: sqlite3.Connection, only: str | None = None) -> list[dict
 
 
 def _add(card: dict[str, Any], r: Row, asks: tuple[bool, bool, bool], read: _Read) -> None:
+    """Add a row to its card: frames, subjects, parts asked, spellings, optics and focals seen."""
     card["frames"] += r["n"] or 0
     if r["n"]:  # an object with only copies in the card is not another frame
         obj.count_subject(card, r["subject"], r["n"])
@@ -194,4 +198,6 @@ def _shown(
 
 
 def row_of(conn: sqlite3.Connection, key: str) -> dict[str, Any] | None:
+    """The one gear card of this signature key; None if none of its frames asks a part and it has
+    no answer."""
     return next(iter(by_signature(conn, only=key)), None)

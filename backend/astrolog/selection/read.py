@@ -20,6 +20,7 @@ from .shots import Shot, load
 
 MS_PER_S = 1000.0  # [U] exposure_ms is written in milliseconds
 
+# Selection groups with object names, filter name and frames discarded by the rules.
 _GROUPS = f"""
 SELECT g.*, o.catalog_slug, {objects.NAME_COLUMNS}, fl.name AS filter_name,
        (SELECT COUNT(*) FROM selection_frames AS d JOIN frames AS x ON x.id = d.frame_id
@@ -28,6 +29,7 @@ SELECT g.*, o.catalog_slug, {objects.NAME_COLUMNS}, fl.name AS filter_name,
 FROM selection_groups AS g JOIN objects AS o ON o.id = g.object_id
 LEFT JOIN filters AS fl ON fl.id = g.filter_id
 """  # noqa: S608 - constant fragments of the spine
+# Condition on `_GROUPS`: groups with a selection frame in the given night dates.
 _IN_NIGHTS = """
 WHERE EXISTS (SELECT 1 FROM selection_frames AS s JOIN frames AS f ON f.id = s.frame_id
               JOIN nights AS n ON n.id = f.night_id
@@ -72,6 +74,7 @@ def groups(conn: sqlite3.Connection, nights: Sequence[str]) -> list[GroupRow]:
 
 
 def group(conn: sqlite3.Connection, keys: GroupKeys) -> GroupRow | None:
+    """One selection group by its three keys, with its setup's title; None if not there."""
     row = conn.execute(_ONE_GROUP, keys).fetchone()
     if row is None:
         return None
@@ -80,8 +83,11 @@ def group(conn: sqlite3.Connection, keys: GroupKeys) -> GroupRow | None:
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
-_BY_ID = " ORDER BY g.id"
+
+_BY_ID = " ORDER BY g.id"  # Selection groups in creation order.
+# One selection group by its setup, filter and group keys.
 _ONE_GROUP = _GROUPS + " WHERE g.rig_key = ? AND g.filter_key = ? AND g.group_key = ?"
+# A group's written bounds per measure, applied or draft.
 _BOUNDS = (
     "SELECT measure, bound, silent, takes_all FROM selection_bounds"
     " WHERE group_id = ? AND draft = ?"
@@ -117,6 +123,7 @@ def rules(conn: sqlite3.Connection, found: GroupRow) -> list[dict[str, Any]]:
     return out
 
 
+# Per rule, how many frames of a group its verdicts take, those at the limit left out.
 _DISCARDS = """
 SELECT v.rule, COUNT(*) FROM selection_verdicts AS v JOIN selection_frames AS s
   ON s.frame_id = v.frame_id AND s.draft = v.draft
@@ -132,6 +139,7 @@ def discards(conn: sqlite3.Connection, found: GroupRow) -> dict[str, int]:
 
 
 def _rule(rule: Rule, origin: Origin) -> dict[str, Any]:
+    """A rule row for the page: measure, on/off, kind, comparison, amount, where it comes from."""
     return {
         "measure": rule.measure.value, "enabled": rule.enabled, "kind": rule.kind.value,
         "comparison": rule.comparison.value, "amount": rule.amount, "origin": origin.value,
@@ -139,17 +147,22 @@ def _rule(rule: Rule, origin: Origin) -> dict[str, Any]:
 
 
 def expression(conn: sqlite3.Connection, found: GroupRow) -> Written | None:
+    """The formula holding for the group: its draft's if it has one, else its own applied one,
+    else the setup's; None if none."""
     return expression_layer(conn, *found.keys, draft=bool(found.row["draft"]))
 
 
 def stats(conn: sqlite3.Connection, found: GroupRow) -> list[sqlite3.Row]:
+    """The group's written statistics per measure: median, dispersion, min, max, count."""
     return conn.execute(_STATS, (found.row["id"],)).fetchall()
 
 
+# A group's statistics per measure, as `rewrite` wrote them.
 _STATS = (
     "SELECT measure, median, dispersion, minimum, maximum, n FROM selection_group_stats"
     " WHERE group_id = ? ORDER BY measure"
 )
+# Every verdict on a group's frames, applied and draft: rule, at limit, value and bound.
 _VERDICTS = (
     "SELECT v.frame_id, v.draft, v.rule, v.at_limit, v.value, v.bound FROM selection_verdicts"
     " AS v JOIN selection_frames AS s ON s.frame_id = v.frame_id AND s.draft = v.draft"
@@ -157,6 +170,7 @@ _VERDICTS = (
 )
 
 
+# A group's frames, applied and draft rows, in shooting order: state, night, file, preview.
 _FRAMES = f"""
 SELECT s.frame_id, s.draft, s.state, f.date_obs, n.night_date, pf.rel_path, f.set_aside,
        st.timezone, {preview_read.COLUMNS}
@@ -176,6 +190,7 @@ AIRMASS, SKY_BRIGHTNESS = "airmass", "sky_brightness"  # chart only, beside the 
 
 
 def _values(shot: Shot, arcsec: bool) -> dict[str, float]:
+    """A frame's chart values: the known measures, airmass and sky brightness."""
     out = {m.value: v for m in CHART if (v := shot.value(m, arcsec)) is not None}
     extra = ((AIRMASS, shot.airmass), (SKY_BRIGHTNESS, shot.sky_brightness))
     return out | {k: v for k, v in extra if v is not None}

@@ -30,6 +30,7 @@ class Ask:
 
 
 def ask_of(target: Target, bands: frozenset[MoonBand] | None, prefs: config.Preferences) -> Ask:
+    """What a project asks of a night: its target, darkest twilight allowed, Moon rule per band."""
     avoid = tuple(config.moon_avoidance(prefs, b) for b in sorted(bands or {MoonBand.BROAD}))
     return Ask(target, project_seasons.darkest(bands, prefs), avoid)
 

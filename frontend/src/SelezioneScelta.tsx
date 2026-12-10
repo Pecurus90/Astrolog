@@ -20,12 +20,15 @@ export interface Mese {
   mese: number
 }
 
+// year and zero-based month of a YYYY-MM-DD date
 export const meseDi = (data: string): Mese => ({
   anno: Number(data.slice(0, 4)),
   mese: Number(data.slice(5, 7)) - 1,
 })
+// a month as one sortable number, for comparing months
 const chiaveMese = (m: Mese): number => m.anno * 12 + m.mese
 
+// month calendar of the nights with frames; tapping a night adds or removes it from the choice
 function Calendario({
   vista,
   mese,
@@ -119,6 +122,7 @@ function Calendario({
   )
 }
 
+// summary of the chosen nights: per object, setup and filter, frames kept and hours
 function Resoconto({ vista }: { vista: Vista }) {
   const frame = vista.remain.total_frames
   const titolo =
@@ -169,6 +173,7 @@ function Resoconto({ vista }: { vista: Vista }) {
   )
 }
 
+// "Your choice" card: start from nights, their calendar, and the summary of what they hold
 export function LaScelta({
   vista,
   mese,

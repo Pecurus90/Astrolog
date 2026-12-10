@@ -17,7 +17,9 @@ type Livello = "go" | "marginal" | "nogo"
 
 /** The outcome's index on the board: 0 good, 1 uncertain, 2 not suitable. */
 export const ESITO: Record<Livello, 0 | 1 | 2> = { go: 0, marginal: 1, nogo: 2 }
+// Sign of each night outcome, by its index: tick, exclamation, cross.
 const SEGNO = ["\u2713", "!", "\u2715"] as const
+// Text key of each night outcome, by its index: good, uncertain, not suitable.
 const PAROLA = [
   "ui.outcome.good",
   "ui.outcome.uncertain",

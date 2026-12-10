@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
+# Attributes every log record has: the rest came with `extra` and go in the JSON line.
 _STANDARD = set(logging.LogRecord("x", 0, "", 0, "", (), None).__dict__) | {"message", "asctime"}
 
 
@@ -27,6 +28,7 @@ class JsonLines(logging.Formatter):
 
 
 def setup_logging(log_dir: Path, *, level: int = logging.INFO) -> RotatingFileHandler:
+    """Sends the root log to a rotated JSON-lines file in `log_dir`, replacing the app's old one."""
     root = logging.getLogger()
     root.setLevel(level)
     for h in list(root.handlers):

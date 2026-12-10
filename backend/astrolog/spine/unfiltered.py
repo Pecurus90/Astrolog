@@ -11,9 +11,12 @@ from . import declarations as decl
 from .declarations import CameraType
 from .stages import StageName, invalidate
 
+# The camera type the files voted for one camera, by name.
 _COLOUR = "SELECT camera_type FROM instruments WHERE kind = 'camera' AND name = ?"
+# The camera type the files voted for every camera.
 _COLOURS = "SELECT name, camera_type FROM instruments WHERE kind = 'camera'"
 
+# Frames without a Bayer matrix on rigs with this camera.
 _OF_CAMERA = """
 SELECT f.id FROM frames f JOIN rigs r ON r.id = f.rig_id
 WHERE r.camera_id = ? AND f.bayer_pattern IS NULL
@@ -58,6 +61,7 @@ def colour_reader(conn: sqlite3.Connection) -> Callable[[str | None], bool]:
 
 
 def written_colour(conn: sqlite3.Connection, camera_name: str) -> str | None:
+    """The camera type the user wrote on the camera's card, None if unwritten."""
     key = decl.instrument_key(InstrumentKind.CAMERA, camera_name)
     return decl.declared(conn, decl.EntityType.INSTRUMENT, key, "camera_type")
 

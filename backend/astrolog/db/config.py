@@ -22,7 +22,8 @@ def _fraction(pct: float) -> str:
     return f"{pct / 100:.2f}".replace(".", ",")
 
 
-_YOURS = "nessuna convenzione: scegli tu"
+_YOURS = "nessuna convenzione: scegli tu"  # source of a factory value no convention fixes
+# Every preference key: its type, factory value and where that value comes from.
 KEYS: dict[str, Key] = {
     "user_name": Key(str, None, "lo dice l'utente nel wizard"),
     "language": Key(str, "it", "la lingua in cui l'app si costruisce; l'inglese e' la seconda"),
@@ -173,13 +174,17 @@ LANGUAGES = ("it", "en")
 LANGUAGE = "language"
 # Automatico: dark from sunset to sunrise at the home site (`spine/theme.py`).
 THEME_MODES = ("scuro", "chiaro", "automatico")
+# Accent colours the theme offers.
 THEME_ACCENTS = ("originale", "ambra", "turchese", "corallo", "ghiaccio")
 # A weather model outside this list would give an empty page with no reason.
 WEATHER_MODELS = ("best_match", "ecmwf_ifs025", "icon_seamless", "gfs_seamless")
+# Altitudes the Moon may count from, degrees.
 # [C Bara et al. 2021, arXiv 2104.10616: TESS, under -5 degrees the Moon is not felt]
 MOON_FLOORS = (-5, 0, 5, 10)
+# Darkness narrowband may start from: astronomical dark or nautical twilight.
 # [C Target Scheduler: narrowband allowed from astronomical dark or nautical twilight]
 TWILIGHTS = ("astronomical", "nautical")
+# Keys whose value must be one of a closed list.
 CHOICES: dict[str, tuple[str, ...] | tuple[int, ...]] = {
     "weather_model": WEATHER_MODELS,
     "moon_above_deg": MOON_FLOORS,
@@ -273,6 +278,7 @@ def hint(value: str | None) -> str | None:
 
 
 def defaults() -> dict[str, Any]:
+    """Factory value of every preference key."""
     return {k: key.factory for k, key in KEYS.items()}
 
 

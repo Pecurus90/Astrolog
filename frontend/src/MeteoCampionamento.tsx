@@ -14,14 +14,18 @@ const CAMPIONE = {
   over: { esito: 1, testo: "meteo.sampling.over" },
 } as const
 
+// Text key of the seeing pill beside a setup's sampling: good, marginal, poor.
 const SEEING = {
   go: "meteo.sampling.seeing.go",
   marginal: "meteo.sampling.seeing.marginal",
   nogo: "meteo.sampling.seeing.nogo",
 } as const
 
+// Name of a setup, or its optics and camera when it has none.
 const nome = (s: Setup) => s.name ?? [s.optics, s.camera].filter(Boolean).join(" · ") // glifo-ok: board separator
+// Image scale of a setup, in arcseconds per pixel.
 const scala = (s: Setup) => t("gear.n.arcsecPx", { n: decimali(s.scale_arcsec_px, 2) })
+// "Optimal with seeing between A and B" for a setup's sampling.
 const ottimo = (s: Setup) =>
   t("meteo.sampling.note", { da: decimali(s.seeing_from, 1), a: decimali(s.seeing_to, 1) })
 
@@ -33,6 +37,7 @@ function limite(s: Setup): string {
     : ""
 }
 
+// Pills of a setup's sampling verdict and, when known, the chosen night's seeing verdict.
 function Pillole({ s, tel }: { s: Setup; tel: boolean }) {
   const c = CAMPIONE[s.sampling]
   const fondo = tel ? "carta2" : "carta"

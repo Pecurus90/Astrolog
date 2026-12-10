@@ -17,7 +17,9 @@ STRUCTURE_LAYERS = 5  # [C StarDetector structureLayers, SubframeSelector defaul
 # Structure: median copy less its Gaussian blur, kernel 2^L + 1 px cut at 1% of its peak (sigma
 # 5.27 px at 5 layers); his map's saturated areas, layers 3 to 6 (misure.md). software-ok
 STRUCTURE_REACH = 2 ** (STRUCTURE_LAYERS - 1)  # [D kernel radius: 2^L + 1 px across]
+# Share of its peak where the structure blur kernel is cut.
 STRUCTURE_CUT = 0.01  # [M plan 26.48.1: sigma doubling per layer, 1.3 / 2.5 / 5 / 10 px]
+# Gaussian sigma of the structure blur, px.
 STRUCTURE_BLUR = STRUCTURE_REACH / np.sqrt(-2 * np.log(STRUCTURE_CUT))  # [D Gaussian at the cut]
 # Pixels over this many structure-noise sigmas, closed 3x3: his map, sparse fields. software-ok
 STRUCTURE_SIGMA = 2.11  # [M plan 26.48.2: 2.09-2.12 on 7 sparse mono; misure.md]
@@ -26,6 +28,7 @@ MIN_PIXELS = 3  # [M plan 26.48.1: his smallest star 3 px in 185 frames, more in
 # A star covers over (1 - maxDistortion) of a disc's pi / 4 of its square: his cut at b/a 0.3-0.4
 # (misure.md, 14 synthetic frames) agrees; 0.6 of the square would drop b/a under 0.76.
 MAX_DISTORTION = 0.6  # [C StarDetector maxDistortion, SubframeSelector default; software-ok]
+# Least share of its bounding square a star's pixels must cover.
 MIN_COVERAGE = (1 - MAX_DISTORTION) * np.pi / 4  # [D a disc fills pi / 4 of its square]
 # Star: best 2x2 sum on the raw residual over the noise of 4 pixels, its half-found amplitude on
 # synthetic stars of known profile, Gaussian sigma 1-4 and Moffat (misure.md); software-ok
@@ -37,11 +40,12 @@ CLIPPED_PIXELS = 1
 # One 5x5 local maximum per structure, else a multiple source (allowClusteredSources off); pixels
 # over BRIGHT_LEVEL of the ceiling take no part. [C PJSR StarDetector defaults; software-ok]
 PEAK_RADIUS = 2  # [C StarDetector localDetectionFilterRadius default; software-ok]
+# Share of the ceiling over which pixels take no part in the local-maximum test.
 BRIGHT_LEVEL = 0.75  # [C StarDetector localMaximaDetectionLimit default; software-ok]
 # (2x2 - 2 b) / n, b and n median and MAD of the box grown by RING_MARGIN less every structure
 # grown by RING_GROW (PJSR sensitivity), probed around his structures. software-ok
 RING_GROW = 1  # [M plan 26.48: tile and ring probes on his structures]
-RING_MARGIN = 6  # [M plan 26.48: as RING_GROW]
+RING_MARGIN = 6  # Sky ring box past the star's box, px. [M plan 26.48: as RING_GROW]
 MIN_RING = 16  # [T] fewer free sky pixels: the frame's noise, the sky at zero
 # Speed: candidates under it never reach the local test. [M plan 26.48: no star of his under it]
 PREFILTER_SNR = 8.0
@@ -50,6 +54,7 @@ FLUX_GROW = 3  # [M plan 26.48.1: flux within 5% of the truth; 2 px 10% short at
 # A grown pixel's nearest star lies within FLUX_GROW, and so does that of each neighbour the
 # transform passes it through: strips this much wider grow as the whole frame.
 GROW_MARGIN = 2 * FLUX_GROW + 2  # [D chessboard distance: two steps of FLUX_GROW, one row each]
+# 3x3 structuring element: pixels touching by a side or a corner belong together.
 _EIGHT = np.ones((3, 3), dtype=bool)  # [D 8-connected: diagonal pixels of a star join it]
 
 
@@ -268,6 +273,8 @@ def _rings(
 
 @inlined
 def _clear(labels: np.ndarray, r: int, c: int, grow: int) -> bool:
+    """Whether no labelled pixel lies in the square of half-side `grow` around (r, c), cut at
+    the image edges."""
     height, width = labels.shape
     for i in range(max(0, r - grow), min(height, r + grow + 1)):
         for j in range(max(0, c - grow), min(width, c + grow + 1)):

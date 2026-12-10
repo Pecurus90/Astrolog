@@ -16,6 +16,7 @@ MAX_BYTES = 256 * 1024
 PROFILE_STEP_DEG = 1
 _ROUND = 2  # [T] hundredths of a degree: below what any horizon measure holds
 
+# Byte order marks a horizon file may start with, and the codec each means.
 _BOMS = (
     (codecs.BOM_UTF8, "utf-8-sig"),
     (codecs.BOM_UTF16_LE, "utf-16"),

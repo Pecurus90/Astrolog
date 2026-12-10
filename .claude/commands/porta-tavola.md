@@ -61,18 +61,21 @@ Passi:
 3. **Piano corto** dai rilievi: backend (campi del punto 2.7), pagina, contratti da riscrivere,
    brief a Design. Un brief aperto che cambia cio' che si porta ferma la fetta finche' Design
    risponde; il resto va avanti.
-4. **Backend** come `/costruisci`: test visti rossi, logica, rotta, tipi TS generati.
-5. **Pagina**: la tavola in React coi componenti comuni e le classi del foglio, ogni testo da
+4. **Controllo dell'ordine** come al punto 4 di `/costruisci`, prima del codice: catalogo
+   (`docs/catalogo-codice.md`) letto per i componenti comuni e le funzioni che ci sono gia',
+   `python tools/ordine.py` verde e nessuna voce nuova nel suo elenco.
+5. **Backend** come `/costruisci`: test visti rossi, logica, rotta, tipi TS generati.
+6. **Pagina**: la tavola in React coi componenti comuni e le classi del foglio, ogni testo da
    `t()`, nessun calcolo, ogni stato della voce 2.2 (skill `componente-che-formatta`,
    `testi-per-pagina`).
-6. **Workflow `costruisci`** con `surface` e in `task` la lista del punto 2; esiti come in
+7. **Workflow `costruisci`** con `surface` e in `task` la lista del punto 2; esiti come in
    `/costruisci`.
-7. **Collaudo** pagina contro tavola, desktop (telefono solo dove gia' portato), ogni stato: agente `collaudatore`
+8. **Collaudo** pagina contro tavola, desktop (telefono solo dove gia' portato), ogni stato: agente `collaudatore`
    (dentro il workflow, coi suoi criteri e le catture di `tools/cattura.py`); le differenze le
    ripara chi ha scritto, una verifica.
-8. **Differenze** (Marco, 8/11): ogni esito *fuori*, *contratto da riscrivere*, *a Design* e ogni
+9. **Differenze** (Marco, 8/11): ogni esito *fuori*, *contratto da riscrivere*, *a Design* e ogni
    scelta diversa dalla tavola va in `handoff/differenze-dalle-tavole.md`, sezione della pagina:
    cosa dice la tavola, cosa fa l'app, perche'. Nello stesso commit.
-9. **Riassunto** come in `/costruisci`, con le differenze nuove; poi **Marco guarda a schermo**.
-10. **Traduzione** (`traduttore`) a pagina finita, guida utente, commit e push come in
+10. **Riassunto** come in `/costruisci`, con le differenze nuove; poi **Marco guarda a schermo**.
+11. **Traduzione** (`traduttore`) a pagina finita, guida utente, commit e push come in
    `/costruisci`. Fatto quando la CI su GitHub e' verde.

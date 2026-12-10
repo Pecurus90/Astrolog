@@ -242,6 +242,7 @@ function sceltiDi(r: Setup, parte: Parte): Schema["RigPart"][] {
   return r.parts.filter((p) => p.chosen && p.id !== null && PARTI[parte].generi.includes(p.kind))
 }
 
+// dialog to choose a setup part's pieces, or the way to add one when none exists
 function Seleziona({
   pagina,
   setup: r,

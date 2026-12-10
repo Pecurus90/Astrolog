@@ -46,6 +46,7 @@ class TypeGroup(StrEnum):
     GLOBULAR = "globular_clusters"
 
 
+# Catalog types with a Criteri kind of their own, not their family's.
 _OWN_GROUP = {
     "PLANETARY_NEBULA": TypeGroup.PLANETARY,
     "SUPERNOVA_REMNANT": TypeGroup.REMNANTS,
@@ -54,6 +55,7 @@ _OWN_GROUP = {
     "OPEN_CLUSTER": TypeGroup.OPEN,
     "STAR_CLUSTER": TypeGroup.OPEN,
 }
+# Criteri kind of every other galaxy or nebula type, by its family.
 _FAMILY_GROUP = {Family.GALAXY: TypeGroup.GALAXIES, Family.NEBULA: TypeGroup.NEBULAE}
 
 
@@ -74,6 +76,7 @@ class CatalogueGroup(StrEnum):
     OTHER = "other"
 
 
+# Catalogue code -> Criteri catalogue choice; any other code is "other".
 _CATALOGUE_GROUP = {
     "M": CatalogueGroup.MESSIER,
     "NGC": CatalogueGroup.NGC,
@@ -186,6 +189,7 @@ class Listing:
     rows: list[Row]
 
 
+# Every catalog entry with its catalogues, then the added objects under their prefixed key.
 _ENTRIES = """
 SELECT e.slug, e.name, e.common_name, e.type_code, e.constellation, e.ra_deg, e.dec_deg,
        e.size_major_arcmin, e.size_minor_arcmin, e.position_angle_deg, e.magnitude,
@@ -197,6 +201,7 @@ SELECT :added || key, name, NULL, type_code, NULL, ra_deg, dec_deg, NULL, NULL, 
        '[]'
 FROM added_objects
 """
+# Per catalog object in the Archive: frames, integration s, untimed frames, productions.
 _SHOTS = """
 SELECT r.catalog_slug, SUM(r.frames), SUM(COALESCE(r.integration_s, 0)),
        SUM(COALESCE(r.untimed, 0)),
@@ -204,16 +209,19 @@ SELECT r.catalog_slug, SUM(r.frames), SUM(COALESCE(r.integration_s, 0)),
         WHERE q.catalog_slug = r.catalog_slug)
 FROM archive_rows r WHERE r.catalog_slug IS NOT NULL GROUP BY r.catalog_slug
 """
+# Tonight's written point per object: highest altitude and time, transit, Moon distance.
 _TONIGHT = "SELECT key, highest_alt, highest_at, transit_at, moon_deg FROM catalog_tonight"
 
 
 def _groups(codes: Iterable[str]) -> frozenset[CatalogueGroup]:
+    """The Criteri catalogue choices an entry's catalogue codes fall in; none: "other"."""
     return frozenset(_CATALOGUE_GROUP.get(c, CatalogueGroup.OTHER) for c in codes) or frozenset(
         {CatalogueGroup.OTHER}
     )
 
 
 def entries(conn: sqlite3.Connection) -> dict[str, Entry]:
+    """Catalog entries and added objects the Planner can list, by key."""
     return {
         r[0]: Entry(*r[:12], catalogues=_groups(json.loads(r[12])))
         for r in conn.execute(_ENTRIES, {"added": ADDED_SLUG})
@@ -221,6 +229,7 @@ def entries(conn: sqlite3.Connection) -> dict[str, Entry]:
 
 
 def shots(conn: sqlite3.Connection) -> dict[str, Shot]:
+    """What the Archive holds of each catalog object, by slug: frames, seconds, productions."""
     return {r[0]: Shot(int(r[1]), float(r[2]), int(r[3]), int(r[4])) for r in conn.execute(_SHOTS)}
 
 
@@ -253,6 +262,7 @@ def rig_field(
 
 
 def _within(value: float | None, low: float | None, high: float | None) -> bool:
+    """Whether a value lies in the bounds, each optional; a missing value fails any bound."""
     if low is None and high is None:
         return True
     if value is None:
@@ -269,6 +279,7 @@ def _ra_within(ra: float, low: float | None, high: float | None) -> bool:
 
 
 def _catalogue_ok(e: Entry, c: Criteria, shot: bool) -> bool:
+    """Whether an entry passes the Criteri's kind, catalogue, archive, constellation and fields."""
     if c.types and type_group(e.type_code) not in c.types:
         return False
     if c.catalogues and not e.catalogues & c.catalogues:
@@ -283,6 +294,7 @@ def _catalogue_ok(e: Entry, c: Criteria, shot: bool) -> bool:
 
 
 def _limits_ok(e: Entry, c: Criteria) -> bool:
+    """Whether an entry's magnitude, surface brightness, size, Dec and RA are within the Criteri."""
     return (
         _within(e.magnitude, None, c.magnitude_max)
         and _within(e.surface, None, c.surface_max)
@@ -313,15 +325,19 @@ def _last(value: float | str | None, *, descending: bool = False) -> tuple[bool,
 
 
 def _number(name: str) -> tuple[str, int, str]:
+    """Sort key of a designation: catalogue code, then its number by value, then the text."""
     code, _, rest = name.partition(" ")
     digits = "".join(ch for ch in rest if ch.isdigit())
     return code, int(digits) if digits else 0, rest
 
 
 def _tie(r: Row) -> tuple[object, ...]:
+    """Tie-break of the lists: well-known objects first, then brighter, then by designation."""
     return (not r.entry.known, *_last(r.entry.magnitude), _number(r.entry.name))
 
 
+# Sort key of each list order, missing values last; ties by `_tie`, except catalogue
+# (designation only) and magnitude (then designation).
 _ORDERS: dict[Order, Callable[[Row], tuple[object, ...]]] = {
     Order.HOURS: lambda r: (*_last(r.visible_min, descending=True), *_tie(r)),
     Order.ALTITUDE: lambda r: (*_last(r.highest_alt, descending=True), *_tie(r)),
@@ -343,6 +359,7 @@ class TonightSky:
 
 
 def tonight_sky(conn: sqlite3.Connection, c: Criteria, night: dt.date) -> TonightSky:
+    """Tonight's written sky for the Criteri: state, altitudes, visible minutes and points."""
     site = home_site(conn)
     if site is None or not site.timezone:
         return TonightSky(SkyState.NO_SITE, None, [], None, {})
@@ -363,6 +380,7 @@ def tonight_sky(conn: sqlite3.Connection, c: Criteria, night: dt.date) -> Tonigh
 
 
 def _row(e: Entry, sky: TonightSky, shot: Shot | None, project: dict | None = None) -> Row:
+    """A list row: the entry with tonight's minutes and point, its shots and its project."""
     point = sky.points.get(e.key, (None, None, None, None))
     minutes = None if sky.minutes is None else sky.minutes.get(e.key)
     return Row(e, minutes, *point, shot=shot, project=project)
@@ -371,6 +389,7 @@ def _row(e: Entry, sky: TonightSky, shot: Shot | None, project: dict | None = No
 def _best(
     entries_: dict[str, Entry], sky: TonightSky, shot: dict[str, Shot], c: Criteria
 ) -> list[Row]:
+    """Migliori di stanotte: entries visible at least the Criteri's minutes and passing them."""
     if sky.minutes is None:
         return []
     out = []

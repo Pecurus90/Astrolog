@@ -31,6 +31,7 @@ export function datiDelCatalogo(magnitudine: number | null, dimensione: number |
   return parti.join(" \u00b7 ")
 }
 
+// a number with at most one decimal
 function decimale(n: number): string {
   return alPiu(n, 1)
 }
@@ -126,6 +127,7 @@ export type Criteri = {
   ord: NonNullable<ListQuery["order"]>
 }
 
+// Planner "other criteria" fields: magnitude, surface brightness, size, Dec and RA bounds
 export const CAMPI_ALTRI = [
   "magnitude_max",
   "surface_max",
@@ -138,6 +140,7 @@ export const CAMPI_ALTRI = [
 ] as const
 export type CampoAltro = (typeof CAMPI_ALTRI)[number]
 
+// Planner criteria at start: none set, broadband Moon, all of the archive, ordered by hours
 export const CRITERI_DI_PARTENZA: Criteri = {
   alt: null,
   dur: null,
@@ -217,6 +220,7 @@ export function riassunto(c: Criteri, alt: number, durataScritta: string): strin
 // [T] Planner v84 886: the catalogues' own names, never translated
 const CATALOGHI: Record<string, string> = { messier: "Messier", ngc: "NGC", ic: "IC", sh2: "Sh2" }
 
+// a catalogue's own name (Messier, NGC, IC, Sh2), or "other"
 export function nomeDelCatalogo(k: string): string {
   return CATALOGHI[k] ?? t("planner.criteria.catalogue.other")
 }

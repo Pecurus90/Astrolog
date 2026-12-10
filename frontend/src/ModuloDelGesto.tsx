@@ -19,6 +19,7 @@ export type Scritto = Pick<components["schemas"]["GearWritten"], "requeued">
 /** Who shows "{n} frame da rielaborare": the Gear page; elsewhere nobody. */
 export const Rielaborati = createContext<(frame: number) => void>(() => undefined)
 
+// text key for each reason the backend refuses a gear write
 const RIFIUTI: Record<string, Chiave> = {
   name_taken: "gear.write.nameTaken",
   worker_busy: "gear.write.busy",

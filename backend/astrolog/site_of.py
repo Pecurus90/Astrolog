@@ -23,8 +23,9 @@ SAME_PLACE_KM = 1.0
 
 # The user's answer "these coordinates are that site", as `spine.declarations` writes it.
 COORDINATES = "coordinates"
-COORDINATES_SITE = "site"
+COORDINATES_SITE = "site"  # field of that answer holding the site's name
 
+# Reads sites as `Site` wants them, the horizon's points as JSON.
 _SITE = (
     "SELECT id, name, latitude, longitude, timezone, sky_sqm, elevation_m,"
     " horizon_json ->> '$.points' AS horizon FROM sites"
@@ -77,6 +78,7 @@ class Site:
 
 
 def _site(row: sqlite3.Row | None) -> Site | None:
+    """A site from a `_SITE` row; None for no row."""
     return None if row is None else Site.of(row)
 
 
@@ -84,6 +86,7 @@ type Sites = tuple[Site | None, list[Site]]
 
 
 def home_site(conn: sqlite3.Connection) -> Site | None:
+    """The default site, home; None before one is declared."""
     return _site(conn.execute(_SITE + " WHERE is_default = 1").fetchone())
 
 
@@ -102,6 +105,7 @@ def home_tonight(conn: sqlite3.Connection) -> dt.date:
 
 
 def sites(conn: sqlite3.Connection) -> list[Site]:
+    """Every declared site."""
     return [Site.of(row) for row in conn.execute(_SITE)]
 
 
@@ -116,10 +120,12 @@ def site_by_name(conn: sqlite3.Connection, name: str) -> Site | None:
 
 
 def site_for_coordinates(conn: sqlite3.Connection, key: str | None) -> str | None:
+    """Name of the site the user said these coordinates belong to; None without an answer."""
     return _said_name(declared(conn, COORDINATES, key, COORDINATES_SITE))
 
 
 def _said_name(value: object) -> str | None:
+    """A declared site name, only when it is a non-empty string."""
     return value if isinstance(value, str) and value else None
 
 

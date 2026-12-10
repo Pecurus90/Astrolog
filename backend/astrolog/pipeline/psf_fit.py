@@ -12,9 +12,11 @@ from scipy.optimize import leastsq  # pyright: ignore[reportMissingTypeStubs]
 
 from . import cores
 
+# Moffat exponent of the fitted PSF
 BETA = 4.0  # [C ImageAnalysis par. 2.1.6: default PSF type Moffat beta 4; software-ok]
 # Region grows while its median falls by at least this.
 MEDIAN_DROP = 0.01  # [C ImageAnalysis par. 2.1.6; PJSR PSF, Adaptive sampling region; software-ok]
+# Brightest stars whose PSF fits make the shape measures.
 MAX_FITS = 8000  # [C ImageAnalysis Maximum PSF fits default, brightest first; software-ok]
 # PSF flux on more: its PSFCount reaches 23263 on the bench. ImageWeighting 3.1.1 says "24K".
 MAX_FLUX_FITS = 24576  # [C ImageCalibration maxStars default, read in PJSR; software-ok]
@@ -23,17 +25,22 @@ GROW_PX = 1.0  # [M plan 26.50: signal and count 1.000 in median, PJSR PSF.signa
 MAX_HALF_PX = 64  # [T] a region still falling past 129 px across sits on a nebula: stops there
 # Fit refused with its centre this close to its region's edge, or off its detected structure.
 EDGE_PX = 1.0  # [T] ImageWeighting par. 2.2.1 says "too close", no number; software-ok
+# Share of the peak drawing the flux ellipse: full width at tenth maximum.
 TENTH = 0.1  # [C ImageAnalysis eq. 24: flux on the FWTM ellipse; software-ok]
 # Flux measurement region, in FWTM: the transparency's flux (transparency.py).
 APERTURE_FWTM = 1.0  # [C PJSR PSF.fitStar growth default 1.0, in FWTM; software-ok]
+# Share clipped at each end in the fit residual's Winsorized mean.
 WINSOR = 0.1  # [C ImageAnalysis par. 2.1.6: residual a 10% Winsorized mean; software-ok]
 EVALUATIONS_PER_PARAMETER = 50  # [T] a star that does not converge stops there
+# Least-squares stop tolerance on cost, step and gradient.
 LM_TOLERANCE = 1e-8  # [C scipy least_squares default ftol, xtol, gtol]
+# Solver status codes that mean the fit converged.
 CONVERGED = (1, 2, 3, 4)  # [C MINPACK lmder info: 1-4 converged, 5 out of evaluations]
 POOL_STARS = 500  # [T] fewer fit in 0.3 s on one core: not worth the processes
 CHUNKS_PER_CORE = 4  # [T] uneven stars even out over several chunks a process
+# Moffat (r / alpha)^2 at half maximum: gives the FWHM.
 _HALF = 2 ** (1 / BETA) - 1  # [D Moffat 1969: half maximum where (1 + q)^-beta = 1/2]
-_TENTH = TENTH ** (-1 / BETA) - 1
+_TENTH = TENTH ** (-1 / BETA) - 1  # Moffat (r / alpha)^2 at a tenth of the peak: the FWTM ellipse.
 
 
 @dataclass(frozen=True)
@@ -113,6 +120,8 @@ def region(plane: np.ndarray, cx: int, cy: int, box: np.ndarray) -> tuple[slice,
 
 
 def _one(plane: np.ndarray, x: float, y: float, box: np.ndarray) -> tuple[float, ...] | None:
+    """One star's Moffat fit: FWHM, eccentricity, angle, residual, fluxes, aperture flux and
+    centre, in pixels and plane units; None when the fit fails or lands off the star."""
     cx, cy = round(x), round(y)
     rs, cs = region(plane, cx, cy, box)
     values = plane[rs, cs].astype(np.float64)
@@ -237,6 +246,7 @@ def _widths(p: np.ndarray) -> tuple[float, float]:
 
 @cores.inlined
 def _finite(value: float) -> float:
+    """The value itself; FloatingPointError when not finite, so the fit gives up on the star."""
     if not math.isfinite(value):
         raise FloatingPointError("PSF model out of range")
     return value
@@ -257,6 +267,7 @@ def _model(p: np.ndarray, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
 
 @cores.compiled
 def _residuals(p: np.ndarray, xs: np.ndarray, ys: np.ndarray, values: np.ndarray) -> np.ndarray:
+    """Moffat model minus the pixel values, the vector MINPACK minimizes."""
     return _model(p, xs, ys) - values
 
 

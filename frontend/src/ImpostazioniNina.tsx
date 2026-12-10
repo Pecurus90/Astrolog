@@ -18,7 +18,9 @@ type Camera = Camere["cameras"][number]
 type Banda = "broad" | "narrow"
 type Partenza = components["schemas"]["Start"]
 
+// Setting of N.I.N.A.'s dithering: every how many frames.
 const DITHER = "nina_dither_every"
+// Query key of the cameras' starting gain, offset and binning.
 const CAMERE = ["settings", "nina", "cameras"] as const
 
 /**
@@ -86,6 +88,7 @@ function CartaSequenze() {
   )
 }
 
+// Label key of a camera row's band: broadband or narrowband.
 const BANDE: Record<Banda, Chiave> = {
   broad: "settings.nina.band.broad",
   narrow: "settings.nina.band.narrow",
@@ -271,6 +274,7 @@ function TabellaCamere({ camere }: { camere: Camera[] }) {
   )
 }
 
+// Whole-number cell of the cameras table: gain or offset.
 function Campo(p: { valore: number | null; aria: string; onNumero: (n: number | null) => void }) {
   return <CampoIntero {...p} classe="al-imp__nina-blocco-3" />
 }

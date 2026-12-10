@@ -23,6 +23,7 @@ WHERE n.id = ?
 GROUP BY n.id
 """
 
+# A night's frame counts per rig, most integration first.
 _RIGS = f"""
 SELECT f.rig_id, {counts.AGGREGATE}, {counts.UNTIMED}
 FROM frames f WHERE f.night_id = ? AND f.copy_of IS NULL AND f.set_aside IS NULL
@@ -31,6 +32,7 @@ GROUP BY f.rig_id
 {counts.ORDER_BY_TIME}, f.rig_id
 """  # noqa: S608 - constant fragments of the spine
 
+# A night's objects with their catalog facts and frame counts, most integration first.
 _OBJECTS = f"""
 SELECT o.id, o.catalog_slug, {obj.NAME_COLUMNS}, e.common_name, e.type_code, e.constellation,
        e.distance_ly,
@@ -58,6 +60,7 @@ def detail(conn: sqlite3.Connection, night_id: int) -> dict[str, Any] | None:
 
 
 def _rigs(conn: sqlite3.Connection, night_id: int) -> list[dict[str, Any]]:
+    """The night's rigs with the frames and hours each took."""
     return rigs_with(conn, conn.execute(_RIGS, (night_id,)))
 
 
@@ -79,6 +82,7 @@ def rigs_with(conn: sqlite3.Connection, taken: Iterable[sqlite3.Row]) -> list[di
 
 
 def _facts(r: sqlite3.Row) -> dict[str, Any]:
+    """An object's facts for the night: key, common name, type, constellation, distance, extent."""
     return {
         "key": obj.stable_key(r),
         "common_name": r["common_name"],

@@ -76,6 +76,7 @@ export function Generale() {
   )
 }
 
+// Card of the user's name in General settings, saved when changed and not empty.
 function Nome({ formato, salvato }: { formato: Formato; salvato: string }) {
   const tel = formato === "telefono"
   const [scritto, setScritto] = useState<string | null>(null)
@@ -146,6 +147,7 @@ function Nome({ formato, salvato }: { formato: Formato; salvato: string }) {
   )
 }
 
+// Card of the app language in General settings, a choice saved at once.
 function Lingua({ formato, lingua }: { formato: Formato; lingua: string }) {
   const tel = formato === "telefono"
   const scrivi = useScriviImpostazioni()
@@ -191,6 +193,7 @@ function Lingua({ formato, lingua }: { formato: Formato; lingua: string }) {
   )
 }
 
+// Card of the theme in General settings: mode and accent colour, saved at once.
 function Tema({
   formato,
   modo,

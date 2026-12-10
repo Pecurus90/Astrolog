@@ -9,10 +9,13 @@ type Punto = PlannerFrame["outline"][number]
 
 // [T] Planner v84 531-532: the free box of the desktop sky, between the controls and the ruler
 const ALTO = 246
+// px kept free under the field on the desktop sky, for the ruler
 const BASSO = 186
+// px kept free each side of the field on the desktop sky
 const LATI = 60
 // [T] Planner v84 1091: grid steps in arcmin (6' to 10 deg), the first at least 70 px apart
 const PASSI = [6, 15, 30, 60, 120, 300, 600]
+// least px between two framing grid lines
 const PASSO_PX = 70
 // [T] Planner v84 1087: the handle 34 px past the field's edge
 const OLTRE = 34
@@ -36,6 +39,7 @@ const TELEFONO: Record<Foglio, readonly [number, number, number]> = {
   pieno: [0.12, 0.45, 0.6],
   mos: [0.305, 0.22, 1],
 }
+// px kept free each side of the field on the phone
 const LATI_TEL = 30
 
 /** Where the plane sits: the field's centre in the free box, the whole drawing inside it at
@@ -59,6 +63,7 @@ export function disponi(
   return { cx: larghezza / 2, cy, k }
 }
 
+// SVG polygon points of plane outline points, placed on the box by the layout
 function poligono(pp: readonly Punto[], d: Disposizione): string {
   return pp
     .map(([x, y]) => `${(d.cx + x * d.k).toFixed(1)},${(d.cy + y * d.k).toFixed(1)}`)

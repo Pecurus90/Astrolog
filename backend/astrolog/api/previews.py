@@ -16,9 +16,10 @@ from .models_archive import ArchivePreview
 from .objects import _PRODUCTION, _pieces
 
 router = APIRouter(prefix="/api/v1", tags=["archive"])
-PATH = PREVIEW_PATH
+PATH = PREVIEW_PATH  # route of a production's preview photo, under /api/v1
 _KEY = Query(..., max_length=200)  # [T] as the Archive's own `key`
-_BINARY = {"schema": {"type": "string", "format": "binary"}}
+_BINARY = {"schema": {"type": "string", "format": "binary"}}  # OpenAPI schema of a raw image
+# OpenAPI request body of the put: a JPEG, PNG or WebP image, required.
 _PUT_BODY = {
     "requestBody": {
         "required": True,
@@ -48,6 +49,7 @@ def slot_of(conn: sqlite3.Connection, key: str, production: str | None) -> previ
 
 
 def _name(conn: sqlite3.Connection, instrument_id: int | None) -> str | None:
+    """An instrument's name by id; None when the id is None."""
     if instrument_id is None:
         return None
     return conn.execute("SELECT name FROM instruments WHERE id = ?", (instrument_id,)).fetchone()[0]

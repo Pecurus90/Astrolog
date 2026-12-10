@@ -21,6 +21,7 @@ import { itStanotte } from "./it-stanotte"
 import { itTelaio } from "./it-telaio"
 import { itWizard } from "./it-wizard"
 
+// Italian source dictionary: every page's texts merged into one key-to-text map
 export const it = {
   ...itWizard,
   ...itStanotte,

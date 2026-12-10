@@ -30,7 +30,9 @@ class Key(StrEnum):
 
 # Asked of a frame of the row: one pass over the frames, by option and row (`_frame_counts`).
 _ON_FRAMES = {Key.YEAR, Key.SITE, Key.OPTICS, Key.CAMERA, Key.FILTER}
+# Field of `Criteria.scope` each period, site or gear key chooses.
 _IN_SCOPE = {Key.YEAR: "years", Key.SITE: "sites", Key.OPTICS: "optics", Key.CAMERA: "cameras"}
+# Field of `Criteria` each other key chooses.
 _IN_CRITERIA = {
     Key.TYPE: "types",
     Key.CONSTELLATION: "constellations",
@@ -76,6 +78,7 @@ _PANEL_FRAMES = (
     "FROM frames f CROSS JOIN objects o2 ON o2.id = f.object_id {join}"
     " WHERE f.mosaic_key IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL"
 )
+# (row column, panel column, panel join) of what a row says of itself, per key.
 _ROW_FACTS = {
     Key.CATALOG: (
         "r.catalog", "c2.catalog",
@@ -90,6 +93,7 @@ _ROW_FACTS = {
         "JOIN catalog_entries e2 ON e2.slug = o2.catalog_slug",
     ),
 }  # fmt: skip
+# The Archive rows counted live from the frames, as `r`.
 _ROWS = archive.ROWS
 
 
@@ -110,6 +114,7 @@ def choosing(criteria: Criteria, key: Key, values: tuple[str, ...]) -> Criteria:
 
 
 def chosen_of(criteria: Criteria, key: Key) -> tuple[str, ...]:
+    """The values `key` has chosen in `criteria`, as text."""
     if key in _IN_SCOPE:
         return tuple(str(v) for v in getattr(criteria.scope, _IN_SCOPE[key]))
     return tuple(str(v) for v in getattr(criteria, _IN_CRITERIA[key]))
@@ -241,6 +246,7 @@ def _row_counts(conn: sqlite3.Connection, key: Key, criteria: Criteria) -> dict[
     return dict(conn.execute(sql, [*fact_values, *where_values]).fetchall())
 
 
+# Fixed option order of the keys with a closed vocabulary; the rest go by name.
 _ORDERS: dict[Key, list[str]] = {
     Key.TYPE: list(Family), Key.FORM: list(Form), Key.PROJECT: list(ProjectState),
 }  # fmt: skip

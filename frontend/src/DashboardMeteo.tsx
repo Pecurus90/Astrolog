@@ -48,6 +48,7 @@ export type Mancanza = {
   riprova: boolean
 } | null
 
+// Why there is no forecast to show (no time zone, first fetch, service down), or null if there is.
 export function mancanzaDelMeteo(m: Meteo): Mancanza {
   if (m.missing === "no_timezone")
     return {
@@ -174,6 +175,7 @@ function giudizioDi(
   return { esito: g.esito, giudizio: g.esito === "mancante" ? t("ui.outcome.missing") : g.parola }
 }
 
+// Tonight's weather card of the Dashboard: the six measure cards, or why the forecast is missing.
 export function MeteoDellaNotte({ meteo, formato }: { meteo: Meteo; formato: Formato }) {
   const tel = formato === "telefono"
   const riprova = useAggiorna()
@@ -456,6 +458,7 @@ function Curva({ notte: n }: { notte: NotteMeteo }) {
 // the sky's step per hour, as the big chart's bands
 const LIVELLO = { day: 0, civil: 1, nautical: 2, astronomical: 3, dark: 4 } as const
 
+// Next three nights card of the Dashboard: forecast curves, or only their dark hours without one.
 export function ProssimeNotti({
   meteo,
   colonne,

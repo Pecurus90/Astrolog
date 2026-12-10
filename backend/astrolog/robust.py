@@ -22,13 +22,18 @@ SMALL_SAMPLE = (
 )  # fmt: skip
 # Over 12, 1/(1 + p(1/n)/n) [C robustbase 0.99-7 R/qnsn.R, Qn.finite.c]
 ODD_TERMS = (1.60188, -2.1284, -5.172)
+# Over 12, the polynomial p of the small-sample factor for even n.
 EVEN_TERMS = (3.67561, 1.9654, 6.987, -77.0)  # [C robustbase 0.99-7 R/qnsn.R, Qn.finite.c]
+# Half-width of the relative bounds around the median, in Qn.
 RELATIVE_QN = 2.5  # [D Leys et al. 2013, J. Exp. Soc. Psychol. 49:764; ADR 0039 with Qn]
+# Fewest values for a relative bound.
 MIN_VALUES = 10  # [P ADR 0032: at least 10 frames, under that the relative bound is silent]
 WINDOW_PER_VALUE = 8  # [T] pairs left per value when the bisection stops and picks among them
 # Biweight: values over 6 MAD from the centre weigh nothing, at most 20 steps.
 BIWEIGHT_C = 6.0  # [C PixInsight ImageAnalysis par. 2.2, Robust Statistics; software-ok]
+# Most steps of the biweight location.
 BIWEIGHT_ITERATIONS = 20  # [C PixInsight ImageAnalysis par. 2.2, Robust Statistics; software-ok]
+# Biweight stops when its estimate moves less than this, relative (MADs for the location).
 BIWEIGHT_TOLERANCE = 1e-10  # [C PixInsight ImageAnalysis par. 2.2, eq. 110; software-ok]
 # Biweight regression: residuals over this many sigmas (MAD) weigh nothing; 95% efficient.
 BIWEIGHT_FIT_C = 4.685  # [C Holland & Welsch 1977, Commun. Stat. A6:813, Tukey's biweight]
@@ -41,9 +46,11 @@ SN_HALVINGS = 60  # [T] bisection steps for each inner median, past double preci
 # Robust Chauvenet, two-sided: median and 68.3-percentile deviation, then mean and standard
 # deviation; a value goes when N P(>|z|) < 0.5. [C Maples et al. 2018, ApJS 238:2, par. 2-4]
 CHAUVENET_EXPECTED = 0.5  # [C Maples et al. 2018, eq. 1: Chauvenet's criterion]
+# Share of absolute deviations whose largest is the median stage's sigma.
 DEVIATION_PERCENTILE = 0.683  # [C Maples et al. 2018, par. 2.2: technique 1]
 # Correction factors (1 - a N^-b)^-1: Median-Technique 1, then Mean-Standard Deviation.
 MEDIAN_CORRECTION = (1.7198, 1.022)  # [C Maples et al. 2018, Table 3, N > 100]
+# Correction factors (a, b) of the mean-standard deviation stage.
 MEAN_CORRECTION = (0.7240, 0.773)  # [C Maples et al. 2018, Table 3, N > 100]
 # Under this many values nothing is rejected: the factors run away (N = 2: 6.5).
 CHAUVENET_MIN = 3  # [C Maples et al. 2018, par. 2: at least two distinct values stay]
@@ -76,6 +83,7 @@ def _pair_spans(x: np.ndarray, gap: float) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _count(x: np.ndarray, gap: float) -> int:
+    """Pairs of the sorted x whose difference is at most `gap`."""
     first, ends = _pair_spans(x, gap)
     return int((ends - first).sum())
 
@@ -254,11 +262,13 @@ def _median_stage(
 
 
 def _deviation_683(deviations: np.ndarray) -> float:
+    """The 68.3-percentile of the absolute deviations: Maples' robust sigma, technique 1."""
     ordered = np.sort(np.abs(deviations))
     return float(ordered[math.ceil(DEVIATION_PERCENTILE * len(ordered)) - 1])
 
 
 def _standard_deviation(deviations: np.ndarray) -> float:
+    """Sample standard deviation from deviations off the mean, n - 1 in the denominator."""
     return float(np.sqrt((deviations**2).sum() / (len(deviations) - 1)))
 
 

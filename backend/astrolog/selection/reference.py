@@ -11,7 +11,7 @@ from ..robust import MIN_VALUES, qn
 from .formula import Measure
 from .shots import Shot
 
-_COLUMNS = ("frame_id", "reference_id", "curve")
+_COLUMNS = ("frame_id", "reference_id", "curve")  # columns of `selection_references`
 
 
 def _chosen(candidates: dict[int, float], held: int | None) -> int:
@@ -26,6 +26,7 @@ def _chosen(candidates: dict[int, float], held: int | None) -> int:
 
 
 def _held(members: Sequence[Shot], previous: dict[int, int]) -> int | None:
+    """The reference most of the group's frames had before; None if none had one."""
     found = [previous[s.id] for s in members if s.id in previous]
     return max(set(found), key=found.count) if found else None
 
@@ -54,4 +55,5 @@ def rows_for(
 
 
 def write(conn: sqlite3.Connection, rows: list[tuple[object, ...]]) -> None:
+    """Replaces every frame's "same for all" reference and curve with the rows given."""
     replace_rows(conn, "selection_references", _COLUMNS, rows)

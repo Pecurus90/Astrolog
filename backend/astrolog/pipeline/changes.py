@@ -50,6 +50,7 @@ def _rel(path: str, root: str) -> str:
 
 
 def _under(rel: str, folders: list[str]) -> bool:
+    """Whether a root-relative path is one of the folders or inside one."""
     return any(rel == f or rel.startswith(f + "/") for f in folders)
 
 
@@ -83,13 +84,15 @@ def _held(mtime_ns: int) -> int:
     return max(SQLITE_MIN, min(mtime_ns, SQLITE_MAX))
 
 
+# Opens a scan receipt for a root, every count at zero and not finished.
 _OPEN = (
     "INSERT INTO pipeline_scans (root_id, gesture, scanned_at, reachable, volume_changed, new,"
     " changed, reread, unchanged, gone, skipped, unknown_keys, unknown_more, finished)"
     " VALUES (?, ?, ?, ?, 0, 0, 0, 0, 0, 0, '{}', '{}', 0, 0)"
 )
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
-_OWN_GESTURE = "UPDATE pipeline_scans SET gesture = id WHERE id = ?"
+
+_OWN_GESTURE = "UPDATE pipeline_scans SET gesture = id WHERE id = ?"  # A receipt opens its gesture.
 
 
 def open_receipt(
@@ -189,6 +192,7 @@ def finish_scan(conn: sqlite3.Connection, changes: Changes) -> None:
 
 
 def _write_counts(conn: sqlite3.Connection, changes: Changes) -> None:
+    """Writes the scan's file counts and left-out path lists on its receipt."""
     conn.execute(
         "UPDATE pipeline_scans SET new = ?, changed = ?, reread = ?, unchanged = ?, gone = ?,"
         " left_out = ?, left_out_more = ? WHERE id = ?",
@@ -240,6 +244,8 @@ def _judge(
     disk: dict[str, tuple[int, int]],
     changes: Changes,
 ) -> None:
+    """Sorts each file on disk into new, changed, to reread or unchanged against the present
+    rows, by size and mtime in ms; marks the known ones seen by this scan."""
     known = {
         row["rel_path"]: row
         for row in conn.execute(

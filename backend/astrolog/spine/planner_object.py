@@ -9,6 +9,7 @@ from ..vocab.filters import MoonBand
 from . import catalog_sky, planner_list, project_ahead, project_read
 from .planner_list import Criteria, Direction, Entry, Shot, SkyState, direction_of
 
+# Tonight's written point of one object: highest, transit, Moon distance, Moon too near per band.
 _POINT = """
 SELECT highest_alt, highest_at, highest_az, transit_at, transit_alt, transit_az, moon_deg,
        near_broad, near_oiii, near_narrow
@@ -63,6 +64,7 @@ class Card:
 
 
 def _column(conn: sqlite3.Connection, part: str, key: str) -> tuple[catalog_sky.Part, int] | None:
+    """A written sky part and the object's column in it; None if either is missing."""
     found = catalog_sky.read_part(conn, part)
     if found is None or key not in found.keys:
         return None
@@ -70,6 +72,7 @@ def _column(conn: sqlite3.Connection, part: str, key: str) -> tuple[catalog_sky.
 
 
 def _track(conn: sqlite3.Connection, key: str) -> list[TrackPoint]:
+    """Tonight's path of the object: altitude, azimuth and horizon below, degrees, per instant."""
     alt, az = _column(conn, "track", key), _column(conn, "track_az", key)
     if alt is None or az is None:
         return []
@@ -85,6 +88,7 @@ def _track(conn: sqlite3.Connection, key: str) -> list[TrackPoint]:
 
 
 def _window(conn: sqlite3.Connection, key: str, altitude: int | None) -> tuple[str, str] | None:
+    """First and last instant tonight the object is above this written altitude; None: never."""
     found = _column(conn, "window", key)
     if found is None or altitude is None:
         return None
@@ -97,6 +101,7 @@ def _window(conn: sqlite3.Connection, key: str, altitude: int | None) -> tuple[s
 
 
 def _months(conn: sqlite3.Connection, key: str) -> tuple[list[Month], int | None, int | None]:
+    """Visible seconds and good flag per month, then the season's window-until and back months."""
     year, good = _column(conn, "year", key), _column(conn, "good", key)
     if year is None or good is None:
         return [], None, None
@@ -110,6 +115,7 @@ def _months(conn: sqlite3.Connection, key: str) -> tuple[list[Month], int | None
 
 
 def _where(at: str | None, alt: float | None, az: float | None) -> Where | None:
+    """A sky position at a time with its compass sector; None if any part is missing."""
     if at is None or alt is None or az is None:
         return None
     return Where(at, alt, az, direction_of(az))

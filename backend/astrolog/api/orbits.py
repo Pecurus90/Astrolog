@@ -44,10 +44,11 @@ class OrbitsOut(BaseModel):
     source: str = Field(description="Who the orbits come from, for the credit.")
 
 
-_READ = "SELECT * FROM minor_bodies_fetch WHERE id = 1"
+_READ = "SELECT * FROM minor_bodies_fetch WHERE id = 1"  # the last orbits download's row
 
 
 def _out(conn: sqlite3.Connection) -> OrbitsOut:
+    """The orbits' state for the API: switch, last download, next one, bodies in the local copy."""
     row = conn.execute(_READ).fetchone()
     last = dict(row) if row else {}
     return OrbitsOut(
@@ -88,6 +89,7 @@ def wake(state: State, *, forced: bool = False) -> None:
 
 
 def scheduler(state: State, stop_event: threading.Event) -> None:
+    """Background loop of the orbits download: a round, then an hour or a wake, until stop."""
     while not stop_event.is_set():
         forced = state.orbits_forced.is_set()
         state.orbits_forced.clear()

@@ -34,6 +34,7 @@ class Found:
 # SIMBAD's object types in the catalog's codes [C SIMBAD otypedef table, TAP]: the whole
 # `G` branch is a galaxy; a candidate (`?`) or anything else is no code.
 _GALAXIES = ("G", "AGN", "BLL", "BiC", "Bla", "EmG", "GiC", "GiG", "GiP", "H2G", "LIN", "LSB")
+# SIMBAD object type -> the catalog's type code.
 _TYPES: dict[str, str] = {
     **dict.fromkeys((*_GALAXIES, "QSO", "SBG", "Sy1", "Sy2", "SyG", "bCG", "rG"), "GALAXY"),
     **dict.fromkeys(("PaG", "IG"), "GALAXY_PAIR"),
@@ -55,6 +56,7 @@ _TYPES: dict[str, str] = {
 
 
 def type_code_of(otype: str | None) -> str | None:
+    """The catalog's type code of a SIMBAD object type; None when unknown or absent."""
     return _TYPES.get(otype.strip()) if otype else None
 
 
@@ -84,6 +86,7 @@ def resolve(name: str | None, fetch: net.Fetch | None = None) -> Found | net.Fai
 
 
 def _found(el: ET.Element, asked: str) -> Found | None:
+    """One Sesame resolver's answer as a found object; None without a known resolver or position."""
     resolver = _resolver_of(el.get("name"))
     ra, dec = _number(el.findtext("jradeg")), _number(el.findtext("jdedeg"))
     if resolver is None or ra is None or dec is None:
@@ -100,6 +103,7 @@ def _resolver_of(label: str | None) -> Resolver | None:
 
 
 def _number(text: str | None) -> float | None:
+    """Text as a float; empty or not a number: None."""
     try:
         return float(text) if text else None
     except ValueError:

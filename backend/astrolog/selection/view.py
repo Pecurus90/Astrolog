@@ -15,14 +15,16 @@ from .aside import SetAside
 from .files import FOLDER
 from .rewrite import DISCARD_STATES
 
-HAND_STATES = frozenset({"discard_by_hand"})
+HAND_STATES = frozenset({"discard_by_hand"})  # frame states the user's hand sent to discard
 
+# Every evening with an applied selection frame, and how many frames it has.
 _NIGHTS = """
 SELECT n.night_date AS date, COUNT(DISTINCT s.frame_id) AS frames
 FROM selection_frames AS s JOIN frames AS f ON f.id = s.frame_id
 JOIN nights AS n ON n.id = f.night_id
 WHERE s.draft = 0 GROUP BY n.night_date ORDER BY n.night_date
 """
+# Applied selection frames of the given nights: state, group, seconds, bytes, folder, past folder.
 _ROWS = """
 SELECT s.frame_id, s.state, s.group_id, f.exposure_s, f.set_aside,
        (SELECT COALESCE(SUM(x.size), 0) FROM pipeline_files AS x
@@ -37,7 +39,7 @@ LEFT JOIN selection_moves AS mv ON mv.file_id = pf.id
 WHERE s.draft = 0 AND n.night_date IN ({marks})
 ORDER BY f.date_obs, f.id
 """
-_BANDS = "SELECT id, passband FROM filters"
+_BANDS = "SELECT id, passband FROM filters"  # each filter's passband, by id
 
 
 @dataclass(frozen=True)
@@ -83,6 +85,7 @@ def chosen(conn: sqlite3.Connection, asked: Sequence[str]) -> list[str]:
 
 
 def _rows(conn: sqlite3.Connection, dates: Sequence[str]) -> list[_Row]:
+    """The applied selection frames of the given nights, in shooting order."""
     if not dates:
         return []
     sql = _ROWS.format(marks=", ".join("?" * len(dates)))  # segnaposto-ok: dates
@@ -100,10 +103,11 @@ def tab_key(group: read.GroupRow) -> str:
     return json.dumps([r["filter_key"], r["exposure_ms"], r["gain"], r["offset"], r["binning"]])
 
 
-_RANK = {band: i for i, band in enumerate(DISPLAY_ORDER)}
+_RANK = {band: i for i, band in enumerate(DISPLAY_ORDER)}  # a passband's place in the tab order
 
 
 def _order(group: read.GroupRow, passband: str | None) -> tuple[Any, ...]:
+    """Sort key of a tab: passband order, then filter name, then longest exposure first."""
     band = Passband(passband) if passband in _RANK else Passband.UNKNOWN
     r = group.row
     return (_RANK[band], (r["filter_name"] or "").lower(), -(r["exposure_ms"] or 0))
@@ -121,6 +125,7 @@ class _Tab:
         return self.groups[0]
 
 
+# A tab's flag and the group column it shows when tabs of one filter differ in it.
 _VARIES = (("shows_exposure", "exposure_ms"), ("shows_gain", "gain"),
            ("shows_offset", "offset"), ("shows_binning", "binning"))  # fmt: skip
 
@@ -140,6 +145,7 @@ def _flags(tabs: Iterable[_Tab]) -> dict[str, dict[str, bool]]:
 
 
 def _tabs(groups: list[read.GroupRow], rows: list[_Row], bands: dict[int, str]) -> list[_Tab]:
+    """Groups with frames in the nights, gathered into filter tabs, in tab order."""
     by_group: dict[int, list[_Row]] = defaultdict(list)
     for r in rows:
         by_group[r.group_id].append(r)
@@ -161,6 +167,7 @@ def _count(rows: Sequence[_Row]) -> dict[str, Any]:
 
 
 def _tab_out(tab: _Tab, flags: dict[str, bool], band: str | None) -> dict[str, Any]:
+    """A tab for the page: filter, passband, exposure s, gain, offset, binning, frames, groups."""
     head = tab.first.summary()
     return {
         "key": tab_key(tab.first), "filter_name": head["filter_name"], "passband": band,
@@ -206,12 +213,15 @@ def _folders(rows: Iterable[_Row], aside: bool) -> list[dict[str, Any]]:
 
 
 def _target(r: _Row) -> str | None:
+    """Where Sposta takes a frame's folder: the same path under "scartate" on its root."""
     if r.root is None:
         return None
     return str(Path(r.root) / FOLDER / (r.rel_dir or ""))
 
 
 def view(conn: sqlite3.Connection, asked: Sequence[str]) -> dict[str, Any]:
+    """The selection page for the chosen nights: blocks per object and setup, what goes and what
+    remains, what is set aside, and the filter tabs."""
     dates = chosen(conn, asked)
     groups = read.groups(conn, dates)
     rows = _rows(conn, dates)

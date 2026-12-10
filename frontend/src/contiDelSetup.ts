@@ -41,16 +41,21 @@ export function mancanza(m: Manca): string {
   })
 }
 
+// a sampling in arcseconds per pixel, two decimals
 const PX = (n: number) => t("gear.n.arcsecPx", { n: decimali(n, 2) })
+// a field of view as width by height in degrees
 const GRADI = (w: number, h: number) =>
   t("gear.field.sides", { larghezza: alPiu(w, 2), altezza: alPiu(h, 2) })
+// a backfocus difference in mm with its sign
 const SCARTO = (mm: number) => `${mm > 0 ? "+" : "−"}${alPiu(Math.abs(mm), 1)} mm` // glifo-ok: minus sign
 
 type Riga = Omit<Conto, "chiave" | "l" | "manca">
+// one setup-figures row from value, subline and optional verdict pill
 const riga = (v: string, sub: string, esito: Esito | null = null, pillola = ""): Riga => ({
   v, sub, esito, pillola,
 }) // prettier-ignore
 
+// sampling row: arcsec per pixel, with sky scale and the seeing range it suits
 function campionamento(c: Conti["sampling"], r: Setup): Riga {
   const cielo =
     r.scale_arcsec_px === null
@@ -61,6 +66,7 @@ function campionamento(c: Conti["sampling"], r: Setup): Riga {
   return riga(PX(c.value ?? 0), t("gear.n.seeing", { cielo, da, a }))
 }
 
+// field-of-view row: sensor field in degrees, with the field measured on sky
 function campo(c: Conti["field"], r: Setup): Riga {
   const cielo =
     r.width_deg === null || r.height_deg === null
@@ -69,6 +75,7 @@ function campo(c: Conti["field"], r: Setup): Riga {
   return riga(GRADI(c.width ?? 0, c.height ?? 0), cielo)
 }
 
+// coverage row: sensor diagonal against image circle, pill says if it covers
 function copertura(c: Conti["coverage"]): Riga {
   const sub = t("gear.n.coverage.sub", { mm: alPiu(c.circle_mm ?? 0, 1) })
   const v = t("gear.n.mm", { n: alPiu(c.diagonal_mm ?? 0, 1) })
@@ -77,6 +84,7 @@ function copertura(c: Conti["coverage"]): Riga {
     : riga(v, sub, 2, t("gear.n.coverage.no"))
 }
 
+// guide-scale row: guider arcsec per pixel, OAG or guide scope, in or out of range
 function guida(c: Conti["guide_scale"]): Riga {
   const come =
     c.guide === "oag"
@@ -92,6 +100,7 @@ function guida(c: Conti["guide_scale"]): Riga {
     : riga(PX(c.value ?? 0), sub, 1, t("gear.n.guide.out"))
 }
 
+// backfocus row: train length against required, verdict exact, in tolerance, short or long
 function backfocus(c: Conti["backfocus"]): Riga {
   const mm = alPiu(c.required_mm ?? 0, 1)
   const richiesto = t(
@@ -115,6 +124,7 @@ function backfocus(c: Conti["backfocus"]): Riga {
   return riga(v, sub, esito, parola)
 }
 
+// mount-load row: percent of payload used, pill says if within capacity
 function carico(c: Conti["load"]): Riga {
   const sub = t("gear.n.load.sub", {
     kg: alPiu(c.weight_kg ?? 0, 1),

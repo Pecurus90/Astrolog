@@ -41,6 +41,7 @@ import {
   tintaDi,
 } from "./MisureDati"
 
+// Icon paths of the two chart views: bars and lines.
 const ICONE = {
   barre: "M5 20V10M10 20V4M15 20v-7M20 20v-11",
   linee: "M3 18l5-6 4 4 9-10",
@@ -53,6 +54,7 @@ interface Vista {
   luna: boolean
 }
 
+// Frame by frame section: view controls, filter choice, one measures chart per chosen filter.
 export function FramePerFrame({
   misure,
   scelta,
@@ -163,6 +165,7 @@ export function FramePerFrame({
   )
 }
 
+// Chart view controls: bars or lines, by time or by value, measured or at zenith, Moon on/off.
 function Comandi({
   vista,
   cambia,
@@ -304,6 +307,7 @@ function framesDi(
     .sort((a, b) => (a.values[chiave] ?? 0) - (b.values[chiave] ?? 0))
 }
 
+// Measures chart of one filter: legend and medians, bars or lines per frame, hover box, window.
 function UnGrafico({
   misure,
   scelta,
@@ -520,6 +524,7 @@ function nota(set: ReturnType<typeof insieme>, chiavi: string[]): string {
   return parti.join(" \u00B7 ")
 }
 
+// SVG drawing of a measures chart: axis, object separators, bars or lines, Moon, highlight.
 function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean; label: string }) {
   return (
     <svg
@@ -667,6 +672,7 @@ function Svg({ d, g, linee, label }: { d: Disegno; g: Geometria; linee: boolean;
   )
 }
 
+// Tooltip of the frame under the pointer: its number, object, time and measured values.
 function Riquadro({
   misure,
   d,
@@ -769,6 +775,7 @@ function Oggetti({ misure, d, g }: { misure: Misure; d: Disegno; g: Geometria })
   )
 }
 
+// Scroller of a chart with too many frames: overview strip, previous/next, jump to an object.
 function Finestra({
   frames,
   d,

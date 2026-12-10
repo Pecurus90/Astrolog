@@ -17,6 +17,7 @@ from .declarations import (  # the spine's door to the filter words (ADR 0030)
 from .project_panels import Framing, panel_of
 from .rigs import rigs_with_keys
 
+# Panel of a frame in a one-panel project, or whose panel cannot be told.
 NO_PANEL = 0
 # a project's framing, as `projects` stores it
 FRAMING_COLUMNS = ("ra_deg", "dec_deg", "rotation_deg", "cols", "rows", "overlap_pct")
@@ -61,6 +62,7 @@ class _Project:
 
 
 def _projects(conn: sqlite3.Connection) -> dict[tuple[str, str], _Project]:
+    """Every project by (catalog slug, rig key), with its framing and whether it is finished."""
     out = {}
     for r in conn.execute("SELECT * FROM projects"):
         framing = None
@@ -125,6 +127,7 @@ def _home(
 
 
 def _open_held(conn: sqlite3.Connection) -> set[int]:
+    """Ids of the frames unfinished projects hold."""
     return {r[0] for r in conn.execute(_OPEN_HELD)}
 
 

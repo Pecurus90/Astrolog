@@ -8,6 +8,8 @@ from ..db.inserted import inserted_id
 from ..ephemeris import mpc
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# What identify reads of a frame: header and file-name object, fingerprint, found key.
 _FRAME = (
     "SELECT f.id, f.object_raw, f.file_object, s.fingerprint, f.found_key FROM frames f"
     " JOIN pipeline_frames s ON s.id = f.id WHERE f.id = ?"
@@ -30,6 +32,7 @@ def wcs(conn: sqlite3.Connection, frame_id: int) -> dict[str, Any]:
     return dict(row) if row else {}
 
 
+# Solved, dated frames: time, exposure, header coordinates, measured field; ids appended.
 _MOMENTS = (
     "SELECT f.id, f.date_obs, f.exposure_s, f.site_lat, f.site_lon, s.ra_deg, s.dec_deg,"
     " s.scale_arcsec_px, s.rotation_deg, s.width_deg, s.height_deg"
@@ -46,7 +49,9 @@ def sky_moments(conn: sqlite3.Connection, frame_ids: list[int]) -> list[dict[str
         return [dict(r) for r in conn.execute(_MOMENTS + listed)]
 
 
+# Every local MPC orbit line, with its kind.
 _ORBITS = "SELECT kind, line FROM minor_bodies"
+# Whether a minor body is in the local MPC copy.
 _DESIGNATED = "SELECT 1 FROM minor_bodies WHERE designation = ?"
 
 
@@ -58,10 +63,12 @@ def minor_orbits(conn: sqlite3.Connection) -> list[mpc.Orbit]:
 
 
 def has_minor(conn: sqlite3.Connection, designation: str) -> bool:
+    """Whether the local MPC copy holds this designation."""
     return conn.execute(_DESIGNATED, (designation,)).fetchone() is not None
 
 
 def object_by_slug(conn: sqlite3.Connection, slug: str) -> dict[str, Any] | None:
+    """The object of a catalog slug; None if none."""
     row = conn.execute("SELECT * FROM objects WHERE catalog_slug = ?", (slug,)).fetchone()
     return dict(row) if row else None
 
@@ -71,6 +78,7 @@ _OWNER = "SELECT object_id FROM object_names WHERE name = ?"
 
 
 def object_by_name(conn: sqlite3.Connection, name: str | None) -> dict[str, Any] | None:
+    """The object owning one of its names; None if no object has it."""
     row = conn.execute(
         f"SELECT * FROM objects WHERE id = ({_OWNER})",  # noqa: S608 - a constant
         (name,),
@@ -92,6 +100,7 @@ def create_object(
     confidence: str | None,
     now: str,
 ) -> int:
+    """Id of a new object, with its catalog slug and how it was identified."""
     return inserted_id(
         conn.execute(
             "INSERT INTO objects(catalog_slug, identity_method, identity_confidence,"
@@ -109,6 +118,7 @@ def set_identity(
     confidence: str | None,
     now: str,
 ) -> None:
+    """Rewrites how an object was identified, how sure, and when."""
     conn.execute(
         "UPDATE objects SET identity_method = ?, identity_confidence = ?, identified_at = ?"
         " WHERE id = ?",
@@ -132,14 +142,17 @@ def add_name(
 
 
 def set_frame_object(conn: sqlite3.Connection, frame_id: int, object_id: int) -> None:
+    """Links a frame to its object."""
     conn.execute("UPDATE frames SET object_id = ? WHERE id = ?", (object_id, frame_id))
 
 
 def set_empty_cone(conn: sqlite3.Connection, frame_id: int, empty: int | None) -> None:
+    """Writes whether the frame's sky had no candidate: 1, 0, or None without a sky."""
     conn.execute("UPDATE frames SET empty_cone = ? WHERE id = ?", (empty, frame_id))
 
 
 def set_found_key(conn: sqlite3.Connection, frame_id: int, key: str | None) -> None:
+    """Writes what identify had found for a frame the user called "not an object"."""
     conn.execute("UPDATE frames SET found_key = ? WHERE id = ?", (key, frame_id))
 
 

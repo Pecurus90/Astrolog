@@ -35,7 +35,7 @@ class Outcome(StrEnum):
 # How a weather call went, as `weather_fetches.status` holds it.
 type Status = Outcome | net.Failure
 
-KIND = "forecast"
+KIND = "forecast"  # `weather_nights.kind` of a forecast night
 
 # The real call, named in this module so the route tests replace it here.
 _fetch = net.fetch
@@ -54,10 +54,11 @@ class NightRow:
     summary_json: str | None
 
 
-COLUMNS = tuple(f.name for f in fields(NightRow))
+COLUMNS = tuple(f.name for f in fields(NightRow))  # `weather_nights` columns, in order
 
 
 def source_of(model: str) -> str:
+    """The source name a forecast model's rows carry: `open-meteo/<model>`."""
     return f"open-meteo/{model}"
 
 

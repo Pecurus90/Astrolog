@@ -20,11 +20,13 @@ JOIN pipeline_sky AS s ON s.frame_id = f.id
 WHERE f.image_type = 'light' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
   AND s.fwhm_arcsec IS NOT NULL AND s.mid_utc IS NOT NULL
 """
+# Observed hourly weather of each site's nights, per source
 _HOURS = """
 SELECT site_id, hourly_json FROM weather_nights WHERE kind = 'observed'
 ORDER BY site_id, night_date, source
 """
-_CLEAR = "DELETE FROM pipeline_setup_gusts"
+_CLEAR = "DELETE FROM pipeline_setup_gusts"  # empties the per-setup gust limits
+# One setup's gust limits: calm FWHM (arcsec), uncertain and unusable gust (km/h), hours used
 _WRITE = (
     "INSERT INTO pipeline_setup_gusts (rig_id, calm_fwhm_arcsec, uncertain_kmh, unusable_kmh,"
     " hours) VALUES (?, ?, ?, ?, ?)"

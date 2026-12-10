@@ -73,6 +73,7 @@ const SCHELETRO_DESK: CartaScheletro[] = [
     blocchi: [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ r: "22px" })),
   },
 ]
+// Loading skeleton of the Weather page on phone: its cards stacked in one column.
 const SCHELETRO_TEL: CartaScheletro[] = [
   { h: "230px", blocchi: [{ h: "30px", w: "70%" }, t("ui.loading"), { flex: "1" }] },
   { h: "440px", blocchi: [{ h: "48px", w: "55%" }, { flex: "1" }] },
@@ -99,6 +100,7 @@ export type Sguardo = {
   apri: (code: string | null) => void
 }
 
+// Weather page: the chosen night's sky chart, its verdict, the measure cards, model and source.
 export function Meteo() {
   const formato = useFormato()
   const tel = formato === "telefono"

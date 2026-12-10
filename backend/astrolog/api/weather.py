@@ -37,14 +37,17 @@ from .models_weather import (
 
 router = APIRouter(prefix="/api/v1", tags=["weather"])
 
+# A site's forecast nights of one model from a night on: hours and summary, in date order.
 _NIGHTS = (
     "SELECT night_date, hours_json, summary_json FROM weather_view"
     " WHERE site_id = ? AND model = ? AND night_date >= ? ORDER BY night_date"
 )
+# When a site's nights of one kind were last fetched from the sources matching a pattern.
 _LAST_FETCHED = (
     "SELECT MAX(fetched_at) FROM weather_nights WHERE site_id = ? AND kind = ? AND source LIKE ?"
 )
 _SKY_SOURCES = ", ".join("?" * len(sky.ALL_SOURCES))  # segnaposto-ok: the sources, constants
+# Per sky source, its last fetch of a site's nights from a night on.
 _ARRIVED = (
     "SELECT source, MAX(fetched_at) AS fetched_at FROM weather_nights"  # noqa: S608
     f" WHERE site_id = ? AND kind = ? AND source IN ({_SKY_SOURCES}) AND night_date >= ?"
@@ -71,6 +74,8 @@ def _scales(conn: sqlite3.Connection) -> list[WeatherScaleOut]:
 
 
 def _night(row: sqlite3.Row, rank: int) -> WeatherNightOut:
+    """A forecast night for the API: hourly within the first full nights; past them a trend
+    without hours, usable hours, upper wind, events, setups, and measures but the Moon."""
     summary = json.loads(row["summary_json"])
     if rank >= FULL_NIGHTS:
         # the trend carries nothing read from the forecast's hours; the Moon is an ephemeris
@@ -91,6 +96,7 @@ def _night(row: sqlite3.Row, rank: int) -> WeatherNightOut:
 
 
 def _last_request(conn: sqlite3.Connection, site_id: int) -> WeatherRequestOut | None:
+    """The site's last forecast request: when it was tried and how it went; None if never."""
     last = fetches.last(conn, site_id, fetches.Source.FORECAST)
     return (
         None if last is None else WeatherRequestOut(at=last["attempted_at"], status=last["status"])
@@ -203,7 +209,7 @@ def next_good_of(conn: sqlite3.Connection, site_id: int, night: str) -> NextGood
     return None
 
 
-REMOVED: Final = "removed"
+REMOVED: Final = "removed"  # the Meteoblue key's status once the user removed it
 
 
 def _same_key_status(conn: sqlite3.Connection, key: str) -> KeyStatus | None:

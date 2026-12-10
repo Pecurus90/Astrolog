@@ -29,11 +29,15 @@ class Lookup:
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Columns of a Sesame lookup row.
 _COLUMNS = "key, name, found, oname, ra_deg, dec_deg, type_code, resolver, slug, asked_at"
+# Writes one Sesame lookup, replacing the earlier one for its key.
 _WRITE = (
     f"INSERT OR REPLACE INTO online_lookups({_COLUMNS})"  # noqa: S608 - constant columns
     " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 )
+# Every written Sesame lookup.
 _READ = f"SELECT {_COLUMNS} FROM online_lookups"  # noqa: S608 - constant columns
 # half the widest entry, in degrees: no entry holds a place farther from its centre
 _WIDEST = "SELECT COALESCE(MAX(size_major_arcmin), 0) / 120.0 FROM catalog_entries"
@@ -74,6 +78,7 @@ def ask(
 
 
 def read(conn: sqlite3.Connection) -> dict[str, Lookup]:
+    """Every written Sesame lookup, by its name key."""
     out = {}
     for key, name, found, oname, ra, dec, type_code, resolver, slug, at in conn.execute(_READ):
         out[key] = Lookup(
@@ -83,6 +88,7 @@ def read(conn: sqlite3.Connection) -> dict[str, Lookup]:
 
 
 def _resolver(value: str | None) -> sesame.Resolver | None:
+    """The Sesame resolver a lookup's stored text names, None if empty."""
     return sesame.Resolver(value) if value else None
 
 

@@ -6,7 +6,8 @@ from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from typing import Any
 
-TABLE = "id_list"
+TABLE = "id_list"  # temp table holding the ids of one query
+# SQL subquery of the listed ids, for `id IN ...`.
 IN_LIST = f"(SELECT id FROM {TABLE})"  # noqa: S608 - TABLE is a constant of this file
 
 # Guarded on who is using the table, not on its content: two lists open on one connection

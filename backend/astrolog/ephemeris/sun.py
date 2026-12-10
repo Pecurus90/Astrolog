@@ -35,6 +35,7 @@ class SkyBand:
 
 
 def altitudes(instants: Sequence[dt.datetime], latitude: float, longitude: float) -> list[float]:
+    """The Sun's altitude from the site at each instant, degrees."""
     return bodies.body_altitudes("sun", instants, latitude, longitude)
 
 
@@ -149,6 +150,7 @@ class SunEvents:
 
 _RANK = {kind: i for i, kind in enumerate(Sky)}  # brightest first
 _EVENING = ("sunset", "civil_dusk", "nautical_dusk", "astronomical_dusk")  # by floor crossed
+# Names of the morning Sun events, indexed by the band floor the Sun crosses while rising.
 _MORNING = ("sunrise", "civil_dawn", "nautical_dawn", "astronomical_dawn")
 
 
@@ -180,6 +182,7 @@ def sky_spans(bands: Sequence[SkyBand], darkest_from: Sky) -> list[tuple[dt.date
 
 
 def _band_of(altitude: float) -> Sky:
+    """Sky band of a Sun altitude in degrees: the first whose floor it is above, else dark."""
     for name, floor in FLOORS:
         if altitude > floor:
             return name

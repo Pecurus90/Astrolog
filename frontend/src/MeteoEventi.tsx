@@ -7,6 +7,7 @@ import type { Sguardo } from "./Meteo"
 import type { Notte } from "./MeteoDati"
 import { oraDellEvento, type Punto, type RigaDellEvento, rigaDellEvento } from "./MeteoEventiDati"
 
+// sign inside a verdict event's dot: check, warning, cross, question mark
 const SEGNO: Partial<Record<Punto, string>> = {
   go: "\u2713",
   marginal: "!",

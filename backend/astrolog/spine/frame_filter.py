@@ -22,7 +22,9 @@ STANDARD_ROWS: dict[str, tuple[str, Passband]] = {
     "ha_oiii": ("Dual-NB", Passband.DUO_HAOIII), "sii_oiii": ("SII/OIII", Passband.DUO_SIIOIII),
     "uvir": ("IR-Cut", Passband.OSC_UVIR), "osc": ("OSC", Passband.OSC),
 }  # fmt: skip
+# Standard form of the colour matrix as filter.
 OSC = "osc"
+# Standard forms of the broad bands, which become OSC on a colour camera.
 _BROAD = ("l", "r", "g", "b", "uvir")
 # Words the app itself knows as a broad band: the list's forms and the rows' names. On colour they
 # stay OSC even when a rename made them a rule (spina-normalize.md: colour camera).
@@ -30,6 +32,7 @@ BROAD_WORDS = frozenset(
     {k for k, v in declarations.FORMS.items() if v in _BROAD}
     | {declarations.answer_key("filter", STANDARD_ROWS[s][0]) for s in _BROAD}
 )
+# Standard form meaning "no filter".
 NONE = "none"
 
 # What the scan wrote of the name, and whether an answer said it: an answer stays yours on colour.
@@ -39,11 +42,13 @@ _SPELLING = (
     " FROM pipeline_filter_spellings AS p WHERE p.written = ?"
 )
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
-_BY_NAME = "SELECT id, passband FROM filters WHERE name = ?"
-_BY_STANDARD = "SELECT id FROM filters WHERE standard = ?"
+
+_BY_NAME = "SELECT id, passband FROM filters WHERE name = ?"  # A filter and its band, by name.
+_BY_STANDARD = "SELECT id FROM filters WHERE standard = ?"  # The filter holding a standard.
+# A filter already named so, with its band, standard and "no filter" mark.
 _TAKEN = "SELECT id, passband, standard, is_none FROM filters WHERE name = ?"
-_ADOPT = "UPDATE filters SET standard = ?, passband = ? WHERE id = ?"
-_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"
+_ADOPT = "UPDATE filters SET standard = ?, passband = ? WHERE id = ?"  # Gives a filter a standard.
+_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"  # Frames shot through a filter.
 
 
 class Spelled(NamedTuple):
@@ -53,6 +58,7 @@ class Spelled(NamedTuple):
 
 
 def spelled(conn: sqlite3.Connection, raw: str | None) -> Spelled:
+    """What the scan wrote of a filter name: standard form, name, whether an answer said it."""
     row = conn.execute(_SPELLING, (raw,)).fetchone()
     if row is None:  # None or empty is never written (`values.as_name`): no row
         return Spelled(None, None, False)
@@ -103,6 +109,7 @@ def by_name(
 def _said(
     conn: sqlite3.Connection, said: Spelled, now: str, counts: dict[str, int]
 ) -> tuple[int | None, bool]:
+    """Filter row of the spelling's standard or name, and whether its band is known."""
     if said.standard is not None and said.standard != NONE:
         return standard_row(conn, said.standard, now, counts)
     if said.name is None:

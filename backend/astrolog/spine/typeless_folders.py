@@ -32,6 +32,7 @@ WHERE f.image_type = '{FrameType.UNKNOWN}'
 GROUP BY root, sub, night
 """  # noqa: S608 - constants from frame_folder and frame_type, not a user value
 
+# Columns of the typeless folders' table, in row order.
 _COLUMNS = ("key", "root", "sub", "frames", "nights", "integration_s", "untimed", "position")
 
 # Answered folders inside a live registered root, the deepest root first.

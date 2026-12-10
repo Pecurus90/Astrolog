@@ -4,6 +4,7 @@
  * (`.as-telaio__icona`), non l'icona.
  */
 
+// Shapes of the app shell's icons (navigation, pages), by name.
 const PATHS = {
   casa: <path d="M3 9 10 3l7 6v8h-5v-5H8v5H3z" />,
   luna: <path d="M13.5 3.5A7 7 0 1 0 16.5 13a5.5 5.5 0 0 1-3-9.5z" />,
@@ -134,6 +135,7 @@ export function IconSprite() {
   )
 }
 
+// One shell icon by name, drawn from the page's sprite.
 export function Icon({ name, className = "" }: { name: IconName | "m-sito"; className?: string }) {
   return (
     <svg className={`as-telaio__icona ${className}`.trim()} viewBox="0 0 20 20" aria-hidden="true">

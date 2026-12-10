@@ -13,7 +13,7 @@ from ..units import sensor_side_mm
 
 log = logging.getLogger(__name__)
 
-FILE = Path(__file__).with_name("data") / "sensors.json"
+FILE = Path(__file__).with_name("data") / "sensors.json"  # the shipped sensor list
 
 
 class Use(StrEnum):
@@ -23,6 +23,7 @@ class Use(StrEnum):
     OTHER = "other"
 
 
+# Order of the sensor groups for each use asked.
 # [D tavola PlannerSolare2:450-453: the list opens on the use asked, Altri last]
 _ORDER = {
     Use.DEEP_SKY: (Use.DEEP_SKY, Use.PLANETARY, Use.SOLAR, Use.OTHER),
@@ -59,6 +60,7 @@ class Group:
 
 
 def _row(raw: dict) -> Sensor:
+    """One sensor from a file row; `other` among its uses is dropped, no use means other."""
     uses = tuple(Use(u) for u in raw["uses"] if u != Use.OTHER)
     return Sensor(
         id=raw["id"],
@@ -86,10 +88,12 @@ def read(file: Path = FILE) -> tuple[Sensor, ...]:
 
 @cache
 def all_sensors() -> tuple[Sensor, ...]:
+    """The shipped sensor list, largest first, read once."""
     return read()
 
 
 def _in(sensor: Sensor, use: Use) -> bool:
+    """Whether a sensor belongs to a use's group; `other` holds those with no use."""
     return not sensor.uses if use == Use.OTHER else use in sensor.uses
 
 

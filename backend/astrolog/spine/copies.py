@@ -9,10 +9,12 @@ from typing import Any
 from . import rewrite
 
 # module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
-_ID, _COPY_OF = "id", "copy_of"
+
+_ID, _COPY_OF = "id", "copy_of"  # Frame row keys: its id, the frame it copies.
 
 
 def _shot(row: sqlite3.Row) -> tuple[Any, Any, Any]:
+    """What makes two files the same shot: start time, camera as written, exposure."""
     return row["date_obs"], row["instrument_raw"], row["exposure_s"]
 
 

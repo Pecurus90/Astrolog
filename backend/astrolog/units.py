@@ -175,6 +175,7 @@ def believable_sqm(sqm: float | None) -> float | None:
 
 
 def bortle_of(sqm: float | None) -> int | None:
+    """Bortle class 1-9 of a sky brightness in mag/arcsec2, by ASTAP's floors; None without one."""
     if sqm is None:
         return None
     for bortle, floor in BORTLE_FLOORS:

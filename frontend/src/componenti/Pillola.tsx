@@ -19,6 +19,7 @@ export type Esito =
 
 type Tono = "buona" | "incerta" | "non-adatta" | "mancante" | "neutra" | "avviso" | "spenta"
 
+// Tone of a pill for each way an outcome is written: index, Italian word, or state.
 const TONI: Record<Esito, Tono> = {
   0: "buona",
   1: "incerta",
@@ -73,6 +74,7 @@ const VESTI: Record<Tono, { segno: string; parola?: Chiave; pillola: string; ton
 
 export type Dimensione = "media" | "piccola" | "minima" | "micro"
 
+// Extra class of a pill for each size; the medium one has none.
 const DIMENSIONI: Record<Dimensione, string> = {
   media: "",
   piccola: " al-pillola--piccola",

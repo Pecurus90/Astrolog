@@ -16,7 +16,9 @@ type Notte = components["schemas"]["TonightOut"]
 
 // [T] Planner v84 791: 300 x 90, from -10 to 90 degrees
 const W = 300
+// height of the object card's altitude curve box
 const H = 90
+// y on the card's altitude curve of an altitude in degrees, clamped to -10..90
 const Y = (h: number) => (90 - Math.max(-10, Math.min(90, h))) * 0.9
 
 /**

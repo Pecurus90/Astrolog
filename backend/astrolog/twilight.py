@@ -8,5 +8,5 @@ RISESET_DEG = -0.833
 # Geometric altitude of the Sun's centre at the end of each twilight.
 # [C USNO https://aa.usno.navy.mil/faq/RST_defs: 6, 12, 18 degrees below the horizon]
 CIVIL_DEG = -6.0
-NAUTICAL_DEG = -12.0  # [C USNO]
-ASTRO_DEG = -18.0  # [C USNO]
+NAUTICAL_DEG = -12.0  # Sun's altitude at the end of nautical twilight, degrees. [C USNO]
+ASTRO_DEG = -18.0  # Sun's altitude at the end of astronomical twilight, degrees. [C USNO]

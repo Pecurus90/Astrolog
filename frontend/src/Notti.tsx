@@ -37,6 +37,7 @@ import {
 
 // 20 alla volta (tavola v76, `Carica altre`); la striscia porta le ultime 7.
 const PER_VOLTA = 20
+// how many recent nights the strip shows
 const IN_STRISCIA = 7
 
 // Le carte dello scheletro con le misure di quelle vere (tavola v76, `SK`, 288-291).
@@ -71,6 +72,7 @@ const SCHELETRO_DESK: (CartaScheletro | PilaScheletro)[] = [
     ],
   },
 ]
+// loading skeleton cards of the Nights page on phone
 const SCHELETRO_TEL: CartaScheletro[] = [
   { h: "390px", gap: "12px", blocchi: [t("nights.loading"), { flex: "1" }] },
   { h: "420px", blocchi: [{ h: "100%" }] },
@@ -80,6 +82,7 @@ const SCHELETRO_TEL: CartaScheletro[] = [
 type Criterio = Elenco["criteria"][number]
 type Scelte = Partial<Record<Criterio["key"], string[]>>
 
+// word for each sky outcome in the Nights criteria
 const CIELO: Record<string, Chiave> = {
   go: "ui.outcome.good",
   marginal: "ui.outcome.uncertain",
@@ -87,6 +90,7 @@ const CIELO: Record<string, Chiave> = {
   unknown: "nights.sky.silent",
 }
 
+// the label of a criterion option: constellation, sky word, setup, filter or plain name
 function nomeDellaScelta(chiave: Criterio["key"], o: Criterio["options"][number]): string {
   if (chiave === "constellation") return costellazione(o.value)
   if (chiave === "sky") return CIELO[o.value] ? t(CIELO[o.value] as Chiave) : o.value
@@ -95,6 +99,7 @@ function nomeDellaScelta(chiave: Criterio["key"], o: Criterio["options"][number]
   return o.name ?? o.value
 }
 
+// fetches the nights list from the API with the given query
 async function chiedi(query: Record<string, unknown>): Promise<Elenco> {
   const { data, error } = await api.GET("/api/v1/nights", { params: { query } })
   if (error) throw new Error(t("nights.failed"))
@@ -422,6 +427,7 @@ export function Notti() {
 }
 
 
+// "All nights" button back to the full Nights page
 function TutteLeNotti() {
   const vai = useNavigate()
   return (
@@ -431,6 +437,7 @@ function TutteLeNotti() {
   )
 }
 
+// a night as a strip tile: day, month tag when it changes, sky outcome, Moon, hours, site
 function inStriscia(n: Notte, prima: Notte | undefined, scelta: boolean, on: () => void): NotteStriscia {
   const c = cielo(n)
   const nuovoMese = !prima || prima.night_date.slice(0, 7) !== n.night_date.slice(0, 7)
@@ -450,6 +457,7 @@ function inStriscia(n: Notte, prima: Notte | undefined, scelta: boolean, on: () 
   }
 }
 
+// month calendar of the Nights page: each day's night with its outcome, month to month
 function CalendarioDelMese({
   mese,
   scelta,
@@ -523,6 +531,7 @@ function righeDiStato(p: Elenco): RigaDiStato[] {
   return righe
 }
 
+// frames outside any night (to review, no site, no date) with where to answer them
 function vociFuori(p: Elenco): VoceFuori[] {
   const quanti = (dove: string) => p.waiting.find((w) => w.answer_at === dove)?.frames ?? 0
   const voci: VoceFuori[] = [
@@ -534,6 +543,7 @@ function vociFuori(p: Elenco): VoceFuori[] {
   return voci.filter((v) => v.n > 0)
 }
 
+// status rows of the Nights page, each with its action link
 function Righe({ righe, formato, vai }: { righe: RigaDiStato[]; formato: Formato; vai: (a: string) => void }) {
   return (
     <>
@@ -544,6 +554,7 @@ function Righe({ righe, formato, vai }: { righe: RigaDiStato[]; formato: Formato
   )
 }
 
+// title, text and action of the empty Nights page, by why it is empty
 const VUOTI: Record<NonNullable<Elenco["empty"]>, { titolo: Chiave; testo: Chiave; azione?: Chiave; dove?: string }> = {
   no_folders: { titolo: "nights.empty.noFolders", testo: "nights.empty.noFolders.why", azione: "nights.empty.noFolders.how", dove: "/impostazioni/cartelle" },
   no_frames: { titolo: "nights.empty.noFrames", testo: "nights.empty.noFrames.why", azione: "nights.empty.noFrames.how", dove: "/impostazioni/cartelle" },
@@ -552,6 +563,7 @@ const VUOTI: Record<NonNullable<Elenco["empty"]>, { titolo: Chiave; testo: Chiav
   waiting: { titolo: "nights.empty.waiting", testo: "nights.empty.waiting.why", azione: "nights.empty.waiting.how", dove: "/da-confermare" },
 }
 
+// page notice shown when there are no nights yet, with the step that fixes it
 function Vuoto({ pagina, formato, vai }: { pagina: Elenco; formato: Formato; vai: (a: string) => void }) {
   const v = VUOTI[pagina.empty ?? "no_frames"]
   const ferme = pagina.waiting.reduce((a, w) => a + w.frames, 0)

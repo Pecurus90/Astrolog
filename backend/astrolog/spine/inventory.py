@@ -10,9 +10,11 @@ from . import rigs as gear_rigs
 
 # the row is there once counted: a LEFT JOIN without it reads not yet
 COUNTED = "u.subject IS NOT NULL AS counted"
+# SELECT list of a piece's written usage: hours, field, bar, whether counted.
 _USAGE = f"""u.frames, u.integration_s, u.untimed, u.scale_arcsec_px, u.width_deg,
        u.height_deg, u.bar_pct, {COUNTED}"""
 
+# Every instrument with its usage, by kind then name.
 _INSTRUMENTS = f"""
 SELECT i.*, {_USAGE}
 FROM instruments i
@@ -40,6 +42,7 @@ WHERE x.is_none = 0
 ORDER BY {filters_used.order_by("x")}
 """  # noqa: S608 - constant fragment of this file
 
+# Every filter's bands with their width, nm.
 _BANDS = "SELECT filter_id, band, width_nm FROM filter_bands ORDER BY filter_id, band"
 
 # The name is the piece's now, not the one it had when counted: a rename reads at once.
@@ -53,6 +56,7 @@ ORDER BY p.rig_id, p.position
 """
 
 
+# The written numbers of every piece or every rig.
 _NUMBERS = "SELECT subject_id, numbers_json FROM gear_numbers WHERE subject = ?"
 
 # The rigs holding a piece: as a part (`rig_parts`), or as their optics or camera, with the rig's
@@ -70,6 +74,7 @@ ORDER BY 1, 2, 3
 """
 
 
+# Each rig's optics and camera ids: the pieces that make it.
 _MAKERS = "SELECT id, optics_id, camera_id FROM rigs ORDER BY id"
 
 # A camera's offsets as `night_measures.rebuild` wrote them (ADR 0048, 0049).
@@ -78,6 +83,7 @@ SELECT camera_id, camera, offset, frames FROM camera_offsets
 ORDER BY camera_id, camera, offset
 """
 
+# The bias the user declared per camera spelling and offset, ADU.
 _DECLARED_BIAS = "SELECT camera, offset, bias_adu FROM pipeline_camera_bias"
 
 
@@ -91,6 +97,7 @@ def camera_spellings(conn: sqlite3.Connection, camera_id: int) -> list[tuple[str
 
 
 def _biases(conn: sqlite3.Connection) -> dict[int, list[dict[str, Any]]]:
+    """Per camera, each offset its files write with frames and declared bias; no offset first."""
     declared = {(r[0], r[1]): r[2] for r in conn.execute(_DECLARED_BIAS)}
     by_camera: dict[int, dict[int | None, dict[str, Any]]] = {}
     for r in conn.execute(_OFFSETS):
@@ -121,6 +128,7 @@ def brands(conn: sqlite3.Connection) -> list[str]:
 
 
 def camera_biases(conn: sqlite3.Connection, camera_id: int) -> list[dict[str, Any]]:
+    """One camera's offsets, each with its frames and declared bias."""
     return _biases(conn).get(camera_id, [])
 
 
@@ -135,6 +143,7 @@ def _refused(row: dict[str, Any], held: list[dict[str, Any]], makes: list[int]) 
 
 
 def _in_rigs(conn: sqlite3.Connection, subject: str) -> dict[int, list[dict[str, Any]]]:
+    """Per piece or filter, the rigs holding it, with their frames and whether chosen."""
     held: dict[int, list[dict[str, Any]]] = {}
     for r in conn.execute(_IN_RIGS):
         if r["subject"] == subject:
@@ -149,6 +158,7 @@ def _numbers(conn: sqlite3.Connection, subject: str) -> dict[int, Any]:
 
 
 def instruments(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Every piece as the Gear page reads it: card, usage, numbers, rigs, refusal, biases."""
     # A camera's colour and pixel the user writes among the declarations, not in the column, which
     # belongs to the files: the column alone would show what the files say over the user.
     declared = gear.camera_specs(conn)
@@ -191,6 +201,7 @@ def no_hours(r: sqlite3.Row) -> str | None:
 
 
 def rigs(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Every rig as the Gear page reads it, most used first: name, usage, parts, numbers."""
     names = gear_rigs.rig_names(conn)
     numbers = _numbers(conn, "rig")
     parts: dict[int, list[dict[str, Any]]] = {}
@@ -237,6 +248,7 @@ def fields(conn: sqlite3.Connection) -> tuple[list[dict[str, Any]], float | None
 
 
 def filters(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """Every owned filter as the Gear page reads it: card, usage, bands, rigs, refusal."""
     bands: dict[int, list[dict[str, Any]]] = {}
     for r in conn.execute(_BANDS):
         bands.setdefault(r["filter_id"], []).append({"band": r["band"], "width_nm": r["width_nm"]})
@@ -250,6 +262,7 @@ def filters(conn: sqlite3.Connection) -> list[dict[str, Any]]:
 
 
 def _row(r: sqlite3.Row) -> dict[str, Any]:
+    """A row as a dict, `counted` as a boolean."""
     row = {k: r[k] for k in r.keys()}  # noqa: SIM118 - Row iterates values
     row["counted"] = bool(r["counted"])
     return row

@@ -103,15 +103,19 @@ def out_of_archive(conn: sqlite3.Connection) -> dict[str, OutOfArchive]:
 
 
 def linked_out(conn: sqlite3.Connection) -> dict[int, int]:
+    """Object id -> count of its linked original frames already answered "not an object"."""
     return dict(conn.execute(_LINKED_OUT).fetchall())
 
 
 # module level: mutmut upper-cases SQL and row keys in functions, and SQLite ignores case
+
+# Frames of an object card: found under its key unnamed, or already its own.
 _CARD_FRAMES = (
     "SELECT f.id, s.fingerprint, f.object_raw, f.empty_cone FROM frames f"
     " JOIN pipeline_frames s ON s.id = f.id"
     " WHERE (f.found_key = ? AND f.object_id IS NULL) OR f.object_id = ?"
 )
+# Writes the key a frame's object was found under.
 _SET_FOUND_KEY = "UPDATE frames SET found_key = ? WHERE id = ?"
 
 
@@ -202,6 +206,7 @@ def correct_object(
 
 
 def made_without_catalog(conn: sqlite3.Connection, found_key: str) -> bool:
+    """Whether this key's object correction was written with no catalog loaded."""
     return declared(conn, EntityType.OBJECT, found_key, WITHOUT_CATALOG) == 1
 
 
@@ -306,6 +311,7 @@ def shown_targets(conn: sqlite3.Connection, values: Iterable[str]) -> dict[str, 
 
 
 def correction_of(conn: sqlite3.Connection, found_key: str) -> tuple[TargetKind, str] | None:
+    """The (kind, target) a found key's object was corrected to, or None if never corrected."""
     value = declared(conn, EntityType.OBJECT, found_key, CORRECTION)
     return None if value is None else read_target(value)
 

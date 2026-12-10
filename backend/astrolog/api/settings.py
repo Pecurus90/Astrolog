@@ -67,6 +67,8 @@ def _missing(conn: sqlite3.Connection) -> list[Missing]:
 
 
 def _out(conn: sqlite3.Connection) -> SettingsOut:
+    """The settings for the API: values with secrets hinted, missing ones, factory values,
+    ranges, choices and the theme shown now."""
     saved = asdict(config.read(conn))
     values = {k: config.hint(v) if k in config.SECRETS else v for k, v in saved.items()}
     site = home_site(conn)
@@ -83,6 +85,7 @@ def _out(conn: sqlite3.Connection) -> SettingsOut:
 
 
 def _theme_now(conn: sqlite3.Connection, mode: str, site: Site | None) -> ThemeNowOut | None:
+    """In automatic mode, the theme shown now at the site and until when; else None."""
     if mode != "automatico":
         return None
     now = theme.shown(conn, site, datetime.fromisoformat(now_iso()))
@@ -179,6 +182,8 @@ def write_settings(
 def _solver(
     conn: sqlite3.Connection, where: tuple[str | None, str | None], request: Request
 ) -> SolverOut:
+    """The plate solver's state: path and source in use, declared path, an environment variable
+    that stops it, databases beside it, whether the admin set it."""
     return SolverOut(
         path=where[0],
         # The `SolverSource` Literal repeats `astap.Source` on purpose (`models_tonight`).

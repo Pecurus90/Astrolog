@@ -10,10 +10,10 @@ from .card import camera, exposure_s, start_utc  # same reading as card: one fac
 from .values import Value, as_count, frame_size
 
 FINGERPRINT_BYTES = 65536  # [P docs/domini/spina.md] image centre, away from borders
-BLOCK = 2880  # [C FITS 4.0 3.1: 2880-byte blocks]
-CARD = 80  # [C FITS 4.0 4.1.1: 80-character records]
-_BYTES = {8: 1, 16: 2, 32: 4, 64: 8, -32: 4, -64: 8}  # [C FITS 4.0 table 8: BITPIX]
-_MAX_AXES = 999  # [C FITS 4.0 4.4.1.1: NAXIS at most 999]
+BLOCK = 2880  # FITS block size, bytes [C FITS 4.0 3.1: 2880-byte blocks]
+CARD = 80  # header card length, bytes [C FITS 4.0 4.1.1: 80-character records]
+_BYTES = {8: 1, 16: 2, 32: 4, 64: 8, -32: 4, -64: 8}  # Bytes per pixel [C FITS 4.0 table 8: BITPIX]
+_MAX_AXES = 999  # most axes a header may declare [C FITS 4.0 4.4.1.1: NAXIS at most 999]
 _MAX_BYTES = 2**62  # [T] past any file system; seek offsets stay in a signed 64-bit integer
 
 
@@ -91,6 +91,7 @@ def _shot(cards: dict[str, Value]) -> str | None:
 
 
 def _shape(cards: dict[str, Value]) -> str:
+    """Fallback identity text: width x height, BITPIX and DATE-OBS when written."""
     width, height = frame_size(cards)
     # compressed: primary's BITPIX, not ZBITPIX, as old code: fallback fingerprint unchanged
     shape = f"{width}x{height}:{cards.get('BITPIX')}"

@@ -79,6 +79,7 @@ SETTLED = {
 # An unknown-type frame waits before `identify` until a solved sky or a folder `light` answer frees
 # it (a `calibration` answer keeps it waiting), or a dark would become hours.
 WAITING_FROM = StageName.IDENTIFY
+# Stages a waiting frame does not run.
 WAITING_STAGES = frozenset({StageName.IDENTIFY, StageName.GROUP, StageName.MEASURE})
 
 
@@ -92,18 +93,26 @@ FOLDER_SAYS = f"""(
 WAITING_SQL = "f.asks_type = 1"
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Frames pending at a stage.
 _READY = (
     "SELECT s.frame_id FROM frame_stages s JOIN frames f ON f.id = s.frame_id"
     " WHERE s.stage = ? AND s.status = 'pending'"
 )
+# `_READY` narrowed to one frame.
 _READY_ONE = " AND s.frame_id = ?"
+# `_READY` without frames waiting for a type answer.
 _READY_NOT_WAITING = f" AND NOT ({WAITING_SQL})"
+# `_READY` only for frames whose sky was tried or cannot be.
 _READY_SKY_TRIED = " AND " + SKY_TRIED.format(frame="s.frame_id")
+# `_READY` only for frames an upstream stage left in one of the given statuses.
 _READY_SETTLED = (
     " AND EXISTS (SELECT 1 FROM frame_stages d WHERE d.frame_id = s.frame_id"
     " AND d.stage = ? AND d.status IN ({marks}))"
 )
+# `_READY` oldest frame first.
 _READY_ORDER = " ORDER BY f.id"
+# `_READY` capped at a number of frames.
 _READY_LIMIT = " LIMIT ?"
 
 
@@ -139,6 +148,7 @@ def ready(
 
 
 def mark_pending(conn: sqlite3.Connection, frame_id: int, now: str | None = None) -> None:
+    """Queue a new frame as pending in every stage; rows it already has are kept."""
     now = now or now_iso()
     conn.executemany(
         "INSERT OR IGNORE INTO frame_stages(frame_id, stage, status, updated_at)"
@@ -155,6 +165,7 @@ def set_status(  # noqa: PLR0913
     reason: str | None = None,
     now: str | None = None,
 ) -> None:
+    """Write a frame's status and reason in one stage; ValueError on an unknown status."""
     if status not in StageStatus:
         raise ValueError(f"stato sconosciuto: {status}")
     conn.execute(
@@ -183,7 +194,9 @@ def invalidate(
     )
 
 
+# Frames pending in a stage.
 _PENDING = "SELECT COUNT(*) FROM frame_stages s WHERE s.stage = ? AND s.status = 'pending'"
+# Frames pending in a stage while they wait for a type answer.
 _WAITING = (
     "SELECT COUNT(*) FROM frames f CROSS JOIN frame_stages s ON s.frame_id = f.id"  # noqa: S608
     f" WHERE {WAITING_SQL} AND s.stage = ? AND s.status = 'pending'"
@@ -216,6 +229,7 @@ def _not_held(stage: StageName) -> str:
 
 
 def _pending_sql(stage: StageName) -> str:
+    """SQL counting a stage's pending frames, leaving out those a failed upstream stage holds."""
     return _PENDING + _not_held(stage)
 
 
@@ -233,6 +247,7 @@ def passed_by(conn: sqlite3.Connection, stage: StageName) -> list[int]:
 
 
 def count_pending(conn: sqlite3.Connection, stage: StageName) -> int:
+    """Frames still to work in one stage, those waiting for an answer not counted."""
     return pending_by_stage(conn, (stage,))[stage]
 
 

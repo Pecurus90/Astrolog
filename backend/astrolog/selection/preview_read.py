@@ -21,7 +21,7 @@ class PreviewReason(StrEnum):
     MISSING = "missing"  # the file is gone
 
 
-_REASONS = {
+_REASONS = {  # a preview outcome that will never be written, as the reason the page says
     "fz_unsupported": PreviewReason.FZ,
     "colours": PreviewReason.COLOURS,
     "not_supported": PreviewReason.UNREADABLE,
@@ -34,6 +34,7 @@ COLUMNS = (
     "pv.outcome AS preview_outcome, pv.version AS preview_version,"
     " pv.same_curve AS preview_same, sr.curve AS preview_wanted, pf.state AS file_state"
 )
+# Joins of a frame (`f`) to its preview row and its group's reference curve, for `COLUMNS`.
 JOINS = (
     " LEFT JOIN pipeline_previews AS pv ON pv.frame_id = f.id"
     " LEFT JOIN selection_references AS sr ON sr.frame_id = f.id"
@@ -58,4 +59,5 @@ def of(row: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _never(reason: PreviewReason) -> dict[str, Any]:
+    """A preview that will never come: state and "same for all" none, with the reason."""
     return {"state": PreviewState.NONE, "reason": reason, "same": PreviewState.NONE}

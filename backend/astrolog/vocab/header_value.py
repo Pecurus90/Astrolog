@@ -3,7 +3,7 @@ function normalises what an alias stores and what a frame reads, or they would n
 
 import re
 
-_WS_RE = re.compile(r"\s+")
+_WS_RE = re.compile(r"\s+")  # a run of whitespace, collapsed to one space
 
 
 def _strip_trailing_indexes(x: str) -> str:

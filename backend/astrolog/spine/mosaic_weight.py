@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 # Mosaic Mode Explained; Chaotic Nebula). No number given: 25% of the longest panel doubles noise.
 MIN_SHARE = 0.25  # [P docs/domini/mosaico.md]
 
+# Template: frames, seconds and untimed frames of each panel, by mosaic ids or panel ids.
 _WORK = """
 SELECT p.id, p.mosaic_id, p.counts_in_mosaic, COUNT(f.id) AS frames,
        COALESCE(SUM(f.exposure_s), 0) AS seconds, SUM(f.exposure_s IS NULL) AS untimed
@@ -17,10 +18,14 @@ FROM panels p JOIN frames f ON f.panel_id = p.id AND f.copy_of IS NULL
 WHERE {where} IN (SELECT value FROM json_each(?))
 GROUP BY p.id
 """
+# The work of every panel of the listed mosaics.
 _BY_MOSAIC = _WORK.format(where="p.mosaic_id")
+# The work of the listed panels.
 _BY_PANEL = _WORK.format(where="p.id")
 # module level: mutmut upper-cases SQL and row keys in functions, and SQLite ignores case
-_ID, _MOSAIC_ID, _COUNTS = "id", "mosaic_id", "counts_in_mosaic"
+
+_ID, _MOSAIC_ID, _COUNTS = "id", "mosaic_id", "counts_in_mosaic"  # Panel row keys.
+# Writes whether a panel counts in its mosaic.
 _SET_COUNTS = "UPDATE panels SET counts_in_mosaic = ? WHERE id = ?"
 
 
@@ -43,14 +48,17 @@ class Flips:
 
 
 def of_panels(conn: sqlite3.Connection, panel_ids: Iterable[int]) -> dict[int, Work]:
+    """The work of each given panel, by panel id; panels without frames left out."""
     return {r["id"]: _work(r) for r in _rows(conn, _BY_PANEL, panel_ids)}
 
 
 def of_mosaics(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> dict[int, dict[int, Work]]:
+    """The work of each panel of the given mosaics, by mosaic then panel."""
     return _by_mosaic(_rows(conn, _BY_MOSAIC, mosaic_ids))
 
 
 def _by_mosaic(rows: Iterable[sqlite3.Row]) -> dict[int, dict[int, Work]]:
+    """Work rows grouped by mosaic, then by panel."""
     by_mosaic: dict[int, dict[int, Work]] = {}
     for r in rows:
         by_mosaic.setdefault(r[_MOSAIC_ID], {})[r[_ID]] = _work(r)
@@ -65,6 +73,7 @@ def shares(works: Mapping[int, Work]) -> dict[int, float]:
 
 
 def counting(works: Mapping[int, Work]) -> set[int]:
+    """Panels weighing at least `MIN_SHARE` of the heaviest one."""
     weights = shares(works)
     if not weights:
         return set()
@@ -99,8 +108,10 @@ def weigh(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> Flips:
 
 
 def _rows(conn: sqlite3.Connection, sql: str, ids: Iterable[int]) -> list[sqlite3.Row]:
+    """Rows of a work query for the given ids."""
     return conn.execute(sql, (json.dumps(sorted(ids)),)).fetchall()
 
 
 def _work(row: sqlite3.Row) -> Work:
+    """A work row as `Work`."""
     return Work(row["frames"], row["seconds"], row["untimed"])

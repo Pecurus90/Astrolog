@@ -15,8 +15,10 @@ Number = dict[str, Any]
 # Best sampling is 1/3 to 1/2 of the seeing: read backwards, seeing from 2x to 3x the scale.
 # [C astronomy.tools/calculators/ccd_suitability: Nyquist, 0.67-2"/px with 2-4" seeing]
 SEEING_PER_SCALE = (2.0, 3.0)
+# Guide camera scale range judged good, arcsec/px.
 # [U Waddington, PHD2: "preferred range is roughly between 0.5 and 4 arc-sec/px", 2022]
 GUIDE_SCALE_RANGE = (0.5, 4.0)
+# Dawes resolution limit times aperture: arcsec x mm.
 # [C Dawes limit, astronomy.tools/calculators/telescope_capabilities: 116 / aperture mm]
 DAWES_ARCSEC_MM = 116.0
 # Only the percentage, a warning above the payload: no maker publishes a margin. [P ADR 0021]
@@ -49,6 +51,7 @@ class _MissingError(Exception):
 
 
 def _need(card: Card | None, kind: str, field: str | None = None) -> Any:
+    """A piece's card, or one of its fields; raises `_MissingError` naming what is missing."""
     if card is None:
         raise _MissingError(kind)
     if field is None:
@@ -60,12 +63,14 @@ def _need(card: Card | None, kind: str, field: str | None = None) -> Any:
 
 
 def _focal(rig: RigCard) -> float:
+    """The rig's focal in mm, or `_MissingError` without one."""
     if rig.focal_mm is None:
         raise _MissingError("rig", "focal_mm")
     return rig.focal_mm
 
 
 def _sensor_mm(camera: Card | None, kind: str = "camera") -> tuple[float, float]:
+    """A camera's sensor width and height in mm from pixel size and pixel counts."""
     pixel = _need(camera, kind, "pixel_size_um")
     return (
         sensor_side_mm(pixel, _need(camera, kind, "width_px")),
@@ -74,6 +79,7 @@ def _sensor_mm(camera: Card | None, kind: str = "camera") -> tuple[float, float]
 
 
 def _sampling(rig: RigCard) -> float:
+    """The imaging camera's scale on the rig's focal, arcsec/px."""
     pixel = _need(rig.camera, "camera", "pixel_size_um")
     scale = scale_arcsec_px(pixel, _focal(rig))
     assert scale is not None  # both checked positive by the cards
@@ -81,6 +87,7 @@ def _sampling(rig: RigCard) -> float:
 
 
 def _guide_scale(rig: RigCard) -> float:
+    """The guide camera's scale, arcsec/px: on the guide scope's focal, or the rig's for an OAG."""
     guide = _need(rig.guide, "guide")
     pixel = _need(rig.guide_camera, "guide_camera", "pixel_size_um")
     # the OAG has no focal of its own: it guides through the rig's [C openphdguiding Basic_use]
@@ -91,10 +98,12 @@ def _guide_scale(rig: RigCard) -> float:
 
 
 def _focal_ratio(rig: RigCard) -> Number:
+    """The rig's focal ratio: its focal over the optics' aperture."""
     return {"value": _focal(rig) / _need(rig.optics, "optics", "aperture_mm")}
 
 
 def _sampling_number(rig: RigCard) -> Number:
+    """The rig's scale in arcsec/px with the seeing range it samples best."""
     scale = _sampling(rig)
     low, high = SEEING_PER_SCALE
     return {"value": scale, "seeing_from": low * scale, "seeing_to": high * scale}
@@ -116,6 +125,7 @@ def field_deg(
 
 
 def _field(rig: RigCard) -> Number:
+    """The rig's field of view, width and height in degrees."""
     camera = rig.camera
     pixel = _need(camera, "camera", "pixel_size_um")
     width_px, height_px = _need(camera, "camera", "width_px"), _need(camera, "camera", "height_px")
@@ -124,6 +134,7 @@ def _field(rig: RigCard) -> Number:
 
 
 def _sensor_size(camera: Card | None, kind: str = "camera") -> Number:
+    """A camera's sensor width and height in mm, as a number."""
     width, height = _sensor_mm(camera, kind)
     return {"width": width, "height": height}
 
@@ -136,6 +147,7 @@ def _back_end(rig: RigCard) -> tuple[Card, str]:
 
 
 def _coverage(rig: RigCard) -> Number:
+    """Whether the image circle of reducer or optics covers the sensor diagonal, both in mm."""
     by, kind = _back_end(rig)
     circle = _need(by, kind, "image_circle_mm")
     diagonal = math.hypot(*_sensor_mm(rig.camera))
@@ -143,6 +155,7 @@ def _coverage(rig: RigCard) -> Number:
 
 
 def _guide_scale_number(rig: RigCard) -> Number:
+    """The guide scale in arcsec/px, whether it is in the good range, and the guide's kind."""
     scale = _guide_scale(rig)
     low, high = GUIDE_SCALE_RANGE
     guide = _need(rig.guide, "guide")
@@ -157,6 +170,7 @@ def _guide_scale_number(rig: RigCard) -> Number:
 
 
 def _guide_ratio(rig: RigCard) -> Number:
+    """Guide scale over imaging scale."""
     imaging = _sampling(rig)  # the board names the sampling first (`conti`, 353)
     return {"value": _guide_scale(rig) / imaging}
 
@@ -174,6 +188,7 @@ def _train(rig: RigCard) -> list[tuple[Card | None, str]]:
 
 
 def _backfocus(rig: RigCard) -> Number:
+    """The train's thickness against the required backfocus, in mm, with the verdict."""
     by, kind = _back_end(rig)
     required = _need(by, kind, "required_backfocus_mm")
     train = sum(_need(card, k, "thickness_mm") for card, k in _train(rig))
@@ -201,6 +216,7 @@ def _backfocus_verdict(difference: float, tolerance: float | None) -> str | None
 
 
 def _carried(rig: RigCard) -> list[tuple[Card | None, str]]:
+    """The rig's pieces the mount carries, with their kind; the mount itself not among them."""
     pieces = [
         (rig.optics, "optics"), (rig.camera, "camera"), (rig.reducer, "reducer"),
         (rig.wheel, "filter_wheel"), (rig.focuser, "focuser"), (rig.guide, "guide"),
@@ -211,6 +227,7 @@ def _carried(rig: RigCard) -> list[tuple[Card | None, str]]:
 
 
 def _load(rig: RigCard) -> Number:
+    """The carried weight as a percent of the mount's larger payload, in kg."""
     mount = _need(rig.mount, "mount")
     payloads = [p for p in (mount.get("payload_kg"), mount.get("payload_no_cw_kg")) if p]
     if not payloads:
@@ -226,6 +243,7 @@ def _load(rig: RigCard) -> Number:
     }
 
 
+# Each number's fields, all null when a datum is missing.
 _EMPTY = {
     "focal_ratio": ("value",),
     "sampling": ("value", "seeing_from", "seeing_to"),
@@ -249,6 +267,7 @@ _EMPTY = {
 
 
 def _one(name: str, compute: Any, *args: Any) -> Number:
+    """One number with `missing` None, or its fields null and the first missing datum named."""
     try:
         return {**compute(*args), "missing": None}
     except _MissingError as missing:
@@ -288,10 +307,12 @@ def pieces(rig: RigCard) -> dict[str, Any]:
 
 
 def _dawes(optics: Card) -> Number:
+    """The optics' Dawes limit in arcsec from its aperture."""
     return {"value": DAWES_ARCSEC_MM / _need(optics, "optics", "aperture_mm")}
 
 
 def _native_ratio(optics: Card) -> Number:
+    """The optics' own focal ratio: its focal over its aperture."""
     return {"value": _need(optics, "optics", "focal_mm") / _need(optics, "optics", "aperture_mm")}
 
 

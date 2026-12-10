@@ -35,11 +35,13 @@ PENDING = (
 
 # Named as MoonAndSun's fields and as their columns.
 LIGHT = ("moon_altitude_deg", "moon_separation_deg", "moon_illumination", "sun_altitude_deg")
+# Columns of a frame's sky row past its id: pointing, seeing, angles, Moon and Sun.
 _COLUMNS = (
     "solved", "mid_utc", "altitude_deg", "airmass", "hfd_arcsec", "fwhm_arcsec", "off_axis_arcsec",
     "hfd_zenith_arcsec", "fwhm_zenith_arcsec", "angle_pa_deg", "angle_axis", "gradient_pa_deg",
     "gradient_side", "azimuth_deg", "hour_angle_h", *LIGHT, "computed_at",
 )  # fmt: skip
+# Writes a frame's sky row, replacing the earlier one
 UPSERT = (
     f"INSERT INTO pipeline_sky (frame_id, {', '.join(_COLUMNS)})"  # noqa: S608 - our names
     f" VALUES (:frame_id, {', '.join(':' + c for c in _COLUMNS)})"
@@ -102,6 +104,7 @@ def _on_sky(row: sqlite3.Row, now: str) -> dict[str, object]:
 
 
 def _arcsec(px: float | None, scale: float | None) -> float | None:
+    """A length in pixels as arcsec, by the scale in arcsec per pixel; None if either missing."""
     return None if px is None or scale is None else px * scale
 
 
@@ -140,6 +143,7 @@ def on_sky(rows: Sequence[Mapping[str, Any]]) -> list[OnSky]:
 
 
 def apparent_altitude_of(sky: OnSky) -> float | None:
+    """The pointing's altitude with refraction added, in degrees; None without a pointing."""
     return None if sky.pointed is None else apparent_altitude(sky.pointed.altitude_deg)
 
 
@@ -158,6 +162,7 @@ def _with_altitudes(rows: list[sqlite3.Row], values: list[dict[str, object]]) ->
 
 
 def _centre(row: Mapping[str, Any]) -> tuple[float, float] | None:
+    """The frame's centre (RA, Dec) in degrees: the solution's, else the header's pointing."""
     if row["ra_deg"] is not None:
         return row["ra_deg"], row["dec_deg"]
     if row["pointing_ra_deg"] is not None:

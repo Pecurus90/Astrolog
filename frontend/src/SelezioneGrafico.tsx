@@ -35,6 +35,7 @@ const PILLOLA: CSSProperties = {
   fontWeight: 600,
   whiteSpace: "nowrap",
 }
+// style of the chart's "Use as threshold" pill
 const USA: CSSProperties = {
   ...PILLOLA,
   border: 0,
@@ -43,6 +44,7 @@ const USA: CSSProperties = {
   cursor: "pointer",
   boxShadow: "0 6px 18px rgba(0,0,0,.35)",
 }
+// style of the threshold pill when that value is already in use
 const IN_USO: CSSProperties = {
   ...PILLOLA,
   background: "var(--carta)",
@@ -50,10 +52,13 @@ const IN_USO: CSSProperties = {
   boxShadow: "inset 0 0 0 1.5px var(--accento), 0 6px 18px rgba(0,0,0,.35)",
 }
 
+// SVG path of a circle centred on x, y
 const circ = (x: number, y: number, r: number) =>
   `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`
+// v as a CSS percentage of d
 const pc = (v: number, d: number) => `${((v / d) * 100).toFixed(2)}%`
 
+// the small mark under a chart frame: dot if kept by hand, cross to discard, dash if set aside
 function segnetto(k: Stato, x: number, bot: number): { d: string; cls: string } | null {
   if (k === "keptByHand")
     return { d: circ(x, bot + 7, 2.2), cls: "al-sel__segnetto al-sel__segnetto--tenuto" }
@@ -70,6 +75,7 @@ function segnetto(k: Stato, x: number, bot: number): { d: string; cls: string } 
   return null
 }
 
+// CSS classes of a frame's bar in the chart: state, current frame, selected
 function classeBarra(k: Stato, acceso: boolean, scelto: boolean): string {
   let c = "al-sel__barra"
   if (acceso) c += " al-sel__barra--accesa"
@@ -79,6 +85,7 @@ function classeBarra(k: Stato, acceso: boolean, scelto: boolean): string {
   return c
 }
 
+// CSS classes of a frame's point in the line chart: state, current frame
 function classePunto(k: Stato, acceso: boolean): string {
   if (acceso) return "al-sel__punto al-sel__punto--acceso"
   if (daScartare(k)) return "al-sel__punto al-sel__punto--scartare"
@@ -94,6 +101,7 @@ interface Geometria {
   bot: number
 }
 
+// chart box size and plot margins, for phone or desktop and one or two measures
 function geometria(tel: boolean, due: boolean): Geometria {
   const W = tel ? 360 : 1000
   const x0 = tel ? 36 : 50
@@ -113,6 +121,7 @@ function campo(valori: number[], soglia: number | null): [number, number] {
   return [lo - pd, hi + pd]
 }
 
+// frame selection chart: one bar or point per frame, threshold line, marks and "Use" pill
 export function Grafico({
   frames,
   arcsec,

@@ -29,6 +29,7 @@ export function useBackup() {
   })
 }
 
+// Day and time the answers file was written, or "" when it never was.
 function quando(c: Conti): string {
   return c.written_at ? t("backup.when", { giorno: giorno(c.written_at), ora: orario(c.written_at) }) : ""
 }
@@ -101,6 +102,7 @@ export function RipristinoProposto({ stato }: { stato: Stato }) {
 /** A refusal of the file itself: said under the buttons, not a "Ripristino non riuscito". */
 class Rifiuto extends Error {}
 
+// A size in bytes as whole kilobytes, at least 1, formatted.
 function kb(byte: number): string {
   return numero(Math.max(1, Math.round(byte / 1024)))
 }

@@ -13,8 +13,10 @@ from ..vocab.bodies import added_slug
 from .archive import like_escaped
 from .online_names import key_of
 
+# Least characters of a query before common names are searched.
 # [D tavola v84 cupola.js:86-98: common names from three characters]
 NAME_FROM = 3
+# Least characters of a query or word before one-letter misspellings are matched.
 # [D old catalogs/lookup.py:363: one letter off from four characters]
 MISSPELT_FROM = 4
 
@@ -31,17 +33,24 @@ class Match(StrEnum):
     MISSPELT = "misspelt"
 
 
+# Each match kind's strength, 0 the strongest.
 _RANK = {m: i for i, m in enumerate(Match)}
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Catalogue designations with one of the listed keys.
 _BY_KEY = (
     "SELECT slug, catalog, designation FROM catalog_names WHERE key IN"
     " (SELECT value FROM json_each(?))"
 )
+# The added object with this key.
 _ADDED_BY_KEY = "SELECT key, name FROM added_objects WHERE key = ?"
+# Catalogue designations whose key starts with the query's, the exact one excluded.
 _BY_KEY_START = (
     "SELECT slug, catalog, designation FROM catalog_names WHERE key LIKE ? ESCAPE '\\' AND key <> ?"
 )
+# Catalogue entries that have a common name.
 _COMMON = "SELECT slug, name, common_name FROM catalog_entries WHERE common_name IS NOT NULL"
+# Every added object's key, name and Sesame name.
 _ADDED_NAMES = "SELECT key, name, oname FROM added_objects"
 
 
@@ -88,6 +97,7 @@ def _designations(conn: sqlite3.Connection, q: str) -> dict[str, tuple[Match, st
 
 
 def _by_text(text: str, q: str) -> Match | None:
+    """How a name's text holds the query: whole, at its start, at a word's start, inside, or not."""
     if text == q:
         return Match.NAME
     if text.startswith(q):
@@ -98,6 +108,7 @@ def _by_text(text: str, q: str) -> Match | None:
 
 
 def _misspelt(text: str, q: str) -> bool:
+    """Whether the query is one edit from the name or from one of its long enough words."""
     words = [w for w in text.replace("-", " ").split() if len(w) >= MISSPELT_FROM]
     return within_one_edit(text, q) or any(within_one_edit(w, q) for w in words)
 
@@ -112,6 +123,8 @@ def _names(conn: sqlite3.Connection) -> list[tuple[str, str, str]]:
 
 
 def _texts(conn: sqlite3.Connection, q: str, *, misspelt: bool) -> dict[str, tuple[Match, str]]:
+    """Objects whose common or added name holds the query, best match each; misspelt only if
+    nothing else matched and allowed."""
     folded = loose(q)
     if len(folded) < NAME_FROM:
         return {}
@@ -126,10 +139,12 @@ def _texts(conn: sqlite3.Connection, q: str, *, misspelt: bool) -> dict[str, tup
     return {key: (Match.MISSPELT, shown) for key, shown, text in names if _misspelt(text, folded)}
 
 
+# The catalogue entries among a JSON list of slugs.
 _ENTRIES = (
     "SELECT slug, name, common_name, type_code, constellation, ra_deg, dec_deg, magnitude"
     " FROM catalog_entries WHERE slug IN (SELECT value FROM json_each(?))"
 )
+# The added objects among a JSON list of prefixed keys, in the same columns.
 _ADDED = (
     "SELECT :added || key, NULL, NULL, type_code, NULL, ra_deg, dec_deg, NULL FROM added_objects"
     " WHERE :added || key IN (SELECT value FROM json_each(:keys))"
@@ -137,6 +152,7 @@ _ADDED = (
 
 
 def _hits(conn: sqlite3.Connection, found: dict[str, tuple[Match, str]]) -> list[NameHit]:
+    """The found objects as result rows, with catalogue data and whether the Archive holds them."""
     keys = json.dumps(sorted(found))
     rows = conn.execute(_ENTRIES, (keys,)).fetchall()
     rows += conn.execute(_ADDED, {"added": added_slug(""), "keys": keys}).fetchall()
@@ -167,6 +183,7 @@ def _hits(conn: sqlite3.Connection, found: dict[str, tuple[Match, str]]) -> list
 
 
 def _number(name: str) -> tuple[str, int, str]:
+    """Sort key of a designation: catalogue code, then its number by value, then the text."""
     code, _, rest = name.partition(" ")
     digits = "".join(c for c in rest if c.isdigit())
     return code, int(digits) if digits else 0, rest

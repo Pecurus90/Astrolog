@@ -66,6 +66,7 @@ export function Riconoscitore() {
   )
 }
 
+// ASTAP plate solver card in Settings: where it is found, its path field, search and adopt.
 function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
   const tel = formato === "telefono"
   // the field starts from what the user declared, not from what the app found
@@ -231,6 +232,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
   )
 }
 
+// Labelled line of the ASTAP card: the label on the left, its content beside it.
 function Voce({ etichetta, children }: { etichetta: string; children: ReactNode }) {
   return (
     <div className="al-imp__griglia-6">

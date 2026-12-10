@@ -41,15 +41,20 @@ def object_measures(
 
 
 # module level: mutmut upper-cases SQL and row keys in functions, and SQLite ignores case
-_ID, _NAME, _NIGHT, _FILTER = "id", "name", "night_id", "filter_id"
-_UNFILTERED, _FRAMES, _PENDING = "unfiltered", "frames", "pending"
+
+_ID, _NAME, _NIGHT, _FILTER = "id", "name", "night_id", "filter_id"  # Measure group row keys.
+_UNFILTERED, _FRAMES, _PENDING = "unfiltered", "frames", "pending"  # Measure group row keys.
+# An Archive row's measure groups, `{on_g}` from `_where`.
 _GROUPS = "SELECT * FROM object_measure_groups g WHERE {on_g}"
+# An Archive row's written measure sets.
 _MEASURES = "SELECT * FROM object_measures g WHERE {on_g}"
+# The row's per-night groups over all filters, with the night date, in date order.
 _NIGHTS = (
     "SELECT g.night_id, g.frames, g.pending, n.night_date FROM object_measure_groups g"
     " JOIN nights n ON n.id = g.night_id WHERE {on_g}"
     " AND g.filter_id IS NULL AND g.unfiltered = 0 ORDER BY n.night_date, g.night_id"
 )
+# The row's per-filter groups over all nights, with filter name and passband, unfiltered last.
 _FILTERS = (
     "SELECT g.frames, g.unfiltered, x.id, x.name, x.passband FROM object_measure_groups g"  # noqa: S608 - ours
     " LEFT JOIN filters x ON x.id = g.filter_id WHERE {on_g}"
@@ -64,10 +69,12 @@ def _is_whole(g: sqlite3.Row) -> bool:
 
 
 def _night_key(g: sqlite3.Row) -> str | None:
+    """A measure group's night id as text, None for a group over every night."""
     return None if g[_NIGHT] is None else str(g[_NIGHT])
 
 
 def _owner(row: dict[str, Any]) -> tuple[int | None, str | None]:
+    """(object id, mosaic key) owning a row's measures: the mosaic if it is one, else the object."""
     return (None, row["mosaic_key"]) if row["mosaic_key"] else (row["id"], None)
 
 
@@ -83,6 +90,7 @@ def _where(row: dict[str, Any], scope: counts.Scope) -> tuple[str, list[Any]]:
 
 
 def _productions(conn: sqlite3.Connection, row: dict[str, Any]) -> int:
+    """How many productions (optics and camera) have a measure set for the whole row."""
     return conn.execute(
         "SELECT COUNT(*) FROM object_measure_groups WHERE object_id IS ? AND mosaic_key IS ?"
         " AND panel_id IS NULL AND every_production = 0 AND night_id IS NULL AND filter_id IS NULL"
@@ -97,6 +105,7 @@ def _series(
     scope: counts.Scope,
     names: dict[int, str],
 ) -> list[dict[str, Any]]:
+    """The row's frames one by one with their measures, with its night and its site's time zone."""
     narrowed, values = frames_of(row, scope)
     found = conn.execute(
         f"{SERIES}, s.timezone FROM frames f{JOINS}"

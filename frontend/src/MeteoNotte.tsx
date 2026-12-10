@@ -9,11 +9,13 @@ import { type Codice, type Meteo, type Notte, buioDellaNotte, protagonista } fro
 
 export type Obiettivo = "deep" | "sole"
 
+// background and ink of the main card's verdict pill, by outcome
 const PILLOLA = {
   0: ["var(--buono-fondo)", "var(--buono-testo)"],
   1: ["var(--incerto-fondo)", "var(--incerto-testo)"],
   2: ["var(--non-adatto-fondo)", "var(--non-adatto-testo)"],
 } as const
+// sign before the verdict pill text, by outcome
 const SEGNO = { 0: "\u2713", 1: "!", 2: "\u2715" } as const
 // the cloud layers' swatch: the protagonist's ink at the chart's opacity
 const strato = (pct: number) => `color-mix(in srgb, var(--prot-testo) ${pct}%, transparent)`
@@ -331,4 +333,5 @@ function Scala({
   )
 }
 
+// translated name of a weather measure
 export const nomeDellaMisura = (c: Codice): string => t(`weather.measure.${c}` as Chiave)

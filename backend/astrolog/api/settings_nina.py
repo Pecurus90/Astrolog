@@ -12,17 +12,20 @@ from .deps import get_db
 
 router = APIRouter(prefix="/api/v1", tags=["settings"])
 
+# Gear's cameras by name: id, name, whether colour.
 _CAMERAS = (
     "SELECT id, name, camera_type = 'color' FROM instruments WHERE kind = 'camera'"
     " ORDER BY name, id"
 )
+# Every written start: camera name, band, gain, offset, binning.
 _STARTS = 'SELECT camera, band, gain, "offset", binning FROM nina_camera_start'
+# Writes one camera's band start whole, replacing what was there.
 _WRITE = (
     'INSERT INTO nina_camera_start (camera, band, gain, "offset", binning) VALUES (?, ?, ?, ?, ?)'
     " ON CONFLICT (camera, band) DO UPDATE SET gain = excluded.gain,"
     ' "offset" = excluded."offset", binning = excluded.binning'
 )
-_FIELDS = ("gain", "offset", "binning")
+_FIELDS = ("gain", "offset", "binning")  # the numbers a camera's band start holds
 
 
 class Start(BaseModel):
@@ -57,6 +60,7 @@ def starts(conn: sqlite3.Connection) -> dict[tuple[str, str], dict]:
 
 
 def _list(conn: sqlite3.Connection) -> CameraStarts:
+    """Every Gear camera with its broadband and narrowband start, null where nothing is written."""
     found = starts(conn)
     empty = dict.fromkeys(_FIELDS)
     return CameraStarts(

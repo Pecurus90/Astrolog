@@ -55,6 +55,7 @@ export function dataScritta(scritta: string): string | null {
 /** Una data `YYYY-MM-DD` come si scrive nel campo. */
 const nelCampo = (data: string) => data.split("-").reverse().join("/")
 
+// review question for a folder of undated frames: the shooting night, typed or picked
 function RigaSenzaData({
   indice,
   cartella,

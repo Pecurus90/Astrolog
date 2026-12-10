@@ -88,6 +88,7 @@ function sensore(set: Insieme | undefined, W: number, H: number, grande: boolean
   }
 }
 
+// field curvature as the signed median off-axis value in pixels, with arcseconds when known
 function valoreCurvatura(set: Insieme | undefined): string {
   const px = statistica(set, "off_axis_px")?.median
   const arc = statistica(set, "off_axis_arcsec")?.median
@@ -95,6 +96,7 @@ function valoreCurvatura(set: Insieme | undefined): string {
   return arc == null ? base : `${base} \u00B7 ${scritto("off_axis_arcsec", arc)}`
 }
 
+// sensor outline with HFD circles at centre and corners, labelled when drawn large
 function Disegno({ s, W, H, grande }: { s: Sensore; W: number; H: number; grande: boolean }) {
   const cerchi = s.punti.map((c, i) => (
     <circle
@@ -168,6 +170,7 @@ function Disegno({ s, W, H, grande }: { s: Sensore; W: number; H: number; grande
   )
 }
 
+// pill with the tilt verdict, or nothing
 function Giudizio({ g }: { g: string | null }) {
   if (!g) return null
   return (
@@ -180,6 +183,7 @@ function Giudizio({ g }: { g: string | null }) {
   )
 }
 
+// "Tilt and field curvature" section: sensor drawing for the chosen set, small ones per filter
 export function TiltCurvatura({ misure, scelta }: { misure: Misure; scelta: Scelta }) {
   const set = insieme(misure, scelta.gruppo, scelta.filtro)
   const grande = sensore(set, 300, 200, true)

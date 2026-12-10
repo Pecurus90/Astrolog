@@ -23,6 +23,7 @@ WHERE f.image_type = 'light' AND julianday(f.date_obs) IS NULL
 ORDER BY f.id
 """  # noqa: S608 - constants of frame_folder
 
+# The folder key of one frame.
 _KEY_OF = f"SELECT ({folder.KEY_OF_FRAME}) FROM frames f WHERE f.id = ?"  # noqa: S608
 
 # The nights a rig already has: "a night with the same setup" is one of these.
@@ -74,14 +75,17 @@ def nights_by_rig(conn: sqlite3.Connection, rig_ids: set[int]) -> dict[int, set[
 
 
 def nights_of(by_rig: dict[int, set[str]], rig_ids: set[int]) -> list[str]:
+    """Every night of these rigs, once each, most recent first."""
     return sorted(set().union(*(by_rig.get(i, set()) for i in rig_ids)), reverse=True)
 
 
 def answer(conn: sqlite3.Connection, key: str) -> str | None:
+    """The night date the user gave this undated folder, None if not answered."""
     return _night_said(decl.declared(conn, decl.EntityType.FOLDER, key, FOLDER_NIGHT))
 
 
 def _night_said(value: object) -> str | None:
+    """A stored night answer if it is text; anything else counts as no answer."""
     return value if isinstance(value, str) else None
 
 

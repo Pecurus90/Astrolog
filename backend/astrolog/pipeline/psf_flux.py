@@ -8,9 +8,13 @@ import sep  # pyright: ignore[reportMissingImports] -- compiled module, no stubs
 
 from .cores import STARS_A_CORE, compiled, in_parts, median_in_place
 
+# Share of the peak that bounds a star's flux ellipse
 TENTH = 0.1  # [C PixInsight ImageWeighting par. 2.2: the PSF over a tenth of its peak; software-ok]
+# Flux ellipse size in Gaussian sigmas: where the profile falls to TENTH of its peak
 TENTH_RADIUS = math.sqrt(2 * math.log(1 / TENTH))  # [D Gaussian: exp(-r^2 / 2) = TENTH]
+# Least ellipse semi-axis, in pixels
 MIN_AXIS_PX = 0.5  # [D a pixel's own half-width] a lone bright pixel: sep needs axes over 0
+# Subpixel sampling per side when summing the flux ellipse
 SUBPIX = 5  # [C sep docs: sum_ellipse default subpixel sampling]
 # Local sky ring, from just past the structure: a median, not sep's mean (neighbours stay out)
 LOCAL_SKY_PX = 24  # [C SExtractor BACKPHOTO_THICK default 24]

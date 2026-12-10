@@ -84,6 +84,7 @@ export function DettaglioSetup({
   )
 }
 
+// Head card of a setup's detail: name, rename, integration, focal length, ratio, mount, its pieces.
 function Carta({
   pagina,
   setup: r,
@@ -221,6 +222,7 @@ function Carta({
   )
 }
 
+// Form that renames a setup; an empty name is refused.
 function Rinomina({
   setup,
   nome,

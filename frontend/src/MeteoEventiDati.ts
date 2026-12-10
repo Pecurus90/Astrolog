@@ -27,9 +27,11 @@ export type RigaDellEvento = {
 // the board writes gusts whole (MS dec: 0), as the Wind card says its gusts; condensation keeps its tenth
 const intero = (v: number | null): number | null => (v === null ? null : Math.round(v))
 
+// translated name of the planet a rise, set or culmination event is about
 const pianeta = (e: Evento): string =>
   e.body ? t(`dashboard.chart.planet.${e.body}` as Chiave) : ""
 
+// the sentence naming a night event, with its bound or value filled in
 function nome(e: Evento): string {
   const v = e.value ?? 0
   switch (e.kind) {
@@ -55,6 +57,7 @@ function nome(e: Evento): string {
   }
 }
 
+// the line under a night event's name: until when, how much, or empty
 function sotto(e: Evento): string {
   const v = e.value ?? 0
   switch (e.kind) {
@@ -89,6 +92,7 @@ function sotto(e: Evento): string {
   }
 }
 
+// which dot a night event gets: verdict level, unknown sky, Sun, Moon or plain ring
 function punto(e: Evento): Punto {
   if (e.kind === "sky_unknown") return "ignoto"
   if (e.group === "verdict") return e.level ?? "ignoto"
@@ -96,6 +100,7 @@ function punto(e: Evento): Punto {
   return e.group === "moon" ? "luna" : "anello"
 }
 
+// one row of the night's event list: time, name, subline, dot and spoken label
 export function rigaDellEvento(e: Evento): RigaDellEvento {
   const ora = oraDelSito(e.at)
   const n = nome(e)

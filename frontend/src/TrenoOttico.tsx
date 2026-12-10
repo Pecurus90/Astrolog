@@ -18,6 +18,7 @@ type Pagina = components["schemas"]["GearList"]
 type Setup = components["schemas"]["RigOnPage"]
 type Strumento = components["schemas"]["InstrumentOnPage"]
 
+// SVG vector effect keeping strokes the same width at any drawing scale
 const VE = "non-scaling-stroke"
 
 /** Gli strumenti che i conti leggono (`pieces`), con le voci della scheda che il disegno usa.
@@ -225,6 +226,7 @@ export function TrenoOttico({
   )
 }
 
+// numbered legend of the optical train's pieces, two columns, each going to its piece
 function Legenda({
   voci,
   acceso,

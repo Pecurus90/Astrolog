@@ -25,6 +25,7 @@ from .walk import long_path
 
 # The whole pass would fail the same way: stop at the first.
 STOPS = (astap.Reason.ASTAP_MISSING, astap.Reason.NO_STAR_DATABASE)
+# The outcome a shot's solve writes, per reason the solver failed.
 OUTCOMES = {
     astap.Reason.NO_STARS: "no_stars",
     astap.Reason.NO_SOLUTION: "no_solution",
@@ -33,13 +34,13 @@ OUTCOMES = {
     astap.Reason.UNREADABLE: "unreadable",
     astap.Reason.FZ_UNSUPPORTED: "fz_unsupported",
 }
-SETTLED = ("solved", "no_solution", "no_stars")
+SETTLED = ("solved", "no_solution", "no_stars")  # final outcomes: the shot is not tried again
 # tried at next pass once more, then wait for another ASTAP or catalogue [P ADR 0036, D5]
 WAITING = ("timeout", "crashed", "unreadable")
-PASSES = 2  # [P ADR 0036, D5]
+PASSES = 2  # Tries a timed-out or crashed file gets before it waits. [P ADR 0036, D5]
 # solved scale against the card's, either way round [C ASTAP manual, "preferably 5% accuracy"]
 SCALE_TOLERANCE = 0.05
-CD_COLUMNS = ("cd1_1", "cd1_2", "cd2_1", "cd2_2")
+CD_COLUMNS = ("cd1_1", "cd1_2", "cd2_1", "cd2_2")  # WCS CD matrix of a solution, deg per px.
 
 PENDING = (  # plain file before its fpack copy: ASTAP before astap.FZ_SINCE reads no .fz
     "SELECT f.id AS file_id, f.frame_id, f.rel_path, c.frame_type, c.width, c.height,"
@@ -82,6 +83,7 @@ SISTER_SCALE = (
     " AND c.bin_y IS :bin_y AND c.optics IS :optics ORDER BY s.frame_id LIMIT 1"
 )
 
+# Writes a shot's solve attempt and its WCS, counting attempts; a settled row stays
 UPSERT = (
     "INSERT INTO pipeline_solutions (frame_id, outcome, step, file_id, astap_version, catalogue,"
     " installed, duration_s, launch_s, machine, hint_from, field_from, ra_deg, dec_deg,"
@@ -230,6 +232,8 @@ def _solve_root(
     solver: astap.Solver,
     pace: tuple[int | None, threading.Event | None],
 ) -> SolveResult:
+    """`solve_root` under the root's lock: the pass's ASTAP, catalogue, time limits and shots to
+    solve, then launched side by side; stops early without ASTAP or a usable work folder."""
     root_id, now, work = asked_for
     result = SolveResult()
     if not solver.exe:
@@ -351,6 +355,8 @@ def _installed(solver: astap.Solver) -> tuple[str, ...]:
 def _try(
     path: Path, shot: tuple[sqlite3.Row, _Hint], solver: astap.Solver, where: tuple[Path, _Pass]
 ) -> _Tried:
+    """One shot's solve up the ladder from its hint, with time taken; a .fz the ASTAP cannot
+    read is not launched."""
     work, this = where
     card, hint = shot
     # unread version: try

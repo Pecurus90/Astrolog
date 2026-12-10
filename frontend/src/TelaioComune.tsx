@@ -15,6 +15,7 @@ export type Comandi = {
   apri: (quale: Aperto | null) => void
 }
 
+// SVG path of the search magnifier icon
 export const LENTE = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"
 
 /** Un'icona a tratto della testa o di un menu (`menu`), come nella tavola. */

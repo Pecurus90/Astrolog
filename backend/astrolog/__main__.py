@@ -15,6 +15,7 @@ from .weather.forecast import REFRESH_EVERY_S
 
 
 def main() -> None:
+    """Starts the app: logging, one instance per data folder, access token, then the web server."""
     multiprocessing.freeze_support()  # PyInstaller sidecar (ADR 0004): a spawned worker stops here
     setup_logging(log_dir())
     try:

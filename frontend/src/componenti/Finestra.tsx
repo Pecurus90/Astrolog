@@ -20,6 +20,7 @@ const PANNELLI: Record<Larghezza, string> = {
   schermo: "al-finestra__pannello al-finestra__pannello--schermo",
 }
 
+// CSS selector of the controls a keyboard can reach inside a window.
 const DENTRO =
   "a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex='-1'])"
 

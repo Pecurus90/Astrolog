@@ -64,6 +64,7 @@ def run_roots(
 
 
 def _measures_of_nights(conn: sqlite3.Connection) -> None:
+    """Rewrites the nights' measure sets; a failure is logged, not raised."""
     try:
         night_measures.rebuild(conn)
     except Exception:  # behind the scenes, as a folder
@@ -71,6 +72,7 @@ def _measures_of_nights(conn: sqlite3.Connection) -> None:
 
 
 def sky_of_sites(conn: sqlite3.Connection, now: str) -> None:
+    """Rewrites each site's sky in one transaction; a failure is logged, not raised."""
     try:
         with transaction(conn):  # sites read under the lock: a move waits
             rebuild(conn, now)

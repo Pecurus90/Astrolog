@@ -8,9 +8,9 @@ from collections.abc import Sequence
 from enum import StrEnum
 from functools import cache
 
-LEVEL = 0.999  # [D ADR 0039, one success in a thousand cut]
-MIN_SOLVED = 20  # [D ADR 0039]
-FLOOR_S = 30  # [D ADR 0039]
+LEVEL = 0.999  # one-sided level of the time bound [D ADR 0039, one success in a thousand cut]
+MIN_SOLVED = 20  # fewest successes before a limit is learnt [D ADR 0039]
+FLOOR_S = 30  # least learnt time limit, seconds [D ADR 0039]
 RECENT = 500  # [T] latest successes only: a new ASTAP or catalogue moves the times
 
 
@@ -28,6 +28,7 @@ _SOLVED = {
     " AND machine = :machine AND launch_s > 0 AND (step = 'blind' OR hint_from IS NULL)"
     " ORDER BY tried_at DESC, frame_id DESC LIMIT :recent",
 }
+# Longest blind launch, seconds, that found no solution on this machine
 _FAILED_BLIND = (
     "SELECT max(launch_s) FROM pipeline_solutions WHERE outcome = 'no_solution'"
     " AND machine = :machine AND (step = 'blind' OR hint_from IS NULL)"
@@ -42,6 +43,7 @@ def t_quantile(p: float, df: int) -> float:
 
 @cache
 def _t_quantile(p: float, df: int) -> float:
+    """`t_quantile` computed: bisection on the CDF, cached per level and degrees of freedom."""
     low, high = 0.0, 1.0
     while _t_cdf(high, df) < p:
         high *= 2

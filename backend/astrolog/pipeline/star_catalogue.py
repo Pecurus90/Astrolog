@@ -14,15 +14,20 @@ CODES = ("d80", "d50", "d20", "d05")  # [C ASTAP unit_star_database.pas select_s
 # Cells per ring from the South pole [C ASTAP unit_star_database.pas area_and_boundaries1476]
 RING_CELLS = (1, 3, 9, 15, 21, 27, 33, 38, 43, 48, 52, 56, 60, 63, 65, 67, 68, 69,
               69, 68, 67, 65, 63, 60, 56, 52, 48, 43, 38, 33, 27, 21, 15, 9, 3, 1)  # fmt: skip
-RING_DEG = 90 / 17.5  # [C ASTAP unit_star_database.pas dec_boundaries1476]
+RING_DEG = 90 / 17.5  # Dec height of a ring [C ASTAP unit_star_database.pas dec_boundaries1476]
 # Ring edges, polar caps half a ring [C ASTAP unit_star_database.pas dec_boundaries1476]
 DEC_EDGES = (-90.0, *(-90 + RING_DEG / 2 + RING_DEG * k for k in range(35)), 90.0)
+# Size of a catalogue area file's header, bytes.
 HEADER_BYTES = 110  # [C ASTAP astap.htm Appendix 3: 110 byte header, record size in the last]
+# Degrees per unit of a record's RA.
 RA_STEP = 360.0 / (2**24 - 1)  # [C ASTAP readdatabase1476: 3 byte RA]
+# Degrees per unit of a record's Dec.
 DEC_STEP = 90.0 / (128 * 2**16 - 1)  # [C ASTAP readdatabase1476: 3 byte two's complement Dec]
+# RA value of a record that carries the magnitude of the stars after it.
 MAGNITUDE_RECORD = 0xFFFFFF  # [C ASTAP readdatabase1476: RA all ones marks a header record]
 # Wider fields are cropped: an area beyond the next one would be missed.
 MAX_FIELD_DEG = 5.142857  # [C ASTAP find_areas]
+# Least share of the field a catalogue area must cover to be read.
 MIN_SHARE = 0.01  # [C ASTAP find_areas: too small, ignore]
 
 
@@ -70,6 +75,7 @@ def decode(buf: bytes) -> Stars:
 
 
 def read_area(folder: Path, code: str, area: Area) -> Stars:
+    """The stars of one catalogue area file (`<code>_<area>.1476`) in the catalogue folder."""
     return decode((folder / f"{code}_{area.name}.1476").read_bytes())
 
 

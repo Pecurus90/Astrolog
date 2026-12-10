@@ -8,10 +8,13 @@ from ..vocab.bodies import added_of_slug, added_slug
 from .online_names import Lookup, key_of
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Writes an added object, replacing the one with its key.
 _ADD = (
     "INSERT OR REPLACE INTO added_objects(key, name, oname, ra_deg, dec_deg, type_code, resolver,"
     " added_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
 )
+# An added object's name, place and type, by its key.
 _BY_KEY = "SELECT name, ra_deg, dec_deg, type_code FROM added_objects WHERE key = ?"
 
 
@@ -41,6 +44,7 @@ def add(conn: sqlite3.Connection, found: Lookup | None, now: str) -> str:
 
 
 def name_of(conn: sqlite3.Connection, slug: str | None) -> str | None:
+    """Name of the added object behind an `added:` slug; None for other slugs or unknown keys."""
     key = added_of_slug(slug)
     row = conn.execute(_BY_KEY, (key,)).fetchone() if key else None
     return row[0] if row else None

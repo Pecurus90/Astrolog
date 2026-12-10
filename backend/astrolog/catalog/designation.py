@@ -3,7 +3,7 @@ exists. Whoever queries the database checks that."""
 
 import re
 
-_FLAGS = re.IGNORECASE | re.ASCII
+_FLAGS = re.IGNORECASE | re.ASCII  # regex flags of every designation pattern
 
 # Code -> spellings, tried in order (it matters where one prefixes another). Written out: `Sh2`
 # carries a digit, and `Lynds` is left out because it could be LBN or LDN.
@@ -32,7 +32,7 @@ _CATALOGS: list[tuple[str, tuple[str, ...]]] = [
 # Leading zeros do not count (`NGC 0224`); up to two trailing letters do (`NGC 7331A` is another).
 # The number starts at a non-zero digit: `0*(\d+)` splits zeros many ways, quadratic backtracking.
 _DIGITS = r"0*([1-9]\d*|0)([A-Za-z]{0,2})$"
-_NUMBER = r"[\s-]*" + _DIGITS
+_NUMBER = r"[\s-]*" + _DIGITS  # the number after a catalogue code, spaces or hyphens between
 
 
 def _pattern(forms: tuple[str, ...]) -> re.Pattern[str]:
@@ -42,7 +42,7 @@ def _pattern(forms: tuple[str, ...]) -> re.Pattern[str]:
     return re.compile(f"^(?:{alternative}){_NUMBER}", _FLAGS)
 
 
-_PATTERNS = [(code, _pattern(forms)) for code, forms in _CATALOGS]
+_PATTERNS = [(code, _pattern(forms)) for code, forms in _CATALOGS]  # code, compiled name pattern
 
 # Perek-Kohoutek has no number but a galactic coordinate (`PK 205+14.1`).
 _PK = re.compile(r"^(?:Perek[\s-]*Kohoutek|PK)[\s-]*(\d+[+-]\d+(?:\.\d+)?)$", _FLAGS)

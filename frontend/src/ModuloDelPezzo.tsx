@@ -23,7 +23,9 @@ export type Bozza = Record<string, string>
 
 // [T] Attrezzatura.dc.html `SCHEMI`, `MISURE` (427-428): the pills, in the board's order
 const SCHEMI = ["refractor", "newtonian", "sct", "rc", "maksutov", "camera_lens", "other"] as const
+// filter sizes a gear piece can take, from 1.25 inch to 50 mm square
 const MISURE = ["1.25in", "31mm", "36mm", "2in", "50mm_square"] as const
+// gear-form fields answered with pills (design, mono or colour, cooled, size) and their choices
 const PILLOLE: Partial<Record<CampoScheda, { v: string; l: Chiave }[]>> = {
   optical_design: SCHEMI.map((v) => ({ v, l: `gear.design.${v}` as const })),
   camera_type: [
@@ -36,12 +38,16 @@ const PILLOLE: Partial<Record<CampoScheda, { v: string; l: Chiave }[]>> = {
   ],
   filter_size: MISURE.map((v) => ({ v, l: `gear.size.${v}` as const })),
 }
+// gear-form fields laid out full width
 const LARGHI: CampoScheda[] = ["optical_design", "camera_type", "filter_size"]
+// gear-form fields that take whole numbers only
 const INTERI: CampoScheda[] = ["adc_bits", "slots", "total_steps"]
+// gear-form fields sent as free text, not numbers
 const TESTI: CampoScheda[] = ["brand", "model", "notes", "sensor"]
 // the first block's fields; the API sends them in every kind's card
 const CHI: CampoScheda[] = ["brand", "model", "notes"]
 
+// a gear-form field's label, worded for the piece's kind where it differs
 function etichetta(kind: Pezzo["kind"], campo: CampoScheda): string {
   if (campo === "width_px") return t("gear.f.resolution")
   if (campo === "focal_mm" && kind === "guide_scope") return t("gear.f.focal_mm.guide")

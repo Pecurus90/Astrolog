@@ -25,6 +25,7 @@ class Proofs:
 
 
 def _sql(owner: str, source: str, where: str) -> str:
+    """SQL counting frames per owner, night, optics and camera."""
     return f"""
 SELECT {owner} AS owner, f.local_night AS night, o.name AS optics, c.name AS camera,
        COUNT(*) AS n
@@ -62,6 +63,7 @@ def of_objects(conn: sqlite3.Connection) -> dict[Any, Proofs]:
 
 
 def _assembled(rows: Iterable[sqlite3.Row]) -> dict[Any, Proofs]:
+    """Per owner: nights in order, optics-camera pairs by frames, most used first."""
     nights: dict[Any, set[str]] = {}
     rigs: dict[Any, dict[tuple[str | None, str | None], int]] = {}
     for r in rows:

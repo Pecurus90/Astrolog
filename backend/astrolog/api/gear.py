@@ -57,6 +57,7 @@ def gear_list(conn: sqlite3.Connection = Depends(get_db)) -> GearList:
 
 
 def _holds(rig: dict[str, Any], kind: str) -> bool:
+    """Whether the rig's slot of that kind (optics, camera, mount...) is filled."""
     return any(s["kind"] == kind and s["filled"] for s in rig["slots"])
 
 

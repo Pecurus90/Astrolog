@@ -17,9 +17,11 @@ from .project_sky import Ask, Nights, ask_of
 
 # Raised when a group or a night is computed another way: every row is rewritten.
 VERSION = 3  # [T] a counter, not a rule
+# How many nights ahead the next good night is searched.
 # [P docs/domini/planner.md, "La pagina Progetti": the next night, within a year]
 HORIZON_NIGHTS = 366
 
+# Columns of a project's look ahead: when it stalled, its next good night, its window.
 COLUMNS = (
     "project_id", "basis", "grp", "back_month", "stalled_since", "stalled_first",
     "stalled_last", "stalled_for_months", "next_night", "next_visible_s", "shooting",
@@ -138,6 +140,8 @@ def window_until(good: Sequence[bool] | None, month: int) -> int | None:
 
 
 def _next_night(nights: Nights, ask: Ask, tonight: dt.date, need_s: int) -> tuple[str, int]:
+    """First night from tonight, within the horizon, visible at least `need_s` seconds: (date,
+    seconds), or ("", 0)."""
     for k in range(HORIZON_NIGHTS):
         day = (tonight + dt.timedelta(days=k)).isoformat()
         seconds = nights.seen(ask, day).visible_s
@@ -147,6 +151,7 @@ def _next_night(nights: Nights, ask: Ask, tonight: dt.date, need_s: int) -> tupl
 
 
 def _months(conn: sqlite3.Connection) -> dict[int, list[bool]]:
+    """Each project's written good-month flags, January first."""
     out: dict[int, list[bool]] = {}
     for r in conn.execute("SELECT project_id, month, good FROM project_seasons ORDER BY 1, 2"):
         out.setdefault(r[0], []).append(bool(r[2]))
@@ -154,6 +159,7 @@ def _months(conn: sqlite3.Connection) -> dict[int, list[bool]]:
 
 
 def _since(row: sqlite3.Row, last: str | None, tz: str | None) -> dt.date:
+    """A project's last counted night, or its creation night if later."""
     created = night_date(row["created_at"], tz) or row["created_at"][:10]
     return dt.date.fromisoformat(max(created, last or ""))
 
@@ -161,6 +167,7 @@ def _since(row: sqlite3.Row, last: str | None, tz: str | None) -> dt.date:
 def _row(
     standing: Standing, basis: str, pid: int, night: tuple[str, int] | None, kind: tuple
 ) -> tuple[object, ...]:
+    """One `project_ahead` row in `COLUMNS` order from a project's standing, night and kind."""
     stalled = standing.stalled_months or (None, None)
     since = standing.stalled_since.isoformat() if standing.stalled_since else None
     day, seconds = night if night and night[0] else (None, None)
@@ -178,6 +185,7 @@ def follow(conn: sqlite3.Connection, today: dt.date) -> int:
 
 
 def refresh(conn: sqlite3.Connection, today: dt.date) -> int:
+    """Rewrite group, next night, shooting and window of projects whose inputs moved; how many."""
     site = home_site(conn)
     prefs = config.read(conn)
     tz = site.timezone if site else None
@@ -213,6 +221,7 @@ def refresh(conn: sqlite3.Connection, today: dt.date) -> int:
 
 
 def _upsert(conn: sqlite3.Connection, rows: list[tuple[object, ...]]) -> None:
+    """Insert or replace these rows of `project_ahead`."""
     marks = ", ".join("?" * len(COLUMNS))  # segnaposto-ok: the columns, not the rows
     conn.executemany(
         f"INSERT OR REPLACE INTO project_ahead({', '.join(COLUMNS)}) VALUES({marks})",

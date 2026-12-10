@@ -11,18 +11,22 @@ import numpy as np
 from ..robust import MIN_VALUES, relative_bounds
 from ..units import quantile
 
+# Median star eccentricity above which a setup's stars count as elongated
 ELONGATED_ECCENTRICITY = 0.6  # [U ADR 0039: b/a 0.8, forum usage; sqrt(1 - 0.8^2) = 0.6]
 # Time doubles where wind adds the calm FWHM^2 once (FWHM x sqrt 2), the frame is lost where it
 # adds it three times (FWHM x 2): the seeing rule against the setup floor [P ADR 0039]
 UNCERTAIN_SHARE = 1.0
-UNUSABLE_SHARE = 3.0  # [P ADR 0039]
+UNUSABLE_SHARE = 3.0  # Wind-added FWHM^2, in calm FWHM^2, that loses a frame. [P ADR 0039]
 # Low signal (DSPX's clouds, low sky too): PSF signal weight under half the group median, or stars
 # under the relative low bound; a rule over a third of the group says the group, not accidents.
 LOW_SIGNAL_SHARE = 0.5  # [C DSPX manual, pre-processing.html 9.2.4 Clouds; software-ok]
+# Share of a group flagged past which a rule describes the group and says nothing.
 GROUP_SHARE = 1 / 3  # [C DSPX manual, pre-processing.html 9.2.4, after the table; software-ok]
 # Focus worse: HFD past 5% over the night's best, the best its 10th percentile (misure.md).
 FOCUS_WORSE_SHARE = 0.05  # [C N.I.N.A. AutofocusAfterHFRIncreaseTrigger.cs, Amount Default = 5]
+# Percentile of the night's HFD taken as its best focus.
 FOCUS_BEST_PERCENTILE = 0.10  # [P ADR 0022: the 10th percentile of the night and filter]
+# Largest setup FWHM floor the setup-limit rule still judges, arcsec.
 JUDGEABLE_FLOOR_ARCSEC = 3.0  # [P ADR 0022: F over 3" is "not judgeable on this setup"]
 
 

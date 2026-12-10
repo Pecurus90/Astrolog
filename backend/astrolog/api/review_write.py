@@ -39,7 +39,7 @@ from .models_review_apply import (
     ReviewApply,
 )
 
-_CONSTRAINT_CODES = {
+_CONSTRAINT_CODES = {  # a violated database constraint, by its text, as the refusal's code
     "filters.name": "name_taken",
     "instruments.kind": "name_taken",
     "filters.is_none": "none_filter_exists",
@@ -118,6 +118,7 @@ def _answer_projects(conn: sqlite3.Connection, body: ReviewApply) -> int:
 
 
 def _other_none_filter(conn: sqlite3.Connection, filter_id: int) -> int | None:
+    """Id of the "no filter" row other than this filter, or None when there is none."""
     row = conn.execute(
         "SELECT id FROM filters WHERE is_none = 1 AND id <> ?", (filter_id,)
     ).fetchone()
@@ -237,6 +238,7 @@ def _answer_where(conn: sqlite3.Connection, edit: CoordinatesEdit, now: str) -> 
 
 
 def constraint_code(err: sqlite3.IntegrityError) -> str:
+    """The refusal code of an integrity error: name taken, "no filter" already there, or generic."""
     for needle, code in _CONSTRAINT_CODES.items():
         if needle in str(err):
             return code

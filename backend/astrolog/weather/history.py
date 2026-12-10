@@ -20,8 +20,8 @@ from .forecast import COLUMNS, NightRow, Outcome, Status
 
 log = logging.getLogger(__name__)
 
-URL = "https://archive-api.open-meteo.com/v1/archive"
-KIND = "observed"
+URL = "https://archive-api.open-meteo.com/v1/archive"  # Open-Meteo's archive of observed weather
+KIND = "observed"  # `weather_nights.kind` of an observed night
 # [C Open-Meteo: ERA5 joins five days later, final only then]
 # https://open-meteo.com/en/docs/historical-weather-api
 DELAY_DAYS = 5
@@ -33,8 +33,10 @@ VARIABLES = {k: v for k, v in openmeteo.VARIABLES.items() if "hPa" not in k and 
 # The real call, named in this module so tests replace it here.
 _fetch = net.fetch
 # module level: mutmut changes the case of text in functions, and a log line is read by nobody
-_GUSTS_FALLEN = "meteo: raffiche dei setup non riscritte"
 
+_GUSTS_FALLEN = "meteo: raffiche dei setup non riscritte"  # Log: setup gusts not rewritten.
+
+# Nights shot at a site with a zone, with no observed weather and not given up, by site and date.
 _MISSING = f"""
 SELECT n.site_id, n.night_date, s.latitude, s.longitude, s.timezone
 FROM nights n JOIN sites s ON s.id = n.site_id
@@ -52,6 +54,7 @@ _INSERT = (
 
 
 def parse(payload: Any) -> openmeteo.Series:
+    """Hourly observed quantities from the archive's answer; BadAnswerError when incomplete."""
     return openmeteo.parse_single(payload, VARIABLES)
 
 
@@ -150,6 +153,7 @@ def step(
     return outcome
 
 
+# Counts one more day the archive had nothing for a night, at most once a day.
 _REFUSED = """
 INSERT INTO weather_missing(site_id, night_date, failed_days, last_failed_on) VALUES(?, ?, 1, ?)
 ON CONFLICT(site_id, night_date) DO UPDATE SET failed_days = failed_days + 1,
@@ -172,6 +176,7 @@ def _write(
     answer: Any,
     now: datetime,
 ) -> Outcome:
+    """Writes each wanted night the answer covers whole, hours and summary; else BAD_ANSWER."""
     try:
         times, series = parse(answer)
     except openmeteo.BadAnswerError:

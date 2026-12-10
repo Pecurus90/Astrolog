@@ -84,19 +84,27 @@ export interface Disegno {
 
 type Punto = [number, number]
 
+// isometric projection factor for x and z, 1/sqrt(2)
 const C = 0.70711
+// isometric factor of the screen's vertical coordinate, applied to (x + 2y - z): 1/sqrt(6)
 const Q = 0.40825
+// segments in a full circle of the drawn cylinders
 const N = 56
 const E = 30 // mm between two pieces, along the axis
+// pi, short for the drawing formulas
 const PI = Math.PI
+// train roles whose label always goes above the drawing
 const ALTO: readonly Ruolo[] = ["focuser", "guide_scope", "guide_camera"]
 
+// projects a 3D point in train mm to the isometric 2D drawing
 const P = (x: number, y: number, z: number): Punto => [(x + z) * C, -(x + 2 * y - z) * Q]
 
+// SVG path through the points, closed on request
 const tracciato = (pts: Punto[], chiuso = false) =>
   pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("") +
   (chiuso ? "Z" : "")
 
+// convex hull of the points (monotone chain)
 function inviluppo(pts: Punto[]): Punto[] {
   const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])
   const cr = (k: Punto, a: Punto, b: Punto) =>
@@ -274,6 +282,7 @@ function ottica(K: Quaderno, ott: Pezzo): Ottica {
   return { L, R, rf, dew, Lt, xf, SC, NW }
 }
 
+// pieces behind the optics in train order (reducer, OAG, spacers, wheel, camera) with drawn size
 function voci(T: Treno, SC: boolean): Voce[] {
   const v: Voce[] = []
   if (T.rid) v.push({ q: T.rid, len: 40, r: SC ? 50 : 36, rid: true })
@@ -387,6 +396,7 @@ function spingi(arr: Etichetta[], maxX: number, sc: number) {
   }
 }
 
+// name pills of the drawn pieces, above and below, spread apart, with leader lines and legend
 function etichette(
   T: Treno,
   K: Quaderno,

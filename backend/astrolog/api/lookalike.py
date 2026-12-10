@@ -32,10 +32,12 @@ _Pair = tuple[str, frozenset[str]]
 
 
 def _frames_of(conn: sqlite3.Connection, ids: Iterable[int]) -> dict[int, int]:
+    """Real frames per instrument id, rewritten copies and set-aside frames left out."""
     return {r["id"]: r["frames"] for r in conn.execute(_FRAMES, (json.dumps(sorted(ids)),))}
 
 
 def _camera_groups(conn: sqlite3.Connection) -> list[list[dict[str, Any]]]:
+    """Cameras grouped by bare name, pixel size and colour type: likely one camera spelt twice."""
     specs = gear.camera_specs(conn)
     by_key: dict[tuple[str, float, str], list[dict[str, Any]]] = {}
     for r in conn.execute("SELECT id, name, kind FROM instruments WHERE kind = 'camera'"):
@@ -130,6 +132,7 @@ def answer_all(conn: sqlite3.Connection, edits: Iterable[LookalikeEdit], now: st
 
 
 def _still_asks(group: list[dict[str, Any]], distinct: Collection[_Pair]) -> bool:
+    """Whether some pair of names in the group has not been answered "not the same" yet."""
     kind, names = group[0]["kind"], [p["name"] for p in group]
     return any(
         (kind, frozenset((a, b))) not in distinct
@@ -152,4 +155,5 @@ def _answered_no(conn: sqlite3.Connection) -> set[_Pair]:
 
 
 def _bare_name(name: str) -> str:
+    """A camera name normalised, keeping only lowercase letters and digits outside parentheses."""
     return re.sub(r"\([^)]*\)|[^a-z0-9]", "", normalize_header_value(name))

@@ -49,6 +49,7 @@ class _File:
         return self.root / self.rel_path
 
 
+# A frame's present files: root, path, size, and where Riporta takes each back if moved.
 _FILES = """
 SELECT pf.id, pf.root_id, r.path AS root, pf.rel_path, pf.size,
        m.was_rel_path AS was
@@ -60,11 +61,14 @@ ORDER BY pf.id
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
-_SET_ASIDE = "SELECT set_aside FROM frames WHERE id = ?"
+
+_SET_ASIDE = "SELECT set_aside FROM frames WHERE id = ?"  # A frame's set-aside state.
+# Whether a frame is in the applied selection, not only in a draft.
 _IN_SELECTION = "SELECT 1 FROM selection_frames WHERE frame_id = ? AND draft = 0"
-_MOVED = "UPDATE pipeline_files SET rel_path = ? WHERE id = ?"
-_MOVE_KEPT = "INSERT INTO selection_moves VALUES (?, ?, ?)"
-_MOVE_DROPPED = "DELETE FROM selection_moves WHERE file_id = ?"
+_MOVED = "UPDATE pipeline_files SET rel_path = ? WHERE id = ?"  # A file's new path in its root.
+_MOVE_KEPT = "INSERT INTO selection_moves VALUES (?, ?, ?)"  # Records a move to "scartate".
+_MOVE_DROPPED = "DELETE FROM selection_moves WHERE file_id = ?"  # Forgets a move undone.
+# Records a frame deleted from disk, at the latest scan, to the trash or for good.
 _DELETED = (
     "INSERT OR REPLACE INTO selection_deletions VALUES"
     " (?, (SELECT MAX(id) FROM pipeline_scans), ?, ?)"
@@ -72,6 +76,7 @@ _DELETED = (
 
 
 def _files(conn: sqlite3.Connection, frame_id: int) -> list[_File]:
+    """A frame's files present on the disk, with their root and where they were before a move."""
     return [
         _File(file_id, root_id, Path(root), rel_path, size, was)
         for file_id, root_id, root, rel_path, size, was in conn.execute(_FILES, (frame_id,))
@@ -79,15 +84,18 @@ def _files(conn: sqlite3.Connection, frame_id: int) -> list[_File]:
 
 
 def _set_aside(conn: sqlite3.Connection, frame_id: int) -> str | None:
+    """Whether a frame is set aside (`moved`, `deleted`); None if not, or no such frame."""
     row = conn.execute(_SET_ASIDE, (frame_id,)).fetchone()
     return None if row is None else row[0]
 
 
 def _in_selection(conn: sqlite3.Connection, frame_id: int) -> bool:
+    """Whether the frame is in the applied selection (not only in a draft)."""
     return conn.execute(_IN_SELECTION, (frame_id,)).fetchone() is not None
 
 
 def _detached(f: _File) -> bool:
+    """Whether the file's root folder is missing: its disk is unplugged or unreachable."""
     return not f.root.is_dir()
 
 
@@ -105,6 +113,7 @@ def move_out(conn: sqlite3.Connection, frame_ids: Iterable[int], now: str) -> Ou
 
 
 def _move_one_out(conn: sqlite3.Connection, f: _File, now: str) -> None:
+    """Moves one file into "scartate" on its root; its row takes the new path, the move is kept."""
     target = f"{FOLDER}/{f.rel_path}"
     move(f.path, f.root / target)
     with transaction(conn):
@@ -126,6 +135,7 @@ def bring_back(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> Outcome:
 
 
 def _bring_one_back(conn: sqlite3.Connection, f: _File) -> None:
+    """Moves one file back where it was; its move row goes, empty "scartate" folders are pruned."""
     assert f.was is not None
     move(f.path, f.root / f.was)
     with transaction(conn):
@@ -151,6 +161,7 @@ def _frame(out: Outcome, frame_id: int, files: list[_File], one: Callable[[_File
 
 
 def _rewrite(conn: sqlite3.Connection) -> None:
+    """After a gesture on the files: set-aside marks and selection groups written again."""
     rewrite.rewrite(conn)  # marks set_aside first, then the groups
 
 
@@ -240,6 +251,7 @@ def _delete_one(conn: sqlite3.Connection, f: _File, to_trash: bool) -> None:
     prune(f.path.parent, f.root / FOLDER)
 
 
+# A deleted file's row marked gone, as of the last scan.
 _GONE = (
     "UPDATE pipeline_files SET state = 'gone',"
     " gone_scan_id = (SELECT MAX(id) FROM pipeline_scans) WHERE id = ?"

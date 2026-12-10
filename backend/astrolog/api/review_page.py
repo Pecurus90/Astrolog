@@ -42,7 +42,7 @@ from .models_review_groups import (
 
 # The head of a card's key says which kind of group it is: one answer, two writers.
 OBJECT_KEY: Final = "object:"
-FRAMES_KEY: Final = unnamed.FRAMES_KEY
+FRAMES_KEY: Final = unnamed.FRAMES_KEY  # Key head of a group of frames without an object.
 
 
 def filter_choices(conn: sqlite3.Connection) -> list[FilterCandidate]:
@@ -120,6 +120,7 @@ def unclear_coordinates(conn: sqlite3.Connection) -> list[UnclearCoordinates]:
     return out
 
 
+# The answer "none of these" of an object card whose frames were all put out of the object.
 NONE_ANSWER = ObjectAnswer(kind="none", value=None, name=None)
 
 
@@ -233,10 +234,12 @@ def _with_online(conn: sqlite3.Connection, cards: list[ObjectCard]) -> list[Obje
 
 
 def _answer(lookup: online_names.Lookup | None) -> OnlineFound | None:
+    """The online name lookup's answer for a card, or None when never asked."""
     return None if lookup is None else OnlineFound.of(lookup)
 
 
 def _entry(conn: sqlite3.Connection, slug: str) -> ObjectCandidate | None:
+    """A catalog entry found online, as a candidate to click; None if the catalog lost it."""
     row = conn.execute(_ENTRY, (slug,)).fetchone()
     if row is None:
         return None  # a catalog rebuilt since the click: the entry is gone
@@ -245,7 +248,7 @@ def _entry(conn: sqlite3.Connection, slug: str) -> ObjectCandidate | None:
     )
 
 
-_ENTRY = "SELECT name, common_name FROM catalog_entries WHERE slug = ?"
+_ENTRY = "SELECT name, common_name FROM catalog_entries WHERE slug = ?"  # names of a catalog entry
 
 
 def _group_cards(
@@ -275,8 +278,9 @@ def _group_cards(
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
-_FRAMES = "frames f"
-_BY_OWNER = " GROUP BY owner, f.object_id"
+
+_FRAMES = "frames f"  # Default source of `subjects_by`: the frames table.
+_BY_OWNER = " GROUP BY owner, f.object_id"  # Frame counts per owner and object.
 
 
 def subjects_by(
@@ -350,6 +354,7 @@ def _common_names(conn: sqlite3.Connection) -> dict[str, str]:
     }
 
 
+# The written candidate objects of every object key, in rank order.
 _CANDIDATES = (
     "SELECT object_key, slug, name, common_name, in_frame, source FROM object_candidates"
     " ORDER BY object_key, rank"

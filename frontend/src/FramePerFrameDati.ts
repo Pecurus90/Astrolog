@@ -16,6 +16,7 @@ import {
   statistica,
 } from "./MisureDati"
 
+// Frame states that carry values: measured, or estimated.
 export const MISURATO = new Set(["measured", "estimated"])
 
 /** I frame della scelta e quello aperto in *Il frame*: lo scelto, o il primo misurato. */
@@ -90,9 +91,12 @@ export function scala(insiemi: (Insieme | undefined)[], chiave: string): [number
   return [lo >= 0 ? Math.max(0, lo - aria) : lo - aria, hi]
 }
 
+// Measures written as whole numbers on the chart axis.
 const INTERI = new Set(["stars", "snr", "background_adu", "noise_adu", "hfd_tilt_pct"])
+// Measures written with two decimals on the chart axis.
 const DUE = new Set(["eccentricity", "airmass"])
 
+// Measure keys of the tiles, pixel and zenith variants included: on the axis without unit.
 const DELLE_TESSERE = new Set([
   ...TESSERE.flatMap((x) => [x.chiave, x.px ?? x.chiave]),
   ...Object.values(ZENIT),
@@ -129,8 +133,10 @@ export interface Disegno {
   hy: number | null
 }
 
+// A number as SVG text with one decimal.
 const n1 = (v: number) => v.toFixed(1)
 
+// A chart bar centred on x, from y down to the axis, rounded ends; never shorter than its width.
 function rettangolo(x: number, y: number, w: number, bot: number): Rettangolo {
   return { x: n1(x - w / 2), y: n1(y), w: n1(w), h: n1(Math.max(w, bot - y)), r: n1(w / 2) }
 }

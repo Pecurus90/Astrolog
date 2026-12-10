@@ -28,7 +28,7 @@ from .models_projects import (
 
 router = APIRouter(prefix="/api/v1", tags=["projects"])
 
-_FRAMING = project_frames.FRAMING_COLUMNS
+_FRAMING = project_frames.FRAMING_COLUMNS  # a project's framing columns, as stored
 
 
 def _counted(conn: sqlite3.Connection, project_id: int) -> dict[int, float]:
@@ -48,11 +48,13 @@ _follow = project_write.follow
 
 
 def _ahead(conn: sqlite3.Connection) -> None:
+    """Rewrites the projects' good months, group and next night from tonight at home, committed."""
     project_ahead.follow(conn, home_tonight(conn))
     conn.commit()
 
 
 def _rig_key(conn: sqlite3.Connection, rig_id: int) -> str:
+    """The stable key of a rig by id; 404 `rig_not_found`."""
     for key, r in rigs.rigs_with_keys(conn):
         if r["id"] == rig_id:
             return key
@@ -60,6 +62,7 @@ def _rig_key(conn: sqlite3.Connection, rig_id: int) -> str:
 
 
 def _object_or_raise(conn: sqlite3.Connection, slug: str) -> None:
+    """Refuses an object that cannot be a project: 422 if it moves, 404 if unknown."""
     code = project_write.refusal(conn, slug)
     if code is not None:
         status = 422 if code == project_write.MOVING else 404
@@ -69,6 +72,8 @@ def _object_or_raise(conn: sqlite3.Connection, slug: str) -> None:
 def _exists_or_raise(
     conn: sqlite3.Connection, err: sqlite3.IntegrityError, slug: str, key: str
 ) -> NoReturn:
+    """A project already there for that object and rig becomes 409 `project_exists` with its id;
+    any other integrity error is raised as is."""
     if "projects.catalog_slug" not in str(err):
         raise err
     row = conn.execute(
@@ -80,17 +85,18 @@ def _exists_or_raise(
 
 
 def _framing_values(f: Framing | None) -> tuple[Any, ...]:
+    """Framing column values to store; without a framing: no centre, one panel, 20% overlap."""
     if f is None:
         return (None, None, None, 1, 1, 20.0)
     return tuple(getattr(f, k) for k in _FRAMING)
 
 
-_KEPT = ("gain", "offset", "binning")
-_OLD = (
+_KEPT = ("gain", "offset", "binning")  # goal numbers kept from the old row when not sent
+_OLD = (  # a project's goal rows of one role, before a rewrite
     'SELECT panel, filter_key, gain, "offset", binning FROM project_goals'
     " WHERE project_id = ? AND role = ?"
 )
-_DROP = "DELETE FROM project_goals WHERE project_id = ? AND role = ?"
+_DROP = "DELETE FROM project_goals WHERE project_id = ? AND role = ?"  # a role's goal rows
 
 
 def _write_goals(
@@ -117,6 +123,7 @@ def _write_goals(
 
 
 def _detail(conn: sqlite3.Connection, project_id: int) -> ProjectDetail:
+    """A project's card for the API; 404 `project_not_found`."""
     found = project_read.detail(conn, project_id)
     if found is None:
         raise HTTPException(status_code=404, detail={"code": "project_not_found"})
@@ -271,4 +278,5 @@ def offers_later(body: OffersLater, conn: sqlite3.Connection = Depends(get_db)) 
 
 
 def _offers(conn: sqlite3.Connection) -> OffersOut:
+    """Project offers from the archive: how many wait, and whether they were put off for later."""
     return OffersOut(**project_read.offers_state(conn))

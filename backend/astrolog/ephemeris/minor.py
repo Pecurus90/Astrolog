@@ -20,7 +20,8 @@ from .mpc import Kind, Orbit
 # [C Marsden, Sekanina & Yeomans 1973, AJ 78, 211: g(r), r0 = 2.808 au]
 ACTIVE_AU = 2.808
 # [M NEOWISE, q 0.293 au: the closest perihelion crossed in test_ephemeris_minor, 0,01']
-MEASURED_Q_AU = 0.29
+MEASURED_Q_AU = 0.29  # closest perihelion the one-day N-body step was checked on, au
+# Coefficients (A, B) of the two phase terms in the asteroid H, G magnitude.
 # [C Bowell et al. 1989, Asteroids II, p. 549: the H, G phase function]
 _HG = ((3.33, 0.63), (1.87, 1.22))
 # MPC elements are ecliptic J2000; skyfield's matrix turns ICRS into that ecliptic.
@@ -74,6 +75,8 @@ def valid(orbit: Orbit, t_jd: NDArray[np.float64]) -> NDArray[np.bool_]:
 
 
 def _apparition(orbit: Orbit, t_jd: NDArray[np.float64]) -> NDArray[np.bool_]:
+    """Per instant, whether a comet's elements still hold: own apparition, no perihelion crossed,
+    or one crossed with the instant inside its active span. Far or unbound: always."""
     if orbit.e >= 1 or orbit.q_au >= ACTIVE_AU:
         return np.ones_like(t_jd, dtype=bool)
     a = orbit.q_au / (1 - orbit.e)
@@ -96,6 +99,7 @@ def _apparition(orbit: Orbit, t_jd: NDArray[np.float64]) -> NDArray[np.bool_]:
 
 def magnitude_hg(h: float, g: float, r: NDArray[np.float64], distance: NDArray[np.float64],
                  sun_obs: NDArray[np.float64]) -> NDArray[np.float64]:  # fmt: skip
+    """Asteroid apparent magnitude from H and G, Sun and observer distances in au, with phase."""
     cos_phase = np.clip((r**2 + distance**2 - sun_obs**2) / (2 * r * distance), -1, 1)
     tan_half = np.tan(np.arccos(cos_phase) / 2)
     (a1, b1), (a2, b2) = _HG

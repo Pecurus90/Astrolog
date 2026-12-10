@@ -18,7 +18,9 @@ type Order = components["schemas"]["Order"]
 
 // [D tavola v84 Planner:879] half an hour to eight, by half hours
 const DURATA_MIN = 30
+// Longest session the Planner criteria allow, in minutes.
 const DURATA_MAX = 480
+// Step of the session length buttons, in minutes.
 const DURATA_PASSO = 30
 
 // [T] cupola.js 58-59: the six kinds of the sky and their colours on the map
@@ -30,7 +32,9 @@ const TIPI: readonly [TypeGroup, string][] = [
   ["open_clusters", "#94bcff"],
   ["globular_clusters", "#ffe07a"],
 ]
+// Catalogues the Planner list can be narrowed to.
 const CATALOGHI = ["messier", "ngc", "ic", "sh2", "other"] as const
+// Sort orders of the Planner list, each with its label key.
 const ORDINI: readonly [Order, Chiave][] = [
   ["hours", "planner.criteria.order.hours"],
   ["altitude", "planner.criteria.order.altitude"],
@@ -40,6 +44,7 @@ const ORDINI: readonly [Order, Chiave][] = [
   ["surface_brightness", "planner.criteria.order.surface"],
   ["highest_at", "planner.criteria.order.highest"],
 ]
+// Label key and placeholder of each numeric Planner criterion (magnitude, size, Dec, RA).
 const ETICHETTE_ALTRI: Record<CampoAltro, [Chiave, string | null]> = {
   magnitude_max: ["planner.criteria.magnitude", null],
   surface_max: ["planner.criteria.surface", null],
@@ -51,6 +56,7 @@ const ETICHETTE_ALTRI: Record<CampoAltro, [Chiave, string | null]> = {
   ra_max: ["planner.criteria.raMax", "360"],
 }
 
+// The list with the value removed if present, added at the end if not.
 function scambia<T>(elenco: readonly T[], v: T): T[] {
   return elenco.includes(v) ? elenco.filter((x) => x !== v) : [...elenco, v]
 }

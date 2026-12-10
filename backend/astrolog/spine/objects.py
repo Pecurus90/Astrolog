@@ -33,11 +33,13 @@ class SkyVoid(StrEnum):
 # The STATE before the object: a requeued, failed or skipped frame keeps its old `object_id`, which
 # the sky did not say. LEFT, so a frame never drops out of its group's count.
 SUBJECT_JOIN = "LEFT JOIN frame_stages si ON si.frame_id = f.id AND si.stage = 'identify'"
+# SQL: frame `f`'s subject, its object id or why it has none (not yet, not found).
 SUBJECT = (
     f"CASE WHEN si.status IN ('pending', 'failed') THEN '{SkyVoid.NOT_YET}'"
     f" WHEN si.status = 'skipped' OR f.object_id IS NULL THEN '{SkyVoid.NOT_FOUND}'"
     " ELSE f.object_id END"
 )
+# Every object's id, slug, identity confidence and names, without counts.
 _NAMES = f"""
 SELECT o.id, o.catalog_slug, o.identity_confidence, {NAME_COLUMNS} FROM objects o
 """  # noqa: S608 - constant fragments of the spine
@@ -83,6 +85,7 @@ JOIN objects o ON o.id = s.object_id
 
 
 def subjects_of(rows: Iterable[Row]) -> dict[Any, list[str]]:
+    """Owner -> sorted distinct object labels, from `subjects_sql` rows."""
     names: dict[Any, set[str]] = {}
     for r in rows:
         names.setdefault(r["owner"], set()).add(label(r))
@@ -90,6 +93,7 @@ def subjects_of(rows: Iterable[Row]) -> dict[Any, list[str]]:
 
 
 def together(names: Iterable[str]) -> str:
+    """Object names joined into one comma-separated text."""
     return ", ".join(names)
 
 
@@ -116,6 +120,7 @@ def subjects[G: Iterable[dict[str, Any]]](conn: sqlite3.Connection, groups: G) -
 
 
 def by_key(conn: sqlite3.Connection, key: str) -> dict[str, Any] | None:
+    """The object of this stable key (catalog slug, else primary name) with its counts, or None."""
     row = conn.execute(
         f"{_LIST} WHERE o.catalog_slug = ?"  # noqa: S608 - constant query of this file
         " OR (o.catalog_slug IS NULL AND o.id IN"
@@ -145,6 +150,8 @@ def a_frame_of(conn: sqlite3.Connection, object_id: int) -> dict[str, Any] | Non
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# The solved sky of an object's first frame that has one.
 _A_FRAME_OF = (
     "SELECT w.ra_deg, w.dec_deg, w.scale_arcsec_px, w.rotation_deg, w.width_deg, w.height_deg"
     " FROM frame_sky w JOIN frames f ON f.id = w.frame_id"
@@ -153,10 +160,12 @@ _A_FRAME_OF = (
 
 
 def frames_of(conn: sqlite3.Connection, object_id: int) -> list[int]:
+    """Ids of every frame on an object, copies and set-aside included."""
     return [r[0] for r in conn.execute("SELECT id FROM frames WHERE object_id = ?", (object_id,))]
 
 
 def raw_names_of(conn: sqlite3.Connection, object_id: int) -> list[str]:
+    """The distinct header OBJECT spellings of an object's frames."""
     return [
         r[0]
         for r in conn.execute(

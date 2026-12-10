@@ -21,10 +21,12 @@ _MOVING = re.compile(
 
 # The MPC's own spelling of each form above: "12P", "73P-C", "C/2023 A3", "4", "2023 DZ2".
 _NUMBERED_COMET = re.compile(r"^\s*0*(\d{1,4})([PDCI])(-[A-Z]{1,2}(?![a-z]))?", re.IGNORECASE)
+# Provisional comet designation: kind letter, year, half-month code, fragment ("C/2023 A3").
 _PROVISIONAL_COMET = re.compile(
     r"^\s*([PDCXAI])[/\s_-]\s*(\d{4})[\s_-]*([A-Z]{1,2}\d{0,3})(-[A-Z]{1,2})?\b", re.IGNORECASE
 )
-_NUMBERED_ASTEROID = re.compile(r"^\s*\(0*(\d{1,7})\)")
+_NUMBERED_ASTEROID = re.compile(r"^\s*\(0*(\d{1,7})\)")  # asteroid number in brackets: "(4)"
+# Provisional asteroid designation, the whole name: year, two letters, number ("2023 DZ2").
 _PROVISIONAL_ASTEROID = re.compile(r"^\s*(\d{4})\s+([A-Z]{2}\d*)\s*$", re.IGNORECASE)
 
 

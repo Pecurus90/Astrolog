@@ -27,6 +27,7 @@ class Sky:
 
 
 def _unit(ra_deg: np.ndarray, dec_deg: np.ndarray) -> np.ndarray:
+    """Unit vectors of many sky positions in degrees, stacked as rows x, y, z."""
     ra, dec = np.radians(ra_deg), np.radians(dec_deg)
     return np.stack([np.cos(dec) * np.cos(ra), np.cos(dec) * np.sin(ra), np.sin(dec)])
 
@@ -83,6 +84,7 @@ def horizon_many(points: Sequence[Point], azimuths: np.ndarray) -> np.ndarray:
 
 
 def _seconds(instants: Sequence[dt.datetime]) -> np.ndarray:
+    """Seconds of each instant since the first."""
     first = instants[0]
     return np.array([(t - first).total_seconds() for t in instants])
 

@@ -94,6 +94,7 @@ const SCHELETRO_DESK: CartaScheletro[] = [
     ],
   },
 ]
+// Loading skeleton of the Dashboard on phone: its cards stacked in one column.
 const SCHELETRO_TEL: CartaScheletro[] = [
   {
     h: "470px",
@@ -228,6 +229,7 @@ function PassoDelVia({ passo: p, n, formato }: { passo: Passo; n: number; format
   )
 }
 
+// "To get started" card of the Dashboard: the numbered first steps still to do.
 function PerCominciare({ passi, formato }: { passi: Passo[]; formato: Formato }) {
   const titolo = t("dashboard.start.title")
   if (formato === "telefono") {
@@ -361,6 +363,7 @@ function DaRiprendere({
   )
 }
 
+// Dashboard page: tonight, Moon, weather, running work, first steps, next nights, the year.
 export function Dashboard() {
   const formato = useFormato()
   const tel = formato === "telefono"

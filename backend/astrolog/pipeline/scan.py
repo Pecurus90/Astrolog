@@ -24,7 +24,7 @@ from .scanner import Extracted, Skip, Skipped, scan_file
 from .walk import long_path
 
 log = logging.getLogger(__name__)
-_ROOTS_GUARD = threading.Lock()
+_ROOTS_GUARD = threading.Lock()  # guards _RUNNING, the table of per-root locks
 _RUNNING: dict[int, threading.Lock] = {}  # app is one process: a lock per root
 BATCH = 100  # [T] write lock short, a stop loses one batch at most
 UNKNOWN_KEPT = 100  # [P ADR 0038] receipt stays small, readable on screen
@@ -375,6 +375,7 @@ def _drop_if_unused(conn: sqlite3.Connection, frame_id: int, heir: int | None) -
 
 
 def _frame_of(conn: sqlite3.Connection, got: Extracted, now: str) -> int:
+    """Id of the pipeline frame with this fingerprint, created now if new."""
     conn.execute(
         "INSERT OR IGNORE INTO pipeline_frames (fingerprint, created_at) VALUES (?, ?)",
         (got.fingerprint, now),
@@ -417,6 +418,7 @@ def _moved(conn: sqlite3.Connection, root_id: int, changes: Changes) -> list[tup
 
 
 def _duplicates(conn: sqlite3.Connection, root_id: int) -> dict[int, list[str]]:
+    """Frames with more than one present file in the root, with those files' paths, sorted."""
     rows = conn.execute(
         "SELECT frame_id, rel_path FROM pipeline_files"
         " WHERE root_id = ? AND state = 'present' AND frame_id IS NOT NULL"

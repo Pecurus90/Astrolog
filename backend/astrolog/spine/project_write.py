@@ -19,6 +19,7 @@ class Origin(StrEnum):
     FIRST_READING = "first_reading"
 
 
+# Refusal codes of a new project: a moving object, an object neither in the catalog nor added.
 MOVING, NOT_FOUND = "moving_object", "object_not_found"
 
 
@@ -58,6 +59,7 @@ def follow(conn: sqlite3.Connection) -> None:
     night_measures.rebuild_projects(conn)
 
 
+# The framing of an (object, rig) pair still asked by the first reading's question.
 _OFFER = (
     'SELECT ra_deg, dec_deg, rotation_deg, cols, "rows", overlap_pct FROM project_offers'
     " WHERE catalog_slug = ? AND rig_key = ? AND asked = 1"
@@ -92,6 +94,7 @@ def answer_all(conn: sqlite3.Connection, answers: Iterable[tuple[str, str, bool]
     return written
 
 
+# The (object, rig) pairs asked by the first reading's question and not answered yet.
 UNANSWERED = """
 SELECT o.catalog_slug, o.rig_key FROM project_offers o
 WHERE o.asked = 1 AND NOT EXISTS (SELECT 1 FROM project_offer_answers a

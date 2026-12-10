@@ -34,21 +34,28 @@ type Serie = {
   scrivi: (v: number) => string
 }
 
+// Width of the tonight chart in its own units: the night from start to end.
 const W = 1000
+// Planets drawn on the tonight chart's Sun view.
 const PIANETI = ["saturn", "jupiter", "mars", "venus"] as const
+// Line colour of each planet on the tonight chart.
 const COLORE_PIANETA = {
   saturn: "var(--pianeta-0)",
   jupiter: "var(--pianeta-1)",
   mars: "var(--pianeta-2)",
   venus: "var(--pianeta-3)",
 }
+// Line colour of the Moon on the tonight chart.
 const LUNA = "var(--luna-linea)"
+// Hatch of a narrowband shooting window under the tonight chart.
 const TRATTEGGIO = "repeating-linear-gradient(135deg, var(--prot-tenue) 0 3px, transparent 3px 8px)"
+// Pill colours of the night head, by outcome: good, uncertain, not suitable.
 const ESITI = [
   { bg: "var(--buono-fondo)", fg: "var(--buono-testo)" },
   { bg: "var(--incerto-fondo)", fg: "var(--incerto-testo)" },
   { bg: "var(--non-adatto-fondo)", fg: "var(--non-adatto-testo)" },
 ]
+// Pill colours of the night head when there is no verdict.
 const NEUTRA = { bg: "var(--carta-2)", fg: "var(--testo)" }
 
 type Testa = {
@@ -59,6 +66,7 @@ type Testa = {
   sub: string
 }
 
+// An altitude as rounded degrees, or "below the horizon" when negative.
 const sottoOrizzonte = (a: number) =>
   a < 0 ? t("dashboard.chart.below") : `${numero(Math.round(a))}\u00b0`
 
@@ -166,6 +174,7 @@ export function quandoDellaLuna(s: Stanotte): string {
   return detti.join(" \u00b7 ")
 }
 
+// Tonight card of the Dashboard: verdict head, Night or Solar System chart, shooting windows.
 export function DashboardNotte({
   stanotte: s,
   notte,

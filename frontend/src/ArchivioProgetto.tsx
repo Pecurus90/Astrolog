@@ -15,6 +15,7 @@ const FRECCIA = "↗" // glifo-ok: segno della tavola
 const quando = (f: Fine, breve: boolean): string =>
   f.month_only ? meseEAnno(f.on.slice(0, 7)) : giornoMeseAnno(f.on, breve)
 
+// Address of the finished project in Projects, or null when it has none.
 const progetto = (f: Fine): string | null =>
   f.project_id === null ? null : `/progetti?p=${f.project_id}`
 
@@ -38,6 +39,7 @@ const PILLOLA: CSSProperties = {
   textOverflow: "ellipsis",
   textDecoration: "none",
 }
+// Text that does not fit is cut with an ellipsis.
 const TAGLIO: CSSProperties = { overflow: "hidden", textOverflow: "ellipsis" }
 
 /** "Progetto finito 12 feb 2026" sulla carta (sotto i filtri) e nell'elenco (sotto il nome

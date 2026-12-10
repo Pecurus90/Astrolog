@@ -12,7 +12,9 @@ type Notte = components["schemas"]["TonightOut"]
 
 // [T] Planner v84 1038: 600 x 200, from the horizon to the zenith
 const W = 600
+// height of the altitude chart box, horizon at the bottom
 const H = 200
+// y on the altitude chart of an altitude in degrees, clamped from horizon to zenith
 const Y = (a: number) => H - (Math.max(0, Math.min(ZENIT_DEG, a)) / ZENIT_DEG) * H
 
 type Riga = { l: string; v: string }
@@ -38,6 +40,7 @@ const SU_CARTA: Colori = {
   linea: "var(--accento)",
   ora: "var(--testo)",
 }
+// altitude chart colours over the sky's dark glass
 const SUL_VETRO: Colori = {
   buio: "rgba(255,255,255,.07)",
   tenue: "var(--cielo-tenue)",

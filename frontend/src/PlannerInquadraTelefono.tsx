@@ -40,19 +40,27 @@ type Sezione = "notte" | "stagione" | "frame"
 
 // [T] Planner v84 563, 559: the ruler opens full, folds after 4,5 s; after a drag 3,5 s
 const RIGHELLO_MS = 4500
+// ms before the phone ruler folds again after a drag
 const RIGHELLO_DOPO_MS = 3500
 // [T] Planner v84 1147-1148: a tap on the handle (under 8 px) toggles; a pull of 10 px opens
 // the sheet from the access bar, past 140 px all of it; the tap after a pull waits 400 ms
 const TOCCO_PX = 8
+// px of upward pull on the access bar that opens the sheet halfway
 const TIRA_PX = 10
+// px of upward pull past which the sheet opens full
 const TIRA_TUTTO_PX = 140
+// ms a tap on the access bar waits after a pull before it counts
 const DOPO_TIRA_MS = 400
 // [T] Planner v84 1150-1151: the spy reads 40 px under the top; a tab's scroll holds it 700 ms
 const SPIA_PX = 40
+// ms a tab's scroll keeps the scroll spy from moving the active tab
 const SPIA_FERMA_MS = 700
 
+// no-op handler
 const NIENTE = () => {}
+// CSS bottom safe-area inset of the phone screen
 const SICURO_BASSO = "env(safe-area-inset-bottom, 0px)"
+// tabs of the phone plan sheet: tonight, season, frames
 const LINGUETTE: readonly [Sezione, Chiave][] = [
   ["notte", "planner.frame.tonight.title"],
   ["stagione", "planner.season.title"],

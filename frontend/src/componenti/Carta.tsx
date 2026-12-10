@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef } from "react"
 
 import type { Formato } from "./Tema"
 
+// A CSS length or nothing: a bare number becomes pixels, empty or missing gives undefined.
 const misura = (v: number | string | undefined): string | undefined =>
   v === undefined || v === ""
     ? undefined

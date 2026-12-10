@@ -12,6 +12,7 @@ from erfa import ErfaWarning
 
 from .values import Program, Value, as_count, as_number
 
+# Bias-precession matrix at J2000.0, the far end of an of-date to J2000 rotation
 _J2000_PRECESSION = erfa.bp06(2451545.0, 0.0)[1]  # [C IAU 2006 precession at J2000.0 TT]
 
 
@@ -96,6 +97,7 @@ def _target(values: dict[str, Value]) -> tuple[float, float] | None:
     return _sky(ra * 15, dec)
 
 
+# Sign, then degrees or hours, minutes and seconds apart by single spaces
 _SEXAGESIMAL = re.compile(r"([+-]?)(\d{1,3}) (\d{1,2}) (\d{1,2}(?:\.\d+)?)")
 
 

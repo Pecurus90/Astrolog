@@ -30,8 +30,10 @@ GROUP BY night, f.instrument_raw, f.telescope_raw, f.software_raw, f.focal_mm_ra
 # date the two languages disagree.
 NIGHT_OF = f"SELECT {NIGHT_SQL} AS night FROM frames f WHERE f.id = ?"  # noqa: S608
 
+# The camera name as written in the header of each listed frame.
 _RAW_OF = "SELECT id, instrument_raw FROM frames WHERE id IN (SELECT value FROM json_each(?))"
 
+# Header camera names of every frame sharing a night with the listed frames.
 _IN_NIGHTS_OF = f"""
 SELECT f.id, f.instrument_raw FROM frames f
 WHERE {NIGHT_SQL} IN (
@@ -80,6 +82,7 @@ def night_rigs(
 
 
 def _rig_of(sightings: list[_Seen]) -> NightRig | None:
+    """The night's rig if one camera only; optics and focal only if they agree on every frame."""
     cameras, optics_seen = {v[0] for v in sightings}, {v[1] for v in sightings}
     if len(cameras) != 1:
         return None
@@ -95,6 +98,7 @@ def _rig_of(sightings: list[_Seen]) -> NightRig | None:
 def rig_of_night(
     conn: sqlite3.Connection, frame: Row, rigs: dict[str, NightRig]
 ) -> NightRig | None:
+    """The rig of the frame's local night, from the nights' rigs; None if that night has none."""
     return rigs.get(conn.execute(NIGHT_OF, (frame["id"],)).fetchone()["night"])
 
 

@@ -26,6 +26,7 @@ interface Riga {
   attenzione?: boolean
 }
 
+// warning colours of a first-run summary row that needs attention
 const AVVISO = {
   background: "var(--avviso)",
   color: "var(--avviso-testo)",

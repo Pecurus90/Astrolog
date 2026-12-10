@@ -79,8 +79,9 @@ from .models import Health
 
 log = logging.getLogger(__name__)
 
+# Request header carrying the desktop's access token.
 TOKEN_HEADER = "X-AstroLog-Token"  # noqa: S105 - the header's name, not the secret
-OPEN_PATHS = ("/docs", "/redoc", "/openapi.json")
+OPEN_PATHS = ("/docs", "/redoc", "/openapi.json")  # API docs paths served without the token
 
 
 def _is_open(path: str) -> bool:
@@ -96,6 +97,7 @@ def _readable_id(route: APIRoute) -> str:
 
 
 def _scheduler(state: State, every_s: float, stop_event: threading.Event) -> None:
+    """Background loop: every `every_s` seconds a scan round over the active folders, until stop."""
     while not stop_event.wait(every_s):
         # A round that falls (a database held by another write) is logged; the next one comes.
         try:
@@ -105,6 +107,7 @@ def _scheduler(state: State, every_s: float, stop_event: threading.Event) -> Non
 
 
 def _scan_round(state: State, stop_event: threading.Event) -> None:
+    """Scans the active folders one after the other, waiting for each reading; stops when asked."""
     conn = connect(state.db_path)
     try:
         for folder_id in scan.active_folder_ids(conn):
@@ -167,6 +170,7 @@ def _catalog_step(conn: sqlite3.Connection) -> None:
 
 
 def _tonight_at_start(db_path: str | Path) -> None:
+    """At start: tonight's sky and projects, the nights' Moon, the archive criteria rewritten."""
     conn = connect(db_path)
     try:
         _tonight_step(conn, home_site(conn))
@@ -184,6 +188,8 @@ def _tonight_at_start(db_path: str | Path) -> None:
 
 
 def _weather_round(db_path: str, cadence: forecast.Cadence) -> None:
+    """One weather round: climate, Moon calendar, tonight's and catalog sky, night setups, forecast
+    when due, one history step; each failure logged apart."""
     conn = connect(db_path)
     try:
         site = home_site(conn)
@@ -250,6 +256,9 @@ def _load_catalog(db_path: str | Path) -> None:
 def _lifespan(
     scan_every_s: float | None, weather_every_s: float | None
 ) -> Callable[[FastAPI], AbstractAsyncContextManager[None]]:
+    """App lifespan: starts the scan, weather and orbit threads as asked; on close stops and joins
+    every job and thread."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Never the last close: that one locks the file to delete the WAL, and an antivirus on

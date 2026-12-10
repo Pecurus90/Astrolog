@@ -14,8 +14,10 @@ import { usePreferenze } from "./preferenze"
 /** The four ways are the four sources the API writes (sito.md): the chosen way is the source of
  *  the saved sky, until the user opens another. */
 type Via = "frames" | "scale" | "measured" | "service"
+// The four ways to give a site its sky, in the order of their tabs.
 const VIE: readonly Via[] = ["frames", "scale", "measured", "service"]
 
+// A Bortle class as "class N, its sky name".
 const classe = (b: number) => t("sites.sky.class", { n: b, cielo: t(`sky.${b}` as Chiave) })
 // "SQM 21,6", "SQM 21,37": up to two decimals, the trailing zeros fall (tavola `AL.virg`)
 const sqm = (v: number) => numero(Number(v.toFixed(2)))

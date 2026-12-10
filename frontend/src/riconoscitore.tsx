@@ -39,6 +39,7 @@ export function useSolver() {
   })
 }
 
+// ASTAP path field state: writes the path to settings and says if solver and star database exist
 export function useDoveStaASTAP(iniziale = "") {
   const [path, setPath] = useState(iniziale)
   const scritto = useRef<string | undefined>(undefined)

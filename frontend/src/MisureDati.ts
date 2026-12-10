@@ -23,7 +23,9 @@ export interface EsitoDelGruppo {
 /** Cosa si confronta (MisureFrame `tipo`): gli oggetti di una notte, le notti di un oggetto. */
 export type Tipo = "notte" | "oggetto"
 
+// a measure value rounded to a whole number
 const intero = (v: number) => numero(Math.round(v))
+// a value with d decimals and a plus sign when positive
 const conSegno = (v: number, d: number) => `${v >= 0.005 ? "+" : ""}${decimali(v, d)}`
 
 /** Come si scrive il valore di ogni misura, dalla tavola (`MET[k].fmt`, `AMG`). */
@@ -204,6 +206,7 @@ export const ALTRE: { gruppo: Chiave; voci: { chiave: string; nome: string }[] }
   },
 ]
 
+// display name of every frame measure, tiles and other measures, by id
 const NOMI = new Map([
   ...TESSERE.map((x) => [x.id, x.nome] as const),
   ...ALTRE.flatMap((g) => g.voci.map((v) => [v.chiave, v.nome] as const)),
@@ -240,6 +243,7 @@ export function nomeDelGruppo(g: Gruppo): string {
   return g.name ?? (g.night_date ? maiuscola(giornoEMese(g.night_date)) : g.key)
 }
 
+// the statistics (median, quartiles, trend, verdict) of one measure in a frame set
 export function statistica(s: Insieme | undefined, chiave: string): Statistica | undefined {
   return s?.measures.find((x) => x.key === chiave)
 }

@@ -9,6 +9,7 @@ import { type QualeSezione, SEZIONI } from "./sezioniDaConfermare"
 /** Come sta una risposta: senza, in mano da applicare, salvata, salvata e cambiata in mano. */
 export type StatoRisposta = "dare" | "ora" | "salvata" | "cambiata"
 
+// State of an answer from whether one is saved and whether one is in hand.
 export function statoDi(salvata: boolean, inMano: boolean): StatoRisposta {
   if (inMano) return salvata ? "cambiata" : "ora"
   return salvata ? "salvata" : "dare"
@@ -187,6 +188,7 @@ const PILLOLE: Record<StatoParte, { segno: string; fondo: string; testo: string;
     cambiata: { segno: "◐", fondo: "transparent", testo: "var(--testo)", anello: "var(--accento)" }, // glifo-ok: segno della tavola
   }
 
+// Text key of "N unanswered / in hand / saved / changed" on a section of the phone's type list.
 const TIPI: Record<StatoRisposta, Chiave> = {
   dare: "review.type.open",
   ora: "review.type.inHand",
@@ -214,6 +216,7 @@ export const PillolaDi = ({ stato }: { stato: StatoParte }) => (
   <Pillola stato={stato}>{t(PAROLE[stato])}</Pillola>
 )
 
+// Pill coloured by answer state, its sign before the given words.
 export function Pillola({ stato, children }: { stato: StatoParte; children: ReactNode }) {
   const p = PILLOLE[stato]
   return (
@@ -256,6 +259,7 @@ export function Guscio({
   )
 }
 
+// Look of a question's tick in the count card, by answer state.
 const TACCHE: Record<StatoRisposta, CSSProperties> = {
   dare: { background: "transparent", border: "1.5px solid var(--tenue)" },
   ora: { background: "var(--accento)", border: "0" },

@@ -16,8 +16,10 @@ export type Ingrandimento = "intero" | "centro" | "angoli"
 type View = components["schemas"]["View"]
 type PreviewOut = components["schemas"]["PreviewOut"]
 
+// API route of a frame's preview image in one view
 const PATH = "/api/v1/selection/frames/{frame_id}/preview/{view}"
 const TENUTE = 24 // [T] foto in memoria: il blink a 0,1 s e il frame dopo, senza rileggere
+// px of horizontal swipe that moves to the next or previous frame
 const SWIPE_PX = 50 // [D tavola v82: PV.te, 50 px]
 
 interface Foto {
@@ -26,9 +28,12 @@ interface Foto {
   forma: string
 }
 
+// preview loads by frame, view and signature, oldest first, for the in-memory cache
 const memoria = new Map<string, Promise<Foto | null>>()
+// previews already decoded, by the same key, for showing them at once
 const fatte = new Map<string, Foto>()
 
+// downloads a frame preview, decodes it once and returns its object URL and aspect ratio
 async function leggi(id: number, view: View): Promise<Foto | null> {
   const { data } = await api.GET(PATH, {
     params: { path: { frame_id: id, view } },
@@ -125,6 +130,7 @@ export function usePrecarica(id: number | null, view: View, p: PreviewOut | null
   }, [id, view, firma, pronta])
 }
 
+// preview zoom choices with their icons: whole frame, centre, corners
 const ZOOM: { k: Ingrandimento; l: Chiave; d: string }[] = [
   { k: "intero", l: "selection.frame.zoom.whole", d: "M2.5 4.5h13v9h-13z" },
   { k: "centro", l: "selection.frame.zoom.centre", d: "M2.5 4.5h13v9h-13zM7 7.5h4v3h-4z" },
@@ -134,6 +140,7 @@ const ZOOM: { k: Ingrandimento; l: Chiave; d: string }[] = [
     d: "M2.5 3.5h13v11h-13zM6.8 3.5v11M11.2 3.5v11M2.5 7.2h13M2.5 10.8h13",
   },
 ]
+// SVG path of the full-screen icon
 const FULL = "M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4"
 // the 3 x 3 sheet's cells, top row first (ADR 0051): where each sits in the sheet
 const CELLE = [
@@ -148,6 +155,7 @@ const CELLE = [
   "100% 100%",
 ]
 
+// 18 px line icon from an SVG path, for the preview's round buttons
 function Icona({ d }: { d: string }) {
   return (
     <svg

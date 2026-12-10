@@ -27,6 +27,7 @@ type Risposta = components["schemas"]["ObjectEdit"]
 
 // Le due risposte che non sono una voce del campo. Una voce si riconosce dalla sua sigla.
 const ALTRO_NOME = "nome"
+// choice value of the "not an object" answer
 const NON_OGGETTO = "nessuno"
 const ONLINE = "online" // "Usa queste coordinate": la risposta di Sesame diventa un oggetto aggiunto
 
@@ -79,7 +80,9 @@ export function SezioneOggetti({
 
 // [T] Da confermare.dc.html `ricN` (254-260): 5 in vista, poi 50 alla volta
 const PRIMI = 5
+// open-question key meaning the identified objects list is open
 const ELENCO = "objects:"
+// how many more identified objects each "show more" adds
 const ALTRI = 50
 
 /** Gli oggetti identificati: si aprono, si correggono, una scheda alla volta. */
@@ -296,6 +299,7 @@ const METODI: Partial<Record<NonNullable<Scheda["method"]>, Chiave>> = {
   file_name: "review.objects.method.fileName",
   ephemeris: "review.objects.method.ephemeris",
 }
+// words for the identification confidence: low, or high when high or certain
 const FIDUCIE: Partial<Record<NonNullable<Scheda["confidence"]>, Chiave>> = {
   low: "review.objects.confidence.low",
   high: "review.objects.confidence.high",
@@ -356,6 +360,7 @@ function proveDi(scheda: Scheda): Prova[] {
   ]
 }
 
+// review card "which object is it" for one frame group: a found entry, a typed name, or none
 function RigaOggetti({
   indice,
   scheda,

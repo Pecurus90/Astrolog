@@ -24,6 +24,7 @@ export const MISURE = {
   telefono: { gap: "12px" },
 }
 
+// loading skeleton of a summary window (night or object)
 export const SCHELETRO: CartaScheletro[] = [
   {
     h: "220px",
@@ -83,6 +84,7 @@ export function FinestraRiepilogo({
   )
 }
 
+// round previous/next arrow button of a summary window, disabled without a handler
 export function Tondo({
   etichetta,
   segno,
@@ -139,6 +141,7 @@ export function RigaDiTesta({
   )
 }
 
+// round close button of a summary window
 function Croce({ onChiudi }: { onChiudi: () => void }) {
   return (
     <a
@@ -184,6 +187,7 @@ interface RigaSetup {
   icona: keyof typeof ICONE
 }
 
+// a setup's rows in train order: optics, parts, camera, then field of view and scale
 function righe(s: Setup): RigaSetup[] {
   const r: RigaSetup[] = []
   if (s.optics)

@@ -46,6 +46,7 @@ export function SezioneMosaici({
   )
 }
 
+// review question for a sky region shot in panels: is it a mosaic, and its name
 function RigaMosaici({
   indice,
   mosaico,
@@ -147,4 +148,5 @@ const PAROLE: Record<Parola, Chiave> = {
   yes: "review.mosaics.yes",
   no: "review.mosaics.no",
 }
+// the mosaic question's yes and no as answer pairs
 const RISPOSTE = Object.entries(PAROLE) as [Parola, Chiave][]

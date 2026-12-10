@@ -44,6 +44,7 @@ log = logging.getLogger(__name__)
 # (Nielsen, *Response Times: The 3 Important Limits*, 1993); checked between folders.
 PROBE_SECONDS: Final = 10  # [C Nielsen 1993: 10 s attention limit]
 
+# Registered folders with their id, name, root path, creation time and frame count.
 _SELECT = (
     "SELECT f.id, f.name, f.path AS root_path, f.created_at,"
     " (SELECT frames FROM root_frames r WHERE r.root_id = f.id) AS frames FROM pipeline_roots f"
@@ -87,6 +88,7 @@ def _reachable(roots: list[str], deadline: float | None = None) -> dict[str, boo
 
 
 def _out(row: sqlite3.Row, *, reactivated: bool = False) -> FolderOut:
+    """A folder row for the API, with whether its root answers now."""
     return FolderOut(
         **dict(row), reachable=root_readable(row["root_path"]), reactivated=reactivated
     )
@@ -161,6 +163,7 @@ def _overlaps(conn: sqlite3.Connection, root: str) -> tuple[roots.Root | None, l
 
 
 def _overlapping(conn: sqlite3.Connection, root: roots.Root) -> Overlapping:
+    """A registered folder that overlaps the new path: its id, root path and frame count."""
     return Overlapping(id=root.id, root_path=root.path, frames=folder_move.frames(conn, root.id))
 
 
@@ -297,11 +300,13 @@ def _refuse_overlap(conn: sqlite3.Connection, root: str, replaces: list[int]) ->
 
 
 def _inside(outer: roots.Root) -> HTTPException:
+    """The 409 `folder_inside` refusal: the path lies inside an already registered folder."""
     detail = {"code": "folder_inside", "folder_id": outer.id, "root_path": outer.path}
     return HTTPException(status_code=409, detail=detail)
 
 
 def _contains(conn: sqlite3.Connection, held: list[roots.Root]) -> HTTPException:
+    """The 409 `folder_contains` refusal, listing the registered folders the path would hold."""
     folders = [_overlapping(conn, r).model_dump() for r in held]
     return HTTPException(status_code=409, detail={"code": "folder_contains", "folders": folders})
 

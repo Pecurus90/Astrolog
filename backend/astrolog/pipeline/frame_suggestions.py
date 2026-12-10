@@ -26,6 +26,7 @@ WHERE f.image_type = 'light' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
   AND m.outcome IN ('measured', 'too_few_stars')
 ORDER BY f.id
 """
+# Writes a note on a whole setup group: rule, rig, filter, exposure, gain, offset, binning.
 _NOTE = (
     'INSERT INTO pipeline_group_notes (rule, rig_id, filter_id, exposure_ms, gain, "offset",'
     " binning) VALUES (?, ?, ?, ?, ?, ?, ?)"
@@ -87,7 +88,10 @@ class _Shot:
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Empties the frame suggestions and the group notes before a rebuild.
 _CLEAR = ("DELETE FROM pipeline_frame_suggestions", "DELETE FROM pipeline_group_notes")
+# One rule suggested on one frame.
 _SUGGEST = "INSERT INTO pipeline_frame_suggestions (frame_id, rule) VALUES (?, ?)"
 # a setup's note: no filter, exposure, gain, offset, binning
 _NO_SETTINGS = (None, None, None, None, None)
@@ -138,6 +142,7 @@ def _low_signal(conn: sqlite3.Connection, shots: Iterable[_Shot], suggested: set
 def _suggest(
     conn: sqlite3.Connection, frame_ids: Iterable[int], rule: Rule, taken: set[int]
 ) -> set[int]:
+    """Writes the rule's suggestion on frames not already taken; the frame ids written."""
     new = sorted(set(frame_ids) - taken)
     conn.executemany(_SUGGEST, [(i, rule) for i in new])
     return set(new)

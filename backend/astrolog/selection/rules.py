@@ -8,9 +8,13 @@ from typing import Any
 
 from .formula import Measure
 
+# Width of the "at limit" band on the good side of a relative bound, in Qn.
 AT_LIMIT_QN = 1.0  # [P ADR 0039: "al limite" within 1 Qn, control charts 2 and 3 sigma]
+# Start k of a relative rule: discard beyond median +/- k Qn.
 RELATIVE_START = 2.5  # [D Leys et al. 2013, J. Exp. Soc. Psychol. 49:764; ADR 0039 with Qn]
+# Start bound of the Moon separation rule, degrees: discard closer than this.
 MOON_SEPARATION_START = 30.0  # [D DECISIONI v63 2.1: Distanza dalla Luna < 30 gradi]
+# Start bound of the Moon illumination rule, percent: discard above this.
 MOON_ILLUMINATION_START = 65.0  # [D DECISIONI v63 2.1: Luna illuminata > 65 %, la regola 25/65]
 
 
@@ -68,6 +72,7 @@ STARTS: dict[Measure, Rule] = {
 
 
 def _beyond(value: float, bound: float, comparison: Comparison) -> bool:
+    """Whether the value is past the bound in the rule's direction (over, under, or equal-to)."""
     if comparison is Comparison.OVER:
         return value > bound
     if comparison is Comparison.OVER_OR_EQUAL:
@@ -94,6 +99,7 @@ def judge(rule: Rule, value: float, bound: float, dispersion: float | None) -> O
     return Outcome.AT_LIMIT if near else None
 
 
+# A setup and filter's rule rows, then its group's, then the draft's if asked: last one wins.
 _ROWS = """
 SELECT group_key, draft, measure, enabled, kind, comparison, amount FROM selection_rules
 WHERE rig_key = ? AND filter_key = ? AND (group_key = '' OR group_key = ?) AND draft <= ?
@@ -117,7 +123,10 @@ def setup_layered(
     return layered(conn, rig_key, filter_key, **_SETUP_ONLY)
 
 
-_SETUP_ONLY: dict[str, Any] = {"group_key": "", "draft": False}  # mutmut leaves module values
+# module level: mutmut leaves module values
+
+# `layered`'s arguments for the setup's own rows: no group key, not the draft.
+_SETUP_ONLY: dict[str, Any] = {"group_key": "", "draft": False}
 
 
 def layered(
@@ -141,6 +150,7 @@ def layered(
 
 
 def _origin(row: sqlite3.Row) -> Origin:
+    """The layer a written row comes from: draft, group, or setup."""
     if row["draft"]:
         return Origin.DRAFT
     return Origin.GROUP if row["group_key"] else Origin.SETUP
@@ -149,6 +159,7 @@ def _origin(row: sqlite3.Row) -> Origin:
 def rules_for(
     conn: sqlite3.Connection, rig_key: str, filter_key: str, group_key: str, *, draft: bool
 ) -> dict[Measure, Rule]:
+    """The rules that hold for a group, every layer applied (its draft if asked), by measure."""
     layers = layered(conn, rig_key, filter_key, group_key, draft=draft)
     return {m: rule for m, (rule, _) in layers.items()}
 
@@ -166,6 +177,7 @@ def allowed(rule: Rule) -> bool:
     return rule.kind is Kind.VALUE or rule.amount > 0
 
 
+# The setup's formula, then the group's, then the draft's if asked: the last one holds.
 _EXPRESSION = """
 SELECT text, enabled, group_key, draft FROM selection_formulas
 WHERE rig_key = ? AND ((filter_key = '' AND group_key = '') OR (filter_key = ? AND group_key = ?))

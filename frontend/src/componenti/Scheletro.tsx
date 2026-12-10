@@ -43,12 +43,16 @@ export interface PilaScheletro {
   pila: { h?: string; flex?: string; pad?: string; gap?: string; blocchi?: BloccoScheletro[] }[]
 }
 
+// Default skeleton when the page passes none: one card with a title bar and a body.
 const PRIMA: CartaScheletro[] = [{ h: "300px", blocchi: [{ h: "36px", w: "60%" }, { flex: "1" }] }]
 
+// The pieces inside a skeleton group, whether laid as a row, a column or plain children.
 const figliDi = (g: GruppoScheletro): PezzoScheletro[] => g.riga ?? g.colonna ?? g.figli ?? []
+// Whether a skeleton piece is a group of pieces rather than a word or a single block.
 const gruppo = (p: PezzoScheletro): p is GruppoScheletro =>
   typeof p !== "string" && ("riga" in p || "colonna" in p || "figli" in p)
 
+// One grey skeleton block with its height, width, flex and corner radius.
 function Blocco({ b }: { b: BloccoScheletro }) {
   return (
     <span
@@ -79,6 +83,7 @@ function Figlio({ f }: { f: PezzoScheletro }) {
   )
 }
 
+// A piece of a skeleton card: a word, a block, or a row, column or grid of pieces.
 function Pezzo({ x }: { x: PezzoScheletro }) {
   if (typeof x === "string") return <span className="al-c-scheletro__testo-1">{x}</span>
   if (!gruppo(x)) return <Blocco b={x} />

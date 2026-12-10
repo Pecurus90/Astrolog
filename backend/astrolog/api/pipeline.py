@@ -37,10 +37,12 @@ router = APIRouter(prefix="/api/v1", tags=["pipeline"])
 
 
 def _pct(current: int | None, total: int | None) -> int | None:
+    """Progress as a whole percent of the total; None when either is unknown or the total is 0."""
     return round(100 * current / total) if current is not None and total else None
 
 
 def _shown(snapshot: Snapshot) -> WorkerSnapshot:
+    """The worker's snapshot for the API, each stage with its percent done."""
     out = WorkerSnapshot.model_validate(asdict(snapshot))
     for s in out.stages:
         s.pct = _pct(s.current, s.total)
@@ -48,11 +50,13 @@ def _shown(snapshot: Snapshot) -> WorkerSnapshot:
 
 
 def _home_zone(conn: sqlite3.Connection) -> str | None:
+    """Time zone of the home site; None without a home site."""
     home = home_site(conn)
     return home.timezone if home else None
 
 
 def _last_scan(conn: sqlite3.Connection, zone: str | None) -> LastScanOut | None:
+    """The last closed scan gesture: when it ended (and which day), frames new, files not read."""
     row = last_gesture(conn)
     return (
         LastScanOut(
@@ -83,7 +87,7 @@ _SEVERITY = (
     WorkerState.COMPLETED_WITH_ERRORS,
     WorkerState.COMPLETED,
 )
-_STATE_OF = {
+_STATE_OF = {  # a scan receipt's status as the worker state shown
     "ok": WorkerState.COMPLETED,
     "stopped": WorkerState.STOPPED,
     "aborted": WorkerState.ERROR,
@@ -92,6 +96,8 @@ _STATE_OF = {
 
 
 def _state_of(rows: Iterable[Row]) -> WorkerState:
+    """The state of a finished scan gesture: the worst among its folders' receipts."""
+
     def of_row(row: Row) -> WorkerState:
         if row["status"] == "ok" and row["errors"]:
             return WorkerState.COMPLETED_WITH_ERRORS
@@ -120,9 +126,13 @@ _NEVER_READ = (
     " AND NOT EXISTS (SELECT 1 FROM pipeline_scans AS prev WHERE prev.root_id = cur.root_id"
     " AND prev.status = 'ok' AND prev.gesture IS NOT :g) LIMIT 1"
 )
-_FOLDER_PATH = "SELECT path FROM pipeline_roots WHERE id = ?"
+_FOLDER_PATH = "SELECT path FROM pipeline_roots WHERE id = ?"  # a folder's root path by id
 # module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
-_STATUS, _ENDED_AT = "status", "ended_at"
+
+# Receipt row key of its outcome (`status`): ok, stopped, aborted or error; NULL while open.
+_STATUS = "status"
+# Receipt row key of when it ended (`ended_at`); NULL while the folder is still being read.
+_ENDED_AT = "ended_at"
 
 
 def is_first_scan(conn: sqlite3.Connection, gesture: int | None) -> bool:
@@ -170,6 +180,7 @@ def scan_progress(state: State, conn: sqlite3.Connection) -> ScanProgress | None
 
 
 def _folder_path(conn: sqlite3.Connection, folder_id: int) -> str | None:
+    """A folder's root path by id; None when no such folder is registered."""
     row = conn.execute(_FOLDER_PATH, (folder_id,)).fetchone()
     return None if row is None else row[0]
 
@@ -205,6 +216,7 @@ def status(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Pipe
     )
 
 
+# Frames the current solving round has already tried.
 _SOLVED_IN_ROUND = "SELECT COUNT(*) FROM pipeline_solutions WHERE tried_at = ?"
 
 

@@ -20,19 +20,22 @@ from ..ephemeris.minor import magnitude_hg
 
 log = logging.getLogger(__name__)
 
+# Download of the MPC's comet elements, one comet per line.
 # [C MPC, Orbital Elements for Software: every comet, past apparitions too]
 COMETS_URL = "https://www.minorplanetcenter.net/iau/MPCORB/AllCometEls.txt"
+# Download of the MPC's asteroid elements, gzipped.
 # [C MPC, MPCORB: every numbered and multi-opposition minor planet, gzip]
 ASTEROIDS_URL = "https://www.minorplanetcenter.net/iau/MPCORB/MPCORB.DAT.gz"
 EVERY_DAYS = 30  # [P ADR 0026] once turned on, again every month
 RETRY_DAYS = 1  # [T] a failed round is not repeated every hour
 # The BAA charts "minor planets that reach magnitude 12.0 or brighter at opposition", from H, G.
 BRIGHT_AT_OPPOSITION = 12.0  # [U BAA Computing Section, asteroid charts]
+# Asteroid phase slope G used when the MPC gives none.
 DEFAULT_G = 0.15  # [C Bowell et al. 1989: G when none was measured]
 # Near-Earth objects stay out: their brightness is in the encounter, not measured here.
 NEAR_EARTH_Q_AU = 1.3  # [C CNEOS: a near-Earth object has perihelion under 1.3 au]
 ALWAYS_KEPT = "134340"  # [C MPC 134340] in_field leaves Pluto to the minor bodies
-SETTING = "orbits_auto"
+SETTING = "orbits_auto"  # preference key that turns the orbit downloads on
 
 _download = net.download
 
@@ -42,12 +45,14 @@ class Outcome(StrEnum):
     BAD_ANSWER = "bad_answer"
 
 
+# Writes one orbit, touching the row only when its element line changed.
 _UPSERT = """
 INSERT INTO minor_bodies(designation, name, kind, line, updated_at) VALUES(?, ?, ?, ?, ?)
 ON CONFLICT(designation) DO UPDATE SET name = excluded.name, kind = excluded.kind,
   line = excluded.line, updated_at = excluded.updated_at
 WHERE minor_bodies.line <> excluded.line
 """
+# Writes the outcome of the last round, the counts and when the next is due.
 _RECORD = """
 INSERT INTO minor_bodies_fetch(id, attempted_at, status, succeeded_at, comets, asteroids, next_at)
 VALUES(1, :at, :status, :ok_at, :comets, :asteroids, :next)
@@ -55,11 +60,12 @@ ON CONFLICT(id) DO UPDATE SET attempted_at = excluded.attempted_at, status = exc
   succeeded_at = COALESCE(excluded.succeeded_at, minor_bodies_fetch.succeeded_at),
   comets = excluded.comets, asteroids = excluded.asteroids, next_at = excluded.next_at
 """
-_COUNT = "SELECT kind, COUNT(*) AS n FROM minor_bodies GROUP BY kind"
-_LAST = "SELECT succeeded_at, next_at FROM minor_bodies_fetch WHERE id = 1"
+_COUNT = "SELECT kind, COUNT(*) AS n FROM minor_bodies GROUP BY kind"  # stored bodies per kind
+_LAST = "SELECT succeeded_at, next_at FROM minor_bodies_fetch WHERE id = 1"  # last round's times
 
 
 def enabled(conn: sqlite3.Connection) -> bool:
+    """Whether the user turned the orbit downloads on."""
     return config.read(conn).orbits_auto == 1
 
 
@@ -139,6 +145,7 @@ def refresh(conn: sqlite3.Connection, folder: Path, now: datetime) -> int | None
 
 
 def _write(conn: sqlite3.Connection, read: list[tuple[mpc.Orbit, str]], now: datetime) -> int:
+    """Upserts the orbits read in one transaction; rows new or changed."""
     stamp = iso_z(now)
     with transaction(conn):
         before = conn.total_changes
@@ -149,6 +156,7 @@ def _write(conn: sqlite3.Connection, read: list[tuple[mpc.Orbit, str]], now: dat
 
 
 def _record(conn: sqlite3.Connection, now: datetime, status: str) -> None:
+    """Writes the round's outcome and counts; next round in a month, or a day after a failure."""
     counts = {r["kind"]: r["n"] for r in conn.execute(_COUNT)}
     ok = status == Outcome.OK
     wait = EVERY_DAYS if ok else RETRY_DAYS

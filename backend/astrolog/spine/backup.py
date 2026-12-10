@@ -20,14 +20,16 @@ from . import declarations, gear, gear_usage, previews, project_frames, site_req
 
 log = logging.getLogger(__name__)
 
+# Name of the answers file, next to the database.
 FILE_NAME: Final = "risposte.json"
 # The user's requests and the end of a scan both write the file, from different threads.
 _WRITING = threading.Lock()
-VERSION: Final = 1
+VERSION: Final = 1  # Format version of the answers file; another version is not read.
 
 # The whole card (ADR 0021), in one home: a field added to the card travels without a second list.
 # A camera's file-told fields are columns the next scan rewrites: the user's word is a declaration.
 _INSTRUMENT = ("kind", *gear.INSTRUMENT_FIELDS)
+# A site's columns in the file: place, sky, horizon, default.
 _SITE = (
     "name", "latitude", "longitude", "coords_source", "elevation_m", "elevation_source",
     "sky_sqm", "sky_source",
@@ -40,6 +42,7 @@ _SITES = (
 )
 # Not in the export: a declared solver path beats the search, and wrong elsewhere it stops it.
 _STAYS_HERE: Final = config.SECRETS | {"astap_path"}
+# A filter's columns in the file: name, maker, standard, band, colour and specs.
 _FILTER = (
     "name", "brand", "model", "standard", "passband", "is_none", "color", *gear.FILTER_SPECS
 )  # fmt: skip
@@ -52,6 +55,7 @@ _SAMPLE = (
     "  ORDER BY q.state = 'present' DESC, q.id DESC LIMIT 1)"
     " ORDER BY p.rel_path LIMIT ?"
 )
+# Every scanned folder, retired ones included, with its saved sample.
 _ROOTS = "SELECT id, path, name, retired_at, sample_json FROM pipeline_roots ORDER BY id"
 
 
@@ -60,6 +64,7 @@ class BackupError(ValueError):
 
 
 def path_for(db_path: str | Path) -> Path:
+    """The answers file beside a database file."""
     return Path(db_path).with_name(FILE_NAME)
 
 
@@ -120,6 +125,7 @@ def _folder(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
 
 
 def _filter(conn: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
+    """A filter for the file: its card fields and its bands."""
     bands = conn.execute(
         "SELECT band, width_nm FROM filter_bands WHERE filter_id = ? ORDER BY band", (row["id"],)
     )
@@ -163,16 +169,19 @@ def write_if_new_sample(conn: sqlite3.Connection, db_path: str | Path) -> bool:
 
 
 def json_text(data: dict[str, Any]) -> str:
+    """The backup as JSON text, non-ASCII letters kept."""
     return json.dumps(data, ensure_ascii=False)
 
 
 def checked(data: object) -> dict[str, Any]:
+    """The data itself if it is a backup of this version; otherwise raises `BackupError`."""
     if not isinstance(data, dict) or data.get("version") != VERSION:
         raise BackupError("non e' un file di risposte di questa versione")
     return data
 
 
 def load(text: str) -> dict[str, Any]:
+    """A backup parsed from JSON text; text that is not one raises `BackupError`."""
     try:
         return checked(json.loads(text))
     except ValueError as e:
@@ -187,9 +196,11 @@ def read(path: Path) -> dict[str, Any] | None:
 
 
 def has_answers(data: dict[str, Any]) -> bool:
+    """Whether the backup holds at least one answer of any kind."""
     return any(data.get(k) for k in _ANSWERS)
 
 
+# Sections of the file that hold answers: any one filled makes a backup worth offering.
 _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
@@ -253,6 +264,7 @@ def restore(
 
 
 def _restore_config(conn: sqlite3.Connection, data: dict[str, Any], *, this_machine: bool) -> None:
+    """Settings back from the file: known keys only; raises if the moon rule no longer holds."""
     for key, value in data.get("config", {}).items():
         if key not in config.KEYS or (not this_machine and key in _STAYS_HERE):
             continue
@@ -293,14 +305,16 @@ def _restore_answers(conn: sqlite3.Connection, data: dict[str, Any], now: str) -
     _restore_projects(conn, data.get("projects", []))
 
 
+# A project's columns in the file, keyed by object and setup.
 _PROJECT: Final = (
     "catalog_slug", "rig_key", "name", "ra_deg", "dec_deg", "rotation_deg", "cols", "rows",
     "overlap_pct", "finished_at", "origin", "priority", "created_at",
 )  # fmt: skip
 # a file written before a column was added: its value as the schema's default
 _PROJECT_DEFAULTS: Final = {"origin": "planner", "priority": "medium"}
+# A project goal's columns in the file: panel, role, filter, hours and camera settings.
 _GOAL: Final = ("panel", "role", "filter_key", "goal_s", "exposure_s", "gain", "offset", "binning")
-_GOAL_DEFAULTS: Final = {"role": "light"}
+_GOAL_DEFAULTS: Final = {"role": "light"}  # Goal values a file older than the column lacks.
 _PROJECT_COLUMNS: Final = ", ".join(f'"{c}"' for c in _PROJECT)  # "rows" is a word of SQL
 
 
@@ -340,6 +354,7 @@ def _restore_projects(conn: sqlite3.Connection, projects: list[dict[str, Any]]) 
         )
 
 
+# (table, columns) of the keyed answers: selection rules and formulas, offer answers, N.I.N.A.
 _SELECTION: Final = (
     ("selection_rules", ("rig_key", "filter_key", "group_key", "draft", "measure", "enabled",
                          "kind", "comparison", "amount")),
@@ -358,6 +373,7 @@ class _Table(NamedTuple):
 
 
 def _upsert(conn: sqlite3.Connection, t: _Table, row: dict[str, Any], now: str) -> int:
+    """Row id after inserting, or updating on its key, the columns the row carries."""
     table, key = t.name, t.key
     cols = [c for c in t.columns if c in row]
     sets = ", ".join(f"{c} = excluded.{c}" for c in cols if c not in key)
@@ -372,8 +388,11 @@ def _upsert(conn: sqlite3.Connection, t: _Table, row: dict[str, Any], now: str) 
     return found.fetchone()[0]
 
 
+# A site's coordinates and time zone, by name.
 _SITE_WHERE = "SELECT latitude, longitude, timezone FROM sites WHERE name = ?"
+# The home site's id.
 _HOME = "SELECT id FROM sites WHERE is_default = 1"
+# Forgets a site's dismissed Bortle class.
 _KEEP_OUT = "DELETE FROM site_sky_dismissed WHERE site_id = ?"
 
 
@@ -427,14 +446,19 @@ def _restore_folder(conn: sqlite3.Connection, folder: dict[str, Any], now: str) 
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Clears "no filter" from the other filters: the file's one wins.
 _NONE_MOVES = "UPDATE filters SET is_none = 0 WHERE is_none = 1 AND name <> ?"
+# Clears a standard from the other filters: one filter per standard.
 _STANDARD_MOVES = "UPDATE filters SET standard = NULL WHERE standard = ? AND name <> ?"
-_FILTERS = _Table("filters", _FILTER, ("name",))
-_BANDS_OUT = "DELETE FROM filter_bands WHERE filter_id = ?"
+_FILTERS = _Table("filters", _FILTER, ("name",))  # Filters table, restored by name.
+_BANDS_OUT = "DELETE FROM filter_bands WHERE filter_id = ?"  # Drops a filter's bands.
+# Inserts one band, with its width in nm, on a filter.
 _BANDS_IN = "INSERT INTO filter_bands(filter_id, band, width_nm) VALUES(?, ?, ?)"
 
 
 def _restore_filter(conn: sqlite3.Connection, f: dict[str, Any], now: str) -> None:
+    """A filter back by name, bands replaced; the file's "no filter" and standard win."""
     if f.get("is_none"):
         conn.execute(_NONE_MOVES, (f["name"],))
     if f.get("standard"):  # one row per standard: the file's wins, as for "no filter"

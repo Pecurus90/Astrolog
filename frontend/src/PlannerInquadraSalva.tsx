@@ -57,6 +57,7 @@ interface Bottone {
   no: boolean
 }
 
+// the save-project button's words and state: new, saved, update, save anyway, or disabled why
 function bottoneDi(p: PlannerCreate | undefined, salvato: Salvato | null): Bottone {
   const motivo = p?.reason ?? null
   const nuovo = {

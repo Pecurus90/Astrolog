@@ -10,8 +10,10 @@ import { tipoDi } from "./RigaDellArchivio"
 const RISULTATI = { desktop: 7, telefono: 6 }
 // [T] typing pause before Sesame is asked: one question per word, not per letter
 const PAUSA_ONLINE_MS = 600
+// display name of each online database Sesame answers from
 const FONTI: Record<string, string> = { simbad: "SIMBAD", ned: "NED", vizier: "VizieR" }
 
+// the value once it has stayed unchanged for ms milliseconds (debounce)
 function useDopo<T>(valore: T, ms: number): T {
   const [fermo, setFermo] = useState(valore)
   useEffect(() => {

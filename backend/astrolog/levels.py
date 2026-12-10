@@ -13,16 +13,21 @@ class Verdict(StrEnum):
     NOGO = "nogo"
 
 
+# Tilt across the field, percent, up to which it is good.
 TILT_GOOD_PCT = 10.0  # [C ASTAP manual: "equal or less than 10% ... good"; software-ok]
+# Tilt across the field, percent, from which it is a problem.
 TILT_PROBLEM_PCT = 20.0  # [C ASTAP manual: "equal or more than 20% ... tilt problem"; software-ok]
 # FWHM in pixels: under 1.5 badly undersampled, 2-3 ideal, past 3 oversampled
 SEVERE_UNDER_PX = 1.5  # [C Howell et al. 1996, PASP 108:1074]
+# Lower edge of the ideal star FWHM, pixels.
 IDEAL_LOW_PX = 2.0  # [C AAVSO CCD Photometry Guide; Diffraction Limited]
+# Upper edge of the ideal star FWHM, pixels; past it oversampled.
 IDEAL_HIGH_PX = 3.0  # [C AAVSO CCD Photometry Guide; Diffraction Limited]
 
 
 # The Moon's lit percent: dark time under 0.25, grey to 0.65, then bright
 MOON_GREY_PCT = 25.0  # [C ING Technical Note 127: dark time lit fraction under 0.25]
+# Moon lit percent from which the time is bright, past grey.
 MOON_BRIGHT_PCT = 65.0  # [C ING Technical Note 127: grey time to 0.65, then bright]
 
 

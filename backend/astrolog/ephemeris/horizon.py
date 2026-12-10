@@ -8,12 +8,15 @@ from dataclasses import dataclass
 
 Point = tuple[float, float]
 
+# Separators between azimuth and altitude on a horizon line.
 # [C N.I.N.A. CustomHorizon.cs, FromReader_Standard: tab, space, comma and semicolon split]
 _SPLIT = re.compile(r"[\t ,;]+")
 # Plain decimals only: float() would also take nan, inf, 1_0 and non-ASCII digits.
 _NUMBER = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)", re.ASCII)
+# Fewest azimuth-altitude pairs a horizon file needs.
 # [C N.I.N.A. CustomHorizon.cs, GroomHorizonData: fewer than two entries is not a horizon]
 MIN_POINTS = 2
+# Azimuth of a full turn, degrees.
 FULL_TURN = 360.0  # [C N.I.N.A. CustomHorizon.cs, GroomHorizonData: the edges 0 and 360]
 
 
@@ -30,6 +33,7 @@ class HorizonFile:
 
 
 def parse_hrz(text: str) -> HorizonFile:
+    """A `.hrz` horizon as azimuth-altitude points, edges 0 and 360 closed; too few: error."""
     by_azimuth: dict[float, float] = {}
     for raw in text.lstrip("\ufeff").splitlines():
         pair = _pair(raw.strip())
@@ -43,6 +47,7 @@ def parse_hrz(text: str) -> HorizonFile:
 
 
 def _pair(line: str) -> Point | None:
+    """One line as (azimuth, altitude) degrees; comment, wrong count or out of range: None."""
     if not line or line.startswith("#"):
         return None
     columns = [c for c in _SPLIT.split(line) if c]

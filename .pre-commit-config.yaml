@@ -9,8 +9,8 @@ repos:
     hooks:
       - {id: check-merge-conflict, stages: [pre-commit, manual]}
       - {id: check-case-conflict, stages: [pre-commit, manual]}
-      # The object catalogue is data shipped with the app, rebuilt as a whole.
-      - {id: check-added-large-files, stages: [pre-commit, manual], exclude: ^backend/astrolog/catalog/data/}
+      # Object catalogue: data shipped with the app; code catalogue: text generated from the code.
+      - {id: check-added-large-files, stages: [pre-commit, manual], exclude: ^(backend/astrolog/catalog/data/|docs/catalogo-codice\.md$)}
       - {id: detect-private-key, stages: [pre-commit, manual]}
       - {id: check-yaml, stages: [pre-commit, manual]}
       - {id: check-toml, stages: [pre-commit, manual]}
@@ -82,7 +82,8 @@ repos:
         language: pygrep
         entry: '(?i)\b(pixinsight|maxim|thesky ?x|sharpcap|asi ?studio|ekos|kstars|seestar|siril|backyard ?eos|nebulosity|astroart|astro photography tool)\b(?!.*software-ok)'
         types: [text]
-        exclude: ^(old/|\.pre-commit-config\.yaml$|tools/test_precommit_rules\.py$)
+        # the catalogue repeats checked docstrings, their software-ok stripped
+        exclude: ^(old/|\.pre-commit-config\.yaml$|tools/test_precommit_rules\.py$|docs/catalogo-codice\.md$)
         stages: [pre-commit, manual]
       # CLAUDE.md's comment rule, checked here so no reviewer has to read prose for it.
       - id: comment-rule
@@ -106,6 +107,22 @@ repos:
         entry: python tools/registro.py
         pass_filenames: false
         files: ^(backend/astrolog/.*\.py|docs/adr/.*\.md|docs/registro\.md|tools/registro.*)$
+        stages: [pre-commit, manual]
+      # Every function, component and constant says what it does; docs/catalogo-codice.md is generated.
+      - id: code-catalogue
+        name: every item described, code catalogue up to date
+        language: system
+        entry: python tools/catalogo_codice.py
+        pass_filenames: false
+        files: ^(backend/astrolog/.*\.py|frontend/src/.*\.(ts|tsx)|docs/catalogo-codice\.md|tools/catalogo_codice\.py|frontend/catalogo-codice\.cjs)$
+        stages: [pre-commit, manual]
+      # A new or rewritten function: its 5 closest answered in tools/simili_risposte.txt, any recipe.
+      - id: similar-answered
+        name: every similar of a new function answered
+        language: system
+        entry: python tools/simili.py
+        pass_filenames: false
+        files: ^(backend/astrolog/.*\.py|frontend/src/.*\.(ts|tsx)|tools/simili(_risposte\.txt|\.py))$
         stages: [pre-commit, manual]
       # A test that disappears is declared with its reason, never lost in a diff.
       - id: removed-tests

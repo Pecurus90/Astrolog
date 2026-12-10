@@ -22,8 +22,10 @@ export type Esito = components["schemas"]["FilesOutcomeOut"]
 export type Piano = components["schemas"]["DeletionPlanOut"]
 export type StatoFrame = FrameG["state"]
 
+// query key prefix of every frame selection read, to reread them together
 export const CHIAVE = ["selection"] as const
 
+// reads the frame selection view: nights to pick from, chosen ones, discard and remain totals
 export function useVista(notti: readonly string[]) {
   return useQuery({
     queryKey: [...CHIAVE, "view", notti],
@@ -38,6 +40,7 @@ export function useVista(notti: readonly string[]) {
   })
 }
 
+// reads the frames of one selection tab, with their measures, for the chart
 export function useGrafico(notti: readonly string[], linguetta: string | null) {
   return useQuery({
     queryKey: [...CHIAVE, "frames", notti, linguetta],
@@ -53,6 +56,7 @@ export function useGrafico(notti: readonly string[], linguetta: string | null) {
   })
 }
 
+// reads one selection group's detail: its threshold rules, expression and what they discard
 export function useDettaglio(chiave: string | null) {
   return useQuery({
     queryKey: [...CHIAVE, "group", chiave],
@@ -79,6 +83,7 @@ export interface Misura {
   unita: string
 }
 
+// a selection measure from its key, number format and unit; the name key follows the key
 const m = (k: string, forma: Forma, unita = ""): Misura => ({
   k,
   nome: `selection.m.${k}` as Chiave,
@@ -110,12 +115,15 @@ export const ALTRE_MISURE: readonly Misura[] = [
   m("moon_illumination", "percento"),
 ]
 
+// every selection measure, tabs and dropdown, by key
 const TUTTE = new Map([...MISURE, ...ALTRE_MISURE].map((x) => [x.k, x]))
 
+// a selection measure by key; an unknown one gets two decimals and no unit
 export function misuraDi(k: string): Misura {
   return TUTTE.get(k) ?? m(k, "due")
 }
 
+// a selection measure's translated name, or its key when unknown
 export function nomeMisura(k: string): string {
   return TUTTE.has(k) ? t(misuraDi(k).nome) : k
 }
@@ -187,6 +195,7 @@ export function motiviCheScartano(f: FrameG, arcsec: boolean): string[] {
 /** Lo stato del frame a schermo: segno, parola, la classe del segno (tavola, `ST`). */
 export type Stato = "aside" | "discardByHand" | "keptByHand" | "notMeasured" | "discard" | "kept"
 
+// a frame's on-screen state: set aside, kept or discarded by hand or by thresholds, unmeasured
 export function statoDi(f: FrameG): Stato {
   if (f.in_scartate) return "aside"
   const per: Record<StatoFrame, Stato> = {
@@ -199,6 +208,7 @@ export function statoDi(f: FrameG): Stato {
   return per[f.state]
 }
 
+// sign of each frame state: arrow for set aside, cross for discard, check for kept
 export const SEGNO_STATO: Record<Stato, string> = {
   aside: "\u2192",
   discardByHand: "\u2715",
@@ -218,6 +228,7 @@ export const CLASSE_STATO: Record<Stato, string> = {
   kept: "al-segno al-sel__segno--tenuto",
 }
 
+// whether a frame state means it goes to discard, by thresholds or by hand
 export const daScartare = (s: Stato): boolean => s === "discard" || s === "discardByHand"
 
 /** Il nome di una linguetta: "L - 300 s - guadagno 0", solo cio' che la distingue (tavola `cfO`). */
@@ -258,6 +269,7 @@ export function giudizioDi(f: FrameG, r: Regola): Giudizio | null {
   return "dentro"
 }
 
+// pill outcome, sign and word of a rule's verdict on a frame: in, at limit, out, off
 export const PILLOLA_GIUDIZIO: Record<
   Giudizio,
   { es: "buona" | "avviso" | "no" | "spenta"; s: string; t: Chiave }

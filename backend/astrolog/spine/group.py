@@ -22,9 +22,11 @@ from .stages import StageName, StageStatus, ready, set_status
 
 log = logging.getLogger(__name__)
 
+# What the group stage counts in its done event.
 COUNTS = ("linked", "nights", "sessions", "waiting", "swept", "errors")
 # module level: mutmut changes the case of text in functions, and a log line is read by nobody
-_MOON_FALLEN = "notti: la Luna delle notti non scritta"
+
+_MOON_FALLEN = "notti: la Luna delle notti non scritta"  # Log: the nights' Moon rows not written.
 
 
 class GroupReason(StrEnum):
@@ -120,6 +122,7 @@ def _sweep(conn: sqlite3.Connection) -> int:
 def _one_frame(
     conn: sqlite3.Connection, frame_id: int, known: Sites, counts: dict[str, int]
 ) -> None:
+    """Puts one frame in its night and session, or marks it waiting with the reason."""
     frame = store.frame(conn, frame_id)
     now = now_iso()
     where = _where(conn, frame, known)
@@ -182,6 +185,7 @@ def _lent(
 
 
 def _with_timezone(site: Site, frame: sqlite3.Row, *, answered: bool) -> _Placed | GroupReason:
+    """The frame placed at the site on its night in the site's zone; a reason if no zone."""
     date = night_date(frame["date_obs"], site.timezone) if site.timezone else None
     if date is None:
         return GroupReason.SITE_NO_TIMEZONE
@@ -208,6 +212,7 @@ def _session(
     rig_id: int | None,
     counts: dict[str, int],
 ) -> int:
+    """Id of the session of that night, object and rig, created and counted if new."""
     row = store.session(conn, night_id, object_id, rig_id)
     if row is not None:
         return row["id"]

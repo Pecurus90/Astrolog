@@ -15,6 +15,7 @@ from .models_gear import CameraBiasIn, CameraBiasOut, OffsetBias, OffsetBiasIn
 
 router = APIRouter(prefix="/api/v1", tags=["gear"])
 
+# Whether any light frame writes this camera with this offset.
 _SEEN = (
     "SELECT 1 FROM pipeline_cards WHERE camera = ? AND offset IS ? AND frame_type = 'light' LIMIT 1"
 )

@@ -16,8 +16,10 @@ import { tokenFromPage } from "./token"
  */
 const CHIAVE_HEADER = "X-AstroLog-Token"
 
+// The access token the page carries, or null when it carries none (as on the NAS).
 const chiave = tokenFromPage(document)
 
+// Typed API client: every request of the app goes through it, with the token when there is one.
 export const api = createClient<paths>({
   baseUrl: "/",
   // Senza chiave NON si manda l'intestazione: e' il caso del NAS, e una intestazione vuota

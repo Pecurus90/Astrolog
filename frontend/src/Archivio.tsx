@@ -34,6 +34,7 @@ import { numero, t } from "./i18n"
 // Venti alla volta (tavola, "Mostra altri 20").
 const PER_VOLTA = 20
 
+// The archive's two views: cards or list.
 const VISTE = ["carte", "elenco"] as const
 type Vista = (typeof VISTE)[number]
 // Le icone delle due viste (tavola, `visT`).
@@ -52,17 +53,21 @@ const scheletro = (tel: boolean): CartaScheletro[] => [
 const ATTESA_MS = 250
 // Le forme che la rotta accetta; un valore storto nell'indirizzo non stringe.
 const CHIAVE = /^.{1,200}$/s
+// A numeric id, the only form the criteria chosen by id accept.
 const ID = /^\d+$/
+// Archive criteria whose address values are ids: site, optics, camera.
 const PER_ID: ReadonlySet<ChiaveCriterio> = new Set(["site", "optics", "camera"])
 
 type Scelte = Record<ChiaveCriterio, string[]>
 
+// The archive criteria chosen in the address; ids must be numeric, empty values dropped.
 function scelteDa(indirizzo: URLSearchParams): Scelte {
   return Object.fromEntries(
     CRITERI.map((k) => [k, indirizzo.getAll(k).filter((v) => (PER_ID.has(k) ? ID.test(v) : v !== ""))]),
   ) as Scelte
 }
 
+// One page of the archive from /api/v1/archive for the given filters and search.
 async function chiedi(query: Record<string, unknown>): Promise<Elenco> {
   const { data, error } = await api.GET("/api/v1/archive", { params: { query } })
   if (error) throw new Error(t("archive.failed"))

@@ -22,18 +22,21 @@ export interface GiornoNotti {
 
 // signs of the delivery's tema.js (SEGNI), "?" for no weather
 const SEGNI: Record<EsitoNotte, string> = { 0: "\u2713", 1: "!", 2: "\u2715", [-1]: "?" }
+// Day colours of the nights calendar by outcome: good, uncertain, not suitable, no weather.
 const TINTE: Record<EsitoNotte, { fondo: string; testo: string }> = {
   0: { fondo: "var(--buono-fondo)", testo: "var(--buono-testo)" },
   1: { fondo: "var(--incerto-fondo)", testo: "var(--incerto-testo)" },
   2: { fondo: "var(--non-adatto-fondo)", testo: "var(--non-adatto-testo)" },
   [-1]: { fondo: "var(--carta-2)", testo: "var(--testo)" },
 }
+// Legend of the nights calendar: each outcome with its words.
 const LEGENDA: [EsitoNotte, Chiave][] = [
   [0, "ui.outcome.good"],
   [1, "ui.outcome.uncertain"],
   [2, "ui.outcome.unsuitable"],
   [-1, "ui.calendar.noWeather"],
 ]
+// Weekday heads of the nights calendar, Monday first.
 const SETTIMANA: Chiave[] = [
   "ui.calendar.mon",
   "ui.calendar.tue",
@@ -44,6 +47,7 @@ const SETTIMANA: Chiave[] = [
   "ui.calendar.sun",
 ]
 
+// Sizes of the nights calendar on phone and desktop: gaps, buttons, cells, fonts.
 const MISURE = {
   telefono: {
     gap: "12px",
@@ -73,6 +77,7 @@ const MISURE = {
   },
 } as const
 
+// A month or day number with two digits, as in an ISO date.
 const due = (n: number): string => String(n).padStart(2, "0")
 
 /** Monday-first column of a date: grid geometry, not a judgement. */

@@ -35,6 +35,8 @@ def start(state: State, steps: Iterable[tuple[StageName, Factory]]) -> Snapshot:
 
 
 def _same_pictures(state: State) -> Callable[[], object]:
+    """End-of-job hook: the pipeline behind redraws the "same for all" previews, unless stopped."""
+
     def at_end() -> object:
         return None if state.board.stop_requested() else state.behind.refresh_previews()
 

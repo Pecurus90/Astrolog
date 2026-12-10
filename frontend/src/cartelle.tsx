@@ -9,6 +9,7 @@ import { type Chiave, numero, t } from "./i18n"
 
 type Probe = components["schemas"]["ProbeOut"]
 
+// text key for each reason the backend refuses moving a registered folder
 export const RIFIUTI_SPOSTA: Record<string, Chiave> = {
   not_the_same_folder: "folders.move.notSame",
   folder_exists: "folders.move.exists",

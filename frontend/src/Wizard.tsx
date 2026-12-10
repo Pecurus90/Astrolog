@@ -27,6 +27,7 @@ type Cartelle = components["schemas"]["FolderList"]
 const PASSI = ["nome", "sito", "tema", "cartelle", "seeing"] as const
 type Passo = (typeof PASSI)[number] | "astap"
 
+// name of each first-run step: name, site, theme, folders, services, solver
 const NOMI: Record<Passo, Chiave> = {
   nome: "wizard.step.name",
   sito: "wizard.step.site",
@@ -36,6 +37,7 @@ const NOMI: Record<Passo, Chiave> = {
   astap: "wizard.step.solver",
 }
 
+// text saying why each first-run step is asked
 const PERCHE: Record<Passo, Chiave> = {
   nome: "wizard.name.why",
   sito: "wizard.site.why",

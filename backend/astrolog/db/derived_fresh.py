@@ -8,6 +8,7 @@ ARCHIVE = "archive_options"
 
 
 def is_fresh(conn: sqlite3.Connection) -> bool:
+    """Whether the Archive's derived tables are current with their inputs."""
     found = conn.execute("SELECT 1 FROM derived_fresh WHERE name = ?", (ARCHIVE,)).fetchone()
     return found is not None
 

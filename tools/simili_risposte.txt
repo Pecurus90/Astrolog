@@ -1,0 +1,4 @@
+# Risposte del controllo dei simili (tools/simili.py, piano 44.3.2.2): una riga per coppia,
+#   <file> <nome> -> <file> <nome>: diversa perche' <motivo>
+#   <file> <nome> -> <file> <nome>: si usa quella     (ferma il commit: la nuova va tolta)
+# Una risposta resta: e' la ragione per cui due funzioni vicine esistono tutte e due.

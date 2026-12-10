@@ -39,6 +39,7 @@ type Dettaglio = components["schemas"]["NightDetail"]
 
 class NonTrovata extends Error {}
 
+// fetches a night's detail from the API; a missing night throws NonTrovata
 async function dettaglio(id: number): Promise<Dettaglio> {
   const { data, error, response } = await api.GET("/api/v1/nights/{night_id}", {
     params: { path: { night_id: id } },
@@ -48,6 +49,7 @@ async function dettaglio(id: number): Promise<Dettaglio> {
   return data
 }
 
+// fetches a night's frame measures from the API
 async function misure(id: number) {
   const { data, error } = await api.GET("/api/v1/nights/{night_id}/measures", {
     params: { path: { night_id: id } },
@@ -56,6 +58,7 @@ async function misure(id: number) {
   return data
 }
 
+// night summary window: head, setups, objects shot and frame measures; gone or failed notices
 export function TuttoDellaNotte({
   id,
   formato,
@@ -161,6 +164,7 @@ export function TuttoDellaNotte({
   )
 }
 
+// night summary head card: time span, hours or frames, sky pill, filters and key numbers
 function Testa({
   d,
   misure: m,
@@ -233,6 +237,7 @@ function Testa({
   )
 }
 
+// an object's distance in light years or millions of them, or "unknown"
 export function distanza(f: components["schemas"]["ObjectFacts"]): string {
   if (!f.distance) return t("window.fact.distance.none")
   return t(f.distance.unit === "ly" ? "window.fact.ly" : "window.fact.mly", {
@@ -240,12 +245,14 @@ export function distanza(f: components["schemas"]["ObjectFacts"]): string {
   })
 }
 
+// an object's real size in light years, or "unknown"
 export function estensione(f: components["schemas"]["ObjectFacts"]): string {
   return f.extent_ly != null
     ? t("window.fact.extent.value", { n: numero(f.extent_ly) })
     : t("window.fact.extent.none")
 }
 
+// the night's objects card: each with type, constellation, distance, size, frames and link
 function Oggetti({
   d,
   formato,

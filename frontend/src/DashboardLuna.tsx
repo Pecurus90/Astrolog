@@ -65,6 +65,7 @@ function cosaRipreso(g: GiornoDetto): string {
     .join(" \u00b7 ")
 }
 
+// Moon card of the Dashboard: tonight's phase and pills, details, month calendar with shot nights.
 export function DashboardLuna({
   stanotte: s,
   meteo,

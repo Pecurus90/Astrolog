@@ -15,6 +15,7 @@ from .project_sky import Nights, Span, ask_of, running
 
 # Raised when a row is computed another way: every row is rewritten.
 VERSION = 1  # [T] a counter, not a rule
+# Columns of a project's tonight: state, transit, Moon distance, visible and exposure seconds.
 COLUMNS = (
     "project_id", "basis", "night_date", "state", "transit", "moon_deg", "visible_s",
     "exposure_s",
@@ -23,6 +24,7 @@ COLUMNS = (
 HALF_HOUR = dt.timedelta(minutes=30)
 # A visible stretch the forecast does not reach, past this, makes the exposure unknown.
 _GAP_S = 60  # [T] a minute of rounding at the edges, not a rule
+# A night's hourly forecast at a site, from one weather model.
 _HOURS = "SELECT hours_json FROM weather_view WHERE site_id = ? AND model = ? AND night_date = ?"
 
 
@@ -33,6 +35,7 @@ class State(StrEnum):
 
 
 def _overlap_s(span: Span, lo: dt.datetime, hi: dt.datetime) -> float:
+    """Seconds a time span shares with the interval lo-hi, 0 if apart."""
     return max((min(span[1], hi) - max(span[0], lo)).total_seconds(), 0.0)
 
 
@@ -60,6 +63,8 @@ def forecast_hours(conn: sqlite3.Connection, site_id: int, day: str) -> list[dic
 
 
 def _seen(nights: Nights, ask_args: tuple, day: str, hours: list[dict]) -> tuple[object, ...]:
+    """A project's night: forecast state, night-time transit, Moon distance in degrees, visible
+    seconds and weighted exposure seconds."""
     ask = ask_of(*ask_args)
     seen = nights.seen(ask, day)
     transit = seen.transit

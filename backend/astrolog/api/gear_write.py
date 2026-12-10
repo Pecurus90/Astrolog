@@ -220,6 +220,7 @@ def delete_filter(
 
 
 def _deleting(conn: sqlite3.Connection, act: Callable[[], None]) -> None:
+    """Runs a gear deletion in one write; a piece still used by frames or rigs becomes a 409."""
     try:
         with write.writing(conn):
             act()

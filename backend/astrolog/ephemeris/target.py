@@ -78,11 +78,13 @@ def target_night(
 
 
 def _floor(minimum: float, horizon: Horizon | None, az: float) -> float:
+    """Lowest usable altitude at an azimuth: the minimum, or the site horizon there if higher."""
     wall = None if horizon is None else horizon(az)
     return minimum if wall is None else max(minimum, wall)
 
 
 def _local(span: Span, start: dt.datetime) -> Span:
+    """A span moved into the zone of `start`."""
     return span[0].astimezone(start.tzinfo), span[1].astimezone(start.tzinfo)
 
 
@@ -107,6 +109,7 @@ def _above(instants: Sequence[dt.datetime], margins: Sequence[float]) -> list[Sp
 
 
 def _intersect(a: Sequence[Span], b: Sequence[Span]) -> list[Span]:
+    """Overlaps of two lists of time spans, sorted."""
     out = []
     for a0, a1 in a:
         for b0, b1 in b:

@@ -44,6 +44,7 @@ def _catalog_name(conn: sqlite3.Connection, ra: float, dec: float, reach: float)
 
 
 def _most_frames(conn: sqlite3.Connection, mosaic_id: int) -> str:
+    """Name of the object most of the mosaic's counting frames show; empty if none."""
     rows = conn.execute(
         f"SELECT o.catalog_slug, o.id, {obj.NAME_COLUMNS}"  # noqa: S608 - constant fragments
         f" FROM {proposals.PANEL_FRAMES} JOIN objects o ON o.id = f.object_id"

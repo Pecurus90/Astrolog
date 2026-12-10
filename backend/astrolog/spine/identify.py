@@ -50,13 +50,20 @@ from .stages import StageName, StageStatus, ready, set_status
 
 log = logging.getLogger(__name__)
 
+# What the identify stage counts in its done event.
 COUNTS = ("linked", "new_objects", "review", "waiting", "name_taken", "swept", "errors")
+# How many sky candidates a frame lists.
 CANDIDATES_LIMIT = 6  # [P docs/domini/spina-identify.md]
 # module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
-_OBJECT_RAW, _FINGERPRINT, _FOUND_KEY = "object_raw", "fingerprint", "found_key"
+
+_OBJECT_RAW = "object_raw"  # Frame row key of the object name as the header writes it.
+_FINGERPRINT = "fingerprint"  # Frame row key of its fingerprint, the key answers are kept on.
+_FOUND_KEY = "found_key"  # Frame row key of the key the object was found under.
+# Row key of the object read from the file's name.
 _FILE_OBJECT = "file_object"
-# and a log line's text and keys, read by nobody
-_NO_SLUG, _TO = "identify: la parola dell'utente punta a uno slug che non c'e'", "a"
+# Warning text when the user's word points to a catalog slug that does not exist; read by nobody.
+_NO_SLUG = "identify: la parola dell'utente punta a uno slug che non c'e'"
+_TO = "a"  # Extra key of the `_NO_SLUG` warning: the missing slug.
 
 
 def candidates(
@@ -155,6 +162,7 @@ def _minors_pointed(
 
 
 def _said_site(moment: dict[str, Any]) -> tuple[float, float] | None:
+    """Latitude and longitude the frame's header gives, degrees; None if either is missing."""
     lat, lon = moment["site_lat"], moment["site_lon"]
     return None if lat is None or lon is None else (lat, lon)
 

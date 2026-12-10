@@ -89,6 +89,7 @@ function modoDi(risposta: Risposta | undefined, miei: readonly Mio[]): Modo {
   return miei.length > 0 ? "mio" : "nuovo"
 }
 
+// review question for one unrecognised header filter: an existing filter, or a new one
 function RigaFiltri({
   filtro,
   miei,

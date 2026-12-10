@@ -38,6 +38,7 @@ export function CampoDelSetup({
   )
 }
 
+// Field of view of a setup: sides and sky-measured scale, its frame beside the others and the Moon.
 function Campo({ pagina, setup: r, formato }: { pagina: Pagina; setup: Setup; formato: Formato }) {
   const { modo } = useTema()
   const m = MISURE_DETTAGLIO[formato]
@@ -122,6 +123,7 @@ function Campo({ pagina, setup: r, formato }: { pagina: Pagina; setup: Setup; fo
   )
 }
 
+// Numbers card of a setup: each measured value with its verdict pill, note or what is missing.
 function Dati({
   setup,
   conti,
@@ -176,6 +178,7 @@ function Dati({
   )
 }
 
+// Filters card of a setup: the filters with their band colour and a ring of their share.
 function Filtri({ setup, formato }: { setup: Setup; formato: Formato }) {
   const m = MISURE_DETTAGLIO[formato]
   const fette = setup.parts.flatMap((p) =>

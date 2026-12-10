@@ -38,6 +38,7 @@ const FORME: Record<Exclude<FormaScelta, "interruttore">, string> = {
   risposta: "al-scelta al-scelta--risposta",
 }
 
+// Extra class of a choice for the background it sits on.
 const FONDI = {
   carta: "",
   carta2: " al-scelta--fondo-carta-2",
@@ -52,6 +53,7 @@ interface Voce {
   clic: (e: MouseEvent) => void
 }
 
+// An option ready to draw: chosen and disabled as ARIA strings, and its click (none if disabled).
 const voce = (o: OpzioneScelta): Voce => {
   const sel = o.sel === true
   const no = o.no === true && !sel
@@ -66,6 +68,7 @@ const voce = (o: OpzioneScelta): Voce => {
   }
 }
 
+// Colour dot of an option (a filter's tint), and its line sample when asked.
 function Tinta({ o, linea = true }: { o: OpzioneScelta; linea?: boolean }) {
   return (
     <>

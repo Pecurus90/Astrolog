@@ -57,7 +57,9 @@ import { LaScelta, type Mese, meseDi } from "./SelezioneScelta"
 type Scelta = "keep" | "discard" | null
 type Passo = { id: number; prima: Scelta }[]
 
+// how many manual keep/discard steps Undo remembers
 const STORIA = 30 // [D tavola v82: \u00abAnnulla\u00bb, gli ultimi 30 gesti]
+// measures a selection threshold can be set on from the chart
 const REGOLE = new Set([
   "fwhm",
   "stars",
@@ -91,6 +93,7 @@ function perTenere(f: FrameG): Scelta {
   return f.verdicts.some((v) => !v.at_limit) ? "keep" : null
 }
 
+// page notice when there are no nights to select frames from, linking to folder settings
 function Vuoto({ formato }: { formato: Formato }) {
   const vai = useNavigate()
   return (
@@ -105,6 +108,7 @@ function Vuoto({ formato }: { formato: Formato }) {
   )
 }
 
+// frame selection page head: title, lead line and link to its settings
 function Testa({ tel }: { tel: boolean }) {
   return (
     <div className="al-sel__riga-1">
@@ -129,6 +133,7 @@ function Testa({ tel }: { tel: boolean }) {
   )
 }
 
+// frame selection page: the chosen nights' frames, loading, failure or empty notice
 export function Selezione() {
   const formato = useFormato()
   const [indirizzo] = useSearchParams()
@@ -170,6 +175,7 @@ export function Selezione() {
   )
 }
 
+// frame selection with data: night calendar, measure chart, thresholds, frame preview and files
 function Piena({
   vista,
   setNotti,
@@ -708,6 +714,7 @@ function Piena({
   )
 }
 
+// switch between bar and line view of the selection chart
 function SceltaVista({ linee, setLinee }: { linee: boolean; setLinee: (l: boolean) => void }) {
   const voci = [
     { k: false, l: t("selection.view.bars"), d: "M5 20V10M10 20V4M15 20v-7M20 20v-11" },

@@ -37,7 +37,7 @@ DISPLAY_ORDER = (
 )  # fmt: skip
 
 
-PASSBANDS = frozenset(Passband)
+PASSBANDS = frozenset(Passband)  # every passband of the closed domain
 # Screwed in front of a colour camera they stay themselves; a broad band there is the matrix (OSC).
 SCREW_ON = frozenset({
     Passband.HA, Passband.OIII, Passband.SII, Passband.HB, Passband.DUO_HAOIII,
@@ -59,7 +59,7 @@ BANDS = (
     Passband.OIII,
     Passband.SII,
 )
-_NARROW = frozenset({Passband.HA, Passband.HB, Passband.OIII, Passband.SII})
+_NARROW = frozenset({Passband.HA, Passband.HB, Passband.OIII, Passband.SII})  # emission lines
 # Pairs with a name of their own in the closed domain; any other pair is MULTI_NB.
 _DUO = {
     frozenset({Passband.HA, Passband.OIII}): Passband.DUO_HAOIII,

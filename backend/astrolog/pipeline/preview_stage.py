@@ -18,8 +18,9 @@ from .preview import Curve, curves_of, planes_of, thumbnail, tile_sheet
 log = logging.getLogger(__name__)
 
 COLOURS = "colours"  # a matrix not R G B (CYGM): no superpixel for it
-WRITTEN = "written"
+WRITTEN = "written"  # preview outcome: the frame's pictures are on disk
 
+# Card and header columns a preview needs: fingerprint, Bayer matrix and offsets, row order
 _CARDS = (
     "fr.fingerprint, c.bayer, h.header ->> '$.BAYERPAT' AS BAYERPAT,"
     " h.header ->> '$.XBAYROFF' AS XBAYROFF, h.header ->> '$.YBAYROFF' AS YBAYROFF,"
@@ -54,6 +55,7 @@ _WRITTEN = (
     " JOIN pipeline_frames AS fr ON fr.id = p.frame_id JOIN pipeline_files AS f ON f.id = p.file_id"
     " WHERE f.root_id = :root AND p.version = :version AND p.outcome = 'written'"
 )
+# Writes a frame's preview row, replacing the earlier one and clearing its "same" curve
 _UPSERT = (
     "INSERT INTO pipeline_previews (frame_id, file_id, version, outcome, curve, same_curve,"
     " written_at) VALUES (:frame_id, :file_id, :version, :outcome, :curve, NULL, :written_at)"
@@ -70,14 +72,17 @@ class Made:
 
 
 def encoded(curves: tuple[Curve, ...]) -> str:
+    """Stretch curves as JSON [[shadows, midtone], ...], one pair per plane."""
     return json.dumps([[c.shadows, c.midtone] for c in curves])
 
 
 def decoded(text: str) -> tuple[Curve, ...]:
+    """Stretch curves back from their JSON [[shadows, midtone], ...]."""
     return tuple(Curve(float(s), float(m)) for s, m in json.loads(text))
 
 
 def top_down(row: sqlite3.Row) -> bool:
+    """Whether the header's ROWORDER says TOP-DOWN: first stored row drawn on top."""
     return str(row["ROWORDER"] or "").strip().upper() == "TOP-DOWN"
 
 
@@ -105,6 +110,7 @@ def made_from(folder: Path, row: sqlite3.Row, read: Pixels | Unmeasurable) -> Ma
 
 
 def write_row(conn: sqlite3.Connection, frame_id: int, file_id: int, made: Made, now: str) -> None:
+    """Records a frame's preview outcome and curve for this preview version."""
     conn.execute(_UPSERT, {"frame_id": frame_id, "file_id": file_id,
                            "version": frame_previews.VERSION, "outcome": made.outcome,
                            "curve": made.curve, "written_at": now})  # fmt: skip
@@ -185,6 +191,8 @@ def refresh_same(conn: sqlite3.Connection, *, stop: threading.Event | None = Non
 
 
 def _same_written(folder: Path, row: sqlite3.Row) -> bool:
+    """Writes the frame's "same for all" picture on its group's wanted curve; whether it did.
+    The reference copies its own picture; others are read and stretched again."""
     fingerprint = row["fingerprint"]
     if row["wanted"] == row["own"]:  # the reference itself: its own picture, nothing read
         own = frame_previews.read(folder, fingerprint, View.OWN)

@@ -109,6 +109,7 @@ class RigSpacers(BaseModel):
     piece_ids: list[int]
 
 
+# Shared field: a gear row's bar length, percent of the most used of its group.
 BAR = Field(
     description="Its hours on the most used of its group, 3-100: rigs among rigs, filters among "
     "filters, a piece among its kind. Never under 3, so a short bar still shows; null without "

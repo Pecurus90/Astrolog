@@ -69,6 +69,8 @@ def detach_waiting(conn: sqlite3.Connection, now: str | None = None) -> list[int
 def _stop(
     conn: sqlite3.Connection, frames: list[int], now: str | None, *, rewrite: bool = True
 ) -> None:
+    """Requeue frames from where waiting starts and detach what they gave; then the derived
+    tables are rewritten, unless `rewrite` is off."""
     invalidate(conn, frames, WAITING_FROM, now)
     detach(conn, frames)
     if rewrite:

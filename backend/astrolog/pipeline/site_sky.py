@@ -21,10 +21,10 @@ from .frame_rules import LOW_EXTENDED_DEG
 # "No-Sun no-Moon": "Sun below -18 deg and Moon below -5 deg" (Sun: astronomical night,
 # `twilight.ASTRO_DEG`); Moon light still reaches the sky just under the horizon
 MOON_BELOW_DEG = -5.0  # [C Bara et al. 2021, arXiv 2104.10616]
-WINDOW_MONTHS = 12  # [D ADR 0039]
+WINDOW_MONTHS = 12  # Months back from the last one a site's sky level is read on. [D ADR 0039]
 # Enough to separate the level from the season [D ADR 0039: "6 months" skews up to 0.13 mag]
 MIN_MONTHS = 4
-MAX_HOLE_MONTHS = 3  # [D ADR 0039]
+MAX_HOLE_MONTHS = 3  # Longest run of months without frames the window allows. [D ADR 0039]
 # One wave a year, "m0 + A sin[2 pi (t - t0)]" without the trend
 YEAR_DAYS = 365.25  # [C Shah et al. 2025, arXiv 2507.11343 App. F]
 
@@ -39,13 +39,16 @@ _FRAMES = (  # SQM_SHOTS is a constant: nothing from outside in the text
     " WHERE k.sun_altitude_deg < :sun AND k.moon_altitude_deg < :moon AND k.altitude_deg > :low"
     f" AND {SQM_SHOTS}"
 )
+# The frames that count, with a sky brightness and the camera bias known
 GOOD = _FRAMES + " AND q.sqm IS NOT NULL AND q.bias_adu IS NOT NULL"
 # Would count with the camera bias: the reason a site without nights gives
 NO_BIAS = _FRAMES + " AND q.outcome = 'measured' AND q.bias_adu IS NULL"
 
+# Columns of a site's measured sky level: nights, months, SQM, span and monthly marks.
 COLUMNS = (
     "site_id", "nights", "months", "sqm", "first_night", "last_night", "marks_json", "computed_at",
 )  # fmt: skip
+# Columns of a site's row saying why it has no sky level
 MISSING_COLUMNS = ("site_id", "reason", "computed_at")
 
 
@@ -79,6 +82,7 @@ def level_of(nights: dict[str, float]) -> SkyLevel:
 
 
 def _month_index(day: dt.date) -> int:
+    """Months since year 0 of the date's month: consecutive months, consecutive numbers."""
     return day.year * 12 + day.month - 1
 
 

@@ -19,6 +19,7 @@ from PIL import Image
 from ..clock import now_iso
 from ..vocab.instruments import InstrumentKind
 
+# Folder beside the database holding the shrunk production photos.
 FOLDER: Final = "anteprime"
 # [P docs/domini/archivio.md] the limit the error text names
 MAX_BYTES: Final = 40 * 1024 * 1024
@@ -27,7 +28,7 @@ MAX_PIXELS: Final = 60_000_000
 # [T] three times the slot's 400 px at 1440: sharp on a 2x screen, a few hundred kB
 LONG_SIDE: Final = 1200
 QUALITY: Final = 85  # [T] Pillow's own advice: above 95 the file grows, nothing shows
-_FORMATS: Final = ("JPEG", "PNG", "WEBP")
+_FORMATS: Final = ("JPEG", "PNG", "WEBP")  # Image formats a production photo is accepted in.
 # [C CIPA DC-008 Exif 2.32, tag 0x0112 Orientation] -> the transpose that stands it up,
 # the same table as PIL.ImageOps.exif_transpose
 _ORIENTATION: Final = {
@@ -39,6 +40,7 @@ _ORIENTATION: Final = {
     7: Image.Transpose.TRANSVERSE,
     8: Image.Transpose.ROTATE_90,
 }
+# EXIF tag number of a photo's orientation.
 _EXIF_ORIENTATION: Final = 0x0112  # [C CIPA DC-008 Exif 2.32: Orientation]
 # What Pillow raises on a broken file is not only UnidentifiedImageError
 _BROKEN = (OSError, ValueError, SyntaxError, struct.error)
@@ -65,6 +67,7 @@ class Slot:
 
 
 def folder_of(db_path: str | Path) -> Path:
+    """The photos' folder beside this database file."""
     return Path(db_path).with_name(FOLDER)
 
 
@@ -86,6 +89,7 @@ def shrink(raw: bytes) -> bytes:
 
 
 def _shrunk(raw: bytes) -> bytes:
+    """Decode a checked image, refuse it past the pixel limit, shrink, stand upright, as JPEG."""
     Image.open(io.BytesIO(raw), formats=_FORMATS).verify()  # verify leaves the image unusable
     im = Image.open(io.BytesIO(raw), formats=_FORMATS)
     if im.width * im.height > MAX_PIXELS:
@@ -117,6 +121,7 @@ def _eight_bits(im: Image.Image) -> Image.Image:
 
 
 def digest_of(jpeg: bytes) -> str:
+    """A photo's SHA-256 in hex, its file name in the photos' folder."""
     return hashlib.sha256(jpeg).hexdigest()
 
 
@@ -138,14 +143,17 @@ def _is_digest(value: object) -> bool:
 
 
 def read(db_path: str | Path, digest: str) -> bytes | None:
+    """The kept JPEG bytes of a photo by its digest, None if the file is missing."""
     path = folder_of(db_path) / f"{digest}.jpg"
     return path.read_bytes() if path.exists() else None
 
 
+# SQL condition picking one slot's row, bound by `_key`.
 _SLOT = "owner_kind = ? AND owner_key = ? AND optics IS ? AND camera IS ?"
 
 
 def _key(s: Slot) -> tuple[str, str, str | None, str | None]:
+    """A slot's (owner kind, owner key, optics, camera), the values of `_SLOT`."""
     return s.owner_kind, s.owner_key, s.optics, s.camera
 
 
@@ -165,6 +173,7 @@ def put(conn: sqlite3.Connection, db_path: str | Path, slot: Slot, raw: bytes) -
 
 
 def remove(conn: sqlite3.Connection, db_path: str | Path, slot: Slot) -> bool:
+    """Empty a production's photo slot, its file deleted if unused; False if it had none."""
     old = digest_in(conn, slot)
     if old is None:
         return False
@@ -174,6 +183,7 @@ def remove(conn: sqlite3.Connection, db_path: str | Path, slot: Slot) -> bool:
 
 
 def digest_in(conn: sqlite3.Connection, slot: Slot) -> str | None:
+    """The digest of the photo in a slot, None if empty."""
     row = conn.execute(
         f"SELECT sha256 FROM production_previews WHERE {_SLOT}",  # noqa: S608
         _key(slot),
@@ -182,6 +192,7 @@ def digest_in(conn: sqlite3.Connection, slot: Slot) -> str | None:
 
 
 def updated_at(conn: sqlite3.Connection, slot: Slot) -> str | None:
+    """When a slot's photo was last written, None if empty."""
     row = conn.execute(
         f"SELECT updated_at FROM production_previews WHERE {_SLOT}",  # noqa: S608
         _key(slot),
@@ -190,17 +201,20 @@ def updated_at(conn: sqlite3.Connection, slot: Slot) -> str | None:
 
 
 def _drop_if_unused(conn: sqlite3.Connection, db_path: str | Path, digest: str) -> None:
+    """Delete a photo's file when no slot holds it any more."""
     used = conn.execute("SELECT 1 FROM production_previews WHERE sha256 = ?", (digest,)).fetchone()
     if used is None:
         (folder_of(db_path) / f"{digest}.jpg").unlink(missing_ok=True)
 
 
 def drop_unused(conn: sqlite3.Connection, db_path: str | Path, digests: Iterable[str]) -> None:
+    """Delete the files of these photos that no slot holds any more."""
     for digest in set(digests):
         _drop_if_unused(conn, db_path, digest)
 
 
 def in_use(conn: sqlite3.Connection) -> set[str]:
+    """Digests of every photo some slot holds."""
     return {r[0] for r in conn.execute("SELECT sha256 FROM production_previews")}
 
 
@@ -250,6 +264,7 @@ def follow_instrument(
 
 
 def _other(column: str) -> str:
+    """The other instrument column of a slot: camera for optics, optics for camera."""
     return "camera" if column == "optics" else "optics"
 
 
@@ -290,6 +305,7 @@ def follow_names(conn: sqlite3.Connection, corrected: str, same_name: str) -> No
     )
 
 
+# Columns of `production_previews` a backup carries, in order.
 _COLUMNS = ("owner_kind", "owner_key", "optics", "camera", "sha256", "updated_at")
 
 

@@ -32,6 +32,7 @@ PENDING = (  # SQM_SHOTS is a constant: nothing from outside in the text
     f" AND {SQM_SHOTS} ORDER BY k.frame_id"
 )
 
+# The declared bias, ADU, of a camera at an offset
 BIAS = "SELECT bias_adu FROM pipeline_camera_bias WHERE camera = ? AND offset IS ?"
 
 # Every camera and offset the lights write, and every declared bias, even one back from a backup.
@@ -45,8 +46,11 @@ BIASES = (
     ") GROUP BY camera, offset ORDER BY camera, offset"
 )
 
+# Drops the bias of a camera at an offset
 _FORGET_BIAS = "DELETE FROM pipeline_camera_bias WHERE camera = ? AND offset IS ?"
+# Declares the bias of a camera at an offset
 _WRITE_BIAS = "INSERT INTO pipeline_camera_bias (camera, offset, bias_adu) VALUES (?, ?, ?)"
+# Measured sky brightness rows of a camera at an offset, with what recomputing them needs
 _BIASED_SHOTS = (
     "SELECT q.frame_id, q.zero_point_mag, q.sky_adu, q.colour, k.airmass, s.cd1_2, s.cd2_2"
     " FROM pipeline_sqm AS q JOIN pipeline_sky AS k ON k.frame_id = q.frame_id"
@@ -54,6 +58,7 @@ _BIASED_SHOTS = (
     " JOIN pipeline_cards AS c ON c.file_id = q.file_id"
     " WHERE q.outcome = 'measured' AND c.camera = ? AND c.offset IS ?"
 )
+# Writes a shot's bias and the sky brightness computed with it
 _REWRITE_SQM = "UPDATE pipeline_sqm SET bias_adu = ?, sqm = ? WHERE frame_id = ?"
 # Spellings without a bias whose siblings (same camera of the page, same offset) have one bias
 _HEIRS = """
@@ -70,6 +75,7 @@ HAVING MIN(b.bias_adu) = MAX(b.bias_adu)
 ORDER BY o.camera, o.offset
 """
 
+# Writes a shot's sky brightness row: outcome, zero point, sky, bias, SQM, time taken
 INSERT = (
     "INSERT INTO pipeline_sqm (frame_id, file_id, outcome, catalogue, zero_point_mag,"
     " calibration_stars, sky_adu, colour, bias_adu, sqm, duration_s, computed_at)"
@@ -148,6 +154,8 @@ def _set_bias(conn: sqlite3.Connection, camera: str, offset: int | None, bias_ad
 def _measured(
     conn: sqlite3.Connection, path: Path, row: sqlite3.Row, catalogue: tuple[Path, str]
 ) -> dict[str, object]:
+    """A shot's sky brightness row from its pixels and the catalogue: zero point, sky, bias and
+    SQM in mag/arcsec^2, or why not (no altitude, unreadable, calibration failed)."""
     values: dict[str, object] = {
         "frame_id": row["frame_id"], "file_id": None, "outcome": "no_altitude",
         "catalogue": None, "zero_point_mag": None, "calibration_stars": None, "sky_adu": None,
@@ -184,6 +192,7 @@ def _brightness(shot: Mapping[str, Any], bias_adu: float | None) -> float | None
 
 
 def _wcs(row: sqlite3.Row) -> Wcs:
+    """The shot's solved WCS: centre, reference pixel, CD matrix."""
     return Wcs(
         row["ra_deg"], row["dec_deg"], (row["crpix1"], row["crpix2"]),
         (row["cd1_1"], row["cd1_2"], row["cd2_1"], row["cd2_2"]),

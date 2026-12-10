@@ -18,8 +18,10 @@ _OBJECT_NAME = """COALESCE(
          (SELECT n.name FROM objects o JOIN object_names n ON n.object_id = o.id
            WHERE o.catalog_slug = p.catalog_slug AND n.is_primary = 1),
          c.name, a.name, p.catalog_slug) AS object_name"""
+# Joins naming a project's object: its catalog entry or its added object.
 _NAMES = """LEFT JOIN catalog_entries c ON c.slug = p.catalog_slug
 LEFT JOIN added_objects a ON :added || a.key = p.catalog_slug"""
+# Every project with its object's names, its ahead row and its tonight row.
 _PROJECTS = f"""
 SELECT p.*, {_OBJECT_NAME},
        c.common_name, h.grp, h.back_month, h.stalled_since, h.stalled_first, h.stalled_last,
@@ -30,8 +32,11 @@ FROM projects p {_NAMES}
 LEFT JOIN project_ahead h ON h.project_id = p.id
 LEFT JOIN project_tonight t ON t.project_id = p.id
 """  # noqa: S608 - constant fragments of this file
+# Columns of a project's tonight row, read with a `t_` prefix.
 _TONIGHT = ("state", "transit", "moon_deg", "visible_s", "exposure_s")
+# Columns of a project's written measures.
 _MEASURES = ("frames", "fwhm_arcsec", "fwhm_px", "eccentricity", "sqm", "sampling")
+# A project's nights: site, dark and Moon, frames and integration s, newest first.
 _NIGHTS = """
 SELECT n.id, n.night_date, s.name AS site, m.dark_s, m.moonless_dark_s, m.illumination_pct,
        COUNT(*) AS frames, COALESCE(SUM(f.exposure_s), 0) AS integration_s
@@ -43,19 +48,24 @@ GROUP BY n.id ORDER BY n.night_date DESC, n.id DESC
 """
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case; rows are read
 # as dicts for the same reason, `sqlite3.Row` ignores a key's case too
-_FILTERS = "SELECT name, passband FROM filters"
-_HOURS = "SELECT * FROM project_hours WHERE {}"
+
+_FILTERS = "SELECT name, passband FROM filters"  # Every filter's name and band.
+_HOURS = "SELECT * FROM project_hours WHERE {}"  # Projects' hours per filter, `{}` a condition.
 _GOALS = "SELECT * FROM project_goals WHERE role = 'light' AND {}"  # stars have no goal
+# A project's whole plan: every goal, by role, panel and filter.
 _PLAN = "SELECT * FROM project_goals WHERE project_id = ? ORDER BY role, panel, filter_key"
-_ONE = "project_id = ?"
-_ALL = "1"
-_BY_ID = " WHERE p.id = :id"
+_ONE = "project_id = ?"  # Condition: one project.
+_ALL = "1"  # Condition: every project.
+_BY_ID = " WHERE p.id = :id"  # Narrows the projects read to one.
 # Alta, Media, Bassa first (planner.md, "Crea"), then the order of creation
 _IN_ORDER = " ORDER BY CASE p.priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END, p.id"
+# A project's visible seconds per month, and whether the month is good.
 _SEASONS = "SELECT month, visible_s, good FROM project_seasons WHERE project_id = ? ORDER BY month"
+# A project's measure medians.
 _MEASURED = f"SELECT {', '.join(_MEASURES)} FROM project_measures WHERE project_id = ?"  # noqa: S608
-_OFFER_HOURS = "SELECT * FROM project_offer_hours WHERE {}"
-_OF_SLUG = "catalog_slug = ?"
+_OFFER_HOURS = "SELECT * FROM project_offer_hours WHERE {}"  # Hours of the offered pairs.
+_OF_SLUG = "catalog_slug = ?"  # Condition: one object.
+# How many asked project offers wait for an answer.
 _WAITING = f"SELECT COUNT(*) FROM ({UNANSWERED})"  # noqa: S608 - constant fragments
 
 
@@ -65,6 +75,7 @@ def _filters(conn: sqlite3.Connection) -> dict[str, tuple[str, str]]:
 
 
 def _dicts(cursor: sqlite3.Cursor) -> list[dict[str, Any]]:
+    """A query's rows as plain dicts, keys case-sensitive."""
     return [dict(r) for r in cursor]
 
 
@@ -101,17 +112,20 @@ def goal_rows(slots: list[dict], panels: int) -> list[dict]:
 
 
 def goal_of(slots: list[dict], panels: int) -> float | None:
+    """A project's goal in seconds, summed over the rows that count; None without one."""
     rows = goal_rows(slots, panels)
     return sum(s["goal_s"] for s in rows) if rows else None
 
 
 def _framing(r: dict[str, Any]) -> dict | None:
+    """A row's framing (centre, angle, grid, overlap), None without a centre."""
     if r["ra_deg"] is None:
         return None
     return {k: r[k] for k in FRAMING_COLUMNS}
 
 
 def _panels_of(r: dict[str, Any]) -> int:
+    """A project's panel count: its grid's cells with a framing, else 1."""
     return r["cols"] * r["rows"] if r["ra_deg"] is not None else 1
 
 
@@ -161,6 +175,7 @@ def panels(slots: list[dict], count: int) -> list[dict]:
 
 
 def _stalled(r: dict[str, Any]) -> dict:
+    """A stalled project's since date, first and last empty month, and months stalled."""
     return {
         "since": r["stalled_since"], "first_month": r["stalled_first"],
         "last_month": r["stalled_last"], "for_months": r["stalled_for_months"],
@@ -170,6 +185,7 @@ def _stalled(r: dict[str, Any]) -> dict:
 def _row(
     r: dict[str, Any], slots: list[dict], rig: tuple[int | None, str | None], last: str | None
 ) -> dict:
+    """A Progetti row: names, rig, group, hours done and goal, bar, nights, panels, tonight."""
     done = sum(s["done_s"] for s in slots)
     count = _panels_of(r)
     goal = goal_of(slots, count)
@@ -195,17 +211,20 @@ def _row(
 
 
 def _tonight(r: dict[str, Any]) -> dict | None:
+    """A project's written tonight: state, transit, Moon, visible s, exposure; None if unwritten."""
     if r["t_state"] is None:
         return None
     return {"night_date": r["t_night"], **{k: r[f"t_{k}"] for k in _TONIGHT}}
 
 
 def _rigs(conn: sqlite3.Connection) -> dict[str, tuple[int, str | None]]:
+    """Rig key -> (rig id, its title)."""
     titles = rigs.titles(conn)
     return {key: (r["id"], titles.get(r["id"])) for key, r in rigs.rigs_with_keys(conn)}
 
 
 def rows(conn: sqlite3.Connection, project_id: int | None = None) -> list[dict]:
+    """Progetti rows, all or one project's, by priority then creation."""
     where, args = (_ONE, (project_id,)) if project_id is not None else (_ALL, ())
     hours = _hours(conn, where, args)
     by_key = _rigs(conn)
@@ -218,6 +237,7 @@ def rows(conn: sqlite3.Connection, project_id: int | None = None) -> list[dict]:
 
 
 def detail(conn: sqlite3.Connection, project_id: int) -> dict | None:
+    """A project's row with its filters, nights, saved plan, months and measures; None if gone."""
     found = rows(conn, project_id)
     if not found:
         return None
@@ -280,6 +300,7 @@ _FOUND = "SELECT * FROM project_offers WHERE catalog_slug = ? ORDER BY integrati
 def _offer_hours(
     conn: sqlite3.Connection, slug: str | None = None
 ) -> dict[tuple[str, str], list[dict]]:
+    """Hours per filter of each (object, rig) with frames and no project, most done first."""
     names = _filters(conn)
     hours: dict[tuple[str, str], list[dict]] = defaultdict(list)
     where, args = (_ALL, ()) if slug is None else (_OF_SLUG, (slug,))

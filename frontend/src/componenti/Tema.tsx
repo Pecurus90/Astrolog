@@ -14,13 +14,17 @@ export interface Veste {
   accento: Accento
 }
 
+// Theme worn before any choice and in place of an unknown one: dark, amber.
 const PARTENZA: Veste = { modo: "scuro", accento: "ambra" }
 
+// The theme in force where a component sits, as the nearest Tema set it.
 const Contesto = createContext<Veste>(PARTENZA)
 // The user's saved choice (Impostazioni, Tema): what a `Tema` without props wears.
 const Salvata = createContext<Veste>(PARTENZA)
 
+// The theme modes a user can save: dark, light, automatic.
 const SCELTE: readonly ModoScelto[] = ["scuro", "chiaro", "automatico"]
+// The five accent colours of the theme.
 export const ACCENTI: readonly Accento[] = ["originale", "ambra", "turchese", "corallo", "ghiaccio"]
 
 /** What the user saved: Automatico stays itself, unlike the `Veste` worn. */

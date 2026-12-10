@@ -37,6 +37,7 @@ window.addEventListener("vite:preloadError", () => {
   window.location.reload()
 })
 
+// the page node the app mounts into
 const radice = document.getElementById("root")
 if (!radice) {
   // La pagina la serve il backend da `index.html`: se questo nodo manca, il file servito non e'

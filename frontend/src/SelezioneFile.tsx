@@ -31,9 +31,11 @@ export interface Avanzamento {
   tot: number
 }
 
+// "1 folder" or "n folders"
 const cartelle = (n: number) =>
   t(n === 1 ? "selection.folders.one" : "selection.folders.many", { n: numero(n) })
 
+// the error code in an API refusal's detail, or empty
 function codice(errore: unknown): string {
   const d = (errore as { detail?: { code?: unknown } } | null)?.detail
   return typeof d === "object" && d !== null && typeof d.code === "string" ? d.code : ""
@@ -220,6 +222,7 @@ export function useGestiFile(dove: (id: number) => string, nome: (id: number) =>
   }
 }
 
+// card of frames to discard by filter and by hand, what remains, Undo and move to "scartate"
 export function DaScartare({
   vista,
   tel,
@@ -294,6 +297,7 @@ export function DaScartare({
   )
 }
 
+// progress bar of frames being moved, done of total
 export function Barra({ avanza }: { avanza: Avanzamento }) {
   return (
     <div className="al-sel__sposta" aria-live="polite">
@@ -321,6 +325,7 @@ export function Barra({ avanza }: { avanza: Avanzamento }) {
   )
 }
 
+// card of frames already in "scartate" by folder: bring back, or delete from disk
 export function InScartate({
   vista,
   tel,
@@ -400,6 +405,7 @@ export function InScartate({
   )
 }
 
+// dialog confirming the move of the frames to discard into "scartate"
 export function ChiediSposta({
   vista,
   ok,
@@ -450,6 +456,7 @@ export function ChiediSposta({
   )
 }
 
+// dialog confirming deletion from disk of the set-aside frames, per the backend's plan
 export function ChiediElimina({
   piano,
   cambiato,
@@ -529,6 +536,7 @@ export function ChiediElimina({
   )
 }
 
+// the frame selection's last file message as a notice block, or nothing
 export function Avvisi({ messaggio, formato }: { messaggio: Messaggio | null; formato: Formato }) {
   if (!messaggio) return null
   return (
@@ -548,6 +556,7 @@ export function Avvisi({ messaggio, formato }: { messaggio: Messaggio | null; fo
   )
 }
 
+// toolbar of selected frames: how many, their actions, and clear selection
 export function BarraSelezione({
   n,
   azioni,

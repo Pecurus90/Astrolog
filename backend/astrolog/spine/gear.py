@@ -32,7 +32,9 @@ INSTRUMENT_FIELDS = (
     "thickness_mm", "prism_mm", "filter_size", "step_um", "total_steps", "weight_kg",
     "payload_kg", "payload_no_cw_kg", "slots", "notes",
 )  # fmt: skip
+# A filter card's physical fields: size, thickness, mounted, made for fast optics.
 FILTER_SPECS = ("filter_size", "thickness_mm", "mounted", "fast_optics")
+# Every field a filter card accepts from the user.
 FILTER_FIELDS = ("name", "brand", "model", *FILTER_SPECS)
 
 
@@ -43,6 +45,7 @@ def _set_fields(
     fields: Mapping[str, Any],
     allowed: Collection[str],
 ) -> bool:
+    """Updates a row's allowed fields among those given; whether any was there to write."""
     chosen = {k: v for k, v in fields.items() if k in allowed}
     if not chosen:
         return False
@@ -235,6 +238,7 @@ def _saved_band(conn: sqlite3.Connection, filter_id: int) -> Passband:
     return passband_from_bands(saved)
 
 
+# The bands saved on a filter.
 _SAVED_BANDS = "SELECT band FROM filter_bands WHERE filter_id = ?"
 
 
@@ -313,11 +317,14 @@ def filter_mergeable(src: Row, dst: Row) -> bool:
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# A filter's row, by id.
 _FILTER_BY_ID = "SELECT id, name, is_none, passband, standard FROM filters WHERE id = ?"
-_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"
+_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"  # Frames shot through a filter.
+# Unlinks every frame from a filter (filter_id set NULL), by filter id.
 _FRAMES_OFF_FILTER = "UPDATE frames SET filter_id = NULL WHERE filter_id = ?"
-_DELETE_FILTER = "DELETE FROM filters WHERE id = ?"
-_STANDARD_MOVES = "UPDATE filters SET standard = ? WHERE id = ?"
+_DELETE_FILTER = "DELETE FROM filters WHERE id = ?"  # Deletes a filter, by id.
+_STANDARD_MOVES = "UPDATE filters SET standard = ? WHERE id = ?"  # Gives a filter a standard.
 
 
 def merge_filter(

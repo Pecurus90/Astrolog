@@ -16,8 +16,10 @@ type Esito =
 
 // Where the keys are asked: addresses, not texts to translate (tavola `SezioneServizi`).
 export const METEOBLUE = "https://www.meteoblue.com/it/weather-api"
+// page where the light pollution map key is asked
 const CIELO = "https://www.lightpollutionmap.info/"
 
+// Sign before the outcome of a service key check: accepted, refused, or a trouble.
 const SEGNI: Record<Esito, string> = {
   ok: "✓", // glifo-ok: segno della tavola
   removed: "",
@@ -40,6 +42,7 @@ type Servizio = {
   dopo: string[][]
 }
 
+// External services with a key: meteoblue for the weather, the light pollution map for sites.
 const SERVIZI: Servizio[] = [
   {
     nome: "settings.services.meteoblue",
@@ -113,6 +116,7 @@ export function Servizi() {
   )
 }
 
+// Card of one service key: what it gives, where to get it, the key's end, change, remove, check.
 function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
   const cache = useQueryClient()
   const nome = t(s.nome)

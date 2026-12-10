@@ -8,7 +8,7 @@ from typing import Any
 
 from ..db import config
 
-FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+FORECAST_URL = "https://api.open-meteo.com/v1/forecast"  # Open-Meteo's hourly forecast
 
 # The first is Open-Meteo's own pick for the place, and the default. The list lives with the
 # config choices, which refuse a model not asked here.
@@ -60,6 +60,7 @@ def url(base: str, latitude: float, longitude: float, hourly: Iterable[str], **p
 
 
 def forecast_url(latitude: float, longitude: float) -> str:
+    """Request of a site's hourly forecast, every model, past and coming days."""
     return url(
         FORECAST_URL,
         latitude,

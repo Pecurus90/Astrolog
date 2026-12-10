@@ -13,16 +13,18 @@ from .psf_flux import RING_OUTER
 
 # Doughnut window: a circle of 2 FWHM, never under 3 px, its sky the ring out to RING_OUTER. [T]
 WINDOW_FWHM = 2.0
-WINDOW_MIN_PX = 3.0  # [T]
+WINDOW_MIN_PX = 3.0  # Smallest doughnut window radius, px. [T]
 # Centre this far under its ring: a doughnut, out of focus.
 DOUGHNUT_SIGMA = 3.0  # [C Starck and Murtagh 1998: significance at 3 sigma, as noise.py]
 # Fits that hold at least half the stars, else the moments speak: their median is then theirs.
 FIT_SHARE = 0.5  # [D the median's breakdown point, one half (Hampel 1971)]
+# Frame eccentricity from which the star shape is not measurable.
 UNMEASURABLE_ECCENTRICITY = 0.99  # [P ADR 0022: eccentricity from 0.99, shape not measurable]
+# Frame eccentricity from which an elongation direction is given.
 DIRECTION_ECCENTRICITY = 0.4  # [P ADR 0022: direction only from eccentricity 0.4]
 # One direction where the axial Rayleigh test rejects a uniform spread at this level.
 DIRECTION_ALPHA = 0.05  # [C Zar, Biostatistical Analysis, 27.1: Rayleigh test, alpha 0.05]
-SIGMA_TO_FWHM = 2.3548  # [D Gaussian profile: FWHM = 2 sqrt(2 ln 2) sigma]
+SIGMA_TO_FWHM = 2.3548  # Gaussian FWHM per sigma. [D Gaussian profile: FWHM = 2 sqrt(2 ln 2) sigma]
 # Fewer stars: a median (HFD, shape) says nothing. At 5 the lowest and highest hold the median
 # with 94% (1 - 2 / 2^5), the first n over 90%. [D order statistics, distribution-free]
 MIN_STARS = 5

@@ -12,6 +12,7 @@ from ..ephemeris import moon
 from ..levels import moon_level
 from ..site_of import Site
 
+# Columns of a site's Moon night: phase, dark time with and without Moon, its event, Sun down.
 COLUMNS = (
     "site_id", "night_date", "latitude", "longitude", "phase_key", "illumination_pct",
     "dark_s", "moonless_dark_s", "event", "event_at", "moon_level", "sun_down_from",
@@ -45,6 +46,8 @@ def step(conn: sqlite3.Connection, site: Site | None, today: dt.date) -> bool:
 
 
 def rebuild(conn: sqlite3.Connection, site: Site, wanted: list[str]) -> None:
+    """Replaces all the site's Moon nights with the given dates: phase, dark hours, main phases,
+    step."""
     tz = site.timezone
     windows = [(d, *night_window(d, tz)) for d in wanted]
     rule = config.moon_rule(config.read(conn))
@@ -78,6 +81,7 @@ def rebuild(conn: sqlite3.Connection, site: Site, wanted: list[str]) -> None:
 def _in_zone(
     span: tuple[dt.datetime, dt.datetime] | None, zone: dt.tzinfo | None
 ) -> tuple[str | None, str | None]:
+    """A time span as ISO start and end in the given zone; two None without a span."""
     if span is None:
         return None, None
     return span[0].astimezone(zone).isoformat(), span[1].astimezone(zone).isoformat()

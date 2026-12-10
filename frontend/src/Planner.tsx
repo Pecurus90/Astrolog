@@ -19,9 +19,11 @@ import { PlannerScheda } from "./PlannerScheda"
 import { usePreferenze } from "./preferenze"
 import { useStanotte } from "./Stanotte"
 
+// Planner list shortcuts: best tonight, projects in progress, objects already shot
 const LISTE: readonly QualeLista[] = ["best", "projects", "shots"]
 // [T] "Mostra tutti": the route has no ceiling, this one is above any catalogue's rows
 const TUTTE = 1_000_000
+// Planner mode switch (deep sky, solar system, events), each with whether it is available
 const MODI: readonly [Chiave, boolean][] = [
   ["planner.mode.deep", true],
   ["planner.mode.solar", false],
@@ -516,6 +518,7 @@ export function Planner() {
   )
 }
 
+// a message centred over the Planner sky, such as while it loads
 function AlCentro({ children }: { children: ReactNode }) {
   return (
     <div className="al-plan__strato-48">

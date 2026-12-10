@@ -15,12 +15,14 @@ MARGINAL_PER_FLOOR = 1.0
 # Seeing as sqrt(3) F: star FWHM doubles. [P ADR 0039]
 NOGO_PER_FLOOR = math.sqrt(3)
 
+# Every rig's id and its derived numbers JSON from `gear_numbers`.
 _RIGS = "SELECT subject_id, numbers_json FROM gear_numbers WHERE subject = 'rig'"
+# Frames per rig, copies and set-aside frames left out.
 _FRAMES = (
     "SELECT rig_id, COUNT(*) FROM frames WHERE copy_of IS NULL AND set_aside IS NULL"
     " GROUP BY rig_id"
 )
-_NIGHTS = "SELECT rowid, summary_json FROM weather_view"
+_NIGHTS = "SELECT rowid, summary_json FROM weather_view"  # every written night's summary
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +41,7 @@ class Rig:
 
 
 def _level(floor: float | None, worst: float | None) -> Verdict | None:
+    """Verdict of the night's worst seeing against a rig's floor; None if either is missing."""
     if floor is None or worst is None:
         return None
     if worst >= NOGO_PER_FLOOR * floor:
@@ -105,6 +108,7 @@ def rigs(conn: sqlite3.Connection) -> list[Rig]:
 
 
 def seeing_of(measures: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
+    """The seeing among a night's measures; None if absent."""
     return next((m for m in measures if m["code"] == "seeing"), None)
 
 

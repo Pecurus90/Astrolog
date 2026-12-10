@@ -14,6 +14,7 @@ from .stars import _channels
 # Shadows at the median minus 2.8 sigma, background to 0.25, a curve per channel unless -linked.
 # [P docs/adr/0051-anteprima-del-frame.md] the autostretch it cites, its two defaults
 SHADOWS_CLIP = -2.8
+# Level the stretch brings the sky background to, on [0, 1].
 TARGET_BACKGROUND = 0.25  # [P docs/adr/0051-anteprima-del-frame.md]
 LONG_SIDE_PX = 1200  # [P docs/adr/0051-anteprima-del-frame.md] the board's side, 26 KB in WebP
 TILE_PX = (600, 400)  # [P docs/adr/0051-anteprima-del-frame.md] 3:2 as the board, at 100 %
@@ -42,6 +43,8 @@ def planes_of(data: np.ndarray, pattern: str | None) -> list[np.ndarray]:
 
 
 def curve_of(plane: np.ndarray, top: float) -> Curve:
+    """A plane's autostretch: shadows below the sampled median, midtone that lifts it to the
+    target background; identity when flat."""
     sample = np.clip(plane[::SAMPLE_STEP, ::SAMPLE_STEP] / top, 0.0, 1.0)
     median = float(np.median(sample))
     madn = sigma_from_mad(float(np.median(np.abs(sample - median))))
@@ -54,10 +57,12 @@ def curve_of(plane: np.ndarray, top: float) -> Curve:
 
 
 def curves_of(planes: Sequence[np.ndarray], top: float) -> tuple[Curve, ...]:
+    """The autostretch curve of each plane, unlinked."""
     return tuple(curve_of(p, top) for p in planes)
 
 
 def _stretched(planes: Sequence[np.ndarray], curves: Sequence[Curve], top: float) -> np.ndarray:
+    """The planes through their curves, stacked as 8-bit channels (rows, cols, planes)."""
     out = []
     for plane, c in zip(planes, curves, strict=True):
         x = np.clip((plane / top - c.shadows) / (1 - c.shadows), 0.0, 1.0)
@@ -83,6 +88,7 @@ def _shrunk(plane: np.ndarray) -> np.ndarray:
 
 
 def _webp(picture: np.ndarray, fit: int | None = None) -> bytes:
+    """An 8-bit grey or RGB picture as WebP bytes, shrunk to fit a `fit` pixel square if given."""
     image = Image.fromarray(picture[..., 0] if picture.shape[-1] == 1 else picture)
     if fit is not None:
         image.thumbnail((fit, fit), Image.Resampling.LANCZOS)  # shrinks only

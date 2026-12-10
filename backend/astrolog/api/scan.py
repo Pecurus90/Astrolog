@@ -83,6 +83,7 @@ def _launch(state: State, pairs: Sequence[tuple[int, int]], stages: list[Stage])
 
 
 def active_folder_ids(conn: sqlite3.Connection) -> list[int]:
+    """Ids of the folders not retired, oldest first."""
     return [
         r[0]
         for r in conn.execute("SELECT id FROM pipeline_roots WHERE retired_at IS NULL ORDER BY id")
@@ -90,6 +91,8 @@ def active_folder_ids(conn: sqlite3.Connection) -> list[int]:
 
 
 def _one_folder_stages(state: State, folder_id: int, run_id: int) -> list[Stage]:
+    """The worker stages for one folder under its receipt (scan, normalize, identify, group),
+    closing with the cleanup."""
     begun: set[int] = set()
     steps = queue(
         state.db_path,
@@ -109,6 +112,9 @@ def _stages_with_cleanup(
     started: Iterable[ScanStarted],
     begun: Container[int],
 ) -> list[Stage]:
+    """The given steps as worker Stages; after the last: receipts never begun dropped, samples
+    backed up, folders handed to the pipeline behind unless stopped."""
+
     def at_end() -> None:
         _discard_never_begun(state.db_path, started, begun)
         _backup_new_samples(state.db_path)

@@ -55,6 +55,7 @@ def covers(instant: dt.datetime) -> bool:
 
 @functools.cache
 def _timescale() -> Timescale:
+    """Skyfield's time scale, built once from its bundled tables."""
     # Bundled Earth-rotation table and delta T; past its end, the long-term parabola.
     return load.timescale(builtin=True)
 

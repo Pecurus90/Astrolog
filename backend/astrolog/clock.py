@@ -12,6 +12,7 @@ def iso_z(instant: datetime) -> str:
 
 
 def now_iso() -> str:
+    """The current instant in the database's form: UTC, milliseconds, Z."""
     return iso_z(datetime.now(UTC))
 
 
@@ -22,6 +23,7 @@ def seconds_between(start: datetime, end: datetime) -> float:
 
 
 def parse_iso(instant_iso: object) -> datetime | None:
+    """An ISO instant as a datetime, a trailing Z read as UTC; empty or malformed: None."""
     if not instant_iso:
         return None
     try:
@@ -141,6 +143,7 @@ def midnight_of(night_date_str: str, tz_name: str | None) -> datetime | None:
 
 
 def _day_of(night_date_str: str) -> date:
+    """The calendar day of a `YYYY-MM-DD` night name."""
     # DTZ007: a date, not an instant.
     return datetime.strptime(night_date_str, "%Y-%m-%d").date()  # noqa: DTZ007
 

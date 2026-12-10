@@ -6,10 +6,11 @@ from pathlib import Path
 
 from ..units import focal_from_scale
 
-SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schema.sql"
+SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schema.sql"  # the database's only schema
 
 
 def schema_sql() -> str:
+    """Text of schema.sql, the script that creates every table, view, trigger and index."""
     return SCHEMA_PATH.read_text(encoding="utf-8")
 
 

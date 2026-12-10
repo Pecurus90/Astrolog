@@ -9,6 +9,7 @@ from pathlib import Path
 
 DRIVE_FIXED = 3  # [C Microsoft fileapi.h GetDriveTypeW]: removable, remote, RAM have none
 MNT_LOCAL = 0x1000  # [C Apple sys/mount.h MNT_LOCAL]: a local volume, not a share
+# Registry key of the Recycle Bin's settings, one subkey per volume GUID.
 _BIT_BUCKET = r"Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume"
 _POLICY = r"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer"  # NoRecycleFiles
 
@@ -44,6 +45,7 @@ def windows_verdict(drive_type: int, nuke: int | None, max_mb: int | None, total
 # Mutation runs on Linux only: Windows and macOS code never runs there, so never mutated.
 # pragma: no mutate start
 def _windows(folder: str, total: int) -> bool:  # pragma: no cover - Windows only
+    """Whether the folder's volume has a Recycle Bin, on and big enough for `total` bytes."""
     if sys.platform != "win32":  # the type checker runs as Linux too
         return False
     import winreg
@@ -66,6 +68,7 @@ def _windows(folder: str, total: int) -> bool:  # pragma: no cover - Windows onl
 
 
 def _value(hive: int, key: str, name: str) -> int | None:  # pragma: no cover - Windows only
+    """A whole-number registry value; None if the key or value is missing or not a number."""
     if sys.platform != "win32":
         return None
     import winreg
@@ -92,6 +95,7 @@ class _StatFs(ctypes.Structure):
 
 
 def _mac_local(folder: str) -> bool:  # pragma: no cover - macOS only
+    """Whether the folder is on a local macOS volume, not a share: then it has the Trash."""
     libc = ctypes.CDLL("/usr/lib/libc.dylib", use_errno=True)
     found = _StatFs()
     if libc.statfs(os.fsencode(folder), ctypes.byref(found)) != 0:
@@ -119,6 +123,7 @@ def _xdg(folder: Path) -> bool:
 
 
 def _existing(path: Path) -> Path | None:
+    """The path itself or its nearest parent that exists; None if none does."""
     for candidate in (path, *path.parents):
         if candidate.exists():
             return candidate

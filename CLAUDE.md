@@ -64,7 +64,7 @@ fino al 21/11/2026: un'idea di metodo va in una Issue `metodo`, non qui.
   compressa nei documenti di lavoro; `docs/guida-utente.md` in italiano pieno.
 - **Tipi**: funzione toccata esce annotata; `StrEnum` per insiemi chiusi, `dataclass` per righe.
 - **Un fatto, una casa.** Derivazioni in Python; il frontend formatta e basta; tipi TS
-  dall'OpenAPI. Si cerca prima se esiste. Un'astrazione alla seconda occorrenza.
+  dall'OpenAPI. Si cerca prima se esiste, in `docs/catalogo-codice.md`. Un'astrazione alla seconda occorrenza.
 - **Test prima, visti rossi.** **Una lettura non calcola.** **Le date portano il fuso**: la notte
   va da mezzogiorno a mezzogiorno nel fuso del sito.
 - **Programmi verificati: N.I.N.A. e ASIAIR** (ADR 0029, 0033); nessun programma video: il Sistema

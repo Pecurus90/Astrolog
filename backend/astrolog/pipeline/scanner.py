@@ -14,6 +14,7 @@ from .walk import long_path
 MAX_HEADER_BLOCKS = 100  # [T] 288 KB; real files use 2-4
 _COMMENTARY = frozenset({"COMMENT", "HISTORY"})  # FITS 4.0 4.4.2.4 free text; format notes, dropped
 
+# FITS structure keys both programs write
 _STRUCTURE = ("SIMPLE", "BITPIX", "NAXIS", "NAXIS1", "NAXIS2", "BZERO", "EXTEND")
 
 # Complete for uncompressed: writers FITS/FITSHeader.cs, FITS/CFitsioFITS.cs (BSCALE, checksums
@@ -46,7 +47,7 @@ ASIAIR_KEYS = frozenset({
 
 # FITS 4.0 sec. 4.1.2.1 keyword; HIERARCH name: same words, blank-separated.
 _KEY = re.compile(r"[A-Z0-9_-]{1,8}")
-_HIERARCH_NAME = re.compile(r"[A-Z0-9_-]+( +[A-Z0-9_-]+)*")
+_HIERARCH_NAME = re.compile(r"[A-Z0-9_-]+( +[A-Z0-9_-]+)*")  # A HIERARCH card's long key name.
 # FITS 4.0 sec. 4.2.3-4.2.4: Python also takes NaN, inf, 1_000; FITS does not.
 _INTEGER = re.compile(r"[+-]?\d+")
 _REAL = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([EeD][+-]?\d+)?")  # lower e: Python read it already
@@ -55,9 +56,11 @@ _SIP = re.compile(r"^(A|B|AP|BP)_(ORDER|\d_\d)$")
 _AXIS = re.compile(r"Z?NAXIS\d*")  # frame axes, plain or tile-compressed
 # Keys neither program writes, left by processing program that rewrote file.
 _REWRITE_MARKS = frozenset({"PROGRAM", "STACKCNT"})
-# Tile-compressed image page (FITS 4.0 sec. 10): its Z keys and table columns.
+# Header keys of a compressed or extension HDU: XTENSION, EXTNAME, PCOUNT, GCOUNT, TFIELDS, THEAP.
 _COMPRESSION_KEYS = frozenset({"XTENSION", "EXTNAME", "PCOUNT", "GCOUNT", "TFIELDS", "THEAP"})
+# Geometry keys of the compressed page that describe its table, not the frame: dropped.
 _TABLE_GEOMETRY = frozenset({"BITPIX", "NAXIS", "NAXIS1", "NAXIS2"})
+# Tile-compressed image page (FITS 4.0 sec. 10): its Z keys and the binary table's column keys.
 _COMPRESSION = re.compile(
     r"^(ZIMAGE|ZCMPTYPE|ZBITPIX|ZNAXIS\d*|ZTILE\d+|ZNAME\d+|ZVAL\d+|ZMASKCMP|ZQUANTIZ|ZDITHER0"
     r"|ZSIMPLE|ZEXTEND|ZBLOCKED|ZTENSION|ZPCOUNT|ZGCOUNT|ZHECKSUM|ZDATASUM|ZBLANK|ZSCALE|ZZERO"
@@ -168,6 +171,8 @@ def _key_and_field(image: str) -> tuple[str | None, str]:
 
 
 def _card_images(fh: BinaryIO) -> list[str] | None:
+    """The header's 80-character cards up to END; None when the file ends first or the header
+    runs past MAX_HEADER_BLOCKS."""
     images: list[str] = []
     for _ in range(MAX_HEADER_BLOCKS):
         block = fh.read(BLOCK)
@@ -187,6 +192,7 @@ def _quoted(field: str) -> bool:
 
 
 def _continues(value: Value) -> bool:
+    """Whether a string value ends in `&`: CONTINUE cards carry the rest (long strings)."""
     return isinstance(value, str) and value.endswith("&")
 
 
@@ -215,6 +221,7 @@ def _value(field: str) -> Value:
 
 
 def program_of(cards: dict[str, Value]) -> Program | None:
+    """The acquisition program that wrote the header (N.I.N.A. by SWCREATE, ASIAIR by CREATOR)."""
     if str(cards.get("SWCREATE", "")).startswith("N.I.N.A."):
         return Program.NINA
     if str(cards.get("CREATOR", "")).startswith("ZWO ASIAIR"):
@@ -223,6 +230,7 @@ def program_of(cards: dict[str, Value]) -> Program | None:
 
 
 def _writes(program: Program, key: str, compressed: bool) -> bool:
+    """Whether the program writes this header key (tile compression keys too when compressed)."""
     if compressed and (key in _COMPRESSION_KEYS or _COMPRESSION.match(key)):
         return True
     if program is Program.NINA:

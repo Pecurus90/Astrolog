@@ -9,6 +9,7 @@ from ..db.night_weather import OF_THE_NIGHT
 from ..levels import Verdict
 from . import counts, nights
 
+# Shown nights of a month with site, sky verdict and frame counts.
 _MONTH = f"""
 SELECT n.id, n.night_date, s.name AS site,
        json_extract(w.summary_json, '$.verdict') AS verdict,
@@ -19,7 +20,9 @@ WHERE n.night_date >= ? AND n.night_date < ? AND {counts.SHOWN_NIGHT}
 ORDER BY n.night_date, s.name COLLATE NOCASE, n.id
 """  # noqa: S608 - constant fragments of the spine
 
+# Month (YYYY-MM) of the oldest shown night.
 _FIRST = f"SELECT substr(MIN(n.night_date), 1, 7) FROM nights n WHERE {counts.SHOWN_NIGHT}"  # noqa: S608
+# Month (YYYY-MM) of the newest shown night.
 _LAST = f"SELECT substr(MAX(n.night_date), 1, 7) FROM nights n WHERE {counts.SHOWN_NIGHT}"  # noqa: S608
 
 
@@ -29,6 +32,7 @@ def newest_month(conn: sqlite3.Connection, tonight: dt.date) -> dt.date:
     return dt.date.fromisoformat(f"{last}-01") if last else tonight.replace(day=1)
 
 
+# Shown nights between two dates, any site, with their frame counts.
 _SHOTS = f"""
 SELECT n.id, n.night_date, s.name AS site, {counts.counts_on(counts.Subject.NIGHT)}
 FROM nights n JOIN sites s ON s.id = n.site_id
@@ -59,6 +63,7 @@ def shots(conn: sqlite3.Connection, first: str, last: str) -> dict[str, list[dic
 
 
 def _next(month: dt.date) -> dt.date:
+    """First day of the following month."""
     return (month.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
 
 
@@ -86,6 +91,7 @@ def month(
     }
 
 
+# Night verdicts from best to worst.
 _RANK = [Verdict.GO, Verdict.MARGINAL, Verdict.NOGO]
 
 

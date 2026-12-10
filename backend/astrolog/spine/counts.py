@@ -35,6 +35,7 @@ _WITH_RIGS = _piece("i.id IN (g.optics_id, g.camera_id)")
 # (piece, frame) pairs, so all pieces are counted at once by grouping instead of one correlated
 # sub-select per piece; `UNION` drops a frame reaching the same piece twice.
 _THROUGH_RIGS = (InstrumentKind.OPTICS, InstrumentKind.CAMERA)
+# SQL: every (piece, frame) pair, through the rig or the frame's own columns.
 PIECE_FRAMES = " UNION ".join(
     [
         f"SELECT g.{k}_id AS piece, f.id AS frame FROM frames f"  # noqa: S608 - our kinds
@@ -59,7 +60,7 @@ OUT_OF_PROJECTS = (
 )
 # Frames no confirmed mosaic took and no open project holds: a mosaic's frames count in its row.
 ALONE = f"f.mosaic_key IS NULL AND {OUT_OF_PROJECTS}"
-_OF_MOSAIC = "f.mosaic_key = r.mosaic_key"
+_OF_MOSAIC = "f.mosaic_key = r.mosaic_key"  # SQL: frame `f` belongs to row `r`'s mosaic.
 
 
 class Subject(StrEnum):
@@ -95,8 +96,9 @@ _SUBJECTS = {
 
 # The same count when grouping, and the order: most time first.
 AGGREGATE = "COUNT(*) AS frames, COALESCE(SUM(f.exposure_s), 0) AS integration_s"
+# SQL aggregate: how many frames lack an exposure time, as `untimed`.
 UNTIMED = "SUM(f.exposure_s IS NULL) AS untimed"
-ORDER_BY_TIME = "ORDER BY integration_s DESC, frames DESC"
+ORDER_BY_TIME = "ORDER BY integration_s DESC, frames DESC"  # SQL: most integration first.
 
 # The column is derived from the link, so it can never be written differently from its `WHERE`.
 _ONE_COLUMN = re.compile(r"f\.(\w+) = \w+\.\w+$")

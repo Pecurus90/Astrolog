@@ -30,6 +30,7 @@ export const TETTO: Record<Asse, number> = { lat: 90, lon: 180 }
  */
 export type CampiDelSito = ReturnType<typeof useCampiDelSito>
 
+// state of the site form: name, latitude, longitude, sky class, range errors
 export function useCampiDelSito() {
   const [nome, setNome] = useState("")
   const [lat, setLat] = useState("")

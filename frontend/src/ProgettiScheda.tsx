@@ -65,6 +65,7 @@ function pillola(r: Riga): { segno: string; testo: string; fondo: string; colore
   }
 }
 
+// day, month and year of an ISO date, or empty when there is none
 const giornoMeseAnnoDi = (iso: string | null): string =>
   iso ? giornoMeseAnno(iso.slice(0, 10)) : ""
 
@@ -328,6 +329,7 @@ export function ProgettiScheda({
   )
 }
 
+// a project's framing in words: mosaic panels or single frame, with rotation; or none
 function inquadratura(r: Riga): string {
   const f = r.framing
   if (!f) return t("projects.framing.none")
@@ -465,6 +467,7 @@ function Sotto({ s, formato, senzaCasa }: { s: Scheda; formato: Formato; senzaCa
   )
 }
 
+// word for each sampling verdict: severely under, under, ideal, over
 const CAMPIONAMENTO: Record<string, Chiave> = {
   severe_under: "measures.sampling.severe_under",
   under: "measures.sampling.under",

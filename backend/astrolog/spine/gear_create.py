@@ -26,6 +26,7 @@ def instrument(
 
 
 def filter_id_by_name(conn: sqlite3.Connection, name: str) -> int | None:
+    """A filter's id by its exact name; None if no filter is called so."""
     row = conn.execute("SELECT id FROM filters WHERE name = ?", (name,)).fetchone()
     return None if row is None else row["id"]
 

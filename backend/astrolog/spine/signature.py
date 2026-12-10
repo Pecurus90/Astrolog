@@ -27,6 +27,7 @@ class FilterAnswer(StrEnum):
     ONE_OF_YOURS = "filter"
 
 
+# The filter words a stored answer may hold; anything else reads as no filter answer.
 _FILTER_WORDS = tuple(FilterAnswer)
 
 # Copies included: whoever answers requeues them too. The sensor narrows by index-free equality.
@@ -91,6 +92,7 @@ def parts_of(r: Row) -> Parts:
 
 
 def key_of(parts: Parts) -> str:
+    """A header signature's key: its parts as a JSON list."""
     return json.dumps(list(asdict(parts).values()))
 
 
@@ -104,6 +106,7 @@ def parts_of_key(key: str) -> Parts | None:
 
 
 def _text(value: object) -> str | None:
+    """A stored answer's text trimmed; None if blank or not text."""
     return value.strip() or None if isinstance(value, str) else None
 
 
@@ -149,11 +152,13 @@ def answer_for(given: Answers, parts: Parts) -> tuple[str, Answer] | None:
 
 
 def answer(conn: sqlite3.Connection, key: str) -> Answer | None:
+    """The gear answer stored for this signature key, None if not answered or unreadable."""
     raw = decl.declared(conn, EntityType.SIGNATURE, key, decl.SIGNATURE_GEAR)
     return None if raw is None else _read(raw)  # no answer yet is not a lost one
 
 
 def declare(conn: sqlite3.Connection, key: str, given: Answer, now: str | None = None) -> None:
+    """Write the gear answer for this signature key as a declaration."""
     value = json.dumps(asdict(given))
     decl.write_declaration(conn, EntityType.SIGNATURE, key, decl.SIGNATURE_GEAR, value, now)
 
@@ -169,6 +174,7 @@ def frames_of(conn: sqlite3.Connection, key: str) -> list[int]:
 
 
 def requeue(conn: sqlite3.Connection, key: str) -> list[int]:
+    """Send this signature's frames back to normalize; their ids."""
     frames = frames_of(conn, key)
     invalidate(conn, frames, StageName.NORMALIZE)
     return frames

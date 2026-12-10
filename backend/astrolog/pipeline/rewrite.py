@@ -19,13 +19,13 @@ class RewriteMark(StrEnum):
 # Who ACQUIRED the file and who WROTE it: the second is the only trace of a processing program.
 # SWMODIFY: *FITS File Header Definitions*, Diffraction Limited (MaxIm DL help). software-ok: source
 ACQUISITION_KEYS = ("SWCREATE", "CREATOR")
-WRITER_KEYS = ("PROGRAM", "SWMODIFY")
+WRITER_KEYS = ("PROGRAM", "SWMODIFY")  # Header keys naming the program that last wrote the file.
 
-_SEPARATORS = re.compile(r"[\s_\-]+", re.ASCII)
+_SEPARATORS = re.compile(r"[\s_\-]+", re.ASCII)  # spaces, underscores, dashes in a CALSTAT value
 # CALSTAT is letters (B bias, D dark, F flat); CALIBRAT is a FITS logical, where `F` means false.
 # *FITS File Header Definitions*, Diffraction Limited (MaxIm DL help). software-ok: the source
 _CALIBRATION_LETTERS = "bdf"
-_YES_WORDS = frozenset({"t", "true", "yes", "y"})
+_YES_WORDS = frozenset({"t", "true", "yes", "y"})  # Calibration words read as yes, casefolded.
 
 
 def text(value: Any) -> str | None:
@@ -68,6 +68,7 @@ def says_calibrated(header: Mapping[str, Any]) -> bool:
 
 
 def _named(header: Mapping[str, Any], keys: tuple[str, ...]) -> Iterator[str]:
+    """The non-empty program names the header writes under these keys, in key order."""
     return (n for n in (text(header.get(k)) for k in keys) if n)
 
 

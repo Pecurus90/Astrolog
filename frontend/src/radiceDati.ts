@@ -17,6 +17,7 @@ import { useQuery } from "@tanstack/react-query"
 import { api } from "./api/client"
 import { t } from "./i18n"
 
+// the data root the app sees inside the NAS container, null on a computer or while unknown
 export function useRadiceDati(): string | null {
   const dove = useQuery({
     queryKey: ["path-info"],

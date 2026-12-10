@@ -8,12 +8,14 @@ export type QualeLista = "best" | "projects" | "shots"
 // [D tavola v84 Planner:870] twelve rows, then "Mostra tutti"
 export const RIGHE_DELLA_LISTA = 12
 
+// Title key of each Planner list: best tonight, projects, shots.
 const TITOLI: Record<QualeLista, Chiave> = {
   best: "planner.list.best",
   projects: "planner.list.projects",
   shots: "planner.list.shots",
 }
 
+// "1 production" or "N productions", in the user's language.
 function produzioni(n: number): string {
   return n === 1
     ? t("planner.list.productions.one")

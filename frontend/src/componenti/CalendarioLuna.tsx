@@ -23,14 +23,19 @@ export interface GiornoLuna {
   aria: string
 }
 
+// Sign of a Moon calendar day by step: broadband good, marginal, narrowband only.
 const SEGNI_GRADINO = ["\u2713", "!", "\u25d0"] as const
+// Sign of a new or full Moon day in the Moon calendar.
 const SEGNI_EVENTO = { nuova: "\u25cf", piena: "\u25cb" } as const
+// Hatch of a marginal day in the Moon calendar.
 const TRATTEGGIO = "repeating-linear-gradient(135deg, var(--giorno-su) 0 3px, transparent 3px 8px)"
+// Background of a Moon calendar day by step: full, hatched, plain.
 const FONDO: Record<GradinoLuna, string> = {
   0: "var(--giorno-su)",
   1: TRATTEGGIO,
   2: "var(--carta-2)",
 }
+// Text colour of a Moon calendar day by step.
 const TESTO: Record<GradinoLuna, string> = {
   0: "var(--giorno-su-testo)",
   1: "var(--testo)",

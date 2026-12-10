@@ -16,6 +16,7 @@ const SOVRAPPOSIZIONI = [10, 20, 30]
 // [T] Planner v84 952: the reducers and Barlows offered
 export const FATTORI = [0.8, 1, 1.5, 2]
 
+// pill outcome of how the object fits the field: fits, fits rotated, out, unknown
 const FIT: Record<Fit, Esito> = {
   fits: "buona",
   fits_rotated: "incerta",

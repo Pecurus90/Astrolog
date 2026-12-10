@@ -21,6 +21,7 @@ class ThemeNow:
 def _edges(
     conn: sqlite3.Connection, site_id: int, night: str
 ) -> tuple[dt.datetime | None, dt.datetime | None] | None:
+    """When the Sun sets and rises on a site's written night; None if the night is not written."""
     row = conn.execute(
         "SELECT sun_down_from, sun_down_until FROM moon_nights"
         " WHERE site_id = ? AND night_date = ?",

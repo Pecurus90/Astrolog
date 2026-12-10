@@ -17,10 +17,12 @@ from .models_gear import InstrumentCorrection
 # The maker's sheet, kind by kind and in reading order (ADR 0021). The camera's file-told fields
 # are `declarations.CAMERA_SPECS`, kept among the declarations; the guide camera's are not.
 _COMMON = ("brand", "model")
-_ON_EVERY_PIECE = ("weight_kg", "notes")
+_ON_EVERY_PIECE = ("weight_kg", "notes")  # Card fields closing every kind's sheet.
 # [T] board v82 `TEC` camera: sensor, resolution, pixel, mono or colour, ADC
 _SENSOR = ("sensor", "width_px", "height_px", "pixel_size_um", "camera_type", "adc_bits")
+# Back-end fields of optics and reducers: image circle and back focus, mm.
 _BACK_END = ("image_circle_mm", "required_backfocus_mm", "backfocus_tolerance_mm")
+# Card fields of each instrument kind, in reading order: common, own, then weight and notes.
 CARD: Final[dict[InstrumentKind, tuple[str, ...]]] = {
     kind: (*_COMMON, *own, *_ON_EVERY_PIECE)
     for kind, own in {
@@ -89,8 +91,10 @@ def answer(
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Frames shot with a camera, through their rig; `focal_again` keeps those without a pixel size.
 _CAMERA_FRAMES = "SELECT f.id FROM frames f JOIN rigs r ON r.id = f.rig_id WHERE r.camera_id = ?"
-_NO_PIXEL = " AND pixel_size_um IS NULL"
+_NO_PIXEL = " AND pixel_size_um IS NULL"  # Filter: frames whose header gives no pixel size.
 
 
 def focal_again(conn: sqlite3.Connection, camera_id: int, now: str) -> list[int]:
@@ -138,6 +142,7 @@ def merge(conn: sqlite3.Connection, instrument_id: int, into_id: int, now: str) 
 
 
 def _kind(conn: sqlite3.Connection, instrument_id: int) -> InstrumentKind | None:
+    """The kind of an instrument by id, or None when no such instrument exists."""
     row = conn.execute("SELECT kind FROM instruments WHERE id = ?", (instrument_id,)).fetchone()
     return None if row is None else row["kind"]
 

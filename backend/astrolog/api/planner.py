@@ -97,6 +97,8 @@ def planner_search_name(
 
 
 def _criteria(conn: sqlite3.Connection, q: ListQuery) -> planner_list.Criteria:
+    """The Planner list's criteria from the query, settings filling altitude and duration;
+    409 `no_field` for a rig whose field is unknown."""
     prefs = config.read(conn)
     fields = []
     for rig_id in q.rig:
@@ -126,6 +128,7 @@ def _criteria(conn: sqlite3.Connection, q: ListQuery) -> planner_list.Criteria:
 
 
 def _list_row(r: planner_list.Row) -> ListRow:
+    """A Planner list row for the API: the catalogue entry, tonight's visibility, shot, project."""
     e = r.entry
     return ListRow(
         key=e.key, name=e.name, common_name=e.common_name, type_code=e.type_code,
@@ -208,6 +211,8 @@ def planner_object_card(
 
 
 def _setups(conn: sqlite3.Connection, body: FrameIn) -> list[planner_setups.Setup]:
+    """The setups to frame with: the trial setup first if sent, then each rig asked;
+    404 `no_rig`, 409 `no_field`."""
     out = (
         [] if body.trial is None else [planner_setups.trial_setup(Trial(**body.trial.model_dump()))]
     )
@@ -227,6 +232,8 @@ def _setups(conn: sqlite3.Connection, body: FrameIn) -> list[planner_setups.Setu
 def _setup_frame(
     s: planner_setups.Setup, f: Framing, shape: Shape, seeing: float | None
 ) -> SetupFrame:
+    """One setup's framing of the object: field and mosaic size in degrees, scale, fit, panels
+    and sampling for the seeing."""
     return SetupFrame(
         rig_id=s.rig_id, name=s.name, width_deg=s.width_deg, height_deg=s.height_deg,
         total_width_deg=project_panels.mosaic_side(s.width_deg, f.cols, f.overlap_pct),
@@ -343,6 +350,8 @@ def _panels(body: CreateIn, held: int) -> int:
 
 
 def _ask(body: CreateIn, panels: int) -> pc.Ask:
+    """The Crea request for the project calculation: scheme, filter and star rows, panels."""
+
     def rows(found: list[FilterRowIn] | None) -> list[pc.RowAsk] | None:
         # none of gain, offset, binning sent: a row just added, from Impostazioni
         nina = {"gain", "offset", "binning"}
@@ -356,6 +365,7 @@ def _ask(body: CreateIn, panels: int) -> pc.Ask:
 
 
 def _create_row(r: pc.Row, panels: int) -> CreateRow:
+    """A Crea filter row for the API: goal over all panels, percent done, reached, seconds left."""
     goal = None if r.goal_s is None else r.goal_s * panels
     return CreateRow.model_validate({
         **asdict(r), "filter_name": r.filter_name or None,
@@ -430,6 +440,7 @@ def planner_object_create(
 
 
 def _known(conn: sqlite3.Connection, said: online_names.Lookup) -> str | None:
+    """Key of the object Sesame named, if the catalogue or the added objects hold it already."""
     if said.slug:
         return said.slug
     added = added_objects.entry(conn, said.name)

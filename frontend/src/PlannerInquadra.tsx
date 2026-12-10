@@ -314,6 +314,7 @@ export function PillolaDeiFrame({ q }: { q: Inquadra }) {
 
 // [T] Planner v84 433, 438, 449: the phone's popovers, under the top bars or above the ruler
 const SOTTO_BARRE = "calc(116px + env(safe-area-inset-top, 0px))"
+// where each Inquadratura popover sits on the phone: setup, trial setup, mosaic
 const POSTO_TEL: Record<Exclude<Pop, null>, CSSProperties> = {
   setup: { top: SOTTO_BARRE, left: 12, width: "min(340px, calc(100% - 24px))" },
   trial: { top: SOTTO_BARRE, left: 12, right: 12, width: "auto" },

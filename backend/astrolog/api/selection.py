@@ -44,6 +44,7 @@ NightDate = Annotated[str, StringConstraints(pattern=r"^\d{4}-\d{2}-\d{2}$")]
 
 
 def _found(conn: sqlite3.Connection, key: str) -> read.GroupRow:
+    """The selection group of a page key; 404 `group_not_found`."""
     keys = gestures.keys_of(key)
     found = None if keys is None else read.group(conn, keys)
     if found is None:
@@ -261,6 +262,8 @@ def selection_delete(
 
 
 def _outcome(out: files.Outcome) -> FilesOutcomeOut:
+    """A file gesture's outcome for the API (move, return or delete): frames done, failures,
+    bytes, folders, trash or gone."""
     return FilesOutcomeOut(
         done=out.done,
         failed=[FrameFailureOut(frame_id=f, reason=r) for f, r in out.failed.items()],
@@ -272,6 +275,7 @@ def _outcome(out: files.Outcome) -> FilesOutcomeOut:
 
 
 def _plan(conn: sqlite3.Connection, plan: files.Plan) -> DeletionPlanOut:
+    """What Elimina would delete, for the confirmation: frames, bytes, full folder paths, trash."""
     paths = dict(conn.execute("SELECT id, path FROM pipeline_roots").fetchall())
     return DeletionPlanOut(
         frames=plan.frames,
@@ -287,5 +291,6 @@ def _plan(conn: sqlite3.Connection, plan: files.Plan) -> DeletionPlanOut:
 
 
 def _summary(conn: sqlite3.Connection, before: read.GroupRow) -> SelectionGroupOut:
+    """A group's summary read again after a write; the one before if the group is gone."""
     after = read.group(conn, before.keys)
     return SelectionGroupOut(**(after or before).summary())

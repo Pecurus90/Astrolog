@@ -41,9 +41,26 @@ ARGS = {"task": "t", "plan": "p", "mode": "meccanico", "surface": False}
 WORK = {"question": None, "done": ["d"]}
 CLEAN = {"ran": "r", "findings": []}
 GREEN = {"all_passed": True, "failed": []}
+NO_NEW = {"output": "Nessuna funzione nuova: niente simili da guardare.", "answers": []}
+# tools/simili.py's report: one new function, two similar
+TWO_SIMILAR = (
+    "nuova: frontend/src/A.tsx durata -- Exposure as minutes.\n"
+    "  0.61 backend/astrolog/clock.py format_exposure -- Exposure as minutes and seconds.\n"
+    "  0.20 backend/astrolog/moon.py phase -- Illuminated fraction.\n"
+)
+
+
+def reviewed(findings=(), similar=NO_NEW):
+    return {"ran": "r", "findings": list(findings), "similar": similar}
+
+
+def answer(other, verdict="diversa", why="altra unita'"):
+    return {"new": "frontend/src/A.tsx durata", "other": other, "verdict": verdict, "why": why}
+
+
 BASE = {
     "Build": WORK,
-    "review": CLEAN,
+    "review": reviewed(),
     "audit:": CLEAN,
     "checks": GREEN,
     "fix:": WORK,
@@ -93,7 +110,7 @@ def test_a_logica_job_was_built_by_the_session_and_starts_from_the_review(tmp_pa
 @needs_node
 def test_a_finding_without_evidence_or_not_blocking_never_reopens_the_work(tmp_path):
     findings = [finding(evidence=""), finding(blocking=False, problem="wording")]
-    out = run(tmp_path, {**BASE, "review": {"findings": findings}})
+    out = run(tmp_path, {**BASE, "review": reviewed(findings)})
     assert out["result"]["status"] == "done"
     assert not [x for x in labels(out) if x.startswith(("fix:", "verify:"))]
     assert len(out["result"]["parked"]) == 2
@@ -101,7 +118,7 @@ def test_a_finding_without_evidence_or_not_blocking_never_reopens_the_work(tmp_p
 
 @needs_node
 def test_a_blocking_finding_is_fixed_once_and_verified_once(tmp_path):
-    out = run(tmp_path, {**BASE, "review": {"findings": [finding()]}})
+    out = run(tmp_path, {**BASE, "review": reviewed([finding()])})
     assert out["result"]["status"] == "done"
     assert labels(out) == [
         "Build",
@@ -115,7 +132,7 @@ def test_a_blocking_finding_is_fixed_once_and_verified_once(tmp_path):
 
 @needs_node
 def test_what_the_verification_still_finds_stops_the_work_instead_of_looping(tmp_path):
-    replies = {**BASE, "review": {"findings": [finding()]}, "verify:": {"findings": [finding()]}}
+    replies = {**BASE, "review": reviewed([finding()]), "verify:": {"findings": [finding()]}}
     out = run(tmp_path, replies)
     assert out["result"]["status"] == "stopped"
     assert out["result"]["where"] == "Review"
@@ -125,7 +142,7 @@ def test_what_the_verification_still_finds_stops_the_work_instead_of_looping(tmp
 
 @needs_node
 def test_the_fixer_may_refuse_and_must_not_add_machinery(tmp_path):
-    out = run(tmp_path, {**BASE, "review": {"findings": [finding()]}})
+    out = run(tmp_path, {**BASE, "review": reviewed([finding()])})
     fixer = next(c["prompt"] for c in out["calls"] if c["label"] == "fix:Review")
     assert "Puoi rifiutarne" in fixer
     assert "Niente dipendenze, file o meccanismi nuovi" in fixer
@@ -133,7 +150,7 @@ def test_the_fixer_may_refuse_and_must_not_add_machinery(tmp_path):
 
 @needs_node
 def test_a_question_from_the_fixer_goes_to_marco(tmp_path):
-    replies = {**BASE, "review": {"findings": [finding()]}, "fix:": {"question": "A o B?"}}
+    replies = {**BASE, "review": reviewed([finding()]), "fix:": {"question": "A o B?"}}
     out = run(tmp_path, replies)
     assert (out["result"]["status"], out["result"]["question"]) == ("question", "A o B?")
 
@@ -164,6 +181,49 @@ def test_red_checks_get_one_fix_then_stop(tmp_path, second, status):
     out = run(tmp_path, replies)
     assert out["result"]["status"] == status
     assert labels(out).count("fix:Checks") == 1
+
+
+@needs_node
+def test_the_reviewer_is_told_to_run_the_similar_tool(tmp_path):
+    out = run(tmp_path, BASE)
+    reviewer = next(c["prompt"] for c in out["calls"] if c["label"] == "review")
+    assert "python tools/simili.py" in reviewer
+
+
+@needs_node
+@pytest.mark.parametrize(
+    "similar",
+    [None, {"output": "", "answers": []}, {"output": TWO_SIMILAR, "answers": [answer("x")]}],
+    ids=["not-run", "empty-output", "one-answer-missing"],
+)
+def test_a_similar_without_answer_stops_the_work(tmp_path, similar):
+    """**La prova che conta.** Senza una risposta per ogni simile il lavoro non si chiude."""
+    review = {"ran": "r", "findings": []} if similar is None else reviewed(similar=similar)
+    out = run(tmp_path, {**BASE, "review": review})
+    assert (out["result"]["status"], out["result"]["where"]) == ("stopped", "similar")
+    assert not [x for x in labels(out) if x.startswith("audit:")]
+
+
+@needs_node
+def test_every_similar_answered_different_goes_on_and_is_reported(tmp_path):
+    answers = [answer("format_exposure"), answer("phase")]
+    out = run(
+        tmp_path, {**BASE, "review": reviewed(similar={"output": TWO_SIMILAR, "answers": answers})}
+    )
+    assert out["result"]["status"] == "done"
+    assert out["result"]["similar"] == answers
+
+
+@needs_node
+def test_a_similar_to_reuse_is_a_blocking_finding_fixed_and_verified(tmp_path):
+    answers = [answer("format_exposure", verdict="si usa", why="stesso conto"), answer("phase")]
+    out = run(
+        tmp_path, {**BASE, "review": reviewed(similar={"output": TWO_SIMILAR, "answers": answers})}
+    )
+    assert out["result"]["status"] == "done"
+    fixer = next(c["prompt"] for c in out["calls"] if c["label"] == "fix:Review")
+    assert "si usa format_exposure" in fixer
+    assert "verify:Review" in labels(out)
 
 
 def test_the_workflow_scripts_stay_lf_in_git_and_on_disk():

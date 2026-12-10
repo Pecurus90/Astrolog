@@ -34,6 +34,7 @@ export interface NotteStriscia {
   on?: () => void
 }
 
+// Colour of a night tab's hour bar by outcome: good, uncertain, not suitable.
 const BARRETTE: Record<0 | 1 | 2, string> = {
   0: "var(--buono-testo)",
   1: "var(--incerto-testo)",

@@ -81,16 +81,21 @@ class _Shot:
 
 
 type _Rule = tuple[Judgment, Callable[[_Shot], float | None], Callable[[Sequence[float]], set[int]]]
+# Judgments within one night's group: focus worse by HFD, SNR under the low bound.
 _IN_THE_NIGHT: tuple[_Rule, ...] = (
     (Judgment.FOCUS_WORSE, lambda s: s.hfd_px, focus_worse),
     (Judgment.SNR_LOW_NIGHT, lambda s: s.psf_snr, under_low_bound),
 )
+# Judgments over the object's group across all nights: SNR under, HFD over the bounds.
 _FOR_THE_OBJECT: tuple[_Rule, ...] = (
     (Judgment.SNR_LOW_OBJECT, lambda s: s.psf_snr, under_low_bound),
     (Judgment.HFD_HIGH_OBJECT, lambda s: s.hfd_px, over_high_bound),
 )
+
 # module level: mutmut upper-cases SQL names in functions, and SQLite ignores case
-_TABLE, _COLUMNS = "pipeline_frame_judgments", ("frame_id", "judgment")
+
+_TABLE = "pipeline_frame_judgments"  # Table the frame judgments are rewritten into.
+_COLUMNS = ("frame_id", "judgment")  # Columns of pipeline_frame_judgments written by rebuild.
 
 
 def rebuild(conn: sqlite3.Connection) -> None:
@@ -105,6 +110,7 @@ def rebuild(conn: sqlite3.Connection) -> None:
 
 
 def _by(shots: Iterable[_Shot], key: Callable[[_Shot], _Group]) -> dict[_Group, list[_Shot]]:
+    """Shots grouped by the key's group, in their order."""
     groups: dict[_Group, list[_Shot]] = defaultdict(list)
     for s in shots:
         groups[key(s)].append(s)
@@ -112,6 +118,7 @@ def _by(shots: Iterable[_Shot], key: Callable[[_Shot], _Group]) -> dict[_Group, 
 
 
 def _judged(groups: dict[_Group, list[_Shot]], rules: Iterable[_Rule]) -> set[tuple[int, str]]:
+    """(frame id, judgment) for each shot a rule flags among its group's measured values."""
     out: set[tuple[int, str]] = set()
     for rule, measure, flagged in rules:
         for group in groups.values():

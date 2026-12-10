@@ -97,6 +97,7 @@ export function segno(m: Tappa, n: number): { testo: string; stile: CSSPropertie
   }
 }
 
+// button style classes of a first-run command: full, muted, inverted, outline
 const VERSO = {
   pieno: "al-bottone--pieno",
   tenue: "al-bottone--tenue",
@@ -142,6 +143,7 @@ export interface Passo {
   tappa: Tappa
 }
 
+// spoken word of each first-run step state: done, skipped, here, later
 const PAROLA: Record<
   Tappa,
   "wizard.mark.done" | "wizard.mark.skipped" | "wizard.mark.here" | "wizard.mark.later"
@@ -152,6 +154,7 @@ const PAROLA: Record<
   dopo: "wizard.mark.later",
 }
 
+// first-run step list with "step n of total": numbered dots on phone, side list on desktop
 function Tappe({ passi, formato }: { passi: readonly Passo[]; formato: Formato }) {
   const corrente = passi.findIndex((p) => p.tappa === "ora")
   const quanti =

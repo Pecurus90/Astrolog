@@ -28,14 +28,17 @@ export type StatoMeteo =
   | "non disponibile"
   | "in arrivo"
 
+// Colour of a weather card's hour bar by outcome: good, uncertain, not suitable.
 const COLORE = {
   0: "var(--buono-testo)",
   1: "var(--incerto-testo)",
   2: "var(--non-adatto-testo)",
 } as const
+// Hatch of a weather card's bars when the measure is missing.
 const TRATTEGGIO =
   "repeating-linear-gradient(135deg, var(--barretta-spenta) 0 3px, transparent 3px 8px)"
 
+// Each missing state of a weather card: its sign, whether it shows a text, whether an action.
 const AVVISI = {
   "non si misura": { segno: "?", testo: true, azione: false },
   chiave: { segno: "?", testo: false, azione: true },
@@ -44,11 +47,13 @@ const AVVISI = {
   "in arrivo": { segno: "?", testo: true, azione: false },
 } as const
 
+// Text key stem of a missing state: its words joined by hyphens.
 const chiaveDi = (stato: keyof typeof AVVISI): string => stato.replaceAll(" ", "-")
 
 /** The words of a missing state the page writes itself (the Weather's jet estimate). */
 export type ParoleDellAvviso = { titolo?: string; testo?: string; pillola?: string }
 
+// Stops a click inside the card from following the link and from reaching the card.
 const ferma = (e: MouseEvent) => {
   e.preventDefault()
   e.stopPropagation()

@@ -24,11 +24,17 @@ _MONTHS = {
     for number, name in enumerate(names.split(), start=1)
 }
 
+# A typed ISO date: 2026-3-5.
 _ISO = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})")
+# A typed month and year: 3/2026.
 _MONTH_YEAR = re.compile(r"(\d{1,2})[/.-](\d{4})")
+# Two numbers and an optional 2- or 4-digit year: 5/6, 5.6.26, 5-6-2026.
 _NUMERIC = re.compile(r"(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2}|\d{4}))?")
+# Day, month name, optional year: 5 march 2026.
 _DAY_MONTH = re.compile(r"(\d{1,2}) ([a-z]+)(?: (\d{4}))?")
+# Month name, day, optional year: march 5, 2026.
 _MONTH_DAY = re.compile(r"([a-z]+) (\d{1,2}),?(?: (\d{4}))?")
+# Month name and optional year: march 2026.
 _MONTH = re.compile(r"([a-z]+)(?: (\d{4}))?")
 
 # A year that does not count, for a day asked without one.
@@ -36,6 +42,7 @@ _ANY_YEAR = 2000  # [T] leap year, so 29 Feb exists
 
 
 def _year(written: str | None) -> int | None:
+    """A typed year as a number, two digits read as 20xx; None if not typed."""
     if written is None:
         return None
     return 2000 + int(written) if len(written) == 2 else int(written)
@@ -121,6 +128,7 @@ _WHOLE_ARGS = 4  # [T] the `?` in `_WHOLE`
 
 
 def _whole(column: str) -> str:
+    """`_WHOLE` on a column lowered and without spaces."""
     return _WHOLE.format(f=f"REPLACE(LOWER({column}), ' ', '')")
 
 
@@ -145,6 +153,7 @@ _NAMED_MOSAIC = (
     + _whole("e.common_name") + ")))"
     " AND f.copy_of IS NULL AND f.set_aside IS NULL AND f.night_id IS NOT NULL)"
 )  # fmt: skip
+# Nights with frames of an object or a confirmed mosaic so named, read from the frames.
 _BY_OBJECT = (
     "(n.id IN (SELECT f.night_id FROM frames f WHERE f.object_id IN "  # noqa: S608
     + _NAMED_OBJECTS
@@ -163,6 +172,7 @@ _WRITTEN_BY_OBJECT = (
 _NAMED_ARGS = 5 * _WHOLE_ARGS  # [T] two `_whole` for the object, three for the mosaic
 # The page's nights first, then their frames: counted for the twenty shown, not for all found.
 _LATEST = "ORDER BY n.night_date DESC, n.id DESC"
+# One page of found nights, newest first, with site and frame counts.
 _NIGHTS = f"""
 SELECT n.id, n.night_date, s.name AS site, {counts.counts_on(counts.Subject.NIGHT)}
 FROM (SELECT n.id FROM nights n WHERE {{where}} {_LATEST} LIMIT ?) shown
@@ -195,6 +205,7 @@ def _nights(conn: sqlite3.Connection, q: str, limit: int, objects: Found) -> Fou
 
 
 def _why(readings: list[tuple[int | None, int, int | None]], objects: Found) -> dict[str, Any]:
+    """Why nights were found: by the dates read, by the one object found, or by objects."""
     if readings:
         dates = [{"year": y, "month": m, "day": d} for y, m, d in readings]
         return {"by": "dates", "dates": dates, "object": None}
@@ -240,6 +251,7 @@ def _gear(conn: sqlite3.Connection, pattern: str, limit: int) -> tuple[list[dict
     return items[:limit], len(items)
 
 
+# Sites whose name matches the search, with their shown nights, default site first.
 _SITES = (
     "SELECT s.id, s.name, (SELECT COUNT(*) FROM nights n WHERE n.site_id = s.id"  # noqa: S608
     " AND " + counts.SHOWN_NIGHT + ") AS nights"
@@ -249,6 +261,7 @@ _SITES = (
 
 
 def _sites(conn: sqlite3.Connection, pattern: str, limit: int) -> tuple[list[dict[str, Any]], int]:
+    """Sites whose name matches, default first, with their nights; the first `limit` and total."""
     rows = [dict(r) for r in conn.execute(_SITES, (pattern,))]
     return rows[:limit], len(rows)
 
@@ -261,6 +274,7 @@ def _examples(conn: sqlite3.Connection) -> dict[str, str | None]:
 
 
 def _none() -> dict[str, Found]:
+    """The empty answer: no objects, gear, sites or nights."""
     nothing: dict[str, Found] = {k: {"items": [], "total": 0} for k in ("objects", "gear", "sites")}
     return {**nothing, "nights": {"items": [], "total": 0, "why": None}}
 

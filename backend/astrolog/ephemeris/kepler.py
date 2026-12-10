@@ -7,10 +7,10 @@ from skyfield.constants import AU_KM, GM_SUN_DE440_km3_s2
 
 type Vectors = NDArray[np.float64]  # (N, 3)
 
-DAY_S = 86400.0  # [C IAU: the day of 86400 SI seconds]
+DAY_S = 86400.0  # Seconds in a day. [C IAU: the day of 86400 SI seconds]
 # [C JPL DE440: GM of the Sun, via skyfield.constants]
 MU_SUN = GM_SUN_DE440_km3_s2 / AU_KM**3 * DAY_S**2  # au^3 / d^2
-_SQRT_MU = float(np.sqrt(MU_SUN))
+_SQRT_MU = float(np.sqrt(MU_SUN))  # square root of the Sun's GM, au^1.5 / d
 # Laguerre-Conway converges from a crude start on every conic (Conway 1986); order 5 is his. [C]
 _LAGUERRE_N = 5
 _ITERATIONS = 60  # [T] cap; a solved body stops moving long before

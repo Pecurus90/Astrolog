@@ -83,6 +83,7 @@ export function statoDellaCarta(
   return { stato: "non disponibile", parole: { testo: t("meteo.card.missing.text") } }
 }
 
+// weather measures that can be switched onto the night chart
 const PLOTTABILI: readonly Codice[] = [
   "condensation",
   "rain",

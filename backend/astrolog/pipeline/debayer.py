@@ -75,6 +75,7 @@ def pattern_of(cards: Mapping[str, object]) -> str | None:
 
 
 def _odd(written: object) -> bool:
+    """Whether a header value is an odd number (a Bayer offset that shifts the pattern)."""
     number = isinstance(written, int | float) and not isinstance(written, bool)
     return number and int(written) % 2 == 1  # type: ignore[arg-type]
 
@@ -112,6 +113,7 @@ def _filled(
 
 
 def _rows_copied(planes: np.ndarray) -> np.ndarray:
+    """The BORDER top and bottom rows of each plane copied from the nearest computed row."""
     planes[:, :BORDER] = planes[:, BORDER : BORDER + 1]
     planes[:, -BORDER:] = planes[:, -BORDER - 1 : -BORDER]
     return planes

@@ -32,6 +32,7 @@ import {
   valore,
 } from "./SelezioneDati"
 
+// blink speeds in seconds per frame, cycled by the speed button
 const VELOCITA = [0.1, 0.3, 0.5, 1, 2] as const // [D tavola v82: blink 0,1 \u00b7 0,3 \u00b7 0,5 \u00b7 1 \u00b7 2 s]
 
 /** Il sottotitolo dello stato (tavola, `ST`): perche' e' cosi'. */
@@ -55,6 +56,7 @@ function sottoDi(
   return scia && !scieAccese ? t("selection.state.trailOff") : ""
 }
 
+// play/stop blink through the frames, with a button cycling the speed
 function Gioca({ avanti }: { avanti: () => boolean }) {
   const [va, setVa] = useState(false)
   const [vel, setVel] = useState<number>(0.5)
@@ -102,6 +104,7 @@ function Gioca({ avanti }: { avanti: () => boolean }) {
   )
 }
 
+// one frame of the selection: preview with stretch and blink, state, rule verdicts, keep/discard
 export function IlFrame({
   f,
   dopo,
@@ -361,6 +364,7 @@ export function IlFrame({
   )
 }
 
+// a frame's measure row: name, value and the rule's verdict pill
 function Riga({
   nome,
   v,

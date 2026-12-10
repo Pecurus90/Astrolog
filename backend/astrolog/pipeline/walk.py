@@ -20,6 +20,7 @@ PLATFORM = sys.platform
 # Online-only placeholder downloads when opened. Windows, *File Attribute Constants* (Microsoft):
 # RECALL_ON_OPEN shows only in listing: flag read from it, not from separate stat.
 FILE_ATTRIBUTE_RECALL_ON_OPEN = 0x00040000  # [C Microsoft File Attribute Constants]
+# Windows attribute of a file whose data downloads when read.
 FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS = 0x00400000  # [C Microsoft File Attribute Constants]
 SF_DATALESS = 0x40000000  # [C Apple TN3150; xnu sys/stat.h] Mac, in `st_flags`
 # Before macOS Sonoma iCloud left hidden `.Name.fits.icloud` stub, no flag (The Eclectic Light
@@ -89,6 +90,7 @@ _PACKED = frozenset({".gz", ".bz2", ".xz", ".zip", ".7z"})  # `.fits.gz` names i
 
 
 def _extension(name: str) -> str:
+    """A file's extension casefolded, both parts for a packed one (`.fits.gz`)."""
     stem, last = os.path.splitext(name.casefold())
     return os.path.splitext(stem)[1] + last if last in _PACKED else last
 
@@ -181,6 +183,8 @@ class Walk:
 
 
 def real_key(path: str) -> str:
+    """A path's comparison key on this disk: links resolved, case folded by os.path.normcase
+    (Windows only); roots._keys folds the rest."""
     return os.path.normcase(os.path.realpath(long_path(path)))
 
 

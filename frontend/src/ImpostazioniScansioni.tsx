@@ -18,6 +18,7 @@ const A_PAGINA = 20 // [T] piu' di un mese di scansioni quotidiane
 const PAGINA_ROTTA = 200 // [T] il massimo di `GET /scans` (`api/scan_history.py`)
 const MENTRE_GIRA_MS = 1500 // [T] come lo stato della spina (`Scansiona.tsx`)
 
+// Pill colour and sign of a scan by outcome: completed, stopped, blocked, running.
 const PILLOLE: Record<Scansione["outcome"], { esito: Esito; segno: string }> = {
   completed: { esito: 0, segno: "✓" /* glifo-ok: segno della tavola */ },
   stopped: { esito: 1, segno: "!" /* glifo-ok: segno della tavola */ },
@@ -117,6 +118,7 @@ export function Scansioni() {
   )
 }
 
+// When a scan started, as day and time, or "now" while it runs.
 function quando(s: Scansione): string {
   if (s.outcome === "running") return t("settings.scans.now")
   return t("settings.scans.when", {
@@ -125,6 +127,7 @@ function quando(s: Scansione): string {
   })
 }
 
+// Outcome of a scan in words, with its percentage while it runs.
 function esitoDetto(s: Scansione): string {
   if (s.outcome === "running" && s.progress) {
     return t("settings.scans.running.pct", { pct: numero(s.progress.pct) })
@@ -132,6 +135,7 @@ function esitoDetto(s: Scansione): string {
   return t(`settings.scans.${s.outcome}`)
 }
 
+// Card of one past scan: when, how long, outcome pill, folders, frames entered and left out, why.
 function CartaScansione({ s }: { s: Scansione }) {
   const titolo = quando(s)
   const lungo = durata(s.duration_s)
@@ -209,6 +213,7 @@ function CartaScansione({ s }: { s: Scansione }) {
   )
 }
 
+// Labelled line of a scan card, its value inline or stacked in a column.
 function Riga({
   etichetta,
   colonna = false,

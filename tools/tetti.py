@@ -25,6 +25,7 @@ HOUSES = (
     "docs/guida-utente.md",
     "docs/idee.md",
     "docs/registro.md",
+    "docs/catalogo-codice.md",
     "docs/adr/[0-9][0-9][0-9][0-9]-*.md",
     "docs/domini/*.md",
     "handoff/*.md",

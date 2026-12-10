@@ -30,8 +30,11 @@ import { type Chiave, giorno, numero, orario, oreEMinuti, t } from "./i18n"
  * - **Quando il lavoro finisce, cio' che l'app mostra e' vecchio**: si rilegge.
  */
 
+// ms between scan status reads while the pipeline runs
 const MENTRE_GIRA_MS = 1500
+// ms between scan status reads while the pipeline is idle
 const DA_FERMO_MS = 60000
+// mutation key of the scan start, stop and resume commands
 const GESTO = ["scan-gesto"]
 
 type Azione = "start" | "stop" | "resume"
@@ -92,6 +95,7 @@ export const STATO = queryOptions({
   refetchIntervalInBackground: false,
 })
 
+// sends a scan command (start, stop, resume) and rereads the pipeline status after
 export function useGesto() {
   const cache = useQueryClient()
   return useMutation({
@@ -367,6 +371,7 @@ export function RiquadroDellaScansione({ formato }: { formato: Formato }) {
   )
 }
 
+// whether a scan command's answer carries the skipped folders
 function conSaltate(dati: unknown): dati is { skipped: components["schemas"]["FolderSkipped"][] } {
   return typeof dati === "object" && dati !== null && "skipped" in dati
 }

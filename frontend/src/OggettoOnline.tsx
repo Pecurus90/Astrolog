@@ -86,6 +86,7 @@ export function OggettoOnline({ scheda }: { scheda: Scheda }) {
   )
 }
 
+// an online-found object's type and sky position, joined by a dot
 function dettagli(trovato: Trovato): string {
   const tipo = tipoDi(trovato)
   const dove =

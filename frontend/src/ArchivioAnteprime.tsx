@@ -11,7 +11,9 @@ export type Anteprima = Riga["previews"][number]
 
 // Icons of the board (Archivio.dc.html, `CAM` and `MAT`): camera to add, pencil to change.
 const CAMERA = "M4 8h3l2-2h6l2 2h3v11H4zM12 11v5M9.5 13.5h5"
+// Pencil icon path, on a preview that already has a photo: change it.
 const MATITA = "M4 20h4L19 9l-4-4L4 16zM14 6l4 4"
+// API path of an archive preview photo: read it, or upload a new one.
 const PATH = "/api/v1/archive/preview"
 
 /** The query of the address the API gave: the page reads it, never builds it. */
@@ -50,6 +52,7 @@ function useFoto(a: Anteprima): string | null {
   return src
 }
 
+// Text key for each preview upload refusal: unreadable image, or too big.
 const ERRORI: Record<string, string> = {
   not_an_image: "archive.preview.unreadable",
   too_large: "archive.preview.tooBig",
@@ -67,6 +70,7 @@ export function FotoParti({ anteprime }: { anteprime: Anteprima[] }) {
   )
 }
 
+// One photo part of an archive card, its preview image as background once loaded.
 function FotoParte({ a }: { a: Anteprima }) {
   const src = useFoto(a)
   return (

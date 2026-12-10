@@ -24,6 +24,7 @@ const VIA: CSSProperties = { animationPlayState: "running" }
 // board inline style of the phone's "Nessuna posa"
 const VUOTO_TELEFONO: CSSProperties = { borderTop: "1px solid var(--linea)", paddingTop: 14 }
 
+// Query of this year's totals (/api/v1/year): integration, months, filter shares.
 function useAnno() {
   return useQuery({
     queryKey: ["year"],
@@ -73,6 +74,7 @@ function pallinoDellaRiga(r: Riga): CSSProperties {
   return { background: `conic-gradient(${fette.join(", ")})`, border: 0 }
 }
 
+// Label of a filter-share row: the filter's name, or "others" with how many they are.
 function nomeDellaRiga(r: Riga): string {
   return r.kind === "others"
     ? t("dashboard.year.filters.others", { n: numero(r.count) })
@@ -80,6 +82,7 @@ function nomeDellaRiga(r: Riga): string {
 }
 
 
+// Round arrow link from the year card to the Statistics page.
 function Statistiche() {
   return (
     <Link
@@ -93,6 +96,7 @@ function Statistiche() {
   )
 }
 
+// Bars of integration month by month, with last year's bar behind when it is known.
 function Mesi({ anno, telefono }: { anno: Anno; telefono: boolean }) {
   const nomi = mesiBrevi()
   const iniziali = mesiIniziali()
@@ -155,6 +159,7 @@ function Mesi({ anno, telefono }: { anno: Anno; telefono: boolean }) {
   )
 }
 
+// Ring of the year's filter shares, the leading filter's percentage in its middle.
 function Anello({ anno, telefono }: { anno: Anno; telefono: boolean }) {
   const primo = anno.filters[0]
   if (!primo) return null
@@ -176,6 +181,7 @@ function Anello({ anno, telefono }: { anno: Anno; telefono: boolean }) {
   )
 }
 
+// Year cards on desktop: total integration, averages, month bars vs last year, filter ring.
 function Desktop({ anno }: { anno: Anno }) {
   const a = String(anno.year)
   const prima = String(anno.previous_year)
@@ -275,6 +281,7 @@ function Desktop({ anno }: { anno: Anno }) {
   )
 }
 
+// Year card on phone: total integration, nights and averages, month bars, filter shares.
 function Telefono({ anno }: { anno: Anno }) {
   const a = String(anno.year)
   const sotto = [

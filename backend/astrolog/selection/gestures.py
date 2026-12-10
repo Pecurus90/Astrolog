@@ -14,7 +14,7 @@ from .formula import parse
 from .rules import Rule
 
 type GroupKeys = tuple[str, str, str]  # rig_key, filter_key, group_key of selection_rules
-CHOICE_FIELD = "choice"
+CHOICE_FIELD = "choice"  # declaration field of a frame's Scarta/Tieni by hand
 
 
 class Choice(StrEnum):
@@ -40,15 +40,21 @@ def keys_of(text: str) -> GroupKeys | None:
 
 
 def key_text(keys: Iterable[str]) -> str:
+    """A group's keys as the page's key: a JSON array, accents kept; `keys_of` reads it back."""
     return json.dumps(list(keys), ensure_ascii=False)
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Fingerprint (header identity) of a frame in the applied selection: the key its Scarta/Tieni
+# is declared on.
 _FINGERPRINT = (
     "SELECT p.fingerprint FROM selection_frames AS s JOIN pipeline_frames AS p"
     " ON p.id = s.frame_id WHERE s.frame_id = ? AND s.draft = 0"
 )
+# Inserts a group's draft rule: group keys, measure, on/off, kind, comparison, amount.
 _DRAFT_RULE = "INSERT INTO selection_rules VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)"
+# Inserts a group's draft formula: group keys, text, on/off.
 _DRAFT_EXPRESSION = "INSERT INTO selection_formulas VALUES (?, ?, ?, 1, ?, ?)"
 
 
@@ -67,7 +73,7 @@ def set_choice(conn: sqlite3.Connection, frame_id: int, choice: Choice | None, n
     return True
 
 
-_WHERE = "rig_key = ? AND filter_key = ? AND group_key = ?"
+_WHERE = "rig_key = ? AND filter_key = ? AND group_key = ?"  # SQL condition: one group's rows
 
 
 def save_draft(conn: sqlite3.Connection, keys: GroupKeys, draft: Draft) -> None:
@@ -101,10 +107,12 @@ def apply(conn: sqlite3.Connection, keys: GroupKeys) -> None:
     rewrite.rewrite(conn)
 
 
+# On Applica: the applied rules of the measures the draft names are deleted.
 _APPLIED_RULES_GO = f"""
 DELETE FROM selection_rules WHERE {_WHERE} AND draft = 0 AND measure IN
   (SELECT measure FROM selection_rules WHERE {_WHERE} AND draft = 1)
 """  # noqa: S608 - constant fragments
+# On Applica: the applied formula is deleted when the draft has one.
 _APPLIED_EXPRESSION_GOES = f"""
 DELETE FROM selection_formulas WHERE {_WHERE} AND draft = 0 AND EXISTS
   (SELECT 1 FROM selection_formulas WHERE {_WHERE} AND draft = 1)
@@ -126,12 +134,13 @@ def restore(conn: sqlite3.Connection, keys: GroupKeys) -> None:
     rewrite.rewrite(conn)
 
 
-_TABLES = ("selection_rules", "selection_formulas")
+_TABLES = ("selection_rules", "selection_formulas")  # where a group's rows and drafts live
 
 
 def _drop(
     conn: sqlite3.Connection, keys: GroupKeys, *, draft: bool, tables: tuple[str, ...] = _TABLES
 ) -> None:
+    """Deletes a group's draft rows, or its applied rows, from the tables given."""
     for table in tables:
         conn.execute(
             f"DELETE FROM {table} WHERE {_WHERE} AND draft = ?",  # noqa: S608 - our tables

@@ -115,7 +115,10 @@ def filters_changed(conn: sqlite3.Connection, now: str | None = None) -> None:
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Forgets every header spelling tied to a filter.
 _FORGET_FILTER = "DELETE FROM header_aliases WHERE kind = 'filter' AND target_key = ?"
+# Points a kind's header spellings at a new name.
 _RENAME = "UPDATE header_aliases SET target_key = ? WHERE kind = ? AND target_key = ?"
 
 
@@ -152,6 +155,7 @@ def instrument_namer(
 
 
 def _named(raw: str | None, rule: str | None) -> str:
+    """The name a rule gives a header value, else the value itself trimmed."""
     return rule or (raw or "").strip()
 
 
@@ -195,6 +199,7 @@ def instrument_ids(conn: sqlite3.Connection, names: Mapping[InstrumentKind, str]
 
 
 def instrument_key(kind: InstrumentKind, name: str) -> str:
+    """An instrument's declaration key: `kind|name`."""
     return f"{kind}|{name}"
 
 
@@ -213,8 +218,8 @@ class CameraType(StrEnum):
 
 # The field of each entity type's answer.
 SIGNATURE_GEAR = "gear"
-FRAME_OBJECT = "object"
-MOSAIC_FIELD = "answer"
+FRAME_OBJECT = "object"  # Field of a frame's answer on what object it shows.
+MOSAIC_FIELD = "answer"  # Field of the user's answer on a proposed mosaic.
 # Whether frames that do not say what file they are are a light or a calibration.
 FOLDER_TYPE = "image_type"
 
@@ -238,6 +243,7 @@ NOT_SAME_AS = "not_same_as:"
 
 
 def not_same_as(other_name: str) -> str:
+    """The declaration field saying a camera is not the same piece as `other_name`."""
     return NOT_SAME_AS + other_name
 
 
@@ -263,10 +269,12 @@ def declare_instrument_spec(  # noqa: PLR0913
     value: Any,
     now: str | None = None,
 ) -> None:
+    """Writes the user's value of one field on an instrument's card."""
     write_declaration(conn, EntityType.INSTRUMENT, instrument_key(kind, name), field, value, now)
 
 
 def rig_key(optics_name: str | None, camera_name: str | None, focal_mm: float | None) -> str:
+    """A setup's key by name: `optics|camera|focal mm`, blanks for the missing parts."""
     return f"{optics_name or ''}|{camera_name or ''}|{'' if focal_mm is None else focal_mm}"
 
 
@@ -282,7 +290,8 @@ def rig_key_parts(key: str) -> tuple[str | None, str | None, float | None] | Non
 
 # Answers keyed by a setup's or a filter's name (#125): one list, followed on rename and merge.
 # Table -> the key columns it carries. The project's hours are derived but meet on a merge too.
-_BOTH = ("rig_key", "filter_key")
+_BOTH = ("rig_key", "filter_key")  # Both name keys: the setup's and the filter's.
+# Answer tables keyed by name, each with the key columns it carries.
 NAME_KEYED: dict[str, tuple[str, ...]] = {
     "selection_rules": _BOTH,
     "selection_formulas": _BOTH,
@@ -306,6 +315,7 @@ def renamed_rig_key(key: str, old_name: str, new_name: str) -> str | None:
 
 
 def name_keyed_rigs(conn: sqlite3.Connection) -> set[str]:
+    """Every setup key that some name-keyed answer or derived row still uses."""
     tables = [t for t, cs in (NAME_KEYED | NAME_KEYED_DERIVED).items() if "rig_key" in cs]
     return {r[0] for t in tables for r in conn.execute(f"SELECT rig_key FROM {t}")}  # noqa: S608
 
@@ -323,6 +333,7 @@ def follow_key(conn: sqlite3.Connection, column: str, old: str, new: str) -> Non
 
 
 def follow_filter_key(conn: sqlite3.Connection, old_name: str, new_name: str) -> None:
+    """Moves the answers keyed by a filter's name to its new name."""
     follow_key(
         conn, "filter_key", filter_words.filter_key(old_name), filter_words.filter_key(new_name)
     )

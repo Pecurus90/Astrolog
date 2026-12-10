@@ -30,6 +30,7 @@ class Stats:
 
 
 def stats_of(values: Sequence[float]) -> Stats | None:
+    """Median, Qn dispersion (from 10 values on), min, max and count; None without values."""
     if not values:
         return None
     scale = qn(values) if len(values) >= MIN_VALUES else None
@@ -56,10 +57,12 @@ class _Group:
 
 
 def _arcsec(measured: list[Shot]) -> bool:
+    """Whether the group's FWHM reads in arcsec: every measured frame has it so."""
     return bool(measured) and all(s.fwhm_arcsec is not None for s in measured)
 
 
 def _group(gid: int, key: GroupKey, shots: list[Shot], setup_ecc: Stats | None) -> _Group:
+    """A group with its statistics per measure over the measured frames."""
     measured = [s for s in shots if s.measured]
     arcsec = _arcsec(measured)
     stats: dict[Measure, Stats] = {}
@@ -71,6 +74,7 @@ def _group(gid: int, key: GroupKey, shots: list[Shot], setup_ecc: Stats | None) 
 
 
 def _floor(group: _Group) -> float | None:
+    """The setup's seeing floor for FWHM, arcsec, from aperture and median scale; None in px."""
     if not group.arcsec:  # FWHM in px: no limit in arcsec to set it against
         return None
     scales = [s.scale_arcsec_px for s in group.shots if s.scale_arcsec_px is not None]
@@ -97,6 +101,7 @@ class _Bound:
 
 
 def _bound(rule: Rule, group: _Group) -> _Bound:
+    """A row's bound in the group: its value, or median +/- k Qn (eccentricity on the setup)."""
     if rule.kind is Kind.VALUE:
         return _Bound(rule.amount, None, None)
     ref = group.setup_eccentricity if rule.measure is Measure.ECCENTRICITY else (
@@ -114,6 +119,7 @@ def _bound(rule: Rule, group: _Group) -> _Bound:
 def _rule_verdict(
     rule: Rule, bound: _Bound, shot: Shot, group: _Group
 ) -> tuple[Outcome, float | None, float | None] | None:
+    """One row's verdict on a frame (discard or at limit, value, bound); None if it says nothing."""
     if rule.measure is Measure.ALTITUDE and rule.kind is Kind.VALUE and rule.amount is None:
         if shot.low:  # the object's altitude, 30 extended, 45 star (ADR 0039)
             return Outcome.DISCARD, shot.values.get(Measure.ALTITUDE), None
@@ -126,6 +132,7 @@ def _rule_verdict(
 
 
 def _parsed(text: str | None) -> Expression | None:
+    """A written formula read; None if there is none or it no longer reads."""
     if text is None:
         return None
     try:
@@ -135,6 +142,8 @@ def _parsed(text: str | None) -> Expression | None:
 
 
 def _expression_says(expression: Expression, shot: Shot, group: _Group) -> bool:
+    """Whether the formula discards the frame, on its values and its group's statistics."""
+
     def lookup(measure: Measure, stat: GroupStat | None) -> float | None:
         if stat is None:
             return shot.value(measure, group.arcsec)
@@ -150,6 +159,7 @@ def _expression_says(expression: Expression, shot: Shot, group: _Group) -> bool:
 
 
 def _state(shot: Shot, choice: str | None, discarded: bool) -> str:
+    """A frame's state: the hand's choice first, then not measured, then discard or kept."""
     if choice == "discard":
         return "discard_by_hand"
     if choice == "keep":
@@ -212,6 +222,7 @@ def _judge_shot(shot: Shot, judging: _Judging, out: _Out) -> bool:
 
 
 def _has_draft(conn: sqlite3.Connection, keys: tuple[str, str, str]) -> bool:
+    """Whether the group has a draft rule or a draft formula."""
     row = conn.execute(
         "SELECT EXISTS (SELECT 1 FROM selection_rules WHERE rig_key = ? AND filter_key = ?"
         " AND group_key = ? AND draft = 1) OR EXISTS (SELECT 1 FROM selection_formulas"
@@ -222,6 +233,7 @@ def _has_draft(conn: sqlite3.Connection, keys: tuple[str, str, str]) -> bool:
 
 
 def _setup_eccentricity(shots: Iterable[Shot]) -> dict[int, Stats]:
+    """Eccentricity statistics per rig over all its measured frames, every group together."""
     by_rig: dict[int, list[float]] = defaultdict(list)
     for s in shots:
         if s.measured and (e := s.values.get(Measure.ECCENTRICITY)) is not None:
@@ -230,6 +242,7 @@ def _setup_eccentricity(shots: Iterable[Shot]) -> dict[int, Stats]:
 
 
 def _choices(conn: sqlite3.Connection) -> dict[str, str]:
+    """Scarta/Tieni by hand, by frame fingerprint."""
     rows = conn.execute(
         "SELECT entity_key, value FROM declarations WHERE entity_type = 'frame'"
         " AND field = 'choice'"
@@ -247,12 +260,18 @@ def _write(conn: sqlite3.Connection, out: _Out) -> None:
 
 
 # module level: mutmut upper-cases SQL names in functions, and SQLite ignores case
+
+# Columns of `selection_groups`: a group's keys, settings, frame counts and FWHM floor.
 _GROUPS = ("id", "object_id", "rig_id", "filter_id", "exposure_ms", "gain", '"offset"',
            "binning", "rig_key", "filter_key", "group_key", "frames", "measured", "discard",
            "draft_discard", "arcsec", "floor_arcsec", "draft")  # fmt: skip
+# Columns of `selection_group_stats`: a group's statistics per measure.
 _STATS = ("group_id", "measure", "median", "dispersion", "minimum", "maximum", "n")
+# Columns of `selection_frames`: each frame's state in its group, applied and draft.
 _FRAMES = ("frame_id", "draft", "group_id", "state")
+# Columns of `selection_verdicts`: why a frame goes or is at the limit, row by row.
 _VERDICTS = ("frame_id", "draft", "rule", "at_limit", "value", "bound")
+# Columns of `selection_bounds`: each row's bound in a group, or why it is silent.
 _BOUNDS = ("group_id", "draft", "measure", "bound", "silent", "takes_all")
 
 

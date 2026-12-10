@@ -18,7 +18,8 @@ _STAGE_SILENT = {
     "unreadable": Silent.UNREADABLE, "not_supported": Silent.NOT_SUPPORTED,
     "fz_unsupported": Silent.FZ_UNSUPPORTED,
 }  # fmt: skip
-_ROW_SILENT = {**_STAGE_SILENT, "too_few_stars": Silent.TOO_FEW_STARS}
+_ROW_SILENT = {**_STAGE_SILENT, "too_few_stars": Silent.TOO_FEW_STARS}  # outcome -> NULL reason
+# SQM row outcome -> why the whole row has no value.
 _SQM_SILENT = {
     "calibration_failed": Silent.CALIBRATION_FAILED, "no_altitude": Silent.NO_ALTITUDE,
     "unreadable": Silent.UNREADABLE,
@@ -29,7 +30,7 @@ _FROM_PX = {
     "fwhm_zenith_arcsec": "fwhm_px", "off_axis_arcsec": "off_axis_px",
     "angle_pa_deg": "angle_deg", "gradient_pa_deg": "gradient_angle_deg",
 }  # fmt: skip
-_BY_KEY = {e.key: e for e in MEASURES}
+_BY_KEY = {e.key: e for e in MEASURES}  # measure entry by its column
 
 
 @dataclass(frozen=True)
@@ -85,6 +86,7 @@ def sqm_silent(conn: sqlite3.Connection, frame_id: int) -> Silent | None:
 
 
 def _rows(conn: sqlite3.Connection, frame_id: int) -> dict[Table, sqlite3.Row | None]:
+    """The frame's row in each measure table; None where its stage wrote none."""
     return {
         table: conn.execute(f"SELECT * FROM {table} WHERE frame_id = ?", (frame_id,)).fetchone()  # noqa: S608 - our names
         for table in Table
@@ -92,6 +94,7 @@ def _rows(conn: sqlite3.Connection, frame_id: int) -> dict[Table, sqlite3.Row | 
 
 
 def _measure_silent(m: sqlite3.Row | None) -> Silent | None:
+    """Why the pixel measures row has no values at all; None when pixels were read."""
     if m is None:
         return Silent.NOT_MEASURED_YET
     return _STAGE_SILENT.get(m["outcome"])
@@ -130,6 +133,7 @@ def _sqm_silent(
 def _value(
     entry: Entry, row: sqlite3.Row | None, whole: Silent | None, m: sqlite3.Row | None
 ) -> Value:
+    """One measure's value, or why it has none: the whole row's reason first, then its own."""
     if whole is not None or row is None:
         return Value(entry, None, whole or Silent.NOT_MEASURED_YET)
     value = row[entry.key]
@@ -139,6 +143,8 @@ def _value(
 
 
 def _why(entry: Entry, row: sqlite3.Row, m: sqlite3.Row | None) -> Silent | None:
+    """Why a written row holds NULL for this measure: stage outcome, pixel source, no solution,
+    below the horizon, missing bias, else the measure's own reason."""
     if entry.table is Table.MEASURES and (stage := _ROW_SILENT.get(row["outcome"])) is not None:
         return stage
     if (px := _FROM_PX.get(entry.key)) is not None and m is not None and m[px] is None:

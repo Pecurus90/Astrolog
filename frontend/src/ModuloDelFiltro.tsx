@@ -24,6 +24,7 @@ type Banda = components["schemas"]["BandIn"]["band"]
 
 // [T] Attrezzatura.dc.html `MISURE` (429); the bands are the app's one list (`bande.ts`)
 const MISURE = ["1.25in", "31mm", "36mm", "2in", "50mm_square"] as const
+// yes and no pills of the filter form's boolean fields
 const SI_NO: { v: string; l: Chiave }[] = [
   { v: "si", l: "gear.form.yes" },
   { v: "no", l: "gear.form.no" },
@@ -54,13 +55,18 @@ const VUOTO: Bozza = {
   thickness_mm: "",
 }
 
+// a stored yes/no as the pill's value, empty when unknown
 const siNo = (v: boolean | null) => (v === null ? "" : v ? "si" : "no")
+// a yes/no pill's value back to a boolean, undefined when unset
 const daSiNo = (s: string) => (s === "si" ? true : s === "no" ? false : undefined)
-// a filter's taken name is said as a filter's (board ERR, name taken by a filter)
+// the error code in an API refusal's detail, undefined when there is none
 const codiceDi = (e: unknown) => (e as { detail?: { code?: string } } | null)?.detail?.code
+// the message for a refused filter write; a taken name is said as a filter's (board ERR, name
+// taken by a filter)
 const rifiutoDelFiltro = (e: unknown) =>
   codiceDi(e) === "name_taken" ? t("gear.write.spellingTaken") : rifiutoDetto(e)
 
+// the filter form's starting draft from the stored filter, numbers as the fields write them
 function iniziale(f: Filtro): Bozza {
   return {
     name: f.name,

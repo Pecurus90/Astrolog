@@ -6,6 +6,7 @@ export const intero = (s: string): number | null => (s === "" ? null : Number(s)
 export const NIENTE = "\u{2014}"
 // [T] as the schema's guard (`settings_nina.Start.binning`, `FilterRowIn.binning`)
 const BINNING = [1, 2, 3, 4] as const
+// A binning as "N x N" (times sign), or a dash when not written.
 export const binningDi = (b: number | null) => (b === null ? NIENTE : `${b} \u{00d7} ${b}`)
 
 /**

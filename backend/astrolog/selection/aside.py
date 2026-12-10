@@ -29,7 +29,7 @@ WHERE id IN (SELECT frame_id FROM selection_deletions
 """
 
 
-_ASIDE = "SELECT id FROM frames WHERE set_aside IS NOT NULL"
+_ASIDE = "SELECT id FROM frames WHERE set_aside IS NOT NULL"  # frames out of the hours
 
 
 def mark(conn: sqlite3.Connection) -> bool:

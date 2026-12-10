@@ -8,8 +8,9 @@ from .declarations import EntityType
 from .frame_folder import folder_key
 
 # SQL out of the functions: mutmut upper-cases a literal in a function, an equivalent mutant
+
 _FRAMES = "SELECT COALESCE((SELECT frames FROM root_frames WHERE root_id = ?), 0)"  # 0: no folder
-_ROOT_KEY = "SELECT root_key FROM pipeline_roots WHERE id = ?"
+_ROOT_KEY = "SELECT root_key FROM pipeline_roots WHERE id = ?"  # A folder's key, by id.
 # OR REPLACE: a stale answer of another folder on the new key yields to this folder's
 _FOLLOW = (
     "UPDATE OR REPLACE declarations SET entity_key = ? || substr(entity_key, ?)"

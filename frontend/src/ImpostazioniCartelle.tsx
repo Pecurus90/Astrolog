@@ -78,6 +78,7 @@ export function Cartelle() {
 
 type Stato = ReturnType<typeof useCartelle>
 
+// Card of the watched folders in Settings: one row each, one row open at a time.
 function CartaCartelle({ formato, cartelle }: { formato: Formato; cartelle: Stato }) {
   const tel = formato === "telefono"
   const elenco = cartelle.elenco.data?.items ?? []
@@ -121,6 +122,7 @@ function CartaCartelle({ formato, cartelle }: { formato: Formato; cartelle: Stat
   )
 }
 
+// Row of a watched folder: path and frames, Move and Remove with its confirmation.
 function Riga({
   formato,
   cartella: c,

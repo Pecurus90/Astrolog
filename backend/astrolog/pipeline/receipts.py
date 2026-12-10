@@ -13,10 +13,12 @@ class FolderNotFoundError(ValueError):
     """An engine guard, not a user case."""
 
 
+# A folder's path and when it was retired
 _FOLDER_ROOT = "SELECT path, retired_at FROM pipeline_roots WHERE id = ?"
 
 
 def folder_root(conn: sqlite3.Connection, folder_id: int) -> tuple[str, str | None]:
+    """A scanned folder's path and retirement time (None: in use); FolderNotFoundError if none."""
     row = conn.execute(_FOLDER_ROOT, (folder_id,)).fetchone()
     if row is None:
         raise FolderNotFoundError(f"cartella inesistente: id={folder_id}")
@@ -33,6 +35,7 @@ HAVING COUNT(*) = COUNT(ended_at) ORDER BY MAX(id) DESC LIMIT 1
 
 
 def last_gesture(conn: sqlite3.Connection) -> sqlite3.Row | None:
+    """The newest fully closed scan gesture: when it ended, frames new, files not read."""
     return conn.execute(_LAST_GESTURE).fetchone()
 
 
@@ -43,8 +46,11 @@ def discard_run(conn: sqlite3.Connection, run_id: int) -> None:
 
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Deletes a scan placeholder whose folder was never read (still open, not reached).
 _DISCARD = "DELETE FROM pipeline_scans WHERE id = ? AND reachable IS NULL AND ended_at IS NULL"
-_GESTURE_OF = "SELECT gesture FROM pipeline_scans WHERE id = ?"
+_GESTURE_OF = "SELECT gesture FROM pipeline_scans WHERE id = ?"  # The scan gesture of a receipt.
+# Every receipt of one scan gesture, oldest first, without the unread-file list.
 _OUTCOMES = (
     "SELECT id, root_id, status, errors, ended_at FROM pipeline_scans WHERE gesture = ? ORDER BY id"
 )
@@ -116,10 +122,13 @@ _TARGET = (
     " AND (id = :p OR (reachable IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pipeline_scans"
     "  WHERE id = :p AND reachable IS NULL))) ORDER BY id DESC LIMIT 1"
 )
+# The folder's last receipt that ended ok before the one being closed
 _KEEP_UNREAD = "SELECT MAX(id) FROM pipeline_scans WHERE root_id = ? AND status = 'ok' AND id < ?"
+# Clears the unread-file list of the folder's earlier receipts, but the one kept
 _DROP_UNREAD = (
     "UPDATE pipeline_scans SET errors_detail = NULL WHERE root_id = ? AND id < ? AND id IS NOT ?"
 )
+# Closes a receipt: end time, status, reason, tallies, skip reasons, unread files
 _CLOSE = (
     "UPDATE pipeline_scans SET ended_at = ?, status = ?, reason = ?,"  # noqa: S608 - our columns
     f"{''.join(f' {name} = ?,' for name in TALLIES)} skipped_by_reason = ?,"

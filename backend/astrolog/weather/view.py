@@ -17,19 +17,23 @@ from ..site_of import Site
 from . import dew, events, judge, openmeteo, position, score, setups, verdict
 from .fetches import Source
 
-KIND = "forecast"
-SKY_SOURCES = (Source.CAMS, Source.METEOBLUE)
+KIND = "forecast"  # `weather_nights.kind` of the rows the view joins
+SKY_SOURCES = (Source.CAMS, Source.METEOBLUE)  # sources of the sky aloft joined to each hour
 # What the sky sources may bring: every hour carries them, `None` where no source gave a value.
 SKY_FIELDS = ("seeing_arcsec", "aerosol_optical_depth", "dust_ugm3")
+# `weather_view` columns, in order.
 COLUMNS = ("site_id", "night_date", "model", "fetched_at", "hours_json", "summary_json")
 
+# Source names of the forecast models' rows, `open-meteo/<model>` for each model in MODELS.
 _MODEL_SOURCES = tuple(f"open-meteo/{m}" for m in openmeteo.MODELS)
 _IN_MODELS = ", ".join("?" * len(_MODEL_SOURCES))  # segnaposto-ok: the models, constants
 _IN_SKY = ", ".join("?" * len(SKY_SOURCES))  # segnaposto-ok: the sources, constants
+# A site's forecast nights of every model: hours as written, with source and fetch time.
 _MODEL_ROWS = (
     "SELECT night_date, source, fetched_at, hourly_json FROM weather_nights"  # noqa: S608
     f" WHERE site_id = ? AND kind = ? AND source IN ({_IN_MODELS})"
 )
+# A site's forecast hours from the sky sources.
 _SKY_ROWS = (
     "SELECT hourly_json FROM weather_nights"  # noqa: S608
     f" WHERE site_id = ? AND kind = ? AND source IN ({_IN_SKY})"
@@ -97,6 +101,7 @@ def _skies(
     }
 
 
+# Summary's Moon and twilight fields of a night with no sky computed.
 _NO_SKY = {"moon_event": None, "moon_event_at": None, "moon_track": [], "sky_bands": []}
 
 
@@ -138,6 +143,7 @@ def _moon_night(night: moon.MoonNight) -> dict[str, Any]:
 
 
 def _tenths(value: float | None) -> float | None:
+    """Rounded to a tenth; None stays None."""
     return None if value is None else round(value, 1)
 
 
@@ -195,6 +201,8 @@ def _rows(
     rule: MoonRule,
     rigs: Sequence[setups.Rig],
 ) -> list[tuple[Any, ...]]:
+    """One `weather_view` row per model night: hours with their words, summary with agreement,
+    usual wind, measures, sky, events and setups."""
     rows = []
     summaries = [w.summary for w in written]
     skies = _skies(site, summaries)

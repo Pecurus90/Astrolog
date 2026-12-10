@@ -41,6 +41,7 @@ const MISURE: Record<Formato, { gap: string; colonne: string; padL: string; padV
 // [T] Progetti.dc.html `gruppi` (216): a closed group shows three rows
 const RIGHE_CHIUSE = 3
 
+// loading skeleton of the Projects page: list and detail on desktop, list on phone
 const SCHELETRO: Record<Formato, CartaScheletro[]> = {
   desktop: [
     {
@@ -78,18 +79,21 @@ const SCHELETRO: Record<Formato, CartaScheletro[]> = {
   ],
 }
 
+// title of each project group: running, waiting, stalled, finished
 const NOME_GRUPPO: Record<Gruppo, Chiave> = {
   running: "projects.group.running",
   waiting: "projects.group.waiting",
   stalled: "projects.group.stalled",
   finished: "projects.group.finished",
 }
+// note under each project group's title
 const NOTA_GRUPPO: Record<Gruppo, Chiave> = {
   running: "projects.group.running.note",
   waiting: "projects.group.waiting.note",
   stalled: "projects.group.stalled.note",
   finished: "projects.group.finished.note",
 }
+// text of a project group with no projects
 const VUOTO_GRUPPO: Record<Gruppo, Chiave> = {
   running: "projects.group.running.empty",
   waiting: "projects.group.waiting.empty",
@@ -324,6 +328,7 @@ export function Progetti() {
   )
 }
 
+// search field that filters the project list
 function CampoCerca({
   valore,
   onCambia,
@@ -349,12 +354,14 @@ function CampoCerca({
   )
 }
 
+// project list orders: by date, by what is missing, by name
 const ORDINI: [Ordine, Chiave][] = [
   ["data", "projects.order.date"],
   ["manca", "projects.order.missing"],
   ["nome", "projects.order.name"],
 ]
 
+// dropdown choosing the project list's order
 function TendinaOrdine({ valore, onCambia }: { valore: Ordine; onCambia: (v: Ordine) => void }) {
   return (
     <select

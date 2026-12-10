@@ -31,6 +31,7 @@ const SOVRAPPOSIZIONE = 20
 // [T] Planner v84 539: zoom bounds of the plane, here around the fitted scale
 const ZOOM = { min: 0.25, max: 8, passo: 1.25 }
 
+// a framing rotation rounded to whole degrees and wrapped into one half turn
 const giro = (r: number) => ((Math.round(r) % GIRO) + GIRO) % GIRO
 // the field the backend writes from focal and sensor, not the one measured on solved frames
 const haCampo = (r: Rig) => r.numbers?.field.width != null && r.numbers.field.height != null

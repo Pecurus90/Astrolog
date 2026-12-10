@@ -64,6 +64,8 @@ def _corners(
     width: int | None,
     height: int | None,
 ) -> tuple[Sky, Sky, Sky, Sky] | None:
+    """The sky positions of the image's four outer corners through the TAN projection; None
+    without the image size."""
     if width is None or height is None:
         return None
     left, right, low, high = 0.5, width + 0.5, 0.5, height + 0.5  # FITS pixel centres at n

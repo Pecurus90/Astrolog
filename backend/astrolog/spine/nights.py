@@ -27,6 +27,7 @@ class AnswerAt(StrEnum):
     NEVER = "never"
 
 
+# Where the user answers each reason a frame waits for its night.
 _ANSWER_AT = {
     GroupReason.SITE_UNCLEAR: AnswerAt.REVIEW,
     GroupReason.NO_OBJECT: AnswerAt.REVIEW,
@@ -55,6 +56,7 @@ class Observed:
     arrives_on: Callable[[str, str], str | None]
 
 
+# The listed nights with site, weather, Moon and frame counts, newest first.
 _PAGE = f"""
 SELECT n.id, n.night_date, n.site_source, s.name AS site, s.timezone, s.latitude, s.longitude,
        EXISTS (SELECT 1 FROM frames f WHERE f.night_id = n.id AND f.site_lat IS NOT NULL)
@@ -162,6 +164,7 @@ def shooting_of(rows: Sequence[sqlite3.Row], rule: MoonRule) -> dict[int, dict[s
 
 
 def _site_from(r: sqlite3.Row) -> SiteFrom:
+    """Where a night's site came from: the user's answer, its frames' coordinates, or home."""
     if r["site_source"] == "declared":
         return SiteFrom.ANSWER
     return SiteFrom.FRAMES if r["from_frames"] else SiteFrom.HOME
@@ -260,6 +263,7 @@ def waiting(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     return [{"answer_at": place, "frames": count} for place, count in ordered]
 
 
+# How many frames a stage has done.
 _PLACED = "SELECT COUNT(*) FROM frame_stages WHERE stage = ? AND status = 'done'"
 
 
@@ -288,6 +292,7 @@ class Empty(StrEnum):
     WAITING = "waiting"
 
 
+# Whether any folder is declared and not retired.
 _FOLDERS = "SELECT EXISTS (SELECT 1 FROM pipeline_roots WHERE retired_at IS NULL)"
 
 

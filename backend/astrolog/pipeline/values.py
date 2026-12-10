@@ -13,6 +13,7 @@ class Program(StrEnum):
     ASIAIR = "ASIAIR"
 
 
+# Range of an integer SQLite can store.
 SQLITE_MIN, SQLITE_MAX = -(2**63), 2**63 - 1  # [C SQLite: 64-bit signed integers]
 
 
@@ -78,6 +79,7 @@ COLDEST_C = -273.15  # [C NIST SP 811 4.2.1.1: T0 = 273.15 K] below it: broken v
 
 
 def as_celsius(written: Value | None) -> float | None:
+    """A header temperature in degrees C; None when not a number or below absolute zero."""
     return as_number(written, at_least=COLDEST_C)
 
 

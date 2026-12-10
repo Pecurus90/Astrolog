@@ -24,6 +24,7 @@ import { enStanotte } from "./en-stanotte"
 import { enTelaio } from "./en-telaio"
 import { enWizard } from "./en-wizard"
 
+// English dictionary: every page's texts merged into one key-to-text map
 export const en = {
   ...enWizard,
   ...enStanotte,

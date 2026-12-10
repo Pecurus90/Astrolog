@@ -65,6 +65,7 @@ class Confine extends Component<Dati, { errore: unknown }> {
   }
 }
 
+// notice that a page failed to download, with a retry that reloads
 function NonCaricata({
   onChiudi,
   fuoriDalTelaio,

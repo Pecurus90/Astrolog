@@ -15,6 +15,7 @@ from .planner_list import SkyState
 from .planner_object import Card
 from .rig_numbers import RigCard, numbers
 
+# A rig's written Gear numbers and its focal in mm.
 _RIG = """
 SELECT n.numbers_json, r.focal_mm FROM gear_numbers AS n JOIN rigs AS r ON r.id = n.subject_id
 WHERE n.subject = 'rig' AND n.subject_id = ?
@@ -53,6 +54,8 @@ class NoFieldError(LookupError):
 
 
 def _setup(rig_id: int | None, name: str | None, focal: float, n: dict[str, Any]) -> Setup:
+    """A Planner setup from a rig's numbers: field, scale, seeing range, focal ratio; NoFieldError
+    if field or scale is missing."""
     field, sampling = n.get("field", {}), n.get("sampling", {})
     if None in (field.get("width"), field.get("height"), sampling.get("value")):
         raise NoFieldError(rig_id)
@@ -74,6 +77,7 @@ def rig_setup(conn: sqlite3.Connection, rig_id: int) -> Setup | None:
 
 
 def trial_setup(t: Trial) -> Setup:
+    """The trial setup's numbers from typed focal, reducer or Barlow factor, pixel and sensor."""
     focal = t.focal_mm * t.factor
     camera = {"pixel_size_um": t.pixel_um, "width_px": t.width_px, "height_px": t.height_px}
     optics = None if t.aperture_mm is None else {"aperture_mm": t.aperture_mm}
@@ -111,6 +115,8 @@ class Sampling:
 
 
 def sampling(setup: Setup, seeing: float | None) -> Sampling:
+    """The setup's sampling judgement: class against the seeing, bin 2 scale, largest pixel in um
+    for this focal."""
     if seeing is None:
         return Sampling(None, 2 * setup.scale_arcsec_px, None)
     return Sampling(

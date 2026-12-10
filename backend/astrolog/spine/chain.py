@@ -18,6 +18,7 @@ from .identify import identify_frames
 from .normalize import normalize_frames
 from .stages import StageName, count_pending, downstream
 
+# The pipeline stages in the order they run.
 ORDER = (
     StageName.SCAN,
     StageName.NORMALIZE,
@@ -40,6 +41,8 @@ class Reading:
 
 
 def _with_conn(db_path: str | Path, work: Work) -> Factory:
+    """A stage factory running `work` on its own connection, closed at the end."""
+
     def factory() -> Generator[Event]:
         conn = connect(db_path, check_same_thread=False)
         try:
@@ -101,6 +104,7 @@ def _scan_one(
     on_folder: OnFolder | None,
     scan: ScanWork,
 ) -> Iterator[Event]:
+    """One folder's scan events; `on_folder` called before the first, not at all without one."""
     # begun at the first event: before it the receipt is not closed, and the run end discards it
     folder_id, run_id = folder
     events = scan(conn, folder_id, run_id)

@@ -171,6 +171,7 @@ def _the_minor(minor: MinorPointed, cands: list[Candidate], name: str) -> Decisi
 def _from_the_sky(
     hit: NamedEntry | None, cands: list[Candidate], fov_radius_deg: float | None
 ) -> Decision:
+    """Decision with sky candidates: name confirmed, name doubted, ambiguous, or sky alone."""
     named = next((c for c in cands if c.slug == hit.slug), None) if hit else None
     if named:
         return Decision(

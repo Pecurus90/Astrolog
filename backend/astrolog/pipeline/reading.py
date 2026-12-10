@@ -36,14 +36,18 @@ _SKIP_OF = {
     Skip.NOT_SUPPORTED: SkipReason.NOT_SUPPORTED,
     Skip.INCOMPLETE: SkipReason.STILL_WRITING,
 }
+# Read and failed: the receipt's error for each.
 _ERROR_OF = {
     Skip.UNREADABLE: FileError.FILE_UNREADABLE,
     Skip.BROKEN: FileError.HEADER_UNREADABLE,
     Skip.FAULT: FileError.INTERNAL_ERROR,
 }
+# Sentinel the scan thread queues last: no more events.
 _DONE = object()
 
 # SQL out of the functions: mutmut upper-cases a literal in a function, an equivalent mutant
+
+# A folder's present files left out of reading, with why, by path.
 _LEFT_OUT = (
     "SELECT rel_path, skip_reason FROM pipeline_files WHERE root_id = ? AND state = 'present'"
     " AND skip_reason IS NOT NULL ORDER BY rel_path"
@@ -177,6 +181,8 @@ type _Open = tuple[int, int]
 def _close_closed(
     conn: sqlite3.Connection, folder_id: int, opened: _Open, events: queue.Queue[Any]
 ) -> None:
+    """Closes a scan whose events stopped being read: its result's receipt once it ends, else
+    the run said stopped."""
     outcome: Any = None
     while (item := events.get()) is not _DONE:
         outcome = item if not isinstance(item, dict) else outcome
@@ -187,6 +193,7 @@ def _close_closed(
 
 
 def _close_stopped(conn: sqlite3.Connection, opened: _Open) -> None:
+    """Drops the open transaction and closes the run as stopped on request, with no counts."""
     conn.rollback()
     _close_empty(conn, opened, ScanStatus.STOPPED, ScanReason.STOP_REQUESTED)
 
@@ -201,6 +208,7 @@ def _close_failed(conn: sqlite3.Connection, opened: _Open, err: BaseException) -
 def _close_empty(
     conn: sqlite3.Connection, opened: _Open, status: ScanStatus, reason: ScanReason
 ) -> None:
+    """Closes the run with this status and reason and no counts; its judgement left blank."""
     closed = finish_run(conn, *opened, status, reason, {}, {}, [], now_iso())
     if closed is not None:
         blank_judgement(conn, closed)
@@ -250,6 +258,7 @@ def _same(result: ScanResult) -> list[str]:
 
 
 def _unlooked(rel: str) -> FileError:
+    """Receipt error of a file the walk could not look at: name not UTF-8, else unreadable."""
     return FileError.NAME_NOT_UTF8 if _shown(rel) != rel else FileError.FILE_UNREADABLE
 
 

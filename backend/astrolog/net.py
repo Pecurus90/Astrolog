@@ -35,6 +35,7 @@ _REFUSALS = frozenset({400, 401, 403})  # [C RFC 9110 15.5.1-15.5.4]
 # Too many requests or credits run out: the key holds, a later try may pass.
 _LIMIT = 429  # [C RFC 6585 4]
 
+# Log line of each failure kind.
 _SAID = {
     Failure.REFUSED: "rete: il servizio rifiuta",
     Failure.LIMITED: "rete: il servizio chiede di aspettare",
@@ -48,6 +49,7 @@ def service_of(url: str) -> str:
 
 
 def fetch(url: str, *, timeout_s: float = TIMEOUT_S) -> Any:
+    """GET with the app's User-Agent: the body as JSON, or as text when it is not JSON."""
     # S310: https only, and the URLs are the callers' constants.
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
     with urllib.request.urlopen(req, timeout=timeout_s) as r:  # noqa: S310 - same as above
@@ -99,4 +101,5 @@ def ask_why(fetch_: Fetch, url: str) -> tuple[Any, Failure | None]:
 
 
 def ask(fetch_: Fetch, url: str) -> Any:
+    """A service's answer; None when it fails, the reason only in the log."""
     return ask_why(fetch_, url)[0]

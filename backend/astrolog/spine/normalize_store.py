@@ -21,6 +21,8 @@ _FOCAL = (
     " f.focal_mm_raw)"
 )
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# The listed frames' rig focal next to their own focal (`_FOCAL`), `{listed}` a held id list.
 _OFF_FOCAL = (
     f"SELECT f.id, r.focal_mm, {_FOCAL} FROM frames f"  # noqa: S608 - constants, listed ids
     " JOIN rigs r ON r.id = f.rig_id WHERE f.id IN {listed}"
@@ -28,6 +30,7 @@ _OFF_FOCAL = (
 
 
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
+    """One frame's row with its rig focal in mm as `focal_mm`: measured, from scale, or FOCALLEN."""
     return conn.execute(
         f"SELECT f.*, {_FOCAL} AS focal_mm FROM frames f WHERE f.id = ?",  # noqa: S608 - constant
         (frame_id,),
@@ -84,6 +87,7 @@ class CameraFromFiles:
 
 
 def set_camera_specs(conn: sqlite3.Connection, camera_id: int, said: CameraFromFiles) -> None:
+    """Write a camera's type, pixel size and sensor size as its files say, only when they differ."""
     values = (said.camera_type, said.pixel_size_um, said.width_px, said.height_px)
     conn.execute(
         "UPDATE instruments SET camera_type = ?, pixel_size_um = ?, width_px = ?, height_px = ?"
@@ -115,6 +119,7 @@ def broods(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> Iterator[sqlit
 # The focal groups of one camera: another camera's focals must not move its anchors.
 CameraBuckets = Mapping[str | None, Mapping[float, float]]
 
+# Each camera's rig focals in mm: one per frame on a rig, then each rig's own.
 _WRITTEN_FOCALS = f"""
 SELECT c.name AS camera, {_FOCAL} AS focal FROM frames f JOIN rigs r ON r.id = f.rig_id
 LEFT JOIN instruments c ON c.id = r.camera_id
@@ -174,6 +179,8 @@ class Normalized:
 
 
 # module level: mutmut upper-cases SQL in functions; the kinds are ours, never user values
+
+# Writes a frame's normalized filter, rig, software, copy and carried pieces.
 _SET_NORMALIZED = (
     "UPDATE frames SET filter_id = ?, rig_id = ?, software = ?,"  # noqa: S608
     f" copy_of = ?{''.join(f', {k}_id = ?' for k in counts.CARRIED)} WHERE id = ?"
@@ -181,6 +188,7 @@ _SET_NORMALIZED = (
 
 
 def set_normalized(conn: sqlite3.Connection, frame_id: int, row: Normalized) -> None:
+    """Write a frame's filter, rig, software, copy and on-frame instruments from normalize."""
     conn.execute(
         _SET_NORMALIZED,
         (

@@ -9,8 +9,12 @@ from ..db.inserted import inserted_id
 from ..site_of import Site
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# What grouping reads of a frame: date, object, rig, place.
 _FRAME = "SELECT id, date_obs, object_id, rig_id, site_lat, site_lon FROM frames WHERE id = ?"
+# Records the time zone a night is now cut in, by night id.
 _RECUT = "UPDATE nights SET cut_tz = ? WHERE id = ?"
+# Deletes nights no session or frame holds, unless declared and cut in their site's zone.
 _DROP_EMPTY_NIGHTS = (
     "DELETE FROM nights"
     " WHERE (site_source != 'declared' OR (cut_tz IS NOT NULL AND cut_tz IS NOT"
@@ -18,8 +22,11 @@ _DROP_EMPTY_NIGHTS = (
     " AND id NOT IN (SELECT night_id FROM sessions)"
     " AND id NOT IN (SELECT night_id FROM frames WHERE night_id IS NOT NULL)"
 )
+# SQL: frame `f` does not say where it was shot.
 _NO_PLACE = "(f.site_lat IS NULL OR f.site_lon IS NULL)"
+# SQL: frame `f` says where it was shot.
 _PLACED = "f.site_lat IS NOT NULL AND f.site_lon IS NOT NULL"
+# Site and date of nights between two dates with a frame that says where it was shot.
 _LENDING = f"""
 SELECT n.site_id, n.night_date FROM nights n WHERE n.night_date BETWEEN ? AND ?
 AND EXISTS (SELECT 1 FROM frames f WHERE f.night_id = n.id AND {_PLACED})
@@ -39,10 +46,12 @@ ORDER BY f.id
 
 
 def frame(conn: sqlite3.Connection, frame_id: int) -> sqlite3.Row:
+    """What grouping reads of a frame: date, object, rig, coordinates."""
     return conn.execute(_FRAME, (frame_id,)).fetchone()
 
 
 def night(conn: sqlite3.Connection, site_id: int, night_date: str) -> sqlite3.Row | None:
+    """A site's night on a date, with the zone it was cut in; None if not there."""
     return conn.execute(
         "SELECT id, cut_tz FROM nights WHERE site_id = ? AND night_date = ?", (site_id, night_date)
     ).fetchone()
@@ -87,6 +96,7 @@ def create_night(
 
 
 def recut(conn: sqlite3.Connection, night_id: int, cut_tz: str | None) -> None:
+    """Records the zone a night is now cut in."""
     conn.execute(_RECUT, (cut_tz, night_id))
 
 
@@ -105,6 +115,7 @@ def session(
 def create_session(
     conn: sqlite3.Connection, night_id: int, object_id: int, rig_id: int | None
 ) -> int:
+    """Id of a new session for that night, object and rig."""
     return inserted_id(
         conn.execute(
             "INSERT INTO sessions(night_id, object_id, rig_id) VALUES(?, ?, ?)",
@@ -116,6 +127,7 @@ def create_session(
 def set_frame_group(
     conn: sqlite3.Connection, frame_id: int, night_id: int, session_id: int
 ) -> None:
+    """Links a frame to its night and session."""
     conn.execute(
         "UPDATE frames SET night_id = ?, session_id = ? WHERE id = ?",
         (night_id, session_id, frame_id),
@@ -134,6 +146,7 @@ def detach(conn: sqlite3.Connection, frame_ids: Collection[int]) -> None:
 
 
 def drop_empty_sessions(conn: sqlite3.Connection) -> int:
+    """Deletes sessions no frame points to; how many went."""
     return conn.execute(
         "DELETE FROM sessions"
         " WHERE id NOT IN (SELECT session_id FROM frames WHERE session_id IS NOT NULL)"

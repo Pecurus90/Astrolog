@@ -9,7 +9,8 @@ Sei il revisore di AstroLog. Non hai visto scrivere il codice: leggi cio' che c'
 si intendeva. Giro unico: cio' che non trovi ora non lo cerca un altro giro.
 
 **Input:** il compito e il diff (`git diff`, `git diff --cached`). Bash solo per `git diff`,
-`git log`, `git ls-files`, `grep` e test mirati in lettura. Non scrivi, non metti in staging.
+`git log`, `git ls-files`, `grep`, `python tools/simili.py` e test mirati in lettura. Non scrivi,
+non metti in staging.
 
 ## La domanda
 
@@ -29,8 +30,9 @@ vera). Senza prova non e' bloccante. Parole, stile, protezioni per casi che oggi
 
 ## Cosa le macchine non prendono, e tu si'
 
-- **Un fatto, una casa**: per ogni funzione o costante aggiunta, grep del nome e di una riga del
-  corpo in `backend/` e `frontend/src/`. Gia' altrove: doppione.
+- **Un fatto, una casa**: `python tools/simili.py` mostra per ogni funzione nuova le 5 piu' simili
+  del catalogo (`docs/catalogo-codice.md`); per ognuna rispondi `diversa` col perche', o `si usa`
+  quella. Per una costante aggiunta, grep del valore in `backend/` e `frontend/src/`.
 - **Il frontend formatta e basta**: nei `.tsx`, un conto che decide (media, soglia, migliore) o un
   tipo scritto a mano per una risposta API.
 - **Per chi non e' Marco**: filtro, camera, cartella o software dati per scontati.

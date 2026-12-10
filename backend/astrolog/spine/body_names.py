@@ -18,21 +18,30 @@ from . import added_objects
 log = logging.getLogger(__name__)
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
+
+# Solar system body objects, by slug prefix.
 _BODIES = "SELECT id, catalog_slug FROM objects WHERE catalog_slug LIKE ? || '%'"
+# An object's primary name, by object id.
 _PRIMARY = "SELECT name FROM object_names WHERE object_id = ? AND is_primary = 1"
-_OWNER = "SELECT object_id FROM object_names WHERE name = ?"
+_OWNER = "SELECT object_id FROM object_names WHERE name = ?"  # The object holding a name.
+# Takes the primary mark off an object's current main name.
 _DEMOTE = "UPDATE object_names SET is_primary = 0 WHERE object_id = ? AND is_primary = 1"
+# Makes an existing name of the object its primary, of catalog origin.
 _PROMOTE = (
     "UPDATE object_names SET is_primary = 1, origin = 'catalog' WHERE object_id = ? AND name = ?"
 )
+# Gives a body object a new primary name of catalog origin.
 _ADD = "INSERT INTO object_names(object_id, name, origin, is_primary) VALUES(?, ?, 'catalog', 1)"
+# Log message: the body's name already belongs to another object.
 _TAKEN = "identify: il nome del corpo e' gia' di un altro oggetto"
 
 
 def name_now(conn: sqlite3.Connection, body: str) -> str:
+    """A body's name in the app's current language."""
     return name_in(body, config.read(conn).language)
 
 
+# A minor body's name, by its MPC designation.
 _MINOR_NAME = "SELECT name FROM minor_bodies WHERE designation = ?"
 
 

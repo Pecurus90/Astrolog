@@ -60,6 +60,7 @@ def settle(conn: sqlite3.Connection, frames: Iterable[int]) -> set[int]:
 
 
 def settle_stale(conn: sqlite3.Connection) -> set[int]:
+    """Picks the card file again for every shot whose card no longer stands; shots changed."""
     return settle(conn, [row["id"] for row in conn.execute(_STALE)])
 
 

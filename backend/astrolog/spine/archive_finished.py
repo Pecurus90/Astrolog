@@ -10,6 +10,7 @@ from typing import Any
 from ..db import derived_fresh, idlist
 from ..db.replace_table import replace_rows
 
+# Columns of `archive_finished`: a row's setup, when its project finished, whether all done.
 _COLUMNS = (
     "row_key", "rig_id", "optics_id", "camera_id", "finished_on", "month_only", "project_id",
     "production_done",
@@ -38,6 +39,7 @@ class Done:
 
 
 def _ends(conn: sqlite3.Connection) -> tuple[dict[int, str], dict[tuple[str, str], str]]:
+    """When each finished project ended, and when each offered pair was answered."""
     finished = {
         r[0]: r[1] for r in conn.execute("SELECT id, finished_at FROM projects WHERE finished_at")
     }
@@ -57,6 +59,7 @@ def _pair_nights(seen: list[Seen], answered: dict[tuple[str, str], str]) -> dict
 
 
 def _done(s: Seen, finished: dict[int, str], pairs: dict[Any, str]) -> Done | None:
+    """When a frame's holder finished: its project's end day, or its pair's night; None if open."""
     if s.project_id is not None:
         end = finished.get(s.project_id)
         return Done(end[:10], False, s.project_id) if end else None
@@ -104,6 +107,7 @@ def write(conn: sqlite3.Connection, seen: Iterable[Seen]) -> None:
 
 
 def _out(r: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
+    """A written finished setup as the API says it: day, month only, project."""
     return {
         "on": r["finished_on"],
         "month_only": bool(r["month_only"]),
@@ -111,6 +115,7 @@ def _out(r: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
     }
 
 
+# Finished productions of the listed rows, latest end first.
 _PRODUCTIONS = """
 SELECT row_key, optics_id, camera_id, finished_on, month_only, project_id FROM archive_finished
 WHERE row_key IN {listed} AND production_done = 1

@@ -104,6 +104,7 @@ export function ordina(righe: Riga[], ordine: Ordine): Riga[] {
 /** The Dashboard's two orders (Dashboard.dc.html:511): most hours done, or most exposure tonight
  *  and the earliest transit; what tonight does not know goes last. */
 export type OrdineStanotte = "ore" | "stanotte"
+// projects sorted by hours done, or by tonight's exposure then earliest transit
 export function ordinaStanotte(righe: Riga[], ordine: OrdineStanotte): Riga[] {
   const copia = [...righe]
   if (ordine === "ore") return copia.sort((a, b) => b.done_s - a.done_s)

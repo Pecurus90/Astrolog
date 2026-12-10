@@ -21,38 +21,52 @@ from . import project_ahead, project_seasons
 
 # Raised when a number here is computed another way: every part is rewritten.
 VERSION = 2  # [T]
+# Step between the Criteri's minimum altitudes, degrees.
 # [P docs/domini/planner.md, "Trova": altitude from 0 to 80 in steps of 5]
 STEP_DEG = 5
+# Highest minimum altitude the Criteri offer, degrees.
 TOP_DEG = 80  # [P docs/domini/planner.md, "Trova"]
+# How many direction sectors the sky is cut into, from north.
 # [P docs/domini/planner.md, "Trova": eight sectors of 45 degrees from north]
 SECTORS = 8
+# Width of one direction sector, degrees.
 SECTOR_DEG = 360 / SECTORS  # [P docs/domini/planner.md, "Trova"]
 # the Criteri's "does not count": no Moon rule, then each `MoonBand`
 NO_MOON = "none"
-BANDS = (NO_MOON, *[b.value for b in MoonBand])
-TRACK_EVERY = TRACK_STEP_MIN // GRID_STEP_MIN
+BANDS = (NO_MOON, *[b.value for b in MoonBand])  # Moon choices a part is computed for.
+TRACK_EVERY = TRACK_STEP_MIN // GRID_STEP_MIN  # Grid steps between two points of an altitude track.
 
+# Every catalogue entry and added object: key, RA and Dec in degrees, by key.
 _OBJECTS = """
 SELECT slug AS key, ra_deg, dec_deg FROM catalog_entries
 UNION ALL SELECT :added || key, ra_deg, dec_deg FROM added_objects
 ORDER BY key
 """
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
-_VERSION = "SELECT version FROM catalog_version"
+
+_VERSION = "SELECT version FROM catalog_version"  # The bundled catalogue's version.
+# Count of added objects and the latest `added_at` among them.
 _ADDED = "SELECT COUNT(*), MAX(added_at) FROM added_objects"
+# One stored part of the catalogue sky, by name.
 _READ = (
     "SELECT basis, night, keys_json, grid_json, dtype, shape_json, data FROM catalog_sky"
     " WHERE part = ?"
 )
+# Writes one compressed part, replacing the old one.
 _WRITE = (
     "INSERT OR REPLACE INTO catalog_sky"
     " (part, basis, night, keys_json, grid_json, dtype, shape_json, data)"
     " VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
 )
+# What a written part was computed from.
 _BASIS = "SELECT basis FROM catalog_sky WHERE part = ?"
+# Deletes one stored part of the catalogue sky, by part name.
 _DROP_PART = "DELETE FROM catalog_sky WHERE part = ?"
+# Deletes every stored part of the catalogue sky.
 _DROP_SKY = "DELETE FROM catalog_sky"
+# Drops tonight's per-object points.
 _DROP_TONIGHT = "DELETE FROM catalog_tonight"
+# One object's points tonight: highest, culmination, Moon distance, each band's rule.
 _TONIGHT = "INSERT INTO catalog_tonight VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 
 
@@ -75,6 +89,7 @@ class Part:
 
 
 def objects(conn: sqlite3.Connection) -> Objects:
+    """Catalogue entries and added objects: keys with RA and Dec arrays, degrees."""
     rows = conn.execute(_OBJECTS, {"added": ADDED_SLUG}).fetchall()
     return Objects(
         [r[0] for r in rows],
@@ -89,12 +104,14 @@ def altitudes_of(prefs: config.Preferences) -> list[int]:
 
 
 def _catalogue(conn: sqlite3.Connection) -> list[object]:
+    """Catalogue version, count and latest time of added objects: what makes a part stale."""
     version = conn.execute(_VERSION).fetchone()
     added = conn.execute(_ADDED).fetchone()
     return [version[0] if version else None, *added]
 
 
 def tonight_basis(conn: sqlite3.Connection, site: Site, night: str, p: config.Preferences) -> str:
+    """JSON of what tonight's parts depend on: night, site, settings, catalogue."""
     moon_keys = [config.moon_avoidance(p, b) for b in MoonBand]
     return json.dumps([
         VERSION, night, site.place(), p.planner_alt_deg, p.planner_twilight, moon_keys,
@@ -103,6 +120,7 @@ def tonight_basis(conn: sqlite3.Connection, site: Site, night: str, p: config.Pr
 
 
 def _year_basis(conn: sqlite3.Connection, site: Site, year: int, p: config.Preferences) -> str:
+    """JSON of what the year's parts depend on: year, site, settings, catalogue."""
     return json.dumps([
         VERSION, year, site.place(), p.planner_alt_deg, p.planner_month_min,
         p.planner_season_pct, _catalogue(conn),
@@ -110,6 +128,7 @@ def _year_basis(conn: sqlite3.Connection, site: Site, year: int, p: config.Prefe
 
 
 def _floor(site: Site, az: np.ndarray) -> np.ndarray | None:
+    """The site's horizon altitude at each azimuth, degrees; None without a horizon."""
     return None if site.horizon is None else many.horizon_many(site.horizon, az)
 
 
@@ -151,6 +170,7 @@ def _cropped(
 
 
 def _night(site: Site, night: str, objs: Objects) -> _Night:
+    """One night at the site: objects' altitude and azimuth with the Sun down, Sun, Moon."""
     start, hours = night_window(night, site.timezone)
     bands = sun.night_bands(start, site.latitude, site.longitude, hours=hours)
     instants = _cropped(
@@ -173,6 +193,7 @@ def _night(site: Site, night: str, objs: Objects) -> _Night:
 
 
 def _kind(band: str, p: config.Preferences) -> sun.Sky:
+    """The darkest sky a Moon band requires, per the settings."""
     return project_seasons.darkest(None if band == NO_MOON else frozenset({MoonBand(band)}), p)
 
 
@@ -223,10 +244,12 @@ def _hours(n: _Night, p: config.Preferences, alts: list[int]) -> np.ndarray:
 
 
 def _pack(data: np.ndarray) -> bytes:
+    """A matrix's raw bytes, zlib-compressed."""
     return zlib.compress(np.ascontiguousarray(data).tobytes())
 
 
 def read_part(conn: sqlite3.Connection, part: str) -> Part | None:
+    """A written part, matrix unpacked; None if not written."""
     row = conn.execute(_READ, (part,)).fetchone()
     if row is None:
         return None
@@ -235,6 +258,7 @@ def read_part(conn: sqlite3.Connection, part: str) -> Part | None:
 
 
 def _write_part(conn: sqlite3.Connection, part: str, value: Part) -> None:
+    """Stores a part, matrix compressed with its dtype and shape."""
     conn.execute(
         _WRITE,
         (
@@ -245,11 +269,13 @@ def _write_part(conn: sqlite3.Connection, part: str, value: Part) -> None:
 
 
 def _basis_of(conn: sqlite3.Connection, part: str) -> str | None:
+    """The basis a written part was computed from; None if not written."""
     row = conn.execute(_BASIS, (part,)).fetchone()
     return row[0] if row else None
 
 
 def _tonight(conn: sqlite3.Connection, site: Site, night: str, p: config.Preferences) -> bool:
+    """Tonight's parts (hours, tracks, horizon, windows, points) if stale; whether it wrote."""
     basis = tonight_basis(conn, site, night, p)
     if _basis_of(conn, "hours") == basis:
         return False

@@ -74,6 +74,7 @@ type Portato = Comune & {
   occupato?: never
 }
 
+// Button of the app in one of its strengths, or a link styled as one when given an address.
 export function Bottone({
   verso = "tenue",
   piccolo = false,

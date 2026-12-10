@@ -20,6 +20,7 @@ interface Mostrata {
   onApri?: () => void
 }
 
+// Archive cards to show: the frames without object first when any, then one per row.
 function mostrate(righe: Riga[], fuori: Fuori | null, onApri: (k: string) => void): Mostrata[] {
   const prima: Mostrata[] = fuori
     ? [{ chiave: "__fuori__", p: pezziFuori(fuori), barra: filtri(fuori), anteprime: [] }]

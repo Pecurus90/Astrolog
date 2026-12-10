@@ -44,6 +44,7 @@ export const SezioneSenzaTipo = memo(function SezioneSenzaTipo({
   )
 })
 
+// review question for a folder whose files do not say their type: Light or Calibration
 function RigaSenzaTipo({
   gruppo,
   risposta,
@@ -93,4 +94,5 @@ const PAROLE: Record<Scelta, Chiave> = {
   light: "review.typeless.light",
   calibration: "review.typeless.calibration",
 }
+// the file-type question's two answers as pairs
 const SCELTE = Object.entries(PAROLE) as [Scelta, Chiave][]

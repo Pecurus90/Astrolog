@@ -38,6 +38,7 @@ def is_fingerprint(value: object) -> bool:
 
 
 def path_of(folder: Path, fingerprint: str, view: View) -> Path:
+    """File of one preview view of a frame; ValueError for a value that is no fingerprint."""
     if not is_fingerprint(fingerprint):
         raise ValueError("not a fingerprint")
     return folder / fingerprint[:2] / f"{fingerprint}-v{VERSION}-{view.value}.webp"
@@ -96,6 +97,7 @@ def sweep(conn: sqlite3.Connection, folder: Path) -> int:
 
 
 def read(folder: Path, fingerprint: str, view: View) -> bytes | None:
+    """Bytes of one preview view of a frame; None when not written."""
     path = path_of(folder, fingerprint, view)
     try:
         return path.read_bytes()

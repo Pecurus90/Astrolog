@@ -35,21 +35,28 @@ from .psf_flux import ring_sky
 from .shape import MIN_STARS, Shape, estimated_fwhm, shape_of
 from .trails import BinnedSky, binned_sky, counted
 
+# Star detection threshold, in noise sigmas over the sky
 THRESHOLD_SIGMA = 5.0  # [C Siril find_star default: 5 sigma over sky, software-ok]
+# sep deblend contrast that turns deblending off
 NO_DEBLENDING = 1.0  # [C sep docs, extract: deblend_cont 1.0 disables deblending]
 # Its thresholds still build a tree, and a frame-wide faint web overflows it: one, no tree.
 DEBLEND_LEVELS = 1  # [C sep docs, extract: deblend_nthresh, the thresholds tried]
+# Share of saturation a kept star's peak stays under.
 SATURATED_SHARE = 0.9  # [P ADR 0022: peak under 90% of saturation]
+# Least minor-to-major axis ratio for a star to count in the HFD; the shape and inspection use
+# the others too.
 MIN_AXIS_RATIO = 0.5  # [C Siril find_star default roundness, software-ok]
+# Distance a star keeps from the edge and from neighbours, in FWHM.
 ROOM_FWHM = 3.0  # [P plan 25.1: away from the edge and from neighbours more than 3 FWHM]
 # Aperture radius in estimated FWHM: a Moffat beta 2.5 holds 99% of its flux there.
 # [D Moffat 1969, enclosed flux 1-(1+r^2/a^2)^(1-b)]
 APERTURE_FWHM = 3.0
 RADII = 96  # [T] radii sampled per star; half flux interpolated between two
+# Subpixel samples per pixel side in the aperture sums.
 SUBPIX = 5  # [C sep docs: sum_circle default subpixel sampling]
 # Stars spread over the field, not the brightest: a 3x3 grid, 60 a cell, across the flux ranking.
 GRID = 3  # [P ADR 0022]
-PER_CELL = 60  # [P ADR 0022]
+PER_CELL = 60  # Stars taken per grid cell. [P ADR 0022]
 
 
 @dataclass(frozen=True)
@@ -195,6 +202,8 @@ class _SepStars:
 
 
 def _first_pass(raw: np.ndarray) -> _Sky:
+    """sep's sky map of the raw frame: background, global level, the residual and its 3x3
+    median copy, and the structure noise floored at NOISE_FLOOR_ADU."""
     sky = sep.Background(raw)
     back = sky.back()
     residual = raw - back
@@ -204,6 +213,8 @@ def _first_pass(raw: np.ndarray) -> _Sky:
 
 
 def _sep_stars(sky: _Sky, sensor: np.ndarray, saturation: float) -> _SepStars:
+    """Stars found on the median copy: noise, objects, the usable ones, HFDs of the round ones
+    spread over the field, and the field inspection from the usable ones."""
     noise = max(_sigma(sky.images[0]), NOISE_FLOOR_ADU)
     objects = _found_aside(sky.images[1], noise)
     usable = _kept(sensor, objects, saturation)
@@ -285,6 +296,7 @@ def _pixel_values(stats: PixelStats, said: Estimates, noise: float) -> dict[str,
 
 
 def _sigma(residual: np.ndarray) -> float:
+    """Noise sigma of the sky residual from its MAD, as for a normal."""
     return sigma_from_mad(median(np.abs(residual - median(residual))))
 
 

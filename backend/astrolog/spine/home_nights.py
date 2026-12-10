@@ -10,12 +10,16 @@ from ..site_of import home_timezone
 from . import unnamed
 from .stages import StageName, invalidate
 
+# Header coordinates of frames whose written zone is not the given one.
 _PLACES = "SELECT DISTINCT site_lat, site_lon FROM frames WHERE local_tz IS NOT ?"
+# Frames at given coordinates whose written zone is not the given one.
 _OF_PLACE = """
 SELECT f.id, f.local_night, f.night_instant, f.unnamed_key
 FROM frames f WHERE f.local_tz IS NOT ? AND f.site_lat IS ? AND f.site_lon IS ?
 """
+# Writes a frame's local night and the zone it was cut in.
 _REWRITE = "UPDATE frames SET local_night = ?, local_tz = ? WHERE id = ?"
+# Frames on any of the nights in a JSON list.
 _OF_NIGHTS = f"""
 SELECT f.id FROM frames f WHERE {NIGHT_SQL} IN (SELECT value FROM json_each(?))
 """  # noqa: S608 - constant fragments

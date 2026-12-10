@@ -48,6 +48,7 @@ def instrument_named(
 def _created(
     conn: sqlite3.Connection, kind: InstrumentKind, name: str, counts: dict[str, int], now: str
 ) -> int:
+    """Create a detected instrument of this kind and name, counted in `instruments`; its id."""
     instrument_id = gear_create.instrument(conn, kind, name, now, detected=True)
     counts["instruments"] += 1
     return instrument_id

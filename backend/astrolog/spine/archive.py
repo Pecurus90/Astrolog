@@ -32,7 +32,9 @@ WHERE (o.id NOT IN (SELECT f.object_id FROM frames f WHERE f.mosaic_key IS NOT N
 
 # The user's target, slug or written name; as in `read_target`, a blank target is not one.
 _SLUG, _NAME = f"substr(d.value, {len(CATALOG) + 1})", f"substr(d.value, {len(NAME) + 1})"
+# SQL: the catalog slug of a declared mosaic target, NULL if it is a written name or blank.
 OF_SLUG = f"CASE WHEN d.value LIKE '{CATALOG}%' AND TRIM({_SLUG}) <> '' THEN {_SLUG} END"
+# SQL: the written name of a declared mosaic target, NULL if it is a slug or blank.
 OF_NAME = f"CASE WHEN d.value LIKE '{NAME}%' AND TRIM({_NAME}) <> '' THEN {_NAME} END"
 
 # Grouped first, so the answer is found by mosaic key on the `declarations` index. Constant
@@ -51,18 +53,22 @@ LEFT JOIN (SELECT d.entity_key, d.field, {OF_SLUG} AS slug, {OF_NAME} AS name
 LEFT JOIN catalog_entries e ON e.slug = t.slug
 LEFT JOIN catalog_names c ON c.slug = t.slug AND c.is_primary = 1"""  # noqa: S608
 
+# Archive rows counted live from the frames: objects alone plus confirmed mosaics, as `r`.
 ROWS = f"({_OBJECTS} UNION ALL {_MOSAICS}) r"
 # What a row says of itself, live in `ROWS` or written in `archive_rows` (ADR 0048).
 ROW_COLUMNS = (
     "row_key", "id", "mosaic_key", "catalog_slug", "primary_name", "catalog_name",
     "constellation", "type_code", "common_name", "catalog", "designation", "panels",
 )  # fmt: skip
+# What a row counts of its frames: frames, seconds, untimed frames, latest night.
 STAT_COLUMNS = ("frames", "integration_s", "untimed", "last_night")
+# The row columns as a SELECT list on alias `r`.
 BASE = ", ".join(f"r.{c}" for c in ROW_COLUMNS)
+# The rows written by `archive_rows`, stats included, as `r`.
 _WRITTEN = "archive_rows r"
 # Narrowed, the written rows without their stats: those of the scope are counted.
 _WRITTEN_BARE = f"(SELECT {', '.join(ROW_COLUMNS)} FROM archive_rows) r"  # noqa: S608
-_WRITTEN_STATS = ", ".join(f"r.{c}" for c in STAT_COLUMNS)
+_WRITTEN_STATS = ", ".join(f"r.{c}" for c in STAT_COLUMNS)  # Written stats, SELECT list on `r`.
 
 
 class Order(StrEnum):
@@ -96,10 +102,12 @@ class Form(StrEnum):
 # An object row's objects are itself, even without frames, or a catalog filter would lose it;
 # panels are looked up only for a mosaic, elsewhere the search would find nothing new.
 _ROW_FRAMES = f"f.copy_of IS NULL AND f.set_aside IS NULL AND {counts.of(counts.Subject.ROW)}"
+# SQL: object `o2` is a panel of row `r`'s mosaic.
 _IN_ROW_PANELS = (
     "r.mosaic_key IS NOT NULL AND o2.id IN (SELECT f.object_id FROM frames f"  # noqa: S608
     f" WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND {counts.of(counts.Subject.MOSAIC)})"
 )
+# SQL: object `o2` is the row's own object or one of its mosaic's panels.
 _ROW_OBJECTS = f"(o2.id = r.id OR ({_IN_ROW_PANELS}))"
 
 # One frame is enough: the question is "what did I shoot in Ha", not "mostly in Ha". `{scope}`
@@ -119,11 +127,12 @@ _FROM_PANELS = (
     " AND " + counts.of(counts.Subject.MOSAIC) +
     " AND o2.id = f.object_id AND {link} AND {column} IN ({marks}))"
 )  # fmt: skip
-_NAMES, _ENTRIES = "catalog_names c2", "catalog_entries e2"
-_NAME_LINK, _ENTRY_LINK = (
-    "c2.slug = o2.catalog_slug AND c2.is_primary = 1",
-    "e2.slug = o2.catalog_slug",
-)
+# `catalog_names c2`: the panel table of `_FROM_PANELS` for the catalog criterion.
+_NAMES = "catalog_names c2"
+# `catalog_entries e2`: the panel table of `_FROM_PANELS` for constellation and type.
+_ENTRIES = "catalog_entries e2"
+_NAME_LINK = "c2.slug = o2.catalog_slug AND c2.is_primary = 1"  # `c2` to panel `o2`'s primary name
+_ENTRY_LINK = "e2.slug = o2.catalog_slug"  # `e2` to panel object `o2`'s catalog entry
 # (row column, panel table, panel link, panel column): the row's own value, or a panel's.
 _ROW_OR_PANEL = {
     "catalogs": ("r.catalog", _NAMES, _NAME_LINK, "c2.catalog"),
@@ -132,6 +141,7 @@ _ROW_OR_PANEL = {
 }
 # How many optics and camera pairs the row's frames have, as `productions.py` groups them.
 PAIR = "COALESCE(pg.optics_id, 0) || ':' || COALESCE(pg.camera_id, 0)"
+# SQL: how many optics-camera pairs (`PAIR`) row `r`'s frames have, `{scope}` narrowing them.
 PRODUCTIONS = (
     f"(SELECT COUNT(DISTINCT {PAIR})"  # noqa: S608
     f" FROM frames f LEFT JOIN rigs pg ON pg.id = f.rig_id WHERE {_ROW_FRAMES}{{scope}})"
@@ -146,12 +156,15 @@ class ProjectState(StrEnum):
     NONE = "none"
 
 
+# SQL: the row has a finished project.
 _FINISHED = f"r.row_key IN ({FINISHED_ROWS})"
+# SQL condition for each project state of the 'Progetto' filter.
 PROJECT_STATES = {
     ProjectState.FINISHED: _FINISHED,
     ProjectState.NONE: f"NOT {_FINISHED}",
 }
 
+# SQL condition for each form: mosaic, one production, several; `{scope}` narrows the frames.
 _FORMS = {
     Form.MOSAIC: "r.mosaic_key IS NOT NULL",
     Form.ONE: f"(r.mosaic_key IS NULL AND {PRODUCTIONS} = 1)",
@@ -167,6 +180,7 @@ _LAST_NIGHT = (
 
 
 def _row_or_panel(field_name: str, chosen: tuple[str, ...]) -> tuple[str, list[Any]]:
+    """SQL and values: the row's own catalog, constellation or type is chosen, or a panel's."""
     column, table, link, panel_column = _ROW_OR_PANEL[field_name]
     marks = counts.marks(chosen)
     panels = _FROM_PANELS.format(table=table, link=link, column=panel_column, marks=marks)
@@ -186,6 +200,7 @@ def _forms(chosen: tuple[Form, ...], narrowed: str, values: list[Any]) -> tuple[
 # ASCII only, as SQLite's `LOWER()`: half of a rule that lives on both sides.
 _ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 
+# SQL template: column `{}` lower case without spaces matches a `LIKE` pattern.
 FOLDED = "REPLACE(LOWER({}), ' ', '') LIKE ? ESCAPE '\\'"
 # Any name of object `{o}`, its own or its catalog's designations; the search bar asks it too.
 NAMED = (
@@ -194,6 +209,7 @@ NAMED = (
     " OR EXISTS (SELECT 1 FROM catalog_names k WHERE k.slug = {o}.catalog_slug AND "
     + FOLDED.format("k.catalog || k.designation") + "))"
 )  # fmt: skip
+# SQL: row `r` matches the search text by a name of its objects, its own name or designation.
 _SEARCHED = (
     "(EXISTS (SELECT 1 FROM objects o2 WHERE " + _ROW_OBJECTS +  # noqa: S608
     " AND " + NAMED.format(o="o2") + ")"
@@ -225,6 +241,7 @@ def like_escaped(text: str) -> str:
 
 
 def _searching(q: str | None) -> tuple[str, list[str]]:
+    """SQL and values of the text search over every name of the row; empty for a blank text."""
     pattern = folded(q)
     if pattern is None:
         return "", []
@@ -341,6 +358,7 @@ SHOT = (
 ROW_OF_FRAME = (
     "CASE WHEN f.mosaic_key IS NOT NULL THEN 'm:' || f.mosaic_key ELSE 'o:' || f.object_id END"
 )
+# Frames, seconds, untimed and nights of every frame that belongs to a row, counted live.
 TOTALS = (
     f"SELECT {counts.AGGREGATE}, {counts.UNTIMED}, COUNT(DISTINCT f.night_id) AS nights"  # noqa: S608
     f" FROM frames f WHERE {SHOT}"
@@ -350,21 +368,26 @@ UNRESOLVED = (
     "f.copy_of IS NULL AND f.set_aside IS NULL AND f.image_type = 'light'"
     " AND f.object_id IS NULL AND f.mosaic_key IS NULL"
 )
+# Frames, seconds and untimed of the unresolved frames, counted live.
 LEFT = f"SELECT {counts.AGGREGATE}, {counts.UNTIMED} FROM frames f WHERE {UNRESOLVED}"  # noqa: S608
 # The same, as `archive_rows.write` left them.
 _WHOLE = "SELECT frames, integration_s, untimed, nights FROM archive_whole"
+# Frames, seconds and untimed of the unresolved frames, as written in `archive_whole`.
 _WRITTEN_LEFT = (
     "SELECT left_frames AS frames, left_integration_s AS integration_s, left_untimed AS untimed"
     " FROM archive_whole"
 )
+# Template: unresolved frames per filter, live or written, in filter order.
 _LEFT_BY_FILTER = (
     "SELECT x.name, x.passband, {aggregate} FROM {source}"  # noqa: S608 - constants
     " JOIN filters x ON x.id = f.filter_id WHERE {where}"
     " {group} ORDER BY " + filters_used.order_by("x")
 )
+# Unresolved frames per filter, counted live from the frames.
 _LIVE_LEFT_BY_FILTER = _LEFT_BY_FILTER.format(
     aggregate=counts.AGGREGATE, source="frames f", where=UNRESOLVED, group="GROUP BY x.id"
 )
+# Unresolved frames per filter, as `archive_rows.write` left them.
 _WRITTEN_LEFT_BY_FILTER = _LEFT_BY_FILTER.format(
     aggregate="f.frames, f.integration_s", source="archive_row_filters f",
     where="f.row_key IS NULL", group="",
@@ -402,6 +425,7 @@ FROM frames f JOIN panels p ON p.id = f.panel_id
 WHERE f.mosaic_key IN {{listed}} AND f.copy_of IS NULL AND f.set_aside IS NULL{{scope}}
 GROUP BY f.mosaic_key, f.panel_id
 {counts.ORDER_BY_TIME}, f.panel_id"""  # noqa: S608 - constant fragments, `listed` a placeholder
+# The objects of each panel of the listed mosaics.
 _PANEL_OBJECTS = subjects_sql("f.panel_id", where="AND f.mosaic_key IN {listed}")
 
 

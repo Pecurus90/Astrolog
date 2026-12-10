@@ -23,6 +23,7 @@ _RIG = """
  GROUP BY p.id ORDER BY COALESCE(SUM(f.exposure_s), 0) DESC, COUNT(*) DESC, p.id LIMIT 1)
 """
 
+# Every live mosaic with its answer, panels, rig and frame counts.
 _MOSAICS = f"""
 SELECT m.id, m.key, m.ra_deg, m.dec_deg, m.proposed, d.value, r.panels, {_RIG} AS rig_id,
        {counts.counts_on(counts.Subject.PROPOSAL)}
@@ -35,7 +36,7 @@ ORDER BY m.id
 # The frames of the panels that count: whom a mosaic touches, and whom `mosaic_describe` names it
 # after when the catalog has nothing.
 PANEL_FRAMES = "panels p JOIN frames f ON f.panel_id = p.id"
-COUNTING = "p.counts_in_mosaic = 1"
+COUNTING = "p.counts_in_mosaic = 1"  # SQL: panel `p` counts in its mosaic.
 
 # Each panel frames a different part of the complex, identified as a different object.
 _SUBJECTS = obj.subjects_sql(

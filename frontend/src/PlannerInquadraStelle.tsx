@@ -50,6 +50,7 @@ export function Posa({
   )
 }
 
+// whole-number field of a Crea row, sized for the phone sheet or the desktop
 function Numero({
   foglio,
   ...p
@@ -122,6 +123,7 @@ export function RigaNina({
   )
 }
 
+// a number as text, or a dash when unset
 const valoreDi = (n: number | null) => (n === null ? NIENTE : String(n))
 
 /**

@@ -22,7 +22,7 @@ log = logging.getLogger(__name__)
 
 # `astap_cli` first: it opens no window, the only one that works on a headless NAS.
 EXE_NAMES = ("astap_cli", "astap")
-ENV_EXE = "ASTROLOG_ASTAP"
+ENV_EXE = "ASTROLOG_ASTAP"  # environment variable with the ASTAP executable's path
 
 # Where it installs itself on the three targets, when not in PATH.
 CANDIDATES = (
@@ -47,6 +47,7 @@ DB_NAME = re.compile(r"(" + "|".join(DB_KINDS) + r")_[0-9]+\.", re.IGNORECASE)
 TIMEOUT_S = 60
 # [C N.I.N.A. PlateSolveSettings.cs searchRadius = 30]; speed depends on field, not radius.
 SEARCH_RADIUS_DEG = 30
+# Search radius of a blind solve, without pointing hints: the whole sky, degrees.
 BLIND_RADIUS_DEG = 180  # [C ASTAP default radius_search1; N.I.N.A. forces 180 without coordinates]
 
 
@@ -70,7 +71,7 @@ _CATALOGUE = re.compile(r"Using star database (\w+)", re.IGNORECASE)
 
 # Lines of words, not numbers, in ASTAP's result file.
 _TEXT = frozenset({"ERROR", "WARNING", "CMDLINE"})
-_POLE_DEG = 90.0  # [T]
+_POLE_DEG = 90.0  # Declination of a celestial pole, degrees. [T]
 
 # Compared lowercase and by containment: the exact text changes, the key words do not.
 _ERROR_WORDS = (
@@ -137,6 +138,8 @@ def _search(
     which: Which,
     candidates: Iterable[str | Path],
 ) -> tuple[str | None, Source | None]:
+    """ASTAP executable and its channel: a written path (preference, else variable) decides alone,
+    (None, None) if not a file; else the PATH and the known install folders."""
     env = os.environ if env is None else env
     written, channel = (declared, Source.DECLARED) if declared else (env.get(ENV_EXE), Source.ENV)
     if written:
@@ -164,6 +167,7 @@ def wrong_env(env: Mapping[str, str] | None = None) -> str | None:
 
 
 def _cleaned(written: str) -> str:
+    """A written path without surrounding spaces and quotes."""
     return written.strip().strip("\"'")
 
 
@@ -175,6 +179,7 @@ def star_databases(exe: str | Path | None) -> tuple[str, ...]:
 
 
 def _exe_folder(exe: str | Path | None) -> Path | None:
+    """Folder holding the executable, links resolved; None when unknown or unreadable."""
     if exe is None:
         return None
     with contextlib.suppress(OSError):
@@ -195,6 +200,7 @@ type Run = Callable[[Sequence[str], float], tuple[int, str]]
 
 
 def _run(cmd: Sequence[str], timeout_s: float) -> tuple[int, str]:
+    """Runs a command to the end within a timeout: exit code and standard output."""
     done = subprocess.run(  # noqa: S603 - our own arguments, no shell
         cmd, capture_output=True, text=True, timeout=timeout_s, check=False
     )
@@ -271,6 +277,7 @@ def read_ini(path: str | Path) -> dict[str, str]:
 
 
 def _reason_of(ini: Mapping[str, str]) -> Reason:
+    """Failure code from the ERROR line of ASTAP's result; unknown words: no solution."""
     message = str(ini.get("ERROR", "")).lower()
     for words, code in _ERROR_WORDS:
         if words in message:
@@ -392,6 +399,7 @@ def from_ini(ini: dict[str, str]) -> Solution:
 
 # [C ASTAP source: RICE_1 in astap_cli from 2026.07.17] hnsky.org says 2026.07.16: GUI only.
 FZ_SINCE = (2026, 7, 17)
+# Release date in ASTAP's `-h` help, `version CLI-2025.11.19`: year, month, day.
 _VERSION = re.compile(r"version\s+(?:CLI-)?(\d{4})\.(\d{1,2})\.(\d{1,2})", re.IGNORECASE)
 
 
@@ -418,6 +426,7 @@ def code_page_path(path: str) -> str | None:
 
 
 def _in_code_page(text: str) -> bool:
+    """Whether text encodes in the Windows ANSI code page without substitutions."""
     try:
         text.encode("mbcs")  # strict: no best-fit `a` for `a-macron`
     except UnicodeEncodeError:
@@ -426,6 +435,7 @@ def _in_code_page(text: str) -> bool:
 
 
 def _short_name(path: str) -> str | None:
+    """Windows 8.3 short form of a path; None off Windows or when the volume keeps none."""
     if sys.platform != "win32":
         return None
     buffer = ctypes.create_unicode_buffer(32768)  # longest Windows path

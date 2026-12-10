@@ -11,6 +11,7 @@ from .median import median3x3
 
 # Dyadic layers 1, 2, ..., 128 px: the residual left is the model at 256 px.
 LAYERS = 8  # [C ImageWeighting par. 2.3: models at the scale of 256 pixels; software-ok]
+# Factor turning the Sn scale of the residual into a normal sigma.
 SN_HALF_NORMAL = 2.054326  # [C ImageWeighting eq. 15, 20: 1 / 0.4867777; software-ok]
 
 

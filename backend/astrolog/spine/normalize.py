@@ -36,6 +36,7 @@ from .stages import StageName, StageStatus, invalidate, ready, set_status
 
 log = logging.getLogger(__name__)
 
+# Counters of the normalize stage's progress events and receipt.
 COUNTS = ("normalized", "filters", "instruments", "rigs", "copies", "to_review", "errors")
 
 # camera name -> its voted colour
@@ -44,15 +45,24 @@ Colours = dict[str, str | None]
 _ROUNDS = 2
 
 # module level: mutmut upper-cases a row key in a function, and `sqlite3.Row` ignores case
-_ID, _BAYER, _FILTER_RAW, _FOCAL = "id", "bayer_pattern", "filter_raw", "focal_mm"
-_COPY_OF, _SOFTWARE_RAW = "copy_of", "software_raw"
+
+_ID = "id"  # Frame row key: its id.
+_BAYER = "bayer_pattern"  # Frame row key: the Bayer pattern.
+_FILTER_RAW = "filter_raw"  # Frame row key: the filter name as the header writes it.
+_FOCAL = "focal_mm"  # Frame row key: the focal length in mm.
+_COPY_OF = "copy_of"  # Frame row key: the frame it is a copy of.
+_SOFTWARE_RAW = "software_raw"  # Frame row key: the capture program as the header writes it.
+# Frame columns compared before writing: a change invalidates the frame's later stages.
 _WAS = ("filter_id", "rig_id", "software", _COPY_OF)
 # and a log line's text and keys, read by nobody
 _FILTER_GONE = "normalize: la risposta dice un filtro sparito"
-_FILTER, _FRAME_ID = "filter", "frame_id"
+_FILTER = "filter"  # Extra key of the vanished-filter warning (`_FILTER_GONE`): filter name.
+_FRAME_ID = "frame_id"  # Extra key of the vanished-filter warning (`_FILTER_GONE`): frame id.
 
 
 def normalize_frames(conn: sqlite3.Connection) -> Iterator[Event]:
+    """Normalize stage: give ready frames filter, rig, software and copy, in up to two rounds;
+    yields progress events and a receipt."""
     counts: dict[str, int] = dict.fromkeys(COUNTS, 0)
     errors: list[FrameError] = []
     seen = 0
@@ -233,6 +243,7 @@ def _filter_for(
 def _answered_filter(
     conn: sqlite3.Connection, frame: sqlite3.Row, name: str
 ) -> tuple[int | None, bool]:
+    """(filter id, known) of the filter a signature answer names; a vanished name is logged."""
     filter_id = filter_id_by_name(conn, name)
     if filter_id is None:
         log.warning(_FILTER_GONE, extra={_FILTER: name, _FRAME_ID: frame[_ID]})

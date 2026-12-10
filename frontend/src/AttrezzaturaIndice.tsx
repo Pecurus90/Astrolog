@@ -195,6 +195,7 @@ export function Indice({
   )
 }
 
+// Card of a setup in the Gear index: title, optics and camera, integration, focal length, bar.
 function CartaSetup({
   setup: r,
   su,

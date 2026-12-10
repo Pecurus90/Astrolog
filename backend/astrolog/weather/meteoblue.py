@@ -14,14 +14,15 @@ from .fetches import Source
 from .forecast import Outcome, Status
 from .openmeteo import BadAnswerError, Series
 
-URL = "https://my.meteoblue.com/packages/seeing-1h"
-USAGE_URL = "https://my.meteoblue.com/account/usage"
+URL = "https://my.meteoblue.com/packages/seeing-1h"  # Meteoblue's hourly seeing package
+USAGE_URL = "https://my.meteoblue.com/account/usage"  # the account's credit use; costs no credits
 
 # [C meteoblue free API: "10 million credits", "for one year"]
 # https://docs.meteoblue.com/en/weather-apis/free-weather-api/overview
 FREE_YEAR_CREDITS = 10_000_000
+# Credits one seeing call spends.
 CREDITS_PER_CALL = 8_000  # [M cost of one call, as the account's usage page reports it]
-CALLS_PER_YEAR = FREE_YEAR_CREDITS // CREDITS_PER_CALL
+CALLS_PER_YEAR = FREE_YEAR_CREDITS // CREDITS_PER_CALL  # seeing calls a free year pays for
 # [T] twice a day at most, since one answer already brings seven nights; never more than the cap.
 MIN_GAP_H = max(12, math.ceil(24 * 365 / CALLS_PER_YEAR))
 
@@ -34,6 +35,7 @@ __all__ = ["BadAnswerError", "check_key", "due", "last_attempt", "parse", "recor
 
 
 def url(latitude: float, longitude: float, key: str) -> str:
+    """Request of a site's hourly seeing for seven days in UTC, with the user's key."""
     query = urllib.parse.urlencode(
         {"lat": latitude, "lon": longitude, "apikey": key, "forecastDays": 7, "tz": "UTC"}
     )
@@ -73,6 +75,7 @@ def check_key(key: str, *, fetch: net.Fetch | None = None) -> KeyOutcome:
 
 
 def last_attempt(conn: sqlite3.Connection, site_id: int) -> sqlite3.Row | None:
+    """The last Meteoblue call for a site and how it went; None if never."""
     return fetches.last(conn, site_id, Source.METEOBLUE)
 
 
@@ -83,6 +86,7 @@ def due(conn: sqlite3.Connection, site_id: int, now: datetime) -> bool:
 
 
 def record(conn: sqlite3.Connection, site_id: int, status: Status, now: datetime) -> None:
+    """Writes a Meteoblue call for a site and its outcome."""
     fetches.record(conn, site_id, Source.METEOBLUE, status, now)
 
 

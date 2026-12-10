@@ -25,6 +25,7 @@ router = APIRouter(prefix="/api/v1", tags=["tonight"])
 
 
 def _site_sky(row: Site) -> SiteSkyOut:
+    """The site's name and sky brightness, mag/arcsec^2, with its Bortle class."""
     return SiteSkyOut(name=row.name, sky_sqm=row.sky_sqm, bortle=bortle_of(row.sky_sqm))
 
 
@@ -33,10 +34,12 @@ _HERE = "site_id = ? AND latitude = ? AND longitude = ?"
 
 
 def _here(site: Site) -> tuple[int, float, float]:
+    """The site's id, latitude and longitude, the parameters of the `_HERE` condition."""
     return site.id, site.latitude, site.longitude
 
 
 def _next(conn: sqlite3.Connection, site: Site, night: str, kind: str) -> str | None:
+    """First night from `night` on with that Moon event at the site, in the written calendar."""
     row = conn.execute(
         f"SELECT night_date FROM moon_nights WHERE {_HERE} AND night_date >= ? AND event = ?"  # noqa: S608
         " ORDER BY night_date LIMIT 1",

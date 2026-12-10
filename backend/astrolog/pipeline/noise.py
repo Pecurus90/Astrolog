@@ -9,11 +9,17 @@ import numpy as np
 from ..units import sigma_from_mad
 from .cores import MIN_STRIP_ROWS, compiled, in_parts, inlined, maximum, median
 
+# Five-tap smoothing kernel of the starlet transform
 B3 = np.array([1, 4, 6, 4, 1]) / 16  # [C Starck & Murtagh, starlet B3 spline kernel]
+# Wavelet layers whose support masks the pixels out of the noise
 LAYERS = 4  # [C PixInsight ImageWeighting par. 3.1.2: the first four wavelet layers; software-ok]
+# Support threshold, in each layer's sigmas
 K_SIGMA = 3.0  # [C Starck & Murtagh 1998 par. 2.2: k "often" 3]
+# Divisor that unbiases the sigma of the pixels outside the support
 BIAS = 0.974  # [C Starck & Murtagh 1998 par. 3: sigma divided by 0.974]
+# Relative change of sigma that stops the iteration
 TOLERANCE = 1e-4  # [T] relative change that stops the iteration; the paper gives none
+# Most iterations; past them the last sigma stands
 MAX_ROUNDS = 20  # [T] a frame that has not converged by then keeps the last sigma
 # Noise never under one ADU step's own: a quantized sky has MAD 0, and then every step is a star.
 # [D uniform quantization noise, step/sqrt(12)]
@@ -96,7 +102,7 @@ def _unit_sigmas(layers: int) -> np.ndarray:
     return np.array([float(np.sqrt(np.sum(p.astype(np.float64) ** 2))) for p in planes])
 
 
-UNIT_SIGMAS = _unit_sigmas(LAYERS)
+UNIT_SIGMAS = _unit_sigmas(LAYERS)  # each layer's sigma for unit Gaussian noise
 
 
 # Structure noise: the median copy's second layer, k-sigma clipped, over its spread on white noise.

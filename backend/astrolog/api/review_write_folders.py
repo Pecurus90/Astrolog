@@ -62,6 +62,7 @@ def answer_gear(
 
 
 def _only_what_is_asked(card: Mapping[str, Any], edit: GearEdit) -> None:
+    """Refuses a gear answer for camera, optics or filter the folder's card does not ask."""
     stray = []
     if (edit.rig_id is not None or edit.camera is not None) and not card["asks_camera"]:
         stray.append("camera")

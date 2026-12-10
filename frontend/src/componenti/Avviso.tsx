@@ -20,6 +20,7 @@ const TONDI: Record<SegnoAvviso, { background: string; color: string; anello: st
 // a path or a name without spaces wraps instead of pushing the page sideways (to Design for the sheet)
 const A_CAPO: CSSProperties = { overflowWrap: "anywhere" }
 
+// A CSS length: a bare number becomes pixels, anything else stays as written.
 const misura = (v: number | string): string =>
   typeof v === "number" || /^\d+$/.test(v) ? `${v}px` : v
 

@@ -6,13 +6,21 @@ import { type Pigra, pigra } from "./pigra"
 
 // Each page downloads when opened. Impostazioni stays: search reads its sections.
 const Archivio = pigra(() => import("./Archivio"), "Archivio")
+// Gear page, loaded on first open
 const Attrezzatura = pigra(() => import("./Attrezzatura"), "Attrezzatura")
+// "Da confermare" review page, loaded on first open
 const Confermare = pigra(() => import("./Confermare"), "Confermare")
+// home dashboard page, loaded on first open
 const Dashboard = pigra(() => import("./Dashboard"), "Dashboard")
+// weather page, loaded on first open
 const Meteo = pigra(() => import("./Meteo"), "Meteo")
+// Nights page, loaded on first open
 const Notti = pigra(() => import("./Notti"), "Notti")
+// Planner page, loaded on first open
 const Planner = pigra(() => import("./Planner"), "Planner")
+// Projects page, loaded on first open
 const Progetti = pigra(() => import("./Progetti"), "Progetti")
+// frame selection page, loaded on first open
 const Selezione = pigra(() => import("./Selezione"), "Selezione")
 
 /**
@@ -56,6 +64,7 @@ export type Pagina = {
   sezioni?: readonly Sezione[]
 }
 
+// every app page in shell order, with address, nav place and sections; shell and routes read it
 export const PAGINE: readonly Pagina[] = [
   { a: "/", chiave: "nav.home", posto: "pillole", telefono: true, elemento: <Dashboard /> },
   { a: "/notti", chiave: "nav.nights", posto: "pillole", telefono: true, elemento: <Notti /> },

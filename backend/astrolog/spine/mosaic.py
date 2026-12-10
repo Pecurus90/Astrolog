@@ -21,6 +21,7 @@ from . import mosaic_weight as weight
 from .identify_geometry import frame_radius_deg, frame_shape
 from .mosaic_geometry import Relation, overlap, same_pointing
 
+# A frame's or panel's measured sky: centre, field size and rotation, degrees.
 _SKY = ("ra_deg", "dec_deg", "width_deg", "height_deg", "rotation_deg")
 
 # In shooting order. Copies are not another frame.
@@ -31,65 +32,87 @@ WHERE f.id IN (SELECT value FROM json_each(?)) AND f.copy_of IS NULL
 ORDER BY f.date_obs IS NULL, f.date_obs, f.id
 """  # noqa: S608 - constant fragments
 
+# The panel columns the placing reads.
 _PANEL_COLUMNS = f"id, rig_id, mosaic_id, counts_in_mosaic, radius_deg, {', '.join(_SKY)}"
+# A rig's panels within a declination band.
 _BAND = f"""
 SELECT {_PANEL_COLUMNS} FROM panels
 WHERE rig_id IS ? AND dec_deg BETWEEN ? AND ?
 ORDER BY id
 """  # noqa: S608 - constant fragments
 
+# Opens a panel on a rig with its sky and radius.
 _NEW_PANEL = (
     f"INSERT INTO panels(rig_id, {', '.join(_SKY)}, radius_deg) VALUES(?, ?, ?, ?, ?, ?, ?)"
 )
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
-_SET_PANEL = "UPDATE frames SET panel_id = ? WHERE id = ?"
+
+_SET_PANEL = "UPDATE frames SET panel_id = ? WHERE id = ?"  # Puts a frame in a panel.
+# Clears frames' mosaic keys whose mosaic no longer has two panels.
 _DROP_DEAD_KEYS = (
     "UPDATE frames SET mosaic_key = NULL"  # noqa: S608 - constant fragments
     " WHERE mosaic_key IS NOT NULL AND mosaic_key NOT IN"
     f" (SELECT m.key FROM mosaics m JOIN ({mosaic_proposals.LIVE}) r ON r.mosaic_id = m.id)"
 )
+# Which of the listed mosaics still exist, by id.
 _LIVE = "SELECT id FROM mosaics WHERE id IN (SELECT value FROM json_each(?)) ORDER BY id"
+# The mosaics of the listed panels.
 _MOSAICS_OF = (
     "SELECT DISTINCT mosaic_id FROM panels WHERE id IN (SELECT value FROM json_each(?))"
     " AND mosaic_id IS NOT NULL"
 )
+# The panels of the listed frames.
 _PANELS_LEFT = (
     "SELECT panel_id FROM frames WHERE id IN (SELECT value FROM json_each(?))"
     " AND panel_id IS NOT NULL"
 )
+# Unlinks the listed frames from panel and mosaic.
 _LEAVE = (
     "UPDATE frames SET panel_id = NULL, mosaic_key = NULL"
     " WHERE id IN (SELECT value FROM json_each(?))"
 )
+# The keys of the listed mosaics.
 _KEYS = "SELECT id, key FROM mosaics WHERE id IN (SELECT value FROM json_each(?))"
+# Id of the mosaic with this key, created if new.
 _NEW_MOSAIC = (
     "INSERT INTO mosaics(key, ra_deg, dec_deg, proposed) VALUES(?, 0, 0, '')"
     " ON CONFLICT(key) DO UPDATE SET key = excluded.key RETURNING id"
 )
+# A mosaic's panels.
 _PANELS_IN = "SELECT id FROM panels WHERE mosaic_id = ?"
+# Moves every panel of one mosaic into another.
 _FOLD = "UPDATE panels SET mosaic_id = ? WHERE mosaic_id = ?"
+# Deletes a mosaic.
 _DROP_MOSAIC = "DELETE FROM mosaics WHERE id = ?"
+# A panel's rig and its mosaic's key.
 _PANEL_RIG = (
     "SELECT p.rig_id, m.key FROM panels p LEFT JOIN mosaics m ON m.id = p.mosaic_id WHERE p.id = ?"
 )
+# Gives a panel a new rig once none of its frames is on another.
 _TAKE_RIG = (
     "UPDATE panels SET rig_id = ? WHERE id = ? AND NOT EXISTS"
     " (SELECT 1 FROM frames f WHERE f.panel_id = ? AND f.rig_id IS NOT ?)"
 )
+# Deletes panels without frames, returning their mosaics.
 _SWEEP_PANELS = (
     "DELETE FROM panels WHERE NOT EXISTS"
     " (SELECT 1 FROM frames f WHERE f.panel_id = panels.id) RETURNING mosaic_id"
 )
+# Deletes mosaics without panels.
 _SWEEP_MOSAICS = (
     "DELETE FROM mosaics WHERE NOT EXISTS (SELECT 1 FROM panels p WHERE p.mosaic_id = mosaics.id)"
 )
+# The listed panels that are in a mosaic and count in it.
 _GROWING = (
     f"SELECT {_PANEL_COLUMNS} FROM panels WHERE id IN (SELECT value FROM json_each(?))"  # noqa: S608
     " AND mosaic_id IS NOT NULL AND counts_in_mosaic = 1 ORDER BY id"
 )
+# A twin panel's mosaic.
 _TWIN_MOSAIC = "SELECT mosaic_id FROM panels WHERE id = ?"
+# Moves a twin panel's frames onto the panel that absorbs it.
 _TWIN_FRAMES = "UPDATE frames SET panel_id = ? WHERE panel_id = ?"
+# Deletes a panel.
 _DROP_PANEL = "DELETE FROM panels WHERE id = ?"
 
 
@@ -149,6 +172,7 @@ def settle(
 
 
 def _live(conn: sqlite3.Connection, mosaic_ids: Iterable[int]) -> list[int]:
+    """The given mosaics that still exist, by id."""
     return [r[0] for r in conn.execute(_LIVE, (json.dumps(sorted(set(mosaic_ids))),))]
 
 
@@ -209,6 +233,7 @@ def write_answer(conn: sqlite3.Connection, key: str, value: str, now: str | None
 
 
 def answer_of(conn: sqlite3.Connection, key: str) -> str | None:
+    """The user's answer on a mosaic, by key; None if unanswered."""
     return decl.declared(conn, decl.EntityType.MOSAIC, key, decl.MOSAIC_FIELD)
 
 
@@ -236,6 +261,7 @@ def _open(
     widest: dict[int | None, float],
     changes: Changes,
 ) -> int:
+    """Id of a new panel opened on the frame, joined to the panels it partly overlaps."""
     radius = frame_radius_deg(frame) or 0.0
     widest[frame["rig_id"]] = max(widest.get(frame["rig_id"], 0.0), radius)
     panel_id = inserted_id(
@@ -286,6 +312,7 @@ def _attach(
 
 
 def _binds(panel: dict[str, Any]) -> bool:
+    """Whether a touched panel can bind: free, or counting in its mosaic."""
     return panel["mosaic_id"] is None or bool(panel["counts_in_mosaic"])
 
 
@@ -323,6 +350,7 @@ def _grow(conn: sqlite3.Connection, panel_ids: set[int], changes: Changes) -> No
 def _grow_one(
     conn: sqlite3.Connection, panel: dict[str, Any], *, moved: bool, changes: Changes
 ) -> None:
+    """Merges a panel's mosaic with the touched ones and twins of its rig, if all still count."""
     own = panel["mosaic_id"]
     band = [p for p in _band(conn, panel, {}) if p["id"] != panel["id"]]
     others = [p for p in band if p["mosaic_id"] != own]
@@ -365,6 +393,7 @@ def _join(
 
 
 def _mosaics(panels: list[dict[str, Any]]) -> set[int]:
+    """The mosaics the given panels are in."""
     return {p["mosaic_id"] for p in panels if p["mosaic_id"] is not None}
 
 
@@ -386,6 +415,7 @@ def _merge(
 
 
 def _take_free(conn: sqlite3.Connection, target: int, panel_ids: list[int]) -> None:
+    """Moves the given panels into the target mosaic."""
     conn.executemany(mosaic_split.MOVE_PANEL, [(target, i) for i in panel_ids])
 
 
@@ -404,6 +434,7 @@ def _new_key(conn: sqlite3.Connection, panels: list[dict[str, Any]], fingerprint
 
 
 def _alive(conn: sqlite3.Connection, key: str) -> bool:
+    """Whether a mosaic with this key still has a panel."""
     return (
         conn.execute(
             "SELECT 1 FROM mosaics m JOIN panels p ON p.mosaic_id = m.id WHERE m.key = ? LIMIT 1",

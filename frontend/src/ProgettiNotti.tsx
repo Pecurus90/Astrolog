@@ -9,6 +9,7 @@ import { type Scheda, corsaDi, durataDi, oreDi } from "./ProgettiDati"
 import { type Chiave, giornoEMese, giornoMeseAnno, nomeDelMese, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
+// word for a night's shooting kind: broadband, mixed, narrowband
 const RIPRESA: Record<string, Chiave> = {
   broadband: "projects.shooting.broadband",
   mixed: "projects.shooting.mixed",

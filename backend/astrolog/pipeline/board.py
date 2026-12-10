@@ -14,11 +14,12 @@ from ..events import Factory
 log = logging.getLogger(__name__)
 
 # module level: mutmut changes the case of text in functions, and nobody reads these on screen
-ON_FINISH_FALLEN = "lavoro: on_finish dello stadio %s fallito"
-RUN_FALLEN = "lavoro: errore di sistema, corsa interrotta"
-_BUSY = "un lavoro di sottofondo e' gia' in corso"
-_CLOSING = "l'app si sta chiudendo"
-_RESET_BUSY = "reset con un lavoro in corso"
+
+ON_FINISH_FALLEN = "lavoro: on_finish dello stadio %s fallito"  # Log: a stage's on_finish raised.
+RUN_FALLEN = "lavoro: errore di sistema, corsa interrotta"  # Log: a run stopped on an error.
+_BUSY = "un lavoro di sottofondo e' gia' in corso"  # Refusal: another job is running.
+_CLOSING = "l'app si sta chiudendo"  # Refusal: the job thread is closed, app shutting down.
+_RESET_BUSY = "reset con un lavoro in corso"  # Error: board reset while a job runs.
 
 # hands a job to the thread that runs it; False: that thread is closed
 type Launch = Callable[[Callable[[], None]], bool]
@@ -34,6 +35,7 @@ class State(StrEnum):
     NOT_RUN = "not_run"
 
 
+# Stage states after which a stage runs no more in this pipeline run.
 TERMINAL_STATES = frozenset(
     {State.COMPLETED, State.COMPLETED_WITH_ERRORS, State.ERROR, State.STOPPED}
 )
@@ -88,6 +90,7 @@ class Stage:
 
 
 def tally_of(event: Mapping[str, Any]) -> dict[str, Any]:
+    """The counters of a progress event: every key but the position ones."""
     return {k: v for k, v in event.items() if k not in STRUCTURAL_KEYS}
 
 

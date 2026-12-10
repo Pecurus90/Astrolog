@@ -20,6 +20,7 @@ OVERLAP_PCT = 20.0
 NO_FRAMING = (None, None, None, 1, 1, OVERLAP_PCT)
 # [C N.I.N.A. PlateSolveSettings.cs rotationTolerance = 1.0] frames of one grid share its angle
 _ROTATION_TOLERANCE_DEG = 1.0
+# Most a grid's overlap measured on its two axes may differ, in percent points.
 # [T a grid has one overlap: two axes measured apart by rounding and dither, not by more]
 _OVERLAP_AGREE_PCT = 5.0
 # The work after the reading that names objects and places frames on the sky (`chain.py`).
@@ -29,6 +30,7 @@ _FIRST = (
     "SELECT gesture FROM pipeline_scans WHERE status = 'ok' AND gesture IS NOT NULL"
     " ORDER BY id LIMIT 1"
 )
+# A gesture's scans still open and when the last one ended.
 _CLOSED = "SELECT COUNT(*) - COUNT(ended_at), MAX(ended_at) FROM pipeline_scans WHERE gesture = ?"
 
 
@@ -88,6 +90,7 @@ def framing_of(skies: Sequence[Sky], field_deg: tuple[float, float] | None) -> F
 
 
 def _axial_gap(a: float, b: float) -> float:
+    """Degrees between two angles read as axes, modulo 180: 0 to 90."""
     return abs((a - b + 90.0) % 180.0 - 90.0)
 
 

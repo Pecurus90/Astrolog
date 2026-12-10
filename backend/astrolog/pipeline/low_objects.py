@@ -17,9 +17,13 @@ JOIN objects AS o ON o.id = f.object_id
 JOIN catalog_entries AS e ON e.slug = o.catalog_slug
 WHERE f.image_type = 'light' AND f.copy_of IS NULL AND s.altitude_deg IS NOT NULL
 """
+# Catalog families judged as extended objects for the low-altitude rule
 _EXTENDED = frozenset((Family.GALAXY, Family.NEBULA, Family.CLUSTER))
+
 # module level: mutmut upper-cases SQL names in functions, and SQLite ignores case
-_TABLE, _COLUMNS = "pipeline_low_objects", ("frame_id", "low", "star")
+
+_TABLE = "pipeline_low_objects"  # Name of the per-frame low-object table.
+_COLUMNS = ("frame_id", "low", "star")  # Columns: frame id, low (0/1), star-like (0/1).
 
 
 def rebuild(conn: sqlite3.Connection) -> None:

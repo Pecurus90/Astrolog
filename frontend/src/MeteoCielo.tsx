@@ -22,10 +22,16 @@ import {
  * Nothing is computed here: every number is an hour the backend wrote, placed on its scale.
  */
 
+// Width of the night's sky chart in its own units, from shown_from to shown_until (night plus
+// one daylight hour each side).
 const W = 1000
+// Text colour of a verdict on the sky chart, by outcome index: good, uncertain, not suitable.
 const COLORE = ["var(--buono-testo)", "var(--incerto-testo)", "var(--non-adatto-testo)"] as const
+// Background of a verdict pill on the sky chart, by outcome index.
 const FONDO = ["var(--buono-fondo)", "var(--incerto-fondo)", "var(--non-adatto-fondo)"] as const
+// Sign of a verdict on the sky chart, by outcome index: tick, exclamation, cross.
 const SEGNO = ["\u2713", "!", "\u2715"] as const
+// Cloud layers of the sky chart, high to low, with fill opacity, line opacity and width.
 const STRATI = [
   { campo: "cloud_high_pct", o: 0.1, so: 0.45, w: 1.25 },
   { campo: "cloud_mid_pct", o: 0.17, so: 0.6, w: 1.25 },
@@ -34,10 +40,13 @@ const STRATI = [
 
 /** A measure on the chart: humidity in % on the left scale, one judged measure on the right. */
 export type Accesa = "humidity" | Codice
+// Colour of humidity on the sky chart and its legend.
 export const UMIDITA = "var(--umidita)"
 
+// Vertical position on the sky chart of a percentage, 0 at the bottom.
 const y = (v: number) => 195 - (v / 100) * 185
 
+// SVG path through the hourly points, broken where a value is missing.
 function linea(punti: { x: number; v: number | null }[], yf: (v: number) => number): string {
   let d = ""
   let su = false
@@ -52,6 +61,7 @@ function linea(punti: { x: number; v: number | null }[], yf: (v: number) => numb
   return d
 }
 
+// SVG path of the filled area under a percentage curve, one piece per unbroken stretch.
 function area(punti: { x: number; v: number | null }[]): string {
   let d = ""
   let tratto: { x: number; v: number }[] = []
@@ -71,6 +81,7 @@ function area(punti: { x: number; v: number | null }[]): string {
   return d
 }
 
+// Sky chart of a night: twilight bands, cloud layers, Transparency, chosen measures, hour thread.
 export function MeteoCielo({
   notte: n,
   accese,

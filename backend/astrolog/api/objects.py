@@ -18,7 +18,9 @@ from .models_night_measures import ObjectMeasures
 from .models_object_detail import ObjectDetail
 
 router = APIRouter(prefix="/api/v1", tags=["archive"])
+# Query narrowing to one production: `optics_id:camera_id`, `none` for an unknown piece.
 _PRODUCTION = Query(None, pattern=r"^(\d{1,9}|none):(\d{1,9}|none)$")  # [T]
+# Query narrowing a mosaic to one of its panels.
 _PANEL = Query(None, ge=1, description="A panel of the mosaic, as `panel_list` gives its `id`.")
 
 
@@ -85,6 +87,7 @@ def object_detail(
 
 
 def _scope(production: str | None, panel: int | None) -> Scope:
+    """The window's narrowing from the query; a panel with a production is a 422."""
     # a panel's tab is of all productions: its measures are written only so
     if production and panel is not None:
         raise HTTPException(status_code=422, detail="panel_with_production")
@@ -92,5 +95,6 @@ def _scope(production: str | None, panel: int | None) -> Scope:
 
 
 def _pieces(production: str) -> tuple[int | None, int | None]:
+    """Optics and camera ids of an `optics_id:camera_id` key, None for `none`."""
     optics, camera = (None if p == "none" else int(p) for p in production.split(":"))
     return optics, camera

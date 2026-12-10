@@ -12,6 +12,7 @@ from ..ephemeris import bodies, moon
 # Raised when the Moon or the dark of a night is computed another way: every row is rewritten.
 VERSION = 1
 
+# Columns of a night's Moon row: what it was computed for, phase, dark time with and without Moon.
 COLUMNS = (
     "night_id", "version", "night_date", "latitude", "longitude", "timezone", "floor_deg",
     "phase_key", "illumination_pct", "dark_s", "moonless_dark_s",
