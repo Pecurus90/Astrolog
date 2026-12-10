@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 521; senza fonte: 0.
-Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T tecnico: 152.
+Valori: 522; senza fonte: 0.
+Fonti: C norma: 240; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T tecnico: 152.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -477,6 +477,12 @@ Fonti: C norma: 239; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 | simbolo | valore | fonte |
 |---|---|---|
 | SEEING_POWER | `0.6` | C ESO La Silla seeing, eso.org/sci/facilities/lasilla/astclim/seeing.html |
+
+### pipeline/altitude.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _DEG_PER_HOUR | `15.0` | C 360 degrees in 24 sidereal hours |
 
 ### pipeline/background.py
 

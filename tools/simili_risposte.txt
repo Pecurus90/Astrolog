@@ -23,6 +23,32 @@ backend/astrolog/units.py field_deg -> backend/astrolog/units.py pixel_um_from_s
 backend/astrolog/units.py field_deg -> backend/astrolog/spine/unnamed.py _field: diversa perche' la chiama sul lato corto del frame
 backend/astrolog/units.py field_deg -> backend/astrolog/pipeline/solve.py _ladder: diversa perche' mette in fila i tentativi del solver col campo gia' dato
 backend/astrolog/units.py field_deg -> backend/astrolog/spine/planner_setups.py _setup: diversa perche' compone il setup di prova
+backend/astrolog/ephemeris/many.py fixed_altaz_many -> backend/astrolog/ephemeris/many.py fixed_altaz_paired: diversa perche' fa ogni oggetto a ogni istante (catalogo), l'altra un punto per istante (frame); il conto comune sta in _motion e _horizontal
+backend/astrolog/ephemeris/many.py fixed_altaz_many -> backend/astrolog/ephemeris/many.py fixed_altaz: diversa perche' fixed_altaz la chiama per un oggetto solo
+backend/astrolog/ephemeris/many.py fixed_altaz_many -> backend/astrolog/ephemeris/many.py _unit: diversa perche' _unit fa solo i versori, e la chiama
+backend/astrolog/ephemeris/many.py fixed_altaz_many -> backend/astrolog/pipeline/sky.py _sky: diversa perche' e' il centro del frame per il suggerimento al solver, non l'altezza
+backend/astrolog/ephemeris/many.py fixed_altaz_many -> backend/astrolog/ephemeris/moon.py separations_many_deg: diversa perche' misura la distanza dalla Luna, non l'altezza
+backend/astrolog/ephemeris/many.py fixed_altaz_paired -> backend/astrolog/ephemeris/many.py fixed_altaz_many: diversa perche' un punto per istante, non ogni oggetto a ogni istante; il conto comune sta in _motion e _horizontal
+backend/astrolog/ephemeris/many.py fixed_altaz_paired -> backend/astrolog/ephemeris/many.py fixed_altaz: diversa perche' fixed_altaz e' un oggetto a molti istanti
+backend/astrolog/ephemeris/many.py fixed_altaz_paired -> backend/astrolog/pipeline/altitude.py observed: diversa perche' observed la chiama sito per sito e fa le righe dei frame
+backend/astrolog/ephemeris/many.py fixed_altaz_paired -> backend/astrolog/ephemeris/moon.py altitudes: diversa perche' e' la Luna, un corpo che si muove
+backend/astrolog/ephemeris/many.py fixed_altaz_paired -> backend/astrolog/ephemeris/sun.py altitudes: diversa perche' e' il Sole, un corpo che si muove
+backend/astrolog/ephemeris/many.py _motion -> backend/astrolog/ephemeris/minor.py _observers: diversa perche' posiziona l'osservatore per comete e asteroidi, non la velocita' per l'aberrazione
+backend/astrolog/ephemeris/many.py _motion -> backend/astrolog/ephemeris/bodies.py astrometric: diversa perche' e' la posizione di un corpo senza aberrazione
+backend/astrolog/ephemeris/many.py _motion -> backend/astrolog/ephemeris/in_field.py bodies_seen: diversa perche' cerca i corpi nel campo di un frame
+backend/astrolog/ephemeris/many.py _motion -> backend/astrolog/ephemeris/minor.py minor_seen: diversa perche' e' la posizione di comete e asteroidi
+backend/astrolog/ephemeris/many.py _motion -> backend/astrolog/ephemeris/nbody.py _planets: diversa perche' sono i pianeti per l'integrazione N-body
+backend/astrolog/ephemeris/many.py _horizontal -> backend/astrolog/pipeline/footprint.py position_angle: diversa perche' e' l'angolo del frame sul cielo, non altezza e azimut
+backend/astrolog/ephemeris/many.py _horizontal -> backend/astrolog/spine/identify_geometry.py in_axes: diversa perche' porta un punto sugli assi del frame
+backend/astrolog/ephemeris/many.py _horizontal -> backend/astrolog/ephemeris/bodies.py body_azimuths: diversa perche' legge l'azimut da Skyfield per un corpo
+backend/astrolog/ephemeris/many.py _horizontal -> backend/astrolog/place.py distance_km: diversa perche' e' la distanza fra due siti
+backend/astrolog/ephemeris/many.py _horizontal -> backend/astrolog/pipeline/sky_measure.py sky_side: diversa perche' e' il lato del pilastro
+backend/astrolog/pipeline/altitude.py observed -> backend/astrolog/ephemeris/many.py fixed_altaz_paired: diversa perche' observed la chiama sito per sito e fa le righe dei frame
+backend/astrolog/pipeline/altitude.py observed -> backend/astrolog/ephemeris/frames.py moon_and_sun: diversa perche' e' Luna e Sole del frame, non il suo centro
+backend/astrolog/pipeline/altitude.py observed -> backend/astrolog/ephemeris/in_field.py bodies_seen: diversa perche' cerca i corpi nel campo
+backend/astrolog/pipeline/altitude.py observed -> backend/astrolog/pipeline/site_sky.py _nights_per_site: diversa perche' raggruppa le notti per sito
+backend/astrolog/pipeline/altitude.py observed -> backend/astrolog/weather/nights.py hours: diversa perche' fa le ore del cielo di una notte
+backend/astrolog/pipeline/altitude.py observed -> backend/astrolog/ephemeris/moon.py separations_many_deg: diversa perche' misura la distanza dalla Luna
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/weather/judge.py _axis: diversa perche' e' l'asse di un grafico del meteo
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/pipeline/sky_measure.py _on_sky: diversa perche' legge la soluzione gia' scritta per le misure del cielo
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/api/planner.py _setup_frame: diversa perche' e' il campo previsto di un setup, non quello misurato di un frame

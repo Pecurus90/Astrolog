@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5343 (funzioni 2911, componenti 409, costanti 2023).
+Voci: 5346 (funzioni 2913, componenti 409, costanti 2024).
 
 ## backend/astrolog/__main__.py
 
@@ -859,12 +859,15 @@ Voci: 5343 (funzioni 2911, componenti 409, costanti 2023).
 - `_BLOCK` costante: instants x objects per block: a few float64 arrays of it stay near 10 MB each.
 - `_WRAP_DEG` costante: An hour angle jumping by more than this between two samples is the wrap at 180, not a transit.
 - `_at` funzione: The altitude straight between the two samples around `at`.
+- `_horizontal` funzione: North, east, up components as altitude, azimuth and hour angle in degrees.
 - `_inner_top` funzione: The top sample strictly inside (lo, hi), moved onto its parabola when it is a peak.
+- `_motion` funzione: Per instant: observer's velocity over c (aberration) and the ICRS to north-east-up turn. Outside DE421 (a wrong clock) no aberration, under 21": the Earth still turns (ADR 0046).
 - `_positive` funzione: How much of a straight stretch from `start_m` to `end_m`, `width` long, is above zero.
 - `_seconds` funzione: Seconds of each instant since the first.
 - `_unit` funzione: Unit vectors of many sky positions in degrees, stacked as rows x, y, z.
 - `fixed_altaz` funzione: One object: the catalogue and a single target count with the same code.
 - `fixed_altaz_many` funzione: Points fixed on the ICRS sky (J2000 catalogue coordinates, no proper motion).
+- `fixed_altaz_paired` funzione: Point k at instant k, one site: the frames of a site, each at its own time; 1-D arrays.
 - `highest_many` funzione: Per object, the highest inside the allowed sky: the edges of each stretch, the samples inside, and a parabola through the top one, which on a 3-minute grid sits up to a sample off.
 - `horizon_many` funzione: `horizon.altitude_at` on an array: the same broken line, modulo a turn.
 - `transits` funzione: Per object, the local hour angle passing zero from east to west, interpolated; None if it does not inside the instants.
@@ -1138,8 +1141,8 @@ Voci: 5343 (funzioni 2911, componenti 409, costanti 2023).
 
 ## backend/astrolog/pipeline/altitude.py
 
-- `_utc_days` funzione: Aware instant as the two-part UTC Julian date ERFA takes; naive instant refused.
-- `observed` funzione: Per point (RA, Dec J2000), UTC instant, site (lat, lon East +); one erfa call, place of date. No pressure: no refraction. UT1 as UTC: under a second, a hundredth of a degree.
+- `_DEG_PER_HOUR` costante: Degrees of hour angle in one hour.
+- `observed` funzione: Per point (RA, Dec J2000), instant, site (lat, lon East +); one ephemeris call per site. Naive instant and lists of different length refused.
 
 ## backend/astrolog/pipeline/background.py
 
@@ -1979,9 +1982,9 @@ Voci: 5343 (funzioni 2911, componenti 409, costanti 2023).
 - `_turned` funzione: A pixel angle on the sky; no matrix or no angle: None.
 - `_with_altitudes` funzione: Altitude, air mass, zenith values; azimuth, hour angle, Moon and Sun.
 - `apparent_altitude_of` funzione: The pointing's altitude with refraction added, in degrees; None without a pointing.
-- `on_sky` funzione: Centre solved, else the card's pointing; the card's site; mid exposure; one erfa call and one ephemeris call per site. The comparison tool calls it too, on a card.
+- `on_sky` funzione: Centre solved, else the card's pointing; the card's site; mid exposure; two ephemeris calls per site. The comparison tool calls it too, on a card.
 - `sky_axis` funzione: 'ra' along East-West, 'dec' along North-South: the nearer one.
-- `sky_root` funzione: No pixels read: the root's sky in one erfa call and one ephemeris call per site, then one write.
+- `sky_root` funzione: No pixels read: the root's sky in two ephemeris calls per site, then one write.
 - `sky_side` funzione: A position angle (North toward East, footprint.position_angle) as one of eight points, each 45 degrees wide and centred on its direction.
 
 ## backend/astrolog/pipeline/software.py

@@ -40,13 +40,7 @@ def fixed_altaz_many(
     longitude: float,
 ) -> Sky:
     """Points fixed on the ICRS sky (J2000 catalogue coordinates, no proper motion)."""
-    times = bodies.as_times(instants)
-    place = wgs84.latlon(latitude, longitude)
-    # aberration: the observer's velocity in units of c, Earth's orbit and spin together
-    moving = (bodies.kernel()["earth"] + place).at(times)  # pyright: ignore[reportAttributeAccessIssue]
-    beta = np.asarray(moving.velocity.au_per_d, dtype=float) / C_AUDAY  # pyright: ignore[reportOptionalMemberAccess]
-    rot = np.asarray(place.rotation_at(times), dtype=float)
-    lat = np.radians(latitude)
+    beta, rot = _motion(instants, latitude, longitude)
     shape = (len(instants), len(ra_deg))
     alt, az, ha = np.empty(shape), np.empty(shape), np.empty(shape)
     block = max(1, _BLOCK // max(1, len(instants)))
@@ -54,14 +48,52 @@ def fixed_altaz_many(
         unit = _unit(np.asarray(ra_deg[lo : lo + block]), np.asarray(dec_deg[lo : lo + block]))
         hi = lo + unit.shape[1]
         seen = unit[:, None, :] + beta[:, :, None]  # xyz, instant, object
-        seen /= np.linalg.norm(seen, axis=0)
-        north, east, up = np.einsum("ijt,jtn->itn", rot, seen)
-        alt[:, lo:hi] = np.degrees(np.arcsin(np.clip(up, -1, 1)))
-        az[:, lo:hi] = np.degrees(np.arctan2(east, north)) % FULL_TURN
-        # hour angle westward from the upper meridian, the pole at (cos lat, 0, sin lat)
-        angle = np.degrees(np.arctan2(-east, np.cos(lat) * up - np.sin(lat) * north))
-        ha[:, lo:hi] = (angle + 180) % FULL_TURN - 180
+        sky = _horizontal(
+            np.einsum("ijt,jtn->itn", rot, seen / np.linalg.norm(seen, axis=0)), latitude
+        )
+        alt[:, lo:hi], az[:, lo:hi], ha[:, lo:hi] = sky.alt, sky.az, sky.ha
     return Sky(alt, az, ha)
+
+
+def fixed_altaz_paired(
+    ra_deg: np.ndarray,
+    dec_deg: np.ndarray,
+    instants: Sequence[dt.datetime],
+    latitude: float,
+    longitude: float,
+) -> Sky:
+    """Point k at instant k, one site: the frames of a site, each at its own time; 1-D arrays."""
+    beta, rot = _motion(instants, latitude, longitude)
+    seen = _unit(np.asarray(ra_deg), np.asarray(dec_deg)) + beta  # xyz, frame
+    return _horizontal(np.einsum("ijt,jt->it", rot, seen / np.linalg.norm(seen, axis=0)), latitude)
+
+
+def _motion(
+    instants: Sequence[dt.datetime], latitude: float, longitude: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """Per instant: observer's velocity over c (aberration) and the ICRS to north-east-up turn.
+    Outside DE421 (a wrong clock) no aberration, under 21": the Earth still turns (ADR 0046)."""
+    times = bodies.as_times(instants)
+    place = wgs84.latlon(latitude, longitude)
+    beta = np.zeros((3, len(instants)))
+    inside = [k for k, t in enumerate(instants) if bodies.covers(t)]
+    if inside:
+        moving = (bodies.kernel()["earth"] + place).at(times[inside])  # pyright: ignore[reportAttributeAccessIssue]
+        beta[:, inside] = np.asarray(moving.velocity.au_per_d, dtype=float) / C_AUDAY  # pyright: ignore[reportOptionalMemberAccess]
+    return beta, np.asarray(place.rotation_at(times), dtype=float)
+
+
+def _horizontal(neu: np.ndarray, latitude: float) -> Sky:
+    """North, east, up components as altitude, azimuth and hour angle in degrees."""
+    north, east, up = neu
+    lat = np.radians(latitude)
+    # hour angle westward from the upper meridian, the pole at (cos lat, 0, sin lat)
+    angle = np.degrees(np.arctan2(-east, np.cos(lat) * up - np.sin(lat) * north))
+    return Sky(
+        np.degrees(np.arcsin(np.clip(up, -1, 1))),
+        np.degrees(np.arctan2(east, north)) % FULL_TURN,
+        (angle + 180) % FULL_TURN - 180,
+    )
 
 
 def fixed_altaz(

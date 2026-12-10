@@ -1,5 +1,5 @@
-"""Altezza, azimut e angolo orario di un punto fisso del cielo con erfa (ADR 0030); astropy qui
-fa solo da oracolo."""
+"""Altezza, azimut e angolo orario di un punto fisso del cielo con le effemeridi del Planner
+(ADR 0046); astropy qui fa solo da oracolo."""
 
 import datetime as dt
 from typing import Any
@@ -8,6 +8,7 @@ import pytest
 from astropy.coordinates import TETE, AltAz, EarthLocation, SkyCoord
 from astropy.time import Time
 
+from astrolog.ephemeris.many import fixed_altaz
 from astrolog.pipeline.altitude import observed
 
 _SITE = (45.494, 11.5218)
@@ -16,6 +17,17 @@ _SKIES = [
     ((0.0, -44.0), dt.datetime(2026, 10, 15, 22, 0, tzinfo=dt.UTC)),  # radente
     ((83.8, -5.4), dt.datetime(2031, 1, 5, 23, 0, tzinfo=dt.UTC)),  # oltre i secondi intercalari
 ]
+
+
+def test_a_wrong_clock_still_has_an_altitude():
+    """Un orologio del 2099 sta fuori da DE421: senza aberrazione (sotto 21"), la Terra gira lo
+    stesso (ADR 0046); il frame accanto, dentro DE421, non cambia."""
+    wrong = dt.datetime(2099, 6, 29, 21, 30, tzinfo=dt.UTC)
+    now = dt.datetime(2026, 10, 15, 22, 0, tzinfo=dt.UTC)
+    first, second = observed([(0.0, 90.0)] * 2, [wrong, now], [_SITE] * 2)
+    assert first.altitude_deg == pytest.approx(_SITE[0], abs=1.5)  # il polo J2000, precessione
+    alone = observed([(0.0, 90.0)], [now], [_SITE])[0]
+    assert second.altitude_deg == pytest.approx(alone.altitude_deg, abs=1e-9)
 
 
 def _oracle(sky, when) -> SkyCoord:
@@ -63,6 +75,24 @@ def test_many_points_go_in_one_call_each_with_its_own_instant_and_site():
     when = dt.datetime(2026, 10, 15, 22, 0, tzinfo=dt.UTC)
     found = observed([(0.0, 90.0)] * 2, [when] * 2, [(45.0, 11.5), (-45.0, 11.5)])
     assert [f.altitude_deg for f in found] == pytest.approx([45.0, -45.0], abs=0.5)
+
+
+@pytest.mark.parametrize(("sky", "when"), _SKIES)
+def test_a_frame_and_the_planner_give_one_altitude(sky, when):
+    """Issue #141, ADR 0046: l'altezza di un punto fisso ha una casa sola, `ephemeris`. Prima
+    erfa (UT1 = UTC) e skyfield (con l'aberrazione) davano ~0,01 gradi di scarto."""
+    [found] = observed([sky], [when], [_SITE])
+    alt, az, ha = fixed_altaz(sky[0], sky[1], [when], *_SITE)
+    assert found.altitude_deg == pytest.approx(alt[0], abs=1e-9)
+    assert found.azimuth_deg == pytest.approx(az[0], abs=1e-9)
+    assert found.hour_angle_h == pytest.approx(ha[0] / 15, abs=1e-9)
+
+
+def test_lists_of_different_length_are_refused():
+    """Un punto senza sito non sparisce in silenzio: le tre liste vanno insieme."""
+    when = dt.datetime(2026, 10, 15, 22, 0, tzinfo=dt.UTC)
+    with pytest.raises(ValueError, match="lunghezze"):
+        observed([(0.0, 90.0)] * 2, [when] * 2, [_SITE])
 
 
 def test_no_point_no_call():

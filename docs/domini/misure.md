@@ -219,15 +219,15 @@ una `VERSION` nuova di `measure.py` (una volta, cielo e SQM con lei). Due frame 
 - **Col cielo** (`pipeline/sky_measure.py`, stadio `sky` dopo `measure`; ADR 0022 punti 5 e 7):
   misure dei pixel, soluzione di `solve`, sito e ora della scheda del file misurato (ADR 0030),
   in `pipeline_sky` (senza soluzione subito, riscritta quando arriva; `solve.forget` la toglie);
-  nessun pixel letto (conto erfa, Luna e Sole per sito, scrittura per cartella; fermata prima).
+  nessun pixel letto (punto fisso, Luna e Sole con le effemeridi, per sito, scrittura per cartella; fermata prima).
   Il confronto calcola il cielo con la stessa funzione (`on_sky`, in `card_observation`).
   - **Ora**: meta' posa, inizio piu' meta' di `EXPTIME`; posa ignota, l'inizio.
   - **Altezza** del centro risolto, se no del puntamento (anche il bersaglio pianificato: in un
-    mosaico sbaglia di qualche grado), dal sito della scheda e solo da quello. Geometrica con erfa
-    (`pipeline/altitude.py`, ADR 0030; UT1 come UTC, sotto un centesimo di grado), poi Saemundsson
+    mosaico sbaglia di qualche grado), dal sito della scheda e solo da quello. Geometrica, come il
+    Planner (`ephemeris/many.py`, ADR 0046; fuori da DE421 senza aberrazione), poi Saemundsson
     a 1010 hPa e 10 C (Meeus 1998, eq. 16.4): 29' all'orizzonte, 1' a 45 gradi; sotto -1 niente.
   - **Osservazione** (26.54, Image Analysis par. 2.1.1): azimut da Nord verso Est e angolo orario <!-- software-ok -->
-    in ore fra -12 e +12 dal conto erfa dell'altezza, posto di data; Luna e Sole dalle effemeridi
+    in ore fra -12 e +12 dallo stesso conto dell'altezza, posto apparente; Luna e Sole dalle effemeridi
     (`ephemeris/frames.py`, una chiamata per sito), topocentrici senza rifrazione, distanza Luna-
     centro, illuminata 0-1 geocentrica come la fase; senza centro restano Luna e Sole. Lato del
     pilastro da `PIERSIDE` (ASCOM; ASIAIR non lo scrive). Il suo azimut prende il centro J2000
