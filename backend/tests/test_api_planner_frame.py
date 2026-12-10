@@ -14,6 +14,7 @@ from astrolog.db import config
 from astrolog.db.connect import connect
 from astrolog.site_of import home_tonight
 from astrolog.spine import planner_object
+from astrolog.spine.project_panels import MOSAIC_MAX
 from test_api_planner_list import _prepara
 
 FRAME = "/api/v1/planner/object/{}/frame"
@@ -94,6 +95,12 @@ def test_the_trial_setup_comes_first_and_is_never_a_rig(client):
     assert ridotto["width_deg"] > prova["width_deg"] * 1.2
     # «Virtuale {f} mm» (tavola v84:522): the focal with the reducer, from the API
     assert (prova["focal_mm"], ridotto["focal_mm"]) == (pytest.approx(530), pytest.approx(424))
+
+
+def test_the_mosaic_limit_is_the_one_cols_and_rows_take(client):
+    assert client.post(FRAME.format("m-31"), json={"rigs": [1]}).json()["mosaic_max"] == MOSAIC_MAX
+    oltre = {"rigs": [1], "cols": MOSAIC_MAX + 1}
+    assert client.post(FRAME.format("m-31"), json=oltre).status_code == 422
 
 
 def test_without_a_key_the_sampling_has_no_judgement(client):

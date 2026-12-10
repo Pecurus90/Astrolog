@@ -7044,6 +7044,12 @@ export interface components {
             seeing_state: components["schemas"]["SeeingState"];
             /** Setups */
             setups: components["schemas"]["SetupFrame"][];
+            /**
+             * Mosaic Max
+             * @description Panels a side the mosaic stepper reaches, as cols and rows take.
+             * @default 6
+             */
+            mosaic_max: number;
         };
         /** PlannerList */
         PlannerList: {

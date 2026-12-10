@@ -33,6 +33,7 @@ import {
   campionamento,
   frameDelSetup,
   notaDelSeeing,
+  SceltaDelMosaico,
   SetupVirtuale,
   rigaDelCampo,
 } from "../src/PlannerInquadraSetup"
@@ -174,6 +175,31 @@ describe("Inquadratura, le righe del setup", () => {
   it("campo, scala e rapporto focale; senza rapporto niente punto in coda", () => {
     expect(rigaDelCampo(setup())).toBe("1,5° × 1° · 1,23″/px · f/5,6")
     expect(rigaDelCampo(setup({ focal_ratio: null }))).toBe("1,5° × 1° · 1,23″/px")
+  })
+
+  it("il mosaico cresce fino al limite dell'API, senza frame il + resta spento", () => {
+    const monta = (cols: number, massimo: number | null) =>
+      render(
+        createElement(SceltaDelMosaico, {
+          cols,
+          rows: 1,
+          sovrapposizione: 20,
+          campo: null,
+          massimo,
+          onMosaico: () => undefined,
+          onChiudi: () => undefined,
+        }),
+      )
+    const piu = () => screen.getByRole("button", { name: "Una colonna in più" })
+    monta(5, 6)
+    expect(piu().getAttribute("aria-disabled")).toBeNull()
+    cleanup()
+    monta(6, 6)
+    expect(piu().getAttribute("aria-disabled")).toBe("true")
+    cleanup()
+    monta(2, null)
+    expect(piu().getAttribute("aria-disabled")).toBe("true")
+    cleanup()
   })
 
   it("il setup virtuale scrive campo e scala come il setup, o chiede la focale", () => {

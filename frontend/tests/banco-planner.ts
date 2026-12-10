@@ -16,6 +16,7 @@ export const CAMPO = {
   ],
   seeing_arcsec: null,
   seeing_state: "no_key",
+  mosaic_max: 6,
   setups: [
     {
       rig_id: 3,

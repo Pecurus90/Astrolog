@@ -375,6 +375,7 @@ export function Popover({
         rows={q.rows}
         sovrapposizione={q.ov}
         campo={q.s0}
+        massimo={q.campo.data?.mosaic_max ?? null}
         onMosaico={q.cambiaMosaico}
         onChiudi={() => setPop(null)}
         posto={posto}

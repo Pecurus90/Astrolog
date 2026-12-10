@@ -11,8 +11,6 @@ import { campoScritto } from "./PlannerDati"
 type Fit = SetupFrame["fit"]
 type Use = components["schemas"]["Use"]
 
-// [D tavola v84 Planner:957-958] panels a side, as project_panels.MOSAIC_MAX
-export const MOSAICO_MAX = 6
 // [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2] and the tavola's other two (959)
 const SOVRAPPOSIZIONI = [10, 20, 30]
 // [T] Planner v84 952: the reducers and Barlows offered
@@ -370,6 +368,7 @@ export function SceltaDelMosaico({
   rows,
   sovrapposizione,
   campo,
+  massimo,
   onMosaico,
   onChiudi,
   posto,
@@ -380,6 +379,8 @@ export function SceltaDelMosaico({
   rows: number
   sovrapposizione: number
   campo: SetupFrame | null
+  /** Panels a side the API takes; null before the frame: "+" off. */
+  massimo: number | null
   onMosaico: (m: { cols: number; rows: number; ov: number }) => void
   onChiudi: () => void
 }) {
@@ -402,8 +403,8 @@ export function SceltaDelMosaico({
           type="button"
           className="al-bottone al-bottone--tenue al-bottone--icona"
           aria-label={t(piu)}
-          aria-disabled={v >= MOSAICO_MAX || undefined}
-          onClick={() => v < MOSAICO_MAX && cambia(v + 1)}
+          aria-disabled={v >= (massimo ?? v) || undefined}
+          onClick={() => v < (massimo ?? v) && cambia(v + 1)}
         >
           +
         </button>
