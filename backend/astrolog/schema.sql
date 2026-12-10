@@ -790,7 +790,8 @@ CREATE TABLE night_moons (
   CHECK ((dark_s IS NULL) = (moonless_dark_s IS NULL))
 ) STRICT;
 
--- Una sessione: oggetto x notte x setup.
+-- Una sessione: oggetto x notte x setup (DERIVATO: la scrive `spine/group.py` dai frame, una per
+-- ogni terna distinta di `frames`, e toglie quelle rimaste senza frame). Chi legge non calcola.
 CREATE TABLE sessions (
   id        INTEGER PRIMARY KEY,
   night_id  INTEGER NOT NULL REFERENCES nights (id) ON DELETE CASCADE,
