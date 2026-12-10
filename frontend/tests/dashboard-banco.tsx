@@ -20,7 +20,7 @@ export const NOTTE = {
   exposure_hours: 4.6,
   broadband_exposure_hours: 3.1,
   narrowband_exposure_hours: 1.5,
-  moonless_dark_hours: 3,
+  moonless_dark_s: 10800,
   sky_word: "clear",
   cloud_shown_pct: 40,
   measures: [
@@ -88,7 +88,7 @@ export const STANOTTE_PIENA = {
     verdict: "go", cloud_total_pct: 16, usable_hours: 8, window: "dark", window_hours: 9, transparency: 78,
     exposure_hours: 4.6, broadband_exposure_hours: 3.1, narrowband_exposure_hours: 1.5, dark_hours: 9, without_aerosol: false,
     agreement: { go: 3, marginal: 1, nogo: 0, unknown: 0, total: 4 }, usable_since: H("21:00"), usable_until: D("05:00"),
-    wind_700hpa_kmh: 15, wind_700hpa_tenths: 2, sky_word: "clear", cloud_shown_pct: 16, moonless_dark_hours: 3,
+    wind_700hpa_kmh: 15, wind_700hpa_tenths: 2, sky_word: "clear", cloud_shown_pct: 16, moonless_dark_s: 10800,
   },
 }
 

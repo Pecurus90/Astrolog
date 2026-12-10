@@ -4,7 +4,7 @@ the night's curve (topocentric), and how high it can ever climb from a site."""
 import datetime as dt
 import itertools
 import math
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Literal, cast
@@ -13,7 +13,7 @@ import numpy as np
 from skyfield.framelib import ecliptic_frame
 from skyfield.positionlib import Apparent
 
-from ..clock import night_span, seconds_between
+from ..clock import night_span, seconds_between, spans_s
 from . import (
     ASTRO_DEG,
     CALENDAR_STEP_MIN,
@@ -26,7 +26,7 @@ from . import (
     bodies,
     sun,
 )
-from .grid import first_crossing, night_grid
+from .grid import between, first_crossing, night_grid
 
 
 class MoonPhase(StrEnum):
@@ -207,18 +207,16 @@ def _track(start: dt.datetime, instants: list[dt.datetime], alts: list[float]) -
 def moonless_dark_left_s(
     night: MoonNight, dark: Sequence[tuple[dt.datetime, dt.datetime]], floor_deg: float
 ) -> list[int]:
-    """For each track point: dark with the Moon below `floor_deg` from there to the end. A step
-    with the Moon down counts its exact overlap with the bands, never more than they last."""
-    # in UTC: the hour the clocks repeat has two instants with one wall-clock key
-    utc = [(a.astimezone(dt.UTC), b.astimezone(dt.UTC)) for a, b in dark]
-    total = 0.0
-    left = {night.grid[-1].at.astimezone(dt.UTC): 0}
-    for p, after in reversed(list(itertools.pairwise(night.grid))):
-        start, end = p.at.astimezone(dt.UTC), after.at.astimezone(dt.UTC)
-        if p.altitude_deg < floor_deg:
-            total += sum(max(0.0, seconds_between(max(start, a), min(end, b))) for a, b in utc)
-        left[start] = round(total)
-    return [left[p.at.astimezone(dt.UTC)] for p in night.track]
+    """For each track point: dark with the Moon below `floor_deg` from there to the end, read off
+    `dark_spans` so both numbers of Tonight are one."""
+    # in UTC: one zone compares by the wall clock, wrong in the hour the clocks repeat
+    moonless = [(a.astimezone(dt.UTC), b) for a, b in dark_spans(night, dark, floor_deg).moonless]
+    return [
+        round(
+            sum(max(0.0, seconds_between(max(p.at.astimezone(dt.UTC), a), b)) for a, b in moonless)
+        )
+        for p in night.track
+    ]
 
 
 Stretch = tuple[dt.datetime, dt.datetime]
@@ -243,15 +241,55 @@ def _join(spans: list[Stretch], start: dt.datetime, end: dt.datetime) -> None:
 def dark_spans(
     night: MoonNight, dark: Sequence[tuple[dt.datetime, dt.datetime]], floor_deg: float
 ) -> DarkSpans:
-    """Each grid step's exact overlap with the bands, as `moonless_dark_left_s` counts it."""
+    """The dark split where the Moon crosses `floor_deg`, the crossing interpolated as the Sun's
+    band edges are: the one home of the moonless dark (#141)."""
+    steps = [
+        (p.at, p.altitude_deg, after.at, after.altitude_deg)
+        for p, after in itertools.pairwise(night.grid)
+    ]
+    zone = night.grid[0].at.tzinfo if night.grid else None
+    return _split(steps, dark, floor_deg, zone or dt.UTC)
+
+
+type Step = tuple[dt.datetime, float, dt.datetime, float]
+
+
+def _split(
+    steps: Sequence[Step],
+    dark: Sequence[Stretch],
+    floor_deg: float,
+    zone: dt.tzinfo,
+) -> DarkSpans:
+    """Moon steps (instant, altitude, next instant, altitude) against the dark, in UTC: the hour
+    the clocks repeat has two instants with one wall-clock key. Answered in `zone`."""
+    utc = [(a.astimezone(dt.UTC), b.astimezone(dt.UTC)) for a, b in dark]
     out = DarkSpans([], [])
-    for p, after in itertools.pairwise(night.grid):
-        side = out.moonless if p.altitude_deg < floor_deg else out.moon_up
-        for a, b in dark:
-            start, end = max(p.at, a), min(after.at, b)
+    for t0, t1, below in _moon_sides(steps, floor_deg):
+        side = out.moonless if below else out.moon_up
+        for a, b in utc:
+            start, end = max(t0, a), min(t1, b)
             if start < end:
                 _join(side, start, end)
-    return out
+    return DarkSpans(
+        [(a.astimezone(zone), b.astimezone(zone)) for a, b in out.moonless],
+        [(a.astimezone(zone), b.astimezone(zone)) for a, b in out.moon_up],
+    )
+
+
+def _moon_sides(
+    steps: Sequence[Step], floor_deg: float
+) -> Iterator[tuple[dt.datetime, dt.datetime, bool]]:
+    """Each step in UTC, cut where the Moon crosses the floor; True below it."""
+    for t0, a0, t1, a1 in steps:
+        u0, u1 = t0.astimezone(dt.UTC), t1.astimezone(dt.UTC)
+        below0, below1 = a0 < floor_deg, a1 < floor_deg
+        if below0 == below1:
+            yield u0, u1, below0
+            continue
+        # the floor lies between the two altitudes, so the denominator is not zero
+        cut = between(u0, u1, (floor_deg - a0) / (a1 - a0))
+        yield u0, cut, below0
+        yield cut, u1, below1
 
 
 # The sixteen compass points, clockwise from north.
@@ -397,33 +435,40 @@ def _night_skies(
     longitude: float,
     floor_deg: float,
 ) -> list[tuple[int, int, tuple[dt.datetime, dt.datetime] | None]]:
-    """Dark seconds, moonless dark seconds and the Sun-down span; one ephemeris call per body.
-    The Moon only on dark samples: it costs three times the Sun per sample (#87)."""
+    """Dark, moonless dark (read as Tonight reads them, #141) and the Sun-down span; one ephemeris
+    call per body, the Moon only on steps touching the dark: it costs three times the Sun (#87)."""
     grids = [night_grid(start, hours=h, step_min=CALENDAR_STEP_MIN) for _, start, h in nights]
     everything = [i for g in grids for i in g]
     if not everything:
         return [(0, 0, None) for _ in nights]
     suns = bodies.body_altitudes("sun", everything, latitude, longitude)
-    darks, at = [], 0
+    per_night, at = [], 0
     for grid in grids:
-        span = range(at, at + len(grid) - 1)  # the last sample closes the window
-        darks.append([k for k in span if suns[k] < ASTRO_DEG])
+        mine = suns[at : at + len(grid)]
+        per_night.append((grid, mine, _touching_dark(mine)))
         at += len(grid)
-    dark_instants = [everything[k] for dark in darks for k in dark]
-    moons = iter(
-        bodies.body_altitudes("moon", dark_instants, latitude, longitude) if dark_instants else []
-    )
-    step_s = CALENDAR_STEP_MIN * 60
-    out, at = [], 0
-    for grid, dark in zip(grids, darks, strict=True):
-        moonless = sum(1 for _ in dark if next(moons) < floor_deg) * step_s
-        bands = sun.sky_bands(grid, suns[at : at + len(grid)])
-        # dark read off the band edges, as Tonight does: not a count of samples (#141)
-        dark_s = round(sum(seconds_between(a, b) for a, b in sun.sky_spans(bands, sun.Sky.DARK)))
-        # moonless still counts samples: never more than the dark it lies in
-        out.append((dark_s, min(moonless, dark_s), _sun_down(bands)))
-        at += len(grid)
+    wanted = [grid[k] for grid, _, ks in per_night for k in ks]
+    moons = iter(bodies.body_altitudes("moon", wanted, latitude, longitude) if wanted else [])
+    out = []
+    for grid, mine, ks in per_night:
+        moon_at = {k: next(moons) for k in ks}
+        bands = sun.sky_bands(grid, mine)
+        dark = sun.sky_spans(bands, sun.Sky.DARK)
+        steps = [(grid[k], moon_at[k], grid[k + 1], moon_at[k + 1]) for k in ks if k + 1 in moon_at]
+        moonless = _split(steps, dark, floor_deg, dt.UTC).moonless
+        out.append((round(spans_s(dark)), round(spans_s(moonless)), _sun_down(bands)))
     return out
+
+
+def _touching_dark(suns: Sequence[float]) -> list[int]:
+    """Both ends of each step with the Sun at or below the dark's floor at either end."""
+    found = {
+        j
+        for k, (a, b) in enumerate(itertools.pairwise(suns))
+        if min(a, b) <= ASTRO_DEG
+        for j in (k, k + 1)
+    }
+    return sorted(found)
 
 
 def _sun_down(bands: Sequence[sun.SkyBand]) -> tuple[dt.datetime, dt.datetime] | None:

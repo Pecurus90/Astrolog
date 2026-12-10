@@ -338,9 +338,9 @@ function Curva({ notte: n }: { notte: NotteMeteo }) {
             flexWrap: "wrap",
           }}
         >
-          {n.moonless_dark_hours != null && (
+          {n.moonless_dark_s != null && (
             <span>
-              {t("dashboard.next.moonless", { n: numero(n.moonless_dark_hours) })}
+              {t("dashboard.next.moonless", { n: numero(Math.round(n.moonless_dark_s / 3600)) })}
               {n.moon_event != null && " \u00b7"}
             </span>
           )}

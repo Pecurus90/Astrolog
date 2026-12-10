@@ -303,13 +303,13 @@ def test_a_night_without_its_clouds_has_no_sky_word(db):  # noqa: F811
 
 
 def test_each_night_counts_its_moonless_dark_hours(db):  # noqa: F811
-    """Le ore di buio con la Luna sotto l'orizzonte, quelle buone per la banda larga: la notte del
-    3/10/2026 la Luna sorge verso le 00: meno di tutte le ore di buio, e piu' di zero."""
+    """Il buio con la Luna sotto il pavimento della regola, quello buono per la banda larga: la
+    notte del 3/10/2026 la Luna sorge verso le 00: meno di tutto il buio, e piu' di zero. In
+    secondi, tagliato come Stanotte (#141)."""
     adesso = ADESSO.replace(month=10, day=3)
     forecast.refresh(db, SITO, fetch=Finto(risposta(inizio="2026-10-02T00:00")), now=adesso)
     view.rebuild(db, SITO)
     riga = notte_di(db, "2026-10-03")
     ore = json.loads(riga["hours_json"])
-    attese = sum(1 for o in ore if o["sky"] == "dark" and o["moon_pct"] is None)
-    assert riassunto(riga)["moonless_dark_hours"] == attese
-    assert 0 < attese < sum(1 for o in ore if o["sky"] == "dark")
+    buio_s = sum(o["dark"] for o in ore) * 3600
+    assert 0 < riassunto(riga)["moonless_dark_s"] < buio_s

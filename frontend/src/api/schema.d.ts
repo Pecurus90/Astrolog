@@ -9987,10 +9987,10 @@ export interface components {
              */
             cloud_shown_pct?: number | null;
             /**
-             * Moonless Dark Hours
-             * @description Hours of dark with the Moon below the horizon.
+             * Moonless Dark S
+             * @description Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`), split as Tonight splits it; `None` without the night's sky.
              */
-            moonless_dark_hours?: number | null;
+            moonless_dark_s?: number | null;
             /**
              * Moon Event
              * @description The Moon over the shown hours: up at the first, it `set`s at `moon_event_at` or stays `up`; down, it `rise`s or stays `down`. `None` without them.
@@ -10302,10 +10302,10 @@ export interface components {
              */
             cloud_shown_pct?: number | null;
             /**
-             * Moonless Dark Hours
-             * @description Hours of dark with the Moon below the horizon.
+             * Moonless Dark S
+             * @description Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`), split as Tonight splits it; `None` without the night's sky.
              */
-            moonless_dark_hours?: number | null;
+            moonless_dark_s?: number | null;
             /**
              * Moon Event
              * @description The Moon over the shown hours: up at the first, it `set`s at `moon_event_at` or stays `up`; down, it `rise`s or stays `down`. `None` without them.

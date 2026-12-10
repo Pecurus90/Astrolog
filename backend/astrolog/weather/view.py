@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Any
 
+from ..clock import spans_s
 from ..db import config
 from ..db.replace_table import replace_rows
 from ..ephemeris import RISESET_DEG, moon, planets, sun
@@ -102,7 +103,13 @@ def _skies(
 
 
 # Summary's Moon and twilight fields of a night with no sky computed.
-_NO_SKY = {"moon_event": None, "moon_event_at": None, "moon_track": [], "sky_bands": []}
+_NO_SKY = {
+    "moonless_dark_s": None,
+    "moon_event": None,
+    "moon_event_at": None,
+    "moon_track": [],
+    "sky_bands": [],
+}
 
 
 def _sky_fields(
@@ -112,7 +119,11 @@ def _sky_fields(
     if sky is None or sky.moon_night is None:
         return {**_NO_SKY, "events": []}
     found = events.night_events(w.hours, sky, rule, planet_top_deg)
+    # the dark with the Moon below the rule's floor, as Tonight splits it (#141)
+    dark = sun.sky_spans(sky.bands, Sky.DARK)
+    moonless = moon.dark_spans(sky.moon_night, dark, rule.floor_deg).moonless
     return {
+        "moonless_dark_s": round(spans_s(moonless)),
         **_moon_night(sky.moon_night),
         "sky_bands": [
             {
@@ -220,10 +231,6 @@ def _rows(
             "agreement": _agreement(said, len(openmeteo.MODELS)),
             "sky_word": verdict.sky_word(w.summary.cloud_total_pct),
             "cloud_shown_pct": verdict.shown_cloud_pct(w.summary.cloud_total_pct),
-            # the dark with the Moon below the rule's floor: the hours good for broadband
-            "moonless_dark_hours": sum(
-                1 for h in w.hours if h.sky == Sky.DARK and h.values.get("moon_pct") is None
-            ),
             "measures": [asdict(m) for m in judge.measures(w.hours, w.summary, rule)],
             "dew_threshold_top_c": _dew_top(w.hours),
             # no elevation: the dew threshold is at sea level, and the card says so

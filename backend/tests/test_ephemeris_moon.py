@@ -455,8 +455,8 @@ def _notte_finta(quote: list[float]) -> moon.MoonNight:
 def test_from_each_point_of_the_curve_how_much_dark_without_the_moon_is_left():
     """Il lettore della volta dice "senza Luna ancora 1 h 50" (tavola v37): da ogni punto della
     curva, quanto buio astronomico resta con la Luna sotto l'orizzonte fino a fine notte. Qui: venti
-    campioni sotto, poi la Luna sorge; il buio comincia al quinto. L'ultimo campione chiude la
-    finestra e non conta."""
+    campioni sotto, poi la Luna sorge fra il 19esimo e il 20esimo, dove passa la soglia (#141); il
+    buio comincia al quinto. L'ultimo campione chiude la finestra e non conta."""
     notte = _notte_finta([-10.0] * 20 + [5.0] * 10)
     passo = dt.timedelta(minutes=GRID_STEP_MIN)
     buio = [(notte.grid[5].at, notte.grid[0].at + passo * 40)]
@@ -464,9 +464,10 @@ def test_from_each_point_of_the_curve_how_much_dark_without_the_moon_is_left():
     resta = moon.moonless_dark_left_s(notte, buio, RISESET_DEG)
 
     step_s = GRID_STEP_MIN * 60
-    assert resta[0] == 15 * step_s  # dal quinto al ventesimo
-    assert resta[5] == 15 * step_s
-    assert resta[10] == 10 * step_s
+    sorge = 19 + (RISESET_DEG + 10) / 15  # interpolata fra -10 e +5
+    assert resta[0] == round((sorge - 5) * step_s)  # dal quinto al sorgere
+    assert resta[5] == round((sorge - 5) * step_s)
+    assert resta[10] == round((sorge - 10) * step_s)
     assert resta[20:] == [0] * 10  # Luna su fino alla fine
 
 
@@ -484,15 +485,19 @@ def test_the_moonless_dark_left_never_exceeds_the_dark_itself():
 def test_the_dark_splits_into_moonless_and_moon_up_stretches():
     """Stanotte dice «senza Luna 20:48–23:40» e «dopo le 23:40 la banda larga e' al limite»
     (Telaio v76): il buio si divide in tratti con la Luna sotto e tratti con la Luna su, coi bordi
-    del buio esatti. Qui la Luna sorge al ventesimo campione; il buio va dal quinto al 39esimo."""
+    del buio esatti. Qui la Luna sorge fra il 19esimo e il 20esimo campione, dove passa la soglia
+    (#141); il buio va dal quinto al 39esimo."""
     notte = _notte_finta([-10.0] * 20 + [5.0] * 20)
     zero, passo = notte.grid[0].at, dt.timedelta(minutes=GRID_STEP_MIN)
     buio = [(zero + passo * 5, zero + passo * 39)]
 
     tratti = moon.dark_spans(notte, buio, RISESET_DEG)
 
-    assert tratti.moonless == [(zero + passo * 5, zero + passo * 20)]
-    assert tratti.moon_up == [(zero + passo * 20, zero + passo * 39)]
+    sorge = zero + passo * (19 + (RISESET_DEG + 10) / 15)
+    [(da, a)], [(su, fine)] = tratti.moonless, tratti.moon_up
+    assert (da, fine) == (zero + passo * 5, zero + passo * 39)
+    assert a == su
+    assert abs((a - sorge).total_seconds()) < 0.001
 
 
 def test_a_moon_down_the_whole_dark_leaves_no_moon_up_stretch():

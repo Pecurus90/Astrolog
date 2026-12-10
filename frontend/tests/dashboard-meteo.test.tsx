@@ -310,7 +310,7 @@ describe("la curva delle prossime notti", () => {
       previsione: {
         nights: [
           NOTTE,
-          { ...PROSSIME[0], hours: ore, transparency: null, moonless_dark_hours: null },
+          { ...PROSSIME[0], hours: ore, transparency: null, moonless_dark_s: null },
           { ...PROSSIME[1], hours: [ora(D("23:00"), "dark", { transparency: 50 })] },
           PROSSIME[2],
         ],

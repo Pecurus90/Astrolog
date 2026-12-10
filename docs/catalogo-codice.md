@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5343 (funzioni 2915, componenti 409, costanti 2019).
+Voci: 5347 (funzioni 2919, componenti 409, costanti 2019).
 
 ## backend/astrolog/__main__.py
 
@@ -700,6 +700,7 @@ Voci: 5343 (funzioni 2915, componenti 409, costanti 2019).
 - `parse_iso` funzione: An ISO instant as a datetime, a trailing Z read as UTC; empty or malformed: None.
 - `relative_day` funzione: The civil day of an instant by the site's clock, said as today or yesterday; None for older days or without a zone. Civil, not `night_date`: past midnight it is today.
 - `seconds_between` funzione: In UTC: two instants in one zone subtract by the wall clock, an hour off the night it changes.
+- `spans_s` funzione: How long stretches last together, each by `seconds_between`.
 
 ## backend/astrolog/db/config.py
 
@@ -904,9 +905,12 @@ Voci: 5343 (funzioni 2915, componenti 409, costanti 2019).
 - `_ecliptic_longitudes` funzione: Degrees, one per instant asked, on the true ecliptic of date: in the Moon-Sun difference the equinox, true or mean, cancels out.
 - `_join` funzione: Appends a stretch, merging it into the last one when they touch.
 - `_lit` funzione: Illuminated fraction from elongation: 0 with Moon and Sun together, 1 when opposite.
-- `_night_skies` funzione: Dark seconds, moonless dark seconds and the Sun-down span; one ephemeris call per body. The Moon only on dark samples: it costs three times the Sun per sample (#87).
+- `_moon_sides` funzione: Each step in UTC, cut where the Moon crosses the floor; True below it.
+- `_night_skies` funzione: Dark, moonless dark (read as Tonight reads them, #141) and the Sun-down span; one ephemeris call per body, the Moon only on steps touching the dark: it costs three times the Sun (#87).
 - `_offsets_and_elongations` funzione: Per instant, Moon minus Sun ecliptic longitude and their separation, degrees, geocentric.
+- `_split` funzione: Moon steps (instant, altitude, next instant, altitude) against the dark, in UTC: the hour the clocks repeat has two instants with one wall-clock key. Answered in `zone`.
 - `_sun_down` funzione: From sunset to sunrise; the window's edges where the Sun never rises.
+- `_touching_dark` funzione: Both ends of each step with the Sun at or below the dark's floor at either end.
 - `_track` funzione: A window's Moon from its sampled altitudes: rise, set, highest, thinned curve, full grid.
 - `age_days` funzione: Days since new Moon, from the phase angle on the mean synodic month: good to about half a day, and the screen says whole days.
 - `ages_days` funzione: `age_days` for many instants, one ephemeris call.
@@ -916,12 +920,12 @@ Voci: 5343 (funzioni 2915, componenti 409, costanti 2019).
 - `calendar_nights` funzione: For each night (date, window start, hours): the Moon at mid-window, and how long the sky is astronomically dark with the Moon below `floor_deg`. One call per body for all.
 - `compass` funzione: The sixteen points, each 22.5 degrees wide and centred on its direction.
 - `dark_seconds` funzione: For each night: seconds of astronomical dark, and of those with the Moon below the floor.
-- `dark_spans` funzione: Each grid step's exact overlap with the bands, as `moonless_dark_left_s` counts it.
+- `dark_spans` funzione: The dark split where the Moon crosses `floor_deg`, the crossing interpolated as the Sun's band edges are: the one home of the moonless dark (#141).
 - `distance_km` funzione: Between the centres (geocentric), the figure the almanacs publish.
 - `lit_fractions` funzione: 0-1, unrounded: the light of `phases` without the name. Empty in, empty out.
 - `lit_side` funzione: `"left"` or `"right"`: waxing is lit on the right, mirrored from the southern hemisphere, where the Moon is seen upside down.
 - `main_phases` funzione: New and full Moon between two instants: the phase angle crossing 0 and 180, on an hourly grid and interpolated. In UTC.
-- `moonless_dark_left_s` funzione: For each track point: dark with the Moon below `floor_deg` from there to the end. A step with the Moon down counts its exact overlap with the bands, never more than they last.
+- `moonless_dark_left_s` funzione: For each track point: dark with the Moon below `floor_deg` from there to the end, read off `dark_spans` so both numbers of Tonight are one.
 - `night_track` funzione: The Moon over one window from the site: rise, set, highest point and altitude curve.
 - `night_tracks` funzione: Each window (start, hours) from one sampling for all: one ephemeris call per night, forty nights one by one, took seconds with astropy (#87).
 - `phase` funzione: Geocentric, so it takes no site.

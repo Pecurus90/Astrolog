@@ -6,7 +6,7 @@ import sqlite3
 from datetime import UTC, datetime, timedelta
 from typing import Literal, cast
 
-from ..clock import midnight_of, night_date, night_window, now_iso, seconds_between
+from ..clock import midnight_of, night_date, night_window, now_iso, seconds_between, spans_s
 from ..db import config
 from ..db.replace_table import replace_rows
 from ..ephemeris import moon, planets, sun
@@ -142,7 +142,7 @@ def sky_of(conn: sqlite3.Connection, home: Site, the_night: str) -> TonightOut |
     span = sun.chart_window(bands)
     shooting = _shooting(spans, word)
     planets_out = [_planet(p, span) for p in tracks]
-    dark_s = round(sum(seconds_between(a, b) for a, b in dark))
+    dark_s = round(spans_s(dark))
     return TonightOut(
         dark_returns=None if dark_s else sun.dark_returns(the_night, home.latitude, home.longitude),
         highest_planet=_highest_planet(planets_out),

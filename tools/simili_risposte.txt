@@ -247,3 +247,53 @@ backend/astrolog/weather/nights.py _share -> backend/astrolog/weather/nights.py 
 backend/astrolog/weather/nights.py _share -> backend/astrolog/ephemeris/sun.py sky_spans: diversa perche' la usa e somma i tratti dentro l'ora
 backend/astrolog/weather/nights.py _share -> backend/astrolog/spine/catalog_sky.py _kind: diversa perche' quella sceglie il cielo richiesto da una fascia di Luna
 backend/astrolog/weather/nights.py _share -> backend/astrolog/weather/nights.py hours: diversa perche' quella costruisce le ore
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' quella dice quando la Luna e' alta nel buio
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' la chiama per la curva della Luna
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' quella legge il calendario scritto, questa compone la notte di oggi
+backend/astrolog/clock.py spans_s -> backend/astrolog/clock.py seconds_between: diversa perche' la usa per ogni tratto e somma
+backend/astrolog/ephemeris/moon.py moonless_dark_left_s -> backend/astrolog/ephemeris/moon.py _split: diversa perche' quella taglia, questa somma il resto da ogni punto
+backend/astrolog/clock.py spans_s -> backend/astrolog/ephemeris/moon.py _join: diversa perche' quella unisce due tratti, questa ne somma la durata
+backend/astrolog/clock.py spans_s -> backend/astrolog/ephemeris/many.py _seconds: diversa perche' quella da' i secondi di ogni istante dal primo
+backend/astrolog/clock.py spans_s -> backend/astrolog/api/tonight_sky.py _shooting: diversa perche' quella costruisce i tratti di ripresa
+backend/astrolog/clock.py spans_s -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella somma da un punto in poi
+backend/astrolog/clock.py spans_s -> backend/astrolog/clock.py night_window: diversa perche' quella compone la finestra della notte
+backend/astrolog/ephemeris/moon.py moonless_dark_left_s -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' legge i tratti di quella e ne somma il resto da ogni punto
+backend/astrolog/ephemeris/moon.py moonless_dark_left_s -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella la chiama
+backend/astrolog/ephemeris/moon.py moonless_dark_left_s -> backend/astrolog/ephemeris/moon.py dark_seconds: diversa perche' quella da' i totali del calendario
+backend/astrolog/ephemeris/moon.py moonless_dark_left_s -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' quella dice quando la Luna e' alta nel buio
+backend/astrolog/ephemeris/moon.py moonless_dark_left_s -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella legge questa
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/ephemeris/moon.py _night_skies: diversa perche' quella campiona il calendario in una chiamata e taglia con _split come questa
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella la chiama
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/ephemeris/moon.py _split: diversa perche' questa prepara i passi di una notte tracciata, quella taglia
+backend/astrolog/ephemeris/moon.py dark_spans -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella raggruppa le notti per sito
+backend/astrolog/ephemeris/moon.py _split -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' quella prepara i passi, questa taglia
+backend/astrolog/ephemeris/moon.py _split -> backend/astrolog/clock.py seconds_between: diversa perche' quella da' la durata di un tratto
+backend/astrolog/ephemeris/moon.py _split -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella somma il resto da ogni punto
+backend/astrolog/ephemeris/moon.py _split -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' quella dice quando la Luna e' alta nel buio
+backend/astrolog/ephemeris/moon.py _split -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone la risposta di Stanotte
+backend/astrolog/ephemeris/moon.py _moon_sides -> backend/astrolog/ephemeris/moon.py dark_seconds: diversa perche' quella da' i totali del calendario
+backend/astrolog/ephemeris/moon.py _moon_sides -> backend/astrolog/ephemeris/moon.py _split: diversa perche' quella la usa e incrocia col buio
+backend/astrolog/ephemeris/moon.py _moon_sides -> backend/astrolog/ephemeris/moon.py calendar_nights: diversa perche' quella da' le notti del calendario
+backend/astrolog/ephemeris/moon.py _moon_sides -> backend/astrolog/ephemeris/moon.py _touching_dark: diversa perche' quella sceglie i passi da campionare
+backend/astrolog/ephemeris/moon.py _moon_sides -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella somma il resto da ogni punto
+backend/astrolog/ephemeris/moon.py _night_skies -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella e' della curva di Stanotte
+backend/astrolog/ephemeris/moon.py _night_skies -> backend/astrolog/ephemeris/moon.py night_tracks: diversa perche' quella traccia la Luna su tutta la finestra, questa solo sui passi del buio (#87)
+backend/astrolog/ephemeris/moon.py _touching_dark -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella somma il resto da ogni punto
+backend/astrolog/ephemeris/moon.py _touching_dark -> backend/astrolog/ephemeris/moon.py _night_skies: diversa perche' quella la chiama
+backend/astrolog/ephemeris/moon.py _touching_dark -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' quella taglia il buio
+backend/astrolog/ephemeris/moon.py _touching_dark -> backend/astrolog/ephemeris/moon.py dark_seconds: diversa perche' quella da' i totali del calendario
+backend/astrolog/ephemeris/moon.py _touching_dark -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' quella dice quando la Luna e' alta nel buio
+backend/astrolog/weather/nights.py _share -> backend/astrolog/weather/events.py _sun: diversa perche' quella da' tramonto, alba e buio della notte disegnata
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella e' della curva di Stanotte
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/spine/catalog_sky.py _skies: diversa perche' quella campiona il cielo degli oggetti del catalogo
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/ephemeris/moon.py _night_skies: diversa perche' quella somma il calendario; il taglio e' lo stesso (_split)
+backend/astrolog/weather/view.py _rows -> backend/astrolog/weather/judge.py shown_hours: diversa perche' quella sceglie le ore disegnate
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/MeteoCielo.tsx MeteoCielo: diversa perche' quella e' la pagina del cielo del Meteo
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/DashboardNotte.tsx DashboardNotte: diversa perche' quella e' la scheda della notte
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/PlannerInquadraStanotte.tsx Curva: diversa perche' quella e' la curva dell'oggetto nel Planner
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/CieloNotte.tsx CieloNotte: diversa perche' quella e' il cielo della notte intera
+frontend/src/DashboardMeteo.tsx Curva -> frontend/src/CieloFasce.tsx FasceDelCielo: diversa perche' quella disegna le fasce del crepuscolo

@@ -251,8 +251,10 @@ class WeatherBriefOut(WeatherSkyOut):
         default=None,
         description="The mean cover to the whole percent on its `sky_word`'s side, for beside it.",
     )
-    moonless_dark_hours: int | None = Field(
-        default=None, description="Hours of dark with the Moon below the horizon."
+    moonless_dark_s: int | None = Field(
+        default=None,
+        description="Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`),"
+        " split as Tonight splits it; `None` without the night's sky.",
     )
     moon_event: Literal["rise", "set", "up", "down"] | None = Field(
         default=None,

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from ..clock import night_window, seconds_between
+from ..clock import night_window, spans_s
 from ..ephemeris import sun
 from .verdict import Hour
 
@@ -119,5 +119,5 @@ def sky(
 
 def _share(hour: Sequence[sun.SkyBand], darkest_from: sun.Sky) -> float:
     """Share of the hour with a sky at least as dark as `darkest_from`."""
-    inside = sum(seconds_between(a, b) for a, b in sun.sky_spans(hour, darkest_from))
+    inside = spans_s(sun.sky_spans(hour, darkest_from))
     return inside / 3600

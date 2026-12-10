@@ -2,6 +2,7 @@
 (FITS standard, <https://fits.gsfc.nasa.gov/year2000.html>, 4.4), never fixed by `DATE-LOC`."""
 
 import zoneinfo
+from collections.abc import Iterable
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 
@@ -20,6 +21,11 @@ def seconds_between(start: datetime, end: datetime) -> float:
     """In UTC: two instants in one zone subtract by the wall clock, an hour off the night it
     changes."""
     return (end.astimezone(UTC) - start.astimezone(UTC)).total_seconds()
+
+
+def spans_s(spans: Iterable[tuple[datetime, datetime]]) -> float:
+    """How long stretches last together, each by `seconds_between`."""
+    return sum(seconds_between(a, b) for a, b in spans)
 
 
 def parse_iso(instant_iso: object) -> datetime | None:
