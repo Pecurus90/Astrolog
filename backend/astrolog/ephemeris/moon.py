@@ -417,14 +417,16 @@ def _night_skies(
     out, at = [], 0
     for grid, dark in zip(grids, darks, strict=True):
         moonless = sum(1 for _ in dark if next(moons) < floor_deg) * step_s
-        out.append((len(dark) * step_s, moonless, _sun_down(grid, suns[at : at + len(grid)])))
+        bands = sun.sky_bands(grid, suns[at : at + len(grid)])
+        # dark read off the band edges, as Tonight does: not a count of samples (#141)
+        dark_s = round(sum(seconds_between(a, b) for a, b in sun.sky_spans(bands, sun.Sky.DARK)))
+        # moonless still counts samples: never more than the dark it lies in
+        out.append((dark_s, min(moonless, dark_s), _sun_down(bands)))
         at += len(grid)
     return out
 
 
-def _sun_down(
-    grid: Sequence[dt.datetime], alts: Sequence[float]
-) -> tuple[dt.datetime, dt.datetime] | None:
+def _sun_down(bands: Sequence[sun.SkyBand]) -> tuple[dt.datetime, dt.datetime] | None:
     """From sunset to sunrise; the window's edges where the Sun never rises."""
-    down = [b for b in sun.sky_bands(grid, alts) if b.kind != sun.Sky.DAY]
+    down = [b for b in bands if b.kind != sun.Sky.DAY]
     return (down[0].starts_at, down[-1].ends_at) if down else None

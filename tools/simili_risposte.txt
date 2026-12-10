@@ -227,3 +227,23 @@ frontend/src/SelezioneSoglie.tsx Confronto -> frontend/src/Meteo.tsx MenuDelMode
 frontend/src/SelezioneSoglie.tsx Confronto -> frontend/src/SelezioneScelta.tsx Resoconto: diversa perche' quella e' il resoconto della scelta
 frontend/src/SelezioneSoglie.tsx Confronto -> frontend/src/SelezioneGrafico.tsx Grafico: diversa perche' quella e' il grafico
 frontend/src/SelezioneSoglie.tsx Confronto -> frontend/src/componenti/PillolaScelta.tsx voce: diversa perche' quella e' una voce di pillola
+backend/astrolog/ephemeris/moon.py _night_skies -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' quella taglia una notte gia' tracciata della Luna, questa somma il calendario in una chiamata sola (#87)
+backend/astrolog/ephemeris/moon.py _night_skies -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella la chiama, per sito
+backend/astrolog/ephemeris/moon.py _night_skies -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone la risposta di Stanotte; il buio viene da sky_spans in entrambe
+backend/astrolog/ephemeris/moon.py _night_skies -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa dai secondi scritti
+backend/astrolog/ephemeris/moon.py _night_skies -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' quella dice quando la Luna e' alta nel buio
+backend/astrolog/ephemeris/moon.py _sun_down -> backend/astrolog/weather/events.py _span: diversa perche' col Sole di mezzanotte quella da' la finestra intera, questa None
+backend/astrolog/ephemeris/moon.py _sun_down -> backend/astrolog/weather/events.py _sun: diversa perche' quella da' anche il buio e i suoi tratti
+backend/astrolog/ephemeris/moon.py _sun_down -> backend/astrolog/spine/theme.py _edges: diversa perche' quella legge la notte scritta nel database
+backend/astrolog/ephemeris/moon.py _sun_down -> backend/astrolog/spine/theme.py _next_sunset: diversa perche' quella cerca il prossimo tramonto scritto
+backend/astrolog/ephemeris/moon.py _sun_down -> backend/astrolog/ephemeris/sun.py sun_events: diversa perche' quella da' ogni soglia, questa solo il tratto col Sole sotto l'orizzonte
+backend/astrolog/weather/nights.py sky -> backend/astrolog/weather/nights.py _share: diversa perche' quella e' la quota di un'ora sola
+backend/astrolog/weather/nights.py sky -> backend/astrolog/weather/events.py _sun: diversa perche' quella da' tramonto, alba e buio della notte disegnata
+backend/astrolog/weather/nights.py sky -> backend/astrolog/weather/nights.py hours: diversa perche' quella costruisce le ore e legge le quote da questa
+backend/astrolog/weather/nights.py sky -> backend/astrolog/ephemeris/moon.py _sun_down: diversa perche' quella e' il tratto col Sole tramontato del calendario
+backend/astrolog/weather/nights.py sky -> backend/astrolog/spine/catalog_sky.py _write_points: diversa perche' quella scrive i punti degli oggetti del catalogo
+backend/astrolog/weather/nights.py _share -> backend/astrolog/weather/verdict.py _share: diversa perche' quella sceglie quale quota leggere per la finestra, questa la calcola
+backend/astrolog/weather/nights.py _share -> backend/astrolog/weather/nights.py sky: diversa perche' quella la chiama per ogni ora
+backend/astrolog/weather/nights.py _share -> backend/astrolog/ephemeris/sun.py sky_spans: diversa perche' la usa e somma i tratti dentro l'ora
+backend/astrolog/weather/nights.py _share -> backend/astrolog/spine/catalog_sky.py _kind: diversa perche' quella sceglie il cielo richiesto da una fascia di Luna
+backend/astrolog/weather/nights.py _share -> backend/astrolog/weather/nights.py hours: diversa perche' quella costruisce le ore

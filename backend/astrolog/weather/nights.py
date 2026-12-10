@@ -8,8 +8,8 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from ..clock import night_window
-from ..ephemeris import ASTRO_DEG, NAUTICAL_DEG, RISESET_DEG, sun
+from ..clock import night_window, seconds_between
+from ..ephemeris import sun
 from .verdict import Hour
 
 # A night's date and its hours as `(index in the series, instant)`.
@@ -80,8 +80,8 @@ def empty(night: Sequence[Hour]) -> bool:
 
 # An hourly value stands for the hour around its instant; its shares are read on this grid. [T]
 _STEP_MIN = 5
-# Grid points across an hour, as offsets from its instant: the middle of each step.
-_OFFSETS = [timedelta(minutes=-30 + _STEP_MIN * (k + 0.5)) for k in range(60 // _STEP_MIN)]  # [T]
+# Grid points across an hour, as offsets from its instant: both edges included.
+_EDGES = [timedelta(minutes=-30 + _STEP_MIN * k) for k in range(60 // _STEP_MIN + 1)]  # [T]
 
 
 def sky(
@@ -101,14 +101,23 @@ def sky(
             )
             for t, b in zip(instants, bands, strict=True)
         }
-    grid = [t + d for t in instants for d in _OFFSETS]
+    grid = [t + d for t in instants for d in _EDGES]
     alts = sun.altitudes(grid, latitude, longitude)
-    n = len(_OFFSETS)
+    n = len(_EDGES)
     out = {}
     for i, t in enumerate(instants):
-        mine = alts[i * n : (i + 1) * n]
-        dark = sum(a <= ASTRO_DEG for a in mine) / n
-        down = sum(a <= RISESET_DEG for a in mine) / n
-        nautical = sum(a <= NAUTICAL_DEG for a in mine) / n
-        out[t] = HourSky(bands[i], dark, down, nautical)
+        # shares read off the band edges inside the hour, as Tonight reads the night (#141)
+        hour = sun.sky_bands(grid[i * n : (i + 1) * n], alts[i * n : (i + 1) * n])
+        out[t] = HourSky(
+            bands[i],
+            _share(hour, sun.Sky.DARK),
+            _share(hour, sun.Sky.CIVIL),
+            _share(hour, sun.Sky.ASTRONOMICAL),
+        )
     return out
+
+
+def _share(hour: Sequence[sun.SkyBand], darkest_from: sun.Sky) -> float:
+    """Share of the hour with a sky at least as dark as `darkest_from`."""
+    inside = sum(seconds_between(a, b) for a, b in sun.sky_spans(hour, darkest_from))
+    return inside / 3600

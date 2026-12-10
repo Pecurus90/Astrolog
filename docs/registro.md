@@ -1303,7 +1303,7 @@ Fonti: C norma: 241; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T
 | simbolo | valore | fonte |
 |---|---|---|
 | _STEP_MIN | `5` | T |
-| _OFFSETS | `[timedelta(minutes=-30 + _STEP_MIN * (k + 0.5)) for k in range(60 /...` | T |
+| _EDGES | `[timedelta(minutes=-30 + _STEP_MIN * k) for k in range(60 // _STEP_...` | T |
 
 ### weather/openmeteo.py
 

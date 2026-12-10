@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5342 (funzioni 2914, componenti 409, costanti 2019).
+Voci: 5343 (funzioni 2915, componenti 409, costanti 2019).
 
 ## backend/astrolog/__main__.py
 
@@ -4614,8 +4614,9 @@ Voci: 5342 (funzioni 2914, componenti 409, costanti 2019).
 
 ## backend/astrolog/weather/nights.py
 
-- `_OFFSETS` costante: Grid points across an hour, as offsets from its instant: the middle of each step.
+- `_EDGES` costante: Grid points across an hour, as offsets from its instant: both edges included.
 - `_STEP_MIN` costante: An hourly value stands for the hour around its instant; its shares are read on this grid.
+- `_share` funzione: Share of the hour with a sky at least as dark as `darkest_from`.
 - `covered` funzione: From `first` on. `whole` stops at the first incomplete night; otherwise a night enters with whatever hours the series has.
 - `empty` funzione: No hour carries a value: such a night is not written.
 - `hours` funzione: `sky` adds each hour's band and shares, looked up by instant.
