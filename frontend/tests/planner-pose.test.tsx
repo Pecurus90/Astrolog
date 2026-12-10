@@ -437,8 +437,9 @@ describe("Salva", () => {
       },
     })
     expect(toast().textContent).toContain("\u{2713} Salvato in Progetti")
-    expect(screen.getByRole("button", { name: "Salvato: apri Progetti" }).textContent).toContain(
-      "\u{2713} Salvato",
+    // the button's icon is the check: the words do not repeat it (#137)
+    expect(screen.getByRole("button", { name: "Salvato: apri Progetti" }).textContent).toBe(
+      "Salvato",
     )
     expect(scritture().find((x) => x.metodo === "POST")?.corpo).toEqual(NUOVO.nuovo)
     fireEvent.click(screen.getByRole("button", { name: "Annulla" }))

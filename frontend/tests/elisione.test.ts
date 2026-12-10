@@ -29,6 +29,23 @@ describe("l'articolo davanti a una percentuale", () => {
   })
 })
 
+describe("la a davanti a un mese con vocale prende la d (#137)", () => {
+  it.each([
+    ["agosto", "La Dashboard te lo ricorda ad agosto"],
+    ["aprile", "La Dashboard te lo ricorda ad aprile"],
+    ["ottobre", "La Dashboard te lo ricorda ad ottobre"],
+    ["marzo", "La Dashboard te lo ricorda a marzo"],
+  ])("con %s", (mese, atteso) => {
+    expect(t("planner.season.note.waiting", { mese })).toBe(atteso)
+  })
+
+  it("anche in testa alla frase; da e di restano come sono", () => {
+    expect(t("planner.year.one", { mese: "agosto" })).toBe("Ad agosto")
+    expect(t("planner.season.waiting", { mese: "agosto" })).toBe("in attesa · da agosto")
+    expect(t("planner.season.night", { mese: "aprile" })).toBe("Una notte di aprile")
+  })
+})
+
 describe("l'articolo davanti a una data", () => {
   it.each([
     ["8 dicembre 2026", "Progetto finito l'8 dicembre 2026"],

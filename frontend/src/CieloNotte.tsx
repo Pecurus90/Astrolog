@@ -268,7 +268,9 @@ export function CieloNotte({
           <div className="al-plan__riga-86">
             <span className="al-plan__riga-87">
               <i aria-hidden="true" className="al-plan__testo-122" />
-              {t("planner.night.legend.useful", { alt: gradi(alt), sito })}
+              {conOrizzonte
+                ? t("planner.night.legend.useful", { alt: gradi(alt), sito })
+                : t("planner.night.legend.useful.noHorizon", { alt: gradi(alt) })}
             </span>
             <span className="al-plan__riga-87">
               <i aria-hidden="true" className="al-plan__testo-123" />

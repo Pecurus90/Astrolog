@@ -56,13 +56,20 @@ export function t(chiave: Chiave, valori?: Record<string, string | number>): str
   const testo = singolare(chiave, valori) ?? DIZIONARI[lingua]?.[chiave] ?? it[chiave]
   if (!valori) return testo
   return elisione(
-    testo.replace(/\{(\w+)\}/g, (intero, nome: string) => {
+    testo.replace(/(\b[Aa] )?\{(\w+)\}/g, (intero, a: string | undefined, nome: string) => {
       const valore = valori[nome]
       // Un segnaposto senza valore resta com'e': meglio un `{n}` visibile, che si nota e si
       // ripara, di un vuoto che sembra un testo scritto male.
-      return valore === undefined ? intero : String(valore)
+      if (valore === undefined) return intero
+      return `${a ? eufonica(a, nome, String(valore)) : ""}${valore}`
     }),
   )
+}
+
+/** "a agosto" -> "ad agosto": la chiave non sa il mese che riceve. Solo i mesi: un nome di
+ *  strumento o di sito si scrive com'e'. */
+function eufonica(a: string, nome: string, valore: string): string {
+  return lingua === "it" && nome === "mese" && /^[aeiou]/.test(valore) ? `${a.trim()}d ` : a
 }
 
 // Articolo davanti a un numero che si legge con vocale (otto, undici, uno, ottanta): 110 e 1.000 no.

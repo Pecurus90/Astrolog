@@ -1168,6 +1168,14 @@ Tavola `Planner.dc.html` (desktop 17-120 e 252-256, telefono 267-346), `CieloCri
   la scheda e' l'unico posto che dice come sale l'oggetto; a Design nello stesso brief.
 - **«Soglie cambiate: le ore si stanno riscrivendo.»** compare per ogni riscrittura (anche dopo un
   oggetto aggiunto o un sito cambiato). Parola da rivedere con Design nel brief.
+- **Testi senza la carta (#137, 10/12).** Tavola: «Liste pronte, coi numeri sulla carta», «Lista
+  sulla carta», «Valgono per la lista e per i numeri sulla carta…». App: «Liste pronte», «Lista»,
+  «Valgono per la lista; la ricerca per nome li ignora.» (Marco 10/12); tornano col passo 45.
+  Segnaposto: tavola «Trova: M 31, Velo, Giove…», app «Trova: M 31, NGC 7000…» come l'Archivio
+  (Velo non e' nel catalogo, Giove e' del Sistema solare). Legenda di Stanotte senza orizzonte
+  del sito: «sopra i 30° col buio», senza «con l'orizzonte di {sito}».
+- **Salvato (#137, 10/12).** Tavola: «✓ ✓ Salvato», l'icona e il segno del testo. App: l'icona e
+  «Salvato» (anche «Aggiornato»). Difetto della tavola, corretto.
 
 ## Planner -- Cielo profondo, il modo Inquadratura senza carta (passo 44.3 C6c1, tavola v84, 8/12)
 

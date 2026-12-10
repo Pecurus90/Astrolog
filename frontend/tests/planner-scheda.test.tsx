@@ -199,6 +199,8 @@ describe("la notte e l'anno sotto la carta", () => {
     })
     const n = await notte()
     expect(within(n).queryByText("orizzonte del sito")).toBeNull()
+    // no horizon of the site: the legend does not name one (#137)
+    expect(within(n).getByText("sopra i 30° col buio")).toBeDefined()
     expect(within(n).queryByText(/^meridiano/)).toBeNull()
     expect(
       within(n)
@@ -221,7 +223,7 @@ describe("la notte e l'anno sotto la carta", () => {
         /^ore sopra i 30° col buio, il 15 di ogni mese · ✓ mese buono: almeno 3 h e il 67%/,
       ),
     ).toBeDefined()
-    expect(within(a).getByText("A ottobre")).toBeDefined()
+    expect(within(a).getByText("Ad ottobre")).toBeDefined()
     const barre = within(a).getByRole("img", {
       name: /^Ore per mese: gen 1 h, feb 1 h,.* ott 6 h,/,
     })
