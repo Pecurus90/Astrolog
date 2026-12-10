@@ -207,7 +207,7 @@ una sola per tutta l'app (`levels.MoonRule`, letta da `config.moon_rule`; tavola
 › Luna, 14/11/2026): `moon_good_pct` 25, `moon_limit_pct` 65 (mai sotto la buona: 422
 `moon_limit_below_good`), `moon_above_deg` fra -5 (rete TESS), 0 (quando sorge, -0,833°), 5 e 10.
 La leggono il calendario (`moon_nights.moon_level`), il Meteo (scala, ore, posa per banda), le Notti
-(Ripresa) e Stanotte. Uscite la regola delle 4 ore e `good`. Ogni giorno
+(Ripresa), Stanotte e la partenza di Luna illuminata nella Selezione (`selection/rules.starts_of`, Issue #141). Uscite la regola delle 4 ore e `good`. Ogni giorno
 porta anche le notti riprese quel giorno, da ogni sito (`shots`: sito, oggetti, frame, ore), la
 stella della tavola v79 (`test_moon_calendar.py`).
 

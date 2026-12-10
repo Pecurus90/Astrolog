@@ -105,7 +105,7 @@ describe("Impostazioni, la Selezione dei frame", () => {
     const altezza = within(sezione).getByLabelText("Valore per Altezza") as HTMLInputElement
     expect([altezza.value, altezza.placeholder]).toEqual(["", "—"])
     expect(sezione.textContent).toContain(
-      "partenza > 65%, spenta · regola di ING: grigio fino a 0,65",
+      "partenza > 65%, spenta · il limite della Luna delle Impostazioni (regola di ING)",
     )
     expect(sezione.textContent).toContain("(oggetto, tempo di posa, guadagno, offset e binning)")
     const ecc = within(sezione).getByLabelText("Confronto per Eccentricità") as HTMLSelectElement

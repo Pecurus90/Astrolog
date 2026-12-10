@@ -542,7 +542,7 @@ export const itImpostazioni = {
   "settings.selection.src.moon_altitude":
     "dall'orizzonte, quando sorge: come la regola della Luna",
   "settings.selection.src.moon_separation": "nessuna convenzione: scegli tu",
-  "settings.selection.src.moon_illumination": "regola di ING: grigio fino a 0,65",
+  "settings.selection.src.moon_illumination": "il limite della Luna delle Impostazioni (regola di ING)",
   "settings.selection.formula.source":
     "per tutti i filtri del setup \u00b7 si controlla nella Selezione, sui frame",
   "settings.selection.note":

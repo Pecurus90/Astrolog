@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5346 (funzioni 2913, componenti 409, costanti 2024).
+Voci: 5346 (funzioni 2914, componenti 409, costanti 2023).
 
 ## backend/astrolog/__main__.py
 
@@ -2469,7 +2469,6 @@ Voci: 5346 (funzioni 2913, componenti 409, costanti 2024).
 ## backend/astrolog/selection/rules.py
 
 - `AT_LIMIT_QN` costante: Width of the "at limit" band on the good side of a relative bound, in Qn.
-- `MOON_ILLUMINATION_START` costante: Start bound of the Moon illumination rule, percent: discard above this.
 - `MOON_SEPARATION_START` costante: Start bound of the Moon separation rule, degrees: discard closer than this.
 - `RELATIVE_START` costante: Start k of a relative rule: discard beyond median +/- k Qn.
 - `STARTS` costante: The board's rows in its order; starts equal for every setup (ADR 0032, 0039, v63 2.1).
@@ -2486,6 +2485,7 @@ Voci: 5346 (funzioni 2913, componenti 409, costanti 2024).
 - `relative_bound` funzione: median + k Qn upward, median - k Qn downward.
 - `rules_for` funzione: The rules that hold for a group, every layer applied (its draft if asked), by measure.
 - `setup_layered` funzione: The setup and filter's rows over the starts: what Impostazioni shows, Ripristina's.
+- `starts_of` funzione: The starts; the Moon illumination row's bound is `moon_limit_pct`, one rule for the app.
 
 ## backend/astrolog/selection/shots.py
 

@@ -6,6 +6,8 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 
+from ..db import config
+from ..levels import MOON_BRIGHT_PCT
 from .formula import Measure
 
 # Width of the "at limit" band on the good side of a relative bound, in Qn.
@@ -14,8 +16,6 @@ AT_LIMIT_QN = 1.0  # [P ADR 0039: "al limite" within 1 Qn, control charts 2 and 
 RELATIVE_START = 2.5  # [D Leys et al. 2013, J. Exp. Soc. Psychol. 49:764; ADR 0039 with Qn]
 # Start bound of the Moon separation rule, degrees: discard closer than this.
 MOON_SEPARATION_START = 30.0  # [D DECISIONI v63 2.1: Distanza dalla Luna < 30 gradi]
-# Start bound of the Moon illumination rule, percent: discard above this.
-MOON_ILLUMINATION_START = 65.0  # [D DECISIONI v63 2.1: Luna illuminata > 65 %, la regola 25/65]
 
 
 class Kind(StrEnum):
@@ -65,10 +65,16 @@ STARTS: dict[Measure, Rule] = {
         Rule(Measure.SKY_RATE, False, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
         Rule(Measure.MOON_ALTITUDE, False, Kind.VALUE, Comparison.OVER, 0.0),
         Rule(Measure.MOON_SEPARATION, False, Kind.VALUE, Comparison.UNDER, MOON_SEPARATION_START),
-        Rule(Measure.MOON_ILLUMINATION, False, Kind.VALUE, Comparison.OVER,
-             MOON_ILLUMINATION_START),
+        Rule(Measure.MOON_ILLUMINATION, False, Kind.VALUE, Comparison.OVER, MOON_BRIGHT_PCT),
     )
 }  # fmt: skip
+
+
+def starts_of(conn: sqlite3.Connection) -> dict[Measure, Rule]:
+    """The starts; the Moon illumination row's bound is `moon_limit_pct`, one rule for the app."""
+    limit = config.moon_rule(config.read(conn)).limit_pct
+    moon = replace(STARTS[Measure.MOON_ILLUMINATION], amount=limit)
+    return {**STARTS, Measure.MOON_ILLUMINATION: moon}
 
 
 def _beyond(value: float, bound: float, comparison: Comparison) -> bool:
@@ -133,7 +139,7 @@ def layered(
     conn: sqlite3.Connection, rig_key: str, filter_key: str, group_key: str, *, draft: bool
 ) -> dict[Measure, tuple[Rule, Origin]]:
     """Starts, then the setup and filter's rows, then the group's, then its draft if asked."""
-    rules = {m: (r, Origin.START) for m, r in STARTS.items()}
+    rules = {m: (r, Origin.START) for m, r in starts_of(conn).items()}
     for row in conn.execute(_ROWS, (rig_key, filter_key, group_key, int(draft))):
         measure = Measure(row["measure"])
         if measure not in rules:

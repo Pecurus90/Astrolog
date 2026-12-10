@@ -53,3 +53,33 @@ backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/weather/jud
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/pipeline/sky_measure.py _on_sky: diversa perche' legge la soluzione gia' scritta per le misure del cielo
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/api/planner.py _setup_frame: diversa perche' e' il campo previsto di un setup, non quello misurato di un frame
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/pipeline/sky.py _solve_centre: diversa perche' trova il centro per il suggerimento al solver, non il rettangolo della soluzione
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/projects.py _object_or_raise: diversa perche' cerca un oggetto di un progetto o rifiuta
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/paths.py _refuse: diversa perche' rifiuta un percorso
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/settings.py _what_follows: diversa perche' write_settings la chiama nella transazione; la riscrittura della Selezione resta fuori, ha la sua
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/spine/backup.py _restore_config: diversa perche' rimette le impostazioni da un file, e poi riscrive la Selezione da se'
+backend/astrolog/api/settings.py write_settings -> backend/astrolog/api/selection.py selection_draft: diversa perche' scrive la bozza delle regole di un gruppo
+backend/astrolog/selection/rules.py starts_of -> backend/astrolog/api/settings.py _moon_rule_changed: diversa perche' controlla la regola della Luna e riscrive cio' che ha giudicato
+backend/astrolog/selection/rules.py starts_of -> backend/astrolog/weather/score.py narrowband_only: diversa perche' dice se un'ora e' solo per banda stretta
+backend/astrolog/selection/rules.py starts_of -> backend/astrolog/weather/judge.py table: diversa perche' e' la tabella delle misure del Meteo
+backend/astrolog/selection/rules.py starts_of -> backend/astrolog/spine/nights.py shooting_of: diversa perche' scrive il tipo di ripresa di una notte
+backend/astrolog/selection/rules.py starts_of -> frontend/src/NottiDati.ts luna: diversa perche' formatta la Luna di una notte
+backend/astrolog/selection/rules.py layered -> backend/astrolog/selection/starts.py starts: diversa perche' starts la chiama e fa le righe di Impostazioni
+backend/astrolog/selection/rules.py layered -> backend/astrolog/selection/rules.py rules_for: diversa perche' rules_for la chiama e toglie l'origine
+backend/astrolog/selection/rules.py layered -> backend/astrolog/selection/read.py _rule: diversa perche' fa la riga di una regola per la pagina
+backend/astrolog/selection/rules.py layered -> backend/astrolog/selection/read.py rules: diversa perche' rules la chiama e aggiunge le soglie scritte
+backend/astrolog/selection/rules.py layered -> backend/astrolog/selection/rules.py expression_layer: diversa perche' e' la formula, non le righe
+backend/astrolog/selection/starts.py starts -> backend/astrolog/selection/read.py _rule: diversa perche' e' la riga di un gruppo, non la partenza del setup
+backend/astrolog/selection/starts.py starts -> backend/astrolog/selection/rules.py layered: diversa perche' la chiama
+backend/astrolog/selection/starts.py starts -> backend/astrolog/selection/starts.py save_rule: diversa perche' save_rule scrive una riga, starts le legge
+backend/astrolog/selection/starts.py starts -> backend/astrolog/selection/read.py rules: diversa perche' sono le regole di un gruppo con le soglie scritte
+backend/astrolog/selection/starts.py starts -> backend/astrolog/api/selection_starts.py selection_start_rule: diversa perche' e' la rotta che chiama save_rule
+backend/astrolog/selection/starts.py save_rule -> backend/astrolog/selection/read.py _rule: diversa perche' fa la riga per la pagina, non la scrive
+backend/astrolog/selection/starts.py save_rule -> backend/astrolog/api/selection_starts.py selection_start_rule: diversa perche' e' la rotta che la chiama
+backend/astrolog/selection/starts.py save_rule -> backend/astrolog/selection/rules.py allowed: diversa perche' dice se una riga e' ammessa, la rotta la chiama prima
+backend/astrolog/selection/starts.py save_rule -> backend/astrolog/selection/starts.py starts: diversa perche' starts legge le righe, save_rule ne scrive una
+backend/astrolog/selection/starts.py save_rule -> backend/astrolog/selection/rewrite.py _takes_all: diversa perche' dice se una FWHM a valore scarterebbe tutto
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniPlanner.tsx CartaSoglie: diversa perche' e' la carta delle soglie del Planner, invalida altre chiavi
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniMeteo.tsx Meteo: diversa perche' e' la carta del Meteo
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniRiconoscitore.tsx Cataloghi: diversa perche' e' la carta dei cataloghi
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' e' una riga di una soglia
+frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniGenerale.tsx Nome: diversa perche' e' il nome dell'utente

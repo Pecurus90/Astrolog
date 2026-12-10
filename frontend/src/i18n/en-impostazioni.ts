@@ -528,7 +528,7 @@ export const enImpostazioni = {
   "settings.selection.src.moon_altitude":
     "from the horizon, when it rises: like the Moon rule",
   "settings.selection.src.moon_separation": "no convention: you choose",
-  "settings.selection.src.moon_illumination": "ING rule: grey up to 0.65",
+  "settings.selection.src.moon_illumination": "the Moon limit in Settings (ING rule)",
   "settings.selection.formula.source":
     "for all the setup's filters \u00b7 checked in Selection, on the frames",
   "settings.selection.note":

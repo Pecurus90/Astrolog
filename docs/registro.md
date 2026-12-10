@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 522; senza fonte: 0.
-Fonti: C norma: 240; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T tecnico: 152.
+Valori: 521; senza fonte: 0.
+Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T tecnico: 152.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -965,7 +965,6 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 46; M misura: 24; P decisione: 57; T
 |---|---|---|
 | RELATIVE_START | `2.5` | D Leys et al. 2013, J. Exp. Soc. Psychol. 49:764; ADR 0039 with Qn |
 | MOON_SEPARATION_START | `30.0` | D DECISIONI v63 2.1: Distanza dalla Luna < 30 gradi |
-| MOON_ILLUMINATION_START | `65.0` | D DECISIONI v63 2.1: Luna illuminata > 65 %, la regola 25/65 |
 
 ### selection/shots.py
 

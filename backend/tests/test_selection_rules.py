@@ -5,8 +5,11 @@ relativa, «al limite» entro 1 Qn dal lato buono, le righe ammesse; il riferime
 from types import SimpleNamespace
 
 import pytest
+from fastapi.testclient import TestClient
 
-from astrolog.selection import gestures, reference, rewrite
+from astrolog.api.app import create_app
+from astrolog.db import config
+from astrolog.selection import gestures, reference, rewrite, starts
 from astrolog.selection.formula import Measure
 from astrolog.selection.gestures import Choice, Draft
 from astrolog.selection.rules import (
@@ -18,6 +21,7 @@ from astrolog.selection.rules import (
     allowed,
     judge,
     relative_bound,
+    rules_for,
 )
 from astrolog.selection.shots import GroupKey, Shot
 from conftest import one
@@ -151,6 +155,25 @@ def test_the_key_keeps_its_letters_and_reads_back_only_as_three_texts():
 def test_the_hand_choice_is_written_with_its_time(conn, group):
     assert gestures.set_choice(conn, group["ids"][0], Choice.DISCARD, "2026-12-02T10:00:00Z")
     assert one(conn, "SELECT created_at FROM declarations") == "2026-12-02T10:00:00Z"
+
+
+def test_the_moon_illumination_rule_starts_from_the_moon_limit(conn, group):
+    """Issue #141: la regola parte da `moon_limit_pct`, non da 65 fisso; un parametro per l'app."""
+    config.write(conn, "moon_limit_pct", 80)
+    found = rules_for(conn, *group["keys"], draft=False)[Measure.MOON_ILLUMINATION]
+    assert found.amount == 80
+    shown = starts.starts(conn, *group["keys"][:2]).rules
+    moon = next(r for r in shown if r["measure"] == Measure.MOON_ILLUMINATION.value)
+    assert (moon["start"]["amount"], moon["changed"]) == (80, False)
+
+
+def test_a_new_moon_limit_rewrites_the_shown_bound_at_once(db_path, conn, group):
+    """La soglia scritta segue subito il limite: la riga non dice 65 mentre la partenza dice 80."""
+    with TestClient(create_app(db_path), base_url="http://localhost") as c:
+        r = c.patch("/api/v1/settings", json={"values": {"moon_limit_pct": 80}})
+    assert r.status_code == 200, r.text
+    bound = "SELECT bound FROM selection_bounds WHERE measure = 'moon_illumination' AND draft = 0"
+    assert one(conn, bound) == 80
 
 
 def _rows(conn, draft):

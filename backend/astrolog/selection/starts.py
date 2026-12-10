@@ -10,7 +10,7 @@ from ..pipeline.frame_rules import LOW_EXTENDED_DEG, LOW_STAR_DEG
 from ..spine.rigs import titles
 from . import rewrite
 from .formula import parse
-from .rules import STARTS, Origin, Rule, setup_layered
+from .rules import Origin, Rule, setup_layered, starts_of
 
 
 def object_low() -> tuple[float, float]:
@@ -69,9 +69,9 @@ class Starts:
 
 def starts(conn: sqlite3.Connection, rig_key: str, filter_key: str) -> Starts:
     """The rows for the setup and filter in the board's order, the setup's formula."""
-    rules = []
+    rules, first = [], starts_of(conn)
     for m, (rule, origin) in setup_layered(conn, rig_key, filter_key).items():
-        start = STARTS[m]
+        start = first[m]
         rules.append({
             "measure": m.value, "enabled": rule.enabled, "kind": rule.kind.value,
             "comparison": rule.comparison.value, "amount": rule.amount,
@@ -110,7 +110,7 @@ def save_rule(conn: sqlite3.Connection, rig_key: str, filter_key: str, rule: Rul
     """The row replaces the setup and filter's; one equal to the code's start leaves no row."""
     with transaction(conn):
         conn.execute(_RULE_GOES, (rig_key, filter_key, rule.measure.value))
-        if rule != STARTS[rule.measure]:
+        if rule != starts_of(conn)[rule.measure]:
             conn.execute(
                 _RULE_IN,
                 (rig_key, filter_key, rule.measure.value, int(rule.enabled), rule.kind.value,

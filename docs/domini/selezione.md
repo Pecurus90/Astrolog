@@ -61,7 +61,7 @@ frame a cascata. I frame eliminati ne escono.
   | Eccentricita' | spenta; relativa al **setup** (tutte le notti), solo verso l'alto, 2,5 Qn (v63 2.2, ADR 0039; `setup_rules.eccentricity_outliers`) |
   | Altezza | spenta; esteso sotto 30°, stella sotto 45° (ADR 0039, `pipeline_low_objects`); la tavola dice solo 30° |
   | Peso del segnale, Fondo al secondo | spente, < / > 2,5 dalla mediana (v63 2.1) |
-  | Scie, Altezza della Luna, Distanza dalla Luna, Luna illuminata | spente, > 0, > 0°, < 30°, > 65 % (v63 2.1) |
+  | Scie, Altezza della Luna, Distanza dalla Luna, Luna illuminata | spente, > 0, > 0°, < 30°, > il limite della Luna delle Impostazioni (`moon_limit_pct`, di fabbrica 65 %, ING TN 127; Issue #141) |
 
 - **Dalla mediana**: mediana ± k Qn del gruppo (ADR 0039, `robust.py`), k della riga (partenza 2,5).
   Tace sotto 10 frame («tace: 8 frame nel gruppo, ne servono 10») e quando Qn vale zero, cioe'
