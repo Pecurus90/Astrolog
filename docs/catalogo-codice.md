@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5355 (funzioni 2925, componenti 409, costanti 2021).
+Voci: 5354 (funzioni 2925, componenti 409, costanti 2020).
 
 ## backend/astrolog/__main__.py
 
@@ -5011,7 +5011,6 @@ Voci: 5355 (funzioni 2925, componenti 409, costanti 2021).
 ## frontend/src/DashboardMeteo.tsx
 
 - `Curva` componente: A next night's line: its Transparency, dark without the Moon and the Moon's rise or set, then, where the forecast has hours, the small chart with the sky and the Moon by hour, the dark's edges and midnight.
-- `LIVELLO` costante: the sky's step per hour, as the big chart's bands
 - `MeteoDellaNotte` componente: Tonight's weather card of the Dashboard: the six measure cards, or why the forecast is missing.
 - `ProssimeNotti` componente: Next three nights card of the Dashboard: forecast curves, or only their dark hours without one.
 - `SEI` costante: The six cards of the night, always in their place (board v79, `defs`).

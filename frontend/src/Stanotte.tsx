@@ -108,7 +108,7 @@ function verdettoDelMeteo(notte: Notte): string {
     : t("frame.tonight.exposure", { verdetto, ore: unDecimale(ore) })
 }
 
-type Tratto = { starts_at: string; ends_at: string }
+type Tratto = components["schemas"]["DarkStretchOut"]
 // a night stretch as "from-to" in the site's time
 const tratto = (s: Tratto) =>
   t("frame.tonight.stretch", { da: oraDelSito(s.starts_at), a: oraDelSito(s.ends_at) })

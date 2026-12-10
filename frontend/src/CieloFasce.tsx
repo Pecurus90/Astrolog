@@ -1,3 +1,4 @@
+import type { components } from "./api/schema"
 import { oraDelSito } from "./i18n"
 
 /**
@@ -6,11 +7,7 @@ import { oraDelSito } from "./i18n"
  * left scale. Only placed: the bands arrive written by the backend.
  */
 
-export type Fascia = {
-  starts_at: string
-  ends_at: string
-  kind: "day" | "civil" | "nautical" | "astronomical" | "dark"
-}
+export type Fascia = components["schemas"]["SkyBandOut"]
 export type Confine = { x: number; l: string; forte: boolean }
 
 /** The band's step of darkness, as the sheet's `--banda-N`. */

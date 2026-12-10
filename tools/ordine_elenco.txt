@@ -13,7 +13,6 @@ jscpd	tools/test_guard.py | tools/test_guard.py	python
 knip	frontend/package.json	devDependencies stylelint-config-standard
 knip	frontend/src/Avviso.tsx	exports Avanza
 knip	frontend/src/CampoDiRicerca.tsx	files src/CampoDiRicerca.tsx
-knip	frontend/src/CieloFasce.tsx	exports LIVELLO
 knip	frontend/src/ConfermareGuscio.tsx	exports Pillola
 knip	frontend/src/Elenco.tsx	exports Altre
 knip	frontend/src/EliminaDelModulo.tsx	exports inFila

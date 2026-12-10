@@ -18,6 +18,7 @@ import {
   oreDellaNotte,
   ripresaDellaNotte,
 } from "./DashboardDati"
+import { LIVELLO } from "./CieloFasce"
 import { useCalendario } from "./DashboardLuna"
 import { quotaSulloZenit } from "./disegnoDellaLuna"
 import {
@@ -454,9 +455,6 @@ function Curva({ notte: n }: { notte: NotteMeteo }) {
     </div>
   )
 }
-
-// the sky's step per hour, as the big chart's bands
-const LIVELLO = { day: 0, civil: 1, nautical: 2, astronomical: 3, dark: 4 } as const
 
 // Next three nights card of the Dashboard: forecast curves, or only their dark hours without one.
 export function ProssimeNotti({
