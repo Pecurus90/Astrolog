@@ -252,6 +252,11 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/ephemeris/moon.py calendar_nights -> backend/astrolog/ephemeris/moon.py dark_seconds: diversa perche' quella da' solo i secondi, questa anche fase e tratto col Sole tramontato
+backend/astrolog/ephemeris/moon.py calendar_nights -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone Stanotte per una notte sola; la fase viene da mezzanotte in entrambe
+backend/astrolog/ephemeris/moon.py calendar_nights -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella raggruppa le notti dell'archivio per sito
+backend/astrolog/ephemeris/moon.py calendar_nights -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' quella legge il calendario scritto
+backend/astrolog/ephemeris/moon.py calendar_nights -> backend/astrolog/spine/night_moons.py _phases: diversa perche' quella scrive la fase per id di notte; entrambe usano midnight_phases
 backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' quella taglia il buio dove la Luna passa la soglia, questa applica la regola ING ai secondi
 backend/astrolog/spine/nights.py _shooting -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella scrive i secondi di buio, questa ne legge il tipo
 backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella la usa per ogni notte dell'archivio

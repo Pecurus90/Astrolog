@@ -411,18 +411,15 @@ def calendar_nights(
     longitude: float,
     floor_deg: float,
 ) -> list[CalendarNight]:
-    """For each night (date, window start, hours): the Moon at mid-window, and how long the sky is
+    """For each night (date, window start, hours): the Moon at midnight, and how long the sky is
     astronomically dark with the Moon below `floor_deg`. One call per body for all."""
     if not nights:
         return []
     skies = _night_skies(nights, latitude, longitude, floor_deg)
-    # Middle found in UTC, asked in site zone: the phase name takes the site's noon-to-noon night.
-    middles = phases(
-        [
-            (start.astimezone(dt.UTC) + dt.timedelta(hours=h / 2)).astimezone(start.tzinfo)
-            for _, start, h in nights
-        ]
-    )
+    # at the night's midnight in the site's zone, as Tonight and Nights (effemeridi.md, #141)
+    keys = [(date, str(start.tzinfo)) for date, start, _ in nights]
+    found = midnight_phases(keys)
+    middles = [found[k] for k in keys]
     return [
         CalendarNight(date, p.phase_key, p.illumination_pct, dark_s, moonless_s, down)
         for (date, _, _), p, (dark_s, moonless_s, down) in zip(nights, middles, skies, strict=True)

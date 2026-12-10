@@ -83,9 +83,9 @@ cambia circa il sei per cento al giorno: chiesta a mezzogiorno, chi guarda la ba
 sera leggerebbe il numero di dodici ore prima -- misurato, 48% contro 54% sulla stessa notte. E
 vicino al bordo di una banda sarebbe anche il **nome** a scattare un giorno prima.
 
-L'istante lo compone `clock.midnight_of`, ed e' **una casa sola**: lo chiedono la barra di stanotte
-e la pagina delle Notti, che raccontano la stessa notte e non possono chiederla a due momenti
-diversi. Non e' il mezzo esatto della finestra, che nella notte del cambio d'ora cadrebbe alle
+L'istante lo compone `clock.midnight_of`, ed e' **una casa sola**: lo chiedono la barra di stanotte,
+la pagina delle Notti, il calendario della Luna e il Meteo (`moon.midnight_phases`), che raccontano
+la stessa notte e non possono chiederla a due momenti diversi. Non e' il mezzo esatto della finestra, che nella notte del cambio d'ora cadrebbe alle
 23:30 o alle 00:30: e' la mezzanotte, che si spiega in una parola e non dipende da quanto dura la
 notte.
 

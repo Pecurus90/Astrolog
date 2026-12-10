@@ -917,7 +917,7 @@ Voci: 5352 (funzioni 2923, componenti 409, costanti 2020).
 - `altitudes` funzione: The Moon's altitude from the site at each instant, degrees.
 - `avoidance_deg` funzione: Target Scheduler's Lorentzian (planner.md, "Luna per oggetto"): the full distance at full Moon, half of it `half_days` away from full.
 - `azimuth_deg` funzione: The Moon's azimuth from the site at an instant, degrees.
-- `calendar_nights` funzione: For each night (date, window start, hours): the Moon at mid-window, and how long the sky is astronomically dark with the Moon below `floor_deg`. One call per body for all.
+- `calendar_nights` funzione: For each night (date, window start, hours): the Moon at midnight, and how long the sky is astronomically dark with the Moon below `floor_deg`. One call per body for all.
 - `compass` funzione: The sixteen points, each 22.5 degrees wide and centred on its direction.
 - `dark_seconds` funzione: For each night: seconds of astronomical dark, and of those with the Moon below the floor.
 - `dark_spans` funzione: The dark split where the Moon crosses `floor_deg`, the crossing interpolated as the Sun's band edges are: the one home of the moonless dark (#141).
