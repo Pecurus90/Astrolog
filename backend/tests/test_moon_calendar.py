@@ -268,6 +268,18 @@ def test_a_rule_change_rewrites_the_forecast_of_the_home_site(db_path, scritto, 
     assert rifatti == ["Casa"]
 
 
+def test_the_planner_altitude_rewrites_the_forecast_of_the_home_site(db_path, scritto, monkeypatch):
+    """Issue #141: il pianeta culmina da `planner_alt_deg`; cambiarla riscrive subito il Meteo."""
+    import astrolog.api.settings as impostazioni
+
+    rifatti = []
+    monkeypatch.setattr(impostazioni.view, "rebuild", lambda conn, site: rifatti.append(site.name))
+    with TestClient(create_app(db_path), base_url="http://localhost") as c:
+        r = c.patch("/api/v1/settings", json={"values": {"planner_alt_deg": 40}})
+    assert r.status_code == 200, r.text
+    assert rifatti == ["Casa"]
+
+
 def test_an_imported_rule_rewrites_the_calendar_at_once(db_path, scritto):
     """Come dalla pagina: la regola che arriva da un file giudica subito, non al mese dopo."""
     from astrolog.spine import backup

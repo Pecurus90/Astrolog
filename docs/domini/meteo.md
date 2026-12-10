@@ -219,9 +219,9 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
     finisce, la prima ora di condensa (scarto sotto la soglia di quell'ora, che l'evento dice).
   - **Dalle effemeridi** ([`effemeridi.md`](effemeridi.md)): sorgere e tramonto della Luna, con la
     sua luce al sorgere; sorgere, tramonto e culminazione di Saturno, Giove, Marte e Venere. Un
-    pianeta culmina se il suo punto piu' alto e' dentro la notte e da **30 gradi**, l'altezza
-    minima di [`planner.md`](planner.md) (ADR 0022, massa d'aria 2). La tavola la legge
-    dall'Impostazione `planner.altS`, che non c'e' ancora: finche' non c'e', e' una costante.
+    pianeta culmina se il suo punto piu' alto e' dentro la notte e dall'altezza
+    minima del Planner, l'Impostazione `planner_alt_deg` (di fabbrica **30 gradi**, massa d'aria 2,
+    ADR 0022; [`planner.md`](planner.md)): cambiarla riscrive subito il Meteo (Issue #141).
   - **Notti di tendenza**: nessun evento, come nessuna ora. Il telefono mostra prima «i momenti
     che contano» (buio, verdetto, Luna, Luna sulla banda larga): `key_moment`, scritto qui.
   `test_weather_events.py`, `test_each_night_carries_its_events_from_sunset_to_sunrise_with_the_moon_and_the_planets`.

@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 521; senza fonte: 0.
-Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T tecnico: 152.
+Valori: 520; senza fonte: 0.
+Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 56; T tecnico: 152.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1255,7 +1255,6 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 57; T
 
 | simbolo | valore | fonte |
 |---|---|---|
-| PLANET_TOP_MIN_DEG | `30.0` | P ADR 0022 |
 | _RANK | `{Verdict.GO: 0, Verdict.MARGINAL: 1, Verdict.NOGO: 2}` | T |
 
 ### weather/forecast.py

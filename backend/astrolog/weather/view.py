@@ -105,11 +105,13 @@ def _skies(
 _NO_SKY = {"moon_event": None, "moon_event_at": None, "moon_track": [], "sky_bands": []}
 
 
-def _sky_fields(w: _Night, sky: events.NightSky | None, rule: MoonRule) -> dict[str, Any]:
+def _sky_fields(
+    w: _Night, sky: events.NightSky | None, rule: MoonRule, planet_top_deg: float
+) -> dict[str, Any]:
     """The Moon, the twilight bands and the night's events (step 13.1) as the summary has them."""
     if sky is None or sky.moon_night is None:
         return {**_NO_SKY, "events": []}
-    found = events.night_events(w.hours, sky, rule)
+    found = events.night_events(w.hours, sky, rule, planet_top_deg)
     return {
         **_moon_night(sky.moon_night),
         "sky_bands": [
@@ -198,12 +200,12 @@ def _rows(
     site: Site,
     written: Sequence[_Night],
     usual: list[float] | None,
-    rule: MoonRule,
+    prefs: config.Preferences,
     rigs: Sequence[setups.Rig],
 ) -> list[tuple[Any, ...]]:
     """One `weather_view` row per model night: hours with their words, summary with agreement,
     usual wind, measures, sky, events and setups."""
-    rows = []
+    rows, rule = [], config.moon_rule(prefs)
     summaries = [w.summary for w in written]
     skies = _skies(site, summaries)
     for w in written:
@@ -226,7 +228,7 @@ def _rows(
             "dew_threshold_top_c": _dew_top(w.hours),
             # no elevation: the dew threshold is at sea level, and the card says so
             "elevation_known": site.elevation_m is not None,
-            **_sky_fields(w, sky, rule),
+            **_sky_fields(w, sky, rule, prefs.planner_alt_deg),
         }
         summary["setups"] = setups.judged(setups.seeing_of(summary["measures"]), rigs)
         rows.append(
@@ -252,7 +254,8 @@ def rebuild(conn: sqlite3.Connection, site: Site) -> None:
     models = conn.execute(_MODEL_ROWS, (site.id, KIND, *_MODEL_SOURCES)).fetchall()
     series = {(r["night_date"], r["source"]): json.loads(r["hourly_json"]) for r in models}
     instants = sorted({o["at"] for hours in series.values() for o in hours})
-    rule = config.moon_rule(config.read(conn))
+    prefs = config.read(conn)
+    rule = config.moon_rule(prefs)
     lit = _moon_by_hour(site, instants, rule.floor_deg) if instants else {}
     written = []
     for r in models:
@@ -285,7 +288,7 @@ def rebuild(conn: sqlite3.Connection, site: Site) -> None:
         conn,
         "weather_view",
         COLUMNS,
-        _rows(site, written, position.percentiles(conn, site), rule, setups.rigs(conn)),
+        _rows(site, written, position.percentiles(conn, site), prefs, setups.rigs(conn)),
         where="site_id = ?",
         args=(site.id,),
     )

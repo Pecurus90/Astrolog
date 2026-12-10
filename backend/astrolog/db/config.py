@@ -241,6 +241,8 @@ AHEAD_KEYS = SEASON_KEYS | frozenset({
 })  # fmt: skip
 # The Moon's rule, read together: a change rewrites what it judged (`moon_rule`).
 MOON_KEYS = frozenset({"moon_good_pct", "moon_limit_pct", "moon_above_deg"})
+# What the forecast view is written from besides the Moon rule: a planet culminates from it.
+VIEW_KEYS = frozenset({"planner_alt_deg"})
 
 
 def moon_rule_holds(prefs: Preferences) -> bool:

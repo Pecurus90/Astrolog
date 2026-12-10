@@ -108,6 +108,8 @@ def _what_follows(conn: sqlite3.Connection, keys: KeysView[str]) -> None:
     """In the writing transaction: what the written keys judged or named, rewritten."""
     if config.MOON_KEYS & keys:
         _moon_rule_changed(conn)
+    elif config.VIEW_KEYS & keys:
+        forecast_follows(conn)
     if config.AHEAD_KEYS & keys:
         project_ahead.follow(conn, home_tonight(conn))
     elif "weather_model" in keys:  # the forecast it weighs tonight's exposure with
@@ -117,13 +119,19 @@ def _what_follows(conn: sqlite3.Connection, keys: KeysView[str]) -> None:
         object_candidates.write(conn)  # and the first answer on its card
 
 
+def forecast_follows(conn: sqlite3.Connection) -> None:
+    """The home site's forecast written again: its planets culminate from `planner_alt_deg`."""
+    home = home_site(conn)
+    if home is not None:
+        view.rebuild(conn, home)
+
+
 def moon_rule_follows(conn: sqlite3.Connection) -> None:
     """What the Moon rule judged, rewritten at once: the settings page and a restored backup."""
     home = home_site(conn)
     moon_calendar.refresh(conn, home)
     tonight_sky.rebuild(conn, home)
-    if home is not None:
-        view.rebuild(conn, home)
+    forecast_follows(conn)
 
 
 @router.get("/settings", response_model=SettingsOut)

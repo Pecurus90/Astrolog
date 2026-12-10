@@ -22,7 +22,7 @@ from .deps import get_db
 from .models_site import BackupCounts, BackupStatus
 from .paths import validate_root
 from .scan import sky_follows
-from .settings import moon_rule_follows
+from .settings import forecast_follows, moon_rule_follows
 
 router = APIRouter(prefix="/api/v1", tags=["settings"])
 
@@ -93,10 +93,14 @@ def backup_status(request: Request) -> BackupStatus:
 
 
 def _moon_follows(conn: sqlite3.Connection, data: dict[str, Any]) -> None:
-    """A Moon rule from the file judges at once, as from the settings page."""
-    if config.MOON_KEYS & data.get("config", {}).keys():
+    """A Moon rule or a planner altitude from the file judges at once, as from the settings page."""
+    keys = data.get("config", {}).keys()
+    if config.MOON_KEYS & keys:
         with transaction(conn):
             moon_rule_follows(conn)
+    elif config.VIEW_KEYS & keys:
+        with transaction(conn):
+            forecast_follows(conn)
 
 
 @router.post("/backup/restore", response_model=BackupStatus)

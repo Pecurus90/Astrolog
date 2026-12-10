@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5346 (funzioni 2914, componenti 409, costanti 2023).
+Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 
 ## backend/astrolog/__main__.py
 
@@ -44,7 +44,7 @@ Voci: 5346 (funzioni 2914, componenti 409, costanti 2023).
 - `_USER_WRITES` costante: What the user says, not what the app does on its own: scans, the pipeline, the weather refresh and the probe are left out. A rule, not a list of routes, as `app._is_open`.
 - `_folders_here` funzione: Each path as adding it would store it. One refused but not here comes back anyway: a path of the other machine, kept for the move (ADR 0017).
 - `_home_zone` funzione: Time zone of the home site, on a connection of its own; None without a home site.
-- `_moon_follows` funzione: A Moon rule from the file judges at once, as from the settings page.
+- `_moon_follows` funzione: A Moon rule or a planner altitude from the file judges at once, as from the settings page.
 - `_status` funzione: The answers' file state: offer, last counts, readability, path, size and written day.
 - `backup_status` funzione: The answers' file next to the database: when it was last written and what it carries.
 - `decline_backup` funzione: Starts from scratch: the offer is not made again while the app runs, and the first answer rewrites the file, after which a database with answers is never offered one.
@@ -463,6 +463,7 @@ Voci: 5346 (funzioni 2914, componenti 409, costanti 2023).
 - `_solver` funzione: The plate solver's state: path and source in use, declared path, an environment variable that stops it, databases beside it, whether the admin set it.
 - `_theme_now` funzione: In automatic mode, the theme shown now at the site and until when; else None.
 - `_what_follows` funzione: In the writing transaction: what the written keys judged or named, rewritten.
+- `forecast_follows` funzione: The home site's forecast written again: its planets culminate from `planner_alt_deg`.
 - `moon_rule_follows` funzione: What the Moon rule judged, rewritten at once: the settings page and a restored backup.
 - `read_settings` funzione: The preferences as saved, each secret shown only by its hint (`config.hint`), never whole; whether the first start is over (`wizard_done`); and the codes of what the app still lacks (`missing`): no home site, no solver, or a solver without its star database. Always 200.
 - `read_solver` funzione: Where the app takes the solver from, and through which channel.
@@ -716,6 +717,7 @@ Voci: 5346 (funzioni 2914, componenti 409, costanti 2023).
 - `THEME_MODES` costante: Automatico: dark from sunset to sunrise at the home site (`spine/theme.py`).
 - `TRIED_ELSEWHERE` costante: Written only after a check against the account, by their own route, not by the generic write.
 - `TWILIGHTS` costante: Darkness narrowband may start from: astronomical dark or nautical twilight.
+- `VIEW_KEYS` costante: What the forecast view is written from besides the Moon rule: a planet culminates from it.
 - `WEATHER_MODELS` costante: A weather model outside this list would give an empty page with no reason.
 - `_YOURS` costante: source of a factory value no convention fixes
 - `_fraction` funzione: ING writes the Moon as a lit fraction: 25 -> "0,25", Italian comma.
@@ -4514,7 +4516,6 @@ Voci: 5346 (funzioni 2914, componenti 409, costanti 2023).
 
 ## backend/astrolog/weather/events.py
 
-- `PLANET_TOP_MIN_DEG` costante: A planet culminates for the page from the height it is worth shooting.
 - `_KEY` costante: The phone's short list, "I momenti che contano" (board :497).
 - `_ORDER` costante: Same minute: the sky first, then the verdict, then the rest (board :489).
 - `_RANK` costante: worse is higher
@@ -4533,7 +4534,7 @@ Voci: 5346 (funzioni 2914, componenti 409, costanti 2023).
 - `_sun` funzione: Sunset and sunrise from the Sun's events; the dark, each dark stretch's edges.
 - `_threshold_deg` funzione: The setting's degrees: the horizon counts at refraction, but the page says 0.
 - `_verdicts` funzione: One event per stretch of one Transparency word, with its lowest; unknown hours a stretch.
-- `night_events` funzione: The dark's hours say the verdict, clouds, gusts, seeing and the Moon's weight; every hour says rain and condensation; all cut to sunset-sunrise, ordered by the absolute instant.
+- `night_events` funzione: Dark hours: verdict, clouds, gusts, seeing, Moon; every hour: rain, condensation; planets culminate from `planet_top_deg` (`planner_alt_deg`); sunset to sunrise, by instant.
 
 ## backend/astrolog/weather/fetches.py
 

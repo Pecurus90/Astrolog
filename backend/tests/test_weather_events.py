@@ -53,9 +53,9 @@ def ore(**per_ora: Mapping[int, float | None]) -> list[Hour]:
     return out
 
 
-def eventi(hours=None, moon=None, lit=None, planets=(), rule=MoonRule()):
+def eventi(hours=None, moon=None, lit=None, planets=(), rule=MoonRule(), planet_top_deg=30.0):
     sky = events.NightSky(FASCE, moon, list(planets), lit)
-    return events.night_events(hours or ore(), sky, rule)
+    return events.night_events(hours or ore(), sky, rule, planet_top_deg)
 
 
 def di(kind: Kind, lista):
@@ -80,7 +80,7 @@ def test_a_sunset_with_seconds_is_said_to_the_minute_and_stays_in():
         SkyBand(ora(0) + secondi, ora(4), Sky.NAUTICAL),
         *FASCE[2:],
     ]
-    lista = events.night_events(ore(), events.NightSky(fasce, None, [], None), MoonRule())
+    lista = events.night_events(ore(), events.NightSky(fasce, None, [], None), MoonRule(), 30.0)
     assert lista[0].kind == Kind.SUNSET and lista[0].at == "2026-11-24T17:40+01:00"
 
 
@@ -89,7 +89,7 @@ def test_a_night_without_dark_has_no_dark_events():
         SkyBand(b.starts_at, b.ends_at, Sky.ASTRONOMICAL if b.kind == Sky.DARK else b.kind)
         for b in FASCE
     ]
-    lista = events.night_events(ore(), events.NightSky(senza, None, [], None), MoonRule())
+    lista = events.night_events(ore(), events.NightSky(senza, None, [], None), MoonRule(), 30.0)
     assert not di(Kind.DARK_START, lista) and not di(Kind.DARK_END, lista)
     assert di(Kind.SUNSET, lista) and di(Kind.SUNRISE, lista)
 
@@ -224,6 +224,15 @@ def test_a_planet_rises_culminates_over_thirty_degrees_and_sets():
     assert lista[1].value == 44.0 and lista[1].body == Planet.JUPITER
 
 
+def test_a_planet_culminates_from_the_planner_altitude():
+    """Issue #141: la soglia e' `planner_alt_deg` (meteo.md), non 30 fissi: a 44 gradi il pianeta
+    culmina con 40, non con 50."""
+    salita = [-10.0 + 2.0 * i for i in range(28)]
+    curva = salita + salita[-2::-1]
+    assert di(Kind.PLANET_TOP, eventi(planets=[pianeta(curva)], planet_top_deg=40.0))
+    assert not di(Kind.PLANET_TOP, eventi(planets=[pianeta(curva)], planet_top_deg=50.0))
+
+
 def test_a_planet_that_stays_low_does_not_culminate():
     curva = [5.0 + i * 0.1 for i in range(28)] + [7.7 - i * 0.1 for i in range(28)]
     assert not di(Kind.PLANET_TOP, eventi(planets=[pianeta(curva)]))
@@ -242,10 +251,10 @@ def test_an_unknown_stretch_ends_at_the_next_hour_the_night_has_else_one_hour_la
     """Le ore saltano nella notte del cambio d'ora: si dice l'ora dopo della notte, non +1."""
     senza_le_23 = [h for h in ore(cloud_total_pct={n: 0.0 for n in range(15)} | {5: None})]
     del senza_le_23[6]
-    (ignoto,) = di(Kind.SKY_UNKNOWN, events.night_events(senza_le_23, cielo_di(), MoonRule()))
+    (ignoto,) = di(Kind.SKY_UNKNOWN, events.night_events(senza_le_23, cielo_di(), MoonRule(), 30.0))
     assert ignoto.until == iso(7)
     in_coda = ore(cloud_total_pct={n: 0.0 for n in range(15)} | {11: None})[:12]
-    (ignoto,) = di(Kind.SKY_UNKNOWN, events.night_events(in_coda, cielo_di(), MoonRule()))
+    (ignoto,) = di(Kind.SKY_UNKNOWN, events.night_events(in_coda, cielo_di(), MoonRule(), 30.0))
     assert (ignoto.at, ignoto.until, ignoto.group) == (iso(11), iso(12), Group.VERDICT)
 
 
@@ -267,7 +276,7 @@ def test_an_hour_without_clouds_does_not_stop_the_cloud_events_after_it():
 
 
 def test_a_dry_night_has_no_rain_end():
-    lista = events.night_events(ore()[1:], cielo_di(), MoonRule())
+    lista = events.night_events(ore()[1:], cielo_di(), MoonRule(), 30.0)
     assert not [e for e in lista if e.kind in (Kind.RAIN_START, Kind.RAIN_END)]
 
 
@@ -328,14 +337,14 @@ def test_a_planet_culminates_from_thirty_degrees_included():
 def test_where_the_sun_does_not_set_or_rise_the_bands_own_ends_bound_the_night():
     """Fasce senza giorno: dalla prima all'ultima; la pioggia alle 18 e alle 06 resta."""
     lista = events.night_events(
-        ore(precip_mm={1: 1.0, 2: 0.0, 13: 1.0}), cielo_di(FASCE[1:4]), MoonRule()
+        ore(precip_mm={1: 1.0, 2: 0.0, 13: 1.0}), cielo_di(FASCE[1:4]), MoonRule(), 30.0
     )
     assert [e.at for e in di(Kind.RAIN_START, lista)] == [iso(1), iso(13)]
 
 
 def test_a_sunrise_right_after_the_first_band_ends_the_night():
     fasce = [SkyBand(ora(0), ora(1), Sky.DARK), SkyBand(ora(1), ora(3), Sky.DAY)]
-    lista = events.night_events(ore(precip_mm={2: 1.0}), cielo_di(fasce), MoonRule())
+    lista = events.night_events(ore(precip_mm={2: 1.0}), cielo_di(fasce), MoonRule(), 30.0)
     assert [e.at for e in di(Kind.SUNRISE, lista)] == [iso(1)]
     assert not di(Kind.RAIN_START, lista)  # alle 19, dopo l'alba delle 18
 

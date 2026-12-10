@@ -113,7 +113,7 @@ export function Planner() {
   const preferenze = usePreferenze().data
   const cache = useQueryClient()
   const scrivi = useScriviImpostazioni(() => {
-    for (const k of ["projects", "tonight", "planner"])
+    for (const k of ["projects", "tonight", "planner", "weather"])
       void cache.invalidateQueries({ queryKey: [k] })
   })
   if (!preferenze) return null

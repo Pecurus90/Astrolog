@@ -15,9 +15,6 @@ from . import dew, judge, score
 from .judge import Measure
 from .verdict import Hour, window
 
-# A planet culminates for the page from the height it is worth shooting. [P ADR 0022]
-PLANET_TOP_MIN_DEG = 30.0
-
 
 class Group(StrEnum):
     SUN = "sun"
@@ -228,7 +225,7 @@ def _moon(moon: MoonNight | None, lit_at_rise: float | None) -> list[NightEvent]
     return out
 
 
-def _planet(night: PlanetNight) -> list[NightEvent]:
+def _planet(night: PlanetNight, top_deg: float) -> list[NightEvent]:
     """A planet's rise and set in the night, and its culmination when inside and high enough."""
     if not night.track:
         return []
@@ -240,7 +237,7 @@ def _planet(night: PlanetNight) -> list[NightEvent]:
         out.append(_event(span.set, Kind.PLANET_SET, Group.PLANET, body=night.key))
     top = span.highest
     inside = top.at not in (night.track[0].at, night.track[-1].at)
-    if inside and top.altitude_deg >= PLANET_TOP_MIN_DEG:
+    if inside and top.altitude_deg >= top_deg:
         deg = float(round(top.altitude_deg))
         out.append(_event(top.at, Kind.PLANET_TOP, Group.PLANET, value=deg, body=night.key))
     return out
@@ -265,9 +262,11 @@ class NightSky:
     lit_at_rise: int | None
 
 
-def night_events(hours: Sequence[Hour], sky: NightSky, rule: MoonRule) -> list[NightEvent]:
-    """The dark's hours say the verdict, clouds, gusts, seeing and the Moon's weight; every hour
-    says rain and condensation; all cut to sunset-sunrise, ordered by the absolute instant."""
+def night_events(
+    hours: Sequence[Hour], sky: NightSky, rule: MoonRule, planet_top_deg: float
+) -> list[NightEvent]:
+    """Dark hours: verdict, clouds, gusts, seeing, Moon; every hour: rain, condensation; planets
+    culminate from `planet_top_deg` (`planner_alt_deg`); sunset to sunrise, by instant."""
     reach = _span(sky.bands)
     if reach is None:
         return []
@@ -282,7 +281,7 @@ def night_events(hours: Sequence[Hour], sky: NightSky, rule: MoonRule) -> list[N
         *_extreme(night, Measure.SEEING, Kind.SEEING_BEST, min),
         *_moon_weighs(night, rule),
         *_moon(sky.moon_night, sky.lit_at_rise),
-        *[e for p in sky.planet_nights for e in _planet(p)],
+        *[e for p in sky.planet_nights for e in _planet(p, planet_top_deg)],
     ]
     # events say the minute: the sunset at 18:50:32 is written 18:50 and must stay in
     start, end = (t.replace(second=0, microsecond=0) for t in reach)

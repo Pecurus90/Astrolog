@@ -83,3 +83,54 @@ frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniMeteo.ts
 frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniRiconoscitore.tsx Cataloghi: diversa perche' e' la carta dei cataloghi
 frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniPlanner.tsx Riga: diversa perche' e' una riga di una soglia
 frontend/src/ImpostazioniLuna.tsx CartaLuna -> frontend/src/ImpostazioniGenerale.tsx Nome: diversa perche' e' il nome dell'utente
+backend/astrolog/api/backup.py _moon_follows -> backend/astrolog/api/settings.py _what_follows: diversa perche' segue tutte le chiavi scritte dalla pagina, questa solo Luna e altezza da un file
+backend/astrolog/api/backup.py _moon_follows -> backend/astrolog/api/settings.py _moon_rule_changed: diversa perche' controlla la regola prima di riscrivere
+backend/astrolog/api/backup.py _moon_follows -> backend/astrolog/spine/backup.py _restore_config: diversa perche' rimette le chiavi, questa riscrive cio' che giudicano
+backend/astrolog/api/backup.py _moon_follows -> backend/astrolog/api/settings.py moon_rule_follows: diversa perche' la chiama
+backend/astrolog/api/backup.py _moon_follows -> backend/astrolog/api/settings.py write_settings: diversa perche' e' la rotta che scrive dalla pagina
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/api/backup.py _moon_follows: diversa perche' segue ogni chiave della pagina, l'altra solo quelle che tornano da un file
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/selection/gestures.py apply: diversa perche' applica la bozza della Selezione
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/selection/gestures.py key_text: diversa perche' scrive la chiave di un gruppo
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/spine/backup.py _restore_config: diversa perche' rimette le chiavi da un file
+backend/astrolog/api/settings.py _what_follows -> backend/astrolog/api/settings.py moon_rule_follows: diversa perche' la chiama per le chiavi della Luna
+backend/astrolog/api/settings.py forecast_follows -> backend/astrolog/api/sites.py _dew_follows: diversa perche' riscrive la rugiada di un sito
+backend/astrolog/api/settings.py forecast_follows -> backend/astrolog/api/pipeline.py _home_zone: diversa perche' legge il fuso di casa
+backend/astrolog/api/settings.py forecast_follows -> backend/astrolog/api/backup.py _home_zone: diversa perche' legge il fuso di casa
+backend/astrolog/api/settings.py forecast_follows -> backend/astrolog/site_of.py home_site: diversa perche' la chiama
+backend/astrolog/api/settings.py forecast_follows -> backend/astrolog/api/weather.py weather: diversa perche' e' la rotta che legge il Meteo
+backend/astrolog/weather/events.py _planet -> backend/astrolog/api/tonight_sky.py _planet: diversa perche' fa la traccia per il grafico di Stanotte, senza soglia di culminazione
+backend/astrolog/weather/events.py _planet -> backend/astrolog/ephemeris/planets.py within: diversa perche' la chiama
+backend/astrolog/weather/events.py _planet -> backend/astrolog/weather/events.py night_events: diversa perche' night_events la chiama per ogni pianeta
+backend/astrolog/weather/events.py _planet -> backend/astrolog/ephemeris/planets.py night_tracks: diversa perche' calcola le tracce
+backend/astrolog/weather/events.py _planet -> backend/astrolog/api/tonight_sky.py _highest_planet: diversa perche' sceglie il pianeta piu' alto per Stanotte
+backend/astrolog/weather/events.py night_events -> backend/astrolog/weather/events.py _planet: diversa perche' la chiama
+backend/astrolog/weather/events.py night_events -> backend/astrolog/weather/view.py _sky_fields: diversa perche' _sky_fields la chiama e aggiunge Luna e fasce
+backend/astrolog/weather/events.py night_events -> frontend/src/MeteoEventiDati.ts nome: diversa perche' formatta il nome di un evento
+backend/astrolog/weather/events.py night_events -> backend/astrolog/api/tonight_sky.py _planet: diversa perche' e' la traccia di un pianeta per Stanotte
+backend/astrolog/weather/events.py night_events -> backend/astrolog/ephemeris/planets.py night_tracks: diversa perche' calcola le tracce dei pianeti
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/weather/events.py night_events: diversa perche' la chiama
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/api/tonight.py tonight: diversa perche' e' la rotta di Stanotte
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' legge il cielo di Stanotte scritto
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/ephemeris/sun.py night_bands: diversa perche' calcola le fasce del Sole
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/ephemeris/sun.py sun_events: diversa perche' trova tramonto e alba nelle fasce
+backend/astrolog/weather/view.py _rows -> backend/astrolog/api/weather.py _night: diversa perche' legge una notte scritta per la rotta
+backend/astrolog/weather/view.py _rows -> backend/astrolog/weather/view.py rebuild: diversa perche' rebuild la chiama e scrive le righe
+backend/astrolog/weather/view.py _rows -> backend/astrolog/weather/history.py _summary_json: diversa perche' e' il riassunto di una notte passata
+backend/astrolog/weather/view.py _rows -> backend/astrolog/weather/setups.py step: diversa perche' e' il gradino di un setup
+backend/astrolog/weather/view.py _rows -> backend/astrolog/weather/view.py _hours_json: diversa perche' scrive le ore di una notte
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/weather/forecast.py _rows: diversa perche' fa le righe scaricate da Open-Meteo
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/api/tonight_sky.py rebuild: diversa perche' riscrive il cielo di Stanotte
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/weather/view.py _rows: diversa perche' la chiama
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/spine/moon_calendar.py rebuild: diversa perche' riscrive il calendario della Luna
+backend/astrolog/weather/view.py rebuild -> backend/astrolog/api/tonight_sky.py _written: diversa perche' legge il cielo di Stanotte scritto
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniLuna.tsx Luna: diversa perche' e' la pagina della Luna, invalida altre chiavi
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniPlanner.tsx CartaNotte: diversa perche' e' una carta della pagina
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniGenerale.tsx Generale: diversa perche' e' la pagina Generale
+frontend/src/ImpostazioniPlanner.tsx Planner -> backend/astrolog/api/settings.py _out: diversa perche' fa la risposta delle Impostazioni
+frontend/src/ImpostazioniPlanner.tsx Planner -> frontend/src/ImpostazioniPlanner.tsx CartaLuna: diversa perche' e' una carta della pagina
+backend/astrolog/weather/events.py night_events -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' legge il cielo di Stanotte scritto, non fa gli eventi del Meteo
+backend/astrolog/api/settings.py moon_rule_follows -> backend/astrolog/api/settings.py _moon_rule_changed: diversa perche' _moon_rule_changed controlla la regola e poi la chiama
+backend/astrolog/api/settings.py moon_rule_follows -> backend/astrolog/api/backup.py _moon_follows: diversa perche' _moon_follows la chiama dopo un ripristino
+backend/astrolog/api/settings.py moon_rule_follows -> backend/astrolog/api/settings.py _what_follows: diversa perche' _what_follows sceglie cosa riscrivere per ogni chiave
+backend/astrolog/api/settings.py moon_rule_follows -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' e' la rotta che legge il calendario della Luna
+backend/astrolog/api/settings.py moon_rule_follows -> backend/astrolog/api/settings.py forecast_follows: diversa perche' riscrive anche calendario e Stanotte, e chiama forecast_follows per il Meteo
