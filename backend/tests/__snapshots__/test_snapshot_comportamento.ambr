@@ -2038,9 +2038,9 @@
             }),
           }),
           'field': dict({
-            'height': 0.0011541007015816367,
+            'height': 0.0011541017857142858,
             'missing': None,
-            'width': 0.0015388009354017154,
+            'width': 0.0015388023809523809,
           }),
           'focal_ratio': dict({
             'missing': dict({
@@ -2257,9 +2257,9 @@
             }),
           }),
           'field': dict({
-            'height': 0.001316779789823059,
+            'height': 0.0013167810267857144,
             'missing': None,
-            'width': 0.0017557063863706409,
+            'width': 0.0017557080357142856,
           }),
           'focal_ratio': dict({
             'missing': dict({
@@ -2466,9 +2466,9 @@
             }),
           }),
           'field': dict({
-            'height': 0.0011541007015816367,
+            'height': 0.0011541017857142858,
             'missing': None,
-            'width': 0.0015388009354017154,
+            'width': 0.0015388023809523809,
           }),
           'focal_ratio': dict({
             'missing': dict({

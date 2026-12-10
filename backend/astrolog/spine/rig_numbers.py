@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..optics_limits import seeing_floor_arcsec
+from ..units import field_deg as units_field_deg
 from ..units import scale_arcsec_px, sensor_side_mm
 
 Card = Mapping[str, Any]
@@ -119,9 +120,13 @@ def _seeing_floor(rig: RigCard) -> Number:
 def field_deg(
     pixel_um: float, width_px: int, height_px: int, focal_mm: float
 ) -> tuple[float, float]:
-    """The sensor's sides on the sky, in degrees: a rig's or the Planner's trial setup."""
-    side = lambda px: math.degrees(2 * math.atan(sensor_side_mm(pixel_um, px) / (2 * focal_mm)))  # noqa: E731
-    return side(width_px), side(height_px)
+    """The sensor's sides on the sky, in degrees: a rig's or the Planner's trial setup, by the
+    frame's own formula (`units.field_deg`)."""
+    scale = scale_arcsec_px(pixel_um, focal_mm)
+    width, height = units_field_deg(width_px, scale), units_field_deg(height_px, scale)
+    if width is None or height is None:
+        raise ValueError("pixel, sides and focal must be positive")
+    return width, height
 
 
 def _field(rig: RigCard) -> Number:

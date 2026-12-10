@@ -206,6 +206,8 @@ def field_deg(pixels: int | None, scale_arcsec_px_: float | None) -> float | Non
     the wrong field."""
     if not pixels or not scale_arcsec_px_ or pixels <= 0 or scale_arcsec_px_ <= 0:
         return None
+    # [C ASTAP -fov "field height", N.I.N.A. FoV: pixels x scale]: on the tangent plane, as
+    # in_frame and the mosaics measure; a rig's field reads it too (Issue #141)
     return pixels * scale_arcsec_px_ / 3600.0
 
 

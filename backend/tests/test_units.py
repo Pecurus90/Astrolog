@@ -1,11 +1,14 @@
 """Le unita' e i numeri: la scala dal setup, il raggio di un oggetto. Portati da old/ (numeri
 dell'archivio reale)."""
 
+import math
 from pathlib import Path
 
 import pytest
 
 from astrolog import units
+from astrolog.spine.identify_geometry import in_frame
+from astrolog.spine.rig_numbers import field_deg as rig_field_deg
 from astrolog.units import (
     SQM_MAX,
     SQM_MIN,
@@ -85,6 +88,21 @@ def test_the_field_in_degrees_comes_from_the_pixels_and_the_scale():
     # un dato che manca non si inventa: chi non sa il campo lo fa cercare al solver
     for pixel, scala in ((None, 1.0), (0, 1.0), (100, None), (100, 0), (-10, 1.0), (100, -1)):
         assert field_deg(pixel, scala) is None, (pixel, scala)
+
+
+def test_one_field_for_a_rig_and_a_frame():
+    """Issue #141: un sensore da 36 mm su 50 mm faceva 39,6 gradi nel setup (2 atan) e 41,3 nel
+    frame. Una formula sola, pixel per scala, come ASTAP e N.I.N.A.: e' il lato sul piano
+    tangente, quello con cui `in_frame` misura; il pixel 5900 di 6000 resta dentro."""
+    pixel_um, width_px, focal_mm = 6.0, 6000, 50.0  # 36 mm
+    scale = scale_arcsec_px(pixel_um, focal_mm)
+    assert scale is not None
+    frame_w = field_deg(width_px, scale)
+    assert frame_w == pytest.approx(41.25, abs=0.01)
+    assert rig_field_deg(pixel_um, width_px, width_px, focal_mm)[0] == pytest.approx(frame_w)
+    xi = math.radians((5900.5 - 3000.5) * scale / 3600)  # sul piano, a destra del centro
+    wcs = {"ra_deg": 0.0, "dec_deg": 0.0, "width_deg": frame_w, "height_deg": frame_w}
+    assert in_frame(wcs | {"rotation_deg": 0.0}, math.degrees(math.atan(xi)), 0.0) is True
 
 
 def test_a_sky_outside_the_scale_is_not_a_sky():

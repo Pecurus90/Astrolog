@@ -4076,7 +4076,7 @@ Voci: 5343 (funzioni 2911, componenti 409, costanti 2023).
 - `_sensor_mm` funzione: A camera's sensor width and height in mm from pixel size and pixel counts.
 - `_sensor_size` funzione: A camera's sensor width and height in mm, as a number.
 - `_train` funzione: What sits between the back of the reducer (or optics) and the sensor. The filter does not count: its focus shift is not verified (ADR 0021).
-- `field_deg` funzione: The sensor's sides on the sky, in degrees: a rig's or the Planner's trial setup.
+- `field_deg` funzione: The sensor's sides on the sky, in degrees: a rig's or the Planner's trial setup, by the frame's own formula (`units.field_deg`).
 - `numbers` funzione: Every number of the rig, in the board's reading order.
 - `piece_numbers` funzione: The numbers on a piece's own card: Dawes and the native focal ratio on an optics, the sensor on a camera.
 - `pieces` funzione: The pieces the numbers read, by id: the optical train draws the same ones.

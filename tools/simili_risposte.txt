@@ -13,6 +13,16 @@ backend/astrolog/fits/header_wcs.py wcs_scale -> backend/astrolog/fits/header_wc
 backend/astrolog/fits/header_wcs.py wcs_scale -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' e' l'inversa da scala a pixel
 backend/astrolog/fits/header_wcs.py wcs_scale -> backend/astrolog/pipeline/sqm.py _catalogue_stars: diversa perche' legge stelle dal catalogo, nessuna scala
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/pipeline/solve.py _measured: diversa perche' la chiama e scrive il risultato, non lo calcola
+backend/astrolog/spine/rig_numbers.py field_deg -> frontend/src/contiDelSetup.ts campo: diversa perche' formatta il campo gia' calcolato dal backend
+backend/astrolog/spine/rig_numbers.py field_deg -> backend/astrolog/spine/unnamed.py _field: diversa perche' prende il lato corto di un frame e chiama units.field_deg
+backend/astrolog/spine/rig_numbers.py field_deg -> backend/astrolog/spine/rig_numbers.py _field: diversa perche' la chiama per la scheda del setup
+backend/astrolog/spine/rig_numbers.py field_deg -> backend/astrolog/api/planner.py _setup_frame: diversa perche' risponde col campo gia' calcolato, non lo calcola
+backend/astrolog/spine/rig_numbers.py field_deg -> backend/astrolog/spine/planner_setups.py _setup: diversa perche' compone il setup di prova e legge i numeri del setup
+backend/astrolog/units.py field_deg -> backend/astrolog/pipeline/sky_measure.py _arcsec: diversa perche' converte una lunghezza in px, non un lato del sensore in gradi
+backend/astrolog/units.py field_deg -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' ricava il pixel dalla scala
+backend/astrolog/units.py field_deg -> backend/astrolog/spine/unnamed.py _field: diversa perche' la chiama sul lato corto del frame
+backend/astrolog/units.py field_deg -> backend/astrolog/pipeline/solve.py _ladder: diversa perche' mette in fila i tentativi del solver col campo gia' dato
+backend/astrolog/units.py field_deg -> backend/astrolog/spine/planner_setups.py _setup: diversa perche' compone il setup di prova
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/weather/judge.py _axis: diversa perche' e' l'asse di un grafico del meteo
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/pipeline/sky_measure.py _on_sky: diversa perche' legge la soluzione gia' scritta per le misure del cielo
 backend/astrolog/pipeline/footprint.py footprint -> backend/astrolog/api/planner.py _setup_frame: diversa perche' e' il campo previsto di un setup, non quello misurato di un frame
