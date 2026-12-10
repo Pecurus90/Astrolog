@@ -34,8 +34,9 @@ Passi:
       `COMPONENTI.md` e' piu' vecchio della pagina, vale la pagina.
    2. **Stati**: pieno, vuoto, caricamento (`Scheletro`), errore (`Avviso`), "non so", da chi non
       e' Marco; dalla tavola `stati` o da `?stato=`. Uno stato che manca va a Design.
-   3. **Telefono**: `?formato=telefono` esiste; bersagli da 44 px; cio' che il telefono nasconde
-      lo nasconde il foglio, non il codice: l'API da' gli stessi dati ai due formati.
+   3. **Telefono**: le parti telefono e tablet della tavola **non si portano** (Marco 10/12: il
+      mobile si rifa' tutto al passo 48); i pezzi telefono gia' fatti restano coi loro test. L'API
+      da' gli stessi dati a ogni formato: il mobile sara' veste, non codice.
    4. **Parole**: ogni testo contro il glossario (`tools/glossario.py`) e le decisioni sulle
       parole; italiano, numeri all'italiana, nessuna sigla di codice.
    5. **Numeri e soglie**: ogni numero fisso o soglia della tavola e di `soglie.js` contro ADR,
@@ -66,7 +67,7 @@ Passi:
    `testi-per-pagina`).
 6. **Workflow `costruisci`** con `surface` e in `task` la lista del punto 2; esiti come in
    `/costruisci`.
-7. **Collaudo** pagina contro tavola, desktop e telefono, ogni stato: agente `collaudatore`
+7. **Collaudo** pagina contro tavola, desktop (telefono solo dove gia' portato), ogni stato: agente `collaudatore`
    (dentro il workflow, coi suoi criteri e le catture di `tools/cattura.py`); le differenze le
    ripara chi ha scritto, una verifica.
 8. **Differenze** (Marco, 8/11): ogni esito *fuori*, *contratto da riscrivere*, *a Design* e ogni
