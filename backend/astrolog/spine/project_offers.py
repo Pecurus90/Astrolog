@@ -207,8 +207,8 @@ def meet(pair: Pair, frame: sqlite3.Row, filter_key: str, first_end: str | None,
         panel = frame["panel_id"] if frame["mosaic_slug"] == slug else None
         pair.skies.append(Sky(frame["ra_deg"], frame["dec_deg"], frame["crota_deg"],
                               bool(frame["mirrored"]), panel))  # fmt: skip
-    if frame["local_night"] is not None:
-        pair.nights.add(frame["local_night"])
+    if frame["night"] is not None:
+        pair.nights.add(frame["night"])
     pair.frames += 1
     pair.integration_s += frame["exposure_s"] or 0.0
     tally = pair.hours[filter_key]

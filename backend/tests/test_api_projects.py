@@ -58,6 +58,31 @@ def test_a_new_project_counts_the_frames_already_shot(banco):
     assert (ha["filter_name"], ha["frames"], ha["goal_s"]) == ("Ha", 3, 3600)
 
 
+def test_the_last_night_is_the_one_of_the_session_as_in_nights(banco, db_path_col_catalogo):
+    """Issue #141: un frame senza coordinate taglia la notte nel fuso di casa; messo su un sito in
+    un altro fuso, Notti lo conta nella notte del sito, e Progetti con lei."""
+    client, rig = banco
+    with connect(db_path_col_catalogo) as c:
+        sito = c.execute(
+            "INSERT INTO sites(name, latitude, longitude, timezone, created_at)"
+            " VALUES('Namibia', -23.2, 16.4, 'Africa/Windhoek', ?)",
+            (now_iso(),),
+        ).lastrowid
+        notte = c.execute(
+            "INSERT INTO nights(site_id, night_date, created_at) VALUES(?, '2026-10-13', ?)",
+            (sito, now_iso()),
+        ).lastrowid
+        oggetto = c.execute("SELECT object_id FROM frames LIMIT 1").fetchone()[0]
+        insert_frame(
+            c, "viaggio", object_id=oggetto, rig_id=rig, exposure_s=300.0,
+            local_night="2026-10-14", night_id=notte,
+        )  # fmt: skip
+        c.commit()
+    r = _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 3600}])
+    assert r.status_code == 201
+    assert r.json()["last_night"] == "2026-10-13"
+
+
 def test_the_row_carries_its_ring_and_its_bar(banco):
     """La riga dell'elenco disegna anello e barra senza contare: percentuale e filtri pronti."""
     client, rig = banco

@@ -252,6 +252,16 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/spine/project_frames.py _seen -> backend/astrolog/spine/project_frames.py _home: diversa perche' quella trova il progetto del frame, questa compone la riga vista
+backend/astrolog/spine/project_frames.py _seen -> backend/astrolog/spine/project_frames.py write: diversa perche' quella scrive i frame dei progetti usando questa
+backend/astrolog/spine/project_frames.py _seen -> backend/astrolog/spine/archive_finished.py _done: diversa perche' quella dice quando il titolare ha finito, leggendo la notte che questa porta
+backend/astrolog/spine/project_frames.py _seen -> backend/astrolog/api/projects.py delete_project: diversa perche' quella toglie un progetto
+backend/astrolog/spine/project_frames.py _seen -> backend/astrolog/spine/project_offers.py meet: diversa perche' quella accumula le proposte; la notte viene dalla stessa colonna di _FRAMES
+backend/astrolog/spine/project_offers.py meet -> backend/astrolog/spine/archive_finished.py _pair_nights: diversa perche' quella sceglie l'ultima notte prima della risposta
+backend/astrolog/spine/project_offers.py meet -> backend/astrolog/api/lookalike.py answer_all: diversa perche' quella risponde a tutti i simili di una domanda
+backend/astrolog/spine/project_offers.py meet -> backend/astrolog/spine/project_frames.py _seen: diversa perche' quella compone la riga vista di un frame, questa accumula la proposta
+backend/astrolog/spine/project_offers.py meet -> backend/astrolog/spine/project_offers.py write: diversa perche' quella scrive le proposte accumulate
+backend/astrolog/spine/project_offers.py meet -> backend/astrolog/spine/project_frames.py write: diversa perche' quella scrive i frame dei progetti, questa le proposte
 backend/astrolog/pipeline/frame_row.py night_columns -> backend/astrolog/spine/home_nights.py follow_home: diversa perche' quella riscrive la notte quando casa cambia fuso, leggendo DATE-OBS gia' scritto
 backend/astrolog/pipeline/frame_row.py night_columns -> backend/astrolog/spine/group_store.py night: diversa perche' quella trova o crea la riga della notte del sito
 backend/astrolog/pipeline/frame_row.py night_columns -> backend/astrolog/api/tonight.py _next: diversa perche' quella sceglie la notte di stanotte, non quella di un frame

@@ -1818,8 +1818,8 @@ CREATE TABLE project_offers (
   rig_id        INTEGER NOT NULL,
   frames        INTEGER NOT NULL CHECK (frames > 0),  -- quelli che contano, come project_hours
   integration_s REAL NOT NULL CHECK (integration_s >= 0),
-  last_night    TEXT,             -- frames.local_night; NULL: nessun frame sa la notte
-  nights        INTEGER CHECK (nights > 0),  -- local_night distinte; NULL: nessuna nota
+  last_night    TEXT,             -- la notte della sessione, prima di group local_night; NULL: nessuna
+  nights        INTEGER CHECK (nights > 0),  -- notti distinte, le stesse; NULL: nessuna nota
   asked         INTEGER NOT NULL CHECK (asked IN (0, 1)),  -- nella domanda: prima lettura, no mosaico
   -- dai frame risolti (`project_offers.framing_of`, `mosaic_framing` per un mosaico confermato);
   -- NULL: i frame conteranno per nome. La griglia come `projects`: 1 x 1 al 20% senza inquadratura

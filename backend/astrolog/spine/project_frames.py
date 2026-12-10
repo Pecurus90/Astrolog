@@ -21,17 +21,22 @@ from .rigs import rigs_with_keys
 NO_PANEL = 0
 # a project's framing, as `projects` stores it
 FRAMING_COLUMNS = ("ra_deg", "dec_deg", "rotation_deg", "cols", "rows", "overlap_pct")
+# the frame's night: its session's, in the site's zone as Notti; before group, the scan's (#141)
+_NIGHT = "COALESCE(n.night_date, f.local_night)"
+# the session's night row that `_NIGHT` reads
+_NIGHT_JOIN = "LEFT JOIN nights n ON n.id = f.night_id"
 # each project's last night of a frame that counts (selezione.md, "Le ore")
-LAST_NIGHTS = """
-SELECT pf.project_id, MAX(f.local_night) FROM project_frames pf JOIN frames f ON f.id = pf.frame_id
+LAST_NIGHTS = f"""
+SELECT pf.project_id, MAX({_NIGHT}) FROM project_frames pf JOIN frames f ON f.id = pf.frame_id
+{_NIGHT_JOIN}
 WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY pf.project_id
-"""
+"""  # noqa: S608 - constant fragments
 
 # A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).
 _FRAMES = f"""
 SELECT f.id, f.rig_id, f.object_id, o.catalog_slug, e.slug AS mosaic_slug, fl.name AS filter_name,
-       f.exposure_s, f.set_aside, f.mosaic_key, f.panel_id, f.local_night, s.ra_deg, s.dec_deg,
-       w.rotation_deg AS crota_deg, w.mirrored, p.created_at AS read_at
+       f.exposure_s, f.set_aside, f.mosaic_key, f.panel_id, {_NIGHT} AS night, s.ra_deg,
+       s.dec_deg, w.rotation_deg AS crota_deg, w.mirrored, p.created_at AS read_at
 FROM frames f LEFT JOIN objects o ON o.id = f.object_id
 JOIN pipeline_frames p ON p.id = f.id
 LEFT JOIN declarations d ON d.entity_type = '{EntityType.MOSAIC}' AND d.field = '{MOSAIC_FIELD}'
@@ -40,6 +45,7 @@ LEFT JOIN catalog_entries e ON e.slug = {OF_SLUG}
 LEFT JOIN filters fl ON fl.id = f.filter_id
 LEFT JOIN frame_sky s ON s.frame_id = f.id
 LEFT JOIN pipeline_solutions w ON w.frame_id = s.frame_id
+{_NIGHT_JOIN}
 WHERE f.image_type = 'light' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
   AND (o.catalog_slug IS NOT NULL OR e.slug IS NOT NULL)
 """  # noqa: S608 - constant fragments of the spine
@@ -92,7 +98,7 @@ def _seen(
         held.id if held else None,
         None if held else pair,
         frame["read_at"],
-        frame["local_night"],
+        frame["night"],
     )
 
 

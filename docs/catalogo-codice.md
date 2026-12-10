@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5351 (funzioni 2922, componenti 409, costanti 2020).
+Voci: 5353 (funzioni 2922, componenti 409, costanti 2022).
 
 ## backend/astrolog/__main__.py
 
@@ -3890,6 +3890,8 @@ Voci: 5351 (funzioni 2922, componenti 409, costanti 2020).
 - `NO_PANEL` costante: Panel of a frame in a one-panel project, or whose panel cannot be told.
 - `_FIELDS` costante: the rig's measured field (`gear_usage.write_fields` reads the same)
 - `_FRAMES` costante: A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).
+- `_NIGHT` costante: the frame's night: its session's, in the site's zone as Notti; before group, the scan's (#141)
+- `_NIGHT_JOIN` costante: the session's night row that `_NIGHT` reads
 - `_OPEN_HELD` costante: the frames an open project holds: rewritten whole, so a trigger would fire on every round
 - `_home` funzione: Project and panel, or the slug of the offer. Its object's project first (born before the mosaic's yes); then the mosaic's, if the frame is inside; else back to its object (C4c2a).
 - `_open_held` funzione: Ids of the frames unfinished projects hold.
