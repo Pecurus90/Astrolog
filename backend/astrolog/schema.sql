@@ -733,6 +733,8 @@ CREATE TABLE moon_nights (
   -- il gradino sulla regola della Luna delle Impostazioni (di fabbrica ING 25/65): larga, al
   -- limite, solo stretta
   moon_level       TEXT NOT NULL CHECK (moon_level IN ('go', 'marginal', 'nogo')),
+  -- versione, fuso, regola della Luna: un'altra la riscrive (`moon_calendar.basis_of`)
+  basis            TEXT NOT NULL,
   CHECK ((sun_down_from IS NULL) = (sun_down_until IS NULL)),
   PRIMARY KEY (site_id, night_date)
 ) STRICT;

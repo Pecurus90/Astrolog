@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 519; senza fonte: 0.
-Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 153.
+Valori: 520; senza fonte: 0.
+Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 154.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1037,6 +1037,12 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T
 | AMBIGUOUS_SCORE_RATIO | `0.6` | M ADR 0038: archive, held out by object |
 | NESTED_SCORE_RATIO | `0.9` | M ADR 0038: archive, silent disagreements 37 to 15 |
 | AMBIGUOUS_SEPARATION_DEG | `0.4` | M ADR 0038: archive, held out by object |
+
+### spine/moon_calendar.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| VERSION | `2` | T |
 
 ### spine/mosaic_geometry.py
 

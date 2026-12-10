@@ -252,6 +252,21 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/spine/moon_calendar.py basis_of -> backend/astrolog/selection/starts.py save_rule: diversa perche' quella salva la regola di partenza della Selezione
+backend/astrolog/spine/moon_calendar.py basis_of -> backend/astrolog/api/settings.py _moon_rule_changed: diversa perche' quella riscrive subito al cambio della regola; questa e' la chiave di freschezza
+backend/astrolog/spine/moon_calendar.py basis_of -> backend/astrolog/selection/read.py _rule: diversa perche' quella legge la regola della Selezione
+backend/astrolog/spine/moon_calendar.py basis_of -> backend/astrolog/weather/judge.py table: diversa perche' quella e' la tabella delle soglie del Meteo
+backend/astrolog/spine/moon_calendar.py basis_of -> backend/astrolog/api/selection_starts.py selection_start_rule: diversa perche' quella e' la rotta della regola di partenza
+backend/astrolog/spine/moon_calendar.py step -> backend/astrolog/api/tonight_sky.py step: diversa perche' quella segue il cielo di stanotte, questa il calendario di due mesi
+backend/astrolog/spine/moon_calendar.py step -> backend/astrolog/api/tonight_sky.py _written: diversa perche' quella legge la base di stanotte scritta
+backend/astrolog/spine/moon_calendar.py step -> backend/astrolog/spine/moon_calendar.py refresh: diversa perche' quella riscrive subito le notti gia' scritte al cambio della regola
+backend/astrolog/spine/moon_calendar.py step -> backend/astrolog/spine/moon_calendar.py rebuild: diversa perche' quella scrive, questa decide se serve
+backend/astrolog/spine/moon_calendar.py step -> backend/astrolog/spine/backup.py _restore_site: diversa perche' quella ripristina un sito dal backup
+backend/astrolog/spine/moon_calendar.py rebuild -> backend/astrolog/spine/moon_calendar.py step: diversa perche' quella decide se riscrivere
+backend/astrolog/spine/moon_calendar.py rebuild -> backend/astrolog/spine/moon_calendar.py refresh: diversa perche' quella sceglie le notti gia' scritte e la chiama
+backend/astrolog/spine/moon_calendar.py rebuild -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone il cielo di una notte per Stanotte
+backend/astrolog/spine/moon_calendar.py rebuild -> backend/astrolog/api/tonight_sky.py rebuild: diversa perche' quella riscrive stanotte e la notte dopo
+backend/astrolog/spine/moon_calendar.py rebuild -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' quella e' il cielo del catalogo in una notte
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

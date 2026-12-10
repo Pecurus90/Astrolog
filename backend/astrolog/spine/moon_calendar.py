@@ -3,21 +3,29 @@ each night with its Moon, its dark hours without it, and its step on the Moon ru
 
 import calendar
 import datetime as dt
+import json
 import sqlite3
 
 from ..clock import night_date, night_window
 from ..db import config
 from ..db.replace_table import replace_rows
 from ..ephemeris import moon
-from ..levels import moon_level
+from ..levels import MoonRule, moon_level
 from ..site_of import Site
 
 # Columns of a site's Moon night: phase, dark time with and without Moon, its event, Sun down.
 COLUMNS = (
     "site_id", "night_date", "latitude", "longitude", "phase_key", "illumination_pct",
     "dark_s", "moonless_dark_s", "event", "event_at", "moon_level", "sun_down_from",
-    "sun_down_until",
+    "sun_down_until", "basis",
 )  # fmt: skip
+# Raised when a night is computed another way: every calendar is rewritten.
+VERSION = 2  # [T] a counter, not a rule
+
+
+def basis_of(site: Site, rule: MoonRule) -> str:
+    """What a written night depends on beyond its place: formula, zone, the rule (#141)."""
+    return json.dumps([VERSION, site.timezone, rule.floor_deg, rule.good_pct, rule.limit_pct])
 
 
 def nights_of(today: dt.date) -> list[str]:
@@ -34,10 +42,11 @@ def step(conn: sqlite3.Connection, site: Site | None, today: dt.date) -> bool:
     if site is None or not site.timezone:
         return False
     wanted = nights_of(today)
+    basis = basis_of(site, config.moon_rule(config.read(conn)))
     have = conn.execute(
         "SELECT COUNT(*) FROM moon_nights WHERE site_id = ? AND latitude = ? AND longitude = ?"
-        " AND night_date BETWEEN ? AND ?",
-        (site.id, site.latitude, site.longitude, wanted[0], wanted[-1]),
+        " AND basis = ? AND night_date BETWEEN ? AND ?",
+        (site.id, site.latitude, site.longitude, basis, wanted[0], wanted[-1]),
     ).fetchone()[0]
     if have == len(wanted):
         return False
@@ -51,6 +60,7 @@ def rebuild(conn: sqlite3.Connection, site: Site, wanted: list[str]) -> None:
     tz = site.timezone
     windows = [(d, *night_window(d, tz)) for d in wanted]
     rule = config.moon_rule(config.read(conn))
+    basis = basis_of(site, rule)
     nights = moon.calendar_nights(windows, site.latitude, site.longitude, rule.floor_deg)
     # true hours on from the start: added in UTC, else the clock-change night gains an hour
     start = windows[0][1]
@@ -72,6 +82,7 @@ def rebuild(conn: sqlite3.Connection, site: Site, wanted: list[str]) -> None:
             *events.get(n.night, (None, None)),
             moon_level(n.illumination_pct, rule),
             *_in_zone(n.sun_down, start.tzinfo),
+            basis,
         )  # fmt: skip
         for n in nights
     ]

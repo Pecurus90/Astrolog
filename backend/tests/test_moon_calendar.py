@@ -173,6 +173,23 @@ def test_a_moved_site_is_recomputed(scritto, monkeypatch):
     assert [s.latitude for s in rifatti] == [ROMA[1] + 1]
 
 
+@pytest.mark.parametrize(
+    "cambia",
+    [
+        lambda c: c.execute("UPDATE sites SET timezone = 'Europe/London'"),
+        lambda c: config.write(c, "moon_above_deg", 10),
+        lambda c: c.execute("UPDATE moon_nights SET basis = 'formula di prima'"),
+    ],
+    ids=["fuso", "soglia", "formula"],
+)
+def test_a_new_zone_floor_or_formula_is_recomputed(scritto, monkeypatch, cambia):
+    """Issue #141: la freschezza del calendario sa anche fuso, soglia della regola e formula, come
+    le notti dell'archivio (`night_moons`); prima contava solo le righe al loro posto."""
+    monkeypatch.setattr(moon_calendar, "rebuild", lambda *_: None)
+    cambia(scritto)
+    assert moon_calendar.step(scritto, home_site(scritto), OGGI) is True
+
+
 def test_new_and_full_moon_are_marked_on_their_nights(scritto):
     """Ottobre 2026: Luna nuova il 10 alle 15:50 UTC, piena il 26 alle 04:11 UTC (in Italia la
     notte del 25, che va da mezzogiorno a mezzogiorno)."""

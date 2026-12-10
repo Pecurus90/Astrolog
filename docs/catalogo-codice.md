@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5354 (funzioni 2924, componenti 409, costanti 2021).
+Voci: 5356 (funzioni 2925, componenti 409, costanti 2022).
 
 ## backend/astrolog/__main__.py
 
@@ -3289,7 +3289,9 @@ Voci: 5354 (funzioni 2924, componenti 409, costanti 2021).
 ## backend/astrolog/spine/moon_calendar.py
 
 - `COLUMNS` costante: Columns of a site's Moon night: phase, dark time with and without Moon, its event, Sun down.
+- `VERSION` costante: a counter, not a rule
 - `_in_zone` funzione: A time span as ISO start and end in the given zone; two None without a span.
+- `basis_of` funzione: What a written night depends on beyond its place: formula, zone, the rule (#141).
 - `nights_of` funzione: From the first of this month to the last of the next.
 - `rebuild` funzione: Replaces all the site's Moon nights with the given dates: phase, dark hours, main phases, step.
 - `refresh` funzione: The Moon rule changed: the same nights again, at once. Its floor moves the dark without the Moon, so the sky is recomputed, not only the steps.
