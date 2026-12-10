@@ -13,6 +13,7 @@ import numpy as np
 from ..catalog.family import TYPE_FAMILY, Family
 from ..db import config
 from ..site_of import home_site
+from ..units import ARCMIN_PER_DEG
 from ..vocab.bodies import ADDED_SLUG
 from . import catalog_sky, project_panels, project_read
 
@@ -238,10 +239,10 @@ def fits(entry: Entry, width_deg: float, height_deg: float) -> bool:
     sides^2 between b^2 and a^2, summing to a^2+b^2. No angle or minor axis: major, short side."""
     if entry.size_major is None:
         return False
-    a, short = entry.size_major / 60, min(width_deg, height_deg)
+    a, short = entry.size_major / ARCMIN_PER_DEG, min(width_deg, height_deg)
     if entry.size_minor is None or entry.angle_deg is None:
         return a <= short
-    b = entry.size_minor / 60
+    b = entry.size_minor / ARCMIN_PER_DEG
     return b <= short and a * a + b * b <= width_deg**2 + height_deg**2
 
 

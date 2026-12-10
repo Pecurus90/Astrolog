@@ -16,6 +16,7 @@ from ..db.transaction import transaction
 from ..orbits import fetch
 from ..spine import stages
 from ..spine.stages import StageName
+from ..units import SECONDS_PER_HOUR
 from . import work
 from .deps import get_db
 
@@ -24,7 +25,7 @@ log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1", tags=["settings"])
 
 # [T] the round looks once an hour: a month's wait does not need a finer clock
-TICK_S = 3600.0
+TICK_S = float(SECONDS_PER_HOUR)
 
 
 class OrbitsOut(BaseModel):

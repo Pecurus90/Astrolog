@@ -10,6 +10,7 @@ from typing import Any
 
 from ..clock import night_window, spans_s
 from ..ephemeris import sun
+from ..units import SECONDS_PER_HOUR
 from .verdict import Hour
 
 # A night's date and its hours as `(index in the series, instant)`.
@@ -120,4 +121,4 @@ def sky(
 def _share(hour: Sequence[sun.SkyBand], darkest_from: sun.Sky) -> float:
     """Share of the hour with a sky at least as dark as `darkest_from`."""
     inside = spans_s(sun.sky_spans(hour, darkest_from))
-    return inside / 3600
+    return inside / SECONDS_PER_HOUR

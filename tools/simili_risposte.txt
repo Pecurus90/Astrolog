@@ -348,6 +348,69 @@ backend/astrolog/weather/judge.py _seeing_from_jet -> frontend/src/DashboardMete
 backend/astrolog/weather/judge.py _seeing_from_jet -> backend/astrolog/weather/judge.py _night: diversa perche' quella giudica una misura, questa stima il seeing dal jet
 backend/astrolog/weather/judge.py _seeing_from_jet -> backend/astrolog/weather/events.py _extreme: diversa perche' quella trova l'estremo per il racconto
 backend/astrolog/weather/judge.py _seeing_from_jet -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' quella scrive la nota del seeing nel Planner
+backend/astrolog/catalog/load.py extent_ly -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' quella scrive un angolo a schermo, questa calcola l'estensione in anni luce
+backend/astrolog/catalog/load.py extent_ly -> backend/astrolog/spine/identify_score.py _size_term: diversa perche' quella pesa la grandezza nel punteggio
+backend/astrolog/catalog/load.py extent_ly -> backend/astrolog/units.py radius_deg: diversa perche' quella da' il raggio in gradi, non anni luce
+backend/astrolog/catalog/load.py extent_ly -> backend/astrolog/spine/object_detail.py facts: diversa perche' quella legge i fatti scritti di un oggetto
+backend/astrolog/catalog/load.py extent_ly -> backend/astrolog/spine/online_names.py _entry_of: diversa perche' quella sceglie la voce di Sesame
+backend/astrolog/clock.py night_window -> backend/astrolog/clock.py midnight_of: diversa perche' quella da' la mezzanotte della notte
+backend/astrolog/clock.py night_window -> backend/astrolog/clock.py seconds_between: diversa perche' quella sottrae due istanti in UTC e questa la usa
+backend/astrolog/clock.py night_window -> backend/astrolog/clock.py night_span: diversa perche' quella da' mezzogiorno-mezzogiorno attorno a un istante
+backend/astrolog/clock.py night_window -> backend/astrolog/spine/project_ahead.py _next_night: diversa perche' quella cerca la prima notte buona di un progetto
+backend/astrolog/clock.py night_window -> backend/astrolog/spine/moon_calendar.py _in_zone: diversa perche' quella scrive un tratto nel fuso
+backend/astrolog/ephemeris/moon.py main_phases -> backend/astrolog/ephemeris/grid.py first_crossing: diversa perche' quella interpola un attraversamento
+backend/astrolog/ephemeris/moon.py main_phases -> backend/astrolog/ephemeris/moon.py phases: diversa perche' quella da' la fase a istanti dati, questa le fasi principali
+backend/astrolog/ephemeris/moon.py main_phases -> backend/astrolog/spine/project_offers.py _axial_gap: diversa perche' quella misura lo scarto fra due assi
+backend/astrolog/ephemeris/moon.py main_phases -> backend/astrolog/clock.py seconds_between: diversa perche' quella sottrae due istanti
+backend/astrolog/ephemeris/moon.py main_phases -> backend/astrolog/spine/catalog_sky.py _cropped: diversa perche' quella ritaglia i tratti del catalogo
+backend/astrolog/pipeline/airmass.py apparent_altitude -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' quella scrive un angolo a schermo
+backend/astrolog/pipeline/airmass.py apparent_altitude -> backend/astrolog/pipeline/sky_measure.py apparent_altitude_of: diversa perche' quella legge i dati del frame e chiama questa
+backend/astrolog/pipeline/airmass.py apparent_altitude -> backend/astrolog/db/config.py moon_rule: diversa perche' quella legge la regola della Luna
+backend/astrolog/pipeline/airmass.py apparent_altitude -> backend/astrolog/pipeline/airmass.py airmass_of: diversa perche' quella da' la massa d'aria da un'altezza
+backend/astrolog/pipeline/airmass.py apparent_altitude -> backend/astrolog/spine/online_names.py _entry_of: diversa perche' quella sceglie la voce di Sesame
+backend/astrolog/pipeline/sky.py _sexagesimal -> backend/astrolog/measure_read.py _value: diversa perche' quella legge il valore di una misura
+backend/astrolog/pipeline/sky.py _sexagesimal -> backend/astrolog/units.py whole_minutes: diversa perche' quella arrotonda secondi in minuti
+backend/astrolog/pipeline/sky.py _sexagesimal -> backend/astrolog/spine/planner_list.py _row: diversa perche' quella fa una riga del Planner
+backend/astrolog/pipeline/sky.py _sexagesimal -> frontend/src/contiDelSetup.ts SCARTO: diversa perche' quella e' lo scarto del setup a schermo
+backend/astrolog/pipeline/sky.py _sexagesimal -> backend/astrolog/selection/trash.py _value: diversa perche' quella legge un valore della Selezione
+backend/astrolog/pipeline/sqm.py scale_arcsec -> backend/astrolog/fits/header_wcs.py wcs_scale: diversa perche' quella legge la scala da CDELT, questa da CD per l'SQM
+backend/astrolog/pipeline/sqm.py scale_arcsec -> backend/astrolog/pipeline/sky_measure.py _arcsec: diversa perche' quella sceglie la scala della misura del cielo
+backend/astrolog/pipeline/sqm.py scale_arcsec -> frontend/src/MeteoCampionamento.tsx scala: diversa perche' quella e' la scala del campionamento a schermo
+backend/astrolog/pipeline/sqm.py scale_arcsec -> backend/astrolog/weather/judge.py _axis: diversa perche' quella fa l'asse del grafico
+backend/astrolog/pipeline/sqm.py scale_arcsec -> backend/astrolog/units.py field_deg: diversa perche' quella da' il campo in gradi
+backend/astrolog/pipeline/sqm.py _catalogue_stars -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' quella da' la finestra del catalogo
+backend/astrolog/pipeline/sqm.py _catalogue_stars -> backend/astrolog/pipeline/star_catalogue.py find_areas: diversa perche' quella trova le aree del catalogo
+backend/astrolog/pipeline/sqm.py _catalogue_stars -> backend/astrolog/spine/identify_geometry.py in_frame: diversa perche' quella dice se un punto sta nel frame
+backend/astrolog/pipeline/sqm.py _catalogue_stars -> backend/astrolog/pipeline/star_catalogue.py read_area: diversa perche' quella legge un'area del catalogo
+backend/astrolog/pipeline/sqm.py _catalogue_stars -> backend/astrolog/pipeline/sqm_measure.py _wcs: diversa perche' quella legge il WCS della misura
+backend/astrolog/spine/online_names.py _entry_of -> backend/astrolog/units.py radius_deg: diversa perche' quella da' il raggio di un oggetto
+backend/astrolog/spine/online_names.py _entry_of -> backend/astrolog/spine/mosaic_describe.py _catalog_name: diversa perche' quella da' il nome di catalogo di un mosaico
+backend/astrolog/spine/online_names.py _entry_of -> backend/astrolog/spine/identify_geometry.py reach_deg: diversa perche' quella da' la portata in gradi
+backend/astrolog/spine/online_names.py _entry_of -> backend/astrolog/spine/added_objects.py entry: diversa perche' quella legge un oggetto aggiunto
+backend/astrolog/spine/online_names.py _entry_of -> frontend/src/PlannerDati.ts misuraAngolare: diversa perche' quella scrive un angolo a schermo
+backend/astrolog/spine/planner_frame.py outline -> backend/astrolog/spine/planner_frame.py _inside: diversa perche' quella dice se un punto sta dentro
+backend/astrolog/spine/planner_frame.py outline -> backend/astrolog/spine/project_panels.py unshift: diversa perche' quella riporta un punto sullo schermo
+backend/astrolog/spine/planner_frame.py outline -> backend/astrolog/spine/project_panels.py shift: diversa perche' quella sposta un punto in cielo
+backend/astrolog/spine/planner_frame.py outline -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' quella da' lo scarto tangente
+backend/astrolog/spine/planner_frame.py outline -> backend/astrolog/pipeline/footprint.py position_angle: diversa perche' quella da' l'angolo di posizione
+backend/astrolog/spine/planner_frame.py panels -> backend/astrolog/spine/project_panels.py panel_centers: diversa perche' quella da' i centri dei pannelli
+backend/astrolog/spine/planner_frame.py panels -> backend/astrolog/spine/planner_frame.py _screen: diversa perche' quella sceglie lo schermo
+backend/astrolog/spine/planner_frame.py panels -> backend/astrolog/pipeline/footprint.py _corners: diversa perche' quella da' gli angoli di un frame
+backend/astrolog/spine/planner_frame.py panels -> backend/astrolog/spine/project_panels.py panel_of: diversa perche' quella dice il pannello di un frame
+backend/astrolog/spine/planner_frame.py panels -> backend/astrolog/spine/project_frames.py _panel: diversa perche' quella legge il pannello di una riga
+backend/astrolog/spine/planner_list.py fits -> backend/astrolog/catalog/load.py _entry_row: diversa perche' quella fa una riga del catalogo
+backend/astrolog/spine/planner_list.py fits -> backend/astrolog/pipeline/sky_measure.py _turned: diversa perche' quella ruota una misura del cielo
+backend/astrolog/spine/planner_list.py fits -> backend/astrolog/units.py radius_deg: diversa perche' quella da' il raggio di un oggetto
+backend/astrolog/spine/planner_list.py fits -> backend/astrolog/api/planner.py planner_object_frame: diversa perche' quella e' la rotta dell'inquadratura
+backend/astrolog/spine/planner_list.py fits -> backend/astrolog/spine/added_objects.py entry: diversa perche' quella legge un oggetto aggiunto
+backend/astrolog/units.py scale_from_cd -> backend/astrolog/optics_limits.py seeing_floor_arcsec: diversa perche' quella da' il pavimento del seeing
+backend/astrolog/units.py field_deg -> backend/astrolog/spine/rig_numbers.py field_deg: diversa perche' quella compone il campo del setup e chiama questa
+backend/astrolog/weather/nights.py _share -> backend/astrolog/ephemeris/sun.py at_least: diversa perche' quella confronta due cieli
+backend/astrolog/weather/view.py _skies -> backend/astrolog/ephemeris/moon.py night_tracks: diversa perche' quella calcola i tracciati della Luna
+backend/astrolog/weather/view.py _skies -> backend/astrolog/spine/moon_calendar.py rebuild: diversa perche' quella scrive il calendario della Luna
+backend/astrolog/weather/view.py _skies -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella da' il buio delle notti dell'archivio
+backend/astrolog/weather/view.py _skies -> backend/astrolog/ephemeris/moon.py night_track: diversa perche' quella calcola il tracciato di una notte
+backend/astrolog/weather/view.py _skies -> backend/astrolog/spine/identify.py _said_site: diversa perche' quella legge il sito detto di un frame
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

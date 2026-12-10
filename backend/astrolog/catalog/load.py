@@ -9,14 +9,13 @@ from pathlib import Path
 from typing import Any
 
 from ..clock import now_iso
-from ..units import MOON_DIAMETER_DEG
+from ..units import ARCMIN_PER_DEG, MOON_DIAMETER_DEG
 from . import bundle, designation
 
 log = logging.getLogger(__name__)
 
 # Light years in one parsec.
 PARSEC_LY = 3.2616  # [C IAU 2015 Resolution B2: 1 pc = 648000/pi au = 3.26156 ly]
-ARCMIN_PER_DEG = 60  # Arcminutes in one degree. [U]
 MOON_ARCMIN = MOON_DIAMETER_DEG * ARCMIN_PER_DEG  # the one full Moon of the rigs' fields
 MORE_MOONS = 1.5  # from here "more than N Moons" [D tavola v76, Riepilogo:132]
 LIKE_THE_MOON = 0.9  # from here "like the full Moon" [D tavola v76, Riepilogo:132]
@@ -91,7 +90,7 @@ def extent_ly(distance_ly: float | None, size_arcmin: float | None) -> float | N
     """How big it really is, small angle, two figures: the catalog's numbers are not finer."""
     if not distance_ly or not size_arcmin:
         return None
-    exact = distance_ly * math.radians(size_arcmin / 60)
+    exact = distance_ly * math.radians(size_arcmin / ARCMIN_PER_DEG)
     return round(exact, 1 - math.floor(math.log10(exact)))
 
 

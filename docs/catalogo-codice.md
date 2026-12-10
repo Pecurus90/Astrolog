@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5354 (funzioni 2925, componenti 409, costanti 2020).
+Voci: 5356 (funzioni 2925, componenti 409, costanti 2022).
 
 ## backend/astrolog/__main__.py
 
@@ -643,7 +643,6 @@ Voci: 5354 (funzioni 2925, componenti 409, costanti 2020).
 
 ## backend/astrolog/catalog/load.py
 
-- `ARCMIN_PER_DEG` costante: Arcminutes in one degree.
 - `LIKE_THE_MOON` costante: from here "like the full Moon"
 - `MOON_ARCMIN` costante: the one full Moon of the rigs' fields
 - `MORE_MOONS` costante: from here "more than N Moons"
@@ -4373,6 +4372,8 @@ Voci: 5354 (funzioni 2925, componenti 409, costanti 2020).
 
 ## backend/astrolog/units.py
 
+- `ARCMIN_PER_DEG` costante: Arcminutes in a degree.
+- `ARCSEC_PER_DEG` costante: Arcseconds in a degree.
 - `ARCSEC_PER_RAD_PER_1000` costante: Arcseconds in a radian, divided by a thousand: micron -> millimetre inside.
 - `BORTLE_BOTTOM` costante: Class 1 is natural sky, 9 open below: the ends of the reverse direction.
 - `BORTLE_FLOORS` costante: Bortle gave no bounds: ASTAP's table, as its SQM; strictly above, its 4.5 (>20.49) read as 5.
@@ -4382,6 +4383,7 @@ Voci: 5354 (funzioni 2925, componenti 409, costanti 2020).
 - `MAD_TO_SIGMA` costante: MAD to sigma on a normal law: 1/Phi^-1(3/4).
 - `MOON_DIAMETER_DEG` costante: The full Moon beside the rigs' fields, for scale.
 - `NATURAL_SKY_CD_M2` costante: Natural night-sky background, else a perfect site has infinite brightness.
+- `SECONDS_PER_HOUR` costante: Seconds in an hour.
 - `SQM_MAX` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
 - `SQM_MIN` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
 - `angular_separation_deg` funzione: Through unit vectors rather than right-ascension differences, so the 0/360 wrap is not a case to remember.

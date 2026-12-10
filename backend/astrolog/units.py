@@ -11,6 +11,12 @@ import numpy as np
 
 # Arcseconds in a radian, divided by a thousand: micron -> millimetre inside. [C 648000/pi]
 ARCSEC_PER_RAD_PER_1000 = 206.265
+# Seconds in an hour. [U]
+SECONDS_PER_HOUR = 3600
+# Arcseconds in a degree. [U]
+ARCSEC_PER_DEG = 3600
+# Arcminutes in a degree. [U]
+ARCMIN_PER_DEG = 60
 
 
 def most_frequent[T](weights: Mapping[T, int]) -> T | None:
@@ -101,7 +107,7 @@ FOCAL_TOLERANCE = 0.05
 
 # The full Moon beside the rigs' fields, for scale.
 # [C NASA NSSDC Moon Fact Sheet: apparent diameter 1896 seconds of arc, mean at opposition]
-MOON_DIAMETER_DEG = 1896 / 3600
+MOON_DIAMETER_DEG = 1896 / ARCSEC_PER_DEG
 
 
 def known_focal(value: Any) -> float | None:
@@ -200,7 +206,7 @@ def scale_from_cd(cd: tuple[float, float, float, float]) -> float:
     """Arcsec per pixel of (CD1_1, CD1_2, CD2_1, CD2_2): root of the pixel area, square or not."""
     cd11, cd12, cd21, cd22 = cd
     # [C astrometry.net util/sip.c tan_pixel_scale: sqrt(fabs(det CD)) * 3600]
-    return math.sqrt(abs(cd11 * cd22 - cd12 * cd21)) * 3600.0
+    return math.sqrt(abs(cd11 * cd22 - cd12 * cd21)) * ARCSEC_PER_DEG
 
 
 def field_deg(pixels: int | None, scale_arcsec_px_: float | None) -> float | None:
@@ -210,7 +216,7 @@ def field_deg(pixels: int | None, scale_arcsec_px_: float | None) -> float | Non
         return None
     # [C ASTAP -fov "field height", N.I.N.A. FoV: pixels x scale]: on the tangent plane, as
     # in_frame and the mosaics measure; a rig's field reads it too (Issue #141)
-    return pixels * scale_arcsec_px_ / 3600.0
+    return pixels * scale_arcsec_px_ / ARCSEC_PER_DEG
 
 
 def radius_deg(size_major_arcmin: float | None) -> float:

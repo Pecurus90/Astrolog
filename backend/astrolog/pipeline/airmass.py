@@ -2,6 +2,8 @@
 
 import math
 
+from ..units import ARCMIN_PER_DEG
+
 # Seeing at the zenith = measured / airmass^0.6 (Kolmogorov).
 SEEING_POWER = 0.6  # [C ESO La Silla seeing, eso.org/sci/facilities/lasilla/astclim/seeing.html]
 
@@ -13,7 +15,7 @@ def apparent_altitude(true_deg: float) -> float:
     if h < -1.0:
         return h
     lift_arcmin = 1.02 / math.tan(math.radians(h + 10.3 / (h + 5.11))) + 0.0019279
-    return h + lift_arcmin / 60.0
+    return h + lift_arcmin / ARCMIN_PER_DEG
 
 
 def airmass_of(altitude_deg: float) -> float | None:

@@ -3,7 +3,7 @@ it is a sentinel more than a measurement, and its sign against CROTA2 is unknown
 
 import math
 
-from ..units import scale_from_cd
+from ..units import ARCSEC_PER_DEG, scale_from_cd
 from .header_keys import HeaderLike, as_float, first
 
 ROTATION_KEYS = ("CROTA2", "CROTA1")  # header keys of the old-style rotation angle, first wins
@@ -31,7 +31,7 @@ def wcs_scale(header: HeaderLike) -> float | None:
         return scale
     cdelt1 = as_float(header.get("CDELT1"))
     if cdelt1 is not None:
-        return abs(cdelt1) * 3600.0
+        return abs(cdelt1) * ARCSEC_PER_DEG
     return None
 
 

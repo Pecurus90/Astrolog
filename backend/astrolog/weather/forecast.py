@@ -14,12 +14,13 @@ from .. import net
 from ..clock import iso_z, night_date
 from ..db.replace_table import replace_rows
 from ..site_of import Site
+from ..units import SECONDS_PER_HOUR
 from . import nights, openmeteo
 
 log = logging.getLogger(__name__)
 
 # [T] global models run every six hours; every three catches each run a few hours after release.
-REFRESH_EVERY_S = 3 * 3600
+REFRESH_EVERY_S = 3 * SECONDS_PER_HOUR
 # [T] sooner after a failed round, but not every minute: a NAS without network would hammer the
 # service for nothing.
 RETRY_S = 15 * 60

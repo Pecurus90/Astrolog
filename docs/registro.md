@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 520; senza fonte: 0.
-Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 154.
+Valori: 521; senza fonte: 0.
+Fonti: C norma: 240; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 153.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -150,7 +150,6 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T
 
 | simbolo | valore | fonte |
 |---|---|---|
-| TICK_S | `3600.0` | T |
 | refresh_orbits@router.post | `router.post("/orbits/refresh", response_model=OrbitsOut, status_cod...` | C RFC 9110 15.3.3: 202 Accepted, the work runs after the answer |
 
 ### api/pipeline.py
@@ -270,7 +269,6 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T
 | simbolo | valore | fonte |
 |---|---|---|
 | PARSEC_LY | `3.2616` | C IAU 2015 Resolution B2: 1 pc = 648000/pi au = 3.26156 ly |
-| ARCMIN_PER_DEG | `60` | U |
 | MORE_MOONS | `1.5` | D tavola v76, Riepilogo:132 |
 | LIKE_THE_MOON | `0.9` | D tavola v76, Riepilogo:132 |
 | PARSEC_STEP | `10` | D tavola v76, Riepilogo:156 |
@@ -1215,9 +1213,12 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T
 | simbolo | valore | fonte |
 |---|---|---|
 | ARCSEC_PER_RAD_PER_1000 | `206.265` | C 648000/pi |
+| SECONDS_PER_HOUR | `3600` | U |
+| ARCSEC_PER_DEG | `3600` | U |
+| ARCMIN_PER_DEG | `60` | U |
 | MAD_TO_SIGMA | `1.4826` | C Rousseeuw & Croux, JASA 88:1273, 1993 |
 | FOCAL_TOLERANCE | `0.05` | P ADR 0016 |
-| MOON_DIAMETER_DEG | `1896 / 3600` | C NASA NSSDC Moon Fact Sheet: apparent diameter 1896 seconds of arc, mean at opposition |
+| MOON_DIAMETER_DEG | `1896 / ARCSEC_PER_DEG` | C NASA NSSDC Moon Fact Sheet: apparent diameter 1896 seconds of arc, mean at opposition |
 | NATURAL_SKY_CD_M2 | `174e-6` | C Falchi 2016: "22.0 mag/arcsec2, corresponding to 174 ucd/m2" |
 | GARSTANG_OFFSET_MAG | `12.603` | C Garstang 1986 via Cinzano 2005: "V = 12.603 - 2.5 log10 L" |
 | BORTLE_FLOORS | `BORTLE_FLOORS = ((1, 21.99), (2, 21.89), (3, 21.69), (4, 21.25), (5...` | C ASTAP unit_sqm.pas bortle(): 21.99 21.89 21.69 21.25 19.50 18.94 18.38 17.80; software-ok |
@@ -1261,7 +1262,7 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T
 
 | simbolo | valore | fonte |
 |---|---|---|
-| REFRESH_EVERY_S | `3 * 3600` | T |
+| REFRESH_EVERY_S | `3 * SECONDS_PER_HOUR` | T |
 | RETRY_S | `15 * 60` | T |
 
 ### weather/history.py

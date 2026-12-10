@@ -6,6 +6,8 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 
+from .units import SECONDS_PER_HOUR
+
 
 def iso_z(instant: datetime) -> str:
     """UTC, to the millisecond, with the Z."""
@@ -155,4 +157,4 @@ def night_window(night_date_str: str, tz_name: str | None) -> tuple[datetime, fl
     day = _day_of(night_date_str)
     starts = datetime.combine(day, time(_START_HOUR), tzinfo=zone)
     ends = datetime.combine(day + timedelta(days=1), time(_START_HOUR), tzinfo=zone)
-    return starts, seconds_between(starts, ends) / 3600
+    return starts, seconds_between(starts, ends) / SECONDS_PER_HOUR

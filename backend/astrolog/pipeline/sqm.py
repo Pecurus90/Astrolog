@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ..units import sigma_from_mad
+from ..units import ARCSEC_PER_DEG, sigma_from_mad
 from .star_catalogue import MAX_FIELD_DEG, find_areas, read_area, window
 
 # Flux calibration for extended objects: whole star flux inside a 14 px annulus.
@@ -88,7 +88,7 @@ class Wcs:
 def scale_arcsec(cd1_2: float, cd2_2: float) -> float:
     """ASTAP's cdelt2 from the matrix (new_to_old_WCS), in arcseconds: the port keeps ASTAP's
     axis, not `units.scale_from_cd` (Issue #141, wanted variant)."""
-    return math.hypot(cd1_2, cd2_2) * 3600.0
+    return math.hypot(cd1_2, cd2_2) * ARCSEC_PER_DEG
 
 
 @dataclass(frozen=True)
@@ -195,7 +195,7 @@ def _catalogue_stars(
     """Up to four areas, each read bright to faint until its quota of stars on the frame."""
     h, w = shape
     cdelt1 = math.hypot(wcs.cd[0], wcs.cd[2])
-    field_org = math.hypot(w * cdelt1, h * wcs.scale_arcsec / 3600.0)
+    field_org = math.hypot(w * cdelt1, h * wcs.scale_arcsec / ARCSEC_PER_DEG)
     field = min(field_org, MAX_FIELD_DEG)
     most = round(w * h * STARS_PER_PIXEL)
     if field_org > field:

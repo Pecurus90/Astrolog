@@ -10,6 +10,7 @@ from enum import StrEnum
 import erfa
 from erfa import ErfaWarning
 
+from ..units import ARCMIN_PER_DEG, ARCSEC_PER_DEG
 from .values import Program, Value, as_count, as_number
 
 # Bias-precession matrix at J2000.0, the far end of an of-date to J2000 rotation
@@ -109,7 +110,7 @@ def _sexagesimal(written: Value | None) -> float | None:
     sign, whole, minutes, seconds = found.groups()
     if int(minutes) >= 60 or float(seconds) >= 60:
         return None
-    value = int(whole) + int(minutes) / 60 + float(seconds) / 3600
+    value = int(whole) + int(minutes) / ARCMIN_PER_DEG + float(seconds) / ARCSEC_PER_DEG
     return -value if sign == "-" else value
 
 

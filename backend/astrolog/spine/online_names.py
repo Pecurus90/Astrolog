@@ -7,6 +7,7 @@ from dataclasses import astuple, dataclass
 from .. import net
 from ..catalog import designation, lookup, sesame
 from ..db.transaction import transaction
+from ..units import ARCMIN_PER_DEG
 from ..vocab.header_value import normalize_header_value
 
 # An entry without a size still owns its point: two lists' positions of one object disagree by
@@ -97,10 +98,10 @@ def _entry_of(conn: sqlite3.Connection, found: sesame.Found) -> str | None:
     named = lookup.by_designation(conn, found.oname)
     if named is not None:
         return named.slug
-    radius_deg = max(conn.execute(_WIDEST).fetchone()[0], POINT_REACH_ARCMIN / 60)
+    radius_deg = max(conn.execute(_WIDEST).fetchone()[0], POINT_REACH_ARCMIN / ARCMIN_PER_DEG)
     for near in lookup.in_cone(conn, found.ra_deg, found.dec_deg, radius_deg):
         size = near.size_major_arcmin
         reach = max(size / 2, POINT_REACH_ARCMIN) if size else POINT_REACH_ARCMIN
-        if near.sep_deg * 60 <= reach:
+        if near.sep_deg * ARCMIN_PER_DEG <= reach:
             return near.slug
     return None

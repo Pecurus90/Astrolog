@@ -14,7 +14,7 @@ from skyfield.framelib import ecliptic_frame
 from skyfield.positionlib import Apparent
 
 from ..clock import midnight_of, night_span, seconds_between, spans_s
-from ..units import angular_separations_deg
+from ..units import SECONDS_PER_HOUR, angular_separations_deg
 from . import (
     ASTRO_DEG,
     CALENDAR_STEP_MIN,
@@ -370,7 +370,7 @@ class PhaseEvent:
 def main_phases(start: dt.datetime, end: dt.datetime) -> list[PhaseEvent]:
     """New and full Moon between two instants: the phase angle crossing 0 and 180, on an hourly
     grid and interpolated. In UTC."""
-    hours = int(seconds_between(start, end) // 3600)
+    hours = int(seconds_between(start, end) // SECONDS_PER_HOUR)
     instants = [start.astimezone(dt.UTC) + dt.timedelta(hours=h) for h in range(hours + 1)]
     offsets, _ = _offsets_and_elongations(instants)
     angles = [float(o) % 360 for o in offsets]

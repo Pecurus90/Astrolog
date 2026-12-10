@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
+from ..units import ARCMIN_PER_DEG
 from . import project_panels
 from .project_panels import Framing
 from .project_tonight import HALF_HOUR
@@ -86,10 +87,10 @@ def outline(shape: Shape, f: Framing, points: int = OUTLINE_POINTS) -> list[tupl
     if shape.major_arcmin is None or centre is None:
         return []
     half_a, half_b, angle = shape.axes_deg()
-    a, b, rad = half_a * 60, half_b * 60, math.radians(angle)
+    a, b, rad = half_a * ARCMIN_PER_DEG, half_b * ARCMIN_PER_DEG, math.radians(angle)
     ux, uy = -math.sin(rad), -math.cos(rad)
     vx, vy = -uy, ux
-    cx, cy = centre[0] * 60, centre[1] * 60
+    cx, cy = centre[0] * ARCMIN_PER_DEG, centre[1] * ARCMIN_PER_DEG
     return [
         (
             cx + a * math.cos(t) * ux + b * math.sin(t) * vx,
@@ -110,7 +111,7 @@ def panels(f: Framing, width_deg: float, height_deg: float) -> list[list[tuple[f
             sky = project_panels.shift(f, cx + sx * width_deg / 2, cy + sy * height_deg / 2)
             at = project_panels.unshift(screen, *sky)
             assert at is not None  # a panel's corner lies within a half turn of its centre
-            corners.append((at[0] * 60, at[1] * 60))
+            corners.append((at[0] * ARCMIN_PER_DEG, at[1] * ARCMIN_PER_DEG))
         shapes.append(corners)
     return shapes
 

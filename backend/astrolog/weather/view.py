@@ -15,6 +15,7 @@ from ..ephemeris import RISESET_DEG, moon, planets, sun
 from ..ephemeris.sun import Sky
 from ..levels import MoonRule, broadband_dark_s, shooting
 from ..site_of import Site
+from ..units import SECONDS_PER_HOUR
 from . import dew, events, judge, openmeteo, position, score, setups, verdict
 from .fetches import Source
 
@@ -89,7 +90,7 @@ def _skies(
     )
     starts = [datetime.fromisoformat(a) for a, _ in windows]
     hours = [
-        (datetime.fromisoformat(b) - start).total_seconds() / 3600
+        (datetime.fromisoformat(b) - start).total_seconds() / SECONDS_PER_HOUR
         for start, (_, b) in zip(starts, windows, strict=True)
     ]
     lat, lon = site.latitude, site.longitude
