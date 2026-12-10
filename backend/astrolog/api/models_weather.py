@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from ..levels import MOON_BRIGHT_PCT
+from ..levels import MOON_BRIGHT_PCT, Shooting
 from ..weather.score import GOOD_FROM, UNCERTAIN_FROM
 from .models_gear_numbers import Missing
 
@@ -256,7 +256,7 @@ class WeatherBriefOut(WeatherSkyOut):
         description="Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`),"
         " split as Tonight splits it; `None` without the night's sky.",
     )
-    shooting: Literal["broadband", "narrowband", "mixed"] | None = Field(
+    shooting: Shooting | None = Field(
         default=None,
         description="The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write "
         "it, lit at midnight), in the window the night is judged on (the nautical dark where none "
