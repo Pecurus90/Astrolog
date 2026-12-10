@@ -101,7 +101,8 @@ class PlannerFrame(BaseModel):
     seeing_state: SeeingState
     setups: list[SetupFrame]
     mosaic_max: int = Field(
-        MOSAIC_MAX, description="Panels a side the mosaic stepper reaches, as cols and rows take."
+        default=MOSAIC_MAX,
+        description="Panels a side the mosaic stepper reaches, as cols and rows take.",
     )
 
 
