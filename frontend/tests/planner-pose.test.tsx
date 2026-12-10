@@ -60,7 +60,7 @@ function proposta(p: Partial<PlannerCreate> = {}): PlannerCreate {
     star_frames: null,
     stars_s: 0,
     star_title: null,
-    stars_missing: false,
+    stars_missing: [],
     addable: [{ name: "SII", passband: "SII" }],
     others: [],
     panels: 1,
@@ -334,10 +334,14 @@ describe("Pose", () => {
     )
     expect(carta.textContent).toContain("Stelle \u{00b7} senza filtro")
     pulisci()
-    const mancano = pose(proposta({ stars: true, stars_missing: true }))
+    const mancano = pose(proposta({ stars: true, stars_missing: ["R", "G", "B"] }))
     expect(mancano.carta.textContent).toContain("Stelle \u{00b7} mancano R, G, B")
     expect(mancano.carta.textContent).toContain("In Attrezzatura questo setup non ha R, G e B")
     expect(screen.queryByRole("button", { name: "Cinque frame in pi\u{00f9}" })).toBeNull()
+    pulisci()
+    const gb = pose(proposta({ stars: true, stars_missing: ["G", "B"] })) // #136
+    expect(gb.carta.textContent).toContain("Stelle \u{00b7} mancano G, B")
+    expect(gb.carta.textContent).toContain("questo setup non ha G e B:")
   })
 })
 

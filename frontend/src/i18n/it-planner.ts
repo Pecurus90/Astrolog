@@ -423,9 +423,9 @@ export const itPlanner = {
   "planner.crea.stars.sub": "frame corti a colori, per le stelle delle immagini a banda stretta",
   "planner.crea.stars.title": "Stelle \u{00b7} {f}",
   "planner.crea.stars.none": "Stelle \u{00b7} senza filtro",
-  "planner.crea.stars.missing": "Stelle \u{00b7} mancano R, G, B",
+  "planner.crea.stars.missing": "Stelle \u{00b7} mancano {f}",
   "planner.crea.stars.missing.sub":
-    "In Attrezzatura questo setup non ha R, G e B: aggiungili l\u{00ec}, o scegli un altro setup.",
+    "In Attrezzatura questo setup non ha {f}: aggiungi l\u{00ec} i filtri, o scegli un altro setup.",
   "planner.crea.stars.one.sub": "{n} frame, {ore}",
   "planner.crea.stars.many.sub": "in parti uguali: {n} frame per filtro, {ore}",
   "planner.crea.stars.exposure.aria": "Posa dei frame per le stelle, in secondi",

@@ -6967,9 +6967,9 @@ export interface components {
             star_title: string | null;
             /**
              * Stars Missing
-             * @description On, mono, no R, G and B in the setup: 'mancano R, G, B', no rows.
+             * @description On, mono, no rows: the R, G, B the setup lacks, 'mancano G, B'; [] else.
              */
-            stars_missing: boolean;
+            stars_missing: string[];
             /**
              * Addable
              * @description The setup's filters not in the rows.

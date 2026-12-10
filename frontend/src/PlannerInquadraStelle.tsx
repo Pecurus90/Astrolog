@@ -3,7 +3,7 @@ import { useState } from "react"
 import type { PlannerCreate } from "./api/planner"
 import type { components } from "./api/schema"
 import { CampoIntero, NIENTE, SceltaBinning, binningDi } from "./componenti/CampoIntero"
-import { numero, oreEMinuti, t } from "./i18n"
+import { numero, oreEMinuti, t, unite } from "./i18n"
 
 type RigaChiesta = components["schemas"]["FilterRowIn"]
 type Riga = components["schemas"]["CreateRow"]
@@ -143,6 +143,7 @@ export function Stelle({
   const r0 = p.star_filters[0]
   const n = p.star_frames ?? 0
   const piu = righe.length > 1
+  const manca = p.stars_missing.length > 0
   const manda = (frame: number, posa?: number) =>
     onStelle(
       true,
@@ -178,19 +179,19 @@ export function Stelle({
             <i
               aria-hidden="true"
               className="al-plan__tondo-13"
-              style={{ background: p.stars_missing ? "var(--tenue)" : piu ? RGB : "var(--testo)" }}
+              style={{ background: manca ? "var(--tenue)" : piu ? RGB : "var(--testo)" }}
             />
             <span className="al-plan__colonna-30">
               <b className="al-plan__testo-4" style={{ fontSize: foglio ? 15 : 14 }}>
-                {p.stars_missing
-                  ? t("planner.crea.stars.missing")
+                {manca
+                  ? t("planner.crea.stars.missing", { f: p.stars_missing.join(", ") })
                   : p.star_title === null
                     ? t("planner.crea.stars.none")
                     : t("planner.crea.stars.title", { f: p.star_title })}
               </b>
               <span className="al-plan__testo-61">
-                {p.stars_missing
-                  ? t("planner.crea.stars.missing.sub")
+                {manca
+                  ? t("planner.crea.stars.missing.sub", { f: unite(p.stars_missing) })
                   : piu
                     ? t("planner.crea.stars.many.sub", { n: numero(n), ore })
                     : t("planner.crea.stars.one.sub", { n: numero(n), ore })}

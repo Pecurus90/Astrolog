@@ -86,7 +86,7 @@ def test_stars_come_in_frames_with_their_hours_and_every_row_its_start(banco):
     client.put("/api/v1/settings/nina/cameras", json=body)
     p = client.post(URL.format("m-31"), json={"rig_id": rig, "stars": True}).json()
     assert (p["star_frames"], p["stars_s"]) == (20, 1800)
-    assert (p["star_title"], p["stars_missing"]) == ("R, G, B", False)
+    assert (p["star_title"], p["stars_missing"]) == ("R, G, B", [])
     assert {(r["start_gain"], r["start_offset"], r["start_binning"]) for r in p["filters"]} == {
         (100, 50, 1)
     }

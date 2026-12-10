@@ -128,8 +128,8 @@ class PlannerCreate(BaseModel):
     star_title: str | None = Field(
         description="'Baader R, G, B': the names, a shared brand once; null: no filter."
     )
-    stars_missing: bool = Field(
-        description="On, mono, no R, G and B in the setup: 'mancano R, G, B', no rows."
+    stars_missing: list[str] = Field(
+        description="On, mono, no rows: the R, G, B the setup lacks, 'mancano G, B'; [] else."
     )
     addable: list[CreateFilter] = Field(description="The setup's filters not in the rows.")
     others: list[CreateFilter] = Field(description="'Tutti i filtri': Gear's others.")

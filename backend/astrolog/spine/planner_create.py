@@ -145,7 +145,7 @@ class Proposal:
     rows: list[Row]
     stars: bool
     star_rows: list[Row]
-    stars_missing: bool  # on, mono, the setup lacks R, G or B
+    stars_missing: list[str]  # on, mono, no rows: the passbands of R, G, B the setup lacks
     addable: list[Filter]  # the setup's filters not in the rows
     others: list[Filter]  # the other filters of Gear, closed under "Tutti i filtri"
     total_s: float | None
@@ -223,6 +223,12 @@ def star_filters(
         rgb = [next((f for f in filters if f.passband == p), None) for p in "RGB"]
         return [f for f in rgb if f is not None] if all(rgb) else []
     return [f for f in (*project, *filters) if f.band == "broad"][:1] or [_NONE]
+
+
+def missing_rgb(filters: Sequence[Filter]) -> list[str]:
+    """R, G, B the setup lacks: "mancano G, B" (#136)."""
+    have = {f.passband for f in filters}
+    return [p for p in "RGB" if p not in have]
 
 
 def star_title(names: Sequence[str]) -> str | None:
@@ -398,7 +404,7 @@ def propose(setup: Setup, type_code: str | None, ask: Ask, prefs: config.Prefere
     return Proposal(
         schemes=[(s, offered(s, setup.filters)) for s in _order(type_code, setup.mono)],
         scheme=scheme, rows=rows, stars=stars, star_rows=star_rows,
-        stars_missing=stars and not star_rows,
+        stars_missing=missing_rgb(setup.filters) if stars and not star_rows else [],
         addable=[f for f in setup.filters if f.key not in have],
         others=[f for f in setup.owned
                 if f.key not in have and f not in setup.filters],  # fmt: skip

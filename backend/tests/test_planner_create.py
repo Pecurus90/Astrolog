@@ -108,8 +108,14 @@ def test_colour_stars_take_the_project_broad_filter_before_the_setup_one():
 
 def test_a_mono_setup_without_r_g_b_keeps_stars_on_and_says_they_are_missing():
     p = propose(_setup([LRGBHA[0], LRGBHA[4]]), "GALAXY", Ask(stars=True), PREFS)
-    assert (p.stars, p.star_rows, p.stars_missing) == (True, [], True)
+    assert (p.stars, p.star_rows, p.stars_missing) == (True, [], ["R", "G", "B"])
     assert not propose(_setup(), "GALAXY", Ask(stars=True), PREFS).stars_missing
+
+
+def test_a_mono_setup_with_r_only_says_g_and_b_are_missing():
+    """#136: Lum, R, N, X: mancano G e B, non R, G, B."""
+    p = propose(_setup(LRGBHA[:2]), "GALAXY", Ask(stars=True), PREFS)
+    assert (p.star_rows, p.stars_missing) == ([], ["G", "B"])
 
 
 @pytest.mark.parametrize(

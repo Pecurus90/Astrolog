@@ -419,9 +419,9 @@ export const enPlanner = {
   "planner.crea.stars.sub": "short colour exposures, for the stars of narrowband images",
   "planner.crea.stars.title": "Stars \u{00b7} {f}",
   "planner.crea.stars.none": "Stars \u{00b7} no filter",
-  "planner.crea.stars.missing": "Stars \u{00b7} R, G, B missing",
+  "planner.crea.stars.missing": "Stars \u{00b7} {f} missing",
   "planner.crea.stars.missing.sub":
-    "In Equipment this setup has no R, G and B: add them there, or choose another setup.",
+    "In Equipment this setup has no {f}: add the filters there, or choose another setup.",
   "planner.crea.stars.one.sub": "{n} frames, {ore}",
   "planner.crea.stars.many.sub": "in equal parts: {n} frames per filter, {ore}",
   "planner.crea.stars.exposure.aria": "Exposure of the star frames, in seconds",
