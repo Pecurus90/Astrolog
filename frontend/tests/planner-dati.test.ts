@@ -4,6 +4,8 @@
  * cio' che `/planner/object/{key}` e il suo `frame` scrivono diventa la frase della tavola v84.
  * Il componente formatta e basta: qui si prova che formatta ogni stato, non che calcola.
  */
+import { cleanup, render, screen } from "@testing-library/react"
+import { createElement } from "react"
 import { describe, expect, it } from "vitest"
 
 import type { PlannerFrame, PlannerObject, SetupFrame } from "../src/api/planner"
@@ -31,6 +33,7 @@ import {
   campionamento,
   frameDelSetup,
   notaDelSeeing,
+  SetupVirtuale,
   rigaDelCampo,
 } from "../src/PlannerInquadraSetup"
 
@@ -171,6 +174,30 @@ describe("Inquadratura, le righe del setup", () => {
   it("campo, scala e rapporto focale; senza rapporto niente punto in coda", () => {
     expect(rigaDelCampo(setup())).toBe("1,5° × 1° · 1,23″/px · f/5,6")
     expect(rigaDelCampo(setup({ focal_ratio: null }))).toBe("1,5° × 1° · 1,23″/px")
+  })
+
+  it("il setup virtuale scrive campo e scala come il setup, o chiede la focale", () => {
+    const prova = { focale: "", fattore: 1, sensore: null, camera: "mono" as const }
+    const monta = (campo: SetupFrame | null) =>
+      render(
+        createElement(SetupVirtuale, {
+          prova,
+          onProva: () => undefined,
+          gruppi: [],
+          sensoriCarico: false,
+          campo,
+          onUsa: null,
+          tornaA: null,
+          onTorna: () => undefined,
+          onChiudi: () => undefined,
+        }),
+      )
+    monta(setup())
+    expect(screen.getByText("Campo 1,5° × 1° · 1,23″/px")).toBeTruthy()
+    cleanup()
+    monta(null)
+    expect(screen.getByText("Scrivi la focale per vedere il campo.")).toBeTruthy()
+    cleanup()
   })
 
   it("il campionamento in ogni classe, col consiglio di planner.md", () => {

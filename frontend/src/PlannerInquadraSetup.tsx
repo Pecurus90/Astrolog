@@ -36,11 +36,20 @@ export function PillolaDelCampo({ fit, breve = false }: { fit: Fit; breve?: bool
   )
 }
 
+type Campo = { width_deg: number; height_deg: number; scale_arcsec_px: number }
+
+/** Field and scale written, the setup's and the trial's. */
+function campoEScala(c: Campo): { campo: string; scala: string } {
+  return {
+    campo: campoScritto(c.width_deg, c.height_deg),
+    scala: t("planner.setup.scale", { s: decimali(c.scale_arcsec_px, 2) }),
+  }
+}
+
 /** Field, scale and focal ratio, as the setup's card (ADR 0021). */
 export function rigaDelCampo(s: SetupFrame): string {
   return t("planner.setup.field", {
-    campo: campoScritto(s.width_deg, s.height_deg),
-    scala: t("planner.setup.scale", { s: decimali(s.scale_arcsec_px, 2) }),
+    ...campoEScala(s),
     f: s.focal_ratio === null ? "" : t("planner.setup.ratio", { n: alPiu(s.focal_ratio, 1) }),
   }).replace(/ \u{00b7} $/u, "")
 }
@@ -334,12 +343,7 @@ export function SetupVirtuale({
         }))}
       />
       <span className="al-plan__testo-49">
-        {campo
-          ? t("planner.trial.field", {
-              campo: campoScritto(campo.width_deg, campo.height_deg),
-              scala: t("planner.setup.scale", { s: decimali(campo.scale_arcsec_px, 2) }),
-            })
-          : t("planner.trial.field.none")}
+        {campo ? t("planner.trial.field", campoEScala(campo)) : t("planner.trial.field.none")}
       </span>
       <span className="al-plan__riga-40">
         <button

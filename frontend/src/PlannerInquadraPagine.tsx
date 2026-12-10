@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 
 import { Menu } from "./Menu"
+import { lettoDalBrowser, scrittoNelBrowser } from "./memoriaDelBrowser"
 import { SegnoDellaScansione, nomeConScansione, statoDi, useStato } from "./Scansiona"
 import { Tratto } from "./TelaioComune"
 import { ICONE, nomeDellaScheda, schedeDelTelefono } from "./TelaioTelefono"
@@ -141,25 +142,13 @@ export function AltroSulCielo({ onChiudi }: { onChiudi: () => void }) {
   )
 }
 
-function giaVisto(): boolean {
-  try {
-    return localStorage.getItem(GESTI_VISTI) === "1"
-  } catch {
-    return false
-  }
-}
-
 /** Whether the help is still due and how to dismiss it for good on this browser. */
 export function useAiuto(): { dovuto: boolean; via: () => void } {
-  const [dovuto, setDovuto] = useState(() => !giaVisto())
+  const [dovuto, setDovuto] = useState(() => lettoDalBrowser(GESTI_VISTI) !== "1")
   return {
     dovuto,
     via: () => {
-      try {
-        localStorage.setItem(GESTI_VISTI, "1")
-      } catch {
-        // a private window does not remember: the help goes until the page closes
-      }
+      scrittoNelBrowser(GESTI_VISTI, "1")
       setDovuto(false)
     },
   }

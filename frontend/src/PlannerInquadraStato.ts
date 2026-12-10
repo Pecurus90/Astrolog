@@ -12,7 +12,7 @@ import {
   useSetupDellAttrezzatura,
 } from "./api/planner"
 import type { components } from "./api/schema"
-import type { Salvataggio } from "./api/salvataggio"
+import { type Salvataggio, obiettivoDi } from "./api/salvataggio"
 import type { SegnoAvviso } from "./componenti/Avviso"
 import { cieloSecondi, gradi, nomeDelMese, numero, oreEMinuti, t } from "./i18n"
 import { campoScritto, misuraAngolare, puntoDiAdesso } from "./PlannerDati"
@@ -341,23 +341,14 @@ export function useInquadra({
   const pannelli = pc?.panels ?? 1
   // A mosaic's goals go to every panel, equal (planner_create `_SAVED`); one field: panel 0
   type RigaCrea = NonNullable<typeof pc>["filters"][number]
-  const obiettivo = (x: RigaCrea, panel: number) => ({
-    filter: x.filter_name,
-    panel,
-    goal_s: x.goal_s,
-    exposure_s: x.exposure_s,
-    gain: x.gain,
-    offset: x.offset,
-    binning: x.binning,
-  })
   const numeri = pannelli > 1 ? Array.from({ length: pannelli }, (_, i) => i + 1) : [0]
   // A row without goal and without hours done says nothing: not written (#134)
   const perPannello = (rr: RigaCrea[]) =>
     rr
       .filter((x) => x.goal_s !== null || x.done_s > 0)
-      .flatMap((x) => numeri.map((n) => obiettivo(x, n)))
+      .flatMap((x) => numeri.map((n) => obiettivoDi(x, n)))
   // Star frames are no goal of the project: the whole field
-  const stelle = pc?.stars ? pc.star_filters.map((x) => obiettivo(x, 0)) : []
+  const stelle = pc?.stars ? pc.star_filters.map((x) => obiettivoDi(x, 0)) : []
   const scritto = nomeScritto.trim()
   const nomeSalvato = scritto && scritto !== r.name ? scritto : null
   const spostato = Object.keys(cambi).length > 0

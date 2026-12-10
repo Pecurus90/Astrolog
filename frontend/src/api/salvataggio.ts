@@ -20,20 +20,29 @@ export type Esito =
   | { ok: false; codice: "hours_would_drop"; perse: number }
   | { ok: false; codice: "project_exists" }
 
+type RigaConObiettivo = {
+  [K in "goal_s" | "exposure_s" | "gain" | "offset" | "binning"]: number | null
+} & { filter_name: string | null }
+
+/** One goal row as the project writes it, for `panel` (0 the whole field). */
+export function obiettivoDi(x: RigaConObiettivo, panel: number): Obiettivo {
+  return {
+    filter: x.filter_name,
+    panel,
+    goal_s: x.goal_s,
+    exposure_s: x.exposure_s,
+    gain: x.gain,
+    offset: x.offset,
+    binning: x.binning,
+  }
+}
+
 /** The project as it was, as a PATCH that writes it back (rows Gear no longer names stay out). */
 function comeEra(d: Dettaglio): ProgettoCambiato {
   const righe = (ruolo: "light" | "stars"): Obiettivo[] =>
     d.plan
       .filter((g) => g.role === ruolo && (g.filter_key === "" || g.filter_name !== null))
-      .map((g) => ({
-        filter: g.filter_name,
-        panel: g.panel,
-        goal_s: g.goal_s,
-        exposure_s: g.exposure_s,
-        gain: g.gain,
-        offset: g.offset,
-        binning: g.binning,
-      }))
+      .map((g) => obiettivoDi(g, g.panel))
   return {
     name: d.name,
     framing: d.framing,

@@ -38,27 +38,14 @@ import {
   statistica,
 } from "./MisureDati"
 import { FramePerFrame } from "./FramePerFrame"
+import { lettoDalBrowser, scrittoNelBrowser } from "./memoriaDelBrowser"
 import { AConfronto, IlFrame, PerFiltro } from "./MisureSezioni"
 import { TiltCurvatura } from "./TiltCurvatura"
 
 const RICORDA = "astrolog.misure.altra"
 
-function letta(): string | null {
-  try {
-    return localStorage.getItem(RICORDA)
-  } catch {
-    return null
-  }
-}
-
-function ricorda(v: string | null): void {
-  try {
-    if (v) localStorage.setItem(RICORDA, v)
-    else localStorage.removeItem(RICORDA)
-  } catch {
-    // una finestra privata non ricorda: la scelta vale finche' la pagina e' aperta
-  }
-}
+const letta = (): string | null => lettoDalBrowser(RICORDA)
+const ricorda = (v: string | null): void => scrittoNelBrowser(RICORDA, v)
 
 export function MisureDeiFrame({
   misure,
