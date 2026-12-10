@@ -252,6 +252,31 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/ephemeris/frames.py _from_site -> backend/astrolog/ephemeris/moon.py separations_deg: diversa perche' quella e' la Luna verso un punto solo, questa verso il centro di ogni frame; la separazione e' units.angular_separations_deg in entrambe
+backend/astrolog/ephemeris/frames.py _from_site -> backend/astrolog/ephemeris/moon.py _offsets_and_elongations: diversa perche' quella da' gli scarti per il disegno della Luna
+backend/astrolog/ephemeris/frames.py _from_site -> backend/astrolog/ephemeris/bodies.py _altaz: diversa perche' quella da' altezza e azimut di un corpo
+backend/astrolog/ephemeris/frames.py _from_site -> backend/astrolog/ephemeris/frames.py moon_and_sun: diversa perche' quella raggruppa i frame per sito e la chiama
+backend/astrolog/ephemeris/frames.py _from_site -> backend/astrolog/ephemeris/moon.py altitudes: diversa perche' quella da' solo le altezze della Luna
+backend/astrolog/ephemeris/moon.py separations_deg -> backend/astrolog/ephemeris/moon.py separations_many_deg: diversa perche' quella e' un istante e molti punti, questa molti istanti e un punto
+backend/astrolog/ephemeris/moon.py separations_deg -> backend/astrolog/ephemeris/frames.py _from_site: diversa perche' quella compone Luna e Sole di ogni frame
+backend/astrolog/ephemeris/moon.py separations_deg -> backend/astrolog/pipeline/sky.py _sky: diversa perche' quella scrive il cielo di un frame
+backend/astrolog/ephemeris/moon.py separations_deg -> backend/astrolog/units.py angular_separations_deg: diversa perche' la usa: posizione della Luna dal sito, poi la separazione di units
+backend/astrolog/ephemeris/moon.py separations_deg -> backend/astrolog/units.py angular_separation_deg: diversa perche' quella e' fra due punti dati, questa calcola la Luna
+backend/astrolog/ephemeris/moon.py separations_many_deg -> backend/astrolog/ephemeris/moon.py separations_deg: diversa perche' quella e' molti istanti e un punto
+backend/astrolog/ephemeris/moon.py separations_many_deg -> backend/astrolog/units.py angular_separations_deg: diversa perche' la usa dopo aver calcolato la Luna
+backend/astrolog/ephemeris/moon.py separations_many_deg -> backend/astrolog/pipeline/sky.py _sky: diversa perche' quella scrive il cielo di un frame
+backend/astrolog/ephemeris/moon.py separations_many_deg -> backend/astrolog/units.py angular_separation_deg: diversa perche' quella e' fra due punti dati
+backend/astrolog/ephemeris/moon.py separations_many_deg -> backend/astrolog/ephemeris/many.py _unit: diversa perche' quella fa versori per l'altezza
+backend/astrolog/units.py angular_separation_deg -> backend/astrolog/pipeline/sky.py _sky: diversa perche' quella scrive il cielo di un frame
+backend/astrolog/units.py angular_separation_deg -> backend/astrolog/catalog/load.py unit_vector: diversa perche' quella scrive i versori del catalogo per la ricerca
+backend/astrolog/units.py angular_separation_deg -> backend/astrolog/units.py angular_separations_deg: diversa perche' e' la stessa per due punti: la chiama
+backend/astrolog/units.py angular_separation_deg -> backend/astrolog/ephemeris/moon.py separations_many_deg: diversa perche' quella calcola la Luna
+backend/astrolog/units.py angular_separation_deg -> backend/astrolog/spine/identify_decide.py _between: diversa perche' la usa fra due ipotesi
+backend/astrolog/units.py angular_separations_deg -> backend/astrolog/spine/identify_geometry.py tangent_offset_deg: diversa perche' quella e' lo scarto sul piano tangente, non l'arco
+backend/astrolog/units.py angular_separations_deg -> backend/astrolog/pipeline/sky.py _sky: diversa perche' quella scrive il cielo di un frame
+backend/astrolog/units.py angular_separations_deg -> backend/astrolog/ephemeris/many.py _unit: diversa perche' quella fa versori per l'altezza
+backend/astrolog/units.py angular_separations_deg -> backend/astrolog/pipeline/star_catalogue.py window: diversa perche' quella sceglie le stelle in una finestra
+backend/astrolog/units.py angular_separations_deg -> backend/astrolog/ephemeris/moon.py separations_many_deg: diversa perche' quella calcola la Luna e poi la chiama
 backend/astrolog/spine/catalog_sky.py _year_basis -> backend/astrolog/spine/catalog_sky.py tonight_basis: diversa perche' quella e' la base di stanotte, questa dell'anno
 backend/astrolog/spine/catalog_sky.py _year_basis -> backend/astrolog/api/year.py this_year: diversa perche' quella dice l'anno corrente alla pagina
 backend/astrolog/spine/catalog_sky.py _year_basis -> backend/astrolog/spine/catalog_sky.py _year: diversa perche' quella calcola l'anno, questa dice da cosa dipende

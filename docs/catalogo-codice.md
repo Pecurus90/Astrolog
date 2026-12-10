@@ -900,7 +900,6 @@ Voci: 5354 (funzioni 2923, componenti 409, costanti 2022).
 - `_COMPASS` costante: The sixteen compass points, clockwise from north.
 - `_MAIN_PHASES` costante: Main phases are instants: the night holding one takes its name, between them half lit splits.
 - `_WAXING` costante: Phases lit on the right as seen from the northern hemisphere.
-- `_apart` funzione: Angular distance, degrees, from the Moon (radians) to points given in degrees.
 - `_ecliptic_longitudes` funzione: Degrees, one per instant asked, on the true ecliptic of date: in the Moon-Sun difference the equinox, true or mean, cancels out.
 - `_join` funzione: Appends a stretch, merging it into the last one when they touch.
 - `_lit` funzione: Illuminated fraction from elongation: 0 with Moon and Sun together, 1 when opposite.
@@ -4384,6 +4383,7 @@ Voci: 5354 (funzioni 2923, componenti 409, costanti 2022).
 - `SQM_MAX` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
 - `SQM_MIN` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
 - `angular_separation_deg` funzione: Through unit vectors rather than right-ascension differences, so the 0/360 wrap is not a case to remember.
+- `angular_separations_deg` funzione: The same over numpy arrays, broadcast: one point against a catalogue or a night (#141).
 - `believable_sqm` funzione: An absurd estimate is neither saved nor shown: it is treated as no answer.
 - `bortle_of` funzione: Bortle class 1-9 of a sky brightness in mag/arcsec2, by ASTAP's floors; None without one.
 - `field_deg` funzione: An unknown field is not invented: the solver would rather search by itself than search the wrong field.

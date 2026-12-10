@@ -6,8 +6,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
-from skyfield.functions import angle_between
 
+from ..units import angular_separations_deg
 from . import bodies, moon
 
 
@@ -53,7 +53,11 @@ def _from_site(
     toward = bodies.astrometric("moon", instants, site)
     moon_alt = np.asarray(toward.apparent().altaz()[0].degrees)
     sun_alt = np.asarray(bodies.observed("sun", instants, site).altaz()[0].degrees)
-    separation = np.degrees(angle_between(toward.position.au, directions(centres)))
+    ra, dec, _ = toward.radec()
+    known = [c or (0.0, 0.0) for c in centres]
+    separation = angular_separations_deg(
+        np.asarray(ra.degrees), np.asarray(dec.degrees), *np.array(known, dtype=float).T
+    )
     lit = moon.lit_fractions(instants)
     return [
         MoonAndSun(float(moon_alt[k]), None if centres[k] is None else float(separation[k]),

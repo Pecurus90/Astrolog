@@ -7,6 +7,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from decimal import Decimal
 from typing import Any
 
+import numpy as np
+
 # Arcseconds in a radian, divided by a thousand: micron -> millimetre inside. [C 648000/pi]
 ARCSEC_PER_RAD_PER_1000 = 206.265
 
@@ -227,8 +229,11 @@ def angular_separation_deg(
 ) -> float:
     """Through unit vectors rather than right-ascension differences, so the 0/360 wrap is not a
     case to remember."""
-    ra1, dec1, ra2, dec2 = map(math.radians, (ra1_deg, dec1_deg, ra2_deg, dec2_deg))
-    cos_sep = math.sin(dec1) * math.sin(dec2) + math.cos(dec1) * math.cos(dec2) * math.cos(
-        ra1 - ra2
-    )
-    return separation_deg_from_cosine(cos_sep)
+    return float(angular_separations_deg(ra1_deg, dec1_deg, ra2_deg, dec2_deg))
+
+
+def angular_separations_deg(ra1_deg: Any, dec1_deg: Any, ra2_deg: Any, dec2_deg: Any) -> Any:
+    """The same over numpy arrays, broadcast: one point against a catalogue or a night (#141)."""
+    ra1, dec1, ra2, dec2 = (np.radians(v) for v in (ra1_deg, dec1_deg, ra2_deg, dec2_deg))
+    cos_sep = np.sin(dec1) * np.sin(dec2) + np.cos(dec1) * np.cos(dec2) * np.cos(ra1 - ra2)
+    return np.degrees(np.arccos(np.clip(cos_sep, -1.0, 1.0)))
