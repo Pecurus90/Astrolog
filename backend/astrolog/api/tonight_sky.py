@@ -10,7 +10,8 @@ from ..clock import midnight_of, night_date, night_window, now_iso, seconds_betw
 from ..db import config
 from ..db.replace_table import replace_rows
 from ..ephemeris import moon, planets, sun
-from ..levels import Verdict, moon_level
+from ..levels import Verdict, broadband_dark_s, moon_level
+from ..levels import shooting as levels_shooting
 from ..site_of import Site, home_site, home_tonight
 from ..spine import project_ahead
 from .models_tonight import (
@@ -143,7 +144,9 @@ def sky_of(conn: sqlite3.Connection, home: Site, the_night: str) -> TonightOut |
     shooting = _shooting(spans, word)
     planets_out = [_planet(p, span) for p in tracks]
     dark_s = round(spans_s(dark))
+    broad = broadband_dark_s(moon_phase.illumination_pct, dark_s, spans_s(spans.moonless), rule)
     return TonightOut(
+        shooting_kind=levels_shooting(round(broad), dark_s - round(broad)),
         dark_returns=None if dark_s else sun.dark_returns(the_night, home.latitude, home.longitude),
         highest_planet=_highest_planet(planets_out),
         shooting=shooting,

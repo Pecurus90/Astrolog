@@ -1,6 +1,7 @@
 import type { components } from "./api/schema"
 import type { CellaMeteo } from "./componenti/CardMeteo"
 import type { Esito } from "./componenti/Pillola"
+import { TIPO_RIPRESA } from "./componenti/Ripresa"
 import type { NotteStriscia } from "./componenti/Striscia"
 import { bandeDellaPosa, ESITO, esitoDellaNotte, orePosa } from "./DashboardDati"
 import {
@@ -352,6 +353,7 @@ export function lunaDellaNotte(
 ): { tipo: "larga" | "stretta" | "mista"; testo: string; breve: string } | null {
   const m = n.measures.find((x) => x.code === "moon")
   if (!m || !m.level || m.known_hours === 0 || !m.known_since || !m.known_until) return null
+  if (!n.shooting) return null
   const pct = numero(Math.round(m.value ?? 0))
   const da = oraDelSito(m.known_since)
   const a = oraDelSito(m.known_until)
@@ -374,7 +376,7 @@ export function lunaDellaNotte(
           ? t("meteo.moon.rest.before", { libera, da: ore.da })
           : t("meteo.moon.rest.around", { libera, ...ore })
   const luna = t("meteo.moon", { pct, quando })
-  const tipo = m.level !== "nogo" ? "larga" : tutta ? "stretta" : "mista"
+  const tipo = TIPO_RIPRESA[n.shooting]
   const lungo = resto({ da, a })
   return {
     tipo,

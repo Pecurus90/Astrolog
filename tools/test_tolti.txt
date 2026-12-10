@@ -1041,3 +1041,5 @@ test_the_altitude_row_by_value_and_by_the_objects_mark_say_the_altitude - Issue 
 test_the_altitude_row_reads_the_objects_low_mark - Issue #141, Marco 10/12/2026: niente soglia dell'oggetto; diventa test_the_altitude_row_reads_the_planner_altitude
 test_the_end_of_behind_s_round_writes_it - Issue #141, Marco 10/12/2026: un'altezza minima sola, pipeline_low_objects tolta
 test_the_threshold_is_the_kind_s - Issue #141, Marco 10/12/2026: un'altezza minima sola, niente soglia per tipo
+le prossime notti: dalla divisione delle ore di posa - Issue #141, Marco 10/12/2026: il tipo lo scrive levels.shooting; diventa le prossime notti: il tipo scritto dal backend, accanto alle ore di posa
+stanotte: larga senza Luna, stretta da capo a fine, mista se la Luna arriva - Issue #141, Marco 10/12/2026: il tipo lo scrive levels.shooting (test_shooting_one_home); diventa stanotte: il tipo scritto dal backend, quando la Luna e' nel buio

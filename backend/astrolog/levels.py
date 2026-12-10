@@ -49,6 +49,25 @@ def moon_level(lit_pct: float, rule: MoonRule) -> Verdict:
     return Verdict.MARGINAL if lit_pct >= rule.good_pct else Verdict.GO
 
 
+class Shooting(StrEnum):
+    BROADBAND = "broadband"
+    NARROWBAND = "narrowband"
+    MIXED = "mixed"
+
+
+def broadband_dark_s(lit_pct: float, dark_s: float, moonless_s: float, rule: MoonRule) -> float:
+    """The dark good for broadband: all of it under the rule's limit (grey time is still broadband,
+    ING TN 127), past it only the dark with the Moon under the floor."""
+    return dark_s if lit_pct < rule.limit_pct else min(moonless_s, dark_s)
+
+
+def shooting(broadband_s: float, narrowband_s: float) -> Shooting | None:
+    """The night's kind from its two parts, the one writer of it (#141); None without either."""
+    if broadband_s <= 0:
+        return Shooting.NARROWBAND if narrowband_s > 0 else None
+    return Shooting.MIXED if narrowband_s > 0 else Shooting.BROADBAND
+
+
 class SamplingClass(StrEnum):
     SEVERE_UNDER = "severe_under"
     UNDER = "under"

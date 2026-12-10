@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5348 (funzioni 2920, componenti 409, costanti 2019).
+Voci: 5352 (funzioni 2923, componenti 409, costanti 2020).
 
 ## backend/astrolog/__main__.py
 
@@ -1053,9 +1053,11 @@ Voci: 5348 (funzioni 2920, componenti 409, costanti 2019).
 - `SHOWN_DIGITS` costante: Arcsec as the page shows them, so "limite 0,7" and an hour at 0,7 agree.
 - `TILT_GOOD_PCT` costante: Tilt across the field, percent, up to which it is good.
 - `TILT_PROBLEM_PCT` costante: Tilt across the field, percent, from which it is a problem.
+- `broadband_dark_s` funzione: The dark good for broadband: all of it under the rule's limit (grey time is still broadband, ING TN 127), past it only the dark with the Moon under the floor.
 - `moon_level` funzione: The Meteo's Moon scale, the hour's and the Moon calendar's night alike: broadband good, marginal, narrowband only. Both bounds belong to the step above.
 - `sampling_class` funzione: ADR 0022: a frame's FWHM in px, or a night's median of it.
 - `sampling_of` funzione: Ideal inside the band the rig's scale is best for, edges included (ADR 0021); all as shown, to a tenth: Meteo and the Planner judge alike.
+- `shooting` funzione: The night's kind from its two parts, the one writer of it (#141); None without either.
 - `tilt_level` funzione: ADR 0044: a frame's tilt, or a night's median of it.
 
 ## backend/astrolog/log.py
@@ -3504,7 +3506,7 @@ Voci: 5348 (funzioni 2920, componenti 409, costanti 2019).
 - `_STOPPED` costante: `group` is the last stage to look at them: a frame another stage skipped stops here with its code.
 - `_TOTALS` costante: Objects with or without a night: `identify` names them before `group` places them.
 - `_moons` funzione: As `night_moons` wrote it (with its formula's version); a night without a zone, or outside DE421, is left out.
-- `_shooting` funzione: Broadband dark the Moon left: all under the rule's good bound, else the dark with the Moon under its floor (`night_moons`); none without Moon or dark.
+- `_shooting` funzione: Broadband dark the Moon left and the kind, by `levels.broadband_dark_s` and `shooting`; none without Moon or dark.
 - `_site_from` funzione: Where a night's site came from: the user's answer, its frames' coordinates, or home.
 - `_weather` funzione: `unknown` without the site's zone (no `arrives_on`, as no Moon); `unavailable` given up; `waiting` when young, with the day it comes, or the history has not reached it.
 - `_with_bars` funzione: Each object's hours as a share of the night's longest, the first by `ORDER_BY_TIME`.
@@ -4721,15 +4723,17 @@ Voci: 5348 (funzioni 2920, componenti 409, costanti 2019).
 - `_NOT_VALUES` costante: The keys of a written hour that are not its quantities.
 - `_NO_SKY` costante: Summary's Moon and twilight fields of a night with no sky computed.
 - `_SKY_ROWS` costante: A site's forecast hours from the sky sources.
+- `_WINDOW_SKY` costante: The darkest sky each window of the Meteo holds (ADR 0035): the kind is read in it.
 - `_agreement` funzione: How many models say go, marginal, nogo or do not know; a model that wrote nothing that night does not know, it is not one model fewer.
 - `_dew_top` funzione: The night window's highest dew threshold, written on the side of its hour's spread.
 - `_hours_json` funzione: Each hour with its words, whether the page draws it and whether it is one of the clear hours of the night, the same the usable hours count.
+- `_lit` funzione: The night's lit percent at its midnight; None where the ephemeris has none.
 - `_moon_by_hour` funzione: The Moon's lit percentage for the hours it counts (above the rule's floor), else `None`: one per night, at its midnight, as Tonight and effemeridi.md (#141); altitude by the hour.
 - `_moon_night` funzione: The Moon over the drawn hours, every quarter hour, and its first crossing: up at the start it sets or stays (`up`), down it rises or stays (`down`).
 - `_rows` funzione: One `weather_view` row per model night: hours with their words, summary with agreement, usual wind, measures, sky, events and setups.
 - `_skies` funzione: Each drawn window sampled once; the Moon of all windows in one ephemeris call.
 - `_sky_by_hour` funzione: Every sky source's known values by local instant; an hour a source does not give is absent, never filled in.
-- `_sky_fields` funzione: The Moon, the twilight bands and the night's events (step 13.1) as the summary has them.
+- `_sky_fields` funzione: The Moon, the twilight bands and the night's events (step 13.1) as the summary has them; the kind as Tonight and Nights write it, from the night's lit at midnight (#141).
 - `_tenths` funzione: Rounded to a tenth; None stays None.
 - `rebuild` funzione: All of the site's nights or none; other sites stay.
 
@@ -4988,7 +4992,7 @@ Voci: 5348 (funzioni 2920, componenti 409, costanti 2019).
 - `orePosa` funzione: "4,6 ore" or "Nessuna ora" (board `posaOre`: under 0,05 h nothing is written).
 - `pillolaDellaNotte` funzione: The head's pill: sign, then "notte buona".
 - `prossimaBuona` funzione: "la prossima notte buona \u00e8 venerd\u00ec 2, con 8,4 ore di posa": without hours on a trend night.
-- `ripresaDellaNotte` funzione: The next nights' shooting sign, from the exposure split the forecast wrote.
+- `ripresaDellaNotte` funzione: The next nights' shooting sign: the kind the forecast wrote, beside its exposure split.
 - `ripresaDiStanotte` funzione: The night's Moon in one line under the big number (board `lunaNotte`): kind and words.
 - `sottoDellaNotte` funzione: The head's line under the number: next good night (nogo), bands, dark, Transparency, models, wind.
 
@@ -5598,7 +5602,6 @@ Voci: 5348 (funzioni 2920, componenti 409, costanti 2019).
 - `OGGETTI_IN_VISTA` costante: Quanti oggetti per notte si nominano: gli altri si contano ("e 2 altri").
 - `PAROLE` costante: word for each night outcome, silent sky included
 - `SEGNI` costante: sign for each night outcome: check, warning, cross, question mark
-- `TIPI` costante: shooting kind the Moon left (broadband, narrowband, mixed) as the badge's type
 - `cielo` funzione: Il cielo di una notte passata: verdetto dalla Trasparenza, nuvole in classi okta.
 - `conAerosol` funzione: a sky text with "no aerosol" appended when the night lacks it
 - `esitoDi` funzione: night outcome of a sky verdict, -1 when there is none
@@ -6547,6 +6550,7 @@ Voci: 5348 (funzioni 2920, componenti 409, costanti 2019).
 ## frontend/src/componenti/Ripresa.tsx
 
 - `Ripresa` componente: The night's shooting with the Moon (v76 `Ripresa`): sign and words. `segno` is the small form beside a pill; `riga` the line under a big number. The sign takes the text colour, never the accent: shape and word say the kind.
+- `TIPO_RIPRESA` costante: The kind the backend writes (`levels.shooting`) as the sign's type.
 
 ## frontend/src/componenti/SceltaTema.tsx
 

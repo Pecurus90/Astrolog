@@ -5,7 +5,7 @@
 import type { components } from "./api/schema"
 import type { PezzoFiltro } from "./componenti/BarraFiltri"
 import type { EsitoNotte } from "./componenti/CalendarioNotti"
-import type { TipoRipresa } from "./componenti/Ripresa"
+import { TIPO_RIPRESA, type TipoRipresa } from "./componenti/Ripresa"
 import {
   type Chiave,
   dataLunga,
@@ -171,13 +171,6 @@ export function testaDelCielo(notti: Notte[]): string {
   return conAerosol(t("nights.list.sky"), senza)
 }
 
-// shooting kind the Moon left (broadband, narrowband, mixed) as the badge's type
-const TIPI: Record<NonNullable<Notte["shooting"]>["kind"], TipoRipresa> = {
-  broadband: "larga",
-  narrowband: "stretta",
-  mixed: "mista",
-}
-
 /** Cosa lasciava la Luna: il segno e le ore di banda larga, o \u00ABsolo banda stretta\u00BB. */
 export function ripresa(n: Notte): { tipo: TipoRipresa; testo: string } | null {
   const r = n.shooting
@@ -186,7 +179,7 @@ export function ripresa(n: Notte): { tipo: TipoRipresa; testo: string } | null {
     r.broadband_hours > 0
       ? t("nights.shooting.broad", { h: oreEMinuti(r.broadband_hours * 3600) })
       : t("nights.shooting.narrow")
-  return { tipo: TIPI[r.kind], testo }
+  return { tipo: TIPO_RIPRESA[r.kind], testo }
 }
 
 export interface LunaDellaNotte {

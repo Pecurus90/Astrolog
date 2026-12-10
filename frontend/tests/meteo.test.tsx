@@ -894,7 +894,7 @@ describe("il Meteo, la striscia e la Luna", () => {
       level: "marginal", value: 40, known_from_start: false, known_to_end: true,
       known_since: "2026-09-30T03:00:00+02:00", known_until: "2026-09-30T06:00:00+02:00",
     })
-    conNotti(NOTTE, { ...TENDENZA, measures: [luna] })
+    conNotti(NOTTE, { ...TENDENZA, shooting: "broadband", measures: [luna] })
     await apriMeteo()
 
     const tende = (await screen.findAllByRole("tab"))[1] as HTMLElement

@@ -272,6 +272,11 @@ class TonightOut(BaseModel):
     narrowband_dark_s: int | None = Field(
         default=None, description="Of `dark_s`, the narrowband stretches together."
     )
+    shooting_kind: Literal["broadband", "narrowband", "mixed"] | None = Field(
+        default=None,
+        description="The night's kind from the two parts (`levels.shooting`, as Nights and the "
+        "Meteo write it); `None` without dark.",
+    )
     night_ends_at: str | None = Field(
         default=None,
         description="When `night` gives way to the next one: the site's noon, as an instant. "

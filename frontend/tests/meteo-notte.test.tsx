@@ -156,7 +156,7 @@ describe("La notte: l'obiettivo e il numero grande", () => {
       known_since: "2026-09-26T21:00:00+02:00",
       known_until: "2026-09-26T23:00:00+02:00",
     })
-    const n = notte({ measures: [...NOTTE.measures, luna] })
+    const n = notte({ shooting: "mixed", measures: [...NOTTE.measures, luna] })
     expect(disegnaLaNotte({ notte: n }).carta.querySelector(".al-meteo__riga-4")).not.toBeNull()
     cleanup()
     expect(

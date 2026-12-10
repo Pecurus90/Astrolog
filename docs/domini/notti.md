@@ -119,10 +119,12 @@ della notte nel fuso del sito** (`clock.midnight_of`, il perche' in
 [`effemeridi.md`](effemeridi.md)); senza fuso riconoscibile la riga **tace**. Il disco ha il lato
 illuminato che manda l'app, giusto anche a sud.
 
-**La ripresa dice cosa lasciava la Luna** (Ripresa della tavola): *banda larga* tutta la notte
-se la Luna era sotto la soglia della buona delle Impostazioni (25% di fabbrica) o sotto l'altezza
-da cui conta (l'orizzonte di fabbrica) per tutto il buio; *solo banda stretta* se era sopra per tutto il buio; *mista* con le ore di banda larga
-accanto. La soglia e' quella del calendario della Luna, una casa sola (ADR 0034).
+**La ripresa dice cosa lasciava la Luna** (Ripresa della tavola), con la regola ING (TN 127,
+scelta di Marco 10/12/2026): *banda larga* tutta la notte se la Luna era sotto il limite delle
+Impostazioni (65% di fabbrica: fino a li' la notte grigia e' ancora banda larga) o sotto l'altezza
+da cui conta (l'orizzonte di fabbrica) per tutto il buio; oltre il limite, *solo banda stretta* se
+era sopra per tutto il buio, *mista* con le ore di banda larga accanto. Il tipo lo scrive una
+funzione sola (`levels.shooting`), uguale per Stanotte, Meteo, Notti e Progetti (ADR 0034).
 
 **Il meteo invece si conserva, perche' non si sa derivare**: lo dice un servizio, si chiede una
 volta sola e si tiene accanto alla notte. **Il seeing non si recupera**: lo dicono i tuoi frame

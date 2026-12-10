@@ -256,6 +256,12 @@ class WeatherBriefOut(WeatherSkyOut):
         description="Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`),"
         " split as Tonight splits it; `None` without the night's sky.",
     )
+    shooting: Literal["broadband", "narrowband", "mixed"] | None = Field(
+        default=None,
+        description="The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write "
+        "it, lit at midnight), in the window the night is judged on (the nautical dark where none "
+        "is astronomical, ADR 0035); `None` without that window or without the night's sky.",
+    )
     moon_event: Literal["rise", "set", "up", "down"] | None = Field(
         default=None,
         description="The Moon over the shown hours: up at the first, it `set`s at "

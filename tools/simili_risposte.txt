@@ -252,6 +252,50 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' quella taglia il buio dove la Luna passa la soglia, questa applica la regola ING ai secondi
+backend/astrolog/spine/nights.py _shooting -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella scrive i secondi di buio, questa ne legge il tipo
+backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella la usa per ogni notte dell'archivio
+backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' quella dice quando la Luna e' alta nel buio
+backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella la usa per il riassunto del Meteo
+backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella la usa per Stanotte
+backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella e' il buio senza Luna rimasto da ogni punto della curva
+backend/astrolog/levels.py shooting -> backend/astrolog/spine/project_read.py _nights: diversa perche' quella legge il tipo scritto da nights.shooting_of
+backend/astrolog/levels.py shooting -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' quella dice cosa chiedono i filtri di un progetto, non cosa lascia la Luna
+backend/astrolog/levels.py shooting -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' quella legge il tipo scritto e lo mette in parole
+backend/astrolog/levels.py shooting -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella la usa
+backend/astrolog/levels.py shooting -> frontend/src/NottiDati.ts ripresa: diversa perche' quella legge il tipo scritto e lo mette in parole
+backend/astrolog/spine/nights.py _shooting -> backend/astrolog/levels.py broadband_dark_s: diversa perche' la usa
+backend/astrolog/spine/nights.py _shooting -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' quella dice quando la Luna e' alta nel buio
+backend/astrolog/spine/nights.py _shooting -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone Stanotte; il tipo viene da levels.shooting in entrambe
+backend/astrolog/spine/nights.py _shooting -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il tipo viene da levels.shooting in entrambe
+backend/astrolog/spine/nights.py _shooting -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella e' della curva di Stanotte
+backend/astrolog/weather/view.py _lit -> backend/astrolog/ephemeris/moon.py midnight_phases: diversa perche' legge una notte dal risultato di quella
+backend/astrolog/weather/view.py _lit -> backend/astrolog/spine/night_moons.py _phases: diversa perche' quella scrive fase e nome per id di notte
+backend/astrolog/weather/view.py _lit -> frontend/src/NottiDati.ts luna: diversa perche' quella mette in parole la Luna scritta
+backend/astrolog/weather/view.py _lit -> backend/astrolog/weather/view.py _moon_by_hour: diversa perche' quella da' la Luna di ogni ora
+backend/astrolog/weather/view.py _lit -> backend/astrolog/ephemeris/moon.py phases: diversa perche' quella chiede l'efemeride
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella scrive il tipo delle notti dell'archivio; la regola e' levels in entrambe
+backend/astrolog/weather/view.py _sky_fields -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la usa
+frontend/src/DashboardDati.ts ripresaDiStanotte -> frontend/src/MeteoDati.ts ripresaLuna: diversa perche' quella e' la riga del Meteo
+frontend/src/DashboardDati.ts ripresaDiStanotte -> frontend/src/NottiDati.ts ripresa: diversa perche' quella e' il segno di Notti, con le ore
+frontend/src/DashboardDati.ts ripresaDiStanotte -> frontend/src/MeteoDati.ts ripresaDi: diversa perche' quella e' la tessera della striscia del Meteo
+frontend/src/DashboardDati.ts ripresaDiStanotte -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' quella e' delle prossime notti, con le ore di posa
+frontend/src/DashboardDati.ts ripresaDiStanotte -> frontend/src/componenti/Ripresa.tsx Ripresa: diversa perche' quella disegna il segno
+frontend/src/DashboardDati.ts ripresaDellaNotte -> frontend/src/NottiDati.ts ripresa: diversa perche' quella e' delle notti passate, con le ore di banda larga
+frontend/src/DashboardDati.ts ripresaDellaNotte -> frontend/src/DashboardDati.ts bandeDellaPosa: diversa perche' quella dice le ore di posa per banda
+frontend/src/DashboardDati.ts ripresaDellaNotte -> frontend/src/DashboardDati.ts latiDellaRipresa: diversa perche' quella e' delle due tessere di Stanotte
+frontend/src/DashboardDati.ts ripresaDellaNotte -> frontend/src/DashboardDati.ts ripresaDiStanotte: diversa perche' quella e' di stanotte, con la frase della Luna
+frontend/src/DashboardDati.ts ripresaDellaNotte -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' quella dice cosa chiedono i filtri di un progetto
+frontend/src/MeteoDati.ts lunaDellaNotte -> frontend/src/MeteoMisure.tsx quandoLaLuna: diversa perche' quella dice le ore della Luna nella misura
+frontend/src/MeteoDati.ts lunaDellaNotte -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' quella disegna una misura
+frontend/src/MeteoDati.ts lunaDellaNotte -> frontend/src/CieloNotte.tsx lunaPerFiltro: diversa perche' quella dice la Luna di un oggetto per filtro
+frontend/src/MeteoDati.ts lunaDellaNotte -> frontend/src/pagine.tsx Meteo: diversa perche' quella e' la pagina
+frontend/src/MeteoDati.ts lunaDellaNotte -> frontend/src/MeteoEventi.tsx RaccontoDellaNotte: diversa perche' quella racconta gli eventi della notte
+frontend/src/NottiDati.ts ripresa -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' quella e' delle prossime notti
+frontend/src/NottiDati.ts ripresa -> frontend/src/DashboardDati.ts ripresaDiStanotte: diversa perche' quella e' di stanotte
+frontend/src/NottiDati.ts ripresa -> frontend/src/MeteoDati.ts ripresaLuna: diversa perche' quella e' la riga del Meteo
+frontend/src/NottiDati.ts ripresa -> frontend/src/MeteoDati.ts ripresaDi: diversa perche' quella e' la tessera della striscia del Meteo
+frontend/src/NottiDati.ts ripresa -> frontend/src/DashboardDati.ts latiDellaRipresa: diversa perche' quella e' delle due tessere di Stanotte
 backend/astrolog/ephemeris/moon.py midnight_phases -> backend/astrolog/spine/night_moons.py _phases: diversa perche' quella la usa e scrive le righe per id di notte
 backend/astrolog/ephemeris/moon.py midnight_phases -> backend/astrolog/clock.py midnight_of: diversa perche' quella compone la mezzanotte, questa ci chiede la fase
 backend/astrolog/ephemeris/moon.py midnight_phases -> backend/astrolog/weather/view.py _moon_by_hour: diversa perche' quella la usa e aggiunge l'altezza dell'ora

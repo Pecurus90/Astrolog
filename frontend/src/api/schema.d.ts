@@ -9596,6 +9596,11 @@ export interface components {
              */
             narrowband_dark_s?: number | null;
             /**
+             * Shooting Kind
+             * @description The night's kind from the two parts (`levels.shooting`, as Nights and the Meteo write it); `None` without dark.
+             */
+            shooting_kind?: ("broadband" | "narrowband" | "mixed") | null;
+            /**
              * Night Ends At
              * @description When `night` gives way to the next one: the site's noon, as an instant. Whoever shows tonight reads it again then, not by the clock. `None` without a night.
              */
@@ -9992,6 +9997,11 @@ export interface components {
              */
             moonless_dark_s?: number | null;
             /**
+             * Shooting
+             * @description The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the nautical dark where none is astronomical, ADR 0035); `None` without that window or without the night's sky.
+             */
+            shooting?: ("broadband" | "narrowband" | "mixed") | null;
+            /**
              * Moon Event
              * @description The Moon over the shown hours: up at the first, it `set`s at `moon_event_at` or stays `up`; down, it `rise`s or stays `down`. `None` without them.
              */
@@ -10306,6 +10316,11 @@ export interface components {
              * @description Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`), split as Tonight splits it; `None` without the night's sky.
              */
             moonless_dark_s?: number | null;
+            /**
+             * Shooting
+             * @description The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the nautical dark where none is astronomical, ADR 0035); `None` without that window or without the night's sky.
+             */
+            shooting?: ("broadband" | "narrowband" | "mixed") | null;
             /**
              * Moon Event
              * @description The Moon over the shown hours: up at the first, it `set`s at `moon_event_at` or stays `up`; down, it `rise`s or stays `down`. `None` without them.

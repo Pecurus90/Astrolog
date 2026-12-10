@@ -68,6 +68,7 @@ def test_without_a_home_site_there_is_no_moon_and_it_is_said(client_vuoto):
         "shooting": [],
         "broadband_dark_s": None,
         "narrowband_dark_s": None,
+        "shooting_kind": None,
         "highest_planet": None,
         "night_ends_at": None,
         "next_good": None,

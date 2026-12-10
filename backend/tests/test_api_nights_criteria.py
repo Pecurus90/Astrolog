@@ -206,14 +206,15 @@ def test_a_night_says_where_its_site_comes_from(client, db_path):
 
 
 def test_a_past_night_says_how_much_broadband_the_moon_left(client):
-    """Luna nuova: tutta banda larga. Piena e su tutta la notte: solo banda stretta. Mezza, che
-    tramonta a notte fonda: mista, con le ore di banda larga accanto."""
+    """Luna nuova: tutta banda larga. Piena e su tutta la notte: solo banda stretta. Mezza: sotto
+    il limite della regola ING e' ancora banda larga, tutta la notte (#141); la mista e' della
+    Luna chiara che tramonta (test_shooting_one_home)."""
     per_data = {n["night_date"]: n["shooting"] for n in notti(client)["items"]}
     assert per_data["2024-05-08"]["kind"] == "broadband"
     assert per_data["2024-05-23"]["kind"] == "narrowband"
-    mista = per_data["2024-05-15"]
-    assert mista["kind"] == "mixed"
-    assert 0 < mista["broadband_hours"] < mista["dark_hours"]
+    mezza = per_data["2024-05-15"]
+    assert mezza["kind"] == "broadband"
+    assert mezza["broadband_hours"] == mezza["dark_hours"]
 
 
 def test_the_month_has_a_sign_per_night_and_its_totals(client):

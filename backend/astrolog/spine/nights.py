@@ -11,7 +11,7 @@ from typing import Any
 from ..db import idlist
 from ..db.night_weather import GIVEN_UP, OF_THE_NIGHT
 from ..ephemeris import moon
-from ..levels import MoonRule
+from ..levels import MoonRule, broadband_dark_s, shooting
 from . import counts, filters_used, stages
 from . import objects as obj
 from .group import GroupReason
@@ -134,18 +134,17 @@ def _with_bars(objects: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def _shooting(
     rows: Sequence[sqlite3.Row], moons: dict[int, dict[str, Any]], rule: MoonRule
 ) -> dict[int, dict[str, Any]]:
-    """Broadband dark the Moon left: all under the rule's good bound, else the dark with the Moon
-    under its floor (`night_moons`); none without Moon or dark."""
+    """Broadband dark the Moon left and the kind, by `levels.broadband_dark_s` and `shooting`;
+    none without Moon or dark."""
     out = {}
     for r in rows:
         dark_s = r["dark_s"]
         if r["id"] not in moons or not dark_s:
             continue
         lit = moons[r["id"]]["illumination_pct"]
-        free = dark_s if lit < rule.good_pct else r["moonless_dark_s"]
-        kind = "broadband" if free >= dark_s else "narrowband" if not free else "mixed"
+        free = broadband_dark_s(lit, dark_s, r["moonless_dark_s"], rule)
         out[r["id"]] = {
-            "kind": kind,
+            "kind": shooting(free, dark_s - free),
             "broadband_hours": round(free / 3600, 1),
             "dark_hours": round(dark_s / 3600, 1),
         }

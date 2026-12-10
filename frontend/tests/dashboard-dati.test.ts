@@ -134,16 +134,13 @@ describe("la testa della notte", () => {
 })
 
 describe("la ripresa", () => {
-  it("stanotte: larga senza Luna, stretta da capo a fine, mista se la Luna arriva", () => {
-    const su = (level: string, from_start: boolean, to_end: boolean) =>
-      ripresaDiStanotte(
-        s({ moon_in_dark: { ...STANOTTE_PIENA.moon_in_dark, level, from_start, to_end } }),
-      )?.tipo
-    expect(su("go", true, true)).toBe("larga")
-    expect(su("marginal", true, true)).toBe("larga")
-    expect(su("nogo", true, true)).toBe("stretta")
-    expect(su("nogo", false, true)).toBe("mista")
-    expect(su("nogo", true, false)).toBe("mista")
+  it("stanotte: il tipo scritto dal backend, quando la Luna e' nel buio", () => {
+    const tipo = (shooting_kind: "broadband" | "narrowband" | "mixed" | null) =>
+      ripresaDiStanotte(s({ shooting_kind }))?.tipo
+    expect(tipo("broadband")).toBe("larga")
+    expect(tipo("narrowband")).toBe("stretta")
+    expect(tipo("mixed")).toBe("mista")
+    expect(tipo(null)).toBeUndefined()
     expect(ripresaDiStanotte(s({ moon_in_dark: null }))).toBeNull()
     expect(ripresaDiStanotte(s())?.testo).toBe("dopo le 23:40 consigliata banda stretta")
   })
@@ -186,19 +183,26 @@ describe("la ripresa", () => {
     ).toBe("nessuna ora")
   })
 
-  it("le prossime notti: dalla divisione delle ore di posa", () => {
-    const r = (exposure_hours: number | null, larga: number | null, stretta: number | null) =>
+  it("le prossime notti: il tipo scritto dal backend, accanto alle ore di posa", () => {
+    type Tipo = "broadband" | "narrowband" | "mixed" | null
+    const r = (shooting: Tipo, exposure_hours: number | null, larga = 0, stretta = 0) =>
       ripresaDellaNotte(
-        w({ exposure_hours, broadband_exposure_hours: larga, narrowband_exposure_hours: stretta }),
+        w({
+          shooting,
+          exposure_hours,
+          broadband_exposure_hours: larga,
+          narrowband_exposure_hours: stretta,
+        }),
       )
-    expect(r(8.4, 8.4, 0.04)).toEqual({ tipo: "larga", testo: "banda larga tutta la notte" })
-    expect(r(2, 0.04, 2)).toEqual({ tipo: "stretta", testo: "solo banda stretta" })
-    expect(r(4, 2.5, 1.5)).toEqual({ tipo: "mista", testo: "2,5 in banda larga, 1,5 stretta" })
-    expect(r(0.05, 0.05, 0.05)?.tipo).toBe("mista")
-    expect(r(0.04, 0.04, 0)).toBeNull()
-    expect(r(null, 1, 1)).toBeNull()
-    expect(r(4, null, 1)).toBeNull()
-    expect(r(4, 1, null)).toBeNull()
+    expect(r("broadband", 8.4)).toEqual({ tipo: "larga", testo: "banda larga tutta la notte" })
+    expect(r("narrowband", 2)).toEqual({ tipo: "stretta", testo: "solo banda stretta" })
+    expect(r("mixed", 4, 2.5, 1.5)).toEqual({
+      tipo: "mista",
+      testo: "2,5 in banda larga, 1,5 stretta",
+    })
+    expect(r("mixed", 0.04)).toBeNull()
+    expect(r("broadband", null)).toBeNull()
+    expect(r(null, 4)).toBeNull()
   })
 })
 

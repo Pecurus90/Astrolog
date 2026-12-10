@@ -21,6 +21,7 @@ export const NOTTE = {
   broadband_exposure_hours: 3.1,
   narrowband_exposure_hours: 1.5,
   moonless_dark_s: 10800,
+  shooting: "mixed",
   sky_word: "clear",
   cloud_shown_pct: 40,
   measures: [
@@ -84,11 +85,12 @@ export const STANOTTE_PIENA = {
   highest_planet: "saturn",
   broadband_dark_s: 10320,
   narrowband_dark_s: 22080,
+  shooting_kind: "mixed",
   weather: {
     verdict: "go", cloud_total_pct: 16, usable_hours: 8, window: "dark", window_hours: 9, transparency: 78,
     exposure_hours: 4.6, broadband_exposure_hours: 3.1, narrowband_exposure_hours: 1.5, dark_hours: 9, without_aerosol: false,
     agreement: { go: 3, marginal: 1, nogo: 0, unknown: 0, total: 4 }, usable_since: H("21:00"), usable_until: D("05:00"),
-    wind_700hpa_kmh: 15, wind_700hpa_tenths: 2, sky_word: "clear", cloud_shown_pct: 16, moonless_dark_s: 10800,
+    wind_700hpa_kmh: 15, wind_700hpa_tenths: 2, sky_word: "clear", cloud_shown_pct: 16, moonless_dark_s: 10800, shooting: "mixed",
   },
 }
 
@@ -142,7 +144,7 @@ export const SCALA_DELLA_LUNA = {
 
 export const PROSSIME = [
   { ...NOTTE, night: "2026-10-01", verdict: "nogo", exposure_hours: 0, broadband_exposure_hours: 0, narrowband_exposure_hours: 0, sky_word: "overcast", cloud_total_pct: 96, cloud_shown_pct: 96 },
-  { ...NOTTE, night: "2026-10-02", verdict: "go", exposure_hours: 8.4, broadband_exposure_hours: 8.4, narrowband_exposure_hours: 0, cloud_total_pct: 4, cloud_shown_pct: 4, usable_since: "2026-10-02T21:00:00+02:00", usable_until: "2026-10-03T06:00:00+02:00" },
+  { ...NOTTE, night: "2026-10-02", verdict: "go", exposure_hours: 8.4, broadband_exposure_hours: 8.4, narrowband_exposure_hours: 0, shooting: "broadband", cloud_total_pct: 4, cloud_shown_pct: 4, usable_since: "2026-10-02T21:00:00+02:00", usable_until: "2026-10-03T06:00:00+02:00" },
   { ...TENDENZA, night: "2026-10-03", dark_hours: 9, sky_word: "scattered", cloud_total_pct: 38, cloud_shown_pct: 38, transparency: 51 },
 ]
 

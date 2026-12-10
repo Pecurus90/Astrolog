@@ -411,9 +411,10 @@ describe("protagonista: il numero grande della notte", () => {
 })
 
 describe("lunaDellaNotte: la Luna per la banda larga", () => {
-  const luna = (campi: Record<string, unknown>) =>
+  const luna = (campi: Record<string, unknown>, shooting = "mixed") =>
     lunaDellaNotte(
       notte({
+        shooting,
         measures: [
           m("moon", {
             level: "nogo",
@@ -434,7 +435,7 @@ describe("lunaDellaNotte: la Luna per la banda larga", () => {
     expect(luna({ known_until: null })).toBeNull()
   })
   it("tutta la notte: banda stretta", () => {
-    expect(luna({ known_from_start: true, known_to_end: true })).toEqual({
+    expect(luna({ known_from_start: true, known_to_end: true }, "narrowband")).toEqual({
       tipo: "stretta",
       testo: "Luna al 62% tutta la notte",
       breve: "Luna al 62%",
@@ -462,14 +463,14 @@ describe("lunaDellaNotte: la Luna per la banda larga", () => {
     })
   })
   it("Luna al limite: banda larga, e senza Luna fuori dalle sue ore", () => {
-    expect(luna({ level: "marginal", known_from_start: true })).toEqual({
+    expect(luna({ level: "marginal", known_from_start: true }, "broadband")).toEqual({
       tipo: "larga",
       testo: "Luna al 62% fino alle 23:40 · senza Luna dalle 23:40",
       breve: "Luna al 62%",
     })
   })
   it("Luna buona: la sola Luna, senza il resto", () => {
-    expect(luna({ level: "go", value: null })).toEqual({
+    expect(luna({ level: "go", value: null }, "broadband")).toEqual({
       tipo: "larga",
       testo: "Luna al 0% dalle 21:00 alle 23:40",
       breve: "Luna al 0%",
@@ -477,6 +478,7 @@ describe("lunaDellaNotte: la Luna per la banda larga", () => {
   })
   it("la ripresa del protagonista e della fila vengono dalla Luna", () => {
     const n = notte({
+      shooting: "narrowband",
       measures: [
         m("moon", {
           level: "nogo",

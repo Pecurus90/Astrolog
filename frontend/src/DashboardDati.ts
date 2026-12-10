@@ -1,5 +1,5 @@
 import type { components } from "./api/schema"
-import type { TipoRipresa } from "./componenti/Ripresa"
+import { TIPO_RIPRESA, type TipoRipresa } from "./componenti/Ripresa"
 import type { Esito } from "./componenti/Pillola"
 import { type Chiave, giornoENumero, numero, oraDelSito, oreEMinuti, t, unDecimale } from "./i18n"
 import { buioDellaNotte, fraseDellaLuna } from "./Stanotte"
@@ -54,11 +54,8 @@ export function bandeDellaPosa(
 
 /** The night's Moon in one line under the big number (board `lunaNotte`): kind and words. */
 export function ripresaDiStanotte(s: Stanotte): { tipo: TipoRipresa; testo: string } | null {
-  const su = s.moon_in_dark ?? null
-  if (!su) return null
-  const tipo: TipoRipresa =
-    su.level !== "nogo" ? "larga" : su.from_start && su.to_end ? "stretta" : "mista"
-  return { tipo, testo: fraseDellaLuna(s) }
+  if (!s.moon_in_dark || !s.shooting_kind) return null
+  return { tipo: TIPO_RIPRESA[s.shooting_kind], testo: fraseDellaLuna(s) }
 }
 
 /** The head's line under the number: next good night (nogo), bands, dark, Transparency, models, wind. */
@@ -122,17 +119,18 @@ export function latiDellaRipresa(
   return [lato("broadband", s.broadband_dark_s), lato("narrowband", s.narrowband_dark_s)]
 }
 
-/** The next nights' shooting sign, from the exposure split the forecast wrote. */
+/** The next nights' shooting sign: the kind the forecast wrote, beside its exposure split. */
 export function ripresaDellaNotte(n: Breve): { tipo: TipoRipresa; testo: string } | null {
-  const larga = n.broadband_exposure_hours
-  const stretta = n.narrowband_exposure_hours
-  if (larga == null || stretta == null || (n.exposure_hours ?? 0) < 0.05) return null
-  if (stretta < 0.05) return { tipo: "larga", testo: t("dashboard.band.broadAll") }
-  if (larga < 0.05) return { tipo: "stretta", testo: t("dashboard.band.narrow") }
-  return {
-    tipo: "mista",
-    testo: t("dashboard.band.mixed", { larga: unDecimale(larga), stretta: unDecimale(stretta) }),
-  }
+  // board `posaOre`: under 0,05 h of exposure nothing is written
+  if (!n.shooting || (n.exposure_hours ?? 0) < 0.05) return null
+  const larga = n.broadband_exposure_hours ?? 0
+  const stretta = n.narrowband_exposure_hours ?? 0
+  const testo = {
+    broadband: t("dashboard.band.broadAll"),
+    narrowband: t("dashboard.band.narrow"),
+    mixed: t("dashboard.band.mixed", { larga: unDecimale(larga), stretta: unDecimale(stretta) }),
+  }[n.shooting]
+  return { tipo: TIPO_RIPRESA[n.shooting], testo }
 }
 
 /** The outcome pill of a forecast night, or "senza meteo". */

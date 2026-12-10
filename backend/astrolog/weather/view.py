@@ -13,7 +13,7 @@ from ..db import config
 from ..db.replace_table import replace_rows
 from ..ephemeris import RISESET_DEG, moon, planets, sun
 from ..ephemeris.sun import Sky
-from ..levels import MoonRule
+from ..levels import MoonRule, broadband_dark_s, shooting
 from ..site_of import Site
 from . import dew, events, judge, openmeteo, position, score, setups, verdict
 from .fetches import Source
@@ -105,9 +105,18 @@ def _skies(
     }
 
 
+def _lit(
+    phases: dict[tuple[str, str | None], moon.Phase], night: str, zone: str | None
+) -> float | None:
+    """The night's lit percent at its midnight; None where the ephemeris has none."""
+    found = phases.get((night, zone))
+    return None if found is None else found.illumination_pct
+
+
 # Summary's Moon and twilight fields of a night with no sky computed.
 _NO_SKY = {
     "moonless_dark_s": None,
+    "shooting": None,
     "moon_event": None,
     "moon_event_at": None,
     "moon_track": [],
@@ -115,18 +124,43 @@ _NO_SKY = {
 }
 
 
+# The darkest sky each window of the Meteo holds (ADR 0035): the kind is read in it.
+_WINDOW_SKY = {
+    verdict.Window.DARK: Sky.DARK,
+    verdict.Window.NAUTICAL: Sky.ASTRONOMICAL,
+    verdict.Window.SUN_DOWN: Sky.CIVIL,
+}
+
+
 def _sky_fields(
-    w: _Night, sky: events.NightSky | None, rule: MoonRule, planet_top_deg: float
+    w: _Night,
+    sky: events.NightSky | None,
+    rule: MoonRule,
+    planet_top_deg: float,
+    lit_pct: float | None,
 ) -> dict[str, Any]:
-    """The Moon, the twilight bands and the night's events (step 13.1) as the summary has them."""
+    """The Moon, the twilight bands and the night's events (step 13.1) as the summary has them;
+    the kind as Tonight and Nights write it, from the night's lit at midnight (#141)."""
     if sky is None or sky.moon_night is None:
         return {**_NO_SKY, "events": []}
     found = events.night_events(w.hours, sky, rule, planet_top_deg)
-    # the dark with the Moon below the rule's floor, as Tonight splits it (#141)
-    dark = sun.sky_spans(sky.bands, Sky.DARK)
-    moonless = moon.dark_spans(sky.moon_night, dark, rule.floor_deg).moonless
+
+    track, bands = sky.moon_night, sky.bands
+
+    def moonless_in(darkest: Sky) -> tuple[int, int]:
+        dark = sun.sky_spans(bands, darkest)
+        free = moon.dark_spans(track, dark, rule.floor_deg).moonless
+        return round(spans_s(dark)), round(spans_s(free))
+
+    # the kind in the window the Meteo judges: the nautical dark where none is astronomical
+    window = w.summary.window
+    window_s, window_free_s = moonless_in(Sky.DARK if window is None else _WINDOW_SKY[window])
+    broad = (
+        None if lit_pct is None else round(broadband_dark_s(lit_pct, window_s, window_free_s, rule))
+    )
     return {
-        "moonless_dark_s": round(spans_s(moonless)),
+        "moonless_dark_s": moonless_in(Sky.DARK)[1],
+        "shooting": None if broad is None else shooting(broad, window_s - broad),
         **_moon_night(sky.moon_night),
         "sky_bands": [
             {
@@ -220,6 +254,7 @@ def _rows(
     """One `weather_view` row per model night: hours with their words, summary with agreement,
     usual wind, measures, sky, events and setups."""
     rows, rule = [], config.moon_rule(prefs)
+    lit = moon.midnight_phases((w.night, site.timezone) for w in written)
     summaries = [w.summary for w in written]
     skies = _skies(site, summaries)
     for w in written:
@@ -238,7 +273,7 @@ def _rows(
             "dew_threshold_top_c": _dew_top(w.hours),
             # no elevation: the dew threshold is at sea level, and the card says so
             "elevation_known": site.elevation_m is not None,
-            **_sky_fields(w, sky, rule, prefs.planner_alt_deg),
+            **_sky_fields(w, sky, rule, prefs.planner_alt_deg, _lit(lit, w.night, site.timezone)),
         }
         summary["setups"] = setups.judged(setups.seeing_of(summary["measures"]), rigs)
         rows.append(
