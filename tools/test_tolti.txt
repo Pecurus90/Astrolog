@@ -1043,3 +1043,7 @@ test_the_end_of_behind_s_round_writes_it - Issue #141, Marco 10/12/2026: un'alte
 test_the_threshold_is_the_kind_s - Issue #141, Marco 10/12/2026: un'altezza minima sola, niente soglia per tipo
 le prossime notti: dalla divisione delle ore di posa - Issue #141, Marco 10/12/2026: il tipo lo scrive levels.shooting; diventa le prossime notti: il tipo scritto dal backend, accanto alle ore di posa
 stanotte: larga senza Luna, stretta da capo a fine, mista se la Luna arriva - Issue #141, Marco 10/12/2026: il tipo lo scrive levels.shooting (test_shooting_one_home); diventa stanotte: il tipo scritto dal backend, quando la Luna e' nel buio
+test_a_pose_without_date_obs_takes_the_night_of_its_file_in_the_home_timezone - Issue #141, Marco: senza DATE-OBS niente notte, niente mtime; diventa test_a_pose_without_date_obs_has_no_night_even_at_home
+test_a_file_touched_after_it_entered_keeps_the_instant_of_its_night - Issue #141, Marco: la notte non viene piu' dall'ora del file, non c'e' istante da tenere
+test_a_pose_without_a_date_takes_the_date_of_its_file - Issue #141, Marco: senza DATE-OBS niente notte; diventa test_a_pose_without_a_date_has_no_night_the_file_date_is_only_a_proof
+test_the_hours_are_those_of_the_poses_that_say_when - Issue #141, Marco: il frame senza data non entra nella notte; diventa test_a_pose_without_a_date_is_not_in_the_question_of_a_night

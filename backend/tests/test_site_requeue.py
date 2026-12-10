@@ -28,7 +28,6 @@ def _in_attesa(
         created_at="now",
         date_obs="2024-05-18T18:00:00.000",
         local_night="2024-05-18",
-        night_instant="2024-05-18T18:00:00.000",
         night_id=night,
         site_lat=coord[0],
         site_lon=coord[1],

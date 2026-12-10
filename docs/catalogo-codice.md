@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5352 (funzioni 2923, componenti 409, costanti 2020).
+Voci: 5351 (funzioni 2922, componenti 409, costanti 2020).
 
 ## backend/astrolog/__main__.py
 
@@ -692,7 +692,6 @@ Voci: 5352 (funzioni 2923, componenti 409, costanti 2020).
 - `local_iso` funzione: ISO with its offset, in UTC without a zone: the page only cuts it, the writer picks the zone.
 - `midnight_of` funzione: Midnight the day after the night's name, since the Moon moves through it; `None` without a zone, because UTC would be another place's sky.
 - `night_date` funzione: Noon to noon in the given zone, because the same instant falls on two nights in Rome and in Arizona. Without a zone it is read in UTC, the only zone the file knows.
-- `night_instant` funzione: Without `DATE-OBS`, the instant the file was written.
 - `night_of` funzione: `night_date` of an instant already in the site's zone.
 - `night_span` funzione: Noon to noon around an aware instant, in its own zone; end excluded.
 - `night_window` funzione: (start, true hours): a clock-change night lasts 23 or 25 (`seconds_between`).
@@ -1450,7 +1449,7 @@ Voci: 5352 (funzioni 2923, componenti 409, costanti 2020).
 - `_upsert` funzione: True when born. A card that changed what the frame says sends it back to every stage.
 - `folder_key` funzione: spine/frame_folder.key_of_path: forward slashes, the folder holding the file.
 - `left_out` funzione: Shots of the root without their row: a folder answer kept them out and may have changed since (the file is not read again, so the scan asks here).
-- `night_columns` funzione: The night columns: zone of the site, else of home (place.timezone_of_frame).
+- `night_columns` funzione: The night columns: zone of the site, else of home (place.timezone_of_frame); no instant, no night. `written`, the file's date, gives only the copy's night, a proof (#141).
 - `values_of` funzione: The old scan's raw columns, from the card and, where it kept the raw text, the header.
 - `write` funzione: Caller's transaction. Frame without a standing card (every file gone): row kept, its hours too. Returns the frames born now.
 

@@ -7,7 +7,7 @@ quando non sa da dove hai ripreso.
 
 import sqlite3
 
-from astrolog.clock import night_instant, now_iso
+from astrolog.clock import now_iso
 from astrolog.pipeline.frame_row import night_columns
 from astrolog.site_of import home_timezone
 from astrolog.spine import group
@@ -93,10 +93,10 @@ def posa(
 
     `esposizione`, `filtro_id` e `copia_di` servono a chi conta ore e filtri."""
     lat, lon = coord or (None, None)
-    # la notte della posa come la scrive la scansione all'ingresso, con la sua stessa regola; un
-    # frame senza data qui non ha un file da cui prenderla, e resta senza notte invece di inventarla
-    notte, fuso, istante = (
-        night_columns(night_instant(quando, 0), lat, lon, home_timezone(conn)).values()
+    # la notte della posa come la scrive la scansione, con la sua stessa regola: senza data niente
+    # notte, come un FITS senza DATE-OBS (Issue #141)
+    notte, fuso, _ = (
+        night_columns(quando, lat, lon, home_timezone(conn)).values()
         if quando
         else (None, None, None)
     )
@@ -107,7 +107,6 @@ def posa(
         date_obs=quando,
         local_night=notte,
         local_tz=fuso,
-        night_instant=istante,
         object_id=oggetto,
         rig_id=setup,
         site_lat=lat,

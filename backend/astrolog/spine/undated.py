@@ -17,7 +17,7 @@ FOLDER_NIGHT = "night"
 # last days differ. A frame grouped by the answer keeps a NULL date: the question stays.
 _UNDATED = f"""
 SELECT {folder.COLUMNS}, f.id, f.copy_of IS NULL AND f.set_aside IS NULL AS counted, f.exposure_s,
-       f.local_night, f.rig_id, f.site_lat, f.site_lon
+       f.disk_night, f.rig_id, f.site_lat, f.site_lon
 FROM frames f {folder.JOIN}
 WHERE f.image_type = 'light' AND julianday(f.date_obs) IS NULL
 ORDER BY f.id
@@ -47,8 +47,8 @@ def by_folder(conn: sqlite3.Connection) -> list[dict[str, Any]]:
         g["frames"] += 1
         g["integration_s"] += r["exposure_s"] or 0.0
         g["untimed"] += r["exposure_s"] is None
-        if r["local_night"]:
-            g["file_nights"].add(r["local_night"])
+        if r["disk_night"]:
+            g["file_nights"].add(r["disk_night"])
         if r["rig_id"] is not None:
             g["rig_ids"].add(r["rig_id"])
     out = sorted(

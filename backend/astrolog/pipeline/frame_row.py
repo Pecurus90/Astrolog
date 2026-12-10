@@ -5,9 +5,10 @@ import json
 import re
 import sqlite3
 from collections.abc import Iterable
+from datetime import UTC, datetime
 from typing import Any
 
-from ..clock import night_date, night_instant
+from ..clock import night_date
 from ..place import timezone_of_frame
 from ..site_of import home_timezone
 from .rewrite import ACQUISITION_KEYS, rewrite_mark
@@ -49,7 +50,7 @@ COLUMNS = (
     "dec_hint_deg", "site_lat", "site_lon", "rewrite_mark",
 )  # fmt: skip
 # frames columns of the local night, filled from night_columns
-_NIGHT = ("local_night", "local_tz", "night_instant")
+_NIGHT = ("local_night", "local_tz", "disk_night")
 # want the vocabulary: NULL until normalize judges them (spine/header_asks.fill)
 _JUDGED = ("asks_camera", "asks_filter", "names_optics")
 # a frame is born with every stage of the old chain pending: spine/stages.STAGES (test: same)
@@ -57,11 +58,20 @@ STAGES = ("normalize", "identify", "group", "measure")
 
 
 def night_columns(
-    instant: str, lat: float | None, lon: float | None, home_tz: str | None
+    instant: str | None,
+    lat: float | None,
+    lon: float | None,
+    home_tz: str | None,
+    written: str | None = None,
 ) -> dict[str, str | None]:
-    """The night columns: zone of the site, else of home (place.timezone_of_frame)."""
+    """The night columns: zone of the site, else of home (place.timezone_of_frame); no instant,
+    no night. `written`, the file's date, gives only the copy's night, a proof (#141)."""
     zone = timezone_of_frame(lat, lon, home_tz)
-    return {"local_night": night_date(instant, zone), "local_tz": zone, "night_instant": instant}
+    return {
+        "local_night": night_date(instant, zone),
+        "local_tz": zone,
+        "disk_night": night_date(written, zone),
+    }
 
 
 def write(conn: sqlite3.Connection, frame_ids: Iterable[int]) -> set[int]:
@@ -151,16 +161,17 @@ def _upsert(conn: sqlite3.Connection, card: sqlite3.Row, home_tz: str | None) ->
     """True when born. A card that changed what the frame says sends it back to every stage."""
     values = values_of(card)
     held = conn.execute(
-        f"SELECT {', '.join(_quoted(c) for c in (*COLUMNS, 'night_instant'))}"  # noqa: S608
+        f"SELECT {', '.join(_quoted(c) for c in COLUMNS)}"  # noqa: S608
         " FROM frames WHERE id = ?",
         (card["id"],),
     ).fetchone()
     if held is None and _kept_out(conn, card):
         return False
-    instant = night_instant(values["date_obs"], card["mtime_ns"] / 1e9)
-    if held is not None and values["date_obs"] is None:
-        instant = held["night_instant"]  # the file's date moves every time it is touched
-    night = night_columns(instant, values["site_lat"], values["site_lon"], home_tz)
+    # without DATE-OBS no night: the file's date is the copy's, no convention (#141, FITS)
+    written = datetime.fromtimestamp(card["mtime_ns"] / 1e9, UTC).isoformat()
+    night = night_columns(
+        values["date_obs"], values["site_lat"], values["site_lon"], home_tz, written
+    )
     if held is None:
         names = (*COLUMNS, *_NIGHT, "created_at", *_JUDGED)
         conn.execute(

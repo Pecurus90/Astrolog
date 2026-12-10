@@ -252,6 +252,26 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/pipeline/frame_row.py night_columns -> backend/astrolog/spine/home_nights.py follow_home: diversa perche' quella riscrive la notte quando casa cambia fuso, leggendo DATE-OBS gia' scritto
+backend/astrolog/pipeline/frame_row.py night_columns -> backend/astrolog/spine/group_store.py night: diversa perche' quella trova o crea la riga della notte del sito
+backend/astrolog/pipeline/frame_row.py night_columns -> backend/astrolog/api/tonight.py _next: diversa perche' quella sceglie la notte di stanotte, non quella di un frame
+backend/astrolog/pipeline/frame_row.py night_columns -> backend/astrolog/clock.py night_of: diversa perche' la usa attraverso night_date, e aggiunge fuso e prova del disco
+backend/astrolog/pipeline/frame_row.py night_columns -> backend/astrolog/api/tonight.py tonight: diversa perche' quella compone la pagina di stanotte
+backend/astrolog/pipeline/frame_row.py _upsert -> backend/astrolog/pipeline/frame_card.py settle: diversa perche' quella scrive la scheda del file, questa la riga del frame
+backend/astrolog/pipeline/frame_row.py _upsert -> backend/astrolog/pipeline/frame_row.py write: diversa perche' quella la chiama per ogni frame e tiene i nati
+backend/astrolog/pipeline/frame_row.py _upsert -> backend/astrolog/pipeline/frame_row.py values_of: diversa perche' quella legge i valori della scheda, questa li scrive
+backend/astrolog/pipeline/frame_row.py _upsert -> backend/astrolog/spine/object_answer.py _card_frames: diversa perche' quella trova i frame di una risposta sull'oggetto
+backend/astrolog/spine/home_nights.py follow_home -> backend/astrolog/api/pipeline.py _home_zone: diversa perche' quella dice soltanto il fuso di casa alla pagina
+backend/astrolog/spine/home_nights.py follow_home -> backend/astrolog/place.py timezone_of_frame: diversa perche' la usa per sapere se il fuso viene dalle coordinate
+backend/astrolog/spine/home_nights.py follow_home -> backend/astrolog/api/backup.py _home_zone: diversa perche' quella dice il fuso di casa al backup
+backend/astrolog/spine/home_nights.py follow_home -> backend/astrolog/pipeline/frame_row.py night_columns: diversa perche' quella scrive la notte all'ingresso, questa la riscrive quando casa cambia fuso
+backend/astrolog/spine/home_nights.py follow_home -> backend/astrolog/api/scan.py _follow_sites: diversa perche' quella segue i siti, non il fuso di casa
+backend/astrolog/spine/undated.py by_folder -> backend/astrolog/api/review_page.py undated_folders: diversa perche' quella compone la sezione della pagina da questi gruppi
+backend/astrolog/spine/undated.py by_folder -> backend/astrolog/spine/undated.py nights_by_rig: diversa perche' quella da' le notti dei setup fra cui scegliere
+backend/astrolog/spine/undated.py by_folder -> backend/astrolog/spine/undated.py answer_of_frame: diversa perche' quella legge la risposta di un frame solo
+backend/astrolog/spine/undated.py by_folder -> backend/astrolog/spine/undated.py declare: diversa perche' quella scrive la risposta della cartella
+backend/astrolog/spine/undated.py by_folder -> backend/astrolog/spine/typeless_folders.py _proofs: diversa perche' quella raccoglie le prove delle cartelle senza tipo
+backend/astrolog/pipeline/frame_row.py _upsert -> backend/astrolog/spine/stages.py _not_held: diversa perche' quella dice quali stadi mancano
 backend/astrolog/ephemeris/moon.py calendar_nights -> backend/astrolog/ephemeris/moon.py dark_seconds: diversa perche' quella da' solo i secondi, questa anche fase e tratto col Sole tramontato
 backend/astrolog/ephemeris/moon.py calendar_nights -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone Stanotte per una notte sola; la fase viene da mezzanotte in entrambe
 backend/astrolog/ephemeris/moon.py calendar_nights -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella raggruppa le notti dell'archivio per sito

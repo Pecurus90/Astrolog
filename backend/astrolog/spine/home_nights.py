@@ -14,7 +14,7 @@ from .stages import StageName, invalidate
 _PLACES = "SELECT DISTINCT site_lat, site_lon FROM frames WHERE local_tz IS NOT ?"
 # Frames at given coordinates whose written zone is not the given one.
 _OF_PLACE = """
-SELECT f.id, f.local_night, f.night_instant, f.unnamed_key
+SELECT f.id, f.local_night, f.date_obs, f.unnamed_key
 FROM frames f WHERE f.local_tz IS NOT ? AND f.site_lat IS ? AND f.site_lon IS ?
 """
 # Writes a frame's local night and the zone it was cut in.
@@ -35,7 +35,7 @@ def follow_home(conn: sqlite3.Connection) -> None:
         if timezone_of_frame(lat, lon, home_tz) != home_tz:
             continue  # the zone comes from the coordinates
         for r in conn.execute(_OF_PLACE, (home_tz, lat, lon)).fetchall():
-            night = night_date(r["night_instant"], home_tz)
+            night = night_date(r["date_obs"], home_tz)
             rewrites.append((night, home_tz, r["id"]))
             if night != r["local_night"]:
                 moved.append((r, night))

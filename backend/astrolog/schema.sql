@@ -285,14 +285,13 @@ CREATE TABLE frames (
   date_obs       TEXT,                             -- UTC ISO, dall'header: cio' che il file dice
   -- La notte della posa, da mezzogiorno a mezzogiorno nel fuso del posto (`local_tz`, NULL e'
   -- UTC): la scrive `scan` quando il frame entra, e si rifa' solo se il fuso non viene dalle
-  -- coordinate dell'header e casa cambia fuso (`spine/home_nights.py`). Senza `DATE-OBS` e' la
-  -- notte in cui il file e' stato scritto (Marco, 27/9/2026). Chi raggruppa per notte legge questa.
+  -- coordinate dell'header e casa cambia fuso (`spine/home_nights.py`). Senza `DATE-OBS` non c'e'
+  -- notte: la data del file e' della copia (Marco, Issue #141). Chi raggruppa per notte legge questa.
   local_night    TEXT,                             -- scan
   local_tz       TEXT,                             -- scan
-  -- L'istante da cui viene la notte: `DATE-OBS`, o senza l'ora del file quando il frame e' entrato.
-  -- Chi riscrive la notte quando casa cambia fuso parte da qui, perche' l'ora del file cambia
-  -- ogni volta che lo si tocca (`pipeline_files.mtime_ns`).
-  night_instant  TEXT,                             -- scan
+  -- La notte della data del file sul disco, nello stesso fuso: e' della copia, solo una prova per
+  -- chi risponde a Da confermare (`spine/undated.py`), mai la notte del frame.
+  disk_night     TEXT,                             -- scan
   exposure_s     REAL,
   gain           REAL,
   "offset"       REAL,

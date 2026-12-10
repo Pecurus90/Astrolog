@@ -88,11 +88,6 @@ def night_span(moment: datetime) -> tuple[datetime, datetime]:
     )
 
 
-def night_instant(date_obs: str | None, mtime: float) -> str:
-    """Without `DATE-OBS`, the instant the file was written."""
-    return date_obs or datetime.fromtimestamp(mtime, UTC).isoformat()
-
-
 def local_iso(instant_iso: object, tz_name: str | None = None) -> str | None:
     """ISO with its offset, in UTC without a zone: the page only cuts it, the writer picks the
     zone."""

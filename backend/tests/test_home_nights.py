@@ -97,26 +97,12 @@ def test_the_first_home_moves_the_nights_of_the_poses_that_do_not_say_where(pagi
     assert _notte(pagina, "d") == ("2026-03-13", "Europe/Rome")
 
 
-def test_a_pose_without_date_obs_takes_the_night_of_its_file_in_the_home_timezone(pagina):
-    """Senza `DATE-OBS` l'istante e' quello in cui il file e' stato scritto, come alla scansione:
-    alle 04:00 UTC del 14 e' la notte del 13 in UTC e quella del 14 a Tokyo."""
-    assert _notte(pagina, "e") == ("2026-03-13", None)
+def test_a_pose_without_date_obs_has_no_night_even_at_home(pagina):
+    """Senza `DATE-OBS` il frame e' senza data ovunque (Marco, Issue #141): la data del
+    file e' quella della copia, non una convenzione (FITS: DATE-OBS e' l'inizio della posa)."""
+    assert _notte(pagina, "e")[0] is None
     _casa(pagina)
-    assert _notte(pagina, "e") == ("2026-03-14", "Asia/Tokyo")
-
-
-def test_a_file_touched_after_it_entered_keeps_the_instant_of_its_night(pagina, tmp_path):
-    """L'ora del file cambia se lo si tocca -- un header riscritto lascia gli stessi pixel, e il
-    frame resta lo stesso --, ma la notte viene dall'istante con cui il frame e' entrato: e' quello
-    che si riscrive nel fuso nuovo, non l'ora di adesso."""
-    dopo = datetime(2026, 6, 1, 4, tzinfo=UTC).timestamp()
-    os.utime(tmp_path / "lib" / "e.fits", (dopo, dopo))
-    r = pagina.post("/api/v1/scan")
-    assert r.status_code in (200, 202), r.text
-    pagina.app.state.board.join(20.0)
-    assert _notte(pagina, "e") == ("2026-03-13", None)
-    _casa(pagina)
-    assert _notte(pagina, "e") == ("2026-03-14", "Asia/Tokyo")
+    assert _notte(pagina, "e")[0] is None
 
 
 def test_home_is_followed_behind_not_inside_the_request(pagina, monkeypatch):

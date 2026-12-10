@@ -86,15 +86,18 @@ def test_without_coordinates_and_home_the_night_is_in_utc(db_path, tmp_path):
         assert _notti(c) == {"a.fits": ("2026-03-13", None)}
 
 
-def test_a_pose_without_a_date_takes_the_date_of_its_file(db_path, tmp_path):
-    """Senza `DATE-OBS` la notte e' quella in cui il file e' stato scritto sul disco."""
+def test_a_pose_without_a_date_has_no_night_the_file_date_is_only_a_proof(db_path, tmp_path):
+    """Senza `DATE-OBS` niente notte (scelta di Marco nella Issue #141): la data del file e' della
+    copia, e resta solo come prova per chi risponde, nel fuso del posto."""
     root = tmp_path / "lib"
     percorso = _posa(root / "a.fits", **TOKYO)
     # le 05:00 UTC sono le 14:00 a Tokyo, gia' la notte del 17; in UTC sarebbe ancora quella del 16
     _sul_disco(percorso, "2024-05-17T05:00:00")
 
     with _apri(db_path, root) as c:
-        assert _notti(c) == {"a.fits": ("2024-05-17", "Asia/Tokyo")}
+        assert _notti(c) == {"a.fits": (None, "Asia/Tokyo")}
+        with db(c) as conn:
+            assert conn.execute("SELECT disk_night FROM frames").fetchone()[0] == "2024-05-17"
 
 
 def test_the_question_on_poses_without_a_name_says_their_hours(db_path, tmp_path):
@@ -115,19 +118,21 @@ def test_the_question_on_poses_without_a_name_says_their_hours(db_path, tmp_path
     )
 
 
-def test_the_hours_are_those_of_the_poses_that_say_when(db_path, tmp_path):
-    """La data del file da' la notte a chi non dice quando, ma non e' un'ora di ripresa: le ore
-    della domanda sono quelle dei frame con `DATE-OBS`."""
+def test_a_pose_without_a_date_is_not_in_the_question_of_a_night(db_path, tmp_path):
+    """La data del file non porta il frame in una notte (Issue #141): la domanda di quella notte
+    conta e data solo i frame con `DATE-OBS`."""
     root = tmp_path / "lib"
     _posa(root / "a.fits", **{"DATE-OBS": "2026-03-14T11:30:00", **TOKYO})
     _sul_disco(_posa(root / "b.fits", **TOKYO), "2026-03-14T13:40:00")
 
     with _apri(db_path, root) as c:
-        (scheda,) = unnamed_cards(review(c))
-        gruppo = scheda["group"]
+        schede = unnamed_cards(review(c))
+    (scheda,) = [s for s in schede if s["group"]["first_frame"]]
+    gruppo = scheda["group"]
 
-    assert (scheda["frames"], gruppo["first_frame"], gruppo["last_frame"]) == (
+    assert (len(schede), scheda["frames"], gruppo["first_frame"], gruppo["last_frame"]) == (
         2,
+        1,
         "2026-03-14T20:30:00+09:00",
         "2026-03-14T20:30:00+09:00",
     )
