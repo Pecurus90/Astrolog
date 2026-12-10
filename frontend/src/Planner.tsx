@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 
 import { useListaPlanner, useOggettoPlanner } from "./api/planner"
@@ -152,6 +152,12 @@ export function Planner() {
     setTutti(false)
   }
   const cambiati = JSON.stringify(criteri) !== JSON.stringify(CRITERI_DI_PARTENZA)
+
+  // phone: the list opens under a sky as tall as the screen (#138), so it comes into view
+  const testaLista = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (tel && listaOn) testaLista.current?.closest("section")?.scrollIntoView?.({ block: "start" })
+  }, [tel, listaOn, quale, piano])
 
   const sotto =
     quale === "best"
@@ -489,7 +495,7 @@ export function Planner() {
         {sezione}
         {tel && listaOn && !inquadra && (
           <Carta formato="telefono" colonne={12} padding="14px 18px 18px" gap={8}>
-            <div className="al-plan__riga-10">
+            <div ref={testaLista} className="al-plan__riga-10">
               <span className="al-plan__testo-7">{t("planner.list.onMap")}</span>
               <button
                 type="button"

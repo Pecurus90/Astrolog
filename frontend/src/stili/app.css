@@ -102,6 +102,30 @@ body {
   min-height: 190px;
 }
 
+/* Planner Criteri on the phone (Issue #138): four segments overflow 298 px and scroll sideways,
+   «Non conta» cut; they go in two by two. */
+[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 25px;
+}
+[data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) > * {
+  justify-content: center;
+}
+
+/* Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head
+   (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap. */
+[data-formato="telefono"] [data-pagina="planner"] > section {
+  scroll-margin-top: 76px;
+}
+
+/* Thin tabs on the phone (Issue #138): the sheet's 44 px is the height only, «Eventi» was 42 wide;
+   WCAG 2.5.5 target 44 x 44. */
+[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce {
+  min-width: 44px;
+  justify-content: center;
+}
+
 /* Five boards' heads grey a field's example text to the text colour at half; only pages whose
    board says so (Primo avvio, Da confermare, Impostazioni): the others keep the browser's grey. */
 :where([class*="al-avvio__"], [class*="al-conf__"], [class*="al-imp__"]) input::placeholder {

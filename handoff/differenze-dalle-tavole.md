@@ -1176,6 +1176,10 @@ Tavola `Planner.dc.html` (desktop 17-120 e 252-256, telefono 267-346), `CieloCri
   del sito: «sopra i 30° col buio», senza «con l'orizzonte di {sito}».
 - **Salvato (#137, 10/12).** Tavola: «✓ ✓ Salvato», l'icona e il segno del testo. App: l'icona e
   «Salvato» (anche «Aggiornato»). Difetto della tavola, corretto.
+- **Telefono (#138, 10/12), difetti della tavola corretti.** Lista: tavola sotto il cielo, fuori
+  schermo (`listaTel`); app la porta in vista sotto la testata. Luna nei Criteri: tavola quattro
+  segmenti in fila che scorrono di lato a 390 px («Non c…»); app due per riga. Linguette sottili:
+  tavola 44 px d'altezza, «Eventi» largo 42; app almeno 44 × 44 (WCAG 2.5.5), in ogni pagina.
 
 ## Planner -- Cielo profondo, il modo Inquadratura senza carta (passo 44.3 C6c1, tavola v84, 8/12)
 

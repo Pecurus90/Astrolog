@@ -676,4 +676,21 @@ describe("al telefono", () => {
     expect(await screen.findByRole("complementary", { name: "Scheda di M 31" })).toBeDefined()
     expect(screen.queryByRole("button", { name: "Chiudi la lista" })).toBeNull()
   })
+
+  it("la lista aperta viene in vista: sopra c'e' il cielo, alto quanto lo schermo (#138)", async () => {
+    const viste: Element[] = []
+    const prima = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = function (this: Element) {
+      viste.push(this)
+    }
+    try {
+      await apriPlanner("/planner?formato=telefono")
+      fireEvent.click(await screen.findByRole("button", { name: "Trova un oggetto" }))
+      fireEvent.mouseDown(await screen.findByRole("button", { name: "Migliori di stanotte 3" }))
+      const chiudi = await screen.findByRole("button", { name: "Chiudi la lista" })
+      await waitFor(() => expect(viste).toContain(chiudi.closest("section")))
+    } finally {
+      Element.prototype.scrollIntoView = prima
+    }
+  })
 })

@@ -54,6 +54,24 @@ POSE_MISURA = (
 )
 
 
+# Planner al telefono (Issue #138): la Luna dei Criteri in 298 px, come a 390x844; la linguetta
+# sottile piu' corta (Eventi, 15 px) sotto i 44 di bersaglio.
+TELEFONO = """<div data-modo="scuro" style="font-family: var(--carattere)">
+<div class="app-cornice app-pagina" data-formato="telefono">
+<div class="al-plan__colonna-55" style="width: 298px">
+<span class="al-c-pillola-scelta__blocco-1">
+<span role="radiogroup" class="al-scelta al-scelta--segmentato al-scelta--piccola" id="luna">
+<button class="al-scelta__voce">Banda larga</button><button class="al-scelta__voce">OIII</button>
+<button class="al-scelta__voce">Banda stretta</button>
+<button class="al-scelta__voce">Non conta</button>
+</span></span></div>
+<div class="al-scelta al-scelta--sottili"><button class="al-scelta__voce" id="voce">Eventi</button>
+</div></div></div>"""
+TELEFONO_MISURA = (
+    "[luna.getBoundingClientRect().width, luna.scrollWidth, voce.getBoundingClientRect().width]"
+)
+
+
 def _pagina(tmp_path: Path, nome: str, fogli: list[Path], testa: str, corpo: str) -> str:
     link = "".join(f'<link rel="stylesheet" href="{f.as_uri()}">' for f in fogli)
     html = f"<!doctype html><html><head>{link}{testa}</head>{corpo}</html>"
@@ -75,6 +93,16 @@ def test_planner_pose_rows_hold_their_content_and_the_card_keeps_a_floor(tmp_pat
 
     assert riga >= contenuto, (riga, contenuto)  # il gain di una riga non copre la successiva
     assert crea >= 190, crea  # la tavola a 1440x900 con M 31: carta alta 190
+
+
+@needs_chrome
+def test_planner_phone_moon_choice_fits_and_thin_tabs_keep_44(tmp_path):
+    corpo = f'<body class="as-app">{TELEFONO}</body>'
+    pagina = _pagina(tmp_path, "telefono", [NUOVO, VECCHIO, APP], "", corpo)
+    luna, contenuto, voce = _misura(pagina, TELEFONO_MISURA)
+
+    assert contenuto <= luna, (luna, contenuto)  # «Non conta» intera, niente scorrere di lato
+    assert voce >= 44, voce  # WCAG 2.5.5: bersaglio di 44 x 44 px
 
 
 @needs_chrome
