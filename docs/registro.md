@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 520; senza fonte: 0.
-Fonti: C norma: 241; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 153.
+Valori: 519; senza fonte: 0.
+Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 153.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -1093,12 +1093,6 @@ Fonti: C norma: 241; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T
 |---|---|---|
 | NAME_FROM | `3` | D tavola v84 cupola.js:86-98: common names from three characters |
 | MISSPELT_FROM | `4` | D old catalogs/lookup.py:363: one letter off from four characters |
-
-### spine/planner_setups.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| _ARCSEC_UM_PER_MM | `206.265` | C planner.md:221, Fruchter & Hook 1998 |
 
 ### spine/previews.py
 

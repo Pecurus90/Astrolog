@@ -10,6 +10,7 @@ from typing import Any
 from ..db import config
 from ..levels import SamplingClass, sampling_of
 from ..site_of import home_site
+from ..units import ARCSEC_PER_RAD_PER_1000
 from . import planner_frame, project_tonight
 from .planner_list import SkyState
 from .planner_object import Card
@@ -20,8 +21,6 @@ _RIG = """
 SELECT n.numbers_json, r.focal_mm FROM gear_numbers AS n JOIN rigs AS r ON r.id = n.subject_id
 WHERE n.subject = 'rig' AND n.subject_id = ?
 """
-# [C planner.md:221, Fruchter & Hook 1998] arcsec in a radian over a thousand: um and mm
-_ARCSEC_UM_PER_MM = 206.265
 
 
 @dataclass(frozen=True, slots=True)
@@ -122,5 +121,5 @@ def sampling(setup: Setup, seeing: float | None) -> Sampling:
     return Sampling(
         sampling_of(setup.seeing_from, setup.seeing_to, seeing),
         2 * setup.scale_arcsec_px,
-        seeing / 2 * setup.focal_mm / _ARCSEC_UM_PER_MM,
+        seeing / 2 * setup.focal_mm / ARCSEC_PER_RAD_PER_1000,
     )

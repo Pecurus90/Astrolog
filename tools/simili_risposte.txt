@@ -252,6 +252,11 @@ backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il buio senza Luna viene da dark_spans in entrambe
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella sceglie il tipo di ripresa di Notti
 backend/astrolog/api/tonight_sky.py sky_of -> backend/astrolog/ephemeris/moon.py dark_spans: diversa perche' la chiama
+backend/astrolog/spine/planner_setups.py sampling -> backend/astrolog/spine/rig_numbers.py _sampling_number: diversa perche' quella e' il numero del setup in Attrezzatura, questa il campionamento con il seeing di stanotte
+backend/astrolog/spine/planner_setups.py sampling -> backend/astrolog/levels.py sampling_of: diversa perche' la usa per la classe
+backend/astrolog/spine/planner_setups.py sampling -> backend/astrolog/spine/planner_setups.py _setup: diversa perche' quella compone il setup e la chiama
+backend/astrolog/spine/planner_setups.py sampling -> frontend/src/contiDelSetup.ts campionamento: diversa perche' quella formatta la riga gia' scritta dal backend, non conta
+backend/astrolog/spine/planner_setups.py sampling -> frontend/src/MeteoCampionamento.tsx ottimo: diversa perche' quella formatta la nota del seeing, non conta
 backend/astrolog/ephemeris/frames.py _from_site -> backend/astrolog/ephemeris/moon.py separations_deg: diversa perche' quella e' la Luna verso un punto solo, questa verso il centro di ogni frame; la separazione e' units.angular_separations_deg in entrambe
 backend/astrolog/ephemeris/frames.py _from_site -> backend/astrolog/ephemeris/moon.py _offsets_and_elongations: diversa perche' quella da' gli scarti per il disegno della Luna
 backend/astrolog/ephemeris/frames.py _from_site -> backend/astrolog/ephemeris/bodies.py _altaz: diversa perche' quella da' altezza e azimut di un corpo

@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5354 (funzioni 2923, componenti 409, costanti 2022).
+Voci: 5353 (funzioni 2923, componenti 409, costanti 2021).
 
 ## backend/astrolog/__main__.py
 
@@ -3808,7 +3808,6 @@ Voci: 5354 (funzioni 2923, componenti 409, costanti 2022).
 
 ## backend/astrolog/spine/planner_setups.py
 
-- `_ARCSEC_UM_PER_MM` costante: arcsec in a radian over a thousand: um and mm
 - `_RIG` costante: A rig's written Gear numbers and its focal in mm.
 - `_setup` funzione: A Planner setup from a rig's numbers: field, scale, seeing range, focal ratio; NoFieldError if field or scale is missing.
 - `rig_setup` funzione: None: no such rig. NoFieldError: no field or scale written.
