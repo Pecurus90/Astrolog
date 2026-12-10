@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5356 (funzioni 2925, componenti 409, costanti 2022).
+Voci: 5355 (funzioni 2925, componenti 409, costanti 2021).
 
 ## backend/astrolog/__main__.py
 
@@ -973,6 +973,7 @@ Voci: 5356 (funzioni 2925, componenti 409, costanti 2022).
 - `_band_of` funzione: Sky band of a Sun altitude in degrees: the first whose floor it is above, else dark.
 - `_crossings` funzione: Every threshold crossed between two samples, in crossing order: a coarse step can jump a whole band, and a rule that holds only on a fine grid is not a rule.
 - `altitudes` funzione: The Sun's altitude from the site at each instant, degrees.
+- `at_least` funzione: A sky at least as dark as `darkest_from`: the same test `sky_spans` cuts with.
 - `chart_window` funzione: From half before the sunset's hour to half after the sunrise's nearest hour: whole hours sit mid-column (board v37), so both stay inside. Without a sunset or a sunrise, the whole window.
 - `dark_returns` funzione: The first night from `night` on with astronomical dark: the Sun's lowest point is near solar midnight, sampled around it. None if it never comes within a year.
 - `night_bands` funzione: The bands of a whole night, back in the zone they were asked in.
@@ -5397,11 +5398,10 @@ Voci: 5356 (funzioni 2925, componenti 409, costanti 2022).
 - `ALTRE` costante: weather measures outside the fixed cards: temperature, dust, 700 hPa wind
 - `CARTE` costante: The cards, always in their place (contract, Marco 13/10/2026; board v82 `ORDER`).
 - `FORME` costante: hourly field, unit and subline of each weather measure card
-- `NEL_BUIO` costante: sky states of an hour that fall inside each judged night window
 - `accordo` funzione: "n of total" forecast models agreeing with the night's verdict
 - `arrivo` funzione: "Previsione Open-Meteo del 30 settembre, 18:05 (2 ore fa) \u00b7 Seeing Meteoblue del ... \u00b7 ora locale del sito", and its short phone form "Open-Meteo 2 ore fa \u00b7 Meteoblue 14 ore fa".
 - `avvisoDellaPagina` funzione: weather page notice when there is no forecast: no site, no time zone, failed request, no nights
-- `buioDellaNotte` funzione: The night's edges for the facts: "20:48\u201305:48" of the judged window, from the sky bands.
+- `buioDellaNotte` funzione: The night's edges for the facts: "20:48\u201305:48" of the judged window (the backend's flag on each band), or of the astronomical dark alone.
 - `cifre` funzione: A value with its unit, or the word that says the service did not give it. A card's number as written: the condensation's spread and threshold always to the tenth.
 - `conUnita` funzione: a measure's value with its unit, or "unknown" when the service gave none
 - `disegnate` funzione: The hours the page draws.
@@ -5410,7 +5410,6 @@ Voci: 5356 (funzioni 2925, componenti 409, costanti 2022).
 - `intervalli` funzione: "dalle 21:00 alle 23:00, 2 ore", runs joined; "tutta la notte" when they cover the window.
 - `livelloDellOra` funzione: The hour's word on a measure: the backend's level, or neutral where the measure has none.
 - `lunaDellaNotte` funzione: The night's Moon for broadband (board `lunaNotte`): "Luna al 62% dalle 23:40 \u00b7 banda larga fino alle 23:40", and its short form for the strip. From the Moon measure the backend wrote.
-- `nelBuio` funzione: Whether an hour is one the verdict judged: the dark, or the night's window without it.
 - `nomeDellaNotte` funzione: "Notte di mercoled\u00ec 30 \u00b7 stanotte", "\u00b7 tendenza" from the fourth.
 - `parola` funzione: A judgement's word: Moon and aerosol have their own, the others the verdict's.
 - `picco` funzione: The peak with its hours, or what the card says in its place.

@@ -340,9 +340,16 @@ describe("Come va: i fatti della notte", () => {
     ])
   })
   it("una finestra nautica dice che non c'e' buio astronomico; senza trasparenza non la dice", () => {
-    expect(fatti(disegnaComeVa(notte({ window: "nautical", transparency: null })).carta)).toEqual([
-      ["Sole sotto −12°", "20:25–23:00", "mai buio astronomico"],
-    ])
+    // the backend flags the bands of the nautical window: astronomical and dark
+    const nautiche = NOTTE.sky_bands.map((b) => ({
+      ...b,
+      judged: b.kind === "dark" || b.kind === "astronomical",
+    }))
+    expect(
+      fatti(
+        disegnaComeVa(notte({ window: "nautical", transparency: null, sky_bands: nautiche })).carta,
+      ),
+    ).toEqual([["Sole sotto −12°", "20:25–23:00", "mai buio astronomico"]])
   })
   it("senza finestra niente buio; una tendenza tiene il buio solo", () => {
     expect(fatti(disegnaComeVa(notte({ window: null })).carta)).toEqual([

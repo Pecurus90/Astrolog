@@ -39,6 +39,7 @@ export function ora(at: string, sky: string, campi: Record<string, unknown> = {}
     dew_spread_c: 8,
     levels: GIUDIZI,
     shown: true,
+    judged: sky === "dark",
     ...campi,
   }
 }
@@ -52,8 +53,9 @@ export function misura(code: string, campi: Record<string, unknown> = {}) {
   }
 }
 
-export function banda(kind: string, starts_at: string, ends_at: string) {
-  return { kind, starts_at, ends_at }
+// judged: inside the window the backend judged; the dark one by default, as NOTTE's window
+export function banda(kind: string, starts_at: string, ends_at: string, judged = kind === "dark") {
+  return { kind, starts_at, ends_at, judged }
 }
 
 // the bands cover shown_from..shown_until, as the backend writes them

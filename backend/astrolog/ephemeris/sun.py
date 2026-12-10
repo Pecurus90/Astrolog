@@ -167,12 +167,17 @@ def sun_events(bands: Sequence[SkyBand]) -> SunEvents:
     return SunEvents(**{name: found.get(name) for name in _EVENING + _MORNING})
 
 
+def at_least(kind: Sky, darkest_from: Sky) -> bool:
+    """A sky at least as dark as `darkest_from`: the same test `sky_spans` cuts with."""
+    return _RANK[kind] >= _RANK[darkest_from]
+
+
 def sky_spans(bands: Sequence[SkyBand], darkest_from: Sky) -> list[tuple[dt.datetime, dt.datetime]]:
     """The stretches with a sky at least as dark as `darkest_from`, touching bands joined: the
     dark, or the dark with the twilights a filter allows (planner.md, "Crepuscolo ammesso")."""
     out: list[tuple[dt.datetime, dt.datetime]] = []
     for band in bands:
-        if _RANK[band.kind] < _RANK[darkest_from]:
+        if not at_least(band.kind, darkest_from):
             continue
         if out and out[-1][1] == band.starts_at:
             out[-1] = (out[-1][0], band.ends_at)

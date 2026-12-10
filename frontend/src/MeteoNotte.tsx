@@ -197,7 +197,7 @@ function ChiaveDelleFasce({ notte: n }: { notte: Notte }) {
   const ultima = fasce[fasce.length - 1]
   const alba = ultima?.kind === "day" ? ultima.starts_at : null
   const tipi = new Set(fasce.map((f) => f.kind))
-  const buio = buioDellaNotte({ ...n, window: "dark" })
+  const buio = buioDellaNotte(n, true)
   const voci: { n: string; o: number }[] = [
     {
       n: tramonto

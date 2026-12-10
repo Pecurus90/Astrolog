@@ -11,7 +11,6 @@ import {
   disegnate,
   FORME,
   livelloDellOra,
-  nelBuio,
   parola,
   quota,
 } from "./MeteoDati"
@@ -188,7 +187,7 @@ export function MeteoCielo({
       v:
         qui.exposure_hours != null
           ? t("meteo.chart.exposure", { n: unDecimale(qui.exposure_hours) })
-          : nelBuio(qui, n)
+          : qui.judged
             ? t("weather.card.unknown")
             : t("meteo.chart.outside"),
     })
@@ -203,7 +202,7 @@ export function MeteoCielo({
     for (const o of ore) {
       const v = o[forma.campo]
       const lv = livelloDellOra(o, destra)
-      if (v === null || !nelBuio(o, n) || !lv) {
+      if (v === null || !o.judged || !lv) {
         prima = null
         continue
       }
@@ -219,7 +218,7 @@ export function MeteoCielo({
       const vb = b?.[forma.campo] ?? null
       if (!b || va === null || vb === null) return
       const lv = livelloDellOra(o, destra)
-      const dentro = nelBuio(o, n)
+      const dentro = o.judged
       segmenti.push({
         d: `M${x(o.at).toFixed(1)} ${yd(va).toFixed(1)} L${x(b.at).toFixed(1)} ${yd(vb).toFixed(1)}`,
         c: dentro && lv ? COLORE[ESITO[lv]] : "var(--prot-tenue)",

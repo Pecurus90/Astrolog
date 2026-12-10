@@ -30,7 +30,6 @@ import {
   livelloDellOra,
   type Meteo,
   type Misura,
-  nelBuio,
   type Notte,
   parola,
   picco,
@@ -425,7 +424,7 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
     return {
       h: x === null ? 100 : 25 + Math.max(0, Math.min(1, quota(m, x))) * 75,
       manca: x === null,
-      esito: x === null || !nelBuio(o, n) || !l ? null : ESITO[l],
+      esito: x === null || !o.judged || !l ? null : ESITO[l],
       op: hC == null || hC === i ? 1 : 0.35,
       title: `${oraDelSito(o.at)} \u00b7 ${x === null ? t("weather.card.unknown") : conUnita(code, x)}${l ? ` \u00b7 ${parola(code, l)}` : ""}`,
       on: () => g.scegliOra(i),

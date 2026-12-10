@@ -721,7 +721,7 @@ describe("il Meteo, il cielo", () => {
   })
 
   it("la parola della prima ora si scrive anche lei, all'inizio della scala", async () => {
-    const ventoso = NOTTE.hours.map((o) => ({ ...o, sky: "dark", wind_kmh: 30, levels: { ...o.levels, wind: "nogo" } }))
+    const ventoso = NOTTE.hours.map((o) => ({ ...o, sky: "dark", judged: true, wind_kmh: 30, levels: { ...o.levels, wind: "nogo" } }))
     conNotti({ ...NOTTE, hours: ventoso })
     await apriMeteo()
     await scheda()

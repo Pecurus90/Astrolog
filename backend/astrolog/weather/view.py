@@ -167,6 +167,8 @@ def _sky_fields(
                 "starts_at": b.starts_at.isoformat(),
                 "ends_at": b.ends_at.isoformat(),
                 "kind": b.kind.value,
+                # inside the window the verdict judged: the page reads it, does not rebuild it
+                "judged": window is not None and sun.at_least(b.kind, _WINDOW_SKY[window]),
             }
             for b in sky.bands
         ],
@@ -225,6 +227,7 @@ def _hours_json(hours: Sequence[verdict.Hour], summary: verdict.Summary, rule: M
                 "transparency": _tenths(score.transparency(h)),
                 "exposure_hours": exposure.get(h.at),
                 "shown": h.at in shown,
+                "judged": h.at in judged,
                 "clear": summary.usable_hours is not None
                 and h.at in judged
                 and verdict.is_clear(h),

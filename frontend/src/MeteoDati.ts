@@ -30,7 +30,6 @@ export type Ora = Notte["hours"][number]
 export type Scala = Meteo["scales"][number]
 export type Codice = Misura["code"]
 type Livello = NonNullable<Misura["level"]>
-type Finestra = NonNullable<Notte["window"]>
 export type Campo =
   | "cloud_total_pct"
   | "cloud_low_pct"
@@ -190,18 +189,6 @@ export function picco(m: Misura, n: Notte): string {
 
 /** The hours the page draws. */
 export const disegnate = (n: Notte): Ora[] => n.hours.filter((o) => o.shown)
-
-// sky states of an hour that fall inside each judged night window
-const NEL_BUIO: Record<Finestra, readonly Ora["sky"][]> = {
-  dark: ["dark"],
-  nautical: ["dark", "astronomical"],
-  sun_down: ["dark", "astronomical", "nautical", "civil"],
-}
-
-/** Whether an hour is one the verdict judged: the dark, or the night's window without it. */
-export function nelBuio(o: Ora, n: Notte): boolean {
-  return n.window !== null && NEL_BUIO[n.window].includes(o.sky)
-}
 
 /** "dalle 21:00 alle 23:00, 2 ore", runs joined; "tutta la notte" when they cover the window. */
 export function intervalli(
@@ -429,7 +416,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
     const v = o.cloud_total_pct
     return {
       h: v === null ? 100 : 20 + v * 0.8,
-      esito: v === null || !nelBuio(o, n) || !o.levels.cloud ? null : ESITO[o.levels.cloud],
+      esito: v === null || !o.judged || !o.levels.cloud ? null : ESITO[o.levels.cloud],
     }
   })
   const tag = prima ? t("weather.night.tonight") : ""
@@ -520,15 +507,10 @@ export function rigaDelServizio(m: Meteo): string | null {
   return t(`weather.silent.${r.status}`, { ora: orario(r.at), prima: orario(m.fetched_at) })
 }
 
-/** The night's edges for the facts: "20:48\u201305:48" of the judged window, from the sky bands. */
-export function buioDellaNotte(n: Notte): string | null {
-  const dentro = (n.sky_bands ?? []).filter((b) =>
-    n.window === "dark"
-      ? b.kind === "dark"
-      : n.window === "nautical"
-        ? b.kind === "dark" || b.kind === "astronomical"
-        : b.kind !== "day",
-  )
+/** The night's edges for the facts: "20:48\u201305:48" of the judged window (the backend's flag on
+ * each band), or of the astronomical dark alone. */
+export function buioDellaNotte(n: Notte, soloBuio = false): string | null {
+  const dentro = (n.sky_bands ?? []).filter((b) => (soloBuio ? b.kind === "dark" : b.judged))
   const a = dentro[0]
   const b = dentro[dentro.length - 1]
   return a && b ? `${oraDelSito(a.starts_at)}\u2013${oraDelSito(b.ends_at)}` : null

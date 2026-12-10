@@ -22,6 +22,10 @@ class SkyBandOut(BaseModel):
     starts_at: str
     ends_at: str
     kind: SkyKind
+    judged: bool = Field(
+        default=False,
+        description="Inside the window the night was judged on (`verdict.window`, ADR 0035).",
+    )
 
 
 # Repeated rather than imported from `weather.judge`, so the route contract does not change shape
@@ -101,6 +105,10 @@ class WeatherHourOut(BaseModel):
     )
     shown: bool = Field(
         description="Whether the page draws this hour (`shown_from`-`shown_until`)."
+    )
+    judged: bool = Field(
+        default=False,
+        description="Inside the window the verdict judged (`verdict.window`, ADR 0035).",
     )
     clear: bool = Field(
         description="One of the night's clear hours, the ones `usable_hours` counts."

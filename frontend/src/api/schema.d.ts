@@ -9069,6 +9069,12 @@ export interface components {
              * @enum {string}
              */
             kind: "day" | "civil" | "nautical" | "astronomical" | "dark";
+            /**
+             * Judged
+             * @description Inside the window the night was judged on (`verdict.window`, ADR 0035).
+             * @default false
+             */
+            judged: boolean;
         };
         /** SkyKeyIn */
         SkyKeyIn: {
@@ -10103,6 +10109,12 @@ export interface components {
              * @description Whether the page draws this hour (`shown_from`-`shown_until`).
              */
             shown: boolean;
+            /**
+             * Judged
+             * @description Inside the window the verdict judged (`verdict.window`, ADR 0035).
+             * @default false
+             */
+            judged: boolean;
             /**
              * Clear
              * @description One of the night's clear hours, the ones `usable_hours` counts.

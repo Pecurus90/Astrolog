@@ -24,7 +24,6 @@ import {
   intervalli,
   livelloDellOra,
   lunaDellaNotte,
-  nelBuio,
   nomeDellaNotte,
   parola,
   picco,
@@ -265,16 +264,7 @@ describe("picco: il picco con le sue ore, o cio' che la carta dice al suo posto"
   })
 })
 
-describe("nelBuio, intervalli, quandoDellaMisura", () => {
-  it("l'ora giudicata dipende dalla finestra della notte", () => {
-    const cieli = ["day", "civil", "nautical", "astronomical", "dark"]
-    const dentro = (w: string | null) =>
-      cieli.filter((c) => nelBuio(h(T("22:00"), c), notte({ window: w })))
-    expect(dentro("dark")).toEqual(["dark"])
-    expect(dentro("nautical")).toEqual(["astronomical", "dark"])
-    expect(dentro("sun_down")).toEqual(["civil", "nautical", "astronomical", "dark"])
-    expect(dentro(null)).toEqual([])
-  })
+describe("intervalli, quandoDellaMisura", () => {
   it("i tratti uniti, le ore contate; tutta la notte quando coprono la finestra", () => {
     const a = { since: T("21:00"), until: T("22:00"), hours: 1 }
     const b = { since: T("23:00"), until: T("01:00"), hours: 2 }
@@ -667,24 +657,24 @@ describe("la testa: arrivo, avviso, riga del servizio", () => {
 })
 
 describe("buioDellaNotte: i capi della finestra giudicata", () => {
+  // the backend flags the bands of the judged window: here the nautical one
   const fasce = [
     banda("day", T("19:00"), T("19:20")),
     banda("civil", T("19:20"), T("19:50")),
     banda("nautical", T("19:50"), T("20:25")),
-    banda("astronomical", T("20:25"), T("21:00")),
-    banda("dark", T("21:00"), T("23:00")),
-    banda("astronomical", T("23:00"), T("23:30")),
+    banda("astronomical", T("20:25"), T("21:00"), true),
+    banda("dark", T("21:00"), T("23:00"), true),
+    banda("astronomical", T("23:00"), T("23:30"), true),
     banda("day", T("23:30"), T("23:59")),
   ]
-  it("dal buio, dal nautico o dal Sole sotto l'orizzonte", () => {
-    const b = (w: string | null, s: unknown = fasce) =>
-      buioDellaNotte(notte({ window: w, sky_bands: s }))
-    expect(b("dark")).toBe("21:00–23:00")
-    expect(b("nautical")).toBe("20:25–23:30")
-    expect(b("sun_down")).toBe("19:20–23:30")
-    expect(b("dark", [])).toBeNull()
-    expect(b("dark", null)).toBeNull()
-    expect(b("dark", [banda("day", T("19:00"), T("23:00"))])).toBeNull()
+  it("dalle fasce che il backend dice giudicate, o dal solo buio", () => {
+    const b = (s: unknown = fasce, soloBuio = false) =>
+      buioDellaNotte(notte({ window: "nautical", sky_bands: s }), soloBuio)
+    expect(b()).toBe("20:25–23:30")
+    expect(b(fasce, true)).toBe("21:00–23:00")
+    expect(b([])).toBeNull()
+    expect(b(null)).toBeNull()
+    expect(b([banda("day", T("19:00"), T("23:00"))])).toBeNull()
   })
 })
 
