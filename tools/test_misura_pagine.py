@@ -32,24 +32,55 @@ MISURA = (
 needs_chrome = pytest.mark.skipif(cattura.find_chrome() is None, reason="Chrome is not installed")
 
 
-def _pagina(tmp_path: Path, nome: str, fogli: list[Path], testa: str, corpo_classe: str) -> str:
+# Planner, carta Pose (Issue #133): la colonna di destra alta 900 col suo avviso lungo; sopra e
+# sotto carte fisse, una riga di filtro col suo gain/offset/binning (53 px) sotto i comandi.
+APP_CORPO = f'<body class="as-app">{CORPO}</body>'
+POSE = """<div data-modo="scuro" style="font-family: var(--carattere)">
+<div class="app-cornice app-pagina" data-formato="desktop">
+<div style="display: flex; flex-direction: column; height: 400px; overflow: auto">
+<div style="flex: none; height: 300px"></div>
+<section class="al-plan__crea" id="crea">
+<span class="al-plan__riga-43" style="height: 30px"></span>
+<div class="al-plan__griglia-7" id="riga">
+<span class="al-plan__riga-44" style="height: 32px"></span>
+<span style="height: 36px; width: 60px"></span><span style="height: 36px; width: 60px"></span>
+<span class="al-plan__riga-47" style="height: 53px"></span></div>
+<div class="al-plan__griglia-7"><span class="al-plan__riga-44" style="height: 32px"></span></div>
+</section>
+<div style="flex: none; height: 120px"></div>
+</div></div></div>"""
+POSE_MISURA = (
+    "[riga.getBoundingClientRect().height, riga.scrollHeight, crea.getBoundingClientRect().height]"
+)
+
+
+def _pagina(tmp_path: Path, nome: str, fogli: list[Path], testa: str, corpo: str) -> str:
     link = "".join(f'<link rel="stylesheet" href="{f.as_uri()}">' for f in fogli)
-    corpo = f'<body class="{corpo_classe}">{CORPO}</body>'
     html = f"<!doctype html><html><head>{link}{testa}</head>{corpo}</html>"
     pagina = tmp_path / f"{nome}.html"
     pagina.write_text(html, encoding="utf-8")
     return pagina.as_uri()
 
 
-def _misura(url: str) -> list[float]:
-    piano = {"url": url, "carica": 1.0, "passi": [{"js": MISURA, "attesa": 0}]}
+def _misura(url: str, js: str = MISURA) -> list[float]:
+    piano = {"url": url, "carica": 1.0, "passi": [{"js": js, "attesa": 0}]}
     return cattura.run(piano)["values"][0]
 
 
 @needs_chrome
+def test_planner_pose_rows_hold_their_content_and_the_card_keeps_a_floor(tmp_path):
+    corpo = f'<body class="as-app">{POSE}</body>'
+    pagina = _pagina(tmp_path, "pose", [NUOVO, VECCHIO, APP], "", corpo)
+    riga, contenuto, crea = _misura(pagina, POSE_MISURA)
+
+    assert riga >= contenuto, (riga, contenuto)  # il gain di una riga non copre la successiva
+    assert crea >= 190, crea  # la tavola a 1440x900 con M 31: carta alta 190
+
+
+@needs_chrome
 def test_a_ported_row_measures_as_on_its_board(tmp_path):
-    tavola = _misura(_pagina(tmp_path, "tavola", [NUOVO], TAVOLA, ""))
-    app = _misura(_pagina(tmp_path, "app", [NUOVO, VECCHIO, APP], "", "as-app"))
+    tavola = _misura(_pagina(tmp_path, "tavola", [NUOVO], TAVOLA, f"<body>{CORPO}</body>"))
+    app = _misura(_pagina(tmp_path, "app", [NUOVO, VECCHIO, APP], "", APP_CORPO))
 
     assert tavola[0] == 77, tavola  # content-box: 56 di altezza minima, 20 di padding, 1 di bordo
     assert app == tavola, (app, tavola)

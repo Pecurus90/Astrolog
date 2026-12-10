@@ -93,6 +93,15 @@ body {
   opacity: 0.5;
 }
 
+/* Planner Crea card (Issue #133, the board's own defect): rows with min-height 46 shrank under
+   their gain row, the card under the long warning; the card keeps the board's 190 at 1440x900. */
+.al-plan__crea > * {
+  flex-shrink: 0;
+}
+.al-plan__crea {
+  min-height: 190px;
+}
+
 /* Five boards' heads grey a field's example text to the text colour at half; only pages whose
    board says so (Primo avvio, Da confermare, Impostazioni): the others keep the browser's grey. */
 :where([class*="al-avvio__"], [class*="al-conf__"], [class*="al-imp__"]) input::placeholder {

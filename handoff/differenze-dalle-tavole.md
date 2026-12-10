@@ -1275,6 +1275,10 @@ scrive con `POST /projects` (nuovo) o `PATCH /projects/{id}` (stesso oggetto e s
   fare le ore di partenza. App: mezz'ore col resto maggiore (`planner.md`, «Crea»), la somma e'
   sempre quella. I frame da fare arrotondano per eccesso (la tavola al piu' vicino): l'ultimo
   frame che manca si fa.
+- **Righe e altezza della carta (Issue #133, difetto della tavola).** Tavola: le righe dei filtri
+  (`min-height` 46) si schiacciano sotto gain/offset/binning e coprono la riga dopo; con l'avviso
+  lungo dei due setup la carta scende a 53 px. App (`app.css`): le righe tengono il loro contenuto,
+  la carta non scende sotto 190 px (la sua altezza nella tavola a 1440x900) e scorre la colonna.
 
 ## Planner -- Cielo profondo, l'Inquadratura sul telefono (passo 44.3 C6c3b, tavola v84, 8/12)
 
