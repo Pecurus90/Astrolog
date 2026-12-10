@@ -141,9 +141,9 @@ def test_the_formula_reads_the_groups_median(api, world):
     assert _frame(_detail(api, key), world["soft"])["draft_state"] == "discard"
 
 
-def test_the_altitude_row_by_value_and_by_the_objects_mark_say_the_altitude(api, world):
+def test_the_altitude_row_by_value_says_the_altitude(api, world):
     conn = world["conn"]
-    low = world["shots"].shot(world["rig"], world["obj"], fwhm=2.55, low=True)
+    low = world["shots"].shot(world["rig"], world["obj"], fwhm=2.55)
     where = {"mid_utc": "2026-10-12T21:00:00.000000+00:00", "azimuth_deg": 100, "hour_angle_h": 1}
     for frame_id in [*world["steady"], world["soft"]]:
         _sky(conn, frame_id, altitude_deg=60.0, **where)
@@ -155,10 +155,6 @@ def test_the_altitude_row_by_value_and_by_the_objects_mark_say_the_altitude(api,
     api.put(DRAFT, params={"key": key}, json={"rules": [by_value], "expression": None})
     verdicts = _frame(_detail(api, key), low)["draft_verdicts"]
     assert [(v["rule"], v["value"], v["bound"]) for v in verdicts] == [("altitude", 35.0, 40.0)]
-    by_mark = by_value | {"amount": None}
-    api.put(DRAFT, params={"key": key}, json={"rules": [by_mark], "expression": None})
-    verdicts = _frame(_detail(api, key), low)["draft_verdicts"]
-    assert [(v["rule"], v["value"], v["bound"]) for v in verdicts] == [("altitude", 35.0, None)]
 
 
 def test_a_frame_discarded_by_one_row_stays_discarded_at_the_limit_of_the_next(api, world):

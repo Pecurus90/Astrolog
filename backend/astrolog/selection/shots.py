@@ -58,7 +58,7 @@ SELECT f.id, f.object_id, f.rig_id, f.filter_id,
        (SELECT n.name FROM object_names AS n WHERE n.object_id = f.object_id
         ORDER BY n.is_primary DESC, n.id LIMIT 1) AS object_name,
        m.outcome = 'measured' AS measured, m.fwhm_px, m.hfd_px,
-       s.fwhm_arcsec, s.hfd_arcsec, s.airmass, q.sqm, sol.scale_arcsec_px, i.aperture_mm, lo.low,
+       s.fwhm_arcsec, s.hfd_arcsec, s.airmass, q.sqm, sol.scale_arcsec_px, i.aperture_mm,
        {_MEASURE_SQL}
 FROM frames AS f
 JOIN pipeline_frames AS p ON p.id = f.id
@@ -71,7 +71,6 @@ LEFT JOIN pipeline_sky AS s ON s.frame_id = f.id
 LEFT JOIN pipeline_sqm AS q ON q.frame_id = f.id
 LEFT JOIN pipeline_cards AS c ON c.file_id = p.card_file_id
 LEFT JOIN pipeline_solutions AS sol ON sol.frame_id = f.id AND sol.outcome = 'solved'
-LEFT JOIN pipeline_low_objects AS lo ON lo.frame_id = f.id
 WHERE f.image_type = 'light' AND f.copy_of IS NULL AND f.set_aside IS NOT 'deleted'
 """  # noqa: S608 - our column map, not user values
 # Condition on `_FRAMES`: only the applied frames of one written group.
@@ -104,7 +103,6 @@ class Shot:
     hfd_arcsec: float | None
     scale_arcsec_px: float | None
     aperture_mm: float | None
-    low: bool | None  # under the object's altitude (ADR 0039: 30 extended, 45 star)
     rule_keys: tuple[str, str, str]  # rig_key, filter_key, group_key of selection_rules
     airmass: float | None = None  # chart only: no row, no formula word (board MK0)
     sky_brightness: float | None = None  # SQM at the zenith, chart only
@@ -148,7 +146,7 @@ def _shot(row: sqlite3.Row, rig_keys: dict[int, str]) -> Shot:
         row["fwhm_px"] if measured else None, row["hfd_px"] if measured else None,
         row["fwhm_arcsec"] if measured else None, row["hfd_arcsec"] if measured else None,
         row["scale_arcsec_px"], row["aperture_mm"],
-        None if row["low"] is None else bool(row["low"]), keys,
+        keys,
         row["airmass"], row["sqm"],  # the sky's, not the stars': there without a measure too
     )  # fmt: skip
 

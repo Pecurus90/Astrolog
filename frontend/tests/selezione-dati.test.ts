@@ -150,12 +150,11 @@ describe("i confronti", () => {
     expect(SEGNO).toEqual({ ">": ">", ">=": "≥", "<": "<", "<=": "≤" })
   })
 
-  it("l'eccentricita' solo verso l'alto, una riga senza quantita' solo sotto", () => {
-    const di = (m: string, a: number | null) => confrontiDi(m, a).map(([c]) => c)
-    expect(di("eccentricity", 2)).toEqual([">", ">="])
-    expect(di("eccentricity", null)).toEqual([">", ">="])
-    expect(di("altitude", null)).toEqual(["<", "<="])
-    expect(di("fwhm", 2.5)).toEqual([">", ">=", "<", "<="])
+  it("l'eccentricita' solo verso l'alto, le altre righe in ogni verso", () => {
+    const di = (m: string) => confrontiDi(m).map(([c]) => c)
+    expect(di("eccentricity")).toEqual([">", ">="])
+    expect(di("altitude")).toEqual([">", ">=", "<", "<="])
+    expect(di("fwhm")).toEqual([">", ">=", "<", "<="])
   })
 })
 

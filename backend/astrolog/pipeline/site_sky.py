@@ -16,8 +16,9 @@ from ..site_of import Site, known_sites, site_at
 from ..sqm_shots import SQM_SHOTS
 from ..twilight import ASTRO_DEG
 from ..units import hundredths
-from .frame_rules import LOW_EXTENDED_DEG
 
+# Lowest altitude a frame's sky counts at: airmass 2, the sky background brightens with airmass
+SKY_LOW_DEG = 30.0  # [C AAVSO, IRAF: airmass 2, 30 degrees]
 # "No-Sun no-Moon": "Sun below -18 deg and Moon below -5 deg" (Sun: astronomical night,
 # `twilight.ASTRO_DEG`); Moon light still reaches the sky just under the horizon
 MOON_BELOW_DEG = -5.0  # [C Bara et al. 2021, arXiv 2104.10616]
@@ -127,7 +128,7 @@ def _nights_per_site(conn: sqlite3.Connection, query: str) -> dict[int, dict[str
     known = known_sites(conn)
     places: dict[tuple[float, float], Site | None] = {}
     per_site: dict[int, dict[str, list[float]]] = {}
-    limits = {"sun": ASTRO_DEG, "moon": MOON_BELOW_DEG, "low": LOW_EXTENDED_DEG}
+    limits = {"sun": ASTRO_DEG, "moon": MOON_BELOW_DEG, "low": SKY_LOW_DEG}
     for row in conn.execute(query, limits):
         point = (row["site_lat_deg"], row["site_lon_deg"])
         if point not in places:

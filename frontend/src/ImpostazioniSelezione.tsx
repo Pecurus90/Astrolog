@@ -32,6 +32,7 @@ const FONTI: Record<string, Chiave> = {
   signal_weight: "settings.selection.src.signal_weight",
   trails: "settings.selection.src.trails",
   sky_rate: "settings.selection.src.sky_rate",
+  altitude: "settings.selection.src.altitude",
   moon_altitude: "settings.selection.src.moon_altitude",
   moon_separation: "settings.selection.src.moon_separation",
   moon_illumination: "settings.selection.src.moon_illumination",
@@ -267,7 +268,6 @@ function Scheda({
             key={`${setup.key}|${filtro.key}|${r.measure}|${giro}`}
             r={r}
             arcsec={filtro.arcsec}
-            basso={dati.object_low}
             kRel={k}
             salva={salvaRiga}
             formato={formato}
@@ -314,26 +314,17 @@ function Scheda({
 }
 
 /** "partenza > 2,5 rispetto al gruppo, Rousseeuw & Croux 1993" (tavola `fonte`). */
-function fonte(r: Riga, arcsec: boolean, basso: Righe["object_low"]): string {
+function fonte(r: Riga, arcsec: boolean): string {
   const s = r.start
   const segno = SEGNO[s.comparison]
   const soglia =
-    s.amount === null
-      ? `${segno} ${t("settings.selection.objectLow")}`
-      : s.kind === "relative"
-        ? `${segno} ${numero(s.amount)} ${t(perGruppo(r.measure))}`
-        : `${segno} ${valore(r.measure, s.amount, arcsec)}`
-  const da =
-    r.measure === "altitude"
-      ? t("settings.selection.src.altitude", {
-          e: numero(basso.extended_deg),
-          s: numero(basso.star_deg),
-        })
-      : t(FONTI[r.measure] ?? "settings.selection.src.qn")
+    s.kind === "relative"
+      ? `${segno} ${numero(s.amount)} ${t(perGruppo(r.measure))}`
+      : `${segno} ${valore(r.measure, s.amount, arcsec)}`
   return t("settings.selection.start", {
     soglia,
     spenta: s.enabled ? "" : t("settings.selection.start.off"),
-    fonte: da,
+    fonte: t(FONTI[r.measure] ?? "settings.selection.src.qn"),
   })
 }
 
@@ -345,14 +336,12 @@ const perGruppo = (m: string): Chiave =>
 function RigaPartenza({
   r,
   arcsec,
-  basso,
   kRel,
   salva,
   formato,
 }: {
   r: Riga
   arcsec: boolean
-  basso: Righe["object_low"]
   /** The app's k, for the altitude row turned "rispetto al gruppo". */
   kRel: number | null
   salva: (r: RigaIn) => Promise<boolean>
@@ -369,7 +358,7 @@ function RigaPartenza({
     amount: r.amount,
   }
   const manda = (cambia: Partial<RigaIn>) => void salva({ ...ora, ...cambia })
-  const testo = scritto ?? (r.amount === null ? "" : numeroNelCampo(r.amount))
+  const testo = scritto ?? numeroNelCampo(r.amount)
   const cattivo =
     rifiutata ||
     (scritto !== undefined &&
@@ -377,7 +366,7 @@ function RigaPartenza({
       Number.isNaN(Number(scritto.replace(",", "."))))
   const u = unitaDi(r.measure, arcsec)
   // the board's four in every row (same width, same column); the ones the row refuses are off
-  const ammessi = new Set(confrontiDi(r.measure, r.amount).map(([c]) => c))
+  const ammessi = new Set(confrontiDi(r.measure).map(([c]) => c))
   return (
     <div className={r.enabled ? "al-imp__sel-riga" : "al-imp__sel-riga al-imp__sel-riga--spenta"}>
       <Accensione
@@ -403,9 +392,6 @@ function RigaPartenza({
           type="text"
           inputMode="decimal"
           value={testo}
-          placeholder={
-            r.amount === null ? t("settings.selection.objectLow.placeholder") : undefined
-          }
           onChange={(e) => {
             setRifiutata(false)
             setScritto(e.target.value)
@@ -428,7 +414,8 @@ function RigaPartenza({
           onChange={(e) => {
             setScritto(undefined)
             const kind = e.target.value as RigaIn["kind"]
-            manda({ kind, amount: kind === "relative" && r.amount === null ? kRel : r.amount })
+            const k = kind === "relative" && r.measure === "altitude" ? kRel : null
+            manda({ kind, amount: k ?? r.amount })
           }}
           aria-label={t("settings.selection.kind", { misura: nome })}
           className="al-tendina al-tendina--piccolo al-imp__sel-tipo"
@@ -441,7 +428,7 @@ function RigaPartenza({
         {r.changed && <span className="al-imp__testo-22">{t("settings.selection.changed")}</span>}
       </span>
       <span className="al-imp__sel-fonte">
-        {fonte(r, arcsec, basso)}
+        {fonte(r, arcsec)}
         {cattivo && (
           <span className="al-imp__testo-20" aria-live="assertive">
             {`\u2715 ${t("selection.rules.notNumber")}`}

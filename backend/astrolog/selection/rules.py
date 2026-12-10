@@ -41,14 +41,17 @@ class Outcome(StrEnum):
 
 @dataclass(frozen=True)
 class Rule:
-    """One row; amount is k for a relative rule, the value else; None: the object's altitude."""
+    """One row; amount is k for a relative rule, the value else."""
 
     measure: Measure
     enabled: bool
     kind: Kind
     comparison: Comparison
-    amount: float | None
+    amount: float
 
+
+# Factory altitude row; `starts_of` reads the saved `planner_alt_deg`.
+_ALTITUDE_START = float(config.KEYS["planner_alt_deg"].factory or 0)
 
 # The board's rows in its order; starts equal for every setup (ADR 0032, 0039, v63 2.1).
 STARTS: dict[Measure, Rule] = {
@@ -59,7 +62,7 @@ STARTS: dict[Measure, Rule] = {
         Rule(Measure.STARS, True, Kind.RELATIVE, Comparison.UNDER, RELATIVE_START),
         Rule(Measure.SNR, True, Kind.RELATIVE, Comparison.UNDER, RELATIVE_START),
         Rule(Measure.BACKGROUND, False, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
-        Rule(Measure.ALTITUDE, False, Kind.VALUE, Comparison.UNDER, None),
+        Rule(Measure.ALTITUDE, False, Kind.VALUE, Comparison.UNDER, _ALTITUDE_START),
         Rule(Measure.SIGNAL_WEIGHT, False, Kind.RELATIVE, Comparison.UNDER, RELATIVE_START),
         Rule(Measure.TRAILS, False, Kind.VALUE, Comparison.OVER, 0.0),
         Rule(Measure.SKY_RATE, False, Kind.RELATIVE, Comparison.OVER, RELATIVE_START),
@@ -71,10 +74,17 @@ STARTS: dict[Measure, Rule] = {
 
 
 def starts_of(conn: sqlite3.Connection) -> dict[Measure, Rule]:
-    """The starts; the Moon illumination row's bound is `moon_limit_pct`, one rule for the app."""
-    limit = config.moon_rule(config.read(conn)).limit_pct
-    moon = replace(STARTS[Measure.MOON_ILLUMINATION], amount=limit)
-    return {**STARTS, Measure.MOON_ILLUMINATION: moon}
+    """The starts; Moon illumination from `moon_limit_pct`, altitude from `planner_alt_deg`: one
+    Moon rule, one minimum altitude for the app (Issue #141)."""
+    prefs = config.read(conn)
+    moon = replace(STARTS[Measure.MOON_ILLUMINATION], amount=config.moon_rule(prefs).limit_pct)
+    altitude = replace(STARTS[Measure.ALTITUDE], amount=float(prefs.planner_alt_deg))
+    return {**STARTS, Measure.MOON_ILLUMINATION: moon, Measure.ALTITUDE: altitude}
+
+
+def stored_amount(rule: Rule, start: Rule) -> float | None:
+    """What a written row keeps: None when it has its start's amount, so it follows the setting."""
+    return None if rule.kind is start.kind and rule.amount == start.amount else rule.amount
 
 
 def _beyond(value: float, bound: float, comparison: Comparison) -> bool:
@@ -90,7 +100,7 @@ def _beyond(value: float, bound: float, comparison: Comparison) -> bool:
 
 def relative_bound(rule: Rule, median: float, dispersion: float) -> float:
     """median + k Qn upward, median - k Qn downward."""
-    k = rule.amount if rule.amount is not None else RELATIVE_START
+    k = rule.amount
     return median + k * dispersion if rule.comparison.upward else median - k * dispersion
 
 
@@ -139,17 +149,19 @@ def layered(
     conn: sqlite3.Connection, rig_key: str, filter_key: str, group_key: str, *, draft: bool
 ) -> dict[Measure, tuple[Rule, Origin]]:
     """Starts, then the setup and filter's rows, then the group's, then its draft if asked."""
-    rules = {m: (r, Origin.START) for m, r in starts_of(conn).items()}
+    first = starts_of(conn)
+    rules = {m: (r, Origin.START) for m, r in first.items()}
     for row in conn.execute(_ROWS, (rig_key, filter_key, group_key, int(draft))):
         measure = Measure(row["measure"])
         if measure not in rules:
             continue
+        own = row["amount"]  # NULL: the start's, which follows the settings
         rule = replace(
             rules[measure][0],
             enabled=bool(row["enabled"]),
             kind=Kind(row["kind"]),
             comparison=Comparison(row["comparison"]),
-            amount=row["amount"],
+            amount=first[measure].amount if own is None else own,
         )
         rules[measure] = (rule, _origin(row))
     return rules
@@ -171,15 +183,12 @@ def rules_for(
 
 
 def allowed(rule: Rule) -> bool:
-    """The rows the schema and the board allow: a known row, eccentricity only upward, the
-    object's altitude only under, a relative row with its k."""
+    """The rows the schema and the board allow: a known row, eccentricity only upward, a relative
+    row with its k."""
     if rule.measure not in STARTS:
         return False
     if rule.measure is Measure.ECCENTRICITY and not rule.comparison.upward:
         return False
-    if rule.amount is None:
-        return (rule.measure is Measure.ALTITUDE and rule.kind is Kind.VALUE
-                and not rule.comparison.upward)  # fmt: skip
     return rule.kind is Kind.VALUE or rule.amount > 0
 
 

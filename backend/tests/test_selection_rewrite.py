@@ -1,6 +1,7 @@
 """La Selezione dei frame scritta da chi scrive (selezione.md, passo 40.1 C2): gruppi, statistiche,
 stato di ogni frame col perche'; la scelta a mano vince; la bozza accanto all'applicato."""
 
+from astrolog.db import config
 from astrolog.selection import rewrite
 from conftest import insert_frame, one
 
@@ -29,7 +30,9 @@ class _Shots:
         self.conn = conn
         self.n = 0
 
-    def shot(self, rig, obj, *, fwhm=2.5, snr=20.0, ecc=0.4, trails=0, measured=True, low=None):
+    def shot(
+        self, rig, obj, *, fwhm=2.5, snr=20.0, ecc=0.4, trails=0, measured=True, altitude=None
+    ):
         self.n += 1
         frame_id = insert_frame(
             self.conn, f"s{self.n}", rig_id=rig, exposure_s=300.0, object_id=obj
@@ -45,10 +48,12 @@ class _Shots:
                 " 0.5, ?, 'fitted', 50, ?, 'ideal', ?, 0.01, ?, 50, 1000, 10, 3, 4, 10)",
                 (frame_id, trails, fwhm, ecc, snr),
             )
-        if low is not None:
+        if altitude is not None:
             self.conn.execute(
-                "INSERT INTO pipeline_low_objects (frame_id, low, star) VALUES (?, ?, 0)",
-                (frame_id, int(low)),
+                "INSERT INTO pipeline_sky (frame_id, solved, mid_utc, altitude_deg, azimuth_deg,"
+                " hour_angle_h, computed_at)"
+                " VALUES (?, 1, '2026-12-01T22:00:00.000000+00:00', ?, 180, 0, 'ora')",
+                (frame_id, altitude),
             )
         return frame_id
 
@@ -207,17 +212,17 @@ def test_eccentricity_is_against_the_setup_over_every_object(conn):
     assert _states(conn)[long] == "discard"
 
 
-def test_the_altitude_row_reads_the_objects_low_mark(conn):
-    """ADR 0039: esteso sotto 30, stella sotto 45, gia' scritti in pipeline_low_objects."""
+def test_the_altitude_row_reads_the_planner_altitude(conn):
+    """Issue #141: Impostazione a 20, nebulosa a 25: visibile per il Planner, tenuta qui."""
+    config.write(conn, "planner_alt_deg", 20)
     shots, rig, obj = _Shots(conn), _rig(conn), _object(conn, "m31")
     shots.steady(rig, obj)
-    low = shots.shot(rig, obj, low=True, fwhm=2.55)
-    high = shots.shot(rig, obj, low=False, fwhm=2.55)
-    keys = None
+    low = shots.shot(rig, obj, altitude=15.0, fwhm=2.55)
+    high = shots.shot(rig, obj, altitude=25.0, fwhm=2.55)
     rewrite.rewrite(conn)
     keys = tuple(conn.execute("SELECT rig_key, filter_key FROM selection_groups").fetchone())
     conn.execute(
-        "INSERT INTO selection_rules VALUES (?, ?, '', 0, 'altitude', 1, 'value', '<', NULL)",
+        "INSERT INTO selection_rules VALUES (?, ?, '', 0, 'altitude', 1, 'value', '<', 20)",
         keys,
     )
     rewrite.rewrite(conn)

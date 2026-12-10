@@ -1028,3 +1028,16 @@ stelle mono: R, G e B in parti uguali, gain della banda larga in sola lettura - 
 se le camere non arrivano: l'avviso con Riprova - passo 44.3 C6e, tavola v93.2: lo stato sta dentro la carta; diventa se le camere non arrivano: l'avviso con Riprova, dentro la carta
 test_stars_split_the_hour_in_minutes - passo 44.3 C6e, tavola v93: le stelle partono in frame, 20 per filtro; diventa test_stars_start_at_twenty_frames_each
 senza obiettivo: Scrivi l'obiettivo apre la modifica, e Reinquadra va nel menu - passo 44.3 C6d, Marco 6/12/2026: l'obiettivo si scrive nel Planner; diventa senza obiettivo: Scrivi l'obiettivo apre il Planner, e Modifica va nel menu
+l'eccentricita' solo verso l'alto, una riga senza quantita' solo sotto - Issue #141, Marco 10/12/2026: un'altezza minima sola, nessuna riga senza quantita'; diventa l'eccentricita' solo verso l'alto, le altre righe in ogni verso
+test_a_free_name_object_writes_nothing - Issue #141, Marco 10/12/2026: un'altezza minima sola, pipeline_low_objects tolta
+test_a_kind_the_catalog_does_not_say_writes_nothing - Issue #141, Marco 10/12/2026: un'altezza minima sola, pipeline_low_objects tolta
+test_a_round_of_identify_writes_it - Issue #141, Marco 10/12/2026: un'altezza minima sola, pipeline_low_objects tolta
+test_a_star_is_low_under_45_degrees - Issue #141, Marco 10/12/2026: un'altezza minima sola, niente 45 per le stelle
+test_an_extended_object_is_low_under_30_degrees - Issue #141, Marco 10/12/2026: un'altezza minima sola, planner_alt_deg
+test_an_unknown_altitude_a_copy_and_an_untyped_frame_write_nothing - Issue #141, Marco 10/12/2026: un'altezza minima sola, pipeline_low_objects tolta
+test_an_unknown_altitude_is_not_judged - Issue #141, Marco 10/12/2026: frame_rules tolto; un'altezza ignota non ha valore e la riga a valore tace
+test_it_is_written_again_not_added - Issue #141, Marco 10/12/2026: un'altezza minima sola, pipeline_low_objects tolta
+test_the_altitude_row_by_value_and_by_the_objects_mark_say_the_altitude - Issue #141, Marco 10/12/2026: niente soglia dell'oggetto; diventa test_the_altitude_row_by_value_says_the_altitude
+test_the_altitude_row_reads_the_objects_low_mark - Issue #141, Marco 10/12/2026: niente soglia dell'oggetto; diventa test_the_altitude_row_reads_the_planner_altitude
+test_the_end_of_behind_s_round_writes_it - Issue #141, Marco 10/12/2026: un'altezza minima sola, pipeline_low_objects tolta
+test_the_threshold_is_the_kind_s - Issue #141, Marco 10/12/2026: un'altezza minima sola, niente soglia per tipo

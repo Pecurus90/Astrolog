@@ -387,7 +387,7 @@ gruppo; solo originali light con un setup; nessuna pagina le legge ancora. Nessu
   13 dei 14 sono cielo basso, non nuvole (Bouguer): a schermo "segnale basso" (Marco, 29/11/2026).
   Oltre un terzo del gruppo (stesso manuale) la regola tace e lo dice nella nota.
 - **Raffiche per setup**: FWHM² = calma² + c v⁴ per ora dello storico, Theil-Sen (ADR 0039).
-- **Oggetto basso** (`pipeline/low_objects.py`): stella sotto 45°, esteso sotto 30°; tipo ignoto tace.
+- **Oggetto basso**: riga Altezza della Selezione da `planner_alt_deg` (Issue #141; via 30/45).
 - **Giudizi di gruppo** (ADR 0050, `pipeline/frame_judgments.py`); letti al 40.1 e col porting.
 
 ## Cosa non fa ancora, e con cosa arrivera'
@@ -396,5 +396,5 @@ gruppo; solo originali light con un setup; nessuna pagina le legge ancora. Nessu
 - **A schermo**: col porting delle pagine (fase 5). Le tavole di Design (`handoff/design/`,
   26/10/2026) chiedono le stesse misure; quattro scarti vanno al censimento (passo 24.1):
   eccentricita' a soglie fisse 0,45/0,71 (ADR 0039 le ha tolte), soglia relativa con la MAD
-  invece di Qn, "oggetto basso" solo sotto 30 gradi (ADR 0039: 30 estesi, 45 stelle), SQM per ora
+  invece di Qn, "oggetto basso" solo sotto 30 gradi (oggi l'altezza minima delle Impostazioni), SQM per ora
   in Statistiche. `.fz`, cubi e immagini in estensione non si misurano.

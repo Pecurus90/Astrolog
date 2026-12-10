@@ -6,17 +6,10 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..db.transaction import transaction
-from ..pipeline.frame_rules import LOW_EXTENDED_DEG, LOW_STAR_DEG
 from ..spine.rigs import titles
 from . import rewrite
 from .formula import parse
-from .rules import Origin, Rule, setup_layered, starts_of
-
-
-def object_low() -> tuple[float, float]:
-    """The altitude row's start, extended and star (ADR 0039), for the line under it."""
-    return LOW_EXTENDED_DEG, LOW_STAR_DEG
-
+from .rules import Origin, Rule, setup_layered, starts_of, stored_amount
 
 # Each setup and filter of the selection's groups: rig id, filter name, passband, whether arcsec.
 _SETUPS = """
@@ -110,11 +103,12 @@ def save_rule(conn: sqlite3.Connection, rig_key: str, filter_key: str, rule: Rul
     """The row replaces the setup and filter's; one equal to the code's start leaves no row."""
     with transaction(conn):
         conn.execute(_RULE_GOES, (rig_key, filter_key, rule.measure.value))
-        if rule != starts_of(conn)[rule.measure]:
+        start = starts_of(conn)[rule.measure]
+        if rule != start:
             conn.execute(
                 _RULE_IN,
                 (rig_key, filter_key, rule.measure.value, int(rule.enabled), rule.kind.value,
-                 rule.comparison.value, rule.amount),
+                 rule.comparison.value, stored_amount(rule, start)),
             )  # fmt: skip
     rewrite.rewrite(conn)
 

@@ -524,16 +524,12 @@ export const itImpostazioni = {
   "settings.selection.changed": "\u00b7 cambiato",
   "settings.selection.start": "partenza {soglia}{spenta} \u00b7 {fonte}",
   "settings.selection.start.off": ", spenta",
-  // Marco 1/12/2026: la riga Altezza parte dalla soglia dell'oggetto (ADR 0039), campo vuoto
-  "settings.selection.objectLow": "la soglia dell'oggetto",
-  // Marco 1/12: "dell'oggetto" non entra nei 72 px della tavola; lo dice la fonte
-  "settings.selection.objectLow.placeholder": "\u2014",
   "settings.selection.src.qn": "Rousseeuw & Croux 1993",
   "settings.selection.src.eccentricity":
     "solo le pi\u00f9 allungate: le allunga il setup \u00b7 Rousseeuw & Croux 1993",
   // la tavola ripete "spenta": la riga lo dice gia' dalla partenza
   "settings.selection.src.background": "cambia con la Luna \u00b7 Rousseeuw & Croux 1993",
-  "settings.selection.src.altitude": "esteso sotto {e}\u00b0, stella sotto {s}\u00b0",
+  "settings.selection.src.altitude": "come il Planner (di fabbrica 30°, massa d'aria 2, AAVSO)", // glifo-ok: gradi
   "settings.selection.src.signal_weight":
     "il peso con cui si integra \u00b7 Rousseeuw & Croux 1993",
   "settings.selection.src.trails": "ogni scia trovata dall'app (da 0 a 16 per frame)",

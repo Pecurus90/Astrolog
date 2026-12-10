@@ -86,14 +86,14 @@ def _floor(group: _Group) -> float | None:
 
 def _takes_all(rule: Rule, floor: float | None) -> bool:
     """FWHM upward by value under the setup's F: every frame is over it (board, ADR 0050)."""
-    if rule.measure is not Measure.FWHM or rule.kind is not Kind.VALUE or rule.amount is None:
+    if rule.measure is not Measure.FWHM or rule.kind is not Kind.VALUE:
         return False
     return floor is not None and rule.comparison.upward and rule.amount < floor
 
 
 @dataclass(frozen=True)
 class _Bound:
-    """A row's bound in a group; None with why it is silent, or for the object's altitude."""
+    """A row's bound in a group; None with why it is silent."""
 
     bound: float | None
     dispersion: float | None
@@ -120,10 +120,6 @@ def _rule_verdict(
     rule: Rule, bound: _Bound, shot: Shot, group: _Group
 ) -> tuple[Outcome, float | None, float | None] | None:
     """One row's verdict on a frame (discard or at limit, value, bound); None if it says nothing."""
-    if rule.measure is Measure.ALTITUDE and rule.kind is Kind.VALUE and rule.amount is None:
-        if shot.low:  # the object's altitude, 30 extended, 45 star (ADR 0039)
-            return Outcome.DISCARD, shot.values.get(Measure.ALTITUDE), None
-        return None
     value = shot.value(rule.measure, group.arcsec)
     if value is None or bound.bound is None:
         return None

@@ -243,6 +243,8 @@ AHEAD_KEYS = SEASON_KEYS | frozenset({
 MOON_KEYS = frozenset({"moon_good_pct", "moon_limit_pct", "moon_above_deg"})
 # What the forecast view is written from besides the Moon rule: a planet culminates from it.
 VIEW_KEYS = frozenset({"planner_alt_deg"})
+# What the selection's starts read (`selection.rules.starts_of`): a change rewrites its bounds.
+SELECTION_KEYS = frozenset({"moon_limit_pct", "planner_alt_deg"})
 
 
 def moon_rule_holds(prefs: Preferences) -> bool:

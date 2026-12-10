@@ -902,8 +902,6 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
 - **Dispersione.** Tavola: 1,4826 MAD. App: Qn (ADR 0039), sempre «rispetto al gruppo» a schermo.
   Una riga dalla mediana tace anche coi valori tutti uguali, «tace: i frame del gruppo hanno tutti
   lo stesso valore» (Marco 1/12).
-- **Altezza.** Tavola: `<` 30° a valore. App: la soglia dell'oggetto, esteso sotto 30°, stella
-  sotto 45° (ADR 0039, `pipeline_low_objects`); il campo del valore resta vuoto.
 - **Il gruppo** porta anche offset e binning (ADR 0050): linguette «L · offset 30», «L · bin 2»
   quando un filtro ne ha due (chiesto a Design).
 - **Le soglie della pagina** sono del gruppo del frame nel riquadro quando il suo setup e' quello
@@ -954,12 +952,11 @@ intero e logica `PV`); ADR 0051.
 
 Tavola `Impostazioni.dc.html` (desktop 151-172, telefono 360-381, logica 706-725), `soglie.js`
 128-147; `componenti/MisureFrame.dc.html` 36 e `Riepilogo.dc.html` 188 per il tondo.
-- **Altezza.** Tavola: `< 30°` a valore, «massa d'aria 2 (AAVSO), come il Planner». App: la
-  soglia dell'oggetto (ADR 0039), campo vuoto col segnaposto «—» («dell'oggetto» non entra nei
-  72 px), fonte «la soglia dell'oggetto, … esteso sotto 30°, stella sotto 45°» (Marco 1/12).
+- **Altezza.** Tavola: fonte «massa d'aria 2 (AAVSO), come il Planner». App: «come il Planner (di
+  fabbrica 30°, massa d'aria 2, AAVSO)»: la soglia segue l'Impostazione, e a 20° la massa d'aria
+  e' 2,9 (Issue #141, 10/12/2026).
 - **Confronti.** Tavola: le quattro voci in ogni riga. App: le quattro ci sono (stessa larghezza,
-  stessa colonna), ma Eccentricita' ha spente `<` e `≤` (solo verso l'alto, DECISIONI v63 2.2) e
-  Altezza dalla soglia dell'oggetto ha spente `>` e `≥`.
+  stessa colonna), ma Eccentricita' ha spente `<` e `≤` (solo verso l'alto, DECISIONI v63 2.2).
 - **Unita' nella fonte** senza spazio («< 30°», «> 65%»), come in italiano; la tavola «30 °».
 - **Rimetti** riporta anche cio' che e' scritto e non salvato (una formula che non si legge).
 - **Formula.** Tavola: parte con «FWHM / SNR > 0,012» spenta. App: vuota, la stessa frase come

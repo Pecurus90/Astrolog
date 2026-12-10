@@ -215,11 +215,9 @@ def test_a_formula_in_the_draft_discards_after_apply(api, world):
     [
         {"measure": "eccentricity", "enabled": True, "kind": "relative", "comparison": "<",
          "amount": 2.5},
-        {"measure": "altitude", "enabled": True, "kind": "value", "comparison": ">",
-         "amount": None},
         {"measure": "hfd", "enabled": True, "kind": "value", "comparison": ">", "amount": 3},
         {"measure": "fwhm", "enabled": True, "kind": "relative", "comparison": ">",
-         "amount": None},
+         "amount": 0},
     ],
 )  # fmt: skip
 def test_a_row_the_rules_do_not_allow_is_refused(api, world, rule):

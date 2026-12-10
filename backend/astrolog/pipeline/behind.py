@@ -241,7 +241,6 @@ class Behind:
 _BIASES_FALLEN = "bias delle grafie nuove non dati"  # Log: SQM biases not inherited.
 _SUGGESTIONS_FALLEN = "regole fra frame non riscritte"  # Log: frame suggestions not rebuilt.
 _JUDGMENTS_FALLEN = "giudizi di gruppo non riscritti"  # Log: group judgments not rebuilt.
-_LOW_FALLEN = "oggetti bassi non riscritti"  # Log: low-object marks not rebuilt.
 _GUSTS_FALLEN = "raffiche dei setup non riscritte"  # Log: setup wind gusts not rebuilt.
 _SELECTION_FALLEN = "selezione dei frame non riscritta"  # Log: frame selection not rewritten.
 
@@ -278,7 +277,6 @@ def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
     from . import (  # not at app start
         frame_judgments,
         frame_suggestions,
-        low_objects,
         setup_gusts,
         sqm_measure,
     )
@@ -287,8 +285,7 @@ def _end_of_round(conn: sqlite3.Connection, now: str) -> None:
         (lambda: sqm_measure.inherit_biases(conn, now), _BIASES_FALLEN),
         (lambda: frame_suggestions.rebuild(conn), _SUGGESTIONS_FALLEN),
         (lambda: frame_judgments.rebuild(conn), _JUDGMENTS_FALLEN),
-        (lambda: low_objects.rebuild(conn), _LOW_FALLEN),
-        (lambda: selection_rewrite.rewrite(conn), _SELECTION_FALLEN),  # after the low marks
+        (lambda: selection_rewrite.rewrite(conn), _SELECTION_FALLEN),
         (lambda: setup_gusts.rebuild(conn), _GUSTS_FALLEN),
     )
     for work, fallen in works:

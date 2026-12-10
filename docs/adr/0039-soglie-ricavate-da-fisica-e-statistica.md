@@ -18,7 +18,7 @@ di posa.
 | regola | oggi | ora | fonte |
 |---|---|---|---|
 | rischio rugiada | T - Td sotto 3 °C | modello di Beysens con nuvole, vento e quota: sereno e calmo fino a ~5 °C, coperto o vento oltre 4,4 m/s quasi mai | Beysens 2016, Atmos. Res. 167:146 (codice NREL pvdeg); bilancio radiativo verificato (Clark-Allen, Walton, Duffie-Beckman, Chadwick 2013) |
-| oggetto basso | sotto 30° | esteso sotto 30°, stella sotto 45°: dove il tempo di posa raddoppia | Kasten-Young (massa d'aria), Patat 2003 (fondo cielo), seeing X^0,6, equazione CCD |
+| oggetto basso | sotto 30° | ~~esteso sotto 30°, stella sotto 45°~~ corretto il 10/12/2026 (Marco, Issue #141): un'altezza minima sola per l'app, l'Impostazione `planner_alt_deg` (di fabbrica 30°, massa d'aria 2), anche per la riga Altezza della Selezione | Target Scheduler: un'altezza minima per progetto, i frame giudicati sulle misure; AAVSO, IRAF (massa d'aria 2) |
 | seeing | 2" / 4" fissi | rispetto al pavimento del setup F (diffrazione, pixel 0,68 p): incerto da seeing = F (tempo x2 per le stelle), niente da seeing = 1,73 F (FWHM doppia); senza setup 2"/4" | Airy 1,029 lambda/D; pixel p^2/12; equazione CCD |
 | raffiche | 25 km/h (costruito) | resta finche' i frame non bastano, poi tarata per setup: FWHM^2 = calma^2 + c v^4, soglia dove la FWHM cresce come per il seeing | pressione 1/2 rho v^2; nessuna rigidezza universale (LX200 30-60"/kg, LOLAS-2) |
 | scarto dei frame | mediana +- 2,5 MAD | mediana +- 2,5 **Qn**, minimo 10 frame | Rousseeuw & Croux 1993; simulazione: con la MAD a 10 frame falsi allarmi 3x il nominale, con Qn 1,7x |

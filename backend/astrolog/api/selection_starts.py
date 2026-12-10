@@ -41,7 +41,7 @@ class StartRuleOut(BaseModel):
     enabled: bool
     kind: Kind
     comparison: Comparison
-    amount: float | None = Field(description="k in Qn, or the value; null: the object's altitude.")
+    amount: float = Field(description="k in Qn, or the value.")
     start: RuleStartOut = Field(description="The app's start, for the line under the row.")
     changed: bool = Field(description="Saved here, not the app's start.")
 
@@ -51,17 +51,9 @@ class StartExpressionOut(BaseModel):
     enabled: bool
 
 
-class ObjectLowOut(BaseModel):
-    """The object's altitude, the altitude row's start (ADR 0039)."""
-
-    extended_deg: float
-    star_deg: float
-
-
 class StartRowsOut(BaseModel):
     rules: list[StartRuleOut] = Field(description="In the board's order.")
     expression: StartExpressionOut | None = Field(description="The setup's; null: none.")
-    object_low: ObjectLowOut = Field(description="Where the altitude row's start stands.")
 
 
 def _known(conn: sqlite3.Connection, rig: str, filter_key: str | None = None) -> None:
@@ -71,13 +63,12 @@ def _known(conn: sqlite3.Connection, rig: str, filter_key: str | None = None) ->
 
 
 def _rows(conn: sqlite3.Connection, rig: str, filter_key: str) -> StartRowsOut:
-    """A setup and filter's start rules, its formula, and the low-object altitudes in degrees."""
+    """A setup and filter's start rules and its formula."""
     found = starts.starts(conn, rig, filter_key)
-    said, low = found.expression, starts.object_low()
+    said = found.expression
     return StartRowsOut(
         rules=[StartRuleOut(**r) for r in found.rules],
         expression=None if said is None else StartExpressionOut(text=said[0], enabled=said[1]),
-        object_low=ObjectLowOut(extended_deg=low[0], star_deg=low[1]),
     )
 
 

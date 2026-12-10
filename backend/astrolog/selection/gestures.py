@@ -11,7 +11,7 @@ from ..db.transaction import transaction
 from ..spine.declarations import EntityType, forget, write_declaration
 from . import rewrite
 from .formula import parse
-from .rules import Rule
+from .rules import Rule, starts_of, stored_amount
 
 type GroupKeys = tuple[str, str, str]  # rig_key, filter_key, group_key of selection_rules
 CHOICE_FIELD = "choice"  # declaration field of a frame's Scarta/Tieni by hand
@@ -83,10 +83,11 @@ def save_draft(conn: sqlite3.Connection, keys: GroupKeys, draft: Draft) -> None:
     with transaction(conn):
         tables = _TABLES if draft.expression is not None else _TABLES[:1]  # null keeps it
         _drop(conn, keys, draft=True, tables=tables)
+        first = starts_of(conn)
         conn.executemany(
             _DRAFT_RULE,
             [(*keys, r.measure.value, int(r.enabled), r.kind.value, r.comparison.value,
-              r.amount) for r in draft.rules],
+              stored_amount(r, first[r.measure])) for r in draft.rules],
         )  # fmt: skip
         if draft.expression is not None:
             text, enabled = draft.expression

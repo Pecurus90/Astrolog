@@ -148,7 +148,7 @@ def selection_draft(
     """Replaces the group's draft; the frames change only at Applica. 404 `group_not_found`;
     409 `worker_busy`; 422 `ExpressionRefusal` for a formula that does not read;
     422 `{code: "rule_not_allowed", measure}` for a row the board does not have (eccentricity
-    downward, the object's altitude upward, a relative row without its k); 422
+    downward, a relative row without its k); 422
     `{code: "rule_repeated", measure}` for a row given twice. A null `expression` keeps the
     draft's formula."""
     found = _found(conn, key)

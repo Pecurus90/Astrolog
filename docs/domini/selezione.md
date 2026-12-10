@@ -59,7 +59,7 @@ frame a cascata. I frame eliminati ne escono.
   | SNR | accesa, < mediana − 2,5 Qn |
   | Fondo cielo | spenta, > mediana + 2,5 Qn |
   | Eccentricita' | spenta; relativa al **setup** (tutte le notti), solo verso l'alto, 2,5 Qn (v63 2.2, ADR 0039; `setup_rules.eccentricity_outliers`) |
-  | Altezza | spenta; esteso sotto 30°, stella sotto 45° (ADR 0039, `pipeline_low_objects`); la tavola dice solo 30° |
+  | Altezza | spenta; < l'altezza minima delle Impostazioni (`planner_alt_deg`, di fabbrica 30°, massa d'aria 2; Issue #141), come la tavola |
   | Peso del segnale, Fondo al secondo | spente, < / > 2,5 dalla mediana (v63 2.1) |
   | Scie, Altezza della Luna, Distanza dalla Luna, Luna illuminata | spente, > 0, > 0°, < 30°, > il limite della Luna delle Impostazioni (`moon_limit_pct`, di fabbrica 65 %, ING TN 127; Issue #141) |
 
@@ -81,8 +81,9 @@ frame a cascata. I frame eliminati ne escono.
   In Impostazioni ogni modifica si salva subito, senza bozza ne' Applica (tavola), e ogni gruppo
   che segue la partenza si rigiudica; una riga rimessa uguale a quella dell'app non resta scritta.
   I setup sono quelli dei gruppi della Selezione (`selection/starts.py`). La riga Altezza parte
-  dalla soglia dell'oggetto: campo vuoto, segnaposto «—» («dell'oggetto» non entra nei 72 px), fonte coi due numeri
-  dall'API (Marco 1/12/2026). Rotte `GET /starts`, `GET /starts/rows`, `PUT /starts/rule`,
+  dall'altezza minima delle Impostazioni, fonte «come il Planner (di fabbrica 30°, massa d'aria 2,
+  AAVSO)» (Issue #141). Una riga scritta col valore della partenza tiene `amount` NULL: segue
+  l'Impostazione anche accesa (Altezza e Luna illuminata). Rotte `GET /starts`, `GET /starts/rows`, `PUT /starts/rule`,
   `PUT /starts/expression` (vuota: nessuna formula), `DELETE /starts` (Rimetti: tutti i filtri e
   la formula del setup; le righe cambiate da un gruppo restano), `api/selection_starts.py`.
 - **Bozza e Applica**: ogni modifica (anche valore ↔ dalla mediana) e' una bozza scritta; i
@@ -176,7 +177,7 @@ li'). Riporta indietro lo rimette. Un file che sparisce da solo tiene le ore com
 
 - **Una condizione**: chi conta ore e frame filtra `copy_of IS NULL AND set_aside IS NULL`, scritta
   in chiaro: SQLite non legge una colonna generata da un indice coprente (misurato 1/12). Restano
-  su tutti i frame grezzi, come la mediana: giudizi e regole fra frame, oggetto basso, raffiche,
+  su tutti i frame grezzi, come la mediana: giudizi e regole fra frame, raffiche,
   scala del cielo, forma e nome del mosaico (uno scartato non lo disfa).
 - **Una notte coi frame tutti tolti** esce da Notti, totale, calendario, Cerca e dal numero di
   notti del Sito, come dall'anno (`counts.SHOWN_NIGHT`); una notte dichiarata ancora senza frame

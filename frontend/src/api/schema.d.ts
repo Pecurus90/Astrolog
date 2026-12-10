@@ -1460,7 +1460,7 @@ export interface paths {
          * @description Replaces the group's draft; the frames change only at Applica. 404 `group_not_found`;
          *     409 `worker_busy`; 422 `ExpressionRefusal` for a formula that does not read;
          *     422 `{code: "rule_not_allowed", measure}` for a row the board does not have (eccentricity
-         *     downward, the object's altitude upward, a relative row without its k); 422
+         *     downward, a relative row without its k); 422
          *     `{code: "rule_repeated", measure}` for a row given twice. A null `expression` keeps the
          *     draft's formula.
          */
@@ -6461,16 +6461,6 @@ export interface components {
             extent_ly: number | null;
         };
         /**
-         * ObjectLowOut
-         * @description The object's altitude, the altitude row's start (ADR 0039).
-         */
-        ObjectLowOut: {
-            /** Extended Deg */
-            extended_deg: number;
-            /** Star Deg */
-            star_deg: number;
-        };
-        /**
          * ObjectMeasures
          * @description The groups are the row's nights, in shooting order; each frame's start in its own site's
          *     zone.
@@ -8138,7 +8128,7 @@ export interface components {
             kind: components["schemas"]["Kind"];
             comparison: components["schemas"]["Comparison"];
             /** Amount */
-            amount: number | null;
+            amount: number;
         };
         /** RuleOut */
         RuleOut: {
@@ -8149,9 +8139,9 @@ export interface components {
             comparison: components["schemas"]["Comparison"];
             /**
              * Amount
-             * @description k in Qn, or the value; null: the object's altitude.
+             * @description k in Qn, or the value.
              */
-            amount: number | null;
+            amount: number;
             origin: components["schemas"]["Origin"];
             /**
              * Bound
@@ -8185,7 +8175,7 @@ export interface components {
             kind: components["schemas"]["Kind"];
             comparison: components["schemas"]["Comparison"];
             /** Amount */
-            amount: number | null;
+            amount: number;
         };
         /**
          * Sampling
@@ -9352,8 +9342,6 @@ export interface components {
             rules: components["schemas"]["StartRuleOut"][];
             /** @description The setup's; null: none. */
             expression: components["schemas"]["StartExpressionOut"] | null;
-            /** @description Where the altitude row's start stands. */
-            object_low: components["schemas"]["ObjectLowOut"];
         };
         /** StartRuleOut */
         StartRuleOut: {
@@ -9364,9 +9352,9 @@ export interface components {
             comparison: components["schemas"]["Comparison"];
             /**
              * Amount
-             * @description k in Qn, or the value; null: the object's altitude.
+             * @description k in Qn, or the value.
              */
-            amount: number | null;
+            amount: number;
             /** @description The app's start, for the line under the row. */
             start: components["schemas"]["RuleStartOut"];
             /**

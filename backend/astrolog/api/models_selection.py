@@ -43,7 +43,7 @@ class RuleStartOut(BaseModel):
     enabled: bool
     kind: Kind
     comparison: Comparison
-    amount: float | None
+    amount: float
 
 
 class RuleOut(BaseModel):
@@ -51,7 +51,7 @@ class RuleOut(BaseModel):
     enabled: bool
     kind: Kind
     comparison: Comparison
-    amount: float | None = Field(description="k in Qn, or the value; null: the object's altitude.")
+    amount: float = Field(description="k in Qn, or the value.")
     origin: Origin
     bound: float | None = Field(description="The written bound; null when off or silent.")
     silent: Silent | None
@@ -127,7 +127,7 @@ class RuleIn(BaseModel):
     enabled: bool
     kind: Kind
     comparison: Comparison
-    amount: float | None
+    amount: float
 
 
 EXPRESSION_LENGTH = 2000  # [T] a formula of a hundred rows still fits; the parser stays bounded

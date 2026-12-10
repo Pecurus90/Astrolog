@@ -160,12 +160,9 @@ export const CONFRONTI: readonly (readonly [">" | ">=" | "<" | "<=", Chiave])[] 
   ["<=", "selection.rules.cmp.upTo"],
 ]
 
-/** Quelli che la riga ammette (`rules.allowed`): eccentricita' solo verso l'alto, l'altezza
- *  dell'oggetto solo sotto. */
-export function confrontiDi(measure: string, amount: number | null) {
-  return CONFRONTI.filter(([c]) =>
-    measure === "eccentricity" ? c.startsWith(">") : amount !== null || c.startsWith("<"),
-  )
+/** Quelli che la riga ammette (`rules.allowed`): eccentricita' solo verso l'alto. */
+export function confrontiDi(measure: string) {
+  return CONFRONTI.filter(([c]) => measure !== "eccentricity" || c.startsWith(">"))
 }
 
 /** L'unita' accanto al campo di una soglia a valore; `""` per nessuna. */

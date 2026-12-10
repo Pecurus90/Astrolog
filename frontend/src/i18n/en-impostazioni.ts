@@ -513,13 +513,11 @@ export const enImpostazioni = {
   "settings.selection.changed": "\u00b7 changed",
   "settings.selection.start": "default {soglia}{spenta} \u00b7 {fonte}",
   "settings.selection.start.off": ", off",
-  "settings.selection.objectLow": "the object's threshold",
-  "settings.selection.objectLow.placeholder": "\u2014",
   "settings.selection.src.qn": "Rousseeuw & Croux 1993",
   "settings.selection.src.eccentricity":
     "only the most elongated: the setup elongates them \u00b7 Rousseeuw & Croux 1993",
   "settings.selection.src.background": "changes with the Moon \u00b7 Rousseeuw & Croux 1993",
-  "settings.selection.src.altitude": "extended below {e}\u00b0, star below {s}\u00b0",
+  "settings.selection.src.altitude": "as in the Planner (factory 30°, airmass 2, AAVSO)", // glifo-ok: degrees
   "settings.selection.src.signal_weight":
     "the weight used when integrating \u00b7 Rousseeuw & Croux 1993",
   "settings.selection.src.trails": "every trail the app finds (from 0 to 16 per frame)",

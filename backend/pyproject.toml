@@ -353,8 +353,7 @@ forbidden_modules = ["astrolog.pipeline"]
 # programmi di pipeline/software.py); la spina legge parole e nomi da li', via vocab/software.py.
 # Settima: lo storico meteo arriva 5 giorni dopo i frame e rifa' le raffiche dei setup
 # (pipeline/setup_gusts.py, passo 40.7); weather/history lo importa.
-# Ottava: l'oggetto basso si riscrive quando identify sposta un oggetto (pipeline/low_objects.py,
-# passo 40.8). Nona: i giudizi di gruppo si riscrivono quando group cambia la notte di un frame
+# Ottava: tolta con l'oggetto basso (Issue #141). Nona: i giudizi di gruppo si riscrivono quando group cambia la notte di un frame
 # (pipeline/frame_judgments.py, passo 40.9).
 # Decima: ricevute e storia delle scansioni sono di pipeline_scans (passo 40.11, C0); le rotte
 # le leggono. Undicesima: il lavoro dell'utente gira sul thread di Behind col suo tabellone
@@ -381,7 +380,6 @@ ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.spine.backup -> astrolog.pipeline.roots",
                   "astrolog.spine.backup -> astrolog.pipeline.recognise",
                   "astrolog.spine.rewrite -> astrolog.pipeline.rewrite",
-                  "astrolog.spine.identify -> astrolog.pipeline.low_objects",
                   "astrolog.spine.group -> astrolog.pipeline.frame_judgments",
                   "astrolog.api.review -> astrolog.pipeline.night_measures",
                   "astrolog.spine.project_write -> astrolog.pipeline.night_measures",
@@ -393,8 +391,6 @@ ignore_imports = ["astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.selection.shots -> astrolog.pipeline.filters",
                   # e un frame tolto o riportato rifa' le misure delle notti (40.1 C3b)
                   "astrolog.selection.hours -> astrolog.pipeline.night_measures",
-                  # e la riga Altezza dice in Impostazioni la soglia dell'oggetto basso (40.1 C4c)
-                  "astrolog.selection.starts -> astrolog.pipeline.frame_rules",
                   "astrolog.weather.history -> astrolog.pipeline.setup_gusts"]
 
 [[tool.importlinter.contracts]]

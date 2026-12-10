@@ -69,8 +69,7 @@ def test_each_setup_with_its_filters_and_the_starts_of_the_code(api, world):
         True, "relative", 2.5, False)  # fmt: skip
     assert fwhm["start"] == {"enabled": True, "kind": "relative", "comparison": ">",
                              "amount": 2.5}  # fmt: skip
-    assert _row(body, "altitude")["amount"] is None
-    assert body["object_low"] == {"extended_deg": 30.0, "star_deg": 45.0}
+    assert _row(body, "altitude")["amount"] == 30.0  # planner_alt_deg di fabbrica
     assert body["expression"] is None
 
 

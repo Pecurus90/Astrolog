@@ -80,7 +80,7 @@ function Confronto({
         <>
           <div className="al-sel__strato-1" onClick={() => apri(false)} />
           <div className="al-sel__strato-11" role="listbox" aria-label={aria}>
-            {confrontiDi(r.measure, r.amount).map(([c, w]) => (
+            {confrontiDi(r.measure).map(([c, w]) => (
               <a
                 key={c}
                 className="al-sel__riga-28"

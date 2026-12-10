@@ -1593,14 +1593,6 @@ CREATE UNIQUE INDEX pipeline_group_notes_key ON pipeline_group_notes (rule, rig_
   ifnull(filter_id, 'none'), ifnull(exposure_ms, 'none'), ifnull(gain, 'none'),
   ifnull("offset", 'none'), ifnull(binning, 'none'));  -- un testo: nessun numero lo imita
 
--- RILEVATO. Oggetto basso (ADR 0039, `pipeline/low_objects.py`, fine giro identify e Behind):
--- light originale, famiglia e altezza note; nessuna riga: non si sa.
-CREATE TABLE pipeline_low_objects (
-  frame_id INTEGER PRIMARY KEY REFERENCES frames (id) ON DELETE CASCADE,
-  low      INTEGER NOT NULL CHECK (low IN (0, 1)),
-  star     INTEGER NOT NULL CHECK (star IN (0, 1))  -- la soglia della stella, se no dell'esteso
-) STRICT;
-
 -- RILEVATO. Giudizi di gruppo per frame (ADR 0022, 0039, `pipeline/frame_judgments.py`, fine giro
 -- di Behind e di group): piu' d'uno per frame; nessuna riga: niente da dire o meno di 10 frame.
 CREATE TABLE pipeline_frame_judgments (
@@ -1623,9 +1615,9 @@ CREATE TABLE selection_rules (
   enabled    INTEGER NOT NULL CHECK (enabled IN (0, 1)),
   kind       TEXT NOT NULL CHECK (kind IN ('relative', 'value')),  -- dalla mediana o a valore
   comparison TEXT NOT NULL CHECK (comparison IN ('>', '>=', '<', '<=')),
-  -- k (in Qn) dalla mediana, o il valore; NULL solo per l'altezza a valore: la soglia dell'oggetto
-  amount     REAL CHECK (amount IS NOT NULL OR (kind = 'value' AND measure = 'altitude'
-                                                 AND comparison IN ('<', '<='))),
+  -- k (in Qn) dalla mediana, o il valore; NULL: quello della partenza, che segue le Impostazioni
+  -- (Altezza: `planner_alt_deg`, Luna illuminata: `moon_limit_pct`)
+  amount     REAL,
   -- l'eccentricita' scarta solo verso l'alto: le stelle piu' rotonde non sono un difetto (v63 2.2)
   CHECK (measure <> 'eccentricity' OR comparison IN ('>', '>=')),
   CHECK (draft = 0 OR group_key <> ''),  -- la bozza e' della pagina, che cambia un gruppo solo

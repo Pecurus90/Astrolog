@@ -26,7 +26,7 @@ import { nomeMisura } from "../src/SelezioneDati"
 
 afterEach(pulisci)
 
-const partenza = (enabled: boolean, kind: string, comparison: string, amount: number | null) => ({
+const partenza = (enabled: boolean, kind: string, comparison: string, amount: number) => ({
   enabled,
   kind,
   comparison,
@@ -42,11 +42,10 @@ const RIGHE = {
   rules: [
     riga("fwhm", partenza(true, "relative", ">", 3), true, partenza(true, "relative", ">", 2.5)),
     riga("eccentricity", partenza(false, "relative", ">", 2.5)),
-    riga("altitude", partenza(false, "value", "<", null)),
+    riga("altitude", partenza(false, "value", "<", 30)),
     riga("moon_illumination", partenza(false, "value", ">", 65)),
   ],
   expression: { text: "FWHM / SNR > 0,012", enabled: true },
-  object_low: { extended_deg: 30, star_deg: 45 },
 }
 const SETUP = {
   key: "fra|2600|400",
@@ -100,10 +99,10 @@ describe("Impostazioni, la Selezione dei frame", () => {
     expect(sezione.textContent).toContain("· cambiato")
     expect(sezione.textContent).toContain("rispetto al setup")
     expect(sezione.textContent).toContain(
-      "partenza < la soglia dell'oggetto, spenta · esteso sotto 30°, stella sotto 45°",
+      "partenza < 30°, spenta · come il Planner (di fabbrica 30°, massa d'aria 2, AAVSO)",
     )
     const altezza = within(sezione).getByLabelText("Valore per Altezza") as HTMLInputElement
-    expect([altezza.value, altezza.placeholder]).toEqual(["", "—"])
+    expect(altezza.value).toBe("30")
     expect(sezione.textContent).toContain(
       "partenza > 65%, spenta · il limite della Luna delle Impostazioni (regola di ING)",
     )
@@ -114,7 +113,7 @@ describe("Impostazioni, la Selezione dei frame", () => {
     expect(ecc.options).toHaveLength(4)
     expect(accesi(ecc)).toEqual([">", ">="])
     const alt = within(sezione).getByLabelText("Confronto per Altezza") as HTMLSelectElement
-    expect(accesi(alt)).toEqual(["<", "<="])
+    expect(accesi(alt)).toEqual([">", ">=", "<", "<="])
     expect(within(sezione).getByRole("radio", { name: "L" }).getAttribute("aria-checked")).toBe(
       "true",
     )

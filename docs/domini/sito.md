@@ -234,8 +234,8 @@ tabella `site_sky_measures`). L'app **propone**, l'utente sceglie; mai un cambio
   arriva a 0,18 mag, e una classe e' larga 0,5-1 mag); Sole sotto -18° e Luna sotto -5° ("Sun
   below -18° and Moon below -5°", Bara et al. 2021, arXiv 2104.10616); cielo inquadrato sopra 30°,
   contro il bagliore delle citta' che lo SQM non corregge. Nessuna fonte da' un'altezza minima (le
-  misure pubbliche sono allo zenit): 30° e' la massa d'aria 2, l'"esteso" dell'oggetto basso di
-  ADR 0039, perche' il fondo cielo e' esteso.
+  misure pubbliche sono allo zenit): 30° e' la massa d'aria 2 (AAVSO, IRAF;
+  `pipeline/site_sky.SKY_LOW_DEG`), fisso: il livello del sito non segue un'Impostazione.
 - **Di quale sito**: quello a cui va la sua notte, con la stessa regola (`site_of.site_at`, sotto
   tutte e due le pipeline: Marco, 5/11/2026, "voglio sia pulito"): casa entro 1 km, poi la
   risposta dell'utente per quelle coordinate, poi il sito piu' vicino entro 1 km; le coordinate

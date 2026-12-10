@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 520; senza fonte: 0.
-Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 56; T tecnico: 152.
+Valori: 519; senza fonte: 0.
+Fonti: C norma: 241; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 152.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -596,13 +596,6 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 56; T
 | _MAX_AXES | `999` | C FITS 4.0 4.4.1.1: NAXIS at most 999 |
 | _MAX_BYTES | `2**62` | T |
 
-### pipeline/frame_rules.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| LOW_EXTENDED_DEG | `30.0` | P ADR 0039: Kasten-Young, Patat 2003, seeing X^0.6 |
-| LOW_STAR_DEG | `45.0` | P ADR 0039 |
-
 ### pipeline/inspection.py
 
 | simbolo | valore | fonte |
@@ -766,6 +759,7 @@ Fonti: C norma: 240; U usanza: 9; D metodo: 45; M misura: 24; P decisione: 56; T
 
 | simbolo | valore | fonte |
 |---|---|---|
+| SKY_LOW_DEG | `30.0` | C AAVSO, IRAF: airmass 2, 30 degrees |
 | MOON_BELOW_DEG | `-5.0` | C Bara et al. 2021, arXiv 2104.10616 |
 | WINDOW_MONTHS | `12` | D ADR 0039 |
 | MIN_MONTHS | `4` | D ADR 0039: "6 months" skews up to 0.13 mag |

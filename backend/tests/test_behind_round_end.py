@@ -9,7 +9,6 @@ from astrolog.pipeline import (
     behind,
     frame_judgments,
     frame_suggestions,
-    low_objects,
     setup_gusts,
     sqm_measure,
 )
@@ -19,7 +18,6 @@ LAVORI = [
     (sqm_measure, "inherit_biases", "bias delle grafie nuove non dati"),
     (frame_suggestions, "rebuild", "regole fra frame non riscritte"),
     (frame_judgments, "rebuild", "giudizi di gruppo non riscritti"),
-    (low_objects, "rebuild", "oggetti bassi non riscritti"),
     (setup_gusts, "rebuild", "raffiche dei setup non riscritte"),
 ]
 

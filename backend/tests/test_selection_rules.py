@@ -13,7 +13,6 @@ from astrolog.selection import gestures, reference, rewrite, starts
 from astrolog.selection.formula import Measure
 from astrolog.selection.gestures import Choice, Draft
 from astrolog.selection.rules import (
-    RELATIVE_START,
     Comparison,
     Kind,
     Outcome,
@@ -31,7 +30,7 @@ from test_selection_rewrite import _object, _rig, _Shots
 def _rule(
     comparison: Comparison,
     kind: Kind = Kind.RELATIVE,
-    amount: float | None = 2.0,
+    amount: float = 2.0,
     measure: Measure = Measure.FWHM,
     enabled: bool = True,
 ) -> Rule:
@@ -58,8 +57,6 @@ def test_the_bound_itself_discards_only_with_or_equal(value, comparison, beyond)
 def test_the_relative_bound_is_k_qn_from_the_median_on_its_side():
     assert relative_bound(_rule(Comparison.OVER), 10.0, 2.0) == 14.0
     assert relative_bound(_rule(Comparison.UNDER), 10.0, 2.0) == 6.0
-    unset = relative_bound(_rule(Comparison.OVER, amount=None), 10.0, 2.0)
-    assert unset == 10.0 + RELATIVE_START * 2.0
 
 
 @pytest.mark.parametrize(
@@ -92,10 +89,7 @@ def test_no_dispersion_and_no_relative_rule_never_say_at_limit():
         (_rule(Comparison.OVER, measure=Measure.HFD), False),  # not a row of the board
         (_rule(Comparison.UNDER, measure=Measure.ECCENTRICITY), False),
         (_rule(Comparison.UNDER), True),
-        (_rule(Comparison.UNDER, Kind.VALUE, None, Measure.ALTITUDE), True),
-        (_rule(Comparison.UNDER, Kind.VALUE, None), False),
-        (_rule(Comparison.UNDER, Kind.RELATIVE, None, Measure.ALTITUDE), False),
-        (_rule(Comparison.OVER, Kind.VALUE, None, Measure.ALTITUDE), False),
+        (_rule(Comparison.UNDER, Kind.VALUE, 30.0, Measure.ALTITUDE), True),
         (_rule(Comparison.OVER, Kind.RELATIVE, 0.0), False),
         (_rule(Comparison.OVER, Kind.RELATIVE, 0.5), True),
         (_rule(Comparison.OVER, Kind.VALUE, -1.0), True),
@@ -107,7 +101,7 @@ def test_only_the_rows_the_board_allows(rule, ok):
 
 def test_fwhm_and_hfd_in_the_groups_unit():
     shot = Shot(1, "f", GroupKey(1, 1, None, None, None, None, None), True, {}, 2.0, 3.0, 4.0,
-                5.0, None, None, None, ("", "", ""))  # fmt: skip
+                5.0, None, None, ("", "", ""))  # fmt: skip
     assert [shot.value(Measure.FWHM, True), shot.value(Measure.FWHM, False)] == [4.0, 2.0]
     assert [shot.value(Measure.HFD, True), shot.value(Measure.HFD, False)] == [5.0, 3.0]
 
@@ -174,6 +168,52 @@ def test_a_new_moon_limit_rewrites_the_shown_bound_at_once(db_path, conn, group)
     assert r.status_code == 200, r.text
     bound = "SELECT bound FROM selection_bounds WHERE measure = 'moon_illumination' AND draft = 0"
     assert one(conn, bound) == 80
+
+
+def test_the_altitude_rule_starts_from_the_planner_altitude(conn, group):
+    """Issue #141: un'altezza minima sola, `planner_alt_deg`; niente 30/45 per tipo (ADR 0039)."""
+    config.write(conn, "planner_alt_deg", 20)
+    found = rules_for(conn, *group["keys"], draft=False)[Measure.ALTITUDE]
+    assert (found.kind, found.comparison, found.amount) == (Kind.VALUE, Comparison.UNDER, 20)
+    shown = starts.starts(conn, *group["keys"][:2]).rules
+    altitude = next(r for r in shown if r["measure"] == Measure.ALTITUDE.value)
+    assert (altitude["start"]["amount"], altitude["changed"]) == (20, False)
+
+
+def test_a_new_planner_altitude_rewrites_the_shown_bound_at_once(db_path, conn, group):
+    """Impostazione a 40: la riga Altezza della Selezione dice 40, come il Planner."""
+    with TestClient(create_app(db_path), base_url="http://localhost") as c:
+        r = c.patch("/api/v1/settings", json={"values": {"planner_alt_deg": 40}})
+    assert r.status_code == 200, r.text
+    bound = "SELECT bound FROM selection_bounds WHERE measure = 'altitude' AND draft = 0"
+    assert one(conn, bound) == 40
+
+
+@pytest.mark.parametrize(
+    ("measure", "comparison", "key", "start", "later"),
+    [
+        (Measure.ALTITUDE, Comparison.UNDER, "planner_alt_deg", 30.0, 20),
+        (Measure.MOON_ILLUMINATION, Comparison.OVER, "moon_limit_pct", 65.0, 80),
+    ],
+)
+def test_a_row_turned_on_at_its_start_keeps_following_the_setting(
+    conn, group, measure, comparison, key, start, later
+):
+    """Revisore #141: accesa cosi' com'e', la riga segue ancora l'Impostazione."""
+    rig, filter_key = group["keys"][:2]
+    starts.save_rule(conn, rig, filter_key, Rule(measure, True, Kind.VALUE, comparison, start))
+    config.write(conn, key, later)
+    found = rules_for(conn, *group["keys"], draft=False)[measure]
+    assert (found.enabled, found.amount) == (True, later)
+
+
+def test_a_row_with_its_own_value_keeps_it(conn, group):
+    """Un valore scelto a mano non segue l'Impostazione."""
+    rig, filter_key = group["keys"][:2]
+    own = Rule(Measure.ALTITUDE, True, Kind.VALUE, Comparison.UNDER, 40.0)
+    starts.save_rule(conn, rig, filter_key, own)
+    config.write(conn, "planner_alt_deg", 20)
+    assert rules_for(conn, *group["keys"], draft=False)[Measure.ALTITUDE].amount == 40.0
 
 
 def _rows(conn, draft):

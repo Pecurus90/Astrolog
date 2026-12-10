@@ -1115,8 +1115,8 @@ Prima dello stacking si tolgono i frame che non servono. La pagina sta nel menu 
 - **Le partenze stanno in Impostazioni**, *Selezione dei frame*: per ogni setup e filtro scegli
   quali soglie sono accese e da dove partono, e una formula per il setup. Valgono subito per ogni
   gruppo che non hai cambiato nella pagina; **Rimetti i valori di partenza** torna a quelle
-  dell'app. Accanto a ogni riga c'e' la fonte del numero. L'altezza parte dalla soglia
-  dell'oggetto: un oggetto esteso sotto 30°, una stella sotto 45°.
+  dell'app. Accanto a ogni riga c'e' la fonte del numero. L'altezza parte dall'altezza
+  minima che hai scelto per il Planner (di fabbrica 30°): cambiala li' e cambia anche qui.
 - **Le soglie segnano, tu decidi.** Il grafico *Frame per frame* mostra un filtro alla volta, con
   la misura che scegli e la soglia tratteggiata. Una soglia «rispetto al gruppo» parte dalla
   mediana del gruppo (oggetto, setup, filtro, posa, guadagno, offset e binning) e tace finche' il

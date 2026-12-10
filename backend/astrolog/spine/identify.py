@@ -16,7 +16,6 @@ from ..clock import now_iso
 from ..db.transaction import transaction
 from ..ephemeris import in_field, minor
 from ..events import Event, receipt
-from ..pipeline import low_objects
 from ..selection import rewrite as selection_rewrite
 from ..site_of import home_site
 from ..units import angular_separation_deg
@@ -177,7 +176,6 @@ def _at_round_end(conn: sqlite3.Connection) -> None:
     with transaction(conn):
         previews.follow_names(conn, object_answer.CORRECTION, object_answer.NAME)
     object_candidates.write(conn)
-    low_objects.rebuild(conn)  # an object moved: its kind, its threshold
     selection_rewrite.rewrite(conn)  # and its selection group
 
 

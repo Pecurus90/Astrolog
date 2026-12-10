@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
+Voci: 5342 (funzioni 2914, componenti 409, costanti 2019).
 
 ## backend/astrolog/__main__.py
 
@@ -427,7 +427,7 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `selection_choice` funzione: Scarta, Tieni, or null to take the hand back; it wins over the rows and holds across scans. 409 `worker_busy`; 404 `frame_not_found`: not a frame of the selection.
 - `selection_delete` funzione: Elimina dal disco the frames in "scartate": to the trash where the confirmation said so, else for good. 409 `worker_busy`; 409 `{code: "trash_changed", plan}` when a root's trash is not the confirmed one: nothing is deleted, ask again with the new plan.
 - `selection_deletion_plan` funzione: What Elimina would delete, for the confirmation: only frames in "scartate", their size, folders, and whether each root has the computer's trash (asked to its disk now; in doubt, none). Writes nothing.
-- `selection_draft` funzione: Replaces the group's draft; the frames change only at Applica. 404 `group_not_found`; 409 `worker_busy`; 422 `ExpressionRefusal` for a formula that does not read; 422 `{code: "rule_not_allowed", measure}` for a row the board does not have (eccentricity downward, the object's altitude upward, a relative row without its k); 422 `{code: "rule_repeated", measure}` for a row given twice. A null `expression` keeps the draft's formula.
+- `selection_draft` funzione: Replaces the group's draft; the frames change only at Applica. 404 `group_not_found`; 409 `worker_busy`; 422 `ExpressionRefusal` for a formula that does not read; 422 `{code: "rule_not_allowed", measure}` for a row the board does not have (eccentricity downward, a relative row without its k); 422 `{code: "rule_repeated", measure}` for a row given twice. A null `expression` keeps the draft's formula.
 - `selection_expression` funzione: Reads a formula while it is typed, writing nothing: the board's problem and its word, or null when it reads. The draft takes it only once it reads.
 - `selection_group` funzione: One group: its rows (the draft's when there is one) with their written bound or why they are silent, the formula, the stats, every frame with its state, the draft's beside and why. Not paged: the chart draws the whole group (ADR 0011). 404 `group_not_found`.
 - `selection_groups` funzione: Every group of the selection, or those with a frame in the `night` evenings given. Not paged: a group per object, setup, filter and exposure, it grows with the setups, not the frames (ADR 0011).
@@ -444,7 +444,7 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 ## backend/astrolog/api/selection_starts.py
 
 - `_known` funzione: Refuses a setup (and filter) the selection does not hold: 404 `setup_not_found`.
-- `_rows` funzione: A setup and filter's start rules, its formula, and the low-object altitudes in degrees.
+- `_rows` funzione: A setup and filter's start rules and its formula.
 - `selection_start_expression` funzione: Saves the setup's formula, for every filter (`filter` only picks the rows answered); a blank text leaves none. 404 `setup_not_found`; 409 `worker_busy`; 422 `ExpressionRefusal`.
 - `selection_start_rows` funzione: The rows of a setup and filter with the app's start beside, and the setup's formula. 404 `setup_not_found`.
 - `selection_start_rule` funzione: Saves one row for the setup and filter; every group that follows it is judged again at once. 404 `setup_not_found`; 409 `worker_busy`; 422 `{code: "rule_not_allowed", measure}`.
@@ -457,6 +457,7 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 
 ## backend/astrolog/api/settings.py
 
+- `_after_commit` funzione: What follows the written keys outside their transaction: selection, sky, orbits.
 - `_missing` funzione: Codes, not sentences. A home site is never elected silently: nights need one, and a site nobody declared is invented data.
 - `_moon_rule_changed` funzione: A rule that holds (`config.moon_rule_holds`) rewrites at once what it judged: the Moon calendar and the forecast of the home site.
 - `_out` funzione: The settings for the API: values with secrets hinted, missing ones, factory values, ranges, choices and the theme shown now.
@@ -712,6 +713,7 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `RANGES` costante: A number outside its range would make every night good, or none; the planner's are the bounds of the board (Impostazioni.dc.html, Planner).
 - `SEASON_KEYS` costante: What a project's good months are computed from (`spine/project_seasons.py`).
 - `SECRETS` costante: Service keys leave the app only as a `hint`, never whole.
+- `SELECTION_KEYS` costante: What the selection's starts read (`selection.rules.starts_of`): a change rewrites its bounds.
 - `STEPS` costante: Crea splits the hours in half hours: a start off the step never sums.
 - `THEME_ACCENTS` costante: Accent colours the theme offers.
 - `THEME_MODES` costante: Automatico: dark from sunset to sunrise at the home site (`spine/theme.py`).
@@ -1167,7 +1169,6 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `_BIASES_FALLEN` costante: Log: SQM biases not inherited.
 - `_GUSTS_FALLEN` costante: Log: setup wind gusts not rebuilt.
 - `_JUDGMENTS_FALLEN` costante: Log: group judgments not rebuilt.
-- `_LOW_FALLEN` costante: Log: low-object marks not rebuilt.
 - `_SAME_FALLEN` costante: Log text when the group-wide preview curves fail to refresh.
 - `_SELECTION_FALLEN` costante: Log: frame selection not rewritten.
 - `_SUGGESTIONS_FALLEN` costante: Log: frame suggestions not rebuilt.
@@ -1446,12 +1447,6 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `values_of` funzione: The old scan's raw columns, from the card and, where it kept the raw text, the header.
 - `write` funzione: Caller's transaction. Frame without a standing card (every file gone): row kept, its hours too. Returns the frames born now.
 
-## backend/astrolog/pipeline/frame_rules.py
-
-- `LOW_EXTENDED_DEG` costante: Where exposure time doubles: airmass, sky background and seeing against the CCD equation; a star loses faster than an extended object
-- `LOW_STAR_DEG` costante: Altitude under which a star-like object is low, degrees.
-- `low_object` funzione: Under the threshold of its kind; None: altitude unknown.
-
 ## backend/astrolog/pipeline/frame_suggestions.py
 
 - `_CLEAR` costante: Empties the frame suggestions and the group notes before a rebuild.
@@ -1470,14 +1465,6 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `THIRDS` costante: The frame in thirds, nine areas; centre the middle one, corners the four outer ones.
 - `_third` funzione: 0, 1, 2 for each third; -1 on a border, which ASTAP's strict tests leave out.
 - `inspect` funzione: `hfd` px at `x` `y` px (0-based, y the row). Tilt needs a star in each of the nine areas, the off-axis aberration one in the centre and one in the ring; else None, as ASTAP.
-
-## backend/astrolog/pipeline/low_objects.py
-
-- `_COLUMNS` costante: Columns: frame id, low (0/1), star-like (0/1).
-- `_EXTENDED` costante: Catalog families judged as extended objects for the low-altitude rule
-- `_FRAMES` costante: originals only, as the rules between frames: a copy is the same sky
-- `_TABLE` costante: Name of the per-frame low-object table.
-- `rebuild` funzione: A kind the catalog does not say (OTHER, UNKNOWN) gets no row: no threshold is made up.
 
 ## backend/astrolog/pipeline/measure.py
 
@@ -1948,6 +1935,7 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `MISSING_COLUMNS` costante: Columns of a site's row saying why it has no sky level
 - `MOON_BELOW_DEG` costante: "No-Sun no-Moon": "Sun below -18 deg and Moon below -5 deg" (Sun: astronomical night, `twilight.ASTRO_DEG`); Moon light still reaches the sky just under the horizon
 - `NO_BIAS` costante: Would count with the camera bias: the reason a site without nights gives
+- `SKY_LOW_DEG` costante: Lowest altitude a frame's sky counts at: airmass 2, the sky background brightens with airmass
 - `WINDOW_MONTHS` costante: Months back from the last one a site's sky level is read on.
 - `YEAR_DAYS` costante: One wave a year, "m0 + A sin[2 pi (t - t0)]" without the trend
 - `_FRAMES` costante: SQM_SHOTS is a constant: nothing from outside in the text
@@ -2474,12 +2462,13 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `MOON_SEPARATION_START` costante: Start bound of the Moon separation rule, degrees: discard closer than this.
 - `RELATIVE_START` costante: Start k of a relative rule: discard beyond median +/- k Qn.
 - `STARTS` costante: The board's rows in its order; starts equal for every setup (ADR 0032, 0039, v63 2.1).
+- `_ALTITUDE_START` costante: Factory altitude row; `starts_of` reads the saved `planner_alt_deg`.
 - `_EXPRESSION` costante: The setup's formula, then the group's, then the draft's if asked: the last one holds.
 - `_ROWS` costante: A setup and filter's rule rows, then its group's, then the draft's if asked: last one wins.
 - `_SETUP_ONLY` costante: `layered`'s arguments for the setup's own rows: no group key, not the draft.
 - `_beyond` funzione: Whether the value is past the bound in the rule's direction (over, under, or equal-to).
 - `_origin` funzione: The layer a written row comes from: draft, group, or setup.
-- `allowed` funzione: The rows the schema and the board allow: a known row, eccentricity only upward, the object's altitude only under, a relative row with its k.
+- `allowed` funzione: The rows the schema and the board allow: a known row, eccentricity only upward, a relative row with its k.
 - `expression_for` funzione: The formula text that judges, None when there is none or it is off.
 - `expression_layer` funzione: The group's formula (its draft if asked), else the setup's; None when there is none.
 - `judge` funzione: Discard past the bound; at limit on the good side within 1 Qn, relative rules only.
@@ -2487,7 +2476,8 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `relative_bound` funzione: median + k Qn upward, median - k Qn downward.
 - `rules_for` funzione: The rules that hold for a group, every layer applied (its draft if asked), by measure.
 - `setup_layered` funzione: The setup and filter's rows over the starts: what Impostazioni shows, Ripristina's.
-- `starts_of` funzione: The starts; the Moon illumination row's bound is `moon_limit_pct`, one rule for the app.
+- `starts_of` funzione: The starts; Moon illumination from `moon_limit_pct`, altitude from `planner_alt_deg`: one Moon rule, one minimum altitude for the app (Issue #141).
+- `stored_amount` funzione: What a written row keeps: None when it has its start's amount, so it follows the setting.
 
 ## backend/astrolog/selection/shots.py
 
@@ -2514,7 +2504,6 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `_SETUP_EXPRESSION` costante: A setup's applied formula for all its filters and groups.
 - `_TABLES` costante: where a setup's starts are written
 - `known` funzione: Whether the setup (and filter, when given) has a group in the selection.
-- `object_low` funzione: The altitude row's start, extended and star (ADR 0039), for the line under it.
 - `reset` funzione: Rimetti i valori di partenza: every filter of the setup and its formula, the groups' own rows apart.
 - `save_expression` funzione: The setup's formula, for every filter; blank leaves none. ExpressionError: not saved.
 - `save_rule` funzione: The row replaces the setup and filter's; one equal to the code's start leaves no row.
@@ -6053,7 +6042,7 @@ Voci: 5347 (funzioni 2915, componenti 409, costanti 2023).
 - `SEGNO_STATO` costante: sign of each frame state: arrow for set aside, cross for discard, check for kept
 - `TUTTE` costante: every selection measure, tabs and dropdown, by key
 - `cifre` funzione: I decimali di una misura a schermo (tavola, `fmtS`). L'SNR della tavola era intero (393); quello della PSF che l'app misura sta sotto 1: tre decimali sotto 10, uno fino a 100.
-- `confrontiDi` funzione: Quelli che la riga ammette (`rules.allowed`): eccentricita' solo verso l'alto, l'altezza dell'oggetto solo sotto.
+- `confrontiDi` funzione: Quelli che la riga ammette (`rules.allowed`): eccentricita' solo verso l'alto.
 - `daScartare` funzione: whether a frame state means it goes to discard, by thresholds or by hand
 - `giudizioDi` funzione: Il giudizio di una riga sul frame, dai motivi scritti: null quando la riga non lo dice (frame non misurato, misura che manca, soglia che tace).
 - `m` funzione: a selection measure from its key, number format and unit; the name key follows the key

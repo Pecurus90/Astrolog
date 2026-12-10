@@ -5,7 +5,7 @@ import sqlite3
 from collections.abc import KeysView
 from dataclasses import asdict
 from datetime import datetime
-from typing import cast
+from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
@@ -181,12 +181,18 @@ def write_settings(
             _what_follows(conn, body.values.keys())
     except ValueError as err:
         raise HTTPException(status_code=422, detail={"code": "wrong_type"}) from err
-    if config.MOON_KEYS & body.values.keys():
-        selection_rewrite.rewrite(conn)  # its own transaction: the Moon row starts at the limit
-        sky_follows(request)  # the floor moves every night's dark without the Moon: behind
-    if body.values.get(fetch.SETTING) == 1:
-        orbits.wake(request.app.state)  # turned on: the first download without the hour's wait
+    _after_commit(conn, request, body.values)
     return _out(conn)
+
+
+def _after_commit(conn: sqlite3.Connection, request: Request, values: dict[str, Any]) -> None:
+    """What follows the written keys outside their transaction: selection, sky, orbits."""
+    if config.SELECTION_KEYS & values.keys():
+        selection_rewrite.rewrite(conn)  # its own transaction: Moon and altitude rows' starts
+    if config.MOON_KEYS & values.keys():
+        sky_follows(request)  # the floor moves every night's dark without the Moon: behind
+    if values.get(fetch.SETTING) == 1:
+        orbits.wake(request.app.state)  # turned on: the first download without the hour's wait
 
 
 def _solver(

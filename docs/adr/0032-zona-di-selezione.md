@@ -4,7 +4,7 @@
 Claude Design, con le fonti sotto. Si costruisce dopo measure (ADR 0022) e la parte 2 della
 pipeline nuova (notti, setup, oggetti); non costruita. **Superata in parte da ADR 0039**: le soglie
 relative sono mediana ± 2,5 **Qn**, non MAD (anche "al limite": 1 Qn); eccentricita' scarto
-relativo al setup con avviso b/a 0,8; altezza: esteso sotto 30°, stella sotto 45°.
+relativo al setup con avviso b/a 0,8; altezza: l'altezza minima delle Impostazioni (`planner_alt_deg`, Issue #141, 10/12/2026).
 
 ## Contesto
 
