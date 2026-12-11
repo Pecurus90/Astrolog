@@ -2,12 +2,12 @@
 median; kept while within one Qn of it, so a group growing by a night is not read again."""
 
 import sqlite3
-import statistics
 from collections.abc import Iterable, Sequence
 
 from .. import frame_previews
 from ..db.replace_table import replace_rows
 from ..robust import MIN_VALUES, qn
+from ..units import median_of
 from .formula import Measure
 from .shots import Shot
 
@@ -18,7 +18,7 @@ def _chosen(candidates: dict[int, float], held: int | None) -> int:
     """`held` while within one Qn of the median (none under MIN_VALUES: the nearest), else the
     nearest, the lower id on a tie."""
     backgrounds = list(candidates.values())
-    median = statistics.median(backgrounds)
+    median = median_of(backgrounds)
     spread = (qn(backgrounds) or 0.0) if len(backgrounds) >= MIN_VALUES else 0.0
     if held in candidates and abs(candidates[held] - median) <= spread:
         return held

@@ -2,14 +2,13 @@
 and Sn as Image Analysis uses them. Pixel noise: units.sigma_from_mad. software-ok"""
 
 import math
-import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numba  # pyright: ignore[reportMissingTypeStubs] -- no stubs
 import numpy as np
 
-from .units import sigma_from_mad
+from .units import median_of, sigma_from_mad
 
 # 1/(sqrt 2 Phi^-1(5/8)), 6 digits; 2.2219 of the first papers is a typo (robustbase Qn.Rd)
 # [C Rousseeuw & Croux, JASA 88:1273, 1993, p. 1277 after (3.7)]
@@ -287,5 +286,5 @@ def relative_bounds(values: Sequence[float]) -> Bounds | None:
     scale = qn(values)
     if not scale:
         return None
-    median = statistics.median(values)
+    median = median_of(values)
     return Bounds(median, scale, median - RELATIVE_QN * scale, median + RELATIVE_QN * scale)

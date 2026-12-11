@@ -14,7 +14,7 @@ from ..levels import sampling_class, tilt_level
 from ..measure_list import MEASURES, Silent, Table
 from ..measure_read import sqm_silent
 from ..spine.counts import ALONE, COUNTED
-from ..units import median, quantile
+from ..units import median, median_of, quantile
 
 TREND = 24  # points of the line under each tile [D tavola v76, MisureFrame:226]
 TREND_MIN = 4  # fewer values draw no line [D tavola v76, MisureFrame:226]
@@ -239,10 +239,10 @@ def _measure_rows(groups: dict[GroupKey, _Group]) -> Iterator[tuple[object, ...]
                 yield *at, key, group.frames, 0, *(None,) * 7, 0, silent
                 continue
             values = sorted(in_time)
-            q1, median, q3 = (quantile(values, p) for p in (0.25, 0.5, 0.75))
-            verdict = _VERDICTS[key](median) if key in _VERDICTS else None
+            q1, q3, middle = quantile(values, 0.25), quantile(values, 0.75), median_of(values)
+            verdict = _VERDICTS[key](middle) if key in _VERDICTS else None
             per_filter = key in PER_FILTER and len(group.filters[key]) > 1
-            yield (*at, key, group.frames, len(values), median, q1, q3, values[0], values[-1],
+            yield (*at, key, group.frames, len(values), middle, q1, q3, values[0], values[-1],
                    _trend(in_time), verdict, int(per_filter), None)  # fmt: skip
 
 
@@ -261,8 +261,8 @@ def _trend(in_time: list[float]) -> str | None:
     points = []
     for i in range(TREND):
         start = i * n // TREND
-        stretch = sorted(in_time[start : max(start + 1, (i + 1) * n // TREND)])
-        points.append(quantile(stretch, 0.5))
+        stretch = in_time[start : max(start + 1, (i + 1) * n // TREND)]
+        points.append(median_of(stretch))
     return json.dumps(points)
 
 

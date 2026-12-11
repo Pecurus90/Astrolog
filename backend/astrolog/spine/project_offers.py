@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import astuple, dataclass, field
 
 from ..db.replace_table import replace_rows
+from ..units import median_of
 from ..vocab.bodies import moves
 from .project_panels import MOSAIC_MAX, Framing, offsets, panel_of, shift, unshift
 from .stages import StageName, pending_by_stage
@@ -64,7 +65,7 @@ class Sky:
 
 def _around(values: Sequence[float], origin: float) -> float:
     """Median of right ascensions on the circle, unwrapped around one of them."""
-    return (origin + statistics.median((v - origin + 180.0) % 360.0 - 180.0 for v in values)) % 360
+    return (origin + median_of((v - origin + 180.0) % 360.0 - 180.0 for v in values)) % 360
 
 
 def _axial_mean(angles: Sequence[float]) -> float:
@@ -81,7 +82,7 @@ def framing_of(skies: Sequence[Sky], field_deg: tuple[float, float] | None) -> F
     if not skies or field_deg is None or any(s.mirrored or s.crota_deg is None for s in skies):
         return None
     ra = _around([s.ra_deg for s in skies], skies[0].ra_deg)
-    dec = statistics.median(s.dec_deg for s in skies)
+    dec = median_of(s.dec_deg for s in skies)
     # the project's angle is minus the WCS one: same corners on 3 real frames, 2 rigs (44.1)
     turn = _axial_mean([-(s.crota_deg or 0.0) % 180.0 for s in skies])
     framing = Framing(ra, dec, turn, 1, 1, OVERLAP_PCT)
@@ -100,7 +101,7 @@ def _panel_centres(skies: Sequence[Sky]) -> list[tuple[float, float]]:
     for s in skies:
         by[s.panel or 0].append(s)
     return [
-        (_around([s.ra_deg for s in g], g[0].ra_deg), statistics.median(s.dec_deg for s in g))
+        (_around([s.ra_deg for s in g], g[0].ra_deg), median_of(s.dec_deg for s in g))
         for g in by.values()
     ]
 
@@ -167,7 +168,7 @@ def mosaic_framing(skies: Sequence[Sky], field_deg: tuple[float, float] | None) 
     if len(centres) == 1:
         return framing_of(mine, field_deg)
     ra = _around([c[0] for c in centres], centres[0][0])
-    origin = Framing(ra, statistics.median(c[1] for c in centres), turn, 1, 1, OVERLAP_PCT)
+    origin = Framing(ra, median_of(c[1] for c in centres), turn, 1, 1, OVERLAP_PCT)
     points = [p for c in centres if (p := unshift(origin, *c)) is not None]
     if len(points) < len(centres):
         return None

@@ -1332,3 +1332,88 @@ backend/astrolog/spine/object_measures_read.py _is_whole -> backend/astrolog/pip
 backend/astrolog/spine/object_measures_read.py _is_whole -> backend/astrolog/spine/object_measures_read.py _night_key: diversa perche' quella da' la notte come testo
 backend/astrolog/spine/object_measures_read.py _is_whole -> backend/astrolog/spine/signature.py filter_ids: diversa perche' quella legge i filtri per nome
 backend/astrolog/spine/object_measures_read.py _is_whole -> backend/astrolog/api/night_measures.py measures_of_night: diversa perche' quella e' la rotta delle misure della notte
+backend/astrolog/pipeline/night_measures.py _measure_rows -> backend/astrolog/spine/night_measures_read.py _stat: diversa perche' quella legge la statistica scritta, questa la calcola e la scrive
+backend/astrolog/pipeline/night_measures.py _measure_rows -> backend/astrolog/pipeline/night_measures.py _set_silent: diversa perche' quella da' solo il motivo del silenzio di un insieme
+backend/astrolog/pipeline/night_measures.py _measure_rows -> backend/astrolog/measure_read.py _measure_silent: diversa perche' quella dice perche' la riga dei pixel di un frame e' vuota
+backend/astrolog/pipeline/night_measures.py _measure_rows -> backend/astrolog/measure_read.py _sqm_silent: diversa perche' quella dice perche' la riga SQM di un frame e' vuota
+backend/astrolog/pipeline/night_measures.py _measure_rows -> backend/astrolog/pipeline/night_measures.py _add: diversa perche' quella conta un frame nell'insieme, questa fa le righe dai conteggi
+backend/astrolog/pipeline/night_measures.py _trend -> frontend/src/MisureDati.ts linea: diversa perche' quella disegna i 24 punti, questa li calcola
+backend/astrolog/pipeline/night_measures.py _trend -> backend/astrolog/spine/night_measures_read.py _stat: diversa perche' quella legge la statistica scritta di un gruppo
+backend/astrolog/pipeline/night_measures.py _trend -> backend/astrolog/pipeline/night_measures.py _measure_rows: diversa perche' quella fa le righe intere, questa solo i 24 punti dell'andamento
+backend/astrolog/pipeline/night_measures.py _trend -> backend/astrolog/ephemeris/horizon.py altitude_at: diversa perche' quella interpola l'orizzonte a un azimut
+backend/astrolog/pipeline/night_measures.py _trend -> backend/astrolog/api/weather.py _night: diversa perche' quella compone una notte della previsione per l'API
+backend/astrolog/pipeline/setup_gusts.py rebuild -> backend/astrolog/pipeline/setup_rules.py gust_limits: diversa perche' quella fa il fit di un setup, questa riscrive tutti i setup
+backend/astrolog/pipeline/setup_gusts.py rebuild -> backend/astrolog/pipeline/setup_gusts.py _gusts: diversa perche' quella legge le raffiche orarie dell'archivio
+backend/astrolog/pipeline/setup_gusts.py rebuild -> backend/astrolog/api/selection_starts.py _known: diversa perche' quella rifiuta un setup che la selezione non ha
+backend/astrolog/pipeline/setup_gusts.py rebuild -> frontend/src/MeteoEventiDati.ts intero: diversa perche' quella arrotonda una raffica per lo schermo
+backend/astrolog/pipeline/setup_gusts.py rebuild -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' quella legge un setup per il Planner
+backend/astrolog/pipeline/setup_rules.py elongated_stars -> backend/astrolog/pipeline/frame_suggestions.py _eccentricity: diversa perche' quella applica la regola ai frame del setup, questa giudica il setup
+backend/astrolog/pipeline/setup_rules.py elongated_stars -> backend/astrolog/pipeline/setup_rules.py eccentricity_outliers: diversa perche' quella trova i frame fuori, questa giudica la mediana del setup
+backend/astrolog/pipeline/setup_rules.py elongated_stars -> backend/astrolog/selection/rewrite.py _setup_eccentricity: diversa perche' quella scrive le statistiche per setup, questa giudica la soglia
+backend/astrolog/pipeline/setup_rules.py elongated_stars -> backend/astrolog/pipeline/shape.py _frame: diversa perche' quella aggrega le stelle di un frame
+backend/astrolog/pipeline/setup_rules.py elongated_stars -> backend/astrolog/selection/rewrite.py stats_of: diversa perche' quella calcola le statistiche, questa giudica la soglia di 0.6
+backend/astrolog/pipeline/setup_rules.py low_signal_outliers -> backend/astrolog/pipeline/setup_rules.py under_low_bound: diversa perche' quella e' il limite basso solo, questa aggiunge il peso PSF sotto meta' mediana
+backend/astrolog/pipeline/setup_rules.py low_signal_outliers -> backend/astrolog/pipeline/setup_rules.py eccentricity_outliers: diversa perche' quella guarda l'eccentricita' verso l'alto
+backend/astrolog/pipeline/setup_rules.py low_signal_outliers -> backend/astrolog/pipeline/frame_suggestions.py _low_signal: diversa perche' quella applica la regola per gruppo e tiene il primo suggerimento
+backend/astrolog/pipeline/setup_rules.py low_signal_outliers -> backend/astrolog/pipeline/setup_rules.py over_high_bound: diversa perche' quella e' il limite alto
+backend/astrolog/pipeline/setup_rules.py low_signal_outliers -> backend/astrolog/robust.py relative_bounds: diversa perche' quella da' i limiti, questa sceglie i frame col segnale basso
+backend/astrolog/pipeline/site_sky.py _annual -> backend/astrolog/spine/nights.py _moons: diversa perche' quella legge le lune scritte delle notti
+backend/astrolog/pipeline/site_sky.py _annual -> backend/astrolog/ephemeris/moon.py phase: diversa perche' quella calcola la fase della Luna
+backend/astrolog/pipeline/site_sky.py _annual -> backend/astrolog/ephemeris/moon.py age_days: diversa perche' quella calcola l'eta' della Luna
+backend/astrolog/pipeline/site_sky.py _annual -> backend/astrolog/units.py median: diversa perche' quella e' la mediana sola, questa toglie prima l'onda annuale
+backend/astrolog/pipeline/site_sky.py _annual -> backend/astrolog/ephemeris/moon.py phase_name: diversa perche' quella da' il nome della fase della Luna
+backend/astrolog/pipeline/site_sky.py rebuild -> backend/astrolog/api/tonight_sky.py rebuild: diversa perche' quella riscrive le due notti di un sito, questa il cielo misurato di tutti i siti
+backend/astrolog/pipeline/site_sky.py rebuild -> backend/astrolog/api/sites.py use_measured_sky: diversa perche' quella e' la rotta che adotta il cielo misurato
+backend/astrolog/pipeline/site_sky.py rebuild -> backend/astrolog/pipeline/site_sky.py _nights_per_site: diversa perche' quella divide le notti per sito
+backend/astrolog/pipeline/site_sky.py rebuild -> backend/astrolog/api/tonight_sky.py step: diversa perche' quella riscrive solo se manca stanotte
+backend/astrolog/pipeline/site_sky.py rebuild -> backend/astrolog/api/tonight_sky.py _written: diversa perche' quella elenca le notti gia' scritte
+backend/astrolog/robust.py relative_bounds -> backend/astrolog/pipeline/setup_rules.py under_low_bound: diversa perche' quella la chiama e sceglie i frame sotto
+backend/astrolog/robust.py relative_bounds -> backend/astrolog/pipeline/setup_rules.py over_high_bound: diversa perche' quella la chiama e sceglie i frame sopra
+backend/astrolog/robust.py relative_bounds -> backend/astrolog/selection/rules.py relative_bound: diversa perche' quella applica un k scritto a mediana e Qn gia' scritti
+backend/astrolog/robust.py relative_bounds -> backend/astrolog/pipeline/setup_rules.py eccentricity_outliers: diversa perche' quella sceglie i frame con l'eccentricita' alta
+backend/astrolog/robust.py relative_bounds -> backend/astrolog/units.py median: diversa perche' quella e' la mediana sola, questa aggiunge Qn e i limiti
+backend/astrolog/selection/reference.py _chosen -> backend/astrolog/robust.py relative_bounds: diversa perche' quella da' i limiti, questa sceglie il frame di riferimento
+backend/astrolog/selection/reference.py _chosen -> backend/astrolog/units.py median: diversa perche' quella e' la mediana sola, questa sceglie il frame piu' vicino
+backend/astrolog/selection/reference.py _chosen -> backend/astrolog/selection/rewrite.py stats_of: diversa perche' quella calcola le statistiche del gruppo
+backend/astrolog/selection/reference.py _chosen -> backend/astrolog/pipeline/pixel_stats.py _scale: diversa perche' quella stima il rumore dei pixel
+backend/astrolog/selection/reference.py _chosen -> backend/astrolog/api/planner.py _panels: diversa perche' quella da' i pannelli tenuti al Planner
+backend/astrolog/selection/rewrite.py stats_of -> backend/astrolog/selection/read.py stats: diversa perche' quella legge le statistiche scritte, questa le calcola
+backend/astrolog/selection/rewrite.py stats_of -> backend/astrolog/weather/judge.py _value: diversa perche' quella da' il valore meteo di una notte
+backend/astrolog/selection/rewrite.py stats_of -> backend/astrolog/pipeline/card.py read_card: diversa perche' quella legge l'header FITS
+backend/astrolog/selection/rewrite.py stats_of -> backend/astrolog/pipeline/cores.py median_in_place: diversa perche' quella e' la mediana numpy in float32 dei pixel
+backend/astrolog/selection/rewrite.py stats_of -> backend/astrolog/robust.py relative_bounds: diversa perche' quella da' i limiti, questa le statistiche da scrivere
+backend/astrolog/selection/rewrite.py _floor -> backend/astrolog/pipeline/frame_judgments.py _floor: diversa perche' quella usa la scala del frame, questa la mediana del setup
+backend/astrolog/selection/rewrite.py _floor -> backend/astrolog/pipeline/setup_rules.py at_setup_limit: diversa perche' quella sceglie i frame sotto il pavimento
+backend/astrolog/selection/rewrite.py _floor -> backend/astrolog/optics_limits.py seeing_floor_arcsec: diversa perche' quella e' la formula, questa la applica al setup
+backend/astrolog/selection/rewrite.py _floor -> backend/astrolog/spine/rig_numbers.py _seeing_floor: diversa perche' quella da' il pavimento del rig per la pagina
+backend/astrolog/selection/rewrite.py _floor -> backend/astrolog/units.py in_arcsec: diversa perche' quella converte una lunghezza
+backend/astrolog/spine/project_offers.py _around -> backend/astrolog/selection/rules.py _origin: diversa perche' quella dice da che strato viene una riga
+backend/astrolog/spine/project_offers.py _around -> backend/astrolog/spine/project_write.py insert: diversa perche' quella scrive un progetto
+backend/astrolog/spine/project_offers.py _around -> backend/astrolog/pipeline/roots.py register: diversa perche' quella registra una cartella radice
+backend/astrolog/spine/project_offers.py _around -> backend/astrolog/units.py median: diversa perche' quella e' la mediana lineare, questa sul cerchio delle ascensioni rette
+backend/astrolog/spine/project_offers.py _around -> backend/astrolog/pipeline/psf_fit.py folded: diversa perche' quella piega un angolo in 0-180
+backend/astrolog/spine/project_offers.py framing_of -> backend/astrolog/spine/project_offers.py _panel_centres: diversa perche' quella da' i centri dei pannelli, questa il campo unico
+backend/astrolog/spine/project_offers.py framing_of -> backend/astrolog/spine/project_offers.py mosaic_framing: diversa perche' quella fa la griglia di un mosaico, questa un campo solo
+backend/astrolog/spine/project_offers.py framing_of -> backend/astrolog/spine/project_read.py _framing: diversa perche' quella legge l'inquadratura scritta
+backend/astrolog/spine/project_offers.py framing_of -> backend/astrolog/api/projects.py _framing_values: diversa perche' quella da' i valori delle colonne da scrivere
+backend/astrolog/spine/project_offers.py framing_of -> backend/astrolog/spine/project_frames.py _projects: diversa perche' quella elenca i progetti
+backend/astrolog/spine/project_offers.py _panel_centres -> backend/astrolog/spine/project_panels.py panel_centers: diversa perche' quella da' i centri della griglia, questa la mediana dei frame
+backend/astrolog/spine/project_offers.py _panel_centres -> backend/astrolog/spine/project_frames.py _panel: diversa perche' quella da' il pannello di un frame
+backend/astrolog/spine/project_offers.py _panel_centres -> backend/astrolog/spine/project_offers.py framing_of: diversa perche' quella fa il campo unico, questa i centri per pannello
+backend/astrolog/spine/project_offers.py _panel_centres -> backend/astrolog/spine/project_offers.py mosaic_framing: diversa perche' quella fa la griglia, questa le da' i centri
+backend/astrolog/spine/project_offers.py _panel_centres -> backend/astrolog/spine/project_panels.py panel_of: diversa perche' quella trova il pannello di un punto
+backend/astrolog/spine/project_offers.py mosaic_framing -> backend/astrolog/spine/project_offers.py framing_of: diversa perche' quella fa un campo solo, questa la griglia del mosaico
+backend/astrolog/spine/project_offers.py mosaic_framing -> backend/astrolog/spine/project_offers.py _panel_centres: diversa perche' quella da' i centri, questa ne ricava la griglia
+backend/astrolog/spine/project_offers.py mosaic_framing -> backend/astrolog/spine/project_read.py _framing: diversa perche' quella legge l'inquadratura scritta
+backend/astrolog/spine/project_offers.py mosaic_framing -> backend/astrolog/spine/project_panels.py offsets: diversa perche' quella da' gli scostamenti dei centri di una griglia data
+backend/astrolog/spine/project_offers.py mosaic_framing -> backend/astrolog/spine/planner_frame.py fit: diversa perche' quella fa stare un oggetto nel campo del Planner
+backend/astrolog/units.py median -> backend/astrolog/weather/verdict.py mean_of: diversa perche' quella e' la media delle ore meteo
+backend/astrolog/units.py median -> backend/astrolog/pipeline/cores.py median_in_place: diversa perche' quella e' la mediana numpy in float32 dei pixel
+backend/astrolog/units.py median -> backend/astrolog/robust.py relative_bounds: diversa perche' quella da' i limiti con Qn
+backend/astrolog/units.py median -> backend/astrolog/selection/rules.py relative_bound: diversa perche' quella applica un k a mediana e Qn scritti
+backend/astrolog/units.py median -> backend/astrolog/weather/verdict.py _mean: diversa perche' quella e' una media al decimo
+backend/astrolog/units.py median_of -> backend/astrolog/robust.py _median_stage: diversa perche' quella e' lo stadio robusto che scarta i lontani
+backend/astrolog/units.py median_of -> backend/astrolog/pipeline/psf_fit.py winsorized_mean: diversa perche' quella e' la media winsorizzata
+backend/astrolog/units.py median_of -> backend/astrolog/units.py quantile: diversa perche' quella interpola un quantile qualsiasi su valori ordinati, questa ordina da se' e da' solo la mediana
+backend/astrolog/units.py median_of -> backend/astrolog/pipeline/site_sky.py _longest_hole: diversa perche' quella conta i mesi vuoti di fila
+backend/astrolog/units.py median_of -> backend/astrolog/pipeline/cores.py median_in_place: diversa perche' quella e' la mediana numpy in float32 dei pixel, riordinata sul posto

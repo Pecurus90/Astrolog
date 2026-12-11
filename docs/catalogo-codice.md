@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5338 (funzioni 2917, componenti 409, costanti 2012).
+Voci: 5339 (funzioni 2918, componenti 409, costanti 2012).
 
 ## backend/astrolog/__main__.py
 
@@ -4382,7 +4382,8 @@ Voci: 5338 (funzioni 2917, componenti 409, costanti 2012).
 - `hundredths` funzione: Beyond the second decimal the page would show digits nobody reads as a measure.
 - `in_arcsec` funzione: A length in pixels as arcsec, by the scale in arcsec per pixel; None if either missing.
 - `known_focal` funzione: `True` in JSON is an integer, and a zero or negative focal is not a focal: unknown, never invented.
-- `median` funzione: Median, not mean: from three measures up one bad solve would move the mean and not the median; with two, the median is their mean.
+- `median` funzione: Median, not mean: from three measures up one bad solve would move the mean and not the median; with two, the median is their mean. None missing ones; none at all: None.
+- `median_of` funzione: The middle value, or the mean of the middle two, as `statistics.median`; empty raises.
 - `most_frequent` funzione: `None` on a tie: between two values with the same files nothing is chosen at random.
 - `physical_pixel_um` funzione: `XPIXSZ` includes binning (`docs/domini/spina-solve.md`): split in decimal, 11.4 / 3 is 3.8. Float32 tail cut by the header reader (`pipeline/values`), not here.
 - `pixel_um_from_scale` funzione: The inverse of `scale_arcsec_px`, divided by binning because the measured scale is of the binned pixels. An unknown binning is not 1.

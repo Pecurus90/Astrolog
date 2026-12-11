@@ -2,14 +2,13 @@
 "elongated stars" warning, low signal, gusts; focus, SNR, HFD in the group, the floor. Pure."""
 
 import math
-import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
 
 from ..robust import MIN_VALUES, relative_bounds
-from ..units import quantile
+from ..units import median_of, quantile
 
 # Median star eccentricity above which a setup's stars count as elongated
 ELONGATED_ECCENTRICITY = 0.6  # [U ADR 0039: b/a 0.8, forum usage; sqrt(1 - 0.8^2) = 0.6]
@@ -49,7 +48,7 @@ def elongated_stars(values: Sequence[float]) -> bool | None:
     """The setup's median eccentricity over 0.6; None under 10 frames."""
     if len(values) < MIN_VALUES:
         return None
-    return statistics.median(values) > ELONGATED_ECCENTRICITY
+    return median_of(values) > ELONGATED_ECCENTRICITY
 
 
 def low_signal_outliers(weights: Sequence[float | None], stars: Sequence[int | None]) -> set[int]:
@@ -58,7 +57,7 @@ def low_signal_outliers(weights: Sequence[float | None], stars: Sequence[int | N
     if len(weights) < MIN_VALUES:
         return set()
     known = [w for w in weights if w is not None]
-    floor = LOW_SIGNAL_SHARE * statistics.median(known) if len(known) >= MIN_VALUES else None
+    floor = LOW_SIGNAL_SHARE * median_of(known) if len(known) >= MIN_VALUES else None
     counted = [float(n) for n in stars if n is not None]
     bounds = relative_bounds(counted)
     out = set()

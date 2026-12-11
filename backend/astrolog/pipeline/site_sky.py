@@ -5,7 +5,6 @@ import datetime as dt
 import json
 import math
 import sqlite3
-import statistics
 from dataclasses import dataclass
 
 import numpy as np
@@ -15,7 +14,7 @@ from ..db.replace_table import replace_rows
 from ..site_of import Site, known_sites, site_at
 from ..sqm_shots import SQM_SHOTS
 from ..twilight import ASTRO_DEG
-from ..units import hundredths
+from ..units import hundredths, median_of
 
 # Lowest altitude a frame's sky counts at: airmass 2, the sky background brightens with airmass
 SKY_LOW_DEG = 30.0  # [C AAVSO, IRAF: airmass 2, 30 degrees]
@@ -102,7 +101,7 @@ def _annual(nights: dict[str, float]) -> float | None:
     y = np.array(list(nights.values()))
     design = np.column_stack([np.ones_like(phase), np.cos(phase), np.sin(phase)])
     (_, a, b), *_ = np.linalg.lstsq(design, y, rcond=None)
-    return hundredths(statistics.median((y - a * np.cos(phase) - b * np.sin(phase)).tolist()))
+    return hundredths(median_of((y - a * np.cos(phase) - b * np.sin(phase)).tolist()))
 
 
 def rebuild(conn: sqlite3.Connection, now: str) -> None:
@@ -110,7 +109,7 @@ def rebuild(conn: sqlite3.Connection, now: str) -> None:
     rows = []
     measured = _nights_per_site(conn, GOOD)
     for site_id, nights in measured.items():
-        level = level_of({d: statistics.median(v) for d, v in nights.items()})
+        level = level_of({d: median_of(v) for d, v in nights.items()})
         marks = json.dumps([{"year": y, "month": m, "measured": on} for y, m, on in level.marks])
         rows.append((site_id, level.nights, level.months, level.sqm, level.first_night,
                      level.last_night, marks, now))  # fmt: skip

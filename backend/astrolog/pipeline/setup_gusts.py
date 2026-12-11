@@ -4,12 +4,12 @@ of the setup's originals in it. After Behind's round and the weather history; ju
 
 import json
 import sqlite3
-import statistics
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 
 from ..db.transaction import transaction
 from ..frame_type import FrameType
+from ..units import median_of
 from .setup_rules import gust_limits
 
 # originals only: a copy is the same sky, it would vote twice; arcsec, so a setup's binnings agree
@@ -44,7 +44,7 @@ def rebuild(conn: sqlite3.Connection) -> None:
         by_rig = _fwhm_by_hour(conn)
         conn.execute(_CLEAR)
         for rig_id, hours in sorted(by_rig.items()):
-            points = [(gusts[h], statistics.median(v)) for h, v in hours.items() if h in gusts]
+            points = [(gusts[h], median_of(v)) for h, v in hours.items() if h in gusts]
             found = gust_limits(points)
             if found is not None:
                 limits = (found.calm_fwhm, found.uncertain_kmh, found.unusable_kmh)

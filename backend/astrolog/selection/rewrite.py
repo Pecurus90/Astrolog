@@ -2,7 +2,6 @@
 Rewritten whole by whoever changes frames, measures, rules or a choice; pages only read."""
 
 import sqlite3
-import statistics
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
@@ -12,6 +11,7 @@ from ..db.transaction import transaction
 from ..group_key import GroupKey
 from ..optics_limits import seeing_floor_arcsec
 from ..robust import MIN_VALUES, qn
+from ..units import median_of
 from . import aside, hours, reference
 from .formula import Expression, ExpressionError, GroupStat, Measure, parse
 from .rules import Kind, Outcome, Rule, expression_for, judge, relative_bound, rules_for
@@ -35,7 +35,7 @@ def stats_of(values: Sequence[float]) -> Stats | None:
     if not values:
         return None
     scale = qn(values) if len(values) >= MIN_VALUES else None
-    return Stats(statistics.median(values), scale or None, min(values), max(values), len(values))
+    return Stats(median_of(values), scale or None, min(values), max(values), len(values))
 
 
 @dataclass
@@ -82,7 +82,7 @@ def _floor(group: _Group) -> float | None:
     aperture = next((s.aperture_mm for s in group.shots if s.aperture_mm), None)
     if not scales or aperture is None:
         return None
-    return seeing_floor_arcsec(aperture, statistics.median(scales))
+    return seeing_floor_arcsec(aperture, median_of(scales))
 
 
 def _takes_all(rule: Rule, floor: float | None) -> bool:

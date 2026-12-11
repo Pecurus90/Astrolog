@@ -60,10 +60,16 @@ def quantile(ordered: Sequence[float], p: float) -> float:
 
 def median(values: Iterable[float | None]) -> float | None:
     """Median, not mean: from three measures up one bad solve would move the mean and not the
-    median; with two, the median is their mean."""
-    ordered = sorted(v for v in values if v is not None)
+    median; with two, the median is their mean. None missing ones; none at all: None."""
+    known = [v for v in values if v is not None]
+    return median_of(known) if known else None
+
+
+def median_of(values: Iterable[float]) -> float:
+    """The middle value, or the mean of the middle two, as `statistics.median`; empty raises."""
+    ordered = sorted(values)
     if not ordered:
-        return None
+        raise ValueError("no median of nothing")
     half = len(ordered) // 2
     if len(ordered) % 2:
         return ordered[half]
