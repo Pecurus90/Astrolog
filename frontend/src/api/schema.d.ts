@@ -7301,11 +7301,8 @@ export interface components {
             integration_s: number;
             /** Frames */
             frames: number;
-            /**
-             * Shooting
-             * @description Null without Moon, zone or dark.
-             */
-            shooting: ("broadband" | "mixed" | "narrowband") | null;
+            /** @description Null without Moon, zone or dark. */
+            shooting: components["schemas"]["astrolog__vocab__filters__Shooting"] | null;
         };
         /**
          * ProjectOffer
@@ -9435,8 +9432,8 @@ export interface components {
              * @description Of `dark_s`, the narrowband stretches together.
              */
             narrowband_dark_s?: number | null;
-            /** @description The night's kind from the two parts (`levels.shooting`, as Nights and the Meteo write it); `None` without dark. */
-            shooting_kind?: components["schemas"]["astrolog__levels__Shooting"] | null;
+            /** @description The night's kind from the two parts (`vocab.filters.shooting`, as Nights and the Meteo write it); `None` without dark. */
+            shooting_kind?: components["schemas"]["astrolog__vocab__filters__Shooting"] | null;
             /**
              * Night Ends At
              * @description When `night` gives way to the next one: the site's noon, as an instant. Whoever shows tonight reads it again then, not by the clock. `None` without a night.
@@ -9835,8 +9832,8 @@ export interface components {
              * @description Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`), split as Tonight splits it; `None` without the night's sky.
              */
             moonless_dark_s?: number | null;
-            /** @description The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the Sun below -12 where none is astronomical, ADR 0035); `None` without that window or without the night's sky. */
-            shooting?: components["schemas"]["astrolog__levels__Shooting"] | null;
+            /** @description The night's kind for the Moon (`vocab.filters.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the Sun below -12 where none is astronomical, ADR 0035); `None` without that window or without the night's sky. */
+            shooting?: components["schemas"]["astrolog__vocab__filters__Shooting"] | null;
             /**
              * Moon Event
              * @description The Moon over the shown hours: up at the first, it `set`s at `moon_event_at` or stays `up`; down, it `rise`s or stays `down`. `None` without them.
@@ -10159,8 +10156,8 @@ export interface components {
              * @description Seconds of dark with the Moon below the Moon rule's floor (`moon_above_deg`), split as Tonight splits it; `None` without the night's sky.
              */
             moonless_dark_s?: number | null;
-            /** @description The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the Sun below -12 where none is astronomical, ADR 0035); `None` without that window or without the night's sky. */
-            shooting?: components["schemas"]["astrolog__levels__Shooting"] | null;
+            /** @description The night's kind for the Moon (`vocab.filters.shooting`, as Tonight and Nights write it, lit at midnight), in the window the night is judged on (the Sun below -12 where none is astronomical, ADR 0035); `None` without that window or without the night's sky. */
+            shooting?: components["schemas"]["astrolog__vocab__filters__Shooting"] | null;
             /**
              * Moon Event
              * @description The Moon over the shown hours: up at the first, it `set`s at `moon_event_at` or stays `up`; down, it `rise`s or stays `down`. `None` without them.
@@ -10566,11 +10563,7 @@ export interface components {
          *     like the Moon, with the calendar's threshold.
          */
         astrolog__api__models_nights__Shooting: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "broadband" | "narrowband" | "mixed";
+            kind: components["schemas"]["astrolog__vocab__filters__Shooting"];
             /**
              * Broadband Hours
              * @description Hours of dark good for broadband, tenths.
@@ -10584,9 +10577,10 @@ export interface components {
         };
         /**
          * Shooting
+         * @description A night's or a project's kind of shooting: broadband, narrowband, or both (#141).
          * @enum {string}
          */
-        astrolog__levels__Shooting: "broadband" | "narrowband" | "mixed";
+        astrolog__vocab__filters__Shooting: "broadband" | "narrowband" | "mixed";
     };
     responses: never;
     parameters: never;

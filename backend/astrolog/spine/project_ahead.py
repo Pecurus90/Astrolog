@@ -11,7 +11,7 @@ from enum import StrEnum
 from ..clock import night_date
 from ..db import config
 from ..site_of import home_site
-from ..vocab.filters import MoonBand
+from ..vocab.filters import MoonBand, Shooting
 from . import project_frames, project_seasons, project_tonight
 from .project_sky import Ask, Nights, ask_of
 
@@ -108,14 +108,14 @@ def back_month(good: Sequence[bool], month: int) -> int | None:
     return min(ahead, key=lambda m: (m - month) % 12, default=None)
 
 
-def shooting_of(bands: frozenset[MoonBand] | None) -> str | None:
+def shooting_of(bands: frozenset[MoonBand] | None) -> Shooting | None:
     """The kind of shooting its goal filters ask: "banda larga", "stretta", or both."""
     if not bands:
         return None
     broad = MoonBand.BROAD in bands
     if broad and len(bands) > 1:
-        return "mixed"
-    return "broadband" if broad else "narrowband"
+        return Shooting.MIXED
+    return Shooting.BROADBAND if broad else Shooting.NARROWBAND
 
 
 def best_run(good: Sequence[bool]) -> tuple[int, int] | None:

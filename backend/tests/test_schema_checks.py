@@ -10,6 +10,7 @@ from astrolog.levels import SamplingClass, Verdict
 from astrolog.orbits import fetch as orbits_fetch
 from astrolog.pipeline.filters import StandardFilter
 from astrolog.spine.frame_filter import OSC, STANDARD_ROWS
+from astrolog.vocab.filters import Shooting
 from astrolog.vocab.instruments import FilterSize
 from astrolog.weather import forecast
 
@@ -30,6 +31,7 @@ HOMES: dict[str, set[str]] = {
     "minor_bodies_fetch.status": set(orbits_fetch.Outcome) | set(net.Failure),
     "instruments.filter_size": set(FilterSize),
     "filters.filter_size": set(FilterSize),
+    "project_ahead.shooting": set(Shooting),
     "header_aliases.standard": set(StandardFilter),
     "pipeline_filter_spellings.standard": set(StandardFilter),
     # declared subset: a filter row is a standard form or the colour matrix; "no filter" is the
@@ -38,16 +40,20 @@ HOMES: dict[str, set[str]] = {
 }
 
 # Words only these vocabularies use: a new column listing one must get its home above.
-_MARKERS = {
-    "marginal",
-    "nogo",
-    "ideal",
-    "bad_answer",
-    "limited",
-    "ha_oiii",
-    "sii_oiii",
-    "uvir",
-} | set(FilterSize)
+_MARKERS = (
+    {
+        "marginal",
+        "nogo",
+        "ideal",
+        "bad_answer",
+        "limited",
+        "ha_oiii",
+        "sii_oiii",
+        "uvir",
+    }
+    | set(FilterSize)
+    | set(Shooting)
+)
 
 
 def _checks() -> dict[str, list[str]]:

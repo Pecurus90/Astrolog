@@ -124,7 +124,7 @@ scelta di Marco 10/12/2026): *banda larga* tutta la notte se la Luna era sotto i
 Impostazioni (65% di fabbrica: fino a li' la notte grigia e' ancora banda larga) o sotto l'altezza
 da cui conta (l'orizzonte di fabbrica) per tutto il buio; oltre il limite, *solo banda stretta* se
 era sopra per tutto il buio, *mista* con le ore di banda larga accanto. Il tipo lo scrive una
-funzione sola (`levels.shooting`), uguale per Stanotte, Meteo, Notti e Progetti (ADR 0034).
+funzione sola (`vocab.filters.shooting`), uguale per Stanotte, Meteo, Notti e Progetti (ADR 0034).
 
 **Il meteo invece si conserva, perche' non si sa derivare**: lo dice un servizio, si chiede una
 volta sola e si tiene accanto alla notte. **Il seeing non si recupera**: lo dicono i tuoi frame

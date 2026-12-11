@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from ..levels import Verdict
+from ..vocab.filters import Shooting as ShootingKind
 from .models_page import Page
 from .models_tonight import IlluminationPct, PhaseKey
 from .models_weather import WeatherSkyOut
@@ -60,7 +61,7 @@ class Shooting(BaseModel):
     """What the Moon left of the night's astronomical dark (`docs/domini/notti.md`). **Computed**
     like the Moon, with the calendar's threshold."""
 
-    kind: Literal["broadband", "narrowband", "mixed"]
+    kind: ShootingKind
     broadband_hours: float = Field(description="Hours of dark good for broadband, tenths.")
     dark_hours: float = Field(description="Hours of astronomical dark, tenths.")
 

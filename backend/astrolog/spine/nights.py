@@ -11,8 +11,9 @@ from typing import Any
 from ..db import idlist
 from ..db.night_weather import GIVEN_UP, OF_THE_NIGHT
 from ..ephemeris import moon
-from ..levels import MoonRule, broadband_dark_s, shooting
+from ..levels import MoonRule, broadband_dark_s
 from ..units import SECONDS_PER_HOUR
+from ..vocab.filters import shooting
 from . import counts, filters_used, stages
 from . import objects as obj
 from .group import GroupReason

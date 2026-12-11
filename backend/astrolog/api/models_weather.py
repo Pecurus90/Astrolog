@@ -5,7 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from ..levels import MOON_BRIGHT_PCT, SamplingClass, Shooting, Verdict
+from ..levels import MOON_BRIGHT_PCT, SamplingClass, Verdict
+from ..vocab.filters import Shooting
 from ..weather.score import GOOD_FROM, UNCERTAIN_FROM
 from .models_gear_numbers import Missing
 
@@ -271,9 +272,10 @@ class WeatherBriefOut(WeatherSkyOut):
     )
     shooting: Shooting | None = Field(
         default=None,
-        description="The night's kind for the Moon (`levels.shooting`, as Tonight and Nights write "
-        "it, lit at midnight), in the window the night is judged on (the Sun below -12 where none "
-        "is astronomical, ADR 0035); `None` without that window or without the night's sky.",
+        description="The night's kind for the Moon (`vocab.filters.shooting`, as Tonight and "
+        "Nights write it, lit at midnight), in the window the night is judged on (the Sun below "
+        "-12 where none is astronomical, ADR 0035); `None` without that window or without the "
+        "night's sky.",
     )
     moon_event: Literal["rise", "set", "up", "down"] | None = Field(
         default=None,

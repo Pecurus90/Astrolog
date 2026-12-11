@@ -13,9 +13,10 @@ from ..db import config
 from ..db.replace_table import replace_rows
 from ..ephemeris import RISESET_DEG, moon, planets, sun
 from ..ephemeris.sun import Sky
-from ..levels import MoonRule, broadband_dark_s, shooting
+from ..levels import MoonRule, broadband_dark_s
 from ..site_of import Site
 from ..units import SECONDS_PER_HOUR
+from ..vocab.filters import shooting
 from . import dew, events, forecast, judge, openmeteo, position, score, setups, verdict
 from .fetches import Source
 

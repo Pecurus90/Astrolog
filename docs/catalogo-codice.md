@@ -1025,7 +1025,6 @@ Voci: 5320 (funzioni 2912, componenti 409, costanti 1999).
 - `moon_level` funzione: The Meteo's Moon scale, the hour's and the Moon calendar's night alike: broadband good, marginal, narrowband only. Both bounds belong to the step above.
 - `sampling_class` funzione: ADR 0022: a frame's FWHM in px, or a night's median of it.
 - `sampling_of` funzione: Ideal inside the band the rig's scale is best for, edges included (ADR 0021); all as shown, to a tenth: Meteo and the Planner judge alike.
-- `shooting` funzione: The night's kind from its two parts, the one writer of it (#141); None without either.
 - `tilt_level` funzione: ADR 0044: a frame's tilt, or a night's median of it.
 
 ## backend/astrolog/log.py
@@ -4421,6 +4420,7 @@ Voci: 5320 (funzioni 2912, componenti 409, costanti 1999).
 - `band_passbands` funzione: `passband_from_bands` for every set of bands, keyed by the bands sorted and joined with "+": a form colours a filter not saved yet with no rule of its own.
 - `moon_band` funzione: OIII alone has its own row; any other narrow filter, dual band too, is "Ha, SII, dual band"; the rest, unknown included, is broadband.
 - `passband_from_bands` funzione: The only road from bands to a passband, for whoever declares a filter and whoever reads it back, so a duo is not named two ways. Words that are not physical bands are ignored.
+- `shooting` funzione: The night's kind from its two parts, the one writer of it (#141); None without either.
 
 ## backend/astrolog/vocab/header_value.py
 
@@ -6509,7 +6509,7 @@ Voci: 5320 (funzioni 2912, componenti 409, costanti 1999).
 ## frontend/src/componenti/Ripresa.tsx
 
 - `Ripresa` componente: The night's shooting with the Moon (v76 `Ripresa`): sign and words. `segno` is the small form beside a pill; `riga` the line under a big number. The sign takes the text colour, never the accent: shape and word say the kind.
-- `TIPO_RIPRESA` costante: The kind the backend writes (`levels.shooting`) as the sign's type.
+- `TIPO_RIPRESA` costante: The kind the backend writes (`vocab.filters.shooting`) as the sign's type.
 
 ## frontend/src/componenti/SceltaTema.tsx
 

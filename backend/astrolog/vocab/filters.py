@@ -4,6 +4,7 @@ names a filter has are not here: one list, `pipeline/filters.py` (ADR 0031)."""
 from collections.abc import Iterable
 from enum import StrEnum
 from itertools import combinations
+from typing import Literal
 
 
 # The closed domain of `filters.passband`: deciders compare against members, not hand-written words.
@@ -90,6 +91,25 @@ class MoonBand(StrEnum):
     BROAD = "broad"
     OIII = "oiii"
     NARROW = "narrow"
+
+
+class Shooting(StrEnum):
+    """A night's or a project's kind of shooting: broadband, narrowband, or both (#141)."""
+
+    BROADBAND = "broadband"
+    NARROWBAND = "narrowband"
+    MIXED = "mixed"
+
+
+# Declared subset: one stretch of dark is one band or the other; mixed is a whole night's sum.
+ShootingBand = Literal[Shooting.BROADBAND, Shooting.NARROWBAND]
+
+
+def shooting(broadband_s: float, narrowband_s: float) -> Shooting | None:
+    """The night's kind from its two parts, the one writer of it (#141); None without either."""
+    if broadband_s <= 0:
+        return Shooting.NARROWBAND if narrowband_s > 0 else None
+    return Shooting.MIXED if narrowband_s > 0 else Shooting.BROADBAND
 
 
 def moon_band(passband: str | None) -> MoonBand:

@@ -8,9 +8,9 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from ..levels import SamplingClass
 from ..spine.planner_create import GOAL_STEP_S
 from ..spine.project_panels import MOSAIC_MAX
+from ..vocab.filters import Shooting
 
 Group = Literal["running", "waiting", "stalled", "finished"]
-Shooting = Literal["broadband", "mixed", "narrowband"]
 
 
 class Framing(BaseModel):
@@ -166,7 +166,8 @@ class ProjectTonight(BaseModel):
     )
 
 
-Kind = Literal["mosaic", "broadband", "narrowband", "mixed"]
+# Declared superset: a mosaic is told by its panels before its bands (`spine/project_read.py`).
+Kind = Literal["mosaic", Shooting.BROADBAND, Shooting.NARROWBAND, Shooting.MIXED]
 
 
 class Stalled(BaseModel):

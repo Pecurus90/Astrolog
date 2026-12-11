@@ -4,7 +4,7 @@ import type { Formato } from "./Tema"
 /** What the night allows with the Moon: broadband, only narrowband, or broadband then narrowband. */
 export type TipoRipresa = "larga" | "stretta" | "mista"
 
-/** The kind the backend writes (`levels.shooting`) as the sign's type. */
+/** The kind the backend writes (`vocab.filters.shooting`) as the sign's type. */
 export const TIPO_RIPRESA: Record<"broadband" | "narrowband" | "mixed", TipoRipresa> = {
   broadband: "larga",
   narrowband: "stretta",

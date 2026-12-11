@@ -4,17 +4,18 @@ not `spine/`: it stores the route's reply. Ephemerides imported eagerly."""
 import logging
 import sqlite3
 from datetime import UTC, datetime, timedelta
-from typing import Literal, cast
+from typing import cast
 
 from ..clock import midnight_of, night_date, night_window, now_iso, seconds_between, spans_s
 from ..db import config
 from ..db.replace_table import replace_rows
 from ..ephemeris import moon, planets, sun
 from ..levels import Verdict, broadband_dark_s, moon_level
-from ..levels import shooting as levels_shooting
 from ..site_of import Site, home_site, home_tonight
 from ..spine import project_ahead
 from ..vocab.bodies import name_in
+from ..vocab.filters import Shooting, ShootingBand
+from ..vocab.filters import shooting as night_kind
 from .models_tonight import (
     ChartOut,
     Compass,
@@ -104,10 +105,10 @@ def _shooting(spans: moon.DarkSpans, word: Verdict) -> list[ShootingStretchOut]:
     join, so a dim Moon rising adds no seam."""
     narrow = word == Verdict.NOGO
     marked = sorted(
-        [(a, b, "broadband") for a, b in spans.moonless]
-        + [(a, b, "narrowband" if narrow else "broadband") for a, b in spans.moon_up]
+        [(a, b, Shooting.BROADBAND) for a, b in spans.moonless]
+        + [(a, b, Shooting.NARROWBAND if narrow else Shooting.BROADBAND) for a, b in spans.moon_up]
     )
-    joined: list[tuple[datetime, datetime, str]] = []
+    joined: list[tuple[datetime, datetime, Shooting]] = []
     for a, b, band in marked:
         if joined and joined[-1][2] == band and joined[-1][1] == a:
             joined[-1] = (joined[-1][0], b, band)
@@ -115,7 +116,7 @@ def _shooting(spans: moon.DarkSpans, word: Verdict) -> list[ShootingStretchOut]:
             joined.append((a, b, band))
     return [
         ShootingStretchOut(
-            band=cast(Literal["broadband", "narrowband"], band),
+            band=cast(ShootingBand, band),
             starts_at=a.isoformat(),
             ends_at=b.isoformat(),
             seconds=round(seconds_between(a, b)),
@@ -149,12 +150,12 @@ def sky_of(conn: sqlite3.Connection, home: Site, the_night: str) -> TonightOut |
     dark_s = round(spans_s(dark))
     broad = broadband_dark_s(moon_phase.illumination_pct, dark_s, spans_s(spans.moonless), rule)
     return TonightOut(
-        shooting_kind=levels_shooting(round(broad), dark_s - round(broad)),
+        shooting_kind=night_kind(round(broad), dark_s - round(broad)),
         dark_returns=None if dark_s else sun.dark_returns(the_night, home.latitude, home.longitude),
         highest_planet=_highest_planet(planets_out),
         shooting=shooting,
-        broadband_dark_s=sum(s.seconds for s in shooting if s.band == "broadband"),
-        narrowband_dark_s=sum(s.seconds for s in shooting if s.band == "narrowband"),
+        broadband_dark_s=sum(s.seconds for s in shooting if s.band == Shooting.BROADBAND),
+        narrowband_dark_s=sum(s.seconds for s in shooting if s.band == Shooting.NARROWBAND),
         chart=ChartOut(
             starts_at=span.starts_at.isoformat(),
             ends_at=span.ends_at.isoformat(),

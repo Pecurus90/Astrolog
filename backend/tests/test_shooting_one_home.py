@@ -6,9 +6,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from astrolog.levels import MoonRule, Shooting, broadband_dark_s, shooting
+from astrolog.levels import MoonRule, broadband_dark_s
 from astrolog.site_of import Site
 from astrolog.spine.nights import shooting_of
+from astrolog.vocab.filters import Shooting, shooting
 from astrolog.weather import forecast, view
 from test_weather_forecast import Finto, db, risposta  # noqa: F401 - `db` e' una fixture
 

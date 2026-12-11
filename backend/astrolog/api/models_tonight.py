@@ -5,7 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from ..levels import MOON_BRIGHT_PCT, MOON_GREY_PCT, Shooting, Verdict
+from ..levels import MOON_BRIGHT_PCT, MOON_GREY_PCT, Verdict
+from ..vocab.filters import Shooting, ShootingBand
 from .models_weather import PlanetKey, SkyBandOut, WeatherBriefOut
 
 # Repeated rather than imported from `ephemeris`, so the route contract does not change shape with
@@ -205,7 +206,7 @@ class ShootingStretchOut(BaseModel):
     """A stretch of tonight's dark and what the Moon lets you shoot in it: broadband while it is
     down or below the no-go of the Moon rule of the Settings, narrowband only above."""
 
-    band: Literal["broadband", "narrowband"]
+    band: ShootingBand
     starts_at: str
     ends_at: str
     seconds: int
@@ -272,8 +273,8 @@ class TonightOut(BaseModel):
     )
     shooting_kind: Shooting | None = Field(
         default=None,
-        description="The night's kind from the two parts (`levels.shooting`, as Nights and the "
-        "Meteo write it); `None` without dark.",
+        description="The night's kind from the two parts (`vocab.filters.shooting`, as Nights "
+        "and the Meteo write it); `None` without dark.",
     )
     night_ends_at: str | None = Field(
         default=None,

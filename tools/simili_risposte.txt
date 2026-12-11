@@ -1112,15 +1112,15 @@ backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/api/tonight_sky.
 backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella la usa per il riassunto del Meteo
 backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella la usa per Stanotte
 backend/astrolog/levels.py broadband_dark_s -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella e' il buio senza Luna rimasto da ogni punto della curva
-backend/astrolog/levels.py shooting -> backend/astrolog/spine/project_read.py _nights: diversa perche' quella legge il tipo scritto da nights.shooting_of
-backend/astrolog/levels.py shooting -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' quella dice cosa chiedono i filtri di un progetto, non cosa lascia la Luna
-backend/astrolog/levels.py shooting -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' quella legge il tipo scritto e lo mette in parole
-backend/astrolog/levels.py shooting -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella la usa
-backend/astrolog/levels.py shooting -> frontend/src/NottiDati.ts ripresa: diversa perche' quella legge il tipo scritto e lo mette in parole
+backend/astrolog/vocab/filters.py shooting -> backend/astrolog/spine/project_read.py _nights: diversa perche' quella legge il tipo scritto da nights.shooting_of
+backend/astrolog/vocab/filters.py shooting -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' quella dice cosa chiedono i filtri di un progetto, non cosa lascia la Luna
+backend/astrolog/vocab/filters.py shooting -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' quella legge il tipo scritto e lo mette in parole
+backend/astrolog/vocab/filters.py shooting -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella la usa
+backend/astrolog/vocab/filters.py shooting -> frontend/src/NottiDati.ts ripresa: diversa perche' quella legge il tipo scritto e lo mette in parole
 backend/astrolog/spine/nights.py _shooting -> backend/astrolog/levels.py broadband_dark_s: diversa perche' la usa
 backend/astrolog/spine/nights.py _shooting -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' quella dice quando la Luna e' alta nel buio
-backend/astrolog/spine/nights.py _shooting -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone Stanotte; il tipo viene da levels.shooting in entrambe
-backend/astrolog/spine/nights.py _shooting -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il tipo viene da levels.shooting in entrambe
+backend/astrolog/spine/nights.py _shooting -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone Stanotte; il tipo viene da vocab.filters.shooting in entrambe
+backend/astrolog/spine/nights.py _shooting -> backend/astrolog/weather/view.py _sky_fields: diversa perche' quella compone il riassunto del Meteo; il tipo viene da vocab.filters.shooting in entrambe
 backend/astrolog/spine/nights.py _shooting -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella e' della curva di Stanotte
 backend/astrolog/weather/view.py _lit -> backend/astrolog/ephemeris/moon.py midnight_phases: diversa perche' legge una notte dal risultato di quella
 backend/astrolog/weather/view.py _lit -> backend/astrolog/spine/night_moons.py _phases: diversa perche' quella scrive fase e nome per id di notte
@@ -1687,3 +1687,14 @@ backend/astrolog/api/tonight_sky.py _moon_in_dark -> backend/astrolog/api/tonigh
 backend/astrolog/api/tonight_sky.py _moon_in_dark -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella conta il buio senza Luna per ogni punto della traccia
 backend/astrolog/api/tonight_sky.py _moon_in_dark -> frontend/src/Stanotte.tsx trattiDelBuio: diversa perche' quella unisce a schermo i tratti del buio, questa dice quando la Luna e' alta nel buio
 backend/astrolog/api/tonight_sky.py _moon_in_dark -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella calcola buio e buio senza Luna per sito
+backend/astrolog/api/tonight_sky.py _shooting -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' quella dice cosa chiedono i filtri di un progetto, questa taglia il buio di stanotte in tratti per banda
+backend/astrolog/api/tonight_sky.py _shooting -> backend/astrolog/api/tonight_sky.py _sky_band: diversa perche' quella fa il modello di una fascia di cielo, questa i tratti di ripresa
+backend/astrolog/api/tonight_sky.py _shooting -> backend/astrolog/ephemeris/sun.py sky_spans: diversa perche' quella dice il buio dal Sole, questa lo divide per banda secondo la Luna
+backend/astrolog/api/tonight_sky.py _shooting -> backend/astrolog/vocab/filters.py shooting: diversa perche' quella da' il tipo della notte dai due totali, questa i tratti uno per uno
+backend/astrolog/api/tonight_sky.py _shooting -> backend/astrolog/vocab/filters.py moon_band: diversa perche' quella mette un filtro in una riga della Luna, questa taglia il buio in tratti
+backend/astrolog/spine/project_ahead.py shooting_of -> backend/astrolog/vocab/filters.py shooting: diversa perche' quella dice cosa lascia la Luna in una notte, questa cosa chiedono i filtri di un progetto
+backend/astrolog/spine/project_ahead.py shooting_of -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' quella legge il tipo scritto e lo mette in parole
+backend/astrolog/spine/project_ahead.py shooting_of -> backend/astrolog/spine/project_read.py _nights: diversa perche' quella legge il tipo scritto da nights.shooting_of per le notti del progetto
+backend/astrolog/spine/project_ahead.py shooting_of -> frontend/src/NottiDati.ts ripresa: diversa perche' quella legge il tipo scritto e lo mette in parole
+backend/astrolog/spine/project_ahead.py shooting_of -> backend/astrolog/api/tonight_sky.py _shooting: diversa perche' quella taglia il buio di stanotte in tratti per banda
+backend/astrolog/vocab/filters.py shooting -> backend/astrolog/api/tonight_sky.py _shooting: diversa perche' quella taglia il buio di stanotte in tratti, questa da' il tipo della notte dai due totali
