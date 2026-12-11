@@ -9,7 +9,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import type { Sguardo } from "../src/Meteo"
 import type { Accesa } from "../src/MeteoCielo"
-import type { Meteo, Misura, Notte } from "../src/MeteoDati"
+import type { Misura, Notte } from "../src/MeteoDati"
+import type { WeatherOut as Meteo } from "../src/api/tipi"
 import { ComeVa, statoDellaCarta } from "../src/MeteoMisure"
 import { NOTTE, TENDENZA, misura } from "./meteo-banco"
 

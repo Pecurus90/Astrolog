@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react"
 
 import type { PlannerObject } from "./api/planner"
 import { trattieni, useApertura } from "./componenti/Finestra"
-import type { components } from "./api/schema"
+import type { TonightOut as Notte } from "./api/tipi"
 import { Pillola } from "./componenti/Pillola"
 import { type Chiave, gradi, t } from "./i18n"
 import {
@@ -34,7 +34,6 @@ import { PillolaDelCampo } from "./PlannerInquadraSetup"
 import { type Inquadra, useInquadra } from "./PlannerInquadraStato"
 import { SezioneStanotte } from "./PlannerInquadraStanotte"
 
-type Notte = components["schemas"]["TonightOut"]
 type Altezza = "chiuso" | "meta" | "pieno"
 type Sezione = "notte" | "stagione" | "frame"
 

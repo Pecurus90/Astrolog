@@ -19,7 +19,7 @@ import { SENZA_FILTRO, nomeDelFiltro } from "./FiltriUsati"
 import { tintaDi } from "./MisureDati"
 import { api } from "./api/client"
 import { costellazione } from "./costellazioni"
-import { type Chiave, maiuscola, meseEAnno, numero, oreOSenzaDurata, t } from "./i18n"
+import { type Chiave, maiuscola, meseEAnno, numero, oreOSenzaDurata, t, meseIso, numeroDelGiorno } from "./i18n"
 import { AConfronto, Protagonista, TuttoLArchivio, type VoceFuori } from "./NottiCarte"
 import { MENTRE_LEGGE_MS } from "./api/rilettura"
 import { TuttoDellaNotte } from "./TuttoDellaNotte"
@@ -165,7 +165,7 @@ export function Notti() {
   const solaPersa = nota === undefined && (sola.isError || (sola.isSuccess && !sola.data.items.length))
   // Nothing chosen: the newest night's month, asked beside the nights and not after them; the
   // reply is kept under its month too, so choosing a night of that month asks nothing.
-  const cercato = mese ?? (sel === null ? undefined : protagonista?.night_date.slice(0, 7))
+  const cercato = mese ?? (sel === null || !protagonista ? undefined : meseIso(protagonista.night_date))
   const calendario = useQuery({
     queryKey: ["nights", "calendar", cercato ?? "ultimo"],
     enabled: una === null && !storta,
@@ -440,8 +440,8 @@ function TutteLeNotti() {
 // a night as a strip tile: day, month tag when it changes, sky outcome, Moon, hours, site
 function inStriscia(n: Notte, prima: Notte | undefined, scelta: boolean, on: () => void): NotteStriscia {
   const c = cielo(n)
-  const nuovoMese = !prima || prima.night_date.slice(0, 7) !== n.night_date.slice(0, 7)
-  const nomeMese = nuovoMese ? (meseEAnno(n.night_date.slice(0, 7)).split(" ")[0] ?? "") : ""
+  const nuovoMese = !prima || meseIso(prima.night_date) !== meseIso(n.night_date)
+  const nomeMese = nuovoMese ? (meseEAnno(meseIso(n.night_date)).split(" ")[0] ?? "") : ""
   const r = ripresa(n)
   return {
     day: giornoBreve(n),
@@ -486,7 +486,7 @@ function CalendarioDelMese({
   })
   const sposta = (passi: number) => {
     const d = new Date(Date.UTC(anno, numMese - 1 + passi, 1))
-    onMese(d.toISOString().slice(0, 7))
+    onMese(meseIso(d.toISOString()))
   }
   const conta = mese.nights
     ? `${t("nights.month.nights", { n: numero(mese.nights) })} \u00B7 ${t("nights.month.good", { n: numero(mese.good) })}`
@@ -496,7 +496,7 @@ function CalendarioDelMese({
       anno={anno}
       mese={numMese - 1}
       giorni={giorni}
-      {...(mese.tonight.startsWith(mese.month) ? { oggi: Number(mese.tonight.slice(8, 10)) } : {})}
+      {...(mese.tonight.startsWith(mese.month) ? { oggi: numeroDelGiorno(mese.tonight) } : {})}
       sub={sommaDelMese(mese.nights, mese.integration_s, mese.untimed)}
       {...(formato === "desktop"
         ? {

@@ -7,11 +7,11 @@ import { gesto } from "./componenti/gesto"
 import { Tema, type Formato } from "./componenti/Tema"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { altezza } from "./ImpostazioniLuna"
+import type { Range } from "./api/tipi"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
 type Valore = string | number | null | undefined
-type Misura = { min: number; max: number }
 type Scrivi = (values: Record<string, number | string>) => void
 
 /**
@@ -90,7 +90,7 @@ const NOMI_CREPUSCOLO: Record<string, Chiave> = {
 }
 
 /** What was typed, rounded to the stored step (1,33 h is 80 min); NaN outside the range. */
-function letto(scritto: string, scala: number, m: Misura, passo = 1): number {
+function letto(scritto: string, scala: number, m: Range, passo = 1): number {
   const s = scritto.trim().replace(",", ".")
   const n = s === "" ? Number.NaN : Math.round((Number(s) * scala) / passo) * passo
   return n >= m.min && n <= m.max ? n : Number.NaN
@@ -100,7 +100,7 @@ function letto(scritto: string, scala: number, m: Misura, passo = 1): number {
 const nelCampo = (v: Valore, scala: number) => (v == null ? "" : numeroNelCampo(Number(v) / scala))
 
 /** "Un numero da 0,25 a 12." in the field's unit. */
-const fuori = (m: Misura, scala: number) =>
+const fuori = (m: Range, scala: number) =>
   t("settings.planner.range", { min: numero(m.min / scala), max: numero(m.max / scala) })
 
 /**
@@ -118,7 +118,7 @@ export function Planner() {
   })
   if (!preferenze) return null
   const { values, factory, ranges } = preferenze
-  const misura = (k: string): Misura => ranges[k] ?? { min: 0, max: 0 }
+  const misura = (k: string): Range => ranges[k] ?? { min: 0, max: 0 }
   const tel = formato === "telefono"
   const manda: Scrivi = (v) => scrivi.mutate(v)
   return (
@@ -155,7 +155,7 @@ type Dati = {
   formato: Formato
   values: Record<string, Valore>
   factory: Record<string, string | number>
-  misura: (k: string) => Misura
+  misura: (k: string) => Range
   manda: Scrivi
 }
 

@@ -5,10 +5,10 @@ import { Nota } from "./Domanda"
 import { tipoDi } from "./RigaDellArchivio"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
+import type { ObjectCard as Scheda } from "./api/tipi"
 import { gesto } from "./componenti/gesto"
 import { cieloOre, t } from "./i18n"
 
-type Scheda = components["schemas"]["ObjectCard"]
 type Trovato = components["schemas"]["OnlineFound"]
 
 // Come il CDS chiama le sue liste: nomi propri, non si traducono.

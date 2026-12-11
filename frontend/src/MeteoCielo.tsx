@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type MouseEvent, type TouchEvent, useState } from "react"
 
 import { confiniDi, FasceDelCielo, OreDeiConfini, ScalaDelCielo } from "./CieloFasce"
+import { puntoDellaLinea } from "./componenti/disegno"
 import { ESITO, SEGNO, TINTA } from "./componenti/esito"
 import { type Chiave, numero, oraDelSito, oreEMinuti, t } from "./i18n"
 import {
@@ -48,7 +49,7 @@ function linea(punti: { x: number; v: number | null }[], yf: (v: number) => numb
       su = false
       continue
     }
-    d += `${su ? "L" : "M"}${p.x.toFixed(1)} ${yf(p.v).toFixed(1)} `
+    d += `${puntoDellaLinea(su, p.x, yf(p.v))} `
     su = true
   }
   return d

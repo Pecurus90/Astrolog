@@ -22,6 +22,7 @@ import {
   oreEMinuti,
   oreOSenzaDurata,
   t,
+  meseIso,
 } from "./i18n"
 import {
   type Elenco,
@@ -445,7 +446,7 @@ export function AConfronto({
 }) {
   const perMese = new Map<string, Notte[]>()
   for (const n of notti) {
-    const m = n.night_date.slice(0, 7)
+    const m = meseIso(n.night_date)
     perMese.set(m, [...(perMese.get(m) ?? []), n])
   }
   return (

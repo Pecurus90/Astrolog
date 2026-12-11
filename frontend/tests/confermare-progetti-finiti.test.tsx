@@ -11,7 +11,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import type { components } from "../src/api/schema"
+import type { ProjectOffer as Offerta } from "../src/api/tipi"
 import {
   SALUTE,
   STANOTTE,
@@ -27,7 +27,6 @@ import {
 
 afterEach(pulisci)
 
-type Offerta = components["schemas"]["ProjectOffer"]
 const SETUP = "Askar 103Apo|ASI2600MM|560.0"
 
 const offerta = (nome: string, notte: string, ore: [string, number][]): Offerta => ({

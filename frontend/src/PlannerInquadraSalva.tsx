@@ -9,6 +9,7 @@ import {
   useSalvaProgetto,
 } from "./api/salvataggio"
 import { Finestra } from "./componenti/Finestra"
+import { IconaATratto } from "./componenti/IconaATratto"
 import { oreEMinuti, t } from "./i18n"
 import type { Stagione } from "./PlannerInquadraColonna"
 
@@ -219,21 +220,8 @@ export type Salva = ReturnType<typeof useSalva>
 
 /** The button's icon: the bookmark, the check once saved. */
 export function IconaSalva({ salvato, lato = 17 }: { salvato: boolean; lato?: number }) {
-  return (
-    <svg
-      width={lato}
-      height={lato}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={salvato ? "M5 12.5l4.5 4.5L19 7.5" : "M6 3h12v18l-6-4-6 4z"} />
-    </svg>
-  )
+  const d = salvato ? "M5 12.5l4.5 4.5L19 7.5" : "M6 3h12v18l-6-4-6 4z"
+  return <IconaATratto d={d} lato={lato} spessore={2} />
 }
 
 /** The toast with Annulla or Riprova (tavola v84 246, phone 457): not an Avviso, announced. */

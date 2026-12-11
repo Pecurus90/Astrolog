@@ -7,13 +7,14 @@ import { Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
 import { useSiti } from "./api/siti"
-import { anello, type Sito, useScriviSito } from "./ImpostazioniSiti"
-import { type Chiave, meseEAnno, mesiIniziali, numero, t } from "./i18n"
+import { anello, useScriviSito } from "./ImpostazioniSiti"
+import type { SiteOut as Sito } from "./api/tipi"
+import { type Chiave, dueCifre, meseEAnno, mesiIniziali, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
 /** The four ways are the four sources the API writes (sito.md): the chosen way is the source of
  *  the saved sky, until the user opens another. */
-type Via = "frames" | "scale" | "measured" | "service"
+type Via = NonNullable<Sito["sky_source"]>
 // The four ways to give a site its sky, in the order of their tabs.
 const VIE: readonly Via[] = ["frames", "scale", "measured", "service"]
 
@@ -339,7 +340,7 @@ function Mesi({ sito }: { sito: Sito }) {
           aria-label={t("sites.months.aria", { n: numero(misurati) })}
         >
           {m.month_marks.map((x) => {
-            const nome = meseEAnno(`${x.year}-${String(x.month).padStart(2, "0")}`)
+            const nome = meseEAnno(`${x.year}-${dueCifre(x.month)}`)
             return (
               <span
                 key={`${x.year}-${x.month}`}

@@ -9,7 +9,6 @@ import { describe, expect, it } from "vitest"
 import {
   type Breve,
   type NotteMeteo,
-  type Stanotte,
   bandeDellaPosa,
   cieloDellaNotte,
   esitoDellaNotte,
@@ -22,6 +21,7 @@ import {
   ripresaDiStanotte,
   sottoDellaNotte,
 } from "../src/DashboardDati"
+import type { TonightOut as Stanotte } from "../src/api/tipi"
 import { STANOTTE_PIENA } from "./dashboard-banco"
 import { misura } from "./meteo-banco"
 

@@ -12,15 +12,10 @@ import { Pagina } from "./componenti/Pagina"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
 import { Striscia } from "./componenti/Striscia"
 import type { Formato } from "./componenti/Tema"
-import { type Chiave, t } from "./i18n"
+import { type Chiave, t, annoIso } from "./i18n"
 import type { Accesa } from "./MeteoCielo"
-import {
-  arrivo,
-  avvisoDellaPagina,
-  type Meteo as Previsione,
-  rigaDelServizio,
-  tessera,
-} from "./MeteoDati"
+import { arrivo, avvisoDellaPagina, rigaDelServizio, tessera } from "./MeteoDati"
+import type { WeatherOut as Previsione } from "./api/tipi"
 import { ComeVa, LeMisure } from "./MeteoMisure"
 import { LaNotte, type Obiettivo } from "./MeteoNotte"
 
@@ -483,7 +478,7 @@ function MenuDelModello({ detto, scegli }: { detto: Previsione; scegli: (m: stri
 function Piede({ detto, formato }: { detto: Previsione; formato: Formato }) {
   const cams = detto.sources.find((f) => f.source === "cams")
   const seeing = detto.sources.some((f) => f.source === "meteoblue")
-  const copernicus = cams && t("weather.attribution.cams", { anno: cams.fetched_at.slice(0, 4) })
+  const copernicus = cams && t("weather.attribution.cams", { anno: annoIso(cams.fetched_at) })
   if (formato === "telefono") {
     const righe = [
       `${t("weather.sources.forecast")} ${t("weather.attribution")}`,

@@ -13,7 +13,8 @@ import { Luna } from "./componenti/Luna"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Ripresa } from "./componenti/Ripresa"
 import type { Formato } from "./componenti/Tema"
-import { type Meteo, type Stanotte, latiDellaRipresa } from "./DashboardDati"
+import { latiDellaRipresa } from "./DashboardDati"
+import type { TonightOut as Stanotte, WeatherOut as Meteo } from "./api/tipi"
 import { quandoDellEvento, quandoDellaLuna } from "./DashboardNotte"
 import { useStanotte } from "./Stanotte"
 import {
@@ -27,6 +28,10 @@ import {
   oreEMinuti,
   oreOSenzaDurata,
   t,
+  annoIso,
+  meseIso,
+  numeroDelGiorno,
+  numeroDelMese,
 } from "./i18n"
 
 type Calendario = components["schemas"]["MoonCalendarOut"]
@@ -85,7 +90,7 @@ export function DashboardLuna({
   const luna = s.moon
   const soglie = soglieDellaLuna(meteo)
   const notti = calendario.data?.nights ?? []
-  const mesi = [...new Set(notti.map((n) => n.date.slice(0, 7)))]
+  const mesi = [...new Set(notti.map((n) => meseIso(n.date)))]
   const visto = mese && mesi.includes(mese) ? mese : (mesi[0] ?? null)
   const iMese = visto ? mesi.indexOf(visto) : -1
   const delMese = notti.filter((n) => visto && n.date.startsWith(visto))
@@ -94,7 +99,7 @@ export function DashboardLuna({
   const giorni: GiornoLuna[] = delMese.map((n) => {
     const ore = oreEMinuti(n.moonless_dark_s)
     return {
-      d: Number(n.date.slice(8, 10)),
+      d: numeroDelGiorno(n.date),
       g: ESITO[n.level],
       ore,
       ...(n.event ? { evento: n.event === "new" ? ("nuova" as const) : ("piena" as const) } : {}),
@@ -200,10 +205,10 @@ export function DashboardLuna({
   ) : (
     visto && (
       <CalendarioLuna
-        anno={Number(visto.slice(0, 4))}
-        mese={Number(visto.slice(5, 7)) - 1}
+        anno={Number(annoIso(visto))}
+        mese={numeroDelMese(visto) - 1}
         giorni={giorni}
-        {...(oggi?.startsWith(visto) ? { oggi: Number(oggi.slice(8, 10)) } : {})}
+        {...(oggi?.startsWith(visto) ? { oggi: numeroDelGiorno(oggi) } : {})}
         buona={soglie?.buona ?? ""}
         limite={soglie?.limite ?? ""}
         nuova={nuova ? t("dashboard.moon.newOn", { giorno: giornoENumero(nuova.date) }) : ""}

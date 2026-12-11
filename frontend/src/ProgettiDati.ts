@@ -9,10 +9,12 @@ import {
   numero,
   oreEMinuti,
   t,
+  annoIso,
+  giornoIso,
+  numeroDelMese,
 } from "./i18n"
 
 export type Riga = components["schemas"]["ProjectRow"]
-export type Scheda = components["schemas"]["ProjectDetail"]
 export type Gruppo = Riga["group"]
 export type Ordine = "data" | "manca" | "nome"
 
@@ -56,7 +58,7 @@ export function statoDi(p: Riga): string {
     case "stalled":
       return t("projects.row.stalled", { durata: durataDi(p.stalled?.for_months ?? 0) })
     case "finished":
-      return t("projects.row.finished", { data: giornoMeseAnno(p.finished_at?.slice(0, 10) ?? "") })
+      return t("projects.row.finished", { data: giornoMeseAnno(giornoIso(p.finished_at ?? "")) })
   }
 }
 
@@ -129,7 +131,6 @@ export function ordinaStanotte(righe: Riga[], ordine: OrdineStanotte): Riga[] {
 export function corsaDi(p: Riga): string {
   if (!p.stalled) return ""
   const { first_month: da, last_month: a } = p.stalled
-  const inizio =
-    da.slice(0, 4) === a.slice(0, 4) ? nomeDelMese(Number(da.slice(5, 7))) : meseEAnno(da)
+  const inizio = annoIso(da) === annoIso(a) ? nomeDelMese(numeroDelMese(da)) : meseEAnno(da)
   return t("projects.nights.stalled.range", { da: inizio, a: meseEAnno(a) })
 }

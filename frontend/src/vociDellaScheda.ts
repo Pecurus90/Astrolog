@@ -1,7 +1,5 @@
-import type { components } from "./api/schema"
+import type { InstrumentOnPage as Pezzo } from "./api/tipi"
 import { alPiu, numero, t } from "./i18n"
-
-type Pezzo = components["schemas"]["InstrumentOnPage"]
 
 /** One entry of a piece's card: the words, and whether the app derived it ("(calcolato)"). */
 export interface Voce {

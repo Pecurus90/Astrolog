@@ -6,11 +6,19 @@
 import type { ReactNode } from "react"
 
 import { Carta } from "./componenti/Carta"
-import { CorniceCalendario, cellaDi } from "./componenti/CalendarioNotti"
+import { CorniceCalendario, cellaDi, giorniNelMese } from "./componenti/CalendarioNotti"
 import { gesto } from "./componenti/gesto"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
-import { giornoDelMese, numero, oreEMinuti, t } from "./i18n"
+import {
+  giornoDelMese,
+  numero,
+  oreEMinuti,
+  t,
+  annoIso,
+  numeroDelGiorno,
+  numeroDelMese,
+} from "./i18n"
 import { pallinoDi } from "./MisureDati"
 import { type Vista, nomeLinguetta } from "./SelezioneDati"
 
@@ -22,8 +30,8 @@ export interface Mese {
 
 // year and zero-based month of a YYYY-MM-DD date
 export const meseDi = (data: string): Mese => ({
-  anno: Number(data.slice(0, 4)),
-  mese: Number(data.slice(5, 7)) - 1,
+  anno: Number(annoIso(data)),
+  mese: numeroDelMese(data) - 1,
 })
 // a month as one sortable number, for comparing months
 const chiaveMese = (m: Mese): number => m.anno * 12 + m.mese
@@ -44,14 +52,14 @@ function Calendario({
 }) {
   const scelte = new Set(vista.chosen)
   const qui = vista.nights.filter((n) => chiaveMese(meseDi(n.date)) === chiaveMese(mese))
-  const perGiorno = new Map(qui.map((n) => [Number(n.date.slice(8, 10)), n]))
+  const perGiorno = new Map(qui.map((n) => [numeroDelGiorno(n.date), n]))
   const mesi = [...new Set(vista.nights.map((n) => chiaveMese(meseDi(n.date))))]
   const adesso = chiaveMese(mese)
   const prima = mesi.filter((k) => k < adesso).at(-1)
   const dopo = mesi.find((k) => k > adesso)
   const vai = (k: number | undefined) =>
     k === undefined ? undefined : () => setMese({ anno: Math.floor(k / 12), mese: k % 12 })
-  const giorni = new Date(Date.UTC(mese.anno, mese.mese + 1, 0)).getUTCDate()
+  const giorni = giorniNelMese(mese.anno, mese.mese)
   const celle: ReactNode[] = []
   for (let d = 1; d <= giorni; d++) {
     const n = perGiorno.get(d)

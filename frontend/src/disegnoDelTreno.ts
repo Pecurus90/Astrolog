@@ -5,6 +5,7 @@
  * Non e' derivazione di dati: quali strumenti porta il setup lo dice il backend (`pieces`);
  * qui i loro numeri diventano tracciati SVG, come in `disegnoDellaLuna.ts`.
  */
+import { puntoDellaLinea } from "./componenti/disegno"
 
 export type Ruolo =
   | "optics"
@@ -101,8 +102,7 @@ const P = (x: number, y: number, z: number): Punto => [(x + z) * C, -(x + 2 * y 
 
 // SVG path through the points, closed on request
 const tracciato = (pts: Punto[], chiuso = false) =>
-  pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("") +
-  (chiuso ? "Z" : "")
+  pts.map((p, i) => puntoDellaLinea(i > 0, p[0], p[1])).join("") + (chiuso ? "Z" : "")
 
 // convex hull of the points (monotone chain)
 function inviluppo(pts: Punto[]): Punto[] {

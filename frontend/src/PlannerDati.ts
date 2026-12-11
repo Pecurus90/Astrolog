@@ -1,5 +1,6 @@
 import type { ListQuery, NameRow, PlannerObject } from "./api/planner"
 import type { components } from "./api/schema"
+import { puntoDellaLinea } from "./componenti/disegno"
 import { costellazione } from "./costellazioni"
 import { type Chiave, alPiu, gradi, nomeDelMese, numero, oraDelSito, t } from "./i18n"
 import { tipoDi } from "./RigaDellArchivio"
@@ -99,7 +100,7 @@ export function percorso(
   const b = dentro ? Date.parse(dentro[1]) : Infinity
   return track
     .filter((p) => Date.parse(p.at) >= a && Date.parse(p.at) <= b)
-    .map((p, i) => `${i ? "L" : "M"}${x(p.at).toFixed(1)} ${y(p.altitude_deg).toFixed(1)}`)
+    .map((p, i) => puntoDellaLinea(i > 0, x(p.at), y(p.altitude_deg)))
     .join("")
 }
 

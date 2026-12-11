@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 import { Link } from "react-router"
 import type { components } from "./api/schema"
 import type { Formato } from "./componenti/Tema"
-import { giornoMeseAnno, meseEAnno, numero, t } from "./i18n"
+import { giornoMeseAnno, meseEAnno, numero, t, meseIso } from "./i18n"
 
 type Fine = components["schemas"]["ArchiveFinished"]
 type FineDellaRiga = components["schemas"]["ArchiveRowFinished"]
@@ -13,7 +13,7 @@ const FRECCIA = "↗" // glifo-ok: segno della tavola
 
 /** Quando: il giorno del gesto, o il mese della prima scansione (tavola v83). */
 const quando = (f: Fine, breve: boolean): string =>
-  f.month_only ? meseEAnno(f.on.slice(0, 7)) : giornoMeseAnno(f.on, breve)
+  f.month_only ? meseEAnno(meseIso(f.on)) : giornoMeseAnno(f.on, breve)
 
 // Address of the finished project in Projects, or null when it has none.
 const progetto = (f: Fine): string | null =>

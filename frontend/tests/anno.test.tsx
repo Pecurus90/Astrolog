@@ -175,6 +175,14 @@ describe("l'anno della Dashboard, desktop", () => {
     expect(filtri.style.justifyContent).toBe("space-between")
   })
 
+  it("un anno di soli frame senza tempo dice «senza durata», non zero ore (#141)", async () => {
+    await apri(anno({ nights: 1, frames: 3, integration_s: 0, untimed: 3, per_night_s: 0, filters: [] }))
+    const carta = await screen.findByRole("region", { name: "Il 2026, fino a oggi" })
+
+    expect(within(carta).getByText("senza durata")).toBeTruthy()
+    expect(carta.querySelector(".al-dash__testo-22")?.textContent).toBe("senza durata")
+  })
+
   it("un filtro a colori e' tre fette R, G, B: un gradiente dentro l'anello lo cancellerebbe (collaudo 11/11)", async () => {
     await apri(anno({ filters: [{ name: "RGB", passband: "OSC", integration_s: 463200, share_pct: 100, ring_from: 0, ring_to: 100 }] }))
     const carta = await screen.findByRole("region", { name: "Filtri del 2026" })

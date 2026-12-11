@@ -1,6 +1,5 @@
 import type { components } from "./api/schema"
-
-type Banda = components["schemas"]["BandIn"]["band"]
+import type { Band as Banda } from "./api/tipi"
 
 /**
  * Le bande di un filtro, nell'ordine in cui si leggono: le usano *Da confermare* e i moduli dei

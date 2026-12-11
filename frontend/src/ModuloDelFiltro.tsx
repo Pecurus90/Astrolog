@@ -13,14 +13,13 @@ import { pallinoDi } from "./MisureDati"
 import { BANDE, MISURE_DEL_FILTRO } from "./bande"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import { api } from "./api/client"
+import { codiceDi } from "./api/motivo"
 import type { components } from "./api/schema"
+import type { Band as Banda, FilterOnPage as Filtro, GearList as Pagina } from "./api/tipi"
 import { type Chiave, numeroNelCampo, t } from "./i18n"
 import { misuraConVirgola, testo } from "./scritto"
 
-type Pagina = components["schemas"]["GearList"]
-type Filtro = components["schemas"]["FilterOnPage"]
 type Scritta = components["schemas"]["FilterCorrection"]
-type Banda = components["schemas"]["BandIn"]["band"]
 
 // the bands and the filter sizes are the app's one lists (`bande.ts`)
 // yes and no pills of the filter form's boolean fields
@@ -59,7 +58,6 @@ const siNo = (v: boolean | null) => (v === null ? "" : v ? "si" : "no")
 // a yes/no pill's value back to a boolean, undefined when unset
 const daSiNo = (s: string) => (s === "si" ? true : s === "no" ? false : undefined)
 // the error code in an API refusal's detail, undefined when there is none
-const codiceDi = (e: unknown) => (e as { detail?: { code?: string } } | null)?.detail?.code
 // the message for a refused filter write; a taken name is said as a filter's (board ERR, name
 // taken by a filter)
 const rifiutoDelFiltro = (e: unknown) =>

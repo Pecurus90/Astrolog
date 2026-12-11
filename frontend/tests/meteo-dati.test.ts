@@ -7,7 +7,6 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  type Meteo,
   type Misura,
   type Notte,
   type Ora,
@@ -36,6 +35,7 @@ import {
   tessera,
   tondo,
 } from "../src/MeteoDati"
+import type { WeatherOut as Meteo } from "../src/api/tipi"
 import { GIUDIZI, NOTTE, TENDENZA, banda, misura, ora } from "./meteo-banco"
 
 const notte = (campi: Record<string, unknown> = {}) => ({ ...NOTTE, ...campi }) as unknown as Notte

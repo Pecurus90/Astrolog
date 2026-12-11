@@ -7,16 +7,12 @@ import type { Formato } from "./componenti/Tema"
 import { PartiDelSetup, type Parte } from "./PartiDelSetup"
 import { TrenoOttico, trenoDelSetup } from "./TrenoOttico"
 import { api } from "./api/client"
-import type { components } from "./api/schema"
+import type { GearList as Pagina, InstrumentKind as Genere, RigOnPage as Setup } from "./api/tipi"
 import { alPiu, numero, oreEMinuti, t } from "./i18n"
 import { ICONE } from "./iconeDeiPezzi"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import { MISURE_DETTAGLIO, coppiaDelSetup } from "./misureDelSetup"
 import { inBreve } from "./vociDellaScheda"
-
-type Pagina = components["schemas"]["GearList"]
-type Setup = components["schemas"]["RigOnPage"]
-type Genere = components["schemas"]["InstrumentOnPage"]["kind"]
 
 /** What is open in the rig's detail: its name, or one of its parts. */
 type Aperto = "nome" | Parte | null

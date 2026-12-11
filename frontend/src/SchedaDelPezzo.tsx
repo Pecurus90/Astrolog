@@ -1,4 +1,4 @@
-import type { components } from "./api/schema"
+import type { GearList, InstrumentKind } from "./api/tipi"
 import type { Chiave } from "./i18n"
 
 /**
@@ -7,12 +7,12 @@ import type { Chiave } from "./i18n"
  * un genere che non possiedi. I moduli che li disegnano sono `ModuloDelPezzo` e `NuovoPezzo`.
  */
 
-export type CampoScheda = components["schemas"]["GearList"]["cards"][string][number]
+export type CampoScheda = GearList["cards"][string][number]
 
 /** Come si chiama **uno** strumento di ogni genere -- al singolare: e' il nome di una cosa sola, non
  *  del gruppo che la pagina Attrezzatura intitola. Un `Record` sul tipo generato: un genere nuovo
  *  nello schema fa fallire la compilazione invece di sparire in silenzio. */
-export const GENERE: Record<components["schemas"]["InstrumentOnPage"]["kind"], Chiave> = {
+export const GENERE: Record<InstrumentKind, Chiave> = {
   optics: "review.kind.optics",
   camera: "review.kind.camera",
   mount: "review.kind.mount",

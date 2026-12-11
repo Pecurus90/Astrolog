@@ -3,6 +3,7 @@
  * barra per frame, la prima misura piena, la seconda tratteggiata con la sua scala. Solo
  * geometria: valori, estremi e mediane arrivano dall'API; qui si mettono sull'asse.
  */
+import { puntoDellaLinea } from "./componenti/disegno"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { decimali, numero } from "./i18n"
 import {
@@ -196,7 +197,7 @@ export function disegno(q: Richiesta): Disegno {
     // sotto l'orizzonte sull'asse, come la tavola (157); senza altezza la linea si interrompe
     if (q.luna && lu !== undefined) {
       const y = g.bot - (Math.max(0, lu) / ZENIT_DEG) * (g.bot - g.top)
-      out.dL += `${lunaPrima ? "L" : "M"}${n1(x)} ${n1(y)}`
+      out.dL += puntoDellaLinea(lunaPrima, x, y)
     }
     lunaPrima = lu !== undefined
     if (!MISURATO.has(f.state)) {
@@ -215,7 +216,7 @@ export function disegno(q: Richiesta): Disegno {
         stimata: f.state === "estimated",
         accesa: acceso,
       })
-    out.dA += `${out.dA ? "L" : "M"}${n1(x)} ${n1(ya)}`
+    out.dA += puntoDellaLinea(out.dA !== "", x, ya)
     const vb = chiavi[1] === undefined ? undefined : f.values[chiavi[1]]
     const yb0 = ys[1]
     if (vb === undefined || !yb0) return
@@ -227,7 +228,7 @@ export function disegno(q: Richiesta): Disegno {
         sol: bw < 5,
         d: `M${n1(x - w2 / 2 - 1)} ${n1(yb)}H${n1(x + w2 / 2 + 1)}`,
       })
-    out.dB += `${out.dB ? "L" : "M"}${n1(x)} ${n1(yb)}`
+    out.dB += puntoDellaLinea(out.dB !== "", x, yb)
   })
   return out
 }
@@ -244,6 +245,3 @@ export function striscia(frames: FrameMisurato[], chiave: string, s: [number, nu
     })
     .join("")
 }
-
-/** Dove sta x sul disegno, in % della larghezza. */
-export const pc = (v: number, d: number): string => `${((v / d) * 100).toFixed(2)}%`

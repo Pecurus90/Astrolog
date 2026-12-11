@@ -12,15 +12,16 @@ import { useNavigate } from "react-router"
 
 import { useApriOggetto } from "./apriOggetto"
 import { api } from "./api/client"
+import { ATTESA_DELLA_PAROLA_MS } from "./api/rilettura"
 import { useFormato } from "./componenti/formato"
+import { IconaATratto } from "./componenti/IconaATratto"
+import type { RigaDelModulo } from "./componenti/Modulo"
 import { useTema } from "./componenti/Tema"
 import { type Chiave, numero, t } from "./i18n"
 import { type Voce, SEGNI, contoDi, gruppiDi } from "./ricercaVoci"
 import { percentualeDi, statoDi, useStato } from "./Scansiona"
 import { LENTE } from "./TelaioComune"
 
-/** Quanto si aspetta dopo l'ultima lettera prima di chiedere: una richiesta per parola, non per tasto. */
-const RITARDO_MS = 250
 // DOM id of the search results list, prefix of each result's id
 const MENU = "cerca-lista"
 
@@ -81,7 +82,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
   const lavoro = useStato().data
 
   useEffect(() => {
-    const dopo = setTimeout(() => setChiesto(testo.trim()), RITARDO_MS)
+    const dopo = setTimeout(() => setChiesto(testo.trim()), ATTESA_DELLA_PAROLA_MS)
     return () => clearTimeout(dopo)
   }, [testo])
 
@@ -248,7 +249,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
                   return (
                     <span className="al-c-cerca__riga-5" key={a.nome}>
                       <span className="al-c-cerca__tondo-2" aria-hidden="true">
-                        <Segno d={a.segno} />
+                        <IconaATratto d={a.segno} lato={18} />
                       </span>
                       {/* v79: one line with the dots, all of it in the title */}
                       <span
@@ -304,7 +305,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
                         aria-hidden="true"
                         style={su ? { background: "var(--nav-su)", color: "var(--nav-su-testo)" } : { background: "var(--carta-2)", color: "var(--tenue)" }}
                       >
-                        <Segno d={g.segno} />
+                        <IconaATratto d={g.segno} lato={18} />
                       </span>
                       <span className="al-c-cerca__colonna-7">
                         <span className="al-c-cerca__blocco-4">
@@ -338,19 +339,10 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
   )
 }
 
-// 18 px line icon of a search group or help row, from its SVG path
-function Segno({ d }: { d: string }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
-    </svg>
-  )
-}
 
-type Nota = { segno: string; testo: string; avviso?: boolean }
 
 /** La riga in testa ai trovati (tavola, `nota`): una sola, la piu' urgente. */
-function notaDi(fallita: boolean, cerco: boolean, vuoto: boolean, lavoro: Parameters<typeof statoDi>[0]): Nota | null {
+function notaDi(fallita: boolean, cerco: boolean, vuoto: boolean, lavoro: Parameters<typeof statoDi>[0]): RigaDelModulo | null {
   if (fallita) return { segno: "!", testo: t("search.note.failed"), avviso: true }
   if (cerco) return { segno: "\u2026", testo: t("search.note.waiting") }
   if (vuoto) return { segno: "?", testo: t("search.note.empty") }

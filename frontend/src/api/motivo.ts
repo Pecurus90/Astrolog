@@ -11,10 +11,16 @@ import type { Chiave } from "../i18n"
  * codice nuovo del backend non deve arrivare all'utente in inglese e in minuscolo.
  */
 export function motivo(errore: unknown, codici: Record<string, Chiave>, generico: Chiave): Chiave {
+  const codice = codiceDi(errore)
+  return codice === undefined ? generico : (codici[codice] ?? generico)
+}
+
+/** The code an API refusal carries (`detail.code`), or undefined when it has none. */
+export function codiceDi(errore: unknown): string | undefined {
   const dettaglio = (errore as { detail?: unknown } | null)?.detail
   const codice =
     typeof dettaglio === "object" && dettaglio !== null && "code" in dettaglio
       ? (dettaglio as { code?: unknown }).code
       : undefined
-  return typeof codice === "string" ? (codici[codice] ?? generico) : generico
+  return typeof codice === "string" ? codice : undefined
 }

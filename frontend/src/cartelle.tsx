@@ -1,13 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
-import type { SegnoAvviso } from "./componenti/Avviso"
+import type { ContenutoAvviso } from "./componenti/Avviso"
 import { api } from "./api/client"
-import { motivo } from "./api/motivo"
-import type { components } from "./api/schema"
+import { codiceDi, motivo } from "./api/motivo"
+import type { ProbeOut as Probe } from "./api/tipi"
 import { type Chiave, numero, t } from "./i18n"
-
-type Probe = components["schemas"]["ProbeOut"]
 
 // text key for each reason the backend refuses moving a registered folder
 export const RIFIUTI_SPOSTA: Record<string, Chiave> = {
@@ -25,15 +23,6 @@ export async function sposta(id: number, percorso: string): Promise<Chiave | und
   return error ? motivo(error, RIFIUTI_SPOSTA, "folders.move.failed") : undefined
 }
 
-/** A probe's notice, as `Avviso` takes it. */
-export interface EsitoSonda {
-  segno: SegnoAvviso
-  titolo: string
-  testo?: string
-  azione?: string
-  onAzione?: () => void
-}
-
 /** The folder the probe looked at, as the backend will register it (`root_path`), same on both
  *  pages: never the path as typed. */
 export const percorsoDellaSonda = (c: ReturnType<typeof useCartelle>): string =>
@@ -44,7 +33,7 @@ export const percorsoDellaSonda = (c: ReturnType<typeof useCartelle>): string =>
 export function esitoDelloSpostamento(
   c: ReturnType<typeof useCartelle>,
   fatto: (spostata: boolean) => void,
-): EsitoSonda | null {
+): ContenutoAvviso | null {
   if (c.nonSpostata) return { segno: "!", titolo: t(c.nonSpostata) }
   const da = c.vista?.moved_from
   if (!da) return null
@@ -64,7 +53,7 @@ export function esitoDelloSpostamento(
 export function esitoDellaSovrapposizione(
   c: ReturnType<typeof useCartelle>,
   fatto: (aggiunta: boolean) => void,
-): EsitoSonda | null {
+): ContenutoAvviso | null {
   const v = c.vista
   if (!v) return null
   if (v.inside)
@@ -169,7 +158,7 @@ export function useCartelle(chiaveErrore: "wizard.folders.failed" | "settings.fo
       })
       setInCorso(false)
       // 409 folder_exists: the path is already in the list, not a failure
-      const codice = (error as { detail?: { code?: string } } | undefined)?.detail?.code
+      const codice = codiceDi(error)
       // 409 folder_contains: the folders inside changed since the probe; ask again with the new list
       if (codice === "folder_contains") {
         await guarda(scelto)

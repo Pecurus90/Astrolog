@@ -12,6 +12,7 @@ import { gesto } from "./componenti/gesto"
 import { useTestoInAttesa } from "./componenti/testoInAttesa"
 import type { Formato } from "./componenti/Tema"
 import type { components } from "./api/schema"
+import type { RuleIn as RigaIn } from "./api/tipi"
 import { type Chiave, alPiu, decimali, numero, t } from "./i18n"
 import {
   type Dettaglio,
@@ -25,7 +26,6 @@ import {
   valore,
 } from "./SelezioneDati"
 
-export type RigaIn = components["schemas"]["RuleIn"]
 export type Bozza = components["schemas"]["DraftIn"]
 
 /** Il valore nel campo: la soglia calcolata per una riga dalla mediana (tavola v56.31), il valore

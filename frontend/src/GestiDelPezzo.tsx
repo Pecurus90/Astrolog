@@ -9,11 +9,9 @@ import { type Bozza, NuovoPezzo } from "./ModuloDelPezzo"
 import { NuovoSetup } from "./NuovoSetup"
 import { statoDi, useStato } from "./Scansiona"
 import { GENERE } from "./SchedaDelPezzo"
-import type { components } from "./api/schema"
+import type { GearList as Pagina, InstrumentKind as Genere } from "./api/tipi"
 import { type Chiave, t } from "./i18n"
 
-type Pagina = components["schemas"]["GearList"]
-type Genere = components["schemas"]["InstrumentOnPage"]["kind"]
 // oltre agli strumenti, cio' che si scrive a mano dallo stesso gesto: un filtro e un setup
 type DaScrivere = Genere | "filter" | "rig"
 

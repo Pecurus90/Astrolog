@@ -6,11 +6,10 @@ import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { CampoAvvio, Comando } from "./PrimoAvvioCornice"
 import { api } from "./api/client"
-import type { components } from "./api/schema"
+import { codiceDi } from "./api/motivo"
+import type { PlaceOut as Posto } from "./api/tipi"
 import { type Chiave, coordinate, t } from "./i18n"
 import { CLASSI, type ClasseDiCielo, casaDi, useCampiDelSito, useCercaPosto } from "./sito"
-
-type Posto = components["schemas"]["PlaceOut"]
 
 /** Two places are the same place by name and point: by name alone "Verona" would light both. */
 const chiave = (p: Posto) => `${p.name}-${p.latitude}-${p.longitude}`
@@ -72,7 +71,7 @@ export function useSitoDelPasso(onSaved: () => void) {
     const esito = await scrivi.then(
       ({ data, error }) => {
         if (data && !error) return data.id
-        const codice = (error as { detail?: { code?: string } } | undefined)?.detail?.code
+        const codice = codiceDi(error)
         return codice === "site_name_taken" ? ("nome" as const) : ("rete" as const)
       },
       () => "rete" as const,

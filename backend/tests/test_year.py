@@ -78,6 +78,18 @@ def test_twelve_months_with_their_hours_the_current_one_and_those_to_come(conn):
     assert [m.future for m in mesi] == [False] * 9 + [True] * 3
 
 
+def test_the_year_its_months_and_filters_count_their_frames_and_the_untimed_ones(conn):
+    """#141 senza durata: un frame che non dice il tempo si conta, e non vale zero ore; l'anno,
+    il mese e il filtro lo dicono con `counts.UNTIMED`, come l'Archivio."""
+    posa(conn, quando="2024-05-19T22:00:00Z", hash_="senza")
+    corri(conn)
+    anno = year.of(conn, OGGI)
+    assert (anno.frames, anno.integration_s, anno.untimed) == (4, 23400, 1)
+    assert (anno.months[4].frames, anno.months[4].untimed) == (4, 1)
+    assert [(m.frames, m.untimed) for i, m in enumerate(anno.months) if i != 4] == [(0, 0)] * 11
+    assert [(f.name, f.frames, f.untimed) for f in anno.filters] == [("__no_filter__", 4, 1)]
+
+
 def test_the_year_before_month_by_month_and_in_the_same_period(conn):
     """Il tratteggio e' l'anno prima, mese intero; il confronto a parole e' lo stesso periodo, dal
     primo gennaio allo stesso giorno: il 30 dicembre 2023 sta nel mese, non nel periodo."""
@@ -231,7 +243,9 @@ def test_the_route_answers_the_year_of_the_home_site(db_path, conn):
         "previous_year",
         "until",
         "nights",
+        "frames",
         "integration_s",
+        "untimed",
         "per_night_s",
         "per_month",
         "months",

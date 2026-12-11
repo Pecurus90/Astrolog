@@ -9,15 +9,8 @@ import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { ProgettiModifica } from "./ProgettiModifica"
 import { ProgettiNotti } from "./ProgettiNotti"
-import {
-  type Riga,
-  type Scheda,
-  anelloDi,
-  durataDi,
-  nomeDi,
-  riempimento,
-  fatteDi,
-} from "./ProgettiDati"
+import { type Riga, anelloDi, durataDi, nomeDi, riempimento, fatteDi } from "./ProgettiDati"
+import type { ProjectDetail as Scheda } from "./api/tipi"
 import { tintaDi } from "./MisureDati"
 import { api } from "./api/client"
 import {
@@ -29,6 +22,7 @@ import {
   oreEMinuti,
   oreOSenzaDurata,
   t,
+  giornoIso,
 } from "./i18n"
 
 // [T] Progetti.dc.html `L` (302-303)
@@ -75,8 +69,7 @@ function pillola(r: Riga): { segno: string; testo: string; fondo: string; colore
 }
 
 // day, month and year of an ISO date, or empty when there is none
-const giornoMeseAnnoDi = (iso: string | null): string =>
-  iso ? giornoMeseAnno(iso.slice(0, 10)) : ""
+const giornoMeseAnnoDi = (iso: string | null): string => (iso ? giornoMeseAnno(giornoIso(iso)) : "")
 
 /**
  * The card of a project (`s`, 222-299): its group, the one full action, the menu, the ring and
@@ -440,7 +433,7 @@ function Sotto({ s, formato, senzaCasa }: { s: Scheda; formato: Formato; senzaCa
                   )}
                 </span>
                 <span className="al-prog__testo-28">
-                  {oreEMinuti(p.done_s)}{" "}
+                  {oreOSenzaDurata(p.done_s, p.untimed)}{" "}
                   {p.goal_s !== null && (
                     <span className="al-prog__testo-16">
                       {t("projects.row.of", { ore: oreEMinuti(p.goal_s) })}

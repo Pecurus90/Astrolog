@@ -22,6 +22,7 @@ import axe from "axe-core"
 import { beforeAll, vi } from "vitest"
 
 import type { components } from "../src/api/schema"
+import type { GearList, SiteOut } from "../src/api/tipi"
 import { FRESCHI_MS, nuoviDati } from "../src/dati"
 import { pagineArrivate } from "./pagine-pronte"
 
@@ -149,7 +150,7 @@ export const SENZA_SOGGETTI = { found: [], not_found: 0, not_yet: 0 }
  *  e' esattamente cio' che serve per scriverne il primo. Sta nel banco perche' la guardano in due
  *  -- la prova dell'Attrezzatura e quella di accessibilita' -- e scritta due volte, il giorno che
  *  il backend sposta un campo, una delle due resterebbe a dire un'altra cosa. */
-export const SCHEDE: components["schemas"]["GearList"]["cards"] = {
+export const SCHEDE: GearList["cards"] = {
   optics: ["brand", "model", "aperture_mm", "focal_mm", "weight_kg", "notes"],
   camera: ["brand", "model", "sensor", "width_px", "height_px", "pixel_size_um", "camera_type", "adc_bits", "cooled", "cooling_c", "thickness_mm", "weight_kg", "notes"],
   mount: ["brand", "model", "payload_kg", "weight_kg", "notes"],
@@ -223,7 +224,7 @@ export const FERMO = {
 export const SPINA = { "/api/v1/pipeline/status": { stato: 200, corpo: FERMO } }
 
 /** Un sito predefinito come lo manda `GET /api/v1/sites`, tipato dallo schema. */
-export const SITO_DI_CASA: components["schemas"]["SiteOut"] = {
+export const SITO_DI_CASA: SiteOut = {
   id: 1,
   name: "Vicenza",
   latitude: 45.5455,

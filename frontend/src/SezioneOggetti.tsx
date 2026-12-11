@@ -20,9 +20,9 @@ import { Sezione } from "./Sezione"
 import { provaDegliStrumenti } from "./Soggetti"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
+import type { ObjectCard as Scheda } from "./api/tipi"
 import { type Chiave, cielo, numero, oraDelSito, t } from "./i18n"
 
-type Scheda = components["schemas"]["ObjectCard"]
 type Risposta = components["schemas"]["ObjectEdit"]
 
 // Le due risposte che non sono una voce del campo. Una voce si riconosce dalla sua sigla.

@@ -5,7 +5,8 @@ import { CalendarioDelProgetto } from "./componenti/CalendarioDelProgetto"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
-import { type Scheda, corsaDi, durataDi } from "./ProgettiDati"
+import { corsaDi, durataDi } from "./ProgettiDati"
+import type { ProjectDetail as Scheda } from "./api/tipi"
 import {
   type Chiave,
   giornoEMese,
@@ -15,6 +16,11 @@ import {
   oreEMinuti,
   oreOSenzaDurata,
   t,
+  annoIso,
+  giornoIso,
+  meseIso,
+  numeroDelGiorno,
+  numeroDelMese,
 } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
@@ -85,7 +91,7 @@ function voci(s: Scheda, meseBuono: number | null): Voce[] {
         ultima,
         {
           l: t("projects.nights.finished"),
-          v: s.finished_at ? giornoMeseAnno(s.finished_at.slice(0, 10)) : "",
+          v: s.finished_at ? giornoMeseAnno(giornoIso(s.finished_at)) : "",
           s: t("projects.nights.finished.byYou"),
         },
       ]
@@ -110,13 +116,13 @@ export function ProgettiNotti({
   if (s.group === "running" && senzaCasa)
     righe[1] = { l: t("projects.nights.next"), v: t("projects.nights.next.noSite"), s: "" }
   // months with nights, oldest first (YYYY-MM)
-  const mesi = [...new Set(s.nights.map((n) => n.night_date.slice(0, 7)))].sort()
+  const mesi = [...new Set(s.nights.map((n) => meseIso(n.night_date)))].sort()
   const [mese, setMese] = useState<string | null>(null)
   const [giorno, setGiorno] = useState<number | null>(null)
   const qui = mese !== null && mesi.includes(mese) ? mese : (mesi.at(-1) ?? null)
   const i = qui === null ? -1 : mesi.indexOf(qui)
   const delMese = s.nights.filter((n) => n.night_date.startsWith(qui ?? "-"))
-  const scelta = delMese.find((n) => Number(n.night_date.slice(8, 10)) === giorno) ?? null
+  const scelta = delMese.find((n) => numeroDelGiorno(n.night_date) === giorno) ?? null
   const cambia = (k: number) => {
     setMese(mesi[k] ?? null)
     setGiorno(null)
@@ -148,10 +154,10 @@ export function ProgettiNotti({
             })}
           </span>
           <CalendarioDelProgetto
-            anno={Number(qui.slice(0, 4))}
-            mese={Number(qui.slice(5, 7)) - 1}
+            anno={Number(annoIso(qui))}
+            mese={numeroDelMese(qui) - 1}
             giorni={delMese.map((n) => {
-              const d = Number(n.night_date.slice(8, 10))
+              const d = numeroDelGiorno(n.night_date)
               return {
                 d,
                 sel: d === giorno,

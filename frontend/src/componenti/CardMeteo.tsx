@@ -2,6 +2,7 @@ import type { KeyboardEvent, MouseEvent } from "react"
 import { Link } from "react-router"
 
 import { type Chiave, t } from "../i18n"
+import { TRATTEGGIO } from "./disegno"
 import { TINTA } from "./esito"
 import { type Esito, Pillola } from "./Pillola"
 import type { Formato } from "./Tema"
@@ -19,6 +20,10 @@ export interface CellaMeteo {
   click?: () => void
 }
 
+/** A bar's fill: hatched when the hour is unknown, off without a verdict, else the verdict's ink. */
+export const tintaDellaBarretta = (c: CellaMeteo): string =>
+  c.manca ? TRATTEGGIO : c.esito === null ? "var(--barretta-spenta)" : TINTA[c.esito].testo
+
 /** Where the measure is not there, and why (v79 `CardMeteo`, `stato`). */
 export type StatoMeteo =
   | "normale"
@@ -28,10 +33,6 @@ export type StatoMeteo =
   | "chiave non valida"
   | "non disponibile"
   | "in arrivo"
-
-// Hatch of a weather card's bars when the measure is missing.
-const TRATTEGGIO =
-  "repeating-linear-gradient(135deg, var(--barretta-spenta) 0 3px, transparent 3px 8px)"
 
 // Each missing state of a weather card: its sign, whether it shows a text, whether an action.
 const AVVISI = {
@@ -152,11 +153,7 @@ export function CardMeteo({
     : celle.map((c, i) => ({
         key: i,
         height: `${c.h}%`,
-        background: c.manca
-          ? TRATTEGGIO
-          : c.esito === null
-            ? "var(--barretta-spenta)"
-            : TINTA[c.esito].testo,
+        background: tintaDellaBarretta(c),
         op: c.op ?? 1,
         c,
       }))

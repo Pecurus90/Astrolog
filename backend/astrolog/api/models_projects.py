@@ -136,6 +136,7 @@ class PanelHours(BaseModel):
     panel: int = Field(ge=1)
     done_s: float
     frames: int
+    untimed: int = Field(description="Its frames that do not say how long: they are not zero.")
     goal_s: float | None = Field(
         description="Its own goals; without any, the whole field's goal shared evenly; null: none."
     )

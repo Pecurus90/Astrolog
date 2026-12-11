@@ -6,9 +6,9 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
 import { useDomandaDeiFiniti } from "./api/progetti"
 import type { components } from "./api/schema"
+import type { ProjectOffer as Offerta } from "./api/tipi"
 import { notte, numero, oreEMinuti, t } from "./i18n"
 
-type Offerta = components["schemas"]["ProjectOffer"]
 type Risposta = components["schemas"]["ProjectOfferEdit"]
 type Ordine = "notte" | "nome" | "ore"
 

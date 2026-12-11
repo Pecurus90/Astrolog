@@ -14,11 +14,10 @@ import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import type { CampoScheda } from "./SchedaDelPezzo"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
+import type { GearList as Pagina, InstrumentOnPage as Pezzo } from "./api/tipi"
 import { type Chiave, alPiu, numero, numeroNelCampo, t } from "./i18n"
 import { misuraConVirgola, testo } from "./scritto"
 
-type Pagina = components["schemas"]["GearList"]
-type Pezzo = components["schemas"]["InstrumentOnPage"]
 type Scritta = components["schemas"]["InstrumentCorrection"]
 export type Bozza = Record<string, string>
 

@@ -35,7 +35,7 @@ import { type Chiave, giorno, numero, orario, oreEMinuti, t } from "./i18n"
 // mutation key of the scan start, stop and resume commands
 const GESTO = ["scan-gesto"]
 
-type Azione = "start" | "stop" | "resume"
+type Azione = Stato["action"]
 type Stato = components["schemas"]["PipelineStatus"]
 
 /** Lo stato della scansione come lo disegna la tavola (`scansione` del Telaio). */

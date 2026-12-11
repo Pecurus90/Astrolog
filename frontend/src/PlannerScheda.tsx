@@ -1,7 +1,7 @@
 import { Link } from "react-router"
 
 import type { PlannerObject } from "./api/planner"
-import type { components } from "./api/schema"
+import type { TonightOut as Notte } from "./api/tipi"
 import { gradi, numero, oraDelSito, oreOSenzaDurata, t } from "./i18n"
 import {
   asseDellaNotte,
@@ -11,8 +11,6 @@ import {
   tipoECostellazione,
   verso,
 } from "./PlannerDati"
-
-type Notte = components["schemas"]["TonightOut"]
 
 // [T] Planner v84 791: 300 x 90, from -10 to 90 degrees
 const W = 300

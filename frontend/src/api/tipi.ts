@@ -1,0 +1,26 @@
+import type { components } from "./schema"
+
+// The schema shapes read by more than one file, under their schema names: one alias each.
+type Schemi = components["schemas"]
+
+export type CreateRow = Schemi["CreateRow"]
+export type FilterCandidate = Schemi["FilterCandidate"]
+export type FilterOnPage = Schemi["FilterOnPage"]
+export type FilterRowIn = Schemi["FilterRowIn"]
+export type GearList = Schemi["GearList"]
+export type GoalIn = Schemi["GoalIn"]
+export type InstrumentOnPage = Schemi["InstrumentOnPage"]
+export type InstrumentKind = InstrumentOnPage["kind"]
+export type ObjectCard = Schemi["ObjectCard"]
+export type PlaceOut = Schemi["PlaceOut"]
+export type ProbeOut = Schemi["ProbeOut"]
+export type ProjectDetail = Schemi["ProjectDetail"]
+export type ProjectOffer = Schemi["ProjectOffer"]
+export type Range = Schemi["Range"]
+export type RigNumbers = Schemi["RigNumbers"]
+export type RigOnPage = Schemi["RigOnPage"]
+export type RuleIn = Schemi["RuleIn"]
+export type SiteOut = Schemi["SiteOut"]
+export type TonightOut = Schemi["TonightOut"]
+export type WeatherOut = Schemi["WeatherOut"]
+export type Band = Schemi["BandIn"]["band"]

@@ -16,6 +16,7 @@ import {
 import { Sezione } from "./Sezione"
 import { provaDeiSoggetti } from "./Soggetti"
 import type { components } from "./api/schema"
+import type { FilterCandidate as Mio } from "./api/tipi"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 
 // a number as a form field writes it, empty when missing
@@ -24,7 +25,6 @@ const campoDa = (n: number | null | undefined) => (n == null ? "" : numeroNelCam
 type Scheda = components["schemas"]["GearSignature"]
 type Risposta = components["schemas"]["GearEdit"]
 type Setup = components["schemas"]["RigChoice"]
-type Mio = components["schemas"]["FilterCandidate"]
 
 // La scelta che apre i campi da scrivere, nella camera e nell'ottica.
 const ALTRA = "altra"

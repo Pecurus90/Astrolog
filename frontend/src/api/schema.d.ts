@@ -6704,6 +6704,11 @@ export interface components {
             /** Frames */
             frames: number;
             /**
+             * Untimed
+             * @description Its frames that do not say how long: they are not zero.
+             */
+            untimed: number;
+            /**
              * Goal S
              * @description Its own goals; without any, the whole field's goal shared evenly; null: none.
              */
@@ -10530,6 +10535,21 @@ export interface components {
         /** YearFilterOut */
         YearFilterOut: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Name
              * @description The name you gave it, or the one the files carried.
              */
@@ -10539,8 +10559,6 @@ export interface components {
              * @description The canonical passband: it is what gives the colour.
              */
             passband: string;
-            /** Integration S */
-            integration_s: number;
             /**
              * Share Pct
              * @description Of the year's `integration_s`, whole: they add up to 100.
@@ -10586,10 +10604,23 @@ export interface components {
         };
         /** YearMonthOut */
         YearMonthOut: {
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
             /** Month */
             month: number;
-            /** Integration S */
-            integration_s: number;
             /**
              * Previous S
              * @description The same whole month of the year before.
@@ -10618,6 +10649,21 @@ export interface components {
          * @description The year so far: what the Dashboard's year section shows, already counted.
          */
         YearOut: {
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
             /** Year */
             year: number;
             /**
@@ -10632,8 +10678,6 @@ export interface components {
             until: string;
             /** Nights */
             nights: number;
-            /** Integration S */
-            integration_s: number;
             /**
              * Per Night S
              * @description `None` without nights, never 0 in its place.

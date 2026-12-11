@@ -4,9 +4,9 @@ import { useState } from "react"
 import { gesto } from "./componenti/gesto"
 import { rifiutoDetto } from "./ModuloDelGesto"
 import type { components } from "./api/schema"
+import type { GearList as Pagina } from "./api/tipi"
 import { numero, t } from "./i18n"
 
-type Pagina = components["schemas"]["GearList"]
 type Rifiuto = components["schemas"]["DeleteRefused"]
 type NelSetup = components["schemas"]["PieceInRig"]
 

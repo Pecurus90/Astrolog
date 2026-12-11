@@ -9,6 +9,7 @@ import {
   numero,
   oreEMinuti,
   t,
+  numeroDelMese,
 } from "./i18n"
 import { altezzaDelMese } from "./PlannerDati"
 
@@ -177,7 +178,7 @@ export function CartaDeiMesi({
   }[stato]
   const iniziali = mesiIniziali()
   const brevi = mesiBrevi()
-  const qui = oggetto.night ? Number(oggetto.night.slice(5, 7)) : null
+  const qui = oggetto.night ? numeroDelMese(oggetto.night) : null
   const acceso = (i: number) => stato !== "no_site" && (mesi[i]?.good ?? false)
   const aria =
     stato === "no_site"

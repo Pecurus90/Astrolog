@@ -177,6 +177,23 @@ def test_the_bar_goal_follows_the_project_goal(banco, pannelli, atteso):
     assert [b["goal_s"] for b in p["bar"]] == [atteso]
 
 
+def test_a_panel_says_its_untimed_frames_beside_its_hours():
+    """#141 senza durata: un pannello coi soli frame senza tempo non ha zero ore, ha frame che non
+    dicono quanto; li conta come le righe per filtro della barra."""
+    from astrolog.spine import project_read
+
+    righe = [
+        {"panel": 1, "filter_key": "ha", "done_s": 600.0, "frames": 3, "untimed": 1},
+        {"panel": 1, "filter_key": "oiii", "done_s": 0.0, "frames": 2, "untimed": 2},
+        {"panel": 2, "filter_key": "ha", "done_s": 0.0, "frames": 2, "untimed": 2},
+    ]
+    pannelli = project_read.panels(righe, 2)
+    assert [(p["panel"], p["done_s"], p["frames"], p["untimed"]) for p in pannelli] == [
+        (1, 600.0, 5, 3),
+        (2, 0.0, 2, 2),
+    ]
+
+
 def test_a_single_field_has_no_panels(banco):
     client, rig = banco
     p = _crea(client, rig).json()

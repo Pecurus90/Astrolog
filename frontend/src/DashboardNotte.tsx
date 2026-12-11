@@ -2,6 +2,7 @@ import { type KeyboardEvent, type MouseEvent, type TouchEvent, useState } from "
 
 import { confiniDi, FasceDelCielo, OreDeiConfini, ScalaDelCielo } from "./CieloFasce"
 import { Carta } from "./componenti/Carta"
+import { puntoDellaLinea, tratteggio } from "./componenti/disegno"
 import { TINTA } from "./componenti/esito"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Ripresa } from "./componenti/Ripresa"
@@ -9,15 +10,15 @@ import type { Formato } from "./componenti/Tema"
 import {
   type Breve,
   type NotteMeteo,
-  type Stanotte,
   nomeDellaBanda,
   orePosa,
   pillolaDellaNotte,
   ripresaDiStanotte,
   sottoDellaNotte,
 } from "./DashboardDati"
+import type { TonightOut as Stanotte } from "./api/tipi"
 import { quotaSulloZenit, ZENIT_DEG } from "./disegnoDellaLuna"
-import { giornoDelMese, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import { giornoDelMese, numero, oraDelSito, oreEMinuti, t, giornoIso } from "./i18n"
 import { buioDellaNotte, trattiDelBuio, trattiSenzaLuna } from "./Stanotte"
 
 /**
@@ -49,7 +50,7 @@ const COLORE_PIANETA = {
 // Line colour of the Moon on the tonight chart.
 const LUNA = "var(--luna-linea)"
 // Hatch of a narrowband shooting window under the tonight chart.
-const TRATTEGGIO = "repeating-linear-gradient(135deg, var(--prot-tenue) 0 3px, transparent 3px 8px)"
+const TRATTEGGIO = tratteggio("var(--prot-tenue)")
 // Pill colours of the night head when there is no verdict.
 const NEUTRA = { bg: "var(--carta-2)", fg: "var(--testo)" }
 
@@ -150,7 +151,7 @@ function notaDelBuio(s: Stanotte): string {
 
 /** "sorge 09:49" or "sorge domani 09:49": after the night's date it is tomorrow. */
 export function quandoDellEvento(s: Stanotte, k: "rise" | "set" | "at", istante: string): string {
-  const domani = s.night !== null && istante.slice(0, 10) > s.night
+  const domani = s.night !== null && giornoIso(istante) > s.night
   return t(`dashboard.moon.${k}${domani ? ".tomorrow" : ""}`, { ora: oraDelSito(istante) })
 }
 
@@ -283,7 +284,7 @@ export function DashboardNotte({
         su = false
         continue
       }
-      d += `${su ? "L" : "M"}${p.x.toFixed(1)} ${y(p.v).toFixed(1)} `
+      d += `${puntoDellaLinea(su, p.x, y(p.v))} `
       su = true
     }
     return d

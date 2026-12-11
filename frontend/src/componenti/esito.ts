@@ -1,7 +1,8 @@
+import type { components } from "../api/schema"
 import type { Chiave } from "../i18n"
 
 /** A verdict as the API writes it: good, uncertain, not suitable. */
-export type Livello = "go" | "marginal" | "nogo"
+export type Livello = components["schemas"]["Verdict"]
 
 /** A night's outcome in the calendar: 0 good, 1 uncertain, 2 not suitable, -1 no weather. */
 export type EsitoNotte = 0 | 1 | 2 | -1

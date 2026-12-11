@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 
-import { Avviso, type SegnoAvviso } from "./componenti/Avviso"
+import { Avviso, type ContenutoAvviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
@@ -23,7 +23,6 @@ import { numero, t } from "./i18n"
 import { useRadiceDati } from "./radiceDati"
 
 type Cartella = components["schemas"]["FolderOut"]
-type Esito = { segno: SegnoAvviso; titolo: string; testo?: string; azione?: string; onAzione?: () => void }
 
 /**
  * **Cartelle e scansione** (tavola Impostazioni v82, 108-129 and 307-330): the folders with Sposta
@@ -237,7 +236,7 @@ function Sposta({
 }) {
   const [v, setV] = useState("")
   const [inCorso, setInCorso] = useState(false)
-  const [esito, setEsito] = useState<Esito | null>(null)
+  const [esito, setEsito] = useState<ContenutoAvviso | null>(null)
   const usa = async (dove: string) => {
     setInCorso(true)
     const perche = await sposta(c.id, dove)
@@ -390,7 +389,7 @@ function Aggiungi({ formato, cartelle }: { formato: Formato; cartelle: Stato }) 
 function esitoDellaSonda(
   c: Stato,
   fatto: (riuscito: boolean) => void,
-): Esito | null {
+): ContenutoAvviso | null {
   const percorso = percorsoDellaSonda(c)
   if (c.rotto === "registrata") {
     return {

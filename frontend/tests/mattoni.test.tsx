@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * I mattoni condivisi -- `Avviso`, `Bottone`, `Campo`, `Vuoto` -- e cio' che il
+ * I mattoni condivisi -- `Bottone`, `Campo`, `Vuoto` -- e cio' che il
  * foglio si aspetta da loro.
  *
  * Perche' hanno un file proprio: un mattone lo usano tutte le pagine, e una sua regola rotta non
@@ -11,12 +11,11 @@
  * Qui si prova **cosa il mattone rende**, non come si vede: il colore lo misura
  * `tools/controlli_contrasto.py` sui valori veri, che in jsdom non esistono.
  */
-import { render, screen, within } from "@testing-library/react"
+import { render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { MemoryRouter } from "react-router"
 
-import { Avviso } from "../src/Avviso"
 import { Bottone } from "../src/Bottone"
 import { Campo } from "../src/Campo"
 import { Vuoto } from "../src/Vuoto"
@@ -29,114 +28,6 @@ import { pulisci } from "./banco"
 // modi di sparecchiare nello stesso banco sono due comportamenti da tenere a mente.
 afterEach(pulisci)
 
-describe("Avviso", () => {
-  it("nel segno un carattere solo per l'allarme e il buono; gli altri toni li dice la forma", () => {
-    // Design, DECISIONI 14/10: "!" e "✓"; niente "⚠" (emoji a colori su molti sistemi),
-    // "…" o "i". Attesa, neutro, ignoto e lavoro li separa il bordo che il foglio disegna.
-    const attesi = { allarme: "!", buono: "✓", attesa: "", neutro: "", ignoto: "", lavoro: "" } as const
-    for (const [esito, carattere] of Object.entries(attesi)) {
-      const { container, unmount } = render(<Avviso esito={esito as keyof typeof attesi}>ciao</Avviso>)
-      expect(container.querySelector(".as-avviso__segno")?.textContent, esito).toBe(carattere)
-      unmount()
-    }
-  })
-
-  it("ogni tono porta anche la sua forma, non il solo segno", () => {
-    // Il segno e' una meta': l'altra e' il bordo -- tratteggiato per l'attesa, pieno e colorato
-    // per gli altri -- e la porta la classe. Senza questa riga si potevano svuotare tutte e
-    // quattro, o scambiarle fra loro, con la suite verde: un avviso d'attesa identico a uno
-    // andato bene per chi guarda. E' lo stesso buco che `Campo` aveva sulle sue due classi.
-    const forme: Record<string, string> = {
-      neutro: "as-avviso",
-      attesa: "as-avviso--attesa",
-      buono: "as-avviso--buono",
-      allarme: "as-avviso--allarme",
-    }
-    for (const [esito, classe] of Object.entries(forme)) {
-      const { container, unmount } = render(
-        <Avviso esito={esito as "neutro" | "attesa" | "buono" | "allarme"}>ciao</Avviso>,
-      )
-      const avviso = container.querySelector(".as-avviso")
-      expect(avviso?.className, esito).toContain(classe)
-      // e l'involucro non si porta dietro spazi: `class="as-avviso "` e' un letterale sporco
-      expect(avviso?.className.trim(), esito).toBe(avviso?.className)
-      unmount()
-    }
-  })
-
-  it("il segno non lo sente chi ascolta: lo dice gia' il ruolo", () => {
-    const { container } = render(<Avviso esito="allarme">rotto</Avviso>)
-    expect(container.querySelector(".as-avviso__segno")?.getAttribute("aria-hidden")).toBe("true")
-    expect(screen.getByRole("alert").textContent).toBe("rotto")
-  })
-
-  it("il testo puo' portare paragrafi: un paragrafo dentro un paragrafo il browser lo spezza", () => {
-    const { container } = render(
-      <Avviso esito="attesa">
-        perche'
-        <p>un passo</p>
-      </Avviso>,
-    )
-    expect(container.querySelector("p p")).toBeNull()
-    expect(screen.getByRole("status").textContent).toBe("perche'un passo")
-  })
-
-  it("puo' avere un titolo, e senza titolo non lascia un posto vuoto", () => {
-    const { container, rerender } = render(<Avviso esito="buono">il testo</Avviso>)
-    expect(container.querySelector(".as-avviso__titolo")).toBeNull()
-    rerender(
-      <Avviso esito="buono" titolo="Dentro c'e' roba da leggere">
-        il testo
-      </Avviso>,
-    )
-    expect(container.querySelector(".as-avviso__titolo")?.textContent).toBe(
-      "Dentro c'e' roba da leggere",
-    )
-  })
-
-  it("porta dentro di se' cio' che si puo' fare", () => {
-    // I bottoni stanno **dentro** l'avviso che li motiva: staccati, chi legge "la ricerca non ha
-    // risposto" deve cercare altrove cosa farci, e il legame fra il guasto e il rimedio si perde.
-    const { container } = render(
-      <Avviso
-        esito="allarme"
-        azioni={
-          <Bottone piccolo onClick={() => {}}>
-            Riprova
-          </Bottone>
-        }
-      >
-        la ricerca non ha risposto
-      </Avviso>,
-    )
-    const azioni = container.querySelector(".as-avviso__azioni")
-    expect(azioni).not.toBeNull()
-    expect(within(azioni as HTMLElement).getByRole("button", { name: "Riprova" })).toBeDefined()
-  })
-
-  it("chi chiama puo' decidere di non interrompere, anche su un allarme", () => {
-    // Serve davvero: la cartella che non si raggiunge e' un allarme, ma compare **dopo un gesto**
-    // di chi sta guardando quel punto -- interromperlo per dirgli cio' che sta gia' leggendo e'
-    // rumore. Senza questa riga, togliere lo scavalco non farebbe cadere niente e due schermate
-    // comincerebbero a tagliare la parola a chi legge.
-    const { container } = render(
-      <Avviso esito="allarme" ruolo="status">
-        questa cartella non si raggiunge
-      </Avviso>,
-    )
-    expect(container.querySelector('[role="status"]')).not.toBeNull()
-    expect(container.querySelector('[role="alert"]')).toBeNull()
-  })
-
-  it("un avviso che aspetta non interrompe, uno che allarma si'", () => {
-    // `alert` taglia la parola a chi sta leggendo, `status` aspetta una pausa. Un esito che non e'
-    // un guasto non ha diritto di interrompere.
-    const { container, rerender } = render(<Avviso esito="neutro">cosa cambia senza</Avviso>)
-    expect(container.querySelector('[role="status"]')).not.toBeNull()
-    rerender(<Avviso esito="allarme">non ho potuto salvare</Avviso>)
-    expect(container.querySelector('[role="alert"]')).not.toBeNull()
-  })
-})
 
 describe("Bottone", () => {
   it("il verso errore porta la parola, non il solo bordo rosso", () => {

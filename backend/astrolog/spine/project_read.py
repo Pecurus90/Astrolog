@@ -186,6 +186,7 @@ def panels(slots: list[dict], count: int) -> list[dict]:
         done = sum(s["done_s"] for s in mine)
         out.append({
             "panel": p, "done_s": done, "frames": sum(s["frames"] for s in mine),
+            "untimed": sum(s["untimed"] for s in mine),
             "goal_s": goal, "done_pct": done_pct(done, goal),
         })  # fmt: skip
     return out

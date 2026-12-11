@@ -6,13 +6,12 @@ import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
-import type { components } from "./api/schema"
+import type { PlaceOut as Posto } from "./api/tipi"
 import { useScriviSito, useSitoScelto } from "./ImpostazioniSiti"
 import { fuso, Riga } from "./ImpostazioniSitiSito"
 import { coordinataDa, coordinate, numero, t } from "./i18n"
 import { TETTO, useCercaPosto } from "./sito"
 
-type Posto = components["schemas"]["PlaceOut"]
 type Per = "nome" | "coord"
 
 /** A point written by hand, read back: `NaN` when it is not a point on the Earth. */

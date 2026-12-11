@@ -3,3 +3,5 @@
 export const MENTRE_LEGGE_MS = 15000
 // ms between scan status reads while the pipeline runs: the spine and the scans list
 export const MENTRE_GIRA_MS = 1500
+// ms after the last key before a search asks: one request per word, not per key
+export const ATTESA_DELLA_PAROLA_MS = 250

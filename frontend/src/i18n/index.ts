@@ -102,27 +102,28 @@ export function cielo(ra: number, dec: number): string {
   return t("sky.point", { ra: numero(decimo(ra) % 360), dec: numero(decimo(dec)) })
 }
 
+/** A whole number with two digits, as minutes, months and days are written: `05`. */
+export const dueCifre = (n: number): string => String(n).padStart(2, "0")
+
 /** Un punto del cielo come lo scrive la tavola del Planner (`sky.pointHm`): ore e minuti, gradi e
  *  primi, al minuto arrotondato (21h 11,8m e' 21h 12m). Il segno della declinazione c'e' sempre. */
 export function cieloOre(ra: number, dec: number): string {
   const minuti = Math.round((((ra % 360) + 360) % 360) * 4) % (24 * 60) // un grado, 4 minuti di tempo
   const primi = Math.round(Math.abs(dec) * 60)
-  const due = (n: number) => String(n).padStart(2, "0")
-  const ascensione = `${Math.floor(minuti / 60)}h ${due(minuti % 60)}m`
+  const ascensione = `${Math.floor(minuti / 60)}h ${dueCifre(minuti % 60)}m`
   const segno = dec < 0 && primi > 0 ? MENO : "+"
-  const declinazione = `${segno}${Math.floor(primi / 60)}\u00b0 ${due(primi % 60)}\u2032`
+  const declinazione = `${segno}${Math.floor(primi / 60)}\u00b0 ${dueCifre(primi % 60)}\u2032`
   return t("sky.pointHm", { ra: ascensione, dec: declinazione })
 }
 
 /** Il centro di un'inquadratura come lo prendono N.I.N.A. e ASIAIR (tavola Planner v84 `hms`,
  *  `dms`): ore, minuti e secondi; gradi, primi e secondi, il segno sempre. */
 export function cieloSecondi(ra: number, dec: number): { ra: string; dec: string } {
-  const due = (n: number) => String(n).padStart(2, "0")
   const ts = Math.round((((ra / 15) % 24) + 24) % 24 * 3600) % 86400
-  const ascensione = `${due(Math.floor(ts / 3600))}h ${due(Math.floor((ts % 3600) / 60))}m ${due(ts % 60)}s`
+  const ascensione = `${dueCifre(Math.floor(ts / 3600))}h ${dueCifre(Math.floor((ts % 3600) / 60))}m ${dueCifre(ts % 60)}s`
   const ta = Math.round(Math.abs(dec) * 3600)
   const segno = dec < 0 && ta > 0 ? MENO : "+"
-  const declinazione = `${segno}${Math.floor(ta / 3600)}\u00b0 ${due(Math.floor((ta % 3600) / 60))}\u2032 ${due(ta % 60)}\u2033`
+  const declinazione = `${segno}${Math.floor(ta / 3600)}\u00b0 ${dueCifre(Math.floor((ta % 3600) / 60))}\u2032 ${dueCifre(ta % 60)}\u2033`
   return { ra: ascensione, dec: declinazione }
 }
 
@@ -243,7 +244,7 @@ export function oreEMinuti(secondi: number): string {
   const intere = Math.floor(h + 1e-9)
   const minuti = Math.round((h - intere) * 60)
   if (minuti === 60) return `${numero(intere + 1)} h`
-  return minuti ? `${numero(intere)} h ${String(minuti).padStart(2, "0")}` : `${numero(intere)} h`
+  return minuti ? `${numero(intere)} h ${dueCifre(minuti)}` : `${numero(intere)} h`
 }
 
 /** Under a twentieth of an hour the Ore di posa are not written (board `posaOre`, 0,05 h). */
@@ -304,6 +305,18 @@ export function durata(secondi: number | null): string | undefined {
     ? `${numero(Math.floor(min / 60))} h`
     : `${numero(Math.floor(min / 60))} h ${numero(restoMin)} min`
 }
+
+// The parts of an ISO date or instant, read from the string as `oraDelSito()` does.
+/** `2026-09-16...` -> `2026`. */
+export const annoIso = (iso: string): string => iso.slice(0, 4)
+/** `2026-09-16...` -> `2026-09`. */
+export const meseIso = (iso: string): string => iso.slice(0, 7)
+/** `2026-09-16T...` -> `2026-09-16`. */
+export const giornoIso = (iso: string): string => iso.slice(0, 10)
+/** `2026-09-16` -> 9, the month 1-12. */
+export const numeroDelMese = (iso: string): number => Number(iso.slice(5, 7))
+/** `2026-09-16` -> 16, the day of the month. */
+export const numeroDelGiorno = (iso: string): number => Number(iso.slice(8, 10))
 
 /** L'ora di un istante **nel fuso del sito**, come `15:49`.
  *
@@ -443,11 +456,11 @@ export function giornoMeseAnno(data: string, breve = false): string {
 /** Due notti diverse come estremi, il comune detto una volta: *16* e *27 settembre 2026*,
  *  *30 aprile* e *2 maggio 2024*. Le parti a mano: l'ICU scrive *02 maggio* in un intervallo. */
 export function estremi(da: string, a: string): { da: string; a: string } {
-  const stessoAnno = da.slice(0, 4) === a.slice(0, 4)
+  const stessoAnno = annoIso(da) === annoIso(a)
   const inizio = !stessoAnno
     ? giornoMeseAnno(da)
-    : da.slice(0, 7) === a.slice(0, 7)
-      ? String(Number(da.slice(8, 10)))
+    : meseIso(da) === meseIso(a)
+      ? String(numeroDelGiorno(da))
       : giornoDelMese(da)
   return { da: inizio, a: giornoMeseAnno(a) }
 }

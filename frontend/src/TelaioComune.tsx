@@ -1,5 +1,6 @@
 import type { CSSProperties, MouseEvent } from "react"
 
+import { IconaATratto } from "./componenti/IconaATratto"
 import { numero, t } from "./i18n"
 import { paginaDi } from "./pagine"
 
@@ -30,22 +31,8 @@ export function Tratto({
   spessore?: number
   menu?: boolean
 }) {
-  return (
-    <svg
-      className={menu ? "al-c-menu__grafico-1" : "al-c-telaio__grafico-1"}
-      width={lato}
-      height={lato}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={spessore}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={d} />
-    </svg>
-  )
+  const classe = menu ? "al-c-menu__grafico-1" : "al-c-telaio__grafico-1"
+  return <IconaATratto className={classe} d={d} lato={lato} spessore={spessore} />
 }
 
 /** Il conto di Da confermare, col battito e l'alone della tavola (`alPulse`, `alHalo`). */

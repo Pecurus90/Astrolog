@@ -8,7 +8,7 @@ import { fireEvent, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import { quandoDellaLuna, quandoDellEvento } from "../src/DashboardNotte"
-import type { Stanotte } from "../src/DashboardDati"
+import type { TonightOut as Stanotte } from "../src/api/tipi"
 import { pulisci } from "./banco"
 import { NOTTE, STANOTTE_PIENA, montaDashboard } from "./dashboard-banco"
 import { ora } from "./meteo-banco"

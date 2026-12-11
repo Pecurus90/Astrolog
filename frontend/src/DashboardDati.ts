@@ -1,4 +1,5 @@
 import type { components } from "./api/schema"
+import type { TonightOut as Stanotte, WeatherOut as Meteo } from "./api/tipi"
 import { TIPO_RIPRESA, type TipoRipresa } from "./componenti/Ripresa"
 import { ESITO, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import type { Esito } from "./componenti/Pillola"
@@ -10,8 +11,6 @@ import { buioDellaNotte, fraseDellaLuna } from "./Stanotte"
  * is chosen, never a number made. Each empty is a sentence, never a dash.
  */
 
-export type Stanotte = components["schemas"]["TonightOut"]
-export type Meteo = components["schemas"]["WeatherOut"]
 export type NotteMeteo = Meteo["nights"][number]
 export type Breve = components["schemas"]["WeatherBriefOut"]
 

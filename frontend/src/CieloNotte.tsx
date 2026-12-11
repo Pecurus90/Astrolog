@@ -2,10 +2,19 @@ import type { CSSProperties } from "react"
 import { Link } from "react-router"
 
 import type { PlannerObject } from "./api/planner"
-import type { components } from "./api/schema"
+import type { TonightOut as Notte } from "./api/tipi"
 import { Carta } from "./componenti/Carta"
 import type { Formato } from "./componenti/Tema"
-import { gradi, mesiBrevi, nomeDelMese, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import {
+  gradi,
+  mesiBrevi,
+  nomeDelMese,
+  numero,
+  oraDelSito,
+  oreEMinuti,
+  t,
+  numeroDelMese,
+} from "./i18n"
 import {
   altezzaDelMese,
   asseDellaNotte,
@@ -15,18 +24,27 @@ import {
   verso,
 } from "./PlannerDati"
 
-type Notte = components["schemas"]["TonightOut"]
-
-// [T] CieloNotte v84 1016: 600 x 200, from -5 to 90 degrees
-const W = 600
+// [T] CieloNotte v84 1016 and Planner v84 1038: the night curve's box, 600 x 200
+export const W = 600
 // Height of the night altitude chart, in its own units.
-const H = 200
+export const H = 200
 // Vertical position on the night chart of an altitude in degrees, clamped to -5..90.
 const Y = (a: number) => ((90 - Math.max(-5, Math.min(90, a))) / 95) * H
 // [T] CieloNotte v84 1025: the altitude scale's marks
 const TACCHE = [90, 60, 30, 0]
 // Filter bands judged against the Moon: broadband, OIII, narrowband.
 const BANDE = ["broad", "oiii", "narrow"] as const
+
+/** The dark band on the night curve's box: where it starts and how wide, 0 without a dark. */
+export function buioSulGrafico(
+  notte: Notte | undefined,
+  x: (iso: string) => number,
+): { bx: number; bw: number } {
+  const buio = notte?.chart
+  const bx = buio?.dark_from ? x(buio.dark_from) : 0
+  const bw = buio?.dark_from && buio.dark_until ? x(buio.dark_until) - bx : 0
+  return { bx, bw }
+}
 
 /** A month's label in two lines, its last word below: "2 h" over "45", "19" over "min". */
 function dueRighe(testo: string): string[] {
@@ -109,8 +127,7 @@ export function CieloNotte({
   const traccia = oggetto.track
   const { x } = asseDellaNotte(traccia, W)
   const buio = notte?.chart
-  const bx = buio?.dark_from ? x(buio.dark_from) : 0
-  const bw = buio?.dark_from && buio.dark_until ? x(buio.dark_until) - bx : 0
+  const { bx, bw } = buioSulGrafico(notte, x)
   const alto = oggetto.highest
   const transito = oggetto.transit
   const finestra = oggetto.window
@@ -155,7 +172,7 @@ export function CieloNotte({
   ]
   const mesi = oggetto.months
   const brevi = mesiBrevi()
-  const meseDiStanotte = oggetto.night ? Number(oggetto.night.slice(5, 7)) : null
+  const meseDiStanotte = oggetto.night ? numeroDelMese(oggetto.night) : null
   const pad = tel ? "18px 18px" : "24px 28px"
 
   return (

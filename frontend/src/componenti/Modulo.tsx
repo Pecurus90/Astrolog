@@ -1,39 +1,21 @@
 import { type CSSProperties, type ReactNode, useId } from "react"
 
 import { gesto } from "./gesto"
+import { IconaATratto } from "./IconaATratto"
 import { type Formato, useTema } from "./Tema"
 import { t } from "../i18n"
 
-/** A warning line under the blocks (`m.righe`): the frames that go back, a merge for good. */
+/** A warning line under the blocks (`m.righe`), also the line atop the search results. */
 export interface RigaDelModulo {
   segno: string
   testo: string
-  avviso: boolean
+  avviso?: boolean
 }
 
 /** A kind of a new form: its word and its icon's path (`m.tipi`, `m.tipo`). */
 export interface TipoDelModulo {
   l: string
   icona: string
-}
-
-/** The board's kind icon, stroke 1.5. */
-function Segno({ d, lato }: { d: string; lato: number }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width={lato}
-      height={lato}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  )
 }
 
 /**
@@ -146,7 +128,7 @@ export function Modulo({
                   onClick={gesto(x.on)}
                   style={{ background: sotto }}
                 >
-                  <Segno d={x.icona} lato={24} />
+                  <IconaATratto d={x.icona} lato={24} spessore={1.5} />
                   <span className="al-c-modulo__testo-2">{x.l}</span>
                 </a>
               ))}
@@ -155,7 +137,7 @@ export function Modulo({
         )}
         {tipo && (
           <div className="al-c-modulo__riga-2" style={{ background: sotto }}>
-            <Segno d={tipo.icona} lato={20} />
+            <IconaATratto d={tipo.icona} lato={20} spessore={1.5} />
             <span className="al-c-modulo__blocco-3">
               {t("ui.form.kind")}: <b className="al-c-modulo__testo-3">{tipo.l}</b>
             </span>

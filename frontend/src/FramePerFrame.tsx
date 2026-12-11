@@ -20,11 +20,11 @@ import {
   frameMostrato,
   geometria,
   haZenit,
-  pc,
   scala,
   striscia,
   sullAsse,
 } from "./FramePerFrameDati"
+import { pc } from "./componenti/disegno"
 import {
   type FrameMisurato,
   type Misure,

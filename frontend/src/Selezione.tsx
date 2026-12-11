@@ -9,6 +9,7 @@ import { type ReactNode, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 
 import { api } from "./api/client"
+import type { components } from "./api/schema"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Pagina } from "./componenti/Pagina"
@@ -54,7 +55,7 @@ import { type Giudizio, Grafico, type Usa } from "./SelezioneGrafico"
 import { IlFrame, SoglieApplicate } from "./SelezioneRiquadro"
 import { LaScelta, type Mese, meseDi } from "./SelezioneScelta"
 
-type Scelta = "keep" | "discard" | null
+type Scelta = components["schemas"]["ChoiceIn"]["choice"]
 type Passo = { id: number; prima: Scelta }[]
 
 // how many manual keep/discard steps Undo remembers

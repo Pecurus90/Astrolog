@@ -15,11 +15,9 @@ import { GruppoDellAttrezzatura } from "./GruppoDellAttrezzatura"
 import { Rielaborati } from "./ModuloDelGesto"
 import { statoDi, useStato } from "./Scansiona"
 import { api } from "./api/client"
-import type { components } from "./api/schema"
+import type { GearList as Pagina, InstrumentKind as Genere } from "./api/tipi"
 import { numero, t } from "./i18n"
 
-type Pagina = components["schemas"]["GearList"]
-type Genere = components["schemas"]["InstrumentOnPage"]["kind"]
 /** "Seleziona montatura": the rig to open, and the mount its part starts on. */
 type Proposta = { setup: number; pezzo: number }
 

@@ -7,7 +7,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import type { components } from "../src/api/schema"
+import type { SiteOut as Sito } from "../src/api/tipi"
 import {
   SALUTE,
   SITO_DI_CASA,
@@ -25,7 +25,6 @@ import { impronta } from "./impronta"
 
 afterEach(pulisci)
 
-type Sito = components["schemas"]["SiteOut"]
 type Misurato = Sito["measured"]
 
 const CASA: Sito = { ...SITO_DI_CASA, name: "Cima Ekar" }

@@ -1,11 +1,8 @@
 import { useState } from "react"
 
 import { api } from "./api/client"
-import type { components } from "./api/schema"
+import type { PlaceOut as Posto, SiteOut as Sito } from "./api/tipi"
 import { type Asse, coordinataDa, numero, numeroNelCampo, t } from "./i18n"
-
-type Posto = components["schemas"]["PlaceOut"]
-type Sito = components["schemas"]["SiteOut"]
 
 /** The nine Bortle classes, in reading order: the scale, not a computed range. */
 export const CLASSI = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const

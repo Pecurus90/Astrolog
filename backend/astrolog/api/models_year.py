@@ -1,11 +1,11 @@
 from pydantic import BaseModel, Field
 
 from ..spine.year import RowKind
+from .models_counts import Counted
 
 
-class YearMonthOut(BaseModel):
+class YearMonthOut(Counted):
     month: int = Field(ge=1, le=12)  # [T] calendar months
-    integration_s: int
     previous_s: int = Field(description="The same whole month of the year before.")
     bar: float = Field(
         ge=0, le=1, description="The bar's height: 1 is the fullest month of both years."
@@ -15,10 +15,9 @@ class YearMonthOut(BaseModel):
     future: bool = Field(description="After the current month: nothing to count yet.")
 
 
-class YearFilterOut(BaseModel):
+class YearFilterOut(Counted):
     name: str = Field(description="The name you gave it, or the one the files carried.")
     passband: str = Field(description="The canonical passband: it is what gives the colour.")
-    integration_s: int
     share_pct: int = Field(description="Of the year's `integration_s`, whole: they add up to 100.")
     ring_from: float = Field(
         ge=0,
@@ -44,14 +43,13 @@ class YearFilterRowOut(BaseModel):
     count: int = Field(ge=1, description="Filters in the row: N of 'altri N filtri'.")
 
 
-class YearOut(BaseModel):
+class YearOut(Counted):
     """The year so far: what the Dashboard's year section shows, already counted."""
 
     year: int
     previous_year: int = Field(description="The year the dashed bars and the comparison name.")
     until: str = Field(description="Today's night date, the last day counted.")
     nights: int
-    integration_s: int
     per_night_s: int | None = Field(description="`None` without nights, never 0 in its place.")
     per_month: float = Field(description="Nights per elapsed month, to one decimal.")
     months: list[YearMonthOut] = Field(description="January to December.")

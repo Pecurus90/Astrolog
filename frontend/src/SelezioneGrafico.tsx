@@ -5,6 +5,7 @@
  */
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useRef, useState } from "react"
 
+import { pc, puntoDellaLinea } from "./componenti/disegno"
 import { Pillola } from "./componenti/Pillola"
 import { type Chiave, giornoDelMese, oraDelSito, t } from "./i18n"
 import { type FrameG, type Stato, daScartare, nomeMisura, statoDi, valore } from "./SelezioneDati"
@@ -55,8 +56,6 @@ const IN_USO: CSSProperties = {
 // SVG path of a circle centred on x, y
 const circ = (x: number, y: number, r: number) =>
   `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`
-// v as a CSS percentage of d
-const pc = (v: number, d: number) => `${((v / d) * 100).toFixed(2)}%`
 
 // the small mark under a chart frame: dot if kept by hand, cross to discard, dash if set aside
 function segnetto(k: Stato, x: number, bot: number): { d: string; cls: string } | null {
@@ -251,7 +250,7 @@ export function Grafico({
         id: f.id,
       })
     } else {
-      dA += `${dA && !nuova ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`
+      dA += puntoDellaLinea(dA !== "" && !nuova, x, y)
       punti.push({
         d: circ(x, y, acceso ? 5 : sel.has(f.id) ? 4 : 2.6),
         cls: classePunto(k, acceso || sel.has(f.id)),
@@ -265,7 +264,7 @@ export function Grafico({
         tratti.push(
           `M${(x - bw / 2 - 1.5).toFixed(1)} ${yb.toFixed(1)}H${(x + bw / 2 + 1.5).toFixed(1)}`,
         )
-      else dB += `${dB && !nuova ? "L" : "M"}${x.toFixed(1)} ${yb.toFixed(1)}`
+      else dB += puntoDellaLinea(dB !== "" && !nuova, x, yb)
     }
   })
 

@@ -5,11 +5,9 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import { api } from "./api/client"
-import type { components } from "./api/schema"
+import type { InstrumentOnPage as Pezzo } from "./api/tipi"
 import { t } from "./i18n"
 import { misuraConVirgola } from "./scritto"
-
-type Pezzo = components["schemas"]["InstrumentOnPage"]
 
 /**
  * Un **setup** scritto a mano (tavola v82 `modulo`, tipo Setup): ottica e camera fra i tuoi strumenti,

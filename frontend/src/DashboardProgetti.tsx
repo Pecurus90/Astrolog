@@ -1,7 +1,8 @@
-import { type CSSProperties, useState } from "react"
+import { useState } from "react"
 import { Link } from "react-router"
 
 import { Carta } from "./componenti/Carta"
+import { VIA } from "./componenti/disegno"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
 import { gradi, nomeDelMese, numero, oraDelSito, oreEMinuti, oreOSenzaDurata, t } from "./i18n"
@@ -15,9 +16,6 @@ import {
   riempimento,
   sottoDi,
 } from "./ProgettiDati"
-
-// the ring fills once the card is on screen, as the year's ring (Anno.tsx)
-const VIA: CSSProperties = { animationPlayState: "running" }
 
 /** "banda stretta, 14 h 20 di 20 h, finestra fino a marzo": the pieces it knows. */
 function sottoTitolo(p: Riga): string {
@@ -95,7 +93,10 @@ function Barra({ p, telefono }: { p: Riga; telefono: boolean }) {
 function RigaDesktop({ p }: { p: Riga }) {
   const s = stanotteDi(p)
   const pannelli = p.panels.map((x) =>
-    t("dashboard.projects.panel", { n: numero(x.panel), ore: oreEMinuti(x.done_s) }),
+    t("dashboard.projects.panel", {
+      n: numero(x.panel),
+      ore: oreOSenzaDurata(x.done_s, x.untimed),
+    }),
   )
   return (
     <Link className="al-dash__griglia-7" to={`/progetti?p=${p.id}`}>

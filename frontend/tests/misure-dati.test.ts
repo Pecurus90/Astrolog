@@ -15,11 +15,11 @@ import {
   frameMostrato,
   geometria,
   haZenit,
-  pc,
   scala,
   striscia,
   sullAsse,
 } from "../src/FramePerFrameDati"
+import { pc } from "../src/componenti/disegno"
 import { t } from "../src/i18n"
 import {
   type FrameMisurato,

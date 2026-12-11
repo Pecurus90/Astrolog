@@ -4,6 +4,7 @@
  * (`GET /api/v1/nights/{id}/measures`, `GET /api/v1/objects/{key}/measures`); qui si scrivono e basta.
  */
 import type { components } from "./api/schema"
+import { puntoDellaLinea } from "./componenti/disegno"
 import type { Esito } from "./componenti/Pillola"
 import { varianteDi } from "./FiltriUsati"
 import { type Chiave, decimali, giornoEMese, gradi, maiuscola, numero, t } from "./i18n"
@@ -262,10 +263,7 @@ export function linea(trend: number[] | null | undefined): string {
   const r = alto - basso || 1
   const passo = 100 / (trend.length - 1)
   return trend
-    .map(
-      (b, i) =>
-        `${i ? "L" : "M"}${(i * passo).toFixed(1)} ${(27 - ((b - basso) / r) * 24).toFixed(1)}`,
-    )
+    .map((b, i) => puntoDellaLinea(i > 0, i * passo, 27 - ((b - basso) / r) * 24))
     .join("")
 }
 

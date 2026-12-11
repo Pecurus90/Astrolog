@@ -12,9 +12,8 @@ import {
 import type { Formato } from "./componenti/Tema"
 import { EliminaDelModulo } from "./EliminaDelModulo"
 import type { components } from "./api/schema"
+import type { GearList as Pagina } from "./api/tipi"
 import { numero, t } from "./i18n"
-
-type Pagina = components["schemas"]["GearList"]
 
 /** The "altra" value of the Marca drop-down: a maker not written yet. */
 export const ALTRA = "__altra__"

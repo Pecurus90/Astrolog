@@ -1,14 +1,13 @@
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
 
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, type ContenutoAvviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { CampoAvvio, Comando, segno } from "./PrimoAvvioCornice"
 import { api } from "./api/client"
-import type { components } from "./api/schema"
+import type { ProbeOut as Probe } from "./api/tipi"
 import {
-  type EsitoSonda as Esito,
   esitoDellaSovrapposizione,
   esitoDelloSpostamento,
   percorsoDellaSonda,
@@ -18,7 +17,6 @@ import { numero, t } from "./i18n"
 import { usePienoDelPasso } from "./pienoDelPasso"
 import { useRadiceDati } from "./radiceDati"
 
-type Probe = components["schemas"]["ProbeOut"]
 type Cartelle = ReturnType<typeof useCartelle>
 
 /** How many FITS the probe saw, or its floor when the count stopped at its time limit. */
@@ -36,7 +34,7 @@ function esitoDellaSonda(
   c: Cartelle,
   onAggiunta: (v: Probe) => void,
   onSpostata: () => void,
-): Esito | null {
+): ContenutoAvviso | null {
   if (c.rotto === "registrata")
     return {
       segno: "!",

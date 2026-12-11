@@ -9,12 +9,12 @@ import { pallinoDi } from "./MisureDati"
 import { ModuloDelFiltro } from "./ModuloDelFiltro"
 import { ModuloDelPezzo } from "./ModuloDelPezzo"
 import { type Voce, vociDellaScheda } from "./vociDellaScheda"
-import type { components } from "./api/schema"
+import type {
+  FilterOnPage as Filtro,
+  GearList as Pagina,
+  InstrumentOnPage as Pezzo,
+} from "./api/tipi"
 import { type Chiave, alPiu, numero, oreEMinuti, t } from "./i18n"
-
-type Pagina = components["schemas"]["GearList"]
-type Pezzo = components["schemas"]["InstrumentOnPage"]
-type Filtro = components["schemas"]["FilterOnPage"]
 
 /** "Nessun setup lo porta", per genere: l'aggettivo segue lo strumento. */
 const SENZA_SETUP: Partial<Record<Pezzo["kind"], Chiave>> = {

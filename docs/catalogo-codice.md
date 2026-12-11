@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
+Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
 
 ## backend/astrolog/__main__.py
 
@@ -4314,10 +4314,10 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `_NAMED_ROWS` costante: At most six rows: past five named, the first four and "altri N" (Dashboard stati H2).
 - `_PER_DATE` costante: Same frames as the Nights page: inside a night, copies left out. Two sites on one date make one night, so the year counts dates, not night rows.
 - `_PER_FILTER` costante: The year's time per filter, the frames naming none in their own row (`filter_id` NULL).
-- `_by_month` funzione: Seconds per night date summed into twelve months, January first, rounded.
+- `_by_month` funzione: One column per night date summed into twelve months, January first, rounded.
 - `_filters` funzione: Each filter's time and share, the most shot first, no filter last (as the night's measures). On exact seconds: rounded one by one, two of 300.6 s make 602 of 601.
 - `_months` funzione: The bars on the fullest month of both years: the comparison reads at a glance.
-- `_per_date` funzione: Integration seconds per night date between two dates, both included.
+- `_per_date` funzione: Frames, integration seconds and untimed frames per night date, both dates included.
 - `_row` funzione: One filter's share as a row of the list beside the ring.
 - `_rows` funzione: The list beside the ring: past five named filters the rest in one row, its hours and share summed; the frames naming none stay last.
 - `_same_day_before` funzione: The same day a year before; February 29 falls on the 28th.
@@ -4735,9 +4735,7 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `FILO` costante: Dashboard `filterRing`: the paper thread between two slices, in percent
 - `Mesi` componente: Bars of integration month by month, with last year's bar behind when it is known.
 - `Statistiche` componente: Round arrow link from the year card to the Statistics page.
-- `TRATTEGGIO` costante: board `hatch(t.sparkOff)`: the months still to come
 - `Telefono` componente: Year card on phone: total integration, nights and averages, month bars, filter shares.
-- `VIA` costante: the paused grow-in of the sheet starts with the card
 - `VUOTO_TELEFONO` costante: board inline style of the phone's "Nessuna posa"
 - `altezza` funzione: L'altezza di una barra fra il 14 e l'86% della colonna; un mese senza ore non ha barra (tavola v80, stato J "zeri").
 - `barra` funzione: Una barra del mese (tavola `months`): altezza dall'API.
@@ -4753,7 +4751,6 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 
 ## frontend/src/Archivio.tsx
 
-- `ATTESA_MS` costante: La ricerca parte quando chi scrive si ferma: una parola e' una domanda, non una per lettera.
 - `Archivio` componente: L'**Archivio** (tavola v78, `docs/domini/archivio.md`): cosa hai ripreso, a carte o in elenco, con la testa di tutto l'archivio, la ricerca e i nove criteri. Qui non si calcola: righe, conte di ogni voce, ordine, totali e frame senza oggetto arrivano dal backend. Cio' che stai guardando sta nell'indirizzo: un archivio ristretto si manda a qualcuno, e il tasto indietro torna alla scelta di prima.
 - `CHIAVE` costante: Le forme che la rotta accetta; un valore storto nell'indirizzo non stringe.
 - `ICONA` costante: Le icone delle due viste (tavola, `visT`).
@@ -4831,13 +4828,6 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `gruppiDi` funzione: The groups that have something, in board order; an empty group is not drawn.
 - `primaScelta` funzione: The first thing the detail shows: the most used rig, else the first group (board `preset`).
 
-## frontend/src/Avviso.tsx
-
-- `Avanza` componente: La pista di un lavoro che avanza, sotto la frase di un avviso: la larghezza e' un dato, l'unico `style` che il foglio ammette. Col nome e' una barra di avanzamento per chi ascolta.
-- `Avviso` componente: Notice box: outcome sign, title, text with role by tone, optional progress and actions inside.
-- `SEGNI` costante: Un avviso: com'e' andata, e cosa puoi farci. - **Il segno viene prima della parola, e non e' un colore.** WCAG 2.2, 1.4.1: chi non distingue verde e rosso deve capire lo stesso. Lo separa la forma del tondo che il foglio disegna per tono, e la parola del titolo; un carattere solo per l'allarme e il buono (Design, 14/10). Il segno e' `aria-hidden`: chi ascolta sente gia' l'urgenza dal ruolo. - **Il ruolo dice l'urgenza, e di solito lo decide il tono**: solo l'allarme interrompe chi sta leggendo (`alert`), gli altri aspettano una pausa (`status`). Un esito che non e' un guasto non ha diritto di tagliare la parola a nessuno. Chi chiama puo' **scavalcarlo**, e serve: la cartella che non si raggiunge e' un allarme, ma compare dopo un gesto di chi sta guardando quel punto -- interromperlo per dirgli cio' che sta gia' leggendo e' rumore. - **Cio' che si puo' fare sta DENTRO l'avviso che lo motiva.** Un *Riprova* staccato costringe chi legge "la ricerca non ha risposto" a cercare altrove il rimedio, e il legame fra il guasto e cosa farci si perde per strada. - **Il titolo e le azioni sono facoltativi, e senza non lasciano un posto vuoto**: un avviso di una riga resta di una riga. - I segni sono scritti col loro codice e non incollati: il repo e' ASCII, e un glifo incollato in un file sorgente si rompe in silenzio su un terminale che non lo conosce. Come le tavole (DECISIONI di Design, 14/10): "!" e non il segnale di pericolo, che molti sistemi rendono come emoji a colori fuori dal tondo. Gli altri toni hanno solo la forma del tondo. "ora" e "dopo" sono i passi in fila (primo avvio della Dashboard): il segno e' il loro numero.
-- `TONI` costante: Solo il **modificatore**: il blocco si scrive dove la classe si monta, o la guardia del cancello non saprebbe leggere cio' che esce da qui e lo direbbe -- giustamente, perche' una classe che nessuno sa leggere e' una classe che nessuno controlla.
-
 ## frontend/src/Backup.tsx
 
 - `ImpostazioniBackup` componente: La sezione **Backup** (tavola Impostazioni v82, `SezioneServizi`): il file delle risposte, quando e' stato scritto, e i due gesti per un altro computer. L'Esporta non porta le chiavi dei servizi (ADR 0017); il file accanto al database si' (Marco 16/11).
@@ -4910,8 +4900,9 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `H` costante: Height of the night altitude chart, in its own units.
 - `OreSottoLaCurva` componente: The hours under a night curve; the sky's glass passes its smaller type and colour.
 - `TACCHE` costante: CieloNotte v84 1025: the altitude scale's marks
-- `W` costante: CieloNotte v84 1016: 600 x 200, from -5 to 90 degrees
+- `W` costante: CieloNotte v84 1016 and Planner v84 1038: the night curve's box, 600 x 200
 - `Y` funzione: Vertical position on the night chart of an altitude in degrees, clamped to -5..90.
+- `buioSulGrafico` funzione: The dark band on the night curve's box: where it starts and how wide, 0 without a dark.
 - `dueRighe` funzione: A month's label in two lines, its last word below: "2 h" over "45", "19" over "min".
 - `lunaPerFiltro` funzione: "Luna, per il filtro": lit part and distance, then each band with or without the Moon.
 - `meridianoDi` funzione: "Passa al meridiano": hour, altitude and direction, or not tonight.
@@ -5022,7 +5013,6 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `DashboardProgetti` componente: **Progetti in corso** (Dashboard.dc.html:85-98, phone :218-226): each running project with its ring, its filters, and tonight's exposure, transit and Moon distance as the backend wrote them. Without a forecast only "Per ore" is offered; the rows open the project in Progetti.
 - `RigaDesktop` componente: Desktop row of a running project: ring, name, filter bar and hours, tonight's exposure, transit and Moon distance; opens the project in Projects.
 - `RigaTelefono` componente: Phone row of a running project: ring, name, tonight's exposure, bar, one line of the rest.
-- `VIA` costante: the ring fills once the card is on screen, as the year's ring (Anno.tsx)
 - `sottoTitolo` funzione: "banda stretta, 14 h 20 di 20 h, finestra fino a marzo": the pieces it knows.
 - `stanotteDi` funzione: Tonight's three cells as words ("4 h 06", "22:10", "74 deg"), or what is missing.
 
@@ -5104,7 +5094,6 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `geometria` funzione: Le misure del disegno, desktop e telefono (tavola 267, 272).
 - `haZenit` funzione: La misura ha il suo valore allo zenit in questo insieme.
 - `n1` funzione: A number as SVG text with one decimal.
-- `pc` funzione: Dove sta x sul disegno, in % della larghezza.
 - `rettangolo` funzione: A chart bar centred on x, from y down to the axis, rounded ends; never shorter than its width.
 - `scala` funzione: La scala di una misura sui filtri dei grafici: gli estremi dell'API, col 15% d'aria.
 - `segno` funzione: Il segno sotto l'asse di un frame senza misure: x poche stelle, cerchietto in corso.
@@ -5493,11 +5482,10 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `SI_NO` costante: the bands and the filter sizes are the app's one lists (`bande.ts`) yes and no pills of the filter form's boolean fields
 - `VUOTO` costante: A filter not written yet: one band to choose.
 - `bande` funzione: The bands written, a band without its name left out (board `bandeV`).
-- `codiceDi` funzione: the error code in an API refusal's detail, undefined when there is none
 - `daSiNo` funzione: a yes/no pill's value back to a boolean, undefined when unset
 - `gusciDelFiltro` funzione: What a filter's form shell takes from its draft, new or not: name and brand, the two counts, the bands rule, model, and the technical fields.
 - `iniziale` funzione: the filter form's starting draft from the stored filter, numbers as the fields write them
-- `rifiutoDelFiltro` funzione: the message for a refused filter write; a taken name is said as a filter's (board ERR, name taken by a filter)
+- `rifiutoDelFiltro` funzione: the error code in an API refusal's detail, undefined when there is none the message for a refused filter write; a taken name is said as a filter's (board ERR, name taken by a filter)
 - `scritta` funzione: Only what changed leaves, as for a piece.
 - `siNo` funzione: a stored yes/no as the pill's value, empty when unknown
 
@@ -5767,13 +5755,11 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 ## frontend/src/PlannerInquadraStanotte.tsx
 
 - `Curva` componente: The curve with the dark, the minimum altitude and now, then its hours.
-- `H` costante: height of the altitude chart box, horizon at the bottom
 - `PlannerInquadraStanotte` componente: **Stanotte** over the Inquadratura (tavola v84 166-177): the object's curve with the dark, the minimum altitude and now, the useful window and the highest. All from the object's card.
 - `Righe` componente: Label on the left, value on the right, one line each.
 - `SUL_VETRO` costante: altitude chart colours over the sky's dark glass
 - `SU_CARTA` costante: Planner v84 1043 on paper, 166-177 on the sky's glass
 - `SezioneStanotte` componente: **Stanotte** in the phone's sheet (tavola v84 399-410, 1043-1044): the curve on paper, window and highest, then the Moon per filter and the meridian.
-- `W` costante: Planner v84 1038: 600 x 200, from the horizon to the zenith
 - `Y` funzione: y on the altitude chart of an altitude in degrees, clamped from horizon to zenith
 - `curvaDi` funzione: The curve's pieces on the 600 x 200 box: dark band, line of now, path.
 - `righeDiStanotte` funzione: Window and highest (tavola v84 1043 `R2`); no site or never up: one row that says so.
@@ -5898,9 +5884,7 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `AIUTO` costante: L'aiuto del campo vuoto: cosa si cerca, con un esempio; attrezzatura e sito dal tuo archivio.
 - `DESKTOP` costante: Cerca.dc.html:72-73 the two layouts, desktop window and phone page
 - `MENU` costante: DOM id of the search results list, prefix of each result's id
-- `RITARDO_MS` costante: Quanto si aspetta dopo l'ultima lettera prima di chiedere: una richiesta per parola, non per tasto.
 - `Ricerca` componente: Cerca (tavola `componenti/Cerca` v77; contratto in `docs/domini/navigazione.md`): sul desktop una finestra al centro sopra un velo, sul telefono una pagina intera con Annulla. - **L'indirizzo di una voce nasce qui**: la rotta dice chi e', le pagine stanno nel frontend. - **Il fuoco resta nel campo**: le frecce spostano `aria-activedescendant`. - **Chi chiude con Esc, Annulla o il velo ritrova il fuoco sul bottone; chi apre una voce no**.
-- `Segno` componente: 18 px line icon of a search group or help row, from its SVG path
 - `TELEFONO` costante: search panel layout on the phone: full page, sizes of field, list and rows
 - `muovi` funzione: Muove un elemento come la tavola (`an`): niente col movimento ridotto o senza `animate`.
 - `notaDi` funzione: La riga in testa ai trovati (tavola, `nota`): una sola, la piu' urgente.
@@ -5980,7 +5964,6 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `CELLE` costante: the 3 x 3 sheet's cells, top row first (ADR 0051): where each sits in the sheet
 - `Celle` componente: La foto nelle sue celle: una per Intero e Centro, nove per gli angoli.
 - `FULL` costante: SVG path of the full-screen icon
-- `Icona` componente: 18 px line icon from an SVG path, for the preview's round buttons
 - `Nota` componente: Il perche' al posto della foto (tavola, `.provvisorio`).
 - `PATH` costante: API route of a frame's preview image in one view
 - `Quadro` componente: Il riquadro della foto, nella pagina: tocca e scorri di lato per il frame dopo.
@@ -6039,7 +6022,6 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `InScartate` componente: card of frames already in "scartate" by folder: bring back, or delete from disk
 - `LOTTO` costante: frames per request: the bar moves on a slow NAS, the rewrite runs per lot
 - `cartelle` funzione: "1 folder" or "n folders"
-- `codice` funzione: the error code in an API refusal's detail, or empty
 - `perche` funzione: Perche' un frame non e' andato, con la cartella o il file (tavola, `perche`).
 - `useGestiFile` funzione: I tre gesti, coi loro esiti. `dove` e `nome` dicono la cartella e il file di un frame, per il perche' di un errore.
 
@@ -6054,7 +6036,6 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `classeBarra` funzione: CSS classes of a frame's bar in the chart: state, current frame, selected
 - `classePunto` funzione: CSS classes of a frame's point in the line chart: state, current frame
 - `geometria` funzione: chart box size and plot margins, for phone or desktop and one or two measures
-- `pc` funzione: v as a CSS percentage of d
 - `segnetto` funzione: the small mark under a chart frame: dot if kept by hand, cross to discard, dash if set aside
 
 ## frontend/src/SelezioneRiquadro.tsx
@@ -6312,6 +6293,7 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 
 ## frontend/src/api/motivo.ts
 
+- `codiceDi` funzione: The code an API refusal carries (`detail.code`), or undefined when it has none.
 - `motivo` funzione: Il perche' di un rifiuto dell'API, ridotto a un testo che si puo' leggere. Il backend manda un **codice** (`{"detail": {"code": "worker_busy"}}`), non una frase: cosi' la stessa ragione si legge in ogni lingua. Qui il codice diventa una chiave del dizionario. Vincolo non ovvio: un codice che non conosciamo ricade sul messaggio generico invece di finire a schermo com'e'. `worker_busy` non e' una frase che qualcuno debba leggere, e un codice nuovo del backend non deve arrivare all'utente in inglese e in minuscolo.
 
 ## frontend/src/api/planner.ts
@@ -6346,13 +6328,14 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 
 ## frontend/src/api/rilettura.ts
 
+- `ATTESA_DELLA_PAROLA_MS` costante: ms after the last key before a search asks: one request per word, not per key
 - `MENTRE_GIRA_MS` costante: ms between scan status reads while the pipeline runs: the spine and the scans list
 - `MENTRE_LEGGE_MS` costante: Mentre la scansione mette i frame nelle notti le pagine si rileggono: non al ritmo della scansione. Fuori da Notti.tsx, o chi la legge si porterebbe dietro tutta la pagina.
 
 ## frontend/src/api/salvataggio.ts
 
-- `codiceDi` funzione: Code and lost seconds an API refusal carries in its detail, or nothing.
 - `comeEra` funzione: The project as it was, as a PATCH that writes it back (rows Gear no longer names stay out).
+- `dettaglioDi` funzione: Code and lost seconds a 409 on PATCH carries in its detail, or nothing.
 - `obiettivoDi` funzione: One goal row as the project writes it, for `panel` (0 the whole field).
 - `useAnnullaSalvataggio` funzione: The toast's Annulla: a new project goes away, an updated one gets back what it had.
 - `useSalvaProgetto` funzione: Salva (POST or PATCH `/projects`); 409s come back as an answer, not as an error.
@@ -6429,7 +6412,6 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `TINTE` costante: Day colours of the nights calendar by outcome; no weather is the plain paper.
 - `cellaDi` funzione: A day cell's size on each form.
 - `colonna` funzione: Monday-first column of a date: grid geometry, not a judgement.
-- `due` funzione: A month or day number with two digits, as in an ISO date.
 - `giorniNelMese` funzione: Days in a month (0-11): calendar geometry.
 
 ## frontend/src/componenti/CampoIntero.tsx
@@ -6445,9 +6427,9 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 
 - `AVVISI` costante: Each missing state of a weather card: its sign, whether it shows a text, whether an action.
 - `CardMeteo` componente: A weather measure over the night (v82 `CardMeteo`): name, number, an hour per bar in the outcome's fixed colours, a note, the peak and the pill. Desktop, phone and the phone's compact tile that opens; `mancante` is the dashed box of a forecast that did not come. The Weather adds the ring and tag of a measure on the chart, the bars that fix the card to an hour and its \u00d7.
-- `TRATTEGGIO` costante: Hatch of a weather card's bars when the measure is missing.
 - `chiaveDi` funzione: Text key stem of a missing state: its words joined by hyphens.
 - `ferma` funzione: Stops a click inside the card from following the link and from reaching the card.
+- `tintaDellaBarretta` funzione: A bar's fill: hatched when the hour is unknown, off without a verdict, else the verdict's ink.
 
 ## frontend/src/componenti/Carta.tsx
 
@@ -6465,6 +6447,10 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `trattieni` funzione: Tab turns among the window's controls and never slips behind the veil.
 - `useApertura` funzione: A window's panel: the focus goes in on opening and back on closing; Esc closes it.
 
+## frontend/src/componenti/IconaATratto.tsx
+
+- `IconaATratto` componente: A line icon from one SVG path: the stroke takes the text colour, the shape is aria-hidden.
+
 ## frontend/src/componenti/Luna.tsx
 
 - `Luna` componente: The Moon (v76 `Luna`): phase disc, and beside it title and line when given. The lit side comes from the app (`lit_side`), so the southern hemisphere draws right too.
@@ -6475,7 +6461,6 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `CalcolatoDelModulo` componente: Un valore che il Modulo non chiede: lo calcola il backend; senza i dati, cosa manca.
 - `CampoDelModulo` componente: Un campo del Modulo: l'etichetta col suo controllo; `largo` prende la riga intera. `origine`: "dai file", "inserito" o "calcolato" accanto all'etichetta.
 - `Modulo` componente: Il **Modulo** della consegna (v82 `componenti/Modulo`): titolo, i campi, l'errore, Salva e Annulla col perche' accanto quando Salva e' spento. `dentro` e' quello aperto in una carta, con l'anello nell'accento; senza, quello in testa alla pagina. Sul telefono la riga dei bottoni resta attaccata al fondo mentre si scorre. `blocchi`: i figli sono gia' `BloccoDelModulo` (nome e modello, dati tecnici); senza, un blocco solo senza titolo. `elimina` sta in fondo, sotto i bottoni. Un modulo nuovo sceglie prima il tipo a tasselli (`tipi`), poi lo dice con "Cambia" (`tipo`).
-- `Segno` componente: The board's kind icon, stroke 1.5.
 - `TendinaDelModulo` componente: La tendina del Modulo, con la freccia della consegna.
 - `TestoDelModulo` componente: Il campo di testo del Modulo.
 
@@ -6540,6 +6525,14 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `sceltaDa` funzione: The saved values; an unknown one stays the sheet's default.
 - `useTema` funzione: Mode and accent of the nearest `Tema`; dark and amber without one.
 - `vesteDa` funzione: The saved values as the `Veste` worn. Automatico wears `ora`, the mode in force from the API (`theme_now`), and scuro while it is not known (board v82).
+
+## frontend/src/componenti/disegno.ts
+
+- `TRATTEGGIO` costante: The hatch of a bar that is off (board `hatch(t.sparkOff)`).
+- `VIA` costante: Starts the grow-in the sheet keeps paused, once the card is on screen.
+- `pc` funzione: Dove sta x sul disegno, in % della larghezza.
+- `puntoDellaLinea` funzione: One step of an SVG line: on from the last point, or a new start where the line breaks.
+- `tratteggio` funzione: The board's hatch (`hatch()`) in one tint: what is missing or still to come.
 
 ## frontend/src/componenti/esito.ts
 
@@ -6710,6 +6703,7 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `SPAZIO_SOTTILE` costante: Spazio sottile non separabile (U+202F): la cifra non va a capo a meta'.
 - `VERSI` costante: Le lettere che questo lato **accetta**, un asse per volta: la `O` dell'italiano e la `W` dell'inglese stanno insieme perche' chi compila non sa in che lingua gli e' stata proposta la casella, e rifiutare "45 W" a un italiano vorrebbe dire rifiutare cio' che ogni catalogo del mondo scrive cosi'. **Divise per asse, e non tutte in un mucchio**: `"45 W"` scritto nella latitudine, letto da una tabella sola, diventava 45 gradi **sud** -- un numero giusto su un emisfero che nessuno aveva chiesto, salvato senza una parola. Una lettera dell'altro asse adesso non e' un numero.
 - `alPiu` funzione: Un numero con `d` decimali, che cadono solo se sono tutti zero: `4,40`, `5,6`, `55`. I conti del setup (tavola Attrezzatura v82, `VG`).
+- `annoIso` funzione: The parts of an ISO date or instant, read from the string as `oraDelSito()` does. `2026-09-16...` -> `2026`.
 - `caricaLingua` funzione: Scarica i testi di una lingua, una volta sola; una che l'app non ha resta la sorgente. L'App la aspetta prima di montare le pagine: finche' non arriva, `t()` scrive la sorgente.
 - `cielo` funzione: Un punto del cielo come si legge accanto a un gruppo: `RA 98 Dec 4,9`, al decimo di grado. Dove puntava la montatura, o il centro di un mosaico, si riconosce a colpo d'occhio: non si misura.
 - `cieloOre` funzione: Un punto del cielo come lo scrive la tavola del Planner (`sky.pointHm`): ore e minuti, gradi e primi, al minuto arrotondato (21h 11,8m e' 21h 12m). Il segno della declinazione c'e' sempre.
@@ -6719,6 +6713,7 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `dataLunga` funzione: Il titolo di una notte (tavola v76): *Domenica 20 settembre 2026*, l'iniziale maiuscola.
 - `dateLette` funzione: Le date che la ricerca ha letto, unite come la lingua unisce: *5 giugno e 6 maggio*, *maggio 2024*. Anno e giorno mancano dove chi cercava non li ha scritti.
 - `decimali` funzione: Un numero con `d` decimali fissi, all'italiana: `0,45`. Le misure dei frame (tavola v76, `ALsoglie.num`).
+- `dueCifre` funzione: A whole number with two digits, as minutes, months and days are written: `05`.
 - `durata` funzione: Quanto e' durata una cosa, come si legge: `4 s`, `2 min 14 s`, `1 h 12 min`. Non e' `oreEMinuti()`, che serve alle **ore di integrazione**: una lettura dura secondi, e "0 h" direbbe che non e' successo niente. **L'unita' piu' piccola cade quando quella grande e' abbastanza grande**: sotto il minuto i secondi sono tutto; sopra il minuto dicono ancora se vale la pena aspettare la prossima; sopra l'ora sono rumore. E un resto **zero non si scrive**: "2 min 0 s" non aggiunge niente a "2 min". Un tempo **vero** sotto il secondo non si scrive zero, come in `oreEMinuti()`: una cartella piccola si legge in decimi, e "0 s" e' cio' che scriverebbe una corsa mai partita. Lo zero vero resta zero. `undefined` per una durata che non c'e' -- una corsa ancora aperta -- cosi' chi chiama mostra il suo "sta leggendo" invece di uno zero che direbbe "finita in un istante".
 - `elisione` funzione: "al 83%" -> "all'83%", "il 8 dicembre" -> "l'8 dicembre": la chiave non sa il numero.
 - `estremi` funzione: Due notti diverse come estremi, il comune detto una volta: *16* e *27 settembre 2026*, *30 aprile* e *2 maggio 2024*. Le parti a mano: l'ICU scrive *02 maggio* in un intervallo.
@@ -6731,12 +6726,14 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `giornoDellaSettimana` funzione: Che giorno della settimana era quella notte: *sabato*, *venerdi'*. In UTC come `notte`, o a ovest di Greenwich uscirebbe il nome del giorno prima.
 - `giornoEMese` funzione: Il giorno di una notte col mese, come lo scrive la Dashboard: *sabato 19 settembre*. In UTC come `notte`, per la stessa ragione.
 - `giornoENumero` funzione: Il giorno di una notte col suo numero, come la chiama il Meteo: *sabato 3*, o breve *sab 3*. In UTC come `notte`, per la stessa ragione.
+- `giornoIso` funzione: `2026-09-16T...` -> `2026-09-16`.
 - `giornoMeseAnno` funzione: Il giorno col mese e l'anno: *27 settembre 2026*; `breve`, *27 set 2026*.
 - `gradi` funzione: Un angolo intero coi gradi attaccati: "47 gradi".
 - `lingua` costante: La lingua di adesso: quella delle preferenze, scelta dall'App prima di montare le pagine.
 - `linguaDa` funzione: the chosen language if the app has it, else the source language
 - `maiuscola` funzione: La prima lettera maiuscola: un titolo che comincia con un giorno o un mese.
 - `meseEAnno` funzione: Un mese col suo anno, da `YYYY-MM`: *settembre 2026*.
+- `meseIso` funzione: `2026-09-16...` -> `2026-09`.
 - `mesiBrevi` funzione: I dodici mesi in breve, senza punto: *gen*, *feb*.
 - `mesiIniziali` funzione: Le iniziali dei mesi (tavola v80, `MC`): `G F M A ...` quando il grafico e' stretto.
 - `mezzanotteUtc` funzione: Una data `YYYY-MM-DD` come istante: mezzanotte **UTC**, che e' il solo modo di rileggerla senza farla scivolare di un giorno. Chi la mostra tiene `timeZone: "UTC"` anche nel formato, o la riporterebbe nel fuso del browser dall'altra parte.
@@ -6745,6 +6742,8 @@ Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 - `notte` funzione: La data di una notte, come si legge a schermo. Arriva `YYYY-MM-DD` gia' nel fuso del sito: e' una **data**, non un istante. Letta con `new Date(data)` diventa mezzanotte UTC, e mostrata nel fuso del browser scivola al giorno prima per chiunque stia a ovest di Greenwich -- in Arizona, o sul NAS di casa guardato dagli Stati Uniti. Quindi si legge **e si scrive in UTC**: il giorno esce identico a quello del database.
 - `nottiPerMese` funzione: Le notti raggruppate per mese, come si leggono in un elenco lungo: il mese una volta, poi i giorni. In UTC come `notte`: sono date, non istanti. Nell'ordine in cui arrivano.
 - `numero` funzione: Un conteggio come lo scrive la lingua di adesso (le migliaia, soprattutto).
+- `numeroDelGiorno` funzione: `2026-09-16` -> 16, the day of the month.
+- `numeroDelMese` funzione: `2026-09-16` -> 9, the month 1-12.
 - `numeroNelCampo` funzione: Un numero dentro un campo da correggere: tutte le cifre, la virgola in italiano, il trattino che la tastiera scrive. `numero()` arrotonderebbe a tre decimali, e salvare toglierebbe cifre.
 - `oraDelSito` funzione: L'ora di un istante **nel fuso del sito**, come `15:49`. Si legge dalla stringa, non da `Date`: l'ISO che arriva porta gia' l'ora del posto e il suo scarto, e passare da `Date` la rimostrerebbe nel fuso del browser -- cioe' sbagliata per chiunque guardi l'archivio da fuori casa. E' la stessa ragione per cui `notte()` legge in UTC.
 - `orario` funzione: L'ora di un **istante**, nel fuso di chi guarda: `00:30`. Non e' `oraDelSito()`, e la differenza si vede a schermo: quella **taglia** la stringa perche' l'ISO delle effemeridi porta gia' l'ora del posto col suo scarto, mentre un istante scritto dal backend (`clock.now_iso`) e' in UTC -- tagliato, mostrerebbe l'ora di Greenwich a chiunque non ci abiti. Va **in coppia con `giorno()`**, che legge nello stesso fuso: uno locale e l'altro in UTC fanno una riga che nomina due momenti diversi.

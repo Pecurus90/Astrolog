@@ -2,12 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { t } from "../i18n"
 import { api } from "./client"
+import { codiceDi } from "./motivo"
 import type { components } from "./schema"
+import type { ProjectDetail as Dettaglio, GoalIn as Obiettivo } from "./tipi"
 
 export type ProgettoNuovo = components["schemas"]["ProjectCreate"]
 export type ProgettoCambiato = components["schemas"]["ProjectEdit"]
-type Dettaglio = components["schemas"]["ProjectDetail"]
-type Obiettivo = components["schemas"]["GoalIn"]
 
 /** Planner's Salva: a new project, or the one of this object and setup. */
 export type Salvataggio =
@@ -55,8 +55,8 @@ function comeEra(d: Dettaglio): ProgettoCambiato {
   }
 }
 
-// Code and lost seconds an API refusal carries in its detail, or nothing.
-function codiceDi(error: unknown): { code?: string; lost_s?: number } {
+// Code and lost seconds a 409 on PATCH carries in its detail, or nothing.
+function dettaglioDi(error: unknown): { code?: string; lost_s?: number } {
   return (error as { detail?: { code?: string; lost_s?: number } }).detail ?? {}
 }
 
@@ -68,7 +68,7 @@ export function useSalvaProgetto() {
       if ("nuovo" in s) {
         const { data, error, response } = await api.POST("/api/v1/projects", { body: s.nuovo })
         if (data) return { ok: true, id: data.id, aggiornato: false, prima: null }
-        if (response.status === 409 && codiceDi(error).code === "project_exists")
+        if (response.status === 409 && codiceDi(error) === "project_exists")
           return { ok: false, codice: "project_exists" }
         throw new Error(t("planner.save.failed"))
       }
@@ -81,7 +81,7 @@ export function useSalvaProgetto() {
         body: { ...s.cambi, confirm: s.conferma },
       })
       if (data) return { ok: true, id: data.id, aggiornato: true, prima: comeEra(prima.data) }
-      const d = codiceDi(error)
+      const d = dettaglioDi(error)
       if (response.status === 409 && d.code === "hours_would_drop")
         return { ok: false, codice: "hours_would_drop", perse: d.lost_s ?? 0 }
       if (response.status === 409 && d.code === "project_exists")

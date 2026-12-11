@@ -4,9 +4,10 @@ import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
-import { type Sito, useScriviSito, useSitoScelto } from "./ImpostazioniSiti"
+import { useScriviSito, useSitoScelto } from "./ImpostazioniSiti"
+import type { SiteOut as Sito } from "./api/tipi"
 import { RigaOrizzonte } from "./ImpostazioniSitiOrizzonte"
-import { coordinate, numero, t } from "./i18n"
+import { coordinate, dueCifre, numero, t } from "./i18n"
 
 /** "UTC+1", "UTC+5:30", "UTC-3": the offset the API gives, as the tavola writes it. */
 export function scarto(minuti: number): string {
@@ -14,7 +15,7 @@ export function scarto(minuti: number): string {
   const a = Math.abs(minuti)
   const ore = Math.floor(a / 60)
   const resto = a % 60
-  return `UTC${segno}${ore}${resto ? `:${String(resto).padStart(2, "0")}` : ""}`
+  return `UTC${segno}${ore}${resto ? `:${dueCifre(resto)}` : ""}`
 }
 
 /** The zone row, shared with Nuovo sito's preview. */

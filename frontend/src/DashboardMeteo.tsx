@@ -4,6 +4,7 @@ import { Link } from "react-router"
 import { Avviso, type SegnoAvviso } from "./componenti/Avviso"
 import { CardMeteo, type CellaMeteo, type StatoMeteo } from "./componenti/CardMeteo"
 import { Carta } from "./componenti/Carta"
+import { puntoDellaLinea } from "./componenti/disegno"
 import { ESITO } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
@@ -11,13 +12,13 @@ import { Ripresa } from "./componenti/Ripresa"
 import type { Formato } from "./componenti/Tema"
 import { cifre, FORME, giudizioDi as giudizioDellaMisura, picco, quota, sotto } from "./MeteoDati"
 import {
-  type Meteo,
   type NotteMeteo,
   cieloDellaNotte,
   esitoDellaNotte,
   oreDellaNotte,
   ripresaDellaNotte,
 } from "./DashboardDati"
+import type { WeatherOut as Meteo } from "./api/tipi"
 import { LIVELLO } from "./CieloFasce"
 import { useCalendario } from "./DashboardLuna"
 import { quotaSulloZenit } from "./disegnoDellaLuna"
@@ -289,16 +290,14 @@ function Curva({ notte: n }: { notte: NotteMeteo }) {
   const noti = ore.flatMap((o, i) =>
     o.transparency == null ? [] : [{ x: (i + 0.5) * passo, v: o.transparency }],
   )
-  const linea = noti
-    .map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${y(p.v).toFixed(1)}`)
-    .join(" ")
+  const linea = noti.map((p, i) => puntoDellaLinea(i > 0, p.x, y(p.v))).join(" ")
   // the Moon on the same scale as the board: 90 degrees at the top, below the horizon on the floor
   const t0 = Date.parse(ore[0]?.at ?? "")
   const luna = (n.moon_track ?? [])
     .map((p, i) => {
       const x = ((Date.parse(p.at) - t0) / 3_600_000 + 0.5) * passo
       const v = quotaSulloZenit(p.altitude_deg)
-      return `${i ? "L" : "M"}${x.toFixed(1)} ${y(v).toFixed(1)}`
+      return puntoDellaLinea(i > 0, x, y(v))
     })
     .join(" ")
   const id = `dash-mq-${n.night}`

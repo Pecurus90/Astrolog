@@ -8,7 +8,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import type { components } from "../src/api/schema"
+import type { SiteOut as Sito } from "../src/api/tipi"
 import {
   SALUTE,
   SITO_DI_CASA,
@@ -22,8 +22,6 @@ import {
   scritture,
   vai,
 } from "./banco"
-
-type Sito = components["schemas"]["SiteOut"]
 
 const LARGO = window.innerWidth
 afterEach(() => {

@@ -6,9 +6,10 @@ import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
+import { TRATTEGGIO, VIA } from "./componenti/disegno"
 import type { Formato } from "./componenti/Tema"
 import { nomeDelFiltro } from "./FiltriUsati"
-import { mesiBrevi, mesiIniziali, numero, oreEMinuti, t, unDecimale } from "./i18n"
+import { mesiBrevi, mesiIniziali, numero, oreEMinuti, oreOSenzaDurata, t, unDecimale } from "./i18n"
 import { anello, tinte } from "./anelloDeiFiltri"
 import { pallinoDi } from "./MisureDati"
 
@@ -16,11 +17,6 @@ type Anno = components["schemas"]["YearOut"]
 type Mese = Anno["months"][number]
 type Riga = Anno["rows"][number]
 
-// board `hatch(t.sparkOff)`: the months still to come
-const TRATTEGGIO =
-  "repeating-linear-gradient(135deg, var(--barretta-spenta) 0 3px, transparent 3px 8px)"
-// the paused grow-in of the sheet starts with the card
-const VIA: CSSProperties = { animationPlayState: "running" }
 // board inline style of the phone's "Nessuna posa"
 const VUOTO_TELEFONO: CSSProperties = { borderTop: "1px solid var(--linea)", paddingTop: 14 }
 
@@ -128,7 +124,7 @@ function Mesi({ anno, telefono }: { anno: Anno; telefono: boolean }) {
             </div>
           ) : (
             <div key={m.month} className="al-dash__colonna-16">
-              {m.current && anno.integration_s > 0 && <span className="al-dash__strato-1">{oreEMinuti(m.integration_s)}</span>}
+              {m.current && anno.integration_s > 0 && <span className="al-dash__strato-1">{oreOSenzaDurata(m.integration_s, m.untimed)}</span>}
               {pezzi}
             </div>
           )
@@ -194,7 +190,7 @@ function Desktop({ anno }: { anno: Anno }) {
         <div className="al-dash__colonna-15">
           <span className="al-dash__testo-1">{t("dashboard.year.title", { anno: a })}</span>
           <span className="al-dash__colonna-12">
-            <span className="al-dash__testo-22">{oreEMinuti(anno.integration_s)}</span>
+            <span className="al-dash__testo-22">{oreOSenzaDurata(anno.integration_s, anno.untimed)}</span>
             <span className="al-dash__testo-18">
               {t("dashboard.year.inNights", { n: numero(anno.nights) })}
             </span>
@@ -288,7 +284,7 @@ function Telefono({ anno }: { anno: Anno }) {
   ].join(" \u00b7 ")
   return (
     <CartaTelefono anno={a} sotto={sotto}>
-      <span className="al-dash__testo-43">{oreEMinuti(anno.integration_s)}</span>
+      <span className="al-dash__testo-43">{oreOSenzaDurata(anno.integration_s, anno.untimed)}</span>
       <Mesi anno={anno} telefono />
       {anno.previous_known && (
         <span className="al-dash__testo-13">

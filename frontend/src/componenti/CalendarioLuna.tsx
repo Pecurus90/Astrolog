@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import { t } from "../i18n"
 import { CorniceCalendario, type NavigaMese, cellaDi, giorniNelMese } from "./CalendarioNotti"
+import { tratteggio } from "./disegno"
 import { gesto } from "./gesto"
 
 /** The Moon's step on a day: 0 broadband good, 1 broadband marginal, 2 narrowband only. */
@@ -28,7 +29,7 @@ const SEGNI_GRADINO = ["\u2713", "!", "\u25d0"] as const
 // Sign of a new or full Moon day in the Moon calendar.
 const SEGNI_EVENTO = { nuova: "\u25cf", piena: "\u25cb" } as const
 // Hatch of a marginal day in the Moon calendar.
-const TRATTEGGIO = "repeating-linear-gradient(135deg, var(--giorno-su) 0 3px, transparent 3px 8px)"
+const TRATTEGGIO = tratteggio("var(--giorno-su)")
 // Background of a Moon calendar day by step: full, hatched, plain.
 const FONDO: Record<GradinoLuna, string> = {
   0: "var(--giorno-su)",

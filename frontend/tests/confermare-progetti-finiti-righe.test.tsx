@@ -7,7 +7,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import type { components } from "../src/api/schema"
+import type { ProjectOffer as Offerta } from "../src/api/tipi"
 import {
   SALUTE,
   STANOTTE,
@@ -22,8 +22,6 @@ import {
 } from "./banco"
 
 afterEach(pulisci)
-
-type Offerta = components["schemas"]["ProjectOffer"]
 
 const offerta = (nome: string, campi: Partial<Offerta> = {}): Offerta => ({
   catalog_slug: nome.toLowerCase().replace(" ", "-"),

@@ -11,17 +11,16 @@ import {
   useSensori,
   useSetupDellAttrezzatura,
 } from "./api/planner"
-import type { components } from "./api/schema"
+import type { FilterRowIn as RigaChiesta, RigOnPage as Rig } from "./api/tipi"
 import { type Salvataggio, obiettivoDi } from "./api/salvataggio"
 import type { SegnoAvviso } from "./componenti/Avviso"
 import { cieloSecondi, gradi, nomeDelMese, numero, oreEMinuti, t } from "./i18n"
 import { campoScritto, misuraAngolare, puntoDiAdesso } from "./PlannerDati"
 import { GIRO } from "./PlannerInquadraComandi"
-import { type Priorita, type RigaChiesta, type Schema, SCHEMI } from "./PlannerInquadraPose"
+import { type Priorita, type Schema, SCHEMI } from "./PlannerInquadraPose"
 import { type Foglio, disponi } from "./PlannerInquadraSchema"
 import { type Prova, type RigaSetup, frameDelSetup } from "./PlannerInquadraSetup"
 
-type Rig = components["schemas"]["RigOnPage"]
 type Cambi = { rot?: number; cols?: number; rows?: number; ov?: number }
 export type Pop = null | "setup" | "trial" | "mos"
 

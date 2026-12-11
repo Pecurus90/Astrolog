@@ -6,9 +6,10 @@ import {
   type CellaMeteo,
   type ParoleDellAvviso,
   type StatoMeteo,
+  tintaDellaBarretta,
 } from "./componenti/CardMeteo"
 import { Carta } from "./componenti/Carta"
-import { ESITO, TINTA } from "./componenti/esito"
+import { ESITO } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import { type Esito, Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
@@ -28,7 +29,6 @@ import {
   giornoDellaNotte,
   giudizioDi,
   livelloDellOra,
-  type Meteo,
   type Misura,
   type Notte,
   parola,
@@ -37,6 +37,7 @@ import {
   quota,
   sotto,
 } from "./MeteoDati"
+import type { WeatherOut as Meteo } from "./api/tipi"
 import { nomeDellaMisura } from "./MeteoNotte"
 
 /** A card that cannot show its measure, and the words it says instead. */
@@ -719,11 +720,7 @@ function Dettaglio({
                   className="al-meteo__pillola-5"
                   style={{
                     height: `${c.h}%`,
-                    background: c.manca
-                      ? "repeating-linear-gradient(135deg, var(--barretta-spenta) 0 3px, transparent 3px 8px)"
-                      : c.esito === null
-                        ? "var(--barretta-spenta)"
-                        : TINTA[c.esito].testo,
+                    background: tintaDellaBarretta(c),
                     opacity: c.op,
                   }}
                 />

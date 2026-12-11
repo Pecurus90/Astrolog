@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 
-import { type Chiave, giornoDelMese, meseEAnno, t } from "../i18n"
+import { type Chiave, dueCifre, giornoDelMese, meseEAnno, t } from "../i18n"
 import { type EsitoNotte, PAROLA, SEGNO, TINTA } from "./esito"
 import { gesto } from "./gesto"
 import { type Formato, useTema } from "./Tema"
@@ -71,9 +71,6 @@ const MISURE = {
   },
 } as const
 
-// A month or day number with two digits, as in an ISO date.
-const due = (n: number): string => String(n).padStart(2, "0")
-
 /** Monday-first column of a date: grid geometry, not a judgement. */
 const colonna = (anno: number, mese: number, giorno: number): number =>
   (new Date(Date.UTC(anno, mese, giorno)).getUTCDay() + 6) % 7
@@ -126,7 +123,7 @@ export function CalendarioNotti({
   const nelMese = giorniNelMese(anno, mese)
   const chiusa = oggi === undefined ? nelMese : oggi + 6 - colonna(anno, mese, oggi)
   const fine = chiusa < nelMese ? chiusa : nelMese
-  const mese2 = `${anno}-${due(mese + 1)}`
+  const mese2 = `${anno}-${dueCifre(mese + 1)}`
   const cella = cellaDi(formato)
   const celle: ReactNode[] = []
 
@@ -154,7 +151,7 @@ export function CalendarioNotti({
           <span className="al-c-calendario-notti__blocco-2" />
           {adesso && (
             <span className="al-solo-voce">
-              {t("ui.calendar.today", { giorno: giornoDelMese(`${mese2}-${due(d)}`) })}
+              {t("ui.calendar.today", { giorno: giornoDelMese(`${mese2}-${dueCifre(d)}`) })}
             </span>
           )}
         </span>,
@@ -272,7 +269,7 @@ export function CorniceCalendario({
 }) {
   const { modo, accento } = useTema()
   const L = MISURE[formato]
-  const scritto = meseEAnno(`${anno}-${due(mese + 1)}`)
+  const scritto = meseEAnno(`${anno}-${dueCifre(mese + 1)}`)
   const vuote = Array.from({ length: colonna(anno, mese, 1) }, (_, i) => (
     <span
       key={`v${i}`}

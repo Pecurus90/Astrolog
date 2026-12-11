@@ -8,12 +8,11 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import type { components } from "../src/api/schema"
+import type { SiteOut as Sito } from "../src/api/tipi"
 import { SALUTE, SITO_DI_CASA, SPINA, STANOTTE, chiamate, disegna, impostazioni, pulisci, rispondi, scritture, vai } from "./banco"
 
 afterEach(pulisci)
 
-type Sito = components["schemas"]["SiteOut"]
 
 const CASA: Sito = { ...SITO_DI_CASA, name: "Cima Ekar", coords_source: "place", elevation_m: 1366, elevation_source: "service", nights: 112 }
 const USCITA: Sito = { ...SITO_DI_CASA, id: 2, name: "Monte Grappa", is_default: false, nights: 0, sky_sqm: null, sky_source: null, bortle: null }

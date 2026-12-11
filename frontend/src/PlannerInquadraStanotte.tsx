@@ -2,18 +2,12 @@ import type { CSSProperties } from "react"
 import { Link } from "react-router"
 
 import type { PlannerObject } from "./api/planner"
-import type { components } from "./api/schema"
-import { lunaPerFiltro, meridianoDi, OreSottoLaCurva } from "./CieloNotte"
+import type { TonightOut as Notte } from "./api/tipi"
+import { buioSulGrafico, H, lunaPerFiltro, meridianoDi, OreSottoLaCurva, W } from "./CieloNotte"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { giornoEMese, gradi, oraDelSito, t } from "./i18n"
 import { asseDellaNotte, percorso, verso } from "./PlannerDati"
 
-type Notte = components["schemas"]["TonightOut"]
-
-// [T] Planner v84 1038: 600 x 200, from the horizon to the zenith
-const W = 600
-// height of the altitude chart box, horizon at the bottom
-const H = 200
 // y on the altitude chart of an altitude in degrees, clamped from horizon to zenith
 const Y = (a: number) => H - (Math.max(0, Math.min(ZENIT_DEG, a)) / ZENIT_DEG) * H
 
@@ -22,9 +16,7 @@ type Riga = { l: string; v: string }
 /** The curve's pieces on the 600 x 200 box: dark band, line of now, path. */
 function curvaDi(oggetto: PlannerObject, notte: Notte | undefined, adesso: string | null) {
   const { x } = asseDellaNotte(oggetto.track, W)
-  const buio = notte?.chart
-  const bx = buio?.dark_from ? x(buio.dark_from) : 0
-  const bw = buio?.dark_from && buio.dark_until ? x(buio.dark_until) - bx : 0
+  const { bx, bw } = buioSulGrafico(notte, x)
   // The line of now only inside the night the track covers (adesso is null outside)
   const xOra = adesso !== null ? x(new Date().toISOString()) : null
   return { bx, bw, xOra, d: percorso(oggetto.track, x, Y) }

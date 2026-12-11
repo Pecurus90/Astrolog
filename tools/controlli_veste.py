@@ -77,7 +77,6 @@ MATTONI = {
     "frontend/src/CampoDiRicerca.tsx": ("as-campo-cerca",),
     "frontend/src/Ricerca.tsx": ("as-cerca", "as-trova"),
     "frontend/src/Bottone.tsx": ("as-bottone",),
-    "frontend/src/Avviso.tsx": ("as-avviso",),
     # La fila dei filtri con cui hai ripreso: la stessa nell'Archivio e nelle Notti, col colore che
     # viene dalla banda canonica e mai dal nome. Le varianti (`as-filtro--l`, `--ha`...) sono la
     # mappa che ci vive dentro: stanno qui con lei, o la mappa si ricopierebbe alla seconda pagina
@@ -162,7 +161,6 @@ def classi_fuori_casa(root):
 # `as-campo--errore`. Non e' una allowlist di comodo -- ci entra un mattone, cioe' la casa unica
 # di una classe, e per la stessa ragione per cui la regola esiste: il segno c'e'.
 MATTONI_CHE_PARLANO = {
-    "frontend/src/Avviso.tsx",
     "frontend/src/Campo.tsx",
     # the v58 bricks: Avviso with its sign, Scheletro saying "Caricamento" to who listens
     "frontend/src/componenti/Avviso.tsx",

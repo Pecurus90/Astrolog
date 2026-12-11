@@ -7,7 +7,7 @@
 import { fireEvent, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { type Meteo } from "../src/DashboardDati"
+import type { WeatherOut as Meteo } from "../src/api/tipi"
 import { mancanzaDelMeteo } from "../src/DashboardMeteo"
 import { pulisci } from "./banco"
 import { NOTTE, PROSSIME, SCALA_DELLA_LUNA, montaDashboard } from "./dashboard-banco"

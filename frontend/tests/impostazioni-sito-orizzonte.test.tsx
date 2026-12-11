@@ -8,7 +8,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
-import type { components } from "../src/api/schema"
+import type { SiteOut as Sito } from "../src/api/tipi"
 import {
   SALUTE,
   SITO_DI_CASA,
@@ -24,8 +24,6 @@ import {
 } from "./banco"
 
 afterEach(pulisci)
-
-type Sito = components["schemas"]["SiteOut"]
 
 // Un muro a 45 gradi a est, 10 altrove: profilo a ogni grado come lo scrive il server
 const PROFILO = Array.from({ length: 360 }, (_, az) => (az >= 60 && az <= 120 ? 45 : 10))

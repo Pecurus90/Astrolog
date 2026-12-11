@@ -1,9 +1,10 @@
 import type { ReactNode } from "react"
 
 import type { ListRow, PlannerList } from "./api/planner"
+import type { components } from "./api/schema"
 import { type Chiave, gradi, numero, oraDelSito, oreEMinuti, oreOSenzaDurata, t } from "./i18n"
 
-export type QualeLista = "best" | "projects" | "shots"
+export type QualeLista = components["schemas"]["ListName"]
 
 // [D tavola v84 Planner:870] twelve rows, then "Mostra tutti"
 export const RIGHE_DELLA_LISTA = 12

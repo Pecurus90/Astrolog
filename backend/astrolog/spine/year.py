@@ -14,7 +14,7 @@ from .night_criteria import NO_FILTER
 # Same frames as the Nights page: inside a night, copies left out. Two sites on one date make one
 # night, so the year counts dates, not night rows.
 _PER_DATE = f"""
-SELECT n.night_date AS night_date, COALESCE(SUM(f.exposure_s), 0) AS integration_s
+SELECT n.night_date AS night_date, {counts.AGGREGATE}, {counts.UNTIMED}
 FROM frames f JOIN nights n ON {counts.of(counts.Subject.NIGHT)}
 WHERE {counts.COUNTED} AND n.night_date BETWEEN ? AND ?
 GROUP BY n.night_date
@@ -22,7 +22,7 @@ GROUP BY n.night_date
 
 # The year's time per filter, the frames naming none in their own row (`filter_id` NULL).
 _PER_FILTER = f"""
-SELECT x.name AS name, x.passband AS passband, COALESCE(SUM(f.exposure_s), 0) AS integration_s
+SELECT x.name AS name, x.passband AS passband, {counts.AGGREGATE}, {counts.UNTIMED}
 FROM frames f JOIN nights n ON {counts.of(counts.Subject.NIGHT)}
 LEFT JOIN filters x ON x.id = f.filter_id
 WHERE {counts.COUNTED} AND n.night_date BETWEEN ? AND ?
@@ -34,7 +34,9 @@ ORDER BY integration_s DESC, {filters_used.order_by("x")}
 @dataclass(frozen=True, slots=True)
 class Month:
     month: int
+    frames: int
     integration_s: int
+    untimed: int
     previous_s: int
     bar: float
     previous_bar: float
@@ -46,7 +48,9 @@ class Month:
 class FilterShare:
     name: str
     passband: str
+    frames: int
     integration_s: int
+    untimed: int
     share_pct: int
     ring_from: float
     ring_to: float
@@ -78,7 +82,9 @@ class Year:
     previous_year: int
     until: str
     nights: int
+    frames: int
     integration_s: int
+    untimed: int
     per_night_s: int | None
     per_month: float
     months: list[Month]
@@ -114,18 +120,18 @@ def _rows(shares: list[FilterShare]) -> list[FilterRow]:
     return [_row(f) for f in named[: _NAMED_ROWS - 1]] + [summed] + rest
 
 
-def _per_date(conn: sqlite3.Connection, first: dt.date, last: dt.date) -> dict[str, float]:
-    """Integration seconds per night date between two dates, both included."""
+def _per_date(conn: sqlite3.Connection, first: dt.date, last: dt.date) -> dict[str, sqlite3.Row]:
+    """Frames, integration seconds and untimed frames per night date, both dates included."""
     rows = conn.execute(_PER_DATE, (first.isoformat(), last.isoformat()))
-    return {r["night_date"]: r["integration_s"] for r in rows}
+    return {r["night_date"]: r for r in rows}
 
 
-def _by_month(shot: dict[str, float]) -> list[int]:
-    """Seconds per night date summed into twelve months, January first, rounded."""
-    hours = [0.0] * 12
-    for date, seconds in shot.items():
-        hours[int(date[5:7]) - 1] += seconds
-    return [round(s) for s in hours]
+def _by_month(shot: dict[str, sqlite3.Row], column: str = "integration_s") -> list[int]:
+    """One column per night date summed into twelve months, January first, rounded."""
+    sums = [0.0] * 12
+    for date, r in shot.items():
+        sums[int(date[5:7]) - 1] += r[column]
+    return [round(s) for s in sums]
 
 
 def _same_day_before(today: dt.date) -> dt.date:
@@ -134,13 +140,17 @@ def _same_day_before(today: dt.date) -> dt.date:
     return dt.date(today.year - 1, today.month, day)
 
 
-def _months(now: list[int], then: list[int], today: dt.date) -> list[Month]:
+def _months(shot: dict[str, sqlite3.Row], then: list[int], today: dt.date) -> list[Month]:
     """The bars on the fullest month of both years: the comparison reads at a glance."""
+    now = _by_month(shot)
+    frames, untimed = _by_month(shot, "frames"), _by_month(shot, "untimed")
     top = max([*now, *then, 1])
     return [
         Month(
             month=i + 1,
+            frames=frames[i],
             integration_s=now[i],
+            untimed=untimed[i],
             previous_s=then[i],
             bar=round(now[i] / top, 3),
             previous_bar=round(then[i] / top, 3),
@@ -155,24 +165,30 @@ def _filters(conn: sqlite3.Connection, today: dt.date) -> list[FilterShare]:
     """Each filter's time and share, the most shot first, no filter last (as the night's
     measures). On exact seconds: rounded one by one, two of 300.6 s make 602 of 601."""
     rows = conn.execute(_PER_FILTER, (dt.date(today.year, 1, 1).isoformat(), today.isoformat()))
-    named: list[tuple[str, str, float]] = []
-    none_s = 0.0
+    named: list[tuple[str, str, sqlite3.Row]] = []
+    none: sqlite3.Row | None = None
     for r in rows:
         if r["name"] is None:
-            none_s = r["integration_s"]
+            none = r
         elif r["integration_s"] > 0:
-            named.append((r["name"], r["passband"], r["integration_s"]))
-    if none_s > 0:
-        named.append((NO_FILTER, Passband.UNKNOWN.value, none_s))
-    total = sum(s for _, _, s in named)
-    pcts = _shares([s for _, _, s in named], total)
+            named.append((r["name"], r["passband"], r))
+    if none is not None and none["integration_s"] > 0:
+        named.append((NO_FILTER, Passband.UNKNOWN.value, none))
+    total = sum(r["integration_s"] for _, _, r in named)
+    pcts = _shares([r["integration_s"] for _, _, r in named], total)
     shares, done = [], 0.0
     last = len(named) - 1
-    for i, ((name, band, seconds), pct) in enumerate(zip(named, pcts, strict=True)):
+    for i, ((name, band, r), pct) in enumerate(zip(named, pcts, strict=True)):
+        seconds = r["integration_s"]
         start = done * 100 / total
         done += seconds
         end = 100.0 if i == last else done * 100 / total
-        shares.append(FilterShare(name, band, round(seconds), pct, round(start, 3), round(end, 3)))
+        shares.append(
+            FilterShare(
+                name, band, r["frames"], round(seconds), r["untimed"], pct,
+                round(start, 3), round(end, 3),
+            )
+        )  # fmt: skip
     return shares
 
 
@@ -193,11 +209,15 @@ def of(conn: sqlite3.Connection, today: dt.date) -> Year:
     """From January 1 to `today`, the night date of now at home. A night with frames but no timed
     frame is a night all the same."""
     shot = _per_date(conn, dt.date(today.year, 1, 1), today)
-    total = round(sum(shot.values()))
+    total = round(sum(r["integration_s"] for r in shot.values()))
     previous = today.year - 1
     before = _per_date(conn, dt.date(previous, 1, 1), dt.date(previous, 12, 31))
     period_before = round(
-        sum(s for d, s in before.items() if d <= _same_day_before(today).isoformat())
+        sum(
+            r["integration_s"]
+            for d, r in before.items()
+            if d <= _same_day_before(today).isoformat()
+        )
     )
     # At least a whole month: one night on the first of January is one a month, not thirty-one.
     months = max(1.0, today.month - 1 + today.day / calendar.monthrange(today.year, today.month)[1])
@@ -207,10 +227,12 @@ def of(conn: sqlite3.Connection, today: dt.date) -> Year:
         previous_year=previous,
         until=today.isoformat(),
         nights=len(shot),
+        frames=sum(r["frames"] for r in shot.values()),
         integration_s=total,
+        untimed=sum(r["untimed"] for r in shot.values()),
         per_night_s=round(total / len(shot)) if shot else None,
         per_month=round(len(shot) / months, 1),
-        months=_months(_by_month(shot), _by_month(before), today),
+        months=_months(shot, _by_month(before), today),
         previous_same_period_s=period_before,
         previous_known=bool(before),
         vs_previous_s=total - period_before,

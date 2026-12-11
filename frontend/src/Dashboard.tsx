@@ -8,6 +8,7 @@ import { useProgetti } from "./api/progetti"
 import { useRevisione } from "./api/revisione"
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
+import { TRATTEGGIO } from "./componenti/disegno"
 import { useFormato } from "./componenti/formato"
 import { Pagina } from "./componenti/Pagina"
 import { type CartaScheletro, Scheletro } from "./componenti/Scheletro"
@@ -17,7 +18,7 @@ import { MeteoDellaNotte, ProssimeNotti } from "./DashboardMeteo"
 import { DashboardNotte } from "./DashboardNotte"
 import { CartaPrimaLettura } from "./CartaPrimaLettura"
 import { DashboardProgetti } from "./DashboardProgetti"
-import { mesiBrevi, mesiIniziali, numero, oreEMinuti, t } from "./i18n"
+import { mesiBrevi, mesiIniziali, numero, oreEMinuti, t, annoIso } from "./i18n"
 import { usePrevisione } from "./api/previsione"
 import { MENTRE_LEGGE_MS } from "./api/rilettura"
 import { useStato } from "./Scansiona"
@@ -256,8 +257,6 @@ function PerCominciare({ passi, formato }: { passi: Passo[]; formato: Formato })
 function AnnoVuoto({ anno }: { anno: string }) {
   const mesi = mesiBrevi()
   const iniziali = mesiIniziali()
-  const tratteggio =
-    "repeating-linear-gradient(135deg, var(--barretta-spenta) 0 3px, transparent 3px 8px)"
   return (
     <Carta padding="24px 28px" gap="14" flex="1">
       <div className="al-dash__riga-25">
@@ -266,7 +265,7 @@ function AnnoVuoto({ anno }: { anno: string }) {
       </div>
       <div className="al-dash__griglia-9" aria-hidden="true">
         {mesi.map((m) => (
-          <span key={m} className="al-dash__pillola-8" style={{ background: tratteggio }} />
+          <span key={m} className="al-dash__pillola-8" style={{ background: TRATTEGGIO }} />
         ))}
       </div>
       <div className="al-dash__griglia-10" aria-hidden="true">
@@ -409,7 +408,7 @@ export function Dashboard() {
     const vuoto = cartelle?.total === 0 && archivio?.totals?.frames === 0
     // the archive does not hang on the site: without a site its answers still wait
     const senzaArchivio = vuoto || primaLettura
-    const anno = (s.night ?? new Date().toISOString()).slice(0, 4)
+    const anno = annoIso(s.night ?? new Date().toISOString())
     const cartella: Passo = {
       titolo: t("dashboard.start.folder.title"),
       testo: t("dashboard.start.folder.text"),

@@ -2,16 +2,15 @@ import { useState } from "react"
 
 import type { PlannerCreate } from "./api/planner"
 import type { components } from "./api/schema"
+import type { CreateRow as Riga, FilterRowIn as RigaChiesta } from "./api/tipi"
 import { nomeDellaBanda, BANDE } from "./bande"
 import { pallinoDi } from "./MisureDati"
 import { nomeDelMese, numero, oreEMinuti, t } from "./i18n"
 import { Scelta } from "./PlannerInquadraSetup"
 import { Posa, RigaNina, Stelle } from "./PlannerInquadraStelle"
 
-export type RigaChiesta = components["schemas"]["FilterRowIn"]
 export type Schema = components["schemas"]["Scheme"]
 export type Priorita = components["schemas"]["ProjectCreate"]["priority"]
-type Riga = components["schemas"]["CreateRow"]
 
 // [T] tavola v84 939: a filter added by hand starts at one hour
 const AGGIUNTO_S = 3600

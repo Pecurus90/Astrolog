@@ -5,14 +5,14 @@
  */
 import { describe, expect, it } from "vitest"
 
-import type { components } from "../src/api/schema"
+import type {
+  InstrumentOnPage as Pezzo,
+  RigNumbers as Conti,
+  RigOnPage as Setup,
+} from "../src/api/tipi"
 import { contiDelSetup, mancanza } from "../src/contiDelSetup"
 import { inBreve, vociDellaScheda } from "../src/vociDellaScheda"
 import { SETUP, NUMERI, OTTICA } from "./attrezzatura-banco"
-
-type Pezzo = components["schemas"]["InstrumentOnPage"]
-type Setup = components["schemas"]["RigOnPage"]
-type Conti = components["schemas"]["RigNumbers"]
 
 const pezzo = (campi: Record<string, unknown> = {}) =>
   ({ ...OTTICA, aperture_mm: null, focal_mm: null, ...campi }) as unknown as Pezzo

@@ -3,7 +3,11 @@ import { useState, type CSSProperties } from "react"
 import { useLarghezza } from "./colonna"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
-import type { components } from "./api/schema"
+import type {
+  GearList as Pagina,
+  InstrumentOnPage as Strumento,
+  RigOnPage as Setup,
+} from "./api/tipi"
 import {
   disegnoDelTreno,
   type Etichetta,
@@ -13,10 +17,6 @@ import {
 } from "./disegnoDelTreno"
 import { t } from "./i18n"
 import { MISURE_DETTAGLIO } from "./misureDelSetup"
-
-type Pagina = components["schemas"]["GearList"]
-type Setup = components["schemas"]["RigOnPage"]
-type Strumento = components["schemas"]["InstrumentOnPage"]
 
 // SVG vector effect keeping strokes the same width at any drawing scale
 const VE = "non-scaling-stroke"

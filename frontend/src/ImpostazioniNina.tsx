@@ -15,7 +15,7 @@ import { usePreferenze } from "./preferenze"
 
 type Camere = components["schemas"]["CameraStarts"]
 type Camera = Camere["cameras"][number]
-type Banda = "broad" | "narrow"
+type Banda = components["schemas"]["StartIn"]["band"]
 type Partenza = components["schemas"]["Start"]
 
 // Setting of N.I.N.A.'s dithering: every how many frames.

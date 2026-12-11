@@ -377,11 +377,12 @@ def test_a_role_it_cannot_read_is_said_not_skipped(tmp_path):
 
 
 def test_the_alert_brick_is_the_one_place_it_may_be_written(tmp_path):
-    """`Avviso.tsx` scrive il ruolo: e' il suo mestiere. L'esenzione va per **percorso**, come per
-    le classi, o un file che si chiama come lui si esenterebbe da solo."""
+    """`componenti/Avviso.tsx` scrive il ruolo: e' il suo mestiere. L'esenzione va per
+    **percorso**, come per le classi, o un file che si chiama come lui si esenterebbe da solo."""
     fatto = tmp_path / "frontend" / "src"
-    (fatto / "pagine").mkdir(parents=True)
-    for percorso in ("Avviso.tsx", "pagine/Avviso.tsx"):
+    for cartella in ("pagine", "componenti"):
+        (fatto / cartella).mkdir(parents=True)
+    for percorso in ("componenti/Avviso.tsx", "pagine/Avviso.tsx"):
         (fatto / percorso).write_text('export const x = <p role="alert" />\n', encoding="utf-8")
     colpe = controlli_veste.avvisi_a_mano(str(tmp_path))
     assert colpe == ["frontend/src/pagine/Avviso.tsx: un avviso a mano (usa Avviso)"], colpe

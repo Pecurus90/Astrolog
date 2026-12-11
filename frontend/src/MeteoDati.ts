@@ -1,4 +1,4 @@
-import type { components } from "./api/schema"
+import type { WeatherOut as Meteo } from "./api/tipi"
 import type { CellaMeteo } from "./componenti/CardMeteo"
 import { ESITO } from "./componenti/esito"
 import type { Esito } from "./componenti/Pillola"
@@ -26,7 +26,6 @@ import {
  * a number written, never a number made. The Dashboard shares the cards' lines.
  */
 
-export type Meteo = components["schemas"]["WeatherOut"]
 export type Notte = Meteo["nights"][number]
 export type Misura = Notte["measures"][number]
 export type Ora = Notte["hours"][number]

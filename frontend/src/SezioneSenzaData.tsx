@@ -5,7 +5,7 @@ import { Campi, Domanda, Parte, Risposte, Sotto, rigaDeiFrame, voce } from "./Do
 import { type PerGruppo, Sezione } from "./Sezione"
 import { provaDegliOggetti, provaDegliStrumenti } from "./Soggetti"
 import type { components } from "./api/schema"
-import { notte, t } from "./i18n"
+import { dueCifre, notte, t } from "./i18n"
 
 type Cartella = components["schemas"]["UndatedFolder"]
 type Risposta = components["schemas"]["UndatedEdit"]
@@ -47,7 +47,7 @@ export function dataScritta(scritta: string): string | null {
   const giorno = new Date(Date.UTC(a, m - 1, g))
   if (giorno.getUTCFullYear() !== a || giorno.getUTCMonth() !== m - 1 || giorno.getUTCDate() !== g)
     return null
-  const data = `${String(a).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(g).padStart(2, "0")}`
+  const data = `${String(a).padStart(4, "0")}-${dueCifre(m)}-${dueCifre(g)}`
   // l'ultimo giorno del calendario non ha il mezzogiorno dopo: il backend lo rifiuta (UndatedEdit)
   return data === "9999-12-31" ? null : data
 }

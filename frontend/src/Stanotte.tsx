@@ -5,6 +5,7 @@ import { api } from "./api/client"
 import { Avviso } from "./componenti/Avviso"
 import { ESITO, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import type { components } from "./api/schema"
+import type { TonightOut as Notte } from "./api/tipi"
 import {
   type Chiave,
   POSA_MINIMA_S,
@@ -45,8 +46,6 @@ export const STANOTTE = queryOptions({
   staleTime: 60 * 60 * 1000,
   refetchInterval: (q) => rileggiOgni(q.state.data),
 })
-
-type Notte = components["schemas"]["TonightOut"]
 
 /** Cio' che la pastiglia dice: il sito (la freccia la disegna il telaio), o "Aggiungi sito"; vuoto
  *  finche' non si sa. */

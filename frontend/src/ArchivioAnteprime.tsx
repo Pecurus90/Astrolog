@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { type ChangeEvent, useEffect, useState } from "react"
 
 import { api } from "./api/client"
+import { codiceDi } from "./api/motivo"
 import type { Riga } from "./ArchivioDati"
 import { Avviso } from "./componenti/Avviso"
 import type { Formato } from "./componenti/Tema"
@@ -110,7 +111,7 @@ export function FotoTasti({
       headers: { "Content-Type": file.type || "application/octet-stream" },
     })
     if (error) {
-      const code = (error as { detail?: { code?: string } }).detail?.code ?? ""
+      const code = codiceDi(error) ?? ""
       setErrore(t((ERRORI[code] ?? "archive.preview.unreachable") as "archive.preview.tooBig"))
       return
     }

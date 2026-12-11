@@ -7,6 +7,7 @@ import { gesto } from "./componenti/gesto"
 import { Tema, type Formato } from "./componenti/Tema"
 import { useScriviImpostazioni } from "./ImpostazioniGenerale"
 import { anello } from "./ImpostazioniSiti"
+import type { Range } from "./api/tipi"
 import { type Chiave, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
@@ -55,7 +56,6 @@ export function Luna() {
   )
 }
 
-type Misura = { min: number; max: number }
 
 // Moon card in Settings: broadband good and marginal illumination, altitude the Moon counts above.
 function CartaLuna({
@@ -66,7 +66,7 @@ function CartaLuna({
 }: {
   formato: Formato
   salvati: Valori
-  misure: { buona: Misura; limite: Misura }
+  misure: { buona: Range; limite: Range }
   scelte: readonly number[]
 }) {
   const tel = formato === "telefono"
@@ -81,8 +81,8 @@ function CartaLuna({
   const intero = (s: string) => (/^\d+$/.test(s) ? Number(s) : NaN)
   const nb = intero(buona)
   const nl = intero(limite)
-  const dentro = (n: number, m: Misura) => n >= m.min && n <= m.max
-  const fuori = (m: Misura) => t("settings.moon.range", { min: numero(m.min), max: numero(m.max) })
+  const dentro = (n: number, m: Range) => n >= m.min && n <= m.max
+  const fuori = (m: Range) => t("settings.moon.range", { min: numero(m.min), max: numero(m.max) })
   const okB = dentro(nb, misure.buona)
   const inL = dentro(nl, misure.limite)
   const okL = inL && (!okB || nl >= nb)

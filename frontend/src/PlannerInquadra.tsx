@@ -1,7 +1,7 @@
 import { type CSSProperties, useState } from "react"
 
 import type { PlannerObject } from "./api/planner"
-import type { components } from "./api/schema"
+import type { TonightOut as Notte } from "./api/tipi"
 import { Avviso } from "./componenti/Avviso"
 import { Scheletro } from "./componenti/Scheletro"
 import { gradi, t } from "./i18n"
@@ -19,8 +19,6 @@ import {
 } from "./PlannerInquadraSetup"
 import { type Inquadra, type Pop, useInquadra } from "./PlannerInquadraStato"
 import { PlannerInquadraStanotte } from "./PlannerInquadraStanotte"
-
-type Notte = components["schemas"]["TonightOut"]
 
 /**
  * **Planner > Inquadratura** (tavola v84 143-249), desktop: the object in the field of a setup

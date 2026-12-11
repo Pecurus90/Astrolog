@@ -2,11 +2,13 @@ import { useQueryClient } from "@tanstack/react-query"
 import { type ChangeEvent, type KeyboardEvent, type PointerEvent, useRef, useState } from "react"
 
 import { Carta } from "./componenti/Carta"
+import { puntoDellaLinea } from "./componenti/disegno"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { api } from "./api/client"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
-import { type Sito, useScriviSito } from "./ImpostazioniSiti"
+import { useScriviSito } from "./ImpostazioniSiti"
+import type { SiteOut as Sito } from "./api/tipi"
 import { type Chiave, giorno, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
@@ -160,7 +162,7 @@ function sagoma(o: Orizzonte): string {
   const giro = `M${C} ${C - RR} A${RR} ${RR} 0 1 1 ${C} ${C + RR} A${RR} ${RR} 0 1 1 ${C} ${C - RR} Z `
   const bordo = Array.from({ length: 361 }, (_, az) => {
     const [x, y] = punto(az, altezzaA(o, az))
-    return `${az ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`
+    return puntoDellaLinea(az > 0, x, y)
   })
   return `${giro}${bordo.join(" ")} Z`
 }
@@ -176,7 +178,7 @@ function sopra(o: Orizzonte, minimo: number): string {
       continue
     }
     const [x, y] = punto(az, h)
-    d += `${dentro ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)} `
+    d += `${puntoDellaLinea(dentro, x, y)} `
     dentro = true
   }
   return d

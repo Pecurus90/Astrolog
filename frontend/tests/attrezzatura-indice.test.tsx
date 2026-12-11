@@ -6,12 +6,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import type { components } from "../src/api/schema"
+import type { GearList as Pagina } from "../src/api/tipi"
 import { Indice, esiste, gruppiDi, primaScelta } from "../src/AttrezzaturaIndice"
 import { SETUP, FILTRO, MONTATURA, OTTICA } from "./attrezzatura-banco"
 import { pulisci } from "./banco"
-
-type Pagina = components["schemas"]["GearList"]
 
 afterEach(pulisci)
 

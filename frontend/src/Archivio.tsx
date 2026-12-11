@@ -29,6 +29,7 @@ import { paginaDopo } from "./Elenco"
 import { tintaDi } from "./MisureDati"
 import { TuttoDellOggetto } from "./TuttoDellOggetto"
 import { api } from "./api/client"
+import { ATTESA_DELLA_PAROLA_MS } from "./api/rilettura"
 import { numero, t } from "./i18n"
 import { PER_VOLTA } from "./dati"
 
@@ -48,8 +49,6 @@ const scheletro = (tel: boolean): CartaScheletro[] => [
   ...Array.from({ length: tel ? 4 : 10 }, () => ({ h: tel ? "300px" : "320px", pad: "12px", blocchi: [{ h: "100%", r: "20px" }] })),
 ]
 
-// La ricerca parte quando chi scrive si ferma: una parola e' una domanda, non una per lettera.
-const ATTESA_MS = 250
 // Le forme che la rotta accetta; un valore storto nell'indirizzo non stringe.
 const CHIAVE = /^.{1,200}$/s
 // A numeric id, the only form the criteria chosen by id accept.
@@ -114,7 +113,7 @@ export function Archivio() {
   }, [q])
   useEffect(() => {
     if (scrive === q) return
-    const via = setTimeout(() => cambia((p) => (scrive.trim() ? p.set("q", scrive) : p.delete("q")), true), ATTESA_MS)
+    const via = setTimeout(() => cambia((p) => (scrive.trim() ? p.set("q", scrive) : p.delete("q")), true), ATTESA_DELLA_PAROLA_MS)
     return () => clearTimeout(via)
   }, [scrive, q, cambia])
 

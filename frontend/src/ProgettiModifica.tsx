@@ -4,13 +4,11 @@ import { useState } from "react"
 import { Avviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
-import { type Riga, type Scheda } from "./ProgettiDati"
+import { type Riga } from "./ProgettiDati"
 import { tintaDi } from "./MisureDati"
 import { api } from "./api/client"
-import type { components } from "./api/schema"
+import type { GoalIn as Obiettivo, ProjectDetail as Scheda } from "./api/tipi"
 import { oreEMinuti, t } from "./i18n"
-
-type Obiettivo = components["schemas"]["GoalIn"]
 
 type Esito = { ok: true } | { ok: false; codice: string; perse?: number }
 

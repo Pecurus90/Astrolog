@@ -8,7 +8,6 @@ import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Scheletro } from "./componenti/Scheletro"
 import { Tema } from "./componenti/Tema"
-import type { components } from "./api/schema"
 import { useSiti } from "./api/siti"
 import { CieloDelSito } from "./ImpostazioniSitiCielo"
 import { NuovoSito } from "./ImpostazioniSitiNuovo"
@@ -16,8 +15,6 @@ import { OrizzonteA360 } from "./ImpostazioniSitiOrizzonte"
 import { IlSito } from "./ImpostazioniSitiSito"
 import { SalvataggioFallito } from "./ImpostazioniGenerale"
 import { t } from "./i18n"
-
-export type Sito = components["schemas"]["SiteOut"]
 
 /** The chosen site lives in the address (`?sito=<id>`, `?sito=nuovo`): the shell's pills and the
  *  section read the same one, and the search opens a site by link. */

@@ -1,8 +1,6 @@
 import type { Formato } from "./componenti/Tema"
-import type { components } from "./api/schema"
+import type { RigOnPage as Setup } from "./api/tipi"
 import { t } from "./i18n"
-
-type Setup = components["schemas"]["RigOnPage"]
 
 // [T] Attrezzatura.dc.html `L` (210-213): the rig detail's measures per format
 export const MISURE_DETTAGLIO = {

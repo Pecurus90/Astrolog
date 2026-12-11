@@ -1,14 +1,11 @@
 import { Pillola } from "./componenti/Pillola"
 import { type Formato, useTema } from "./componenti/Tema"
 import { anello } from "./anelloDeiFiltri"
-import type { components } from "./api/schema"
+import type { GearList as Pagina, RigOnPage as Setup } from "./api/tipi"
 import { contiDelSetup } from "./contiDelSetup"
 import { decimali, numero, t } from "./i18n"
 import { MISURE_DETTAGLIO } from "./misureDelSetup"
 import { pallinoDi } from "./MisureDati"
-
-type Pagina = components["schemas"]["GearList"]
-type Setup = components["schemas"]["RigOnPage"]
 
 // [T] Attrezzatura.dc.html `anello` (443): the paper thread between two slices, in percent
 const FILO = 0.8

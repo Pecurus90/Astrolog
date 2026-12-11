@@ -7,6 +7,15 @@ import { type Formato, useTema } from "./Tema"
 export type SegnoAvviso = "!" | "?" | "\u2713"
 export type TipoAvviso = "pagina" | "blocco" | "riga"
 
+/** A notice as a page keeps it before drawing it with `Avviso`. */
+export interface ContenutoAvviso {
+  segno: SegnoAvviso
+  titolo: string
+  testo?: string
+  azione?: string
+  onAzione?: () => void
+}
+
 // The delivery colours the round inline from tema.js; these are the same values as sheet tokens.
 const TONDI: Record<SegnoAvviso, { background: string; color: string; anello: string }> = {
   "!": { background: "var(--avviso)", color: "var(--avviso-testo)", anello: "transparent" },

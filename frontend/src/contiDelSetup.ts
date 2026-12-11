@@ -1,9 +1,7 @@
-import type { components } from "./api/schema"
+import type { RigNumbers as Conti, RigOnPage as Setup } from "./api/tipi"
 import type { Esito } from "./componenti/Pillola"
 import { type Chiave, alPiu, decimali, numero, t } from "./i18n"
 
-type Setup = components["schemas"]["RigOnPage"]
-type Conti = components["schemas"]["RigNumbers"]
 type Manca = NonNullable<Conti["sampling"]["missing"]>
 
 /** One row of "Dati del setup": the value with its line, the verdict pill, or what is missing. */

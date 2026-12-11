@@ -1098,3 +1098,11 @@ zero secondi non sono ore - #141 senza durata: NottiDati.oreDi tolta, zero secon
 niente ore si scrive 0 h, qualche secondo no - #141: ProgettiDati.oreDi tolta, era oreEMinuti; gli stessi casi in formati.test.ts
 nessuna notte, notti senza ore, notti con le ore - #141 senza durata: sommaDelMese prende gli untimed; rinominato in "nessuna notte, notti senza durata, notti con le ore, anche zero (#141)"
 un'ora sola in archivio non diventa \"1 ore\" - #141 ore da secondi: il totale dell'archivio in ore e minuti; rinominato in "sotto l'ora il totale dell'archivio dice i minuti (#141)"
+nel segno un carattere solo per l'allarme e il buono; gli altri toni li dice la forma - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
+ogni tono porta anche la sua forma, non il solo segno - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
+il segno non lo sente chi ascolta: lo dice gia' il ruolo - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
+il testo puo' portare paragrafi: un paragrafo dentro un paragrafo il browser lo spezza - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
+puo' avere un titolo, e senza titolo non lascia un posto vuoto - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
+porta dentro di se' cio' che si puo' fare - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
+chi chiama puo' decidere di non interrompere, anche su un allarme - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
+un avviso che aspetta non interrompe, uno che allarma si' - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx

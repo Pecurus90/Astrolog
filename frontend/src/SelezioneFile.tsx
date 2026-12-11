@@ -7,7 +7,8 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
 import { api } from "./api/client"
-import { Avviso, type SegnoAvviso } from "./componenti/Avviso"
+import { codiceDi } from "./api/motivo"
+import { Avviso, type ContenutoAvviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Finestra } from "./componenti/Finestra"
 import type { Formato } from "./componenti/Tema"
@@ -18,14 +19,6 @@ const LOTTO = 10 // [T] frames per request: the bar moves on a slow NAS, the rew
 
 type Azione = "moved" | "returned" | "deleted"
 
-export interface Messaggio {
-  segno: SegnoAvviso
-  titolo: string
-  testo?: string
-  azione?: string
-  onAzione?: () => void
-}
-
 export interface Avanzamento {
   fatti: number
   tot: number
@@ -34,12 +27,6 @@ export interface Avanzamento {
 // "1 folder" or "n folders"
 const cartelle = (n: number) =>
   t(n === 1 ? "selection.folders.one" : "selection.folders.many", { n: numero(n) })
-
-// the error code in an API refusal's detail, or empty
-function codice(errore: unknown): string {
-  const d = (errore as { detail?: { code?: unknown } } | null)?.detail
-  return typeof d === "object" && d !== null && typeof d.code === "string" ? d.code : ""
-}
 
 /** Perche' un frame non e' andato, con la cartella o il file (tavola, `perche`). */
 function perche(motivo: string, az: Azione, cartella: string, file: string): string {
@@ -62,7 +49,7 @@ function perche(motivo: string, az: Azione, cartella: string, file: string): str
  */
 export function useGestiFile(dove: (id: number) => string, nome: (id: number) => string) {
   const cache = useQueryClient()
-  const [messaggio, setMessaggio] = useState<Messaggio | null>(null)
+  const [messaggio, setMessaggio] = useState<ContenutoAvviso | null>(null)
   const [avanza, setAvanza] = useState<Avanzamento | null>(null)
   const [eliminati, setEliminati] = useState({ n: 0, byte: 0 })
   const rileggi = () => cache.invalidateQueries({ queryKey: CHIAVE })
@@ -71,7 +58,7 @@ export function useGestiFile(dove: (id: number) => string, nome: (id: number) =>
     setMessaggio({
       segno: "!",
       titolo: t(
-        codice(e) === "worker_busy" ? "selection.why.worker_busy" : "selection.why.generic",
+        codiceDi(e) === "worker_busy" ? "selection.why.worker_busy" : "selection.why.generic",
       ),
     })
   }
@@ -197,7 +184,7 @@ export function useGestiFile(dove: (id: number) => string, nome: (id: number) =>
       body: { frame_ids: p.frames, trash: p.trash },
     })
     if (error || !data) {
-      if (codice(error) === "trash_changed") {
+      if (codiceDi(error) === "trash_changed") {
         const d = (error as unknown as { detail: { plan: Piano } }).detail
         return d.plan
       }
@@ -537,7 +524,13 @@ export function ChiediElimina({
 }
 
 // the frame selection's last file message as a notice block, or nothing
-export function Avvisi({ messaggio, formato }: { messaggio: Messaggio | null; formato: Formato }) {
+export function Avvisi({
+  messaggio,
+  formato,
+}: {
+  messaggio: ContenutoAvviso | null
+  formato: Formato
+}) {
   if (!messaggio) return null
   return (
     // Avviso announces itself: a status around it would be read twice

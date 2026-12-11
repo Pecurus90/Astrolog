@@ -8,6 +8,7 @@ import { type TouchEvent, useEffect, useRef, useState } from "react"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { Finestra } from "./componenti/Finestra"
+import { IconaATratto } from "./componenti/IconaATratto"
 import { Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
 import { type Chiave, t } from "./i18n"
@@ -155,25 +156,6 @@ const CELLE = [
   "100% 100%",
 ]
 
-// 18 px line icon from an SVG path, for the preview's round buttons
-function Icona({ d }: { d: string }) {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 18 18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={d} />
-    </svg>
-  )
-}
-
 /** I tondi sull'immagine: le tre viste e lo schermo intero. */
 function Strato({
   zoom,
@@ -198,7 +180,7 @@ function Strato({
             title={t(o.l)}
             onClick={() => setZoom(o.k)}
           >
-            <Icona d={o.d} />
+            <IconaATratto d={o.d} lato={18} quadro={18} />
           </button>
         ))}
       </div>
@@ -209,7 +191,7 @@ function Strato({
         aria-label={t("selection.frame.fullscreen")}
         title={t("selection.frame.fullscreen")}
       >
-        <Icona d={FULL} />
+        <IconaATratto d={FULL} lato={18} quadro={18} />
       </button>
     </div>
   )

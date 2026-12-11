@@ -6,12 +6,11 @@ import { Sezione } from "./Sezione"
 import { provaDegliOggetti, provaDegliStrumenti } from "./Soggetti"
 import { BANDE, nomeDellaBanda } from "./bande"
 import type { components } from "./api/schema"
+import type { Band as Banda, FilterCandidate as Mio } from "./api/tipi"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 
 type Filtro = components["schemas"]["FilterOut"]
-type Mio = components["schemas"]["FilterCandidate"]
 type Risposta = components["schemas"]["FilterEdit"]
-type Banda = components["schemas"]["BandIn"]["band"]
 
 /**
  * I filtri che l'app ha trovato negli header e **non riconosce** (Marco, 25/9/2026): "che filtro e'

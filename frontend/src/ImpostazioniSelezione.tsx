@@ -11,6 +11,7 @@ import { Tema, type Formato } from "./componenti/Tema"
 import { useTestoInAttesa } from "./componenti/testoInAttesa"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
+import type { RuleIn as RigaIn } from "./api/tipi"
 import { nomeDelFiltro } from "./FiltriUsati"
 import { SalvataggioFallito } from "./ImpostazioniGenerale"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
@@ -21,7 +22,6 @@ import { Accensione } from "./SelezioneSoglie"
 type Setup = components["schemas"]["StartSetupOut"]
 type Righe = components["schemas"]["StartRowsOut"]
 type Riga = components["schemas"]["StartRuleOut"]
-type RigaIn = components["schemas"]["RuleIn"]
 
 // Query key of the frame selection's starting rules, per setup and filter.
 const PARTENZE = [...CHIAVE, "starts"] as const

@@ -109,6 +109,16 @@ describe("la carta Progetti in corso", () => {
     expect(riga.getAttribute("href")).toBe("/progetti?p=1")
   })
 
+  it("un pannello coi soli frame senza tempo dice «senza durata», non zero ore (#141)", async () => {
+    const pannelli = [
+      { panel: 1, done_s: 21600, frames: 72, untimed: 0, goal_s: 27000, done_pct: 80 },
+      { panel: 2, done_s: 0, frames: 4, untimed: 4, goal_s: 27000, done_pct: 0 },
+    ]
+    await montaDashboard({ altre: progetti([{ ...NGC, panels: pannelli }]) })
+    const c = await carta()
+    expect(c.getByText("pannello 1: 6 h · pannello 2: senza durata")).toBeDefined()
+  })
+
   it("per ore mette prima chi ne ha fatte di piu', meglio stanotte chi ne posa di piu'", async () => {
     await montaDashboard({ altre: progetti([NGC, IC]) })
     const c = await carta()

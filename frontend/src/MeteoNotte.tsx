@@ -6,7 +6,8 @@ import type { Formato } from "./componenti/Tema"
 import { type Chiave, numero, oraDelSito, t } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { type Accesa, MeteoCielo, oreSotto, UMIDITA } from "./MeteoCielo"
-import { type Codice, type Meteo, type Notte, capiDellaFinestra, protagonista } from "./MeteoDati"
+import { type Codice, type Notte, capiDellaFinestra, protagonista } from "./MeteoDati"
+import type { WeatherOut as Meteo } from "./api/tipi"
 
 export type Obiettivo = "deep" | "sole"
 

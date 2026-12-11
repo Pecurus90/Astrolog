@@ -1,12 +1,9 @@
 import { useState } from "react"
 
 import type { PlannerCreate } from "./api/planner"
-import type { components } from "./api/schema"
+import type { CreateRow as Riga, FilterRowIn as RigaChiesta } from "./api/tipi"
 import { CampoIntero, NIENTE, SceltaBinning, binningDi } from "./componenti/CampoIntero"
 import { numero, oreEMinuti, t, unite } from "./i18n"
-
-type RigaChiesta = components["schemas"]["FilterRowIn"]
-type Riga = components["schemas"]["CreateRow"]
 
 // [T] tavola v93 Planner:966: five frames a step, five at least
 const PASSO_STELLE = 5
