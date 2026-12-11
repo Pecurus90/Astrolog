@@ -626,6 +626,7 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 - `_pattern` funzione: Inside an extended form space and hyphen are the same and may be missing: `Wolf-Rayet`, `Wolf Rayet` and `WolfRayet` are one catalogue.
 - `key` funzione: `NGC 224` -> `NGC|224`: one key written at load and searched here, instead of normalising columns inside the query, so the index is really used.
 - `parse` funzione: `(catalogue, number)`: `M31`, `M 31`, `M 031` and `Messier 31` are the same object.
+- `sort_key` funzione: Sort key of a designation: catalogue code, then its number by value, then the text.
 
 ## backend/astrolog/catalog/family.py
 
@@ -718,6 +719,7 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 - `WEATHER_MODELS` costante: A weather model outside this list would give an empty page with no reason.
 - `_YOURS` costante: source of a factory value no convention fixes
 - `_fraction` funzione: ING writes the Moon as a lit fraction: 25 -> "0,25", Italian comma.
+- `ahead_values` funzione: The `AHEAD_KEYS` values in key order: a project's group and its tonight are rewritten when they change.
 - `defaults` funzione: Factory value of every preference key.
 - `hint` funzione: The last four characters: enough to answer "is it the one I entered?".
 - `moon_avoidance` funzione: (distance at full Moon, days to its half) for `vocab.filters.MoonBand`.
@@ -2844,6 +2846,7 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 - `ALONE` costante: Frames no confirmed mosaic took and no open project holds: a mosaic's frames count in its row.
 - `CARRIED` costante: Kinds the frame carries in a column of its own; forgetting one where hours are tied or a piece is detached makes a merge crash.
 - `CHOSEN_ONLY` costante: Kinds no capture software writes: on the frame only by the user's choice on its rig.
+- `COUNTING` costante: SQL: panel `p` counts in its mosaic.
 - `ON_THE_FRAME` costante: Kinds the frame names itself, each with its `<kind>_raw`; a copy of this list elsewhere would let a new kind be created but never renamed, so it is reborn as a duplicate.
 - `ORDER_BY_TIME` costante: SQL: most integration first.
 - `OUT_OF_PROJECTS` costante: Frames no open project holds (archivio.md: the Archive shows finished work).
@@ -3344,7 +3347,6 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 
 ## backend/astrolog/spine/mosaic_proposals.py
 
-- `COUNTING` costante: SQL: panel `p` counts in its mosaic.
 - `LIVE` costante: A single panel is a subject shot normally. The rule for readers, answerers and the key sweep.
 - `PANEL_FRAMES` costante: The frames of the panels that count: whom a mosaic touches, and whom `mosaic_describe` names it after when the catalog has nothing.
 - `_MOSAICS` costante: Every live mosaic with its answer, panels, rig and frame counts.
@@ -3734,7 +3736,6 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 - `_last` funzione: Missing values last whichever the direction.
 - `_limits_ok` funzione: Whether an entry's magnitude, surface brightness, size, Dec and RA are within the Criteri.
 - `_minutes` funzione: Visible minutes per object for the choice; chosen sectors add up, each sample in one. Altitude off the written grid (Impostazioni just changed): the nearest written one.
-- `_number` funzione: Sort key of a designation: catalogue code, then its number by value, then the text.
 - `_projects` funzione: In corso as the Progetti page; hours at the Criteri's altitude and Moon, any direction.
 - `_ra_within` funzione: Circular: from 300 to 30 goes through 0, as the tavola (Planner v84:845).
 - `_row` funzione: A list row: the entry with tonight's minutes and point, its shots and its project.
@@ -3779,7 +3780,6 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 - `_hits` funzione: The found objects as result rows, with catalogue data and whether the Archive holds them.
 - `_misspelt` funzione: Whether the query is one edit from the name or from one of its long enough words.
 - `_names` funzione: Every name to read as text: (key, name shown, loose text).
-- `_number` funzione: Sort key of a designation: catalogue code, then its number by value, then the text.
 - `_order` funzione: Strongest match; then the archive, the shorter designation while typing, the known objects (a common name or Messier), the brighter (tavola cupola.js:74).
 - `_raw_key` funzione: A code the parser does not read is still in the table as `CODE|NUMBER` (catalog/load.py).
 - `_texts` funzione: Objects whose common or added name holds the query, best match each; misspelt only if nothing else matched and allowed.

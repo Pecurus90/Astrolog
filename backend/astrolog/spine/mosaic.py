@@ -10,6 +10,7 @@ from typing import Any, NamedTuple
 from ..db.inserted import inserted_id
 from . import (
     archive_criteria,
+    counts,
     mosaic_describe,
     mosaic_proposals,
     mosaic_split,
@@ -105,8 +106,8 @@ _SWEEP_MOSAICS = (
 )
 # The listed panels that are in a mosaic and count in it.
 _GROWING = (
-    f"SELECT {_PANEL_COLUMNS} FROM panels WHERE id IN (SELECT value FROM json_each(?))"  # noqa: S608
-    " AND mosaic_id IS NOT NULL AND counts_in_mosaic = 1 ORDER BY id"
+    f"SELECT {_PANEL_COLUMNS} FROM panels p WHERE id IN (SELECT value FROM json_each(?))"  # noqa: S608
+    f" AND mosaic_id IS NOT NULL AND {counts.COUNTING} ORDER BY id"
 )
 # A twin panel's mosaic.
 _TWIN_MOSAIC = "SELECT mosaic_id FROM panels WHERE id = ?"
@@ -451,7 +452,7 @@ def _write_key(conn: sqlite3.Connection, mosaic_id: int) -> None:
     said = object_answer.mosaic_word(answer_of(conn, key))
     confirmed = key if said == decl.MosaicAnswer.YES else None
     conn.execute(
-        "UPDATE frames SET mosaic_key = CASE WHEN p.counts_in_mosaic = 1 THEN ? END"
+        f"UPDATE frames SET mosaic_key = CASE WHEN {counts.COUNTING} THEN ? END"  # noqa: S608 - constant fragments
         " FROM panels p WHERE frames.panel_id = p.id AND p.mosaic_id = ?",
         (confirmed, mosaic_id),
     )

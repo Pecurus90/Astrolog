@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from astrolog.catalog import load
+from astrolog.catalog import designation, load
 from astrolog.catalog.fuzzy import loose, within_one_edit
 from astrolog.spine import planner_search
 from astrolog.spine.online_names import key_of
@@ -204,11 +204,11 @@ def test_without_magnitude_last_then_by_number():
 
 
 def test_a_name_splits_into_code_number_and_rest():
-    assert planner_search._number("NGC 7000") == ("NGC", 7000, "7000")
-    assert planner_search._number("WR 145a") == ("WR", 145, "145a")
-    assert planner_search._number("Abell 2151 A") == ("Abell", 2151, "2151 A")
-    assert planner_search._number("Melotte") == ("Melotte", 0, "")
-    assert planner_search._number("Ced B") == ("Ced", 0, "B")
+    assert designation.sort_key("NGC 7000") == ("NGC", 7000, "7000")
+    assert designation.sort_key("WR 145a") == ("WR", 145, "145a")
+    assert designation.sort_key("Abell 2151 A") == ("Abell", 2151, "2151 A")
+    assert designation.sort_key("Melotte") == ("Melotte", 0, "")
+    assert designation.sort_key("Ced B") == ("Ced", 0, "B")
 
 
 def test_a_raw_key_is_code_and_the_rest():

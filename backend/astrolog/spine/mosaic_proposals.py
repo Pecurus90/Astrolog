@@ -9,19 +9,17 @@ from . import declarations as decl
 from . import objects as obj
 
 # A single panel is a subject shot normally. The rule for readers, answerers and the key sweep.
-LIVE = """
+LIVE = f"""
 SELECT p.mosaic_id, COUNT(DISTINCT f.panel_id) AS panels
 FROM panels p JOIN frames f ON f.panel_id = p.id AND f.copy_of IS NULL
-WHERE p.mosaic_id IS NOT NULL AND p.counts_in_mosaic = 1
-GROUP BY p.mosaic_id HAVING COUNT(DISTINCT f.panel_id) > 1
-"""
+WHERE p.mosaic_id IS NOT NULL AND {counts.COUNTING}
+GROUP BY p.mosaic_id HAVING COUNT(DISTINCT f.panel_id) > 1"""  # noqa: S608 - constant fragments
 
 # A rig changes panel by panel (`mosaic._stays`): the mosaic says the one of its longest panel.
-_RIG = """
+_RIG = f"""
 (SELECT p.rig_id FROM panels p JOIN frames f ON f.panel_id = p.id AND f.copy_of IS NULL
- WHERE p.mosaic_id = m.id AND p.counts_in_mosaic = 1
- GROUP BY p.id ORDER BY COALESCE(SUM(f.exposure_s), 0) DESC, COUNT(*) DESC, p.id LIMIT 1)
-"""
+ WHERE p.mosaic_id = m.id AND {counts.COUNTING}
+ GROUP BY p.id ORDER BY COALESCE(SUM(f.exposure_s), 0) DESC, COUNT(*) DESC, p.id LIMIT 1)"""  # noqa: S608 - constant fragments
 
 # Every live mosaic with its answer, panels, rig and frame counts.
 _MOSAICS = f"""
@@ -36,11 +34,10 @@ ORDER BY m.id
 # The frames of the panels that count: whom a mosaic touches, and whom `mosaic_describe` names it
 # after when the catalog has nothing.
 PANEL_FRAMES = "panels p JOIN frames f ON f.panel_id = p.id"
-COUNTING = "p.counts_in_mosaic = 1"  # SQL: panel `p` counts in its mosaic.
 
 # Each panel frames a different part of the complex, identified as a different object.
 _SUBJECTS = obj.subjects_sql(
-    "p.mosaic_id", PANEL_FRAMES, f"AND p.mosaic_id IS NOT NULL AND {COUNTING}"
+    "p.mosaic_id", PANEL_FRAMES, f"AND p.mosaic_id IS NOT NULL AND {counts.COUNTING}"
 )
 
 
@@ -68,7 +65,9 @@ def candidates(conn: sqlite3.Connection) -> list[Proposal]:
     """Oldest first, with the answer given and the name the user said; an answered one stays, so
     one can change one's mind."""
     subjects = obj.subjects_of(conn.execute(_SUBJECTS))
-    proofs = frame_proofs.of(conn, "p.mosaic_id", source=PANEL_FRAMES, where=f"AND {COUNTING}")
+    proofs = frame_proofs.of(
+        conn, "p.mosaic_id", source=PANEL_FRAMES, where=f"AND {counts.COUNTING}"
+    )
     titles = rigs.titles(conn)
     rows = []
     for r in conn.execute(_MOSAICS, (decl.EntityType.MOSAIC, decl.MOSAIC_FIELD)):

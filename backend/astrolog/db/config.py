@@ -247,6 +247,12 @@ VIEW_KEYS = frozenset({"planner_alt_deg"})
 SELECTION_KEYS = frozenset({"moon_limit_pct", "planner_alt_deg"})
 
 
+def ahead_values(prefs: Preferences) -> list[Any]:
+    """The `AHEAD_KEYS` values in key order: a project's group and its tonight are rewritten
+    when they change."""
+    return [getattr(prefs, k) for k in sorted(AHEAD_KEYS)]
+
+
 def moon_rule_holds(prefs: Preferences) -> bool:
     """Marginal never under good, or a night would be marginal and good at once."""
     return prefs.moon_limit_pct >= prefs.moon_good_pct

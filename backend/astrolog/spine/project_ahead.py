@@ -194,7 +194,7 @@ def refresh(conn: sqlite3.Connection, today: dt.date) -> int:
     bands = project_seasons.goal_bands(conn)
     last = dict(conn.execute(project_frames.LAST_NIGHTS).fetchall())
     written = dict(conn.execute("SELECT project_id, basis FROM project_ahead").fetchall())
-    keys = [getattr(prefs, k) for k in sorted(config.AHEAD_KEYS)]
+    keys = config.ahead_values(prefs)
     place = None if site is None else site.place()
     nights = Nights(site, prefs) if site and site.timezone else None
     rows = []

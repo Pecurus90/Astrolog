@@ -10,6 +10,7 @@ from enum import StrEnum
 
 import numpy as np
 
+from ..catalog import designation
 from ..catalog.family import TYPE_FAMILY, Family
 from ..db import config
 from ..site_of import home_site
@@ -325,16 +326,9 @@ def _last(value: float | str | None, *, descending: bool = False) -> tuple[bool,
     return (False, -value if descending and not isinstance(value, str) else value)
 
 
-def _number(name: str) -> tuple[str, int, str]:
-    """Sort key of a designation: catalogue code, then its number by value, then the text."""
-    code, _, rest = name.partition(" ")
-    digits = "".join(ch for ch in rest if ch.isdigit())
-    return code, int(digits) if digits else 0, rest
-
-
 def _tie(r: Row) -> tuple[object, ...]:
     """Tie-break of the lists: well-known objects first, then brighter, then by designation."""
-    return (not r.entry.known, *_last(r.entry.magnitude), _number(r.entry.name))
+    return (not r.entry.known, *_last(r.entry.magnitude), designation.sort_key(r.entry.name))
 
 
 # Sort key of each list order, missing values last; ties by `_tie`, except catalogue
@@ -342,9 +336,9 @@ def _tie(r: Row) -> tuple[object, ...]:
 _ORDERS: dict[Order, Callable[[Row], tuple[object, ...]]] = {
     Order.HOURS: lambda r: (*_last(r.visible_min, descending=True), *_tie(r)),
     Order.ALTITUDE: lambda r: (*_last(r.highest_alt, descending=True), *_tie(r)),
-    Order.CATALOGUE: lambda r: _number(r.entry.name),
+    Order.CATALOGUE: lambda r: designation.sort_key(r.entry.name),
     Order.SIZE: lambda r: (*_last(r.entry.size_major, descending=True), *_tie(r)),
-    Order.MAGNITUDE: lambda r: (*_last(r.entry.magnitude), _number(r.entry.name)),
+    Order.MAGNITUDE: lambda r: (*_last(r.entry.magnitude), designation.sort_key(r.entry.name)),
     Order.SURFACE: lambda r: (*_last(r.entry.surface), *_tie(r)),
     Order.HIGHEST_AT: lambda r: (*_last(r.highest_at), *_tie(r)),
 }

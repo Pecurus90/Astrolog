@@ -7,6 +7,7 @@ import sqlite3
 from .. import units
 from ..catalog import lookup
 from ..catalog.load import unit_vector
+from . import counts
 from . import mosaic_proposals as proposals
 from . import objects as obj
 
@@ -15,8 +16,8 @@ def describe(conn: sqlite3.Connection, mosaic_id: int) -> None:
     """The catalog entry the centre falls in, or the nearest within the mosaic; without one, the
     subject with the most frames."""
     centres = conn.execute(
-        "SELECT ra_deg, dec_deg, radius_deg FROM panels"
-        " WHERE mosaic_id = ? AND counts_in_mosaic = 1",
+        "SELECT ra_deg, dec_deg, radius_deg FROM panels p"  # noqa: S608 - constant fragments
+        f" WHERE mosaic_id = ? AND {counts.COUNTING}",
         (mosaic_id,),
     ).fetchall()
     ra, dec = _mean_direction([(c["ra_deg"], c["dec_deg"]) for c in centres])
@@ -48,7 +49,7 @@ def _most_frames(conn: sqlite3.Connection, mosaic_id: int) -> str:
     rows = conn.execute(
         f"SELECT o.catalog_slug, o.id, {obj.NAME_COLUMNS}"  # noqa: S608 - constant fragments
         f" FROM {proposals.PANEL_FRAMES} JOIN objects o ON o.id = f.object_id"
-        f" WHERE p.mosaic_id = ? AND {proposals.COUNTING} AND f.copy_of IS NULL",
+        f" WHERE p.mosaic_id = ? AND {counts.COUNTING} AND f.copy_of IS NULL",
         (mosaic_id,),
     ).fetchall()
     names = [obj.label(r) for r in rows]

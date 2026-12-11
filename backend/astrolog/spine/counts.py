@@ -61,6 +61,7 @@ OUT_OF_PROJECTS = (
 # Frames no confirmed mosaic took and no open project holds: a mosaic's frames count in its row.
 ALONE = f"f.mosaic_key IS NULL AND {OUT_OF_PROJECTS}"
 _OF_MOSAIC = "f.mosaic_key = r.mosaic_key"  # SQL: frame `f` belongs to row `r`'s mosaic.
+COUNTING = "p.counts_in_mosaic = 1"  # SQL: panel `p` counts in its mosaic.
 
 
 class Subject(StrEnum):
@@ -84,8 +85,8 @@ _SUBJECTS = {
     Subject.FILTER: "f.filter_id = x.id",
     Subject.MOSAIC: _OF_MOSAIC,
     # what Da confermare proposes, answered or not
-    Subject.PROPOSAL: "f.panel_id IN (SELECT p.id FROM panels p WHERE p.mosaic_id = m.id"
-    " AND p.counts_in_mosaic = 1)",
+    Subject.PROPOSAL: "f.panel_id IN (SELECT p.id FROM panels p WHERE p.mosaic_id = m.id"  # noqa: S608
+    f" AND {COUNTING})",
     # an Archive row: a mosaic, or an object with only its frames outside mosaics
     Subject.ROW: f"({_OF_MOSAIC} OR (r.mosaic_key IS NULL AND f.object_id = r.id AND {ALONE}))",
     # optics and camera through the rig, the carried kinds through the frame's own columns

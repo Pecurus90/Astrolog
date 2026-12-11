@@ -182,13 +182,6 @@ def _hits(conn: sqlite3.Connection, found: dict[str, tuple[Match, str]]) -> list
     ]
 
 
-def _number(name: str) -> tuple[str, int, str]:
-    """Sort key of a designation: catalogue code, then its number by value, then the text."""
-    code, _, rest = name.partition(" ")
-    digits = "".join(c for c in rest if c.isdigit())
-    return code, int(digits) if digits else 0, rest
-
-
 def _order(hit: NameHit) -> tuple[object, ...]:
     """Strongest match; then the archive, the shorter designation while typing, the known
     objects (a common name or Messier), the brighter (tavola cupola.js:74)."""
@@ -199,7 +192,7 @@ def _order(hit: NameHit) -> tuple[object, ...]:
         len(hit.name) if hit.match == Match.DESIGNATION_START else 0,
         not known,
         math.inf if hit.magnitude is None else hit.magnitude,
-        _number(hit.name),
+        designation.sort_key(hit.name),
     )
 
 

@@ -80,3 +80,10 @@ def key(raw: str | None) -> str | None:
     columns inside the query, so the index is really used."""
     parsed = parse(raw)
     return f"{parsed[0].upper()}|{parsed[1]}" if parsed else None
+
+
+def sort_key(name: str) -> tuple[str, int, str]:
+    """Sort key of a designation: catalogue code, then its number by value, then the text."""
+    code, _, rest = name.partition(" ")
+    digits = "".join(c for c in rest if c.isdigit())
+    return code, int(digits) if digits else 0, rest

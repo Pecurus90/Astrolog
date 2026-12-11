@@ -91,7 +91,7 @@ def refresh(conn: sqlite3.Connection, tonight: dt.date) -> int:
     place = None if site is None else site.place()
     hours = forecast_hours(conn, site.id, day) if site else []
     light = [(h["at"], h.get("transparency")) for h in hours]
-    keys = [getattr(prefs, k) for k in sorted(config.AHEAD_KEYS)]
+    keys = config.ahead_values(prefs)
     nights = Nights(site, prefs) if site and site.timezone else None
     written = dict(conn.execute("SELECT project_id, basis FROM project_tonight").fetchall())
     rows, kept = [], []
