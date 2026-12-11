@@ -57,9 +57,7 @@ export function rigaDelCampo(s: SetupFrame): string {
 export function campionamento(s: SetupFrame): string {
   const c = s.sampling.seeing_class
   if (c === null) return ""
-  const parola = t(
-    c === "severe_under" ? "meteo.sampling.under" : (`meteo.sampling.${c}` as Chiave),
-  )
+  const parola = t(`meteo.sampling.${c}` as Chiave)
   const p = s.sampling.pixel_max_um
   const consiglio =
     c === "over"

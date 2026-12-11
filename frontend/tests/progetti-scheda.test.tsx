@@ -572,7 +572,6 @@ describe("le misure", () => {
   })
 
   it.each([
-    ["severe_under", "sottocampionata (grave)"],
     ["under", "sottocampionata"],
     ["over", "sovracampionata"],
   ])("il campionamento %s si dice %s", async (classe, parole) => {

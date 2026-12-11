@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5336 (funzioni 2914, componenti 409, costanti 2013).
+Voci: 5335 (funzioni 2914, componenti 409, costanti 2012).
 
 ## backend/astrolog/__main__.py
 
@@ -1021,10 +1021,9 @@ Voci: 5336 (funzioni 2914, componenti 409, costanti 2013).
 ## backend/astrolog/levels.py
 
 - `IDEAL_HIGH_PX` costante: Upper edge of the ideal star FWHM, pixels; past it oversampled.
-- `IDEAL_LOW_PX` costante: Lower edge of the ideal star FWHM, pixels.
+- `IDEAL_LOW_PX` costante: Lower edge of the ideal star FWHM, pixels: under it undersampled (three classes, #141).
 - `MOON_BRIGHT_PCT` costante: Moon lit percent from which the time is bright, past grey.
 - `MOON_GREY_PCT` costante: The Moon's lit percent: dark time under 0.25, grey to 0.65, then bright
-- `SEVERE_UNDER_PX` costante: FWHM in pixels: under 1.5 badly undersampled, 2-3 ideal, past 3 oversampled
 - `SHOWN_DIGITS` costante: Arcsec as the page shows them, so "limite 0,7" and an hour at 0,7 agree.
 - `TILT_GOOD_PCT` costante: Tilt across the field, percent, up to which it is good.
 - `TILT_PROBLEM_PCT` costante: Tilt across the field, percent, from which it is a problem.
@@ -5904,7 +5903,7 @@ Voci: 5336 (funzioni 2914, componenti 409, costanti 2013).
 ## frontend/src/ProgettiScheda.tsx
 
 - `AvanzamentoDi` componente: The ring and the bars (`Avanzamento`), the same as the Dashboard's.
-- `CAMPIONAMENTO` costante: word for each sampling verdict: severely under, under, ideal, over
+- `CAMPIONAMENTO` costante: word for each sampling verdict: under, ideal, over
 - `MISURE` costante: Progetti.dc.html `L` (302-303)
 - `Misure` componente: The three medians (`mis`, 252-255): numbers, the sampling in words; no verdict (v77 n.11).
 - `ProgettiScheda` componente: The card of a project (`s`, 222-299): its group, the one full action, the menu, the ring and the bars, the mosaic, the nights and the medians. Every number from the API.

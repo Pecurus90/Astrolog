@@ -233,7 +233,7 @@ describe("Inquadratura, le righe del setup", () => {
     expect(campionamento(setup({}, { seeing_class: "under" }))).toBe(
       "sottocampionato · Dithering e drizzle, con molti frame.",
     )
-    const grave = campionamento(setup({}, { seeing_class: "severe_under", pixel_max_um: 3.8 }))
+    const grave = campionamento(setup({}, { seeing_class: "under", pixel_max_um: 3.8 }))
     expect(grave.startsWith("sottocampionato · ")).toBe(true)
     expect(grave).toContain("3,8")
   })

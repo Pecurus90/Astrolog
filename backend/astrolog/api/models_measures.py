@@ -12,7 +12,7 @@ MeasureOutcome = Literal[
 ]
 SqmOutcome = Literal["measured", "calibration_failed", "no_altitude", "unreadable"]
 Level = Literal["go", "marginal", "nogo"]
-SamplingClassOut = Literal["severe_under", "under", "ideal", "over"]
+SamplingClassOut = Literal["under", "ideal", "over"]
 
 
 class MeasureOut(BaseModel):

@@ -1496,8 +1496,8 @@ CREATE TABLE pipeline_measures (
   hfd_corner_3_px REAL CHECK (hfd_corner_3_px > 0),
   hfd_corner_4_px REAL CHECK (hfd_corner_4_px > 0),
   hfd_centre_px   REAL CHECK (hfd_centre_px > 0),
-  -- campionamento della FWHM (ADR 0022): sotto 1,5 px grave, 2-3 ideale
-  sampling_class TEXT CHECK (sampling_class IN ('severe_under', 'under', 'ideal', 'over')),
+  -- campionamento della FWHM (ADR 0022): sotto 2 px sottocampionata, 2-3 ideale, oltre sovracampionata
+  sampling_class TEXT CHECK (sampling_class IN ('under', 'ideal', 'over')),
   elongation_angle_deg REAL CHECK (elongation_angle_deg >= 0 AND elongation_angle_deg < 180),  -- antiorario da +x
   elongation_coherence REAL CHECK (elongation_coherence >= 0 AND elongation_coherence <= 1),  -- eq. 28-29
   -- scala di luminosita' (transparency.py, Image Analysis par. 2.1.7): mediana del log10 del flusso
@@ -1865,7 +1865,7 @@ CREATE TABLE project_measures (
   eccentricity REAL,
   sqm          REAL,
   -- `levels.sampling_class` sulla mediana in px (ADR 0022); NULL senza
-  sampling     TEXT CHECK (sampling IN ('severe_under', 'under', 'ideal', 'over'))
+  sampling     TEXT CHECK (sampling IN ('under', 'ideal', 'over'))
 ) STRICT;
 
 -- DERIVATO. I mesi buoni di un progetto al sito di casa (planner.md, "Le soglie dell'utente";
@@ -2096,7 +2096,7 @@ CREATE TABLE night_measures (
   trend     TEXT CHECK (trend IS NULL OR (json_valid(trend) AND json_type(trend) = 'array')),
   -- il giudizio della mediana con la regola del frame: tilt (ADR 0044), campionamento (ADR 0022)
   verdict   TEXT CHECK (verdict IN ('go', 'marginal', 'nogo',
-    'severe_under', 'under', 'ideal', 'over')),
+    'under', 'ideal', 'over')),
   -- 1: fondo, rumore, SQM con valori da piu' filtri: si confrontano solo per filtro (MisureFrame 236)
   per_filter INTEGER NOT NULL CHECK (per_filter IN (0, 1)),
   -- perche' lo SQM manca all'insieme, se i frame misurati lo dicono (MisureFrame 236); NULL: altro
@@ -2153,7 +2153,7 @@ CREATE TABLE object_measures (
   high        REAL,
   trend       TEXT CHECK (trend IS NULL OR (json_valid(trend) AND json_type(trend) = 'array')),
   verdict     TEXT CHECK (verdict IN ('go', 'marginal', 'nogo',
-    'severe_under', 'under', 'ideal', 'over')),
+    'under', 'ideal', 'over')),
   per_filter  INTEGER NOT NULL CHECK (per_filter IN (0, 1)),
   silent      TEXT CHECK (silent IN ('sqm_not_this_filter', 'needs_camera_bias')),  -- come sopra
   CHECK (silent IS NULL OR (key = 'sqm' AND median IS NULL)),

@@ -1383,3 +1383,9 @@ le righe che non hanno un campo.
   indicata») e la finestra della notte («ottica + camera»). App: ovunque il titolo della carta
   (`corto`, 444), «Ottica · Camera» coi nomi corti e «?» per il pezzo che manca (Marco, #141).
   Sotto il nome, nel dettaglio, la coppia per intero resta (`defC`).
+
+## Misure, Progetti -- il campionamento in tre classi (passo 44.3.2.2.B, #141, 11/12)
+
+- **Il gradino grave esce.** Tavola: `soglie.js:100` e DECISIONI 302, 2322 dicono «sottocampionata
+  (grave)» sotto 1,5 px. App: tre classi della FWHM, sotto 2 sottocampionata, 2-3 ideale, oltre
+  sovracampionata (Marco, #141: astronomy.tools, Nyquist, Starizona), come Meteo e Planner.

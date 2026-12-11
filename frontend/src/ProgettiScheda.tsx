@@ -467,9 +467,8 @@ function Sotto({ s, formato, senzaCasa }: { s: Scheda; formato: Formato; senzaCa
   )
 }
 
-// word for each sampling verdict: severely under, under, ideal, over
+// word for each sampling verdict: under, ideal, over
 const CAMPIONAMENTO: Record<string, Chiave> = {
-  severe_under: "measures.sampling.severe_under",
   under: "measures.sampling.under",
   ideal: "measures.sampling.ideal",
   over: "measures.sampling.over",

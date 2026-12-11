@@ -4378,7 +4378,7 @@ export interface components {
              * Sampling Class
              * @description FWHM in px, ADR 0022.
              */
-            sampling_class: ("severe_under" | "under" | "ideal" | "over") | null;
+            sampling_class: ("under" | "ideal" | "over") | null;
             /**
              * Angle Axis
              * @description Stars' long axis on the sky.
@@ -5301,7 +5301,7 @@ export interface components {
              * Verdict
              * @description The median judged by the frame's own rule: `hfd_tilt_pct` the tilt (ADR 0044), `fwhm_px` the sampling (ADR 0022); null for the others.
              */
-            verdict: ("go" | "marginal" | "nogo" | "severe_under" | "under" | "ideal" | "over") | null;
+            verdict: ("go" | "marginal" | "nogo" | "under" | "ideal" | "over") | null;
             /**
              * Silent
              * @description Why `median` is null: frames still to be measured, or none of the measured has it. Sky brightness says why when its measured frames do: none is L or colour, or colour frames need the camera's bias (MisureFrame 236). Other reasons are in each frame's measures. Null with a median.
@@ -5364,7 +5364,7 @@ export interface components {
              * Sampling
              * @description The sampling from the FWHM in px; null without it.
              */
-            sampling: ("severe_under" | "under" | "ideal" | "over") | null;
+            sampling: ("under" | "ideal" | "over") | null;
             /**
              * Angle Axis
              * @description The stars' long axis on the sky; null: round stars or not solved.
@@ -8181,7 +8181,7 @@ export interface components {
          * SamplingClass
          * @enum {string}
          */
-        SamplingClass: "severe_under" | "under" | "ideal" | "over";
+        SamplingClass: "under" | "ideal" | "over";
         /** SamplingOut */
         SamplingOut: {
             /** @description Against the forecast seeing (ADR 0021); null without it. */

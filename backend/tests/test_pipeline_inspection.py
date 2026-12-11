@@ -110,7 +110,7 @@ def test_no_stars_no_inspection() -> None:
 @pytest.mark.parametrize(
     ("fwhm_px", "sampled"),
     [
-        (1.4, SamplingClass.SEVERE_UNDER),
+        (1.4, SamplingClass.UNDER),  # #141: tre classi, il gradino grave esce
         (1.5, SamplingClass.UNDER),
         (1.99, SamplingClass.UNDER),
         (2.0, SamplingClass.IDEAL),

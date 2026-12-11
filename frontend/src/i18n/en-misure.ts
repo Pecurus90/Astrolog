@@ -101,7 +101,6 @@ export const enMisure = {
   "measures.brighter.W": "brighter to the west",
   "measures.brighter.NW": "brighter to the north-west",
   "measures.sqm.unit": "mag/arcsec\u00B2",
-  "measures.sampling.severe_under": "undersampled (severe)",
   "measures.sampling.under": "undersampled",
   "measures.sampling.ideal": "ideal",
   "measures.sampling.over": "oversampled",

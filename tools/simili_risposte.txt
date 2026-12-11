@@ -676,6 +676,16 @@ frontend/src/ProgettiModifica.tsx ProgettiModifica -> frontend/src/ProgettiSched
 frontend/src/ProgettiModifica.tsx ProgettiModifica -> frontend/src/Progetti.tsx RigaProgetto: diversa perche' quella e' una riga dell'elenco
 frontend/src/ProgettiModifica.tsx ProgettiModifica -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' quella disegna le misure del progetto
 frontend/src/ProgettiModifica.tsx ProgettiModifica -> frontend/src/Progetti.tsx Progetti: diversa perche' quella e' la pagina intera
+backend/astrolog/levels.py sampling_class -> frontend/src/MisureSezioni.tsx campionamento: diversa perche' quella scrive a parole la classe che questa decide
+backend/astrolog/levels.py sampling_class -> backend/astrolog/pipeline/night_measures.py _project_rows: diversa perche' quella scrive le righe delle misure di un progetto
+backend/astrolog/levels.py sampling_class -> frontend/src/MisureDati.ts medianeInTesta: diversa perche' quella sceglie le mediane in testa
+backend/astrolog/levels.py sampling_class -> frontend/src/PlannerInquadraSetup.tsx campionamento: diversa perche' quella scrive a parole la classe dal seeing
+backend/astrolog/levels.py sampling_class -> backend/astrolog/levels.py sampling_of: diversa perche' quella giudica il seeing contro la fascia del setup, questa la FWHM in pixel; le soglie 2 e 3 sono le stesse costanti
+frontend/src/PlannerInquadraSetup.tsx campionamento -> backend/astrolog/spine/planner_setups.py sampling: diversa perche' quella calcola la classe nel backend, questa la scrive
+frontend/src/PlannerInquadraSetup.tsx campionamento -> frontend/src/MisureSezioni.tsx campionamento: diversa perche' quella dice la FWHM dei frame, questa la scala contro il seeing
+frontend/src/PlannerInquadraSetup.tsx campionamento -> backend/astrolog/levels.py sampling_class: diversa perche' quella decide la classe della FWHM
+frontend/src/PlannerInquadraSetup.tsx campionamento -> frontend/src/contiDelSetup.ts campionamento: diversa perche' quella scrive la scala del setup in Attrezzatura
+frontend/src/PlannerInquadraSetup.tsx campionamento -> frontend/src/MeteoCampionamento.tsx ottimo: diversa perche' quella scrive la fascia ottima del Meteo
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

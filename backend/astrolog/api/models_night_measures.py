@@ -9,7 +9,7 @@ from ..measure_list import Group, SkySide, Unit
 
 FrameState = Literal["measured", "estimated", "too_few_stars", "pending"]
 TiltLevel = Literal["go", "marginal", "nogo"]
-Sampling = Literal["severe_under", "under", "ideal", "over"]
+Sampling = Literal["under", "ideal", "over"]
 MedianVerdict = Literal[TiltLevel, Sampling]
 SkyVerdict = Literal["as_site", "brighter"]
 

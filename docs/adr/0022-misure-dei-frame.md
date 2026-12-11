@@ -70,8 +70,8 @@ nessun voto d'insieme e nessuno scarto (lo sceglie l'utente, ADR 0032); dove man
   realistic minimum FWHM is 2 pixels", AstroBin 10757): sotto F "al limite del setup"; F oltre
   3" "non giudicabile su questo setup", col perche' ("Limite del setup 3.9″: due pixel da 1.94″.").
   Usare F per alzare i bordi e' una scelta di Marco. Lo schema solo relativo e' scartato.
-- **Campionamento**, senza voto: sotto 1,5 px grave (Howell et al. 1996), sotto 2 px
-  sottocampionata, 2-3 ideale (AAVSO; Diffraction Limited), sopra 3 sovracampionata.
+- **Campionamento**, senza voto, tre classi (#141, Marco): sotto 2 px sottocampionata, 2-3
+  ideale (astronomy.tools CCD Suitability; Nyquist, Dhillon PHY217; Starizona), sopra 3 sovracampionata.
 - **Fuoco**: HFD oltre il 5% del 10° percentile della notte e filtro, "fuoco peggiore" (N.I.N.A.,
   `AutofocusAfterHFRIncreaseTrigger.cs`, Default = 5); minimo 10 frame per i giudizi della notte.
 - **Per l'oggetto** (minimo 10 frame, tutte le notti): "SNR basso per l'oggetto", "HFD alta per

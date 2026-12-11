@@ -108,7 +108,6 @@ export const itMisure = {
   "measures.brighter.W": "pi\u00f9 chiaro verso ovest",
   "measures.brighter.NW": "pi\u00f9 chiaro verso nord-ovest",
   "measures.sqm.unit": "mag/arcsec\u00B2",
-  "measures.sampling.severe_under": "sottocampionata (grave)",
   "measures.sampling.under": "sottocampionata",
   "measures.sampling.ideal": "ideale",
   "measures.sampling.over": "sovracampionata",

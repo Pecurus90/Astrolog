@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from ..levels import IDEAL_HIGH_PX, IDEAL_LOW_PX
 from ..optics_limits import seeing_floor_arcsec
 from ..units import field_deg as units_field_deg
 from ..units import scale_arcsec_px, sensor_side_mm
@@ -15,7 +16,7 @@ Number = dict[str, Any]
 
 # Best sampling is 1/3 to 1/2 of the seeing: read backwards, seeing from 2x to 3x the scale.
 # [C astronomy.tools/calculators/ccd_suitability: Nyquist, 0.67-2"/px with 2-4" seeing]
-SEEING_PER_SCALE = (2.0, 3.0)
+SEEING_PER_SCALE = (IDEAL_LOW_PX, IDEAL_HIGH_PX)
 # Guide camera scale range judged good, arcsec/px.
 # [U Waddington, PHD2: "preferred range is roughly between 0.5 and 4 arc-sec/px", 2022]
 GUIDE_SCALE_RANGE = (0.5, 4.0)

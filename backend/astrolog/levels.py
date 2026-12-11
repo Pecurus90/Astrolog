@@ -17,12 +17,10 @@ class Verdict(StrEnum):
 TILT_GOOD_PCT = 10.0  # [C ASTAP manual: "equal or less than 10% ... good"; software-ok]
 # Tilt across the field, percent, from which it is a problem.
 TILT_PROBLEM_PCT = 20.0  # [C ASTAP manual: "equal or more than 20% ... tilt problem"; software-ok]
-# FWHM in pixels: under 1.5 badly undersampled, 2-3 ideal, past 3 oversampled
-SEVERE_UNDER_PX = 1.5  # [C Howell et al. 1996, PASP 108:1074]
-# Lower edge of the ideal star FWHM, pixels.
-IDEAL_LOW_PX = 2.0  # [C AAVSO CCD Photometry Guide; Diffraction Limited]
+# Lower edge of the ideal star FWHM, pixels: under it undersampled (three classes, #141).
+IDEAL_LOW_PX = 2.0  # [C astronomy.tools CCD Suitability; Nyquist, Dhillon PHY217; Starizona]
 # Upper edge of the ideal star FWHM, pixels; past it oversampled.
-IDEAL_HIGH_PX = 3.0  # [C AAVSO CCD Photometry Guide; Diffraction Limited]
+IDEAL_HIGH_PX = 3.0  # [C astronomy.tools CCD Suitability; Nyquist, Dhillon PHY217; Starizona]
 
 
 # The Moon's lit percent: dark time under 0.25, grey to 0.65, then bright
@@ -69,7 +67,6 @@ def shooting(broadband_s: float, narrowband_s: float) -> Shooting | None:
 
 
 class SamplingClass(StrEnum):
-    SEVERE_UNDER = "severe_under"
     UNDER = "under"
     IDEAL = "ideal"
     OVER = "over"
@@ -100,8 +97,6 @@ def sampling_class(fwhm_px: float | None) -> SamplingClass | None:
     """ADR 0022: a frame's FWHM in px, or a night's median of it."""
     if fwhm_px is None:
         return None
-    if fwhm_px < SEVERE_UNDER_PX:
-        return SamplingClass.SEVERE_UNDER
     if fwhm_px < IDEAL_LOW_PX:
         return SamplingClass.UNDER
     return SamplingClass.IDEAL if fwhm_px <= IDEAL_HIGH_PX else SamplingClass.OVER

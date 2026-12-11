@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 516; senza fonte: 0.
-Fonti: C norma: 236; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 152.
+Valori: 514; senza fonte: 0.
+Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 152.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -422,9 +422,8 @@ Fonti: C norma: 236; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 |---|---|---|
 | TILT_GOOD_PCT | `10.0` | C ASTAP manual: "equal or less than 10% ... good"; software-ok |
 | TILT_PROBLEM_PCT | `20.0` | C ASTAP manual: "equal or more than 20% ... tilt problem"; software-ok |
-| SEVERE_UNDER_PX | `1.5` | C Howell et al. 1996, PASP 108:1074 |
-| IDEAL_LOW_PX | `2.0` | C AAVSO CCD Photometry Guide; Diffraction Limited |
-| IDEAL_HIGH_PX | `3.0` | C AAVSO CCD Photometry Guide; Diffraction Limited |
+| IDEAL_LOW_PX | `2.0` | C astronomy.tools CCD Suitability; Nyquist, Dhillon PHY217; Starizona |
+| IDEAL_HIGH_PX | `3.0` | C astronomy.tools CCD Suitability; Nyquist, Dhillon PHY217; Starizona |
 | MOON_GREY_PCT | `25.0` | C ING Technical Note 127: dark time lit fraction under 0.25 |
 | MOON_BRIGHT_PCT | `65.0` | C ING Technical Note 127: grey time to 0.65, then bright |
 
@@ -1157,7 +1156,6 @@ Fonti: C norma: 236; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| SEEING_PER_SCALE | `(2.0, 3.0)` | C astronomy.tools/calculators/ccd_suitability: Nyquist, 0.67-2"/px with 2-4" seeing |
 | GUIDE_SCALE_RANGE | `(0.5, 4.0)` | U Waddington, PHD2: "preferred range is roughly between 0.5 and 4 arc-sec/px", 2022 |
 | DAWES_ARCSEC_MM | `116.0` | C Dawes limit, astronomy.tools/calculators/telescope_capabilities: 116 / aperture mm |
 | FULL_LOAD_PERCENT | `100.0` | P ADR 0021 |
