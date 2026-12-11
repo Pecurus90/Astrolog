@@ -1577,3 +1577,63 @@ backend/astrolog/spine/search.py find -> backend/astrolog/spine/search.py _none:
 backend/astrolog/spine/search.py find -> backend/astrolog/spine/search.py _sites: diversa perche' quella trova i siti
 backend/astrolog/spine/search.py find -> backend/astrolog/spine/search.py _objects: diversa perche' quella fa le righe degli oggetti
 backend/astrolog/spine/search.py find -> backend/astrolog/spine/search.py _examples: diversa perche' quella da' gli esempi del campo vuoto
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/site_of.py home_tonight: diversa perche' quella da' solo la data della notte di casa, questa e' la rotta che legge il cielo scritto
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' quella e' la rotta del calendario lunare, non del cielo di stanotte
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/api/tonight.py _next: diversa perche' quella cerca la prossima fase nel calendario scritto, e la rotta la chiama
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella calcola e scrive il cielo, la rotta lo legge e aggiunge sito, meteo e nomi
+backend/astrolog/api/tonight.py tonight -> backend/astrolog/api/tonight_sky.py rebuild: diversa perche' quella riscrive le righe di tonight_sky, la rotta le legge
+backend/astrolog/api/tonight_sky.py _planet -> backend/astrolog/weather/events.py _planet: diversa perche' quella fa gli eventi sorge/tramonta/culmina del Meteo, questa la traccia del grafico di Stanotte
+backend/astrolog/api/tonight_sky.py _planet -> backend/astrolog/api/tonight_sky.py _highest_in: diversa perche' quella trova il punto piu' alto di una traccia qualunque, la Luna
+backend/astrolog/api/tonight_sky.py _planet -> backend/astrolog/api/tonight_sky.py _highest_planet: diversa perche' quella sceglie il pianeta piu' alto fra quelli gia' fatti
+backend/astrolog/api/tonight_sky.py _planet -> backend/astrolog/ephemeris/planets.py within: diversa perche' quella interpola sorgere, tramonto e massimo nel grafico, e questa la chiama
+backend/astrolog/api/tonight_sky.py _planet -> backend/astrolog/ephemeris/planets.py night_tracks: diversa perche' quella campiona le effemeridi, questa mette una traccia gia' fatta nella risposta
+backend/astrolog/api/weather.py _night -> backend/astrolog/weather/view.py _rows: diversa perche' quella scrive le righe di weather_view, questa ne legge una per la rotta
+backend/astrolog/api/weather.py _night -> backend/astrolog/weather/setups.py step: diversa perche' quella riscrive i setup nelle notti scritte, questa legge una notte
+backend/astrolog/api/weather.py _night -> backend/astrolog/weather/nights.py hours_json: diversa perche' quella fa il JSON delle ore da scrivere, questa legge il riassunto scritto
+backend/astrolog/api/weather.py _night -> backend/astrolog/weather/view.py _hours_json: diversa perche' quella scrive le ore con le parole, questa le legge
+backend/astrolog/api/weather.py _night -> backend/astrolog/api/weather.py brief_of: diversa perche' quella da' solo il riassunto per Stanotte, senza ore ne' eventi ne' tendenza
+backend/astrolog/api/weather.py weather -> backend/astrolog/api/backup.py _home_zone: diversa perche' quella da' solo il fuso di casa su una connessione sua
+backend/astrolog/api/weather.py weather -> backend/astrolog/api/settings.py forecast_follows: diversa perche' quella riscrive la previsione, questa e' la rotta che la legge
+backend/astrolog/api/weather.py weather -> backend/astrolog/site_of.py home_site: diversa perche' quella da' il sito di casa, e la rotta la chiama
+backend/astrolog/api/weather.py weather -> backend/astrolog/api/tonight.py tonight: diversa perche' quella e' la rotta di Stanotte, questa del Meteo
+backend/astrolog/api/weather.py weather -> backend/astrolog/api/sites.py _dew_follows: diversa perche' quella riscrive la previsione dopo una quota nuova
+backend/astrolog/api/weather.py next_good_of -> backend/astrolog/api/tonight.py _next: diversa perche' quella cerca una fase della Luna nel calendario, questa una notte buona nel Meteo
+backend/astrolog/api/weather.py next_good_of -> backend/astrolog/api/tonight.py tonight: diversa perche' quella e' la rotta di Stanotte, che la chiama
+backend/astrolog/api/weather.py next_good_of -> backend/astrolog/weather/view.py _hours_json: diversa perche' quella scrive le ore della notte, questa sceglie una notte scritta
+backend/astrolog/api/weather.py next_good_of -> backend/astrolog/weather/judge.py shown_hours: diversa perche' quella ritaglia le ore mostrate, questa sceglie una notte
+backend/astrolog/api/weather.py next_good_of -> backend/astrolog/weather/verdict.py shown: diversa perche' quella trova la prima e l'ultima ora del grafico
+frontend/src/DashboardNotte.tsx testaDelSole -> frontend/src/DashboardNotte.tsx quandoDelPianeta: diversa perche' quella scrive la frase di un pianeta, la testa la chiama per gli altri
+frontend/src/DashboardNotte.tsx testaDelSole -> backend/astrolog/api/tonight_sky.py _highest_planet: diversa perche' quella sceglie il pianeta piu' alto, la testa lo trova per chiave e lo formatta
+frontend/src/DashboardNotte.tsx testaDelSole -> frontend/src/PlannerInquadraStanotte.tsx righeDiStanotte: diversa perche' quella fa le righe del Planner, non la testa del Sistema solare
+frontend/src/DashboardNotte.tsx testaDelSole -> frontend/src/DashboardNotte.tsx testaDellaNotte: diversa perche' quella e' la testa della vista Notte, non del Sistema solare
+frontend/src/DashboardNotte.tsx testaDelSole -> backend/astrolog/api/tonight_sky.py _planet: diversa perche' quella fa il pianeta nella risposta, la testa lo formatta
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> frontend/src/DashboardNotte.tsx testaDelSole: diversa perche' quella compone la testa intera, e la chiama
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> backend/astrolog/api/tonight_sky.py _highest_planet: diversa perche' quella sceglie il pianeta piu' alto, questa scrive la frase di uno
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> frontend/src/MeteoEventiDati.ts pianeta: diversa perche' quella da' solo il nome dell'evento del Meteo, questa la frase con l'ora
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> backend/astrolog/weather/events.py _planet: diversa perche' quella calcola gli eventi del Meteo, questa formatta ore gia' date
+frontend/src/DashboardNotte.tsx quandoDelPianeta -> backend/astrolog/api/tonight_sky.py _planet: diversa perche' quella fa il pianeta nella risposta, questa lo scrive a schermo
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/DashboardMeteo.tsx ProssimeNotti: diversa perche' quella disegna le prossime notti del Meteo, non il grafico di stanotte
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' quella disegna la carta della Luna, non il grafico della notte
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' quella e' la riga di un progetto
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/MeteoCielo.tsx MeteoCielo: diversa perche' quella e' il cielo della pagina Meteo, non la carta di Stanotte
+frontend/src/DashboardNotte.tsx DashboardNotte -> frontend/src/Dashboard.tsx PassoDelVia: diversa perche' quella e' il passo d'avvio della Dashboard
+frontend/src/MeteoEventiDati.ts pianeta -> frontend/src/DashboardNotte.tsx quandoDelPianeta: diversa perche' quella scrive la frase del pianeta con l'ora, questa da' solo il nome dell'evento
+frontend/src/MeteoEventiDati.ts pianeta -> backend/astrolog/weather/events.py _planet: diversa perche' quella calcola gli eventi, questa legge il nome gia' dato dalla rotta
+frontend/src/MeteoEventiDati.ts pianeta -> frontend/src/MeteoEventiDati.ts nome: diversa perche' quella compone la frase dell'evento, e la chiama
+frontend/src/MeteoEventiDati.ts pianeta -> backend/astrolog/api/tonight_sky.py _planet: diversa perche' quella fa il pianeta di Stanotte, questa legge il nome di un evento del Meteo
+frontend/src/MeteoEventiDati.ts pianeta -> backend/astrolog/vocab/bodies.py slug_of: diversa perche' quella fa la chiave body: di un oggetto, questa legge un nome
+backend/astrolog/spine/body_names.py follow_language -> backend/astrolog/spine/body_names.py name_now: diversa perche' quella da' il nome di oggi, questa rinomina i corpi alla lingua nuova
+backend/astrolog/spine/body_names.py follow_language -> backend/astrolog/spine/identify_store.py add_name: diversa perche' quella aggiunge un nome nello stadio identify
+backend/astrolog/spine/body_names.py follow_language -> backend/astrolog/spine/previews.py follow_names: diversa perche' quella segue i nomi nelle anteprime
+backend/astrolog/spine/body_names.py follow_language -> backend/astrolog/spine/identify_store.py name_owner: diversa perche' quella e' lo store di identify, che solo lo stadio importa; la query e' una, objects.OWNER
+backend/astrolog/spine/body_names.py follow_language -> backend/astrolog/spine/objects.py by_key: diversa perche' quella trova un oggetto per chiave
+backend/astrolog/spine/identify_store.py object_by_name -> backend/astrolog/spine/object_measures_read.py _owner: diversa perche' quella trova il gruppo di misure di un oggetto
+backend/astrolog/spine/identify_store.py object_by_name -> backend/astrolog/spine/identify_store.py name_owner: diversa perche' quella da' solo l'id, questa la riga intera; la query e' una, objects.OWNER
+backend/astrolog/spine/identify_store.py object_by_name -> backend/astrolog/spine/previews.py follow_names: diversa perche' quella segue i nomi nelle anteprime
+backend/astrolog/spine/identify_store.py object_by_name -> backend/astrolog/spine/objects.py raw_names_of: diversa perche' quella legge i nomi grezzi dei frame
+backend/astrolog/spine/identify_store.py object_by_name -> backend/astrolog/spine/identify_store.py set_frame_object: diversa perche' quella scrive l'oggetto di un frame
+backend/astrolog/spine/identify_store.py name_owner -> backend/astrolog/spine/identify_store.py add_name: diversa perche' quella aggiunge un nome
+backend/astrolog/spine/identify_store.py name_owner -> backend/astrolog/spine/identify_store.py object_by_name: diversa perche' quella da' la riga intera dell'oggetto
+backend/astrolog/spine/identify_store.py name_owner -> backend/astrolog/spine/previews.py follow_names: diversa perche' quella segue i nomi nelle anteprime
+backend/astrolog/spine/identify_store.py name_owner -> backend/astrolog/spine/frame_proofs.py _sql: diversa perche' quella compone l'SQL delle prove di un frame
+backend/astrolog/spine/identify_store.py name_owner -> backend/astrolog/spine/previews.py _key: diversa perche' quella da' la chiave di un'anteprima

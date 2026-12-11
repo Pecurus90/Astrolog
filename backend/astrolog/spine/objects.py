@@ -9,6 +9,9 @@ from typing import Any, cast
 from ..db.row import Row
 from . import counts
 
+# A name is unique across objects (schema), so the owner is one row or none.
+OWNER = "SELECT object_id FROM object_names WHERE name = ?"
+
 # A name is two steps, not a column: the primary in `object_names`, else the catalog's name for the
 # slug (`docs/domini/spina-identify.md`, the three invariants of an object's name).
 NAME_COLUMNS = """

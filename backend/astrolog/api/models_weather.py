@@ -301,6 +301,8 @@ EventKind = Literal[
     "moon_rise", "moon_set", "moon_above", "moon_below", "planet_rise", "planet_set", "planet_top",
 ]  # fmt: skip
 EventGroup = Literal["sun", "sky", "verdict", "measure", "moon", "shooting", "planet"]
+# As `ephemeris.planets.Planet`, held equal by a test; here: `models_tonight` imports this module.
+PlanetKey = Literal["saturn", "jupiter", "mars", "venus"]
 
 
 class WeatherEventOut(BaseModel):
@@ -322,7 +324,10 @@ class WeatherEventOut(BaseModel):
     value: float | None
     bound: float | None
     until: str | None
-    body: Literal["saturn", "jupiter", "mars", "venus"] | None
+    body: PlanetKey | None
+    body_name: str | None = Field(
+        description="The planet's name in the app's language, from `vocab/bodies`; null without."
+    )
 
 
 class WeatherSetupOut(BaseModel):

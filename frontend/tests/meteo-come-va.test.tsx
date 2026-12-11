@@ -363,7 +363,7 @@ describe("Come va: i fatti della notte", () => {
     ])
   })
   it("col racconto della notte i fatti si fanno da parte", () => {
-    const evento = { kind: "sunset", at: T("19:20"), until: null, body: null }
+    const evento = { kind: "sunset", at: T("19:20"), until: null, body: null, body_name: null }
     const { carta } = disegnaComeVa(notte({ events: [evento] }))
     expect(fatti(carta)).toEqual([])
   })

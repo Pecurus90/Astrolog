@@ -59,10 +59,6 @@ export const enDashboard = {
   "dashboard.chart.at": "at {ora}: {valori}",
   "dashboard.chart.aria":
     "Chart of the night. {label}: {value}. {sub}. Arrow keys to move by 15 minutes, Shift plus arrows by an hour.",
-  "dashboard.chart.planet.saturn": "Saturn",
-  "dashboard.chart.planet.jupiter": "Jupiter",
-  "dashboard.chart.planet.mars": "Mars",
-  "dashboard.chart.planet.venus": "Venus",
   "dashboard.planet.rises": "{nome} rises at {ora}",
   "dashboard.planet.sets": "{nome} sets at {ora}",
   "dashboard.planet.top": "{nome} peaks at {gradi}\u00b0",

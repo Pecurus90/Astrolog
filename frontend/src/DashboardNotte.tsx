@@ -119,7 +119,7 @@ function testaDelSole(s: Stanotte): Testa | null {
     .filter(Boolean)
   return {
     label: t("dashboard.head.solar"),
-    value: t(`dashboard.chart.planet.${alto.key}`),
+    value: alto.name,
     pill: t("dashboard.head.solar.pill", {
       gradi: numero(Math.round(h.altitude_deg)),
       ora: oraDelSito(h.at),
@@ -131,7 +131,7 @@ function testaDelSole(s: Stanotte): Testa | null {
 
 /** "Giove sorge alle 22:10" in the head, "sorge 22:10" in the legend. */
 function quandoDelPianeta(p: Stanotte["planets"][number], conNome = true): string {
-  const nome = t(`dashboard.chart.planet.${p.key}`)
+  const nome = p.name
   const k = conNome ? "" : ".short"
   if (p.rise) return t(`dashboard.planet.rises${k}`, { nome, ora: oraDelSito(p.rise) })
   if (p.set) return t(`dashboard.planet.sets${k}`, { nome, ora: oraDelSito(p.set) })
@@ -261,7 +261,7 @@ export function DashboardNotte({
             const punti = p.track.filter((q) => dentro(q.at))
             return [
               {
-                n: t(`dashboard.chart.planet.${k}`),
+                n: p.name,
                 punti: punti.map((q) => ({ x: x(q.at), v: q.altitude_deg })),
                 c: COLORE_PIANETA[k],
                 scrivi: (i: number) => {
@@ -384,7 +384,7 @@ export function DashboardNotte({
             return p
               ? [
                   {
-                    n: t(`dashboard.chart.planet.${k}`),
+                    n: p.name,
                     c: COLORE_PIANETA[k],
                     note: quandoDelPianeta(p, false),
                   },

@@ -22,6 +22,7 @@ const ev = (at: string, kind: string, group: string, resto: Record<string, unkno
   bound: null,
   until: null,
   body: null,
+  body_name: null,
   ...resto,
 })
 
@@ -35,7 +36,7 @@ const EVENTI = [
   ev("22:00", "condensation", "measure", { value: 2.6, bound: 2.7 }),
   ev("22:12", "moon_rise", "moon", { value: 83 }),
   ev("22:30", "moon_above", "shooting", { level: "nogo", value: 0 }),
-  ev("22:45", "planet_top", "planet", { value: 44, body: "jupiter" }),
+  ev("22:45", "planet_top", "planet", { value: 44, body: "jupiter", body_name: "Giove" }),
 ]
 
 const CON_RACCONTO = { ...NOTTE, events: EVENTI }

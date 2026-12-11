@@ -61,10 +61,6 @@ export const itDashboard = {
   "dashboard.chart.at": "alle {ora}: {valori}",
   "dashboard.chart.aria":
     "Grafico della notte. {label}: {value}. {sub}. Frecce per spostarsi di 15 minuti, Maiuscolo pi\u00f9 frecce di un'ora.",
-  "dashboard.chart.planet.saturn": "Saturno",
-  "dashboard.chart.planet.jupiter": "Giove",
-  "dashboard.chart.planet.mars": "Marte",
-  "dashboard.chart.planet.venus": "Venere",
   "dashboard.planet.rises": "{nome} sorge alle {ora}",
   "dashboard.planet.sets": "{nome} tramonta alle {ora}",
   "dashboard.planet.top": "{nome} al massimo a {gradi}\u00b0",

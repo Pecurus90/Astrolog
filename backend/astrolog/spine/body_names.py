@@ -14,6 +14,7 @@ from ..vocab.bodies import (
     name_in,
 )
 from . import added_objects
+from .objects import OWNER
 
 log = logging.getLogger(__name__)
 
@@ -23,7 +24,6 @@ log = logging.getLogger(__name__)
 _BODIES = "SELECT id, catalog_slug FROM objects WHERE catalog_slug LIKE ? || '%'"
 # An object's primary name, by object id.
 _PRIMARY = "SELECT name FROM object_names WHERE object_id = ? AND is_primary = 1"
-_OWNER = "SELECT object_id FROM object_names WHERE name = ?"  # The object holding a name.
 # Takes the primary mark off an object's current main name.
 _DEMOTE = "UPDATE object_names SET is_primary = 0 WHERE object_id = ? AND is_primary = 1"
 # Makes an existing name of the object its primary, of catalog origin.
@@ -67,7 +67,7 @@ def follow_language(conn: sqlite3.Connection) -> int:
         primary = conn.execute(_PRIMARY, (object_id,)).fetchone()
         if primary is not None and primary[0] == wanted:
             continue
-        owner = conn.execute(_OWNER, (wanted,)).fetchone()
+        owner = conn.execute(OWNER, (wanted,)).fetchone()
         if owner is not None and owner[0] != object_id:
             log.warning(_TAKEN, extra={"nome": wanted, "obj": owner[0]})
             continue

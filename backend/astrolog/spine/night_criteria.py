@@ -26,9 +26,17 @@ class Key(StrEnum):
 
 # Sky choice of a night without a weather verdict.
 SKY_UNKNOWN = "unknown"
-# frames whose header names no filter: a choice of their own, last (sheet: "nessun filtro")
-NO_FILTER = "__no_filter__"
 _SKY_ORDER = [Verdict.GO, Verdict.MARGINAL, Verdict.NOGO, SKY_UNKNOWN]  # Order of sky choices.
+
+
+class NoFilter(StrEnum):
+    """The key of the frames whose header names no filter: a choice of their own, last (sheet:
+    "nessun filtro"); in the OpenAPI so the frontend's copy is checked against it."""
+
+    KEY = "__no_filter__"
+
+
+NO_FILTER = NoFilter.KEY  # the one value, as the SQL and the readers write it
 
 # SQL: frame `f` is on a night, not a copy, not set aside.
 _FRAMED = f"f.night_id IS NOT NULL AND {counts.COUNTED}"

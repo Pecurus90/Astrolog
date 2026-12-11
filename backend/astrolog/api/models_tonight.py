@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 from ..levels import MOON_BRIGHT_PCT, MOON_GREY_PCT, Shooting
-from .models_weather import SkyBandOut, WeatherBriefOut
+from .models_weather import PlanetKey, SkyBandOut, WeatherBriefOut
 
 # Repeated rather than imported from `ephemeris`, so the route contract does not change shape with
 # an internal module.
@@ -153,13 +153,11 @@ class SiteSkyOut(BaseModel):
     bortle: int | None
 
 
-PlanetKey = Literal["saturn", "jupiter", "mars", "venus"]
-
-
 class PlanetOut(BaseModel):
     """A planet of the night chart and its altitude through the whole night window."""
 
     key: PlanetKey
+    name: str = Field(description="Its name in the app's language, from `vocab/bodies`.")
     track: list[SkyPointOut]
     rise: str | None = Field(
         default=None, description="Its first rise inside the chart's span; `None`: not there."

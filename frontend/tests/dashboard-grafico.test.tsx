@@ -472,12 +472,13 @@ describe("la vista del Sistema solare", () => {
           STANOTTE_PIENA.planets[0],
           {
             key: "jupiter",
+            name: "Giove",
             track: [],
             rise: null,
             set: null,
             highest: { at: D("01:00"), altitude_deg: 33.6 },
           },
-          { key: "mars", track: [], rise: null, set: null, highest: null },
+          { key: "mars", name: "Marte", track: [], rise: null, set: null, highest: null },
         ],
       },
     })

@@ -28,9 +28,8 @@ export type RigaDellEvento = {
 // the board writes gusts whole (MS dec: 0), as the Wind card says its gusts; condensation keeps its tenth
 const intero = (v: number | null): number | null => (v === null ? null : Math.round(v))
 
-// translated name of the planet a rise, set or culmination event is about
-const pianeta = (e: Evento): string =>
-  e.body ? t(`dashboard.chart.planet.${e.body}` as Chiave) : ""
+// the planet a rise, set or culmination event is about, named by the backend
+const pianeta = (e: Evento): string => e.body_name ?? ""
 
 // the sentence naming a night event, with its bound or value filled in
 function nome(e: Evento): string {

@@ -225,6 +225,19 @@ def test_three_nights_are_full_and_the_following_are_a_trend(letto):
     assert {f["source"] for f in detto["sources"]} == {"cams"}
 
 
+def test_a_planet_s_event_comes_named_in_the_app_s_language(letto):
+    """Il sorgere di Giove arriva col nome nella lingua dell'app, letto da `vocab/bodies`; un
+    evento senza pianeta non ha nome."""
+    eventi = [e for n in letto.get("/api/v1/weather").json()["nights"] for e in n["events"]]
+    nomi = {e["body"]: e["body_name"] for e in eventi if e["body"]}
+    assert nomi.get("jupiter") == "Giove", nomi
+    assert all(e["body_name"] is None for e in eventi if not e["body"])
+
+    assert letto.patch("/api/v1/settings", json={"values": {"language": "en"}}).is_success
+    eventi = [e for n in letto.get("/api/v1/weather").json()["nights"] for e in n["events"]]
+    assert {e["body_name"] for e in eventi if e["body"] == "jupiter"} == {"Jupiter"}
+
+
 def test_a_trend_night_keeps_the_moon_as_written(letto, db_path):
     """La Luna non e' una previsione: anche la tendenza dice cosa permette (tavola v82, 344)."""
     notti = letto.get("/api/v1/weather").json()["nights"]

@@ -15,6 +15,7 @@ from ..db import config
 from ..db.transaction import transaction
 from ..site_of import Site, home_site, home_tonight
 from ..spine import project_tonight
+from ..vocab.bodies import name_in
 from ..weather import fetches, forecast, judge, meteoblue, openmeteo, rounds, sky, view
 from .deps import get_db
 from .models_tonight import NextGoodNightOut
@@ -73,10 +74,14 @@ def _scales(conn: sqlite3.Connection) -> list[WeatherScaleOut]:
     ]
 
 
-def _night(row: sqlite3.Row, rank: int) -> WeatherNightOut:
-    """A forecast night for the API: hourly within the first full nights; past them a trend
-    without hours, usable hours, upper wind, events, setups, and measures but the Moon."""
+def _night(row: sqlite3.Row, rank: int, language: str) -> WeatherNightOut:
+    """A forecast night for the API: hourly in the first full nights, then a trend without hours,
+    usable hours, upper wind, events, setups, measures but the Moon; planets named in `language`."""
     summary = json.loads(row["summary_json"])
+    summary["events"] = [
+        {**e, "body_name": name_in(e["body"], language) if e.get("body") else None}
+        for e in summary.get("events", [])
+    ]
     if rank >= FULL_NIGHTS:
         # the trend carries nothing read from the forecast's hours; the Moon is an ephemeris
         summary.update(
@@ -126,7 +131,8 @@ def weather(conn: sqlite3.Connection = Depends(get_db)) -> WeatherOut:
     the dark hours and the agreement, without usable hours, measures, hours or upper wind. Seeing
     comes only from Meteoblue: an hour it does not cover stays empty. `scales` are the thresholds
     the judgement used, for the page to draw."""
-    chosen = config.read(conn).weather_model
+    prefs = config.read(conn)
+    chosen, language = prefs.weather_model, prefs.language
     empty = WeatherOut(
         site=None,
         missing=None,
@@ -160,7 +166,7 @@ def weather(conn: sqlite3.Connection = Depends(get_db)) -> WeatherOut:
             "fetched_at": conn.execute(
                 _LAST_FETCHED, (home.id, forecast.KIND, forecast.source_of("%"))
             ).fetchone()[0],
-            "nights": [_night(r, i) for i, r in enumerate(rows[:MAX_NIGHTS])],
+            "nights": [_night(r, i, language) for i, r in enumerate(rows[:MAX_NIGHTS])],
             "seeing": _seeing(conn, home.id, arrived),
             "last_request": _last_request(conn, home.id),
             "sources": [WeatherSourceOut(source=f, fetched_at=q) for f, q in arrived.items()],
@@ -198,10 +204,10 @@ def brief_of(conn: sqlite3.Connection, site_id: int, night: str) -> WeatherBrief
 def next_good_of(conn: sqlite3.Connection, site_id: int, night: str) -> NextGoodNightOut | None:
     """After `night`, the first of the Meteo's nights judged `go`, as written: a choice among
     written verdicts, nothing computed."""
-    chosen = config.read(conn).weather_model
-    rows = conn.execute(_NIGHTS, (site_id, chosen, night)).fetchall()[:MAX_NIGHTS]
+    prefs = config.read(conn)
+    rows = conn.execute(_NIGHTS, (site_id, prefs.weather_model, night)).fetchall()[:MAX_NIGHTS]
     for rank, row in enumerate(rows):
-        shown = _night(row, rank)
+        shown = _night(row, rank, prefs.language)
         if shown.night == night or shown.verdict != "go":
             continue
         hours = None if shown.trend else shown.exposure_hours

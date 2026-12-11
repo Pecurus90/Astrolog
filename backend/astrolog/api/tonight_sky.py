@@ -14,6 +14,7 @@ from ..levels import Verdict, broadband_dark_s, moon_level
 from ..levels import shooting as levels_shooting
 from ..site_of import Site, home_site, home_tonight
 from ..spine import project_ahead
+from ..vocab.bodies import name_in
 from .models_tonight import (
     ChartOut,
     Compass,
@@ -22,13 +23,12 @@ from .models_tonight import (
     MoonOut,
     MoonPointOut,
     PhaseKey,
-    PlanetKey,
     PlanetOut,
     ShootingStretchOut,
     SkyPointOut,
     TonightOut,
 )
-from .models_weather import Level, SkyBandOut, SkyKind
+from .models_weather import Level, PlanetKey, SkyBandOut, SkyKind
 
 log = logging.getLogger(__name__)
 
@@ -71,10 +71,12 @@ def _moon_in_dark(
     )
 
 
-def _planet(night: planets.PlanetNight, span: sun.ChartWindow | None) -> PlanetOut:
-    """A planet's night: its track, and its rise, set and highest point inside the chart window."""
+def _planet(night: planets.PlanetNight, span: sun.ChartWindow | None, language: str) -> PlanetOut:
+    """A planet's night: its name, its track, and its rise, set and highest point inside the chart
+    window."""
     track = [_sky_point(q) for q in night.track]
-    out = PlanetOut(key=cast(PlanetKey, night.key.value), track=track)
+    name = name_in(night.key.value, language)
+    out = PlanetOut(key=cast(PlanetKey, night.key.value), name=name, track=track)
     if span is None:
         return out
     inside = planets.within(night, span.starts_at, span.ends_at)
@@ -135,14 +137,15 @@ def sky_of(conn: sqlite3.Connection, home: Site, the_night: str) -> TonightOut |
     moon_night = moon.night_track(window_start, home.latitude, home.longitude, hours=window_hours)
     bands = sun.night_bands(window_start, home.latitude, home.longitude, hours=window_hours)
     dark = sun.sky_spans(bands, sun.Sky.DARK)
-    rule = config.moon_rule(config.read(conn))
+    prefs = config.read(conn)
+    rule = config.moon_rule(prefs)
     word = moon_level(moon_phase.illumination_pct, rule)
     moonless_left = moon.moonless_dark_left_s(moon_night, dark, rule.floor_deg)
     spans = moon.dark_spans(moon_night, dark, rule.floor_deg)
     tracks = planets.night_tracks(window_start, home.latitude, home.longitude, hours=window_hours)
     span = sun.chart_window(bands)
     shooting = _shooting(spans, word)
-    planets_out = [_planet(p, span) for p in tracks]
+    planets_out = [_planet(p, span, prefs.language) for p in tracks]
     dark_s = round(spans_s(dark))
     broad = broadband_dark_s(moon_phase.illumination_pct, dark_s, spans_s(spans.moonless), rule)
     return TonightOut(

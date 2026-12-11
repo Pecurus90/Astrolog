@@ -6,6 +6,7 @@ from typing import Any
 from ..db import idlist
 from ..db.inserted import inserted_id
 from ..ephemeris import mpc
+from .objects import OWNER
 
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
 
@@ -73,14 +74,10 @@ def object_by_slug(conn: sqlite3.Connection, slug: str) -> dict[str, Any] | None
     return dict(row) if row else None
 
 
-# A name is unique across objects (schema), so the owner is one row or none.
-_OWNER = "SELECT object_id FROM object_names WHERE name = ?"
-
-
 def object_by_name(conn: sqlite3.Connection, name: str | None) -> dict[str, Any] | None:
     """The object owning one of its names; None if no object has it."""
     row = conn.execute(
-        f"SELECT * FROM objects WHERE id = ({_OWNER})",  # noqa: S608 - a constant
+        f"SELECT * FROM objects WHERE id = ({OWNER})",  # noqa: S608 - a constant
         (name,),
     ).fetchone()
     return dict(row) if row else None
@@ -88,7 +85,7 @@ def object_by_name(conn: sqlite3.Connection, name: str | None) -> dict[str, Any]
 
 def name_owner(conn: sqlite3.Connection, name: str) -> int | None:
     """Which object already owns this name, if any: one name, one object."""
-    row = conn.execute(_OWNER, (name,)).fetchone()
+    row = conn.execute(OWNER, (name,)).fetchone()
     return row[0] if row else None
 
 

@@ -457,13 +457,30 @@ def test_the_moon_says_how_high_it_climbs_inside_the_chart(client_vuoto, monkeyp
     assert alto["altitude_deg"] == max(p["altitude_deg"] for p in dentro)
 
 
+def test_each_planet_comes_named_in_the_app_s_language(client_vuoto):
+    """Il nome del pianeta arriva dalla rotta, da `vocab/bodies`: lo schermo non lo traduce. Una
+    lingua cambiata dopo che il cielo e' stato scritto vale subito."""
+    crea_sito(client_vuoto, "Vicenza", 45.5455, 11.5354)
+
+    pianeti = client_vuoto.get("/api/v1/tonight").json()["planets"]
+    assert [p["name"] for p in pianeti] == ["Saturno", "Giove", "Marte", "Venere"]
+
+    assert client_vuoto.patch("/api/v1/settings", json={"values": {"language": "en"}}).is_success
+    pianeti = client_vuoto.get("/api/v1/tonight").json()["planets"]
+    assert [p["name"] for p in pianeti] == ["Saturn", "Jupiter", "Mars", "Venus"]
+
+
 def test_with_every_planet_below_the_horizon_none_is_the_highest():
     """Un pianeta che non sorge mai nel grafico non e' "il piu' alto": la testa non lo nomina."""
     from astrolog.api.models_tonight import PlanetOut, SkyPointOut
     from astrolog.api.tonight_sky import _highest_planet
 
-    sotto = PlanetOut(key="mars", track=[], highest=SkyPointOut(at="x", altitude_deg=-0.6))
-    appena = PlanetOut(key="venus", track=[], highest=SkyPointOut(at="x", altitude_deg=-0.3))
+    sotto = PlanetOut(
+        key="mars", name="Marte", track=[], highest=SkyPointOut(at="x", altitude_deg=-0.6)
+    )
+    appena = PlanetOut(
+        key="venus", name="Venere", track=[], highest=SkyPointOut(at="x", altitude_deg=-0.3)
+    )
 
     assert _highest_planet([sotto]) is None
     assert _highest_planet([sotto, appena]) == "venus"

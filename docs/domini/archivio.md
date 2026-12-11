@@ -106,12 +106,11 @@ di distanza -- e se divergono sono **due progetti diversi sullo stesso oggetto**
 dividerli: e' dove hai puntato, e il setup (un progetto, un setup: ADR 0013, 0033 R1). E' la stessa parita' del mosaico
 (`mosaico.md`), che pure ragiona su dove il setup guardava.
 
-**Ma non e' cosi' oggi, e non e' un rinvio per pigrizia**: i progetti non esistono -- nessuna
-tabella, nessuna rotta, nessuna pagina -- e stanno **dopo** l'Archivio nel piano. Applicare la
-regola adesso darebbe una pagina **vuota per chiunque**. Finche' non ci sono, la riga e' un
-**gruppo di frame**: un oggetto, o un mosaico confermato. Il passaggio ai progetti, nel codice, e'
-**una condizione in piu'** nella domanda al database: la veste, le carte, l'elenco e le pastiglie
-non si rifanno.
+**Oggi i progetti esistono** (passo 44: tabelle, rotte, pagina Progetti), ma la riga resta un
+**gruppo di frame**: un oggetto, o un mosaico confermato. Il progetto pesa sulla riga nei due modi
+detti sopra: i frame di un progetto aperto escono, e la pillola del progetto finito. Il passaggio
+della riga al riepilogo del progetto, nel codice, e' **una condizione in piu'** nella domanda al
+database: la veste, le carte, l'elenco e le pastiglie non si rifanno.
 
 **Una riga e' un gruppo di frame, non un oggetto** (Marco, 22/9/2026). Un mosaico e' un insieme di
 frame -- lo stesso oggetto puo' averne dentro e fuori -- quindi la riga di un mosaico porta **tutti**
@@ -169,7 +168,7 @@ di galassie), nebulosa (oscura, a emissione, a riflessione, planetaria, regione 
 supernova), ammasso (aperto, globulare, stellare), stella (anche doppia, nova, Wolf-Rayet), altro,
 e "non si sa" per chi il catalogo non conosce. La tavola raggruppa per la prima parola del nome
 italiano, che metterebbe gli ammassi di galassie con gli ammassi stellari; la famiglia sta in
-`spine/archive.TYPE_FAMILY`. **Le produzioni** contano le coppie ottica e camera dei
+`catalog/family.TYPE_FAMILY`. **Le produzioni** contano le coppie ottica e camera dei
 frame della riga nel periodo, sito e setup scelti, come `productions.py`; un mosaico e' "mosaico".
 
 **In testa, tutto l'archivio** (tavola, «240 oggetti, di cui 3 mosaici · 486 ore · 18 430 frame
@@ -287,7 +286,7 @@ Disegno v31, la carta "Di lato": a sinistra il posto dell'anteprima, a destra no
 costellazione, ore e frame; sotto i filtri (la barra delle Notti) e, per un mosaico, i pannelli.
 
 **Una produzione** e' lo stesso oggetto ripreso con la stessa ottica e la stessa camera (Marco,
-8/10/2026), finche' non esistono i progetti; domani sara' un progetto concluso. La rotta le
+8/10/2026); quando la riga sara' il riepilogo del progetto, sara' un progetto concluso. La rotta le
 manda con ogni riga (`productions`, `spine/productions.py`): ottica, camera, frame, ore, frame
 senza tempo e i filtri di quei frame, da quella a cui e' andato piu' tempo. Insieme fanno la riga:
 niente si conta due volte. Decisioni (8/10/2026): due setup con la stessa ottica e la stessa

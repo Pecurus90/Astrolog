@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from ..measure_list import Group, SkySide, Unit
+from ..spine.night_criteria import NoFilter
 from .models_nights import FilterFrames
 
 FrameState = Literal["measured", "estimated", "too_few_stars", "pending"]
@@ -110,7 +111,9 @@ class MeasuredFrame(BaseModel):
     start: str | None = Field(description="Start of the exposure in the site's zone, with its "
                               "offset; null: not read yet or not written by the file.")  # fmt: skip
     group: str | None = Field(description="Its group's key; null: a night's frame of no object.")
-    filter: str = Field(description="The filter's name, `__no_filter__`: the header names none.")
+    filter: str | NoFilter = Field(
+        description="The filter's name, `__no_filter__`: the header names none."
+    )
     state: FrameState = Field(
         description="`measured`, `estimated` (shape from the moments: the fit failed), "
         "`too_few_stars`, or `pending`: not measured yet, or unreadable now and tried again. "

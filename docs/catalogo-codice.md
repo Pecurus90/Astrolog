@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5321 (funzioni 2912, componenti 409, costanti 2000).
+Voci: 5320 (funzioni 2912, componenti 409, costanti 1999).
 
 ## backend/astrolog/__main__.py
 
@@ -518,7 +518,7 @@ Voci: 5321 (funzioni 2912, componenti 409, costanti 2000).
 - `_iso` funzione: An instant as ISO 8601 text, None kept.
 - `_moon_in_dark` funzione: The Moon up in the dark hours: its level, from when to when, whether it covers the start or the end of the dark; None if it never is.
 - `_nights` funzione: Tonight and the next: at the site's noon the next is already written.
-- `_planet` funzione: A planet's night: its track, and its rise, set and highest point inside the chart window.
+- `_planet` funzione: A planet's night: its name, its track, and its rise, set and highest point inside the chart window.
 - `_shooting` funzione: Moonless and Moon-up stretches in time order, each with its band; neighbours of one band join, so a dim Moon rising adds no seam.
 - `_sky_band` funzione: A band of the night's sky (day, a twilight, dark) for the reply, with start and end.
 - `_sky_point` funzione: A track point for the reply: instant and altitude in degrees.
@@ -538,7 +538,7 @@ Voci: 5321 (funzioni 2912, componenti 409, costanti 2000).
 - `_NIGHTS` costante: A site's forecast nights of one model from a night on: hours and summary, in date order.
 - `_SKY_SOURCES` costante: the sources, constants
 - `_last_request` funzione: The site's last forecast request: when it was tried and how it went; None if never.
-- `_night` funzione: A forecast night for the API: hourly within the first full nights; past them a trend without hours, usable hours, upper wind, events, setups, and measures but the Moon.
+- `_night` funzione: A forecast night for the API: hourly in the first full nights, then a trend without hours, usable hours, upper wind, events, setups, measures but the Moon; planets named in `language`.
 - `_same_key_status` funzione: The key already saved, last heard ok or limited: nothing to ask, the brake stays.
 - `_scales` funzione: The Moon's steps are the settings' rule, the others fixed: a lookup, not a computation.
 - `_seeing` funzione: Meteoblue's last attempt only with a key: it is what lets the page say why there is no seeing.
@@ -2734,7 +2734,6 @@ Voci: 5321 (funzioni 2912, componenti 409, costanti 2000).
 - `_BODIES` costante: Solar system body objects, by slug prefix.
 - `_DEMOTE` costante: Takes the primary mark off an object's current main name.
 - `_MINOR_NAME` costante: A minor body's name, by its MPC designation.
-- `_OWNER` costante: The object holding a name.
 - `_PRIMARY` costante: An object's primary name, by object id.
 - `_PROMOTE` costante: Makes an existing name of the object its primary, of catalog origin.
 - `_TAKEN` costante: Log message: the body's name already belongs to another object.
@@ -3209,7 +3208,6 @@ Voci: 5321 (funzioni 2912, componenti 409, costanti 2000).
 - `_FRAME` costante: What identify reads of a frame: header and file-name object, fingerprint, found key.
 - `_MOMENTS` costante: Solved, dated frames: time, exposure, header coordinates, measured field; ids appended.
 - `_ORBITS` costante: Every local MPC orbit line, with its kind.
-- `_OWNER` costante: A name is unique across objects (schema), so the owner is one row or none.
 - `add_name` funzione: True if the object ends up with the name; False only when another object owns it. Kept here so the caller does not repeat the ownership query.
 - `create_object` funzione: Id of a new object, with its catalog slug and how it was identified.
 - `detach` funzione: Unlinks the object from these frames: a derived value, and the caller has said the old one no longer holds.
@@ -3393,7 +3391,7 @@ Voci: 5321 (funzioni 2912, componenti 409, costanti 2000).
 
 ## backend/astrolog/spine/night_criteria.py
 
-- `NO_FILTER` costante: frames whose header names no filter: a choice of their own, last (sheet: "nessun filtro")
+- `NO_FILTER` costante: the one value, as the SQL and the readers write it
 - `SKY_UNKNOWN` costante: Sky choice of a night without a weather verdict.
 - `_FACTS` costante: Constant fragments, hence the `
 - `_FILTERS` costante: Every filter's name and band, in display order.
@@ -3616,6 +3614,7 @@ Voci: 5321 (funzioni 2912, componenti 409, costanti 2000).
 ## backend/astrolog/spine/objects.py
 
 - `NAME_COLUMNS` costante: A name is two steps, not a column: the primary in `object_names`, else the catalog's name for the slug (`docs/domini/spina-identify.md`, the three invariants of an object's name).
+- `OWNER` costante: A name is unique across objects (schema), so the owner is one row or none.
 - `SUBJECT` costante: SQL: frame `f`'s subject, its object id or why it has none (not yet, not found).
 - `SUBJECT_JOIN` costante: The STATE before the object: a requeued, failed or skipped frame keeps its old `object_id`, which the sky did not say. LEFT, so a frame never drops out of its group's count.
 - `_A_FRAME_OF` costante: The solved sky of an object's first frame that has one.
@@ -5407,7 +5406,7 @@ Voci: 5321 (funzioni 2912, componenti 409, costanti 2000).
 - `intero` funzione: the board writes gusts whole (MS dec: 0), as the Wind card says its gusts; condensation keeps its tenth
 - `nome` funzione: the sentence naming a night event, with its bound or value filled in
 - `oraDellEvento` funzione: The drawn hour holding the event, for the chart's thread: the last one starting by then.
-- `pianeta` funzione: translated name of the planet a rise, set or culmination event is about
+- `pianeta` funzione: the planet a rise, set or culmination event is about, named by the backend
 - `punto` funzione: which dot a night event gets: verdict level, unknown sky, Sun, Moon or plain ring
 - `rigaDellEvento` funzione: one row of the night's event list: time, name, subline, dot and spoken label
 - `sotto` funzione: the line under a night event's name: until when, how much, or empty

@@ -5195,7 +5195,7 @@ export interface components {
              * Filter
              * @description The filter's name, `__no_filter__`: the header names none.
              */
-            filter: string;
+            filter: string | components["schemas"]["NoFilter"];
             /**
              * State
              * @description `measured`, `estimated` (shape from the moments: the fit failed), `too_few_stars`, or `pending`: not measured yet, or unreadable now and tried again. A frame never to be measured (a program not read, a rewritten, broken or compressed file) is not here: it counts only in `frames` (Marco, 8/11).
@@ -6083,6 +6083,13 @@ export interface components {
             /** Object */
             object: string | null;
         };
+        /**
+         * NoFilter
+         * @description The key of the frames whose header names no filter: a choice of their own, last (sheet:
+         *     "nessun filtro"); in the OpenAPI so the frontend's copy is checked against it.
+         * @enum {string}
+         */
+        NoFilter: "__no_filter__";
         /** Number */
         Number: {
             /** Value */
@@ -6745,6 +6752,11 @@ export interface components {
              * @enum {string}
              */
             key: "saturn" | "jupiter" | "mars" | "venus";
+            /**
+             * Name
+             * @description Its name in the app's language, from `vocab/bodies`.
+             */
+            name: string;
             /** Track */
             track: components["schemas"]["SkyPointOut"][];
             /**
@@ -9901,6 +9913,11 @@ export interface components {
             until: string | null;
             /** Body */
             body: ("saturn" | "jupiter" | "mars" | "venus") | null;
+            /**
+             * Body Name
+             * @description The planet's name in the app's language, from `vocab/bodies`; null without.
+             */
+            body_name: string | null;
         };
         /**
          * WeatherHourOut

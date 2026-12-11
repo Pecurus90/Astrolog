@@ -51,7 +51,7 @@ export function varianteDi(passband: string | undefined): string {
 }
 
 /** La chiave dell'API per i frame che non nominano un filtro (Notti e misure della notte). */
-export const SENZA_FILTRO = "__no_filter__"
+export const SENZA_FILTRO: components["schemas"]["NoFilter"] = "__no_filter__"
 
 /** Il nome di un filtro a schermo: la chiave dei frame senza filtro diventa parole. */
 export function nomeDelFiltro(nome: string): string {

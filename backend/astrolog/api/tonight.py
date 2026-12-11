@@ -11,6 +11,7 @@ from ..ephemeris import moon
 from ..site_of import Site, home_site
 from ..spine import night_calendar
 from ..units import bortle_of
+from ..vocab.bodies import name_in
 from . import weather
 from .deps import get_db
 from .models_tonight import (
@@ -124,6 +125,9 @@ def tonight(conn: sqlite3.Connection = Depends(get_db)) -> TonightOut:
     if the_night is None or row is None:
         return TonightOut(night=None, site=_site_sky(home), moon=None)
     out = TonightOut.model_validate_json(row["sky_json"])
+    language = config.read(conn).language
+    for planet in out.planets:  # the language may have changed since the sky was written
+        planet.name = name_in(planet.key, language)
     out.site = _site_sky(home)
     out.weather = weather.brief_of(conn, home.id, the_night)
     out.next_good = weather.next_good_of(conn, home.id, the_night)
