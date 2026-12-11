@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..db.replace_table import replace_rows
+from ..frame_type import FrameType
 from ..vocab.instruments import InstrumentKind
 from . import gear, rigs
 from . import rig_numbers as rn
@@ -32,6 +33,14 @@ WHERE piece_id IS NOT NULL AND kind NOT IN ('software', 'filter', 'spacer')
 ORDER BY rig_id, position
 """
 
+# Each rig's light binnings, most frames last: the last row of a rig wins.
+_BINNINGS = f"""
+SELECT rig_id, binning FROM frames
+WHERE rig_id IS NOT NULL AND copy_of IS NULL AND binning >= 1
+  AND image_type = '{FrameType.LIGHT}'
+GROUP BY rig_id, binning ORDER BY rig_id, COUNT(*), binning DESC
+"""  # noqa: S608
+
 
 def _cards(conn: sqlite3.Connection) -> dict[int, dict[str, Any]]:
     """Every piece's card, a camera's file-told fields under the user's word."""
@@ -56,15 +65,22 @@ def _used(conn: sqlite3.Connection) -> dict[int, dict[str, int]]:
     return {rig: {k: piece for k, (_, piece) in kinds.items()} for rig, kinds in best.items()}
 
 
+def _binnings(conn: sqlite3.Connection) -> dict[int, int]:
+    """Each rig's most used binning over its lights; a tie goes to the smaller."""
+    return {r["rig_id"]: r["binning"] for r in conn.execute(_BINNINGS)}
+
+
 def _rig_card(
     rig: sqlite3.Row,
     cards: Mapping[int, dict[str, Any]],
     used: Mapping[str, int],
     spacers: list[int],
+    binning: int,
 ) -> rn.RigCard:
     """A rig's cards together: optics, camera, guide, spacers and its one-of-a-kind parts."""
     card = lambda piece_id: None if piece_id is None else cards.get(piece_id)  # noqa: E731
     return rn.RigCard(
+        binning=binning,
         focal_mm=rig["focal_mm"],
         optics=card(rig["optics_id"]),
         camera=card(rig["camera_id"]),
@@ -93,8 +109,12 @@ def write(conn: sqlite3.Connection) -> None:
         for piece_id, card in cards.items()
     ]
     labels = _labels(conn)
+    binned = _binnings(conn)
     for rig in conn.execute("SELECT id, focal_mm, optics_id, camera_id FROM rigs"):
-        rig_card = _rig_card(rig, cards, used.get(rig["id"], {}), spacers.get(rig["id"], []))
+        key = rig["id"]
+        rig_card = _rig_card(
+            rig, cards, used.get(key, {}), spacers.get(key, []), binned.get(key, 1)
+        )
         written = {
             **rn.numbers(rig_card),
             "pieces": rn.pieces(rig_card),

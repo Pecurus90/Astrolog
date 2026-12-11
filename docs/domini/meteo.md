@@ -142,7 +142,8 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
     setup** (Marco, 24/11/2026: per ogni setup, non un setup solo) con l'ora peggiore, come la carta
     Seeing: incerto da F, niente da 1,73 F (ADR 0039), dove F, il **limite del setup**, e'
     diffrazione e pixel in quadratura: Airy 1,029 lambda/D a 551 nm (banda V) e 0,68 volte la
-    scala (`rig_numbers.seeing_floor`). F, seeing e bordi del campionamento si confrontano come si
+    scala col binning piu' usato dai suoi light (`rig_numbers.seeing_floor`, #141: come i giudizi dei
+    frame; senza light, 1x1). F, seeing e bordi del campionamento si confrontano come si
     leggono, al decimo. Senza apertura
     dell'ottica il campionamento resta e il seeing dice cosa manca. Senza numero di seeing (niente
     chiave, chiave rifiutata, solo la stima dal jet) e nelle notti di tendenza la carta non c'e'.

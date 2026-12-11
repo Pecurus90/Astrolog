@@ -686,6 +686,26 @@ frontend/src/PlannerInquadraSetup.tsx campionamento -> frontend/src/MisureSezion
 frontend/src/PlannerInquadraSetup.tsx campionamento -> backend/astrolog/levels.py sampling_class: diversa perche' quella decide la classe della FWHM
 frontend/src/PlannerInquadraSetup.tsx campionamento -> frontend/src/contiDelSetup.ts campionamento: diversa perche' quella scrive la scala del setup in Attrezzatura
 frontend/src/PlannerInquadraSetup.tsx campionamento -> frontend/src/MeteoCampionamento.tsx ottimo: diversa perche' quella scrive la fascia ottima del Meteo
+backend/astrolog/spine/gear_numbers.py _binnings -> frontend/src/componenti/CampoIntero.tsx binningDi: diversa perche' quella legge il binning scelto a mano nel campo intero
+backend/astrolog/spine/gear_numbers.py _binnings -> backend/astrolog/spine/camera_specs.py _whole_sensor: diversa perche' quella moltiplica il lato del file per il binning
+backend/astrolog/spine/gear_numbers.py _binnings -> frontend/src/componenti/CampoIntero.tsx SceltaBinning: diversa perche' quella disegna la scelta del binning
+backend/astrolog/spine/gear_numbers.py _binnings -> backend/astrolog/spine/gear_numbers.py _used: diversa perche' quella sceglie il pezzo di ogni parte, questa il binning dei light
+backend/astrolog/spine/gear_numbers.py _binnings -> backend/astrolog/spine/gear_numbers.py _rig_card: diversa perche' quella monta le schede di un setup
+backend/astrolog/spine/gear_numbers.py _rig_card -> backend/astrolog/spine/rig_numbers.py pieces: diversa perche' quella scrive i pezzi della carta
+backend/astrolog/spine/gear_numbers.py _rig_card -> backend/astrolog/spine/gear_numbers.py write: diversa perche' quella riscrive tutti i numeri e usa questa
+backend/astrolog/spine/gear_numbers.py _rig_card -> backend/astrolog/spine/rig_numbers.py _carried: diversa perche' quella elenca i pezzi portati dalla montatura
+backend/astrolog/spine/gear_numbers.py _rig_card -> backend/astrolog/api/gear.py _card: diversa perche' quella e' la carta dell'indice per la pagina
+backend/astrolog/spine/gear_numbers.py _rig_card -> backend/astrolog/spine/rigs.py write_spacers: diversa perche' quella scrive i distanziali dei setup
+backend/astrolog/spine/gear_numbers.py write -> backend/astrolog/spine/inventory.py rigs: diversa perche' quella legge i setup dell'inventario
+backend/astrolog/spine/gear_numbers.py write -> backend/astrolog/spine/gear_numbers.py _rig_card: diversa perche' quella monta le schede, questa scrive i numeri
+backend/astrolog/spine/gear_numbers.py write -> backend/astrolog/spine/rig_numbers.py pieces: diversa perche' quella scrive i pezzi della carta
+backend/astrolog/spine/gear_numbers.py write -> backend/astrolog/spine/rigs.py write_spacers: diversa perche' quella scrive i distanziali
+backend/astrolog/spine/gear_numbers.py write -> backend/astrolog/spine/rigs.py spacers: diversa perche' quella legge i distanziali
+backend/astrolog/spine/rig_numbers.py _seeing_floor -> backend/astrolog/weather/setups.py judged: diversa perche' quella giudica il seeing contro F, non lo calcola
+backend/astrolog/spine/rig_numbers.py _seeing_floor -> backend/astrolog/spine/rig_numbers.py _sampling_number: diversa perche' quella scrive la scala con la fascia di seeing
+backend/astrolog/spine/rig_numbers.py _seeing_floor -> backend/astrolog/optics_limits.py seeing_floor_arcsec: diversa perche' quella e' la formula che questa chiama
+backend/astrolog/spine/rig_numbers.py _seeing_floor -> backend/astrolog/weather/setups.py rigs: diversa perche' quella legge i setup scritti per il meteo
+backend/astrolog/spine/rig_numbers.py _seeing_floor -> backend/astrolog/selection/rewrite.py _floor: diversa perche' quella usa la mediana delle scale risolte di un gruppo; tutte e due chiamano seeing_floor_arcsec e ora leggono la scala col binning
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5335 (funzioni 2914, componenti 409, costanti 2012).
+Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 
 ## backend/astrolog/__main__.py
 
@@ -3018,10 +3018,12 @@ Voci: 5335 (funzioni 2914, componenti 409, costanti 2012).
 
 ## backend/astrolog/spine/gear_numbers.py
 
+- `_BINNINGS` costante: Each rig's light binnings, most frames last: the last row of a rig wins.
 - `_COLUMNS` costante: Columns of a piece's or rig's numbers.
 - `_GUIDES` costante: Part kinds that guide: scope or OAG, one guide per rig.
 - `_ONE_OF_A_KIND` costante: The parts a number reads, besides optics, camera and the guide.
 - `_PARTS` costante: Each rig's parts with a piece, no software, filter or spacer, in card order.
+- `_binnings` funzione: Each rig's most used binning over its lights; a tie goes to the smaller.
 - `_cards` funzione: Every piece's card, a camera's file-told fields under the user's word.
 - `_labels` funzione: What names a rig away from Gear: the Weather reads it here, it does not know the spine.
 - `_rig_card` funzione: A rig's cards together: optics, camera, guide, spacers and its one-of-a-kind parts.
@@ -4056,7 +4058,7 @@ Voci: 5335 (funzioni 2914, componenti 409, costanti 2012).
 - `_one` funzione: One number with `missing` None, or its fields null and the first missing datum named.
 - `_sampling` funzione: The imaging camera's scale on the rig's focal, arcsec/px.
 - `_sampling_number` funzione: The rig's scale in arcsec/px with the seeing range it samples best.
-- `_seeing_floor` funzione: The star the rig draws with no seeing, F: diffraction and pixel in quadrature (ADR 0039).
+- `_seeing_floor` funzione: The star the rig draws with no seeing, F: diffraction and pixel in quadrature (ADR 0039), on the frames' binned scale, as the frames' judgments read it.
 - `_sensor_mm` funzione: A camera's sensor width and height in mm from pixel size and pixel counts.
 - `_sensor_size` funzione: A camera's sensor width and height in mm, as a number.
 - `_train` funzione: What sits between the back of the reducer (or optics) and the sensor. The filter does not count: its focus shift is not verified (ADR 0021).

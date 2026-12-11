@@ -45,6 +45,12 @@ def test_the_seeing_floor_joins_diffraction_and_pixel_in_quadrature():
     assert pavimento["missing"] is None
 
 
+def test_the_seeing_floor_of_frames_binned_2x2_reads_the_binned_scale():
+    """#141: F del setup come quello dei giudizi dei frame, sulla scala col binning dei frame."""
+    pavimento = rn.numbers(setup(binning=2))["seeing_floor"]
+    assert pavimento["value"] == pytest.approx(3.096, abs=0.001)
+
+
 def test_a_big_aperture_with_fine_pixels_has_a_low_floor():
     c8 = {"kind": "optics", "aperture_mm": 203.2}
     # 0,5"/px: pixel 3,76 um a 1551 mm di focale

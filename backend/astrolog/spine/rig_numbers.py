@@ -42,6 +42,7 @@ class RigCard:
     focuser: Card | None = None
     mount: Card | None = None
     spacers: Sequence[Card] = ()
+    binning: int = 1  # the frames' most used binning: F on the scale they were taken at
 
 
 class _MissingError(Exception):
@@ -112,8 +113,9 @@ def _sampling_number(rig: RigCard) -> Number:
 
 
 def _seeing_floor(rig: RigCard) -> Number:
-    """The star the rig draws with no seeing, F: diffraction and pixel in quadrature (ADR 0039)."""
-    scale = _sampling(rig)
+    """The star the rig draws with no seeing, F: diffraction and pixel in quadrature (ADR 0039), on
+    the frames' binned scale, as the frames' judgments read it."""
+    scale = _sampling(rig) * rig.binning
     aperture_mm = _need(rig.optics, "optics", "aperture_mm")
     return {"value": seeing_floor_arcsec(aperture_mm, scale)}
 

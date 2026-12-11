@@ -5,6 +5,7 @@ numero viene dai file o da una risposta dell'utente: dove non c'e', la pagina di
 invece di scrivere uno zero (`docs/domini/attrezzatura.md`).
 """
 
+import json
 from unittest import mock
 
 import pytest
@@ -14,8 +15,10 @@ from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.db import idlist
 from astrolog.db.connect import connect
-from astrolog.spine import gear_usage
-from conftest import db
+from astrolog.optics_limits import seeing_floor_arcsec
+from astrolog.spine import gear_numbers, gear_usage
+from astrolog.units import scale_arcsec_px
+from conftest import db, insert_frame
 from group_bench import ROMA, attrezzo, cielo, corri, filtro, luogo, posa, prepara
 
 SCALA = 1.23  # arcosecondi per pixel, come li misura il riconoscitore
@@ -566,3 +569,25 @@ def test_a_piece_only_a_rig_can_carry_says_no_rig_carries_it(archivio, kind):
     per_nome = {p["name"]: p for p in pezzi(gear(archivio), kind)}
     assert (per_nome["Fermo"]["frames"], per_nome["Fermo"]["no_hours"]) == (0, "no_rig")
     assert per_nome["Usato"]["no_hours"] is None
+
+
+def test_the_rig_floor_reads_the_binning_most_of_its_lights_were_taken_at(db_path):
+    """#141: F del setup sulla scala col binning dei suoi light, come i giudizi dei frame; i frame
+    di tipo ignoto non votano."""
+    conn = connect(db_path)
+    try:
+        ottica = attrezzo(conn, "optics", "FRA400", aperture_mm=72.0)
+        camera = attrezzo(conn, "camera", "ASI2600MM", pixel_size_um=3.76)
+        rig = setup(conn, ottica, camera, 400.0)
+        for n, (tipo, binning) in enumerate(
+            [("light", 2)] * 3 + [("light", 1)] + [("unknown", 1)] * 5
+        ):
+            insert_frame(conn, f"b{n}", rig_id=rig, image_type=tipo, binning=binning)
+        gear_numbers.write(conn)
+        scritto = conn.execute(
+            "SELECT numbers_json FROM gear_numbers WHERE subject = 'rig' AND subject_id = ?", (rig,)
+        ).fetchone()[0]
+    finally:
+        conn.close()
+    atteso = seeing_floor_arcsec(72.0, scale_arcsec_px(3.76, 400.0) * 2)
+    assert json.loads(scritto)["seeing_floor"]["value"] == pytest.approx(atteso)
