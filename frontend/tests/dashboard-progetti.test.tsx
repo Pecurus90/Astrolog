@@ -132,11 +132,11 @@ describe("la carta Progetti in corso", () => {
     expect(nomi()[0]).toContain("NGC 7000")
   })
 
-  it("senza previsione le ore di posa sono un punto di domanda e l'ordine e' solo per ore", async () => {
+  it("senza previsione le ore di posa sono un trattino e l'ordine e' solo per ore", async () => {
     const senza = { ...STANOTTE, state: "no_forecast" as const, exposure_s: null }
     await montaDashboard({ altre: progetti([{ ...IC, tonight: senza }]) })
     const c = await carta()
-    expect(c.getByText("?")).toBeDefined()
+    expect(c.getByText("\u2014")).toBeDefined()
     expect(c.getByText("serve la previsione")).toBeDefined()
     expect(c.queryByRole("tab", { name: "Meglio stanotte" })).toBeNull()
   })

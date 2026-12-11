@@ -39,8 +39,8 @@ export function BarraFiltri({
   const pezzi = filtri.map((f) => ({
     ...f,
     variante: VARIANTE[f.banda] ?? VARIANTE["UNKNOWN"],
-    fr: t("ui.filterBar.frames", { n: numero(f.frame) }),
-    h: f.secondi === null ? t("ui.untimed") : oreEMinuti(f.secondi),
+    fr: t("unit.frames", { n: numero(f.frame) }),
+    h: f.secondi === null ? t("state.untimed") : oreEMinuti(f.secondi),
   }))
   const detto = t("ui.filterBar.label", {
     filtri: pezzi.map((f) => `${f.nome} ${f.h}`).join(", "),

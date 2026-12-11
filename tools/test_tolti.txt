@@ -1106,3 +1106,5 @@ puo' avere un titolo, e senza titolo non lascia un posto vuoto - #141 doppioni: 
 porta dentro di se' cio' che si puo' fare - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
 chi chiama puo' decidere di non interrompere, anche su un allarme - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
 un avviso che aspetta non interrompe, uno che allarma si' - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
+senza previsione le ore di posa sono un punto di domanda e l'ordine e' solo per ore - #141 gruppo 11: il dato mancante in una cella stretta e' un trattino; rinominato «sono un trattino», stessa prova
+stanotte senza posa nota: un punto di domanda e serve la previsione, il resto c'e' - #141 gruppo 11: il dato mancante in una cella stretta e' un trattino; rinominato «un trattino», stessa prova

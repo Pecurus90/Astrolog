@@ -265,7 +265,7 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
   const conti = letti(dati)
   const finita = dati.worker.ended_at
   const quando = finita
-    ? t("frame.scan.when", {
+    ? t("settings.scans.when", {
         giorno: giornoDetto(finita, dati.worker.ended_day),
         ora: orario(finita),
       })
@@ -283,7 +283,7 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
       titolo: t("frame.scan.blocked"),
       fase: quando,
       riga: riga.filter(Boolean).join(" "),
-      bottone: t("frame.scan.retry"),
+      bottone: t("action.retry"),
       pct: null,
     }
   }
@@ -304,7 +304,7 @@ export function detto(dati: Stato, stato: Exclude<StatoScansione, "ferma">) {
   const resta = dati.scan?.remaining_s
   let riga = ""
   if (conti) {
-    const fatti = t("frame.scan.read", conti)
+    const fatti = t("dashboard.start.scan.files", conti)
     riga = resta ? t("frame.scan.left", { letti: fatti, tempo: oreEMinuti(resta) }) : fatti
   } else if (corrente?.current != null && corrente.total != null) {
     riga = t("scan.progress", { fatti: numero(corrente.current), su: numero(corrente.total) })

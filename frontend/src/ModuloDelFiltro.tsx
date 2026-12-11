@@ -24,8 +24,8 @@ type Scritta = components["schemas"]["FilterCorrection"]
 // the bands and the filter sizes are the app's one lists (`bande.ts`)
 // yes and no pills of the filter form's boolean fields
 const SI_NO: { v: string; l: Chiave }[] = [
-  { v: "si", l: "gear.form.yes" },
-  { v: "no", l: "gear.form.no" },
+  { v: "si", l: "state.yes" },
+  { v: "no", l: "state.no" },
 ]
 
 interface Bozza {
@@ -292,7 +292,7 @@ export function ModuloDelFiltro({
       pagina={pagina}
       scansione={scansione}
       unibili={unibili}
-      etichettaUnione={t("gear.write.filter.sameAs")}
+      etichettaUnione={t("gear.write.sameAs")}
       unione={unione}
       onUnione={(v) => {
         // choosing or dropping the merge starts over: a hidden edit would leave unseen

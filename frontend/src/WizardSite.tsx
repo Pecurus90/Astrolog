@@ -116,7 +116,7 @@ function CercaPerNome({ formato, onScegli }: { formato: Formato; onScegli: (p: P
               testo={t("site.search")}
               verso="tenue"
               spento={!q.trim()}
-              occupato={stato === "cerco" ? t("wizard.site.searching") : undefined}
+              occupato={stato === "cerco" ? t("state.searching") : undefined}
               onClick={() => void cerca()}
             />
           }
@@ -156,7 +156,7 @@ function CercaPerNome({ formato, onScegli }: { formato: Formato; onScegli: (p: P
                       })}
                       className="al-bottone al-bottone--tenue al-bottone--rovescio al-avvio__blocco-4"
                     >
-                      {t("site.choose")}
+                      {t("action.select")}
                     </a>
                   )}
                 </li>
@@ -179,7 +179,7 @@ function CercaPerNome({ formato, onScegli }: { formato: Formato; onScegli: (p: P
           tipo="riga"
           formato={formato}
           segno="!"
-          titolo={t("site.searchFailedTitle")}
+          titolo={t("state.searchFailed")}
           testo={t("site.searchFailed")}
           azione={t("site.writeByHand")}
           onAzione={() => document.getElementById("pa-lat")?.focus()}
@@ -257,7 +257,7 @@ function SceltaBortle({ sito, tel }: { sito: Sito; tel: boolean }) {
         </span>
         {cielo && <span className="al-avvio__testo-16">{t(`sky.${cielo}.what` as Chiave)}</span>}
       </div>
-      <span className="al-avvio__testo-12">{t("sky.optional")}</span>
+      <span className="al-avvio__testo-12">{t("wizard.name.hint")}</span>
     </div>
   )
 }
@@ -282,7 +282,7 @@ export function WizardSite({ sito, formato }: { sito: Sito; formato: Formato }) 
       />
       <div className="al-avvio__colonna-15">
         <span className="al-avvio__colonna-16">
-          <span className="al-avvio__testo-13">{t("wizard.site.manual")}</span>
+          <span className="al-avvio__testo-13">{t("site.coords")}</span>
           <span className="al-avvio__testo-12">{t("wizard.site.manualWhy")}</span>
         </span>
         <CampoAvvio
@@ -317,15 +317,15 @@ export function WizardSite({ sito, formato }: { sito: Sito; formato: Formato }) 
             errore={lasciati["lon"] ? campi.fuoriScala(campi.lon, "lon") : undefined}
           />
         </div>
-        <span className="al-avvio__testo-12">{t("wizard.site.coordsHelp")}</span>
+        <span className="al-avvio__testo-12">{t("site.coordsHelp")}</span>
       </div>
       <SceltaBortle sito={sito} tel={formato === "telefono"} />
       <div className="al-avvio__riga-11">
         <Comando
-          testo={t("wizard.site.save")}
+          testo={t("site.save")}
           verso="pieno"
           spento={!campi.valido}
-          occupato={sito.salvando ? t("wizard.saving") : undefined}
+          occupato={sito.salvando ? t("state.saving") : undefined}
           onClick={() => void sito.salva()}
         />
       </div>

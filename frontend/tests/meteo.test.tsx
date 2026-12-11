@@ -608,7 +608,7 @@ describe("il Meteo, quando manca qualcosa", () => {
     meteo({ site: null })
     await apriMeteo()
 
-    expect(await screen.findByText(/sito predefinito mancante/i)).toBeDefined()
+    expect(await screen.findByText(/nessun sito predefinito/i)).toBeDefined()
     fireEvent.click(screen.getByRole("button", { name: /^aggiungi sito$/i }))
     await waitFor(() => expect(window.location.pathname).toBe("/impostazioni/siti"))
   })

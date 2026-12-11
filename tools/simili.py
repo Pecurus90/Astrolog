@@ -41,6 +41,7 @@ NOISE_WORDS = (
 NOISE = frozenset(NOISE_WORDS.split())
 ANSWER_LINE = re.compile(r"^(\S+ \S+) -> (\S+ \S+): (.+)$")
 TS_COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
+TEXT_KEY = re.compile(r"""(["'`])[a-z][\w-]*(?:\.[\w-]+)+\1""")
 CODE_FILE = re.compile(r"^(backend/astrolog/.*\.py|frontend/src/.*(?<!\.d)\.tsx?)$")
 
 
@@ -104,7 +105,9 @@ def shape(item: cc.Item) -> str:
                 node.body = node.body[1:] or [ast.Pass()]
         return ast.unparse(tree)
     # Prettier's choices (spaces, semicolons, trailing commas) are formatting too
-    code = re.sub(r"[\s;]+", "", TS_COMMENT.sub("", item.body))
+    # a text moved to another key ("page.retry" to "action.retry") is the same code
+    body = TEXT_KEY.sub("KEY", TS_COMMENT.sub("", item.body))
+    code = re.sub(r"[\s;]+", "", body)
     return re.sub(r",(?=[)\]}])", "", code)
 
 

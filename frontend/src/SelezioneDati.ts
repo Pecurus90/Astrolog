@@ -86,7 +86,7 @@ export interface Misura {
 // a selection measure from its key, number format and unit; the name key follows the key
 const m = (k: string, forma: Forma, unita = ""): Misura => ({
   k,
-  nome: `selection.m.${k}` as Chiave,
+  nome: `measure.name.${k}` as Chiave,
   forma,
   unita,
 })
@@ -146,9 +146,9 @@ export function valore(k: string, v: number, arcsec: boolean): string {
   if (x.forma === "intero") return x.unita ? `${scritto} ${x.unita}` : scritto
   if (x.forma === "gradi") return `${scritto}\u00b0`
   if (x.forma === "percento") return `${scritto}%`
-  if (x.forma === "sqm") return t("selection.u.sqm", { v: scritto })
+  if (x.forma === "sqm") return t("measure.unit.sqm", { v: scritto })
   if (angolo) return arcsec ? `${scritto}\u2033` : `${scritto} px`
-  if (x.unita === "noise") return `${scritto} ${t("selection.u.noise")}`
+  if (x.unita === "noise") return `${scritto} ${t("measure.unit.noise")}`
   return x.unita ? `${scritto} ${x.unita}` : scritto
 }
 
@@ -171,7 +171,7 @@ export function unitaDi(k: string, arcsec: boolean): string {
   if (x.unita === "\u2033") return arcsec ? "\u2033" : "px"
   if (x.forma === "gradi") return "\u00b0"
   if (x.forma === "percento") return "%"
-  return x.unita === "noise" ? t("selection.u.noise") : x.unita
+  return x.unita === "noise" ? t("measure.unit.noise") : x.unita
 }
 
 /** Il segno del confronto a schermo (tavola: `> \u2265 < \u2264`). */

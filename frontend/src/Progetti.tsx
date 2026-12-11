@@ -59,7 +59,7 @@ const SCHELETRO: Record<Formato, CartaScheletro[]> = {
       col: "2",
       h: "520px",
       blocchi: [
-        { riga: [{ h: "30px", w: "220px" }, t("projects.loading")], tra: true },
+        { riga: [{ h: "30px", w: "220px" }, t("state.loading")], tra: true },
         { h: "170px", w: "170px", r: "999px" },
         { flex: "1" },
       ],
@@ -69,7 +69,7 @@ const SCHELETRO: Record<Formato, CartaScheletro[]> = {
     {
       h: "420px",
       blocchi: [
-        { riga: [{ h: "14px", w: "100px" }, t("projects.loading")], tra: true },
+        { riga: [{ h: "14px", w: "100px" }, t("state.loading")], tra: true },
         { h: "64px", r: "18px" },
         { h: "64px", r: "18px" },
         { flex: "1" },
@@ -140,7 +140,7 @@ export function Progetti() {
       <Scheletro
         formato={formato}
         carte={SCHELETRO[formato]}
-        testo={t("projects.loading")}
+        testo={t("state.loading")}
         griglia={m.colonne}
         gap={m.gap}
       />
@@ -151,9 +151,9 @@ export function Progetti() {
         tipo="pagina"
         formato={formato}
         segno="!"
-        titolo={t("projects.failed")}
-        testo={t("projects.failed.why")}
-        azione={t("projects.retry")}
+        titolo={t("state.unreachable")}
+        testo={t("planner.failed.why")}
+        azione={t("action.retry")}
         onAzione={() => void elenco.refetch()}
       />
     )
@@ -235,9 +235,9 @@ export function Progetti() {
           tipo="riga"
           formato={formato}
           segno="!"
-          titolo={t("projects.noSite")}
+          titolo={t("state.noSite")}
           testo={t("projects.noSite.why")}
-          azione={t("projects.noSite.how")}
+          azione={t("action.addSite")}
           onAzione={() => void vai("/impostazioni/siti")}
         />
       )}
@@ -283,7 +283,7 @@ export function Progetti() {
                 aria-expanded={aperto ? "true" : "false"}
                 className="al-bottone al-bottone--contorno al-bottone--piccolo al-bottone--blocco al-bottone--a-sinistra al-prog__blocco-8"
               >
-                {aperto ? t("projects.less") : t("projects.more", { n: numero(tutte.length) })}
+                {aperto ? t("action.showLess") : t("projects.more", { n: numero(tutte.length) })}
               </a>
             )}
             {tutte.length === 0 && (

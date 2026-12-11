@@ -92,7 +92,7 @@ describe("Da confermare -- l'attrezzatura da completare", () => {
     aperta()
     const scheda = riga(await sezione(), "EQ6-R")
     expect(prove(scheda)).toEqual([
-      "Camera nel file=Non indicata",
+      "Camera nel file=Non disponibile",
       "Telescopio nel file=EQ6-R",
       "Sensore=6248 × 4176 px · 3,76 µm",
       "Ottica nei frame=Askar FRA400 · 400 mm",

@@ -34,7 +34,7 @@ describe("il Meteo, gli stati della pagina", () => {
     meteo({}, { "/api/v1/weather": { stato: 500, corpo: {} } })
     await apriMeteo()
 
-    const a = await avviso(/^AstroLog non risponde, riprova$/)
+    const a = await avviso(/^AstroLog non risponde, riprova\.$/)
     expect(a.segno).toBe("!")
     meteo({ fetched_at: "2026-09-25T15:00:00.000Z", nights: [NOTTE] })
     fireEvent.click(a.azione as HTMLElement)
@@ -45,7 +45,7 @@ describe("il Meteo, gli stati della pagina", () => {
     meteo({ site: null })
     await apriMeteo()
 
-    const a = await avviso(/^Sito predefinito mancante$/)
+    const a = await avviso(/^Nessun sito predefinito$/)
     expect(a.segno).toBe("?")
     expect(a.pagina).toBe(true)
     expect(a.testo).toBe("La previsione richiede un sito predefinito.")

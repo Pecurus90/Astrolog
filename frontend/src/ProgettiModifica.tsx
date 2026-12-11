@@ -38,7 +38,7 @@ export function ProgettiModifica({
     queryKey: ["gear"],
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/gear")
-      if (error) throw new Error(t("projects.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })
@@ -106,16 +106,16 @@ export function ProgettiModifica({
   })
   const doppioServer = salva.data?.ok === false && salva.data.codice === "project_exists"
   const salvaL = salva.isError
-    ? t("projects.retry")
+    ? t("action.retry")
     : chiedi !== null
-      ? t("projects.save.anyway")
-      : t("projects.save")
+      ? t("action.saveAnyway")
+      : t("action.save")
   const spento = !!doppione || doppioServer || salva.isPending
 
   return (
     <div className="al-prog__colonna-7" role="form" aria-label={t("projects.edit.aria")}>
       <span className="al-prog__riga-16">
-        <b className="al-prog__testo-15">{t("projects.edit")}</b>
+        <b className="al-prog__testo-15">{t("action.edit")}</b>
         <span className="al-prog__testo-7">{t("projects.edit.note")}</span>
       </span>
       <label className="al-prog__colonna-8">
@@ -242,7 +242,7 @@ export function ProgettiModifica({
           onClick={gesto(onChiudi)}
           className="al-bottone al-bottone--contorno al-bottone--blocco al-bottone--a-sinistra"
         >
-          {t("projects.cancel")}
+          {t("action.cancel")}
         </a>
       </span>
     </div>

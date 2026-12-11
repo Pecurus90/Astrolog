@@ -18,7 +18,6 @@ export const enImpostazioni = {
   "settings.index.sites.nohome": "{n} sites",
   "settings.index.sites.nohome.one": "1 site",
   "settings.saveFailed": "Setting not saved: AstroLog is not responding, try again.",
-  "settings.retry": "Try again",
   "settings.general.name": "User name",
   "settings.general.name.placeholder": "Your name",
   "settings.general.saved": "✓ Saved", // glifo-ok: board sign
@@ -38,10 +37,8 @@ export const enImpostazioni = {
   "settings.weather.sources.phone":
     "Sources: Open-Meteo for the weather, Meteoblue for the seeing. The Meteoblue key is in Services.",
   "settings.weather.key": "The Meteoblue key, for the seeing, is in Services.",
-  "settings.weather.openServices": "Open Services",
   // Impostazioni.dc.html, ASTAP (v82)
   "settings.solver": "ASTAP",
-  "settings.solver.loading": "Loading ASTAP",
   "settings.solver.sub.card": "the program that identifies the field from the stars (plate solving)",
   "settings.solver.what": "The program that identifies the field from the stars (plate solving).",
   "settings.solver.from": "Where it comes from",
@@ -54,7 +51,6 @@ export const enImpostazioni = {
   "settings.solver.path": "Program path",
   "settings.solver.pathHelp":
     "The path must end with the program (astap_cli). \u201cFind it for me\u201d suggests a path, it does not write it.",
-  "settings.solver.checking": "Checking\u2026",
   "settings.solver.notThere": "ASTAP not found at this path.",
   "settings.solver.notThere.why": "The path must end with the program (astap_cli).",
   "settings.solver.none": "ASTAP not found.",
@@ -67,13 +63,11 @@ export const enImpostazioni = {
   "settings.solver.from.path": "system PATH",
   "settings.solver.from.known_place": "default install folder",
   "settings.solver.search": "Find it for me",
-  "settings.solver.searching": "Searching\u2026",
   "settings.solver.searchedFound": "Found at {percorso}",
   "settings.solver.searchedKeeps": "The path does not change until you choose it.",
   "settings.solver.searchedNothing": "ASTAP not found in the PATH or in the default install folders.",
   "settings.solver.adopt": "Use this path",
   "settings.solver.failed": "ASTAP path not available.",
-  "settings.solver.searchFailed": "Search failed.",
   "settings.solver.cat": "Catalog {nome}",
   "settings.solver.cat.found": "✓ found", // glifo-ok: board text
   "settings.solver.cat.d05": "small, for wide fields",
@@ -98,7 +92,6 @@ export const enImpostazioni = {
   "settings.moon.above.horizon": "from the horizon, when it rises",
   "settings.moon.above.none": "no convention: you choose",
   "settings.moon.horizon": "the horizon",
-  "settings.moon.deg": "{n}\u00b0",
   "settings.moon.range": "A number from {min} to {max}.",
   "settings.moon.atLeast": "It must be at least {n}%.",
   "settings.moon.dark": "Under a dark sky the Moon interferes sooner: lower the percentages.",
@@ -122,7 +115,6 @@ export const enImpostazioni = {
   "settings.planner.readers": "The Planner, Projects and the Night plan read these values.",
   "settings.planner.reset": "Restore the default values",
   "settings.planner.range": "A number from {min} to {max}.",
-  "settings.planner.deg": "{n}°", // glifo-ok: testo della tavola
   "settings.planner.hours": "{n} h",
   "settings.planner.pct": "{n} %",
   "settings.planner.seconds": "{n} s",
@@ -153,7 +145,6 @@ export const enImpostazioni = {
   "settings.readings": "Scans",
   "settings.nina": "N.I.N.A.",
   "settings.nina.sub": "the plugin: cameras, dithering",
-  "settings.nina.loading": "Loading the cameras from Equipment\u{2026}",
   "settings.nina.failed": "The cameras do not load",
   "settings.nina.failed.why":
     "AstroLog is not responding: gain, offset and binning stay as saved, and the Planner still uses them.",
@@ -169,7 +160,6 @@ export const enImpostazioni = {
   "settings.nina.dither.every": "every",
   "settings.nina.dither.frames": "frames",
   "settings.nina.dither.aria": "Dithering every how many frames",
-  "settings.nina.cameras": "Cameras",
   "settings.nina.cameras.sub":
     "Starting gain, offset and binning, one for broadband and one for narrowband. In the Planner every filter row starts from here and can be changed for the project.",
   "settings.nina.cameras.table": "Gain, offset and binning per camera",
@@ -180,8 +170,6 @@ export const enImpostazioni = {
   "settings.nina.col.gain": "Gain",
   "settings.nina.col.offset": "Offset",
   "settings.nina.col.binning": "Binning",
-  "settings.nina.band.broad": "broadband",
-  "settings.nina.band.narrow": "narrowband",
   "settings.nina.band.colour": "colour",
   "settings.nina.gain.aria": "Gain, {c}, {b}",
   "settings.nina.offset.aria": "Offset, {c}, {b}",
@@ -191,13 +179,8 @@ export const enImpostazioni = {
     "The service keys in one place: Weather and Sites read them from here. You only see how each key ends; keys never leave the computer and are not included in the exported file.",
   "settings.services.where": "Where to get it ↗", // glifo-ok: board text
   "settings.services.key": "Key",
-  "settings.services.change": "Change",
-  "settings.services.remove": "Remove",
-  "settings.services.check": "Check",
   "settings.services.paste": "Paste the key",
   "settings.services.aria": "{servizio} key",
-  "settings.services.cancel": "Cancel",
-  "settings.services.loading": "Loading services",
   "settings.services.failed": "Services not available.",
   "settings.services.meteoblue": "Meteoblue",
   "settings.services.meteoblue.what": "The night's seeing in arcseconds, in Weather.",
@@ -215,13 +198,10 @@ export const enImpostazioni = {
   "settings.services.bad_answer": "Invalid response from {servizio}: key not saved.",
   "settings.services.spent_today":
     "The sky service has used up today's requests: key not checked and not saved. Try again tomorrow.",
-  "settings.services.sendFailed": "AstroLog is not responding: key not sent. Try again.",
+  "settings.services.sendFailed": "Key not sent: AstroLog is not responding, try again.",
 
   // Impostazioni.dc.html, Folders and scan (v82)
   "settings.folders.title": "Folders",
-  "settings.folders.count": "{n} folders",
-  "settings.folders.count.one": "1 folder",
-  "settings.folders.loading": "Loading folders",
   "settings.folders.frames": "{n} frames in the archive",
   "settings.folders.frames.one": "1 frame in the archive",
   "settings.folders.frames.kept": "{n} frames stay in the archive",
@@ -239,25 +219,18 @@ export const enImpostazioni = {
   "settings.folders.nas.up": "↑ Parent folder", // glifo-ok: board text
   "settings.folders.nas.none": "No subfolders.",
   "settings.folders.nas.select": "Select this folder",
-  "settings.folders.look": "Check",
-  "settings.folders.checking": "Checking\u2026",
-  "settings.folders.add": "Add folder",
   "settings.folders.lookFailed": "Check failed.",
   "settings.folders.addFailed": "Adding failed.",
   "settings.folders.removeFailed": "The folder was not removed: AstroLog is not responding, try again.",
   "settings.folders.foundTitle": "Files found",
-  "settings.folders.found": "{n} FITS files",
-  "settings.folders.found.one": "1 FITS file",
   "settings.folders.found.where": "{file} \u00b7 {percorso}",
   "settings.folders.atLeastTitle": "Partial count",
   "settings.folders.atLeast": "Count stopped at {n}: there may be more.",
   "settings.folders.unreachableTitle": "Folder not reachable",
   "settings.folders.unreachableHelp":
     "Check the path or connect the drive, then try again.",
-  "settings.folders.remove": "Remove",
   "settings.folders.confirm":
     "Remove {percorso}? The frames stay in the archive; the folder is no longer included in scans.",
-  "settings.folders.cancel": "Cancel",
   "settings.folders.stop": "Remove the folder",
   "settings.folders.move": "Move",
   "settings.folders.move.what":
@@ -281,7 +254,6 @@ export const enImpostazioni = {
   "folders.move.foundTitle": "Folder already registered",
   "folders.move.found":
     "Matches {percorso}: same files. Associated data is kept.",
-  "folders.move.here": "Use this path",
   "folders.move.notSame": "The files do not match: path not changed.",
   "folders.move.exists": "Path already present.",
   "folders.move.unreachable": "Path not reachable.",
@@ -293,40 +265,30 @@ export const enImpostazioni = {
   "folders.holds.many":
     "{percorso} holds {cartelle}. Replace them with {percorso}? Their frames and your answers stay; only the new files are read.",
   "folders.holds.item": "{percorso} ({n} frames)",
-  "folders.holds.replace": "Replace",
   "folders.inside.title": "Already inside a listed folder",
   "folders.inside": "{percorso} is inside {dentro}: its files are read already.",
 
   // Impostazioni.dc.html, Sites (v82): The site, The site's sky, New site
   "sites.add": "+ Add site", // glifo-ok: board text
   "sites.list": "Sites",
-  "sites.loading": "Loading sites",
   "sites.card": "The site",
-  "sites.rename": "Rename",
-  "sites.name": "Site name",
   "sites.name.empty": "Enter a name.",
   "sites.name.taken": "There is already a site with this name.",
-  "sites.coords": "Coordinates",
   "sites.coords.place": "from the name search",
   "sites.coords.declared": "entered by hand",
   "sites.elevation": "Elevation",
   "sites.elevation.m": "{n} m",
   "sites.elevation.service": "from the terrain model",
   "sites.elevation.declared": "entered by hand",
-  "sites.elevation.none": "unknown",
   "sites.elevation.none.why": "the terrain model did not respond",
   "sites.zone": "Time zone",
   "sites.zone.value": "{fuso} \u00b7 {scarto}",
   "sites.zone.from": "from the coordinates",
   "sites.zone.none": "not recognised",
   "sites.nights": "Nights",
-  "sites.nights.n": "{n} nights",
-  "sites.nights.one": "1 night",
   "sites.nights.none": "none",
   "sites.nights.sub": "shot at this site",
   "sites.default": "Default",
-  "sites.default.yes": "yes",
-  "sites.default.no": "no",
   "sites.default.use": "Use as default",
   "sites.default.what": "The site used for calculations when a night has none.",
   "sites.delete": "Delete the site",
@@ -335,7 +297,6 @@ export const enImpostazioni = {
   "sites.delete.isDefault": "It is the default site: choose another one first.",
   "sites.delete.free": "It has no nights: it can be deleted without losing anything.",
   "sites.delete.ask": "Delete {nome}? It has no nights.",
-  "sites.delete.yes": "Delete",
   "sites.horizon": "Horizon",
   "sites.horizon.none": "No horizon: only the minimum altitude counts.",
   "sites.horizon.unreadable": "The file cannot be read: it needs at least two azimuth altitude lines.",
@@ -343,8 +304,6 @@ export const enImpostazioni = {
   "sites.horizon.read.today": "{n} points · imported today", // glifo-ok: testo della tavola
   "sites.horizon.read.yesterday": "{n} points · imported yesterday", // glifo-ok: testo della tavola
   "sites.horizon.import": "Import file",
-  "sites.horizon.replace": "Replace",
-  "sites.horizon.remove": "Remove",
   "sites.horizon.file": "Site horizon file",
   "sites.horizon.what":
     "N.I.N.A. horizon file: azimuth and altitude in degrees, one pair per line.",
@@ -352,18 +311,6 @@ export const enImpostazioni = {
   "sites.horizon.card.sub": "seen from above · N at the top, E on the right", // glifo-ok: testo della tavola
   "sites.horizon.reading": "{direzione} {az}°: obstacle up to {h}°", // glifo-ok: testo della tavola
   "sites.horizon.reading.floor": "{direzione} {az}°: obstacle up to {h}° · the minimum altitude counts", // glifo-ok: testo della tavola
-  "sites.horizon.dir.0": "North",
-  "sites.horizon.dir.1": "North-east",
-  "sites.horizon.dir.2": "East",
-  "sites.horizon.dir.3": "South-east",
-  "sites.horizon.dir.4": "South",
-  "sites.horizon.dir.5": "South-west",
-  "sites.horizon.dir.6": "West",
-  "sites.horizon.dir.7": "North-west",
-  "sites.horizon.n": "N",
-  "sites.horizon.e": "E",
-  "sites.horizon.s": "S",
-  "sites.horizon.w": "W",
   "sites.horizon.legend.shape": "obstacle outline",
   "sites.horizon.legend.floor": "minimum altitude, deep sky: {n}° · from the Planner", // glifo-ok: testo della tavola
   "sites.horizon.legend.over": "thick stroke = the outline exceeds the line: the outline counts",
@@ -402,7 +349,6 @@ export const enImpostazioni = {
   "sites.sky.note.service.nokey": "It needs the sky service key, in Services.",
   "sites.sky.note.empty":
     "No sky: where it is needed, the calculations say so. Choose one of the four ways.",
-  "sites.sky.openServices": "Open Services",
   "sites.sky.map.failed":
     "The sky service map did not respond: the sky stays as it was.",
   "sites.sky.prop": "The measurements of {sito} say {classe} (SQM {sqm}, {n} nights in {m} months).",
@@ -414,7 +360,6 @@ export const enImpostazioni = {
   "sites.sky.done.keep": "It stays Bortle {b}; it is suggested again only if the measured class changes.",
   "sites.sky.done.keepEmpty":
     "The site stays without a sky; it is suggested again only if the measured class changes.",
-  "sites.months": "The frame measurements",
   "sites.months.aria": "{n} months measured out of the last 12",
   "sites.month.on": "{mese}: measured",
   "sites.month.off": "{mese}: no nights",
@@ -422,10 +367,6 @@ export const enImpostazioni = {
   "sites.months.noBias": "No night measured: needs the camera bias \u00b7 Bias (ADU) in Equipment.",
   "sites.months.enough": "Measured over {n} nights in {m} months: SQM {sqm}, {classe}.",
   "sites.months.few": "It needs nights in at least 4 months, with no gaps over 3: so far {notti} in {mesi}.",
-  "sites.months.nights": "{n} nights",
-  "sites.months.nights.one": "1 night",
-  "sites.months.months": "{n} months",
-  "sites.months.months.one": "1 month",
   "sites.months.rule":
     "Frames count if they have the SQM and the camera bias, Sun below \u221218\u00b0, Moon below \u22125\u00b0, object above 30\u00b0: one median per night, then the median of the nights. At least 4 months with no gaps over 3, within the last 12 up to the last measured night. The app suggests, you choose: it does not change it by itself.",
   "sites.new": "New site",
@@ -435,29 +376,22 @@ export const enImpostazioni = {
   "sites.new.byCoords": "By coordinates",
   "sites.new.place": "Place name",
   "sites.new.place.example": "for example Monte Grappa",
-  "sites.new.search": "Search",
-  "sites.new.searching": "Searching\u2026",
   "sites.new.chosen": "✓ chosen", // glifo-ok: board text
   "sites.new.choose": "›", // glifo-ok: board text
   "sites.new.none": "No place with this name: try another name or enter the coordinates.",
-  "sites.new.lat": "Latitude",
-  "sites.new.lon": "Longitude",
   "sites.new.lat.example": "45.87 N",
   "sites.new.lon.example": "11.80 E",
-  "sites.new.coords.help": "Comma or point, and the direction letter: N, S, E, W.",
   "sites.new.name": "Name",
   "sites.new.elevation": "Elevation, in metres",
   "sites.new.elevation.unit": "m",
   "sites.new.elevation.model": "from the terrain model: you can change it",
   "sites.new.elevation.hand": "entered by hand \u00b7 the terrain model says {n} m",
   "sites.new.preview.failed": "Time zone and elevation not read: AstroLog is not responding, try again.",
-  "sites.new.save": "Save site",
   "sites.new.after": "The sky and the horizon are chosen afterwards, in the site.",
   "settings.site.title": "Observing sites",
   "settings.site.what":
     "The default site is used for nights, Tonight and Weather.",
   "settings.site.failed": "Sites not available.",
-  "settings.site.none": "No sites",
   "settings.backup": "Backup",
   "backup.intro":
     "Your answers (sites, equipment, what you confirmed) and the settings are kept in a file next to the database: if the database gets damaged, they are restored from there.",
@@ -473,8 +407,7 @@ export const enImpostazioni = {
     "{file} is damaged or is not an AstroLog file. The database does not change: a new file is written at the next answer.",
   "backup.notRestored.title": "Restore failed",
   "backup.notRestored.text":
-    "AstroLog is not responding: no answer and no setting has changed. Try again.",
-  "backup.loading": "Loading the backup",
+    "No answer and no setting has changed: AstroLog is not responding, try again.",
   "backup.export": "Export",
   "backup.import": "Import",
   "backup.imported": "Answers imported: the folders are read again.",
@@ -483,7 +416,6 @@ export const enImpostazioni = {
   "backup.exportFailed": "Export failed.",
   "backup.importFailed": "Import failed.",
   "backup.failed": "Backup status not available.",
-  "backup.restoreFailed": "Restore failed.",
   "backup.count.answers": "confirmations",
   "backup.count.sites": "sites",
   "backup.count.folders": "folders",
@@ -495,7 +427,6 @@ export const enImpostazioni = {
   "backup.found.decline": "Start from scratch",
   "settings.selection": "Frame selection",
   "settings.selection.sub": "the threshold defaults, per setup and filter",
-  "settings.selection.loading": "Loading the defaults",
   "settings.selection.failed": "Defaults not available.",
   "settings.selection.empty":
     "No setup with measured frames: the defaults are chosen per setup and filter. Scan the folders, then come back here.",
@@ -510,7 +441,6 @@ export const enImpostazioni = {
   "settings.selection.kind.setup": "relative to the setup",
   "settings.selection.kind.value": "value",
   "settings.selection.kind.valueIn": "value, in {u}",
-  "settings.selection.changed": "\u00b7 changed",
   "settings.selection.start": "default {soglia}{spenta} \u00b7 {fonte}",
   "settings.selection.start.off": ", off",
   "settings.selection.src.qn": "Rousseeuw & Croux 1993",
@@ -531,7 +461,6 @@ export const enImpostazioni = {
     "for all the setup's filters \u00b7 checked in Selection, on the frames",
   "settings.selection.note":
     "Frame selection starts from these values. There you change them only for the group you are looking at; here they are saved for everyone.",
-  "settings.selection.reset": "Put back the default values",
   "settings.selection.how": "How they work",
   "settings.selection.how.mark":
     "A threshold marks the frame to discard; moving it to \u201cscartate\u201d is up to you, and it can be undone.",
@@ -541,7 +470,7 @@ export const enImpostazioni = {
   "settings.selection.how.relative":
     "Relative to the group: how far a frame is from the median, in group dispersions; the default is {k}. Eccentricity is counted on the setup and only upwards: the setup elongates the stars.",
   "settings.selection.how.limit":
-    "At the limit: on the good side, within one dispersion of the threshold. A threshold on a value has no \u201cat the limit\u201d.",
+    "Marginal: on the good side, within one dispersion of the threshold. A threshold on a value has no \u201cmarginal\u201d.",
   "settings.selection.how.here":
     "Here the defaults are saved, for all groups. In Frame selection you change them only for the group you are looking at: there they stay \u201cchanged for this group\u201d, with Restore.",
   "settings.selection.how.formula":

@@ -47,10 +47,10 @@ export function rigaDeiFrame(
   pannelli?: number,
 ): string {
   return [
-    pannelli !== undefined && t("review.mosaics.panels", { n: numero(pannelli) }),
-    t("review.frames", { n: numero(frames) }),
+    pannelli !== undefined && t("unit.panels", { n: numero(pannelli) }),
+    t("unit.frames", { n: numero(frames) }),
     secondi !== undefined && !nessunaDurata(secondi, senzaDurata) && oreEMinuti(secondi),
-    senzaDurata > 0 && t("review.objects.untimed", { n: numero(senzaDurata) }),
+    senzaDurata > 0 && t("unit.untimed", { n: numero(senzaDurata) }),
   ]
     .filter(Boolean)
     .join(" \u00b7 ")
@@ -65,11 +65,11 @@ export function righeDelleNotti(notti: readonly string[]): string[] {
 /** La durata nelle prove: le ore, anche 0 h, e quanti frame non la dicono (glossario, #141). */
 export function provaDellaDurata(secondi: number, senzaDurata: number): Prova {
   if (nessunaDurata(secondi, senzaDurata)) {
-    return { nome: t("review.proof.time"), righe: [t("review.untimed.all")], tenue: true }
+    return { nome: t("review.proof.time"), righe: [t("state.untimed")], tenue: true }
   }
   const righe = [
     oreEMinuti(secondi),
-    senzaDurata > 0 && t("review.objects.untimed", { n: numero(senzaDurata) }),
+    senzaDurata > 0 && t("unit.untimed", { n: numero(senzaDurata) }),
   ]
   return { nome: t("review.proof.time"), righe: [righe.filter(Boolean).join(" \u00b7 ")] }
 }
@@ -158,7 +158,7 @@ export function Domanda({
   const eraDetta = stato === "cambiata" && era ? t("review.state.was", { era }) : ""
 
   if (aperta !== id) {
-    const parola = t(stato === "dare" ? "review.answer" : "review.change")
+    const parola = t(stato === "dare" ? "action.answer" : "action.change")
     return (
       <div
         className="al-conf__centro-2"

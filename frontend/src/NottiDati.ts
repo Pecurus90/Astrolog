@@ -28,7 +28,7 @@ const OGGETTI_IN_VISTA = 3
 const ORA_S = 3600
 
 // word for each night outcome, silent sky included
-const PAROLE: Record<EsitoNotte, Chiave> = { ...PAROLA, [-1]: "nights.sky.silent" }
+const PAROLE: Record<EsitoNotte, Chiave> = { ...PAROLA, [-1]: "state.noWeather" }
 
 // night outcome of a sky verdict, -1 when there is none
 export function esitoDi(verdetto: string | null | undefined): EsitoNotte {
@@ -71,7 +71,7 @@ export interface Cielo {
 
 // a sky text with "no aerosol" appended when the night lacks it
 function conAerosol(testo: string, senza: boolean): string {
-  return senza ? `${testo} \u00B7 ${t("nights.sky.noAerosol")}` : testo
+  return senza ? `${testo} \u00B7 ${t("dashboard.transparency.noAerosol")}` : testo
 }
 
 /** Il cielo di una notte passata: verdetto dalla Trasparenza, nuvole in classi okta. */
@@ -81,8 +81,8 @@ export function cielo(n: Notte): Cielo {
   if (m.state === "unknown") {
     return {
       esito: -1,
-      pillola: t("nights.sky.unknown"),
-      titolo: t("nights.sky.unknown.title"),
+      pillola: t("state.unavailable.word"),
+      titolo: t("state.unavailable"),
       sotto: t("nights.sky.unknown.why"),
       corto: t("nights.sky.unknown.short"),
       striscia: t("nights.sky.unknown.strip"),
@@ -96,8 +96,8 @@ export function cielo(n: Notte): Cielo {
       pillola: t("nights.sky.unavailable"),
       titolo: t("nights.sky.unavailable.title"),
       sotto: t("nights.sky.unavailable.why"),
-      corto: t("nights.sky.unavailable.short"),
-      striscia: t("nights.sky.unavailable.short"),
+      corto: t("state.unavailable.word"),
+      striscia: t("state.unavailable.word"),
       tacche: null,
       modificaSito: false,
     }
@@ -117,11 +117,11 @@ export function cielo(n: Notte): Cielo {
         }
       : {
           esito: -1,
-          pillola: t("nights.sky.silent"),
+          pillola: t("state.noWeather"),
           titolo: t("nights.sky.silent.title"),
           sotto: t("nights.sky.silent.why"),
           corto: t("nights.sky.silent.short"),
-          striscia: t("nights.sky.silent"),
+          striscia: t("state.noWeather"),
           tacche: null,
           modificaSito: false,
         }
@@ -162,14 +162,14 @@ export function testaDelCielo(notti: Notte[]): string {
   return conAerosol(t("nights.list.sky"), senza)
 }
 
-/** Cosa lasciava la Luna: il segno e le ore di banda larga, o \u00ABsolo banda stretta\u00BB. */
+/** Cosa lasciava la Luna: il segno e le ore di banda larga, o \u00ABconsigliata banda stretta\u00BB. */
 export function ripresa(n: Notte): { tipo: TipoRipresa; testo: string } | null {
   const r = n.shooting
   if (!r) return null
   const testo =
     r.broadband_s > 0
       ? t("nights.shooting.broad", { h: oreEMinuti(r.broadband_s) })
-      : t("nights.shooting.narrow")
+      : t("weather.word.moon.nogo")
   return { tipo: TIPO_RIPRESA[r.kind], testo }
 }
 
@@ -245,22 +245,22 @@ export function filtri(
 export function numeri(n: Notte): { grande: string; parola: string; sotto: string } {
   if (nessunaDurata(n.integration_s, n.untimed)) {
     return {
-      grande: t("nights.frames", { n: n.frames }),
-      parola: t("nights.untimed"),
+      grande: t("unit.frames", { n: n.frames }),
+      parola: t("state.untimed"),
       sotto: t("nights.notime"),
     }
   }
-  const frame = t("nights.frames", { n: n.frames })
+  const frame = t("unit.frames", { n: n.frames })
   return {
     grande: oreEMinuti(n.integration_s),
     parola: t("nights.integration"),
-    sotto: n.untimed ? `${frame} \u00B7 ${t("nights.frames.untimed", { n: n.untimed })}` : frame,
+    sotto: n.untimed ? t("unit.untimed.after", { testo: frame, n: numero(n.untimed) }) : frame,
   }
 }
 
 /** \u00AB2 notti \u00B7 5 h 10\u00BB, o \u00ABnessuna notte\u00BB; senza ore se nessun frame le dice. */
 export function sommaDelMese(notti: number, secondi: number, senza: number): string {
   if (!notti) return t("nights.month.none")
-  const quante = t("nights.month.nights", { n: notti })
+  const quante = t("unit.nights", { n: notti })
   return nessunaDurata(secondi, senza) ? quante : `${quante} \u00B7 ${oreEMinuti(secondi)}`
 }

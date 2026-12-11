@@ -2414,3 +2414,60 @@ frontend/src/componenti/IconaATratto.tsx IconaATratto -> frontend/src/TelaioComu
 frontend/src/componenti/IconaATratto.tsx IconaATratto -> frontend/src/PlannerInquadraSalva.tsx IconaSalva: diversa perche' quella sceglie segnalibro o spunta e usa questa
 frontend/src/componenti/IconaATratto.tsx IconaATratto -> frontend/src/Icons.tsx IconSprite: diversa perche' quella e' lo sprite del telaio letto con use, col tratto dal foglio
 frontend/src/componenti/IconaATratto.tsx IconaATratto -> frontend/src/PlannerInquadraComandi.tsx BottoneMini: diversa perche' quella e' un bottone, e la sua icona ha gli angoli vivi dove il capo e' tondo
+frontend/src/CieloCriteri.tsx CieloCriteri -> frontend/src/PlannerScheda.tsx PlannerScheda: diversa perche' quella mostra l'oggetto scelto, questa i criteri della lista
+frontend/src/CieloCriteri.tsx CieloCriteri -> frontend/src/CieloLista.tsx CieloLista: diversa perche' quella mostra le righe, questa sceglie i criteri che le chiedono
+frontend/src/CieloCriteri.tsx CieloCriteri -> frontend/src/PlannerCerca.tsx PlannerCerca: diversa perche' quella cerca per nome, questa filtra per criteri
+frontend/src/CieloCriteri.tsx CieloCriteri -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' quella e' la carta di un progetto
+frontend/src/CieloCriteri.tsx CieloCriteri -> frontend/src/CieloNotte.tsx CieloNotte: diversa perche' quella disegna la notte dell'oggetto
+frontend/src/MeteoDati.ts parola -> frontend/src/MeteoDati.ts livelloDellOra: diversa perche' quella da' il livello di un'ora, questa la parola di un giudizio
+frontend/src/MeteoDati.ts parola -> frontend/src/MeteoMisure.tsx cartaDi: diversa perche' quella compone i numeri di una carta
+frontend/src/MeteoDati.ts parola -> frontend/src/MeteoMisure.tsx fattori: diversa perche' quella elenca cio' che pesa sul verdetto
+frontend/src/MeteoDati.ts parola -> frontend/src/NottiDati.ts parolaDi: diversa perche' quella dice l'esito di una notte ripresa, questa un giudizio del meteo
+frontend/src/MeteoDati.ts parola -> frontend/src/DashboardDati.ts pillolaDellaNotte: diversa perche' quella compone la pillola della testa col segno
+frontend/src/MeteoDati.ts tessera -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' quella da' il segno della ripresa, questa l'intera tessera della striscia
+frontend/src/NottiDati.ts numeri -> frontend/src/TuttoDellaNotte.tsx Testa: diversa perche' quella e' la carta della notte aperta, questa il numero grande della protagonista
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/ImpostazioniSitiOrizzonte.tsx RigaOrizzonte: diversa perche' quella e' la riga del file, questa il disegno a 360 gradi
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/ImpostazioniSitiOrizzonte.tsx sopra: diversa perche' quella calcola solo il tratto spesso che questa disegna
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/FramePerFrame.tsx Svg: diversa perche' quella disegna le misure dei frame
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/ImpostazioniSitiNuovo.tsx NuovoSito: diversa perche' quella e' il modulo di un sito nuovo
+frontend/src/ImpostazioniSitiOrizzonte.tsx OrizzonteA360 -> frontend/src/CieloNotte.tsx CieloNotte: diversa perche' quella disegna l'altezza nel tempo, questa l'orizzonte per azimut
+frontend/src/PartiDelSetup.tsx PartiDelSetup -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' quella e' la testa del setup, questa le dieci parti
+frontend/src/PartiDelSetup.tsx PartiDelSetup -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' quella e' la carta del setup nell'indice
+frontend/src/PartiDelSetup.tsx PartiDelSetup -> frontend/src/GruppoDellAttrezzatura.tsx Riga: diversa perche' quella e' la riga di uno strumento nel gruppo
+frontend/src/PartiDelSetup.tsx PartiDelSetup -> frontend/src/AttrezzaturaIndice.tsx Indice: diversa perche' quella e' l'indice della pagina Attrezzatura
+frontend/src/PartiDelSetup.tsx PartiDelSetup -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' quella mostra i numeri misurati del setup
+frontend/src/PlannerDati.ts verso -> backend/astrolog/spine/planner_list.py direction_of: diversa perche' quella calcola il settore, questa ne scrive soltanto la parola
+frontend/src/PlannerDati.ts verso -> backend/astrolog/spine/planner_object.py _where: diversa perche' quella compone una posizione in cielo
+frontend/src/PlannerDati.ts verso -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' quella misura i gradi dentro il settore
+frontend/src/PlannerDati.ts verso -> frontend/src/PrimoAvvioCornice.tsx Comando: diversa perche' quella e' un comando del primo avvio
+frontend/src/PlannerDati.ts verso -> frontend/src/i18n/index.ts coordinate: diversa perche' quella scrive le coordinate col verso N S E O, questa il settore della bussola
+frontend/src/PlannerDati.ts riassunto -> frontend/src/CieloCriteri.tsx CieloCriteri: diversa perche' quella sceglie i criteri, questa li riassume in una riga
+frontend/src/PlannerDati.ts riassunto -> frontend/src/PlannerDati.ts datiDelCatalogo: diversa perche' quella scrive cio' che dice il catalogo
+frontend/src/PlannerDati.ts riassunto -> frontend/src/pagine.tsx Planner: diversa perche' quella carica la pagina
+frontend/src/PlannerDati.ts riassunto -> backend/astrolog/spine/archive_criteria.py chosen_of: diversa perche' quella legge i valori scelti nell'Archivio
+frontend/src/PlannerDati.ts riassunto -> backend/astrolog/spine/archive_criteria.py choosing: diversa perche' quella sostituisce una scelta nei criteri dell'Archivio
+frontend/src/ProgettiScheda.tsx ProgettiScheda -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' quella e' il modulo che modifica il progetto
+frontend/src/ProgettiScheda.tsx ProgettiScheda -> frontend/src/ProgettiScheda.tsx Sotto: diversa perche' quella e' solo la parte sotto la testa
+frontend/src/ProgettiScheda.tsx ProgettiScheda -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' quella e' solo la carta delle mediane
+frontend/src/ProgettiScheda.tsx ProgettiScheda -> frontend/src/Progetti.tsx RigaProgetto: diversa perche' quella e' una riga dell'elenco
+frontend/src/ProgettiScheda.tsx ProgettiScheda -> frontend/src/Progetti.tsx Progetti: diversa perche' quella e' la pagina con l'elenco
+frontend/src/ricercaVoci.ts gruppiDellArchivio -> backend/astrolog/spine/search.py _none: diversa perche' quella e' la risposta vuota del backend
+frontend/src/ricercaVoci.ts gruppiDellArchivio -> frontend/src/ricercaVoci.ts gruppiDi: diversa perche' quella ordina i gruppi gia' fatti, questa li fa dalla risposta dell'Archivio
+frontend/src/ricercaVoci.ts gruppiDellArchivio -> backend/astrolog/api/search.py search_archive: diversa perche' quella e' la rotta che risponde, questa ne legge la risposta
+frontend/src/ricercaVoci.ts gruppiDellArchivio -> frontend/src/MisureDati.ts nomeDelGruppo: diversa perche' quella nomina un gruppo di misure
+frontend/src/ricercaVoci.ts gruppiDellArchivio -> frontend/src/ImpostazioniSitiNuovo.tsx PerNome: diversa perche' quella cerca un posto per nome nel servizio esterno
+frontend/src/SelezioneDati.ts m -> frontend/src/SelezioneDati.ts unitaDi: diversa perche' quella da' solo l'unita' di una soglia
+frontend/src/SelezioneDati.ts m -> frontend/src/SelezioneDati.ts valore: diversa perche' quella scrive un valore, questa costruisce la misura
+frontend/src/SelezioneDati.ts m -> frontend/src/SelezioneDati.ts cifre: diversa perche' quella da' i decimali di una misura
+frontend/src/SelezioneDati.ts m -> frontend/src/MeteoDati.ts conUnita: diversa perche' quella scrive un valore del meteo
+frontend/src/SelezioneDati.ts m -> frontend/src/i18n/index.ts valoreEUnita: diversa perche' quella attacca un'unita' a un valore gia' scritto
+frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo -> frontend/src/SezioneStessoPezzo.tsx SezioneStessoPezzo: diversa perche' quella e' la sezione intera, questa una sua domanda
+frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo -> frontend/src/misureDelSetup.ts coppiaDelSetup: diversa perche' quella scrive ottica e camera di un setup
+frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' quella chiede il sito dei frame fuori dai siti
+frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo -> frontend/src/SezioneOggetti.tsx RigaOggetti: diversa perche' quella chiede quale oggetto e'
+frontend/src/SezioneStessoPezzo.tsx RigaStessoPezzo -> frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo: diversa perche' quella chiede il tipo dei file di una cartella
+frontend/src/TrenoOttico.tsx TrenoOttico -> frontend/src/TrenoOttico.tsx Legenda: diversa perche' quella e' solo la legenda numerata del treno
+frontend/src/TrenoOttico.tsx TrenoOttico -> frontend/src/disegnoDelTreno.ts etichette: diversa perche' quella calcola le pillole che questa disegna
+frontend/src/TrenoOttico.tsx TrenoOttico -> frontend/src/FramePerFrame.tsx Svg: diversa perche' quella disegna le misure dei frame
+frontend/src/TrenoOttico.tsx TrenoOttico -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' quella e' la testa del setup
+frontend/src/TrenoOttico.tsx TrenoOttico -> frontend/src/ricercaVoci.ts usoDi: diversa perche' quella dice le ore di uno strumento

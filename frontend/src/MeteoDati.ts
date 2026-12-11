@@ -1,6 +1,6 @@
 import type { WeatherOut as Meteo } from "./api/tipi"
 import type { CellaMeteo } from "./componenti/CardMeteo"
-import { ESITO } from "./componenti/esito"
+import { ESITO, PAROLA } from "./componenti/esito"
 import type { Esito } from "./componenti/Pillola"
 import { TIPO_RIPRESA } from "./componenti/Ripresa"
 import type { NotteStriscia } from "./componenti/Striscia"
@@ -97,7 +97,7 @@ export function quota(
 /** A judgement's word: Moon and aerosol have their own, the others the verdict's. */
 export function parola(code: Codice, livello: Livello): string {
   if (code === "moon" || code === "aerosol") return t(`weather.word.${code}.${livello}` as Chiave)
-  return t(`weather.word.${livello}`)
+  return t(PAROLA[ESITO[livello]])
 }
 
 /** Visibility from 10 km on is said in whole kilometres. */
@@ -113,7 +113,7 @@ export function cifre(code: Codice, v: number): string {
 
 // a measure's value with its unit, or "unknown" when the service gave none
 export function conUnita(code: Codice, v: number | null): string {
-  if (v === null) return t("weather.card.unknown")
+  if (v === null) return t("state.unavailable")
   const u = FORME[code]?.unita
   return u ? valoreEUnita(cifre(code, v), t(u)) : cifre(code, v)
 }
@@ -202,10 +202,10 @@ export function intervalli(
   if (!tratti.length) return ""
   if (tutta) return t("meteo.when.all")
   const pezzi = tratti.map((s) =>
-    t("meteo.when.span", { da: oraDelSito(s.since), a: oraDelSito(s.until) }),
+    t("unit.span", { da: oraDelSito(s.since), a: oraDelSito(s.until) }),
   )
   return t(ore === 1 ? "meteo.when.one" : "meteo.when", {
-    tratti: pezzi.join(t("meteo.when.and")),
+    tratti: pezzi.join(t("unit.and")),
     n: numero(ore),
   })
 }
@@ -232,7 +232,7 @@ export function giudizioDi(
   const limiti = (scala?.steps ?? []).map((p) => p.bound).sort((a, b) => a - b)
   const [da, a] = [limiti[0], limiti[limiti.length - 1]]
   if (m.value === null || da === undefined || a === undefined || da === a) {
-    return { esito: "mancante", parola: t("weather.card.unknownWord") }
+    return { esito: "mancante", parola: t("state.unavailable.word") }
   }
   return {
     esito: "neutra",
@@ -310,7 +310,7 @@ export function protagonista(n: Notte, prima: boolean): Protagonista {
   if (!n.verdict) {
     return {
       top: nome,
-      valore: t("weather.verdict.unknown"),
+      valore: t("state.unavailable"),
       pillola: null,
       ripresa: null,
       sotto: t("weather.verdict.none"),
@@ -353,11 +353,11 @@ export function lunaDellaNotte(
   const quando = tutta
     ? t("meteo.when.all")
     : m.known_from_start
-      ? t("meteo.moon.until", { a })
+      ? t("unit.until", { a })
       : m.known_to_end
         ? t("meteo.moon.from", { da })
-        : t("meteo.moon.between", { da, a })
-  const libera = t(m.level === "nogo" ? "meteo.moon.free.broad" : "meteo.moon.free.dark")
+        : t("unit.span", { da, a })
+  const libera = t(m.level === "nogo" ? "band.broad" : "meteo.moon.free.dark")
   // the strip's tile has room for the hour alone, as the board's `breve` ("fino alle 23")
   const resto = (ore: { da: string; a: string }) =>
     tutta
@@ -399,7 +399,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
   const ore = n.trend
     ? t("meteo.strip.dark", { n: oreEMinuti(n.dark_s) })
     : !n.verdict
-      ? "?"
+      ? "\u2014"
       : posa < POSA_MINIMA_S
         ? t("meteo.strip.none")
         : orePosa(posa)
@@ -410,7 +410,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
       ? `${t(`weather.sky.word.${n.sky_word}`)} \u00b7 ${numero(n.cloud_shown_pct ?? 0)}%`
       : ""
     : larga >= POSA_MINIMA_S && stretta >= POSA_MINIMA_S
-      ? t("meteo.strip.split", { larga: oreEMinuti(larga), stretta: oreEMinuti(stretta) })
+      ? t("band.split", { larga: oreEMinuti(larga), stretta: oreEMinuti(stretta) })
       : n.usable_since && n.usable_until
         ? `${oraDelSito(n.usable_since).slice(0, 2)}\u2013${oraDelSito(n.usable_until).slice(0, 2)}`
         : n.sky_word
@@ -432,7 +432,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
     tend: n.trend,
     sel,
     esito: es,
-    ...(n.verdict ? {} : { pillT: t("weather.card.unknownWord") }),
+    ...(n.verdict ? {} : { pillT: t("state.unavailable.word") }),
     ...ripresaDi(n),
     hours: ore,
     range,
@@ -477,14 +477,14 @@ export function avvisoDellaPagina(m: Meteo): AvvisoDiPagina | null {
       segno: "?",
       titolo: t("weather.noSite.title"),
       testo: t("weather.noSite.why"),
-      azione: { l: t("weather.noSite.how"), a: "/impostazioni/siti" },
+      azione: { l: t("action.addSite"), a: "/impostazioni/siti" },
     }
   }
   if (m.missing === "no_timezone") {
     return {
       segno: "!",
-      titolo: t("weather.noTimezone"),
-      azione: { l: t("weather.noTimezone.how"), a: "/impostazioni/siti" },
+      titolo: t("dashboard.noZone.title"),
+      azione: { l: t("action.editSite"), a: "/impostazioni/siti" },
     }
   }
   const r = m.last_request

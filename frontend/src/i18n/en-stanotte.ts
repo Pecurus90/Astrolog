@@ -1,11 +1,8 @@
 /** The sidebar foot: where you observe from, and what the Moon is doing. */
 export const enStanotte = {
-  "tonight.sky": "Bortle {n}",
-  "tonight.sky.none": "Bortle not stated",
-  "tonight.loading": "Loading\u2026",
+  "tonight.sky.none": "Bortle not available",
   "tonight.failed": "Tonight's data not available.",
   "tonight.notimezone": "Site time zone not recognised: Moon cannot be computed.",
-  "tonight.illuminated": "{pct}% illuminated",
   "tonight.weather.none": "Forecast not available. Details on the Weather page.",
   "tonight.rise": "rises",
   "tonight.set": "sets",

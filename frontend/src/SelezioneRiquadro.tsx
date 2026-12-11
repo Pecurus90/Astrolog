@@ -151,7 +151,7 @@ export function IlFrame({
   const filtro = gruppo.filter_name ?? t("filters.none")
   const giu = k === "discard" || k === "discardByHand"
   const su = k === "kept" || k === "keptByHand"
-  const ko = giu ? "selection.frame.discarded" : "selection.frame.discard"
+  const ko = giu ? "selection.discard" : "selection.frame.discard"
   const ok: Chiave =
     k === "discard"
       ? "selection.frame.keepAnyway"
@@ -198,12 +198,12 @@ export function IlFrame({
           ? t("selection.frame.sameLater")
           : null
   return (
-    <div className="al-sel__colonna-13" role="region" aria-label={t("selection.frame")}>
+    <div className="al-sel__colonna-13" role="region" aria-label={t("shot.section")}>
       <div className="al-sel__riga-13">
         <button
           type="button"
           onClick={() => vai(-1)}
-          aria-label={t("selection.prev")}
+          aria-label={t("shot.prev")}
           className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--icona al-sel__blocco-8"
         >
           {"\u2039"}
@@ -214,7 +214,7 @@ export function IlFrame({
         <button
           type="button"
           onClick={() => vai(1)}
-          aria-label={t("selection.next")}
+          aria-label={t("shot.next")}
           className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--icona al-sel__blocco-8"
         >
           {"\u203a"}

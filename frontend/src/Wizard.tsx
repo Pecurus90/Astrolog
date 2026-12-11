@@ -29,12 +29,12 @@ type Passo = (typeof PASSI)[number] | "astap"
 
 // name of each first-run step: name, site, theme, folders, services, solver
 const NOMI: Record<Passo, Chiave> = {
-  nome: "wizard.step.name",
+  nome: "settings.general.name",
   sito: "wizard.step.site",
-  tema: "wizard.step.theme",
+  tema: "theme.label",
   cartelle: "wizard.step.folders",
   seeing: "wizard.step.services",
-  astap: "wizard.step.solver",
+  astap: "settings.solver",
 }
 
 // text saying why each first-run step is asked
@@ -328,10 +328,10 @@ export function Wizard({
             formato={formato}
             segno="!"
             titolo={t(
-              qui === "sito" && sito.rotto ? "wizard.site.failedTitle" : "wizard.savedFailedTitle",
+              qui === "sito" && sito.rotto ? "wizard.site.failedTitle" : "state.saveFailed",
             )}
             testo={t(
-              qui === "sito" && sito.rotto === "nome" ? "sites.name.taken" : "wizard.saveFailed.text",
+              qui === "sito" && sito.rotto === "nome" ? "sites.name.taken" : "state.unreachable",
             )}
           />
         )}

@@ -29,7 +29,7 @@ export function useCercaNome(q: string, limite?: number) {
       const { data, error } = await api.GET("/api/v1/planner/search", {
         params: { query: { q: scritto, ...(limite === undefined ? {} : { limit: limite }) } },
       })
-      if (error) throw new Error(t("planner.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })
@@ -46,7 +46,7 @@ export function useCercaOnline(nome: string, chiedi: boolean) {
       const { data, error } = await api.POST("/api/v1/planner/online", {
         body: { name: scritto },
       })
-      if (error) throw new Error(t("planner.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })
@@ -58,7 +58,7 @@ export function useAggiungi() {
   return useMutation({
     mutationFn: async (nome: string) => {
       const { data, error } = await api.POST("/api/v1/planner/added", { body: { name: nome } })
-      if (error) throw new Error(t("planner.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data.key
     },
     onSuccess: () => cache.invalidateQueries({ queryKey: ["planner"] }),
@@ -74,7 +74,7 @@ export function useListaPlanner(query: ListQuery, attiva = true) {
     refetchInterval: (q) => (inPreparazione(q.state.data?.state) ? MENTRE_LEGGE_MS : false),
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/planner/list", { params: { query } })
-      if (error) throw new Error(t("planner.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })
@@ -92,7 +92,7 @@ export function useOggettoPlanner(key: string | null, altitudine: number | null,
         params: { path: { key: key ?? "" }, query: { altitude_deg: altitudine, moon: luna } },
       })
       // 404: an old ?sel= link or a removed object; anything else, the backend failed
-      if (error) throw new Error(t(response.status === 404 ? "archive.gone" : "planner.failed"))
+      if (error) throw new Error(t(response.status === 404 ? "object.gone" : "state.unreachable"))
       return data
     },
   })
@@ -162,7 +162,7 @@ export function useCreaPlanner(key: string, domanda: CreateIn, attiva = true) {
         params: { path: { key } },
         body: domanda,
       })
-      if (error) throw new Error(t("planner.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })
@@ -178,7 +178,7 @@ export function useSensori(attiva: boolean) {
       const { data, error } = await api.GET("/api/v1/planner/sensors", {
         params: { query: { first: "deep_sky" } },
       })
-      if (error) throw new Error(t("planner.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })
@@ -190,7 +190,7 @@ export function useSetupDellAttrezzatura() {
     queryKey: ["gear"],
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/gear")
-      if (error) throw new Error(t("planner.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })

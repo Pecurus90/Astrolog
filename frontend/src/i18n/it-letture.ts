@@ -21,17 +21,14 @@ export const itLetture = {
   "settings.scans.running.pct": "in corso · {pct}%", // glifo-ok: testo della tavola
   "settings.scans.folders": "Cartelle",
   "settings.scans.entered": "Entrati",
-  "settings.scans.entered.n": "{n} frame",
   "settings.scans.entered.read": "{letti} file letti su {su}",
   "settings.scans.leftOut": "Rimasti fuori",
   "settings.scans.unread": "Non leggibili · {n}", // glifo-ok: testo della tavola
-  "settings.scans.unread.all": "Mostra tutti i {n}",
   "settings.scans.unread.gone":
     "L'elenco dei file non leggibili è conservato solo per l'ultima scansione di ogni cartella.", // glifo-ok: testo della tavola
   "settings.scans.unread.failed": "Elenco dei file non disponibile.",
   "settings.scans.reason": "Motivo",
   "settings.scans.stop": "Interrompi",
-  "settings.scans.retry": "Riprova",
   // Perche' si e' bloccata; `{cartella}` e' il percorso.
   "settings.scans.why.root_unreachable":
     "La cartella {cartella} non risponde: lettura non completata. Controlla il disco e riprova; riparte da dove si era fermata.",

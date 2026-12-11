@@ -63,7 +63,7 @@ function bottoneDi(p: PlannerCreate | undefined, salvato: Salvato | null): Botto
   const motivo = p?.reason ?? null
   const nuovo = {
     l: t("planner.save.new"),
-    breve: t("planner.save.new.short"),
+    breve: t("action.save"),
     aria: t("planner.save.new"),
   }
   if (!p) return { ...nuovo, no: true }
@@ -95,7 +95,7 @@ function bottoneDi(p: PlannerCreate | undefined, salvato: Salvato | null): Botto
       no: false,
     }
   if (p.sky === "not_rising") {
-    const l = t("planner.save.anyway")
+    const l = t("action.saveAnyway")
     return { l, breve: l, aria: t("planner.save.anyway.aria"), no: false }
   }
   return { ...nuovo, no: false }
@@ -160,7 +160,7 @@ export function useSalva({ proposta, stagione, mese, salvataggio, cambi }: DatiS
           testo: errore
             ? t("planner.save.failed")
             : nonAnnullato
-              ? t("planner.failed")
+              ? t("state.unreachable")
               : t(salvato?.aggiornato ? "planner.save.toast.updated" : "planner.save.toast.saved", {
                   stato: dopo,
                 }),
@@ -188,9 +188,7 @@ export function useSalva({ proposta, stagione, mese, salvataggio, cambi }: DatiS
       >
         <span className="al-finestra__testo">
           {t("planner.save.ask.text", {
-            cambi: cambi.length
-              ? cambi.join(t("planner.save.ask.and"))
-              : t("planner.save.ask.framing"),
+            cambi: cambi.length ? cambi.join(t("unit.and")) : t("planner.save.ask.framing"),
             ore: oreEMinuti(chiedi),
           })}
         </span>
@@ -207,7 +205,7 @@ export function useSalva({ proposta, stagione, mese, salvataggio, cambi }: DatiS
             className="al-bottone al-bottone--pieno"
             onClick={() => manda(true)}
           >
-            {t("planner.save.anyway")}
+            {t("action.saveAnyway")}
           </button>
         </div>
       </Finestra>

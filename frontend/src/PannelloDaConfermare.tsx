@@ -48,7 +48,7 @@ export function PannelloDaConfermare({
               <span className="al-c-da-confermare__colonna-3">
                 <span className="al-c-da-confermare__testo-3">{nome}</span>
                 <span className="al-c-da-confermare__testo-4">
-                  {t("frame.todo.questions", { n: numero(s.count) })}
+                  {t("unit.questions", { n: numero(s.count) })}
                 </span>
               </span>
               <Link
@@ -56,7 +56,7 @@ export function PannelloDaConfermare({
                 to={`/da-confermare#${SEZIONI[s.key].ancora}`}
                 aria-label={t("frame.todo.answer.aria", { sezione: nome })}
               >
-                {t("frame.todo.answer")}
+                {t("action.answer")}
               </Link>
             </li>
           )

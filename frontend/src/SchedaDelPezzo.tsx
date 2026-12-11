@@ -13,14 +13,14 @@ export type CampoScheda = GearList["cards"][string][number]
  *  del gruppo che la pagina Attrezzatura intitola. Un `Record` sul tipo generato: un genere nuovo
  *  nello schema fa fallire la compilazione invece di sparire in silenzio. */
 export const GENERE: Record<InstrumentKind, Chiave> = {
-  optics: "review.kind.optics",
-  camera: "review.kind.camera",
-  mount: "review.kind.mount",
-  reducer: "review.kind.reducer",
-  filter_wheel: "review.kind.filter_wheel",
-  guide_scope: "review.kind.guide_scope",
-  guide_camera: "review.kind.guide_camera",
-  focuser: "review.kind.focuser",
-  oag: "review.kind.oag",
-  spacer: "review.kind.spacer",
+  optics: "kind.optics",
+  camera: "kind.camera",
+  mount: "kind.mount",
+  reducer: "kind.reducer",
+  filter_wheel: "kind.filter_wheel",
+  guide_scope: "kind.guide_scope",
+  guide_camera: "kind.guide_camera",
+  focuser: "kind.focuser",
+  oag: "kind.oag",
+  spacer: "kind.spacer",
 }

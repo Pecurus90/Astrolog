@@ -82,11 +82,11 @@ describe("le misure", () => {
   })
 
   it("ogni misura ha il suo nome tradotto, una sconosciuta resta com'e'", () => {
-    expect(nomeMisura("fwhm")).toBe(t("selection.m.fwhm"))
-    expect(nomeMisura("stars")).toBe(t("selection.m.stars"))
-    expect(misuraDi("stars").nome).toBe("selection.m.stars")
+    expect(nomeMisura("fwhm")).toBe(t("measure.name.fwhm"))
+    expect(nomeMisura("stars")).toBe(t("measure.name.stars"))
+    expect(misuraDi("stars").nome).toBe("measure.name.stars")
     expect(nomeMisura("xyz")).toBe("xyz")
-    expect(misuraDi("xyz")).toEqual({ k: "xyz", nome: "selection.m.xyz", forma: "due", unita: "" })
+    expect(misuraDi("xyz")).toEqual({ k: "xyz", nome: "measure.name.xyz", forma: "due", unita: "" })
   })
 
   it.each([
@@ -115,11 +115,11 @@ describe("le misure", () => {
     ["trails", 2, false, decimali(2, 0)],
     ["altitude", 45, false, `${decimali(45, 0)}°`],
     ["moon_illumination", 65, false, `${decimali(65, 0)}%`],
-    ["sky_brightness", 19.62, false, t("selection.u.sqm", { v: decimali(19.62, 2) })],
+    ["sky_brightness", 19.62, false, t("measure.unit.sqm", { v: decimali(19.62, 2) })],
     ["fwhm", 4.29, true, `${decimali(4.29, 2)}${SECONDI}`],
     ["fwhm", 2.1, false, `${decimali(2.1, 2)} px`],
     ["hfd", 3.1, true, `${decimali(3.1, 2)}${SECONDI}`],
-    ["gradient", 1.5, false, `${decimali(1.5, 1)} ${t("selection.u.noise")}`],
+    ["gradient", 1.5, false, `${decimali(1.5, 1)} ${t("measure.unit.noise")}`],
     ["sky_rate", 1.5, true, `${decimali(1.5, 2)} ADU/s`],
     ["eccentricity", 0.5, true, decimali(0.5, 2)],
   ])("%s %d (arcsec %s) si scrive %s", (k, v, arcsec, atteso) => {
@@ -131,7 +131,7 @@ describe("le misure", () => {
     ["fwhm", false, "px"],
     ["altitude", true, "°"],
     ["moon_illumination", true, "%"],
-    ["gradient", true, t("selection.u.noise")],
+    ["gradient", true, t("measure.unit.noise")],
     ["background", true, "ADU"],
     ["stars", true, ""],
   ])("l'unita' accanto alla soglia di %s (arcsec %s) e' %s", (k, arcsec, atteso) => {
@@ -181,7 +181,7 @@ describe("i motivi", () => {
         { ...v, rule: "stars", comparison: "<", bound: 100 },
       ] as never,
     })
-    expect(motiviCheScartano(f, true)).toEqual([`${t("selection.m.stars")} < ${decimali(100, 0)}`])
+    expect(motiviCheScartano(f, true)).toEqual([`${t("measure.name.stars")} < ${decimali(100, 0)}`])
   })
 })
 

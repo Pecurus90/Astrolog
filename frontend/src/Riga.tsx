@@ -106,7 +106,7 @@ export function Riga({
         <span className={nomeDiCatalogo ? "as-riga__nome as-riga__nome--oggetto" : "as-riga__nome"}>
           {nome}
         </span>{" "}
-        {frames !== undefined && <Dettaglio>{t("review.frames", { n: numero(frames) })}</Dettaglio>}{" "}
+        {frames !== undefined && <Dettaglio>{t("unit.frames", { n: numero(frames) })}</Dettaglio>}{" "}
         {dettagli}
       </div>
       {perche && <div className="as-riga__perche">{perche}</div>}

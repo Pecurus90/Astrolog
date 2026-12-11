@@ -37,7 +37,7 @@ describe("le traduzioni", () => {
   prova("un segnaposto senza valore resta visibile invece di sparire", () => {
     // Un buco silenzioso diventa un testo scritto male che nessuno spiega; un `{n}` a schermo
     // si nota e si ripara.
-    expect(t("tonight.sky", {})).toContain("{n}")
+    expect(t("site.bortle", {})).toContain("{n}")
   })
 
   prova("i conteggi si scrivono come li scrive la lingua", () => {
@@ -47,4 +47,35 @@ describe("le traduzioni", () => {
   prova("e la guardia morde davvero quando una chiave manca", () => {
     expect(mancanti({ "a.b": "x" }, {})).toEqual(["a.b"])
   })
+
+  prova("l'inglese non torna alle parole scartate (Issue #141)", () => {
+    // the Italian ones are tools/glossario.py's, which skips en.ts
+    expect(scartate(DIZIONARI.en!)).toEqual([])
+  })
+
+  prova("e la guardia delle parole scartate morde davvero", () => {
+    expect(scartate({ "a.b": "Narrowband only" })).toEqual(["a.b: narrowband only"])
+  })
 })
+
+/** English forms group 11 of Issue #141 replaced: the glossary row names the form kept. */
+const SCARTATE = [
+  "without duration",
+  "with no duration",
+  "narrowband only",
+  "only narrowband",
+  "at the limit",
+  "borderline",
+  "the app is not responding",
+  "the app did not respond",
+  "missing site",
+  "site missing",
+  "loading the selection",
+  "not known",
+]
+
+function scartate(dizionario: Record<string, string>): string[] {
+  return Object.entries(dizionario).flatMap(([chiave, testo]) =>
+    SCARTATE.filter((f) => testo.toLowerCase().includes(f)).map((f) => `${chiave}: ${f}`),
+  )
+}

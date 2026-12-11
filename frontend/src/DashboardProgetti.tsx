@@ -45,7 +45,7 @@ function stanotteDi(p: Riga): { posa: string; sotto: string; transito: string; l
   if (s.exposure_s === null)
     return {
       posa: t("dashboard.projects.exposure.unknown"),
-      sotto: t("dashboard.projects.exposure.needsForecast"),
+      sotto: t("dashboard.legend.needsForecast"),
       transito,
       luna,
     }

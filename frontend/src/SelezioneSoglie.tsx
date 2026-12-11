@@ -59,7 +59,7 @@ function Confronto({
   apri: (si: boolean) => void
   scegli: (c: string) => void
 }) {
-  const aria = t("selection.rules.comparison", { misura: nomeMisura(r.measure) })
+  const aria = t("settings.selection.cmp", { misura: nomeMisura(r.measure) })
   return (
     <div className="al-sel__blocco-15">
       <a
@@ -204,7 +204,7 @@ function RigaSoglia({
             setScritto(undefined)
             manda({ kind: "value", amount: v })
           }}
-          aria-label={t("selection.rules.value", { misura: nome })}
+          aria-label={t("settings.selection.value", { misura: nome })}
           aria-invalid={cattivo ? "true" : "false"}
           className="al-campo al-campo--piccolo al-campo--numero al-sel__blocco-17"
         />
@@ -266,10 +266,10 @@ const AGGIUNGI: [Chiave, string[]][] = [
       "LunaIlluminata",
     ],
   ],
-  ["selection.add.g.stars", ["PSFResidual", "FWHMSigma", "EccentricitySigma", "StelleSature"]],
-  ["selection.add.g.signal", ["PSFFlux", "PSFMeanFlux", "PSFCount"]],
+  ["measure.group.stars_shape", ["PSFResidual", "FWHMSigma", "EccentricitySigma", "StelleSature"]],
+  ["measure.group.signal", ["PSFFlux", "PSFMeanFlux", "PSFCount"]],
   [
-    "selection.add.g.pixels",
+    "measure.group.background",
     [
       "Median",
       "Sigma",
@@ -423,7 +423,7 @@ export function Soglie({
     ? t(cambiate === 1 ? "selection.rules.apply.one" : "selection.rules.apply.many", {
         n: numero(cambiate),
       })
-    : t("selection.rules.apply")
+    : t("action.apply")
   // la bozza porta solo le righe gia' in bozza e quella toccata (tavola, `upd`): le altre seguono il setup
   const inBozza = dettaglio.rules.filter((x) => x.origin === "draft")
   const mandaRiga = (r: Regola) => (cambia: Partial<RigaIn>) =>
@@ -470,7 +470,7 @@ export function Soglie({
             <Pillola
               esito="avviso"
               segno="!"
-              testo={t("selection.rules.pending")}
+              testo={t("review.inHand.word")}
               classe="al-sel__pillola-3"
             />
           )}

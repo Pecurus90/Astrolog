@@ -6,13 +6,11 @@
 export const enSito = {
   "site.found": "Search results",
   "sky.noneChosen": "No class selected.",
-  "site.choose": "Select",
   "site.chooseOne": "Select {nome}",
   "site.chosen": "Selected",
   "site.latPlaceholder": "46.4843 N",
   "site.lonPlaceholder": "12.0561 E",
   "site.namePlaceholder": "e.g. Mountain hut",
-  "site.searchFailedTitle": "Search failed",
   "site.range": "Value between -{tetto} and {tetto}",
   "site.notANumber": "Invalid coordinate. Example: 46.4843 N",
   "site.notANumber.lon": "Invalid coordinate. Example: 12.0561 E",
@@ -25,4 +23,7 @@ export const enSito = {
   "site.lon": "Longitude",
   "site.writeByHand": "Enter the coordinates",
   "site.bortle": "Bortle {n}",
+  "site.coords": "Coordinates",
+  "site.coordsHelp": "Comma or point, and the direction letter: N, S, E, W.",
+  "site.save": "Save site",
 }

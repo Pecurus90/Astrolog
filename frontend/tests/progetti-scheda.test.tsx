@@ -254,11 +254,11 @@ describe("le azioni", () => {
     const carta = await apriScheda(riga(), {
       porte: { "PATCH /api/v1/projects/1": { stato: 500, corpo: { detail: "no" } } },
     })
-    expect(within(carta).queryByText("Non salvato: AstroLog non risponde. Riprova.")).toBeNull()
+    expect(within(carta).queryByText("Non salvato: AstroLog non risponde, riprova.")).toBeNull()
     fireEvent.click(within(carta).getByRole("button", { name: "Altre azioni sul progetto" }))
     fireEvent.click(screen.getByRole("menuitem", { name: "Segna come finito" }))
     expect(
-      await within(carta).findByText("Non salvato: AstroLog non risponde. Riprova."),
+      await within(carta).findByText("Non salvato: AstroLog non risponde, riprova."),
     ).toBeDefined()
   })
 })
@@ -335,10 +335,10 @@ describe("Elimina", () => {
     fireEvent.click(within(carta).getByRole("button", { name: "Altre azioni sul progetto" }))
     fireEvent.click(screen.getByRole("menuitem", { name: "Elimina" }))
     const dialogo = screen.getByRole("alertdialog", { name: "Eliminare il progetto?" })
-    expect(within(dialogo).queryByText("Non eliminato: AstroLog non risponde. Riprova.")).toBeNull()
+    expect(within(dialogo).queryByText("Non eliminato: AstroLog non risponde, riprova.")).toBeNull()
     fireEvent.click(within(dialogo).getByText("Elimina"))
     expect(
-      await within(dialogo).findByText("Non eliminato: AstroLog non risponde. Riprova."),
+      await within(dialogo).findByText("Non eliminato: AstroLog non risponde, riprova."),
     ).toBeDefined()
     expect(within(dialogo).getByText("Riprova")).toBeDefined()
     expect(window.location.search).toBe("?p=1")

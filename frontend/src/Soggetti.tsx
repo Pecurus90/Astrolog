@@ -11,7 +11,7 @@ const PRIMI = 3
 
 /** Gli oggetti nel campo, gia' in ordine dall'API: i primi per nome, poi quanti altri. */
 function nominati(trovati: readonly Soggetto[]): string {
-  const frames = (n: number) => t("review.frames", { n: numero(n) })
+  const frames = (n: number) => t("unit.frames", { n: numero(n) })
   const primi = trovati
     .slice(0, PRIMI)
     .map((s) => t("review.subjects.item", { nome: s.name, frame: frames(s.frames) }))
@@ -32,7 +32,7 @@ export function provaDegliOggetti(trovati: readonly Soggetto[]): Prova[] {
  */
 export function provaDeiSoggetti(soggetti: Soggetti): Prova[] {
   const { found, not_found, not_yet } = soggetti
-  const frames = (n: number) => t("review.frames", { n: numero(n) })
+  const frames = (n: number) => t("unit.frames", { n: numero(n) })
   const aParte = [
     not_found > 0 && t("review.subjects.notFound", { frame: frames(not_found) }),
     not_yet > 0 && t("review.subjects.notYet", { frame: frames(not_yet) }),

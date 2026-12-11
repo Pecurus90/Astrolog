@@ -131,7 +131,7 @@ Scelte diverse:
   misure scarse, su un sito che un cielo ce l'ha, non dice «il sito resta senza cielo».
 - **Coordinate** «45,5455 N - 11,5354 E». Tavola: «45,85 N · 11,57 E». Perche': `coordinate()`
   scrive quattro decimali in tutta l'app (una decina di metri, `i18n/index.ts`).
-- **Testi nuovi** (la tavola non ha il caso): altitudine «non nota · il modello del terreno non ha
+- **Testi nuovi** (la tavola non ha il caso): altitudine «non disponibile · il modello del terreno non ha
   risposto»; «La mappa del servizio del cielo non ha risposto: il cielo resta com'era.»; la ricerca
   per nome che non si e' potuta fare, con l'avviso di prima («site.searchFailed»).
 - **I 12 mesi** portano l'anno in ogni nome («gennaio 2026: nessuna notte»; tavola solo il primo e
@@ -141,7 +141,7 @@ Scelte diverse:
   dei frame* (`mesiT`, 515). App: anche «Nessuna notte misurata: serve il bias della camera · Bias
   (ADU) in Attrezzatura.» quando i frame conterebbero col bias. Perche': la tavola non ha il caso.
 - **Nuovo sito**: l'altitudine non e' obbligatoria (tavola: *Salva sito* spento senza); senza rete
-  il sito si salva e l'altitudine resta «non nota». I risultati della ricerca col nome che il
+  il sito si salva e l'altitudine resta «non disponibile». I risultati della ricerca col nome che il
   servizio da' (tavola: il nome lungo e un nome corto precompilato). Senza nessun sito la sezione
   apre *Nuovo sito* senza *Annulla* (la tavola non disegna il caso).
 - **Le pillole** (siti, vie, classi, risultati) sono `a role="button"` con `aria-pressed`. Tavola:
@@ -308,9 +308,9 @@ Il riquadro scuro del foglio vecchio non c'e' piu'. Diverso dalla tavola:
 Tavola v82 `Primo avvio.dc.html` (markup 14-103, logica 106-318). Diverso dalla tavola:
 - **Automatico** spento nel passo Tema, e lo stato «tema: automatico senza sito» non c'e'. Perche':
   Marco 15/11, piu' recente della tavola: Automatico arriva col passo Tema (`navigazione.md`).
-- **«Leggo le impostazioni…» e «AstroLog non risponde, riprova»** si vedono all'apertura dell'app
+- **«Caricamento…» e «AstroLog non risponde, riprova.»** si vedono all'apertura dell'app
   anche a chi il primo avvio l'ha gia' fatto. Perche': finche' le impostazioni non si leggono
-  l'app non sa se mostrare il primo avvio o le pagine (`App.tsx`); prima diceva «Caricamento…».
+  l'app non sa se mostrare il primo avvio o le pagine (`App.tsx`); dal 11/12 dice «Caricamento…» come ogni attesa (Issue #141).
 - **Backup trovato**: se Ripristina o Inizia da zero non riescono, un avviso di blocco col perche'
   sotto i bottoni. La tavola non lo disegna; tacerlo lascerebbe credere fatto un ripristino che
   non c'e'. Senza la data dell'ultimo backup la riga sotto il titolo non c'e'.
@@ -873,7 +873,7 @@ Il foglio e' gia' identico alla consegna, il telaio gia' portato, i mattoni stan
   l'app ha una soglia per ora (nuvole, vento, quota). Lo scarto ha un decimale (la tavola
   interi), anche nell'evento del racconto; sotto il valore «sotto la soglia di 4,9 °C dalle 22:00» o «mai sotto la soglia, al
   più 4,9 °C»; senza quota del sito, accanto a «minimo di temperatura meno punto di rugiada»,
-  «quota del sito non nota: soglia calcolata al livello del mare», senza il link alle
+  «quota del sito non disponibile: soglia calcolata al livello del mare», senza il link alle
   Impostazioni del sito (chiesto a Design: la nota della carta e' solo testo). Con la condensa
   accesa a destra, la soglia e' una linea tratteggiata `--prot-tenue` «Soglia di rugiada», con la
   sua voce in legenda e la sua riga nel lettore dell'ora: la tavola non la disegna.
@@ -1050,7 +1050,7 @@ classi `al-prog__` (`Progetti.dc.html` 13-104). Restano diverse dalla tavola:
 - **«con l'orizzonte di {sito}».** Tavola: sotto la prossima notte (259). App: niente. Perche':
   l'orizzonte del sito arriva col 44.2.
 - **Testi che la tavola non ha** (Marco 6/12): «mai nei mesi buoni», «In attesa · mai nei mesi
-  buoni», «Nessun mese buono»; «Sito mancante» · «Senza sito di casa i mesi buoni non si sanno:
+  buoni», «Nessun mese buono»; «Nessun sito» · «Senza sito di casa i mesi buoni non si sanno:
   solo In corso e Finiti.» · «Aggiungi sito»; «Fermo da meno di un mese»; «nessuna entro un anno»
   per la prossima notte. Mio, da confermare a schermo: «Nessun frame misurato ancora.» quando le
   ore ci sono ma nessun frame ha misure (la tavola ha solo «Le misure arrivano con i primi frame.»).
@@ -1149,7 +1149,7 @@ Tavola `Planner.dc.html` (desktop 17-120 e 252-256, telefono 267-346), `CieloCri
 - **Stanotte (CieloNotte).** Tavola: la curva della Luna e la riga dell'ora della barra. App:
   niente (la curva della Luna non e' nella risposta di `/tonight`); il sottotitolo dice gli estremi
   della curva; la voce «orizzonte del sito» solo quando il sito ha un orizzonte.
-- **Testi nuovi** (la tavola non li ha): «Leggo il cielo di stanotte…» (caricamento); «Il cielo di
+- **Testi nuovi** (la tavola non li ha): «Caricamento…»; «Il cielo di
   stanotte è in preparazione: le ore arrivano fra poco.» e «Soglie cambiate: le ore si stanno
   riscrivendo.» (lista in preparazione o vecchia); Sesame che non risponde; «AstroLog non risponde,
   riprova» come in Progetti. Chiesti a Design nello stesso brief.

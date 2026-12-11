@@ -51,7 +51,7 @@ export function Riga({
 function righe(sito: Sito) {
   const altitudine =
     sito.elevation_m === null
-      ? { valore: t("sites.elevation.none"), sotto: t("sites.elevation.none.why") }
+      ? { valore: t("state.unavailable.word"), sotto: t("sites.elevation.none.why") }
       : {
           valore: t("sites.elevation.m", { n: numero(Math.round(sito.elevation_m)) }),
           sotto: t(
@@ -64,11 +64,11 @@ function righe(sito: Sito) {
     sito.nights === 0
       ? t("sites.nights.none")
       : sito.nights === 1
-        ? t("sites.nights.one")
-        : t("sites.nights.n", { n: numero(sito.nights) })
+        ? t("unit.nights.one")
+        : t("unit.nights", { n: numero(sito.nights) })
   return [
     {
-      etichetta: t("sites.coords"),
+      etichetta: t("site.coords"),
       valore: coordinate(sito.latitude, sito.longitude),
       sotto: t(sito.coords_source === "place" ? "sites.coords.place" : "sites.coords.declared"),
     },
@@ -129,9 +129,7 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
       <div className="al-imp__griglia-3">
         <span className="al-imp__testo-2">{t("sites.default")}</span>
         <span className="al-imp__colonna-2">
-          <b className="al-imp__testo-7">
-            {t(sito.is_default ? "sites.default.yes" : "sites.default.no")}
-          </b>
+          <b className="al-imp__testo-7">{t(sito.is_default ? "state.yes" : "state.no")}</b>
           {!sito.is_default && (
             <a
               href="#"
@@ -159,14 +157,14 @@ export function IlSito({ formato, sito }: { formato: Formato; sito: Sito }) {
                 onClick={eliminaDavvero}
                 className="al-bottone al-bottone--pericolo al-bottone--piccolo"
               >
-                {t("sites.delete.yes")}
+                {t("action.delete")}
               </a>
               <a
                 href="#"
                 onClick={gesto(() => setElimina(false))}
                 className="al-bottone al-bottone--testo al-bottone--piccolo"
               >
-                {t("ui.form.cancel")}
+                {t("action.cancel")}
               </a>
             </span>
           </div>
@@ -203,7 +201,7 @@ function Nome({ sito }: { sito: Sito }) {
           onClick={gesto(() => setScritto(sito.name))}
           className="al-bottone al-bottone--contorno al-bottone--piccolo"
         >
-          {t("sites.rename")}
+          {t("action.rename")}
         </a>
       </div>
     )
@@ -234,7 +232,7 @@ function Nome({ sito }: { sito: Sito }) {
             setScritto(e.target.value)
             setPreso(false)
           }}
-          aria-label={t("sites.name")}
+          aria-label={t("site.name")}
           aria-invalid={errore ? "true" : "false"}
           className="al-campo al-imp__blocco-4"
         />
@@ -244,14 +242,14 @@ function Nome({ sito }: { sito: Sito }) {
           aria-disabled={errore ? "true" : "false"}
           className="al-bottone al-bottone--pieno al-bottone--piccolo"
         >
-          {t("ui.form.save")}
+          {t("action.save")}
         </a>
         <a
           href="#"
           onClick={gesto(() => setScritto(null))}
           className="al-bottone al-bottone--testo al-bottone--piccolo"
         >
-          {t("ui.form.cancel")}
+          {t("action.cancel")}
         </a>
       </span>
       {errore && (

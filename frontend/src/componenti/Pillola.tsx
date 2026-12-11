@@ -60,7 +60,7 @@ const VESTI: Record<Tono, { segno: string; parola?: Chiave; pillola: string; ton
   },
   mancante: {
     segno: "?",
-    parola: "ui.outcome.missing",
+    parola: "state.unavailable",
     pillola: "al-pillola al-pillola--mancante",
     tondo: "al-segno al-segno--mancante",
   },

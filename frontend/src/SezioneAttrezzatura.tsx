@@ -392,7 +392,7 @@ function RigaAttrezzatura({
         {spento && <Nota>{t("review.gear.filter.colorLater")}</Nota>}
         {!spento && mano.filtro === "filter" && (
           <Sotto
-            etichetta={t("review.gear.filter.mine")}
+            etichetta={t("review.filters.way.mine")}
             opzioni={filtri.map((f) =>
               voce(mano.quale === f.id, f.name, () => cambia("filtro", { quale: f.id })),
             )}
@@ -419,19 +419,19 @@ function RigaAttrezzatura({
           : chieste
               .map(
                 (c) =>
-                  `${capo(c.parte)}: ${c.inMano || c.salvata ? c.detto : t("review.gear.toGive")}`,
+                  `${capo(c.parte)}: ${c.inMano || c.salvata ? c.detto : t("gear.part.toSay")}`,
               )
               .join(" \u00b7 ")
       }
       prova={[
         {
           nome: t("review.proof.fileCamera"),
-          righe: [scheda.camera ?? t("review.unknown.f")],
+          righe: [scheda.camera ?? t("state.unavailable")],
           tenue: scheda.camera === null,
         },
         {
           nome: t("review.proof.fileTelescope"),
-          righe: [scheda.telescope ?? t("review.unknown.m")],
+          righe: [scheda.telescope ?? t("state.unavailable")],
           tenue: scheda.telescope === null,
         },
         ...(sens ? [{ nome: t("review.proof.sensor"), righe: [sens] }] : []),
@@ -440,7 +440,7 @@ function RigaAttrezzatura({
           righe: [
             [scheda.optics, scheda.focal_mm !== null && `${numero(scheda.focal_mm)} mm`]
               .filter(Boolean)
-              .join(" \u00b7 ") || t("review.unknown.f"),
+              .join(" \u00b7 ") || t("state.unavailable"),
           ],
           tenue: scheda.optics === null && scheda.focal_mm === null,
         },
@@ -460,5 +460,5 @@ function RigaAttrezzatura({
 const FILTRI: Record<NonNullable<Risposta["filter"]>, Chiave> = {
   color: "review.gear.filter.color",
   no_filter: "review.gear.filter.none",
-  filter: "review.gear.filter.mine",
+  filter: "review.filters.way.mine",
 }

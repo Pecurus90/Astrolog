@@ -184,7 +184,13 @@ describe("Da confermare -- il guscio della pagina", () => {
   it("mentre legge mostra lo scheletro della pagina, e dice Caricamento", async () => {
     aperta(PAGINA, { "/api/v1/review": { stato: 200, corpo: PAGINA, attesa: new Promise(() => {}) } })
     await apri()
-    const scheletro = await screen.findByRole("status", { name: "Caricamento\u2026" })
+    const scheletro = await waitFor(() => {
+      const s = screen.getAllByRole("status", { name: "Caricamento\u2026" }).find((x) =>
+        x.closest(".al-conf__colonna-6"),
+      )
+      if (!s) throw new Error("scheletro della pagina")
+      return s
+    })
     expect(scheletro.closest(".al-conf__colonna-6")).not.toBeNull()
     expect(scheletro.textContent).toBe("Caricamento\u2026")
     expect(nav()).toBeNull()

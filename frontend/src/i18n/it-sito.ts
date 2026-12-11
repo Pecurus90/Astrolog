@@ -6,13 +6,11 @@
 export const itSito = {
   "site.found": "Risultati della ricerca",
   "sky.noneChosen": "Nessuna classe selezionata.",
-  "site.choose": "Seleziona",
   "site.chooseOne": "Seleziona {nome}",
   "site.chosen": "Selezionato",
   "site.latPlaceholder": "46,4843 N",
   "site.lonPlaceholder": "12,0561 E",
   "site.namePlaceholder": "es. Malga in quota",
-  "site.searchFailedTitle": "Ricerca non riuscita",
   "site.range": "Valore fra \u2212{tetto} e {tetto}",
   "site.notANumber": "Coordinata non valida. Esempio: 46,4843 N",
   "site.notANumber.lon": "Coordinata non valida. Esempio: 12,0561 E",
@@ -25,4 +23,7 @@ export const itSito = {
   "site.lon": "Longitudine",
   "site.writeByHand": "Inserisci le coordinate",
   "site.bortle": "Bortle {n}",
+  "site.coords": "Coordinate",
+  "site.coordsHelp": "Virgola o punto, e la lettera del verso: N, S, E, O.",
+  "site.save": "Salva sito",
 }

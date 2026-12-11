@@ -215,7 +215,7 @@ describe("il grafico della Notte", () => {
       "alle 22:00: Trasparenza 70, Luna sotto l'orizzonte \u00b7 banda larga",
     )
     expect(c.getAttribute("aria-label")).toMatch(
-      /^Grafico della notte\. Ore di posa stanotte: 4 h 36\. 3 h 06 in banda larga, 1 h 30 solo banda stretta \u00b7 buio 20:48/,
+      /^Grafico della notte\. Ore di posa stanotte: 4 h 36\. 3 h 06 in banda larga, 1 h 30 consigliata banda stretta \u00b7 buio 20:48/,
     )
     const r = riquadro()
     expect(r?.textContent).toBe("alle 22:00Trasparenza70Lunasotto l'orizzonte \u00b7 banda larga")
@@ -251,7 +251,7 @@ describe("il grafico della Notte", () => {
     expect(premi("ArrowUp")).toBe(false)
     expect(ora()).toBe("3")
     expect(c.getAttribute("aria-valuetext")).toBe(
-      "alle 00:00: Trasparenza 50, Luna 15\u00b0 \u00b7 illuminata al 62% \u00b7 solo banda stretta",
+      "alle 00:00: Trasparenza 50, Luna 15\u00b0 \u00b7 illuminata al 62% \u00b7 consigliata banda stretta",
     )
     premi("ArrowRight", true)
     expect(ora()).toBe("7")
@@ -322,7 +322,7 @@ describe("il grafico della Notte", () => {
     const tratti = [...document.querySelectorAll("div[aria-hidden='true'] > span")].filter((s) =>
       stile(s).includes("border-radius: 6px"),
     )
-    expect(tratti.map((s) => s.textContent)).toEqual(["larga", "solo banda stretta"])
+    expect(tratti.map((s) => s.textContent)).toEqual(["larga", "consigliata banda stretta"])
     expect((tratti[0] as HTMLElement).style.left).toBe("calc(17.6923% + 0px)")
     expect((tratti[0] as HTMLElement).style.width).toBe("calc(5.38462% + 0px)")
     expect((tratti[1] as HTMLElement).style.left).toBe("calc(23.0769% + 2px)")
@@ -562,12 +562,12 @@ describe("la carta grande sul telefono", () => {
     expect(stile(r)).toContain("left: 0px")
     expect(document.querySelector(".al-dash__riga-32")).not.toBeNull()
     expect(document.querySelector(".al-dash__testo-32")?.textContent).toBe(
-      "3 h 06 in banda larga, 1 h 30 solo banda stretta",
+      "3 h 06 in banda larga, 1 h 30 consigliata banda stretta",
     )
     const tratti = [...document.querySelectorAll("span")].filter((s) =>
       stile(s).includes("border-radius: 6px"),
     )
-    expect(tratti.map((s) => s.textContent)).toEqual(["larga", "solo banda stretta"])
+    expect(tratti.map((s) => s.textContent)).toEqual(["larga", "consigliata banda stretta"])
     expect([...document.querySelectorAll(".al-dash__riga-33")].map((l) => l.textContent)[0]).toBe(
       "Trasparenza della notte",
     )

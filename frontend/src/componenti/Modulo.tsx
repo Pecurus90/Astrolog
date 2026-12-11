@@ -148,7 +148,7 @@ export function Modulo({
               className="al-bottone al-bottone--contorno"
               style={{ minHeight: tel ? "44px" : "40px" }}
             >
-              {t("ui.form.change")}
+              {t("action.change")}
             </a>
           </div>
         )}
@@ -223,7 +223,7 @@ export function Modulo({
               }}
             >
               {salva.occupato && <span className="al-c-modulo__tondo-4" aria-hidden="true" />}
-              {t(salva.occupato ? "ui.form.saving" : "ui.form.save")}
+              {t(salva.occupato ? "state.saving" : "action.save")}
             </a>
           )}
           <a
@@ -232,7 +232,7 @@ export function Modulo({
             onClick={gesto(onAnnulla)}
             className="al-bottone al-bottone--contorno"
           >
-            {t("ui.form.cancel")}
+            {t("action.cancel")}
           </a>
           {perche && (
             <span className="al-c-modulo__blocco-7" aria-live="polite">

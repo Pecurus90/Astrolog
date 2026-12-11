@@ -186,7 +186,7 @@ export function CieloCriteri({
           multipla
           etichetta={t("planner.criteria.direction.label")}
           opzioni={DIREZIONI.map((d) => ({
-            l: t(`planner.dir.${d}` as Chiave),
+            l: t(`unit.dir.${d}` as Chiave),
             sel: c.dir.includes(d),
             on: () => metti({ dir: scambia(c.dir, d) }),
           }))}

@@ -441,7 +441,7 @@ describe("le cartelle del primo avvio", () => {
       "GET /api/v1/folders/browse": { stato: 200, corpo: { path: "/data", parent: null, folders: [] } },
     })
     await alTerzoPasso()
-    const niente = await screen.findByText("Nessuna sottocartella")
+    const niente = await screen.findByText("Nessuna sottocartella.")
     expect(niente.className).toBe("al-avvio__blocco-8")
   })
 

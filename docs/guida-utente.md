@@ -307,7 +307,7 @@ La pagina principale ti dice **com'e' stanotte** e cosa resta da fare.
   (buona, incerta, non adatta, ognuno col suo segno). Le ore di posa sono le ore di buio pesate
   per quanta luce lascia passare il cielo, la **Trasparenza** del Meteo. Sotto, cosa permette la
   Luna (per esempio *dopo le 23:40 consigliata banda stretta*) e una riga con le ore divise fra
-  **banda larga** e **solo banda stretta**, il buio, i tratti senza Luna, la Trasparenza media,
+  **banda larga** e **consigliata banda stretta**, il buio, i tratti senza Luna, la Trasparenza media,
   quanti modelli sono d'accordo e il vento in quota. Se la notte non e' adatta, la riga ti dice
   anche **la prossima notte buona** fra le sette del Meteo, con le sue ore di posa (non nelle
   notti di tendenza, dove la previsione non le sa ancora). Il grafico va da mezz'ora prima del tramonto
@@ -318,9 +318,9 @@ La pagina principale ti dice **com'e' stanotte** e cosa resta da fare.
   pianeta piu' alto stanotte, con l'altezza e l'ora, e quando sorgono o tramontano gli altri.
 - **La Luna**: la fase, quanto e' illuminata, quando sorge e tramonta, fin dove sale, quanto e'
   lontana, quanti giorni ha e da che parte sorge. Due tessere dicono quante ore di buio stanotte
-  sono **banda larga** e quante **solo banda stretta**, e quando. La freccia apre il dettaglio.
+  sono **banda larga** e quante **consigliata banda stretta**, e quando. La freccia apre il dettaglio.
   Sotto, il **calendario** di questo mese e del prossimo: ogni giorno ha il suo gradino -- banda
-  larga buona con la Luna fino al 25%, al limite fino al 65%, poi solo banda stretta -- e le ore
+  larga buona con la Luna fino al 25%, al limite fino al 65%, poi consigliata banda stretta -- e le ore
   di buio senza Luna; *nuova* e *piena* nel loro giorno. Una **stella** segna le notti che hai
   ripreso: toccala e leggi dove e cosa, con la freccia che apre quella notte nelle Notti. Il
   calendario lo prepara l'app da sola appena c'e' un sito predefinito: nei primi secondi puo' non
@@ -511,7 +511,7 @@ confermare*, oppure l'app non ci e' ancora arrivata.
 
 Ogni notte dice **che luna c'era** e quanto era illuminata -- e' quello che spiega perche' una
 serata e' andata come e' andata -- e quale **ripresa** lasciava: tutta banda larga con la Luna
-sotto l'orizzonte o poco illuminata, solo banda stretta se restava alta e piena per tutto il buio,
+sotto l'orizzonte o poco illuminata, consigliata banda stretta se restava alta e piena per tutto il buio,
 oppure una notte mista con le ore di banda larga accanto. Se di un sito non si riconosce il fuso
 orario la Luna non si sa, e la notte **tace** invece di mettere un trattino che sembra un dato.
 
@@ -645,8 +645,8 @@ modelli -- perche' cosi' avanti la previsione ora per ora vale poco, e l'app lo 
 farti credere a ore precise. Tocchi una notte e la pagina mostra quella.
 
 Nella carta **della notte** il numero grande sono le **ore di posa**: le ore di buio contate per
-quanta luce lascia passare il cielo, divise fra banda larga e solo banda stretta quando la Luna
-e' alta (*3,1 in banda larga, 1,5 solo banda stretta*). Accanto c'e' il verdetto, sotto cosa
+quanta luce lascia passare il cielo, divise fra banda larga e consigliata banda stretta quando la Luna
+e' alta (*3,1 in banda larga, 1,5 consigliata banda stretta*). Accanto c'e' il verdetto, sotto cosa
 permette la Luna (*Luna al 62% dalle 23:40 · banda larga fino alle 23:40*) e **quanti modelli
 sono d'accordo**, che e' cio' che ti dice quanto fidarti. Il verdetto lo decide la
 **Trasparenza** della notte, da 0 a 100: quanta luce lasciano passare le nuvole e la foschia

@@ -111,7 +111,7 @@ describe("Da confermare -- gli oggetti", () => {
     expect(voci(scheda)).toEqual([
       "NGC 7000 \u00b7 Nebulosa Nord America / nell'inquadratura",
       "IC 5070 \u00b7 Nebulosa Pellicano / fuori dall'inquadratura",
-      "IC 5068 / posizione non nota",
+      "IC 5068 / posizione non disponibile",
       "Altro nome",
       "Non \u00e8 un oggetto / frame di prova o di messa a fuoco: esclusi dalle ore",
     ])
@@ -196,10 +196,10 @@ describe("Da confermare -- gli oggetti", () => {
     const scheda = riga(await vaiASezione(/^oggetti$/i), "Frame senza nome")
     expect(prove(scheda)).toEqual([
       "Oggetti nel campo=Non ancora cercato: il plate solving non \u00e8 ancora passato su questi frame",
-      "Notte=Non indicata",
-      "Camera e telescopio=Non indicati",
-      "Puntamento=Non indicato",
-      "Primo e ultimo frame=Non indicati",
+      "Notte=Non disponibile",
+      "Camera e telescopio=Non disponibile",
+      "Puntamento=Non disponibile",
+      "Primo e ultimo frame=Non disponibile",
     ])
   })
 

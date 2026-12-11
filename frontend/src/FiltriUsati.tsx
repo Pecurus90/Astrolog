@@ -74,7 +74,7 @@ export function BarraDeiFiltri({ filtri, perFrame }: { filtri: Filtro[]; perFram
   const detto = filtri.map((f) => `${f.name} ${quanto(f)}`).join(", ")
   return (
     <div className="as-filtri">
-      <p className="as-filtri__barra" role="img" aria-label={t("filters.bar", { filtri: detto })}>
+      <p className="as-filtri__barra" role="img" aria-label={t("ui.filterBar.label", { filtri: detto })}>
         {filtri.map((f) => (
           <i
             key={f.name}

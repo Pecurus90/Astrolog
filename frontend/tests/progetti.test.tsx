@@ -211,7 +211,7 @@ describe("la pagina Progetti", () => {
   it("senza sito di casa lo dice in cima", async () => {
     progetti([RIGA], {}, null)
     await apri()
-    expect(await screen.findByText("Sito mancante")).toBeDefined()
+    expect(await screen.findByText("Nessun sito")).toBeDefined()
   })
 
   it("Modifica: un setup che fa perdere ore chiede prima, poi salva lo stesso", async () => {

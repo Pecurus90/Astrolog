@@ -21,9 +21,9 @@ dentro.
 1. **Luna: partenza 25 % / 65 % / 0 gradi** (dall'orizzonte), al posto di 25 / 50 / -5 (ADR 0034,
    Marco 24/10). Dove: `soglie.js` (`LUNA0`), Impostazioni (righe 392-401), Planner, Dashboard,
    Meteo, Notti. Fonte accanto al 65: la regola di ING (grigio fino a 0,65), non «regola diffusa».
-   Cambia a schermo: le notti con Luna fra 50 e 65 % passano da «solo banda stretta» a «al limite».
+   Cambia a schermo: le notti con Luna fra 50 e 65 % passano da «solo banda stretta» a «al limite». <!-- glossario-ok -->
 2. **Ore di posa al posto delle ore utili** (ADR 0034): somma di (Trasparenza / 100) x ore di buio,
-   divisa per banda della Luna: «4,6 ore di posa: 3,1 in banda larga, 1,5 solo banda stretta».
+   divisa per banda della Luna: «4,6 ore di posa: 3,1 in banda larga, 1,5 solo banda stretta». <!-- glossario-ok -->
    Dove «ore utili» vuol dire solo alto e al buio senza meteo: «ore visibili». Occorrenze: Dashboard
    (15), Meteo e Meteo stati (8), Notti (2), Piano della notte (3), Planner (circa 20), Riepilogo,
    Impostazioni («Stagione: ore utili almeno» -> «ore visibili almeno»), Sistema (5).

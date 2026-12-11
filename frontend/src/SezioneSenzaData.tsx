@@ -105,7 +105,7 @@ function RigaSenzaData({
           : `${t("review.undated.write")} \u00b7 ${t("review.undated.choose")}`
       }
       prova={[
-        { nome: t("review.proof.fileDate"), righe: [t("review.unknown.f")], tenue: true },
+        { nome: t("review.proof.fileDate"), righe: [t("state.unavailable")], tenue: true },
         ...(cartella.file_nights.length > 0
           ? [
               {

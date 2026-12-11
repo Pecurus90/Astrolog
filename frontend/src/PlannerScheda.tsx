@@ -78,7 +78,7 @@ export function PlannerScheda({
 
       {s && (
         <div className="al-plan__colonna-8">
-          <span className="al-plan__testo-7">{t("planner.card.shots")}</span>
+          <span className="al-plan__testo-7">{t("planner.list.shots")}</span>
           <span className="al-plan__riga-15">
             <b className="al-plan__testo-15">{oreOSenzaDurata(s.integration_s, s.untimed)}</b>
             <span className="al-plan__testo-1">
@@ -86,8 +86,8 @@ export function PlannerScheda({
                 n: numero(s.frames),
                 prod:
                   s.productions === 1
-                    ? t("planner.list.productions.one")
-                    : t("planner.list.productions", { n: numero(s.productions) }),
+                    ? t("unit.productions.one")
+                    : t("unit.productions", { n: numero(s.productions) }),
               })}
             </span>
           </span>

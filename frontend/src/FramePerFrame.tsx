@@ -433,7 +433,7 @@ function UnGrafico({
           linee={vista.linee}
           label={t("chart.label", {
             f: nomeDelFiltro(filtro),
-            m: met.map(nomeDi).join(t("chart.and")),
+            m: met.map(nomeDi).join(t("unit.and")),
             n: numero(frames.length),
           })}
         />

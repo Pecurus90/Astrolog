@@ -70,7 +70,7 @@ export function LaNotte({
   const p = sole
     ? {
         top: t("meteo.sun.name"),
-        valore: t("weather.verdict.unknown"),
+        valore: t("state.unavailable"),
         pillola: { esito: "mancante" as const, testo: t("meteo.sun.pill") },
         ripresa: null,
         sotto: t("meteo.sun.text"),
@@ -242,10 +242,15 @@ function Scala({
 }) {
   const tel = formato === "telefono"
   const legenda = [
-    { n: t("meteo.chart.low"), c: strato(28), b: strato(90), note: "" },
+    { n: t("weather.measure.cloud_low"), c: strato(28), b: strato(90), note: "" },
     { n: t("meteo.chart.mid"), c: strato(17), b: strato(60), note: "" },
     { n: t("meteo.chart.high"), c: strato(10), b: strato(45), note: "" },
-    { n: t("meteo.chart.transparency"), c: "var(--prot-barra)", b: "var(--prot-barra)", note: "" },
+    {
+      n: t("dashboard.chart.transparency"),
+      c: "var(--prot-barra)",
+      b: "var(--prot-barra)",
+      note: "",
+    },
     ...accese.map((a) =>
       a === "humidity"
         ? { n: t("meteo.scale.humidity"), c: UMIDITA, b: UMIDITA, note: "" }

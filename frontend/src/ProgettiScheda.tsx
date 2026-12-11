@@ -102,7 +102,7 @@ export function ProgettiScheda({
       const { data, error } = await api.GET("/api/v1/projects/{project_id}", {
         params: { path: { project_id: id } },
       })
-      if (error) throw new Error(t("projects.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })
@@ -117,7 +117,7 @@ export function ProgettiScheda({
         params: { path: { project_id: id } },
         body: { ...g, confirm: false },
       })
-      if (error) throw new Error(t("projects.gesture.failed"))
+      if (error) throw new Error(t("state.notSaved"))
     },
     onSuccess: aggiorna,
   })
@@ -143,11 +143,11 @@ export function ProgettiScheda({
     on: () => void vai(reinquadra),
   }
   const voci: { l: string; on: () => void; rosso?: boolean }[] = [
-    { l: t("projects.action.edit"), on: () => setModifica(true) },
+    { l: t("action.edit"), on: () => setModifica(true) },
     riga.group === "finished"
-      ? { l: t("projects.action.reopen"), on: () => segna.mutate({ finished: false }) }
+      ? { l: t("action.reopen"), on: () => segna.mutate({ finished: false }) }
       : { l: t("projects.action.finish"), on: () => segna.mutate({ finished: true }) },
-    { l: t("projects.action.delete"), on: () => setConferma(true), rosso: true },
+    { l: t("action.delete"), on: () => setConferma(true), rosso: true },
   ]
   const azioni = (
     // [T] Progetti.dc.html:52 and :75: the desktop row in the head, the phone's at the card's foot
@@ -279,9 +279,7 @@ export function ProgettiScheda({
             </a>
           </div>
         )}
-        {segna.isError && (
-          <Avviso tipo="riga" formato={formato} titolo={t("projects.gesture.failed")} />
-        )}
+        {segna.isError && <Avviso tipo="riga" formato={formato} titolo={t("state.notSaved")} />}
         {conferma && (
           <div
             className="al-prog__riga-13"
@@ -302,14 +300,14 @@ export function ProgettiScheda({
                 onClick={gesto(() => elimina.mutate())}
                 style={{ minHeight: m.bh }}
               >
-                {elimina.isError ? t("projects.retry") : t("projects.action.delete")}
+                {elimina.isError ? t("action.retry") : t("action.delete")}
               </a>
               <a
                 href="#"
                 onClick={gesto(() => setConferma(false))}
                 className="al-bottone al-bottone--contorno al-bottone--blocco al-bottone--a-sinistra"
               >
-                {t("projects.cancel")}
+                {t("action.cancel")}
               </a>
             </span>
           </div>
@@ -487,7 +485,7 @@ function Misure({ s, formato }: { s: Scheda; formato: Formato }) {
   const voci = x
     ? [
         {
-          l: t("projects.measures.fwhm"),
+          l: t("measure.name.fwhm"),
           v:
             [
               x.fwhm_arcsec === null ? null : `${decimali(x.fwhm_arcsec, 1)}″`, // glifo-ok: secondi d arco
@@ -498,13 +496,13 @@ function Misure({ s, formato }: { s: Scheda; formato: Formato }) {
           s: x.sampling ? t(CAMPIONAMENTO[x.sampling] as Chiave) : "",
         },
         {
-          l: t("projects.measures.eccentricity"),
+          l: t("measure.name.eccentricity"),
           v: x.eccentricity === null ? "—" : decimali(x.eccentricity, 2), // glifo-ok: segno della tavola
           s: "",
         },
         {
-          l: t("projects.measures.sky"),
-          v: x.sqm === null ? "—" : t("projects.measures.sqm", { v: decimali(x.sqm, 1) }), // glifo-ok: segno della tavola
+          l: t("measure.name.sky_brightness"),
+          v: x.sqm === null ? "—" : t("measure.unit.sqm", { v: decimali(x.sqm, 1) }), // glifo-ok: segno della tavola
           s: "",
         },
       ]

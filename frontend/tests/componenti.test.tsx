@@ -108,7 +108,7 @@ describe("Pillola", () => {
     [0, "al-pillola--buona", "✓", "ui.outcome.good"],
     [1, "al-pillola--incerta", "!", "ui.outcome.uncertain"],
     [2, "al-pillola--non-adatta", "✕", "ui.outcome.unsuitable"],
-    ["mancante", "al-pillola--mancante", "?", "ui.outcome.missing"],
+    ["mancante", "al-pillola--mancante", "?", "state.unavailable"],
   ] as const)("outcome %s: class, sign and word together", (esito, classe, segno, parola) => {
     const { container } = render(<Pillola esito={esito} />)
     const pillola = container.querySelector(".al-pillola") as HTMLElement
@@ -174,7 +174,7 @@ describe("Carta", () => {
 describe("Scheletro", () => {
   it("says loading to who listens, with the word of the dictionary", () => {
     render(<Scheletro carte={[{ col: "span 6", blocchi: [{ h: "36px", w: "60%" }, "Notti"] }]} />)
-    const scheletro = screen.getByRole("status", { name: t("ui.loading") })
+    const scheletro = screen.getByRole("status", { name: t("state.loading") })
     expect(scheletro.className).toBe("al-c-scheletro__blocco-2")
     expect(scheletro.querySelectorAll(".al-c-scheletro__blocco-4")).toHaveLength(1)
     expect(scheletro.querySelector(".al-c-scheletro__blocco-3")).not.toBeNull()
@@ -331,10 +331,12 @@ describe("Finestra", () => {
   it("Esc closes, and so do the x and a click on the veil", () => {
     const { onChiudi, container } = aperta()
     fireEvent.keyDown(document, { key: "Escape" })
-    fireEvent.click(screen.getByRole("link", { name: t("ui.close") }))
+    fireEvent.click(screen.getByRole("link", { name: t("action.close") }))
     fireEvent.click(container.querySelector(".al-finestra") as HTMLElement)
     expect(onChiudi).toHaveBeenCalledTimes(3)
-    expect(screen.getByRole("link", { name: t("ui.close") }).textContent).toBe(t("ui.close.sign"))
+    expect(screen.getByRole("link", { name: t("action.close") }).textContent).toBe(
+      t("ui.close.sign"),
+    )
   })
 
   it("a click inside the panel does not close", () => {
@@ -348,7 +350,7 @@ describe("Finestra", () => {
     const ultimo = screen.getByRole("button", { name: "Aggiungi" })
     ultimo.focus()
     fireEvent.keyDown(ultimo, { key: "Tab" })
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: t("ui.close") }))
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: t("action.close") }))
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Tab", shiftKey: true })
     expect(document.activeElement).toBe(ultimo)
     unmount()
@@ -389,7 +391,7 @@ describe("Finestra", () => {
     expect(screen.getByRole("dialog", { name: "Frame" }).className).toBe(
       "al-finestra__pannello al-finestra__pannello--schermo",
     )
-    expect(screen.queryByRole("link", { name: t("ui.close") })).toBeNull()
+    expect(screen.queryByRole("link", { name: t("action.close") })).toBeNull()
   })
 })
 

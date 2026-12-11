@@ -69,7 +69,7 @@ export function SezioneProgettiFiniti({
       : finite
         ? t("review.projects.finished", { n: numero(finite) })
         : "",
-    senza && senza < offerte.length ? t("review.projects.open", { n: numero(senza) }) : "",
+    senza && senza < offerte.length ? t("unit.unanswered", { n: numero(senza) }) : "",
   ]
     .filter(Boolean)
     .join(" \u00b7 ")
@@ -94,7 +94,7 @@ export function SezioneProgettiFiniti({
                       ? "review.projects.order.night"
                       : k === "nome"
                         ? "review.projects.order.name"
-                        : "review.projects.order.hours",
+                        : "dashboard.projects.order.hours",
                   )}
                 </option>
               ))}
@@ -122,7 +122,7 @@ export function SezioneProgettiFiniti({
             })}
             className="al-bottone al-bottone--contorno"
           >
-            {t(inCorso ? "review.projects.others" : "review.projects.all")}
+            {t(inCorso ? "review.projects.others" : "projects.offers.all")}
           </a>
         </span>
       </div>
@@ -134,7 +134,7 @@ export function SezioneProgettiFiniti({
               const nome = `${f.filter_name ?? t("projects.noFilter")} ${oreEMinuti(f.done_s)}`
               // #141: frames without a duration are said, as the Archive says them
               if (f.untimed === 0) return nome
-              return `${nome} (${t("review.objects.untimed", { n: numero(f.untimed) })})`
+              return `${nome} (${t("unit.untimed", { n: numero(f.untimed) })})`
             })
             .join(" \u00b7 ")
           const quando = o.last_night
@@ -160,7 +160,7 @@ export function SezioneProgettiFiniti({
                 formato={tel ? "telefono" : "desktop"}
                 opzioni={[
                   {
-                    l: t("review.projects.finito"),
+                    l: t("projects.nights.finished"),
                     sel: detta(o) === "finished",
                     on: () => metti(o, "finished"),
                   },
@@ -204,7 +204,7 @@ export function SezioneProgettiFiniti({
           })}
           className="al-bottone al-bottone--contorno"
         >
-          {t("review.projects.later")}
+          {t("action.decideLater")}
         </a>
         <span className="al-conf__testo-17">
           {rimanda.error ? rimanda.error.message : t("review.projects.later.text")}

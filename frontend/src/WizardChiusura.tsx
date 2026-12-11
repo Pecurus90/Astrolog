@@ -48,8 +48,8 @@ export function ChiusuraAvvio({
   const { sito, cartelle } = chiuso
   const righe: Riga[] = [
     {
-      voce: t("wizard.step.name"),
-      valore: chiuso.nome || t("wizard.closed.noName"),
+      voce: t("settings.general.name"),
+      valore: chiuso.nome || t("state.unavailable"),
       dato: Boolean(chiuso.nome),
     },
     ...(sito === undefined
@@ -61,12 +61,12 @@ export function ChiusuraAvvio({
               ? [sito.nome, sito.bortle && t("site.bortle", { n: sito.bortle })]
                   .filter(Boolean)
                   .join(PUNTO)
-              : t("wizard.closed.noSite"),
+              : t("state.noSite"),
             dato: Boolean(sito),
           },
         ]),
     {
-      voce: t("wizard.step.theme"),
+      voce: t("theme.label"),
       valore: `${t(NOMI_MODO[chiuso.scelta.modo])}${PUNTO}${t(NOMI_ACCENTO[chiuso.scelta.accento])}`,
       dato: true,
     },

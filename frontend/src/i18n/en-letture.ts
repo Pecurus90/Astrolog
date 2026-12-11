@@ -19,17 +19,14 @@ export const enLetture = {
   "settings.scans.running.pct": "running · {pct}%", // glifo-ok: board text
   "settings.scans.folders": "Folders",
   "settings.scans.entered": "Went in",
-  "settings.scans.entered.n": "frames: {n}",
   "settings.scans.entered.read": "{letti} files read out of {su}",
   "settings.scans.leftOut": "Left out",
   "settings.scans.unread": "Unreadable · {n}", // glifo-ok: board text
-  "settings.scans.unread.all": "Show all {n}",
   "settings.scans.unread.gone":
     "The list of unreadable files is kept only for the latest scan of each folder.", // glifo-ok: board text
   "settings.scans.unread.failed": "File list not available.",
   "settings.scans.reason": "Reason",
   "settings.scans.stop": "Stop",
-  "settings.scans.retry": "Try again",
   "settings.scans.why.root_unreachable":
     "The folder {cartella} is not responding: reading not completed. Check the drive and try again; it resumes where it stopped.",
   "settings.scans.why.internal_error": "Internal error while reading {cartella}: details in the log.",

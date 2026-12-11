@@ -104,7 +104,7 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
   ogni ora pesa per la sua parte di buio, letta ogni 5 minuti attorno all'ora. Costruite col
   porting della Dashboard (11/11/2026): la Trasparenza di ogni ora (`transparency` dell'ora) e la
   divisione per banda della Luna (`broadband_exposure_s`, `narrowband_exposure_s`: un'ora
-  con la Luna dal 65%, la scala della Luna qui sotto, e' solo banda stretta; le due fanno il
+  con la Luna dal 65%, la scala della Luna qui sotto, e' consigliata banda stretta; le due fanno il
   totale). Il Sole sotto -12° (ADR 0035, 19/11/2026): ogni ora pesa i suoi minuti col Sole sotto
   -12; senza nemmeno quello, i minuti col Sole sotto l'orizzonte. Il gradino del peso e' quello
   della finestra (fascia all'istante): qualche minuto oltre -12 o -18 non lo cambia. Le ore serene (`usable_*`) restano le nuvole sole, per le pagine di

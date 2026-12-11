@@ -65,7 +65,7 @@ describe("il racconto della notte", () => {
       "22:00, Raffiche fino a 35 km/h, vento a 10 m",
       "22:00, Condensa sotto 2,7 °C, temperatura meno punto di rugiada 2,6 °C",
       "22:12, Sorge la Luna, illuminata all'83%",
-      "22:30, La Luna sale sopra 0°, da qui banda stretta consigliata",
+      "22:30, La Luna sale sopra 0°, da qui consigliata banda stretta",
       "22:45, Giove culmina, a 44°",
     ])
   })

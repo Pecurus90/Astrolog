@@ -26,7 +26,7 @@ const TUTTE = 1_000_000
 // Planner mode switch (deep sky, solar system, events), each with whether it is available
 const MODI: readonly [Chiave, boolean][] = [
   ["planner.mode.deep", true],
-  ["planner.mode.solar", false],
+  ["dashboard.view.solar", false],
   ["planner.mode.events", false],
 ]
 // [T] Planner v84 1079: the sky's height by format
@@ -220,7 +220,7 @@ export function Planner() {
           )}
         </span>
         <span className="al-plan__testo-106">
-          {t(tel && critOn ? "planner.list.closeCriteria" : "planner.list.change")}
+          {t(tel && critOn ? "action.close" : "action.change")}
         </span>
       </button>
     ) : null
@@ -325,7 +325,7 @@ export function Planner() {
   } else if (tel) {
     sezione = (
       <section aria-label={sito ? t("planner.sky", { sito }) : t("planner.sky.noSite")} {...cielo}>
-        {caricoIlCielo && <AlCentro>{t("planner.loading")}</AlCentro>}
+        {caricoIlCielo && <AlCentro>{t("state.loading")}</AlCentro>}
         <div className="al-plan__angolo">
           <button
             type="button"
@@ -374,7 +374,7 @@ export function Planner() {
   } else {
     sezione = (
       <section aria-label={sito ? t("planner.sky", { sito }) : t("planner.sky.noSite")} {...cielo}>
-        {caricoIlCielo && <AlCentro>{t("planner.loading")}</AlCentro>}
+        {caricoIlCielo && <AlCentro>{t("state.loading")}</AlCentro>}
         <div
           className="al-plan__strato-5"
           style={{ width: `min(${listaOn && !critOn ? 440 : 360}px, calc(100% - 36px))` }}
@@ -434,7 +434,7 @@ export function Planner() {
           tipo="blocco"
           formato={formato}
           segno="!"
-          titolo={t("planner.failed")}
+          titolo={t("state.unreachable")}
           testo={t("planner.failed.why")}
           azione={t("action.retry")}
           onAzione={() => void migliori.refetch()}
@@ -455,9 +455,9 @@ export function Planner() {
           tipo="blocco"
           formato={formato}
           segno="?"
-          titolo={t("planner.noSite")}
+          titolo={t("state.noSite")}
           testo={t("planner.noSite.why")}
-          azione={t("planner.noSite.how")}
+          azione={t("action.addSite")}
           onAzione={() => void vai("/impostazioni/siti")}
         />
       )}

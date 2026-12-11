@@ -17,7 +17,7 @@ type Valori = { buona: number; limite: number; sopra: number }
 export function altezza(a: number): string {
   return a === 0
     ? t("settings.moon.horizon")
-    : t("settings.moon.deg", { n: numero(a).replace("-", "\u2212") })
+    : t("unit.deg", { n: numero(a).replace("-", "\u2212") })
 }
 
 // Where each altitude comes from (tavola `lunaR`); the registry holds the same sources.

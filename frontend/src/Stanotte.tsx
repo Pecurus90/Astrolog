@@ -71,7 +71,7 @@ export function usePastiglia(): PastigliaDetta {
   if (stanotte.data)
     return {
       sito: null,
-      etichetta: t("frame.tonight.add"),
+      etichetta: t("action.addSite"),
       aria: t("frame.tonight.nosite"),
       senzaSito: true,
     }
@@ -90,8 +90,8 @@ const VERDETTI: Record<Livello, { segno: string; esito: Chiave }> = {
 function quandoNelBuio(nelBuio: components["schemas"]["MoonInDarkOut"]): string {
   if (nelBuio.from_start && nelBuio.to_end) return t("frame.moon.all")
   if (nelBuio.to_end) return t("frame.moon.after", { da: oraDelSito(nelBuio.since) })
-  if (nelBuio.from_start) return t("frame.moon.until", { a: oraDelSito(nelBuio.until) })
-  return t("frame.moon.between", { da: oraDelSito(nelBuio.since), a: oraDelSito(nelBuio.until) })
+  if (nelBuio.from_start) return t("unit.until", { a: oraDelSito(nelBuio.until) })
+  return t("unit.span", { da: oraDelSito(nelBuio.since), a: oraDelSito(nelBuio.until) })
 }
 
 /** La frase della Luna per la banda larga, dal gradino che il backend ha gia' deciso. */
@@ -153,7 +153,7 @@ type Riga = { l: string; v: string; s: string; a: { l: string; a: string } | nul
 
 /** Le tre righe del pannello: sito, Luna, meteo (Telaio v76, `sn.righe`). */
 function righeDi(notte: Notte, sito: components["schemas"]["SiteSkyOut"]): Riga[] {
-  const cielo = sito.bortle === null ? t("tonight.sky.none") : t("tonight.sky", { n: sito.bortle })
+  const cielo = sito.bortle === null ? t("tonight.sky.none") : t("site.bortle", { n: sito.bortle })
   const luna = notte.moon
   return [
     {
@@ -204,7 +204,7 @@ export function PannelloStanotte({ telefono }: { telefono: boolean }) {
       <span className="al-c-telaio__notte-testa">
         <b className="al-c-telaio__notte-tit">{titolo}</b>
       </span>
-      {stanotte.isPending && <span className="al-c-telaio__notte-s">{t("tonight.loading")}</span>}
+      {stanotte.isPending && <span className="al-c-telaio__notte-s">{t("state.loading")}</span>}
       {stanotte.isError && <Avviso tipo="riga" titolo={t("tonight.failed")} />}
       {notte &&
         sito &&

@@ -18,7 +18,6 @@ import type { TonightOut as Stanotte, WeatherOut as Meteo } from "./api/tipi"
 import { quandoDellEvento, quandoDellaLuna } from "./DashboardNotte"
 import { useStanotte } from "./Stanotte"
 import {
-  type Chiave,
   giornoDelMese,
   giornoEMese,
   giornoENumero,
@@ -67,7 +66,7 @@ function cosaRipreso(g: GiornoDetto): string {
   return g.shots
     .map(
       (s) =>
-        `${s.site}: ${[...s.objects, t("dashboard.moon.shot.frames", { n: numero(s.frames) })].join(" \u00b7 ")}`,
+        `${s.site}: ${[...s.objects, t("unit.frames", { n: numero(s.frames) })].join(" \u00b7 ")}`,
     )
     .join(" \u00b7 ")
 }
@@ -109,7 +108,7 @@ export function DashboardLuna({
       aria:
         t("dashboard.moon.day.aria", {
           giorno: giornoEMese(n.date),
-          gradino: t(`dashboard.moon.step.${n.level}` as Chiave),
+          gradino: t(`weather.word.moon.${n.level}`),
           ore,
         }) + (n.shots.length ? t("dashboard.moon.day.shot") : ""),
     }
@@ -132,7 +131,7 @@ export function DashboardLuna({
           n: numero(luna.age_days),
         }),
         ...(luna.rise_compass
-          ? [t("dashboard.moon.pill.rises", { dove: t(`moon.compass.${luna.rise_compass}`) })]
+          ? [t("dashboard.moon.pill.rises", { dove: t(`unit.compass.${luna.rise_compass}`) })]
           : []),
       ]
     : []
@@ -181,7 +180,7 @@ export function DashboardLuna({
           {
             l: t("dashboard.moon.rises"),
             v: luna.rise_compass
-              ? t(`moon.compass.${luna.rise_compass}`)
+              ? t(`unit.compass.${luna.rise_compass}`)
               : t("dashboard.moon.noRise"),
             s: luna.rise ? quandoDellEvento(s, "at", luna.rise) : "",
           },
@@ -255,7 +254,7 @@ export function DashboardLuna({
         className="al-dash__tondo-5"
         href="#"
         onClick={gesto(() => setScelto(null))}
-        aria-label={t("ui.close")}
+        aria-label={t("action.close")}
       >
         {"\u00d7"}
       </a>

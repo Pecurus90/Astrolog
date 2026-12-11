@@ -41,7 +41,7 @@ const SCHELETRO_DESK: CartaScheletro[] = [
     col: "span 7",
     h: "606px",
     blocchi: [
-      { riga: [{ h: "36px", w: "300px" }, t("ui.loading")], tra: true },
+      { riga: [{ h: "36px", w: "300px" }, t("state.loading")], tra: true },
       { h: "16px", w: "180px" },
       { h: "64px", w: "260px" },
       { h: "16px", w: "62%" },
@@ -101,7 +101,7 @@ const SCHELETRO_TEL: CartaScheletro[] = [
     h: "470px",
     blocchi: [
       { h: "36px", w: "80%" },
-      t("ui.loading"),
+      t("state.loading"),
       { h: "48px", w: "55%" },
       { flex: "1", w: "100%" },
     ],
@@ -389,7 +389,7 @@ export function Dashboard() {
       <Scheletro
         formato={formato}
         carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK}
-        testo={t("ui.loading")}
+        testo={t("state.loading")}
       />
     )
   } else if (!s) {
@@ -399,7 +399,7 @@ export function Dashboard() {
         formato={formato}
         segno="!"
         titolo={t("tonight.failed")}
-        azione={t("dashboard.retry")}
+        azione={t("action.retry")}
         onAzione={() => void stanotte.refetch()}
       />
     )
@@ -412,7 +412,7 @@ export function Dashboard() {
     const cartella: Passo = {
       titolo: t("dashboard.start.folder.title"),
       testo: t("dashboard.start.folder.text"),
-      azione: { l: t("dashboard.start.folder.how"), a: "/impostazioni/cartelle" },
+      azione: { l: t("action.chooseFolder"), a: "/impostazioni/cartelle" },
     }
     const passi: Passo[] = !sito
       ? [
@@ -475,7 +475,7 @@ export function Dashboard() {
         segno: "!",
         titolo: t("dashboard.redo.toConfirm", { n: numero(daConfermare) }),
         testo: "",
-        azione: t("dashboard.redo.answer"),
+        azione: t("action.answer"),
         a: "/da-confermare",
         vai: false,
       })
@@ -501,7 +501,7 @@ export function Dashboard() {
         segno="!"
         titolo={t("dashboard.noZone.title")}
         testo={t("dashboard.noZone.text", { sito: s.site?.name ?? "" })}
-        azione={t("dashboard.noZone.how")}
+        azione={t("action.editSite")}
         onAzione={() => void vai("/impostazioni/siti")}
       />
     )

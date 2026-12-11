@@ -86,7 +86,7 @@ export function Servizi() {
       {preferenze.isPending && (
         <Scheletro
           formato={formato}
-          testo={t("settings.services.loading")}
+          testo={t("state.loading")}
           griglia="minmax(0,1fr)"
           carte={[0, 1].map(() => ({
             h: "180px",
@@ -100,7 +100,7 @@ export function Servizi() {
           formato={formato}
           segno="!"
           titolo={t("settings.services.failed")}
-          azione={t("settings.retry")}
+          azione={t("action.retry")}
           onAzione={() => void preferenze.refetch()}
         />
       )}
@@ -163,7 +163,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
                 onClick={gesto(() => setCambia(true))}
                 className="al-bottone al-bottone--contorno al-bottone--piccolo"
               >
-                {t("settings.services.change")}
+                {t("action.change")}
               </a>
               <a
                 href="#"
@@ -172,7 +172,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
                 onClick={gesto(() => !invia.isPending && invia.mutate(""))}
                 className="al-bottone al-bottone--testo al-bottone--piccolo"
               >
-                {t("settings.services.remove")}
+                {t("action.remove")}
               </a>
             </>
           )}
@@ -197,7 +197,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
                 onClick={gesto(() => chiave.trim() && !invia.isPending && invia.mutate(chiave))}
                 className="al-bottone al-bottone--pieno al-bottone--piccolo"
               >
-                {t("settings.services.check")}
+                {t("action.check")}
               </a>
               {cambia && (
                 <a
@@ -209,7 +209,7 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
                   })}
                   className="al-bottone al-bottone--testo al-bottone--piccolo"
                 >
-                  {t("settings.services.cancel")}
+                  {t("action.cancel")}
                 </a>
               )}
             </>

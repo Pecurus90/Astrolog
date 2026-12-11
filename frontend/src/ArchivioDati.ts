@@ -70,10 +70,10 @@ export function testa(i: Intero): { n: string; parola: string; sotto: string } {
         : t("archive.head.mosaics", { n: numero(i.mosaics) })
   const parti = [
     nessunaDurata(i.integration_s, i.untimed) ? null : oreEMinuti(i.integration_s),
-    t(i.frames === 1 ? "archive.frames.one" : "archive.frames", { n: numero(i.frames) }),
+    t(i.frames === 1 ? "unit.frames.one" : "unit.frames", { n: numero(i.frames) }),
     // zero notti con dei frame vuol dire che i frame non la sanno (nessun sito): non si scrive
     i.nights > 0
-      ? t(i.nights === 1 ? "archive.head.nights.one" : "archive.head.nights", {
+      ? t(i.nights === 1 ? "unit.nights.one" : "unit.nights", {
           n: numero(i.nights),
         })
       : null,
@@ -125,29 +125,29 @@ export function pezzi(r: Riga): Pezzi {
     r.constellation ? costellazione(r.constellation) : t("archive.unknown.constellation"),
   ].join(PUNTO)
   const conTempo = !nessunaDurata(r.integration_s, r.untimed)
-  const frame = t(r.frames === 1 ? "archive.frames.one" : "archive.frames", { n: numero(r.frames) })
+  const frame = t(r.frames === 1 ? "unit.frames.one" : "unit.frames", { n: numero(r.frames) })
   const ore = conTempo ? oreEMinuti(r.integration_s) : frame
-  const senza = t("archive.untimed", { n: numero(r.untimed) })
+  const senza = t("unit.untimed", { n: numero(r.untimed) })
   const fr = conTempo
     ? [frame, r.untimed > 0 ? senza : ""].filter(Boolean).join(PUNTO)
-    : t("archive.untimed.all")
+    : t("state.untimed")
   const n = r.productions.length
   const tag = mosaico
     ? t("archive.mosaic.badge", { n: numero(r.panels ?? 0) })
     : n > 1
-      ? t("archive.productions", { n: numero(n) })
+      ? t("unit.productions", { n: numero(n) })
       : ""
   const prod = mosaico
     ? t("archive.list.mosaic", { n: numero(r.panels ?? 0) })
     : n > 1
-      ? t("archive.productions", { n: numero(n) })
+      ? t("unit.productions", { n: numero(n) })
       : t("archive.list.one")
   const filT = r.filters.length
     ? r.filters.map((f) => f.name).join(PUNTO)
     : t("archive.unknown.filters")
   const aria = t("archive.card.aria", {
     nome: [nome, comune].filter(Boolean).join(", "),
-    ore: conTempo ? ore : t("archive.untimed.all"),
+    ore: conTempo ? ore : t("state.untimed"),
   })
   return { nome, comune, sub, ore, fr, tag, prod, filT, aria }
 }
@@ -157,7 +157,7 @@ export function pezzi(r: Riga): Pezzi {
 export function pezziFuori(f: Fuori): Pezzi {
   const senzaAstap = f.solver_missing
   const nome = t(senzaAstap ? "archive.unresolved" : "archive.unnamed")
-  const frame = t(f.frames === 1 ? "archive.frames.one" : "archive.frames", { n: numero(f.frames) })
+  const frame = t(f.frames === 1 ? "unit.frames.one" : "unit.frames", { n: numero(f.frames) })
   const conTempo = !nessunaDurata(f.integration_s, f.untimed)
   return {
     nome,
@@ -165,7 +165,7 @@ export function pezziFuori(f: Fuori): Pezzi {
     // la tavola dice gruppi e pannelli, che l'API non conta: la riga resta vuota
     sub: "",
     ore: conTempo ? oreEMinuti(f.integration_s) : frame,
-    fr: conTempo ? frame : t("archive.untimed.all"),
+    fr: conTempo ? frame : t("state.untimed"),
     tag: t(senzaAstap ? "archive.unresolved.tag" : "archive.unnamed.tag"),
     prod: String.fromCharCode(0x2014),
     filT: f.filters.length

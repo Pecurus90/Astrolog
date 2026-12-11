@@ -90,7 +90,7 @@ describe("il backup trovato al primo avvio", () => {
       "/api/v1/backup": { stato: 200, corpo: { ...STATO, offer: "found" } },
     })
     fireEvent.click(await screen.findByRole("button", { name: /^ripristina$/i }))
-    expect(await screen.findByText("Ripristino non riuscito.")).toBeDefined()
+    expect(await screen.findByText("Ripristino non riuscito")).toBeDefined()
     expect(fatte()).not.toContain("POST /api/v1/scan")
   })
 

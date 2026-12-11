@@ -55,7 +55,7 @@ export function Meteo() {
           : "al-bottone al-bottone--contorno al-bottone--piccolo"
       }
     >
-      {t("settings.weather.openServices")}
+      {t("action.openServices")}
     </Link>
   )
   return (

@@ -22,7 +22,7 @@ describe("la Dashboard piena", () => {
     expect(screen.getByText("4 h 36")).toBeDefined()
     expect(screen.getByText("✓ notte buona")).toBeDefined()
     const sotto = testo()
-    expect(sotto).toContain("3 h 06 in banda larga, 1 h 30 solo banda stretta")
+    expect(sotto).toContain("3 h 06 in banda larga, 1 h 30 consigliata banda stretta")
     expect(sotto).toContain("buio 20:48–05:48")
     expect(sotto).toContain("trasparenza media 78/100")
     expect(sotto).toContain("3 modelli d'accordo su 4")

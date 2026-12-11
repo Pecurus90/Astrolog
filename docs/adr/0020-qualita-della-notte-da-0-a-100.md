@@ -59,7 +59,7 @@ decide Marco (CLAUDE.md, principio 1); le soglie dentro ogni fattore restano que
     calendario della Luna, 25 %): calendario, Meteo, Dashboard e Notti usano la stessa
     definizione di "ora senza Luna".
   - A schermo: il verdetto del meteo, e sotto la ripresa coi suoi tratti ("Banda larga
-    21:10-00:40 · poi solo banda stretta"); il riquadro di lato dice le ore di ciascun tipo.
+    21:10-00:40 · poi solo banda stretta"); il riquadro di lato dice le ore di ciascun tipo. <!-- glossario-ok -->
   - Superato: la Luna giudicata col modello di Krisciunas e Schaefer sul cielo del sito (resta
     un'idea per un giudizio per bersaglio, con la distanza dalla Luna).
 - **Un fattore che manca** (Marco, 20/10/2026; ADR 0024): i suoi punti vanno agli altri in

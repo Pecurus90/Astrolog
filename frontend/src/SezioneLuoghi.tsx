@@ -97,7 +97,7 @@ function RigaLuoghi({
             formato={formato}
             segno="?"
             titolo={t("review.unclear.noSites")}
-            azione={t("review.unclear.noSites.action")}
+            azione={t("action.openSettings")}
             onAzione={() => void vaiA("/impostazioni/siti")}
           />
         ) : (

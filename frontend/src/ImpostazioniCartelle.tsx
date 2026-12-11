@@ -41,7 +41,7 @@ export function Cartelle() {
     corpo = (
       <Scheletro
         formato={formato}
-        testo={t("settings.folders.loading")}
+        testo={t("state.loading")}
         griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
         carte={[
           { ...(tel ? {} : { col: "span 8" }), h: "420px", blocchi: [{ h: "24px", w: "160px" }, { flex: "1" }] },
@@ -57,7 +57,7 @@ export function Cartelle() {
         formato={formato}
         segno="!"
         titolo={t("settings.folders.failed")}
-        azione={t("settings.retry")}
+        azione={t("action.retry")}
         onAzione={() => void cartelle.elenco.refetch()}
       />
     )
@@ -98,7 +98,7 @@ function CartaCartelle({ formato, cartelle }: { formato: Formato; cartelle: Stat
           {t("settings.folders.title")}
         </span>
         <span className={tel ? "al-imp__testo-8" : "al-imp__testo-5"}>
-          {t("settings.folders.count", { n: numero(elenco.length) })}
+          {t("unit.folders", { n: numero(elenco.length) })}
         </span>
       </span>
       {elenco.map((c) => (
@@ -178,7 +178,7 @@ function Riga({
             aria-expanded={aperta === "togli"}
             className="al-bottone al-bottone--contorno al-bottone--piccolo al-imp__blocco-7"
           >
-            {t("settings.folders.remove")}
+            {t("action.remove")}
           </a>
         </span>
       </div>
@@ -186,7 +186,7 @@ function Riga({
         <div
           className="al-imp__pannello al-imp__cart-pannello"
           role="alertdialog"
-          aria-label={t("settings.folders.remove")}
+          aria-label={t("action.remove")}
         >
           <span>{t("settings.folders.confirm", { percorso: c.root_path })}</span>
           <span className="al-imp__sito-gesti">
@@ -204,7 +204,7 @@ function Riga({
               onClick={gesto(() => onApri("togli"))}
               className="al-bottone al-bottone--testo al-bottone--piccolo"
             >
-              {t("settings.folders.cancel")}
+              {t("action.cancel")}
             </a>
           </span>
           {nonTolta && (
@@ -259,7 +259,7 @@ function Sposta({
             segno: "\u2713",
             titolo: t("settings.folders.move.same", { percorso: data.root_path }),
             testo: t("settings.folders.move.keeps"),
-            azione: t("folders.move.here"),
+            azione: t("settings.solver.adopt"),
             onAzione: () => void usa(data.root_path),
           }
         : { segno: "!", titolo: t(motivo(error, RIFIUTI_SPOSTA, "folders.move.failed")) },
@@ -294,7 +294,7 @@ function Sposta({
           onClick={gesto(() => void verifica())}
           className="al-bottone al-bottone--pieno al-bottone--piccolo"
         >
-          {t(inCorso ? "settings.folders.checking" : "settings.folders.look")}
+          {t(inCorso ? "state.checking" : "action.check")}
         </a>
         <a
           href="#"
@@ -302,7 +302,7 @@ function Sposta({
           onClick={gesto(onAnnulla)}
           className="al-bottone al-bottone--testo al-bottone--piccolo"
         >
-          {t("settings.folders.cancel")}
+          {t("action.cancel")}
         </a>
       </form>
       {esito && <Avviso tipo="blocco" formato={formato} {...esito} />}
@@ -343,7 +343,7 @@ function Aggiungi({ formato, cartelle }: { formato: Formato; cartelle: Stato }) 
         color: pc && !esito ? "var(--scelta-testo)" : "var(--tenue)",
       }}
     >
-      {t(guardando ? "settings.folders.checking" : "settings.folders.look")}
+      {t(guardando ? "state.checking" : "action.check")}
     </a>
   )
   const campo = (
@@ -424,8 +424,8 @@ function esitoDellaSonda(
     titolo: t(parziale ? "settings.folders.atLeastTitle" : "settings.folders.foundTitle"),
     testo: parziale
       ? t("settings.folders.atLeast", { n })
-      : t("settings.folders.found.where", { file: t("settings.folders.found", { n }), percorso }),
-    azione: t("settings.folders.add"),
+      : t("settings.folders.found.where", { file: t("unit.fitsFiles", { n }), percorso }),
+    azione: t("action.addFolder"),
     // one registration: a second click would come back 409 on a write that went through
     onAzione: () => {
       if (!c.inCorso) void c.aggiungi().then(fatto)

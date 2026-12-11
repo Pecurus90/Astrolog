@@ -91,7 +91,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
     queryKey: ["search", chiesto],
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/search", { params: { query: { q: chiesto } } })
-      if (error) throw new Error(t("search.note.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })
@@ -219,7 +219,7 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
                 chiudi(true)
               }}
             >
-              {t("search.cancel")}
+              {t("action.cancel")}
             </a>
           ) : (
             <span className="al-c-cerca__blocco-3" aria-hidden="true">
@@ -343,8 +343,8 @@ export function Ricerca({ onChiudi }: { onChiudi: (riportaIlFuoco: boolean) => v
 
 /** La riga in testa ai trovati (tavola, `nota`): una sola, la piu' urgente. */
 function notaDi(fallita: boolean, cerco: boolean, vuoto: boolean, lavoro: Parameters<typeof statoDi>[0]): RigaDelModulo | null {
-  if (fallita) return { segno: "!", testo: t("search.note.failed"), avviso: true }
-  if (cerco) return { segno: "\u2026", testo: t("search.note.waiting") }
+  if (fallita) return { segno: "!", testo: t("state.unreachable"), avviso: true }
+  if (cerco) return { segno: "\u2026", testo: t("state.searching") }
   if (vuoto) return { segno: "?", testo: t("search.note.empty") }
   if (statoDi(lavoro) !== "in corso") return null
   const pct = percentualeDi(lavoro)

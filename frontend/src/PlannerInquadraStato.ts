@@ -192,7 +192,7 @@ export function useInquadra({
             n: numero(conFrame.length),
             elenco: conFrame
               .map((c) => t("planner.plan.two.item", { setup: c.nome, ore: oreEMinuti(c.s) }))
-              .join(t("planner.plan.two.and")),
+              .join(t("unit.and")),
             setup: nomeSetup,
           }),
           alt: conFrame
@@ -286,22 +286,18 @@ export function useInquadra({
   const d = disponi(box.w, box.h, punti, zoom, foglio && pop === "mos" ? "mos" : foglio)
   const adesso = puntoDiAdesso(oggetto.track)
   const senzaSito = oggetto.state === "no_site"
-  const oraL = senzaSito
-    ? t("planner.season.noSite")
-    : adesso
-      ? gradi(adesso.altitude_deg)
-      : "\u{2014}"
+  const oraL = senzaSito ? t("state.noSite.word") : adesso ? gradi(adesso.altitude_deg) : "\u{2014}"
   const errore = campo.isError ? (campo.error.message as ErroreCampo) : null
   const nota: { segno: SegnoAvviso; l: string; riprova?: () => void } | null = gear.isError
-    ? { segno: "!", l: t("planner.failed"), riprova: () => void gear.refetch() }
+    ? { segno: "!", l: t("state.unreachable"), riprova: () => void gear.refetch() }
     : rig === null && !prova && gear.isSuccess
       ? { segno: "?", l: t("planner.frame.noField") }
       : errore === "not_found"
-        ? { segno: "?", l: t("archive.gone") }
+        ? { segno: "?", l: t("object.gone") }
         : errore === "no_field"
           ? { segno: "?", l: t("planner.frame.noField") }
           : errore === "failed"
-            ? { segno: "!", l: t("planner.failed"), riprova: () => void campo.refetch() }
+            ? { segno: "!", l: t("state.unreachable"), riprova: () => void campo.refetch() }
             : null
   const r = oggetto.row
   const maggiore = r.size_arcmin
@@ -396,7 +392,7 @@ export function useInquadra({
         : pc.other_setups.length
           ? t("planner.save.other", {
               id: r.name,
-              altro: pc.other_setups.join(t("planner.plan.two.and")),
+              altro: pc.other_setups.join(t("unit.and")),
               setup: nomeSetup,
             })
           : null

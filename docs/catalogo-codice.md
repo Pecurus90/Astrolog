@@ -3840,7 +3840,7 @@ Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
 - `back_month` funzione: Out of season: the first month of the next good run, "in attesa, da". In season or never good: None.
 - `best_run` funzione: 'Periodo migliore' (tavola CieloNotte 1033-1035): first and last month of the longest run, the earlier on a tie. Every month or none: None, the words say it.
 - `follow` funzione: The good months first, then the rows whose inputs moved, then tonight; how many were written.
-- `group_of` funzione: `since`: the last counted night, or the creation. Without months (no home site) only running or finished (planner.md, "Sito mancante").
+- `group_of` funzione: `since`: the last counted night, or the creation. Without months (no home site) only running or finished (planner.md, "Nessun sito").
 - `refresh` funzione: Rewrite group, next night, shooting and window of projects whose inputs moved; how many.
 - `shooting_of` funzione: The kind of shooting its goal filters ask: "banda larga", "stretta", or both.
 - `whole_months` funzione: Calendar months: 2 March to 1 April is none, to 2 April one.
@@ -4958,11 +4958,11 @@ Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
 
 ## frontend/src/DashboardDati.ts
 
-- `bandeDellaPosa` funzione: "3 h 06 in banda larga, 1 h 30 solo banda stretta", "solo banda stretta" or nothing (board `posaBande`).
+- `bandeDellaPosa` funzione: "3 h 06 in banda larga, 1 h 30 consigliata banda stretta", "consigliata banda stretta" or nothing (board `posaBande`).
 - `cieloDellaNotte` funzione: "Sereno, 4%", "Coperto, 96%, pioggia dalle 17".
 - `esitoDellaNotte` funzione: The outcome pill of a forecast night, or "senza meteo".
 - `latiDellaRipresa` funzione: The two Moon tiles: hours of each band in the dark and their stretches.
-- `nomeDellaBanda` funzione: A dark stretch's band words: "banda larga" or "solo banda stretta".
+- `nomeDellaBanda` funzione: A dark stretch's band words: "banda larga" or "consigliata banda stretta".
 - `oreDellaNotte` funzione: "8 h 24 di posa, 21-06", "nessuna ora di posa", "9 h di buio, tendenza".
 - `orePosa` funzione: "4 h 36" or "Nessuna ora" (board `posaOre`: under 0,05 h nothing is written).
 - `pillolaDellaNotte` funzione: The head's pill: sign, then "notte buona".
@@ -5568,7 +5568,7 @@ Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
 - `oggetti` funzione: the night's first objects with hours and bar width, and "and n more" for the rest
 - `oggettiInFila` funzione: I nomi degli oggetti in fila, per la riga dell'elenco.
 - `parolaDi` funzione: word of a night outcome
-- `ripresa` funzione: Cosa lasciava la Luna: il segno e le ore di banda larga, o \u00ABsolo banda stretta\u00BB.
+- `ripresa` funzione: Cosa lasciava la Luna: il segno e le ore di banda larga, o \u00ABconsigliata banda stretta\u00BB.
 - `segnoDi` funzione: sign of a night outcome
 - `sommaDelMese` funzione: \u00AB2 notti \u00B7 5 h 10\u00BB, o \u00ABnessuna notte\u00BB; senza ore se nessun frame le dice.
 - `testaDelCielo` funzione: Sky column head: says no-aerosol when a listed night has none.
@@ -5599,7 +5599,7 @@ Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
 
 - `APRI` costante: glifo-ok: the board's arrow to a detail
 - `DA_INDICARE` costante: glifo-ok: the board's "to say" sign (riga-23)
-- `PARTI` costante: Attrezzatura.dc.html `PARTI`, `ICT`, `TPARTE` (423-427, 562): what each part holds and draws
+- `PARTI` costante: Attrezzatura.dc.html `PARTI`, `ICT`, `TPARTE` (423-427, 562): what each part holds and draws a part named as its kind reads the kind's word; guide, spacers and software have their own
 - `PartiDelSetup` componente: Le **Parti** di un setup (tavola v82, 67-75): le dieci, ognuna con gli strumenti che i file nominano o che hai scelto, "da indicare" se vuota. Ogni strumento si apre fra i componenti; "Seleziona" apre il modulo nella riga. Il programma di ripresa lo dicono solo i file: non si seleziona.
 - `SENZA_DAI_FILE` costante: the board writes "(vuoto: dai file)" where the files can name the part (`vociParte`, 242)
 - `Seleziona` componente: dialog to choose a setup part's pieces, or the way to add one when none exists

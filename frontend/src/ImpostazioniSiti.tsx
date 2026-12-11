@@ -127,7 +127,7 @@ export function Siti() {
     corpo = (
       <Scheletro
         formato={formato}
-        testo={t("sites.loading")}
+        testo={t("state.loading")}
         griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
         carte={[
           {
@@ -151,7 +151,7 @@ export function Siti() {
         formato={formato}
         segno="!"
         titolo={t("settings.site.failed")}
-        azione={t("settings.retry")}
+        azione={t("action.retry")}
         onAzione={() => void siti.refetch()}
       />
     )

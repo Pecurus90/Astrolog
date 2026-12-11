@@ -62,10 +62,10 @@ describe("la testa della notte", () => {
       broadband_exposure_s: number | null,
       narrowband_exposure_s: number | null,
     ) => bandeDellaPosa({ exposure_s, broadband_exposure_s, narrowband_exposure_s })
-    expect(b(16560, 11160, 5400)).toBe("3 h 06 in banda larga, 1 h 30 solo banda stretta")
-    expect(b(360, 180, 180)).toBe("< 6 min in banda larga, < 6 min solo banda stretta")
-    expect(b(5400, 179, 5400)).toBe("solo banda stretta")
-    expect(b(5400, null, 5400)).toBe("solo banda stretta")
+    expect(b(16560, 11160, 5400)).toBe("3 h 06 in banda larga, 1 h 30 consigliata banda stretta")
+    expect(b(360, 180, 180)).toBe("< 6 min in banda larga, < 6 min consigliata banda stretta")
+    expect(b(5400, 179, 5400)).toBe("consigliata banda stretta")
+    expect(b(5400, null, 5400)).toBe("consigliata banda stretta")
     expect(b(179, 0, 180)).toBe("")
     expect(b(10800, 10800, 179)).toBe("")
     expect(b(null, null, null)).toBe("")
@@ -73,7 +73,7 @@ describe("la testa della notte", () => {
 
   it("sotto il numero: bande, buio, trasparenza, aerosol, modelli e vento in quota", () => {
     expect(sottoDellaNotte(s(), w())).toBe(
-      "3 h 06 in banda larga, 1 h 30 solo banda stretta · buio 20:48–05:48 · senza Luna 20:48–23:40 · trasparenza media 78/100 · 3 modelli d'accordo su 4 · vento a 700 hPa 15 km/h, meno vento in 2 notti su 10 dell'ultimo anno",
+      "3 h 06 in banda larga, 1 h 30 consigliata banda stretta · buio 20:48–05:48 · senza Luna 20:48–23:40 · trasparenza media 78/100 · 3 modelli d'accordo su 4 · vento a 700 hPa 15 km/h, meno vento in 2 notti su 10 dell'ultimo anno",
     )
     expect(
       sottoDellaNotte(
@@ -147,13 +147,13 @@ describe("la ripresa", () => {
 
   it("il nome della banda", () => {
     expect(nomeDellaBanda("broadband")).toBe("banda larga")
-    expect(nomeDellaBanda("narrowband")).toBe("solo banda stretta")
+    expect(nomeDellaBanda("narrowband")).toBe("consigliata banda stretta")
   })
 
   it("le due tessere: ore e tratti di ogni banda, o nessuna ora", () => {
     expect(latiDellaRipresa(s())).toEqual([
       { tipo: "larga", nome: "banda larga", v: "2 h 52", sotto: "20:48–23:40" },
-      { tipo: "stretta", nome: "solo banda stretta", v: "6 h 08", sotto: "23:40–05:48" },
+      { tipo: "stretta", nome: "consigliata banda stretta", v: "6 h 08", sotto: "23:40–05:48" },
     ])
     const due = s({
       shooting: [
@@ -175,7 +175,12 @@ describe("la ripresa", () => {
     })
     expect(latiDellaRipresa(due)).toEqual([
       { tipo: "larga", nome: "banda larga", v: "2 h", sotto: "20:48–21:00 · 04:00–05:48" },
-      { tipo: "stretta", nome: "solo banda stretta", v: "nessuna ora", sotto: "nessuna ora" },
+      {
+        tipo: "stretta",
+        nome: "consigliata banda stretta",
+        v: "nessuna ora",
+        sotto: "nessuna ora",
+      },
     ])
     expect(
       latiDellaRipresa(s({ shooting: null, broadband_dark_s: null, narrowband_dark_s: null }))[0]
@@ -195,10 +200,10 @@ describe("la ripresa", () => {
         }),
       )
     expect(r("broadband", 30240)).toEqual({ tipo: "larga", testo: "banda larga tutta la notte" })
-    expect(r("narrowband", 7200)).toEqual({ tipo: "stretta", testo: "solo banda stretta" })
+    expect(r("narrowband", 7200)).toEqual({ tipo: "stretta", testo: "consigliata banda stretta" })
     expect(r("mixed", 14400, 9000, 5400)).toEqual({
       tipo: "mista",
-      testo: "2 h 30 in banda larga, 1 h 30 stretta",
+      testo: "2 h 30 in banda larga, 1 h 30 consigliata banda stretta",
     })
     expect(r("mixed", 179)).toBeNull()
     expect(r("broadband", null)).toBeNull()

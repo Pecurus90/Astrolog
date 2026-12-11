@@ -412,7 +412,7 @@ export function CartaPose({
     return (
       <Avviso
         segno="!"
-        titolo={t("planner.failed")}
+        titolo={t("state.unreachable")}
         azione={t("action.retry")}
         onAzione={() => void q.crea.refetch()}
       />

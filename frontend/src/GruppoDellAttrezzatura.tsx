@@ -175,7 +175,7 @@ function Riga({
             boxShadow: `inset 0 0 0 1.5px ${aperto ? "transparent" : "var(--linea)"}`,
           }}
         >
-          {t("gear.write.edit")}
+          {t("action.edit")}
         </a>
       </span>
       <span className="al-attr__colonna-25">

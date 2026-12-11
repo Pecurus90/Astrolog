@@ -35,7 +35,7 @@ const SCHELETRO_DESK: CartaScheletro[] = [
     col: "span 12",
     h: "262px",
     blocchi: [
-      { riga: [{ h: "34px", w: "320px" }, t("ui.loading")], tra: true },
+      { riga: [{ h: "34px", w: "320px" }, t("state.loading")], tra: true },
       {
         griglia: "repeat(7,minmax(0,1fr))",
         gap: "10px",
@@ -70,7 +70,7 @@ const SCHELETRO_DESK: CartaScheletro[] = [
 ]
 // Loading skeleton of the Weather page on phone: its cards stacked in one column.
 const SCHELETRO_TEL: CartaScheletro[] = [
-  { h: "230px", blocchi: [{ h: "30px", w: "70%" }, t("ui.loading"), { flex: "1" }] },
+  { h: "230px", blocchi: [{ h: "30px", w: "70%" }, t("state.loading"), { flex: "1" }] },
   { h: "440px", blocchi: [{ h: "48px", w: "55%" }, { flex: "1" }] },
   {
     h: "300px",
@@ -157,7 +157,7 @@ export function Meteo() {
       <Scheletro
         formato={formato}
         carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK}
-        testo={t("ui.loading")}
+        testo={t("state.loading")}
       />
     )
   } else if (!detto) {
@@ -166,8 +166,8 @@ export function Meteo() {
         tipo="pagina"
         formato={formato}
         segno="!"
-        titolo={t("meteo.failed")}
-        azione={t("meteo.retry")}
+        titolo={t("state.unreachable")}
+        azione={t("action.retry")}
         onAzione={() => void meteo.refetch()}
       />
     )
@@ -297,7 +297,7 @@ function LeNotti({
   const stato = fallito
     ? {
         t: t("meteo.model.failed", { m: t(`weather.model.${detto.model}` as Chiave) }),
-        a: t("meteo.retry"),
+        a: t("action.retry"),
         on: () => modello && scegliModello(modello),
       }
     : servizio
@@ -346,7 +346,12 @@ function LeNotti({
     />
   )
   const fila = striscia && detto.nights.length > 0 && (
-    <Striscia formato={formato} notti={tessere} etichetta={t("meteo.strip")} intestazione={!tel} />
+    <Striscia
+      formato={formato}
+      notti={tessere}
+      etichetta={t("ui.strip.label")}
+      intestazione={!tel}
+    />
   )
   if (tel) {
     return (

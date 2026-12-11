@@ -31,8 +31,8 @@ const PILLOLE: Partial<Record<CampoScheda, { v: string; l: Chiave }[]>> = {
     { v: "color", l: "gear.form.color" },
   ],
   cooled: [
-    { v: "si", l: "gear.form.yes" },
-    { v: "no", l: "gear.form.no" },
+    { v: "si", l: "state.yes" },
+    { v: "no", l: "state.no" },
   ],
   filter_size: MISURE_DEL_FILTRO.map((v) => ({ v, l: `gear.size.${v}` as const })),
 }

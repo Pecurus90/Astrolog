@@ -82,7 +82,7 @@ def group_of(
     good: Sequence[bool] | None, today: dt.date, since: dt.date, *, finished: bool
 ) -> Standing:
     """`since`: the last counted night, or the creation. Without months (no home site) only
-    running or finished (planner.md, "Sito mancante")."""
+    running or finished (planner.md, "Nessun sito")."""
     if finished:
         return Standing(Group.FINISHED)
     if good is None or all(good) or good[today.month - 1]:

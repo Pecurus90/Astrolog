@@ -204,7 +204,7 @@ function LaPagina({ formato }: { formato: Formato }) {
           carte={SCHELETRO[formato]}
           griglia={tel ? "minmax(0,1fr)" : MISURE.desktop.colonne}
           gap={m.stacco}
-          testo={t("review.loading")}
+          testo={t("state.loading")}
           formato={formato}
         />
       </Guscio>
@@ -349,7 +349,7 @@ function LaPagina({ formato }: { formato: Formato }) {
           segno="?"
           titolo={t(daLeggere ? "review.empty.unread" : "review.empty.title")}
           testo={t("review.empty.text")}
-          azione={t(daLeggere ? "scan.start" : "review.empty.how")}
+          azione={t(daLeggere ? "scan.start" : "action.addFolders")}
           onAzione={() =>
             daLeggere ? scansiona.mutate("start") : void vaiA("/impostazioni/cartelle")
           }

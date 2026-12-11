@@ -22,7 +22,7 @@ const TIPI: Record<string, Chiave> = {
   DOUBLE_STAR: "archive.type.doubleStar",
   NOVA_WR: "archive.type.novaWr",
   OTHER: "archive.type.other",
-  UNKNOWN: "archive.type.unknown",
+  UNKNOWN: "archive.unknown.type",
 }
 
 /** La parola per un tipo di catalogo, o niente se il codice non lo conosciamo: l'Archivio, la

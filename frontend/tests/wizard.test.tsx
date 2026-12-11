@@ -91,7 +91,7 @@ describe("il primo avvio", () => {
     })
     await disegna()
     // tavola v82 `appErr`: l'avviso di pagina dentro il primo avvio, con Riprova
-    const avviso = await screen.findByText("AstroLog non risponde, riprova")
+    const avviso = await screen.findByText("AstroLog non risponde, riprova.")
     expect(avviso.closest(".al-avvio__colonna-1")).not.toBeNull()
     expect(screen.getByText(/nessun dato è cambiato/i)).toBeDefined()
     expect(screen.queryByText(/^da confermare$/)).toBeNull()
@@ -106,13 +106,13 @@ describe("il primo avvio", () => {
   it("un errore senza corpo (il 502 di un proxy) dice la stessa frase, non tace", async () => {
     rispondi({ ...STANOTTE, "/api/v1/settings": { stato: 502, corpo: undefined }, ...DOPO })
     await disegna()
-    expect(await screen.findByText("AstroLog non risponde, riprova")).toBeDefined()
+    expect(await screen.findByText("AstroLog non risponde, riprova.")).toBeDefined()
   })
 
   it("una richiesta che non arriva (rete caduta) dice la stessa frase, non l'errore del browser", async () => {
     rispondi({ ...STANOTTE, ...DOPO })
     await disegna()
-    expect(await screen.findByText("AstroLog non risponde, riprova")).toBeDefined()
+    expect(await screen.findByText("AstroLog non risponde, riprova.")).toBeDefined()
     expect(document.body.textContent).not.toContain("rotta non prevista")
   })
 
@@ -290,7 +290,7 @@ describe("il primo avvio", () => {
       target: { value: "casa" },
     })
     fireEvent.click(screen.getByRole("button", { name: /^verifica$/i }))
-    expect(await screen.findByText("Verifica non riuscita")).toBeDefined()
+    expect(await screen.findByText("Verifica non riuscita.")).toBeDefined()
   })
 
   it("se le impostazioni non accettano il nome, non si va avanti fingendo", async () => {
@@ -304,7 +304,7 @@ describe("il primo avvio", () => {
     fireEvent.click(screen.getByRole("button", { name: /avanti/i }))
     // tavola v82 `salvaErr`: un avviso nel passo, e ci si resta
     expect(await screen.findByText("Salvataggio non riuscito")).toBeDefined()
-    expect(screen.getByText(/l'app non ha risposto/i)).toBeDefined()
+    expect(screen.getByText(/AstroLog non risponde, riprova/)).toBeDefined()
     expect(screen.getByLabelText(/^nome$/i)).toBeDefined()
   })
 
@@ -521,7 +521,7 @@ describe("il primo avvio", () => {
     await disegna()
     // tavola v82 `appCar`: lo Scheletro con «Leggo le impostazioni…», dentro il primo avvio
     const attesa = screen.getByRole("status")
-    expect(attesa.textContent).toContain("Leggo le impostazioni…")
+    expect(attesa.textContent).toContain("Caricamento…")
     expect(attesa.closest(".al-avvio__colonna-1")).not.toBeNull()
     expect(screen.queryByRole("main")).toBeNull()
   })

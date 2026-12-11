@@ -92,7 +92,7 @@ export function SelezioneDeiFrame() {
     corpo = (
       <Scheletro
         formato={formato}
-        testo={t("settings.selection.loading")}
+        testo={t("state.loading")}
         griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
         carte={[
           {
@@ -116,7 +116,7 @@ export function SelezioneDeiFrame() {
         formato={formato}
         segno="!"
         titolo={t("settings.selection.failed")}
-        azione={t("settings.retry")}
+        azione={t("action.retry")}
         onAzione={() => void partenze.refetch()}
       />
     )
@@ -290,7 +290,7 @@ function Scheda({
               onClick={() => void rimetti()}
               className="al-bottone al-bottone--contorno"
             >
-              {t("settings.selection.reset")}
+              {t("settings.planner.reset")}
             </button>
           )}
         </span>
@@ -426,7 +426,7 @@ function RigaPartenza({
             {u ? t("settings.selection.kind.valueIn", { u }) : t("settings.selection.kind.value")}
           </option>
         </select>
-        {r.changed && <span className="al-imp__testo-22">{t("settings.selection.changed")}</span>}
+        {r.changed && <span className="al-imp__testo-22">{t("settings.planner.changed")}</span>}
       </span>
       <span className="al-imp__sel-fonte">
         {fonte(r, arcsec)}

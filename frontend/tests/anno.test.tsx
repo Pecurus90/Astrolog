@@ -142,7 +142,7 @@ describe("l'anno della Dashboard, desktop", () => {
     const righe = [...carta.querySelectorAll(".al-dash__griglia-15")].map((r) => r.textContent)
     expect(righe).toHaveLength(6)
     expect(righe[4]).toBe("altri 3 filtri 16 h 2013%")
-    expect(righe[5]).toBe("Filtro non indicato 2 h 403%")
+    expect(righe[5]).toBe("Filtro non disponibile 2 h 403%")
     const pallino = carta.querySelectorAll<HTMLElement>(".al-dash__tondo-12")[4]
     expect(pallino?.style.background).toContain("conic-gradient(var(--filtro-r) 0%")
   })
@@ -152,7 +152,7 @@ describe("l'anno della Dashboard, desktop", () => {
     const carta = await screen.findByRole("region", { name: "Filtri del 2026" })
 
     const righe = [...carta.querySelectorAll(".al-dash__griglia-15")].map((r) => r.textContent)
-    expect(righe).toEqual(["Hα 46 h 2036%", "OIII 38 h 1030%", "Filtro non indicato 44 h 1034%"])
+    expect(righe).toEqual(["Hα 46 h 2036%", "OIII 38 h 1030%", "Filtro non disponibile 44 h 1034%"])
     expect(carta.querySelector(".al-dash__tondo-11")?.textContent).toBe("36%in Hα")
     expect(within(carta).getByText("Quota delle 128 h 40 per filtro, da gennaio a oggi.")).toBeTruthy()
     const anello = carta.querySelector<HTMLElement>(".al-dash__tondo-10")
@@ -238,7 +238,7 @@ describe("l'anno della Dashboard, telefono", () => {
     expect(carta.querySelectorAll(".al-dash__strato-3")).toHaveLength(12)
     expect(within(carta).getByText("tratteggio = 2025 · −2 h 20 rispetto allo stesso periodo")).toBeTruthy()
     const righe = [...carta.querySelectorAll(".al-dash__griglia-22")].map((r) => r.textContent)
-    expect(righe).toEqual(["Hα36%", "OIII30%", "Filtro non indicato34%"])
+    expect(righe).toEqual(["Hα36%", "OIII30%", "Filtro non disponibile34%"])
     expect(screen.queryByRole("region", { name: "Filtri del 2026" })).toBeNull()
   })
 

@@ -148,9 +148,7 @@ describe("il resoconto", () => {
       within(riga).getByText(t("selection.summary.kept", { tenuti: "3", tot: "5" })),
     ).toBeDefined()
     expect(within(riga).getByText(oreEMinuti(540)).tagName).toBe("B")
-    expect(
-      within(riga).getByText(t("selection.summary.of", { ore: oreEMinuti(900) })),
-    ).toBeDefined()
+    expect(within(riga).getByText(t("projects.row.of", { ore: oreEMinuti(900) }))).toBeDefined()
     expect(container.querySelector(".al-sel__testo-12")).toBeNull()
   })
 
@@ -167,7 +165,7 @@ describe("il resoconto", () => {
         },
       ],
     })
-    expect(screen.getByText(t("selection.summary.nights", { n: "2" }))).toBeDefined()
+    expect(screen.getByText(t("unit.nights", { n: "2" }))).toBeDefined()
     expect((container.querySelector(".al-sel__blocco-6") as HTMLElement).textContent).toBe("M 97")
     expect(screen.getByText(t("selection.summary.integration"))).toBeDefined()
     const pallino = container.querySelector(".al-sel__tondo-1") as HTMLElement

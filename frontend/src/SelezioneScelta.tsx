@@ -136,7 +136,7 @@ function Resoconto({ vista }: { vista: Vista }) {
   const titolo =
     vista.chosen.length === 1
       ? t("selection.summary.night", { data: giornoDelMese(vista.chosen[0] ?? "") })
-      : t("selection.summary.nights", { n: numero(vista.chosen.length) })
+      : t("unit.nights", { n: numero(vista.chosen.length) })
   return (
     <div className="al-sel__colonna-8">
       <div className="al-sel__colonna-9">
@@ -168,7 +168,7 @@ function Resoconto({ vista }: { vista: Vista }) {
                 <b className="al-sel__testo-11">{oreEMinuti(r.kept_s)}</b>
                 <span className="al-sel__testo-4">
                   {r.kept < r.frames
-                    ? t("selection.summary.of", { ore: oreEMinuti(r.total_s) })
+                    ? t("projects.row.of", { ore: oreEMinuti(r.total_s) })
                     : t("selection.summary.integration")}
                 </span>
               </span>

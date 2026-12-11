@@ -202,7 +202,7 @@ describe("la nota", () => {
       risposte: { "/api/v1/gear": { stato: 500, corpo: {} } },
     })
     await waitFor(() => expect(h.result.current.nota?.segno).toBe("!"))
-    expect(h.result.current.nota?.l).toBe(t("planner.failed"))
+    expect(h.result.current.nota?.l).toBe(t("state.unreachable"))
     const prima = chiamate().filter((u) => u.endsWith("/gear")).length
     act(() => h.result.current.nota?.riprova?.())
     await waitFor(() =>
@@ -211,9 +211,9 @@ describe("la nota", () => {
   })
 
   it.each([
-    [404, "?", "archive.gone", false],
+    [404, "?", "object.gone", false],
     [409, "?", "planner.frame.noField", false],
-    [500, "!", "planner.failed", true],
+    [500, "!", "state.unreachable", true],
   ])("frame risponde %i", async (stato, segno, chiave, riprova) => {
     const { h, t } = await monta(oggetto(), {
       risposte: { "POST /api/v1/planner/object/m-31/frame": { stato, corpo: {} } },
@@ -255,7 +255,7 @@ describe("due setup coi frame", () => {
     const elenco = [
       t("planner.plan.two.item", { setup: "Rifrattore", ore: oreEMinuti(3600) }),
       t("planner.plan.two.item", { setup: "newton", ore: oreEMinuti(7200) }),
-    ].join(t("planner.plan.two.and"))
+    ].join(t("unit.and"))
     expect(h.result.current.due?.l).toBe(
       t("planner.plan.two", { id: "M 31", n: numero(2), elenco, setup: "Rifrattore" }),
     )
@@ -500,7 +500,7 @@ describe("le scritte della colonna", () => {
     expect(a.h.result.current.adesso?.altitude_deg).toBe(40)
     pulisci()
     const b = await monta(ogg({ state: "no_site", track }))
-    expect(b.h.result.current.oraL).toBe(b.t("planner.season.noSite"))
+    expect(b.h.result.current.oraL).toBe(b.t("state.noSite.word"))
     pulisci()
     const c = await monta(oggetto())
     expect(c.h.result.current.oraL).toBe("\u{2014}")

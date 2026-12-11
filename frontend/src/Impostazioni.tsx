@@ -143,7 +143,7 @@ export function Impostazioni() {
       formato={formato}
       segno="!"
       titolo={t("settings.saveFailed")}
-      azione={t("settings.retry")}
+      azione={t("action.retry")}
       onAzione={() => {
         setRiprova(null)
         riprova()

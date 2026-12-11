@@ -160,7 +160,7 @@ export function CieloNotte({
             })
           : t("planner.card.below"),
     },
-    { l: t("planner.night.moon"), v: lunaV },
+    { l: t("planner.criteria.moon"), v: lunaV },
     {
       l: t("planner.night.dark"),
       v:

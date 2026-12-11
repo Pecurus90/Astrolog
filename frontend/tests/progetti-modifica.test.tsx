@@ -403,11 +403,11 @@ describe("le risposte del backend", () => {
   it("un errore lo dice e Salva diventa Riprova", async () => {
     const modulo = await modifica(riga(), { patch: { stato: 500, corpo: { detail: "no" } } })
     expect(
-      within(modulo).queryByText("Modifica non salvata: AstroLog non risponde. Riprova."),
+      within(modulo).queryByText("Modifica non salvata: AstroLog non risponde, riprova."),
     ).toBeNull()
     salva(modulo)
     expect(
-      await within(modulo).findByText("Modifica non salvata: AstroLog non risponde. Riprova."),
+      await within(modulo).findByText("Modifica non salvata: AstroLog non risponde, riprova."),
     ).toBeDefined()
     expect(within(modulo).getByText("Riprova").getAttribute("aria-disabled")).toBeNull()
     expect(screen.getByRole("form", { name: "Modifica il progetto" })).toBeDefined()
@@ -417,7 +417,7 @@ describe("le risposte del backend", () => {
     const modulo = await modifica(riga(), { patch: { stato: 409, corpo: { detail: {} } } })
     salva(modulo)
     expect(
-      await within(modulo).findByText("Modifica non salvata: AstroLog non risponde. Riprova."),
+      await within(modulo).findByText("Modifica non salvata: AstroLog non risponde, riprova."),
     ).toBeDefined()
   })
 })

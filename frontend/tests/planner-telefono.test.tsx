@@ -151,7 +151,7 @@ describe("Inquadratura sul telefono", () => {
 
   it("senza sito la barra lo dice", async () => {
     await telefono(oggetto({ state: "no_site", season: "no_site", months: [] }))
-    expect(apri().textContent).toContain("Mesi buoni: manca il sito")
+    expect(apri().textContent).toContain("Mesi buoni: nessun sito")
   })
 
   it("il righello si piega dopo 4,5 s e si riapre dalla pillola; il Mosaico apre la sua carta", async () => {

@@ -107,13 +107,13 @@ function Carta({
   const pezzo = (id: number | null) => pagina.instruments.find((p) => p.id === id)
   const chi = [
     {
-      tipo: t("review.kind.optics"),
+      tipo: t("kind.optics"),
       n: r.optics ?? t("gear.rig.noOptics"),
       icona: ICONE.ottica,
       p: pezzo(r.optics_id),
     },
     {
-      tipo: t("review.kind.camera"),
+      tipo: t("kind.camera"),
       n: r.camera ?? t("gear.rig.noCamera"),
       icona: ICONE.camera,
       p: pezzo(r.camera_id),
@@ -150,7 +150,7 @@ function Carta({
           onClick={gesto(() => onApri(!aperto))}
           style={{ minHeight: m.bottone, boxShadow: "inset 0 0 0 1.5px var(--linea)" }}
         >
-          {t("gear.write.rig")}
+          {t("action.rename")}
         </a>
       </div>
       <div className="al-attr__centro-3" style={{ gridTemplateColumns: m.testa }}>

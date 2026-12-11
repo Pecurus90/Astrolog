@@ -136,7 +136,7 @@ describe("l'Archivio", () => {
 
     const [carta] = await carte()
     expect(carta?.querySelector(".al-c-barra-filtri__riga-1")).toBeNull()
-    expect(within(carta as HTMLElement).getByText(/^filtri non indicati$/i)).toBeDefined()
+    expect(within(carta as HTMLElement).getByText(/^filtri non disponibili$/i)).toBeDefined()
   })
 
   it("un oggetto che il catalogo non conosce lo dice nella carta, tipo e costellazione", async () => {
@@ -196,7 +196,9 @@ describe("l'Archivio", () => {
     const tutte = await carte()
     expect(tutte).toHaveLength(codici.length)
     for (const [i, carta] of tutte.entries()) {
-      expect(testoDi(carta), `il codice ${codici[i]} non ha una parola`).not.toContain("Tipo non disponibile")
+      // UNKNOWN is the catalogue's missing type: its word is the missing datum's (#141)
+      if (codici[i] !== "UNKNOWN")
+        expect(testoDi(carta), `il codice ${codici[i]} non ha una parola`).not.toContain("Tipo non disponibile")
       expect(testoDi(carta)).not.toContain(codici[i])
     }
   })

@@ -154,19 +154,19 @@ export function NuovoSito({
             <input
               value={lat}
               onChange={(e) => setLat(e.target.value)}
-              aria-label={t("sites.new.lat")}
+              aria-label={t("site.lat")}
               placeholder={t("sites.new.lat.example")}
               className="al-campo al-imp__coord"
             />
             <input
               value={lon}
               onChange={(e) => setLon(e.target.value)}
-              aria-label={t("sites.new.lon")}
+              aria-label={t("site.lon")}
               placeholder={t("sites.new.lon.example")}
               className="al-campo al-imp__coord"
             />
           </span>
-          <span className="al-imp__testo-8">{t("sites.new.coords.help")}</span>
+          <span className="al-imp__testo-8">{t("site.coordsHelp")}</span>
         </>
       )}
       {anteprima.isError && (
@@ -175,7 +175,7 @@ export function NuovoSito({
           formato={formato}
           segno="!"
           titolo={t("sites.new.preview.failed")}
-          azione={t("settings.retry")}
+          azione={t("action.retry")}
           onAzione={() => void anteprima.refetch()}
         />
       )}
@@ -190,7 +190,7 @@ export function NuovoSito({
                   setNome(e.target.value)
                   setPreso(false)
                 }}
-                aria-label={t("sites.name")}
+                aria-label={t("site.name")}
                 aria-invalid={doppio ? "true" : "false"}
                 className="al-campo"
               />
@@ -202,7 +202,7 @@ export function NuovoSito({
             </span>
           </div>
           <Riga
-            etichetta={t("sites.coords")}
+            etichetta={t("site.coords")}
             valore={coordinate(p.lat, p.lon)}
             sotto={t(per === "nome" ? "sites.coords.place" : "sites.coords.declared")}
           />
@@ -246,11 +246,11 @@ export function NuovoSito({
           aria-disabled={ok ? "false" : "true"}
           className="al-bottone al-bottone--pieno al-imp__salva"
         >
-          {t("sites.new.save")}
+          {t("site.save")}
         </a>
         {elenco.length > 0 && (
           <a href="#" onClick={gesto(onAnnulla)} className="al-bottone al-bottone--testo">
-            {t("ui.form.cancel")}
+            {t("action.cancel")}
           </a>
         )}
       </div>
@@ -291,7 +291,7 @@ function PerNome({
           className="al-campo al-imp__blocco-9"
         />
         <a href="#" onClick={gesto(() => void cerca())} className="al-bottone al-bottone--pieno">
-          {t(stato === "cerco" ? "sites.new.searching" : "sites.new.search")}
+          {t(stato === "cerco" ? "state.searching" : "site.search")}
         </a>
       </span>
       {trovati && trovati.length > 0 && (
@@ -321,7 +321,7 @@ function PerNome({
           tipo="riga"
           formato={formato}
           segno="!"
-          titolo={t("site.searchFailedTitle")}
+          titolo={t("state.searchFailed")}
           testo={t("site.searchFailed")}
         />
       )}

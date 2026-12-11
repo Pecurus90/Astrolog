@@ -64,12 +64,12 @@ describe("la pagina e i modi", () => {
     await apriPlanner("/planner?formato=desktop", {
       "/api/v1/planner/list?which=best": { stato: 200, corpo: lista([M31]), attesa },
     })
-    expect(await screen.findByText("Leggo il cielo di stanotte…")).toBeDefined()
+    expect(await screen.findByText("Caricamento…")).toBeDefined()
     await act(async () => {
       lascia()
       await attesa
     })
-    await waitFor(() => expect(screen.queryByText("Leggo il cielo di stanotte…")).toBeNull())
+    await waitFor(() => expect(screen.queryByText("Caricamento…")).toBeNull())
   })
 })
 
@@ -404,11 +404,11 @@ describe("gli avvisi del cielo", () => {
     await apriPlanner("/planner?formato=desktop", {
       "/api/v1/planner/list?which=best": { stato: 500, corpo: {} },
     })
-    expect(await screen.findByText("AstroLog non risponde, riprova")).toBeDefined()
+    expect(await screen.findByText("AstroLog non risponde, riprova.")).toBeDefined()
     const prima = domandeDelleListe(chiamate()).filter((q) => q.get("which") === "best").length
     cambia({ ...adesso(), "/api/v1/planner/list?which=best": { stato: 200, corpo: lista([M31]) } })
     fireEvent.click(screen.getByRole("button", { name: "Riprova" }))
-    await waitFor(() => expect(screen.queryByText("AstroLog non risponde, riprova")).toBeNull())
+    await waitFor(() => expect(screen.queryByText("AstroLog non risponde, riprova.")).toBeNull())
     expect(domandeDelleListe(chiamate()).filter((q) => q.get("which") === "best").length).toBe(
       prima + 1,
     )
@@ -428,7 +428,7 @@ describe("gli avvisi del cielo", () => {
     })
     expect(await screen.findByText(/^Il cielo di stanotte è in preparazione/)).toBeDefined()
     expect(screen.queryByText(/^Soglie cambiate/)).toBeNull()
-    expect(screen.queryByText("Sito mancante")).toBeNull()
+    expect(screen.queryByText("Nessun sito")).toBeNull()
     pulisci()
     await apriPlanner("/planner?formato=desktop", {
       "/api/v1/planner/list?which=best": { stato: 200, corpo: lista([M31], { state: "stale" }) },

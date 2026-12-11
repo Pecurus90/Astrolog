@@ -135,7 +135,7 @@ function cartaDi(codice: Codice, n: NotteMeteo, meteo: Meteo): Carta6 {
       stato: "normale",
       valore: jet ? t("dashboard.seeing.poor") : "?",
       nota: jet ? (perche ? `${stima} \u00b7 ${perche}` : stima) : perche,
-      giudizio: t(jet ? "dashboard.seeing.estimate" : "ui.outcome.missing"),
+      giudizio: t(jet ? "dashboard.seeing.estimate" : "state.unavailable"),
     }
   }
   if (!m || !forma || m.known_hours === 0) {
@@ -174,7 +174,7 @@ function giudizioDi(
   scala: Meteo["scales"][number] | undefined,
 ): Pick<Carta6, "esito" | "giudizio"> {
   const g = giudizioDellaMisura(m, scala)
-  return { esito: g.esito, giudizio: g.esito === "mancante" ? t("ui.outcome.missing") : g.parola }
+  return { esito: g.esito, giudizio: g.esito === "mancante" ? t("state.unavailable") : g.parola }
 }
 
 // Tonight's weather card of the Dashboard: the six measure cards, or why the forecast is missing.
@@ -324,7 +324,7 @@ function Curva({ notte: n }: { notte: NotteMeteo }) {
             <>
               {t("dashboard.next.transparency")}{" "}
               <b style={{ color: "var(--testo)", fontWeight: 600 }}>
-                {t("dashboard.next.transparency.value", { v: numero(Math.round(n.transparency)) })}
+                {t("unit.outOf100", { v: numero(Math.round(n.transparency)) })}
               </b>
             </>
           )}
@@ -482,7 +482,7 @@ export function ProssimeNotti({
     const pillola = (
       <Pillola
         esito="mancante"
-        testo={t("dashboard.night.noWeather")}
+        testo={t("state.noWeather")}
         fondo="carta"
         dimensione={tel ? "minima" : "media"}
       />
@@ -565,7 +565,7 @@ export function ProssimeNotti({
             onClick={gesto(() => setAperte(!aperte))}
           >
             {aperte
-              ? t("dashboard.next.less")
+              ? t("action.showLess")
               : t(altre === 1 ? "dashboard.next.more.one" : "dashboard.next.more", {
                   n: numero(altre),
                 })}

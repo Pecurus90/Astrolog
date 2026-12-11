@@ -81,7 +81,7 @@ export function TrenoOttico({
   const [larga, misura] = useLarghezza(4)
   const d = disegnoDelTreno(treno, larga || undefined, telefono)
   const v = d.vista
-  const tipo = (p: Pezzo) => t(`review.kind.${p.ruolo}`)
+  const tipo = (p: Pezzo) => t(`kind.${p.ruolo}`)
   const luce = (id: number) => ({
     onMouseEnter: () => setAcceso(id),
     onMouseLeave: () => setAcceso(null),

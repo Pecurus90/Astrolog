@@ -49,7 +49,7 @@ function campoEScala(c: Campo): { campo: string; scala: string } {
 export function rigaDelCampo(s: SetupFrame): string {
   return t("planner.setup.field", {
     ...campoEScala(s),
-    f: s.focal_ratio === null ? "" : t("planner.setup.ratio", { n: alPiu(s.focal_ratio, 1) }),
+    f: s.focal_ratio === null ? "" : t("gear.rig.ratio", { n: alPiu(s.focal_ratio, 1) }),
   }).replace(/ \u{00b7} $/u, "")
 }
 

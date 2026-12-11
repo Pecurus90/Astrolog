@@ -26,7 +26,7 @@ const SOGLIE: readonly Soglia[] = [
     k: "planner_alt_deg",
     l: "settings.planner.alt",
     fonte: "settings.planner.alt.source",
-    u: "settings.planner.deg",
+    u: "unit.deg",
     scala: 1,
   },
   {

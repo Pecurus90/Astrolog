@@ -117,14 +117,14 @@ describe("la cornice del primo avvio con le misure della tavola", () => {
       ["32px", "50%"],
       ["28px", "40%"],
     ])
-    expect(carte[0]?.textContent).toBe("Leggo le impostazioni…")
+    expect(carte[0]?.textContent).toBe("Caricamento…")
     expect(carte[1]?.querySelectorAll(".al-c-scheletro__blocco-3")).toHaveLength(2)
   })
 
   it("se le impostazioni non rispondono l'avviso sta nella stessa cornice", async () => {
     primoAvvio([], { "/api/v1/settings": { stato: 500, corpo: {} } })
     await disegna()
-    await screen.findByText("AstroLog non risponde, riprova")
+    await screen.findByText("AstroLog non risponde, riprova.")
     const cornice = document.querySelector<HTMLElement>(".al-avvio__colonna-1 > div")!.style
     expect([cornice.maxWidth, cornice.width, cornice.margin, cornice.boxSizing]).toEqual([
       "1160px",

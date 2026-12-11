@@ -248,7 +248,7 @@ describe("la ripresa e la Luna", () => {
       ripresa({ ...NOTTE, shooting: { ...larga, kind: "narrowband", broadband_s: 0 } }),
     ).toEqual({
       tipo: "stretta",
-      testo: "solo banda stretta",
+      testo: "consigliata banda stretta",
     })
     expect(ripresa({ ...NOTTE, shooting: { ...larga, kind: "mixed" } })?.tipo).toBe("mista")
   })
@@ -306,7 +306,7 @@ describe("gli oggetti", () => {
 describe("i filtri", () => {
   it("frame senza filtro diventano un pezzo solo, ignoto, col tempo della notte", () => {
     expect(filtri(NOTTE)).toEqual([
-      { banda: "UNKNOWN", nome: "Filtro non indicato", frame: 3, secondi: 10800, peso: 1 },
+      { banda: "UNKNOWN", nome: "Filtro non disponibile", frame: 3, secondi: 10800, peso: 1 },
     ])
     expect(filtri({ ...NOTTE, integration_s: 0, untimed: 3 })[0]?.secondi).toBeNull()
     expect(filtri({ ...NOTTE, integration_s: 0 })[0]?.secondi).toBe(0)

@@ -9,7 +9,8 @@ import { api } from "./api/client"
 import { ZENIT_DEG } from "./disegnoDellaLuna"
 import { useScriviSito } from "./ImpostazioniSiti"
 import type { SiteOut as Sito } from "./api/tipi"
-import { type Chiave, giorno, numero, t } from "./i18n"
+import { type Chiave, giorno, maiuscola, numero, t } from "./i18n"
+import { DIREZIONI, verso } from "./PlannerDati"
 import { usePreferenze } from "./preferenze"
 
 type Orizzonte = NonNullable<Sito["horizon"]>
@@ -32,10 +33,10 @@ const punto = (az: number, alt: number): [number, number] => [
 ]
 // Cardinal points around the horizon drawing, each with its azimuth.
 const CARDINALI: readonly [Chiave, number][] = [
-  ["sites.horizon.n", 0],
-  ["sites.horizon.e", 90],
-  ["sites.horizon.s", 180],
-  ["sites.horizon.w", 270],
+  ["unit.dir.n", 0],
+  ["unit.dir.e", 90],
+  ["unit.dir.s", 180],
+  ["unit.dir.w", 270],
 ]
 // [T] the tavola's: one degree per arrow, fifteen with Shift
 const PASSO = 1
@@ -100,8 +101,8 @@ export function RigaOrizzonte({ sito }: { sito: Sito }) {
   }
   const azioni = o
     ? [
-        { l: t("sites.horizon.replace"), on: apri, stile: secondaria },
-        { l: t("sites.horizon.remove"), on: togli, stile: secondaria },
+        { l: t("action.replace"), on: apri, stile: secondaria },
+        { l: t("action.remove"), on: togli, stile: secondaria },
       ]
     : [
         {
@@ -194,7 +195,7 @@ export function OrizzonteA360({ formato, sito }: { formato: Formato; sito: Sito 
   const [fuoco, setFuoco] = useState(false)
   const o = sito.horizon
   const h = o ? altezzaA(o, az) : 0
-  const direzione = t(`sites.horizon.dir.${Math.round(az / 45) % 8}` as Chiave)
+  const direzione = maiuscola(verso(DIREZIONI[Math.round(az / 45) % 8] ?? "n"))
   const lettura = !o
     ? t("sites.horizon.none")
     : t(minimo !== null && h <= minimo ? "sites.horizon.reading.floor" : "sites.horizon.reading", {

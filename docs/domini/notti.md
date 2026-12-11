@@ -122,7 +122,7 @@ illuminato che manda l'app, giusto anche a sud.
 **La ripresa dice cosa lasciava la Luna** (Ripresa della tavola), con la regola ING (TN 127,
 scelta di Marco 10/12/2026): *banda larga* tutta la notte se la Luna era sotto il limite delle
 Impostazioni (65% di fabbrica: fino a li' la notte grigia e' ancora banda larga) o sotto l'altezza
-da cui conta (l'orizzonte di fabbrica) per tutto il buio; oltre il limite, *solo banda stretta* se
+da cui conta (l'orizzonte di fabbrica) per tutto il buio; oltre il limite, *consigliata banda stretta* se
 era sopra per tutto il buio, *mista* con le ore di banda larga accanto. Il tipo lo scrive una
 funzione sola (`vocab.filters.shooting`), uguale per Stanotte, Meteo, Notti e Progetti (ADR 0034).
 
@@ -165,10 +165,10 @@ risposta" (contratto del 9/2026): la data la scrivi tu, in Da confermare
 sole», una riga sopra le notti che ci sono gia'.
 
 **Non avere notti ha cinque motivi, e cinque risposte** (tavola, 279-286): *Nessuna cartella
-scelta* (Scegli la cartella); *Nessun frame nelle cartelle* (Aggiungi cartelle); *Sito mancante*
+scelta* (Scegli la cartella); *Nessun frame nelle cartelle* (Aggiungi cartelle); *Nessun sito*
 (Aggiungi sito: una notte e' una data piu' un luogo, e senza sito non nasce mai); *Scansione in
 corso* (nessuna azione: e' solo da aspettare); *Tutti i frame aspettano una risposta* (Apri Da
-confermare). Il sito che c'e' ma senza fuso riconoscibile ricade in *Sito mancante*: il gesto e'
+confermare). Il sito che c'e' ma senza fuso riconoscibile ricade in *Nessun sito*: il gesto e'
 lo stesso. Poi *Notti non disponibili* (AstroLog non risponde: Riprova) e *Notte non trovata*
 (un indirizzo vecchio: Tutte le notti).
 

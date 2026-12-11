@@ -307,7 +307,7 @@ describe("Come va: la Luna", () => {
     )
   })
   it("una Luna buona o senza ore non dice quando; senza ore date non c'e'", () => {
-    expect(detta({ level: "go" })).toEqual(["Luna", "✓ buona per la banda larga", ""])
+    expect(detta({ level: "go" })).toEqual(["Luna", "✓ banda larga buona", ""])
     cleanup()
     expect(detta({ known_since: null })?.[2]).toBe("")
     cleanup()

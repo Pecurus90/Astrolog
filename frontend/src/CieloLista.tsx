@@ -18,9 +18,7 @@ const TITOLI: Record<QualeLista, Chiave> = {
 
 // "1 production" or "N productions", in the user's language.
 function produzioni(n: number): string {
-  return n === 1
-    ? t("planner.list.productions.one")
-    : t("planner.list.productions", { n: numero(n) })
+  return n === 1 ? t("unit.productions.one") : t("unit.productions", { n: numero(n) })
 }
 
 /** What a row says on its right and under its name, by list (tavola v84 Planner 863-868). */
@@ -28,7 +26,7 @@ function riga(quale: QualeLista, r: ListRow) {
   if (quale === "shots") {
     const s = r.shot
     return {
-      v: s ? oreOSenzaDurata(s.integration_s, s.untimed) : t("ui.untimed"),
+      v: s ? oreOSenzaDurata(s.integration_s, s.untimed) : t("state.untimed"),
       vSub: t("planner.list.exposure"),
       info: s
         ? t("planner.list.frames", { n: numero(s.frames), prod: produzioni(s.productions) })

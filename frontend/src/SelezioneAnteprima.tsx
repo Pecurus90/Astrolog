@@ -381,7 +381,7 @@ export function SchermoIntero({
           type="button"
           className="al-bottone al-sel__tondo-8"
           onClick={() => vai(-1)}
-          aria-label={t("selection.prev")}
+          aria-label={t("shot.prev")}
         >
           {"\u2039"}
         </button>
@@ -412,7 +412,7 @@ export function SchermoIntero({
           type="button"
           className="al-bottone al-sel__tondo-8"
           onClick={() => vai(1)}
-          aria-label={t("selection.next")}
+          aria-label={t("shot.next")}
         >
           {"\u203a"}
         </button>

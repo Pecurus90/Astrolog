@@ -373,7 +373,7 @@ describe("Impostazioni, la Selezione dei frame riga per riga", () => {
       }),
     )
     expect(await screen.findByText(t("settings.saveFailed"))).toBeTruthy()
-    fireEvent.click(screen.getByRole("button", { name: t("settings.retry") }))
+    fireEvent.click(screen.getByRole("button", { name: t("action.retry") }))
     await waitFor(() => expect(scritte("PUT")).toHaveLength(2))
     expect(scritte("PUT")[1]?.corpo).toEqual(scritte("PUT")[0]?.corpo)
   })
@@ -402,9 +402,9 @@ describe("Impostazioni, la Selezione dei frame riga per riga", () => {
     const sezione = await conRighe(RIGHE, {
       "DELETE /api/v1/selection/starts": { stato: 500, corpo: { detail: "no" } },
     })
-    fireEvent.click(within(sezione).getByRole("button", { name: t("settings.selection.reset") }))
+    fireEvent.click(within(sezione).getByRole("button", { name: t("settings.planner.reset") }))
     expect(await screen.findByText(t("settings.saveFailed"))).toBeTruthy()
-    fireEvent.click(screen.getByRole("button", { name: t("settings.retry") }))
+    fireEvent.click(screen.getByRole("button", { name: t("action.retry") }))
     await waitFor(() => expect(scritte("DELETE")).toHaveLength(2))
   })
 
@@ -444,15 +444,13 @@ describe("Impostazioni, la Selezione dei frame riga per riga", () => {
     await waitFor(() =>
       expect(chiamate().some((c) => c.includes("rig=rc%7C294%7C300&filter=none"))).toBe(true),
     )
-    expect(
-      within(sezione).queryByRole("button", { name: t("settings.selection.reset") }),
-    ).toBeNull()
+    expect(within(sezione).queryByRole("button", { name: t("settings.planner.reset") })).toBeNull()
   })
 
   it("se AstroLog non risponde, Riprova rilegge", async () => {
     await vaiAllaSelezione({ detail: "no" }, 500)
     const prima = chiamate().filter((c) => c.endsWith("/api/v1/selection/starts")).length
-    fireEvent.click(await screen.findByRole("button", { name: t("settings.retry") }))
+    fireEvent.click(await screen.findByRole("button", { name: t("action.retry") }))
     await waitFor(() =>
       expect(chiamate().filter((c) => c.endsWith("/api/v1/selection/starts")).length).toBe(
         prima + 1,

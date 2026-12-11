@@ -24,7 +24,7 @@ export function useRadiceDati(): string | null {
     staleTime: Infinity,
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/folders/path-info")
-      if (error) throw new Error(t("wizard.folders.lookFailed"))
+      if (error) throw new Error(t("settings.folders.lookFailed"))
       return data
     },
   })

@@ -13,7 +13,7 @@ export const DIREZIONI: readonly Direction[] = ["n", "ne", "e", "se", "s", "sw",
 
 /** The word of the backend's sector ("sud-est"). */
 export function verso(settore: Direction): string {
-  return t(`planner.toward.${settore}` as Chiave)
+  return t(`unit.compass.${settore.toUpperCase()}` as Chiave)
 }
 
 /** "nebulosa a emissione , Cygnus": the catalogue's type word and the constellation's name. */
@@ -204,7 +204,7 @@ export function riassunto(c: Criteri, alt: number, durataScritta: string): strin
   if (c.dir.length)
     parti.push(
       t("planner.criteria.summary.toward", {
-        dir: c.dir.map((d) => t(`planner.dir.${d}` as Chiave)).join(", "),
+        dir: c.dir.map((d) => t(`unit.dir.${d}` as Chiave)).join(", "),
       }),
     )
   if (c.tipi.length) parti.push(c.tipi.map((k) => t(`planner.kind.${k}` as Chiave)).join(", "))

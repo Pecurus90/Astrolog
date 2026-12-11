@@ -28,7 +28,7 @@ const LEGENDA: [EsitoNotte, Chiave][] = [
   [0, PAROLA[0]],
   [1, PAROLA[1]],
   [2, PAROLA[2]],
-  [-1, "ui.calendar.noWeather"],
+  [-1, "state.noWeather"],
 ]
 // Weekday heads of the nights calendar, Monday first.
 const SETTIMANA: Chiave[] = [

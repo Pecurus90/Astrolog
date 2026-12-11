@@ -158,7 +158,7 @@ describe("i modi di non avere notti", () => {
     ],
     [
       "no_site",
-      "Sito mancante",
+      "Nessun sito",
       "I frame sono stati letti, ma senza un sito non hanno una notte.",
       "Aggiungi sito",
       "/impostazioni/siti",

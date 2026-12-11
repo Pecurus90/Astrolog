@@ -43,7 +43,7 @@ export function RipristinoProposto({ stato }: { stato: Stato }) {
   const rimetti = useMutation({
     mutationFn: async () => {
       const { error } = await api.POST("/api/v1/backup/restore")
-      if (error) throw new Error(t("backup.restoreFailed"))
+      if (error) throw new Error(t("backup.notRestored.title"))
       // a backup without folders has nothing to read: the scan would only be refused
       if (stato.last?.folders) await api.POST("/api/v1/scan")
     },
@@ -170,7 +170,7 @@ export function ImpostazioniBackup() {
       {stato.isPending && (
         <Scheletro
           formato={formato}
-          testo={t("backup.loading")}
+          testo={t("state.loading")}
           griglia="minmax(0,1fr)"
           carte={[{ h: "200px", blocchi: [{ h: "20px", w: "220px" }, { flex: "1" }] }]}
         />
@@ -181,7 +181,7 @@ export function ImpostazioniBackup() {
           formato={formato}
           segno="!"
           titolo={t("backup.failed")}
-          azione={t("settings.retry")}
+          azione={t("action.retry")}
           onAzione={() => void stato.refetch()}
         />
       )}
@@ -201,7 +201,7 @@ export function ImpostazioniBackup() {
           segno="!"
           titolo={t("backup.notRestored.title")}
           testo={t("backup.notRestored.text")}
-          azione={t("settings.retry")}
+          azione={t("action.retry")}
           onAzione={() => ultimoFile.current && importa.mutate(ultimoFile.current)}
         />
       )}

@@ -304,7 +304,7 @@ describe("i dati del setup", () => {
     })
     const libero = { ...b, difference_mm: -1, tolerance_mm: null, verdict: null }
     expect(conto("backfocus", libero)).toMatchObject({
-      sub: "richiesto 55 mm dal riduttore · −1 mm · tolleranza non indicata",
+      sub: "richiesto 55 mm dal riduttore · −1 mm · tolleranza non disponibile",
       esito: null,
       pillola: "",
     })
@@ -312,7 +312,7 @@ describe("i dati del setup", () => {
     expect(conto("backfocus", senzaTolleranza)).toMatchObject({ esito: null, pillola: "" })
     const senzaGiudizio = { ...b, difference_mm: 1.5, verdict: null }
     expect(conto("backfocus", senzaGiudizio)?.sub).toBe(
-      "richiesto 55 mm dal riduttore · +1,5 mm · tolleranza non indicata",
+      "richiesto 55 mm dal riduttore · +1,5 mm · tolleranza non disponibile",
     )
   })
 

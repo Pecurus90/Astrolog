@@ -25,7 +25,7 @@ export function orePosa(secondi: number): string {
   return secondi < POSA_MINIMA_S ? t("dashboard.exposure.none") : oreEMinuti(secondi)
 }
 
-/** "3 h 06 in banda larga, 1 h 30 solo banda stretta", "solo banda stretta" or nothing (board `posaBande`). */
+/** "3 h 06 in banda larga, 1 h 30 consigliata banda stretta", "consigliata banda stretta" or nothing (board `posaBande`). */
 export function bandeDellaPosa(
   b: Pick<Breve, "exposure_s" | "broadband_exposure_s" | "narrowband_exposure_s">,
 ): string {
@@ -33,9 +33,9 @@ export function bandeDellaPosa(
   const larga = b.broadband_exposure_s ?? 0
   const stretta = b.narrowband_exposure_s ?? 0
   if (larga >= POSA_MINIMA_S && stretta >= POSA_MINIMA_S) {
-    return t("dashboard.exposure.split", { larga: oreEMinuti(larga), stretta: oreEMinuti(stretta) })
+    return t("band.split", { larga: oreEMinuti(larga), stretta: oreEMinuti(stretta) })
   }
-  return tot >= POSA_MINIMA_S && stretta >= POSA_MINIMA_S ? t("dashboard.exposure.narrow") : ""
+  return tot >= POSA_MINIMA_S && stretta >= POSA_MINIMA_S ? t("weather.word.moon.nogo") : ""
 }
 
 /** The night's Moon in one line under the big number (board `lunaNotte`): kind and words. */
@@ -78,9 +78,9 @@ function prossimaBuona(b: NonNullable<Stanotte["next_good"]>): string {
     : t("dashboard.head.nextGood.hours", { giorno, ore: oreEMinuti(b.exposure_s) })
 }
 
-/** A dark stretch's band words: "banda larga" or "solo banda stretta". */
+/** A dark stretch's band words: "banda larga" or "consigliata banda stretta". */
 export const nomeDellaBanda = (band: "broadband" | "narrowband"): string =>
-  t(band === "broadband" ? "dashboard.band.broad" : "dashboard.band.narrow")
+  t(band === "broadband" ? "band.broad" : "weather.word.moon.nogo")
 
 /** The two Moon tiles: hours of each band in the dark and their stretches. */
 export function latiDellaRipresa(
@@ -113,15 +113,15 @@ export function ripresaDellaNotte(n: Breve): { tipo: TipoRipresa; testo: string 
   const stretta = n.narrowband_exposure_s ?? 0
   const testo = {
     broadband: t("dashboard.band.broadAll"),
-    narrowband: t("dashboard.band.narrow"),
-    mixed: t("dashboard.band.mixed", { larga: oreEMinuti(larga), stretta: oreEMinuti(stretta) }),
+    narrowband: t("weather.word.moon.nogo"),
+    mixed: t("band.split", { larga: oreEMinuti(larga), stretta: oreEMinuti(stretta) }),
   }[n.shooting]
   return { tipo: TIPO_RIPRESA[n.shooting], testo }
 }
 
 /** The outcome pill of a forecast night, or "senza meteo". */
 export function esitoDellaNotte(n: Breve): { esito: Esito; testo: string } {
-  if (!n.verdict) return { esito: "mancante", testo: t("dashboard.night.noWeather") }
+  if (!n.verdict) return { esito: "mancante", testo: t("state.noWeather") }
   const e = ESITO[n.verdict]
   return { esito: e, testo: t(PAROLA[e]) }
 }

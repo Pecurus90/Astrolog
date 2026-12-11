@@ -58,8 +58,8 @@ export function WizardSolver({
         : dove.esito === "notThere"
           ? {
               segno: "!" as const,
-              titolo: t("wizard.solver.notThere"),
-              testo: t("wizard.solver.notThere.text"),
+              titolo: t("settings.solver.notThere"),
+              testo: t("settings.solver.notThere.why"),
             }
           : undefined
   return (
@@ -123,7 +123,7 @@ export function WizardSolver({
                     testo={t("solver.use")}
                     verso={trovato ? "tenue" : "pieno"}
                     spento={!dove.path.trim()}
-                    occupato={dove.salva.isPending ? t("wizard.checking") : undefined}
+                    occupato={dove.salva.isPending ? t("state.checking") : undefined}
                     onClick={dove.manda}
                   />
                 }

@@ -41,7 +41,7 @@ export function Cerco() {
   return (
     <span className="as-campo-cerca__attesa">
       <span className="as-attesa" aria-hidden="true" />
-      {t("search.busy")}
+      {t("state.searching")}
     </span>
   )
 }

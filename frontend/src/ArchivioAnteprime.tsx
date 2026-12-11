@@ -112,7 +112,7 @@ export function FotoTasti({
     })
     if (error) {
       const code = codiceDi(error) ?? ""
-      setErrore(t((ERRORI[code] ?? "archive.preview.unreachable") as "archive.preview.tooBig"))
+      setErrore(t((ERRORI[code] ?? "state.unreachable") as "archive.preview.tooBig"))
       return
     }
     await client.invalidateQueries({ queryKey: ["archive"] })
@@ -167,7 +167,7 @@ export function FotoTasti({
           formato={formato}
           segno="!"
           titolo={errore}
-          azione={t("ui.close")}
+          azione={t("action.close")}
           onAzione={() => setErrore(null)}
         />
       )}

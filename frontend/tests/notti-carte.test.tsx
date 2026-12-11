@@ -465,7 +465,7 @@ describe("A confronto", () => {
       "Nessuna notte con questi criteri",
     )
     expect(una(carta, ".al-notti__colonna-9 .al-notti__testo-2").textContent).toBe(
-      t("nights.list.empty.why"),
+      t("archive.nothing.why"),
     )
     pulisci()
     expect(confronto([PIENA]).querySelector(".al-notti__colonna-9")).toBeNull()

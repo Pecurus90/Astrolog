@@ -26,9 +26,9 @@ import { usePreferenze } from "./preferenze"
 
 // word for a night's shooting kind: broadband, mixed, narrowband
 const RIPRESA: Record<string, Chiave> = {
-  broadband: "projects.shooting.broadband",
+  broadband: "band.broad",
   mixed: "projects.shooting.mixed",
-  narrowband: "projects.shooting.narrowband",
+  narrowband: "weather.word.moon.nogo",
 }
 // [T] Progetti.dc.html `RIP` (261): the shooting's swatch, the same three as the Nights
 const CAMPIONE: Record<string, { background: string; boxShadow: string }> = {
@@ -61,7 +61,7 @@ function voci(s: Scheda, meseBuono: number | null): Voce[] {
         {
           l: t("projects.nights.next"),
           v: n ? giornoEMese(n.night_date) : t("projects.nights.next.none"),
-          s: n ? t("projects.nights.next.visible", { ore: oreEMinuti(n.visible_s) }) : "",
+          s: n ? t("planner.season.night.v", { ore: oreEMinuti(n.visible_s) }) : "",
         },
       ]
     }
@@ -69,7 +69,7 @@ function voci(s: Scheda, meseBuono: number | null): Voce[] {
       return [
         ultima,
         {
-          l: t("projects.nights.months"),
+          l: t("planner.season.title"),
           v:
             s.back_month === null
               ? t("projects.nights.months.never")
@@ -149,8 +149,8 @@ export function ProgettiNotti({
               n: numero(s.nights.length),
               m:
                 mesi.length === 1
-                  ? t("projects.calendar.month.one")
-                  : t("projects.calendar.month.many", { n: numero(mesi.length) }),
+                  ? t("unit.months.one")
+                  : t("unit.months", { n: numero(mesi.length) }),
             })}
           </span>
           <CalendarioDelProgetto

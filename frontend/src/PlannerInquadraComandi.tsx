@@ -273,10 +273,10 @@ export function CartaDelloSchema({
           strokeLinejoin="round"
         />
         <text x="46" y="9" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">
-          {t("planner.dir.n")}
+          {t("unit.dir.n")}
         </text>
         <text x="6" y="50" textAnchor="middle" fontSize="11" fontWeight="700" fill="currentColor">
-          {t("planner.dir.e")}
+          {t("unit.dir.e")}
         </text>
       </svg>
     </>

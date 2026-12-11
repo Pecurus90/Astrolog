@@ -13,7 +13,7 @@ type NelSetup = components["schemas"]["PieceInRig"]
 /** "a, b e c" (tavola `nomi`). */
 export function inFila(nomi: string[]): string {
   if (nomi.length < 2) return nomi.join("")
-  return t("gear.list.and", { a: nomi.slice(0, -1).join(", "), b: nomi.at(-1) ?? "" })
+  return t("unit.pair", { a: nomi.slice(0, -1).join(", "), b: nomi.at(-1) ?? "" })
 }
 
 /** Il perche' di Elimina spento, dal rifiuto che l'API ha gia' letto (`delete_refused`). */
@@ -113,7 +113,7 @@ export function EliminaDelModulo({
                 : "al-c-modulo__elimina-l"
             }
           >
-            {t("gear.delete")}
+            {t("action.delete")}
           </a>
           {perche && (
             <div className="al-c-modulo__elimina-nota">
@@ -159,7 +159,7 @@ export function EliminaDelModulo({
               })}
               className="al-c-modulo__conferma-si"
             >
-              {t(via.isPending ? "gear.delete.busy" : "gear.delete")}
+              {t(via.isPending ? "gear.delete.busy" : "action.delete")}
             </a>
             <a
               href="#"
@@ -169,7 +169,7 @@ export function EliminaDelModulo({
               })}
               className="al-bottone al-bottone--contorno"
             >
-              {t("ui.form.cancel")}
+              {t("action.cancel")}
             </a>
           </span>
         </div>

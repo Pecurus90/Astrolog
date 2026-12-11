@@ -37,7 +37,9 @@ def test_the_real_glossary_has_no_double_without_note():
 def test_a_guarded_form_lives_in_its_glossary_row():
     righe = glossario.rows(glossario.GLOSSARY.read_text(encoding="utf-8"))
     assert glossario.unhoused(righe) == []
-    assert glossario.unhoused(glossario.rows(TABELLA.replace("«pose»", "«posate»"))) == ["pose"]
+    prima = glossario.unhoused(glossario.rows(TABELLA))
+    dopo = glossario.unhoused(glossario.rows(TABELLA.replace("«pose»", "«posate»")))
+    assert [f for f in dopo if f not in prima] == ["pose"]
 
 
 def test_the_plural_pose_is_a_frame():

@@ -14,7 +14,7 @@ describe("l'articolo davanti a una percentuale", () => {
     [50, "illuminata al 50%"],
     [100, "illuminata al 100%"],
   ])("con %i si scrive come si legge", (pct, atteso) => {
-    expect(t("tonight.illuminated", { pct })).toBe(atteso)
+    expect(t("nights.moon.lit", { pct })).toBe(atteso)
   })
 
   it("vale per ogni articolo, anche nel mezzo della frase", () => {
@@ -25,7 +25,7 @@ describe("l'articolo davanti a una percentuale", () => {
   })
 
   it("110 si legge centodieci, e l'articolo resta intero", () => {
-    expect(t("tonight.illuminated", { pct: 110 })).toBe("illuminata al 110%")
+    expect(t("nights.moon.lit", { pct: 110 })).toBe("illuminata al 110%")
   })
 })
 

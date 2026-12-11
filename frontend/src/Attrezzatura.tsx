@@ -31,12 +31,12 @@ const MISURE: Record<Formato, { stacco: string; angolo: string; barra: string; t
 const SCHELETRO: Record<Formato, CartaScheletro[]> = {
   desktop: [
     { col: "1", h: "420px", blocchi: [{ h: "14px", w: "80px" }, { h: "56px", r: "18px" }, { h: "56px", r: "18px" }, { h: "56px", r: "18px" }, { flex: "1" }] },
-    { col: "2", h: "420px", blocchi: [{ riga: [{ h: "30px", w: "320px" }, t("gear.loading")], tra: true }, { h: "64px", w: "200px" }, { riga: [{ h: "36px", w: "90px", r: "999px" }, { h: "36px", w: "90px", r: "999px" }, { h: "36px", w: "160px", r: "999px" }], gap: "8px" }] },
+    { col: "2", h: "420px", blocchi: [{ riga: [{ h: "30px", w: "320px" }, t("state.loading")], tra: true }, { h: "64px", w: "200px" }, { riga: [{ h: "36px", w: "90px", r: "999px" }, { h: "36px", w: "90px", r: "999px" }, { h: "36px", w: "160px", r: "999px" }], gap: "8px" }] },
     { col: "1", h: "440px", blocchi: [{ h: "14px", w: "100px" }, { flex: "1" }] },
     { col: "2", h: "440px", blocchi: [{ h: "24px", w: "120px" }, { h: "52px", r: "18px" }, { h: "52px", r: "18px" }, { h: "52px", r: "18px" }, { h: "52px", r: "18px" }] },
   ],
   telefono: [
-    { h: "360px", blocchi: [{ riga: [{ h: "14px", w: "80px" }, t("gear.loading")], tra: true }, { h: "64px", r: "18px" }, { h: "64px", r: "18px" }, { h: "64px", r: "18px" }, { flex: "1" }] },
+    { h: "360px", blocchi: [{ riga: [{ h: "14px", w: "80px" }, t("state.loading")], tra: true }, { h: "64px", r: "18px" }, { h: "64px", r: "18px" }, { h: "64px", r: "18px" }, { flex: "1" }] },
     { h: "420px", blocchi: [{ h: "14px", w: "100px" }, { flex: "1" }] },
   ],
 }
@@ -124,11 +124,11 @@ export function Attrezzatura() {
 
   let corpo: ReactNode = null
   if (elenco.isPending) {
-    corpo = <Scheletro formato={formato} carte={SCHELETRO[formato]} testo={t("gear.loading")} griglia={tel ? "minmax(0,1fr)" : "320px minmax(0,1fr)"} gap={m.stacco} />
+    corpo = <Scheletro formato={formato} carte={SCHELETRO[formato]} testo={t("state.loading")} griglia={tel ? "minmax(0,1fr)" : "320px minmax(0,1fr)"} gap={m.stacco} />
   } else if (!pagina) {
-    corpo = <Avviso tipo="pagina" formato={formato} segno="!" titolo={t("gear.failed")} azione={t("gear.retry")} onAzione={() => void elenco.refetch()} />
+    corpo = <Avviso tipo="pagina" formato={formato} segno="!" titolo={t("gear.failed")} azione={t("action.retry")} onAzione={() => void elenco.refetch()} />
   } else if (vuota && !aggiungo) {
-    corpo = <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("gear.empty")} testo={t("gear.empty.why")} azione={t("gear.empty.how")} onAzione={() => void vai("/impostazioni/cartelle")} />
+    corpo = <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("gear.empty")} testo={t("gear.empty.why")} azione={t("action.addFolder")} onAzione={() => void vai("/impostazioni/cartelle")} />
   }
   const pieno = pagina !== undefined && (corpo === null || aggiungo !== null)
 
@@ -171,7 +171,7 @@ export function Attrezzatura() {
               <span className="al-attr__tondo-1" aria-hidden="true">↻</span>{/* glifo-ok: segno della tavola */}
               <span className="al-attr__blocco-3">{t("gear.rework", { n: numero(rielab) })}</span>
               <a href="#" role="button" onClick={gesto(() => setRielab(null))} className="al-bottone al-bottone--contorno">
-                {t("gear.rework.close")}
+                {t("action.close")}
               </a>
             </div>
           )}

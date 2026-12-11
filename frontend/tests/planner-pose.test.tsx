@@ -559,7 +559,7 @@ describe("Salva", () => {
     await salva(proposta(), NUOVO)
     fireEvent.click(screen.getByRole("button", { name: "Salva il progetto" }))
     const errore = await trovaToast()
-    expect(errore.textContent).toContain("! Progetto non salvato: AstroLog non risponde.")
+    expect(errore.textContent).toContain("! Progetto non salvato: AstroLog non risponde, riprova.")
     fireEvent.click(screen.getByRole("button", { name: "Riprova" }))
     await waitFor(() => expect(scritture().filter((x) => x.metodo === "POST").length).toBe(2))
   })

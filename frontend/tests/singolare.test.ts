@@ -8,13 +8,13 @@ import { numero, t } from "../src/i18n"
 
 describe("il singolare dei conti", () => {
   it("con 1 si legge al singolare, con 2 al plurale", () => {
-    expect(t("gear.nights", { n: 1 })).toBe("1 notte")
-    expect(t("gear.nights", { n: 2 })).toBe("2 notti")
+    expect(t("unit.nights", { n: 1 })).toBe("1 notte")
+    expect(t("unit.nights", { n: 2 })).toBe("2 notti")
   })
 
   it("vale anche col numero gia' scritto per lo schermo", () => {
-    expect(t("review.questions", { n: numero(1) })).toBe("1 domanda")
-    expect(t("review.questions", { n: numero(1000) })).toBe(`${numero(1000)} domande`)
+    expect(t("unit.questions", { n: numero(1) })).toBe("1 domanda")
+    expect(t("unit.questions", { n: numero(1000) })).toBe(`${numero(1000)} domande`)
   })
 
   it("una chiave senza forma singolare resta com'e'", () => {

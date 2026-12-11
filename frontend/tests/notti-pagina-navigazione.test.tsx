@@ -261,7 +261,7 @@ describe("i criteri sul desktop", () => {
     expect(voci("Anno")).toEqual(["20243"])
     expect(voci("Sito")).toEqual(["Casa2", "Cima Ekar1"])
     expect(voci("Setup")).toEqual(["Il piccolo1", "RedCat 51 + ASI 26001", "ASI 5331", "s41"])
-    expect(voci("Filtri")).toEqual(["Ha1", "OIII0", "Strano1", "Filtro non indicato2"])
+    expect(voci("Filtri")).toEqual(["Ha1", "OIII0", "Strano1", "Filtro non disponibile2"])
     expect(voci("Costellazione")).toEqual(["Canes Venatici1"])
     expect(voci("Cielo")).toEqual(["buona1", "incerta1", "non adatta1", "senza meteo2", "nuovo0"])
   })
@@ -276,7 +276,7 @@ describe("i criteri sul desktop", () => {
       opzione("Filtri", "OIII").querySelector<HTMLElement>(".al-scelta__tinta")?.style.background,
     ).toBe("var(--filtro-oiii)")
     // la tavola da' un pallino a ogni filtro: l'ignoto e' il tratteggio della barra (tema.js FD)
-    for (const nome of ["Strano", "Filtro non indicato"]) {
+    for (const nome of ["Strano", "Filtro non disponibile"]) {
       const tinta = opzione("Filtri", nome).querySelector<HTMLElement>(".al-scelta__tinta")
       expect(tinta?.style.border, nome).toContain("dashed")
     }
@@ -397,7 +397,7 @@ describe("le altre notti dell'elenco", () => {
       }),
     )
     fireEvent.click(await screen.findByText("Carica altre"))
-    const occupato = await screen.findByText("Carico altre…")
+    const occupato = await screen.findByText("Caricamento…")
     expect(occupato.getAttribute("aria-busy")).toBe("true")
     expect(occupato.getAttribute("aria-disabled")).toBe("true")
   })

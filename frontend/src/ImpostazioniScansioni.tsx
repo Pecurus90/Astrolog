@@ -84,7 +84,7 @@ export function Scansioni() {
           formato={formato}
           segno="!"
           titolo={t("settings.scans.failed")}
-          azione={t("settings.retry")}
+          azione={t("action.retry")}
           onAzione={() => void scansioni.refetch()}
         />
       )}
@@ -183,7 +183,7 @@ function CartaScansione({ s }: { s: Scansione }) {
                 letti: numero(s.progress.read),
                 su: numero(s.progress.total),
               })
-            : t("settings.scans.entered.n", { n: numero(s.new) })}
+            : t("unit.frames", { n: numero(s.new) })}
         </b>
       </Riga>
       {(s.left_out.length > 0 || s.dirs_left_out.length > 0) && (
@@ -271,7 +271,7 @@ function NonLeggibili({ s }: { s: Scansione }) {
           onClick={gesto(() => setTutti(true))}
           className="al-bottone al-bottone--testo al-bottone--piccolo al-bottone--a-filo"
         >
-          {t("settings.scans.unread.all", { n: numero(s.unread) })}
+          {t("planner.list.all", { n: numero(s.unread) })}
         </a>
       )}
     </Riga>
@@ -302,7 +302,7 @@ function Gesti({ s }: { s: Scansione }) {
             : "al-bottone al-bottone--pieno al-bottone--piccolo"
         }
       >
-        {t(ferma ? "settings.scans.stop" : "settings.scans.retry")}
+        {t(ferma ? "settings.scans.stop" : "action.retry")}
       </a>
     </div>
   )

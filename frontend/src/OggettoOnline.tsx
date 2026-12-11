@@ -62,15 +62,15 @@ export function OggettoOnline({ scheda }: { scheda: Scheda }) {
     <div className="al-conf__colonna-22">
       {trovato && (
         <>
-          <span className="al-conf__testo-14">{t("review.objects.online.found")}</span>
+          <span className="al-conf__testo-14">{t("planner.search.online")}</span>
           <Nota>{nomeTrovato(scheda, trovato)}</Nota>
           <Nota>{dettagli(trovato)}</Nota>
           {trovato.source && (
-            <Nota>{t("review.objects.online.source", { fonte: FONTI[trovato.source] })}</Nota>
+            <Nota>{t("planner.search.online.source", { fonte: FONTI[trovato.source] })}</Nota>
           )}
         </>
       )}
-      {nessuno && <Nota>{t("review.objects.online.none")}</Nota>}
+      {nessuno && <Nota>{t("planner.search.online.none")}</Nota>}
       {senzaRete && <Nota>{t("review.objects.online.offline")}</Nota>}
       <a
         href="#"

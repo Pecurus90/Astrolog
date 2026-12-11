@@ -23,8 +23,8 @@ export const Rielaborati = createContext<(frame: number) => void>(() => undefine
 const RIFIUTI: Record<string, Chiave> = {
   name_taken: "gear.write.nameTaken",
   worker_busy: "gear.write.busy",
-  merge_refused: "gear.write.mergeRefused",
-  not_found: "gear.write.notFound",
+  merge_refused: "review.apply.mergeRefused",
+  not_found: "review.apply.notFound",
   rig_exists: "gear.write.rigExists",
   wrong_kind: "gear.write.wrongKind",
   spelling_taken: "gear.write.spellingTaken",
@@ -54,5 +54,5 @@ export function useScrittura(manda: () => Promise<Scritto | undefined>, onFatto:
 
 /** The refusal in words, for the delivery's Modulo; null without one. */
 export function rifiutoDetto(errore: unknown): string | null {
-  return errore ? t(motivo(errore, RIFIUTI, "gear.write.failed")) : null
+  return errore ? t(motivo(errore, RIFIUTI, "state.saveFailed")) : null
 }

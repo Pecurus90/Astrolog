@@ -40,7 +40,13 @@ describe("l'elenco sul telefono", () => {
       },
     })
     await apri()
-    const stato = await screen.findByRole("status", { name: "Leggo i progetti…" })
+    const stato = await waitFor(() => {
+      const s = within(screen.getByRole("main"))
+        .getAllByRole("status", { name: "Caricamento…" })
+        .find((x) => x.querySelector(".al-c-scheletro__testo-1"))
+      if (!s) throw new Error("scheletro della pagina")
+      return s
+    })
     expect(stato.style.gridTemplateColumns).toBe("minmax(0px, 1fr)")
     expect(stato.style.gap).toBe("12px")
     const carte = [...stato.querySelectorAll(".al-c-scheletro__blocco-4")] as HTMLElement[]
@@ -57,7 +63,7 @@ describe("l'elenco sul telefono", () => {
     ])
     expect(
       stato.querySelector(".al-c-scheletro__blocco-5 .al-c-scheletro__testo-1")?.textContent,
-    ).toBe("Leggo i progetti…")
+    ).toBe("Caricamento…")
   })
 
   it("vuoto: la carta ha il margine del telefono", async () => {

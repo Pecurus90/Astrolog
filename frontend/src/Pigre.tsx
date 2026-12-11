@@ -80,7 +80,7 @@ function NonCaricata({
       <AvvisoDiAvvio
         titolo={t("lazy.failed")}
         testo={t("lazy.failed.why")}
-        azione={t("lazy.retry")}
+        azione={t("action.retry")}
         onAzione={riprova}
       />
     )
@@ -96,7 +96,7 @@ function NonCaricata({
         <p className="al-finestra__testo">{t("lazy.failed.why")}</p>
         <div className="al-finestra__gesti">
           <button type="button" className="al-bottone al-bottone--contorno" onClick={riprova}>
-            {t("lazy.retry")}
+            {t("action.retry")}
           </button>
         </div>
       </Finestra>
@@ -109,7 +109,7 @@ function NonCaricata({
         segno="!"
         titolo={t("lazy.failed")}
         testo={t("lazy.failed.why")}
-        azione={t("lazy.retry")}
+        azione={t("action.retry")}
         onAzione={riprova}
       />
     </Pagina>

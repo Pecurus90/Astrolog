@@ -180,7 +180,7 @@ describe("la chiusura legge dal database", () => {
     await apri()
     const carta = await finisci()
     expect(righe(carta)).toEqual([
-      "Nome utente=Non indicato",
+      "Nome utente=Non disponibile",
       "Sito di osservazione=Vicenza",
       expect.stringMatching(/^Tema=Chiaro · /),
       "Cartelle=Nessuna",

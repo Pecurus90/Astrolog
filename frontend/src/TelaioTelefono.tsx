@@ -285,7 +285,7 @@ export function TestaTelefono({ comandi }: { comandi: Comandi }) {
               className="al-c-telaio__riga-13"
               to="/da-confermare"
               aria-label={
-                quante > 0 ? t("frame.count.aria", { n: numero(quante) }) : t("nav.review")
+                quante > 0 ? t("dashboard.redo.toConfirm", { n: numero(quante) }) : t("nav.review")
               }
             >
               <Tratto d={ICONE["/da-confermare"] ?? ""} lato={18} />

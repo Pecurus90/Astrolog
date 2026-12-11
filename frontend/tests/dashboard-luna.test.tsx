@@ -78,7 +78,7 @@ describe("la Luna stanotte", () => {
     fireEvent.click(await screen.findByRole("link", { name: "La Luna in dettaglio" }))
     const det = await screen.findByRole("region", { name: "La Luna, in dettaglio" })
     expect(det.querySelector(".al-dash__testo-16")?.textContent).toBe(
-      "Tre gradini: banda larga buona con la Luna fino al 25%, al limite fino al 65%, poi solo banda" +
+      "Tre gradini: banda larga buona con la Luna fino al 25%, al limite fino al 65%, poi consigliata banda" +
         " stretta. Accanto, le ore di buio con la Luna sotto l'orizzonte (le soglie vengono dalla" +
         " scala della Luna del Meteo).",
     )
@@ -136,13 +136,14 @@ describe("il calendario della Luna", () => {
         .textContent,
     ).toBe("9● 4 h")
     expect(
-      screen.getByLabelText("giovedì 24 settembre: solo banda stretta, 4 h di buio senza Luna")
-        .textContent,
+      screen.getByLabelText(
+        "giovedì 24 settembre: consigliata banda stretta, 4 h di buio senza Luna",
+      ).textContent,
     ).toBe("24○ 4 h")
     expect(
       (
         screen.getByLabelText(
-          "mercoledì 30 settembre: solo banda stretta, 4 h di buio senza Luna",
+          "mercoledì 30 settembre: consigliata banda stretta, 4 h di buio senza Luna",
         ) as HTMLElement
       ).style.fontWeight,
     ).toBe("600")
@@ -240,7 +241,7 @@ describe("il calendario della Luna", () => {
     expect(
       (
         screen.getByLabelText(
-          "giovedì 1 ottobre: solo banda stretta, 4 h di buio senza Luna",
+          "giovedì 1 ottobre: consigliata banda stretta, 4 h di buio senza Luna",
         ) as HTMLElement
       ).style.fontWeight,
     ).toBe("500")
@@ -251,7 +252,9 @@ describe("il calendario della Luna", () => {
   it("un calendario che non si legge e' un avviso", async () => {
     await montaDashboard({ altre: { "/api/v1/moon/calendar": { stato: 500, corpo: {} } } })
     expect(
-      await screen.findByText("Il calendario della Luna non si legge: l'app non risponde."),
+      await screen.findByText(
+        "Il calendario della Luna non si legge: AstroLog non risponde, riprova.",
+      ),
     ).toBeDefined()
   })
 })

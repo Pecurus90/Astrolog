@@ -149,8 +149,8 @@ comando, anche se le impostazioni si rileggono col timbro gia' scritto: lo ricor
 l'app mostra le sue domande, col timbro mostra se stessa -- non c'e' una pagina `/wizard` dove
 si possa atterrare. Il router c'e' (nato con Da confermare), ma il primo avvio resta fuori dalle
 rotte: senza il timbro l'app non monta nessuna pagina. Finche' le impostazioni non si leggono,
-la stessa pagina del primo avvio dice «Leggo le impostazioni…» o, se non rispondono, «AstroLog non
-risponde, riprova» con Riprova; la proposta del backup trovato sta li' dentro, prima dei passi
+la stessa pagina del primo avvio dice «Caricamento…» o, se non rispondono, «AstroLog non
+risponde, riprova.» con Riprova; la proposta del backup trovato sta li' dentro, prima dei passi
 (tavola v82). Sta qui e non nel brief
 perche' un brief si sostituisce a ogni fetta, e questa decisione deve sopravvivergli.
 

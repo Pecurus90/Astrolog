@@ -90,8 +90,8 @@ function CartaSequenze() {
 
 // Label key of a camera row's band: broadband or narrowband.
 const BANDE: Record<Banda, Chiave> = {
-  broad: "settings.nina.band.broad",
-  narrow: "settings.nina.band.narrow",
+  broad: "band.broad",
+  narrow: "band.narrow",
 }
 
 /** "Camere" (tavola v93.2 SezioneServizi:46-55): its states inside the card. */
@@ -107,17 +107,17 @@ function CartaCamere() {
     },
   })
   return (
-    <section className="al-imp-carta" aria-label={t("settings.nina.cameras")}>
+    <section className="al-imp-carta" aria-label={t("gear.kind.camera")}>
       <div className="al-imp-testa">
         <span className="al-imp-titoli">
-          <b className="al-imp-titolo">{t("settings.nina.cameras")}</b>
+          <b className="al-imp-titolo">{t("gear.kind.camera")}</b>
           <span className="al-imp-sotto">{t("settings.nina.cameras.sub")}</span>
         </span>
       </div>
       {camere.isPending && (
         <Scheletro
           formato={formato}
-          testo={t("settings.nina.loading")}
+          testo={t("state.loading")}
           griglia="minmax(0,1fr)"
           carte={[
             {
@@ -141,7 +141,7 @@ function CartaCamere() {
           segno="!"
           titolo={t("settings.nina.failed")}
           testo={t("settings.nina.failed.why")}
-          azione={t("settings.retry")}
+          azione={t("action.retry")}
           onAzione={() => void camere.refetch()}
         />
       )}

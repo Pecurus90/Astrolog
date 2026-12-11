@@ -186,7 +186,7 @@ describe("Inquadratura, Pose e Salva", () => {
     })
     expect(
       screen.getByText(
-        /^Scrivi l'obiettivo di almeno un filtro · M 31 .*mesi buoni da calcolare: manca il sito$/,
+        /^Scrivi l'obiettivo di almeno un filtro · M 31 .*mesi buoni da calcolare: nessun sito$/,
       ),
     ).toBeDefined()
   })

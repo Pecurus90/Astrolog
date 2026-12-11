@@ -325,7 +325,7 @@ describe("le Notti", () => {
     const casi: [string, string, string | null][] = [
       ["no_folders", "Nessuna cartella scelta", "Scegli la cartella"],
       ["no_frames", "Nessun frame nelle cartelle", "Aggiungi cartelle"],
-      ["no_site", "Sito mancante", "Aggiungi sito"],
+      ["no_site", "Nessun sito", "Aggiungi sito"],
       ["reading", "Scansione in corso, 19%", null],
       ["waiting", "Tutti i frame aspettano una risposta", "Apri Da confermare"],
     ]

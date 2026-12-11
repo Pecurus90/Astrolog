@@ -180,7 +180,7 @@ describe("il calendario delle notti riprese", () => {
     const giorno = c.querySelector(".al-prog__griglia-2") as HTMLElement
     expect(giorno.querySelector(".al-prog__testo-31")?.textContent).toBe("venerdì 20 novembre")
     expect(giorno.querySelector(".al-prog__testo-32")?.textContent).toBe("1 h 40")
-    expect(giorno.querySelector(".al-prog__riga-24")?.textContent).toBe("solo banda stretta")
+    expect(giorno.querySelector(".al-prog__riga-24")?.textContent).toBe("consigliata banda stretta")
     const campione = giorno.querySelector(".al-prog__pillola-3") as HTMLElement
     expect(campione.getAttribute("style")).toContain("background: none;")
     const apriNotte = within(giorno).getByRole("link", { name: "Apri in Notti ↗" })
@@ -229,8 +229,8 @@ describe("il calendario delle notti riprese", () => {
     }
     expect(viste.map((v) => v[0])).toEqual([
       "banda larga",
-      "banda larga, poi solo banda stretta",
-      "solo banda stretta",
+      "banda larga, poi consigliata banda stretta",
+      "consigliata banda stretta",
     ])
     expect(viste[0]?.[1]).toContain("color-mix(in srgb, var(--testo) 55%, transparent)")
     expect(viste[0]?.[1]).toContain("box-shadow: none")

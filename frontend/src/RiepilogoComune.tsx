@@ -30,7 +30,7 @@ export const SCHELETRO: CartaScheletro[] = [
     h: "220px",
     pad: "24px",
     gap: "14px",
-    blocchi: [t("window.loading"), { h: "44px", w: "60%" }, { flex: "1" }],
+    blocchi: [t("state.loading"), { h: "44px", w: "60%" }, { flex: "1" }],
   },
   { h: "520px", pad: "24px", blocchi: [{ h: "100%" }] },
 ]
@@ -148,7 +148,7 @@ function Croce({ onChiudi }: { onChiudi: () => void }) {
       className="al-c-riepilogo__tondo-2"
       href="#"
       onClick={gesto(onChiudi)}
-      aria-label={t("ui.close")}
+      aria-label={t("action.close")}
     >
       {t("ui.close.sign")}
     </a>
@@ -167,15 +167,15 @@ export function CroceDegliStati({ onChiudi }: { onChiudi: () => void }) {
 type Parte = Setup["parts"][number]["kind"]
 // L'ordine e l'icona degli strumenti come la tavola (`dati.js`, la lista dei setup); i filtri stanno nella testa.
 const PEZZI: { kind: Parte; nome: Chiave; icona: keyof typeof ICONE }[] = [
-  { kind: "reducer", nome: "review.kind.reducer", icona: "riduttore" },
-  { kind: "filter_wheel", nome: "review.kind.filter_wheel", icona: "ruota" },
-  { kind: "spacer", nome: "review.kind.spacer", icona: "campo" },
-  { kind: "mount", nome: "review.kind.mount", icona: "montatura" },
-  { kind: "focuser", nome: "review.kind.focuser", icona: "focheggiatore" },
-  { kind: "guide_scope", nome: "review.kind.guide_scope", icona: "guida" },
-  { kind: "guide_camera", nome: "review.kind.guide_camera", icona: "guida" },
-  { kind: "oag", nome: "review.kind.oag", icona: "guida" },
-  { kind: "software", nome: "gear.part.software", icona: "programma" },
+  { kind: "reducer", nome: "kind.reducer", icona: "riduttore" },
+  { kind: "filter_wheel", nome: "kind.filter_wheel", icona: "ruota" },
+  { kind: "spacer", nome: "kind.spacer", icona: "campo" },
+  { kind: "mount", nome: "kind.mount", icona: "montatura" },
+  { kind: "focuser", nome: "kind.focuser", icona: "focheggiatore" },
+  { kind: "guide_scope", nome: "kind.guide_scope", icona: "guida" },
+  { kind: "guide_camera", nome: "kind.guide_camera", icona: "guida" },
+  { kind: "oag", nome: "kind.oag", icona: "guida" },
+  { kind: "software", nome: "gear.slot.software", icona: "programma" },
 ]
 // Chiusa, la carta mostra solo questi (tavola v56.5, `CORTE`).
 const CORTE = new Set<string>(["ottica", "camera", "mount", "campo"])
@@ -193,7 +193,7 @@ function righe(s: Setup): RigaSetup[] {
   if (s.optics)
     r.push({
       k: "ottica",
-      l: t("review.kind.optics"),
+      l: t("kind.optics"),
       v: s.focal_mm
         ? t("window.rig.optics.focal", { ottica: s.optics, mm: numero(s.focal_mm) })
         : s.optics,
@@ -203,7 +203,7 @@ function righe(s: Setup): RigaSetup[] {
   for (const p of PEZZI.slice(0, 3))
     for (const x of s.parts.filter((q) => q.kind === p.kind))
       r.push({ k: p.kind, l: t(p.nome), v: x.name, icona: p.icona })
-  if (s.camera) r.push({ k: "camera", l: t("review.kind.camera"), v: s.camera, icona: "camera" })
+  if (s.camera) r.push({ k: "camera", l: t("kind.camera"), v: s.camera, icona: "camera" })
   for (const p of PEZZI.slice(3))
     for (const x of s.parts.filter((q) => q.kind === p.kind))
       r.push({ k: p.kind, l: t(p.nome), v: x.name, icona: p.icona })
@@ -274,7 +274,7 @@ export function Setups<S extends Setup>({
             <span className="al-c-riepilogo__colonna-6">
               <b className="al-c-riepilogo__testo-24">{s.title}</b>
               <span className="al-c-riepilogo__testo-8">
-                {t("window.rig.use", { frame: t("window.frames", { n: numero(s.frames) }), ore })}
+                {t("search.timed", { frame: t("unit.frames", { n: numero(s.frames) }), ore })}
               </span>
             </span>
             {viste.map((x) => (

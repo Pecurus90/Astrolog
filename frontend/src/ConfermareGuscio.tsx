@@ -122,7 +122,7 @@ export const SCHELETRO: Record<Formato, CartaScheletro[]> = {
     {
       col: "2",
       h: "72px",
-      blocchi: [{ riga: [{ h: "22px", w: "240px" }, t("review.loading")], tra: true }],
+      blocchi: [{ riga: [{ h: "22px", w: "240px" }, t("state.loading")], tra: true }],
     },
     {
       col: "1",
@@ -148,10 +148,7 @@ export const SCHELETRO: Record<Formato, CartaScheletro[]> = {
   telefono: [
     {
       h: "120px",
-      blocchi: [
-        { riga: [{ h: "48px", w: "90px" }, t("review.loading")], tra: true },
-        { h: "14px" },
-      ],
+      blocchi: [{ riga: [{ h: "48px", w: "90px" }, t("state.loading")], tra: true }, { h: "14px" }],
     },
     {
       h: "320px",
@@ -190,7 +187,7 @@ const PILLOLE: Record<StatoParte, { segno: string; fondo: string; testo: string;
 
 // Text key of "N unanswered / in hand / saved / changed" on a section of the phone's type list.
 const TIPI: Record<StatoRisposta, Chiave> = {
-  dare: "review.type.open",
+  dare: "unit.unanswered",
   ora: "review.type.inHand",
   salvata: "review.type.saved",
   cambiata: "review.type.changed",
@@ -208,7 +205,7 @@ const PAROLE: Record<StatoParte, Chiave> = {
   ora: "review.state.inHand",
   salvata: "review.state.saved",
   cambiata: "review.state.changed",
-  indicare: "review.gear.toGive",
+  indicare: "gear.part.toSay",
 }
 
 /** La pillola con la parola del suo stato. */
@@ -353,7 +350,7 @@ export function Indice({
                 </span>
                 <span className="al-conf__testo-5">
                   {v.aspettano
-                    ? t("review.index.open", { n: numero(v.aspettano) })
+                    ? t("unit.unanswered", { n: numero(v.aspettano) })
                     : t("review.index.done")}
                 </span>
               </span>
@@ -477,7 +474,7 @@ export function Piede({
         }}
       >
         {ferma && <span className="al-conf__tondo-6" aria-hidden="true" />}
-        {ferma ? t("review.applying") : t("review.apply")}
+        {ferma ? t("review.applying") : t("action.apply")}
       </a>
       {testoUnione && <p className="al-conf__blocco-18">{unione}</p>}
     </div>
@@ -523,7 +520,7 @@ export function Esito({
           onClick={gesto(onChiudi)}
           className="al-bottone al-bottone--contorno"
         >
-          {t("frame.close")}
+          {t("action.close")}
         </a>
       )}
     </div>
@@ -565,7 +562,7 @@ export function SezioneChiusa({
         className="al-conf__riga-10"
         href="#"
         role="button"
-        aria-label={`${t("review.reopen")}: ${nome}`}
+        aria-label={`${t("action.reopen")}: ${nome}`}
         onClick={gesto(onRiapri)}
         style={{
           minHeight: m.alto,
@@ -574,7 +571,7 @@ export function SezioneChiusa({
           boxShadow: "inset 0 0 0 1.5px var(--linea)",
         }}
       >
-        {t("review.reopen")}
+        {t("action.reopen")}
       </a>
     </div>
   )

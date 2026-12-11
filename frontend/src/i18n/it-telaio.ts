@@ -18,7 +18,6 @@ export const itTelaio = {
   "frame.with": "{nome} \u{00b7} {stato}",
   // Stanotte (v70): la pastiglia e il pannello
   "frame.tonight": "Stanotte",
-  "frame.tonight.add": "Aggiungi sito",
   "frame.tonight.aria": "Stanotte a {sito}: sito, Luna e meteo",
   "frame.tonight.nosite": "Nessun sito: aggiungine uno nelle Impostazioni",
   "frame.tonight.title": "Stanotte \u{00b7} {giorno}",
@@ -41,8 +40,6 @@ export const itTelaio = {
   "frame.tonight.open.plan": "Piano della notte \u{2197}",
   // La Luna nel buio, sulla scala della banda larga (ING 25/65, `moon_in_dark.level`)
   "frame.moon.after": "dopo le {da}",
-  "frame.moon.until": "fino alle {a}",
-  "frame.moon.between": "dalle {da} alle {a}",
   "frame.moon.all": "tutta la notte",
   "frame.moon.marginal": "{quando} la banda larga \u{00e8} al limite",
   "frame.moon.nogo": "{quando} consigliata banda stretta",
@@ -51,9 +48,6 @@ export const itTelaio = {
   // Da confermare
   "frame.todo.word": "da confermare",
   "frame.todo.sections": "Sezioni",
-  "frame.todo.questions": "{n} domande",
-  "frame.todo.questions.one": "1 domanda",
-  "frame.todo.answer": "Rispondi",
   "frame.todo.answer.aria": "Rispondi: {sezione}",
   // Cerca e ingranaggio
   "frame.search.aria": "Cerca oggetto, notte, attrezzatura, sito o pagina",
@@ -68,15 +62,12 @@ export const itTelaio = {
   "frame.scan.running.aria": "scansione in corso",
   "frame.scan.stopped.aria": "scansione interrotta",
   "frame.scan.blocked.aria": "scansione bloccata",
-  "frame.scan.when": "{giorno}, {ora}",
   "frame.scan.today": "oggi",
   "frame.scan.yesterday": "ieri",
-  "frame.scan.read": "file letti {fatti} su {su}",
   "frame.scan.left": "{letti} \u{00b7} ancora circa {tempo}",
   "frame.scan.stopped.read": "Interrotta a mano: {fatti} file letti su {su}.",
   "frame.scan.stopped.resume": "Riprende da dove si era fermata.",
   "frame.scan.blocked.read": "{fatti} file letti su {su}.",
-  "frame.scan.retry": "Riprova",
   "frame.scan.last.ok": "ultima scansione {giorno}, {ora} \u{00b7} {nuovi}, nessun problema",
   "frame.scan.last.unread": "ultima scansione {giorno}, {ora} \u{00b7} {nuovi} \u{00b7} {nonLetti}",
   "frame.scan.new": "{n} file nuovi",

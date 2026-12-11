@@ -7,7 +7,7 @@ import type { Formato } from "./componenti/Tema"
 import { MISURE_DETTAGLIO } from "./misureDelSetup"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
-import { maiuscola, numero, t } from "./i18n"
+import { type Chiave, maiuscola, numero, t } from "./i18n"
 import { ICONE } from "./iconeDeiPezzi"
 import { type Scritto, rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 
@@ -27,17 +27,18 @@ const DA_INDICARE = "○" // glifo-ok: the board's "to say" sign (riga-23)
 const APRI = "↗" // glifo-ok: the board's arrow to a detail
 
 // [T] Attrezzatura.dc.html `PARTI`, `ICT`, `TPARTE` (423-427, 562): what each part holds and draws
-const PARTI: Record<Parte, { icona: string; generi: Scelta[] }> = {
-  optics: { icona: ICONE.ottica, generi: [] },
-  camera: { icona: ICONE.camera, generi: [] },
-  reducer: { icona: ICONE.riduttore, generi: ["reducer"] },
-  filter_wheel: { icona: ICONE.ruota, generi: ["filter_wheel"] },
-  spacer: { icona: ICONE.dist, generi: ["spacer"] },
-  mount: { icona: ICONE.montatura, generi: ["mount"] },
-  focuser: { icona: ICONE.focheggiatore, generi: ["focuser"] },
-  guide: { icona: ICONE.guida, generi: ["guide_scope", "oag"] },
-  guide_camera: { icona: ICONE.camguida, generi: ["guide_camera"] },
-  software: { icona: ICONE.programma, generi: ["software"] },
+// a part named as its kind reads the kind's word; guide, spacers and software have their own
+const PARTI: Record<Parte, { icona: string; generi: Scelta[]; nome: Chiave }> = {
+  optics: { icona: ICONE.ottica, generi: [], nome: "kind.optics" },
+  camera: { icona: ICONE.camera, generi: [], nome: "kind.camera" },
+  reducer: { icona: ICONE.riduttore, generi: ["reducer"], nome: "kind.reducer" },
+  filter_wheel: { icona: ICONE.ruota, generi: ["filter_wheel"], nome: "kind.filter_wheel" },
+  spacer: { icona: ICONE.dist, generi: ["spacer"], nome: "gear.slot.spacer" },
+  mount: { icona: ICONE.montatura, generi: ["mount"], nome: "kind.mount" },
+  focuser: { icona: ICONE.focheggiatore, generi: ["focuser"], nome: "kind.focuser" },
+  guide: { icona: ICONE.guida, generi: ["guide_scope", "oag"], nome: "gear.slot.guide" },
+  guide_camera: { icona: ICONE.camguida, generi: ["guide_camera"], nome: "kind.guide_camera" },
+  software: { icona: ICONE.programma, generi: ["software"], nome: "gear.slot.software" },
 }
 
 // the board writes "(vuoto: dai file)" where the files can name the part (`vociParte`, 242)
@@ -60,7 +61,7 @@ function nomiDi(r: Setup, parte: Parte): Nome[] {
       f: p.chosen
         ? t("gear.part.byHand")
         : p.frames
-          ? t("gear.frames", { n: numero(p.frames) })
+          ? t("unit.frames", { n: numero(p.frames) })
           : "",
       vai: p.kind === "software" ? null : p.id,
     }))
@@ -116,7 +117,7 @@ export function PartiDelSetup({
           const su = aperto === parte
           const vuoto = !filled
           const sceglibile = !fisso && parte !== "software"
-          const etichetta = t(`gear.slot.${parte}`)
+          const etichetta = t(PARTI[parte].nome)
           return (
             <li
               key={parte}
@@ -209,7 +210,7 @@ export function PartiDelSetup({
                     boxShadow: `inset 0 0 0 1.5px ${su || vuoto ? "transparent" : "var(--linea)"}`,
                   }}
                 >
-                  {t("gear.part.select")}
+                  {t("action.select")}
                 </a>
               )}
               {su && sceglibile && (
@@ -267,7 +268,7 @@ function Seleziona({
   )
   const cambiato = scelti.join(",") !== prima.map((p) => p.id).join(",")
   const scrivi = useScrittura(() => manda(r, parte, scelti, prima, voci), onChiudi)
-  const etichetta = maiuscola(t(`gear.slot.${parte}`))
+  const etichetta = maiuscola(t(PARTI[parte].nome))
   const titolo = t("gear.part.title", { parte: etichetta, nome: r.title })
   const id = `setup-${r.id}-${parte}`
   if (voci.length === 0) {

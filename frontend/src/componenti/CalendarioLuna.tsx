@@ -134,7 +134,7 @@ export function CalendarioLuna({
   const legenda = [
     { s: "\u2713", l: t("ui.moonCalendar.good", { pct: buona }), bg: FONDO[0], fg: TESTO[0] },
     { s: "!", l: t("ui.moonCalendar.marginal", { pct: limite }), bg: FONDO[1], fg: TESTO[1] },
-    { s: "\u25d0", l: t("ui.moonCalendar.narrow"), bg: FONDO[2], fg: TESTO[2] },
+    { s: "\u25d0", l: t("weather.word.moon.nogo"), bg: FONDO[2], fg: TESTO[2] },
     { s: "h", l: t("ui.moonCalendar.hours"), bg: FONDO[2], fg: TESTO[2] },
     { s: "\u2605", l: t("ui.moonCalendar.shot"), bg: FONDO[2], fg: TESTO[2] },
     { s: SEGNI_EVENTO.nuova, l: nuova, bg: FONDO[2], fg: TESTO[2] },

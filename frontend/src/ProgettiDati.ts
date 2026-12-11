@@ -29,11 +29,7 @@ export function durataDi(mesi: number): string {
   const anni = Math.floor(mesi / 12)
   const resto = mesi % 12
   const m =
-    resto === 0
-      ? ""
-      : resto === 1
-        ? t("projects.months.one")
-        : t("projects.months.many", { n: numero(resto) })
+    resto === 0 ? "" : resto === 1 ? t("unit.months.one") : t("unit.months", { n: numero(resto) })
   if (anni === 0) return m || t("projects.months.lessThanOne")
   const a = anni === 1 ? t("projects.years.one") : t("projects.years.many", { n: numero(anni) })
   return m ? t("projects.yearsAndMonths", { anni: a, mesi: m }) : a
@@ -66,7 +62,7 @@ export function statoDi(p: Riga): string {
 export function sottoDi(p: Riga): string {
   const sotto =
     p.goal_s === null
-      ? t("projects.row.noGoal")
+      ? t("planner.crea.noGoal")
       : p.over_s > 0
         ? t("projects.row.over", { ore: oreEMinuti(p.over_s) })
         : t("projects.row.of", { ore: oreEMinuti(p.goal_s) })
@@ -76,11 +72,11 @@ export function sottoDi(p: Riga): string {
 
 /** A text with its frames without a duration after it, as the Archive says them (#141). */
 const conSenzaDurata = (testo: string, senza: number): string =>
-  senza > 0 ? testo + PUNTO + t("projects.untimed", { n: numero(senza) }) : testo
+  senza > 0 ? testo + PUNTO + t("unit.untimed", { n: numero(senza) }) : testo
 
 /** A filter's done hours with its untimed frames after them; all untimed: "senza durata" (#141). */
 export const fatteDi = (secondi: number, senza: number): string =>
-  nessunaDurata(secondi, senza) ? t("ui.untimed") : conSenzaDurata(oreEMinuti(secondi), senza)
+  nessunaDurata(secondi, senza) ? t("state.untimed") : conSenzaDurata(oreEMinuti(secondi), senza)
 
 /** The ring's text: the percentage, a tick from the goal on, a dash without one. */
 export const anelloDi = (p: Riga): string =>

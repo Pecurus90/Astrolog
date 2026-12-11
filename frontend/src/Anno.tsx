@@ -276,7 +276,7 @@ function Desktop({ anno }: { anno: Anno }) {
 function Telefono({ anno }: { anno: Anno }) {
   const a = String(anno.year)
   const sotto = [
-    t("dashboard.year.tel.nights", { n: numero(anno.nights) }),
+    t("unit.nights", { n: numero(anno.nights) }),
     anno.per_night_s === null
       ? t("dashboard.year.tel.noAverage")
       : t("dashboard.year.tel.perNight", { ore: oreEMinuti(anno.per_night_s) }),
@@ -375,7 +375,7 @@ function AnnoCheNonRisponde({
       formato={formato}
       segno="!"
       titolo={t("dashboard.year.failed", { anno })}
-      azione={t("dashboard.retry")}
+      azione={t("action.retry")}
       onAzione={riprova}
     />
   )

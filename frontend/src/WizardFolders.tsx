@@ -24,7 +24,7 @@ function quanti(v: Probe): string {
   const n = numero(v.fits_count ?? 0)
   return v.complete === false
     ? t("wizard.folders.atLeast.short", { n })
-    : t("wizard.folders.found", { n })
+    : t("unit.fitsFiles", { n })
 }
 
 /** The probe's outcome (tavola `EC`): found, partial count, unreachable, inside or holding listed
@@ -44,15 +44,15 @@ function esitoDellaSonda(
   if (c.rotto)
     return {
       segno: "!",
-      titolo: t(c.rotto === "guarda" ? "wizard.folders.lookFailed" : "wizard.folders.failed"),
+      titolo: t(c.rotto === "guarda" ? "settings.folders.lookFailed" : "wizard.folders.failed"),
     }
   const v = c.vista
   if (!v) return null
   if (!v.reachable)
     return {
       segno: "!",
-      titolo: t("wizard.folders.unreachableTitle"),
-      testo: t("wizard.folders.unreachableHelp"),
+      titolo: t("settings.folders.unreachableTitle"),
+      testo: t("settings.folders.unreachableHelp"),
     }
   const sovrapposta = esitoDellaSovrapposizione(c, (ok) => ok && onAggiunta(v))
   if (sovrapposta) return sovrapposta
@@ -61,11 +61,11 @@ function esitoDellaSonda(
   const parziale = v.complete === false
   return {
     segno: "\u2713",
-    titolo: t(parziale ? "wizard.folders.atLeastTitle" : "wizard.folders.foundTitle"),
+    titolo: t(parziale ? "settings.folders.atLeastTitle" : "settings.folders.foundTitle"),
     testo: parziale
-      ? t("wizard.folders.atLeast", { n: numero(v.fits_count ?? 0) })
-      : t("wizard.folders.found.where", { file: quanti(v), percorso: percorsoDellaSonda(c) }),
-    azione: t("wizard.folders.add"),
+      ? t("settings.folders.atLeast", { n: numero(v.fits_count ?? 0) })
+      : t("settings.folders.found.where", { file: quanti(v), percorso: percorsoDellaSonda(c) }),
+    azione: t("action.addFolder"),
     // one registration: a second click would come back 409 on a write that went through
     onAzione: () => {
       if (!c.inCorso) void c.aggiungi().then((ok) => ok && onAggiunta(v))
@@ -117,7 +117,7 @@ function Sfoglia({
     <div className="al-avvio__colonna-18">
       <span className="al-avvio__testo-17">{t("wizard.folders.choose")}</span>
       <div className="al-avvio__colonna-19">
-        <span className="al-avvio__testo-9">{t("wizard.folders.here")}</span>
+        <span className="al-avvio__testo-9">{t("settings.folders.nas.here")}</span>
         <span className="al-avvio__testo-18">{dove}</span>
       </div>
       <div className="al-avvio__riga-12">
@@ -125,7 +125,7 @@ function Sfoglia({
           testo={t("wizard.folders.useThis")}
           verso={pende ? "rovescio" : "pieno"}
           spento={!pronto}
-          occupato={verifica ? t("wizard.checking") : undefined}
+          occupato={verifica ? t("state.checking") : undefined}
           onClick={() => onSeleziona(dove)}
         />
         <Comando
@@ -157,7 +157,7 @@ function Sfoglia({
           </li>
         ))}
         {sfoglia.isSuccess && pronto && sotto.length === 0 && (
-          <li className="al-avvio__blocco-8">{t("wizard.folders.empty")}</li>
+          <li className="al-avvio__blocco-8">{t("settings.folders.nas.none")}</li>
         )}
       </ul>
     </div>
@@ -228,16 +228,16 @@ export function WizardFolders({
         >
           <CampoAvvio
             id="pa-perc"
-            etichetta={t("wizard.folders.label")}
+            etichetta={t("settings.folders.label")}
             valore={path}
             onScrivi={setPath}
             aiuto={nas ? t("wizard.folders.pathHelp") : ""}
             dopo={
               <Comando
-                testo={t("wizard.folders.look")}
+                testo={t("action.check")}
                 verso={pende ? "tenue" : "pieno"}
                 spento={!path.trim()}
-                occupato={verifica ? t("wizard.checking") : undefined}
+                occupato={verifica ? t("state.checking") : undefined}
                 onClick={() => void guarda(path)}
               />
             }
@@ -264,7 +264,7 @@ export function WizardFolders({
               const s = segno("fatto", 0)
               const n =
                 contati[c.root_path] ??
-                (c.frames > 0 ? t("wizard.folders.found", { n: numero(c.frames) }) : "")
+                (c.frames > 0 ? t("unit.fitsFiles", { n: numero(c.frames) }) : "")
               return (
                 <li key={c.id} className="al-avvio__riga-14">
                   <span className="al-avvio__tondo-4" aria-hidden="true" style={s.stile}>

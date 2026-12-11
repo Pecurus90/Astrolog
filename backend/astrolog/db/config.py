@@ -64,8 +64,8 @@ KEYS: dict[str, Key] = {
     "moon_limit_pct": Key(
         int,
         int(MOON_BRIGHT_PCT),
-        "banda larga al limite fino a questa percentuale, poi solo banda stretta: il grigio di"
-        f" ING (fino allo {_fraction(MOON_BRIGHT_PCT)})",
+        "banda larga al limite fino a questa percentuale, poi consigliata banda stretta:"
+        f" il grigio di ING (fino allo {_fraction(MOON_BRIGHT_PCT)})",
     ),
     "moon_above_deg": Key(
         int,

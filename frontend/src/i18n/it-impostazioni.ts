@@ -20,7 +20,6 @@ export const itImpostazioni = {
   "settings.index.sites.nohome": "{n} siti",
   "settings.index.sites.nohome.one": "1 sito",
   "settings.saveFailed": "Impostazione non salvata: AstroLog non risponde, riprova.",
-  "settings.retry": "Riprova",
   "settings.general.name": "Nome utente",
   "settings.general.name.placeholder": "Il tuo nome",
   "settings.general.saved": "✓ Salvato", // glifo-ok: segno della tavola
@@ -40,10 +39,8 @@ export const itImpostazioni = {
   "settings.weather.sources.phone":
     "Fonti: Open-Meteo per il meteo, Meteoblue per il seeing. La chiave Meteoblue sta in Servizi.",
   "settings.weather.key": "La chiave Meteoblue, per il seeing, sta in Servizi.",
-  "settings.weather.openServices": "Apri Servizi",
   // Impostazioni.dc.html, ASTAP (v82)
   "settings.solver": "ASTAP",
-  "settings.solver.loading": "Caricamento di ASTAP",
   "settings.solver.sub.card": "il programma che identifica il campo dalle stelle (plate solving)",
   "settings.solver.what": "Il programma che identifica il campo dalle stelle (plate solving).",
   "settings.solver.from": "Da dove viene",
@@ -57,7 +54,6 @@ export const itImpostazioni = {
   "settings.solver.path": "Percorso del programma",
   "settings.solver.pathHelp":
     "Il percorso deve terminare con il programma (astap_cli). \u00abCercalo tu\u00bb propone un percorso, non lo scrive.",
-  "settings.solver.checking": "Verifica\u2026",
   "settings.solver.notThere": "ASTAP non trovato in questo percorso.",
   "settings.solver.notThere.why": "Il percorso deve terminare con il programma (astap_cli).",
   "settings.solver.none": "ASTAP non trovato.",
@@ -70,13 +66,11 @@ export const itImpostazioni = {
   "settings.solver.from.path": "PATH di sistema",
   "settings.solver.from.known_place": "cartella di installazione predefinita",
   "settings.solver.search": "Cercalo tu",
-  "settings.solver.searching": "Cerco\u2026",
   "settings.solver.searchedFound": "Trovato in {percorso}",
   "settings.solver.searchedKeeps": "Il percorso non cambia finch\u00e9 non lo scegli.",
   "settings.solver.searchedNothing": "ASTAP non trovato nel PATH n\u00e9 nelle cartelle di installazione predefinite.",
   "settings.solver.adopt": "Usa questo percorso",
   "settings.solver.failed": "Percorso di ASTAP non disponibile.",
-  "settings.solver.searchFailed": "Ricerca non riuscita.",
   "settings.solver.cat": "Catalogo {nome}",
   "settings.solver.cat.found": "\u2713 trovato", // glifo-ok: testo della tavola
   "settings.solver.cat.d05": "piccolo, per i campi larghi",
@@ -101,7 +95,6 @@ export const itImpostazioni = {
   "settings.moon.above.horizon": "dall'orizzonte, quando sorge",
   "settings.moon.above.none": "nessuna convenzione: scegli tu",
   "settings.moon.horizon": "l'orizzonte",
-  "settings.moon.deg": "{n}\u00b0",
   "settings.moon.range": "Un numero da {min} a {max}.",
   "settings.moon.atLeast": "Deve essere almeno {n}%.",
   "settings.moon.dark": "Sotto un cielo buio la Luna disturba prima: abbassa le percentuali.",
@@ -125,7 +118,6 @@ export const itImpostazioni = {
   "settings.planner.readers": "Il Planner, Progetti e il Piano della notte leggono questi valori.",
   "settings.planner.reset": "Rimetti i valori di partenza",
   "settings.planner.range": "Un numero da {min} a {max}.",
-  "settings.planner.deg": "{n}°", // glifo-ok: testo della tavola
   "settings.planner.hours": "{n} h",
   "settings.planner.pct": "{n} %",
   "settings.planner.seconds": "{n} s",
@@ -156,7 +148,6 @@ export const itImpostazioni = {
   "settings.readings": "Scansioni",
   "settings.nina": "N.I.N.A.",
   "settings.nina.sub": "il plugin: camere, dithering",
-  "settings.nina.loading": "Carico le camere dall\u{2019}Attrezzatura\u{2026}",
   "settings.nina.failed": "Le camere non si caricano",
   "settings.nina.failed.why":
     "AstroLog non risponde: gain, offset e binning restano quelli salvati, il Planner li usa lo stesso.",
@@ -172,7 +163,6 @@ export const itImpostazioni = {
   "settings.nina.dither.every": "ogni",
   "settings.nina.dither.frames": "frame",
   "settings.nina.dither.aria": "Dithering ogni quanti frame",
-  "settings.nina.cameras": "Camere",
   "settings.nina.cameras.sub":
     "Gain, offset e binning di partenza, uno per la banda larga e uno per la banda stretta. Nel Planner ogni riga di filtro parte da qui e si cambia per il progetto.",
   "settings.nina.cameras.table": "Gain, offset e binning per camera",
@@ -183,8 +173,6 @@ export const itImpostazioni = {
   "settings.nina.col.gain": "Gain",
   "settings.nina.col.offset": "Offset",
   "settings.nina.col.binning": "Binning",
-  "settings.nina.band.broad": "banda larga",
-  "settings.nina.band.narrow": "banda stretta",
   "settings.nina.band.colour": "a colori",
   "settings.nina.gain.aria": "Gain, {c}, {b}",
   "settings.nina.offset.aria": "Offset, {c}, {b}",
@@ -195,13 +183,8 @@ export const itImpostazioni = {
     "Le chiavi dei servizi in un posto solo: il Meteo e i Siti le leggono da qui. Si vede solo come finisce ogni chiave; le chiavi non escono dal computer e non vanno nel file esportato.",
   "settings.services.where": "Dove si prende ↗", // glifo-ok: testo della tavola
   "settings.services.key": "Chiave",
-  "settings.services.change": "Cambia",
-  "settings.services.remove": "Togli",
-  "settings.services.check": "Verifica",
   "settings.services.paste": "Incolla la chiave",
   "settings.services.aria": "Chiave di {servizio}",
-  "settings.services.cancel": "Annulla",
-  "settings.services.loading": "Caricamento dei servizi",
   "settings.services.failed": "Servizi non disponibili.",
   "settings.services.meteoblue": "Meteoblue",
   "settings.services.meteoblue.what": "Il seeing della notte in secondi d'arco, nel Meteo.",
@@ -220,13 +203,10 @@ export const itImpostazioni = {
   "settings.services.bad_answer": "Risposta non valida da {servizio}: chiave non salvata.",
   "settings.services.spent_today":
     "Il servizio del cielo ha finito le richieste di oggi: chiave non verificata e non salvata. Riprova domani.",
-  "settings.services.sendFailed": "AstroLog non risponde: chiave non inviata. Riprova.",
+  "settings.services.sendFailed": "Chiave non inviata: AstroLog non risponde, riprova.",
 
   // Impostazioni.dc.html, Cartelle e scansione (v82)
   "settings.folders.title": "Cartelle",
-  "settings.folders.count": "{n} cartelle",
-  "settings.folders.count.one": "1 cartella",
-  "settings.folders.loading": "Caricamento delle cartelle",
   "settings.folders.frames": "{n} frame in archivio",
   "settings.folders.frames.one": "1 frame in archivio",
   "settings.folders.frames.kept": "{n} frame restano in archivio",
@@ -244,15 +224,10 @@ export const itImpostazioni = {
   "settings.folders.nas.up": "\u2191 Cartella superiore", // glifo-ok: testo della tavola
   "settings.folders.nas.none": "Nessuna sottocartella.",
   "settings.folders.nas.select": "Seleziona questa cartella",
-  "settings.folders.look": "Verifica",
-  "settings.folders.checking": "Verifica\u2026",
-  "settings.folders.add": "Aggiungi cartella",
   "settings.folders.lookFailed": "Verifica non riuscita.",
   "settings.folders.addFailed": "Aggiunta non riuscita.",
   "settings.folders.removeFailed": "La cartella non si \u00e8 tolta: AstroLog non risponde, riprova.",
   "settings.folders.foundTitle": "File trovati",
-  "settings.folders.found": "{n} file FITS",
-  "settings.folders.found.one": "1 file FITS",
   "settings.folders.found.where": "{file} \u00b7 {percorso}",
   // Il conteggio si e' fermato al suo tetto di tempo: e' un pavimento, non un totale.
   "settings.folders.atLeastTitle": "Conteggio parziale",
@@ -260,10 +235,8 @@ export const itImpostazioni = {
   "settings.folders.unreachableTitle": "Cartella non raggiungibile",
   "settings.folders.unreachableHelp":
     "Controlla il percorso o collega il disco, poi riprova.",
-  "settings.folders.remove": "Togli",
   "settings.folders.confirm":
     "Togliere {percorso}? I frame restano nell'archivio; la cartella non entra pi\u00f9 nelle scansioni.",
-  "settings.folders.cancel": "Annulla",
   "settings.folders.stop": "Togli la cartella",
   // Chi ha spostato le foto (un altro disco, un'altra lettera, il NAS): stessa cartella, posto nuovo.
   "settings.folders.move": "Sposta",
@@ -288,7 +261,6 @@ export const itImpostazioni = {
   "folders.move.foundTitle": "Cartella gi\u00e0 registrata",
   "folders.move.found":
     "Corrisponde a {percorso}: stessi file. I dati associati vengono mantenuti.",
-  "folders.move.here": "Usa questo percorso",
   "folders.move.notSame": "I file non corrispondono: percorso non modificato.",
   "folders.move.exists": "Percorso gi\u00e0 presente.",
   "folders.move.unreachable": "Percorso non raggiungibile.",
@@ -301,40 +273,30 @@ export const itImpostazioni = {
   "folders.holds.many":
     "{percorso} contiene {cartelle}. Sostituirle con {percorso}? I loro frame e le tue risposte restano; si leggono solo i file nuovi.",
   "folders.holds.item": "{percorso} ({n} frame)",
-  "folders.holds.replace": "Sostituisci",
   "folders.inside.title": "Già dentro una cartella in elenco", // glifo-ok: testo concordato
   "folders.inside": "{percorso} sta dentro {dentro}: i suoi file si leggono già.", // glifo-ok: testo concordato
 
   // Impostazioni.dc.html, Siti (v82): Il sito, Il cielo del sito, Nuovo sito
   "sites.add": "+ Aggiungi sito", // glifo-ok: testo della tavola
   "sites.list": "Siti",
-  "sites.loading": "Caricamento dei siti",
   "sites.card": "Il sito",
-  "sites.rename": "Rinomina",
-  "sites.name": "Nome del sito",
   "sites.name.empty": "Scrivi un nome.",
   "sites.name.taken": "C'\u00e8 gi\u00e0 un sito con questo nome.",
-  "sites.coords": "Coordinate",
   "sites.coords.place": "dalla ricerca per nome",
   "sites.coords.declared": "scritte a mano",
   "sites.elevation": "Altitudine",
   "sites.elevation.m": "{n} m",
   "sites.elevation.service": "dal modello del terreno",
   "sites.elevation.declared": "scritta a mano",
-  "sites.elevation.none": "non nota",
   "sites.elevation.none.why": "il modello del terreno non ha risposto",
   "sites.zone": "Fuso orario",
   "sites.zone.value": "{fuso} \u00b7 {scarto}",
   "sites.zone.from": "dalle coordinate",
   "sites.zone.none": "non riconosciuto",
   "sites.nights": "Notti",
-  "sites.nights.n": "{n} notti",
-  "sites.nights.one": "1 notte",
   "sites.nights.none": "nessuna",
   "sites.nights.sub": "riprese su questo sito",
   "sites.default": "Predefinito",
-  "sites.default.yes": "s\u00ec",
-  "sites.default.no": "no",
   "sites.default.use": "Usa come predefinito",
   "sites.default.what": "Il sito dei conti quando una notte non ne ha uno.",
   "sites.delete": "Elimina il sito",
@@ -343,7 +305,6 @@ export const itImpostazioni = {
   "sites.delete.isDefault": "\u00c8 il sito predefinito: prima scegline un altro.",
   "sites.delete.free": "Non ha notti: si elimina senza perdere niente.",
   "sites.delete.ask": "Eliminare {nome}? Non ha notti.",
-  "sites.delete.yes": "Elimina",
   // Impostazioni.dc.html, l'orizzonte (v82, 51-58 e 79-90)
   "sites.horizon": "Orizzonte",
   "sites.horizon.none": "Nessun orizzonte: conta solo l'altezza minima.",
@@ -352,8 +313,6 @@ export const itImpostazioni = {
   "sites.horizon.read.today": "{n} punti · importato oggi", // glifo-ok: testo della tavola
   "sites.horizon.read.yesterday": "{n} punti · importato ieri", // glifo-ok: testo della tavola
   "sites.horizon.import": "Importa file",
-  "sites.horizon.replace": "Sostituisci",
-  "sites.horizon.remove": "Togli",
   "sites.horizon.file": "File dell'orizzonte del sito",
   "sites.horizon.what":
     "File dell'orizzonte di N.I.N.A.: azimut e altezza in gradi, una coppia per riga.",
@@ -361,18 +320,6 @@ export const itImpostazioni = {
   "sites.horizon.card.sub": "visto dall'alto · N in alto, E a destra", // glifo-ok: testo della tavola
   "sites.horizon.reading": "{direzione} {az}°: ostacolo fino a {h}°", // glifo-ok: testo della tavola
   "sites.horizon.reading.floor": "{direzione} {az}°: ostacolo fino a {h}° · conta l'altezza minima", // glifo-ok: testo della tavola
-  "sites.horizon.dir.0": "Nord",
-  "sites.horizon.dir.1": "Nord-est",
-  "sites.horizon.dir.2": "Est",
-  "sites.horizon.dir.3": "Sud-est",
-  "sites.horizon.dir.4": "Sud",
-  "sites.horizon.dir.5": "Sud-ovest",
-  "sites.horizon.dir.6": "Ovest",
-  "sites.horizon.dir.7": "Nord-ovest",
-  "sites.horizon.n": "N",
-  "sites.horizon.e": "E",
-  "sites.horizon.s": "S",
-  "sites.horizon.w": "O",
   "sites.horizon.legend.shape": "sagoma degli ostacoli",
   "sites.horizon.legend.floor": "altezza minima, deep sky: {n}° · dal Planner", // glifo-ok: testo della tavola
   "sites.horizon.legend.over": "tratto spesso = la sagoma supera la linea: conta la sagoma",
@@ -411,7 +358,6 @@ export const itImpostazioni = {
   "sites.sky.note.service.nokey": "Serve la chiave del servizio del cielo, in Servizi.",
   "sites.sky.note.empty":
     "Nessun cielo: dove serve, i conti lo dicono. Si sceglie una delle quattro vie.",
-  "sites.sky.openServices": "Apri Servizi",
   "sites.sky.map.failed":
     "La mappa del servizio del cielo non ha risposto: il cielo resta com'era.",
   "sites.sky.prop": "Le misure di {sito} dicono {classe} (SQM {sqm}, {n} notti in {m} mesi).",
@@ -423,7 +369,6 @@ export const itImpostazioni = {
   "sites.sky.done.keep": "Resta Bortle {b}; si propone di nuovo solo se la classe misurata cambia.",
   "sites.sky.done.keepEmpty":
     "Il sito resta senza cielo; si propone di nuovo solo se la classe misurata cambia.",
-  "sites.months": "Le misure dei frame",
   "sites.months.aria": "{n} mesi misurati sugli ultimi 12",
   "sites.month.on": "{mese}: misurato",
   "sites.month.off": "{mese}: nessuna notte",
@@ -431,10 +376,6 @@ export const itImpostazioni = {
   "sites.months.noBias": "Nessuna notte misurata: serve il bias della camera \u00b7 Bias (ADU) in Attrezzatura.",
   "sites.months.enough": "Misurato su {n} notti in {m} mesi: SQM {sqm}, {classe}.",
   "sites.months.few": "Servono notti in almeno 4 mesi, senza buchi di oltre 3: finora {notti} in {mesi}.",
-  "sites.months.nights": "{n} notti",
-  "sites.months.nights.one": "1 notte",
-  "sites.months.months": "{n} mesi",
-  "sites.months.months.one": "1 mese",
   "sites.months.rule":
     "Contano i frame con lo SQM e il bias della camera, Sole sotto \u221218\u00b0, Luna sotto \u22125\u00b0, oggetto sopra 30\u00b0: una mediana per notte, poi la mediana delle notti. Almeno 4 mesi senza buchi di oltre 3, sugli ultimi 12 fino all'ultima notte misurata. L'app propone, tu scegli: non lo cambia da sola.",
   "sites.new": "Nuovo sito",
@@ -444,29 +385,22 @@ export const itImpostazioni = {
   "sites.new.byCoords": "Per coordinate",
   "sites.new.place": "Nome del luogo",
   "sites.new.place.example": "per esempio Monte Grappa",
-  "sites.new.search": "Cerca",
-  "sites.new.searching": "Cerco\u2026",
   "sites.new.chosen": "✓ scelto", // glifo-ok: testo della tavola
   "sites.new.choose": "›", // glifo-ok: testo della tavola
   "sites.new.none": "Nessun luogo con questo nome: prova un altro nome o scrivi le coordinate.",
-  "sites.new.lat": "Latitudine",
-  "sites.new.lon": "Longitudine",
   "sites.new.lat.example": "45,87 N",
   "sites.new.lon.example": "11,80 E",
-  "sites.new.coords.help": "Virgola o punto, e la lettera del verso: N, S, E, O.",
   "sites.new.name": "Nome",
   "sites.new.elevation": "Altitudine, in metri",
   "sites.new.elevation.unit": "m",
   "sites.new.elevation.model": "dal modello del terreno: si cambia",
   "sites.new.elevation.hand": "scritta a mano \u00b7 il modello del terreno dice {n} m",
   "sites.new.preview.failed": "Fuso e altitudine non letti: AstroLog non risponde, riprova.",
-  "sites.new.save": "Salva sito",
   "sites.new.after": "Il cielo e l'orizzonte si scelgono dopo, nel sito.",
   "settings.site.title": "Siti di osservazione",
   "settings.site.what":
     "Il sito predefinito \u00e8 usato per le notti, Stanotte e il Meteo.",
   "settings.site.failed": "Siti non disponibili.",
-  "settings.site.none": "Nessun sito",
   "settings.backup": "Backup",
   // SezioneServizi.dc.html, Backup (v82); la nota corretta: le chiavi restano nel file (Marco 16/11)
   "backup.intro":
@@ -483,8 +417,7 @@ export const itImpostazioni = {
     "{file} \u00e8 rovinato o non \u00e8 un file di AstroLog. Il database non cambia: si scrive un file nuovo alla prossima risposta.",
   "backup.notRestored.title": "Ripristino non riuscito",
   "backup.notRestored.text":
-    "AstroLog non risponde: nessuna risposta e nessuna impostazione \u00e8 cambiata. Riprova.",
-  "backup.loading": "Caricamento del backup",
+    "Nessuna risposta e nessuna impostazione \u00e8 cambiata: AstroLog non risponde, riprova.",
   "backup.export": "Esporta",
   "backup.import": "Importa",
   "backup.imported": "Risposte importate: le cartelle si rileggono.",
@@ -493,7 +426,6 @@ export const itImpostazioni = {
   "backup.exportFailed": "Esportazione non riuscita.",
   "backup.importFailed": "Importazione non riuscita.",
   "backup.failed": "Stato del backup non disponibile.",
-  "backup.restoreFailed": "Ripristino non riuscito.",
   "backup.count.answers": "conferme",
   "backup.count.sites": "siti",
   "backup.count.folders": "cartelle",
@@ -506,7 +438,6 @@ export const itImpostazioni = {
   // Impostazioni.dc.html, Selezione dei frame (v82, 151-172); gruppo con offset e binning (ADR 0050)
   "settings.selection": "Selezione dei frame",
   "settings.selection.sub": "le partenze delle soglie, per setup e filtro",
-  "settings.selection.loading": "Caricamento delle partenze",
   "settings.selection.failed": "Partenze non disponibili.",
   "settings.selection.empty":
     "Nessun setup con frame misurati: le partenze si scelgono per setup e filtro. Scansiona le cartelle, poi torna qui.",
@@ -521,7 +452,6 @@ export const itImpostazioni = {
   "settings.selection.kind.setup": "rispetto al setup",
   "settings.selection.kind.value": "valore",
   "settings.selection.kind.valueIn": "valore, in {u}",
-  "settings.selection.changed": "\u00b7 cambiato",
   "settings.selection.start": "partenza {soglia}{spenta} \u00b7 {fonte}",
   "settings.selection.start.off": ", spenta",
   "settings.selection.src.qn": "Rousseeuw & Croux 1993",
@@ -543,7 +473,6 @@ export const itImpostazioni = {
     "per tutti i filtri del setup \u00b7 si controlla nella Selezione, sui frame",
   "settings.selection.note":
     "La Selezione dei frame parte da questi valori. L\u00ec li cambi solo per il gruppo che guardi; qui si salvano per tutti.",
-  "settings.selection.reset": "Rimetti i valori di partenza",
   "settings.selection.how": "Come funzionano",
   "settings.selection.how.mark":
     "Una soglia segna il frame da scartare; lo spostamento in \u00abscartate\u00bb lo fai tu, e si annulla.",

@@ -114,7 +114,7 @@ function Nome({ formato, salvato }: { formato: Formato; salvato: string }) {
           />
           {cambiato && (
             <a className="al-imp__strato-1" href="#" onClick={salva}>
-              <span className="al-imp__riga-29">{t("ui.form.save")}</span>
+              <span className="al-imp__riga-29">{t("action.save")}</span>
             </a>
           )}
         </span>
@@ -137,7 +137,7 @@ function Nome({ formato, salvato }: { formato: Formato; salvato: string }) {
               color: nm ? "var(--scelta-testo)" : "var(--tenue)",
             }}
           >
-            {t("ui.form.save")}
+            {t("action.save")}
           </a>
         </span>
       )}

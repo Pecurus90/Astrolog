@@ -38,7 +38,7 @@ export function Riconoscitore() {
     corpo = (
       <Scheletro
         formato={formato}
-        testo={t("settings.solver.loading")}
+        testo={t("state.loading")}
         griglia={tel ? "minmax(0,1fr)" : "repeat(12,minmax(0,1fr))"}
         carte={[{ h: "420px", blocchi: [{ h: "24px", w: "200px" }, { flex: "1" }] }]}
         gap={tel ? "12px" : "16px"}
@@ -51,7 +51,7 @@ export function Riconoscitore() {
         formato={formato}
         segno="!"
         titolo={t("settings.solver.failed")}
-        azione={t("settings.retry")}
+        azione={t("action.retry")}
         onAzione={() => void solver.refetch()}
       />
     )
@@ -74,7 +74,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
   const cerca = useMutation({
     mutationFn: async () => {
       const { data, error } = await api.POST("/api/v1/solver/search", {})
-      if (error) throw new Error(t("settings.solver.searchFailed"))
+      if (error) throw new Error(t("state.searchFailed"))
       return data
     },
   })
@@ -132,7 +132,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
           : "al-bottone al-bottone--contorno al-bottone--blocco al-bottone--a-sinistra"
       }
     >
-      {t(dove.salva.isPending ? "settings.solver.checking" : "solver.use")}
+      {t(dove.salva.isPending ? "state.checking" : "solver.use")}
     </a>
   )
   const cercalo = (
@@ -144,7 +144,7 @@ function CartaASTAP({ formato, solver }: { formato: Formato; solver: Solver }) {
         tel ? "al-bottone al-bottone--testo al-bottone--blocco" : "al-bottone al-bottone--testo"
       }
     >
-      {t(cerca.isPending ? "settings.solver.searching" : "settings.solver.search")}
+      {t(cerca.isPending ? "state.searching" : "settings.solver.search")}
     </a>
   )
   // on a NAS only ASTROLOG_ASTAP picks it (#95): the path is read, not written

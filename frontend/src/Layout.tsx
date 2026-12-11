@@ -276,7 +276,9 @@ function TestaDesktop({ comandi }: { comandi: Comandi }) {
                   aria-expanded={aperto === "todo"}
                   // narrow head shows only the sign: the name stays in the label
                   aria-label={
-                    quante > 0 ? t("frame.count.aria", { n: numero(quante) }) : t("nav.review")
+                    quante > 0
+                      ? t("dashboard.redo.toConfirm", { n: numero(quante) })
+                      : t("nav.review")
                   }
                 >
                   <svg

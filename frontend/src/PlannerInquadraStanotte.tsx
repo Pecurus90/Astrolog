@@ -178,7 +178,7 @@ export function SezioneStanotte({
       ? base
       : [
           ...base,
-          { l: t("planner.night.moon"), v: lunaPerFiltro(oggetto, notte) },
+          { l: t("planner.criteria.moon"), v: lunaPerFiltro(oggetto, notte) },
           { l: t("planner.night.meridian"), v: meridianoDi(oggetto) },
         ]
   return (
@@ -188,7 +188,7 @@ export function SezioneStanotte({
           <b className="al-plan__testo-91">{t("planner.frame.tonight.title")}</b>
           <span className="al-plan__testo-7">
             {senzaSito
-              ? t("planner.frame.tonight.noSite")
+              ? t("state.noSite.word")
               : t("planner.frame.tonight.now", { ora: adesso ?? "\u{2014}" })}
           </span>
         </span>
@@ -241,7 +241,7 @@ export function PlannerInquadraStanotte({
         </button>
         <span className="al-plan__testo-21">
           {senzaSito
-            ? t("planner.frame.tonight.noSite")
+            ? t("state.noSite.word")
             : t("planner.frame.tonight.now", { ora: adesso ?? "\u{2014}" })}
         </span>
       </span>

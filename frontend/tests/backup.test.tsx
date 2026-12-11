@@ -233,7 +233,7 @@ describe("Il backup", () => {
     expect(await screen.findByText("Stato del backup non disponibile.")).toBeDefined()
     await new Promise((r) => setTimeout(r, 300))
     expect(chiamate().filter((u) => new URL(u).pathname === "/api/v1/backup").length).toBeLessThan(4)
-    expect(screen.queryByText("Leggo le impostazioni…")).toBeNull()
+    expect(screen.queryByText("Caricamento…")).toBeNull()
     // Riprova rilegge, e mentre legge la pagina delle Impostazioni resta a schermo (#91)
     let lascia: (v?: unknown) => void = () => {}
     const attesa = new Promise((r) => (lascia = r))
@@ -241,7 +241,7 @@ describe("Il backup", () => {
     const prima = chiamate().length
     fireEvent.click(screen.getByRole("button", { name: "Riprova" }))
     await waitFor(() => expect(chiamate().length).toBeGreaterThan(prima))
-    expect(screen.queryByText("Leggo le impostazioni…")).toBeNull()
+    expect(screen.queryByText("Caricamento…")).toBeNull()
     expect(screen.getByRole("heading", { name: "Impostazioni", level: 1 })).toBeDefined()
     lascia()
     expect(await screen.findByText("Stato del backup non disponibile.")).toBeDefined()

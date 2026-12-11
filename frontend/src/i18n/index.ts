@@ -192,7 +192,7 @@ export function coordinate(lat: number, lon: number): string {
   const quattro = { minimumFractionDigits: 4, maximumFractionDigits: 4 }
   const verso = (n: number, positivo: Chiave, negativo: Chiave) =>
     `${formatta(Math.abs(n), quattro)} ${t(n < 0 ? negativo : positivo)}`
-  return `${verso(lat, "coord.n", "coord.s")} - ${verso(lon, "coord.e", "coord.w")}`
+  return `${verso(lat, "unit.dir.n", "unit.dir.s")} - ${verso(lon, "unit.dir.e", "unit.dir.w")}`
 }
 
 // Le lettere che questo lato **accetta**, un asse per volta: la `O` dell'italiano e la `W`
@@ -256,7 +256,7 @@ export const nessunaDurata = (secondi: number, senza: number): boolean => senza 
 
 /** Frames' hours where one word fits, as the Archive: `oreEMinuti`, or "senza durata" (#141). */
 export function oreOSenzaDurata(secondi: number, senza: number): string {
-  return nessunaDurata(secondi, senza) ? t("ui.untimed") : oreEMinuti(secondi)
+  return nessunaDurata(secondi, senza) ? t("state.untimed") : oreEMinuti(secondi)
 }
 
 /** Un numero con `d` decimali fissi, all'italiana: `0,45`. Le misure dei frame (tavola v76,

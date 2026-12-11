@@ -25,8 +25,7 @@ export interface Avanzamento {
 }
 
 // "1 folder" or "n folders"
-const cartelle = (n: number) =>
-  t(n === 1 ? "selection.folders.one" : "selection.folders.many", { n: numero(n) })
+const cartelle = (n: number) => t(n === 1 ? "unit.folders.one" : "unit.folders", { n: numero(n) })
 
 /** Perche' un frame non e' andato, con la cartella o il file (tavola, `perche`). */
 function perche(motivo: string, az: Azione, cartella: string, file: string): string {
@@ -255,7 +254,7 @@ export function DaScartare({
       <span className="al-sel__riga-5">
         <b className="al-sel__testo-13">{numero(d.frames)}</b>
         <span className="al-sel__colonna-11">
-          <span className="al-sel__testo-14">{t("selection.discard.label")}</span>
+          <span className="al-sel__testo-14">{t("selection.state.discard")}</span>
           <span className="al-sel__testo-15">{det}</span>
         </span>
       </span>
@@ -408,7 +407,7 @@ export function ChiediSposta({
   return (
     <Finestra
       titolo={t("selection.moveAsk.title", { n: numero(d.frames) })}
-      sottotitolo={t("selection.moveAsk.sub", {
+      sottotitolo={t("selection.aside.sub", {
         n: numero(d.frames),
         peso: peso(d.size_bytes),
         cartelle: cartelle(d.folders.length),
@@ -433,7 +432,7 @@ export function ChiediSposta({
       </div>
       <div className="al-finestra__gesti">
         <button type="button" onClick={chiudi} className="al-bottone al-bottone--contorno">
-          {t("selection.moveAsk.cancel")}
+          {t("action.cancel")}
         </button>
         <button type="button" onClick={ok} className="al-bottone al-bottone--pieno">
           {t("selection.moveAsk.ok", { n: numero(d.frames) })}
@@ -507,7 +506,7 @@ export function ChiediElimina({
       <p className="al-finestra__testo al-sel__testo-41">{t("selection.deleteAsk.only")}</p>
       <div className="al-finestra__gesti">
         <button type="button" onClick={chiudi} className="al-bottone al-bottone--contorno">
-          {t("selection.moveAsk.cancel")}
+          {t("action.cancel")}
         </button>
         <button
           type="button"

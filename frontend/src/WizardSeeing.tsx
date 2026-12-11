@@ -107,7 +107,7 @@ export function WizardSeeing({
               testo={t("meteoblue.save")}
               verso={proprio ? "pieno" : "tenue"}
               spento={!scritta}
-              occupato={salva.isPending ? t("wizard.checking") : undefined}
+              occupato={salva.isPending ? t("state.checking") : undefined}
               onClick={manda}
             />
           }

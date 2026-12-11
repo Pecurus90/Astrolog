@@ -56,7 +56,7 @@ function sottoDi(r: Riga, pannelli: number): string {
   const frame =
     pannelli > 1
       ? t("planner.crea.frames.panels", { n: numero(r.frames_left ?? 0), p: numero(pannelli) })
-      : t("planner.crea.frames", { n: numero(r.frames_left ?? 0) })
+      : t("unit.frames", { n: numero(r.frames_left ?? 0) })
   if (r.done_s > 0) {
     const resto =
       r.goal_s === null
@@ -147,7 +147,7 @@ export function CartaDellePose({
             fatte: oreEMinuti(p.done_s),
           })
         : "",
-    pannelli > 1 ? t("planner.crea.total.panels", { n: numero(pannelli) }) : "",
+    pannelli > 1 ? t("unit.panels", { n: numero(pannelli) }) : "",
     p.sky === "unknown"
       ? t("planner.crea.total.noSite")
       : p.sky === "not_rising"
@@ -284,7 +284,7 @@ export function CartaDellePose({
           aria-expanded={aggiungi}
           className={"al-bottone al-bottone--tenue al-plan--inizio" + (foglio ? "" : PICCOLO)}
         >
-          {aggiungi ? t("planner.crea.add.close") : t("planner.crea.add")}
+          {aggiungi ? t("action.close") : t("planner.crea.add")}
         </button>
         {aggiungi && (
           <span className="al-plan__riga-42">

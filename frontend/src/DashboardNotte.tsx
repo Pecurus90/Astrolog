@@ -248,7 +248,7 @@ export function DashboardNotte({
                       : undefined
                     return o?.transparency != null
                       ? numero(Math.round(o.transparency))
-                      : t("dashboard.chart.unknown")
+                      : t("state.unavailable.word")
                   },
                 },
               ]
@@ -268,7 +268,7 @@ export function DashboardNotte({
                 scrivi: (i: number) => {
                   const at = passi[i]?.at
                   const q = at ? punti.find((r) => Date.parse(r.at) === Date.parse(at)) : undefined
-                  return q ? sottoOrizzonte(q.altitude_deg) : t("dashboard.chart.unknown")
+                  return q ? sottoOrizzonte(q.altitude_deg) : t("state.unavailable.word")
                 },
               },
             ]
@@ -450,7 +450,7 @@ export function DashboardNotte({
           aria-valuemin={0}
           aria-valuemax={Math.max(0, N - 1)}
           aria-valuenow={idx}
-          aria-valuetext={t("dashboard.chart.at", { ora, valori })}
+          aria-valuetext={t("unit.atValues", { ora, valori })}
           style={{
             position: "absolute",
             left: PADL,
@@ -581,9 +581,7 @@ export function DashboardNotte({
                 zIndex: 3,
               }}
             >
-              <b style={{ fontWeight: 600, fontSize: 13 }}>
-                {t("dashboard.chart.atTime", { ora })}
-              </b>
+              <b style={{ fontWeight: 600, fontSize: 13 }}>{t("unit.at", { ora })}</b>
               {serie.map((sr) => (
                 <span key={sr.n} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <i style={{ width: 8, height: 8, borderRadius: "50%", background: sr.c }} />

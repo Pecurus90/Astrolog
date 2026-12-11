@@ -16,7 +16,18 @@ ROOT = Path(__file__).resolve().parent.parent
 GLOSSARY = ROOT / "docs" / "domini" / "glossario.md"
 
 # form -> the glossary row (its code) whose 'non si dice' names it
-GUARDED = {"pose": "`frame`"}
+GUARDED = {
+    "pose": "`frame`",
+    "solo banda stretta": "`level`, `levels` (`go`, `marginal`, `nogo`)",
+    "non nota": "`state.unavailable`",
+    "carico la selezione": "`state.loading`",
+    "leggo le impostazioni": "`state.loading`",
+    "leggo i progetti": "`state.loading`",
+    "leggo il cielo di stanotte": "`state.loading`",
+    "l'app non risponde": "`state.unreachable`",
+    "l'app non ha risposto": "`state.unreachable`",
+    "sito mancante": "`state.noSite`",
+}
 SCOPE = (
     "README.md",
     "CONTRIBUTING.md",

@@ -230,8 +230,8 @@ export function ComeVa({
         ...(!n.trend && n.transparency != null
           ? [
               {
-                k: t("meteo.facts.transparency"),
-                v: t("meteo.facts.transparency.value", { v: numero(Math.round(n.transparency)) }),
+                k: t("dashboard.legend.transparency"),
+                v: t("unit.outOf100", { v: numero(Math.round(n.transparency)) }),
                 s: t("meteo.facts.transparency.note"),
               },
             ]
@@ -427,7 +427,7 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
       manca: x === null,
       esito: x === null || !o.judged || !l ? null : ESITO[l],
       op: hC == null || hC === i ? 1 : 0.35,
-      title: `${oraDelSito(o.at)} \u00b7 ${x === null ? t("weather.card.unknown") : conUnita(code, x)}${l ? ` \u00b7 ${parola(code, l)}` : ""}`,
+      title: `${oraDelSito(o.at)} \u00b7 ${x === null ? t("state.unavailable") : conUnita(code, x)}${l ? ` \u00b7 ${parola(code, l)}` : ""}`,
       on: () => g.scegliOra(i),
       click: () => g.fissa(code, i),
     }
@@ -442,7 +442,7 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
     unita: forma.unita ? t(forma.unita) : "",
     celle,
     nota: aOra
-      ? `${t("meteo.card.at", { ora: oraDelSito(qui.at) })}${fissata != null ? ` \u00b7 ${t("meteo.card.only")}` : ""}`
+      ? `${t("unit.at", { ora: oraDelSito(qui.at) })}${fissata != null ? ` \u00b7 ${t("meteo.card.only")}` : ""}`
       : m
         ? sotto(m, n)
         : "",
@@ -492,7 +492,7 @@ export function LeMisure({
   const qui = g.ora == null ? undefined : ore[g.ora]
   const sottotitolo = qui
     ? tel
-      ? t("meteo.card.at", { ora: oraDelSito(qui.at) })
+      ? t("unit.at", { ora: oraDelSito(qui.at) })
       : t("meteo.cards.at", { ora: oraDelSito(qui.at) })
     : t(tel ? "meteo.cards.sub.tel" : "meteo.cards.sub")
   const tasto = (code: Codice) => (ev: KeyboardEvent<HTMLDivElement>) => {
@@ -693,7 +693,7 @@ function Dettaglio({
           className="al-meteo__tondo-3"
           href="#"
           role="button"
-          aria-label={t("meteo.card.close")}
+          aria-label={t("action.close")}
           onClick={gesto(() => g.apri(null))}
         >
           {"\u00d7"}
@@ -801,7 +801,7 @@ function Dettaglio({
               to="/impostazioni/servizi"
               className="al-bottone al-bottone--testo al-bottone--blocco"
             >
-              {t("ui.weather.settings")}
+              {t("action.openSettings")}
             </Link>
           )}
         </div>

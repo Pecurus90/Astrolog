@@ -67,7 +67,7 @@ describe("Sposta e Riporta", () => {
       t("selection.done.moved", {
         n: "2",
         peso: peso(MB),
-        cartelle: t("selection.folders.one", { n: "1" }),
+        cartelle: t("unit.folders.one", { n: "1" }),
       }),
     )
     expect(m?.testo).toBe(t("selection.done.moved.text"))
@@ -86,7 +86,7 @@ describe("Sposta e Riporta", () => {
       "POST /api/v1/selection/frames/move": { stato: 200, corpo: { ...ESITO, done: [1] } },
     })
     await act(() => result.current.sposta([1], 3))
-    expect(result.current.messaggio?.titolo).toContain(t("selection.folders.many", { n: "3" }))
+    expect(result.current.messaggio?.titolo).toContain(t("unit.folders", { n: "3" }))
   })
 
   it("a lotti da 10: 23 frame in tre richieste, coi pesi sommati", async () => {
@@ -107,7 +107,7 @@ describe("Sposta e Riporta", () => {
       t("selection.done.moved", {
         n: "3",
         peso: peso(3 * MB),
-        cartelle: t("selection.folders.one", { n: "1" }),
+        cartelle: t("unit.folders.one", { n: "1" }),
       }),
     )
     expect(result.current.avanza).toBeNull()

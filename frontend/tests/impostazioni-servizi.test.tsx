@@ -202,7 +202,7 @@ describe("Impostazioni / Servizi, gli esiti uno per uno", () => {
     [/servizio del cielo/i, "/api/v1/services/sky-key"],
   ])("un invio che non arriva lo dice col segno del rifiuto (%s)", async (quale, rotta) => {
     const c = await prova({ stato: 500, corpo: {} }, quale)
-    await waitFor(() => expect(nota(c)).toEqual(["✕ AstroLog non risponde: chiave non inviata. Riprova."]))
+    await waitFor(() => expect(nota(c)).toEqual(["✕ Chiave non inviata: AstroLog non risponde, riprova."]))
     expect(scritture().some((s) => s.url.includes(rotta))).toBe(true)
   })
 

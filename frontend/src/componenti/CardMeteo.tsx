@@ -288,7 +288,7 @@ export function CardMeteo({
               className="al-bottone al-bottone--testo al-bottone--piccolo al-c-card-meteo__blocco-4"
               to={impostazioni}
             >
-              {t("ui.weather.settings")}
+              {t("action.openSettings")}
             </Link>
           )}
         </div>

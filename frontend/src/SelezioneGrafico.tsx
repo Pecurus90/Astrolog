@@ -352,22 +352,22 @@ export function Grafico({
     valore(m, v, f ? arcsec(f) : arcsec(vf[0] as FrameG))
   const legenda = [
     {
-      l: t("selection.legend.kept"),
+      l: t("selection.state.kept"),
       d: "M4 3h6v10h-6z",
       cls: "al-sel__legenda al-sel__legenda--tenuto",
     },
     {
-      l: t("selection.legend.keptByHand"),
+      l: t("selection.state.keptByHand"),
       d: circ(7, 7, 2.6),
       cls: "al-sel__legenda al-sel__legenda--tenuto-mano",
     },
     {
-      l: t("selection.legend.discard"),
+      l: t("selection.state.discard"),
       d: "M3.5 3.5l7 7m0 -7l-7 7",
       cls: "al-sel__legenda al-sel__legenda--scartare",
     },
     {
-      l: t("selection.legend.aside"),
+      l: t("selection.state.aside"),
       d: "M3 7h8",
       cls: "al-sel__legenda al-sel__legenda--scartata",
     },
@@ -404,7 +404,7 @@ export function Grafico({
     ...(vf.some((f) => f.state === "not_measured")
       ? [
           {
-            l: t("selection.legend.unmeasured"),
+            l: t("selection.state.notMeasured"),
             d: "M4.5 4.5h5v5h-5z",
             cls: "al-sel__legenda al-sel__legenda--non-misurato",
           },
@@ -670,7 +670,7 @@ export function Grafico({
               const f = frames[s]
               if (f) setCur(f.id)
             }}
-            aria-label={t("selection.prev")}
+            aria-label={t("shot.prev")}
             className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--icona"
           >
             {"\u2039"}
@@ -678,7 +678,7 @@ export function Grafico({
           <div
             className="al-sel__riquadro-1"
             role="slider"
-            aria-label={t("selection.chart.window")}
+            aria-label={t("chart.window.label")}
             aria-valuetext={t("selection.chart.window.text", {
               da: String(da + 1),
               a: String(da + n),
@@ -700,7 +700,7 @@ export function Grafico({
               const f = frames[s]
               if (f) setCur(f.id)
             }}
-            aria-label={t("selection.next")}
+            aria-label={t("shot.next")}
             className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--icona"
           >
             {"\u203a"}
@@ -719,7 +719,7 @@ export function Grafico({
           className="al-sel__riga-19"
           style={{ marginLeft: pc(g.x0, g.W), marginRight: pc(g.W - g.x1, g.W) }}
         >
-          <span>{t("selection.order.from")}</span>
+          <span>{t("chart.low")}</span>
           <span>{t("selection.order.to", { misura: nomeA })}</span>
         </span>
       )}

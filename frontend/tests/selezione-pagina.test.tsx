@@ -60,7 +60,7 @@ describe("il grafico vuoto dice perche'", () => {
   it("il fondo del cielo che nessun frame ha", async () => {
     selezione()
     await apriSelezione()
-    fireEvent.click(await screen.findByRole("radio", { name: t("selection.m.sky_brightness") }))
+    fireEvent.click(await screen.findByRole("radio", { name: t("measure.name.sky_brightness") }))
     await waitFor(() => expect(vuoto()).toBe(t("selection.chart.noSky")))
   })
 
@@ -73,7 +73,7 @@ describe("il grafico vuoto dice perche'", () => {
   it("una misura che nessun frame ha", async () => {
     selezione()
     await apriSelezione()
-    fireEvent.click(await screen.findByRole("radio", { name: t("selection.m.gradient") }))
+    fireEvent.click(await screen.findByRole("radio", { name: t("measure.name.gradient") }))
     await waitFor(() => expect(vuoto()).toBe(t("selection.chart.noneMeasured")))
   })
 
@@ -82,7 +82,7 @@ describe("il grafico vuoto dice perche'", () => {
     window.history.pushState({}, "", "/selezione-dei-frame")
     const { disegna } = await import("./banco")
     await disegna()
-    await waitFor(() => expect(vuoto()).toBe(t("selection.chart.empty")))
+    await waitFor(() => expect(vuoto()).toBe(t("selection.summary.none")))
   })
 })
 
@@ -96,7 +96,7 @@ describe("l'aiuto sotto il grafico", () => {
   it("una misura senza soglia accesa lo dice", async () => {
     selezione(conFrame([frame(1, { values: { eccentricity: 0.4 } })]))
     await apriSelezione()
-    fireEvent.click(await screen.findByRole("radio", { name: t("selection.m.eccentricity") }))
+    fireEvent.click(await screen.findByRole("radio", { name: t("measure.name.eccentricity") }))
     await waitFor(() =>
       expect(aiuto()).toBe(`${t("selection.chart.help")} ${t("selection.chart.noRule")}`),
     )
@@ -131,7 +131,7 @@ describe("l'aiuto sotto il grafico", () => {
   it("una misura che non ha soglie non dice niente in piu'", async () => {
     selezione(conFrame([frame(1, { values: { airmass: 1.2 } })]))
     await apriSelezione()
-    fireEvent.click(await screen.findByRole("radio", { name: t("selection.m.airmass") }))
+    fireEvent.click(await screen.findByRole("radio", { name: t("measure.name.airmass") }))
     await waitFor(() => expect(aiuto()).toBe(t("selection.chart.help")))
   })
 })
@@ -182,9 +182,9 @@ describe("Usa", () => {
     )
     selezione(conFrame(FRAMES, [{ ...TESTA, rules: regole }]))
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     fireEvent.keyDown(grafico(), { key: "ArrowLeft" })
-    const l = `${t("selection.m.fwhm")} > ${decimali(2.3, 2)}${SEC}`
+    const l = `${t("measure.name.fwhm")} > ${decimali(2.3, 2)}${SEC}`
     expect(await screen.findByText(t("selection.use.done", { soglia: l }))).toBeTruthy()
   })
 
@@ -196,9 +196,9 @@ describe("Usa", () => {
     )
     selezione(conFrame(FRAMES, [{ ...TESTA, rules: regole }]))
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     fireEvent.keyDown(grafico(), { key: "ArrowLeft" })
-    const l = `${t("selection.m.fwhm")} > ${decimali(2.3, 2)}${SEC}`
+    const l = `${t("measure.name.fwhm")} > ${decimali(2.3, 2)}${SEC}`
     const b = await screen.findByRole("button", {
       name: t("selection.use.aria", { soglia: l, setup: TESTA.setup_name, filtro: "L" }),
     })
@@ -218,13 +218,13 @@ describe("Usa", () => {
     const regole = [...REGOLE, regola("airmass", { enabled: true })]
     selezione(conFrame(FRAMES, [{ ...TESTA, rules: regole }]))
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     fireEvent.keyDown(grafico(), { key: "ArrowLeft" })
     fireEvent.keyDown(grafico(), { key: "ArrowLeft" })
     await screen.findByText("M97_L_2.fits")
     const nome = (m: string, v: string) =>
       t("selection.use.aria", {
-        soglia: `${t(`selection.m.${m}` as never)} > ${v}`,
+        soglia: `${t(`measure.name.${m}` as never)} > ${v}`,
         setup: TESTA.setup_name,
         filtro: "L",
       })
@@ -232,7 +232,7 @@ describe("Usa", () => {
     expect(
       await screen.findByRole("button", { name: nome("fwhm", `${decimali(2.2, 2)}${SEC}`) }),
     ).toBeTruthy()
-    fireEvent.click(screen.getByRole("radio", { name: t("selection.m.airmass") }))
+    fireEvent.click(screen.getByRole("radio", { name: t("measure.name.airmass") }))
     await waitFor(() =>
       expect(
         screen.queryByRole("button", { name: nome("fwhm", `${decimali(2.2, 2)}${SEC}`) }),
@@ -252,7 +252,7 @@ describe("il giudizio nel riquadro al passaggio", () => {
     )
     selezione(conFrame(frames))
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     fireEvent.pointerMove(grafico(), { clientX: 700 })
     const tip = await screen.findByRole("tooltip")
     expect(tip.querySelector(".al-riquadro__titolo")?.textContent).toBe("M97_L_2.fits")
@@ -267,8 +267,8 @@ describe("il giudizio nel riquadro al passaggio", () => {
   it("dentro, con la soglia della riga", async () => {
     selezione(conFrame([frame(1), frame(2)]))
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
-    fireEvent.click(screen.getByRole("radio", { name: t("selection.m.snr") }))
+    await screen.findByRole("region", { name: t("shot.section") })
+    fireEvent.click(screen.getByRole("radio", { name: t("measure.name.snr") }))
     fireEvent.pointerMove(grafico(), { clientX: 700 })
     const tip = await screen.findByRole("tooltip")
     expect(tip.textContent).toContain(
@@ -291,8 +291,8 @@ describe("il giudizio nel riquadro al passaggio", () => {
       ),
     )
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
-    fireEvent.click(screen.getByRole("radio", { name: t("selection.m.eccentricity") }))
+    await screen.findByRole("region", { name: t("shot.section") })
+    fireEvent.click(screen.getByRole("radio", { name: t("measure.name.eccentricity") }))
     fireEvent.pointerMove(grafico(), { clientX: 700 })
     const tip = await screen.findByRole("tooltip")
     expect(tip.querySelector(".al-riquadro__valore")?.textContent).toBe(decimali(0.4, 2))
@@ -312,7 +312,7 @@ describe("la selezione", () => {
   it("tutti: Scarta, Tieni, Torna alle soglie e Riporta indietro, e quanti", async () => {
     selezione()
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     trascina(100, 950)
     const b = await waitFor(barra)
     expect(
@@ -341,7 +341,7 @@ describe("la selezione", () => {
   it("Tieni tiene a mano chi le soglie scartano, e rimette alle soglie chi no", async () => {
     selezione()
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     trascina(100, 950)
     fireEvent.click(
       within(await waitFor(barra)).getByRole("button", { name: t("selection.frame.keep") }),
@@ -356,7 +356,7 @@ describe("la selezione", () => {
   it("Torna alle soglie solo per le scelte a mano", async () => {
     selezione()
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     trascina(100, 950)
     fireEvent.click(
       within(await waitFor(barra)).getByRole("button", { name: t("selection.frame.toRules") }),
@@ -368,7 +368,7 @@ describe("la selezione", () => {
   it("Riporta indietro solo quelli in scartate", async () => {
     selezione()
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     trascina(100, 950)
     fireEvent.click(
       within(await waitFor(barra)).getByRole("button", { name: t("selection.aside.return") }),
@@ -380,7 +380,7 @@ describe("la selezione", () => {
   it("solo frame tenuti dalle soglie: Scarta e Tieni, niente altro", async () => {
     selezione()
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     trascina(100, 300)
     const b = await waitFor(barra)
     const nomi = within(b)
@@ -395,7 +395,7 @@ describe("la selezione", () => {
   it("solo quello in scartate: solo Riporta indietro", async () => {
     selezione()
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     trascina(900, 990, true)
     const nomi = within(await waitFor(barra))
       .getAllByRole("button")
@@ -408,7 +408,7 @@ describe("la selezione", () => {
   it("cambiare linguetta toglie la selezione", async () => {
     selezione()
     await apriSelezione()
-    await screen.findByRole("region", { name: t("selection.frame") })
+    await screen.findByRole("region", { name: t("shot.section") })
     trascina(100, 950)
     await waitFor(barra)
     fireEvent.click(
@@ -433,7 +433,7 @@ describe("le tendine e la vista", () => {
     fireEvent.change(confronto, { target: { value: "snr" } })
     await waitFor(() => expect(confronto.value).toBe("snr"))
     expect(
-      screen.getByText(t("selection.legend.second", { misura: t("selection.m.snr") })),
+      screen.getByText(t("selection.legend.second", { misura: t("measure.name.snr") })),
     ).toBeTruthy()
     fireEvent.change(confronto, { target: { value: "" } })
     await waitFor(() => expect(confronto.value).toBe(""))
@@ -442,12 +442,12 @@ describe("le tendine e la vista", () => {
     fireEvent.change(altre, { target: { value: "trails" } })
     await waitFor(() => expect(altre.value).toBe("trails"))
     expect(
-      screen.getByRole("radio", { name: t("selection.m.fwhm") }).getAttribute("aria-checked"),
+      screen.getByRole("radio", { name: t("measure.name.fwhm") }).getAttribute("aria-checked"),
     ).toBe("false")
     fireEvent.change(altre, { target: { value: "" } })
     await waitFor(() =>
       expect(
-        screen.getByRole("radio", { name: t("selection.m.fwhm") }).getAttribute("aria-checked"),
+        screen.getByRole("radio", { name: t("measure.name.fwhm") }).getAttribute("aria-checked"),
       ).toBe("true"),
     )
   })
@@ -456,8 +456,8 @@ describe("le tendine e la vista", () => {
     selezione()
     await apriSelezione()
     const gruppo = await screen.findByRole("radiogroup", { name: t("selection.view") })
-    const barre = within(gruppo).getByRole("radio", { name: t("selection.view.bars") })
-    const linee = within(gruppo).getByRole("radio", { name: t("selection.view.lines") })
+    const barre = within(gruppo).getByRole("radio", { name: t("chart.view.barre") })
+    const linee = within(gruppo).getByRole("radio", { name: t("chart.view.linee") })
     expect([barre.getAttribute("aria-checked"), linee.getAttribute("aria-checked")]).toEqual([
       "true",
       "false",

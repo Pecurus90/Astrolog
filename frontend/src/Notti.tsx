@@ -46,7 +46,7 @@ const SCHELETRO_DESK: (CartaScheletro | PilaScheletro)[] = [
     col: "span 8",
     h: "560px",
     blocchi: [
-      { riga: [{ h: "28px", w: "300px" }, t("nights.loading")], tra: true },
+      { riga: [{ h: "28px", w: "300px" }, t("state.loading")], tra: true },
       { h: "64px", w: "240px" },
       { griglia: "1.4fr 1fr", gap: "12px", h: "150px", figli: [{ r: "22px" }, { r: "22px" }] },
       { flex: "1" },
@@ -74,7 +74,7 @@ const SCHELETRO_DESK: (CartaScheletro | PilaScheletro)[] = [
 ]
 // loading skeleton cards of the Nights page on phone
 const SCHELETRO_TEL: CartaScheletro[] = [
-  { h: "390px", gap: "12px", blocchi: [t("nights.loading"), { flex: "1" }] },
+  { h: "390px", gap: "12px", blocchi: [t("state.loading"), { flex: "1" }] },
   { h: "420px", blocchi: [{ h: "100%" }] },
 ]
 
@@ -87,7 +87,7 @@ const CIELO: Record<string, Chiave> = {
   go: PAROLA[ESITO.go],
   marginal: PAROLA[ESITO.marginal],
   nogo: PAROLA[ESITO.nogo],
-  unknown: "nights.sky.silent",
+  unknown: "state.noWeather",
 }
 
 // the label of a criterion option: constellation, sky word, setup, filter or plain name
@@ -194,15 +194,15 @@ export function Notti() {
         <div className="al-notti__riga-1">
           <TutteLeNotti />
         </div>
-        <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("nights.gone")} testo={t("nights.gone.why")} azione={t("nights.gone.how")} onAzione={() => void vai("/notti")} />
+        <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("window.gone")} testo={t("nights.gone.why")} azione={t("nights.gone.how")} onAzione={() => void vai("/notti")} />
       </>
     )
   } else if (lista.isPending) {
-    corpo = <Scheletro formato={formato} carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK} testo={t("nights.loading")} />
+    corpo = <Scheletro formato={formato} carte={tel ? SCHELETRO_TEL : SCHELETRO_DESK} testo={t("state.loading")} />
   } else if (!prima) {
     // solo senza nessuna pagina: un giro di rinnovo o \u00ABCarica altre\u00BB che falliscono tengono i dati
     corpo = (
-      <Avviso tipo="pagina" formato={formato} segno="!" titolo={t("nights.failed")} azione={t("nights.retry")} onAzione={() => void lista.refetch()} />
+      <Avviso tipo="pagina" formato={formato} segno="!" titolo={t("nights.failed")} azione={t("action.retry")} onAzione={() => void lista.refetch()} />
     )
   } else if (prima.empty) {
     corpo = <Vuoto pagina={prima} formato={formato} vai={(a) => void vai(a)} />
@@ -238,7 +238,7 @@ export function Notti() {
     const stato = righeDiStato(prima)
     const fuori = vociFuori(prima)
     const notteProt = solaPersa ? (
-      <Avviso tipo="pagina" formato={formato} segno="?" colonne={8} titolo={t("nights.gone")} testo={t("nights.gone.why")} />
+      <Avviso tipo="pagina" formato={formato} segno="?" colonne={8} titolo={t("window.gone")} testo={t("nights.gone.why")} />
     ) : (
       protagonista && (
       <Protagonista
@@ -375,14 +375,14 @@ export function Notti() {
                   <span className="al-notti__testo-1">{t("nights.criteria")}</span>
                   <span className="al-notti__testo-2">
                     {attivi
-                      ? `${t("nights.criteria.on", { n: attivi })} \u00B7 ${t("nights.month.nights", { n: numero(prima.total) })}`
+                      ? `${t("nights.criteria.on", { n: attivi })} \u00B7 ${t("unit.nights", { n: numero(prima.total) })}`
                       : t("nights.criteria.none")}
                   </span>
                 </span>
                 <span className="al-notti__riga-14">
                   <Filtri parte="togli" attivi={attivi} onTogli={togli} formato="desktop" />
                   <a href="#" onClick={gesto(() => setCriteriAperti(!criteriAperti))} aria-expanded={criteriAperti ? "true" : "false"} className="al-bottone al-bottone--tenue al-bottone--piccolo al-bottone--blocco al-bottone--a-sinistra">
-                    {t(criteriAperti ? "nights.criteria.close" : "nights.criteria.open")}
+                    {t(criteriAperti ? "action.close" : "nights.criteria.open")}
                     <span className="al-notti__testo-8" aria-hidden="true">{criteriAperti ? "\u25B4" : "\u25BE"}</span>
                   </a>
                 </span>
@@ -402,7 +402,7 @@ export function Notti() {
               altre={
                 lista.hasNextPage || lista.isFetchNextPageError
                   ? {
-                      testo: t(lista.isFetchingNextPage ? "nights.more.busy" : lista.isFetchNextPageError ? "nights.retry" : "nights.more"),
+                      testo: t(lista.isFetchingNextPage ? "state.loading" : lista.isFetchNextPageError ? "action.retry" : "nights.more"),
                       spento: lista.isFetchingNextPage,
                       occupato: lista.isFetchingNextPage,
                       errore: lista.isFetchNextPageError,
@@ -489,7 +489,7 @@ function CalendarioDelMese({
     onMese(meseIso(d.toISOString()))
   }
   const conta = mese.nights
-    ? `${t("nights.month.nights", { n: numero(mese.nights) })} \u00B7 ${t("nights.month.good", { n: numero(mese.good) })}`
+    ? `${t("unit.nights", { n: numero(mese.nights) })} \u00B7 ${t("nights.month.good", { n: numero(mese.good) })}`
     : t("nights.month.none")
   return (
     <CalendarioNotti
@@ -531,9 +531,9 @@ const DOVE: Record<"review" | "site" | "date", string> = {
 function righeDiStato(p: Elenco): RigaDiStato[] {
   const quanti = (dove: string) => p.waiting.find((w) => w.answer_at === dove)?.frames ?? 0
   const righe: RigaDiStato[] = []
-  if (quanti("site")) righe.push({ s: "!", t: t("nights.waiting.site", { n: numero(quanti("site")) }), a: { testo: t("nights.waiting.site.how"), dove: DOVE.site } })
-  if (quanti("review")) righe.push({ s: "!", t: t("nights.waiting.review", { n: numero(quanti("review")) }), a: { testo: t("nights.waiting.review.how"), dove: DOVE.review } })
-  if (quanti("date")) righe.push({ s: "?", t: t("nights.waiting.date", { n: numero(quanti("date")) }), a: { testo: t("nights.waiting.review.how"), dove: DOVE.date } })
+  if (quanti("site")) righe.push({ s: "!", t: t("nights.waiting.site", { n: numero(quanti("site")) }), a: { testo: t("action.openSettings"), dove: DOVE.site } })
+  if (quanti("review")) righe.push({ s: "!", t: t("nights.waiting.review", { n: numero(quanti("review")) }), a: { testo: t("action.openReview"), dove: DOVE.review } })
+  if (quanti("date")) righe.push({ s: "?", t: t("nights.waiting.date", { n: numero(quanti("date")) }), a: { testo: t("action.openReview"), dove: DOVE.date } })
   if (p.still_reading) righe.push({ s: "?", t: t("nights.reading", { pct: p.reading_done_pct ?? 0 }) })
   return righe
 }
@@ -562,11 +562,11 @@ function Righe({ righe, formato, vai }: { righe: RigaDiStato[]; formato: Formato
 
 // title, text and action of the empty Nights page, by why it is empty
 const VUOTI: Record<NonNullable<Elenco["empty"]>, { titolo: Chiave; testo: Chiave; azione?: Chiave; dove?: string }> = {
-  no_folders: { titolo: "nights.empty.noFolders", testo: "nights.empty.noFolders.why", azione: "nights.empty.noFolders.how", dove: "/impostazioni/cartelle" },
-  no_frames: { titolo: "nights.empty.noFrames", testo: "nights.empty.noFrames.why", azione: "nights.empty.noFrames.how", dove: "/impostazioni/cartelle" },
-  no_site: { titolo: "nights.empty.noSite", testo: "nights.empty.noSite.why", azione: "nights.empty.noSite.how", dove: "/impostazioni/siti" },
+  no_folders: { titolo: "nights.empty.noFolders", testo: "nights.empty.noFolders.why", azione: "action.chooseFolder", dove: "/impostazioni/cartelle" },
+  no_frames: { titolo: "nights.empty.noFrames", testo: "nights.empty.noFrames.why", azione: "action.addFolders", dove: "/impostazioni/cartelle" },
+  no_site: { titolo: "state.noSite", testo: "nights.empty.noSite.why", azione: "action.addSite", dove: "/impostazioni/siti" },
   reading: { titolo: "nights.empty.reading", testo: "nights.empty.reading.why" },
-  waiting: { titolo: "nights.empty.waiting", testo: "nights.empty.waiting.why", azione: "nights.empty.waiting.how", dove: "/da-confermare" },
+  waiting: { titolo: "nights.empty.waiting", testo: "nights.empty.waiting.why", azione: "action.openReview", dove: "/da-confermare" },
 }
 
 // page notice shown when there are no nights yet, with the step that fixes it

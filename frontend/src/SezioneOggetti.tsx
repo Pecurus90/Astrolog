@@ -202,8 +202,8 @@ function Identificato({
   const [scritto, setScritto] = useState(risposta?.name ?? "")
   const [altro, setAltro] = useState(Boolean(risposta?.name))
   const scelta = risposta?.not_an_object ? NON_OGGETTO : altro ? ALTRO_NOME : null
-  const frames = t("review.frames", { n: numero(scheda.frames) })
-  const gestoDetto = t(aperta ? "frame.close" : "review.fix")
+  const frames = t("unit.frames", { n: numero(scheda.frames) })
+  const gestoDetto = t(aperta ? "action.close" : "review.fix")
   const manda = (quale: string | null, nuovo: string) => {
     setAltro(quale === ALTRO_NOME)
     setScritto(nuovo)
@@ -345,18 +345,18 @@ function proveDi(scheda: Scheda): Prova[] {
     ...campo,
     gruppo.night
       ? { nome: t("review.proof.night"), righe: righeDelleNotti([gruppo.night]) }
-      : { nome: t("review.proof.night"), righe: [t("review.unknown.f")], tenue: true },
+      : { nome: t("review.proof.night"), righe: [t("state.unavailable")], tenue: true },
     {
       nome: t("review.proof.gear"),
-      righe: [strumenti || t("review.unknown.mp")],
+      righe: [strumenti || t("state.unavailable")],
       tenue: !strumenti,
     },
     {
       nome: t("review.proof.pointing"),
-      righe: [puntamento ?? t("review.unknown.m")],
+      righe: [puntamento ?? t("state.unavailable")],
       tenue: puntamento === null,
     },
-    { nome: t("review.proof.span"), righe: [arco ?? t("review.unknown.mp")], tenue: arco === null },
+    { nome: t("review.proof.span"), righe: [arco ?? t("state.unavailable")], tenue: arco === null },
   ]
 }
 

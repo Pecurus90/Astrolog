@@ -181,7 +181,7 @@ export function Scheletro({
         className="al-c-scheletro__blocco-2"
         role="status"
         aria-live="polite"
-        aria-label={testo || t("ui.loading")}
+        aria-label={testo || t("state.loading")}
         style={{
           display: telefono && !griglia ? "flex" : "grid",
           gridTemplateColumns: griglia ?? (telefono ? "none" : "repeat(12,minmax(0,1fr))"),

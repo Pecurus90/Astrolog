@@ -42,7 +42,7 @@ export const MISURE_DETTAGLIO = {
 
 /** Optics and camera in full, "ottica non indicata" for the missing one (board `defC`). */
 export function coppiaDelSetup(r: Setup): string {
-  return t("gear.rig.pair", {
+  return t("object.production.title", {
     ottica: r.optics ?? t("gear.rig.noOptics"),
     camera: r.camera ?? t("gear.rig.noCamera"),
   })

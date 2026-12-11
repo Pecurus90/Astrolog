@@ -53,7 +53,7 @@ di Marco:
   76 piene, 684 senza, 2024-2026, storico Open-Meteo): l'86% delle notti piene sopra 70, delle
   notti senza frame il 21% (due terzi con la Luna oltre il 50%); 60/35 e 80/50 peggio.
 - **Ore di posa** = somma di (Trasparenza / 100) x ore di buio, divisa per banda della Luna: "4,6
-  ore di posa: 3,1 in banda larga, 1,5 solo banda stretta". Sostituisce le ore utili da 60.
+  ore di posa: 3,1 in banda larga, 1,5 solo banda stretta". Sostituisce le ore utili da 60. <!-- glossario-ok -->
 - **Seeing**: la sua parola (soglie sopra), fuori dal voto: a una nebulosa toglie dettaglio, non
   segnale (manuale ING sul S/N degli oggetti estesi). Senza chiave meteoblue la parola viene dal
   jet stream, detto. Nessun setup serve.

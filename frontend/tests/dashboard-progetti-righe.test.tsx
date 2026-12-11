@@ -179,14 +179,14 @@ describe("una riga della Dashboard", () => {
     }
   })
 
-  it("stanotte senza posa nota: un punto di domanda e serve la previsione, il resto c'e'", async () => {
+  it("stanotte senza posa nota: un trattino e serve la previsione, il resto c'e'", async () => {
     await montaDashboard({
       altre: progetti([riga({ tonight: { ...STANOTTE, exposure_s: null } })]),
     })
     const r = righe(await carta())[0] as HTMLElement
     expect(
       [...r.querySelectorAll(".al-dash__colonna-12")].map((x) => x.firstChild?.textContent),
-    ).toEqual(["?", "22:10", "74°"])
+    ).toEqual(["\u2014", "22:10", "74°"])
     expect(r.querySelector(".al-dash__colonna-12 .al-dash__testo-17")?.textContent).toBe(
       "serve la previsione",
     )

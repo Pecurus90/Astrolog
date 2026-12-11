@@ -45,7 +45,7 @@ async function dettaglio(id: number): Promise<Dettaglio> {
     params: { path: { night_id: id } },
   })
   if (response.status === 404) throw new NonTrovata()
-  if (error) throw new Error(t("window.failed"))
+  if (error) throw new Error(t("state.unreachable"))
   return data
 }
 
@@ -54,7 +54,7 @@ async function misure(id: number) {
   const { data, error } = await api.GET("/api/v1/nights/{night_id}/measures", {
     params: { path: { night_id: id } },
   })
-  if (error) throw new Error(t("window.failed"))
+  if (error) throw new Error(t("state.unreachable"))
   return data
 }
 
@@ -93,7 +93,7 @@ export function TuttoDellaNotte({
         carte={SCHELETRO}
         griglia="minmax(0,1fr)"
         gap={L.gap}
-        testo={t("window.loading")}
+        testo={t("state.loading")}
       />
     )
   } else if (notte.error instanceof NonTrovata) {
@@ -112,9 +112,9 @@ export function TuttoDellaNotte({
         tipo="pagina"
         formato={formato}
         segno="!"
-        titolo={t("window.failed")}
+        titolo={t("state.unreachable")}
         testo={t("window.failed.text")}
-        azione={t("window.retry")}
+        azione={t("action.retry")}
         onAzione={() => void notte.refetch()}
       />
     )
@@ -146,8 +146,8 @@ export function TuttoDellaNotte({
             <Avviso
               formato={formato}
               segno="!"
-              titolo={t("window.failed")}
-              azione={t("window.retry")}
+              titolo={t("state.unreachable")}
+              azione={t("action.retry")}
               onAzione={() => void mis.refetch()}
             />
           )}
@@ -184,13 +184,13 @@ function Testa({
   const conOre = !nessunaDurata(n.integration_s, n.untimed)
   const orario = ` \u00b7 ${
     d.first_start && d.last_end
-      ? t("window.span", { da: oraDelSito(d.first_start), a: oraDelSito(d.last_end) })
+      ? t("unit.span", { da: oraDelSito(d.first_start), a: oraDelSito(d.last_end) })
       : t("window.span.untimed")
   }`
-  const grande = conOre ? oreEMinuti(n.integration_s) : t("window.frames", { n: numero(n.frames) })
+  const grande = conOre ? oreEMinuti(n.integration_s) : t("unit.frames", { n: numero(n.frames) })
   const sotto = conOre
-    ? `${t("window.frames", { n: numero(n.frames) })} \u00B7 ${t("window.objects", { n: n.objects.length })}`
-    : t("window.untimed")
+    ? `${t("unit.frames", { n: numero(n.frames) })} \u00B7 ${t("unit.objects", { n: n.objects.length })}`
+    : t("state.untimed")
   const kpi = medianeInTesta(m)
   const c = cielo(n)
   const esito = (
@@ -249,7 +249,7 @@ export function distanza(f: components["schemas"]["ObjectFacts"]): string {
 export function estensione(f: components["schemas"]["ObjectFacts"]): string {
   return f.extent_ly != null
     ? t("window.fact.extent.value", { n: numero(f.extent_ly) })
-    : t("window.fact.extent.none")
+    : t("state.unavailable.word")
 }
 
 // the night's objects card: each with type, constellation, distance, size, frames and link
@@ -319,7 +319,7 @@ function Oggetti({
                   <span className="al-c-riepilogo__testo-18">
                     {!nessunaDurata(o.integration_s, o.untimed)
                       ? oreEMinuti(o.integration_s)
-                      : t("window.frames", { n: numero(o.frames) })}
+                      : t("unit.frames", { n: numero(o.frames) })}
                   </span>
                 </span>
               </span>

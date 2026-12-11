@@ -186,7 +186,7 @@ describe("la finestra dell'oggetto", () => {
     expect(await within(f).findByText("fuori catalogo")).toBeDefined()
     expect(within(f).getByText("Tipo non disponibile")).toBeDefined()
     expect(within(f).getByText("Costellazione non disponibile")).toBeDefined()
-    expect(within(f).getByText("Filtri non indicati")).toBeDefined()
+    expect(within(f).getByText("Filtri non disponibili")).toBeDefined()
   })
 
   it("le notti portano alla loro pagina, con le ore dell'oggetto e il cielo della notte", async () => {
@@ -228,7 +228,7 @@ describe("la finestra dell'oggetto", () => {
     const schede = await within(f).findAllByRole("tab")
     expect(schede.map((s) => s.getAttribute("aria-selected"))).toEqual(["true", "false"])
     expect(chiamate().some((u) => u.includes("production=2%3A1"))).toBe(true)
-    expect(schede[1]?.textContent).toMatch(/ottica non indicata.*ASI533/)
+    expect(schede[1]?.textContent).toMatch(/ottica non disponibile.*ASI533/)
 
     fireEvent.click(schede[1] as HTMLElement)
     expect(chiamate().some((u) => u.includes("production=none%3A5"))).toBe(true)
@@ -414,14 +414,14 @@ describe("la finestra dell'oggetto, quando i dati sono pochi", () => {
     const parte = { ...M31, untimed: 12 }
     const f = await apriM31(scheda(parte))
     expect(
-      await within(f).findByText(t("object.untimed", { frame: "120 frame", n: "12" })),
+      await within(f).findByText(t("unit.untimed.after", { testo: "120 frame", n: "12" })),
     ).toBeDefined()
     pulisci()
     const nessuna = { ...M31, integration_s: 0, untimed: 120 }
     const g = await apriM31(scheda(nessuna))
     const testa = await within(g).findByRole("region", { name: t("window.summary") })
     expect(within(testa).getByText("120 frame")).toBeDefined()
-    expect(within(testa).getByText(t("window.untimed"))).toBeDefined()
+    expect(within(testa).getByText(t("state.untimed"))).toBeDefined()
   })
 
   it("nel catalogo senza tipo ne' costellazione: le lineette; poco piu' piccolo della Luna", async () => {
@@ -465,8 +465,8 @@ describe("la finestra dell'oggetto, quando i dati sono pochi", () => {
     })
     fireEvent.click(await apriDi("M 31"))
     const f = await finestra()
-    expect(await within(f).findByText(t("window.failed"))).toBeDefined()
-    expect(within(f).getByRole("button", { name: t("window.retry") })).toBeDefined()
+    expect(await within(f).findByText(t("state.unreachable"))).toBeDefined()
+    expect(within(f).getByRole("button", { name: t("action.retry") })).toBeDefined()
   })
 
   it("quando l'oggetto non c'e' piu', la x chiude lo stesso (v77)", async () => {
@@ -476,7 +476,7 @@ describe("la finestra dell'oggetto, quando i dati sono pochi", () => {
     fireEvent.click(await apriDi("M 31"))
     const f = await finestra()
     await within(f).findByText(t("object.gone"))
-    fireEvent.click(within(f).getByRole("link", { name: t("ui.close") }))
+    fireEvent.click(within(f).getByRole("link", { name: t("action.close") }))
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 

@@ -58,7 +58,7 @@ export function CartaPrimaLettura({
         aria-disabled={ferma ? "true" : undefined}
         onClick={gesto(() => rimanda.mutate())}
       >
-        {t("projects.offers.later")}
+        {t("action.decideLater")}
       </a>
     </span>
   )

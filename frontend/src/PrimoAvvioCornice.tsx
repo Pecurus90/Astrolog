@@ -262,10 +262,10 @@ export function AvvioInAttesa() {
       >
         <Scheletro
           formato={formato}
-          testo={t("wizard.loading")}
+          testo={t("state.loading")}
           // [T] Primo avvio.dc.html `appSk` (186)
           carte={[
-            { h: "120px", blocchi: [{ h: "32px", w: "50%" }, t("wizard.loading")] },
+            { h: "120px", blocchi: [{ h: "32px", w: "50%" }, t("state.loading")] },
             { h: "280px", blocchi: [{ h: "28px", w: "40%" }, { flex: "1" }] },
           ]}
         />
@@ -278,9 +278,9 @@ export function AvvioInAttesa() {
 export function AvvioNonRisponde({ onRiprova }: { onRiprova: () => void }) {
   return (
     <AvvisoDiAvvio
-      titolo={t("wizard.unreachable")}
+      titolo={t("state.unreachable")}
       testo={t("wizard.unreachable.text")}
-      azione={t("wizard.retry")}
+      azione={t("action.retry")}
       onAzione={onRiprova}
     />
   )

@@ -84,7 +84,7 @@ describe("Da confermare -- i frame senza data", () => {
     const dove = await cartella()
     expect(dove.querySelector("h3")?.textContent).toBe(CARTELLA)
     expect(prove(dove)).toEqual([
-      "Data nei file=Non indicata",
+      "Data nei file=Non disponibile",
       "Data del file sul disco=3 set 2025: \u00e8 quella della copia, non della ripresa",
     ])
     expect(voci(dove)).toEqual([

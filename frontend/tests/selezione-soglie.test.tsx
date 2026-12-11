@@ -52,7 +52,9 @@ function disegna(campi: Partial<Props> = {}) {
 const conRegole = (...rules: Regola[] | ReturnType<typeof regola>[]) =>
   disegna({ dettaglio: dettaglio({ rules }) })
 const campo = (m: string) =>
-  screen.getByLabelText(t("selection.rules.value", { misura: nomeMisura(m) })) as HTMLInputElement
+  screen.getByLabelText(
+    t("settings.selection.value", { misura: nomeMisura(m) }),
+  ) as HTMLInputElement
 const riga = (m: string) => campo(m).closest(".al-sel__centro-5") as HTMLElement
 const mandate = (p: Props) => (p.manda as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0])
 
@@ -77,7 +79,7 @@ describe("il valore nel campo", () => {
 
 describe("il confronto", () => {
   const tendina = () =>
-    screen.getAllByLabelText(t("selection.rules.comparison", { misura: "FWHM" }))[0] as HTMLElement
+    screen.getAllByLabelText(t("settings.selection.cmp", { misura: "FWHM" }))[0] as HTMLElement
 
   it("si apre e si chiude, col segno scelto segnato e la freccia", () => {
     conRegole(regola("fwhm"))
@@ -468,12 +470,12 @@ describe("la formula", () => {
         ],
       ],
       [
-        t("selection.add.g.stars"),
+        t("measure.group.stars_shape"),
         ["PSFResidual", "FWHMSigma", "EccentricitySigma", "StelleSature"],
       ],
-      [t("selection.add.g.signal"), ["PSFFlux", "PSFMeanFlux", "PSFCount"]],
+      [t("measure.group.signal"), ["PSFFlux", "PSFMeanFlux", "PSFCount"]],
       [
-        t("selection.add.g.pixels"),
+        t("measure.group.background"),
         [
           "Median",
           "Sigma",
@@ -513,9 +515,9 @@ describe("la testa e Applica", () => {
 
   it("senza bozza Applica non vale e non c'e' l'avviso", () => {
     const { p } = disegna()
-    expect(applica().textContent).toBe(t("selection.rules.apply"))
+    expect(applica().textContent).toBe(t("action.apply"))
     expect(applica().getAttribute("aria-disabled")).toBe("true")
-    expect(screen.queryByText(new RegExp(t("selection.rules.pending")))).toBeNull()
+    expect(screen.queryByText(new RegExp(t("review.inHand.word")))).toBeNull()
     fireEvent.click(applica())
     expect(p.applica).not.toHaveBeenCalled()
   })
@@ -529,7 +531,7 @@ describe("la testa e Applica", () => {
     })
     expect(applica().textContent).toBe(t("selection.rules.apply.many", { n: numero(2) }))
     expect(applica().getAttribute("aria-disabled")).toBe("false")
-    expect(screen.getByText(new RegExp(t("selection.rules.pending")))).toBeDefined()
+    expect(screen.getByText(new RegExp(t("review.inHand.word")))).toBeDefined()
     fireEvent.click(applica())
     expect(p.applica).toHaveBeenCalledOnce()
   })

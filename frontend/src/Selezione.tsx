@@ -148,7 +148,7 @@ export function Selezione() {
       <Scheletro
         formato={formato}
         carte={[{ h: "420px" }, { h: "96px" }, { h: "520px" }]}
-        testo={t("selection.loading")}
+        testo={t("state.loading")}
       />
     )
   else if (!v)
@@ -158,7 +158,7 @@ export function Selezione() {
         formato={formato}
         segno="!"
         titolo={t("selection.failed")}
-        azione={t("selection.retry")}
+        azione={t("action.retry")}
         onAzione={() => void vista.refetch()}
       />
     )
@@ -383,7 +383,7 @@ function Piena({
     .join(" ")
   const misurati = frames.filter((f) => f.values[misura] !== undefined)
   const vuoto = !linguetta
-    ? t("selection.chart.empty")
+    ? t("selection.summary.none")
     : misurati.length
       ? ""
       : frames.length && frames.every((f) => f.state === "not_measured")
@@ -414,16 +414,9 @@ function Piena({
         sposta={() => setFinestra("sposta")}
         formato={formato}
       />
-      <Carta
-        formato={formato}
-        padding="var(--sel-carta-pad)"
-        gap={16}
-        etichetta={t("selection.chart")}
-      >
+      <Carta formato={formato} padding="var(--sel-carta-pad)" gap={16} etichetta={t("chart.title")}>
         <div className="al-sel__riga-7">
-          <h2 className="al-sel__testo-17">
-            {t(tel ? "selection.chart.phone" : "selection.chart")}
-          </h2>
+          <h2 className="al-sel__testo-17">{t(tel ? "selection.chart.phone" : "chart.title")}</h2>
           {tel && (
             <PillolaScelta
               classe="al-scelta--sottili"
@@ -497,7 +490,7 @@ function Piena({
             formato={formato}
             opzioni={vista.tabs.map((x) => ({
               l: nomeLinguetta(x),
-              c: t("selection.combo.frames", { n: numero(x.frames) }),
+              c: t("unit.frames", { n: numero(x.frames) }),
               sel: x.key === linguetta?.key,
               on: () => {
                 setTab(x.key)
@@ -719,8 +712,8 @@ function Piena({
 // switch between bar and line view of the selection chart
 function SceltaVista({ linee, setLinee }: { linee: boolean; setLinee: (l: boolean) => void }) {
   const voci = [
-    { k: false, l: t("selection.view.bars"), d: "M5 20V10M10 20V4M15 20v-7M20 20v-11" },
-    { k: true, l: t("selection.view.lines"), d: "M3 18l5-6 4 4 9-10" },
+    { k: false, l: t("chart.view.barre"), d: "M5 20V10M10 20V4M15 20v-7M20 20v-11" },
+    { k: true, l: t("chart.view.linee"), d: "M3 18l5-6 4 4 9-10" },
   ]
   return (
     <div

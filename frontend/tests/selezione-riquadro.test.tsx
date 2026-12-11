@@ -135,7 +135,7 @@ describe("lo stato e il suo perche'", () => {
       verdicts: [FUORI, { ...FUORI, rule: "stars", comparison: "<", bound: 100 }] as never,
     })
     expect(perche(disegna({ f }).c)).toBe(
-      `FWHM > ${decimali(2.9, 2)}${SEC} \u00b7 ${t("selection.m.stars")} < ${decimali(100, 0)}`,
+      `FWHM > ${decimali(2.9, 2)}${SEC} \u00b7 ${t("measure.name.stars")} < ${decimali(100, 0)}`,
     )
   })
 
@@ -163,7 +163,7 @@ describe("lo stato e il suo perche'", () => {
     }).c
     expect(perche(c)).toBe(
       t("selection.state.wouldDiscard", {
-        motivi: `FWHM > ${decimali(2.9, 2)}${SEC} \u00b7 ${t("selection.m.stars")} < ${decimali(100, 0)}`,
+        motivi: `FWHM > ${decimali(2.9, 2)}${SEC} \u00b7 ${t("measure.name.stars")} < ${decimali(100, 0)}`,
       }),
     )
     cleanup()
@@ -233,7 +233,7 @@ describe("Scarta e Tieni", () => {
     [
       { state: "discard" },
       "true",
-      "selection.frame.discarded",
+      "selection.discard",
       true,
       "false",
       "selection.frame.keepAnyway",
@@ -242,7 +242,7 @@ describe("Scarta e Tieni", () => {
     [
       { state: "discard_by_hand" },
       "true",
-      "selection.frame.discarded",
+      "selection.discard",
       false,
       "false",
       "selection.frame.keep",
@@ -290,8 +290,8 @@ describe("Scarta e Tieni", () => {
 
   it("le frecce chiedono il frame prima e dopo", () => {
     const { p } = disegna()
-    fireEvent.click(screen.getByRole("button", { name: t("selection.prev") }))
-    fireEvent.click(screen.getByRole("button", { name: t("selection.next") }))
+    fireEvent.click(screen.getByRole("button", { name: t("shot.prev") }))
+    fireEvent.click(screen.getByRole("button", { name: t("shot.next") }))
     expect(p.vai).toHaveBeenNthCalledWith(1, -1)
     expect(p.vai).toHaveBeenNthCalledWith(2, 1)
   })
@@ -342,7 +342,7 @@ describe("le misure", () => {
     const r = righe(disegna({ f, regole }).c)
     expect(r.map((x) => x.slice(0, 2))).toEqual([
       ["FWHM", `${decimali(3.4, 2)}${SEC}`],
-      [t("selection.m.stars"), "\u2014"],
+      [t("measure.name.stars"), "\u2014"],
       ["SNR", "\u2014"],
     ])
     expect(r[0]?.[2]).toContain(t("selection.verdict.out"))
@@ -478,7 +478,7 @@ describe("le soglie applicate, sul telefono", () => {
     ])
     expect(righe).toEqual([
       [`FWHM \u2265 ${decimali(2.9, 2)} px`, t("selection.rules.count", { n: "3" })],
-      [`${t("selection.m.stars")} \u2264 ${decimali(100, 0)}`, t("selection.rules.count.silent")],
+      [`${t("measure.name.stars")} \u2264 ${decimali(100, 0)}`, t("selection.rules.count.silent")],
       ["SNR < ", t("selection.rules.count", { n: "2" })],
     ])
     expect(container.querySelector(".al-sel__testo-8")?.textContent).toBe(

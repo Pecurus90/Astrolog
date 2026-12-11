@@ -136,7 +136,10 @@ describe("la carta del setup", () => {
   it("ottica e camera non indicate", async () => {
     attrezzatura({ rigs: [{ ...SETUP, optics: null, camera: null, optics_id: null }] })
     await apriAttrezzatura()
-    expect(chi(await carta())).toEqual(["otticaottica non indicata", "cameracamera non indicata"])
+    expect(chi(await carta())).toEqual([
+      "otticaottica non disponibile",
+      "cameracamera non disponibile",
+    ])
   })
 
   it("Rinomina apre e chiude il modulo, e dice se e' aperto", async () => {

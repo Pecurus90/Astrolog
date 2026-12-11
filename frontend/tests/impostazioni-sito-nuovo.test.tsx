@@ -168,7 +168,7 @@ describe("Impostazioni / Nuovo sito", () => {
       target: { value: "Grappa" },
     })
     fireEvent.click(within(carta).getByText("Cerca"))
-    fireEvent.click(await within(carta).findByText("Cerco…"))
+    fireEvent.click(await within(carta).findByText("Ricerca…"))
     lascia()
     await within(carta).findByRole("group", { name: "Risultati della ricerca" })
     expect(within(carta).getByText("Cerca")).toBeTruthy()

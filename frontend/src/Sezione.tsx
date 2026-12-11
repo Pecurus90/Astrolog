@@ -70,7 +70,7 @@ export function Sezione<V>({
           {/* senza domande la sezione c'e' per il suo piede: "0 domande" non direbbe niente */}
           {voci.length > 0 && (
             <span className="al-conf__testo-10">
-              {t("review.questions", { n: numero(corpo === undefined ? voci.length : 1) })}
+              {t("unit.questions", { n: numero(corpo === undefined ? voci.length : 1) })}
             </span>
           )}
         </span>

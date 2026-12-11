@@ -64,7 +64,7 @@ async function dettaglio(key: string, query: Domanda): Promise<Dettaglio> {
     params: { path: { key }, query },
   })
   if (response.status === 404) throw new NonTrovato()
-  if (error) throw new Error(t("window.failed"))
+  if (error) throw new Error(t("state.unreachable"))
   return data
 }
 
@@ -73,7 +73,7 @@ async function misure(key: string, query: Domanda) {
   const { data, error } = await api.GET("/api/v1/objects/{key}/measures", {
     params: { path: { key }, query },
   })
-  if (error) throw new Error(t("window.failed"))
+  if (error) throw new Error(t("state.unreachable"))
   return data
 }
 
@@ -90,7 +90,7 @@ function lingueDi(r: Dettaglio["row"]): Linguetta[] | null {
       chiave: "",
       domanda: {},
       titolo: t("object.mosaic.all"),
-      sotto: t("object.mosaic.panels", { n: numero(r.panel_list.length) }),
+      sotto: t("unit.panels", { n: numero(r.panel_list.length) }),
     }
     return [
       tutto,
@@ -113,7 +113,7 @@ function lingueDi(r: Dettaglio["row"]): Linguetta[] | null {
     }),
     sotto: !nessunaDurata(p.integration_s, p.untimed)
       ? oreEMinuti(p.integration_s)
-      : t("window.frames", { n: numero(p.frames) }),
+      : t("unit.frames", { n: numero(p.frames) }),
   }))
 }
 
@@ -181,7 +181,7 @@ export function TuttoDellOggetto({
         carte={SCHELETRO}
         griglia="minmax(0,1fr)"
         gap={L.gap}
-        testo={t("window.loading")}
+        testo={t("state.loading")}
       />
     )
   } else if (intera.error instanceof NonTrovato) {
@@ -200,9 +200,9 @@ export function TuttoDellOggetto({
         tipo="pagina"
         formato={formato}
         segno="!"
-        titolo={t("window.failed")}
+        titolo={t("state.unreachable")}
         testo={t("window.failed.text")}
-        azione={t("window.retry")}
+        azione={t("action.retry")}
         onAzione={() => void dati.refetch()}
       />
     )
@@ -255,8 +255,8 @@ export function TuttoDellOggetto({
             <Avviso
               formato={formato}
               segno="!"
-              titolo={t("window.failed")}
-              azione={t("window.retry")}
+              titolo={t("state.unreachable")}
+              azione={t("action.retry")}
               onAzione={() => void mis.refetch()}
             />
           )}
@@ -331,12 +331,12 @@ function Testa({
 }) {
   const r = d.row
   const conOre = !nessunaDurata(r.integration_s, r.untimed)
-  const frame = t("window.frames", { n: numero(r.frames) })
+  const frame = t("unit.frames", { n: numero(r.frames) })
   const grande = conOre ? oreEMinuti(r.integration_s) : frame
   const sotto = !conOre
-    ? t("window.untimed")
+    ? t("state.untimed")
     : r.untimed > 0
-      ? t("object.untimed", { frame, n: numero(r.untimed) })
+      ? t("unit.untimed.after", { testo: frame, n: numero(r.untimed) })
       : frame
   const nome =
     mosaico && scelta > 0
@@ -426,8 +426,8 @@ function InCielo({ f, formato }: { f: Dettaglio["facts"]; formato: Formato }) {
   const tipo = tipoDi(f)
   const tessere = !inCatalogo(f)
     ? [
-        { l: t("window.fact.type"), v: t("object.type.none"), s: t("object.type.none.sub") },
-        { l: t("window.fact.constellation"), v: t("object.constellation.none"), s: "" },
+        { l: t("window.fact.type"), v: t("archive.unknown.type"), s: t("object.type.none.sub") },
+        { l: t("window.fact.constellation"), v: t("archive.unknown.constellation"), s: "" },
       ]
     : [
         { l: t("window.fact.type"), v: tipo ? maiuscola(t(tipo)) : "\u2014", s: "" },
@@ -503,7 +503,7 @@ function LeNotti({ d, formato }: { d: Dettaglio; formato: Formato }) {
               {oreOSenzaDurata(integration_s, untimed)}
             </span>
             <span className="al-c-riepilogo__testo-22 al-c-riepilogo__solo-desk">
-              {t("window.frames", { n: numero(frames) })}
+              {t("unit.frames", { n: numero(frames) })}
             </span>
             <span className="al-c-riepilogo__blocco-5 al-c-riepilogo__solo-desk">
               {l && (

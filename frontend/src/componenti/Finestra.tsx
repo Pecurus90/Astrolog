@@ -146,7 +146,7 @@ export function Finestra({
                 <a
                   href="#"
                   onClick={chiudi}
-                  aria-label={t("ui.close")}
+                  aria-label={t("action.close")}
                   className="al-finestra__chiudi"
                 >
                   {t("ui.close.sign")}

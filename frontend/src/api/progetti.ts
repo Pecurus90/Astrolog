@@ -10,7 +10,7 @@ export function useProgetti(attiva = true) {
     enabled: attiva,
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/projects")
-      if (error) throw new Error(t("projects.failed"))
+      if (error) throw new Error(t("state.unreachable"))
       return data
     },
   })
@@ -29,21 +29,21 @@ export function useDomandaDeiFiniti() {
   const tutti = useMutation({
     mutationFn: async () => {
       const { error } = await api.POST("/api/v1/projects/offers/finished")
-      if (error) throw new Error(t("review.projects.failed"))
+      if (error) throw new Error(t("state.notSaved"))
     },
     onSuccess: dopo,
   })
   const rimanda = useMutation({
     mutationFn: async () => {
       const { error } = await api.PUT("/api/v1/projects/offers/later", { body: { later: true } })
-      if (error) throw new Error(t("review.projects.failed"))
+      if (error) throw new Error(t("state.notSaved"))
     },
     onSuccess: dopo,
   })
   const riapri = useMutation({
     mutationFn: async () => {
       const { error } = await api.PUT("/api/v1/projects/offers/later", { body: { later: false } })
-      if (error) throw new Error(t("review.projects.failed"))
+      if (error) throw new Error(t("state.notSaved"))
     },
     onSuccess: dopo,
   })

@@ -291,7 +291,7 @@ describe("il pannello di Stanotte", () => {
   it("un cielo mai dichiarato si legge, non sparisce", async () => {
     await app({ site: { name: "Passo Giau", sky_sqm: null, bortle: null } })
     expect(righe(await apri(/^stanotte a passo giau/i))[0]?.[2]).toBe(
-      "Bortle non indicato · il sito predefinito",
+      "Bortle non disponibile · il sito predefinito",
     )
   })
 

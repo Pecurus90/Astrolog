@@ -159,7 +159,7 @@ export function Protagonista({
           : "al-bottone al-bottone--pieno al-bottone--piccolo"
       }
     >
-      {t("nights.sky.unknown.how")}
+      {t("action.editSite")}
     </Link>
   )
   const tacche = c.tacche && (
@@ -379,9 +379,7 @@ function Riga({
       </span>
       <span className="al-notti__colonna-5">
         <span className="al-notti__testo-12">{tempo}</span>
-        <span className="al-notti__testo-13">
-          {t("nights.frames", { n: numero(notte.frames) })}
-        </span>
+        <span className="al-notti__testo-13">{t("unit.frames", { n: numero(notte.frames) })}</span>
       </span>
       <span className="al-notti__colonna-7">
         <BarraFiltri filtri={filtri(notte)} altezza={8} />
@@ -486,7 +484,7 @@ export function AConfronto({
       {notti.length === 0 && (
         <span className="al-notti__colonna-9">
           <b className="al-notti__testo-14">{t("nights.list.empty")}</b>
-          <span className="al-notti__testo-2">{t("nights.list.empty.why")}</span>
+          <span className="al-notti__testo-2">{t("archive.nothing.why")}</span>
         </span>
       )}
       <div className="al-notti__riga-18">
@@ -538,11 +536,13 @@ export function TuttoLArchivio({
 }) {
   const tel = formato === "telefono"
   const parti = [
-    t("nights.archive.objects", { n: numero(tot.objects) }),
-    t("nights.frames", { n: numero(tot.frames) }),
+    t("unit.objects", { n: numero(tot.objects) }),
+    t("unit.frames", { n: numero(tot.frames) }),
     // ore e minuti come ovunque, non le ore tonde della tavola (Marco, #141)
     ...(nessunaDurata(tot.integration_s, tot.untimed) ? [] : [oreEMinuti(tot.integration_s)]),
-    ...(tot.untimed ? [t("nights.archive.untimed", { n: numero(tot.untimed) })] : []),
+    ...(tot.untimed
+      ? [t("unit.untimed.frames", { frame: t("unit.frames", { n: numero(tot.untimed) }) })]
+      : []),
   ].join(" \u00B7 ")
   const voci = fuori.map((f) => {
     const testi = FUORI[f.chiave]

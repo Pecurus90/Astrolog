@@ -41,7 +41,7 @@ export function esitoDelloSpostamento(
     segno: "!",
     titolo: t("folders.move.foundTitle"),
     testo: t("folders.move.found", { percorso: da.root_path }),
-    azione: t("folders.move.here"),
+    azione: t("settings.solver.adopt"),
     onAzione: () => {
       if (!c.inCorso) void c.spostaQui(da.id).then(fatto)
     },
@@ -80,7 +80,7 @@ export function esitoDellaSovrapposizione(
       percorso: v.root_path,
       cartelle,
     }),
-    azione: t("folders.holds.replace"),
+    azione: t("action.replace"),
     onAzione: () => {
       if (!c.inCorso) void c.aggiungi(tenute.map((h) => h.id)).then(fatto)
     },

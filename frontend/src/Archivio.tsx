@@ -45,7 +45,7 @@ const ICONA: Record<Vista, string> = {
 
 // Lo scheletro della tavola (`SK`): la testa, poi le carte.
 const scheletro = (tel: boolean): CartaScheletro[] => [
-  { col: "1 / -1", h: "150px", pad: "24px", gap: "14px", blocchi: [t("archive.loading"), { flex: "1", w: "40%" }] },
+  { col: "1 / -1", h: "150px", pad: "24px", gap: "14px", blocchi: [t("state.loading"), { flex: "1", w: "40%" }] },
   ...Array.from({ length: tel ? 4 : 10 }, () => ({ h: tel ? "300px" : "320px", pad: "12px", blocchi: [{ h: "100%", r: "20px" }] })),
 ]
 
@@ -158,11 +158,11 @@ export function Archivio() {
 
   let corpo: ReactNode
   if (elenco.isPending && !prima) {
-    corpo = <Scheletro formato={formato} carte={scheletro(tel)} testo={t("archive.loading")} griglia={tel ? "repeat(2,minmax(0,1fr))" : "repeat(5,minmax(0,1fr))"} gap={tel ? "10px" : "16px"} />
+    corpo = <Scheletro formato={formato} carte={scheletro(tel)} testo={t("state.loading")} griglia={tel ? "repeat(2,minmax(0,1fr))" : "repeat(5,minmax(0,1fr))"} gap={tel ? "10px" : "16px"} />
   } else if (!prima) {
-    corpo = <Avviso tipo="pagina" formato={formato} segno="!" titolo={t("archive.failed")} azione={t("archive.retry")} onAzione={() => void elenco.refetch()} />
+    corpo = <Avviso tipo="pagina" formato={formato} segno="!" titolo={t("archive.failed")} azione={t("action.retry")} onAzione={() => void elenco.refetch()} />
   } else if (prima.whole.rows === 0 && !prima.unresolved) {
-    corpo = <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("archive.empty")} testo={t("archive.empty.why")} azione={t("archive.empty.how")} onAzione={() => void vai("/impostazioni/cartelle")} />
+    corpo = <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("archive.empty")} testo={t("archive.empty.why")} azione={t("action.addFolders")} onAzione={() => void vai("/impostazioni/cartelle")} />
   } else {
     const togli = () => {
       setScrive("")
@@ -248,16 +248,16 @@ export function Archivio() {
         </Carta>
 
         {prima.unresolved?.solver_missing && (
-          <Avviso tipo="riga" formato={formato} segno="!" titolo={t("archive.solver.missing", { n: numero(prima.unresolved.frames) })} azione={t("archive.solver.open")} onAzione={() => void vai("/impostazioni/astap")} />
+          <Avviso tipo="riga" formato={formato} segno="!" titolo={t("archive.solver.missing", { n: numero(prima.unresolved.frames) })} azione={t("action.openSettings")} onAzione={() => void vai("/impostazioni/astap")} />
         )}
 
         {caduto && (
-          <Avviso tipo="riga" formato={formato} segno="!" titolo={t("archive.failed")} azione={t("archive.retry")} onAzione={() => void elenco.refetch()} />
+          <Avviso tipo="riga" formato={formato} segno="!" titolo={t("archive.failed")} azione={t("action.retry")} onAzione={() => void elenco.refetch()} />
         )}
 
         {nessuno && !caduto && (
           <div className="al-arch__blocco-6">
-            <Avviso tipo="blocco" formato={formato} segno="?" titolo={chiave ? t("archive.gone") : t("archive.nothing")} testo={chiave ? t("archive.gone.why") : t("archive.nothing.why")} />
+            <Avviso tipo="blocco" formato={formato} segno="?" titolo={chiave ? t("object.gone") : t("archive.nothing")} testo={chiave ? t("archive.gone.why") : t("archive.nothing.why")} />
           </div>
         )}
 
@@ -273,7 +273,7 @@ export function Archivio() {
             <a href="#" onClick={gesto(() => void elenco.fetchNextPage())} className="al-bottone al-bottone--tenue al-bottone--rovescio al-bottone--blocco al-bottone--a-sinistra" aria-busy={elenco.isFetchingNextPage ? "true" : "false"}>
               {t("archive.more", { n: numero(Math.min(PER_VOLTA, prima.total - righe.length)) })}
             </a>
-            <span className="al-arch__testo-4">{t("archive.loaded", { n: numero(righe.length), tot: numero(prima.total) })}</span>
+            <span className="al-arch__testo-4">{t("unit.ofTotal", { n: numero(righe.length), tot: numero(prima.total) })}</span>
           </div>
         )}
       </div>

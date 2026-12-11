@@ -76,7 +76,7 @@ export type Stagione = PlannerObject["season"]
 export function pillolaDellaStagione(oggetto: PlannerObject): { esito: Esito; testo: string } {
   const back = oggetto.back_month
   return {
-    no_site: { esito: "mancante" as const, testo: t("planner.season.noSite") },
+    no_site: { esito: "mancante" as const, testo: t("state.noSite.word") },
     never: { esito: "non adatta" as const, testo: t("planner.season.never") },
     good: { esito: "buona" as const, testo: t("planner.season.good") },
     waiting: {
@@ -89,12 +89,12 @@ export function pillolaDellaStagione(oggetto: PlannerObject): { esito: Esito; te
 /** The good months in short (tavola v84 1052-1058 `breve`): "Ott - feb", "Mai", "Senza sito". */
 export function stagioneBreve(oggetto: PlannerObject): string {
   const stato = oggetto.season
-  if (stato === "no_site") return t("planner.season.noSite.short")
+  if (stato === "no_site") return t("state.noSite")
   if (stato === "never") return t("planner.season.never.short")
   const f = oggetto.best_from
   const a = oggetto.best_to
   const b = mesiBrevi()
-  if (f === null || a === null) return t("planner.season.all")
+  if (f === null || a === null) return t("planner.year.all")
   if (f === a) return maiuscola(b[f - 1] ?? "")
   return t("planner.season.span", { da: maiuscola(b[f - 1] ?? ""), a: b[a - 1] ?? "" })
 }
@@ -126,13 +126,13 @@ export function CartaDeiMesi({
   const a = oggetto.best_to
   const lungo =
     stato === "no_site"
-      ? t("planner.season.noSite.long")
+      ? t("state.noSite")
       : stato === "never"
         ? nessuna
           ? t("planner.season.below", { sito, alt })
           : t("planner.season.none", { ore: numero(oreMese) })
         : f === null || a === null
-          ? t("planner.season.all")
+          ? t("planner.year.all")
           : f === a
             ? maiuscola(nomeDelMese(f))
             : t("planner.season.span", { da: maiuscola(nomeDelMese(f)), a: nomeDelMese(a) })

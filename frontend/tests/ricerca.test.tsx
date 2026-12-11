@@ -278,7 +278,7 @@ describe("Cerca, la finestra", () => {
     fireEvent.keyDown(campo, { key: "Enter" })
     expect(window.location.pathname + window.location.search).not.toContain("key=m-31")
     // la ricerca resta aperta e lo dice: sta cercando il testo nuovo
-    expect(screen.getByText("Cerco\u2026")).toBeTruthy()
+    expect(screen.getByText("Ricerca\u2026")).toBeTruthy()
     expect(await screen.findByRole("option", { name: /M 31/ })).toBeTruthy()
   })
 

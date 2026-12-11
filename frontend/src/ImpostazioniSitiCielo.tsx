@@ -193,7 +193,7 @@ function Via({
           onClick={gesto(() => void vai("/impostazioni/servizi"))}
           className="al-bottone al-bottone--contorno al-bottone--piccolo al-imp__blocco-10"
         >
-          {t("sites.sky.openServices")}
+          {t("action.openServices")}
         </a>
       )}
     </>
@@ -309,14 +309,8 @@ function Mesi({ sito }: { sito: Sito }) {
   const m = sito.measured
   const iniziali = mesiIniziali()
   const misurati = m.month_marks.filter((x) => x.measured).length
-  const notti =
-    m.nights === 1
-      ? t("sites.months.nights.one")
-      : t("sites.months.nights", { n: numero(m.nights) })
-  const mesi =
-    misurati === 1
-      ? t("sites.months.months.one")
-      : t("sites.months.months", { n: numero(misurati) })
+  const notti = m.nights === 1 ? t("unit.nights.one") : t("unit.nights", { n: numero(m.nights) })
+  const mesi = misurati === 1 ? t("unit.months.one") : t("unit.months", { n: numero(misurati) })
   const testo =
     m.status === "no_camera_bias"
       ? t("sites.months.noBias")
@@ -332,7 +326,7 @@ function Mesi({ sito }: { sito: Sito }) {
           : t("sites.months.few", { notti, mesi })
   return (
     <div className="al-imp__cielo-riga">
-      <span className="al-imp__testo-2">{t("sites.months")}</span>
+      <span className="al-imp__testo-2">{t("measures.title")}</span>
       {m.month_marks.length > 0 && (
         <span
           className="al-imp__mesi"

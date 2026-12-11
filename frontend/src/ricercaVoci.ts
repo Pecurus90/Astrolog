@@ -34,17 +34,17 @@ const PER_GRUPPO = 5
 /** Le voci delle Impostazioni che si cercano (tavola, `IMPV`), solo dove l'app ha la sezione. */
 const IMPOSTAZIONI: readonly { nome: Chiave; parole?: Chiave; sezione: string }[] = [
   { nome: "search.set.coords", sezione: "/impostazioni/siti" },
-  { nome: "search.set.bortle", parole: "search.set.bortle.w", sezione: "/impostazioni/siti" },
+  { nome: "sky.label", parole: "search.set.bortle.w", sezione: "/impostazioni/siti" },
   { nome: "search.set.default", sezione: "/impostazioni/siti" },
   { nome: "search.set.folders", parole: "search.set.folders.w", sezione: "/impostazioni/cartelle" },
-  { nome: "search.set.scan", sezione: "/impostazioni/scansioni" },
+  { nome: "frame.scan.group", sezione: "/impostazioni/scansioni" },
   {
-    nome: "search.set.meteoblue",
+    nome: "meteoblue.label",
     parole: "search.set.meteoblue.w",
     sezione: "/impostazioni/servizi",
   },
   {
-    nome: "search.set.astap",
+    nome: "solver.label",
     parole: "search.set.astap.w",
     sezione: "/impostazioni/astap",
   },
@@ -55,11 +55,11 @@ const IMPOSTAZIONI: readonly { nome: Chiave; parole?: Chiave; sezione: string }[
     sezione: "/impostazioni/planner",
   },
   {
-    nome: "search.set.services",
+    nome: "settings.services",
     parole: "search.set.services.w",
     sezione: "/impostazioni/servizi",
   },
-  { nome: "search.set.backup", sezione: "/impostazioni/backup" },
+  { nome: "settings.backup", sezione: "/impostazioni/backup" },
 ]
 
 /** Senza accenti, minuscolo, solo lettere, cifre e `/`: "NGC 7000" e "ngc7000" si equivalgono. */
@@ -158,7 +158,7 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
       gear.items.map((p) => ({
         a: `/attrezzatura?pezzo=${p.kind === "filter" ? "filtro" : "strumento"}-${p.id}`,
         nome: p.name,
-        accanto: t(`search.kind.${p.kind}`),
+        accanto: t(`kind.${p.kind}`),
         ...usoDi(p),
       })),
       gear.total,
@@ -170,7 +170,7 @@ function gruppiDellArchivio(trovati: Trovati): Gruppo[] {
         a: `/impostazioni/siti?sito=${s.id}`,
         nome: s.name,
         accanto: null,
-        dice: t("search.site.nights", { n: numero(s.nights) }),
+        dice: t("unit.nights", { n: numero(s.nights) }),
       })),
       sites.total,
     ),
@@ -189,24 +189,24 @@ function percheDi(perche: Perche | null): string {
 /** Quante voci il gruppo mostra su quante ne ha: "2 di 7", o il numero solo se le mostra tutte. */
 export function contoDi(g: Gruppo): string {
   return g.voci.length < g.totale
-    ? t("search.some", { n: numero(g.voci.length), tot: numero(g.totale) })
+    ? t("unit.ofTotal", { n: numero(g.voci.length), tot: numero(g.totale) })
     : numero(g.totale)
 }
 
 /** Frame e ore coi minuti come la tavola (`3 h 24`, `< 6 min`); "senza durata" se nessuno la dice.
  *  Con frame in parte senza durata, dopo le ore anche quanti. */
 function quanto(frame: number, secondi: number, senza: number | null): string {
-  const n = t("search.frames", { n: numero(frame) })
-  if (nessunaDurata(secondi, senza ?? 0)) return t("search.untimed", { frame: n })
+  const n = t("unit.frames", { n: numero(frame) })
+  if (nessunaDurata(secondi, senza ?? 0)) return t("unit.untimed.frames", { frame: n })
   const ore = t("search.timed", { frame: n, ore: oreEMinuti(secondi) })
-  return senza ? t("search.untimed.some", { testo: ore, n: numero(senza) }) : ore
+  return senza ? t("unit.untimed.after", { testo: ore, n: numero(senza) }) : ore
 }
 
 /** Le ore di uno strumento, o perche' non ci sono: il perche' lo decide il backend. */
 function usoDi(pezzo: Pezzo): { dice: string } {
-  if (!pezzo.counted) return { dice: t("search.notCounted") }
+  if (!pezzo.counted) return { dice: t("gear.counting") }
   if (pezzo.no_hours !== null || pezzo.frames === null || pezzo.integration_s === null) {
-    return { dice: t(pezzo.no_hours === "no_rig" ? "search.noRig" : "search.filesSilent") }
+    return { dice: t(pezzo.no_hours === "no_rig" ? "search.noRig" : "gear.noHours") }
   }
   return { dice: quanto(pezzo.frames, pezzo.integration_s, pezzo.untimed) }
 }

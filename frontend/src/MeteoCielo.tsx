@@ -146,14 +146,17 @@ export function MeteoCielo({
   const righe: { n: string; c: string; v: string }[] = []
   if (qui) {
     const pct = (v: number | null) =>
-      v === null ? t("weather.card.unknown") : `${numero(Math.round(v))}%`
+      v === null ? t("state.unavailable") : `${numero(Math.round(v))}%`
     righe.push({
-      n: t("meteo.chart.transparency"),
+      n: t("dashboard.chart.transparency"),
       c: "var(--prot-barra)",
-      v:
-        qui.transparency == null ? t("weather.card.unknown") : numero(Math.round(qui.transparency)),
+      v: qui.transparency == null ? t("state.unavailable") : numero(Math.round(qui.transparency)),
     })
-    righe.push({ n: t("meteo.chart.low"), c: "var(--prot-testo)", v: pct(qui.cloud_low_pct) })
+    righe.push({
+      n: t("weather.measure.cloud_low"),
+      c: "var(--prot-testo)",
+      v: pct(qui.cloud_low_pct),
+    })
     righe.push({ n: t("meteo.chart.mid"), c: "var(--prot-tenue)", v: pct(qui.cloud_mid_pct) })
     righe.push({ n: t("meteo.chart.high"), c: "var(--prot-tenue)", v: pct(qui.cloud_high_pct) })
     if (umidita) righe.push({ n: t("meteo.chart.humidity"), c: UMIDITA, v: pct(qui.humidity_pct) })
@@ -165,7 +168,7 @@ export function MeteoCielo({
         c: "var(--prot-testo)",
         v:
           v === null
-            ? t("weather.card.unknown")
+            ? t("state.unavailable")
             : `${conUnita(destra, v)}${lv ? ` \u00b7 ${parola(destra, lv)}` : ""}`,
       })
       if (destra === "condensation") {
@@ -183,7 +186,7 @@ export function MeteoCielo({
         qui.exposure_s != null
           ? t("meteo.chart.exposure", { n: oreEMinuti(qui.exposure_s) })
           : qui.judged
-            ? t("weather.card.unknown")
+            ? t("state.unavailable")
             : t("meteo.chart.outside"),
     })
   }
@@ -246,7 +249,7 @@ export function MeteoCielo({
           aria-valuemax={interattivo ? ore.length - 1 : undefined}
           aria-valuenow={interattivo ? (ora ?? 0) : undefined}
           aria-valuetext={
-            interattivo && qui ? t("meteo.chart.at", { ora: oraQui, valori }) : undefined
+            interattivo && qui ? t("unit.atValues", { ora: oraQui, valori }) : undefined
           }
           style={{
             position: "absolute",
@@ -522,9 +525,7 @@ export function MeteoCielo({
                   zIndex: 3,
                 }}
               >
-                <b style={{ fontWeight: 600, fontSize: 13 }}>
-                  {t("meteo.card.at", { ora: oraQui })}
-                </b>
+                <b style={{ fontWeight: 600, fontSize: 13 }}>{t("unit.at", { ora: oraQui })}</b>
                 {righe.map((r) => (
                   <span key={r.n} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <i style={{ width: 8, height: 8, borderRadius: "50%", background: r.c }} />

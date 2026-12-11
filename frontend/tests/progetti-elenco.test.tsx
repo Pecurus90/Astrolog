@@ -74,7 +74,13 @@ describe("mentre legge, se non risponde, se e' vuoto", () => {
       },
     })
     await apri()
-    const stato = await screen.findByRole("status", { name: "Leggo i progetti…" })
+    const stato = await waitFor(() => {
+      const s = within(screen.getByRole("main"))
+        .getAllByRole("status", { name: "Caricamento…" })
+        .find((x) => x.querySelector(".al-c-scheletro__testo-1"))
+      if (!s) throw new Error("scheletro della pagina")
+      return s
+    })
     expect(stato.style.gridTemplateColumns).toBe("minmax(0px, 5fr) minmax(0px, 7fr)")
     expect(stato.style.gap).toBe("16px")
     const carte = [...stato.querySelectorAll(".al-c-scheletro__blocco-4")] as HTMLElement[]
@@ -101,13 +107,13 @@ describe("mentre legge, se non risponde, se e' vuoto", () => {
     ])
     const riga2 = carte[1]?.querySelector(".al-c-scheletro__blocco-5") as HTMLElement
     expect(riga2.style.justifyContent).toBe("space-between")
-    expect(testoDi(riga2.querySelector(".al-c-scheletro__testo-1"))).toBe("Leggo i progetti…")
+    expect(testoDi(riga2.querySelector(".al-c-scheletro__testo-1"))).toBe("Caricamento…")
   })
 
   it("se l'API non risponde lo dice, e Riprova rilegge", async () => {
     progetti([], { porte: { "/api/v1/projects": { stato: 500, corpo: { detail: "no" } } } })
     await apri()
-    expect(await screen.findByText("AstroLog non risponde, riprova")).toBeDefined()
+    expect(await screen.findByText("AstroLog non risponde, riprova.")).toBeDefined()
     expect(
       screen.getByText("Nessun dato è cambiato. Se non torna, riavvia AstroLog."),
     ).toBeDefined()
@@ -326,7 +332,7 @@ describe("i gruppi e le righe", () => {
   it("senza sito di casa: l'avviso porta ai siti, e la scheda non dice la prossima notte", async () => {
     progetti([riga()], { casa: null })
     await apri()
-    expect(await screen.findByText("Sito mancante")).toBeDefined()
+    expect(await screen.findByText("Nessun sito")).toBeDefined()
     const notti = await screen.findByRole("region", { name: "Le notti" })
     expect(within(notti).getByText("serve il sito di casa")).toBeDefined()
     fireEvent.click(screen.getByRole("button", { name: "Aggiungi sito" }))
@@ -338,7 +344,7 @@ describe("i gruppi e le righe", () => {
     await apri()
     const notti = await screen.findByRole("region", { name: "Le notti" })
     expect(within(notti).getByText("sabato 5 dicembre")).toBeDefined()
-    expect(screen.queryByText("Sito mancante")).toBeNull()
+    expect(screen.queryByText("Nessun sito")).toBeNull()
   })
 })
 

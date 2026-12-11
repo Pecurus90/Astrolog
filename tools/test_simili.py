@@ -108,6 +108,35 @@ def test_new_and_rewritten_functions_are_touched_a_new_docstring_or_format_is_no
     assert [i.name for i in simili.touched(current, base)] == ["rewritten", "durataPosa"]
 
 
+def test_a_renamed_text_key_is_not_a_rewrite_a_changed_call_is():
+    """Un testo spostato in un'altra chiave non cambia il codice: il gruppo 11 della #141 avrebbe
+    chiesto 779 risposte per sole chiavi. Cambiare cosa si passa a `t` resta una riscrittura."""
+    tsx = "frontend/src/K.tsx"
+    base = [
+        _fn("Key", "", 'export function Key() {\n  return t("page.retry")\n}', file=tsx),
+        _fn("Args", "", 'export function Args(n) {\n  return t("page.n", { n })\n}', file=tsx),
+        _fn(
+            "Map",
+            "",
+            'export function Map(a) {\n  return t(a ? "page.on" : "page.no")\n}',
+            file=tsx,
+        ),
+    ]
+    current = [
+        _fn("Key", "", 'export function Key() {\n  return t("action.retry")\n}', file=tsx),
+        _fn(
+            "Args", "", 'export function Args(n) {\n  return t("unit.n", { n: n + 1 })\n}', file=tsx
+        ),
+        _fn(
+            "Map",
+            "",
+            'export function Map(a) {\n  return t(a ? "unit.on" : "state.no")\n}',
+            file=tsx,
+        ),
+    ]
+    assert [i.name for i in simili.touched(current, base)] == ["Args"]
+
+
 def _ranked():
     return simili.rank([CATALOGUE[4]], CATALOGUE)
 

@@ -6,15 +6,12 @@
  */
 export const itAttrezzatura = {
   "gear.failed": "Attrezzatura non disponibile",
-  "gear.retry": "Riprova",
-  "gear.loading": "Caricamento…", // glifo-ok: ellipsis
   // Il guscio della tavola v82: indice a carte, poi il dettaglio di cio' che scegli.
   "gear.title": "Attrezzatura",
   "gear.index": "Indice dell'attrezzatura",
   "gear.components": "Componenti",
   "gear.slotsMissing": "{n} da indicare",
   "gear.rework": "{n} frame da rielaborare",
-  "gear.rework.close": "Chiudi",
   // I generi, come si chiamano a schermo. Sono quelli che lo schema conosce: un genere nuovo
   // nasce li' e passa di qui, o resterebbe senza nome.
   "gear.kind.optics": "Telescopi e obiettivi",
@@ -27,14 +24,9 @@ export const itAttrezzatura = {
   "gear.kind.focuser": "Focheggiatori",
   "gear.kind.oag": "Guide fuori asse",
   "gear.kind.spacer": "Distanziali",
-  "gear.part.software": "programma di ripresa",
   "gear.rigs": "Setup",
   "gear.filters": "Filtri",
   // La riga di un pezzo: quanto e' servito, e cosa ci hai ripreso.
-  "gear.frames": "{n} frame",
-  "gear.frames.one": "1 frame",
-  "gear.nights": "{n} notti",
-  "gear.nights.one": "1 notte",
   // Dove le ore non esistono. Non e' uno zero: e' un legame che i file non portano, e finche'
   // non sei tu a dirlo l'app non lo sa.
   "gear.noHours": "non indicato nei file",
@@ -45,8 +37,8 @@ export const itAttrezzatura = {
   "gear.noHours.spacer": "non associato a un setup",
   "gear.counting": "conteggio in corso",
   // Il setup: com'e' fatto e quanto cielo inquadra davvero.
-  "gear.rig.noOptics": "ottica non indicata",
-  "gear.rig.noCamera": "camera non indicata",
+  "gear.rig.noOptics": "ottica non disponibile",
+  "gear.rig.noCamera": "camera non disponibile",
   "gear.rig.mount": "su {nome}",
   "gear.focal": "{mm} mm",
   "gear.noScale": "campo non ancora disponibile",
@@ -70,11 +62,9 @@ export const itAttrezzatura = {
   "gear.empty": "Nessuna attrezzatura",
   "gear.empty.why":
     "L'attrezzatura viene rilevata dagli header dei file FITS dopo la scansione.",
-  "gear.empty.how": "Aggiungi cartella",
   // I gesti: scrivere un pezzo che i file non nominano, e correggere la scheda di uno che c'e'.
   "gear.write.add": "Aggiungi strumento",
   "gear.write.add.title": "Nuovo strumento",
-  "gear.write.edit": "Modifica",
   "gear.write.edit.title": "{nome}",
   "gear.write.kind": "Tipo",
   "gear.write.kind.filter": "Filtro",
@@ -84,14 +74,8 @@ export const itAttrezzatura = {
   // la focale che dicono i file: col riduttore e' quella col riduttore
   "gear.write.focal": "Focale effettiva (mm)",
   "gear.write.name": "Nome",
-  "gear.write.save": "Salva",
-  "gear.write.cancel": "Annulla",
   "gear.write.sameAs": "Unisci a",
-  "gear.write.filter.sameAs": "Unisci a",
-  "gear.write.rig": "Rinomina",
   "gear.write.rig.title": "Nome di {nome}",
-  "gear.write.mergeRefused": "Unione non possibile. Nessuna modifica salvata.",
-  "gear.write.notFound": "Dati non aggiornati: ricarica la pagina. Nessuna modifica salvata.",
   "gear.write.rigExists": "Setup gi\u00e0 presente (stessa ottica, stessa camera, focale entro il 5%).",
   "gear.write.spellingTaken": "Nome gi\u00e0 usato da un altro filtro.",
   "gear.write.wrongKind": "Ottica e camera vanno selezionate fra gli strumenti del tipo corrispondente.",
@@ -100,18 +84,15 @@ export const itAttrezzatura = {
   "gear.write.nameTaken":
     "Nome gi\u00e0 usato da uno strumento dello stesso tipo.",
   "gear.write.busy": "Scansione in corso: riprova al termine.",
-  "gear.write.failed": "Salvataggio non riuscito",
   "gear.write.needName": "Per salvare serve il nome.",
   "gear.write.needRig": "Per salvare servono ottica, camera e focale effettiva.",
   "gear.write.rig.label": "Rinomina {nome}",
   // Il dettaglio di un setup (tavola v82, la vista del setup e `conti`).
-  "gear.rig.pair": "{ottica} · {camera}", // glifo-ok: separatore della tavola
   "gear.rig.ratio": "f/{n}",
   "gear.rig.computed": "(calcolato)",
   "gear.parts": "Parti",
   "gear.part.toSay": "da indicare",
   "gear.part.byHand": "(scelta a mano)",
-  "gear.part.select": "Seleziona",
   "gear.part.select.label": "Seleziona {parte}",
   "gear.part.open": "Apri {nome} fra i componenti",
   "gear.part.title": "{parte} di {nome}",
@@ -123,15 +104,8 @@ export const itAttrezzatura = {
   "gear.train.label": "Treno ottico di {nome}, schema non in scala",
   "gear.train.piece": "{tipo}: {nome}",
   "gear.train.open": "{tipo}: {nome}, apri",
-  "gear.slot.optics": "ottica",
-  "gear.slot.camera": "camera",
-  "gear.slot.reducer": "riduttore",
-  "gear.slot.filter_wheel": "ruota portafiltri",
   "gear.slot.spacer": "distanziali",
-  "gear.slot.mount": "montatura",
-  "gear.slot.focuser": "focheggiatore",
   "gear.slot.guide": "guida",
-  "gear.slot.guide_camera": "camera di guida",
   "gear.slot.software": "programma di ripresa",
   "gear.field.label": "Campo",
   "gear.field.word": "campo",
@@ -173,7 +147,7 @@ export const itAttrezzatura = {
   "gear.n.backfocus.reducer": "richiesto {mm} mm dal riduttore",
   "gear.n.backfocus.optics": "richiesto {mm} mm dall'ottica",
   "gear.n.backfocus.tol": "{richiesto} · tolleranza ±{mm} mm", // glifo-ok: board glyph
-  "gear.n.backfocus.noTol": "{richiesto} · {scarto} · tolleranza non indicata", // glifo-ok: board glyph
+  "gear.n.backfocus.noTol": "{richiesto} · {scarto} · tolleranza non disponibile", // glifo-ok: board glyph
   "gear.n.backfocus.exact": "esatto",
   "gear.n.backfocus.in": "{scarto}, in tolleranza",
   "gear.n.backfocus.short": "corto di {mm} mm",
@@ -268,8 +242,6 @@ export const itAttrezzatura = {
   "gear.form.declared": "inserito",
   "gear.form.computed": "calcolato",
   "gear.form.otherBrand": "altra…", // glifo-ok: board ellipsis
-  "gear.form.yes": "sì", // glifo-ok: board text
-  "gear.form.no": "no",
   "gear.form.mono": "mono",
   "gear.form.color": "a colori",
   "gear.f.brand": "Marca",
@@ -322,7 +294,6 @@ export const itAttrezzatura = {
   "gear.write.scanning": "Scansione in corso: si salva al termine.",
   "gear.merge.final": "L'unione non è reversibile.", // glifo-ok: board text
   "gear.merge.moves": "{n} frame da rielaborare: passano a {nome}",
-  "gear.delete": "Elimina",
   "gear.delete.busy": "Eliminazione…", // glifo-ok: board ellipsis
   "gear.delete.ask": "Eliminare {nome}? Non tiene frame.",
   "gear.delete.leaves": "Esce anche da {setup}.",
@@ -332,5 +303,4 @@ export const itAttrezzatura = {
     "Lo usano {n} frame: nessuna ora si perde. Uniscilo a un altro pezzo, se è lo stesso.", // glifo-ok: board text
   "gear.delete.inRig": "Fa parte di {setup}: un setup è fatto della sua ottica e della sua camera.", // glifo-ok: board text
   "gear.delete.scanning": "Scansione in corso: si elimina al termine.",
-  "gear.list.and": "{a} e {b}",
 }

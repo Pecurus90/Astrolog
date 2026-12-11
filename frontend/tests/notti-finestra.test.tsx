@@ -381,13 +381,13 @@ describe("frame per frame e tilt e curvatura", () => {
       series: MISURE.series.map((f) => ({ ...f, filter: "__no_filter__" })),
     }
     const d = await finestra({ ...FINESTRA, "/api/v1/nights/7/measures": { stato: 200, corpo } })
-    expect(await within(d).findByRole("radio", { name: /Filtro non indicato/ })).toBeTruthy()
+    expect(await within(d).findByRole("radio", { name: /Filtro non disponibile/ })).toBeTruthy()
     const tabella = within(d).getByRole("table", { name: "Mediane per filtro" })
-    expect(within(tabella).getByText("Filtro non indicato")).toBeTruthy()
+    expect(within(tabella).getByText("Filtro non disponibile")).toBeTruthy()
     const grafici = within(d).getByRole("region", { name: "I grafici" })
     expect(
       within(grafici).getByRole("img", {
-        name: "Filtro non indicato: FWHM e Eccentricity di 2 frame",
+        name: "Filtro non disponibile: FWHM e Eccentricity di 2 frame",
       }),
     ).toBeTruthy()
     expect(within(d).queryByText("__no_filter__")).toBeNull()
@@ -430,7 +430,7 @@ describe("frame per frame e tilt e curvatura", () => {
     expect(
       within(grafici).getByRole("button", { name: "Nessun oggetto identificato" }),
     ).toBeTruthy()
-    expect(within(grafici).queryByRole("button", { name: "Filtro non indicato" })).toBeNull()
+    expect(within(grafici).queryByRole("button", { name: "Filtro non disponibile" })).toBeNull()
   })
 
   it("il sensore dalle mediane degli angoli e del centro, col giudizio del tilt", async () => {
@@ -466,17 +466,15 @@ describe("la testa e gli oggetti, quando i dati mancano", () => {
     expect(una(testa, ".al-c-riepilogo__periodo").getAttribute("title")).toBe(
       `Cima Ekar · ${t("window.span.untimed")}`,
     )
-    expect(within(testa).getByText(t("window.frames", { n: "4" }))).toBeTruthy()
-    expect(within(testa).getByText(t("window.untimed"))).toBeTruthy()
+    expect(within(testa).getByText(t("unit.frames", { n: "4" }))).toBeTruthy()
+    expect(within(testa).getByText(t("state.untimed"))).toBeTruthy()
   })
 
   it("con le ore, sotto le ore i frame e gli oggetti", async () => {
     const d = await finestra()
     const testa = await within(d).findByRole("region", { name: "Riepilogo" })
     expect(
-      within(testa).getByText(
-        `${t("window.frames", { n: "3" })} · ${t("window.objects", { n: 1 })}`,
-      ),
+      within(testa).getByText(`${t("unit.frames", { n: "3" })} · ${t("unit.objects", { n: 1 })}`),
     ).toBeTruthy()
   })
 
@@ -491,7 +489,7 @@ describe("la testa e gli oggetti, quando i dati mancano", () => {
     const ogg = await within(d).findByRole("region", { name: "Gli oggetti" })
     expect(within(ogg).getByText("ngc-x")).toBeTruthy()
     expect(within(ogg).getByText(t("window.objects.outside"))).toBeTruthy()
-    expect(within(ogg).getByText(t("window.frames", { n: "5" }))).toBeTruthy()
+    expect(within(ogg).getByText(t("unit.frames", { n: "5" }))).toBeTruthy()
     expect(within(ogg).queryByText(t("window.fact.type"))).toBeNull()
   })
 
@@ -509,7 +507,7 @@ describe("la testa e gli oggetti, quando i dati mancano", () => {
     const d = await finestra(conDettaglio({ ...DETTAGLIO, objects }))
     const ogg = await within(d).findByRole("region", { name: "Gli oggetti" })
     expect(within(ogg).getByText(t("window.fact.ly", { n: "900" }))).toBeTruthy()
-    expect(within(ogg).getByText(t("window.fact.extent.none"))).toBeTruthy()
+    expect(within(ogg).getByText(t("state.unavailable.word"))).toBeTruthy()
     expect(within(ogg).getAllByText("—")).toHaveLength(2)
     expect(within(ogg).queryByText(t("window.objects.outside"))).toBeNull()
   })
@@ -519,15 +517,15 @@ describe("la testa e gli oggetti, quando i dati mancano", () => {
       ...FINESTRA,
       "/api/v1/nights/7/measures": { stato: 500, corpo: { detail: "boom" } },
     })
-    expect(await within(d).findByText(t("window.failed"))).toBeTruthy()
-    expect(within(d).getByRole("button", { name: t("window.retry") })).toBeTruthy()
+    expect(await within(d).findByText(t("state.unreachable"))).toBeTruthy()
+    expect(within(d).getByRole("button", { name: t("action.retry") })).toBeTruthy()
   })
 
   it("la x la chiude, e cosi' un tocco fuori dal pannello", async () => {
     const d = await finestra()
     // v77: loading has its own x; wait for the head, or the click lands on a node already gone
     await within(d).findByRole("region", { name: "Riepilogo" })
-    fireEvent.click(within(d).getByRole("link", { name: t("ui.close") }))
+    fireEvent.click(within(d).getByRole("link", { name: t("action.close") }))
     expect(screen.queryByRole("dialog")).toBeNull()
     const ancora = await finestra()
     fireEvent.click(await within(ancora).findByRole("region", { name: "Riepilogo" }))
@@ -550,6 +548,6 @@ describe("distanza ed estensione", () => {
     )
     expect(distanza(fatti({}))).toBe(t("window.fact.distance.none"))
     expect(estensione(fatti({ extent_ly: 0 }))).toBe(t("window.fact.extent.value", { n: "0" }))
-    expect(estensione(fatti({}))).toBe(t("window.fact.extent.none"))
+    expect(estensione(fatti({}))).toBe(t("state.unavailable.word"))
   })
 })

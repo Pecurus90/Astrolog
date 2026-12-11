@@ -172,7 +172,7 @@ describe("la carta di un setup", () => {
     const vuoto = within(cartaDi(nav, /il piccolo/i))
       .getAllByRole("listitem")
       .map((x) => x.textContent)
-    expect(vuoto).toEqual(["ottica non indicata", "camera non indicata"])
+    expect(vuoto).toEqual(["ottica non disponibile", "camera non disponibile"])
   })
 
   it("la focale solo se c'e', le parti da indicare solo se mancano", () => {

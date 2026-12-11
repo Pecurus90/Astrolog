@@ -270,18 +270,18 @@ describe("gli stati", () => {
         s.querySelector("path")?.getAttribute("class"),
       ])
     const base = [
-      [t("selection.legend.kept"), "M4 3h6v10h-6z", "al-sel__legenda al-sel__legenda--tenuto"],
+      [t("selection.state.kept"), "M4 3h6v10h-6z", "al-sel__legenda al-sel__legenda--tenuto"],
       [
-        t("selection.legend.keptByHand"),
+        t("selection.state.keptByHand"),
         "M4.4 7.0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0",
         "al-sel__legenda al-sel__legenda--tenuto-mano",
       ],
       [
-        t("selection.legend.discard"),
+        t("selection.state.discard"),
         "M3.5 3.5l7 7m0 -7l-7 7",
         "al-sel__legenda al-sel__legenda--scartare",
       ],
-      [t("selection.legend.aside"), "M3 7h8", "al-sel__legenda al-sel__legenda--scartata"],
+      [t("selection.state.aside"), "M3 7h8", "al-sel__legenda al-sel__legenda--scartata"],
       [t("selection.legend.current"), "M4 3h6v10h-6z", "al-sel__legenda al-sel__legenda--accesa"],
       [
         t("selection.legend.selected"),
@@ -294,7 +294,7 @@ describe("gli stati", () => {
     expect(voci(disegna({ frames }).c)).toEqual([
       ...base,
       [
-        t("selection.legend.unmeasured"),
+        t("selection.state.notMeasured"),
         "M4.5 4.5h5v5h-5z",
         "al-sel__legenda al-sel__legenda--non-misurato",
       ],
@@ -311,7 +311,7 @@ describe("gli stati", () => {
           s.querySelector("path")?.getAttribute("d"),
           s.querySelector("path")?.getAttribute("class"),
         ])
-    const seconda = t("selection.legend.second", { misura: t("selection.m.snr") })
+    const seconda = t("selection.legend.second", { misura: t("measure.name.snr") })
     expect(coda(disegna({ frames: frames2, misuraB: "snr", soglia: 3 }).c)).toEqual([
       [seconda, "M2 7h10", "al-sel__legenda al-sel__legenda--seconda"],
       [t("selection.legend.bound"), "M0 7h14", "al-sel__legenda al-sel__legenda--soglia"],
@@ -425,9 +425,7 @@ describe("le notti sotto il grafico", () => {
     const { c } = disegna({ frames, perValore: true })
     expect(c.querySelectorAll(".al-sel__strato-8")).toHaveLength(0)
     const ordine = c.querySelector(".al-sel__riga-19")
-    expect(ordine?.textContent).toBe(
-      t("selection.order.from") + t("selection.order.to", { misura: "FWHM" }),
-    )
+    expect(ordine?.textContent).toBe(t("chart.low") + t("selection.order.to", { misura: "FWHM" }))
   })
 
   it("una notte vicina all'ultima scritta non si scrive", () => {
@@ -753,25 +751,25 @@ describe("la finestra", () => {
 
   it("le frecce spostano di quattro quinti e portano il frame nel riquadro", () => {
     const { p, c, rerender } = disegna({ frames: molti, cur: 201 })
-    fireEvent.click(screen.getByRole("button", { name: t("selection.next") }))
+    fireEvent.click(screen.getByRole("button", { name: t("shot.next") }))
     // da 106 + 150 oltre 212, l'ultima finestra: frame 213
     expect(p.setCur).toHaveBeenLastCalledWith(213)
     rerender({ cur: 213 })
     expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(213, 400))
-    fireEvent.click(screen.getByRole("button", { name: t("selection.prev") }))
+    fireEvent.click(screen.getByRole("button", { name: t("shot.prev") }))
     expect(p.setCur).toHaveBeenLastCalledWith(63)
   })
 
   it("prima dell'inizio si ferma al primo", () => {
     const { p, c } = disegna({ frames: molti, cur: 50 })
-    fireEvent.click(screen.getByRole("button", { name: t("selection.prev") }))
+    fireEvent.click(screen.getByRole("button", { name: t("shot.prev") }))
     expect(p.setCur).toHaveBeenLastCalledWith(1)
     expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(1, 188))
   })
 
   it("una finestra spostata a mano resta finche' il frame corrente ci sta", () => {
     const { c, rerender } = disegna({ frames: molti, cur: 201 })
-    fireEvent.click(screen.getByRole("button", { name: t("selection.next") }))
+    fireEvent.click(screen.getByRole("button", { name: t("shot.next") }))
     rerender({ cur: 300 })
     expect(c.querySelector(".al-sel__testo-24")?.textContent).toBe(testo(213, 400))
     rerender({ cur: 100 })
@@ -780,7 +778,7 @@ describe("la finestra", () => {
 
   it("una freccia della tastiera riporta la finestra sul frame", () => {
     const { p, c, rerender } = disegna({ frames: molti, cur: 201 })
-    fireEvent.click(screen.getByRole("button", { name: t("selection.next") }))
+    fireEvent.click(screen.getByRole("button", { name: t("shot.next") }))
     fireEvent.keyDown(gruppo(), { key: "ArrowRight" })
     expect(p.setCur).toHaveBeenLastCalledWith(202)
     rerender({ cur: 202 })
