@@ -375,7 +375,8 @@ CREATE TABLE frames (
   -- La Selezione dei frame l'ha tolto: in «scartate» o eliminato (`selezione.md`, `selection/
   -- files.py`); NULL resta dov'e'. Lo riscrive chi sposta, riporta, elimina, e ogni `rewrite`.
   set_aside      TEXT CHECK (set_aside IN ('moved', 'deleted')),            -- selection
-  -- Un'ora di cielo tenuta: chi conta ore e frame filtra `copy_of IS NULL AND set_aside IS NULL`.
+  -- Un'ora di cielo tenuta: chi conta ore e frame filtra `copy_of IS NULL AND set_aside IS NULL`;
+  -- forma, nome e peso dei pannelli del mosaico restano su ogni grezzo (uno scartato non lo disfa).
   -- Il frame sopravvive alla sua notte e alla sua sessione: quelle sono derivate e si
   -- rifanno, lei no. `SET NULL` e non `CASCADE`, o cancellare una sessione porterebbe via
   -- dei frame.

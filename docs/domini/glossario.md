@@ -77,6 +77,7 @@ backfocus, setup, Deep sky.
 | la chiave di un mosaico: l'impronta di uno dei suoi frame, scelta quando nasce e poi ferma, che non cambia con la camera. Sui frame di un mosaico confermato | `mosaic_key` | -- | ancora, id del mosaico |
 | i pannelli e i mosaici scritti da `group`, una volta per frame | `panels`, `mosaics` | -- | -- (e' `weather.state` (`ok`, `waiting`, `unknown`)) |
 | il pannello di un frame, scritto una volta | `panel_id` | -- | numero del pannello, tessera |
+| il pannello di un frame in un progetto: la cella, da 1, della griglia della sua inquadratura in cui cade il centro risolto (`project_panels.panel_of`); 0 il campo intero. Due sensi voluti: `panel_id` e' il pannello dell'Archivio, trovato dalla geometria dei frame (`mosaic_geometry`), e i due numeri non si confrontano (#141) | `project_frames.panel` | pannello | numero del pannello, tessera |
 | se un pannello regge una parte del lavoro del suo mosaico: almeno il 25% del tempo del piu' lungo | `counts_in_mosaic` | pannello che conta | pannello minore, pannello scarto |
 | centro, rotazione e rettangolo scelti nel Planner | `framing` | inquadratura | framing, campo |
 | riaprire nel Planner l'inquadratura di un progetto per cambiarla (Marco, 6/11/2026) | `reframe` | Reinquadra | Reframing |
