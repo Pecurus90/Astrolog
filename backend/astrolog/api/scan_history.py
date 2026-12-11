@@ -9,7 +9,7 @@ from starlette.datastructures import State
 from ..clock import elapsed_s, relative_day
 from ..pipeline import scan_history
 from ..pipeline.board import State as WorkerState
-from ..site_of import home_site
+from ..site_of import home_timezone
 from ..spine.stages import StageName
 from .deps import get_db
 from .models import (
@@ -77,8 +77,7 @@ def scans(
     """The scans, newest first: one per gesture (Scansiona reads every folder in one scan).
     Days by the home site's clock."""
     state = request.app.state
-    home = home_site(conn)
-    zone = home.timezone if home else None
+    zone = home_timezone(conn)
     gestures = scan_history.page(conn, limit, offset, _live(state))
     return ScanList(
         items=[_out(state, g, zone, offset == 0 and i == 0) for i, g in enumerate(gestures)],

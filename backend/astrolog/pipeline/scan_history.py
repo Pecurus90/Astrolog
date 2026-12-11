@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, fields
 from enum import StrEnum
 
-from .receipts import SELECT_RUN, ScanStatus, SkipReason
+from .receipts import SELECT_RUN, ScanStatus, SkipReason, shown
 
 
 class Outcome(StrEnum):
@@ -171,12 +171,7 @@ def _left_out(rows: Sequence[_Receipt]) -> list[tuple[LeftOut, int]]:
 def _dirs(rows: Sequence[_Receipt]) -> list[tuple[str, DirLeftOut]]:
     """The first paths of each list (ADR 0038); a name that is not UTF-8 shown with `?`."""
     lists = [json.loads(r.left_out or _NO_DIR) for r in rows]
-    return [(_shown(p), why) for key, why in _DIR_LISTS for out in lists for p in out.get(key, [])]
-
-
-def _shown(name: str) -> str:
-    """Python carries a non-UTF-8 name as surrogates, which JSON keeps escaped: `?`."""
-    return name.encode(errors="replace").decode()
+    return [(shown(p), why) for key, why in _DIR_LISTS for out in lists for p in out.get(key, [])]
 
 
 def _gesture(gesture_id: int, rows: Sequence[_Receipt], live: int | None) -> Gesture:

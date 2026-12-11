@@ -15,7 +15,7 @@ from ..db.row import Row
 from ..pipeline.board import TERMINAL_STATES, Snapshot, WorkerBusyError
 from ..pipeline.board import State as WorkerState
 from ..pipeline.receipts import last_gesture, run_outcomes
-from ..site_of import home_site
+from ..site_of import home_timezone
 from ..spine.chain import ORDER, queue
 from ..spine.stages import StageName, count_pending, pending_by_stage
 from . import work
@@ -47,12 +47,6 @@ def _shown(snapshot: Snapshot) -> WorkerSnapshot:
     for s in out.stages:
         s.pct = _pct(s.current, s.total)
     return out
-
-
-def _home_zone(conn: sqlite3.Connection) -> str | None:
-    """Time zone of the home site; None without a home site."""
-    home = home_site(conn)
-    return home.timezone if home else None
 
 
 def _last_scan(conn: sqlite3.Connection, zone: str | None) -> LastScanOut | None:
@@ -198,7 +192,7 @@ def status(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Pipe
     in `GET /scans`."""
     state = request.app.state
     snapshot = state.board.snapshot()
-    zone = _home_zone(conn)
+    zone = home_timezone(conn)
     worker = _shown(snapshot)
     worker.ended_day = relative_day(worker.ended_at, zone)
     action = action_for(snapshot)

@@ -23,6 +23,7 @@ from .receipts import (
     blank_judgement,
     finish_run,
     gesture_of,
+    shown,
 )
 from .scan import MIN_AGE_S, ScanResult, Watch, scan_root
 from .scanner import Skip
@@ -92,7 +93,7 @@ def scan_events(
             "unchanged": len(changes.unchanged) + len(_same(seen)),
             "online_only": len(changes.online_only),
         }
-        events.put({"current": read, "total": total, "file": _shown(PurePosixPath(rel).name),
+        events.put({"current": read, "total": total, "file": shown(PurePosixPath(rel).name),
                     **counts})  # fmt: skip
         if not stop.is_set():  # closed: nobody takes the turn back
             turn.acquire()
@@ -165,8 +166,8 @@ def close(conn: sqlite3.Connection, folder_id: int, run_id: int, result: ScanRes
     gesture = gesture_of(conn, changes.scan_id)
     closed = finish_run(conn, run_id, gesture, status, reason, tallies, skipped, errors, now_iso())
     left_out: dict[str, list[Any]] = {
-        "unreadable_dirs": [_shown(d) for d in changes.unreachable],
-        "hidden_dirs": [_shown(d) for d in changes.hidden],
+        "unreadable_dirs": [shown(d) for d in changes.unreachable],
+        "hidden_dirs": [shown(d) for d in changes.hidden],
         "skipped_by_reason": [{"reason": r, "count": n} for r, n in skipped.items()],
     }
     return receipt(
@@ -231,10 +232,10 @@ def _counts(
         _DUPLICATES, (changes.root_id, changes.scan_id, born, json.dumps(same))
     ).fetchone()[0]
     errors = [
-        {"file": _shown(rel), "reason": _ERROR_OF[why]} for rel, why in left if why in _ERROR_OF
+        {"file": shown(rel), "reason": _ERROR_OF[why]} for rel, why in left if why in _ERROR_OF
     ]
     errors += [
-        {"file": _shown(rel), "reason": _unlooked(rel)}
+        {"file": shown(rel), "reason": _unlooked(rel)}
         for rel in changes.unlooked
     ]  # fmt: skip
     counts = {
@@ -259,9 +260,4 @@ def _same(result: ScanResult) -> list[str]:
 
 def _unlooked(rel: str) -> FileError:
     """Receipt error of a file the walk could not look at: name not UTF-8, else unreadable."""
-    return FileError.NAME_NOT_UTF8 if _shown(rel) != rel else FileError.FILE_UNREADABLE
-
-
-def _shown(name: str) -> str:
-    """Python carries a non-UTF-8 name as surrogates, which sqlite3 and JSON refuse: `?`."""
-    return name.encode(errors="replace").decode()
+    return FileError.NAME_NOT_UTF8 if shown(rel) != rel else FileError.FILE_UNREADABLE

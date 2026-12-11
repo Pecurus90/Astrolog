@@ -14,7 +14,7 @@ from ..clock import relative_day
 from ..db import config
 from ..db.connect import connect
 from ..db.transaction import transaction
-from ..site_of import home_site
+from ..site_of import home_timezone
 from ..spine import backup, previews
 from . import tonight_sky
 from .camera_bias import declare_restored
@@ -76,10 +76,9 @@ def _home_zone(request: Request) -> str | None:
     """Time zone of the home site, on a connection of its own; None without a home site."""
     conn = connect(request.app.state.db_path)
     try:
-        home = home_site(conn)
+        return home_timezone(conn)
     finally:
         conn.close()
-    return home.timezone if home else None
 
 
 @router.get("/backup", response_model=BackupStatus)

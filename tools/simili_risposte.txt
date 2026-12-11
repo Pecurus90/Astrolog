@@ -541,6 +541,51 @@ frontend/src/Notti.tsx vociFuori -> frontend/src/ArchivioRighe.tsx mostrate: div
 frontend/src/Notti.tsx vociFuori -> frontend/src/PlannerInquadraSalva.tsx doveDi: diversa perche' quella sceglie dove si salva un'inquadratura
 frontend/src/Notti.tsx vociFuori -> frontend/src/AttrezzaturaIndice.tsx gruppiDi: diversa perche' quella raggruppa l'attrezzatura
 frontend/src/Notti.tsx vociFuori -> frontend/src/ConfermareGuscio.tsx CasoAccanto: diversa perche' quella disegna un caso di Da confermare
+backend/astrolog/api/backup.py _home_zone -> backend/astrolog/place.py timezone_of_frame: diversa perche' quella sceglie il fuso di un frame, questa apre una connessione e chiede quello di casa
+backend/astrolog/api/backup.py _home_zone -> backend/astrolog/site_of.py home_site: diversa perche' quella legge il sito intero
+backend/astrolog/api/backup.py _home_zone -> backend/astrolog/api/sites.py set_default: diversa perche' quella sceglie il sito di casa
+backend/astrolog/api/backup.py _home_zone -> backend/astrolog/spine/home_nights.py follow_home: diversa perche' quella riscrive le notti quando casa cambia
+backend/astrolog/api/backup.py _home_zone -> backend/astrolog/site_of.py home_tonight: diversa perche' quella calcola la data di stanotte a casa
+backend/astrolog/api/pipeline.py status -> backend/astrolog/api/pipeline.py run: diversa perche' quella avvia la pipeline
+backend/astrolog/api/pipeline.py status -> backend/astrolog/api/pipeline.py action_for: diversa perche' quella sceglie l'azione di una tappa
+backend/astrolog/api/pipeline.py status -> backend/astrolog/api/pipeline.py scan_progress: diversa perche' quella dice solo l'avanzamento della lettura
+backend/astrolog/api/pipeline.py status -> backend/astrolog/api/pipeline.py _shown: diversa perche' quella sceglie le tappe mostrate
+backend/astrolog/api/pipeline.py status -> backend/astrolog/api/pipeline.py stop: diversa perche' quella ferma la pipeline
+backend/astrolog/api/scan_history.py scans -> backend/astrolog/api/scan_history.py scan_unread: diversa perche' quella elenca i file non letti di una scansione
+backend/astrolog/api/scan_history.py scans -> backend/astrolog/api/models_page.py page_of: diversa perche' quella taglia una pagina qualunque
+backend/astrolog/api/scan_history.py scans -> backend/astrolog/api/sites.py list_sites: diversa perche' quella elenca i siti
+backend/astrolog/api/scan_history.py scans -> backend/astrolog/api/scan.py scan: diversa perche' quella avvia una scansione
+backend/astrolog/api/scan_history.py scans -> backend/astrolog/pipeline/scan_history.py count: diversa perche' quella conta le scansioni e questa le pagina
+backend/astrolog/pipeline/reading.py scan_events -> backend/astrolog/pipeline/reading.py _close_closed: diversa perche' quella chiude una ricevuta gia' chiusa
+backend/astrolog/pipeline/reading.py scan_events -> backend/astrolog/spine/chain.py _scan_one: diversa perche' quella e' un giro della catena che chiama questa
+backend/astrolog/pipeline/reading.py scan_events -> backend/astrolog/pipeline/reading.py scan_once: diversa perche' quella legge una volta senza eventi
+backend/astrolog/pipeline/reading.py scan_events -> backend/astrolog/pipeline/reading.py close: diversa perche' quella chiude la ricevuta
+backend/astrolog/pipeline/reading.py scan_events -> backend/astrolog/pipeline/reading.py direct: diversa perche' quella legge nello stesso thread
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/pipeline/receipts.py finish_run: diversa perche' quella scrive la riga finale, questa prepara i conti e la chiama
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/pipeline/reading.py _counts: diversa perche' quella conta soltanto
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/pipeline/reading.py _close_empty: diversa perche' quella chiude una cartella vuota
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/events.py receipt: diversa perche' quella e' l'evento della ricevuta
+backend/astrolog/pipeline/reading.py close -> backend/astrolog/spine/chain.py queue_folders: diversa perche' quella mette in coda le cartelle
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/changes.py _write_counts: diversa perche' quella scrive i conti della scansione
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/reading.py close: diversa perche' quella chiude la ricevuta e chiama questa
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/scan.py _left_unread: diversa perche' quella elenca i non letti
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/changes.py finish_scan: diversa perche' quella chiude la scansione sul database
+backend/astrolog/pipeline/reading.py _counts -> backend/astrolog/pipeline/changes.py _judge: diversa perche' quella giudica i file cambiati
+backend/astrolog/pipeline/reading.py _unlooked -> backend/astrolog/catalog/bundle.py read: diversa perche' quella legge il catalogo
+backend/astrolog/pipeline/reading.py _unlooked -> backend/astrolog/pipeline/changes.py _on_disk: diversa perche' quella legge il disco, questa dice perche' un file non e' stato guardato
+backend/astrolog/pipeline/reading.py _unlooked -> backend/astrolog/spine/backup.py read: diversa perche' quella legge il backup
+backend/astrolog/pipeline/reading.py _unlooked -> backend/astrolog/vocab/sensors.py read: diversa perche' quella legge i sensori
+backend/astrolog/pipeline/reading.py _unlooked -> backend/astrolog/pipeline/reading.py _close_failed: diversa perche' quella chiude una ricevuta fallita
+backend/astrolog/pipeline/receipts.py shown -> backend/astrolog/pipeline/roots.py is_text: diversa perche' quella dice se un nome e' testo, questa lo rende mostrabile
+backend/astrolog/pipeline/receipts.py shown -> backend/astrolog/pipeline/changes.py _readable: diversa perche' quella dice se un file si legge
+backend/astrolog/pipeline/receipts.py shown -> backend/astrolog/spine/site_horizon.py _text: diversa perche' quella legge il testo di un orizzonte
+backend/astrolog/pipeline/receipts.py shown -> backend/astrolog/pipeline/scanner.py _utf8: diversa perche' quella decodifica l'header
+backend/astrolog/pipeline/receipts.py shown -> backend/astrolog/pipeline/scan_history.py _dirs: diversa perche' quella elenca le cartelle e chiama questa
+backend/astrolog/pipeline/scan_history.py _dirs -> backend/astrolog/pipeline/changes.py _left_out: diversa perche' quella scrive i lasciati fuori
+backend/astrolog/pipeline/scan_history.py _dirs -> backend/astrolog/ephemeris/target.py _intersect: diversa perche' quella interseca intervalli
+backend/astrolog/pipeline/scan_history.py _dirs -> backend/astrolog/api/scan_history.py _out: diversa perche' quella forma la risposta
+backend/astrolog/pipeline/scan_history.py _dirs -> backend/astrolog/pipeline/scan_history.py _left_out: diversa perche' quella legge i file lasciati fuori, questa le cartelle
+backend/astrolog/pipeline/scan_history.py _dirs -> backend/astrolog/weather/judge.py shown_hours: diversa perche' quella sceglie le ore mostrate del meteo
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

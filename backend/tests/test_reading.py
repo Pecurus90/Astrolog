@@ -269,7 +269,7 @@ def test_a_name_that_is_not_text_is_said_readable_with_its_own_reason():
     """Un nome non UTF-8 (una condivisione Linux scritta da un sistema vecchio) si mostra con `?`
     al posto dei caratteri storti e si dice "nome non scrivibile"; un nome buono non guardato e'
     un file non leggibile."""
-    assert reading._shown("M31_\udce9.fits") == "M31_?.fits"
+    assert reading.shown("M31_\udce9.fits") == "M31_?.fits"
     assert reading._unlooked("M31_\udce9.fits") == "name_not_utf8"
     assert reading._unlooked("M31.fits") == "file_unreadable"
 

@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5345 (funzioni 2918, componenti 409, costanti 2018).
+Voci: 5343 (funzioni 2916, componenti 409, costanti 2018).
 
 ## backend/astrolog/__main__.py
 
@@ -240,7 +240,6 @@ Voci: 5345 (funzioni 2918, componenti 409, costanti 2018).
 - `_STATE_OF` costante: a scan receipt's status as the worker state shown
 - `_STATUS` costante: Receipt row key of its outcome (`status`): ok, stopped, aborted or error; NULL while open.
 - `_folder_path` funzione: A folder's root path by id; None when no such folder is registered.
-- `_home_zone` funzione: Time zone of the home site; None without a home site.
 - `_last_scan` funzione: The last closed scan gesture: when it ended (and which day), frames new, files not read.
 - `_pct` funzione: Progress as a whole percent of the total; None when either is unknown or the total is 0.
 - `_reading_cut_short` funzione: True when, with the worker stopped, the last read did not end (a receipt `stopped` or open, or none). Asked of the receipts: after another stopped job the worker no longer knows.
@@ -1685,7 +1684,6 @@ Voci: 5345 (funzioni 2918, componenti 409, costanti 2018).
 - `_close_stopped` funzione: Drops the open transaction and closes the run as stopped on request, with no counts.
 - `_counts` funzione: The old receipt's counts from the new scan (step 40.4: each its definition in the plan).
 - `_same` funzione: Read again at a path that held its frame: unchanged, unless the frame entered now.
-- `_shown` funzione: Python carries a non-UTF-8 name as surrogates, which sqlite3 and JSON refuse: `?`.
 - `_unlooked` funzione: Receipt error of a file the walk could not look at: name not UTF-8, else unreadable.
 - `close` funzione: The receipt: the event the worker stops on. `run_id`: the folder's placeholder; the event names the row that replaced it.
 - `direct` funzione: A runner on its own connection, in the caller's thread: tests and tools, no Behind.
@@ -1714,6 +1712,7 @@ Voci: 5345 (funzioni 2918, componenti 409, costanti 2018).
 - `gesture_of` funzione: The gesture of a receipt: of the placeholder before its scan, which replaces it, then of the scan's row.
 - `last_gesture` funzione: The newest fully closed scan gesture: when it ended, frames new, files not read.
 - `run_outcomes` funzione: Without the unread-file list, which can hold thousands per receipt: it is asked at every status poll. Placeholders discarded do not come back.
+- `shown` funzione: Python carries a non-UTF-8 name as surrogates, which sqlite3 and JSON refuse: `?`.
 
 ## backend/astrolog/pipeline/recognise.py
 
@@ -1816,7 +1815,6 @@ Voci: 5345 (funzioni 2918, componenti 409, costanti 2018).
 - `_gesture` funzione: A gesture summed over its receipts: times, outcome and cause, folders, counts, unread.
 - `_left_out` funzione: Files found that became no frame, summed per reason over the receipts; zeros dropped.
 - `_outcome` funzione: Worst first, as `pipeline._state_of`: a lost folder is not covered by one read well.
-- `_shown` funzione: Python carries a non-UTF-8 name as surrogates, which JSON keeps escaped: `?`.
 - `count` funzione: How many scan gestures the history holds.
 - `one` funzione: One scan gesture from its receipts; None when it has none.
 - `page` funzione: Newest first. `live`: the gesture the worker is still reading, so an open receipt of it is running and any other open one was left by a process that died.

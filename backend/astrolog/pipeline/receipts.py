@@ -110,6 +110,11 @@ class SkipReason(StrEnum):
     STILL_WRITING = "still_writing"
 
 
+def shown(name: str) -> str:
+    """Python carries a non-UTF-8 name as surrogates, which sqlite3 and JSON refuse: `?`."""
+    return name.encode(errors="replace").decode()
+
+
 # The run's counts, as the worker's events carry them (`spine/chain` sums them per gesture).
 COUNTS = ("found", "new", "unchanged", "duplicates", "missing", "skipped", "errors", "online_only")
 # What only the receipt writes; the scan's own columns (unchanged, gone, left_out) stay its own.
