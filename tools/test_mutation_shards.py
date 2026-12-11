@@ -46,7 +46,7 @@ def test_every_module_of_the_backend_runs_in_exactly_one_shard():
     ("name", "shard"),
     [
         # Names as the nightly run printed them.
-        ("astrolog.fits.frame_type.x_image_type__mutmut_14", "rest-"),
+        ("astrolog.fits.header_wcs.x_solved__mutmut_14", "rest-"),
         ("astrolog.log.x\u01c1JsonLines\u01c1format__mutmut_17", "rest-"),
         ("astrolog.weather.forecast.x\u01c1Cadence\u01c1__init____mutmut_2", "rest-"),
         ("astrolog.spine.signature.x_answers__mutmut_1", "spine-n-z"),
