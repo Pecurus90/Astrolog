@@ -196,7 +196,7 @@ nessun account, nessuna rete, nessun collegamento a OneDrive, Dropbox o iCloud; 
 guarda solo il segno o il segnaposto che il sistema scrive, una forma fissa e mai una lista di
 nomi.
 
-**Cosa entra**: `.fits` e `.fit`, tipo `light` o `unknown`; la pipeline nuova anche `.fts` e `.fz`
+**Cosa entra**: `.fits` e `.fit`, tipo `light` o `unknown`; la pipeline nuova anche `.fts` e, compressi con fpack, `.fits.fz`, `.fit.fz`, `.fts.fz` (mai `.fz` da solo)
 (`pipeline/walk.py`), XISF mai (ADR 0031, 0033). Dark, flat, bias, dark-flat e
 gli integrati si riconoscono per essere saltati: **entra solo il light grezzo** (Marco, #141).
 Integrato vuol dire `STACKCNT` (Siril), `NCOMBINE` (IRAF imcombine) o `SNAPSHOT` (SBFITSEXT 1.0, <!-- software-ok -->
