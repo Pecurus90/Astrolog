@@ -66,6 +66,19 @@ def test_eccentricity_is_judged_on_the_setup_over_every_night(conn):
     assert _suggestions(conn) == {odd: "eccentricity"}
 
 
+def test_a_deleted_frame_does_not_vote_as_in_the_selection(conn):
+    """Marco (#141): un frame eliminato e' fuori da ogni mediana, Misure e Selezione."""
+    rig = _rig(conn)
+    for n in range(3):
+        _frame(conn, rig, n, ecc=0.40 + n / 100)
+    for n in range(3, 12):
+        gone = _frame(conn, rig, n, ecc=0.40 + n / 100)
+        conn.execute("UPDATE frames SET set_aside = 'deleted' WHERE id = ?", (gone,))
+    _frame(conn, rig, 99, ecc=0.90)
+    frame_suggestions.rebuild(conn)
+    assert _suggestions(conn) == {}
+
+
 def test_a_bad_night_stands_out_against_the_good_ones(conn):
     """Le notti insieme, come il gruppo di DSPX: una notte intera velata non tace da sola sotto la
     regola del terzo (su LBN 576 di Marco, 1.019 frame: per notte 0 dei 79 che DSPX lascia fuori,

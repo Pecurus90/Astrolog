@@ -397,6 +397,9 @@ ignore_imports = ["astrolog.api.folders -> astrolog.pipeline.walk",
                   "astrolog.selection.shots -> astrolog.pipeline.filters",
                   # e un frame tolto o riportato rifa' le misure delle notti (40.1 C3b)
                   "astrolog.selection.hours -> astrolog.pipeline.night_measures",
+                  # e un frame eliminato esce dai giudizi e dalle regole fra frame (#141)
+                  "astrolog.selection.hours -> astrolog.pipeline.frame_judgments",
+                  "astrolog.selection.hours -> astrolog.pipeline.frame_suggestions",
                   "astrolog.weather.history -> astrolog.pipeline.setup_gusts"]
 
 [[tool.importlinter.contracts]]

@@ -1401,7 +1401,7 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 
 - `_COLUMNS` costante: Columns of pipeline_frame_judgments written by rebuild.
 - `_FOR_THE_OBJECT` costante: Judgments over the object's group across all nights: SNR under, HFD over the bounds.
-- `_FRAMES` costante: measured originals of an object; a copy is the same sky, too few stars no trusted HFD or SNR
+- `_FRAMES` costante: measured originals of an object, not deleted (as the Selezione, #141); few stars: no HFD or SNR
 - `_IN_THE_NIGHT` costante: Judgments within one night's group: focus worse by HFD, SNR under the low bound.
 - `_TABLE` costante: Table the frame judgments are rewritten into.
 - `_by` funzione: Shots grouped by the key's group, in their order.
@@ -1434,7 +1434,7 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 ## backend/astrolog/pipeline/frame_suggestions.py
 
 - `_CLEAR` costante: Empties the frame suggestions and the group notes before a rebuild.
-- `_FRAMES` costante: originals of a setup with their measures; a copy is the same sky, it would vote twice
+- `_FRAMES` costante: originals of a setup with their measures, not deleted (as the Selezione, #141); a copy votes twice
 - `_NOTE` costante: Writes a note on a whole setup group: rule, rig, filter, exposure, gain, offset, binning.
 - `_NO_SETTINGS` costante: a setup's note: no filter, exposure, gain, offset, binning
 - `_SUGGEST` costante: One rule suggested on one frame.
@@ -2286,9 +2286,9 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 
 ## backend/astrolog/selection/aside.py
 
-- `_ASIDE` costante: frames out of the hours
+- `_ASIDE` costante: frames out, and how
 - `_MARK` costante: Deleted until a file of the frame comes back after (restored from the trash: its move row says where it is). Moved while a file went there and no present one is anywhere else.
-- `mark` funzione: Caller's transaction. True: a frame left the hours or came back (selezione.md, "Le ore").
+- `mark` funzione: Caller's transaction. True: a frame left the hours, came back, or turned moved <-> deleted (a deleted one leaves the Misure's medians too, #141).
 
 ## backend/astrolog/selection/disk.py
 

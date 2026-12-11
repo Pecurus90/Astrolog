@@ -176,6 +176,19 @@ def test_a_copy_and_a_frame_without_object_do_not_vote(conn):
     assert _judged(conn) == {}
 
 
+def test_a_deleted_frame_is_out_of_every_median_as_in_the_selection(conn):
+    """Marco (#141): un frame eliminato e' fuori da ogni mediana, Misure e Selezione."""
+    shots, rig, obj = _Shots(conn), _rig(conn), _object(conn)
+    night = _site_night(conn)
+    shots.shot(rig, night, obj, hfd=2.0)
+    for n in range(8):
+        gone = shots.shot(rig, night, obj, hfd=2.0 + n / 1000)
+        conn.execute("UPDATE frames SET set_aside = 'deleted' WHERE id = ?", (gone,))
+    shots.shot(rig, night, obj, hfd=3.0)
+    frame_judgments.rebuild(conn)
+    assert _judged(conn) == {}
+
+
 def test_fwhm_under_the_setup_floor_is_at_the_setup_limit(conn):
     """F = diffrazione e pixel in quadratura (ADR 0039) sulla scala risolta del frame."""
     shots, rig, obj = _Shots(conn), _rig(conn, aperture=100.0), _object(conn)

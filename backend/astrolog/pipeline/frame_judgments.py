@@ -14,7 +14,7 @@ from ..frame_type import FrameType
 from ..optics_limits import seeing_floor_arcsec
 from .setup_rules import at_setup_limit, focus_worse, over_high_bound, under_low_bound
 
-# measured originals of an object; a copy is the same sky, too few stars no trusted HFD or SNR
+# measured originals of an object, not deleted (as the Selezione, #141); few stars: no HFD or SNR
 _FRAMES = f"""
 SELECT f.id, f.night_id, f.object_id, f.rig_id, f.filter_id,
        CAST(round(f.exposure_s * 1000) AS INTEGER) AS exposure_ms, f.gain, f."offset",
@@ -24,6 +24,7 @@ JOIN rigs AS g ON g.id = f.rig_id
 LEFT JOIN instruments AS i ON i.id = g.optics_id
 LEFT JOIN pipeline_solutions AS s ON s.frame_id = f.id AND s.outcome = 'solved'
 WHERE f.image_type = '{FrameType.LIGHT}' AND f.copy_of IS NULL AND f.object_id IS NOT NULL
+  AND f.set_aside IS NOT 'deleted'
   AND m.outcome = 'measured'
 ORDER BY f.id
 """  # noqa: S608 - our constant

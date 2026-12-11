@@ -4,7 +4,7 @@
 import sqlite3
 
 from ..db.transaction import transaction
-from ..pipeline import night_measures
+from ..pipeline import frame_judgments, frame_suggestions, night_measures
 from ..spine import archive_criteria, gear_usage, typeless_folders
 
 
@@ -16,3 +16,5 @@ def rewrite(conn: sqlite3.Connection) -> None:
     with transaction(conn):  # a writer between its reads would leave stale counts fresh
         archive_criteria.write(conn)
     night_measures.rebuild(conn)
+    frame_judgments.rebuild(conn)  # a deleted frame votes in no median (#141)
+    frame_suggestions.rebuild(conn)

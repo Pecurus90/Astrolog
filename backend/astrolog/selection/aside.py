@@ -29,11 +29,12 @@ WHERE id IN (SELECT frame_id FROM selection_deletions
 """
 
 
-_ASIDE = "SELECT id FROM frames WHERE set_aside IS NOT NULL"  # frames out of the hours
+_ASIDE = "SELECT id, set_aside FROM frames WHERE set_aside IS NOT NULL"  # frames out, and how
 
 
 def mark(conn: sqlite3.Connection) -> bool:
-    """Caller's transaction. True: a frame left the hours or came back (selezione.md, "Le ore")."""
-    before = {r[0] for r in conn.execute(_ASIDE)}
+    """Caller's transaction. True: a frame left the hours, came back, or turned moved <-> deleted
+    (a deleted one leaves the Misure's medians too, #141)."""
+    before = set(conn.execute(_ASIDE).fetchall())
     conn.execute(_MARK)
-    return {r[0] for r in conn.execute(_ASIDE)} != before
+    return set(conn.execute(_ASIDE).fetchall()) != before

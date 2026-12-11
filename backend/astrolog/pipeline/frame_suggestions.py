@@ -17,13 +17,14 @@ from .setup_rules import (
     too_many_to_say,
 )
 
-# originals of a setup with their measures; a copy is the same sky, it would vote twice
+# originals of a setup with their measures, not deleted (as the Selezione, #141); a copy votes twice
 _FRAMES = f"""
 SELECT f.id, f.rig_id, f.filter_id, CAST(round(f.exposure_s * 1000) AS INTEGER) AS exposure_ms,
        f.gain, f."offset", f.binning,
        m.eccentricity, m.psf_signal_weight, m.stars
 FROM frames AS f JOIN pipeline_measures AS m ON m.frame_id = f.id
 WHERE f.image_type = '{FrameType.LIGHT}' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
+  AND f.set_aside IS NOT 'deleted'
   AND m.outcome IN ('measured', 'too_few_stars')
 ORDER BY f.id
 """  # noqa: S608 - our constant

@@ -1005,6 +1005,16 @@ backend/astrolog/spine/project_tonight.py refresh -> backend/astrolog/spine/proj
 backend/astrolog/spine/project_tonight.py refresh -> backend/astrolog/spine/project_seasons.py _written: diversa perche' riscrive la stanotte dei progetti in corso
 backend/astrolog/spine/project_tonight.py refresh -> backend/astrolog/spine/project_ahead.py follow:: diversa perche' riscrive la stanotte dei progetti in corso
 backend/astrolog/spine/project_tonight.py refresh -> backend/astrolog/spine/project_ahead.py follow: diversa perche' riscrive la stanotte dei progetti in corso, l'altra segue un cambio di gruppo
+backend/astrolog/selection/aside.py mark -> backend/astrolog/selection/files.py _set_aside: diversa perche' scrive set_aside dai gesti sul disco e dice se un frame e' uscito, tornato o cambiato
+backend/astrolog/selection/aside.py mark -> backend/astrolog/selection/hours.py rewrite: diversa perche' scrive set_aside dai gesti sul disco e dice se un frame e' uscito, tornato o cambiato
+backend/astrolog/selection/aside.py mark -> backend/astrolog/db/connect.py _set_aside: diversa perche' scrive set_aside dai gesti sul disco e dice se un frame e' uscito, tornato o cambiato
+backend/astrolog/selection/aside.py mark -> backend/astrolog/selection/view.py _folders: diversa perche' scrive set_aside dai gesti sul disco e dice se un frame e' uscito, tornato o cambiato
+backend/astrolog/selection/aside.py mark -> backend/astrolog/spine/project_write.py follow: diversa perche' scrive set_aside dai gesti sul disco e dice se un frame e' uscito, tornato o cambiato
+backend/astrolog/selection/hours.py rewrite -> backend/astrolog/spine/identify.py _at_round_end: diversa perche' riscrive ore, misure delle notti, giudizi e regole quando un frame esce o torna
+backend/astrolog/selection/hours.py rewrite -> backend/astrolog/spine/group.py group_frames: diversa perche' riscrive ore, misure delle notti, giudizi e regole quando un frame esce o torna
+backend/astrolog/selection/hours.py rewrite -> backend/astrolog/db/transaction.py transaction: diversa perche' riscrive ore, misure delle notti, giudizi e regole quando un frame esce o torna
+backend/astrolog/selection/hours.py rewrite -> backend/astrolog/pipeline/night_measures.py rebuild_projects: diversa perche' riscrive ore, misure delle notti, giudizi e regole quando un frame esce o torna
+backend/astrolog/selection/hours.py rewrite -> backend/astrolog/pipeline/behind.py _end_of_round: diversa perche' riscrive ore, misure delle notti, giudizi e regole quando un frame esce o torna
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

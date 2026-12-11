@@ -7,7 +7,7 @@ import os
 import pytest
 
 from astrolog.pipeline.reading import scan_once
-from astrolog.selection import aside, files, rewrite, trash
+from astrolog.selection import aside, files, hours, rewrite, trash
 from astrolog.selection.disk import Failure
 from conftest import absorb_folder, add_folder, one, put_file, write_light
 from test_selection_rewrite import _object, _rig, _Shots
@@ -153,6 +153,22 @@ def test_delete_without_trash_removes_for_good_and_the_frame_leaves_its_group(
     assert not (root / "scartate").exists()
     assert _aside(conn, frame_id) == "deleted"
     assert one(conn, "SELECT frames FROM selection_groups") == 10  # out of the group too
+
+
+def test_deleting_a_frame_in_scartate_rewrites_the_judgments_and_the_rules(
+    conn, world, monkeypatch
+):
+    """Marco (#141): un frame eliminato esce da ogni mediana, anche dalle Misure: da «moved» a
+    «deleted» il frame era gia' fuori dalle ore, ma giudizi e regole si riscrivono."""
+    monkeypatch.setattr(trash, "has_trash", lambda folder, total: False)
+    frame_id = world["ids"][0]
+    files.move_out(conn, [frame_id], "ora")
+    rebuilt: list[str] = []
+    monkeypatch.setattr(hours.frame_judgments, "rebuild", lambda c: rebuilt.append("judgments"))
+    monkeypatch.setattr(hours.frame_suggestions, "rebuild", lambda c: rebuilt.append("rules"))
+    files.delete(conn, [frame_id], {world["root_id"]: False}, "ora")
+    assert _aside(conn, frame_id) == "deleted"
+    assert rebuilt == ["judgments", "rules"]
 
 
 def test_delete_with_the_trash_sends_it_there(conn, world, monkeypatch):
