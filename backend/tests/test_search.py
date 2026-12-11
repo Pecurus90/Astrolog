@@ -157,6 +157,19 @@ def test_a_designation_does_not_find_the_nights_of_a_longer_one(banco):
     ]
 
 
+def test_the_search_reads_a_name_as_the_planner_does(banco):
+    """**#141**: la Ricerca usa il riconoscitore del Planner. "Messier 31" e' M 31 come nel
+    Planner, oggetto e notti; "m 3" non e' ne' M 31 ne' le sue notti: oggetti e notti con una
+    regola sola."""
+    trovato = search.find(banco, "Messier 31", limit=5)
+    assert [o["name"] for o in trovato["objects"]["items"]] == ["M 31"]
+    assert date_trovate(trovato) == ["2024-05-18", "2024-05-17"]
+
+    trovato = search.find(banco, "m 3", limit=5)
+    assert trovato["objects"]["items"] == []
+    assert date_trovate(trovato) == []
+
+
 def _mosaico(conn, chiave, risposta, impronta):
     """Un mosaico confermato: la risposta fra le dichiarazioni, la chiave sul suo frame."""
     conn.execute(

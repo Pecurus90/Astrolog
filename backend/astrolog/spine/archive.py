@@ -1,6 +1,7 @@
 """An Archive page: a row is a group of frames, a confirmed mosaic being one row. Rows and count
 share one condition, and nothing from outside becomes SQL (`docs/domini/archivio.md`)."""
 
+import json
 import sqlite3
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -218,6 +219,11 @@ _SEARCHED = (
     " OR EXISTS (SELECT 1 FROM catalog_names k WHERE k.slug = r.catalog_slug AND "
     + FOLDED.format("k.catalog || k.designation") + "))"
 )  # fmt: skip
+# SQL: row `r` is a mosaic so named, or holds an object so named; JSON lists of keys, of ids.
+_NAMED_ROW = (
+    "(r.mosaic_key IN (SELECT value FROM json_each(?)) OR EXISTS (SELECT 1 FROM objects o2"  # noqa: S608
+    " WHERE " + _ROW_OBJECTS + " AND o2.id IN (SELECT value FROM json_each(?))))"
+)
 # A row's key, read as `key` and narrowed by `Criteria.key`: a mosaic's, else `objects.stable_key`.
 _KEY = "COALESCE(r.mosaic_key, r.catalog_slug, r.primary_name, r.catalog_name)"
 
@@ -250,12 +256,21 @@ def _searching(q: str | None) -> tuple[str, list[str]]:
 
 
 @dataclass(frozen=True)
+class Named:
+    """What a name found, as the search bar reads it (`search._named`): objects and mosaics."""
+
+    objects: tuple[int, ...] = ()
+    mosaics: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class Criteria:
     """What the bar asks: q, key, catalogs, constellations, types, forms, projects ask the row;
     filters and `scope` its frames. Values of one field are either, fields hold together."""
 
     q: str | None = None
     key: str | None = None
+    named: Named | None = None
     catalogs: tuple[str, ...] = ()
     constellations: tuple[str, ...] = ()
     types: tuple[Family, ...] = ()
@@ -275,6 +290,9 @@ def where(c: Criteria) -> tuple[str, list[Any]]:
     if c.key:
         parts.append(f"{_KEY} = ?")
         values.append(c.key)
+    if c.named is not None:
+        parts.append(_NAMED_ROW)
+        values += [json.dumps(c.named.mosaics), json.dumps(c.named.objects)]
     for name in ("catalogs", "constellations", "types"):
         chosen = getattr(c, name)
         if chosen:

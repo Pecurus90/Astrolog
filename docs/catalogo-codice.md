@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5318 (funzioni 2911, componenti 409, costanti 1998).
+Voci: 5321 (funzioni 2912, componenti 409, costanti 2000).
 
 ## backend/astrolog/__main__.py
 
@@ -2592,6 +2592,7 @@ Voci: 5318 (funzioni 2911, componenti 409, costanti 1998).
 - `_LIVE_LEFT_BY_FILTER` costante: Unresolved frames per filter, counted live from the frames.
 - `_MOSAICS` costante: Grouped first, so the answer is found by mosaic key on the `declarations` index. Constant fragments of the spine, hence the `
 - `_NAME` costante: The user's target, slug or written name; as in `read_target`, a blank target is not one.
+- `_NAMED_ROW` costante: SQL: row `r` is a mosaic so named, or holds an object so named; JSON lists of keys, of ids.
 - `_NAMES` costante: `catalog_names c2`: the panel table of `_FROM_PANELS` for the catalog criterion.
 - `_NAME_LINK` costante: `c2` to panel `o2`'s primary name
 - `_OBJECTS` costante: Rows say only who they are; hours are counted after the filter, or the count would pay for them. The `NOT IN` uses the partial index; `object_id IS NOT NULL` since one NULL in it fails them all.
@@ -4095,7 +4096,7 @@ Voci: 5318 (funzioni 2911, componenti 409, costanti 1998).
 ## backend/astrolog/spine/search.py
 
 - `_ANY_YEAR` costante: leap year, so 29 Feb exists
-- `_BY_OBJECT` costante: Nights with frames of an object or a confirmed mosaic so named, read from the frames.
+- `_BY_NAME` costante: Nights with frames of the named objects or mosaics, read from the frames.
 - `_DAY_MONTH` costante: Day, month name, optional year: 5 march 2026.
 - `_GEAR` costante: Pieces and filters you own, with what the counter wrote; "no filter" is not one.
 - `_ISO` costante: A typed ISO date: 2026-3-5.
@@ -4104,21 +4105,23 @@ Voci: 5318 (funzioni 2911, componenti 409, costanti 1998).
 - `_MONTHS` costante: The active languages' month names, full: an abbreviation like "mar" or "set" is also a word.
 - `_MONTH_DAY` costante: Month name, day, optional year: march 5, 2026.
 - `_MONTH_YEAR` costante: A typed month and year: 3/2026.
-- `_NAMED_ARGS` costante: two `_whole` for the object, three for the mosaic
-- `_NAMED_MOSAIC` costante: A confirmed mosaic so named, by the user's free name or its catalog entry's (#18): its frames carry its key on `frames_mosaic`. The answer's two forms are the Archive's (`archive.OF_*`).
-- `_NAMED_OBJECTS` costante: A frame of an object so named: the two names', each `_WHOLE`. The objects first, then their frames on `frames_object`: names are few, frames grow with the archive.
+- `_MOSAIC_NIGHTS` costante: Nights with frames of the named mosaics; `?` the JSON list of their keys.
+- `_NAMED_MOSAICS` costante: Confirmed mosaics so named, by the user's free name or their catalog entry (#18); the answer's two forms are the Archive's (`archive.OF_*`).
+- `_NAMED_OBJECTS` costante: Objects so named: one of their names `_WHOLE`, or their catalog entry recognised.
 - `_NIGHTS` costante: One page of found nights, newest first, with site and frame counts.
 - `_NUMERIC` costante: Two numbers and an optional 2- or 4-digit year: 5/6, 5.6.26, 5-6-2026.
+- `_RECOGNISED` costante: The keys the Planner's recogniser found, as a JSON list (#141).
 - `_SITES` costante: Sites whose name matches the search, with their shown nights, default site first.
 - `_WHOLE` costante: A name holding the typed text; ending in a figure, not followed by one: "M 3" is not M 31, and "NGC" still finds NGC 7000. Each `?` is the typed text folded, without `%`.
 - `_WHOLE_ARGS` costante: the `?` in `_WHOLE`
-- `_WRITTEN_BY_OBJECT` costante: The same nights, as `archive_rows.write` left them (ADR 0048).
+- `_WRITTEN_BY_NAME` costante: The same nights, as `archive_rows.write` left them (ADR 0048).
 - `_day` funzione: `LIKE` pattern on `nights.night_date`, `_` where not written; `None` if no such day.
 - `_examples` funzione: The empty field's hints from your own archive: the most used piece, the default site.
 - `_gear` funzione: Most time first, then by name; a piece not yet counted goes last.
+- `_named` funzione: Objects and mosaics a name finds, one rule for both groups: a name whole, or the Planner's recogniser; its designation starts aside, as "M 3" is not M 31.
 - `_nights` funzione: By date when `q` reads as one, else by the objects shot; `why` says which (Cerca v77).
 - `_none` funzione: The empty answer: no objects, gear, sites or nights.
-- `_objects` funzione: The Archive's rows for `q`, most time first; the catalog's common name beside the name.
+- `_objects` funzione: The Archive's rows of the named objects and mosaics, most time first; the catalog's common name beside the name.
 - `_readings` funzione: (year, month, day) the text can mean. `5/6` means both, day/month and month/day: the search does not know where the user learned to write dates.
 - `_sites` funzione: Sites whose name matches, default first, with their nights; the first `limit` and total.
 - `_whole` funzione: `_WHOLE` on a column lowered and without spaces.

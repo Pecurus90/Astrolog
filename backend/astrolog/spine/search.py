@@ -1,13 +1,15 @@
 """The search in the bar, a few per kind with how many in all. It reads what others wrote: the
 Archive's rows, the Nights' counts, `gear_usage` (`docs/domini/navigazione.md`)."""
 
+import json
 import re
 import sqlite3
+import sys
 from datetime import date
 from typing import Any
 
 from ..db import derived_fresh
-from . import archive, counts, inventory, objects
+from . import archive, counts, inventory, objects, planner_search
 from .declarations import MOSAIC_FIELD, EntityType
 
 # One group of the answer: `items`, `total`, and for the nights `why`.
@@ -89,9 +91,12 @@ def night_dates(q: str) -> list[str]:
     return [p for y, m, d in date_readings(q) if (p := _day(y, m, d)) is not None]
 
 
-def _objects(conn: sqlite3.Connection, q: str, limit: int) -> tuple[list[dict[str, Any]], int]:
-    """The Archive's rows for `q`, most time first; the catalog's common name beside the name."""
-    rows, total = archive.page(conn, limit=limit, offset=0, sort=archive.Order.HOURS, q=q)
+def _objects(
+    conn: sqlite3.Connection, named: archive.Named, limit: int
+) -> tuple[list[dict[str, Any]], int]:
+    """The Archive's rows of the named objects and mosaics, most time first; the catalog's
+    common name beside the name."""
+    rows, total = archive.page(conn, limit=limit, offset=0, sort=archive.Order.HOURS, named=named)
     slugs = [r["catalog_slug"] for r in rows if r["catalog_slug"]]
     marks = ", ".join("?" * len(slugs))  # segnaposto-ok: at most `limit` (20) rows
     common = dict(
@@ -132,44 +137,55 @@ def _whole(column: str) -> str:
     return _WHOLE.format(f=f"REPLACE(LOWER({column}), ' ', '')")
 
 
-# A frame of an object so named: the two names', each `_WHOLE`. The objects first, then their
-# frames on `frames_object`: names are few, frames grow with the archive.
+# The keys the Planner's recogniser found, as a JSON list (#141).
+_RECOGNISED = "(SELECT value FROM json_each(?))"
+# Objects so named: one of their names `_WHOLE`, or their catalog entry recognised.
 _NAMED_OBJECTS = (
-    "(SELECT o.id FROM objects o WHERE EXISTS"  # noqa: S608 - constant fragments
+    "SELECT o.id FROM objects o WHERE EXISTS"  # noqa: S608 - constant fragments
     " (SELECT 1 FROM object_names m WHERE m.object_id = o.id AND " + _whole("m.name") + ")"
     " OR EXISTS (SELECT 1 FROM catalog_names k WHERE k.slug = o.catalog_slug AND "
-    + _whole("k.catalog || k.designation") + "))"
+    + _whole("k.catalog || k.designation") + ")"
+    " OR o.catalog_slug IN " + _RECOGNISED
 )  # fmt: skip
-# A confirmed mosaic so named, by the user's free name or its catalog entry's (#18): its frames
-# carry its key on `frames_mosaic`. The answer's two forms are the Archive's (`archive.OF_*`).
-_NAMED_MOSAIC = (
-    " OR n.id IN (SELECT f.night_id FROM frames f WHERE f.mosaic_key IN"  # noqa: S608
-    f" (SELECT d.entity_key FROM declarations d WHERE d.entity_type = '{EntityType.MOSAIC}'"
-    f" AND d.field = '{MOSAIC_FIELD}' AND ({_whole(archive.OF_NAME)}"
+# Confirmed mosaics so named, by the user's free name or their catalog entry (#18); the answer's
+# two forms are the Archive's (`archive.OF_*`).
+_NAMED_MOSAICS = (
+    "SELECT d.entity_key FROM declarations d"  # noqa: S608 - constant fragments
+    f" WHERE d.entity_type = '{EntityType.MOSAIC}' AND d.field = '{MOSAIC_FIELD}'"
+    f" AND ({_whole(archive.OF_NAME)}"
     " OR EXISTS (SELECT 1 FROM catalog_names k WHERE k.slug = " + archive.OF_SLUG + " AND "
     + _whole("k.catalog || k.designation") + ")"
-    # its common name too, as an object of that entry is found by it
-    " OR EXISTS (SELECT 1 FROM catalog_entries e WHERE e.slug = " + archive.OF_SLUG + " AND "
-    + _whole("e.common_name") + ")))"
-    f" AND {counts.COUNTED} AND f.night_id IS NOT NULL)"
+    " OR " + archive.OF_SLUG + " IN " + _RECOGNISED + ")"
 )  # fmt: skip
-# Nights with frames of an object or a confirmed mosaic so named, read from the frames.
-_BY_OBJECT = (
-    "(n.id IN (SELECT f.night_id FROM frames f WHERE f.object_id IN "  # noqa: S608
-    + _NAMED_OBJECTS
-    + f" AND {counts.COUNTED} AND f.night_id IS NOT NULL)"
-    + _NAMED_MOSAIC
-    + ")"
+# Nights with frames of the named mosaics; `?` the JSON list of their keys.
+_MOSAIC_NIGHTS = (
+    "n.id IN (SELECT f.night_id FROM frames f WHERE f.mosaic_key IN"  # noqa: S608
+    f" (SELECT value FROM json_each(?)) AND {counts.COUNTED} AND f.night_id IS NOT NULL)"
+)
+# Nights with frames of the named objects or mosaics, read from the frames.
+_BY_NAME = (
+    "(n.id IN (SELECT f.night_id FROM frames f WHERE f.object_id IN"  # noqa: S608
+    f" (SELECT value FROM json_each(?)) AND {counts.COUNTED} AND f.night_id IS NOT NULL)"
+    f" OR {_MOSAIC_NIGHTS})"
 )
 # The same nights, as `archive_rows.write` left them (ADR 0048).
-_WRITTEN_BY_OBJECT = (
-    "(n.id IN (SELECT a.night_id FROM archive_object_nights a WHERE a.object_id IN "  # noqa: S608
-    + _NAMED_OBJECTS
-    + ")"
-    + _NAMED_MOSAIC
-    + ")"
+_WRITTEN_BY_NAME = (
+    "(n.id IN (SELECT a.night_id FROM archive_object_nights a WHERE a.object_id IN"  # noqa: S608
+    f" (SELECT value FROM json_each(?))) OR {_MOSAIC_NIGHTS})"
 )
-_NAMED_ARGS = 5 * _WHOLE_ARGS  # [T] two `_whole` for the object, three for the mosaic
+
+
+def _named(conn: sqlite3.Connection, q: str) -> archive.Named:
+    """Objects and mosaics a name finds, one rule for both groups: a name whole, or the Planner's
+    recogniser; its designation starts aside, as "M 3" is not M 31."""
+    found = planner_search.find(conn, q, limit=sys.maxsize).rows
+    known = json.dumps([h.key for h in found if h.match != planner_search.Match.DESIGNATION_START])
+    values = (*[archive.plain(q)] * (2 * _WHOLE_ARGS), known)
+    objects = tuple(r[0] for r in conn.execute(_NAMED_OBJECTS, values))
+    mosaics = tuple(r[0] for r in conn.execute(_NAMED_MOSAICS, values))
+    return archive.Named(objects, mosaics)
+
+
 # The page's nights first, then their frames: counted for the twenty shown, not for all found.
 _LATEST = "ORDER BY n.night_date DESC, n.id DESC"
 # One page of found nights, newest first, with site and frame counts.
@@ -181,7 +197,9 @@ JOIN nights n ON n.id = shown.id JOIN sites s ON s.id = n.site_id
 """  # noqa: S608 - constant fragments; `where` holds placeholders
 
 
-def _nights(conn: sqlite3.Connection, q: str, limit: int, objects: Found) -> Found:
+def _nights(
+    conn: sqlite3.Connection, q: str, limit: int, objects: Found, named: archive.Named
+) -> Found:
     """By date when `q` reads as one, else by the objects shot; `why` says which (Cerca v77)."""
     readings = date_readings(q)
     dates = night_dates(q)
@@ -189,8 +207,8 @@ def _nights(conn: sqlite3.Connection, q: str, limit: int, objects: Found) -> Fou
         where = "(" + " OR ".join("n.night_date LIKE ?" for _ in dates) + ")"
         values: list[str] = dates
     else:
-        where = _WRITTEN_BY_OBJECT if derived_fresh.is_fresh(conn) else _BY_OBJECT
-        values = [archive.plain(q)] * _NAMED_ARGS
+        where = _WRITTEN_BY_NAME if derived_fresh.is_fresh(conn) else _BY_NAME
+        values = [json.dumps(named.objects), json.dumps(named.mosaics)]
     where += f" AND {counts.SHOWN_NIGHT}"
     rows = conn.execute(_NIGHTS.format(where=where), (*values, limit)).fetchall()
     total = conn.execute(
@@ -287,13 +305,14 @@ def find(conn: sqlite3.Connection, q: str, limit: int) -> dict[str, Any]:
     pattern = archive.folded(q)
     if pattern is None or empty:
         return {**_none(), **head}
+    named = _named(conn, q)
     found: dict[str, Found] = {
         kind: {"items": items, "total": total}
         for kind, (items, total) in (
-            ("objects", _objects(conn, q, limit)),
+            ("objects", _objects(conn, named, limit)),
             ("gear", _gear(conn, pattern, limit)),
             ("sites", _sites(conn, pattern, limit)),
         )
     }
-    found["nights"] = _nights(conn, q, limit, found["objects"])
+    found["nights"] = _nights(conn, q, limit, found["objects"], named)
     return {**found, **head}

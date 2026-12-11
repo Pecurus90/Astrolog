@@ -29,7 +29,7 @@ Le prove del frontend si chiamano col loro titolo; stanno in `frontend/tests/sch
 | Cio' che apro si chiude con Esc o toccando fuori, e il fuoco torna dov'era | *Esc chiude il menu e riporta il fuoco su Altro; un clic fuori lo chiude*, *Esc chiude Stanotte e il fuoco torna alla pastiglia; un clic fuori la chiude* |
 | Il corpo resta il contenitore delle pagine col foglio vecchio | *la testa e il corpo stanno nella colonna del telaio v76*, *il corpo e' il contenitore che le pagine col foglio vecchio misurano* (`veste.test.tsx`) |
 | Se fermo e poi riprendo, riprende davvero | `test_resume_after_a_stop_reads_the_files_that_were_left` (`backend/tests/test_api_scan_all.py`) |
-| Cerco un oggetto per ogni suo nome, anche quello comune, e vedo quanto ci ho ripreso | `test_an_object_is_found_by_any_of_its_names` (`backend/tests/test_search.py`, come le tre sotto) |
+| Cerco un oggetto per ogni suo nome, anche quello comune, e vedo quanto ci ho ripreso | `test_an_object_is_found_by_any_of_its_names`, `test_the_search_reads_a_name_as_the_planner_does` (`backend/tests/test_search.py`, come le tre sotto) |
 | Cerco una notte per data, come la scrivo, o per l'oggetto ripreso | `test_a_night_is_found_by_date_in_the_common_forms`, `test_what_is_not_one_of_your_dates_finds_no_night`, `test_a_night_is_found_by_the_object_shot_in_it` |
 | Trovo la notte di un mosaico col nome che gli ho dato, libero o di catalogo, anche se i suoi pannelli sono altri oggetti | `test_a_night_is_found_by_the_name_given_to_its_mosaic` |
 | Cerco un pezzo, un filtro o un sito per nome | `test_a_piece_and_a_filter_are_found_by_name_with_what_is_known_of_them`, `test_no_filter_is_not_a_filter_you_own`, `test_a_site_is_found_by_name_with_its_nights` |
@@ -96,8 +96,9 @@ chi usa un lettore di schermo il corpo porta un titolo nascosto.
   Il campo vuoto dice cosa si cerca ("Si cercano"), con gli esempi di attrezzatura e sito presi
   dal **tuo** archivio (`examples`: il pezzo con piu' ore, o il primo per nome se nessuno e' contato; il sito
   predefinito). La rotta
-  (`GET /api/v1/search`) da' quattro gruppi, pochi per gruppo col totale: gli oggetti col
-  frammento dell'Archivio; le notti **per data** quando il testo e' una data, nelle forme comuni,
+  (`GET /api/v1/search`) da' quattro gruppi, pochi per gruppo col totale: gli oggetti per nome, una regola sola con le loro notti
+  (#141): il nome intero, o il riconoscitore del Planner (sigla in ogni grafia, nome comune,
+  refuso di una lettera; "M 3" non e' M 31); le notti **per data** quando il testo e' una data, nelle forme comuni,
   se no per l'oggetto ripreso, col perche' (`why`: "5 giugno e 6 maggio", "con M 31", "con questi
   oggetti"); pezzi e siti per nome. Senza frame (`archive_empty`) non trova niente dell'archivio
   e lo dice. **Pagine e voci delle Impostazioni** si cercano nel frontend, perche' i loro nomi

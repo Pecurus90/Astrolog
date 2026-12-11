@@ -14,7 +14,7 @@ Scansione del 20/11 (passo 6.10), archivio sintetico del budget (passo 6.15), mi
   filtri e produzioni;
 - gli offset delle camere in Attrezzatura (`spine/inventory._OFFSETS`): da 0,5 a 9 ms, frame, ponte,
   file e schede uniti a ogni lettura;
-- Cerca, le notti di un oggetto (`spine/search._BY_OBJECT`): 11-17 ms per domanda a 10.000 frame,
+- Cerca, le notti di un oggetto (`spine/search._BY_NAME`): 11-17 ms per domanda a 10.000 frame,
   due domande per ricerca, perche' cercava il nome a ogni frame invece che a ogni oggetto.
 
 ## Decisione
