@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5338 (funzioni 2916, componenti 409, costanti 2013).
+Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 
 ## backend/astrolog/__main__.py
 
@@ -395,7 +395,6 @@ Voci: 5338 (funzioni 2916, componenti 409, costanti 2013).
 - `_unreachable_receipts` funzione: A folder that did not answer is in the gesture, blocked with its reason (Impostazioni, Scansioni): a closed receipt, as when the root drops while it is read.
 - `active_folder_ids` funzione: Ids of the folders not retired, oldest first.
 - `behind` funzione: The pipeline on its own thread, the only ASTAP (ADR 0030); Stop kills it. The stages its skies send back run after its round, on the same thread as the user's jobs (step 40.11).
-- `scan` funzione: Starts the scan and replies at once; the progress is in `GET /pipeline/status`.
 - `scan_all` funzione: Reads all the registered folders that are not retired, in one run, and replies at once; the progress is in `GET /pipeline/status`.
 - `scan_work` funzione: The user's scan: the pipeline's, in the reading door's thread while the board's job waits.
 - `sky_follows` funzione: After a write that moves where frames go (sites, coordinates, a backup): the sites' sky from the frames is written again behind, through the one door (docs/domini/sito.md).

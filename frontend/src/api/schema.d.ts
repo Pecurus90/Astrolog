@@ -1250,29 +1250,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/folders/{folder_id}/scan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Scan
-         * @description Starts the scan and replies at once; the progress is in `GET /pipeline/status`.
-         *
-         *     404 `folder_not_found`; 409 `folder_retired`, `root_unreachable` with the `path`,
-         *     `scan_running` with the `folder_id`, or `worker_busy`.
-         */
-        post: operations["scan"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/scans": {
         parameters: {
             query?: never;
@@ -12523,37 +12500,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScanAllStarted"];
-                };
-            };
-        };
-    };
-    scan: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                folder_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScanStarted"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

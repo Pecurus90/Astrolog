@@ -24,6 +24,7 @@ from conftest import (
     insert_frame,
     move_folder,
     put_file,
+    scan_folder,
     sky_tried,
     write_fits,
     write_light,
@@ -111,7 +112,7 @@ def _client_folder(client, root):
 
 
 def _scanned(client, folder_id):
-    assert client.post(f"/api/v1/folders/{folder_id}/scan").status_code == 202
+    assert scan_folder(client, folder_id).status_code == 202
     client.app.state.board.join(10.0)
 
 

@@ -15,7 +15,15 @@ from astrolog.pipeline import recognise, roots
 from astrolog.pipeline.scanner import scan_file
 from astrolog.spine import backup, typeless
 from astrolog.spine.declarations import TypeAnswer
-from conftest import add_folder, files_gone, insert_frame, move_folder, put_file, write_light
+from conftest import (
+    add_folder,
+    files_gone,
+    insert_frame,
+    move_folder,
+    put_file,
+    scan_folder,
+    write_light,
+)
 
 
 def _file(db_path):
@@ -138,12 +146,12 @@ def test_a_scan_writes_the_file_only_for_a_new_sample(db_path, tmp_path):
     write_light(tmp_path / "lib" / "a.fits")
     with _app(db_path) as c:
         folder = c.post("/api/v1/folders", json={"root_path": str(tmp_path / "lib")}).json()
-        c.post(f"/api/v1/folders/{folder['id']}/scan")
+        scan_folder(c, folder["id"])
         c.app.state.board.join(10.0)
         dentro = backup.read(_file(db_path))
         assert dentro is not None and [f["sample"] for f in dentro["folders"]] != [[]]
         scritto = _file(db_path).stat().st_mtime_ns
-        c.post(f"/api/v1/folders/{folder['id']}/scan")
+        scan_folder(c, folder["id"])
         c.app.state.board.join(10.0)
     assert _file(db_path).stat().st_mtime_ns == scritto
 

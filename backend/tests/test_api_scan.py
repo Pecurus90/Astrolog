@@ -17,7 +17,15 @@ from astrolog.db.connect import connect
 from astrolog.pipeline.board import State
 from astrolog.pipeline.changes import open_receipt
 from astrolog.pipeline.receipts import run_outcomes
-from conftest import add_folder, blocking_reader, receipts, settle, wait_until, write_light
+from conftest import (
+    add_folder,
+    blocking_reader,
+    receipts,
+    scan_folder,
+    settle,
+    wait_until,
+    write_light,
+)
 
 _FEED_BEHIND = scan_api._feed_behind  # the real one, before the suite's fence turns it off
 
@@ -68,7 +76,7 @@ def test_the_new_run_is_visible_before_the_worker_starts(app):
 
     stato.board.start = spia
     try:
-        run_id = client.post(f"/api/v1/folders/{fid}/scan").json()["run_id"]
+        run_id = scan_folder(client, fid).json()["run_id"]
     finally:
         stato.board.start = vero
     assert visto == [(fid, run_id)], "all'avvio lo stato indicava ancora la corsa precedente"
@@ -82,7 +90,7 @@ def test_the_last_scan_says_today_by_the_home_site_clock(app):
     corpo = {"name": "Vicenza", "latitude": 45.5, "longitude": 11.5, "is_default": True}
     corpo |= {"timezone": "Europe/Rome", "elevation_m": 40}
     assert client.post("/api/v1/sites", json=corpo).status_code == 201
-    client.post(f"/api/v1/folders/{fid}/scan")
+    scan_folder(client, fid)
     assert wait_until(
         lambda: status(client)["last_scan"] is not None and status(client)["worker"]["ended_at"]
     )
@@ -95,7 +103,7 @@ def test_the_scan_says_the_folder_it_reads(app):
     """La prima scansione dice la cartella in lettura (tavola Dashboard 583, «Cartella
     Dati/Astro»): la rotta la manda col progresso, la pagina non la cerca."""
     client, fid, root = app
-    client.post(f"/api/v1/folders/{fid}/scan")
+    scan_folder(client, fid)
     assert wait_until(lambda: finished(client))
     assert status(client)["scan"]["folder_path"] == str(root)
 
@@ -122,11 +130,11 @@ def test_a_scan_feeds_the_new_pipeline_behind_the_scenes(app, db_path, monkeypat
 
     monkeypatch.setattr(run_module, "run_roots", held)
     monkeypatch.setattr(behind_module, "now_iso", late)
-    client.post(f"/api/v1/folders/{fid}/scan")
+    scan_folder(client, fid)
     client.app.state.board.join(20.0)
     assert wait_until(lambda: client.app.state.behind.solving_since() is not None)
     during = status(client)
-    again = client.post(f"/api/v1/folders/{fid}/scan")
+    again = scan_folder(client, fid)
     client.app.state.board.join(20.0)
     gate.set()
     client.app.state.behind.join(20.0)
@@ -160,7 +168,7 @@ def test_resume_reads_one_folder_stopped_before_it_began(app, stop_from_check):
     checks = itertools.count(1)
     worker._stop_requested = lambda: next(checks) >= stop_from_check
     try:
-        assert client.post(f"/api/v1/folders/{fid}/scan").status_code == 202
+        assert scan_folder(client, fid).status_code == 202
         worker.join(10.0)
     finally:
         del worker._stop_requested
@@ -182,7 +190,7 @@ def test_a_start_that_breaks_unexpectedly_leaves_nothing_behind(app):
     client, fid, _ = app
     state = client.app.state
     # a run before, so "put back" and "reset" give different states
-    assert client.post(f"/api/v1/folders/{fid}/scan").status_code == 202
+    assert scan_folder(client, fid).status_code == 202
     state.board.join(30.0)
     previous = (state.last_scan, state.gesture)
     assert previous[0] is not None
@@ -190,7 +198,7 @@ def test_a_start_that_breaks_unexpectedly_leaves_nothing_behind(app):
         mock.patch.object(state.board, "start", side_effect=RuntimeError("boom")),
         pytest.raises(RuntimeError),
     ):
-        client.post(f"/api/v1/folders/{fid}/scan")
+        scan_folder(client, fid)
     with connect(state.db_path) as conn:
         assert len(receipts(conn)) == 1
     assert not state.behind.scanning(fid)
@@ -206,7 +214,7 @@ def test_the_files_not_read_are_listed_a_page_at_a_time(app, db_path):
     for nome in ("a_rotto.fits", "b_rotto.fits"):
         (root / nome).write_bytes(b"non e' un FITS\x00" * 50)
         settle(root / nome)
-    prima = client.post(f"/api/v1/folders/{fid}/scan").json()["run_id"]
+    prima = scan_folder(client, fid).json()["run_id"]
     assert wait_until(lambda: finished(client))
     client.app.state.board.join(10.0)
     assert "errors_detail" not in str(status(client)["scan"])
@@ -214,7 +222,7 @@ def test_the_files_not_read_are_listed_a_page_at_a_time(app, db_path):
     pagina = pagina.json()
     rotto = {"file": "b_rotto.fits", "reason": "header_unreadable"}
     assert (pagina["total"], pagina["items"]) == (2, [rotto])
-    dopo = client.post(f"/api/v1/folders/{fid}/scan").json()["run_id"]
+    dopo = scan_folder(client, fid).json()["run_id"]
     assert wait_until(lambda: finished(client) and status(client)["scan"]["run_id"] == dopo)
     client.app.state.board.join(10.0)
     vecchia = client.get(f"/api/v1/scans/{prima}/unread")
@@ -239,7 +247,7 @@ def test_stop_with_nothing_running_still_answers(client_vuoto):
 
 def test_scan_answers_at_once_and_the_receipt_arrives_in_status(app):
     client, fid, root = app
-    r = client.post(f"/api/v1/folders/{fid}/scan")
+    r = scan_folder(client, fid)
     assert r.status_code == 202
     started = r.json()
     assert started["folder_id"] == fid and started["run_id"] >= 1
@@ -260,7 +268,7 @@ def test_scan_answers_at_once_and_the_receipt_arrives_in_status(app):
     # backend. E' il percorso, come nella sezione Cartelle, non il nome dato alla cartella.
     assert [f.endswith(root.name) for f in carta["folders"]] == [True]
     client.app.state.board.join(10.0)
-    client.post(f"/api/v1/folders/{fid}/scan")
+    scan_folder(client, fid)
 
     def invariati():
         carta = receipt(client)
@@ -278,9 +286,9 @@ def test_scan_lock_stop_and_the_button_verb(app):
 
     slow_read = blocking_reader(scan_mod.scan_file, gate, seen)
     with mock.patch.object(scan_mod, "scan_file", side_effect=slow_read):
-        assert client.post(f"/api/v1/folders/{fid}/scan").status_code == 202
+        assert scan_folder(client, fid).status_code == 202
         assert wait_until(lambda: len(seen) >= 2)
-        r = client.post(f"/api/v1/folders/{fid}/scan")
+        r = scan_folder(client, fid)
         assert r.status_code == 409
         assert r.json()["detail"] == {"code": "scan_running", "folder_id": fid}
         s = status(client)
@@ -297,7 +305,7 @@ def test_scan_lock_stop_and_the_button_verb(app):
     assert carta["outcome"] == "stopped"  # dal DB: il generatore non la emette
     assert carta["new"] >= 1 and carta["duration_s"] is not None
     assert not client.app.state.behind.scanning(fid)
-    assert client.post(f"/api/v1/folders/{fid}/scan").status_code == 202  # si riparte
+    assert scan_folder(client, fid).status_code == 202  # si riparte
 
 
 def test_a_second_folder_finds_the_worker_busy_and_leaves_no_open_receipt(app, tmp_path):
@@ -313,9 +321,9 @@ def test_a_second_folder_finds_the_worker_busy_and_leaves_no_open_receipt(app, t
 
     slow_read = blocking_reader(scan_mod.scan_file, gate, seen)
     with mock.patch.object(scan_mod, "scan_file", side_effect=slow_read):
-        assert client.post(f"/api/v1/folders/{fid}/scan").status_code == 202
+        assert scan_folder(client, fid).status_code == 202
         assert wait_until(lambda: len(seen) >= 2)  # la scansione e' ferma sul secondo file
-        r = client.post(f"/api/v1/folders/{other_id}/scan")
+        r = scan_folder(client, other_id)
         assert r.status_code == 409 and r.json()["detail"]["code"] == "worker_busy"
         assert status(client)["scan"]["folder_id"] == fid  # la corsa che gira, non la respinta
         assert open_receipts(client.app.state.db_path) == 1
@@ -328,12 +336,12 @@ def test_no_autostart_and_precheck_409s(app):
     client, fid, root = app
     assert client.app.state.board.snapshot().state == State.IDLE
     assert status(client)["action"] == "start" and status(client)["scan"] is None
-    assert client.post("/api/v1/folders/9999/scan").status_code == 404
+    assert scan_folder(client, 9999).status_code == 404
     scritta = client.get("/api/v1/folders").json()["items"][0]["root_path"]
     for p in root.iterdir():
         p.unlink()
     root.rmdir()
-    r = client.post(f"/api/v1/folders/{fid}/scan")
+    r = scan_folder(client, fid)
     assert r.status_code == 409
     assert r.json()["detail"] == {"code": "root_unreachable", "path": scritta}
     assert not client.app.state.behind.scanning(fid)
@@ -502,9 +510,9 @@ def test_the_folder_stays_locked_until_the_whole_run_ends(app):
         yield from real(conn)
 
     with mock.patch.object(chain, "normalize_frames", slow):
-        assert client.post(f"/api/v1/folders/{fid}/scan").status_code == 202
+        assert scan_folder(client, fid).status_code == 202
         assert wait_until(lambda: seen != [])
-        r = client.post(f"/api/v1/folders/{fid}/scan")
+        r = scan_folder(client, fid)
         assert r.status_code == 409 and r.json()["detail"]["code"] == "worker_busy"
         gate.set()
         client.app.state.board.join(10.0)

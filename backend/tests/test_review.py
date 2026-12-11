@@ -34,6 +34,7 @@ from conftest import (
     by_name,
     db,
     review,
+    scan_folder,
     sky_tried,
     unnamed_cards,
     wait_until,
@@ -301,7 +302,7 @@ def test_review_apply_refuses_while_the_worker_is_busy(client, tmp_path):
     write_light(altra / "a.fits", obj="M 99")
     fid = client.post("/api/v1/folders", json={"root_path": str(altra)}).json()["id"]
     with mock.patch.object(chain, "normalize_frames", slow):
-        client.post(f"/api/v1/folders/{fid}/scan")
+        scan_folder(client, fid)
         assert wait_until(lambda: seen != [])
         r = client.post("/api/v1/review/apply", json={})
         assert r.status_code == 409 and r.json()["detail"]["code"] == "worker_busy"
@@ -478,7 +479,7 @@ def test_the_scan_receipt_survives_a_normalize_run(client, tmp_path):
     altra = tmp_path / "altra"
     write_light(altra / "a.fits", obj="M 99")
     fid = client.post("/api/v1/folders", json={"root_path": str(altra)}).json()["id"]
-    client.post(f"/api/v1/folders/{fid}/scan")
+    scan_folder(client, fid)
     client.app.state.board.join(10.0)
     prima = client.get("/api/v1/pipeline/status").json()["scan"]
     assert prima["state"] == "completed"

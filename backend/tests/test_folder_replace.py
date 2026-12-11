@@ -10,7 +10,7 @@ from astrolog.api import paths
 from astrolog.pipeline import roots
 from astrolog.spine import typeless, typeless_folders
 from astrolog.spine.declarations import TypeAnswer
-from conftest import absorb_folder, add_folder, wait_until, write_light
+from conftest import absorb_folder, add_folder, scan_folder, wait_until, write_light
 from test_folder_move import _frame
 
 
@@ -335,7 +335,7 @@ def test_an_overlap_seen_only_on_disk_is_refused_as_the_written_one(
 def _scanned(client, folder_id):
     """Scansiona e torna i conti della scansione di quella cartella: nuovi, invariati, doppioni."""
     client.app.state.board.join(30.0)  # ritiro e riaggiunta mettono in coda identify: worker_busy
-    started = client.post(f"/api/v1/folders/{folder_id}/scan")
+    started = scan_folder(client, folder_id)
     assert started.status_code == 202
     gesture = started.json()["run_id"]
     client.app.state.board.join(30.0)

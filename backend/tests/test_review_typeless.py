@@ -22,7 +22,17 @@ from astrolog.spine.frame_folder import folder_key
 from astrolog.spine.identify import identify_frames
 from astrolog.spine.normalize import normalize_frames
 from astrolog.spine.stages import WAITING_SQL, invalidate
-from conftest import apply, db, populate, review, sky_solved, sky_tried, unnamed_cards, write_fits
+from conftest import (
+    apply,
+    db,
+    populate,
+    review,
+    scan_folder,
+    sky_solved,
+    sky_tried,
+    unnamed_cards,
+    write_fits,
+)
 
 DARK, M51, FOTO = "2026-03-14/dark", "2026-03-14/M51", "2026-03-14/foto"
 
@@ -260,7 +270,7 @@ def _rileggi(client, quale):
     """La scansione di tutte le cartelle, o quella di una sola: due strade della corsa."""
     with db(client) as conn:
         (cartella,) = conn.execute("SELECT id FROM pipeline_roots").fetchone()
-    r = client.post("/api/v1/scan" if quale == "tutte" else f"/api/v1/folders/{cartella}/scan")
+    r = client.post("/api/v1/scan") if quale == "tutte" else scan_folder(client, cartella)
     assert r.status_code in (200, 202), r.text
     client.app.state.board.join(20.0)
 
@@ -445,7 +455,7 @@ def _anche_altrove_poi_via_la_prima(pagina, tmp_path):
     shutil.copy2(tmp_path / "lib" / M51 / "a_0.fits", altra / "altrove" / "a_0.fits")
     r = pagina.post("/api/v1/folders", json={"root_path": str(altra), "name": "Altra"})
     assert r.status_code == 201, r.text
-    assert pagina.post(f"/api/v1/folders/{r.json()['id']}/scan").status_code == 202
+    assert scan_folder(pagina, r.json()["id"]).status_code == 202
     pagina.app.state.board.join(20.0)
     assert None not in _attaccato(pagina, "a_0.fits")
     with db(pagina) as conn:
@@ -489,7 +499,7 @@ def test_putting_back_a_folder_sends_a_frame_that_lost_its_sky_back_to_the_sky(
         typeless.declare(conn, folder_key(str(altra), "altrove/"), TypeAnswer.CALIBRATION)
     r = pagina.post("/api/v1/folders", json={"root_path": str(altra), "name": "Altra"})
     assert r.status_code == 201, r.text
-    assert pagina.post(f"/api/v1/folders/{r.json()['id']}/scan").status_code == 202
+    assert scan_folder(pagina, r.json()["id"]).status_code == 202
     pagina.app.state.board.join(20.0)
     with db(pagina) as conn:
         (prima,) = conn.execute("SELECT id FROM pipeline_roots ORDER BY id").fetchone()

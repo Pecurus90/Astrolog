@@ -15,7 +15,7 @@ from astrolog.api.app import create_app
 from astrolog.db.connect import connect
 from astrolog.pipeline import walk
 from astrolog.pipeline.receipts import SELECT_RUN
-from conftest import online_only, settle, unreadable_dir, write_light
+from conftest import online_only, scan_folder, settle, unreadable_dir, write_light
 
 
 def add(client_vuoto, path):
@@ -110,7 +110,7 @@ def test_duplicate_is_409_and_retire_reactivate_keep_data(client_vuoto, tmp_path
     write_light(root / "a.fits")
     f = add(client_vuoto, root)
     assert client_vuoto.post("/api/v1/folders", json={"root_path": str(root)}).status_code == 409
-    assert client_vuoto.post(f"/api/v1/folders/{f['id']}/scan").status_code == 202
+    assert scan_folder(client_vuoto, f["id"]).status_code == 202
     client_vuoto.app.state.board.join(10.0)
     assert folders(client_vuoto)[0]["frames"] == 1
     r = client_vuoto.delete(f"/api/v1/folders/{f['id']}")
@@ -129,7 +129,7 @@ def test_duplicate_is_409_and_retire_reactivate_keep_data(client_vuoto, tmp_path
         r["folder_retired"] for r in c.execute(SELECT_RUN + " WHERE r.gesture IS NOT NULL")
     ] == [1]
     assert c.execute("SELECT COUNT(*) FROM frames").fetchone()[0] == 1
-    assert client_vuoto.post(f"/api/v1/folders/{f['id']}/scan").status_code == 409
+    assert scan_folder(client_vuoto, f["id"]).status_code == 409
     again = add(client_vuoto, root)
     assert again["id"] == f["id"] and again["reactivated"] is True
     assert [
@@ -146,7 +146,7 @@ def test_a_light_written_again_as_a_dark_leaves_the_folder_count(client_vuoto, t
     write_light(root / "a.fits")
     write_light(root / "b.fits")
     f = add(client_vuoto, root)
-    client_vuoto.post(f"/api/v1/folders/{f['id']}/scan")
+    scan_folder(client_vuoto, f["id"])
     client_vuoto.app.state.board.join(10.0)
     assert folders(client_vuoto)[0]["frames"] == 2
     c = connect(db_path)
@@ -154,7 +154,7 @@ def test_a_light_written_again_as_a_dark_leaves_the_folder_count(client_vuoto, t
                      " WHERE rel_path = 'a.fits')").fetchone()[0]  # fmt: skip
     write_light(root / "a.fits", IMAGETYP="DARK")  # same pixels: same frame, now a dark
     settle(root / "a.fits", age_s=300)
-    client_vuoto.post(f"/api/v1/folders/{f['id']}/scan")
+    scan_folder(client_vuoto, f["id"])
     client_vuoto.app.state.board.join(10.0)
     assert c.execute("SELECT COUNT(*) FROM frames WHERE id = ?", (born,)).fetchone()[0] == 0
     c.close()
@@ -184,7 +184,7 @@ def test_an_unknown_folder_is_404_with_its_code(client_vuoto, tmp_path):
     for r in (
         client_vuoto.delete("/api/v1/folders/99999"),
         client_vuoto.post("/api/v1/folders/99999/move", json={"root_path": str(altrove)}),
-        client_vuoto.post("/api/v1/folders/99999/scan"),
+        scan_folder(client_vuoto, 99999),
     ):
         assert r.status_code == 404, r.text
         assert r.json()["detail"]["code"] == "folder_not_found"
@@ -195,7 +195,7 @@ def test_reading_a_retired_folder_is_409_with_its_code(client_vuoto, tmp_path):
     root.mkdir()
     f = add(client_vuoto, root)
     client_vuoto.delete(f"/api/v1/folders/{f['id']}")
-    r = client_vuoto.post(f"/api/v1/folders/{f['id']}/scan")
+    r = scan_folder(client_vuoto, f["id"])
     assert r.status_code == 409, r.text
     assert r.json()["detail"]["code"] == "folder_retired"
 

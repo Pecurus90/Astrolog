@@ -275,16 +275,3 @@ def scan_all(request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Sc
     when none can be started; 409 `worker_busy` when a job runs, also with the `skipped` folders
     when some are already being read."""
     return start_scan_all(request.app.state, conn)
-
-
-# [C RFC 9110 15.3.3: 202 Accepted]
-@router.post("/folders/{folder_id}/scan", response_model=ScanStarted, status_code=202)
-def scan(
-    folder_id: int, request: Request, conn: sqlite3.Connection = Depends(get_db)
-) -> ScanStarted:
-    """Starts the scan and replies at once; the progress is in `GET /pipeline/status`.
-
-    404 `folder_not_found`; 409 `folder_retired`, `root_unreachable` with the `path`,
-    `scan_running` with the `folder_id`, or `worker_busy`."""
-    run_id = start_scan(request.app.state, conn, folder_id)
-    return ScanStarted(run_id=run_id, folder_id=folder_id)

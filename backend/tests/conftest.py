@@ -5,19 +5,23 @@ card ASCII: astropy non li legge). Il DB nasce dallo schema unico e da nient'alt
 """
 
 import hashlib
+import json
 import os
 import shutil
 import socket
 import sqlite3
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import numpy as np
 import pytest
 from astropy.io import fits
 from astropy.utils import iers
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 import porta
@@ -535,6 +539,34 @@ def client_banco(db_path_col_catalogo):
 
 def db(client):
     return connect(client.app.state.db_path)
+
+
+@dataclass
+class ScanReply:
+    """What the folder route answered: status and body, as `TestClient` gives them."""
+
+    status_code: int
+    body: dict[str, Any]
+
+    def json(self) -> dict[str, Any]:
+        return self.body
+
+    @property
+    def text(self) -> str:
+        return json.dumps(self.body)
+
+
+def scan_folder(client: TestClient, folder_id: int) -> ScanReply:
+    """One folder scanned through the app's own door (`start_scan`): 202 with the
+    `run_id`, or the error with its `detail` as FastAPI gives it."""
+    conn = connect(client.app.state.db_path)
+    try:
+        run_id = api_scan.start_scan(client.app.state, conn, folder_id)
+    except HTTPException as e:
+        return ScanReply(e.status_code, {"detail": e.detail})
+    finally:
+        conn.close()
+    return ScanReply(202, {"run_id": run_id, "folder_id": folder_id})
 
 
 NINA = "N.I.N.A. 3.1.2.9001 (x64)"
