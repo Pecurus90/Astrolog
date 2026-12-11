@@ -66,9 +66,10 @@ nessun voto d'insieme e nessuno scarto (lo sceglie l'utente, ADR 0032); dove man
 - **FWHM in secondi d'arco**, fasce dal consenso dei forum (32 casi, 18/10/2026): sotto 2"
   eccellente ("Below 2 is advanced imager in great skies", cloudynights.com/forums/topic/644278),
   2-3" buono, 3-4" nella media ("3.0 to 3.5 arcsec is normal", AAVSO), 4-5" scarso ("4 arcsec
-  is poor", AAVSO), oltre pessimo. **Limite del setup** F = max(2 x scala, 1,029 lambda/D) ("the
-  realistic minimum FWHM is 2 pixels", AstroBin 10757): sotto F "al limite del setup"; F oltre
-  3" "non giudicabile su questo setup", col perche' ("Limite del setup 3.9″: due pixel da 1.94″.").
+  is poor", AAVSO), oltre pessimo. **Limite del setup** ~~F = max(2 x scala, 1,029 lambda/D)
+  ("the realistic minimum FWHM is 2 pixels", AstroBin 10757)~~ superato da ADR 0039 e 0050:
+  diffrazione e pixel in quadratura. Sotto F "al limite del setup"; F oltre 3" "non giudicabile
+  su questo setup", col perche' (~~"Limite del setup 3.9″: due pixel da 1.94″."~~).
   Usare F per alzare i bordi e' una scelta di Marco. Lo schema solo relativo e' scartato.
 - **Campionamento**, senza voto, tre classi (#141, Marco): sotto 2 px sottocampionata, 2-3
   ideale (astronomy.tools CCD Suitability; Nyquist, Dhillon PHY217; Starizona), sopra 3 sovracampionata.

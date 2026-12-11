@@ -23,7 +23,7 @@ un frame nessun programma usa la stessa statistica.
 | valore del frame | stelle sparse su una griglia 3 x 3; ~~le 5 zone (centro e angoli) solo per tilt e curvatura~~ (superate da ADR 0042, passo 26.52) | ADR 0022, verifica |
 | tilt | 100 x (HFD angolo peggiore - migliore) / HFD **mediana**; fino al 10% buono, dal 20% problema, in mezzo incerto (tolta da ADR 0042, tornata accanto a FWHMTilt con ADR 0044) | manuale di ASTAP: "equal or less than 10% ... good", "equal or more than 20% ... tilt problem"; codice `unit_inspector_plot.pas` |
 | eccentricita' | e = sqrt(1 - b^2/a^2) dai momenti; giudizio rotonde fino a 0,45, allungate oltre 0,71; scarto (ADR 0032) a 0,6 | Bertin & Arnouts 1996 (definizione); soglie solo di forum, nessuna primaria (lo 0,42 attribuito alla documentazione di riferimento non c'e') |
-| limite del setup | F = max(2 x scala, 1,029 lambda / D) | Nyquist; FWHM del disco di Airy 1,029 lambda / D |
+| limite del setup | ~~F = max(2 x scala, 1,029 lambda / D)~~ superato da ADR 0039 e 0050: diffrazione e pixel in quadratura | ~~Nyquist~~ pixel p^2/12 (ADR 0039); FWHM del disco di Airy 1,029 lambda / D |
 | scarto dei frame | mediana +- 2,5 x MAD scalato, nel gruppo di ADR 0032 | Leys et al. 2013; robusta contro i frame cattivi, che spostano media e deviazione standard (Siril: mediana + k SD; ASTAP: media - k SD) | <!-- software-ok -->
 | fuoco peggiorato | HFD oltre il 10° percentile della notte + 5% | N.I.N.A. `AutofocusAfterHFRIncreaseTrigger` default 5 |
 | SQM dai pixel | metodo di ASTAP: massa d'aria di Pickering 2002, estinzione 0,2811 mag | `unit_sqm.pas`, manuale |

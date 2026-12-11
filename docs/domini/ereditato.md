@@ -134,12 +134,8 @@ non e' ancora nato.
 
 ## C. L'anteprima
 
-- **Il frame per la miniatura si sceglie con un punteggio composito relativo dentro l'oggetto**
-  (z robusto su MAD, clip a +-3, segno invertito su FWHM/eccentricita'/fondo), pesi in una
-  fonte sola (SNR 35 / FWHM 25 / eccentricita' 15 / stelle 15 / fondo 10), peso mancante
-  ridistribuito; la FWHM entra in arcosecondi. **Non e' un voto** e non introduce scarti --
-  `db/preview_select.py:12-42`.
-- **Serve solo alla miniatura** (Dashboard, mosaico, card notte), mai a giudicare -- `prodotto.md:172-183`.
+- La miniatura a punteggio composito del vecchio (`db/preview_select.py:12-42`) non si porta:
+  ogni frame ha la sua, e «uguale per tutti» segue il riferimento del gruppo (ADR 0050, 0051).
 - **Resa**: mono -> autostretch deterministico; colore -> debayer col `BAYERPAT` **letto**, mai
   assunto -- `prodotto.md:193`.
 - **"Ultima notte" di un progetto mai ripreso e' `null`**, non una data antica --
@@ -184,8 +180,9 @@ non e' ancora nato.
 - **Non si correla qualita' e meteo** (si misurerebbe il filtro) -- `lezioni.md:206`.
 - **L'analisi parte da sola a fine import, un thread, l'import ha precedenza, non riparte al
   boot** (riprendere e' una scelta dell'utente) -- `architettura.md:1441-1458`.
-- **FWHM: fasce assolute in secondi d'arco, col limite del setup** F = max(2 × scala,
-  1,029·λ/D) (Nyquist; ADR 0022, 0033); le soglie del vecchio non si portano -- `backlog.md:1524-1537`.
+- **FWHM: fasce assolute in secondi d'arco, col limite del setup** F, diffrazione (Airy
+  1,029·λ/D a 551 nm) e pixel (0,68 volte la scala) in quadratura (ADR 0039 e 0050, che
+  superano il massimo dei due); le soglie del vecchio non si portano -- `backlog.md:1524-1537`.
 
 ---
 
