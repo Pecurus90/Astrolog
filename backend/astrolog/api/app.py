@@ -76,6 +76,7 @@ from . import (
 )
 from .deps import get_db
 from .models import Health
+from .paths import disk_form
 
 log = logging.getLogger(__name__)
 
@@ -325,6 +326,7 @@ def create_app(  # noqa: PLR0913
 
         db_path = default_db_path()
     root = data_root if data_root is not None else env_data_root()
+    root = None if root is None else disk_form(root)
     ensure_database(db_path, set_aside=bool(root))
     _load_catalog(db_path)
 

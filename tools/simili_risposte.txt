@@ -481,6 +481,16 @@ backend/astrolog/pipeline/roots.py _keys -> backend/astrolog/pipeline/walk.py re
 backend/astrolog/pipeline/roots.py _keys -> backend/astrolog/api/paths.py _resolved: diversa perche' quella risolve un percorso scritto
 backend/astrolog/pipeline/roots.py _keys -> backend/astrolog/pipeline/scanner.py _value: diversa perche' quella legge un valore dell'header
 backend/astrolog/pipeline/roots.py _keys -> backend/astrolog/pipeline/roots.py move: diversa perche' quella sposta una radice
+backend/astrolog/api/app.py create_app -> backend/astrolog/__main__.py main: diversa perche' quella avvia il programma e chiama questa
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/backup.py restore_backup: diversa perche' quella ripristina un backup
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/app.py _lifespan: diversa perche' quella avvia e ferma i giri in background
+backend/astrolog/api/app.py create_app -> backend/astrolog/startup.py token_for: diversa perche' quella sceglie il gettone dell'app
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/backup.py import_backup: diversa perche' quella importa un backup
+backend/astrolog/api/paths.py disk_form -> backend/astrolog/pipeline/roots.py ignores_case: diversa perche' quella chiede al disco, questa sceglie la forma e la chiama
+backend/astrolog/api/paths.py disk_form -> backend/astrolog/pipeline/walk.py real_key: diversa perche' quella e' la chiave di confronto con i link risolti
+backend/astrolog/api/paths.py disk_form -> backend/astrolog/api/paths.py _disk_case: diversa perche' quella corregge le maiuscole, questa decide quando
+backend/astrolog/api/paths.py disk_form -> backend/astrolog/api/paths.py _resolved: diversa perche' quella risolve i link
+backend/astrolog/api/paths.py disk_form -> backend/astrolog/selection/disk.py move: diversa perche' quella sposta file sul disco
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

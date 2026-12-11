@@ -250,6 +250,20 @@ def test_a_folder_not_yet_made_takes_the_case_of_its_parent_on_the_disk(tmp_path
     assert validate_root(scritto, str(tmp_path)) == os.path.join(str(tmp_path), "Astro", "nuova")
 
 
+def test_the_data_root_written_in_another_case_holds_its_folders(tmp_path, monkeypatch):
+    """#145: cartella dati scritta `/volumes/astro` su un disco che la elenca `/Volumes/Astro`:
+    prende la forma del disco come ogni cartella, e una cartella sotto di lei non e' fuori."""
+    (tmp_path / "Astro").mkdir()
+    if not os.path.samefile(tmp_path / "Astro", tmp_path / "ASTRO"):
+        pytest.skip("il disco distingue le maiuscole")
+    monkeypatch.setattr(paths, "_REALPATH_KEEPS_CASE", True)  # come il realpath del Mac
+    monkeypatch.setattr(paths, "_resolved", lambda written: written)
+    root = paths.disk_form(os.path.join(str(tmp_path), "ASTRO"))
+    assert root == os.path.join(str(tmp_path), "Astro")
+    scritto = os.path.join(str(tmp_path), "ASTRO", "nuova")
+    assert validate_root(scritto, root) == os.path.join(root, "nuova")
+
+
 def test_a_name_the_disk_lists_as_written_is_kept(tmp_path):
     """Su un disco che distingue le maiuscole, 'notte' accanto a 'Notte' resta 'notte'."""
     (tmp_path / "Notte").mkdir()

@@ -94,6 +94,12 @@ def stored_form(written: str, resolved: str, rules: ModuleType = os.path) -> str
 _REALPATH_KEEPS_CASE = os.name != "nt"
 
 
+def disk_form(path: str) -> str:
+    """The path as the disk lists it where realpath keeps the typed case (Mac): one form for a
+    folder and for the data root it is compared with (#145)."""
+    return _disk_case(path) if _REALPATH_KEEPS_CASE and ignores_case(path) else path
+
+
 def _disk_case(path: str) -> str:
     """Each name as the disk lists it: `/volumes/astro` is `/Volumes/Astro`, one row."""
     head, name = os.path.split(path)
@@ -142,8 +148,7 @@ def validate_root(raw: str, data_root: str | None) -> str:  # noqa: C901
     except OSError:
         # An unreachable share is checked as written and accepted like an unplugged disk.
         canonical = written
-    if _REALPATH_KEEPS_CASE and ignores_case(canonical):
-        canonical = _disk_case(canonical)
+    canonical = disk_form(canonical)
     if not os.path.isabs(canonical):
         _refuse("path_not_absolute", canonical)
     if ADMIN_SHARE_RE.match(canonical):

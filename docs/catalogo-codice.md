@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5337 (funzioni 2914, componenti 409, costanti 2014).
+Voci: 5338 (funzioni 2915, componenti 409, costanti 2014).
 
 ## backend/astrolog/__main__.py
 
@@ -221,6 +221,7 @@ Voci: 5337 (funzioni 2914, componenti 409, costanti 2014).
 - `_refuse` funzione: Refuses a folder path: HTTP 422 with the reason's code and the path.
 - `_resolved` funzione: realpath; a trailing-dot path goes through `\\?\` (else Win32 opens 'night' for 'night.') and comes back plain.
 - `blocklist_nt` funzione: Windows system zones, refused as archive folders: system drive root, Windows, Program Files, ProgramData.
+- `disk_form` funzione: The path as the disk lists it where realpath keeps the typed case (Mac): one form for a folder and for the data root it is compared with (#145).
 - `is_blocked_system_path` funzione: Whether the path is a system zone of this machine or inside one; a disk root (`/`, a drive's root) blocks only itself, not what it holds.
 - `is_under` funzione: Compares names only and resolves nothing: the caller decides which form it passes.
 - `root_readable` funzione: `isdir` not enough: dropped share can exist as folder and not answer.
