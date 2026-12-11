@@ -583,7 +583,7 @@ def settle(path, age_s=600):
 def _key(root):
     """Chiave dal testo, in minuscolo dove il disco ignora le maiuscole, come le scrive l'app."""
     key = os.path.normcase(os.path.normpath(str(root)))
-    return key.casefold() if roots._ignores_case(key) else key
+    return key.casefold() if roots.ignores_case(key) else key
 
 
 def add_folder(conn, root):

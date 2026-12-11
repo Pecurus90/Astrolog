@@ -466,6 +466,21 @@ backend/astrolog/pipeline/walk.py relative -> backend/astrolog/pipeline/walk.py 
 backend/astrolog/pipeline/walk.py relative -> backend/astrolog/pipeline/changes.py _emptied: diversa perche' quella trova le cartelle svuotate
 backend/astrolog/pipeline/walk.py relative -> backend/astrolog/api/folders.py _overlapping: diversa perche' quella trova le cartelle che si sovrappongono
 backend/astrolog/pipeline/walk.py relative -> backend/astrolog/api/backup.py _folders_here: diversa perche' quella elenca le cartelle del backup
+backend/astrolog/api/paths.py validate_root -> backend/astrolog/api/folders.py _same_folder_at: diversa perche' quella controlla una cartella spostata
+backend/astrolog/api/paths.py validate_root -> backend/astrolog/db/paths.py data_root: diversa perche' quella legge la cartella dati
+backend/astrolog/api/paths.py validate_root -> backend/astrolog/api/folders.py probe: diversa perche' quella e' la rotta della sonda e chiama questa
+backend/astrolog/api/paths.py validate_root -> backend/astrolog/api/paths.py _refuse: diversa perche' quella rifiuta con il codice, questa decide
+backend/astrolog/api/paths.py validate_root -> backend/astrolog/api/backup.py _folders_here: diversa perche' quella elenca le cartelle del backup
+backend/astrolog/pipeline/roots.py ignores_case -> backend/astrolog/spine/previews.py folder_of: diversa perche' quella sceglie la cartella delle anteprime
+backend/astrolog/pipeline/roots.py ignores_case -> backend/astrolog/spine/typeless.py answer_at: diversa perche' quella legge la risposta di una cartella
+backend/astrolog/pipeline/roots.py ignores_case -> backend/astrolog/pipeline/roots.py _unquoted: diversa perche' quella toglie le virgolette
+backend/astrolog/pipeline/roots.py ignores_case -> backend/astrolog/spine/backup.py path_for: diversa perche' quella sceglie il file del backup
+backend/astrolog/pipeline/roots.py ignores_case -> backend/astrolog/api/pipeline.py _folder_path: diversa perche' quella legge il percorso di una cartella
+backend/astrolog/pipeline/roots.py _keys -> backend/astrolog/pipeline/roots.py _place: diversa perche' quella trova il posto di un percorso fra le radici
+backend/astrolog/pipeline/roots.py _keys -> backend/astrolog/pipeline/walk.py real_key: diversa perche' quella e' la chiave reale che questa piega
+backend/astrolog/pipeline/roots.py _keys -> backend/astrolog/api/paths.py _resolved: diversa perche' quella risolve un percorso scritto
+backend/astrolog/pipeline/roots.py _keys -> backend/astrolog/pipeline/scanner.py _value: diversa perche' quella legge un valore dell'header
+backend/astrolog/pipeline/roots.py _keys -> backend/astrolog/pipeline/roots.py move: diversa perche' quella sposta una radice
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5338 (funzioni 2915, componenti 409, costanti 2014).
+Voci: 5337 (funzioni 2914, componenti 409, costanti 2014).
 
 ## backend/astrolog/__main__.py
 
@@ -218,7 +218,6 @@ Voci: 5338 (funzioni 2915, componenti 409, costanti 2014).
 - `RESERVED_NT_RE` costante: Characters no file name may hold (Microsoft, *Naming Files, Paths, and Namespaces*): with `?` it is a system namespace name (`\??\C:\Windows`), not a folder.
 - `_REALPATH_KEEPS_CASE` costante: Windows realpath gives disk's case (GetFinalPathNameByHandle); Mac realpath keeps typed one.
 - `_disk_case` funzione: Each name as the disk lists it: `/volumes/astro` is `/Volumes/Astro`, one row.
-- `_ignores_case` funzione: Asks the disk: same folder under swapped case. Twin of pipeline.changes', until step 40.
 - `_refuse` funzione: Refuses a folder path: HTTP 422 with the reason's code and the path.
 - `_resolved` funzione: realpath; a trailing-dot path goes through `\\?\` (else Win32 opens 'night' for 'night.') and comes back plain.
 - `blocklist_nt` funzione: Windows system zones, refused as archive folders: system drive root, Windows, Program Files, ProgramData.
@@ -1738,7 +1737,6 @@ Voci: 5338 (funzioni 2915, componenti 409, costanti 2014).
 - `_active` funzione: Roots not retired, by id: id, path, written key.
 - `_ancestors` funzione: 'device:inode' -> folder, for every folder holding path: share and letter agree there.
 - `_give_back` funzione: Files of retired `around` under `root` pass to it, prefix cut. IGNORE: one it holds stays.
-- `_ignores_case` funzione: Asks the disk: same folder under swapped case (macOS APFS default, Windows). Path not there yet: its nearest folder that is.
 - `_inside` funzione: On key text. Parent ending in bar (drive root, share written with one): no bar added. Another drive never inside.
 - `_keys` funzione: (as written, real) comparison keys; computed once, on this path only.
 - `_place` funzione: A folder path normalised, with its written and real keys, disk identity and ancestors.
@@ -1755,6 +1753,7 @@ Voci: 5338 (funzioni 2915, componenti 409, costanti 2014).
 - `held` funzione: Active roots `path` would hold, as written: adding it takes them.
 - `holder` funzione: Active root `path` is inside, as written: its files are read already.
 - `identity` funzione: Volume and folder id from disk: same in every spelling (letter, share, `\\?\`). Digits: Windows volume serial is unsigned 64 bit, past SQLite INTEGER. Silent disk: None.
+- `ignores_case` funzione: Asks the disk: same folder under swapped case (macOS APFS default, Windows). Path not there yet: its nearest folder that is.
 - `is_text` funzione: Linux name in another encoding comes as lone surrogates (Python, PEP 383).
 - `move` funzione: Same id, new place: files are relative, they follow. Path another root's: RootTakenError.
 - `normalized` funzione: Absolute, normalised; NotADirectoryError: relative, name not text, or a file. A folder not answering passes (NAS switched off): registering is permissive.

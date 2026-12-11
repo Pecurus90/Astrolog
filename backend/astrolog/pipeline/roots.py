@@ -244,7 +244,7 @@ def _active(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     ).fetchall()
 
 
-def _ignores_case(path: str) -> bool:
+def ignores_case(path: str) -> bool:
     """Asks the disk: same folder under swapped case (macOS APFS default, Windows). Path not
     there yet: its nearest folder that is."""
     while not os.path.lexists(path) and os.path.dirname(path) != path:
@@ -259,7 +259,7 @@ def _ignores_case(path: str) -> bool:
 def _keys(path: str) -> tuple[str, str]:
     """(as written, real) comparison keys; computed once, on this path only."""
     written, real = os.path.normcase(path), real_key(path)
-    if _ignores_case(path):
+    if ignores_case(path):
         written, real = written.casefold(), real.casefold()
     return written, real
 

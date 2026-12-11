@@ -362,9 +362,11 @@ forbidden_modules = ["astrolog.pipeline"]
 # 40.11); la spina le legge, group e la risposta "calibrazione" (#114) le fanno riscrivere,
 # e cosi' ogni scrittura di un progetto (spine/project_write.py, passo 44.1).
 # Tredicesima: un giro delle cartelle (pipeline/walk.py, Issue #141): il selettore conta e
-# controlla i percorsi come la scansione legge; fits/walk.py e' uscito.
+# controlla i percorsi come la scansione legge; fits/walk.py e' uscito. Il disco che ignora le
+# maiuscole lo chiede pipeline/roots.py, per le cartelle e per i percorsi (#141).
 ignore_imports = ["astrolog.api.folders -> astrolog.pipeline.walk",
                   "astrolog.api.paths -> astrolog.pipeline.walk",
+                  "astrolog.api.paths -> astrolog.pipeline.roots",
                   "astrolog.api.scan -> astrolog.pipeline.behind",
                   "astrolog.api.app -> astrolog.pipeline.board",
                   "astrolog.api.pipeline -> astrolog.pipeline.board",

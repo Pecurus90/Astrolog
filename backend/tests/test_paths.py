@@ -237,6 +237,19 @@ def test_a_path_takes_the_case_the_disk_lists(tmp_path):
     assert paths._disk_case(chiuso) == chiuso
 
 
+def test_a_folder_not_yet_made_takes_the_case_of_its_parent_on_the_disk(tmp_path, monkeypatch):
+    """Issue #141: su APFS una cartella non ancora creata si chiede alla cartella sopra che c'e',
+    come fa `pipeline/roots`; prima il disco "non ignorava" le maiuscole e la riga restava scritta
+    come digitata (`/volumes/astro/nuova` accanto a `/Volumes/Astro`)."""
+    (tmp_path / "Astro").mkdir()
+    if not os.path.samefile(tmp_path / "Astro", tmp_path / "ASTRO"):
+        pytest.skip("il disco distingue le maiuscole")
+    monkeypatch.setattr(paths, "_REALPATH_KEEPS_CASE", True)  # come il realpath del Mac
+    monkeypatch.setattr(paths, "_resolved", lambda written: written)
+    scritto = os.path.join(str(tmp_path), "ASTRO", "nuova")
+    assert validate_root(scritto, str(tmp_path)) == os.path.join(str(tmp_path), "Astro", "nuova")
+
+
 def test_a_name_the_disk_lists_as_written_is_kept(tmp_path):
     """Su un disco che distingue le maiuscole, 'notte' accanto a 'Notte' resta 'notte'."""
     (tmp_path / "Notte").mkdir()
