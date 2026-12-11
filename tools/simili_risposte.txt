@@ -1467,3 +1467,13 @@ frontend/src/Selezione.tsx Piena -> frontend/src/SelezioneScelta.tsx LaScelta: d
 frontend/src/Selezione.tsx Piena -> frontend/src/SelezioneScelta.tsx Resoconto: diversa perche' quella riassume le notti scelte
 frontend/src/Selezione.tsx Piena -> frontend/src/SelezioneSoglie.tsx Soglie: diversa perche' quella e' la carta delle soglie dentro la pagina
 frontend/src/Selezione.tsx Piena -> frontend/src/SelezioneFile.tsx DaScartare: diversa perche' quella elenca i file da scartare
+backend/astrolog/weather/verdict.py sky_word -> backend/astrolog/weather/verdict.py shown_cloud_pct: diversa perche' quella da' la percentuale accanto alla parola, questa la classe in ottavi
+backend/astrolog/weather/verdict.py sky_word -> frontend/src/MeteoDati.ts tessera: diversa perche' quella formatta una tessera del Meteo
+backend/astrolog/weather/verdict.py sky_word -> backend/astrolog/weather/history.py _summary_json: diversa perche' quella scrive il riassunto di una notte passata
+backend/astrolog/weather/verdict.py sky_word -> frontend/src/DashboardDati.ts cieloDellaNotte: diversa perche' quella formatta il cielo per la Dashboard
+backend/astrolog/weather/verdict.py sky_word -> backend/astrolog/weather/verdict.py cloud_word: diversa perche' quella e' la parola delle nuvole, questa la classe del cielo per ottavi
+backend/astrolog/weather/view.py _sky_by_hour -> backend/astrolog/pipeline/setup_gusts.py _gusts: diversa perche' quella legge le raffiche del setup
+backend/astrolog/weather/view.py _sky_by_hour -> backend/astrolog/weather/nights.py hours: diversa perche' quella da' le ore di una notte
+backend/astrolog/weather/view.py _sky_by_hour -> backend/astrolog/weather/judge.py hour_levels: diversa perche' quella giudica le ore
+backend/astrolog/weather/view.py _sky_by_hour -> backend/astrolog/pipeline/setup_gusts.py _fwhm_by_hour: diversa perche' quella da' la FWHM dei frame per ora
+backend/astrolog/weather/view.py _sky_by_hour -> backend/astrolog/weather/nights.py sky: diversa perche' quella calcola la fascia del Sole per ora, questa raccoglie i valori delle fonti del cielo

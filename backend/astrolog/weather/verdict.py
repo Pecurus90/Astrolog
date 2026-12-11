@@ -10,6 +10,7 @@ from typing import Any
 
 from ..ephemeris.sun import Sky
 from ..levels import Verdict
+from .dew import OKTAS
 
 # [C WMO/ICAO code D-8: FEW 1-2 oktas, SCT 3-4] go to FEW 2/8, marginal to SCT 4/8.
 # https://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome
@@ -36,7 +37,7 @@ def sky_word(cloud_pct: float | None) -> SkyWord | None:
         return SkyWord.CLEAR
     if cloud_pct >= 100:
         return SkyWord.OVERCAST
-    eighths = math.floor(cloud_pct / 12.5 + 0.5)
+    eighths = math.floor(cloud_pct / (100 / OKTAS) + 0.5)
     return SkyWord.SCATTERED if eighths <= 4 else SkyWord.BROKEN
 
 

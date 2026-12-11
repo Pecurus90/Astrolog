@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5331 (funzioni 2911, componenti 409, costanti 2011).
+Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 
 ## backend/astrolog/__main__.py
 
@@ -4700,7 +4700,6 @@ Voci: 5331 (funzioni 2911, componenti 409, costanti 2011).
 ## backend/astrolog/weather/view.py
 
 - `COLUMNS` costante: `weather_view` columns, in order.
-- `KIND` costante: `weather_nights.kind` of the rows the view joins
 - `SKY_FIELDS` costante: What the sky sources may bring: every hour carries them, `None` where no source gave a value.
 - `SKY_SOURCES` costante: sources of the sky aloft joined to each hour
 - `_IN_MODELS` costante: the models, constants

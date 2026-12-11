@@ -16,10 +16,9 @@ from ..ephemeris.sun import Sky
 from ..levels import MoonRule, broadband_dark_s, shooting
 from ..site_of import Site
 from ..units import SECONDS_PER_HOUR
-from . import dew, events, judge, openmeteo, position, score, setups, verdict
+from . import dew, events, forecast, judge, openmeteo, position, score, setups, verdict
 from .fetches import Source
 
-KIND = "forecast"  # `weather_nights.kind` of the rows the view joins
 SKY_SOURCES = (Source.CAMS, Source.METEOBLUE)  # sources of the sky aloft joined to each hour
 # What the sky sources may bring: every hour carries them, `None` where no source gave a value.
 SKY_FIELDS = ("seeing_arcsec", "aerosol_optical_depth", "dust_ugm3")
@@ -55,7 +54,7 @@ def _sky_by_hour(conn: sqlite3.Connection, site_id: int) -> dict[str, dict[str, 
     """Every sky source's known values by local instant; an hour a source does not give is
     absent, never filled in."""
     by_hour: dict[str, dict[str, Any]] = {}
-    for r in conn.execute(_SKY_ROWS, (site_id, KIND, *SKY_SOURCES)):
+    for r in conn.execute(_SKY_ROWS, (site_id, forecast.KIND, *SKY_SOURCES)):
         for o in json.loads(r["hourly_json"]):
             by_hour.setdefault(o["at"], {}).update(
                 {k: v for k, v in o.items() if k != "at" and v is not None}
@@ -300,7 +299,7 @@ _NOT_VALUES = ("at", "sky", "dark", "nautical", "down")
 def rebuild(conn: sqlite3.Connection, site: Site) -> None:
     """All of the site's nights or none; other sites stay."""
     sky = _sky_by_hour(conn, site.id)
-    models = conn.execute(_MODEL_ROWS, (site.id, KIND, *_MODEL_SOURCES)).fetchall()
+    models = conn.execute(_MODEL_ROWS, (site.id, forecast.KIND, *_MODEL_SOURCES)).fetchall()
     series = {(r["night_date"], r["source"]): json.loads(r["hourly_json"]) for r in models}
     instants = sorted({o["at"] for hours in series.values() for o in hours})
     prefs = config.read(conn)
