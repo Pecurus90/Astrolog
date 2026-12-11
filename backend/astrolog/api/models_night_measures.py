@@ -5,14 +5,13 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from ..levels import SamplingClass, Verdict
 from ..measure_list import Group, SkySide, Unit
 from ..spine.night_criteria import NoFilter
 from .models_nights import FilterFrames
 
 FrameState = Literal["measured", "estimated", "too_few_stars", "pending"]
-TiltLevel = Literal["go", "marginal", "nogo"]
-Sampling = Literal["under", "ideal", "over"]
-MedianVerdict = Literal[TiltLevel, Sampling]
+MedianVerdict = Verdict | SamplingClass
 SkyVerdict = Literal["as_site", "brighter"]
 
 
@@ -120,10 +119,10 @@ class MeasuredFrame(BaseModel):
         "A frame never to be measured (a program not read, a rewritten, broken or compressed "
         "file) is not here: it counts only in `frames` (Marco, 8/11)."
     )
-    tilt_level: TiltLevel | None = Field(
+    tilt_level: Verdict | None = Field(
         description="The tilt's verdict, from `hfd_tilt_pct` (ADR 0044); null without it."
     )
-    sampling: Sampling | None = Field(
+    sampling: SamplingClass | None = Field(
         description="The sampling from the FWHM in px; null without it."
     )
     angle_axis: Literal["ra", "dec"] | None = Field(

@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from ..levels import MOON_BRIGHT_PCT, MOON_GREY_PCT, Shooting
+from ..levels import MOON_BRIGHT_PCT, MOON_GREY_PCT, Shooting, Verdict
 from .models_weather import PlanetKey, SkyBandOut, WeatherBriefOut
 
 # Repeated rather than imported from `ephemeris`, so the route contract does not change shape with
@@ -47,7 +47,7 @@ class MoonCalendarNightOut(BaseModel):
     lit_side: Literal["left", "right"] = Field(
         description="As `MoonOut.lit_side`, for the day's disc."
     )
-    level: Literal["go", "marginal", "nogo"] = Field(
+    level: Verdict = Field(
         description="The Moon's step on the Moon rule of the Settings (factory ING "
         f"{MOON_GREY_PCT:g}/{MOON_BRIGHT_PCT:g}): broadband good, broadband marginal, "
         "narrowband only.",
@@ -194,7 +194,7 @@ class MoonInDarkOut(BaseModel):
     """The Moon above the horizon in tonight's dark: from the first instant to the last, with the
     broadband word of its lit fraction on the Moon rule of the Settings."""
 
-    level: Literal["go", "marginal", "nogo"]
+    level: Verdict
     since: str
     until: str
     from_start: bool = Field(description="Already up when the dark starts.")

@@ -5,11 +5,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from ..levels import MOON_BRIGHT_PCT, Shooting
+from ..levels import MOON_BRIGHT_PCT, SamplingClass, Shooting, Verdict
 from ..weather.score import GOOD_FROM, UNCERTAIN_FROM
 from .models_gear_numbers import Missing
 
-Level = Literal["go", "marginal", "nogo"]
 SkyKind = Literal["day", "civil", "nautical", "astronomical", "dark"]
 
 
@@ -45,17 +44,17 @@ class WeatherLevelsOut(BaseModel):
     """Each judged measure's word for the hour; `None` where the value is missing (the Moon: where
     it is below the horizon; the aerosol: also between clear and very hazy)."""
 
-    cloud: Level | None
-    cloud_low: Level | None
-    rain: Level | None
-    gust: Level | None
-    wind: Level | None
-    condensation: Level | None
-    jet: Level | None
-    seeing: Level | None
-    aerosol: Level | None
-    moon: Level | None
-    visibility: Level | None
+    cloud: Verdict | None
+    cloud_low: Verdict | None
+    rain: Verdict | None
+    gust: Verdict | None
+    wind: Verdict | None
+    condensation: Verdict | None
+    jet: Verdict | None
+    seeing: Verdict | None
+    aerosol: Verdict | None
+    moon: Verdict | None
+    visibility: Verdict | None
 
 
 class WeatherHourOut(BaseModel):
@@ -64,7 +63,7 @@ class WeatherHourOut(BaseModel):
     and dust; the Moon's lit percentage while it is up) and each judged measure's word."""
 
     at: str
-    sky: Literal["day", "civil", "nautical", "astronomical", "dark"]
+    sky: SkyKind
     cloud_total_pct: float | None
     cloud_low_pct: float | None
     cloud_mid_pct: float | None
@@ -125,7 +124,7 @@ class WeatherMoonPointOut(BaseModel):
 class WeatherSpanOut(BaseModel):
     """An unbroken run of hours with one word: from its first to its end, and how many."""
 
-    level: Level
+    level: Verdict
     since: str
     until: str
     hours: int
@@ -146,7 +145,7 @@ class WeatherMeasureOut(BaseModel):
     known hours: no seeing number is known; it does not weigh, the jet already does."""
 
     code: MeasureCode
-    level: Level | None
+    level: Verdict | None
     weighs: bool
     value: float | None
     peak: float | None
@@ -176,7 +175,7 @@ class WeatherMeasureOut(BaseModel):
 class WeatherStepOut(BaseModel):
     """From `bound` on (beyond it when `strict`) an hour has `level`; `None`: no word."""
 
-    level: Level | None
+    level: Verdict | None
     bound: float
     strict: bool
 
@@ -208,7 +207,7 @@ class WeatherSkyOut(BaseModel):
     below the horizon; `None` where the Sun does not set. The
     same shape serves the forecast (Weather) and the history (Nights)."""
 
-    verdict: Literal["go", "marginal", "nogo"] | None = Field(
+    verdict: Verdict | None = Field(
         description=f"From the night's Transparency (score v4, ADR 0034): go from {GOOD_FROM:g}, "
         f"marginal from {UNCERTAIN_FROM:g}, nogo below; null without every window hour's clouds."
     )
@@ -320,7 +319,7 @@ class WeatherEventOut(BaseModel):
         description="Among the moments that matter, the phone's short list: the dark, the "
         "verdict, the Moon and where it starts or stops weighing."
     )
-    level: Level | None
+    level: Verdict | None
     value: float | None
     bound: float | None
     until: str | None
@@ -341,13 +340,13 @@ class WeatherSetupOut(BaseModel):
     scale_arcsec_px: float
     seeing_from: float = Field(description="The sampling is ideal with seeing from here...")
     seeing_to: float = Field(description="...to here: 2 and 3 times the scale.")
-    sampling: Literal["under", "ideal", "over"]
+    sampling: SamplingClass
     floor_arcsec: float | None = Field(
         description="F, the star the setup draws without seeing: diffraction and pixel, to a "
         "tenth. Null when a datum lacks: `floor_missing` names it."
     )
     floor_missing: Missing | None
-    seeing_level: Level | None = Field(
+    seeing_level: Verdict | None = Field(
         description="Marginal from seeing F, nogo from 1.73 F; null without a floor."
     )
 

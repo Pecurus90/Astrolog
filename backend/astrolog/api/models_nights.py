@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from ..levels import Verdict
 from .models_page import Page
 from .models_tonight import IlluminationPct, PhaseKey
 from .models_weather import WeatherSkyOut
@@ -200,14 +201,12 @@ class NightList(Page[Night]):
 class DayNight(BaseModel):
     id: int
     site: str
-    verdict: Literal["go", "marginal", "nogo"] | None = Field(
-        description="Null without the night's weather."
-    )
+    verdict: Verdict | None = Field(description="Null without the night's weather.")
 
 
 class CalendarDay(BaseModel):
     day: int
-    verdict: Literal["go", "marginal", "nogo"] | None = Field(
+    verdict: Verdict | None = Field(
         description="The day's colour: its best night's verdict; null when none has weather."
     )
     nights: list[DayNight] = Field(description="Two sites the same day: two signs.")

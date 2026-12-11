@@ -2904,11 +2904,8 @@ export interface components {
         CalendarDay: {
             /** Day */
             day: number;
-            /**
-             * Verdict
-             * @description The day's colour: its best night's verdict; null when none has weather.
-             */
-            verdict: ("go" | "marginal" | "nogo") | null;
+            /** @description The day's colour: its best night's verdict; null when none has weather. */
+            verdict: components["schemas"]["Verdict"] | null;
             /**
              * Nights
              * @description Two sites the same day: two signs.
@@ -3350,11 +3347,8 @@ export interface components {
             id: number;
             /** Site */
             site: string;
-            /**
-             * Verdict
-             * @description Null without the night's weather.
-             */
-            verdict: ("go" | "marginal" | "nogo") | null;
+            /** @description Null without the night's weather. */
+            verdict: components["schemas"]["Verdict"] | null;
         };
         /** DeleteIn */
         DeleteIn: {
@@ -5157,7 +5151,7 @@ export interface components {
              * Verdict
              * @description The median judged by the frame's own rule: `hfd_tilt_pct` the tilt (ADR 0044), `fwhm_px` the sampling (ADR 0022); null for the others.
              */
-            verdict: ("go" | "marginal" | "nogo" | "under" | "ideal" | "over") | null;
+            verdict: components["schemas"]["Verdict"] | components["schemas"]["SamplingClass"] | null;
             /**
              * Silent
              * @description Why `median` is null: frames still to be measured, or none of the measured has it. Sky brightness says why when its measured frames do: none is L or colour, or colour frames need the camera's bias (MisureFrame 236). Other reasons are in each frame's measures. Null with a median.
@@ -5202,16 +5196,10 @@ export interface components {
              * @enum {string}
              */
             state: "measured" | "estimated" | "too_few_stars" | "pending";
-            /**
-             * Tilt Level
-             * @description The tilt's verdict, from `hfd_tilt_pct` (ADR 0044); null without it.
-             */
-            tilt_level: ("go" | "marginal" | "nogo") | null;
-            /**
-             * Sampling
-             * @description The sampling from the FWHM in px; null without it.
-             */
-            sampling: ("under" | "ideal" | "over") | null;
+            /** @description The tilt's verdict, from `hfd_tilt_pct` (ADR 0044); null without it. */
+            tilt_level: components["schemas"]["Verdict"] | null;
+            /** @description The sampling from the FWHM in px; null without it. */
+            sampling: components["schemas"]["SamplingClass"] | null;
             /**
              * Angle Axis
              * @description The stars' long axis on the sky; null: round stars or not solved.
@@ -5346,12 +5334,8 @@ export interface components {
              * @enum {string}
              */
             lit_side: "left" | "right";
-            /**
-             * Level
-             * @description The Moon's step on the Moon rule of the Settings (factory ING 25/65): broadband good, broadband marginal, narrowband only.
-             * @enum {string}
-             */
-            level: "go" | "marginal" | "nogo";
+            /** @description The Moon's step on the Moon rule of the Settings (factory ING 25/65): broadband good, broadband marginal, narrowband only. */
+            level: components["schemas"]["Verdict"];
             /**
              * Shots
              * @description Empty: nothing shot.
@@ -5409,11 +5393,7 @@ export interface components {
          *     broadband word of its lit fraction on the Moon rule of the Settings.
          */
         MoonInDarkOut: {
-            /**
-             * Level
-             * @enum {string}
-             */
-            level: "go" | "marginal" | "nogo";
+            level: components["schemas"]["Verdict"];
             /** Since */
             since: string;
             /** Until */
@@ -6001,11 +5981,8 @@ export interface components {
          *     is not recognised.
          */
         NightWeather: {
-            /**
-             * Verdict
-             * @description From the night's Transparency (score v4, ADR 0034): go from 70, marginal from 40, nogo below; null without every window hour's clouds.
-             */
-            verdict: ("go" | "marginal" | "nogo") | null;
+            /** @description From the night's Transparency (score v4, ADR 0034): go from 70, marginal from 40, nogo below; null without every window hour's clouds. */
+            verdict: components["schemas"]["Verdict"] | null;
             /** Cloud Total Pct */
             cloud_total_pct: number | null;
             /** Usable Hours */
@@ -9727,6 +9704,11 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * Verdict
+         * @enum {string}
+         */
+        Verdict: "go" | "marginal" | "nogo";
         /** VerdictOut */
         VerdictOut: {
             /**
@@ -9787,11 +9769,8 @@ export interface components {
          *     (`None` until the site's climatology exists). It is what Tonight says.
          */
         WeatherBriefOut: {
-            /**
-             * Verdict
-             * @description From the night's Transparency (score v4, ADR 0034): go from 70, marginal from 40, nogo below; null without every window hour's clouds.
-             */
-            verdict: ("go" | "marginal" | "nogo") | null;
+            /** @description From the night's Transparency (score v4, ADR 0034): go from 70, marginal from 40, nogo below; null without every window hour's clouds. */
+            verdict: components["schemas"]["Verdict"] | null;
             /** Cloud Total Pct */
             cloud_total_pct: number | null;
             /** Usable Hours */
@@ -9903,8 +9882,7 @@ export interface components {
              * @description Among the moments that matter, the phone's short list: the dark, the verdict, the Moon and where it starts or stops weighing.
              */
             key_moment: boolean;
-            /** Level */
-            level: ("go" | "marginal" | "nogo") | null;
+            level: components["schemas"]["Verdict"] | null;
             /** Value */
             value: number | null;
             /** Bound */
@@ -10011,28 +9989,17 @@ export interface components {
          *     it is below the horizon; the aerosol: also between clear and very hazy).
          */
         WeatherLevelsOut: {
-            /** Cloud */
-            cloud: ("go" | "marginal" | "nogo") | null;
-            /** Cloud Low */
-            cloud_low: ("go" | "marginal" | "nogo") | null;
-            /** Rain */
-            rain: ("go" | "marginal" | "nogo") | null;
-            /** Gust */
-            gust: ("go" | "marginal" | "nogo") | null;
-            /** Wind */
-            wind: ("go" | "marginal" | "nogo") | null;
-            /** Condensation */
-            condensation: ("go" | "marginal" | "nogo") | null;
-            /** Jet */
-            jet: ("go" | "marginal" | "nogo") | null;
-            /** Seeing */
-            seeing: ("go" | "marginal" | "nogo") | null;
-            /** Aerosol */
-            aerosol: ("go" | "marginal" | "nogo") | null;
-            /** Moon */
-            moon: ("go" | "marginal" | "nogo") | null;
-            /** Visibility */
-            visibility: ("go" | "marginal" | "nogo") | null;
+            cloud: components["schemas"]["Verdict"] | null;
+            cloud_low: components["schemas"]["Verdict"] | null;
+            rain: components["schemas"]["Verdict"] | null;
+            gust: components["schemas"]["Verdict"] | null;
+            wind: components["schemas"]["Verdict"] | null;
+            condensation: components["schemas"]["Verdict"] | null;
+            jet: components["schemas"]["Verdict"] | null;
+            seeing: components["schemas"]["Verdict"] | null;
+            aerosol: components["schemas"]["Verdict"] | null;
+            moon: components["schemas"]["Verdict"] | null;
+            visibility: components["schemas"]["Verdict"] | null;
         };
         /**
          * WeatherMeasureOut
@@ -10055,8 +10022,7 @@ export interface components {
              * @enum {string}
              */
             code: "cloud" | "cloud_low" | "rain" | "gust" | "wind" | "condensation" | "jet" | "seeing" | "aerosol" | "moon" | "visibility" | "cloud_mid" | "cloud_high" | "temperature" | "dew_point" | "wind_700" | "dust";
-            /** Level */
-            level: ("go" | "marginal" | "nogo") | null;
+            level: components["schemas"]["Verdict"] | null;
             /** Weighs */
             weighs: boolean;
             /** Value */
@@ -10127,11 +10093,8 @@ export interface components {
          *     dawn. A `trend` night carries the summary without usable hours, measures or hours.
          */
         WeatherNightOut: {
-            /**
-             * Verdict
-             * @description From the night's Transparency (score v4, ADR 0034): go from 70, marginal from 40, nogo below; null without every window hour's clouds.
-             */
-            verdict: ("go" | "marginal" | "nogo") | null;
+            /** @description From the night's Transparency (score v4, ADR 0034): go from 70, marginal from 40, nogo below; null without every window hour's clouds. */
+            verdict: components["schemas"]["Verdict"] | null;
             /** Cloud Total Pct */
             cloud_total_pct: number | null;
             /** Usable Hours */
@@ -10368,22 +10331,15 @@ export interface components {
              * @description ...to here: 2 and 3 times the scale.
              */
             seeing_to: number;
-            /**
-             * Sampling
-             * @enum {string}
-             */
-            sampling: "under" | "ideal" | "over";
+            sampling: components["schemas"]["SamplingClass"];
             /**
              * Floor Arcsec
              * @description F, the star the setup draws without seeing: diffraction and pixel, to a tenth. Null when a datum lacks: `floor_missing` names it.
              */
             floor_arcsec: number | null;
             floor_missing: components["schemas"]["Missing"] | null;
-            /**
-             * Seeing Level
-             * @description Marginal from seeing F, nogo from 1.73 F; null without a floor.
-             */
-            seeing_level: ("go" | "marginal" | "nogo") | null;
+            /** @description Marginal from seeing F, nogo from 1.73 F; null without a floor. */
+            seeing_level: components["schemas"]["Verdict"] | null;
         };
         /**
          * WeatherSourceOut
@@ -10404,11 +10360,7 @@ export interface components {
          * @description An unbroken run of hours with one word: from its first to its end, and how many.
          */
         WeatherSpanOut: {
-            /**
-             * Level
-             * @enum {string}
-             */
-            level: "go" | "marginal" | "nogo";
+            level: components["schemas"]["Verdict"];
             /** Since */
             since: string;
             /** Until */
@@ -10421,8 +10373,7 @@ export interface components {
          * @description From `bound` on (beyond it when `strict`) an hour has `level`; `None`: no word.
          */
         WeatherStepOut: {
-            /** Level */
-            level: ("go" | "marginal" | "nogo") | null;
+            level: components["schemas"]["Verdict"] | null;
             /** Bound */
             bound: number;
             /** Strict */

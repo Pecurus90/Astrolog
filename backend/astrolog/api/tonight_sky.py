@@ -28,7 +28,7 @@ from .models_tonight import (
     SkyPointOut,
     TonightOut,
 )
-from .models_weather import Level, PlanetKey, SkyBandOut, SkyKind
+from .models_weather import PlanetKey, SkyBandOut, SkyKind
 
 log = logging.getLogger(__name__)
 
@@ -63,7 +63,7 @@ def _moon_in_dark(
     if not up:
         return None
     return MoonInDarkOut(
-        level=cast(Level, word),
+        level=word,
         since=up[0][0].isoformat(),
         until=up[-1][1].isoformat(),
         from_start=up[0][0] == dark[0][0],

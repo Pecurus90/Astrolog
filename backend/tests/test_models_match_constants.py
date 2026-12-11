@@ -7,6 +7,7 @@ import dataclasses
 import inspect
 import re
 import textwrap
+from enum import EnumType
 from pathlib import Path
 from typing import get_args
 
@@ -392,9 +393,14 @@ def test_the_moon_phases_and_sky_bands_are_the_same_in_the_models_and_the_epheme
         assert set(get_args(literal)) == set(sun.Sky)
 
 
-def _words(annotation):
-    """The strings of a `Literal`, or of a `Literal | None`."""
-    return {a for arg in get_args(annotation) for a in (get_args(arg) or (arg,))} - {type(None)}
+def _words(annotation: object) -> set[object]:
+    """The strings of a `Literal` or a `StrEnum`, `| None` included."""
+    args = get_args(annotation) or (annotation,)
+    return {
+        a
+        for arg in args
+        for a in (get_args(arg) or (tuple(arg) if isinstance(arg, EnumType) else (arg,)))
+    } - {type(None)}
 
 
 def test_the_weather_words_are_the_same_in_the_models_and_the_weather_package():

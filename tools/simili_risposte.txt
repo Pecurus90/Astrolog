@@ -1682,3 +1682,8 @@ backend/astrolog/api/selection_starts.py _known -> backend/astrolog/selection/st
 backend/astrolog/api/selection_starts.py _known -> backend/astrolog/spine/planner_create.py _owned: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
 backend/astrolog/api/selection_starts.py _known -> backend/astrolog/api/projects.py _rig_key: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
 backend/astrolog/api/selection_starts.py _known -> backend/astrolog/api/selection.py _found: diversa perche' quella trova un gruppo, questa un setup
+backend/astrolog/api/tonight_sky.py _moon_in_dark -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella da' il buio a banda larga e il genere della notte; qui e' tolto solo un cast
+backend/astrolog/api/tonight_sky.py _moon_in_dark -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone tutta la risposta di Stanotte; qui e' tolto solo un cast
+backend/astrolog/api/tonight_sky.py _moon_in_dark -> backend/astrolog/ephemeris/moon.py moonless_dark_left_s: diversa perche' quella conta il buio senza Luna per ogni punto della traccia
+backend/astrolog/api/tonight_sky.py _moon_in_dark -> frontend/src/Stanotte.tsx trattiDelBuio: diversa perche' quella unisce a schermo i tratti del buio, questa dice quando la Luna e' alta nel buio
+backend/astrolog/api/tonight_sky.py _moon_in_dark -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella calcola buio e buio senza Luna per sito
