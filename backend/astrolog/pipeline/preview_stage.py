@@ -17,7 +17,6 @@ from .preview import Curve, curves_of, planes_of, thumbnail, tile_sheet
 
 log = logging.getLogger(__name__)
 
-COLOURS = "colours"  # a matrix not R G B (CYGM): no superpixel for it
 WRITTEN = "written"  # preview outcome: the frame's pictures are on disk
 
 # Card and header columns a preview needs: fingerprint, Bayer matrix and offsets, row order
@@ -105,7 +104,7 @@ def made_from(folder: Path, row: sqlite3.Row, read: Pixels | Unmeasurable) -> Ma
     """`make` for a measure row: a colour matrix not R G B has no picture."""
     pattern = pattern_of(dict(row))
     if pattern is None and row["bayer"]:
-        return Made(COLOURS, None)
+        return Made(frame_previews.COLOURS, None)
     return make(folder, row["fingerprint"], read, pattern, top_down(row))
 
 

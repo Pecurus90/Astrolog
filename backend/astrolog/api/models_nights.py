@@ -24,17 +24,22 @@ class NightObject(BaseModel):
     )
 
 
-class FilterUsed(BaseModel):
-    """A filter you shot something with, with the time given to it.
-
-    Born here, where the Nights asked for it first, and reused by the Archive: the place that
-    counts them is a single one, and two shapes would state the same fact twice."""
+class FilterFrames(BaseModel):
+    """A filter you shot something with and its frames: the Nights, the Archive, the measures."""
 
     name: str = Field(description="The name you gave it, or the one the files carried.")
     passband: str = Field(
         description="The canonical passband (`vocab/filters`): it is what gives the colour."
     )
     frames: int
+
+
+class FilterUsed(FilterFrames):
+    """A filter you shot something with, with the time given to it.
+
+    Born here, where the Nights asked for it first, and reused by the Archive: the place that
+    counts them is a single one, and two shapes would state the same fact twice."""
+
     integration_s: float
 
 

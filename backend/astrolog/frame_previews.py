@@ -12,6 +12,7 @@ from pathlib import Path
 # measure untouched.
 VERSION = 1
 FREE_BYTES = 2**30  # [T] under 1 GiB free on the volume nothing is written: the DB comes first
+COLOURS = "colours"  # preview outcome: a matrix not R G B (CYGM), no superpixel for it
 
 
 class View(StrEnum):

@@ -6,6 +6,7 @@ from enum import StrEnum
 from typing import Any
 
 from .. import frame_previews
+from ..measure_list import Silent
 
 
 class PreviewState(StrEnum):
@@ -23,10 +24,10 @@ class PreviewReason(StrEnum):
 
 
 _REASONS = {  # a preview outcome that will never be written, as the reason the page says
-    "fz_unsupported": PreviewReason.FZ,
-    "colours": PreviewReason.COLOURS,
-    "not_supported": PreviewReason.NOT_SUPPORTED,
-    "unreadable": PreviewReason.UNREADABLE,
+    Silent.FZ_UNSUPPORTED.value: PreviewReason.FZ,
+    frame_previews.COLOURS: PreviewReason.COLOURS,
+    Silent.NOT_SUPPORTED.value: PreviewReason.NOT_SUPPORTED,
+    Silent.UNREADABLE.value: PreviewReason.UNREADABLE,
 }
 
 # Columns `of` reads, for a query that joins pipeline_previews AS pv, selection_references AS sr

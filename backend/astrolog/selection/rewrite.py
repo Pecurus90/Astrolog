@@ -9,12 +9,13 @@ from dataclasses import dataclass, field
 
 from ..db.replace_table import replace_rows
 from ..db.transaction import transaction
+from ..group_key import GroupKey
 from ..optics_limits import seeing_floor_arcsec
 from ..robust import MIN_VALUES, qn
 from . import aside, hours, reference
 from .formula import Expression, ExpressionError, GroupStat, Measure, parse
 from .rules import Kind, Outcome, Rule, expression_for, judge, relative_bound, rules_for
-from .shots import GroupKey, Shot, load
+from .shots import Shot, load
 
 EXPRESSION_RULE = "formula"  # the `rule` of a verdict the user's formula gives
 DISCARD_STATES = frozenset({"discard", "discard_by_hand"})  # to discard: rows, formula or hand

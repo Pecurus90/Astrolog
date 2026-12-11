@@ -4,7 +4,7 @@ groups, and its frames one by one. Nothing computed here."""
 import sqlite3
 from typing import Any
 
-from ..pipeline.night_measures import JOINS
+from ..pipeline.night_measures import JOINS, every_filter
 from . import counts, filters_used
 from .night_measures_read import SERIES, SERIES_ORDER, SERIES_WHERE, filters, frame, sets
 from .object_detail import frames_of
@@ -42,7 +42,7 @@ def object_measures(
 
 # module level: mutmut upper-cases SQL and row keys in functions, and SQLite ignores case
 
-_ID, _NAME, _NIGHT, _FILTER = "id", "name", "night_id", "filter_id"  # Measure group row keys.
+_ID, _NAME, _NIGHT = "id", "name", "night_id"  # Measure group row keys.
 _UNFILTERED, _FRAMES, _PENDING = "unfiltered", "frames", "pending"  # Measure group row keys.
 # An Archive row's measure groups, `{on_g}` from `_where`.
 _GROUPS = "SELECT * FROM object_measure_groups g WHERE {on_g}"
@@ -65,7 +65,7 @@ _FILTERS = (
 
 def _is_whole(g: sqlite3.Row) -> bool:
     """The object's set over every night and filter."""
-    return g[_NIGHT] is None and g[_FILTER] is None and not g[_UNFILTERED]
+    return g[_NIGHT] is None and every_filter(g)
 
 
 def _night_key(g: sqlite3.Row) -> str | None:

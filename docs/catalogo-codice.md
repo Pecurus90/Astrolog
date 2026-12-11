@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
+Voci: 5338 (funzioni 2917, componenti 409, costanti 2012).
 
 ## backend/astrolog/__main__.py
 
@@ -1006,6 +1006,7 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 
 ## backend/astrolog/frame_previews.py
 
+- `COLOURS` costante: preview outcome: a matrix not R G B (CYGM), no superpixel for it
 - `FREE_BYTES` costante: under 1 GiB free on the volume nothing is written: the DB comes first
 - `VERSION` costante: Raised when the pictures change (curve, side, format): every frame gets them again, its measure untouched.
 - `_KEPT` costante: A frame Elimina took keeps its rows, its files only 'gone': its pictures go with them.
@@ -1499,6 +1500,7 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `TREND_MIN` costante: fewer values draw no line
 - `VALUES` costante: Every measure of a frame `f`, `b` its pipeline frame while it lends: the night's read uses them.
 - `_ALIAS` costante: SQL alias of each measure table
+- `_FILTER_ID` costante: Measure group row keys.
 - `_FRAMES` costante: The frames the Nights page counts (spine/counts.py), with their measures while they lend.
 - `_GROUP_STATS` costante: A set's group columns: frames, those still waiting, setup changes, pier side counts
 - `_KEYS` costante: column of every measure, in the list order
@@ -1511,6 +1513,7 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `_SETUP` costante: the same three, or background and noise do not compare
 - `_SQM_SET_SILENT` costante: Why a set has no sky brightness, in the board's order: no frame for it, then the bias
 - `_STATS` costante: Statistic columns of one measure in a night or Archive row group: spread, trend, verdict.
+- `_UNFILTERED` costante: Measure group row keys.
 - `_VERDICTS` costante: The median judged by the frame's own rule, the same function the pipeline calls.
 - `_add` funzione: Counts a frame in a set: pier side, waiting, setup and each measure value with its filter.
 - `_differs` funzione: What changes, with its values: numbers from the largest, names in order.
@@ -1523,6 +1526,7 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `_sqm_why` funzione: The frame's own reason, read once for all its sets; None with a value or still waiting.
 - `_trend` funzione: Stretch i: values n*i/24 to n*(i+1)/24, at least one; under 24 values, points repeat.
 - `_waits` funzione: Whether the frame is still to be measured: no outcome yet, or unreadable.
+- `every_filter` funzione: A written measure group over every filter: no filter, not the frames naming none.
 - `rebuild` funzione: All of it, in one transaction: whoever changes frames, files or nights calls it at its end (pipeline/run.py, spine/group.py, a camera's bias). The nights' and the Archive rows'.
 - `write` funzione: `rebuild` inside the caller's transaction: a project gesture moves frames in and out of the projects' medians and the Archive's object rows (`counts.ALONE`).
 
@@ -1602,7 +1606,6 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 
 ## backend/astrolog/pipeline/preview_stage.py
 
-- `COLOURS` costante: a matrix not R G B (CYGM): no superpixel for it
 - `WRITTEN` costante: preview outcome: the frame's pictures are on disk
 - `_CARDS` costante: Card and header columns a preview needs: fingerprint, Bayer matrix and offsets, row order
 - `_PENDING` costante: Measured frames of a root without a preview of this version (an unreadable one is tried again): the file measure read, where it is now (Sposta rewrites rel_path in place).
@@ -3603,7 +3606,6 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 
 ## backend/astrolog/spine/object_measures_read.py
 
-- `_FILTER` costante: Measure group row keys.
 - `_FILTERS` costante: The row's per-filter groups over all nights, with filter name and passband, unfiltered last.
 - `_FRAMES` costante: Measure group row keys.
 - `_GROUPS` costante: An Archive row's measure groups, `{on_g}` from `_where`.

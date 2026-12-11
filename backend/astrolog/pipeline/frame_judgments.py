@@ -11,6 +11,7 @@ from typing import Any, NamedTuple
 from ..db.replace_table import replace_rows
 from ..db.transaction import transaction
 from ..frame_type import FrameType
+from ..group_key import GroupKey
 from ..optics_limits import seeing_floor_arcsec
 from ..units import EXPOSURE_MS, in_arcsec
 from .setup_rules import at_setup_limit, focus_worse, over_high_bound, under_low_bound
@@ -42,16 +43,10 @@ class Judgment(StrEnum):
 
 
 class _Group(NamedTuple):
-    """An object in DSPX's group (settings, filter, exposure: frame_suggestions); `night` None for
-    the object's judgments over every night. Two setups in one night never mix."""
+    """An object's group (ADR 0050) in one night; `night` None for the object's judgments over
+    every night. Two setups in one night never mix."""
 
-    object_id: int
-    rig_id: int
-    filter_id: int | None
-    exposure_ms: int | None
-    gain: Any
-    offset: Any
-    binning: Any
+    key: GroupKey
     night_id: int | None
 
 
@@ -79,8 +74,8 @@ class _Shot:
         return cls(**{f.name: row[f.name] for f in fields(cls)})
 
     def group(self, night: int | None) -> _Group:
-        return _Group(self.object_id, self.rig_id, self.filter_id, self.exposure_ms, self.gain,
-                      self.offset, self.binning, night)  # fmt: skip
+        return _Group(GroupKey(self.object_id, self.rig_id, self.filter_id, self.exposure_ms,
+                               self.gain, self.offset, self.binning), night)  # fmt: skip
 
 
 type _Rule = tuple[Judgment, Callable[[_Shot], float | None], Callable[[Sequence[float]], set[int]]]

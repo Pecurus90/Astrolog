@@ -1312,3 +1312,23 @@ backend/astrolog/units.py in_arcsec -> frontend/src/MeteoCampionamento.tsx scala
 backend/astrolog/units.py in_arcsec -> backend/astrolog/spine/rig_numbers.py _sampling: diversa perche' quella calcola la scala dalla focale
 backend/astrolog/units.py in_arcsec -> backend/astrolog/units.py scale_from_cd: diversa perche' quella ricava la scala dalla matrice CD
 backend/astrolog/units.py in_arcsec -> backend/astrolog/units.py field_deg: diversa perche' quella da' il campo per il risolutore
+backend/astrolog/pipeline/night_measures.py every_filter -> backend/astrolog/spine/object_measures_read.py _is_whole: diversa perche' quella la legge e aggiunge ogni notte
+backend/astrolog/pipeline/night_measures.py every_filter -> backend/astrolog/spine/gear_delete.py delete_filter: diversa perche' quella cancella un filtro
+backend/astrolog/pipeline/night_measures.py every_filter -> backend/astrolog/spine/normalize.py _answered_filter: diversa perche' quella legge il filtro di una risposta
+backend/astrolog/pipeline/night_measures.py every_filter -> backend/astrolog/spine/normalize.py _no_filter: diversa perche' quella crea la riga "nessun filtro"
+backend/astrolog/pipeline/night_measures.py every_filter -> backend/astrolog/spine/night_measures_read.py filters: diversa perche' quella elenca i filtri della notte
+backend/astrolog/pipeline/preview_stage.py made_from -> backend/astrolog/pipeline/preview_stage.py make: diversa perche' quella scrive le immagini, questa sceglie prima i colori
+backend/astrolog/pipeline/preview_stage.py made_from -> backend/astrolog/pipeline/preview_stage.py made_safely: diversa perche' quella la chiama e tiene i fallimenti
+backend/astrolog/pipeline/preview_stage.py made_from -> backend/astrolog/pipeline/preview_stage.py _same_written: diversa perche' quella scrive l'immagine sulla curva del gruppo
+backend/astrolog/pipeline/preview_stage.py made_from -> backend/astrolog/pipeline/measure.py _measured: diversa perche' quella fa la riga della misura
+backend/astrolog/pipeline/preview_stage.py made_from -> backend/astrolog/pipeline/preview.py planes_of: diversa perche' quella separa i piani di colore
+backend/astrolog/spine/night_measures_read.py _whole -> backend/astrolog/spine/object_measures_read.py _is_whole: diversa perche' quella e' l'oggetto su ogni notte, questa la notte su ogni oggetto; la parte comune e' every_filter
+backend/astrolog/spine/night_measures_read.py _whole -> backend/astrolog/spine/signature.py filter_ids: diversa perche' quella legge i filtri per nome
+backend/astrolog/spine/night_measures_read.py _whole -> backend/astrolog/pipeline/night_measures.py _keys_of: diversa perche' quella scrive le chiavi dei gruppi
+backend/astrolog/spine/night_measures_read.py _whole -> backend/astrolog/spine/search.py _whole: diversa perche' quella confronta un nome intero nella ricerca
+backend/astrolog/spine/night_measures_read.py _whole -> backend/astrolog/pipeline/night_measures.py every_filter: diversa perche' quella e' la parte dei filtri, questa aggiunge nessun oggetto
+backend/astrolog/spine/object_measures_read.py _is_whole -> backend/astrolog/spine/night_measures_read.py _whole: diversa perche' quella e' la notte su ogni oggetto, questa l'oggetto su ogni notte
+backend/astrolog/spine/object_measures_read.py _is_whole -> backend/astrolog/pipeline/night_measures.py every_filter: diversa perche' quella e' la parte dei filtri, questa aggiunge ogni notte
+backend/astrolog/spine/object_measures_read.py _is_whole -> backend/astrolog/spine/object_measures_read.py _night_key: diversa perche' quella da' la notte come testo
+backend/astrolog/spine/object_measures_read.py _is_whole -> backend/astrolog/spine/signature.py filter_ids: diversa perche' quella legge i filtri per nome
+backend/astrolog/spine/object_measures_read.py _is_whole -> backend/astrolog/api/night_measures.py measures_of_night: diversa perche' quella e' la rotta delle misure della notte

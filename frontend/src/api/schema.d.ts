@@ -3755,6 +3755,24 @@ export interface components {
             /** Is None */
             is_none?: boolean | null;
         };
+        /**
+         * FilterFrames
+         * @description A filter you shot something with and its frames: the Nights, the Archive, the measures.
+         */
+        FilterFrames: {
+            /**
+             * Name
+             * @description The name you gave it, or the one the files carried.
+             */
+            name: string;
+            /**
+             * Passband
+             * @description The canonical passband (`vocab/filters`): it is what gives the colour.
+             */
+            passband: string;
+            /** Frames */
+            frames: number;
+        };
         /** FilterHours */
         FilterHours: {
             /**
@@ -5283,15 +5301,6 @@ export interface components {
              */
             sky_verdict?: ("as_site" | "brighter") | null;
         };
-        /** MeasuredFilter */
-        MeasuredFilter: {
-            /** Name */
-            name: string;
-            /** Passband */
-            passband: string;
-            /** Frames */
-            frames: number;
-        };
         /**
          * MeasuredFrame
          * @description One frame, in shooting order.
@@ -5964,7 +5973,7 @@ export interface components {
              * Filters
              * @description In the app's one filter order; `__no_filter__` last, band `UNKNOWN`.
              */
-            filters: components["schemas"]["MeasuredFilter"][];
+            filters: components["schemas"]["FilterFrames"][];
             /**
              * Sets
              * @description Empty until the measures are written after a scan.
@@ -6423,7 +6432,7 @@ export interface components {
              * Filters
              * @description In the app's one filter order; `__no_filter__` last, band `UNKNOWN`.
              */
-            filters: components["schemas"]["MeasuredFilter"][];
+            filters: components["schemas"]["FilterFrames"][];
             /**
              * Sets
              * @description Empty until the measures are written after a scan.

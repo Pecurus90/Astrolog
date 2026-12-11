@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from ..measure_list import Group, SkySide, Unit
+from .models_nights import FilterFrames
 
 FrameState = Literal["measured", "estimated", "too_few_stars", "pending"]
 TiltLevel = Literal["go", "marginal", "nogo"]
@@ -102,12 +103,6 @@ class MeasuredGroup(BaseModel):
     pending: int
 
 
-class MeasuredFilter(BaseModel):
-    name: str
-    passband: str
-    frames: int
-
-
 class MeasuredFrame(BaseModel):
     """One frame, in shooting order."""
 
@@ -156,7 +151,7 @@ class Measures(BaseModel):
     frames: int
     pending: int
     groups: list[MeasuredGroup]
-    filters: list[MeasuredFilter] = Field(
+    filters: list[FilterFrames] = Field(
         description="In the app's one filter order; `__no_filter__` last, band `UNKNOWN`."
     )
     sets: list[MeasureSet] = Field(description="Empty until the measures are written after a scan.")

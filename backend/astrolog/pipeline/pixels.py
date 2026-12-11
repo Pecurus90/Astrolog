@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..measure_list import Silent
 from .scanner import read_header
 from .values import as_count
 from .walk import long_path
@@ -19,9 +20,11 @@ _TYPES = {8: ">u1", 16: ">i2", 32: ">i4"}  # [C FITS 4.0 table 8: BITPIX]
 
 
 class Why(StrEnum):
-    NOT_SUPPORTED = "not_supported"  # not one 2D image: cube, sliver, float
-    UNREADABLE = "unreadable"  # cut, missing, not FITS: a later pass may read it
-    FZ_UNSUPPORTED = "fz_unsupported"  # tile-compressed: not decompressed yet
+    """The words are the measures' own (`Silent`): one vocabulary from outcome to page."""
+
+    NOT_SUPPORTED = Silent.NOT_SUPPORTED.value  # not one 2D image: cube, sliver, float
+    UNREADABLE = Silent.UNREADABLE.value  # cut, missing, not FITS: a later pass may read it
+    FZ_UNSUPPORTED = Silent.FZ_UNSUPPORTED.value  # tile-compressed: not decompressed yet
 
 
 @dataclass(frozen=True)

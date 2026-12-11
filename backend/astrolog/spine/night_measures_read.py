@@ -8,7 +8,7 @@ from typing import Any
 
 from ..clock import local_iso
 from ..measure_list import MEASURES, Entry
-from ..pipeline.night_measures import JOINS, NEVER, VALUES
+from ..pipeline.night_measures import JOINS, NEVER, VALUES, every_filter
 from ..units import bortle_of
 from ..vocab.filters import Passband
 from . import counts, filters_used
@@ -109,7 +109,7 @@ def night_measures(conn: sqlite3.Connection, night_id: int) -> dict[str, Any] | 
 
 def _whole(g: sqlite3.Row) -> bool:
     """Whether a group is the whole night: no object, no filter."""
-    return g["object_id"] is None and g["filter_id"] is None and g["unfiltered"] == 0
+    return g["object_id"] is None and every_filter(g)
 
 
 def filters(found: Iterable[sqlite3.Row]) -> list[dict[str, Any]]:

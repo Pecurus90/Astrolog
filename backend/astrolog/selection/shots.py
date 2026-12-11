@@ -3,9 +3,9 @@ Light originals with an object and a setup; unmeasured ones come too, without va
 
 import sqlite3
 from dataclasses import dataclass
-from typing import Any
 
 from ..frame_type import FrameType
+from ..group_key import GroupKey
 from ..pipeline.filters import filter_key
 from ..spine.object_answer import CATALOG, NAME
 from ..spine.rigs import rigs_with_keys
@@ -80,19 +80,6 @@ _OF_GROUP = " AND f.id IN (SELECT frame_id FROM selection_frames WHERE group_id 
 
 
 @dataclass(frozen=True)
-class GroupKey:
-    """ADR 0050's object group: object, setup, filter, exposure, gain, offset, binning."""
-
-    object_id: int
-    rig_id: int
-    filter_id: int | None
-    exposure_ms: int | None
-    gain: Any
-    offset: Any
-    binning: Any
-
-
-@dataclass(frozen=True)
 class Shot:
     id: int
     fingerprint: str
@@ -134,10 +121,7 @@ def _shot(row: sqlite3.Row, rig_keys: dict[int, str]) -> Shot:
     """A frame row as a Shot: group, rule keys, measures if measured, airmass and sky always."""
     measured = bool(row["measured"])
     values = {m: float(row[m.value]) for m in _COLUMNS if measured and row[m.value] is not None}
-    group = GroupKey(
-        row["object_id"], row["rig_id"], row["filter_id"], row["exposure_ms"], row["gain"],
-        row["offset"], row["binning"],
-    )  # fmt: skip
+    group = GroupKey.of(row)
     keys = (
         rig_keys.get(row["rig_id"], ""),
         filter_key(row["filter_name"]) if row["filter_name"] else "",

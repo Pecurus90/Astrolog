@@ -85,6 +85,15 @@ _SETUP = ("camera", "gain", "exposure")  # the same three, or background and noi
 type GroupKey = tuple[object, ...]
 
 
+# module level: mutmut upper-cases row keys in functions, and sqlite3.Row ignores case
+_FILTER_ID, _UNFILTERED = "filter_id", "unfiltered"  # Measure group row keys.
+
+
+def every_filter(g: sqlite3.Row) -> bool:
+    """A written measure group over every filter: no filter, not the frames naming none."""
+    return g[_FILTER_ID] is None and not g[_UNFILTERED]
+
+
 @dataclass(slots=True)
 class _Group:
     frames: int = 0
