@@ -4667,7 +4667,10 @@ export interface components {
             sensor?: string | null;
             /** Pixel Size Um */
             pixel_size_um?: number | null;
-            /** Width Px */
+            /**
+             * Width Px
+             * @description The whole sensor: on a camera the most frequent among its files, the one you write wins. The same holds for `height_px`.
+             */
             width_px?: number | null;
             /** Height Px */
             height_px?: number | null;
@@ -4739,7 +4742,10 @@ export interface components {
             sensor?: string | null;
             /** Pixel Size Um */
             pixel_size_um?: number | null;
-            /** Width Px */
+            /**
+             * Width Px
+             * @description The whole sensor: on a camera the most frequent among its files, the one you write wins. The same holds for `height_px`.
+             */
             width_px?: number | null;
             /** Height Px */
             height_px?: number | null;
@@ -4804,15 +4810,6 @@ export interface components {
          *     user fills in -- plus how much it served and what you took with it.
          */
         InstrumentOnPage: {
-            /** Id */
-            id: number;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "optics" | "camera" | "mount" | "reducer" | "filter_wheel" | "guide_scope" | "guide_camera" | "focuser" | "oag" | "spacer";
-            /** Name */
-            name: string;
             /** Brand */
             brand: string | null;
             /** Model */
@@ -4826,11 +4823,6 @@ export interface components {
             /** Pixel Size Um */
             pixel_size_um: number | null;
             /**
-             * Pixel From Sky Um
-             * @description Derived from the sky when the files do not say it: in a field of its own, so that whoever shows it says it is derived and does not confuse it with the one from the files or the user.
-             */
-            pixel_from_sky_um: number | null;
-            /**
              * Width Px
              * @description The whole sensor: on a camera the most frequent among its files, the one you write wins. The same holds for `height_px`.
              */
@@ -4841,7 +4833,10 @@ export interface components {
             adc_bits: number | null;
             /** Cooled */
             cooled: boolean | null;
-            /** Cooling C */
+            /**
+             * Cooling C
+             * @description Degrees below the ambient: a cooling of zero is no cooling.
+             */
             cooling_c: number | null;
             /** Aperture Mm */
             aperture_mm: number | null;
@@ -4871,10 +4866,27 @@ export interface components {
             payload_kg: number | null;
             /** Payload No Cw Kg */
             payload_no_cw_kg: number | null;
-            /** Slots */
+            /**
+             * Slots
+             * @description A count: zero is not "I don't know", it is no wheel.
+             */
             slots: number | null;
             /** Notes */
             notes: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "optics" | "camera" | "mount" | "reducer" | "filter_wheel" | "guide_scope" | "guide_camera" | "focuser" | "oag" | "spacer";
+            /** Name */
+            name: string;
+            /**
+             * Pixel From Sky Um
+             * @description Derived from the sky when the files do not say it: in a field of its own, so that whoever shows it says it is derived and does not confuse it with the one from the files or the user.
+             */
+            pixel_from_sky_um: number | null;
             numbers: components["schemas"]["PieceNumbers"];
             /**
              * Detected

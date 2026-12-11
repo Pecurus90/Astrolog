@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5333 (funzioni 2913, componenti 409, costanti 2011).
+Voci: 5335 (funzioni 2913, componenti 409, costanti 2013).
 
 ## backend/astrolog/__main__.py
 
@@ -147,6 +147,7 @@ Voci: 5333 (funzioni 2913, componenti 409, costanti 2011).
 ## backend/astrolog/api/models_gear.py
 
 - `BAR` costante: Shared field: a gear row's bar length, percent of the most used of its group.
+- `_MEASUREMENTS` costante: The card's measurements: valid only positive when written.
 
 ## backend/astrolog/api/models_page.py
 
@@ -2922,13 +2923,14 @@ Voci: 5333 (funzioni 2913, componenti 409, costanti 2011).
 
 - `BROAD_WORDS` costante: Words the app itself knows as a broad band: the list's forms and the rows' names. On colour they stay OSC even when a rename made them a rule (spina-normalize.md: colour camera).
 - `NONE` costante: Standard form meaning "no filter".
-- `OSC` costante: Standard form of the colour matrix as filter.
-- `STANDARD_ROWS` costante: The row a standard form means, as it is born: the names the app showed before the one list. `osc` is the colour matrix: no form writes it, a colour frame lands there.
+- `OSC` costante: Standard form of the colour matrix as filter: no header writes it, so not a `StandardFilter`.
+- `STANDARD_ROWS` costante: The row a standard form means, as it is born: the names the app showed before the one list.
 - `_ADOPT` costante: Gives a filter a standard.
 - `_BROAD` costante: Standard forms of the broad bands, which become OSC on a colour camera.
 - `_BY_NAME` costante: A filter and its band, by name.
 - `_BY_STANDARD` costante: The filter holding a standard.
 - `_FILTER_FRAMES` costante: Frames shot through a filter.
+- `_S` costante: The standard forms a header can write, as the spine reads them.
 - `_SPELLING` costante: What the scan wrote of the name, and whether an answer said it: an answer stays yours on colour.
 - `_TAKEN` costante: A filter already named so, with its band, standard and "no filter" mark.
 - `_said` funzione: Filter row of the spelling's standard or name, and whether its band is known.

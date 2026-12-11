@@ -1,6 +1,7 @@
 """Mattone 4, scheda Filtro: nome scritto abbinato esatto a lista standard, risposte, filtri
 dell'utente (ADR 0031). Risposta vale per nome scritto, per sempre."""
 
+import re
 import sqlite3
 
 import pytest
@@ -12,7 +13,8 @@ from astrolog.pipeline.filters import FORMS, StandardFilter, filter_key, resolve
 from astrolog.pipeline.roots import add_root
 from astrolog.pipeline.scan import scan_root
 from astrolog.pipeline.software import Software
-from astrolog.spine import declarations, gear, gear_create
+from astrolog.spine import declarations, frame_filter, gear, gear_create
+from astrolog.sqm_shots import SQM_SHOTS
 from conftest import NOW, nina_light
 
 # test-tolto: test_two_filters_cannot_share_a_key -- `answer` gone; `filter_declared` takes two
@@ -217,3 +219,11 @@ def test_a_scan_resolves_each_written_filter(conn, tmp_path):
     assert _spelling(conn, "Ha 7nm") == (None, None)
     filters = conn.execute("SELECT filter FROM pipeline_cards ORDER BY filter").fetchall()
     assert [f["filter"] for f in filters] == [None, "H", "Ha 7nm"]
+
+
+def test_the_standard_forms_written_by_hand_are_the_enums():
+    """#141: `sqm_shots` sta sotto le due spine e scrive le forme a mano: restano dell'enum."""
+    written = re.findall(r"p\.standard (?:IN \(([^)]*)\)|= '(\w+)')", SQM_SHOTS)
+    forms = {f.strip(" '") for pair in written for group in pair if group for f in group.split(",")}
+    assert forms and forms <= {s.value for s in StandardFilter}
+    assert set(frame_filter.STANDARD_ROWS) - {frame_filter.OSC} <= set(StandardFilter)

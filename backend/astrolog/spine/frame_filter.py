@@ -12,20 +12,21 @@ from .stages import StageName, invalidate
 
 log = logging.getLogger(__name__)
 
-# The row a standard form means, as it is born: the names the app showed before the one list.
-# `osc` is the colour matrix: no form writes it, a colour frame lands there.
-STANDARD_ROWS: dict[str, tuple[str, Passband]] = {
-    "l": ("Lum", Passband.L), "r": ("R", Passband.R), "g": ("G", Passband.G),
-    "b": ("B", Passband.B), "ha": ("Hα", Passband.HA),  # glifo-ok: name shown before
-    "oiii": ("OIII", Passband.OIII),
-    "sii": ("SII", Passband.SII), "hb": ("Hβ", Passband.HB),  # glifo-ok: name shown before
-    "ha_oiii": ("Dual-NB", Passband.DUO_HAOIII), "sii_oiii": ("SII/OIII", Passband.DUO_SIIOIII),
-    "uvir": ("IR-Cut", Passband.OSC_UVIR), "osc": ("OSC", Passband.OSC),
-}  # fmt: skip
-# Standard form of the colour matrix as filter.
+# Standard form of the colour matrix as filter: no header writes it, so not a `StandardFilter`.
 OSC = "osc"
+# The standard forms a header can write, as the spine reads them.
+_S = declarations.StandardFilter
+# The row a standard form means, as it is born: the names the app showed before the one list.
+STANDARD_ROWS: dict[str, tuple[str, Passband]] = {
+    _S.L: ("Lum", Passband.L), _S.R: ("R", Passband.R), _S.G: ("G", Passband.G),
+    _S.B: ("B", Passband.B), _S.HA: ("Hα", Passband.HA),  # glifo-ok: name shown before
+    _S.OIII: ("OIII", Passband.OIII),
+    _S.SII: ("SII", Passband.SII), _S.HB: ("Hβ", Passband.HB),  # glifo-ok: name shown before
+    _S.HA_OIII: ("Dual-NB", Passband.DUO_HAOIII), _S.SII_OIII: ("SII/OIII", Passband.DUO_SIIOIII),
+    _S.UVIR: ("IR-Cut", Passband.OSC_UVIR), OSC: ("OSC", Passband.OSC),
+}  # fmt: skip
 # Standard forms of the broad bands, which become OSC on a colour camera.
-_BROAD = ("l", "r", "g", "b", "uvir")
+_BROAD = (_S.L, _S.R, _S.G, _S.B, _S.UVIR)
 # Words the app itself knows as a broad band: the list's forms and the rows' names. On colour they
 # stay OSC even when a rename made them a rule (spina-normalize.md: colour camera).
 BROAD_WORDS = frozenset(
@@ -33,7 +34,7 @@ BROAD_WORDS = frozenset(
     | {declarations.answer_key("filter", STANDARD_ROWS[s][0]) for s in _BROAD}
 )
 # Standard form meaning "no filter".
-NONE = "none"
+NONE = _S.NONE
 
 # What the scan wrote of the name, and whether an answer said it: an answer stays yours on colour.
 _SPELLING = (

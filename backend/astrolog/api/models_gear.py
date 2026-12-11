@@ -3,7 +3,7 @@ datum nobody could disprove (`docs/domini/attrezzatura.md`)."""
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..spine.rig_card import Slot
 from .models_gear_numbers import PieceNumbers, RigNumbers, RigPieces
@@ -11,7 +11,55 @@ from .models_review import BandOut, CameraType, CardField, FilterSize, Instrumen
 from .models_review_apply import BandIn, FilterSpecs
 
 
-class InstrumentCardIn(BaseModel):
+class InstrumentCard(BaseModel):
+    """The fields of a piece's card, one list for the card written and the card shown (#141)."""
+
+    brand: str | None = None
+    model: str | None = None
+    optical_design: OpticalDesign | None = None
+    camera_type: CameraType | None = None
+    sensor: str | None = None
+    pixel_size_um: float | None = None
+    width_px: int | None = Field(
+        None,
+        description="The whole sensor: on a camera the most frequent among its files, the one "
+        "you write wins. The same holds for `height_px`.",
+    )
+    height_px: int | None = None
+    adc_bits: int | None = None
+    cooled: bool | None = None
+    cooling_c: float | None = Field(
+        None, description="Degrees below the ambient: a cooling of zero is no cooling."
+    )
+    aperture_mm: float | None = None
+    focal_mm: float | None = None
+    image_circle_mm: float | None = None
+    required_backfocus_mm: float | None = None
+    backfocus_tolerance_mm: float | None = None
+    reducer_factor: float | None = None
+    thickness_mm: float | None = None
+    prism_mm: float | None = None
+    filter_size: FilterSize | None = None
+    step_um: float | None = None
+    total_steps: int | None = None
+    weight_kg: float | None = None
+    payload_kg: float | None = None
+    payload_no_cw_kg: float | None = None
+    slots: int | None = Field(
+        None, description='A count: zero is not "I don\'t know", it is no wheel.'
+    )
+    notes: str | None = None
+
+
+# The card's measurements: valid only positive when written.
+_MEASUREMENTS = tuple(
+    name
+    for name, field in InstrumentCard.model_fields.items()
+    if field.annotation in (float | None, int | None)
+)
+
+
+class InstrumentCardIn(InstrumentCard):
     """The card of a piece as one writes it: the fields, and nothing else. Both the piece being
     born and the one being corrected use it, so that the day a field changes shape it does not
     change in one action and not in the other. **Not the name**: when correcting it is a field like
@@ -23,37 +71,13 @@ class InstrumentCardIn(BaseModel):
     makes the scale vanish. It is the same rule `RiglessGroupEdit.focal_mm` imposes on the answer
     about the camera: "unknown, never invented" either holds in every home, or it is not a rule."""
 
-    brand: str | None = None
-    model: str | None = None
-    optical_design: OpticalDesign | None = None
-    camera_type: CameraType | None = None
-    sensor: str | None = None
-    pixel_size_um: float | None = Field(None, gt=0)
-    width_px: int | None = Field(None, gt=0)
-    height_px: int | None = Field(None, gt=0)
-    adc_bits: int | None = Field(None, gt=0)
-    cooled: bool | None = None
-    cooling_c: float | None = Field(
-        None, gt=0, description="Degrees below the ambient: a cooling of zero is no cooling."
-    )
-    aperture_mm: float | None = Field(None, gt=0)
-    focal_mm: float | None = Field(None, gt=0)
-    image_circle_mm: float | None = Field(None, gt=0)
-    required_backfocus_mm: float | None = Field(None, gt=0)
-    backfocus_tolerance_mm: float | None = Field(None, gt=0)
-    reducer_factor: float | None = Field(None, gt=0)
-    thickness_mm: float | None = Field(None, gt=0)
-    prism_mm: float | None = Field(None, gt=0)
-    filter_size: FilterSize | None = None
-    step_um: float | None = Field(None, gt=0)
-    total_steps: int | None = Field(None, gt=0)
-    weight_kg: float | None = Field(None, gt=0)
-    payload_kg: float | None = Field(None, gt=0)
-    payload_no_cw_kg: float | None = Field(None, gt=0)
-    slots: int | None = Field(
-        None, gt=0, description='A count: zero is not "I don\'t know", it is no wheel.'
-    )
-    notes: str | None = None
+    @field_validator(*_MEASUREMENTS)
+    @classmethod
+    def _positive(cls, value: float | None) -> float | None:
+        """A measurement written is above zero, or it is no measurement."""
+        if value is not None and value <= 0:
+            raise ValueError("must be above zero")
+        return value
 
 
 class InstrumentCorrection(InstrumentCardIn):
@@ -149,48 +173,20 @@ class OffsetBiasIn(BaseModel):
     bias_adu: float = Field(gt=0, description="A bias of zero is no bias: it is not declared.")
 
 
-class InstrumentOnPage(BaseModel):
+class InstrumentOnPage(InstrumentCard):
     """A piece of the gear: its card -- the empty fields are those the header cannot tell and the
     user fills in -- plus how much it served and what you took with it."""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)  # all sent
 
     id: int
     kind: InstrumentKind
     name: str
-    brand: str | None
-    model: str | None
-    optical_design: OpticalDesign | None
-    camera_type: CameraType | None
-    sensor: str | None
-    pixel_size_um: float | None
     pixel_from_sky_um: float | None = Field(
         description="Derived from the sky when the files do not say it: in a field of its own, so "
         "that whoever shows it says it is derived and does not confuse it with the one from the "
         "files or the user."
     )
-    width_px: int | None = Field(
-        description="The whole sensor: on a camera the most frequent among its files, the one "
-        "you write wins. The same holds for `height_px`."
-    )
-    height_px: int | None
-    adc_bits: int | None
-    cooled: bool | None
-    cooling_c: float | None
-    aperture_mm: float | None
-    focal_mm: float | None
-    image_circle_mm: float | None
-    required_backfocus_mm: float | None
-    backfocus_tolerance_mm: float | None
-    reducer_factor: float | None
-    thickness_mm: float | None
-    prism_mm: float | None
-    filter_size: FilterSize | None
-    step_um: float | None
-    total_steps: int | None
-    weight_kg: float | None
-    payload_kg: float | None
-    payload_no_cw_kg: float | None
-    slots: int | None
-    notes: str | None
     numbers: PieceNumbers
     detected: bool = Field(description="Detected from the files, or declared by you.")
     mergeable_into: list[int] = Field(
