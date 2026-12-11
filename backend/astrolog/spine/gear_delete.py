@@ -4,7 +4,7 @@ hour is lost. A chosen part leaves its rigs; the optics or camera of a rig stays
 import sqlite3
 
 from ..db import idlist
-from . import counts, declarations, gear_usage
+from . import counts, declarations, gear, gear_usage
 from .declarations import instrument_key
 from .rigs import PART_FIELDS, SPACER_FIELD
 
@@ -87,7 +87,6 @@ def delete_instrument(conn: sqlite3.Connection, instrument_id: int) -> None:
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case
 
 _OWN_FILTER = "SELECT name FROM filters WHERE id = ? AND is_none = 0"  # A real filter's name.
-_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"  # Frames shot through a filter.
 _FILTERS = "filters"  # Table of the filters.
 
 
@@ -96,7 +95,7 @@ def delete_filter(conn: sqlite3.Connection, filter_id: int) -> None:
     row = conn.execute(_OWN_FILTER, (filter_id,)).fetchone()
     if row is None:
         raise LookupError(f"filtro {filter_id}")
-    frames = {r[0] for r in conn.execute(_FILTER_FRAMES, (filter_id,))}
+    frames = {r[0] for r in conn.execute(gear.FILTER_FRAMES, (filter_id,))}
     if frames:
         raise _users(conn, frames)
     _drop(conn, "filter", _FILTERS, filter_id)

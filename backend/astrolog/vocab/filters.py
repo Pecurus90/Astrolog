@@ -38,11 +38,6 @@ DISPLAY_ORDER = (
 
 
 PASSBANDS = frozenset(Passband)  # every passband of the closed domain
-# Screwed in front of a colour camera they stay themselves; a broad band there is the matrix (OSC).
-SCREW_ON = frozenset({
-    Passband.HA, Passband.OIII, Passband.SII, Passband.HB, Passband.DUO_HAOIII,
-    Passband.DUO_SIIOIII, Passband.TRI_NB, Passband.MULTI_NB,
-})  # fmt: skip
 # The "no filter" row is born with it, and translating it is the page's job.
 NO_FILTER_NAME = "None"
 
@@ -60,6 +55,12 @@ BANDS = (
     Passband.SII,
 )
 _NARROW = frozenset({Passband.HA, Passband.HB, Passband.OIII, Passband.SII})  # emission lines
+# Narrowband (planner.md, "Crepuscolo ammesso", "Luna per oggetto"): the lines alone or together.
+NARROWBAND = _NARROW | {
+    Passband.DUO_HAOIII, Passband.DUO_SIIOIII, Passband.TRI_NB, Passband.MULTI_NB,
+}  # fmt: skip
+# Screwed in front of a colour camera a narrowband stays itself; a broad band there is the matrix.
+SCREW_ON = NARROWBAND
 # Pairs with a name of their own in the closed domain; any other pair is MULTI_NB.
 _DUO = {
     frozenset({Passband.HA, Passband.OIII}): Passband.DUO_HAOIII,
@@ -81,14 +82,6 @@ def passband_from_bands(bands: Iterable[str]) -> Passband:
     if len(chosen) == 2:
         return _DUO.get(frozenset(chosen), Passband.MULTI_NB)
     return Passband.TRI_NB if len(chosen) == 3 else Passband.MULTI_NB
-
-
-# Narrowband for the sky (planner.md, "Crepuscolo ammesso", "Luna per oggetto"): a name of its
-# own, not `SCREW_ON`, which answers another question.
-NARROWBAND = frozenset({
-    Passband.HA, Passband.OIII, Passband.SII, Passband.HB, Passband.DUO_HAOIII,
-    Passband.DUO_SIIOIII, Passband.TRI_NB, Passband.MULTI_NB,
-})  # fmt: skip
 
 
 class MoonBand(StrEnum):

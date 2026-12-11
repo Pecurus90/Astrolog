@@ -172,14 +172,9 @@ def write(conn: sqlite3.Connection) -> None:
     project_frames.write(conn)  # the projects' hours, on the rigs' fields just written
 
 
-# Each rig's measured field width and height, degrees.
-_FIELDS = """SELECT subject_id, width_deg, height_deg FROM gear_usage
-WHERE subject = 'rig' AND width_deg IS NOT NULL AND height_deg IS NOT NULL"""
-
-
 def write_fields(conn: sqlite3.Connection) -> None:
     """The rigs' fields on the comparison frame: one rig measured anew moves every box."""
-    fields = {r[0]: (r[1], r[2]) for r in conn.execute(_FIELDS)}
+    fields = {r[0]: (r[1], r[2]) for r in conn.execute(project_frames.RIG_FIELDS)}
     boxes, moon = rig_card.field_boxes(fields, MOON_DIAMETER_DEG)
     conn.execute("UPDATE gear_usage SET field_w_pct = NULL, field_h_pct = NULL, moon_pct = NULL")
     conn.executemany(

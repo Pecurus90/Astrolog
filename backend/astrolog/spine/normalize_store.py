@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from ..db import idlist
 from ..units import same_focal
-from . import counts
+from . import camera_sky, counts
 
 # Rig focal (ADR 0016): measured with the card's pixel; else scale x rig camera's pixel (yours over
 # the files') x binning, never the sky's pixel; else FOCALLEN. `focal_from_scale`: db/connect.
@@ -51,17 +51,16 @@ def none_filter_id(conn: sqlite3.Connection) -> int | None:
     return None if row is None else row["id"]
 
 
-# One row per camera and per what its files say. Every camera is there, even with no frames, so it
-# can forget what they said; rewritten copies are not another frame and do not vote.
-_CAMERA_VOTES = """
+# One row per camera and per what its files say (`camera_sky.CAMERA_FRAMES`), listed frames out.
+_CAMERA_VOTES = (
+    """
 SELECT i.id AS camera_id, i.name AS camera, f.pixel_size_um, f.binning, f.naxis1, f.naxis2,
-       f.bayer_pattern IS NOT NULL AS color, COUNT(f.id) AS n
-FROM instruments i
-LEFT JOIN rigs r ON r.camera_id = i.id
-LEFT JOIN frames f ON f.rig_id = r.id AND f.copy_of IS NULL AND f.id NOT IN {listed}
-WHERE i.kind = 'camera'
+       f.bayer_pattern IS NOT NULL AS color, COUNT(f.id) AS n"""
+    + camera_sky.CAMERA_FRAMES
+    + """ AND f.id NOT IN {listed}
 GROUP BY i.id, f.pixel_size_um, f.binning, f.naxis1, f.naxis2, color
 """
+)
 
 
 def camera_votes(conn: sqlite3.Connection, leaving_out: Iterable[int] = ()) -> list[sqlite3.Row]:

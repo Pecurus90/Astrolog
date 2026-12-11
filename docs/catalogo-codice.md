@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
+Voci: 5336 (funzioni 2914, componenti 409, costanti 2013).
 
 ## backend/astrolog/__main__.py
 
@@ -2753,7 +2753,8 @@ Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 
 ## backend/astrolog/spine/camera_sky.py
 
-- `_SKY_VOTES` costante: Every camera is there even without solved frames, so it can forget a pixel it had derived. Rewritten copies do not vote: they are not another frame.
+- `CAMERA_FRAMES` costante: SQL: every camera with its frames, so one without frames forgets what they said; rewritten copies do not vote, they are not another frame. A caller may narrow `f` with more `AND`.
+- `_SKY_VOTES` costante: Each camera's solved scales, with the focal and binning they were taken at.
 - `write` funzione: The median, to the hundredth of a micron as makers declare it: further digits would be measurement noise.
 
 ## backend/astrolog/spine/camera_specs.py
@@ -2929,7 +2930,6 @@ Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 - `_BROAD` costante: Standard forms of the broad bands, which become OSC on a colour camera.
 - `_BY_NAME` costante: A filter and its band, by name.
 - `_BY_STANDARD` costante: The filter holding a standard.
-- `_FILTER_FRAMES` costante: Frames shot through a filter.
 - `_S` costante: The standard forms a header can write, as the spine reads them.
 - `_SPELLING` costante: What the scan wrote of the name, and whether an answer said it: an answer stays yours on colour.
 - `_TAKEN` costante: A filter already named so, with its band, standard and "no filter" mark.
@@ -2971,11 +2971,11 @@ Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 ## backend/astrolog/spine/gear.py
 
 - `FILTER_FIELDS` costante: Every field a filter card accepts from the user.
+- `FILTER_FRAMES` costante: Frames shot through a filter.
 - `FILTER_SPECS` costante: A filter card's physical fields: size, thickness, mounted, made for fast optics.
 - `INSTRUMENT_FIELDS` costante: Closed like the preference keys: a field that is not here does not get in.
 - `_DELETE_FILTER` costante: Deletes a filter, by id.
 - `_FILTER_BY_ID` costante: A filter's row, by id.
-- `_FILTER_FRAMES` costante: Frames shot through a filter.
 - `_FRAMES_OFF_FILTER` costante: Unlinks every frame from a filter (filter_id set NULL), by filter id.
 - `_SAVED_BANDS` costante: The bands saved on a filter.
 - `_STANDARD_MOVES` costante: Gives a filter a standard.
@@ -3006,7 +3006,6 @@ Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 ## backend/astrolog/spine/gear_delete.py
 
 - `_FILTERS` costante: Table of the filters.
-- `_FILTER_FRAMES` costante: Frames shot through a filter.
 - `_OWN_FILTER` costante: A real filter's name.
 - `_drop` funzione: The derived rows go too, and the rigs' parts and numbers are written again.
 - `_instrument_frames` funzione: Every frame holding it, copies too, by the link the hours use: through the rig, the columns the frame carries, and the spacers its rig mounts.
@@ -3038,7 +3037,6 @@ Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 - `_BARS` costante: Rigs and filters each one group, pieces by kind: the board's bars, on the most used of the group.
 - `_COLUMNS` costante: The `gear_usage` columns written whole.
 - `_COUNTS` costante: Frames grouped once per list, not a correlated subselect per row, with `counts`'s link.
-- `_FIELDS` costante: Each rig's measured field width and height, degrees.
 - `_FILTERS` costante: Usage of every real filter, most integration first.
 - `_INSTRUMENTS` costante: Usage of every instrument through its frames.
 - `_PARTS` costante: SELECTs of a rig's parts and their frame counts, one per kind.
@@ -3535,7 +3533,7 @@ Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 ## backend/astrolog/spine/normalize_store.py
 
 - `_BROODS` costante: Every frame claiming to be the same shot as one given (date, camera, exposure). One without all three has no brood: `NULL = NULL` would tie real frames together.
-- `_CAMERA_VOTES` costante: One row per camera and per what its files say. Every camera is there, even with no frames, so it can forget what they said; rewritten copies are not another frame and do not vote.
+- `_CAMERA_VOTES` costante: One row per camera and per what its files say (`camera_sky.CAMERA_FRAMES`), listed frames out.
 - `_FOCAL` costante: Rig focal (ADR 0016): measured with the card's pixel; else scale x rig camera's pixel (yours over the files') x binning, never the sky's pixel; else FOCALLEN. `focal_from_scale`: db/connect.
 - `_OFF_FOCAL` costante: The listed frames' rig focal next to their own focal (`_FOCAL`), `{listed}` a held id list.
 - `_SET_NORMALIZED` costante: Writes a frame's normalized filter, rig, software, copy and carried pieces.
@@ -3793,7 +3791,7 @@ Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 - `_RIG` costante: A rig's written Gear numbers and its focal in mm.
 - `_setup` funzione: A Planner setup from a rig's numbers: field, scale, seeing range, focal ratio; NoFieldError if field or scale is missing.
 - `rig_setup` funzione: None: no such rig. NoFieldError: no field or scale written.
-- `sampling` funzione: The setup's sampling judgement: class against the seeing, bin 2 scale, largest pixel in um for this focal.
+- `sampling` funzione: The setup's sampling judgement: class against the seeing, bin 2 scale, largest pixel in um for this focal (the seeing over `IDEAL_LOW_PX` pixels, the ideal's lower edge).
 - `sky_seeing` funzione: The card's night, even a stale one: window and forecast of the same night.
 - `trial_setup` funzione: The trial setup's numbers from typed focal, reducer or Barlow factor, pixel and sensor.
 
@@ -3868,7 +3866,7 @@ Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 - `FRAMING_COLUMNS` costante: a project's framing, as `projects` stores it
 - `LAST_NIGHTS` costante: each project's last night of a frame that counts (selezione.md, "Le ore")
 - `NO_PANEL` costante: Panel of a frame in a one-panel project, or whose panel cannot be told.
-- `_FIELDS` costante: the rig's measured field (`gear_usage.write_fields` reads the same)
+- `RIG_FIELDS` costante: Each rig's measured field width and height, degrees (`gear_usage.write_fields` reads it too).
 - `_FRAMES` costante: A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).
 - `_NIGHT` costante: the frame's night: its session's, in the site's zone as Notti; before group, the scan's (#141)
 - `_NIGHT_JOIN` costante: the session's night row that `_NIGHT` reads
@@ -4417,10 +4415,10 @@ Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 
 - `BANDS` costante: The PHYSICAL bands a filter lets through, the only ones declared: the other PASSBANDS (duo, tri, OSC, no filter) are labels derived from these.
 - `DISPLAY_ORDER` costante: Every list of filters in the app, in this order (`docs/domini/notti.md`): broad, narrow, colour, the other known bands, unknown, "no filter" last.
-- `NARROWBAND` costante: Narrowband for the sky (planner.md, "Crepuscolo ammesso", "Luna per oggetto"): a name of its own, not `SCREW_ON`, which answers another question.
+- `NARROWBAND` costante: Narrowband (planner.md, "Crepuscolo ammesso", "Luna per oggetto"): the lines alone or together.
 - `NO_FILTER_NAME` costante: The "no filter" row is born with it, and translating it is the page's job.
 - `PASSBANDS` costante: every passband of the closed domain
-- `SCREW_ON` costante: Screwed in front of a colour camera they stay themselves; a broad band there is the matrix (OSC).
+- `SCREW_ON` costante: Screwed in front of a colour camera a narrowband stays itself; a broad band there is the matrix.
 - `_DUO` costante: Pairs with a name of their own in the closed domain; any other pair is MULTI_NB.
 - `_NARROW` costante: emission lines
 - `band_passbands` funzione: `passband_from_bands` for every set of bands, keyed by the bands sorted and joined with "+": a form colours a filter not saved yet with no rule of its own.

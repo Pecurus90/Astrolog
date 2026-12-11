@@ -320,7 +320,7 @@ def filter_mergeable(src: Row, dst: Row) -> bool:
 
 # A filter's row, by id.
 _FILTER_BY_ID = "SELECT id, name, is_none, passband, standard FROM filters WHERE id = ?"
-_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"  # Frames shot through a filter.
+FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"  # Frames shot through a filter.
 # Unlinks every frame from a filter (filter_id set NULL), by filter id.
 _FRAMES_OFF_FILTER = "UPDATE frames SET filter_id = NULL WHERE filter_id = ?"
 _DELETE_FILTER = "DELETE FROM filters WHERE id = ?"  # Deletes a filter, by id.
@@ -347,7 +347,7 @@ def merge_filter(
         raise MergeRefusedError("si unisce un filtro vero in un altro, con la banda nota")
     signature.follow_filter(conn, src_name, dst_name)  # "the same filter" there too
     follow_filter_key(conn, src_name, dst_name)
-    frames = [r[0] for r in conn.execute(_FILTER_FRAMES, (from_id,))]
+    frames = [r[0] for r in conn.execute(FILTER_FRAMES, (from_id,))]
     conn.execute(_FRAMES_OFF_FILTER, (from_id,))
     conn.execute(_DELETE_FILTER, (from_id,))
     if src_standard is not None:  # after the delete: one row per standard

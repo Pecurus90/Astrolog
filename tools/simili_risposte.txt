@@ -791,6 +791,37 @@ backend/astrolog/spine/rig_card.py pieces_join -> backend/astrolog/startup.py si
 backend/astrolog/spine/rig_card.py pieces_join -> backend/astrolog/pipeline/roots.py holder: diversa perche' quella trova la cartella che tiene un file
 backend/astrolog/spine/rig_card.py pieces_join -> backend/astrolog/spine/frame_proofs.py _sql: diversa perche' quella scrive la query delle prove e usa questa
 backend/astrolog/spine/rig_card.py pieces_join -> backend/astrolog/spine/normalize_store.py off_their_group: diversa perche' quella trova i frame fuori dal loro gruppo
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/gear_create.py filter_declared: diversa perche' quella dice se un filtro e' dichiarato
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/gear_create.py create_filter: diversa perche' quella crea un filtro, questa trova la riga di una forma standard
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/pipeline/filters.py standard_of: diversa perche' quella legge la forma standard da un nome
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/spine/frame_filter.py _said: diversa perche' quella legge cosa dice l'header
+backend/astrolog/spine/frame_filter.py standard_row -> backend/astrolog/pipeline/filters.py resolve: diversa perche' quella risolve il nome di un filtro nella pipeline
+backend/astrolog/spine/gear.py merge_filter -> backend/astrolog/spine/gear.py merge_instrument: diversa perche' quella unisce due pezzi, questa due filtri
+backend/astrolog/spine/gear.py merge_filter -> backend/astrolog/spine/gear.py filter_mergeable: diversa perche' quella dice se due filtri si possono unire
+backend/astrolog/spine/gear.py merge_filter -> backend/astrolog/spine/gear.py mergeable: diversa perche' quella dice se due pezzi si possono unire
+backend/astrolog/spine/gear.py merge_filter -> frontend/src/ArchivioAnteprime.tsx FotoParte: diversa perche' quella disegna un'anteprima
+backend/astrolog/spine/gear.py merge_filter -> backend/astrolog/spine/frame_filter.py standard_row: diversa perche' quella trova la riga di una forma standard
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/spine/normalize.py _no_filter: diversa perche' quella trova la riga "nessun filtro"
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/api/review_write.py _other_none_filter: diversa perche' quella sposta su un altro "nessun filtro" una risposta
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/spine/normalize.py _answered_filter: diversa perche' quella legge il filtro risposto a mano
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/api/gear_write.py delete_filter: diversa perche' quella e' la rotta che chiama questa
+backend/astrolog/spine/gear_delete.py delete_filter -> backend/astrolog/spine/gear_create.py filter_id_by_name: diversa perche' quella trova un filtro per nome
+backend/astrolog/spine/gear_usage.py write_fields -> backend/astrolog/spine/inventory.py fields: diversa perche' quella legge i campi scritti per la pagina
+backend/astrolog/spine/gear_usage.py write_fields -> backend/astrolog/spine/rig_card.py field_boxes: diversa perche' quella calcola le cornici che questa scrive
+backend/astrolog/spine/gear_usage.py write_fields -> backend/astrolog/spine/gear_usage.py _rigs: diversa perche' quella conta l'uso dei setup
+backend/astrolog/spine/gear_usage.py write_fields -> backend/astrolog/api/gear.py gear_list: diversa perche' quella e' la rotta dell'Attrezzatura
+backend/astrolog/spine/gear_usage.py write_fields -> backend/astrolog/spine/gear.py _set_fields: diversa perche' quella scrive i campi della scheda di un pezzo
+backend/astrolog/spine/planner_setups.py sampling -> backend/astrolog/weather/setups.py judged: diversa perche' quella fa le righe della carta del Meteo, questa il giudizio del Planner
+backend/astrolog/spine/project_frames.py write -> backend/astrolog/spine/project_frames.py _home: diversa perche' quella sceglie la casa di un frame
+backend/astrolog/spine/project_frames.py write -> backend/astrolog/spine/project_write.py answer: diversa perche' quella scrive una risposta sul progetto
+backend/astrolog/spine/project_frames.py write -> backend/astrolog/spine/project_frames.py _seen: diversa perche' quella dice cosa e' gia' visto
+backend/astrolog/spine/project_frames.py write -> backend/astrolog/api/projects.py delete_project: diversa perche' quella cancella un progetto
+backend/astrolog/spine/project_frames.py write -> backend/astrolog/spine/project_offers.py write: diversa perche' quella scrive le offerte, questa le ore dei progetti
+backend/astrolog/spine/project_read.py _row -> backend/astrolog/spine/project_read.py _bar: diversa perche' quella fa la barra per filtro che questa legge
+backend/astrolog/spine/project_read.py _row -> backend/astrolog/spine/project_read.py panels: diversa perche' quella fa la griglia dei pannelli
+backend/astrolog/spine/project_read.py _row -> backend/astrolog/api/planner.py _create_row: diversa perche' quella e' la riga di Crea per un filtro, questa la riga di un progetto
+backend/astrolog/spine/project_read.py _row -> backend/astrolog/spine/project_read.py goal_of: diversa perche' quella somma l'obiettivo che questa legge
+backend/astrolog/spine/project_read.py _row -> backend/astrolog/spine/planner_create.py _missing_s: diversa perche' quella propone le ore di Crea, questa legge la riga
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

@@ -6,7 +6,7 @@ import sqlite3
 from typing import NamedTuple
 
 from ..vocab.filters import SCREW_ON, Passband
-from . import declarations
+from . import declarations, gear
 from .gear_create import create_filter, filter_id_by_name
 from .stages import StageName, invalidate
 
@@ -26,7 +26,7 @@ STANDARD_ROWS: dict[str, tuple[str, Passband]] = {
     _S.UVIR: ("IR-Cut", Passband.OSC_UVIR), OSC: ("OSC", Passband.OSC),
 }  # fmt: skip
 # Standard forms of the broad bands, which become OSC on a colour camera.
-_BROAD = (_S.L, _S.R, _S.G, _S.B, _S.UVIR)
+_BROAD = tuple(s for s, (_, p) in STANDARD_ROWS.items() if s != OSC and p not in SCREW_ON)
 # Words the app itself knows as a broad band: the list's forms and the rows' names. On colour they
 # stay OSC even when a rename made them a rule (spina-normalize.md: colour camera).
 BROAD_WORDS = frozenset(
@@ -49,7 +49,6 @@ _BY_STANDARD = "SELECT id FROM filters WHERE standard = ?"  # The filter holding
 # A filter already named so, with its band, standard and "no filter" mark.
 _TAKEN = "SELECT id, passband, standard, is_none FROM filters WHERE name = ?"
 _ADOPT = "UPDATE filters SET standard = ?, passband = ? WHERE id = ?"  # Gives a filter a standard.
-_FILTER_FRAMES = "SELECT id FROM frames WHERE filter_id = ?"  # Frames shot through a filter.
 
 
 class Spelled(NamedTuple):
@@ -137,7 +136,7 @@ def standard_row(
         filter_id = taken[0]  # id, passband, standard, is_none
         conn.execute(_ADOPT, (standard, passband, filter_id))
         # its frames were a question under that name: they read the known band again
-        frames = [r[0] for r in conn.execute(_FILTER_FRAMES, (filter_id,))]
+        frames = [r[0] for r in conn.execute(gear.FILTER_FRAMES, (filter_id,))]
         invalidate(conn, frames, StageName.NORMALIZE, now=now)
     else:
         log.warning("normalize: nome della lista preso", extra={"filter": name})

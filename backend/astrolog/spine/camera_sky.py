@@ -5,15 +5,16 @@ import sqlite3
 
 from ..units import hundredths, median, pixel_um_from_scale
 
-# Every camera is there even without solved frames, so it can forget a pixel it had derived.
-# Rewritten copies do not vote: they are not another frame.
-_SKY_VOTES = """
-SELECT i.id AS camera_id, w.scale_arcsec_px, r.focal_mm, f.binning
-FROM instruments i
+# SQL: every camera with its frames, so one without frames forgets what they said; rewritten
+# copies do not vote, they are not another frame. A caller may narrow `f` with more `AND`.
+CAMERA_FRAMES = """
+FROM (SELECT id, name FROM instruments WHERE kind = 'camera') i
 LEFT JOIN rigs r ON r.camera_id = i.id
-LEFT JOIN frames f ON f.rig_id = r.id AND f.copy_of IS NULL
+LEFT JOIN frames f ON f.rig_id = r.id AND f.copy_of IS NULL"""
+# Each camera's solved scales, with the focal and binning they were taken at.
+_SKY_VOTES = f"""
+SELECT i.id AS camera_id, w.scale_arcsec_px, r.focal_mm, f.binning {CAMERA_FRAMES}
 LEFT JOIN frame_sky w ON w.frame_id = f.id
-WHERE i.kind = 'camera'
 """
 
 

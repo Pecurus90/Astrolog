@@ -8,7 +8,7 @@ from enum import StrEnum
 from typing import Any
 
 from ..db import config
-from ..levels import SamplingClass, sampling_of
+from ..levels import IDEAL_LOW_PX, SamplingClass, sampling_of
 from ..site_of import home_site
 from ..units import ARCSEC_PER_RAD_PER_1000
 from . import planner_frame, project_tonight
@@ -115,11 +115,11 @@ class Sampling:
 
 def sampling(setup: Setup, seeing: float | None) -> Sampling:
     """The setup's sampling judgement: class against the seeing, bin 2 scale, largest pixel in um
-    for this focal."""
+    for this focal (the seeing over `IDEAL_LOW_PX` pixels, the ideal's lower edge)."""
     if seeing is None:
         return Sampling(None, 2 * setup.scale_arcsec_px, None)
     return Sampling(
         sampling_of(setup.seeing_from, setup.seeing_to, seeing),
         2 * setup.scale_arcsec_px,
-        seeing / 2 * setup.focal_mm / ARCSEC_PER_RAD_PER_1000,
+        seeing / IDEAL_LOW_PX * setup.focal_mm / ARCSEC_PER_RAD_PER_1000,
     )

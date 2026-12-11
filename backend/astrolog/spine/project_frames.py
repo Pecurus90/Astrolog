@@ -51,8 +51,8 @@ WHERE f.image_type = '{FrameType.LIGHT}' AND f.copy_of IS NULL AND f.rig_id IS N
   AND (o.catalog_slug IS NOT NULL OR e.slug IS NOT NULL)
 """  # noqa: S608 - constant fragments of the spine
 
-# the rig's measured field (`gear_usage.write_fields` reads the same)
-_FIELDS = """SELECT subject_id, width_deg, height_deg FROM gear_usage
+# Each rig's measured field width and height, degrees (`gear_usage.write_fields` reads it too).
+RIG_FIELDS = """SELECT subject_id, width_deg, height_deg FROM gear_usage
 WHERE subject = 'rig' AND width_deg IS NOT NULL AND height_deg IS NOT NULL"""
 
 
@@ -143,7 +143,7 @@ def write(conn: sqlite3.Connection) -> None:
     frames no project takes make the first reading's question (`project_offers`)."""
     projects = _projects(conn)
     keys = {r["id"]: key for key, r in rigs_with_keys(conn)}
-    fields = {r[0]: (r[1], r[2]) for r in conn.execute(_FIELDS)}
+    fields = {r[0]: (r[1], r[2]) for r in conn.execute(RIG_FIELDS)}
     first_end = project_offers.first_reading_end(conn)
     owned: list[tuple[int, int, int]] = []
     hours: dict[tuple[int, int, str], list[float]] = defaultdict(lambda: [0, 0.0])
