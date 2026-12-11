@@ -167,7 +167,7 @@ def test_the_hand_choice_is_written_and_wins(api, world):
 
 def test_a_choice_on_a_frame_outside_the_selection_is_a_404(api, world):
     answer = api.put("/api/v1/selection/frames/999/choice", json={"choice": "keep"})
-    assert (answer.status_code, answer.json()["detail"]) == (404, "frame_not_found")
+    assert (answer.status_code, answer.json()["detail"]["code"]) == (404, "frame_not_found")
 
 
 def test_a_draft_counts_beside_and_apply_makes_it_the_rule(api, world):
@@ -295,7 +295,7 @@ def test_rows_restored_from_the_file_judge_at_once(api, world, tmp_path):
 def test_an_unknown_group_is_a_404(api, world):
     for key in ('["a","b","c"]', "non e' una chiave"):
         answer = api.get("/api/v1/selection/group", params={"key": key})
-        assert (answer.status_code, answer.json()["detail"]) == (404, "group_not_found")
+        assert (answer.status_code, answer.json()["detail"]["code"]) == (404, "group_not_found")
 
 
 @pytest.fixture

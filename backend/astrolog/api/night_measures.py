@@ -22,5 +22,5 @@ def measures_of_night(night_id: int, conn: sqlite3.Connection = Depends(get_db))
     (ADR 0011). 404 `night_not_found`: no such night."""
     found = night_measures(conn, night_id)
     if found is None:
-        raise HTTPException(status_code=404, detail="night_not_found")
+        raise HTTPException(status_code=404, detail={"code": "night_not_found"})
     return NightMeasures.model_validate(found)

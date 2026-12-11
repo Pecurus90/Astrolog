@@ -158,7 +158,7 @@ def test_the_chart_has_the_frames_of_the_chosen_nights_with_their_group(api, wor
 
 def test_an_unknown_tab_is_a_404(api, world):
     answer = api.get("/api/v1/selection/frames", params={"night": [N2], "tab": "[1]"})
-    assert (answer.status_code, answer.json()["detail"]) == (404, "tab_not_found")
+    assert (answer.status_code, answer.json()["detail"]["code"]) == (404, "tab_not_found")
 
 
 def test_the_frames_start_is_in_the_sites_zone(api, world, conn):

@@ -286,7 +286,7 @@ describe("la finestra dell'oggetto", () => {
 
   it("un oggetto che non c'e' piu' lo dice", async () => {
     await apriCon([M31], {
-      "/api/v1/objects/m-31": { stato: 404, corpo: { detail: "object_not_found" } },
+      "/api/v1/objects/m-31": { stato: 404, corpo: { detail: { code: "object_not_found" } } },
     })
     fireEvent.click(await apriDi("M 31"))
     expect(await within(await finestra()).findByText("Oggetto non trovato")).toBeDefined()

@@ -257,7 +257,7 @@ describe("la finestra della notte", () => {
   it("una notte che non c'e' piu' lo dice", async () => {
     const d = await finestra({
       ...FINESTRA,
-      "/api/v1/nights/7": { stato: 404, corpo: { detail: "night_not_found" } },
+      "/api/v1/nights/7": { stato: 404, corpo: { detail: { code: "night_not_found" } } },
     })
     expect(await within(d).findByText("Notte non trovata")).toBeTruthy()
   })

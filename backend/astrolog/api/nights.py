@@ -124,7 +124,7 @@ def night_detail(night_id: int, conn: sqlite3.Connection = Depends(get_db)) -> N
     404 `night_not_found`: no such night."""
     found = night_detail_read.detail(conn, night_id)
     if found is None:
-        raise HTTPException(status_code=404, detail="night_not_found")
+        raise HTTPException(status_code=404, detail={"code": "night_not_found"})
     row = nights.page(
         conn,
         ids=[night_id],

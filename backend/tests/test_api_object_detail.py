@@ -37,7 +37,7 @@ def _second_night(conn, date: str = "2026-10-20", site: str = "Cima Ekar") -> in
 
 def test_no_such_object_is_a_404(db_path) -> None:
     answer = _get(db_path, "M 999")
-    assert (answer.status_code, answer.json()["detail"]) == (404, "object_not_found")
+    assert (answer.status_code, answer.json()["detail"]["code"]) == (404, "object_not_found")
 
 
 def test_the_row_is_the_archives_row(conn, db_path, world) -> None:
@@ -242,7 +242,7 @@ def test_a_panel_and_a_production_together_are_a_422(db_path, path) -> None:
         answer = client.get(
             f"/api/v1/objects/{CHIAVE}{path}", params={"panel": 1, "production": "1:2"}
         )
-    assert (answer.status_code, answer.json()["detail"]) == (422, "panel_with_production")
+    assert (answer.status_code, answer.json()["detail"]["code"]) == (422, "panel_with_production")
 
 
 def test_an_object_outside_the_catalog_has_no_facts(conn, db_path, world) -> None:

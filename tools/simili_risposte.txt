@@ -1637,3 +1637,48 @@ backend/astrolog/spine/identify_store.py name_owner -> backend/astrolog/spine/id
 backend/astrolog/spine/identify_store.py name_owner -> backend/astrolog/spine/previews.py follow_names: diversa perche' quella segue i nomi nelle anteprime
 backend/astrolog/spine/identify_store.py name_owner -> backend/astrolog/spine/frame_proofs.py _sql: diversa perche' quella compone l'SQL delle prove di un frame
 backend/astrolog/spine/identify_store.py name_owner -> backend/astrolog/spine/previews.py _key: diversa perche' quella da' la chiave di un'anteprima
+backend/astrolog/api/night_measures.py measures_of_night -> backend/astrolog/api/nights.py night_detail: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/night_measures.py measures_of_night -> backend/astrolog/spine/object_measures_read.py _night_key: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/night_measures.py measures_of_night -> backend/astrolog/spine/night_measures_read.py night_measures: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/night_measures.py measures_of_night -> backend/astrolog/spine/object_measures_read.py _is_whole: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/night_measures.py measures_of_night -> backend/astrolog/spine/night_rig.py rig_of_night: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/nights.py night_detail -> backend/astrolog/api/objects.py object_detail: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/nights.py night_detail -> backend/astrolog/api/night_measures.py measures_of_night: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/nights.py night_detail -> backend/astrolog/api/tonight.py _next: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/nights.py night_detail -> backend/astrolog/spine/night_rig.py rig_of_night: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/nights.py night_detail -> backend/astrolog/spine/night_detail.py detail: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_measures -> backend/astrolog/api/objects.py _scope: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_measures -> backend/astrolog/spine/object_measures_read.py _where: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_measures -> backend/astrolog/api/objects.py object_detail: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_measures -> backend/astrolog/api/previews.py slot_of: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_measures -> backend/astrolog/spine/object_measures_read.py object_measures: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_detail -> backend/astrolog/api/objects.py object_measures: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_detail -> backend/astrolog/api/nights.py night_detail: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_detail -> backend/astrolog/api/previews.py slot_of: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_detail -> backend/astrolog/api/objects.py _scope: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py object_detail -> backend/astrolog/spine/object_measures_read.py _where: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py _scope -> backend/astrolog/api/objects.py object_measures: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py _scope -> backend/astrolog/spine/object_measures_read.py _where: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py _scope -> backend/astrolog/api/previews.py slot_of: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py _scope -> frontend/src/ArchivioAnteprime.tsx domanda: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/objects.py _scope -> backend/astrolog/api/objects.py object_detail: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py _found -> backend/astrolog/selection/read.py group: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py _found -> backend/astrolog/selection/gestures.py keys_of: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py _found -> backend/astrolog/api/selection.py selection_apply: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py _found -> backend/astrolog/api/selection.py selection_group: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py _found -> backend/astrolog/spine/added_objects.py add: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_chart -> backend/astrolog/selection/view.py chart: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_chart -> backend/astrolog/selection/view.py _flags: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_chart -> backend/astrolog/selection/view.py _tab_out: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_chart -> backend/astrolog/selection/view.py _tabs: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_chart -> backend/astrolog/api/selection.py selection_group: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_choice -> backend/astrolog/selection/gestures.py set_choice: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_choice -> backend/astrolog/selection/rewrite.py _state: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_choice -> backend/astrolog/api/selection.py selection_apply: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_choice -> backend/astrolog/selection/rewrite.py _choices: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection.py selection_choice -> frontend/src/Selezione.tsx scrivi: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection_starts.py _known -> backend/astrolog/api/selection_starts.py selection_start_rows: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection_starts.py _known -> backend/astrolog/selection/starts.py known: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection_starts.py _known -> backend/astrolog/spine/planner_create.py _owned: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection_starts.py _known -> backend/astrolog/api/projects.py _rig_key: diversa perche' quella fa un'altra cosa; qui e' cambiata solo la forma dell'errore
+backend/astrolog/api/selection_starts.py _known -> backend/astrolog/api/selection.py _found: diversa perche' quella trova un gruppo, questa un setup

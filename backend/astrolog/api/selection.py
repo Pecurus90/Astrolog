@@ -47,7 +47,7 @@ def _found(conn: sqlite3.Connection, key: str) -> read.GroupRow:
     keys = gestures.keys_of(key)
     found = None if keys is None else read.group(conn, keys)
     if found is None:
-        raise HTTPException(status_code=404, detail="group_not_found")
+        raise HTTPException(status_code=404, detail={"code": "group_not_found"})
     return found
 
 
@@ -107,7 +107,7 @@ def selection_chart(
     `tab_not_found`."""
     found = view.chart(conn, night, tab)
     if found is None:
-        raise HTTPException(status_code=404, detail="tab_not_found")
+        raise HTTPException(status_code=404, detail={"code": "tab_not_found"})
     return SelectionChartOut(**found)
 
 
@@ -120,7 +120,7 @@ def selection_choice(
     work.busy(request.app.state)
     picked = None if body.choice is None else gestures.Choice(body.choice)
     if not gestures.set_choice(conn, frame_id, picked, now_iso()):
-        raise HTTPException(status_code=404, detail="frame_not_found")
+        raise HTTPException(status_code=404, detail={"code": "frame_not_found"})
     state = conn.execute(
         "SELECT state FROM selection_frames WHERE frame_id = ? AND draft = 0", (frame_id,)
     ).fetchone()

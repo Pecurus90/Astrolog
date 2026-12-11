@@ -59,7 +59,7 @@ class StartRowsOut(BaseModel):
 def _known(conn: sqlite3.Connection, rig: str, filter_key: str | None = None) -> None:
     """Refuses a setup (and filter) the selection does not hold: 404 `setup_not_found`."""
     if not starts.known(conn, rig, filter_key):
-        raise HTTPException(status_code=404, detail="setup_not_found")
+        raise HTTPException(status_code=404, detail={"code": "setup_not_found"})
 
 
 def _rows(conn: sqlite3.Connection, rig: str, filter_key: str) -> StartRowsOut:

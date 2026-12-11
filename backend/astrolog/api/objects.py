@@ -42,7 +42,7 @@ def object_measures(
     scope = _scope(production, panel)
     rows, _ = archive.page(conn, limit=1, offset=0, key=key, scope=scope)
     if not rows:
-        raise HTTPException(status_code=404, detail="object_not_found")
+        raise HTTPException(status_code=404, detail={"code": "object_not_found"})
     return ObjectMeasures.model_validate(object_measures_read(conn, rows[0], scope))
 
 
@@ -67,7 +67,7 @@ def object_detail(
     scope = _scope(production, panel)
     rows, _ = archive.page(conn, limit=1, offset=0, key=key, scope=scope)
     if not rows:
-        raise HTTPException(status_code=404, detail="object_not_found")
+        raise HTTPException(status_code=404, detail={"code": "object_not_found"})
     found = object_detail_read.detail(conn, rows[0], scope)
     taken = dict(found.pop("nights"))
     listed = nights.page(
@@ -90,7 +90,7 @@ def _scope(production: str | None, panel: int | None) -> Scope:
     """The window's narrowing from the query; a panel with a production is a 422."""
     # a panel's tab is of all productions: its measures are written only so
     if production and panel is not None:
-        raise HTTPException(status_code=422, detail="panel_with_production")
+        raise HTTPException(status_code=422, detail={"code": "panel_with_production"})
     return Scope(production=_pieces(production) if production else None, panel=panel)
 
 

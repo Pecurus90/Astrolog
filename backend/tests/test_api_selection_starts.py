@@ -149,7 +149,7 @@ def test_an_unknown_setup_or_filter_is_a_404(api, world):
     where = _where(api)
     for bad in ({**where, "rig": "nessuno"}, {**where, "filter": "nessuno"}):
         out = api.get(f"{STARTS}/rows", params=bad)
-        assert (out.status_code, out.json()["detail"]) == (404, "setup_not_found")
+        assert (out.status_code, out.json()["detail"]["code"]) == (404, "setup_not_found")
         assert api.put(f"{STARTS}/rule", params=bad, json=TIGHT).status_code == 404
     assert api.delete(STARTS, params={"rig": "nessuno"}).status_code == 404
 

@@ -64,7 +64,7 @@ def _catalog(conn, obj: int, *, distance_ly: float | None, size_arcmin: float | 
 
 def test_no_such_night_is_a_404(db_path) -> None:
     answer = _get(db_path, 99)
-    assert (answer.status_code, answer.json()["detail"]) == (404, "night_not_found")
+    assert (answer.status_code, answer.json()["detail"]["code"]) == (404, "night_not_found")
 
 
 def test_the_shooting_from_the_first_start_to_the_last_end_in_the_sites_zone(

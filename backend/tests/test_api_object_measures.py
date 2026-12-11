@@ -33,7 +33,7 @@ def _on(conn, frame: int, rig: int | None) -> None:
 
 def test_no_such_object_is_a_404(db_path) -> None:
     answer = _get(db_path, "M 999")
-    assert (answer.status_code, answer.json()["detail"]) == (404, "object_not_found")
+    assert (answer.status_code, answer.json()["detail"]["code"]) == (404, "object_not_found")
 
 
 def test_its_nights_are_the_groups_in_shooting_order(conn, db_path, world) -> None:
