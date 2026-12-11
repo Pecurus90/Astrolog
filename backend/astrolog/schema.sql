@@ -6,6 +6,19 @@
 -- in testa se e' DICHIARATO (lo ha detto l'utente: sopravvive ai reset, si esporta) o
 -- RILEVATO (lo ricava l'app dai FITS, dal solver o dal catalogo: si ricalcola). NULL vuol
 -- dire "non so", mai zero. I nomi vengono dal glossario (docs/domini/glossario.md).
+-- Ogni tabella apre il suo commento con `DICHIARATO.` o `RILEVATO.` (test_schema_labels.py).
+--
+-- Come un RILEVATO sa di essere vecchio, uno solo per tabella:
+-- - trigger: un ingresso cambia, SQLite riscrive la riga (root_frames, rig_frames, object_proofs);
+-- - riscritta con chi la alimenta: stessa transazione dello scrittore ("scritta con `x`");
+-- - `derived_fresh` (ADR 0048): lo scrittore lascia il segno, un trigger su un ingresso lo toglie,
+--   senza segno chi legge conta dalle tabelle vere; per letture costose da rifare a ogni giro;
+-- - `version` = costante VERSION del codice: diversa, la riga si rifa' (misure, anteprime, Lune);
+--   `catalog_version` uguale per il catalogo impacchettato;
+-- - `basis` = gli ingressi in una stringa (versione, sito, soglie, notte): diversa, si riscrive;
+--   per righe che dipendono dall'orologio o da Impostazioni che un trigger non vede;
+-- - tempo: `*_at`/`next_at` per cio' che arriva dalla rete (meteo, orbite), e `frame_stages`
+--   `pending` per il lavoro per frame della spina.
 --
 -- Le quattro tabelle i cui NUMERI DI RIGA viaggiano nelle risposte di Da confermare --
 -- instruments, filters, rigs, objects -- hanno l'id AUTOINCREMENT, e sono le sole (lo prova
@@ -21,7 +34,7 @@ PRAGMA foreign_keys = ON;
 
 -- ============================================================ DICHIARATO
 
--- Le preferenze dell'utente e i valori di fabbrica che puo' cambiare una volta
+-- DICHIARATO. Le preferenze dell'utente e i valori di fabbrica che puo' cambiare una volta
 -- (nome, lingua, altezza minima, distanza dalla Luna, ore minime...). Chiavi chiuse
 -- nel codice, mai libere.
 CREATE TABLE config (
@@ -30,7 +43,7 @@ CREATE TABLE config (
   updated_at TEXT NOT NULL
 ) STRICT;
 
--- Un sito: da dove si osserva. Le coordinate le dichiara l'utente (quelle negli header sono
+-- DICHIARATO. Un sito: da dove si osserva. Le coordinate le dichiara l'utente (quelle negli header sono
 -- un indizio, mai un'assegnazione). Fuso e altitudine si RICAVANO dalle coordinate: il fuso
 -- offline dai confini veri (mai dalla longitudine), l'altitudine da un servizio pubblico --
 -- e se non si riesce restano vuoti, mai un valore inventato e mai 0 m.
@@ -102,7 +115,7 @@ CREATE TABLE pipeline_roots (
   root_key    TEXT GENERATED ALWAYS AS (rtrim(replace(path, '\', '/'), '/')) VIRTUAL
 ) STRICT;
 
--- Uno strumento posseduto: ottica, camera, montatura, riduttore, ruota, guida (ottica o fuori
+-- DICHIARATO. Uno strumento posseduto: ottica, camera, montatura, riduttore, ruota, guida (ottica o fuori
 -- asse), camera di guida, focheggiatore, distanziale.
 -- `detected = 1` se lo ha creato la spina da un header (provvisorio finche' l'utente non
 -- lo conferma in Da confermare); le specifiche le compila l'utente, mai internet.
@@ -182,7 +195,7 @@ CREATE UNIQUE INDEX filters_name ON filters (name);
 CREATE UNIQUE INDEX filters_one_none ON filters (is_none) WHERE is_none = 1;
 CREATE UNIQUE INDEX filters_one_standard ON filters (standard) WHERE standard IS NOT NULL;
 
--- Le bande che un filtro lascia passare, una riga ciascuna, con la larghezza dichiarata:
+-- DICHIARATO. Le bande che un filtro lascia passare, una riga ciascuna, con la larghezza dichiarata:
 -- un Ha a 3 nm ha una riga, un duo Ha/OIII ne ha due (7 e 5 nm). La larghezza e'
 -- facoltativa (un anti inquinamento luminoso non la dichiara). Da queste righe si ricava
 -- la banda canonica di `filters.passband`: un fatto, una casa.
@@ -216,7 +229,7 @@ CREATE TABLE header_aliases (
   CHECK (standard IS NULL OR kind = 'filter')
 ) STRICT;
 
--- Lo strato del dichiarato: un valore che l'utente ha impostato su un'entita', e che vince
+-- DICHIARATO. Lo strato del dichiarato: un valore che l'utente ha impostato su un'entita', e che vince
 -- sul rilevato. In lettura "presenza della riga vince"; il rilevato resta nella sua colonna.
 -- `entity_key` e' una chiave che sopravvive ai reset del rilevato, mai un numero di riga:
 -- per un oggetto il nome pulito o lo slug di catalogo (campo `correction`, e
@@ -256,7 +269,7 @@ CREATE TABLE declarations (
 
 -- ============================================================ RILEVATO
 
--- Un setup: ottica + camera a una focale. Le focali che stanno entro il +-5 % sono la
+-- RILEVATO. Un setup: ottica + camera a una focale. Le focali che stanno entro il +-5 % sono la
 -- stessa focale: il raggruppamento lo fa la spina prima di scrivere, e qui si conserva il
 -- rappresentante del gruppo -- percio' l'impronta e' su uguaglianza esatta.
 -- Il NOME che l'utente da' a un setup non sta qui: sta fra le dichiarazioni, con la
@@ -274,7 +287,7 @@ CREATE TABLE rigs (
 CREATE UNIQUE INDEX rigs_fingerprint
   ON rigs (COALESCE(optics_id, -1), COALESCE(camera_id, -1), COALESCE(focal_mm, -1));
 
--- Un frame: un file light (o un file che non dice cosa e': `unknown`, e finisce in Da
+-- RILEVATO. Un frame: un file light (o un file che non dice cosa e': `unknown`, e finisce in Da
 -- completare). L'identita' e' quella della posa (ADR 0030): `id` = `pipeline_frames.id`, la cui
 -- `fingerprint` porta le risposte sul frame; la riga la scrive la scansione dalla scheda della posa
 -- (`pipeline/frame_row.py`). Due copie dello stesso file sono un frame con due posizioni. I file
@@ -325,7 +338,7 @@ CREATE TABLE frames (
   asks_camera    INTEGER DEFAULT 1 CHECK (asks_camera IN (0, 1)),
   asks_filter    INTEGER DEFAULT 1 CHECK (asks_filter IN (0, 1)),
   names_optics   INTEGER DEFAULT 0 CHECK (names_optics IN (0, 1)),
-  -- Il frame aspetta una risposta sul tipo di file (DERIVATO dalla vista `frame_waits`): i
+  -- Il frame aspetta una risposta sul tipo di file (viene dalla vista `frame_waits`): i
   -- trigger accanto alla vista lo riscrivono a ogni scrittura di un ingresso -- il cielo, la
   -- posizione, la risposta della cartella -- e chi legge legge questo.
   asks_type      INTEGER NOT NULL DEFAULT 0 CHECK (asks_type IN (0, 1)),
@@ -431,7 +444,7 @@ CREATE INDEX frames_image_type ON frames (image_type);
 -- scansione lo chiede ogni secondo e mezzo mentre la corsa gira.
 CREATE INDEX frames_asks_type ON frames (asks_type) WHERE asks_type = 1;
 
--- Lo stato di ogni frame in ogni stadio: la spina e' un grafo, non una linea, e gli archi
+-- RILEVATO. Lo stato di ogni frame in ogni stadio: la spina e' un grafo, non una linea, e gli archi
 -- (chi dipende da chi) stanno in `spine/stages.py`. Ogni stadio lavora su cio' che per lui
 -- e' `pending`; la ripresa e' "cio' che manca", mai "dal file N". Non esiste `running`:
 -- l'"in corso" vive nel worker, e un processo che muore non lascia righe appese.
@@ -446,7 +459,7 @@ CREATE TABLE frame_stages (
 ) STRICT;
 CREATE INDEX frame_stages_pending ON frame_stages (stage, status);
 
--- I mosaici: pannelli dello stesso setup che si toccano senza contenersi (`docs/domini/
+-- RILEVATO. I mosaici: pannelli dello stesso setup che si toccano senza contenersi (`docs/domini/
 -- mosaico.md`). Li scrive `group` quando un frame apre un pannello, e nessuno li ricalcola.
 -- `key` e' l'impronta di uno dei suoi frame, scelta quando nasce e poi ferma: la chiave della
 -- risposta, che non cambia quando cambia la camera. Il centro e il nome proposto -- la voce del catalogo al
@@ -459,7 +472,7 @@ CREATE TABLE mosaics (
   proposed TEXT NOT NULL
 ) STRICT;
 
--- Le inquadrature: il cielo del frame che le ha aperte, e il mosaico di cui fanno parte.
+-- RILEVATO. Le inquadrature: il cielo del frame che le ha aperte, e il mosaico di cui fanno parte.
 -- `radius_deg` e' la mezza diagonale del campo, e con la declinazione restringe a una fascia i
 -- pannelli con cui un frame nuovo si confronta. `rig_id` NULL e' il setup che non si sa.
 CREATE TABLE panels (
@@ -549,7 +562,7 @@ CREATE TRIGGER asks_type_folder_moved AFTER UPDATE OF path, retired_at ON pipeli
   UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = frames.id)
   WHERE image_type = 'unknown'; END;
 
--- Un oggetto dell'archivio: cio' che e' stato fotografato. Il nome vive in object_names.
+-- RILEVATO. Un oggetto dell'archivio: cio' che e' stato fotografato. Il nome vive in object_names.
 -- Una voce di catalogo e' UN oggetto solo: due frame della stessa galassia che ne creassero due
 -- sparpaglierebbero le ore, che e' il difetto contro cui esiste tutto identify. Lo garantisce
 -- l'indice unico qui sotto; `catalog_slug` NULL (l'oggetto fuori catalogo) si ripete, perche'
@@ -567,6 +580,7 @@ CREATE TABLE objects (
 ) STRICT;
 CREATE UNIQUE INDEX objects_catalog_slug ON objects (catalog_slug);
 
+-- RILEVATO. I nomi di un oggetto: dall'header, dal catalogo o dalla risposta dell'utente (identify).
 CREATE TABLE object_names (
   id         INTEGER PRIMARY KEY,
   object_id  INTEGER NOT NULL REFERENCES objects (id) ON DELETE CASCADE,
@@ -583,13 +597,7 @@ CREATE UNIQUE INDEX object_names_one_primary ON object_names (object_id) WHERE i
 -- cinque "Stephan's Quintet").
 CREATE UNIQUE INDEX object_names_name ON object_names (name);
 
--- Il meteo di una notte, per sito (RILEVATO: lo portano i servizi meteo, `astrolog.weather`,
--- contratto in `docs/domini/meteo.md`). Una riga per tipo -- la previsione o lo storico -- e per
--- fonte: un modello di Open-Meteo, Meteoblue, CAMS. Non sta su `nights`, che spazza le
--- notti senza frame: la notte di domani non ne ha ancora. Si tiene la serie ora per ora com'e'
--- arrivata; il riassunto (verdetto, ore utili) c'e' solo per lo storico, che le Notti leggono. La
--- previsione si legge da `weather_view`, che unisce le fonti.
--- L'ultimo tentativo di una fonte meteo che non deve ripetersi troppo spesso (Meteoblue per i
+-- RILEVATO. L'ultimo tentativo di una fonte meteo che non deve ripetersi troppo spesso (Meteoblue per i
 -- crediti, lo storico per non martellare l'archivio dopo un rifiuto): quando e
 -- com'e' andata. Serve a non rispendere crediti a ogni riavvio, e a dire perche' il seeing non
 -- viene da li'.
@@ -605,7 +613,7 @@ CREATE TABLE weather_fetches (
   PRIMARY KEY (site_id, source)
 ) STRICT;
 
--- Le notti che l'archivio rifiuta da sole (RILEVATO: `weather/history.py`): in quanti giorni
+-- RILEVATO. Le notti che l'archivio rifiuta da sole (`weather/history.py`): in quanti giorni
 -- diversi, e l'ultimo. Al terzo non si chiedono piu' e le Notti dicono "meteo non disponibile";
 -- un archivio muto non conta, la notte non ha colpa.
 CREATE TABLE weather_missing (
@@ -616,7 +624,7 @@ CREATE TABLE weather_missing (
   PRIMARY KEY (site_id, night_date)
 ) STRICT;
 
--- Le orbite di comete e asteroidi del Minor Planet Center (RILEVATO: le scarica `astrolog.orbits`
+-- RILEVATO. Le orbite di comete e asteroidi del Minor Planet Center (le scarica `astrolog.orbits`
 -- se l'utente accende `orbits_auto`, passo 41.4, ADR 0026). La riga del MPC com'e': la legge
 -- `ephemeris.mpc`. Si accumula: una cometa uscita dal file del MPC resta, coi frame che la vedono.
 CREATE TABLE minor_bodies (
@@ -627,7 +635,7 @@ CREATE TABLE minor_bodies (
   updated_at  TEXT NOT NULL
 ) STRICT;
 
--- L'ultimo scaricamento delle orbite, una riga sola: com'e' andato, e il prossimo previsto scritto
+-- RILEVATO. L'ultimo scaricamento delle orbite, una riga sola: com'e' andato, e il prossimo previsto scritto
 -- da chi scarica (una lettura non calcola).
 CREATE TABLE minor_bodies_fetch (
   id           INTEGER PRIMARY KEY CHECK (id = 1),
@@ -639,7 +647,7 @@ CREATE TABLE minor_bodies_fetch (
   next_at      TEXT NOT NULL
 ) STRICT;
 
--- Cio' che Sesame del CDS ha risposto per un nome che il catalogo non ha (passo 41.5; DERIVATO:
+-- RILEVATO. Cio' che Sesame del CDS ha risposto per un nome che il catalogo non ha (passo 41.5:
 -- lo scrive `spine/online_names.py` a ogni clic su «Cerca online», Da confermare lo legge). `key`
 -- e' `online_names.key_of`; un guasto di rete non si scrive. `slug`: la voce del catalogo in cui
 -- la risposta cade, che si propone al posto di un oggetto nuovo.
@@ -658,7 +666,7 @@ CREATE TABLE online_lookups (
                         AND resolver IS NOT NULL))
 ) STRICT;
 
--- Gli oggetti aggiunti (planner.md, "Oggetti aggiunti e fonti online"; DICHIARATO: la parola
+-- DICHIARATO. Gli oggetti aggiunti (planner.md, "Oggetti aggiunti e fonti online"; la parola
 -- dell'utente che accetta la risposta di Sesame in Da confermare). Fuori dal catalogo, con la fonte:
 -- la chiave dell'app e' `added:` + `key` (`vocab/bodies.py`), e identify li riconosce per nome
 -- senza cielo, col cielo se il centro cade nel campo.
@@ -673,7 +681,7 @@ CREATE TABLE added_objects (
   added_at  TEXT NOT NULL
 ) STRICT;
 
--- Il vento in quota tipico di un sito: i 101 percentili del vento a 700 hPa medio nelle ore di
+-- RILEVATO. Il vento in quota tipico di un sito: i 101 percentili del vento a 700 hPa medio nelle ore di
 -- ogni notte dell'ultimo anno, quante notti li hanno fatti e le coordinate del posto che hanno
 -- misurato (`weather/climate.py`). Una riga per sito, rifatta una volta l'anno o se il sito si sposta.
 CREATE TABLE weather_climate (
@@ -685,6 +693,12 @@ CREATE TABLE weather_climate (
   percentiles_json TEXT NOT NULL
 ) STRICT;
 
+-- RILEVATO. Il meteo di una notte, per sito (lo portano i servizi meteo, `astrolog.weather`,
+-- contratto in `docs/domini/meteo.md`). Una riga per tipo -- la previsione o lo storico -- e per
+-- fonte: un modello di Open-Meteo, Meteoblue, CAMS. Non sta su `nights`, che spazza le
+-- notti senza frame: la notte di domani non ne ha ancora. Si tiene la serie ora per ora com'e'
+-- arrivata; il riassunto (verdetto, ore utili) c'e' solo per lo storico, che le Notti leggono. La
+-- previsione si legge da `weather_view`, che unisce le fonti.
 CREATE TABLE weather_nights (
   site_id      INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
   night_date   TEXT NOT NULL,                      -- YYYY-MM-DD nel fuso del sito, come `nights`
@@ -696,7 +710,7 @@ CREATE TABLE weather_nights (
   PRIMARY KEY (site_id, night_date, kind, source)
 ) STRICT;
 
--- Le notti della previsione pronte per la pagina (DERIVATO: le riscrive `weather/view.py` dopo
+-- RILEVATO. Le notti della previsione pronte per la pagina (le riscrive `weather/view.py` dopo
 -- ogni scrittura della previsione o del cielo, da `weather_nights` e dalla Luna). Per sito, notte
 -- e modello: le ore con le fonti unite e il giudizio di ogni misura, e il riassunto (verdetto, ore
 -- serene, misure in ordine, accordo dei modelli). Chi legge non calcola.
@@ -710,7 +724,7 @@ CREATE TABLE weather_view (
   PRIMARY KEY (site_id, night_date, model)
 ) STRICT;
 
--- Il calendario della Luna del sito predefinito, questo mese e il prossimo (DERIVATO: lo riscrive
+-- RILEVATO. Il calendario della Luna del sito predefinito, questo mese e il prossimo (lo riscrive
 -- `spine/moon_calendar.py` dal giro in background quando manca un mese o il sito si e' spostato;
 -- il cambio della regola della Luna riscrive le stesse notti, cielo compreso). Chi legge non
 -- calcola.
@@ -739,7 +753,7 @@ CREATE TABLE moon_nights (
   PRIMARY KEY (site_id, night_date)
 ) STRICT;
 
--- Il cielo di stanotte e della notte dopo dal sito predefinito, pronto per Stanotte (DERIVATO: lo
+-- RILEVATO. Il cielo di stanotte e della notte dopo dal sito predefinito, pronto per Stanotte (lo
 -- riscrive `api/tonight_sky.py` all'avvio, dal giro in background quando manca una notte o il sito
 -- si e' spostato, e subito quando cambiano i siti o la regola della Luna). Chi legge non calcola
 -- (#96): Sole, Luna e pianeti di una notte costano piu' di un secondo su un NAS.
@@ -753,7 +767,7 @@ CREATE TABLE tonight_sky (
   PRIMARY KEY (site_id, night_date)
 ) STRICT;
 
--- Una notte: da mezzogiorno a mezzogiorno nel fuso del sito. Due siti, stessa data: due notti.
+-- RILEVATO. Una notte: da mezzogiorno a mezzogiorno nel fuso del sito. Due siti, stessa data: due notti.
 -- Porta i dati irripetibili (meteo, Luna, ore di buio) nelle caselle che li aggiungono.
 CREATE TABLE nights (
   id          INTEGER PRIMARY KEY,
@@ -768,7 +782,7 @@ CREATE TABLE nights (
 -- L'ordine della pagina delle Notti: senza, conta tutte le notti e le ordina prima del `LIMIT`.
 CREATE INDEX nights_date ON nights (night_date DESC, id DESC);
 
--- La Luna e il buio di ogni notte dell'archivio, pronti per Notti (DERIVATO: li scrive
+-- RILEVATO. La Luna e il buio di ogni notte dell'archivio, pronti per Notti (li scrive
 -- `spine/night_moons.py` a fine `group`, dalla porta del cielo che segue siti, backup e regola
 -- della Luna, e all'avvio per le righe di una formula vecchia). Chi legge non calcola: a ogni GET
 -- costavano ~7 ms a notte. La Luna e' quella della mezzanotte nel fuso del sito, non del calendario.
@@ -790,7 +804,7 @@ CREATE TABLE night_moons (
   CHECK ((dark_s IS NULL) = (moonless_dark_s IS NULL))
 ) STRICT;
 
--- Una sessione: oggetto x notte x setup (DERIVATO: la scrive `spine/group.py` dai frame, una per
+-- RILEVATO. Una sessione: oggetto x notte x setup (la scrive `spine/group.py` dai frame, una per
 -- ogni terna distinta di `frames`, e toglie quelle rimaste senza frame). Chi legge non calcola.
 CREATE TABLE sessions (
   id        INTEGER PRIMARY KEY,
@@ -814,7 +828,7 @@ CREATE TABLE sessions (
 -- la stessa notte e lo stesso oggetto avrebbero potuto aprire due sessioni identiche.
 CREATE UNIQUE INDEX sessions_key ON sessions (night_id, object_id, COALESCE(rig_id, -1));
 
--- Quanto e' servito ogni strumento, setup e filtro (DERIVATO: si riscrive intero a fine giro di
+-- RILEVATO. Quanto e' servito ogni strumento, setup e filtro (si riscrive intero a fine giro di
 -- ogni stadio che cambia i frame, `spine/gear_usage.py`, e la pagina Attrezzatura lo legge e
 -- basta). `subject_id` e' l'id della riga di `instruments`, `rigs` o `filters`: niente chiave
 -- esterna, perche' punta a tre tabelle, e chi legge parte da quelle -- una riga orfana non si
@@ -844,8 +858,8 @@ CREATE TABLE gear_usage (
   CHECK ((subject = 'rig') = (position IS NOT NULL))
 ) STRICT;
 
--- Le parti di un setup: cio' che i suoi frame dicono di aver usato oltre a ottica e camera
--- (DERIVATO: lo riscrive `spine/gear_usage.py` insieme a `gear_usage`, la pagina lo legge e
+-- RILEVATO. Le parti di un setup: cio' che i suoi frame dicono di aver usato oltre a ottica e camera
+-- (lo riscrive `spine/gear_usage.py` insieme a `gear_usage`, la pagina lo legge e
 -- basta). `piece_id` e' la riga di `instruments`, o di `filters` per `filter`; il programma di
 -- ripresa non e' uno strumento e sta in `software`. Il nome non si copia: lo da' lo strumento, cosi' una
 -- rinomina si legge subito. Piu' strumenti dello stesso genere stanno tutti, dal piu' usato.
@@ -867,7 +881,7 @@ CREATE TABLE rig_parts (
   CHECK ((kind = 'software') = (piece_id IS NULL) AND (kind = 'software') = (software IS NOT NULL))
 ) STRICT;
 
--- I distanziali di un setup (DERIVATO dalle dichiarazioni `spacer:<nome>` del setup, che
+-- RILEVATO. I distanziali di un setup (dalle dichiarazioni `spacer:<nome>` del setup, che
 -- seguono rinomina e unione): nessun frame li porta, le loro ore sono quelle dei setup. Lo
 -- riscrive `spine/rigs.write_spacers` prima di contare.
 CREATE TABLE rig_spacers (
@@ -876,8 +890,8 @@ CREATE TABLE rig_spacers (
   PRIMARY KEY (rig_id, piece_id)
 ) STRICT;
 
--- I conti dalle schede (ADR 0021): del setup (rapporto focale, campionamento, campo, copertura,
--- guida, backfocus, carico) e dello strumento (Dawes, sensore). DERIVATO: lo riscrive intero
+-- RILEVATO. I conti dalle schede (ADR 0021): del setup (rapporto focale, campionamento, campo, copertura,
+-- guida, backfocus, carico) e dello strumento (Dawes, sensore). Lo riscrive intero
 -- `spine/gear_numbers.write` dopo ogni scrittura di schede o parti; la pagina lo legge e basta.
 CREATE TABLE gear_numbers (
   subject      TEXT NOT NULL CHECK (subject IN ('instrument', 'rig')),
@@ -886,8 +900,8 @@ CREATE TABLE gear_numbers (
   PRIMARY KEY (subject, subject_id)
 ) STRICT;
 
--- I candidati del cielo per la scheda di un oggetto in dubbio, o di frame detti "non e' un oggetto"
--- (DERIVATO: li scrive `spine/object_candidates.py`, che dice quando; Da confermare li legge).
+-- RILEVATO. I candidati del cielo per la scheda di un oggetto in dubbio, o di frame detti "non e' un oggetto"
+-- (li scrive `spine/object_candidates.py`, che dice quando; Da confermare li legge).
 -- `object_key` e' la chiave stabile della scheda, perche' la riga dell'oggetto puo' non esserci
 -- piu'. `rank` e' l'ordine, dal piu' probabile; `in_frame` NULL quando il cielo non porta lati o
 -- rotazione.
@@ -903,7 +917,7 @@ CREATE TABLE object_candidates (
   PRIMARY KEY (object_key, rank)
 ) STRICT;
 
--- Le cartelle della domanda sul tipo di file, coi frame senza tipo che contano (DERIVATO: le scrive
+-- RILEVATO. Le cartelle della domanda sul tipo di file, coi frame senza tipo che contano (le scrive
 -- `spine/typeless_folders.py`, che dice quando; Da confermare le legge). La risposta non sta qui:
 -- e' una dichiarazione, e si legge dalla sua casa. `position` e' l'ordine della pagina.
 CREATE TABLE typeless_folders (
@@ -924,7 +938,7 @@ CREATE TABLE typeless_folders (
 -- poter chiedere "cosa c'e' in questo pezzo di cielo" con una query, non leggendo 22.080
 -- voci a ogni frame.
 
--- Una voce di catalogo: un oggetto reale con almeno una designazione e un cielo.
+-- RILEVATO. Una voce di catalogo: un oggetto reale con almeno una designazione e un cielo.
 -- L'identita' e' lo `slug`, non un numero di riga: gli id si rinumererebbero a ogni
 -- ricostruzione del catalogo, lo slug no. I campi sono i 19 decisi in
 -- `docs/domini/catalogo.md`; NULL vuol dire "non si sa", e per molti oggetti e' la verita'
@@ -967,7 +981,7 @@ CREATE TABLE catalog_entries (
 -- La ricerca per cono: si filtra il riquadro sui tre assi, poi si misura davvero.
 CREATE INDEX catalog_entries_x ON catalog_entries (x);
 
--- Le designazioni di una voce: `M 31` e `NGC 224` sono la stessa cosa, e la prima e' la
+-- RILEVATO. Le designazioni di una voce: `M 31` e `NGC 224` sono la stessa cosa, e la prima e' la
 -- principale. E' qui che un nome scritto nell'header trova il suo oggetto, ed e' il motivo
 -- per cui le ore non si sparpagliano fra le sigle.
 CREATE TABLE catalog_names (
@@ -987,7 +1001,7 @@ CREATE INDEX catalog_names_slug ON catalog_names (slug);
 CREATE UNIQUE INDEX catalog_names_key ON catalog_names (key);
 CREATE UNIQUE INDEX catalog_names_one_primary ON catalog_names (slug) WHERE is_primary = 1;
 
--- Quale catalogo e' caricato adesso. Una riga sola: serve a sapere se il file impacchettato
+-- RILEVATO. Quale catalogo e' caricato adesso. Una riga sola: serve a sapere se il file impacchettato
 -- e' cambiato (aggiornamento dell'app) e le tabelle vanno rifatte.
 CREATE TABLE catalog_version (
   id        INTEGER PRIMARY KEY CHECK (id = 1),
@@ -1123,7 +1137,7 @@ CREATE TRIGGER asks_type_file_out AFTER DELETE ON pipeline_files BEGIN
   UPDATE frames SET asks_type = (SELECT waits FROM frame_waits WHERE frame_id = OLD.frame_id)
   WHERE id = OLD.frame_id; END;
 
--- DERIVATO. Frame di una cartella per GET /folders: file presenti con frame in `frames` (dark
+-- RILEVATO. Frame di una cartella per GET /folders: file presenti con frame in `frames` (dark
 -- no). La scrivono i trigger sotto, a ogni file o frame che cambia: la lettura non conta (#16).
 CREATE TABLE root_frames (
   root_id INTEGER PRIMARY KEY REFERENCES pipeline_roots (id) ON DELETE CASCADE,
@@ -1153,7 +1167,7 @@ CREATE TRIGGER root_frames_frame_out AFTER DELETE ON frames BEGIN
     WHERE p.frame_id = OLD.id AND p.state = 'present' AND p.root_id = root_frames.root_id)
   WHERE root_id IN (SELECT root_id FROM pipeline_files WHERE frame_id = OLD.id); END;
 
--- DERIVATO. Frame di un setup, copie comprese, per la tendina dei setup di Da confermare e il suo
+-- RILEVATO. Frame di un setup, copie comprese, per la tendina dei setup di Da confermare e il suo
 -- writer (`api/review_page.rig_choices`). La scrivono i trigger: la lettura non conta (#16).
 CREATE TABLE rig_frames (
   rig_id INTEGER PRIMARY KEY REFERENCES rigs (id) ON DELETE CASCADE,
@@ -1172,7 +1186,7 @@ CREATE TRIGGER rig_frames_frame_moved AFTER UPDATE OF rig_id ON frames
   UPDATE rig_frames SET frames = frames - 1 WHERE rig_id = OLD.rig_id;
   UPDATE rig_frames SET frames = frames + 1 WHERE rig_id = NEW.rig_id; END;
 
--- DERIVATO. Frame originali e ore di un oggetto per notte e setup: elenco e prove di Da confermare
+-- RILEVATO. Frame originali e ore di un oggetto per notte e setup: elenco e prove di Da confermare
 -- (`spine/objects.listing`, `spine/frame_proofs.of_objects`). Trigger, mai la lettura (#16).
 CREATE TABLE object_proofs (
   object_id   INTEGER NOT NULL REFERENCES objects (id) ON DELETE CASCADE,
@@ -1861,7 +1875,7 @@ CREATE TABLE project_measures (
   sampling     TEXT CHECK (sampling IN ('under', 'ideal', 'over'))
 ) STRICT;
 
--- DERIVATO. I mesi buoni di un progetto al sito di casa (planner.md, "Le soglie dell'utente";
+-- RILEVATO. I mesi buoni di un progetto al sito di casa (planner.md, "Le soglie dell'utente";
 -- `spine/project_seasons.py`): il 15 di ogni mese. `basis` dice come sono stati calcolati.
 CREATE TABLE project_seasons (
   project_id INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
@@ -1872,7 +1886,7 @@ CREATE TABLE project_seasons (
   PRIMARY KEY (project_id, month)
 ) STRICT, WITHOUT ROWID;
 
--- DERIVATO. Il gruppo di un progetto e la sua prossima notte (planner.md, "La pagina Progetti";
+-- RILEVATO. Il gruppo di un progetto e la sua prossima notte (planner.md, "La pagina Progetti";
 -- `spine/project_ahead.py`): scritti una volta al giorno o a un gesto, la pagina li legge.
 CREATE TABLE project_ahead (
   project_id     INTEGER PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
@@ -1897,7 +1911,7 @@ CREATE TABLE project_ahead (
   CHECK (back_month IS NULL OR grp = 'waiting')
 ) STRICT;
 
--- DERIVATO. Il cielo del catalogo e degli aggiunti al sito di casa (`spine/catalog_sky.py`):
+-- RILEVATO. Il cielo del catalogo e degli aggiunti al sito di casa (`spine/catalog_sky.py`):
 -- matrici con gli oggetti sull'ultimo asse; il Planner legge, mai calcola.
 CREATE TABLE catalog_sky (
   -- hours: minuti banda x verso x altezza; track, track_az, floor: a 15 min; window: primo e
@@ -1913,7 +1927,7 @@ CREATE TABLE catalog_sky (
   data       BLOB NOT NULL      -- zlib dei numeri
 ) STRICT;
 
--- DERIVATO. Per oggetto del catalogo stanotte, con `catalog_sky`: punto piu' alto nel buio
+-- RILEVATO. Per oggetto del catalogo stanotte, con `catalog_sky`: punto piu' alto nel buio
 -- astronomico, culminazione, Luna a mezzanotte (l'istante della sua regola, ADR 0034).
 CREATE TABLE catalog_tonight (
   key         TEXT PRIMARY KEY,  -- `catalog_entries.slug` o `added:` + chiave
@@ -1934,7 +1948,7 @@ CREATE TABLE catalog_tonight (
   CHECK ((transit_at IS NULL) = (transit_az IS NULL))
 ) STRICT, WITHOUT ROWID;
 
--- DERIVATO. Un progetto in corso stanotte (planner.md, "La carta della Dashboard";
+-- RILEVATO. Un progetto in corso stanotte (planner.md, "La carta della Dashboard";
 -- `spine/project_tonight.py`): riscritto quando cambia la notte, il progetto o la previsione.
 CREATE TABLE project_tonight (
   project_id  INTEGER PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
@@ -2046,7 +2060,7 @@ CREATE TABLE pipeline_camera_bias (
 ) STRICT;
 CREATE UNIQUE INDEX pipeline_camera_bias_key ON pipeline_camera_bias (camera, ifnull(offset, -1));
 
--- RICAVATO. Cielo del sito dai frame (pipeline/site_sky.py, docs/domini/sito.md): una riga per
+-- RILEVATO. Cielo del sito dai frame (pipeline/site_sky.py, docs/domini/sito.md): una riga per
 -- sito con almeno una notte buona, riscritta intera da chi cambia frame, bias, filtri o siti.
 CREATE TABLE site_sky_measures (
   site_id     INTEGER PRIMARY KEY REFERENCES sites (id) ON DELETE CASCADE,
@@ -2061,7 +2075,7 @@ CREATE TABLE site_sky_measures (
   CHECK (first_night <= last_night)
 ) STRICT;
 
--- RICAVATO. Perche' un sito non ha notti misurate, scritto con site_sky_measures (passo 42.2):
+-- RILEVATO. Perche' un sito non ha notti misurate, scritto con site_sky_measures (passo 42.2):
 -- no_camera_bias, frame che conterebbero col bias della camera. Nessuna riga: nessun motivo noto.
 CREATE TABLE site_sky_missing (
   site_id     INTEGER PRIMARY KEY REFERENCES sites (id) ON DELETE CASCADE,
@@ -2069,7 +2083,7 @@ CREATE TABLE site_sky_missing (
   computed_at TEXT NOT NULL
 ) STRICT;
 
--- RICAVATO. Misure di una notte per oggetto e filtro (NULL: tutti), frame contati come Notti;
+-- RILEVATO. Misure di una notte per oggetto e filtro (NULL: tutti), frame contati come Notti;
 -- ognuno presta quelle del suo id finche' ha un file presente non rotto (ADR 0049).
 CREATE TABLE night_measures (
   night_id  INTEGER NOT NULL REFERENCES nights (id) ON DELETE CASCADE,
@@ -2102,7 +2116,7 @@ CREATE TABLE night_measures (
 CREATE UNIQUE INDEX night_measures_key ON night_measures
   (night_id, COALESCE(object_id, -1), COALESCE(filter_id, -1), unfiltered, key);
 
--- RICAVATO. Lo stato di ogni gruppo di `night_measures`, scritto con lei.
+-- RILEVATO. Lo stato di ogni gruppo di `night_measures`, scritto con lei.
 CREATE TABLE night_measure_groups (
   night_id   INTEGER NOT NULL REFERENCES nights (id) ON DELETE CASCADE,
   object_id  INTEGER REFERENCES objects (id) ON DELETE CASCADE,
@@ -2121,7 +2135,7 @@ CREATE TABLE night_measure_groups (
 CREATE UNIQUE INDEX night_measure_groups_key ON night_measure_groups
   (night_id, COALESCE(object_id, -1), COALESCE(filter_id, -1), unfiltered);
 
--- RICAVATO. Le misure di una riga dell'Archivio (oggetto fuori dai mosaici, o mosaico, o un suo
+-- RILEVATO. Le misure di una riga dell'Archivio (oggetto fuori dai mosaici, o mosaico, o un suo
 -- pannello), per produzione o tutte, notte (NULL: tutte) e filtro; scritte con `night_measures`.
 CREATE TABLE object_measures (
   object_id   INTEGER REFERENCES objects (id) ON DELETE CASCADE,
@@ -2164,7 +2178,7 @@ CREATE UNIQUE INDEX object_measures_key ON object_measures
 CREATE INDEX object_measures_owner ON object_measures
   (object_id, mosaic_key, panel_id, every_production);
 
--- RICAVATO. Lo stato di ogni gruppo di `object_measures`, scritto con lei.
+-- RILEVATO. Lo stato di ogni gruppo di `object_measures`, scritto con lei.
 CREATE TABLE object_measure_groups (
   object_id   INTEGER REFERENCES objects (id) ON DELETE CASCADE,
   mosaic_key  TEXT,
@@ -2198,7 +2212,7 @@ CREATE TABLE site_sky_dismissed (
   bortle  INTEGER NOT NULL CHECK (bortle BETWEEN 1 AND 9)
 ) STRICT;
 
--- RILEVATO da filters.resolve: nome scritto -> forma standard o filtro tuo (per nome, che segue
+-- RILEVATO. Da filters.resolve: nome scritto -> forma standard o filtro tuo (per nome, che segue
 -- la rinomina); entrambi NULL: da chiedere. Filtri e risposte: `filters`, `header_aliases`.
 CREATE TABLE pipeline_filter_spellings (
   written     TEXT PRIMARY KEY,  -- uguale a pipeline_cards.filter: join senza calcolo
@@ -2224,7 +2238,7 @@ CREATE TABLE production_previews (
 CREATE UNIQUE INDEX production_previews_slot ON production_previews
   (owner_kind, owner_key, ifnull(optics, ''), ifnull(camera, ''));
 
--- DERIVATO (ADR 0048): le voci dei criteri dell'Archivio con nient'altro scelto, le loro righe.
+-- RILEVATO. ADR 0048: le voci dei criteri dell'Archivio con nient'altro scelto, le loro righe.
 -- Le scrive `archive_criteria.write`; la pagina le legge solo se `derived_fresh` le dice fresche.
 CREATE TABLE archive_options (
   key   TEXT NOT NULL CHECK (key IN ('year', 'type', 'constellation', 'filter', 'form', 'site',
@@ -2234,7 +2248,7 @@ CREATE TABLE archive_options (
   PRIMARY KEY (key, value)
 ) STRICT;
 
--- DERIVATO (ADR 0048, passo 6.19.1): le righe dell'Archivio senza periodo, sito o attrezzatura
+-- RILEVATO. ADR 0048, passo 6.19.1: le righe dell'Archivio senza periodo, sito o attrezzatura
 -- scelti, con ore e ultima notte. Colonne come `archive.ROWS`, ANY perche' tornino tali e quali.
 CREATE TABLE archive_rows (
   row_key       TEXT PRIMARY KEY,
@@ -2255,7 +2269,7 @@ CREATE TABLE archive_rows (
   last_night    ANY
 ) STRICT;
 
--- DERIVATO (ADR 0048): le produzioni di ogni riga, per id di ottica e camera; i nomi in lettura.
+-- RILEVATO. ADR 0048: le produzioni di ogni riga, per id di ottica e camera; i nomi in lettura.
 CREATE TABLE archive_productions (
   row_key       TEXT NOT NULL,
   optics_id     INTEGER,
@@ -2266,7 +2280,7 @@ CREATE TABLE archive_productions (
 ) STRICT;
 CREATE INDEX archive_productions_row ON archive_productions (row_key);
 
--- DERIVATO (tavola v83, `project_frames.write`): riga dell'Archivio per setup; finita se ogni frame
+-- RILEVATO. Tavola v83, `project_frames.write`: riga dell'Archivio per setup; finita se ogni frame
 -- e' in un progetto chiuso o in un Finito della prima lettura (`month_only`). Regole: archivio.md.
 CREATE TABLE archive_finished (
   row_key         TEXT NOT NULL,
@@ -2281,7 +2295,7 @@ CREATE TABLE archive_finished (
   CHECK ((finished_on IS NULL) = (month_only IS NULL))
 ) STRICT;
 
--- DERIVATO (ADR 0048): i filtri di ogni produzione.
+-- RILEVATO. ADR 0048: i filtri di ogni produzione.
 CREATE TABLE archive_production_filters (
   row_key       TEXT NOT NULL,
   optics_id     INTEGER,
@@ -2292,7 +2306,7 @@ CREATE TABLE archive_production_filters (
 ) STRICT;
 CREATE INDEX archive_production_filters_row ON archive_production_filters (row_key);
 
--- DERIVATO (ADR 0048): i filtri di ogni riga; `row_key` NULL, i frame che nessuna riga ha preso.
+-- RILEVATO. ADR 0048: i filtri di ogni riga; `row_key` NULL, i frame che nessuna riga ha preso.
 CREATE TABLE archive_row_filters (
   row_key       TEXT,
   filter_id     INTEGER NOT NULL,
@@ -2301,7 +2315,7 @@ CREATE TABLE archive_row_filters (
 ) STRICT;
 CREATE INDEX archive_row_filters_row ON archive_row_filters (row_key);
 
--- DERIVATO (ADR 0048): l'archivio intero e i frame senza oggetto, una riga sola.
+-- RILEVATO. ADR 0048: l'archivio intero e i frame senza oggetto, una riga sola.
 CREATE TABLE archive_whole (
   frames             INTEGER NOT NULL,
   integration_s      ANY NOT NULL,
@@ -2312,14 +2326,14 @@ CREATE TABLE archive_whole (
   left_untimed       ANY
 ) STRICT;
 
--- DERIVATO (ADR 0048): le notti di ogni oggetto, per Cerca.
+-- RILEVATO. ADR 0048: le notti di ogni oggetto, per Cerca.
 CREATE TABLE archive_object_nights (
   object_id INTEGER NOT NULL,
   night_id  INTEGER NOT NULL,
   PRIMARY KEY (object_id, night_id)
 ) STRICT, WITHOUT ROWID;
 
--- DERIVATO (ADR 0048). Una riga per tabella derivata fresca: la scrive chi la riscrive, la toglie
+-- RILEVATO. ADR 0048: una riga per tabella derivata fresca: la scrive chi la riscrive, la toglie
 -- SQLite a ogni scrittura di un suo ingresso. Senza la riga, chi legge conta dalle tabelle vere.
 CREATE TABLE derived_fresh (
   -- `archive_options` vale per tutte le `archive_*`: uno scrittore, gli stessi ingressi
@@ -2387,7 +2401,7 @@ CREATE TRIGGER archive_options_project_out AFTER DELETE ON projects BEGIN
 CREATE TRIGGER archive_options_project_moved AFTER UPDATE OF finished_at ON projects BEGIN
   DELETE FROM derived_fresh WHERE name = 'archive_options'; END;
 
--- DERIVATO (ADR 0048): camera e offset che i file dei frame scrivono, con quanti frame. Le
+-- RILEVATO. ADR 0048: camera e offset che i file dei frame scrivono, con quanti frame. Le
 -- riscrive `night_measures.rebuild` col ponte da cui vengono; Attrezzatura le legge e basta.
 CREATE TABLE camera_offsets (
   camera_id INTEGER NOT NULL REFERENCES instruments (id) ON DELETE CASCADE,
