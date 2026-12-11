@@ -10,7 +10,7 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
 import { ALTRA, ModuloDellaRiga } from "./ModuloDellaRiga"
 import { pallinoDi } from "./MisureDati"
-import { BANDE } from "./bande"
+import { BANDE, MISURE_DEL_FILTRO } from "./bande"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
@@ -22,8 +22,7 @@ type Filtro = components["schemas"]["FilterOnPage"]
 type Scritta = components["schemas"]["FilterCorrection"]
 type Banda = components["schemas"]["BandIn"]["band"]
 
-// [T] Attrezzatura.dc.html `MISURE` (429); the bands are the app's one list (`bande.ts`)
-const MISURE = ["1.25in", "31mm", "36mm", "2in", "50mm_square"] as const
+// the bands and the filter sizes are the app's one lists (`bande.ts`)
 // yes and no pills of the filter form's boolean fields
 const SI_NO: { v: string; l: Chiave }[] = [
   { v: "si", l: "gear.form.yes" },
@@ -220,7 +219,7 @@ function gusciDelFiltro(
         >
           {pillole(
             "filter_size",
-            MISURE.map((v) => ({ v, l: t(`gear.size.${v}`) })),
+            MISURE_DEL_FILTRO.map((v) => ({ v, l: t(`gear.size.${v}`) })),
             t("gear.f.filter_size"),
           )}
         </CampoDelModulo>

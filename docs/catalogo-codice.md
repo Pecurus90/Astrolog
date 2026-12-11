@@ -5498,10 +5498,9 @@ Voci: 5335 (funzioni 2913, componenti 409, costanti 2013).
 
 ## frontend/src/ModuloDelFiltro.tsx
 
-- `MISURE` costante: Attrezzatura.dc.html `MISURE` (429); the bands are the app's one list (`bande.ts`)
 - `ModuloDelFiltro` componente: Il **modulo di un filtro** (tavola v82 `modulo`, k `mod` su un filtro): il disco del suo colore, nome e modello, le bande con la larghezza, misura, montato, per ottiche veloci, spessore; "Unisci a" ed Elimina come per uno strumento.
 - `NuovoFiltro` componente: Un **filtro nuovo** (tavola v82 `modulo`, k `nuovo` col tipo Filtro): "Tipo: Filtro ... Cambia", gli stessi campi del modulo di un filtro, il disco quando la banda c'e'. La banda e' cio' che sblocca i frame: senza, Salva resta spento.
-- `SI_NO` costante: yes and no pills of the filter form's boolean fields
+- `SI_NO` costante: the bands and the filter sizes are the app's one lists (`bande.ts`) yes and no pills of the filter form's boolean fields
 - `VUOTO` costante: A filter not written yet: one band to choose.
 - `bande` funzione: The bands written, a band without its name left out (board `bandeV`).
 - `codiceDi` funzione: the error code in an API refusal's detail, undefined when there is none
@@ -5525,11 +5524,10 @@ Voci: 5335 (funzioni 2913, componenti 409, costanti 2013).
 - `CampoDelPezzo` componente: One field of a piece's form: pills for a closed choice, else text.
 - `INTERI` costante: gear-form fields that take whole numbers only
 - `LARGHI` costante: gear-form fields laid out full width
-- `MISURE` costante: filter sizes a gear piece can take, from 1.25 inch to 50 mm square
 - `ModuloDelPezzo` componente: Il **modulo di uno strumento** (tavola v82 `modulo`, k `mod`): nome e modello, dati tecnici coi campi che l'API chiede per il suo tipo, "dai file" o "inserito" accanto, i valori calcolati dal backend (si aggiornano dopo Salva), il bias per offset, "Unisci a" ed Elimina.
 - `NuovoPezzo` componente: Uno **strumento nuovo** (tavola v82 `modulo`, k `nuovo` col tipo scelto): "Tipo: ... Cambia", nome e modello, i dati tecnici che l'API chiede per il tipo. Niente calcolati: li da' l'API dopo Salva. La bozza la tiene chi lo apre, perche' sopravviva a "Cambia".
 - `PILLOLE` costante: gear-form fields answered with pills (design, mono or colour, cooled, size) and their choices
-- `SCHEMI` costante: Attrezzatura.dc.html `SCHEMI`, `MISURE` (427-428): the pills, in the board's order
+- `SCHEMI` costante: Attrezzatura.dc.html `SCHEMI` (427): the pills, in the board's order
 - `TESTI` costante: gear-form fields sent as free text, not numbers
 - `etichetta` funzione: a gear-form field's label, worded for the piece's kind where it differs
 - `iniziale` funzione: What the card holds now, as the fields write it: the comma, yes/no, "W x H".
@@ -6396,8 +6394,10 @@ Voci: 5335 (funzioni 2913, componenti 409, costanti 2013).
 ## frontend/src/bande.ts
 
 - `BANDE` costante: Le bande di un filtro, nell'ordine in cui si leggono: le usano *Da confermare* e i moduli dei filtri dell'Attrezzatura, che sono la stessa domanda. Sono il dominio chiuso di `backend/astrolog/vocab/filters.py`, che arriva qui nel tipo generato: il compilatore controlla che non ne manchi nessuna e che non ce ne sia una in piu'.
+- `MISURE_DEL_FILTRO` costante: Le misure di un filtro, nell'ordine della tavola (Attrezzatura.dc.html `MISURE`, 427-429): le usano il modulo del filtro e quello della ruota, che sono la stessa domanda.
 - `SCRITTE` costante: glifo-ok: board text
 - `_tutte` costante: se il backend aggiunge una banda, questa riga non compila finche' non entra nell'elenco
+- `_tutteLeMisure` costante: se il backend aggiunge una misura, questa riga non compila finche' non entra nell'elenco
 - `nomeDellaBanda` funzione: Una banda come si legge: H-alfa con la lettera greca, `OIII` com'e'.
 
 ## frontend/src/cartelle.tsx

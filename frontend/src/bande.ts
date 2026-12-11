@@ -24,6 +24,22 @@ type Mancanti = Exclude<Banda, (typeof BANDE)[number]>
 const _tutte: [Mancanti] extends [never] ? true : Mancanti = true
 void _tutte
 
+type Misura = NonNullable<components["schemas"]["InstrumentCorrection"]["filter_size"]>
+
+/** Le misure di un filtro, nell'ordine della tavola (Attrezzatura.dc.html `MISURE`, 427-429): le
+ * usano il modulo del filtro e quello della ruota, che sono la stessa domanda. */
+export const MISURE_DEL_FILTRO = [
+  "1.25in",
+  "31mm",
+  "36mm",
+  "2in",
+  "50mm_square",
+] as const satisfies readonly Misura[]
+type MisureMancanti = Exclude<Misura, (typeof MISURE_DEL_FILTRO)[number]>
+// se il backend aggiunge una misura, questa riga non compila finche' non entra nell'elenco
+const _tutteLeMisure: [MisureMancanti] extends [never] ? true : MisureMancanti = true
+void _tutteLeMisure
+
 // [T] Da confermare.dc.html `BANDE` (349): come si scrivono, uguali in ogni lingua
 const SCRITTE: Partial<Record<Banda, string>> = { HA: "Hα", HB: "Hβ" } // glifo-ok: board text
 

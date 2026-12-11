@@ -1,3 +1,4 @@
+import { MISURE_DEL_FILTRO } from "./bande"
 import { useState } from "react"
 
 import {
@@ -21,10 +22,8 @@ type Pezzo = components["schemas"]["InstrumentOnPage"]
 type Scritta = components["schemas"]["InstrumentCorrection"]
 export type Bozza = Record<string, string>
 
-// [T] Attrezzatura.dc.html `SCHEMI`, `MISURE` (427-428): the pills, in the board's order
+// [T] Attrezzatura.dc.html `SCHEMI` (427): the pills, in the board's order
 const SCHEMI = ["refractor", "newtonian", "sct", "rc", "maksutov", "camera_lens", "other"] as const
-// filter sizes a gear piece can take, from 1.25 inch to 50 mm square
-const MISURE = ["1.25in", "31mm", "36mm", "2in", "50mm_square"] as const
 // gear-form fields answered with pills (design, mono or colour, cooled, size) and their choices
 const PILLOLE: Partial<Record<CampoScheda, { v: string; l: Chiave }[]>> = {
   optical_design: SCHEMI.map((v) => ({ v, l: `gear.design.${v}` as const })),
@@ -36,7 +35,7 @@ const PILLOLE: Partial<Record<CampoScheda, { v: string; l: Chiave }[]>> = {
     { v: "si", l: "gear.form.yes" },
     { v: "no", l: "gear.form.no" },
   ],
-  filter_size: MISURE.map((v) => ({ v, l: `gear.size.${v}` as const })),
+  filter_size: MISURE_DEL_FILTRO.map((v) => ({ v, l: `gear.size.${v}` as const })),
 }
 // gear-form fields laid out full width
 const LARGHI: CampoScheda[] = ["optical_design", "camera_type", "filter_size"]

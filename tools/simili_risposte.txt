@@ -771,6 +771,11 @@ backend/astrolog/spine/gear_delete.py _users -> backend/astrolog/spine/typeless.
 backend/astrolog/spine/gear_delete.py _users -> backend/astrolog/spine/object_detail.py detail: diversa perche' quella e' il dettaglio di un oggetto
 backend/astrolog/spine/gear_delete.py _users -> backend/astrolog/spine/gear_delete.py _instrument_frames: diversa perche' quella trova i frame di un pezzo, questa li conta per il rifiuto
 backend/astrolog/spine/gear_delete.py _users -> backend/astrolog/api/lookalike.py _frames_of: diversa perche' quella legge i frame di un gruppo simile
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelPezzo.tsx ModuloDelPezzo: diversa perche' quella e' il modulo di un pezzo, questa i blocchi del modulo di un filtro
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelPezzo.tsx NuovoPezzo: diversa perche' quella e' il modulo di un pezzo nuovo
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDellaRiga.tsx ModuloDellaRiga: diversa perche' quella apre il modulo di una riga
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelPezzo.tsx CampoDelPezzo: diversa perche' quella disegna un campo solo
+frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelFiltro.tsx iniziale: diversa perche' quella prepara la bozza iniziale
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri
