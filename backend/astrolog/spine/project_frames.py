@@ -146,7 +146,7 @@ def write(conn: sqlite3.Connection) -> None:
     fields = {r[0]: (r[1], r[2]) for r in conn.execute(RIG_FIELDS)}
     first_end = project_offers.first_reading_end(conn)
     owned: list[tuple[int, int, int]] = []
-    hours: dict[tuple[int, int, str], list[float]] = defaultdict(lambda: [0, 0.0])
+    hours: dict[tuple[int, int, str], list[float]] = defaultdict(project_offers.new_tally)
     pairs: dict[tuple[str, str], project_offers.Pair] = {}
     seen: list[archive_finished.Seen | None] = []
     for frame in conn.execute(_FRAMES):
@@ -165,9 +165,7 @@ def write(conn: sqlite3.Connection) -> None:
         owned.append((frame["id"], project.id, panel))
         if frame["set_aside"] is not None:
             continue  # it stays the project's, the hours leave it (selezione.md, "Le ore")
-        tally = hours[(project.id, panel, filter_key)]
-        tally[0] += 1
-        tally[1] += frame["exposure_s"] or 0.0
+        project_offers.tally(hours[(project.id, panel, filter_key)], frame)
     project_offers.write(conn, pairs, fields)
     archive_finished.write(conn, (s for s in seen if s is not None))
     held = _open_held(conn)
@@ -177,6 +175,6 @@ def write(conn: sqlite3.Connection) -> None:
     replace_rows(
         conn,
         "project_hours",
-        ("project_id", "panel", "filter_key", "frames", "integration_s"),
-        [(*k, int(n), s) for k, (n, s) in hours.items()],
+        ("project_id", "panel", "filter_key", "frames", "integration_s", "untimed"),
+        [(*k, int(n), s, int(u)) for k, (n, s, u) in hours.items()],
     )

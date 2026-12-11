@@ -45,7 +45,9 @@ def _progetto(conn, chiave=CHIAVE, slug="m-31", inquadratura=None):
 _n = iter(range(10_000))
 
 
-def _frame(conn, rig, *, oggetto=1, filtro_id=None, posa=300.0, cielo=None, **altro):
+def _frame(
+    conn, rig, *, oggetto=1, filtro_id=None, posa: float | None = 300.0, cielo=None, **altro
+):
     f = insert_frame(
         conn, f"fp-{next(_n)}", object_id=oggetto, rig_id=rig, filter_id=filtro_id,
         exposure_s=posa, **altro,
@@ -89,6 +91,22 @@ def test_a_frame_of_the_project_object_and_rig_is_its_own_by_name(banco):
     assert _di(conn) == {mio: (p, 0)}
     assert _ore(conn) == {(p, 0, "ha 7nm"): (1, 300.0)}
     assert altro_oggetto not in _di(conn) and altro_setup not in _di(conn)
+
+
+def test_a_frame_without_a_duration_is_counted_apart_as_the_archive_does(banco):
+    """Tre frame, uno senza EXPTIME: le ore sono dei due, e il terzo si dice (#141)."""
+    conn, rig = banco
+    _progetto(conn)
+    for posa in (300.0, 300.0, None):
+        _frame(conn, rig, posa=posa)
+    _frame(conn, rig, oggetto=2, posa=None)  # an object without a project: the offer counts it
+
+    gear_usage.write(conn)
+
+    assert rows(conn, "SELECT frames, integration_s, untimed FROM project_hours") == [
+        {"frames": 3, "integration_s": 600.0, "untimed": 1}
+    ]
+    assert [r["untimed"] for r in rows(conn, "SELECT untimed FROM project_offer_hours")] == [1]
 
 
 def test_a_set_aside_frame_stays_the_projects_but_its_hours_leave(banco):

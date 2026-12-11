@@ -17,6 +17,7 @@ import {
   nomeDi,
   oreDi,
   riempimento,
+  conSenzaDurata,
 } from "./ProgettiDati"
 import { tintaDi } from "./MisureDati"
 import { api } from "./api/client"
@@ -379,7 +380,7 @@ function AvanzamentoDi({ riga, formato }: { riga: Riga; formato: Formato }) {
           l: b.filter_name ?? t("projects.noFilter"),
           c: tintaDi(b.passband ?? undefined).fondo,
           w: `${Math.min(100, b.done_pct ?? 0)}%`,
-          fatte: oreDi(b.done_s),
+          fatte: conSenzaDurata(oreDi(b.done_s), b.untimed),
           ob: b.goal_s ? ` ${t("projects.row.of", { ore: oreDi(b.goal_s) })}` : "",
         }))}
         colonna="auto"

@@ -1810,6 +1810,7 @@ CREATE TABLE project_hours (
   filter_key    TEXT NOT NULL,    -- come `project_goals`
   frames        INTEGER NOT NULL CHECK (frames > 0),
   integration_s REAL NOT NULL CHECK (integration_s >= 0),  -- i frame senza posa non sommano
+  untimed       INTEGER NOT NULL CHECK (untimed >= 0),  -- quelli: si dicono, come l'Archivio (#141)
   PRIMARY KEY (project_id, panel, filter_key)
 ) STRICT, WITHOUT ROWID;
 
@@ -1843,6 +1844,7 @@ CREATE TABLE project_offer_hours (
   filter_key    TEXT NOT NULL,    -- come `project_goals`
   frames        INTEGER NOT NULL CHECK (frames > 0),
   integration_s REAL NOT NULL CHECK (integration_s >= 0),
+  untimed       INTEGER NOT NULL CHECK (untimed >= 0),  -- senza posa, come `project_hours`
   PRIMARY KEY (catalog_slug, rig_key, filter_key)
 ) STRICT, WITHOUT ROWID;
 

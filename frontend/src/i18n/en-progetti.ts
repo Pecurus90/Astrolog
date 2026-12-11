@@ -49,6 +49,7 @@ export const enProgetti = {
   "projects.row.stalled": "stalled for {durata}",
   "projects.row.finished": "finished on {data}",
   "projects.row.of": "of {ore}",
+  "projects.untimed": "{n} no duration",
   "projects.row.over": "+ {ore}",
   "projects.row.noGoal": "no goal",
   "projects.row.fromReading": "from the first scan \u00b7 goal to write",

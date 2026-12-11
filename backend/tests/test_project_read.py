@@ -10,11 +10,11 @@ from astrolog.spine import project_read
 FILTRI = {"ha": ("Ha", "HA"), "oiii": ("OIII", "OIII")}
 
 
-def _slot(filtro, done, goal=None, panel=0, frames=1):
+def _slot(filtro, done, goal=None, panel=0, frames=1, untimed=0):
     nome, banda = FILTRI[filtro]
     return {
         "panel": panel, "filter_key": filtro, "filter_name": nome, "passband": banda,
-        "done_s": done, "frames": frames, "goal_s": goal, "exposure_s": None,
+        "done_s": done, "frames": frames, "untimed": untimed, "goal_s": goal, "exposure_s": None,
     }  # fmt: skip
 
 

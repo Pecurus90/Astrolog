@@ -85,12 +85,18 @@ def _hours(conn: sqlite3.Connection, where: str, args: tuple[Any, ...]) -> dict[
     for r in _dicts(conn.execute(_HOURS.format(where), args)):
         rows[r["project_id"]][(r["panel"], r["filter_key"])] = {
             "panel": r["panel"], "filter_key": r["filter_key"], "done_s": r["integration_s"],
-            "frames": r["frames"], "goal_s": None, "exposure_s": None,
+            "frames": r["frames"], "untimed": r["untimed"], "goal_s": None, "exposure_s": None,
         }  # fmt: skip
     for r in _dicts(conn.execute(_GOALS.format(where), args)):
         slot = rows[r["project_id"]].setdefault(
             (r["panel"], r["filter_key"]),
-            {"panel": r["panel"], "filter_key": r["filter_key"], "done_s": 0.0, "frames": 0},
+            {
+                "panel": r["panel"],
+                "filter_key": r["filter_key"],
+                "done_s": 0.0,
+                "frames": 0,
+                "untimed": 0,
+            },
         )
         slot["goal_s"], slot["exposure_s"] = r["goal_s"], r["exposure_s"]
     names = _filters(conn)
@@ -143,9 +149,10 @@ def _bar(slots: list[dict], panels: int) -> list[dict]:
     for s in slots:
         b = by.setdefault(s["filter_key"], {
             "filter_key": s["filter_key"], "filter_name": s["filter_name"],
-            "passband": s["passband"], "done_s": 0.0, "goal_s": None,
+            "passband": s["passband"], "done_s": 0.0, "untimed": 0, "goal_s": None,
         })  # fmt: skip
         b["done_s"] += s["done_s"]
+        b["untimed"] += s["untimed"]
     for s in goal_rows(slots, panels):
         b = by[s["filter_key"]]
         b["goal_s"] = (b["goal_s"] or 0) + s["goal_s"]
@@ -201,6 +208,7 @@ def _row(
         "id": r["id"], "catalog_slug": r["catalog_slug"], "name": r["name"],
         "object_name": r["object_name"], "common_name": r["common_name"], "rig_id": rig[0],
         "rig_title": rig[1], "group": group, "done_s": done, "goal_s": goal,
+        "untimed": sum(s["untimed"] for s in slots),
         "missing_s": missing, "over_s": done - goal if missing == 0 and goal is not None else 0.0,
         "done_pct": done_pct(done if missing == 0 else toward, goal), "goal_reached": missing == 0,
         "bar": bar,
@@ -312,7 +320,7 @@ def _offer_hours(
         name, band = names.get(h["filter_key"], (None, None))
         hours[(h["catalog_slug"], h["rig_key"])].append({
             "filter_key": h["filter_key"], "filter_name": name, "passband": band,
-            "done_s": h["integration_s"], "frames": h["frames"],
+            "done_s": h["integration_s"], "frames": h["frames"], "untimed": h["untimed"],
         })  # fmt: skip
     for slots in hours.values():
         slots.sort(key=lambda h: (-h["done_s"], h["filter_key"]))  # most done first

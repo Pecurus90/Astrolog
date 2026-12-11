@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5334 (funzioni 2912, componenti 409, costanti 2013).
+Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 
 ## backend/astrolog/__main__.py
 
@@ -3899,6 +3899,8 @@ Voci: 5334 (funzioni 2912, componenti 409, costanti 2013).
 - `framing_of` funzione: One field over the frames' median centre, turned as they were; `None` when it cannot hold them all (a mirrored or unturned frame, no rig field, a frame outside), so none lose hours.
 - `meet` funzione: One frame into its pair of `slug`: read in the first reading, in a mosaic, counted, solved. A panel only in the pair of the mosaic's catalog answer: a `name:` one stays without a grid.
 - `mosaic_framing` funzione: The grid a confirmed mosaic's panels say (DECISIONI v83 43 (c)); `None` when they cannot hold one. Only frames with a panel count: the others neither shape nor cancel it.
+- `new_tally` funzione: A filter's frames, seconds and frames without a duration, as `tally` counts them.
+- `tally` funzione: One frame into a filter's hours: a frame without a duration adds no seconds, it is said.
 - `write` funzione: Whole, with `project_frames`; bodies and comets stay out. A mosaic's pair has the grid of its panels (a `name:` answer none) and is not asked: Da confermare answers the mosaic.
 
 ## backend/astrolog/spine/project_panels.py
@@ -5877,6 +5879,7 @@ Voci: 5334 (funzioni 2912, componenti 409, costanti 2013).
 - `COLORE_ANELLO` costante: The ring's colour per group (`RC`, 199).
 - `GRUPPI` costante: Progetti.dc.html `GR` (189): the groups in the board's order; Sistema solare comes with 45.1
 - `anelloDi` funzione: The ring's text: the percentage, a tick from the goal on, a dash without one.
+- `conSenzaDurata` funzione: A text with its frames without a duration after it, as the Archive says them (#141).
 - `corsaDi` funzione: The stalled run as the board writes it: "marzo-giugno 2026", the year once when it is one.
 - `durataDi` funzione: "1 anno e 5 mesi", from the whole months the API counted.
 - `nomeDi` funzione: The project's name: the user's, or its object.

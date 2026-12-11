@@ -224,6 +224,7 @@ class OfferFilter(BaseModel):
     passband: str | None
     done_s: float
     frames: int
+    untimed: int = Field(description="Its frames that do not say how long: they are not zero.")
 
 
 class ProjectOffer(BaseModel):

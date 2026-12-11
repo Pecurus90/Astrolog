@@ -3668,6 +3668,11 @@ export interface components {
             passband: string | null;
             /** Done S */
             done_s: number;
+            /**
+             * Untimed
+             * @description Its frames that do not say how long: they are not zero.
+             */
+            untimed: number;
             /** Goal S */
             goal_s: number | null;
             /**
@@ -3770,6 +3775,11 @@ export interface components {
             done_s: number;
             /** Frames */
             frames: number;
+            /**
+             * Untimed
+             * @description Its frames that do not say how long: they are not zero.
+             */
+            untimed: number;
             /** Goal S */
             goal_s: number | null;
             /** Exposure S */
@@ -6540,6 +6550,11 @@ export interface components {
             done_s: number;
             /** Frames */
             frames: number;
+            /**
+             * Untimed
+             * @description Its frames that do not say how long: they are not zero.
+             */
+            untimed: number;
         };
         /** OffersLater */
         OffersLater: {
@@ -7218,6 +7233,11 @@ export interface components {
              */
             done_s: number;
             /**
+             * Untimed
+             * @description Frames that count but do not say how long: `done_s` leaves them out (#141).
+             */
+            untimed: number;
+            /**
              * Goal S
              * @description Sum of the goals per filter; a mosaic's panels replace it only when all are declared. Null: no goal written.
              */
@@ -7477,6 +7497,11 @@ export interface components {
              * @description Hours of frames that count, every panel and filter.
              */
             done_s: number;
+            /**
+             * Untimed
+             * @description Frames that count but do not say how long: `done_s` leaves them out (#141).
+             */
+            untimed: number;
             /**
              * Goal S
              * @description Sum of the goals per filter; a mosaic's panels replace it only when all are declared. Null: no goal written.

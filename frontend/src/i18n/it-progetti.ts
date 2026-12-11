@@ -48,6 +48,7 @@ export const itProgetti = {
   "projects.row.stalled": "fermo da {durata}",
   "projects.row.finished": "finito il {data}",
   "projects.row.of": "di {ore}",
+  "projects.untimed": "{n} senza durata",
   "projects.row.over": "+ {ore}",
   "projects.row.noGoal": "senza obiettivo",
   "projects.row.fromReading": "dalla prima scansione \u00b7 obiettivo da scrivere",

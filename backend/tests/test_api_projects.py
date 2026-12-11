@@ -88,9 +88,10 @@ def test_the_row_carries_its_ring_and_its_bar(banco):
     client, rig = banco
     _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 3600}])
     p = client.get(URL).json()["projects"][0]
-    assert (p["done_pct"], p["over_s"]) == (25, 0)
+    assert (p["done_pct"], p["over_s"], p["untimed"]) == (25, 0, 0)
     assert p["bar"] == [
-        {"filter_key": "ha", "filter_name": "Ha", "passband": "HA", "done_s": 900, "goal_s": 3600,
+        {"filter_key": "ha", "filter_name": "Ha", "passband": "HA", "done_s": 900, "untimed": 0,
+         "goal_s": 3600,
          "done_pct": 25}
     ]  # fmt: skip
 

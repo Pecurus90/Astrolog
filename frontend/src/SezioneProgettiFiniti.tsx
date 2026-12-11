@@ -130,7 +130,12 @@ export function SezioneProgettiFiniti({
         {tutte.slice(0, quante).map((o) => {
           const setup = o.rig_title ?? ""
           const ore = o.filters
-            .map((f) => `${f.filter_name ?? t("projects.noFilter")} ${oreEMinuti(f.done_s)}`)
+            .map((f) => {
+              const nome = `${f.filter_name ?? t("projects.noFilter")} ${oreEMinuti(f.done_s)}`
+              // #141: frames without a duration are said, as the Archive says them
+              if (f.untimed === 0) return nome
+              return `${nome} (${t("review.objects.untimed", { n: numero(f.untimed) })})`
+            })
             .join(" \u00b7 ")
           const quando = o.last_night
             ? t("review.projects.lastNight", { notte: notte(o.last_night) })

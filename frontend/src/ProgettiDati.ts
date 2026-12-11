@@ -1,3 +1,4 @@
+import { PUNTO } from "./ArchivioDati"
 import type { components } from "./api/schema"
 import {
   giornoENumero,
@@ -63,10 +64,18 @@ export function statoDi(p: Riga): string {
 
 /** The right column's small line (`subDi`, 201). */
 export function sottoDi(p: Riga): string {
-  if (p.goal_s === null) return t("projects.row.noGoal")
-  if (p.over_s > 0) return t("projects.row.over", { ore: oreDi(p.over_s) })
-  return t("projects.row.of", { ore: oreDi(p.goal_s) })
+  const sotto =
+    p.goal_s === null
+      ? t("projects.row.noGoal")
+      : p.over_s > 0
+        ? t("projects.row.over", { ore: oreDi(p.over_s) })
+        : t("projects.row.of", { ore: oreDi(p.goal_s) })
+  return conSenzaDurata(sotto, p.untimed)
 }
+
+/** A text with its frames without a duration after it, as the Archive says them (#141). */
+export const conSenzaDurata = (testo: string, senza: number): string =>
+  senza > 0 ? testo + PUNTO + t("projects.untimed", { n: numero(senza) }) : testo
 
 /** The ring's text: the percentage, a tick from the goal on, a dash without one. */
 export const anelloDi = (p: Riga): string =>

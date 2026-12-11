@@ -34,7 +34,9 @@ const offerta = (nome: string, campi: Partial<Offerta> = {}): Offerta => ({
   done_s: 3600,
   frames: 10,
   last_night: "2026-09-01",
-  filters: [{ filter_key: "l", filter_name: "L", passband: null, done_s: 3600, frames: 5 }],
+  filters: [
+    { filter_key: "l", filter_name: "L", passband: null, done_s: 3600, frames: 5, untimed: 0 },
+  ],
   ...campi,
 })
 
@@ -120,8 +122,22 @@ describe("le righe", () => {
       offerta("M 1", {
         last_night: "2026-09-27",
         filters: [
-          { filter_key: "ha", filter_name: "Ha", passband: null, done_s: 23280, frames: 5 },
-          { filter_key: "", filter_name: null, passband: null, done_s: 1800, frames: 2 },
+          {
+            filter_key: "ha",
+            filter_name: "Ha",
+            passband: null,
+            done_s: 23280,
+            frames: 5,
+            untimed: 2,
+          },
+          {
+            filter_key: "",
+            filter_name: null,
+            passband: null,
+            done_s: 1800,
+            frames: 2,
+            untimed: 0,
+          },
         ],
       }),
       offerta("M 2", { rig_title: null, last_night: null }),
@@ -129,7 +145,7 @@ describe("le righe", () => {
     const [uno, due] = righe(s) as [HTMLElement, HTMLElement]
     expect(uno.querySelector(".al-conf__fin-setup")?.textContent).toBe("Notte in quota")
     expect(uno.querySelector(".al-conf__testo-10")?.textContent).toBe(
-      "Ha 6 h 28 · nessun filtro 30 min · ultima notte 27 set 2026",
+      "Ha 6 h 28 (2 senza durata) · nessun filtro 30 min · ultima notte 27 set 2026",
     )
     expect(within(uno).getByRole("radiogroup").getAttribute("aria-label")).toBe(
       "M 1, Notte in quota",

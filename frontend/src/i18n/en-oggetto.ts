@@ -15,7 +15,7 @@ export const enOggetto = {
   "object.period.one": "on {data} \u00B7 one night",
   "object.period.day": "on {data} \u00B7 {n} nights",
   "object.period.sites": "{periodo}, {n} sites",
-  "object.untimed": "{frame} \u00B7 {n} without duration",
+  "object.untimed": "{frame} \u00B7 {n} no duration",
   "object.productions": "productions",
   "object.production.title": "{ottica} \u00B7 {camera}",
   "object.mosaic": "mosaic",

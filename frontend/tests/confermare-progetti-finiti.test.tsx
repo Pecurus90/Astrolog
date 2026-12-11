@@ -45,6 +45,7 @@ const offerta = (nome: string, notte: string, ore: [string, number][]): Offerta 
     passband: null,
     done_s: s,
     frames: 5,
+    untimed: 0,
   })),
 })
 

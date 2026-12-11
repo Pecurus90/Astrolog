@@ -193,7 +193,19 @@ class Pair:
     integration_s: float = 0.0
     nights: set[str] = field(default_factory=set)
     skies: list[Sky] = field(default_factory=list)
-    hours: dict[str, list[float]] = field(default_factory=lambda: defaultdict(lambda: [0, 0.0]))
+    hours: dict[str, list[float]] = field(default_factory=lambda: defaultdict(new_tally))
+
+
+def new_tally() -> list[float]:
+    """A filter's frames, seconds and frames without a duration, as `tally` counts them."""
+    return [0, 0.0, 0]
+
+
+def tally(counted: list[float], frame: sqlite3.Row) -> None:
+    """One frame into a filter's hours: a frame without a duration adds no seconds, it is said."""
+    counted[0] += 1
+    counted[1] += frame["exposure_s"] or 0.0
+    counted[2] += frame["exposure_s"] is None
 
 
 def meet(pair: Pair, frame: sqlite3.Row, filter_key: str, first_end: str | None, slug: str) -> None:
@@ -211,9 +223,7 @@ def meet(pair: Pair, frame: sqlite3.Row, filter_key: str, first_end: str | None,
         pair.nights.add(frame["night"])
     pair.frames += 1
     pair.integration_s += frame["exposure_s"] or 0.0
-    tally = pair.hours[filter_key]
-    tally[0] += 1
-    tally[1] += frame["exposure_s"] or 0.0
+    tally(pair.hours[filter_key], frame)
 
 
 def write(
@@ -238,7 +248,7 @@ def write(
         asked = int(p.first and not p.mosaic)
         offers.append((slug, key, p.rig_id, p.frames, p.integration_s, last,
                        len(p.nights) or None, asked, *sky))  # fmt: skip
-        hours += [(slug, key, k, int(n), s) for k, (n, s) in p.hours.items()]
+        hours += [(slug, key, k, int(n), s, int(u)) for k, (n, s, u) in p.hours.items()]
     replace_rows(
         conn,
         "project_offers",
@@ -249,6 +259,6 @@ def write(
     replace_rows(
         conn,
         "project_offer_hours",
-        ("catalog_slug", "rig_key", "filter_key", "frames", "integration_s"),
+        ("catalog_slug", "rig_key", "filter_key", "frames", "integration_s", "untimed"),
         hours,
     )

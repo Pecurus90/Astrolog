@@ -177,7 +177,7 @@ def test_the_card_reads_each_setup_found_in_the_frames(cielo):  # noqa: F811
     )  # fmt: skip
     cielo.executemany(
         "INSERT INTO project_offer_hours (catalog_slug, rig_key, filter_key, frames,"
-        " integration_s) VALUES ('m-31', 'c|d|560', ?, ?, ?)",
+        " integration_s, untimed) VALUES ('m-31', 'c|d|560', ?, ?, ?, 0)",
         [("oiii", 60, 10800.0), ("ha", 126, 22680.0)],
     )
     found = _scheda(cielo).found

@@ -837,6 +837,58 @@ frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInqua
 frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInquadraStelle.tsx Controlli: diversa perche' quella disegna gain, offset e binning
 frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInquadraStelle.tsx RigaNina: diversa perche' quella e' una riga del profilo di N.I.N.A.
 frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' quella e' la carta del progetto nella colonna
+backend/astrolog/spine/project_offers.py new_tally -> backend/astrolog/spine/project_offers.py tally: diversa perche' quella aggiunge un frame al conto che questa crea vuoto
+backend/astrolog/spine/project_offers.py new_tally -> backend/astrolog/spine/objects.py subjects: diversa perche' quella elenca i soggetti di un oggetto
+backend/astrolog/spine/project_offers.py new_tally -> backend/astrolog/pipeline/board.py tally_of: diversa perche' quella conta i frame della tavola della pipeline
+backend/astrolog/spine/project_offers.py new_tally -> backend/astrolog/spine/objects.py count_subject: diversa perche' quella conta i frame di un soggetto in SQL
+backend/astrolog/spine/project_offers.py new_tally -> backend/astrolog/spine/object_detail.py _counted: diversa perche' quella legge i conti scritti di un oggetto
+backend/astrolog/spine/project_offers.py tally -> backend/astrolog/spine/project_offers.py new_tally: diversa perche' quella crea il conto vuoto
+backend/astrolog/spine/project_offers.py tally -> backend/astrolog/spine/inventory.py _row: diversa perche' quella fa una riga dell'Attrezzatura
+backend/astrolog/spine/project_offers.py tally -> backend/astrolog/spine/undated.py answer_of_frame: diversa perche' quella legge la risposta di un frame senza data
+backend/astrolog/spine/project_offers.py tally -> backend/astrolog/spine/project_offers.py meet: diversa perche' quella mette un frame nella sua coppia e usa questa per le ore
+backend/astrolog/spine/project_offers.py tally -> backend/astrolog/spine/stage_run.py frame_safely: diversa perche' quella esegue uno stadio su un frame
+backend/astrolog/spine/project_offers.py meet -> backend/astrolog/spine/project_frames.py _home: diversa perche' quella trova il progetto di un frame
+backend/astrolog/spine/project_offers.py write -> backend/astrolog/spine/project_read.py offers: diversa perche' quella legge le offerte che questa scrive
+backend/astrolog/spine/project_offers.py write -> backend/astrolog/spine/project_frames.py write: diversa perche' quella scrive i frame dei progetti e chiama questa
+backend/astrolog/spine/project_offers.py write -> backend/astrolog/spine/project_offers.py meet: diversa perche' quella raccoglie un frame, questa scrive le coppie
+backend/astrolog/spine/project_offers.py write -> backend/astrolog/spine/project_frames.py _projects: diversa perche' quella legge i progetti aperti
+backend/astrolog/spine/project_offers.py write -> backend/astrolog/spine/project_read.py found: diversa perche' quella legge i setup trovati di un oggetto
+backend/astrolog/spine/project_read.py _hours -> backend/astrolog/spine/project_read.py _bar: diversa perche' quella somma per filtro le righe che questa legge
+backend/astrolog/spine/project_read.py _hours -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' quella sceglie le righe che contano per l'obiettivo
+backend/astrolog/spine/project_read.py _hours -> backend/astrolog/spine/project_read.py _offer_hours: diversa perche' quella legge le ore delle offerte, questa dei progetti
+backend/astrolog/spine/project_read.py _hours -> backend/astrolog/spine/project_read.py panels: diversa perche' quella fa la griglia dei pannelli
+backend/astrolog/spine/project_read.py _hours -> backend/astrolog/api/projects.py _write_goals: diversa perche' quella scrive gli obiettivi
+backend/astrolog/spine/project_read.py _bar -> backend/astrolog/api/planner.py _create_row: diversa perche' quella e' una riga di Crea
+backend/astrolog/spine/project_read.py _bar -> backend/astrolog/spine/project_read.py _row: diversa perche' quella fa la riga del progetto e usa questa
+backend/astrolog/spine/project_read.py _bar -> backend/astrolog/spine/project_read.py panels: diversa perche' quella somma per pannello, questa per filtro
+backend/astrolog/spine/project_read.py _bar -> backend/astrolog/spine/project_read.py _hours: diversa perche' quella legge le righe dal database
+backend/astrolog/spine/project_read.py _bar -> backend/astrolog/spine/project_read.py goal_of: diversa perche' quella somma l'obiettivo del progetto
+backend/astrolog/spine/project_read.py _row -> backend/astrolog/spine/project_read.py done_pct: diversa perche' quella arrotonda la percentuale
+backend/astrolog/spine/project_read.py _offer_hours -> backend/astrolog/spine/planner_create.py found_done: diversa perche' quella legge le ore trovate per Crea
+backend/astrolog/spine/project_read.py _offer_hours -> backend/astrolog/spine/project_read.py _hours: diversa perche' quella legge le ore dei progetti
+backend/astrolog/spine/project_read.py _offer_hours -> backend/astrolog/spine/project_read.py offers: diversa perche' quella fa le offerte e usa questa
+backend/astrolog/spine/project_read.py _offer_hours -> backend/astrolog/spine/project_read.py found: diversa perche' quella fa i setup trovati di un oggetto
+backend/astrolog/spine/project_read.py _offer_hours -> backend/astrolog/spine/project_write.py answer: diversa perche' quella scrive una risposta
+frontend/src/ProgettiDati.ts sottoDi -> frontend/src/ProgettiScheda.tsx AvanzamentoDi: diversa perche' quella disegna l'avanzamento della scheda
+frontend/src/ProgettiDati.ts sottoDi -> frontend/src/ProgettiDati.ts oreDi: diversa perche' quella scrive delle ore
+frontend/src/ProgettiDati.ts sottoDi -> frontend/src/ProgettiDati.ts statoDi: diversa perche' quella scrive lo stato del progetto
+frontend/src/ProgettiDati.ts sottoDi -> backend/astrolog/spine/project_read.py goal_of: diversa perche' quella somma l'obiettivo nel backend
+frontend/src/ProgettiDati.ts sottoDi -> frontend/src/DashboardDati.ts orePosa: diversa perche' quella scrive le ore di una posa
+frontend/src/ProgettiDati.ts conSenzaDurata -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella scrive quanto c'e' di una voce della ricerca
+frontend/src/ProgettiDati.ts conSenzaDurata -> frontend/src/Domanda.tsx provaDellaDurata: diversa perche' quella scrive la prova di una durata dichiarata
+frontend/src/ProgettiDati.ts conSenzaDurata -> frontend/src/Domanda.tsx rigaDeiFrame: diversa perche' quella scrive la riga dei frame di una domanda
+frontend/src/ProgettiDati.ts conSenzaDurata -> frontend/src/ArchivioDati.ts pezziFuori: diversa perche' quella fa la carta dei frame senza oggetto
+frontend/src/ProgettiDati.ts conSenzaDurata -> frontend/src/NottiDati.ts conAerosol: diversa perche' quella aggiunge l'aerosol a una riga del meteo
+frontend/src/ProgettiScheda.tsx AvanzamentoDi -> frontend/src/ProgettiDati.ts sottoDi: diversa perche' quella scrive la riga piccola dell'elenco
+frontend/src/ProgettiScheda.tsx AvanzamentoDi -> frontend/src/PlannerInquadraSetup.tsx frameDelSetup: diversa perche' quella dice i frame di un setup nel Planner
+frontend/src/ProgettiScheda.tsx AvanzamentoDi -> frontend/src/ProgettiScheda.tsx ProgettiScheda: diversa perche' quella e' la scheda intera
+frontend/src/ProgettiScheda.tsx AvanzamentoDi -> frontend/src/componenti/Avanzamento.tsx Avanzamento: diversa perche' quella e' il componente che questa riempie
+frontend/src/ProgettiScheda.tsx AvanzamentoDi -> frontend/src/ProgettiDati.ts oreDi: diversa perche' quella scrive delle ore
+frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/Domanda.tsx Domanda: diversa perche' quella e' una domanda di Da confermare
+frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/ConfermareGuscio.tsx CartaDelConto: diversa perche' quella e' la carta del conto
+frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/SezioneOggetti.tsx Identificato: diversa perche' quella e' un oggetto identificato
+frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/Progetti.tsx Progetti: diversa perche' quella e' la pagina Progetti
+frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/ConfermareGuscio.tsx TipiDiDomanda: diversa perche' quella elenca i tipi di domanda
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

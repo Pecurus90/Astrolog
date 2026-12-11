@@ -97,6 +97,7 @@ class FilterHours(BaseModel):
     panel: int
     done_s: float
     frames: int
+    untimed: int = Field(description="Its frames that do not say how long: they are not zero.")
     goal_s: float | None
     exposure_s: float | None
 
@@ -108,6 +109,7 @@ class FilterBar(BaseModel):
     filter_name: str | None
     passband: str | None
     done_s: float
+    untimed: int = Field(description="Its frames that do not say how long: they are not zero.")
     goal_s: float | None
     done_pct: int | None = Field(description="As the project's; the bar's width and its number.")
 
@@ -167,6 +169,9 @@ class ProjectRow(BaseModel):
     rig_title: str | None
     group: Group
     done_s: float = Field(description="Hours of frames that count, every panel and filter.")
+    untimed: int = Field(
+        description="Frames that count but do not say how long: `done_s` leaves them out (#141)."
+    )
     goal_s: float | None = Field(
         description="Sum of the goals per filter; a mosaic's panels replace it only when all are"
         " declared. Null: no goal written."

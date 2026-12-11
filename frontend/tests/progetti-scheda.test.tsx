@@ -439,6 +439,15 @@ describe("l'anello e le barre", () => {
       " di 2 h",
     ])
   })
+
+  it("i frame senza durata di un filtro si dicono, come nell'Archivio (#141)", async () => {
+    const ha = { filter_key: "ha", filter_name: "Ha", passband: "HA", done_s: 3600 }
+    const carta = await apriScheda(
+      riga({ bar: [{ ...ha, untimed: 2, goal_s: 7200, done_pct: 50 }], untimed: 2 }),
+    )
+    const barra = carta.querySelector(".al-c-avanzamento__centro-1") as HTMLElement
+    expect(testoDi(barra)).toContain("1 h · 2 senza durata")
+  })
 })
 
 const MOSAICO = { ra_deg: 83.8, dec_deg: -5.4, rotation_deg: 0, cols: 2, rows: 1, overlap_pct: 10 }

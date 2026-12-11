@@ -31,6 +31,7 @@ const BASE = {
   rig_title: "Rifrattore 80",
   group: "running",
   done_s: 18000,
+  untimed: 0,
   goal_s: 28800,
   missing_s: 10800,
   over_s: 0,
@@ -108,6 +109,9 @@ describe("la riga di stato", () => {
     expect(sottoDi(r({ goal_s: null }))).toBe("senza obiettivo")
     expect(sottoDi(r({ over_s: 3600 }))).toBe("+ 1 h")
     expect(sottoDi(r())).toBe("di 8 h")
+    // #141: frames without a duration are said, as the Archive says them
+    expect(sottoDi(r({ untimed: 3 }))).toBe("di 8 h · 3 senza durata")
+    expect(sottoDi(r({ goal_s: null, untimed: 1 }))).toBe("senza obiettivo · 1 senza durata")
   })
 })
 
