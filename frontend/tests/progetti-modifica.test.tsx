@@ -78,7 +78,7 @@ describe("il modulo", () => {
     expect(within(modulo).getByText("Salva").getAttribute("aria-disabled")).toBeNull()
   })
 
-  it("il nome dato e i filtri senza obiettivo: si parte un'ora sopra le ore fatte", async () => {
+  it("il nome dato e i filtri senza obiettivo: si parte da zero, l'obiettivo lo scrive l'utente", async () => {
     const modulo = await modifica(
       riga({
         name: "Spada",
@@ -104,12 +104,22 @@ describe("il modulo", () => {
     )
     expect((within(modulo).getByRole("textbox") as HTMLInputElement).value).toBe("Spada")
     expect(obiettivi(modulo)).toEqual([
-      ["L", "1 h 30 fatte", "3 h"],
-      ["nessun filtro", "niente ancora", "1 h"],
+      ["L", "1 h 30 fatte", "0 h"],
+      ["nessun filtro", "niente ancora", "0 h"],
     ])
     expect((modulo.querySelectorAll(".al-prog__tondo-8")[1] as HTMLElement).style.background).toBe(
       "none",
     )
+    fireEvent.click(within(modulo).getByRole("link", { name: "L, 30 minuti in meno" }))
+    expect(obiettivi(modulo)[0]?.[2]).toBe("0 h")
+    fireEvent.click(within(modulo).getByRole("link", { name: "L, 30 minuti in più" }))
+    expect(obiettivi(modulo)[0]?.[2]).toBe("30 min")
+    salva(modulo)
+    await waitFor(() => expect(patch()).toHaveLength(1))
+    expect((patch()[0]?.corpo as { goals: unknown[] }).goals).toEqual([
+      { filter: "L", panel: 0, goal_s: 1800, exposure_s: null },
+      { filter: null, panel: 0, goal_s: null, exposure_s: null },
+    ])
   })
 
   it("i passi sono di mezz'ora e non scendono sotto la mezz'ora", async () => {

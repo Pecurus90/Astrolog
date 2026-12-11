@@ -179,8 +179,8 @@ export function CartaDellePose({
         if (!riga) return null
         const conFatte = r.done_s > 0
         const goal = r.goal_s
-        // [T] tavola v84 935-936: minus to the hours done clears the goal, plus from none starts
-        // above them
+        // [T] tavola v84 935: minus to the hours done clears the goal; plus from none starts at
+        // zero, the user writes the goal (#141)
         const meno = () => {
           if (goal === null) return
           const giu = goal - MEZZORA
@@ -188,11 +188,7 @@ export function CartaDellePose({
           else cambia(i, goal <= MEZZORA ? null : { ...riga, goal_s: giu })
         }
         const piu = () => {
-          const su =
-            goal === null
-              ? Math.ceil(r.done_s / pannelli / MEZZORA) * MEZZORA + MEZZORA
-              : goal + MEZZORA
-          cambia(i, { ...riga, goal_s: su })
+          cambia(i, { ...riga, goal_s: (goal ?? 0) + MEZZORA })
         }
         const menoNo = goal === null
         const menoL =

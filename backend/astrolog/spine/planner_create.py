@@ -315,25 +315,16 @@ def _weights(picked: list[tuple[Filter, str | None]], prefs: config.Preferences)
     return [1 if w is None else getattr(prefs, w) for _, w in picked]
 
 
-def _missing_s(setup: Setup, panels: int) -> int:
-    """A running project's goal less what is done, per panel, a half hour at least (tavola
-    v84:922)."""
-    goal = sum(s.goal_s or 0 for s in setup.saved.values())
-    return max(_STEP_MIN * 60, int(goal - sum(setup.done.values()) / panels))
-
-
 def _split_rows(ctx: _Ctx, picked: list[tuple[Filter, str | None]]) -> list[Row]:
-    """Rows with goals split by weight in 30-minute steps: a new project's preset hours, or a
-    running one's missing hours on top of what each filter has done."""
-    s, weights = ctx.setup, _weights(picked, ctx.prefs)
+    """A new project's preset hours split by weight in 30-minute steps; a running one keeps its
+    goals, a filter new to it starts without one: the user writes it (#141)."""
+    s = ctx.setup
     if not s.saved:
-        minutes = split(ctx.prefs.planner_new_min, weights, _STEP_MIN)
+        minutes = split(ctx.prefs.planner_new_min, _weights(picked, ctx.prefs), _STEP_MIN)
         return [ctx.row(f, m * 60) for (f, _), m in zip(picked, minutes, strict=True)]
-    minutes = split(_missing_s(s, ctx.panels) // 60, weights, _STEP_MIN)
-    step = _STEP_MIN * 60
     return [
-        ctx.row(f, math.ceil((s.done.get(f.key, 0.0) / ctx.panels + m * 60) / step) * step)
-        for (f, _), m in zip(picked, minutes, strict=True)
+        ctx.row(f, s.saved[f.key].goal_s, s.saved[f.key]) if f.key in s.saved else ctx.row(f, None)
+        for f, _ in picked
     ]
 
 

@@ -109,7 +109,7 @@ function pose(p: PlannerCreate) {
 }
 
 describe("Pose", () => {
-  it("dai frame senza obiettivo: ore fatte, − spento, + parte dalle fatte", () => {
+  it("dai frame senza obiettivo: ore fatte, − spento, + parte da zero (#141)", () => {
     const fatte = 19800 // 5 h 30
     const { carta, onRighe } = pose(
       proposta({
@@ -131,10 +131,8 @@ describe("Pose", () => {
     fireEvent.click(meno)
     expect(onRighe).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole("button", { name: /Scrivi l'obiettivo di Ha/ }))
-    // [T] tavola v84 936: the hours done up to the half hour, plus half an hour
-    expect(onRighe).toHaveBeenCalledWith([
-      expect.objectContaining({ filter: "Ha", goal_s: 19800 + 1800 }),
-    ])
+    // the goal starts at zero, the user writes it (#141, starting goal)
+    expect(onRighe).toHaveBeenCalledWith([expect.objectContaining({ filter: "Ha", goal_s: 1800 })])
   })
 
   it("raggiunto su un mosaico: la parola, la barretta piena, i pannelli nel totale", () => {

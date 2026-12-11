@@ -1384,6 +1384,13 @@ le righe che non hanno un campo.
   (`corto`, 444), «Ottica · Camera» coi nomi corti e «?» per il pezzo che manca (Marco, #141).
   Sotto il nome, nel dettaglio, la coppia per intero resta (`defC`).
 
+## Progetti, Planner -- l'obiettivo parte da zero (passo 44.3.2.2.B, #141, 11/12)
+
+- **Niente obiettivo proposto.** Tavola: Progetti.dc.html:235 parte un'ora sopra le fatte, a ore
+  intere; Planner v84:922 e 936 divide le ore mancanti sui filtri e parte dalle fatte piu' mezz'ora.
+  App: il campo parte da zero, «+» da' 30 minuti, l'obiettivo lo scrive l'utente (Marco, #141); un
+  progetto in corso che cambia schema tiene i suoi obiettivi, i filtri nuovi senza.
+
 ## Misure, Progetti -- il campionamento in tre classi (passo 44.3.2.2.B, #141, 11/12)
 
 - **Il gradino grave esce.** Tavola: `soglie.js:100` e DECISIONI 302, 2322 dicono «sottocampionata

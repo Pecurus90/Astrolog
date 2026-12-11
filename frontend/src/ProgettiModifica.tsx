@@ -11,10 +11,8 @@ import type { components } from "./api/schema"
 import { t } from "./i18n"
 
 type Obiettivo = components["schemas"]["GoalIn"]
-// [T] Progetti.dc.html:288: the goal moves by 30 minutes, never under 30
+// [T] Progetti.dc.html:288: the goal moves by 30 minutes, never under 30; none starts at zero (#141)
 const PASSO_S = 1800
-// [T] Progetti.dc.html:235: "Scrivi l'obiettivo" starts an hour over what is done, whole hours
-const partenza = (fatte: number): number => Math.ceil(fatte / 3600) * 3600 + 3600
 
 type Esito = { ok: true } | { ok: false; codice: string; perse?: number }
 
@@ -49,7 +47,9 @@ export function ProgettiModifica({
   const [nome, setNome] = useState(riga.name ?? riga.object_name)
   const [rig, setRig] = useState(riga.rig_id)
   const [ob, setOb] = useState<Record<string, number>>(() =>
-    Object.fromEntries(riga.bar.map((b) => [b.filter_key, b.goal_s ?? partenza(b.done_s)])),
+    Object.fromEntries(
+      riga.bar.flatMap((b) => (b.goal_s === null ? [] : [[b.filter_key, b.goal_s]])),
+    ),
   )
   const [chiedi, setChiedi] = useState<number | null>(null)
   const doppione =
@@ -166,7 +166,7 @@ export function ProgettiModifica({
         <span className="al-prog__testo-16">{t("projects.edit.goals")}</span>
         {riga.bar.map((b) => {
           const nomeF = b.filter_name ?? t("projects.noFilter")
-          const v = ob[b.filter_key] ?? PASSO_S
+          const v = ob[b.filter_key] ?? 0
           const metti = (x: number) => setOb({ ...ob, [b.filter_key]: Math.max(PASSO_S, x) })
           return (
             <span key={b.filter_key} className="al-prog__riga-17">
@@ -188,7 +188,9 @@ export function ProgettiModifica({
                 className="al-prog__tondo-9"
                 style={{ width: tondo, height: tondo }}
                 href="#"
-                onClick={gesto(() => metti(v - PASSO_S))}
+                onClick={gesto(() => {
+                  if (v > 0) metti(v - PASSO_S)
+                })}
                 aria-label={t("projects.edit.less", { filtro: nomeF })}
               >
                 {"−" /* glifo-ok: segno della tavola */}

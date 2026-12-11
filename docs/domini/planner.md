@@ -158,7 +158,7 @@ Scheda dell'oggetto: `GET /planner/object/{key}`, scritta dal giro del cielo; fi
   veri. Colore: il largo del progetto o del setup, se no senza filtro; mono: R, G, B uguali, se
   no nessuna riga («mancano G, B»: solo le bande assenti, #136); 20 frame per filtro da 30 s, passo 5, gain banda larga.
 - **Partenza** (Impostazioni): 10 h coi pesi (LRGB 4:1:1:1, SHO 4:3:3, HOO 1:1) a mezz'ore col resto
-  maggiore; posa 120 s larga, 300 s stretta. In corso: le sue righe, o cio' che manca sopra le fatte.
+  maggiore; posa 120 s larga, 300 s stretta. In corso: le sue righe; un filtro nuovo senza obiettivo, lo scrive l'utente (#141).
   «Nessun filtro» sempre ai colori (`filter` null). `POST /planner/object/{key}/create`. **Priorita'**.
 - **Da un progetto o dall'archivio** (Marco, 6/12/2026): nome, ore fatte per filtro (anche senza
   obiettivo), filtri aggiunti, inquadratura dai frame (NGC 1499). Senza progetto, per setup

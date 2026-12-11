@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5336 (funzioni 2914, componenti 409, costanti 2013).
+Voci: 5334 (funzioni 2912, componenti 409, costanti 2013).
 
 ## backend/astrolog/__main__.py
 
@@ -3683,14 +3683,13 @@ Voci: 5336 (funzioni 2914, componenti 409, costanti 2013).
 - `_exposure` funzione: A filter's default exposure in seconds from the Impostazioni, narrowband or broadband.
 - `_keyed` funzione: The filters of `keys`, Gear's order; no filter or gone from Gear: named by the key.
 - `_light` funzione: Light rows: as sent; else as saved, in the scheme's order; else, hours done and none saved, the scheme's filters without goals; else split; filters with hours done always in.
-- `_missing_s` funzione: A running project's goal less what is done, per panel, a half hour at least (tavola v84:922).
 - `_nights` funzione: (sky kind, nights to finish, best month 1-12) from visible seconds per month and seconds left; nights counted at the best month's.
 - `_order` funzione: The camera's schemes, best first for the object type: emission SHO, oxygen HOO, else LRGB; on colour, multiband first for nebulae.
 - `_owned` funzione: The filter of this name in the setup, Gear, the project or no filter; LookupError if none.
 - `_reason` funzione: Why the proposal cannot be saved (trial setup, no goal, no hours), None if it can.
 - `_scheme_of` funzione: The scheme asked, else the one whose filters are the saved rows', else the suggested one.
 - `_schemes` funzione: Schemes the camera can shoot: mono's, colour's, or all when its type is unknown.
-- `_split_rows` funzione: Rows with goals split by weight in 30-minute steps: a new project's preset hours, or a running one's missing hours on top of what each filter has done.
+- `_split_rows` funzione: A new project's preset hours split by weight in 30-minute steps; a running one keeps its goals, a filter new to it starts without one: the user writes it (#141).
 - `_star_rows` funzione: Star rows: as sent, else as saved, else preset frames x star exposure on the star filters; none when stars are off.
 - `_stars` funzione: Out of the scheme by nature: never "aggiunto a mano".
 - `_weights` funzione: Each picked filter's hours weight from the Impostazioni, 1 for a slot with no setting.
@@ -5891,9 +5890,8 @@ Voci: 5336 (funzioni 2914, componenti 409, costanti 2013).
 
 ## frontend/src/ProgettiModifica.tsx
 
-- `PASSO_S` costante: Progetti.dc.html:288: the goal moves by 30 minutes, never under 30
+- `PASSO_S` costante: Progetti.dc.html:288: the goal moves by 30 minutes, never under 30; none starts at zero (#141)
 - `ProgettiModifica` componente: Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks first with the hours the backend counted on the real frames; one project per object and rig.
-- `partenza` funzione: Progetti.dc.html:235: "Scrivi l'obiettivo" starts an hour over what is done, whole hours
 
 ## frontend/src/ProgettiNotti.tsx
 

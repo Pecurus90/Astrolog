@@ -394,8 +394,9 @@ def planner_object_create(
       Multibanda, Nessun filtro), the first the setup has every filter of.
     - **Rows**: the project's saved rows; a new project: Impostazioni > Planner's hours split by
       the scheme's weights in half hours (largest remainder), the exposure by band; another scheme
-      on a running project: what is missing, over the hours done. Gain, offset, binning from
-      Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows, recounted.
+      on a running project: its goals kept, a new filter without one (#141). Gain, offset and
+      binning from Impostazioni > N.I.N.A. by camera and band. `filters` sent: those rows,
+      recounted.
     - **Stars**: their own rows, out of the goal (mono R, G, B; colour one filter).
     - **Nights**: what is to do over the visible hours of the best month.
 

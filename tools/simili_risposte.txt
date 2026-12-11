@@ -827,6 +827,16 @@ backend/astrolog/api/projects.py _reopen_if_raised -> backend/astrolog/spine/pro
 backend/astrolog/api/projects.py _reopen_if_raised -> backend/astrolog/api/planner.py _create_row: diversa perche' quella e' una riga di Crea
 backend/astrolog/api/projects.py _reopen_if_raised -> backend/astrolog/spine/project_read.py done_pct: diversa perche' quella arrotonda la percentuale
 backend/astrolog/api/projects.py _reopen_if_raised -> backend/astrolog/spine/project_seasons.py goal_bands: diversa perche' quella dice le bande con un obiettivo
+backend/astrolog/spine/planner_create.py _split_rows -> backend/astrolog/spine/planner_create.py _light: diversa perche' quella sceglie fra righe mandate, salvate o divise, questa divide
+backend/astrolog/spine/planner_create.py _split_rows -> backend/astrolog/spine/planner_create.py _with_done: diversa perche' quella aggiunge i filtri con ore fatte
+backend/astrolog/spine/planner_create.py _split_rows -> backend/astrolog/spine/planner_create.py _asked: diversa perche' quella legge le righe mandate dalla pagina
+backend/astrolog/spine/planner_create.py _split_rows -> backend/astrolog/spine/planner_create.py _star_rows: diversa perche' quella fa le righe delle stelle
+backend/astrolog/spine/planner_create.py _split_rows -> backend/astrolog/spine/planner_create.py _stars: diversa perche' quella sceglie le righe delle stelle
+frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInquadraStelle.tsx Stelle: diversa perche' quella e' la carta delle stelle
+frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInquadraPose.tsx sottoDi: diversa perche' quella scrive la riga piccola di un filtro
+frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInquadraStelle.tsx Controlli: diversa perche' quella disegna gain, offset e binning
+frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInquadraStelle.tsx RigaNina: diversa perche' quella e' una riga del profilo di N.I.N.A.
+frontend/src/PlannerInquadraPose.tsx CartaDellePose -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' quella e' la carta del progetto nella colonna
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

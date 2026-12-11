@@ -200,16 +200,17 @@ def test_a_saved_project_comes_back_in_the_order_of_its_scheme_not_of_gear():
     assert [r.filter_name for r in letto.rows] == ["L", "R", "G", "B"]
 
 
-def test_a_running_project_changing_scheme_splits_what_is_missing_over_the_done():
-    """Obiettivo 10 h, fatte 4 h in Ha: mancano 6 h divise SHO 4:3:3; Ha = fatte + quota (V7)."""
+def test_a_running_project_changing_scheme_keeps_its_goals_and_proposes_none():
+    """Obiettivo Ha 10 h, fatte 4 h: lo schema SHO aggiunge O3 e S2 senza obiettivo, lo scrive
+    l'utente (#141, obiettivo di partenza: niente proposta calcolata)."""
     filtri = [Filter("Ha", P.HA), Filter("O3", P.OIII), Filter("S2", P.SII)]
     s = _setup(filters=filtri, saved={"ha": Saved(36000, 300, None, None, None)},
                done={"ha": 14400.0})  # fmt: skip
     p = propose(s, "EMISSION_NEBULA", Ask(scheme=Scheme.SHO), PREFS)
     assert [(r.filter_name, r.goal_s) for r in p.rows] == [
-        ("Ha", 14400 + 9000),
-        ("O3", 7200),
-        ("S2", 5400),
+        ("Ha", 36000),
+        ("O3", None),
+        ("S2", None),
     ]
 
 
