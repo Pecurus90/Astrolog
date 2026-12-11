@@ -79,6 +79,13 @@ def test_a_frame_set_aside_counts_no_more_and_comes_back(conn):
     assert frame_proofs.of_objects(conn) == frame_proofs.of(conn, "f.object_id")
 
 
+def test_one_family_of_triggers_keeps_frames_hours_and_proofs(conn):
+    """Un fatto, una casa (#141): frame, ore e prove di un oggetto in `object_proofs` sola."""
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    assert "object_proofs" in tables
+    assert "object_frames" not in tables
+
+
 def _walks_frames(conn, sql):
     plan = " ".join(str(r[-1]) for r in conn.execute(f"EXPLAIN QUERY PLAN {sql}"))
     return "frames" in plan.replace("object_frames", "")

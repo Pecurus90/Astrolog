@@ -138,19 +138,13 @@ _RIG_FRAMES_WRONG = (
 )
 
 
-_OBJECT_FRAMES_WRONG = (
-    "SELECT o.id FROM objects o LEFT JOIN object_frames h ON h.object_id = o.id"
-    " WHERE (h.frames, h.exposure_us, h.untimed) IS NOT (SELECT COUNT(*),"
-    "  COALESCE(SUM(CAST(round(f.exposure_s * 1e6) AS INTEGER)), 0),"
-    "  COUNT(*) - COUNT(f.exposure_s) FROM frames f WHERE f.object_id = o.id"
-    "  AND f.copy_of IS NULL AND f.set_aside IS NULL)"
-)
-
 _PROOFS_COUNTED = (
-    "SELECT object_id, local_night, rig_id, COUNT(*) FROM frames WHERE object_id IS NOT NULL"
-    " AND copy_of IS NULL AND set_aside IS NULL GROUP BY object_id, local_night, rig_id"
+    "SELECT object_id, local_night, rig_id, COUNT(*),"
+    " COALESCE(SUM(CAST(round(exposure_s * 1e6) AS INTEGER)), 0), COUNT(*) - COUNT(exposure_s)"
+    " FROM frames WHERE object_id IS NOT NULL AND copy_of IS NULL AND set_aside IS NULL"
+    " GROUP BY object_id, local_night, rig_id"
 )
-_PROOFS_WRITTEN = "SELECT object_id, night, rig_id, frames FROM object_proofs"
+_PROOFS_WRITTEN = "SELECT object_id, night, rig_id, frames, exposure_us, untimed FROM object_proofs"
 # nei due versi: una riga che manca e una in piu' sono due errori diversi
 _OBJECT_PROOFS_WRONG = (
     f"{_PROOFS_COUNTED} EXCEPT {_PROOFS_WRITTEN}",
@@ -159,15 +153,14 @@ _OBJECT_PROOFS_WRONG = (
 
 
 def _root_frames_hold(path):
-    """`root_frames`, `rig_frames`, `object_frames` e `object_proofs` li tengono i trigger: a fine
-    test valgono il conto dalle tabelle vere (#16)."""
+    """`root_frames`, `rig_frames` e `object_proofs` li tengono i trigger: a fine test valgono
+    il conto dalle tabelle vere (#16)."""
     if not path.exists():
         return
     conn = connect(path)
     try:
         wrong = conn.execute(_ROOT_FRAMES_WRONG).fetchall()
         rigs_wrong = conn.execute(_RIG_FRAMES_WRONG).fetchall()
-        objects_wrong = conn.execute(_OBJECT_FRAMES_WRONG).fetchall()
         proofs_wrong = [r for sql in _OBJECT_PROOFS_WRONG for r in conn.execute(sql)]
     except sqlite3.DatabaseError:
         return  # chi rompe il file apposta
@@ -175,7 +168,6 @@ def _root_frames_hold(path):
         conn.close()
     assert not wrong, f"root_frames diverge dal conto: {[tuple(r) for r in wrong]}"
     assert not rigs_wrong, f"rig_frames diverge dal conto: {[tuple(r) for r in rigs_wrong]}"
-    assert not objects_wrong, f"object_frames diverge: {[tuple(r) for r in objects_wrong]}"
     assert not proofs_wrong, f"object_proofs diverge: {[tuple(r) for r in proofs_wrong]}"
 
 

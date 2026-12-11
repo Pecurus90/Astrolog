@@ -57,7 +57,7 @@ risposta --, coi **candidati che il cielo ha trovato nel suo campo** da cliccare
 trovati; zero candidati e' una scheda come le altre. Le schede degli oggetti che l'app sa, senza
 niente da scegliere, stanno chiuse e si aprono a pagine, coi conteggi: a schermo 5, poi 50 alla
 volta, e si correggono a scheda sotto la riga (tavola v82). Frame, ore, notti e setup di ogni
-scheda li tengono i trigger (`object_frames`, `object_proofs`, passo 40.8, #16): aprire la pagina
+scheda li tiene una famiglia di trigger (`object_proofs`, passo 40.8, #16, #141): aprire la pagina
 non conta i frame. Su 200.000 frame sintetici: elenco da 17 a 4 ms, prove da 522 a 2, pagina da
 580 a 36; dei 36, 23 sono i frame che aspettano il cielo, letti dalla coda (`frame_stages`).
 

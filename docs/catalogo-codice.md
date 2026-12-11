@@ -3631,7 +3631,7 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `SUBJECT` costante: SQL: frame `f`'s subject, its object id or why it has none (not yet, not found).
 - `SUBJECT_JOIN` costante: The STATE before the object: a requeued, failed or skipped frame keeps its old `object_id`, which the sky did not say. LEFT, so a frame never drops out of its group's count.
 - `_A_FRAME_OF` costante: The solved sky of an object's first frame that has one.
-- `_LIST` costante: The counts the triggers keep (`object_frames`, #16): a reading does not count.
+- `_LIST` costante: The counts the triggers keep per night and rig (`object_proofs`, #16): no frame is walked.
 - `_NAMES` costante: Every object's id, slug, identity confidence and names, without counts.
 - `a_frame_of` funzione: One frame with a measured sky: an object's frames look at the same patch, and asking the cone for each would pay N times for one answer.
 - `by_key` funzione: The object of this stable key (catalog slug, else primary name) with its counts, or None.

@@ -16,11 +16,13 @@ NAME_COLUMNS = """
          WHERE n.object_id = o.id AND n.is_primary = 1) AS primary_name,
        (SELECT e.name FROM catalog_entries e WHERE e.slug = o.catalog_slug) AS catalog_name"""
 
-# The counts the triggers keep (`object_frames`, #16): a reading does not count.
+# The counts the triggers keep per night and rig (`object_proofs`, #16): no frame is walked.
 _LIST = f"""
 SELECT o.*, {NAME_COLUMNS}, COALESCE(h.frames, 0) AS frames,
        COALESCE(h.exposure_us, 0) / 1e6 AS integration_s, COALESCE(h.untimed, 0) AS untimed
-FROM objects o LEFT JOIN object_frames h ON h.object_id = o.id
+FROM objects o LEFT JOIN (SELECT object_id, SUM(frames) AS frames,
+  SUM(exposure_us) AS exposure_us, SUM(untimed) AS untimed
+  FROM object_proofs GROUP BY object_id) h ON h.object_id = o.id
 """  # noqa: S608 - constant fragments of the spine
 
 
