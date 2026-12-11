@@ -25,7 +25,7 @@ SERIES = f"""
 SELECT f.id, f.object_id, f.night_id, f.filter_id, m.outcome, m.shape, m.tilt_level,
        m.sampling_class, k.angle_axis, k.gradient_side,
        (SELECT c.start_utc FROM pipeline_cards c WHERE c.file_id = b.card_file_id) AS start_utc,
-       (SELECT c.pier_side FROM pipeline_cards c WHERE c.file_id = m.file_id) AS pier_side,
+       (SELECT c.pier_side FROM pipeline_cards c WHERE c.file_id = b.card_file_id) AS pier_side,
        {VALUES}"""  # noqa: S608 - our columns
 # Never measured (a broken file, a program not read, a compressed file): not in the series.
 SERIES_WHERE = f"""f.copy_of IS NULL AND f.set_aside IS NULL AND {NEVER} IS NULL

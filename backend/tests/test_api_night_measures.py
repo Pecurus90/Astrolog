@@ -240,6 +240,32 @@ def test_the_pier_side_written_in_the_header_reaches_frames_and_sets(conn, db_pa
     assert body["sets"][0]["pier_side"] == {"east": 1, "west": 1}
 
 
+def test_a_frame_measured_on_its_copy_keeps_the_pier_side_of_its_card(conn, db_path, world):
+    """#141: la serie e l'insieme leggono la stessa scheda, quella del frame, non la copia."""
+    spine = world.shot(2.0, start=T1)
+    conn.execute("UPDATE pipeline_cards SET pier_side = 'east' WHERE start_utc = ?", (T1,))
+    copia = conn.execute(
+        "INSERT INTO pipeline_files (root_id, rel_path, size, mtime_ns, state, seen_scan_id,"
+        " arrived_scan_id, frame_id) VALUES (?, 'copia/f.fits', 1, 1, 'present', ?, ?, ?)",
+        (world.root, world.scan, world.scan, spine),
+    ).lastrowid
+    conn.execute(
+        "INSERT INTO pipeline_headers (file_id, program, header) VALUES (?, 'N.I.N.A.', '{}')",
+        (copia,),
+    )
+    conn.execute(
+        "INSERT INTO pipeline_cards (file_id, frame_type, exposure_s, pier_side)"
+        " VALUES (?, 'light', 60, 'west')",
+        (copia,),
+    )
+    conn.execute("UPDATE pipeline_measures SET file_id = ? WHERE frame_id = ?", (copia, spine))
+    night_measures.rebuild(conn)
+    conn.commit()
+    body = _get(db_path, world.night).json()
+    assert [f["pier_side"] for f in body["series"]] == ["east"]
+    assert body["sets"][0]["pier_side"] == {"east": 1, "west": 0}
+
+
 def _solved(conn, spine: int, *, colour_without_bias: bool = False) -> None:
     """The frame solved; with `colour_without_bias` its sky brightness measured on the 2x2 blocks
     of a camera whose bias is not declared, so it has no value."""

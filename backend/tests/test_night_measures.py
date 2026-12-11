@@ -334,6 +334,30 @@ def test_under_four_values_there_is_no_trend(conn, world) -> None:
     assert _row(conn, world.night)["trend"] is None
 
 
+def test_the_setup_of_a_frame_is_its_card_not_the_copy_its_measure_came_from(conn, world) -> None:
+    """#141: due copie con GAIN diverso; il gain del frame e' quello della sua scheda, come in
+    `frames`, anche se la misura viene dall'altra copia."""
+    world.shot(2.0)
+    spine = world.shot(2.0)
+    copia = conn.execute(
+        "INSERT INTO pipeline_files (root_id, rel_path, size, mtime_ns, state, seen_scan_id,"
+        " arrived_scan_id, frame_id) VALUES (?, 'copia/f.fits', 1, 1, 'present', ?, ?, ?)",
+        (world.root, world.scan, world.scan, spine),
+    ).lastrowid
+    conn.execute(
+        "INSERT INTO pipeline_headers (file_id, program, header) VALUES (?, 'N.I.N.A.', '{}')",
+        (copia,),
+    )
+    conn.execute(
+        "INSERT INTO pipeline_cards (file_id, frame_type, exposure_s, camera, gain)"
+        " VALUES (?, 'light', 60, 'ZWO ASI2600MM Pro', 200)",
+        (copia,),
+    )
+    conn.execute("UPDATE pipeline_measures SET file_id = ? WHERE frame_id = ?", (copia, spine))
+    night_measures.rebuild(conn)
+    assert json.loads(_group(conn, world.night)["differs"]) == []
+
+
 def test_what_differs_among_the_measured_frames(conn, world) -> None:
     """Background and noise compare only with the same camera, gain and exposure (MisureFrame)."""
     world.shot(2.0)
