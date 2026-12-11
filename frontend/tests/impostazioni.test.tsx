@@ -242,6 +242,22 @@ describe("Cartelle", () => {
     await waitFor(() => expect(scritta("POST", "/api/v1/folders")).toBe(true))
   })
 
+  it("l'esito dice il percorso che il backend registra, non quello scritto (#141)", async () => {
+    await app({
+      "POST /api/v1/folders/probe": {
+        stato: 200,
+        corpo: { root_path: "E:\\Nuova", reachable: true, fits_count: 12, complete: true, moved_from: null, moved_check: "none", inside: null, holds: [] },
+      },
+    })
+    const carta = await vaiAlleCartelle()
+    fireEvent.change(within(carta).getByRole("textbox", { name: "Percorso della cartella" }), {
+      target: { value: "e:\\nuova\\" },
+    })
+    fireEvent.click(within(carta).getAllByRole("button", { name: "Verifica" }).at(-1)!)
+
+    expect(await within(carta).findByText("12 file FITS · E:\\Nuova")).toBeDefined()
+  })
+
   it("una cartella che ne contiene una in elenco propone di sostituirla, e Sostituisci la nomina", async () => {
     await app({
       "POST /api/v1/folders/probe": {

@@ -11,6 +11,7 @@ import {
   type EsitoSonda as Esito,
   esitoDellaSovrapposizione,
   esitoDelloSpostamento,
+  percorsoDellaSonda,
   useCartelle,
 } from "./cartelle"
 import { numero, t } from "./i18n"
@@ -40,7 +41,7 @@ function esitoDellaSonda(
     return {
       segno: "!",
       titolo: t("folders.move.foundTitle"),
-      testo: t("settings.folders.already", { percorso: c.vista?.root_path ?? "" }),
+      testo: t("settings.folders.already", { percorso: percorsoDellaSonda(c) }),
     }
   if (c.rotto)
     return {
@@ -65,7 +66,7 @@ function esitoDellaSonda(
     titolo: t(parziale ? "wizard.folders.atLeastTitle" : "wizard.folders.foundTitle"),
     testo: parziale
       ? t("wizard.folders.atLeast", { n: numero(v.fits_count ?? 0) })
-      : t("wizard.folders.found.where", { file: quanti(v), percorso: v.root_path }),
+      : t("wizard.folders.found.where", { file: quanti(v), percorso: percorsoDellaSonda(c) }),
     azione: t("wizard.folders.add"),
     // one registration: a second click would come back 409 on a write that went through
     onAzione: () => {

@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5338 (funzioni 2915, componenti 409, costanti 2014).
+Voci: 5339 (funzioni 2916, componenti 409, costanti 2014).
 
 ## backend/astrolog/__main__.py
 
@@ -6409,6 +6409,7 @@ Voci: 5338 (funzioni 2915, componenti 409, costanti 2014).
 - `RIFIUTI_SPOSTA` costante: text key for each reason the backend refuses moving a registered folder
 - `esitoDellaSovrapposizione` funzione: The probe's overlap notices, same on both pages: a folder inside a listed one is refused with it; one holding listed folders offers to replace them all. `fatto` hears whether it was added.
 - `esitoDelloSpostamento` funzione: The probe's move notices, same on both pages: a refused move says why; a registered folder's files found here offer to move it. `fatto` hears whether it moved.
+- `percorsoDellaSonda` funzione: The folder the probe looked at, as the backend will register it (`root_path`), same on both pages: never the path as typed.
 - `sposta` funzione: La cartella registrata `id` ora sta in `percorso`. Torna il perche' del rifiuto, o niente.
 - `useCartelle` funzione: Le cartelle che l'app legge: chiederle, guardarci dentro, registrarle. Sta in un modulo suo perche' lo fanno in due -- il primo avvio e la sezione Cartelle delle Impostazioni -- e la sostanza e' la stessa. Scritta due volte, i **perche'** qui sotto sarebbero rimasti in una casa sola, e chi tocca l'altra non li vedrebbe. - **Si guarda prima di registrare.** La sonda dice quanti FITS ci sono senza scrivere niente: e' cosi' che si capisce di aver puntato la cartella giusta, invece di scoprirlo a scansione finita. E una cartella che non si raggiunge **non si puo' nemmeno aggiungere**: offrire il tasto sarebbe un invito a sbagliare. - **Si registra il percorso su cui si e' guardato**, non quello che torna dalla sonda: in DB finirebbe la stessa stringa -- `POST /folders` canonicalizza da se' -- ma cosi' la scrittura non dipende da un campo della risposta, che domani potrebbe sparire in silenzio. - **Durante la registrazione il tasto e' bloccato**: un doppio clic manderebbe due richieste, e la seconda tornerebbe 409 -- cioe' un avviso di fallimento su una scrittura riuscita. - **L'elenco arriva dall'API**, non da una lista tenuta qui: due verita' sulle stesse cartelle divergerebbero al primo errore di rete. - **Una cartella spostata non si registra di nuovo**: se la sonda la riconosce, il tasto la sposta, e le risposte date sulle sue cartelle la seguono. Registrata di nuovo, ogni frame avrebbe due posti e le risposte resterebbero sul percorso vecchio.
 

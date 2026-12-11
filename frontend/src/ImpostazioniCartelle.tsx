@@ -13,6 +13,7 @@ import type { components } from "./api/schema"
 import {
   esitoDellaSovrapposizione,
   esitoDelloSpostamento,
+  percorsoDellaSonda,
   RIFIUTI_SPOSTA,
   sposta,
   useCartelle,
@@ -330,7 +331,7 @@ function Aggiungi({ formato, cartelle }: { formato: Formato; cartelle: Stato }) 
   const fatto = (riuscito: boolean) => {
     if (riuscito) setPerc("")
   }
-  const esito = guardato === pc ? esitoDellaSonda(cartelle, pc, fatto) : null
+  const esito = guardato === pc ? esitoDellaSonda(cartelle, fatto) : null
   const verifica = (
     <a
       className={tel ? "al-imp__riga-37" : "al-imp__riga-5"}
@@ -388,9 +389,9 @@ function Aggiungi({ formato, cartelle }: { formato: Formato; cartelle: Stato }) 
  *  registered folder that moved here. A refused registration says why. */
 function esitoDellaSonda(
   c: Stato,
-  percorso: string,
   fatto: (riuscito: boolean) => void,
 ): Esito | null {
+  const percorso = percorsoDellaSonda(c)
   if (c.rotto === "registrata") {
     return {
       segno: "!",

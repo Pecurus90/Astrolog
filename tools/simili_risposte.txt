@@ -491,6 +491,26 @@ backend/astrolog/api/paths.py disk_form -> backend/astrolog/pipeline/walk.py rea
 backend/astrolog/api/paths.py disk_form -> backend/astrolog/api/paths.py _disk_case: diversa perche' quella corregge le maiuscole, questa decide quando
 backend/astrolog/api/paths.py disk_form -> backend/astrolog/api/paths.py _resolved: diversa perche' quella risolve i link
 backend/astrolog/api/paths.py disk_form -> backend/astrolog/selection/disk.py move: diversa perche' quella sposta file sul disco
+frontend/src/cartelle.tsx percorsoDellaSonda -> frontend/src/cartelle.tsx esitoDellaSovrapposizione: diversa perche' quella compone l'avviso di sovrapposizione
+frontend/src/cartelle.tsx percorsoDellaSonda -> backend/astrolog/pipeline/roots.py add_root: diversa perche' quella registra la radice nel database
+frontend/src/cartelle.tsx percorsoDellaSonda -> frontend/src/WizardFolders.tsx esitoDellaSonda: diversa perche' quella compone l'esito e legge questa
+frontend/src/cartelle.tsx percorsoDellaSonda -> backend/astrolog/api/folders.py browse: diversa perche' quella elenca le sottocartelle
+frontend/src/cartelle.tsx percorsoDellaSonda -> frontend/src/cartelle.tsx sposta: diversa perche' quella chiede lo spostamento al backend
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/ImpostazioniCartelle.tsx Sposta: diversa perche' quella sposta una cartella registrata
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/WizardFolders.tsx WizardFolders: diversa perche' quella e' il passo della procedura guidata con la sua tavola
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/ImpostazioniCartelle.tsx Sfoglia: diversa perche' quella sfoglia le cartelle del NAS
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/ImpostazioniGenerale.tsx Nome: diversa perche' quella cambia il nome dell'app
+frontend/src/ImpostazioniCartelle.tsx Aggiungi -> frontend/src/ImpostazioniCartelle.tsx CartaCartelle: diversa perche' quella e' la carta intera delle cartelle
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/WizardFolders.tsx esitoDellaSonda: diversa perche' ognuna dice i testi della sua pagina (settings, wizard) e le parti comuni stanno in cartelle.tsx
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDelloSpostamento: diversa perche' quella e' l'avviso di spostamento comune che questa chiama
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/ImpostazioniCartelle.tsx Sposta: diversa perche' quella e' il componente che sposta
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDellaSovrapposizione: diversa perche' quella e' l'avviso di sovrapposizione comune che questa chiama
+frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda -> frontend/src/Dashboard.tsx useCartelle: diversa perche' quella legge le cartelle della Dashboard
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/ImpostazioniCartelle.tsx esitoDellaSonda: diversa perche' ognuna dice i testi della sua pagina (wizard, settings) e le parti comuni stanno in cartelle.tsx
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDelloSpostamento: diversa perche' quella e' l'avviso di spostamento comune che questa chiama
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/WizardFolders.tsx quanti: diversa perche' quella scrive solo il numero di file
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDellaSovrapposizione: diversa perche' quella e' l'avviso di sovrapposizione comune che questa chiama
+frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/App.tsx Wizard: diversa perche' quella e' la procedura guidata intera
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

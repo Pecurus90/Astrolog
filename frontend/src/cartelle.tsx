@@ -34,6 +34,11 @@ export interface EsitoSonda {
   onAzione?: () => void
 }
 
+/** The folder the probe looked at, as the backend will register it (`root_path`), same on both
+ *  pages: never the path as typed. */
+export const percorsoDellaSonda = (c: ReturnType<typeof useCartelle>): string =>
+  c.vista?.root_path ?? ""
+
 /** The probe's move notices, same on both pages: a refused move says why; a registered folder's
  *  files found here offer to move it. `fatto` hears whether it moved. */
 export function esitoDelloSpostamento(
