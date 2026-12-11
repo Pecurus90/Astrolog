@@ -14,6 +14,7 @@ from fastapi import HTTPException
 
 from astrolog.api import paths
 from astrolog.api.paths import stored_form, validate_root
+from astrolog.pipeline.roots import ignores_case
 
 # (nome, regole dei percorsi, scritto, risolto da realpath, salvato)
 FORME = [
@@ -242,7 +243,7 @@ def test_a_folder_not_yet_made_takes_the_case_of_its_parent_on_the_disk(tmp_path
     come fa `pipeline/roots`; prima il disco "non ignorava" le maiuscole e la riga restava scritta
     come digitata (`/volumes/astro/nuova` accanto a `/Volumes/Astro`)."""
     (tmp_path / "Astro").mkdir()
-    if not os.path.samefile(tmp_path / "Astro", tmp_path / "ASTRO"):
+    if not ignores_case(str(tmp_path / "Astro")):
         pytest.skip("il disco distingue le maiuscole")
     monkeypatch.setattr(paths, "_REALPATH_KEEPS_CASE", True)  # come il realpath del Mac
     monkeypatch.setattr(paths, "_resolved", lambda written: written)
@@ -254,7 +255,7 @@ def test_the_data_root_written_in_another_case_holds_its_folders(tmp_path, monke
     """#145: cartella dati scritta `/volumes/astro` su un disco che la elenca `/Volumes/Astro`:
     prende la forma del disco come ogni cartella, e una cartella sotto di lei non e' fuori."""
     (tmp_path / "Astro").mkdir()
-    if not os.path.samefile(tmp_path / "Astro", tmp_path / "ASTRO"):
+    if not ignores_case(str(tmp_path / "Astro")):
         pytest.skip("il disco distingue le maiuscole")
     monkeypatch.setattr(paths, "_REALPATH_KEEPS_CASE", True)  # come il realpath del Mac
     monkeypatch.setattr(paths, "_resolved", lambda written: written)
