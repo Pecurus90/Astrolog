@@ -77,7 +77,7 @@ _VERDICTS: dict[str, Callable[[float], str | None]] = {
     "fwhm_px": sampling_class,
 }
 # A set's group columns: frames, those still waiting, setup changes, pier side counts
-_GROUP_STATS = ("frames", "pending", "differs", "differs_values", "pier_east", "pier_west")
+_GROUP_STATS = ("frames", "pending", "differs_values", "pier_east", "pier_west")
 # Setup fields a set's frames are compared on
 _SETUP = ("camera", "gain", "exposure")  # the same three, or background and noise do not compare
 
@@ -284,6 +284,6 @@ def _group_rows(groups: dict[GroupKey, _Group]) -> Iterable[tuple[object, ...]]:
     rows = []
     for at, g in groups.items():
         differs = _differs(g.setups)
-        rows.append((*at, g.frames, g.pending, json.dumps(list(differs)), json.dumps(differs),
+        rows.append((*at, g.frames, g.pending, json.dumps(differs),
                      g.pier["east"], g.pier["west"]))  # fmt: skip
     return rows

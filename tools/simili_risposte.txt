@@ -1417,3 +1417,13 @@ backend/astrolog/units.py median_of -> backend/astrolog/pipeline/psf_fit.py wins
 backend/astrolog/units.py median_of -> backend/astrolog/units.py quantile: diversa perche' quella interpola un quantile qualsiasi su valori ordinati, questa ordina da se' e da' solo la mediana
 backend/astrolog/units.py median_of -> backend/astrolog/pipeline/site_sky.py _longest_hole: diversa perche' quella conta i mesi vuoti di fila
 backend/astrolog/units.py median_of -> backend/astrolog/pipeline/cores.py median_in_place: diversa perche' quella e' la mediana numpy in float32 dei pixel, riordinata sul posto
+backend/astrolog/pipeline/night_measures.py _group_rows -> backend/astrolog/spine/night_measures_read.py sets: diversa perche' quella legge i gruppi scritti, questa li scrive
+backend/astrolog/pipeline/night_measures.py _group_rows -> backend/astrolog/pipeline/night_measures.py _add: diversa perche' quella conta un frame in un gruppo, questa fa le righe
+backend/astrolog/pipeline/night_measures.py _group_rows -> backend/astrolog/pipeline/card.py pier_side: diversa perche' quella legge il lato del pilastro di un frame
+backend/astrolog/pipeline/night_measures.py _group_rows -> backend/astrolog/selection/shots.py load: diversa perche' quella carica i frame della Selezione
+backend/astrolog/pipeline/night_measures.py _group_rows -> backend/astrolog/pipeline/night_measures.py write: diversa perche' quella riscrive tutte le misure e chiama questa
+backend/astrolog/spine/night_measures_read.py sets -> backend/astrolog/pipeline/night_measures.py _group_rows: diversa perche' quella scrive i gruppi, questa li legge
+backend/astrolog/spine/night_measures_read.py sets -> backend/astrolog/pipeline/night_measures.py _add: diversa perche' quella conta un frame mentre si scrive
+backend/astrolog/spine/night_measures_read.py sets -> backend/astrolog/pipeline/night_measures.py every_filter: diversa perche' quella dice se un gruppo e' su tutti i filtri
+backend/astrolog/spine/night_measures_read.py sets -> backend/astrolog/selection/shots.py load: diversa perche' quella carica i frame della Selezione
+backend/astrolog/spine/night_measures_read.py sets -> backend/astrolog/pipeline/card.py pier_side: diversa perche' quella legge il lato del pilastro di un frame

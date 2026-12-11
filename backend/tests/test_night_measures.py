@@ -355,21 +355,29 @@ def test_the_setup_of_a_frame_is_its_card_not_the_copy_its_measure_came_from(con
     )
     conn.execute("UPDATE pipeline_measures SET file_id = ? WHERE frame_id = ?", (copia, spine))
     night_measures.rebuild(conn)
-    assert json.loads(_group(conn, world.night)["differs"]) == []
+    assert list(json.loads(_group(conn, world.night)["differs_values"])) == []
+
+
+def test_what_differs_is_written_once(conn) -> None:
+    """Un fatto, una casa (#141): cosa cambia sono le chiavi di `differs_values`."""
+    for table in ("night_measure_groups", "object_measure_groups"):
+        columns = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        assert "differs_values" in columns
+        assert "differs" not in columns
 
 
 def test_what_differs_among_the_measured_frames(conn, world) -> None:
     """Background and noise compare only with the same camera, gain and exposure (MisureFrame)."""
     world.shot(2.0)
     night_measures.rebuild(conn)
-    assert json.loads(_group(conn, world.night)["differs"]) == []
+    assert list(json.loads(_group(conn, world.night)["differs_values"])) == []
     spine = world.frame()
     rel = conn.execute(
         "SELECT rel_path FROM pipeline_files WHERE frame_id = ?", (spine,)
     ).fetchone()[0]
     world.file(rel, measured=2.0, exp=120.0)
     night_measures.rebuild(conn)
-    assert json.loads(_group(conn, world.night)["differs"]) == ["exposure"]
+    assert list(json.loads(_group(conn, world.night)["differs_values"])) == ["exposure"]
     # MisureFrame 200 (`nonConf`): «tempo di posa (120 s e 60 s)», dal piu' lungo
     assert json.loads(_group(conn, world.night)["differs_values"]) == {"exposure": [120.0, 60.0]}
 

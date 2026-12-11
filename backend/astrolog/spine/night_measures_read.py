@@ -146,7 +146,7 @@ def sets(
             "filter": NO_FILTER if g["unfiltered"] else names.get(flt) if flt is not None else None,
             "frames": g["frames"],
             "pending": g["pending"],
-            "differs": json.loads(g["differs"]),
+            "differs": list(json.loads(g["differs_values"])),
             "differs_values": json.loads(g["differs_values"]),
             "pier_side": {"east": g["pier_east"], "west": g["pier_west"]},
             "measures": [_stat(e, by_at.get((*at, e.key)), measuring) for e in MEASURES],

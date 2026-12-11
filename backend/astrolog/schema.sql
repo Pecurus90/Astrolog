@@ -2099,9 +2099,8 @@ CREATE TABLE night_measure_groups (
   unfiltered INTEGER NOT NULL CHECK (unfiltered IN (0, 1) AND (unfiltered = 0 OR filter_id IS NULL)),
   frames     INTEGER NOT NULL CHECK (frames > 0),
   pending    INTEGER NOT NULL CHECK (pending BETWEEN 0 AND frames),  -- senza misura, ancora
-  -- cosa cambia fra i misurati (camera, gain, exposure); vuoto: fondo e rumore si confrontano
-  differs    TEXT NOT NULL CHECK (json_valid(differs) AND json_type(differs) = 'array'),
-  -- per ognuno di differs i valori diversi, i numeri dal piu' grande (tavola MisureFrame `nonConf`)
+  -- cosa cambia fra i misurati (camera, gain, exposure) coi valori, i numeri dal piu' grande
+  -- (tavola MisureFrame `nonConf`); vuoto: fondo e rumore si confrontano
   differs_values TEXT NOT NULL
     CHECK (json_valid(differs_values) AND json_type(differs_values) = 'object'),
   -- i frame col lato del pilastro scritto (PIERSIDE), a est e a ovest (tavola MisureFrame 248)
@@ -2167,7 +2166,6 @@ CREATE TABLE object_measure_groups (
   unfiltered  INTEGER NOT NULL CHECK (unfiltered IN (0, 1) AND (unfiltered = 0 OR filter_id IS NULL)),
   frames      INTEGER NOT NULL CHECK (frames > 0),
   pending     INTEGER NOT NULL CHECK (pending BETWEEN 0 AND frames),
-  differs     TEXT NOT NULL CHECK (json_valid(differs) AND json_type(differs) = 'array'),
   differs_values TEXT NOT NULL
     CHECK (json_valid(differs_values) AND json_type(differs_values) = 'object'),
   pier_east   INTEGER NOT NULL CHECK (pier_east >= 0),  -- come in night_measure_groups
