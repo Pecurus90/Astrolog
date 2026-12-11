@@ -13,8 +13,8 @@ from starlette.datastructures import State
 
 from ..clock import now_iso
 from ..db.transaction import transaction
-from ..fits.walk import subfolders, walk_dir
 from ..pipeline import recognise, roots
+from ..pipeline.walk import subfolders, walk_dir
 from ..spine import folder_move, typeless_answer
 from ..spine.stages import StageName, count_pending
 from . import work
@@ -131,24 +131,15 @@ def probe(
             moved_check=MoveCheck.PLACE_UNREACHABLE,
         )
     deadline = time.monotonic() + PROBE_SECONDS
-    online: list[str] = []
-    unvisited: list[str] = []
-    unreadable: list[str] = []
-    found = walk_dir(
-        canonical,
-        online_only=online,
-        deadline=deadline,
-        unvisited=unvisited,
-        unreadable=unreadable,
-    )
-    moved_from, check = _moved_here(conn, canonical, found, deadline)
+    seen = walk_dir(canonical, deadline=deadline)
+    moved_from, check = _moved_here(conn, canonical, seen.found, deadline)
     return ProbeOut(
         root_path=canonical,
         inside=inside,
         holds=holds,
         reachable=True,
-        fits_count=len(found) + len(online),
-        complete=not (unvisited or unreadable),
+        fits_count=len(seen.found) + len(seen.online_only),
+        complete=not (seen.unvisited or seen.unreachable),
         moved_from=moved_from,
         moved_check=check,
     )
@@ -328,7 +319,7 @@ def _same_folder_at(
         )
     if not root_readable(canonical):
         raise HTTPException(status_code=409, detail={"code": "root_unreachable", "path": canonical})
-    found = walk_dir(canonical, deadline=time.monotonic() + PROBE_SECONDS)
+    found = walk_dir(canonical, deadline=time.monotonic() + PROBE_SECONDS).found
     if not recognise.same_files(conn, folder_id, canonical, found):
         raise HTTPException(status_code=409, detail={"code": "not_the_same_folder"})
     return row, canonical

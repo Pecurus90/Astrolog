@@ -1,8 +1,9 @@
-"""Walk pipeline nuova, portato da `fits/walk.py` coi test. In piu': cartelle collegate seguite
-una volta, `.fts`, compressi `.fz`."""
+"""Il giro delle cartelle, uno solo per la scansione e per il selettore (#141): cartelle collegate
+seguite una volta, `.fts`, compressi `.fz`, cestini del NAS fuori."""
 
 import os
 import stat
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -10,6 +11,7 @@ import pytest
 from astrolog.pipeline import walk
 from astrolog.pipeline.walk import long_path, plain, walk_dir
 from conftest import (
+    CartellaLegata,
     ScanFinta,
     VoceAvvolta,
     VoceFinta,
@@ -405,6 +407,33 @@ def test_a_long_network_path_gets_the_unc_form():
 def test_names_with_spaces_and_accents(tmp_path):
     _touch(str(tmp_path), "IC 405 - Nebulosa Stella Fiammeggiante", "posa n° 1 à.fits")
     assert len(found(tmp_path)) == 1
+
+
+def test_the_folders_to_choose_from_are_the_ones_the_walk_walks(tmp_path, monkeypatch):
+    """L'elenco da cui si sceglie una cartella decide come il walk: niente nascoste, ne' il cestino
+    del NAS; le collegate si', perche' il walk le segue; una voce muta non ferma l'elenco."""
+    root = str(tmp_path)
+    for nome in ("M31", ".cestino", "#recycle", "giunzione", "muta"):
+        os.makedirs(os.path.join(root, nome))
+
+    class _Muta(VoceAvvolta):
+        def is_dir(self, follow_symlinks=True):
+            raise PermissionError("accesso negato (mock)")
+
+    finte = {"giunzione": lambda v: CartellaLegata(v, junction=True), "muta": _Muta}
+    fake_entries(monkeypatch, lambda _c, v: finte[v.name](v) if v.name in finte else v)
+    assert walk.subfolders(root) == ["M31", "giunzione"]
+
+
+def test_the_walk_stops_at_its_deadline_and_says_what_it_left(tmp_path):
+    """Chi ha fretta (la conta di Aggiungi cartella) da' una scadenza: il walk si ferma e dice
+    quali cartelle non ha guardato, cosi' il chiamante sa che il conteggio non e' completo."""
+    root = str(tmp_path)
+    _touch(root, "sub", "a.fits")
+    fermo = walk_dir(root, deadline=time.monotonic() - 1)
+    assert (fermo.found, fermo.unvisited) == ([], [root])
+    intero = walk_dir(root, deadline=time.monotonic() + 60)
+    assert (names(intero.found), intero.unvisited) == ({"a.fits"}, [])
 
 
 def test_the_long_form_of_a_share_is_the_share():

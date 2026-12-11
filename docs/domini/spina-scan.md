@@ -186,7 +186,7 @@ distingue.
 **Un file solo online non si apre.** OneDrive, Dropbox e iCloud lasciano sul disco un
 segnaposto, e aprirlo lo scarica: chi ha l'archivio sotto *Immagini* -- dove Windows mette
 OneDrive per impostazione predefinita -- se lo vedrebbe scaricare tutto alla prima scansione. Il
-segno lo mette il sistema, e si legge **dall'elenco della cartella** (`fits/walk`, con le fonti
+segno lo mette il sistema, e si legge **dall'elenco della cartella** (`pipeline/walk`, con le fonti
 accanto): su Windows solo li' compare. Prima di macOS Sonoma iCloud non metteva il segno ma un
 segnaposto nascosto `.nome.fits.icloud`, che si riconosce dal nome e vale lo stesso. Quei file si
 contano nella ricevuta (`online_only`), si

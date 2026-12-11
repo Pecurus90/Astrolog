@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 521; senza fonte: 0.
-Fonti: C norma: 240; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 153.
+Valori: 517; senza fonte: 0.
+Fonti: C norma: 237; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 152.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -410,15 +410,6 @@ Fonti: C norma: 240; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | _YEAR | `366` | T |
 | _AROUND_MIDNIGHT | `range(-30, 31, 10)` | T |
 | _HAIR | `1e-9` | T |
-
-### fits/walk.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| FILE_ATTRIBUTE_RECALL_ON_OPEN | `0x00040000` | C Microsoft File Attribute Constants |
-| FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS | `0x00400000` | C Microsoft File Attribute Constants |
-| SF_DATALESS | `0x40000000` | C Apple TN3150; xnu sys/stat.h |
-| LONG_PATH_THRESHOLD | `240` | T |
 
 ### frame_previews.py
 

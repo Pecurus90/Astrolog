@@ -1,11 +1,12 @@
 """Iterative, sorted: repeatable scans. Links followed, each real folder walked once: no cycles.
 What stays out is reported, not dropped."""
 
-# Ported from fits/walk.py (ADR 0030): old copy goes with old pipeline.
+import math
 import os
 import re
 import stat
 import sys
+import time
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -51,7 +52,7 @@ def long_path(path: str | os.PathLike[str]) -> str:
     p = str(path)
     if os.name != "nt" or p.startswith("\\\\?\\"):
         return p
-    if len(p) <= LONG_PATH_THRESHOLD and not _trailing_dot_or_space(p):
+    if len(p) <= LONG_PATH_THRESHOLD and not trailing_dot_or_space(p):
         return p
     full = absolute(p)
     if full.startswith("\\\\"):  # \\server\share -> \\?\UNC\server\share
@@ -68,12 +69,12 @@ def plain(path: str) -> str:
 
 def absolute(path: str) -> str:
     """abspath (GetFullPathName) strips trailing dots and spaces: there normpath keeps them."""
-    if _trailing_dot_or_space(path):
+    if trailing_dot_or_space(path):
         return os.path.normpath(os.path.join(os.getcwd(), path))
     return os.path.abspath(path)
 
 
-def _trailing_dot_or_space(path: str) -> bool:
+def trailing_dot_or_space(path: str) -> bool:
     """'night.' made on Mac or Linux: Win32 strips the dot and opens 'night' (Naming Files)."""
     return any(
         part.endswith((".", " ")) and part not in (".", "..") for part in re.split(r"[\\/]", path)
@@ -180,6 +181,8 @@ class Walk:
     hidden: list[str] = field(default_factory=list)
     online_only: list[str] = field(default_factory=list)
     not_fits: Counter[str] = field(default_factory=Counter)  # by extension, "" for none
+    # folders not looked at when the deadline came: the count is partial
+    unvisited: list[str] = field(default_factory=list)
 
 
 def real_key(path: str) -> str:
@@ -227,14 +230,23 @@ def _list_folder(
     return subdirs, links
 
 
-def walk_dir(root: str) -> Walk:
-    """Missing root: nothing found; vanished vs unplugged is caller's check. Folder reached
-    again via link: walked once, by real path first; links by name, same on every system."""
+def subfolders(path: str) -> list[str]:
+    """The subfolders the walk enters, links too, sorted; a folder that does not open raises."""
+    with os.scandir(long_path(path)) as scan:
+        return sorted(e.name for e in scan if _kind(e) in (EntryKind.WALKED, EntryKind.LINKED))
+
+
+def walk_dir(root: str, deadline: float = math.inf) -> Walk:
+    """Missing root: nothing found. Folder reached again via link: walked once, real path first,
+    links by name. Past `deadline` (`time.monotonic`) folders not seen go in `unvisited`."""
     result = Walk()
     seen: set[str] = set()
     stack = [root]
     links: list[str] = []
     while stack or links:
+        if time.monotonic() >= deadline:
+            result.unvisited.extend(sorted([*stack, *links]))
+            break
         current = stack.pop() if stack else links.pop()
         try:
             scan = os.scandir(long_path(current))

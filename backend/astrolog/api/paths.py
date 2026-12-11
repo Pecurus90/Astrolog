@@ -8,7 +8,7 @@ from typing import NoReturn
 
 from fastapi import HTTPException
 
-from ..fits.walk import absolute, long_path, trailing_dot_or_space
+from ..pipeline.walk import absolute, long_path, trailing_dot_or_space
 
 # System zones of Mac and Linux, refused as archive folders.
 BLOCKLIST_POSIX = ("/", "/etc", "/sys", "/proc", "/dev", "/var", "/boot", "/root")

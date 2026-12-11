@@ -13,7 +13,7 @@ from astrolog.api import folders as folders_api
 from astrolog.api import paths
 from astrolog.api.app import create_app
 from astrolog.db.connect import connect
-from astrolog.fits import walk
+from astrolog.pipeline import walk
 from astrolog.pipeline.receipts import SELECT_RUN
 from conftest import online_only, settle, unreadable_dir, write_light
 
@@ -211,6 +211,18 @@ def test_probe(client_vuoto, tmp_path):
     root.rmdir()
     p = client_vuoto.post("/api/v1/folders/probe", json={"root_path": str(root)}).json()
     assert (p["reachable"], p["fits_count"], p["complete"]) == (False, None, None)
+
+
+def test_probe_counts_what_the_scan_reads(client_vuoto, tmp_path):
+    """Issue #141: il conteggio del selettore e' quello della scansione. Un `.fts` e un `.fits.fz`
+    entrano; il cestino del NAS (`#recycle`) no. Prima il selettore diceva 2 invece di 3."""
+    root = tmp_path / "nas"
+    write_light(root / "a.fits")
+    write_light(root / "b.fts", obj="M 2")
+    (root / "c.fits.fz").write_bytes(b"")
+    write_light(root / "#recycle" / "d.fits", obj="M 3")
+    p = client_vuoto.post("/api/v1/folders/probe", json={"root_path": str(root)}).json()
+    assert p["fits_count"] == 3
 
 
 def test_probe_counts_the_online_only_files_too(client_vuoto, tmp_path, monkeypatch):

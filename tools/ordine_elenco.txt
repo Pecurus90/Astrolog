@@ -1,7 +1,6 @@
 # Disordine ancora da sistemare (tools/ordine.py, passo 44.3.2.1). Solo si accorcia.
 # strumento<TAB>file<TAB>voce; una voce nuova e' rosso, una sparita si toglie con --riscrivi.
 jscpd	backend/astrolog/api/objects.py | backend/astrolog/api/objects.py	python
-jscpd	backend/astrolog/fits/walk.py | backend/astrolog/pipeline/walk.py	python
 jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql
 jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql
 jscpd	frontend/src/ModuloDelPezzo.tsx | frontend/src/ModuloDelPezzo.tsx	tsx

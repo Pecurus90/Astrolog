@@ -411,6 +411,41 @@ backend/astrolog/weather/view.py _skies -> backend/astrolog/spine/moon_calendar.
 backend/astrolog/weather/view.py _skies -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella da' il buio delle notti dell'archivio
 backend/astrolog/weather/view.py _skies -> backend/astrolog/ephemeris/moon.py night_track: diversa perche' quella calcola il tracciato di una notte
 backend/astrolog/weather/view.py _skies -> backend/astrolog/spine/identify.py _said_site: diversa perche' quella legge il sito detto di un frame
+backend/astrolog/api/folders.py probe -> backend/astrolog/api/folders.py _same_folder_at: diversa perche' quella controlla che la cartella spostata sia la stessa
+backend/astrolog/api/folders.py probe -> backend/astrolog/api/folders.py _moved_here: diversa perche' quella cerca una cartella spostata qui
+backend/astrolog/api/folders.py probe -> backend/astrolog/api/paths.py validate_root: diversa perche' quella valida un percorso
+backend/astrolog/api/folders.py probe -> backend/astrolog/api/folders.py _overlapping: diversa perche' quella trova le cartelle che si sovrappongono
+backend/astrolog/api/folders.py probe -> backend/astrolog/api/folders.py _reachable: diversa perche' quella chiede a molte cartelle se rispondono
+backend/astrolog/api/folders.py _same_folder_at -> backend/astrolog/api/folders.py move_folder: diversa perche' quella e' la rotta che sposta e chiama questa
+backend/astrolog/api/folders.py _same_folder_at -> backend/astrolog/api/folders.py create_folder: diversa perche' quella registra una cartella nuova
+backend/astrolog/api/folders.py _same_folder_at -> backend/astrolog/api/paths.py validate_root: diversa perche' quella valida un percorso
+backend/astrolog/api/folders.py _same_folder_at -> backend/astrolog/api/scan.py start_scan: diversa perche' quella avvia una scansione
+backend/astrolog/api/folders.py _same_folder_at -> backend/astrolog/api/folders.py browse: diversa perche' quella elenca le sottocartelle da scegliere
+backend/astrolog/pipeline/walk.py long_path -> backend/astrolog/pipeline/walk.py plain: diversa perche' quella toglie la forma lunga che questa mette
+backend/astrolog/pipeline/walk.py long_path -> backend/astrolog/pipeline/recognise.py _rel: diversa perche' quella da' un percorso relativo
+backend/astrolog/pipeline/walk.py long_path -> backend/astrolog/pipeline/frame_row.py folder_key: diversa perche' quella fa la chiave di una cartella
+backend/astrolog/pipeline/walk.py long_path -> backend/astrolog/spine/frame_folder.py key_of_path: diversa perche' quella fa la chiave di un percorso
+backend/astrolog/pipeline/walk.py long_path -> backend/astrolog/frame_previews.py folder_of: diversa perche' quella sceglie la cartella delle anteprime
+backend/astrolog/pipeline/walk.py absolute -> backend/astrolog/pipeline/changes.py _rel: diversa perche' quella da' un percorso relativo
+backend/astrolog/pipeline/walk.py absolute -> backend/astrolog/pipeline/roots.py normalized: diversa perche' quella normalizza una radice per confrontarla
+backend/astrolog/pipeline/walk.py absolute -> backend/astrolog/pipeline/walk.py trailing_dot_or_space: diversa perche' quella dice se c'e' un punto o uno spazio in coda
+backend/astrolog/pipeline/walk.py absolute -> backend/astrolog/spine/backup.py path_for: diversa perche' quella sceglie il file del backup
+backend/astrolog/pipeline/walk.py absolute -> backend/astrolog/pipeline/roots.py _unquoted: diversa perche' quella toglie le virgolette
+backend/astrolog/pipeline/walk.py trailing_dot_or_space -> backend/astrolog/api/paths.py _resolved: diversa perche' quella risolve un percorso scritto
+backend/astrolog/pipeline/walk.py trailing_dot_or_space -> backend/astrolog/pipeline/changes.py _rel: diversa perche' quella da' un percorso relativo
+backend/astrolog/pipeline/walk.py trailing_dot_or_space -> backend/astrolog/pipeline/walk.py absolute: diversa perche' quella fa il percorso assoluto
+backend/astrolog/pipeline/walk.py trailing_dot_or_space -> backend/astrolog/spine/catalog_sky.py read_part: diversa perche' quella legge una parte del catalogo
+backend/astrolog/pipeline/walk.py trailing_dot_or_space -> backend/astrolog/spine/planner_object.py _column: diversa perche' quella sceglie una colonna del Planner
+backend/astrolog/pipeline/walk.py subfolders -> backend/astrolog/pipeline/walk.py _list_folder: diversa perche' quella smista le voci di una cartella del giro
+backend/astrolog/pipeline/walk.py subfolders -> backend/astrolog/api/folders.py browse: diversa perche' quella e' la rotta che chiama questa
+backend/astrolog/pipeline/walk.py subfolders -> backend/astrolog/pipeline/walk.py _kind: diversa perche' quella dice il tipo di una voce, questa la usa
+backend/astrolog/pipeline/walk.py subfolders -> backend/astrolog/pipeline/walk.py walk_dir: diversa perche' quella percorre l'albero, questa elenca un livello
+backend/astrolog/pipeline/walk.py subfolders -> backend/astrolog/pipeline/changes.py _emptied: diversa perche' quella trova le cartelle svuotate
+backend/astrolog/pipeline/walk.py walk_dir -> backend/astrolog/pipeline/walk.py _list_folder: diversa perche' quella smista un livello del giro
+backend/astrolog/pipeline/walk.py walk_dir -> backend/astrolog/pipeline/scan.py _lost: diversa perche' quella trova i file persi
+backend/astrolog/pipeline/walk.py walk_dir -> backend/astrolog/pipeline/reading.py _same: diversa perche' quella confronta due letture
+backend/astrolog/pipeline/walk.py walk_dir -> backend/astrolog/pipeline/scan.py _scan_root: diversa perche' quella scansiona una radice e chiama questa
+backend/astrolog/pipeline/walk.py walk_dir -> backend/astrolog/pipeline/walk.py subfolders: diversa perche' quella elenca un livello per il selettore
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

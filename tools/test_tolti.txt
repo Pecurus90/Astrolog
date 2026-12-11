@@ -1050,3 +1050,22 @@ test_the_hours_are_those_of_the_poses_that_say_when - Issue #141, Marco: il fram
 l'ora giudicata dipende dalla finestra della notte - Issue #141: la finestra giudicata la scrive il backend per ora e per fascia; la prova passa a test_hours_and_bands_say_whether_the_verdict_judged_them
 dal buio, dal nautico o dal Sole sotto l'orizzonte - Issue #141: buioDellaNotte legge il flag del backend; diventa "dalle fasce che il backend dice giudicate, o dal solo buio"
 i tratti uniti, le ore contate; tutta la notte quando coprono la finestra - Issue #141: "tutta la notte" lo dice il backend (`all_night`); diventa "i tratti uniti, le ore contate; tutta la notte quando il backend dice che coprono"
+test_a_file_that_is_not_on_the_disk_is_not_collected - Issue #141: fits/walk.py tolto, il giro e' uno; lo stesso test resta in test_pipeline_walk.py
+test_a_file_whose_sign_cannot_be_read_is_taken_as_on_the_disk - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_a_folder_symlink_is_not_followed_so_the_walk_cannot_loop - Issue #141: il giro unico segue i collegamenti una volta; prova in test_a_link_back_to_an_ancestor_does_not_loop
+test_a_folder_that_breaks_while_listed_is_unreadable_and_the_walk_goes_on - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_a_junction_is_not_followed_and_is_named - Issue #141: il giro unico segue le giunzioni; prova in test_a_linked_folder_is_walked
+test_a_link_to_a_file_is_not_named_as_a_folder - Issue #141: il giro unico raccoglie il file collegato; prova in test_a_link_to_a_file_is_collected_as_a_file
+test_a_long_network_path_gets_the_unc_form - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_an_entry_that_cannot_be_asked_is_not_taken_for_a_link - Issue #141: il giro unico; prova in test_an_entry_that_cannot_be_asked_is_looked_at_as_a_file
+test_an_old_icloud_placeholder_counts_as_online_only - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_collects_fits_and_fit_recursively_and_ignores_the_rest - Issue #141: il giro unico; prova in test_collects_every_fits_extension_and_its_compressed_form_and_ignores_the_rest
+test_deep_tree_does_not_recurse - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_empty_and_missing_folders - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_hidden_folders_are_not_walked_so_the_bin_stays_out - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_names_with_spaces_and_accents - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_order_is_deterministic - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_paths_beyond_260_characters - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_the_linked_folders_are_named_in_order - Issue #141: il giro unico segue i collegamenti, non li elenca a parte
+test_the_mac_twin_files_are_not_collected - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_unreadable_subfolder_is_reported_not_swallowed - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py

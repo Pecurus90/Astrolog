@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5356 (funzioni 2925, componenti 409, costanti 2022).
+Voci: 5339 (funzioni 2916, componenti 409, costanti 2014).
 
 ## backend/astrolog/__main__.py
 
@@ -1005,27 +1005,6 @@ Voci: 5356 (funzioni 2925, componenti 409, costanti 2022).
 - `solved` funzione: `PLTSOLVD` true, `WCSAXES`, or the CD matrix. A bare `CRVAL1` is the mount's pointing, not a solution.
 - `wcs_rotation_deg` funzione: CROTA2 convention in [0, 360). A matrix without `CD1_2` reads 0 (WCS Paper I); with `CD1_2` and `CD2_2` both zero it is degenerate and the angle stays unknown.
 - `wcs_scale` funzione: Arcseconds per pixel, binning included: from the CD matrix (a missing cell reads 0, WCS Paper I), falling back to `CDELT1`.
-
-## backend/astrolog/fits/walk.py
-
-- `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS` costante: Windows flag of a placeholder whose data downloads when read.
-- `FILE_ATTRIBUTE_RECALL_ON_OPEN` costante: An online-only placeholder downloads when opened. Windows, *File Attribute Constants* (Microsoft): RECALL_ON_OPEN shows only in a listing, so the flag is read from it, not from a separate stat.
-- `FITS_EXTENSION_RE` costante: a FITS file name
-- `ICLOUD_STUB_RE` costante: Before macOS Sonoma iCloud left a hidden `.Name.fits.icloud` stub instead of a flag (The Eclectic Light Company, *How iCloud Drive works in macOS Sonoma*): recognised by name on any system.
-- `LONG_PATH_THRESHOLD` costante: under MAX_PATH 260 (Microsoft)
-- `PLATFORM` costante: One constant, so tests can set it and exercise every branch on any machine.
-- `SF_DATALESS` costante: Mac, in `st_flags`
-- `_NOT_ON_DISK` costante: Per system: the stat field, and the bits that mean "not on disk". Linux has no such flag.
-- `_apple_double` funzione: The `._M42.fits` twin macOS writes beside every file on a stick or a NAS: Finder metadata, not a FITS, and without this every frame passed through a Mac would count as unread.
-- `_hidden` funzione: Trash and service folders are hidden on all three systems, and a trash holds frames the user DELETED. The property, not a name list; the root the user picks never passes here.
-- `_kind` funzione: A link or a Windows junction is not followed: for Python a junction is a plain folder, and only `is_junction` tells it apart. An entry that does not answer is looked at as a file.
-- `_list_folder` funzione: Sorts one folder's entries into the lists.
-- `_online_only` funzione: The flag comes with the listing (free on Windows, an lstat on the Mac); where the system has none it is not asked, and an unreadable flag means on disk.
-- `absolute` funzione: abspath (GetFullPathName) strips trailing dots and spaces: there normpath keeps them.
-- `long_path` funzione: A network folder needs `\\?\UNC\server\share\...`, not `\\?\\\server\share`; with the prefix, forward slashes are not separators (Windows, *Maximum Path Length Limitation*).
-- `subfolders` funzione: The subfolders the walk would enter, sorted; a folder that does not open raises.
-- `trailing_dot_or_space` funzione: 'night.' made on Mac or Linux: Win32 strips the dot and opens 'night' (Naming Files).
-- `walk_dir` funzione: A missing root gives an empty list: telling a vanished folder from an unplugged disk is the caller's check. Past `deadline` (`time.monotonic`) the folders not seen go in `unvisited`.
 
 ## backend/astrolog/frame_previews.py
 
@@ -2233,12 +2212,13 @@ Voci: 5356 (funzioni 2925, componenti 409, costanti 2022).
 - `_kind` funzione: Linked folder (symlink, Windows junction) walked too, after real ones: `is_dir` follows it. Entry not answering: looked at as file.
 - `_list_folder` funzione: Sorts one folder's entries into `result`; returns subfolders and linked ones to walk.
 - `_online_only` funzione: Flag comes with listing (free on Windows, lstat on Mac); system without one: not asked. Unreadable flag: on disk.
-- `_trailing_dot_or_space` funzione: 'night.' made on Mac or Linux: Win32 strips the dot and opens 'night' (Naming Files).
 - `absolute` funzione: abspath (GetFullPathName) strips trailing dots and spaces: there normpath keeps them.
 - `long_path` funzione: Network folder needs `\\?\UNC\server\share\...`, not `\\?\\\server\share`; with prefix, forward slashes aren't separators (Windows, *Maximum Path Length Limitation*).
 - `plain` funzione: Undoes long_path: `\\?\UNC\srv` is `\\srv` (Maximum Path Length).
 - `real_key` funzione: A path's comparison key on this disk: links resolved, case folded by os.path.normcase (Windows only); roots._keys folds the rest.
-- `walk_dir` funzione: Missing root: nothing found; vanished vs unplugged is caller's check. Folder reached again via link: walked once, by real path first; links by name, same on every system.
+- `subfolders` funzione: The subfolders the walk enters, links too, sorted; a folder that does not open raises.
+- `trailing_dot_or_space` funzione: 'night.' made on Mac or Linux: Win32 strips the dot and opens 'night' (Naming Files).
+- `walk_dir` funzione: Missing root: nothing found. Folder reached again via link: walked once, real path first, links by name. Past `deadline` (`time.monotonic`) folders not seen go in `unvisited`.
 
 ## backend/astrolog/place.py
 

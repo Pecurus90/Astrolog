@@ -14,9 +14,9 @@ from fastapi.testclient import TestClient
 from astrolog.api import folders
 from astrolog.api.app import create_app
 from astrolog.db.connect import connect
-from astrolog.fits import walk as fits_walk
-from astrolog.fits.walk import walk_dir
 from astrolog.pipeline import recognise
+from astrolog.pipeline import walk as pipeline_walk
+from astrolog.pipeline.walk import walk_dir
 from astrolog.spine import typeless, typeless_folders
 from astrolog.spine.declarations import TypeAnswer
 from conftest import (
@@ -220,7 +220,7 @@ def test_a_file_that_cannot_be_read_proves_nothing(client_vuoto, tmp_path, db_pa
     (new / "a.fits").write_bytes(b"non un FITS")
     c = connect(db_path)
     try:
-        assert recognise.same_files(c, f["id"], str(new), walk_dir(str(new))) is False
+        assert recognise.same_files(c, f["id"], str(new), walk_dir(str(new)).found) is False
     finally:
         c.close()
 
@@ -365,7 +365,7 @@ def test_recognising_stops_reading_headers_at_the_deadline(
 
     monkeypatch.setattr(recognise, "scan_file", slow)
     monkeypatch.setattr(recognise, "time", SimpleNamespace(monotonic=lambda: clock[0]))
-    found = walk_dir(f["root_path"])
+    found = walk_dir(f["root_path"]).found
     c = connect(db_path)
     try:
         assert recognise.same_files(c, f["id"], f["root_path"], found, deadline=1.5) is None
@@ -388,7 +388,7 @@ def test_at_the_deadline_no_header_is_read(client_vuoto, tmp_path, db_path, monk
     monkeypatch.setattr(recognise, "time", SimpleNamespace(monotonic=lambda: 7.0))
     c = connect(db_path)
     try:
-        found = walk_dir(f["root_path"])
+        found = walk_dir(f["root_path"]).found
         assert recognise.same_files(c, f["id"], f["root_path"], found, deadline=7.0) is None
     finally:
         c.close()
@@ -421,7 +421,7 @@ def test_a_folder_that_has_not_said_whether_it_answers_is_not_skipped_as_gone(
     monkeypatch.setattr(folders, "time", still)
     monkeypatch.setattr(recognise, "time", still)
     # the walk too: on a slow runner 0.3 s of real time ended it before the probe looked
-    monkeypatch.setattr(fits_walk, "time", still)
+    monkeypatch.setattr(pipeline_walk, "time", still)
     try:
         p = _probe(client_vuoto, copy)
     finally:
@@ -455,7 +455,7 @@ def test_a_silent_unrelated_folder_does_not_hide_a_move(client_vuoto, tmp_path, 
     monkeypatch.setattr(folders, "PROBE_SECONDS", 0.3)
     monkeypatch.setattr(folders, "time", still)
     monkeypatch.setattr(recognise, "time", still)
-    monkeypatch.setattr(fits_walk, "time", still)
+    monkeypatch.setattr(pipeline_walk, "time", still)
     try:
         p = _probe(client_vuoto, new)
     finally:
