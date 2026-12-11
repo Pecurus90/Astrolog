@@ -3897,8 +3897,20 @@ export interface components {
              */
             rigs: components["schemas"]["FrameRig"][];
         };
-        /** FilterRowIn */
+        /**
+         * FilterRowIn
+         * @description Gain, offset and binning all left out: Impostazioni > N.I.N.A. (a row just added).
+         */
         FilterRowIn: {
+            /**
+             * Gain
+             * @description Null: as in N.I.N.A.
+             */
+            gain?: number | null;
+            /** Offset */
+            offset?: number | null;
+            /** Binning */
+            binning?: number | null;
             /**
              * Filter
              * @description Gear's name; the trial setup's rows: the passband; null: no filter.
@@ -3914,15 +3926,6 @@ export interface components {
              * @description Null: the start of Impostazioni.
              */
             exposure_s?: number | null;
-            /**
-             * Gain
-             * @description Null: as in N.I.N.A.; gain, offset and binning all left out: Impostazioni > N.I.N.A. (a row just added).
-             */
-            gain?: number | null;
-            /** Offset */
-            offset?: number | null;
-            /** Binning */
-            binning?: number | null;
             /**
              * Frames
              * @description Stars (tavola v93 Planner:965): the goal is frames x exposure.
@@ -4549,21 +4552,6 @@ export interface components {
          */
         GoalIn: {
             /**
-             * Filter
-             * @description The filter's name as Gear shows it; null: no filter.
-             */
-            filter: string | null;
-            /**
-             * Panel
-             * @description 0 the whole field, else the mosaic panel.
-             * @default 0
-             */
-            panel: number;
-            /** Goal S */
-            goal_s?: number | null;
-            /** Exposure S */
-            exposure_s?: number | null;
-            /**
              * Gain
              * @description Null: as in N.I.N.A.
              */
@@ -4572,6 +4560,27 @@ export interface components {
             offset?: number | null;
             /** Binning */
             binning?: number | null;
+            /**
+             * Filter
+             * @description Gear's name; the trial setup's rows: the passband; null: no filter.
+             */
+            filter: string | null;
+            /**
+             * Goal S
+             * @description Per panel; null: to write.
+             */
+            goal_s?: number | null;
+            /**
+             * Exposure S
+             * @description Null: the start of Impostazioni.
+             */
+            exposure_s?: number | null;
+            /**
+             * Panel
+             * @description 0 the whole field, else the mosaic panel.
+             * @default 0
+             */
+            panel: number;
         };
         /**
          * GoalOut
@@ -9217,7 +9226,10 @@ export interface components {
              */
             for_months: number;
         };
-        /** Start */
+        /**
+         * Start
+         * @description N.I.N.A.'s numbers of a row: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row.
+         */
         Start: {
             /**
              * Gain

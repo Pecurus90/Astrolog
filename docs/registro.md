@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 514; senza fonte: 0.
-Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 152.
+Valori: 512; senza fonte: 0.
+Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 150.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -70,8 +70,6 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| FilterRowIn.filter | `max_length=200,` | T |
-| FilterRowIn.binning | `Field(None, ge=1, le=4)` | T |
 | FilterRowIn.frames | `le=10000,` | T |
 | CreateIn.filters | `max_length=64,` | T |
 | CreateIn.star_filters | `Field(None, max_length=64)` | T |
@@ -102,7 +100,8 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | Framing.rotation_deg | `Field(ge=0, lt=180, description="North through East, 0-180.")` | P ADR 0023 |
 | Framing.overlap_pct | `Field(default=20, ge=0, lt=100)` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
 | _Name | `Annotated[str, StringConstraints(strip_whitespace=True, min_length=...` | T |
-| GoalIn.binning | `Field(default=None, ge=1, le=4)` | T |
+| Start.binning | `Field(default=None, ge=1, le=4)` | T |
+| GoalRow.filter | `max_length=200,` | T |
 
 ### api/models_selection.py
 
@@ -229,12 +228,6 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | Key | `Annotated[str, Query(max_length=500)]` | T |
-
-### api/settings_nina.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| Start.binning | `Field(default=None, ge=1, le=4)` | T |
 
 ### api/sites.py
 

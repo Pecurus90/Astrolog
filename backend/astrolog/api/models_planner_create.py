@@ -8,27 +8,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ..spine.planner_create import Scheme
 from ..spine.project_panels import MOSAIC_MAX
 from .models_planner_frame import TrialIn
-from .models_projects import Priority
+from .models_projects import GoalRow, Priority
 
 
-class FilterRowIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class FilterRowIn(GoalRow):
+    """Gain, offset and binning all left out: Impostazioni > N.I.N.A. (a row just added)."""
 
-    filter: str | None = Field(
-        min_length=1,
-        max_length=200,  # [T] a guard
-        description="Gear's name; the trial setup's rows: the passband; null: no filter.",
-    )
-    goal_s: float | None = Field(None, gt=0, description="Per panel; null: to write.")
-    exposure_s: float | None = Field(None, gt=0, description="Null: the start of Impostazioni.")
-    gain: int | None = Field(
-        None,
-        ge=0,
-        description="Null: as in N.I.N.A.; gain, offset and binning all left out: "
-        "Impostazioni > N.I.N.A. (a row just added).",
-    )
-    offset: int | None = Field(None, ge=0)
-    binning: int | None = Field(None, ge=1, le=4)  # [T] a guard, as the schema
     frames: int | None = Field(
         None,
         ge=1,

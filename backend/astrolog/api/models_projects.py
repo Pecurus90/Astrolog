@@ -3,7 +3,7 @@ it. A project's name is its object unless the user writes one."""
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from ..levels import SamplingClass
 from ..spine.project_panels import MOSAIC_MAX
@@ -35,16 +35,32 @@ ProjectName = Annotated[
 ]
 
 
-class GoalIn(BaseModel):
-    """gain, offset, binning not sent keep what the row had: Modifica sends hours only."""
+class Start(BaseModel):
+    """N.I.N.A.'s numbers of a row: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row."""
 
-    filter: str | None = Field(description="The filter's name as Gear shows it; null: no filter.")
-    panel: int = Field(default=0, ge=0, description="0 the whole field, else the mosaic panel.")
-    goal_s: float | None = Field(default=None, gt=0)
-    exposure_s: float | None = Field(default=None, gt=0)
     gain: int | None = Field(default=None, ge=0, description="Null: as in N.I.N.A.")
     offset: int | None = Field(default=None, ge=0)
     binning: int | None = Field(default=None, ge=1, le=4)  # [T] a guard, as the schema
+
+
+class GoalRow(Start):
+    """One filter row of a project, as Crea and Progetti send it: one set of rules (#141)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    filter: str | None = Field(
+        min_length=1,
+        max_length=200,  # [T] a guard
+        description="Gear's name; the trial setup's rows: the passband; null: no filter.",
+    )
+    goal_s: float | None = Field(None, gt=0, description="Per panel; null: to write.")
+    exposure_s: float | None = Field(None, gt=0, description="Null: the start of Impostazioni.")
+
+
+class GoalIn(GoalRow):
+    """gain, offset, binning not sent keep what the row had: Modifica sends hours only."""
+
+    panel: int = Field(default=0, ge=0, description="0 the whole field, else the mosaic panel.")
 
 
 class GoalOut(BaseModel):

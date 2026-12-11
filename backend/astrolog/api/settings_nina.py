@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from ..db.transaction import transaction
 from .deps import get_db
+from .models_projects import Start
 
 router = APIRouter(prefix="/api/v1", tags=["settings"])
 
@@ -26,12 +27,6 @@ _WRITE = (
     ' "offset" = excluded."offset", binning = excluded.binning'
 )
 _FIELDS = ("gain", "offset", "binning")  # the numbers a camera's band start holds
-
-
-class Start(BaseModel):
-    gain: int | None = Field(default=None, ge=0, description="Null: as in N.I.N.A.")
-    offset: int | None = Field(default=None, ge=0)
-    binning: int | None = Field(default=None, ge=1, le=4)  # [T] a guard, as the schema
 
 
 class CameraStart(BaseModel):

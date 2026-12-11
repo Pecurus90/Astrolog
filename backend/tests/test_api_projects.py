@@ -46,6 +46,16 @@ def _crea(client, rig, **altro):
     return client.post(URL, json=body)
 
 
+@pytest.mark.parametrize(
+    "riga",
+    [{"filter": "", "goal_s": 3600}, {"filter": "Ha", "goal_s": 3600, "frames": 5}],
+)
+def test_a_goal_row_follows_cras_rules_an_empty_filter_or_an_unknown_field_is_refused(banco, riga):
+    """Una riga obiettivo e una riga di Crea sono la stessa riga (#141): stesse regole."""
+    client, rig = banco
+    assert _crea(client, rig, goals=[riga]).status_code == 422
+
+
 def test_a_new_project_counts_the_frames_already_shot(banco):
     client, rig = banco
     r = _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 3600}])
