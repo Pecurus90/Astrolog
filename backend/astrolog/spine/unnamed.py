@@ -12,9 +12,9 @@ from ..clock import NIGHT_SQL, local_iso
 from ..db.row import Row
 from ..units import angular_separation_deg, field_deg, scale_arcsec_px
 from ..vocab.header_value import normalize_header_value
+from . import counts, object_answer
 from . import declarations as decl
 from . import frame_folder as folder
-from . import object_answer
 from .object_answer import Answer, TargetKind
 from .stages import SKY_TRIED, WAITING_SQL, StageName, invalidate
 
@@ -38,10 +38,10 @@ WHERE unnamed_key IS NOT NULL AND json_extract(unnamed_key, '$[0]') IS ?
 # object would turn a calibration into hours. `EXISTS`, or SQLite starts from every frame's stages.
 _BY_GROUP = f"""
 SELECT f.unnamed_key AS key, MIN(f.instrument_raw) AS instrument_raw,
-  MIN(f.telescope_raw) AS telescope_raw, SUM(f.copy_of IS NULL AND f.set_aside IS NULL) AS n,
-  COALESCE(SUM(f.exposure_s) FILTER (WHERE f.copy_of IS NULL AND f.set_aside IS NULL), 0)
+  MIN(f.telescope_raw) AS telescope_raw, SUM({counts.COUNTED}) AS n,
+  COALESCE(SUM(f.exposure_s) FILTER (WHERE {counts.COUNTED}), 0)
     AS integration_s,
-  SUM(f.copy_of IS NULL AND f.set_aside IS NULL AND f.exposure_s IS NULL) AS untimed,
+  SUM({counts.COUNTED} AND f.exposure_s IS NULL) AS untimed,
   MIN(f.date_obs) AS first_frame, MAX(f.date_obs) AS last_frame, MIN(f.local_tz) AS tz
 FROM frames f {folder.JOIN}
 WHERE f.unnamed_key IS NOT NULL AND NOT ({WAITING_SQL}) AND {SKY_TRIED.format(frame="f.id")} AND (

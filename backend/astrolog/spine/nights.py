@@ -82,7 +82,7 @@ FROM nights n WHERE n.id IN {{listed}}
 # Objects with or without a night: `identify` names them before `group` places them.
 _TOTALS = f"""SELECT{counts.counts_on(counts.Subject.ARCHIVE)},
        (SELECT COUNT(DISTINCT f.object_id) FROM frames f
-         WHERE f.copy_of IS NULL AND f.set_aside IS NULL) AS objects,
+         WHERE {counts.COUNTED}) AS objects,
        (SELECT COUNT(*) FROM nights n WHERE {counts.SHOWN_NIGHT}) AS nights"""  # noqa: S608
 
 # Asked for the whole page at once, never per row.
@@ -90,7 +90,7 @@ _OBJECTS = f"""
 SELECT f.night_id, o.id AS object_id, o.catalog_slug,{obj.NAME_COLUMNS},
        {counts.AGGREGATE}, {counts.UNTIMED}
 FROM frames f JOIN objects o ON o.id = f.object_id
-WHERE f.night_id IN {{listed}} AND f.copy_of IS NULL AND f.set_aside IS NULL
+WHERE f.night_id IN {{listed}} AND {counts.COUNTED}
 GROUP BY f.night_id, o.id
 {counts.ORDER_BY_TIME}, o.id
 """  # noqa: S608 - `listed` is a placeholder, not a value

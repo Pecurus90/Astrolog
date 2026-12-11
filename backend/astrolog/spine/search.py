@@ -151,13 +151,13 @@ _NAMED_MOSAIC = (
     # its common name too, as an object of that entry is found by it
     " OR EXISTS (SELECT 1 FROM catalog_entries e WHERE e.slug = " + archive.OF_SLUG + " AND "
     + _whole("e.common_name") + ")))"
-    " AND f.copy_of IS NULL AND f.set_aside IS NULL AND f.night_id IS NOT NULL)"
+    f" AND {counts.COUNTED} AND f.night_id IS NOT NULL)"
 )  # fmt: skip
 # Nights with frames of an object or a confirmed mosaic so named, read from the frames.
 _BY_OBJECT = (
     "(n.id IN (SELECT f.night_id FROM frames f WHERE f.object_id IN "  # noqa: S608
     + _NAMED_OBJECTS
-    + " AND f.copy_of IS NULL AND f.set_aside IS NULL AND f.night_id IS NOT NULL)"
+    + f" AND {counts.COUNTED} AND f.night_id IS NOT NULL)"
     + _NAMED_MOSAIC
     + ")"
 )

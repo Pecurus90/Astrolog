@@ -21,7 +21,7 @@ _FRAMES = f"""
 SELECT i.id, COUNT(f.id) AS frames
 FROM instruments i
 LEFT JOIN (frames f LEFT JOIN rigs g ON g.id = f.rig_id)
-       ON f.copy_of IS NULL AND f.set_aside IS NULL
+       ON {counts.COUNTED}
       AND {counts.of(counts.Subject.INSTRUMENT, rigs_joined=True)}
 WHERE i.id IN (SELECT value FROM json_each(?))
 GROUP BY i.id

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from ..db import derived_fresh
 from ..db.replace_table import replace_rows
 from ..frame_type import FrameType
-from . import archive_finished, project_offers
+from . import archive_finished, counts, project_offers
 from .archive import OF_SLUG
 from .declarations import (  # the spine's door to the filter words (ADR 0030)
     MOSAIC_FIELD,
@@ -30,7 +30,7 @@ _NIGHT_JOIN = "LEFT JOIN nights n ON n.id = f.night_id"
 LAST_NIGHTS = f"""
 SELECT pf.project_id, MAX({_NIGHT}) FROM project_frames pf JOIN frames f ON f.id = pf.frame_id
 {_NIGHT_JOIN}
-WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY pf.project_id
+WHERE {counts.COUNTED} GROUP BY pf.project_id
 """  # noqa: S608 - constant fragments
 
 # A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).

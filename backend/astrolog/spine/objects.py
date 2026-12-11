@@ -7,6 +7,7 @@ from enum import StrEnum
 from typing import Any, cast
 
 from ..db.row import Row
+from . import counts
 
 # A name is two steps, not a column: the primary in `object_names`, else the catalog's name for the
 # slug (`docs/domini/spina-identify.md`, the three invariants of an object's name).
@@ -79,7 +80,7 @@ def subjects_sql(per: str, source: str = "frames f", where: str = "") -> str:
     return f"""
 SELECT s.owner, o.id, o.catalog_slug, {NAME_COLUMNS}
 FROM (SELECT DISTINCT {per} AS owner, f.object_id FROM {source}
-      WHERE f.copy_of IS NULL AND f.set_aside IS NULL {where}) s
+      WHERE {counts.COUNTED} {where}) s
 JOIN objects o ON o.id = s.object_id
 """  # noqa: S608 - constant fragments from the caller
 

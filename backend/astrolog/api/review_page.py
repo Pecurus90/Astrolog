@@ -10,6 +10,7 @@ from ..place import by_distance, distance_km
 from ..site_of import coordinates_answers, known_sites, site_at
 from ..spine import coordinates as places
 from ..spine import (
+    counts,
     filters_used,
     frame_proofs,
     gear,
@@ -296,8 +297,7 @@ def subjects_by(
     groups: dict[Any, dict[str, Any]] = {}
     for key, object_id, n in conn.execute(
         f"SELECT {owner} AS owner, f.object_id, COUNT(*) AS n FROM {source}"  # noqa: S608
-        f" WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.object_id IS NOT NULL {where}"
-        + _BY_OWNER,
+        f" WHERE {counts.COUNTED} AND f.object_id IS NOT NULL {where}" + _BY_OWNER,
         args,
     ):
         obj.count_subject(groups.setdefault(key, {}), object_id, n)

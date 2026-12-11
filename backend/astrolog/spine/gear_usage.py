@@ -38,7 +38,7 @@ SELECT i.id, i.kind, {_USED}
 FROM instruments i LEFT JOIN (
   SELECT l.piece AS id, {_COUNTS}
   FROM ({counts.PIECE_FRAMES}) l JOIN frames f ON f.id = l.frame
-  WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY l.piece
+  WHERE {counts.COUNTED} GROUP BY l.piece
 ) u ON u.id = i.id
 """  # noqa: S608 - constant fragments of the spine, not user values
 
@@ -47,7 +47,7 @@ _RIGS = f"""
 SELECT g.id, {_USED}
 FROM rigs g LEFT JOIN (
   SELECT f.rig_id AS id, {_COUNTS} FROM frames f
-  WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.rig_id IS NOT NULL GROUP BY f.rig_id
+  WHERE {counts.COUNTED} AND f.rig_id IS NOT NULL GROUP BY f.rig_id
 ) u ON u.id = g.id
 {counts.ORDER_BY_TIME}, g.id
 """  # noqa: S608 - constant fragments of the spine, not user values
@@ -57,7 +57,7 @@ _FILTERS = f"""
 SELECT x.id, {_USED}
 FROM filters x LEFT JOIN (
   SELECT f.filter_id AS id, {_COUNTS} FROM frames f
-  WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.filter_id IS NOT NULL GROUP BY f.filter_id
+  WHERE {counts.COUNTED} AND f.filter_id IS NOT NULL GROUP BY f.filter_id
 ) u ON u.id = x.id
 WHERE x.is_none = 0
 {counts.ORDER_BY_TIME}, x.name
@@ -72,12 +72,12 @@ WHERE f.rig_id IN {listed} AND f.copy_of IS NULL
 
 # What a rig's frames used besides optics and camera, in the card's order. Written copies do not
 # count, as in the hours; "no filter" is not a filter you own.
-_PIECE_PART = """
-SELECT f.rig_id, '{kind}' AS kind, f.{kind}_id AS piece_id, NULL AS software, COUNT(*) AS frames
-FROM frames f WHERE f.copy_of IS NULL AND f.set_aside IS NULL
-  AND f.rig_id IS NOT NULL AND f.{kind}_id IS NOT NULL
-GROUP BY f.rig_id, f.{kind}_id
-"""
+_PIECE_PART = f"""
+SELECT f.rig_id, '{{kind}}' AS kind, f.{{kind}}_id AS piece_id, NULL AS software, COUNT(*) AS frames
+FROM frames f WHERE {counts.COUNTED}
+  AND f.rig_id IS NOT NULL AND f.{{kind}}_id IS NOT NULL
+GROUP BY f.rig_id, f.{{kind}}_id
+"""  # noqa: S608 - constant fragments of the spine
 # Piece kinds a frame links in a column of its own, in the rig card's order: mount, then the kinds
 # the frame names, then those only the user chooses.
 _PIECE_KINDS = (InstrumentKind.MOUNT, *counts.ON_THE_FRAME, *counts.CHOSEN_ONLY)
@@ -87,24 +87,24 @@ PART_KINDS = (*_PIECE_KINDS, InstrumentKind.SPACER, "software", "filter")
 _PARTS = (
     *(_PIECE_PART.format(kind=kind) for kind in _PIECE_KINDS),
     # a spacer is on all of its rig's frames: it is the rig's, not the file's
-    """
+    f"""
 SELECT s.rig_id, 'spacer' AS kind, s.piece_id, NULL AS software, COUNT(f.id) AS frames
 FROM rig_spacers s LEFT JOIN frames f
-  ON f.rig_id = s.rig_id AND f.copy_of IS NULL AND f.set_aside IS NULL
+  ON f.rig_id = s.rig_id AND {counts.COUNTED}
 GROUP BY s.rig_id, s.piece_id
-""",
-    """
+""",  # noqa: S608 - constant fragments of the spine
+    f"""
 SELECT f.rig_id, 'software' AS kind, NULL AS piece_id, f.software, COUNT(*) AS frames
-FROM frames f WHERE f.copy_of IS NULL AND f.set_aside IS NULL
+FROM frames f WHERE {counts.COUNTED}
   AND f.rig_id IS NOT NULL AND f.software IS NOT NULL
 GROUP BY f.rig_id, f.software
-""",
-    """
+""",  # noqa: S608 - constant fragments of the spine
+    f"""
 SELECT f.rig_id, 'filter' AS kind, f.filter_id AS piece_id, NULL AS software, COUNT(*) AS frames
 FROM frames f JOIN filters x ON x.id = f.filter_id AND x.is_none = 0
-WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND f.rig_id IS NOT NULL
+WHERE {counts.COUNTED} AND f.rig_id IS NOT NULL
 GROUP BY f.rig_id, f.filter_id
-""",
+""",  # noqa: S608 - constant fragments of the spine
 )
 # Columns of `rig_parts`: the part, its frames, whether chosen, its card order, filter ring share.
 _PART_COLUMNS = (
@@ -198,7 +198,7 @@ SELECT i.id, i.kind, {_USED}
 FROM instruments i LEFT JOIN (
   SELECT s.piece_id AS id, {_COUNTS}
   FROM rig_spacers s JOIN frames f ON f.rig_id = s.rig_id
-  WHERE f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY s.piece_id
+  WHERE {counts.COUNTED} GROUP BY s.piece_id
 ) u ON u.id = i.id
 WHERE i.kind = 'spacer'
 """  # noqa: S608 - constant fragments of the spine, not user values

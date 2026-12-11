@@ -31,7 +31,7 @@ NO_FILTER = "__no_filter__"
 _SKY_ORDER = [Verdict.GO, Verdict.MARGINAL, Verdict.NOGO, SKY_UNKNOWN]  # Order of sky choices.
 
 # SQL: frame `f` is on a night, not a copy, not set aside.
-_FRAMED = "f.night_id IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL"
+_FRAMED = f"f.night_id IS NOT NULL AND {counts.COUNTED}"
 # Constant fragments, hence the `noqa`; the sky's `?` is the history's weather kind.
 _FACTS: dict[Key, str] = {
     Key.YEAR: "SELECT n.id, substr(n.night_date, 1, 4) FROM nights n",

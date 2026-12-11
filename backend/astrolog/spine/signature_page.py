@@ -12,6 +12,7 @@ from ..units import focal_buckets, known_focal
 from ..vocab.header_value import normalize_header_value
 from ..vocab.instruments import InstrumentKind
 from ..vocab.software import normalize_software, telescope_is_mount
+from . import counts
 from . import declarations as decl
 from . import frame_folder as folder
 from . import objects as obj
@@ -29,7 +30,7 @@ f.software_raw, f.asks_camera, f.names_optics
 _BY_FRAME = f"""
 SELECT {_COLUMNS}, {NIGHT_SQL} AS night, c.name AS rig_camera,
        (f.asks_filter = 1 AND f.bayer_pattern IS NULL AND NOT ({WAITING_SQL})) AS silent_filter,
-       {obj.SUBJECT} AS subject, SUM(f.copy_of IS NULL AND f.set_aside IS NULL) AS n
+       {obj.SUBJECT} AS subject, SUM({counts.COUNTED}) AS n
 FROM frames f {folder.JOIN}
 LEFT JOIN rigs g ON g.id = f.rig_id LEFT JOIN instruments c ON c.id = g.camera_id
 {obj.SUBJECT_JOIN}

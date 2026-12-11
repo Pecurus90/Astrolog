@@ -6,13 +6,13 @@ import sqlite3
 
 from ..db.replace_table import replace_rows
 from ..frame_type import FrameType
+from . import counts, typeless
 from . import declarations as decl
 from . import frame_folder as folder
-from . import typeless
 
 # Starless frames are not asked (`typeless`); undecided: tried, no sky, not for lack of stars.
 _BY_FOLDER = f"""
-SELECT {folder.COLUMNS}, SUM(f.copy_of IS NULL AND f.set_aside IS NULL) AS n,
+SELECT {folder.COLUMNS}, SUM({counts.COUNTED}) AS n,
        SUM(sv.outcome NOT IN ('solved', 'no_stars')) AS undecided
 FROM frames f {folder.JOIN}
 LEFT JOIN pipeline_solutions sv ON sv.frame_id = f.id
@@ -24,9 +24,9 @@ GROUP BY root, sub
 _PROOFS = f"""
 SELECT {folder.COLUMNS}, f.local_night AS night,
        COALESCE(SUM(f.exposure_s)
-                FILTER (WHERE f.copy_of IS NULL AND f.set_aside IS NULL), 0) AS secs,
-       SUM(f.copy_of IS NULL AND f.set_aside IS NULL AND f.exposure_s IS NULL) AS untimed,
-       SUM(f.copy_of IS NULL AND f.set_aside IS NULL) AS originals
+                FILTER (WHERE {counts.COUNTED}), 0) AS secs,
+       SUM({counts.COUNTED} AND f.exposure_s IS NULL) AS untimed,
+       SUM({counts.COUNTED}) AS originals
 FROM frames f {folder.JOIN}
 WHERE f.image_type = '{FrameType.UNKNOWN}'
 GROUP BY root, sub, night

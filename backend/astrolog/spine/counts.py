@@ -60,6 +60,8 @@ OUT_OF_PROJECTS = (
 )
 # Frames no confirmed mosaic took and no open project holds: a mosaic's frames count in its row.
 ALONE = f"f.mosaic_key IS NULL AND {OUT_OF_PROJECTS}"
+# SQL: frame `f` counts: not a copy, not set aside.
+COUNTED = "f.copy_of IS NULL AND f.set_aside IS NULL"
 _OF_MOSAIC = "f.mosaic_key = r.mosaic_key"  # SQL: frame `f` belongs to row `r`'s mosaic.
 COUNTING = "p.counts_in_mosaic = 1"  # SQL: panel `p` counts in its mosaic.
 
@@ -199,10 +201,10 @@ def counts_on(subject: Subject, narrowed: str = "") -> str:
     where = of(subject) + narrowed
     three = f"""
        (SELECT COUNT(*) FROM frames f
-         WHERE {where} AND f.copy_of IS NULL AND f.set_aside IS NULL) AS frames,
+         WHERE {where} AND {COUNTED}) AS frames,
        (SELECT COALESCE(SUM(f.exposure_s), 0) FROM frames f
-         WHERE {where} AND f.copy_of IS NULL AND f.set_aside IS NULL) AS integration_s,
+         WHERE {where} AND {COUNTED}) AS integration_s,
        (SELECT COUNT(*) FROM frames f
-         WHERE {where} AND f.copy_of IS NULL AND f.set_aside IS NULL
+         WHERE {where} AND {COUNTED}
            AND f.exposure_s IS NULL) AS untimed"""  # noqa: S608
     return three

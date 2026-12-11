@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-from . import rig_card
+from . import counts, rig_card
 from .stages import SKY_TRIED
 
 
@@ -32,7 +32,7 @@ SELECT {owner} AS owner, f.local_night AS night, o.name AS optics, c.name AS cam
        COUNT(*) AS n
 FROM {source} LEFT JOIN rigs g ON g.id = f.rig_id
 {rig_card.pieces_join("g")}
-WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND {owner} IS NOT NULL {where}
+WHERE {counts.COUNTED} AND {owner} IS NOT NULL {where}
 GROUP BY owner, night, optics, camera
 """  # noqa: S608 - constant fragments from the caller
 

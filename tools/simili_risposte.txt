@@ -1266,3 +1266,29 @@ frontend/src/componenti/formato.ts campata -> backend/astrolog/place.py _bare_nu
 frontend/src/componenti/formato.ts campata -> backend/astrolog/spine/undated.py _night_said: diversa perche' quella legge una risposta sulla notte
 frontend/src/componenti/formato.ts campata -> backend/astrolog/ephemeris/moon.py _join: diversa perche' quella unisce tratti di Luna
 frontend/src/componenti/formato.ts campata -> backend/astrolog/api/lookalike.py _piece_groups: diversa perche' quella raggruppa nomi di pezzi
+backend/astrolog/api/review_page.py subjects_by -> backend/astrolog/spine/objects.py subjects_of: diversa perche' quella fa solo l'elenco ordinato delle etichette, senza contare i frame
+backend/astrolog/api/review_page.py subjects_by -> backend/astrolog/spine/frame_proofs.py of: diversa perche' quella conta i frame per notte e setup, non per oggetto
+backend/astrolog/api/review_page.py subjects_by -> backend/astrolog/spine/objects.py subjects: diversa perche' quella mette i nomi ai conteggi gia' fatti, e questa la chiama
+backend/astrolog/api/review_page.py subjects_by -> backend/astrolog/spine/objects.py subjects_sql: diversa perche' quella scrive la query degli oggetti distinti, senza contare i frame
+backend/astrolog/api/review_page.py subjects_by -> backend/astrolog/spine/frame_proofs.py _sql: diversa perche' quella scrive la query delle prove per notte e setup
+backend/astrolog/spine/counts.py counts_on -> backend/astrolog/spine/archive.py stats: diversa perche' quella la chiama per la riga dell'Archivio e aggiunge l'ultima notte
+backend/astrolog/spine/counts.py counts_on -> backend/astrolog/spine/filters_used.py of: diversa perche' quella esegue la query e raggruppa per filtro
+backend/astrolog/spine/counts.py counts_on -> backend/astrolog/spine/productions.py of: diversa perche' quella esegue la query e raggruppa per ottica e camera
+backend/astrolog/spine/counts.py counts_on -> backend/astrolog/spine/object_detail.py _counted: diversa perche' quella copia tre colonne di una riga gia' letta in un dict
+backend/astrolog/spine/counts.py counts_on -> backend/astrolog/spine/objects.py count_subject: diversa perche' quella somma in Python i frame di un oggetto in un gruppo
+backend/astrolog/spine/filters_used.py of -> backend/astrolog/spine/productions.py of: diversa perche' quella dice le produzioni, ottica e camera, non i filtri
+backend/astrolog/spine/filters_used.py of -> backend/astrolog/spine/object_detail.py frames_of: diversa perche' quella scrive solo il WHERE dei frame di una riga
+backend/astrolog/spine/filters_used.py of -> backend/astrolog/spine/archive.py stats: diversa perche' quella scrive le sotto-select dei conteggi di una riga
+backend/astrolog/spine/filters_used.py of -> backend/astrolog/spine/counts.py counts_on: diversa perche' quella scrive le tre sotto-select dei conteggi, non raggruppa per filtro
+backend/astrolog/spine/filters_used.py of -> backend/astrolog/spine/archive.py panels: diversa perche' quella legge i pannelli di un mosaico
+backend/astrolog/spine/object_detail.py detail -> backend/astrolog/spine/night_rig.py rig_of_night: diversa perche' quella trova il setup della notte di un frame
+backend/astrolog/spine/object_detail.py detail -> backend/astrolog/spine/archive.py stats: diversa perche' quella scrive i conteggi della riga, non le notti e i setup
+backend/astrolog/spine/object_detail.py detail -> backend/astrolog/spine/night_detail.py rigs_with: diversa perche' quella compone i setup di una notte con i conteggi gia' letti
+backend/astrolog/spine/object_detail.py detail -> backend/astrolog/spine/productions.py of: diversa perche' quella raggruppa per ottica e camera, non per notte e setup
+backend/astrolog/spine/object_detail.py detail -> backend/astrolog/api/tonight.py _next: diversa perche' quella cerca la prossima notte di un evento della Luna
+backend/astrolog/spine/objects.py subjects_sql -> backend/astrolog/spine/frame_proofs.py _sql: diversa perche' quella conta i frame per notte e setup
+backend/astrolog/spine/objects.py subjects_sql -> backend/astrolog/api/review_page.py subjects_by: diversa perche' quella esegue la query e conta i frame per oggetto
+backend/astrolog/spine/objects.py subjects_sql -> backend/astrolog/spine/previews.py follow_names: diversa perche' quella sposta le anteprime sull'oggetto che porta il nome ora
+backend/astrolog/spine/objects.py subjects_sql -> backend/astrolog/spine/identify_store.py object_by_name: diversa perche' quella cerca un oggetto per nome
+backend/astrolog/spine/objects.py subjects_sql -> backend/astrolog/spine/objects.py subjects_of: diversa perche' quella legge le righe che questa scrive
+backend/astrolog/spine/productions.py of -> backend/astrolog/spine/frame_proofs.py _sql: diversa perche' quella scrive la query delle prove per notte e setup

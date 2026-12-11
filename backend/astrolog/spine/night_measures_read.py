@@ -11,7 +11,7 @@ from ..measure_list import MEASURES, Entry
 from ..pipeline.night_measures import JOINS, NEVER, VALUES
 from ..units import bortle_of
 from ..vocab.filters import Passband
-from . import filters_used
+from . import counts, filters_used
 from . import objects as obj
 from .night_criteria import NO_FILTER
 
@@ -28,7 +28,7 @@ SELECT f.id, f.object_id, f.night_id, f.filter_id, m.outcome, m.shape, m.tilt_le
        (SELECT c.pier_side FROM pipeline_cards c WHERE c.file_id = b.card_file_id) AS pier_side,
        {VALUES}"""  # noqa: S608 - our columns
 # Never measured (a broken file, a program not read, a compressed file): not in the series.
-SERIES_WHERE = f"""f.copy_of IS NULL AND f.set_aside IS NULL AND {NEVER} IS NULL
+SERIES_WHERE = f"""{counts.COUNTED} AND {NEVER} IS NULL
   AND m.outcome IS NOT 'not_supported' AND m.outcome IS NOT 'fz_unsupported'"""
 # The series in shooting order, frames without a start last.
 SERIES_ORDER = "ORDER BY start_utc IS NULL, start_utc, f.id"

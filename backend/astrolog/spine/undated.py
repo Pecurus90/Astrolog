@@ -7,6 +7,7 @@ from typing import Any
 
 from ..db.declared import declared_by_key
 from ..frame_type import FrameType
+from . import counts
 from . import declarations as decl
 from . import frame_folder as folder
 from .stages import StageName, invalidate
@@ -17,7 +18,7 @@ FOLDER_NIGHT = "night"
 # `julianday` fails where `clock.night_date` fails on canonical dates; only the calendar's first and
 # last days differ. A frame grouped by the answer keeps a NULL date: the question stays.
 _UNDATED = f"""
-SELECT {folder.COLUMNS}, f.id, f.copy_of IS NULL AND f.set_aside IS NULL AS counted, f.exposure_s,
+SELECT {folder.COLUMNS}, f.id, {counts.COUNTED} AS counted, f.exposure_s,
        f.disk_night, f.rig_id, f.site_lat, f.site_lon
 FROM frames f {folder.JOIN}
 WHERE f.image_type = '{FrameType.LIGHT}' AND julianday(f.date_obs) IS NULL

@@ -6,6 +6,7 @@ from typing import Any
 
 from .. import site_of
 from ..place import coordinates_key
+from . import counts
 from . import objects as obj
 
 # Each way in (stopped there, or in a declared night) uses its index, unioned: an `OR` across two
@@ -14,7 +15,7 @@ _ROWS = f"""
 SELECT f.id, f.local_night, f.site_lat, f.site_lon, {obj.SUBJECT} AS subject
 FROM frames f
 {obj.SUBJECT_JOIN}
-WHERE f.copy_of IS NULL AND f.set_aside IS NULL
+WHERE {counts.COUNTED}
   AND f.site_lat IS NOT NULL AND f.site_lon IS NOT NULL AND f.id IN (
   SELECT s.frame_id FROM frame_stages s
   WHERE s.stage = 'group' AND s.status = 'skipped' AND s.reason = ?

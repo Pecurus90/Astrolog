@@ -8,7 +8,7 @@ from typing import Any
 
 from ..db import config
 from ..vocab.bodies import ADDED_SLUG
-from . import project_offers, rigs
+from . import counts, project_offers, rigs
 from .declarations import answer_key
 from .nights import shooting_of
 from .project_ahead import Group
@@ -39,15 +39,15 @@ _TONIGHT = ("state", "transit", "moon_deg", "visible_s", "exposure_s")
 # Columns of a project's written measures.
 _MEASURES = ("frames", "fwhm_arcsec", "fwhm_px", "eccentricity", "sqm", "sampling")
 # A project's nights: site, dark and Moon, frames and integration s, newest first.
-_NIGHTS = """
+_NIGHTS = f"""
 SELECT n.id, n.night_date, s.name AS site, m.dark_s, m.moonless_dark_s, m.illumination_pct,
        COUNT(*) AS frames, COALESCE(SUM(f.exposure_s), 0) AS integration_s
 FROM project_frames pf JOIN frames f ON f.id = pf.frame_id
 JOIN nights n ON n.id = f.night_id JOIN sites s ON s.id = n.site_id
 LEFT JOIN night_moons m ON m.night_id = n.id
-WHERE pf.project_id = ? AND f.copy_of IS NULL AND f.set_aside IS NULL
+WHERE pf.project_id = ? AND {counts.COUNTED}
 GROUP BY n.id ORDER BY n.night_date DESC, n.id DESC
-"""
+"""  # noqa: S608 - constant fragments of this file
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case; rows are read
 # as dicts for the same reason, `sqlite3.Row` ignores a key's case too
 

@@ -16,7 +16,7 @@ from .night_criteria import NO_FILTER
 _PER_DATE = f"""
 SELECT n.night_date AS night_date, COALESCE(SUM(f.exposure_s), 0) AS integration_s
 FROM frames f JOIN nights n ON {counts.of(counts.Subject.NIGHT)}
-WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND n.night_date BETWEEN ? AND ?
+WHERE {counts.COUNTED} AND n.night_date BETWEEN ? AND ?
 GROUP BY n.night_date
 """  # noqa: S608 - our columns
 
@@ -25,7 +25,7 @@ _PER_FILTER = f"""
 SELECT x.name AS name, x.passband AS passband, COALESCE(SUM(f.exposure_s), 0) AS integration_s
 FROM frames f JOIN nights n ON {counts.of(counts.Subject.NIGHT)}
 LEFT JOIN filters x ON x.id = f.filter_id
-WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND n.night_date BETWEEN ? AND ?
+WHERE {counts.COUNTED} AND n.night_date BETWEEN ? AND ?
 GROUP BY f.filter_id
 ORDER BY integration_s DESC, {filters_used.order_by("x")}
 """  # noqa: S608 - our columns

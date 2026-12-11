@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
+Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 
 ## backend/astrolog/__main__.py
 
@@ -2846,6 +2846,7 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 - `ALONE` costante: Frames no confirmed mosaic took and no open project holds: a mosaic's frames count in its row.
 - `CARRIED` costante: Kinds the frame carries in a column of its own; forgetting one where hours are tied or a piece is detached makes a merge crash.
 - `CHOSEN_ONLY` costante: Kinds no capture software writes: on the frame only by the user's choice on its rig.
+- `COUNTED` costante: SQL: frame `f` counts: not a copy, not set aside.
 - `COUNTING` costante: SQL: panel `p` counts in its mosaic.
 - `ON_THE_FRAME` costante: Kinds the frame names itself, each with its `<kind>_raw`; a copy of this list elsewhere would let a new kind be created but never renamed, so it is reborn as a duplicate.
 - `ORDER_BY_TIME` costante: SQL: most integration first.

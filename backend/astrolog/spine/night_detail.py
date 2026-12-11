@@ -13,20 +13,20 @@ MILLION = 1_000_000  # from here a distance reads in millions [D tavola v76, Rie
 WHOLE_MILLIONS = 10_000_000  # from here without the decimal [D tavola v76, Riepilogo:130]
 
 # The last end is a start plus its exposure; one without exposure ends where it starts.
-_HOURS = """
+_HOURS = f"""
 SELECT s.timezone, MIN(f.date_obs) AS first_start,
        MAX(datetime(f.date_obs, '+' || COALESCE(f.exposure_s, 0) || ' seconds')) AS last_end
 FROM nights n JOIN sites s ON s.id = n.site_id
-LEFT JOIN frames f ON f.night_id = n.id AND f.copy_of IS NULL AND f.set_aside IS NULL
+LEFT JOIN frames f ON f.night_id = n.id AND {counts.COUNTED}
   AND f.date_obs IS NOT NULL
 WHERE n.id = ?
 GROUP BY n.id
-"""
+"""  # noqa: S608 - constant fragments of the spine
 
 # A night's frame counts per rig, most integration first.
 _RIGS = f"""
 SELECT f.rig_id, {counts.AGGREGATE}, {counts.UNTIMED}
-FROM frames f WHERE f.night_id = ? AND f.copy_of IS NULL AND f.set_aside IS NULL
+FROM frames f WHERE f.night_id = ? AND {counts.COUNTED}
   AND f.rig_id IS NOT NULL
 GROUP BY f.rig_id
 {counts.ORDER_BY_TIME}, f.rig_id
@@ -39,7 +39,7 @@ SELECT o.id, o.catalog_slug, {obj.NAME_COLUMNS}, e.common_name, e.type_code, e.c
        e.extent_ly, {counts.AGGREGATE}
 FROM frames f JOIN objects o ON o.id = f.object_id
 LEFT JOIN catalog_entries e ON e.slug = o.catalog_slug
-WHERE f.night_id = ? AND f.copy_of IS NULL AND f.set_aside IS NULL
+WHERE f.night_id = ? AND {counts.COUNTED}
 GROUP BY o.id
 {counts.ORDER_BY_TIME}, o.id
 """  # noqa: S608 - constant fragments of the spine; the Nights page's order

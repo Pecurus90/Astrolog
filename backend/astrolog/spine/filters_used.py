@@ -36,7 +36,7 @@ def of(
     sql = f"""
     SELECT f.{column} AS owner, x.name, x.passband, {counts.AGGREGATE}
     FROM frames f JOIN filters x ON x.id = f.filter_id
-    WHERE f.{column} IN {{listed}} AND f.copy_of IS NULL AND f.set_aside IS NULL{alone_sql}
+    WHERE f.{column} IN {{listed}} AND {counts.COUNTED}{alone_sql}
     GROUP BY f.{column}, x.id
     ORDER BY {order_by("x")}
     """  # noqa: S608 - `column` comes from the closed list, `listed` is a placeholder

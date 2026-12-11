@@ -13,7 +13,7 @@ from ..frame_type import FrameType
 from ..levels import sampling_class, tilt_level
 from ..measure_list import MEASURES, Silent, Table
 from ..measure_read import sqm_silent
-from ..spine.counts import ALONE
+from ..spine.counts import ALONE, COUNTED
 from ..units import median, quantile
 
 TREND = 24  # points of the line under each tile [D tavola v76, MisureFrame:226]
@@ -46,7 +46,7 @@ SELECT f.night_id, f.object_id, f.filter_id, f.mosaic_key, f.panel_id, g.optics_
 FROM frames f{JOINS}
 LEFT JOIN pipeline_cards c ON c.file_id = b.card_file_id
 LEFT JOIN rigs g ON g.id = f.rig_id
-WHERE f.night_id IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL
+WHERE f.night_id IS NOT NULL AND {COUNTED}
 ORDER BY c.start_utc IS NULL, c.start_utc, f.id
 """  # noqa: S608 - our columns
 
@@ -114,7 +114,7 @@ _PROJECT_KEYS = ("fwhm_arcsec", "fwhm_px", "eccentricity", "sqm")
 _PROJECT_FRAMES = f"""
 SELECT pf.project_id, k.fwhm_arcsec, m.fwhm_px, m.eccentricity, q.sqm
 FROM project_frames pf JOIN frames f ON f.id = pf.frame_id{JOINS}
-WHERE f.copy_of IS NULL AND f.set_aside IS NULL
+WHERE {COUNTED}
 """  # noqa: S608 - our constants
 
 

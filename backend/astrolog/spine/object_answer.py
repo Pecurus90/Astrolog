@@ -12,7 +12,7 @@ from ..catalog import CatalogEntry, NamedEntry, lookup
 from ..catalog.load import loaded_version
 from ..clock import now_iso
 from ..vocab.object_label import clean_object_name
-from . import body_names, objects, previews
+from . import body_names, counts, objects, previews
 from .declarations import (
     FRAME_OBJECT,
     EntityType,
@@ -74,7 +74,7 @@ SELECT f.found_key AS key, COUNT(*) AS frames,
 FROM frames f JOIN pipeline_frames s ON s.id = f.id
   JOIN declarations d ON d.entity_type = '{EntityType.FRAME}' AND d.entity_key = s.fingerprint
   AND d.field = '{FRAME_OBJECT}' AND d.value = '{TargetKind.NONE}'
-WHERE f.found_key IS NOT NULL AND f.object_id IS NULL AND f.copy_of IS NULL AND f.set_aside IS NULL
+WHERE f.found_key IS NOT NULL AND f.object_id IS NULL AND {counts.COUNTED}
 GROUP BY f.found_key
 """  # noqa: S608 - constants of the spine
 
@@ -83,7 +83,7 @@ _LINKED_OUT = f"""
 SELECT f.object_id, COUNT(*) FROM frames f JOIN pipeline_frames s ON s.id = f.id
   JOIN declarations d ON d.entity_type = '{EntityType.FRAME}' AND d.entity_key = s.fingerprint
   AND d.field = '{FRAME_OBJECT}' AND d.value = '{TargetKind.NONE}'
-WHERE f.object_id IS NOT NULL AND f.copy_of IS NULL AND f.set_aside IS NULL GROUP BY f.object_id
+WHERE f.object_id IS NOT NULL AND {counts.COUNTED} GROUP BY f.object_id
 """  # noqa: S608 - constants of the spine
 
 
