@@ -13,6 +13,7 @@ from ..frame_type import FrameType
 from ..place import timezone_of_frame
 from ..site_of import home_timezone
 from .rewrite import ACQUISITION_KEYS, rewrite_mark
+from .software import normalize_software
 
 # frame types the archive holds: calibration frames stay in the pipeline (SQM bias, darks)
 ARCHIVED = {FrameType.LIGHT: FrameType.LIGHT, FrameType.UNKNOWN: FrameType.UNKNOWN}
@@ -107,11 +108,18 @@ def _text(value: object) -> str | None:
     return text or None
 
 
+def software_text(header: dict[str, Any]) -> str | None:
+    """The acquisition program's name as written: the key the scan recognised it by
+    (`scanner.program_of`), else the first written one."""
+    written = [t for k in ACQUISITION_KEYS if (t := _text(header.get(k)))]
+    return next((t for t in written if normalize_software(t)), next(iter(written), None))
+
+
 def values_of(card: sqlite3.Row) -> dict[str, Any]:
     """The old scan's raw columns, from the card and, where it kept the raw text, the header."""
     header: dict[str, Any] = json.loads(card["header"])
     bayer = _text(header.get("BAYERPAT"))
-    software = next((t for k in ACQUISITION_KEYS if (t := _text(header.get(k)))), None)
+    software = software_text(header)
     start = card["start_utc"]
     return {
         "image_type": ARCHIVED[card["frame_type"]],

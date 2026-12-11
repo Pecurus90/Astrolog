@@ -4,6 +4,8 @@ che la spina ha gia' vivono qui in copia, e queste prove le tengono legate alla 
 import pytest
 
 from astrolog.pipeline import frame_row
+from astrolog.pipeline.scanner import program_of
+from astrolog.pipeline.software import normalize_software
 from astrolog.spine import stages
 from astrolog.spine.frame_folder import key_of_path
 
@@ -26,3 +28,16 @@ def test_the_folder_of_a_file_has_the_key_the_answers_use(root, rel):
     """La risposta "calibrazione" su una cartella si cerca con questa chiave: se diverge da quella
     della spina, il file entra in una cartella che l'utente ha fermato."""
     assert frame_row.folder_key(root, rel) == key_of_path(root, rel)
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        {"SWCREATE": "Altro programma 4", "CREATOR": "ZWO ASIAIR Plus"},
+        {"SWCREATE": "N.I.N.A. 3.1", "CREATOR": "ZWO ASIAIR Plus"},
+        {"CREATOR": "ZWO ASIAIR Plus"},
+    ],
+)
+def test_the_software_of_the_row_names_the_program_the_scan_recognised(header):
+    """#146: il programma della scansione e il software della riga sono un fatto solo."""
+    assert normalize_software(frame_row.software_text(header)) is program_of(header)

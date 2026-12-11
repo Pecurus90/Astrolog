@@ -754,6 +754,16 @@ backend/astrolog/pipeline/scanner.py program_of -> backend/astrolog/pipeline/car
 backend/astrolog/pipeline/scanner.py program_of -> backend/astrolog/spine/normalize.py _one_frame: diversa perche' quella normalizza un frame intero
 backend/astrolog/pipeline/scanner.py _writes -> backend/astrolog/selection/gestures.py key_text: diversa perche' quella scrive una chiave come testo
 backend/astrolog/pipeline/sky.py pointing -> backend/astrolog/pipeline/sky.py _asiair_target: diversa perche' quella legge il bersaglio scritto dall'ASIAIR, e questa la usa
+backend/astrolog/pipeline/frame_row.py software_text -> backend/astrolog/pipeline/scanner.py program_of: diversa perche' quella da' il programma, questa il testo scritto che lo nomina; tutte e due con normalize_software
+backend/astrolog/pipeline/frame_row.py software_text -> backend/astrolog/pipeline/software.py normalize_software: diversa perche' quella e' la regola che questa chiama
+backend/astrolog/pipeline/frame_row.py software_text -> backend/astrolog/pipeline/card.py object_name: diversa perche' quella legge l'oggetto
+backend/astrolog/pipeline/frame_row.py software_text -> backend/astrolog/pipeline/rewrite.py _named: diversa perche' quella raccoglie i nomi di tutte le chiavi per le riscritture
+backend/astrolog/pipeline/frame_row.py software_text -> backend/astrolog/pipeline/scanner.py _writes: diversa perche' quella dice se un programma scrive una chiave
+backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/spine/signature_page.py _add: diversa perche' quella somma una riga alla pagina delle firme
+backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/pipeline/card.py read_card: diversa perche' quella legge la scheda dall'header
+backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/spine/signature_page.py by_signature: diversa perche' quella raggruppa per firma
+backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/spine/signature_page.py _card: diversa perche' quella e' la carta di una firma
+backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/spine/header_asks.py of: diversa perche' quella dice cosa chiedere di un header
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri
