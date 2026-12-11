@@ -521,6 +521,16 @@ backend/astrolog/pipeline/scanner.py _extract -> backend/astrolog/pipeline/scann
 backend/astrolog/pipeline/scanner.py _extract -> backend/astrolog/pipeline/values.py frame_size: diversa perche' quella calcola la misura del frame
 backend/astrolog/pipeline/scanner.py _extract -> backend/astrolog/pipeline/fingerprint.py frame_identity: diversa perche' quella fa l'identita' del frame
 backend/astrolog/pipeline/scanner.py _extract -> backend/astrolog/pipeline/scanner.py scan_file: diversa perche' quella apre il file e chiama questa
+backend/astrolog/pipeline/card.py frame_type -> backend/astrolog/pipeline/card.py object_name: diversa perche' quella legge il nome dell'oggetto
+backend/astrolog/pipeline/card.py frame_type -> backend/astrolog/pipeline/card.py read_card: diversa perche' quella legge la scheda intera e chiama questa
+backend/astrolog/pipeline/card.py frame_type -> backend/astrolog/pipeline/card.py bayer: diversa perche' quella legge la matrice dei colori
+backend/astrolog/pipeline/card.py frame_type -> backend/astrolog/api/pipeline.py _shown: diversa perche' quella sceglie cosa mostra la pagina
+backend/astrolog/pipeline/card.py frame_type -> backend/astrolog/pipeline/card.py optics: diversa perche' quella legge l'ottica
+backend/astrolog/pipeline/card.py _calibration_object -> backend/astrolog/api/tonight_sky.py _moon_in_dark: diversa perche' quella e' la Luna nel buio
+backend/astrolog/pipeline/card.py _calibration_object -> backend/astrolog/spine/nights.py _shooting: diversa perche' quella dice se la notte ha riprese
+backend/astrolog/pipeline/card.py _calibration_object -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella sono i tratti bui della notte
+backend/astrolog/pipeline/card.py _calibration_object -> backend/astrolog/pipeline/file_name.py target: diversa perche' quella legge l'oggetto dal nome del file
+backend/astrolog/pipeline/card.py _calibration_object -> backend/astrolog/spine/identify_store.py frame: diversa perche' quella scrive l'identificazione di un frame
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

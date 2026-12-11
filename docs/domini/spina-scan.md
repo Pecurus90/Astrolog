@@ -204,12 +204,12 @@ MaxIm DL) che contano **piu' di un** frame -- a 1 e' un frame, come il light sin
 con `STACKCNT=1` --, oppure *master* nel tipo, anche a pixel interi (`pipeline/scanner.py`,
 motivo `rewritten`). `NIMAGES` e i `SOURCEn` sono usciti: nessuna fonte li documenta. **Il
 tipo si legge da due campi, non da uno**: quando `OBJECT` e' per intero una parola di
-calibrazione (`dark`, `flat`, `bias`, `darkflat`, `flatdark`, `offset`, `zero`) quella vince
+calibrazione (`dark`, `flat`, `bias`, `darkflat`, `flatdark`; `offset` e `zero` usciti, senza fonte, #141) quella vince
 su `IMAGETYP`, perche' una libreria di calibrazione puo' dichiararsi `LIGHT` -- misurato: 56
 file, 28 frame distinti. Per intero e mai per pezzi: *Dark Nebula* e' un oggetto vero. **E la parola si riconosce in qualunque grafia**:
 minuscole o maiuscole, con lo spazio, il trattino o l'underscore, al singolare o al plurale
--- `Dark Frame`, `DARK-FRAME`, `dark_frame`, `darkframe` e `darks` sono lo stesso dark. Il
-vocabolario e' scritto una volta sola, senza separatori, in `fits/frame_type.py`: i programmi
+-- `Dark Frame`, `DARK-FRAME`, `dark_frame`, `darkframe` e `darks` sono lo stesso dark, `Flat Field` (SBFITSEXT 1.0) lo stesso flat. Il <!-- software-ok -->
+vocabolario e' scritto una volta sola, senza separatori, in `pipeline/card.py`: i programmi
 verificati sono N.I.N.A. e ASIAIR (ADR 0029), e la grafia di un programma senza un suo file
 vero non deve decidere se una calibrazione entra. Calibrazioni e stack si saltano, e la ricevuta
 conta i saltati **per motivo**, calibrazioni comprese (`skipped_by_reason`: `calibration`,

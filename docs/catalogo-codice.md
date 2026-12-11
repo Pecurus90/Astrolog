@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5341 (funzioni 2917, componenti 409, costanti 2015).
+Voci: 5344 (funzioni 2918, componenti 409, costanti 2017).
 
 ## backend/astrolog/__main__.py
 
@@ -1193,10 +1193,13 @@ Voci: 5341 (funzioni 2917, componenti 409, costanti 2015).
 
 ## backend/astrolog/pipeline/card.py
 
+- `_CALIBRATION_WORDS` costante: Calibration words an OBJECT may say, without separators; offset, zero: no source (#141).
 - `_DATE_OBS` costante: DATE-OBS as both programs write it: start of exposure, UTC, no zone (FITS 4.0 sec. 9.1.1). fromisoformat alone takes date only (midnight), week dates, compact forms.
 - `_PLACEHOLDERS` costante: N.I.N.A. default names, fixed not translated: SimpleSequenceVM.cs, FlatWizardVM.cs. No object.
+- `_SEPARATORS` costante: Separators a spelling may put inside the word: space, dash, underscore.
 - `_SNAPSHOT_NAME` costante: N.I.N.A. default target of a snapshot (AnchorableSnapshotVM.cs)
 - `_WRITTEN` costante: What N.I.N.A. and ASIAIR write, casefolded. DARKFLAT: N.I.N.A. < 3.0, "really just DARKs".
+- `_calibration_object` funzione: OBJECT a whole calibration word in any spelling: `Dark Frame`, `dark_frame`, `darks`, `Flat Field` (SBFITSEXT 1.0; ). Whole, never a piece: `Dark Nebula` is an object.
 - `_strict_time` funzione: Both programs' form, no zone; else None.
 - `_wind_direction` funzione: WINDDIR in degrees within [0, 360), 360 folded to 0; None outside 0-360 or not a number.
 - `_word` funzione: A header text value trimmed and casefolded for matching; None when not text.

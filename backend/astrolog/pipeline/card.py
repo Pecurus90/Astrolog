@@ -48,6 +48,10 @@ _WRITTEN = {
     "bias": FrameType.BIAS,
     "darkflat": FrameType.DARK,
 }
+# Calibration words an OBJECT may say, without separators; offset, zero: no source (#141).
+_CALIBRATION_WORDS = frozenset({"dark", "flat", "bias", "darkflat", "flatdark"})
+# Separators a spelling may put inside the word: space, dash, underscore.
+_SEPARATORS = re.compile(r"[\s_-]+")
 _SNAPSHOT_NAME = "snapshot"  # N.I.N.A. default target of a snapshot (AnchorableSnapshotVM.cs)
 # N.I.N.A. default names, fixed not translated: SimpleSequenceVM.cs, FlatWizardVM.cs. No object.
 _PLACEHOLDERS = frozenset({_SNAPSHOT_NAME, "target", "flatwizard"})
@@ -72,8 +76,18 @@ def frame_type(
     name = _word(values.get("OBJECT"))
     if program is Program.NINA and name == _SNAPSHOT_NAME:
         return FrameType.SNAPSHOT
-    calibration = _WRITTEN.get(name or "", FrameType.LIGHT) is not FrameType.LIGHT
-    return FrameType.UNKNOWN if calibration else kind
+    return FrameType.UNKNOWN if _calibration_object(name) else kind
+
+
+def _calibration_object(name: str | None) -> bool:
+    """OBJECT a whole calibration word in any spelling: `Dark Frame`, `dark_frame`, `darks`,
+    `Flat Field` (SBFITSEXT 1.0; software-ok). Whole, never a piece: `Dark Nebula` is an object."""
+    if name is None:
+        return False
+    word = _SEPARATORS.sub("", name)
+    for tail in ("frames", "frame", "fields", "field"):
+        word = word.removesuffix(tail)
+    return word in _CALIBRATION_WORDS or word.removesuffix("s") in _CALIBRATION_WORDS
 
 
 def start_utc(values: dict[str, Value]) -> datetime | None:

@@ -77,14 +77,19 @@ def test_a_nina_snapshot_is_written_light_with_its_default_name():
     assert frame_type(ASIAIR, {"IMAGETYP": "Light", "OBJECT": "Snapshot"}) is FrameType.LIGHT
 
 
-@pytest.mark.parametrize("name", ["darkflat", "Dark", "FLAT", "bias"])
+@pytest.mark.parametrize(
+    "name",
+    ["darkflat", "Dark", "FLAT", "bias", "Dark Frame", "DARK-FRAME", "dark_frame", "darkframe",
+     "darks", "Flat Field", "Flat Fields", "flatdark", "Flat Frames", " Bias "],
+)  # fmt: skip
 def test_a_light_named_as_a_calibration_is_unknown_to_ask(name):
     """IMAGETYP e OBJECT in contrasto: si chiede. Archivio: 56 LIGHT 'darkflat'."""
     assert frame_type(NINA, {"IMAGETYP": "LIGHT", "OBJECT": name}) is FrameType.UNKNOWN
 
 
 def test_a_real_object_with_a_calibration_word_stays_light():
-    for name in ("Dark Nebula", "LDN 1235", "Flaming Star", "Light"):
+    """Per intero, mai per pezzi; offset e zero senza fonte (#141): oggetti."""
+    for name in ("Dark Nebula", "LDN 1235", "Flaming Star", "Light", "offset", "zero", "Flats 2"):
         assert frame_type(NINA, {"IMAGETYP": "LIGHT", "OBJECT": name}) is FrameType.LIGHT
 
 
