@@ -188,7 +188,7 @@ def test_the_moon_rises_with_its_lit_part_and_sets():
 
 def test_the_moon_weighs_from_where_it_climbs_over_the_rule_and_says_the_band():
     # sopra la soglia dalle 23 alle 02 al 70%: oltre il limite della regola, banda stretta
-    lista = eventi(ore(moon_pct={6: 70, 7: 70, 8: 70}))
+    lista = eventi(ore(moon_illumination_pct={6: 70, 7: 70, 8: 70}))
     assert [(e.kind, e.at, e.level, e.value) for e in lista if e.group == Group.SHOOTING] == [
         (Kind.MOON_ABOVE, iso(6), Verdict.NOGO, 0.0),
         (Kind.MOON_BELOW, iso(9), Verdict.NOGO, 0.0),
@@ -197,13 +197,13 @@ def test_the_moon_weighs_from_where_it_climbs_over_the_rule_and_says_the_band():
 
 def test_the_moon_says_nothing_when_it_weighs_the_whole_dark_or_never():
     tutta = {n: 70 for n in range(15)}
-    assert not [e for e in eventi(ore(moon_pct=tutta)) if e.group == Group.SHOOTING]
+    assert not [e for e in eventi(ore(moon_illumination_pct=tutta)) if e.group == Group.SHOOTING]
     poca = {6: 10, 7: 10}
-    assert not [e for e in eventi(ore(moon_pct=poca)) if e.group == Group.SHOOTING]
+    assert not [e for e in eventi(ore(moon_illumination_pct=poca)) if e.group == Group.SHOOTING]
 
 
 def test_the_moon_threshold_says_the_degrees_of_the_setting():
-    lista = eventi(ore(moon_pct={6: 70}), rule=MoonRule(floor_deg=10.0))
+    lista = eventi(ore(moon_illumination_pct={6: 70}), rule=MoonRule(floor_deg=10.0))
     assert di(Kind.MOON_ABOVE, lista)[0].value == 10.0
 
 
@@ -290,7 +290,7 @@ def test_the_condensation_is_a_measure():
 
 
 def test_the_moon_weighs_from_the_dark_second_hour_and_its_last_hour_wraps_nothing():
-    lista = eventi(ore(moon_pct={5: 70, 11: 70}))
+    lista = eventi(ore(moon_illumination_pct={5: 70, 11: 70}))
     assert [(e.kind, e.at) for e in lista if e.group == Group.SHOOTING] == [
         (Kind.MOON_ABOVE, iso(5)),
         (Kind.MOON_BELOW, iso(6)),
@@ -350,6 +350,8 @@ def test_a_sunrise_right_after_the_first_band_ends_the_night():
 
 
 def test_the_moments_that_matter_are_the_sky_the_verdict_the_moon_and_the_shooting():
-    lista = eventi(ore(moon_pct={6: 70}, wind_gust_kmh={6: 20.0}), moon=luna(rise=ora(6)), lit=50)
+    lista = eventi(
+        ore(moon_illumination_pct={6: 70}, wind_gust_kmh={6: 20.0}), moon=luna(rise=ora(6)), lit=50
+    )
     contano = {e.group for e in lista if e.key_moment}
     assert contano == {Group.SKY, Group.VERDICT, Group.MOON, Group.SHOOTING}

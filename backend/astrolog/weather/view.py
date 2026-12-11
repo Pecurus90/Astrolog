@@ -319,7 +319,7 @@ def rebuild(conn: sqlite3.Connection, site: Site) -> None:
                     **{k: v for k, v in o.items() if k not in _NOT_VALUES},
                     **dict.fromkeys(SKY_FIELDS),
                     **sky.get(o["at"], {}),
-                    "moon_pct": lit[o["at"]],
+                    "moon_illumination_pct": lit[o["at"]],
                     "dew_threshold_c": dew.threshold_c(
                         o.get("dew_point_c"),
                         o.get("cloud_total_pct"),

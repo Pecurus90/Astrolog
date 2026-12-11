@@ -35,8 +35,11 @@ def transparency(h: Hour) -> float | None:
 
 def narrowband_only(h: Hour, rule: MoonRule) -> bool:
     """The Moon up and past the rule's limit (ING 65% of factory): the hour is narrowband only."""
-    moon_pct = h.values.get("moon_pct")
-    return moon_pct is not None and moon_level(moon_pct, rule) == Verdict.NOGO
+    moon_illumination_pct = h.values.get("moon_illumination_pct")
+    return (
+        moon_illumination_pct is not None
+        and moon_level(moon_illumination_pct, rule) == Verdict.NOGO
+    )
 
 
 def _split(kept: float, narrow: float, known: bool) -> dict[str, float | None]:
@@ -106,7 +109,9 @@ def assess(hours: Sequence[Hour], rule: MoonRule = _FACTORY) -> Summary:
         transparency=clarity,
         exposure_hours=round(kept / 100, 1) if clarity is not None else None,
         **_split(
-            kept, narrow, clarity is not None and any("moon_pct" in h.values for h, _ in shares)
+            kept,
+            narrow,
+            clarity is not None and any("moon_illumination_pct" in h.values for h, _ in shares),
         ),
         dark_hours=round(dark, 1),
         without_aerosol=any(h.values.get("aerosol_optical_depth") is None for h, _ in shares),

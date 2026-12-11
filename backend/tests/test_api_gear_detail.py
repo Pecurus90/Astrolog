@@ -69,7 +69,7 @@ def test_the_fields_come_widest_first_on_the_same_frame_with_the_moon(tre_setup)
     assert largo["width_pct"] == pytest.approx(3.36 / larghezza * 100, abs=0.1)
     assert largo["height_pct"] == pytest.approx(2.25 / (larghezza / 1.5) * 100, abs=0.1)
     assert stretto["width_pct"] == pytest.approx(1.5 / larghezza * 100, abs=0.1)
-    assert pagina["moon_pct"] == pytest.approx(MOON_DIAMETER_DEG / larghezza * 100, abs=0.1)
+    assert pagina["moon_width_pct"] == pytest.approx(MOON_DIAMETER_DEG / larghezza * 100, abs=0.1)
 
 
 def test_the_boxes_and_the_moon_are_written_to_the_hundredth(tre_setup):
@@ -82,7 +82,7 @@ def test_the_boxes_and_the_moon_are_written_to_the_hundredth(tre_setup):
         for f, (w, h) in ((405.0, riquadri[1]), (905.0, riquadri[2]))
     ]
     assert pagina["fields"] == attesi
-    assert pagina["moon_pct"] == round(luna, 2)
+    assert pagina["moon_width_pct"] == round(luna, 2)
 
 
 def test_one_rig_alone_has_its_box_and_the_moon(db_path):
@@ -141,7 +141,7 @@ def test_without_a_solved_rig_there_is_nothing_to_compare(db_path):
     with TestClient(create_app(db_path), base_url="http://localhost") as c:
         pagina = c.get("/api/v1/gear").json()
     assert pagina["fields"] == []
-    assert pagina["moon_pct"] is None
+    assert pagina["moon_width_pct"] is None
 
 
 def test_the_filter_ring_is_in_proportion_to_the_frames(tre_setup):

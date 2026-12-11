@@ -231,7 +231,7 @@ def rigs(conn: sqlite3.Connection) -> list[dict[str, Any]]:
 
 # Widest first: on the frame the narrow boxes sit over the wide ones.
 _FIELDS = """
-SELECT subject_id AS rig_id, field_w_pct AS width_pct, field_h_pct AS height_pct, moon_pct
+SELECT subject_id AS rig_id, field_w_pct AS width_pct, field_h_pct AS height_pct, moon_width_pct
 FROM gear_usage WHERE subject = 'rig' AND field_w_pct IS NOT NULL
 ORDER BY field_w_pct DESC, subject_id
 """
@@ -241,7 +241,7 @@ def fields(conn: sqlite3.Connection) -> tuple[list[dict[str, Any]], float | None
     """The rigs' boxes on the comparison frame and the Moon on it, as `write_fields` wrote them."""
     rows = conn.execute(_FIELDS).fetchall()
     boxes = [{k: r[k] for k in ("rig_id", "width_pct", "height_pct")} for r in rows]
-    return boxes, rows[0]["moon_pct"] if rows else None
+    return boxes, rows[0]["moon_width_pct"] if rows else None
 
 
 def filters(conn: sqlite3.Connection) -> list[dict[str, Any]]:

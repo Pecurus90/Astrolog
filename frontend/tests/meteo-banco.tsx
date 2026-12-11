@@ -35,7 +35,7 @@ export function ora(at: string, sky: string, campi: Record<string, unknown> = {}
     seeing_arcsec: null,
     aerosol_optical_depth: 0.12,
     dust_ugm3: null,
-    moon_pct: null,
+    moon_illumination_pct: null,
     dew_spread_c: 8,
     levels: GIUDIZI,
     shown: true,

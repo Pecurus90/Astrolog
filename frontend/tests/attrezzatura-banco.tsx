@@ -150,7 +150,7 @@ export function attrezzatura(corpo: Record<string, unknown> = {}, porte: Record<
         cards: SCHEDE,
         moon_deg: 0.527,
         fields: [],
-        moon_pct: null,
+        moon_width_pct: null,
         brands: [] as string[],
         // a slice of the API's table: the bands the tests write
         band_passbands: { HA: "HA", OIII: "OIII", "HA+OIII": "DUO_HAOIII" },

@@ -176,9 +176,11 @@ def write_fields(conn: sqlite3.Connection) -> None:
     """The rigs' fields on the comparison frame: one rig measured anew moves every box."""
     fields = {r[0]: (r[1], r[2]) for r in conn.execute(project_frames.RIG_FIELDS)}
     boxes, moon = rig_card.field_boxes(fields, MOON_DIAMETER_DEG)
-    conn.execute("UPDATE gear_usage SET field_w_pct = NULL, field_h_pct = NULL, moon_pct = NULL")
+    conn.execute(
+        "UPDATE gear_usage SET field_w_pct = NULL, field_h_pct = NULL, moon_width_pct = NULL"
+    )
     conn.executemany(
-        "UPDATE gear_usage SET field_w_pct = ?, field_h_pct = ?, moon_pct = ?"
+        "UPDATE gear_usage SET field_w_pct = ?, field_h_pct = ?, moon_width_pct = ?"
         " WHERE subject = 'rig' AND subject_id = ?",
         [(round(w, 2), round(h, 2), round(moon or 0, 2), k) for k, (w, h) in boxes.items()],
     )

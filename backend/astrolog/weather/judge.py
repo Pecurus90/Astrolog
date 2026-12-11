@@ -194,7 +194,7 @@ SCALES: dict[Measure, Scale] = {
         # Only hours with Moon up carry a value; dark is under 25, as the Moon calendar counts.
         Scale(
             Measure.MOON,
-            _field("moon_pct"),
+            _field("moon_illumination_pct"),
             # the factory rule; the user's comes from `table`, as `levels.moon_level` reads it
             _moon_steps(levels.MoonRule()),
             digits=0,
@@ -359,7 +359,7 @@ _READ_BY = {
     "wind_250hpa_kmh": Measure.JET,
     "seeing_arcsec": Measure.SEEING,
     "aerosol_optical_depth": Measure.AEROSOL,
-    "moon_pct": Measure.MOON,
+    "moon_illumination_pct": Measure.MOON,
     "visibility_km": Measure.VISIBILITY,
 }
 

@@ -196,10 +196,10 @@ def _threshold_deg(rule: MoonRule) -> float:
 
 def _moon_weighs(night: Sequence[Hour], rule: MoonRule) -> list[NightEvent]:
     """Where the Moon starts and stops weighing inside the dark, if it ever and not always does."""
-    above = [h.values.get("moon_pct") is not None for h in night]
+    above = [h.values.get("moon_illumination_pct") is not None for h in night]
     if not any(above) or all(above):
         return []
-    lit = [p for h in night if (p := h.values.get("moon_pct")) is not None]
+    lit = [p for h in night if (p := h.values.get("moon_illumination_pct")) is not None]
     word = moon_level(max(lit), rule)
     if word == Verdict.GO:
         return []

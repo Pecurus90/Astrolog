@@ -18,7 +18,7 @@ const riquadri = (img: HTMLElement) => [...img.querySelectorAll<HTMLElement>(".a
 
 describe("il campo del setup", () => {
   it("solo sulla cornice: il confronto e' con la Luna sola", async () => {
-    attrezzatura({ fields: [{ rig_id: 10, width_pct: 87, height_pct: 58 }], moon_pct: 13.6 })
+    attrezzatura({ fields: [{ rig_id: 10, width_pct: 87, height_pct: 58 }], moon_width_pct: 13.6 })
     await apriAttrezzatura()
 
     const img = within(await campo()).getByRole("img", {
@@ -34,7 +34,7 @@ describe("il campo del setup", () => {
         { rig_id: 11, width_pct: 87, height_pct: 87.3 },
         { rig_id: 10, width_pct: 38.8, height_pct: 38.8 },
       ],
-      moon_pct: 13.6,
+      moon_width_pct: 13.6,
     })
     await apriAttrezzatura()
 
@@ -55,12 +55,12 @@ describe("il campo del setup", () => {
   })
 
   it("un setup fuori dalla cornice, o senza Luna, non disegna il confronto", async () => {
-    attrezzatura({ fields: [{ rig_id: 11, width_pct: 87, height_pct: 58 }], moon_pct: 13.6 })
+    attrezzatura({ fields: [{ rig_id: 11, width_pct: 87, height_pct: 58 }], moon_width_pct: 13.6 })
     await apriAttrezzatura()
     expect(within(await campo()).queryByRole("img")).toBeNull()
     pulisci()
 
-    attrezzatura({ fields: [{ rig_id: 10, width_pct: 87, height_pct: 58 }], moon_pct: null })
+    attrezzatura({ fields: [{ rig_id: 10, width_pct: 87, height_pct: 58 }], moon_width_pct: null })
     await apriAttrezzatura()
     expect(within(await campo()).queryByRole("img")).toBeNull()
   })

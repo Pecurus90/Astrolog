@@ -38,7 +38,7 @@ def gear_list(conn: sqlite3.Connection = Depends(get_db)) -> GearList:
     for p in pieces:
         if p["kind"] == "mount" and p["no_hours"] == "no_rig" and not p["in_rigs"]:
             p["rig_for_mount"] = wanting
-    boxes, moon_pct = inventory.fields(conn)
+    boxes, moon_width_pct = inventory.fields(conn)
     return GearList.model_validate(
         {
             "instruments": pieces,
@@ -49,7 +49,7 @@ def gear_list(conn: sqlite3.Connection = Depends(get_db)) -> GearList:
             "cards": instrument_answer.CARD,
             "moon_deg": MOON_DIAMETER_DEG,
             "fields": boxes,
-            "moon_pct": moon_pct,
+            "moon_width_pct": moon_width_pct,
             "brands": inventory.brands(conn),
             "band_passbands": band_passbands(),
         }

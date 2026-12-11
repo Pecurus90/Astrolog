@@ -468,7 +468,7 @@ describe("l accessibilita della prima pagina", () => {
       seeing_arcsec: 1.25,
       aerosol_optical_depth: 0.1,
       dust_ugm3: 2,
-      moon_pct: null,
+      moon_illumination_pct: null,
       dew_spread_c: 8,
       shown: true,
       levels: {
@@ -656,7 +656,7 @@ describe("l accessibilita della prima pagina", () => {
           cards: SCHEDE,
           moon_deg: 0.527,
           fields: [],
-          moon_pct: null,
+          moon_width_pct: null,
           brands: [],
         },
       },

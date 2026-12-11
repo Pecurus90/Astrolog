@@ -234,7 +234,7 @@ la carta col nome, «Rinomina», le ore, focale, rapporto e montatura, ottica e 
 tre voci della scheda (mai il peso); le Parti, ognuna coi pezzi che i file nominano («N frame») o
 che hai scelto («(scelta a mano)»), e «Seleziona» col modulo nella riga (il programma di ripresa
 lo dicono solo i file: non si seleziona; Salva senza cambiare chiude e non scrive); il Campo
-misurato col confronto fra i setup e la Luna, in percento dall'API (`fields`, `moon_pct`: la
+misurato col confronto fra i setup e la Luna, in percento dall'API (`fields`, `moon_width_pct`: la
 cornice e' il campo piu' largo piu' il 15%, mai sotto 0,9°, alta due terzi; li scrive
 `gear_usage.write_fields`); i Dati del setup, i nove conti con le parole della tavola o cio' che
 manca («manca il pixel della camera»), dove `numbers` porta anche il treno e chi chiede il

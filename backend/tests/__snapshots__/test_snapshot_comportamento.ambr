@@ -2003,7 +2003,7 @@
       }),
     ]),
     'moon_deg': 0.5266666666666666,
-    'moon_pct': None,
+    'moon_width_pct': None,
     'rigs': list([
       dict({
         'bar_pct': 100.0,

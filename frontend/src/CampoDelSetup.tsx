@@ -81,7 +81,7 @@ function Campo({ pagina, setup: r, formato }: { pagina: Pagina; setup: Setup; fo
           {t("gear.noScale")}
         </span>
       )}
-      {suCornice && pagina.moon_pct !== null && (
+      {suCornice && pagina.moon_width_pct !== null && (
         <div className="al-attr__riquadro-2" role="img" aria-label={confronto}>
           {pagina.fields.map((b, k) => {
             const su = b.rig_id === r.id
@@ -113,7 +113,7 @@ function Campo({ pagina, setup: r, formato }: { pagina: Pagina; setup: Setup; fo
               </span>
             )
           })}
-          <span className="al-attr__strato-3" style={{ width: `${pagina.moon_pct}%` }}>
+          <span className="al-attr__strato-3" style={{ width: `${pagina.moon_width_pct}%` }}>
             <span className="al-attr__tondo-8" style={{ background: LUNA[modo] }} />
             <span className="al-attr__strato-4">{t("gear.field.moon")}</span>
           </span>

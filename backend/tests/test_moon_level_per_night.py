@@ -26,5 +26,5 @@ def test_every_weather_hour_with_the_moon_up_carries_the_phase_at_the_night_midn
         midnight = midnight_of(r["night_date"], SITO.timezone)
         assert midnight is not None
         expected = moon.phase(midnight).illumination_pct
-        said = {o["moon_pct"] for o in json.loads(r["hours_json"])} - {None}
+        said = {o["moon_illumination_pct"] for o in json.loads(r["hours_json"])} - {None}
         assert said <= {expected}, r["night_date"]

@@ -81,7 +81,7 @@ class WeatherHourOut(BaseModel):
     seeing_arcsec: float | None
     aerosol_optical_depth: float | None
     dust_ugm3: float | None
-    moon_pct: float | None
+    moon_illumination_pct: float | None
     dew_spread_c: float | None = Field(
         description="Air minus dew point, to the tenth: condensation when under `dew_threshold_c`."
     )

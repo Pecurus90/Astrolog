@@ -377,7 +377,7 @@ class GearList(BaseModel):
         description="The measured rigs' fields on one comparison frame, widest first: the board "
         "draws them one over the other. Empty until a rig has a solved frame."
     )
-    moon_pct: float | None = Field(
+    moon_width_pct: float | None = Field(
         description="The full Moon's width on that frame, in percent; null without fields."
     )
     brands: list[str] = Field(

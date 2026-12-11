@@ -131,7 +131,13 @@ def test_the_exposure_hours_are_the_transparency_times_the_dark():
 def test_the_exposure_splits_where_the_moon_leaves_only_narrowband():
     """Tavola v79, «4,6 ore: 3,1 in banda larga, 1,5 solo banda stretta»: un'ora con la Luna sopra
     il 65% (la scala della Luna del Meteo, ING) e' posa solo per la banda stretta."""
-    detto = score.assess(notte({}, {"moon_pct": 80.0, "cloud_total_pct": 50.0}, {"moon_pct": 30.0}))
+    detto = score.assess(
+        notte(
+            {},
+            {"moon_illumination_pct": 80.0, "cloud_total_pct": 50.0},
+            {"moon_illumination_pct": 30.0},
+        )
+    )
     assert detto.exposure_hours == 2.5
     assert (detto.broadband_exposure_hours, detto.narrowband_exposure_hours) == (2.0, 0.5)
 

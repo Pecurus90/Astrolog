@@ -223,7 +223,7 @@ describe("l Attrezzatura", () => {
         { rig_id: 11, width_pct: 87, height_pct: 87.3 },
         { rig_id: 10, width_pct: 38.8, height_pct: 38.8 },
       ],
-      moon_pct: 13.6,
+      moon_width_pct: 13.6,
     })
     await apriAttrezzatura()
 

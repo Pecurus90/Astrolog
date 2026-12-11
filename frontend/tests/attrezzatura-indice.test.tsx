@@ -25,7 +25,7 @@ function pagina(corpo: Partial<Record<keyof Pagina, unknown>> = {}): Pagina {
     cards: {},
     moon_deg: 0.527,
     fields: [],
-    moon_pct: null,
+    moon_width_pct: null,
     ...corpo,
   } as unknown as Pagina
 }

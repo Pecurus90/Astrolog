@@ -100,7 +100,7 @@ def test_the_moon_up_brings_its_lit_part_and_down_brings_nothing(db):  # noqa: F
     forecast.refresh(db, SITO, fetch=Finto(risposta(inizio="2026-10-02T00:00")), now=adesso)
     view.rebuild(db, SITO)
     ore = json.loads(notte_di(db, "2026-10-03")["hours_json"])
-    su = {o["moon_pct"] for o in ore if o["sky"] == "dark"}
+    su = {o["moon_illumination_pct"] for o in ore if o["sky"] == "dark"}
     assert None in su
     assert any(v is not None and 0 < v < 100 for v in su)
 

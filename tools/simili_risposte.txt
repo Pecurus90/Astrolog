@@ -1698,3 +1698,28 @@ backend/astrolog/spine/project_ahead.py shooting_of -> backend/astrolog/spine/pr
 backend/astrolog/spine/project_ahead.py shooting_of -> frontend/src/NottiDati.ts ripresa: diversa perche' quella legge il tipo scritto e lo mette in parole
 backend/astrolog/spine/project_ahead.py shooting_of -> backend/astrolog/api/tonight_sky.py _shooting: diversa perche' quella taglia il buio di stanotte in tratti per banda
 backend/astrolog/vocab/filters.py shooting -> backend/astrolog/api/tonight_sky.py _shooting: diversa perche' quella taglia il buio di stanotte in tratti, questa da' il tipo della notte dai due totali
+backend/astrolog/api/gear.py gear_list -> backend/astrolog/spine/gear_usage.py write_fields: diversa perche' quella scrive i campi dei setup e la Luna in gear_usage, questa e' la rotta che li legge
+backend/astrolog/api/gear.py gear_list -> backend/astrolog/spine/declarations.py instrument_id: diversa perche' quella cerca l'id di un pezzo per tipo e nome
+backend/astrolog/api/gear.py gear_list -> backend/astrolog/spine/inventory.py rigs: diversa perche' quella legge i setup, questa li mette nella risposta coi pezzi e i filtri
+backend/astrolog/api/gear.py gear_list -> backend/astrolog/spine/inventory.py fields: diversa perche' quella legge campi e Luna scritti, questa la chiama per la risposta
+backend/astrolog/api/gear.py gear_list -> backend/astrolog/spine/project_read.py _filters: diversa perche' quella da' nome e banda passante dei filtri per un progetto
+backend/astrolog/spine/inventory.py fields -> backend/astrolog/spine/gear_usage.py write_fields: diversa perche' quella scrive campi e Luna, questa li legge
+backend/astrolog/spine/inventory.py fields -> backend/astrolog/spine/rig_card.py field_boxes: diversa perche' quella calcola i riquadri e la Luna in percento, questa legge cio' che e' stato scritto
+backend/astrolog/spine/inventory.py fields -> backend/astrolog/spine/gear.py _set_fields: diversa perche' quella scrive i campi della scheda di un pezzo, non i riquadri dei setup
+backend/astrolog/spine/inventory.py fields -> backend/astrolog/spine/frame_folder.py group_of: diversa perche' quella crea il gruppo di una cartella di frame
+backend/astrolog/spine/inventory.py fields -> backend/astrolog/api/gear.py gear_list: diversa perche' quella e' la rotta dell'Attrezzatura che la chiama
+backend/astrolog/weather/events.py _moon_weighs -> backend/astrolog/levels.py moon_level: diversa perche' quella da' la parola della Luna per una percentuale, questa la chiama per dire dove la Luna comincia e smette di pesare nel buio
+backend/astrolog/weather/events.py _moon_weighs -> backend/astrolog/db/config.py moon_rule: diversa perche' quella costruisce la regola della Luna dalle Impostazioni
+backend/astrolog/weather/events.py _moon_weighs -> backend/astrolog/weather/events.py _moon: diversa perche' quella dice levata e tramonto della Luna, non dove pesa
+backend/astrolog/weather/events.py _moon_weighs -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone il cielo di Stanotte
+backend/astrolog/weather/events.py _moon_weighs -> backend/astrolog/weather/score.py narrowband_only: diversa perche' quella giudica un'ora sola, questa trova gli istanti in cui la Luna entra ed esce nella notte
+backend/astrolog/weather/score.py narrowband_only -> backend/astrolog/levels.py moon_level: diversa perche' quella e' la scala della Luna, questa la chiama sull'ora e dice se resta solo la banda stretta
+backend/astrolog/weather/score.py narrowband_only -> backend/astrolog/selection/rules.py starts_of: diversa perche' quella da' le regole di partenza della Selezione
+backend/astrolog/weather/score.py narrowband_only -> backend/astrolog/api/settings.py _moon_rule_changed: diversa perche' quella riscrive cio' che la regola della Luna ha giudicato
+backend/astrolog/weather/score.py narrowband_only -> backend/astrolog/spine/nights.py shooting_of: diversa perche' quella da' il tipo di ripresa delle notti di un progetto
+backend/astrolog/weather/score.py narrowband_only -> frontend/src/NottiDati.ts luna: diversa perche' quella mette in parole la Luna della notte, non giudica un'ora
+backend/astrolog/weather/score.py assess -> backend/astrolog/weather/judge.py measures: diversa perche' quella ordina le misure della notte per la pagina, questa fa il punteggio
+backend/astrolog/weather/score.py assess -> backend/astrolog/weather/view.py _hours_json: diversa perche' quella scrive le ore con le loro parole
+backend/astrolog/weather/score.py assess -> backend/astrolog/weather/score.py hourly_exposure: diversa perche' quella da' le ore di posa ora per ora, questa il totale della notte
+backend/astrolog/weather/score.py assess -> backend/astrolog/weather/judge.py shown_hours: diversa perche' quella taglia le ore che la pagina disegna
+backend/astrolog/weather/score.py assess -> backend/astrolog/weather/history.py _summary_json: diversa perche' quella la chiama e scrive il riassunto dello storico

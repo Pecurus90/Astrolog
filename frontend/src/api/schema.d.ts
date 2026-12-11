@@ -4362,10 +4362,10 @@ export interface components {
              */
             fields: components["schemas"]["FieldBox"][];
             /**
-             * Moon Pct
+             * Moon Width Pct
              * @description The full Moon's width on that frame, in percent; null without fields.
              */
-            moon_pct: number | null;
+            moon_width_pct: number | null;
             /**
              * Brands
              * @description The makers already written on pieces and filters: "altra" adds a new one.
@@ -9940,8 +9940,8 @@ export interface components {
             aerosol_optical_depth: number | null;
             /** Dust Ugm3 */
             dust_ugm3: number | null;
-            /** Moon Pct */
-            moon_pct: number | null;
+            /** Moon Illumination Pct */
+            moon_illumination_pct: number | null;
             /**
              * Dew Spread C
              * @description Air minus dew point, to the tenth: condensation when under `dew_threshold_c`.

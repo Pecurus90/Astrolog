@@ -58,7 +58,7 @@ def misure(ore):
         # buona la notte sotto il 25 %, la stessa scala
         (
             "moon",
-            "moon_pct",
+            "moon_illumination_pct",
             [(24.9, "go"), (25.0, "marginal"), (64.9, "marginal"), (65.0, "nogo")],
         ),
         # WMO: nebbia sotto 1 km di visibilita', foschia da 1 km in su
@@ -102,7 +102,7 @@ def test_a_missing_value_has_no_judgement_and_a_neutral_measure_never_has_one():
 
 def test_the_moon_down_has_no_judgement():
     """La Luna pesa solo sopra l'orizzonte: sotto, l'ora non porta la sua percentuale."""
-    assert livello("moon", moon_pct=None) is None
+    assert livello("moon", moon_illumination_pct=None) is None
 
 
 def test_a_measure_takes_the_worst_hour_of_the_night_and_says_its_hours():
@@ -236,16 +236,24 @@ def test_good_and_neutral_measures_do_not_weigh():
 
 def test_the_moon_is_left_out_when_it_is_never_up_in_the_dark():
     assert "moon" not in misure(notte({}, {}))
-    assert misure(notte({}, {"moon_pct": 60.0}))["moon"].weighs
+    assert misure(notte({}, {"moon_illumination_pct": 60.0}))["moon"].weighs
 
 
 @pytest.mark.parametrize(
     ("buie", "da_subito", "fino_in_fondo"),
     [
-        ([{"moon_pct": 60.0}, {"moon_pct": 60.0}, {"moon_pct": 60.0}], True, True),
-        ([{}, {"moon_pct": 60.0}, {"moon_pct": 60.0}], False, True),
-        ([{"moon_pct": 60.0}, {"moon_pct": 60.0}, {}], True, False),
-        ([{}, {"moon_pct": 60.0}, {}], False, False),
+        (
+            [
+                {"moon_illumination_pct": 60.0},
+                {"moon_illumination_pct": 60.0},
+                {"moon_illumination_pct": 60.0},
+            ],
+            True,
+            True,
+        ),
+        ([{}, {"moon_illumination_pct": 60.0}, {"moon_illumination_pct": 60.0}], False, True),
+        ([{"moon_illumination_pct": 60.0}, {"moon_illumination_pct": 60.0}, {}], True, False),
+        ([{}, {"moon_illumination_pct": 60.0}, {}], False, False),
     ],
 )
 def test_a_measure_says_whether_its_known_hours_reach_the_ends_of_the_night(
@@ -259,10 +267,12 @@ def test_a_measure_says_whether_its_known_hours_reach_the_ends_of_the_night(
 def test_whole_night_is_said_by_the_backend_a_gap_in_the_middle_is_not_the_whole_night():
     """Issue #141: "tutta la notte" lo dice il backend. La Luna su alla prima e all'ultima ora, giu'
     in mezzo, tocca i due capi ma non copre la notte; la pagina diceva "tutta la notte"."""
-    a_meta = misure(notte({"moon_pct": 60.0}, {}, {"moon_pct": 60.0}))["moon"]
+    a_meta = misure(notte({"moon_illumination_pct": 60.0}, {}, {"moon_illumination_pct": 60.0}))[
+        "moon"
+    ]
     assert (a_meta.known_from_start, a_meta.known_to_end) == (True, True)
     assert not a_meta.known_all_night
-    assert misure(notte(*[{"moon_pct": 60.0}] * 3))["moon"].known_all_night
+    assert misure(notte(*[{"moon_illumination_pct": 60.0}] * 3))["moon"].known_all_night
     ventosa = misure(notte(*[{"wind_kmh": 22.0}] * 3))["wind"]
     assert (ventosa.level, ventosa.all_night) == ("marginal", True)
     a_tratti = misure(notte({"wind_kmh": 22.0}, {}, {"wind_kmh": 22.0}))["wind"]

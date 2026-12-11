@@ -837,7 +837,7 @@ CREATE TABLE gear_usage (
   -- in percento (`rig_card.field_boxes`); li riscrive `gear_usage.write_fields` con l'uso
   field_w_pct     REAL,
   field_h_pct     REAL,
-  moon_pct        REAL,
+  moon_width_pct  REAL,
   -- l'ordine dei setup, dal piu' usato; strumenti per tipo e nome, filtri per banda (inventory)
   position        INTEGER,
   PRIMARY KEY (subject, subject_id),
