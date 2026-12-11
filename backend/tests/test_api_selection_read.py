@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from astrolog.api.app import create_app
 from astrolog.selection import rewrite
 from conftest import add_folder, file_present, insert_frame, put_file
+from test_api_selection import groups as _groups
 from test_selection_rewrite import _object, _rig, _Shots
 
 DRAFT = "/api/v1/selection/group/draft"
@@ -17,10 +18,6 @@ DRAFT = "/api/v1/selection/group/draft"
 def api(db_path):
     with TestClient(create_app(db_path), base_url="http://localhost") as client:
         yield client
-
-
-def _groups(api):
-    return api.get("/api/v1/selection/groups").json()["groups"]
 
 
 def _detail(api, key):

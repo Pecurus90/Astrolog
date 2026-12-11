@@ -1,11 +1,15 @@
-"""Le rotte della Selezione dei frame (selezione.md, passo 40.1 C2b): gruppi per notte, il gruppo
-coi frame e le soglie, Scarta/Tieni, bozza, Applica, Annulla, Ripristina; leggono lo scritto."""
+"""Le rotte della Selezione dei frame (selezione.md, passo 40.1 C2b): il gruppo coi frame e le
+soglie, Scarta/Tieni, bozza, Applica; leggono lo scritto."""
+
+from contextlib import closing
 
 import pytest
 from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
-from astrolog.selection import rewrite
+from astrolog.db.connect import connect
+from astrolog.selection import read, rewrite
+from astrolog.selection.gestures import key_text
 from test_selection_rewrite import _object, _rig, _Shots
 
 
@@ -25,10 +29,17 @@ def api(db_path):
         yield client
 
 
+def groups(api):
+    """Ogni gruppo come lo dice `GET /group`; le chiavi dal database (#141: GET /groups tolta)."""
+    with closing(connect(api.app.state.db_path)) as c:
+        keys = [key_text(g.keys) for g in read.groups(c, [])]
+    return [_detail(api, key)["group"] for key in keys]
+
+
 def _group(api):
-    groups = api.get("/api/v1/selection/groups").json()["groups"]
-    assert len(groups) == 1
-    return groups[0]
+    found = groups(api)
+    assert len(found) == 1
+    return found[0]
 
 
 def _detail(api, key):
@@ -177,21 +188,6 @@ def test_a_draft_counts_beside_and_apply_makes_it_the_rule(api, world):
     assert (fwhm["enabled"], fwhm["origin"]) == (False, "group")
 
 
-def test_cancel_drops_the_draft_and_restore_goes_back_to_the_starts(api, world):
-    key = _group(api)["key"]
-    off = {"measure": "fwhm", "enabled": False, "kind": "relative", "comparison": ">",
-           "amount": 2.5}  # fmt: skip
-    api.put("/api/v1/selection/group/draft", params={"key": key},
-            json={"rules": [off], "expression": None})  # fmt: skip
-    assert api.delete("/api/v1/selection/group/draft", params={"key": key}).status_code == 200
-    assert _group(api)["has_draft"] is False
-    api.put("/api/v1/selection/group/draft", params={"key": key},
-            json={"rules": [off], "expression": None})  # fmt: skip
-    api.post("/api/v1/selection/group/apply", params={"key": key})
-    assert api.delete("/api/v1/selection/group/rules", params={"key": key}).status_code == 200
-    assert _group(api)["discard"] == 1
-
-
 def test_a_formula_that_does_not_read_is_refused_with_the_problem(api, world):
     key = _group(api)["key"]
     wrong = {"rules": [], "expression": {"text": "FWHM >", "enabled": True}}
@@ -250,26 +246,6 @@ def test_the_rows_and_the_formula_go_into_the_answers_file_and_come_back(api, wo
         assert other.execute("SELECT text FROM selection_formulas").fetchone()[0] == "SNR < 3"
 
 
-def test_the_groups_of_the_nights_asked(api, conn):
-    shots, rig, obj = _Shots(conn), _rig(conn), _object(conn, "m31")
-    conn.execute(
-        "INSERT INTO sites (name, latitude, longitude, timezone, is_default, created_at)"
-        " VALUES ('Casa', 45.5, 11.5, 'Europe/Rome', 1, 'ora')"
-    )
-    conn.execute(
-        "INSERT INTO nights (site_id, night_date, created_at) VALUES (1, '2026-10-12', 'ora')"
-    )
-    frame = shots.shot(rig, obj)
-    conn.execute("UPDATE frames SET night_id = 1 WHERE id = ?", (frame,))
-    rewrite.rewrite(conn)
-    conn.commit()
-    asked = api.get("/api/v1/selection/groups", params={"night": "2026-10-12"})
-    assert (asked.status_code, len(asked.json()["groups"])) == (200, 1)
-    other = api.get("/api/v1/selection/groups", params={"night": "2026-10-13"})
-    assert other.json()["groups"] == []
-    assert api.get("/api/v1/selection/groups", params={"night": "ieri"}).status_code == 422
-
-
 def test_a_row_twice_in_the_draft_is_refused(api, world):
     key = _group(api)["key"]
     off = {"measure": "fwhm", "enabled": False, "kind": "relative", "comparison": ">",
@@ -307,8 +283,8 @@ def test_rows_restored_from_the_file_judge_at_once(api, world, tmp_path):
     data = backup.collect(source, this_machine=True)
     source.execute("DELETE FROM selection_rules")
     source.commit()
+    rewrite.rewrite(source)
     source.close()
-    api.delete("/api/v1/selection/group/rules", params={"key": key})
     assert _group(api)["discard"] == 1
     target = connect(api.app.state.db_path)
     backup.restore(target, data)

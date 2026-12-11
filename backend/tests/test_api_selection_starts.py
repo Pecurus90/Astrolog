@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from astrolog.api.app import create_app
 from astrolog.selection import rewrite, starts
+from test_api_selection import groups
 from test_selection_rewrite import _object, _rig, _Shots
 
 STARTS = "/api/v1/selection/starts"
@@ -48,7 +49,7 @@ def _row(body, measure):
 
 
 def _group(api):
-    return api.get("/api/v1/selection/groups").json()["groups"][0]
+    return groups(api)[0]
 
 
 def _group_row(api, measure):

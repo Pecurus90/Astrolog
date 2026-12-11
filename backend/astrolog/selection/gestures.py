@@ -1,5 +1,5 @@
-"""The user's selection gestures (selezione.md): Scarta/Tieni, the draft, Applica, Annulla,
-Ripristina. Each writes what was said, then the selection is rewritten whole."""
+"""The user's selection gestures (selezione.md): Scarta/Tieni, the draft, Applica. Each writes
+what was said, then the selection is rewritten whole."""
 
 import json
 import sqlite3
@@ -118,21 +118,6 @@ _APPLIED_EXPRESSION_GOES = f"""
 DELETE FROM selection_formulas WHERE {_WHERE} AND draft = 0 AND EXISTS
   (SELECT 1 FROM selection_formulas WHERE {_WHERE} AND draft = 1)
 """  # noqa: S608 - constant fragments
-
-
-def cancel(conn: sqlite3.Connection, keys: GroupKeys) -> None:
-    """Annulla: the draft goes, the rows stay."""
-    with transaction(conn):
-        _drop(conn, keys, draft=True)
-    rewrite.rewrite(conn)
-
-
-def restore(conn: sqlite3.Connection, keys: GroupKeys) -> None:
-    """Ripristina: the group goes back to the setup's rows, its draft too."""
-    with transaction(conn):
-        _drop(conn, keys, draft=True)
-        _drop(conn, keys, draft=False)
-    rewrite.rewrite(conn)
 
 
 def _drop(

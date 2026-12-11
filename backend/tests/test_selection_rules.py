@@ -228,8 +228,6 @@ def test_a_new_draft_replaces_the_draft_and_keeps_the_applied_rows(conn, group):
     gestures.save_draft(conn, keys, Draft([off], None))
     gestures.save_draft(conn, keys, Draft([off], None))
     assert (_rows(conn, 0), _rows(conn, 1)) == (1, 1)
-    gestures.restore(conn, keys)
-    assert (_rows(conn, 0), _rows(conn, 1)) == (0, 0)
 
 
 def test_a_new_draft_formula_replaces_the_drafts_formula(conn, group):

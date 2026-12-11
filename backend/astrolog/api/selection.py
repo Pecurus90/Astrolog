@@ -34,7 +34,6 @@ from .models_selection import (
     SelectionFrameOut,
     SelectionGroupDetailOut,
     SelectionGroupOut,
-    SelectionGroupsOut,
     StatOut,
 )
 from .models_selection_view import SelectionChartOut, SelectionViewOut
@@ -50,19 +49,6 @@ def _found(conn: sqlite3.Connection, key: str) -> read.GroupRow:
     if found is None:
         raise HTTPException(status_code=404, detail="group_not_found")
     return found
-
-
-@router.get("/groups", response_model=SelectionGroupsOut)
-def selection_groups(
-    night: Annotated[list[NightDate], Query(max_length=366)] = [],  # noqa: B006
-    conn: sqlite3.Connection = Depends(get_db),
-) -> SelectionGroupsOut:
-    """Every group of the selection, or those with a frame in the `night` evenings given. Not
-    paged: a group per object, setup, filter and exposure, it grows with the setups, not the
-    frames (ADR 0011)."""
-    return SelectionGroupsOut(
-        groups=[SelectionGroupOut(**g.summary()) for g in read.groups(conn, night)]
-    )
 
 
 @router.get("/group", response_model=SelectionGroupDetailOut)
@@ -183,29 +169,6 @@ def selection_apply(
     found = _found(conn, key)
     work.busy(request.app.state)
     gestures.apply(conn, found.keys)
-    return _summary(conn, found)
-
-
-@router.delete("/group/draft", response_model=SelectionGroupOut)
-def selection_cancel(
-    key: str, request: Request, conn: sqlite3.Connection = Depends(get_db)
-) -> SelectionGroupOut:
-    """Annulla: the draft goes. 404 `group_not_found`; 409 `worker_busy`."""
-    found = _found(conn, key)
-    work.busy(request.app.state)
-    gestures.cancel(conn, found.keys)
-    return _summary(conn, found)
-
-
-@router.delete("/group/rules", response_model=SelectionGroupOut)
-def selection_restore(
-    key: str, request: Request, conn: sqlite3.Connection = Depends(get_db)
-) -> SelectionGroupOut:
-    """Ripristina: the group goes back to the setup's rows, draft included. 404 `group_not_found`;
-    409 `worker_busy`."""
-    found = _found(conn, key)
-    work.busy(request.app.state)
-    gestures.restore(conn, found.keys)
     return _summary(conn, found)
 
 

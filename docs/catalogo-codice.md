@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
+Voci: 5331 (funzioni 2911, componenti 409, costanti 2011).
 
 ## backend/astrolog/__main__.py
 
@@ -414,7 +414,6 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `_plan` funzione: What Elimina would delete, for the confirmation: frames, bytes, full folder paths, trash.
 - `_summary` funzione: A group's summary read again after a write; the one before if the group is gone.
 - `selection_apply` funzione: Applica: the draft becomes the group's rows. 404 `group_not_found`; 409 `worker_busy`.
-- `selection_cancel` funzione: Annulla: the draft goes. 404 `group_not_found`; 409 `worker_busy`.
 - `selection_chart` funzione: The chart of one filter tab (`tab` from `GET /view`) in the chosen nights: its groups and every frame with its group, by start time. Not paged, like the group (ADR 0011). 404 `tab_not_found`.
 - `selection_choice` funzione: Scarta, Tieni, or null to take the hand back; it wins over the rows and holds across scans. 409 `worker_busy`; 404 `frame_not_found`: not a frame of the selection.
 - `selection_delete` funzione: Elimina dal disco the frames in "scartate": to the trash where the confirmation said so, else for good. 409 `worker_busy`; 409 `{code: "trash_changed", plan}` when a root's trash is not the confirmed one: nothing is deleted, ask again with the new plan.
@@ -422,9 +421,7 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `selection_draft` funzione: Replaces the group's draft; the frames change only at Applica. 404 `group_not_found`; 409 `worker_busy`; 422 `ExpressionRefusal` for a formula that does not read; 422 `{code: "rule_not_allowed", measure}` for a row the board does not have (eccentricity downward, a relative row without its k); 422 `{code: "rule_repeated", measure}` for a row given twice. A null `expression` keeps the draft's formula.
 - `selection_expression` funzione: Reads a formula while it is typed, writing nothing: the board's problem and its word, or null when it reads. The draft takes it only once it reads.
 - `selection_group` funzione: One group: its rows (the draft's when there is one) with their written bound or why they are silent, the formula, the stats, every frame with its state, the draft's beside and why. Not paged: the chart draws the whole group (ADR 0011). 404 `group_not_found`.
-- `selection_groups` funzione: Every group of the selection, or those with a frame in the `night` evenings given. Not paged: a group per object, setup, filter and exposure, it grows with the setups, not the frames (ADR 0011).
 - `selection_move` funzione: Sposta in "scartate": every file of each frame to `<root>/scartate/<same path>`, never over another file. Out of hours and counts everywhere until Riporta. 409 `worker_busy`; a frame that fails is in `failed` with why (`exists`, `other_disk`, `read_only`, `in_use`, `detached`, `missing`, `not_in_selection`).
-- `selection_restore` funzione: Ripristina: the group goes back to the setup's rows, draft included. 404 `group_not_found`; 409 `worker_busy`.
 - `selection_return` funzione: Riporta indietro: each file back where it was; a vanished folder is made again, a taken place is `exists`. 409 `worker_busy`; `not_moved` for a frame not in "scartate".
 - `selection_view` funzione: The page for the `night` evenings chosen (none: the last with frames): the calendar, the summary per object and setup, Da scartare, what remains, In "scartate" per folder, the filter tabs. Sums of the written states, sizes and exposures of the chosen frames; no bound redone.
 
@@ -2355,10 +2352,8 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `_WHERE` costante: SQL condition: one group's rows
 - `_drop` funzione: Deletes a group's draft rows, or its applied rows, from the tables given.
 - `apply` funzione: The draft becomes the group's rows; the rows it does not name stay.
-- `cancel` funzione: Annulla: the draft goes, the rows stay.
 - `key_text` funzione: A group's keys as the page's key: a JSON array, accents kept; `keys_of` reads it back.
 - `keys_of` funzione: The page's key: a JSON array of the three; None when it does not read.
-- `restore` funzione: Ripristina: the group goes back to the setup's rows, its draft too.
 - `save_draft` funzione: Replaces the group's draft; raises ExpressionError for a formula that does not read.
 - `set_choice` funzione: False when the frame is not in the selection; None takes the hand back.
 

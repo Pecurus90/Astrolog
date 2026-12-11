@@ -1089,3 +1089,5 @@ test_a_measured_frame_without_its_solution - #141: la rotta delle misure di un f
 test_a_solved_frame_has_its_arcseconds_and_says_why_no_sqm - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore
 test_a_frame_with_too_few_stars_keeps_what_it_has - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore
 test_a_frame_with_no_pixels_read_keeps_its_sky_from_the_cards - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore
+test_cancel_drops_the_draft_and_restore_goes_back_to_the_starts - #141: rotta della Selezione senza pulsante sulla tavola, tolta (scelta di Marco)
+test_the_groups_of_the_nights_asked - #141: rotta della Selezione senza pulsante sulla tavola, tolta (scelta di Marco)

@@ -8,6 +8,7 @@ from astrolog import frame_previews
 from astrolog.api.app import create_app
 from astrolog.frame_previews import View
 from astrolog.selection import rewrite
+from test_api_selection import groups
 from test_selection_rewrite import _object, _rig, _Shots
 
 CURVE = "[[0.01, 0.1]]"
@@ -47,7 +48,7 @@ def api(db_path):
 
 
 def _rows(api) -> dict[int, dict]:
-    (group,) = api.get("/api/v1/selection/groups").json()["groups"]
+    (group,) = groups(api)
     body = api.get("/api/v1/selection/group", params={"key": group["key"]}).json()
     return {f["id"]: f["preview"] for f in body["frames"]}
 

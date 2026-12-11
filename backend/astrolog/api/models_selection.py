@@ -35,10 +35,6 @@ class SelectionGroupOut(BaseModel):
     floor_arcsec: float | None = Field(description="The setup's F; null in px or no aperture.")
 
 
-class SelectionGroupsOut(BaseModel):
-    groups: list[SelectionGroupOut]
-
-
 class RuleStartOut(BaseModel):
     enabled: bool
     kind: Kind

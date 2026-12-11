@@ -1242,28 +1242,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/selection/groups": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Selection Groups
-         * @description Every group of the selection, or those with a frame in the `night` evenings given. Not
-         *     paged: a group per object, setup, filter and exposure, it grows with the setups, not the
-         *     frames (ADR 0011).
-         */
-        get: operations["selection_groups"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/selection/group": {
         parameters: {
             query?: never;
@@ -1391,11 +1369,7 @@ export interface paths {
          */
         put: operations["selection_draft"];
         post?: never;
-        /**
-         * Selection Cancel
-         * @description Annulla: the draft goes. 404 `group_not_found`; 409 `worker_busy`.
-         */
-        delete: operations["selection_cancel"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1416,27 +1390,6 @@ export interface paths {
          */
         post: operations["selection_apply"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/selection/group/rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Selection Restore
-         * @description Ripristina: the group goes back to the setup's rows, draft included. 404 `group_not_found`;
-         *     409 `worker_busy`.
-         */
-        delete: operations["selection_restore"];
         options?: never;
         head?: never;
         patch?: never;
@@ -8503,11 +8456,6 @@ export interface components {
              */
             floor_arcsec: number | null;
         };
-        /** SelectionGroupsOut */
-        SelectionGroupsOut: {
-            /** Groups */
-            groups: components["schemas"]["SelectionGroupOut"][];
-        };
         /** SelectionViewOut */
         SelectionViewOut: {
             /**
@@ -12428,37 +12376,6 @@ export interface operations {
             };
         };
     };
-    selection_groups: {
-        parameters: {
-            query?: {
-                night?: string[];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SelectionGroupsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     selection_group: {
         parameters: {
             query: {
@@ -12654,69 +12571,7 @@ export interface operations {
             };
         };
     };
-    selection_cancel: {
-        parameters: {
-            query: {
-                key: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SelectionGroupOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     selection_apply: {
-        parameters: {
-            query: {
-                key: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SelectionGroupOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    selection_restore: {
         parameters: {
             query: {
                 key: string;
