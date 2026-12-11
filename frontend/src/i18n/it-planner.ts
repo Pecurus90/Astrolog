@@ -314,7 +314,7 @@ export const itPlanner = {
   "planner.setup.advice.under.pixel":
     "Dithering e drizzle, con molti frame; oppure pixel fino a {p} \u{00b5}m con questa focale.",
   "planner.setup.seeing.known":
-    "Seeing previsto a {sito}: {s}″, mediana delle ore visibili stanotte. Ottimo da 2 a 3 px per stella.", // glifo-ok: board glyph
+    "Seeing previsto a {sito}: {s}″, media delle ore visibili stanotte. Ottimo da 2 a 3 px per stella.", // glifo-ok: board glyph
   "planner.setup.seeing.no_sky":
     "Seeing: manca il sito o il cielo di stanotte non \u{00e8} pronto.",
   "planner.setup.seeing.not_visible": "Nessuna ora visibile: niente seeing per il giudizio.",

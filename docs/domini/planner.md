@@ -173,9 +173,9 @@ Nessun giudizio d'insieme. Un giudizio solo dove una fonte fissa il confine o Ma
 
 - **Campionamento Deep sky**: ADR 0021, fra 1/3 e 1/2 del seeing previsto, stesse parole di
   Meteo; senza seeing solo il numero e «Giudizio col seeing previsto: serve la chiave Meteoblue.».
-  Seeing = mediana delle ore visibili dell'oggetto stanotte; con nessuna ora visibile, «nessuna
-  ora visibile: niente seeing per il giudizio». Ora = mezz'ora attorno all'istante; mediana (Meteo:
-  media). La FWHM dei frame sta in Progetti.
+  Seeing = media delle ore visibili dell'oggetto stanotte, come il valore della notte in Meteo
+  (#141); con nessuna ora visibile, «nessuna ora visibile: niente seeing per il giudizio». Ora =
+  mezz'ora attorno all'istante. La FWHM dei frame sta in Progetti.
 - **Campo** (tavola v84:960, `POST /planner/object/{key}/frame`, calcolo sul gesto): «entra nel
   campo» / «entra se lo ruoti» (un altro angolo, stesso centro) / «esce dal campo»: l'ellisse del
   catalogo nel campo o mosaico ruotato; senza angolo cerchio del maggiore, senza dimensione niente.

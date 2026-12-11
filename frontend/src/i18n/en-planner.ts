@@ -312,7 +312,7 @@ export const enPlanner = {
   "planner.setup.advice.under.pixel":
     "Dithering and drizzle, with many frames; or pixels up to {p} \u{00b5}m at this focal length.",
   "planner.setup.seeing.known":
-    "Forecast seeing at {sito}: {s}″, median of tonight's visible hours. Best at 2 to 3 px per star.", // glifo-ok: board glyph
+    "Forecast seeing at {sito}: {s}″, mean of tonight's visible hours. Best at 2 to 3 px per star.", // glifo-ok: board glyph
   "planner.setup.seeing.no_sky": "Seeing: no site, or tonight's sky is not ready.",
   "planner.setup.seeing.not_visible": "No visible hour: no seeing for the judgement.",
   "planner.setup.seeing.no_key": "Judged on the forecast seeing: needs the Meteoblue key.",

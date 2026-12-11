@@ -287,7 +287,7 @@ def planner_object_frame(
     - **`fit`**: the object's ellipse (catalogue axes and angle; a circle of the major without
       an angle) inside the whole field; `fits_rotated`: another angle holds it, same centre.
     - **Shapes** on the screen plane at the field's centre, North up and East left.
-    - **Sampling** against the median forecast seeing over the object's visible hours tonight,
+    - **Sampling** against the mean forecast seeing over the object's visible hours tonight,
       above the altitude; `seeing_state` says why there is none.
 
     404 `not_found`: no object; 404 `no_rig`; 409 `no_field`: a rig lacks its field or scale."""

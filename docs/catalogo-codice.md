@@ -3719,7 +3719,7 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 - `fit` funzione: One panel's sides; the mosaic's whole field holds the object. "Se lo ruoti": another whole angle holds it with the same centre.
 - `outline` funzione: The ellipse around the object's place on the screen; empty without a size or on the far side of the centre. Major axis toward the angle: North (0, -1), East (-1, 0).
 - `panels` funzione: Each panel's four corners on the screen, panel 1 first: image corners to the sky with the project's angle, back to the screen with none (no hand-turned matrix).
-- `seeing` funzione: Median forecast seeing of the hours that touch the visible window (planner.md:176); hours without seeing skipped. The window spans first to last visible instant, gaps included.
+- `seeing` funzione: Mean forecast seeing, as Meteo's night value, of the hours touching the visible window (first to last visible instant, gaps included; planner.md:176); hours without it skipped.
 
 ## backend/astrolog/spine/planner_list.py
 

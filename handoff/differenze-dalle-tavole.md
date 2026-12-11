@@ -1210,7 +1210,7 @@ Archivio: C6c2.
   e drizzle … pixel fino a {p} µm»); niente «px per stella» (non e' un campo) e nessun consiglio
   quando e' ottimo. A Design: le parole di Meteo anche qui.
 - **Seeing.** Tavola: «Seeing tipico di Cima Ekar: 2,6″, dalle tue riprese (simulato)». App: il
-  seeing previsto (mediana delle ore visibili stanotte) e quattro frasi per quando manca: sito o
+  seeing previsto (media delle ore visibili stanotte, come Meteo: #141) e quattro frasi per quando manca: sito o
   cielo non pronto, nessuna ora visibile, chiave Meteoblue, nessuna previsione. Testi nuovi.
 - **«Confronta col campo di, tratteggiato».** Frase monca della tavola (198): «Confronta col campo
   di un altro setup, tratteggiato». A Design.

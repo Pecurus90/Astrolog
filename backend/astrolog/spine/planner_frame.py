@@ -117,8 +117,8 @@ def panels(f: Framing, width_deg: float, height_deg: float) -> list[list[tuple[f
 
 
 def seeing(hours: Sequence[dict], window: tuple[str, str]) -> float | None:
-    """Median forecast seeing of the hours that touch the visible window (planner.md:176); hours
-    without seeing skipped. The window spans first to last visible instant, gaps included."""
+    """Mean forecast seeing, as Meteo's night value, of the hours touching the visible window
+    (first to last visible instant, gaps included; planner.md:176); hours without it skipped."""
     lo, hi = (dt.datetime.fromisoformat(t) for t in window)
     values = [
         h["seeing_arcsec"]
@@ -127,4 +127,4 @@ def seeing(hours: Sequence[dict], window: tuple[str, str]) -> float | None:
         and (at := dt.datetime.fromisoformat(h["at"])) - HALF_HOUR < hi
         and at + HALF_HOUR > lo
     ]
-    return statistics.median(values) if values else None
+    return statistics.fmean(values) if values else None

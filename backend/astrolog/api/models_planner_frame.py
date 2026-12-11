@@ -97,7 +97,7 @@ class PlannerFrame(BaseModel):
         "without a size."
     )
     seeing_arcsec: float | None = Field(
-        description="Median forecast over the visible hours tonight (planner.md:176)."
+        description="Mean forecast over the visible hours tonight, as Meteo (planner.md:176)."
     )
     seeing_state: SeeingState
     setups: list[SetupFrame]

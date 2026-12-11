@@ -1209,3 +1209,8 @@ frontend/src/DashboardMeteo.tsx Curva -> frontend/src/DashboardNotte.tsx Dashboa
 frontend/src/DashboardMeteo.tsx Curva -> frontend/src/PlannerInquadraStanotte.tsx Curva: diversa perche' quella e' la curva dell'oggetto nel Planner
 frontend/src/DashboardMeteo.tsx Curva -> frontend/src/CieloNotte.tsx CieloNotte: diversa perche' quella e' il cielo della notte intera
 frontend/src/DashboardMeteo.tsx Curva -> frontend/src/CieloFasce.tsx FasceDelCielo: diversa perche' quella disegna le fasce del crepuscolo
+backend/astrolog/spine/planner_frame.py seeing -> backend/astrolog/spine/planner_setups.py sky_seeing: diversa perche' quella sceglie la notte e la previsione, questa le fa la media
+backend/astrolog/spine/planner_frame.py seeing -> frontend/src/PlannerInquadraSetup.tsx notaDelSeeing: diversa perche' quella scrive la frase dello stato
+backend/astrolog/spine/planner_frame.py seeing -> backend/astrolog/weather/setups.py judged: diversa perche' quella giudica i setup col seeing gia' fatto
+backend/astrolog/spine/planner_frame.py seeing -> backend/astrolog/levels.py sampling_of: diversa perche' quella da' la parola del campionamento, questa il seeing
+backend/astrolog/spine/planner_frame.py seeing -> frontend/src/MeteoNotte.tsx spenta: diversa perche' quella dice perche' una misura non va sul grafico

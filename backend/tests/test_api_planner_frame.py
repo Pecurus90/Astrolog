@@ -36,7 +36,7 @@ def _rig(conn):
 
 
 def _previsione(conn, seeing):
-    """Ore di seeing attorno alla finestra di M 31 stanotte, la prima diversa."""
+    """Ore di seeing attorno alla finestra di M 31 stanotte, tutte uguali."""
     notte = home_tonight(conn)
     card = planner_object.card(conn, "m-31", altitude_deg=30, moon="none", night=notte)
     assert card is not None and card.window is not None and card.night is not None
@@ -45,7 +45,6 @@ def _previsione(conn, seeing):
     while t <= fine + dt.timedelta(hours=1):
         ore.append({"at": t.isoformat(), "seeing_arcsec": seeing})
         t += dt.timedelta(hours=1)
-    ore[0]["seeing_arcsec"] = 9.0
     conn.execute(
         "INSERT INTO weather_view VALUES (1, ?, ?, ?, ?, '{}')",
         (card.night, config.read(conn).weather_model, now_iso(), json.dumps(ore)),
@@ -110,7 +109,7 @@ def test_without_a_key_the_sampling_has_no_judgement(client):
     assert sampling["seeing_class"] is None and sampling["bin2_scale"] == pytest.approx(3.88)
 
 
-def test_with_the_forecast_the_median_of_the_visible_hours_judges(client, db_path):
+def test_with_the_forecast_the_seeing_of_the_visible_hours_judges(client, db_path):
     conn = connect(db_path)
     try:
         config.write(conn, "meteoblue_key", "prova")

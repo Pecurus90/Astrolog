@@ -1079,3 +1079,5 @@ test_paths_beyond_260_characters - Issue #141: fits/walk.py tolto; lo stesso tes
 test_the_linked_folders_are_named_in_order - Issue #141: il giro unico segue i collegamenti, non li elenca a parte
 test_the_mac_twin_files_are_not_collected - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
 test_unreadable_subfolder_is_reported_not_swallowed - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
+test_the_seeing_is_the_median_of_the_visible_hours - Issue #141: il seeing del Planner e' la media come Meteo; diventa test_the_seeing_is_the_mean_of_the_visible_hours_as_in_meteo
+test_with_the_forecast_the_median_of_the_visible_hours_judges - Issue #141: il seeing del Planner e' la media come Meteo; diventa test_with_the_forecast_the_seeing_of_the_visible_hours_judges
