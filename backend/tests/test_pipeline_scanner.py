@@ -475,6 +475,29 @@ def test_a_stack_count_alone_is_rewritten(tmp_path):
     assert got == Skipped(tmp_path / "stack.fits", Skip.REWRITTEN)
 
 
+@pytest.mark.parametrize(
+    ("card", "integrated"),
+    [
+        ("STACKCNT= 1", False),  # light singolo di N.I.N.A.: entra (#141)
+        ("NCOMBINE= 1", False),
+        ("NCOMBINE= 20", True),  # IRAF imcombine
+        ("SNAPSHOT= 5", True),  # SBFITSEXT 1.0; software-ok
+        ("SNAPSHOT= 1", False),
+        ("IMAGETYP= 'Master Light'", True),
+    ],
+)
+def test_only_raw_lights_enter_an_integrated_file_is_skipped(tmp_path, card, integrated):
+    """Entra solo il light grezzo: un file che somma piu' frame si salta, anche a pixel interi.
+    anche a pixel interi. Prima: NCOMBINE=20 entrava e faceva ore, STACKCNT=1 si saltava."""
+    lines = [line for line in _corpus("nina.txt") if not line.startswith("IMAGETYP")]
+    kind = [] if card.startswith("IMAGETYP") else ["IMAGETYP= 'LIGHT'"]
+    got = scan_whole(_fits(tmp_path / "f.fits", [*lines, *kind, card]))
+    if integrated:
+        assert got == Skipped(tmp_path / "f.fits", Skip.REWRITTEN)
+    else:
+        assert isinstance(got, Extracted)
+
+
 def test_a_rewrite_that_dropped_the_capture_program_is_rewritten(tmp_path):
     lines = [line for line in _corpus("nina.txt") if not line.startswith("SWCREATE")] + [
         "PROGRAM = 'Editor 1.9.3'"

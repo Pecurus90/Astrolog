@@ -54,8 +54,10 @@ _REAL = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([EeD][+-]?\d+)?")  # lower e: Python
 # SIP distortion terms of ASIAIR plate solve: A_ORDER, A_0_2, AP_1_0, ...
 _SIP = re.compile(r"^(A|B|AP|BP)_(ORDER|\d_\d)$")
 _AXIS = re.compile(r"Z?NAXIS\d*")  # frame axes, plain or tile-compressed
-# Keys neither program writes, left by processing program that rewrote file.
-_REWRITE_MARKS = frozenset({"PROGRAM", "STACKCNT"})
+# Key neither program writes, left by processing program that rewrote file.
+_REWRITE_MARKS = frozenset({"PROGRAM"})
+# Frames summed: STACKCNT (Siril), NCOMBINE (IRAF), SNAPSHOT (SBFITSEXT 1.0); software-ok
+_SUM_COUNTS = ("STACKCNT", "NCOMBINE", "SNAPSHOT")
 # Header keys of a compressed or extension HDU: XTENSION, EXTNAME, PCOUNT, GCOUNT, TFIELDS, THEAP.
 _COMPRESSION_KEYS = frozenset({"XTENSION", "EXTNAME", "PCOUNT", "GCOUNT", "TFIELDS", "THEAP"})
 # Geometry keys of the compressed page that describe its table, not the frame: dropped.
@@ -245,6 +247,13 @@ def _floating(cards: dict[str, Value]) -> bool:
     return bitpix in (-32, -64)
 
 
+def _integrated(cards: dict[str, Value]) -> bool:
+    """Only raw lights enter (#141): more than one frame summed, or a master; count 1 is a frame."""
+    kind = cards.get("IMAGETYP")
+    master = isinstance(kind, str) and "master" in kind.casefold()
+    return master or any(as_count(cards.get(key), 2) is not None for key in _SUM_COUNTS)
+
+
 def _axes_are_counts(cards: dict[str, Value]) -> bool:
     """FITS 4.0 sec. 4.4.1.1: NAXIS, NAXISn written are non-negative integers; else no image.
     Compressed frame: same for ZNAXIS, ZNAXISn (sec. 10)."""
@@ -270,7 +279,7 @@ def _extract(path: Path, fh: BinaryIO, size: int) -> Extracted | Skipped:
     if header is None:
         return Skipped(path, Skip.BROKEN)
     cards = header.cards
-    if _REWRITE_MARKS & cards.keys() or _floating(cards):
+    if _REWRITE_MARKS & cards.keys() or _floating(cards) or _integrated(cards):
         return Skipped(path, Skip.REWRITTEN)
     program = program_of(cards)
     if program is None:

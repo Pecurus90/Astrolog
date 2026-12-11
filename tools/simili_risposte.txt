@@ -511,6 +511,16 @@ frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esit
 frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/WizardFolders.tsx quanti: diversa perche' quella scrive solo il numero di file
 frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/cartelle.tsx esitoDellaSovrapposizione: diversa perche' quella e' l'avviso di sovrapposizione comune che questa chiama
 frontend/src/WizardFolders.tsx esitoDellaSonda -> frontend/src/App.tsx Wizard: diversa perche' quella e' la procedura guidata intera
+backend/astrolog/pipeline/scanner.py _integrated -> backend/astrolog/pipeline/values.py frame_size: diversa perche' quella calcola la misura del frame
+backend/astrolog/pipeline/scanner.py _integrated -> backend/astrolog/pipeline/scanner.py _extract: diversa perche' quella legge il file intero e chiama questa
+backend/astrolog/pipeline/scanner.py _integrated -> backend/astrolog/spine/declarations.py instrument_names: diversa perche' quella legge i nomi degli strumenti
+backend/astrolog/pipeline/scanner.py _integrated -> backend/astrolog/pipeline/fingerprint.py _shot: diversa perche' quella fa l'impronta dello scatto
+backend/astrolog/pipeline/scanner.py _integrated -> backend/astrolog/pipeline/card.py frame_type: diversa perche' quella sceglie il tipo di un frame che entra, questa decide se entra
+backend/astrolog/pipeline/scanner.py _extract -> backend/astrolog/pipeline/scanner.py read_header: diversa perche' quella legge solo l'header
+backend/astrolog/pipeline/scanner.py _extract -> backend/astrolog/pipeline/scanner.py program_of: diversa perche' quella riconosce il programma
+backend/astrolog/pipeline/scanner.py _extract -> backend/astrolog/pipeline/values.py frame_size: diversa perche' quella calcola la misura del frame
+backend/astrolog/pipeline/scanner.py _extract -> backend/astrolog/pipeline/fingerprint.py frame_identity: diversa perche' quella fa l'identita' del frame
+backend/astrolog/pipeline/scanner.py _extract -> backend/astrolog/pipeline/scanner.py scan_file: diversa perche' quella apre il file e chiama questa
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5339 (funzioni 2916, componenti 409, costanti 2014).
+Voci: 5341 (funzioni 2917, componenti 409, costanti 2015).
 
 ## backend/astrolog/__main__.py
 
@@ -1832,9 +1832,10 @@ Voci: 5339 (funzioni 2916, componenti 409, costanti 2014).
 - `_INTEGER` costante: FITS 4.0 sec. 4.2.3-4.2.4: Python also takes NaN, inf, 1_000; FITS does not.
 - `_KEY` costante: FITS 4.0 sec. 4.1.2.1 keyword; HIERARCH name: same words, blank-separated.
 - `_REAL` costante: lower e: Python read it already
-- `_REWRITE_MARKS` costante: Keys neither program writes, left by processing program that rewrote file.
+- `_REWRITE_MARKS` costante: Key neither program writes, left by processing program that rewrote file.
 - `_SIP` costante: SIP distortion terms of ASIAIR plate solve: A_ORDER, A_0_2, AP_1_0, ...
 - `_STRUCTURE` costante: FITS structure keys both programs write
+- `_SUM_COUNTS` costante: Frames summed: STACKCNT (Siril), NCOMBINE (IRAF), SNAPSHOT (SBFITSEXT 1.0)
 - `_TABLE_GEOMETRY` costante: Geometry keys of the compressed page that describe its table, not the frame: dropped.
 - `_axes_are_counts` funzione: FITS 4.0 sec. 4.4.1.1: NAXIS, NAXISn written are non-negative integers; else no image. Compressed frame: same for ZNAXIS, ZNAXISn (sec. 10).
 - `_card_images` funzione: The header's 80-character cards up to END; None when the file ends first or the header runs past MAX_HEADER_BLOCKS.
@@ -1842,6 +1843,7 @@ Voci: 5339 (funzioni 2916, componenti 409, costanti 2014).
 - `_continues` funzione: Whether a string value ends in `&`: CONTINUE cards carry the rest (long strings).
 - `_extract` funzione: No END: copy cut in header changes size or date once done, read then.
 - `_floating` funzione: Floating-point pixels: N.I.N.A. saves integers (BaseImageData.SaveFits), ASIAIR 16 bit; so calibrated or registered elsewhere, header kept. Compressed: frame's is ZBITPIX.
+- `_integrated` funzione: Only raw lights enter (#141): more than one frame summed, or a master; count 1 is a frame.
 - `_key_and_field` funzione: Keyword and value field of card; None for commentary, valueless or malformed key.
 - `_parse` funzione: CONTINUE pieces gathered, joined once at chain end: linear, not quadratic.
 - `_quoted` funzione: Long string convention (FITS 4.0 sec. 4.2.1.2): quoted text only.

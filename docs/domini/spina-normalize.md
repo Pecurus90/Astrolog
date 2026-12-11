@@ -35,7 +35,7 @@ Cio' che vale per tutta la catena sta in [`spina.md`](spina.md).
 | La copia calibrata di un frame non raddoppia il conteggio delle ore | `test_normalize_calibrated_copy` |
 | Il marchio di una copia si sa gia' alla scansione, e un file riscritto in posto col marchio torna a normalize | `test_the_scan_writes_the_mark_before_normalize`, `test_a_mark_that_appears_later_sends_the_frame_back_to_normalize` |
 | E se chi elabora lascia nell'header il nome del mio programma accanto al suo | `test_normalize_calibrated_copy` |
-| Un file elaborato da un altro programma -- pixel a virgola mobile, o le chiavi `PROGRAM` / `STACKCNT` -- non entra nell'archivio, anche se e' l'unico file di quello scatto: la ricevuta lo conta fra gli elaborati altrove (Marco, 26/11/2026; ADR 0029). Lo stesso per i file di un programma che l'app non legge | `test_the_receipt_counts_the_skipped_by_reason` |
+| Un file elaborato da un altro programma -- pixel a virgola mobile, la chiave `PROGRAM`, o un integrato (`STACKCNT`, `NCOMBINE`, `SNAPSHOT` oltre 1, *master* nel tipo) -- non entra nell'archivio, anche se e' l'unico file di quello scatto: la ricevuta lo conta fra gli elaborati altrove (Marco, 26/11/2026; ADR 0029). Lo stesso per i file di un programma che l'app non legge | `test_the_receipt_counts_the_skipped_by_reason` |
 | E se due file dicono di essere lo stesso scatto e niente dice quale sia l'originale, l'app non indovina: li conta tutti e due | `test_normalize_does_not_guess_between_two_twins_that_say_nothing` |
 | La scheda della mia camera ha il pixel fisico su cui concordano i file, qualunque sia l'ordine in cui arrivano e anche se riprendo binnato | `test_the_pixel_follows_the_files_not_the_first_one`, `test_files_at_bin_two_give_the_physical_pixel` |
 | Il pixel e il colore che scrivo sulla scheda restano miei: nessun ricalcolo li tocca | `test_what_i_write_on_the_card_is_never_recomputed`, `test_the_card_shows_what_i_wrote_over_what_the_files_say` |
@@ -222,7 +222,7 @@ peggio che contarlo due volte. Il marchio guarda le **chiavi**, mai il nome che 
 gemello, un file calibrato e' semplicemente il frame -- c'e' chi tiene solo quello. Il grezzo
 vince, la copia porta `frames.copy_of` e resta in archivio con le sue posizioni; chi conta le
 ore filtra `copy_of IS NULL`. Lo scanner salta gia' i file a pixel in virgola mobile e quelli con
-`PROGRAM`/`STACKCNT` ([`spina-scan.md`](spina-scan.md)), ma un gemello a pixel interi riscritto
+`PROGRAM` o integrati (`STACKCNT`, `NCOMBINE`, `SNAPSHOT` oltre 1, *master* nel tipo; [`spina-scan.md`](spina-scan.md)), ma un gemello a pixel interi riscritto
 con `SWMODIFY` o `CALSTAT` (con un'altra impronta se ritagliato o binnato) entra, e senza `copy_of`
 conterebbe due volte (`test_normalize_a_twin_another_program_rewrote_is_a_copy`,
 `test_normalize_calibrated_copy`).

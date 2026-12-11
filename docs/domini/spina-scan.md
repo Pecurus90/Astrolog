@@ -198,10 +198,11 @@ nomi.
 
 **Cosa entra**: `.fits` e `.fit`, tipo `light` o `unknown`; la pipeline nuova anche `.fts` e `.fz`
 (`pipeline/walk.py`), XISF mai (ADR 0031, 0033). Dark, flat, bias, dark-flat e
-`stack` (`STACKCNT`, `NCOMBINE`, `NIMAGES` quando contano **piu' di un** frame -- a 1 e' un
-frame --, o *master / integration / stack / stacked* nel
-tipo o nell'oggetto: anche lo stack dal vivo di un Seestar) <!-- software-ok --> si
-riconoscono per essere saltati. **Il
+gli integrati si riconoscono per essere saltati: **entra solo il light grezzo** (Marco, #141).
+Integrato vuol dire `STACKCNT` (Siril), `NCOMBINE` (IRAF imcombine) o `SNAPSHOT` (SBFITSEXT 1.0, <!-- software-ok -->
+MaxIm DL) che contano **piu' di un** frame -- a 1 e' un frame, come il light singolo di N.I.N.A. <!-- software-ok -->
+con `STACKCNT=1` --, oppure *master* nel tipo, anche a pixel interi (`pipeline/scanner.py`,
+motivo `rewritten`). `NIMAGES` e i `SOURCEn` sono usciti: nessuna fonte li documenta. **Il
 tipo si legge da due campi, non da uno**: quando `OBJECT` e' per intero una parola di
 calibrazione (`dark`, `flat`, `bias`, `darkflat`, `flatdark`, `offset`, `zero`) quella vince
 su `IMAGETYP`, perche' una libreria di calibrazione puo' dichiararsi `LIGHT` -- misurato: 56
@@ -213,10 +214,7 @@ verificati sono N.I.N.A. e ASIAIR (ADR 0029), e la grafia di un programma senza 
 vero non deve decidere se una calibrazione entra. Calibrazioni e stack si saltano, e la ricevuta
 conta i saltati **per motivo**, calibrazioni comprese (`skipped_by_reason`: `calibration`,
 `stack`, `still_writing`; Marco, 2026-09-11): un NAS con l'orologio avanti, che fa saltare gli
-stessi frame a ogni scansione come "ancora in scrittura", si vede. **Vale anche per chi non conta i
-frame sommati ma li elenca**: un `HISTORY` che nomina i file sorgente (`SOURCE1`, `SOURCE2`,
-...) dice che quel file e' una combinazione, e cinque integrazioni dell'archivio di collaudo
-si dichiaravano `LIGHT` proprio cosi'. `CALSTAT` e `CALIBRAT` **non** sono spie di stack:
+stessi frame a ogni scansione come "ancora in scrittura", si vede. `CALSTAT` e `CALIBRAT` **non** sono spie di stack:
 dicono "calibrato", non "sommato", e a chi tiene i frame calibrati accanto agli originali
 farebbero sparire l'archivio intero. Fanno un altro mestiere -- il **marchio di riscrittura**,
 in [`spina-normalize.md`](spina-normalize.md) -- che non fa sparire niente. **Il nome del file
