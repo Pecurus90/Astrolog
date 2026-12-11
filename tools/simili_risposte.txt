@@ -531,6 +531,16 @@ backend/astrolog/pipeline/card.py _calibration_object -> backend/astrolog/spine/
 backend/astrolog/pipeline/card.py _calibration_object -> backend/astrolog/spine/night_moons.py _darks: diversa perche' quella sono i tratti bui della notte
 backend/astrolog/pipeline/card.py _calibration_object -> backend/astrolog/pipeline/file_name.py target: diversa perche' quella legge l'oggetto dal nome del file
 backend/astrolog/pipeline/card.py _calibration_object -> backend/astrolog/spine/identify_store.py frame: diversa perche' quella scrive l'identificazione di un frame
+frontend/src/Notti.tsx righeDiStato -> frontend/src/Notti.tsx vociFuori: diversa perche' quella e' la carta in fondo con le sue parole, questa le righe di stato in cima; le destinazioni stanno in DOVE
+frontend/src/Notti.tsx righeDiStato -> frontend/src/Notti.tsx Righe: diversa perche' quella disegna le righe che questa prepara
+frontend/src/Notti.tsx righeDiStato -> backend/astrolog/api/nights.py night_list: diversa perche' quella e' la rotta che porta i conti
+frontend/src/Notti.tsx righeDiStato -> frontend/src/PlannerInquadraStanotte.tsx Righe: diversa perche' quella disegna le righe del Planner
+frontend/src/Notti.tsx righeDiStato -> frontend/src/SezioneLuoghi.tsx RigaLuoghi: diversa perche' quella e' una riga dei luoghi
+frontend/src/Notti.tsx vociFuori -> frontend/src/Notti.tsx righeDiStato: diversa perche' quella sono le righe di stato in cima; le destinazioni stanno in DOVE
+frontend/src/Notti.tsx vociFuori -> frontend/src/ArchivioRighe.tsx mostrate: diversa perche' quella sceglie le righe mostrate dell'Archivio
+frontend/src/Notti.tsx vociFuori -> frontend/src/PlannerInquadraSalva.tsx doveDi: diversa perche' quella sceglie dove si salva un'inquadratura
+frontend/src/Notti.tsx vociFuori -> frontend/src/AttrezzaturaIndice.tsx gruppiDi: diversa perche' quella raggruppa l'attrezzatura
+frontend/src/Notti.tsx vociFuori -> frontend/src/ConfermareGuscio.tsx CasoAccanto: diversa perche' quella disegna un caso di Da confermare
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

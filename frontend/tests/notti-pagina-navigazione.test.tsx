@@ -445,7 +445,7 @@ describe("le righe di stato", () => {
     expect(righe.map((r) => r.querySelector("button")?.textContent ?? null)).toEqual([
       "Apri le Impostazioni",
       "Apri Da confermare",
-      null,
+      "Apri Da confermare",
       null,
     ])
   })
@@ -458,8 +458,16 @@ describe("le righe di stato", () => {
 
   it("le risposte portano a Da confermare", async () => {
     await apri(rotte(pagina([DICIOTTO], ATTESE)))
-    fireEvent.click(await screen.findByRole("button", { name: "Apri Da confermare" }))
+    const [risposte] = await screen.findAllByRole("button", { name: "Apri Da confermare" })
+    fireEvent.click(risposte!)
     expect(await dove()).toBe("/da-confermare")
+  })
+
+  it("i frame senza data portano alla loro sezione di Da confermare", async () => {
+    await apri(rotte(pagina([DICIOTTO], ATTESE)))
+    const [, data] = await screen.findAllByRole("button", { name: "Apri Da confermare" })
+    fireEvent.click(data!)
+    expect(await dove()).toBe("/da-confermare?sezione=senza-data")
   })
 
   it("senza niente in attesa non ci sono righe", async () => {

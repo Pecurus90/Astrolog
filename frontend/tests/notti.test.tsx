@@ -280,9 +280,7 @@ describe("le Notti", () => {
     const carta = await screen.findByRole("region", { name: "Tutto l\u2019archivio" })
     expect(within(carta).getByRole("link", { name: /37 da confermare/ }).getAttribute("href")).toBe("/da-confermare")
     expect(within(carta).getByRole("link", { name: /112 senza sito/ }).getAttribute("href")).toBe("/impostazioni/siti")
-    // la sezione dei frame senza data nasce col porting di Da confermare: fino ad allora si conta
-    expect(within(carta).queryByRole("link", { name: /senza data/ })).toBeNull()
-    expect(within(carta).getByText("senza data")).toBeTruthy()
+    expect(within(carta).getByRole("link", { name: /9 senza data/ }).getAttribute("href")).toBe("/da-confermare?sezione=senza-data")
     expect(screen.getByText("37 frame da confermare")).toBeTruthy()
   })
 

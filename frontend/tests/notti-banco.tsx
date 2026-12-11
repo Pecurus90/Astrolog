@@ -211,7 +211,7 @@ export function rotte(corpo: unknown, prima: Record<string, Voce> = {}): Record<
 
 export function Altrove() {
   const dove = useLocation()
-  return <p data-testid="altrove">{dove.pathname}</p>
+  return <p data-testid="altrove">{dove.pathname + dove.search}</p>
 }
 
 /** La pagina montata a un indirizzo, coi moduli azzerati: il client nasce col fetch del banco. */

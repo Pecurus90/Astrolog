@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5344 (funzioni 2918, componenti 409, costanti 2017).
+Voci: 5345 (funzioni 2918, componenti 409, costanti 2018).
 
 ## backend/astrolog/__main__.py
 
@@ -5554,6 +5554,7 @@ Voci: 5344 (funzioni 2918, componenti 409, costanti 2017).
 
 - `CIELO` costante: word for each sky outcome in the Nights criteria
 - `CalendarioDelMese` componente: month calendar of the Nights page: each day's night with its outcome, month to month
+- `DOVE` costante: Where each wait is answered: Da confermare, its section without a date (`?sezione=`), Settings
 - `IN_STRISCIA` costante: how many recent nights the strip shows
 - `Notti` componente: Le **Notti** (tavola v76, `docs/domini/notti.md`): la notte protagonista, le ultime sette, il calendario del mese, i criteri, l'elenco a confronto e tutto l'archivio. Qui non si calcola: esiti, ore di posa, ripresa, conteggi dei criteri e mesi arrivano dal backend.
 - `PER_VOLTA` costante: 20 alla volta (tavola v76, `Carica altre`); la striscia porta le ultime 7.

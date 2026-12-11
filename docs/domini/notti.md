@@ -158,9 +158,8 @@ o col fuso che non si riconosce; quelli lontani da ogni sito sono gia' fra *da c
 data* («scrivi la data o la notte della cartella») a Da confermare, sezione dei frame senza data.
 Una voce a zero non c'e'. Le
 stesse tre sono le righe di stato in cima, con l'azione. Supera "un frame senza data non ha
-risposta" (contratto del 9/2026): la data la scrivi tu. La sezione dei frame senza data nasce col
-porting di Da confermare; fino ad allora la voce si conta e non porta da nessuna parte, perche'
-una promessa vuota manda l'utente dove non si risponde.
+risposta" (contratto del 9/2026): la data la scrivi tu, in Da confermare
+(`/da-confermare?sezione=senza-data`), dalla voce e dalla riga di stato.
 
 **E se la lettura non e' finita, lo dice**: «Scansione in corso, 19%: le notti si aggiungono da
 sole», una riga sopra le notti che ci sono gia'.
