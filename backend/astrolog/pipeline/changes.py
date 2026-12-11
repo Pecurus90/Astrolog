@@ -11,7 +11,7 @@ from ..db.transaction import transaction
 from .roots import above, identity, is_text
 from .scanner import Skip
 from .values import SQLITE_MAX, SQLITE_MIN
-from .walk import Walk, long_path, walk_dir
+from .walk import Walk, long_path, relative, walk_dir
 
 # Skip reasons that pass (file locked, copy running): read again every scan.
 PASSING = frozenset({Skip.UNREADABLE, Skip.INCOMPLETE, Skip.FAULT})
@@ -44,11 +44,6 @@ class Changes:
         return sorted(self.new + self.changed + self.reread)
 
 
-def _rel(path: str, root: str) -> str:
-    """Walk builds every path from root: cut it. relpath (abspath) strips a trailing dot."""
-    return path[len(root) :].lstrip(os.sep).replace(os.sep, "/")
-
-
 def _under(rel: str, folders: list[str]) -> bool:
     """Whether a root-relative path is one of the folders or inside one."""
     return any(rel == f or rel.startswith(f + "/") for f in folders)
@@ -61,14 +56,14 @@ def _on_disk(found: list[str], root: str) -> tuple[dict[str, tuple[int, int]], s
     unlooked: set[str] = set()
     for path in found:
         if not is_text(path):
-            unlooked.add(_rel(path, root))
+            unlooked.add(relative(path, root))
             continue
         try:  # not DirEntry.stat: NTFS listing stays stale when file changed via another hard link
             st = os.stat(long_path(path))
         except OSError:
-            unlooked.add(_rel(path, root))
+            unlooked.add(relative(path, root))
             continue
-        seen[_rel(path, root)] = (st.st_size, _held(st.st_mtime_ns))
+        seen[relative(path, root)] = (st.st_size, _held(st.st_mtime_ns))
     return seen, unlooked
 
 
@@ -143,11 +138,11 @@ def record_changes(
     disk: dict[str, tuple[int, int]] = {}
     unlooked: set[str] = set()
     if changes.reachable:
-        changes.unreachable = sorted(_rel(u, root) for u in walk.unreachable)
+        changes.unreachable = sorted(relative(u, root) for u in walk.unreachable)
         disk, unlooked = _on_disk(walk.found, root)
         changes.unlooked = sorted(unlooked)
-        changes.hidden = sorted(_rel(p, root) for p in walk.hidden)
-        changes.online_only = sorted(_rel(p, root) for p in walk.online_only)
+        changes.hidden = sorted(relative(p, root) for p in walk.hidden)
+        changes.online_only = sorted(relative(p, root) for p in walk.online_only)
         changes.not_fits = dict(walk.not_fits.most_common(LEFT_OUT_KEPT))
     with transaction(conn):
         changes.scan_id = inserted_id(

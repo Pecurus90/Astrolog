@@ -446,6 +446,26 @@ backend/astrolog/pipeline/walk.py walk_dir -> backend/astrolog/pipeline/scan.py 
 backend/astrolog/pipeline/walk.py walk_dir -> backend/astrolog/pipeline/reading.py _same: diversa perche' quella confronta due letture
 backend/astrolog/pipeline/walk.py walk_dir -> backend/astrolog/pipeline/scan.py _scan_root: diversa perche' quella scansiona una radice e chiama questa
 backend/astrolog/pipeline/walk.py walk_dir -> backend/astrolog/pipeline/walk.py subfolders: diversa perche' quella elenca un livello per il selettore
+backend/astrolog/pipeline/changes.py _on_disk -> backend/astrolog/pipeline/changes.py _judge: diversa perche' quella giudica cosa e' cambiato, questa legge il disco
+backend/astrolog/pipeline/changes.py _on_disk -> backend/astrolog/pipeline/reading.py _unlooked: diversa perche' quella dice i file non guardati di una lettura
+backend/astrolog/pipeline/changes.py _on_disk -> backend/astrolog/selection/files.py deletion_plan: diversa perche' quella prepara la cancellazione della Selezione
+backend/astrolog/pipeline/changes.py _on_disk -> backend/astrolog/pipeline/changes.py _mark_gone: diversa perche' quella segna i file spariti
+backend/astrolog/pipeline/changes.py _on_disk -> backend/astrolog/selection/files.py _files: diversa perche' quella legge i file della Selezione
+backend/astrolog/pipeline/changes.py record_changes -> backend/astrolog/pipeline/changes.py _write_counts: diversa perche' quella scrive i conteggi della ricevuta
+backend/astrolog/pipeline/changes.py record_changes -> backend/astrolog/pipeline/changes.py finish_scan: diversa perche' quella chiude la scansione
+backend/astrolog/pipeline/changes.py record_changes -> backend/astrolog/pipeline/scan.py _left_unread: diversa perche' quella dice cosa resta da leggere
+backend/astrolog/pipeline/changes.py record_changes -> backend/astrolog/pipeline/reading.py _counts: diversa perche' quella conta una lettura
+backend/astrolog/pipeline/changes.py record_changes -> backend/astrolog/pipeline/changes.py _mark_gone: diversa perche' quella segna i file spariti
+backend/astrolog/pipeline/recognise.py same_files -> backend/astrolog/pipeline/recognise.py _restored_sample: diversa perche' quella legge il campione da un backup
+backend/astrolog/pipeline/recognise.py same_files -> backend/astrolog/selection/files.py _files: diversa perche' quella legge i file della Selezione
+backend/astrolog/pipeline/recognise.py same_files -> backend/astrolog/pipeline/scan.py _duplicates: diversa perche' quella trova i doppioni di una scansione
+backend/astrolog/pipeline/recognise.py same_files -> backend/astrolog/api/folders.py _moved_here: diversa perche' quella cerca la cartella spostata e chiama questa
+backend/astrolog/pipeline/recognise.py same_files -> backend/astrolog/api/folders.py _reachable: diversa perche' quella chiede se le cartelle rispondono
+backend/astrolog/pipeline/walk.py relative -> backend/astrolog/pipeline/walk.py trailing_dot_or_space: diversa perche' quella dice se un nome finisce con punto o spazio
+backend/astrolog/pipeline/walk.py relative -> backend/astrolog/pipeline/walk.py absolute: diversa perche' quella fa il percorso assoluto
+backend/astrolog/pipeline/walk.py relative -> backend/astrolog/pipeline/changes.py _emptied: diversa perche' quella trova le cartelle svuotate
+backend/astrolog/pipeline/walk.py relative -> backend/astrolog/api/folders.py _overlapping: diversa perche' quella trova le cartelle che si sovrappongono
+backend/astrolog/pipeline/walk.py relative -> backend/astrolog/api/backup.py _folders_here: diversa perche' quella elenca le cartelle del backup
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

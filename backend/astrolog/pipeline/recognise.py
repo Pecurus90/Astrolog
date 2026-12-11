@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Final
 
 from .scanner import Extracted, scan_file
-from .walk import long_path
+from .walk import long_path, relative
 
 # Enough to tell a copy of the archive from another one with the same names; each costs a header
 # read, which on a NAS is the slow part.
@@ -24,11 +24,6 @@ _KNOWN = (
 )
 
 
-def _rel(path: str, root: str) -> str:
-    """A file's path relative to the root, with forward slashes."""
-    return os.path.relpath(path, root).replace(os.sep, "/")
-
-
 def same_files(
     conn: sqlite3.Connection,
     root_id: int,
@@ -40,7 +35,7 @@ def same_files(
     one different: not it. `None`: `deadline` passed first."""
     sampled = 0
     restored = _restored_sample(conn, root_id)
-    for rel, path in sorted((_rel(p, root), p) for p in found):
+    for rel, path in sorted((relative(p, root), p) for p in found):
         known = conn.execute(_KNOWN, (root_id, rel)).fetchone()
         expected = known["fingerprint"] if known is not None else restored.get(rel)
         if expected is None:

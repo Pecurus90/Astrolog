@@ -67,6 +67,11 @@ def plain(path: str) -> str:
     return path.removeprefix("\\\\?\\")
 
 
+def relative(path: str, root: str) -> str:
+    """Walk builds every path from root: cut it, `/` between. relpath strips a trailing dot."""
+    return path[len(root) :].lstrip(os.sep).replace(os.sep, "/")
+
+
 def absolute(path: str) -> str:
     """abspath (GetFullPathName) strips trailing dots and spaces: there normpath keeps them."""
     if trailing_dot_or_space(path):

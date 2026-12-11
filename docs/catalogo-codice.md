@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5339 (funzioni 2916, componenti 409, costanti 2014).
+Voci: 5338 (funzioni 2915, componenti 409, costanti 2014).
 
 ## backend/astrolog/__main__.py
 
@@ -1233,7 +1233,6 @@ Voci: 5339 (funzioni 2916, componenti 409, costanti 2014).
 - `_ms` funzione: Date compared to the millisecond (spina.md:40): a remounted NAS truncates the rest. Toward zero like SQLite integer division in scan.MOVED, before 1970 too.
 - `_on_disk` funzione: rel path -> (size, mtime_ns), plus files not looked at (passing NAS error, rights, gone since walk, name not text: DB stores UTF-8): not judged, and said.
 - `_readable` funzione: JSON readable opening the database, accents as written; a name not UTF-8 (surrogates, which SQLite refuses) stays a `\udcxx` escape, read back the same.
-- `_rel` funzione: Walk builds every path from root: cut it. relpath (abspath) strips a trailing dot.
 - `_replace` funzione: Placeholder's gesture taken, placeholder gone: the scan's row is born now, so its id stays after any round of Behind on the same root since the gesture.
 - `_under` funzione: Whether a root-relative path is one of the folders or inside one.
 - `_write_counts` funzione: Writes the scan's file counts and left-out path lists on its receipt.
@@ -1717,7 +1716,6 @@ Voci: 5339 (funzioni 2916, componenti 409, costanti 2014).
 
 - `SAMPLE_FILES` costante: Enough to tell a copy of the archive from another one with the same names; each costs a header read, which on a NAS is the slow part.
 - `_KNOWN` costante: Fingerprint of the frame a present file of the root, at this path, belongs to
-- `_rel` funzione: A file's path relative to the root, with forward slashes.
 - `_restored_sample` funzione: The sample a backup brought back (ADR 0017), read only while the root has no shots.
 - `same_files` funzione: The first `SAMPLE_FILES` under `root` the root holds a shot for; fewer than it can ask, or one different: not it. `None`: `deadline` passed first.
 
@@ -2216,6 +2214,7 @@ Voci: 5339 (funzioni 2916, componenti 409, costanti 2014).
 - `long_path` funzione: Network folder needs `\\?\UNC\server\share\...`, not `\\?\\\server\share`; with prefix, forward slashes aren't separators (Windows, *Maximum Path Length Limitation*).
 - `plain` funzione: Undoes long_path: `\\?\UNC\srv` is `\\srv` (Maximum Path Length).
 - `real_key` funzione: A path's comparison key on this disk: links resolved, case folded by os.path.normcase (Windows only); roots._keys folds the rest.
+- `relative` funzione: Walk builds every path from root: cut it, `/` between. relpath strips a trailing dot.
 - `subfolders` funzione: The subfolders the walk enters, links too, sorted; a folder that does not open raises.
 - `trailing_dot_or_space` funzione: 'night.' made on Mac or Linux: Win32 strips the dot and opens 'night' (Naming Files).
 - `walk_dir` funzione: Missing root: nothing found. Folder reached again via link: walked once, real path first, links by name. Past `deadline` (`time.monotonic`) folders not seen go in `unvisited`.

@@ -467,6 +467,14 @@ def test_a_silent_unrelated_folder_does_not_hide_a_move(client_vuoto, tmp_path, 
     )
 
 
+def test_a_name_with_a_trailing_dot_is_recognised_as_the_scan_wrote_it(tmp_path):
+    """#144: `night.` (fatta su Mac o Linux) resta `night.` come nel `rel_path` della scansione;
+    su Windows `relpath` toglieva il punto e la cartella spostata non si riconosceva."""
+    root = str(tmp_path / "nuova")
+    posa = os.path.join(root, "night.", "a.fits")
+    assert pipeline_walk.relative(posa, root) == "night./a.fits"
+
+
 def test_the_probe_of_a_place_it_cannot_reach_does_not_look_for_a_move(client_vuoto, tmp_path):
     p = _probe(client_vuoto, tmp_path / "non-ce")
     assert (p["moved_check"], p["moved_from"]) == ("place_unreachable", None)
