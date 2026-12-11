@@ -80,6 +80,26 @@ def test_frames_in_a_mosaic_belong_to_the_mosaic_not_to_the_object(conn, world) 
     assert (mosaic["frames"], mosaic["median"]) == (2, 7.0)
 
 
+def test_frames_an_open_project_holds_are_out_of_the_object_row(conn, world) -> None:
+    """As the Archive counts them (`counts.ALONE`): a finished project gives them back."""
+    m31 = world.object()
+    tenuti = [_shot(conn, world, hfd, obj=m31) for hfd in (2.0, 4.0)]
+    _shot(conn, world, 6.0, obj=m31)
+    project = conn.execute(
+        "INSERT INTO projects (catalog_slug, rig_key, created_at) VALUES ('m-31', 'k', ?)",
+        (LATER,),
+    ).lastrowid
+    conn.executemany(
+        "INSERT INTO project_frames (frame_id, project_id, panel) VALUES (?, ?, 0)",
+        [(f, project) for f in tenuti],
+    )
+    night_measures.rebuild(conn)
+    assert _row(conn, obj=m31)["frames"] == 1
+    conn.execute("UPDATE projects SET finished_at = ? WHERE id = ?", (LATER, project))
+    night_measures.rebuild(conn)
+    assert _row(conn, obj=m31)["frames"] == 3
+
+
 def test_each_production_alone_and_all_of_them(conn, world) -> None:
     """Never across setups when one is asked: the row's whole only when the window asks it."""
     m31 = world.object()

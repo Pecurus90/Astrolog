@@ -1214,3 +1214,33 @@ backend/astrolog/spine/planner_frame.py seeing -> frontend/src/PlannerInquadraSe
 backend/astrolog/spine/planner_frame.py seeing -> backend/astrolog/weather/setups.py judged: diversa perche' quella giudica i setup col seeing gia' fatto
 backend/astrolog/spine/planner_frame.py seeing -> backend/astrolog/levels.py sampling_of: diversa perche' quella da' la parola del campionamento, questa il seeing
 backend/astrolog/spine/planner_frame.py seeing -> frontend/src/MeteoNotte.tsx spenta: diversa perche' quella dice perche' una misura non va sul grafico
+backend/astrolog/pipeline/night_measures.py rebuild -> backend/astrolog/pipeline/sqm_measure.py declare_bias: diversa perche' quella dichiara il bias e poi chiama questa
+backend/astrolog/pipeline/night_measures.py rebuild -> backend/astrolog/selection/hours.py rewrite: diversa perche' quella chiama questa con gli altri scrittori
+backend/astrolog/pipeline/night_measures.py rebuild -> backend/astrolog/pipeline/sqm_measure.py _set_bias: diversa perche' quella scrive il bias della camera
+backend/astrolog/pipeline/night_measures.py rebuild -> backend/astrolog/spine/inventory.py _biases: diversa perche' quella legge gli offset per l'inventario
+backend/astrolog/pipeline/night_measures.py rebuild -> backend/astrolog/pipeline/frame_judgments.py rebuild: diversa perche' quella riscrive i giudizi dei frame, questa le misure delle notti
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/db/replace_table.py replace_rows: diversa perche' quella sostituisce una tabella, questa la chiama per ogni tabella delle misure
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/selection/rewrite.py _write: diversa perche' quella scrive i gruppi della Selezione
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/selection/shots.py load: diversa perche' quella legge i frame della Selezione
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/spine/project_ahead.py _upsert: diversa perche' quella scrive le righe del Planner dei progetti
+backend/astrolog/pipeline/night_measures.py write -> backend/astrolog/pipeline/frame_judgments.py rebuild: diversa perche' quella riscrive i giudizi dei frame
+backend/astrolog/pipeline/night_measures.py _row_keys_of -> backend/astrolog/spine/object_measures_read.py _owner: diversa perche' quella legge il proprietario di una riga gia' scritta
+backend/astrolog/pipeline/night_measures.py _row_keys_of -> backend/astrolog/spine/mosaic_weight.py _by_mosaic: diversa perche' quella raggruppa il lavoro dei pannelli
+backend/astrolog/pipeline/night_measures.py _row_keys_of -> backend/astrolog/spine/object_detail.py frames_of: diversa perche' quella filtra in SQL i frame di una riga; il frame solo viene da counts.ALONE in tutte e due
+backend/astrolog/pipeline/night_measures.py _row_keys_of -> backend/astrolog/api/archive.py _previews: diversa perche' quella sceglie le anteprime delle produzioni
+backend/astrolog/pipeline/night_measures.py _row_keys_of -> backend/astrolog/spine/mosaic_weight.py of_mosaics: diversa perche' quella da' il lavoro dei pannelli dei mosaici
+backend/astrolog/spine/project_write.py follow -> backend/astrolog/pipeline/night_measures.py _project_rows: diversa perche' quella fa le mediane di un progetto, questa rifa' tutto dopo un gesto
+backend/astrolog/spine/project_write.py follow -> backend/astrolog/api/projects.py project_detail: diversa perche' quella legge la scheda del progetto
+backend/astrolog/spine/project_write.py follow -> backend/astrolog/pipeline/night_measures.py write: diversa perche' questa la chiama dopo i frame dei progetti
+backend/astrolog/spine/project_write.py follow -> backend/astrolog/pipeline/background.py _excess: diversa perche' quella misura il fondo del frame
+backend/astrolog/spine/project_write.py follow -> backend/astrolog/spine/project_frames.py write: diversa perche' questa la chiama, poi riscrive le misure
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/gear_usage.py restore_rigs: diversa perche' quella rimette solo i setup, questa tutto il file
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_folder: diversa perche' quella rimette una cartella, questa la chiama
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_config: diversa perche' quella rimette le impostazioni, questa la chiama
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py collect: diversa perche' quella scrive il file, questa lo rilegge
+backend/astrolog/spine/backup.py restore -> backend/astrolog/spine/backup.py _restore_filter: diversa perche' quella rimette un filtro, questa la chiama
+backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/spine/mosaic.py answer_of: diversa perche' quella legge la risposta, questa la scrive
+backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/spine/mosaic_split.py _taken: diversa perche' quella dice se una chiave e' gia' presa
+backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/spine/mosaic.py _write_key: diversa perche' quella scrive la chiave sui frame, questa la chiama
+backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/api/review_write.py _answer_mosaic: diversa perche' quella e' la rotta che la chiama
+backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/spine/object_measures_read.py _owner: diversa perche' quella legge il proprietario di una riga delle misure

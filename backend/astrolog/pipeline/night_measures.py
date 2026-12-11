@@ -13,6 +13,7 @@ from ..frame_type import FrameType
 from ..levels import sampling_class, tilt_level
 from ..measure_list import MEASURES, Silent, Table
 from ..measure_read import sqm_silent
+from ..spine.counts import ALONE
 from ..units import median, quantile
 
 TREND = 24  # points of the line under each tile [D tavola v76, MisureFrame:226]
@@ -41,7 +42,7 @@ LEFT JOIN pipeline_sqm q ON q.frame_id = b.id"""
 _FRAMES = f"""
 SELECT f.night_id, f.object_id, f.filter_id, f.mosaic_key, f.panel_id, g.optics_id, g.camera_id,
        {NEVER} AS skip_reason, b.id AS pipeline_frame_id, m.outcome, c.camera, c.gain,
-       c.exposure_s, c.pier_side, {VALUES}
+       c.exposure_s, c.pier_side, {ALONE} AS alone, {VALUES}
 FROM frames f{JOINS}
 LEFT JOIN pipeline_cards c ON c.file_id = m.file_id
 LEFT JOIN rigs g ON g.id = f.rig_id
@@ -131,33 +132,34 @@ def _project_rows(conn: sqlite3.Connection) -> Iterator[tuple[object, ...]]:
         yield (project_id, len(seen), *medians, sampling)
 
 
-def rebuild_projects(conn: sqlite3.Connection) -> None:
-    """After a project gesture moved its frames; `rebuild` does it with the rest."""
-    columns = ("project_id", "frames", *_PROJECT_KEYS, "sampling")
-    replace_rows(conn, "project_measures", columns, _project_rows(conn))
-
-
 def rebuild(conn: sqlite3.Connection) -> None:
     """All of it, in one transaction: whoever changes frames, files or nights calls it at its end
     (pipeline/run.py, spine/group.py, a camera's bias). The nights' and the Archive rows'."""
     with transaction(conn):
-        offsets = ("camera_id", "camera", "offset", "frames")
-        replace_rows(conn, "camera_offsets", offsets, conn.execute(_OFFSETS).fetchall())
-        nights: dict[GroupKey, _Group] = defaultdict(_Group)
-        rows: dict[GroupKey, _Group] = defaultdict(_Group)
-        for row in conn.execute(_FRAMES).fetchall():
-            why = _sqm_why(conn, row)
-            for key in _keys_of(row["night_id"], row["object_id"], row["filter_id"]):
-                _add(nights[key], row, why)
-            for key in _row_keys_of(row):
-                _add(rows[key], row, why)
-        for table, columns, groups in (
-            ("night_measure", _NIGHT_KEY, nights),
-            ("object_measure", _OBJECT_KEY, rows),
-        ):
-            replace_rows(conn, f"{table}s", (*columns, *_STATS), _measure_rows(groups))
-            replace_rows(conn, f"{table}_groups", (*columns, *_GROUP_STATS), _group_rows(groups))
-        rebuild_projects(conn)
+        write(conn)
+
+
+def write(conn: sqlite3.Connection) -> None:
+    """`rebuild` inside the caller's transaction: a project gesture moves frames in and out of
+    the projects' medians and the Archive's object rows (`counts.ALONE`)."""
+    offsets = ("camera_id", "camera", "offset", "frames")
+    replace_rows(conn, "camera_offsets", offsets, conn.execute(_OFFSETS).fetchall())
+    nights: dict[GroupKey, _Group] = defaultdict(_Group)
+    rows: dict[GroupKey, _Group] = defaultdict(_Group)
+    for row in conn.execute(_FRAMES).fetchall():
+        why = _sqm_why(conn, row)
+        for key in _keys_of(row["night_id"], row["object_id"], row["filter_id"]):
+            _add(nights[key], row, why)
+        for key in _row_keys_of(row):
+            _add(rows[key], row, why)
+    for table, columns, groups in (
+        ("night_measure", _NIGHT_KEY, nights),
+        ("object_measure", _OBJECT_KEY, rows),
+    ):
+        replace_rows(conn, f"{table}s", (*columns, *_STATS), _measure_rows(groups))
+        replace_rows(conn, f"{table}_groups", (*columns, *_GROUP_STATS), _group_rows(groups))
+    columns = ("project_id", "frames", *_PROJECT_KEYS, "sampling")
+    replace_rows(conn, "project_measures", columns, _project_rows(conn))
 
 
 def _keys_of(night: int, obj: int | None, flt: int | None) -> Iterator[GroupKey]:
@@ -175,8 +177,8 @@ def _row_keys_of(row: sqlite3.Row) -> Iterator[GroupKey]:
     """Archive row of the frame (mosaic, else object), its production and all, night and all,
     filter and all; a mosaic's panel too, of all productions (`spine/counts.py`)."""
     mosaic = row["mosaic_key"]
-    if mosaic is None and row["object_id"] is None:
-        return
+    if mosaic is None and (row["object_id"] is None or not row["alone"]):
+        return  # the Archive's object row holds only frames `counts.ALONE`
     owner = (None, mosaic, None) if mosaic is not None else (row["object_id"], None, None)
     flt = row["filter_id"]
     every = (1, None, None)

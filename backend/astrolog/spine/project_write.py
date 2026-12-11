@@ -56,7 +56,7 @@ def insert(
 def follow(conn: sqlite3.Connection) -> None:
     """Frames, hours, the question and medians, inside the write."""
     project_frames.write(conn)
-    night_measures.rebuild_projects(conn)
+    night_measures.write(conn)  # medians and the Archive rows the project takes or gives back
 
 
 # The framing of an (object, rig) pair still asked by the first reading's question.

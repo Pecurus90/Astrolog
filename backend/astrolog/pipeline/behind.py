@@ -11,6 +11,7 @@ from .. import frame_previews
 from ..clock import now_iso
 from ..db.connect import connect
 from ..db.transaction import transaction
+from . import night_measures
 from .scan import ScanResult, Watch, scan_root
 
 log = logging.getLogger(__name__)
@@ -223,6 +224,7 @@ class Behind:
             return
         try:
             self._after(conn, stop)
+            night_measures.rebuild(conn)  # its rig fields may give frames to a project
         except Exception:  # behind the scenes, as the sites' sky
             log.warning(AFTER_FALLEN, exc_info=True)
 

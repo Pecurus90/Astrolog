@@ -336,7 +336,8 @@ ignore_imports = ["astrolog.astap -> astrolog.fits.header_wcs", "astrolog.astap 
                   "astrolog.selection.shots -> astrolog.spine.rigs",
                   "astrolog.selection.hours -> astrolog.spine.archive_criteria",
                   "astrolog.selection.hours -> astrolog.spine.gear_usage",
-                  "astrolog.selection.hours -> astrolog.spine.typeless_folders"]
+                  "astrolog.selection.hours -> astrolog.spine.typeless_folders",
+                  "astrolog.pipeline.night_measures -> astrolog.spine.counts"]
 
 [[tool.importlinter.contracts]]
 name = "la vecchia non importa la nuova"

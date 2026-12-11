@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from astrolog.api.app import create_app
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
-from astrolog.spine import gear_usage
+from astrolog.spine import backup, gear_usage
 from conftest import insert_frame, sky_solved
 from group_bench import attrezzo, filtro, prepara
 
@@ -251,6 +251,65 @@ def test_a_rig_that_brings_more_hours_still_asks_for_the_ones_it_drops(banco, db
     assert r.json()["detail"] == {"code": "hours_would_drop", "lost_s": 900}
     r = client.patch(f"{URL}/{p}", json={"rig_id": altro, "confirm": True})
     assert (r.status_code, r.json()["done_s"]) == (200, 1200)
+
+
+def _frame_della_riga(db_path) -> int | None:
+    """I frame della riga Archivio di M 31 nelle misure: tutte le produzioni, notti e filtri."""
+    c = connect(db_path)
+    try:
+        r = c.execute(
+            "SELECT frames FROM object_measure_groups WHERE object_id = 1 AND every_production = 1"
+            " AND night_id IS NULL AND filter_id IS NULL AND unfiltered = 0"
+        ).fetchone()
+    finally:
+        c.close()
+    return None if r is None else r["frames"]
+
+
+def _in_una_notte(db_path) -> None:
+    """I frame del banco in una notte: le misure contano solo i frame con la notte."""
+    c = connect(db_path)
+    sito = c.execute(
+        "INSERT INTO sites (name, latitude, longitude, timezone, is_default, created_at)"
+        " VALUES ('Campo', 45.5, 11.5, 'Europe/Rome', 0, 'ora')"
+    ).lastrowid
+    notte = c.execute(
+        "INSERT INTO nights (site_id, night_date, created_at) VALUES (?, '2026-10-12', 'ora')",
+        (sito,),
+    ).lastrowid
+    c.execute("UPDATE frames SET night_id = ?", (notte,))
+    c.commit()
+    c.close()
+
+
+def test_a_project_takes_its_frames_out_of_the_archive_row_measures_and_gives_them_back(
+    banco, db_path_col_catalogo
+):
+    """Come l'Archivio conta (`counts.ALONE`, #141): aperto li tiene, finito li rende."""
+    client, rig = banco
+    _in_una_notte(db_path_col_catalogo)
+    p = _crea(client, rig).json()["id"]
+    assert _frame_della_riga(db_path_col_catalogo) is None
+    client.patch(f"{URL}/{p}", json={"finished": True})
+    assert _frame_della_riga(db_path_col_catalogo) == 3
+
+
+def test_a_project_back_from_a_backup_takes_its_frames_out_of_the_archive_row_measures(
+    banco, db_path_col_catalogo
+):
+    """L'import di un altro PC col progetto aperto: le misure seguono subito, come l'Archivio."""
+    client, rig = banco
+    _in_una_notte(db_path_col_catalogo)
+    p = _crea(client, rig).json()["id"]
+    c = connect(db_path_col_catalogo)
+    dati = backup.collect(c, this_machine=False)
+    c.close()
+    client.delete(f"{URL}/{p}")
+    assert _frame_della_riga(db_path_col_catalogo) == 3
+    c = connect(db_path_col_catalogo)
+    backup.restore(c, dati, this_machine=False)
+    c.close()
+    assert _frame_della_riga(db_path_col_catalogo) is None
 
 
 def test_goals_change_freely_and_a_higher_goal_reopens(banco):

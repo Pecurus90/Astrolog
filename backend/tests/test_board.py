@@ -481,6 +481,21 @@ def test_stages_after_the_sky_that_break_are_logged_and_the_round_ends(
     assert len(ended) == 1
 
 
+def test_after_the_sky_the_measures_are_written_again(tmp_path, monkeypatch):
+    """I campi dei setup appena scritti possono dare frame a un progetto aperto: le righe
+    dell'Archivio nelle misure li seguono (`counts.ALONE`, #141)."""
+    from astrolog.pipeline import night_measures
+    from astrolog.pipeline.behind import Behind
+
+    ordine = []
+    monkeypatch.setattr(night_measures, "rebuild", lambda conn: ordine.append(("misure", conn)))
+    after = lambda conn, stop: ordine.append(("cielo", conn))  # noqa: E731
+    behind = Behind(tmp_path / "mai.db", tmp_path, lambda conn: None, after=after)
+    conn = object()
+    behind._after_the_sky(conn, threading.Event())
+    assert ordine == [("cielo", conn), ("misure", conn)]
+
+
 def _yield_on_event(tmp_path, monkeypatch, first_event, roots):
     """A round over `roots` that sends `first_event`, then waits for a user's job to stop it;
     returns the roots of every round."""

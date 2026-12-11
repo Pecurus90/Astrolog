@@ -16,7 +16,7 @@ from ..db.transaction import transaction
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
 from ..selection import rewrite as selection_rewrite
-from . import declarations, gear, gear_usage, previews, project_frames, site_requeue
+from . import declarations, gear, gear_usage, previews, project_write, site_requeue
 
 log = logging.getLogger(__name__)
 
@@ -257,7 +257,7 @@ def restore(
         if db_path is not None:
             replaced = previews.restore(conn, db_path, data.get("previews", []))
         gear_usage.restore_rigs(conn, now)
-        project_frames.write(conn)  # the projects that came back hold their frames at once
+        project_write.follow(conn)  # the projects that came back hold their frames at once
     selection_rewrite.rewrite(conn)  # the rows and choices that came back judge at once
     if db_path is not None:  # after the commit: a rolled-back import keeps its photos
         previews.drop_unused(conn, db_path, replaced)

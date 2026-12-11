@@ -1524,7 +1524,7 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 - `_trend` funzione: Stretch i: values n*i/24 to n*(i+1)/24, at least one; under 24 values, points repeat.
 - `_waits` funzione: Whether the frame is still to be measured: no outcome yet, or unreadable.
 - `rebuild` funzione: All of it, in one transaction: whoever changes frames, files or nights calls it at its end (pipeline/run.py, spine/group.py, a camera's bias). The nights' and the Archive rows'.
-- `rebuild_projects` funzione: After a project gesture moved its frames; `rebuild` does it with the rest.
+- `write` funzione: `rebuild` inside the caller's transaction: a project gesture moves frames in and out of the projects' medians and the Archive's object rows (`counts.ALONE`).
 
 ## backend/astrolog/pipeline/noise.py
 
