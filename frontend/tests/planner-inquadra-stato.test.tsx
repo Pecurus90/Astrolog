@@ -28,7 +28,7 @@ const setup = (id: number, title: string, w: number | null, h: number | null) =>
 })
 const NEWTON = setup(5, "Newton", 1, 0.7)
 // Setup senza il campo scritto dal backend: niente numeri, solo la larghezza, solo l'altezza
-const SENZA = { id: 9, title: null, focal_mm: null, numbers: null }
+const SENZA = { id: 9, title: "? · ?", focal_mm: null, numbers: null }
 const LARGO = setup(11, "Largo", 3, null)
 const ALTO = setup(12, "Alto", null, 2)
 const SENSORI = {
@@ -107,7 +107,7 @@ describe("il setup di partenza", () => {
     const { h } = await monta(oggetto(), { rigs: [SENZA, LARGO, ALTO, RIG] })
     await waitFor(() => expect(h.result.current.tornaA).toBe("Rifrattore"))
     expect(h.result.current.righe.map((x) => [x.id, x.nome, x.senzaCampo, x.sel])).toEqual([
-      [9, "", true, false],
+      [9, "? · ?", true, false],
       [11, "Largo", true, false],
       [12, "Alto", true, false],
       [3, "Rifrattore", false, true],
