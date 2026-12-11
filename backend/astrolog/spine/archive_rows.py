@@ -6,7 +6,7 @@ from collections.abc import Collection
 from typing import Any
 
 from ..db import idlist
-from . import archive, counts, filters_used, productions
+from . import archive, counts, filters_used, productions, rig_card
 
 _PER_PRODUCTION = "pr.optics_id, pr.camera_id"  # A production: the optics and camera pair.
 # The archived frames with their rig as `pr`.
@@ -63,15 +63,14 @@ def write(conn: sqlite3.Connection) -> None:
 
 
 # Ties broken by the ids, as the live query's grouping leaves them.
-_PRODUCTIONS = """
+_PRODUCTIONS = f"""
 SELECT p.row_key AS owner, p.optics_id, p.camera_id, o.name AS optics, c.name AS camera,
        p.frames, p.integration_s, p.untimed
 FROM archive_productions p
-LEFT JOIN instruments o ON o.id = p.optics_id
-LEFT JOIN instruments c ON c.id = p.camera_id
-WHERE p.row_key IN {listed}
+{rig_card.pieces_join("p")}
+WHERE p.row_key IN {{listed}}
 ORDER BY p.integration_s DESC, p.frames DESC, o.name COLLATE NOCASE, c.name COLLATE NOCASE,
-         p.optics_id, p.camera_id"""
+         p.optics_id, p.camera_id"""  # noqa: S608 - constant fragments of the spine
 # Written frames and seconds per filter of each production of the listed rows.
 _PRODUCTION_FILTERS = f"""
 SELECT q.row_key AS owner, q.optics_id, q.camera_id, x.name, x.passband, q.frames, q.integration_s

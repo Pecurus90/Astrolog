@@ -776,6 +776,21 @@ frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelPezzo.t
 frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDellaRiga.tsx ModuloDellaRiga: diversa perche' quella apre il modulo di una riga
 frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelPezzo.tsx CampoDelPezzo: diversa perche' quella disegna un campo solo
 frontend/src/ModuloDelFiltro.tsx gusciDelFiltro -> frontend/src/ModuloDelFiltro.tsx iniziale: diversa perche' quella prepara la bozza iniziale
+backend/astrolog/spine/frame_proofs.py _sql -> backend/astrolog/spine/previews.py _key: diversa perche' quella e' la chiave di un'anteprima
+backend/astrolog/spine/frame_proofs.py _sql -> backend/astrolog/spine/frame_proofs.py of: diversa perche' quella esegue la query che questa scrive
+backend/astrolog/spine/frame_proofs.py _sql -> backend/astrolog/spine/previews.py of: diversa perche' quella sceglie le anteprime
+backend/astrolog/spine/frame_proofs.py _sql -> backend/astrolog/spine/frame_proofs.py _assembled: diversa perche' quella raccoglie le righe in prove
+backend/astrolog/spine/frame_proofs.py _sql -> backend/astrolog/spine/productions.py with_filters: diversa perche' quella aggiunge i filtri alle produzioni
+backend/astrolog/spine/productions.py of -> backend/astrolog/spine/filters_used.py of: diversa perche' quella dice i filtri usati
+backend/astrolog/spine/productions.py of -> backend/astrolog/spine/productions.py with_filters: diversa perche' quella aggiunge i filtri a queste righe
+backend/astrolog/spine/productions.py of -> backend/astrolog/spine/previews.py _other: diversa perche' quella sceglie un'altra anteprima
+backend/astrolog/spine/productions.py of -> backend/astrolog/spine/object_detail.py frames_of: diversa perche' quella elenca i frame di un oggetto
+backend/astrolog/spine/productions.py of -> backend/astrolog/spine/archive.py stats: diversa perche' quella fa i numeri dell'Archivio
+backend/astrolog/spine/rig_card.py pieces_join -> backend/astrolog/api/objects.py _pieces: diversa perche' quella legge i pezzi di un oggetto per la pagina
+backend/astrolog/spine/rig_card.py pieces_join -> backend/astrolog/startup.py single_instance: diversa perche' quella tiene una sola istanza dell'app
+backend/astrolog/spine/rig_card.py pieces_join -> backend/astrolog/pipeline/roots.py holder: diversa perche' quella trova la cartella che tiene un file
+backend/astrolog/spine/rig_card.py pieces_join -> backend/astrolog/spine/frame_proofs.py _sql: diversa perche' quella scrive la query delle prove e usa questa
+backend/astrolog/spine/rig_card.py pieces_join -> backend/astrolog/spine/normalize_store.py off_their_group: diversa perche' quella trova i frame fuori dal loro gruppo
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

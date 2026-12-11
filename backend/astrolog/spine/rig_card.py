@@ -52,6 +52,21 @@ class Piece:
     model: str | None
 
 
+# SQL: the columns `piece_of` reads, from the optics `o` and camera `c` that `pieces_join` joins.
+PIECE_NAMES = (
+    "o.name AS optics, c.name AS camera, o.brand AS optics_brand, o.model AS optics_model,"
+    " c.brand AS camera_brand, c.model AS camera_model"
+)
+
+
+def pieces_join(holder: str) -> str:
+    """SQL joining `holder`'s optics as `o` and camera as `c`: a rig `g`, or a production row."""
+    return (
+        f"LEFT JOIN instruments o ON o.id = {holder}.optics_id"
+        f" LEFT JOIN instruments c ON c.id = {holder}.camera_id"
+    )
+
+
 def piece_of(row: Row, role: str) -> Piece | None:
     """The optics or camera of a rig row read with `<role>`, `<role>_brand`, `<role>_model`."""
     name = row[role]

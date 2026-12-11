@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-from ..vocab.instruments import InstrumentKind
+from ..vocab.instruments import RIG_KINDS, InstrumentKind
 
 # Kinds the frame names itself, each with its `<kind>_raw`; a copy of this list elsewhere would let
 # a new kind be created but never renamed, so it is reborn as a duplicate.
@@ -34,7 +34,7 @@ _WITH_RIGS = _piece("i.id IN (g.optics_id, g.camera_id)")
 
 # (piece, frame) pairs, so all pieces are counted at once by grouping instead of one correlated
 # sub-select per piece; `UNION` drops a frame reaching the same piece twice.
-_THROUGH_RIGS = (InstrumentKind.OPTICS, InstrumentKind.CAMERA)
+_THROUGH_RIGS = RIG_KINDS
 # SQL: every (piece, frame) pair, through the rig or the frame's own columns.
 PIECE_FRAMES = " UNION ".join(
     [

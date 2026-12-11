@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import rig_card
 from .stages import SKY_TRIED
 
 
@@ -30,7 +31,7 @@ def _sql(owner: str, source: str, where: str) -> str:
 SELECT {owner} AS owner, f.local_night AS night, o.name AS optics, c.name AS camera,
        COUNT(*) AS n
 FROM {source} LEFT JOIN rigs g ON g.id = f.rig_id
-LEFT JOIN instruments o ON o.id = g.optics_id LEFT JOIN instruments c ON c.id = g.camera_id
+{rig_card.pieces_join("g")}
 WHERE f.copy_of IS NULL AND f.set_aside IS NULL AND {owner} IS NOT NULL {where}
 GROUP BY owner, night, optics, camera
 """  # noqa: S608 - constant fragments from the caller
@@ -49,12 +50,12 @@ def of(
 
 
 # What the triggers keep per object, night and rig (`object_proofs`): no frame is walked (#16).
-_OF_OBJECTS = """
+_OF_OBJECTS = f"""
 SELECT p.object_id AS owner, p.night, o.name AS optics, c.name AS camera, SUM(p.frames) AS n
 FROM object_proofs p LEFT JOIN rigs g ON g.id = p.rig_id
-LEFT JOIN instruments o ON o.id = g.optics_id LEFT JOIN instruments c ON c.id = g.camera_id
+{rig_card.pieces_join("g")}
 GROUP BY owner, p.night, optics, camera
-"""
+"""  # noqa: S608 - constant fragments of the spine
 
 
 def of_objects(conn: sqlite3.Connection) -> dict[Any, Proofs]:

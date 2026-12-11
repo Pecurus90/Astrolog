@@ -5,7 +5,7 @@ import json
 import sqlite3
 from typing import Any
 
-from . import filters_used, gear
+from . import filters_used, gear, rig_card
 from . import rigs as gear_rigs
 
 # the row is there once counted: a LEFT JOIN without it reads not yet
@@ -24,11 +24,8 @@ ORDER BY i.kind, i.name COLLATE NOCASE, i.id
 
 # The order the counter wrote (`position`, most used first); a row not yet counted goes last.
 _RIGS = f"""
-SELECT g.id, g.focal_mm, g.optics_id, g.camera_id, o.name AS optics, c.name AS camera,
-       o.brand AS optics_brand,
-       o.model AS optics_model, c.brand AS camera_brand, c.model AS camera_model, {_USAGE}
-FROM rigs g LEFT JOIN instruments o ON o.id = g.optics_id
-            LEFT JOIN instruments c ON c.id = g.camera_id
+SELECT g.id, g.focal_mm, g.optics_id, g.camera_id, {rig_card.PIECE_NAMES}, {_USAGE}
+FROM rigs g {rig_card.pieces_join("g")}
 LEFT JOIN gear_usage u ON u.subject = 'rig' AND u.subject_id = g.id
 ORDER BY u.position IS NULL, u.position, g.id
 """  # noqa: S608 - constant fragment of this file

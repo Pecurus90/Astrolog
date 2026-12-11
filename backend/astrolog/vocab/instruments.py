@@ -17,6 +17,10 @@ class InstrumentKind(StrEnum):
     SPACER = "spacer"
 
 
+# The kinds a rig is made of: its key (`optics|camera|focal`), and the pieces its frames reach.
+RIG_KINDS = (InstrumentKind.OPTICS, InstrumentKind.CAMERA)
+
+
 # The words of the `instruments.optical_design` CHECK (ADR 0021).
 class OpticalDesign(StrEnum):
     REFRACTOR = "refractor"

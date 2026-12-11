@@ -6,7 +6,7 @@ from collections.abc import Collection
 from typing import Any
 
 from ..db import idlist
-from . import counts, filters_used
+from . import counts, filters_used, rig_card
 
 # Optics and camera come through the rig. LEFT JOIN: a frame that does not say its rig, or a rig
 # that knows half of itself, is a production too, and says so with a null.
@@ -36,8 +36,7 @@ def of(
     SELECT f.{column} AS owner, pr.optics_id, pr.camera_id, o.name AS optics, c.name AS camera,
            {counts.AGGREGATE}, {counts.UNTIMED}
     FROM frames f {_RIG}
-    LEFT JOIN instruments o ON o.id = pr.optics_id
-    LEFT JOIN instruments c ON c.id = pr.camera_id
+    {rig_card.pieces_join("pr")}
     WHERE {where}
     GROUP BY f.{column}, pr.optics_id, pr.camera_id
     {counts.ORDER_BY_TIME}, o.name COLLATE NOCASE, c.name COLLATE NOCASE

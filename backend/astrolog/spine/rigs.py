@@ -10,7 +10,7 @@ from ..clock import now_iso
 from ..db.inserted import inserted_id
 from ..db.replace_table import replace_rows
 from ..units import same_focal
-from ..vocab.instruments import InstrumentKind
+from ..vocab.instruments import RIG_KINDS, InstrumentKind
 from . import counts, rig_card, signature
 from .declarations import (
     EntityType,
@@ -195,12 +195,10 @@ def restore_declared(conn: sqlite3.Connection, now: str | None = None) -> list[i
 
 
 # Every rig with focal in mm and its optics' and camera's names, brands and models.
-RIG_ROWS = """
-SELECT g.id, g.focal_mm, o.name AS optics, c.name AS camera, o.brand AS optics_brand,
-       o.model AS optics_model, c.brand AS camera_brand, c.model AS camera_model
-FROM rigs g LEFT JOIN instruments o ON o.id = g.optics_id
-            LEFT JOIN instruments c ON c.id = g.camera_id
-"""
+RIG_ROWS = f"""
+SELECT g.id, g.focal_mm, {rig_card.PIECE_NAMES}
+FROM rigs g {rig_card.pieces_join("g")}
+"""  # noqa: S608 - constant fragments of the spine
 
 
 def titles(conn: sqlite3.Connection) -> dict[int, str]:
@@ -362,7 +360,7 @@ def declare_rig(conn: sqlite3.Connection, rig_id: int, name: str, now: str | Non
 
 # Only these kinds are in a rig's key (`optics|camera|focal`). `follow_rename` looks at names, not
 # kinds, and real guide cameras carry camera-family names: called for one, it would move others'.
-KEY_KINDS = (InstrumentKind.OPTICS, InstrumentKind.CAMERA)
+KEY_KINDS = RIG_KINDS
 
 
 # The pieces a rig declaration carries in its value, with the kind as field: the parts you give it.

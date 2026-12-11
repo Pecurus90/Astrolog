@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5335 (funzioni 2913, componenti 409, costanti 2013).
+Voci: 5338 (funzioni 2914, componenti 409, costanti 2015).
 
 ## backend/astrolog/__main__.py
 
@@ -4023,9 +4023,11 @@ Voci: 5335 (funzioni 2913, componenti 409, costanti 2013).
 - `FRAME_ASPECT` costante: board `confronto`
 - `FRAME_MARGIN` costante: The comparison frame: the widest field plus 15%, never under 0.9 deg, two thirds as tall. board Attrezzatura v82, `confronto` 323
 - `FRAME_MIN_DEG` costante: board `confronto`
+- `PIECE_NAMES` costante: SQL: the columns `piece_of` reads, from the optics `o` and camera `c` that `pieces_join` joins.
 - `_SLOT_OF_PART` costante: A rig guides with a scope or an OAG (ADR 0021): either fills the one slot.
 - `field_boxes` funzione: Each rig's field (width, height in degrees) as a box on one frame, in percent, and the full Moon on that frame. A box never taller than the frame; no fields, no frame.
 - `piece_of` funzione: The optics or camera of a rig row read with `<role>`, `<role>_brand`, `<role>_model`.
+- `pieces_join` funzione: SQL joining `holder`'s optics as `o` and camera as `c`: a rig `g`, or a production row.
 - `short` funzione: The model if written, else the name without its brand, else the whole name. No list of brands: only the one written on the piece.
 - `slots` funzione: Which slots hold something, in card order. Filters are not a slot: they sit in the ring.
 - `title` funzione: The rig's one name (#141): yours, else its two pieces short, "?" for the missing one (board `corto`).
@@ -4430,6 +4432,10 @@ Voci: 5335 (funzioni 2913, componenti 409, costanti 2013).
 - `_WS_RE` costante: a run of whitespace, collapsed to one space
 - `_strip_trailing_indexes` funzione: `"efw (1) (2)"` -> `"efw"`. A loop, not a regex: `(\s*\(\d+\))+$` is quadratic.
 - `normalize_header_value` funzione: `"ZWO Focuser (1)"` -> `"zwo focuser"`, `"ASCOM.ToupTek.AAF"` -> `"ascom touptek aaf"`, None -> "". A value that normalises to "" is not an alias: the writer rejects it.
+
+## backend/astrolog/vocab/instruments.py
+
+- `RIG_KINDS` costante: The kinds a rig is made of: its key (`optics|camera|focal`), and the pieces its frames reach.
 
 ## backend/astrolog/vocab/moving.py
 
