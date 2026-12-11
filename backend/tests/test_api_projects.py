@@ -251,6 +251,22 @@ def test_goals_change_freely_and_a_higher_goal_reopens(banco):
     assert (r["finished_at"], r["goal_reached"]) == (None, False)
 
 
+def test_a_raised_goal_reopens_when_a_filter_misses_hours_though_the_total_is_done(monkeypatch):
+    """Ha 15 h su 10, OIII da 10 a 15 h: il totale fatto pareggia, ma l'OIII manca (#141)."""
+    from unittest.mock import MagicMock
+
+    from astrolog.api import projects
+
+    riga = {"goal_s": 90000, "finished_at": "2026-12-01", "done_s": 90000, "goal_reached": False}
+    monkeypatch.setattr(projects.project_read, "rows", lambda *_: [riga])
+    monkeypatch.setattr(projects, "_follow", lambda *_: None)
+    conn = MagicMock()
+    projects._reopen_if_raised(conn, 7, 72000)
+    assert conn.execute.call_args.args == (
+        "UPDATE projects SET finished_at = NULL WHERE id = ?", (7,),
+    )  # fmt: skip
+
+
 def test_a_finished_project_stays_finished_unless_the_goal_rises(banco):
     client, rig = banco
     p = _crea(client, rig, goals=[{"filter": "Ha", "goal_s": 7200}]).json()["id"]

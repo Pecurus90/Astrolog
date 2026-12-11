@@ -189,6 +189,10 @@ def _row(
     done = sum(s["done_s"] for s in slots)
     count = _panels_of(r)
     goal = goal_of(slots, count)
+    bar = _bar(slots, count)
+    # Per filter as Crea counts (#141): one filter's extra does not cover another's missing hours.
+    toward = sum(min(b["done_s"], b["goal_s"]) for b in bar if b["goal_s"] is not None)
+    missing = None if goal is None else goal - toward
     group = r["grp"] or ("finished" if r["finished_at"] else "running")
     nxt = None
     if r["next_night"]:
@@ -197,9 +201,9 @@ def _row(
         "id": r["id"], "catalog_slug": r["catalog_slug"], "name": r["name"],
         "object_name": r["object_name"], "common_name": r["common_name"], "rig_id": rig[0],
         "rig_title": rig[1], "group": group, "done_s": done, "goal_s": goal,
-        "missing_s": None if goal is None else max(goal - done, 0),
-        "over_s": 0.0 if goal is None else max(done - goal, 0), "done_pct": done_pct(done, goal),
-        "goal_reached": goal is not None and done >= goal, "bar": _bar(slots, count),
+        "missing_s": missing, "over_s": done - goal if missing == 0 and goal is not None else 0.0,
+        "done_pct": done_pct(done if missing == 0 else toward, goal), "goal_reached": missing == 0,
+        "bar": bar,
         "last_night": last, "next_night": nxt, "back_month": r["back_month"],
         "stalled": _stalled(r) if group == "stalled" else None,
         "finished_at": r["finished_at"], "origin": r["origin"], "priority": r["priority"],

@@ -93,6 +93,20 @@ def test_the_goal_reached_exactly():
     assert (letta["missing_s"], letta["over_s"], letta["goal_reached"]) == (0, 0, True)
 
 
+def test_the_hours_missing_are_counted_per_filter_as_crea_counts_them():
+    """Ha 15 h su 10, OIII 5 h su 10: mancano 5 h (#141, ore mancanti per filtro); l'Ha in
+    piu' non copre l'OIII, ne' nel conto ne' nell'anello."""
+    letta = _letta(_riga(), [_slot("ha", 54000, 36000), _slot("oiii", 18000, 36000)])
+    assert (letta["missing_s"], letta["over_s"], letta["goal_reached"]) == (18000, 0.0, False)
+    assert letta["done_pct"] == 75
+
+
+def test_past_the_goal_of_every_filter_the_extra_is_over():
+    letta = _letta(_riga(), [_slot("ha", 54000, 36000), _slot("oiii", 36000, 36000)])
+    assert (letta["missing_s"], letta["over_s"], letta["goal_reached"]) == (0, 18000, True)
+    assert letta["done_pct"] == 125
+
+
 def test_a_framing_without_a_centre_is_one_field():
     """Colonne e righe senza centro non fanno un mosaico."""
     assert _letta(_riga(cols=2, rows=2))["panel_count"] == 1

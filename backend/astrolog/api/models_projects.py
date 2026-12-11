@@ -171,7 +171,9 @@ class ProjectRow(BaseModel):
         description="Sum of the goals per filter; a mosaic's panels replace it only when all are"
         " declared. Null: no goal written."
     )
-    missing_s: float | None = Field(description="Goal minus done, never under 0.")
+    missing_s: float | None = Field(
+        description="Hours missing per filter, summed: one filter's extra does not cover another."
+    )
     over_s: float = Field(description="Done past the goal; 0 under it or without one.")
     done_pct: int | None = Field(
         description="Done over goal, rounded, 99 until the goal is reached; null without a goal."

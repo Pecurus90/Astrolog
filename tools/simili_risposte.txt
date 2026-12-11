@@ -822,6 +822,11 @@ backend/astrolog/spine/project_read.py _row -> backend/astrolog/spine/project_re
 backend/astrolog/spine/project_read.py _row -> backend/astrolog/api/planner.py _create_row: diversa perche' quella e' la riga di Crea per un filtro, questa la riga di un progetto
 backend/astrolog/spine/project_read.py _row -> backend/astrolog/spine/project_read.py goal_of: diversa perche' quella somma l'obiettivo che questa legge
 backend/astrolog/spine/project_read.py _row -> backend/astrolog/spine/planner_create.py _missing_s: diversa perche' quella propone le ore di Crea, questa legge la riga
+backend/astrolog/api/projects.py _reopen_if_raised -> backend/astrolog/spine/project_read.py goal_of: diversa perche' quella somma l'obiettivo, questa riapre un progetto finito
+backend/astrolog/api/projects.py _reopen_if_raised -> backend/astrolog/spine/project_read.py _bar: diversa perche' quella fa la barra per filtro
+backend/astrolog/api/projects.py _reopen_if_raised -> backend/astrolog/api/planner.py _create_row: diversa perche' quella e' una riga di Crea
+backend/astrolog/api/projects.py _reopen_if_raised -> backend/astrolog/spine/project_read.py done_pct: diversa perche' quella arrotonda la percentuale
+backend/astrolog/api/projects.py _reopen_if_raised -> backend/astrolog/spine/project_seasons.py goal_bands: diversa perche' quella dice le bande con un obiettivo
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

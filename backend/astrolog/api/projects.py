@@ -212,7 +212,7 @@ def _reopen_if_raised(conn: sqlite3.Connection, project_id: int, goal_before: fl
     row = project_read.rows(conn, project_id)[0]
     goal = row["goal_s"]
     raised = goal is not None and (goal_before is None or goal > goal_before)
-    if row["finished_at"] and raised and row["done_s"] < goal:
+    if row["finished_at"] and raised and not row["goal_reached"]:  # per filter, as the ring
         conn.execute("UPDATE projects SET finished_at = NULL WHERE id = ?", (project_id,))
         _follow(conn)
 

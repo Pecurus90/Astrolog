@@ -328,7 +328,7 @@ plugin: [`notte-col-plugin.md`](notte-col-plugin.md), passo 44.5.1.
   notte li scrive `spine/project_ahead.py` una volta al giorno e a ogni gesto su siti e soglie. Finito lo propone l'app a ore da riprendere zero (formula in [`notte-col-plugin.md`](notte-col-plugin.md) §2: «Obiettivo raggiunto. Segnarlo
   come finito?»), lo conferma l'utente; alzare l'obiettivo lo riapre.
 - **Scheda**: miniatura (foto finale se c'e', altrimenti l'inquadratura), anello di avanzamento
-  (ore fatte / obiettivo, lo stesso della Dashboard), barre per filtro, griglia dei pannelli col
+  (ore fatte / obiettivo, come la Dashboard; mancano **per filtro**, come Crea, #141), barre per filtro, griglia dei pannelli col
   loro avanzamento, ultima notte, prossima notte buona, «fermo da {tempo}», mediane delle misure
   (FWHM ″ e px, eccentricita', SQM, tutti i filtri, sui frame che contano; solo numeri, DECISIONI
   v77 n.11), scritte con le misure delle notti. Notti del progetto come Notti: una riga per sito e

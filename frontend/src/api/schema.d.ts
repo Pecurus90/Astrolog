@@ -7223,7 +7223,7 @@ export interface components {
             goal_s: number | null;
             /**
              * Missing S
-             * @description Goal minus done, never under 0.
+             * @description Hours missing per filter, summed: one filter's extra does not cover another.
              */
             missing_s: number | null;
             /**
@@ -7483,7 +7483,7 @@ export interface components {
             goal_s: number | null;
             /**
              * Missing S
-             * @description Goal minus done, never under 0.
+             * @description Hours missing per filter, summed: one filter's extra does not cover another.
              */
             missing_s: number | null;
             /**
