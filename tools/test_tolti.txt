@@ -1,4 +1,9 @@
 # Tests removed on purpose, one per line: name - reason. Checked by tools/guardia_test.py.
+test_a_new_database_has_no_bias_to_ask - #141: GET /gear/camera-biases removed, no caller; the camera card lists its offsets (test_a_camera_lists_one_bias_per_offset_its_files_write)
+test_each_camera_and_offset_of_the_files_is_listed_with_its_bias_or_none - #141: GET /gear/camera-biases removed; replaced by test_a_camera_lists_one_bias_per_offset_its_files_write
+test_a_declared_bias_rewrites_the_sky_brightness_of_those_shots - #141: PUT by spelling removed; the route is test_a_bias_written_on_the_camera_goes_to_its_files_spelling, the rewrite is declare_bias's own tests
+test_a_bias_for_a_camera_no_file_names_is_refused - #141: PUT by spelling removed; replaced by test_a_bias_for_an_offset_the_camera_never_wrote_is_not_found
+test_a_restored_bias_without_files_is_still_listed - #141: GET /gear/camera-biases removed, the bias stays in the backup (test_the_backup_carries_the_bias_and_a_new_database_gets_it_back)
 test_vng_is_pixinsights_pixel_for_pixel - ADR 0022 point 6, Marco 3/11/2026: VNG no longer from the PCL source; replaced by test_vng_is_the_published_formulas_pixel_for_pixel
 test_the_pattern_is_read_as_pixinsights_auto - renamed test_the_pattern_is_read_from_the_header, same cases
 test_a_frame_of_a_program_not_read_says_so_and_is_not_measuring - step 33, Marco 8/11/2026: a frame never measured has no word; replaced by test_a_frame_never_measured_is_counted_and_not_shown

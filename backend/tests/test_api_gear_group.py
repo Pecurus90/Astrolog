@@ -227,8 +227,6 @@ def test_a_bias_written_on_the_camera_goes_to_its_files_spelling(camera_con_offs
     )
     assert risposta.status_code == 200, risposta.text
     assert _biases(client, camera)[1] == {"offset": 50, "bias_adu": 500, "frames": 2}
-    elenco = client.get("/api/v1/gear/camera-biases").json()
-    assert {"camera": "ZWO ASI2600MM Pro", "offset": 50, "bias_adu": 500, "frames": 2} in elenco
 
 
 def test_a_bias_for_an_offset_the_camera_never_wrote_is_not_found(camera_con_offset):

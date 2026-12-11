@@ -12,53 +12,27 @@ from conftest import LATER
 from test_pipeline_sqm_measure import _CARDS, _row, _shot
 
 CAMERA = "ZWO ASI2600MM Pro"
-ROUTE = "/api/v1/gear/camera-biases"
+# The camera card's bias: the one route that declares it (#141).
+ROUTE = "/api/v1/gear/instruments/1/biases"
 
 
 def _client(db_path):
     return TestClient(create_app(db_path), base_url="http://localhost")
 
 
-def test_a_new_database_has_no_bias_to_ask(client_vuoto):
-    answer = client_vuoto.get(ROUTE)
-    assert (answer.status_code, answer.json()) == (200, [])
-
-
-def test_each_camera_and_offset_of_the_files_is_listed_with_its_bias_or_none(
-    db_path, conn, tmp_path
-):
-    _shot(conn, tmp_path, *_CARDS, "FILTER  = 'L'")
-    conn.commit()
-    with _client(db_path) as c:
-        listed = c.get(ROUTE).json()
-    assert listed == [{"camera": CAMERA, "offset": 50, "bias_adu": None, "frames": 1}]
-
-
-def test_a_declared_bias_rewrites_the_sky_brightness_of_those_shots(db_path, conn, tmp_path):
-    root = _shot(conn, tmp_path, *_CARDS, "FILTER  = 'L'")
-    sqm_root(conn, root, LATER, tmp_path / "astap")
-    conn.commit()
-    with _client(db_path) as c:
-        answer = c.put(ROUTE, json={"camera": CAMERA, "offset": 50, "bias_adu": 500.0})
-        assert answer.status_code == 200, answer.text
-        assert answer.json() == {"camera": CAMERA, "offset": 50, "bias_adu": 500.0, "frames": 1}
-    row = _row(connect(db_path))
-    assert row is not None and row["bias_adu"] == 500.0
-
-
-def test_a_bias_for_a_camera_no_file_names_is_refused(client_vuoto):
-    answer = client_vuoto.put(ROUTE, json={"camera": CAMERA, "offset": 50, "bias_adu": 500.0})
-    assert (answer.status_code, answer.json()["detail"]) == (404, {"code": "camera_not_found"})
+def test_the_bias_by_the_files_spelling_has_no_route_any_more(client_vuoto):
+    """#141: il bias si dichiara solo sulla camera della pagina, per tutte le sue grafie."""
+    assert "/api/v1/gear/camera-biases" not in client_vuoto.get("/openapi.json").json()["paths"]
 
 
 def test_a_bias_waits_while_the_worker_runs(client_vuoto, monkeypatch):
     monkeypatch.setattr(client_vuoto.app.state.board, "is_running", lambda: True)
-    answer = client_vuoto.put(ROUTE, json={"camera": CAMERA, "offset": 50, "bias_adu": 500.0})
+    answer = client_vuoto.put(ROUTE, json={"offset": 50, "bias_adu": 500.0})
     assert (answer.status_code, answer.json()["detail"]) == (409, {"code": "worker_busy"})
 
 
 def test_a_bias_must_be_above_zero(client_vuoto):
-    answer = client_vuoto.put(ROUTE, json={"camera": CAMERA, "offset": 50, "bias_adu": 0})
+    answer = client_vuoto.put(ROUTE, json={"offset": 50, "bias_adu": 0})
     assert answer.status_code == 422
 
 
@@ -116,13 +90,3 @@ def test_a_restored_bias_rewrites_the_sky_brightness_too(db_path, conn, tmp_path
     row = _row(connect(db_path))
     assert row is not None and before is not None
     assert row["bias_adu"] == 500.0 and row["sqm"] != before["sqm"]
-
-
-def test_a_restored_bias_without_files_is_still_listed(db_path):
-    conn = connect(db_path)
-    declare_bias(conn, CAMERA, 30, 480.0, LATER)
-    conn.commit()
-    conn.close()
-    with _client(db_path) as c:
-        listed = c.get(ROUTE).json()
-    assert listed == [{"camera": CAMERA, "offset": 30, "bias_adu": 480.0, "frames": 0}]

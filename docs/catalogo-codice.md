@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5338 (funzioni 2916, componenti 409, costanti 2013).
+Voci: 5335 (funzioni 2914, componenti 409, costanti 2012).
 
 ## backend/astrolog/__main__.py
 
@@ -57,9 +57,6 @@ Voci: 5338 (funzioni 2916, componenti 409, costanti 2013).
 
 ## backend/astrolog/api/camera_bias.py
 
-- `_SEEN` costante: Whether any light frame writes this camera with this offset.
-- `camera_biases` funzione: Every camera and offset the light frames write, with its declared bias or null, and every declared bias even without frames (back from a backup). Not paged: one row per camera and offset, they do not grow with the archive.
-- `declare_camera_bias` funzione: Declares the bias of a camera at an offset; its shots' sky brightness is written again.
 - `declare_offset_bias` funzione: The bias of a camera of the page at one offset: it goes to every way its files write that camera, and their shots' sky brightness is written again.
 - `declare_restored` funzione: A backup's biases rewrite their shots' sky brightness, as declaring them does: the spine restores the row, it cannot reach the new pipeline (ADR 0030).
 
