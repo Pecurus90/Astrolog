@@ -20,6 +20,14 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
+- [da dare] Archivio › **Ricerca** accanto a Deep sky (Marco, 9/12 e 11/12/2026; passo 44.6.1). Oggi
+  l'Archivio mostra le foto finite con le metriche (Deep sky). Ricerca mostra invece la lista degli
+  oggetti fatti per la ricerca coi loro dati: curva di luce dove c'e' (variabili, transiti, minimi),
+  misure astrometriche e MPEC per comete e asteroidi, citazioni (cos'era, chi altro, cosa hai
+  aggiunto). Serve anche dove l'utente scrive il suo codice d'osservatorio MPC e vede le
+  importazioni dai servizi (MPC, AAVSO, ExoClock, TNS): cosa e' arrivato e quando. Pieno, vuoto
+  (nessun oggetto di ricerca, nessun codice), telefono dopo.
+
 - [da dare] Ore provvisorie e margine per gli scarti (Marco, 9/12/2026, col plugin N.I.N.A.).
   (1) Le ore di un progetto diventano **due cifre separate, mai sommate**: provvisorie, dai frame
   che il plugin annuncia subito dopo la notte, e confermate, dai frame della scansione (rimasti e non

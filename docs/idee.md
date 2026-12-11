@@ -53,6 +53,4 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
 - **Previsione prima della Luna nel giro** (15/11/2026): calendario 6 s prima, il sito nuovo aspetta.
 - **Difetti delle tavole gia' portate** (Marco, 1/12/2026): `auditore` sulla logica simulata, `/ripara`.
 - **Archivio, «Anche in corso con {setup}»** (tavola v83, da decidere): oggi lo dice Progetti.
-- **Pagina Ricerca, registro dei contributi** (Marco, 9/12/2026): ogni oggetto ripreso registrato; da li' le citazioni (MPEC del MPC
-  col codice osservatorio, AAVSO, ExoClock, TNS): cos'era, chi altro, cosa hai aggiunto. Dopo 44.6.
 - **Pipeline delle calibrazioni** (Marco, 10/12/2026): libreria e abbinamento ai light, mai in ore; `pipeline/card.py` oggi salta, domani smista.
