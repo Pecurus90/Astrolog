@@ -146,6 +146,7 @@ export function oggetto(o: Partial<PlannerObject> = {}): PlannerObject {
     })),
     window_until: 11,
     back_month: null,
+    season: "good",
     best_from: 10,
     best_to: 10,
     projects: [],

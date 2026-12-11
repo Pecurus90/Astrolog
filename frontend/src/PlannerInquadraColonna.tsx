@@ -68,34 +68,27 @@ export function CartaDelProgetto({
   )
 }
 
-export type Stagione = "noSite" | "never" | "good" | "waiting"
-
-/** Where the object's season stands: the pill of Mesi buoni, Salva's toast and summary. */
-export function stagioneDi(oggetto: PlannerObject): Stagione {
-  const mesi = oggetto.months
-  if (oggetto.state === "no_site" || mesi.length !== 12) return "noSite"
-  if (!mesi.some((m) => m.good)) return "never"
-  return oggetto.back_month !== null && oggetto.window_until === null ? "waiting" : "good"
-}
+/** Where the object's season stands, as the backend wrote it (#141). */
+export type Stagione = PlannerObject["season"]
 
 /** The season's pill: good, waiting until a month, never, no site. */
 export function pillolaDellaStagione(oggetto: PlannerObject): { esito: Esito; testo: string } {
   const back = oggetto.back_month
   return {
-    noSite: { esito: "mancante" as const, testo: t("planner.season.noSite") },
+    no_site: { esito: "mancante" as const, testo: t("planner.season.noSite") },
     never: { esito: "non adatta" as const, testo: t("planner.season.never") },
     good: { esito: "buona" as const, testo: t("planner.season.good") },
     waiting: {
       esito: "incerta" as const,
       testo: t("planner.season.waiting", { mese: back ? nomeDelMese(back) : "" }),
     },
-  }[stagioneDi(oggetto)]
+  }[oggetto.season]
 }
 
 /** The good months in short (tavola v84 1052-1058 `breve`): "Ott - feb", "Mai", "Senza sito". */
 export function stagioneBreve(oggetto: PlannerObject): string {
-  const stato = stagioneDi(oggetto)
-  if (stato === "noSite") return t("planner.season.noSite.short")
+  const stato = oggetto.season
+  if (stato === "no_site") return t("planner.season.noSite.short")
   if (stato === "never") return t("planner.season.never.short")
   const f = oggetto.best_from
   const a = oggetto.best_to
@@ -125,13 +118,13 @@ export function CartaDeiMesi({
   const mesi = oggetto.months
   const alt = gradi(oggetto.altitude_deg ?? 0)
   const nessuna = mesi.every((m) => m.visible_s === 0)
-  const stato = stagioneDi(oggetto)
+  const stato = oggetto.season
   const back = oggetto.back_month
   const pillola = pillolaDellaStagione(oggetto)
   const f = oggetto.best_from
   const a = oggetto.best_to
   const lungo =
-    stato === "noSite"
+    stato === "no_site"
       ? t("planner.season.noSite.long")
       : stato === "never"
         ? nessuna
@@ -155,7 +148,7 @@ export function CartaDeiMesi({
     v: t("planner.season.otherSite.v"),
   }
   const sub =
-    stato === "noSite"
+    stato === "no_site"
       ? t("planner.season.sub.noSite")
       : stato === "never"
         ? nessuna
@@ -169,7 +162,7 @@ export function CartaDeiMesi({
             : t("planner.season.sub", { alt })
         : t("planner.season.sub", { alt })
   const righe =
-    stato === "noSite"
+    stato === "no_site"
       ? [{ l: t("planner.season.site"), v: t("planner.season.otherSite.v") }]
       : stato === "never"
         ? [...(nessuna || !unaNotte ? [] : [unaNotte]), altroSito]
@@ -177,7 +170,7 @@ export function CartaDeiMesi({
           ? [unaNotte]
           : []
   const nota = {
-    noSite: t("planner.season.note.noSite"),
+    no_site: t("planner.season.note.noSite"),
     never: t("planner.season.note.never"),
     good: t("planner.season.note.good"),
     waiting: t("planner.season.note.waiting", { mese: back ? nomeDelMese(back) : "" }),
@@ -185,9 +178,9 @@ export function CartaDeiMesi({
   const iniziali = mesiIniziali()
   const brevi = mesiBrevi()
   const qui = oggetto.night ? Number(oggetto.night.slice(5, 7)) : null
-  const acceso = (i: number) => stato !== "noSite" && (mesi[i]?.good ?? false)
+  const acceso = (i: number) => stato !== "no_site" && (mesi[i]?.good ?? false)
   const aria =
-    stato === "noSite"
+    stato === "no_site"
       ? t("planner.season.aria.noSite")
       : t("planner.season.aria", {
           mesi: mesi
@@ -238,7 +231,7 @@ export function CartaDeiMesi({
             key={i}
             className="al-plan__testo-56"
             style={{
-              height: stato === "noSite" ? "4%" : altezzaDelMese(mesi[i]?.visible_s ?? 0, 4),
+              height: stato === "no_site" ? "4%" : altezzaDelMese(mesi[i]?.visible_s ?? 0, 4),
               background: acceso(i) ? "var(--accento)" : "var(--traccia)",
               boxShadow: qui === i + 1 ? "0 0 0 2px var(--testo)" : "none",
             }}

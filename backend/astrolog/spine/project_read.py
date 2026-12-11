@@ -3,6 +3,7 @@
 
 import sqlite3
 from collections import defaultdict
+from collections.abc import Mapping
 from typing import Any
 
 from ..db import config
@@ -10,6 +11,7 @@ from ..vocab.bodies import ADDED_SLUG
 from . import project_offers, rigs
 from .declarations import answer_key
 from .nights import shooting_of
+from .project_ahead import Group
 from .project_frames import FRAMING_COLUMNS, LAST_NIGHTS
 from .project_write import UNANSWERED
 
@@ -130,9 +132,18 @@ def _framing(r: dict[str, Any]) -> dict | None:
     return {k: r[k] for k in FRAMING_COLUMNS}
 
 
-def _panels_of(r: dict[str, Any]) -> int:
+def panels_of(r: Mapping[str, Any]) -> int:
     """A project's panel count: its grid's cells with a framing, else 1."""
     return r["cols"] * r["rows"] if r["ra_deg"] is not None else 1
+
+
+def done_by_filter(conn: sqlite3.Connection, project_id: int) -> dict[str, float]:
+    """A project's seconds done per filter key, every panel; a filter only with frames."""
+    done: dict[str, float] = {}
+    for s in _hours(conn, _ONE, (project_id,)).get(project_id, []):
+        if s["frames"]:
+            done[s["filter_key"]] = done.get(s["filter_key"], 0.0) + s["done_s"]
+    return done
 
 
 def done_pct(done: float, goal: float | None) -> int | None:
@@ -194,13 +205,13 @@ def _row(
 ) -> dict:
     """A Progetti row: names, rig, group, hours done and goal, bar, nights, panels, tonight."""
     done = sum(s["done_s"] for s in slots)
-    count = _panels_of(r)
+    count = panels_of(r)
     goal = goal_of(slots, count)
     bar = _bar(slots, count)
     # Per filter as Crea counts (#141): one filter's extra does not cover another's missing hours.
     toward = sum(min(b["done_s"], b["goal_s"]) for b in bar if b["goal_s"] is not None)
     missing = None if goal is None else goal - toward
-    group = r["grp"] or ("finished" if r["finished_at"] else "running")
+    group = r["grp"] or (Group.FINISHED if r["finished_at"] else Group.RUNNING)
     nxt = None
     if r["next_night"]:
         nxt = {"night_date": r["next_night"], "visible_s": r["next_visible_s"]}
@@ -213,7 +224,7 @@ def _row(
         "done_pct": done_pct(done if missing == 0 else toward, goal), "goal_reached": missing == 0,
         "bar": bar,
         "last_night": last, "next_night": nxt, "back_month": r["back_month"],
-        "stalled": _stalled(r) if group == "stalled" else None,
+        "stalled": _stalled(r) if group == Group.STALLED else None,
         "finished_at": r["finished_at"], "origin": r["origin"], "priority": r["priority"],
         "framing": _framing(r),
         "kind": "mosaic" if count > 1 else r["shooting"], "panel_count": count,

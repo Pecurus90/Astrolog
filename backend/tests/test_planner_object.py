@@ -206,3 +206,17 @@ def test_without_a_site_the_card_has_no_sky(conn, tmp_path):
     s = planner_object.card(conn, "m-31", altitude_deg=30, moon="none", night=NOTTE)
     assert s is not None and s.state is SkyState.NO_SITE
     assert s.track == [] and s.months == [] and s.window is None and s.visible_min is None
+    assert s.season is planner_object.Season.NO_SITE
+
+
+def test_the_season_is_written_by_the_backend_as_a_projects_group():
+    """La stagione dell'oggetto la scrive il backend, non la pagina (#141)."""
+    s, m = planner_object.season_of, planner_object.Month
+    buoni = [m(i, 3600, i in (10, 11)) for i in range(1, 13)]
+    mai = [m(i, 0, False) for i in range(1, 13)]
+    pronto = SkyState.READY
+    assert s(SkyState.NO_SITE, buoni, None, 11) == "no_site"
+    assert s(pronto, buoni[:6], None, 11) == "no_site"
+    assert s(pronto, mai, None, None) == "never"
+    assert s(pronto, buoni, 10, None) == "waiting"
+    assert s(pronto, buoni, None, 11) == "good"

@@ -14,10 +14,11 @@ from ..spine.planner_list import (
     SkyState,
     TypeGroup,
 )
+from ..spine.planner_object import Season
 from ..spine.planner_search import Match
 from ..spine.project_panels import MOSAIC_MAX
 from ..vocab.filters import MoonBand
-from .models_projects import Framing, ProjectRow
+from .models_projects import Framing, ProjectRow, SkyMonth
 from .models_review import OfferFilter, OnlineFound
 
 # `catalog_sky.BANDS`: no Moon rule, then each `MoonBand`
@@ -174,15 +175,6 @@ class SkyTrackPoint(BaseModel):
     horizon_deg: float | None = Field(description="The site's horizon under it; null: none drawn.")
 
 
-class SkyMonth(BaseModel):
-    month: int
-    visible_s: int = Field(
-        description="Above the Impostazioni's altitude in the dark, the 15th; in the nautical "
-        "twilight too when every project of the object counts it (#141)."
-    )
-    good: bool
-
-
 class FoundFraming(Framing):
     """The frames' median centre, turned as they were; a confirmed mosaic's grid from its panels
     (`project_offers`). Crea counts its panels."""
@@ -228,6 +220,9 @@ class PlannerObject(BaseModel):
     months: list[SkyMonth] = Field(description="January to December; empty without the year.")
     window_until: int | None = Field(description="Last good month of the season it is in.")
     back_month: int | None = Field(description="Out of season: first month of the next one.")
+    season: Season = Field(
+        description="Where the season stands, as a project's group: the page reads it (#141)."
+    )
     best_from: int | None = Field(
         description="'Periodo migliore': first month of the longest good run; null: every month "
         "or none, `months` says which."

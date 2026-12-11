@@ -16,7 +16,6 @@ import { type Salvataggio, obiettivoDi } from "./api/salvataggio"
 import type { SegnoAvviso } from "./componenti/Avviso"
 import { cieloSecondi, gradi, nomeDelMese, numero, oreEMinuti, t } from "./i18n"
 import { campoScritto, misuraAngolare, puntoDiAdesso } from "./PlannerDati"
-import { stagioneDi } from "./PlannerInquadraColonna"
 import { GIRO } from "./PlannerInquadraComandi"
 import { type Priorita, type RigaChiesta, type Schema, SCHEMI } from "./PlannerInquadraPose"
 import { type Foglio, disponi } from "./PlannerInquadraSchema"
@@ -336,7 +335,7 @@ export function useInquadra({
 
   // ---- Salva (tavola v84 966-993): POST a new project, PATCH this setup's
   const pc = crea.data
-  const stagione = stagioneDi(oggetto)
+  const stagione = oggetto.season
   const meseDiRitorno = oggetto.back_month ? nomeDelMese(oggetto.back_month) : ""
   const prio = priorita ?? pc?.priority ?? "medium"
   const pannelli = pc?.panels ?? 1
@@ -423,7 +422,7 @@ export function useInquadra({
         }
       : null
   const statoL = {
-    noSite: t("planner.save.state.noSite"),
+    no_site: t("planner.save.state.noSite"),
     good: t("planner.season.good"),
     never: t("planner.save.state.never", { sito }),
     waiting: t("planner.season.waiting", { mese: meseDiRitorno }),

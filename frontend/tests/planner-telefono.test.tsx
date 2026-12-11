@@ -150,7 +150,7 @@ describe("Inquadratura sul telefono", () => {
   })
 
   it("senza sito la barra lo dice", async () => {
-    await telefono(oggetto({ state: "no_site", months: [] }))
+    await telefono(oggetto({ state: "no_site", season: "no_site", months: [] }))
     expect(apri().textContent).toContain("Mesi buoni: manca il sito")
   })
 

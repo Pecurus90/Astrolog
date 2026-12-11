@@ -328,7 +328,7 @@ function NotaDelloSchema({ q }: { q: Inquadra }) {
 
 /** Words of the access bar (tavola v84 1066 `accT`): the season in short and where it stands. */
 function accessoDi(oggetto: PlannerObject, stagione: Inquadra["stagione"], sito: string): string {
-  if (stagione === "noSite") return t("planner.sheet.access.noSite")
+  if (stagione === "no_site") return t("planner.sheet.access.noSite")
   if (stagione === "never") return t("planner.sheet.access.never", { sito })
   return t(stagione === "good" ? "planner.sheet.access.good" : "planner.sheet.access.waiting", {
     mesi: stagioneBreve(oggetto),

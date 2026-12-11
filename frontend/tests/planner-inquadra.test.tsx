@@ -178,7 +178,7 @@ describe("Inquadratura, Pose e Salva", () => {
   })
 
   it("senza sito e fuori stagione: il riassunto dice lo stato della stagione", async () => {
-    await inquadra(oggetto({ state: "no_site", months: [] }), {
+    await inquadra(oggetto({ state: "no_site", season: "no_site", months: [] }), {
       "POST /api/v1/planner/object/m-31/create": {
         stato: 200,
         corpo: crea({ sky: "unknown", can_save: false, reason: "no_goal", total_s: null }),

@@ -251,9 +251,14 @@ class ProjectNight(BaseModel):
     shooting: Shooting | None = Field(description="Null without Moon, zone or dark.")
 
 
-class ProjectMonth(BaseModel):
+class SkyMonth(BaseModel):
+    """A month of the object's sky, the Planner's and a project's: one row (#141)."""
+
     month: int
-    visible_s: int
+    visible_s: int = Field(
+        description="Above the Impostazioni's altitude in the dark, the 15th; in the nautical "
+        "twilight too when every project of the object counts it (#141)."
+    )
     good: bool
 
 
@@ -273,7 +278,7 @@ class ProjectDetail(ProjectRow):
     )
     nights: list[ProjectNight]
     plan: list[GoalOut] = Field(description="Crea's rows as saved, light first.")
-    months: list[ProjectMonth]
+    months: list[SkyMonth]
     measures: ProjectMeasures | None
 
 

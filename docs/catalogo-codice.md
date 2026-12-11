@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
+Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 
 ## backend/astrolog/__main__.py
 
@@ -3664,7 +3664,6 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 
 - `_CLEAR` costante: Passbands of a clear or colour-camera filter, the no-filter scheme's one slot.
 - `_COLOUR` costante: Schemes a colour camera can shoot.
-- `_DONE` costante: A project's seconds done per filter key.
 - `_EMISSION` costante: Catalog types whose mono schemes start with SHO.
 - `_FOUND_DONE` costante: A rig with frames and no project (`project_offers`): the hours its project would start from
 - `_FOUND_PANELS` costante: and the panels of the grid its frames hold (`project_offers.mosaic_framing`)
@@ -3673,7 +3672,7 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 - `_NONE` costante: Frames and rows without a filter: key '' as /projects writes filter null.
 - `_OWNED` costante: Gear's "No filter" is no owned filter (inventory.py): filter null names it
 - `_OXYGEN` costante: Catalog types whose mono schemes start with HOO.
-- `_PROJECT` costante: Panels as project_read: a mosaic only with its framing
+- `_PROJECT` costante: The project of an object and rig, with what `project_read.panels_of` counts its panels from.
 - `_RIG` costante: A rig's camera name and type.
 - `_RIG_FILTERS` costante: A rig's filters, name and passband, in their position on the rig.
 - `_SAVED` costante: A mosaic's panels read as their mean (V9): Crea writes them equal.
@@ -3761,6 +3760,7 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 - `_where` funzione: A sky position at a time with its compass sector; None if any part is missing.
 - `_window` funzione: First and last instant tonight the object is above this written altitude; None: never.
 - `card` funzione: None: no such object. Without a home site, or before the sky round, only the catalogue and the archive.
+- `season_of` funzione: The season from what `_months` wrote, as `project_ahead` groups a project (#141).
 
 ## backend/astrolog/spine/planner_search.py
 
@@ -3946,13 +3946,13 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 - `_hours` funzione: Done and goals per (panel, filter), one list per project: a goal without frames shows.
 - `_nights` funzione: The night's kind of shooting, by the Nights page's own rule (`nights.shooting_of`).
 - `_offer_hours` funzione: Hours per filter of each (object, rig) with frames and no project, most done first.
-- `_panels_of` funzione: A project's panel count: its grid's cells with a framing, else 1.
 - `_plan` funzione: Crea's rows as saved, light first, with Gear's name of each filter.
 - `_rigs` funzione: Rig key -> (rig id, its title).
 - `_row` funzione: A Progetti row: names, rig, group, hours done and goal, bar, nights, panels, tonight.
 - `_stalled` funzione: A stalled project's since date, first and last empty month, and months stalled.
 - `_tonight` funzione: A project's written tonight: state, transit, Moon, visible s, exposure; None if unwritten.
 - `detail` funzione: A project's row with its filters, nights, saved plan, months and measures; None if gone.
+- `done_by_filter` funzione: A project's seconds done per filter key, every panel; a filter only with frames.
 - `done_pct` funzione: Rounded, but never 100 before the goal: the ring's tick and the number agree.
 - `found` funzione: Each rig with frames of this object and no project, as written now: not waiting for the question, the frames still being read move it. A rig with a project is in `rows`.
 - `goal_of` funzione: A project's goal in seconds, summed over the rows that count; None without one.
@@ -3960,6 +3960,7 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 - `offers` funzione: Each pair still asked with its hours per filter; empty until the question is asked.
 - `offers_state` funzione: How many pairs wait, and whether "Decido dopo" hid the cards.
 - `panels` funzione: Panels 1..count. With no panel goal at all each takes an even share of the whole field's (tavola Progetti); else each its own, null where it has none.
+- `panels_of` funzione: A project's panel count: its grid's cells with a framing, else 1.
 - `rows` funzione: Progetti rows, all or one project's, by priority then creation.
 
 ## backend/astrolog/spine/project_seasons.py
@@ -5706,7 +5707,6 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 - `CartaDelProgetto` componente: **Progetto** (tavola v84 222-223): the name, as in Progetti, and the setups with frames.
 - `pillolaDellaStagione` funzione: The season's pill: good, waiting until a month, never, no site.
 - `stagioneBreve` funzione: The good months in short (tavola v84 1052-1058 `breve`): "Ott - feb", "Mai", "Senza sito".
-- `stagioneDi` funzione: Where the object's season stands: the pill of Mesi buoni, Salva's toast and summary.
 
 ## frontend/src/PlannerInquadraComandi.tsx
 

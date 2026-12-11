@@ -889,6 +889,62 @@ frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/Con
 frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/SezioneOggetti.tsx Identificato: diversa perche' quella e' un oggetto identificato
 frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/Progetti.tsx Progetti: diversa perche' quella e' la pagina Progetti
 frontend/src/SezioneProgettiFiniti.tsx SezioneProgettiFiniti -> frontend/src/ConfermareGuscio.tsx TipiDiDomanda: diversa perche' quella elenca i tipi di domanda
+backend/astrolog/api/planner.py planner_object_card -> backend/astrolog/spine/planner_object.py card: diversa perche' la rotta copia nel modello di risposta la carta gia' fatta, l'altra la fa o fa un'altra cosa
+backend/astrolog/api/planner.py planner_object_card -> backend/astrolog/ephemeris/moon.py night_track: diversa perche' la rotta copia nel modello di risposta la carta gia' fatta, l'altra la fa o fa un'altra cosa
+backend/astrolog/api/planner.py planner_object_card -> backend/astrolog/api/planner.py _list_row: diversa perche' la rotta copia nel modello di risposta la carta gia' fatta, l'altra la fa o fa un'altra cosa
+backend/astrolog/api/planner.py planner_object_card -> backend/astrolog/spine/catalog_sky.py _write_points: diversa perche' la rotta copia nel modello di risposta la carta gia' fatta, l'altra la fa o fa un'altra cosa
+backend/astrolog/api/planner.py planner_object_card -> backend/astrolog/api/planner.py planner_object_frame: diversa perche' la rotta copia nel modello di risposta la carta gia' fatta, l'altra la fa o fa un'altra cosa
+backend/astrolog/spine/planner_create.py project_of -> backend/astrolog/api/planner.py _create_setup: diversa perche' rilegge il progetto salvato di Crea con le righe, ore e pannelli presi da project_read
+backend/astrolog/spine/planner_create.py project_of -> backend/astrolog/spine/gear.py _saved_band: diversa perche' rilegge il progetto salvato di Crea con le righe, ore e pannelli presi da project_read
+backend/astrolog/spine/planner_create.py project_of -> backend/astrolog/spine/project_read.py done_by_filter: diversa perche' rilegge il progetto salvato di Crea con le righe, ore e pannelli presi da project_read
+backend/astrolog/spine/planner_create.py project_of -> backend/astrolog/spine/planner_create.py found_done: diversa perche' rilegge il progetto salvato di Crea con le righe, ore e pannelli presi da project_read
+backend/astrolog/spine/planner_create.py project_of -> backend/astrolog/spine/project_read.py _plan: diversa perche' rilegge il progetto salvato di Crea con le righe, ore e pannelli presi da project_read
+backend/astrolog/spine/planner_object.py season_of -> backend/astrolog/spine/planner_object.py _months: diversa perche' decide la stagione da mesi gia' scritti, l'altra scrive i mesi o la mostra
+backend/astrolog/spine/planner_object.py season_of -> backend/astrolog/spine/catalog_sky.py _season: diversa perche' decide la stagione da mesi gia' scritti, l'altra scrive i mesi o la mostra
+backend/astrolog/spine/planner_object.py season_of -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' decide la stagione da mesi gia' scritti, l'altra scrive i mesi o la mostra
+backend/astrolog/spine/planner_object.py season_of -> backend/astrolog/spine/project_ahead.py back_month: diversa perche' decide la stagione da mesi gia' scritti, l'altra scrive i mesi o la mostra
+backend/astrolog/spine/planner_object.py season_of -> frontend/src/PlannerInquadraColonna.tsx stagioneBreve: diversa perche' decide la stagione da mesi gia' scritti, l'altra scrive i mesi o la mostra
+backend/astrolog/spine/planner_object.py card -> backend/astrolog/api/tonight_sky.py _sky_point: diversa perche' raccoglie la carta di un oggetto da cio' che e' scritto, l'altra legge o scrive un'altra parte del cielo
+backend/astrolog/spine/planner_object.py card -> backend/astrolog/api/planner.py planner_object_card: diversa perche' raccoglie la carta di un oggetto da cio' che e' scritto, l'altra legge o scrive un'altra parte del cielo
+backend/astrolog/spine/planner_object.py card -> backend/astrolog/spine/planner_list.py _row: diversa perche' raccoglie la carta di un oggetto da cio' che e' scritto, l'altra legge o scrive un'altra parte del cielo
+backend/astrolog/spine/planner_object.py card -> backend/astrolog/api/tonight_sky.py _highest_in: diversa perche' raccoglie la carta di un oggetto da cio' che e' scritto, l'altra legge o scrive un'altra parte del cielo
+backend/astrolog/spine/planner_object.py card -> backend/astrolog/place.py _sky_point_url: diversa perche' raccoglie la carta di un oggetto da cio' che e' scritto, l'altra legge o scrive un'altra parte del cielo
+backend/astrolog/spine/project_read.py panels_of -> backend/astrolog/spine/project_offers.py _holds: diversa perche' conta i pannelli di un progetto dalla sua griglia, l'altra trova il pannello di un punto o legge un'altra forma
+backend/astrolog/spine/project_read.py panels_of -> backend/astrolog/spine/project_frames.py _panel: diversa perche' conta i pannelli di un progetto dalla sua griglia, l'altra trova il pannello di un punto o legge un'altra forma
+backend/astrolog/spine/project_read.py panels_of -> backend/astrolog/api/projects.py _framing_values: diversa perche' conta i pannelli di un progetto dalla sua griglia, l'altra trova il pannello di un punto o legge un'altra forma
+backend/astrolog/spine/project_read.py panels_of -> backend/astrolog/spine/project_frames.py _projects: diversa perche' conta i pannelli di un progetto dalla sua griglia, l'altra trova il pannello di un punto o legge un'altra forma
+backend/astrolog/spine/project_read.py panels_of -> backend/astrolog/pipeline/debayer.py pattern_of: diversa perche' conta i pannelli di un progetto dalla sua griglia, l'altra trova il pannello di un punto o legge un'altra forma
+backend/astrolog/spine/project_read.py done_by_filter -> backend/astrolog/spine/planner_create.py found_done: diversa perche' somma per filtro le ore di un progetto lette da _hours, l'altra le legge da un'altra tabella o le mostra
+backend/astrolog/spine/project_read.py done_by_filter -> backend/astrolog/spine/project_read.py _bar: diversa perche' somma per filtro le ore di un progetto lette da _hours, l'altra le legge da un'altra tabella o le mostra
+backend/astrolog/spine/project_read.py done_by_filter -> backend/astrolog/spine/project_read.py _hours: diversa perche' somma per filtro le ore di un progetto lette da _hours, l'altra le legge da un'altra tabella o le mostra
+backend/astrolog/spine/project_read.py done_by_filter -> backend/astrolog/spine/project_read.py _offer_hours: diversa perche' somma per filtro le ore di un progetto lette da _hours, l'altra le legge da un'altra tabella o le mostra
+backend/astrolog/spine/project_read.py done_by_filter -> backend/astrolog/spine/planner_create.py project_of: diversa perche' somma per filtro le ore di un progetto lette da _hours, l'altra le legge da un'altra tabella o le mostra
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi: diversa perche' formatta la pillola della stagione scritta dal backend
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> frontend/src/PlannerInquadraColonna.tsx stagioneBreve: diversa perche' formatta la pillola della stagione scritta dal backend
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> backend/astrolog/spine/planner_object.py season_of: diversa perche' formatta la pillola della stagione scritta dal backend
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> backend/astrolog/spine/project_ahead.py back_month: diversa perche' formatta la pillola della stagione scritta dal backend
+frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione -> backend/astrolog/spine/planner_object.py _months: diversa perche' formatta la pillola della stagione scritta dal backend
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi: diversa perche' formatta i mesi buoni in breve
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' formatta i mesi buoni in breve
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> backend/astrolog/spine/planner_object.py season_of: diversa perche' formatta i mesi buoni in breve
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> frontend/src/PlannerInquadraTelefono.tsx accessoDi: diversa perche' formatta i mesi buoni in breve
+frontend/src/PlannerInquadraColonna.tsx stagioneBreve -> backend/astrolog/spine/planner_object.py _months: diversa perche' formatta i mesi buoni in breve
+frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' disegna la carta dei mesi buoni
+frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi -> frontend/src/PlannerInquadraColonna.tsx stagioneBreve: diversa perche' disegna la carta dei mesi buoni
+frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi -> frontend/src/CieloNotte.tsx CieloNotte: diversa perche' disegna la carta dei mesi buoni
+frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi -> backend/astrolog/spine/planner_object.py season_of: diversa perche' disegna la carta dei mesi buoni
+frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi -> frontend/src/PlannerInquadra.tsx PlannerInquadra: diversa perche' disegna la carta dei mesi buoni
+frontend/src/PlannerInquadraSalva.tsx useSalva -> frontend/src/PlannerInquadraSalva.tsx bottoneDi: diversa perche' tiene lo stato del Salva del Planner
+frontend/src/PlannerInquadraSalva.tsx useSalva -> frontend/src/PlannerInquadraSalva.tsx AvvisoDelSalva: diversa perche' tiene lo stato del Salva del Planner
+frontend/src/PlannerInquadraSalva.tsx useSalva -> frontend/src/api/salvataggio.ts useAnnullaSalvataggio: diversa perche' tiene lo stato del Salva del Planner
+frontend/src/PlannerInquadraSalva.tsx useSalva -> frontend/src/PlannerInquadraSalva.tsx CartaDelSalva: diversa perche' tiene lo stato del Salva del Planner
+frontend/src/PlannerInquadraSalva.tsx useSalva -> frontend/src/PlannerInquadraSchema.tsx Copia: diversa perche' tiene lo stato del Salva del Planner
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraColonna.tsx stagioneBreve: diversa perche' formatta la barra d'accesso del telefono
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraColonna.tsx pillolaDellaStagione: diversa perche' formatta la barra d'accesso del telefono
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/pagine.tsx Planner: diversa perche' formatta la barra d'accesso del telefono
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/Impostazioni.tsx Planner: diversa perche' formatta la barra d'accesso del telefono, l'altra e' una pagina
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi: diversa perche' formatta la barra d'accesso del telefono
+frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/Impostazioni.tsx Planner:: diversa perche' formatta la barra d'accesso del telefono
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

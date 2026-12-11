@@ -7076,6 +7076,8 @@ export interface components {
              * @description Out of season: first month of the next one.
              */
             back_month: number | null;
+            /** @description Where the season stands, as a project's group: the page reads it (#141). */
+            season: components["schemas"]["Season"];
             /**
              * Best From
              * @description 'Periodo migliore': first month of the longest good run; null: every month or none, `months` says which.
@@ -7335,7 +7337,7 @@ export interface components {
              */
             plan: components["schemas"]["GoalOut"][];
             /** Months */
-            months: components["schemas"]["ProjectMonth"][];
+            months: components["schemas"]["SkyMonth"][];
             measures: components["schemas"]["ProjectMeasures"] | null;
         };
         /**
@@ -7397,15 +7399,6 @@ export interface components {
             sqm: number | null;
             /** @description Of the FWHM in px (ADR 0022). */
             sampling: components["schemas"]["SamplingClass"] | null;
-        };
-        /** ProjectMonth */
-        ProjectMonth: {
-            /** Month */
-            month: number;
-            /** Visible S */
-            visible_s: number;
-            /** Good */
-            good: boolean;
         };
         /** ProjectNight */
         ProjectNight: {
@@ -8420,6 +8413,12 @@ export interface components {
             examples: components["schemas"]["SearchExamples"];
         };
         /**
+         * Season
+         * @description Where the object's season stands: Mesi buoni's pill, Salva's toast and summary.
+         * @enum {string}
+         */
+        Season: "no_site" | "never" | "good" | "waiting";
+        /**
          * SeeingState
          * @enum {string}
          */
@@ -9063,7 +9062,10 @@ export interface components {
             /** Hint */
             hint: string | null;
         };
-        /** SkyMonth */
+        /**
+         * SkyMonth
+         * @description A month of the object's sky, the Planner's and a project's: one row (#141).
+         */
         SkyMonth: {
             /** Month */
             month: number;

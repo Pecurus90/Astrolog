@@ -18,6 +18,7 @@ from astrolog.api import (
     instrument_answer,
     models,
     models_nights,
+    models_projects,
     models_review,
     models_review_groups,
     models_site,
@@ -44,6 +45,7 @@ from astrolog.spine import (
     nights,
     object_answer,
     objects,
+    project_ahead,
     rewrite,
     signature,
     stages,
@@ -462,3 +464,8 @@ def test_the_nights_and_archive_words_are_the_same_in_the_routes_and_the_spine()
         nights.AnswerAt
     )
     assert set(get_args(api_archive.Sort)) == set(archive.Order)
+
+
+def test_the_project_group_of_the_api_is_the_enum_the_spine_writes():
+    """`Literal` on purpose: a second enum named Group would clash in the OpenAPI (#141)."""
+    assert set(get_args(models_projects.Group)) == set(project_ahead.Group)

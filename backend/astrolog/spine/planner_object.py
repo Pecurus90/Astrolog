@@ -4,6 +4,7 @@ for it, read by its column. The dark and the Moon's track are `/tonight`'s."""
 import datetime as dt
 import sqlite3
 from dataclasses import dataclass
+from enum import StrEnum
 
 from ..vocab.filters import MoonBand
 from . import catalog_sky, planner_list, project_ahead, project_read
@@ -41,6 +42,24 @@ class Month:
     good: bool
 
 
+class Season(StrEnum):
+    """Where the object's season stands: Mesi buoni's pill, Salva's toast and summary."""
+
+    NO_SITE = "no_site"  # no site, or the year not written yet
+    NEVER = "never"  # no good month
+    GOOD = "good"
+    WAITING = "waiting"  # out of its good months, back in `back_month`
+
+
+def season_of(state: str, months: list[Month], back: int | None, until: int | None) -> Season:
+    """The season from what `_months` wrote, as `project_ahead` groups a project (#141)."""
+    if state == SkyState.NO_SITE or len(months) != 12:  # [C Gregorian calendar]
+        return Season.NO_SITE
+    if not any(m.good for m in months):
+        return Season.NEVER
+    return Season.WAITING if back is not None and until is None else Season.GOOD
+
+
 @dataclass(frozen=True, slots=True)
 class Card:
     state: SkyState
@@ -57,6 +76,7 @@ class Card:
     months: list[Month]
     window_until: int | None
     back_month: int | None
+    season: Season
     best: tuple[int, int] | None  # `project_ahead.best_run`: 'Periodo migliore'
     shot: Shot | None
     projects: list[dict]  # `project_read.rows`' rows on this object
@@ -151,6 +171,7 @@ def card(
         months=months,
         window_until=until,
         back_month=back,
+        season=season_of(sky.state, months, back, until),
         best=project_ahead.best_run([m.good for m in months]) if months else None,
         shot=planner_list.shots(conn).get(key),
         projects=[p for p in project_read.rows(conn) if p["catalog_slug"] == key],

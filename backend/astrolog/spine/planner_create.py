@@ -10,6 +10,7 @@ from typing import Literal
 
 from ..db import config
 from ..vocab.filters import NARROWBAND, MoonBand, Passband
+from . import project_read
 from .declarations import answer_key
 
 SkyKind = Literal["known", "not_rising", "unknown"]
@@ -443,18 +444,15 @@ WHERE p.kind = 'filter' AND p.rig_id = ? ORDER BY p.position
 """
 # Gear's "No filter" is no owned filter (inventory.py): filter null names it
 _OWNED = "SELECT name, passband FROM filters WHERE is_none = 0 ORDER BY id"
-# Panels as project_read: a mosaic only with its framing
+# The project of an object and rig, with what `project_read.panels_of` counts its panels from.
 _PROJECT = """
-SELECT id, priority, CASE WHEN ra_deg IS NULL THEN 1 ELSE cols * "rows" END
-FROM projects WHERE catalog_slug = ? AND rig_key = ?
+SELECT id, priority, cols, "rows", ra_deg FROM projects WHERE catalog_slug = ? AND rig_key = ?
 """
 # A mosaic's panels read as their mean (V9): Crea writes them equal.
 _SAVED = """
 SELECT role, filter_key, AVG(goal_s), MAX(exposure_s), MAX(gain), MAX("offset"), MAX(binning)
 FROM project_goals WHERE project_id = ? GROUP BY role, filter_key
 """
-# A project's seconds done per filter key.
-_DONE = "SELECT filter_key, SUM(integration_s) FROM project_hours WHERE project_id = ? GROUP BY 1"
 # A rig with frames and no project (`project_offers`): the hours its project would start from
 _FOUND_DONE = (
     "SELECT filter_key, integration_s FROM project_offer_hours"
@@ -513,8 +511,11 @@ def project_of(conn: sqlite3.Connection, slug: str, rig_key: str) -> Project | N
     saved: dict[str, dict[str, Saved]] = {"light": {}, "stars": {}}
     for role, key, *numbers in conn.execute(_SAVED, (row[0],)):
         saved[role][key] = Saved(*numbers)
-    done = {k: float(s) for k, s in conn.execute(_DONE, (row[0],))}
-    return Project(row[0], row[1], saved["light"], saved["stars"], done, row[2])
+    done = project_read.done_by_filter(conn, row["id"])
+    return Project(
+        row["id"], row["priority"], saved["light"], saved["stars"], done,
+        project_read.panels_of(row),
+    )  # fmt: skip
 
 
 def found_done(conn: sqlite3.Connection, slug: str, rig_key: str) -> dict[str, float]:
