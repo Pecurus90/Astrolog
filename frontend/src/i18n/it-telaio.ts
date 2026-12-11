@@ -30,7 +30,7 @@ export const itTelaio = {
   "frame.tonight.moon": "\u{25d0} {pct}% \u{00b7} sorge alle {ora}",
   "frame.tonight.moon.norise": "\u{25d0} {pct}% \u{00b7} non sorge",
   "frame.tonight.verdict": "{segno} notte {esito}",
-  "frame.tonight.exposure": "{verdetto} \u{00b7} {ore} ore di posa",
+  "frame.tonight.exposure": "{verdetto} \u{00b7} {ore} di posa",
   "frame.tonight.exposure.none": "{verdetto} \u{00b7} nessuna ora di posa",
   "frame.tonight.dark": "buio {tratti}",
   "frame.tonight.moonless": "senza Luna {tratti}",

@@ -215,7 +215,7 @@ describe("il grafico della Notte", () => {
       "alle 22:00: Trasparenza 70, Luna sotto l'orizzonte \u00b7 banda larga",
     )
     expect(c.getAttribute("aria-label")).toMatch(
-      /^Grafico della notte\. Ore di posa stanotte: 4,6 ore\. 3,1 in banda larga, 1,5 solo banda stretta \u00b7 buio 20:48/,
+      /^Grafico della notte\. Ore di posa stanotte: 4 h 36\. 3 h 06 in banda larga, 1 h 30 solo banda stretta \u00b7 buio 20:48/,
     )
     const r = riquadro()
     expect(r?.textContent).toBe("alle 22:00Trasparenza70Lunasotto l'orizzonte \u00b7 banda larga")
@@ -562,7 +562,7 @@ describe("la carta grande sul telefono", () => {
     expect(stile(r)).toContain("left: 0px")
     expect(document.querySelector(".al-dash__riga-32")).not.toBeNull()
     expect(document.querySelector(".al-dash__testo-32")?.textContent).toBe(
-      "3,1 in banda larga, 1,5 solo banda stretta",
+      "3 h 06 in banda larga, 1 h 30 solo banda stretta",
     )
     const tratti = [...document.querySelectorAll("span")].filter((s) =>
       stile(s).includes("border-radius: 6px"),

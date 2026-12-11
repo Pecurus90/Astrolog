@@ -10,11 +10,12 @@ import {
   type Chiave,
   dataLunga,
   giornoENumero,
+  nessunaDurata,
   notte as dataBreve,
   numero,
   oreEMinuti,
+  oreOSenzaDurata,
   t,
-  unDecimale,
 } from "./i18n"
 
 export type Notte = components["schemas"]["Night"]
@@ -23,6 +24,8 @@ export type Mese = components["schemas"]["NightMonth"]
 
 // Quanti oggetti per notte si nominano: gli altri si contano ("e 2 altri").
 const OGGETTI_IN_VISTA = 3
+// one tick per hour of dark: the ticks count hours, they do not write them
+const ORA_S = 3600
 
 // word for each night outcome, silent sky included
 const PAROLE: Record<EsitoNotte, Chiave> = { ...PAROLA, [-1]: "nights.sky.silent" }
@@ -51,9 +54,6 @@ const FONTI: Record<Notte["site_from"], Chiave> = {
 }
 // how a night's site was known, in words
 export const fonteDelSito = (n: Notte): string => t(FONTI[n.site_from])
-
-/** Le ore di una notte, o null se nessun frame dice quanto e' durato. */
-export const oreDi = (secondi: number): string | null => (secondi > 0 ? oreEMinuti(secondi) : null)
 
 export interface Cielo {
   esito: EsitoNotte
@@ -102,7 +102,7 @@ export function cielo(n: Notte): Cielo {
       modificaSito: false,
     }
   }
-  if (m.state === "waiting" || e === -1 || m.exposure_hours == null) {
+  if (m.state === "waiting" || e === -1 || m.exposure_s == null) {
     const arriva = m.state === "waiting" && m.arrives_on ? dataBreve(m.arrives_on) : null
     return arriva
       ? {
@@ -132,8 +132,8 @@ export function cielo(n: Notte): Cielo {
         pct: numero(m.cloud_shown_pct ?? 0),
       })
     : ""
-  const posa = unDecimale(m.exposure_hours)
-  const buio = numero(Math.round(m.dark_hours))
+  const posa = oreEMinuti(m.exposure_s)
+  const buio = oreEMinuti(m.dark_s)
   // no astronomical dark: the visible hours, with the Sun below -12 or with the Sun down (ADR 0035)
   const senzaBuio = m.window === "sun_down" || m.window === "nautical"
   const chiave = m.window === "nautical" ? "nights.sky.nautical" : "nights.sky.sunDown"
@@ -150,7 +150,7 @@ export function cielo(n: Notte): Cielo {
     striscia: parolaDi(e),
     tacche: senzaBuio
       ? null
-      : { tutte: Math.round(m.dark_hours), piene: Math.round(m.exposure_hours) },
+      : { tutte: Math.round(m.dark_s / ORA_S), piene: Math.round(m.exposure_s / ORA_S) },
     modificaSito: false,
     ...(m.without_aerosol && !senzaBuio ? { letto: conAerosol(corto, true) } : {}),
   }
@@ -167,8 +167,8 @@ export function ripresa(n: Notte): { tipo: TipoRipresa; testo: string } | null {
   const r = n.shooting
   if (!r) return null
   const testo =
-    r.broadband_hours > 0
-      ? t("nights.shooting.broad", { h: oreEMinuti(r.broadband_hours * 3600) })
+    r.broadband_s > 0
+      ? t("nights.shooting.broad", { h: oreEMinuti(r.broadband_s) })
       : t("nights.shooting.narrow")
   return { tipo: TIPO_RIPRESA[r.kind], testo }
 }
@@ -202,7 +202,7 @@ export interface OggettoDellaNotte {
 export function oggetti(n: Notte): { primi: OggettoDellaNotte[]; altri: string | null } {
   const primi = n.objects.slice(0, OGGETTI_IN_VISTA).map((o) => ({
     nome: o.name ?? o.key,
-    ore: oreDi(o.integration_s) ?? t("nights.untimed"),
+    ore: oreOSenzaDurata(o.integration_s, o.untimed),
     larghezza: `${o.bar_pct}%`,
   }))
   const resto = n.objects.length - primi.length
@@ -216,7 +216,9 @@ export function oggettiInFila(n: Notte): string {
 }
 
 /** I pezzi della barra dei filtri di una notte o di una riga dell'Archivio: stessa forma, stessa barra. */
-export function filtri(n: Pick<Notte, "filters" | "frames" | "integration_s">): PezzoFiltro[] {
+export function filtri(
+  n: Pick<Notte, "filters" | "frames" | "integration_s" | "untimed">,
+): PezzoFiltro[] {
   // frame senza filtro nell'header: un pezzo tratteggiato, non una barra muta (tavola, `ignoto`)
   if (!n.filters.length && n.frames > 0) {
     return [
@@ -224,7 +226,7 @@ export function filtri(n: Pick<Notte, "filters" | "frames" | "integration_s">): 
         banda: "UNKNOWN",
         nome: t("filters.none"),
         frame: n.frames,
-        secondi: n.integration_s > 0 ? n.integration_s : null,
+        secondi: nessunaDurata(n.integration_s, n.untimed) ? null : n.integration_s,
         peso: 1,
       },
     ]
@@ -233,7 +235,7 @@ export function filtri(n: Pick<Notte, "filters" | "frames" | "integration_s">): 
     banda: f.passband,
     nome: f.name,
     frame: f.frames,
-    secondi: f.integration_s > 0 ? f.integration_s : null,
+    secondi: nessunaDurata(f.integration_s, f.untimed) ? null : f.integration_s,
     // una notte senza tempo pesa coi frame, un minuto l'uno (tavola, BarraFiltri)
     peso: f.integration_s > 0 ? f.integration_s : f.frames * 60,
   }))
@@ -241,8 +243,7 @@ export function filtri(n: Pick<Notte, "filters" | "frames" | "integration_s">): 
 
 /** Il numero grande della protagonista e la riga sotto. */
 export function numeri(n: Notte): { grande: string; parola: string; sotto: string } {
-  const ore = oreDi(n.integration_s)
-  if (ore === null) {
+  if (nessunaDurata(n.integration_s, n.untimed)) {
     return {
       grande: t("nights.frames", { n: n.frames }),
       parola: t("nights.untimed"),
@@ -251,16 +252,15 @@ export function numeri(n: Notte): { grande: string; parola: string; sotto: strin
   }
   const frame = t("nights.frames", { n: n.frames })
   return {
-    grande: ore,
+    grande: oreEMinuti(n.integration_s),
     parola: t("nights.integration"),
     sotto: n.untimed ? `${frame} \u00B7 ${t("nights.frames.untimed", { n: n.untimed })}` : frame,
   }
 }
 
-/** \u00AB2 notti \u00B7 5 h 10\u00BB, o \u00ABnessuna notte\u00BB. */
-export function sommaDelMese(notti: number, secondi: number): string {
+/** \u00AB2 notti \u00B7 5 h 10\u00BB, o \u00ABnessuna notte\u00BB; senza ore se nessun frame le dice. */
+export function sommaDelMese(notti: number, secondi: number, senza: number): string {
   if (!notti) return t("nights.month.none")
   const quante = t("nights.month.nights", { n: notti })
-  const ore = oreDi(secondi)
-  return ore ? `${quante} \u00B7 ${ore}` : quante
+  return nessunaDurata(secondi, senza) ? quante : `${quante} \u00B7 ${oreEMinuti(secondi)}`
 }

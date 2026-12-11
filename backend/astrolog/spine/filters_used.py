@@ -28,13 +28,13 @@ def of(
     alone: bool = False,
     scope: counts.Scope | None = None,
 ) -> dict[Any, list[Any]]:
-    """`{subject id: [{name, passband, frames, integration_s}]}`, in `DISPLAY_ORDER`; band colours
-    the pill. `alone`: frames outside mosaics (`counts.ALONE`); `scope`: the row's frames."""
+    """`{subject id: [{name, passband, frames, integration_s, untimed}]}`, in `DISPLAY_ORDER`.
+    `alone`: frames outside mosaics (`counts.ALONE`); `scope`: the row's frames."""
     column = counts.column_of(subject)  # from a closed list: an unknown key is a KeyError
     narrowed, values = (scope or counts.Scope()).sql
     alone_sql = (f" AND {counts.ALONE}" if alone else "") + narrowed
     sql = f"""
-    SELECT f.{column} AS owner, x.name, x.passband, {counts.AGGREGATE}
+    SELECT f.{column} AS owner, x.name, x.passband, {counts.AGGREGATE}, {counts.UNTIMED}
     FROM frames f JOIN filters x ON x.id = f.filter_id
     WHERE f.{column} IN {{listed}} AND {counts.COUNTED}{alone_sql}
     GROUP BY f.{column}, x.id
@@ -50,5 +50,6 @@ def of(
             "passband": r["passband"],
             "frames": r["frames"],
             "integration_s": r["integration_s"],
+            "untimed": r["untimed"],
         },
     )

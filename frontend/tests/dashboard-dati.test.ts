@@ -32,8 +32,8 @@ const w = (campi: Record<string, unknown> = {}) =>
 const n = (campi: Record<string, unknown> = {}) =>
   ({
     trend: false,
-    dark_hours: 9,
-    exposure_hours: 4,
+    dark_s: 32400,
+    exposure_s: 14400,
     sky_word: "clear",
     cloud_total_pct: 12,
     cloud_shown_pct: 12,
@@ -51,37 +51,37 @@ describe("la testa della notte", () => {
   })
 
   it("le ore di posa: sotto 0,05 nessuna", () => {
-    expect(orePosa(0.049)).toBe("Nessuna ora")
-    expect(orePosa(0.05)).toBe("0,1 ore")
-    expect(orePosa(4.64)).toBe("4,6 ore")
+    expect(orePosa(179)).toBe("Nessuna ora")
+    expect(orePosa(180)).toBe("< 6 min")
+    expect(orePosa(16704)).toBe("4 h 38")
   })
 
   it("le bande: tutte e due, solo stretta, o niente", () => {
     const b = (
-      exposure_hours: number | null,
-      broadband_exposure_hours: number | null,
-      narrowband_exposure_hours: number | null,
-    ) => bandeDellaPosa({ exposure_hours, broadband_exposure_hours, narrowband_exposure_hours })
-    expect(b(4.6, 3.1, 1.5)).toBe("3,1 in banda larga, 1,5 solo banda stretta")
-    expect(b(0.1, 0.05, 0.05)).toBe("0,1 in banda larga, 0,1 solo banda stretta")
-    expect(b(1.5, 0.04, 1.5)).toBe("solo banda stretta")
-    expect(b(1.5, null, 1.5)).toBe("solo banda stretta")
-    expect(b(0.04, 0, 0.05)).toBe("")
-    expect(b(3, 3, 0.04)).toBe("")
+      exposure_s: number | null,
+      broadband_exposure_s: number | null,
+      narrowband_exposure_s: number | null,
+    ) => bandeDellaPosa({ exposure_s, broadband_exposure_s, narrowband_exposure_s })
+    expect(b(16560, 11160, 5400)).toBe("3 h 06 in banda larga, 1 h 30 solo banda stretta")
+    expect(b(360, 180, 180)).toBe("< 6 min in banda larga, < 6 min solo banda stretta")
+    expect(b(5400, 179, 5400)).toBe("solo banda stretta")
+    expect(b(5400, null, 5400)).toBe("solo banda stretta")
+    expect(b(179, 0, 180)).toBe("")
+    expect(b(10800, 10800, 179)).toBe("")
     expect(b(null, null, null)).toBe("")
   })
 
   it("sotto il numero: bande, buio, trasparenza, aerosol, modelli e vento in quota", () => {
     expect(sottoDellaNotte(s(), w())).toBe(
-      "3,1 in banda larga, 1,5 solo banda stretta · buio 20:48–05:48 · senza Luna 20:48–23:40 · trasparenza media 78/100 · 3 modelli d'accordo su 4 · vento a 700 hPa 15 km/h, meno vento in 2 notti su 10 dell'ultimo anno",
+      "3 h 06 in banda larga, 1 h 30 solo banda stretta · buio 20:48–05:48 · senza Luna 20:48–23:40 · trasparenza media 78/100 · 3 modelli d'accordo su 4 · vento a 700 hPa 15 km/h, meno vento in 2 notti su 10 dell'ultimo anno",
     )
     expect(
       sottoDellaNotte(
         s({ chart: null, moonless_dark: [] }),
         w({
-          exposure_hours: 0,
-          broadband_exposure_hours: 0,
-          narrowband_exposure_hours: 0,
+          exposure_s: 0,
+          broadband_exposure_s: 0,
+          narrowband_exposure_s: 0,
           transparency: 77.5,
           without_aerosol: true,
           verdict: "marginal",
@@ -95,9 +95,9 @@ describe("la testa della notte", () => {
       sottoDellaNotte(
         s({ chart: null, moonless_dark: [] }),
         w({
-          exposure_hours: 0,
-          broadband_exposure_hours: 0,
-          narrowband_exposure_hours: 0,
+          exposure_s: 0,
+          broadband_exposure_s: 0,
+          narrowband_exposure_s: 0,
           transparency: null,
           verdict: null,
           wind_700hpa_kmh: null,
@@ -108,20 +108,20 @@ describe("la testa della notte", () => {
 
   it("a notte non adatta dice la prossima notte buona, con le ore se non e' tendenza", () => {
     const coperta = w({
-      exposure_hours: 0,
-      broadband_exposure_hours: 0,
-      narrowband_exposure_hours: 0,
+      exposure_s: 0,
+      broadband_exposure_s: 0,
+      narrowband_exposure_s: 0,
       transparency: null,
       verdict: "nogo",
       wind_700hpa_kmh: null,
     })
     const vuota = { chart: null, moonless_dark: [] }
-    const buona = { night: "2026-10-02", exposure_hours: 8.44 }
+    const buona = { night: "2026-10-02", exposure_s: 30384 }
     expect(sottoDellaNotte(s({ ...vuota, next_good: buona }), coperta)).toBe(
-      "la prossima notte buona è venerdì 2, con 8,4 ore di posa · 0 modelli d'accordo su 4",
+      "la prossima notte buona è venerdì 2, con 8 h 26 di posa · 0 modelli d'accordo su 4",
     )
     expect(
-      sottoDellaNotte(s({ ...vuota, next_good: { ...buona, exposure_hours: null } }), coperta),
+      sottoDellaNotte(s({ ...vuota, next_good: { ...buona, exposure_s: null } }), coperta),
     ).toBe("la prossima notte buona è venerdì 2 · 0 modelli d'accordo su 4")
     expect(sottoDellaNotte(s({ ...vuota, next_good: null }), coperta)).toBe(
       "0 modelli d'accordo su 4",
@@ -185,24 +185,24 @@ describe("la ripresa", () => {
 
   it("le prossime notti: il tipo scritto dal backend, accanto alle ore di posa", () => {
     type Tipo = "broadband" | "narrowband" | "mixed" | null
-    const r = (shooting: Tipo, exposure_hours: number | null, larga = 0, stretta = 0) =>
+    const r = (shooting: Tipo, exposure_s: number | null, larga = 0, stretta = 0) =>
       ripresaDellaNotte(
         w({
           shooting,
-          exposure_hours,
-          broadband_exposure_hours: larga,
-          narrowband_exposure_hours: stretta,
+          exposure_s,
+          broadband_exposure_s: larga,
+          narrowband_exposure_s: stretta,
         }),
       )
-    expect(r("broadband", 8.4)).toEqual({ tipo: "larga", testo: "banda larga tutta la notte" })
-    expect(r("narrowband", 2)).toEqual({ tipo: "stretta", testo: "solo banda stretta" })
-    expect(r("mixed", 4, 2.5, 1.5)).toEqual({
+    expect(r("broadband", 30240)).toEqual({ tipo: "larga", testo: "banda larga tutta la notte" })
+    expect(r("narrowband", 7200)).toEqual({ tipo: "stretta", testo: "solo banda stretta" })
+    expect(r("mixed", 14400, 9000, 5400)).toEqual({
       tipo: "mista",
-      testo: "2,5 in banda larga, 1,5 stretta",
+      testo: "2 h 30 in banda larga, 1 h 30 stretta",
     })
-    expect(r("mixed", 0.04)).toBeNull()
+    expect(r("mixed", 179)).toBeNull()
     expect(r("broadband", null)).toBeNull()
-    expect(r(null, 4)).toBeNull()
+    expect(r(null, 14400)).toBeNull()
   })
 })
 
@@ -218,22 +218,22 @@ describe("le prossime notti in parole", () => {
   })
 
   it("le ore: tendenza, nessuna, o le ore col tratto", () => {
-    expect(oreDellaNotte(n({ trend: true, dark_hours: 9 }))).toBe("9 ore di buio · tendenza")
-    expect(oreDellaNotte(n({ exposure_hours: 0.04 }))).toBe("nessuna ora di posa")
-    expect(oreDellaNotte(n({ exposure_hours: null }))).toBe("nessuna ora di posa")
-    expect(oreDellaNotte(n({ exposure_hours: 0.05 }))).toBe("0,1 ore di posa")
+    expect(oreDellaNotte(n({ trend: true, dark_s: 32400 }))).toBe("9 h di buio · tendenza")
+    expect(oreDellaNotte(n({ exposure_s: 179 }))).toBe("nessuna ora di posa")
+    expect(oreDellaNotte(n({ exposure_s: null }))).toBe("nessuna ora di posa")
+    expect(oreDellaNotte(n({ exposure_s: 180 }))).toBe("< 6 min di posa")
     expect(
       oreDellaNotte(
         n({
-          exposure_hours: 8.4,
+          exposure_s: 30240,
           usable_since: "2026-10-02T21:00:00+02:00",
           usable_until: "2026-10-03T06:00:00+02:00",
         }),
       ),
-    ).toBe("8,4 ore di posa · 21–06")
-    expect(
-      oreDellaNotte(n({ exposure_hours: 8.4, usable_since: "2026-10-02T21:00:00+02:00" })),
-    ).toBe("8,4 ore di posa")
+    ).toBe("8 h 24 di posa · 21–06")
+    expect(oreDellaNotte(n({ exposure_s: 30240, usable_since: "2026-10-02T21:00:00+02:00" }))).toBe(
+      "8 h 24 di posa",
+    )
   })
 
   it("il cielo: la parola, la copertura e la pioggia che arriva", () => {

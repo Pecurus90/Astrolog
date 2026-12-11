@@ -67,7 +67,6 @@ export const itProgetti = {
   "projects.offers.all": "Tutti finiti",
   "projects.offers.choose": "Scelgo io \u2197",
   "projects.offers.later": "Decido dopo",
-  "projects.zero": "0 h",
 
   "projects.months.lessThanOne": "meno di un mese",
   "projects.months.one": "1 mese",

@@ -16,7 +16,7 @@ import {
   CARTE,
   arrivo,
   avvisoDellaPagina,
-  buioDellaNotte,
+  capiDellaFinestra,
   cifre,
   conUnita,
   giornoDellaNotte,
@@ -315,7 +315,7 @@ describe("protagonista: il numero grande della notte", () => {
   it("una notte giudicata: le Ore di posa con le bande e l'accordo", () => {
     expect(protagonista(notte(), true)).toEqual({
       top: "Ore di posa · notte di sabato 26 · stanotte",
-      valore: "3,0 ore",
+      valore: "3 h",
       pillola: { esito: 1, testo: "incerta" },
       ripresa: null,
       sotto: "tutte in banda larga · 3 modelli d'accordo su 4",
@@ -327,8 +327,8 @@ describe("protagonista: il numero grande della notte", () => {
     const p = protagonista(
       notte({
         window: "nautical",
-        exposure_hours: 0.04,
-        broadband_exposure_hours: 0,
+        exposure_s: 144,
+        broadband_exposure_s: 0,
         without_aerosol: true,
         verdict: "go",
         agreement: { go: 1, marginal: 0, nogo: 0, unknown: 0, total: 4 },
@@ -339,11 +339,11 @@ describe("protagonista: il numero grande della notte", () => {
     expect(p.sotto).toBe("nessuna ora di posa nel buio · 1 modello d'accordo su 4 · senza aerosol")
   })
   it("posa sulla soglia dei 0,05 ore", () => {
-    const p = protagonista(notte({ exposure_hours: 0.05, broadband_exposure_hours: 0 }), false)
+    const p = protagonista(notte({ exposure_s: 180, broadband_exposure_s: 0 }), false)
     expect(p.sotto).toBe("tutte in banda larga · 3 modelli d'accordo su 4")
-    expect(
-      protagonista(notte({ exposure_hours: null, broadband_exposure_hours: 0 }), false).sotto,
-    ).toBe("nessuna ora di posa nel buio · 3 modelli d'accordo su 4")
+    expect(protagonista(notte({ exposure_s: null, broadband_exposure_s: 0 }), false).sotto).toBe(
+      "nessuna ora di posa nel buio · 3 modelli d'accordo su 4",
+    )
   })
   it("senza buio", () => {
     expect(protagonista(notte({ window: null }), false)).toEqual({
@@ -368,10 +368,10 @@ describe("protagonista: il numero grande della notte", () => {
     })
   })
   it("una tendenza: il buio, il cielo e l'accordo dei senza parola", () => {
-    const n = { ...TENDENZA, dark_hours: 9.6, cloud_shown_pct: 33 } as unknown as Notte
+    const n = { ...TENDENZA, dark_s: 34560, cloud_shown_pct: 33 } as unknown as Notte
     expect(protagonista(n, false)).toEqual({
       top: "Buio · notte di martedì 29 · tendenza",
-      valore: "10 ore",
+      valore: "9 h 36",
       pillola: { esito: 0, testo: "buona" },
       ripresa: null,
       sotto:
@@ -493,7 +493,7 @@ describe("tessera: una notte nella fila", () => {
       tend: false,
       sel: true,
       esito: 1,
-      hours: "3,0 ore",
+      hours: "3 h",
       range: "23–02",
       on,
     })
@@ -525,9 +525,9 @@ describe("tessera: una notte nella fila", () => {
     expect(tessera(notte({ measures: [] }), false, false, on).cells).toEqual([])
   })
   it("le ore: posa, nessuna ora, o non so", () => {
-    expect(tessera(notte({ exposure_hours: 0.04 }), false, false, on).hours).toBe("nessuna ora")
-    expect(tessera(notte({ exposure_hours: 0.05 }), false, false, on).hours).toBe("0,1 ore")
-    expect(tessera(notte({ exposure_hours: null }), false, false, on).hours).toBe("nessuna ora")
+    expect(tessera(notte({ exposure_s: 144 }), false, false, on).hours).toBe("nessuna ora")
+    expect(tessera(notte({ exposure_s: 180 }), false, false, on).hours).toBe("< 6 min")
+    expect(tessera(notte({ exposure_s: null }), false, false, on).hours).toBe("nessuna ora")
     const ignota = tessera(notte({ verdict: null }), false, false, on)
     expect(ignota).toMatchObject({
       hours: "?",
@@ -539,27 +539,27 @@ describe("tessera: una notte nella fila", () => {
   })
   it("la finestra: due bande, l'intervallo usabile, o la parola del cielo", () => {
     const r = (campi: Record<string, unknown>) => tessera(notte(campi), false, false, on).range
-    expect(r({ broadband_exposure_hours: 2.04, narrowband_exposure_hours: 1.5 })).toBe(
-      "2,0 larga · 1,5 stretta",
+    expect(r({ broadband_exposure_s: 7344, narrowband_exposure_s: 5400 })).toBe(
+      "2 h 02 larga · 1 h 30 stretta",
     )
-    expect(r({ broadband_exposure_hours: 0.05, narrowband_exposure_hours: 0.05 })).toBe(
-      "0,1 larga · 0,1 stretta",
+    expect(r({ broadband_exposure_s: 180, narrowband_exposure_s: 180 })).toBe(
+      "< 6 min larga · < 6 min stretta",
     )
-    expect(r({ broadband_exposure_hours: 0.04, narrowband_exposure_hours: 1 })).toBe("23–02")
-    expect(r({ broadband_exposure_hours: 1, narrowband_exposure_hours: 0.04 })).toBe("23–02")
-    expect(r({ broadband_exposure_hours: null, narrowband_exposure_hours: null })).toBe("23–02")
+    expect(r({ broadband_exposure_s: 144, narrowband_exposure_s: 3600 })).toBe("23–02")
+    expect(r({ broadband_exposure_s: 3600, narrowband_exposure_s: 144 })).toBe("23–02")
+    expect(r({ broadband_exposure_s: null, narrowband_exposure_s: null })).toBe("23–02")
     expect(r({ usable_since: null, sky_word: "broken" })).toBe("nuvoloso")
     expect(r({ usable_until: null, sky_word: "broken" })).toBe("nuvoloso")
     expect(r({ usable_until: null, sky_word: null })).toBe("")
   })
   it("una tendenza: il buio e il cielo", () => {
-    const n = { ...TENDENZA, dark_hours: 9.6, cloud_shown_pct: 33 } as unknown as Notte
+    const n = { ...TENDENZA, dark_s: 34560, cloud_shown_pct: 33 } as unknown as Notte
     expect(tessera(n, false, false, on)).toMatchObject({
       tag: "",
       tagS: "tendenza",
       tend: true,
       esito: 0,
-      hours: "10 ore di buio",
+      hours: "9 h 36 di buio",
       range: "Nuvole sparse · 33%",
       cells: [],
     })
@@ -646,7 +646,7 @@ describe("la testa: arrivo, avviso, riga del servizio", () => {
   })
 })
 
-describe("buioDellaNotte: i capi della finestra giudicata", () => {
+describe("capiDellaFinestra: i capi della finestra giudicata", () => {
   // the backend flags the bands of the judged window: here the nautical one
   const fasce = [
     banda("day", T("19:00"), T("19:20")),
@@ -659,7 +659,7 @@ describe("buioDellaNotte: i capi della finestra giudicata", () => {
   ]
   it("dalle fasce che il backend dice giudicate, o dal solo buio", () => {
     const b = (s: unknown = fasce, soloBuio = false) =>
-      buioDellaNotte(notte({ window: "nautical", sky_bands: s }), soloBuio)
+      capiDellaFinestra(notte({ window: "nautical", sky_bands: s }), soloBuio)
     expect(b()).toBe("20:25–23:30")
     expect(b(fasce, true)).toBe("21:00–23:00")
     expect(b([])).toBeNull()

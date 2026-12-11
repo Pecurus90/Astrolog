@@ -12,7 +12,6 @@ from ..db import idlist
 from ..db.night_weather import GIVEN_UP, OF_THE_NIGHT
 from ..ephemeris import moon
 from ..levels import MoonRule, broadband_dark_s
-from ..units import SECONDS_PER_HOUR
 from ..vocab.filters import shooting
 from . import counts, filters_used, stages
 from . import objects as obj
@@ -147,8 +146,8 @@ def _shooting(
         free = broadband_dark_s(lit, dark_s, r["moonless_dark_s"], rule)
         out[r["id"]] = {
             "kind": shooting(free, dark_s - free),
-            "broadband_hours": round(free / SECONDS_PER_HOUR, 1),
-            "dark_hours": round(dark_s / SECONDS_PER_HOUR, 1),
+            "broadband_s": round(free),
+            "dark_s": round(dark_s),
         }
     return out
 

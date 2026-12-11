@@ -141,7 +141,7 @@ def test_the_stretches_as_dark_as_asked_join_the_bands_darker_than_that():
 
 
 def test_the_dark_hours_are_the_time_between_the_two_astronomical_twilights():
-    """Ore di buio (glossario, `dark_hours`): fra fine e inizio del crepuscolo astronomico."""
+    """Ore di buio (glossario, `dark_s`): fra fine e inizio del crepuscolo astronomico."""
     inizio, ore = night_window("2026-01-15", "Europe/Rome")
     fasce = night_bands(inizio, 45.55, 11.55, hours=ore)
     f = sun_events(fasce)

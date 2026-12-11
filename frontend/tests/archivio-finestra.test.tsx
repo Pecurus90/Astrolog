@@ -492,6 +492,7 @@ describe("la finestra dell'oggetto, quando i dati sono pochi", () => {
           optics_id: 3,
           integration_s: 0,
           frames: 7,
+          untimed: 7,
         },
       ],
     }

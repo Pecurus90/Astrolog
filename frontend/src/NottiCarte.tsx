@@ -13,7 +13,16 @@ import { Luna } from "./componenti/Luna"
 import { Pillola } from "./componenti/Pillola"
 import { Ripresa } from "./componenti/Ripresa"
 import type { Formato } from "./componenti/Tema"
-import { type Chiave, maiuscola, meseEAnno, numero, ore, t } from "./i18n"
+import {
+  type Chiave,
+  maiuscola,
+  meseEAnno,
+  nessunaDurata,
+  numero,
+  oreEMinuti,
+  oreOSenzaDurata,
+  t,
+} from "./i18n"
 import {
   type Elenco,
   type Notte,
@@ -25,7 +34,6 @@ import {
   numeri,
   oggetti,
   oggettiInFila,
-  oreDi,
   ripresa,
   segnoDi,
   sommaDelMese,
@@ -339,7 +347,7 @@ function Riga({
   const c = cielo(notte)
   const r = ripresa(notte)
   const l = luna(notte)
-  const tempo = oreDi(notte.integration_s) ?? t("nights.untimed")
+  const tempo = oreOSenzaDurata(notte.integration_s, notte.untimed)
   const [dow = "", giorno = ""] = giornoBreve(notte).split(" ")
   return (
     <a
@@ -464,7 +472,9 @@ export function AConfronto({
           <div key={mese} className="al-notti__colonna-5">
             <span className="al-notti__riga-16">
               <b className="al-notti__testo-9">{meseMaiuscolo(mese)}</b>
-              <span>{somma ? sommaDelMese(somma.nights, somma.integration_s) : ""}</span>
+              <span>
+                {somma ? sommaDelMese(somma.nights, somma.integration_s, somma.untimed) : ""}
+              </span>
             </span>
             {righe.map((n) => (
               <Riga key={n.id} notte={n} scelta={n.id === scelta} onScegli={() => onScegli(n.id)} />
@@ -529,8 +539,8 @@ export function TuttoLArchivio({
   const parti = [
     t("nights.archive.objects", { n: numero(tot.objects) }),
     t("nights.frames", { n: numero(tot.frames) }),
-    // \u00AB486 ore\u00BB (tavola): il totale in ore, non in ore e minuti
-    ...(tot.integration_s > 0 ? [t("nights.archive.hours", { n: ore(tot.integration_s) })] : []),
+    // ore e minuti come ovunque, non le ore tonde della tavola (Marco, #141)
+    ...(nessunaDurata(tot.integration_s, tot.untimed) ? [] : [oreEMinuti(tot.integration_s)]),
     ...(tot.untimed ? [t("nights.archive.untimed", { n: numero(tot.untimed) })] : []),
   ].join(" \u00B7 ")
   const voci = fuori.map((f) => {

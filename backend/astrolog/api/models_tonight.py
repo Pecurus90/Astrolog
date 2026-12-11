@@ -213,11 +213,11 @@ class ShootingStretchOut(BaseModel):
 
 
 class NextGoodNightOut(BaseModel):
-    """A coming good night: its date (`YYYY-MM-DD`) and its Ore di posa as the forecast wrote
-    them; `None` on a trend night, which carries nothing read from the hours."""
+    """A coming good night: its date (`YYYY-MM-DD`) and its Ore di posa in seconds as the
+    forecast wrote them; `None` on a trend night, which carries nothing read from the hours."""
 
     night: str
-    exposure_hours: float | None
+    exposure_s: int | None
 
 
 class TonightOut(BaseModel):

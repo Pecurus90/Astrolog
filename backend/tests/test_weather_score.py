@@ -106,7 +106,7 @@ def test_each_hour_weighs_for_its_minutes_of_dark():
         notte({"cloud_total_pct": 0.0, "dark": 0.25}, {"cloud_total_pct": 40.0, "dark": 1.0})
     )
     assert detto.transparency == pytest.approx(round((100 * 0.25 + 60) / 1.25, 1))
-    assert detto.dark_hours == 1.2
+    assert detto.dark_s == 4500
 
 
 def test_an_edge_hour_weighs_in_the_score_but_not_in_the_clear_hours():
@@ -117,15 +117,15 @@ def test_an_edge_hour_weighs_in_the_score_but_not_in_the_clear_hours():
         ora("2026-09-25T21:00:00+02:00", dark=1.0),
     ]
     detto = score.assess(ore)
-    assert (detto.window_hours, detto.usable_hours, detto.dark_hours) == (1, 1, 1.4)
+    assert (detto.window_hours, detto.usable_hours, detto.dark_s) == (1, 1, 5040)
     assert detto.transparency == round(100 / 1.4)  # 71,4: shown whole, as the pages show it
 
 
 def test_the_exposure_hours_are_the_transparency_times_the_dark():
     """«4,0 ore di posa su 9 di buio»: un'ora limpida e' un'ora di posa, una al 60% e' 0,6."""
     detto = score.assess(notte({}, {"cloud_total_pct": 40.0}, {"precip_mm": 1.0}))
-    assert detto.exposure_hours == 1.6
-    assert detto.dark_hours == 3.0
+    assert detto.exposure_s == 5760
+    assert detto.dark_s == 10800
 
 
 def test_the_exposure_splits_where_the_moon_leaves_only_narrowband():
@@ -138,21 +138,21 @@ def test_the_exposure_splits_where_the_moon_leaves_only_narrowband():
             {"moon_illumination_pct": 30.0},
         )
     )
-    assert detto.exposure_hours == 2.5
-    assert (detto.broadband_exposure_hours, detto.narrowband_exposure_hours) == (2.0, 0.5)
+    assert detto.exposure_s == 9000
+    assert (detto.broadband_exposure_s, detto.narrowband_exposure_s) == (7200, 1800)
 
 
 def test_hours_that_do_not_know_the_moon_have_no_split():
     """Lo storico delle Notti non scrive la Luna ora per ora: dire «tutta banda larga» sarebbe
     falso con la Luna piena, quindi la divisione non c'e'."""
     detto = score.assess(notte({}, {}))
-    assert detto.exposure_hours == 2.0
-    assert (detto.broadband_exposure_hours, detto.narrowband_exposure_hours) == (None, None)
+    assert detto.exposure_s == 7200
+    assert (detto.broadband_exposure_s, detto.narrowband_exposure_s) == (None, None)
 
 
 def test_without_a_score_there_is_no_split():
     detto = score.assess(notte({}, {"cloud_total_pct": None}))
-    assert (detto.broadband_exposure_hours, detto.narrowband_exposure_hours) == (None, None)
+    assert (detto.broadband_exposure_s, detto.narrowband_exposure_s) == (None, None)
 
 
 def test_a_night_without_aerosol_says_so():
@@ -163,7 +163,7 @@ def test_a_night_without_aerosol_says_so():
 
 def test_a_night_with_a_missing_cloud_hour_has_no_verdict():
     detto = score.assess(notte({"cloud_total_pct": None}, {}))
-    assert (detto.verdict, detto.transparency, detto.exposure_hours) == (None, None, None)
+    assert (detto.verdict, detto.transparency, detto.exposure_s) == (None, None, None)
 
 
 def test_without_dark_the_hours_with_the_sun_down_are_judged():
@@ -174,8 +174,8 @@ def test_without_dark_the_hours_with_the_sun_down_are_judged():
     ]
     detto = score.assess(ore)
     assert detto.window == "sun_down"
-    assert detto.dark_hours == 1.5
-    assert detto.exposure_hours == 1.3
+    assert detto.dark_s == 5400
+    assert detto.exposure_s == 4680
 
 
 def test_without_astronomical_dark_the_nautical_dark_is_judged_by_its_minutes():
@@ -195,8 +195,8 @@ def test_without_astronomical_dark_the_nautical_dark_is_judged_by_its_minutes():
     ]
     detto = score.assess(ore)
     assert detto.window == "nautical"
-    assert detto.dark_hours == 1.5
-    assert detto.exposure_hours == 1.3
+    assert detto.dark_s == 5400
+    assert detto.exposure_s == 4680
 
 
 @pytest.mark.parametrize(
@@ -214,10 +214,10 @@ def test_a_few_minutes_past_a_step_do_not_shrink_the_window(fascia, gradino, quo
         ora("2026-06-22T00:00:00+02:00", sky=fascia, down=1.0, **quota),
     ]
     detto = score.assess(ore)
-    assert (detto.window, detto.window_hours, detto.dark_hours) == (gradino, 2, 2.0)
-    assert detto.exposure_hours == 2.0
+    assert (detto.window, detto.window_hours, detto.dark_s) == (gradino, 2, 7200)
+    assert detto.exposure_s == 7200
 
 
 def test_where_the_sun_never_sets_there_is_no_score():
     detto = score.assess([ora("2026-06-21T00:00:00+02:00", sky="day")])
-    assert (detto.verdict, detto.transparency, detto.dark_hours) == (None, None, 0.0)
+    assert (detto.verdict, detto.transparency, detto.dark_s) == (None, None, 0)

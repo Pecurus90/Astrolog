@@ -210,8 +210,8 @@ def next_good_of(conn: sqlite3.Connection, site_id: int, night: str) -> NextGood
         shown = _night(row, rank, prefs.language)
         if shown.night == night or shown.verdict != "go":
             continue
-        hours = None if shown.trend else shown.exposure_hours
-        return NextGoodNightOut(night=shown.night, exposure_hours=hours)
+        seconds = None if shown.trend else shown.exposure_s
+        return NextGoodNightOut(night=shown.night, exposure_s=seconds)
     return None
 
 

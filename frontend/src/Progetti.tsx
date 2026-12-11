@@ -18,7 +18,6 @@ import {
   anelloDi,
   nomeDi,
   ordina,
-  oreDi,
   riempimento,
   sottoDi,
   statoDi,
@@ -26,7 +25,7 @@ import {
 } from "./ProgettiDati"
 import { tintaDi } from "./MisureDati"
 import { useProgetti } from "./api/progetti"
-import { type Chiave, numero, t } from "./i18n"
+import { type Chiave, numero, oreOSenzaDurata, t } from "./i18n"
 
 // [T] Progetti.dc.html `L` (302-303): the page measures per format
 const MISURE: Record<Formato, { gap: string; colonne: string; padL: string; padV: string }> = {
@@ -456,7 +455,7 @@ function RigaProgetto({
         </span>
       </span>
       <span className="al-prog__colonna-5">
-        <b className="al-prog__testo-10">{oreDi(p.done_s)}</b>
+        <b className="al-prog__testo-10">{oreOSenzaDurata(p.done_s, p.untimed)}</b>
         <span
           className="al-prog__testo-11"
           style={{ color: p.over_s > 0 ? "var(--testo)" : "var(--tenue)" }}

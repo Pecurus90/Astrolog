@@ -10,9 +10,7 @@ import { it } from "../src/i18n/it"
 
 const CHIAVI = [
   "nights.sky.nautical",
-  "nights.sky.nautical.one",
   "nights.sky.nautical.short",
-  "nights.sky.nautical.short.one",
   "meteo.night.label.nautical",
   "meteo.facts.window.nautical",
   "meteo.facts.window.sun_down.note",

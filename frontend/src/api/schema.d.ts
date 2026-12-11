@@ -3911,12 +3911,24 @@ export interface components {
         };
         /**
          * FilterUsed
-         * @description A filter you shot something with, with the time given to it.
+         * @description A filter you shot something with, with the time given to it and its untimed frames.
          *
          *     Born here, where the Nights asked for it first, and reused by the Archive: the place that
          *     counts them is a single one, and two shapes would state the same fact twice.
          */
         FilterUsed: {
+            /** Frames */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
             /**
              * Name
              * @description The name you gave it, or the one the files carried.
@@ -3927,10 +3939,6 @@ export interface components {
              * @description The canonical passband (`vocab/filters`): it is what gives the colour.
              */
             passband: string;
-            /** Frames */
-            frames: number;
-            /** Integration S */
-            integration_s: number;
         };
         /**
          * Fit
@@ -5727,14 +5735,14 @@ export interface components {
         };
         /**
          * NextGoodNightOut
-         * @description A coming good night: its date (`YYYY-MM-DD`) and its Ore di posa as the forecast wrote
-         *     them; `None` on a trend night, which carries nothing read from the hours.
+         * @description A coming good night: its date (`YYYY-MM-DD`) and its Ore di posa in seconds as the
+         *     forecast wrote them; `None` on a trend night, which carries nothing read from the hours.
          */
         NextGoodNightOut: {
             /** Night */
             night: string;
-            /** Exposure Hours */
-            exposure_hours: number | null;
+            /** Exposure S */
+            exposure_s: number | null;
         };
         /** NextNight */
         NextNight: {
@@ -6069,26 +6077,26 @@ export interface components {
              */
             transparency?: number | null;
             /**
-             * Exposure Hours
-             * @description Ore di posa: the Transparency / 100 summed over the window's hours, tenths.
+             * Exposure S
+             * @description Ore di posa in seconds: the Transparency / 100 summed over the window's hours.
              */
-            exposure_hours?: number | null;
+            exposure_s?: number | null;
             /**
-             * Broadband Exposure Hours
-             * @description Of `exposure_hours`, the hours good for broadband too.
+             * Broadband Exposure S
+             * @description Of `exposure_s`, the seconds good for broadband too.
              */
-            broadband_exposure_hours?: number | null;
+            broadband_exposure_s?: number | null;
             /**
-             * Narrowband Exposure Hours
-             * @description Of `exposure_hours`, the hours with the Moon up past the Moon rule of the Settings (factory ING, from 65%): narrowband only. The two add up to `exposure_hours`; `None` where the hours do not know the Moon (the history).
+             * Narrowband Exposure S
+             * @description Of `exposure_s`, the seconds with the Moon up past the Moon rule of the Settings (factory ING, from 65%): narrowband only. The two add up to `exposure_s`; `None` where the hours do not know the Moon (the history).
              */
-            narrowband_exposure_hours?: number | null;
+            narrowband_exposure_s?: number | null;
             /**
-             * Dark Hours
-             * @description The window's length in hours, tenths: the dark, the Sun below -12, or the Sun down.
+             * Dark S
+             * @description The window's length in seconds: the dark, the Sun below -12, or the Sun down.
              * @default 0
              */
-            dark_hours: number;
+            dark_s: number;
             /**
              * Without Aerosol
              * @description Some window hour has no aerosol: the Transparency is the clouds' alone.
@@ -9892,26 +9900,26 @@ export interface components {
              */
             transparency?: number | null;
             /**
-             * Exposure Hours
-             * @description Ore di posa: the Transparency / 100 summed over the window's hours, tenths.
+             * Exposure S
+             * @description Ore di posa in seconds: the Transparency / 100 summed over the window's hours.
              */
-            exposure_hours?: number | null;
+            exposure_s?: number | null;
             /**
-             * Broadband Exposure Hours
-             * @description Of `exposure_hours`, the hours good for broadband too.
+             * Broadband Exposure S
+             * @description Of `exposure_s`, the seconds good for broadband too.
              */
-            broadband_exposure_hours?: number | null;
+            broadband_exposure_s?: number | null;
             /**
-             * Narrowband Exposure Hours
-             * @description Of `exposure_hours`, the hours with the Moon up past the Moon rule of the Settings (factory ING, from 65%): narrowband only. The two add up to `exposure_hours`; `None` where the hours do not know the Moon (the history).
+             * Narrowband Exposure S
+             * @description Of `exposure_s`, the seconds with the Moon up past the Moon rule of the Settings (factory ING, from 65%): narrowband only. The two add up to `exposure_s`; `None` where the hours do not know the Moon (the history).
              */
-            narrowband_exposure_hours?: number | null;
+            narrowband_exposure_s?: number | null;
             /**
-             * Dark Hours
-             * @description The window's length in hours, tenths: the dark, the Sun below -12, or the Sun down.
+             * Dark S
+             * @description The window's length in seconds: the dark, the Sun below -12, or the Sun down.
              * @default 0
              */
-            dark_hours: number;
+            dark_s: number;
             /**
              * Without Aerosol
              * @description Some window hour has no aerosol: the Transparency is the clouds' alone.
@@ -10069,10 +10077,10 @@ export interface components {
              */
             transparency?: number | null;
             /**
-             * Exposure Hours
-             * @description The hour's Ore di posa, hundredths, weighed by its share of the window as the night's are: summed they make `exposure_hours` of the night. `None` outside the window or without clouds.
+             * Exposure S
+             * @description The hour's Ore di posa in seconds, weighed by its share of the window as the night's are: summed they make `exposure_s` of the night. `None` outside the window or without clouds.
              */
-            exposure_hours?: number | null;
+            exposure_s?: number | null;
             /**
              * Shown
              * @description Whether the page draws this hour (`shown_from`-`shown_until`).
@@ -10216,26 +10224,26 @@ export interface components {
              */
             transparency?: number | null;
             /**
-             * Exposure Hours
-             * @description Ore di posa: the Transparency / 100 summed over the window's hours, tenths.
+             * Exposure S
+             * @description Ore di posa in seconds: the Transparency / 100 summed over the window's hours.
              */
-            exposure_hours?: number | null;
+            exposure_s?: number | null;
             /**
-             * Broadband Exposure Hours
-             * @description Of `exposure_hours`, the hours good for broadband too.
+             * Broadband Exposure S
+             * @description Of `exposure_s`, the seconds good for broadband too.
              */
-            broadband_exposure_hours?: number | null;
+            broadband_exposure_s?: number | null;
             /**
-             * Narrowband Exposure Hours
-             * @description Of `exposure_hours`, the hours with the Moon up past the Moon rule of the Settings (factory ING, from 65%): narrowband only. The two add up to `exposure_hours`; `None` where the hours do not know the Moon (the history).
+             * Narrowband Exposure S
+             * @description Of `exposure_s`, the seconds with the Moon up past the Moon rule of the Settings (factory ING, from 65%): narrowband only. The two add up to `exposure_s`; `None` where the hours do not know the Moon (the history).
              */
-            narrowband_exposure_hours?: number | null;
+            narrowband_exposure_s?: number | null;
             /**
-             * Dark Hours
-             * @description The window's length in hours, tenths: the dark, the Sun below -12, or the Sun down.
+             * Dark S
+             * @description The window's length in seconds: the dark, the Sun below -12, or the Sun down.
              * @default 0
              */
-            dark_hours: number;
+            dark_s: number;
             /**
              * Without Aerosol
              * @description Some window hour has no aerosol: the Transparency is the clouds' alone.
@@ -10675,15 +10683,15 @@ export interface components {
         astrolog__api__models_nights__Shooting: {
             kind: components["schemas"]["astrolog__vocab__filters__Shooting"];
             /**
-             * Broadband Hours
-             * @description Hours of dark good for broadband, tenths.
+             * Broadband S
+             * @description Seconds of dark good for broadband.
              */
-            broadband_hours: number;
+            broadband_s: number;
             /**
-             * Dark Hours
-             * @description Hours of astronomical dark, tenths.
+             * Dark S
+             * @description Seconds of astronomical dark.
              */
-            dark_hours: number;
+            dark_s: number;
         };
         /**
          * Shooting

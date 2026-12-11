@@ -44,7 +44,7 @@ export const enComponenti = {
   "ui.filterBar.label": "Filters: {filtri}",
   "ui.filterBar.frames": "{n} frames",
   "ui.filterBar.frames.one": "1 frame",
-  "ui.filterBar.untimed": "no duration",
+  "ui.untimed": "no duration",
   "ui.calendar.prev": "Previous month",
   "ui.calendar.next": "Next month",
   "ui.calendar.today": "{giorno}, today",

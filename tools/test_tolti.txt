@@ -1091,3 +1091,10 @@ test_a_frame_with_too_few_stars_keeps_what_it_has - #141: la rotta delle misure 
 test_a_frame_with_no_pixels_read_keeps_its_sky_from_the_cards - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore
 test_cancel_drops_the_draft_and_restore_goes_back_to_the_starts - #141: rotta della Selezione senza pulsante sulla tavola, tolta (scelta di Marco)
 test_the_groups_of_the_nights_asked - #141: rotta della Selezione senza pulsante sulla tavola, tolta (scelta di Marco)
+si scrivono con un decimale - #141 ore da secondi: `ore()` tolta, ovunque oreEMinuti (scelta di Marco); i casi restano in "ore e minuti: zero vero e' 0 h..."
+un tempo vero ma piccolo non diventa zero - #141 ore da secondi: `ore()` tolta; "< 6 min" di oreEMinuti resta provato in formati.test.ts
+zero vero resta zero - #141 ore da secondi: `ore()` tolta; lo zero di oreEMinuti resta provato in formati.test.ts
+zero secondi non sono ore - #141 senza durata: NottiDati.oreDi tolta, zero secondi ora sono 0 h (glossario); sostituito da "zero secondi sono una misura: 0 h, non senza durata (glossario, #141)"
+niente ore si scrive 0 h, qualche secondo no - #141: ProgettiDati.oreDi tolta, era oreEMinuti; gli stessi casi in formati.test.ts
+nessuna notte, notti senza ore, notti con le ore - #141 senza durata: sommaDelMese prende gli untimed; rinominato in "nessuna notte, notti senza durata, notti con le ore, anche zero (#141)"
+un'ora sola in archivio non diventa \"1 ore\" - #141 ore da secondi: il totale dell'archivio in ore e minuti; rinominato in "sotto l'ora il totale dell'archivio dice i minuti (#141)"

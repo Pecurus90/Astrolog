@@ -13,7 +13,7 @@ import { Carta } from "./componenti/Carta"
 import type { CartaScheletro } from "./componenti/Scheletro"
 import { type Formato, useTema } from "./componenti/Tema"
 import { varianteDi } from "./FiltriUsati"
-import { type Chiave, decimali, numero, oreEMinuti, t } from "./i18n"
+import { type Chiave, decimali, numero, oreOSenzaDurata, t } from "./i18n"
 import { ICONE } from "./iconeDeiPezzi"
 
 type Setup = components["schemas"]["NightRig"]
@@ -268,7 +268,7 @@ export function Setups<S extends Setup>({
         const aperto = !!aperti[s.id]
         const tutte = righe(s)
         const viste = aperto ? tutte : tutte.filter((x) => CORTE.has(x.k))
-        const ore = s.integration_s > 0 ? oreEMinuti(s.integration_s) : t("window.untimed")
+        const ore = oreOSenzaDurata(s.integration_s, s.untimed)
         return (
           <div key={s.id} className="al-c-riepilogo__colonna-15">
             <span className="al-c-riepilogo__colonna-6">

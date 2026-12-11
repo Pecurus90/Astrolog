@@ -4,11 +4,11 @@ import { useState } from "react"
 import { Avviso } from "./componenti/Avviso"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
-import { type Riga, type Scheda, oreDi } from "./ProgettiDati"
+import { type Riga, type Scheda } from "./ProgettiDati"
 import { tintaDi } from "./MisureDati"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
-import { t } from "./i18n"
+import { oreEMinuti, t } from "./i18n"
 
 type Obiettivo = components["schemas"]["GoalIn"]
 
@@ -179,11 +179,11 @@ export function ProgettiModifica({
                 <b className="al-prog__testo-17">{nomeF}</b>
                 <span className="al-prog__testo-18">
                   {b.done_s > 0
-                    ? t("projects.edit.done", { ore: oreDi(b.done_s) })
+                    ? t("projects.edit.done", { ore: oreEMinuti(b.done_s) })
                     : t("projects.edit.nothing")}
                 </span>
               </span>
-              <span className="al-prog__blocco-12">{oreDi(v)}</span>
+              <span className="al-prog__blocco-12">{oreEMinuti(v)}</span>
               <a
                 className="al-prog__tondo-9"
                 style={{ width: tondo, height: tondo }}
@@ -223,7 +223,7 @@ export function ProgettiModifica({
         >
           <b style={{ fontSize: "14px", fontWeight: 600 }}>{t("projects.edit.ask")}</b>
           <span style={{ fontSize: "13px", lineHeight: 1.4, textWrap: "pretty" }}>
-            {t("projects.edit.ask.what", { setup: titoloDi(rig), ore: oreDi(chiedi) })}
+            {t("projects.edit.ask.what", { setup: titoloDi(rig), ore: oreEMinuti(chiedi) })}
           </span>
         </div>
       )}

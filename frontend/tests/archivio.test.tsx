@@ -81,6 +81,15 @@ describe("l'Archivio", () => {
     expect(testoDi(carta)).not.toMatch(/\b0 h\b/)
   })
 
+  it("zero secondi senza frame muti sono una misura: 0 h, non senza durata (glossario, #141)", async () => {
+    archivio([{ ...IGNOTO, frames: 3, untimed: 0, integration_s: 0 }])
+    await apriArchivio()
+
+    const [carta] = await carte()
+    expect(testoDi(carta)).toContain("0 h")
+    expect(testoDi(carta)).not.toContain("senza durata")
+  })
+
   it("si apre a carte, e l'altra vista e' a un clic", async () => {
     archivio([M31])
     await apriArchivio()

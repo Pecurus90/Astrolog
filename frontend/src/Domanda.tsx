@@ -9,7 +9,7 @@ import {
   type StatoParte,
   type StatoRisposta,
 } from "./ConfermareGuscio"
-import { notte, nottiPerMese, numero, oreEMinuti, t } from "./i18n"
+import { nessunaDurata, notte, nottiPerMese, numero, oreEMinuti, t } from "./i18n"
 
 /**
  * Quale domanda e' aperta: **una sola in tutta la pagina**. Lo tiene la pagina e lo leggono le
@@ -42,14 +42,14 @@ export interface Prova {
 /** La riga dei frame sotto il nome (tavola `frameL`, 246): pannelli, frame, ore, senza durata. */
 export function rigaDeiFrame(
   frames: number,
-  secondi = 0,
+  secondi?: number,
   senzaDurata = 0,
   pannelli?: number,
 ): string {
   return [
     pannelli !== undefined && t("review.mosaics.panels", { n: numero(pannelli) }),
     t("review.frames", { n: numero(frames) }),
-    secondi > 0 && oreEMinuti(secondi),
+    secondi !== undefined && !nessunaDurata(secondi, senzaDurata) && oreEMinuti(secondi),
     senzaDurata > 0 && t("review.objects.untimed", { n: numero(senzaDurata) }),
   ]
     .filter(Boolean)
@@ -62,18 +62,16 @@ export function righeDelleNotti(notti: readonly string[]): string[] {
   return nottiPerMese(notti).map((m) => `${m.mese}: ${m.giorni}`)
 }
 
-/** La durata nelle prove: le ore, e quanti frame non la dicono; `null` se non c'e' niente da dire. */
-export function provaDellaDurata(secondi: number, senzaDurata: number): Prova | null {
-  if (secondi > 0) {
-    const righe = [
-      oreEMinuti(secondi),
-      senzaDurata > 0 && t("review.objects.untimed", { n: numero(senzaDurata) }),
-    ]
-    return { nome: t("review.proof.time"), righe: [righe.filter(Boolean).join(" \u00b7 ")] }
+/** La durata nelle prove: le ore, anche 0 h, e quanti frame non la dicono (glossario, #141). */
+export function provaDellaDurata(secondi: number, senzaDurata: number): Prova {
+  if (nessunaDurata(secondi, senzaDurata)) {
+    return { nome: t("review.proof.time"), righe: [t("review.untimed.all")], tenue: true }
   }
-  return senzaDurata > 0
-    ? { nome: t("review.proof.time"), righe: [t("review.untimed.all")], tenue: true }
-    : null
+  const righe = [
+    oreEMinuti(secondi),
+    senzaDurata > 0 && t("review.objects.untimed", { n: numero(senzaDurata) }),
+  ]
+  return { nome: t("review.proof.time"), righe: [righe.filter(Boolean).join(" \u00b7 ")] }
 }
 
 /** Il sensore come si legge nelle prove: lati in px, poi il pixel; `null` se i file non lo dicono. */

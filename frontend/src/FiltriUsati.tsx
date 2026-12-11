@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 
 import type { components } from "./api/schema"
-import { numero, ore, t } from "./i18n"
+import { numero, oreOSenzaDurata, t } from "./i18n"
 
 type Filtro = components["schemas"]["FilterUsed"]
 
@@ -61,9 +61,7 @@ export function nomeDelFiltro(nome: string): string {
 /** Cosa dice un filtro nella legenda: frame, e ore se i frame le dicono. */
 function quanto(f: Filtro): string {
   const frame = numero(f.frames)
-  return f.integration_s > 0
-    ? t("filters.legend.timed", { n: frame, h: ore(f.integration_s) })
-    : t("filters.legend.untimed", { n: frame })
+  return t("filters.legend.timed", { n: frame, h: oreOSenzaDurata(f.integration_s, f.untimed) })
 }
 
 /**

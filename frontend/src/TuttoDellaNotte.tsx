@@ -16,7 +16,7 @@ import { Carta } from "./componenti/Carta"
 import { Pillola } from "./componenti/Pillola"
 import { Scheletro } from "./componenti/Scheletro"
 import type { Formato } from "./componenti/Tema"
-import { dataLunga, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import { dataLunga, nessunaDurata, numero, oraDelSito, oreEMinuti, t } from "./i18n"
 import { MisureDeiFrame } from "./MisureDeiFrame"
 import { medianeInTesta } from "./MisureDati"
 import { MENTRE_LEGGE_MS } from "./api/rilettura"
@@ -181,7 +181,7 @@ function Testa({
   onDopo?: (() => void) | undefined
 }) {
   const n = d.night
-  const conOre = n.integration_s > 0
+  const conOre = !nessunaDurata(n.integration_s, n.untimed)
   const orario = ` \u00b7 ${
     d.first_start && d.last_end
       ? t("window.span", { da: oraDelSito(d.first_start), a: oraDelSito(d.last_end) })
@@ -317,7 +317,7 @@ function Oggetti({
                 </span>
                 <span style={{ display: "flex", alignItems: "center", gap: 8, flex: "none" }}>
                   <span className="al-c-riepilogo__testo-18">
-                    {o.integration_s > 0
+                    {!nessunaDurata(o.integration_s, o.untimed)
                       ? oreEMinuti(o.integration_s)
                       : t("window.frames", { n: numero(o.frames) })}
                   </span>

@@ -459,7 +459,7 @@ describe("la testa e gli oggetti, quando i dati mancano", () => {
   })
 
   it("una notte senza ore dice i frame e che i file non hanno l'ora", async () => {
-    const night = { ...DICIOTTO, integration_s: 0, frames: 4 }
+    const night = { ...DICIOTTO, integration_s: 0, frames: 4, untimed: 4 }
     const corpo = { ...DETTAGLIO, night, first_start: null, last_end: null }
     const d = await finestra(conDettaglio(corpo))
     const testa = await within(d).findByRole("region", { name: "Riepilogo" })

@@ -34,13 +34,11 @@ class FilterFrames(BaseModel):
     frames: int
 
 
-class FilterUsed(FilterFrames):
-    """A filter you shot something with, with the time given to it.
+class FilterUsed(FilterFrames, Counted):
+    """A filter you shot something with, with the time given to it and its untimed frames.
 
     Born here, where the Nights asked for it first, and reused by the Archive: the place that
     counts them is a single one, and two shapes would state the same fact twice."""
-
-    integration_s: float
 
 
 class MoonThatNight(BaseModel):
@@ -60,8 +58,8 @@ class Shooting(BaseModel):
     like the Moon, with the calendar's threshold."""
 
     kind: ShootingKind
-    broadband_hours: float = Field(description="Hours of dark good for broadband, tenths.")
-    dark_hours: float = Field(description="Hours of astronomical dark, tenths.")
+    broadband_s: int = Field(description="Seconds of dark good for broadband.")
+    dark_s: int = Field(description="Seconds of astronomical dark.")
 
 
 class NightWeather(WeatherSkyOut):

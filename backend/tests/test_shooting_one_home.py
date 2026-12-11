@@ -41,7 +41,7 @@ def test_the_nights_page_at_half_moon_says_broadband_as_tonight() -> None:
     row = {"id": 1, "dark_s": DARK, "moonless_dark_s": MOONLESS, "illumination_pct": 50}
     said = shooting_of([row], RULE)[1]  # type: ignore[list-item]
     assert said["kind"] == "broadband"
-    assert said["broadband_hours"] == 8.0
+    assert said["broadband_s"] == DARK
 
 
 def test_a_meteo_night_without_astronomical_dark_has_its_kind_in_the_nautical_dark(db) -> None:  # noqa: F811

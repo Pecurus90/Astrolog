@@ -233,24 +233,6 @@ export function coordinataDa(scritto: string, asse: Asse): number {
   return verso === undefined ? n : verso * Math.abs(n)
 }
 
-/** I secondi di posa come si leggono a schermo: **in ore**.
- *
- * Il backend manda `integration_s` e dichiara che "a schermo si legge in ore": qui si cambia
- * unita' e si formatta, che e' il mestiere di questo lato. Sta in una casa sola perche' la stessa
- * conversione la vorranno le altre sezioni, e un `/ 3600` ricopiato in tre componenti e' lo stesso
- * fatto in tre posti. Un decimale: il secondo non si legge, e "2,73 h" finge una precisione che
- * la somma di tempi di posa arrotondati non ha.
- *
- * Ma un tempo **vero** sotto quel decimale non si scrive zero: un frame da un minuto diventerebbe
- * "0 h", che a schermo vuol dire "qui non c'e' tempo". Sotto la soglia in cui l'arrotondamento lo
- * azzererebbe si scrive "< 0,1". Lo zero vero resta zero. */
-export function ore(secondi: number): string {
-  const unDecimale = { maximumFractionDigits: 1 }
-  // 0.05 h e' il punto sotto cui un decimale arrotonda a zero
-  if (secondi > 0 && secondi / 3600 < 0.05) return `< ${formatta(0.1, unDecimale)}`
-  return formatta(secondi / 3600, unDecimale)
-}
-
 /** Le ore di una notte come le scrive la tavola v76 (`tema.js`, `ore`): `2 h 18`, `45 min`,
  *  `< 6 min` sotto il decimo d'ora; "0 h" solo lo zero vero (#135). */
 export function oreEMinuti(secondi: number): string {
@@ -262,6 +244,18 @@ export function oreEMinuti(secondi: number): string {
   const minuti = Math.round((h - intere) * 60)
   if (minuti === 60) return `${numero(intere + 1)} h`
   return minuti ? `${numero(intere)} h ${String(minuti).padStart(2, "0")}` : `${numero(intere)} h`
+}
+
+/** Under a twentieth of an hour the Ore di posa are not written (board `posaOre`, 0,05 h). */
+export const POSA_MINIMA_S = 180
+
+/** True when no frame says its time (glossario `integration_s`, `untimed`): zero seconds alone
+ *  is a measure, "0 h"; only untimed frames with nothing summed leave the hours out. */
+export const nessunaDurata = (secondi: number, senza: number): boolean => senza > 0 && secondi === 0
+
+/** Frames' hours where one word fits, as the Archive: `oreEMinuti`, or "senza durata" (#141). */
+export function oreOSenzaDurata(secondi: number, senza: number): string {
+  return nessunaDurata(secondi, senza) ? t("ui.untimed") : oreEMinuti(secondi)
 }
 
 /** Un numero con `d` decimali fissi, all'italiana: `0,45`. Le misure dei frame (tavola v76,
@@ -283,14 +277,14 @@ export function unDecimale(n: number): string {
 
 /** Quanto e' durata una cosa, come si legge: `4 s`, `2 min 14 s`, `1 h 12 min`.
  *
- * Non e' `ore()`, che serve alle **ore di integrazione** e scrive un decimale: una lettura dura
+ * Non e' `oreEMinuti()`, che serve alle **ore di integrazione**: una lettura dura
  * secondi, e "0 h" direbbe che non e' successo niente.
  *
  * **L'unita' piu' piccola cade quando quella grande e' abbastanza grande**: sotto il minuto i
  * secondi sono tutto; sopra il minuto dicono ancora se vale la pena aspettare la prossima; sopra
  * l'ora sono rumore. E un resto **zero non si scrive**: "2 min 0 s" non aggiunge niente a "2 min".
  *
- * Un tempo **vero** sotto il secondo non si scrive zero, come in `ore()`: una cartella piccola si
+ * Un tempo **vero** sotto il secondo non si scrive zero, come in `oreEMinuti()`: una cartella piccola si
  * legge in decimi, e "0 s" e' cio' che scriverebbe una corsa mai partita. Lo zero vero resta zero.
  *
  * `undefined` per una durata che non c'e' -- una corsa ancora aperta -- cosi' chi chiama mostra il

@@ -214,7 +214,7 @@ def test_a_past_night_says_how_much_broadband_the_moon_left(client):
     assert per_data["2024-05-23"]["kind"] == "narrowband"
     mezza = per_data["2024-05-15"]
     assert mezza["kind"] == "broadband"
-    assert mezza["broadband_hours"] == mezza["dark_hours"]
+    assert mezza["broadband_s"] == mezza["dark_s"]
 
 
 def test_the_month_has_a_sign_per_night_and_its_totals(client):

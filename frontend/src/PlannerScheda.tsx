@@ -2,7 +2,7 @@ import { Link } from "react-router"
 
 import type { PlannerObject } from "./api/planner"
 import type { components } from "./api/schema"
-import { gradi, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import { gradi, numero, oraDelSito, oreOSenzaDurata, t } from "./i18n"
 import {
   asseDellaNotte,
   datiDelCatalogo,
@@ -82,9 +82,7 @@ export function PlannerScheda({
         <div className="al-plan__colonna-8">
           <span className="al-plan__testo-7">{t("planner.card.shots")}</span>
           <span className="al-plan__riga-15">
-            <b className="al-plan__testo-15">
-              {s.integration_s > 0 ? oreEMinuti(s.integration_s) : t("planner.list.untimed")}
-            </b>
+            <b className="al-plan__testo-15">{oreOSenzaDurata(s.integration_s, s.untimed)}</b>
             <span className="al-plan__testo-1">
               {t("planner.list.frames", {
                 n: numero(s.frames),

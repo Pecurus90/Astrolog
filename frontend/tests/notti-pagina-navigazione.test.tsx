@@ -168,7 +168,7 @@ describe("il calendario del mese", () => {
     await waitFor(async () => expect(await titoloMese()).toBe("Giugno 2024"))
     expect(chiamate().some((u) => u.endsWith("calendar?month=2024-06"))).toBe(true)
     const cal = await calendario()
-    expect(cal.querySelector(".al-c-calendario-notti__testo-3")?.textContent).toBe("nessuna ora")
+    expect(cal.querySelector(".al-c-calendario-notti__testo-3")?.textContent).toBe("0 h")
     expect(cal.querySelector(".al-c-calendario-notti__testo-5")?.textContent).toBe("nessuna notte")
     fireEvent.click(within(cal).getByRole("link", { name: "Mese prima" }))
     fireEvent.click(await screen.findByRole("link", { name: "Mese prima" }))

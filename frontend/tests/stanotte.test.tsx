@@ -67,7 +67,7 @@ const NOTTE = {
     usable_hours: 7,
     window: "dark",
     window_hours: 9,
-    exposure_hours: 7.5,
+    exposure_s: 27000,
     agreement: { go: 3, marginal: 1, nogo: 0, unknown: 0, total: 4 },
     wind_700hpa_kmh: 30,
     wind_700hpa_tenths: 6,
@@ -174,7 +174,7 @@ describe("il pannello di Stanotte", () => {
     expect(righe(pannello)).toEqual([
       ["Sito", "Cima Ekar", "Bortle 4 · il sito predefinito"],
       ["Luna", "◐ 62% · sorge alle 23:40", "dopo le 23:40 la banda larga è al limite"],
-      ["Meteo", "✓ notte buona · 7,5 ore di posa", "buio 20:48–05:48 · senza Luna 20:48–23:40"],
+      ["Meteo", "✓ notte buona · 7 h 30 di posa", "buio 20:48–05:48 · senza Luna 20:48–23:40"],
     ])
     expect(within(pannello).getByRole("link", { name: "Cambia ↗" }).getAttribute("href")).toBe(
       "/impostazioni/siti",
@@ -302,7 +302,7 @@ describe("il pannello di Stanotte", () => {
     )
     pulisci()
 
-    await app({ weather: { ...NOTTE.weather, verdict: "marginal", exposure_hours: 0 } })
+    await app({ weather: { ...NOTTE.weather, verdict: "marginal", exposure_s: 0 } })
     expect(righe(await apri(/^stanotte a cima ekar/i))[2]?.[1]).toBe(
       "! notte incerta · nessuna ora di posa",
     )

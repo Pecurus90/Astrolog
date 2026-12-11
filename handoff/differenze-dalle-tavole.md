@@ -1396,3 +1396,27 @@ le righe che non hanno un campo.
 - **Il gradino grave esce.** Tavola: `soglie.js:100` e DECISIONI 302, 2322 dicono «sottocampionata
   (grave)» sotto 1,5 px. App: tre classi della FWHM, sotto 2 sottocampionata, 2-3 ideale, oltre
   sovracampionata (Marco, #141: astronomy.tools, Nyquist, Starizona), come Meteo e Planner.
+
+## Ovunque -- le ore da secondi in «3 h 42» (passo 44.3.2.2.B, #141, 11/12)
+
+Perche' di tutte: Marco, #141, «3 h 42 ovunque»; l'API da' secondi interi, non ore in decimi.
+- **La barra dell'anno del Planner.** Tavola: Planner v84 1037 (oggi 1080), ore intere
+  (`Math.round(x) + ' h'`). App: ore e minuti, «12 h 40».
+- **Il totale dell'Archivio.** Tavola: Notti 92, 150, «486 ore». App: «486 h».
+- **Il mese senza riprese.** Tavola: Notti 276, «nessuna ora». App: «0 h».
+- **Il buio delle prossime notti e del calendario della Luna.** Tavola: Dashboard 357, 543, «9 ore
+  di buio». App: «9 h 12 di buio», coi minuti.
+- **Le ore di posa e di buio a decimi.** Tavola: Dashboard 346, 422 «4,1 ore», Notti 210 «7,9 ore
+  di posa su 9 di buio». App: «4 h 06», «7 h 54 di posa su 9 h 24 di buio»; le tacche restano una
+  per ora intera.
+- **Le etichette della barra dell'anno su due righe.** Tavola: Planner 1080, una riga a 10 px.
+  App: l'ultima parola sotto, in ogni colonna («2 h» sopra «45», «19» sopra «min»): su una riga
+  «19 min» era largo 27 px su colonne da 24 a 390 e toccava il vicino.
+- **Le ore del calendario della Luna sul telefono.** Tavola: Dashboard 495-543, 10 px con 1 px di
+  spaziatura. App: sul telefono 9 px senza spaziatura e mai a capo («10 h 56» andava su due righe
+  in una cella da 44 px); sul desktop come la tavola, mai a capo.
+- **La riga di stato di un progetto sul telefono.** Tavola: Progetti, `al-prog__blocco-7` su una
+  riga coi puntini. App: sul telefono va a capo, perche' la colonna destra «di 10 h · 1 senza
+  durata» la tagliava.
+- **Un progetto coi frame tutti senza tempo.** Tavola: le ore fatte sono sempre un numero. App:
+  «senza durata» al posto di «0 h», e la riga destra non ripete il conteggio, come l'Archivio.

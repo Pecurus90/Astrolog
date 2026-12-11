@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import type { ListRow, PlannerList } from "./api/planner"
-import { type Chiave, gradi, numero, oraDelSito, oreEMinuti, t } from "./i18n"
+import { type Chiave, gradi, numero, oraDelSito, oreEMinuti, oreOSenzaDurata, t } from "./i18n"
 
 export type QualeLista = "best" | "projects" | "shots"
 
@@ -27,7 +27,7 @@ function riga(quale: QualeLista, r: ListRow) {
   if (quale === "shots") {
     const s = r.shot
     return {
-      v: s && s.integration_s > 0 ? oreEMinuti(s.integration_s) : t("planner.list.untimed"),
+      v: s ? oreOSenzaDurata(s.integration_s, s.untimed) : t("ui.untimed"),
       vSub: t("planner.list.exposure"),
       info: s
         ? t("planner.list.frames", { n: numero(s.frames), prod: produzioni(s.productions) })

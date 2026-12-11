@@ -442,7 +442,7 @@ def test_tonight_names_the_first_good_night_after_it_with_its_exposure(letto, db
     _giudica(db_path, ["go", "nogo", "go", "go"])
     detto = letto.get("/api/v1/tonight").json()["next_good"]
     terza = letto.get("/api/v1/weather").json()["nights"][2]
-    assert detto == {"night": notti[2], "exposure_hours": terza["exposure_hours"]}
+    assert detto == {"night": notti[2], "exposure_s": terza["exposure_s"]}
 
 
 def test_a_good_night_in_the_trend_carries_no_exposure(letto, db_path):
@@ -450,7 +450,7 @@ def test_a_good_night_in_the_trend_carries_no_exposure(letto, db_path):
     notti = [n["night"] for n in letto.get("/api/v1/weather").json()["nights"]]
     _giudica(db_path, ["nogo", "nogo", "marginal", "go"])
     detto = letto.get("/api/v1/tonight").json()["next_good"]
-    assert detto == {"night": notti[3], "exposure_hours": None}
+    assert detto == {"night": notti[3], "exposure_s": None}
 
 
 def test_without_a_good_night_in_the_forecast_tonight_names_none(letto, db_path):

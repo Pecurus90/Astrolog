@@ -226,7 +226,7 @@ def _hours_json(hours: Sequence[verdict.Hour], summary: verdict.Summary, rule: M
                 ),
                 "levels": judge.hour_levels(h, rule),
                 "transparency": _tenths(score.transparency(h)),
-                "exposure_hours": exposure.get(h.at),
+                "exposure_s": exposure.get(h.at),
                 "shown": h.at in shown,
                 "judged": h.at in judged,
                 "clear": summary.usable_hours is not None

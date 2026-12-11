@@ -2302,7 +2302,8 @@ CREATE TABLE archive_production_filters (
   camera_id     INTEGER,
   filter_id     INTEGER NOT NULL,
   frames        INTEGER NOT NULL,
-  integration_s ANY NOT NULL
+  integration_s ANY NOT NULL,
+  untimed       INTEGER NOT NULL CHECK (untimed >= 0)
 ) STRICT;
 CREATE INDEX archive_production_filters_row ON archive_production_filters (row_key);
 
@@ -2311,7 +2312,8 @@ CREATE TABLE archive_row_filters (
   row_key       TEXT,
   filter_id     INTEGER NOT NULL,
   frames        INTEGER NOT NULL,
-  integration_s ANY NOT NULL
+  integration_s ANY NOT NULL,
+  untimed       INTEGER NOT NULL CHECK (untimed >= 0)
 ) STRICT;
 CREATE INDEX archive_row_filters_row ON archive_row_filters (row_key);
 

@@ -27,16 +27,16 @@ _TABLES = (
     ),
     (
         "archive_production_filters",
-        ("row_key", "optics_id", "camera_id", "filter_id", "frames", "integration_s"),
-        f"SELECT {archive.ROW_OF_FRAME}, {_PER_PRODUCTION}, f.filter_id, {counts.AGGREGATE}"
-        f" {_FROM_SHOT} AND f.filter_id IS NOT NULL GROUP BY 1, 2, 3, 4",
+        ("row_key", "optics_id", "camera_id", "filter_id", "frames", "integration_s", "untimed"),
+        f"SELECT {archive.ROW_OF_FRAME}, {_PER_PRODUCTION}, f.filter_id, {counts.AGGREGATE},"
+        f" {counts.UNTIMED} {_FROM_SHOT} AND f.filter_id IS NOT NULL GROUP BY 1, 2, 3, 4",
     ),
     (
         "archive_row_filters",
-        ("row_key", "filter_id", "frames", "integration_s"),
-        f"SELECT {archive.ROW_OF_FRAME}, f.filter_id, {counts.AGGREGATE} FROM frames f"  # noqa: S608
-        f" WHERE {archive.SHOT} AND f.filter_id IS NOT NULL GROUP BY 1, 2"
-        f" UNION ALL SELECT NULL, f.filter_id, {counts.AGGREGATE} FROM frames f"
+        ("row_key", "filter_id", "frames", "integration_s", "untimed"),
+        f"SELECT {archive.ROW_OF_FRAME}, f.filter_id, {counts.AGGREGATE}, {counts.UNTIMED}"  # noqa: S608
+        f" FROM frames f WHERE {archive.SHOT} AND f.filter_id IS NOT NULL GROUP BY 1, 2"
+        f" UNION ALL SELECT NULL, f.filter_id, {counts.AGGREGATE}, {counts.UNTIMED} FROM frames f"
         f" WHERE {archive.UNRESOLVED} AND f.filter_id IS NOT NULL GROUP BY 2",
     ),
     (
@@ -71,15 +71,16 @@ FROM archive_productions p
 WHERE p.row_key IN {{listed}}
 ORDER BY p.integration_s DESC, p.frames DESC, o.name COLLATE NOCASE, c.name COLLATE NOCASE,
          p.optics_id, p.camera_id"""  # noqa: S608 - constant fragments of the spine
-# Written frames and seconds per filter of each production of the listed rows.
+# Written frames, seconds and untimed per filter of each production of the listed rows.
 _PRODUCTION_FILTERS = f"""
-SELECT q.row_key AS owner, q.optics_id, q.camera_id, x.name, x.passband, q.frames, q.integration_s
+SELECT q.row_key AS owner, q.optics_id, q.camera_id, x.name, x.passband, q.frames, q.integration_s,
+       q.untimed
 FROM archive_production_filters q JOIN filters x ON x.id = q.filter_id
 WHERE q.row_key IN {{listed}}
 ORDER BY {filters_used.order_by("x")}"""  # noqa: S608 - constant fragments
-# Written frames and seconds per filter of the listed rows.
+# Written frames, seconds and untimed per filter of the listed rows.
 _ROW_FILTERS = f"""
-SELECT a.row_key AS owner, x.name, x.passband, a.frames, a.integration_s
+SELECT a.row_key AS owner, x.name, x.passband, a.frames, a.integration_s, a.untimed
 FROM archive_row_filters a JOIN filters x ON x.id = a.filter_id
 WHERE a.row_key IN {{listed}}
 ORDER BY {filters_used.order_by("x")}"""  # noqa: S608 - constant fragments
@@ -94,5 +95,5 @@ def productions_of(conn: sqlite3.Connection, keys: Collection[str]) -> dict[str,
 
 def filters_of(conn: sqlite3.Connection, keys: Collection[str]) -> dict[str, list[Any]]:
     """As `filters_used.of`, by row key, read from what is written."""
-    keep = ("name", "passband", "frames", "integration_s")
+    keep = ("name", "passband", "frames", "integration_s", "untimed")
     return idlist.grouped(conn, _ROW_FILTERS, keys, "owner", lambda r: {k: r[k] for k in keep})

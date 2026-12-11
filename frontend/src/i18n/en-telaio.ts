@@ -25,7 +25,7 @@ export const enTelaio = {
   "frame.tonight.moon": "\u{25d0} {pct}% \u{00b7} rises at {ora}",
   "frame.tonight.moon.norise": "\u{25d0} {pct}% \u{00b7} does not rise",
   "frame.tonight.verdict": "{segno} night: {esito}",
-  "frame.tonight.exposure": "{verdetto} \u{00b7} {ore} exposure hours",
+  "frame.tonight.exposure": "{verdetto} \u{00b7} {ore} of exposure",
   "frame.tonight.exposure.none": "{verdetto} \u{00b7} no exposure hours",
   "frame.tonight.dark": "dark {tratti}",
   "frame.tonight.moonless": "moonless {tratti}",

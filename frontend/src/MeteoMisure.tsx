@@ -12,13 +12,13 @@ import { ESITO, TINTA } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import { type Esito, Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
-import { type Chiave, numero, oraDelSito, t } from "./i18n"
+import { type Chiave, numero, oraDelSito, oreEMinuti, t } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { Campionamento, CampionamentoTel } from "./MeteoCampionamento"
 import { RaccontoDellaNotte } from "./MeteoEventi"
 import {
   ALTRE,
-  buioDellaNotte,
+  capiDellaFinestra,
   CARTE,
   cifre,
   type Codice,
@@ -208,7 +208,7 @@ export function ComeVa({
     : tutti
   const vista = righe.slice(0, 2)
   const resto = righe.slice(2)
-  const buio = buioDellaNotte(n)
+  const buio = capiDellaFinestra(n)
   // with the story the facts step aside (board :510); the trend keeps the dark only (board :511)
   const racconto = !n.trend && n.events.length > 0
   const fatti = racconto
@@ -221,7 +221,7 @@ export function ComeVa({
                 v: buio,
                 s:
                   n.window === "dark"
-                    ? t("meteo.hours", { n: numero(Math.round(n.dark_hours)) })
+                    ? oreEMinuti(n.dark_s)
                     : t(`meteo.facts.window.${n.window}.note`),
               },
             ]

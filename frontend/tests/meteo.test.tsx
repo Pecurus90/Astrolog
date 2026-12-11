@@ -61,7 +61,7 @@ describe("il Meteo, la notte", () => {
 
     const testo = (await scheda()).textContent ?? ""
     expect(testo).toContain("Ore di posa · notte di sabato 26 · stanotte")
-    expect(testo).toContain("3,0 ore")
+    expect(testo).toContain("3 h")
     expect(testo).toContain("! incerta")
     expect(testo).toContain("tutte in banda larga · 3 modelli d'accordo su 4")
     expect(screen.getAllByRole("tab")[0]?.textContent).toContain("23–02")
@@ -161,9 +161,9 @@ describe("il Meteo, la notte", () => {
     const voci = await screen.findAllByRole("tab")
     expect(voci[0]?.textContent).toContain("sab 26")
     expect(voci[0]?.textContent).toContain("incerta")
-    expect(voci[0]?.textContent).toContain("3,0 ore23–02")
+    expect(voci[0]?.textContent).toContain("3 h23–02")
     expect(voci[0]?.getAttribute("aria-selected")).toBe("true")
-    expect(voci[1]?.textContent).toContain("8 ore di buio")
+    expect(voci[1]?.textContent).toContain("8 h di buio")
     expect(screen.getAllByRole("region", { name: "La notte" })).toHaveLength(1)
   })
 
@@ -174,7 +174,7 @@ describe("il Meteo, la notte", () => {
     fireEvent.click((await screen.findAllByRole("tab"))[1] as HTMLElement)
     const tendenza = await scheda()
     expect(tendenza.textContent).toMatch(/Buio · notte di \S+ 29 · tendenza/)
-    expect(tendenza.textContent).toContain("8 ore")
+    expect(tendenza.textContent).toContain("8 h")
     expect(tendenza.textContent).toContain("Nuvole sparse nel buio, 40%")
     expect(tendenza.textContent).toContain("2 modelli d'accordo su 4")
     expect(tendenza.textContent).toContain("Dalla quarta notte la previsione è una tendenza")

@@ -56,7 +56,6 @@ function RigaSenzaTipo({
 }) {
   // Si vede scelta la risposta appena data, se c'e', altrimenti quella gia' salvata.
   const scelta = risposta?.kind ?? gruppo.answer
-  const durata = provaDellaDurata(gruppo.integration_s, gruppo.untimed)
   const domanda = t("review.typeless.question", { cartella: gruppo.key })
   return (
     <Domanda
@@ -72,7 +71,7 @@ function RigaSenzaTipo({
         ...(gruppo.nights.length > 0
           ? [{ nome: t("review.proof.night"), righe: righeDelleNotti(gruppo.nights) }]
           : []),
-        ...(durata ? [durata] : []),
+        provaDellaDurata(gruppo.integration_s, gruppo.untimed),
       ]}
     >
       <Parte capo={domanda} prima>

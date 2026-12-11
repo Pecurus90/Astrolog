@@ -2,7 +2,7 @@ import { type KeyboardEvent, type MouseEvent, type TouchEvent, useState } from "
 
 import { confiniDi, FasceDelCielo, OreDeiConfini, ScalaDelCielo } from "./CieloFasce"
 import { ESITO, SEGNO, TINTA } from "./componenti/esito"
-import { type Chiave, numero, oraDelSito, t, unDecimale } from "./i18n"
+import { type Chiave, numero, oraDelSito, oreEMinuti, t } from "./i18n"
 import {
   type Codice,
   type Notte,
@@ -179,8 +179,8 @@ export function MeteoCielo({
       n: t("meteo.chart.sky"),
       c: "var(--prot-barra)",
       v:
-        qui.exposure_hours != null
-          ? t("meteo.chart.exposure", { n: unDecimale(qui.exposure_hours) })
+        qui.exposure_s != null
+          ? t("meteo.chart.exposure", { n: oreEMinuti(qui.exposure_s) })
           : qui.judged
             ? t("weather.card.unknown")
             : t("meteo.chart.outside"),

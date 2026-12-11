@@ -43,7 +43,7 @@ def of(
     """  # noqa: S608 - `column` comes from the closed list, `listed` is a placeholder
     by_filter = f"""
     SELECT f.{column} AS owner, pr.optics_id, pr.camera_id, x.name, x.passband,
-           {counts.AGGREGATE}
+           {counts.AGGREGATE}, {counts.UNTIMED}
     FROM frames f {_RIG} JOIN filters x ON x.id = f.filter_id
     WHERE {where}
     GROUP BY f.{column}, pr.optics_id, pr.camera_id, x.id
@@ -64,7 +64,7 @@ def with_filters(
             rig = (row["optics_id"], row["camera_id"])
             del row["owner"]
             row["filters"] = [
-                {k: f[k] for k in ("name", "passband", "frames", "integration_s")}
+                {k: f[k] for k in ("name", "passband", "frames", "integration_s", "untimed")}
                 for f in theirs
                 if (f["optics_id"], f["camera_id"]) == rig
             ]

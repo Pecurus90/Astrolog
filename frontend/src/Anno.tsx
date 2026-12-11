@@ -36,11 +36,6 @@ function useAnno() {
   })
 }
 
-/** Ore come le scrive la tavola: "128 h 40", e zero e' "0 h", non "< 6 min". */
-function ore(s: number): string {
-  return s === 0 ? t("dashboard.year.zero") : oreEMinuti(s)
-}
-
 /** La differenza col segno della tavola, meno tipografico o piu': "+4 h". */
 function scarto(s: number): string {
   if (s === 0) return t("dashboard.year.zero")
@@ -133,7 +128,7 @@ function Mesi({ anno, telefono }: { anno: Anno; telefono: boolean }) {
             </div>
           ) : (
             <div key={m.month} className="al-dash__colonna-16">
-              {m.current && anno.integration_s > 0 && <span className="al-dash__strato-1">{ore(m.integration_s)}</span>}
+              {m.current && anno.integration_s > 0 && <span className="al-dash__strato-1">{oreEMinuti(m.integration_s)}</span>}
               {pezzi}
             </div>
           )
@@ -185,7 +180,7 @@ function Anello({ anno, telefono }: { anno: Anno; telefono: boolean }) {
 function Desktop({ anno }: { anno: Anno }) {
   const a = String(anno.year)
   const prima = String(anno.previous_year)
-  const media = anno.per_night_s === null ? "\u2014" : ore(anno.per_night_s)
+  const media = anno.per_night_s === null ? "\u2014" : oreEMinuti(anno.per_night_s)
   return (
     <>
       <Carta
@@ -199,7 +194,7 @@ function Desktop({ anno }: { anno: Anno }) {
         <div className="al-dash__colonna-15">
           <span className="al-dash__testo-1">{t("dashboard.year.title", { anno: a })}</span>
           <span className="al-dash__colonna-12">
-            <span className="al-dash__testo-22">{ore(anno.integration_s)}</span>
+            <span className="al-dash__testo-22">{oreEMinuti(anno.integration_s)}</span>
             <span className="al-dash__testo-18">
               {t("dashboard.year.inNights", { n: numero(anno.nights) })}
             </span>
@@ -232,8 +227,8 @@ function Desktop({ anno }: { anno: Anno }) {
               </span>
               <span className="al-dash__testo-24">
                 {t("dashboard.year.vs", {
-                  ore: ore(anno.integration_s),
-                  prima: ore(anno.previous_same_period_s),
+                  ore: oreEMinuti(anno.integration_s),
+                  prima: oreEMinuti(anno.previous_same_period_s),
                   anno: prima,
                 })}
                 {" \u00b7 "}
@@ -262,7 +257,7 @@ function Desktop({ anno }: { anno: Anno }) {
                     <i className="al-dash__tondo-12" style={pallinoDellaRiga(r)} />
                     <span>
                       <b className="al-dash__testo-7">{nomeDellaRiga(r)}</b>{" "}
-                      <span className="al-dash__testo-27">{ore(r.integration_s)}</span>
+                      <span className="al-dash__testo-27">{oreEMinuti(r.integration_s)}</span>
                     </span>
                     <b className="al-dash__testo-28">{`${numero(r.share_pct)}%`}</b>
                   </span>
@@ -270,7 +265,7 @@ function Desktop({ anno }: { anno: Anno }) {
               </div>
             </div>
             <span className="al-dash__testo-13">
-              {t("dashboard.year.filters.caption", { ore: ore(anno.integration_s) })}
+              {t("dashboard.year.filters.caption", { ore: oreEMinuti(anno.integration_s) })}
             </span>
           </>
         ) : (
@@ -288,12 +283,12 @@ function Telefono({ anno }: { anno: Anno }) {
     t("dashboard.year.tel.nights", { n: numero(anno.nights) }),
     anno.per_night_s === null
       ? t("dashboard.year.tel.noAverage")
-      : t("dashboard.year.tel.perNight", { ore: ore(anno.per_night_s) }),
+      : t("dashboard.year.tel.perNight", { ore: oreEMinuti(anno.per_night_s) }),
     t("dashboard.year.tel.perMonth", { n: unDecimale(anno.per_month) }),
   ].join(" \u00b7 ")
   return (
     <CartaTelefono anno={a} sotto={sotto}>
-      <span className="al-dash__testo-43">{ore(anno.integration_s)}</span>
+      <span className="al-dash__testo-43">{oreEMinuti(anno.integration_s)}</span>
       <Mesi anno={anno} telefono />
       {anno.previous_known && (
         <span className="al-dash__testo-13">

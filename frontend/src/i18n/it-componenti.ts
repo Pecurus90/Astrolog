@@ -39,7 +39,7 @@ export const itComponenti = {
   "ui.filterBar.label": "Filtri: {filtri}",
   "ui.filterBar.frames": "{n} frame",
   "ui.filterBar.frames.one": "1 frame",
-  "ui.filterBar.untimed": "senza durata",
+  "ui.untimed": "senza durata",
   "ui.calendar.prev": "Mese prima",
   "ui.calendar.next": "Mese dopo",
   "ui.calendar.today": "{giorno}, oggi",

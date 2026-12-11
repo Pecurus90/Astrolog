@@ -1,6 +1,6 @@
 import type { components } from "./api/schema"
 import { costellazione } from "./costellazioni"
-import { type Chiave, numero, oreEMinuti, t } from "./i18n"
+import { type Chiave, nessunaDurata, numero, oreEMinuti, t } from "./i18n"
 import { tipoDi } from "./RigaDellArchivio"
 
 export type Elenco = components["schemas"]["ArchiveList"]
@@ -69,7 +69,7 @@ export function testa(i: Intero): { n: string; parola: string; sotto: string } {
         ? t("archive.head.mosaics.one")
         : t("archive.head.mosaics", { n: numero(i.mosaics) })
   const parti = [
-    i.integration_s > 0 ? oreEMinuti(i.integration_s) : null,
+    nessunaDurata(i.integration_s, i.untimed) ? null : oreEMinuti(i.integration_s),
     t(i.frames === 1 ? "archive.frames.one" : "archive.frames", { n: numero(i.frames) }),
     // zero notti con dei frame vuol dire che i frame non la sanno (nessun sito): non si scrive
     i.nights > 0
@@ -124,7 +124,7 @@ export function pezzi(r: Riga): Pezzi {
     tipo ? t(tipo) : t("archive.unknown.type"),
     r.constellation ? costellazione(r.constellation) : t("archive.unknown.constellation"),
   ].join(PUNTO)
-  const conTempo = r.integration_s > 0
+  const conTempo = !nessunaDurata(r.integration_s, r.untimed)
   const frame = t(r.frames === 1 ? "archive.frames.one" : "archive.frames", { n: numero(r.frames) })
   const ore = conTempo ? oreEMinuti(r.integration_s) : frame
   const senza = t("archive.untimed", { n: numero(r.untimed) })
@@ -158,7 +158,7 @@ export function pezziFuori(f: Fuori): Pezzi {
   const senzaAstap = f.solver_missing
   const nome = t(senzaAstap ? "archive.unresolved" : "archive.unnamed")
   const frame = t(f.frames === 1 ? "archive.frames.one" : "archive.frames", { n: numero(f.frames) })
-  const conTempo = f.integration_s > 0
+  const conTempo = !nessunaDurata(f.integration_s, f.untimed)
   return {
     nome,
     comune: t(senzaAstap ? "archive.unresolved.why" : "archive.unnamed.why"),

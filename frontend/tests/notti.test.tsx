@@ -20,8 +20,8 @@ const CIELO = {
   window: "dark",
   window_hours: 9,
   transparency: 88,
-  exposure_hours: 7.9,
-  dark_hours: 9,
+  exposure_s: 28440,
+  dark_s: 32400,
   without_aerosol: true,
   sky_word: "scattered",
   cloud_shown_pct: 8,
@@ -33,7 +33,7 @@ const DICIOTTO = {
   site: "Cima Ekar",
   site_source: "detected",
   site_from: "frames",
-  shooting: { kind: "mixed", broadband_hours: 3.5, dark_hours: 7.5 },
+  shooting: { kind: "mixed", broadband_s: 12600, dark_s: 27000 },
   frames: 3,
   integration_s: 10800,
   untimed: 0,
@@ -62,7 +62,7 @@ const DICIASSETTE = {
   objects: [{ key: "m-31", name: "M 31", frames: 1, integration_s: 600, untimed: 0, bar_pct: 100 }],
   filters: [],
   moon: null,
-  weather: { ...CIELO, state: "unknown", verdict: null, exposure_hours: null, sky_word: null },
+  weather: { ...CIELO, state: "unknown", verdict: null, exposure_s: null, sky_word: null },
 }
 
 const APRILE = { ...DICIASSETTE, id: 3, night_date: "2024-04-02", site_from: "answer" }
@@ -171,7 +171,7 @@ describe("le Notti", () => {
     await apriNotti()
     const carta = await protagonista()
     expect(within(carta).getByText("Nuvole sparse, in media 8%")).toBeTruthy()
-    expect(within(carta).getByText("7,9 ore di posa su 9 di buio \u00B7 senza aerosol")).toBeTruthy()
+    expect(within(carta).getByText("7 h 54 di posa su 9 h di buio \u00B7 senza aerosol")).toBeTruthy()
     expect(within(carta).getByText(/una tacca per ora di buio/)).toBeTruthy()
   })
 
@@ -184,7 +184,7 @@ describe("le Notti", () => {
   })
 
   it("una notte giovane dice il giorno in cui arriva il meteo", async () => {
-    const giovane = { ...DICIOTTO, weather: { ...CIELO, state: "waiting", verdict: null, exposure_hours: null, arrives_on: "2024-05-24" } }
+    const giovane = { ...DICIOTTO, weather: { ...CIELO, state: "waiting", verdict: null, exposure_s: null, arrives_on: "2024-05-24" } }
     notti(pagina([giovane]))
     await apriNotti()
     expect(within(await protagonista()).getByText(/Il meteo arriva il 24 mag/)).toBeTruthy()
@@ -270,7 +270,7 @@ describe("le Notti", () => {
     notti(pagina([DICIOTTO]))
     await apriNotti()
     const carta = await screen.findByRole("region", { name: "Tutto l\u2019archivio" })
-    expect(within(carta).getByText("3 oggetti \u00B7 4 frame \u00B7 3,2 ore")).toBeTruthy()
+    expect(within(carta).getByText("3 oggetti \u00B7 4 frame \u00B7 3 h 10")).toBeTruthy()
     expect(within(carta).getByText("Le copie calibrate non sono contate.")).toBeTruthy()
   })
 
@@ -284,11 +284,11 @@ describe("le Notti", () => {
     expect(screen.getByText("37 frame da confermare")).toBeTruthy()
   })
 
-  it("un'ora sola in archivio non diventa \"1 ore\"", async () => {
+  it("sotto l'ora il totale dell'archivio dice i minuti (#141)", async () => {
     notti(pagina([DICIOTTO], { totals: { nights: 1, frames: 1, integration_s: 3510, untimed: 0, objects: 1 } }))
     await apriNotti()
     const carta = await screen.findByRole("region", { name: "Tutto l\u2019archivio" })
-    expect(within(carta).getByText(/1 ora$/)).toBeTruthy()
+    expect(within(carta).getByText(/ 59 min$/)).toBeTruthy()
   })
 
   it("se le altre notti non arrivano lo dice sotto l'elenco, e la pagina resta", async () => {

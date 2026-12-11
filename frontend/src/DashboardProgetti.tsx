@@ -4,14 +4,13 @@ import { Link } from "react-router"
 import { Carta } from "./componenti/Carta"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
-import { gradi, nomeDelMese, numero, oraDelSito, ore, t } from "./i18n"
+import { gradi, nomeDelMese, numero, oraDelSito, oreEMinuti, oreOSenzaDurata, t } from "./i18n"
 import { tintaDi } from "./MisureDati"
 import {
   type OrdineStanotte,
   type Riga,
   anelloDi,
   nomeDi,
-  oreDi,
   ordinaStanotte,
   riempimento,
   sottoDi,
@@ -26,13 +25,13 @@ function sottoTitolo(p: Riga): string {
   if (p.kind === "mosaic")
     pezzi.push(t("dashboard.projects.kind.mosaic", { n: numero(p.panel_count) }))
   else if (p.kind) pezzi.push(t(`dashboard.projects.kind.${p.kind}`))
-  pezzi.push(`${oreDi(p.done_s)} ${sottoDi(p)}`)
+  pezzi.push(`${oreOSenzaDurata(p.done_s, p.untimed)} ${sottoDi(p)}`)
   if (p.window_until_month !== null)
     pezzi.push(t("dashboard.projects.window", { mese: nomeDelMese(p.window_until_month) }))
   return pezzi.join(" \u00b7 ")
 }
 
-/** Tonight's three cells as words ("4,1 ore", "22:10", "74 deg"), or what is missing. */
+/** Tonight's three cells as words ("4 h 06", "22:10", "74 deg"), or what is missing. */
 function stanotteDi(p: Riga): { posa: string; sotto: string; transito: string; luna: string } {
   const s = p.tonight
   const nulla = t("dashboard.projects.none")
@@ -53,7 +52,7 @@ function stanotteDi(p: Riga): { posa: string; sotto: string; transito: string; l
       luna,
     }
   return {
-    posa: t("dashboard.projects.exposure", { ore: ore(s.exposure_s) }),
+    posa: oreEMinuti(s.exposure_s),
     sotto: t("dashboard.projects.exposure.sub"),
     transito,
     luna,
@@ -96,7 +95,7 @@ function Barra({ p, telefono }: { p: Riga; telefono: boolean }) {
 function RigaDesktop({ p }: { p: Riga }) {
   const s = stanotteDi(p)
   const pannelli = p.panels.map((x) =>
-    t("dashboard.projects.panel", { n: numero(x.panel), ore: oreDi(x.done_s) }),
+    t("dashboard.projects.panel", { n: numero(x.panel), ore: oreEMinuti(x.done_s) }),
   )
   return (
     <Link className="al-dash__griglia-7" to={`/progetti?p=${p.id}`}>
@@ -117,7 +116,7 @@ function RigaDesktop({ p }: { p: Riga }) {
                 className="al-dash__tondo-8"
                 style={{ background: tintaDi(b.passband ?? undefined).fondo }}
               />
-              {`${b.filter_name ?? t("projects.noFilter")} ${oreDi(b.done_s)}`}
+              {`${b.filter_name ?? t("projects.noFilter")} ${oreOSenzaDurata(b.done_s, b.untimed)}`}
             </span>
           ))}
           {pannelli.length > 0 && <span>{pannelli.join(" \u00b7 ")}</span>}
@@ -153,7 +152,7 @@ function RigaTelefono({ p }: { p: Riga }) {
         <Barra p={p} telefono />
         <span className="al-dash__testo-13">
           {t("dashboard.projects.phone", {
-            fatte: oreDi(p.done_s),
+            fatte: oreOSenzaDurata(p.done_s, p.untimed),
             obiettivo: sottoDi(p),
             transito: s.transito,
             luna: s.luna,

@@ -122,7 +122,6 @@ export const en = {
   "review.unknown.m": "Not stated",
   "review.unknown.f": "Not stated",
   "review.unknown.mp": "Not stated",
-  "review.objects.hours": "{h} h",
   "review.objects.untimed": "{n} no duration",
   "review.projects": "Finished projects",
   "review.projects.why":

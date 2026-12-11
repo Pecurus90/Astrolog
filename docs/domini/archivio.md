@@ -200,8 +200,8 @@ dello stesso archivio cominciano a dire nomi diversi. Ogni conteggio esclude le 
 raddoppierebbe la vita osservativa di chiunque.
 
 **"Non lo so" non e' zero, e si mostra come in Da confermare.** Un frame senza tempo non entra
-nella somma e si conta a parte (`untimed`). A schermo il tempo passa da `TempoDellePose`, lo stesso
-pezzo degli oggetti e dei mosaici di Da confermare: le ore **solo se ci sono**, i frame senza tempo
+nella somma e si conta a parte (`untimed`). A schermo il tempo passa da `oreOSenzaDurata`, la stessa
+funzione degli oggetti e dei mosaici di Da confermare: le ore **solo se ci sono**, i frame senza tempo
 accanto. Cosi' un oggetto di cui nessun frame dice la durata non mostra "0 h", e lo stesso oggetto
 si legge nello stesso modo da qualunque pagina lo guardi.
 

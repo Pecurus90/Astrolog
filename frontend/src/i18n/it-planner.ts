@@ -56,7 +56,6 @@ export const itPlanner = {
   "planner.list.visible": "visibili stanotte",
   "planner.list.notRising": "non sale col buio",
   "planner.list.exposure": "di posa",
-  "planner.list.untimed": "senza durata",
   "planner.list.info": "fino a {alt} alle {ora} \u00b7 Luna a {luna}",
   "planner.list.info.noMoon": "fino a {alt} alle {ora}",
   "planner.list.project": "{fatte} di {obiettivo} \u00b7 {setup}",
@@ -200,7 +199,6 @@ export const itPlanner = {
   "planner.year.sub":
     "ore sopra i {alt} col buio, il 15 di ogni mese \u00b7 \u2713 mese buono: almeno {ore} h e il {pct}% del mese migliore (Impostazioni \u203a Planner)",
   "planner.year.all": "Tutto l'anno",
-  "planner.year.bar": "{ore} h",
   "planner.year.none": "Nessun mese con {ore} ore",
   "planner.year.one": "A {mese}",
   "planner.year.span": "Da {da} a {a}",

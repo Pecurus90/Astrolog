@@ -5,8 +5,17 @@ import { CalendarioDelProgetto } from "./componenti/CalendarioDelProgetto"
 import { Carta } from "./componenti/Carta"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
-import { type Scheda, corsaDi, durataDi, oreDi } from "./ProgettiDati"
-import { type Chiave, giornoEMese, giornoMeseAnno, nomeDelMese, numero, t } from "./i18n"
+import { type Scheda, corsaDi, durataDi } from "./ProgettiDati"
+import {
+  type Chiave,
+  giornoEMese,
+  giornoMeseAnno,
+  nomeDelMese,
+  numero,
+  oreEMinuti,
+  oreOSenzaDurata,
+  t,
+} from "./i18n"
 import { usePreferenze } from "./preferenze"
 
 // word for a night's shooting kind: broadband, mixed, narrowband
@@ -46,7 +55,7 @@ function voci(s: Scheda, meseBuono: number | null): Voce[] {
         {
           l: t("projects.nights.next"),
           v: n ? giornoEMese(n.night_date) : t("projects.nights.next.none"),
-          s: n ? t("projects.nights.next.visible", { ore: oreDi(n.visible_s) }) : "",
+          s: n ? t("projects.nights.next.visible", { ore: oreEMinuti(n.visible_s) }) : "",
         },
       ]
     }
@@ -149,7 +158,7 @@ export function ProgettiNotti({
                 on: () => setGiorno(d === giorno ? null : d),
                 aria: t("projects.calendar.day", {
                   giorno: giornoEMese(n.night_date),
-                  ore: oreDi(n.integration_s),
+                  ore: oreOSenzaDurata(n.integration_s, n.untimed),
                 }),
               }
             })}
@@ -163,7 +172,9 @@ export function ProgettiNotti({
           {scelta && (
             <div className="al-prog__griglia-2">
               <b className="al-prog__testo-31">{giornoEMese(scelta.night_date)}</b>
-              <span className="al-prog__testo-32">{oreDi(scelta.integration_s)}</span>
+              <span className="al-prog__testo-32">
+                {oreOSenzaDurata(scelta.integration_s, scelta.untimed)}
+              </span>
               {scelta.shooting && (
                 <span className="al-prog__riga-24">
                   <span

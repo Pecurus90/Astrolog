@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
+Voci: 5321 (funzioni 2912, componenti 408, costanti 2001).
 
 ## backend/astrolog/__main__.py
 
@@ -2669,8 +2669,8 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `_FROM_SHOT` costante: The archived frames with their rig as `pr`.
 - `_PER_PRODUCTION` costante: A production: the optics and camera pair.
 - `_PRODUCTIONS` costante: Ties broken by the ids, as the live query's grouping leaves them.
-- `_PRODUCTION_FILTERS` costante: Written frames and seconds per filter of each production of the listed rows.
-- `_ROW_FILTERS` costante: Written frames and seconds per filter of the listed rows.
+- `_PRODUCTION_FILTERS` costante: Written frames, seconds and untimed per filter of each production of the listed rows.
+- `_ROW_FILTERS` costante: Written frames, seconds and untimed per filter of the listed rows.
 - `_TABLES` costante: Each written Archive table (name, columns, SELECT that fills it): written whole, from the frames, as the live reads count them.
 - `filters_of` funzione: As `filters_used.of`, by row key, read from what is written.
 - `productions_of` funzione: As `productions.of`, by row key, read from what is written.
@@ -2898,7 +2898,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 ## backend/astrolog/spine/filters_used.py
 
 - `_RANK` costante: SQL `CASE` arms: each passband's place in `DISPLAY_ORDER`.
-- `of` funzione: `{subject id: [{name, passband, frames, integration_s}]}`, in `DISPLAY_ORDER`; band colours the pill. `alone`: frames outside mosaics (`counts.ALONE`); `scope`: the row's frames.
+- `of` funzione: `{subject id: [{name, passband, frames, integration_s, untimed}]}`, in `DISPLAY_ORDER`. `alone`: frames outside mosaics (`counts.ALONE`); `scope`: the row's frames.
 - `order_by` funzione: The `ORDER BY` terms for filters aliased `x`, in `DISPLAY_ORDER`, then by name; a band outside the vocabulary goes with the unknown.
 
 ## backend/astrolog/spine/folder_move.py
@@ -4649,9 +4649,10 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `UNCERTAIN_FROM` costante: Transparency from which the night is uncertain, not bad.
 - `_BLOCKING` costante: The rules that zero an hour: their "no" is the judge's, one home for the thresholds.
 - `_FACTORY` costante: the factory Moon rule, for nights without the user's
-- `_split` funzione: The exposure by the Moon's band, only where the hours know the Moon (the forecast does, the history does not). The broadband part is the rest: the two add up, tenth for tenth.
+- `_seconds` funzione: Transparency 0-100 times hours of window, as whole seconds of Ore di posa.
+- `_split` funzione: The exposure by the Moon's band, only where the hours know the Moon (the forecast does, the history does not). The broadband part is the rest: the two add up, second for second.
 - `assess` funzione: Verdict, Transparency, exposure `None` unless every window hour has clouds. Without the Moon (the history) any rule says the same: the factory one by default.
-- `hourly_exposure` funzione: Each window hour's Ore di posa, weighed by its share of dark as `assess` weighs it: summed they make the night's. Hours outside the window, or without clouds, are absent.
+- `hourly_exposure` funzione: Each window hour's Ore di posa in whole seconds, weighed as `assess` weighs it: the sum may miss the night's by a few seconds. Hours outside the window, or without clouds, are absent.
 - `narrowband_only` funzione: The Moon up and past the rule's limit (ING 65% of factory): the hour is narrowband only.
 - `shown_clarity` funzione: Whole, as pages show it, on its verdict's side: 69.97 is "69", not a "70" saying good.
 - `transparency` funzione: 0-100: zero when a rule blocks the hour, else the light the clouds and the aerosol leave.
@@ -4741,7 +4742,6 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `altezza` funzione: L'altezza di una barra fra il 14 e l'86% della colonna; un mese senza ore non ha barra (tavola v80, stato J "zeri").
 - `barra` funzione: Una barra del mese (tavola `months`): altezza dall'API.
 - `nomeDellaRiga` funzione: Label of a filter-share row: the filter's name, or "others" with how many they are.
-- `ore` funzione: Ore come le scrive la tavola: "128 h 40", e zero e' "0 h", non "< 6 min".
 - `pallinoDellaRiga` funzione: Il pallino di una riga; "altri N filtri" e' una torta del primo colore di ognuno (tavola v81).
 - `scarto` funzione: La differenza col segno della tavola, meno tipografico o piu': "+4 h".
 - `useAnno` funzione: Query of this year's totals (/api/v1/year): integration, months, filter shares.
@@ -4912,6 +4912,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `TACCHE` costante: CieloNotte v84 1025: the altitude scale's marks
 - `W` costante: CieloNotte v84 1016: 600 x 200, from -5 to 90 degrees
 - `Y` funzione: Vertical position on the night chart of an altitude in degrees, clamped to -5..90.
+- `dueRighe` funzione: A month's label in two lines, its last word below: "2 h" over "45", "19" over "min".
 - `lunaPerFiltro` funzione: "Luna, per il filtro": lit part and distance, then each band with or without the Moon.
 - `meridianoDi` funzione: "Passa al meridiano": hour, altitude and direction, or not tonight.
 
@@ -4966,15 +4967,15 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 
 ## frontend/src/DashboardDati.ts
 
-- `bandeDellaPosa` funzione: "3,1 in banda larga, 1,5 solo banda stretta", "solo banda stretta" or nothing (board `posaBande`).
+- `bandeDellaPosa` funzione: "3 h 06 in banda larga, 1 h 30 solo banda stretta", "solo banda stretta" or nothing (board `posaBande`).
 - `cieloDellaNotte` funzione: "Sereno, 4%", "Coperto, 96%, pioggia dalle 17".
 - `esitoDellaNotte` funzione: The outcome pill of a forecast night, or "senza meteo".
 - `latiDellaRipresa` funzione: The two Moon tiles: hours of each band in the dark and their stretches.
 - `nomeDellaBanda` funzione: A dark stretch's band words: "banda larga" or "solo banda stretta".
-- `oreDellaNotte` funzione: "8,4 ore di posa, 21-06", "nessuna ora di posa", "9 ore di buio, tendenza".
-- `orePosa` funzione: "4,6 ore" or "Nessuna ora" (board `posaOre`: under 0,05 h nothing is written).
+- `oreDellaNotte` funzione: "8 h 24 di posa, 21-06", "nessuna ora di posa", "9 h di buio, tendenza".
+- `orePosa` funzione: "4 h 36" or "Nessuna ora" (board `posaOre`: under 0,05 h nothing is written).
 - `pillolaDellaNotte` funzione: The head's pill: sign, then "notte buona".
-- `prossimaBuona` funzione: "la prossima notte buona \u00e8 venerd\u00ec 2, con 8,4 ore di posa": without hours on a trend night.
+- `prossimaBuona` funzione: "la prossima notte buona \u00e8 venerd\u00ec 2, con 8 h 24 di posa": without hours on a trend night.
 - `ripresaDellaNotte` funzione: The next nights' shooting sign: the kind the forecast wrote, beside its exposure split.
 - `ripresaDiStanotte` funzione: The night's Moon in one line under the big number (board `lunaNotte`): kind and words.
 - `sottoDellaNotte` funzione: The head's line under the number: next good night (nogo), bands, dark, Transparency, models, wind.
@@ -5023,7 +5024,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `RigaTelefono` componente: Phone row of a running project: ring, name, tonight's exposure, bar, one line of the rest.
 - `VIA` costante: the ring fills once the card is on screen, as the year's ring (Anno.tsx)
 - `sottoTitolo` funzione: "banda stretta, 14 h 20 di 20 h, finestra fino a marzo": the pieces it knows.
-- `stanotteDi` funzione: Tonight's three cells as words ("4,1 ore", "22:10", "74 deg"), or what is missing.
+- `stanotteDi` funzione: Tonight's three cells as words ("4 h 06", "22:10", "74 deg"), or what is missing.
 
 ## frontend/src/DettaglioSetup.tsx
 
@@ -5043,7 +5044,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `Sotto` componente: Le scelte che una risposta apre sotto di se' (tavola 62), col loro titolo se ne hanno uno.
 - `UnCaso` costante: Sul telefono si vede **un caso alla volta**: quale caso della sezione. `null` sulla pagina larga.
 - `fuocoSu` funzione: After the gesture that opens a question: its row unmounts with the button that had the focus, so the focus goes to the open question's title instead of falling back to the page's body.
-- `provaDellaDurata` funzione: La durata nelle prove: le ore, e quanti frame non la dicono; `null` se non c'e' niente da dire.
+- `provaDellaDurata` funzione: La durata nelle prove: le ore, anche 0 h, e quanti frame non la dicono (glossario, #141).
 - `rigaDeiFrame` funzione: La riga dei frame sotto il nome (tavola `frameL`, 246): pannelli, frame, ore, senza durata.
 - `righeDelleNotti` funzione: Le notti nelle prove: una si scrive intera, di piu' una riga per mese (`ago 2025: 12, 13`).
 - `sensore` funzione: Il sensore come si legge nelle prove: lati in px, poi il pixel; `null` se i file non lo dicono.
@@ -5371,7 +5372,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `accordo` funzione: "n of total" forecast models agreeing with the night's verdict
 - `arrivo` funzione: "Previsione Open-Meteo del 30 settembre, 18:05 (2 ore fa) \u00b7 Seeing Meteoblue del ... \u00b7 ora locale del sito", and its short phone form "Open-Meteo 2 ore fa \u00b7 Meteoblue 14 ore fa".
 - `avvisoDellaPagina` funzione: weather page notice when there is no forecast: no site, no time zone, failed request, no nights
-- `buioDellaNotte` funzione: The night's edges for the facts: "20:48\u201305:48" of the judged window (the backend's flag on each band), or of the astronomical dark alone.
+- `capiDellaFinestra` funzione: The night's edges for the facts: "20:48\u201305:48" of the judged window (the backend's flag on each band), or of the astronomical dark alone.
 - `cifre` funzione: A value with its unit, or the word that says the service did not give it. A card's number as written: the condensation's spread and threshold always to the tenth.
 - `conUnita` funzione: a measure's value with its unit, or "unknown" when the service gave none
 - `disegnate` funzione: The hours the page draws.
@@ -5566,6 +5567,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 
 - `FONTI` costante: words for how a night's site was known: frames, home site, answer
 - `OGGETTI_IN_VISTA` costante: Quanti oggetti per notte si nominano: gli altri si contano ("e 2 altri").
+- `ORA_S` costante: one tick per hour of dark: the ticks count hours, they do not write them
 - `PAROLE` costante: word for each night outcome, silent sky included
 - `cielo` funzione: Il cielo di una notte passata: verdetto dalla Trasparenza, nuvole in classi okta.
 - `conAerosol` funzione: a sky text with "no aerosol" appended when the night lacks it
@@ -5577,11 +5579,10 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `numeri` funzione: Il numero grande della protagonista e la riga sotto.
 - `oggetti` funzione: the night's first objects with hours and bar width, and "and n more" for the rest
 - `oggettiInFila` funzione: I nomi degli oggetti in fila, per la riga dell'elenco.
-- `oreDi` funzione: Le ore di una notte, o null se nessun frame dice quanto e' durato.
 - `parolaDi` funzione: word of a night outcome
 - `ripresa` funzione: Cosa lasciava la Luna: il segno e le ore di banda larga, o \u00ABsolo banda stretta\u00BB.
 - `segnoDi` funzione: sign of a night outcome
-- `sommaDelMese` funzione: \u00AB2 notti \u00B7 5 h 10\u00BB, o \u00ABnessuna notte\u00BB.
+- `sommaDelMese` funzione: \u00AB2 notti \u00B7 5 h 10\u00BB, o \u00ABnessuna notte\u00BB; senza ore se nessun frame le dice.
 - `testaDelCielo` funzione: Sky column head: says no-aerosol when a listed night has none.
 - `titoloDi` funzione: a night's title: its date written in full
 
@@ -5860,10 +5861,10 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `conSenzaDurata` funzione: A text with its frames without a duration after it, as the Archive says them (#141).
 - `corsaDi` funzione: The stalled run as the board writes it: "marzo-giugno 2026", the year once when it is one.
 - `durataDi` funzione: "1 anno e 5 mesi", from the whole months the API counted.
+- `fatteDi` funzione: A filter's done hours with its untimed frames after them; all untimed: "senza durata" (#141).
 - `nomeDi` funzione: The project's name: the user's, or its object.
 - `ordina` funzione: Order inside a group: last night first, most missing first, or by name.
 - `ordinaStanotte` funzione: projects sorted by hours done, or by tonight's exposure then earliest transit
-- `oreDi` funzione: Hours as the board writes them (`AL.ore`), "0 h" for nothing.
 - `riempimento` funzione: The ring as a conic fill: the group's colour over the track.
 - `sottoDi` funzione: The right column's small line (`subDi`, 201).
 - `statoDi` funzione: The list row's state line (Progetti.dc.html `statoDi`, 191).
@@ -6207,10 +6208,6 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `VETRO` costante: frosted-glass backdrop filter of the phone's tab bubble
 - `nomeDellaScheda` funzione: A tab's name: the page's, or Altro.
 - `schedeDelTelefono` funzione: The bubble's tabs for a page: the five, and a page outside them first (the sixth). The Planner's framing on the phone draws the same tabs over the sky.
-
-## frontend/src/TempoDellePose.tsx
-
-- `TempoDellePose` componente: Il tempo di un gruppo di frame: **le ore solo se ci sono, e i frame senza tempo a parte**. Con tutti i frame muti "0 h" sarebbe un dato, e invece il tempo c'e': e' l'header che non lo dice. Una casa sola perche' lo mostrano gli oggetti e i mosaici, e la stessa regola scritta due volte divergerebbe alla prima correzione.
 
 ## frontend/src/TiltCurvatura.tsx
 
@@ -6709,6 +6706,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `CARICA` costante: loader of each language's dictionary; English is fetched as a separate chunk
 - `DIZIONARI` costante: Only the source ships in the first download: a language arrives when chosen (caricaLingua).
 - `MENO` costante: Il meno vero (U+2212), come la tavola (`AL.virg`): il trattino e' piu' corto della cifra.
+- `POSA_MINIMA_S` costante: Under a twentieth of an hour the Ore di posa are not written (board `posaOre`, 0,05 h).
 - `SPAZIO_SOTTILE` costante: Spazio sottile non separabile (U+202F): la cifra non va a capo a meta'.
 - `VERSI` costante: Le lettere che questo lato **accetta**, un asse per volta: la `O` dell'italiano e la `W` dell'inglese stanno insieme perche' chi compila non sa in che lingua gli e' stata proposta la casella, e rifiutare "45 W" a un italiano vorrebbe dire rifiutare cio' che ogni catalogo del mondo scrive cosi'. **Divise per asse, e non tutte in un mucchio**: `"45 W"` scritto nella latitudine, letto da una tabella sola, diventava 45 gradi **sud** -- un numero giusto su un emisfero che nessuno aveva chiesto, salvato senza una parola. Una lettera dell'altro asse adesso non e' un numero.
 - `alPiu` funzione: Un numero con `d` decimali, che cadono solo se sono tutti zero: `4,40`, `5,6`, `55`. I conti del setup (tavola Attrezzatura v82, `VG`).
@@ -6721,7 +6719,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `dataLunga` funzione: Il titolo di una notte (tavola v76): *Domenica 20 settembre 2026*, l'iniziale maiuscola.
 - `dateLette` funzione: Le date che la ricerca ha letto, unite come la lingua unisce: *5 giugno e 6 maggio*, *maggio 2024*. Anno e giorno mancano dove chi cercava non li ha scritti.
 - `decimali` funzione: Un numero con `d` decimali fissi, all'italiana: `0,45`. Le misure dei frame (tavola v76, `ALsoglie.num`).
-- `durata` funzione: Quanto e' durata una cosa, come si legge: `4 s`, `2 min 14 s`, `1 h 12 min`. Non e' `ore()`, che serve alle **ore di integrazione** e scrive un decimale: una lettura dura secondi, e "0 h" direbbe che non e' successo niente. **L'unita' piu' piccola cade quando quella grande e' abbastanza grande**: sotto il minuto i secondi sono tutto; sopra il minuto dicono ancora se vale la pena aspettare la prossima; sopra l'ora sono rumore. E un resto **zero non si scrive**: "2 min 0 s" non aggiunge niente a "2 min". Un tempo **vero** sotto il secondo non si scrive zero, come in `ore()`: una cartella piccola si legge in decimi, e "0 s" e' cio' che scriverebbe una corsa mai partita. Lo zero vero resta zero. `undefined` per una durata che non c'e' -- una corsa ancora aperta -- cosi' chi chiama mostra il suo "sta leggendo" invece di uno zero che direbbe "finita in un istante".
+- `durata` funzione: Quanto e' durata una cosa, come si legge: `4 s`, `2 min 14 s`, `1 h 12 min`. Non e' `oreEMinuti()`, che serve alle **ore di integrazione**: una lettura dura secondi, e "0 h" direbbe che non e' successo niente. **L'unita' piu' piccola cade quando quella grande e' abbastanza grande**: sotto il minuto i secondi sono tutto; sopra il minuto dicono ancora se vale la pena aspettare la prossima; sopra l'ora sono rumore. E un resto **zero non si scrive**: "2 min 0 s" non aggiunge niente a "2 min". Un tempo **vero** sotto il secondo non si scrive zero, come in `oreEMinuti()`: una cartella piccola si legge in decimi, e "0 s" e' cio' che scriverebbe una corsa mai partita. Lo zero vero resta zero. `undefined` per una durata che non c'e' -- una corsa ancora aperta -- cosi' chi chiama mostra il suo "sta leggendo" invece di uno zero che direbbe "finita in un istante".
 - `elisione` funzione: "al 83%" -> "all'83%", "il 8 dicembre" -> "l'8 dicembre": la chiave non sa il numero.
 - `estremi` funzione: Due notti diverse come estremi, il comune detto una volta: *16* e *27 settembre 2026*, *30 aprile* e *2 maggio 2024*. Le parti a mano: l'ICU scrive *02 maggio* in un intervallo.
 - `eufonica` funzione: "a agosto" -> "ad agosto": la chiave non sa il mese che riceve. Solo i mesi: un nome di strumento o di sito si scrive com'e'.
@@ -6742,6 +6740,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `mesiBrevi` funzione: I dodici mesi in breve, senza punto: *gen*, *feb*.
 - `mesiIniziali` funzione: Le iniziali dei mesi (tavola v80, `MC`): `G F M A ...` quando il grafico e' stretto.
 - `mezzanotteUtc` funzione: Una data `YYYY-MM-DD` come istante: mezzanotte **UTC**, che e' il solo modo di rileggerla senza farla scivolare di un giorno. Chi la mostra tiene `timeZone: "UTC"` anche nel formato, o la riporterebbe nel fuso del browser dall'altra parte.
+- `nessunaDurata` funzione: True when no frame says its time (glossario `integration_s`, `untimed`): zero seconds alone is a measure, "0 h"; only untimed frames with nothing summed leave the hours out.
 - `nomeDelMese` funzione: Il nome di un mese, 1-12: *novembre*.
 - `notte` funzione: La data di una notte, come si legge a schermo. Arriva `YYYY-MM-DD` gia' nel fuso del sito: e' una **data**, non un istante. Letta con `new Date(data)` diventa mezzanotte UTC, e mostrata nel fuso del browser scivola al giorno prima per chiunque stia a ovest di Greenwich -- in Arizona, o sul NAS di casa guardato dagli Stati Uniti. Quindi si legge **e si scrive in UTC**: il giorno esce identico a quello del database.
 - `nottiPerMese` funzione: Le notti raggruppate per mese, come si leggono in un elenco lungo: il mese una volta, poi i giorni. In UTC come `notte`: sono date, non istanti. Nell'ordine in cui arrivano.
@@ -6749,8 +6748,8 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `numeroNelCampo` funzione: Un numero dentro un campo da correggere: tutte le cifre, la virgola in italiano, il trattino che la tastiera scrive. `numero()` arrotonderebbe a tre decimali, e salvare toglierebbe cifre.
 - `oraDelSito` funzione: L'ora di un istante **nel fuso del sito**, come `15:49`. Si legge dalla stringa, non da `Date`: l'ISO che arriva porta gia' l'ora del posto e il suo scarto, e passare da `Date` la rimostrerebbe nel fuso del browser -- cioe' sbagliata per chiunque guardi l'archivio da fuori casa. E' la stessa ragione per cui `notte()` legge in UTC.
 - `orario` funzione: L'ora di un **istante**, nel fuso di chi guarda: `00:30`. Non e' `oraDelSito()`, e la differenza si vede a schermo: quella **taglia** la stringa perche' l'ISO delle effemeridi porta gia' l'ora del posto col suo scarto, mentre un istante scritto dal backend (`clock.now_iso`) e' in UTC -- tagliato, mostrerebbe l'ora di Greenwich a chiunque non ci abiti. Va **in coppia con `giorno()`**, che legge nello stesso fuso: uno locale e l'altro in UTC fanno una riga che nomina due momenti diversi.
-- `ore` funzione: I secondi di posa come si leggono a schermo: **in ore**. Il backend manda `integration_s` e dichiara che "a schermo si legge in ore": qui si cambia unita' e si formatta, che e' il mestiere di questo lato. Sta in una casa sola perche' la stessa conversione la vorranno le altre sezioni, e un `/ 3600` ricopiato in tre componenti e' lo stesso fatto in tre posti. Un decimale: il secondo non si legge, e "2,73 h" finge una precisione che la somma di tempi di posa arrotondati non ha. Ma un tempo **vero** sotto quel decimale non si scrive zero: un frame da un minuto diventerebbe "0 h", che a schermo vuol dire "qui non c'e' tempo". Sotto la soglia in cui l'arrotondamento lo azzererebbe si scrive "< 0,1". Lo zero vero resta zero.
 - `oreEMinuti` funzione: Le ore di una notte come le scrive la tavola v76 (`tema.js`, `ore`): `2 h 18`, `45 min`, `< 6 min` sotto il decimo d'ora; "0 h" solo lo zero vero (#135).
+- `oreOSenzaDurata` funzione: Frames' hours where one word fits, as the Archive: `oreEMinuti`, or "senza durata" (#141).
 - `peso` funzione: Quanto pesano dei file, come la tavola della Selezione (`MB`): `52 MB`, `1,04 GB` da mille MB; multipli decimali (SI), come li scrivono i dischi. Un file vero non e' mai "0 MB".
 - `singolare` funzione: La forma singolare, se il conto `n` e' 1 e la chiave ne ha una (`<chiave>.one`): la sceglie qui, una volta, invece che ogni pagina a mano. Il numero puo' arrivare gia' scritto per lo schermo, e 1 si scrive "1" in ogni lingua che l'app ha. Il suffisso `.one` vuol dire solo questo.
 - `t` funzione: translated text of a key in the current language, placeholders filled, plural and elision applied
@@ -6913,7 +6912,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `percheDi` funzione: Perche' quelle notti: le date lette, l'oggetto ripreso, o piu' oggetti. Lo decide il backend.
 - `piega` funzione: Senza accenti, minuscolo, solo lettere, cifre e `/`: "NGC 7000" e "ngc7000" si equivalgono.
 - `prende` funzione: Come nella tavola (`prende`): il nome intero o una sua parola comincia col testo scritto. Pagine e voci delle Impostazioni si cercano qui perche' i loro nomi stanno solo nei testi.
-- `quanto` funzione: Frame e ore coi minuti come la tavola (`3 h 24`, `< 6 min`); senza durata "senza durata", mai "0 h". Con frame in parte senza durata, dopo le ore anche quanti.
+- `quanto` funzione: Frame e ore coi minuti come la tavola (`3 h 24`, `< 6 min`); "senza durata" se nessuno la dice. Con frame in parte senza durata, dopo le ore anche quanti.
 - `usoDi` funzione: Le ore di uno strumento, o perche' non ci sono: il perche' lo decide il backend.
 
 ## frontend/src/riconoscitore.tsx

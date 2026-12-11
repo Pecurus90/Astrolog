@@ -299,6 +299,15 @@ describe("la curva delle prossime notti", () => {
     expect(document.body.textContent).toContain("3 h di buio senza Luna")
   })
 
+  it("le ore senza Luna sono ore e minuti, non ore tonde (#141)", async () => {
+    const [prima, ...altre] = PROSSIME
+    await montaDashboard({
+      previsione: { nights: [NOTTE, { ...prima, moonless_dark_s: 13320 }, ...altre] },
+    })
+    await screen.findByText("Le prossime 3 notti")
+    expect(document.body.textContent).toContain("3 h 42 di buio senza Luna")
+  })
+
   it("la mezzanotte sta al suo posto; un'ora sola non fa curva", async () => {
     const ore = [
       ora(H("22:00"), "nautical", { transparency: 40 }),

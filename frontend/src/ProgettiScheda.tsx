@@ -15,13 +15,21 @@ import {
   anelloDi,
   durataDi,
   nomeDi,
-  oreDi,
   riempimento,
-  conSenzaDurata,
+  fatteDi,
 } from "./ProgettiDati"
 import { tintaDi } from "./MisureDati"
 import { api } from "./api/client"
-import { type Chiave, decimali, giornoMeseAnno, nomeDelMese, numero, t } from "./i18n"
+import {
+  type Chiave,
+  decimali,
+  giornoMeseAnno,
+  nomeDelMese,
+  numero,
+  oreEMinuti,
+  oreOSenzaDurata,
+  t,
+} from "./i18n"
 
 // [T] Progetti.dc.html `L` (302-303)
 const MISURE: Record<Formato, { pad: string; h2: string; bh: string; mis: string; mos: number }> = {
@@ -343,7 +351,7 @@ function inquadratura(r: Riga): string {
 /** The ring and the bars (`Avanzamento`), the same as the Dashboard's. */
 function AvanzamentoDi({ riga, formato }: { riga: Riga; formato: Formato }) {
   const tel = formato === "telefono"
-  const fatte = oreDi(riga.done_s)
+  const fatte = oreOSenzaDurata(riga.done_s, riga.untimed)
   const ob = riga.goal_s
   const aria =
     ob === null
@@ -351,17 +359,17 @@ function AvanzamentoDi({ riga, formato }: { riga: Riga; formato: Formato }) {
       : riga.over_s > 0
         ? t("projects.ring.aria.over", {
             fatte,
-            ob: oreDi(ob),
+            ob: oreEMinuti(ob),
             pct: numero(riga.done_pct ?? 0),
-            oltre: oreDi(riga.over_s),
+            oltre: oreEMinuti(riga.over_s),
           })
-        : t("projects.ring.aria", { fatte, ob: oreDi(ob), pct: numero(riga.done_pct ?? 0) })
+        : t("projects.ring.aria", { fatte, ob: oreEMinuti(ob), pct: numero(riga.done_pct ?? 0) })
   const obiettivo =
     ob === null
       ? "—" // glifo-ok: segno della tavola
       : riga.over_s > 0
-        ? t("projects.ring.overGoal", { ob: oreDi(ob), oltre: oreDi(riga.over_s) })
-        : oreDi(ob)
+        ? t("projects.ring.overGoal", { ob: oreEMinuti(ob), oltre: oreEMinuti(riga.over_s) })
+        : oreEMinuti(ob)
   const mosaico = (riga.framing?.cols ?? 1) * (riga.framing?.rows ?? 1) > 1
   return (
     <div
@@ -380,8 +388,8 @@ function AvanzamentoDi({ riga, formato }: { riga: Riga; formato: Formato }) {
           l: b.filter_name ?? t("projects.noFilter"),
           c: tintaDi(b.passband ?? undefined).fondo,
           w: `${Math.min(100, b.done_pct ?? 0)}%`,
-          fatte: conSenzaDurata(oreDi(b.done_s), b.untimed),
-          ob: b.goal_s ? ` ${t("projects.row.of", { ore: oreDi(b.goal_s) })}` : "",
+          fatte: fatteDi(b.done_s, b.untimed),
+          ob: b.goal_s ? ` ${t("projects.row.of", { ore: oreEMinuti(b.goal_s) })}` : "",
         }))}
         colonna="auto"
         piccola={tel}
@@ -409,7 +417,10 @@ function Sotto({ s, formato, senzaCasa }: { s: Scheda; formato: Formato; senzaCa
           <span className="al-prog__testo-16">
             {quota === null
               ? t("projects.mosaic.sub", { ov: numero(f.overlap_pct) })
-              : t("projects.mosaic.sub.share", { ov: numero(f.overlap_pct), ore: oreDi(quota) })}
+              : t("projects.mosaic.sub.share", {
+                  ov: numero(f.overlap_pct),
+                  ore: oreEMinuti(quota),
+                })}
           </span>
         </div>
         <div
@@ -429,10 +440,10 @@ function Sotto({ s, formato, senzaCasa }: { s: Scheda; formato: Formato; senzaCa
                   )}
                 </span>
                 <span className="al-prog__testo-28">
-                  {oreDi(p.done_s)}{" "}
+                  {oreEMinuti(p.done_s)}{" "}
                   {p.goal_s !== null && (
                     <span className="al-prog__testo-16">
-                      {t("projects.row.of", { ore: oreDi(p.goal_s) })}
+                      {t("projects.row.of", { ore: oreEMinuti(p.goal_s) })}
                     </span>
                   )}
                 </span>

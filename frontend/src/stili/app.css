@@ -113,6 +113,33 @@ body {
   justify-content: center;
 }
 
+/* Planner year bars (#141): hours and minutes in two lines in every column, each line narrower
+   than the 24 px column at 390; one line, «19 min» was 27 px and touched «2 h 45». */
+.app-anno-ore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  min-height: 2.2em;
+  justify-content: flex-end;
+}
+
+/* Moon calendar hours on the phone (#141): «10 h 56» went to two lines in a 44 px cell, «8 h 38»
+   not; one line everywhere, 9 px with no tracking is 37 px at most. */
+.app-luna-ore {
+  white-space: nowrap;
+}
+[data-formato="telefono"] .app-luna-ore {
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+/* A Projects row on the phone (#141): the state line wraps instead of being cut by the right
+   column («di 10 h · 1 senza durata»). */
+[data-formato="telefono"] .al-prog__blocco-7 {
+  white-space: normal;
+}
+
 /* Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head
    (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap. */
 [data-formato="telefono"] [data-pagina="planner"] > section {

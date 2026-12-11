@@ -19,7 +19,7 @@ import { SENZA_FILTRO, nomeDelFiltro } from "./FiltriUsati"
 import { tintaDi } from "./MisureDati"
 import { api } from "./api/client"
 import { costellazione } from "./costellazioni"
-import { type Chiave, maiuscola, meseEAnno, numero, t } from "./i18n"
+import { type Chiave, maiuscola, meseEAnno, numero, oreOSenzaDurata, t } from "./i18n"
 import { AConfronto, Protagonista, TuttoLArchivio, type VoceFuori } from "./NottiCarte"
 import { MENTRE_LEGGE_MS } from "./api/rilettura"
 import { TuttoDellaNotte } from "./TuttoDellaNotte"
@@ -30,7 +30,6 @@ import {
   cielo,
   esitoDi,
   giornoBreve,
-  oreDi,
   parolaDi,
   ripresa,
   sommaDelMese,
@@ -305,9 +304,9 @@ export function Notti() {
             </div>
             <div role="tablist" aria-label={t("nights.strip")} className="al-scelta al-scelta--segmentato al-scelta--sottili">
               {pista.map((n) => (
-                <a key={n.id} href="#" role="tab" aria-selected={n.id === scelto ? "true" : "false"} aria-label={`${titoloDi(n)}, ${oreDi(n.integration_s) ?? t("nights.untimed")}, ${n.site}`} onClick={gesto(() => scegli(n.id))} className="al-scelta__voce">
+                <a key={n.id} href="#" role="tab" aria-selected={n.id === scelto ? "true" : "false"} aria-label={`${titoloDi(n)}, ${oreOSenzaDurata(n.integration_s, n.untimed)}, ${n.site}`} onClick={gesto(() => scegli(n.id))} className="al-scelta__voce">
                   {giornoBreve(n)}
-                  <span className="al-notti__testo-21">{oreDi(n.integration_s) ?? t("nights.untimed")}</span>
+                  <span className="al-notti__testo-21">{oreOSenzaDurata(n.integration_s, n.untimed)}</span>
                 </a>
               ))}
             </div>
@@ -452,7 +451,7 @@ function inStriscia(n: Notte, prima: Notte | undefined, scelta: boolean, on: () 
     esito: c.esito === -1 ? "mancante" : c.esito,
     pillT: c.striscia,
     ...(r ? { rip: r } : {}),
-    hours: oreDi(n.integration_s) ?? t("nights.untimed"),
+    hours: oreOSenzaDurata(n.integration_s, n.untimed),
     range: n.site,
     on,
   }
@@ -498,10 +497,10 @@ function CalendarioDelMese({
       mese={numMese - 1}
       giorni={giorni}
       {...(mese.tonight.startsWith(mese.month) ? { oggi: Number(mese.tonight.slice(8, 10)) } : {})}
-      sub={sommaDelMese(mese.nights, mese.integration_s)}
+      sub={sommaDelMese(mese.nights, mese.integration_s, mese.untimed)}
       {...(formato === "desktop"
         ? {
-            numero: oreDi(mese.integration_s) ?? t("nights.month.noHours"),
+            numero: oreOSenzaDurata(mese.integration_s, mese.untimed),
             numeroL: t("nights.month.at", { mese: nome }),
             conta,
           }

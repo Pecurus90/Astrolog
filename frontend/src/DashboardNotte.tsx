@@ -87,7 +87,7 @@ function testaDellaNotte(s: Stanotte, w: Breve | null): Testa {
         : t("dashboard.head.polar.sub"),
     }
   }
-  if (!w || !w.verdict || w.exposure_hours == null) {
+  if (!w || !w.verdict || w.exposure_s == null) {
     return {
       label: t("dashboard.head.darkComputed"),
       value: s.dark_s ? oreEMinuti(s.dark_s) : "?",
@@ -100,7 +100,7 @@ function testaDellaNotte(s: Stanotte, w: Breve | null): Testa {
   const tinta = TINTA[p.esito]
   return {
     label: t("dashboard.head.exposure"),
-    value: orePosa(w.exposure_hours),
+    value: orePosa(w.exposure_s),
     pill: p.testo,
     tinta: tinta ? { bg: tinta.fondo, fg: tinta.testo } : NEUTRA,
     sub: sottoDellaNotte(s, w),

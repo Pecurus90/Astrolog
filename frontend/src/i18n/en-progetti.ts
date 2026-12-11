@@ -68,7 +68,6 @@ export const enProgetti = {
   "projects.offers.all": "All finished",
   "projects.offers.choose": "I choose \u2197",
   "projects.offers.later": "Decide later",
-  "projects.zero": "0 h",
 
   "projects.months.lessThanOne": "less than a month",
   "projects.months.one": "1 month",

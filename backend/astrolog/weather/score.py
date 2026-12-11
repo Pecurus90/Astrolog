@@ -5,6 +5,7 @@ import math
 from collections.abc import Sequence
 
 from ..levels import MoonRule, Verdict, moon_level
+from ..units import SECONDS_PER_HOUR
 from . import judge
 from .judge import Measure
 from .verdict import Hour, Summary, is_clear, mean_of, shown, weighted, when, window
@@ -42,15 +43,20 @@ def narrowband_only(h: Hour, rule: MoonRule) -> bool:
     )
 
 
-def _split(kept: float, narrow: float, known: bool) -> dict[str, float | None]:
+def _seconds(weighted_light: float) -> int:
+    """Transparency 0-100 times hours of window, as whole seconds of Ore di posa."""
+    return round(weighted_light / 100 * SECONDS_PER_HOUR)
+
+
+def _split(kept: float, narrow: float, known: bool) -> dict[str, int | None]:
     """The exposure by the Moon's band, only where the hours know the Moon (the forecast does,
-    the history does not). The broadband part is the rest: the two add up, tenth for tenth."""
+    the history does not). The broadband part is the rest: the two add up, second for second."""
     if not known:
-        return {"broadband_exposure_hours": None, "narrowband_exposure_hours": None}
-    narrow_h = round(narrow / 100, 1)
+        return {"broadband_exposure_s": None, "narrowband_exposure_s": None}
+    narrow_s = _seconds(narrow)
     return {
-        "broadband_exposure_hours": round(round(kept / 100, 1) - narrow_h, 1),
-        "narrowband_exposure_hours": narrow_h,
+        "broadband_exposure_s": _seconds(kept) - narrow_s,
+        "narrowband_exposure_s": narrow_s,
     }
 
 
@@ -69,11 +75,11 @@ def shown_clarity(value: float) -> int:
     return near if verdict_of(near) == verdict_of(value) else math.floor(value)
 
 
-def hourly_exposure(hours: Sequence[Hour]) -> dict[str, float]:
-    """Each window hour's Ore di posa, weighed by its share of dark as `assess` weighs it: summed
-    they make the night's. Hours outside the window, or without clouds, are absent."""
+def hourly_exposure(hours: Sequence[Hour]) -> dict[str, int]:
+    """Each window hour's Ore di posa in whole seconds, weighed as `assess` weighs it: the sum may
+    miss the night's by a few seconds. Hours outside the window, or without clouds, are absent."""
     shares, _ = weighted(hours)
-    return {h.at: round(t * w / 100, 2) for h, w in shares if (t := transparency(h)) is not None}
+    return {h.at: _seconds(t * w) for h, w in shares if (t := transparency(h)) is not None}
 
 
 def assess(hours: Sequence[Hour], rule: MoonRule = _FACTORY) -> Summary:
@@ -107,12 +113,12 @@ def assess(hours: Sequence[Hour], rule: MoonRule = _FACTORY) -> Summary:
         shown_until=shown_until,
         wind_700hpa_kmh=mean_of(night, "wind_700hpa_kmh"),
         transparency=clarity,
-        exposure_hours=round(kept / 100, 1) if clarity is not None else None,
+        exposure_s=_seconds(kept) if clarity is not None else None,
         **_split(
             kept,
             narrow,
             clarity is not None and any("moon_illumination_pct" in h.values for h, _ in shares),
         ),
-        dark_hours=round(dark, 1),
+        dark_s=round(dark * SECONDS_PER_HOUR),
         without_aerosol=any(h.values.get("aerosol_optical_depth") is None for h, _ in shares),
     )

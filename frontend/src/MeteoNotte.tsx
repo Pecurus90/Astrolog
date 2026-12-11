@@ -6,7 +6,7 @@ import type { Formato } from "./componenti/Tema"
 import { type Chiave, numero, oraDelSito, t } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { type Accesa, MeteoCielo, oreSotto, UMIDITA } from "./MeteoCielo"
-import { type Codice, type Meteo, type Notte, buioDellaNotte, protagonista } from "./MeteoDati"
+import { type Codice, type Meteo, type Notte, capiDellaFinestra, protagonista } from "./MeteoDati"
 
 export type Obiettivo = "deep" | "sole"
 
@@ -190,7 +190,7 @@ function ChiaveDelleFasce({ notte: n }: { notte: Notte }) {
   const ultima = fasce[fasce.length - 1]
   const alba = ultima?.kind === "day" ? ultima.starts_at : null
   const tipi = new Set(fasce.map((f) => f.kind))
-  const buio = buioDellaNotte(n, true)
+  const buio = capiDellaFinestra(n, true)
   const voci: { n: string; o: number }[] = [
     {
       n: tramonto

@@ -30,8 +30,8 @@ import {
   numero,
   oraDelSito,
   orario,
+  oreEMinuti,
   t,
-  alPiu,
 } from "./i18n"
 import { useAggiorna } from "./api/previsione"
 
@@ -341,7 +341,7 @@ function Curva({ notte: n }: { notte: NotteMeteo }) {
         >
           {n.moonless_dark_s != null && (
             <span>
-              {t("dashboard.next.moonless", { n: numero(Math.round(n.moonless_dark_s / 3600)) })}
+              {t("dashboard.next.moonless", { n: oreEMinuti(n.moonless_dark_s) })}
               {n.moon_event != null && " \u00b7"}
             </span>
           )}
@@ -479,7 +479,7 @@ export function ProssimeNotti({
   const titolo = t("dashboard.next.title")
   const senzaMeteo = (g: { date: string; dark_s: number }) => {
     const giorno = maiuscola(giornoENumero(g.date))
-    const ore = t("dashboard.next.dark", { ore: alPiu(g.dark_s / 3600, 1) })
+    const ore = t("dashboard.next.dark", { ore: oreEMinuti(g.dark_s) })
     const pillola = (
       <Pillola
         esito="mancante"

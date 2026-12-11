@@ -177,7 +177,7 @@ backfocus, setup, Deep sky.
 | quanto e' alto un corpo sull'orizzonte, in gradi: **negativo** quando sta sotto | `altitude_deg` | alto {n} gradi | altitudine (e' l'altezza del sito sul mare), elevazione, quota |
 | l'altezza della Luna campionata lungo la notte, per chi la disegna | `track` | l'andamento della notte | traiettoria, percorso, serie |
 | quanto in alto la Luna puo' arrivare **da questo sito**, mai di piu': il bordo alto del grafico, e dipende solo dalla latitudine | `ceiling_deg` | il tetto del sito | massimo, culmine, zenit |
-| ore fra i due crepuscoli astronomici | `dark_hours` | ore di buio | notte (e' `night`) |
+| ore fra i due crepuscoli astronomici | `dark_s` | ore di buio | notte (e' `night`) |
 | la notte divisa nei pezzi in cui il cielo e' sempre la stessa cosa, ognuno con **da quando a quando**: escono gia' divisi, perche' quali crepuscoli ci siano dipende da dove sei | `sky_bands` | le fasce del cielo | strisce, crepuscoli (che sono **tre** delle cinque), bande |
 | il Sole sopra l'orizzonte | `day` (una fascia) | giorno | luce |
 | il Sole fra l'orizzonte e sei gradi sotto: fuori serve gia' la luce artificiale | `civil` | crepuscolo civile | imbrunire, tramonto (che e' l'istante) |

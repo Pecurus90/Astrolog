@@ -101,7 +101,7 @@ describe("la carta Progetti in corso", () => {
     expect(c.getByText(/mosaico, 2 pannelli · 11 h 45 di 15 h/)).toBeDefined()
     expect(c.getAllByText("Hα 6 h 10")).toHaveLength(2)
     expect(c.getByText("pannello 1: 6 h · pannello 2: 5 h 45")).toBeDefined()
-    expect(c.getByText("4,1 ore")).toBeDefined()
+    expect(c.getByText("4 h 06")).toBeDefined()
     expect(c.getByText("22:10")).toBeDefined()
     expect(c.getByText("74°")).toBeDefined()
     expect(c.queryByText("M 101")).toBeNull() // in attesa: non e' in corso

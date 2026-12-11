@@ -24,8 +24,10 @@ import {
   estremi,
   giornoMeseAnno,
   maiuscola,
+  nessunaDurata,
   numero,
   oreEMinuti,
+  oreOSenzaDurata,
   t,
 } from "./i18n"
 import { MisureDeiFrame } from "./MisureDeiFrame"
@@ -109,10 +111,9 @@ function lingueDi(r: Dettaglio["row"]): Linguetta[] | null {
       ottica: p.optics ?? t("gear.rig.noOptics"),
       camera: p.camera ?? t("gear.rig.noCamera"),
     }),
-    sotto:
-      p.integration_s > 0
-        ? oreEMinuti(p.integration_s)
-        : t("window.frames", { n: numero(p.frames) }),
+    sotto: !nessunaDurata(p.integration_s, p.untimed)
+      ? oreEMinuti(p.integration_s)
+      : t("window.frames", { n: numero(p.frames) }),
   }))
 }
 
@@ -329,7 +330,7 @@ function Testa({
   onDopo?: (() => void) | undefined
 }) {
   const r = d.row
-  const conOre = r.integration_s > 0
+  const conOre = !nessunaDurata(r.integration_s, r.untimed)
   const frame = t("window.frames", { n: numero(r.frames) })
   const grande = conOre ? oreEMinuti(r.integration_s) : frame
   const sotto = !conOre
@@ -483,7 +484,7 @@ function LeNotti({ d, formato }: { d: Dettaglio; formato: Formato }) {
           {t("object.nights.sub", { nome: d.row.name ?? d.row.key })}
         </span>
       </span>
-      {d.nights.map(({ night: n, frames, integration_s }) => {
+      {d.nights.map(({ night: n, frames, integration_s, untimed }) => {
         const c = cielo(n)
         const l = luna(n)
         const data = dataLunga(n.night_date)
@@ -499,7 +500,7 @@ function LeNotti({ d, formato }: { d: Dettaglio; formato: Formato }) {
               <span className="al-c-riepilogo__testo-8">{n.site}</span>
             </span>
             <span className="al-c-riepilogo__testo-21">
-              {integration_s > 0 ? oreEMinuti(integration_s) : t("window.untimed")}
+              {oreOSenzaDurata(integration_s, untimed)}
             </span>
             <span className="al-c-riepilogo__testo-22 al-c-riepilogo__solo-desk">
               {t("window.frames", { n: numero(frames) })}

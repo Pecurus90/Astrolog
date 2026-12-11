@@ -26,8 +26,8 @@ const METEO: Notte["weather"] = {
   window: "dark",
   window_hours: 9,
   transparency: 88,
-  exposure_hours: 2.2,
-  dark_hours: 4,
+  exposure_s: 7920,
+  dark_s: 14400,
   without_aerosol: false,
   sky_word: "scattered",
   cloud_shown_pct: 8,
@@ -48,7 +48,7 @@ const PIENA: Notte = {
   site: "Cima Ekar",
   site_source: "detected",
   site_from: "frames",
-  shooting: { kind: "mixed", broadband_hours: 3.5, dark_hours: 7.5 },
+  shooting: { kind: "mixed", broadband_s: 12600, dark_s: 27000 },
   frames: 3,
   integration_s: 10800,
   untimed: 0,
@@ -59,8 +59,8 @@ const PIENA: Notte = {
     oggetto("m-27", 600, 5),
   ],
   filters: [
-    { name: "Ha", passband: "HA", frames: 2, integration_s: 7200 },
-    { name: "OIII", passband: "OIII", frames: 1, integration_s: 3600 },
+    { name: "Ha", passband: "HA", frames: 2, integration_s: 7200, untimed: 0 },
+    { name: "OIII", passband: "OIII", frames: 1, integration_s: 3600, untimed: 0 },
   ],
   moon: { phase_key: "waxing_gibbous", illumination_pct: 69, lit_side: "right" },
   weather: METEO,
@@ -75,10 +75,11 @@ const SENZA_FUSO: Notte = {
   site_from: "home",
   shooting: null,
   integration_s: 0,
-  objects: [oggetto("m-31", 0, 0)],
+  untimed: 3,
+  objects: [{ ...oggetto("m-31", 0, 0), untimed: 1 }],
   filters: [],
   moon: null,
-  weather: { ...METEO, state: "unknown", verdict: null, exposure_hours: null },
+  weather: { ...METEO, state: "unknown", verdict: null, exposure_s: null },
 }
 
 const conRouter = (ui: ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>)
@@ -147,7 +148,7 @@ describe("la protagonista sul desktop", () => {
     expect(pillola.textContent).toContain("buona")
     expect(una(carta, ".al-notti__testo-6").textContent).toBe("Nuvole sparse, in media 8%")
     expect(una(carta, ".al-notti__colonna-2 .al-notti__testo-2").textContent).toBe(
-      "2,2 ore di posa su 4 di buio",
+      "2 h 12 di posa su 4 h di buio",
     )
   })
 
@@ -290,7 +291,7 @@ describe("la protagonista sul telefono", () => {
     expect(una(carta, ".al-notti__riga-30 .al-notti__testo-11").textContent).toBe("cielo")
     expect(una(carta, ".al-notti__riga-30 .al-pillola").className).toContain("al-pillola--buona")
     expect(una(carta, ".al-notti__testo-23").textContent).toBe("Nuvole sparse, in media 8%")
-    expect(una(carta, ".al-notti__testo-27").textContent).toBe("2,2 ore di posa su 4 di buio")
+    expect(una(carta, ".al-notti__testo-27").textContent).toBe("2 h 12 di posa su 4 h di buio")
     expect(
       within(una(carta, ".al-notti__colonna-16"))
         .getAllByRole("img")[0]
@@ -386,7 +387,7 @@ describe("A confronto", () => {
     const teste = testi(una(carta, ".al-notti__griglia-5"), "span")
     expect(teste[4]).toBe("cielo · senza aerosol")
     expect(riga(carta, 0).getAttribute("aria-label")).toContain(
-      "2,2 di posa su 4 ore · senza aerosol",
+      "2 h 12 di posa su 4 h · senza aerosol",
     )
   })
 
@@ -415,7 +416,7 @@ describe("A confronto", () => {
     expect(una(r, ".al-notti__blocco-5").textContent).toBe("Cima Ekar")
     expect(una(r, ".al-notti__blocco-6").textContent).toBe("M-51 · M-101 · M-13 e 1 altro")
     expect(una(r, ".al-notti__testo-12").textContent).toBe("3 h")
-    expect(testi(r, ".al-notti__testo-13")).toEqual(["3 frame", "2,2 di posa su 4 ore"])
+    expect(testi(r, ".al-notti__testo-13")).toEqual(["3 frame", "2 h 12 di posa su 4 h"])
     expect(una(r, ".al-notti__blocco-7").textContent).toBe("Ha · OIII")
     expect(una(r, ".al-pillola").className).toContain("al-pillola--buona")
     expect(una(r, ".al-pillola").className).toContain("al-pillola--minima")
@@ -531,7 +532,7 @@ describe("Tutto l'archivio", () => {
     )
     expect(una(carta, ".al-notti__riga-19 .al-notti__testo-17").textContent).toBe("12")
     expect(una(carta, ".al-notti__riga-19 .al-notti__testo-5").textContent).toBe("notti")
-    expect(una(carta, ".al-notti__blocco-8").textContent).toBe("5 oggetti · 400 frame · 10 ore")
+    expect(una(carta, ".al-notti__blocco-8").textContent).toBe("5 oggetti · 400 frame · 10 h")
     expect(una(carta, ".al-notti__blocco-9").textContent).toBe(
       "Le copie calibrate non sono contate.",
     )
@@ -604,7 +605,7 @@ describe("Tutto l'archivio", () => {
     expect(una(carta, ".al-notti__riga-33 .al-notti__testo-30").textContent).toBe("12")
     expect(una(carta, ".al-notti__riga-33 .al-notti__testo-26").textContent).toBe("notti")
     expect(una(carta, ":scope > .al-notti__testo-18").textContent).toBe(
-      "5 oggetti · 400 frame · 10 ore",
+      "5 oggetti · 400 frame · 10 h",
     )
     expect(una(carta, ".al-notti__testo-31").textContent).toBe("fuori da ogni notte")
     const voci = [...carta.querySelectorAll<HTMLElement>(".al-notti__riga-34")]

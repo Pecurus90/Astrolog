@@ -5,7 +5,16 @@ import { api } from "./api/client"
 import { Avviso } from "./componenti/Avviso"
 import { ESITO, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import type { components } from "./api/schema"
-import { type Chiave, giornoEMese, numero, oraDelSito, t, unDecimale, unite } from "./i18n"
+import {
+  type Chiave,
+  POSA_MINIMA_S,
+  giornoEMese,
+  numero,
+  oraDelSito,
+  oreEMinuti,
+  t,
+  unite,
+} from "./i18n"
 
 /**
  * Stanotte (Telaio v76, pastiglia v70): la pastiglia dice il sito e apre il pannello col sito, la
@@ -102,11 +111,11 @@ function verdettoDelMeteo(notte: Notte): string {
   if (meteo?.verdict == null) return t("tonight.weather.none")
   const { segno, esito } = VERDETTI[meteo.verdict]
   const verdetto = t("frame.tonight.verdict", { segno, esito: t(esito) })
-  const ore = meteo.exposure_hours ?? null
-  if (ore === null) return verdetto
-  return ore === 0
+  const secondi = meteo.exposure_s ?? null
+  if (secondi === null) return verdetto
+  return secondi < POSA_MINIMA_S
     ? t("frame.tonight.exposure.none", { verdetto })
-    : t("frame.tonight.exposure", { verdetto, ore: unDecimale(ore) })
+    : t("frame.tonight.exposure", { verdetto, ore: oreEMinuti(secondi) })
 }
 
 type Tratto = components["schemas"]["DarkStretchOut"]

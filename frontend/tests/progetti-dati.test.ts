@@ -11,10 +11,10 @@ import {
   anelloDi,
   corsaDi,
   durataDi,
+  fatteDi,
   nomeDi,
   ordina,
   ordinaStanotte,
-  oreDi,
   riempimento,
   sottoDi,
   statoDi,
@@ -51,12 +51,6 @@ const r = (campi: Record<string, unknown> = {}) => ({ ...BASE, ...campi }) as un
 const nomi = (righe: Riga[]) => righe.map((p) => p.object_name)
 
 describe("le ore e le durate", () => {
-  it("niente ore si scrive 0 h, qualche secondo no", () => {
-    expect(oreDi(0)).toBe("0 h")
-    expect(oreDi(60)).toBe("< 6 min")
-    expect(oreDi(9000)).toBe("2 h 30")
-  })
-
   it("una durata in mesi si dice in anni e mesi", () => {
     expect(durataDi(0)).toBe("meno di un mese")
     expect(durataDi(1)).toBe("1 mese")
@@ -112,6 +106,14 @@ describe("la riga di stato", () => {
     // #141: frames without a duration are said, as the Archive says them
     expect(sottoDi(r({ untimed: 3 }))).toBe("di 8 h · 3 senza durata")
     expect(sottoDi(r({ goal_s: null, untimed: 1 }))).toBe("senza obiettivo · 1 senza durata")
+  })
+
+  it("frame tutti senza tempo: «senza durata», non «0 h · 1 senza durata» (#141)", () => {
+    expect(fatteDi(0, 1)).toBe("senza durata")
+    expect(fatteDi(0, 0)).toBe("0 h")
+    expect(fatteDi(3600, 2)).toBe("1 h · 2 senza durata")
+    // the count is already said where the hours are
+    expect(sottoDi(r({ done_s: 0, untimed: 1 }))).toBe("di 8 h")
   })
 })
 

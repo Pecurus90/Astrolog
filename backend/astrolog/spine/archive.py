@@ -404,11 +404,14 @@ _LEFT_BY_FILTER = (
 )
 # Unresolved frames per filter, counted live from the frames.
 _LIVE_LEFT_BY_FILTER = _LEFT_BY_FILTER.format(
-    aggregate=counts.AGGREGATE, source="frames f", where=UNRESOLVED, group="GROUP BY x.id"
+    aggregate=f"{counts.AGGREGATE}, {counts.UNTIMED}",
+    source="frames f",
+    where=UNRESOLVED,
+    group="GROUP BY x.id",
 )
 # Unresolved frames per filter, as `archive_rows.write` left them.
 _WRITTEN_LEFT_BY_FILTER = _LEFT_BY_FILTER.format(
-    aggregate="f.frames, f.integration_s", source="archive_row_filters f",
+    aggregate="f.frames, f.integration_s, f.untimed", source="archive_row_filters f",
     where="f.row_key IS NULL", group="",
 )  # fmt: skip
 

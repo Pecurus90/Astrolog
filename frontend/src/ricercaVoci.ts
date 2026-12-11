@@ -1,5 +1,5 @@
 import type { components } from "./api/schema"
-import { type Chiave, dateLette, notte, numero, oreEMinuti, t } from "./i18n"
+import { type Chiave, dateLette, nessunaDurata, notte, numero, oreEMinuti, t } from "./i18n"
 import { SEZIONI } from "./Impostazioni"
 import { PAGINE } from "./pagine"
 
@@ -193,11 +193,11 @@ export function contoDi(g: Gruppo): string {
     : numero(g.totale)
 }
 
-/** Frame e ore coi minuti come la tavola (`3 h 24`, `< 6 min`); senza durata "senza durata", mai "0 h".
+/** Frame e ore coi minuti come la tavola (`3 h 24`, `< 6 min`); "senza durata" se nessuno la dice.
  *  Con frame in parte senza durata, dopo le ore anche quanti. */
 function quanto(frame: number, secondi: number, senza: number | null): string {
   const n = t("search.frames", { n: numero(frame) })
-  if (secondi <= 0) return t("search.untimed", { frame: n })
+  if (nessunaDurata(secondi, senza ?? 0)) return t("search.untimed", { frame: n })
   const ore = t("search.timed", { frame: n, ore: oreEMinuti(secondi) })
   return senza ? t("search.untimed.some", { testo: ore, n: numero(senza) }) : ore
 }

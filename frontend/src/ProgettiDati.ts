@@ -4,6 +4,7 @@ import {
   giornoENumero,
   giornoMeseAnno,
   meseEAnno,
+  nessunaDurata,
   nomeDelMese,
   numero,
   oreEMinuti,
@@ -20,9 +21,6 @@ export const GRUPPI: readonly Gruppo[] = ["running", "waiting", "stalled", "fini
 
 /** The project's name: the user's, or its object. */
 export const nomeDi = (p: Riga): string => p.name ?? p.object_name
-
-/** Hours as the board writes them (`AL.ore`), "0 h" for nothing. */
-export const oreDi = (s: number): string => (s > 0 ? oreEMinuti(s) : t("projects.zero"))
 
 /** "1 anno e 5 mesi", from the whole months the API counted. */
 export function durataDi(mesi: number): string {
@@ -49,7 +47,7 @@ export function statoDi(p: Riga): string {
       if (p.next_night === null) return t("projects.row.noNight")
       return t("projects.row.next", {
         giorno: giornoENumero(p.next_night.night_date, true),
-        ore: oreDi(p.next_night.visible_s),
+        ore: oreEMinuti(p.next_night.visible_s),
       })
     case "waiting":
       return p.back_month === null
@@ -68,14 +66,19 @@ export function sottoDi(p: Riga): string {
     p.goal_s === null
       ? t("projects.row.noGoal")
       : p.over_s > 0
-        ? t("projects.row.over", { ore: oreDi(p.over_s) })
-        : t("projects.row.of", { ore: oreDi(p.goal_s) })
-  return conSenzaDurata(sotto, p.untimed)
+        ? t("projects.row.over", { ore: oreEMinuti(p.over_s) })
+        : t("projects.row.of", { ore: oreEMinuti(p.goal_s) })
+  // all frames untimed: the hours beside already say "senza durata"
+  return nessunaDurata(p.done_s, p.untimed) ? sotto : conSenzaDurata(sotto, p.untimed)
 }
 
 /** A text with its frames without a duration after it, as the Archive says them (#141). */
-export const conSenzaDurata = (testo: string, senza: number): string =>
+const conSenzaDurata = (testo: string, senza: number): string =>
   senza > 0 ? testo + PUNTO + t("projects.untimed", { n: numero(senza) }) : testo
+
+/** A filter's done hours with its untimed frames after them; all untimed: "senza durata" (#141). */
+export const fatteDi = (secondi: number, senza: number): string =>
+  nessunaDurata(secondi, senza) ? t("ui.untimed") : conSenzaDurata(oreEMinuti(secondi), senza)
 
 /** The ring's text: the percentage, a tick from the goal on, a dash without one. */
 export const anelloDi = (p: Riga): string =>

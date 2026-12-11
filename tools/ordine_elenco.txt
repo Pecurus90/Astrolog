@@ -34,7 +34,6 @@ knip	frontend/src/SelezioneDati.ts	types Grafico
 knip	frontend/src/SelezioneDati.ts	types StatoFrame
 knip	frontend/src/SezioneProgettiFiniti.tsx	exports chiaveDi
 knip	frontend/src/SezioneSenzaData.tsx	exports dataScritta
-knip	frontend/src/TempoDellePose.tsx	files src/TempoDellePose.tsx
 knip	frontend/src/Vuoto.tsx	exports AzioniDelVuoto
 knip	frontend/src/Vuoto.tsx	exports NotaDelVuoto
 knip	frontend/src/api/salvataggio.ts	types ProgettoNuovo

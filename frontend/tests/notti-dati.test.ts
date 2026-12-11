@@ -16,7 +16,6 @@ import {
   numeri,
   oggetti,
   oggettiInFila,
-  oreDi,
   parolaDi,
   ripresa,
   segnoDi,
@@ -35,8 +34,8 @@ const METEO: Meteo = {
   window: "dark",
   window_hours: 9,
   transparency: 88,
-  exposure_hours: 7.9,
-  dark_hours: 9.4,
+  exposure_s: 28440,
+  dark_s: 33840,
   without_aerosol: false,
   sky_word: "scattered",
   cloud_shown_pct: 8,
@@ -117,11 +116,6 @@ describe("data e sito", () => {
       "dalla tua risposta in Da confermare",
     )
   })
-
-  it("zero secondi non sono ore", () => {
-    expect(oreDi(0)).toBeNull()
-    expect(oreDi(5400)).toBe("1 h 30")
-  })
 })
 
 describe("il cielo di una notte", () => {
@@ -170,14 +164,14 @@ describe("il cielo di una notte", () => {
 
   it("un giorno d'arrivo conta solo se la notte e' in attesa", () => {
     expect(cielo(conMeteo({ verdict: null, arrives_on: "2026-10-05" }))).toEqual(SILENZIO)
-    expect(cielo(conMeteo({ exposure_hours: null, arrives_on: "2026-10-05" }))).toEqual(SILENZIO)
+    expect(cielo(conMeteo({ exposure_s: null, arrives_on: "2026-10-05" }))).toEqual(SILENZIO)
   })
 
   it("senza verdetto, o senza ore di posa, e' senza meteo", () => {
     expect(cielo(conMeteo({ verdict: null }))).toEqual(SILENZIO)
-    expect(cielo(conMeteo({ exposure_hours: null }))).toEqual(SILENZIO)
+    expect(cielo(conMeteo({ exposure_s: null }))).toEqual(SILENZIO)
     const senzaPosa: Meteo = { ...METEO }
-    delete senzaPosa.exposure_hours
+    delete senzaPosa.exposure_s
     expect(cielo({ ...NOTTE, weather: senzaPosa })).toEqual(SILENZIO)
   })
 
@@ -186,8 +180,8 @@ describe("il cielo di una notte", () => {
       esito: 0,
       pillola: "buona",
       titolo: "Nuvole sparse, in media 8%",
-      sotto: "7,9 ore di posa su 9 di buio",
-      corto: "7,9 di posa su 9 ore",
+      sotto: "7 h 54 di posa su 9 h 24 di buio",
+      corto: "7 h 54 di posa su 9 h 24",
       striscia: "buona",
       tacche: { tutte: 9, piene: 8 },
       modificaSito: false,
@@ -198,8 +192,8 @@ describe("il cielo di una notte", () => {
     const c = cielo(conMeteo({ verdict: "nogo", without_aerosol: true }))
     expect(c.esito).toBe(2)
     expect(c.pillola).toBe("non adatta")
-    expect(c.sotto).toBe("7,9 ore di posa su 9 di buio · senza aerosol")
-    expect(c.corto).toBe("7,9 di posa su 9 ore")
+    expect(c.sotto).toBe("7 h 54 di posa su 9 h 24 di buio · senza aerosol")
+    expect(c.corto).toBe("7 h 54 di posa su 9 h 24")
   })
 
   it("senza parola del cielo il titolo e' vuoto; senza nuvole la media e' zero", () => {
@@ -210,31 +204,31 @@ describe("il cielo di una notte", () => {
   })
 
   it("col Sole solo sotto l'orizzonte dice le ore visibili e niente tacche", () => {
-    const c = cielo(conMeteo({ verdict: "marginal", window: "sun_down", dark_hours: 2.4 }))
+    const c = cielo(conMeteo({ verdict: "marginal", window: "sun_down", dark_s: 8640 }))
     expect(c).toEqual({
       esito: 1,
       pillola: "incerta",
       titolo: "Nuvole sparse, in media 8%",
-      sotto: "2 ore visibili col Sole sotto l’orizzonte",
-      corto: "2 ore visibili, senza buio",
+      sotto: "2 h 24 visibili col Sole sotto l’orizzonte",
+      corto: "2 h 24 visibili, senza buio",
       striscia: "incerta",
       tacche: null,
       modificaSito: false,
     })
-    expect(cielo(conMeteo({ window: "sun_down", dark_hours: 1 })).sotto).toBe(
-      "1 ora visibile col Sole sotto l’orizzonte",
+    expect(cielo(conMeteo({ window: "sun_down", dark_s: 3600 })).sotto).toBe(
+      "1 h visibili col Sole sotto l’orizzonte",
     )
   })
 
   it("col buio nautico (senza buio astronomico) lo dice, senza tacche", () => {
-    const c = cielo(conMeteo({ verdict: "marginal", window: "nautical", dark_hours: 3.2 }))
+    const c = cielo(conMeteo({ verdict: "marginal", window: "nautical", dark_s: 11520 }))
     expect([c.sotto, c.corto, c.tacche]).toEqual([
-      "3 ore visibili col Sole sotto −12°",
-      "3 ore visibili, Sole sotto −12°",
+      "3 h 12 visibili col Sole sotto −12°",
+      "3 h 12 visibili, Sole sotto −12°",
       null,
     ])
-    expect(cielo(conMeteo({ window: "nautical", dark_hours: 1 })).sotto).toBe(
-      "1 ora visibile col Sole sotto −12°",
+    expect(cielo(conMeteo({ window: "nautical", dark_s: 3600 })).sotto).toBe(
+      "1 h visibili col Sole sotto −12°",
     )
   })
 })
@@ -245,13 +239,13 @@ describe("la ripresa e la Luna", () => {
   })
 
   it("le ore di banda larga, o solo banda stretta", () => {
-    const larga = { kind: "broadband" as const, broadband_hours: 3.5, dark_hours: 7 }
+    const larga = { kind: "broadband" as const, broadband_s: 12600, dark_s: 25200 }
     expect(ripresa({ ...NOTTE, shooting: larga })).toEqual({
       tipo: "larga",
       testo: "3 h 30 di banda larga",
     })
     expect(
-      ripresa({ ...NOTTE, shooting: { ...larga, kind: "narrowband", broadband_hours: 0 } }),
+      ripresa({ ...NOTTE, shooting: { ...larga, kind: "narrowband", broadband_s: 0 } }),
     ).toEqual({
       tipo: "stretta",
       testo: "solo banda stretta",
@@ -293,7 +287,8 @@ describe("gli oggetti", () => {
   })
 
   it("ogni oggetto dice nome, ore e larghezza della barra; senza nome la chiave, senza tempo senza durata", () => {
-    const n = { ...NOTTE, objects: [oggetto("m-31", 5400, "M 31"), oggetto("ngc-7000", 0, null)] }
+    const muto = { ...oggetto("ngc-7000", 0, null), untimed: 1 }
+    const n = { ...NOTTE, objects: [oggetto("m-31", 5400, "M 31"), muto] }
     expect(oggetti(n).primi).toEqual([
       { nome: "M 31", ore: "1 h 30", larghezza: "40%" },
       { nome: "ngc-7000", ore: "senza durata", larghezza: "40%" },
@@ -313,7 +308,8 @@ describe("i filtri", () => {
     expect(filtri(NOTTE)).toEqual([
       { banda: "UNKNOWN", nome: "Filtro non indicato", frame: 3, secondi: 10800, peso: 1 },
     ])
-    expect(filtri({ ...NOTTE, integration_s: 0 })[0]?.secondi).toBeNull()
+    expect(filtri({ ...NOTTE, integration_s: 0, untimed: 3 })[0]?.secondi).toBeNull()
+    expect(filtri({ ...NOTTE, integration_s: 0 })[0]?.secondi).toBe(0)
   })
 
   it("una notte senza frame non ha pezzi", () => {
@@ -324,14 +320,22 @@ describe("i filtri", () => {
     const n = {
       ...NOTTE,
       filters: [
-        { name: "Ha", passband: "HA", frames: 2, integration_s: 7200 },
-        { name: "OIII", passband: "OIII", frames: 3, integration_s: 0 },
+        { name: "Ha", passband: "HA", frames: 2, integration_s: 7200, untimed: 0 },
+        { name: "OIII", passband: "OIII", frames: 3, integration_s: 0, untimed: 3 },
       ],
     }
     expect(filtri(n)).toEqual([
       { banda: "HA", nome: "Ha", frame: 2, secondi: 7200, peso: 7200 },
       { banda: "OIII", nome: "OIII", frame: 3, secondi: null, peso: 180 },
     ])
+  })
+
+  it("un filtro misurato a zero dice 0 h: senza durata solo se un frame non la dice (#141)", () => {
+    const n = {
+      ...NOTTE,
+      filters: [{ name: "L", passband: "L", frames: 2, integration_s: 0, untimed: 0 }],
+    }
+    expect(filtri(n)[0]?.secondi).toBe(0)
   })
 })
 
@@ -351,8 +355,14 @@ describe("i numeri della protagonista", () => {
     expect(numeri({ ...NOTTE, untimed: 2 }).sotto).toBe("3 frame · 2 senza durata")
   })
 
+  it("zero secondi sono una misura: 0 h, non senza durata (glossario, #141)", () => {
+    expect(numeri({ ...NOTTE, integration_s: 0, untimed: 0 }).grande).toBe("0 h")
+    const o = { key: "m31", name: "M 31", frames: 2, integration_s: 0, untimed: 0, bar_pct: 0 }
+    expect(oggetti({ ...NOTTE, objects: [o] }).primi[0]?.ore).toBe("0 h")
+  })
+
   it("senza ore: i frame grandi e il perche'", () => {
-    expect(numeri({ ...NOTTE, integration_s: 0, frames: 1 })).toEqual({
+    expect(numeri({ ...NOTTE, integration_s: 0, frames: 1, untimed: 1 })).toEqual({
       grande: "1 frame",
       parola: "senza durata",
       sotto: t("nights.notime"),
@@ -361,9 +371,10 @@ describe("i numeri della protagonista", () => {
 })
 
 describe("la somma del mese", () => {
-  it("nessuna notte, notti senza ore, notti con le ore", () => {
-    expect(sommaDelMese(0, 3600)).toBe("nessuna notte")
-    expect(sommaDelMese(1, 0)).toBe("1 notte")
-    expect(sommaDelMese(2, 18600)).toBe("2 notti · 5 h 10")
+  it("nessuna notte, notti senza durata, notti con le ore, anche zero (#141)", () => {
+    expect(sommaDelMese(0, 3600, 0)).toBe("nessuna notte")
+    expect(sommaDelMese(1, 0, 4)).toBe("1 notte")
+    expect(sommaDelMese(1, 0, 0)).toBe("1 notte · 0 h")
+    expect(sommaDelMese(2, 18600, 0)).toBe("2 notti · 5 h 10")
   })
 })

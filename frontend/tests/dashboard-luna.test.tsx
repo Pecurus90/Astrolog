@@ -199,6 +199,27 @@ describe("il calendario della Luna", () => {
     ).toBeDefined()
   })
 
+  it("ore senza Luna in ore e minuti; zero secondi ripresi sono 0 h, non senza durata (#141)", async () => {
+    const cal = calendario()
+    const giorni = cal["/api/v1/moon/calendar"].corpo.nights.map((g) =>
+      g.date === "2026-09-19"
+        ? { ...g, moonless_dark_s: 13320, shots: [{ ...g.shots[0], integration_s: 0, untimed: 0 }] }
+        : g,
+    )
+    await montaDashboard({
+      altre: {
+        "/api/v1/moon/calendar": {
+          stato: 200,
+          corpo: { ...cal["/api/v1/moon/calendar"].corpo, nights: giorni },
+        },
+      },
+    })
+    const giorno = await screen.findByRole("button", { name: /19 settembre/ })
+    expect(giorno.textContent).toBe("19! 3 h 42★")
+    fireEvent.click(giorno)
+    expect(await screen.findByText("★ Sabato 19 settembre · 0 h")).toBeDefined()
+  })
+
   it("i mesi: prima fermo al primo, dopo fino all'ultimo, e il giorno scelto si scorda", async () => {
     await montaDashboard()
     await screen.findByText("Settembre 2026")

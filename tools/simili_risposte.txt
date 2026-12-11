@@ -1748,3 +1748,339 @@ backend/astrolog/spine/project_read.py _nights -> backend/astrolog/spine/project
 backend/astrolog/spine/project_read.py _nights -> backend/astrolog/spine/nights.py page: diversa perche' quella e' una pagina delle Notti
 backend/astrolog/spine/project_read.py _nights -> backend/astrolog/vocab/filters.py shooting: diversa perche' quella somma i tratti di buio in un tipo
 backend/astrolog/spine/project_read.py _nights -> backend/astrolog/api/projects.py project_detail: diversa perche' quella e' la rotta della scheda intera
+frontend/src/ArchivioDati.ts testa -> backend/astrolog/spine/archive.py totals: diversa perche' quella conta i totali nel backend, questa li scrive in parole
+frontend/src/ArchivioDati.ts testa -> frontend/src/ArchivioDati.ts pezzi: diversa perche' quella scrive una riga dell'Archivio, questa la testa di tutto l'archivio
+frontend/src/ArchivioDati.ts testa -> frontend/src/ArchivioDati.ts pezziFuori: diversa perche' quella scrive la carta dei frame senza oggetto, questa la testa
+frontend/src/ArchivioDati.ts testa -> frontend/src/NottiDati.ts numeri: diversa perche' quella e' il numero grande di una notte, questa la testa dell'Archivio con oggetti e mosaici
+frontend/src/ArchivioDati.ts testa -> frontend/src/DashboardNotte.tsx testaDellaNotte: diversa perche' quella dice le ore di posa possibili stanotte, non l'archivio
+frontend/src/ArchivioDati.ts pezzi -> frontend/src/ArchivioDati.ts pezziFuori: diversa perche' quella e' la carta dei frame senza oggetto, senza nome comune, mosaico ne' produzioni
+frontend/src/ArchivioDati.ts pezzi -> frontend/src/ArchivioDati.ts testa: diversa perche' quella e' la testa di tutto l'archivio, non una riga
+frontend/src/ArchivioDati.ts pezzi -> backend/astrolog/api/archive.py items_of: diversa perche' quella legge le righe dal database, questa le scrive in parole
+frontend/src/ArchivioDati.ts pezzi -> frontend/src/Archivio.tsx chiedi: diversa perche' quella chiede la pagina all'API
+frontend/src/ArchivioDati.ts pezzi -> frontend/src/TempoDellePose.tsx TempoDellePose: diversa perche' quello e' un componente del solo tempo, questa da' tutti i pezzi della carta
+frontend/src/ArchivioDati.ts pezziFuori -> frontend/src/ArchivioDati.ts pezzi: diversa perche' quella e' la riga di un oggetto, con nome comune, mosaico e produzioni
+frontend/src/ArchivioDati.ts pezziFuori -> frontend/src/ProgettiDati.ts conSenzaDurata: diversa perche' quella aggiunge i frame senza durata a un testo dei Progetti
+frontend/src/ArchivioDati.ts pezziFuori -> frontend/src/TempoDellePose.tsx TempoDellePose: diversa perche' quello e' un componente del solo tempo
+frontend/src/ArchivioDati.ts pezziFuori -> frontend/src/ArchivioDati.ts testa: diversa perche' quella e' la testa dell'archivio
+frontend/src/ArchivioDati.ts pezziFuori -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella e' la sola parola delle ore, questa tutta la carta; la regola comune e' nessunaDurata
+frontend/src/CieloLista.tsx riga -> backend/astrolog/api/planner.py _list_row: diversa perche' quella compone la riga dell'API, questa la scrive in parole
+frontend/src/CieloLista.tsx riga -> frontend/src/pagine.tsx Planner: diversa perche' quella carica la pagina
+frontend/src/CieloLista.tsx riga -> backend/astrolog/api/planner.py planner_object_card: diversa perche' quella e' la scheda di un oggetto nel backend
+frontend/src/CieloLista.tsx riga -> frontend/src/PlannerInquadraStanotte.tsx righeDiStanotte: diversa perche' quella scrive finestra e massimo di Inquadra, non una riga di lista
+frontend/src/CieloLista.tsx riga -> frontend/src/Impostazioni.tsx Planner: diversa perche' quella carica la sezione delle Impostazioni
+frontend/src/CieloNotte.tsx CieloNotte -> frontend/src/PlannerScheda.tsx PlannerScheda: diversa perche' quella e' la scheda dell'oggetto, questa la curva della notte e l'anno
+frontend/src/CieloNotte.tsx CieloNotte -> frontend/src/PlannerInquadraComandi.tsx CartaDelloSchema: diversa perche' quella e' la carta dello schema di Inquadra
+frontend/src/CieloNotte.tsx CieloNotte -> frontend/src/PlannerInquadraStanotte.tsx SezioneStanotte: diversa perche' quella e' la sezione del telefono di Inquadra, senza l'anno
+frontend/src/CieloNotte.tsx CieloNotte -> frontend/src/CieloLista.tsx CieloLista: diversa perche' quella e' una delle tre liste
+frontend/src/CieloNotte.tsx CieloNotte -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' quella e' la carta del progetto
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/FiltriUsati.tsx BarraDeiFiltri: diversa perche' quella e' la barra vecchia v29 di altre pagine, con la sua legenda
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/RiepilogoComune.tsx FiltriInTesta: diversa perche' quella elenca tondi e nomi, senza barra ne' ore
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/componenti/Filtri.tsx Filtri: diversa perche' quelli sono i criteri di ricerca, non i filtri ottici
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/NottiDati.ts filtri: diversa perche' quella prepara i pezzi, questa li disegna
+frontend/src/componenti/BarraFiltri.tsx BarraFiltri -> frontend/src/SelezioneGrafico.tsx classeBarra: diversa perche' quella da' le classi di una barra del grafico della Selezione
+frontend/src/DashboardLuna.tsx DashboardLuna -> frontend/src/DashboardMeteo.tsx ProssimeNotti: diversa perche' quella e' la carta delle prossime notti col meteo
+frontend/src/DashboardLuna.tsx DashboardLuna -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' quella e' una riga dei progetti
+frontend/src/DashboardLuna.tsx DashboardLuna -> frontend/src/DashboardProgetti.tsx RigaTelefono: diversa perche' quella e' una riga dei progetti sul telefono
+frontend/src/DashboardLuna.tsx DashboardLuna -> frontend/src/Anno.tsx Desktop: diversa perche' quella e' la carta dell'anno
+frontend/src/DashboardLuna.tsx DashboardLuna -> frontend/src/Dashboard.tsx AnnoVuoto: diversa perche' quella e' l'anno prima della prima scansione
+frontend/src/DashboardMeteo.tsx ProssimeNotti -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' quella e' una riga dei progetti
+frontend/src/DashboardMeteo.tsx ProssimeNotti -> frontend/src/Dashboard.tsx DaRiprendere: diversa perche' quella dice le risposte rimaste a meta'
+frontend/src/DashboardMeteo.tsx ProssimeNotti -> frontend/src/Anno.tsx Desktop: diversa perche' quella e' la carta dell'anno
+frontend/src/DashboardMeteo.tsx ProssimeNotti -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' quella e' la carta della Luna col calendario
+frontend/src/DashboardMeteo.tsx ProssimeNotti -> frontend/src/Dashboard.tsx PassoDelVia: diversa perche' quella e' un passo di Per cominciare
+frontend/src/DashboardProgetti.tsx sottoTitolo -> frontend/src/RiepilogoComune.tsx righe: diversa perche' quella mette in fila i pezzi di un setup
+frontend/src/DashboardProgetti.tsx sottoTitolo -> frontend/src/disegnoDelTreno.ts pezziDelTreno: diversa perche' quella ordina gli strumenti del treno
+frontend/src/DashboardProgetti.tsx sottoTitolo -> frontend/src/ProgettiDati.ts sottoDi: diversa perche' quella e' la riga piccola della lista dei Progetti, la usa e aggiunge banda e finestra
+frontend/src/DashboardProgetti.tsx sottoTitolo -> frontend/src/pagine.tsx Dashboard: diversa perche' quella carica la pagina
+frontend/src/DashboardProgetti.tsx sottoTitolo -> frontend/src/ProgettiNotti.tsx voci: diversa perche' quella scrive le righe delle notti di un progetto
+frontend/src/DashboardProgetti.tsx stanotteDi -> frontend/src/ProgettiDati.ts ordinaStanotte: diversa perche' quella ordina i progetti, non scrive le celle
+frontend/src/DashboardProgetti.tsx stanotteDi -> frontend/src/DashboardProgetti.tsx RigaTelefono: diversa perche' quella disegna la riga e usa queste celle
+frontend/src/DashboardProgetti.tsx stanotteDi -> frontend/src/DashboardDati.ts orePosa: diversa perche' quella scrive le ore di posa della notte da exposure_hours, in ore e decimi dell'API
+frontend/src/DashboardProgetti.tsx stanotteDi -> frontend/src/DashboardProgetti.tsx DashboardProgetti: diversa perche' quella e' la carta intera
+frontend/src/DashboardProgetti.tsx stanotteDi -> frontend/src/pagine.tsx Dashboard: diversa perche' quella carica la pagina
+frontend/src/DashboardProgetti.tsx RigaDesktop -> frontend/src/DashboardProgetti.tsx RigaTelefono: diversa perche' la tavola da' al telefono un'altra disposizione, coi pezzi comuni in stanotteDi e sottoTitolo
+frontend/src/DashboardProgetti.tsx RigaDesktop -> frontend/src/DashboardMeteo.tsx ProssimeNotti: diversa perche' quella e' la carta delle prossime notti
+frontend/src/DashboardProgetti.tsx RigaDesktop -> frontend/src/Anno.tsx Desktop: diversa perche' quella e' la carta dell'anno
+frontend/src/DashboardProgetti.tsx RigaDesktop -> frontend/src/Dashboard.tsx PassoDelVia: diversa perche' quella e' un passo di Per cominciare
+frontend/src/DashboardProgetti.tsx RigaDesktop -> frontend/src/Dashboard.tsx AnnoVuoto: diversa perche' quella e' l'anno vuoto
+frontend/src/DashboardProgetti.tsx RigaTelefono -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' la tavola da' al desktop un'altra disposizione, coi pezzi comuni in stanotteDi e sottoTitolo
+frontend/src/DashboardProgetti.tsx RigaTelefono -> frontend/src/Anno.tsx Desktop: diversa perche' quella e' la carta dell'anno
+frontend/src/DashboardProgetti.tsx RigaTelefono -> frontend/src/DashboardMeteo.tsx ProssimeNotti: diversa perche' quella e' la carta delle prossime notti
+frontend/src/DashboardProgetti.tsx RigaTelefono -> frontend/src/Dashboard.tsx PassoDelVia: diversa perche' quella e' un passo di Per cominciare
+frontend/src/DashboardProgetti.tsx RigaTelefono -> frontend/src/Anno.tsx Anello: diversa perche' quello e' l'anello dei filtri dell'anno, non l'avanzamento di un progetto
+frontend/src/Domanda.tsx rigaDeiFrame -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella e' la sola parola delle ore, questa la riga con pannelli, frame e quanti senza durata
+frontend/src/Domanda.tsx rigaDeiFrame -> frontend/src/Domanda.tsx provaDellaDurata: diversa perche' quella e' la prova della durata, con la sua riga tenue
+frontend/src/Domanda.tsx rigaDeiFrame -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella scrive i testi della ricerca, coi suoi
+frontend/src/Domanda.tsx rigaDeiFrame -> frontend/src/i18n/index.ts nessunaDurata: diversa perche' la usa per la regola, e scrive la riga
+frontend/src/Domanda.tsx rigaDeiFrame -> frontend/src/ProgettiDati.ts conSenzaDurata: diversa perche' quella appende i senza durata a un testo dei Progetti
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella e' una parola, questa una prova con nome, righe e tenue
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/Domanda.tsx rigaDeiFrame: diversa perche' quella e' la riga dei frame sotto il nome
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/i18n/index.ts nessunaDurata: diversa perche' la usa per la regola, e scrive la prova
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella scrive i testi della ricerca
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/ProgettiDati.ts conSenzaDurata: diversa perche' quella appende i senza durata a un testo dei Progetti
+frontend/src/FiltriUsati.tsx quanto -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella scrive i testi della ricerca; questa la legenda della barra vecchia, senza untimed per filtro
+frontend/src/FiltriUsati.tsx quanto -> frontend/src/PlannerInquadraSetup.tsx frameDelSetup: diversa perche' quella dice i frame di un setup in Inquadra
+frontend/src/FiltriUsati.tsx quanto -> frontend/src/NottiDati.ts filtri: diversa perche' quella prepara i pezzi della barra nuova
+frontend/src/FiltriUsati.tsx quanto -> frontend/src/FiltriUsati.tsx nomeDelFiltro: diversa perche' quella da' il nome, non frame e ore
+frontend/src/FiltriUsati.tsx quanto -> backend/astrolog/spine/object_detail.py _counted: diversa perche' quella conta nel backend
+frontend/src/i18n/index.ts nessunaDurata -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella la usa e scrive la parola; questa e' la sola regola, per chi mette ore e frame in posti diversi
+frontend/src/i18n/index.ts nessunaDurata -> frontend/src/Domanda.tsx provaDellaDurata: diversa perche' quella la usa e scrive la prova
+frontend/src/i18n/index.ts nessunaDurata -> frontend/src/Domanda.tsx rigaDeiFrame: diversa perche' quella la usa e scrive la riga
+frontend/src/i18n/index.ts nessunaDurata -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella la usa e scrive il testo della ricerca
+frontend/src/i18n/index.ts nessunaDurata -> frontend/src/ProgettiDati.ts conSenzaDurata: diversa perche' quella appende quanti senza durata, non decide se le ore si dicono
+frontend/src/i18n/index.ts oreOSenzaDurata -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella compone frame, ore e quanti senza durata coi testi della ricerca
+frontend/src/i18n/index.ts oreOSenzaDurata -> frontend/src/Domanda.tsx rigaDeiFrame: diversa perche' quella compone pannelli, frame, ore e senza durata
+frontend/src/i18n/index.ts oreOSenzaDurata -> frontend/src/Domanda.tsx provaDellaDurata: diversa perche' quella e' una prova di Da confermare
+frontend/src/i18n/index.ts oreOSenzaDurata -> frontend/src/i18n/index.ts nessunaDurata: diversa perche' quella e' la regola sola, questa la parola dove ne sta una
+frontend/src/i18n/index.ts oreOSenzaDurata -> frontend/src/ProgettiDati.ts conSenzaDurata: diversa perche' quella appende quanti senza durata dopo un testo
+frontend/src/MeteoDati.ts capiDellaFinestra -> frontend/src/PlannerInquadraStanotte.tsx curvaDi: diversa perche' quella disegna la curva
+frontend/src/MeteoDati.ts capiDellaFinestra -> frontend/src/PlannerDati.ts percorso: diversa perche' quella e' un tracciato SVG
+frontend/src/MeteoDati.ts capiDellaFinestra -> frontend/src/Stanotte.tsx trattiDelBuio: diversa perche' quella unisce tutti i tratti del buio rotti dal crepuscolo, questa da' solo primo e ultimo capo
+frontend/src/MeteoDati.ts capiDellaFinestra -> frontend/src/Stanotte.tsx quandoNelBuio: diversa perche' quella dice quando un evento cade nel buio
+frontend/src/MeteoDati.ts capiDellaFinestra -> frontend/src/ImpostazioniSitiOrizzonte.tsx sopra: diversa perche' quella e' dell'orizzonte del sito
+frontend/src/MeteoMisure.tsx ComeVa -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' quella e' la carta delle misure
+frontend/src/MeteoMisure.tsx ComeVa -> frontend/src/MeteoEventi.tsx RaccontoDellaNotte: diversa perche' quello e' il racconto degli eventi
+frontend/src/MeteoMisure.tsx ComeVa -> frontend/src/MeteoNotte.tsx Scala: diversa perche' quella e' la legenda del grafico
+frontend/src/MeteoMisure.tsx ComeVa -> frontend/src/MeteoCampionamento.tsx CampionamentoTel: diversa perche' quello e' il campionamento sul telefono
+frontend/src/MeteoMisure.tsx ComeVa -> frontend/src/MeteoNotte.tsx LaNotte: diversa perche' quella e' la carta della notte
+frontend/src/MeteoNotte.tsx ChiaveDelleFasce -> frontend/src/CieloFasce.tsx FasceDelCielo: diversa perche' quella disegna le fasce nel grafico, questa e' la chiave in parole sotto
+frontend/src/Notti.tsx Notti -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' quella e' una carta della pagina
+frontend/src/Notti.tsx Notti -> frontend/src/Archivio.tsx Archivio: diversa perche' quella e' un'altra pagina
+frontend/src/Notti.tsx Notti -> frontend/src/NottiCarte.tsx AConfronto: diversa perche' quella e' una carta della pagina
+frontend/src/Notti.tsx Notti -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' quella e' una carta della pagina
+frontend/src/Notti.tsx Notti -> frontend/src/NottiCarte.tsx Riga: diversa perche' quella e' una riga di A confronto
+frontend/src/Notti.tsx inStriscia -> frontend/src/Notti.tsx CalendarioDelMese: diversa perche' quello e' il calendario del mese
+frontend/src/Notti.tsx inStriscia -> frontend/src/SelezioneScelta.tsx meseDi: diversa perche' quella spezza una data in anno e mese
+frontend/src/Notti.tsx inStriscia -> frontend/src/SelezioneScelta.tsx Calendario: diversa perche' quello e' il calendario della Selezione
+frontend/src/Notti.tsx inStriscia -> frontend/src/i18n/index.ts nomeDelMese: diversa perche' quella da' il nome di un mese
+frontend/src/Notti.tsx inStriscia -> frontend/src/componenti/Striscia.tsx Striscia: diversa perche' quella disegna la striscia, questa prepara una casella
+frontend/src/Notti.tsx CalendarioDelMese -> frontend/src/SelezioneScelta.tsx chiaveMese: diversa perche' quella fa di un mese un numero
+frontend/src/Notti.tsx CalendarioDelMese -> frontend/src/SelezioneScelta.tsx Calendario: diversa perche' quello sceglie le notti della Selezione
+frontend/src/Notti.tsx CalendarioDelMese -> frontend/src/NottiCarte.tsx meseMaiuscolo: diversa perche' quella scrive mese e anno
+frontend/src/Notti.tsx CalendarioDelMese -> frontend/src/SelezioneScelta.tsx meseDi: diversa perche' quella spezza una data
+frontend/src/Notti.tsx CalendarioDelMese -> frontend/src/i18n/index.ts nomeDelMese: diversa perche' quella da' il nome di un mese
+frontend/src/NottiCarte.tsx Riga -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' quella e' la notte grande, questa una riga di A confronto
+frontend/src/NottiCarte.tsx Riga -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' quella dice i totali
+frontend/src/NottiCarte.tsx Riga -> frontend/src/NottiCarte.tsx AConfronto: diversa perche' quella e' la carta che contiene le righe
+frontend/src/NottiCarte.tsx Riga -> frontend/src/NottiCarte.tsx Sito: diversa perche' quello e' il sito con la spilla
+frontend/src/NottiCarte.tsx Riga -> frontend/src/DashboardMeteo.tsx ProssimeNotti: diversa perche' quella e' la carta del meteo della Dashboard
+frontend/src/NottiCarte.tsx AConfronto -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' quella e' la notte grande
+frontend/src/NottiCarte.tsx AConfronto -> frontend/src/Domanda.tsx righeDelleNotti: diversa perche' quella scrive le notti nelle prove
+frontend/src/NottiCarte.tsx AConfronto -> frontend/src/NottiCarte.tsx Riga: diversa perche' quella e' una riga sola
+frontend/src/NottiCarte.tsx AConfronto -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' quella dice i totali
+frontend/src/NottiCarte.tsx AConfronto -> frontend/src/pagine.tsx Notti: diversa perche' quella carica la pagina
+frontend/src/NottiCarte.tsx TuttoLArchivio -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' quella e' la notte grande
+frontend/src/NottiCarte.tsx TuttoLArchivio -> frontend/src/NottiCarte.tsx Riga: diversa perche' quella e' una riga di A confronto
+frontend/src/NottiCarte.tsx TuttoLArchivio -> frontend/src/NottiCarte.tsx AConfronto: diversa perche' quella e' la carta delle notti per mese
+frontend/src/NottiCarte.tsx TuttoLArchivio -> frontend/src/pagine.tsx Notti: diversa perche' quella carica la pagina
+frontend/src/NottiCarte.tsx TuttoLArchivio -> frontend/src/Domanda.tsx righeDelleNotti: diversa perche' quella scrive le notti nelle prove
+frontend/src/NottiDati.ts oggetti -> frontend/src/Soggetti.tsx nominati: diversa perche' quella nomina i soggetti nel campo di un frame, senza ore
+frontend/src/NottiDati.ts oggetti -> frontend/src/NottiDati.ts oggettiInFila: diversa perche' quella mette in fila i soli nomi, usando questa
+frontend/src/NottiDati.ts oggetti -> frontend/src/TuttoDellOggetto.tsx primi: diversa perche' quella scrive primi d'arco
+frontend/src/NottiDati.ts oggetti -> frontend/src/i18n/index.ts cieloOre: diversa perche' quella scrive un punto del cielo
+frontend/src/NottiDati.ts oggetti -> frontend/src/ImpostazioniSitiSito.tsx scarto: diversa perche' quella scrive un fuso orario
+frontend/src/NottiDati.ts filtri -> frontend/src/FiltriUsati.tsx BarraDeiFiltri: diversa perche' quella e' la barra vecchia, questa prepara i pezzi della nuova
+frontend/src/NottiDati.ts filtri -> frontend/src/componenti/BarraFiltri.tsx BarraFiltri: diversa perche' quella disegna i pezzi che questa prepara
+frontend/src/NottiDati.ts filtri -> backend/astrolog/spine/object_detail.py _counted: diversa perche' quella conta nel backend
+frontend/src/NottiDati.ts filtri -> frontend/src/i18n/index.ts nessunaDurata: diversa perche' la usa per il pezzo senza filtro
+frontend/src/NottiDati.ts filtri -> frontend/src/FiltriUsati.tsx quanto: diversa perche' quella scrive la legenda della barra vecchia
+frontend/src/NottiDati.ts numeri -> backend/astrolog/spine/object_detail.py _counted: diversa perche' quella conta nel backend
+frontend/src/NottiDati.ts numeri -> frontend/src/ArchivioDati.ts testa: diversa perche' quella e' la testa dell'Archivio
+frontend/src/NottiDati.ts numeri -> backend/astrolog/spine/archive.py totals: diversa perche' quella conta i totali nel backend
+frontend/src/NottiDati.ts numeri -> frontend/src/i18n/index.ts nessunaDurata: diversa perche' la usa per scegliere fra ore e frame grandi
+frontend/src/NottiDati.ts numeri -> backend/astrolog/spine/nights.py months: diversa perche' quella somma i mesi nel backend
+frontend/src/NottiDati.ts sommaDelMese -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' senza durata la somma del mese tace le ore invece di dirlo, come la testa dell'Archivio
+frontend/src/NottiDati.ts sommaDelMese -> frontend/src/NottiCarte.tsx AConfronto: diversa perche' quella e' la carta che la mostra
+frontend/src/NottiDati.ts sommaDelMese -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella scrive i testi della ricerca
+frontend/src/NottiDati.ts sommaDelMese -> frontend/src/Domanda.tsx righeDelleNotti: diversa perche' quella scrive le notti nelle prove
+frontend/src/NottiDati.ts sommaDelMese -> frontend/src/pagine.tsx Notti: diversa perche' quella carica la pagina
+frontend/src/PlannerScheda.tsx PlannerScheda -> frontend/src/CieloNotte.tsx CieloNotte: diversa perche' quella e' la curva della notte e l'anno, che la scheda contiene
+frontend/src/PlannerScheda.tsx PlannerScheda -> frontend/src/PlannerInquadraComandi.tsx CartaDelloSchema: diversa perche' quella e' la carta dello schema di Inquadra
+frontend/src/PlannerScheda.tsx PlannerScheda -> frontend/src/CieloLista.tsx CieloLista: diversa perche' quella e' una delle liste
+frontend/src/PlannerScheda.tsx PlannerScheda -> frontend/src/PlannerInquadraColonna.tsx CartaDelProgetto: diversa perche' quella e' la carta del progetto
+frontend/src/PlannerScheda.tsx PlannerScheda -> frontend/src/PlannerInquadraSetup.tsx SceltaDelSetup: diversa perche' quella sceglie il setup
+frontend/src/Progetti.tsx RigaProgetto -> frontend/src/ProgettiScheda.tsx Sotto: diversa perche' quelle sono le carte sotto la scheda
+frontend/src/Progetti.tsx RigaProgetto -> frontend/src/ProgettiScheda.tsx ProgettiScheda: diversa perche' quella e' la scheda intera
+frontend/src/Progetti.tsx RigaProgetto -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' quella modifica il progetto
+frontend/src/Progetti.tsx RigaProgetto -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' quella dice le mediane
+frontend/src/Progetti.tsx RigaProgetto -> frontend/src/ProgettiNotti.tsx ProgettiNotti: diversa perche' quella e' la carta delle notti
+frontend/src/ProgettiDati.ts statoDi -> frontend/src/ProgettiNotti.tsx voci: diversa perche' quella scrive le righe della carta Le notti
+frontend/src/ProgettiDati.ts statoDi -> frontend/src/ProgettiScheda.tsx pillola: diversa perche' quella e' la pillola del gruppo
+frontend/src/ProgettiDati.ts statoDi -> frontend/src/ProgettiDati.ts sottoDi: diversa perche' quella e' la riga piccola a destra
+frontend/src/ProgettiDati.ts statoDi -> frontend/src/ProgettiDati.ts corsaDi: diversa perche' quella scrive la corsa ferma, e questa la usa
+frontend/src/ProgettiDati.ts statoDi -> frontend/src/ProgettiNotti.tsx ProgettiNotti: diversa perche' quella e' la carta delle notti
+frontend/src/ProgettiDati.ts sottoDi -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella scrive i testi della ricerca
+frontend/src/ProgettiDati.ts sottoDi -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella e' la parola delle ore di frame, questa l'obiettivo o l'oltre di un progetto
+frontend/src/ProgettiDati.ts sottoDi -> frontend/src/Anno.tsx ore: diversa perche' quella scrive le ore dell'anno
+frontend/src/ProgettiNotti.tsx voci -> frontend/src/ProgettiDati.ts statoDi: diversa perche' quella e' la riga di stato della lista
+frontend/src/ProgettiNotti.tsx voci -> frontend/src/ProgettiNotti.tsx ProgettiNotti: diversa perche' quella e' la carta che le mostra
+frontend/src/ProgettiNotti.tsx voci -> frontend/src/ProgettiDati.ts corsaDi: diversa perche' quella scrive la corsa ferma
+frontend/src/ProgettiNotti.tsx voci -> frontend/src/Notti.tsx CalendarioDelMese: diversa perche' quello e' il calendario delle Notti
+frontend/src/ProgettiNotti.tsx voci -> frontend/src/ProgettiScheda.tsx pillola: diversa perche' quella e' la pillola del gruppo
+frontend/src/ProgettiNotti.tsx ProgettiNotti -> frontend/src/ProgettiScheda.tsx Sotto: diversa perche' quella contiene questa carta e le altre
+frontend/src/ProgettiNotti.tsx ProgettiNotti -> frontend/src/SelezioneScelta.tsx Calendario: diversa perche' quello sceglie le notti della Selezione
+frontend/src/ProgettiNotti.tsx ProgettiNotti -> frontend/src/ProgettiScheda.tsx ProgettiScheda: diversa perche' quella e' la scheda intera
+frontend/src/ProgettiNotti.tsx ProgettiNotti -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' quella dice le mediane
+frontend/src/ProgettiNotti.tsx ProgettiNotti -> frontend/src/Progetti.tsx Progetti: diversa perche' quella e' la pagina
+frontend/src/ProgettiScheda.tsx AvanzamentoDi -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' quella modifica il progetto
+frontend/src/ProgettiScheda.tsx AvanzamentoDi -> frontend/src/ProgettiScheda.tsx Sotto: diversa perche' quelle sono le carte sotto la testa
+frontend/src/ProgettiScheda.tsx Sotto -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' quella e' una delle carte che questa mette in fila
+frontend/src/ProgettiScheda.tsx Sotto -> frontend/src/Progetti.tsx RigaProgetto: diversa perche' quella e' una riga della lista
+frontend/src/ProgettiScheda.tsx Sotto -> frontend/src/ProgettiScheda.tsx ProgettiScheda: diversa perche' quella e' la scheda intera
+frontend/src/ProgettiScheda.tsx Sotto -> frontend/src/ProgettiModifica.tsx ProgettiModifica: diversa perche' quella modifica il progetto
+frontend/src/ProgettiScheda.tsx Sotto -> frontend/src/ProgettiNotti.tsx ProgettiNotti: diversa perche' quella e' una delle carte che questa mette in fila
+frontend/src/ricercaVoci.ts quanto -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' questa compone frame, ore e quanti senza durata coi testi della ricerca
+frontend/src/ricercaVoci.ts quanto -> frontend/src/Domanda.tsx rigaDeiFrame: diversa perche' quella e' la riga dei frame di Da confermare
+frontend/src/ricercaVoci.ts quanto -> frontend/src/Domanda.tsx provaDellaDurata: diversa perche' quella e' una prova di Da confermare
+frontend/src/ricercaVoci.ts quanto -> frontend/src/i18n/index.ts nessunaDurata: diversa perche' la usa per la regola
+frontend/src/ricercaVoci.ts quanto -> frontend/src/ProgettiDati.ts conSenzaDurata: diversa perche' quella appende i senza durata a un testo dei Progetti
+frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo -> frontend/src/SezioneSenzaTipo.tsx SezioneSenzaTipo: diversa perche' quella e' la sezione che contiene le righe
+frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo -> frontend/src/MisureDati.ts nomeDelGruppo: diversa perche' quella da' il nome di un gruppo di misure
+frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo -> frontend/src/ricercaVoci.ts gruppo: diversa perche' quello e' un gruppo di risultati della ricerca
+frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo -> frontend/src/componenti/Scheletro.tsx gruppo: diversa perche' quella dice se un pezzo di scheletro e' un gruppo
+frontend/src/SezioneSenzaTipo.tsx RigaSenzaTipo -> frontend/src/SezioneOggetti.tsx proveDi: diversa perche' quella da' le prove di una scheda di oggetti
+frontend/src/TempoDellePose.tsx TempoDellePose -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella e' una parola, questo un componente con ore e quanti senza durata accanto
+frontend/src/TempoDellePose.tsx TempoDellePose -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella scrive i testi della ricerca
+frontend/src/TempoDellePose.tsx TempoDellePose -> frontend/src/componenti/testoInAttesa.ts useTestoInAttesa: diversa perche' quello e' un testo scritto letto dopo una pausa
+frontend/src/TempoDellePose.tsx TempoDellePose -> frontend/src/ArchivioDati.ts pezziFuori: diversa perche' quella scrive una carta dell'Archivio
+frontend/src/TempoDellePose.tsx TempoDellePose -> frontend/src/ArchivioDati.ts pezzi: diversa perche' quella scrive una carta dell'Archivio
+frontend/src/TuttoDellaNotte.tsx Testa -> frontend/src/TuttoDellOggetto.tsx Testa: diversa perche' quella e' la testa dell'oggetto, con linguette e nome
+frontend/src/TuttoDellaNotte.tsx Testa -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' quella e' il pezzo comune dei numeri, che questa usa
+frontend/src/TuttoDellaNotte.tsx Testa -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' quella e' la carta delle notti di un oggetto
+frontend/src/TuttoDellaNotte.tsx Testa -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' quella e' la carta degli oggetti della notte
+frontend/src/TuttoDellaNotte.tsx Testa -> frontend/src/RiepilogoComune.tsx FiltriInTesta: diversa perche' quella e' il pezzo comune dei filtri
+frontend/src/TuttoDellaNotte.tsx Oggetti -> frontend/src/TuttoDellOggetto.tsx InCielo: diversa perche' quella dice un oggetto in cielo, questa gli oggetti di una notte
+frontend/src/TuttoDellaNotte.tsx Oggetti -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' quella e' il pezzo dei numeri della testa
+frontend/src/TuttoDellaNotte.tsx Oggetti -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' quella elenca le notti di un oggetto, questa gli oggetti di una notte
+frontend/src/TuttoDellaNotte.tsx Oggetti -> frontend/src/TuttoDellOggetto.tsx Testa: diversa perche' quella e' la testa dell'oggetto
+frontend/src/TuttoDellaNotte.tsx Oggetti -> frontend/src/RiepilogoComune.tsx Setups: diversa perche' quella e' la carta dei setup
+frontend/src/TuttoDellOggetto.tsx lingueDi -> backend/astrolog/api/objects.py _scope: diversa perche' quella legge il restringimento dalla query
+frontend/src/TuttoDellOggetto.tsx lingueDi -> backend/astrolog/spine/mosaic_weight.py of_panels: diversa perche' quella pesa i pannelli nel backend
+frontend/src/TuttoDellOggetto.tsx lingueDi -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' quella legge gli obiettivi dei pannelli
+frontend/src/TuttoDellOggetto.tsx lingueDi -> backend/astrolog/spine/mosaic.py _group: diversa perche' quella raggruppa i pannelli toccati
+frontend/src/TuttoDellOggetto.tsx lingueDi -> backend/astrolog/api/objects.py object_measures: diversa perche' quella da' le misure dei frame
+frontend/src/TuttoDellOggetto.tsx Testa -> frontend/src/TuttoDellaNotte.tsx Testa: diversa perche' quella e' la testa della notte, con cielo e orario
+frontend/src/TuttoDellOggetto.tsx Testa -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' quella e' il pezzo comune dei numeri, che questa usa
+frontend/src/TuttoDellOggetto.tsx Testa -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' quella e' la carta delle notti
+frontend/src/TuttoDellOggetto.tsx Testa -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' quella e' la carta degli oggetti di una notte
+frontend/src/TuttoDellOggetto.tsx Testa -> frontend/src/RiepilogoComune.tsx FiltriInTesta: diversa perche' quella e' il pezzo comune dei filtri
+frontend/src/TuttoDellOggetto.tsx LeNotti -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' quella e' il pezzo dei numeri della testa
+frontend/src/TuttoDellOggetto.tsx LeNotti -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' quella elenca gli oggetti di una notte, questa le notti di un oggetto
+frontend/src/TuttoDellOggetto.tsx LeNotti -> frontend/src/TuttoDellOggetto.tsx Testa: diversa perche' quella e' la testa
+frontend/src/TuttoDellOggetto.tsx LeNotti -> frontend/src/TuttoDellOggetto.tsx InCielo: diversa perche' quella dice l'oggetto in cielo
+frontend/src/TuttoDellOggetto.tsx LeNotti -> frontend/src/TuttoDellaNotte.tsx Testa: diversa perche' quella e' la testa della notte
+backend/astrolog/api/weather.py next_good_of -> backend/astrolog/spine/night_rig.py rig_of_night: diversa perche' quella cerca il setup di una notte, non la prossima notte buona
+backend/astrolog/api/weather.py next_good_of -> backend/astrolog/spine/object_measures_read.py _night_key: diversa perche' quella scrive la chiave di notte di un gruppo di misure
+backend/astrolog/api/weather.py next_good_of -> backend/astrolog/api/nights.py night_detail: diversa perche' quella e' una notte ripresa intera, non una previsione
+backend/astrolog/spine/archive_rows.py filters_of -> backend/astrolog/spine/archive_rows.py productions_of: diversa perche' quella legge i setup scritti, non i filtri
+backend/astrolog/spine/archive_rows.py filters_of -> backend/astrolog/spine/project_read.py _filters: diversa perche' quella da' nome e banda per chiave di filtro, senza conteggi
+backend/astrolog/spine/archive_rows.py filters_of -> backend/astrolog/spine/productions.py with_filters: diversa perche' quella conta i filtri dai frame, questa legge cio' che e' scritto
+backend/astrolog/spine/archive_rows.py filters_of -> backend/astrolog/api/archive.py _filters_and_productions: diversa perche' quella chiama questa e i setup insieme per la pagina
+backend/astrolog/spine/archive_rows.py filters_of -> backend/astrolog/spine/productions.py of: diversa perche' quella conta i setup dai frame
+backend/astrolog/spine/productions.py with_filters -> backend/astrolog/spine/archive_rows.py filters_of: diversa perche' quella legge i filtri scritti per riga, questa li conta per setup
+backend/astrolog/spine/productions.py with_filters -> backend/astrolog/spine/frame_proofs.py _sql: diversa perche' quella scrive la SQL delle prove dei frame
+backend/astrolog/spine/productions.py with_filters -> backend/astrolog/spine/productions.py of: diversa perche' quella conta i setup, questa ci aggiunge i filtri
+backend/astrolog/spine/productions.py with_filters -> backend/astrolog/spine/previews.py _key: diversa perche' quella e' la chiave di un'anteprima
+backend/astrolog/spine/productions.py with_filters -> backend/astrolog/spine/frame_proofs.py _assembled: diversa perche' quella ordina notti e setup delle prove
+backend/astrolog/weather/score.py _seconds -> backend/astrolog/spine/project_tonight.py exposure_s: diversa perche' quella pesa i secondi visibili di un oggetto, questa converte la luce pesata della notte
+backend/astrolog/weather/score.py _seconds -> backend/astrolog/weather/score.py hourly_exposure: diversa perche' quella da' le ore della notte una per una, e usa questa
+backend/astrolog/weather/score.py _seconds -> backend/astrolog/ephemeris/many.py _seconds: diversa perche' quella converte istanti in secondi delle effemeridi
+backend/astrolog/weather/score.py _seconds -> backend/astrolog/spine/project_ahead.py _next_night: diversa perche' quella cerca la prossima notte di un progetto
+backend/astrolog/weather/score.py _seconds -> backend/astrolog/spine/year.py _by_month: diversa perche' quella somma i secondi dei frame per mese
+backend/astrolog/weather/score.py _split -> backend/astrolog/spine/planner_create.py _exposure: diversa perche' quella e' la posa di un filtro dalle Impostazioni
+backend/astrolog/weather/score.py _split -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' quella sceglie le parole delle bande, questa le calcola
+backend/astrolog/weather/score.py _split -> backend/astrolog/vocab/filters.py moon_band: diversa perche' quella da' la banda della Luna di un filtro
+backend/astrolog/weather/score.py _split -> backend/astrolog/ephemeris/in_field.py mid_exposure: diversa perche' quella e' il mezzo di una posa
+backend/astrolog/weather/score.py _split -> frontend/src/DashboardDati.ts nomeDellaBanda: diversa perche' quella e' il nome di una banda a schermo
+backend/astrolog/weather/score.py hourly_exposure -> backend/astrolog/weather/score.py _seconds: diversa perche' quella converte un numero, questa da' ogni ora della notte
+backend/astrolog/weather/score.py hourly_exposure -> backend/astrolog/weather/verdict.py weighted: diversa perche' quella da' le ore con la loro parte, questa ne fa le Ore di posa
+backend/astrolog/weather/score.py hourly_exposure -> backend/astrolog/weather/score.py assess: diversa perche' quella giudica la notte intera
+backend/astrolog/weather/score.py hourly_exposure -> backend/astrolog/weather/verdict.py _share: diversa perche' quella e' la parte di un'ora dentro la finestra
+backend/astrolog/weather/score.py hourly_exposure -> backend/astrolog/spine/project_tonight.py exposure_s: diversa perche' quella pesa il cielo di un oggetto, questa le ore della notte
+frontend/src/Anno.tsx Mesi -> frontend/src/Anno.tsx Desktop: diversa perche' quella e' la carta del desktop che contiene questa
+frontend/src/Anno.tsx Mesi -> frontend/src/Dashboard.tsx AnnoVuoto: diversa perche' quella disegna i mesi vuoti prima della prima scansione
+frontend/src/Anno.tsx Mesi -> frontend/src/Anno.tsx Telefono: diversa perche' quella e' la carta del telefono che contiene questa
+frontend/src/Anno.tsx Mesi -> frontend/src/Anno.tsx Anello: diversa perche' quella e' l'anello dei filtri
+frontend/src/Anno.tsx Mesi -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' quella e' la riga di un progetto
+frontend/src/Anno.tsx Desktop -> frontend/src/Anno.tsx Telefono: diversa perche' quella e' la stessa carta nel layout del telefono, con le parti in un'altra disposizione
+frontend/src/Anno.tsx Desktop -> frontend/src/Anno.tsx Mesi: diversa perche' quella e' solo la barra dei mesi
+frontend/src/Anno.tsx Desktop -> frontend/src/Dashboard.tsx AnnoVuoto: diversa perche' quella e' l'anno prima della prima scansione
+frontend/src/Anno.tsx Desktop -> frontend/src/Anno.tsx Anello: diversa perche' quella e' solo l'anello dei filtri
+frontend/src/Anno.tsx Desktop -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' quella e' la riga di un progetto
+frontend/src/Anno.tsx Telefono -> frontend/src/Anno.tsx Desktop: diversa perche' quella e' la stessa carta nel layout del desktop
+frontend/src/Anno.tsx Telefono -> frontend/src/Anno.tsx Mesi: diversa perche' quella e' solo la barra dei mesi
+frontend/src/Anno.tsx Telefono -> frontend/src/Anno.tsx AnnoCheNonRisponde: diversa perche' quella e' l'anno che non arriva
+frontend/src/Anno.tsx Telefono -> frontend/src/Anno.tsx Anello: diversa perche' quella e' solo l'anello dei filtri
+frontend/src/Anno.tsx Telefono -> frontend/src/Anno.tsx AnnoDellaDashboard: diversa perche' quella sceglie fra desktop e telefono
+frontend/src/ArchivioDati.ts pezzi -> backend/astrolog/spine/planner_list.py _catalogue_ok: diversa perche' quella filtra il catalogo del Planner
+frontend/src/ArchivioDati.ts pezziFuori -> frontend/src/Archivio.tsx chiedi: diversa perche' quella chiede la pagina all'API
+frontend/src/DashboardDati.ts orePosa -> frontend/src/DashboardDati.ts oreDellaNotte: diversa perche' quella aggiunge il tratto usabile e la tendenza
+frontend/src/DashboardDati.ts orePosa -> frontend/src/DashboardDati.ts bandeDellaPosa: diversa perche' quella divide la posa per banda
+frontend/src/DashboardDati.ts orePosa -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella e' per i frame senza durata, questa per la posa prevista sotto la soglia
+frontend/src/DashboardDati.ts orePosa -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella scrive frame e ore di una voce della ricerca
+frontend/src/DashboardDati.ts orePosa -> frontend/src/MeteoDati.ts tessera: diversa perche' quella e' una tessera intera della fila, e usa questa
+frontend/src/DashboardDati.ts bandeDellaPosa -> frontend/src/DashboardDati.ts ripresaDellaNotte: diversa perche' quella sceglie il segno della ripresa, con le sue parole
+frontend/src/DashboardDati.ts bandeDellaPosa -> frontend/src/MeteoDati.ts tessera: diversa perche' quella e' una tessera intera della fila
+frontend/src/DashboardDati.ts bandeDellaPosa -> frontend/src/DashboardDati.ts orePosa: diversa perche' quella scrive il totale, questa la divisione per banda
+frontend/src/DashboardDati.ts bandeDellaPosa -> frontend/src/DashboardDati.ts nomeDellaBanda: diversa perche' quella e' il nome di una banda
+frontend/src/DashboardDati.ts bandeDellaPosa -> backend/astrolog/spine/planner_create.py _exposure: diversa perche' quella e' la posa di un filtro dalle Impostazioni
+frontend/src/DashboardDati.ts prossimaBuona -> frontend/src/MeteoDati.ts giornoDellaNotte: diversa perche' quella scrive solo il giorno
+frontend/src/DashboardDati.ts prossimaBuona -> frontend/src/NottiDati.ts giornoBreve: diversa perche' quella scrive solo il giorno
+frontend/src/DashboardDati.ts prossimaBuona -> frontend/src/DashboardDati.ts oreDellaNotte: diversa perche' quella scrive le ore di una delle prossime notti
+frontend/src/DashboardDati.ts prossimaBuona -> frontend/src/DashboardNotte.tsx testaDellaNotte: diversa perche' quella e' la testa intera della Notte
+frontend/src/DashboardDati.ts prossimaBuona -> frontend/src/DashboardDati.ts sottoDellaNotte: diversa perche' quella e' la riga intera sotto il numero, e usa questa
+frontend/src/DashboardDati.ts oreDellaNotte -> frontend/src/DashboardDati.ts orePosa: diversa perche' quella e' il numero grande, senza tratto ne' tendenza
+frontend/src/DashboardDati.ts oreDellaNotte -> frontend/src/MeteoDati.ts tessera: diversa perche' quella e' la tessera del Meteo, con le sue chiavi
+frontend/src/DashboardDati.ts oreDellaNotte -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella e' per i frame senza durata
+frontend/src/DashboardDati.ts oreDellaNotte -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella scrive una voce della ricerca
+frontend/src/DashboardDati.ts oreDellaNotte -> frontend/src/Stanotte.tsx verdettoDelMeteo: diversa perche' quella mette il verdetto davanti alle ore, nel Telaio
+frontend/src/DashboardProgetti.tsx stanotteDi -> frontend/src/DashboardDati.ts bandeDellaPosa: diversa perche' quella e' la posa della notte, questa quella di un progetto
+frontend/src/FiltriUsati.tsx quanto -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella scrive le ore, questa ci mette davanti i frame del filtro
+frontend/src/MeteoDati.ts protagonista -> frontend/src/MeteoDati.ts tessera: diversa perche' quella e' la tessera piccola della fila
+frontend/src/MeteoDati.ts protagonista -> frontend/src/MeteoNotte.tsx LaNotte: diversa perche' quella disegna la notte, questa ne sceglie le parole
+frontend/src/MeteoDati.ts protagonista -> frontend/src/MeteoDati.ts nomeDellaNotte: diversa perche' quella scrive solo il nome
+frontend/src/MeteoDati.ts protagonista -> backend/astrolog/weather/verdict.py shown_cloud_pct: diversa perche' quella sceglie la copertura mostrata
+frontend/src/MeteoDati.ts protagonista -> frontend/src/DashboardDati.ts orePosa: diversa perche' quella e' solo il numero, e questa la usa
+frontend/src/MeteoDati.ts tessera -> frontend/src/DashboardDati.ts orePosa: diversa perche' quella e' solo il numero, e questa la usa
+frontend/src/NottiDati.ts cielo -> frontend/src/NottiDati.ts testaDelCielo: diversa perche' quella e' la testa della colonna
+frontend/src/NottiDati.ts cielo -> frontend/src/DashboardNotte.tsx notaDelBuio: diversa perche' quella e' la nota del buio di stanotte
+frontend/src/NottiDati.ts cielo -> backend/astrolog/api/sites.py ask_service_sky: diversa perche' quella chiede il cielo al servizio
+frontend/src/NottiDati.ts cielo -> backend/astrolog/weather/forecast.py _rows: diversa perche' quella scrive le righe della previsione
+frontend/src/NottiDati.ts cielo -> frontend/src/NottiDati.ts conAerosol: diversa perche' quella aggiunge solo "senza aerosol"
+frontend/src/NottiDati.ts ripresa -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' quella calcola la ripresa di un progetto, questa la scrive
+frontend/src/NottiDati.ts filtri -> frontend/src/NottiDati.ts numeri: diversa perche' quella e' il numero grande della notte
+frontend/src/NottiDati.ts numeri -> frontend/src/NottiDati.ts filtri: diversa perche' quella sono i pezzi della barra dei filtri
+frontend/src/ricercaVoci.ts quanto -> frontend/src/FiltriUsati.tsx quanto: diversa perche' quella dice un filtro nella legenda, questa una voce della ricerca con i frame senza durata a parte
+frontend/src/Stanotte.tsx verdettoDelMeteo -> frontend/src/NottiDati.ts esitoDi: diversa perche' quella da' l'esito di una notte passata
+frontend/src/Stanotte.tsx verdettoDelMeteo -> frontend/src/MisureSezioni.tsx GiudizioDelCielo: diversa perche' quella disegna il giudizio delle misure
+frontend/src/Stanotte.tsx verdettoDelMeteo -> frontend/src/DashboardDati.ts pillolaDellaNotte: diversa perche' quella e' la pillola della Dashboard
+frontend/src/Stanotte.tsx verdettoDelMeteo -> frontend/src/DashboardDati.ts orePosa: diversa perche' quella e' il numero grande della Dashboard
+frontend/src/Stanotte.tsx verdettoDelMeteo -> frontend/src/pagine.tsx Meteo: diversa perche' quella e' la pagina Meteo
+backend/astrolog/weather/score.py hourly_exposure -> backend/astrolog/ephemeris/many.py _seconds: diversa perche' quella converte istanti delle effemeridi, questa da' le Ore di posa per ora
+frontend/src/CieloNotte.tsx dueRighe -> frontend/src/componenti/CalendarioNotti.tsx due: diversa perche' quella scrive un numero a due cifre
+frontend/src/CieloNotte.tsx dueRighe -> frontend/src/ImpostazioniPlanner.tsx Errore: diversa perche' quella disegna un errore
+frontend/src/CieloNotte.tsx dueRighe -> frontend/src/SelezioneRiquadro.tsx Riga: diversa perche' quella disegna una riga del riquadro
+frontend/src/CieloNotte.tsx dueRighe -> frontend/src/Notti.tsx Righe: diversa perche' quella disegna le righe delle notti
+frontend/src/CieloNotte.tsx dueRighe -> frontend/src/PlannerInquadraStanotte.tsx Righe: diversa perche' quella disegna le righe di stanotte
+frontend/src/componenti/CalendarioLuna.tsx CalendarioLuna -> frontend/src/componenti/CalendarioDelProgetto.tsx CalendarioDelProgetto: diversa perche' quella segna le notti di un progetto, questa i gradini della Luna
+frontend/src/componenti/CalendarioLuna.tsx CalendarioLuna -> frontend/src/componenti/CalendarioNotti.tsx CalendarioNotti: diversa perche' quella segna gli esiti delle notti riprese
+frontend/src/componenti/CalendarioLuna.tsx CalendarioLuna -> frontend/src/SelezioneScelta.tsx Calendario: diversa perche' quella sceglie le notti della selezione
+frontend/src/componenti/CalendarioLuna.tsx CalendarioLuna -> frontend/src/componenti/CalendarioNotti.tsx CorniceCalendario: diversa perche' quella e' la cornice comune, che questa usa
+frontend/src/componenti/CalendarioLuna.tsx CalendarioLuna -> frontend/src/DashboardLuna.tsx DashboardLuna: diversa perche' quella e' la vista Luna della Dashboard, che usa questa
+frontend/src/DashboardProgetti.tsx sottoTitolo -> frontend/src/ArchivioDati.ts pezzi: diversa perche' quella dice una riga dell'Archivio
+frontend/src/Domanda.tsx rigaDeiFrame -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' quella scrive i frame di una domanda, questa le ore di un filtro
+frontend/src/Domanda.tsx provaDellaDurata -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' quella e' la prova della durata di una domanda
+frontend/src/i18n/index.ts nessunaDurata -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' quella dice solo se manca la durata, questa la usa
+frontend/src/i18n/index.ts oreOSenzaDurata -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' questa aggiunge il conteggio dei frame senza durata accanto alle ore
+frontend/src/NottiDati.ts numeri -> frontend/src/ProgettiDati.ts sottoDi: diversa perche' quella e' il numero grande di una notte
+frontend/src/NottiDati.ts sommaDelMese -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' quella somma le notti di un mese
+frontend/src/ProgettiDati.ts sottoDi -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' quella scrive le ore fatte, questa l'obiettivo accanto
+frontend/src/ProgettiDati.ts sottoDi -> frontend/src/Domanda.tsx provaDellaDurata: diversa perche' quella e' la prova di una domanda
+frontend/src/ProgettiDati.ts conSenzaDurata -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' quella aggiunge il conteggio a un testo qualunque, questa scrive le ore
+frontend/src/ProgettiDati.ts conSenzaDurata -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' quella sceglie fra ore e "senza durata", questa aggiunge un conteggio
+frontend/src/ProgettiDati.ts fatteDi -> frontend/src/i18n/index.ts oreOSenzaDurata: diversa perche' questa aggiunge il conteggio dei frame senza durata accanto alle ore
+frontend/src/ProgettiDati.ts fatteDi -> frontend/src/i18n/index.ts nessunaDurata: diversa perche' quella dice solo se manca la durata, questa la usa
+frontend/src/ProgettiDati.ts fatteDi -> frontend/src/Domanda.tsx rigaDeiFrame: diversa perche' quella scrive i frame di una domanda
+frontend/src/ProgettiDati.ts fatteDi -> frontend/src/ricercaVoci.ts quanto: diversa perche' quella mette davanti i frame, coi testi della ricerca
+frontend/src/ProgettiDati.ts fatteDi -> frontend/src/Domanda.tsx provaDellaDurata: diversa perche' quella e' la prova della durata di una domanda
+frontend/src/ricercaVoci.ts quanto -> frontend/src/ProgettiDati.ts fatteDi: diversa perche' quella scrive le ore di un filtro di progetto, senza i frame

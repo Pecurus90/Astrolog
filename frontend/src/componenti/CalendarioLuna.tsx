@@ -92,7 +92,7 @@ export function CalendarioLuna({
       <>
         <span>{d}</span>
         {g && (
-          <span className="al-c-calendario-notti__blocco-2">
+          <span className="al-c-calendario-notti__blocco-2 app-luna-ore">
             {`${g.evento ? SEGNI_EVENTO[g.evento] : SEGNI_GRADINO[g.g]} ${g.ore}`}
           </span>
         )}

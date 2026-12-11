@@ -7,6 +7,7 @@ import type { NotteStriscia } from "./componenti/Striscia"
 import { bandeDellaPosa, esitoDellaNotte, orePosa } from "./DashboardDati"
 import {
   type Chiave,
+  POSA_MINIMA_S,
   fa,
   giornoBreve,
   giornoENumero,
@@ -14,6 +15,7 @@ import {
   numero,
   oraDelSito,
   orario,
+  oreEMinuti,
   t,
   unDecimale,
   valoreEUnita,
@@ -298,7 +300,7 @@ export function protagonista(n: Notte, prima: boolean): Protagonista {
         : t("meteo.trend.skyNone")
     return {
       top: conTop(t("meteo.night.label.trend")),
-      valore: t("meteo.hours", { n: numero(Math.round(n.dark_hours)) }),
+      valore: oreEMinuti(n.dark_s),
       pillola,
       ripresa: ripresaLuna(n),
       sotto: `${nubi} \u00b7 ${accordo(n)}. ${t("weather.trend.note")}`,
@@ -317,9 +319,10 @@ export function protagonista(n: Notte, prima: boolean): Protagonista {
       grafico: true,
     }
   }
-  const posa = n.exposure_hours ?? 0
+  const posa = n.exposure_s ?? 0
   const bande =
-    bandeDellaPosa(n) || (posa >= 0.05 ? t("meteo.exposure.allBroad") : t("meteo.exposure.none"))
+    bandeDellaPosa(n) ||
+    (posa >= POSA_MINIMA_S ? t("meteo.exposure.allBroad") : t("meteo.exposure.none"))
   const parti = [
     bande,
     accordo(n),
@@ -393,22 +396,22 @@ const ripresaDi = (n: Notte): Pick<NotteStriscia, "rip"> => {
 /** A night's tile in the strip (board `tiles`). */
 export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void): NotteStriscia {
   const es = n.verdict ? ESITO[n.verdict] : ("mancante" as const)
-  const posa = n.exposure_hours ?? 0
+  const posa = n.exposure_s ?? 0
   const ore = n.trend
-    ? t("meteo.strip.dark", { n: numero(Math.round(n.dark_hours)) })
+    ? t("meteo.strip.dark", { n: oreEMinuti(n.dark_s) })
     : !n.verdict
       ? "?"
-      : posa < 0.05
+      : posa < POSA_MINIMA_S
         ? t("meteo.strip.none")
         : orePosa(posa)
-  const larga = n.broadband_exposure_hours ?? 0
-  const stretta = n.narrowband_exposure_hours ?? 0
+  const larga = n.broadband_exposure_s ?? 0
+  const stretta = n.narrowband_exposure_s ?? 0
   const range = n.trend
     ? n.sky_word
       ? `${t(`weather.sky.word.${n.sky_word}`)} \u00b7 ${numero(n.cloud_shown_pct ?? 0)}%`
       : ""
-    : larga >= 0.05 && stretta >= 0.05
-      ? t("meteo.strip.split", { larga: unDecimale(larga), stretta: unDecimale(stretta) })
+    : larga >= POSA_MINIMA_S && stretta >= POSA_MINIMA_S
+      ? t("meteo.strip.split", { larga: oreEMinuti(larga), stretta: oreEMinuti(stretta) })
       : n.usable_since && n.usable_until
         ? `${oraDelSito(n.usable_since).slice(0, 2)}\u2013${oraDelSito(n.usable_until).slice(0, 2)}`
         : n.sky_word
@@ -512,7 +515,7 @@ export function rigaDelServizio(m: Meteo): string | null {
 
 /** The night's edges for the facts: "20:48\u201305:48" of the judged window (the backend's flag on
  * each band), or of the astronomical dark alone. */
-export function buioDellaNotte(n: Notte, soloBuio = false): string | null {
+export function capiDellaFinestra(n: Notte, soloBuio = false): string | null {
   const dentro = (n.sky_bands ?? []).filter((b) => (soloBuio ? b.kind === "dark" : b.judged))
   const a = dentro[0]
   const b = dentro[dentro.length - 1]

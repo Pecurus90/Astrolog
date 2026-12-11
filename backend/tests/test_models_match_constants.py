@@ -446,7 +446,7 @@ def test_the_night_score_and_moon_numbers_live_in_one_home():
     verdict_text = sky["verdict"].description or ""
     assert f"go from {score.GOOD_FROM:g}" in verdict_text
     assert f"marginal from {score.UNCERTAIN_FROM:g}" in verdict_text
-    assert f"{levels.MOON_BRIGHT_PCT:g}%" in (sky["narrowband_exposure_hours"].description or "")
+    assert f"{levels.MOON_BRIGHT_PCT:g}%" in (sky["narrowband_exposure_s"].description or "")
     assert config.KEYS["moon_good_pct"].factory == levels.MOON_GREY_PCT
     assert config.KEYS["moon_limit_pct"].factory == levels.MOON_BRIGHT_PCT
     numbers = {score.GOOD_FROM, score.UNCERTAIN_FROM, levels.MOON_GREY_PCT, levels.MOON_BRIGHT_PCT}

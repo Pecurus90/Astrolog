@@ -117,8 +117,8 @@ def test_a_past_night_says_its_exposure_hours_out_of_its_dark(db):
     detto = json.loads(scritte(db)[0]["summary_json"])
     inizio, ore = night_window("2026-03-10", "Europe/Rome")
     (luna,) = moon.calendar_nights([("2026-03-10", inizio, ore)], 45.55, 11.5, RISESET_DEG)
-    assert detto["dark_hours"] == pytest.approx(luna.dark_s / 3600, abs=0.1)
-    assert detto["exposure_hours"] == pytest.approx(0.9 * detto["dark_hours"], abs=0.1)
+    assert detto["dark_s"] == pytest.approx(luna.dark_s, abs=360)
+    assert detto["exposure_s"] == pytest.approx(0.9 * detto["dark_s"], abs=360)
     assert (detto["transparency"], detto["without_aerosol"]) == (90.0, True)
 
 

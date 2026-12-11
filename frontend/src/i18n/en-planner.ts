@@ -55,7 +55,6 @@ export const enPlanner = {
   "planner.list.visible": "visible tonight",
   "planner.list.notRising": "does not rise in the dark",
   "planner.list.exposure": "of exposure",
-  "planner.list.untimed": "no duration",
   "planner.list.info": "up to {alt} at {ora} \u00b7 Moon at {luna}",
   "planner.list.info.noMoon": "up to {alt} at {ora}",
   "planner.list.project": "{fatte} of {obiettivo} \u00b7 {setup}",
@@ -199,7 +198,6 @@ export const enPlanner = {
   "planner.year.sub":
     "hours above {alt} in the dark, on the 15th of each month \u00b7 \u2713 good month: at least {ore} h and {pct}% of the best month (Settings \u203a Planner)",
   "planner.year.all": "All year",
-  "planner.year.bar": "{ore} h",
   "planner.year.none": "No month with {ore} hours",
   "planner.year.one": "In {mese}",
   "planner.year.span": "From {da} to {a}",

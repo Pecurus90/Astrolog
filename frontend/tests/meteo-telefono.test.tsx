@@ -142,7 +142,7 @@ describe("il Meteo sul telefono", () => {
     await sulTelefono(NOTTE)
 
     const tessera = screen.getAllByRole("tab")[0] as HTMLElement
-    expect(tessera.querySelector(".al-c-striscia__testo-7")?.textContent).toBe("3,0 ore")
+    expect(tessera.querySelector(".al-c-striscia__testo-7")?.textContent).toBe("3 h")
     expect(tessera.querySelector(".al-c-striscia__testo-8")?.textContent).toBe("23–02")
   })
 
@@ -167,7 +167,7 @@ describe("il Meteo sul telefono", () => {
     fireEvent.click(screen.getAllByRole("tab")[1] as HTMLElement)
     const notte = await scheda()
     expect(notte.textContent).toMatch(/Buio · notte di \S+ 29 · tendenza/)
-    expect(notte.querySelector(".al-meteo__testo-25")?.textContent).toBe("8 ore")
+    expect(notte.querySelector(".al-meteo__testo-25")?.textContent).toBe("8 h")
     expect(notte.textContent).toContain("Dalla quarta notte")
     expect(screen.queryByRole("region", { name: "Le misure" })).toBeNull()
   })

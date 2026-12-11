@@ -19,8 +19,8 @@ import {
   notte,
   numero,
   orario,
-  ore,
   oreEMinuti,
+  oreOSenzaDurata,
   unDecimale,
   valoreEUnita,
 } from "../src/i18n"
@@ -40,7 +40,7 @@ describe("decimali e migliaia (glossario, regola SI)", () => {
 
   it("i decimali si scrivono con la virgola, mai col punto", () => {
     expect(numero(1.8)).toBe("1,8")
-    expect(ore(9720)).toBe("2,7")
+    expect(unDecimale(2.7)).toBe("2,7")
     expect(numero(9999.96)).toBe(`9999,96`)
   })
 
@@ -76,25 +76,20 @@ describe("un punto del cielo", () => {
 })
 
 describe("le ore", () => {
-  it("si scrivono con un decimale", () => {
-    expect(ore(43200)).toBe("12")
-    expect(ore(9000)).toBe("2,5")
-  })
-
-  it("un tempo vero ma piccolo non diventa zero", () => {
-    // Arrotondato, un frame da un minuto sarebbe "0 h". Zero ore vuol dire "non c'e' tempo", e
-    // li' il tempo c'e'.
-    expect(ore(60)).toBe("< 0,1")
-  })
-
-  it("zero vero resta zero", () => {
-    expect(ore(0)).toBe("0")
-  })
-
   it("ore e minuti: zero vero e' 0 h, un tempo sotto il decimo d'ora < 6 min (#135)", () => {
     expect(oreEMinuti(0)).toBe("0 h")
     expect(oreEMinuti(60)).toBe("< 6 min")
     expect(oreEMinuti(5400)).toBe("1 h 30")
+  })
+
+  it("le ore da secondi sono ore e minuti: 13320 s e' 3 h 42 (#141)", () => {
+    expect(oreEMinuti(13320)).toBe("3 h 42")
+  })
+
+  it("senza durata solo coi frame che non dicono il tempo; zero secondi e' 0 h (glossario, #141)", () => {
+    expect(oreOSenzaDurata(0, 0)).toBe("0 h")
+    expect(oreOSenzaDurata(0, 3)).toBe("senza durata")
+    expect(oreOSenzaDurata(13320, 2)).toBe("3 h 42")
   })
 })
 

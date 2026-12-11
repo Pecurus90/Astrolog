@@ -337,7 +337,7 @@ describe("Come va: i fatti della notte", () => {
     )
   it("il buio con le sue ore e la Trasparenza", () => {
     expect(fatti(disegnaComeVa(notte()).carta)).toEqual([
-      ["Buio", "21:00–23:00", "8 ore"],
+      ["Buio", "21:00–23:00", "8 h"],
       ["Trasparenza della notte", "64/100", "media nel buio · decide il verdetto"],
     ])
   })
@@ -359,7 +359,7 @@ describe("Come va: i fatti della notte", () => {
     ])
     cleanup()
     expect(fatti(disegnaComeVa(TENDENZA as unknown as Notte).carta)).toEqual([
-      ["Buio", "19:20–06:40", "8 ore"],
+      ["Buio", "19:20–06:40", "8 h"],
     ])
   })
   it("col racconto della notte i fatti si fanno da parte", () => {

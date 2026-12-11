@@ -109,10 +109,22 @@ describe("una riga della Dashboard", () => {
         [...x.children].map((y) => y.textContent),
       ),
     ).toEqual([
-      ["4,1 ore", "di posa stanotte"],
+      ["4 h 06", "di posa stanotte"],
       ["22:10", "transito"],
       ["74°", "dalla Luna"],
     ])
+  })
+
+  it("un filtro coi frame tutti senza tempo dice «senza durata», non «0 h» (#141)", async () => {
+    const lum = { filter_key: "l", filter_name: "Lum", passband: "L", done_s: 0, untimed: 1 }
+    await montaDashboard({
+      altre: progetti([
+        riga({ done_s: 0, untimed: 1, bar: [{ ...lum, goal_s: null, done_pct: 0 }] }),
+      ]),
+    })
+    const r = righe(await carta())[0] as HTMLElement
+    const filtri = r.querySelector(".al-dash__riga-21") as HTMLElement
+    expect([...filtri.children].map((x) => x.textContent)).toEqual(["Lum senza durata"])
   })
 
   it("il tipo, la finestra e i filtri senza nome si dicono; senza ore mancanti niente pezzo vuoto", async () => {
@@ -199,7 +211,7 @@ describe("una riga della Dashboard", () => {
     // same hours: the order stays the one the API wrote
     const [senzaCielo, conPosa] = righe(c)
     expect(celle(conPosa as HTMLElement)).toEqual([
-      ["4,1 ore", "di posa stanotte"],
+      ["4 h 06", "di posa stanotte"],
       ["—", "transito"],
       ["—", "dalla Luna"],
     ])
@@ -265,7 +277,7 @@ describe("sul telefono", () => {
     const r = c.querySelector(".al-dash__griglia-18") as HTMLElement
     expect(r.getAttribute("href")).toBe("/progetti?p=4")
     expect(r.querySelector(".al-dash__testo-36")?.textContent).toBe("IC 1396")
-    expect(r.querySelector(".al-dash__testo-37")?.textContent).toBe("4,1 ore")
+    expect(r.querySelector(".al-dash__testo-37")?.textContent).toBe("4 h 06")
     const barra = r.querySelector(".al-dash__colonna-27 > [aria-hidden]") as HTMLElement
     expect(barra.className).toBe("al-dash__riga-40")
     expect(barra.children).toHaveLength(2)

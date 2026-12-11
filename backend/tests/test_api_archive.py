@@ -253,8 +253,20 @@ def test_the_filters_of_an_object_come_with_it_from_the_same_house(client, db_pa
     # scritti a mano: un atteso che chiama la stessa casa della rotta proverebbe il cablaggio e
     # non il contenuto -- il banco si farebbe dire di si' anche con l'ordine rovesciato
     assert riga["filters"] == [
-        {"name": "Lum di prova", "passband": "L", "frames": 2, "integration_s": 1200.0},
-        {"name": "Ha di prova", "passband": "HA", "frames": 1, "integration_s": 300.0},
+        {
+            "name": "Lum di prova",
+            "passband": "L",
+            "frames": 2,
+            "integration_s": 1200.0,
+            "untimed": 0,
+        },
+        {
+            "name": "Ha di prova",
+            "passband": "HA",
+            "frames": 1,
+            "integration_s": 300.0,
+            "untimed": 0,
+        },
     ]
 
 

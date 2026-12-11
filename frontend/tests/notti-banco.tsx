@@ -22,8 +22,8 @@ export const CIELO = {
   window: "dark",
   window_hours: 9,
   transparency: 88,
-  exposure_hours: 7.9,
-  dark_hours: 9,
+  exposure_s: 28440,
+  dark_s: 32400,
   without_aerosol: true,
   sky_word: "scattered",
   cloud_shown_pct: 8,
@@ -35,7 +35,7 @@ export const DICIOTTO = {
   site: "Cima Ekar",
   site_source: "detected",
   site_from: "frames",
-  shooting: { kind: "mixed", broadband_hours: 3.5, dark_hours: 7.5 },
+  shooting: { kind: "mixed", broadband_s: 12600, dark_s: 27000 },
   frames: 3,
   integration_s: 10800,
   untimed: 0,
@@ -58,7 +58,7 @@ export const DICIASSETTE = {
   integration_s: 0,
   untimed: 1,
   moon: null,
-  weather: { ...CIELO, state: "unknown", verdict: null, exposure_hours: null, sky_word: null },
+  weather: { ...CIELO, state: "unknown", verdict: null, exposure_s: null, sky_word: null },
 }
 
 export const APRILE = {

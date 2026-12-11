@@ -25,6 +25,7 @@ import {
   numero,
   oraDelSito,
   oreEMinuti,
+  oreOSenzaDurata,
   t,
 } from "./i18n"
 
@@ -91,7 +92,7 @@ export function DashboardLuna({
   const oggi = calendario.data?.today ?? null
   const evento = (k: "new" | "full") => delMese.find((n) => n.event === k)
   const giorni: GiornoLuna[] = delMese.map((n) => {
-    const ore = t("dashboard.moon.hours", { n: numero(Math.round(n.moonless_dark_s / 3600)) })
+    const ore = oreEMinuti(n.moonless_dark_s)
     return {
       d: Number(n.date.slice(8, 10)),
       g: ESITO[n.level],
@@ -110,7 +111,8 @@ export function DashboardLuna({
   })
   const sel = delMese.find((n) => n.date === scelto && n.shots.length)
   // as the board: the day's first night gives the hours, the others go in words
-  const selOre = sel?.shots[0]?.integration_s ?? 0
+  const primo = sel?.shots[0]
+  const selOre = primo ? oreOSenzaDurata(primo.integration_s, primo.untimed) : ""
   const nuova = evento("new")
   const piena = evento("full")
   const lati = latiDellaRipresa(s)
@@ -233,7 +235,7 @@ export function DashboardLuna({
       <b className="al-dash__testo-7">
         {t("dashboard.moon.shot.title", {
           giorno: maiuscola(giornoEMese(sel.date)),
-          ore: selOre > 0 ? oreEMinuti(selOre) : t("dashboard.moon.shot.untimed"),
+          ore: selOre,
         })}
       </b>
       <Link

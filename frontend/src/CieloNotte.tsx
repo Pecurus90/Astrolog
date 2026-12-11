@@ -28,6 +28,12 @@ const TACCHE = [90, 60, 30, 0]
 // Filter bands judged against the Moon: broadband, OIII, narrowband.
 const BANDE = ["broad", "oiii", "narrow"] as const
 
+/** A month's label in two lines, its last word below: "2 h" over "45", "19" over "min". */
+function dueRighe(testo: string): string[] {
+  const i = testo.lastIndexOf(" ")
+  return i < 0 ? [testo] : [testo.slice(0, i), testo.slice(i + 1)]
+}
+
 /** "Luna, per il filtro": lit part and distance, then each band with or without the Moon. */
 export function lunaPerFiltro(oggetto: PlannerObject, notte: Notte | undefined): string {
   const luna = notte?.moon
@@ -335,11 +341,12 @@ export function CieloNotte({
           >
             {mesi.map((m, i) => (
               <div key={m.month} className="al-plan__colonna-71">
-                <span className="al-plan__testo-130">
-                  {/* [T] Planner v84 1037: whole hours over each month's bar */}
-                  {m.visible_s > 0
-                    ? t("planner.year.bar", { ore: numero(Math.round(m.visible_s / 3600)) })
-                    : "\u2014"}
+                {/* hours and minutes as everywhere (Marco, #141); the last word below, in every
+                    column: on one line "19 min" was wider than a 24 px column at 390 */}
+                <span className="al-plan__testo-130 app-anno-ore">
+                  {dueRighe(m.visible_s > 0 ? oreEMinuti(m.visible_s) : "\u2014").map((r, j) => (
+                    <span key={j}>{j ? ` ${r}` : r}</span>
+                  ))}
                 </span>
                 <span
                   className="al-plan__testo-131"

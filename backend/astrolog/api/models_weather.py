@@ -97,10 +97,10 @@ class WeatherHourOut(BaseModel):
         description="0-100, tenths: the light the hour lets through (score v4, ADR 0034); zero "
         "when a rule blocks it, `None` without its clouds.",
     )
-    exposure_hours: float | None = Field(
+    exposure_s: int | None = Field(
         default=None,
-        description="The hour's Ore di posa, hundredths, weighed by its share of the window as "
-        "the night's are: summed they make `exposure_hours` of the night. `None` outside the "
+        description="The hour's Ore di posa in seconds, weighed by its share of the window as "
+        "the night's are: summed they make `exposure_s` of the night. `None` outside the "
         "window or without clouds.",
     )
     shown: bool = Field(
@@ -221,23 +221,23 @@ class WeatherSkyOut(BaseModel):
         description="0-100: the light the night let through, its window hours weighted by their "
         "minutes of dark; zero in the hours a rule blocks.",
     )
-    exposure_hours: float | None = Field(
+    exposure_s: int | None = Field(
         default=None,
-        description="Ore di posa: the Transparency / 100 summed over the window's hours, tenths.",
+        description="Ore di posa in seconds: the Transparency / 100 summed over the window's "
+        "hours.",
     )
-    broadband_exposure_hours: float | None = Field(
-        default=None, description="Of `exposure_hours`, the hours good for broadband too."
+    broadband_exposure_s: int | None = Field(
+        default=None, description="Of `exposure_s`, the seconds good for broadband too."
     )
-    narrowband_exposure_hours: float | None = Field(
+    narrowband_exposure_s: int | None = Field(
         default=None,
-        description="Of `exposure_hours`, the hours with the Moon up past the Moon rule of the "
+        description="Of `exposure_s`, the seconds with the Moon up past the Moon rule of the "
         f"Settings (factory ING, from {MOON_BRIGHT_PCT:g}%): narrowband only. The two add up "
-        "to `exposure_hours`; `None` where the hours do not know the Moon (the history).",
+        "to `exposure_s`; `None` where the hours do not know the Moon (the history).",
     )
-    dark_hours: float = Field(
-        default=0.0,
-        description="The window's length in hours, tenths: the dark, the Sun below -12, or the "
-        "Sun down.",
+    dark_s: int = Field(
+        default=0,
+        description="The window's length in seconds: the dark, the Sun below -12, or the Sun down.",
     )
     without_aerosol: bool = Field(
         default=False,

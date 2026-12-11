@@ -63,8 +63,8 @@ def test_the_same_frames_give_the_same_filters_to_the_night_and_to_the_object(co
 
     assert della_notte == dell_oggetto
     assert della_notte == [
-        {"name": "R", "passband": "R", "frames": 2, "integration_s": 600.0},
-        {"name": "G", "passband": "G", "frames": 1, "integration_s": 300.0},
+        {"name": "R", "passband": "R", "frames": 2, "integration_s": 600.0, "untimed": 0},
+        {"name": "G", "passband": "G", "frames": 1, "integration_s": 300.0, "untimed": 0},
     ]
 
 
@@ -83,6 +83,16 @@ def test_the_order_is_the_one_of_the_bands_not_the_time(conn):
     assert [f["name"] for f in filters_used.of(conn, "night", [notte])[notte]] == ["R", "G"]
 
 
+def test_a_filter_counts_its_untimed_frames_apart_not_as_zero(conn):
+    """Un frame senza durata non vale zero ore: il filtro lo conta a parte, come la notte (#141)."""
+    notte, oggetto = banco(conn)
+    verde = one(conn, "SELECT id FROM filters WHERE name = 'G'")
+    posa(conn, filtro=verde, notte=notte, oggetto=oggetto, secondi=None)
+
+    g = filters_used.of(conn, "night", [notte])[notte][1]
+    assert (g["frames"], g["integration_s"], g["untimed"]) == (2, 300.0, 1)
+
+
 def test_a_rewritten_copy_is_not_another_filter_hour(conn):
     """La regola delle copie vale **anche qui**. Chi elabora tiene il grezzo e il calibrato nella
     stessa cartella: contarli tutti e due darebbe al filtro il doppio del tempo che ha avuto."""
@@ -96,6 +106,7 @@ def test_a_rewritten_copy_is_not_another_filter_hour(conn):
         "passband": "R",
         "frames": 2,
         "integration_s": 600.0,
+        "untimed": 0,
     }
 
 
