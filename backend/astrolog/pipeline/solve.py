@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .. import astap, units
 from ..db.transaction import transaction
+from ..frame_type import FrameType
 from . import capacity, timeouts
 from .footprint import footprint
 from .scan import busy
@@ -43,7 +44,7 @@ SCALE_TOLERANCE = 0.05
 CD_COLUMNS = ("cd1_1", "cd1_2", "cd2_1", "cd2_2")  # WCS CD matrix of a solution, deg per px.
 
 PENDING = (  # plain file before its fpack copy: ASTAP before astap.FZ_SINCE reads no .fz
-    "SELECT f.id AS file_id, f.frame_id, f.rel_path, c.frame_type, c.width, c.height,"
+    "SELECT f.id AS file_id, f.frame_id, f.rel_path, c.frame_type, c.width, c.height,"  # noqa: S608 - ours
     " c.pixel_um, c.focal_mm, c.pointing_ra_deg, c.pointing_dec_deg, c.object_name, c.camera,"
     " c.bin_x, c.bin_y, c.optics,"
     " h.header ->> '$.ROWORDER' AS row_order"
@@ -52,7 +53,7 @@ PENDING = (  # plain file before its fpack copy: ASTAP before astap.FZ_SINCE rea
     " JOIN pipeline_frames AS fr ON fr.id = f.frame_id"
     " WHERE f.root_id = :root AND f.state = 'present' AND f.skip_reason IS NULL"
     # typeless too: a light written wrong finds its sky, a calibration fails fast
-    " AND c.frame_type IN ('light', 'unknown')"
+    f" AND c.frame_type IN ('{FrameType.LIGHT}', '{FrameType.UNKNOWN}')"
     # settled: the shot is done; waiting: only the file tried waits, its copies go
     " AND NOT EXISTS (SELECT 1 FROM pipeline_solutions AS s WHERE s.frame_id = f.frame_id AND ("
     "   s.outcome IN ('solved', 'no_solution', 'no_stars')"

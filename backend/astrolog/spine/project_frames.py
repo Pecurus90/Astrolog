@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from ..db import derived_fresh
 from ..db.replace_table import replace_rows
+from ..frame_type import FrameType
 from . import archive_finished, project_offers
 from .archive import OF_SLUG
 from .declarations import (  # the spine's door to the filter words (ADR 0030)
@@ -46,7 +47,7 @@ LEFT JOIN filters fl ON fl.id = f.filter_id
 LEFT JOIN frame_sky s ON s.frame_id = f.id
 LEFT JOIN pipeline_solutions w ON w.frame_id = s.frame_id
 {_NIGHT_JOIN}
-WHERE f.image_type = 'light' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
+WHERE f.image_type = '{FrameType.LIGHT}' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
   AND (o.catalog_slug IS NOT NULL OR e.slug IS NOT NULL)
 """  # noqa: S608 - constant fragments of the spine
 

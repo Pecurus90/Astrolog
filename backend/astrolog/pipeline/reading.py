@@ -13,6 +13,7 @@ from typing import Any
 from ..clock import now_iso
 from ..db.connect import connect
 from ..events import Event, receipt
+from ..frame_type import FrameType
 from .changes import open_receipt
 from .receipts import (
     COUNTS,
@@ -56,9 +57,10 @@ _LEFT_OUT = (
 # a frame of the pipeline, not of the archive; a typeless one without its row: the folder
 # said calibration, as frame_row._kept_out and docs/domini/spina-scan.md tell
 _CALIBRATION = (
-    "SELECT COUNT(*) FROM pipeline_files AS pf JOIN pipeline_cards AS c ON c.file_id = pf.id"
+    "SELECT COUNT(*) FROM pipeline_files AS pf JOIN pipeline_cards AS c ON c.file_id = pf.id"  # noqa: S608 - our constant
     " WHERE pf.root_id = ? AND pf.state = 'present' AND pf.frame_id IS NOT NULL"
-    " AND (c.frame_type NOT IN ('light', 'unknown') OR (c.frame_type = 'unknown'"
+    f" AND (c.frame_type NOT IN ('{FrameType.LIGHT}', '{FrameType.UNKNOWN}')"
+    f" OR (c.frame_type = '{FrameType.UNKNOWN}'"
     " AND pf.frame_id NOT IN (SELECT id FROM frames)))"
 )
 # read now, a present file of its frame first: this scan, lower id (two copies born now: one

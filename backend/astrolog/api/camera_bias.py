@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from ..clock import now_iso
+from ..frame_type import FrameType
 from ..pipeline.sqm_measure import biases, declare_bias
 from ..spine import inventory
 from . import work
@@ -17,7 +18,8 @@ router = APIRouter(prefix="/api/v1", tags=["gear"])
 
 # Whether any light frame writes this camera with this offset.
 _SEEN = (
-    "SELECT 1 FROM pipeline_cards WHERE camera = ? AND offset IS ? AND frame_type = 'light' LIMIT 1"
+    "SELECT 1 FROM pipeline_cards WHERE camera = ? AND offset IS ?"  # noqa: S608 - our constant
+    f" AND frame_type = '{FrameType.LIGHT}' LIMIT 1"
 )
 
 

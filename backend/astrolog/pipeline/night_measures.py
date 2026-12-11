@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from ..db.replace_table import replace_rows
 from ..db.transaction import transaction
+from ..frame_type import FrameType
 from ..levels import sampling_class, tilt_level
 from ..measure_list import MEASURES, Silent, Table
 from ..measure_read import sqm_silent
@@ -102,7 +103,7 @@ FROM frames f JOIN rigs g ON g.id = f.rig_id
 JOIN pipeline_frames pr ON pr.id = f.id AND {_LENDS}
 JOIN pipeline_cards c ON c.file_id = pr.card_file_id
 WHERE g.camera_id IS NOT NULL AND f.copy_of IS NULL AND c.camera IS NOT NULL
-  AND c.frame_type = 'light'
+  AND c.frame_type = '{FrameType.LIGHT}'
 GROUP BY g.camera_id, c.camera, c.offset
 """  # noqa: S608 - our constants
 

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from ..db.transaction import transaction
 from ..frame_previews import folder_here
+from ..frame_type import FrameType
 from ..measure_list import STARTS
 from .capacity import physical_cores, total_ram, workers
 from .cores import ahead
@@ -44,7 +45,7 @@ PENDING = (
     " JOIN pipeline_headers AS h ON h.file_id = f.id"
     " JOIN pipeline_frames AS fr ON fr.id = f.frame_id"
     " WHERE f.root_id = :root AND f.state = 'present' AND f.skip_reason IS NULL"
-    f" AND c.frame_type = 'light' AND (f.id = fr.card_file_id OR {_CARD_SKIPPED})"
+    f" AND c.frame_type = '{FrameType.LIGHT}' AND (f.id = fr.card_file_id OR {_CARD_SKIPPED})"
     " AND NOT EXISTS (SELECT 1 FROM pipeline_measures AS m"
     "   WHERE m.frame_id = f.frame_id AND m.outcome <> 'unreadable' AND m.version = :version"
     f"   AND (m.file_id = fr.card_file_id OR {_CARD_SKIPPED}))"

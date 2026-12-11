@@ -9,12 +9,13 @@ from datetime import UTC, datetime
 from typing import Any
 
 from ..clock import night_date
+from ..frame_type import FrameType
 from ..place import timezone_of_frame
 from ..site_of import home_timezone
 from .rewrite import ACQUISITION_KEYS, rewrite_mark
 
 # frame types the archive holds: calibration frames stay in the pipeline (SQM bias, darks)
-ARCHIVED = {"light": "light", "unknown": "unknown"}
+ARCHIVED = {FrameType.LIGHT: FrameType.LIGHT, FrameType.UNKNOWN: FrameType.UNKNOWN}
 # A colour filter array pattern as headers write it; anything else is not kept.
 _BAYER = re.compile(r"^(RGGB|GRBG|BGGR|GBRG|CMYG|CYGM)$", re.IGNORECASE | re.ASCII)
 
@@ -35,10 +36,11 @@ _FOLDER_SAYS = (
 )
 # shots of a root the archive could hold and does not: kept out by a folder answer since changed
 LEFT_OUT = (
-    "SELECT DISTINCT fr.id FROM pipeline_frames AS fr"
+    "SELECT DISTINCT fr.id FROM pipeline_frames AS fr"  # noqa: S608 - our constant
     " JOIN pipeline_files AS f ON f.id = fr.card_file_id"
     " JOIN pipeline_cards AS c ON c.file_id = f.id"
-    " WHERE f.root_id = ? AND f.state = 'present' AND c.frame_type IN ('light', 'unknown')"
+    " WHERE f.root_id = ? AND f.state = 'present'"
+    f" AND c.frame_type IN ('{FrameType.LIGHT}', '{FrameType.UNKNOWN}')"
     " AND NOT EXISTS (SELECT 1 FROM frames WHERE frames.id = fr.id)"
 )
 # columns the card decides; a change sends the frame back through every stage

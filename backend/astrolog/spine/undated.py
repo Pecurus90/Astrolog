@@ -6,6 +6,7 @@ import sqlite3
 from typing import Any
 
 from ..db.declared import declared_by_key
+from ..frame_type import FrameType
 from . import declarations as decl
 from . import frame_folder as folder
 from .stages import StageName, invalidate
@@ -19,7 +20,7 @@ _UNDATED = f"""
 SELECT {folder.COLUMNS}, f.id, f.copy_of IS NULL AND f.set_aside IS NULL AS counted, f.exposure_s,
        f.disk_night, f.rig_id, f.site_lat, f.site_lon
 FROM frames f {folder.JOIN}
-WHERE f.image_type = 'light' AND julianday(f.date_obs) IS NULL
+WHERE f.image_type = '{FrameType.LIGHT}' AND julianday(f.date_obs) IS NULL
 ORDER BY f.id
 """  # noqa: S608 - constants of frame_folder
 

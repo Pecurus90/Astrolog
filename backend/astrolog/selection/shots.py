@@ -5,6 +5,7 @@ import sqlite3
 from dataclasses import dataclass
 from typing import Any
 
+from ..frame_type import FrameType
 from ..pipeline.filters import filter_key
 from ..spine.object_answer import CATALOG, NAME
 from ..spine.rigs import rigs_with_keys
@@ -71,7 +72,7 @@ LEFT JOIN pipeline_sky AS s ON s.frame_id = f.id
 LEFT JOIN pipeline_sqm AS q ON q.frame_id = f.id
 LEFT JOIN pipeline_cards AS c ON c.file_id = p.card_file_id
 LEFT JOIN pipeline_solutions AS sol ON sol.frame_id = f.id AND sol.outcome = 'solved'
-WHERE f.image_type = 'light' AND f.copy_of IS NULL AND f.set_aside IS NOT 'deleted'
+WHERE f.image_type = '{FrameType.LIGHT}' AND f.copy_of IS NULL AND f.set_aside IS NOT 'deleted'
 """  # noqa: S608 - our column map, not user values
 # Condition on `_FRAMES`: only the applied frames of one written group.
 _OF_GROUP = " AND f.id IN (SELECT frame_id FROM selection_frames WHERE group_id = ? AND draft = 0)"

@@ -9,6 +9,7 @@ from enum import StrEnum
 from typing import Any, NamedTuple
 
 from ..db.transaction import transaction
+from ..frame_type import FrameType
 from .setup_rules import (
     eccentricity_outliers,
     elongated_stars,
@@ -17,15 +18,15 @@ from .setup_rules import (
 )
 
 # originals of a setup with their measures; a copy is the same sky, it would vote twice
-_FRAMES = """
+_FRAMES = f"""
 SELECT f.id, f.rig_id, f.filter_id, CAST(round(f.exposure_s * 1000) AS INTEGER) AS exposure_ms,
        f.gain, f."offset", f.binning,
        m.eccentricity, m.psf_signal_weight, m.stars
 FROM frames AS f JOIN pipeline_measures AS m ON m.frame_id = f.id
-WHERE f.image_type = 'light' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
+WHERE f.image_type = '{FrameType.LIGHT}' AND f.copy_of IS NULL AND f.rig_id IS NOT NULL
   AND m.outcome IN ('measured', 'too_few_stars')
 ORDER BY f.id
-"""
+"""  # noqa: S608 - our constant
 # Writes a note on a whole setup group: rule, rig, filter, exposure, gain, offset, binning.
 _NOTE = (
     'INSERT INTO pipeline_group_notes (rule, rig_id, filter_id, exposure_ms, gain, "offset",'

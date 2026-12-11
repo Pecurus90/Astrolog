@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ..db.transaction import transaction
+from ..frame_type import FrameType
 from ..sqm_shots import SQM_SHOTS
 from . import night_measures
 from .pixels import Pixels, read_pixels
@@ -38,10 +39,10 @@ BIAS = "SELECT bias_adu FROM pipeline_camera_bias WHERE camera = ? AND offset IS
 # Every camera and offset the lights write, and every declared bias, even one back from a backup.
 # Shots by the card that stands for them: copies and gone files do not count.
 BIASES = (
-    "SELECT camera, offset, MAX(bias_adu) AS bias_adu, SUM(frames) AS frames FROM ("
+    "SELECT camera, offset, MAX(bias_adu) AS bias_adu, SUM(frames) AS frames FROM ("  # noqa: S608
     " SELECT camera, offset, NULL AS bias_adu, COUNT(*) AS frames FROM pipeline_cards"
     " JOIN pipeline_frames ON card_file_id = file_id"
-    " WHERE camera IS NOT NULL AND frame_type = 'light' GROUP BY camera, offset"
+    f" WHERE camera IS NOT NULL AND frame_type = '{FrameType.LIGHT}' GROUP BY camera, offset"
     " UNION ALL SELECT camera, offset, bias_adu, 0 FROM pipeline_camera_bias"
     ") GROUP BY camera, offset ORDER BY camera, offset"
 )

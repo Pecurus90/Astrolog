@@ -8,6 +8,7 @@ from typing import Any
 
 from ..catalog.family import Family, family_sql
 from ..db import derived_fresh, idlist
+from ..frame_type import FrameType
 from . import counts, filters_used
 from .archive_finished import FINISHED_ROWS
 from .declarations import MOSAIC_FIELD, EntityType
@@ -365,7 +366,7 @@ TOTALS = (
 )
 # Light frames that no object and no mosaic took: unsolved, or solved on a sky with nothing named.
 UNRESOLVED = (
-    "f.copy_of IS NULL AND f.set_aside IS NULL AND f.image_type = 'light'"
+    f"f.copy_of IS NULL AND f.set_aside IS NULL AND f.image_type = '{FrameType.LIGHT}'"
     " AND f.object_id IS NULL AND f.mosaic_key IS NULL"
 )
 # Frames, seconds and untimed of the unresolved frames, counted live.
