@@ -9,7 +9,7 @@ from astrolog.spine import gear_create, gear_delete, gear_usage
 from astrolog.spine.declarations import EntityType, instrument_key, write_declaration
 from astrolog.spine.rigs import SPACER_FIELD
 from astrolog.vocab.instruments import InstrumentKind
-from conftest import insert_frame, one
+from conftest import one
 
 ORA = "2026-11-13T12:00:00+00:00"
 MOUNT = InstrumentKind.MOUNT
@@ -72,18 +72,6 @@ def test_a_filter_takes_its_rows_with_it(conn):
     assert one(conn, "SELECT COUNT(*) FROM filters WHERE id = ?", (filtro,)) == 0
     assert _righe(conn, "gear_usage", "filter", filtro) == 0
     assert _righe(conn, "gear_usage", "filter", altro) == 1
-
-
-def test_a_filter_with_its_frames_all_set_aside_is_refused_with_the_count_of_the_page(conn):
-    """#141: la pagina non conta i frame messi da parte; il rifiuto dice lo stesso numero."""
-    filtro = gear_create.create_filter(conn, "Ha", "HA", ORA)
-    insert_frame(conn, "via", filter_id=filtro, set_aside="moved")
-    gear_usage.write(conn)
-    pagina = one(conn, "SELECT frames FROM gear_usage WHERE subject = 'filter' AND subject_id = ?",
-                 (filtro,))  # fmt: skip
-    with pytest.raises(gear_delete.InUseError) as rifiuto:
-        gear_delete.delete_filter(conn, filtro)
-    assert rifiuto.value.frames == pagina == 0
 
 
 def test_what_is_not_there_says_what_was_looked_for(conn):

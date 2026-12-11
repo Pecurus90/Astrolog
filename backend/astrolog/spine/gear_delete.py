@@ -27,11 +27,10 @@ class InRigError(ValueError):
 
 
 def _users(conn: sqlite3.Connection, frame_ids: set[int]) -> InUseError:
-    """Counted as the page counts them (`counts.COUNTED`); refused even on copies or frames set
-    aside alone."""
+    """Counted as the page counts them, written copies out; refused even on copies alone."""
     with idlist.holding(conn, frame_ids) as listed:
         originals = conn.execute(
-            f"SELECT id, rig_id FROM frames f WHERE id IN {listed} AND {counts.COUNTED}"  # noqa: S608
+            f"SELECT id, rig_id FROM frames WHERE id IN {listed} AND copy_of IS NULL"  # noqa: S608
         ).fetchall()
     rigs = sorted({r["rig_id"] for r in originals if r["rig_id"] is not None})
     return InUseError(len(originals), rigs)

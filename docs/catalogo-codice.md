@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5334 (funzioni 2913, componenti 409, costanti 2012).
+Voci: 5333 (funzioni 2913, componenti 409, costanti 2011).
 
 ## backend/astrolog/__main__.py
 
@@ -2842,7 +2842,6 @@ Voci: 5334 (funzioni 2913, componenti 409, costanti 2012).
 - `ALONE` costante: Frames no confirmed mosaic took and no open project holds: a mosaic's frames count in its row.
 - `CARRIED` costante: Kinds the frame carries in a column of its own; forgetting one where hours are tied or a piece is detached makes a merge crash.
 - `CHOSEN_ONLY` costante: Kinds no capture software writes: on the frame only by the user's choice on its rig.
-- `COUNTED` costante: SQL on `f`: a frame that counts, an hour of sky kept (schema.sql, `frames.set_aside`).
 - `ON_THE_FRAME` costante: Kinds the frame names itself, each with its `<kind>_raw`; a copy of this list elsewhere would let a new kind be created but never renamed, so it is reborn as a duplicate.
 - `ORDER_BY_TIME` costante: SQL: most integration first.
 - `OUT_OF_PROJECTS` costante: Frames no open project holds (archivio.md: the Archive shows finished work).
@@ -3009,7 +3008,7 @@ Voci: 5334 (funzioni 2913, componenti 409, costanti 2012).
 - `_OWN_FILTER` costante: A real filter's name.
 - `_drop` funzione: The derived rows go too, and the rigs' parts and numbers are written again.
 - `_instrument_frames` funzione: Every frame holding it, copies too, by the link the hours use: through the rig, the columns the frame carries, and the spacers its rig mounts.
-- `_users` funzione: Counted as the page counts them (`counts.COUNTED`); refused even on copies or frames set aside alone.
+- `_users` funzione: Counted as the page counts them, written copies out; refused even on copies alone.
 - `delete_filter` funzione: "No filter" is not a filter you own: not found. Raises LookupError, InUseError.
 - `delete_instrument` funzione: Its card and its choices on the rigs go with it: born again with the name, it starts empty. Raises LookupError, InUseError, InRigError.
 
