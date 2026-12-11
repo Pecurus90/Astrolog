@@ -10,6 +10,7 @@ from typing import Any, NamedTuple
 
 from ..db.transaction import transaction
 from ..frame_type import FrameType
+from ..units import EXPOSURE_MS
 from .setup_rules import (
     eccentricity_outliers,
     elongated_stars,
@@ -19,7 +20,7 @@ from .setup_rules import (
 
 # originals of a setup with their measures, not deleted (as the Selezione, #141); a copy votes twice
 _FRAMES = f"""
-SELECT f.id, f.rig_id, f.filter_id, CAST(round(f.exposure_s * 1000) AS INTEGER) AS exposure_ms,
+SELECT f.id, f.rig_id, f.filter_id, {EXPOSURE_MS},
        f.gain, f."offset", f.binning,
        m.eccentricity, m.psf_signal_weight, m.stars
 FROM frames AS f JOIN pipeline_measures AS m ON m.frame_id = f.id

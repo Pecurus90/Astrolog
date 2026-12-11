@@ -12,6 +12,7 @@ from ..db.transaction import transaction
 from ..ephemeris.frames import MoonAndSun, moon_and_sun
 from ..ephemeris.in_field import mid_exposure
 from ..measure_list import SIDES, SkySide
+from ..units import in_arcsec
 from .airmass import airmass_of, apparent_altitude, at_zenith
 from .altitude import Observed, observed
 from .footprint import position_angle
@@ -94,18 +95,14 @@ def _on_sky(row: sqlite3.Row, now: str) -> dict[str, object]:
     return {
         "frame_id": row["frame_id"], "solved": int(row["ra_deg"] is not None),
         "mid_utc": mid_exposure(row["start_utc"], row["exposure_s"]),
-        "hfd_arcsec": _arcsec(row["hfd_px"], scale), "fwhm_arcsec": _arcsec(row["fwhm_px"], scale),
-        "off_axis_arcsec": _arcsec(row["off_axis_px"], scale),
+        "hfd_arcsec": in_arcsec(row["hfd_px"], scale),
+        "fwhm_arcsec": in_arcsec(row["fwhm_px"], scale),
+        "off_axis_arcsec": in_arcsec(row["off_axis_px"], scale),
         "angle_pa_deg": angle, "angle_axis": None if angle is None else sky_axis(angle),
         "gradient_pa_deg": bright,
         "gradient_side": None if bright is None else sky_side(bright),
         "altitude_deg": None, "airmass": None, "computed_at": now,
     }  # fmt: skip
-
-
-def _arcsec(px: float | None, scale: float | None) -> float | None:
-    """A length in pixels as arcsec, by the scale in arcsec per pixel; None if either missing."""
-    return None if px is None or scale is None else px * scale
 
 
 def _turned(cd: tuple[float | None, ...], angle_deg: float | None) -> float | None:

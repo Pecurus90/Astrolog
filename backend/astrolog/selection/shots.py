@@ -9,6 +9,7 @@ from ..frame_type import FrameType
 from ..pipeline.filters import filter_key
 from ..spine.object_answer import CATALOG, NAME
 from ..spine.rigs import rigs_with_keys
+from ..units import EXPOSURE_MS
 from .formula import Measure
 
 PERCENT = 100.0  # [U] moon illumination is stored 0..1, the rows read percent (v63 2.1)
@@ -54,7 +55,7 @@ _MEASURE_SQL = ",\n       ".join(f"{sql} AS {m.value}" for m, sql in _COLUMNS.it
 # Light originals with object and setup, not deleted: group keys, units, sky and every measure.
 _FRAMES = f"""
 SELECT f.id, f.object_id, f.rig_id, f.filter_id,
-       CAST(round(f.exposure_s * 1000) AS INTEGER) AS exposure_ms, f.gain, f."offset", f.binning,
+       {EXPOSURE_MS}, f.gain, f."offset", f.binning,
        p.fingerprint, fl.name AS filter_name, o.catalog_slug,
        (SELECT n.name FROM object_names AS n WHERE n.object_id = f.object_id
         ORDER BY n.is_primary DESC, n.id LIMIT 1) AS object_name,

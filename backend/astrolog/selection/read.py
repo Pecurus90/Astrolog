@@ -11,14 +11,13 @@ from typing import Any
 from ..clock import local_iso
 from ..spine import objects
 from ..spine.rigs import titles
+from ..units import MS_PER_S
 from . import preview_read
 from .aside import SetAside
 from .formula import Measure
 from .gestures import GroupKeys, key_text
 from .rules import STARTS, Origin, Rule, Written, expression_layer, layered, setup_layered
 from .shots import Shot, load
-
-MS_PER_S = 1000.0  # [U] exposure_ms is written in milliseconds
 
 # Selection groups with object names, filter name and frames discarded by the rules.
 _GROUPS = f"""

@@ -12,12 +12,13 @@ from ..db.replace_table import replace_rows
 from ..db.transaction import transaction
 from ..frame_type import FrameType
 from ..optics_limits import seeing_floor_arcsec
+from ..units import EXPOSURE_MS, in_arcsec
 from .setup_rules import at_setup_limit, focus_worse, over_high_bound, under_low_bound
 
 # measured originals of an object, not deleted (as the Selezione, #141); few stars: no HFD or SNR
 _FRAMES = f"""
 SELECT f.id, f.night_id, f.object_id, f.rig_id, f.filter_id,
-       CAST(round(f.exposure_s * 1000) AS INTEGER) AS exposure_ms, f.gain, f."offset",
+       {EXPOSURE_MS}, f.gain, f."offset",
        f.binning, m.hfd_px, m.psf_snr, m.fwhm_px, s.scale_arcsec_px, i.aperture_mm
 FROM frames AS f JOIN pipeline_measures AS m ON m.frame_id = f.id
 JOIN rigs AS g ON g.id = f.rig_id
@@ -132,8 +133,9 @@ def _judged(groups: dict[_Group, list[_Shot]], rules: Iterable[_Rule]) -> set[tu
 def _floor(shots: Iterable[_Shot]) -> Iterable[tuple[int, str]]:
     """FWHM and F on the frame's solved scale: the same ruler on both sides."""
     for s in shots:
-        if s.fwhm_px is None or s.scale_arcsec_px is None or not s.aperture_mm:
+        fwhm = in_arcsec(s.fwhm_px, s.scale_arcsec_px)
+        if fwhm is None or s.scale_arcsec_px is None or not s.aperture_mm:
             continue
         floor = seeing_floor_arcsec(s.aperture_mm, s.scale_arcsec_px)
-        if at_setup_limit(s.fwhm_px * s.scale_arcsec_px, floor):
+        if at_setup_limit(fwhm, floor):
             yield s.id, Judgment.AT_SETUP_LIMIT.value

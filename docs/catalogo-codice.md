@@ -1636,7 +1636,6 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `MAX_HALF_PX` costante: a region still falling past 129 px across sits on a nebula: stops there
 - `MEDIAN_DROP` costante: Region grows while its median falls by at least this.
 - `POOL_STARS` costante: fewer fit in 0.3 s on one core: not worth the processes
-- `TENTH` costante: Share of the peak drawing the flux ellipse: full width at tenth maximum.
 - `WINSOR` costante: Share clipped at each end in the fit residual's Winsorized mean.
 - `_HALF` costante: Moffat (r / alpha)^2 at half maximum: gives the FWHM.
 - `_TENTH` costante: Moffat (r / alpha)^2 at a tenth of the peak: the FWTM ellipse.
@@ -1950,7 +1949,6 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `PENDING` costante: Measured shots without a row, or with one before their solution came. Site and time from the card of the file measured: the shot's own (frame_card.py), a copy only if it could not be read.
 - `UPSERT` costante: Writes a frame's sky row, replacing the earlier one
 - `_COLUMNS` costante: Columns of a frame's sky row past its id: pointing, seeing, angles, Moon and Sun.
-- `_arcsec` funzione: A length in pixels as arcsec, by the scale in arcsec per pixel; None if either missing.
 - `_centre` funzione: The frame's centre (RA, Dec) in degrees: the solution's, else the header's pointing.
 - `_on_sky` funzione: All but the altitude: what the solution alone gives.
 - `_turned` funzione: A pixel angle on the sky; no matrix or no angle: None.
@@ -2384,7 +2382,6 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 
 - `AIRMASS` costante: chart only, beside the rows' measures
 - `CHART` costante: the chart's measures: the board's rows and the two sizes
-- `MS_PER_S` costante: exposure_ms is written in milliseconds
 - `SKY_BRIGHTNESS` costante: chart only, beside the rows' measures
 - `_BOUNDS` costante: A group's written bounds per measure, applied or draft.
 - `_BY_ID` costante: Selection groups in creation order.
@@ -4363,10 +4360,12 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `BORTLE_BOTTOM` costante: Class 1 is natural sky, 9 open below: the ends of the reverse direction.
 - `BORTLE_FLOORS` costante: Bortle gave no bounds: ASTAP's table, as its SQM; strictly above, its 4.5 (>20.49) read as 5.
 - `BORTLE_TOP` costante: Class 1 is natural sky, 9 open below: the ends of the reverse direction.
+- `EXPOSURE_MS` costante: SQL: exposure of frame `f` to the ms, a group key: two equal exposures stay equal.
 - `FOCAL_TOLERANCE` costante: A focal group spreads <= 5 % (max/min <= 1.05): it absorbs header jitter without chaining different optical setups.
 - `GARSTANG_OFFSET_MAG` costante: Luminance to sky brightness, V = offset - 2.5 log10(cd/m2); gives Falchi's 174 back as 22.00.
 - `MAD_TO_SIGMA` costante: MAD to sigma on a normal law: 1/Phi^-1(3/4).
 - `MOON_DIAMETER_DEG` costante: The full Moon beside the rigs' fields, for scale.
+- `MS_PER_S` costante: Milliseconds in a second.
 - `NATURAL_SKY_CD_M2` costante: Natural night-sky background, else a perfect site has infinite brightness.
 - `SECONDS_PER_HOUR` costante: Seconds in an hour.
 - `SQM_MAX` costante: Outside the meters' own range an answer is a fault, not a sky. `schema.sql` repeats it in a CHECK.
@@ -4379,6 +4378,7 @@ Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 - `focal_buckets` funzione: Each group is anchored to its smallest value, so the result does not depend on order and 560 -> 570 -> 580 -> ... cannot chain two different optics. Representative: the median.
 - `focal_from_scale` funzione: The focal of the whole optical train, reducer included (ADR 0016); the pixel is the binned one, as `XPIXSZ`. Rounded to the millimetre: the measure spreads 0.2 %, the mm is below it.
 - `hundredths` funzione: Beyond the second decimal the page would show digits nobody reads as a measure.
+- `in_arcsec` funzione: A length in pixels as arcsec, by the scale in arcsec per pixel; None if either missing.
 - `known_focal` funzione: `True` in JSON is an integer, and a zero or negative focal is not a focal: unknown, never invented.
 - `median` funzione: Median, not mean: from three measures up one bad solve would move the mean and not the median; with two, the median is their mean.
 - `most_frequent` funzione: `None` on a tie: between two values with the same files nothing is chosen at random.

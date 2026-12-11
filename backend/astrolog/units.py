@@ -17,6 +17,15 @@ SECONDS_PER_HOUR = 3600
 ARCSEC_PER_DEG = 3600
 # Arcminutes in a degree. [U]
 ARCMIN_PER_DEG = 60
+# Milliseconds in a second. [U]
+MS_PER_S = 1000
+# SQL: exposure of frame `f` to the ms, a group key: two equal exposures stay equal.
+EXPOSURE_MS = f"CAST(round(f.exposure_s * {MS_PER_S}) AS INTEGER) AS exposure_ms"
+
+
+def in_arcsec(px: float | None, scale: float | None) -> float | None:
+    """A length in pixels as arcsec, by the scale in arcsec per pixel; None if either missing."""
+    return None if px is None or scale is None else px * scale
 
 
 def most_frequent[T](weights: Mapping[T, int]) -> T | None:

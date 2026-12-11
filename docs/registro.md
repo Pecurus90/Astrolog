@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 513; senza fonte: 0.
-Fonti: C norma: 235; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 150.
+Valori: 512; senza fonte: 0.
+Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 150.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -656,7 +656,6 @@ Fonti: C norma: 235; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | MAX_FITS | `8000` | C ImageAnalysis Maximum PSF fits default, brightest first; software-ok |
 | MAX_FLUX_FITS | `24576` | C ImageCalibration maxStars default, read in PJSR; software-ok |
 | MAX_HALF_PX | `64` | T |
-| TENTH | `0.1` | C ImageAnalysis eq. 24: flux on the FWTM ellipse; software-ok |
 | WINSOR | `0.1` | C ImageAnalysis par. 2.1.6: residual a 10% Winsorized mean; software-ok |
 | EVALUATIONS_PER_PARAMETER | `50` | T |
 | LM_TOLERANCE | `1e-8` | C scipy least_squares default ftol, xtol, gtol |
@@ -927,12 +926,6 @@ Fonti: C norma: 235; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 |---|---|---|
 | MAX_DEPTH | `50` | T |
 
-### selection/read.py
-
-| simbolo | valore | fonte |
-|---|---|---|
-| MS_PER_S | `1000.0` | U |
-
 ### selection/rules.py
 
 | simbolo | valore | fonte |
@@ -1198,6 +1191,7 @@ Fonti: C norma: 235; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | SECONDS_PER_HOUR | `3600` | U |
 | ARCSEC_PER_DEG | `3600` | U |
 | ARCMIN_PER_DEG | `60` | U |
+| MS_PER_S | `1000` | U |
 | MAD_TO_SIGMA | `1.4826` | C Rousseeuw & Croux, JASA 88:1273, 1993 |
 | FOCAL_TOLERANCE | `0.05` | P ADR 0016 |
 | MOON_DIAMETER_DEG | `1896 / ARCSEC_PER_DEG` | C NASA NSSDC Moon Fact Sheet: apparent diameter 1896 seconds of arc, mean at opposition |

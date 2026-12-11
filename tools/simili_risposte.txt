@@ -1297,3 +1297,18 @@ backend/astrolog/spine/objects.py subjects_sql -> backend/astrolog/spine/preview
 backend/astrolog/spine/objects.py subjects_sql -> backend/astrolog/spine/identify_store.py object_by_name: diversa perche' quella cerca un oggetto per nome
 backend/astrolog/spine/objects.py subjects_sql -> backend/astrolog/spine/objects.py subjects_of: diversa perche' quella legge le righe che questa scrive
 backend/astrolog/spine/productions.py of -> backend/astrolog/spine/frame_proofs.py _sql: diversa perche' quella scrive la query delle prove per notte e setup
+backend/astrolog/pipeline/frame_judgments.py _floor -> backend/astrolog/selection/rewrite.py _floor: diversa perche' quella da' il limite di un gruppo sulla scala mediana, questa giudica ogni frame sulla sua scala
+backend/astrolog/pipeline/frame_judgments.py _floor -> backend/astrolog/pipeline/setup_rules.py at_setup_limit: diversa perche' quella e' la regola, questa la applica ai frame
+backend/astrolog/pipeline/frame_judgments.py _floor -> backend/astrolog/selection/rewrite.py _arcsec: diversa perche' quella dice se un gruppo legge la FWHM in arcsec
+backend/astrolog/pipeline/frame_judgments.py _floor -> backend/astrolog/units.py in_arcsec: diversa perche' quella converte una lunghezza, questa la legge per giudicare
+backend/astrolog/pipeline/frame_judgments.py _floor -> backend/astrolog/optics_limits.py seeing_floor_arcsec: diversa perche' quella calcola F, questa la confronta coi frame
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/pipeline/sky_measure.py _turned: diversa perche' quella gira un angolo, questa compone la riga
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/selection/shots.py _shot: diversa perche' quella fa uno scatto della Selezione
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/units.py in_arcsec: diversa perche' quella converte una lunghezza, questa compone la riga del cielo
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/weather/judge.py _axis: diversa perche' quella disegna l'asse di un grafico del meteo
+backend/astrolog/pipeline/sky_measure.py _on_sky -> backend/astrolog/spine/planner_list.py fits: diversa perche' quella dice se un oggetto entra nel campo
+backend/astrolog/units.py in_arcsec -> backend/astrolog/units.py pixel_um_from_scale: diversa perche' quella ricava il pixel dalla scala
+backend/astrolog/units.py in_arcsec -> frontend/src/MeteoCampionamento.tsx scala: diversa perche' quella calcola la scala di un setup
+backend/astrolog/units.py in_arcsec -> backend/astrolog/spine/rig_numbers.py _sampling: diversa perche' quella calcola la scala dalla focale
+backend/astrolog/units.py in_arcsec -> backend/astrolog/units.py scale_from_cd: diversa perche' quella ricava la scala dalla matrice CD
+backend/astrolog/units.py in_arcsec -> backend/astrolog/units.py field_deg: diversa perche' quella da' il campo per il risolutore

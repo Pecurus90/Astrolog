@@ -11,6 +11,7 @@ import numpy as np
 from scipy.optimize import leastsq  # pyright: ignore[reportMissingTypeStubs]
 
 from . import cores
+from .psf_flux import TENTH  # ImageAnalysis eq. 24 draws the flux on the same FWTM ellipse
 
 # Moffat exponent of the fitted PSF
 BETA = 4.0  # [C ImageAnalysis par. 2.1.6: default PSF type Moffat beta 4; software-ok]
@@ -25,8 +26,6 @@ GROW_PX = 1.0  # [M plan 26.50: signal and count 1.000 in median, PJSR PSF.signa
 MAX_HALF_PX = 64  # [T] a region still falling past 129 px across sits on a nebula: stops there
 # Fit refused with its centre this close to its region's edge, or off its detected structure.
 EDGE_PX = 1.0  # [T] ImageWeighting par. 2.2.1 says "too close", no number; software-ok
-# Share of the peak drawing the flux ellipse: full width at tenth maximum.
-TENTH = 0.1  # [C ImageAnalysis eq. 24: flux on the FWTM ellipse; software-ok]
 # Flux measurement region, in FWTM: the transparency's flux (transparency.py).
 APERTURE_FWTM = 1.0  # [C PJSR PSF.fitStar growth default 1.0, in FWTM; software-ok]
 # Share clipped at each end in the fit residual's Winsorized mean.
