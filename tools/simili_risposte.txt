@@ -586,6 +586,11 @@ backend/astrolog/pipeline/scan_history.py _dirs -> backend/astrolog/ephemeris/ta
 backend/astrolog/pipeline/scan_history.py _dirs -> backend/astrolog/api/scan_history.py _out: diversa perche' quella forma la risposta
 backend/astrolog/pipeline/scan_history.py _dirs -> backend/astrolog/pipeline/scan_history.py _left_out: diversa perche' quella legge i file lasciati fuori, questa le cartelle
 backend/astrolog/pipeline/scan_history.py _dirs -> backend/astrolog/weather/judge.py shown_hours: diversa perche' quella sceglie le ore mostrate del meteo
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniScansioni.tsx CartaScansione: diversa perche' quella disegna una scansione, questa l'elenco
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniScansioni.tsx NonLeggibili: diversa perche' quella elenca i file non letti
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniScansioni.tsx Gesti: diversa perche' quella disegna i comandi
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniScansioni.tsx esitoDetto: diversa perche' quella scrive l'esito di una scansione
+frontend/src/ImpostazioniScansioni.tsx Scansioni -> backend/astrolog/api/scan_history.py scans: diversa perche' quella e' la rotta che questa legge
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

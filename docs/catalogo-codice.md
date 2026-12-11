@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5343 (funzioni 2916, componenti 409, costanti 2018).
+Voci: 5338 (funzioni 2916, componenti 409, costanti 2013).
 
 ## backend/astrolog/__main__.py
 
@@ -4762,7 +4762,6 @@ Voci: 5343 (funzioni 2916, componenti 409, costanti 2018).
 - `ID` costante: A numeric id, the only form the criteria chosen by id accept.
 - `OrdineEVista` componente: Ordine in tendina e vista a due icone (tavola v56.11, 29 e 35), desktop e telefono.
 - `PER_ID` costante: Archive criteria whose address values are ids: site, optics, camera.
-- `PER_VOLTA` costante: Venti alla volta (tavola, "Mostra altri 20").
 - `VISTE` costante: The archive's two views: cards or list.
 - `chiedi` funzione: One page of the archive from /api/v1/archive for the given filters and search.
 - `scelteDa` funzione: The archive criteria chosen in the address; ids must be numeric, empty values dropped.
@@ -5231,12 +5230,9 @@ Voci: 5343 (funzioni 2916, componenti 409, costanti 2018).
 
 ## frontend/src/ImpostazioniScansioni.tsx
 
-- `A_PAGINA` costante: piu' di un mese di scansioni quotidiane
 - `CartaScansione` componente: Card of one past scan: when, how long, outcome pill, folders, frames entered and left out, why.
 - `Gesti` componente: Interrompi while it runs, Riprova on the newest blocked one: the gear menu's gestures.
-- `MENTRE_GIRA_MS` costante: come lo stato della spina (`Scansiona.tsx`)
 - `NonLeggibili` componente: The first five unread files come with the scan; "Mostra tutti" asks the rest.
-- `PAGINA_ROTTA` costante: il massimo di `GET /scans` (`api/scan_history.py`)
 - `PILLOLE` costante: Pill colour and sign of a scan by outcome: completed, stopped, blocked, running.
 - `Riga` componente: Labelled line of a scan card, its value inline or stacked in a column.
 - `Scansioni` componente: **Scansioni** (tavola Impostazioni v82, `SezioneServizi`): the scans as the user made them (`GET /scans`), newest first. While one runs the list follows it.
@@ -5553,9 +5549,8 @@ Voci: 5343 (funzioni 2916, componenti 409, costanti 2018).
 - `CIELO` costante: word for each sky outcome in the Nights criteria
 - `CalendarioDelMese` componente: month calendar of the Nights page: each day's night with its outcome, month to month
 - `DOVE` costante: Where each wait is answered: Da confermare, its section without a date (`?sezione=`), Settings
-- `IN_STRISCIA` costante: how many recent nights the strip shows
+- `IN_STRISCIA` costante: la striscia porta le ultime 7 notti (tavola v76) how many recent nights the strip shows
 - `Notti` componente: Le **Notti** (tavola v76, `docs/domini/notti.md`): la notte protagonista, le ultime sette, il calendario del mese, i criteri, l'elenco a confronto e tutto l'archivio. Qui non si calcola: esiti, ore di posa, ripresa, conteggi dei criteri e mesi arrivano dal backend.
-- `PER_VOLTA` costante: 20 alla volta (tavola v76, `Carica altre`); la striscia porta le ultime 7.
 - `Righe` componente: status rows of the Nights page, each with its action link
 - `SCHELETRO_DESK` costante: Le carte dello scheletro con le misure di quelle vere (tavola v76, `SK`, 288-291).
 - `SCHELETRO_TEL` costante: loading skeleton cards of the Nights page on phone
@@ -5963,11 +5958,9 @@ Voci: 5343 (funzioni 2916, componenti 409, costanti 2018).
 ## frontend/src/Scansiona.tsx
 
 - `AvvisiDellaScansione` componente: Cio' che la scansione non ha potuto fare, come riga di stato in testa alla pagina: un rifiuto, una cartella caduta mentre la si leggeva, le cartelle saltate. Ognuno porta dove si ripara.
-- `DA_FERMO_MS` costante: ms between scan status reads while the pipeline is idle
 - `DI_CARTELLE` costante: I rifiuti che si riparano nelle Cartelle: solo questi portano li' con *Dettagli*.
 - `FASI` costante: Le fasi nelle parole di chi guarda. Aperta: una fase nuova si scrive com'e', un degrado onesto.
 - `GESTO` costante: mutation key of the scan start, stop and resume commands
-- `MENTRE_GIRA_MS` costante: ms between scan status reads while the pipeline runs
 - `PAROLE_ARIA` costante: Come si dice lo stato accanto a un nome ("Impostazioni, scansione in corso"); a riposo niente.
 - `RIFIUTI` costante: I rifiuti che il backend puo' mandare a questo gesto, con la loro frase.
 - `RiquadroDellaScansione` componente: Il riquadro della scansione accesa, in testa al menu dell'ingranaggio e al menu Altro del telefono: titolo, fase, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*.
@@ -6378,6 +6371,7 @@ Voci: 5343 (funzioni 2916, componenti 409, costanti 2018).
 
 ## frontend/src/api/rilettura.ts
 
+- `MENTRE_GIRA_MS` costante: ms between scan status reads while the pipeline runs: the spine and the scans list
 - `MENTRE_LEGGE_MS` costante: Mentre la scansione mette i frame nelle notti le pagine si rileggono: non al ritmo della scansione. Fuori da Notti.tsx, o chi la legge si porterebbe dietro tutta la pagina.
 
 ## frontend/src/api/salvataggio.ts
@@ -6609,6 +6603,7 @@ Voci: 5343 (funzioni 2916, componenti 409, costanti 2018).
 ## frontend/src/dati.ts
 
 - `FRESCHI_MS` costante: Quanto un dato letto resta buono: una pagina riaperta entro questo tempo non lo richiede. Chi scrive dall'app invalida cio' che ha cambiato, e la fine di ogni corsa del lavoro di sottofondo invalida cio' che la corsa riscrive (`useFineDelLavoro`). Resta cio' che cambia da fuori, un'altra scheda o un altro dispositivo: lo stesso minuto del battito da fermo dello stato.
+- `PER_VOLTA` costante: Rows a list asks at a time (tavole: Archivio "Mostra altri 20", Notti "Carica altre", Scansioni)
 - `nuoviDati` funzione: La casa dei dati che arrivano dall'API: l'app ne ha una, ogni prova la sua con le stesse regole.
 
 ## frontend/src/disegnoDelTreno.ts

@@ -9,6 +9,9 @@ import { QueryClient, type DefaultOptions } from "@tanstack/react-query"
  */
 export const FRESCHI_MS = 60_000
 
+// Rows a list asks at a time (tavole: Archivio "Mostra altri 20", Notti "Carica altre", Scansioni)
+export const PER_VOLTA = 20
+
 /** La casa dei dati che arrivano dall'API: l'app ne ha una, ogni prova la sua con le stesse regole. */
 export function nuoviDati(queries: DefaultOptions["queries"] = {}): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { staleTime: FRESCHI_MS, ...queries } } })

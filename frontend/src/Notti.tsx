@@ -1,3 +1,4 @@
+import { PER_VOLTA } from "./dati"
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ReactNode, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
@@ -35,8 +36,7 @@ import {
   titoloDi,
 } from "./NottiDati"
 
-// 20 alla volta (tavola v76, `Carica altre`); la striscia porta le ultime 7.
-const PER_VOLTA = 20
+// la striscia porta le ultime 7 notti (tavola v76)
 // how many recent nights the strip shows
 const IN_STRISCIA = 7
 

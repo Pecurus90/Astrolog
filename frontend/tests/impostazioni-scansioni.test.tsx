@@ -152,8 +152,9 @@ describe("Impostazioni / Scansioni", () => {
       stato: 200,
       corpo: { items: carte(da, n), total: 250, limit: n, offset: da },
     })
-    const pagine: Record<string, Voce> = { "scans?limit=20&offset=200": pagina(200, 20) }
-    for (let n = 20; n <= 200; n += 20) pagine[`scans?limit=${n}&offset=0`] = pagina(0, n)
+    const pagine: Record<string, Voce> = {}
+    // dal fondo: la chiave "offset=20" sta anche dentro "offset=200"
+    for (let da = 200; da >= 0; da -= 20) pagine[`scans?limit=20&offset=${da}`] = pagina(da, 20)
     await app([], pagine)
     for (let n = 40; n <= 220; n += 20) {
       fireEvent.click(

@@ -9,6 +9,8 @@ import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from 
 import { Link, useNavigate } from "react-router"
 
 import { api } from "./api/client"
+import { MENTRE_GIRA_MS } from "./api/rilettura"
+import { FRESCHI_MS } from "./dati"
 import { Avviso } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
 import type { components } from "./api/schema"
@@ -30,10 +32,6 @@ import { type Chiave, giorno, numero, orario, oreEMinuti, t } from "./i18n"
  * - **Quando il lavoro finisce, cio' che l'app mostra e' vecchio**: si rilegge.
  */
 
-// ms between scan status reads while the pipeline runs
-const MENTRE_GIRA_MS = 1500
-// ms between scan status reads while the pipeline is idle
-const DA_FERMO_MS = 60000
 // mutation key of the scan start, stop and resume commands
 const GESTO = ["scan-gesto"]
 
@@ -91,7 +89,7 @@ export const STATO = queryOptions({
     if (error) throw new Error(t("scan.failed"))
     return data
   },
-  refetchInterval: (q) => (q.state.data?.worker.state === "running" ? MENTRE_GIRA_MS : DA_FERMO_MS),
+  refetchInterval: (q) => (q.state.data?.worker.state === "running" ? MENTRE_GIRA_MS : FRESCHI_MS),
   refetchIntervalInBackground: false,
 })
 

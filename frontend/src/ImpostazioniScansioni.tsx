@@ -3,7 +3,9 @@ import { useState } from "react"
 
 import { api } from "./api/client"
 import type { components } from "./api/schema"
+import { MENTRE_GIRA_MS } from "./api/rilettura"
 import { Avviso } from "./componenti/Avviso"
+import { PER_VOLTA } from "./dati"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { type Esito, Pillola } from "./componenti/Pillola"
@@ -13,10 +15,6 @@ import { durata, numero, orario, t } from "./i18n"
 import { giornoDetto, useGesto, useStato } from "./Scansiona"
 
 type Scansione = components["schemas"]["ScanOut"]
-
-const A_PAGINA = 20 // [T] piu' di un mese di scansioni quotidiane
-const PAGINA_ROTTA = 200 // [T] il massimo di `GET /scans` (`api/scan_history.py`)
-const MENTRE_GIRA_MS = 1500 // [T] come lo stato della spina (`Scansiona.tsx`)
 
 // Pill colour and sign of a scan by outcome: completed, stopped, blocked, running.
 const PILLOLE: Record<Scansione["outcome"], { esito: Esito; segno: string }> = {
@@ -44,16 +42,16 @@ export function Sezione({ children }: { children: React.ReactNode }) {
  */
 export function Scansioni() {
   const formato = useFormato()
-  const [quante, setQuante] = useState(A_PAGINA)
+  const [quante, setQuante] = useState(PER_VOLTA)
   const scansioni = useQuery({
     queryKey: ["scans", quante],
     queryFn: async () => {
-      // pages of the route's maximum until `quante`: "Mostra altre" grows past it
+      // pages of `PER_VOLTA` until `quante`, under the route's maximum
       const items: Scansione[] = []
       for (;;) {
         const { data, error } = await api.GET("/api/v1/scans", {
           params: {
-            query: { limit: Math.min(PAGINA_ROTTA, quante - items.length), offset: items.length },
+            query: { limit: Math.min(PER_VOLTA, quante - items.length), offset: items.length },
           },
         })
         if (error) throw new Error(t("settings.scans.failed"))
@@ -107,7 +105,7 @@ export function Scansioni() {
           <a
             href="#"
             role="button"
-            onClick={gesto(() => setQuante((n) => n + A_PAGINA))}
+            onClick={gesto(() => setQuante((n) => n + PER_VOLTA))}
             className="al-bottone al-bottone--contorno al-bottone--piccolo"
           >
             {t("settings.scans.more")}

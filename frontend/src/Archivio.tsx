@@ -30,9 +30,8 @@ import { tintaDi } from "./MisureDati"
 import { TuttoDellOggetto } from "./TuttoDellOggetto"
 import { api } from "./api/client"
 import { numero, t } from "./i18n"
+import { PER_VOLTA } from "./dati"
 
-// Venti alla volta (tavola, "Mostra altri 20").
-const PER_VOLTA = 20
 
 // The archive's two views: cards or list.
 const VISTE = ["carte", "elenco"] as const
