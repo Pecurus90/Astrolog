@@ -31,8 +31,14 @@ export function Tratto({
   spessore?: number
   menu?: boolean
 }) {
-  const classe = menu ? "al-c-menu__grafico-1" : "al-c-telaio__grafico-1"
-  return <IconaATratto className={classe} d={d} lato={lato} spessore={spessore} />
+  return (
+    <IconaATratto
+      className={menu ? "al-c-menu__grafico-1" : "al-c-telaio__grafico-1"}
+      d={d}
+      lato={lato}
+      spessore={spessore}
+    />
+  )
 }
 
 /** Il conto di Da confermare, col battito e l'alone della tavola (`alPulse`, `alHalo`). */

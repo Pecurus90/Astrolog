@@ -12,7 +12,6 @@ src/Anno.tsx
 src/App.tsx
 src/Archivio.tsx
 src/Attrezzatura.tsx
-src/Avviso.tsx
 src/Backup.tsx
 src/Campo.tsx
 src/FiltriUsati.tsx
