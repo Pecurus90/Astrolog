@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5335 (funzioni 2914, componenti 409, costanti 2012).
+Voci: 5333 (funzioni 2913, componenti 409, costanti 2011).
 
 ## backend/astrolog/__main__.py
 
@@ -2035,7 +2035,6 @@ Voci: 5335 (funzioni 2914, componenti 409, costanti 2012).
 ## backend/astrolog/pipeline/sqm_measure.py
 
 - `BIAS` costante: The declared bias, ADU, of a camera at an offset
-- `BIASES` costante: Every camera and offset the lights write, and every declared bias, even one back from a backup. Shots by the card that stands for them: copies and gone files do not count.
 - `INSERT` costante: Writes a shot's sky brightness row: outcome, zero point, sky, bias, SQM, time taken
 - `PENDING` costante: SQM_SHOTS is a constant: nothing from outside in the text
 - `_BIASED_SHOTS` costante: Measured sky brightness rows of a camera at an offset, with what recomputing them needs
@@ -2047,7 +2046,6 @@ Voci: 5335 (funzioni 2914, componenti 409, costanti 2012).
 - `_measured` funzione: A shot's sky brightness row from its pixels and the catalogue: zero point, sky, bias and SQM in mag/arcsec^2, or why not (no altitude, unreadable, calibration failed).
 - `_set_bias` funzione: Under the caller's transaction.
 - `_wcs` funzione: The shot's solved WCS: centre, reference pixel, CD matrix.
-- `biases` funzione: Read only: camera, offset, the declared bias or NULL, the light frames with them.
 - `declare_bias` funzione: The camera's bias at that offset; its shots' sky brightness written again, and the sites'.
 - `inherit_biases` funzione: A new spelling of a camera takes the bias its siblings at that offset agree on (drivers rename, the camera stays: ADR 0048); how many did. Siblings that disagree: none, it waits.
 - `sqm_root` funzione: One shot at a time, a write each. No Gaia BP catalogue in `catalogues`: all wait.

@@ -6,7 +6,6 @@ import sqlite3
 
 from astrolog.pipeline.roots import add_root
 from astrolog.pipeline.scan import scan_root
-from astrolog.pipeline.sqm_measure import biases
 from conftest import LATER, NOW, THEN, nina_light
 from test_pipeline_scan import _touch_later
 
@@ -159,15 +158,3 @@ def test_a_shot_without_files_left_has_no_card(conn, tmp_path):
     (tmp_path / "a.fits").unlink()
     scan_root(conn, root, LATER)
     assert _only(conn) is None
-
-
-def test_the_camera_offsets_count_shots_not_their_copies(conn, tmp_path):
-    """Prima: due copie della stessa posa contavano due frame, e i file spariti restavano."""
-    nina_light(tmp_path / "a.fits", 5, CAMERA)
-    nina_light(tmp_path / "b.fits", 5, (*CAMERA, *M33))
-    nina_light(tmp_path / "gone.fits", 6, CAMERA)
-    root = add_root(conn, tmp_path, NOW)
-    scan_root(conn, root, NOW)
-    (tmp_path / "gone.fits").unlink()
-    scan_root(conn, root, LATER)
-    assert [(r["camera"], r["frames"]) for r in biases(conn)] == [("ZWO ASI2600MM Pro", 1)]

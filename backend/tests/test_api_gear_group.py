@@ -229,6 +229,22 @@ def test_a_bias_written_on_the_camera_goes_to_its_files_spelling(camera_con_offs
     assert _biases(client, camera)[1] == {"offset": 50, "bias_adu": 500, "frames": 2}
 
 
+def test_a_copy_does_not_count_among_the_frames_of_its_offset(camera_con_offset, conn):
+    """#141: i frame di una camera per offset sono pose, non file: una copia non conta."""
+    client, camera = camera_con_offset
+    prima, copia = (
+        r[0]
+        for r in conn.execute(
+            "SELECT f.id FROM frames f JOIN pipeline_frames p ON p.id = f.id"
+            " JOIN pipeline_cards c ON c.file_id = p.card_file_id WHERE c.offset = 50 ORDER BY f.id"
+        )
+    )
+    conn.execute("UPDATE frames SET copy_of = ? WHERE id = ?", (prima, copia))
+    night_measures.rebuild(conn)
+    conn.commit()
+    assert _biases(client, camera)[1] == {"offset": 50, "bias_adu": None, "frames": 1}
+
+
 def test_a_bias_for_an_offset_the_camera_never_wrote_is_not_found(camera_con_offset):
     client, camera = camera_con_offset
     risposta = client.put(
