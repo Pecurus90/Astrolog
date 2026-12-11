@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5336 (funzioni 2915, componenti 409, costanti 2012).
+Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 
 ## backend/astrolog/__main__.py
 
@@ -6576,6 +6576,10 @@ Voci: 5336 (funzioni 2915, componenti 409, costanti 2012).
 ## frontend/src/componenti/gesto.ts
 
 - `gesto` funzione: A click on a delivery `<a href="#">`: no navigation, then the action if there is one.
+
+## frontend/src/componenti/testoInAttesa.ts
+
+- `useTestoInAttesa` funzione: A typed text read after a pause: the saved one comes back, unless newer keys still wait.
 
 ## frontend/src/contiDelSetup.ts
 

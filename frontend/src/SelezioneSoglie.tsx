@@ -3,12 +3,13 @@
  * misura con interruttore, confronto e valore, la formula, Applica. Ogni modifica e' una bozza
  * scritta dall'API (`PUT /group/draft`), che risponde coi conti; i frame cambiano dopo Applica.
  */
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { Link } from "react-router"
 
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
+import { useTestoInAttesa } from "./componenti/testoInAttesa"
 import type { Formato } from "./componenti/Tema"
 import { type Chiave, alPiu, decimali, numero, t } from "./i18n"
 import {
@@ -309,15 +310,8 @@ function Formula({
   formato: Formato
 }) {
   const ex = dettaglio.expression
-  const [testo, setTesto] = useState(ex?.text ?? "")
   const acceso = ex?.enabled ?? false
-  const tempo = useRef<number | null>(null)
-  useEffect(() => setTesto(ex?.text ?? ""), [ex?.text])
-  const cambia = (s: string) => {
-    setTesto(s)
-    if (tempo.current !== null) window.clearTimeout(tempo.current)
-    tempo.current = window.setTimeout(() => scrivi(s, acceso), 400)
-  }
+  const { testo, cambia } = useTestoInAttesa(ex?.text ?? "", (s) => scrivi(s, acceso))
   const bozza = ex?.origin === "draft"
   const es = errore
     ? t(`selection.formula.err.${errore.problem}` as Chiave, { parola: errore.word })
@@ -508,7 +502,13 @@ export function Soglie({
           formato={formato}
         />
       ))}
-      <Formula dettaglio={dettaglio} errore={errore} scrivi={mandaFormula} formato={formato} />
+      <Formula
+        key={g.key}
+        dettaglio={dettaglio}
+        errore={errore}
+        scrivi={mandaFormula}
+        formato={formato}
+      />
       <span className="al-sel__testo-25">
         {`${t("selection.rules.group", { gruppo: nomeGruppo(g) })} `}
         <Link to="/impostazioni/selezione" className="al-sel__collega">

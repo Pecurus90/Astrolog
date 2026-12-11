@@ -304,6 +304,48 @@ describe("la formula", () => {
     expect(mandate(p)).toEqual([{ rules: [], expression: { text: "FWHM > 3", enabled: false } }])
   })
 
+  it("il testo salvato che torna non cancella i tasti ancora da leggere, come in Impostazioni (#141)", () => {
+    vi.useFakeTimers()
+    const vecchia = { text: "FWHM > 3", enabled: true, origin: "setup" }
+    const { rerender, p } = formulaCon(vecchia)
+    fireEvent.change(formula(), { target: { value: "FWHM > 35" } })
+    rerender(
+      <MemoryRouter>
+        <Soglie
+          {...p}
+          dettaglio={dettaglio({
+            rules: [],
+            expression: { ...vecchia, text: "FWHM > 3,", origin: "draft" },
+            expression_discards: 4,
+          })}
+        />
+      </MemoryRouter>,
+    )
+    expect(formula().value).toBe("FWHM > 35")
+    act(() => vi.advanceTimersByTime(400))
+    expect(mandate(p).at(-1)?.expression?.text).toBe("FWHM > 35")
+  })
+
+  it("un altro gruppo coi tasti ancora in attesa mostra la sua formula, non quella battuta", () => {
+    vi.useFakeTimers()
+    const { rerender, p } = formulaCon({ text: "FWHM > 3", enabled: true, origin: "setup" })
+    fireEvent.change(formula(), { target: { value: "FWHM > 35" } })
+    rerender(
+      <MemoryRouter>
+        <Soglie
+          {...p}
+          dettaglio={dettaglio({
+            group: { ...DETTAGLIO.group, key: "altro-gruppo" },
+            rules: [],
+            expression: { text: "SNR < 1", enabled: true, origin: "setup" },
+            expression_discards: 4,
+          })}
+        />
+      </MemoryRouter>,
+    )
+    expect(formula().value).toBe("SNR < 1")
+  })
+
   it("spenta: il bottone la accende col testo che c'e'", () => {
     const { p } = formulaCon({ text: "SNR < 1", enabled: false, origin: "setup" })
     fireEvent.click(screen.getByRole("switch", { name: /formula/ }))

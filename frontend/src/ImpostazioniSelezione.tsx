@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { useContext, useEffect, useRef, useState } from "react"
+import { useContext, useState } from "react"
 
 import { Avviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
@@ -8,6 +8,7 @@ import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Scheletro } from "./componenti/Scheletro"
 import { Tema, type Formato } from "./componenti/Tema"
+import { useTestoInAttesa } from "./componenti/testoInAttesa"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { nomeDelFiltro } from "./FiltriUsati"
@@ -449,14 +450,8 @@ function Formula({
   salva: (text: string, enabled: boolean) => void
   formato: Formato
 }) {
-  const [testo, setTesto] = useState(scritta?.text ?? "")
   const [errore, setErrore] = useState<{ problem: string; word: string } | null>(null)
   const acceso = scritta?.enabled ?? false
-  const tempo = useRef<number | null>(null)
-  // the saved text comes back, unless a newer keystroke still waits to be read
-  useEffect(() => {
-    if (tempo.current === null) setTesto(scritta?.text ?? "")
-  }, [scritta?.text])
   // si legge prima, senza scrivere: una formula a meta' non si salva
   const prova = async (s: string, enabled: boolean) => {
     if (s.trim() === "" && !enabled) {
@@ -474,14 +469,7 @@ function Formula({
     setErrore(null)
     salva(s, enabled)
   }
-  const cambia = (s: string) => {
-    setTesto(s)
-    if (tempo.current !== null) window.clearTimeout(tempo.current)
-    tempo.current = window.setTimeout(() => {
-      tempo.current = null
-      void prova(s, acceso)
-    }, 400)
-  }
+  const { testo, cambia } = useTestoInAttesa(scritta?.text ?? "", (s) => void prova(s, acceso))
   return (
     <div className={acceso ? "al-imp__sel-riga" : "al-imp__sel-riga al-imp__sel-riga--spenta"}>
       <Accensione

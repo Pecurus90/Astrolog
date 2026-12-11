@@ -1427,3 +1427,23 @@ backend/astrolog/spine/night_measures_read.py sets -> backend/astrolog/pipeline/
 backend/astrolog/spine/night_measures_read.py sets -> backend/astrolog/pipeline/night_measures.py every_filter: diversa perche' quella dice se un gruppo e' su tutti i filtri
 backend/astrolog/spine/night_measures_read.py sets -> backend/astrolog/selection/shots.py load: diversa perche' quella carica i frame della Selezione
 backend/astrolog/spine/night_measures_read.py sets -> backend/astrolog/pipeline/card.py pier_side: diversa perche' quella legge il lato del pilastro di un frame
+frontend/src/componenti/testoInAttesa.ts useTestoInAttesa -> frontend/src/PlannerInquadraTelefono.tsx useRighello: diversa perche' quella apre o chiude il righello
+frontend/src/componenti/testoInAttesa.ts useTestoInAttesa -> frontend/src/TempoDellePose.tsx TempoDellePose: diversa perche' quella scrive il tempo di un gruppo di frame
+frontend/src/componenti/testoInAttesa.ts useTestoInAttesa -> frontend/src/PlannerInquadraSalva.tsx useSalva: diversa perche' quella tiene lo stato del pulsante Salva del Planner
+frontend/src/componenti/testoInAttesa.ts useTestoInAttesa -> frontend/src/WizardSite.tsx useSitoDelPasso: diversa perche' quella tiene il sito del primo avvio
+frontend/src/componenti/testoInAttesa.ts useTestoInAttesa -> frontend/src/ImpostazioniPlanner.tsx Errore: diversa perche' quella mostra l'errore di un campo
+frontend/src/ImpostazioniSelezione.tsx Formula -> frontend/src/SelezioneSoglie.tsx Formula: diversa perche' quella scrive la bozza del gruppo e ha il menu da aggiungere, questa prova la formula prima di salvare la partenza; il campo comune e' useTestoInAttesa
+frontend/src/ImpostazioniSelezione.tsx Formula -> frontend/src/ImpostazioniSelezione.tsx RigaPartenza: diversa perche' quella e' una regola di partenza
+frontend/src/ImpostazioniSelezione.tsx Formula -> frontend/src/ImpostazioniSelezione.tsx Scheda: diversa perche' quella e' la scheda intera di un setup e filtro
+frontend/src/ImpostazioniSelezione.tsx Formula -> frontend/src/SelezioneSoglie.tsx RigaSoglia: diversa perche' quella e' una soglia del gruppo
+frontend/src/ImpostazioniSelezione.tsx Formula -> frontend/src/SelezioneSoglie.tsx Soglie: diversa perche' quella e' la carta intera delle soglie
+frontend/src/SelezioneSoglie.tsx Formula -> frontend/src/ImpostazioniSelezione.tsx Formula: diversa perche' quella prova la formula prima di salvare la partenza, questa scrive la bozza del gruppo; il campo comune e' useTestoInAttesa
+frontend/src/SelezioneSoglie.tsx Formula -> frontend/src/SelezioneSoglie.tsx Soglie: diversa perche' quella e' la carta intera delle soglie
+frontend/src/SelezioneSoglie.tsx Formula -> frontend/src/SelezioneSoglie.tsx RigaSoglia: diversa perche' quella e' una soglia del gruppo
+frontend/src/SelezioneSoglie.tsx Formula -> frontend/src/SelezioneRiquadro.tsx IlFrame: diversa perche' quella mostra un frame della Selezione
+frontend/src/SelezioneSoglie.tsx Formula -> frontend/src/SelezioneScelta.tsx Resoconto: diversa perche' quella riassume le notti scelte
+frontend/src/SelezioneSoglie.tsx Soglie -> frontend/src/SelezioneSoglie.tsx RigaSoglia: diversa perche' quella e' una riga sola, questa la carta che le tiene
+frontend/src/SelezioneSoglie.tsx Soglie -> frontend/src/SelezioneSoglie.tsx Formula: diversa perche' quella e' la riga della formula, questa la carta che la tiene
+frontend/src/SelezioneSoglie.tsx Soglie -> frontend/src/SelezioneRiquadro.tsx SoglieApplicate: diversa perche' quella mostra sul telefono le soglie accese, senza modificarle
+frontend/src/SelezioneSoglie.tsx Soglie -> frontend/src/Selezione.tsx Piena: diversa perche' quella e' la pagina intera della Selezione
+frontend/src/SelezioneSoglie.tsx Soglie -> frontend/src/ImpostazioniSelezione.tsx RigaPartenza: diversa perche' quella e' una regola di partenza nelle Impostazioni
