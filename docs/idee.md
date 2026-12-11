@@ -52,8 +52,6 @@ ogni tappa del piano si rilegge: si fa, resta o si cancella; ferma da tre tappe 
   rotta dalla bozza); «inserito manualmente» sui filtri (`detected` dall'API).
 - **Previsione prima della Luna nel giro** (15/11/2026): calendario 6 s prima, il sito nuovo aspetta.
 - **Difetti delle tavole gia' portate** (Marco, 1/12/2026): `auditore` sulla logica simulata, `/ripara`.
-- **Notifiche della Torre di controllo** (Marco, 8/12/2026): guida persa, notte finita, nuvole,
-  errore, decise da AstroLog; canale (Officina o altro) da scegliere prima del passo 44.7.
 - **Archivio, «Anche in corso con {setup}»** (tavola v83, da decidere): oggi lo dice Progetti.
 - **Pagina Ricerca, registro dei contributi** (Marco, 9/12/2026): ogni oggetto ripreso registrato; da li' le citazioni (MPEC del MPC
   col codice osservatorio, AAVSO, ExoClock, TNS): cos'era, chi altro, cosa hai aggiunto. Dopo 44.6.
