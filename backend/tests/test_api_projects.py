@@ -384,10 +384,39 @@ def test_the_card_lists_the_nights_of_the_project(banco, db_path_col_catalogo):
     p = _crea(client, rig).json()
     assert p["nights"] == [
         {"night_id": notte, "night_date": "2026-10-12", "site": "Casa", "integration_s": 900,
-         "frames": 3, "shooting": None}
+         "frames": 3, "untimed": 0, "shooting": None}
     ]  # fmt: skip
     assert p["measures"] is None  # nessun frame misurato
     assert p["months"] == []  # nessun sito di casa
+
+
+def test_a_night_of_the_project_is_read_as_written_and_says_its_untimed_frames(
+    banco, db_path_col_catalogo
+):
+    """**#141**: le notti del progetto le scrive chi scrive le ore (`project_nights`), la scheda
+    le legge; un frame senza posa non somma secondi e si dice, come nelle ore per filtro."""
+    client, rig = banco
+    c = connect(db_path_col_catalogo)
+    sito = c.execute(
+        "INSERT INTO sites(name, latitude, longitude, timezone, is_default, created_at)"
+        " VALUES ('Casa', 45, 11, 'Europe/Rome', 0, ?)",
+        (now_iso(),),
+    ).lastrowid
+    notte = c.execute(
+        "INSERT INTO nights (site_id, night_date, created_at) VALUES (?, '2026-10-12', ?)",
+        (sito, now_iso()),
+    ).lastrowid
+    c.execute("UPDATE frames SET night_id = ?", (notte,))
+    c.execute("UPDATE frames SET exposure_s = NULL WHERE id = (SELECT MIN(id) FROM frames)")
+    c.commit()
+    c.close()
+    p = _crea(client, rig).json()
+    notti = [(n["frames"], n["integration_s"], n["untimed"]) for n in p["nights"]]
+    assert notti == [(3, 600, 1)]
+    c = connect(db_path_col_catalogo)
+    scritte = c.execute("SELECT frames, integration_s, untimed FROM project_nights").fetchall()
+    c.close()
+    assert [tuple(r) for r in scritte] == [(3, 600, 1)]
 
 
 def test_the_card_read_directly_carries_its_nights_filters_and_offers(banco, db_path_col_catalogo):
@@ -432,7 +461,7 @@ def test_the_card_read_directly_carries_its_nights_filters_and_offers(banco, db_
     assert attesa is not None
     assert letta["nights"] == [
         {"night_id": notte, "night_date": "2026-10-12", "site": "Casa", "integration_s": 900,
-         "frames": 3, "shooting": attesa}
+         "frames": 3, "untimed": 0, "shooting": attesa}
     ]  # fmt: skip
     assert [(f["filter_key"], f["filter_name"], f["passband"]) for f in letta["filters"]] == [
         ("ha", "Ha", "HA")

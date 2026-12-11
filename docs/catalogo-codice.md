@@ -3915,7 +3915,7 @@ Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 - `_MEASURED` costante: A project's measure medians.
 - `_MEASURES` costante: Columns of a project's written measures.
 - `_NAMES` costante: Joins naming a project's object: its catalog entry or its added object.
-- `_NIGHTS` costante: A project's nights: site, dark and Moon, frames and integration s, newest first.
+- `_NIGHTS` costante: A project's nights as `project_frames` wrote them (#141), with site, dark and Moon; newest first.
 - `_OBJECT_NAME` costante: its name: the object's primary, else the catalog's, else the added object's
 - `_OFFERS` costante: The first reading's question (`project_offers`): the pairs no answer closed, most recent first.
 - `_OFFER_HOURS` costante: Hours of the offered pairs.

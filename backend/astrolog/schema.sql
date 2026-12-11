@@ -1794,6 +1794,17 @@ CREATE TABLE project_hours (
   PRIMARY KEY (project_id, panel, filter_key)
 ) STRICT, WITHOUT ROWID;
 
+-- RILEVATO. Le notti di un progetto, scritte con `project_hours`: i frame che contano, il tempo e
+-- quelli senza posa per notte; la scheda le legge (#141).
+CREATE TABLE project_nights (
+  project_id    INTEGER NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+  night_id      INTEGER NOT NULL REFERENCES nights (id) ON DELETE CASCADE,
+  frames        INTEGER NOT NULL CHECK (frames > 0),
+  integration_s REAL NOT NULL CHECK (integration_s >= 0),
+  untimed       INTEGER NOT NULL CHECK (untimed >= 0),
+  PRIMARY KEY (project_id, night_id)
+) STRICT, WITHOUT ROWID;
+
 -- RILEVATO. Ogni oggetto e setup con frame e senza progetto, scritte con `project_frames`: ore e
 -- inquadratura del progetto che nascerebbe. Le legge il Planner (44.3) e la domanda (ADR 0052).
 CREATE TABLE project_offers (

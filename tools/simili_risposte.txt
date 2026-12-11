@@ -1743,3 +1743,8 @@ backend/astrolog/spine/signature.py _every_answer -> backend/astrolog/spine/sign
 backend/astrolog/spine/signature.py _every_answer -> backend/astrolog/spine/signature.py declare: diversa perche' quella scrive una risposta, questa le legge tutte
 backend/astrolog/spine/signature.py _every_answer -> backend/astrolog/spine/signature_page.py row_of: diversa perche' quella fa la carta di una firma, questa legge le risposte
 backend/astrolog/spine/signature.py _every_answer -> backend/astrolog/spine/signature.py follow_filter: diversa perche' quella la chiama per spostare le risposte di un filtro
+backend/astrolog/spine/project_read.py _nights -> backend/astrolog/spine/nights.py shooting_of: diversa perche' quella giudica il tipo di ripresa, questa la chiama sulle notti scritte del progetto
+backend/astrolog/spine/project_read.py _nights -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' quella da' il tipo della prossima notte
+backend/astrolog/spine/project_read.py _nights -> backend/astrolog/spine/nights.py page: diversa perche' quella e' una pagina delle Notti
+backend/astrolog/spine/project_read.py _nights -> backend/astrolog/vocab/filters.py shooting: diversa perche' quella somma i tratti di buio in un tipo
+backend/astrolog/spine/project_read.py _nights -> backend/astrolog/api/projects.py project_detail: diversa perche' quella e' la rotta della scheda intera

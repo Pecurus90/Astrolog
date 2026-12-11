@@ -8,7 +8,7 @@ from typing import Any
 
 from ..db import config
 from ..vocab.bodies import ADDED_SLUG
-from . import counts, project_offers, rigs
+from . import project_offers, rigs
 from .declarations import answer_key
 from .nights import shooting_of
 from .project_ahead import Group
@@ -38,16 +38,15 @@ LEFT JOIN project_tonight t ON t.project_id = p.id
 _TONIGHT = ("state", "transit", "moon_deg", "visible_s", "exposure_s")
 # Columns of a project's written measures.
 _MEASURES = ("frames", "fwhm_arcsec", "fwhm_px", "eccentricity", "sqm", "sampling")
-# A project's nights: site, dark and Moon, frames and integration s, newest first.
-_NIGHTS = f"""
+# A project's nights as `project_frames` wrote them (#141), with site, dark and Moon; newest first.
+_NIGHTS = """
 SELECT n.id, n.night_date, s.name AS site, m.dark_s, m.moonless_dark_s, m.illumination_pct,
-       COUNT(*) AS frames, COALESCE(SUM(f.exposure_s), 0) AS integration_s
-FROM project_frames pf JOIN frames f ON f.id = pf.frame_id
-JOIN nights n ON n.id = f.night_id JOIN sites s ON s.id = n.site_id
+       pn.frames, pn.integration_s, pn.untimed
+FROM project_nights pn JOIN nights n ON n.id = pn.night_id JOIN sites s ON s.id = n.site_id
 LEFT JOIN night_moons m ON m.night_id = n.id
-WHERE pf.project_id = ? AND {counts.COUNTED}
-GROUP BY n.id ORDER BY n.night_date DESC, n.id DESC
-"""  # noqa: S608 - constant fragments of this file
+WHERE pn.project_id = ?
+ORDER BY n.night_date DESC, n.id DESC
+"""
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case; rows are read
 # as dicts for the same reason, `sqlite3.Row` ignores a key's case too
 
@@ -303,6 +302,7 @@ def _nights(conn: sqlite3.Connection, project_id: int) -> list[dict]:
             "site": r["site"],
             "integration_s": r["integration_s"],
             "frames": r["frames"],
+            "untimed": r["untimed"],
             "shooting": kinds.get(r["id"], {}).get("kind"),
         }  # fmt: skip
         for r in found

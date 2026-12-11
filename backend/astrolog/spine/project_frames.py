@@ -36,7 +36,7 @@ WHERE {counts.COUNTED} GROUP BY pf.project_id
 # A confirmed mosaic's frames carry the answer's slug, if the catalog still has it (C4c2a).
 _FRAMES = f"""
 SELECT f.id, f.rig_id, f.object_id, o.catalog_slug, e.slug AS mosaic_slug, fl.name AS filter_name,
-       f.exposure_s, f.set_aside, f.mosaic_key, f.panel_id, {_NIGHT} AS night, s.ra_deg,
+       f.exposure_s, f.set_aside, f.mosaic_key, f.panel_id, {_NIGHT} AS night, f.night_id, s.ra_deg,
        s.dec_deg, w.rotation_deg AS crota_deg, w.mirrored, p.created_at AS read_at
 FROM frames f LEFT JOIN objects o ON o.id = f.object_id
 JOIN pipeline_frames p ON p.id = f.id
@@ -147,6 +147,7 @@ def write(conn: sqlite3.Connection) -> None:
     first_end = project_offers.first_reading_end(conn)
     owned: list[tuple[int, int, int]] = []
     hours: dict[tuple[int, int, str], list[float]] = defaultdict(project_offers.new_tally)
+    nights: dict[tuple[int, int], list[float]] = defaultdict(project_offers.new_tally)
     pairs: dict[tuple[str, str], project_offers.Pair] = {}
     seen: list[archive_finished.Seen | None] = []
     for frame in conn.execute(_FRAMES):
@@ -166,6 +167,8 @@ def write(conn: sqlite3.Connection) -> None:
         if frame["set_aside"] is not None:
             continue  # it stays the project's, the hours leave it (selezione.md, "Le ore")
         project_offers.tally(hours[(project.id, panel, filter_key)], frame)
+        if frame["night_id"] is not None:
+            project_offers.tally(nights[(project.id, frame["night_id"])], frame)
     project_offers.write(conn, pairs, fields)
     archive_finished.write(conn, (s for s in seen if s is not None))
     held = _open_held(conn)
@@ -177,4 +180,10 @@ def write(conn: sqlite3.Connection) -> None:
         "project_hours",
         ("project_id", "panel", "filter_key", "frames", "integration_s", "untimed"),
         [(*k, int(n), s, int(u)) for k, (n, s, u) in hours.items()],
+    )
+    replace_rows(
+        conn,
+        "project_nights",
+        ("project_id", "night_id", "frames", "integration_s", "untimed"),
+        [(*k, int(n), s, int(u)) for k, (n, s, u) in nights.items()],
     )

@@ -7379,18 +7379,32 @@ export interface components {
             /** @description Of the FWHM in px (ADR 0022). */
             sampling: components["schemas"]["SamplingClass"] | null;
         };
-        /** ProjectNight */
+        /**
+         * ProjectNight
+         * @description A night of the project, as `project_frames` wrote it (#141).
+         */
         ProjectNight: {
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
             /** Night Id */
             night_id: number;
             /** Night Date */
             night_date: string;
             /** Site */
             site: string;
-            /** Integration S */
-            integration_s: number;
-            /** Frames */
-            frames: number;
             /** @description Null without Moon, zone or dark. */
             shooting: components["schemas"]["astrolog__vocab__filters__Shooting"] | null;
         };

@@ -9,6 +9,7 @@ from ..levels import SamplingClass
 from ..spine.planner_create import GOAL_STEP_S
 from ..spine.project_panels import MOSAIC_MAX
 from ..vocab.filters import Shooting
+from .models_counts import Counted
 
 Group = Literal["running", "waiting", "stalled", "finished"]
 
@@ -245,12 +246,12 @@ class ProjectList(BaseModel):
     offers: OffersOut
 
 
-class ProjectNight(BaseModel):
+class ProjectNight(Counted):
+    """A night of the project, as `project_frames` wrote it (#141)."""
+
     night_id: int
     night_date: str
     site: str
-    integration_s: float
-    frames: int
     shooting: Shooting | None = Field(description="Null without Moon, zone or dark.")
 
 
