@@ -203,7 +203,7 @@ FROM rigs g LEFT JOIN instruments o ON o.id = g.optics_id
 """
 
 
-def titles(conn: sqlite3.Connection) -> dict[int, str | None]:
+def titles(conn: sqlite3.Connection) -> dict[int, str]:
     """Each rig as Gear titles it (`rig_card.title`): where a page names a rig away from Gear."""
     names = rig_names(conn)
     return {

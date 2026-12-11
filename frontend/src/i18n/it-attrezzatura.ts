@@ -45,7 +45,6 @@ export const itAttrezzatura = {
   "gear.noHours.spacer": "non associato a un setup",
   "gear.counting": "conteggio in corso",
   // Il setup: com'e' fatto e quanto cielo inquadra davvero.
-  "gear.rig": "{ottica} + {camera}",
   "gear.rig.noOptics": "ottica non indicata",
   "gear.rig.noCamera": "camera non indicata",
   "gear.rig.mount": "su {nome}",

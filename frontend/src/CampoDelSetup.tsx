@@ -4,7 +4,7 @@ import { anello } from "./anelloDeiFiltri"
 import type { components } from "./api/schema"
 import { contiDelSetup } from "./contiDelSetup"
 import { decimali, numero, t } from "./i18n"
-import { MISURE_DETTAGLIO, nomeDelSetup } from "./misureDelSetup"
+import { MISURE_DETTAGLIO } from "./misureDelSetup"
 import { pallinoDi } from "./MisureDati"
 
 type Pagina = components["schemas"]["GearList"]
@@ -44,11 +44,11 @@ function Campo({ pagina, setup: r, formato }: { pagina: Pagina; setup: Setup; fo
   const m = MISURE_DETTAGLIO[formato]
   const misurato = r.scale_arcsec_px !== null
   const suCornice = pagina.fields.some((b) => b.rig_id === r.id)
-  const titoli = new Map(pagina.rigs.map((x) => [x.id, x.title ?? nomeDelSetup(x)]))
+  const titoli = new Map(pagina.rigs.map((x) => [x.id, x.title]))
   const confronto = t(
     pagina.fields.length > 1 ? "gear.field.compare" : "gear.field.compare.alone",
     {
-      nome: nomeDelSetup(r),
+      nome: r.title,
     },
   )
   return (

@@ -150,7 +150,7 @@ export function ProgettiModifica({
         >
           {(setup.data?.rigs ?? []).map((r) => (
             <option key={r.id} value={r.id}>
-              {r.title ?? ""}
+              {r.title}
             </option>
           ))}
         </select>

@@ -217,10 +217,10 @@ def _tonight(r: dict[str, Any]) -> dict | None:
     return {"night_date": r["t_night"], **{k: r[f"t_{k}"] for k in _TONIGHT}}
 
 
-def _rigs(conn: sqlite3.Connection) -> dict[str, tuple[int, str | None]]:
+def _rigs(conn: sqlite3.Connection) -> dict[str, tuple[int, str]]:
     """Rig key -> (rig id, its title)."""
     titles = rigs.titles(conn)
-    return {key: (r["id"], titles.get(r["id"])) for key, r in rigs.rigs_with_keys(conn)}
+    return {key: (r["id"], titles[r["id"]]) for key, r in rigs.rigs_with_keys(conn)}
 
 
 def rows(conn: sqlite3.Connection, project_id: int | None = None) -> list[dict]:

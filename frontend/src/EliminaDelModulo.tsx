@@ -3,7 +3,6 @@ import { useState } from "react"
 
 import { gesto } from "./componenti/gesto"
 import { rifiutoDetto } from "./ModuloDelGesto"
-import { nomeDelSetup } from "./misureDelSetup"
 import type { components } from "./api/schema"
 import { numero, t } from "./i18n"
 
@@ -22,7 +21,7 @@ export function percheNo(rifiuto: Rifiuto, pagina: Pagina): string {
   const setup = inFila(
     rifiuto.rigs.flatMap((id) => {
       const r = pagina.rigs.find((x) => x.id === id)
-      return r ? [nomeDelSetup(r)] : []
+      return r ? [r.title] : []
     }),
   )
   if (rifiuto.code === "in_rig") return t("gear.delete.inRig", { setup })
@@ -92,7 +91,7 @@ export function EliminaDelModulo({
       .filter((s) => s.chosen)
       .flatMap((s) => {
         const r = pagina.rigs.find((x) => x.id === s.rig_id)
-        return r ? [nomeDelSetup(r)] : []
+        return r ? [r.title] : []
       }),
   )
   return (

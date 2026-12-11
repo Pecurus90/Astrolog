@@ -14,6 +14,10 @@ class NightRig(BaseModel):
 
     id: int
     name: str | None = Field(description="The name you gave it, if you gave it one.")
+    title: str = Field(
+        description="Its one name, as the Gear page gives it: yours, else optics and camera short "
+        'joined by a middle dot, "?" for the missing one.'
+    )
     optics: str | None
     camera: str | None
     focal_mm: float | None

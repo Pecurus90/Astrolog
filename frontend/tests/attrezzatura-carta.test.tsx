@@ -75,7 +75,7 @@ describe("la carta del setup", () => {
   })
 
   it("senza nome tuo il titolo e' la coppia, e non si ripete sotto", async () => {
-    attrezzatura({ rigs: [{ ...SETUP, name: null }] })
+    attrezzatura({ rigs: [{ ...SETUP, name: null, title: "TS 130 APO · ASI2600MM" }] })
     await apriAttrezzatura()
     const c = await carta(/TS 130 APO · ASI2600MM/)
     expect(c.querySelector(".al-attr__testo-9")).toBeNull()

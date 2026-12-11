@@ -17,6 +17,7 @@ const PRIMA = { on: "2025-06-20", month_only: true, project_id: null, finished: 
 const SETUP: components["schemas"]["ObjectRig"] = {
   id: 3,
   name: "FRA400",
+  title: "FRA400",
   optics: "FRA400",
   camera: "ASI2600MM",
   focal_mm: 400,

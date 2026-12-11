@@ -316,9 +316,9 @@ class RigOnPage(BaseModel):
     pieces: RigPieces | None = Field(
         description="The pieces the numbers read, which the optical train draws; null with them."
     )
-    title: str | None = Field(
+    title: str = Field(
         description="The index card's title: your name for it, else optics and camera short "
-        "(model, else the name without its brand). Null only without either piece."
+        '(model, else the name without its brand), "?" for the missing one.'
     )
     slots: list[RigSlot] = Field(
         description="The ten parts of the card in its order, each held or still to say; the "

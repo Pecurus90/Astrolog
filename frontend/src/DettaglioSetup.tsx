@@ -11,7 +11,7 @@ import type { components } from "./api/schema"
 import { alPiu, numero, oreEMinuti, t } from "./i18n"
 import { ICONE } from "./iconeDeiPezzi"
 import { rifiutoDetto, useScrittura } from "./ModuloDelGesto"
-import { MISURE_DETTAGLIO, coppiaDelSetup, nomeDelSetup } from "./misureDelSetup"
+import { MISURE_DETTAGLIO, coppiaDelSetup } from "./misureDelSetup"
 import { inBreve } from "./vociDellaScheda"
 
 type Pagina = components["schemas"]["GearList"]
@@ -63,9 +63,7 @@ export function DettaglioSetup({
           aperto={aperto === "nome"}
           onApri={(si) => apri(si ? "nome" : null)}
         />
-        {treno && (
-          <TrenoOttico treno={treno} nome={nomeDelSetup(setup)} formato={formato} onVai={onVai} />
-        )}
+        {treno && <TrenoOttico treno={treno} nome={setup.title} formato={formato} onVai={onVai} />}
         <PartiDelSetup
           pagina={pagina}
           setup={setup}
@@ -99,7 +97,7 @@ function Carta({
   onApri: (si: boolean) => void
 }) {
   const m = MISURE_DETTAGLIO[formato]
-  const nome = nomeDelSetup(r)
+  const nome = r.title
   const contato = r.counted && r.integration_s !== null
   const rapporto = r.numbers?.focal_ratio.value ?? null
   // the mount you chose, else the one the files name most (board `mont`, 310)

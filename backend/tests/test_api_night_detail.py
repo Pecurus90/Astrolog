@@ -103,6 +103,15 @@ def test_the_setups_of_the_night_with_what_they_took_that_night(conn, db_path, w
     assert rigs[0]["parts"] == []
 
 
+def test_a_setup_of_the_night_without_a_name_is_named_by_the_backend(conn, db_path, world) -> None:
+    """#141: 'Ottica · Camera' corti, '?' per il pezzo ignoto, come la pagina Attrezzatura."""
+    rig = _rig(conn)
+    _timed(conn, world.frame(), "2026-10-12T19:00:00", 300.0, rig)
+    conn.commit()
+    rigs = _get(db_path, world.night).json()["rigs"]
+    assert rigs[0]["title"] == "Askar FRA400 · ASI2600MM Pro"  # senza marca: il nome intero
+
+
 def test_an_object_in_the_catalog_says_what_it_is_and_how_big(conn, db_path, world) -> None:
     veil = world.object("NGC 6992")
     world.frame(obj=veil)

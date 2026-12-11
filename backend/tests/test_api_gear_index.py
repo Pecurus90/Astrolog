@@ -57,7 +57,7 @@ def test_a_rig_without_a_name_missing_a_piece_says_it_with_a_question_mark():
     camera = rig_card.Piece("Canon EOS 700D", "Canon", None)
     assert rig_card.title(None, None, camera) == "? · EOS 700D"
     assert rig_card.title(None, camera, None) == "EOS 700D · ?"
-    assert rig_card.title(None, None, None) is None
+    assert rig_card.title(None, None, None) == "? · ?"  # #141: il nome lo scrive sempre il backend
 
 
 def test_a_named_rig_is_titled_by_its_name(un_setup):

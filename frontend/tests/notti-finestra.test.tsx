@@ -110,6 +110,7 @@ const DETTAGLIO = {
     {
       id: 3,
       name: "Notte in quota",
+      title: "Notte in quota",
       optics: "Askar FRA400",
       camera: "ZWO ASI2600MM Pro",
       focal_mm: 400,

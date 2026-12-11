@@ -261,7 +261,7 @@ export function useInquadra({
     const f = oggetto.found.find((x) => x.rig_id === r.id)
     return {
       id: r.id,
-      nome: r.title ?? "",
+      nome: r.title,
       campo: q?.data?.setups[0] ?? null,
       senzaCampo: i < 0 || q?.isError === true,
       progetto: p
@@ -277,7 +277,7 @@ export function useInquadra({
     ? null
     : [
         { id: null as number | null, l: t("planner.setup.compare.none") },
-        ...conCampo.filter((r) => r.id !== rig).map((r) => ({ id: r.id, l: r.title ?? "" })),
+        ...conCampo.filter((r) => r.id !== rig).map((r) => ({ id: r.id, l: r.title })),
       ].map((x) => ({ l: x.l, sel: confronto === x.id, on: () => setConfronto(x.id) }))
 
   // ---- the canvas

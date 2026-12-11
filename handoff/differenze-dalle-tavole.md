@@ -1376,3 +1376,10 @@ le righe che non hanno un campo.
   la partenza arriva con ogni riga da Crea (`start_gain`, `start_offset`, `start_binning`).
 - **«frame corti a colori».** Tavola: il sinonimo che il glossario esclude (Planner:239). App:
   «frame», la parola del glossario (lo controlla `glossary`).
+
+## Attrezzatura, Notti, Oggetto -- il nome di un setup senza nome (passo 44.3.2.2.B, #141, 11/12)
+
+- **Un nome solo, scritto dal backend.** Tavola: `nomeC` (dettaglio, nomi interi, «ottica non
+  indicata») e la finestra della notte («ottica + camera»). App: ovunque il titolo della carta
+  (`corto`, 444), «Ottica · Camera» coi nomi corti e «?» per il pezzo che manca (Marco, #141).
+  Sotto il nome, nel dettaglio, la coppia per intero resta (`defC`).

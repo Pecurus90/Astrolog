@@ -92,11 +92,14 @@ def short(piece: Piece) -> str:
     return piece.name
 
 
-def title(name: str | None, optics: Piece | None, camera: Piece | None) -> str | None:
-    """The rig's name, else its two pieces short, "?" for the missing one (board `corto`).
-    None only without either piece."""
+def title_of(row: Row) -> str:
+    """The title of a rig row read with its name and its two pieces' brand and model."""
+    return title(row["name"], piece_of(row, "optics"), piece_of(row, "camera"))
+
+
+def title(name: str | None, optics: Piece | None, camera: Piece | None) -> str:
+    """The rig's one name (#141): yours, else its two pieces short, "?" for the missing one
+    (board `corto`)."""
     if name:
         return name
-    if not (optics or camera):
-        return None
     return " · ".join(short(p) if p else "?" for p in (optics, camera))  # glifo-ok: board sep

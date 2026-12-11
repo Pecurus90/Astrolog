@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
+Voci: 5336 (funzioni 2914, componenti 409, costanti 2013).
 
 ## backend/astrolog/__main__.py
 
@@ -4029,7 +4029,8 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 - `piece_of` funzione: The optics or camera of a rig row read with `<role>`, `<role>_brand`, `<role>_model`.
 - `short` funzione: The model if written, else the name without its brand, else the whole name. No list of brands: only the one written on the piece.
 - `slots` funzione: Which slots hold something, in card order. Filters are not a slot: they sit in the ring.
-- `title` funzione: The rig's name, else its two pieces short, "?" for the missing one (board `corto`). None only without either piece.
+- `title` funzione: The rig's one name (#141): yours, else its two pieces short, "?" for the missing one (board `corto`).
+- `title_of` funzione: The title of a rig row read with its name and its two pieces' brand and model.
 
 ## backend/astrolog/spine/rig_numbers.py
 
@@ -5940,7 +5941,6 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 - `Setups` componente: `piede`: una riga in fondo a ogni setup, solo dove la finestra la vuole (l'oggetto aperto dall'Archivio, v83).
 - `Tondo` componente: round previous/next arrow button of a summary window, disabled without a handler
 - `inCatalogo` funzione: Il catalogo sa dire qualcosa dell'oggetto: per la notte e per l'oggetto, una regola.
-- `nomeSetup` funzione: Il nome di un setup: quello che gli hai dato, o ottica e camera.
 - `righe` funzione: a setup's rows in train order: optics, parts, camera, then field of view and scale
 
 ## frontend/src/Riga.tsx
@@ -6874,7 +6874,6 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 
 - `MISURE_DETTAGLIO` costante: Attrezzatura.dc.html `L` (210-213): the rig detail's measures per format
 - `coppiaDelSetup` funzione: Optics and camera in full, "ottica non indicata" for the missing one (board `defC`).
-- `nomeDelSetup` funzione: The name the detail gives a rig: yours, else optics and camera in full (board `nomeC`).
 
 ## frontend/src/pagine.tsx
 

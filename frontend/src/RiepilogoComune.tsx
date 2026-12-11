@@ -235,14 +235,6 @@ const SETUP_IN_LETTERE: Chiave[] = [
   "window.rigs.nine",
 ]
 
-/** Il nome di un setup: quello che gli hai dato, o ottica e camera. */
-export const nomeSetup = (s: Setup): string =>
-  s.name ??
-  t("gear.rig", {
-    ottica: s.optics ?? t("gear.rig.noOptics"),
-    camera: s.camera ?? t("gear.rig.noCamera"),
-  })
-
 /** `piede`: una riga in fondo a ogni setup, solo dove la finestra la vuole (l'oggetto aperto
  *  dall'Archivio, v83). */
 export function Setups<S extends Setup>({
@@ -280,7 +272,7 @@ export function Setups<S extends Setup>({
         return (
           <div key={s.id} className="al-c-riepilogo__colonna-15">
             <span className="al-c-riepilogo__colonna-6">
-              <b className="al-c-riepilogo__testo-24">{nomeSetup(s)}</b>
+              <b className="al-c-riepilogo__testo-24">{s.title}</b>
               <span className="al-c-riepilogo__testo-8">
                 {t("window.rig.use", { frame: t("window.frames", { n: numero(s.frames) }), ore })}
               </span>

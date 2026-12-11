@@ -591,6 +591,91 @@ frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniSca
 frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniScansioni.tsx Gesti: diversa perche' quella disegna i comandi
 frontend/src/ImpostazioniScansioni.tsx Scansioni -> frontend/src/ImpostazioniScansioni.tsx esitoDetto: diversa perche' quella scrive l'esito di una scansione
 frontend/src/ImpostazioniScansioni.tsx Scansioni -> backend/astrolog/api/scan_history.py scans: diversa perche' quella e' la rotta che questa legge
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' quella legge un setup dal database
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/rigs.py _rig: diversa perche' quella legge un setup dal database
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/rigs.py titles: diversa perche' quella da' i titoli di tutti i setup, questa compone la carta; il titolo e' di rig_card per tutte e due
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/planner_create.py rig_filters: diversa perche' quella legge i filtri di un setup
+backend/astrolog/api/gear.py _card -> backend/astrolog/spine/gear_numbers.py _rig_card: diversa perche' quella raccoglie le schede dei pezzi per i numeri
+backend/astrolog/spine/night_detail.py rigs_with -> backend/astrolog/spine/object_detail.py detail: diversa perche' quella e' il dettaglio dell'oggetto e chiama questa
+backend/astrolog/spine/night_detail.py rigs_with -> backend/astrolog/spine/object_detail.py _counted: diversa perche' quella conta le ore dell'oggetto
+backend/astrolog/spine/night_detail.py rigs_with -> backend/astrolog/api/review_page.py rig_choices: diversa perche' quella elenca i setup da scegliere in Da confermare
+backend/astrolog/spine/night_detail.py rigs_with -> backend/astrolog/spine/productions.py of: diversa perche' quella legge le produzioni
+backend/astrolog/spine/night_detail.py rigs_with -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' quella legge un setup solo
+backend/astrolog/spine/rig_card.py title_of -> backend/astrolog/spine/rig_card.py piece_of: diversa perche' quella legge un pezzo, questa le usa per il titolo
+backend/astrolog/spine/rig_card.py title_of -> backend/astrolog/spine/rig_card.py short: diversa perche' quella accorcia il nome di un pezzo
+backend/astrolog/spine/rig_card.py title_of -> frontend/src/GruppoDellAttrezzatura.tsx sottotitolo: diversa perche' quella scrive il sottotitolo di un gruppo di pezzi
+backend/astrolog/spine/rig_card.py title_of -> backend/astrolog/spine/rig_card.py title: diversa perche' quella compone il titolo, questa lo legge da una riga
+backend/astrolog/spine/rig_card.py title_of -> backend/astrolog/selection/shots.py _shot: diversa perche' quella legge uno scatto
+backend/astrolog/spine/rig_card.py title -> backend/astrolog/spine/rig_card.py title_of: diversa perche' quella legge i pezzi da una riga e chiama questa
+backend/astrolog/spine/rig_card.py title -> frontend/src/MeteoCampionamento.tsx nome: diversa perche' quella scrive il nome di una classe di campionamento
+backend/astrolog/spine/rig_card.py title -> backend/astrolog/api/objects.py _pieces: diversa perche' quella elenca i pezzi di un oggetto
+backend/astrolog/spine/rig_card.py title -> backend/astrolog/spine/declarations.py rig_key: diversa perche' quella e' la chiave di un setup, non il nome mostrato
+backend/astrolog/spine/rig_card.py title -> backend/astrolog/spine/declarations.py renamed_rig_key: diversa perche' quella e' la chiave dopo un cambio di nome
+backend/astrolog/spine/rigs.py titles -> backend/astrolog/spine/project_read.py _rigs: diversa perche' quella aggiunge l'id per chiave e legge questa
+backend/astrolog/spine/rigs.py titles -> backend/astrolog/spine/project_read.py found: diversa perche' quella legge i progetti trovati
+backend/astrolog/spine/rigs.py titles -> backend/astrolog/api/gear.py _card: diversa perche' quella compone la carta di un setup; il titolo e' di rig_card per tutte e due
+backend/astrolog/spine/rigs.py titles -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' quella legge un setup solo
+backend/astrolog/spine/rigs.py titles -> backend/astrolog/spine/rigs.py rig_names: diversa perche' quella legge i nomi dati, questa li completa col titolo
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' quella e' la carta del dettaglio
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' quella e' la carta dell'indice
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' quella disegna i numeri del campo
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/AttrezzaturaIndice.tsx Indice: diversa perche' quella e' l'indice intero
+frontend/src/CampoDelSetup.tsx Campo -> frontend/src/GruppoDellAttrezzatura.tsx Riga: diversa perche' quella e' una riga di un gruppo di pezzi
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' quella e' solo la parte del campo
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/GruppoDellAttrezzatura.tsx GruppoDellAttrezzatura: diversa perche' quella e' un gruppo di pezzi
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/Attrezzatura.tsx Dettaglio: diversa perche' quella sceglie quale dettaglio aprire
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/PartiDelSetup.tsx PartiDelSetup: diversa perche' quella e' solo la parte dei pezzi
+frontend/src/DettaglioSetup.tsx DettaglioSetup -> frontend/src/Attrezzatura.tsx Attrezzatura: diversa perche' quella e' la pagina intera
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' quella e' la carta dell'indice
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/GruppoDellAttrezzatura.tsx Riga: diversa perche' quella e' una riga di un gruppo di pezzi
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' quella disegna i numeri del campo
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/AttrezzaturaIndice.tsx Indice: diversa perche' quella e' l'indice intero
+frontend/src/DettaglioSetup.tsx Carta -> frontend/src/CampoDelSetup.tsx Campo: diversa perche' quella e' la parte del campo
+frontend/src/EliminaDelModulo.tsx percheNo -> frontend/src/EliminaDelModulo.tsx EliminaDelModulo: diversa perche' quella e' il modulo che chiama questa
+frontend/src/EliminaDelModulo.tsx percheNo -> frontend/src/api/client.ts rifiuto: diversa perche' quella legge il rifiuto della risposta
+frontend/src/EliminaDelModulo.tsx percheNo -> frontend/src/ModuloDelFiltro.tsx rifiutoDelFiltro: diversa perche' quella dice il rifiuto di un filtro
+frontend/src/EliminaDelModulo.tsx percheNo -> frontend/src/ModuloDelGesto.tsx rifiutoDetto: diversa perche' quella dice il rifiuto di un gesto
+frontend/src/EliminaDelModulo.tsx percheNo -> backend/astrolog/spine/inventory.py _refused: diversa perche' quella decide il rifiuto nel backend
+frontend/src/EliminaDelModulo.tsx EliminaDelModulo -> frontend/src/EliminaDelModulo.tsx percheNo: diversa perche' quella dice solo perche' no
+frontend/src/EliminaDelModulo.tsx EliminaDelModulo -> frontend/src/ModuloDellaRiga.tsx ModuloDellaRiga: diversa perche' quella e' il modulo di una riga
+frontend/src/EliminaDelModulo.tsx EliminaDelModulo -> frontend/src/componenti/Modulo.tsx Modulo: diversa perche' quella e' il modulo generico che questa usa
+frontend/src/EliminaDelModulo.tsx EliminaDelModulo -> frontend/src/ModuloDelGesto.tsx rifiutoDetto: diversa perche' quella dice il rifiuto di un gesto
+frontend/src/EliminaDelModulo.tsx EliminaDelModulo -> frontend/src/ModuloDelFiltro.tsx ModuloDelFiltro: diversa perche' quella e' il modulo di un filtro
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/PartiDelSetup.tsx sceltiDi: diversa perche' quella legge i pezzi scelti
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/PartiDelSetup.tsx manda: diversa perche' quella manda la scelta al backend
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/DettaglioSetup.tsx Rinomina: diversa perche' quella cambia il nome del setup
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/componenti/Modulo.tsx Modulo: diversa perche' quella e' il modulo generico che questa usa
+frontend/src/PartiDelSetup.tsx Seleziona -> frontend/src/PartiDelSetup.tsx PartiDelSetup: diversa perche' quella e' la parte intera dei pezzi
+frontend/src/RiepilogoComune.tsx Setups -> frontend/src/TuttoDellaNotte.tsx Oggetti: diversa perche' quella elenca gli oggetti della notte
+frontend/src/RiepilogoComune.tsx Setups -> frontend/src/TuttoDellOggetto.tsx LeNotti: diversa perche' quella elenca le notti dell'oggetto
+frontend/src/RiepilogoComune.tsx Setups -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' quella scrive i numeri in testa
+frontend/src/RiepilogoComune.tsx Setups -> frontend/src/TuttoDellOggetto.tsx Testa: diversa perche' quella e' la testa dell'oggetto
+frontend/src/RiepilogoComune.tsx Setups -> frontend/src/TuttoDellOggetto.tsx InCielo: diversa perche' quella dice l'oggetto in cielo
+frontend/src/TuttoDellOggetto.tsx TuttoDellOggetto -> frontend/src/TuttoDellaNotte.tsx TuttoDellaNotte: diversa perche' quella e' la finestra della notte
+frontend/src/TuttoDellOggetto.tsx TuttoDellOggetto -> frontend/src/Selezione.tsx Selezione: diversa perche' quella e' la pagina della selezione
+frontend/src/TuttoDellOggetto.tsx TuttoDellOggetto -> frontend/src/TuttoDellOggetto.tsx Testa: diversa perche' quella e' solo la testa
+frontend/src/TuttoDellOggetto.tsx TuttoDellOggetto -> frontend/src/RiepilogoComune.tsx FinestraRiepilogo: diversa perche' quella e' la cornice comune che questa usa
+frontend/src/TuttoDellOggetto.tsx TuttoDellOggetto -> frontend/src/TuttoDellaNotte.tsx Testa: diversa perche' quella e' la testa della notte
+backend/astrolog/spine/project_read.py _rigs -> backend/astrolog/spine/rigs.py titles: diversa perche' quella da' i titoli per id, questa li mette per chiave con l'id
+backend/astrolog/spine/project_read.py _rigs -> backend/astrolog/spine/project_read.py found: diversa perche' quella legge i progetti trovati
+backend/astrolog/spine/project_read.py _rigs -> backend/astrolog/spine/night_detail.py _rigs: diversa perche' quella da' i setup di una notte con le loro ore
+backend/astrolog/spine/project_read.py _rigs -> backend/astrolog/api/projects.py _rig_key: diversa perche' quella sceglie la chiave di un setup
+backend/astrolog/spine/project_read.py _rigs -> backend/astrolog/spine/night_rig.py rig_of_night: diversa perche' quella sceglie il setup di una notte
+frontend/src/AttrezzaturaIndice.tsx CartaSetup -> frontend/src/DettaglioSetup.tsx Carta: diversa perche' quella e' la carta di testa del dettaglio, questa la carta dell'indice
+frontend/src/AttrezzaturaIndice.tsx CartaSetup -> frontend/src/CampoDelSetup.tsx Dati: diversa perche' quella disegna i numeri del campo
+frontend/src/AttrezzaturaIndice.tsx CartaSetup -> frontend/src/CampoDelSetup.tsx Campo: diversa perche' quella disegna il campo inquadrato
+frontend/src/AttrezzaturaIndice.tsx CartaSetup -> frontend/src/GruppoDellAttrezzatura.tsx Riga: diversa perche' quella e' una riga di un gruppo di pezzi
+frontend/src/AttrezzaturaIndice.tsx CartaSetup -> frontend/src/AttrezzaturaIndice.tsx Indice: diversa perche' quella e' l'indice intero che usa questa
+frontend/src/PlannerInquadraStato.ts useInquadra -> frontend/src/PlannerInquadraSetup.tsx SetupVirtuale: diversa perche' quella disegna il setup di prova
+frontend/src/PlannerInquadraStato.ts useInquadra -> frontend/src/PlannerInquadra.tsx Popover: diversa perche' quella disegna un riquadro sopra la pagina
+frontend/src/PlannerInquadraStato.ts useInquadra -> frontend/src/PlannerInquadra.tsx PlannerInquadra: diversa perche' quella disegna la pagina e legge questo stato
+frontend/src/PlannerInquadraStato.ts useInquadra -> frontend/src/PlannerInquadraPose.tsx CartaDellePose: diversa perche' quella disegna la carta delle pose
+frontend/src/PlannerInquadraStato.ts useInquadra -> frontend/src/PlannerInquadraPose.tsx sottoDi: diversa perche' quella scrive la riga sotto una posa
+frontend/src/ProgettiModifica.tsx ProgettiModifica -> frontend/src/ProgettiScheda.tsx ProgettiScheda: diversa perche' quella mostra la scheda, questa la modifica
+frontend/src/ProgettiModifica.tsx ProgettiModifica -> frontend/src/ProgettiScheda.tsx Sotto: diversa perche' quella e' la parte bassa della scheda
+frontend/src/ProgettiModifica.tsx ProgettiModifica -> frontend/src/Progetti.tsx RigaProgetto: diversa perche' quella e' una riga dell'elenco
+frontend/src/ProgettiModifica.tsx ProgettiModifica -> frontend/src/ProgettiScheda.tsx Misure: diversa perche' quella disegna le misure del progetto
+frontend/src/ProgettiModifica.tsx ProgettiModifica -> frontend/src/Progetti.tsx Progetti: diversa perche' quella e' la pagina intera
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

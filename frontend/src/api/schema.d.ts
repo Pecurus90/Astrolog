@@ -6111,6 +6111,11 @@ export interface components {
              * @description The name you gave it, if you gave it one.
              */
             name: string | null;
+            /**
+             * Title
+             * @description Its one name, as the Gear page gives it: yours, else optics and camera short joined by a middle dot, "?" for the missing one.
+             */
+            title: string;
             /** Optics */
             optics: string | null;
             /** Camera */
@@ -6494,6 +6499,11 @@ export interface components {
              * @description The name you gave it, if you gave it one.
              */
             name: string | null;
+            /**
+             * Title
+             * @description Its one name, as the Gear page gives it: yours, else optics and camera short joined by a middle dot, "?" for the missing one.
+             */
+            title: string;
             /** Optics */
             optics: string | null;
             /** Camera */
@@ -7976,9 +7986,9 @@ export interface components {
             pieces: components["schemas"]["RigPieces"] | null;
             /**
              * Title
-             * @description The index card's title: your name for it, else optics and camera short (model, else the name without its brand). Null only without either piece.
+             * @description The index card's title: your name for it, else optics and camera short (model, else the name without its brand), "?" for the missing one.
              */
-            title: string | null;
+            title: string;
             /**
              * Slots
              * @description The ten parts of the card in its order, each held or still to say; the guide slot holds a guide scope or an OAG. Filters are not a slot.

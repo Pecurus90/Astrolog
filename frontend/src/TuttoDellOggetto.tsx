@@ -42,7 +42,6 @@ import {
   RigaDiTesta,
   SCHELETRO,
   Setups,
-  nomeSetup,
 } from "./RiepilogoComune"
 import { ProgettoDelSetup } from "./ArchivioProgetto"
 import { tipoDi } from "./RigaDellArchivio"
@@ -232,7 +231,7 @@ export function TuttoDellOggetto({
                   <ProgettoDelSetup
                     setup={s}
                     nome={d.row.name ?? d.row.key}
-                    nomeSetup={nomeSetup(s)}
+                    nomeSetup={s.title}
                     slug={d.row.slug}
                     pianificabile={d.plannable}
                   />

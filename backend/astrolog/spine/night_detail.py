@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from ..clock import local_iso
-from . import counts, inventory
+from . import counts, inventory, rig_card
 from . import objects as obj
 
 MILLION = 1_000_000  # from here a distance reads in millions [D tavola v76, Riepilogo:130]
@@ -73,6 +73,7 @@ def rigs_with(conn: sqlite3.Connection, taken: Iterable[sqlite3.Row]) -> list[di
         {
             **{k: whole[i][k] for k in ("id", "name", "optics", "camera", "focal_mm", "parts")},
             **{k: whole[i][k] for k in ("scale_arcsec_px", "width_deg", "height_deg")},
+            "title": rig_card.title_of(whole[i]),
             "frames": u["frames"],
             "integration_s": u["integration_s"],
             "untimed": u["untimed"],

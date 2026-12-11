@@ -208,8 +208,7 @@ function CartaSetup({
   onScegli: () => void
 }) {
   const contato = r.counted && r.integration_s !== null
-  // the API forms the title; null only for a rig with neither piece, which today never exists
-  const titolo = r.title ?? ""
+  const titolo = r.title
   return (
     <a
       className="al-attr__colonna-3"

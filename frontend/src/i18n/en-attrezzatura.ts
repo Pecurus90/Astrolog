@@ -39,7 +39,6 @@ export const enAttrezzatura = {
   "gear.noHours.oag": "not linked to a rig",
   "gear.noHours.spacer": "not linked to a rig",
   "gear.counting": "counting in progress",
-  "gear.rig": "{ottica} + {camera}",
   "gear.rig.noOptics": "optics not stated",
   "gear.rig.noCamera": "camera not stated",
   "gear.rig.mount": "on {nome}",

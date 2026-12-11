@@ -49,8 +49,3 @@ export function coppiaDelSetup(r: Setup): string {
     camera: r.camera ?? t("gear.rig.noCamera"),
   })
 }
-
-/** The name the detail gives a rig: yours, else optics and camera in full (board `nomeC`). */
-export function nomeDelSetup(r: Setup): string {
-  return r.name ?? coppiaDelSetup(r)
-}

@@ -4,7 +4,7 @@ import { gesto } from "./componenti/gesto"
 import { CampoDelModulo, Modulo, TendinaDelModulo } from "./componenti/Modulo"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import type { Formato } from "./componenti/Tema"
-import { MISURE_DETTAGLIO, nomeDelSetup } from "./misureDelSetup"
+import { MISURE_DETTAGLIO } from "./misureDelSetup"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { maiuscola, numero, t } from "./i18n"
@@ -268,7 +268,7 @@ function Seleziona({
   const cambiato = scelti.join(",") !== prima.map((p) => p.id).join(",")
   const scrivi = useScrittura(() => manda(r, parte, scelti, prima, voci), onChiudi)
   const etichetta = maiuscola(t(`gear.slot.${parte}`))
-  const titolo = t("gear.part.title", { parte: etichetta, nome: nomeDelSetup(r) })
+  const titolo = t("gear.part.title", { parte: etichetta, nome: r.title })
   const id = `setup-${r.id}-${parte}`
   if (voci.length === 0) {
     // nothing of that kind to choose: the way to write one (board `soloAnnulla`, 243)
