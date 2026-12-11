@@ -1850,7 +1850,7 @@ Voci: 5337 (funzioni 2915, componenti 409, costanti 2013).
 - `_utf8` funzione: Text read latin-1 whose bytes are valid UTF-8 (ASIAIR on Linux): read as UTF-8. Else latin-1 stays (N.I.N.A. on Windows). FITS 4.0 wants ASCII: nothing lost either way.
 - `_value` funzione: String, logical, integer or real as FITS writes them; else keeps its text.
 - `_writes` funzione: Whether the program writes this header key (tile compression keys too when compressed).
-- `program_of` funzione: The acquisition program that wrote the header (N.I.N.A. by SWCREATE, ASIAIR by CREATOR).
+- `program_of` funzione: The acquisition program that wrote the header (N.I.N.A. by SWCREATE, ASIAIR by CREATOR), by the one rule of the frame's software (`normalize_software`).
 - `read_header` funzione: Frame header (primary, plus image page if compressed) and where its data lies, from one open file. Latin-1 or UTF-8 text; CONTINUE joins strings. None without END.
 - `scan_file` funzione: One open per file. `size`: from scan's stat (changes._on_disk), no extra access.
 

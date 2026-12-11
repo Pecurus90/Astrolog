@@ -11,7 +11,8 @@ import erfa
 from erfa import ErfaWarning
 
 from ..units import ARCMIN_PER_DEG, ARCSEC_PER_DEG
-from .values import Program, Value, as_count, as_number
+from .software import Software
+from .values import Value, as_count, as_number
 
 # Bias-precession matrix at J2000.0, the far end of an of-date to J2000 rotation
 _J2000_PRECESSION = erfa.bp06(2451545.0, 0.0)[1]  # [C IAU 2006 precession at J2000.0 TT]
@@ -115,11 +116,11 @@ def _sexagesimal(written: Value | None) -> float | None:
 
 
 def pointing(
-    program: Program, values: dict[str, Value], start: datetime | None
+    program: Software, values: dict[str, Value], start: datetime | None
 ) -> tuple[float, float, PointingSource] | None:
     """Where frame looks, J2000: solve, then mount, then target; each out of range falls to next.
     Computed in order, first found wins: target precession never paid for nothing."""
-    asiair = program is Program.ASIAIR
+    asiair = program is Software.ASIAIR
     sources: tuple[tuple[PointingSource, Callable[[], tuple[float, float] | None]], ...] = (
         (PointingSource.SOLVE, lambda: _solve_centre(values) if asiair else None),
         # N.I.N.A.: J2000, EQUINOX 2000 in every file

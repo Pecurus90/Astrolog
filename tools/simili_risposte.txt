@@ -706,6 +706,54 @@ backend/astrolog/spine/rig_numbers.py _seeing_floor -> backend/astrolog/spine/ri
 backend/astrolog/spine/rig_numbers.py _seeing_floor -> backend/astrolog/optics_limits.py seeing_floor_arcsec: diversa perche' quella e' la formula che questa chiama
 backend/astrolog/spine/rig_numbers.py _seeing_floor -> backend/astrolog/weather/setups.py rigs: diversa perche' quella legge i setup scritti per il meteo
 backend/astrolog/spine/rig_numbers.py _seeing_floor -> backend/astrolog/selection/rewrite.py _floor: diversa perche' quella usa la mediana delle scale risolte di un gruppo; tutte e due chiamano seeing_floor_arcsec e ora leggono la scala col binning
+backend/astrolog/pipeline/card.py frame_type -> backend/astrolog/spine/normalize_rig.py carried_by_frame: diversa perche' quella dice quali pezzi porta un frame
+backend/astrolog/pipeline/card.py optics -> backend/astrolog/pipeline/card.py mount: diversa perche' leggono la stessa TELESCOP per due pezzi, e la regola sta in telescope_is_mount
+backend/astrolog/pipeline/card.py optics -> backend/astrolog/pipeline/software.py telescope_is_mount: diversa perche' quella e' la regola che questa chiama
+backend/astrolog/pipeline/card.py optics -> backend/astrolog/spine/signature.py parts_of: diversa perche' quella legge i pezzi di una firma gia' scritta
+backend/astrolog/pipeline/card.py optics -> backend/astrolog/spine/header_asks.py names_the_optics: diversa perche' quella dice se una riga nomina l'ottica
+backend/astrolog/pipeline/card.py optics -> backend/astrolog/pipeline/scanner.py program_of: diversa perche' quella riconosce il programma
+backend/astrolog/pipeline/card.py object_name -> backend/astrolog/spine/mosaic_weight.py _by_mosaic: diversa perche' quella raggruppa i pannelli di un mosaico
+backend/astrolog/pipeline/card.py object_name -> backend/astrolog/pipeline/card.py frame_type: diversa perche' quella legge il tipo del frame
+backend/astrolog/pipeline/card.py object_name -> backend/astrolog/spine/identify_store.py set_frame_object: diversa perche' quella scrive l'oggetto riconosciuto
+backend/astrolog/pipeline/card.py object_name -> backend/astrolog/pipeline/scanner.py program_of: diversa perche' quella riconosce il programma
+backend/astrolog/pipeline/card.py object_name -> backend/astrolog/pipeline/card.py read_card: diversa perche' quella legge la scheda intera e usa questa
+backend/astrolog/pipeline/card.py mount -> backend/astrolog/pipeline/card.py optics: diversa perche' leggono la stessa TELESCOP per due pezzi, e la regola sta in telescope_is_mount
+backend/astrolog/pipeline/card.py mount -> backend/astrolog/pipeline/software.py telescope_is_mount: diversa perche' quella e' la regola che questa chiama
+backend/astrolog/pipeline/card.py mount -> backend/astrolog/spine/signature.py parts_of: diversa perche' quella legge i pezzi di una firma gia' scritta
+backend/astrolog/pipeline/card.py mount -> backend/astrolog/spine/header_asks.py names_the_optics: diversa perche' quella dice se una riga nomina l'ottica
+backend/astrolog/pipeline/card.py mount -> backend/astrolog/pipeline/sky.py pointing: diversa perche' quella legge il puntamento
+backend/astrolog/pipeline/card.py bayer -> backend/astrolog/pipeline/preview.py planes_of: diversa perche' quella separa i piani dell'anteprima
+backend/astrolog/pipeline/card.py bayer -> backend/astrolog/pipeline/card.py optics: diversa perche' quella legge l'ottica
+backend/astrolog/pipeline/card.py bayer -> backend/astrolog/pipeline/frame_row.py values_of: diversa perche' quella scrive i valori della riga
+backend/astrolog/pipeline/card.py bayer -> backend/astrolog/pipeline/card.py frame_type: diversa perche' quella legge il tipo del frame
+backend/astrolog/pipeline/card.py bayer -> backend/astrolog/pipeline/debayer.py _odd: diversa perche' quella sposta la matrice di un pixel
+backend/astrolog/pipeline/card.py read_card -> backend/astrolog/selection/rewrite.py stats_of: diversa perche' quella fa le statistiche di un gruppo
+backend/astrolog/pipeline/card.py read_card -> backend/astrolog/pipeline/frame_row.py values_of: diversa perche' quella scrive la riga dalla scheda
+backend/astrolog/pipeline/card.py read_card -> backend/astrolog/pipeline/card.py focuser_temp_c: diversa perche' quella legge una sola temperatura
+backend/astrolog/pipeline/card.py read_card -> backend/astrolog/pipeline/card.py read_conditions: diversa perche' quella legge solo le condizioni
+backend/astrolog/pipeline/card.py read_card -> backend/astrolog/weather/verdict.py _values: diversa perche' quella legge i valori del meteo
+backend/astrolog/pipeline/scanner.py program_of -> backend/astrolog/pipeline/software.py normalize_software: diversa perche' quella e' la regola che questa applica a SWCREATE e CREATOR
+backend/astrolog/pipeline/scanner.py program_of -> backend/astrolog/spine/header_asks.py names_the_optics: diversa perche' quella dice se una riga nomina l'ottica
+backend/astrolog/pipeline/scanner.py program_of -> backend/astrolog/pipeline/card.py mount: diversa perche' quella legge la montatura
+backend/astrolog/pipeline/scanner.py program_of -> backend/astrolog/pipeline/card.py optics: diversa perche' quella legge l'ottica
+backend/astrolog/pipeline/scanner.py program_of -> backend/astrolog/spine/rewrite.py originality: diversa perche' quella ordina le copie di un frame
+backend/astrolog/pipeline/scanner.py _writes -> backend/astrolog/pipeline/rewrite.py _named: diversa perche' quella raccoglie i nomi scritti nelle chiavi
+backend/astrolog/pipeline/scanner.py _writes -> backend/astrolog/pipeline/shots.py is_fz: diversa perche' quella riconosce un file compresso dal nome
+backend/astrolog/pipeline/scanner.py _writes -> backend/astrolog/pipeline/scanner.py program_of: diversa perche' quella riconosce il programma
+backend/astrolog/pipeline/scanner.py _writes -> backend/astrolog/pipeline/card.py mount: diversa perche' quella legge la montatura
+backend/astrolog/pipeline/scanner.py _writes -> backend/astrolog/pipeline/scanner.py _extract: diversa perche' quella estrae il file e usa questa
+backend/astrolog/pipeline/sky.py pointing -> backend/astrolog/pipeline/card.py mount: diversa perche' quella legge la montatura
+backend/astrolog/pipeline/sky.py pointing -> backend/astrolog/pipeline/sky_measure.py _centre: diversa perche' quella misura il centro risolto
+backend/astrolog/pipeline/sky.py pointing -> backend/astrolog/pipeline/card.py optics: diversa perche' quella legge l'ottica
+backend/astrolog/pipeline/sky.py pointing -> backend/astrolog/spine/unnamed.py assign: diversa perche' quella assegna i frame senza nome
+backend/astrolog/pipeline/sky.py pointing -> backend/astrolog/pipeline/card.py read_card: diversa perche' quella legge la scheda intera
+backend/astrolog/pipeline/card.py optics -> backend/astrolog/pipeline/sky.py pointing: diversa perche' quella legge il puntamento
+backend/astrolog/pipeline/card.py mount -> backend/astrolog/spine/normalize_rig.py instrument_for: diversa perche' quella trova lo strumento di un nome
+backend/astrolog/pipeline/card.py bayer -> backend/astrolog/spine/normalize.py _filter_for: diversa perche' quella trova il filtro di un frame
+backend/astrolog/pipeline/scanner.py program_of -> backend/astrolog/pipeline/card.py object_name: diversa perche' quella legge l'oggetto
+backend/astrolog/pipeline/scanner.py program_of -> backend/astrolog/spine/normalize.py _one_frame: diversa perche' quella normalizza un frame intero
+backend/astrolog/pipeline/scanner.py _writes -> backend/astrolog/selection/gestures.py key_text: diversa perche' quella scrive una chiave come testo
+backend/astrolog/pipeline/sky.py pointing -> backend/astrolog/pipeline/sky.py _asiair_target: diversa perche' quella legge il bersaglio scritto dall'ASIAIR, e questa la usa
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

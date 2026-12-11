@@ -6,7 +6,8 @@ import pytest
 from astrolog.frame_type import FrameType
 from astrolog.pipeline.card import frame_type, read_card
 from astrolog.pipeline.file_name import kind, target
-from astrolog.pipeline.values import Program, Value
+from astrolog.pipeline.software import Software
+from astrolog.pipeline.values import Value
 
 M101 = "Light_M101_600.0s_Bin1_2600MC_gain100_20230404-224402_-10.0C_0008.fit"
 M42 = "Light_M42_240.0s_Bin1_ISO1600_20230212-195555_0001.FIT"
@@ -57,7 +58,7 @@ def test_anything_else_names_no_target(name):
 )
 def test_the_asiair_prefix_gives_the_type(name, expected):
     assert kind(name) == expected
-    assert frame_type(Program.ASIAIR, {}, file_name=name) is expected
+    assert frame_type(Software.ASIAIR, {}, file_name=name) is expected
 
 
 @pytest.mark.parametrize(
@@ -75,22 +76,22 @@ def test_only_the_whole_asiair_form_gives_a_type(name):
 
 
 def test_the_name_types_a_file_whose_header_does_not():
-    assert frame_type(Program.ASIAIR, {}, file_name=M101) is FrameType.LIGHT
-    assert frame_type(Program.NINA, {"IMAGETYP": "science"}, file_name=M101) is FrameType.LIGHT
+    assert frame_type(Software.ASIAIR, {}, file_name=M101) is FrameType.LIGHT
+    assert frame_type(Software.NINA, {"IMAGETYP": "science"}, file_name=M101) is FrameType.LIGHT
 
 
 def test_the_header_beats_the_name():
     dark = "Dark_300.0s_Bin1_2600MC_gain100_-10.0C_0001.fit"
-    assert frame_type(Program.ASIAIR, {"IMAGETYP": "Light"}, file_name=dark) is FrameType.LIGHT
+    assert frame_type(Software.ASIAIR, {"IMAGETYP": "Light"}, file_name=dark) is FrameType.LIGHT
 
 
 def test_a_header_that_disagrees_with_itself_still_asks():
     # IMAGETYP e OBJECT in disaccordo: la domanda resta, il nome non fa da arbitro
     values: dict[str, Value] = {"IMAGETYP": "Light", "OBJECT": "Dark"}
-    assert frame_type(Program.ASIAIR, values, file_name=M101) is FrameType.UNKNOWN
+    assert frame_type(Software.ASIAIR, values, file_name=M101) is FrameType.UNKNOWN
 
 
 def test_the_card_carries_the_target_of_its_name_apart_from_object():
-    card = read_card(Program.ASIAIR, {"IMAGETYP": "Light"}, file_name=M101)
+    card = read_card(Software.ASIAIR, {"IMAGETYP": "Light"}, file_name=M101)
     assert (card.object_name, card.file_object) == (None, "M101")
-    assert read_card(Program.NINA, {"OBJECT": "M 97"}, file_name=NINA_NAME).file_object is None
+    assert read_card(Software.NINA, {"OBJECT": "M 97"}, file_name=NINA_NAME).file_object is None

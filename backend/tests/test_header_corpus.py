@@ -15,7 +15,7 @@ from astrolog.frame_type import FrameType
 from astrolog.pipeline.card import read_card
 from astrolog.pipeline.rewrite import rewrite_mark
 from astrolog.pipeline.scanner import program_of, read_header
-from astrolog.pipeline.values import Program
+from astrolog.pipeline.software import Software
 from conftest import corpus_lines, fits_bytes
 
 CORPUS = Path(__file__).with_name("header")
@@ -23,7 +23,7 @@ FILES = sorted(CORPUS.glob("*.txt"))
 
 # Il programma atteso viene dal nome del file: e' la prova che il lettore lo riconosce.
 # Nel corpus entrano solo i programmi verificati (ADR 0029, 0033).
-EXPECTED_PROGRAM = {"nina": Program.NINA, "asiair": Program.ASIAIR}
+EXPECTED_PROGRAM = {"nina": Software.NINA, "asiair": Software.ASIAIR}
 
 
 def load(path):

@@ -11,7 +11,7 @@ from astrolog.pipeline.card import read_card
 from astrolog.pipeline.filters import FORMS, StandardFilter, filter_key, resolve
 from astrolog.pipeline.roots import add_root
 from astrolog.pipeline.scan import scan_root
-from astrolog.pipeline.values import Program
+from astrolog.pipeline.software import Software
 from astrolog.spine import declarations, gear, gear_create
 from conftest import NOW, nina_light
 
@@ -203,9 +203,9 @@ def test_an_answer_never_fails_because_a_scan_batch_saved_meanwhile(db_path, mon
 
 
 def test_the_card_keeps_the_filter_as_written():
-    assert read_card(Program.NINA, {"FILTER": " Ha 7nm "}).filter == "Ha 7nm"
-    assert read_card(Program.ASIAIR, {}).filter is None
-    assert read_card(Program.NINA, {"FILTER": ""}).filter is None
+    assert read_card(Software.NINA, {"FILTER": " Ha 7nm "}).filter == "Ha 7nm"
+    assert read_card(Software.ASIAIR, {}).filter is None
+    assert read_card(Software.NINA, {"FILTER": ""}).filter is None
 
 
 def test_a_scan_resolves_each_written_filter(conn, tmp_path):

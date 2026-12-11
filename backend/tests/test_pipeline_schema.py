@@ -15,7 +15,7 @@ from astrolog.pipeline.roots import add_root
 from astrolog.pipeline.scan import scan_root
 from astrolog.pipeline.scanner import Skip
 from astrolog.pipeline.sky import PointingSource
-from astrolog.pipeline.values import Program
+from astrolog.pipeline.software import Software
 from astrolog.spine.frame_filter import STANDARD_ROWS
 from conftest import NOW, nina_light
 
@@ -39,7 +39,7 @@ def test_every_pipeline_table_says_who_writes_it():
 @pytest.mark.parametrize(
     ("table", "column", "enum"),
     [
-        ("pipeline_headers", "program", Program),
+        ("pipeline_headers", "program", Software),
         ("pipeline_cards", "frame_type", FrameType),
         ("pipeline_cards", "pointing_source", PointingSource),
         ("pipeline_files", "skip_reason", Skip),

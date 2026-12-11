@@ -22,10 +22,10 @@ from astrolog.pipeline.card import (
 )
 from astrolog.pipeline.scanner import read_header
 from astrolog.pipeline.sky import PointingSource
-from astrolog.pipeline.values import Program
+from astrolog.pipeline.software import Software
 from conftest import corpus_lines, fits_bytes
 
-NINA, ASIAIR = Program.NINA, Program.ASIAIR
+NINA, ASIAIR = Software.NINA, Software.ASIAIR
 
 
 def _values(name: str, tmp_path: Path) -> dict:
@@ -639,9 +639,9 @@ def test_a_condition_out_of_its_range_is_unknown(key, field, written, read):
 def test_a_name_with_a_control_character_is_unknown(key):
     """NUL o tab dentro un nome: valore rotto, non so (header conserva il grezzo)."""
     for broken in ("Ha\x007nm", "Ha\t7nm"):
-        card = read_card(Program.NINA, {key: broken})
+        card = read_card(Software.NINA, {key: broken})
         assert (card.filter, card.object_name, card.camera, card.optics) == (None,) * 4
-    no_break = read_card(Program.NINA, {key: "Ha\xa07nm"})  # Mac Option+space: still a name
+    no_break = read_card(Software.NINA, {key: "Ha\xa07nm"})  # Mac Option+space: still a name
     assert "Ha\xa07nm" in (no_break.filter, no_break.object_name, no_break.camera, no_break.optics)
 
 
@@ -650,7 +650,7 @@ def test_a_name_with_a_control_character_is_unknown(key):
 def test_a_name_with_nothing_to_see_is_unknown(key, unseen):
     """Solo caratteri invisibili (spazio a larghezza zero, BOM, trattino morbido): non so.
     Prima: un nome "vuoto a schermo"."""
-    card = read_card(Program.NINA, {key: unseen})
+    card = read_card(Software.NINA, {key: unseen})
     assert (card.filter, card.object_name, card.camera, card.optics) == (None,) * 4
 
 
@@ -660,8 +660,8 @@ def test_a_name_with_nothing_to_see_is_unknown(key, unseen):
 )
 def test_a_temperature_below_absolute_zero_is_unknown(key, field):
     """Zero assoluto -273,15 C (SI): sotto e' un valore rotto, non un fatto."""
-    assert getattr(read_card(Program.NINA, {key: -999.0}), field) is None
-    assert getattr(read_card(Program.NINA, {key: -273.15}), field) == -273.15
+    assert getattr(read_card(Software.NINA, {key: -999.0}), field) is None
+    assert getattr(read_card(Software.NINA, {key: -273.15}), field) == -273.15
 
 
 @pytest.mark.parametrize(

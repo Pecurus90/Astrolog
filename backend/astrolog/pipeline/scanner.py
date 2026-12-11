@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import BinaryIO
 
 from .fingerprint import BLOCK, CARD, Header, data_length, frame_identity
-from .values import Program, Value, as_count
+from .software import Software, normalize_software
+from .values import Value, as_count
 from .walk import long_path
 
 MAX_HEADER_BLOCKS = 100  # [T] 288 KB; real files use 2-4
@@ -84,7 +85,7 @@ class Extracted:
     """Every key of file; `unknown`: those outside program's known list."""
 
     path: Path
-    program: Program
+    program: Software
     values: dict[str, Value]
     unknown: frozenset[str]
     fingerprint: str  # frame identity (pipeline/fingerprint.py)
@@ -222,20 +223,19 @@ def _value(field: str) -> Value:
     return text
 
 
-def program_of(cards: dict[str, Value]) -> Program | None:
-    """The acquisition program that wrote the header (N.I.N.A. by SWCREATE, ASIAIR by CREATOR)."""
-    if str(cards.get("SWCREATE", "")).startswith("N.I.N.A."):
-        return Program.NINA
-    if str(cards.get("CREATOR", "")).startswith("ZWO ASIAIR"):
-        return Program.ASIAIR
-    return None
+def program_of(cards: dict[str, Value]) -> Software | None:
+    """The acquisition program that wrote the header (N.I.N.A. by SWCREATE, ASIAIR by CREATOR), by
+    the one rule of the frame's software (`normalize_software`)."""
+    return normalize_software(str(cards.get("SWCREATE", ""))) or normalize_software(
+        str(cards.get("CREATOR", ""))
+    )
 
 
-def _writes(program: Program, key: str, compressed: bool) -> bool:
+def _writes(program: Software, key: str, compressed: bool) -> bool:
     """Whether the program writes this header key (tile compression keys too when compressed)."""
     if compressed and (key in _COMPRESSION_KEYS or _COMPRESSION.match(key)):
         return True
-    if program is Program.NINA:
+    if program is Software.NINA:
         return key in NINA_KEYS
     return key in ASIAIR_KEYS or bool(_SIP.match(key))
 

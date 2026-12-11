@@ -8,8 +8,8 @@ from enum import StrEnum
 from ..frame_type import FrameType
 from . import file_name as file_names
 from .sky import PointingSource, pointing
+from .software import Software, telescope_is_mount
 from .values import (
-    Program,
     Value,
     as_celsius,
     as_count,
@@ -55,7 +55,7 @@ def _word(value: Value | None) -> str | None:
 
 
 def frame_type(
-    program: Program, values: dict[str, Value], *, file_name: str | None = None
+    program: Software, values: dict[str, Value], *, file_name: str | None = None
 ) -> FrameType:
     """N.I.N.A. writes SNAPSHOT as LIGHT (CFitsioFITS.cs): known by its default name only. The
     file name speaks only where IMAGETYP says no known word (ADR 0026)."""
@@ -66,7 +66,7 @@ def frame_type(
     if kind is not FrameType.LIGHT:
         return kind
     name = _word(values.get("OBJECT"))
-    if program is Program.NINA and name == _SNAPSHOT_NAME:
+    if program is Software.NINA and name == _SNAPSHOT_NAME:
         return FrameType.SNAPSHOT
     return FrameType.UNKNOWN if _calibration_object(name) else kind
 
@@ -129,22 +129,22 @@ def camera(values: dict[str, Value]) -> str | None:
     return as_name(values.get("INSTRUME"))
 
 
-def optics(program: Program, values: dict[str, Value]) -> str | None:
+def optics(program: Software, values: dict[str, Value]) -> str | None:
     """TELESCOP as written (SBIG). ASIAIR writes mount there: not known."""
-    return None if program is Program.ASIAIR else as_name(values.get("TELESCOP"))
+    return None if telescope_is_mount(program) else as_name(values.get("TELESCOP"))
 
 
-def object_name(program: Program, values: dict[str, Value]) -> str | None:
+def object_name(program: Software, values: dict[str, Value]) -> str | None:
     """OBJECT as written, every frame type. Mosaic panel kept whole: grouped by sky later."""
     name = as_name(values.get("OBJECT"))
-    if program is Program.NINA and _word(name) in _PLACEHOLDERS:
+    if program is Software.NINA and _word(name) in _PLACEHOLDERS:
         return None
     return name
 
 
-def mount(program: Program, values: dict[str, Value]) -> str | None:
+def mount(program: Software, values: dict[str, Value]) -> str | None:
     """ASIAIR writes mount in TELESCOP; N.I.N.A. never names it."""
-    return as_name(values.get("TELESCOP")) if program is Program.ASIAIR else None
+    return as_name(values.get("TELESCOP")) if telescope_is_mount(program) else None
 
 
 def focuser_position(values: dict[str, Value]) -> int | None:
@@ -179,11 +179,11 @@ def pixel_um(values: dict[str, Value]) -> float | None:
     return as_positive(values.get("XPIXSZ"))
 
 
-def bayer(program: Program, values: dict[str, Value]) -> bool | None:
+def bayer(program: Software, values: dict[str, Value]) -> bool | None:
     """Raw frame is Bayer mosaic. N.I.N.A. omits BAYERPAT only for mono or pattern None
     (CFitsioFITS.cs); ASIAIR without it: no case, not known."""
     if "BAYERPAT" not in values:
-        return False if program is Program.NINA else None
+        return False if program is Software.NINA else None
     written = values["BAYERPAT"]
     return True if isinstance(written, str) and written.strip() else None
 
@@ -281,7 +281,7 @@ def read_conditions(values: dict[str, Value]) -> Conditions | None:
     return None if all(getattr(conditions, f) is None for f in conditions.__slots__) else conditions
 
 
-def read_card(program: Program, values: dict[str, Value], file_name: str | None = None) -> Card:
+def read_card(program: Software, values: dict[str, Value], file_name: str | None = None) -> Card:
     """A frame's FITS header, as the writing program fills it, turned into its Card."""
     width, height = frame_size(values)
     start = start_utc(values)

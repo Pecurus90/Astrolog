@@ -3,14 +3,8 @@
 import math
 import struct
 import unicodedata
-from enum import StrEnum
 
 Value = str | int | float | bool
-
-
-class Program(StrEnum):
-    NINA = "N.I.N.A."
-    ASIAIR = "ASIAIR"
 
 
 # Range of an integer SQLite can store.

@@ -13,8 +13,8 @@ import pytest
 
 from astrolog.pipeline.roots import add_root
 from astrolog.pipeline.scan import scan_root
-from astrolog.pipeline.scanner import Extracted, Skip, Skipped, scan_file
-from astrolog.pipeline.values import Program
+from astrolog.pipeline.scanner import Extracted, Skip, Skipped, program_of, scan_file
+from astrolog.pipeline.software import Software, normalize_software
 from conftest import NOW, corpus_lines, fits_bytes, folder_link, scan_whole
 
 
@@ -77,7 +77,7 @@ def test_nina_file_gives_every_nina_key_it_carries(tmp_path):
     lines = _corpus("nina.txt")
     got = scan_whole(_fits(tmp_path / "n.fits", lines))
     assert isinstance(got, Extracted)
-    assert got.program is Program.NINA
+    assert got.program is Software.NINA
     assert got.values["IMAGETYP"] == "LIGHT"
     writer = got.values["SWCREATE"]
     assert isinstance(writer, str)
@@ -91,7 +91,7 @@ def test_asiair_file_gives_every_asiair_key_it_carries(tmp_path, name):
     lines = _corpus(name)
     got = scan_whole(_fits(tmp_path / "a.fit", lines))
     assert isinstance(got, Extracted)
-    assert got.program is Program.ASIAIR
+    assert got.program is Software.ASIAIR
     carried = {line[:8].strip() for line in lines if line[8:10] == "= "}
     assert set(got.values) == carried
 
@@ -412,7 +412,7 @@ def test_an_empty_primary_alone_is_not_supported(tmp_path):
 def test_a_compressed_nina_file_gives_its_keys_from_the_image_page(tmp_path, name):
     got = scan_whole(_compressed(tmp_path / name))
     assert isinstance(got, Extracted)
-    assert got.program is Program.NINA
+    assert got.program is Software.NINA
     assert got.values["IMAGETYP"] == "LIGHT"
     assert got.unknown == frozenset()
 
@@ -460,6 +460,16 @@ def test_a_long_value_split_over_continue_cards_is_read_whole(tmp_path):
 def test_a_file_from_another_program_is_skipped_with_its_reason(tmp_path):
     got = scan_whole(_fits(tmp_path / "x.fits", ["SIMPLE  = T", "SWCREATE= 'SomethingElse 1.0'"]))
     assert got == Skipped(tmp_path / "x.fits", Skip.NOT_SUPPORTED)
+
+
+@pytest.mark.parametrize(
+    "cards",
+    [{"SWCREATE": "NINA 3.1"}, {"SWCREATE": "N.I.N.A. 3.1"}, {"CREATOR": "ZWO ASIAIR Plus"}],
+)
+def test_the_program_of_the_file_is_the_software_its_name_contains(cards):
+    """#141: chi scrive il file si riconosce con la stessa regola del software della riga."""
+    written = next(iter(cards.values()))
+    assert program_of(cards) is normalize_software(written) is not None
 
 
 def test_a_file_rewritten_by_another_program_is_skipped(tmp_path):
