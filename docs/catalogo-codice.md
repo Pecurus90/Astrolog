@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
+Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 
 ## backend/astrolog/__main__.py
 
@@ -3662,6 +3662,7 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 
 ## backend/astrolog/spine/planner_create.py
 
+- `GOAL_STEP_S` costante: Step of a goal, in the hours split and in every goal stepper; also the least per filter.
 - `_CLEAR` costante: Passbands of a clear or colour-camera filter, the no-filter scheme's one slot.
 - `_COLOUR` costante: Schemes a colour camera can shoot.
 - `_EMISSION` costante: Catalog types whose mono schemes start with SHO.
@@ -3677,7 +3678,6 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 - `_RIG_FILTERS` costante: A rig's filters, name and passband, in their position on the rig.
 - `_SAVED` costante: A mosaic's panels read as their mean (V9): Crea writes them equal.
 - `_SLOTS` costante: Each slot: the passbands that fill it and the Impostazione of its weight (None: alone).
-- `_STEP_MIN` costante: Step in minutes of the hours split, also the least time per filter.
 - `_asked` funzione: Proposal rows from the rows the page sent, filters found by name.
 - `_exposure` funzione: A filter's default exposure in seconds from the Impostazioni, narrowband or broadband.
 - `_keyed` funzione: The filters of `keys`, Gear's order; no filter or gone from Gear: named by the key.
@@ -3906,6 +3906,7 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 ## backend/astrolog/spine/project_panels.py
 
 - `MOSAIC_MAX` costante: panels a side, one ceiling for every route
+- `OVERLAP_START_PCT` costante: a new framing's overlap, one default for every route
 - `_BRANCH_TOLERANCE` costante: plane gap past which `shift` takes asin's other branch
 - `_clamp` funzione: A value held within -1 and 1, so rounding never puts asin out of its domain.
 - `_turn` funzione: Cosine and sine of the framing's rotation, turned clockwise as N.I.N.A. does.
@@ -5660,7 +5661,7 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 - `FONTI` costante: display name of each online database Sesame answers from
 - `PAUSA_ONLINE_MS` costante: typing pause before Sesame is asked: one question per word, not per letter
 - `PlannerCerca` componente: The search over the sky (tavola v84 Planner 41-52, phone 301-312): names of the catalogue and of the added objects, then Sesame online when the catalogue has none.
-- `RISULTATI` costante: seven results on the desktop, six on the phone
+- `RISULTATI_TELEFONO` costante: six results on the phone; the desktop's seven are the route's default
 - `useDopo` funzione: the value once it has stayed unchanged for ms milliseconds (debounce)
 
 ## frontend/src/PlannerDati.ts
@@ -5730,7 +5731,6 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 
 - `AGGIUNTO_S` costante: tavola v84 939: a filter added by hand starts at one hour
 - `CartaDellePose` componente: The exposures card (tavola v84 232-241, 916-993): scheme, rows with exposure and goal, added filters, total and priority, all from Crea (`POST .../create`). A gesture sends the rows back; Crea answers.
-- `MEZZORA` costante: tavola v84 921, 936: the step of + and - and the least goal of a row, half an hour
 - `PICCOLO` costante: class suffix for small buttons outside the phone sheet
 - `PRIORITA` costante: project priorities offered when creating one, highest first
 - `SCHEMI` costante: text key of each filter scheme: SHO, HOO, LRGB, multiband, no filter
@@ -5800,7 +5800,6 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 
 ## frontend/src/PlannerInquadraStato.ts
 
-- `SOVRAPPOSIZIONE` costante: FrameIn's default
 - `ZOOM` costante: Planner v84 539: zoom bounds of the plane, here around the fitted scale
 - `giro` funzione: a framing rotation rounded to whole degrees and wrapped into one half turn
 - `haCampo` funzione: the field the backend writes from focal and sensor, not the one measured on solved frames
@@ -5893,7 +5892,6 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 
 ## frontend/src/ProgettiModifica.tsx
 
-- `PASSO_S` costante: Progetti.dc.html:288: the goal moves by 30 minutes, never under 30; none starts at zero (#141)
 - `ProgettiModifica` componente: Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks first with the hours the backend counted on the real frames; one project per object and rig.
 
 ## frontend/src/ProgettiNotti.tsx

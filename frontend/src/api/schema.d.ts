@@ -6908,6 +6908,12 @@ export interface components {
              */
             stars_s: number;
             /**
+             * Goal Step S
+             * @description A goal stepper's step.
+             * @default 1800
+             */
+            goal_step_s: number;
+            /**
              * Star Title
              * @description 'Baader R, G, B': the names, a shared brand once; null: no filter.
              */
@@ -7076,6 +7082,12 @@ export interface components {
              * @description Out of season: first month of the next one.
              */
             back_month: number | null;
+            /**
+             * Overlap Start Pct
+             * @description A new framing's overlap, when nothing is saved.
+             * @default 20
+             */
+            overlap_start_pct: number;
             /** @description Where the season stands, as a project's group: the page reads it (#141). */
             season: components["schemas"]["Season"];
             /**
@@ -7322,6 +7334,12 @@ export interface components {
             window_until_month: number | null;
             /** @description Running only. */
             tonight: components["schemas"]["ProjectTonight"] | null;
+            /**
+             * Goal Step S
+             * @description A goal stepper's step, as Crea's.
+             * @default 1800
+             */
+            goal_step_s: number;
             /** Filters */
             filters: components["schemas"]["FilterHours"][];
             /**
@@ -7578,6 +7596,12 @@ export interface components {
             window_until_month: number | null;
             /** @description Running only. */
             tonight: components["schemas"]["ProjectTonight"] | null;
+            /**
+             * Goal Step S
+             * @description A goal stepper's step, as Crea's.
+             * @default 1800
+             */
+            goal_step_s: number;
         };
         /**
          * ProjectState
@@ -11880,7 +11904,7 @@ export interface operations {
                 rig?: number[];
                 cols?: number;
                 rows?: number;
-                /** @description N.I.N.A.'s 20% to start. */
+                /** @description N.I.N.A.'s to start. */
                 overlap_pct?: number;
                 magnitude_max?: number | null;
                 surface_max?: number | null;

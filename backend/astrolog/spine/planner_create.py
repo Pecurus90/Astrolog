@@ -59,8 +59,8 @@ _COLOUR = (Scheme.MULTIBAND, Scheme.NO_FILTER)
 _EMISSION = frozenset({"EMISSION_NEBULA", "HII_REGION"})
 # Catalog types whose mono schemes start with HOO.
 _OXYGEN = frozenset({"PLANETARY_NEBULA", "SUPERNOVA_REMNANT"})
-# Step in minutes of the hours split, also the least time per filter.
-_STEP_MIN = 30  # [D tavola v84 Planner:922: half hours, 30 min the least per filter]
+# Step of a goal, in the hours split and in every goal stepper; also the least per filter.
+GOAL_STEP_S = 1800  # [D tavola v84 Planner:922: half hours, 30 min the least per filter]
 
 
 @dataclass(frozen=True, slots=True)
@@ -321,7 +321,7 @@ def _split_rows(ctx: _Ctx, picked: list[tuple[Filter, str | None]]) -> list[Row]
     goals, a filter new to it starts without one: the user writes it (#141)."""
     s = ctx.setup
     if not s.saved:
-        minutes = split(ctx.prefs.planner_new_min, _weights(picked, ctx.prefs), _STEP_MIN)
+        minutes = split(ctx.prefs.planner_new_min, _weights(picked, ctx.prefs), GOAL_STEP_S // 60)
         return [ctx.row(f, m * 60) for (f, _), m in zip(picked, minutes, strict=True)]
     return [
         ctx.row(f, s.saved[f.key].goal_s, s.saved[f.key]) if f.key in s.saved else ctx.row(f, None)

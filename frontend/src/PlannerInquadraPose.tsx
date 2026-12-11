@@ -13,8 +13,6 @@ export type Schema = components["schemas"]["Scheme"]
 export type Priorita = components["schemas"]["ProjectCreate"]["priority"]
 type Riga = components["schemas"]["CreateRow"]
 
-// [T] tavola v84 921, 936: the step of + and - and the least goal of a row, half an hour
-const MEZZORA = 1800
 // [T] tavola v84 939: a filter added by hand starts at one hour
 const AGGIUNTO_S = 3600
 
@@ -105,6 +103,8 @@ export function CartaDellePose({
   const [aggiungi, setAggiungi] = useState(false)
   const p = proposta
   const pannelli = p.panels
+  // [T] tavola v84 921, 936: the step of + and -, and the least goal of a row
+  const passo = p.goal_step_s
   const righe = p.filters.map((r) => richiestaDi(r, prova))
   const cambia = (i: number, nuova: RigaChiesta | null) =>
     onRighe(
@@ -183,22 +183,22 @@ export function CartaDellePose({
         // zero, the user writes the goal (#141)
         const meno = () => {
           if (goal === null) return
-          const giu = goal - MEZZORA
+          const giu = goal - passo
           if (conFatte) cambia(i, { ...riga, goal_s: giu * pannelli < r.done_s ? null : giu })
-          else cambia(i, goal <= MEZZORA ? null : { ...riga, goal_s: giu })
+          else cambia(i, goal <= passo ? null : { ...riga, goal_s: giu })
         }
         const piu = () => {
-          cambia(i, { ...riga, goal_s: (goal ?? 0) + MEZZORA })
+          cambia(i, { ...riga, goal_s: (goal ?? 0) + passo })
         }
         const menoNo = goal === null
         const menoL =
           goal === null
             ? t("planner.crea.noGoal.less")
             : conFatte
-              ? (goal - MEZZORA) * pannelli < r.done_s
+              ? (goal - passo) * pannelli < r.done_s
                 ? t("planner.crea.removeGoal", { f: nome })
                 : t("planner.crea.less", { f: nome })
-              : goal <= MEZZORA
+              : goal <= passo
                 ? t("planner.crea.remove", { f: nome })
                 : t("planner.crea.less", { f: nome })
         const piuL =
@@ -240,7 +240,7 @@ export function CartaDellePose({
                 aria-disabled={menoNo || undefined}
                 aria-label={menoL}
               >
-                {!conFatte && goal !== null && goal <= MEZZORA ? "\u{00d7}" : "\u{2212}"}
+                {!conFatte && goal !== null && goal <= passo ? "\u{00d7}" : "\u{2212}"}
               </button>
               <b
                 className="al-plan__testo-98"

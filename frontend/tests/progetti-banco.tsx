@@ -41,6 +41,7 @@ export const RIGA: Campi = {
   origin: "planner",
   framing: null,
   tonight: null,
+  goal_step_s: 1800,
 }
 
 /** A row: the base with some fields changed. */

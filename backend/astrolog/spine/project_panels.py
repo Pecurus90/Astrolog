@@ -7,6 +7,8 @@ from dataclasses import dataclass
 # [C N.I.N.A. Coordinates.cs ShiftStenographic: asin branch picked when mg misses deltaY by 1e-5]
 _BRANCH_TOLERANCE = 1e-5  # plane gap past which `shift` takes asin's other branch
 MOSAIC_MAX = 6  # [D tavola v84 Planner:957-958] panels a side, one ceiling for every route
+# [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2]
+OVERLAP_START_PCT = 20.0  # a new framing's overlap, one default for every route
 
 
 @dataclass(frozen=True)

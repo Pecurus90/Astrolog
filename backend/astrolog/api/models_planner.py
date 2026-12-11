@@ -16,7 +16,7 @@ from ..spine.planner_list import (
 )
 from ..spine.planner_object import Season
 from ..spine.planner_search import Match
-from ..spine.project_panels import MOSAIC_MAX
+from ..spine.project_panels import MOSAIC_MAX, OVERLAP_START_PCT
 from ..vocab.filters import MoonBand
 from .models_projects import Framing, ProjectRow, SkyMonth
 from .models_review import OfferFilter, OnlineFound
@@ -94,8 +94,8 @@ class ListQuery(BaseModel):
     rig: list[int] = Field([], description="Fits the field of every rig, of the mosaic if asked.")
     cols: int = Field(1, ge=1, le=MOSAIC_MAX)
     rows: int = Field(1, ge=1, le=MOSAIC_MAX)
-    # [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2]
-    overlap_pct: float = Field(20, ge=0, lt=100, description="N.I.N.A.'s 20% to start.")
+    # [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2], home OVERLAP_START_PCT
+    overlap_pct: float = Field(OVERLAP_START_PCT, ge=0, lt=100, description="N.I.N.A.'s to start.")
     magnitude_max: float | None = None
     surface_max: float | None = None
     size_min: float | None = Field(None, ge=0, description="Arcmin.")
@@ -220,6 +220,9 @@ class PlannerObject(BaseModel):
     months: list[SkyMonth] = Field(description="January to December; empty without the year.")
     window_until: int | None = Field(description="Last good month of the season it is in.")
     back_month: int | None = Field(description="Out of season: first month of the next one.")
+    overlap_start_pct: float = Field(
+        default=OVERLAP_START_PCT, description="A new framing's overlap, when nothing is saved."
+    )
     season: Season = Field(
         description="Where the season stands, as a project's group: the page reads it (#141)."
     )

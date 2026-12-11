@@ -261,9 +261,7 @@ describe("la ricerca", () => {
     expect(voci.map((v) => v.getAttribute("aria-selected"))).toEqual(["true", "false"])
     expect(
       chiamate().some(
-        (u) =>
-          u.includes("/planner/search?q=m+3&limit=7") ||
-          u.includes("/planner/search?q=m%203&limit=7"),
+        (u) => u.endsWith("/planner/search?q=m+3") || u.endsWith("/planner/search?q=m%203"),
       ),
     ).toBe(true)
     fireEvent.keyDown(campo, { key: "ArrowDown" })

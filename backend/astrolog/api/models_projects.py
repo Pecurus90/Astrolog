@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from ..levels import SamplingClass
+from ..spine.planner_create import GOAL_STEP_S
 from ..spine.project_panels import MOSAIC_MAX
 
 Group = Literal["running", "waiting", "stalled", "finished"]
@@ -220,6 +221,7 @@ class ProjectRow(BaseModel):
         description="Running: last good month of this season, 'finestra fino a'; null: no end."
     )
     tonight: ProjectTonight | None = Field(description="Running only.")
+    goal_step_s: int = Field(default=GOAL_STEP_S, description="A goal stepper's step, as Crea's.")
 
 
 class OffersOut(BaseModel):

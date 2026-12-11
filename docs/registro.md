@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 512; senza fonte: 0.
-Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 150.
+Valori: 513; senza fonte: 0.
+Fonti: C norma: 235; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 150.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -59,7 +59,7 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | ListQuery.limit | `Field(12, ge=1, description="All of them: `total`.")` | D tavola v84 Planner:870 |
 | ListQuery.duration_min | `ge=30,` | D tavola v84 Planner:879 |
 | ListQuery.duration_min | `le=480,` | D tavola v84 Planner:879 |
-| ListQuery.overlap_pct | `Field(20, ge=0, lt=100, description="N.I.N.A.'s 20% to start.")` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
+| ListQuery.overlap_pct | `Field(OVERLAP_START_PCT, ge=0, lt=100, description="N.I.N.A.'s to s...` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
 | ListQuery.dec_min | `Field(None, ge=-90, le=90)` | T |
 | ListQuery.dec_max | `Field(None, ge=-90, le=90)` | T |
 | ListQuery.ra_min | `Field(None, ge=0, le=360, description="Round: from 300 to 30 crosse...` | T |
@@ -86,7 +86,7 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | TrialIn.aperture_mm | `le=5000,` | T |
 | FrameIn.rigs | `max_length=2,` | D tavola v84 Planner:949: a second setup, dashed |
 | FrameIn.rotation_deg | `lt=360,` | T |
-| FrameIn.overlap_pct | `Field(20.0, ge=0, le=90)` | C N.I.N.A. overlapPercentage = 0.2 |
+| FrameIn.overlap_pct | `Field(OVERLAP_START_PCT, ge=0, le=90)` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
 | FrameIn.ra_deg | `lt=360,` | T |
 | FrameIn.dec_deg | `Field(None, ge=-90, le=90)` | T |
 | FrameIn.altitude_deg | `le=90,` | T |
@@ -1065,7 +1065,7 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 
 | simbolo | valore | fonte |
 |---|---|---|
-| _STEP_MIN | `30` | D tavola v84 Planner:922: half hours, 30 min the least per filter |
+| GOAL_STEP_S | `1800` | D tavola v84 Planner:922: half hours, 30 min the least per filter |
 
 ### spine/planner_frame.py
 
@@ -1117,6 +1117,7 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 |---|---|---|
 | _BRANCH_TOLERANCE | `1e-5` | C N.I.N.A. Coordinates.cs ShiftStenographic: asin branch picked when mg misses deltaY by 1e-5 |
 | MOSAIC_MAX | `6` | D tavola v84 Planner:957-958 |
+| OVERLAP_START_PCT | `20.0` | C N.I.N.A. Framing Assistant: overlapPercentage = 0.2 |
 
 ### spine/project_seasons.py
 

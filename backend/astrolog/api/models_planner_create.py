@@ -5,7 +5,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ..spine.planner_create import Scheme
+from ..spine.planner_create import GOAL_STEP_S, Scheme
 from ..spine.project_panels import MOSAIC_MAX
 from .models_planner_frame import TrialIn
 from .models_projects import GoalRow, Priority
@@ -110,6 +110,7 @@ class PlannerCreate(BaseModel):
         description="Frames of each star filter, per panel: '20 frame ciascuno'; null: no stars."
     )
     stars_s: float = Field(description="The star rows' hours, every panel.")
+    goal_step_s: int = Field(default=GOAL_STEP_S, description="A goal stepper's step.")
     star_title: str | None = Field(
         description="'Baader R, G, B': the names, a shared brand once; null: no filter."
     )

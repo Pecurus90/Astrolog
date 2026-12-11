@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..levels import SamplingClass
 from ..spine.planner_frame import Fit
 from ..spine.planner_setups import SeeingState
-from ..spine.project_panels import MOSAIC_MAX
+from ..spine.project_panels import MOSAIC_MAX, OVERLAP_START_PCT
 from ..vocab.sensors import Use
 
 Point = tuple[float, float]
@@ -49,7 +49,8 @@ class FrameIn(BaseModel):
     )
     cols: int = Field(1, ge=1, le=MOSAIC_MAX)
     rows: int = Field(1, ge=1, le=MOSAIC_MAX)
-    overlap_pct: float = Field(20.0, ge=0, le=90)  # [C N.I.N.A. overlapPercentage = 0.2]
+    # [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2], home OVERLAP_START_PCT
+    overlap_pct: float = Field(OVERLAP_START_PCT, ge=0, le=90)
     ra_deg: float | None = Field(
         None,
         ge=0,

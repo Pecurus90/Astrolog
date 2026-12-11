@@ -59,6 +59,7 @@ function proposta(p: Partial<PlannerCreate> = {}): PlannerCreate {
     star_filters: [],
     star_frames: null,
     stars_s: 0,
+    goal_step_s: 1800,
     star_title: null,
     stars_missing: [],
     addable: [{ name: "SII", passband: "SII" }],

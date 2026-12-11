@@ -6,8 +6,8 @@ import { type Chiave, cielo, numero, t } from "./i18n"
 import { tipoECostellazione } from "./PlannerDati"
 import { tipoDi } from "./RigaDellArchivio"
 
-// [D tavola v84 Planner:749] seven results on the desktop, six on the phone
-const RISULTATI = { desktop: 7, telefono: 6 }
+// [D tavola v84 Planner:749] six results on the phone; the desktop's seven are the route's default
+const RISULTATI_TELEFONO = 6
 // [T] typing pause before Sesame is asked: one question per word, not per letter
 const PAUSA_ONLINE_MS = 600
 // display name of each online database Sesame answers from
@@ -57,7 +57,7 @@ export function PlannerCerca({
   onChiudi?: () => void
 }) {
   const [attiva, setAttiva] = useState(0)
-  const nomi = useCercaNome(q, RISULTATI[telefono ? "telefono" : "desktop"])
+  const nomi = useCercaNome(q, telefono ? RISULTATI_TELEFONO : undefined)
   const voci = q.trim() ? (nomi.data?.rows ?? []) : []
   const fermo = useDopo(q, PAUSA_ONLINE_MS)
   const senza = q.trim() !== "" && nomi.isSuccess && !nomi.isPlaceholderData && voci.length === 0

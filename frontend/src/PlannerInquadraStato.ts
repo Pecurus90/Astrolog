@@ -25,8 +25,6 @@ type Rig = components["schemas"]["RigOnPage"]
 type Cambi = { rot?: number; cols?: number; rows?: number; ov?: number }
 export type Pop = null | "setup" | "trial" | "mos"
 
-// [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2], FrameIn's default
-const SOVRAPPOSIZIONE = 20
 // [T] Planner v84 539: zoom bounds of the plane, here around the fitted scale
 const ZOOM = { min: 0.25, max: 8, passo: 1.25 }
 
@@ -97,7 +95,7 @@ export function useInquadra({
   const rot = cambi.rot ?? base?.rotation_deg ?? 0
   const cols = cambi.cols ?? base?.cols ?? 1
   const rows = cambi.rows ?? base?.rows ?? 1
-  const ov = cambi.ov ?? base?.overlap_pct ?? SOVRAPPOSIZIONE
+  const ov = cambi.ov ?? base?.overlap_pct ?? oggetto.overlap_start_pct
   const centro = { ra_deg: base?.ra_deg ?? null, dec_deg: base?.dec_deg ?? null }
   const comune = {
     ...centro,

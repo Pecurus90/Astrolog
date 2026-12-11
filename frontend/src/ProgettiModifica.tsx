@@ -11,8 +11,6 @@ import type { components } from "./api/schema"
 import { t } from "./i18n"
 
 type Obiettivo = components["schemas"]["GoalIn"]
-// [T] Progetti.dc.html:288: the goal moves by 30 minutes, never under 30; none starts at zero (#141)
-const PASSO_S = 1800
 
 type Esito = { ok: true } | { ok: false; codice: string; perse?: number }
 
@@ -35,6 +33,8 @@ export function ProgettiModifica({
 }) {
   // [T] Progetti.dc.html `L.bh3` (302-303): the steppers' size
   const tondo = formato === "telefono" ? "44px" : "34px"
+  // [T] Progetti.dc.html:288: the goal moves by a step, never under it; none starts at zero (#141)
+  const passo = riga.goal_step_s
   const cache = useQueryClient()
   const setup = useQuery({
     queryKey: ["gear"],
@@ -167,7 +167,7 @@ export function ProgettiModifica({
         {riga.bar.map((b) => {
           const nomeF = b.filter_name ?? t("projects.noFilter")
           const v = ob[b.filter_key] ?? 0
-          const metti = (x: number) => setOb({ ...ob, [b.filter_key]: Math.max(PASSO_S, x) })
+          const metti = (x: number) => setOb({ ...ob, [b.filter_key]: Math.max(passo, x) })
           return (
             <span key={b.filter_key} className="al-prog__riga-17">
               <span
@@ -189,7 +189,7 @@ export function ProgettiModifica({
                 style={{ width: tondo, height: tondo }}
                 href="#"
                 onClick={gesto(() => {
-                  if (v > 0) metti(v - PASSO_S)
+                  if (v > 0) metti(v - passo)
                 })}
                 aria-label={t("projects.edit.less", { filtro: nomeF })}
               >
@@ -199,7 +199,7 @@ export function ProgettiModifica({
                 className="al-prog__tondo-9"
                 style={{ width: tondo, height: tondo }}
                 href="#"
-                onClick={gesto(() => metti(v + PASSO_S))}
+                onClick={gesto(() => metti(v + passo))}
                 aria-label={t("projects.edit.more", { filtro: nomeF })}
               >
                 +

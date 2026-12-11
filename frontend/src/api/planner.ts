@@ -19,7 +19,7 @@ export type NameRow = components["schemas"]["NameRow"]
 export type MoonChoice = NonNullable<ListQuery["moon"]>
 
 /** Objects by name, the Criteri do not count (`GET /planner/search`). Blank: nothing asked. */
-export function useCercaNome(q: string, limite: number) {
+export function useCercaNome(q: string, limite?: number) {
   const scritto = q.trim()
   return useQuery({
     queryKey: ["planner", "search", scritto, limite],
@@ -27,7 +27,7 @@ export function useCercaNome(q: string, limite: number) {
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const { data, error } = await api.GET("/api/v1/planner/search", {
-        params: { query: { q: scritto, limit: limite } },
+        params: { query: { q: scritto, ...(limite === undefined ? {} : { limit: limite }) } },
       })
       if (error) throw new Error(t("planner.failed"))
       return data

@@ -944,7 +944,16 @@ frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquad
 frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/pagine.tsx Planner: diversa perche' formatta la barra d'accesso del telefono
 frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/Impostazioni.tsx Planner: diversa perche' formatta la barra d'accesso del telefono, l'altra e' una pagina
 frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/PlannerInquadraColonna.tsx CartaDeiMesi: diversa perche' formatta la barra d'accesso del telefono
-frontend/src/PlannerInquadraTelefono.tsx accessoDi -> frontend/src/Impostazioni.tsx Planner:: diversa perche' formatta la barra d'accesso del telefono
+frontend/src/api/planner.ts useCercaNome -> frontend/src/api/planner.ts useListaPlanner: diversa perche' chiede la ricerca per nome, l'altra un'altra rotta del Planner
+frontend/src/api/planner.ts useCercaNome -> frontend/src/api/planner.ts useCercaOnline: diversa perche' chiede la ricerca per nome, l'altra un'altra rotta del Planner
+frontend/src/api/planner.ts useCercaNome -> frontend/src/api/planner.ts useCreaPlanner: diversa perche' chiede la ricerca per nome, l'altra un'altra rotta del Planner
+frontend/src/api/planner.ts useCercaNome -> frontend/src/api/planner.ts useOggettoPlanner: diversa perche' chiede la ricerca per nome, l'altra un'altra rotta del Planner
+frontend/src/api/planner.ts useCercaNome -> frontend/src/api/planner.ts useCampoPlanner: diversa perche' chiede la ricerca per nome, l'altra un'altra rotta del Planner
+frontend/src/PlannerCerca.tsx PlannerCerca -> frontend/src/CieloLista.tsx CieloLista: diversa perche' disegna la casella di ricerca del Planner, l'altra un'altra parte della pagina
+frontend/src/PlannerCerca.tsx PlannerCerca -> frontend/src/PlannerScheda.tsx PlannerScheda: diversa perche' disegna la casella di ricerca del Planner, l'altra un'altra parte della pagina
+frontend/src/PlannerCerca.tsx PlannerCerca -> frontend/src/CieloCriteri.tsx CieloCriteri: diversa perche' disegna la casella di ricerca del Planner, l'altra un'altra parte della pagina
+frontend/src/PlannerCerca.tsx PlannerCerca -> frontend/src/Planner.tsx Planner: diversa perche' disegna la casella di ricerca del Planner, l'altra un'altra parte della pagina
+frontend/src/PlannerCerca.tsx PlannerCerca -> frontend/src/PlannerInquadraSetup.tsx SceltaDelSetup: diversa perche' disegna la casella di ricerca del Planner, l'altra un'altra parte della pagina
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri

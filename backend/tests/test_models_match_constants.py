@@ -469,3 +469,19 @@ def test_the_nights_and_archive_words_are_the_same_in_the_routes_and_the_spine()
 def test_the_project_group_of_the_api_is_the_enum_the_spine_writes():
     """`Literal` on purpose: a second enum named Group would clash in the OpenAPI (#141)."""
     assert set(get_args(models_projects.Group)) == set(project_ahead.Group)
+
+
+def test_the_goal_step_and_the_starting_overlap_reach_the_page_from_one_home():
+    """Il passo dell'obiettivo e la sovrapposizione di partenza: la pagina li legge (#141)."""
+    from astrolog.api import models_planner, models_planner_create, models_planner_frame
+    from astrolog.spine.planner_create import GOAL_STEP_S
+    from astrolog.spine.project_panels import OVERLAP_START_PCT
+
+    step = [models_planner_create.PlannerCreate, models_projects.ProjectRow]
+    assert {m.model_fields["goal_step_s"].default for m in step} == {GOAL_STEP_S}
+    overlap = [
+        models_planner.PlannerObject.model_fields["overlap_start_pct"],
+        models_planner.ListQuery.model_fields["overlap_pct"],
+        models_planner_frame.FrameIn.model_fields["overlap_pct"],
+    ]
+    assert {f.default for f in overlap} == {OVERLAP_START_PCT}
