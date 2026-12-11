@@ -1,4 +1,4 @@
-"""A frame's measures as the pipeline's stages wrote them, each with its value or why it has none
+"""Why a frame has no sky brightness, as the pipeline's stages wrote its measures
 (measure_list.py). Reads only, its tables by SQL as `api/sites.py`: no pipeline import."""
 
 import sqlite3
@@ -40,44 +40,6 @@ class Value:
     silent: Silent | None  # None with a value
 
 
-@dataclass(frozen=True)
-class FrameMeasures:
-    frame_id: int
-    measure_outcome: str | None  # None: not measured yet
-    solved: bool | None  # None: sky not written yet
-    sqm_outcome: str | None  # None: no row
-    shape: str | None
-    tilt_level: str | None
-    sampling_class: str | None
-    angle_axis: str | None
-    values: list[Value]
-
-
-def frame_measures(conn: sqlite3.Connection, frame_id: int) -> FrameMeasures | None:
-    """None: no such frame."""
-    if conn.execute("SELECT 1 FROM pipeline_frames WHERE id = ?", (frame_id,)).fetchone() is None:
-        return None
-    rows = _rows(conn, frame_id)
-    m, k, q = rows[Table.MEASURES], rows[Table.SKY], rows[Table.SQM]
-    whole = {
-        Table.MEASURES: _measure_silent(m),
-        Table.SKY: _sky_silent(m, k),
-        Table.SQM: _sqm_silent(conn, frame_id, m, k, q),
-    }
-    values = [_value(e, rows[e.table], whole[e.table], m) for e in MEASURES]
-    return FrameMeasures(
-        frame_id=frame_id,
-        measure_outcome=None if m is None else m["outcome"],
-        solved=None if k is None else bool(k["solved"]),
-        sqm_outcome=None if q is None else q["outcome"],
-        shape=None if m is None else m["shape"],
-        tilt_level=None if m is None else m["tilt_level"],
-        sampling_class=None if m is None else m["sampling_class"],
-        angle_axis=None if k is None else k["angle_axis"],
-        values=values,
-    )
-
-
 def sqm_silent(conn: sqlite3.Connection, frame_id: int) -> Silent | None:
     """Why the frame has no sky brightness, as its measures say it; None with a value."""
     rows = _rows(conn, frame_id)
@@ -98,15 +60,6 @@ def _measure_silent(m: sqlite3.Row | None) -> Silent | None:
     if m is None:
         return Silent.NOT_MEASURED_YET
     return _STAGE_SILENT.get(m["outcome"])
-
-
-def _sky_silent(m: sqlite3.Row | None, k: sqlite3.Row | None) -> Silent | None:
-    """Sky written from the cards too when no pixels were read (sky_measure.PENDING)."""
-    if k is not None:
-        return None
-    if m is None or m["outcome"] == "unreadable":
-        return _measure_silent(m)
-    return Silent.SKY_PENDING
 
 
 def _sqm_silent(

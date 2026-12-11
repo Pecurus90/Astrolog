@@ -1081,3 +1081,11 @@ test_the_mac_twin_files_are_not_collected - Issue #141: fits/walk.py tolto; lo s
 test_unreadable_subfolder_is_reported_not_swallowed - Issue #141: fits/walk.py tolto; lo stesso test resta in test_pipeline_walk.py
 test_the_seeing_is_the_median_of_the_visible_hours - Issue #141: il seeing del Planner e' la media come Meteo; diventa test_the_seeing_is_the_mean_of_the_visible_hours_as_in_meteo
 test_with_the_forecast_the_median_of_the_visible_hours_judges - Issue #141: il seeing del Planner e' la media come Meteo; diventa test_with_the_forecast_the_seeing_of_the_visible_hours_judges
+test_the_models_words_are_the_schemas - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore; i suoi modelli con lei
+test_the_sqm_outcomes_are_the_schemas - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore; i suoi modelli con lei
+test_no_such_frame_is_a_404 - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore
+test_a_frame_not_measured_yet_says_so_for_every_measure - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore
+test_a_measured_frame_without_its_solution - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore
+test_a_solved_frame_has_its_arcseconds_and_says_why_no_sqm - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore
+test_a_frame_with_too_few_stars_keeps_what_it_has - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore
+test_a_frame_with_no_pixels_read_keeps_its_sky_from_the_cards - #141: la rotta delle misure di un frame si toglie (scelta di Marco), nessun utilizzatore

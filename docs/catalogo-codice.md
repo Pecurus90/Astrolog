@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5339 (funzioni 2918, componenti 409, costanti 2012).
+Voci: 5336 (funzioni 2915, componenti 409, costanti 2012).
 
 ## backend/astrolog/__main__.py
 
@@ -139,10 +139,6 @@ Voci: 5339 (funzioni 2918, componenti 409, costanti 2012).
 - `_still_asks` funzione: Whether some pair of names in the group has not been answered "not the same" yet.
 - `answer_all` funzione: The pairs are recomputed only after a merge: it moves frames and may change who stays in the next pair.
 - `lookalikes` funzione: On a tie of frames the first come is kept.
-
-## backend/astrolog/api/measures.py
-
-- `measures` funzione: Every measure of one frame (`measure_list.py`), in its order, each with its value or the code of why it has none; the stages' outcomes and the written words beside.
 
 ## backend/astrolog/api/models_gear.py
 
@@ -1065,11 +1061,9 @@ Voci: 5339 (funzioni 2918, componenti 409, costanti 2012).
 - `_STAGE_SILENT` costante: A measure row with no pixels read; too_few_stars keeps what it has, the rest silent with it.
 - `_measure_silent` funzione: Why the pixel measures row has no values at all; None when pixels were read.
 - `_rows` funzione: The frame's row in each measure table; None where its stage wrote none.
-- `_sky_silent` funzione: Sky written from the cards too when no pixels were read (sky_measure.PENDING).
 - `_sqm_silent` funzione: The whole row's reason; None when it is measured.
 - `_value` funzione: One measure's value, or why it has none: the whole row's reason first, then its own.
 - `_why` funzione: Why a written row holds NULL for this measure: stage outcome, pixel source, no solution, below the horizon, missing bias, else the measure's own reason.
-- `frame_measures` funzione: None: no such frame.
 - `sqm_silent` funzione: Why the frame has no sky brightness, as its measures say it; None with a value.
 
 ## backend/astrolog/net.py

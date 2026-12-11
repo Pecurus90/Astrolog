@@ -47,7 +47,6 @@ from . import (
     folders,
     gear,
     gear_write,
-    measures,
     night_measures,
     nights,
     objects,
@@ -404,7 +403,7 @@ def create_app(  # noqa: PLR0913
             catalog_version=catalog_load.loaded_version(conn),
         )
 
-    for routes in (archive, backup, camera_bias, gear, gear_write, measures, night_measures, nights,
+    for routes in (archive, backup, camera_bias, gear, gear_write, night_measures, nights,
                    objects, orbits, folders, planner, previews, projects, scan, scan_history,
                    selection,
                    selection_preview,

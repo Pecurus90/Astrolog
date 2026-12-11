@@ -440,30 +440,6 @@ export interface paths {
         patch: operations["edit_filter"];
         trace?: never;
     };
-    "/api/v1/pipeline/frames/{frame_id}/measures": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Measures
-         * @description Every measure of one frame (`measure_list.py`), in its order, each with its
-         *     value or the code of why it has none; the stages' outcomes and the written words beside.
-         *
-         *     Not paged: one frame's list is fixed by the catalogue, it does not grow with the archive
-         *     (ADR 0011). Reads only what the stages wrote. 404 `frame_not_found`: no such frame.
-         */
-        get: operations["measures"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/nights/{night_id}/measures": {
         parameters: {
             query?: never;
@@ -4311,48 +4287,6 @@ export interface components {
             altitude_deg?: number | null;
         };
         /**
-         * FrameMeasuresOut
-         * @description What the three stages wrote for one frame; the words beside the numbers.
-         */
-        FrameMeasuresOut: {
-            /** Frame Id */
-            frame_id: number;
-            /**
-             * Measure Outcome
-             * @description Null: not measured yet.
-             */
-            measure_outcome: ("measured" | "too_few_stars" | "unreadable" | "not_supported" | "fz_unsupported") | null;
-            /**
-             * Solved
-             * @description Null: the sky row is not written yet.
-             */
-            solved: boolean | null;
-            /**
-             * Sqm Outcome
-             * @description Null: no sky brightness row; the measures say why (`sqm_pending`, ...).
-             */
-            sqm_outcome: ("measured" | "calibration_failed" | "no_altitude" | "unreadable") | null;
-            /** Shape */
-            shape: ("fitted" | "estimated" | "unmeasurable") | null;
-            /**
-             * Tilt Level
-             * @description ASTAP's tilt judged: up to 10% go, from 20% nogo (ADR 0044). software-ok
-             */
-            tilt_level: ("go" | "marginal" | "nogo") | null;
-            /**
-             * Sampling Class
-             * @description FWHM in px, ADR 0022.
-             */
-            sampling_class: ("under" | "ideal" | "over") | null;
-            /**
-             * Angle Axis
-             * @description Stars' long axis on the sky.
-             */
-            angle_axis: ("ra" | "dec") | null;
-            /** Measures */
-            measures: components["schemas"]["MeasureOut"][];
-        };
-        /**
          * FrameRig
          * @description Optics and camera of some of a group's frames, as the user calls them, and how many.
          */
@@ -5183,20 +5117,6 @@ export interface components {
          * @enum {string}
          */
         Measure: "fwhm" | "hfd" | "stars" | "eccentricity" | "snr" | "background" | "gradient" | "altitude" | "signal_weight" | "trails" | "sky_rate" | "moon_altitude" | "moon_separation" | "moon_illumination" | "psf_residual" | "fwhm_sigma" | "eccentricity_sigma" | "saturated" | "psf_flux" | "psf_mean_flux" | "psf_count" | "median" | "sigma" | "entropy" | "noise_ratio" | "mstar" | "nstar" | "row_banding" | "column_banding" | "gradient_angle" | "azimuth" | "hour_angle" | "pier_side" | "zero_point" | "sun_altitude";
-        /** MeasureOut */
-        MeasureOut: {
-            /**
-             * Key
-             * @description The measure's name, the same in the Selection's formula.
-             */
-            key: string;
-            unit: components["schemas"]["Unit"];
-            group: components["schemas"]["Group"];
-            /** Value */
-            value: number | null;
-            /** @description Why `value` is null; null with a value. */
-            silent: components["schemas"]["Silent"] | null;
-        };
         /**
          * MeasureSet
          * @description All the frames, a group, a filter, or a group in a filter: null is all of them.
@@ -8806,12 +8726,6 @@ export interface components {
             missing: components["schemas"]["Missing"] | null;
         };
         /**
-         * Silent
-         * @description Why a measure has no value: its stage's outcome, or the measure's own reason.
-         * @enum {string}
-         */
-        Silent: "not_measured_yet" | "too_few_stars" | "unreadable" | "not_supported" | "fz_unsupported" | "sky_pending" | "not_solved" | "no_site_time_or_centre" | "no_site_or_time" | "below_horizon" | "sqm_pending" | "sqm_not_this_filter" | "calibration_failed" | "no_altitude" | "needs_camera_bias" | "sky_under_bias" | "no_bias_declared" | "under_5_stars" | "no_fit" | "not_fitted" | "under_32_fits" | "an_area_without_stars" | "centre_or_ring_empty" | "round_stars" | "flat_sky" | "no_exposure" | "noise_zero" | "no_pixel_under_model" | "no_psf_snr_or_mstar" | "under_50_stars";
-        /**
          * SiteCandidate
          * @description A site already declared, with how far it is from those coordinates: it is what one clicks to
          *     answer. Recomputed on reading, not saved.
@@ -11321,37 +11235,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GearWritten"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    measures: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                frame_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FrameMeasuresOut"];
                 };
             };
             /** @description Validation Error */
