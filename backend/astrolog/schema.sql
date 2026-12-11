@@ -295,7 +295,6 @@ CREATE TABLE frames (
   exposure_s     REAL,
   gain           REAL,
   "offset"       REAL,
-  ccd_temp_c     REAL,
   naxis1         INTEGER,
   naxis2         INTEGER,
   binning        INTEGER,

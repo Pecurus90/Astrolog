@@ -46,11 +46,10 @@ LEFT_OUT = (
 )
 # columns the card decides; a change sends the frame back through every stage
 COLUMNS = (
-    "image_type", "date_obs", "exposure_s", "gain", "offset", "ccd_temp_c",
-    "naxis1", "naxis2", "binning", "pixel_size_um", "bayer_pattern", "focal_mm_raw",
-    "filter_raw", "object_raw", "file_object", "telescope_raw", "instrument_raw",
-    "filter_wheel_raw", "focuser_raw", "guide_camera_raw", "software_raw", "ra_hint_deg",
-    "dec_hint_deg", "site_lat", "site_lon", "rewrite_mark",
+    "image_type", "date_obs", "exposure_s", "gain", "offset", "naxis1", "naxis2", "binning",
+    "pixel_size_um", "bayer_pattern", "focal_mm_raw", "filter_raw", "object_raw", "file_object",
+    "telescope_raw", "instrument_raw", "filter_wheel_raw", "focuser_raw", "guide_camera_raw",
+    "software_raw", "ra_hint_deg", "dec_hint_deg", "site_lat", "site_lon", "rewrite_mark",
 )  # fmt: skip
 # frames columns of the local night, filled from night_columns
 _NIGHT = ("local_night", "local_tz", "disk_night")
@@ -127,7 +126,6 @@ def values_of(card: sqlite3.Row) -> dict[str, Any]:
         "exposure_s": card["exposure_s"],
         "gain": card["gain"],
         "offset": card["offset"],
-        "ccd_temp_c": card["ccd_temp_c"] if card["ccd_temp_c"] is not None else card["set_temp_c"],
         "naxis1": card["width"],
         "naxis2": card["height"],
         "binning": card["bin_x"],

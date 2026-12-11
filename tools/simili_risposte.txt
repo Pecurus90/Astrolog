@@ -1244,3 +1244,4 @@ backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/spine/mosaic_s
 backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/spine/mosaic.py _write_key: diversa perche' quella scrive la chiave sui frame, questa la chiama
 backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/api/review_write.py _answer_mosaic: diversa perche' quella e' la rotta che la chiama
 backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/spine/object_measures_read.py _owner: diversa perche' quella legge il proprietario di una riga delle misure
+backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/spine/night_rig.py rigs_by_night: diversa perche' quella raggruppa i valori grezzi per notte, questa scrive la riga di un frame

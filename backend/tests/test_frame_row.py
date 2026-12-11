@@ -41,3 +41,12 @@ def test_the_folder_of_a_file_has_the_key_the_answers_use(root, rel):
 def test_the_software_of_the_row_names_the_program_the_scan_recognised(header):
     """#146: il programma della scansione e il software della riga sono un fatto solo."""
     assert normalize_software(frame_row.software_text(header)) is program_of(header)
+
+
+def test_the_sensor_temperature_lives_only_on_the_card(conn):
+    """#141: la riga ripiegava su SET-TEMP, la scheda no; misurata e impostata stanno nella
+    scheda, separate, e la riga non ne tiene copia."""
+    colonne = {r[1] for r in conn.execute("PRAGMA table_info(frames)")}
+    assert "ccd_temp_c" not in colonne and "ccd_temp_c" not in frame_row.COLUMNS
+    scheda = {r[1] for r in conn.execute("PRAGMA table_info(pipeline_cards)")}
+    assert {"ccd_temp_c", "set_temp_c"} <= scheda
