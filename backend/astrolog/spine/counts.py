@@ -53,6 +53,8 @@ PIECE_FRAMES = " UNION ".join(
     ]
 )
 
+# SQL on `f`: a frame that counts, an hour of sky kept (schema.sql, `frames.set_aside`).
+COUNTED = "f.copy_of IS NULL AND f.set_aside IS NULL"
 # Frames no open project holds (archivio.md: the Archive shows finished work).
 OUT_OF_PROJECTS = (
     "NOT EXISTS (SELECT 1 FROM project_frames pf JOIN projects pj ON pj.id = pf.project_id"

@@ -764,6 +764,11 @@ backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/pipeline/ca
 backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/spine/signature_page.py by_signature: diversa perche' quella raggruppa per firma
 backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/spine/signature_page.py _card: diversa perche' quella e' la carta di una firma
 backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/spine/header_asks.py of: diversa perche' quella dice cosa chiedere di un header
+backend/astrolog/spine/gear_delete.py _users -> backend/astrolog/spine/gear.py _detach_rigs: diversa perche' quella stacca un pezzo dai setup
+backend/astrolog/spine/gear_delete.py _users -> backend/astrolog/spine/objects.py frames_of: diversa perche' quella elenca i frame di un oggetto
+backend/astrolog/spine/gear_delete.py _users -> backend/astrolog/spine/filters_used.py of: diversa perche' quella dice i filtri usati
+backend/astrolog/spine/gear_delete.py _users -> backend/astrolog/spine/typeless.py frames_of: diversa perche' quella elenca i frame senza tipo
+backend/astrolog/spine/gear_delete.py _users -> backend/astrolog/spine/object_detail.py detail: diversa perche' quella e' il dettaglio di un oggetto
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _sector_margin: diversa perche' la usa per il margine di un verso
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/catalog_sky.py _hours: diversa perche' quella sceglie il cielo per banda e la chiama
 backend/astrolog/spine/catalog_sky.py _minutes -> backend/astrolog/spine/planner_list.py _minutes: diversa perche' quella legge i minuti scritti per la scelta dei Criteri
