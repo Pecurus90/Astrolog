@@ -69,8 +69,7 @@ class OutOfArchive:
 # The frames the user put out of the archive, under what `identify` had found for them. Copies
 # count nowhere; a frame still linked waits for `identify` and counts on its object.
 _OUT = f"""
-SELECT f.found_key AS key, COUNT(*) AS frames,
-  COALESCE(SUM(f.exposure_s), 0) AS integration_s, SUM(f.exposure_s IS NULL) AS untimed
+SELECT f.found_key AS key, {counts.AGGREGATE}, {counts.UNTIMED}
 FROM frames f JOIN pipeline_frames s ON s.id = f.id
   JOIN declarations d ON d.entity_type = '{EntityType.FRAME}' AND d.entity_key = s.fingerprint
   AND d.field = '{FRAME_OBJECT}' AND d.value = '{TargetKind.NONE}'

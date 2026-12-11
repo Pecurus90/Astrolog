@@ -6,18 +6,19 @@ import sqlite3
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
+from . import counts
+
 # Equal time per panel or seams show (Astrophotography Magazine, Mosaic Images; Smart Scope Tonight,
 # Mosaic Mode Explained; Chaotic Nebula). No number given: 25% of the longest panel doubles noise.
 MIN_SHARE = 0.25  # [P docs/domini/mosaico.md]
 
 # Template: frames, seconds and untimed frames of each panel, by mosaic ids or panel ids.
-_WORK = """
-SELECT p.id, p.mosaic_id, p.counts_in_mosaic, COUNT(f.id) AS frames,
-       COALESCE(SUM(f.exposure_s), 0) AS seconds, SUM(f.exposure_s IS NULL) AS untimed
+_WORK = f"""
+SELECT p.id, p.mosaic_id, p.counts_in_mosaic, {counts.AGGREGATE}, {counts.UNTIMED}
 FROM panels p JOIN frames f ON f.panel_id = p.id AND f.copy_of IS NULL
-WHERE {where} IN (SELECT value FROM json_each(?))
+WHERE {{where}} IN (SELECT value FROM json_each(?))
 GROUP BY p.id
-"""
+"""  # noqa: S608 - constants of counts, not a user value
 # The work of every panel of the listed mosaics.
 _BY_MOSAIC = _WORK.format(where="p.mosaic_id")
 # The work of the listed panels.
@@ -114,4 +115,4 @@ def _rows(conn: sqlite3.Connection, sql: str, ids: Iterable[int]) -> list[sqlite
 
 def _work(row: sqlite3.Row) -> Work:
     """A work row as `Work`."""
-    return Work(row["frames"], row["seconds"], row["untimed"])
+    return Work(row["frames"], row["integration_s"], row["untimed"])

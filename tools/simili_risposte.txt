@@ -1266,6 +1266,11 @@ frontend/src/componenti/formato.ts campata -> backend/astrolog/place.py _bare_nu
 frontend/src/componenti/formato.ts campata -> backend/astrolog/spine/undated.py _night_said: diversa perche' quella legge una risposta sulla notte
 frontend/src/componenti/formato.ts campata -> backend/astrolog/ephemeris/moon.py _join: diversa perche' quella unisce tratti di Luna
 frontend/src/componenti/formato.ts campata -> backend/astrolog/api/lookalike.py _piece_groups: diversa perche' quella raggruppa nomi di pezzi
+backend/astrolog/spine/mosaic_weight.py _work -> backend/astrolog/spine/mosaic_weight.py _by_mosaic: diversa perche' quella raggruppa le righe per mosaico, questa ne fa una
+backend/astrolog/spine/mosaic_weight.py _work -> backend/astrolog/spine/chain.py _with_conn: diversa perche' quella apre una connessione per uno stadio
+backend/astrolog/spine/mosaic_weight.py _work -> backend/astrolog/spine/mosaic_weight.py of_panels: diversa perche' quella legge il lavoro dei pannelli e chiama questa
+backend/astrolog/spine/mosaic_weight.py _work -> backend/astrolog/spine/mosaic_weight.py _rows: diversa perche' quella esegue la query, questa fa la riga
+backend/astrolog/spine/mosaic_weight.py _work -> backend/astrolog/api/gear_write.py _written: diversa perche' quella decide se il lavoro riparte
 backend/astrolog/api/review_page.py subjects_by -> backend/astrolog/spine/objects.py subjects_of: diversa perche' quella fa solo l'elenco ordinato delle etichette, senza contare i frame
 backend/astrolog/api/review_page.py subjects_by -> backend/astrolog/spine/frame_proofs.py of: diversa perche' quella conta i frame per notte e setup, non per oggetto
 backend/astrolog/api/review_page.py subjects_by -> backend/astrolog/spine/objects.py subjects: diversa perche' quella mette i nomi ai conteggi gia' fatti, e questa la chiama
