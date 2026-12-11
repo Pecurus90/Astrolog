@@ -301,10 +301,11 @@ function Piena({
       params: { query: { key } },
       body: b,
     })
-    const d = (error as { detail?: { code?: string; problem?: string; word?: string } } | undefined)
-      ?.detail
-    if (d?.code === "expression") setErrore({ key, problem: d.problem ?? "", word: d.word ?? "" })
-    else if (error) gesti.setMessaggio({ segno: "!", titolo: t("selection.why.worker_busy") })
+    type Rifiuto = { code?: string } & Partial<ErroreFormula>
+    const d = (error as { detail?: Rifiuto } | undefined)?.detail
+    if (d?.code === "expression") {
+      if (d.problem) setErrore({ key, problem: d.problem, word: d.word ?? "" })
+    } else if (error) gesti.setMessaggio({ segno: "!", titolo: t("selection.why.worker_busy") })
     else if (b.expression) setErrore(null)
     await rileggi()
   }

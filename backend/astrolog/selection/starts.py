@@ -9,7 +9,7 @@ from ..db.transaction import transaction
 from ..spine.rigs import titles
 from . import rewrite
 from .formula import parse
-from .rules import Origin, Rule, setup_layered, starts_of, stored_amount
+from .rules import TABLES, Origin, Rule, setup_layered, starts_of, stored_amount
 
 # Each setup and filter of the selection's groups: rig id, filter name, passband, whether arcsec.
 _SETUPS = """
@@ -96,7 +96,6 @@ _EXPRESSION_GOES = (
 )
 # Writes the setup's formula, applied: text and on/off.
 _EXPRESSION_IN = "INSERT INTO selection_formulas VALUES (?, '', '', 0, ?, ?)"
-_TABLES = ("selection_rules", "selection_formulas")  # where a setup's starts are written
 
 
 def save_rule(conn: sqlite3.Connection, rig_key: str, filter_key: str, rule: Rule) -> None:
@@ -129,7 +128,7 @@ def reset(conn: sqlite3.Connection, rig_key: str) -> None:
     """Rimetti i valori di partenza: every filter of the setup and its formula, the groups' own
     rows apart."""
     with transaction(conn):
-        for table in _TABLES:
+        for table in TABLES:
             conn.execute(
                 f"DELETE FROM {table} WHERE rig_key = ? AND group_key = ''",  # noqa: S608
                 (rig_key,),

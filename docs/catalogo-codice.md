@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
+Voci: 5336 (funzioni 2916, componenti 409, costanti 2011).
 
 ## backend/astrolog/__main__.py
 
@@ -2352,7 +2352,6 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 - `_DRAFT_EXPRESSION` costante: Inserts a group's draft formula: group keys, text, on/off.
 - `_DRAFT_RULE` costante: Inserts a group's draft rule: group keys, measure, on/off, kind, comparison, amount.
 - `_FINGERPRINT` costante: Fingerprint (header identity) of a frame in the applied selection: the key its Scarta/Tieni is declared on.
-- `_TABLES` costante: where a group's rows and drafts live
 - `_WHERE` costante: SQL condition: one group's rows
 - `_drop` funzione: Deletes a group's draft rows, or its applied rows, from the tables given.
 - `apply` funzione: The draft becomes the group's rows; the rows it does not name stay.
@@ -2440,6 +2439,7 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 - `MOON_SEPARATION_START` costante: Start bound of the Moon separation rule, degrees: discard closer than this.
 - `RELATIVE_START` costante: Start k of a relative rule: discard beyond median +/- k Qn.
 - `STARTS` costante: The board's rows in its order; starts equal for every setup (ADR 0032, 0039, v63 2.1).
+- `TABLES` costante: Where a setup's starts and a group's rows and drafts are written: rules, then formula.
 - `_ALTITUDE_START` costante: Factory altitude row; `starts_of` reads the saved `planner_alt_deg`.
 - `_EXPRESSION` costante: The setup's formula, then the group's, then the draft's if asked: the last one holds.
 - `_ROWS` costante: A setup and filter's rule rows, then its group's, then the draft's if asked: last one wins.
@@ -2480,7 +2480,6 @@ Voci: 5337 (funzioni 2916, componenti 409, costanti 2012).
 - `_RULE_IN` costante: Writes a setup and filter's row, applied: measure, on/off, kind, comparison, amount.
 - `_SETUPS` costante: Each setup and filter of the selection's groups: rig id, filter name, passband, whether arcsec.
 - `_SETUP_EXPRESSION` costante: A setup's applied formula for all its filters and groups.
-- `_TABLES` costante: where a setup's starts are written
 - `known` funzione: Whether the setup (and filter, when given) has a group in the selection.
 - `reset` funzione: Rimetti i valori di partenza: every filter of the setup and its formula, the groups' own rows apart.
 - `save_expression` funzione: The setup's formula, for every filter; blank leaves none. ExpressionError: not saved.

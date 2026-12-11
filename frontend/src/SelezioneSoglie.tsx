@@ -11,6 +11,7 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
 import { useTestoInAttesa } from "./componenti/testoInAttesa"
 import type { Formato } from "./componenti/Tema"
+import type { components } from "./api/schema"
 import { type Chiave, alPiu, decimali, numero, t } from "./i18n"
 import {
   type Dettaglio,
@@ -24,11 +25,8 @@ import {
   valore,
 } from "./SelezioneDati"
 
-export type RigaIn = Pick<Regola, "measure" | "enabled" | "kind" | "comparison" | "amount">
-export interface Bozza {
-  rules: RigaIn[]
-  expression: { text: string; enabled: boolean } | null
-}
+export type RigaIn = components["schemas"]["RuleIn"]
+export type Bozza = components["schemas"]["DraftIn"]
 
 /** Il valore nel campo: la soglia calcolata per una riga dalla mediana (tavola v56.31), il valore
  *  scritto per una a valore. */
@@ -292,10 +290,9 @@ const AGGIUNGI: [Chiave, string[]][] = [
   ],
 ]
 
-export interface ErroreFormula {
-  problem: string
-  word: string
-}
+type Lettura = components["schemas"]["ExpressionCheckOut"]
+// a formula that does not read: the check's answer with its problem
+export type ErroreFormula = Lettura & { problem: NonNullable<Lettura["problem"]> }
 
 // the selection formula row: switch, text field, insert menu, frames it discards and its error
 function Formula({

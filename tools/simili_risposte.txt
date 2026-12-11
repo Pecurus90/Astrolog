@@ -1447,3 +1447,23 @@ frontend/src/SelezioneSoglie.tsx Soglie -> frontend/src/SelezioneSoglie.tsx Form
 frontend/src/SelezioneSoglie.tsx Soglie -> frontend/src/SelezioneRiquadro.tsx SoglieApplicate: diversa perche' quella mostra sul telefono le soglie accese, senza modificarle
 frontend/src/SelezioneSoglie.tsx Soglie -> frontend/src/Selezione.tsx Piena: diversa perche' quella e' la pagina intera della Selezione
 frontend/src/SelezioneSoglie.tsx Soglie -> frontend/src/ImpostazioniSelezione.tsx RigaPartenza: diversa perche' quella e' una regola di partenza nelle Impostazioni
+backend/astrolog/selection/gestures.py apply -> backend/astrolog/selection/gestures.py cancel: diversa perche' quella toglie la bozza, questa la fa diventare le righe
+backend/astrolog/selection/gestures.py apply -> backend/astrolog/selection/gestures.py restore: diversa perche' quella riporta il gruppo alle righe del setup
+backend/astrolog/selection/gestures.py apply -> backend/astrolog/selection/gestures.py _drop: diversa perche' quella cancella righe o bozza di un gruppo, questa applica la bozza
+backend/astrolog/selection/gestures.py apply -> backend/astrolog/selection/gestures.py save_draft: diversa perche' quella scrive la bozza, questa la applica
+backend/astrolog/selection/gestures.py apply -> backend/astrolog/selection/rewrite.py _has_draft: diversa perche' quella dice se un gruppo ha una bozza
+backend/astrolog/selection/gestures.py _drop -> backend/astrolog/selection/gestures.py save_draft: diversa perche' quella scrive la bozza, questa cancella
+backend/astrolog/selection/gestures.py _drop -> backend/astrolog/selection/gestures.py apply: diversa perche' quella applica la bozza e chiama questa
+backend/astrolog/selection/gestures.py _drop -> backend/astrolog/selection/rewrite.py _has_draft: diversa perche' quella legge se c'e' una bozza
+backend/astrolog/selection/gestures.py _drop -> backend/astrolog/selection/gestures.py restore: diversa perche' quella riporta il gruppo al setup e chiama questa
+backend/astrolog/selection/gestures.py _drop -> backend/astrolog/selection/read.py expression: diversa perche' quella legge la formula di un gruppo
+backend/astrolog/selection/starts.py reset -> backend/astrolog/api/selection_starts.py selection_starts_reset: diversa perche' quella e' la rotta che la chiama
+backend/astrolog/selection/starts.py reset -> backend/astrolog/api/selection_starts.py selection_start_rows: diversa perche' quella e' la rotta che legge le partenze
+backend/astrolog/selection/starts.py reset -> backend/astrolog/measure_read.py _rows: diversa perche' quella legge le righe delle misure di un frame
+backend/astrolog/selection/starts.py reset -> backend/astrolog/selection/starts.py setups: diversa perche' quella elenca i setup coi filtri
+backend/astrolog/selection/starts.py reset -> backend/astrolog/selection/starts.py known: diversa perche' quella dice se un setup ha un gruppo
+frontend/src/Selezione.tsx Piena -> frontend/src/SelezioneGrafico.tsx Grafico: diversa perche' quella disegna il grafico delle misure, questa e' la pagina intera
+frontend/src/Selezione.tsx Piena -> frontend/src/SelezioneScelta.tsx LaScelta: diversa perche' quella e' la scelta delle notti, una parte della pagina
+frontend/src/Selezione.tsx Piena -> frontend/src/SelezioneScelta.tsx Resoconto: diversa perche' quella riassume le notti scelte
+frontend/src/Selezione.tsx Piena -> frontend/src/SelezioneSoglie.tsx Soglie: diversa perche' quella e' la carta delle soglie dentro la pagina
+frontend/src/Selezione.tsx Piena -> frontend/src/SelezioneFile.tsx DaScartare: diversa perche' quella elenca i file da scartare

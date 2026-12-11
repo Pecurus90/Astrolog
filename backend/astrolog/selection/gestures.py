@@ -11,7 +11,7 @@ from ..db.transaction import transaction
 from ..spine.declarations import EntityType, forget, write_declaration
 from . import rewrite
 from .formula import parse
-from .rules import Rule, starts_of, stored_amount
+from .rules import TABLES, Rule, starts_of, stored_amount
 
 type GroupKeys = tuple[str, str, str]  # rig_key, filter_key, group_key of selection_rules
 CHOICE_FIELD = "choice"  # declaration field of a frame's Scarta/Tieni by hand
@@ -81,7 +81,7 @@ def save_draft(conn: sqlite3.Connection, keys: GroupKeys, draft: Draft) -> None:
     if draft.expression is not None:
         parse(draft.expression[0])
     with transaction(conn):
-        tables = _TABLES if draft.expression is not None else _TABLES[:1]  # null keeps it
+        tables = TABLES if draft.expression is not None else TABLES[:1]  # null keeps it
         _drop(conn, keys, draft=True, tables=tables)
         first = starts_of(conn)
         conn.executemany(
@@ -100,7 +100,7 @@ def apply(conn: sqlite3.Connection, keys: GroupKeys) -> None:
     with transaction(conn):
         conn.execute(_APPLIED_RULES_GO, (*keys, *keys))
         conn.execute(_APPLIED_EXPRESSION_GOES, (*keys, *keys))
-        for table in _TABLES:
+        for table in TABLES:
             conn.execute(
                 f"UPDATE {table} SET draft = 0 WHERE {_WHERE} AND draft = 1",  # noqa: S608
                 keys,
@@ -135,11 +135,8 @@ def restore(conn: sqlite3.Connection, keys: GroupKeys) -> None:
     rewrite.rewrite(conn)
 
 
-_TABLES = ("selection_rules", "selection_formulas")  # where a group's rows and drafts live
-
-
 def _drop(
-    conn: sqlite3.Connection, keys: GroupKeys, *, draft: bool, tables: tuple[str, ...] = _TABLES
+    conn: sqlite3.Connection, keys: GroupKeys, *, draft: bool, tables: tuple[str, ...] = TABLES
 ) -> None:
     """Deletes a group's draft rows, or its applied rows, from the tables given."""
     for table in tables:

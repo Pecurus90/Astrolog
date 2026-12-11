@@ -16,6 +16,8 @@ AT_LIMIT_QN = 1.0  # [P ADR 0039: "al limite" within 1 Qn, control charts 2 and 
 RELATIVE_START = 2.5  # [D Leys et al. 2013, J. Exp. Soc. Psychol. 49:764; ADR 0039 with Qn]
 # Start bound of the Moon separation rule, degrees: discard closer than this.
 MOON_SEPARATION_START = 30.0  # [D DECISIONI v63 2.1: Distanza dalla Luna < 30 gradi]
+# Where a setup's starts and a group's rows and drafts are written: rules, then formula.
+TABLES = ("selection_rules", "selection_formulas")
 
 
 class Kind(StrEnum):
