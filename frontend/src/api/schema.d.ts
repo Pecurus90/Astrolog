@@ -7151,7 +7151,7 @@ export interface components {
          * PreviewReason
          * @enum {string}
          */
-        PreviewReason: "fz" | "colours" | "unreadable" | "missing";
+        PreviewReason: "fz" | "colours" | "not_supported" | "unreadable" | "missing";
         /**
          * PreviewState
          * @enum {string}

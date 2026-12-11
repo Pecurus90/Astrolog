@@ -52,8 +52,8 @@ o «per frame». Un FITS e' lineare: senza stretch e' nero. CLAUDE.md: una lettu
   gesto che cancella (il lavoro chiesto da Elimina) e dopo una versione nuova (lo stadio): via i
   file senza riga alla versione corrente o senza un file presente del frame (l'eliminato), le
   versioni vecchie, i `.tmp` rimasti; mai a ogni giro.
-- **Senza anteprima, mai**: file compresso (.fz), matrice non R G B, file illeggibile, file non
-  trovato: la riga lo dice con un codice, la pagina col testo (R3 del passo 40.1).
+- **Senza anteprima, mai**: file compresso (.fz), matrice non R G B, pixel non supportati (come
+  le Misure, #141), file illeggibile, file non trovato: la riga lo dice con un codice, la pagina col testo (R3 del passo 40.1).
 
 ## Misure (copia 41, 87 frame, 1/12/2026)
 

@@ -17,6 +17,7 @@ class PreviewState(StrEnum):
 class PreviewReason(StrEnum):
     FZ = "fz"  # tile-compressed, not read yet
     COLOURS = "colours"  # a colour matrix not R G B
+    NOT_SUPPORTED = "not_supported"  # pixels AstroLog cannot read (float, cube): as the Misure
     UNREADABLE = "unreadable"
     MISSING = "missing"  # the file is gone
 
@@ -24,7 +25,7 @@ class PreviewReason(StrEnum):
 _REASONS = {  # a preview outcome that will never be written, as the reason the page says
     "fz_unsupported": PreviewReason.FZ,
     "colours": PreviewReason.COLOURS,
-    "not_supported": PreviewReason.UNREADABLE,
+    "not_supported": PreviewReason.NOT_SUPPORTED,
     "unreadable": PreviewReason.UNREADABLE,
 }
 

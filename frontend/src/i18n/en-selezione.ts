@@ -118,6 +118,7 @@ export const enSelezione = {
   "selection.frame.none": "This frame has no preview: {motivo}. You can still discard and keep it.",
   "selection.frame.none.fz": "compressed file (.fz)",
   "selection.frame.none.colours": "colours not R G B",
+  "selection.frame.none.not_supported": "pixels not supported",
   "selection.frame.none.unreadable": "unreadable file",
   "selection.frame.none.missing": "file not found",
   "selection.frame.sameLater":

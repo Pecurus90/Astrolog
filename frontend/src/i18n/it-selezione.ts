@@ -119,6 +119,7 @@ export const itSelezione = {
     "Questo frame non ha anteprima: {motivo}. Si scarta e si tiene lo stesso.",
   "selection.frame.none.fz": "file compresso (.fz)",
   "selection.frame.none.colours": "colori non R G B",
+  "selection.frame.none.not_supported": "pixel non supportati",
   "selection.frame.none.unreadable": "file illeggibile",
   "selection.frame.none.missing": "file non trovato",
   "selection.frame.sameLater":

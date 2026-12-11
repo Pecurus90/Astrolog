@@ -102,3 +102,11 @@ def test_no_picture_is_a_404_with_its_code_and_a_strange_view_a_422(api, world):
         422,
     )
     assert api.get(f"/api/v1/selection/frames/{world[0]}/preview/raw").status_code == 422
+
+
+def test_pixels_it_cannot_read_are_not_supported_as_in_the_measures(api, conn, world):
+    conn.execute(
+        "UPDATE pipeline_previews SET outcome = 'not_supported' WHERE frame_id = ?", (world[9],)
+    )
+    conn.commit()
+    assert _rows(api)[world[9]] == {"state": "none", "reason": "not_supported", "same": "none"}
