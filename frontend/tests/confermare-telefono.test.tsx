@@ -90,7 +90,7 @@ describe("Da confermare -- il telefono", () => {
   it("scelto un tipo si vede un caso solo, aperto, col nome del tipo e il suo perche'; il conto resta, senza la regola", async () => {
     await aperta()
     tipo("Frame senza tipo")
-    expect(dove()).toBe("caso 1 di 2")
+    expect(dove()).toBe("domanda 1 di 2")
     expect(screen.getByRole("heading", { level: 2, name: "Frame senza tipo" })).toBeDefined()
     const sezione = screen.getByRole("region", { name: "Frame senza tipo" })
     expect(sezione.querySelector("p.al-conf__blocco-8")?.textContent).toMatch(/^Tipo di frame non indicato nei file/)
@@ -101,7 +101,7 @@ describe("Da confermare -- il telefono", () => {
     const colonna = document.querySelector(".al-conf__colonna-11") as HTMLElement
     expect(colonna.previousElementSibling?.className).toBe("al-conf__riga-8")
     expect(colonna.nextElementSibling?.className).toBe("al-conf__griglia-1")
-    expect(sezione.contains(gesto("Caso dopo"))).toBe(false)
+    expect(sezione.contains(gesto("Domanda dopo"))).toBe(false)
     expect(elenco()).toBeNull()
     expect(screen.getByRole("region", { name: "Il conto" }).querySelector(".al-conf__testo-3")).toBeNull()
   })
@@ -118,25 +118,25 @@ describe("Da confermare -- il telefono", () => {
       }),
     )
     tipo("Frame senza tipo")
-    expect(dove()).toBe("caso 2 di 2")
+    expect(dove()).toBe("domanda 2 di 2")
     expect(aperte()[0]?.getAttribute("aria-label")).toBe("D:/Astro/dark, senza risposta")
   })
 
-  it("si va di caso in caso, e ai bordi Caso prima e Caso dopo sono spenti", async () => {
+  it("si va di caso in caso, e ai bordi Domanda prima e Domanda dopo sono spenti", async () => {
     await aperta()
     tipo("Frame senza tipo")
-    expect(spento("Caso prima")).toBe(true)
-    expect(spento("Caso dopo")).toBe(false)
+    expect(spento("Domanda prima")).toBe(true)
+    expect(spento("Domanda dopo")).toBe(false)
     // spento non fa niente
-    fireEvent.click(gesto("Caso prima"))
-    expect(dove()).toBe("caso 1 di 2")
-    fireEvent.click(gesto("Caso dopo"))
-    expect(dove()).toBe("caso 2 di 2")
+    fireEvent.click(gesto("Domanda prima"))
+    expect(dove()).toBe("domanda 1 di 2")
+    fireEvent.click(gesto("Domanda dopo"))
+    expect(dove()).toBe("domanda 2 di 2")
     expect(aperte()[0]?.getAttribute("aria-label")).toBe("D:/Astro/M51, salvata")
-    expect(spento("Caso prima")).toBe(false)
-    expect(spento("Caso dopo")).toBe(true)
-    fireEvent.click(gesto("Caso prima"))
-    expect(dove()).toBe("caso 1 di 2")
+    expect(spento("Domanda prima")).toBe(false)
+    expect(spento("Domanda dopo")).toBe(true)
+    fireEvent.click(gesto("Domanda prima"))
+    expect(dove()).toBe("domanda 1 di 2")
     // niente salto di tipo: si torna ai tipi
     expect(screen.queryByRole("button", { name: /^Tipo (prima|dopo)/ })).toBeNull()
   })
@@ -144,7 +144,7 @@ describe("Da confermare -- il telefono", () => {
   it("cambiando caso il fuoco va al titolo del caso nuovo (Issue #20)", async () => {
     await aperta()
     tipo("Frame senza tipo")
-    fireEvent.click(gesto("Caso dopo"))
+    fireEvent.click(gesto("Domanda dopo"))
     await waitFor(() => expect(document.activeElement?.tagName).toBe("H3"))
     expect(document.activeElement?.closest("article")?.getAttribute("aria-label")).toBe(
       "D:/Astro/M51, salvata",
@@ -154,9 +154,9 @@ describe("Da confermare -- il telefono", () => {
   it("un tipo con un caso solo ha tutti e due i gesti spenti", async () => {
     await aperta()
     tipo("Strumenti duplicati")
-    expect(dove()).toBe("caso 1 di 1")
-    expect(spento("Caso prima")).toBe(true)
-    expect(spento("Caso dopo")).toBe(true)
+    expect(dove()).toBe("domanda 1 di 1")
+    expect(spento("Domanda prima")).toBe(true)
+    expect(spento("Domanda dopo")).toBe(true)
   })
 
   it("una risposta data in un caso si legge tornando ai tipi, e il piede la conta", async () => {
@@ -180,7 +180,7 @@ describe("Da confermare -- il telefono", () => {
 
   it("dall'indirizzo si entra nel caso di una sezione", async () => {
     await aperta("/da-confermare?formato=telefono#frame-senza-tipo")
-    expect(dove()).toBe("caso 1 di 2")
+    expect(dove()).toBe("domanda 1 di 2")
     expect(screen.getByRole("heading", { level: 2, name: "Frame senza tipo" })).toBeDefined()
   })
 

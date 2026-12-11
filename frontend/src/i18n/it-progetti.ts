@@ -15,7 +15,6 @@ export const itProgetti = {
   "projects.order.date": "Data",
   "projects.order.missing": "Ore che mancano",
   "projects.order.name": "Nome",
-  "projects.search.none": "Nessun progetto col nome \u00ab{q}\u00bb.",
   "projects.search.noneHere": "Nessuno in questo gruppo.",
   "projects.more": "Mostra tutti \u00b7 {n}",
   "projects.back": "Progetti",
@@ -47,13 +46,13 @@ export const itProgetti = {
   "projects.offers.question": "Quali progetti sono finiti?",
   "projects.offers.done": "prima scansione finita",
   "projects.offers.text.one":
-    "1 oggetto gi\u00e0 ripreso. Finito resta in Archivio; In corso diventa un progetto con le ore gi\u00e0 fatte, l'obiettivo lo scrivi tu. Si chiede una volta.",
+    "1 oggetto gi\u00e0 ripreso. Finito resta in Archivio; In corso diventa un progetto con le ore fatte, l'obiettivo lo scrivi tu. Si chiede una volta.",
   "projects.offers.text":
-    "{n} oggetti gi\u00e0 ripresi. Finito resta in Archivio; In corso diventa un progetto con le ore gi\u00e0 fatte, l'obiettivo lo scrivi tu. Si chiede una volta.",
+    "{n} oggetti gi\u00e0 ripresi. Finito resta in Archivio; In corso diventa un progetto con le ore fatte, l'obiettivo lo scrivi tu. Si chiede una volta.",
   "projects.offers.dash.one":
-    "1 oggetto ripreso. Finito resta in Archivio; In corso diventa un progetto, con le ore gi\u00e0 fatte. Si chiede una volta.",
+    "1 oggetto ripreso. Finito resta in Archivio; In corso diventa un progetto, con le ore fatte. Si chiede una volta.",
   "projects.offers.dash":
-    "{n} oggetti ripresi. Finito resta in Archivio; In corso diventa un progetto, con le ore gi\u00e0 fatte. Si chiede una volta.",
+    "{n} oggetti ripresi. Finito resta in Archivio; In corso diventa un progetto, con le ore fatte. Si chiede una volta.",
   "projects.offers.dash.sub": "{file} file letti, {notti} notti",
   "projects.offers.all": "Tutti finiti",
   "projects.offers.choose": "Scelgo io \u2197",
@@ -93,7 +92,7 @@ export const itProgetti = {
     "{oggetto} ha gi\u00e0 un progetto con questo setup: {setup}. Un progetto per setup.",
   "projects.edit.ask": "! Prima di salvare",
   "projects.edit.ask.what":
-    "Con {setup} le {ore} gi\u00e0 riprese non conterebbero pi\u00f9: sono di un altro setup. I frame restano nell'archivio.",
+    "Con {setup} le {ore} fatte non conterebbero pi\u00f9: sono di un altro setup. I frame restano nell'archivio.",
   "projects.edit.failed": "Modifica non salvata: AstroLog non risponde, riprova.",
 
   "projects.ring.of": "delle ore",
@@ -132,7 +131,7 @@ export const itProgetti = {
   "projects.nights.finished.byYou": "segnato da te",
   "projects.calendar.sub.one": "1 notte in {m} \u00b7 tocca un giorno acceso",
   "projects.calendar.sub.many": "{n} notti in {m} \u00b7 tocca un giorno acceso",
-  "projects.calendar.legend": "notte ripresa per questo progetto",
+  "projects.calendar.legend": "notte di ripresa per questo progetto",
   "projects.calendar.day": "{giorno}, {ore}",
   "projects.shooting.mixed": "banda larga, poi consigliata banda stretta",
   "projects.openNight": "Apri in Notti \u2197",

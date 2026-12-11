@@ -9,7 +9,7 @@ export const itStanotte = {
   // Il sito c'e' ma non gli e' mai stata data una classe di cielo: non e' un guasto, e' una cosa
   // che manca.
   "tonight.sky.none": "Bortle non disponibile",
-  "tonight.failed": "Dati di stanotte non disponibili.",
+  "tonight.failed": "Dati di stanotte non disponibili",
   "tonight.notimezone": "Fuso orario del sito non riconosciuto: Luna non calcolabile.",
   // Il grafico in barra non ha assi ne' etichette: questa frase e' il suo dato, per chi non lo
   // vede. E' anche l'unico posto in barra dove il numero di quanto sale compare -- a schermo sta

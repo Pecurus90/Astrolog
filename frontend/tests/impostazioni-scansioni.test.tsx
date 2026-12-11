@@ -87,7 +87,7 @@ describe("Impostazioni / Scansioni", () => {
       ],
       { "POST /api/v1/scan": { stato: 202, corpo: { started: [], skipped: [] } } },
     )
-    expect(await screen.findByText(/^La cartella E:\\Sole non risponde/)).toBeDefined()
+    expect(await screen.findByText(/^La cartella E:\\Sole non è raggiungibile/)).toBeDefined()
     fireEvent.click(screen.getByRole("button", { name: /^riprova$/i }))
     await waitFor(() =>
       expect(scritture()).toContainEqual(
@@ -162,7 +162,7 @@ describe("Impostazioni / Scansioni", () => {
       )
       expect(await screen.findByText(`S${n - 1}`)).toBeDefined()
     }
-    expect(screen.queryByText("Scansioni non disponibili.")).toBeNull()
+    expect(screen.queryByText("Scansioni non disponibili")).toBeNull()
     expect(screen.getByText("S0")).toBeDefined()
   })
 })

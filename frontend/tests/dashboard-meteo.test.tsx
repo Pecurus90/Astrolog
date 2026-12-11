@@ -78,7 +78,7 @@ describe("quando la previsione manca", () => {
         retry_s: 1800,
       }),
     )
-    expect(giu).toMatchObject({ segno: "!", titolo: "Meteo non raggiungibile", riprova: true })
+    expect(giu).toMatchObject({ segno: "!", titolo: "Meteo non risponde", riprova: true })
     expect(giu?.testo).toMatch(
       /^Open-Meteo non risponde dalle \d\d:\d\d\. Nuovo tentativo ogni 30 minuti;/,
     )

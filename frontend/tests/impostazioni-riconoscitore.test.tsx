@@ -130,7 +130,7 @@ describe("Impostazioni / ASTAP", () => {
 
     fireEvent.click(within(carta).getByRole("button", { name: "Cercalo tu" }))
     expect(await within(carta).findByText(`Trovato in ${TROVATO.path}`)).toBeTruthy()
-    expect(within(carta).getByText("Il percorso non cambia finché non lo scegli.")).toBeTruthy()
+    expect(within(carta).getByText("Il percorso non cambia finché non lo selezioni.")).toBeTruthy()
     expect(scritture().some((s) => s.url.includes("/settings"))).toBe(false)
 
     fireEvent.click(within(carta).getByRole("button", { name: "Usa questo percorso" }))

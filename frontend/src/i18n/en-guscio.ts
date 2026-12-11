@@ -76,7 +76,7 @@ export const enGuscio = {
   "search.noRig": "not linked to a rig",
   "search.nothing": "No results for \u201c{q}\u201d.",
   "search.nothing.why": "Here you can search objects, nights, equipment, sites and pages.",
-  "search.keys.choose": "\u2191 \u2193 choose",
+  "search.keys.choose": "\u2191 \u2193 select",
   "search.keys.open": "Enter opens",
   "search.keys.close": "Esc closes",
   "search.key.enter": "Enter",

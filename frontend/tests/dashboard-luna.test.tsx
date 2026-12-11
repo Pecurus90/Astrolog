@@ -253,7 +253,7 @@ describe("il calendario della Luna", () => {
     await montaDashboard({ altre: { "/api/v1/moon/calendar": { stato: 500, corpo: {} } } })
     expect(
       await screen.findByText(
-        "Il calendario della Luna non si legge: AstroLog non risponde, riprova.",
+        "Calendario della Luna non disponibile: AstroLog non risponde, riprova.",
       ),
     ).toBeDefined()
   })

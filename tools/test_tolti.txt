@@ -1108,3 +1108,10 @@ chi chiama puo' decidere di non interrompere, anche su un allarme - #141 doppion
 un avviso che aspetta non interrompe, uno che allarma si' - #141 doppioni: src/Avviso.tsx tolto, nessuna pagina lo usava; l'Avviso e' componenti/Avviso.tsx, provato in componenti.test.tsx
 senza previsione le ore di posa sono un punto di domanda e l'ordine e' solo per ore - #141 gruppo 11: il dato mancante in una cella stretta e' un trattino; rinominato «sono un trattino», stessa prova
 stanotte senza posa nota: un punto di domanda e serve la previsione, il resto c'e' - #141 gruppo 11: il dato mancante in una cella stretta e' un trattino; rinominato «un trattino», stessa prova
+le due tessere: ore e tratti di ogni banda, o nessuna ora - #141 collaudo: «nessuna ora» una volta sola; rinominato «o nessuna ora una volta sola», stessa prova piu' quella
+le prove dicono la notte e la durata, coi frame senza durata - #141 gruppo 12: la somma dei frame e' Integrazione; rinominato «e l integrazione», stessa prova
+mentre l elenco arriva, Seleziona cartella non punta a quella di prima - #141 gruppo 12: solo «Seleziona la cartella»; rinominato, stessa prova
+si va di caso in caso, e ai bordi Caso prima e Caso dopo sono spenti - #141 gruppo 12: «domanda» per «caso»; rinominato «Domanda prima e Domanda dopo», stessa prova
+toccare uno strumento lo apre fra i componenti - #141 gruppo 12: «Strumenti» per «Componenti»; rinominato «fra gli strumenti», stessa prova
+uno strumento di una parte si apre fra i componenti, la sua riga segnata - #141 gruppo 12: «Strumenti» per «Componenti»; rinominato «fra gli strumenti», stessa prova
+una notte che l'archivio non da' dice che non lo chiedo piu' - #141 gruppo 12: la terza persona; rinominato «AstroLog non lo chiede piu'», stessa prova

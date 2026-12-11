@@ -410,7 +410,7 @@ export function tessera(n: Notte, prima: boolean, sel: boolean, on: () => void):
       ? `${t(`weather.sky.word.${n.sky_word}`)} \u00b7 ${numero(n.cloud_shown_pct ?? 0)}%`
       : ""
     : larga >= POSA_MINIMA_S && stretta >= POSA_MINIMA_S
-      ? t("band.split", { larga: oreEMinuti(larga), stretta: oreEMinuti(stretta) })
+      ? t("band.split.short", { larga: oreEMinuti(larga), stretta: oreEMinuti(stretta) })
       : n.usable_since && n.usable_until
         ? `${oraDelSito(n.usable_since).slice(0, 2)}\u2013${oraDelSito(n.usable_until).slice(0, 2)}`
         : n.sky_word

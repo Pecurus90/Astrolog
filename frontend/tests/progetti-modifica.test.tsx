@@ -375,7 +375,7 @@ describe("le risposte del backend", () => {
     const domanda = await within(modulo).findByRole("alertdialog", { name: "! Prima di salvare" })
     expect(domanda.querySelector("b")?.textContent).toBe("! Prima di salvare")
     expect(domanda.querySelector("span")?.textContent).toBe(
-      "Con Astrografo 51 · Colori 29 le 2 h 30 già riprese non conterebbero più: sono di un altro setup. I frame restano nell'archivio.",
+      "Con Astrografo 51 · Colori 29 le 2 h 30 fatte non conterebbero più: sono di un altro setup. I frame restano nell'archivio.",
     )
     expect(domanda.style.flexDirection).toBe("column")
     expect(domanda.style.padding).toBe("12px 14px")
@@ -396,7 +396,7 @@ describe("le risposte del backend", () => {
     salva(modulo)
     const domanda = await within(modulo).findByRole("alertdialog")
     expect(domanda.querySelector("span")?.textContent).toMatch(
-      /^Con Astrografo 51 · Colori 29 le 0 h già riprese/,
+      /^Con Astrografo 51 · Colori 29 le 0 h fatte/,
     )
   })
 

@@ -65,7 +65,7 @@ export const itNotti = {
   "nights.sky.unavailable": "meteo non disponibile",
   "nights.sky.unavailable.title": "Il servizio del meteo non ha questa notte",
   "nights.sky.unavailable.why":
-    "L\u2019archivio del meteo non ha dati per questa notte e luogo: non lo chiedo pi\u00F9.",
+    "L\u2019archivio del meteo non ha dati per questa notte e sito: AstroLog non lo chiede pi\u00f9.",
   "nights.sky.unknown.why": "Fuso orario del sito non riconosciuto.",
   "nights.sky.unknown.short": "sito senza fuso",
   "nights.sky.unknown.strip": "senza fuso",
@@ -114,7 +114,7 @@ export const itNotti = {
   "nights.list.empty.phone": "Togline uno, o tutti.",
   "nights.list.recent": "dalla pi\u00F9 recente",
   "nights.more": "Carica altre",
-  "nights.more.failed": "Le altre notti non sono arrivate: AstroLog non risponde, riprova.",
+  "nights.more.failed": "Altre notti non disponibili: AstroLog non risponde, riprova.",
   "nights.shown": "{n} di {di}",
   "nights.row": "{giorno}, {sito}, {ore}, cielo: {cielo}",
   // Tutto l'archivio, in fondo.
@@ -126,7 +126,7 @@ export const itNotti = {
   "nights.out.review": "da confermare",
   "nights.out.review.why": "aspettano una risposta",
   "nights.out.site": "senza sito",
-  "nights.out.site.why": "scegli il sito: entrano nelle notti",
+  "nights.out.site.why": "seleziona il sito: entrano nelle notti",
   "nights.out.date": "senza data",
   "nights.out.date.why": "scrivi la data o la notte della cartella",
   "nights.out.label": "Apri Da confermare: {n} {voce}, {perche}",

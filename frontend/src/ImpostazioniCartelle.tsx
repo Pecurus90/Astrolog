@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 
-import { Avviso, type ContenutoAvviso } from "./componenti/Avviso"
+import { Avviso, type ContenutoAvviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
@@ -52,13 +52,10 @@ export function Cartelle() {
     )
   } else if (cartelle.elenco.isError) {
     corpo = (
-      <Avviso
-        tipo="pagina"
+      <NonDisponibile
         formato={formato}
-        segno="!"
         titolo={t("settings.folders.failed")}
-        azione={t("action.retry")}
-        onAzione={() => void cartelle.elenco.refetch()}
+        riprova={() => void cartelle.elenco.refetch()}
       />
     )
   } else {
@@ -484,7 +481,7 @@ function Sfoglia({ radice, onScegli }: { radice: string; onScegli: (dove: string
         onClick={gesto(() => onScegli(dove))}
         className="al-bottone al-bottone--contorno al-bottone--piccolo al-imp__blocco-10"
       >
-        {t("settings.folders.nas.select")}
+        {t("action.selectFolder")}
       </a>
     </div>
   )

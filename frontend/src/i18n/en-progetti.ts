@@ -16,7 +16,6 @@ export const enProgetti = {
   "projects.order.date": "Date",
   "projects.order.missing": "Hours missing",
   "projects.order.name": "Name",
-  "projects.search.none": "No project named \u201c{q}\u201d.",
   "projects.search.noneHere": "None in this group.",
   "projects.more": "Show all \u00b7 {n}",
   "projects.back": "Projects",
@@ -48,13 +47,13 @@ export const enProgetti = {
   "projects.offers.question": "Which projects are finished?",
   "projects.offers.done": "first scan done",
   "projects.offers.text.one":
-    "1 object already shot. Finished stays in the Archive; In progress becomes a project with the hours already done, you write the goal. Asked once.",
+    "1 object already shot. Finished stays in the Archive; In progress becomes a project with the hours done, you write the goal. Asked once.",
   "projects.offers.text":
-    "{n} objects already shot. Finished stays in the Archive; In progress becomes a project with the hours already done, you write the goal. Asked once.",
+    "{n} objects already shot. Finished stays in the Archive; In progress becomes a project with the hours done, you write the goal. Asked once.",
   "projects.offers.dash.one":
-    "1 object shot. Finished stays in the Archive; In progress becomes a project, with the hours already done. Asked once.",
+    "1 object shot. Finished stays in the Archive; In progress becomes a project, with the hours done. Asked once.",
   "projects.offers.dash":
-    "{n} objects shot. Finished stays in the Archive; In progress becomes a project, with the hours already done. Asked once.",
+    "{n} objects shot. Finished stays in the Archive; In progress becomes a project, with the hours done. Asked once.",
   "projects.offers.dash.sub": "{file} files read, {notti} nights",
   "projects.offers.all": "All finished",
   "projects.offers.choose": "I choose \u2197",
@@ -94,7 +93,7 @@ export const enProgetti = {
     "{oggetto} already has a project with this setup: {setup}. One project per setup.",
   "projects.edit.ask": "! Before saving",
   "projects.edit.ask.what":
-    "With {setup} the {ore} already shot would no longer count: they belong to another setup. The frames stay in the archive.",
+    "With {setup} the {ore} done would no longer count: they belong to another setup. The frames stay in the archive.",
   "projects.edit.failed": "Change not saved: AstroLog is not responding, try again.",
 
   "projects.ring.of": "of the hours",
@@ -133,7 +132,7 @@ export const enProgetti = {
   "projects.nights.finished.byYou": "marked by you",
   "projects.calendar.sub.one": "1 night in {m} \u00b7 tap a lit day",
   "projects.calendar.sub.many": "{n} nights in {m} \u00b7 tap a lit day",
-  "projects.calendar.legend": "night shot for this project",
+  "projects.calendar.legend": "imaging night for this project",
   "projects.calendar.day": "{giorno}, {ore}",
   "projects.shooting.mixed": "broadband, then narrowband advised",
   "projects.openNight": "Open in Nights \u2197",

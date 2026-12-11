@@ -179,7 +179,7 @@ Scelte diverse:
   Perche': la variabile ferma l'analisi e la pagina diceva un motivo falso (#86, Marco 16/11).
 - **Cataloghi**: tutti quelli trovati vicino ad ASTAP, con la riga solo per D05, D50, D80 (tavola:
   solo quei tre). Chi non ha ASTAP non vede la riga dei cataloghi.
-- **Scansione**: mai fatta dice «Nessuna scansione finora · Scansiona legge le cartelle qui accanto.»
+- **Scansione**: mai fatta dice «Nessuna scansione ancora · Scansiona legge le cartelle qui accanto.»
   (Marco 15/11); interrotta e bloccata coi testi del menu dell'ingranaggio (la tavola non le ha).
 - **Luna**: le percentuali si salvano lasciando il campo o con Invio (tavola: a ogni tasto). Le
   altezze -5, 0, 5, 10 arrivano dall'API (`choices`).
@@ -288,7 +288,7 @@ Il riquadro scuro del foglio vecchio non c'e' piu'. Diverso dalla tavola:
   *Annulla*, le cartelle in una frase). La tavola non li disegna.
 - **Elenco del NAS che cade sotto la cartella dei dati**: l'avviso porta «Cartella dei dati» per
   tornare su; la tavola disegna solo l'elenco che non arriva affatto, senza gesto.
-- **Seleziona cartella spento** mentre arriva l'elenco della cartella appena aperta: si
+- **Seleziona la cartella spento** mentre arriva l'elenco della cartella appena aperta: si
   registrerebbe quella di prima.
 - **Verifica o aggiunta non riuscite** (rete, app ferma): avviso «Verifica non riuscita» o
   «Cartella non aggiunta». La tavola non le disegna.
@@ -1420,3 +1420,31 @@ Perche' di tutte: Marco, #141, «3 h 42 ovunque»; l'API da' secondi interi, non
   durata» la tagliava.
 - **Un progetto coi frame tutti senza tempo.** Tavola: le ore fatte sono sempre un numero. App:
   «senza durata» al posto di «0 h», e la riga destra non ripete il conteggio, come l'Archivio.
+
+## Ovunque -- il vocabolario ridotto (#141, gruppo 12, 11/12)
+
+Perche' di tutte: Marco, #141, scelte dell'11/12 (piu' nuove delle tavole). Le frasi di tavola
+della Selezione con «togli» restano.
+- **Un caricamento non riuscito.** Tavola: Telaio 13, 38, 55, titolo «AstroLog non risponde,
+  riprova», sotto «Nessun dato è cambiato. Se non torna, riavvia AstroLog.». App: titolo «X non
+  disponibile» («Dati di stanotte non disponibili», «Previsione non disponibile»...), sotto
+  «AstroLog non risponde, riprova.», e Riprova.
+- **Solo «Seleziona».** Tavola: Dashboard 616-621 e Sistema 188 `Scegli il sito`, `Scegli la
+  cartella (delle riprese)`; Primo avvio 63 `Scegli una cartella`, 248 `Seleziona cartella`;
+  Impostazioni 117, 321 `Seleziona questa cartella`, 537, 606, 526 e SezioneServizi 139
+  («scegline», «lo scegli», «Si sceglie»); Planner 184, 373, 971 e PlannerSolare2 27, 90;
+  Notti 298; MisureFrame 214; Cerca 34. App: «Seleziona», la cartella sempre «Seleziona la
+  cartella».
+- **Togli ed Elimina.** Tavola: Primo avvio 258 `Rimuovi chiave`, Planner 45
+  `Cancella la ricerca`, Selezione 468, 667 `cancellati / si cancellano per sempre`. App: «Togli
+  la chiave», «Togli la ricerca», «eliminati / si eliminano per sempre».
+- **Parole uguali.** Tavola: Attrezzatura 46 «Componenti», 297 «un altro pezzo»; Avviso 37, 55,
+  Dashboard 315 e Dashboard stati 57 `Meteo non raggiungibile`; Cerca 142 «Niente per»; Progetti
+  218 `Nessun progetto col nome`; Impostazioni 96, 299 `Nessun luogo con questo nome`; Da
+  confermare 90 «Caso prima»; Dashboard 619 «casi da confermare»; Progetti 92 «notte ripresa»;
+  Riepilogo 42, Dashboard 627, Planner 922, 1200, Progetti 287, 308 e Progetti stati 67 «ore già
+  fatte», «già riprese»; MisureFrame 103, 200, 245 e soglie.js 131 «tempo di posa»; Da confermare
+  342 «Durata» per le ore dei frame; Dashboard 162, 263 «per ora»; Notti 87 «Le altre notti non
+  sono arrivate». App: «Strumenti», «strumento», «Meteo non risponde», «Nessun risultato per
+  «q»», «Domanda prima», «domande da confermare», «notte di ripresa», «ore fatte», «posa»,
+  «Integrazione», «ancora», «Altre notti non disponibili».

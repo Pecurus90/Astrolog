@@ -49,12 +49,12 @@ describe("Bottone", () => {
     render(
       <MemoryRouter>
         <Bottone a="/impostazioni/siti" piccolo>
-          Scegli il sito
+          Seleziona il sito
         </Bottone>
       </MemoryRouter>,
     )
-    expect(screen.queryByRole("button", { name: /scegli il sito/i })).toBeNull()
-    const collegamento = screen.getByRole("link", { name: /scegli il sito/i })
+    expect(screen.queryByRole("button", { name: /seleziona il sito/i })).toBeNull()
+    const collegamento = screen.getByRole("link", { name: /seleziona il sito/i })
     expect(collegamento.getAttribute("href")).toBe("/impostazioni/siti")
     // E la veste e' quella del mattone, coi suoi modificatori.
     expect(collegamento.className).toContain("as-bottone")

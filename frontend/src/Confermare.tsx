@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
 
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Pagina } from "./componenti/Pagina"
@@ -213,13 +213,10 @@ function LaPagina({ formato }: { formato: Formato }) {
   if (pagina.error) {
     return (
       <Guscio m={m}>
-        <Avviso
-          tipo="pagina"
+        <NonDisponibile
           formato={formato}
-          segno="!"
           titolo={t("review.failed")}
-          azione={t("action.retry")}
-          onAzione={() => void pagina.refetch()}
+          riprova={() => void pagina.refetch()}
         />
       </Guscio>
     )
@@ -635,7 +632,7 @@ function LaPagina({ formato }: { formato: Formato }) {
 const RIFIUTI: Record<string, Chiave> = {
   unknown_target: "review.apply.unknownTarget",
   not_found: "review.apply.notFound",
-  worker_busy: "review.apply.busy",
+  worker_busy: "state.scanBusy",
   name_taken: "review.apply.nameTaken",
   merge_refused: "review.apply.mergeRefused",
   model_contradicts_bands: "review.apply.contradictsBands",

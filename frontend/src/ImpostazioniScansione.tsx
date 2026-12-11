@@ -36,7 +36,7 @@ export function CartaScansione({ formato }: { formato: Formato }) {
             nonLetti: t("frame.scan.unread", { n: numero(u.not_read) }),
           })
   } else {
-    titolo = t("settings.scan.never")
+    titolo = t("settings.scans.none")
     riga = t(tel ? "settings.scan.never.how.phone" : "settings.scan.never.how")
   }
   return (

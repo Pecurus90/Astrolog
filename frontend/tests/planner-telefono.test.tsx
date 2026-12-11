@@ -162,7 +162,7 @@ describe("Inquadratura sul telefono", () => {
     expect(screen.queryByRole("slider")).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Rotazione 0° dal nord: apri il righello" }))
     expect(screen.getByRole("slider")).toBeDefined()
-    fireEvent.click(screen.getByRole("button", { name: "Mosaico 1 × 1: scegli i pannelli" }))
+    fireEvent.click(screen.getByRole("button", { name: "Mosaico 1 × 1: seleziona i pannelli" }))
     expect(screen.getByRole("dialog", { name: "Mosaico" })).toBeDefined()
   })
 
@@ -170,7 +170,7 @@ describe("Inquadratura sul telefono", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     await telefono(oggetto())
     act(() => vi.advanceTimersByTime(4600))
-    fireEvent.click(screen.getByRole("button", { name: "Mosaico 1 × 1: scegli i pannelli" }))
+    fireEvent.click(screen.getByRole("button", { name: "Mosaico 1 × 1: seleziona i pannelli" }))
     act(() => vi.advanceTimersByTime(6000))
     fireEvent.click(screen.getByRole("button", { name: "Fatto" }))
     expect(screen.queryByRole("dialog", { name: "Mosaico" })).toBeNull()
@@ -259,7 +259,7 @@ describe("Inquadratura sul telefono", () => {
   it("il Mosaico richiude le pagine nella bolla", async () => {
     await telefono(oggetto())
     fireEvent.click(screen.getByRole("button", { name: "Planner: mostra le pagine dell'app" }))
-    fireEvent.click(screen.getByRole("button", { name: "Mosaico 1 × 1: scegli i pannelli" }))
+    fireEvent.click(screen.getByRole("button", { name: "Mosaico 1 × 1: seleziona i pannelli" }))
     expect(screen.getByRole("button", { name: "Planner: mostra le pagine dell'app" })).toBeDefined()
   })
 

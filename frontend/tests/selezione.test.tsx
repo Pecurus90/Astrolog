@@ -394,7 +394,8 @@ describe("gli altri stati", () => {
     window.history.pushState({}, "", "/selezione-dei-frame")
     const { disegna } = await import("./banco")
     await disegna()
-    expect(await screen.findByText("La selezione non si legge")).toBeDefined()
+    expect(await screen.findByText("Selezione non disponibile")).toBeDefined()
+    expect(screen.getByText("AstroLog non risponde, riprova.")).toBeDefined()
   })
 
   it("sul telefono si guarda e basta: da rivedere e le soglie applicate", async () => {

@@ -554,7 +554,7 @@ describe("Tutto l'archivio", () => {
       voci.map((v) => v.querySelector(".al-notti__fuori-voce .al-notti__testo-2")?.textContent),
     ).toEqual([
       "aspettano una risposta",
-      "scegli il sito: entrano nelle notti",
+      "seleziona il sito: entrano nelle notti",
       "scrivi la data o la notte della cartella",
     ])
     expect(voci.map((v) => v.querySelector(".al-notti__testo-19")?.textContent)).toEqual([

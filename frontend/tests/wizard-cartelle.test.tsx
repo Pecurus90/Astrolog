@@ -194,7 +194,7 @@ describe("le cartelle del primo avvio", () => {
     expect(await screen.findByText("E:/Nuova")).toBeDefined()
   })
 
-  it("mentre l elenco arriva, Seleziona cartella non punta a quella di prima", async () => {
+  it("mentre l elenco arriva, Seleziona la cartella non punta a quella di prima", async () => {
     // Il difetto piu' insidioso di tutta la fetta, e si vede **solo** se la risposta tarda: appena
     // clicchi un nome la richiesta parte, e per un istante l'app non ha ancora l'elenco nuovo.
     // Ripiegando su cio' che aveva in mano, in quell'istante lo schermo diceva `/data` e "Usa
@@ -231,7 +231,7 @@ describe("le cartelle del primo avvio", () => {
     // e finche' non arriva non si registra niente: sondare una cartella mentre se ne carica
     // un'altra non ha senso in nessun caso
     expect(
-      screen.getByRole("button", { name: /^seleziona cartella$/i }).getAttribute("aria-disabled"),
+      screen.getByRole("button", { name: /^seleziona la cartella$/i }).getAttribute("aria-disabled"),
     ).toBe("true")
 
     arriva()
@@ -275,7 +275,7 @@ describe("le cartelle del primo avvio", () => {
     // e adesso si puo' risalire: il tasto esiste solo quando si e' scesi
     expect(screen.getByRole("button", { name: /cartella superiore/i })).toBeDefined()
 
-    fireEvent.click(screen.getByRole("button", { name: /^seleziona cartella$/i }))
+    fireEvent.click(screen.getByRole("button", { name: /^seleziona la cartella$/i }))
     fireEvent.click(await screen.findByRole("button", { name: /aggiungi/i }))
 
     await waitFor(() =>
@@ -311,7 +311,7 @@ describe("le cartelle del primo avvio", () => {
     expect(fuoriDaiMattoni()).toEqual([])
 
     // e quella dopo la sonda, che porta l'esito e il tasto che registra
-    fireEvent.click(screen.getByRole("button", { name: /^seleziona cartella$/i }))
+    fireEvent.click(screen.getByRole("button", { name: /^seleziona la cartella$/i }))
     await screen.findByRole("button", { name: /aggiungi/i })
     expect(fuoriDaiMattoni()).toEqual([])
   })
@@ -419,7 +419,7 @@ describe("le cartelle del primo avvio", () => {
     expect(elenco.className).toBe("al-avvio__colonna-20")
     expect(
       elenco.closest(".al-avvio__colonna-18")?.querySelector(".al-avvio__testo-17")?.textContent,
-    ).toBe("Scegli una cartella")
+    ).toBe("Seleziona la cartella")
     const voce = within(elenco).getByText("M31").closest("li") as HTMLElement
     expect(voce.className).toBe("al-avvio__riga-13")
     expect(within(elenco).getByText("M31").className).toBe("al-avvio__blocco-7")

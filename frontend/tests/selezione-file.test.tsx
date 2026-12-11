@@ -177,7 +177,7 @@ describe("Sposta e Riporta", () => {
     await act(() => result.current.sposta([1], 1))
     expect(result.current.messaggio).toEqual({
       segno: "!",
-      titolo: t("selection.why.worker_busy"),
+      titolo: t("state.scanBusy"),
     })
     await act(() => result.current.riporta([1], 1))
     expect(result.current.messaggio).toEqual({ segno: "!", titolo: t("selection.why.generic") })

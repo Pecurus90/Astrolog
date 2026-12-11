@@ -41,5 +41,5 @@ export const itOggetto = {
   "object.project.running": "\u00c8 un progetto in corso",
   "object.project.running.aria": "{nome} con {setup} \u00e8 un progetto in corso: apri il Planner",
   "object.project.running.why":
-    "Apre il Planner con questo setup, l'inquadratura e le ore gi\u00e0 fatte: l'obiettivo lo scrivi l\u00ec. Finch\u00e9 il progetto \u00e8 in corso, questi frame escono dall'Archivio.",
+    "Apre il Planner con questo setup, l'inquadratura e le ore fatte: l'obiettivo lo scrivi l\u00ec. Finch\u00e9 il progetto \u00e8 in corso, questi frame escono dall'Archivio.",
 }

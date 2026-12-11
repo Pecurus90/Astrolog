@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { t } from "../i18n"
 import { api } from "./client"
@@ -9,15 +9,18 @@ type Esito = components["schemas"]["WeatherRefreshOut"]["status"]
 /** La previsione del sito predefinito: la leggono il Meteo e la Dashboard. Fuori dalla pagina Meteo,
  *  o la Dashboard se la scaricherebbe tutta. */
 export function usePrevisione() {
-  return useQuery({
-    queryKey: ["weather"],
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/weather")
-      if (error) throw new Error(t("weather.failed"))
-      return data
-    },
-  })
+  return useQuery(PREVISIONE)
 }
+
+// the Stanotte pill reads it from the cache, without asking
+export const PREVISIONE = queryOptions({
+  queryKey: ["weather"],
+  queryFn: async () => {
+    const { data, error } = await api.GET("/api/v1/weather")
+    if (error) throw new Error(t("weather.failed"))
+    return data
+  },
+})
 
 /** Rilegge la previsione e Stanotte, che dice la notte in corso dalla stessa previsione. */
 export function useRileggi() {

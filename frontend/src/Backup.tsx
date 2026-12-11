@@ -4,7 +4,7 @@ import { useRef } from "react"
 import { Comando, CorniceAvvio, MISURE } from "./PrimoAvvioCornice"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Scheletro } from "./componenti/Scheletro"
@@ -176,13 +176,11 @@ export function ImpostazioniBackup() {
         />
       )}
       {stato.isError && (
-        <Avviso
+        <NonDisponibile
           tipo="blocco"
           formato={formato}
-          segno="!"
           titolo={t("backup.failed")}
-          azione={t("action.retry")}
-          onAzione={() => void stato.refetch()}
+          riprova={() => void stato.refetch()}
         />
       )}
       {dati?.unreadable && (

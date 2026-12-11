@@ -140,6 +140,18 @@ body {
   white-space: normal;
 }
 
+/* A Meteo tile on the phone (#141): «6 h 42 larga · 4 h 58 stretta» is 127 px in a 114 px column,
+   it ran over the padding to the border; it wraps instead. */
+[data-formato="telefono"] .al-c-striscia__testo-8 {
+  white-space: normal;
+}
+
+/* Settings skeleton (#141): its wrapper is display contents, so in the 12-column grid it sat in one
+   95 px cell; the whole row, as on Meteo. */
+.al-imp__griglia-2 > .al-c-scheletro__blocco-1 > .al-c-scheletro__blocco-2 {
+  grid-column: 1 / -1;
+}
+
 /* Planner list on the phone (Issue #138): scrolled into view, it stops under the sticky head
    (al-c-telaio__riga-11: 44 + 10 + 10) and the page's 12 px gap. */
 [data-formato="telefono"] [data-pagina="planner"] > section {

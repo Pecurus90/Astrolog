@@ -18,7 +18,7 @@ import {
   testa,
 } from "./ArchivioDati"
 import { CarteArchivio, ElencoArchivio } from "./ArchivioRighe"
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Filtri, type GruppoFiltri } from "./componenti/Filtri"
 import { useFormato } from "./componenti/formato"
@@ -160,7 +160,7 @@ export function Archivio() {
   if (elenco.isPending && !prima) {
     corpo = <Scheletro formato={formato} carte={scheletro(tel)} testo={t("state.loading")} griglia={tel ? "repeat(2,minmax(0,1fr))" : "repeat(5,minmax(0,1fr))"} gap={tel ? "10px" : "16px"} />
   } else if (!prima) {
-    corpo = <Avviso tipo="pagina" formato={formato} segno="!" titolo={t("archive.failed")} azione={t("action.retry")} onAzione={() => void elenco.refetch()} />
+    corpo = <NonDisponibile formato={formato} titolo={t("archive.failed")} riprova={() => void elenco.refetch()} />
   } else if (prima.whole.rows === 0 && !prima.unresolved) {
     corpo = <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("archive.empty")} testo={t("archive.empty.why")} azione={t("action.addFolders")} onAzione={() => void vai("/impostazioni/cartelle")} />
   } else {

@@ -540,10 +540,10 @@ describe("tessera: una notte nella fila", () => {
   it("la finestra: due bande, l'intervallo usabile, o la parola del cielo", () => {
     const r = (campi: Record<string, unknown>) => tessera(notte(campi), false, false, on).range
     expect(r({ broadband_exposure_s: 7344, narrowband_exposure_s: 5400 })).toBe(
-      "2 h 02 in banda larga, 1 h 30 consigliata banda stretta",
+      "2 h 02 larga \u00b7 1 h 30 stretta",
     )
     expect(r({ broadband_exposure_s: 180, narrowband_exposure_s: 180 })).toBe(
-      "< 6 min in banda larga, < 6 min consigliata banda stretta",
+      "< 6 min larga \u00b7 < 6 min stretta",
     )
     expect(r({ broadband_exposure_s: 144, narrowband_exposure_s: 3600 })).toBe("23–02")
     expect(r({ broadband_exposure_s: 3600, narrowband_exposure_s: 144 })).toBe("23–02")

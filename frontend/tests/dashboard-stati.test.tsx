@@ -21,8 +21,8 @@ describe("gli stati della Dashboard", () => {
       altre: { ...cartelle(0), ...notti([]) },
     })
     expect(await screen.findByText("Per cominciare")).toBeDefined()
-    expect(screen.getByRole("link", { name: "Scegli il sito" }).getAttribute("href")).toBe("/impostazioni/siti")
-    expect(screen.getByRole("link", { name: "Scegli la cartella" }).getAttribute("href")).toBe("/impostazioni/cartelle")
+    expect(screen.getByRole("link", { name: "Seleziona il sito" }).getAttribute("href")).toBe("/impostazioni/siti")
+    expect(screen.getByRole("link", { name: "Seleziona la cartella" }).getAttribute("href")).toBe("/impostazioni/cartelle")
     expect(screen.queryByText("Ore di posa stanotte")).toBeNull()
     expect(screen.getByText("si riempie dopo la prima scansione")).toBeDefined()
     // tavola v80, `monthsEmpty`: anche qui le iniziali per il grafico stretto
@@ -33,7 +33,7 @@ describe("gli stati della Dashboard", () => {
   it("prima volta: il sito c'e', la cartella no; la notte si vede gia'", async () => {
     await montaDashboard({ altre: { ...cartelle(0), ...notti([]) } })
     expect(await screen.findByText("Per cominciare")).toBeDefined()
-    expect(screen.getByText("Scegli la cartella delle riprese")).toBeDefined()
+    expect(screen.getByText("Seleziona la cartella delle riprese")).toBeDefined()
     expect(screen.getByText("Ore di posa stanotte")).toBeDefined()
     expect(screen.queryByText("Da riprendere")).toBeNull()
   })
@@ -72,7 +72,7 @@ describe("gli stati della Dashboard", () => {
       previsione: { fetched_at: null, nights: [], last_request: { at: "2026-09-30T12:05:00.000Z", status: "unreachable" } },
       stanotte: { weather: null },
     })
-    expect(await screen.findByText("Meteo non raggiungibile")).toBeDefined()
+    expect(await screen.findByText("Meteo non risponde")).toBeDefined()
     expect(screen.getByRole("button", { name: "Riprova ora" })).toBeDefined()
     expect(screen.getByText("Buio stanotte, calcolato")).toBeDefined()
     expect(screen.getByText("? senza meteo")).toBeDefined()
@@ -148,14 +148,14 @@ describe("gli stati della Dashboard", () => {
   it("un archivio che ha ancora i suoi frame non e' vuoto, anche senza cartelle attive", async () => {
     await montaDashboard({ altre: cartelle(0) })
     expect(await screen.findByText("Da confermare, 32")).toBeDefined()
-    expect(screen.queryByText("Scegli la cartella delle riprese")).toBeNull()
+    expect(screen.queryByText("Seleziona la cartella delle riprese")).toBeNull()
     expect(screen.queryByText("Per cominciare")).toBeNull()
   })
 
   it("una previsione che vale ancora non e' un meteo che non risponde", async () => {
     await montaDashboard({ previsione: { last_request: { at: "2026-09-30T19:05:00.000Z", status: "unreachable" } } })
     expect(await screen.findByText("Nuvole")).toBeDefined()
-    expect(screen.queryByText("Meteo non raggiungibile")).toBeNull()
+    expect(screen.queryByText("Meteo non risponde")).toBeNull()
     expect(screen.getByText("Le prossime 3 notti")).toBeDefined()
   })
 

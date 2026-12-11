@@ -34,8 +34,9 @@ describe("il Meteo, gli stati della pagina", () => {
     meteo({}, { "/api/v1/weather": { stato: 500, corpo: {} } })
     await apriMeteo()
 
-    const a = await avviso(/^AstroLog non risponde, riprova\.$/)
+    const a = await avviso(/^Previsione non disponibile$/)
     expect(a.segno).toBe("!")
+    expect(a.testo).toBe("AstroLog non risponde, riprova.")
     meteo({ fetched_at: "2026-09-25T15:00:00.000Z", nights: [NOTTE] })
     fireEvent.click(a.azione as HTMLElement)
     expect(await scheda()).toBeDefined()
@@ -141,7 +142,7 @@ describe("il Meteo, gli stati della pagina", () => {
     await scheda()
 
     const seeing = carta(/^Seeing$/)
-    expect(seeing.textContent).toContain("crediti o richieste esauriti. La chiave è buona, riprovo più tardi.")
+    expect(seeing.textContent).toContain("crediti o richieste esauriti. La chiave è buona, AstroLog riprova più tardi.")
     expect(seeing.textContent).not.toContain("chiave Meteoblue non valida")
   })
 })

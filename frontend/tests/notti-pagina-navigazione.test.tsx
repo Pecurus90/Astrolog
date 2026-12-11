@@ -411,7 +411,7 @@ describe("le altre notti dell'elenco", () => {
     fireEvent.click(await screen.findByText("Carica altre"))
     const riprova = await screen.findByText("Riprova")
     expect(riprova.getAttribute("aria-busy")).toBe("false")
-    expect(screen.getByText(/Le altre notti non sono arrivate/)).toBeTruthy()
+    expect(screen.getByText(/Altre notti non disponibili/)).toBeTruthy()
   })
 })
 

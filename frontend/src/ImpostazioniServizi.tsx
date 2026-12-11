@@ -3,7 +3,7 @@ import { useState } from "react"
 
 import { api } from "./api/client"
 import type { components } from "./api/schema"
-import { Avviso } from "./componenti/Avviso"
+import { NonDisponibile } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Scheletro } from "./componenti/Scheletro"
@@ -95,13 +95,11 @@ export function Servizi() {
         />
       )}
       {preferenze.isError && (
-        <Avviso
+        <NonDisponibile
           tipo="blocco"
           formato={formato}
-          segno="!"
           titolo={t("settings.services.failed")}
-          azione={t("action.retry")}
-          onAzione={() => void preferenze.refetch()}
+          riprova={() => void preferenze.refetch()}
         />
       )}
       {preferenze.data &&
@@ -218,7 +216,12 @@ function CartaServizio({ s, fine }: { s: Servizio; fine: string | null }) {
       </div>
       {esito && (
         <p className="al-imp-nota" aria-live="polite">
-          {[SEGNI[esito], t(`settings.services.${esito}`, { servizio: nome })]
+          {[
+            SEGNI[esito],
+            esito === "limited"
+              ? t("meteoblue.limited")
+              : t(`settings.services.${esito}`, { servizio: nome }),
+          ]
             .filter(Boolean)
             .join(" ")}
         </p>

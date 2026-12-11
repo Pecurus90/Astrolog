@@ -6,7 +6,7 @@ import { AnnoDellaDashboard } from "./Anno"
 import { api } from "./api/client"
 import { useProgetti } from "./api/progetti"
 import { useRevisione } from "./api/revisione"
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { TRATTEGGIO } from "./componenti/disegno"
 import { useFormato } from "./componenti/formato"
@@ -394,13 +394,10 @@ export function Dashboard() {
     )
   } else if (!s) {
     corpo = (
-      <Avviso
-        tipo="pagina"
+      <NonDisponibile
         formato={formato}
-        segno="!"
         titolo={t("tonight.failed")}
-        azione={t("action.retry")}
-        onAzione={() => void stanotte.refetch()}
+        riprova={() => void stanotte.refetch()}
       />
     )
   } else {
@@ -412,7 +409,7 @@ export function Dashboard() {
     const cartella: Passo = {
       titolo: t("dashboard.start.folder.title"),
       testo: t("dashboard.start.folder.text"),
-      azione: { l: t("action.chooseFolder"), a: "/impostazioni/cartelle" },
+      azione: { l: t("action.selectFolder"), a: "/impostazioni/cartelle" },
     }
     const passi: Passo[] = !sito
       ? [

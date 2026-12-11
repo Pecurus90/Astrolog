@@ -365,7 +365,7 @@ describe("cerca e ordina", () => {
       "Nessuno in questo gruppo.",
     ])
     fireEvent.change(cerca, { target: { value: " zzz " } })
-    expect(testoDi(l.querySelector(".al-prog__blocco-5"))).toBe("Nessun progetto col nome «zzz».")
+    expect(testoDi(l.querySelector(".al-prog__blocco-5"))).toBe("Nessun risultato per «zzz».")
     fireEvent.change(cerca, { target: { value: "   " } })
     expect(l.querySelector(".al-prog__blocco-5")).toBeNull()
     expect(nomi(l)).toEqual(["M 42", "M 101", "M 51"])

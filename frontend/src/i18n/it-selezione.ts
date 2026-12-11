@@ -11,7 +11,7 @@ export const itSelezione = {
     "Qui guardi i frame e cosa segnano le soglie. Scartare, tenere e spostare si fa dal computer.",
   "selection.settings": "Apri le partenze delle soglie in Impostazioni",
   "selection.settings.title": "Impostazioni \u00b7 Selezione dei frame",
-  "selection.failed": "La selezione non si legge",
+  "selection.failed": "Selezione non disponibile",
   "selection.empty": "Nessuna notte con frame: scansiona le cartelle, poi torna qui.",
   "selection.empty.how": "Vai alle cartelle",
 
@@ -79,7 +79,7 @@ export const itSelezione = {
   "selection.chart.unmeasured":
     "Le misure di questi frame non ci sono ancora: l\u2019app le calcola dopo la scansione. Finch\u00e9 mancano, i frame restano tenuti e le soglie non li toccano.",
   "selection.chart.noSky":
-    "La luminosit\u00e0 del cielo c\u2019\u00e8 solo con L, nessun filtro e a colori: scegli un\u2019altra misura.",
+    "La luminosit\u00e0 del cielo c\u2019\u00e8 solo con L, nessun filtro e a colori: seleziona un\u2019altra misura.",
   "selection.chart.noneMeasured": "Nessun frame misurato in questo filtro.",
   "selection.chart.window.text": "frame {da}\u2013{a} di {n}",
   "selection.chart.bound": "soglia {v}",
@@ -308,9 +308,9 @@ export const itSelezione = {
   "selection.deleteAsk.sub.many":
     "{n} frame \u00b7 {peso} \u00b7 da {c} cartelle in \u00abscartate\u00bb",
   "selection.deleteAsk.forever":
-    "Su questa cartella non c\u2019\u00e8 il cestino: i file si cancellano per sempre. Non si recuperano.",
+    "Su questa cartella non c\u2019\u00e8 il cestino: i file si eliminano per sempre. Non si recuperano.",
   "selection.deleteAsk.mixed":
-    "I file vanno nel cestino del computer. {n} sono su un disco senza cestino: quelli si cancellano per sempre e non si recuperano.",
+    "I file vanno nel cestino del computer. {n} sono su un disco senza cestino: quelli si eliminano per sempre e non si recuperano.",
   "selection.deleteAsk.trash":
     "I file vanno nel cestino del computer: da l\u00ec si possono ancora recuperare.",
   "selection.deleteAsk.only":
@@ -330,9 +330,9 @@ export const itSelezione = {
   "selection.done.returned": "{n} frame riportati alla cartella di prima",
   "selection.done.returned.text": "Restano da scartare finch\u00e9 non li tieni.",
   "selection.done.deleted": "{n} frame eliminati \u00b7 {peso}",
-  "selection.done.deleted.forever": "Erano su un disco senza cestino: cancellati per sempre.",
+  "selection.done.deleted.forever": "Erano su un disco senza cestino: eliminati per sempre.",
   "selection.done.deleted.mixed":
-    "{cestino} nel cestino, {sempre} cancellati per sempre (disco senza cestino).",
+    "{cestino} nel cestino, {sempre} eliminati per sempre (disco senza cestino).",
   "selection.done.deleted.trash": "Sono nel cestino del computer.",
   "selection.partial.title.moved": "Spostati {fatti} di {n} frame",
   "selection.partial.title.returned": "Riportati indietro {fatti} di {n} frame",
@@ -351,15 +351,14 @@ export const itSelezione = {
     "Il disco di {cartella} non risponde: \u00e8 staccato. Ricollegalo, poi riprova.",
   "selection.why.in_use": "{file} \u00e8 aperto in un altro programma. Chiudilo, poi riprova.",
   "selection.why.exists":
-    "In \u00abscartate\u00bb c\u2019\u00e8 gi\u00e0 un file con lo stesso nome: non lo sovrascrivo. Spostalo o rinominalo, poi riprova.",
+    "In \u00abscartate\u00bb c\u2019\u00e8 gi\u00e0 un file con lo stesso nome: AstroLog non lo sovrascrive. Spostalo o rinominalo, poi riprova.",
   "selection.why.exists.back":
-    "Nella cartella di prima c\u2019\u00e8 gi\u00e0 un file con lo stesso nome: non lo sovrascrivo. Spostalo o rinominalo, poi riprova.",
+    "Nella cartella di prima c\u2019\u00e8 gi\u00e0 un file con lo stesso nome: AstroLog non lo sovrascrive. Spostalo o rinominalo, poi riprova.",
   "selection.why.other_disk":
     "\u00abscartate\u00bb \u00e8 su un altro disco: l\u2019app sposta i file solo sullo stesso disco. Togli il collegamento, poi riprova.",
   "selection.why.missing": "Il file non \u00e8 pi\u00f9 al suo posto: scansiona, poi riprova.",
   "selection.why.failed": "Il sistema non dice perch\u00e9. Riprova.",
   "selection.why.trash_changed":
     "Il cestino \u00e8 cambiato da quando hai confermato: rileggi e conferma di nuovo.",
-  "selection.why.worker_busy": "Scansione in corso: riprova al termine.",
   "selection.why.generic": "La richiesta non \u00e8 andata. Riprova.",
 } as const

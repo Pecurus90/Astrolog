@@ -73,7 +73,7 @@ function esitoDellaSonda(
   }
 }
 
-/** The NAS's folders under the data root (tavola `V.nas`): where you are, Seleziona cartella,
+/** The NAS's folders under the data root (tavola `V.nas`): where you are, Seleziona la cartella,
  *  up, back to the data root, the subfolders with Apri. Where you are is what was clicked, not
  *  the answer still on its way: falling back to it, Seleziona would register the folder before. */
 function Sfoglia({
@@ -115,14 +115,14 @@ function Sfoglia({
   const sotto = pronto ? (sfoglia.data?.folders ?? []) : []
   return (
     <div className="al-avvio__colonna-18">
-      <span className="al-avvio__testo-17">{t("wizard.folders.choose")}</span>
+      <span className="al-avvio__testo-17">{t("action.selectFolder")}</span>
       <div className="al-avvio__colonna-19">
         <span className="al-avvio__testo-9">{t("settings.folders.nas.here")}</span>
         <span className="al-avvio__testo-18">{dove}</span>
       </div>
       <div className="al-avvio__riga-12">
         <Comando
-          testo={t("wizard.folders.useThis")}
+          testo={t("action.selectFolder")}
           verso={pende ? "rovescio" : "pieno"}
           spento={!pronto}
           occupato={verifica ? t("state.checking") : undefined}

@@ -9,7 +9,7 @@ export const itAttrezzatura = {
   // Il guscio della tavola v82: indice a carte, poi il dettaglio di cio' che scegli.
   "gear.title": "Attrezzatura",
   "gear.index": "Indice dell'attrezzatura",
-  "gear.components": "Componenti",
+  "gear.components": "Strumenti",
   "gear.slotsMissing": "{n} da indicare",
   "gear.rework": "{n} frame da rielaborare",
   // I generi, come si chiamano a schermo. Sono quelli che lo schema conosce: un genere nuovo
@@ -83,7 +83,6 @@ export const itAttrezzatura = {
   // pezzo che cerchi e' nell'elenco -- non ne serve un secondo.
   "gear.write.nameTaken":
     "Nome gi\u00e0 usato da uno strumento dello stesso tipo.",
-  "gear.write.busy": "Scansione in corso: riprova al termine.",
   "gear.write.needName": "Per salvare serve il nome.",
   "gear.write.needRig": "Per salvare servono ottica, camera e focale effettiva.",
   "gear.write.rig.label": "Rinomina {nome}",
@@ -94,7 +93,7 @@ export const itAttrezzatura = {
   "gear.part.toSay": "da indicare",
   "gear.part.byHand": "(scelta a mano)",
   "gear.part.select.label": "Seleziona {parte}",
-  "gear.part.open": "Apri {nome} fra i componenti",
+  "gear.part.open": "Apri {nome} fra gli strumenti",
   "gear.part.title": "{parte} di {nome}",
   "gear.part.field.files": "{parte} (vuoto: dai file)",
   "gear.part.addOne": "aggiungine uno",
@@ -298,9 +297,9 @@ export const itAttrezzatura = {
   "gear.delete.ask": "Eliminare {nome}? Non tiene frame.",
   "gear.delete.leaves": "Esce anche da {setup}.",
   "gear.delete.inUse":
-    "Lo usano {n} frame di {setup}: nessuna ora si perde. Uniscilo a un altro pezzo, se è lo stesso.", // glifo-ok: board text
+    "Lo usano {n} frame di {setup}: nessuna ora si perde. Uniscilo a un altro strumento, se è lo stesso.", // glifo-ok: board text
   "gear.delete.inUse.noRig":
-    "Lo usano {n} frame: nessuna ora si perde. Uniscilo a un altro pezzo, se è lo stesso.", // glifo-ok: board text
+    "Lo usano {n} frame: nessuna ora si perde. Uniscilo a un altro strumento, se è lo stesso.", // glifo-ok: board text
   "gear.delete.inRig": "Fa parte di {setup}: un setup è fatto della sua ottica e della sua camera.", // glifo-ok: board text
   "gear.delete.scanning": "Scansione in corso: si elimina al termine.",
 }

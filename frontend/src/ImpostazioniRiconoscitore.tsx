@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query"
 import type { ReactNode } from "react"
 
-import { Avviso, type SegnoAvviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile, type SegnoAvviso } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
@@ -46,13 +46,10 @@ export function Riconoscitore() {
     )
   } else if (solver.isError) {
     corpo = (
-      <Avviso
-        tipo="pagina"
+      <NonDisponibile
         formato={formato}
-        segno="!"
         titolo={t("settings.solver.failed")}
-        azione={t("action.retry")}
-        onAzione={() => void solver.refetch()}
+        riprova={() => void solver.refetch()}
       />
     )
   } else {

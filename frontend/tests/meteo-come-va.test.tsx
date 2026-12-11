@@ -66,7 +66,7 @@ describe("statoDellaCarta: perche' una carta non ha il suo numero", () => {
       stato: "non disponibile",
       parole: {
         titolo:
-          "Meteoblue non risponde per ora: crediti o richieste esauriti. La chiave è buona, riprovo più tardi.",
+          "Meteoblue non risponde per ora: crediti o richieste esauriti. La chiave è buona, AstroLog riprova più tardi.",
         testo: "",
         pillola: "si riprova più tardi",
       },
@@ -200,7 +200,7 @@ describe("Come va: gli altri fattori", () => {
     expect(righe(finiti.carta).find((r) => r[0] === "Seeing")).toEqual([
       "Seeing",
       "? si riprova più tardi",
-      "Meteoblue non risponde per ora: crediti o richieste esauriti. La chiave è buona, riprovo più tardi.",
+      "Meteoblue non risponde per ora: crediti o richieste esauriti. La chiave è buona, AstroLog riprova più tardi.",
     ])
   })
   it("una misura che va sul grafico si accende toccandola; una accesa resta com'e'", () => {

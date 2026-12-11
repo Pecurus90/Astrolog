@@ -9,7 +9,7 @@ export const enAttrezzatura = {
   "gear.failed": "Equipment not available",
   "gear.title": "Equipment",
   "gear.index": "Equipment index",
-  "gear.components": "Components",
+  "gear.components": "Instruments",
   "gear.slotsMissing": "{n} to specify",
   "gear.rework": "{n} frames to reprocess",
   "gear.kind.optics": "Telescopes and lenses",
@@ -72,7 +72,6 @@ export const enAttrezzatura = {
   "gear.write.wrongKind": "Optics and camera must be selected from instruments of the matching type.",
   "gear.write.nameTaken":
     "Name already used by an instrument of the same type.",
-  "gear.write.busy": "Scan in progress: try again when it ends.",
   "gear.write.needName": "A name is required to save.",
   "gear.write.needRig": "Optics, camera and effective focal length are required to save.",
   "gear.write.rig.label": "Rename {nome}",
@@ -82,12 +81,12 @@ export const enAttrezzatura = {
   "gear.part.toSay": "to specify",
   "gear.part.byHand": "(chosen by hand)",
   "gear.part.select.label": "Select {parte}",
-  "gear.part.open": "Open {nome} in components",
+  "gear.part.open": "Open {nome} in instruments",
   "gear.part.title": "{parte} of {nome}",
   "gear.part.field.files": "{parte} (empty: from the files)",
   "gear.part.addOne": "add one",
   "gear.train": "Optical train",
-  "gear.train.note": "Not to scale. Select a piece to open it.",
+  "gear.train.note": "Not to scale. Select an instrument to open it.",
   "gear.train.label": "Optical train of {nome}, not to scale",
   "gear.train.piece": "{tipo}: {nome}",
   "gear.train.open": "{tipo}: {nome}, open",
@@ -282,9 +281,9 @@ export const enAttrezzatura = {
   "gear.delete.ask": "Delete {nome}? It holds no frames.",
   "gear.delete.leaves": "It also leaves {setup}.",
   "gear.delete.inUse":
-    "{n} frames of {setup} use it: no hours are lost. Merge it with another piece if it is the same one.",
+    "{n} frames of {setup} use it: no hours are lost. Merge it with another instrument if it is the same one.",
   "gear.delete.inUse.noRig":
-    "{n} frames use it: no hours are lost. Merge it with another piece if it is the same one.",
+    "{n} frames use it: no hours are lost. Merge it with another instrument if it is the same one.",
   "gear.delete.inRig": "It is part of {setup}: a rig is made of its optics and its camera.",
   "gear.delete.scanning": "Scan in progress: it deletes when it ends.",
 }

@@ -79,10 +79,10 @@ describe("Da confermare -- i file che non dicono che file sono", () => {
     applicaSpento()
   })
 
-  it("le prove dicono la notte e la durata, coi frame senza durata", async () => {
+  it("le prove dicono la notte e l integrazione, coi frame senza durata", async () => {
     aperta()
     const cartella = riga(await vaiASezione(/frame senza tipo/i), "D:/Astro/2024-05-17/dark")
-    expect(prove(cartella)).toEqual(["Notte=17 mag 2024", "Durata=2 h · 3 senza durata"])
+    expect(prove(cartella)).toEqual(["Notte=17 mag 2024", "Integrazione=2 h · 3 senza durata"])
   })
 
   it("la risposta porta la cartella e che file sono", async () => {

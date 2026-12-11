@@ -42,7 +42,7 @@ describe("la domanda in Progetti", () => {
     await apri()
     expect(
       within(await domanda()).getByText(
-        "1 oggetto già ripreso. Finito resta in Archivio; In corso diventa un progetto con le ore già fatte, l'obiettivo lo scrivi tu. Si chiede una volta.",
+        "1 oggetto già ripreso. Finito resta in Archivio; In corso diventa un progetto con le ore fatte, l'obiettivo lo scrivi tu. Si chiede una volta.",
       ),
     ).toBeDefined()
   })
@@ -149,7 +149,7 @@ describe("la domanda sulla Dashboard", () => {
     )
     expect(d.querySelector(".al-dash__testo-3")?.textContent).toBe("Quali progetti sono finiti?")
     expect(d.querySelector(".al-dash__colonna-1 > .al-dash__testo-4")?.textContent).toBe(
-      "1 oggetto ripreso. Finito resta in Archivio; In corso diventa un progetto, con le ore già fatte. Si chiede una volta.",
+      "1 oggetto ripreso. Finito resta in Archivio; In corso diventa un progetto, con le ore fatte. Si chiede una volta.",
     )
     expect(within(d).getByRole("button", { name: "Tutti finiti" }).className).toBe(
       "al-bottone al-bottone--pieno al-bottone--piccolo",
@@ -166,7 +166,7 @@ describe("la domanda sulla Dashboard", () => {
     expect(tondo.style.background).toBe("var(--carta)")
     expect(tondo.style.color).toBe("var(--testo)")
     expect(d.querySelector(".al-dash__testo-4")?.textContent).toBe(
-      "4 oggetti ripresi. Finito resta in Archivio; In corso diventa un progetto, con le ore già fatte. Si chiede una volta.",
+      "4 oggetti ripresi. Finito resta in Archivio; In corso diventa un progetto, con le ore fatte. Si chiede una volta.",
     )
     const tutti = within(d).getByRole("button", { name: "Tutti finiti" })
     expect(tutti.className).toBe("al-bottone al-bottone--pieno ")

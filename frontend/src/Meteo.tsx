@@ -4,7 +4,7 @@ import { useNavigate } from "react-router"
 
 import { api } from "./api/client"
 import { useAggiorna, usePrevisione, useRileggi } from "./api/previsione"
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
@@ -162,13 +162,10 @@ export function Meteo() {
     )
   } else if (!detto) {
     corpo = (
-      <Avviso
-        tipo="pagina"
+      <NonDisponibile
         formato={formato}
-        segno="!"
-        titolo={t("state.unreachable")}
-        azione={t("action.retry")}
-        onAzione={() => void meteo.refetch()}
+        titolo={t("weather.failed")}
+        riprova={() => void meteo.refetch()}
       />
     )
   } else {

@@ -84,7 +84,7 @@ aggiungi un'altra. Prima di registrarne una l'app la **guarda** e ti dice quanti
 dentro, cosi' ti accorgi subito se hai puntato la cartella sbagliata. Dove l'app ha una radice dei
 dati -- e' il caso del NAS -- le cartelle si **scelgono da un elenco** invece di scrivere il
 percorso a mano: entri dentro con un clic, risali con *Cartella superiore*, e quando sei dove
-vuoi premi *Seleziona cartella*. L'elenco parte dalla cartella dei dati e non esce da li'.
+vuoi premi *Seleziona la cartella*. L'elenco parte dalla cartella dei dati e non esce da li'.
 
 Se l'app non trova **ASTAP** sul tuo computer, aggiunge un **sesto passo**: ASTAP e' il
 programma gratuito con cui l'app riconosce cosa hai ripreso, confrontando le tue foto col cielo.
@@ -193,7 +193,7 @@ Poi **Siti**: da dove osservi. Ci trovi i posti che hai dichiarato, con le loro
 coordinate e che cielo hanno, e uno segnato **predefinito** -- e' quello da cui l'app calcola le notti
 e l'altezza degli oggetti; gli altri servono alle uscite. Di ognuno puoi modificare nome,
 coordinate e cielo (*Modifica*), impostarlo come predefinito (*Imposta come predefinito*), o
-rimuoverlo (*Rimuovi*). **Il cielo si corregge quando vuoi**:
+eliminarlo (*Elimina il sito*). **Il cielo si corregge quando vuoi**:
 cambia davvero -- un lampione nuovo, un quartiere che spegne di notte -- e prima lo sceglievi una
 volta al primo avvio e restava li'. Se non sai che cielo hai, lo lasci in bianco: il sito funziona
 lo stesso, quello che manca e' il confronto fra una notte e l'altra quando cambi posto.
@@ -352,12 +352,12 @@ altre 2 notti* apre le altre.
 
 Quando manca qualcosa, la parte che manca lo dice, e il resto resta:
 
-- **Senza un sito** la pagina mostra *Per cominciare*: scegli il sito e, se manca, la cartella
+- **Senza un sito** la pagina mostra *Per cominciare*: *Seleziona il sito* e, se manca, la cartella
   delle riprese.
 - **Senza una cartella d'archivio** *Per cominciare* propone la cartella; stanotte, la Luna e il
   meteo ci sono gia', perche' dipendono solo dal sito.
 - **Durante la prima scansione** *Per cominciare* dice quanti file ha letto su quanti e quanto
-  manca; i casi da confermare arrivano a scansione finita.
+  manca; le domande da confermare arrivano a scansione finita.
 - **Finita la prima scansione**, quando l'app ha riconosciuto gli oggetti, la carta *Prima
   scansione finita* chiede una volta *Quali progetti sono finiti?*: *Tutti finiti* lascia tutto in
   Archivio, *Scelgo io* ti porta in *Da confermare* a scegliere oggetto per oggetto, *Decido dopo*
@@ -550,7 +550,7 @@ online non parte, e l'app te lo dice.
 **Le liste.** Toccando la ricerca compaiono tre liste pronte: **Migliori di stanotte** (gli
 oggetti che rispettano i Criteri, coi loro numeri dal tuo sito di casa: ore visibili stanotte, fin
 dove sale e a che ora, quanto e' lontano dalla Luna), **Progetti in corso** (ore visibili stanotte
-e ore gia' fatte) e **Le mie riprese** (frame e ore di posa che hai per ogni oggetto). Si vedono le
+e ore fatte) e **Le mie riprese** (frame e ore di posa che hai per ogni oggetto). Si vedono le
 prime 12 righe; *Mostra tutti* le apre tutte.
 
 **I Criteri** restringono *Migliori di stanotte*: altezza minima e per quanto tempo l'oggetto ci
@@ -616,7 +616,7 @@ setup, accanto a ogni filtro vedi le ore fatte e l'obiettivo lo scrivi tu, parte
 **Salvare.** *Salva il progetto* lo mette in *Progetti*; un messaggio ti dice se si puo' iniziare
 e ti lascia *Annulla*. Un oggetto ha **un progetto per setup**: se ne ha gia' uno con lo stesso
 setup il pulsante diventa *Aggiorna il progetto* e aggiorna quello. Se su un progetto gia'
-cominciato cambi rotazione o mosaico, l'app prima ti dice quante ore gia' riprese non
+cominciato cambi rotazione o mosaico, l'app prima ti dice quante ore fatte non
 conterebbero piu', e decidi tu. Un oggetto che dal tuo sito non sale si salva lo stesso (*Salva
 lo stesso*, per un altro sito); un setup virtuale no.
 
@@ -906,8 +906,8 @@ In cima leggi **quante domande aspettano**. A sinistra c'e' l'**indice** delle s
 ognuna quante domande sono ancora senza risposta, o una spunta quando le hai risposte tutte; un
 clic ti porta alla scheda. Sul telefono, e in una finestra stretta, la pagina ha un'altra forma: prima vedi l'elenco dei
 **tipi di domanda** (*Filtri*, *Oggetti*...), ognuno con quante risposte ha e in che stato; toccandone
-uno vedi **un caso alla volta**, con in alto *Tutti i tipi* e *caso 1 di 2*, e in fondo *Caso
-prima* e *Caso dopo* (ai due capi, *Tipo prima* e *Tipo dopo*). Le risposte sono le stesse, e
+uno vedi **una domanda alla volta**, con in alto *Tutti i tipi* e *domanda 1 di 2*, e in fondo *Domanda
+prima* e *Domanda dopo* (ai due capi, *Tipo prima* e *Tipo dopo*). Le risposte sono le stesse, e
 *Applica* resta in fondo. Se fra le modifiche c'e'
 un'**unione di strumenti**, la barra in fondo te lo dice prima di *Applica*: e' l'unica risposta
 che non si annulla. Mentre l'app applica, la pagina si ferma; l'esito si chiude con *Chiudi*.

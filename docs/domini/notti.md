@@ -152,7 +152,7 @@ nome, "senza filtro" ultimo (`vocab/filters.DISPLAY_ORDER`). **Un colore per ban
 durata dell'archivio intero, e «Le copie calibrate non sono contate.»
 
 **Fuori da ogni notte, tre voci con la loro risposta** (DECISIONI v65, 5.2; Marco, 6/11/2026):
-*da confermare* («aspettano una risposta») porta a Da confermare; *senza sito* («scegli il sito:
+*da confermare* («aspettano una risposta») porta a Da confermare; *senza sito* («seleziona il sito:
 entrano nelle notti») dove si sceglie il sito (Impostazioni › Sito: sono i frame senza nessun sito
 o col fuso che non si riconosce; quelli lontani da ogni sito sono gia' fra *da confermare*); *senza
 data* («scrivi la data o la notte della cartella») a Da confermare, sezione dei frame senza data.
@@ -165,7 +165,7 @@ risposta" (contratto del 9/2026): la data la scrivi tu, in Da confermare
 sole», una riga sopra le notti che ci sono gia'.
 
 **Non avere notti ha cinque motivi, e cinque risposte** (tavola, 279-286): *Nessuna cartella
-scelta* (Scegli la cartella); *Nessun frame nelle cartelle* (Aggiungi cartelle); *Nessun sito*
+scelta* (Seleziona la cartella); *Nessun frame nelle cartelle* (Aggiungi cartelle); *Nessun sito*
 (Aggiungi sito: una notte e' una data piu' un luogo, e senza sito non nasce mai); *Scansione in
 corso* (nessuna azione: e' solo da aspettare); *Tutti i frame aspettano una risposta* (Apri Da
 confermare). Il sito che c'e' ma senza fuso riconoscibile ricade in *Nessun sito*: il gesto e'

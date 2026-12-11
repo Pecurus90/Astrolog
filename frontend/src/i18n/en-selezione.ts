@@ -10,7 +10,7 @@ export const enSelezione = {
     "Here you look at the frames and what the thresholds flag. Discarding, keeping and moving are done from the computer.",
   "selection.settings": "Open the threshold defaults in Settings",
   "selection.settings.title": "Settings \u00b7 Frame selection",
-  "selection.failed": "The selection cannot be read",
+  "selection.failed": "Selection not available",
   "selection.empty": "No night with frames: scan the folders, then come back here.",
   "selection.empty.how": "Go to folders",
 
@@ -79,7 +79,7 @@ export const enSelezione = {
   "selection.chart.unmeasured":
     "The measures for these frames are not there yet: the app computes them after the scan. Until then the frames stay kept and the thresholds do not touch them.",
   "selection.chart.noSky":
-    "Sky brightness exists only with L, no filter and colour: choose another measure.",
+    "Sky brightness exists only with L, no filter and colour: select another measure.",
   "selection.chart.noneMeasured": "No frame measured in this filter.",
   "selection.chart.window.text": "frames {da}\u2013{a} of {n}",
   "selection.chart.bound": "threshold {v}",
@@ -294,7 +294,7 @@ export const enSelezione = {
   "selection.bar": "Selected frames",
   "selection.bar.one": "{n} selected",
   "selection.bar.many": "{n} selected",
-  "selection.bar.clear": "Clear the selection",
+  "selection.bar.clear": "Remove the selection",
   "selection.moveAsk.title": "Move {n} frames to \u201cscartate\u201d?",
   "selection.moveAsk.text":
     "The files go to the \u201cscartate\u201d folder, in the archive root, with the same path: stacking no longer sees them. You can bring them back whenever you like.",
@@ -350,15 +350,14 @@ export const enSelezione = {
     "The disk of {cartella} is not responding: it is disconnected. Reconnect it, then try again.",
   "selection.why.in_use": "{file} is open in another program. Close it, then try again.",
   "selection.why.exists":
-    "There is already a file with the same name in \u201cscartate\u201d: I will not overwrite it. Move or rename it, then try again.",
+    "There is already a file with the same name in \u201cscartate\u201d: AstroLog does not overwrite it. Move or rename it, then try again.",
   "selection.why.exists.back":
-    "There is already a file with the same name in the previous folder: I will not overwrite it. Move or rename it, then try again.",
+    "There is already a file with the same name in the previous folder: AstroLog does not overwrite it. Move or rename it, then try again.",
   "selection.why.other_disk":
     "\u201cscartate\u201d is on another disk: the app moves files only within the same disk. Remove the link, then try again.",
   "selection.why.missing": "The file is no longer in its place: scan, then try again.",
   "selection.why.failed": "The system does not say why. Try again.",
   "selection.why.trash_changed":
     "The trash has changed since you confirmed: read again and confirm once more.",
-  "selection.why.worker_busy": "Scan running: try again when it ends.",
   "selection.why.generic": "The request did not go through. Try again.",
 } as const

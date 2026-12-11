@@ -154,7 +154,7 @@ describe("le liste", () => {
   it("Progetti in corso: ore fatte sull'obiettivo e il setup; senza obiettivo solo le fatte", async () => {
     await apriPlanner()
     await apriLista(/^Progetti in corso/)
-    expect(screen.getByText("ore visibili stanotte e ore già fatte")).toBeDefined()
+    expect(screen.getByText("ore visibili stanotte e ore fatte")).toBeDefined()
     expect(screen.getByText("in corso")).toBeDefined()
     expect(screen.getByText("1 h di 4 h · Rifrattore")).toBeDefined()
     expect(screen.getByText("1 h 30 ·")).toBeDefined()
@@ -288,7 +288,7 @@ describe("la ricerca", () => {
     await apriPlanner("/planner?formato=desktop", { "/api/v1/planner/search": NOMI })
     const campo = await cerca()
     fireEvent.change(campo, { target: { value: "m 3" } })
-    fireEvent.click(await screen.findByRole("button", { name: "Cancella la ricerca" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Togli la ricerca" }))
     expect((campo as HTMLInputElement).value).toBe("")
     fireEvent.change(campo, { target: { value: "m 3" } })
     fireEvent.keyDown(campo, { key: "Escape" })

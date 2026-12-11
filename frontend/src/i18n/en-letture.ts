@@ -6,7 +6,7 @@
 export const enLetture = {
   "settings.scans.intro":
     "Past scans, the most recent on top: how long it took, what went in, what was left out and why.", // glifo-ok: board text
-  "settings.scans.failed": "Scans not available.",
+  "settings.scans.failed": "Scans not available",
   "settings.scans.none": "No scans yet",
   "settings.scans.none.how": "Add a folder in “Folders and scan” and start the first one.", // glifo-ok: board text
   "settings.scans.when": "{giorno}, {ora}",
@@ -28,11 +28,11 @@ export const enLetture = {
   "settings.scans.reason": "Reason",
   "settings.scans.stop": "Stop",
   "settings.scans.why.root_unreachable":
-    "The folder {cartella} is not responding: reading not completed. Check the drive and try again; it resumes where it stopped.",
-  "settings.scans.why.internal_error": "Internal error while reading {cartella}: details in the log.",
-  "settings.scans.why.database_error": "The database did not respond while reading {cartella}: details in the log.",
+    "The folder {cartella} is not reachable: scan not completed. Check the drive and try again; it resumes where it stopped.",
+  "settings.scans.why.internal_error": "Internal error while scanning {cartella}: details in the log.",
+  "settings.scans.why.database_error": "The database did not respond while scanning {cartella}: details in the log.",
   "settings.scans.why.left_open":
-    "AstroLog closed while reading {cartella}. Try again; it resumes where it stopped.", // glifo-ok: board text
+    "AstroLog closed while scanning {cartella}. Try again; it resumes where it stopped.", // glifo-ok: board text
   "settings.scans.out.unchanged": "{n} already in the archive", // glifo-ok: board text
   "settings.scans.out.duplicates": "{n} duplicates",
   "settings.scans.out.duplicates.one": "1 duplicate",

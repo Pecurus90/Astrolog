@@ -117,7 +117,7 @@ describe("il calendario delle notti riprese", () => {
       "1 notte in 1 mese · tocca un giorno acceso",
     )
     expect(within(c).getByText("Novembre 2026")).toBeDefined()
-    expect(within(c).getByText("notte ripresa per questo progetto")).toBeDefined()
+    expect(within(c).getByText("notte di ripresa per questo progetto")).toBeDefined()
     const prima = within(c).getByRole("link", { name: "Mese prima" })
     const dopo = within(c).getByRole("link", { name: "Mese dopo" })
     expect(prima.getAttribute("aria-disabled")).toBe("true")

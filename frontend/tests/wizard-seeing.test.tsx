@@ -83,7 +83,7 @@ describe("il passo Seeing del primo avvio", () => {
     )
     // rilette, dicono la fine della chiave salvata e offrono di toglierla
     await waitFor(() => expect(avvisi()[0]).toBe("✓ Chiave salvata (termina con ...1234)."))
-    expect(screen.getByRole("button", { name: /^rimuovi chiave$/i })).toBeDefined()
+    expect(screen.getByRole("button", { name: /^togli la chiave$/i })).toBeDefined()
   })
 
   it("crediti finiti: la chiave si salva, la frase lo dice e il campo si vuota", async () => {
@@ -92,7 +92,7 @@ describe("il passo Seeing del primo avvio", () => {
     fireEvent.click(salva())
     await waitFor(() =>
       expect(avvisi()).toContain(
-        "! Meteoblue non risponde per ora: crediti o richieste esauriti. La chiave è buona, riprovo più tardi.",
+        "! Meteoblue non risponde per ora: crediti o richieste esauriti. La chiave è buona, AstroLog riprova più tardi.",
       ),
     )
     expect(campo().value).toBe("")
@@ -112,7 +112,7 @@ describe("il passo Seeing del primo avvio", () => {
         expect(avvisi()).toEqual(["? Nessuna chiave: seeing non disponibile.", frase]),
       )
       expect(campo().value).toBe("sbagliata")
-      expect(screen.queryByRole("button", { name: /^rimuovi chiave$/i })).toBeNull()
+      expect(screen.queryByRole("button", { name: /^togli la chiave$/i })).toBeNull()
     },
   )
 
@@ -218,7 +218,7 @@ describe("il passo Seeing del primo avvio", () => {
     expect(salva().className).toContain("al-bottone--pieno")
     fireEvent.change(campo(), { target: { value: "" } })
 
-    fireEvent.click(screen.getByRole("button", { name: /^rimuovi chiave$/i }))
+    fireEvent.click(screen.getByRole("button", { name: /^togli la chiave$/i }))
     await waitFor(() => expect(avvisi()).toContain("? Chiave rimossa: seeing non disponibile."))
     expect(mandate().map((s) => s.corpo)).toEqual([{ key: "" }])
   })

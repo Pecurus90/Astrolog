@@ -59,7 +59,7 @@ export const itImpostazioni = {
   "settings.solver.none": "ASTAP non trovato.",
   "settings.solver.wrongEnv": "ASTROLOG_ASTAP punta a un file che non esiste: {percorso}",
   "settings.solver.wrongEnv.why":
-    "Cercalo tu la salta; l'analisi si ferma qui finch\u00e9 non scegli un percorso.",
+    "Cercalo tu la salta; l'analisi si ferma qui finch\u00e9 non selezioni un percorso.",
   "settings.solver.foundAt": "{percorso} \u00b7 {come}",
   "settings.solver.from.declared": "percorso inserito manualmente",
   "settings.solver.from.env": "variabile ASTROLOG_ASTAP",
@@ -67,10 +67,10 @@ export const itImpostazioni = {
   "settings.solver.from.known_place": "cartella di installazione predefinita",
   "settings.solver.search": "Cercalo tu",
   "settings.solver.searchedFound": "Trovato in {percorso}",
-  "settings.solver.searchedKeeps": "Il percorso non cambia finch\u00e9 non lo scegli.",
+  "settings.solver.searchedKeeps": "Il percorso non cambia finch\u00e9 non lo selezioni.",
   "settings.solver.searchedNothing": "ASTAP non trovato nel PATH n\u00e9 nelle cartelle di installazione predefinite.",
   "settings.solver.adopt": "Usa questo percorso",
-  "settings.solver.failed": "Percorso di ASTAP non disponibile.",
+  "settings.solver.failed": "Percorso di ASTAP non disponibile",
   "settings.solver.cat": "Catalogo {nome}",
   "settings.solver.cat.found": "\u2713 trovato", // glifo-ok: testo della tavola
   "settings.solver.cat.d05": "piccolo, per i campi larghi",
@@ -185,7 +185,7 @@ export const itImpostazioni = {
   "settings.services.key": "Chiave",
   "settings.services.paste": "Incolla la chiave",
   "settings.services.aria": "Chiave di {servizio}",
-  "settings.services.failed": "Servizi non disponibili.",
+  "settings.services.failed": "Servizi non disponibili",
   "settings.services.meteoblue": "Meteoblue",
   "settings.services.meteoblue.what": "Il seeing della notte in secondi d'arco, nel Meteo.",
   "settings.services.meteoblue.without": "Senza la chiave il seeing è solo una stima dal vento in quota, quando è forte: «scarso».", // glifo-ok: testo della tavola
@@ -198,7 +198,6 @@ export const itImpostazioni = {
   "settings.services.ok": "Chiave valida, salvata.",
   "settings.services.removed": "Chiave tolta.",
   "settings.services.refused": "Chiave rifiutata: controlla la chiave sul sito del servizio e incollala di nuovo.",
-  "settings.services.limited": "Meteoblue non risponde per ora: crediti o richieste esauriti. La chiave \u00e8 buona, riprovo pi\u00f9 tardi.",
   "settings.services.unreachable": "{servizio} non risponde: chiave non verificata e non salvata. Riprova più tardi.", // glifo-ok: testo della tavola
   "settings.services.bad_answer": "Risposta non valida da {servizio}: chiave non salvata.",
   "settings.services.spent_today":
@@ -213,20 +212,19 @@ export const itImpostazioni = {
   "settings.folders.frames.kept.one": "1 frame resta in archivio",
   "settings.folders.unreachable.line": "non raggiungibile \u00b7 {frame}",
   "settings.folders.empty": "Nessuna cartella: l'archivio \u00e8 vuoto.",
-  "settings.folders.failed": "Cartelle non disponibili.",
+  "settings.folders.failed": "Cartelle non disponibili",
   "settings.folders.add.title": "Aggiungi una cartella",
   "settings.folders.label": "Percorso della cartella",
   "settings.folders.placeholder": "Dati/Astro/2026",
   "settings.folders.help": "Vengono lette anche le sottocartelle.",
   "settings.folders.help.nas":
-    "Percorso interno al container, non quello del computer: scegli dall'elenco o scrivilo.",
+    "Percorso interno al container, non quello del computer: seleziona dall'elenco o scrivilo.",
   "settings.folders.nas.here": "Cartella corrente:",
   "settings.folders.nas.up": "\u2191 Cartella superiore", // glifo-ok: testo della tavola
   "settings.folders.nas.none": "Nessuna sottocartella.",
-  "settings.folders.nas.select": "Seleziona questa cartella",
   "settings.folders.lookFailed": "Verifica non riuscita.",
   "settings.folders.addFailed": "Aggiunta non riuscita.",
-  "settings.folders.removeFailed": "La cartella non si \u00e8 tolta: AstroLog non risponde, riprova.",
+  "settings.folders.removeFailed": "Cartella non tolta: AstroLog non risponde, riprova.",
   "settings.folders.foundTitle": "File trovati",
   "settings.folders.found.where": "{file} \u00b7 {percorso}",
   // Il conteggio si e' fermato al suo tetto di tempo: e' un pavimento, non un totale.
@@ -251,7 +249,6 @@ export const itImpostazioni = {
   "settings.scan.last": "Ultima scansione {giorno}, {ora}",
   "settings.scan.last.ok": "{nuovi}, nessun problema",
   "settings.scan.last.unread": "{nuovi} \u00b7 {nonLetti}",
-  "settings.scan.never": "Nessuna scansione finora",
   "settings.scan.never.how": "Scansiona legge le cartelle qui accanto.",
   "settings.scan.never.how.phone": "Scansiona legge le cartelle qui sopra.",
   "settings.scan.also":
@@ -302,7 +299,7 @@ export const itImpostazioni = {
   "sites.delete": "Elimina il sito",
   "sites.delete.hasNights": "Ha {n} notti: non si elimina. Le notti restano col loro sito.",
   "sites.delete.hasNights.one": "Ha 1 notte: non si elimina. La notte resta col suo sito.",
-  "sites.delete.isDefault": "\u00c8 il sito predefinito: prima scegline un altro.",
+  "sites.delete.isDefault": "\u00c8 il sito predefinito: prima selezionane un altro.",
   "sites.delete.free": "Non ha notti: si elimina senza perdere niente.",
   "sites.delete.ask": "Eliminare {nome}? Non ha notti.",
   // Impostazioni.dc.html, l'orizzonte (v82, 51-58 e 79-90)
@@ -357,7 +354,7 @@ export const itImpostazioni = {
     "La mappa della luce artificiale dice il cielo senza misure; le misure dei frame, quando bastano, propongono di correggerlo.",
   "sites.sky.note.service.nokey": "Serve la chiave del servizio del cielo, in Servizi.",
   "sites.sky.note.empty":
-    "Nessun cielo: dove serve, i conti lo dicono. Si sceglie una delle quattro vie.",
+    "Nessun cielo: dove serve, i conti lo dicono. Si seleziona una delle quattro vie.",
   "sites.sky.map.failed":
     "La mappa del servizio del cielo non ha risposto: il cielo resta com'era.",
   "sites.sky.prop": "Le misure di {sito} dicono {classe} (SQM {sqm}, {n} notti in {m} mesi).",
@@ -387,7 +384,7 @@ export const itImpostazioni = {
   "sites.new.place.example": "per esempio Monte Grappa",
   "sites.new.chosen": "✓ scelto", // glifo-ok: testo della tavola
   "sites.new.choose": "›", // glifo-ok: testo della tavola
-  "sites.new.none": "Nessun luogo con questo nome: prova un altro nome o scrivi le coordinate.",
+  "sites.new.none": "Nessun risultato per \u00ab{q}\u00bb: prova un altro nome o scrivi le coordinate.",
   "sites.new.lat.example": "45,87 N",
   "sites.new.lon.example": "11,80 E",
   "sites.new.name": "Nome",
@@ -400,7 +397,7 @@ export const itImpostazioni = {
   "settings.site.title": "Siti di osservazione",
   "settings.site.what":
     "Il sito predefinito \u00e8 usato per le notti, Stanotte e il Meteo.",
-  "settings.site.failed": "Siti non disponibili.",
+  "settings.site.failed": "Siti non disponibili",
   "settings.backup": "Backup",
   // SezioneServizi.dc.html, Backup (v82); la nota corretta: le chiavi restano nel file (Marco 16/11)
   "backup.intro":
@@ -425,7 +422,7 @@ export const itImpostazioni = {
   "backup.folderRefused": "Nel file c'\u00e8 una cartella che qui non si pu\u00f2 usare: {percorso}. Non ho importato niente.",
   "backup.exportFailed": "Esportazione non riuscita.",
   "backup.importFailed": "Importazione non riuscita.",
-  "backup.failed": "Stato del backup non disponibile.",
+  "backup.failed": "Stato del backup non disponibile",
   "backup.count.answers": "conferme",
   "backup.count.sites": "siti",
   "backup.count.folders": "cartelle",
@@ -438,13 +435,13 @@ export const itImpostazioni = {
   // Impostazioni.dc.html, Selezione dei frame (v82, 151-172); gruppo con offset e binning (ADR 0050)
   "settings.selection": "Selezione dei frame",
   "settings.selection.sub": "le partenze delle soglie, per setup e filtro",
-  "settings.selection.failed": "Partenze non disponibili.",
+  "settings.selection.failed": "Partenze non disponibili",
   "settings.selection.empty":
     "Nessun setup con frame misurati: le partenze si scelgono per setup e filtro. Scansiona le cartelle, poi torna qui.",
   "settings.selection.setup": "Setup",
   "settings.selection.filter": "Filtro",
   "settings.selection.under":
-    "{setup} \u00b7 {filtro} \u00b7 valgono per ogni gruppo di questo setup e filtro (oggetto, tempo di posa, guadagno, offset e binning), finch\u00e9 nella Selezione non le cambi per un gruppo.",
+    "{setup} \u00b7 {filtro} \u00b7 valgono per ogni gruppo di questo setup e filtro (oggetto, posa, guadagno, offset e binning), finch\u00e9 nella Selezione non le cambi per un gruppo.",
   "settings.selection.cmp": "Confronto per {misura}",
   "settings.selection.value": "Valore per {misura}",
   "settings.selection.kind": "Come si conta {misura}",
@@ -464,7 +461,7 @@ export const itImpostazioni = {
     "il peso con cui si integra \u00b7 Rousseeuw & Croux 1993",
   "settings.selection.src.trails": "ogni scia trovata dall'app (da 0 a 16 per frame)",
   "settings.selection.src.sky_rate":
-    "si confronta fra tempi di posa diversi \u00b7 Rousseeuw & Croux 1993",
+    "si confronta fra frame con posa diversa \u00b7 Rousseeuw & Croux 1993",
   "settings.selection.src.moon_altitude":
     "dall'orizzonte, quando sorge: come la regola della Luna",
   "settings.selection.src.moon_separation": "nessuna convenzione: scegli tu",
@@ -478,7 +475,7 @@ export const itImpostazioni = {
     "Una soglia segna il frame da scartare; lo spostamento in \u00abscartate\u00bb lo fai tu, e si annulla.",
   "settings.selection.how.hand": "La scelta a mano vince sempre, anche se poi cambi la soglia.",
   "settings.selection.how.group":
-    "Il gruppo \u00e8 oggetto, setup, filtro, tempo di posa, guadagno, offset e binning, con tutte le notti. Le soglie rispetto al gruppo si contano l\u00ec, sui frame misurati; sotto 10 frame tacciono e lo dicono.",
+    "Il gruppo \u00e8 oggetto, setup, filtro, posa, guadagno, offset e binning, con tutte le notti. Le soglie rispetto al gruppo si contano l\u00ec, sui frame misurati; sotto 10 frame tacciono e lo dicono.",
   "settings.selection.how.relative":
     "Rispetto al gruppo: quanto un frame si allontana dalla mediana, in dispersioni del gruppo; la partenza \u00e8 {k}. L'eccentricit\u00e0 si conta sul setup e solo verso l'alto: le stelle le allunga il setup.",
   "settings.selection.how.limit":

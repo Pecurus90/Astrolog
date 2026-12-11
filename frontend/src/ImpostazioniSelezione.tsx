@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useContext, useState } from "react"
 
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { useFormato } from "./componenti/formato"
 import { Pillola } from "./componenti/Pillola"
@@ -111,13 +111,10 @@ export function SelezioneDeiFrame() {
     )
   } else if (partenze.isError) {
     corpo = (
-      <Avviso
-        tipo="pagina"
+      <NonDisponibile
         formato={formato}
-        segno="!"
         titolo={t("settings.selection.failed")}
-        azione={t("action.retry")}
-        onAzione={() => void partenze.refetch()}
+        riprova={() => void partenze.refetch()}
       />
     )
   } else if (partenze.data.setups.length === 0) {

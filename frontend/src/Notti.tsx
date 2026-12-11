@@ -3,7 +3,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { type ReactNode, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 
-import { Avviso, type SegnoAvviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile, type SegnoAvviso } from "./componenti/Avviso"
 import { CalendarioNotti, type GiornoNotti } from "./componenti/CalendarioNotti"
 import { Carta } from "./componenti/Carta"
 import { ESITO, PAROLA } from "./componenti/esito"
@@ -202,7 +202,7 @@ export function Notti() {
   } else if (!prima) {
     // solo senza nessuna pagina: un giro di rinnovo o \u00ABCarica altre\u00BB che falliscono tengono i dati
     corpo = (
-      <Avviso tipo="pagina" formato={formato} segno="!" titolo={t("nights.failed")} azione={t("action.retry")} onAzione={() => void lista.refetch()} />
+      <NonDisponibile formato={formato} titolo={t("nights.failed")} riprova={() => void lista.refetch()} />
     )
   } else if (prima.empty) {
     corpo = <Vuoto pagina={prima} formato={formato} vai={(a) => void vai(a)} />
@@ -562,7 +562,7 @@ function Righe({ righe, formato, vai }: { righe: RigaDiStato[]; formato: Formato
 
 // title, text and action of the empty Nights page, by why it is empty
 const VUOTI: Record<NonNullable<Elenco["empty"]>, { titolo: Chiave; testo: Chiave; azione?: Chiave; dove?: string }> = {
-  no_folders: { titolo: "nights.empty.noFolders", testo: "nights.empty.noFolders.why", azione: "action.chooseFolder", dove: "/impostazioni/cartelle" },
+  no_folders: { titolo: "nights.empty.noFolders", testo: "nights.empty.noFolders.why", azione: "action.selectFolder", dove: "/impostazioni/cartelle" },
   no_frames: { titolo: "nights.empty.noFrames", testo: "nights.empty.noFrames.why", azione: "action.addFolders", dove: "/impostazioni/cartelle" },
   no_site: { titolo: "state.noSite", testo: "nights.empty.noSite.why", azione: "action.addSite", dove: "/impostazioni/siti" },
   reading: { titolo: "nights.empty.reading", testo: "nights.empty.reading.why" },

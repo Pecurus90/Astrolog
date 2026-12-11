@@ -62,7 +62,7 @@ describe("Impostazioni / Scansioni, gli stati della sezione", () => {
 
   it("un elenco che non arriva lo dice, e Riprova lo richiede", async () => {
     await app({ stato: 500, corpo: {} })
-    expect(await screen.findByText("Scansioni non disponibili.")).toBeDefined()
+    expect(await screen.findByText("Scansioni non disponibili")).toBeDefined()
     expect(screen.queryByText("Nessuna scansione ancora")).toBeNull()
     expect(document.querySelector(".al-imp-sezione .al-c-scheletro__blocco-4")).toBeNull()
     const prima = letture()
@@ -147,7 +147,7 @@ describe("Impostazioni / Scansioni, la carta", () => {
     expect(righe(carta)).toEqual([
       "Cartelle=D:\\Astro\\2025",
       "Entrati=4 frame",
-      "Motivo=Errore interno durante la lettura di D:\\Astro\\2025: dettagli nel log.",
+      "Motivo=Errore interno durante la scansione di D:\\Astro\\2025: dettagli nel log.",
     ])
     const valori = [...carta.querySelectorAll(".al-imp-valore")].map((v) => v.className)
     expect(valori).toEqual([

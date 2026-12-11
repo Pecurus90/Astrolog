@@ -175,7 +175,7 @@ describe("la carta Progetti in corso", () => {
     const c = within(await screen.findByRole("region", { name: "Prima scansione finita" }))
     expect(
       c.getByText(
-        "5 oggetti ripresi. Finito resta in Archivio; In corso diventa un progetto, con le ore già fatte. Si chiede una volta.",
+        "5 oggetti ripresi. Finito resta in Archivio; In corso diventa un progetto, con le ore fatte. Si chiede una volta.",
       ),
     ).toBeDefined()
     expect(c.getByRole("link", { name: "Scelgo io ↗" }).getAttribute("href")).toBe(

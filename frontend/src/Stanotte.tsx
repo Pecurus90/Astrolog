@@ -2,6 +2,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 
 import { api } from "./api/client"
+import { PREVISIONE } from "./api/previsione"
 import { Avviso } from "./componenti/Avviso"
 import { ESITO, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import type { components } from "./api/schema"
@@ -60,7 +61,9 @@ export type PastigliaDetta = {
  *  (o se non si legge) apre il pannello che lo dice. */
 export function usePastiglia(): PastigliaDetta {
   const stanotte = useStanotte()
-  const sito = stanotte.data?.site?.name ?? null
+  // enabled false: reads the forecast already in the cache, never asks for it
+  const casa = useQuery({ ...PREVISIONE, enabled: false }).data?.site ?? null
+  const sito = stanotte.data?.site?.name ?? (stanotte.isError ? casa : null)
   if (sito)
     return {
       sito,

@@ -106,7 +106,7 @@ describe("Impostazioni, la Selezione dei frame", () => {
     expect(sezione.textContent).toContain(
       "partenza > 65%, spenta · il limite della Luna delle Impostazioni (regola di ING)",
     )
-    expect(sezione.textContent).toContain("(oggetto, tempo di posa, guadagno, offset e binning)")
+    expect(sezione.textContent).toContain("(oggetto, posa, guadagno, offset e binning)")
     const ecc = within(sezione).getByLabelText("Confronto per Eccentricità") as HTMLSelectElement
     const accesi = (s: HTMLSelectElement) =>
       [...s.options].filter((o) => !o.disabled).map((o) => o.value)
@@ -221,7 +221,8 @@ describe("Impostazioni, la Selezione dei frame", () => {
   it("se AstroLog non risponde lo dice, con Riprova", async () => {
     await vaiAllaSelezione({ detail: "no" }, 500)
 
-    expect(await screen.findByText("Partenze non disponibili.")).toBeTruthy()
+    expect(await screen.findByText("Partenze non disponibili")).toBeTruthy()
+    expect(screen.getByText("AstroLog non risponde, riprova.")).toBeTruthy()
   })
 })
 

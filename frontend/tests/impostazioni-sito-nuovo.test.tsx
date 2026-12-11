@@ -141,7 +141,7 @@ describe("Impostazioni / Nuovo sito", () => {
     fireEvent.click(within(carta).getByText("Cerca"))
     expect(
       await within(carta).findByText(
-        "Nessun luogo con questo nome: prova un altro nome o scrivi le coordinate.",
+        "Nessun risultato per «Zzz»: prova un altro nome o scrivi le coordinate.",
       ),
     ).toBeTruthy()
     expect(within(carta).queryByText("Ricerca non riuscita")).toBeNull()

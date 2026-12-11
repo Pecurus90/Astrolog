@@ -169,7 +169,7 @@ describe("l'anno della Dashboard, desktop", () => {
     // tavola v80, stato J: «0 h» sopra il mese in corso non c'e'
     expect(carta.querySelector(".al-dash__strato-1")).toBeNull()
     const filtri = screen.getByRole("region", { name: "Filtri del 2026" })
-    expect(within(filtri).getByText("Nessuna posa nel 2026, per ora.")).toBeTruthy()
+    expect(within(filtri).getByText("Nessuna posa ancora nel 2026.")).toBeTruthy()
     expect(filtri.querySelector(".al-dash__tondo-10")).toBeNull()
     // tavola 153: la carta dei filtri e' space-between anche vuota
     expect(filtri.style.justifyContent).toBe("space-between")
@@ -246,7 +246,7 @@ describe("l'anno della Dashboard, telefono", () => {
     await apri(anno({ nights: 0, integration_s: 0, per_night_s: null, per_month: 0, filters: [] }), 390)
     const carta = await screen.findByRole("region", { name: "Il 2026" })
     expect(within(carta).getByText("0 notti · media — · 0,0 al mese")).toBeTruthy()
-    expect(within(carta).getByText("Nessuna posa nel 2026, per ora.").style.borderTop).toContain("1px solid")
+    expect(within(carta).getByText("Nessuna posa ancora nel 2026.").style.borderTop).toContain("1px solid")
   })
 
   it("l'anno che non risponde: la carta col titolo e Statistiche, l'avviso dentro (stato R)", async () => {

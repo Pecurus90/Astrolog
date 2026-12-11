@@ -56,9 +56,7 @@ export function useGestiFile(dove: (id: number) => string, nome: (id: number) =>
   const occupato = (e: unknown) => {
     setMessaggio({
       segno: "!",
-      titolo: t(
-        codiceDi(e) === "worker_busy" ? "selection.why.worker_busy" : "selection.why.generic",
-      ),
+      titolo: t(codiceDi(e) === "worker_busy" ? "state.scanBusy" : "selection.why.generic"),
     })
   }
 

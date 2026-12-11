@@ -16,6 +16,7 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import { buioDellaNotte, rileggiOgni } from "../src/Stanotte"
 import {
+  CASA,
   FERMO,
   SALUTE,
   SITO_DI_CASA,
@@ -320,7 +321,26 @@ describe("il pannello di Stanotte", () => {
     await disegna()
     const pannello = await apri(/^stanotte$/i)
     expect((await within(pannello).findByRole("status")).textContent).toContain(
-      "Dati di stanotte non disponibili.",
+      "Dati di stanotte non disponibili",
+    )
+  })
+
+  it("se stanotte non si legge, la Dashboard dice cosa manca e perché, e la pastiglia il sito della previsione", async () => {
+    rispondi({
+      ...STANOTTE,
+      ...CASA,
+      "/api/v1/settings": { stato: 200, corpo: impostazioni(true) },
+      "/api/v1/review": { stato: 200, corpo: { to_confirm: 0, sections: [] } },
+      "/api/health": { stato: 200, corpo: SALUTE },
+      "/api/v1/pipeline/status": { stato: 200, corpo: FERMO },
+      "/api/v1/tonight": { stato: 500, corpo: {} },
+    })
+    await disegna()
+    const pastiglia = await screen.findByRole("link", { name: "Stanotte a Casa: sito, Luna e meteo" })
+    expect(pastiglia.textContent).toBe("StanotteCasa▾")
+    const avviso = await within(screen.getByRole("main")).findByRole("status")
+    expect(avviso.textContent).toContain(
+      "Dati di stanotte non disponibiliAstroLog non risponde, riprova.",
     )
   })
 })

@@ -79,7 +79,7 @@ describe("il backup trovato al primo avvio", () => {
       "/api/v1/backup": { stato: 200, corpo: { ...STATO, offer: "found" } },
     })
     fireEvent.click(await screen.findByRole("button", { name: /^inizia da zero$/i }))
-    expect(await screen.findByText("Stato del backup non disponibile.")).toBeDefined()
+    expect(await screen.findByText("Stato del backup non disponibile")).toBeDefined()
     expect(screen.getByText(/^backup trovato$/i)).toBeDefined()
   })
 
@@ -236,10 +236,10 @@ describe("il backup nelle Impostazioni", () => {
     const stato: Voce = { stato: 200, corpo: STATO }
     await impostazioniBackup({ "/api/v1/backup": stato })
     await screen.findByRole("region", { name: "il file delle risposte" })
-    expect(screen.queryByText("Stato del backup non disponibile.")).toBeNull()
+    expect(screen.queryByText("Stato del backup non disponibile")).toBeNull()
     stato.stato = 500
     tornaSullaScheda()
-    expect(await screen.findByText("Stato del backup non disponibile.")).toBeDefined()
+    expect(await screen.findByText("Stato del backup non disponibile")).toBeDefined()
     const prima = letture()
     fireEvent.click(screen.getByRole("button", { name: "Riprova" }))
     await waitFor(() => expect(letture()).toBeGreaterThan(prima))

@@ -230,7 +230,7 @@ describe("Il backup", () => {
     }
     rispondi(mappa)
     await disegna()
-    expect(await screen.findByText("Stato del backup non disponibile.")).toBeDefined()
+    expect(await screen.findByText("Stato del backup non disponibile")).toBeDefined()
     await new Promise((r) => setTimeout(r, 300))
     expect(chiamate().filter((u) => new URL(u).pathname === "/api/v1/backup").length).toBeLessThan(4)
     expect(screen.queryByText("Caricamento…")).toBeNull()
@@ -244,7 +244,7 @@ describe("Il backup", () => {
     expect(screen.queryByText("Caricamento…")).toBeNull()
     expect(screen.getByRole("heading", { name: "Impostazioni", level: 1 })).toBeDefined()
     lascia()
-    expect(await screen.findByText("Stato del backup non disponibile.")).toBeDefined()
+    expect(await screen.findByText("Stato del backup non disponibile")).toBeDefined()
   })
 
   it("se il backup non dice quando e' stato scritto, la domanda non comincia con un punto", async () => {

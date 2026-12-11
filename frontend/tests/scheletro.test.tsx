@@ -338,7 +338,7 @@ describe("l'ingranaggio e la scansione", () => {
     await disegna()
     const riquadro = within(await apriIngranaggio()).getByRole("group", { name: "Scansione" })
     expect(riquadro.querySelector(".al-c-menu__testo-3")?.textContent).toBe(
-      "Lettura di una cartella non completata. Controlla il disco e riprova. 3412 file letti su 18 430.",
+      "Scansione di una cartella non completata. Controlla il disco e riprova. 3412 file letti su 18 430.",
     )
   })
 
@@ -349,7 +349,7 @@ describe("l'ingranaggio e la scansione", () => {
     await disegna()
     const corpo = await screen.findByRole("main")
     // the delivery's Avviso in a row (v82 `componenti/Avviso` tipo riga), "!" before the words
-    const riga = (await within(corpo).findByText(/Lettura di una cartella non completata/)).closest('[role="status"]') as HTMLElement
+    const riga = (await within(corpo).findByText(/Scansione di una cartella non completata/)).closest('[role="status"]') as HTMLElement
     expect(riga.classList.contains("al-c-avviso__riga-3")).toBe(true)
     expect(riga.textContent?.startsWith("!")).toBe(true)
     fireEvent.click(within(riga).getByRole("button", { name: "Dettagli" }))

@@ -58,11 +58,11 @@ describe("Avviso", () => {
   it.each(forme)(
     "%s on %s wears its own classes and says status",
     (tipo, formato, involucro, tondo) => {
-      render(<Avviso tipo={tipo} formato={formato} titolo="Meteo non raggiungibile" />)
+      render(<Avviso tipo={tipo} formato={formato} titolo="Meteo non risponde" />)
       const avviso = screen.getByRole("status")
       expect(avviso.className).toBe(involucro)
       expect(avviso.querySelector(`.${tondo}`)?.textContent).toBe("!")
-      expect(avviso.textContent).toContain("Meteo non raggiungibile")
+      expect(avviso.textContent).toContain("Meteo non risponde")
     },
   )
 

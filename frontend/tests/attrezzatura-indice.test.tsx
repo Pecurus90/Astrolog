@@ -76,7 +76,7 @@ describe("l indice dell Attrezzatura", () => {
   it("una sezione senza niente non compare, e i componenti si contano tutti, filtri compresi", () => {
     const { nav } = indice(pagina({ rigs: [] }))
     expect(within(nav).queryByRole("heading", { name: /^setup$/i })).toBeNull()
-    const componenti = within(nav).getByRole("region", { name: /componenti/i })
+    const componenti = within(nav).getByRole("region", { name: /strumenti/i })
     expect(within(componenti).getByRole("heading").parentElement?.textContent).toContain("3")
     pulisci()
 

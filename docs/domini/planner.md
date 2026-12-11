@@ -337,7 +337,7 @@ plugin: [`notte-col-plugin.md`](notte-col-plugin.md), passo 44.5.1.
 - **Azioni**: «Reinquadra ↗» o, senza obiettivo, «Scrivi l'obiettivo»: aprono il Planner (44.1); menu
   «Modifica», «Segna come finito» / «Riapri», «Elimina» («Il progetto sparisce. I frame restano nell'archivio.»).
 - **Modifiche** (Marco): ore, filtri e tempi di posa sempre liberi. Inquadratura, griglia o setup su un
-  progetto iniziato: «{durata} gia' riprese non conterebbero piu'.» · «Salva lo stesso» /
+  progetto iniziato: «{durata} fatte non conterebbero piu'.» · «Salva lo stesso» /
   «Annulla», contato sui frame veri. Supera «griglia congelata» (`ereditato.md` A).
 - **«Reinquadra ↗»** riapre il Planner con inquadratura, griglia, setup e ore com'erano: e' la via
   per rifare l'inquadratura e per dare l'obiettivo a un progetto gia' cominciato (DECISIONI v72).

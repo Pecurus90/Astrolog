@@ -178,7 +178,7 @@ describe("Cartelle", () => {
     const chiede = await within(carta).findByRole("alertdialog")
     fireEvent.click(within(chiede).getByRole("button", { name: "Togli la cartella" }))
 
-    expect(await within(chiede).findByText(/la cartella non si è tolta/i)).toBeDefined()
+    expect(await within(chiede).findByText(/cartella non tolta/i)).toBeDefined()
   })
 
   it("Verifica di Sposta guarda senza spostare, e Usa questo percorso sposta", async () => {
@@ -369,7 +369,7 @@ describe("Cartelle", () => {
 
     expect(await within(carta).findByRole("button", { name: /astro/ })).toBeDefined()
     expect(within(carta).getByText(/percorso interno al container/i)).toBeDefined()
-    fireEvent.click(within(carta).getByRole("button", { name: "Seleziona questa cartella" }))
+    fireEvent.click(within(carta).getByRole("button", { name: "Seleziona la cartella" }))
     await waitFor(() =>
       expect(scritture().some((s) => s.url.endsWith("/folders/probe") && (s.corpo as { root_path: string }).root_path === "/data")).toBe(true),
     )
@@ -392,7 +392,7 @@ describe("Scansione", () => {
     await vaiAlleCartelle()
     const carta = await scansione()
 
-    expect(within(carta).getByText("Nessuna scansione finora")).toBeDefined()
+    expect(within(carta).getByText("Nessuna scansione ancora")).toBeDefined()
     fireEvent.click(within(carta).getByRole("button", { name: "Scansiona" }))
     await waitFor(() => expect(scritta("POST", "/api/v1/scan")).toBe(true))
   })

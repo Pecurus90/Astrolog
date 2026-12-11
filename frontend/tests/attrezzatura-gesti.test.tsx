@@ -409,7 +409,7 @@ describe("i gesti sull attrezzatura", () => {
     expect(elimina.getAttribute("aria-disabled")).toBe("true")
     expect(
       screen.getByText(
-        "Lo usano 120 frame di Il grande: nessuna ora si perde. Uniscilo a un altro pezzo, se è lo stesso.",
+        "Lo usano 120 frame di Il grande: nessuna ora si perde. Uniscilo a un altro strumento, se è lo stesso.",
       ),
     ).toBeDefined()
     fireEvent.click(elimina)

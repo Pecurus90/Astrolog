@@ -99,7 +99,7 @@ export function latiDellaRipresa(
               t("frame.tonight.stretch", { da: oraDelSito(x.starts_at), a: oraDelSito(x.ends_at) }),
             )
             .join(" \u00b7 ")
-        : t("dashboard.band.noHours"),
+        : "",
     }
   }
   return [lato("broadband", s.broadband_dark_s), lato("narrowband", s.narrowband_dark_s)]

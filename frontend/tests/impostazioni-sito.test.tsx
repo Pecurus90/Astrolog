@@ -5,11 +5,14 @@
  * numero, che Elimina si spegne col suo perche', che una via scrive solo col gesto che dice un
  * cielo, e che il nuovo sito non manda come «scritta a mano» l'altitudine del modello.
  */
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+
 import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 
 import type { SiteOut as Sito } from "../src/api/tipi"
-import { SALUTE, SITO_DI_CASA, SPINA, STANOTTE, chiamate, disegna, impostazioni, pulisci, rispondi, scritture, vai } from "./banco"
+import { SALUTE, SITO_DI_CASA, SPINA, STANOTTE, type Voce, chiamate, disegna, impostazioni, pulisci, rispondi, scritture, vai } from "./banco"
 
 afterEach(pulisci)
 
@@ -23,7 +26,7 @@ const MESI = Array.from({ length: 12 }, (_, i) => ({
   measured: i % 3 !== 2,
 }))
 
-function app(siti: Sito[], piu: Record<string, { stato: number; corpo: unknown }> = {}, chiave: string | null = null) {
+function app(siti: Sito[], piu: Record<string, Voce> = {}, chiave: string | null = null) {
   const valori = impostazioni(true)
   rispondi({
     ...STANOTTE,
@@ -46,6 +49,21 @@ async function apri(siti: Sito[], indirizzo = "/impostazioni/siti", piu = {}, ch
 const carta = (nome: string) => screen.findByRole("region", { name: nome })
 
 describe("Impostazioni / Siti", () => {
+  it("mentre legge, lo scheletro prende tutta la riga e dice Caricamento", async () => {
+    app([CASA], { "GET /api/v1/sites": { stato: 200, corpo: {}, attesa: new Promise(() => {}) } })
+    await disegna()
+    vai("/impostazioni/siti")
+    const scheletro = await waitFor(() => {
+      const s = document.querySelector(".al-imp__griglia-2 > .al-c-scheletro__blocco-1 > .al-c-scheletro__blocco-2")
+      if (!s) throw new Error("scheletro dei siti")
+      return s as HTMLElement
+    })
+    expect(scheletro.textContent).toBe("Caricamento…")
+    // jsdom has no layout: the rule that spans the 12 columns is read from the sheet
+    const foglio = readFileSync(resolve(process.cwd(), "src", "stili", "app.css"), "utf-8")
+    expect(foglio).toContain(".al-imp__griglia-2 > .al-c-scheletro__blocco-1 > .al-c-scheletro__blocco-2 {\n  grid-column: 1 / -1;\n}")
+  })
+
   it("le pillole dei siti, il predefinito acceso, e ogni numero con la sua provenienza", async () => {
     const pillole = await apri([CASA, USCITA])
     expect((await within(pillole).findByText("Cima Ekar")).getAttribute("aria-pressed")).toBe("true")

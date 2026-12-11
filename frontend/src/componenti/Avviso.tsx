@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 
+import { t } from "../i18n"
 import { campata, misura } from "./formato"
 import { type Formato, useTema } from "./Tema"
 
@@ -186,5 +187,30 @@ export function Avviso({
     <div className="al-c-avviso__blocco-1" data-modo={modo} data-accento={accento}>
       {corpo}
     </div>
+  )
+}
+
+/** A load that failed (Marco 11/12/2026): "X non disponibile", under it why, and Riprova. */
+export function NonDisponibile({
+  tipo = "pagina",
+  formato,
+  titolo,
+  riprova,
+}: {
+  tipo?: "pagina" | "blocco"
+  formato: Formato
+  titolo: string
+  riprova: () => void
+}) {
+  return (
+    <Avviso
+      tipo={tipo}
+      formato={formato}
+      segno="!"
+      titolo={titolo}
+      testo={t("state.unreachable")}
+      azione={t("action.retry")}
+      onAzione={riprova}
+    />
   )
 }

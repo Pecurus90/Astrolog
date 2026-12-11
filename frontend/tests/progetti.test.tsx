@@ -227,9 +227,7 @@ describe("la pagina Progetti", () => {
     const modulo = await screen.findByRole("form", { name: "Modifica il progetto" })
     await scegliSetup(modulo, "8")
     fireEvent.click(within(modulo).getByText("Salva"))
-    expect(
-      await within(modulo).findByText(/le 2 h 30 già riprese non conterebbero più/),
-    ).toBeDefined()
+    expect(await within(modulo).findByText(/le 2 h 30 fatte non conterebbero più/)).toBeDefined()
     fireEvent.click(within(modulo).getByText("Salva lo stesso"))
     await waitFor(() => {
       const ultima = scritture()

@@ -22,7 +22,7 @@ export const Rielaborati = createContext<(frame: number) => void>(() => undefine
 // text key for each reason the backend refuses a gear write
 const RIFIUTI: Record<string, Chiave> = {
   name_taken: "gear.write.nameTaken",
-  worker_busy: "gear.write.busy",
+  worker_busy: "state.scanBusy",
   merge_refused: "review.apply.mergeRefused",
   not_found: "review.apply.notFound",
   rig_exists: "gear.write.rigExists",

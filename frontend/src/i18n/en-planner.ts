@@ -18,7 +18,7 @@ export const enPlanner = {
   "planner.search": "Find an object",
   "planner.search.placeholder": "Find: M 31, NGC 7000\u2026",
   "planner.search.placeholder.phone": "M 31, NGC 7000\u2026",
-  "planner.search.clear": "Clear the search",
+  "planner.search.clear": "Remove the search",
   "planner.search.close": "Close the search",
   "planner.search.results": "Results",
   "planner.search.none":
@@ -41,8 +41,8 @@ export const enPlanner = {
   "planner.list.close": "Close the list",
   "planner.list.sub.best": "from {sito} in the dark, {da}\u2013{a}",
   "planner.list.sub.best.noDark": "from {sito} in the dark",
-  "planner.list.sub.projects": "hours visible tonight and hours already done",
-  "planner.list.sub.shots": "exposure hours per object",
+  "planner.list.sub.projects": "hours visible tonight and hours done",
+  "planner.list.sub.shots": "hours of exposure per object",
   "planner.list.unit.best": "objects",
   "planner.list.unit.best.one": "object",
   "planner.list.unit.projects": "in progress",
@@ -239,7 +239,7 @@ export const enPlanner = {
   "planner.frame.rotation.group": "Rotation and mosaic",
 
   "planner.frame.mosaic": "Mosaic",
-  "planner.frame.mosaic.aria": "Mosaic {m}: choose the panels",
+  "planner.frame.mosaic.aria": "Mosaic {m}: select the panels",
   "planner.frame.mosaic.grid": "{c} \u{00d7} {r}",
   "planner.frame.mosaic.cols": "Columns \u{2194}",
   "planner.frame.mosaic.rows": "Rows \u{2195}",
@@ -384,7 +384,7 @@ export const enPlanner = {
   "planner.crea.stars.none": "Stars \u{00b7} no filter",
   "planner.crea.stars.missing": "Stars \u{00b7} {f} missing",
   "planner.crea.stars.missing.sub":
-    "In Equipment this setup has no {f}: add the filters there, or choose another setup.",
+    "In Equipment this setup has no {f}: add the filters there, or select another setup.",
   "planner.crea.stars.one.sub": "{n} frames, {ore}",
   "planner.crea.stars.many.sub": "in equal parts: {n} frames per filter, {ore}",
   "planner.crea.stars.exposure.aria": "Exposure of the star frames, in seconds",
@@ -449,7 +449,7 @@ export const enPlanner = {
   "planner.save.failed": "! Project not saved: AstroLog is not responding, try again.",
   "planner.save.ask.title": "Before saving",
   "planner.save.ask.text":
-    "You changed {cambi}: {ore} already shot would no longer count. New frames do not match those already taken without cropping or realigning.",
+    "You changed {cambi}: {ore} done would no longer count. New frames do not match those already taken without cropping or realigning.",
   "planner.save.ask.rotation": "the rotation ({a} \u{2192} {b})",
   "planner.save.ask.mosaic": "the mosaic ({a} \u{2192} {b})",
   "planner.save.ask.framing": "the framing",

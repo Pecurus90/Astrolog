@@ -115,12 +115,12 @@ async function impronte(
 describe("Impostazioni, le impronte della consegna", () => {
   it("Cartelle e scansione: piene, vuote, e a scansione in corso", async () => {
     const piene = await impronte("cartelle", "Scansione", () =>
-      entrambe("Nessuna scansione finora"),
+      entrambe("Nessuna scansione ancora"),
     )
     const vuote = await impronte(
       "cartelle",
       "Scansione",
-      () => screen.findByText("Nessuna scansione finora"),
+      () => screen.findByText("Nessuna scansione ancora"),
       {},
       { ...CARTELLE, items: [], total: 0 },
     )
@@ -143,10 +143,10 @@ describe("Impostazioni, le impronte della consegna", () => {
       BLOCCATA,
     )
     expect([...piene, ...vuote, ...corre, ...ferma, ...rotta]).toEqual([
-      "16736923",
-      "98802005",
-      "17d59a5b",
-      "2568ef67",
+      "15fb888a",
+      "56218632",
+      "f63f1a72",
+      "cf14204",
       "62160445",
       "4b7a0b0f",
       "b9868b86",
@@ -170,7 +170,7 @@ describe("Impostazioni, le impronte della consegna", () => {
       expect(riga).toBeTruthy()
       pulisci()
     }
-    expect(visti).toEqual(["8ef25ced", "1532d010", "d0303647", "7d559c4c"])
+    expect(visti).toEqual(["479fbb3c", "7c708fb5", "6b531264", "a9685083"])
   })
 
   it("togliere una cartella rilegge anche il conto di Da confermare (Issue #20)", async () => {

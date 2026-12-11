@@ -145,12 +145,13 @@ describe("il cielo di una notte", () => {
     })
   })
 
-  it("una notte che l'archivio non da' dice che non lo chiedo piu'", () => {
+  it("una notte che l'archivio non da' dice che AstroLog non lo chiede piu'", () => {
     expect(cielo(conMeteo({ state: "unavailable", verdict: null }))).toEqual({
       esito: -1,
       pillola: "meteo non disponibile",
       titolo: "Il servizio del meteo non ha questa notte",
-      sotto: "L’archivio del meteo non ha dati per questa notte e luogo: non lo chiedo più.",
+      sotto:
+        "L’archivio del meteo non ha dati per questa notte e sito: AstroLog non lo chiede più.",
       corto: "non disponibile",
       striscia: "non disponibile",
       tacche: null,

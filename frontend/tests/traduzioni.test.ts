@@ -58,7 +58,7 @@ describe("le traduzioni", () => {
   })
 })
 
-/** English forms group 11 of Issue #141 replaced: the glossary row names the form kept. */
+/** English forms groups 11 and 12 of Issue #141 replaced: the glossary row names the form kept. */
 const SCARTATE = [
   "without duration",
   "with no duration",
@@ -72,6 +72,41 @@ const SCARTATE = [
   "site missing",
   "loading the selection",
   "not known",
+  // group 12 (Marco, 11/12/2026): Select, third person, exposure, Remove, yet, the same words
+  "choose the folder",
+  "choose a folder",
+  "select folder",
+  "select this folder",
+  "choose the site",
+  "choose a measure",
+  "i will try again",
+  "i will not overwrite",
+  "i no longer ask",
+  "exposure time",
+  "remove key",
+  "clear the",
+  "drop the",
+  "no scan so far",
+  ", so far",
+  "no project named",
+  "no place with this name",
+  "the selection cannot be read",
+  "weather unreachable",
+  "reading is starting",
+  "reading not completed",
+  "while reading",
+  "reading of a folder",
+  "previous case",
+  "next case",
+  "cases to confirm",
+  "case {k}",
+  "night shot for",
+  "hours already done",
+  "already shot would",
+  "exposure hours",
+  "another piece",
+  "select a piece",
+  "in components",
 ]
 
 function scartate(dizionario: Record<string, string>): string[] {

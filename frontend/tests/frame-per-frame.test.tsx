@@ -373,11 +373,9 @@ describe("la nota accanto al filtro", () => {
       sets: [insieme(null), insieme("Ha", MISURE_HA, ["exposure"])],
     } as unknown as Misure
     const altro = monta(posa, ["noise"])
-    expect(altro.container.textContent).toContain(
-      t("chart.not.comparable.rate", { r: "tempo di posa" }),
-    )
+    expect(altro.container.textContent).toContain(t("chart.not.comparable.rate", { r: "posa" }))
     cleanup()
-    // coi valori dall'API, le parole della tavola (MisureFrame 312): «tempo di posa (300 s e 180 s)»
+    // coi valori dall'API, le parole della tavola (MisureFrame 312): «posa (300 s e 180 s)»
     const coi = {
       ...MISURE,
       sets: [
@@ -387,7 +385,7 @@ describe("la nota accanto al filtro", () => {
     } as unknown as Misure
     const terzo = monta(coi, ["noise"])
     expect(terzo.container.textContent).toContain(
-      "frame non confrontabili, tempo di posa (300 s e 180 s): fondo e rumore non si confrontano fra loro; il fondo al secondo sì",
+      "frame non confrontabili, posa (300 s e 180 s): fondo e rumore non si confrontano fra loro; il fondo al secondo sì",
     )
     cleanup()
     const fwhm = monta(camera, ["fwhm"])

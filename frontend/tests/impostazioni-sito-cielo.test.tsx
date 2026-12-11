@@ -139,7 +139,7 @@ describe("Impostazioni / Il cielo del sito", () => {
     expect(within(carta).queryByText("Lascia vuoto")).toBeNull()
     expect(
       within(carta).getByText(
-        "Nessun cielo: dove serve, i conti lo dicono. Si sceglie una delle quattro vie.",
+        "Nessun cielo: dove serve, i conti lo dicono. Si seleziona una delle quattro vie.",
       ),
     ).toBeTruthy()
     pulisci()

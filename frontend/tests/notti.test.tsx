@@ -304,7 +304,7 @@ describe("le Notti", () => {
     })
     await apriNotti()
     fireEvent.click(await screen.findByText("Carica altre"))
-    expect(await screen.findByText(/Le altre notti non sono arrivate/)).toBeTruthy()
+    expect(await screen.findByText(/Altre notti non disponibili/)).toBeTruthy()
     expect(screen.getByRole("region", { name: "La notte" })).toBeTruthy()
   })
 
@@ -323,7 +323,7 @@ describe("le Notti", () => {
 
   it("i modi di non avere notti dicono cose diverse", async () => {
     const casi: [string, string, string | null][] = [
-      ["no_folders", "Nessuna cartella scelta", "Scegli la cartella"],
+      ["no_folders", "Nessuna cartella scelta", "Seleziona la cartella"],
       ["no_frames", "Nessun frame nelle cartelle", "Aggiungi cartelle"],
       ["no_site", "Nessun sito", "Aggiungi sito"],
       ["reading", "Scansione in corso, 19%", null],

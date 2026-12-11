@@ -542,7 +542,7 @@ describe("Salva", () => {
     fireEvent.click(screen.getByRole("button", { name: "Aggiorna il progetto" }))
     const dialogo = await screen.findByRole("dialog", { name: "Prima di salvare" })
     expect(dialogo.textContent).toContain(
-      `Hai cambiato la rotazione (0\u{00b0} \u{2192} 20\u{00b0}): ${oreEMinuti(33000)} gi\u{00e0} riprese non conterebbero pi\u{00f9}.`,
+      `Hai cambiato la rotazione (0\u{00b0} \u{2192} 20\u{00b0}): ${oreEMinuti(33000)} fatte non conterebbero pi\u{00f9}.`,
     )
     fireEvent.click(screen.getByRole("button", { name: "Salva lo stesso" }))
     await waitFor(() =>

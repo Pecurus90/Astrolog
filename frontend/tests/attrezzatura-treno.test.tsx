@@ -2,7 +2,7 @@
 /**
  * Il **treno ottico** nel dettaglio del setup (`src/TrenoOttico.tsx`, tavola v82 63-66): gli strumenti
  * che i conti leggono (`pieces`), strumento e pillola che si accendono insieme, il tocco che
- * apre lo strumento fra i componenti; sul telefono il numero e la legenda.
+ * apre lo strumento fra gli strumenti; sul telefono il numero e la legenda.
  */
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
@@ -73,7 +73,7 @@ describe("il treno ottico", () => {
     expect(ottica.getAttribute("opacity")).toBe("1")
   })
 
-  it("toccare uno strumento lo apre fra i componenti", async () => {
+  it("toccare uno strumento lo apre fra gli strumenti", async () => {
     conTreno()
     await apriAttrezzatura()
     const sezione = await treno()

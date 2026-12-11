@@ -366,11 +366,11 @@ describe("l Attrezzatura", () => {
     expect((await parte("mount")).textContent).toContain("○da indicare")
   })
 
-  it("uno strumento di una parte si apre fra i componenti, la sua riga segnata", async () => {
+  it("uno strumento di una parte si apre fra gli strumenti, la sua riga segnata", async () => {
     attrezzatura()
     await apriAttrezzatura()
     fireEvent.click(
-      within(await parte("optics")).getByRole("link", { name: "Apri TS 130 APO fra i componenti" }),
+      within(await parte("optics")).getByRole("link", { name: "Apri TS 130 APO fra gli strumenti" }),
     )
     const telescopi = await screen.findByRole("list", { name: /telescopi/i })
     expect(

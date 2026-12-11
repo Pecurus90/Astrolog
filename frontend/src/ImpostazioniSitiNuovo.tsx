@@ -314,7 +314,12 @@ function PerNome({
         </div>
       )}
       {trovati && trovati.length === 0 && (
-        <Avviso tipo="riga" formato={formato} segno="?" titolo={t("sites.new.none")} />
+        <Avviso
+          tipo="riga"
+          formato={formato}
+          segno="?"
+          titolo={t("sites.new.none", { q: q.trim() })}
+        />
       )}
       {stato === "rotto" && (
         <Avviso

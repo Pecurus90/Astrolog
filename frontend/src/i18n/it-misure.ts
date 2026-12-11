@@ -68,7 +68,7 @@ export const itMisure = {
   "measures.sqm.noLOrColour": "nessun frame L o a colori",
   "measures.sqm.needsBias": "serve il bias della camera \u00B7 Bias (ADU) in Attrezzatura",
   "measures.other": "Altre misure",
-  "measures.other.pick": "Scegli una misura",
+  "measures.other.pick": "Seleziona una misura",
   "measures.other.none": "Nessuna altra misura",
   "measures.how":
     "Mediane, coi quartili sotto. Toccata una misura, entra nei grafici: la prima piena, la seconda tratteggiata. Un giudizio per misura, dove c\u2019\u00E8 una soglia; nessuno scarto. Altre misure: una alla volta, fa come una tessera e la pagina la ricorda; senza soglia pubblica, senza giudizio.",
@@ -78,10 +78,10 @@ export const itMisure = {
   "measures.per.filter.why": "si confronta per filtro",
   "measures.not.comparable": "non confrontabili",
   "measures.not.comparable.why":
-    "frame con {r} diversi: si confronta solo con stessa camera, guadagno e tempo di posa",
+    "frame con {r} diversi: si confronta solo con stessa camera, guadagno e posa",
   "measures.differs.camera": "camera",
   "measures.differs.gain": "guadagno",
-  "measures.differs.exposure": "tempo di posa",
+  "measures.differs.exposure": "posa",
   "measures.differs.and": "{a} e {b}",
   "measures.axis.ra": "in AR",
   "measures.axis.dec": "in Dec",
@@ -192,5 +192,5 @@ export const itMisure = {
   "perfilter.frames": "{m} di {n} frame",
   "perfilter.noise": "\u00B1 {n}",
   "perfilter.how":
-    "Fondo cielo e rumore si confrontano solo fra frame con la stessa camera, lo stesso guadagno e lo stesso tempo di posa; il fondo al secondo anche fra tempi di posa diversi. Toccata una riga, resta solo quel filtro.",
+    "Fondo cielo e rumore si confrontano solo fra frame con la stessa camera, lo stesso guadagno e la stessa posa; il fondo al secondo anche fra frame con posa diversa. Toccata una riga, resta solo quel filtro.",
 }

@@ -10,7 +10,7 @@ import { Link, useNavigate, useSearchParams } from "react-router"
 
 import { api } from "./api/client"
 import type { components } from "./api/schema"
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { Carta } from "./componenti/Carta"
 import { Pagina } from "./componenti/Pagina"
 import { Pillola } from "./componenti/Pillola"
@@ -153,13 +153,10 @@ export function Selezione() {
     )
   else if (!v)
     corpo = (
-      <Avviso
-        tipo="pagina"
+      <NonDisponibile
         formato={formato}
-        segno="!"
         titolo={t("selection.failed")}
-        azione={t("action.retry")}
-        onAzione={() => void vista.refetch()}
+        riprova={() => void vista.refetch()}
       />
     )
   else if (!v.nights.length) corpo = <Vuoto formato={formato} />
@@ -263,8 +260,7 @@ function Piena({
       id: x.id,
       prima: sceltaDi(tutti.find((f) => f.id === x.id) as FrameG),
     }))
-    if (!(await scrivi(ids)))
-      gesti.setMessaggio({ segno: "!", titolo: t("selection.why.worker_busy") })
+    if (!(await scrivi(ids))) gesti.setMessaggio({ segno: "!", titolo: t("state.scanBusy") })
     else setStoria((s) => [...s, prima].slice(-STORIA))
     await rileggi()
   }
@@ -306,7 +302,7 @@ function Piena({
     const d = (error as { detail?: Rifiuto } | undefined)?.detail
     if (d?.code === "expression") {
       if (d.problem) setErrore({ key, problem: d.problem, word: d.word ?? "" })
-    } else if (error) gesti.setMessaggio({ segno: "!", titolo: t("selection.why.worker_busy") })
+    } else if (error) gesti.setMessaggio({ segno: "!", titolo: t("state.scanBusy") })
     else if (b.expression) setErrore(null)
     await rileggi()
   }
@@ -314,7 +310,7 @@ function Piena({
     const { error } = await api.POST("/api/v1/selection/group/apply", {
       params: { query: { key } },
     })
-    if (error) gesti.setMessaggio({ segno: "!", titolo: t("selection.why.worker_busy") })
+    if (error) gesti.setMessaggio({ segno: "!", titolo: t("state.scanBusy") })
     await rileggi()
   }
 

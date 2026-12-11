@@ -643,7 +643,7 @@ const FRECCIA: CSSProperties = {
   fontSize: "14px",
 }
 
-/** Caso prima e Caso dopo, sempre tutti e due: ai bordi spenti. */
+/** Domanda prima e Domanda dopo, sempre tutti e due: ai bordi spenti. */
 export function CasoAccanto({ k, n, onVai }: { k: number; n: number; onVai: (j: number) => void }) {
   const gestoVerso = (j: number, chiave: Chiave) => {
     const fuori = j < 0 || j >= n

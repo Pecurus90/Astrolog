@@ -3,7 +3,7 @@ import type { CSSProperties } from "react"
 import { useContext } from "react"
 import { useSearchParams } from "react-router"
 
-import { Avviso } from "./componenti/Avviso"
+import { NonDisponibile } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Scheletro } from "./componenti/Scheletro"
@@ -133,7 +133,10 @@ export function Siti() {
           {
             ...(tel ? {} : { col: "span 5" }),
             h: "480px",
-            blocchi: [{ h: "30px", w: "200px" }, { flex: "1" }],
+            blocchi: [
+              { riga: [{ h: "30px", w: "200px" }, t("state.loading")], tra: true },
+              { flex: "1" },
+            ],
           },
           {
             ...(tel ? {} : { col: "span 7" }),
@@ -146,13 +149,10 @@ export function Siti() {
     )
   } else if (siti.isError) {
     corpo = (
-      <Avviso
-        tipo="pagina"
+      <NonDisponibile
         formato={formato}
-        segno="!"
         titolo={t("settings.site.failed")}
-        azione={t("action.retry")}
-        onAzione={() => void siti.refetch()}
+        riprova={() => void siti.refetch()}
       />
     )
   } else if (nuovo) {

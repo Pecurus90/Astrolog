@@ -150,7 +150,7 @@ describe("la ripresa", () => {
     expect(nomeDellaBanda("narrowband")).toBe("consigliata banda stretta")
   })
 
-  it("le due tessere: ore e tratti di ogni banda, o nessuna ora", () => {
+  it("le due tessere: ore e tratti di ogni banda, o nessuna ora una volta sola", () => {
     expect(latiDellaRipresa(s())).toEqual([
       { tipo: "larga", nome: "banda larga", v: "2 h 52", sotto: "20:48–23:40" },
       { tipo: "stretta", nome: "consigliata banda stretta", v: "6 h 08", sotto: "23:40–05:48" },
@@ -179,13 +179,12 @@ describe("la ripresa", () => {
         tipo: "stretta",
         nome: "consigliata banda stretta",
         v: "nessuna ora",
-        sotto: "nessuna ora",
+        sotto: "",
       },
     ])
     expect(
-      latiDellaRipresa(s({ shooting: null, broadband_dark_s: null, narrowband_dark_s: null }))[0]
-        ?.sotto,
-    ).toBe("nessuna ora")
+      latiDellaRipresa(s({ shooting: null, broadband_dark_s: null, narrowband_dark_s: null }))[0],
+    ).toMatchObject({ v: "nessuna ora", sotto: "" })
   })
 
   it("le prossime notti: il tipo scritto dal backend, accanto alle ore di posa", () => {

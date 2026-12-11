@@ -61,7 +61,7 @@ export const enMisure = {
   "measures.sqm.noLOrColour": "no L or colour frame",
   "measures.sqm.needsBias": "needs the camera bias \u00B7 Bias (ADU) in Equipment",
   "measures.other": "Other measures",
-  "measures.other.pick": "Choose a measure",
+  "measures.other.pick": "Select a measure",
   "measures.other.none": "No other measures",
   "measures.how":
     "Medians, with the quartiles below. Tap a measure and it goes into the charts: the first solid, the second dashed. One verdict per measure, where there is a threshold; no rejection. Other measures: one at a time, it works like a tile and the page remembers it; without a public threshold, without a verdict.",
@@ -71,10 +71,10 @@ export const enMisure = {
   "measures.per.filter.why": "compared per filter",
   "measures.not.comparable": "not comparable",
   "measures.not.comparable.why":
-    "frames with different {r}: they compare only with the same camera, gain and exposure time",
+    "frames with different {r}: they compare only with the same camera, gain and exposure",
   "measures.differs.camera": "camera",
   "measures.differs.gain": "gain",
-  "measures.differs.exposure": "exposure time",
+  "measures.differs.exposure": "exposure",
   "measures.differs.and": "{a} and {b}",
   "measures.axis.ra": "in RA",
   "measures.axis.dec": "in Dec",
@@ -178,5 +178,5 @@ export const enMisure = {
   "perfilter.frames": "{m} of {n} frames",
   "perfilter.noise": "\u00B1 {n}",
   "perfilter.how":
-    "Sky background and noise compare only between frames with the same camera, the same gain and the same exposure time; background per second also across different exposure times. Tap a row and only that filter stays.",
+    "Sky background and noise compare only between frames with the same camera, the same gain and the same exposure; background per second also across frames with a different exposure. Tap a row and only that filter stays.",
 }

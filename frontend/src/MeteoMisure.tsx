@@ -70,7 +70,7 @@ export function statoDellaCarta(
       return {
         stato: "non disponibile",
         parole: {
-          titolo: t("weather.seeing.why.limited"),
+          titolo: t("meteoblue.limited"),
           testo: "",
           pillola: t("meteo.seeing.later"),
         },
@@ -464,7 +464,9 @@ function cartaDi(code: Codice, n: Notte, detto: Meteo, g: Sguardo): Carta9 | nul
       code === "seeing" &&
       detto.seeing.source !== null &&
       (meteoblue === "unreachable" || meteoblue === "bad_answer" || meteoblue === "limited")
-        ? t(`weather.seeing.why.${meteoblue}`)
+        ? meteoblue === "limited"
+          ? t("meteoblue.limited")
+          : t(`weather.seeing.why.${meteoblue}`)
         : "",
   }
 }

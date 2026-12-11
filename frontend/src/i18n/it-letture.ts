@@ -7,7 +7,7 @@
 export const itLetture = {
   "settings.scans.intro":
     "Le scansioni passate, la più recente in alto: quanto è durata, cosa è entrato, cosa è rimasto fuori e perché.", // glifo-ok: testo della tavola
-  "settings.scans.failed": "Scansioni non disponibili.",
+  "settings.scans.failed": "Scansioni non disponibili",
   "settings.scans.none": "Nessuna scansione ancora",
   "settings.scans.none.how": "Aggiungi una cartella in «Cartelle e scansione» e avvia la prima.", // glifo-ok: testo della tavola
   "settings.scans.when": "{giorno}, {ora}",
@@ -31,11 +31,11 @@ export const itLetture = {
   "settings.scans.stop": "Interrompi",
   // Perche' si e' bloccata; `{cartella}` e' il percorso.
   "settings.scans.why.root_unreachable":
-    "La cartella {cartella} non risponde: lettura non completata. Controlla il disco e riprova; riparte da dove si era fermata.",
-  "settings.scans.why.internal_error": "Errore interno durante la lettura di {cartella}: dettagli nel log.",
-  "settings.scans.why.database_error": "Il database non ha risposto durante la lettura di {cartella}: dettagli nel log.",
+    "La cartella {cartella} non \u00e8 raggiungibile: scansione non completata. Controlla il disco e riprova; riparte da dove si era fermata.",
+  "settings.scans.why.internal_error": "Errore interno durante la scansione di {cartella}: dettagli nel log.",
+  "settings.scans.why.database_error": "Il database non ha risposto durante la scansione di {cartella}: dettagli nel log.",
   "settings.scans.why.left_open":
-    "AstroLog si è chiuso durante la lettura di {cartella}. Riprova; riparte da dove si era fermata.", // glifo-ok: testo della tavola
+    "AstroLog si è chiuso durante la scansione di {cartella}. Riprova; riparte da dove si era fermata.", // glifo-ok: testo della tavola
   // I file trovati che non sono entrati, col perche'.
   "settings.scans.out.unchanged": "{n} già in archivio", // glifo-ok: testo della tavola
   "settings.scans.out.duplicates": "{n} duplicati",

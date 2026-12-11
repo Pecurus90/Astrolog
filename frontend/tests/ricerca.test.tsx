@@ -186,7 +186,7 @@ describe("Cerca, la finestra", () => {
   it("niente trovato lo dice, e dice cosa si cerca qui", async () => {
     conRicerca(NIENTE)
     await cerca("m 1033")
-    expect(await screen.findByText("Niente per \u00abm 1033\u00bb.")).toBeTruthy()
+    expect(await screen.findByText("Nessun risultato per \u00abm 1033\u00bb.")).toBeTruthy()
     expect(screen.getByText("Qui si cercano oggetti, notti, attrezzatura, siti e pagine.")).toBeTruthy()
     expect(within(trovati()).queryAllByRole("option")).toHaveLength(0)
   })
@@ -292,7 +292,7 @@ describe("Cerca, la finestra", () => {
     const riaperto = await screen.findByRole("combobox", { name: CERCA })
     fireEvent.change(riaperto, { target: { value: "zzzqq" } })
     expect(within(trovati()).queryAllByRole("option")).toHaveLength(0)
-    expect(await screen.findByText("Niente per \u00abzzzqq\u00bb.")).toBeTruthy()
+    expect(await screen.findByText("Nessun risultato per \u00abzzzqq\u00bb.")).toBeTruthy()
     expect(within(trovati()).queryAllByRole("option")).toHaveLength(0)
   })
 
@@ -331,7 +331,7 @@ describe("Cerca, la finestra", () => {
   it("un tocco dentro la finestra non la chiude", async () => {
     conRicerca(NIENTE)
     await cerca("zzz")
-    fireEvent.mouseDown((await screen.findByText("Niente per \u00abzzz\u00bb.")).parentElement as HTMLElement)
+    fireEvent.mouseDown((await screen.findByText("Nessun risultato per \u00abzzz\u00bb.")).parentElement as HTMLElement)
     expect(screen.getByRole("dialog", { name: "Cerca" })).toBeTruthy()
   })
 

@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
+Voci: 5319 (funzioni 2919, componenti 405, costanti 1995).
 
 ## backend/astrolog/__main__.py
 
@@ -4924,7 +4924,7 @@ Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
 ## frontend/src/ConfermareGuscio.tsx
 
 - `CartaDelConto` componente: Il conto vivo, una tacca per domanda, e la regola finche' qualcosa aspetta.
-- `CasoAccanto` componente: Caso prima e Caso dopo, sempre tutti e due: ai bordi spenti.
+- `CasoAccanto` componente: Domanda prima e Domanda dopo, sempre tutti e due: ai bordi spenti.
 - `Esito` componente: L'esito dell'Applica: fatto (si chiude) o rifiutato col motivo.
 - `FRECCIA` costante: Da confermare.dc.html:39 il tondo della freccia, scritto in linea dalla tavola
 - `FormatoConf` costante: Il formato della pagina, per le domande e le sezioni: una casa, non un ascoltatore per riga.
@@ -6255,7 +6255,7 @@ Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
 
 ## frontend/src/WizardFolders.tsx
 
-- `Sfoglia` componente: The NAS's folders under the data root (tavola `V.nas`): where you are, Seleziona cartella, up, back to the data root, the subfolders with Apri. Where you are is what was clicked, not the answer still on its way: falling back to it, Seleziona would register the folder before.
+- `Sfoglia` componente: The NAS's folders under the data root (tavola `V.nas`): where you are, Seleziona la cartella, up, back to the data root, the subfolders with Apri. Where you are is what was clicked, not the answer still on its way: falling back to it, Seleziona would register the folder before.
 - `WizardFolders` componente: The folders step (tavola v82 `Primo avvio`, `V.pc`, `V.nas`, `C`). **As many folders as you want**: adding one does not close the first run, Fine does. Where the app has a data root (the NAS in Docker) folders are chosen, since the path inside the container cannot be guessed; on the computer the path is written. Looked at before registering: the probe counts without writing.
 - `esitoDellaSonda` funzione: The probe's outcome (tavola `EC`): found, partial count, unreachable, inside or holding listed folders, the files of a registered folder that moved here; a refused registration says why. The command that registers sits in it.
 - `quanti` funzione: How many FITS the probe saw, or its floor when the count stopped at its time limit.
@@ -6312,6 +6312,7 @@ Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
 
 ## frontend/src/api/previsione.ts
 
+- `PREVISIONE` costante: the Stanotte pill reads it from the cache, without asking
 - `useAggiorna` funzione: Aggiorna: chiede la previsione subito e rilegge. Lo usano il Meteo e la Dashboard.
 - `usePrevisione` funzione: La previsione del sito predefinito: la leggono il Meteo e la Dashboard. Fuori dalla pagina Meteo, o la Dashboard se la scaricherebbe tutta.
 - `useRileggi` funzione: Rilegge la previsione e Stanotte, che dice la notte in corso dalla stessa previsione.
@@ -6383,6 +6384,7 @@ Voci: 5317 (funzioni 2919, componenti 404, costanti 1994).
 
 - `A_CAPO` costante: a path or a name without spaces wraps instead of pushing the page sideways (to Design for the sheet)
 - `Avviso` componente: A notice of page, block or row, with its sign and its action (v58 `Avviso`). The sign is aria-hidden: the title says it in words, so colour never speaks alone.
+- `NonDisponibile` componente: A load that failed (Marco 11/12/2026): "X non disponibile", under it why, and Riprova.
 - `TONDI` costante: The delivery colours the round inline from tema.js; these are the same values as sheet tokens.
 
 ## frontend/src/componenti/BarraFiltri.tsx

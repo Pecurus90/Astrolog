@@ -242,7 +242,7 @@ export function Progetti() {
         />
       )}
       {nessuno && (
-        <span className="al-prog__blocco-5">{t("projects.search.none", { q: cerca.trim() })}</span>
+        <span className="al-prog__blocco-5">{t("search.nothing", { q: cerca.trim() })}</span>
       )}
       {GRUPPI.filter((g) => !tel || g === gruppo).map((g) => {
         const tutte = ordina(

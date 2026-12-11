@@ -4,7 +4,7 @@ import { useState } from "react"
 import { api } from "./api/client"
 import type { components } from "./api/schema"
 import { MENTRE_GIRA_MS } from "./api/rilettura"
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { PER_VOLTA } from "./dati"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
@@ -79,13 +79,11 @@ export function Scansioni() {
         />
       )}
       {scansioni.isError && (
-        <Avviso
+        <NonDisponibile
           tipo="blocco"
           formato={formato}
-          segno="!"
           titolo={t("settings.scans.failed")}
-          azione={t("action.retry")}
-          onAzione={() => void scansioni.refetch()}
+          riprova={() => void scansioni.refetch()}
         />
       )}
       {scansioni.isSuccess && voci.length === 0 && (

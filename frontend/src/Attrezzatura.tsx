@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 
 import { Indice, type Scelta, esiste, primaScelta } from "./AttrezzaturaIndice"
-import { Avviso } from "./componenti/Avviso"
+import { Avviso, NonDisponibile } from "./componenti/Avviso"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
 import { Pagina as Cornice } from "./componenti/Pagina"
@@ -126,7 +126,7 @@ export function Attrezzatura() {
   if (elenco.isPending) {
     corpo = <Scheletro formato={formato} carte={SCHELETRO[formato]} testo={t("state.loading")} griglia={tel ? "minmax(0,1fr)" : "320px minmax(0,1fr)"} gap={m.stacco} />
   } else if (!pagina) {
-    corpo = <Avviso tipo="pagina" formato={formato} segno="!" titolo={t("gear.failed")} azione={t("action.retry")} onAzione={() => void elenco.refetch()} />
+    corpo = <NonDisponibile formato={formato} titolo={t("gear.failed")} riprova={() => void elenco.refetch()} />
   } else if (vuota && !aggiungo) {
     corpo = <Avviso tipo="pagina" formato={formato} segno="?" titolo={t("gear.empty")} testo={t("gear.empty.why")} azione={t("action.addFolder")} onAzione={() => void vai("/impostazioni/cartelle")} />
   }

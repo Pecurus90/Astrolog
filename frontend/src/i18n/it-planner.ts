@@ -19,7 +19,7 @@ export const itPlanner = {
   "planner.search": "Trova un oggetto",
   "planner.search.placeholder": "Trova: M 31, NGC 7000\u2026",
   "planner.search.placeholder.phone": "M 31, NGC 7000\u2026",
-  "planner.search.clear": "Cancella la ricerca",
+  "planner.search.clear": "Togli la ricerca",
   "planner.search.close": "Chiudi la ricerca",
   "planner.search.results": "Risultati",
   "planner.search.none":
@@ -42,7 +42,7 @@ export const itPlanner = {
   "planner.list.close": "Chiudi la lista",
   "planner.list.sub.best": "da {sito} col buio, {da}\u2013{a}",
   "planner.list.sub.best.noDark": "da {sito} col buio",
-  "planner.list.sub.projects": "ore visibili stanotte e ore gi\u00e0 fatte",
+  "planner.list.sub.projects": "ore visibili stanotte e ore fatte",
   "planner.list.sub.shots": "ore di posa per oggetto",
   "planner.list.unit.best": "oggetti",
   "planner.list.unit.best.one": "oggetto",
@@ -240,7 +240,7 @@ export const itPlanner = {
   "planner.frame.rotation.group": "Rotazione e mosaico",
 
   "planner.frame.mosaic": "Mosaico",
-  "planner.frame.mosaic.aria": "Mosaico {m}: scegli i pannelli",
+  "planner.frame.mosaic.aria": "Mosaico {m}: seleziona i pannelli",
   "planner.frame.mosaic.grid": "{c} \u{00d7} {r}",
   "planner.frame.mosaic.cols": "Colonne \u{2194}",
   "planner.frame.mosaic.rows": "Righe \u{2195}",
@@ -386,7 +386,7 @@ export const itPlanner = {
   "planner.crea.stars.none": "Stelle \u{00b7} senza filtro",
   "planner.crea.stars.missing": "Stelle \u{00b7} mancano {f}",
   "planner.crea.stars.missing.sub":
-    "In Attrezzatura questo setup non ha {f}: aggiungi l\u{00ec} i filtri, o scegli un altro setup.",
+    "In Attrezzatura questo setup non ha {f}: aggiungi l\u{00ec} i filtri, o seleziona un altro setup.",
   "planner.crea.stars.one.sub": "{n} frame, {ore}",
   "planner.crea.stars.many.sub": "in parti uguali: {n} frame per filtro, {ore}",
   "planner.crea.stars.exposure.aria": "Posa dei frame per le stelle, in secondi",
@@ -452,7 +452,7 @@ export const itPlanner = {
   "planner.save.failed": "! Progetto non salvato: AstroLog non risponde, riprova.",
   "planner.save.ask.title": "Prima di salvare",
   "planner.save.ask.text":
-    "Hai cambiato {cambi}: {ore} gi\u{00e0} riprese non conterebbero pi\u{00f9}. I frame nuovi non combaciano con quelli fatti senza ritagliare o riallineare.",
+    "Hai cambiato {cambi}: {ore} fatte non conterebbero pi\u{00f9}. I frame nuovi non combaciano con quelli fatti senza ritagliare o riallineare.",
   "planner.save.ask.rotation": "la rotazione ({a} \u{2192} {b})",
   "planner.save.ask.mosaic": "il mosaico ({a} \u{2192} {b})",
   "planner.save.ask.framing": "l'inquadratura",

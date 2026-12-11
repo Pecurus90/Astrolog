@@ -146,7 +146,7 @@ describe("i modi di non avere notti", () => {
       "no_folders",
       "Nessuna cartella scelta",
       "Le notti nascono dai frame delle tue cartelle.",
-      "Scegli la cartella",
+      "Seleziona la cartella",
       "/impostazioni/cartelle",
     ],
     [
