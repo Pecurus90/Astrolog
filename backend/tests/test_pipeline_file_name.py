@@ -3,7 +3,8 @@ pixls.us t/36633 (M101, dedicated camera), AstroBin forum 62638 (M42 DSLR, `Stac
 
 import pytest
 
-from astrolog.pipeline.card import FrameType, frame_type, read_card
+from astrolog.frame_type import FrameType
+from astrolog.pipeline.card import frame_type, read_card
 from astrolog.pipeline.file_name import kind, target
 from astrolog.pipeline.values import Program, Value
 

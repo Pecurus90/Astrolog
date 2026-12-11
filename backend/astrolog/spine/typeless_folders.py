@@ -5,7 +5,7 @@ import json
 import sqlite3
 
 from ..db.replace_table import replace_rows
-from ..fits.frame_type import FrameType
+from ..frame_type import FrameType
 from . import declarations as decl
 from . import frame_folder as folder
 from . import typeless

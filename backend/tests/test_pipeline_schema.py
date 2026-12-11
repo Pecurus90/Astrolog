@@ -8,7 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from astrolog.pipeline.card import Card, Conditions, FrameType
+from astrolog.frame_type import FrameType
+from astrolog.pipeline.card import Card, Conditions
 from astrolog.pipeline.filters import StandardFilter
 from astrolog.pipeline.roots import add_root
 from astrolog.pipeline.scan import scan_root

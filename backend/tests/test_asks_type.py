@@ -14,7 +14,7 @@ import re
 import sqlite3
 import threading
 
-from astrolog.fits.frame_type import FrameType
+from astrolog.frame_type import FrameType
 from astrolog.spine import declarations as decl
 from astrolog.spine import typeless, typeless_answer
 from astrolog.spine.chain import after_the_sky

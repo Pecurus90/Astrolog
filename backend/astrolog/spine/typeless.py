@@ -6,7 +6,7 @@ import sqlite3
 from typing import Any
 
 from ..db.row import Row
-from ..fits.frame_type import FrameType
+from ..frame_type import FrameType
 from . import declarations as decl
 from . import frame_folder as folder
 

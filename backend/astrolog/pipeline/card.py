@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 
+from ..frame_type import FrameType
 from . import file_name as file_names
 from .sky import PointingSource, pointing
 from .values import (
@@ -22,15 +23,6 @@ from .values import (
 # DATE-OBS as both programs write it: start of exposure, UTC, no zone (FITS 4.0 sec. 9.1.1).
 # fromisoformat alone takes date only (midnight), week dates, compact forms.
 _DATE_OBS = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?")
-
-
-class FrameType(StrEnum):
-    LIGHT = "light"
-    DARK = "dark"
-    FLAT = "flat"
-    BIAS = "bias"
-    SNAPSHOT = "snapshot"  # N.I.N.A. test shot: never in hours
-    UNKNOWN = "unknown"  # missing, other word, or IMAGETYP and OBJECT disagree: asked later
 
 
 class PierSide(StrEnum):

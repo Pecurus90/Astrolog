@@ -12,9 +12,9 @@ from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.wcs import WCS
 
+from astrolog.frame_type import FrameType
 from astrolog.pipeline.card import (
     Conditions,
-    FrameType,
     PierSide,
     frame_type,
     read_card,

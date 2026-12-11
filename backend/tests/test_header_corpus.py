@@ -11,7 +11,8 @@ from pathlib import Path
 import pytest
 
 from astrolog.fits.header_wcs import solved, wcs_rotation_deg, wcs_scale
-from astrolog.pipeline.card import FrameType, read_card
+from astrolog.frame_type import FrameType
+from astrolog.pipeline.card import read_card
 from astrolog.pipeline.rewrite import rewrite_mark
 from astrolog.pipeline.scanner import program_of, read_header
 from astrolog.pipeline.values import Program

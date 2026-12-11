@@ -28,7 +28,7 @@ from astrolog.api import weather as api_weather
 from astrolog.db import config
 from astrolog.db.connect import SCHEMA_PATH
 from astrolog.ephemeris import moon, planets, sun
-from astrolog.fits.frame_type import FrameType
+from astrolog.frame_type import FrameType
 from astrolog.pipeline import receipts, scan_history
 from astrolog.pipeline import solve as pipeline_solve
 from astrolog.pipeline.board import STRUCTURAL_KEYS, State
