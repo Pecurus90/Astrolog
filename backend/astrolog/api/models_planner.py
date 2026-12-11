@@ -18,8 +18,9 @@ from ..spine.planner_object import Season
 from ..spine.planner_search import Match
 from ..spine.project_panels import MOSAIC_MAX, OVERLAP_START_PCT
 from ..vocab.filters import MoonBand
+from .models_counts import Counted
 from .models_projects import Framing, ProjectRow, SkyMonth
-from .models_review import OfferFilter, OnlineFound
+from .models_review import OfferFilter, OnlineFound, OnlineStatus
 
 # `catalog_sky.BANDS`: no Moon rule, then each `MoonBand`
 MoonChoice = Literal["none", "broad", "oiii", "narrow"]
@@ -55,7 +56,7 @@ class OnlineName(BaseModel):
 
 
 class PlannerOnline(BaseModel):
-    status: Literal["found", "not_found", "offline"] = Field(
+    status: OnlineStatus = Field(
         description="`offline`: the service did not answer, nothing is written."
     )
     answer: OnlineFound | None
@@ -109,12 +110,7 @@ class ListQuery(BaseModel):
     constellation: str | None = Field(None, max_length=3, description="IAU code.")
 
 
-class ListShot(BaseModel):
-    frames: int
-    integration_s: float = Field(
-        description="Exposure in the archive; 0 with `untimed` frames only."
-    )
-    untimed: int = Field(description="Frames without an exposure time.")
+class ListShot(Counted):
     productions: int
 
 

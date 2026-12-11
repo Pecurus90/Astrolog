@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, replace
 from enum import StrEnum
 
+from ..db.declared import declared_by_key
 from ..db.row import Row
 from ..units import known_focal, same_focal
 from ..vocab.header_value import normalize_header_value
@@ -138,8 +139,8 @@ type Answers = list[tuple[Parts, str, Answer]]
 def answers(conn: sqlite3.Connection) -> Answers:
     """All of them, read once per round or page: an archive has a handful of signatures."""
     out: Answers = []
-    stored = decl.values_of(conn, EntityType.SIGNATURE, decl.SIGNATURE_GEAR)
-    for answer_key, raw in sorted(stored, key=lambda r: r[0]):
+    stored = declared_by_key(conn, EntityType.SIGNATURE, decl.SIGNATURE_GEAR)
+    for answer_key, raw in sorted(stored.items()):
         sought, stored_answer = parts_of_key(answer_key), _read(raw)
         if sought is not None and stored_answer is not None:
             out.append((sought, answer_key, stored_answer))
@@ -182,8 +183,8 @@ def requeue(conn: sqlite3.Connection, key: str) -> list[int]:
 
 def _every_answer(conn: sqlite3.Connection) -> list[tuple[str, Answer]]:
     """Also under a key no reader parses: a name followed is never left behind."""
-    stored = decl.values_of(conn, EntityType.SIGNATURE, decl.SIGNATURE_GEAR)
-    return [(k, a) for k, v in stored if (a := _read(v)) is not None]
+    stored = declared_by_key(conn, EntityType.SIGNATURE, decl.SIGNATURE_GEAR)
+    return [(k, a) for k, v in stored.items() if (a := _read(v)) is not None]
 
 
 def follow_piece(

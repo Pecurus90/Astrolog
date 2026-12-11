@@ -2448,6 +2448,21 @@ export interface components {
          */
         ArchiveObject: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Key
              * @description Stable: the slug or the primary name of an object, the key of a mosaic.
              */
@@ -2467,21 +2482,6 @@ export interface components {
              * @description The name the catalog knows it by, in English as the catalog writes it.
              */
             common_name: string | null;
-            /**
-             * Frames
-             * @description How many frames, rewritten copies excluded.
-             */
-            frames: number;
-            /**
-             * Integration S
-             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
-             */
-            integration_s: number;
-            /**
-             * Untimed
-             * @description How many of those frames do not say how long they lasted: they do not count as zero.
-             */
-            untimed: number;
             /**
              * Constellation
              * @description Three-letter IAU code, from the catalog.
@@ -2554,6 +2554,21 @@ export interface components {
          */
         ArchivePanel: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Id
              * @description To narrow the mosaic's window to this panel (`?panel=`).
              */
@@ -2570,12 +2585,6 @@ export interface components {
             ra_deg: number;
             /** Dec Deg */
             dec_deg: number;
-            /** Frames */
-            frames: number;
-            /** Integration S */
-            integration_s: number;
-            /** Untimed */
-            untimed: number;
         };
         /**
          * ArchivePreview
@@ -2599,6 +2608,21 @@ export interface components {
          */
         ArchiveProduction: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Optics
              * @description The optics' name; null if the frames do not say it.
              */
@@ -2615,21 +2639,6 @@ export interface components {
             optics_id: number | null;
             /** Camera Id */
             camera_id: number | null;
-            /**
-             * Frames
-             * @description Its frames, rewritten copies excluded.
-             */
-            frames: number;
-            /**
-             * Integration S
-             * @description The sum of its frames' time, in seconds.
-             */
-            integration_s: number;
-            /**
-             * Untimed
-             * @description How many of its frames do not say how long they lasted.
-             */
-            untimed: number;
             /**
              * Filters
              * @description The filters of these frames, in the one filter order; empty if unknown.
@@ -2674,14 +2683,23 @@ export interface components {
          * @description What the whole archive holds: it does not depend on how many rows are being looked at.
          */
         ArchiveTotals: {
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
             /** Nights */
             nights: number;
-            /** Frames */
-            frames: number;
-            /** Integration S */
-            integration_s: number;
-            /** Untimed */
-            untimed: number;
             /**
              * Objects
              * @description The objects named so far, in a night or still waiting for one.
@@ -2693,11 +2711,20 @@ export interface components {
          * @description Light frames that no object and no mosaic took, counted like a row.
          */
         ArchiveUnresolved: {
-            /** Frames */
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
             frames: number;
-            /** Integration S */
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
             integration_s: number;
-            /** Untimed */
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
             untimed: number;
             /** Filters */
             filters: components["schemas"]["FilterUsed"][];
@@ -2713,6 +2740,21 @@ export interface components {
          */
         ArchiveWhole: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Rows
              * @description Objects and mosaics together.
              */
@@ -2722,12 +2764,6 @@ export interface components {
              * @description How many of the rows are mosaics.
              */
             mosaics: number;
-            /** Frames */
-            frames: number;
-            /** Integration S */
-            integration_s: number;
-            /** Untimed */
-            untimed: number;
             /** Nights */
             nights: number;
         };
@@ -4026,18 +4062,27 @@ export interface components {
          * @description A night, found by date or by an object shot in it; its counts are the whole night's.
          */
         FoundNight: {
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
             /** Id */
             id: number;
             /** Night Date */
             night_date: string;
             /** Site */
             site: string;
-            /** Frames */
-            frames: number;
-            /** Integration S */
-            integration_s: number;
-            /** Untimed */
-            untimed: number;
         };
         /** FoundNights */
         FoundNights: {
@@ -4057,6 +4102,21 @@ export interface components {
          */
         FoundObject: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Key
              * @description The Archive row's key: `/archive?key=` narrows to it alone.
              */
@@ -4071,12 +4131,6 @@ export interface components {
              * @description The catalog's common name, when it is not already the name.
              */
             common_name: string | null;
-            /** Frames */
-            frames: number;
-            /** Integration S */
-            integration_s: number;
-            /** Untimed */
-            untimed: number;
             /**
              * Panels
              * @description A mosaic's panels; null for an object.
@@ -4969,16 +5023,19 @@ export interface components {
         };
         /** ListShot */
         ListShot: {
-            /** Frames */
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
             frames: number;
             /**
              * Integration S
-             * @description Exposure in the archive; 0 with `untimed` frames only.
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
              */
             integration_s: number;
             /**
              * Untimed
-             * @description Frames without an exposure time.
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
              */
             untimed: number;
             /** Productions */
@@ -5518,6 +5575,21 @@ export interface components {
          */
         MosaicCandidate: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Key
              * @description What one answers with.
              */
@@ -5536,18 +5608,6 @@ export interface components {
             object: string;
             /** Panels */
             panels: number;
-            /** Frames */
-            frames: number;
-            /**
-             * Integration S
-             * @description The sum of the panels' time; on screen it reads in hours.
-             */
-            integration_s: number;
-            /**
-             * Untimed
-             * @description How many of those frames do not tell their time: they are not worth zero, they are counted here.
-             */
-            untimed: number;
             /**
              * Nights
              * @description The nights of the panels, YYYY-MM-DD, in order.
@@ -5689,6 +5749,21 @@ export interface components {
          */
         Night: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Id
              * @description The night's stable id.
              */
@@ -5716,21 +5791,6 @@ export interface components {
             site_from: "frames" | "home" | "answer";
             /** @description Null without the site's zone or without astronomical dark. */
             shooting: components["schemas"]["astrolog__api__models_nights__Shooting"] | null;
-            /**
-             * Frames
-             * @description How many frames, rewritten copies excluded.
-             */
-            frames: number;
-            /**
-             * Integration S
-             * @description The sum of the frames' time, in seconds.
-             */
-            integration_s: number;
-            /**
-             * Untimed
-             * @description How many do not say how long they lasted: they do not count as zero.
-             */
-            untimed: number;
             /** Objects */
             objects: components["schemas"]["NightObject"][];
             /**
@@ -5895,21 +5955,27 @@ export interface components {
          */
         NightObject: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Key
              * @description The stable key, the same as the Archive's.
              */
             key: string;
             /** Name */
             name: string | null;
-            /** Frames */
-            frames: number;
-            /** Integration S */
-            integration_s: number;
-            /**
-             * Untimed
-             * @description Its frames that do not say how long: they are not zero.
-             */
-            untimed: number;
             /**
              * Bar Pct
              * @description Its hours as a share of the night's longest object, 0-100; at least 2 when it has any time, so a bar never vanishes; 0 without time.
@@ -5931,6 +5997,21 @@ export interface components {
          * @description A setup that took the night: as the Gear page names it, with that night's frames.
          */
         NightRig: {
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
             /** Id */
             id: number;
             /**
@@ -5963,15 +6044,6 @@ export interface components {
              * @description As in the Gear page, in the card's order.
              */
             parts: components["schemas"]["RigPart"][];
-            /**
-             * Frames
-             * @description Its frames that night.
-             */
-            frames: number;
-            /** Integration S */
-            integration_s: number;
-            /** Untimed */
-            untimed: number;
         };
         /**
          * NightWeather
@@ -6124,6 +6196,21 @@ export interface components {
          */
         ObjectCard: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Key
              * @description What one answers with: `object:` and the found object's stable key, or `frames:` and the group's key.
              */
@@ -6158,18 +6245,6 @@ export interface components {
             rigs: components["schemas"]["FrameRig"][];
             /** @description Where and when, for frames with no name and no sky; empty otherwise. */
             group: components["schemas"]["UnnamedGroup"] | null;
-            /** Frames */
-            frames: number;
-            /**
-             * Integration S
-             * @description The sum of the frames' time; on screen it reads in hours.
-             */
-            integration_s: number;
-            /**
-             * Untimed
-             * @description How many of those frames do not tell their time: they are not worth zero, they are counted here.
-             */
-            untimed: number;
             /**
              * Candidates
              * @description What the sky found, to click: on doubts and on frames put out; zero is a card too.
@@ -6310,19 +6385,43 @@ export interface components {
          * @description A night that took the row: the Nights page's row, and what the row took in it.
          */
         ObjectNight: {
-            night: components["schemas"]["Night"];
-            /** Frames */
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
             frames: number;
-            /** Integration S */
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
             integration_s: number;
-            /** Untimed */
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
             untimed: number;
+            night: components["schemas"]["Night"];
         };
         /**
          * ObjectRig
          * @description A setup of the row: the Night's, and whether it is a finished project (tavola v83).
          */
         ObjectRig: {
+            /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
             /** Id */
             id: number;
             /**
@@ -6355,15 +6454,6 @@ export interface components {
              * @description As in the Gear page, in the card's order.
              */
             parts: components["schemas"]["RigPart"][];
-            /**
-             * Frames
-             * @description Its frames that night.
-             */
-            frames: number;
-            /** Integration S */
-            integration_s: number;
-            /** Untimed */
-            untimed: number;
             /** @description Every frame of the row with it in a finished project; null: the 'in corso' label when `plannable`. */
             finished: components["schemas"]["ArchiveFinished"] | null;
         };
@@ -9492,27 +9582,30 @@ export interface components {
          */
         TypelessFolder: {
             /**
+             * Frames
+             * @description How many frames, rewritten copies excluded.
+             */
+            frames: number;
+            /**
+             * Integration S
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
+             */
+            integration_s: number;
+            /**
+             * Untimed
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
+             */
+            untimed: number;
+            /**
              * Key
              * @description The folder path: it is the key one answers with.
              */
             key: string;
-            /** Frames */
-            frames: number;
             /**
              * Nights
              * @description The nights of those frames, YYYY-MM-DD, in order.
              */
             nights: string[];
-            /**
-             * Integration S
-             * @description The sum of their time; on screen in hours.
-             */
-            integration_s: number;
-            /**
-             * Untimed
-             * @description How many do not tell their time: counted, not zero.
-             */
-            untimed: number;
             /** Answer */
             answer: ("light" | "calibration") | null;
         };
@@ -9594,22 +9687,25 @@ export interface components {
          */
         UndatedFolder: {
             /**
-             * Key
-             * @description The folder path: it is the key one answers with.
+             * Frames
+             * @description How many frames, rewritten copies excluded.
              */
-            key: string;
-            /** Frames */
             frames: number;
             /**
              * Integration S
-             * @description The sum of their time; on screen in hours.
+             * @description The sum of the frames' time, in seconds; on screen it reads in hours.
              */
             integration_s: number;
             /**
              * Untimed
-             * @description How many do not tell their time: counted, not zero.
+             * @description How many of those frames do not say how long they lasted: they do not count as zero.
              */
             untimed: number;
+            /**
+             * Key
+             * @description The folder path: it is the key one answers with.
+             */
+            key: string;
             /**
              * Site
              * @description The site their night goes on; empty when none is declared yet.

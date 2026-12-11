@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5320 (funzioni 2912, componenti 409, costanti 1999).
+Voci: 5319 (funzioni 2911, componenti 409, costanti 1999).
 
 ## backend/astrolog/__main__.py
 
@@ -2893,7 +2893,6 @@ Voci: 5320 (funzioni 2912, componenti 409, costanti 1999).
 - `renamed_rig_key` funzione: The key with the piece renamed; `None` when the piece is not its optics or camera.
 - `rig_key` funzione: A setup's key by name: `optics|camera|focal mm`, blanks for the missing parts.
 - `rig_key_parts` funzione: `None` when unreadable: a name with a bar in it makes more than three parts, and where to cut is not guessed.
-- `values_of` funzione: `(key, value)` pairs.
 - `write_declaration` funzione: The one home for writes that replace the value; rewriting updates it.
 
 ## backend/astrolog/spine/filters_used.py

@@ -1723,3 +1723,23 @@ backend/astrolog/weather/score.py assess -> backend/astrolog/weather/view.py _ho
 backend/astrolog/weather/score.py assess -> backend/astrolog/weather/score.py hourly_exposure: diversa perche' quella da' le ore di posa ora per ora, questa il totale della notte
 backend/astrolog/weather/score.py assess -> backend/astrolog/weather/judge.py shown_hours: diversa perche' quella taglia le ore che la pagina disegna
 backend/astrolog/weather/score.py assess -> backend/astrolog/weather/history.py _summary_json: diversa perche' quella la chiama e scrive il riassunto dello storico
+backend/astrolog/spine/rigs.py restore_declared -> backend/astrolog/spine/rigs.py create_declared: diversa perche' quella scrive il setup fra le dichiarazioni, questa rifa' le righe che una fusione ha cancellato
+backend/astrolog/spine/rigs.py restore_declared -> backend/astrolog/spine/normalize_rig.py rig_for_frame: diversa perche' quella sceglie il setup di un frame, questa rifa' i setup dichiarati
+backend/astrolog/spine/rigs.py restore_declared -> backend/astrolog/spine/declarations.py rig_key: diversa perche' quella compone la chiave, questa la legge per rifare il setup
+backend/astrolog/spine/rigs.py restore_declared -> backend/astrolog/spine/declarations.py renamed_rig_key: diversa perche' quella rinomina un pezzo nella chiave, questa rifa' le righe
+backend/astrolog/spine/rigs.py restore_declared -> backend/astrolog/api/objects.py _pieces: diversa perche' quella legge gli id di una chiave della pagina, questa rifa' setup cancellati
+backend/astrolog/spine/rigs.py rig_names -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' quella legge la riga di un setup, questa i nomi dati a tutti
+backend/astrolog/spine/rigs.py rig_names -> backend/astrolog/spine/rigs.py _rig: diversa perche' quella legge la riga di un setup e fallisce se manca, questa i nomi di tutti
+backend/astrolog/spine/rigs.py rig_names -> backend/astrolog/api/projects.py _rig_key: diversa perche' quella da' la chiave di un setup per id, questa i nomi per chiave
+backend/astrolog/spine/rigs.py rig_names -> backend/astrolog/spine/rigs.py declare_rig: diversa perche' quella scrive il nome, questa li legge tutti
+backend/astrolog/spine/rigs.py rig_names -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' quella da' campo e scala di un setup per il Planner, questa i nomi
+backend/astrolog/spine/signature.py answers -> backend/astrolog/spine/signature.py answer: diversa perche' quella legge la risposta di una chiave, questa tutte quelle leggibili
+backend/astrolog/spine/signature.py answers -> backend/astrolog/spine/signature.py frames_of: diversa perche' quella trova i frame da rimettere in coda, questa legge le risposte
+backend/astrolog/spine/signature.py answers -> backend/astrolog/spine/signature.py _every_answer: diversa perche' quella tiene anche le chiavi che nessuno sa leggere, questa solo quelle con le parti
+backend/astrolog/spine/signature.py answers -> backend/astrolog/spine/signature.py follow_filter: diversa perche' quella sposta le risposte su un filtro rinominato, questa le legge
+backend/astrolog/spine/signature.py answers -> backend/astrolog/spine/signature.py follow_piece: diversa perche' quella sposta le risposte su un pezzo rinominato, questa le legge
+backend/astrolog/spine/signature.py _every_answer -> backend/astrolog/spine/signature.py answer: diversa perche' quella legge la risposta di una chiave, questa tutte anche sotto chiavi illeggibili
+backend/astrolog/spine/signature.py _every_answer -> backend/astrolog/spine/signature.py answers: diversa perche' quella scarta le chiavi senza parti, questa le tiene per seguire un nome
+backend/astrolog/spine/signature.py _every_answer -> backend/astrolog/spine/signature.py declare: diversa perche' quella scrive una risposta, questa le legge tutte
+backend/astrolog/spine/signature.py _every_answer -> backend/astrolog/spine/signature_page.py row_of: diversa perche' quella fa la carta di una firma, questa legge le risposte
+backend/astrolog/spine/signature.py _every_answer -> backend/astrolog/spine/signature.py follow_filter: diversa perche' quella la chiama per spostare le risposte di un filtro

@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from enum import StrEnum
 
 from ..clock import now_iso
+from ..db.declared import declared_by_key
 from ..db.inserted import inserted_id
 from ..db.replace_table import replace_rows
 from ..units import same_focal
@@ -21,7 +22,6 @@ from .declarations import (
     renamed_rig_key,
     rig_key,
     rig_key_parts,
-    values_of,
     write_declaration,
 )
 from .stages import StageName, invalidate
@@ -178,7 +178,7 @@ def restore_declared(conn: sqlite3.Connection, now: str | None = None) -> list[i
     """Remakes your rigs a merge deleted: the key already followed the kept piece
     (`follow_rename`), here the row comes back. Returns the rigs remade."""
     remade: list[int] = []
-    for key, _ in values_of(conn, EntityType.RIG, RigField.DECLARED):
+    for key in declared_by_key(conn, EntityType.RIG, RigField.DECLARED):
         parts = rig_key_parts(key)
         if parts is None:
             continue  # a name with the bar inside: as in `follow_rename`, left alone
@@ -338,7 +338,7 @@ def write_spacers(conn: sqlite3.Connection) -> None:
 
 def rig_names(conn: sqlite3.Connection) -> dict[str, str]:
     """Rig key -> the name the user gave it."""
-    return dict(values_of(conn, EntityType.RIG, RigField.NAME))
+    return declared_by_key(conn, EntityType.RIG, RigField.NAME)
 
 
 class RigNameTakenError(ValueError):

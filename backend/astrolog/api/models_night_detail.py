@@ -5,11 +5,12 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from .models_counts import Counted
 from .models_gear import RigPart
 from .models_nights import Night
 
 
-class NightRig(BaseModel):
+class NightRig(Counted):
     """A setup that took the night: as the Gear page names it, with that night's frames."""
 
     id: int
@@ -25,9 +26,6 @@ class NightRig(BaseModel):
     width_deg: float | None
     height_deg: float | None
     parts: list[RigPart] = Field(description="As in the Gear page, in the card's order.")
-    frames: int = Field(description="Its frames that night.")
-    integration_s: float
-    untimed: int
 
 
 class Distance(BaseModel):

@@ -339,19 +339,6 @@ def follow_filter_key(conn: sqlite3.Connection, old_name: str, new_name: str) ->
     )
 
 
-def values_of(
-    conn: sqlite3.Connection, entity_type: EntityType, field: str
-) -> list[tuple[str, Any]]:
-    """`(key, value)` pairs."""
-    return [
-        (r["entity_key"], r["value"])
-        for r in conn.execute(
-            "SELECT entity_key, value FROM declarations WHERE entity_type = ? AND field = ?",
-            (entity_type, field),
-        )
-    ]
-
-
 # A fact about the place, not a night, so it holds for nights to come: keyed by rounded coordinates
 # (`place.coordinates_key`); read by `site_of.site_for_coordinates`, below both pipelines.
 

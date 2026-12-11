@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from .models_archive import ArchiveFinished, ArchiveObject
+from .models_counts import Counted
 from .models_night_detail import NightRig, ObjectFacts
 from .models_nights import Night
 
@@ -29,13 +30,10 @@ class ObjectWindowFacts(ObjectFacts):
     moon: BesideTheMoon | None
 
 
-class ObjectNight(BaseModel):
+class ObjectNight(Counted):
     """A night that took the row: the Nights page's row, and what the row took in it."""
 
     night: Night
-    frames: int
-    integration_s: float
-    untimed: int
 
 
 class ObjectRig(NightRig):

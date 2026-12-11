@@ -5,10 +5,11 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from .models_counts import Counted
 from .models_review import InstrumentKind
 
 
-class FoundObject(BaseModel):
+class FoundObject(Counted):
     """An Archive row: an object, or a confirmed mosaic (`panels`)."""
 
     key: str = Field(description="The Archive row's key: `/archive?key=` narrows to it alone.")
@@ -16,21 +17,15 @@ class FoundObject(BaseModel):
     common_name: str | None = Field(
         description="The catalog's common name, when it is not already the name."
     )
-    frames: int
-    integration_s: float
-    untimed: int
     panels: int | None = Field(description="A mosaic's panels; null for an object.")
 
 
-class FoundNight(BaseModel):
+class FoundNight(Counted):
     """A night, found by date or by an object shot in it; its counts are the whole night's."""
 
     id: int
     night_date: str
     site: str
-    frames: int
-    integration_s: float
-    untimed: int
 
 
 class FoundPiece(BaseModel):

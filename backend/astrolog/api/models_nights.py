@@ -7,19 +7,17 @@ from pydantic import BaseModel, Field
 
 from ..levels import Verdict
 from ..vocab.filters import Shooting as ShootingKind
+from .models_counts import Counted
 from .models_page import Page
 from .models_tonight import IlluminationPct, PhaseKey
 from .models_weather import WeatherSkyOut
 
 
-class NightObject(BaseModel):
+class NightObject(Counted):
     """An object shot during that night."""
 
     key: str = Field(description="The stable key, the same as the Archive's.")
     name: str | None
-    frames: int
-    integration_s: float
-    untimed: int = Field(description="Its frames that do not say how long: they are not zero.")
     bar_pct: int = Field(
         description="Its hours as a share of the night's longest object, 0-100; at least 2 when "
         "it has any time, so a bar never vanishes; 0 without time."
@@ -88,7 +86,7 @@ class NightWeather(WeatherSkyOut):
     )
 
 
-class Night(BaseModel):
+class Night(Counted):
     """A row: **one night**, with what you did in it."""
 
     id: int = Field(description="The night's stable id.")
@@ -109,11 +107,6 @@ class Night(BaseModel):
     shooting: Shooting | None = Field(
         description="Null without the site's zone or without astronomical dark."
     )
-    frames: int = Field(description="How many frames, rewritten copies excluded.")
-    integration_s: float = Field(description="The sum of the frames' time, in seconds.")
-    untimed: int = Field(
-        description="How many do not say how long they lasted: they do not count as zero."
-    )
     objects: list[NightObject]
     filters: list[FilterUsed] = Field(
         description="In the one filter order of the app: the order the page shows them in."
@@ -125,13 +118,10 @@ class Night(BaseModel):
     weather: NightWeather
 
 
-class ArchiveTotals(BaseModel):
+class ArchiveTotals(Counted):
     """What the whole archive holds: it does not depend on how many rows are being looked at."""
 
     nights: int
-    frames: int
-    integration_s: float
-    untimed: int
     objects: int = Field(
         description="The objects named so far, in a night or still waiting for one."
     )

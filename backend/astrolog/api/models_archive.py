@@ -4,11 +4,12 @@ travel with `untimed` and the frontend never writes "0 h" from them."""
 from pydantic import BaseModel, Field
 
 from ..spine.archive_criteria import Key as ArchiveKey
+from .models_counts import Counted
 from .models_nights import FilterUsed
 from .models_page import Page
 
 
-class ArchivePanel(BaseModel):
+class ArchivePanel(Counted):
     """A panel of a mosaic: the framing, what you shot in it and how much."""
 
     id: int = Field(description="To narrow the mosaic's window to this panel (`?panel=`).")
@@ -19,9 +20,6 @@ class ArchivePanel(BaseModel):
         description="The centre: it tells WHICH panel, when two have the same object."
     )
     dec_deg: float
-    frames: int
-    integration_s: float
-    untimed: int
 
 
 class ArchivePreview(BaseModel):
@@ -58,16 +56,13 @@ class ArchiveRowFinished(ArchiveFinished):
     productions: int = Field(description="All its productions: '1 di 5 produzioni' from two.")
 
 
-class ArchiveProduction(BaseModel):
+class ArchiveProduction(Counted):
     """The row shot with one optics and one camera: a production, until projects exist."""
 
     optics: str | None = Field(description="The optics' name; null if the frames do not say it.")
     camera: str | None = Field(description="The camera's name; null if the frames do not say it.")
     optics_id: int | None = Field(description="To narrow the object's window to this production.")
     camera_id: int | None
-    frames: int = Field(description="Its frames, rewritten copies excluded.")
-    integration_s: float = Field(description="The sum of its frames' time, in seconds.")
-    untimed: int = Field(description="How many of its frames do not say how long they lasted.")
     filters: list[FilterUsed] = Field(
         description="The filters of these frames, in the one filter order; empty if unknown."
     )
@@ -76,7 +71,7 @@ class ArchiveProduction(BaseModel):
     )
 
 
-class ArchiveObject(BaseModel):
+class ArchiveObject(Counted):
     """A row of the Archive: a group of frames -- an object, or a confirmed mosaic -- and what you
     put into it. An object's row carries only the frames no mosaic has taken."""
 
@@ -91,14 +86,6 @@ class ArchiveObject(BaseModel):
     )
     common_name: str | None = Field(
         description="The name the catalog knows it by, in English as the catalog writes it."
-    )
-    frames: int = Field(description="How many frames, rewritten copies excluded.")
-    integration_s: float = Field(
-        description="The sum of the frames' time, in seconds; on screen it reads in hours."
-    )
-    untimed: int = Field(
-        description="How many of those frames do not say how long they lasted: they do not "
-        "count as zero."
     )
     constellation: str | None = Field(description="Three-letter IAU code, from the catalog.")
     type_code: str | None = Field(
@@ -153,23 +140,17 @@ class ArchiveFound(BaseModel):
     mosaics: int
 
 
-class ArchiveWhole(BaseModel):
+class ArchiveWhole(Counted):
     """The whole archive, whatever the bar asks: the head of the page."""
 
     rows: int = Field(description="Objects and mosaics together.")
     mosaics: int = Field(description="How many of the rows are mosaics.")
-    frames: int
-    integration_s: float
-    untimed: int
     nights: int
 
 
-class ArchiveUnresolved(BaseModel):
+class ArchiveUnresolved(Counted):
     """Light frames that no object and no mosaic took, counted like a row."""
 
-    frames: int
-    integration_s: float
-    untimed: int
     filters: list[FilterUsed]
     solver_missing: bool = Field(
         description="ASTAP is not there: the frames stay unsolved until it is."

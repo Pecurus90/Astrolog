@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from ..catalog.sesame import Resolver
 from ..spine.online_names import Lookup
+from .models_counts import Counted
 from .models_page import Page
 from .models_review_groups import (
     FrameRig,
@@ -129,6 +130,9 @@ class ObjectCandidate(BaseModel):
     )
 
 
+OnlineStatus = Literal["found", "not_found", "offline"]
+
+
 class OnlineFound(BaseModel):
     """What Sesame of the CDS answered for the card's name (step 41.5), as written at the click."""
 
@@ -170,7 +174,7 @@ class ObjectAnswer(BaseModel):
     name: str | None
 
 
-class ObjectCard(BaseModel):
+class ObjectCard(Counted):
     """One card per group of frames, asking what object they are (ADR 0014, S3): the frames
     `identify` put on one object, or -- `group` -- frames the header does not name and the sky says
     nothing about. Same answer for both. `name`, `slug`, `method`, `confidence` are what the app
@@ -194,14 +198,6 @@ class ObjectCard(BaseModel):
     rigs: list[FrameRig] = Field(description="Optics and camera of its frames, most used first.")
     group: UnnamedGroup | None = Field(
         description="Where and when, for frames with no name and no sky; empty otherwise."
-    )
-    frames: int
-    integration_s: float = Field(
-        description="The sum of the frames' time; on screen it reads in hours."
-    )
-    untimed: int = Field(
-        description="How many of those frames do not tell their time: they are not worth zero, "
-        "they are counted here."
     )
     candidates: list[ObjectCandidate] = Field(
         description="What the sky found, to click: on doubts and on frames put out; zero is a card "

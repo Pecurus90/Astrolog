@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field
 
+from .models_counts import Counted
+
 # One decimal, as the screen shows it. Rounded here and not in `place.distance_km`, which is
 # compared with `site_of.SAME_PLACE_KM`: rounding there would move the threshold.
 DistanceKm = Annotated[float, AfterValidator(lambda km: round(km, 1))]
@@ -90,7 +92,7 @@ class UnclearCoordinates(BaseModel):
 TypelessAnswer = Literal["light", "calibration"]
 
 
-class TypelessFolder(BaseModel):
+class TypelessFolder(Counted):
     """The frames that do not tell what file they are, grouped by **folder**: whoever shoots keeps
     darks and flats in folders of their own, so one answer closes a whole folder. Only the folders
     where the sky cannot tell are here -- solved is a picture, no stars a calibration --, and until
@@ -102,14 +104,11 @@ class TypelessFolder(BaseModel):
     answer."""
 
     key: str = Field(description="The folder path: it is the key one answers with.")
-    frames: int
     nights: list[str] = Field(description="The nights of those frames, YYYY-MM-DD, in order.")
-    integration_s: float = Field(description="The sum of their time; on screen in hours.")
-    untimed: int = Field(description="How many do not tell their time: counted, not zero.")
     answer: TypelessAnswer | None
 
 
-class UndatedFolder(BaseModel):
+class UndatedFolder(Counted):
     """The frames that do not say when they were taken, grouped by **folder**. The date of the
     file on disk is the copy's, not the shot's: it is a proof
     (`file_nights`), never an answer. One answers with the evening -- the night's date on the site
@@ -117,9 +116,6 @@ class UndatedFolder(BaseModel):
     so one can change one's mind."""
 
     key: str = Field(description="The folder path: it is the key one answers with.")
-    frames: int
-    integration_s: float = Field(description="The sum of their time; on screen in hours.")
-    untimed: int = Field(description="How many do not tell their time: counted, not zero.")
     site: str | None = Field(
         description="The site their night goes on; empty when none is declared yet."
     )
@@ -185,7 +181,7 @@ class GearSignature(BaseModel):
 MosaicAnswer = Literal["yes", "no"]
 
 
-class MosaicCandidate(BaseModel):
+class MosaicCandidate(Counted):
     """A region taken in **side-by-side panels**, as the page proposes it: how many panels, how many
     frames and which subjects it touches -- often more than one, because each panel frames a
     different part of the complex and the app identifies them as different objects.
@@ -202,14 +198,6 @@ class MosaicCandidate(BaseModel):
         description="The subjects it touches, with their names, in alphabetical order."
     )
     panels: int
-    frames: int
-    integration_s: float = Field(
-        description="The sum of the panels' time; on screen it reads in hours."
-    )
-    untimed: int = Field(
-        description="How many of those frames do not tell their time: they are not worth zero, "
-        "they are counted here."
-    )
     nights: list[str] = Field(description="The nights of the panels, YYYY-MM-DD, in order.")
     answer: MosaicAnswer | None
     answer_name: str | None = Field(

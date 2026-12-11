@@ -2,7 +2,6 @@
 CDS only at the user's click; the answer is written, and the page reads it."""
 
 import sqlite3
-from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -12,7 +11,7 @@ from ..clock import now_iso
 from ..spine import online_names
 from . import review_page as page
 from .deps import get_db
-from .models_review import OnlineFound
+from .models_review import OnlineFound, OnlineStatus
 
 router = APIRouter(prefix="/api/v1", tags=["review"])
 
@@ -24,7 +23,7 @@ class OnlineAsk(BaseModel):
 
 
 class OnlineAsked(BaseModel):
-    status: Literal["found", "not_found", "offline"] = Field(
+    status: OnlineStatus = Field(
         description="`offline`: the service did not answer; on screen it says so, and the card "
         "keeps its last answer."
     )
