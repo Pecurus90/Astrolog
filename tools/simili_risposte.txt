@@ -1245,3 +1245,24 @@ backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/spine/mosaic.p
 backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/api/review_write.py _answer_mosaic: diversa perche' quella e' la rotta che la chiama
 backend/astrolog/spine/mosaic.py write_answer -> backend/astrolog/spine/object_measures_read.py _owner: diversa perche' quella legge il proprietario di una riga delle misure
 backend/astrolog/pipeline/frame_row.py values_of -> backend/astrolog/spine/night_rig.py rigs_by_night: diversa perche' quella raggruppa i valori grezzi per notte, questa scrive la riga di un frame
+frontend/src/componenti/Avviso.tsx Avviso -> frontend/src/Dashboard.tsx DaRiprendere: diversa perche' quella e' una carta della Dashboard
+frontend/src/componenti/Avviso.tsx Avviso -> frontend/src/ConfermareGuscio.tsx Esito: diversa perche' quella dice l'esito dell'Applica
+frontend/src/componenti/Avviso.tsx Avviso -> frontend/src/PlannerInquadraSalva.tsx AvvisoDelSalva: diversa perche' quella e' un toast, non un Avviso (tavola v84)
+frontend/src/componenti/Avviso.tsx Avviso -> frontend/src/Avviso.tsx Avviso: diversa perche' quella e' l'avviso delle pagine prima del v58, ancora usato da una; la doppia casa e' una voce aperta della #141
+frontend/src/componenti/Avviso.tsx Avviso -> frontend/src/Progetti.tsx RigaProgetto: diversa perche' quella e' una riga della lista dei progetti
+frontend/src/componenti/formato.ts misura -> frontend/src/SelezioneDati.ts misuraDi: diversa perche' quella e' una misura della Selezione, non una lunghezza CSS
+frontend/src/componenti/formato.ts misura -> frontend/src/SelezioneDati.ts nomeMisura: diversa perche' quella da' il nome di una misura
+frontend/src/componenti/formato.ts misura -> frontend/src/scritto.ts misuraConVirgola: diversa perche' quella scrive un numero all'italiana
+frontend/src/componenti/formato.ts misura -> backend/astrolog/place.py _bare_number: diversa perche' quella controlla la risposta di un servizio
+frontend/src/componenti/formato.ts misura -> frontend/src/MeteoNotte.tsx nomeDellaMisura: diversa perche' quella da' il nome di una misura del meteo
+frontend/src/componenti/Carta.tsx Carta -> frontend/src/Anno.tsx CartaTelefono: diversa perche' quella e' una carta della pagina Anno
+frontend/src/componenti/Carta.tsx Carta -> frontend/src/componenti/Scheletro.tsx Scheletro: diversa perche' quella e' il caricamento, non la carta
+frontend/src/componenti/Carta.tsx Carta -> frontend/src/componenti/Scheletro.tsx Pezzo: diversa perche' quella e' un pezzo dello scheletro
+frontend/src/componenti/Carta.tsx Carta -> frontend/src/ImpostazioniPlanner.tsx CartaRighe: diversa perche' quella e' il contenuto di una carta delle Impostazioni
+frontend/src/componenti/Carta.tsx Carta -> frontend/src/TrenoOttico.tsx Legenda: diversa perche' quella e' la legenda del treno ottico
+frontend/src/componenti/formato.ts misura -> frontend/src/componenti/formato.ts campata: diversa perche' quella da' le colonne della griglia, questa una lunghezza
+frontend/src/componenti/formato.ts campata -> frontend/src/componenti/formato.ts misura: diversa perche' quella da' una lunghezza, questa le colonne della griglia
+frontend/src/componenti/formato.ts campata -> backend/astrolog/place.py _bare_number: diversa perche' quella controlla la risposta di un servizio
+frontend/src/componenti/formato.ts campata -> backend/astrolog/spine/undated.py _night_said: diversa perche' quella legge una risposta sulla notte
+frontend/src/componenti/formato.ts campata -> backend/astrolog/ephemeris/moon.py _join: diversa perche' quella unisce tratti di Luna
+frontend/src/componenti/formato.ts campata -> backend/astrolog/api/lookalike.py _piece_groups: diversa perche' quella raggruppa nomi di pezzi

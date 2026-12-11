@@ -66,6 +66,11 @@ describe("Avviso", () => {
     },
   )
 
+  it("a bare number with decimals is pixels, as in Carta (#141)", () => {
+    render(<Avviso tipo="riga" formato="telefono" rientro="12.5" titolo="x" />)
+    expect(screen.getByRole("status").style.margin).toBe("0px 12.5px")
+  })
+
   it("the sign is hidden from who listens, and never comes alone", () => {
     render(<Avviso segno={"✓"} titolo="Fatto" />)
     const segno = screen.getByRole("status").querySelector('[aria-hidden="true"]')

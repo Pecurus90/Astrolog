@@ -1,14 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react"
 
+import { campata, misura } from "./formato"
 import type { Formato } from "./Tema"
-
-// A CSS length or nothing: a bare number becomes pixels, empty or missing gives undefined.
-const misura = (v: number | string | undefined): string | undefined =>
-  v === undefined || v === ""
-    ? undefined
-    : typeof v === "number" || /^\d+(\.\d+)?$/.test(v)
-      ? `${v}px`
-      : v
 
 /**
  * The bento card (v58 `Carta`): ground, corners, grid columns, and an entrance that starts when
@@ -83,12 +76,7 @@ export function Carta({
   }, [entra])
 
   const protagonista = tono === "protagonista"
-  const colonna =
-    telefono || colonne === undefined || colonne === ""
-      ? undefined
-      : typeof colonne === "number" || /^\d+(\.\d+)?$/.test(colonne)
-        ? `span ${colonne}`
-        : colonne
+  const colonna = telefono ? undefined : campata(colonne)
   return (
     <section
       ref={carta}

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react"
 
+import { campata, misura } from "./formato"
 import { type Formato, useTema } from "./Tema"
 
 /** "!" something failed, "?" a datum is missing, check mark: done (first start's outcomes). */
@@ -19,10 +20,6 @@ const TONDI: Record<SegnoAvviso, { background: string; color: string; anello: st
 
 // a path or a name without spaces wraps instead of pushing the page sideways (to Design for the sheet)
 const A_CAPO: CSSProperties = { overflowWrap: "anywhere" }
-
-// A CSS length: a bare number becomes pixels, anything else stays as written.
-const misura = (v: number | string): string =>
-  typeof v === "number" || /^\d+$/.test(v) ? `${v}px` : v
 
 /**
  * A notice of page, block or row, with its sign and its action (v58 `Avviso`). The sign is
@@ -58,13 +55,8 @@ export function Avviso({
     color: tinta.color,
     boxShadow: `inset 0 0 0 1.5px ${tinta.anello}`,
   }
-  const colonna =
-    colonne === undefined
-      ? "span 12"
-      : typeof colonne === "number" || /^\d+$/.test(colonne)
-        ? `span ${colonne}`
-        : colonne
-  const margine = { margin: `0 ${misura(rientro)}` }
+  const colonna = colonne === undefined ? "span 12" : campata(colonne)
+  const margine = { margin: `0 ${misura(rientro) ?? "0"}` }
   const telefono = formato === "telefono"
   // classes literal at each call: the template only keeps the sheet guard able to read this one
   const gesto = (classe: string): ReactNode =>

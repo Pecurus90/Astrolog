@@ -6425,7 +6425,6 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 - `A_CAPO` costante: a path or a name without spaces wraps instead of pushing the page sideways (to Design for the sheet)
 - `Avviso` componente: A notice of page, block or row, with its sign and its action (v58 `Avviso`). The sign is aria-hidden: the title says it in words, so colour never speaks alone.
 - `TONDI` costante: The delivery colours the round inline from tema.js; these are the same values as sheet tokens.
-- `misura` funzione: A CSS length: a bare number becomes pixels, anything else stays as written.
 
 ## frontend/src/componenti/BarraFiltri.tsx
 
@@ -6479,7 +6478,6 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 ## frontend/src/componenti/Carta.tsx
 
 - `Carta` componente: The bento card (v58 `Carta`): ground, corners, grid columns, and an entrance that starts when the card reaches the screen, once. Without `ritardo` there is no entrance.
-- `misura` funzione: A CSS length or nothing: a bare number becomes pixels, empty or missing gives undefined.
 
 ## frontend/src/componenti/Filtri.tsx
 
@@ -6573,6 +6571,8 @@ Voci: 5335 (funzioni 2916, componenti 409, costanti 2010).
 ## frontend/src/componenti/formato.ts
 
 - `SOTTO_PX` costante: the delivery's switch (tema.js `telefono`): under 700 px the phone form
+- `campata` funzione: Grid columns or nothing: a bare whole number spans that many, anything else stays as written; empty or missing gives undefined.
+- `misura` funzione: A CSS length or nothing: a bare number, decimals too, becomes pixels; empty or missing gives undefined.
 - `useFormato` funzione: Desktop or phone, as the delivery picks it: `?formato=` first, else the window's width.
 
 ## frontend/src/componenti/gesto.ts
