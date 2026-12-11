@@ -274,9 +274,6 @@ export function posizione(v: number, basso: number, alto: number): string {
   return `${(((v - basso) / (alto - basso || 1)) * 100).toFixed(1)}%`
 }
 
-/** L'esito di un giudizio del tilt nella pillola. */
-export const ESITO: Record<string, 0 | 1 | 2> = { go: 0, marginal: 1, nogo: 2 }
-
 /** Lo SQM sul Bortle del sito, dall'API (tavola `MS.cielo`: buono o avviso). */
 export const CIELO: Record<string, { esito: 0 | 1; chiave: Chiave }> = {
   as_site: { esito: 0, chiave: "measures.sky.asSite" },

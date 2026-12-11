@@ -2,6 +2,7 @@ import type { KeyboardEvent, MouseEvent } from "react"
 import { Link } from "react-router"
 
 import { type Chiave, t } from "../i18n"
+import { TINTA } from "./esito"
 import { type Esito, Pillola } from "./Pillola"
 import type { Formato } from "./Tema"
 
@@ -28,12 +29,6 @@ export type StatoMeteo =
   | "non disponibile"
   | "in arrivo"
 
-// Colour of a weather card's hour bar by outcome: good, uncertain, not suitable.
-const COLORE = {
-  0: "var(--buono-testo)",
-  1: "var(--incerto-testo)",
-  2: "var(--non-adatto-testo)",
-} as const
 // Hatch of a weather card's bars when the measure is missing.
 const TRATTEGGIO =
   "repeating-linear-gradient(135deg, var(--barretta-spenta) 0 3px, transparent 3px 8px)"
@@ -161,7 +156,7 @@ export function CardMeteo({
           ? TRATTEGGIO
           : c.esito === null
             ? "var(--barretta-spenta)"
-            : COLORE[c.esito],
+            : TINTA[c.esito].testo,
         op: c.op ?? 1,
         c,
       }))

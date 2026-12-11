@@ -1,5 +1,6 @@
 import { type CSSProperties, useState } from "react"
 
+import { ESITO, SEGNO, TINTA } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import type { Formato } from "./componenti/Tema"
 import { numero, t } from "./i18n"
@@ -7,11 +8,11 @@ import type { Sguardo } from "./Meteo"
 import type { Notte } from "./MeteoDati"
 import { oraDellEvento, type Punto, type RigaDellEvento, rigaDellEvento } from "./MeteoEventiDati"
 
-// sign inside a verdict event's dot: check, warning, cross, question mark
-const SEGNO: Partial<Record<Punto, string>> = {
-  go: "\u2713",
-  marginal: "!",
-  nogo: "\u2715",
+// sign inside a verdict event's dot; the unknown one is a question mark
+const SEGNI: Partial<Record<Punto, string>> = {
+  go: SEGNO[ESITO.go],
+  marginal: SEGNO[ESITO.marginal],
+  nogo: SEGNO[ESITO.nogo],
   ignoto: "?",
 }
 
@@ -22,11 +23,9 @@ function stileDelPunto(r: RigaDellEvento, tel: boolean): CSSProperties {
   const base = { width: d, height: d, ...(tel || r.esito ? {} : { marginTop: "4px" }) }
   switch (r.punto) {
     case "go":
-      return { ...base, background: "var(--buono-testo)", color: "var(--carta)" }
     case "marginal":
-      return { ...base, background: "var(--incerto-testo)", color: "var(--carta)" }
     case "nogo":
-      return { ...base, background: "var(--non-adatto-testo)", color: "var(--carta)" }
+      return { ...base, background: TINTA[ESITO[r.punto]].testo, color: "var(--carta)" }
     case "ignoto":
       return {
         ...base,
@@ -84,7 +83,7 @@ export function RaccontoDellaNotte({
       <span className={tel ? "al-meteo__riga-31" : "al-meteo__riga-13"}>
         <span className={tel ? "al-meteo__strato-4" : "al-meteo__strato-2"} />
         <span className="al-meteo__tondo-1" aria-hidden="true" style={stileDelPunto(r, tel)}>
-          {SEGNO[r.punto] ?? ""}
+          {SEGNI[r.punto] ?? ""}
         </span>
       </span>
       <span className="al-meteo__colonna-9">

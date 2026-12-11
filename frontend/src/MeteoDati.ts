@@ -1,9 +1,10 @@
 import type { components } from "./api/schema"
 import type { CellaMeteo } from "./componenti/CardMeteo"
+import { ESITO } from "./componenti/esito"
 import type { Esito } from "./componenti/Pillola"
 import { TIPO_RIPRESA } from "./componenti/Ripresa"
 import type { NotteStriscia } from "./componenti/Striscia"
-import { bandeDellaPosa, ESITO, esitoDellaNotte, orePosa } from "./DashboardDati"
+import { bandeDellaPosa, esitoDellaNotte, orePosa } from "./DashboardDati"
 import {
   type Chiave,
   fa,

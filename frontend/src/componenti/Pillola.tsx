@@ -1,4 +1,5 @@
 import { type Chiave, t } from "../i18n"
+import { PAROLA, SEGNO } from "./esito"
 import { useTema } from "./Tema"
 
 /** The outcome as the app sends it: 0 good, 1 uncertain, 2 not suitable, or the delivery's word. */
@@ -40,20 +41,20 @@ const TONI: Record<Esito, Tono> = {
 // The round of an uncertain outcome is the warning one; neutral and off have no round class.
 const VESTI: Record<Tono, { segno: string; parola?: Chiave; pillola: string; tondo: string }> = {
   buona: {
-    segno: "\u2713",
-    parola: "ui.outcome.good",
+    segno: SEGNO[0],
+    parola: PAROLA[0],
     pillola: "al-pillola al-pillola--buona",
     tondo: "al-segno al-segno--buona",
   },
   incerta: {
-    segno: "!",
-    parola: "ui.outcome.uncertain",
+    segno: SEGNO[1],
+    parola: PAROLA[1],
     pillola: "al-pillola al-pillola--incerta",
     tondo: "al-segno al-segno--avviso",
   },
   "non-adatta": {
-    segno: "\u2715",
-    parola: "ui.outcome.unsuitable",
+    segno: SEGNO[2],
+    parola: PAROLA[2],
     pillola: "al-pillola al-pillola--non-adatta",
     tondo: "al-segno al-segno--non-adatta",
   },

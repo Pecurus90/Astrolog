@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from "react-router"
 import { Avviso, type SegnoAvviso } from "./componenti/Avviso"
 import { CalendarioNotti, type GiornoNotti } from "./componenti/CalendarioNotti"
 import { Carta } from "./componenti/Carta"
+import { ESITO, PAROLA } from "./componenti/esito"
 import { Filtri, type GruppoFiltri } from "./componenti/Filtri"
 import { useFormato } from "./componenti/formato"
 import { gesto } from "./componenti/gesto"
@@ -84,9 +85,9 @@ type Scelte = Partial<Record<Criterio["key"], string[]>>
 
 // word for each sky outcome in the Nights criteria
 const CIELO: Record<string, Chiave> = {
-  go: "ui.outcome.good",
-  marginal: "ui.outcome.uncertain",
-  nogo: "ui.outcome.unsuitable",
+  go: PAROLA[ESITO.go],
+  marginal: PAROLA[ESITO.marginal],
+  nogo: PAROLA[ESITO.nogo],
   unknown: "nights.sky.silent",
 }
 

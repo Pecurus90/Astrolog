@@ -1477,3 +1477,78 @@ backend/astrolog/weather/view.py _sky_by_hour -> backend/astrolog/weather/nights
 backend/astrolog/weather/view.py _sky_by_hour -> backend/astrolog/weather/judge.py hour_levels: diversa perche' quella giudica le ore
 backend/astrolog/weather/view.py _sky_by_hour -> backend/astrolog/pipeline/setup_gusts.py _fwhm_by_hour: diversa perche' quella da' la FWHM dei frame per ora
 backend/astrolog/weather/view.py _sky_by_hour -> backend/astrolog/weather/nights.py sky: diversa perche' quella calcola la fascia del Sole per ora, questa raccoglie i valori delle fonti del cielo
+frontend/src/componenti/CalendarioNotti.tsx CalendarioNotti -> frontend/src/componenti/CalendarioDelProgetto.tsx CalendarioDelProgetto: diversa perche' quella accende le notti riprese di un progetto, questa colora i giorni con l'esito del meteo
+frontend/src/componenti/CalendarioNotti.tsx CalendarioNotti -> frontend/src/componenti/CalendarioNotti.tsx CorniceCalendario: diversa perche' quella e' la cornice comune che questa riempie coi giorni delle notti
+frontend/src/componenti/CalendarioNotti.tsx CalendarioNotti -> frontend/src/componenti/CalendarioLuna.tsx CalendarioLuna: diversa perche' quella mette il gradino della Luna per giorno, questa l'esito delle notti
+frontend/src/componenti/CalendarioNotti.tsx CalendarioNotti -> frontend/src/SelezioneScelta.tsx Calendario: diversa perche' quella sceglie le notti coi frame per la Selezione, senza esito del meteo
+frontend/src/componenti/CalendarioNotti.tsx CalendarioNotti -> frontend/src/Notti.tsx CalendarioDelMese: diversa perche' quella prepara i giorni del mese dall'API e chiama questa
+frontend/src/componenti/CardMeteo.tsx CardMeteo -> frontend/src/MeteoMisure.tsx Dettaglio: diversa perche' quella e' la carta aperta del telefono sotto la coppia, col grafico; questa la carta di una misura
+frontend/src/componenti/CardMeteo.tsx CardMeteo -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' quella dispone tutte le misure della notte e chiama questa per ognuna
+frontend/src/componenti/CardMeteo.tsx CardMeteo -> frontend/src/MeteoCampionamento.tsx CampionamentoTel: diversa perche' quella confronta seeing e scala dei setup, nessuna barra per ora
+frontend/src/componenti/CardMeteo.tsx CardMeteo -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' quella e' la carta degli altri fattori accanto alla notte, non una misura per ora
+frontend/src/componenti/CardMeteo.tsx CardMeteo -> frontend/src/MeteoCampionamento.tsx Campionamento: diversa perche' quella confronta seeing e scala dei setup, nessuna barra per ora
+frontend/src/componenti/Striscia.tsx Striscia -> frontend/src/Notti.tsx inStriscia: diversa perche' quella fa i dati di una linguetta, questa disegna la striscia
+frontend/src/componenti/Striscia.tsx Striscia -> frontend/src/NottiCarte.tsx Riga: diversa perche' quella e' una riga di A confronto, non la striscia delle notti
+frontend/src/componenti/Striscia.tsx Striscia -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' quella e' la carta della notte scelta, questa la fila delle linguette
+frontend/src/componenti/Striscia.tsx Striscia -> frontend/src/FramePerFrameDati.ts striscia: diversa perche' quella calcola le righe dei frame per ora del giorno, nessun esito di notte
+frontend/src/componenti/Striscia.tsx Striscia -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' quella scrive i totali dell'archivio, non le notti
+frontend/src/DashboardNotte.tsx testaDellaNotte -> frontend/src/pagine.tsx Dashboard: diversa perche' quella carica la pagina, questa sceglie la testa della carta Stanotte
+frontend/src/DashboardNotte.tsx testaDellaNotte -> frontend/src/DashboardNotte.tsx testaDelSole: diversa perche' quella e' la testa della vista Sistema solare, col pianeta piu' alto
+frontend/src/DashboardNotte.tsx testaDellaNotte -> frontend/src/DashboardDati.ts pillolaDellaNotte: diversa perche' quella fa solo il testo della pillola e questa la chiama
+frontend/src/DashboardNotte.tsx testaDellaNotte -> frontend/src/DashboardMeteo.tsx sottotitolo: diversa perche' quella scrive la data della previsione nella carta Meteo
+frontend/src/DashboardNotte.tsx testaDellaNotte -> frontend/src/DashboardDati.ts prossimaBuona: diversa perche' quella cerca la frase della prossima notte buona
+frontend/src/MeteoEventi.tsx stileDelPunto -> frontend/src/MeteoEventiDati.ts punto: diversa perche' quella sceglie il tipo di pallino dall'evento, questa gli da' lo stile
+frontend/src/MeteoEventi.tsx stileDelPunto -> frontend/src/PrimoAvvioCornice.tsx segno: diversa perche' quella e' il tondo del Primo avvio con parola o numero, non un evento della notte
+frontend/src/MeteoEventi.tsx stileDelPunto -> frontend/src/SelezioneGrafico.tsx classePunto: diversa perche' quella da' le classi del punto di un frame nel grafico della Selezione
+frontend/src/MeteoEventi.tsx stileDelPunto -> frontend/src/ImpostazioniSiti.tsx anello: diversa perche' quella e' l'anello della scelta di un sito
+frontend/src/MeteoEventi.tsx stileDelPunto -> frontend/src/componenti/PillolaScelta.tsx Tinta: diversa perche' quella e' il punto colore del filtro di un'opzione
+frontend/src/MeteoEventi.tsx RaccontoDellaNotte -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' quella e' la carta degli altri fattori, che chiama questa per gli eventi
+frontend/src/MeteoEventi.tsx RaccontoDellaNotte -> frontend/src/MeteoCampionamento.tsx CampionamentoTel: diversa perche' quella confronta seeing e scala dei setup
+frontend/src/MeteoEventi.tsx RaccontoDellaNotte -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' quella dispone le carte delle misure, non gli eventi
+frontend/src/MeteoEventi.tsx RaccontoDellaNotte -> frontend/src/MeteoNotte.tsx Scala: diversa perche' quella e' la legenda del grafico con le spunte delle misure
+frontend/src/MeteoEventi.tsx RaccontoDellaNotte -> frontend/src/MeteoNotte.tsx LaNotte: diversa perche' quella e' la carta della notte col grafico del cielo
+frontend/src/MeteoMisure.tsx Dettaglio -> frontend/src/componenti/CardMeteo.tsx CardMeteo: diversa perche' quella e' la carta chiusa di una misura, questa quella aperta del telefono col grafico
+frontend/src/MeteoMisure.tsx Dettaglio -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' quella dispone tutte le carte e chiama questa per quella aperta
+frontend/src/MeteoMisure.tsx Dettaglio -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' quella e' la carta degli altri fattori accanto alla notte
+frontend/src/MeteoMisure.tsx Dettaglio -> frontend/src/MeteoCampionamento.tsx CampionamentoTel: diversa perche' quella confronta seeing e scala dei setup
+frontend/src/MeteoMisure.tsx Dettaglio -> frontend/src/MeteoEventi.tsx RaccontoDellaNotte: diversa perche' quella racconta gli eventi della notte
+frontend/src/MeteoNotte.tsx LaNotte -> frontend/src/MeteoNotte.tsx Scala: diversa perche' quella e' la legenda che questa mette sotto il grafico
+frontend/src/MeteoNotte.tsx LaNotte -> frontend/src/MeteoMisure.tsx ComeVa: diversa perche' quella e' la carta degli altri fattori accanto a questa
+frontend/src/MeteoNotte.tsx LaNotte -> frontend/src/MeteoMisure.tsx LeMisure: diversa perche' quella dispone le carte delle misure sotto la notte
+frontend/src/MeteoNotte.tsx LaNotte -> frontend/src/MeteoCampionamento.tsx CampionamentoTel: diversa perche' quella confronta seeing e scala dei setup
+frontend/src/MeteoNotte.tsx LaNotte -> frontend/src/MeteoEventi.tsx RaccontoDellaNotte: diversa perche' quella racconta gli eventi della notte
+frontend/src/MisureDeiFrame.tsx UnaTessera -> frontend/src/MisureSezioni.tsx IlFrame: diversa perche' quella e' la sezione di un frame con le sue tessere e il passo avanti e indietro
+frontend/src/MisureDeiFrame.tsx UnaTessera -> frontend/src/TiltCurvatura.tsx TiltCurvatura: diversa perche' quella disegna il sensore col tilt, non una tessera
+frontend/src/MisureDeiFrame.tsx UnaTessera -> frontend/src/MisureSezioni.tsx Cella: diversa perche' quella e' una cella della tabella per filtro, senza tocco ne' striscia
+frontend/src/MisureDeiFrame.tsx UnaTessera -> frontend/src/MisureSezioni.tsx AConfronto: diversa perche' quella mette mediane e quartili su una scala comune
+frontend/src/MisureDeiFrame.tsx UnaTessera -> frontend/src/MisureSezioni.tsx PerFiltro: diversa perche' quella e' la tabella delle mediane per filtro
+frontend/src/MisureSezioni.tsx IlFrame -> frontend/src/TiltCurvatura.tsx TiltCurvatura: diversa perche' quella e' la sezione del tilt sul sensore, questa le tessere di un frame
+frontend/src/MisureSezioni.tsx IlFrame -> frontend/src/FramePerFrame.tsx UnGrafico: diversa perche' quella e' il grafico di un filtro frame per frame
+frontend/src/MisureSezioni.tsx IlFrame -> frontend/src/MisureSezioni.tsx AConfronto: diversa perche' quella mette mediane e quartili su una scala comune
+frontend/src/MisureSezioni.tsx IlFrame -> frontend/src/MisureSezioni.tsx PerFiltro: diversa perche' quella e' la tabella delle mediane per filtro
+frontend/src/MisureSezioni.tsx IlFrame -> frontend/src/MisureDeiFrame.tsx MisureDeiFrame: diversa perche' quella e' il pannello intero che contiene questa sezione
+frontend/src/MisureSezioni.tsx Cella -> frontend/src/MisureDeiFrame.tsx UnaTessera: diversa perche' quella e' una tessera da toccare con la striscia della notte
+frontend/src/MisureSezioni.tsx Cella -> frontend/src/TiltCurvatura.tsx Giudizio: diversa perche' quella fa solo la pillola del tilt, questa la cella intera col valore
+frontend/src/MisureSezioni.tsx Cella -> backend/astrolog/levels.py tilt_level: diversa perche' quella giudica il tilt nel backend, questa mostra il giudizio gia' scritto
+frontend/src/MisureSezioni.tsx Cella -> frontend/src/TiltCurvatura.tsx TiltCurvatura: diversa perche' quella disegna il sensore col tilt
+frontend/src/MisureSezioni.tsx Cella -> frontend/src/MisureSezioni.tsx PerFiltro: diversa perche' quella e' la tabella che chiama questa per ogni cella
+frontend/src/NottiCarte.tsx Tacche -> frontend/src/NottiCarte.tsx Protagonista: diversa perche' quella e' la carta della notte che chiama questa per le ore
+frontend/src/NottiCarte.tsx Tacche -> frontend/src/NottiCarte.tsx Riga: diversa perche' quella e' una riga di A confronto
+frontend/src/NottiCarte.tsx Tacche -> frontend/src/TuttoDellOggetto.tsx esitiDelleNotti: diversa perche' quella da' l'esito di ogni notte di un oggetto, non le tacche delle ore
+frontend/src/NottiCarte.tsx Tacche -> frontend/src/NottiCarte.tsx TuttoLArchivio: diversa perche' quella scrive i totali dell'archivio
+frontend/src/NottiCarte.tsx Tacche -> frontend/src/Notti.tsx TutteLeNotti: diversa perche' quella e' il bottone che torna a tutte le notti
+frontend/src/NottiDati.ts esitoDi -> frontend/src/Stanotte.tsx verdettoDelMeteo: diversa perche' quella scrive la frase del verdetto di stanotte con le ore di posa
+frontend/src/NottiDati.ts esitoDi -> frontend/src/DashboardDati.ts pillolaDellaNotte: diversa perche' quella scrive il testo della pillola da un verdetto sicuro, questa da' -1 a una notte senza
+frontend/src/NottiDati.ts esitoDi -> frontend/src/MisureSezioni.tsx GiudizioDelCielo: diversa perche' quella mostra la pillola del buio del cielo dallo SQM
+frontend/src/NottiDati.ts esitoDi -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' quella da' la pillola di una notte della previsione, questa l'indice con -1
+frontend/src/NottiDati.ts esitoDi -> frontend/src/TuttoDellOggetto.tsx esitiDelleNotti: diversa perche' quella mette l'esito accanto a ogni notte di un oggetto
+frontend/src/NottiDati.ts segnoDi -> frontend/src/DashboardDati.ts pillolaDellaNotte: diversa perche' quella compone il testo della pillola, questa da' solo il segno anche per -1
+frontend/src/NottiDati.ts segnoDi -> frontend/src/MisureDati.ts conSegno: diversa perche' quella scrive un numero col segno piu', non il segno di un esito
+frontend/src/NottiDati.ts segnoDi -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' quella da' la pillola di una notte della previsione
+frontend/src/NottiDati.ts segnoDi -> frontend/src/TuttoDellOggetto.tsx esitiDelleNotti: diversa perche' quella la chiama per ogni notte di un oggetto
+frontend/src/NottiDati.ts segnoDi -> frontend/src/componenti/Pillola.tsx Pillola: diversa perche' quella disegna la pillola con le sue classi, questa da' il segno in testo
+frontend/src/TiltCurvatura.tsx Giudizio -> frontend/src/DashboardMeteo.tsx giudizioDi: diversa perche' quella scrive la pillola di una misura del meteo
+frontend/src/TiltCurvatura.tsx Giudizio -> backend/astrolog/levels.py tilt_level: diversa perche' quella giudica il tilt nel backend, questa mostra il giudizio gia' scritto
+frontend/src/TiltCurvatura.tsx Giudizio -> frontend/src/MisureSezioni.tsx GiudizioDelCielo: diversa perche' quella mostra il buio del cielo dallo SQM, non il tilt
+frontend/src/TiltCurvatura.tsx Giudizio -> frontend/src/MisureSezioni.tsx Cella: diversa perche' quella e' la cella intera della tabella per filtro
+frontend/src/TiltCurvatura.tsx Giudizio -> frontend/src/DashboardDati.ts esitoDellaNotte: diversa perche' quella da' la pillola di una notte della previsione

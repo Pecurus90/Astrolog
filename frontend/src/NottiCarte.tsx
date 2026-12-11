@@ -7,6 +7,7 @@ import { Link } from "react-router"
 import { Avviso } from "./componenti/Avviso"
 import { BarraFiltri } from "./componenti/BarraFiltri"
 import { Carta } from "./componenti/Carta"
+import { TINTA } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import { Luna } from "./componenti/Luna"
 import { Pillola } from "./componenti/Pillola"
@@ -67,10 +68,8 @@ function Sito({ notte, telefono }: { notte: Notte; telefono: boolean }) {
   )
 }
 
-// the full ticks take the outcome's colour (tavola: `t.pills[e][1]`)
-const PIENE = ["var(--buono-testo)", "var(--incerto-testo)", "var(--non-adatto-testo)"]
-
-// one tick per dark hour, filled ones for exposure hours, in the outcome's colour
+// one tick per dark hour, filled ones for exposure hours, in the outcome's ink (tavola:
+// `t.pills[e][1]`); a night with no weather has none
 function Tacche({
   tutte,
   piene,
@@ -88,7 +87,9 @@ function Tacche({
         <span
           key={i}
           className="al-notti__pillola-1"
-          style={{ background: i < piene ? PIENE[esito] : "var(--barretta-spenta)" }}
+          style={{
+            background: i < piene ? TINTA[esito as 0 | 1 | 2]?.testo : "var(--barretta-spenta)",
+          }}
         />
       ))}
     </span>

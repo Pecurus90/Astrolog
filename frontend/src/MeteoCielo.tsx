@@ -1,7 +1,7 @@
 import { type KeyboardEvent, type MouseEvent, type TouchEvent, useState } from "react"
 
 import { confiniDi, FasceDelCielo, OreDeiConfini, ScalaDelCielo } from "./CieloFasce"
-import { ESITO } from "./DashboardDati"
+import { ESITO, SEGNO, TINTA } from "./componenti/esito"
 import { type Chiave, numero, oraDelSito, t, unDecimale } from "./i18n"
 import {
   type Codice,
@@ -24,12 +24,6 @@ import {
 // Width of the night's sky chart in its own units, from shown_from to shown_until (night plus
 // one daylight hour each side).
 const W = 1000
-// Text colour of a verdict on the sky chart, by outcome index: good, uncertain, not suitable.
-const COLORE = ["var(--buono-testo)", "var(--incerto-testo)", "var(--non-adatto-testo)"] as const
-// Background of a verdict pill on the sky chart, by outcome index.
-const FONDO = ["var(--buono-fondo)", "var(--incerto-fondo)", "var(--non-adatto-fondo)"] as const
-// Sign of a verdict on the sky chart, by outcome index: tick, exclamation, cross.
-const SEGNO = ["\u2713", "!", "\u2715"] as const
 // Cloud layers of the sky chart, high to low, with fill opacity, line opacity and width.
 const STRATI = [
   { campo: "cloud_high_pct", o: 0.1, so: 0.45, w: 1.25 },
@@ -221,7 +215,7 @@ export function MeteoCielo({
       const dentro = o.judged
       segmenti.push({
         d: `M${x(o.at).toFixed(1)} ${yd(va).toFixed(1)} L${x(b.at).toFixed(1)} ${yd(vb).toFixed(1)}`,
-        c: dentro && lv ? COLORE[ESITO[lv]] : "var(--prot-tenue)",
+        c: dentro && lv ? TINTA[ESITO[lv]].testo : "var(--prot-tenue)",
         dentro,
       })
     })
@@ -445,8 +439,8 @@ export function MeteoCielo({
                 left: `${p.x / 10}%`,
                 top: `${yd(p.v) / 2}%`,
                 transform: "translate(-10%,-140%)",
-                background: FONDO[ESITO[p.lv]],
-                color: COLORE[ESITO[p.lv]],
+                background: TINTA[ESITO[p.lv]].fondo,
+                color: TINTA[ESITO[p.lv]].testo,
                 borderRadius: 999,
                 padding: "1px 7px",
                 fontSize: 11,

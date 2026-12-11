@@ -1,11 +1,9 @@
 import type { ReactNode } from "react"
 
 import { type Chiave, giornoDelMese, meseEAnno, t } from "../i18n"
+import { type EsitoNotte, PAROLA, SEGNO, TINTA } from "./esito"
 import { gesto } from "./gesto"
 import { type Formato, useTema } from "./Tema"
-
-/** A night's outcome in the calendar: 0 good, 1 uncertain, 2 not suitable, -1 no weather. */
-export type EsitoNotte = 0 | 1 | 2 | -1
 
 /** A day with nights, as the app sends it. */
 export interface GiornoNotti {
@@ -20,20 +18,16 @@ export interface GiornoNotti {
   aria?: string
 }
 
-// signs of the delivery's tema.js (SEGNI), "?" for no weather
-const SEGNI: Record<EsitoNotte, string> = { 0: "\u2713", 1: "!", 2: "\u2715", [-1]: "?" }
-// Day colours of the nights calendar by outcome: good, uncertain, not suitable, no weather.
+// Day colours of the nights calendar by outcome; no weather is the plain paper.
 const TINTE: Record<EsitoNotte, { fondo: string; testo: string }> = {
-  0: { fondo: "var(--buono-fondo)", testo: "var(--buono-testo)" },
-  1: { fondo: "var(--incerto-fondo)", testo: "var(--incerto-testo)" },
-  2: { fondo: "var(--non-adatto-fondo)", testo: "var(--non-adatto-testo)" },
+  ...TINTA,
   [-1]: { fondo: "var(--carta-2)", testo: "var(--testo)" },
 }
 // Legend of the nights calendar: each outcome with its words.
 const LEGENDA: [EsitoNotte, Chiave][] = [
-  [0, "ui.outcome.good"],
-  [1, "ui.outcome.uncertain"],
-  [2, "ui.outcome.unsuitable"],
+  [0, PAROLA[0]],
+  [1, PAROLA[1]],
+  [2, PAROLA[2]],
   [-1, "ui.calendar.noWeather"],
 ]
 // Weekday heads of the nights calendar, Monday first.
@@ -188,7 +182,7 @@ export function CalendarioNotti({
       >
         <span>{d}</span>
         <span className="al-c-calendario-notti__blocco-2">
-          {g.esiti.map((e) => SEGNI[e]).join("")}
+          {g.esiti.map((e) => SEGNO[e]).join("")}
         </span>
       </a>,
     )
@@ -202,7 +196,7 @@ export function CalendarioNotti({
       sub={sub}
       celle={celle}
       legenda={LEGENDA.map(([e, k]) => ({
-        s: SEGNI[e],
+        s: SEGNO[e],
         l: t(k),
         bg: TINTE[e].fondo,
         fg: TINTE[e].testo,

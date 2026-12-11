@@ -3,11 +3,11 @@
  * sensore con le HFD mediane dei quattro angoli e del centro, grande per la scelta e piccolo per
  * filtro. Mediane, tilt, curvatura e giudizio dall'API; qui il disegno.
  */
+import { ESITO, type Livello } from "./componenti/esito"
 import { Pillola } from "./componenti/Pillola"
 import { nomeDelFiltro } from "./FiltriUsati"
 import { numero, t } from "./i18n"
 import {
-  ESITO,
   type Insieme,
   type Misure,
   type Scelta,
@@ -175,7 +175,7 @@ function Giudizio({ g }: { g: string | null }) {
   if (!g) return null
   return (
     <Pillola
-      esito={ESITO[g] ?? 0}
+      esito={ESITO[g as Livello] ?? 0}
       testo={t(`measures.tilt.${g as "go"}`)}
       dimensione="micro"
       fondo="carta"

@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
+Voci: 5318 (funzioni 2911, componenti 409, costanti 1998).
 
 ## backend/astrolog/__main__.py
 
@@ -4965,9 +4965,6 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 
 ## frontend/src/DashboardDati.ts
 
-- `ESITO` costante: The outcome's index on the board: 0 good, 1 uncertain, 2 not suitable.
-- `PAROLA` costante: Text key of each night outcome, by its index: good, uncertain, not suitable.
-- `SEGNO` costante: Sign of each night outcome, by its index: tick, exclamation, cross.
 - `bandeDellaPosa` funzione: "3,1 in banda larga, 1,5 solo banda stretta", "solo banda stretta" or nothing (board `posaBande`).
 - `cieloDellaNotte` funzione: "Sereno, 4%", "Coperto, 96%, pioggia dalle 17".
 - `esitoDellaNotte` funzione: The outcome pill of a forecast night, or "senza meteo".
@@ -5003,7 +5000,6 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 
 - `COLORE_PIANETA` costante: Line colour of each planet on the tonight chart.
 - `DashboardNotte` componente: Tonight card of the Dashboard: verdict head, Night or Solar System chart, shooting windows.
-- `ESITI` costante: Pill colours of the night head, by outcome: good, uncertain, not suitable.
 - `LUNA` costante: Line colour of the Moon on the tonight chart.
 - `NEUTRA` costante: Pill colours of the night head when there is no verdict.
 - `PIANETI` costante: Planets drawn on the tonight chart's Sun view.
@@ -5357,10 +5353,7 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 
 ## frontend/src/MeteoCielo.tsx
 
-- `COLORE` costante: Text colour of a verdict on the sky chart, by outcome index: good, uncertain, not suitable.
-- `FONDO` costante: Background of a verdict pill on the sky chart, by outcome index.
 - `MeteoCielo` componente: Sky chart of a night: twilight bands, cloud layers, Transparency, chosen measures, hour thread.
-- `SEGNO` costante: Sign of a verdict on the sky chart, by outcome index: tick, exclamation, cross.
 - `STRATI` costante: Cloud layers of the sky chart, high to low, with fill opacity, line opacity and width.
 - `UMIDITA` costante: Colour of humidity on the sky chart and its legend.
 - `W` costante: Width of the night's sky chart in its own units, from shown_from to shown_until (night plus one daylight hour each side).
@@ -5403,7 +5396,7 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 ## frontend/src/MeteoEventi.tsx
 
 - `RaccontoDellaNotte` componente: The night's story under the other factors (board v82 `pesa.ev`): every event on the desktop; on the phone the moments that matter, the whole night a tap away. A tap moves the chart.
-- `SEGNO` costante: sign inside a verdict event's dot: check, warning, cross, question mark
+- `SEGNI` costante: sign inside a verdict event's dot; the unknown one is a question mark
 - `stileDelPunto` funzione: The dot's look by kind (board `dBg`, `dFg`, `dSh`): a verdict's strong ink with the card's sign, the unknown neutral, the Sun and the Moon their colour, the rest a grey ring.
 
 ## frontend/src/MeteoEventiDati.ts
@@ -5431,9 +5424,7 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 
 - `ChiaveDelleFasce` componente: The bands' key under the chart: "giorno \u00b7 tramonto 19:11", civil, nautical, astronomical, "buio 20:48\u201305:48", "alba 07:25" (board v82 `bandKey`).
 - `LaNotte` componente: The night's card (board v82 `La notte`): the objective, the big number, the sky and its scale.
-- `PILLOLA` costante: background and ink of the main card's verdict pill, by outcome
 - `SCALA` costante: The measures the scale switches on, in the board's order (`SC`).
-- `SEGNO` costante: sign before the verdict pill text, by outcome
 - `Scala` componente: The legend of what is on the chart, and the ticks that switch measures on (board `legend`, `scaleP`).
 - `nomeDellaMisura` funzione: translated name of a weather measure
 - `spenta` funzione: Why a measure cannot go on the chart, or `null`: the reasons the board gives.
@@ -5444,7 +5435,6 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 - `ALTRE` costante: Le altre misure, a gruppi come la tavola (`AMG`), coi nomi tecnici come le tessere.
 - `CIELO` costante: Lo SQM sul Bortle del sito, dall'API (tavola `MS.cielo`: buono o avviso).
 - `DAL_SETUP` costante: Le misure che dipendono da camera, guadagno e posa (tavola, `perF`, `mixPo`).
-- `ESITO` costante: L'esito di un giudizio del tilt nella pillola.
 - `FORMATI` costante: Come si scrive il valore di ogni misura, dalla tavola (`MET[k].fmt`, `AMG`).
 - `NOMI` costante: display name of every frame measure, tiles and other measures, by id
 - `PILASTRO` costante: Il lato del pilastro: un fatto dell'header, non una misura; niente grafico ne' confronto.
@@ -5563,22 +5553,19 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 - `AConfronto` componente: *A confronto*: le notti per mese, 20 alla volta.
 - `COLONNE` costante: column headers of the nights comparison list
 - `FUORI` costante: label and explanation of each kind of frames outside any night
-- `PIENE` costante: the full ticks take the outcome's colour (tavola: `t.pills[e][1]`)
 - `PIN` costante: SVG path of the map pin beside the site name
 - `Protagonista` componente: La notte protagonista: titolo, sito, ore, cielo, Luna, oggetti e filtri.
 - `Riga` componente: Una riga di *A confronto*.
 - `Sito` componente: a night's site with a pin and how it was known: from frames, home site or an answer
-- `Tacche` componente: one tick per dark hour, filled ones for exposure hours, in the outcome's colour
+- `Tacche` componente: one tick per dark hour, filled ones for exposure hours, in the outcome's ink (tavola: `t.pills[e][1]`); a night with no weather has none
 - `TuttoLArchivio` componente: *Tutto l'archivio*: i totali e le voci fuori da ogni notte.
 - `meseMaiuscolo` funzione: "Month year" capitalised, from a YYYY-MM month
 
 ## frontend/src/NottiDati.ts
 
-- `ESITI` costante: night outcome code for each sky verdict
 - `FONTI` costante: words for how a night's site was known: frames, home site, answer
 - `OGGETTI_IN_VISTA` costante: Quanti oggetti per notte si nominano: gli altri si contano ("e 2 altri").
 - `PAROLE` costante: word for each night outcome, silent sky included
-- `SEGNI` costante: sign for each night outcome: check, warning, cross, question mark
 - `cielo` funzione: Il cielo di una notte passata: verdetto dalla Trasparenza, nuvole in classi okta.
 - `conAerosol` funzione: a sky text with "no aerosol" appended when the night lacks it
 - `esitoDi` funzione: night outcome of a sky verdict, -1 when there is none
@@ -6440,9 +6427,8 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 - `CorniceCalendario` componente: The month frame both calendars share (v79 `CalendarioNotti`): arrows and title, what goes above the grid, the weekdays with the blanks before day one, the day cells, the legend.
 - `LEGENDA` costante: Legend of the nights calendar: each outcome with its words.
 - `MISURE` costante: Sizes of the nights calendar on phone and desktop: gaps, buttons, cells, fonts.
-- `SEGNI` costante: signs of the delivery's tema.js (SEGNI), "?" for no weather
 - `SETTIMANA` costante: Weekday heads of the nights calendar, Monday first.
-- `TINTE` costante: Day colours of the nights calendar by outcome: good, uncertain, not suitable, no weather.
+- `TINTE` costante: Day colours of the nights calendar by outcome; no weather is the plain paper.
 - `cellaDi` funzione: A day cell's size on each form.
 - `colonna` funzione: Monday-first column of a date: grid geometry, not a judgement.
 - `due` funzione: A month or day number with two digits, as in an ISO date.
@@ -6460,7 +6446,6 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 ## frontend/src/componenti/CardMeteo.tsx
 
 - `AVVISI` costante: Each missing state of a weather card: its sign, whether it shows a text, whether an action.
-- `COLORE` costante: Colour of a weather card's hour bar by outcome: good, uncertain, not suitable.
 - `CardMeteo` componente: A weather measure over the night (v82 `CardMeteo`): name, number, an hour per bar in the outcome's fixed colours, a note, the peak and the pill. Desktop, phone and the phone's compact tile that opens; `mancante` is the dashed box of a forecast that did not come. The Weather adds the ring and tag of a measure on the chart, the bars that fix the card to an hour and its \u00d7.
 - `TRATTEGGIO` costante: Hatch of a weather card's bars when the measure is missing.
 - `chiaveDi` funzione: Text key stem of a missing state: its words joined by hyphens.
@@ -6543,7 +6528,6 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 
 ## frontend/src/componenti/Striscia.tsx
 
-- `BARRETTE` costante: Colour of a night tab's hour bar by outcome: good, uncertain, not suitable.
 - `Striscia` componente: The strip of nights (v76 `Striscia`, without the header): one tab per night, the chosen one ringed and brought into view when it changes.
 
 ## frontend/src/componenti/Tema.tsx
@@ -6558,6 +6542,13 @@ Voci: 5330 (funzioni 2911, componenti 409, costanti 2010).
 - `sceltaDa` funzione: The saved values; an unknown one stays the sheet's default.
 - `useTema` funzione: Mode and accent of the nearest `Tema`; dark and amber without one.
 - `vesteDa` funzione: The saved values as the `Veste` worn. Automatico wears `ora`, the mode in force from the API (`theme_now`), and scuro while it is not known (board v82).
+
+## frontend/src/componenti/esito.ts
+
+- `ESITO` costante: The outcome's index on the board: 0 good, 1 uncertain, 2 not suitable.
+- `PAROLA` costante: Text key of each outcome.
+- `SEGNO` costante: Sign of each outcome, from the delivery's tema.js (SEGNI); "?" for no weather.
+- `TINTA` costante: Background and ink of each outcome.
 
 ## frontend/src/componenti/formato.ts
 

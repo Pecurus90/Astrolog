@@ -4,7 +4,7 @@
  */
 import type { components } from "./api/schema"
 import type { PezzoFiltro } from "./componenti/BarraFiltri"
-import type { EsitoNotte } from "./componenti/CalendarioNotti"
+import { ESITO, type EsitoNotte, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import { TIPO_RIPRESA, type TipoRipresa } from "./componenti/Ripresa"
 import {
   type Chiave,
@@ -24,25 +24,16 @@ export type Mese = components["schemas"]["NightMonth"]
 // Quanti oggetti per notte si nominano: gli altri si contano ("e 2 altri").
 const OGGETTI_IN_VISTA = 3
 
-// night outcome code for each sky verdict
-const ESITI: Record<string, EsitoNotte> = { go: 0, marginal: 1, nogo: 2 }
 // word for each night outcome, silent sky included
-const PAROLE: Record<EsitoNotte, Chiave> = {
-  0: "ui.outcome.good",
-  1: "ui.outcome.uncertain",
-  2: "ui.outcome.unsuitable",
-  [-1]: "nights.sky.silent",
-}
-// sign for each night outcome: check, warning, cross, question mark
-const SEGNI: Record<EsitoNotte, string> = { 0: "\u2713", 1: "!", 2: "\u2715", [-1]: "?" }
+const PAROLE: Record<EsitoNotte, Chiave> = { ...PAROLA, [-1]: "nights.sky.silent" }
 
 // night outcome of a sky verdict, -1 when there is none
 export function esitoDi(verdetto: string | null | undefined): EsitoNotte {
-  return verdetto ? (ESITI[verdetto] ?? -1) : -1
+  return verdetto ? (ESITO[verdetto as Livello] ?? -1) : -1
 }
 
 // sign of a night outcome
-export const segnoDi = (e: EsitoNotte): string => SEGNI[e]
+export const segnoDi = (e: EsitoNotte): string => SEGNO[e]
 // word of a night outcome
 export const parolaDi = (e: EsitoNotte): string => t(PAROLE[e])
 

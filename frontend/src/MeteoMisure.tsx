@@ -8,10 +8,10 @@ import {
   type StatoMeteo,
 } from "./componenti/CardMeteo"
 import { Carta } from "./componenti/Carta"
+import { ESITO, TINTA } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import { type Esito, Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
-import { ESITO } from "./DashboardDati"
 import { type Chiave, numero, oraDelSito, t } from "./i18n"
 import type { Sguardo } from "./Meteo"
 import { Campionamento, CampionamentoTel } from "./MeteoCampionamento"
@@ -723,9 +723,7 @@ function Dettaglio({
                       ? "repeating-linear-gradient(135deg, var(--barretta-spenta) 0 3px, transparent 3px 8px)"
                       : c.esito === null
                         ? "var(--barretta-spenta)"
-                        : ["var(--buono-testo)", "var(--incerto-testo)", "var(--non-adatto-testo)"][
-                            c.esito
-                          ],
+                        : TINTA[c.esito].testo,
                     opacity: c.op,
                   }}
                 />

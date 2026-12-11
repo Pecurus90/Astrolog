@@ -1,7 +1,7 @@
 import { Carta } from "./componenti/Carta"
+import { ESITO } from "./componenti/esito"
 import { Pillola } from "./componenti/Pillola"
 import { mancanza } from "./contiDelSetup"
-import { ESITO } from "./DashboardDati"
 import { decimali, t } from "./i18n"
 import type { Notte } from "./MeteoDati"
 

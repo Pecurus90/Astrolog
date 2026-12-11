@@ -1,6 +1,7 @@
 import { type MouseEvent, useEffect, useRef } from "react"
 
 import { t } from "../i18n"
+import { TINTA } from "./esito"
 import { type Esito, Pillola } from "./Pillola"
 import { Ripresa, type TipoRipresa } from "./Ripresa"
 import { type Formato, useTema } from "./Tema"
@@ -32,13 +33,6 @@ export interface NotteStriscia {
   range: string
   cells?: CellaStriscia[]
   on?: () => void
-}
-
-// Colour of a night tab's hour bar by outcome: good, uncertain, not suitable.
-const BARRETTE: Record<0 | 1 | 2, string> = {
-  0: "var(--buono-testo)",
-  1: "var(--incerto-testo)",
-  2: "var(--non-adatto-testo)",
 }
 
 /**
@@ -221,7 +215,7 @@ export function Striscia({
                 className="al-c-striscia__pillola-1"
                 style={{
                   height: `${c.h}%`,
-                  background: c.esito === null ? "var(--barretta-spenta)" : BARRETTE[c.esito],
+                  background: c.esito === null ? "var(--barretta-spenta)" : TINTA[c.esito].testo,
                 }}
               />
             ))}

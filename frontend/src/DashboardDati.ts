@@ -1,7 +1,8 @@
 import type { components } from "./api/schema"
 import { TIPO_RIPRESA, type TipoRipresa } from "./componenti/Ripresa"
+import { ESITO, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import type { Esito } from "./componenti/Pillola"
-import { type Chiave, giornoENumero, numero, oraDelSito, oreEMinuti, t, unDecimale } from "./i18n"
+import { giornoENumero, numero, oraDelSito, oreEMinuti, t, unDecimale } from "./i18n"
 import { buioDellaNotte, fraseDellaLuna } from "./Stanotte"
 
 /**
@@ -13,18 +14,6 @@ export type Stanotte = components["schemas"]["TonightOut"]
 export type Meteo = components["schemas"]["WeatherOut"]
 export type NotteMeteo = Meteo["nights"][number]
 export type Breve = components["schemas"]["WeatherBriefOut"]
-type Livello = "go" | "marginal" | "nogo"
-
-/** The outcome's index on the board: 0 good, 1 uncertain, 2 not suitable. */
-export const ESITO: Record<Livello, 0 | 1 | 2> = { go: 0, marginal: 1, nogo: 2 }
-// Sign of each night outcome, by its index: tick, exclamation, cross.
-const SEGNO = ["\u2713", "!", "\u2715"] as const
-// Text key of each night outcome, by its index: good, uncertain, not suitable.
-const PAROLA = [
-  "ui.outcome.good",
-  "ui.outcome.uncertain",
-  "ui.outcome.unsuitable",
-] as const satisfies readonly Chiave[]
 
 /** The head's pill: sign, then "notte buona". */
 export function pillolaDellaNotte(verdetto: Livello): { esito: 0 | 1 | 2; testo: string } {

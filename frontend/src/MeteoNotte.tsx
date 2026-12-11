@@ -1,4 +1,5 @@
 import { Carta } from "./componenti/Carta"
+import { SEGNO, TINTA } from "./componenti/esito"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Ripresa } from "./componenti/Ripresa"
 import type { Formato } from "./componenti/Tema"
@@ -9,14 +10,6 @@ import { type Codice, type Meteo, type Notte, buioDellaNotte, protagonista } fro
 
 export type Obiettivo = "deep" | "sole"
 
-// background and ink of the main card's verdict pill, by outcome
-const PILLOLA = {
-  0: ["var(--buono-fondo)", "var(--buono-testo)"],
-  1: ["var(--incerto-fondo)", "var(--incerto-testo)"],
-  2: ["var(--non-adatto-fondo)", "var(--non-adatto-testo)"],
-} as const
-// sign before the verdict pill text, by outcome
-const SEGNO = { 0: "\u2713", 1: "!", 2: "\u2715" } as const
 // the cloud layers' swatch: the protagonist's ink at the chart's opacity
 const strato = (pct: number) => `color-mix(in srgb, var(--prot-testo) ${pct}%, transparent)`
 
@@ -87,8 +80,8 @@ export function LaNotte({
   const pill =
     p.pillola && typeof p.pillola.esito === "number"
       ? {
-          bg: PILLOLA[p.pillola.esito as 0 | 1 | 2][0],
-          fg: PILLOLA[p.pillola.esito as 0 | 1 | 2][1],
+          bg: TINTA[p.pillola.esito as 0 | 1 | 2].fondo,
+          fg: TINTA[p.pillola.esito as 0 | 1 | 2].testo,
           testo: `${SEGNO[p.pillola.esito as 0 | 1 | 2]} ${p.pillola.testo}`,
         }
       : p.pillola

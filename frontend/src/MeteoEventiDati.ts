@@ -1,3 +1,4 @@
+import type { Livello } from "./componenti/esito"
 import { type Chiave, gradi, numero, oraDelSito, t } from "./i18n"
 import { conUnita, disegnate, type Notte } from "./MeteoDati"
 
@@ -9,7 +10,7 @@ import { conUnita, disegnate, type Notte } from "./MeteoDati"
 export type Evento = Notte["events"][number]
 
 /** How the dot beside the time looks: the verdict's word, the unknown, the Sun, the Moon, a ring. */
-export type Punto = "go" | "marginal" | "nogo" | "ignoto" | "sole" | "luna" | "anello"
+export type Punto = Livello | "ignoto" | "sole" | "luna" | "anello"
 
 export type RigaDellEvento = {
   /** Unique within the night: the minute and the kind, with the planet. */

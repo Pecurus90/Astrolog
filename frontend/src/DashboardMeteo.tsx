@@ -4,13 +4,13 @@ import { Link } from "react-router"
 import { Avviso, type SegnoAvviso } from "./componenti/Avviso"
 import { CardMeteo, type CellaMeteo, type StatoMeteo } from "./componenti/CardMeteo"
 import { Carta } from "./componenti/Carta"
+import { ESITO } from "./componenti/esito"
 import { gesto } from "./componenti/gesto"
 import { Pillola } from "./componenti/Pillola"
 import { Ripresa } from "./componenti/Ripresa"
 import type { Formato } from "./componenti/Tema"
 import { cifre, FORME, giudizioDi as giudizioDellaMisura, picco, quota, sotto } from "./MeteoDati"
 import {
-  ESITO,
   type Meteo,
   type NotteMeteo,
   cieloDellaNotte,

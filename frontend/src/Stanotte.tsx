@@ -3,6 +3,7 @@ import { Link } from "react-router"
 
 import { api } from "./api/client"
 import { Avviso } from "./componenti/Avviso"
+import { ESITO, type Livello, PAROLA, SEGNO } from "./componenti/esito"
 import type { components } from "./api/schema"
 import { type Chiave, giornoEMese, numero, oraDelSito, t, unDecimale, unite } from "./i18n"
 
@@ -70,10 +71,10 @@ export function usePastiglia(): PastigliaDetta {
 }
 
 /** I tre segni del verdetto, come le pillole degli esiti (`Pillola`): il colore non e' mai solo. */
-const VERDETTI: Record<"go" | "marginal" | "nogo", { segno: string; esito: Chiave }> = {
-  go: { segno: "\u{2713}", esito: "ui.outcome.good" },
-  marginal: { segno: "!", esito: "ui.outcome.uncertain" },
-  nogo: { segno: "\u{2715}", esito: "ui.outcome.unsuitable" },
+const VERDETTI: Record<Livello, { segno: string; esito: Chiave }> = {
+  go: { segno: SEGNO[ESITO.go], esito: PAROLA[ESITO.go] },
+  marginal: { segno: SEGNO[ESITO.marginal], esito: PAROLA[ESITO.marginal] },
+  nogo: { segno: SEGNO[ESITO.nogo], esito: PAROLA[ESITO.nogo] },
 }
 
 /** Quando la Luna sta nel buio, nelle parole della risposta di Marco (10/11): dopo, fino, dalle-alle,

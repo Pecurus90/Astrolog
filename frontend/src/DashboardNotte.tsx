@@ -2,6 +2,7 @@ import { type KeyboardEvent, type MouseEvent, type TouchEvent, useState } from "
 
 import { confiniDi, FasceDelCielo, OreDeiConfini, ScalaDelCielo } from "./CieloFasce"
 import { Carta } from "./componenti/Carta"
+import { TINTA } from "./componenti/esito"
 import { PillolaScelta } from "./componenti/PillolaScelta"
 import { Ripresa } from "./componenti/Ripresa"
 import type { Formato } from "./componenti/Tema"
@@ -49,12 +50,6 @@ const COLORE_PIANETA = {
 const LUNA = "var(--luna-linea)"
 // Hatch of a narrowband shooting window under the tonight chart.
 const TRATTEGGIO = "repeating-linear-gradient(135deg, var(--prot-tenue) 0 3px, transparent 3px 8px)"
-// Pill colours of the night head, by outcome: good, uncertain, not suitable.
-const ESITI = [
-  { bg: "var(--buono-fondo)", fg: "var(--buono-testo)" },
-  { bg: "var(--incerto-fondo)", fg: "var(--incerto-testo)" },
-  { bg: "var(--non-adatto-fondo)", fg: "var(--non-adatto-testo)" },
-]
 // Pill colours of the night head when there is no verdict.
 const NEUTRA = { bg: "var(--carta-2)", fg: "var(--testo)" }
 
@@ -102,11 +97,12 @@ function testaDellaNotte(s: Stanotte, w: Breve | null): Testa {
     }
   }
   const p = pillolaDellaNotte(w.verdict)
+  const tinta = TINTA[p.esito]
   return {
     label: t("dashboard.head.exposure"),
     value: orePosa(w.exposure_hours),
     pill: p.testo,
-    tinta: ESITI[p.esito] ?? NEUTRA,
+    tinta: tinta ? { bg: tinta.fondo, fg: tinta.testo } : NEUTRA,
     sub: sottoDellaNotte(s, w),
   }
 }

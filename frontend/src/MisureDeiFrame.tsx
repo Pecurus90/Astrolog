@@ -6,6 +6,7 @@
  */
 import { type ChangeEvent, useState } from "react"
 
+import { ESITO, type Livello } from "./componenti/esito"
 import { Pillola } from "./componenti/Pillola"
 import { PillolaScelta, type OpzioneScelta } from "./componenti/PillolaScelta"
 import { gesto } from "./componenti/gesto"
@@ -16,7 +17,6 @@ import {
   ALTRE,
   CIELO,
   DAL_SETUP,
-  ESITO,
   type EsitoDelGruppo,
   type Insieme,
   type Misure,
@@ -337,7 +337,7 @@ function UnaTessera({
       {tilt && (
         <span className="al-c-misure-frame__riga-8">
           <Pillola
-            esito={ESITO[tilt] ?? 0}
+            esito={ESITO[tilt as Livello] ?? 0}
             testo={t(`measures.tilt.${tilt as "go"}`)}
             dimensione="micro"
             fondo="carta"

@@ -3,6 +3,7 @@
  * frame scelto, gli oggetti a confronto sulla stessa scala, le mediane per filtro. Scrivono e
  * basta: valori, quartili, estremi e giudizi arrivano dall'API.
  */
+import { ESITO, type Livello } from "./componenti/esito"
 import { Pillola } from "./componenti/Pillola"
 import { Quartili } from "./componenti/Quartili"
 import { gesto } from "./componenti/gesto"
@@ -11,7 +12,6 @@ import { numero, oraDelSito, t } from "./i18n"
 import { MISURATO, frameMostrato } from "./FramePerFrameDati"
 import {
   CIELO,
-  ESITO,
   type EsitoDelGruppo,
   type FrameMisurato,
   type Misure,
@@ -274,7 +274,7 @@ export function IlFrame({
               {x.tilt && (
                 <span className="al-c-misure-frame__riga-8">
                   <Pillola
-                    esito={ESITO[x.tilt] ?? 0}
+                    esito={ESITO[x.tilt as Livello] ?? 0}
                     testo={t(`measures.tilt.${x.tilt as "go"}`)}
                     dimensione="micro"
                     fondo="carta"
@@ -525,7 +525,7 @@ function Cella({ id, set }: { id: string; set: ReturnType<typeof insieme> }) {
         </span>
         {tilt && (
           <Pillola
-            esito={ESITO[tilt] ?? 0}
+            esito={ESITO[tilt as Livello] ?? 0}
             testo={t(`measures.tilt.${tilt as "go"}`)}
             acapo
             allinea="flex-end"
