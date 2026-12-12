@@ -173,6 +173,15 @@ def test_a_mosaic_pose_without_a_time_is_counted_apart(archivio, db_path_col_cat
     assert (riga["frames"], riga["integration_s"], riga["untimed"]) == (2, 300.0, 1)
 
 
+def test_the_totals_count_a_mosaic_as_a_row(archivio):
+    """Nightly 48778550796: la testa contava solo archivi senza mosaici."""
+    banco(archivio)
+    _, quante = archive.page(archivio, limit=50, offset=0)
+    totali = archive.totals(archivio)
+    assert (totali["rows"], totali["mosaics"]) == (quante, 1)
+    assert quante > 1
+
+
 def test_a_mosaic_row_says_how_many_panels_it_has(archivio):
     """La riga del mosaico porta quanti pannelli ha, contati da cio' che e' scritto sui frame; la
     riga di un oggetto non ne ha."""

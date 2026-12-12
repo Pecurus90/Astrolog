@@ -130,6 +130,15 @@ def test_you_can_narrow_down_to_a_kind_of_object(archivio):
     assert voci(archivio, Key.TYPE) == {"galaxy": 1, "nebula": 1, "unknown": 1}
 
 
+def test_kinds_of_object_are_offered_in_their_fixed_order_not_by_name(archivio):
+    """Nightly 48778550796: l'ordine alfabetico coincideva con quello fisso in ogni prova."""
+    banco(archivio)
+    ammasso = oggetto(archivio, "M 13", "m-13")
+    riprese(archivio, ammasso, 1, notte_id=notte(archivio, 1, "2023-05-01"), setup_id=None,
+            filtro=None, secondi=60.0)  # fmt: skip
+    assert list(voci(archivio, Key.TYPE)) == ["galaxy", "nebula", "cluster", "unknown"]
+
+
 def test_you_can_narrow_down_by_how_many_productions(archivio):
     """M 31 ha due setup, NGC 7000 uno; nel 2024 M 31 ha solo il primo, e le produzioni sono
     quelle dei frame chiesti."""
@@ -188,6 +197,11 @@ def test_a_chosen_option_stays_even_alone(archivio):
     scelto = replace(archive.Criteria(), catalogs=("NGC",))
 
     assert voci(archivio, Key.CATALOG, scelto) == {"M": 1, "NGC": 0}
+    catalogo = next(c for c in archive_criteria.offered(archivio, scelto) if c["key"] == "catalog")
+    assert catalogo["options"] == [
+        {"value": "M", "label": None, "passband": None, "rows": 1, "chosen": False},
+        {"value": "NGC", "label": None, "passband": None, "rows": 0, "chosen": True},
+    ]
 
 
 def test_by_hours_and_by_the_latest_night_are_two_different_orders(archivio):
