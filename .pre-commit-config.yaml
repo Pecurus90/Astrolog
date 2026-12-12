@@ -209,7 +209,7 @@ repos:
         name: order list only shrinks (touched files)
         entry: python tools/ordine.py
         language: system
-        files: &order-files ^(backend/astrolog/.*\.(py|sql)|backend/tests/test_pipeline_.*\.py|frontend/(src|tests)/.*\.(ts|tsx|css)|tools/.*\.py|tools/ordine_elenco\.txt|frontend/(package\.json|knip\.jsonc|eslint\.ordine\.config\.js|stylelint\.ordine\.json)|\.pre-commit-config\.yaml)$
+        files: &order-files ^(backend/astrolog/.*\.(py|sql)|backend/tests/test_pipeline_.*\.py|frontend/(src|tests)/.*\.(ts|tsx|css)|tools/.*\.py|tools/ordine_elenco\.txt|frontend/(package\.json|knip\.jsonc|eslint\.ordine\.config\.js|stylelint\.ordine\.json)|docs/domini/glossario\.md|\.pre-commit-config\.yaml)$
         stages: [pre-commit]
       - id: order-whole
         name: order list only shrinks (whole tree)

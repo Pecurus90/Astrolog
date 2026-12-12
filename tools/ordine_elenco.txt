@@ -115,6 +115,49 @@ fogli	frontend/src/main.tsx	import ./stili/astrolog.css
 fogli	frontend/src/stili/app.css	foglio fuori dalla consegna
 fogli	frontend/src/stili/astrolog.css	foglio fuori dalla consegna
 forme	frontend/src/Confermare.tsx	Accumulo = backend/astrolog/api/models_review_apply.py ReviewApply
+grandezze	backend/astrolog/api/planner.py | backend/astrolog/levels.py	sampling in _setup_frame
+grandezze	backend/astrolog/api/review_page.py | backend/astrolog/spine/counts.py	integration_s in _found_cards
+grandezze	backend/astrolog/api/review_page.py | backend/astrolog/spine/counts.py	untimed in _found_cards
+grandezze	backend/astrolog/api/sites.py | backend/astrolog/pipeline/sqm_measure.py	sqm in _measured
+grandezze	backend/astrolog/api/sites.py | backend/astrolog/pipeline/sqm_measure.py	sqm in ask_service_sky
+grandezze	backend/astrolog/api/sites.py | backend/astrolog/pipeline/sqm_measure.py	sqm in edit_site
+grandezze	backend/astrolog/clock.py | backend/astrolog/weather/score.py	dark_s in assess
+grandezze	backend/astrolog/ephemeris/many.py | backend/astrolog/ephemeris/moon.py	altitude_deg in _track
+grandezze	backend/astrolog/ephemeris/many.py | backend/astrolog/ephemeris/planets.py	altitude_deg in night_tracks
+grandezze	backend/astrolog/ephemeris/many.py | backend/astrolog/spine/planner_object.py	altitude_deg in _track
+grandezze	backend/astrolog/ephemeris/moon.py | backend/astrolog/weather/view.py	moonless_dark_s in _sky_fields
+grandezze	backend/astrolog/levels.py | backend/astrolog/spine/rig_numbers.py	sampling in modulo
+grandezze	backend/astrolog/levels.py | backend/astrolog/spine/rig_numbers.py	sampling in numbers
+grandezze	backend/astrolog/levels.py | backend/astrolog/weather/setups.py	sampling in rigs
+grandezze	backend/astrolog/pipeline/field.py | backend/astrolog/pipeline/psf_fit.py	angle_deg in elongation
+grandezze	backend/astrolog/pipeline/psf_fit.py | backend/astrolog/pipeline/shape.py	angle_deg in _frame
+grandezze	backend/astrolog/pipeline/psf_fit.py | backend/astrolog/pipeline/shape.py	eccentricity in _frame
+grandezze	backend/astrolog/pipeline/psf_fit.py | backend/astrolog/pipeline/shape.py	eccentricity in _moments
+grandezze	backend/astrolog/pipeline/psf_fit.py | backend/astrolog/pipeline/shape.py	fwhm_px in _frame
+grandezze	backend/astrolog/pipeline/psf_fit.py | backend/astrolog/pipeline/shape.py	fwhm_px in _moments
+grandezze	backend/astrolog/pipeline/site_sky.py | backend/astrolog/pipeline/sqm_measure.py	sqm in level_of
+grandezze	backend/astrolog/pipeline/sqm_measure.py | frontend/src/FramePerFrame.tsx	sqm = statistica(set, "sqm")
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/gear_usage.py	integration_s in modulo
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/gear_usage.py	untimed in modulo
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/mosaic.py	untimed in _open
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/mosaic_weight.py	untimed in shares
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/night_calendar.py	integration_s in month
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/night_calendar.py	untimed in month
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/nights.py	integration_s in months
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/nights.py	untimed in months
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/objects.py	integration_s in modulo
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/objects.py	untimed in modulo
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/project_offers.py	integration_s in meet
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/project_read.py	untimed in _bar
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/project_read.py	untimed in _row
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/project_read.py	untimed in panels
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/undated.py	integration_s in by_folder
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/undated.py	untimed in by_folder
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/unnamed.py	integration_s in modulo
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/year.py	integration_s in _rows
+grandezze	backend/astrolog/spine/counts.py | backend/astrolog/spine/year.py	untimed in of
+grandezze	backend/astrolog/spine/identify_decide.py | backend/astrolog/units.py	separation_deg in _from_the_sky
+grandezze	backend/astrolog/spine/rig_numbers.py | backend/astrolog/weather/setups.py	floor_arcsec in rigs
 jscpd	backend/astrolog/api/objects.py | backend/astrolog/api/objects.py	python
 jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql
 jscpd	backend/astrolog/schema.sql | backend/astrolog/schema.sql	sql

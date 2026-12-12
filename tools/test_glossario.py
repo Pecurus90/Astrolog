@@ -17,6 +17,25 @@ TABELLA = """
 """
 
 
+def test_a_row_without_its_home_column_or_with_a_home_not_a_path_is_named():
+    table = (
+        "| cosa e' | nel codice | a schermo (it) | non si dice | casa |\n"
+        "|---|---|---|---|---|\n"
+        "| ore di buio | `dark_s` | ore di buio | notte | `astrolog.clock.spans_s` |\n"
+        "| un frame | `frame` | frame | posa | -- |\n"
+        "| la notte | `night` | notte | sessione |\n"
+        "| la Luna | `moon` | Luna | -- | clock.moon |\n"
+    )
+    assert glossario.homeless(table) == [
+        "`night`: manca la colonna casa (`astrolog.modulo.funzione` o --)",
+        "`moon`: casa clock.moon non e' `astrolog.modulo.funzione` ne' --",
+    ]
+
+
+def test_every_row_of_the_real_glossary_says_its_home():
+    assert glossario.homeless(glossario.GLOSSARY.read_text(encoding="utf-8")) == []
+
+
 def test_a_double_without_its_note_is_named():
     righe = glossario.rows(TABELLA)
     assert glossario.doubles_without_note(righe) == [

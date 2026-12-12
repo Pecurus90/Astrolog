@@ -5,7 +5,7 @@ Uso: python tools/ordine.py [file ...]   esce 1 se una voce e' nuova o sparita d
      python tools/ordine.py --misura-iniziale STRUMENTO   scrive la prima misura di uno strumento
                                          nuovo; rifiuta uno strumento che ha gia' voci
 
-Eleven tools; each finding becomes one line of `tools/ordine_elenco.txt`, without line numbers:
+Each tool's finding becomes one line of `tools/ordine_elenco.txt`, without line numbers:
   jscpd      copied blocks in backend/astrolog, frontend/src, tools, backend/tests/test_pipeline_*
   knip       frontend files, exports and dependencies nobody uses (frontend/knip.jsonc)
   vulture    backend functions, classes and methods never called (routes and validators out)
@@ -17,6 +17,8 @@ From 44.3.2.2.1, the frontend as the backend (one ESLint run of frontend/eslint.
 and the sheets: fogli (a sheet or a sheet import outside Design's delivery), classi (a class of
 the app's sheet no file writes), regole (an app rule with another's declarations, two or more),
 forme (a hand-written TS type with exactly the fields of a backend class).
+From 44.3.2.2.2, one fact in one home (tools/doppioni_codice.py): grandezze (a quantity of the
+glossary computed outside its home).
 Design's sheets are out of every tool: they are reported to Design, not edited here.
 With files, only their tools run and only entries on those files compare; without, all of it.
 """
@@ -28,16 +30,16 @@ import sys
 import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
 import catalogo_codice
 import catalogo_css
 import controlli_veste
+import doppioni_codice
 import simili
+from voce import ROOT, Entry, relative
 
-ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
 BASELINE = Path(__file__).resolve().parent / "ordine_elenco.txt"
 NODE_MODULES = FRONTEND / "node_modules"
@@ -46,7 +48,7 @@ NODE_MODULES = FRONTEND / "node_modules"
 WHOLE_RUN = re.compile(
     r"^(tools/ordine(_elenco\.txt|\.py)|frontend/(package\.json|knip\.jsonc|"
     r"eslint\.ordine\.config\.js|stylelint\.ordine\.json)|\.pre-commit-config\.yaml|"
-    r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste)\.py)$"
+    r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice)\.py)$"
 )
 
 JSCPD_PATHS = ["backend/astrolog", "frontend/src", "tools", "backend/tests"]
@@ -68,27 +70,6 @@ CALL_TEXT = 80
 CONSEGNA = re.compile(r"^frontend/src/stili/consegna/")
 CSS_IMPORT = re.compile(r"""^import\s+["']([^"']+\.css)["']""", re.MULTILINE)
 CSS_CLASS = re.compile(r"\.(-?[A-Za-z_][\w-]*)")
-
-
-@dataclass(frozen=True)
-class Entry:
-    """One finding: the tool, the files it sits on, and what it is."""
-
-    tool: str
-    files: tuple[str, ...]
-    text: str
-
-    def line(self) -> str:
-        return f"{self.tool}\t{' | '.join(self.files)}\t{self.text}"
-
-
-def relative(path: str) -> str:
-    """Repo-relative POSIX path from what a tool prints (absolute, Windows, long-path prefix)."""
-    path = path.removeprefix("\\\\?\\").replace("\\", "/")
-    candidate = Path(path)
-    if candidate.is_absolute():
-        return candidate.resolve().relative_to(ROOT).as_posix()
-    return path
 
 
 def run(command: list[str], cwd: Path = ROOT, ok_codes: Iterable[int] = (0, 1)) -> str:
@@ -312,6 +293,7 @@ TOOLS: dict[str, Tool] = {
     "classi": unused_classes,
     "forme": same_shapes,
     "regole": same_rules,
+    "grandezze": doppioni_codice.quantities,
 }
 # Which tools a touched file can change.
 TOOL_FILES = {
@@ -329,7 +311,12 @@ TOOL_FILES = {
     "classi": re.compile(r"^frontend/src/.*\.(ts|tsx|css)$"),
     "forme": re.compile(r"^(frontend/src/.*\.tsx?|backend/astrolog/.*\.py)$"),
     "regole": re.compile(r"^frontend/src/.*\.css$"),
+    "grandezze": re.compile(
+        r"^(backend/astrolog/.*\.py|frontend/src/.*\.tsx?|docs/domini/glossario\.md)$"
+    ),
 }
+# A touched file among these compares every entry of its tool: the glossary moves every home.
+TOOL_WHOLE = {"grandezze": re.compile(r"^docs/domini/glossario\.md$")}
 
 
 def scope(argv: list[str]) -> tuple[set[str] | None, list[str]]:
@@ -352,7 +339,10 @@ def on_touched(line: str, touched: set[str] | None, tools: list[str]) -> bool:
     tool, files, _ = line.split("\t", 2)
     if tool not in tools:
         return False
-    return touched is None or bool(touched & set(files.split(" | ")))
+    if touched is None or touched & set(files.split(" | ")):
+        return True
+    whole = TOOL_WHOLE.get(tool)
+    return whole is not None and any(map(whole.match, touched))
 
 
 def compare(

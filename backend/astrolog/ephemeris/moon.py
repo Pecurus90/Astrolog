@@ -7,7 +7,7 @@ import math
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any, Literal, cast
+from typing import Any, Literal, NewType, cast
 
 import numpy as np
 from skyfield.framelib import ecliptic_frame
@@ -51,6 +51,8 @@ _WAXING = frozenset({MoonPhase.WAXING_CRESCENT, MoonPhase.FIRST_QUARTER, MoonPha
 # [C USNO https://aa.usno.navy.mil/faq/moon_phases: phase angle 0, 90, 180, 270; crescent < half]
 _MAIN_PHASES = ((0, MoonPhase.NEW), (90, MoonPhase.FIRST_QUARTER), (180, MoonPhase.FULL),
                 (270, MoonPhase.LAST_QUARTER))  # fmt: skip
+# Lit percent of the Moon: only `phases` makes one, a reader takes it (glossario, colonna casa).
+MoonLitPct = NewType("MoonLitPct", int)
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,7 +60,7 @@ class Phase:
     """The Moon's phase name and lit percent at one instant."""
 
     phase_key: MoonPhase
-    illumination_pct: int
+    illumination_pct: MoonLitPct
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,7 +139,8 @@ def phases(instants: Sequence[dt.datetime]) -> list[Phase]:
     for start, end, elongation in zip(offsets[n : 2 * n], offsets[2 * n :], elongations[:n],
                                       strict=True):  # fmt: skip
         lit = _lit(elongation)
-        out.append(Phase(phase_name(float(start), float(end), lit), round(lit * 100)))
+        pct = MoonLitPct(round(lit * 100))
+        out.append(Phase(phase_name(float(start), float(end), lit), pct))
     return out
 
 
@@ -401,7 +404,7 @@ class CalendarNight:
 
     night: str
     phase_key: MoonPhase
-    illumination_pct: int
+    illumination_pct: MoonLitPct
     dark_s: int
     moonless_dark_s: int
     # Sun under the rise/set line inside the window; None when it never sets (midnight sun)

@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import catalogo_codice
 import catalogo_css
 import ordine
+import voce
 
 ROOT = str(ordine.ROOT)
 
@@ -68,7 +69,7 @@ def test_vulture_keeps_code_and_drops_fields():
 
 
 def test_a_style_is_its_object_text_on_one_line(tmp_path, monkeypatch):
-    monkeypatch.setattr(ordine, "ROOT", tmp_path)
+    monkeypatch.setattr(voce, "ROOT", tmp_path)
     source = tmp_path / "A.tsx"
     source.write_text('x\n  <p style={{\n    gap: 2,\n    color: "red" }} />\n', encoding="utf-8")
     message = {
@@ -84,7 +85,7 @@ def test_a_style_is_its_object_text_on_one_line(tmp_path, monkeypatch):
 
 
 def test_a_sum_is_its_call_head_a_limit_its_rule_without_numbers(tmp_path, monkeypatch):
-    monkeypatch.setattr(ordine, "ROOT", tmp_path)
+    monkeypatch.setattr(voce, "ROOT", tmp_path)
     source = tmp_path / "A.tsx"
     source.write_text("const n = righe.reduce((a, r) => a + r.ore * 60 + r.minuti, 0) + 1\n")
     at = {"line": 1, "column": 11, "endLine": 1, "endColumn": 64}
@@ -221,6 +222,14 @@ def test_a_second_copy_of_a_known_entry_is_new():
     assert (new, gone) == ([entry], [])
 
 
+def test_the_glossary_touched_compares_every_quantity_entry():
+    mine = _line("grandezze", ("backend/astrolog/a.py", "backend/astrolog/b.py"), "dark_s in f")
+    assert ordine.scope(["docs/domini/glossario.md"])[1] == ["grandezze"]
+    glossary = {"docs/domini/glossario.md"}
+    new, gone = ordine.compare(Counter([mine]), Counter(), glossary, ["grandezze"])
+    assert (new, gone) == ([mine], [])
+
+
 def test_with_files_only_their_entries_compare():
     other = _line("jscpd", ("b.py", "c.py"), "python")
     mine = _line("jscpd", ("a.py", "c.py"), "python")
@@ -234,7 +243,7 @@ def test_a_touched_file_picks_its_tools():
     touched, tools = ordine.scope(["frontend\\src\\stili\\app.css"])
     assert touched == {"frontend/src/stili/app.css"}
     assert tools == ["jscpd", "stylelint", "fogli", "classi", "regole"]
-    assert ordine.scope(["backend/astrolog/x.py"])[1] == ["jscpd", "vulture", "forme"]
+    assert ordine.scope(["backend/astrolog/x.py"])[1] == ["jscpd", "vulture", "forme", "grandezze"]
     assert ordine.scope(["frontend/src/A.tsx"])[1] == [
         "jscpd",
         "knip",
@@ -244,6 +253,7 @@ def test_a_touched_file_picks_its_tools():
         "fogli",
         "classi",
         "forme",
+        "grandezze",
     ]
     assert ordine.scope(["frontend/src/a.ts"])[1] == [
         "jscpd",
@@ -252,6 +262,7 @@ def test_a_touched_file_picks_its_tools():
         "fogli",
         "classi",
         "forme",
+        "grandezze",
     ]
     assert ordine.scope(["docs/piano.json"])[1] == []
 

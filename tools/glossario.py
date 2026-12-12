@@ -89,6 +89,26 @@ def rows(text: str) -> list[Row]:
     return found
 
 
+HOME = re.compile(r"^(--|`astrolog(\.\w+)+`)$")
+
+
+def homeless(text: str) -> list[str]:
+    """Rows without the column `casa`, or with one that is neither a function's path nor --.
+
+    The home is the one function that computes the row's quantity: `tools/doppioni_codice.py`
+    reds whoever else computes it (piano 44.3.2.2.2)."""
+    problems = []
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        if not line.startswith("| ") or len(cells) < 4 or cells[0] == "cosa e'":
+            continue
+        if len(cells) < 5:
+            problems.append(f"{cells[1]}: manca la colonna casa (`astrolog.modulo.funzione` o --)")
+        elif not HOME.match(cells[4]):
+            problems.append(f"{cells[1]}: casa {cells[4]} non e' `astrolog.modulo.funzione` ne' --")
+    return problems
+
+
 def doubles_without_note(table: list[Row]) -> list[str]:
     owners = {w: r.code for r in table for w in r.shown if w}
     return [
@@ -130,8 +150,10 @@ def misuses(path: str, text: str) -> list[str]:
 def main(paths: list[str]) -> int:
     problems = []
     if GLOSSARY.exists():
-        table = rows(GLOSSARY.read_text(encoding="utf-8"))
+        text = GLOSSARY.read_text(encoding="utf-8")
+        table = rows(text)
         problems += doubles_without_note(table)
+        problems += homeless(text)
         problems += [
             f"{GLOSSARY.name}: {OPEN}{f}{CLOSE} sorvegliata ma non nel glossario"
             for f in unhoused(table)

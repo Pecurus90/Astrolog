@@ -2575,3 +2575,19 @@ backend/astrolog/spine/rig_numbers.py _load -> backend/astrolog/spine/rig_number
 backend/astrolog/spine/rig_numbers.py _load -> backend/astrolog/pipeline/card.py mount: diversa perche' quella legge la montatura dall'header
 backend/astrolog/spine/rig_numbers.py _load -> backend/astrolog/spine/signature.py parts_of: diversa perche' quella da' i pezzi della firma di un setup
 backend/astrolog/spine/rig_numbers.py _load -> backend/astrolog/pipeline/software.py telescope_is_mount: diversa perche' quella dice se l'header chiama telescopio la montatura
+backend/astrolog/ephemeris/moon.py Phase -> backend/astrolog/spine/nights.py _moons: diversa perche' quella legge la fase scritta da night_moons, questa e' la fase calcolata
+backend/astrolog/ephemeris/moon.py Phase -> backend/astrolog/api/models_nights.py MoonThatNight: diversa perche' quella e' la forma della risposta delle Notti, questa la riga del calcolo
+backend/astrolog/ephemeris/moon.py Phase -> frontend/src/NottiDati.ts luna: diversa perche' quella formatta la Luna gia' data dal backend
+backend/astrolog/ephemeris/moon.py Phase -> backend/astrolog/ephemeris/moon.py phase: diversa perche' quella la calcola per un istante
+backend/astrolog/ephemeris/moon.py Phase -> backend/astrolog/ephemeris/moon.py phase_name: diversa perche' quella sceglie solo il nome della fase
+backend/astrolog/ephemeris/moon.py phases -> backend/astrolog/ephemeris/moon.py lit_fractions: diversa perche' quella da' la luce 0-1 non arrotondata senza nome; il conto comune e' _lit
+backend/astrolog/ephemeris/moon.py phases -> backend/astrolog/ephemeris/moon.py ages_days: diversa perche' quella da' l'eta' della Luna in giorni
+backend/astrolog/ephemeris/moon.py phases -> backend/astrolog/weather/view.py _lit: diversa perche' quella legge la percentuale gia' calcolata da phases
+backend/astrolog/ephemeris/moon.py phases -> backend/astrolog/ephemeris/moon.py main_phases: diversa perche' quella cerca gli istanti di Luna nuova e piena, questa la fase a istanti dati
+backend/astrolog/ephemeris/moon.py phases -> backend/astrolog/ephemeris/moon.py Phase: diversa perche' quella e' la riga che phases costruisce
+backend/astrolog/ephemeris/moon.py CalendarNight -> backend/astrolog/api/tonight_sky.py sky_of: diversa perche' quella compone la risposta di Stanotte, questa e' la riga del calendario
+backend/astrolog/ephemeris/moon.py CalendarNight -> backend/astrolog/api/models_tonight.py MoonCalendarNightOut: diversa perche' quella e' la forma della risposta, questa la riga scritta dal giro
+backend/astrolog/ephemeris/moon.py CalendarNight -> backend/astrolog/ephemeris/moon.py Phase: diversa perche' quella e' la fase di un istante, questa una notte intera col buio
+backend/astrolog/ephemeris/moon.py CalendarNight -> backend/astrolog/ephemeris/moon.py _night_skies: diversa perche' quella calcola il buio che questa porta
+backend/astrolog/ephemeris/moon.py CalendarNight -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' quella e' la rotta che legge il calendario scritto
+backend/astrolog/ephemeris/moon.py Phase -> backend/astrolog/ephemeris/moon.py CalendarNight: diversa perche' Phase e' la Luna di un istante; CalendarNight e' la notte del calendario, che ne prende fase e percento e aggiunge buio, buio senza Luna e Sole sotto
