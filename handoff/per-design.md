@@ -9,9 +9,7 @@ consegna nuova.
 `[data]` sulle tavole: una voce fatta **si cancella subito**; di una fatta a meta' resta solo
 cio' che manca, di nuovo `[da dare]`. Il testo lungo di un brief sta nel suo file accanto.
 
-Consegna controllata: 0de5e4c3 (v95, 9/12, zip di Marco; la riga apre con l'hash di
-`git log -1 --format=%h -- handoff/design`, mai col nome della versione), in `handoff/design/` al posto della v94: fatta la
-voce dei 90 stili fissi del Planner (sezione «v95» del foglio, tabella in «Da v94 a v95»).
+Consegna controllata: v97 del 12/12 (zip di Marco, comprende la v96), in `handoff/design/` al posto della v95: fatte le voci «Ore provvisorie e margine» (v96, tranne la formula, di nuovo da dare) e «Planner, gli ultimi valori fissi» (v97, tranne le fasce di Cielo, di nuovo da dare); tabelle in «Da v95 a v96» e «Da v96 a v97».
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che
 chiude): la consegna nuova arriva come link a un artefatto o come zip in chat. Claude Code la
@@ -28,6 +26,18 @@ l'artefatto: la consegna la annuncia Marco.
   Acquired). Esempio: obiettivo 10 h, confermate 4 h, provvisorie 2 h, margine 25 %: 5,5 h (non
   5 h). «Mancano» = obiettivo − confermate, come nella tavola. Il resto delle domande della v96 e
   delle altre voci ha risposta in un file accanto, alla consegna v97.
+
+- [da dare] Fasce di Cielo, le dichiarazioni (passo 44.3.1, resto della voce v97; `CieloFasce.tsx`).
+  Sopra la curva del cielo, il contenitore delle lettere delle fasce: `position: absolute; top: 0;
+  height: 34px; pointer-events: none`, con `left` e `right` dai margini del grafico (dati). Ogni
+  lettera: `position: absolute; transform: translateX(-50%); font-size: 11px; color:
+  var(--prot-tenue); white-space: nowrap`; peso 600 sui confini forti (alba e tramonto
+  astronomici), 400 sugli altri; righe alterne a `top: 0` e `top: 17px` perche' due confini
+  vicini non si coprano; `left` in % dall'ora (dati). La scala a sinistra (alto, mezzo, pavimento):
+  `position: absolute; left: 0; transform: translateY(-50%); font-size: 11px; color:
+  var(--prot-tenue)`, `top` a 5 %, 51,25 % e 97,5 %. Nel grafico svg la fascia: `fill:
+  var(--banda-colore)` con `fill-opacity: var(--banda-<livello>)`. Servono le classi; restano in
+  linea solo `left`, `right` e `top` che vengono dai dati.
 
 ## Date, da controllare alla consegna
 
@@ -49,18 +59,6 @@ l'artefatto: la consegna la annuncia Marco.
   aggiunto). Serve anche dove l'utente scrive il suo codice d'osservatorio MPC e vede le
   importazioni dai servizi (MPC, AAVSO, ExoClock, TNS): cosa e' arrivato e quando. Pieno, vuoto
   (nessun oggetto di ricerca, nessun codice), telefono dopo.
-
-- [data 12/12] Ore provvisorie e margine per gli scarti (Marco, 9/12/2026, col plugin N.I.N.A.).
-  (1) Le ore di un progetto diventano **due cifre separate, mai sommate**: provvisorie, dai frame
-  che il plugin annuncia subito dopo la notte, e confermate, dai frame della scansione (rimasti e non
-  scartati). Dove oggi si scrive «{ore} fatte · mancano {ore}» (Planner, carta Crea; Progetti,
-  scheda e lista; Dashboard › Progetti in corso) serve come si mostrano le provvisorie accanto
-  alle fatte, e il caso «provvisorie che la scansione non ha trovato» (file spostati o scartati).
-  (2) **Margine per gli scarti**: Impostazione in percentuale (esempio: obiettivo 20 h, +20%: se ne
-  pianificano 24), con dove sta (Impostazioni › Planner accanto a Progetto nuovo, o Piano della
-  notte), partenza 25% (fonte: Exposure Throttle 125% di Target Scheduler), uno per tutta l'app e
-  applicato a ogni filtro, e come il Planner e il Piano della notte dicono che le ore da
-  riprendere includono il margine. Desktop e telefono.
 
 - [data 12/12] Flat e stelle (Marco, 9/12/2026, `docs/domini/notte-col-plugin.md`). (1) Impostazioni ›
   Piano della notte, Flat: restano solo i flat col pannello a fine notte, dei soli set usati
@@ -106,23 +104,6 @@ l'artefatto: la consegna la annuncia Marco.
   e' libera fino allo zenit; il caso «solo .hrz importato, nessun punto»; dove si cancella un
   punto sbagliato. Nel Planner e nel Piano della notte le ore che la finestra toglie si vedono come
   quelle dell'orizzonte di oggi. Desktop e telefono.
-
-- [data 12/12] Planner, gli ultimi valori fissi senza classe (passo 44.3.1, 10/12/2026). L'app li
-  porta in linea perche' nel foglio v95 non c'e' la regola; servono come classi (o si dice che
-  vanno tolti): `PlannerInquadra` la riga di «Adatta» (`al-plan__riga-31`) con `margin-left:
-  auto`, il piano a destra (`al-plan__strato-46`) con `overflow: auto`, il bottone del setup
-  (`al-plan__riga-4`) con `min-width: 0` e `height: 44px` al telefono; i comandi sul cielo
-  (`al-plan__strato-66`) con `z-index: 5`; i risultati di Trova (`al-plan__colonna-2`) con
-  `overflow: auto`, e al telefono `max-height: 56vh` sulla stessa classe (la tavola usa
-  `al-plan__colonna-37`, ombra 20/50 invece di 24/60), righe a una colonna (la tavola
-  `al-plan__griglia-1` ne ha due, con l'altezza che l'app non scrive); le linguette del foglio
-  (`al-plan__blocco-33`) con `min-width: 44px`; il nome sotto la stagione (`al-plan__testo-89`)
-  con `max-width: 100%`; la nota del setup (`al-plan__testo-53`) con `padding: 2px 10px 6px`;
-  il riquadro del Setup virtuale a `top 112, left 16, width 420, padding 16, radius 24, gap 12`;
-  le etichette dei criteri (`al-plan__colonna-58`, `-59`) con `text-wrap: pretty`; in
-  Impostazioni › N.I.N.A. la cella col nome della camera (`font-weight: 600`, al telefono `grid-column: 1 /
-  -1`). Le fasce di Cielo (`CieloFasce.tsx`, lettere e tacche sopra la curva) non hanno tavola:
-  tutte in linea.
 
 - [data 6/12, da portare dopo le pagine desktop] Telefono come app, 6/12 (Marco: «portarla a
   livello di applicazione stile iPhone / Android»; `docs/idee.md`): oggi alcune pagine sul

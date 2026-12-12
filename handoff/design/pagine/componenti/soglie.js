@@ -40,6 +40,8 @@
     'planner.oreNuovo': { v: 10, u: 'h', sez: 'Planner', fonte: 'nessuna convenzione: scegli tu', legge: ['Planner: Pose di un progetto nuovo'] },
     'planner.posaL': { v: 120, u: 's', sez: 'Planner', fonte: 'nessuna convenzione: dipende da cielo e camera', legge: ['Planner: Pose, banda larga'] },
     'planner.posaS': { v: 300, u: 's', sez: 'Planner', fonte: 'nessuna convenzione: dipende da cielo e camera', legge: ['Planner: Pose, banda stretta'] },
+    // v96 (coda 9/12): margine per gli scarti, uno per tutta l'app, su ogni filtro: si pianifica l'obiettivo piu' il margine
+    'planner.scarti': { v: 25, u: '%', sez: 'Planner', fonte: 'Target Scheduler: Exposure Throttle 125%', legge: ['Planner: Crea, ore da riprendere', 'Piano della notte: ore da riprendere dei progetti'] },
     'planner.altS': { v: 30, u: '°', sez: 'Planner', fonte: "massa d'aria 2", legge: ['Planner: Sistema solare', 'Piano della notte: Sistema solare'] },
     'planner.adc': { v: 35, u: '°', sez: 'Planner', fonte: 'BAA', legge: ['Planner: Sistema solare', 'Piano della notte: Sistema solare'] },
     'planner.grs': { v: 91, u: '°', sez: 'Planner', fonte: 'Sky & Telescope, da JUPOS', legge: ['Planner: Sistema solare, Giove'] },

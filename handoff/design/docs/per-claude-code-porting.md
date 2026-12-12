@@ -1,4 +1,4 @@
-# Per Claude Code · porting (v95, 9/12/2026)
+# Per Claude Code · porting (v97, 12/12/2026)
 
 Da Claude Design. Versione finale dopo il brief del 6/11 (v60–v73): sostituisce in `handoff/design/` la consegna v58.6. La tavola e' la specifica, aspetto e funzioni (regola del 27/10); controlla ogni pagina con la lista di /porta-tavola prima di portarla. Sostituisce `docs/archivio/per-claude-code-porting-v32.md` (resta valido per tutto cio' che qui non e' detto).
 
@@ -94,6 +94,39 @@ Il brief intero e' in `docs/archivio/brief-porting-v59.md`; ogni punto ha la sua
 **Restano disegnati, arrivano dopo**: esportazioni N.I.N.A. e SharpCap, ricerche online (JPL, MPC, VizieR, AAVSO, TNS), eventi dall'orbita vera, la mappa del transito, la carta Sole del Meteo, Diagnostica e «Ultimo tentativo» dei servizi.
 
 **Stato**: v60–v73 da approvare da Marco sulla tavola, parole comprese.
+
+## Da v96 a v97 (12/12/2026) · Planner, gli ultimi valori fissi (passo 44.3.1, voce del 10/12)
+
+| Elemento dell'app | Classe | Scelta |
+|---|---|---|
+| Riga di «Adatta» (riga-31), margin-left:auto | `al-plan__riga-31 al-plan--a-destra` | aiuto nuovo |
+| Piano a destra (strato-46), overflow:auto | `al-plan__strato-46` | aggiunto alla classe |
+| Bottone del setup (riga-4), min-width:0; al telefono height:44px | `… al-plan__riga-4--setup`; al telefono anche `al-plan__riga-4--tel` | modificatori (riga-4 ha sei usi) |
+| Comandi sul cielo (strato-66), z-index:5 | `al-plan__strato-66` | aggiunto alla classe |
+| Risultati di Trova, desktop (colonna-2), overflow:auto | `al-plan__colonna-2` | aggiunto alla classe |
+| Risultati di Trova, telefono | `al-plan__colonna-37`, come la tavola (ombra 20/50, max-height 56vh, overflow:auto gia' dentro) | l'app prende la classe della tavola, non colonna-2 + max-height |
+| Righe dei risultati | `al-plan__griglia-1` a due colonne, a destra l'altezza stanotte come nella tavola. Finche' l'app non la scrive: `al-plan__griglia-1--una` | la tavola resta il riferimento |
+| Linguette del foglio (blocco-33), min-width:44px | `al-plan__blocco-33` | aggiunto alla classe |
+| Nome sotto la stagione (testo-89), max-width:100% | `al-plan__testo-89` | aggiunto alla classe (serve all'ellissi) |
+| Nota del setup (testo-53), padding 2px 10px 6px | `al-plan__testo-53 al-plan__testo-53--nota-setup` | modificatore (testo-53 ha sei usi) |
+| Riquadro del Setup virtuale: top 112, left 16, width 420, padding 16, radius 24, gap 12 | `al-plan__riquadro-sopra al-plan__riquadro-sopra--virtuale` | modificatore della classe v95 |
+| Etichette dei criteri (colonna-58, -59), text-wrap:pretty | le due classi | aggiunto alle classi |
+| Impostazioni › N.I.N.A., cella col nome della camera: font-weight 600, al telefono grid-column 1 / -1 | `al-imp__nina-cella al-imp__nina-cella--camera` (+ `--tel`) | modificatore |
+| Fasce di Cielo (CieloFasce.tsx, lettere e tacche sopra la curva) | — | non hanno tavola. Servono le loro dichiarazioni, come nel brief del passo 44.3.1: allora diventano classi. Fino ad allora, in linea solo le posizioni calcolate |
+
+## Da v95 a v96 (9/12/2026) · Ore provvisorie e margine per gli scarti
+
+| Dove | Cosa | Nella tavola |
+|---|---|---|
+| Impostazioni › Planner | riga «Margine per gli scarti, su ogni filtro», % 0–100, partenza 25 | `Impostazioni`, SG `scarti`; soglie.js `planner.scarti` |
+| Planner › Crea | riga del filtro con provvisorie, non trovate, «se ne riprendono»; totale col margine; riga gialla `nonTrov` | `subF`, `PV`, `NT`, `ripMin`, `daFare`; stati «ore provvisorie», «provvisorie non trovate» |
+| Progetti | lista: pillole sotto le ore; scheda: riga `prov` e Avviso `nt` con «Apri Notti» | `provS`, `ntS`, `s.prov`, `s.nt`; stato «provvisorie non trovate» |
+| Dashboard › Progetti in corso | pillole dopo «fatte di obiettivo», desktop e telefono | `p.prov`, `p.nt`; stato «provvisorie non trovate» |
+| Piano della notte | «da riprendere» al posto di «mancano»; nota del margine nel sottotitolo | `propH` |
+
+Classi nuove nel foglio (sezione v96): `al-ore-provvisorie` (+ `--non-trovate`), `al-prog__provvisorie`, `al-dash__provvisorie-tel`, `al-plan__avviso-ore`.
+
+Dati che servono dal plugin e dalla scansione: per progetto e filtro le ore provvisorie con la notte di provenienza; quando la scansione non le trova, quante e di che notte. Le provvisorie spariscono quando la scansione le conferma (diventano fatte) o le dichiara non trovate.
 
 ## Da v94 a v95 (9/12/2026) · gli stili fissi che la v94 non copriva (passo 44.3.1, Issue #139)
 

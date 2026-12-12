@@ -13,6 +13,20 @@ Le decisioni del vecchio sistema (fino alla v38) stanno in
 4. Carta «È stagione» nella Dashboard (progetti salvati, per priorita').
 5. Poi si cancellano le tavole di prova: `Planner proposte`, `Telefono comandi`, `Telaio vivo` (restano `Planner telefono` e `Planner desktop` come riferimento finche' il porting non e' fatto).
 
+## v97 — Planner, gli ultimi valori fissi (12/12/2026, coda del 10/12, passo 44.3.1; da approvare)
+
+- Dove la tavola non cambia aspetto, la dichiarazione entra nella sua classe: strato-46 overflow:auto, strato-66 z-index:5, colonna-2 overflow:auto, blocco-33 min-width:44px, testo-89 max-width:100%, colonna-58/-59 text-wrap:pretty. Dove la classe ha piu' usi, c'e' un modificatore: riga-4--setup e --tel, testo-53--nota-setup, riquadro-sopra--virtuale, nina-cella--camera; un aiuto nuovo, al-plan--a-destra.
+- Risultati di Trova al telefono: l'app prende colonna-37 della tavola (ombra 20/50). Righe a due colonne con l'altezza, come nella tavola; griglia-1--una solo finche' l'altezza manca.
+- Fasce di Cielo: senza tavola e senza le dichiarazioni non si possono fare classi. Le chiedo a Claude Code.
+
+## v96 — Ore provvisorie e margine per gli scarti (9/12/2026, coda; da approvare)
+
+- **Ore provvisorie.** Sono le ore che il plugin N.I.N.A. annuncia subito dopo la notte e che la scansione non ha ancora letto. Stanno accanto alle fatte in una pillola tratteggiata («1 h 30 provvisorie») e non si sommano mai. Non entrano in ore fatte, percentuale, anello e barre. Dove compaiono: Planner › Crea (riga del filtro: «… fatte · 1 h provvisorie, da confermare · mancano …»), Progetti (lista, sotto le ore; scheda, una riga sotto l'avanzamento che dice per filtro e notte da dove vengono), Dashboard › Progetti in corso (desktop e telefono).
+- **Provvisorie non trovate.** Il plugin le aveva annunciate ma la scansione non le trova (file spostati, rinominati o scartati). Pillola gialla «1 h 20 non trovate». In Progetti c'e' un avviso con «Apri Notti», nel Planner una riga gialla sotto il totale. Non contano e si riprendono; se i file tornano, la prossima scansione le conferma. Stato «provvisorie non trovate» in Planner, Progetti e Dashboard; «ore provvisorie» nel Planner.
+- **Conti (da confermare).** «Mancano» si conta dalle sole ore fatte. Quello che si riprende toglie anche le provvisorie e aggiunge il margine: per filtro (obiettivo − fatte − provvisorie) × (1 + margine). Se le provvisorie coprono il resto: «le provvisorie bastano, se la scansione le conferma».
+- **Margine per gli scarti.** Impostazioni › Planner, subito sotto le righe «Progetto nuovo»: «Margine per gli scarti, su ogni filtro», partenza 25%, da 0 a 100, fonte «Target Scheduler: Exposure Throttle 125%», con l'esempio «con 20 h e il 25% se ne riprendono fino a 25». Uno per tutta l'app (chiave planner.scarti), applicato a ogni filtro.
+- **Dove si dice.** Planner › Crea: la riga del filtro dice «se ne riprendono 2 h 55, 35 frame»; il totale dice «da riprendere · … · col margine del 25% per gli scarti»; in un progetto nuovo «12 h 30 col margine, 90 frame». Piano della notte: l'etichetta «mancano» diventa «da riprendere» e il sottotitolo di «Cosa si fa stanotte» dice «Le ore da riprendere includono il 25% per gli scarti (Impostazioni › Planner)».
+
 ## v95 — Le classi per gli stili fissi che la v94 non copriva (9/12/2026, Claude Code passo 44.3.1; da approvare)
 
 - 90 style= dell'app con parti fisse, in elementi che l'app costruisce diversamente dalla tavola. Ora hanno una classe nel foglio, sezione «v95», con le stesse dichiarazioni di oggi. Dove bastava, ho usato una classe esistente con un modificatore (testo-60--tel, blocco-22--tel, riga-18--piccola, colonna-3--tendina, strato-71--copiabile, strato-1--fuoco; il vetro con al-vetro al-vetro--alto; i comandi del telefono con strato-62/63/64).

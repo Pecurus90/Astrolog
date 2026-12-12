@@ -1,5 +1,14 @@
 # AstroLog — cronologia
 
+## v97 — Planner, gli ultimi valori fissi — 12/12/2026
+
+- Foglio: sette dichiarazioni entrano nelle classi della tavola; modificatori per setup, nota del setup, Setup virtuale, camera di N.I.N.A.; aiuto al-plan--a-destra. Tabella in «Da v96 a v97».
+
+## v96 — Ore provvisorie e margine per gli scarti — 9/12/2026
+
+- Ore provvisorie accanto alle fatte, mai sommate (pillola tratteggiata) in Planner › Crea, Progetti e Dashboard; «non trovate dalla scansione» in giallo con avviso.
+- Impostazioni › Planner: «Margine per gli scarti», 25%, su ogni filtro; Planner e Piano della notte dicono che le ore da riprendere lo includono.
+
 ## v95 — Classi per gli stili fissi dell'app — 9/12/2026
 
 - Sezione «v95» del foglio: le classi per i 90 style= fissi che l'app costruisce diversamente dalla tavola (due forme, stati, elementi solo dell'app), quattro aiuti di una dichiarazione e le scelte sulle differenze di una dichiarazione. La tavola non cambia.

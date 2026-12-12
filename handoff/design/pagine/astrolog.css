@@ -4085,7 +4085,7 @@ button.al-scelta__voce { border: 0; background: transparent; font: inherit; colo
 .al-plan__riga-5 { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 16px; border-radius: 999px; background: var(--cielo-velo); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 .al-plan__blocco-3 { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--cielo-testo); font-size: 15px; }
 .al-bottone.al-bottone--scelta.al-plan__riga-6 { flex: none; display: flex; align-items: center; gap: 6px; font-weight: 600; }
-.al-plan__colonna-2 { background: var(--carta); color: var(--testo); border-radius: 20px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: alFadeUp .18s ease-out both; }
+.al-plan__colonna-2 { background: var(--carta); color: var(--testo); border-radius: 20px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: alFadeUp .18s ease-out both; overflow: auto; }
 .al-bottone.al-bottone--riga.al-plan__griglia-1 { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 12px; align-items: baseline; }
 .al-plan__testo-3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .al-plan__testo-4, .al-bottone.al-bottone--piccolo.al-bottone--testo.al-plan__testo-4, .al-bottone.al-bottone--testo.al-plan__testo-4 { font-weight: 600; }
@@ -4265,7 +4265,7 @@ button.al-scelta__voce { border: 0; background: transparent; font: inherit; colo
 .al-plan__colonna-22 { display: flex; flex-direction: column; }
 .al-plan__testo-52 { font-size: 14px; }
 .al-plan__testo-53 { font-size: 11px; color: var(--tenue); }
-.al-plan__strato-46 { position: absolute; top: 0; right: 0; bottom: 0; width: 424px; display: flex; flex-direction: column; gap: 10px; }
+.al-plan__strato-46 { position: absolute; top: 0; right: 0; bottom: 0; width: 424px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
 .al-plan__colonna-23 { flex: none; background: var(--carta); border-radius: 24px; padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 6px; }
 .al-plan__colonna-24 { display: flex; flex-direction: column; gap: 6px; }
 .al-plan__testo-54 { font-size: 15px; font-weight: 600; }
@@ -4385,7 +4385,7 @@ button.al-scelta__voce { border: 0; background: transparent; font: inherit; colo
 .al-plan__riga-66 { align-self: flex-start; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; max-width: 100%; padding: 8px 12px; box-sizing: border-box; border-radius: 18px; color: var(--bianco); font-size: 12px; pointer-events: auto; background: var(--vetro); backdrop-filter: var(--vetro-filtro); -webkit-backdrop-filter: var(--vetro-filtro); box-shadow: inset 0 0 0 1px var(--vetro-bordo); }
 .al-plan__testo-83 { flex-basis: 100%; color: var(--cielo-testo-2); text-wrap: pretty; }
 .al-plan__strato-65 { position: absolute; right: 14px; bottom: calc(194px + env(safe-area-inset-bottom, 0px)); max-width: 200px; text-align: right; font-size: 10px; line-height: 1.3; color: var(--cielo-credito); text-shadow: 0 1px 3px rgba(0,0,0,.8); pointer-events: none; transition: opacity .3s; }
-.al-plan__strato-66 { position: absolute; left: 12px; bottom: calc(126px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; transition: opacity .3s; }
+.al-plan__strato-66 { position: absolute; left: 12px; bottom: calc(126px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; transition: opacity .3s; z-index: 5; }
 .al-bottone.al-bottone--vetro.al-plan__riga-67 { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .al-plan__strato-67 { position: absolute; left: 12px; right: 12px; bottom: calc(126px + env(safe-area-inset-bottom, 0px)); height: 60px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 14px; border-radius: 22px; color: var(--bianco); transition: opacity .3s, transform .4s var(--curva-entrata); background: var(--vetro); backdrop-filter: var(--vetro-filtro); -webkit-backdrop-filter: var(--vetro-filtro); box-shadow: inset 0 0 0 1px var(--vetro-bordo), var(--ombra-vetro); }
 .al-plan__colonna-42 { display: flex; flex-direction: column; flex: none; min-width: 50px; line-height: 1.15; }
@@ -4406,12 +4406,12 @@ button.al-scelta__voce { border: 0; background: transparent; font: inherit; colo
 .al-plan__colonna-46 { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .al-plan__riga-69 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .al-plan__testo-88 { font-size: 26px; font-weight: 300; line-height: 1; }
-.al-plan__testo-89 { font-size: 12px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-plan__testo-89 { font-size: 12px; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .al-bottone.al-bottone--pieno.al-plan__blocco-32 { flex: none; gap: 8px; padding: 0 16px; }
 .al-plan__testo-90 { flex: none; margin: 0 16px 8px; font-size: 13px; line-height: 1.4; color: var(--testo); text-wrap: pretty; }
 .al-plan__riga-70 { flex: none; margin: -6px 16px 4px; min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--tenue); }
 .al-plan__riga-71 { flex: none; display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid var(--linea); overflow-x: auto; scrollbar-width: none; }
-.al-tocco.al-plan__blocco-33 { flex: none; min-height: 44px; margin-bottom: -1px; font-size: 14px; }
+.al-tocco.al-plan__blocco-33 { flex: none; min-height: 44px; min-width: 44px; margin-bottom: -1px; font-size: 14px; }
 .al-plan__blocco-34 { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px calc(28px + env(safe-area-inset-bottom, 0px)); scrollbar-width: none; }
 .al-plan__colonna-47 { display: flex; flex-direction: column; gap: 6px; padding: 14px 0 12px; border-bottom: 1px solid var(--linea); }
 .al-campo.al-plan__blocco-35 { width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 14px; font-size: 16px; }
@@ -4457,9 +4457,9 @@ button.al-scelta__voce { border: 0; background: transparent; font: inherit; colo
 .al-plan__colonna-57 { display: flex; flex-direction: column; gap: 10px; }
 .al-plan__riga-77 { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 14px; font-weight: 600; }
 .al-plan__griglia-15 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
-.al-plan__colonna-58 { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--tenue); min-width: 0; }
+.al-plan__colonna-58 { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--tenue); min-width: 0; text-wrap: pretty; }
 .al-campo.al-campo--numero.al-campo--piccolo.al-plan__blocco-38 { width: 100%; text-align: left; padding: 0 12px; }
-.al-plan__colonna-59 { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--tenue); }
+.al-plan__colonna-59 { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--tenue); text-wrap: pretty; }
 .al-tendina.al-plan__blocco-39 { width: 100%; }
 .al-plan__riga-78 { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--linea); }
 .al-plan__testo-100 { font-size: 13px; font-weight: 600; }
@@ -4661,3 +4661,32 @@ button.al-scelta__voce { border: 0; background: transparent; font: inherit; colo
 .al-plan--senza-eventi { pointer-events: none; }
 .al-plan--tutta { grid-column: 1 / -1; }
 .al-plan--inizio { align-self: flex-start; }
+
+/* v96 (coda 9/12) · Ore provvisorie e margine per gli scarti.
+   Le provvisorie (annunciate dal plugin N.I.N.A. dopo la notte, non ancora lette dalla scansione) stanno accanto alle fatte, mai sommate:
+   una pillola tratteggiata, «non ancora vera». Quelle che la scansione non trova: la stessa pillola in giallo. */
+.al-ore-provvisorie { display: inline-flex; align-items: center; align-self: flex-start; padding: 0 7px; min-height: 18px; border-radius: 999px; border: 1px dashed var(--tenue); color: var(--tenue); font-size: 11px; font-weight: 500; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.al-ore-provvisorie.al-ore-provvisorie--non-trovate { border-color: var(--incerto-testo); color: var(--incerto-testo); }
+.al-prog__provvisorie { margin: 0; font-size: 13px; line-height: 1.45; color: var(--tenue); text-wrap: pretty; }
+.al-prog__provvisorie .al-ore-provvisorie { margin-right: 4px; vertical-align: 1px; }
+.al-dash__provvisorie-tel { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.al-plan__avviso-ore { font-size: 12px; line-height: 1.4; color: var(--incerto-testo); text-wrap: pretty; }
+.al-prog__colonna-5 .al-ore-provvisorie { align-self: flex-end; margin-top: 3px; }
+
+/* v97 (coda 10/12, passo 44.3.1) · Planner: gli ultimi valori fissi che l'app portava in linea.
+   Aggiunti alla classe della tavola (nella tavola non si vede differenza): strato-46 overflow:auto, strato-66 z-index:5, colonna-2 overflow:auto,
+   blocco-33 min-width:44px, testo-89 max-width:100%, colonna-58 e -59 text-wrap:pretty. Qui sotto i modificatori, dove la tavola non li vuole su tutti gli usi. */
+/* «Adatta» spinto a destra nella sua riga */
+.al-plan--a-destra { margin-left: auto; }
+/* Bottone del setup: puo' stringersi; al telefono alto 44 */
+.al-plan__riga-4.al-plan__riga-4--setup { min-width: 0; }
+.al-plan__riga-4.al-plan__riga-4--tel { height: 44px; }
+/* Risultati di Trova: righe griglia-1 a due colonne, a destra l'altezza. Finche' l'app non scrive l'altezza: una colonna sola */
+.al-bottone.al-bottone--riga.al-plan__griglia-1.al-plan__griglia-1--una { grid-template-columns: minmax(0,1fr); }
+/* Nota sotto il setup */
+.al-plan__testo-53.al-plan__testo-53--nota-setup { padding: 2px 10px 6px; }
+/* Riquadro del Setup virtuale, sopra l'Inquadratura (insieme ad al-plan__riquadro-sopra) */
+.al-plan__riquadro-sopra.al-plan__riquadro-sopra--virtuale { top: 112px; left: 16px; width: 420px; padding: 16px; border-radius: 24px; gap: 12px; }
+/* Impostazioni › N.I.N.A., cella col nome della camera; al telefono a tutta riga */
+.al-imp__nina-cella.al-imp__nina-cella--camera { font-weight: 600; }
+.al-imp__nina-cella.al-imp__nina-cella--camera.al-imp__nina-cella--tel { grid-column: 1 / -1; }
