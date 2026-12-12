@@ -62,6 +62,16 @@ def notti(pagina):
     return pagina["unclear"]
 
 
+def test_a_place_gathers_its_nights_called_directly(db_path, client):
+    """Nightly 48778550796: la rotta gira in un altro filo, mutmut non la lega alla funzione."""
+    conn = connect(db_path)
+    try:
+        posti = coordinates.unclear_coordinates(conn, GroupReason.SITE_UNCLEAR)
+    finally:
+        conn.close()
+    assert sorted(p["nights"] for p in posti) == [["2024-05-18", "2024-05-19"], ["2024-05-20"]]
+
+
 def test_the_nights_section_asks_about_the_places_that_do_not_add_up(client):
     """Un gruppo per **posto**, non per frame e nemmeno per notte: la risposta e' un fatto sul
     posto, e vale per tutte le notti riprese li'. I due frame a 12 km sono una domanda sola."""
