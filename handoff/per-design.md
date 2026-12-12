@@ -47,8 +47,6 @@ fatta. `tools/stato.py` non vede l'artefatto.
   c'e'), via automazione e flat di cielo dalla linea del tempo; stati che mancano alla tavola:
   caricamento (Scheletro) ed errore (Avviso). Desktop; telefono al passo 48.
 
-## Date, da controllare alla consegna
-
 - [data 12/12] v96, ore da riprendere (Marco col plugin N.I.N.A., 12/12/2026): la formula della tavola,
   (obiettivo − fatte − provvisorie) × (1 + margine), cambia in quella del contratto
   (`docs/domini/notte-col-plugin.md`, «Ore da riprendere»): **(obiettivo − confermate) × (1 +
