@@ -21,7 +21,27 @@ fatta. `tools/stato.py` non vede l'artefatto.
 
 ## Da dare
 
-(nessuna)
+- [da dare] Piano della notte e Impostazioni, il plugin N.I.N.A. e' ripartito (Marco, 12/12/2026;
+  `docs/domini/notte-col-plugin.md` riscritto). Il plugin ora fa una cosa: al clic su «Genera
+  sequenza» (N.I.N.A., scheda Plugin › Astrolog) legge il piano una volta e ne fa una sequenza di
+  N.I.N.A.; il piano lo cambia solo AstroLog. **Corregge tre voci date il 12/12 qui sotto**: (a)
+  «Flat e stelle», punto (3): niente «Pausa meteo» ne' «Stanotte niente piano: il meteo non e'
+  adatto.» (il meteo non cambia il piano: col tetto decide il sensore); punto (1): nel piano i
+  flat sono solo si'/no, numero e dark-flat li prende il plugin dal profilo di N.I.N.A. (via «Flat
+  per set» e «Dark-flat» dalle Impostazioni); restano (2) «Stelle» e (4). (b) «Tempi della notte
+  per setup»: i tempi e i tre numeri del Flip **li scrive l'utente** per setup, come prima; niente
+  sola lettura «dal profilo di N.I.N.A.», niente «Collega il plugin N.I.N.A. per vederli.», niente
+  passi variabili ne' «misurato: 4 min, ultime 5 notti»; l'attrezzatura (tetto, sensore, pannello)
+  non si mostra: i tempi di apertura e chiusura a 0 quando non c'e'. (c) Gain e offset per camera
+  e per riga non vanno piu' al piano (li da' la camera in N.I.N.A.); «Dithering ogni» resta solo
+  per il conto del blocco. **Righe nuove del Piano della notte (Deep sky)**: nella carta «Totali
+  ed export» al posto di «Esporta per N.I.N.A.», «Esportato alle» e della conferma «{n} conflitti:
+  esporto lo stesso?» la riga «N.I.N.A. legge questo piano col pulsante Genera sequenza del
+  plugin. Se lo cambi dopo, rigenera la sequenza.» (Marco); nell'editor del blocco i **frame per
+  giro** per filtro («per giro: L 3 · R 1 · G 1 · B 1», ricavate dalle ore da riprendere,
+  ritoccabili per stanotte con − / +; Marco); la «postazione» diventa il **setup** (tendina gia'
+  c'e'), via automazione e flat di cielo dalla linea del tempo; stati che mancano alla tavola:
+  caricamento (Scheletro) ed errore (Avviso). Desktop; telefono al passo 48.
 
 ## Date, da controllare alla consegna
 
