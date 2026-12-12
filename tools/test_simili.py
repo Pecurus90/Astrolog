@@ -254,3 +254,48 @@ def test_a_type_and_a_function_of_one_name_are_two_items():
         _fn("Via", "Row.", "function Via() { return null }", file=file, kind=cc.Kind.COMPONENT),
     ]
     assert simili.touched(items, items) == []
+
+
+APP_SHEET = "frontend/src/stili/app.css"
+DESIGN_SHEET = (
+    "/* Card of a row. */\n.al-riga { display: flex; gap: 8px; padding: 4px 8px; color: red }\n"
+    "/* Hours of the Moon. */\n.al-luna { white-space: nowrap; font-size: 9px }\n"
+)
+
+
+def test_a_rule_copied_under_another_selector_is_owed_and_meets_only_rules(capsys):
+    """**La prova che conta.** Una regola nuova del foglio dell'app che rifa' una regola della
+    consegna con un altro selettore e quasi le stesse dichiarazioni: e' fra le simili, e senza
+    risposta e' rosso; funzioni e tipi non entrano nel confronto delle regole."""
+    design = cc.css_items("frontend/src/stili/consegna/astrolog.css", DESIGN_SHEET)
+    sheet = "/* A list line. */\n.app-voce { display: flex; gap: 8px; padding: 4px 8px }\n"
+    [new] = cc.css_items(APP_SHEET, sheet)
+    ranked = simili.rank([new], [*design, *CATALOGUE, MODEL])
+    closest = [item for _, item in ranked[new]]
+    assert closest[0].name == ".al-riga"
+    assert all(item.kind == cc.Kind.RULE for item in closest)
+    assert simili.by_fields(new, [*design, MODEL])[0] == (0.75, design[0])
+    owed = simili.check(ranked, {})
+    assert f"{APP_SHEET} .app-voce -> frontend/src/stili/consegna/astrolog.css .al-riga: " in owed
+    assert "campi in comune: 3 su 4" in capsys.readouterr().out
+
+
+def test_a_rule_is_touched_by_its_declarations_not_by_its_comment_or_spaces():
+    before = cc.css_items(APP_SHEET, "/* Old. */\n.a { gap: 0; color: red }\n")
+    reworded = cc.css_items(APP_SHEET, "/* New words. */\n.a {\n  color:  red;\n  gap: 0;\n}\n")
+    changed = cc.css_items(APP_SHEET, "/* Old. */\n.a { gap: 1px; color: red }\n")
+    assert simili.touched(reworded, before) == []
+    assert simili.touched(changed, before) == changed
+
+
+def test_an_answer_names_a_selector_with_spaces_and_colons():
+    line = (
+        f"{APP_SHEET} :where(.a) > .b c -> frontend/src/stili/consegna/astrolog.css .x:hover y: "
+        "diversa perche' altro stato"
+    )
+    assert simili.read_answers(line) == {
+        (
+            f"{APP_SHEET} :where(.a) > .b c",
+            "frontend/src/stili/consegna/astrolog.css .x:hover y",
+        ): "diversa perche' altro stato"
+    }

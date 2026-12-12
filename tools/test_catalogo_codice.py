@@ -276,6 +276,24 @@ def test_the_check_is_red_on_an_item_without_description(tmp_path, capsys):
     assert cc.main(["--scrivi"], items=items, page_path=out) == 1
 
 
+def test_a_rule_of_the_app_sheet_needs_its_comment_one_of_design_does_not(tmp_path, capsys):
+    """Il foglio dell'app si descrive; quello di Design si legge e cio' che manca va a Design."""
+    sheet = "/* The card. */\n.carta { color: red }\n.nuda { gap: 0 }\n"
+    app = cc.css_items("frontend/src/stili/app.css", sheet)
+    design = cc.css_items("frontend/src/stili/consegna/astrolog.css", sheet)
+    assert [(i.name, i.kind, i.description) for i in app] == [
+        (".carta", cc.Kind.RULE, "The card."),
+        (".nuda", cc.Kind.RULE, ""),
+    ]
+    assert app[0].fields == {"color:red"}
+    assert design[1].description == cc.DESIGN_BARE
+    out = tmp_path / "catalogo.md"
+    out.write_text(cc.page(design), encoding="utf-8")
+    assert cc.main([], items=design, page_path=out) == 0
+    assert cc.main([], items=app, page_path=out) == 1
+    assert "senza descrizione: frontend/src/stili/app.css .nuda" in capsys.readouterr().out
+
+
 def test_the_check_is_red_on_a_stale_page_and_green_once_written(tmp_path, capsys):
     out = tmp_path / "catalogo.md"
     items = [_item("a")]

@@ -2,13 +2,21 @@
 
 Uso: python tools/ordine.py [file ...]   esce 1 se una voce e' nuova o sparita dall'elenco
      python tools/ordine.py --riscrivi   toglie dall'elenco le voci sparite (mai ne aggiunge)
+     python tools/ordine.py --misura-iniziale STRUMENTO   scrive la prima misura di uno strumento
+                                         nuovo; rifiuta uno strumento che ha gia' voci
 
-Five tools; each finding becomes one line of `tools/ordine_elenco.txt`, without line numbers:
+Eleven tools; each finding becomes one line of `tools/ordine_elenco.txt`, without line numbers:
   jscpd      copied blocks in backend/astrolog, frontend/src, tools, backend/tests/test_pipeline_*
   knip       frontend files, exports and dependencies nobody uses (frontend/knip.jsonc)
   vulture    backend functions, classes and methods never called (routes and validators out)
-  stile      style= with fixed values only (frontend/eslint.ordine.config.js)
   stylelint  duplicate selectors and properties in the app sheets (frontend/stylelint.ordine.json)
+From 44.3.2.2.1, the frontend as the backend (one ESLint run of frontend/eslint.ordine.config.js):
+  stile      style= setting anything but CSS custom properties: a class of the sheet
+  conti      reduce, sort, Math.max/min, means in a .tsx: the component formats only
+  limiti     complexity, parameters, statements, depth over ruff's limits
+and the sheets: fogli (a sheet or a sheet import outside Design's delivery), classi (a class of
+the app's sheet no file writes), regole (an app rule with another's declarations, two or more),
+forme (a hand-written TS type with exactly the fields of a backend class).
 Design's sheets are out of every tool: they are reported to Design, not edited here.
 With files, only their tools run and only entries on those files compare; without, all of it.
 """
@@ -21,7 +29,13 @@ import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
+
+import catalogo_codice
+import catalogo_css
+import controlli_veste
+import simili
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -31,14 +45,14 @@ NODE_MODULES = FRONTEND / "node_modules"
 # A touched file among these changes what every tool sees: the whole list compares.
 WHOLE_RUN = re.compile(
     r"^(tools/ordine(_elenco\.txt|\.py)|frontend/(package\.json|knip\.jsonc|"
-    r"eslint\.ordine\.config\.js|stylelint\.ordine\.json)|\.pre-commit-config\.yaml)$"
+    r"eslint\.ordine\.config\.js|stylelint\.ordine\.json)|\.pre-commit-config\.yaml|"
+    r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste)\.py)$"
 )
-DESIGN_SHEETS = re.compile(r"^frontend/src/stili/(astrolog\.css|consegna/)")
 
 JSCPD_PATHS = ["backend/astrolog", "frontend/src", "tools", "backend/tests"]
 # backend/tests: only test_pipeline_*.py (jscpd takes no glob as a path)
 JSCPD_IGNORE = (
-    "**/schema.d.ts,**/__pycache__/**,**/stili/astrolog.css,**/stili/consegna/**,"
+    "**/schema.d.ts,**/__pycache__/**,**/stili/astrolog.css,**/stili/consegna/**,**/tools/*.txt,"
     "**/backend/tests/[!t]*,**/backend/tests/*/**,**/backend/tests/test_[!p]*,"
     "**/backend/tests/test_p[!i]*"
 )
@@ -47,6 +61,13 @@ VULTURE_DECORATORS = "@router.*,@app.*,@*_validator,@*validator,@*serializer,@*.
 VULTURE_KINDS = ("function", "class", "method", "property", "import")
 VULTURE_LINE = re.compile(r"^(.+?):\d+: unused (\w+) '([^']+)'")
 STYLELINT_LINE_REF = re.compile(r",? first used at line \d+")
+SRC = FRONTEND / "src"
+LIMIT_RULES = frozenset({"complexity", "max-params", "max-statements", "max-depth"})
+# A call's head: `rows.reduce((sum, r) =>` names it, its callback is not the entry
+CALL_TEXT = 80
+CONSEGNA = re.compile(r"^frontend/src/stili/consegna/")
+CSS_IMPORT = re.compile(r"""^import\s+["']([^"']+\.css)["']""", re.MULTILINE)
+CSS_CLASS = re.compile(r"\.(-?[A-Za-z_][\w-]*)")
 
 
 @dataclass(frozen=True)
@@ -133,28 +154,129 @@ def vulture() -> list[Entry]:
     return parse_vulture(run(command, ok_codes=(0, 3)))
 
 
-def parse_style(report: list[dict]) -> list[Entry]:
+def _flagged(lines: list[str], message: dict) -> str:
+    """The source ESLint flagged, on one line."""
+    first, last = message["line"] - 1, message["endLine"] - 1
+    source = "\n".join(lines[first : last + 1])
+    start = message["column"] - 1
+    end = len(source) - len(lines[last]) + message["endColumn"] - 1
+    return " ".join(source[start:end].split())
+
+
+def _eslint_entry(path: str, lines: list[str], message: dict) -> Entry:
+    """stile and conti by their message's prefix; limiti by rule, numbers out of the text."""
+    rule = message.get("ruleId")
+    file = relative(path) if rule else path
+    if rule in LIMIT_RULES:
+        said = message["message"].split(". Maximum")[0]
+        return Entry("limiti", (file,), f"{rule} {re.sub(r'\d+', 'N', said)}")
+    tool = message["message"].split(":")[0]
+    if rule != "no-restricted-syntax" or tool not in {"stile", "conti"}:
+        raise RuntimeError(f"eslint: {message['message']}")
+    text = _flagged(lines, message)
+    # a sum's callback can run for lines: its head names it
+    return Entry(tool, (file,), text if tool == "stile" else text[:CALL_TEXT])
+
+
+def parse_eslint(report: list[dict]) -> list[Entry]:
+    """Entries of stile, conti and limiti from one ESLint run of eslint.ordine.config.js."""
     entries = []
     for result in report:
         if not result["messages"]:
             continue
         lines = Path(result["filePath"]).read_text(encoding="utf-8").splitlines()
-        for message in result["messages"]:
-            if message.get("ruleId") != "no-restricted-syntax":
-                raise RuntimeError(f"stile: {message['message']}")
-            first, last = message["line"] - 1, message["endLine"] - 1
-            source = "\n".join(lines[first : last + 1])
-            start = message["column"] - 1
-            end = len(source) - len(lines[last]) + message["endColumn"] - 1
-            text = " ".join(source[start:end].split())
-            entries.append(Entry("stile", (relative(result["filePath"]),), text))
+        entries += [
+            _eslint_entry(result["filePath"], lines, message) for message in result["messages"]
+        ]
     return entries
 
 
-def style() -> list[Entry]:
+@cache
+def _eslint() -> tuple[Entry, ...]:
     command = node("eslint/bin/eslint.js", "-c", "eslint.ordine.config.js", "--no-inline-config")
     output = run(command + ["--format", "json", "src"], cwd=FRONTEND)
-    return parse_style(json.loads(output))
+    return tuple(parse_eslint(json.loads(output)))
+
+
+def style() -> list[Entry]:
+    """style= setting more than CSS custom properties: a class of the sheet."""
+    return [e for e in _eslint() if e.tool == "stile"]
+
+
+def sums() -> list[Entry]:
+    """reduce, sort, Math.max/min and means inside a component."""
+    return [e for e in _eslint() if e.tool == "conti"]
+
+
+def limits() -> list[Entry]:
+    """Functions over the backend's limits: complexity, parameters, statements, depth."""
+    return [e for e in _eslint() if e.tool == "limiti"]
+
+
+def sheets() -> list[Entry]:
+    """Sheets outside Design's delivery, and the imports of any sheet but the delivery's."""
+    entries = [
+        Entry("fogli", (rule_file,), "foglio fuori dalla consegna")
+        for rule_file in (relative(str(p)) for p in catalogo_css.sheets())
+        if not CONSEGNA.match(rule_file)
+    ]
+    for path in sorted([*SRC.rglob("*.ts"), *SRC.rglob("*.tsx")]):
+        for spec in CSS_IMPORT.findall(path.read_text(encoding="utf-8")):
+            target = relative(str((path.parent / spec).resolve()))
+            if spec.startswith(".") and not CONSEGNA.match(target):
+                entries.append(Entry("fogli", (relative(str(path)),), f"import {spec}"))
+    return entries
+
+
+def unused_classes() -> list[Entry]:
+    """Classes of the app's sheets that no source file writes."""
+    used, _ = controlli_veste.classi_usate(str(ROOT), "")
+    entries = []
+    for rule in catalogo_css.collect():
+        if catalogo_css.is_design(rule.file):
+            continue
+        for name in sorted(set(CSS_CLASS.findall(rule.name)) - used):
+            entries.append(Entry("classi", (rule.file,), f".{name}"))
+    return sorted(set(entries), key=Entry.line)
+
+
+def same_shapes(items: list[catalogo_codice.Item] | None = None) -> list[Entry]:
+    """Hand-written TS types with exactly the fields of a backend class: the API's shape twice."""
+    items = catalogo_codice.collect() if items is None else items
+    shaped = [i for i in items if len(i.fields) >= simili.MIN_FIELDS]
+    backend: dict[frozenset[str], list[catalogo_codice.Item]] = {}
+    for item in shaped:
+        if item.kind == catalogo_codice.Kind.CLASS and item.file.endswith(".py"):
+            backend.setdefault(frozenset(map(simili.field_key, item.fields)), []).append(item)
+    entries = []
+    for item in shaped:
+        if item.kind != catalogo_codice.Kind.TYPE:
+            continue
+        for twin in backend.get(frozenset(map(simili.field_key, item.fields)), []):
+            text = f"{item.name} = {twin.file} {twin.name}"
+            entries.append(Entry("forme", (item.file,), text))
+    return entries
+
+
+def same_rules(rules: list[catalogo_css.Rule] | None = None) -> list[Entry]:
+    """Rules of the app's sheets with the same declarations as another, of any sheet.
+
+    One declaration (`display: contents`) is a utility many elements share, no copied rule: as
+    for fields, a shape starts at two."""
+    rules = catalogo_css.collect() if rules is None else rules
+    entries = []
+    for group in catalogo_css.identical(rules):
+        if len(group[0].declarations) < simili.MIN_FIELDS:
+            continue
+        for rule in group:
+            if catalogo_css.is_design(rule.file):
+                continue
+            entries += [
+                Entry("regole", (rule.file,), f"{rule.name} = {other.file} {other.name}")
+                for other in group
+                if other is not rule
+            ]
+    return entries
 
 
 def parse_stylelint(report: list[dict]) -> list[Entry]:
@@ -184,6 +306,12 @@ TOOLS: dict[str, Tool] = {
     "vulture": vulture,
     "stile": style,
     "stylelint": stylelint,
+    "conti": sums,
+    "limiti": limits,
+    "fogli": sheets,
+    "classi": unused_classes,
+    "forme": same_shapes,
+    "regole": same_rules,
 }
 # Which tools a touched file can change.
 TOOL_FILES = {
@@ -195,6 +323,12 @@ TOOL_FILES = {
     "vulture": re.compile(r"^backend/astrolog/.*\.py$"),
     "stile": re.compile(r"^frontend/src/.*\.tsx$"),
     "stylelint": re.compile(r"^frontend/src/.*\.css$"),
+    "conti": re.compile(r"^frontend/src/.*\.tsx$"),
+    "limiti": re.compile(r"^frontend/src/.*\.tsx?$"),
+    "fogli": re.compile(r"^frontend/src/.*\.(ts|tsx|css)$"),
+    "classi": re.compile(r"^frontend/src/.*\.(ts|tsx|css)$"),
+    "forme": re.compile(r"^(frontend/src/.*\.tsx?|backend/astrolog/.*\.py)$"),
+    "regole": re.compile(r"^frontend/src/.*\.css$"),
 }
 
 
@@ -203,7 +337,7 @@ def scope(argv: list[str]) -> tuple[set[str] | None, list[str]]:
     touched = {file.replace("\\", "/") for file in argv}
     if not touched or any(WHOLE_RUN.match(file) for file in touched):
         return None, list(TOOLS)
-    touched = {file for file in touched if not DESIGN_SHEETS.match(file)}
+    touched = {file for file in touched if not catalogo_css.is_design(file)}
     return touched, [name for name, files in TOOL_FILES.items() if any(map(files.match, touched))]
 
 
@@ -256,9 +390,32 @@ def report(new: list[str], gone: list[str]) -> None:
         print("\n".join(f"  {line}" for line in gone))
 
 
+def first_measure(tool: str, path: Path = BASELINE) -> int:
+    """Adds a new tool's findings to the list; -1 when the tool is unknown or already listed."""
+    baseline = read_baseline(path)
+    if tool not in TOOLS or any(line.split("\t", 1)[0] == tool for line in baseline):
+        return -1
+    found = measure([tool])
+    header = [
+        line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("#")
+    ]
+    lines = sorted((baseline + found).elements())
+    path.write_text("\n".join(header + lines) + "\n", encoding="utf-8", newline="\n")
+    return sum(found.values())
+
+
 def main(argv: list[str]) -> int:
     if argv == ["--riscrivi"]:
         print(f"Tolte {rewrite(measure(list(TOOLS)))} voci da {BASELINE.name}.")
+        return 0
+    if len(argv) == 2 and argv[0] == "--misura-iniziale":
+        added = first_measure(argv[1])
+        if added < 0:
+            print(
+                f"{argv[1]}: strumento sconosciuto o gia' nell'elenco (l'elenco solo si accorcia)."
+            )
+            return 1
+        print(f"Aggiunte {added} voci di {argv[1]} a {BASELINE.name}.")
         return 0
     touched, tools = scope(argv)
     new, gone = compare(measure(tools), read_baseline(), touched, tools)

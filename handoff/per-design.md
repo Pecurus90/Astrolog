@@ -20,6 +20,17 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
+- [da dare] Il foglio della consegna descritto e senza doppioni (Marco, 10/12/2026; passo
+  44.3.2.2.1). Da oggi ogni regola dei fogli entra nel catalogo del codice con la sua descrizione,
+  e due regole con le stesse dichiarazioni sono un doppione. Il foglio della consegna
+  (`consegna/astrolog.css`, v95) non lo tocchiamo noi; misura del 12/12: 3921 regole, 3756 senza
+  un commento sopra che dica cosa vestono; 399 gruppi di regole con dichiarazioni identiche (1653
+  regole: per esempio 42 regole che dicono solo `display: contents`); 5062 coppie quasi uguali
+  (tre quarti delle dichiarazioni in comune, almeno tre). Serve (1) un commento sopra ogni regola,
+  una riga, cosa veste; (2) i gruppi identici uniti in una classe sola o in un selettore solo;
+  (3) le quasi uguali ridotte a una base e varianti. L'elenco intero lo stampa
+  `python tools/catalogo_css.py --design`: Marco lo allega alla richiesta.
+
 - [da dare] Archivio › **Ricerca** accanto a Deep sky (Marco, 9/12 e 11/12/2026; passo 44.6.1). Oggi
   l'Archivio mostra le foto finite con le metriche (Deep sky). Ricerca mostra invece la lista degli
   oggetti fatti per la ricerca coi loro dati: curva di luce dove c'e' (variabili, transiti, minimi),

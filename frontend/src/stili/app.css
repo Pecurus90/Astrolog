@@ -10,6 +10,7 @@
    bolla di vetro restano attaccate ai bordi con `position: sticky`.
    ========================================================================== */
 
+/* The app's node fills the window with no browser margin. */
 html,
 body {
   margin: 0;
@@ -30,6 +31,7 @@ body {
   container: telaio / inline-size;
   min-width: 0;
 }
+/* On the desktop the body stacks the page's cards with the column's gap. */
 .al-c-telaio__colonna-1 > .app-corpo {
   display: flex;
   flex-direction: column;
@@ -45,6 +47,7 @@ body {
 .app-pagina {
   display: contents;
 }
+/* A page's frame takes the column's full width, padding inside, and may shrink. */
 .app-cornice {
   width: 100%;
   box-sizing: border-box;
@@ -64,6 +67,7 @@ body {
 :where([data-modo], .app-telaio) *::after {
   box-sizing: revert;
 }
+/* Ported code gets the browser's line height back from the old sheet's 1.45. */
 :where([data-modo], .app-telaio) {
   line-height: normal;
 }
@@ -88,6 +92,7 @@ body {
   font: inherit;
   color: inherit;
 }
+/* The Planner's example text: the field's colour at half. */
 :where([data-pagina="planner"]) input::placeholder {
   color: currentColor;
   opacity: 0.5;
@@ -98,6 +103,7 @@ body {
 .al-plan__crea > * {
   flex-shrink: 0;
 }
+/* The Crea card keeps the board's 190 px height. */
 .al-plan__crea {
   min-height: 190px;
 }
@@ -109,6 +115,7 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   border-radius: 25px;
 }
+/* Each of the four segments centres its label in its cell. */
 [data-formato="telefono"] .al-plan__colonna-55 .al-scelta--segmentato:has(> :nth-child(4)) > * {
   justify-content: center;
 }
@@ -129,6 +136,7 @@ body {
 .app-luna-ore {
   white-space: nowrap;
 }
+/* On the phone the Moon hours shrink to 9 px with no tracking. */
 [data-formato="telefono"] .app-luna-ore {
   font-size: 9px;
   letter-spacing: 0;
@@ -192,23 +200,29 @@ body {
   outline-offset: 4px;
   border-radius: 50%;
 }
+/* The horizon's shape over the sky, dark mode. */
 .app-orizzonte__sagoma {
   fill-opacity: 0.42;
 }
+/* The horizon's shape, lighter in light mode. */
 [data-modo="chiaro"] .app-orizzonte__sagoma {
   fill-opacity: 0.32;
 }
+/* Legend swatch of the horizon's shape, dark mode. */
 .app-orizzonte__segno-sagoma {
   background: color-mix(in srgb, var(--tenue) 42%, transparent);
   border-top: 0;
 }
+/* Legend swatch of the horizon's shape, light mode. */
 [data-modo="chiaro"] .app-orizzonte__segno-sagoma {
   background: color-mix(in srgb, var(--tenue) 32%, transparent);
 }
+/* Legend swatch of the minimum altitude: a dashed line. */
 .app-orizzonte__segno-minimo {
   background: transparent;
   border-top: 2px dashed var(--testo);
 }
+/* Legend swatch of the line above the horizon: a solid line. */
 .app-orizzonte__segno-sopra {
   background: transparent;
   border-top: 3.5px solid var(--testo);

@@ -11,6 +11,8 @@ constants, classes with their methods, interfaces, type aliases and enums of fro
 A class or type carries its own fields (a subclass that reuses another's fields is the cure, not
 a copy): names it assigns, a string enum's values, the members of an interface or object type,
 the strings of a union of literals. A class's body leaves its methods out: each is its own item.
+Every rule of the sheets of frontend/src, read by catalogo_css.py, with its declarations as fields;
+a comment is required in the app's sheet, not in Design's, read and never edited.
 
 Out, on purpose: nested functions and types, which live inside one item and enter its body and
 its comparison; tools/ and tests, which are not the app and are read by whoever works on them.
@@ -31,6 +33,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+
+import catalogo_css
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs" / "catalogo-codice.md"
@@ -54,6 +58,7 @@ class Kind(StrEnum):
     CLASS = "classe"
     METHOD = "metodo"
     TYPE = "tipo"
+    RULE = "regola"
 
 
 PLURAL = {
@@ -63,7 +68,10 @@ PLURAL = {
     Kind.CLASS: "classi",
     Kind.METHOD: "metodi",
     Kind.TYPE: "tipi",
+    Kind.RULE: "regole",
 }
+# A rule of Design's sheets without comment: catalogued as it is, the gap goes to Design.
+DESIGN_BARE = "(di Design, senza commento)"
 TS_KINDS = {
     "function": Kind.FUNCTION,
     "component": Kind.COMPONENT,
@@ -258,11 +266,24 @@ def _typescript_files() -> list[Path]:
     return sorted(p for p in found if not p.name.endswith(".d.ts"))
 
 
+def css_items(file: str, text: str) -> list[Item]:
+    """Every rule of a sheet: selector, comment above, declarations as `property:value` fields."""
+    items = []
+    for rule in catalogo_css.rules(file, text):
+        described = clean(rule.comment) if catalogo_css.described(rule) else ""
+        if not described and catalogo_css.is_design(file):
+            described = DESIGN_BARE
+        items.append(Item(file, rule.name, Kind.RULE, described, rule.body, rule.declarations))
+    return items
+
+
 def collect() -> list[Item]:
-    """Every item of backend/astrolog and frontend/src."""
+    """Every item of backend/astrolog and frontend/src, the rules of its sheets included."""
     items: list[Item] = []
     for path in _python_files():
         items += python_items(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"))
+    for path in catalogo_css.sheets():
+        items += css_items(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"))
     return items + typescript_items(_typescript_files())
 
 
@@ -274,7 +295,9 @@ def page(items: list[Item]) -> str:
         "",
         "Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge prima di",
         "scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni",
-        "voce nuova del diff, e per classi e tipi anche quelle con meta' dei campi in comune.",
+        "voce nuova del diff, e per classi, tipi e regole CSS anche quelle con meta' dei campi",
+        "in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senza",
+        "commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).",
         "Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.",
         "",
         f"Voci: {len(items)} ({counts}).",

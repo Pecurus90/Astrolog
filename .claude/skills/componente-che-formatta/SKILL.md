@@ -26,7 +26,9 @@ filtrare una lista mentre l'utente scrive, aprire/chiudere, paginare -- riordini
 che l'API ha gia' mandato, senza produrre un numero nuovo. **Vietato**: una media, una
 somma, un giudizio, una soglia, un "migliore" -- qualunque valore che non esisteva nella
 risposta. Il revisore cerca `.sort(`/`.filter(`: se riordinano, passano; se decidono,
-no.
+no. Nei `.tsx` la macchina non distingue (44.3.2.2.1): `reduce`, `sort`, `toSorted`,
+`Math.max/min` e `x / y.length` sono rossi in ogni componente, e anche il riordino ammesso
+sta in un file `*Dati.ts` accanto alla pagina, dove si prova coi test.
 
 **Il layout non porta logica.** Il mobile arriva alla fine come **veste**: se un componente
 decide *cosa* mostrare in base alla larghezza, quella decisione andra' rifatta. La
@@ -56,6 +58,16 @@ rosso, cosi' come una classe scritta fuori dal suo mattone e un avviso che non p
 porta **solo** ciò che e' nostro e che il design system non puo' conoscere (il nodo in cui
 l'app vive), e non ridichiara nessun mattone. Quando si porta una pagina da `old/`, si
 porta **il comportamento**, non il CSS.
+
+**Le macchine dell'ordine** (`tools/ordine.py`, elenco che solo si accorcia, 44.3.2.2.1):
+`style=` porta solo proprieta' `--x` (ogni altro stile e' una classe del foglio); nessun
+foglio nuovo in `src` e nessun import relativo di un foglio fuori dalla consegna (i caratteri
+di `@fontsource` sono pacchetti); una classe di
+`app.css` che nessun file scrive e' rossa, cosi' una regola con le stesse dichiarazioni (due
+o piu') di un'altra; ogni regola di `app.css` ha il suo commento sopra e entra nel catalogo,
+e `tools/simili.py` mostra le 5 regole piu' simili a una nuova; un tipo scritto a mano con i
+campi di una classe del backend e' rosso; le funzioni stanno nei limiti di ruff
+(complessita' 10, parametri 5, istruzioni 50, profondita' 4).
 
 **La trappola del commento.** In CSS `/* .x-* */` chiude il commento **a meta'** (`*/`
 nasce dalla glob), e la regola dopo viene scartata in silenzio. Pre-commit lo prende

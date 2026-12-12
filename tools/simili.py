@@ -10,6 +10,8 @@ count. Closeness is the TF-IDF cosine of one document per item: name, descriptio
 together; words split on snake and camel case, so a rewrite in the other language or with other
 names still meets the original by its description and its body. A class or type also meets, after
 its 5 by text, every class or type sharing half its fields: a hand-written copy of an API shape.
+A CSS rule of the app's sheet (piano 44.3.2.2.1) meets only rules, Design's included, by text and
+by its declarations as fields; its code is its declarations. Design's sheets are never touched here.
 
 Each touched item and each of its similar is one line of tools/simili_risposte.txt:
   <file> <name> -> <file> <name>: diversa perche' <motivo>
@@ -28,9 +30,10 @@ from collections import Counter
 from pathlib import Path
 
 import catalogo_codice as cc
+from catalogo_css import is_design
 
 TOP = 5
-SHAPED = frozenset({cc.Kind.CLASS, cc.Kind.TYPE})
+SHAPED = frozenset({cc.Kind.CLASS, cc.Kind.TYPE, cc.Kind.RULE})
 # One shared field (`name`) is no shape; half the fields of the two together is a copy to answer.
 MIN_FIELDS = 2
 SAME_FIELDS = 0.5
@@ -44,10 +47,11 @@ NOISE_WORDS = (
     "void while with yield"
 )
 NOISE = frozenset(NOISE_WORDS.split())
-ANSWER_LINE = re.compile(r"^(\S+ \S+) -> (\S+ \S+): (.+)$")
+# A CSS rule's name is its selector, spaces and colons inside: the answer's words anchor the end.
+ANSWER_LINE = re.compile(r"^(\S+ .+?) -> (\S+ .+?): ((?:diversa perche'|si usa).*)$")
 TS_COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
 TEXT_KEY = re.compile(r"""(["'`])[a-z][\w-]*(?:\.[\w-]+)+\1""")
-CODE_FILE = re.compile(r"^(backend/astrolog/.*\.py|frontend/src/.*(?<!\.d)\.tsx?)$")
+CODE_FILE = re.compile(r"^(backend/astrolog/.*\.py|frontend/src/.*((?<!\.d)\.tsx?|\.css))$")
 
 
 def words(text: str) -> list[str]:
@@ -87,7 +91,7 @@ def rank(
         scored = [
             (_cosine(vectors[at], vectors[index]), item)
             for index, item in enumerate(pool)
-            if (item.file, item.name) != (new.file, new.name)
+            if (item.file, item.name) != (new.file, new.name) and _same_family(new, item)
         ]
         scored.sort(key=lambda pair: (-pair[0], pair[1].file, pair[1].name))
         closest = scored[:TOP]
@@ -97,7 +101,12 @@ def rank(
     return ranked
 
 
-def _field(name: str) -> str:
+def _same_family(new: cc.Item, other: cc.Item) -> bool:
+    """A CSS rule meets only rules, code meets only code: a selector is no function's double."""
+    return (new.kind == cc.Kind.RULE) == (other.kind == cc.Kind.RULE)
+
+
+def field_key(name: str) -> str:
     """A field's name as both languages write it: start_time and startTime meet."""
     return name.replace("_", "").lower()
 
@@ -106,14 +115,16 @@ def by_fields(new: cc.Item, catalogue: list[cc.Item]) -> list[tuple[float, cc.It
     """Classes and types sharing at least half their fields with `new` (Jaccard), closest first."""
     if new.kind not in SHAPED or len(new.fields) < MIN_FIELDS:
         return []
-    own = {_field(f) for f in new.fields}
+    own = {field_key(f) for f in new.fields}
     scored = []
     for other in catalogue:
         if other.kind not in SHAPED or len(other.fields) < MIN_FIELDS:
             continue
+        if not _same_family(new, other):
+            continue
         if (other.file, other.name) == (new.file, new.name):
             continue
-        theirs = {_field(f) for f in other.fields}
+        theirs = {field_key(f) for f in other.fields}
         score = len(own & theirs) / len(own | theirs)
         if score >= SAME_FIELDS:
             scored.append((round(score, 2), other))
@@ -135,6 +146,9 @@ def _empty(statement: ast.stmt) -> bool:
 
 def shape(item: cc.Item) -> str:
     """The code alone: no docstring, no comments, no formatting."""
+    if item.kind == cc.Kind.RULE:
+        # a rule's code is its declarations, in any order
+        return "\n".join(sorted(item.fields))
     if item.file.endswith(".py"):
         # a method's lines are indented: read inside a class, as written
         text = f"class _:\n{item.body}" if item.kind == cc.Kind.METHOD else item.body
@@ -181,7 +195,7 @@ def _key(item: cc.Item) -> str:
 
 def _shared(new: cc.Item, other: cc.Item) -> str:
     """` (campi in comune: n su m)` when both have fields, for the reviewer's answer."""
-    own, theirs = {_field(f) for f in new.fields}, {_field(f) for f in other.fields}
+    own, theirs = {field_key(f) for f in new.fields}, {field_key(f) for f in other.fields}
     if not own or not theirs:
         return ""
     return f" (campi in comune: {len(own & theirs)} su {len(own | theirs)})"
@@ -223,6 +237,9 @@ def base_items(ref: str, files: list[str]) -> list[cc.Item]:
             if file.endswith(".py"):
                 items += cc.python_items(file, shown.stdout)
                 continue
+            if file.endswith(".css"):
+                items += cc.css_items(file, shown.stdout)
+                continue
             path = root / file
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(shown.stdout, encoding="utf-8")
@@ -236,7 +253,10 @@ def main(argv: list[str]) -> int:
     default = os.environ.get("PRE_COMMIT_FROM_REF") or "HEAD"
     ref = argv[argv.index("--base") + 1] if "--base" in argv else default
     names = _git("diff", "--name-only", ref).stdout.splitlines()
-    files = sorted(f for f in names if CODE_FILE.match(f) and (cc.ROOT / f).exists())
+    # Design's sheets are read, never edited: a new delivery is answered by Design, not here
+    files = sorted(
+        f for f in names if CODE_FILE.match(f) and not is_design(f) and (cc.ROOT / f).exists()
+    )
     catalogue = cc.collect()
     changed = touched([i for i in catalogue if i.file in files], base_items(ref, files))
     if not changed:

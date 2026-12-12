@@ -58,6 +58,8 @@ OUT_OF_SCOPE = (
     "frontend/src/i18n/en.ts",
     # Design's v58 sheet, copied byte for byte like handoff/design
     "frontend/src/stili/consegna/astrolog.css",
+    # generated from the code's comments, checked at their source, and from Design's sheet
+    "docs/catalogo-codice.md",
 )
 NOTE = re.compile(r"\([^)]*\)")
 OPEN, CLOSE = chr(0xAB), chr(0xBB)  # the Italian quotes of the messages

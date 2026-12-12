@@ -1,11 +1,15 @@
 """Order checks with a list that only shrinks (tools/ordine.py)."""
 
+import json
 import os
+import subprocess
 import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import catalogo_codice
+import catalogo_css
 import ordine
 
 ROOT = str(ordine.ROOT)
@@ -69,25 +73,125 @@ def test_a_style_is_its_object_text_on_one_line(tmp_path, monkeypatch):
     source.write_text('x\n  <p style={{\n    gap: 2,\n    color: "red" }} />\n', encoding="utf-8")
     message = {
         "ruleId": "no-restricted-syntax",
+        "message": "stile: style= solo con --proprieta'.",
         "line": 2,
         "column": 13,
         "endLine": 4,
         "endColumn": 19,
     }
-    [entry] = ordine.parse_style([{"filePath": str(source), "messages": [message]}])
-    assert entry.text == '{ gap: 2, color: "red" }'
+    [entry] = ordine.parse_eslint([{"filePath": str(source), "messages": [message]}])
+    assert entry.line() == 'stile\tA.tsx\t{ gap: 2, color: "red" }'
 
 
-def test_a_broken_style_run_is_not_a_finding(tmp_path):
+def test_a_sum_is_its_call_head_a_limit_its_rule_without_numbers(tmp_path, monkeypatch):
+    monkeypatch.setattr(ordine, "ROOT", tmp_path)
+    source = tmp_path / "A.tsx"
+    source.write_text("const n = righe.reduce((a, r) => a + r.ore * 60 + r.minuti, 0) + 1\n")
+    at = {"line": 1, "column": 11, "endLine": 1, "endColumn": 64}
+    sum_ = {"ruleId": "no-restricted-syntax", "message": "conti: un conto.", **at}
+    limit = {
+        "ruleId": "complexity",
+        "message": "Function 'Grafico' has a complexity of 45. Maximum allowed is 10.",
+        **at,
+    }
+    entries = ordine.parse_eslint([{"filePath": str(source), "messages": [sum_, limit]}])
+    assert [e.line() for e in entries] == [
+        "conti\tA.tsx\trighe.reduce((a, r) => a + r.ore * 60 + r.minuti, 0)",
+        "limiti\tA.tsx\tcomplexity Function 'Grafico' has a complexity of N",
+    ]
+
+
+def test_a_broken_eslint_run_is_not_a_finding(tmp_path):
     source = tmp_path / "A.tsx"
     source.write_text("x\n", encoding="utf-8")
     message = {"ruleId": None, "message": "Parsing error", "line": 1}
     try:
-        ordine.parse_style([{"filePath": str(source), "messages": [message]}])
+        ordine.parse_eslint([{"filePath": str(source), "messages": [message]}])
     except RuntimeError as error:
         assert "Parsing error" in str(error)
     else:
         raise AssertionError("a parsing error passed as clean")
+
+
+def _lint(source, name="src/Prova.tsx"):
+    """Messages of eslint.ordine.config.js on `source`, read as the file `name` of frontend."""
+    command = ordine.node("eslint/bin/eslint.js", "-c", "eslint.ordine.config.js")
+    command += ["--no-inline-config", "--format", "json", "--stdin", "--stdin-filename", name]
+    done = subprocess.run(
+        command, cwd=ordine.FRONTEND, input=source, capture_output=True, encoding="utf-8"
+    )
+    return [
+        (m["ruleId"], m["message"].split(":")[0]) for m in json.loads(done.stdout)[0]["messages"]
+    ]
+
+
+def test_each_frontend_rule_is_red_on_a_new_violation():
+    """**La prova che conta.** Ogni controllo nuovo dell'ESLint dell'ordine prende una violazione
+    scritta apposta, e lascia passare cio' che la regola permette."""
+    allowed = (
+        "export function A({ p }: { p: number }) {\n"
+        '  return <p style={{ "--peso": p } as React.CSSProperties}>{p}</p>\n}\n'
+    )
+    assert _lint(allowed) == []
+    for style in ("{{ gap: 2 }}", '{{ "--n": 1, width: w }}', "{fatto(r)}", "{{ ...VIA }}"):
+        assert _lint(f"export const B = () => <p style={style} />\n") == [
+            ("no-restricted-syntax", "stile")
+        ], style
+    for sum_ in ("r.reduce((a, b) => a + b, 0)", "r.toSorted()", "Math.max(...r)", "s / r.length"):
+        assert _lint(f"export const C = () => <p>{{{sum_}}}</p>\n") == [
+            ("no-restricted-syntax", "conti")
+        ], sum_
+    branches = "".join(f"  if (a === {i}) return {i}\n" for i in range(11))
+    assert _lint(f"export function d(a: number) {{\n{branches}  return 0\n}}\n", "src/d.ts") == [
+        ("complexity", "Function 'd' has a complexity of 12. Maximum allowed is 10.")
+    ]
+    assert _lint("export function e(a, b, c, d, f, g) { return a }\n", "src/e.ts") == [
+        ("max-params", "Function 'e' has too many parameters (6). Maximum allowed is 5.")
+    ]
+
+
+SHEET_APP = "frontend/src/stili/app.css"
+
+
+def test_an_app_rule_like_another_of_two_declarations_is_listed_one_is_not():
+    design = "frontend/src/stili/consegna/astrolog.css"
+    rules = [
+        *catalogo_css.rules(SHEET_APP, ".a { gap: 0; color: red }\n.u { display: none }"),
+        *catalogo_css.rules(design, ".b { color: red; gap: 0 }\n.v { display: none }"),
+        *catalogo_css.rules(design, ".c { color: red; gap: 0 }"),
+    ]
+    assert [e.line() for e in ordine.same_rules(rules)] == [
+        f"regole\t{SHEET_APP}\t.a = {design} .b",
+        f"regole\t{SHEET_APP}\t.a = {design} .c",
+    ]
+
+
+def test_a_hand_written_type_with_a_backend_class_fields_is_listed():
+    item = catalogo_codice.Item
+    kind = catalogo_codice.Kind
+    model = item("backend/astrolog/m.py", "Row", kind.CLASS, "R.", "", frozenset({"a", "b_c"}))
+    copy = item("frontend/src/A.tsx", "Riga", kind.TYPE, "R.", "", frozenset({"a", "bC"}))
+    more = item("frontend/src/A.tsx", "Altro", kind.TYPE, "R.", "", frozenset({"a", "bC", "d"}))
+    entries = ordine.same_shapes([model, copy, more])
+    assert [e.line() for e in entries] == [
+        "forme\tfrontend/src/A.tsx\tRiga = backend/astrolog/m.py Row"
+    ]
+
+
+def test_a_first_measure_adds_a_new_tool_once(tmp_path, monkeypatch):
+    path = tmp_path / "elenco.txt"
+    path.write_text("# intestazione\nknip\ta.ts\texports x\n", encoding="utf-8")
+    entry = ordine.Entry("fogli", ("b.css",), "foglio")
+    monkeypatch.setitem(ordine.TOOLS, "fogli", lambda: [entry])
+    assert ordine.first_measure("fogli", path) == 1
+    assert path.read_text(encoding="utf-8").splitlines() == [
+        "# intestazione",
+        "fogli\tb.css\tfoglio",
+        "knip\ta.ts\texports x",
+    ]
+    assert ordine.first_measure("fogli", path) == -1, "listed once: the list only shrinks"
+    assert ordine.first_measure("knip", path) == -1
+    assert ordine.first_measure("nessuno", path) == -1
 
 
 def test_stylelint_drops_the_line_reference():
@@ -128,9 +232,27 @@ def test_with_files_only_their_entries_compare():
 
 def test_a_touched_file_picks_its_tools():
     touched, tools = ordine.scope(["frontend\\src\\stili\\app.css"])
-    assert touched == {"frontend/src/stili/app.css"} and tools == ["jscpd", "stylelint"]
-    assert ordine.scope(["backend/astrolog/x.py"])[1] == ["jscpd", "vulture"]
-    assert ordine.scope(["frontend/src/A.tsx"])[1] == ["jscpd", "knip", "stile"]
+    assert touched == {"frontend/src/stili/app.css"}
+    assert tools == ["jscpd", "stylelint", "fogli", "classi", "regole"]
+    assert ordine.scope(["backend/astrolog/x.py"])[1] == ["jscpd", "vulture", "forme"]
+    assert ordine.scope(["frontend/src/A.tsx"])[1] == [
+        "jscpd",
+        "knip",
+        "stile",
+        "conti",
+        "limiti",
+        "fogli",
+        "classi",
+        "forme",
+    ]
+    assert ordine.scope(["frontend/src/a.ts"])[1] == [
+        "jscpd",
+        "knip",
+        "limiti",
+        "fogli",
+        "classi",
+        "forme",
+    ]
     assert ordine.scope(["docs/piano.json"])[1] == []
 
 

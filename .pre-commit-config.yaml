@@ -108,13 +108,13 @@ repos:
         pass_filenames: false
         files: ^(backend/astrolog/.*\.py|docs/adr/.*\.md|docs/registro\.md|tools/registro.*)$
         stages: [pre-commit, manual]
-      # Every function, component, constant, class, method and type says what it does; the page is generated.
+      # Every function, component, constant, class, method, type and app CSS rule says what it does.
       - id: code-catalogue
         name: every item described, code catalogue up to date
         language: system
         entry: python tools/catalogo_codice.py
         pass_filenames: false
-        files: ^(backend/astrolog/.*\.py|frontend/src/.*\.(ts|tsx)|docs/catalogo-codice\.md|tools/catalogo_codice\.py|frontend/catalogo-codice\.cjs)$
+        files: ^(backend/astrolog/.*\.py|frontend/src/.*\.(ts|tsx|css)|docs/catalogo-codice\.md|tools/catalogo_(codice|css)\.py|frontend/catalogo-codice\.cjs)$
         stages: [pre-commit, manual]
       # A new or rewritten item: its closest by text and by fields answered in tools/simili_risposte.txt.
       - id: similar-answered
@@ -122,7 +122,7 @@ repos:
         language: system
         entry: python tools/simili.py
         pass_filenames: false
-        files: ^(backend/astrolog/.*\.py|frontend/src/.*\.(ts|tsx)|tools/simili(_risposte\.txt|\.py))$
+        files: ^(backend/astrolog/.*\.py|frontend/src/.*\.(ts|tsx|css)|tools/simili(_risposte\.txt|\.py))$
         stages: [pre-commit, manual]
       # A test that disappears is declared with its reason, never lost in a diff.
       - id: removed-tests
@@ -204,7 +204,7 @@ repos:
         entry: '(?i)\b(CREATE|ALTER|DROP)\s+TABLE\b(?!.*ddl-ok)'
         files: ^backend/astrolog/.*\.py$
         stages: [pre-commit, manual]
-      # Copies, dead code, fixed style=, duplicate CSS: tools/ordine_elenco.txt only shrinks.
+      # Copies, dead code, style=, sums in components, function limits, sheets: the list only shrinks.
       - id: order
         name: order list only shrinks (touched files)
         entry: python tools/ordine.py
