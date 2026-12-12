@@ -2202,6 +2202,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stanotte/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plannable Setups
+         * @description The setups a night plan can be made for: those with an open project. The plugin fills its
+         *     dropdown, one choice per N.I.N.A. profile, and sends the `id` as `setup_id`.
+         */
+        get: operations["plannable_setups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/setup/{rig_id}/night": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Night Setup
+         * @description The setup's night times, flip and flat; null where the user wrote nothing. 404.
+         */
+        get: operations["read_night_setup"];
+        /**
+         * Write Night Setup
+         * @description Writes the setup's night whole. 404 `rig_not_found`; 422 `event_without_offset` when an
+         *     event comes without its offset or the other way round.
+         */
+        put: operations["write_night_setup"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stanotte/piano": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plugin Plan
+         * @description The plan for N.I.N.A.: the saved one for the setup, site and night, or the automatic one
+         *     made and saved on the first ask; every ask is stamped ("Chiesto dal plugin alle").
+         *     Without `setup_id` the only setup with open projects; else 422 `setup_mancante` with the
+         *     list of `/stanotte/setup`. Site: `sito_id`, else the AstroLog site within 1 km of
+         *     `nina.lat/lon`, else (also without coordinates or at 0, 0) home with a warning.
+         *     404 `site_not_found`; 422 `sito_senza_fuso`, `notte_non_valida`, `notte_passata`,
+         *     `no_active_site`.
+         */
+        post: operations["plugin_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stanotte/piano/pagina": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Page Plan
+         * @description The plan for the page after its action: blocks with bands, count, why, conflicts and flip;
+         *     proposals; totals; the stamps of the plugin's ask. The 422s of the plugin's route, plus
+         *     `block_not_found`, `candidate_not_found`, `nothing_to_undo`, `bad_span`, `bad_rounds`.
+         */
+        post: operations["page_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/moon/calendar": {
         parameters: {
             query?: never;
@@ -2368,6 +2462,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Action
+         * @description What the page asks: open, "Completa il piano", "Rifai il piano", "Annulla", put a block
+         *     (add, drag, stretch), take one out, write a row's frames per round for the night.
+         * @enum {string}
+         */
+        Action: "open" | "complete" | "redo" | "revert" | "put" | "remove" | "rounds";
         /**
          * ArchiveChoice
          * @description Which objects the planner's criteria keep by the archive: all, never shot, or shot.
@@ -2878,6 +2979,18 @@ export interface components {
             written_day: ("today" | "yesterday") | null;
         };
         /**
+         * Band
+         * @description A stretch of a block where the same rows shoot.
+         */
+        Band: {
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /** Rows */
+            rows: components["schemas"]["Row"][];
+        };
+        /**
          * BandIn
          * @description A band written on a filter's card, with its width in nm if the maker gives it.
          */
@@ -2922,6 +3035,43 @@ export interface components {
              * @description Whole Moons with `more`, null otherwise.
              */
             moons: number | null;
+        };
+        /**
+         * Block
+         * @description A planned block with all it holds.
+         */
+        Block: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "oggetto" | "stelle";
+            /** Project Id */
+            project_id: number;
+            /** Panel */
+            panel: number;
+            /** Panels */
+            panels: number;
+            /** Name */
+            name: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /** By Hand */
+            by_hand: boolean;
+            /** Transit */
+            transit: string | null;
+            /** Bands */
+            bands: components["schemas"]["Band"][];
+            count: components["schemas"]["Count"];
+            /** Why */
+            why: components["schemas"]["Why"][];
+            /** Conflicts */
+            conflicts: components["schemas"]["Conflict"][];
+            flip: components["schemas"]["Flip"] | null;
         };
         /**
          * BlockOut
@@ -3198,6 +3348,27 @@ export interface components {
          */
         Comparison: ">" | ">=" | "<" | "<=";
         /**
+         * Conflict
+         * @description A broken rule, in red; the page words it.
+         */
+        Conflict: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "overlap" | "below" | "horizon" | "moon" | "flip_pause";
+            /** At */
+            at: string | null;
+            /** Other */
+            other: string | null;
+            /** Moon Deg */
+            moon_deg: number | null;
+            /** Need Deg */
+            need_deg: number | null;
+            /** Altitude Deg */
+            altitude_deg: number | null;
+        };
+        /**
          * CoordinatesEdit
          * @description The answer about a place: "the frames taken at these coordinates are of this site".
          *
@@ -3212,6 +3383,34 @@ export interface components {
             key: string;
             /** Site Id */
             site_id: number;
+        };
+        /**
+         * Count
+         * @description 'Ha 12 x 300 s / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min': null, not written.
+         */
+        Count: {
+            /** Rows */
+            rows: components["schemas"]["CountRow"][];
+            dither: components["schemas"]["Times"] | null;
+            download: components["schemas"]["Times"] | null;
+            filter_change: components["schemas"]["Times"] | null;
+            autofocus: components["schemas"]["Times"] | null;
+            /** Flip Min */
+            flip_min: number | null;
+            /** Length S */
+            length_s: number;
+        };
+        /**
+         * CountRow
+         * @description A filter's frames in the block.
+         */
+        CountRow: {
+            /** Filter */
+            filter: string | null;
+            /** Frames */
+            frames: number;
+            /** Exposure S */
+            exposure_s: number;
         };
         /**
          * Coverage
@@ -3608,6 +3807,20 @@ export interface components {
             rules: components["schemas"]["RuleIn"][];
             /** @description The formula; null leaves it as it is. */
             expression: components["schemas"]["ExpressionIn"] | null;
+        };
+        /**
+         * Edge
+         * @description One end of the night: the event asked, the one used (null: the window's edge).
+         */
+        Edge: {
+            /** Asked */
+            asked: string;
+            /** Event */
+            event: string | null;
+            /** Offset Min */
+            offset_min: number;
+            /** At */
+            at: string;
         };
         /**
          * ExpressionCheckOut
@@ -4059,6 +4272,20 @@ export interface components {
          * @enum {string}
          */
         Fit: "fits" | "fits_rotated" | "out" | "unknown";
+        /**
+         * Flip
+         * @description The flip zone: the pause before the transit to the latest flip after it.
+         */
+        Flip: {
+            /** Transit */
+            transit: string;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
+            /** Length Min */
+            length_min: number | null;
+        };
         /**
          * FolderCreate
          * @description Request to register a folder of frames: its path, a name, the folders it replaces.
@@ -5548,6 +5775,20 @@ export interface components {
          */
         MoonBand: "broad" | "oiii" | "narrow";
         /**
+         * MoonBandSpan
+         * @description A Moon band's seconds it may shoot tonight, from and to.
+         */
+        MoonBandSpan: {
+            /** Band */
+            band: string;
+            /** Exposure S */
+            exposure_s: number;
+            /** Start */
+            start: string | null;
+            /** End */
+            end: string | null;
+        };
+        /**
          * MoonCalendarNightOut
          * @description A night of the Moon calendar: phase, lit fraction, dark with and without Moon, rule level.
          */
@@ -6261,6 +6502,154 @@ export interface components {
             parts: components["schemas"]["RigPart"][];
         };
         /**
+         * NightSetupIn
+         * @description A setup's night, written whole: a field not sent is cleared. Null: not written.
+         */
+        NightSetupIn: {
+            /**
+             * Start Event
+             * @description Avvio: tramonto, fine del civile, del nautico, dell'astronomico.
+             */
+            start_event?: ("sunset" | "civil" | "nautical" | "astronomical") | null;
+            /** Start Offset Min */
+            start_offset_min?: number | null;
+            /**
+             * End Event
+             * @description Fine: alba astronomica, nautica, civile, levata.
+             */
+            end_event?: ("astronomical" | "nautical" | "civil" | "sunrise") | null;
+            /** End Offset Min */
+            end_offset_min?: number | null;
+            /** Cool Min */
+            cool_min?: number | null;
+            /** Unpark Min */
+            unpark_min?: number | null;
+            /** Open Min */
+            open_min?: number | null;
+            /** Park Min */
+            park_min?: number | null;
+            /** Close Min */
+            close_min?: number | null;
+            /** Warm Min */
+            warm_min?: number | null;
+            /**
+             * Slew Min
+             * @description Puntamento e centratura.
+             */
+            slew_min?: number | null;
+            /** Focus Min */
+            focus_min?: number | null;
+            /** Filter S */
+            filter_s?: number | null;
+            /**
+             * Dither S
+             * @description Dither col settle.
+             */
+            dither_s?: number | null;
+            /** Download S */
+            download_s?: number | null;
+            /**
+             * Focus Every H
+             * @description Un autofocus ogni.
+             */
+            focus_every_h?: number | null;
+            /** Flip Min */
+            flip_min?: number | null;
+            /** Panel S */
+            panel_s?: number | null;
+            /**
+             * Flat Min
+             * @description Flat di un filtro.
+             */
+            flat_min?: number | null;
+            /**
+             * Flat On
+             * @description 'Flat a fine notte'.
+             */
+            flat_on?: boolean | null;
+            /** Flip Pause Min */
+            flip_pause_min?: number | null;
+            /** Flip After Min */
+            flip_after_min?: number | null;
+            /** Flip Max Min */
+            flip_max_min?: number | null;
+        };
+        /**
+         * NightSetupOut
+         * @description The setup's night as written.
+         */
+        NightSetupOut: {
+            /**
+             * Start Event
+             * @description Avvio: tramonto, fine del civile, del nautico, dell'astronomico.
+             */
+            start_event?: ("sunset" | "civil" | "nautical" | "astronomical") | null;
+            /** Start Offset Min */
+            start_offset_min?: number | null;
+            /**
+             * End Event
+             * @description Fine: alba astronomica, nautica, civile, levata.
+             */
+            end_event?: ("astronomical" | "nautical" | "civil" | "sunrise") | null;
+            /** End Offset Min */
+            end_offset_min?: number | null;
+            /** Cool Min */
+            cool_min?: number | null;
+            /** Unpark Min */
+            unpark_min?: number | null;
+            /** Open Min */
+            open_min?: number | null;
+            /** Park Min */
+            park_min?: number | null;
+            /** Close Min */
+            close_min?: number | null;
+            /** Warm Min */
+            warm_min?: number | null;
+            /**
+             * Slew Min
+             * @description Puntamento e centratura.
+             */
+            slew_min?: number | null;
+            /** Focus Min */
+            focus_min?: number | null;
+            /** Filter S */
+            filter_s?: number | null;
+            /**
+             * Dither S
+             * @description Dither col settle.
+             */
+            dither_s?: number | null;
+            /** Download S */
+            download_s?: number | null;
+            /**
+             * Focus Every H
+             * @description Un autofocus ogni.
+             */
+            focus_every_h?: number | null;
+            /** Flip Min */
+            flip_min?: number | null;
+            /** Panel S */
+            panel_s?: number | null;
+            /**
+             * Flat Min
+             * @description Flat di un filtro.
+             */
+            flat_min?: number | null;
+            /**
+             * Flat On
+             * @description 'Flat a fine notte'.
+             */
+            flat_on?: boolean | null;
+            /** Flip Pause Min */
+            flip_pause_min?: number | null;
+            /** Flip After Min */
+            flip_after_min?: number | null;
+            /** Flip Max Min */
+            flip_max_min?: number | null;
+            /** Rig Id */
+            rig_id: number;
+        };
+        /**
          * NightWeather
          * @description The actual weather of that night, from the archive: `ok` with its sky; `waiting` until it
          *     has arrived (a young night waits for the reanalysis); `unavailable` when the archive refused
@@ -6346,6 +6735,18 @@ export interface components {
             dates: components["schemas"]["DateRead"][];
             /** Object */
             object: string | null;
+        };
+        /**
+         * NinaProfile
+         * @description What N.I.N.A.'s profile says: where it is and which filters the wheel holds.
+         */
+        NinaProfile: {
+            /** Lat */
+            lat?: number | null;
+            /** Lon */
+            lon?: number | null;
+            /** Filtri */
+            filtri?: string[] | null;
         };
         /**
          * NoFilter
@@ -6930,6 +7331,97 @@ export interface components {
             frames: number;
         };
         /**
+         * PageAsk
+         * @description The page's ask: which plan, which action, and what the action needs.
+         */
+        PageAsk: {
+            /** Setup Id */
+            setup_id?: number | null;
+            /** Site Id */
+            site_id?: number | null;
+            /** Night Id */
+            night_id?: string | null;
+            /** @default open */
+            action: components["schemas"]["Action"];
+            /**
+             * Block Id
+             * @description put (drag, stretch), remove, rounds.
+             */
+            block_id?: string | null;
+            /**
+             * Project Id
+             * @description put: a new block's project.
+             */
+            project_id?: number | null;
+            /**
+             * Panel
+             * @default 0
+             */
+            panel: number;
+            /**
+             * Start
+             * @description put: with its offset.
+             */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Filter Key
+             * @description rounds: a row the block shoots, else 422 bad_rounds.
+             */
+            filter_key?: string | null;
+            /**
+             * Frames
+             * @description rounds: frames per round tonight.
+             */
+            frames?: number | null;
+        };
+        /**
+         * PagePlan
+         * @description The whole plan for the page.
+         */
+        PagePlan: {
+            /** Setup Id */
+            setup_id: number;
+            /** Site Id */
+            site_id: number;
+            /** Night */
+            night: string;
+            start: components["schemas"]["Edge"] | null;
+            end: components["schemas"]["Edge"] | null;
+            /** Dark Returns */
+            dark_returns: string | null;
+            /** Blocks */
+            blocks: components["schemas"]["Block"][];
+            /** Proposals */
+            proposals: components["schemas"]["Proposal"][];
+            totals: components["schemas"]["Totals"];
+            /**
+             * Missing Times
+             * @description Setup fields not written: 'Scrivi i tempi'.
+             */
+            missing_times: string[];
+            /**
+             * Dropped
+             * @description Saved blocks of projects finished or done.
+             */
+            dropped: number;
+            /** Revertible */
+            revertible: boolean;
+            /** Changed At */
+            changed_at: string | null;
+            /**
+             * Requested At
+             * @description 'Chiesto dal plugin alle'.
+             */
+            requested_at: string | null;
+            /**
+             * Changed After Request
+             * @description 'Cambiato dopo la richiesta'.
+             */
+            changed_after_request: boolean;
+        };
+        /**
          * PanelHours
          * @description One mosaic panel's hours of a project, all filters: done, frames, goal, percent done.
          */
@@ -7097,6 +7589,45 @@ export interface components {
             set?: string | null;
             /** @description Its top inside the chart's span; `None` without a chart. */
             highest?: components["schemas"]["SkyPointOut"] | null;
+        };
+        /**
+         * PlannableSetup
+         * @description One setup of the dropdown: id to send back as `setup_id`, name, the line under it.
+         */
+        PlannableSetup: {
+            /** Id */
+            id: number;
+            /**
+             * Nome
+             * @description The setup's name as Attrezzatura titles it.
+             */
+            nome: string;
+            /**
+             * Sotto
+             * @description 'mono / ruota 7 filtri', for the plugin.
+             */
+            sotto: string;
+            /**
+             * Colore
+             * @description Null: the camera's type is unknown.
+             */
+            colore: boolean | null;
+            /**
+             * Ruota Posti
+             * @description Null: no filter wheel.
+             */
+            ruota_posti: number | null;
+        };
+        /**
+         * PlannableSetups
+         * @description Answer of `/stanotte/setup`.
+         */
+        PlannableSetups: {
+            /**
+             * Setup
+             * @description Setups with an open project, by name.
+             */
+            setup: components["schemas"]["PlannableSetup"][];
         };
         /**
          * PlannerAdded
@@ -7361,6 +7892,113 @@ export interface components {
              * @description Where it is already: the catalogue entry Sesame's answer lands on, or the added object; null: flying there adds it.
              */
             key: string | null;
+        };
+        /**
+         * PluginAsk
+         * @description The plugin's ask: `setup_id` from its dropdown; site and night optional.
+         */
+        PluginAsk: {
+            /**
+             * Modo
+             * @default auto
+             * @constant
+             */
+            modo: "auto";
+            /** Setup Id */
+            setup_id?: number | null;
+            /** Sito Id */
+            sito_id?: number | null;
+            /**
+             * Night Id
+             * @description AAAA-MM-GG; absent: tonight.
+             */
+            night_id?: string | null;
+            nina?: components["schemas"]["NinaProfile"] | null;
+        };
+        /**
+         * PluginBand
+         * @description A stretch of a block with the same rows; never empty: an empty round ends at once.
+         */
+        PluginBand: {
+            /** Inizio */
+            inizio: string;
+            /** Fine */
+            fine: string;
+            /** Righe */
+            righe: components["schemas"]["PluginRow"][];
+        };
+        /**
+         * PluginBlock
+         * @description A block: `inizio` includes the change (slew, centre, focus); bands contiguous in order.
+         */
+        PluginBlock: {
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "oggetto" | "stelle";
+            /** Nome */
+            nome: string;
+            /** Ra Deg */
+            ra_deg: number;
+            /** Dec Deg */
+            dec_deg: number;
+            /** Inizio */
+            inizio: string;
+            /** Fine */
+            fine: string;
+            /** Fasce */
+            fasce: components["schemas"]["PluginBand"][];
+        };
+        /**
+         * PluginEdge
+         * @description One end of the night: UTC instant, event used (null: the window's edge), offset.
+         */
+        PluginEdge: {
+            /** Ora Utc */
+            ora_utc: string;
+            /** Evento */
+            evento: string | null;
+            /** Scarto Min */
+            scarto_min: number;
+        };
+        /**
+         * PluginNight
+         * @description Start and end; null for a night without dark.
+         */
+        PluginNight: {
+            avvio: components["schemas"]["PluginEdge"] | null;
+            fine: components["schemas"]["PluginEdge"] | null;
+        };
+        /**
+         * PluginPlan
+         * @description The plan the plugin reads (par. 6): instants with their offset, ready Italian warnings.
+         */
+        PluginPlan: {
+            notte: components["schemas"]["PluginNight"];
+            /** Blocchi */
+            blocchi: components["schemas"]["PluginBlock"][];
+            /**
+             * Flat
+             * @description 'Flat a fine notte' of the setup.
+             */
+            flat: boolean;
+            /** Avvisi */
+            avvisi: string[];
+        };
+        /**
+         * PluginRow
+         * @description A row of a band: `filtro` absent on a setup without a wheel.
+         */
+        PluginRow: {
+            /** Filtro */
+            filtro?: string | null;
+            /** Posa S */
+            posa_s: number;
+            /** Binning */
+            binning: number;
+            /** Per round */
+            pose_per_giro: number;
         };
         /**
          * PointOut
@@ -7923,6 +8561,30 @@ export interface components {
             exposure_s: number | null;
         };
         /**
+         * Proposal
+         * @description 'Cosa si fa stanotte': one project, in the proposals' order.
+         */
+        Proposal: {
+            /** Project Id */
+            project_id: number;
+            /** Name */
+            name: string;
+            /** Closes */
+            closes: boolean;
+            /** Exposure S */
+            exposure_s: number;
+            /** To Shoot */
+            to_shoot: components["schemas"]["ToShoot"][];
+            /** Moon Bands */
+            moon_bands: components["schemas"]["MoonBandSpan"][];
+            /** Planned */
+            planned: boolean;
+            /** Panels */
+            panels: number;
+            /** Panels Planned */
+            panels_planned: number;
+        };
+        /**
          * Range
          * @description A numeric setting's allowed bounds, both ends included: a write outside is `out_of_range`.
          */
@@ -8399,6 +9061,22 @@ export interface components {
             root_id: number;
             /** Trash */
             trash: boolean;
+        };
+        /**
+         * Row
+         * @description A row of a band with its frames per round.
+         */
+        Row: {
+            /** Filter Key */
+            filter_key: string;
+            /** Filter */
+            filter: string | null;
+            /** Exposure S */
+            exposure_s: number;
+            /** Binning */
+            binning: number;
+            /** Per Round */
+            per_round: number;
         };
         /**
          * RowKind
@@ -9925,6 +10603,28 @@ export interface components {
             until: string | null;
         };
         /**
+         * Times
+         * @description A count's part: how many and each one's seconds.
+         */
+        Times: {
+            /** N */
+            n: number;
+            /** S */
+            s: number;
+        };
+        /**
+         * ToShoot
+         * @description A filter's seconds still to shoot, margin included.
+         */
+        ToShoot: {
+            /** Filter Key */
+            filter_key: string;
+            /** Filter */
+            filter: string | null;
+            /** S */
+            s: number;
+        };
+        /**
          * TonightOut
          * @description The night it refers to (`YYYY-MM-DD` in the site's time zone), the site, the Moon and the
          *     sky.
@@ -10004,6 +10704,25 @@ export interface components {
              * @description When `dark_s` is 0 (midnight sun, white nights): the first night (`YYYY-MM-DD`) with astronomical dark again. `None` when tonight has dark, or no night.
              */
             dark_returns?: string | null;
+        };
+        /**
+         * Totals
+         * @description Seconds of the night by part.
+         */
+        Totals: {
+            /** Dark S */
+            dark_s: number;
+            /** Planned S */
+            planned_s: number;
+            /**
+             * Overhead S
+             * @description Start, a change per block, closing and flats.
+             */
+            overhead_s: number;
+            /** Free S */
+            free_s: number;
+            /** Flat */
+            flat: boolean;
         };
         /**
          * TrialIn
@@ -10946,6 +11665,25 @@ export interface components {
             bound: number;
             /** Strict */
             strict: boolean;
+        };
+        /**
+         * Why
+         * @description A reason of the block's hour; the page words it.
+         */
+        Why: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "transit" | "setting" | "horizon" | "twilight" | "moon_first" | "moon_after";
+            /** At */
+            at: string | null;
+            /** First */
+            first: string[];
+            /** Then */
+            then: string[];
+            /** Altitude Deg */
+            altitude_deg: number | null;
         };
         /**
          * WorkerOut
@@ -14290,6 +15028,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CameraStarts"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plannable_setups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlannableSetups"];
+                };
+            };
+        };
+    };
+    read_night_setup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rig_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NightSetupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    write_night_setup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rig_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NightSetupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NightSetupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plugin_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PluginAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    page_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagePlan"];
                 };
             };
             /** @description Validation Error */

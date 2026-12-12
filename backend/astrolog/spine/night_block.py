@@ -141,7 +141,7 @@ def why(
     if sky.sky[s].value != "dark":
         out.append(Why("twilight", b.start, first=_names(parts[0])))
     out += _moon_why(parts)
-    if c.transits_in(b.start, b.end):
+    if c.transit is not None and c.transits_in(b.start, b.end):
         out.append(Why("transit", c.transit))
     else:
         out += _leaving(b, c, sky, prefs)

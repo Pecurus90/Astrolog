@@ -97,7 +97,8 @@ class PluginRow(BaseModel):
     filter: str | None = Field(default=None, alias="filtro")
     exposure_s: float = Field(alias="posa_s")
     binning: int
-    per_round: int = Field(ge=1, alias="pose_per_giro")
+    # The plugin's key stays Italian (notte-col-plugin.md par. 6).
+    per_round: int = Field(ge=1, alias="pose_per_giro", title="Per round")  # glossario-ok
 
 
 class PluginBand(BaseModel):

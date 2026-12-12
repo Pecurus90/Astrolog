@@ -3487,3 +3487,6 @@ backend/astrolog/spine/project_tonight.py exposure_s -> backend/astrolog/ephemer
 backend/astrolog/spine/project_tonight.py exposure_s -> backend/astrolog/spine/project_ahead.py _next_night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
 backend/astrolog/spine/night_block.py _leaving -> backend/astrolog/api/models_night_plan.py Why: diversa perche' _leaving calcola quando l'oggetto scende; Why e' solo la forma del motivo a schermo
 backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' conflicts calcola i conflitti del blocco; Flip e' la forma della zona del flip
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/api/night_setup.py plannable_setups: diversa perche' plannable_setups e' la rotta GET che risponde con setups; setups costruisce le righe, usata anche dal 422
+backend/astrolog/spine/night_block.py why -> backend/astrolog/api/models_night_plan.py Why: diversa perche' why calcola i motivi dell'ora del blocco; Why e' la forma di un motivo nella risposta
+backend/astrolog/api/models_night_plan.py PluginRow -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' PluginRow e' una riga di una fascia; PluginPlan e' la risposta intera che la contiene

@@ -19,10 +19,10 @@ def setups(conn: sqlite3.Connection) -> list[PlannableSetup]:
     return [
         PlannableSetup(
             id=p.id,
-            name=p.name,
-            sub_line=night_setup.sub_line(p.colour, p.wheel_slots),
-            colour=p.colour,
-            wheel_slots=p.wheel_slots,
+            nome=p.name,
+            sotto=night_setup.sub_line(p.colour, p.wheel_slots),
+            colore=p.colour,
+            ruota_posti=p.wheel_slots,
         )
         for p in night_setup.plannable(conn)
     ]
