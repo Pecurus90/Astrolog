@@ -17,6 +17,7 @@ from astrolog.spine.planner_create import (
     star_filters,
     star_title,
     suggested,
+    trial_filters,
 )
 from astrolog.vocab.filters import Passband
 
@@ -315,6 +316,12 @@ def test_a_running_project_keeps_rows_without_a_filter_or_gone_from_gear():
     sent = propose(s, "GALAXY", Ask(rows=[RowAsk(None, 3600, 60), RowAsk("old uv/ir", 600, 60)]),
                    PREFS)  # fmt: skip
     assert [r.filter_key for r in sent.rows] == ["", "old uv/ir"]
+
+
+def test_the_trial_setup_names_its_filters_by_passband():
+    """Nightly 48778550796: i filtri del setup di prova erano provati solo dalla rotta."""
+    assert [f.name for f in trial_filters(True)] == ["L", "R", "G", "B", "HA", "OIII", "SII"]
+    assert trial_filters(False) == [Filter("NONE", "NONE"), Filter("DUO_HAOIII", "DUO_HAOIII")]
 
 
 def test_the_nights_come_from_the_best_month():

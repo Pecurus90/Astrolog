@@ -10,7 +10,7 @@ import pytest
 
 from astrolog.clock import now_iso
 from astrolog.db import derived_fresh
-from astrolog.spine import archive_criteria, gear_usage, project_write
+from astrolog.spine import archive_criteria, archive_finished, gear_usage, project_write
 from conftest import folder_read, insert_frame, rows, sky_solved
 from group_bench import attrezzo, prepara
 
@@ -118,6 +118,24 @@ def test_a_pair_answered_finished_gives_the_month_of_its_last_night_before_the_a
     gear_usage.write(conn)
 
     assert _finiti(conn) == {("o:1", rig): ("2026-06-20", 1, None, 1)}
+
+
+def test_all_finished_answers_every_pair_still_asked_as_finished(banco):
+    """Nightly 48778550796: «Tutti finiti» era provato solo dalla rotta."""
+    conn, rig = banco
+    _frame(conn, rig)
+    gear_usage.write(conn)
+    conn.execute("UPDATE project_offers SET asked = 1")
+    assert project_write.all_finished(conn) == 1
+    gear_usage.write(conn)
+    assert _finiti(conn)[("o:1", rig)][-1] == 1
+
+
+def test_the_row_label_takes_the_latest_finished_production():
+    prima = {"on": "2026-03-01", "month_only": False}
+    dopo = {"on": "2026-05-01", "month_only": True}
+    produzioni = [{"finished": prima}, {"finished": None}, {"finished": dopo}]
+    assert archive_finished.of_row(produzioni) == {**dopo, "productions": 3, "finished": 2}
 
 
 def test_a_pair_not_answered_is_not_finished(banco):

@@ -353,6 +353,20 @@ def test_the_resolution_is_the_whole_sensor_most_frequent_among_the_files(conn, 
     assert (colonna(conn, "width_px"), colonna(conn, "height_px")) == (16, 16)
 
 
+@pytest.mark.parametrize(
+    "riga",
+    [
+        {"binning": 1, "naxis1": 8, "naxis2": None},
+        {"binning": 1, "naxis1": None, "naxis2": 8},
+        {"binning": None, "naxis1": 8, "naxis2": 8},
+    ],
+)
+def test_a_file_missing_one_side_or_its_binning_does_not_vote(riga):
+    """Nightly 48778550796: un lato solo mancante non era mai provato."""
+    assert camera_specs._whole_sensor(riga) is None
+    assert camera_specs._whole_sensor({**riga, "binning": 2, "naxis1": 8, "naxis2": 4}) == (16, 8)
+
+
 def test_the_resolution_i_write_wins_over_the_files(conn, tmp_path):
     pose(conn, tmp_path / "lib", BIN1)
     gear.declare_instrument(conn, camera_id(conn), {"width_px": 6248, "height_px": 4176})
