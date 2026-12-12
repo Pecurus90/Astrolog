@@ -150,7 +150,7 @@ La pastiglia dice **da dove osservi** e, col disco, che luna fa. Premila e si ap
 - la **Luna**: che fase e', quanto e' illuminata, a che ora sorge e tramonta. Gli orari sono
   quelli del **tuo sito**, anche se guardi l'app da un altro fuso. Se una notte la Luna non sorge
   o non tramonta, c'e' scritto: non un trattino;
-- il **meteo di stanotte**: il verdetto, le ore utili, quanti modelli sono d'accordo e il vento in
+- il **meteo di stanotte**: il verdetto, le ore di posa, quanti modelli sono d'accordo e il vento in
   quota, col collegamento al **Meteo** per il resto. Se la previsione non c'e', te lo dice.
 
 Su uno schermo largo Stanotte resta aperta accanto alla pagina; su uno piu' stretto si apre

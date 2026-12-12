@@ -1,6 +1,7 @@
 # 0043 -- I cicli caldi delle misure compilati con numba; i Mac Intel escono dai bersagli
 
-**Stato:** accettata, 4/11/2026 (Marco). Passo 26.57.
+**Stato:** in vigore; accettata, 4/11/2026 (Marco). Passo 26.57. Il tetto di numpy lo mette numba
+nei suoi requisiti (`numpy<2.6` per 0.68); il sidecar aspetta il pacchetto desktop (ADR 0004).
 
 ## Contesto
 

@@ -1,7 +1,8 @@
 # 0015 -- Una ricetta per tipo di lavoro, una revisione sola
 
-**Stato:** accettata, 5/10/2026. Sostituisce il giro di revisione di ADR 0001. Superata in parte
-da ADR 0040: misura di due settimane (una sola il 21/11); lavoro sul metodo congelato fino al 21/11.
+**Stato:** in vigore in parte; accettata, 5/10/2026. Sostituisce il giro di revisione di ADR
+0001. Superata da ADR 0040: misura di due settimane (mai fatta); lavoro sul metodo congelato fino
+al 21/11/2026.
 
 ## Contesto
 

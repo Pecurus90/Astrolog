@@ -1,6 +1,8 @@
 # 0018 -- Si passa tutto al telaio e al foglio v26, senza convivenza
 
-**Stato:** accettata, 7/10/2026; in vigore.
+**Stato:** in vigore in parte; accettata, 7/10/2026. "Un foglio solo" sospeso da Marco il 7/11/2026
+(`docs/domini/navigazione.md`: due fogli nel porting); torna col passo 44.3.2.5. Caratteri e versione superati dalla
+consegna di Claude Design (ADR 0012): Outfit e Plus Jakarta Sans nel foglio nuovo, non v26.
 
 ## Contesto
 

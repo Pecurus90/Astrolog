@@ -1,6 +1,7 @@
 # 0025 -- Uno studio per ruoli: la pagina si collauda contro la tavola prima di Marco
 
-**Stato:** accettata, 20/10/2026 (Marco, dal check di salute). Allarga ADR 0015: ricette, un giro
+**Stato:** in vigore in parte; accettata, 20/10/2026 (Marco, dal check di salute). Ruoli e
+"a Marco solo testi e soglie nuove" valgono come in CLAUDE.md (soglie tecniche all'agente, ADR 0040). Allarga ADR 0015: ricette, un giro
 di revisione e le macchine al posto dei prompt restano. Superata in gran parte da ADR 0040: tolti
 `verificatore-disegno`, modo `pagina`, `tools/contratti.py`, **Supera** obbligatoria, misura `fix:`
 per fetta; `collaudatore` al passo 29 del piano. Resta il giro della fetta, base di `/porta-tavola`.

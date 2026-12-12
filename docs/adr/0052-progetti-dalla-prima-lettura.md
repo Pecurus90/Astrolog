@@ -1,6 +1,6 @@
 # 0052 -- I progetti dalla prima lettura
 
-**Stato:** accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`,
+**Stato:** in vigore; accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`,
 "Progetti dall'archivio"; `archivio.md`, "Le decisioni".
 
 ## Contesto

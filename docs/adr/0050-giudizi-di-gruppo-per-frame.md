@@ -1,6 +1,6 @@
 # 0050 -- I giudizi di gruppo scritti per frame
 
-**Stato:** accettata, 29/11/2026 (passo 40.9; Marco 29/11: "5% sulle migliori"). Costruisce i
+**Stato:** in vigore; nessuna pagina legge ancora i giudizi; accettata, 29/11/2026 (passo 40.9; Marco 29/11: "5% sulle migliori"). Costruisce i
 giudizi che ADR 0022 e ADR 0045 lasciavano al passo 40; vale ADR 0039 dove supera ADR 0022.
 
 ## Contesto

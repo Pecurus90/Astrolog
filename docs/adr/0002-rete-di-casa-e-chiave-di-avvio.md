@@ -1,6 +1,6 @@
 # 0002 -- Nessun login: la rete di casa e' fidata, e ogni avvio ha la sua chiave
 
-**Stato:** accettata, 13/9/2026; in vigore, costruito (host ammessi, chiave di avvio, pagina con la
+**Stato:** in vigore; accettata, 13/9/2026; costruito (host ammessi, chiave di avvio, pagina con la
 chiave). Nome: "chiave di avvio", mai "token" in prosa (riconciliazione 24/10/2026).
 
 ## Contesto

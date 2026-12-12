@@ -1,6 +1,6 @@
 # 0011 -- L'API e' versionata, e pagina ogni elenco che cresce con l'archivio
 
-**Stato:** accettata; in vigore; `/search` e `/api/health` aggiunti come eccezioni dichiarate
+**Stato:** in vigore; accettata; `/search` e `/api/health` aggiunti come eccezioni dichiarate
 (riconciliazione 24/10/2026).
 
 ## Contesto

@@ -1,6 +1,6 @@
 # 0024 -- Statistiche: i confronti nel tempo
 
-**Stato:** accettata, 20/10/2026 (Marco); superata in parte da ADR 0034 (qualita' della notte -> Trasparenza, seeing fuori, niente punti ripartiti). Nessun codice; la pagina e' ancora in lavorazione con Marco (24/10/2026).
+**Stato:** in vigore in parte, non costruito (passo 46); accettata, 20/10/2026 (Marco); superata da ADR 0034 (qualita' della notte -> Trasparenza, seeing fuori, niente punti ripartiti). Sotto, `frame_wcs` e' oggi `pipeline_solutions`.
 Riprende il contratto vecchio (`old/docs/domini/statistiche.md`, regole misurate sull'archivio di
 Marco) e lo allarga a stagioni, filtri, cielo del sito e calendario. Dove sotto si legge
 "qualita' della notte (ADR 0020)" vale la Trasparenza di ADR 0034; "senza seeing" cade, perche' il

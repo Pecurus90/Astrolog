@@ -1,10 +1,10 @@
 # 0028 -- Le ricette, gli audit e GitHub
 
-**Stato:** accettata, 20/10/2026 (Marco). Proposta completa e fonti:
+**Stato:** in vigore in parte; accettata, 20/10/2026 (Marco). Proposta completa e fonti:
 https://claude.ai/artifact/1MAiuNUQdKeLtdEyEz8LHD. Completa ADR 0015, 0025 e 0027. Superata in
 parte da ADR 0040: tolti `/salute`, `/audit`, `/smista`, l'audit settimanale via Action; Dependabot
 fonde da solo patch e minor; soglia che diverge: vince la convenzione, detto a Marco; misura il
-21/11. Restano esito di ogni rilievo, impostazioni GitHub, `/porta-tavola` e `/rilascia`.
+21/11. Restano esito di ogni rilievo, impostazioni GitHub, `/porta-tavola` e `/rilascia` (non ancora scritta: passo 47).
 
 ## Contesto
 

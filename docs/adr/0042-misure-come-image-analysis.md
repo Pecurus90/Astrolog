@@ -1,6 +1,6 @@
 # 0042 -- Le misure del frame sono quelle di Image Analysis
 
-**Stato:** accettata, 30/10/2026 (Marco). Supera ADR 0022 punto 4 (FWHM ed eccentricita' dalla
+**Stato:** in vigore in parte; accettata, 30/10/2026 (Marco). Supera ADR 0022 punto 4 (FWHM ed eccentricita' dalla
 Moffat integrata sul pixel) e punto 7 (gradiente in % della mediana), ADR 0037 per tilt e
 curvatura dall'HFD nelle zone di ASTAP, e il SubframeSelector come riferimento del confronto <!-- software-ok -->
 (passo 24.05, `docs/domini/misure.md`). <!-- software-ok -->

@@ -1,7 +1,8 @@
 # 0014 -- Da confermare semplificata: meno famiglie di domande, chiavi che non si spostano
 
-**Stato:** accettata, 5/10/2026. Costruita nella spina vecchia (`docs/domini/spina.md`). La "fase 2
-del refactor" sotto e' superata dalla pipeline nuova (`backend/astrolog/pipeline/`).
+**Stato:** in vigore; accettata, 5/10/2026. S1-S4 costruiti (S2: `docs/domini/spina-scan.md`;
+`home_nights` rifa' solo `frames.unnamed_key`). La "fase 2 del refactor" sotto e' superata dalla
+pipeline nuova (`backend/astrolog/pipeline/`).
 
 ## Contesto
 

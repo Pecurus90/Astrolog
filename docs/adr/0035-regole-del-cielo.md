@@ -1,6 +1,6 @@
 # 0035 -- Le regole del cielo con le fonti verificate
 
-**Stato:** accettata, 24/10/2026; costruiti classe 1 a 22,00, Garstang, SQM 7-23, Luna a -0,833 topocentrica, nomi delle fasi (commit 26656192, 9046559a, 1f464d3d); buio nautico (19/11/2026, a tre gradini: senza nemmeno il nautico le ore col Sole sotto, scelta di Marco); non costruita la tabella Bortle di ASTAP (Issue #28, aspetta il foglio di Design).
+**Stato:** in vigore; accettata, 24/10/2026; costruiti classe 1 a 22,00, Garstang, SQM 7-23, Luna a -0,833 topocentrica, nomi delle fasi (commit 26656192, 9046559a, 1f464d3d), la tabella Bortle di ASTAP (`units.bortle_of`); dove il buio non arriva, le ore col Sole sotto -12° (19/11/2026, a tre gradini: senza nemmeno quelle, le ore col Sole sotto, scelta di Marco). Il nautico e' -6..-12: la finestra si chiama `nautical` nel codice, a schermo "Sole sotto -12°".
 Soglie tecniche scelte dalla sessione sulle convenzioni (CLAUDE.md, principio 1); conferma la
 tabella Bortle di ADR 0033 R2 e ne verifica la fonte.
 

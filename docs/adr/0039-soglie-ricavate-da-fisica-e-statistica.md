@@ -1,6 +1,6 @@
 # 0039 -- Le soglie deboli ricavate da fisica e statistica, o tarate su ogni utente
 
-**Stato:** accettata, 24/10/2026; supera in parte ADR 0022, 0034, 0036, 0037. Il resto nella fase 4; gia' costruiti: le raffiche a 25 km/h di ADR 0034, il tempo di ASTAP (`pipeline/timeouts.py`).
+**Stato:** in vigore; accettata, 24/10/2026; supera in parte ADR 0022, 0034, 0036, 0037. Costruiti: Qn, oggetto basso, solito del sito, Bortle, condensa, le raffiche a 25 km/h di ADR 0034, il tempo di ASTAP (`pipeline/timeouts.py`); raffiche per setup scritte (`pipeline/setup_gusts.py`), il giudizio non le legge ancora.
 Fase 2b del registro (Marco: "portare dentro la nostra esperienza matematica, fisica, statistica";
 "i miei dati sono solo miei").
 

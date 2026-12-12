@@ -1,7 +1,9 @@
 # 0003 -- ASTAP e' impacchettato per tutti, e il suo database si scarica al primo avvio
 
-**Stato:** accettata, 9/9/2026; in vigore; il catalogo che si scarica e' il D50 (ADR 0036,
-24/10/2026); rete e licenze precisate da Marco il 24/10/2026; il pacchetto non esiste.
+**Stato:** in vigore; accettata, 9/9/2026; rete e licenze precisate da Marco il 24/10/2026. Il
+catalogo: il D05 sta nell'immagine Docker e il D50 si scarica al primo avvio, in background (ADR
+0036; Marco, 18/11/2026; `Dockerfile`). L'immagine Docker esiste, il pacchetto desktop no (ADR
+0004); `THIRD_PARTY.md` arriva col pacchetto (passo 47).
 
 ## Contesto
 

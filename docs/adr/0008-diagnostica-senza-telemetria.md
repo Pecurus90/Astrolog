@@ -1,6 +1,8 @@
 # 0008 -- Una pagina Diagnostica, nessuna telemetria
 
-**Stato:** accettata; in vigore; log costruito, pagina Diagnostica no.
+**Stato:** in vigore; accettata; log costruito (`astrolog/log.py`), pagina Diagnostica no. Il
+rimando a `spine/group.py` per i frame `failed` e' della spina vecchia: la pipeline nuova salta un
+file col suo motivo (`pipeline/scanner.py`, `Skip`).
 
 ## Contesto
 

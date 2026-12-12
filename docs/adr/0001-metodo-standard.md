@@ -1,8 +1,9 @@
 # 0001 -- Il metodo passa a strumenti standard
 
-**Stato:** accettata, 30/9/2026. Superata in parte da ADR 0015 (giro di revisione) e da ADR 0040:
-mutazione bloccante se il punteggio peggiora, notte rossa = Issue; fatto = verde su GitHub; case dei
-documenti controllate da `tools/tetti.py`; segnali d'apertura dalla SessionStart.
+**Stato:** in vigore in parte; accettata, 30/9/2026. Superata da ADR 0015 (giro di revisione) e da
+ADR 0040: mutazione bloccante se il punteggio peggiora, notte rossa = Issue; fatto = verde su
+GitHub; case dei documenti controllate da una macchina, `tools/tetti.py`; segnali d'apertura dalla
+SessionStart. I programmi verificati sono due, non quattro (ADR 0029).
 
 ## Contesto
 

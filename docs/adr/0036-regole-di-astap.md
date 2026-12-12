@@ -1,6 +1,7 @@
 # 0036 -- Le regole di ASTAP con le fonti verificate, e il catalogo stellare D50
 
-**Stato:** accettata, 24/10/2026. Raccoglie le decisioni del piano di ASTAP (D2-D8) che stavano
+**Stato:** in vigore in parte; accettata, 24/10/2026. Il catalogo: D05 nell'immagine Docker, D50
+scaricato al primo avvio in background (Marco, 18/11/2026, `Dockerfile`). Raccoglie le decisioni del piano di ASTAP (D2-D8) che stavano
 solo nel materiale di lavoro; D1 e D7 sono in ADR 0033. Chiude la domanda aperta di ADR 0003
 (quale catalogo). Soglie tecniche scelte dalla sessione sulle convenzioni (CLAUDE.md, principio 1).
 Costruita (`pipeline/solve.py`); punti 7, 8, 9 e 10 fatti. **Superata in parte da ADR 0039**: il

@@ -1,6 +1,6 @@
 # 0007 -- Le metriche dei frame con `sep` e numpy/scipy, non `photutils`
 
-**Stato:** accettata; superata in parte da ADR 0033 (D1: HFD e stelle da `measure`, non da ASTAP). Codice dal passo 25 (`pipeline/stars.py`).
+**Stato:** in vigore in parte; accettata; superata da ADR 0033 (D1: HFD e stelle da `measure`, non da ASTAP). Codice dal passo 25 (`pipeline/stars.py`).
 Resta: lo stack `sep` + numpy/scipy. arm64: `sep` 1.4.1 pubblica la ruota manylinux aarch64 per
 cp312 e cp313 (PyPI, 26/10/2026); la misura dei tempi su arm64 arriva col pacchetto Docker.
 

@@ -1,6 +1,6 @@
 # 0049 -- Le misure delle notti per id, il ponte per file tolto
 
-**Stato:** accettata, 29/11/2026 (passo 40.9). Supera ADR 0045, che lo prevedeva: "il ponte e le
+**Stato:** in vigore; accettata, 29/11/2026 (passo 40.9). Supera ADR 0045 nel ponte, che lo prevedeva: "il ponte e le
 sue tabelle si tolgono con la vecchia".
 
 ## Contesto

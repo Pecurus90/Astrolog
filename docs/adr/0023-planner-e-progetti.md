@@ -1,6 +1,6 @@
 # 0023 -- Planner e Progetti: inquadratura, mosaico, setup di prova, filtri, modifiche
 
-**Stato:** accettata, 18/10/2026 (Marco). ADR 0033: nel piano della notte il meteo e' una striscia (ADR 0013). Superata la riga "Planetario e solare: nessun progetto" (Marco, 19/10/2026: si salvano in Progetti senza ore). I progetti nascono solo nel Planner (Marco, 24/10/2026). La spec sta in `docs/domini/planner.md` (24/10/2026).
+**Stato:** in vigore in parte; accettata, 18/10/2026 (Marco). Costruiti mosaico e orizzonte; carta del cielo (Aladin Lite), Sistema solare ed Eventi ai passi 45-45.2; il Sistema solare a video si decide di nuovo (ADR 0029). ADR 0033: nel piano della notte il meteo e' una striscia (ADR 0013). Superata la riga "Planetario e solare: nessun progetto" (Marco, 19/10/2026: si salvano in Progetti senza ore). I progetti nascono solo nel Planner (Marco, 24/10/2026). La spec sta in `docs/domini/planner.md` (24/10/2026).
 
 ## Contesto
 

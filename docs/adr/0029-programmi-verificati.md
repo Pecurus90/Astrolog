@@ -1,8 +1,9 @@
 # 0029 -- Due programmi verificati e una convenzione: N.I.N.A., ASIAIR, SBIG
 
-**Stato:** accettata, 22/10/2026 (Marco). Supera "Software supportati: quattro" di CLAUDE.md.
-Superato in parte da ADR 0033: la lettura comune SBIG resta solo nella pipeline vecchia. Marco,
-7/12/2026: tolto l'export video del Sistema solare (Decisione, ultimo punto).
+**Stato:** in vigore; accettata, 22/10/2026 (Marco). Supera "Software supportati: quattro" di
+CLAUDE.md. La lettura comune SBIG e' uscita con la pipeline vecchia (passo 40.11). Marco,
+7/12/2026: tolto l'export video del Sistema solare (Decisione, ultimo punto). Voyager e SGP: il
+codice e' uscito al passo 40.7, `pipeline/software.py` conosce solo i due; `foreign-software` non li elenca.
 
 ## Contesto
 

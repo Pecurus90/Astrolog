@@ -1,6 +1,6 @@
 # 0053 -- Il cielo del catalogo, scritto dal giro
 
-**Stato:** accettata, 8/12/2026 (passo 44.3, C1-C3). Contratto: `planner.md`, "Trova" e "Stanotte
+**Stato:** in vigore; accettata, 8/12/2026 (passo 44.3, C1-C3). Contratto: `planner.md`, "Trova" e "Stanotte
 e l'anno"; regola: CLAUDE.md, "Una lettura non calcola".
 
 ## Contesto

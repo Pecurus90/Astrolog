@@ -1,6 +1,6 @@
 # 0041 -- Il tetto di saturazione e' il fondo scala dichiarato
 
-**Stato:** accettata, 29/10/2026 (Marco); supera ADR 0022 punto 7 nella parte "il tetto dall'istogramma". Passo 26.45.
+**Stato:** in vigore; accettata, 29/10/2026 (Marco); supera ADR 0022 punto 7 nella parte "il tetto dall'istogramma". Passo 26.45.
 **Supera** in `docs/domini/misure.md`: "Il tetto e' il valore piu' basso"; "Il tetto e' per frame"
 
 ## Contesto

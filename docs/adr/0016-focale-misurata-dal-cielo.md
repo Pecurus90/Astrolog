@@ -1,8 +1,9 @@
 # 0016 -- La focale di un frame si misura dal cielo, l'header e' il ripiego
 
-**Stato:** accettata, 6/10/2026 (Marco). Costruita nella spina vecchia; dal passo 40.5 la focale
-misurata col pixel della scheda e' `pipeline_solutions.measured_focal_mm`, e `normalize` ripiega
-sulla scala risolta col pixel della camera del setup; la rimessa in coda e' un trigger dello schema.
+**Stato:** in vigore; accettata, 6/10/2026 (Marco). Dal passo 40.5 la focale misurata col pixel
+della scheda e' `pipeline_solutions.measured_focal_mm`, e `normalize` ripiega sulla scala risolta
+col pixel della camera del setup; la rimessa in coda e' un trigger dello schema, rifatto dopo il
+giro (`chain.after_the_sky`). Sotto, `frame_wcs`, `run.queue` e `downstream` sono della spina vecchia.
 
 ## Contesto
 

@@ -1,7 +1,8 @@
 # 0017 -- Il backup delle risposte: un file accanto al database, riscritto a ogni risposta
 
-**Stato:** accettata, 7/10/2026 (Marco). Costruita (`spine/backup.py`; prove in
-`docs/domini/spina.md`). Casa unica della decisione: qui.
+**Stato:** in vigore; accettata, 7/10/2026 (Marco). Costruita (`spine/backup.py`; prove in
+`docs/domini/spina.md`). Casa unica della decisione: qui. Le sezioni del file sono cresciute con le
+risposte nuove (regole di selezione, progetti, ...): l'elenco vero e' `_ANSWERS` di `spine/backup.py`.
 
 ## Contesto
 

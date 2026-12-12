@@ -1,8 +1,8 @@
 # 0033 -- Riconciliazione delle regole: ogni regola una casa
 
-**Stato:** accettata, 23/10/2026 (Marco: R1-R4). Nessun valore cambia: i documenti si allineano
-all'ultima decisione gia' presa. Superata in parte da ADR 0040: revisione a tre agenti (L);
-`tools/glossario.py` e riduzioni dei documenti al passo 26 del piano.
+**Stato:** in vigore in parte; accettata, 23/10/2026 (Marco: R1-R4). Nessun valore cambia. Superata
+da ADR 0040: revisione a tre agenti (L); `tools/glossario.py` e riduzioni al passo 26. Chiusi R2
+(`units.bortle_of`) e i punti aperti in fondo (catalogo: ADR 0036 e immagine Docker).
 
 **Supera** in `docs/domini/spina.md`: "HFD e stelle costano una seconda passata"; "quando si potra', sara' un'esclusione"; "supportato e' N.I.N.A., ASIAIR, Voyager e SGP"; "i software supportati restano quattro"; "I vocabolari dicono solo cio' che i quattro software scrivono"; "il catalogo dei modelli resta come"; "XISF) quando un utente li chiede"
 **Supera** in `docs/domini/notti.md`: "misura mentre risolve la posa"

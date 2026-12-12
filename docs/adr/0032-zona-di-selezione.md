@@ -1,8 +1,8 @@
 # 0032 -- La zona di selezione dei frame
 
-**Stato:** accettata, 23/10/2026 (Marco); soglie e file rivisti lo stesso giorno sulla tavola di
-Claude Design, con le fonti sotto. Si costruisce dopo measure (ADR 0022) e la parte 2 della
-pipeline nuova (notti, setup, oggetti); non costruita. **Superata in parte da ADR 0039**: le soglie
+**Stato:** in vigore in parte; accettata, 23/10/2026 (Marco); soglie e file rivisti lo stesso
+giorno sulla tavola di Claude Design, con le fonti sotto. Costruita (`selection/rules.py`,
+`api/selection.py`). **Superata da ADR 0039**: le soglie
 relative sono mediana ± 2,5 **Qn**, non MAD (anche "al limite": 1 Qn); eccentricita' scarto
 relativo al setup con avviso b/a 0,8; altezza: l'altezza minima delle Impostazioni (`planner_alt_deg`, Issue #141, 10/12/2026).
 

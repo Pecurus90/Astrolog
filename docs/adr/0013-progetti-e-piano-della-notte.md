@@ -1,6 +1,6 @@
 # 0013 -- Progetti e piano della notte: il Planner fa i progetti, la serata si compone a parte
 
-**Stato:** accettata, 4/10/2026. ADR 0033: lo scarto dei frame lo sceglie l'utente (ADR 0032). ADR 0034 supera la Luna da -5° e i gradini 25/50%: di fabbrica ING 25/65% dall'orizzonte, modificabile in Impostazioni (Marco, 24/10/2026). La spec sta in `docs/domini/piano-della-notte.md` e `docs/domini/planner.md` (24/10/2026).
+**Stato:** in vigore in parte; accettata, 4/10/2026. Ricerca (esopianeti, variabili, AAVSO, TNS) non costruita: passo 44.6. Superata da ADR 0033: lo scarto dei frame lo sceglie l'utente (ADR 0032). ADR 0034 supera la Luna da -5° e i gradini 25/50%: di fabbrica ING 25/65% dall'orizzonte, modificabile in Impostazioni (Marco, 24/10/2026). La spec sta in `docs/domini/piano-della-notte.md` e `docs/domini/planner.md` (24/10/2026).
 
 ## Contesto
 

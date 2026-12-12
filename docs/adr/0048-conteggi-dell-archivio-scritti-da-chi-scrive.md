@@ -1,8 +1,8 @@
 # 0048 -- Conteggi sull'intero archivio scritti da chi scrive, con un segno di freschezza
 
-**Stato:** accettata, 21/11/2026 (passo 6.19; regola di Marco del 22/9/2026, "una lettura non
-calcola", e del 20/11/2026, "dati derivati materializzati"). Estende ADR 0047 a due conteggi che
-oggi si rifanno a ogni GET.
+**Stato:** in vigore; accettata, 21/11/2026 (passo 6.19; regola di Marco del 22/9/2026, "una lettura non
+calcola", e del 20/11/2026, "dati derivati materializzati"). Estende ADR 0047 ai conteggi dell'Archivio
+(tabelle `archive_*`). `camera_offsets` la riscrive `night_measures.rebuild`, senza ponte (ADR 0049).
 
 ## Contesto
 

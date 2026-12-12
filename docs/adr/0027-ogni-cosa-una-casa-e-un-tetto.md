@@ -1,6 +1,6 @@
 # 0027 -- Ogni cosa una casa e un tetto: piano, idee, Issue; niente coda
 
-**Stato:** accettata, 20/10/2026 (Marco). Proposta completa e fonti:
+**Stato:** in vigore in parte; accettata, 20/10/2026 (Marco). Proposta completa e fonti:
 https://claude.ai/artifact/UF76BGLvpxVWmgzXt98yDR. Superata in parte da ADR 0040: il piano in
 `docs/piano.json`, non `docs/piano.md`; tetto di CLAUDE.md 100 righe, non 200; ordine di 0040.
 

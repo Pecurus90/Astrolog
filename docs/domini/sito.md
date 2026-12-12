@@ -208,7 +208,7 @@ le tocca, nemmeno i frame senza coordinate che dentro ci sono per il sito della 
 frame con le coordinate della casa vecchia resta con loro
 (`test_moving_home_leaves_the_nights_of_the_other_sites_alone`). Ogni cambio del fuso di casa --
 anche la prima casa, e anche casa tolta -- riscrive la notte che i frame senza coordinate portano da
-quando sono entrati, e le risposte sui frame senza nome che la portano nella chiave (`spine/home_nights.py`,
+quando sono entrati, e la chiave dei frame senza nome (`frames.unnamed_key`; le risposte non portano la notte, ADR 0014 S2) (`spine/home_nights.py`,
 il contratto in `domini/spina-scan.md`), dietro, sul thread della pipeline subito dopo la risposta
 e a ogni suo giro, non dentro la richiesta (#16). Un cambio dei siti rimette in coda i frame fermi perche' il posto non si sapeva, ma solo quelli che quel cambio puo'
 sbloccare: entro 1 km da un sito nuovo, spostato o diventato casa; con una risposta che nomina un

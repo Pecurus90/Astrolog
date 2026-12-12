@@ -1,6 +1,6 @@
 # 0044 -- Il tilt e l'aberrazione fuori asse di ASTAP tornano accanto a Image Analysis <!-- software-ok -->
 
-**Stato:** accettata, 7/11/2026 (Marco: scelte del 6/11 al passo 32.1 e del 7/11 al passo 32.2).
+**Stato:** in vigore; accettata, 7/11/2026 (Marco: scelte del 6/11 al passo 32.1 e del 7/11 al passo 32.2).
 Corregge ADR 0042, che aveva tolto il tilt dalle HFD per zone, e ADR 0037 per la stessa riga:
 FWHMTilt e FWHMCurvature restano, il tilt di ASTAP torna accanto. <!-- software-ok -->
 

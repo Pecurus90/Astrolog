@@ -1,6 +1,6 @@
 # 0047 -- La Luna delle notti scritta da chi scrive, con la versione della formula
 
-**Stato:** accettata, 20/11/2026 (Marco, passo 6.16: "dati derivati materializzati con la versione
+**Stato:** in vigore; accettata, 20/11/2026 (Marco, passo 6.16: "dati derivati materializzati con la versione
 della formula"). Supera l'eccezione di `docs/domini/notti.md` del 23/9/2026, "la Luna di una notte
 passata si calcola, non si conserva".
 

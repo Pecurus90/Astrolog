@@ -1,7 +1,8 @@
 # 0004 -- Su Windows e Mac l'app e' un'app vera: Tauri 2 col backend come sidecar
 
-**Stato:** accettata, 4/9/2026; in vigore, aperto: la scelta fra Tauri ed Electron la chiude il
-prototipo. Updater precisato da Marco il 24/10/2026. Nessun file Tauri ne' Dockerfile ancora.
+**Stato:** in vigore, non costruito; accettata, 4/9/2026. La scelta fra Tauri ed Electron la
+chiude il prototipo (passo 47). Updater precisato da Marco il 24/10/2026. L'immagine Docker per il
+NAS esiste (`Dockerfile`); nessun file Tauri.
 
 ## Contesto
 

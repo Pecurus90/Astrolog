@@ -1,9 +1,9 @@
 # Il meteo -- contratto
 
-**Com'e' la notte, prima e dopo.** Prima: le prossime notti ora per ora, col verdetto, le ore utili
+**Com'e' la notte, prima e dopo.** Prima: le prossime notti ora per ora, col verdetto, le ore di posa
 e cio' che serve alla planetaria. Dopo: il meteo vero delle notti che hai ripreso, accanto ai
 frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`marginal`/`nogo`),
-*ore utili*, *misura*, *pesa*, *giudizio*; le notti da mezzogiorno a mezzogiorno nel fuso del sito sono di
+*ore di posa*, *misura*, *pesa*, *giudizio*; le notti da mezzogiorno a mezzogiorno nel fuso del sito sono di
 [`notti.md`](notti.md); le decisioni ereditate sul meteo, da verificare portandole, stanno in
 [`ereditato.md`](ereditato.md), sezione G.
 
@@ -45,7 +45,7 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
 | Lo storico non martella il servizio e non si riscrive: una chiamata per giro, al massimo un anno, una notte scritta resta com'e' | `test_one_call_per_round_covers_many_nights_of_a_site`, `test_a_call_never_asks_more_than_a_year`, `test_the_weather_of_a_night_is_written_once_and_never_again`, `test_a_silent_archive_waits_before_trying_again` |
 | Una notte che l'archivio non da' non ferma le successive: dopo un giro fallito la prima si chiede da sola, se fallisce ancora i giri dopo chiedono le notti che la seguono, e finite quelle si riparte da capo | `test_a_night_that_fails_its_call_does_not_stop_the_nights_after_it`, `test_two_failing_nights_in_a_row_do_not_stop_the_nights_after_them`, `test_a_lone_night_that_failed_twice_is_asked_again_when_the_archive_is_back` |
 | Una notte che l'archivio rifiuta da sola in tre giorni diversi non si chiede piu': le Notti dicono "meteo non disponibile" con la frase di Marco (22/11/2026); un archivio muto non conta, si riprova sempre | `test_a_night_the_archive_never_gives_is_no_longer_asked_and_says_unavailable`, `test_a_silent_archive_never_makes_a_night_unavailable`, *una notte che l'archivio non da' dice che AstroLog non lo chiede piu'* |
-| In Stanotte leggo il verdetto, le nuvole, le ore utili e l'accordo della notte in corso, col collegamento al Meteo | `test_tonight_tells_the_weather_of_the_night_under_way`, `test_tonight_without_a_forecast_says_nothing_of_the_weather`, *dice il verdetto, le ore utili, l'accordo e il vento in quota, e porta al Meteo* |
+| In Stanotte leggo il verdetto, le nuvole, le ore di posa e l'accordo della notte in corso, col collegamento al Meteo | `test_tonight_tells_the_weather_of_the_night_under_way`, `test_tonight_without_a_forecast_says_nothing_of_the_weather`, *dice il verdetto, le ore utili, l'accordo e il vento in quota, e porta al Meteo* |
 | Il vento in quota di una notte lo leggo accanto al solito del mio sito, non contro una soglia | `test_the_climate_of_a_site_is_a_year_of_nights_seen_in_their_own_hours`, `test_the_position_is_how_many_nights_in_ten_had_less_wind`, `test_the_forecast_says_where_each_night_falls_once_the_climate_is_there`, *il vento a 700 hPa si legge accanto al solito del sito (%s)* |
 | Il solito del sito si chiede una volta l'anno, e con poche notti non si scrive | `test_the_climate_is_asked_once_a_year`, `test_the_archive_is_asked_for_the_last_year_up_to_yesterday`, `test_too_few_nights_make_no_climate`, `test_a_year_too_short_is_not_asked_again_every_quarter_of_an_hour`, `test_a_silent_archive_waits_before_trying_again_and_writes_nothing` |
 
@@ -81,7 +81,7 @@ frame. Le parole vengono da [`glossario.md`](glossario.md) -- *verdetto* (`go`/`
   Marco, 6/11/2026). La stima non pesa (negli Altri fattori c'e' gia' il jet, con le stesse ore) e
   si ordina in fondo alle misure giudicate, come nella tavola v82.
 - **Piu' modelli con uno switch**: di fabbrica il modello che Open-Meteo sceglie per il posto
-  (`best_match`). Il riassunto -- verdetto, misure, ore utili -- si scrive per ogni modello quando
+  (`best_match`). Il riassunto -- verdetto, misure, ore di posa -- si scrive per ogni modello quando
   arriva la previsione, e lo switch legge soltanto.
 - **Il cielo di una notte in parole** (`sky_word`, `weather/verdict.py`): la copertura media nel buio
   in okta (WMO 2700, classi METAR): 0 sereno, 1-4 sparso (FEW, SCT), 5-7 molto (BKN), 8 coperto; 0 e 8 solo a cielo del
