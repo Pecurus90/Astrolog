@@ -83,7 +83,11 @@ passo 44.6. Una notte e' Deep sky **o** Ricerca, mai insieme [M 19/10].
 | regola | fonte | chi |
 |---|---|---|
 | **Un piano per setup, sito e notte** (mezzogiorno-mezzogiorno nel fuso del sito); la postazione non c'e' piu' | [M 9/12, D7] | AL |
-| La richiesta del plugin porta `setup_id`, `sito_id`, `night_id` facoltativi; senza: setup e sito predefiniti di AstroLog, la notte in corso o la prossima | accordo col plugin 12/12 | AL, PL |
+| Il setup lo sceglie l'utente **nel plugin**, una tendina per profilo di N.I.N.A.; la tendina legge `GET /api/v1/stanotte/setup` (`id`, `nome`, `sotto` «mono · ruota 7 filtri», `colore`, `ruota_posti`): i setup con un progetto aperto | [M 12/12, D13] | PL, AL |
+| La richiesta porta `setup_id` (intero >= 1; 0 nel plugin = nessuno), `sito_id`, `night_id` («AAAA-MM-GG») facoltativi e `nina` {`lat`, `lon`, `filtri`}. Senza `setup_id`: l'unico setup con progetti aperti; se sono piu' d'uno, o l'id non e' fra loro, 422 `setup_mancante` con la stessa lista della tendina | accordo col plugin 12/12 | AL, PL |
+| Sito: `sito_id`; se no il sito di AstroLog entro 1 km da `nina.lat/lon` (`site_of.site_at`); se no la casa, con un avviso. `lat` = `lon` = 0 vale «non scritto». Un sito senza fuso: 422 `sito_senza_fuso`; una notte passata: 422 `notte_passata` | [Ded] | AL |
+| Un filtro del piano che non e' in `nina.filtri`: un avviso, il piano parte lo stesso | [Ded] | AL |
+| La prima richiesta della notte compone il piano e lo salva; ogni richiesta segna l'ora («Chiesto dal plugin alle»); un cambio dopo dice «Cambiato dopo la richiesta: rigenera la sequenza.» | [M 12/12, D15] | AL |
 | **Avvio** = evento (tramonto, civile, nautico, astronomico) + scarto; **fine** = evento (alba astronomica, nautica, civile, levata) + scarto; per setup | [M 9/12] | AL, UT |
 | Evento mancante (estate): si scende all'evento che esiste (astronomico -> nautico -> civile -> tramonto o levata), detto; mai una notte senza fine | [Ded] | AL |
 | Nessun oggetto fuori all'avvio: l'avvio slitta a (primo oggetto che sale − avvio) | [M 9/12, D5] | AL |
@@ -99,9 +103,11 @@ Una rotta sola, `POST /api/v1/stanotte/piano`, corpo `{"modo": "auto"}` piu' i f
 | campo | cosa |
 |---|---|
 | `notte.avvio.ora_utc`, `notte.fine.ora_utc` | §5; accanto `evento` e `scarto_min` per chi guarda |
-| `blocchi[]`: `tipo`, `nome`, `ra_deg`, `dec_deg`, `inizio`, `fine` | `tipo` `oggetto` o `stelle`; il plugin oggi esegue solo `oggetto` |
-| `blocchi[].righe[]`: `filtro`, `posa_s`, `binning`, `pose_per_giro` | `filtro` manca solo per un setup senza ruota; `binning` intero sempre; `pose_per_giro` intero >= 1, obbligatorio |
-| `flat` | si'/no |
+| `blocchi[]`: `tipo`, `nome`, `ra_deg`, `dec_deg`, `inizio`, `fine` | `tipo` `oggetto` o `stelle`; il plugin oggi esegue solo `oggetto`; `inizio` comprende il cambio (puntamento, centratura, fuoco) |
+| `blocchi[].fasce[]`: `inizio`, `fine`, `righe[]` | sempre almeno una, contigue, in ordine dall'inizio alla fine del blocco; dove cambiano i filtri ammessi (Luna, crepuscolo). **Mai una fascia senza righe**: un tratto dove nessun filtro passa prende le righe della fascia prima (o dopo, all'inizio) e la pagina lo segna in rosso |
+| `blocchi[].fasce[].righe[]`: `filtro`, `posa_s`, `binning`, `pose_per_giro` | `filtro` manca solo per un setup senza ruota; `binning` intero sempre (mancante = 1); `pose_per_giro` intero >= 1, obbligatorio |
+| `flat` | si'/no del setup («Flat a fine notte») |
+| `avvisi[]` | frasi italiane pronte: niente buio, evento disceso, tempi del setup mancanti, blocchi tolti (progetto finito), filtro non nella ruota (solo con la ruota), sito di casa (anche senza coordinate o a 0, 0), stelle senza posto nel crepuscolo (D4) |
 
 Non ci sono, e il plugin li ignorerebbe: gain, offset, `dither_ogni`, regole di camera, fuoco,
 guida, sicurezza, verdetti del meteo, `plan_version`.
@@ -149,3 +155,6 @@ arrivate (domanda aperta del plugin a Marco). Flat: non si mandano, li trova la 
 | D10 | 12/12 | Chi modifica il piano | solo AstroLog; si congela alla generazione | §1 |
 | D11 | 12/12 | Frame per giro | dalle ore da riprendere, ritoccabili per la notte (non un rapporto scritto nel progetto: due case) | §3 |
 | D12 | 12/12 | Al posto di «Esporta per N.I.N.A.» | «N.I.N.A. legge questo piano col pulsante Genera sequenza del plugin. Se lo cambi dopo, rigenera la sequenza.» | [`piano-della-notte.md`](piano-della-notte.md) |
+| D13 | 12/12 | Quale setup legge il plugin | tendina nel plugin, una scelta per profilo di N.I.N.A. | §5 |
+| D14 | 12/12 | Flat | si'/no per setup, scritto dall'utente; numero e dark-flat dal profilo | §5, §6 |
+| D15 | 12/12 | Cosa sa AstroLog della sequenza | l'ora della richiesta, e se il piano e' cambiato dopo | §5 |

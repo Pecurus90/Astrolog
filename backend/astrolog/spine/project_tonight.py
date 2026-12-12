@@ -36,7 +36,7 @@ class State(StrEnum):
     NO_PLACE = "no_place"
 
 
-def _overlap_s(span: Span, lo: dt.datetime, hi: dt.datetime) -> float:
+def overlap_s(span: Span, lo: dt.datetime, hi: dt.datetime) -> float:
     """Seconds a time span shares with the interval lo-hi, 0 if apart."""
     return max((min(span[1], hi) - max(span[0], lo)).total_seconds(), 0.0)
 
@@ -47,7 +47,7 @@ def exposure_s(visible: Sequence[Span], hours: Sequence[dict]) -> int | None:
     kept = covered = 0.0
     for h in hours:
         at = dt.datetime.fromisoformat(h["at"])
-        seconds = sum(_overlap_s(s, at - HALF_HOUR, at + HALF_HOUR) for s in visible)
+        seconds = sum(overlap_s(s, at - HALF_HOUR, at + HALF_HOUR) for s in visible)
         if not seconds:
             continue
         if h.get("transparency") is None:

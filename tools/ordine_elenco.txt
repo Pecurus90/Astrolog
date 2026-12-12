@@ -1301,7 +1301,6 @@ vulture	backend/astrolog/pipeline/debayer.py	function vng
 vulture	backend/astrolog/pipeline/reading.py	function scan_once
 vulture	backend/astrolog/pipeline/roots.py	function add_root
 vulture	backend/astrolog/pipeline/trails.py	function trails
-vulture	backend/astrolog/spine/project_panels.py	function panel_centers
 vulture	backend/astrolog/spine/stages.py	function mark_pending
 vulture	backend/astrolog/spine/typeless.py	function answer_at
 vulture	backend/astrolog/spine/undated.py	function rig_nights

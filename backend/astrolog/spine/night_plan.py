@@ -1,0 +1,304 @@
+"""The night plan saved per setup, site and night (notte-col-plugin.md par. 1, 5): blocks, the
+plan before the last fill, two stamps; the rest is computed on every ask, never stale."""
+
+import datetime as dt
+import json
+import sqlite3
+from dataclasses import dataclass, replace
+from enum import StrEnum
+
+from ..clock import iso_z, now_iso, parse_iso
+from ..db import config
+from ..site_of import Site
+from . import night_compose, night_frame, night_setup, night_sky
+from .night_compose import Block
+from .night_sky import STEP_MIN, Candidate, NightSky
+
+# The shortest block the page lets a hand leave.
+HAND_MIN = 15  # [D tavola v97 389: a block dragged or stretched by hand keeps at least 15 min]
+# How near an edge snaps to a neighbour's change.
+SNAP_MIN = 8  # [D tavola v97 389: an edge within 8 min of a neighbour's change snaps to it]
+# A saved plan by setup, site and night.
+_READ = (
+    "SELECT blocks_json, before_json, changed_at, requested_at FROM night_plans"
+    " WHERE rig_key = ? AND site_id = ? AND night_date = ?"
+)
+# The first plan of a night, written once: two first askers write one.
+_FIRST = (
+    "INSERT INTO night_plans (rig_key, site_id, night_date, blocks_json, changed_at)"
+    " VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING"
+)
+# A changed plan, whole.
+_WRITE = (
+    "INSERT INTO night_plans (rig_key, site_id, night_date, blocks_json, before_json, changed_at)"
+    " VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (rig_key, site_id, night_date) DO UPDATE SET"
+    " blocks_json = excluded.blocks_json, before_json = excluded.before_json,"
+    " changed_at = excluded.changed_at"
+)
+# The plugin's ask, stamped alone.
+_ASKED = (
+    "UPDATE night_plans SET requested_at = ? WHERE rig_key = ? AND site_id = ? AND night_date = ?"
+)
+
+
+class Action(StrEnum):
+    """What the page asks: open, "Completa il piano", "Rifai il piano", "Annulla", put a block
+    (add, drag, stretch), take one out, write a row's frames per round for the night."""
+
+    OPEN = "open"
+    COMPLETE = "complete"
+    REDO = "redo"
+    REVERT = "revert"
+    PUT = "put"
+    REMOVE = "remove"
+    ROUNDS = "rounds"
+
+
+@dataclass(frozen=True, slots=True)
+class Saved:
+    """A saved plan: its blocks, the blocks before the last fill, its two stamps."""
+
+    blocks: tuple[Block, ...]
+    before: tuple[Block, ...] | None  # the plan before the last fill, for "Annulla"
+    changed_at: str
+    requested_at: str | None
+
+
+@dataclass(frozen=True)
+class Night:
+    """Everything one plan is computed from: setup, site, night, sky and candidates in order."""
+
+    rig_key: str
+    site: Site
+    rules: night_compose.Rules
+    sky: NightSky
+    candidates: tuple[Candidate, ...]
+
+    @property
+    def setup(self) -> night_setup.NightSetup:
+        """The setup's written night."""
+        return self.rules.setup
+
+    @property
+    def timing(self) -> night_compose.Timing:
+        """The sums of its written times."""
+        return self.rules.timing
+
+    @property
+    def prefs(self) -> config.Preferences:
+        """The Planner's preferences."""
+        return self.rules.prefs
+
+    @property
+    def key(self) -> tuple[str, int, str]:
+        """The saved plan's key."""
+        return self.rig_key, self.site.id, self.sky.frame.day
+
+    def candidate(self, b: Block) -> Candidate | None:
+        """The candidate a block shoots; None if its project is gone, finished or done. A star
+        block is the project's whole field, its first panel for a mosaic."""
+        if b.kind == "stelle":
+            return next(
+                (c for c in self.candidates if c.project_id == b.project_id and c.stars), None
+            )
+        return next((c for c in self.candidates if (c.project_id, c.panel) == b.key), None)
+
+
+def night(conn: sqlite3.Connection, rig_key: str, site: Site, day: str) -> Night:
+    """The night's sky and the setup's candidates in the proposals' order."""
+    ns = night_setup.read(conn, rig_key)
+    sky = night_sky.night_sky(site, night_frame.frame(site, day, ns))
+    cands = night_compose.ordered(night_sky.candidates(conn, sky, site, rig_key), sky)
+    rules = night_compose.Rules.of(ns, config.read(conn))
+    return Night(rig_key, site, rules, sky, tuple(cands))
+
+
+def _block_json(b: Block) -> dict:
+    """A block as saved: instants in UTC."""
+    return {
+        "id": b.id,
+        "kind": b.kind,
+        "project_id": b.project_id,
+        "panel": b.panel,
+        "start": iso_z(b.start),
+        "end": iso_z(b.end),
+        "by_hand": b.by_hand,
+        "per_round": [list(p) for p in b.per_round],
+    }
+
+
+def _block_of(d: dict) -> Block:
+    """A saved block back."""
+    start, end = parse_iso(d["start"]), parse_iso(d["end"])
+    assert start is not None and end is not None  # written by `_block_json`
+    return Block(
+        d["id"],
+        d["kind"],
+        d["project_id"],
+        d["panel"],
+        start,
+        end,
+        d["by_hand"],
+        tuple((k, n) for k, n in d["per_round"]),
+    )
+
+
+def _dump(blocks: tuple[Block, ...] | None) -> str | None:
+    """Blocks as JSON, None stays None."""
+    return None if blocks is None else json.dumps([_block_json(b) for b in blocks])
+
+
+def load(conn: sqlite3.Connection, key: tuple[str, int, str]) -> Saved | None:
+    """The saved plan, None if none was made for that setup, site and night."""
+    row = conn.execute(_READ, key).fetchone()
+    if row is None:
+        return None
+    before = None if row[1] is None else tuple(_block_of(d) for d in json.loads(row[1]))
+    return Saved(tuple(_block_of(d) for d in json.loads(row[0])), before, row[2], row[3])
+
+
+def _save(conn: sqlite3.Connection, n: Night, blocks: list[Block], before: tuple | None) -> None:
+    """Writes the blocks and the plan before them, stamping the change."""
+    conn.execute(_WRITE, (*n.key, _dump(tuple(blocks)), _dump(before), now_iso()))
+
+
+def for_plugin(conn: sqlite3.Connection, n: Night) -> Saved:
+    """The plan the plugin reads: the saved one, or the automatic one made and saved first. Two
+    first askers write once (the key holds); the ask is stamped alone, never over a change."""
+    if load(conn, n.key) is None:
+        blocks = night_compose.fill(n.sky, n.candidates, [], n.rules)
+        conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now_iso()))
+    conn.execute(_ASKED, (now_iso(), *n.key))
+    saved = load(conn, n.key)
+    assert saved is not None  # written just above
+    return saved
+
+
+@dataclass(frozen=True, slots=True)
+class Ask:
+    """The page's request beyond its action: which block, where, which row."""
+
+    block_id: str | None = None
+    project_id: int | None = None
+    panel: int = 0
+    start: dt.datetime | None = None
+    end: dt.datetime | None = None
+    filter_key: str | None = None
+    frames: int | None = None
+
+
+class PlanError(ValueError):
+    """The page asked for something the plan cannot do: the code says what."""
+
+    def __init__(self, code: str) -> None:
+        """`code`: block_not_found, candidate_not_found, nothing_to_undo, bad_span."""
+        super().__init__(code)
+        self.code = code
+
+
+def act(conn: sqlite3.Connection, n: Night, action: Action, ask: Ask) -> Saved:
+    """Applies the page's action and saves; "apri" writes nothing."""
+    saved = load(conn, n.key)
+    blocks = list(saved.blocks) if saved else []
+    if action == Action.OPEN:
+        return saved or Saved((), None, now_iso(), None)
+    if action == Action.REVERT:
+        if saved is None or saved.before is None:
+            raise PlanError("nothing_to_undo")
+        _save(conn, n, list(saved.before), None)
+    elif action in (Action.COMPLETE, Action.REDO):
+        kept = [b for b in blocks if n.candidate(b)] if action == Action.COMPLETE else []
+        filled = night_compose.fill(n.sky, n.candidates, kept, n.rules)
+        _save(conn, n, filled, tuple(blocks))
+    elif action == Action.ROUNDS:
+        _save(conn, n, _rounds(n, blocks, ask), saved.before if saved else None)
+    else:
+        changed = _put(n, blocks, ask) if action == Action.PUT else _remove(blocks, ask)
+        _save(conn, n, changed, None)  # a hand change ends what "Annulla" could undo
+    out = load(conn, n.key)
+    assert out is not None  # saved just above
+    return out
+
+
+def _find(blocks: list[Block], block_id: str | None) -> int:
+    """The index of the block asked for; PlanError if there is none."""
+    for i, b in enumerate(blocks):
+        if b.id == block_id:
+            return i
+    raise PlanError("block_not_found")
+
+
+def _remove(blocks: list[Block], ask: Ask) -> list[Block]:
+    """'Togli dal piano'."""
+    i = _find(blocks, ask.block_id)
+    return blocks[:i] + blocks[i + 1 :]
+
+
+def _rounds(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
+    """A row's frames per round for this night only (D11): the project is not touched; only a
+    row the block shoots."""
+    i = _find(blocks, ask.block_id)
+    c = n.candidate(blocks[i])
+    rows = {ln.filter_key for ln in (*c.lines, *c.stars)} if c else set()
+    if ask.filter_key not in rows or ask.frames is None or ask.frames < 1:
+        raise PlanError("bad_rounds")
+    mine = {**dict(blocks[i].per_round), ask.filter_key: ask.frames}
+    blocks[i] = replace(blocks[i], per_round=tuple(sorted(mine.items())))
+    return blocks
+
+
+def _put(n: Night, blocks: list[Block], ask: Ask) -> list[Block]:
+    """Add, drag or stretch: on the grid, at least `HAND_MIN`, a drag snapped to a neighbour's
+    change within `SNAP_MIN`; a star block stays one; placed by hand, so it loses the why."""
+    if ask.start is None or ask.end is None:
+        raise PlanError("bad_span")
+    start, end = _on_grid(ask.start), _on_grid(ask.end)
+    old = blocks.pop(_find(blocks, ask.block_id)) if ask.block_id is not None else None
+    put = old or Block("", "oggetto", ask.project_id or 0, ask.panel, start, end)
+    if n.candidate(put) is None:
+        raise PlanError("candidate_not_found")
+    if old is not None and end - start == old.end - old.start:  # a drag (tavola v97 392)
+        start, end = _snapped(n, blocks, start, end)
+    if end - start < dt.timedelta(minutes=HAND_MIN):
+        end = start + dt.timedelta(minutes=HAND_MIN)
+    new_id = old.id if old else _new_id(blocks, put.key)
+    blocks.append(replace(put, id=new_id, start=start, end=end, by_hand=True))
+    return sorted(blocks, key=lambda b: b.start)
+
+
+def _on_grid(t: dt.datetime) -> dt.datetime:
+    """To the nearest five minutes, as the page's arrows move."""
+    step = STEP_MIN * 60
+    epoch = t.timestamp()
+    return dt.datetime.fromtimestamp(round(epoch / step) * step, tz=dt.UTC)
+
+
+def _snapped(
+    n: Night, others: list[Block], start: dt.datetime, end: dt.datetime
+) -> tuple[dt.datetime, dt.datetime]:
+    """A dragged block whose edge is within `SNAP_MIN` of a neighbour plus the change lands on
+    it, whole (tavola v97 392)."""
+    change = dt.timedelta(minutes=n.timing.change_min)
+    near = dt.timedelta(minutes=SNAP_MIN)
+    for o in others:
+        if abs(start - (o.end + change)) <= near:
+            start, end = o.end + change, end + (o.end + change - start)
+        elif abs(end - (o.start - change)) <= near:
+            start, end = start + (o.start - change - end), o.start - change
+    return start, end
+
+
+def _new_id(blocks: list[Block], key: tuple[int, int]) -> str:
+    """A block id not taken: the candidate and a counter."""
+    taken = {b.id for b in blocks}
+    k = 0
+    while f"{key[0]}.{key[1]}.m{k}" in taken:
+        k += 1
+    return f"{key[0]}.{key[1]}.m{k}"
+
+
+def live(n: Night, saved: Saved) -> tuple[list[Block], list[Block]]:
+    """The saved blocks whose project still shoots, and those dropped: a project deleted,
+    finished or with nothing left (the page and the plugin say so)."""
+    kept = [b for b in saved.blocks if n.candidate(b)]
+    return kept, [b for b in saved.blocks if not n.candidate(b)]

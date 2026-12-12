@@ -50,6 +50,8 @@ ORDER BY n.night_date DESC, n.id DESC
 # module level: mutmut upper-cases SQL in functions, and SQLite ignores case; rows are read
 # as dicts for the same reason, `sqlite3.Row` ignores a key's case too
 
+# A project still being shot: the condition every reader of open projects composes.
+OPEN = "finished_at IS NULL"
 _FILTERS = "SELECT name, passband FROM filters"  # Every filter's name and band.
 _HOURS = "SELECT * FROM project_hours WHERE {}"  # Projects' hours per filter, `{}` a condition.
 _GOALS = "SELECT * FROM project_goals WHERE role = 'light' AND {}"  # stars have no goal
@@ -107,6 +109,16 @@ def _hours(conn: sqlite3.Connection, where: str, args: tuple[Any, ...]) -> dict[
             s["filter_name"], s["passband"] = names.get(s["filter_key"], (None, None))
         out[pid] = sorted(slots.values(), key=lambda s: (s["panel"], s["filter_key"]))
     return out
+
+
+def slots_by_project(conn: sqlite3.Connection) -> dict[int, list[dict]]:
+    """Every project's done and goals per (panel, filter), with the filter's name and band."""
+    return _hours(conn, _ALL, ())
+
+
+def filter_names(conn: sqlite3.Connection) -> dict[str, tuple[str, str]]:
+    """filter key -> (Gear's name, passband)."""
+    return _filters(conn)
 
 
 def goal_rows(slots: list[dict], panels: int) -> list[dict]:
@@ -171,6 +183,11 @@ def _bar(slots: list[dict], panels: int) -> list[dict]:
     return sorted(by.values(), key=lambda b: (-b["done_s"], b["filter_key"]))
 
 
+def shares_field(slots: list[dict]) -> bool:
+    """No panel has a goal of its own: each panel takes an even share of the field's."""
+    return not any(s.get("goal_s") and s["panel"] > 0 for s in slots)
+
+
 def panels(slots: list[dict], count: int) -> list[dict]:
     """Panels 1..count. With no panel goal at all each takes an even share of the whole
     field's (tavola Progetti); else each its own, null where it has none."""
@@ -178,7 +195,7 @@ def panels(slots: list[dict], count: int) -> list[dict]:
         return []
     own = {p for s in slots if s.get("goal_s") and (p := s["panel"]) > 0}
     whole = sum(s["goal_s"] for s in slots if s["panel"] == 0 and s.get("goal_s")) or None
-    share = None if own or whole is None else whole / count
+    share = whole / count if shares_field(slots) and whole is not None else None
     out = []
     for p in range(1, count + 1):
         mine = [s for s in slots if s["panel"] == p]

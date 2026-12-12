@@ -1786,6 +1786,51 @@ CREATE TABLE nina_camera_start (
   PRIMARY KEY (camera, band)
 ) STRICT, WITHOUT ROWID;
 
+-- DICHIARATO. Impostazioni > Setup, la notte del setup (piano-della-notte.md, "Impostazioni >
+-- Planner e setup"; notte-col-plugin.md par. 5): avvio e fine, tempi, flip, flat. NULL: non scritto.
+CREATE TABLE rig_night (
+  rig_key          TEXT PRIMARY KEY CHECK (rig_key <> ''),  -- come `projects.rig_key`
+  start_event      TEXT CHECK (start_event IN ('sunset', 'civil', 'nautical', 'astronomical')),
+  start_offset_min INTEGER CHECK (start_offset_min BETWEEN -180 AND 180),
+  end_event        TEXT CHECK (end_event IN ('astronomical', 'nautical', 'civil', 'sunrise')),
+  end_offset_min   INTEGER CHECK (end_offset_min BETWEEN -180 AND 180),
+  cool_min         REAL CHECK (cool_min >= 0),    -- raffreddamento della camera
+  unpark_min       REAL CHECK (unpark_min >= 0),
+  open_min         REAL CHECK (open_min >= 0),    -- apertura di tetto o coperchio; 0: non c'e'
+  park_min         REAL CHECK (park_min >= 0),
+  close_min        REAL CHECK (close_min >= 0),
+  warm_min         REAL CHECK (warm_min >= 0),    -- riscaldamento della camera
+  slew_min         REAL CHECK (slew_min >= 0),    -- puntamento e centratura, per oggetto
+  focus_min        REAL CHECK (focus_min >= 0),   -- un autofocus
+  filter_s         REAL CHECK (filter_s >= 0),    -- un cambio filtro
+  dither_s         REAL CHECK (dither_s >= 0),    -- un dither col settle
+  download_s       REAL CHECK (download_s >= 0),  -- scaricamento di un frame
+  focus_every_h    REAL CHECK (focus_every_h > 0),
+  flip_min         REAL CHECK (flip_min >= 0),
+  panel_s          REAL CHECK (panel_s >= 0),     -- spostamento fra pannelli
+  flat_min         REAL CHECK (flat_min >= 0),    -- flat di un filtro
+  flat_on          INTEGER CHECK (flat_on IN (0, 1)),  -- «Flat a fine notte»
+  -- dal profilo di N.I.N.A. (Options > Imaging), scritti dall'utente
+  flip_pause_min   REAL CHECK (flip_pause_min >= 0),
+  flip_after_min   REAL CHECK (flip_after_min >= 0),
+  flip_max_min     REAL CHECK (flip_max_min >= 0),
+  CHECK ((start_event IS NULL) = (start_offset_min IS NULL)),
+  CHECK ((end_event IS NULL) = (end_offset_min IS NULL))
+) STRICT;
+
+-- DICHIARATO. Il piano di una notte per setup e sito (notte-col-plugin.md par. 1, 5): i blocchi
+-- messi dal piano o a mano; il resto (fasce, conto, conflitti) si ricalcola a ogni richiesta.
+CREATE TABLE night_plans (
+  rig_key      TEXT NOT NULL,     -- come `projects.rig_key`
+  site_id      INTEGER NOT NULL REFERENCES sites (id) ON DELETE CASCADE,
+  night_date   TEXT NOT NULL,     -- la data della sera nel fuso del sito (`clock.night_date`)
+  blocks_json  TEXT NOT NULL CHECK (json_valid(blocks_json)),
+  before_json    TEXT CHECK (before_json IS NULL OR json_valid(before_json)),  -- prima di Completa/Rifai
+  changed_at   TEXT NOT NULL,     -- l'ultima modifica
+  requested_at TEXT,              -- l'ultima richiesta del plugin; NULL: mai chiesto
+  PRIMARY KEY (rig_key, site_id, night_date)
+) STRICT;
+
 -- RILEVATO. Progetto di ogni frame grezzo (planner.md, "Avanzamento"; `spine/project_frames.py`):
 -- stesso oggetto e setup, centro nel campo. Pannello 0: non mosaico, non risolto o campo ignoto.
 CREATE TABLE project_frames (

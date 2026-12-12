@@ -1,0 +1,169 @@
+"""Il blocco del Piano della notte (piano-della-notte.md, "La linea del tempo", "Conflitti in
+rosso", "Totali ed export"; tavola v97 470-506, 674-684): fasce, conto, perche', conflitti, flip,
+totali. Numeri e istanti: le parole le scrive la pagina."""
+
+import datetime as dt
+from dataclasses import replace
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pytest
+
+from astrolog.db import config
+from astrolog.db.connect import connect
+from astrolog.site_of import Site
+from astrolog.spine import night_block, night_compose, night_frame, night_sky
+from astrolog.spine.night_compose import Block, Rules
+from astrolog.spine.night_setup import NightSetup
+from night_bench import M31, M42, progetto, riga, setup
+
+ROMA = ZoneInfo("Europe/Rome")
+CASA = Site(1, "Casa", 45.5455, 11.5354, "Europe/Rome", None)
+
+
+@pytest.fixture
+def db(db_path):
+    conn = connect(db_path)
+    for nome, banda in (("L", "L"), ("R", "R"), ("Ha", "HA")):
+        conn.execute(
+            "INSERT INTO filters(name, passband, created_at) VALUES(?, ?, 'ora')", (nome, banda)
+        )
+    yield conn
+    conn.close()
+
+
+def _t(ora, minuti=0, giorno=12):
+    return dt.datetime(2026, 12, giorno, ora, minuti, tzinfo=ROMA)
+
+
+def _cand(db, centro=M31, righe=(("l", 10), ("ha", 10)), giorno="2026-12-12", slug="m-31"):
+    _, key = setup(db, camera=f"cam-{slug}")
+    p = progetto(db, key, centro, slug=slug)
+    for f, ore in righe:
+        riga(db, p, f, ore)
+    sky = night_sky.night_sky(CASA, night_frame.frame(CASA, giorno, NightSetup()))
+    (c,) = night_sky.candidates(db, sky, CASA, key)
+    return sky, c
+
+
+def _blocco(c, da, a, **altro):
+    return Block("b", "oggetto", c.project_id, c.panel, da, a, **altro)
+
+
+def test_a_block_is_cut_where_the_allowed_rows_change(db):
+    sky, c = _cand(db)
+    tutti = np.ones_like(c.allowed)
+    meta = sky.index(_t(21))
+    tutti[meta:, 0] = False  # L solo fino alle 21
+    c = replace(c, allowed=tutti)
+    fasce = night_block.bands(_blocco(c, _t(19), _t(23)), c, sky)
+    assert [(f.start, f.end) for f in fasce] == [(_t(19), _t(21)), (_t(21), _t(23))]
+    assert [[ln.filter_key for ln, _ in f.rows] for f in fasce] == [["l", "ha"], ["ha"]]
+
+
+def test_a_stretch_where_nothing_may_shoot_keeps_the_rows_before_it(db):
+    sky, c = _cand(db)
+    vuoto = np.ones_like(c.allowed)
+    vuoto[sky.index(_t(21)) :, :] = False
+    c = replace(c, allowed=vuoto)
+    (fascia,) = night_block.bands(_blocco(c, _t(19), _t(23)), c, sky)
+    assert len(fascia.rows) == 2
+
+
+def test_frames_per_round_written_for_the_night_win(db):
+    sky, c = _cand(db)
+    c = replace(c, allowed=np.ones_like(c.allowed))
+    b = _blocco(c, _t(19), _t(23), per_round=(("l", 4),))
+    (fascia,) = night_block.bands(b, c, sky)
+    assert dict((ln.filter_key, n) for ln, n in fascia.rows) == {"l": 4, "ha": 1}
+
+
+def test_the_count_shoots_round_after_round_until_the_end(db):
+    sky, c = _cand(db, righe=(("l", 10),))
+    c = replace(c, allowed=np.ones_like(c.allowed), transit=None)
+    b = _blocco(c, _t(19), _t(20))
+    prefs = config.read(db)
+    parti = night_block.bands(b, c, sky)
+    assert night_block.count(b, parti, c, Rules.of(NightSetup(), prefs), True).frames == {"l": 12}
+    tempi = NightSetup(download_s=10.0, dither_s=20.0)
+    conto = night_block.count(b, parti, c, Rules.of(tempi, prefs), True)
+    assert conto.frames == {"l": 10}  # 3600 // (300 + 10 + 20)
+    assert (conto.downloads, conto.dithers) == (10, 10)
+
+
+def test_the_flip_costs_its_minutes_when_the_transit_falls_inside(db):
+    sky, c = _cand(db, righe=(("l", 10),))
+    c = replace(c, allowed=np.ones_like(c.allowed), transit=_t(19, 30))
+    b = _blocco(c, _t(19), _t(20))
+    prefs = config.read(db)
+    conto = night_block.count(
+        b, night_block.bands(b, c, sky), c, Rules.of(NightSetup(flip_min=10.0), prefs), True
+    )
+    assert conto.flip
+    assert conto.frames == {"l": 10}  # (3600 - 600) // 300
+
+
+def test_why_the_transit_or_leaving_and_nothing_by_hand(db):
+    sky, c = _cand(db, centro=M42, righe=(("l", 10),), slug="m-42")
+    prefs = config.read(db)
+    t = c.transit
+    b = _blocco(c, t - dt.timedelta(hours=1), t + dt.timedelta(hours=1))
+    perche = night_block.why(b, night_block.bands(b, c, sky), c, sky, prefs)
+    assert [w.kind for w in perche] == ["transit"]
+    giu = next(i for i in range(sky.index(t), len(c.up)) if not c.up[i])
+    fine = sky.at(giu)
+    b = _blocco(c, fine - dt.timedelta(hours=1), fine)
+    perche = night_block.why(b, night_block.bands(b, c, sky), c, sky, prefs)
+    assert [(w.kind, w.at, w.altitude_deg) for w in perche] == [("setting", fine, 30)]
+    mano = replace(b, by_hand=True)
+    assert night_block.why(mano, night_block.bands(mano, c, sky), c, sky, prefs) == []
+
+
+def test_why_the_moon_splits_broad_and_narrow(db):
+    sky, c = _cand(db)
+    fasce = np.ones_like(c.allowed)
+    fasce[sky.index(_t(22)) :, 0] = False
+    c = replace(c, allowed=fasce, transit=None)
+    b = _blocco(c, _t(19), _t(23))
+    perche = night_block.why(b, night_block.bands(b, c, sky), c, sky, config.read(db))
+    assert perche[0].kind == "moon_first"
+    assert (perche[0].at, perche[0].first, perche[0].then) == (_t(22), ("L", "Ha"), ("Ha",))
+
+
+def test_conflicts_overlap_below_and_the_flip_in_the_pause(db):
+    sky, c = _cand(db, centro=M42, righe=(("ha", 10),), slug="m-42")
+    prefs = config.read(db)
+    t = c.transit
+    b = _blocco(c, t - dt.timedelta(hours=1), t + dt.timedelta(minutes=3))
+    altro = replace(b, id="x", start=t)
+    tempi = NightSetup(flip_pause_min=10.0, flip_min=5.0)
+    tipi = [
+        x.kind for x in night_block.conflicts(b, c, [(altro, "M 31")], sky, Rules.of(tempi, prefs))
+    ]
+    assert tipi == ["overlap", "flip_pause"]
+    presto = _blocco(c, _t(19), _t(20))
+    (giu,) = night_block.conflicts(presto, c, [], sky, Rules.of(NightSetup(), prefs))
+    assert (giu.kind, giu.altitude_deg) == ("below", 30)
+    assert giu.at == _t(19)
+
+
+def test_the_full_moon_near_m42_is_a_broadband_conflict(db):
+    sky, c = _cand(db, centro=M42, righe=(("l", 10),), giorno="2026-12-24", slug="m-42")
+    b = _blocco(c, _t(23, giorno=24), _t(1, giorno=25))
+    conflitti = night_block.conflicts(b, c, [], sky, Rules.of(NightSetup(), config.read(db)))
+    (luna,) = [x for x in conflitti if x.kind == "moon"]
+    assert luna.moon_deg < luna.need_deg
+
+
+def test_totals_split_the_night(db):
+    sky, c = _cand(db)
+    tempi = NightSetup(cool_min=10.0, slew_min=5.0, park_min=2.0, flat_on=True, flat_min=3.0)
+    t = night_compose.timing(tempi)
+    b = _blocco(c, _t(19), _t(21))
+    tot = night_block.totals([b], sky, t, tempi, filters_used=2)
+    notte = (sky.frame.end.at - sky.frame.start.at).total_seconds()
+    assert tot.planned_s == 7200
+    assert tot.overhead_s == (10 + 5 + 2 + 2 * 3) * 60
+    assert tot.free_s == round(notte - 7200 - tot.overhead_s)
+    assert 0 < tot.dark_s < notte
+    assert tot.flat

@@ -1,0 +1,332 @@
+"""Shapes of the night plan's routes: the plugin's in its contract's Italian words (aliases,
+notte-col-plugin.md par. 6), the page's and the settings' in the API's English."""
+
+from typing import Literal
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+
+from ..spine.night_plan import Action
+
+# The plugin's words are its contract (par. 6): the code reads English, the wire Italian.
+_WIRE = ConfigDict(populate_by_name=True, serialize_by_alias=True)
+# Minutes and seconds are never negative; a written 0 says "this setup has no such step".
+_TIME = Field(default=None, ge=0)
+# An offset past three hours would move the night to another event: the event is the choice.
+_OFFSET = Field(default=None, ge=-180, le=180)  # [D notte-col-plugin.md par. 5: within 3 h]
+
+
+class NightSetupIn(BaseModel):
+    """A setup's night, written whole: a field not sent is cleared. Null: not written."""
+
+    start_event: Literal["sunset", "civil", "nautical", "astronomical"] | None = Field(
+        default=None, description="Avvio: tramonto, fine del civile, del nautico, dell'astronomico."
+    )
+    start_offset_min: int | None = _OFFSET
+    end_event: Literal["astronomical", "nautical", "civil", "sunrise"] | None = Field(
+        default=None, description="Fine: alba astronomica, nautica, civile, levata."
+    )
+    end_offset_min: int | None = _OFFSET
+    cool_min: float | None = _TIME
+    unpark_min: float | None = _TIME
+    open_min: float | None = _TIME
+    park_min: float | None = _TIME
+    close_min: float | None = _TIME
+    warm_min: float | None = _TIME
+    slew_min: float | None = Field(default=None, ge=0, description="Puntamento e centratura.")
+    focus_min: float | None = _TIME
+    filter_s: float | None = _TIME
+    dither_s: float | None = Field(default=None, ge=0, description="Dither col settle.")
+    download_s: float | None = _TIME
+    focus_every_h: float | None = Field(default=None, gt=0, description="Un autofocus ogni.")
+    flip_min: float | None = _TIME
+    panel_s: float | None = _TIME
+    flat_min: float | None = Field(default=None, ge=0, description="Flat di un filtro.")
+    flat_on: bool | None = Field(default=None, description="'Flat a fine notte'.")
+    flip_pause_min: float | None = _TIME
+    flip_after_min: float | None = _TIME
+    flip_max_min: float | None = _TIME
+
+
+class NightSetupOut(NightSetupIn):
+    """The setup's night as written."""
+
+    rig_id: int
+
+
+class PlannableSetup(BaseModel):
+    """One setup of the dropdown: id to send back as `setup_id`, name, the line under it."""
+
+    model_config = _WIRE
+    id: int
+    name: str = Field(alias="nome", description="The setup's name as Attrezzatura titles it.")
+    sub_line: str = Field(alias="sotto", description="'mono / ruota 7 filtri', for the plugin.")
+    colour: bool | None = Field(alias="colore", description="Null: the camera's type is unknown.")
+    wheel_slots: int | None = Field(alias="ruota_posti", description="Null: no filter wheel.")
+
+
+class PlannableSetups(BaseModel):
+    """Answer of `/stanotte/setup`."""
+
+    setup: list[PlannableSetup] = Field(description="Setups with an open project, by name.")
+
+
+class NinaProfile(BaseModel):
+    """What N.I.N.A.'s profile says: where it is and which filters the wheel holds."""
+
+    model_config = _WIRE
+    lat: float | None = None
+    lon: float | None = None
+    filters: list[str] | None = Field(default=None, alias="filtri")
+
+
+class PluginAsk(BaseModel):
+    """The plugin's ask: `setup_id` from its dropdown; site and night optional."""
+
+    model_config = _WIRE
+    mode: Literal["auto"] = Field(default="auto", alias="modo")
+    setup_id: int | None = Field(default=None, ge=1)
+    site_id: int | None = Field(default=None, alias="sito_id")
+    night_id: str | None = Field(default=None, description="AAAA-MM-GG; absent: tonight.")
+    profile: NinaProfile | None = Field(default=None, alias="nina")
+
+
+class PluginRow(BaseModel):
+    """A row of a band: `filtro` absent on a setup without a wheel."""
+
+    model_config = _WIRE
+    filter: str | None = Field(default=None, alias="filtro")
+    exposure_s: float = Field(alias="posa_s")
+    binning: int
+    per_round: int = Field(ge=1, alias="pose_per_giro")
+
+
+class PluginBand(BaseModel):
+    """A stretch of a block with the same rows; never empty: an empty round ends at once."""
+
+    model_config = _WIRE
+    start: str = Field(alias="inizio")
+    end: str = Field(alias="fine")
+    rows: list[PluginRow] = Field(min_length=1, alias="righe")
+
+
+class PluginBlock(BaseModel):
+    """A block: `inizio` includes the change (slew, centre, focus); bands contiguous in order."""
+
+    model_config = _WIRE
+    kind: Literal["oggetto", "stelle"] = Field(alias="tipo")
+    name: str = Field(alias="nome")
+    ra_deg: float
+    dec_deg: float
+    start: str = Field(alias="inizio")
+    end: str = Field(alias="fine")
+    bands: list[PluginBand] = Field(min_length=1, alias="fasce")
+
+
+class PluginEdge(BaseModel):
+    """One end of the night: UTC instant, event used (null: the window's edge), offset."""
+
+    model_config = _WIRE
+    at_utc: str = Field(alias="ora_utc")
+    event: str | None = Field(alias="evento")
+    offset_min: int = Field(alias="scarto_min")
+
+
+class PluginNight(BaseModel):
+    """Start and end; null for a night without dark."""
+
+    model_config = _WIRE
+    start: PluginEdge | None = Field(alias="avvio")
+    end: PluginEdge | None = Field(alias="fine")
+
+
+class PluginPlan(BaseModel):
+    """The plan the plugin reads (par. 6): instants with their offset, ready Italian warnings."""
+
+    model_config = _WIRE
+    night: PluginNight = Field(alias="notte")
+    blocks: list[PluginBlock] = Field(alias="blocchi")
+    flat: bool = Field(description="'Flat a fine notte' of the setup.")
+    warnings: list[str] = Field(alias="avvisi")
+
+
+class PageAsk(BaseModel):
+    """The page's ask: which plan, which action, and what the action needs."""
+
+    setup_id: int | None = Field(default=None, ge=1)
+    site_id: int | None = None
+    night_id: str | None = None
+    action: Action = Action.OPEN
+    block_id: str | None = Field(default=None, description="put (drag, stretch), remove, rounds.")
+    project_id: int | None = Field(default=None, description="put: a new block's project.")
+    panel: int = 0
+    start: AwareDatetime | None = Field(default=None, description="put: with its offset.")
+    end: AwareDatetime | None = None
+    filter_key: str | None = Field(
+        default=None, description="rounds: a row the block shoots, else 422 bad_rounds."
+    )
+    frames: int | None = Field(default=None, ge=1, description="rounds: frames per round tonight.")
+
+
+class Row(BaseModel):
+    """A row of a band with its frames per round."""
+
+    filter_key: str
+    filter: str | None
+    exposure_s: float
+    binning: int
+    per_round: int
+
+
+class Band(BaseModel):
+    """A stretch of a block where the same rows shoot."""
+
+    start: str
+    end: str
+    rows: list[Row]
+
+
+class Times(BaseModel):
+    """A count's part: how many and each one's seconds."""
+
+    n: int
+    s: float
+
+
+class CountRow(BaseModel):
+    """A filter's frames in the block."""
+
+    filter: str | None
+    frames: int
+    exposure_s: float
+
+
+class Count(BaseModel):
+    """'Ha 12 x 300 s / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min': null, not written."""
+
+    rows: list[CountRow]
+    dither: Times | None
+    download: Times | None
+    filter_change: Times | None
+    autofocus: Times | None
+    flip_min: float | None
+    length_s: int
+
+
+class Why(BaseModel):
+    """A reason of the block's hour; the page words it."""
+
+    kind: Literal["transit", "setting", "horizon", "twilight", "moon_first", "moon_after"]
+    at: str | None
+    first: list[str]
+    then: list[str]
+    altitude_deg: int | None
+
+
+class Conflict(BaseModel):
+    """A broken rule, in red; the page words it."""
+
+    kind: Literal["overlap", "below", "horizon", "moon", "flip_pause"]
+    at: str | None
+    other: str | None
+    moon_deg: int | None
+    need_deg: int | None
+    altitude_deg: int | None
+
+
+class Flip(BaseModel):
+    """The flip zone: the pause before the transit to the latest flip after it."""
+
+    transit: str
+    start: str
+    end: str
+    length_min: float | None
+
+
+class Block(BaseModel):
+    """A planned block with all it holds."""
+
+    id: str
+    kind: Literal["oggetto", "stelle"]
+    project_id: int
+    panel: int
+    panels: int
+    name: str
+    start: str
+    end: str
+    by_hand: bool
+    transit: str | None
+    bands: list[Band]
+    count: Count
+    why: list[Why]
+    conflicts: list[Conflict]
+    flip: Flip | None
+
+
+class ToShoot(BaseModel):
+    """A filter's seconds still to shoot, margin included."""
+
+    filter_key: str
+    filter: str | None
+    s: int
+
+
+class MoonBandSpan(BaseModel):
+    """A Moon band's seconds it may shoot tonight, from and to."""
+
+    band: str
+    exposure_s: int
+    start: str | None
+    end: str | None
+
+
+class Proposal(BaseModel):
+    """'Cosa si fa stanotte': one project, in the proposals' order."""
+
+    project_id: int
+    name: str
+    closes: bool
+    exposure_s: int
+    to_shoot: list[ToShoot]
+    moon_bands: list[MoonBandSpan]
+    planned: bool
+    panels: int
+    panels_planned: int
+
+
+class Totals(BaseModel):
+    """Seconds of the night by part."""
+
+    dark_s: int
+    planned_s: int
+    overhead_s: int = Field(description="Start, a change per block, closing and flats.")
+    free_s: int
+    flat: bool
+
+
+class Edge(BaseModel):
+    """One end of the night: the event asked, the one used (null: the window's edge)."""
+
+    asked: str
+    event: str | None
+    offset_min: int
+    at: str
+
+
+class PagePlan(BaseModel):
+    """The whole plan for the page."""
+
+    setup_id: int
+    site_id: int
+    night: str
+    start: Edge | None
+    end: Edge | None
+    dark_returns: str | None
+    blocks: list[Block]
+    proposals: list[Proposal]
+    totals: Totals
+    missing_times: list[str] = Field(description="Setup fields not written: 'Scrivi i tempi'.")
+    dropped: int = Field(description="Saved blocks of projects finished or done.")
+    revertible: bool
+    changed_at: str | None
+    requested_at: str | None = Field(description="'Chiesto dal plugin alle'.")
+    changed_after_request: bool = Field(description="'Cambiato dopo la richiesta'.")

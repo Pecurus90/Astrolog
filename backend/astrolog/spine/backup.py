@@ -16,7 +16,7 @@ from ..db.transaction import transaction
 from ..pipeline import roots
 from ..pipeline.recognise import SAMPLE_FILES
 from ..selection import rewrite as selection_rewrite
-from . import declarations, gear, gear_usage, previews, project_write, site_requeue
+from . import declarations, gear, gear_usage, night_setup, previews, project_write, site_requeue
 
 log = logging.getLogger(__name__)
 
@@ -204,7 +204,7 @@ def has_answers(data: dict[str, Any]) -> bool:
 _ANSWERS: Final = (
     "config", "sites", "folders", "instruments", "filters", "header_aliases", "declarations",
     "camera_biases", "previews", "selection_rules", "selection_formulas", "projects",
-    "project_offer_answers", "nina_camera_start",
+    "project_offer_answers", "nina_camera_start", "rig_night",
 )  # fmt: skip
 
 
@@ -227,6 +227,7 @@ def summary(data: dict[str, Any]) -> dict[str, Any]:
                 "projects",
                 "project_offer_answers",
                 "nina_camera_start",
+                "rig_night",
             )  # fmt: skip
         ),
     }
@@ -363,6 +364,8 @@ _SELECTION: Final = (
     ("project_offer_answers", ("catalog_slug", "rig_key", "answered_at")),
     # Impostazioni > N.I.N.A., by camera name
     ("nina_camera_start", ("camera", "band", "gain", "offset", "binning")),
+    # Impostazioni > Setup, the setup's night (piano-della-notte.md)
+    ("rig_night", ("rig_key", *night_setup.FIELDS)),
 )  # fmt: skip
 
 

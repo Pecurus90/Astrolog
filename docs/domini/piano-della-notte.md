@@ -213,7 +213,10 @@ ripartito). Il piano e' salvato per setup, sito e notte; lo modifica solo AstroL
 chiede una volta al clic su «Genera sequenza» e da li' e' congelato. Al posto di «Esporta per
 N.I.N.A.» la riga «N.I.N.A. legge questo piano col pulsante Genera sequenza del plugin. Se lo
 cambi dopo, rigenera la sequenza.» (Marco 12/12). Niente «letto da N.I.N.A.»: il plugin non lo
-dice. Forma della risposta, frame per giro, ore da riprendere, provvisorie e «Segnarlo come
+dice; AstroLog sa solo l'ora della richiesta: «Chiesto dal plugin alle 21:12» e, se il piano
+cambia dopo, «Cambiato dopo la richiesta: rigenera la sequenza.» (giallo; Marco 12/12). La prima
+richiesta della notte, senza un piano salvato, compone il piano automatico e lo salva.
+«Annulla» torna al piano prima dell'ultimo «Completa» o «Rifai»; un cambio a mano lo chiude. Forma della risposta, frame per giro, ore da riprendere, provvisorie e «Segnarlo come
 finito?»: [`notte-col-plugin.md`](notte-col-plugin.md) §2, §3, §6. Crepuscolo e Luna per filtro li
 applica AstroLog (soglie di [`planner.md`](planner.md), ADR 0034): ogni filtro arriva gia' nelle sue
 ore. Per la Ricerca (44.6, quando il plugin la fara'): transiti e minimi con posa di AstroLog,
@@ -229,6 +232,8 @@ non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
   la Luna cambia cosa si riprende, non rovina la notte (Marco, 20/10/2026).
 - **Luna per oggetto**: la lorentziana per filtro delle soglie del Planner
   ([`planner.md`](planner.md), *Le soglie dell'utente*); ogni filtro solo nelle ore in cui passa.
+  Nel piano la distanza dalla Luna si legge ogni 5 minuti (le fasce del blocco); l'eta' della Luna
+  e la carta della notte della Dashboard restano a mezzanotte.
 
 ### Impostazioni › Planner e setup
 
@@ -241,7 +246,9 @@ non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
 - **Tempi della notte, per setup** (Marco, 9/12/2026: supera «per postazione»), scritti
   dall'utente: il plugin ripartito non manda passi ne' durate (12/12). Senza numeri: vuoti, fonte
   «nessuna convenzione: scegli tu» (nessuna fonte da' tempi standard; Target Scheduler non li
-  stima); «Scrivi tempi larghi: il margine sta dentro il numero.».
+  stima); «Scrivi tempi larghi: il margine sta dentro il numero.». Un tempo non scritto vale zero
+  nel piano e la pagina lo dice («Scrivi i tempi in Impostazioni»). Avvio e fine non scritti:
+  fine del crepuscolo civile la sera, suo inizio la mattina.
   - Avvio e chiusura (min): «Raffreddamento della camera» · «Unpark» · «Apertura» · «Park» ·
     «Chiusura» · «Riscaldamento della camera» (tetto o coperchio: 0 se non c'e');
   - Per oggetto (min): «Puntamento e centratura» · «Autofocus»;
@@ -250,7 +257,11 @@ non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
     opzione, che l'utente tiene uguale; passo 44.5) · «Scaricamento del frame» (s) ·
     «Un autofocus ogni» (ore, stima) · «Meridian flip» (min) · «Spostamento fra pannelli» (s) ·
     «Flat e dark-flat per filtro» (min). Ricerca: `prep_s` e `seq_s` col passo 44.6.
-- **Flat**: nel piano solo si'/no; numero e modo dal profilo di N.I.N.A. (ADR-001 del plugin).
+- **Flat**: nel piano solo si'/no, **per setup**, «Flat a fine notte: Si' / No» nella stessa carta
+  (Marco 12/12); con Si' la chiusura conta «Flat per filtro» per ogni filtro della notte. Numero e
+  modo dal profilo di N.I.N.A. (ADR-001 del plugin).
+- **Margine per gli scarti**: uno per l'app, chiave `planner_margin_pct`, 25 % come l'Exposure
+  Throttle di Target Scheduler (125 %).
   Dark dalla libreria dell'utente; l'app non gestisce i file di calibrazione.
 - **Ricerca**: «Supernove piu' brillanti di» mag 17. Le chiavi AAVSO e TNS stanno in Impostazioni ›
   Servizi, con Meteoblue ([`navigazione.md`](navigazione.md)).

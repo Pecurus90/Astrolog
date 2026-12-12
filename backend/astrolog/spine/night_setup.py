@@ -1,0 +1,138 @@
+"""A setup's night, written by the user (piano-della-notte.md; notte-col-plugin.md par. 5), and
+the setups a night plan can be made for: the plugin's dropdown."""
+
+import sqlite3
+from dataclasses import dataclass, fields
+from enum import StrEnum
+from typing import Any
+
+from . import project_read, rigs
+
+
+class StartEvent(StrEnum):
+    """What the night starts from, lightest first: sunset, end of civil, nautical, astronomical."""
+
+    SUNSET = "sunset"
+    CIVIL = "civil"
+    NAUTICAL = "nautical"
+    ASTRONOMICAL = "astronomical"
+
+
+class EndEvent(StrEnum):
+    """What the night ends at, darkest first: astronomical dawn, nautical, civil, sunrise."""
+
+    ASTRONOMICAL = "astronomical"
+    NAUTICAL = "nautical"
+    CIVIL = "civil"
+    SUNRISE = "sunrise"
+
+
+@dataclass(frozen=True, slots=True)
+class NightSetup:
+    """One setup's night as written; None: not written ("nessuna convenzione: scegli tu")."""
+
+    start_event: StartEvent | None = None
+    start_offset_min: int | None = None
+    end_event: EndEvent | None = None
+    end_offset_min: int | None = None
+    cool_min: float | None = None
+    unpark_min: float | None = None
+    open_min: float | None = None
+    park_min: float | None = None
+    close_min: float | None = None
+    warm_min: float | None = None
+    slew_min: float | None = None
+    focus_min: float | None = None
+    filter_s: float | None = None
+    dither_s: float | None = None
+    download_s: float | None = None
+    focus_every_h: float | None = None
+    flip_min: float | None = None
+    panel_s: float | None = None
+    flat_min: float | None = None
+    flat_on: bool | None = None
+    flip_pause_min: float | None = None
+    flip_after_min: float | None = None
+    flip_max_min: float | None = None
+
+
+FIELDS = tuple(f.name for f in fields(NightSetup))  # the table's columns after `rig_key`
+# A setup's written night.
+_READ = f"SELECT {', '.join(FIELDS)} FROM rig_night WHERE rig_key = ?"  # noqa: S608
+# A setup's night, written whole.
+_WRITE = (
+    f"INSERT INTO rig_night (rig_key, {', '.join(FIELDS)})"  # noqa: S608 - constant columns
+    f" VALUES (?{', ?' * len(FIELDS)}) ON CONFLICT (rig_key) DO UPDATE SET "
+    + ", ".join(f"{f} = excluded.{f}" for f in FIELDS)
+)
+# Columns read back as an enum or a bool, not as SQLite stores them.
+_KINDS = {"start_event": StartEvent, "end_event": EndEvent, "flat_on": bool}
+
+
+def read(conn: sqlite3.Connection, rig_key: str) -> NightSetup:
+    """The setup's night; every field None when nothing is written."""
+    row = conn.execute(_READ, (rig_key,)).fetchone()
+    if row is None:
+        return NightSetup()
+    values = dict(zip(FIELDS, row, strict=True))
+    for name, kind in _KINDS.items():
+        if values[name] is not None:
+            values[name] = kind(values[name])
+    return NightSetup(**values)
+
+
+def write(conn: sqlite3.Connection, rig_key: str, values: dict[str, Any]) -> None:
+    """Whole: a field not sent is cleared. ValueError for an event without its offset."""
+    for side in ("start", "end"):
+        if (values.get(f"{side}_event") is None) != (values.get(f"{side}_offset_min") is None):
+            raise ValueError(f"{side}: evento e scarto vanno insieme")
+    row = [values.get(f) for f in FIELDS]
+    row[FIELDS.index("flat_on")] = None if values.get("flat_on") is None else int(values["flat_on"])
+    conn.execute(_WRITE, (rig_key, *row))
+
+
+@dataclass(frozen=True, slots=True)
+class Plannable:
+    """A setup with open projects: the plugin's dropdown and the page's."""
+
+    id: int
+    rig_key: str
+    name: str
+    colour: bool | None  # None: the camera's type is not known
+    wheel_slots: int | None  # None: no filter wheel chosen for the setup
+
+
+# Setup keys with at least one open project.
+_OPEN = f"SELECT DISTINCT rig_key FROM projects WHERE {project_read.OPEN}"  # noqa: S608
+_SLOTS = "SELECT slots FROM instruments WHERE id = ?"  # a filter wheel's slots
+# A camera's type: mono or colour.
+_CAMERA = "SELECT camera_type FROM instruments WHERE id = ?"
+# A setup's camera.
+_RIG_CAMERA = "SELECT camera_id FROM rigs WHERE id = ?"
+
+
+def plannable(conn: sqlite3.Connection) -> list[Plannable]:
+    """Every setup with an open project, by name: a plan has nothing to put in the others."""
+    open_keys = {r[0] for r in conn.execute(_OPEN)}
+    names = rigs.titles(conn)
+    out = []
+    for key, row in rigs.rigs_with_keys(conn):
+        if key in open_keys:
+            out.append(_plannable(conn, row["id"], key, names[row["id"]]))
+    return sorted(out, key=lambda p: (p.name, p.id))
+
+
+def _plannable(conn: sqlite3.Connection, rig_id: int, key: str, name: str) -> Plannable:
+    """One setup's colour and wheel: the camera's type, the wheel the user chose for it."""
+    wheel = rigs.chosen_for(conn, rig_id).get("filter_wheel")
+    slots = None if wheel is None else conn.execute(_SLOTS, (wheel,)).fetchone()[0]
+    camera = conn.execute(_RIG_CAMERA, (rig_id,)).fetchone()[0]
+    kind = None if camera is None else conn.execute(_CAMERA, (camera,)).fetchone()[0]
+    return Plannable(rig_id, key, name, None if kind is None else kind == "color", slots)
+
+
+def sub_line(colour: bool | None, wheel_slots: int | None) -> str:
+    """'mono / ruota 7 filtri', "a colori / senza ruota": the plugin shows it."""
+    kind = {True: "a colori", False: "mono", None: "camera"}[colour]
+    wheel = "senza ruota" if wheel_slots is None else f"ruota {wheel_slots} filtri"
+    return f"{kind} · {wheel}"  # glifo-ok: board sep

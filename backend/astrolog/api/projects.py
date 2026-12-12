@@ -53,7 +53,7 @@ def _ahead(conn: sqlite3.Connection) -> None:
     conn.commit()
 
 
-def _rig_key(conn: sqlite3.Connection, rig_id: int) -> str:
+def rig_key_by_id(conn: sqlite3.Connection, rig_id: int) -> str:
     """The stable key of a rig by id; 404 `rig_not_found`."""
     for key, r in rigs.rigs_with_keys(conn):
         if r["id"] == rig_id:
@@ -159,7 +159,7 @@ def create_project(
     404 `object_not_found`, `rig_not_found`; 422 `moving_object` for a body or a comet;
     409 `project_exists` with its `project_id`, one per object and rig."""
     _object_or_raise(conn, body.catalog_slug)
-    key = _rig_key(conn, body.rig_id)
+    key = rig_key_by_id(conn, body.rig_id)
     try:
         with transaction(conn):
             project_id = project_write.insert(
@@ -186,7 +186,7 @@ def _edit(conn: sqlite3.Connection, project_id: int, body: ProjectEdit, sent: se
     if "rig_id" in sent and body.rig_id is not None:
         conn.execute(
             "UPDATE projects SET rig_key = ? WHERE id = ?",
-            (_rig_key(conn, body.rig_id), project_id),
+            (rig_key_by_id(conn, body.rig_id), project_id),
         )
     if "framing" in sent:
         sets = ", ".join(f'"{k}" = ?' for k in _FRAMING)
@@ -243,7 +243,7 @@ def edit_project(
     except sqlite3.IntegrityError as err:
         row = conn.execute("SELECT catalog_slug FROM projects WHERE id = ?", (project_id,))
         slug = row.fetchone()[0]
-        _exists_or_raise(conn, err, slug, _rig_key(conn, body.rig_id or 0))
+        _exists_or_raise(conn, err, slug, rig_key_by_id(conn, body.rig_id or 0))
     _ahead(conn)
     return _detail(conn, project_id)
 

@@ -1,0 +1,131 @@
+"""La notte di un setup (piano-della-notte.md, "Impostazioni > Planner e setup"; notte-col-plugin.md
+par. 5): tempi, flip e flat scritti dall'utente per setup; l'elenco dei setup per la tendina del
+plugin (Marco, 12/12/2026)."""
+
+import pytest
+
+from astrolog.db.connect import connect
+from astrolog.spine import backup, night_setup, rigs
+from astrolog.vocab.instruments import InstrumentKind
+from night_bench import M31, progetto, setup
+
+
+@pytest.fixture
+def db(db_path):
+    conn = connect(db_path)
+    yield conn
+    conn.close()
+
+
+def test_a_setup_without_written_times_has_none(db):
+    _, key = setup(db)
+    got = night_setup.read(db, key)
+    assert got.slew_min is None
+    assert got.flat_on is None
+    assert got.start_event is None
+
+
+def test_written_times_come_back_and_a_rewrite_replaces_them(db):
+    _, key = setup(db)
+    night_setup.write(
+        db,
+        key,
+        {"slew_min": 4.0, "flat_on": True, "start_event": "nautical", "start_offset_min": 10},
+    )
+    night_setup.write(db, key, {"slew_min": 5.0})
+    got = night_setup.read(db, key)
+    assert got.slew_min == 5.0
+    assert got.flat_on is None  # whole: what is not sent is cleared
+    assert got.start_event is None
+
+
+def test_an_event_without_its_offset_is_refused(db):
+    _, key = setup(db)
+    with pytest.raises(ValueError, match="start"):
+        night_setup.write(db, key, {"start_event": "nautical"})
+
+
+def test_only_setups_with_open_projects_are_plannable(db):
+    rig, key = setup(db)
+    altro, altra_key = setup(
+        db, ottica="RedCat 51", camera="ASI533MC", colore=True, ruota=None, focale=250.0
+    )
+    setup(db, ottica="TS 130", camera="ASI294MM", focale=910.0)
+    progetto(db, key, M31)
+    progetto(db, altra_key, M31, slug="m-42")
+    progetto(db, altra_key, M31, slug="m-45", finito="2026-12-01T10:00:00Z")
+    got = {s.id: s for s in night_setup.plannable(db)}
+    assert set(got) == {rig, altro}
+    assert got[rig].rig_key == key
+    assert (got[rig].colour, got[rig].wheel_slots) == (False, 7)
+    assert (got[altro].colour, got[altro].wheel_slots) == (True, None)
+
+
+def test_the_backup_brings_the_setup_night_back(db):
+    _, key = setup(db)
+    night_setup.write(db, key, {"slew_min": 4.0, "flat_on": False})
+    data = backup.collect(db, this_machine=True)
+    db.execute("DELETE FROM rig_night")
+    backup.restore(db, data)
+    got = night_setup.read(db, key)
+    assert (got.slew_min, got.flat_on) == (4.0, False)
+
+
+def test_a_renamed_camera_keeps_the_setup_night(db):
+    _, key = setup(db)
+    night_setup.write(db, key, {"slew_min": 4.0})
+    rigs.follow_piece(db, InstrumentKind.CAMERA, "ASI2600MM", "ZWO ASI2600MM Pro")
+    assert night_setup.read(db, "Esprit 100|ZWO ASI2600MM Pro|550.0").slew_min == 4.0
+
+
+@pytest.mark.parametrize(
+    ("colore", "ruota", "sotto"),
+    [
+        (False, 7, "mono · ruota 7 filtri"),
+        (True, None, "a colori · senza ruota"),
+        (False, None, "mono · senza ruota"),
+    ],
+)
+def test_the_line_under_the_name(colore, ruota, sotto):
+    assert night_setup.sub_line(colore, ruota) == sotto
+
+
+def test_settings_route_reads_and_writes_whole(client_vuoto, db_path):
+    with connect(db_path) as conn:
+        rig, key = setup(conn)
+    r = client_vuoto.put(f"/api/v1/settings/setup/{rig}/night", json={"slew_min": 3, "flip_min": 4})
+    assert r.status_code == 200
+    got = client_vuoto.get(f"/api/v1/settings/setup/{rig}/night").json()
+    assert got["slew_min"] == 3
+    assert got["flip_min"] == 4
+    assert got["park_min"] is None
+
+
+def test_settings_route_refuses_an_unknown_setup_and_bad_numbers(client_vuoto, db_path):
+    assert client_vuoto.get("/api/v1/settings/setup/99/night").status_code == 404
+    with connect(db_path) as conn:
+        rig, _ = setup(conn)
+    assert (
+        client_vuoto.put(f"/api/v1/settings/setup/{rig}/night", json={"slew_min": -1}).status_code
+        == 422
+    )
+    r = client_vuoto.put(f"/api/v1/settings/setup/{rig}/night", json={"start_event": "nautical"})
+    assert r.status_code == 422
+
+
+def test_the_plugin_dropdown_lists_the_plannable_setups(client_vuoto, db_path):
+    with connect(db_path) as conn:
+        rig, key = setup(conn)
+        progetto(conn, key, M31)
+    got = client_vuoto.get("/api/v1/stanotte/setup").json()
+    assert got == {
+        "setup": [
+            {
+                "id": rig,
+                "nome": "Esprit 100 · ASI2600MM",
+                "sotto": "mono · ruota 7 filtri",
+                "colore": False,
+                "ruota_posti": 7,
+            }
+        ]
+    }

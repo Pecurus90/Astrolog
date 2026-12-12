@@ -6,8 +6,8 @@ U usanza di comunita' (forum, blog, un solo operatore: reale ma debole), D metod
 un'altra disciplina applicato ai nostri dati (statistica, fisica...), M misura nostra,
 P decisione di Marco, T tecnico (non una regola).
 
-Valori: 511; senza fonte: 0.
-Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; T tecnico: 149.
+Valori: 518; senza fonte: 0.
+Fonti: C norma: 235; U usanza: 11; D metodo: 51; M misura: 24; P decisione: 54; T tecnico: 149.
 
 ## Valori e tabelle nel codice (`backend/astrolog`)
 
@@ -50,6 +50,12 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | NightMeasures.site_bortle | `le=9,` | C Bortle 2001: nine classes |
+
+### api/models_night_plan.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| _OFFSET | `Field(default=None, ge=-180, le=180)` | D notte-col-plugin.md par. 5: within 3 h |
 
 ### api/models_planner.py
 
@@ -276,6 +282,7 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 
 | simbolo | valore | fonte |
 |---|---|---|
+| _MARGIN_PCT | `125 - 100` | C Target Scheduler, Exposure Throttle: 125% of the desired exposures are taken |
 | KEYS | `"planner_alt_deg": Key(int, 30, "massa d'aria 2 (AAVSO, IRAF)"),` | C AAVSO, IRAF: airmass 2, 30 degrees |
 | KEYS | `"planner_min_min": Key(int, 60, "nessuna convenzione: scegli tu"),` | P docs/domini/planner.md |
 | KEYS | `"planner_season_pct": Key(int, 67, "nessuna convenzione: scegli tu ...` | P docs/domini/planner.md |
@@ -308,6 +315,7 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | RANGES | `(1, 20),` | T |
 | RANGES | `"planner_stars_frames": (1, 1000),` | T |
 | RANGES | `"planner_stars_s": (1, 1800),` | T |
+| RANGES | `"planner_margin_pct": (0, 100),` | T |
 | RANGES | `"moon_broad_deg": (0, 180),` | T |
 | RANGES | `"moon_broad_days": (1, 15),` | T |
 | RANGES | `"moon_oiii_deg": (0, 180),` | T |
@@ -1029,6 +1037,13 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 |---|---|---|
 | MIN_SHARE | `0.25` | P docs/domini/mosaico.md |
 
+### spine/night_compose.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| LAST_FRAME_MIN | `2` | D notte-col-plugin.md par. 5: the last block ends 2 min early, last save |
+| START_SLOTS | `3` | D tavola v97 368: a block may start where 15 free, usable minutes follow |
+
 ### spine/night_detail.py
 
 | simbolo | valore | fonte |
@@ -1041,6 +1056,19 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | simbolo | valore | fonte |
 |---|---|---|
 | VERSION | `2` | T |
+
+### spine/night_plan.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| HAND_MIN | `15` | D tavola v97 389: a block dragged or stretched by hand keeps at least 15 min |
+| SNAP_MIN | `8` | D tavola v97 389: an edge within 8 min of a neighbour's change snaps to it |
+
+### spine/night_sky.py
+
+| simbolo | valore | fonte |
+|---|---|---|
+| STEP_MIN | `5` | D tavola v97 Piano della notte: blocks move by 5 min, arrows by 5 |
 
 ### spine/nights.py
 

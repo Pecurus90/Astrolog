@@ -1,0 +1,180 @@
+"""The two answers of a night plan from the same saved blocks: the page's whole view, and the
+plugin's plan (notte-col-plugin.md par. 6: one answer, no gain, offset, dither or versions)."""
+
+import datetime as dt
+from collections.abc import Sequence
+from dataclasses import asdict
+
+from ..clock import iso_z
+from . import night_block
+from .night_frame import Edge
+from .night_plan import Night, Saved
+from .night_sky import Line
+from .night_view import Planned, at, block_view, planned, proposals
+
+
+def _first_shot(n: Night, blocks: Sequence[Planned]) -> dt.datetime | None:
+    """Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first
+    block, less its change and the start's steps; never before the night's start."""
+    f = n.sky.frame
+    if f.start is None:
+        return None
+    if not blocks:
+        return f.start.at
+    lead = dt.timedelta(minutes=n.timing.start_min + n.timing.change_min)
+    return max(f.start.at, min(p.block.start for p in blocks) - lead)
+
+
+def _edge(n: Night, edge: Edge | None, slid: dt.datetime | None) -> dict | None:
+    """One end of the night: the event asked, the one used (a descent says so), the instant."""
+    if edge is None:
+        return None
+    return {
+        "asked": edge.asked.value,
+        "event": None if edge.event is None else edge.event.value,
+        "offset_min": edge.offset_min,
+        "at": at(n, slid or edge.at),
+    }
+
+
+def _plugin_edge(edge: Edge | None, slid: dt.datetime | None) -> dict | None:
+    """One end of the night for the plugin: UTC instant, event used, offset."""
+    if edge is None:
+        return None
+    return {
+        "ora_utc": iso_z(slid or edge.at),
+        "evento": None if edge.event is None else edge.event.value,
+        "scarto_min": edge.offset_min,
+    }
+
+
+def _filters_used(blocks: Sequence[Planned]) -> int:
+    """Distinct filters the night shoots: one set of flats each."""
+    return len({ln.filter_key for p in blocks for x in p.bands for ln, _ in x.rows})
+
+
+def page(n: Night, saved: Saved, has_wheel: bool) -> dict:
+    """Everything the page shows; the page writes the words."""
+    blocks, dropped = planned(n, saved)
+    f = n.sky.frame
+    tot = night_block.totals(
+        [p.block for p in blocks], n.sky, n.timing, n.setup, _filters_used(blocks)
+    )
+    changed_after = bool(saved.requested_at) and saved.changed_at > (saved.requested_at or "")
+    return {
+        "night": f.day,
+        "start": _edge(n, f.start, _first_shot(n, blocks)),
+        "end": _edge(n, f.end, None),
+        "dark_returns": f.dark_returns,
+        "blocks": [block_view(n, p, blocks, has_wheel) for p in blocks],
+        "proposals": proposals(n, blocks),
+        "totals": asdict(tot),
+        "missing_times": list(n.timing.missing),
+        "dropped": len(dropped),
+        "revertible": saved.before is not None,
+        "changed_at": saved.changed_at if saved.blocks or saved.before else None,
+        "requested_at": saved.requested_at,
+        "changed_after_request": changed_after,
+    }
+
+
+def plugin(
+    n: Night,
+    saved: Saved,
+    notes: list[str],
+    profile_filters: Sequence[str] | None,
+    has_wheel: bool,
+) -> dict:
+    """The plan the plugin reads (par. 6): bands always, at least one row each; a block starts
+    with its change, when the sequence slews, centres and focuses. No wheel: rows unfiltered."""
+    blocks, dropped = planned(n, saved)
+    f = n.sky.frame
+    change = dt.timedelta(minutes=n.timing.change_min)
+    out_blocks = [_plugin_block(n, p, change, has_wheel) for p in blocks]
+    filters = profile_filters if has_wheel else None
+    warnings = [*notes, *_warnings(n, blocks, dropped, filters), *_star_warnings(n, blocks)]
+    start = _first_shot(n, blocks)
+    return {
+        "notte": {"avvio": _plugin_edge(f.start, start), "fine": _plugin_edge(f.end, None)},
+        "blocchi": out_blocks,
+        "flat": bool(n.setup.flat_on),
+        "avvisi": warnings,
+    }
+
+
+def _plugin_block(n: Night, p: Planned, change: dt.timedelta, has_wheel: bool) -> dict:
+    """One block for N.I.N.A.: name, centre, start (its change included), end, bands."""
+    start = p.block.start - change
+    bands = []
+    for i, x in enumerate(p.bands):
+        bands.append(
+            {
+                "inizio": at(n, start if i == 0 else x.start),
+                "fine": at(n, x.end),
+                "righe": [_plugin_row(ln, k, has_wheel) for ln, k in x.rows],
+            }
+        )
+    return {
+        "tipo": p.block.kind,
+        "nome": p.cand.name,
+        "ra_deg": p.cand.ra_deg,
+        "dec_deg": p.cand.dec_deg,
+        "inizio": at(n, start),
+        "fine": at(n, p.block.end),
+        "fasce": bands,
+    }
+
+
+def _plugin_row(ln: Line, frames: int, has_wheel: bool) -> dict:
+    """A row: `filtro` only on a setup with a wheel (par. 6)."""
+    row = {"posa_s": ln.exposure_s, "binning": ln.binning, "pose_per_giro": frames}
+    if has_wheel and ln.filter_key:
+        row["filtro"] = ln.filter_name or ln.filter_key
+    return row
+
+
+# The plugin shows these as N.I.N.A. warnings: ready Italian sentences, the only words the
+# backend writes, because the plugin is not a page of the app.
+def _warnings(
+    n: Night, blocks: Sequence[Planned], dropped: Sequence, profile_filters: Sequence[str] | None
+) -> list[str]:
+    """What the user should know before generating: no dark, descents, missing times, dropped
+    blocks, filters the profile's wheel lacks."""
+    f = n.sky.frame
+    out = []
+    if f.start is None:
+        out.append("Nessun buio stanotte: niente piano.")
+        return out
+    for edge, word in ((f.start, "avvio"), (f.end, "fine")):
+        if edge is not None and edge.event != edge.asked:
+            out.append(f"L'evento di {word} non c'e' stanotte: si usa il successivo.")
+    if n.timing.missing:
+        out.append("Mancano dei tempi del setup in Impostazioni: nel piano valgono zero.")
+    if dropped:
+        out.append(f"Blocchi tolti: {len(dropped)}, progetto finito o senza ore da riprendere.")
+    if profile_filters is not None:
+        have = set(profile_filters)
+        for name in sorted(
+            {
+                ln.filter_name or ln.filter_key
+                for p in blocks
+                for x in p.bands
+                for ln, _ in x.rows
+                if ln.filter_key and ln.filter_name not in have
+            }
+        ):
+            out.append(f"Il filtro {name} del piano non e' nella ruota del profilo di N.I.N.A.")
+    return out
+
+
+def _star_warnings(n: Night, blocks: Sequence[Planned]) -> list[str]:
+    """Planned projects that ask for stars and got no star block: no free twilight (D4)."""
+    if n.sky.frame.start is None:
+        return []
+    kinds: dict[int, set[str]] = {}
+    for p in blocks:
+        kinds.setdefault(p.block.project_id, set()).add(p.block.kind)
+    names = {c.name for c in n.candidates if c.stars and kinds.get(c.project_id) == {"oggetto"}}
+    return [
+        f"Le stelle di {x} non sono nel piano: niente posto nel crepuscolo." for x in sorted(names)
+    ]

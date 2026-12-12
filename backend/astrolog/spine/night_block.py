@@ -1,0 +1,273 @@
+"""What a planned block holds (piano-della-notte.md; tavola v97 470-506, 674-684): bands, count,
+why, conflicts, flip, and the night's totals. Numbers and instants: the page writes the words."""
+
+import datetime as dt
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from ..db import config
+from ..ephemeris import moon
+from ..units import SECONDS_PER_HOUR, angular_separations_deg
+from ..vocab.filters import MoonBand
+from .night_compose import Block, Rules, Timing, per_round
+from .night_setup import NightSetup
+from .night_sky import Candidate, Line, NightSky
+from .project_tonight import overlap_s
+
+
+@dataclass(frozen=True, slots=True)
+class Band:
+    """A stretch of a block where the same rows may shoot, and their frames per round."""
+
+    start: dt.datetime
+    end: dt.datetime
+    rows: tuple[tuple[Line, int], ...]  # (row, frames per round)
+
+
+@dataclass
+class Count:
+    """'Ha 12 x 300 s = 1 h / dither 4 x 34 s / filtro 8 s / autofocus 1 x 3 min -> 1 h 05'."""
+
+    frames: dict[str, int] = field(default_factory=dict)  # filter key -> frames in the block
+    dithers: int = 0
+    downloads: int = 0
+    filter_changes: int = 0
+    focuses: int = 0
+    flip: bool = False
+
+
+def bands(b: Block, c: Candidate, sky: NightSky) -> list[Band]:
+    """The block cut where the allowed rows change. A stretch where none may shoot (a block put
+    by hand) keeps the rows of the stretch before it, or after it: the conflict says why."""
+    s, e = sky.index(b.start), sky.index(b.end)
+    if e <= s:
+        return []
+    keys = [frozenset(int(j) for j in np.flatnonzero(c.allowed[i])) for i in range(s, e)]
+    filled = _fill_gaps(keys) or [frozenset(range(len(c.lines)))] * len(keys)
+    out: list[Band] = []
+    run_from = 0
+    for i in range(1, len(filled) + 1):
+        if i == len(filled) or filled[i] != filled[run_from]:
+            lines = [c.lines[j] for j in sorted(filled[run_from])]
+            start = b.start if run_from == 0 else sky.at(s + run_from)
+            end = b.end if i == len(filled) else sky.at(s + i)
+            out.append(Band(start, end, _with_rounds(lines, b)))
+            run_from = i
+    return out
+
+
+def _fill_gaps(keys: list[frozenset[int]]) -> list[frozenset[int]] | None:
+    """Empty stretches take the rows before them, or after them at the start; None: all empty."""
+    if not any(keys):
+        return None
+    out = list(keys)
+    last = next(k for k in out if k)
+    for i, k in enumerate(out):
+        out[i] = k or last
+        last = out[i]
+    return out
+
+
+def _with_rounds(lines: Sequence[Line], b: Block) -> tuple[tuple[Line, int], ...]:
+    """Each row with its frames per round: the user's for this night where written (D11)."""
+    rounds = per_round(lines)
+    mine = dict(b.per_round)
+    rows = [ln for ln in lines if ln.filter_key in rounds or ln.filter_key in mine]
+    return tuple((ln, mine.get(ln.filter_key, rounds.get(ln.filter_key, 1))) for ln in rows)
+
+
+def count(
+    b: Block,
+    parts: Sequence[Band],
+    c: Candidate,
+    rules: Rules,
+    wheel: bool,
+) -> Count:
+    """The block's frames, round by round in each band until its end, with the round's own
+    overheads; an autofocus every N hours; the flip when the transit falls inside."""
+    ns, prefs = rules.setup, rules.prefs
+    out = Count()
+    out.flip = c.transits_in(b.start, b.end) and ns.flip_min is not None
+    lost = (ns.flip_min or 0.0) * 60 if out.flip else 0.0
+    every = max(1, prefs.nina_dither_every)
+    for part in parts:
+        length = (part.end - part.start).total_seconds() - lost
+        lost = 0.0
+        lap = _round_s(part, ns, every, wheel)
+        laps = int(length // lap) if lap > 0 else 0
+        for ln, n in part.rows:
+            out.frames[ln.filter_key] = out.frames.get(ln.filter_key, 0) + laps * n
+        frames = laps * sum(n for _, n in part.rows)
+        out.downloads += frames
+        out.dithers += frames // every
+        out.filter_changes += laps * len(part.rows) if wheel and len(part.rows) > 1 else 0
+    if ns.focus_every_h and ns.focus_min:
+        hours = (b.end - b.start).total_seconds() / SECONDS_PER_HOUR
+        out.focuses = int(hours // ns.focus_every_h)
+    return out
+
+
+def _round_s(part: Band, ns: NightSetup, every: int, wheel: bool) -> float:
+    """One round's seconds: frames and their download, dithers every N, filter changes."""
+    frames = sum(n for _, n in part.rows)
+    s = sum(n * (ln.exposure_s + (ns.download_s or 0.0)) for ln, n in part.rows)
+    s += frames / every * (ns.dither_s or 0.0)
+    if wheel and len(part.rows) > 1:
+        s += len(part.rows) * (ns.filter_s or 0.0)
+    return s
+
+
+@dataclass(frozen=True, slots=True)
+class Why:
+    """One reason of a block's hour (PN, "Il perche' dell'ora"): the page words it."""
+
+    kind: str  # transit | setting | horizon | twilight | moon_first | moon_after
+    at: dt.datetime
+    first: tuple[str, ...] = ()  # filter names shot first
+    then: tuple[str, ...] = ()  # filter names from `at` on
+    altitude_deg: int | None = None
+
+
+def why(
+    b: Block, parts: Sequence[Band], c: Candidate, sky: NightSky, prefs: config.Preferences
+) -> list[Why]:
+    """Only for a block the plan put: moved by hand it loses the line (PN 114)."""
+    if b.by_hand or b.kind != "oggetto" or not parts:
+        return []
+    out = []
+    s = sky.index(b.start)
+    if sky.sky[s].value != "dark":
+        out.append(Why("twilight", b.start, first=_names(parts[0])))
+    out += _moon_why(parts)
+    if c.transits_in(b.start, b.end):
+        out.append(Why("transit", c.transit))
+    else:
+        out += _leaving(b, c, sky, prefs)
+    return out
+
+
+def _names(part: Band) -> tuple[str, ...]:
+    """The band's filter names, as the wheel carries them."""
+    return tuple(ln.filter_name or ln.filter_key for ln, _ in part.rows)
+
+
+def _moon_why(parts: Sequence[Band]) -> list[Why]:
+    """'Ha con la Luna, RGB dopo le 01:30' / "LRGB prima della Luna, Ha dalle 23:40": the first
+    change between broad and narrow rows."""
+    for a, z in zip(parts, parts[1:], strict=False):
+        broad_a = any(ln.band == MoonBand.BROAD for ln, _ in a.rows)
+        broad_z = any(ln.band == MoonBand.BROAD for ln, _ in z.rows)
+        if broad_a != broad_z:
+            kind = "moon_first" if broad_a else "moon_after"
+            return [Why(kind, z.start, first=_names(a), then=_names(z))]
+    return []
+
+
+def _leaving(b: Block, c: Candidate, sky: NightSky, prefs: config.Preferences) -> list[Why]:
+    """'prima che scenda: sotto 30 deg alle 23:10', or behind the horizon: the block ends where the
+    object leaves the floor."""
+    e = sky.index(b.end)
+    if e < len(c.up) and not c.up[e] and c.up[max(0, e - 1)]:
+        kind = "horizon" if c.walled[e] else "setting"
+        return [Why(kind, b.end, altitude_deg=prefs.planner_alt_deg)]
+    return []
+
+
+@dataclass(frozen=True, slots=True)
+class Conflict:
+    """A broken rule on a block (PN, "Conflitti in rosso"): the page words it."""
+
+    kind: str  # overlap | below | horizon | moon | flip_pause
+    at: dt.datetime | None = None
+    other: str | None = None  # the other block's name
+    moon_deg: int | None = None
+    need_deg: int | None = None
+    altitude_deg: int | None = None
+
+
+def conflicts(
+    b: Block,
+    c: Candidate,
+    others: Sequence[tuple[Block, str]],
+    sky: NightSky,
+    rules: Rules,
+) -> list[Conflict]:
+    """Only decided rules: overlap, under the floor, the Moon for broadband, the flip in the
+    pause before the meridian (tavola 506). The weather is never a conflict."""
+    ns, prefs = rules.setup, rules.prefs
+    out = [
+        Conflict("overlap", other=name)
+        for o, name in others
+        if o.id != b.id and o.start < b.end and b.start < o.end
+    ]
+    s, e = sky.index(b.start), sky.index(b.end)
+    down = [i for i in range(s, e) if not c.up[i]]
+    if down:
+        kind = "horizon" if c.walled[down[0]] else "below"
+        out.append(Conflict(kind, at=sky.at(down[0]), altitude_deg=prefs.planner_alt_deg))
+    out += _moon_conflict(c, s, e, sky, prefs)
+    if _flip_in_pause(b, c, ns):
+        out.append(Conflict("flip_pause"))
+    return out
+
+
+def _moon_conflict(
+    c: Candidate, s: int, e: int, sky: NightSky, prefs: config.Preferences
+) -> list[Conflict]:
+    """'Luna a 38 deg: in banda larga servono 45 deg.': a broadband row with the Moon up and nearer
+    than its rule, anywhere in the block."""
+    if not any(ln.band == MoonBand.BROAD for ln in c.lines) or e <= s:
+        return []
+    up = sky.moon_alt[s:e] > config.moon_rule(prefs).floor_deg
+    if not up.any():
+        return []
+    sep = angular_separations_deg(sky.moon_ra[s:e], sky.moon_dec[s:e], c.ra_deg, c.dec_deg)
+    need = moon.avoidance_deg(*config.moon_avoidance(prefs, MoonBand.BROAD), sky.moon_age)
+    nearest = float(sep[up].min())
+    if nearest >= need:
+        return []
+    return [Conflict("moon", moon_deg=round(nearest), need_deg=round(need))]
+
+
+def _flip_in_pause(b: Block, c: Candidate, ns: NightSetup) -> bool:
+    """The block crosses the meridian and starts or ends between the pause before it and the
+    flip's end (tavola 506)."""
+    t = c.transit
+    if not ns.flip_pause_min or ns.flip_min is None or not c.transits_in(b.start, b.end):
+        return False
+    assert t is not None  # transits_in holds only with a transit
+    lo, hi = t - dt.timedelta(minutes=ns.flip_pause_min), t + dt.timedelta(minutes=ns.flip_min)
+    return any(lo < m < hi for m in (b.start, b.end))
+
+
+@dataclass(frozen=True, slots=True)
+class Totals:
+    """'Buio 7 h 40 / pianificato 6 h 10 / avvio, cambi, chiusura e flat 1 h 05 / libero 25 min'."""
+
+    dark_s: int
+    planned_s: int
+    overhead_s: int
+    free_s: int
+    flat: bool
+
+
+def totals(
+    blocks: Sequence[Block], sky: NightSky, t: Timing, ns: NightSetup, filters_used: int
+) -> Totals:
+    """Seconds of each part of the night: start, a change per block, closing and flats when the
+    setup takes them; free is what is left between start and end."""
+    f = sky.frame
+    flat = bool(ns.flat_on)
+    if f.start is None or f.end is None:
+        return Totals(0, 0, 0, 0, flat)
+    lo, hi = f.start.at, f.end.at
+    dark = sum(
+        overlap_s((x.starts_at, x.ends_at), lo, hi) for x in f.bands if x.kind.value == "dark"
+    )
+    planned = sum((b.end - b.start).total_seconds() for b in blocks)
+    flats = (ns.flat_min or 0.0) * filters_used if flat else 0.0
+    over = (t.start_min + t.change_min * len(blocks) + t.close_min + flats) * 60
+    free = (hi - lo).total_seconds() - planned - over
+    return Totals(round(dark), round(planned), round(over), max(0, round(free)), flat)

@@ -2591,3 +2591,899 @@ backend/astrolog/ephemeris/moon.py CalendarNight -> backend/astrolog/ephemeris/m
 backend/astrolog/ephemeris/moon.py CalendarNight -> backend/astrolog/ephemeris/moon.py _night_skies: diversa perche' quella calcola il buio che questa porta
 backend/astrolog/ephemeris/moon.py CalendarNight -> backend/astrolog/api/tonight.py moon_calendar: diversa perche' quella e' la rotta che legge il calendario scritto
 backend/astrolog/ephemeris/moon.py Phase -> backend/astrolog/ephemeris/moon.py CalendarNight: diversa perche' Phase e' la Luna di un istante; CalendarNight e' la notte del calendario, che ne prende fase e percento e aggiunge buio, buio senza Luna e Sole sotto
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/models.py Health: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/app.py create_app -> backend/astrolog/api/backup.py _status: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' gemello pydantic della dataclass, tenuto allineato da test_models_match_dataclasses (TWINS).
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner_frame.py SetupFrame: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_site.py SiteEdit: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner.py ListQuery: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py NightSetupIn -> backend/astrolog/api/models_planner.py ListRow: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' una e' la risposta Pydantic della rotta Impostazioni, l'altra la proprieta' che porge il NightSetup al calcolo
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/api/night_setup.py _out: diversa perche' una e' il modello di risposta, l'altra la funzione che lo riempie dal NightSetup letto
+backend/astrolog/api/models_night_plan.py NightSetupOut -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' parola in comune; campi diversi.
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' una e' il modello di risposta, l'altra la rotta GET che lo restituisce
+backend/astrolog/api/models_night_plan.py NightSetupOut -> backend/astrolog/spine/night_setup.py read: diversa perche' una e' la forma API con rig_id, l'altra legge la riga rig_night dal database
+backend/astrolog/api/models_night_plan.py PlannableSetup -> backend/astrolog/api/night_setup.py setups: diversa perche' una e' la riga della tendina in forma plugin, l'altra la funzione che costruisce l'elenco
+backend/astrolog/api/models_night_plan.py PlannableSetup -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' una e' la forma del plugin (nome, sotto, alias italiani), l'altra la dataclass con rig_key per il calcolo
+backend/astrolog/api/models_night_plan.py PlannableSetup -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' una e' la riga della tendina in uscita, l'altra la richiesta del plugin in entrata
+backend/astrolog/api/models_night_plan.py PlannableSetup -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' una descrive un setup della tendina, l'altra una riga di pose di una fascia
+backend/astrolog/api/models_night_plan.py PlannableSetup -> backend/astrolog/api/night_plan.py _setup: diversa perche' una e' un modello di riga, l'altra sceglie il setup chiesto o alza 422 setup_mancante
+backend/astrolog/api/models_night_plan.py PlannableSetups -> backend/astrolog/api/night_plan.py _setup: diversa perche' una e' la risposta di /stanotte/setup, l'altra sceglie un setup e mette l'elenco solo nel 422
+backend/astrolog/api/models_night_plan.py PlannableSetups -> backend/astrolog/api/night_setup.py plannable_setups: diversa perche' una e' il modello di risposta, l'altra la rotta GET che lo riempie
+backend/astrolog/api/models_night_plan.py PlannableSetups -> backend/astrolog/api/night_setup.py setups: diversa perche' una e' l'involucro della risposta, l'altra costruisce la lista di righe che contiene
+backend/astrolog/api/models_night_plan.py PlannableSetups -> frontend/src/ImpostazioniSelezione.tsx Partenze: diversa perche' carta delle partenze di selezione.
+backend/astrolog/api/models_night_plan.py PlannableSetups -> backend/astrolog/spine/night_setup.py plannable: diversa perche' una e' la forma API, l'altra legge dal database i setup con progetti aperti
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/sites.py _horizon: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/night_plan.py _site: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py NinaProfile -> frontend/src/componenti/CampoIntero.tsx intero: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py NinaProfile -> backend/astrolog/spine/night_answer.py _warnings: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' la richiesta del plugin, l'altra inizio e fine della notte nella risposta
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/night_plan.py plugin_plan: diversa perche' una e' il corpo della richiesta, l'altra la rotta POST che lo riceve
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' una e' la richiesta in entrata, l'altra il piano restituito al plugin
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' una e' la richiesta (setup, sito, notte, profilo), l'altra una riga di pose
+backend/astrolog/api/models_night_plan.py PluginAsk -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' una e' la richiesta del piano, l'altra una voce della tendina dei setup
+backend/astrolog/api/models_night_plan.py PluginRow -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' una e' il modello Pydantic, l'altra la funzione che scrive il dizionario con filtro solo se c'e' ruota
+backend/astrolog/api/models_night_plan.py PluginRow -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' una e' una riga di pose, l'altra la fascia che contiene le righe
+backend/astrolog/api/models_night_plan.py PluginRow -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' una e' una riga del piano in uscita, l'altra la richiesta in entrata
+backend/astrolog/api/models_night_plan.py PluginRow -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' una riga di pose, l'altra inizio e fine della notte
+backend/astrolog/api/models_night_plan.py PluginRow -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' una e' una riga di pose, l'altra un setup della tendina
+backend/astrolog/api/models_night_plan.py PluginRow -> backend/astrolog/api/models_night_plan.py Row: diversa perche' una ha le chiavi italiane del contratto plugin e filtro facoltativo, l'altra la forma della pagina con filter_key
+backend/astrolog/api/models_night_plan.py PluginBand -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' una e' un tratto del blocco con le righe, l'altra il blocco con nome, centro e fasce
+backend/astrolog/api/models_night_plan.py PluginBand -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' una fascia di un blocco, l'altra gli estremi della notte
+backend/astrolog/api/models_night_plan.py PluginBand -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' una e' la fascia contenitore, l'altra la singola riga di pose
+backend/astrolog/api/models_night_plan.py PluginBand -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' una e' una fascia, l'altra il piano intero con notte, blocchi e avvisi
+backend/astrolog/api/models_night_plan.py PluginBand -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' una e' parte della risposta, l'altra la richiesta del plugin
+backend/astrolog/api/models_night_plan.py PluginBand -> backend/astrolog/api/models_night_plan.py Band: diversa perche' una ha alias italiani e righe PluginRow per il plugin, l'altra righe Row per la pagina
+backend/astrolog/api/models_night_plan.py PluginBand -> backend/astrolog/spine/night_block.py Band: diversa perche' gemelle legate da test_models_match_dataclasses: modello del plugin contro dataclass del calcolo
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' una e' il blocco con nome e centro, l'altra un suo tratto
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' una e' il modello Pydantic, l'altra la funzione che lo riempie col cambio incluso nell'inizio
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' un blocco del piano, l'altra gli estremi della notte
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' una e' il blocco, l'altra una riga di pose dentro una fascia
+backend/astrolog/api/models_night_plan.py PluginBlock -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py PluginEdge -> backend/astrolog/spine/night_answer.py _plugin_edge: diversa perche' una e' il modello, l'altra la funzione che lo riempie in UTC dal night_frame.Edge
+backend/astrolog/api/models_night_plan.py PluginEdge -> backend/astrolog/api/models_night_plan.py Edge: diversa perche' una e' la forma plugin (ora_utc, senza evento chiesto), l'altra la pagina (ora nel fuso, evento chiesto)
+backend/astrolog/api/models_night_plan.py PluginEdge -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' un estremo, l'altra la coppia avvio e fine che lo contiene
+backend/astrolog/api/models_night_plan.py PluginEdge -> backend/astrolog/spine/night_answer.py _edge: diversa perche' una e' il modello del plugin, l'altra riempie l'estremo della pagina nel fuso del sito
+backend/astrolog/api/models_night_plan.py PluginEdge -> backend/astrolog/spine/night_frame.py Edge: diversa perche' una e' la forma sul filo, l'altra la dataclass con datetime ed evento chiesto per il calcolo
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' una e' la notte, l'altra il piano intero che la contiene
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginEdge: diversa perche' una e' la coppia avvio e fine, l'altra un singolo estremo
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' una porta estremi PluginEdge della notte, l'altra inizio e fine di una fascia con righe
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' una e' parte della risposta, l'altra la richiesta
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/spine/night_answer.py _plugin_edge: diversa perche' una e' il modello della notte, l'altra riempie uno dei suoi due estremi
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py Band: diversa perche' una porta due estremi della notte, l'altra una fascia di blocco della pagina con righe
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/spine/night_block.py Band: diversa perche' una sono gli estremi della notte per il plugin, l'altra un tratto di blocco del calcolo
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' una sono gli estremi della notte, l'altra la zona del flip attorno al transito
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' una sono gli estremi della notte, l'altra i secondi e gli orari di una banda lunare
+backend/astrolog/api/models_night_plan.py PluginPlan -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' il piano intero, l'altra solo la sua notte
+backend/astrolog/api/models_night_plan.py PluginPlan -> backend/astrolog/spine/night_answer.py plugin: diversa perche' una e' il modello di risposta, l'altra la funzione che compone il dizionario
+backend/astrolog/api/models_night_plan.py PluginPlan -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' una e' la risposta, l'altra la richiesta
+backend/astrolog/api/models_night_plan.py PluginPlan -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' una e' il piano intero, l'altra una fascia di un blocco
+backend/astrolog/api/models_night_plan.py PluginPlan -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py PageAsk -> backend/astrolog/spine/night_plan.py Ask: diversa perche' una e' il corpo validato della richiesta con setup, sito e azione, l'altra la dataclass che la rotta passa ad act
+backend/astrolog/api/models_night_plan.py PageAsk -> backend/astrolog/spine/night_plan.py act: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py PageAsk -> backend/astrolog/api/night_plan.py page_plan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py PageAsk -> backend/astrolog/spine/night_plan.py Action: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py PageAsk -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' PageAsk e' il corpo della richiesta della pagina; _rounds applica una sola azione al piano salvato
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/spine/night_view.py _row: diversa perche' una e' il modello, l'altra la funzione che lo riempie da una Line
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' una e' una riga di fascia con pose per giro, l'altra il totale di pose di un filtro nel conteggio
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/spine/planner_create.py Row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/spine/night_block.py Band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/group_key.py GroupKey.of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Row -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' una e' la forma della pagina con filter_key, l'altra il contratto del plugin con chiavi italiane
+backend/astrolog/api/models_night_plan.py Band -> backend/astrolog/spine/night_block.py Band: diversa perche' gemelle legate da test_models_match_dataclasses: modello della pagina contro dataclass del calcolo
+backend/astrolog/api/models_night_plan.py Band -> backend/astrolog/spine/night_view.py _band_view: diversa perche' una e' il modello, l'altra la funzione che lo riempie con istanti nel fuso
+backend/astrolog/api/models_night_plan.py Band -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Band -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Band -> backend/astrolog/spine/night_view.py _bands: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Band -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' una e' la forma della pagina, l'altra quella del plugin con alias e righe proprie
+backend/astrolog/api/models_night_plan.py Band -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' una fascia di blocco, l'altra gli estremi della notte del plugin
+backend/astrolog/api/models_night_plan.py Times -> backend/astrolog/pipeline/cores.py _bracketed: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Times -> backend/astrolog/api/models_selection_view.py FilterCountOut: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Times -> backend/astrolog/api/models_archive.py ArchiveFound: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Times -> backend/astrolog/pipeline/scan_history.py count: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Times -> backend/astrolog/weather/score.py _seconds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/api/models_selection_view.py FilterCountOut: diversa perche' frame da scartare per filtro, non frame di un blocco.
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/spine/night_view.py _row: diversa perche' una e' il totale di un filtro nel conteggio, l'altra scrive una riga di fascia
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/api/models_night_plan.py Row: diversa perche' una porta le pose totali del blocco, l'altra le pose per giro di una fascia
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/api/models_projects.py FilterHours: diversa perche' ore di un progetto per filtro e pannello.
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/spine/gear_delete.py delete_filter: diversa perche' cancella un filtro; nessuna relazione.
+backend/astrolog/api/models_night_plan.py CountRow -> backend/astrolog/api/models_projects.py GoalRow: diversa perche' riga obiettivo di Crea e Progetti.
+backend/astrolog/api/models_night_plan.py Count -> backend/astrolog/spine/night_block.py Count: diversa perche' una e' la forma della pagina con tempi e nulli, l'altra i contatori del calcolo per filtro
+backend/astrolog/api/models_night_plan.py Count -> backend/astrolog/spine/night_view.py _count_view: diversa perche' una e' il modello, l'altra la funzione che lo riempie dai contatori e dal setup
+backend/astrolog/api/models_night_plan.py Count -> backend/astrolog/api/models_night_plan.py Times: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Count -> backend/astrolog/spine/night_compose.py need_min: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Count -> frontend/src/ImpostazioniNina.tsx CartaSequenze: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Why -> backend/astrolog/spine/night_block.py Why: diversa perche' gemelle legate da test_models_match_dataclasses: modello di risposta contro dataclass del calcolo
+backend/astrolog/api/models_night_plan.py Why -> backend/astrolog/api/models_night_plan.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Why -> backend/astrolog/api/models_night_plan.py Conflict: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Why -> backend/astrolog/spine/night_block.py Conflict: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Why -> backend/astrolog/astap.py _reason_of: diversa perche' Why e' il perche' dell'ora di un blocco; _reason_of traduce l'errore di ASTAP
+backend/astrolog/api/models_night_plan.py Conflict -> backend/astrolog/spine/night_block.py Conflict: diversa perche' gemelle legate da test_models_match_dataclasses: modello di risposta contro dataclass del calcolo
+backend/astrolog/api/models_night_plan.py Conflict -> backend/astrolog/spine/night_block.py conflicts: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Conflict -> backend/astrolog/spine/night_block.py _moon_conflict: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Conflict -> backend/astrolog/api/models_night_plan.py Why: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Conflict -> backend/astrolog/weather/events.py _threshold_deg: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/spine/night_view.py _flip: diversa perche' una e' il modello, l'altra la funzione che calcola la zona del flip e lo riempie
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' una e' la zona mostrata, l'altra un booleano di conflitto sugli estremi del blocco
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/api/models_night_plan.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/spine/night_block.py conflicts: diversa perche' Flip e' la forma della zona del flip a schermo; conflicts calcola i conflitti del blocco
+backend/astrolog/api/models_night_plan.py Flip -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' la zona del flip di un blocco, l'altra gli estremi della notte
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/spine/night_view.py block_view: diversa perche' una e' il modello, l'altra la funzione che lo riempie con conteggio, perche' e conflitti
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/spine/night_view.py Planned: diversa perche' una e' la forma API completa, l'altra la dataclass interna blocco, candidato e fasce
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/spine/night_compose.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Block -> backend/astrolog/spine/night_plan.py _block_json: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' una e' la riga per filtro della proposta, l'altra somma i secondi di tutte le righe
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/spine/night_sky.py Line: diversa perche' una e' l'uscita per filtro sommata sui pannelli, l'altra la riga di calcolo con posa, banda e fatto
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/spine/night_compose.py per_round: diversa perche' una porta i secondi da riprendere, l'altra calcola le pose per giro in rapporto minimo
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/spine/night_compose.py stars_min: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py ToShoot -> backend/astrolog/spine/night_compose.py need_min: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/spine/night_view.py _band_spans: diversa perche' una e' il modello, l'altra la funzione che calcola secondi e orari per banda lunare
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/spine/catalog_sky.py _kind: diversa perche' _kind da' il cielo piu' buio per banda; qui sono secondi e orari di una notte.
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/db/config.py moon_avoidance: diversa perche' soglie della Luna, non una finestra.
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/spine/night_view.py _band_view: diversa perche' una e' la finestra di una banda lunare, l'altra scrive una fascia di blocco con righe
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> frontend/src/api/tipi.ts Band: diversa perche' lettera della banda passante.
+backend/astrolog/api/models_night_plan.py MoonBandSpan -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' la finestra di una banda lunare della proposta, l'altra gli estremi della notte
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/spine/night_view.py proposals: diversa perche' una e' il modello, l'altra la funzione che aggrega i pannelli per progetto
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/spine/night_view.py _empty_proposal: diversa perche' una e' il modello finale con liste, l'altra il dizionario iniziale con mappe da sommare
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/spine/night_view.py _proposal: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/spine/night_compose.py ordered: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Proposal -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/spine/night_block.py totals: diversa perche' una e' il modello di risposta (gemella di night_block.Totals), l'altra la funzione che calcola i secondi
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/spine/night_block.py Totals: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/api/models_night_plan.py Times: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/api/models_night_plan.py PagePlan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Totals -> backend/astrolog/api/models_nights.py NightList: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py Edge -> backend/astrolog/spine/night_answer.py _edge: diversa perche' una e' il modello, l'altra la funzione che lo riempie con l'avvio fatto scivolare
+backend/astrolog/api/models_night_plan.py Edge -> backend/astrolog/spine/night_frame.py Edge: diversa perche' una e' la forma della pagina con testo, l'altra la dataclass con datetime ed event_at del calcolo
+backend/astrolog/api/models_night_plan.py Edge -> backend/astrolog/spine/night_frame.py _edge: diversa perche' una e' un modello di uscita, l'altra sceglie l'evento solare o scende al successivo
+backend/astrolog/api/models_night_plan.py Edge -> backend/astrolog/spine/night_answer.py _plugin_edge: diversa perche' una e' la forma della pagina, l'altra riempie l'estremo del plugin in UTC con chiavi italiane
+backend/astrolog/api/models_night_plan.py Edge -> backend/astrolog/api/models_night_plan.py PluginEdge: diversa perche' una porta l'evento chiesto e l'ora nel fuso, l'altra ora UTC con alias italiani
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/spine/night_answer.py page: diversa perche' una e' il modello di risposta, l'altra compone il dizionario (setup_id e site_id li aggiunge la rotta)
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_nights.py NightList: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_planner.py PlannerObject: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_projects.py ProjectRow: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/models_night_plan.py PagePlan -> backend/astrolog/api/models_review.py ReviewOut: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py _setup -> backend/astrolog/api/night_setup.py setups: diversa perche' una sceglie un solo Plannable o alza 422, l'altra elenca le righe della tendina che il 422 riporta
+backend/astrolog/api/night_plan.py _setup -> backend/astrolog/api/models_night_plan.py PlannableSetups: diversa perche' una sceglie il setup, l'altra e' il modello della risposta di /stanotte/setup
+backend/astrolog/api/night_plan.py _setup -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' una sceglie il setup dell'attrezzatura, l'altra porge i tempi scritti della notte
+backend/astrolog/api/night_plan.py _setup -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' una e' la scelta con errore HTTP, l'altra la dataclass che restituisce
+backend/astrolog/api/night_plan.py _setup -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' una sceglie un setup pianificabile, l'altra e' la risposta dei tempi della notte
+backend/astrolog/api/night_plan.py _site -> backend/astrolog/site_of.py site_at: diversa perche' la usa: aggiunge sito_id che vince, lat=lon=0 come non scritto e l'avviso.
+backend/astrolog/api/night_plan.py _site -> backend/astrolog/site_of.py home_site: diversa perche' la usa come ripiego.
+backend/astrolog/api/night_plan.py _site -> backend/astrolog/spine/nights.py _site_from: diversa perche' dice da dove viene il sito di una notte ripresa, non quale sito usare per il piano.
+backend/astrolog/api/night_plan.py _site -> backend/astrolog/pipeline/site_sky.py _nights_per_site: diversa perche' raggruppa le notti dei frame per sito.
+backend/astrolog/api/night_plan.py _site -> backend/astrolog/api/sites.py set_default: diversa perche' scrive il sito di casa.
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/spine/night_frame.py night_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/api/nights.py night_detail: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/spine/night_plan.py night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/api/night_setup.py write_night_setup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py _night -> backend/astrolog/api/tonight.py _next: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py _is_date -> backend/astrolog/spine/search.py _day: diversa perche' _day costruisce un pattern LIKE della ricerca; qui si convalida AAAA-MM-GG.
+backend/astrolog/api/night_plan.py _is_date -> backend/astrolog/clock.py _day_of: diversa perche' _day_of converte un nome di notte gia' valido.
+backend/astrolog/api/night_plan.py _is_date -> backend/astrolog/spine/night_calendar.py _next: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py _is_date -> backend/astrolog/spine/search.py date_readings: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py _is_date -> backend/astrolog/api/models_nights.py CalendarDay: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/night_plan.py page_plan: diversa perche' una legge e crea il piano per il plugin e timbra la richiesta, l'altra applica un'azione della pagina
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' una e' la rotta, l'altra il corpo della richiesta che riceve
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/night_plan.py _site: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py plugin_plan -> backend/astrolog/api/night_plan.py _night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/api/night_plan.py plugin_plan: diversa perche' una applica azioni della pagina con PlanError, l'altra crea e timbra il piano del plugin
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' una e' la rotta di tutte le azioni, l'altra scrive le pose per giro di una riga
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_plan.py page_plan -> backend/astrolog/spine/night_plan.py _put: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/api/night_plan.py _setup: diversa perche' una elenca tutte le righe della tendina, l'altra sceglie un setup e usa questa solo nel 422
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' una converte in forma plugin con la riga sotto, l'altra e' la dataclass letta
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/api/models_night_plan.py PlannableSetups: diversa perche' una costruisce la lista, l'altra e' l'involucro di risposta che la contiene
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/spine/night_setup.py _plannable: diversa perche' una formatta per il plugin, l'altra legge colore e ruota di un setup dal database
+backend/astrolog/api/night_setup.py setups -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' una e' la funzione che riempie, l'altra il modello della riga
+backend/astrolog/api/night_setup.py plannable_setups -> backend/astrolog/api/models_night_plan.py PlannableSetups: diversa perche' una e' la rotta GET, l'altra il modello di risposta
+backend/astrolog/api/night_setup.py plannable_setups -> backend/astrolog/api/night_plan.py _setup: diversa perche' una restituisce l'elenco, l'altra sceglie un setup per il piano
+backend/astrolog/api/night_setup.py plannable_setups -> backend/astrolog/api/night_setup.py setups: diversa perche' una e' la rotta, l'altra la funzione condivisa con il 422 che costruisce le righe
+backend/astrolog/api/night_setup.py plannable_setups -> backend/astrolog/api/selection_starts.py StartSetupsOut: diversa perche' modello di un'altra rotta.
+backend/astrolog/api/night_setup.py plannable_setups -> backend/astrolog/api/selection_starts.py selection_starts: diversa perche' setup coi gruppi della selezione, non coi progetti aperti.
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' una e' la funzione che legge e riempie, l'altra il modello
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' una converte per la risposta API, l'altra porge il NightSetup al calcolo del piano
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' una e' l'aiuto comune a GET e PUT, l'altra la rotta GET col 404
+backend/astrolog/api/night_setup.py _out -> backend/astrolog/spine/night_setup.py read: diversa perche' una converte in modello API con rig_id, l'altra legge la riga dal database
+backend/astrolog/api/night_setup.py _out -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' componente React di un setup nel riepilogo; parola in comune soltanto.
+backend/astrolog/api/night_setup.py read_night_setup -> backend/astrolog/api/night_setup.py _out: diversa perche' una e' la rotta col 404 del setup, l'altra l'aiuto che compone la risposta
+backend/astrolog/api/night_setup.py read_night_setup -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' una e' la rotta, l'altra il modello di risposta
+backend/astrolog/api/night_setup.py read_night_setup -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' una e' la rotta Impostazioni, l'altra la proprieta' del calcolo del piano
+backend/astrolog/api/night_setup.py read_night_setup -> backend/astrolog/spine/night_setup.py read: diversa perche' una e' la rotta per id con 404, l'altra legge dal database per rig_key
+backend/astrolog/api/night_setup.py read_night_setup -> backend/astrolog/api/night_setup.py write_night_setup: diversa perche' una legge, l'altra scrive e alza 422 event_without_offset
+backend/astrolog/api/night_setup.py write_night_setup -> backend/astrolog/api/night_setup.py _out: diversa perche' una scrive in transazione, l'altra rilegge per la risposta
+backend/astrolog/api/night_setup.py write_night_setup -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' una e' la rotta PUT, l'altra il modello di risposta
+backend/astrolog/api/night_setup.py write_night_setup -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' una scrive, l'altra legge
+backend/astrolog/api/night_setup.py write_night_setup -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' una scrive i tempi da Impostazioni, l'altra li porge al calcolo
+backend/astrolog/api/night_setup.py write_night_setup -> backend/astrolog/api/projects.py rig_key_by_id: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/planner.py _create_setup -> backend/astrolog/api/projects.py create_project: diversa perche' _create_setup prepara il setup per Crea; create_project scrive il progetto
+backend/astrolog/api/planner.py _create_setup -> backend/astrolog/spine/planner_create.py project_of: diversa perche' _create_setup la chiama per trovare il progetto del setup, non la rifa'
+backend/astrolog/api/planner.py _create_setup -> backend/astrolog/spine/project_read.py found: diversa perche' found cerca progetti per oggetto; _create_setup monta setup, progetto e pannelli per Crea
+backend/astrolog/api/planner.py _create_setup -> backend/astrolog/spine/planner_create.py found_done: diversa perche' found_done somma il gia' fatto dei frame; _create_setup sceglie il setup
+backend/astrolog/api/planner.py _create_setup -> backend/astrolog/api/projects.py edit_project: diversa perche' edit_project riscrive un progetto; _create_setup legge il setup per Crea
+backend/astrolog/api/projects.py rig_key_by_id -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' una da' la chiave stabile con 404 HTTP, l'altra la riga RIG_ROWS privata dello spine
+backend/astrolog/api/projects.py rig_key_by_id -> backend/astrolog/spine/rigs.py rig_names: diversa perche' una da' la chiave di un id, l'altra mappa chiave -> nome dichiarato
+backend/astrolog/api/projects.py rig_key_by_id -> backend/astrolog/spine/rigs.py _rig: diversa perche' una da' la chiave con 404 HTTP, l'altra la riga con LookupError
+backend/astrolog/api/projects.py rig_key_by_id -> backend/astrolog/api/gear_write.py name_rig: diversa perche' una legge la chiave di un setup, l'altra e' la rotta che ne scrive il nome
+backend/astrolog/api/projects.py rig_key_by_id -> backend/astrolog/spine/planner_create.py rig_filters: diversa perche' una da' la chiave, l'altra nome, tipo di camera e filtri del setup
+backend/astrolog/api/projects.py create_project -> backend/astrolog/api/projects.py _edit: diversa perche' una inserisce il progetto, l'altra aggiorna i campi mandati; qui cambia solo il nome rig_key_by_id
+backend/astrolog/api/projects.py create_project -> backend/astrolog/api/projects.py edit_project: diversa perche' una crea (201, 409 esiste), l'altra modifica con 409 hours_would_drop
+backend/astrolog/api/projects.py create_project -> backend/astrolog/api/planner.py _create_setup: diversa perche' una scrive il progetto, l'altra prepara setup e filtri della proposta del Planner
+backend/astrolog/api/projects.py create_project -> backend/astrolog/api/projects.py delete_project: diversa perche' una crea, l'altra cancella
+backend/astrolog/api/projects.py create_project -> backend/astrolog/api/projects.py _exists_or_raise: diversa perche' una e' la rotta, l'altra traduce l'errore di integrita' in 409
+backend/astrolog/api/projects.py _edit -> backend/astrolog/api/projects.py create_project: diversa perche' una aggiorna campo per campo, l'altra inserisce un progetto nuovo
+backend/astrolog/api/projects.py _edit -> backend/astrolog/api/projects.py edit_project: diversa perche' una scrive i campi dentro la transazione, l'altra e' la rotta che controlla ore perse e riapertura
+backend/astrolog/api/projects.py _edit -> backend/astrolog/spine/backup.py _restore_projects: diversa perche' una applica una modifica dalla pagina, l'altra ripristina i progetti da un backup
+backend/astrolog/api/projects.py _edit -> backend/astrolog/api/planner.py _create_setup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/projects.py _edit -> backend/astrolog/spine/backup.py _projects: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/projects.py create_project: diversa perche' una modifica un progetto esistente, l'altra lo crea
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/projects.py _edit: diversa perche' una e' la rotta con i 409, l'altra scrive i campi
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/projects.py _detail: diversa perche' una modifica, l'altra legge la scheda o alza 404
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/planner.py _create_setup: diversa perche' una modifica un progetto, l'altra prepara la proposta del Planner
+backend/astrolog/api/projects.py edit_project -> backend/astrolog/api/projects.py delete_project: diversa perche' una modifica, l'altra cancella
+backend/astrolog/db/config.py Preferences -> frontend/src/pagine.tsx Planner: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/db/config.py Preferences -> frontend/src/Impostazioni.tsx Planner: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/db/config.py Preferences -> backend/astrolog/api/models_planner_create.py CreateStart: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/db/config.py Preferences -> frontend/src/ImpostazioniPlanner.tsx CartaLuna: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/db/config.py Preferences -> backend/astrolog/spine/planner_create.py start_exposure: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/backup.py summary -> backend/astrolog/api/models_site.py BackupCounts: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/backup.py summary -> backend/astrolog/spine/backup.py _restore_answers: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/backup.py summary -> frontend/src/api/tipi.ts ProjectOffer: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/backup.py summary -> backend/astrolog/spine/backup.py has_answers: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/backup.py summary -> frontend/src/Backup.tsx Conti: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _first_shot -> backend/astrolog/spine/night_answer.py plugin: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _first_shot -> backend/astrolog/spine/night_compose.py bounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _first_shot -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _first_shot -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _first_shot -> backend/astrolog/spine/night_block.py totals: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _edge -> backend/astrolog/api/models_night_plan.py Edge: diversa perche' una riempie il dizionario, l'altra e' il modello che lo valida
+backend/astrolog/spine/night_answer.py _edge -> backend/astrolog/spine/night_answer.py _plugin_edge: diversa perche' una ha evento chiesto e ora nel fuso del sito, l'altra ora UTC e chiavi italiane del plugin
+backend/astrolog/spine/night_answer.py _edge -> backend/astrolog/spine/night_frame.py _edge: diversa perche' una formatta un estremo gia' scelto, l'altra sceglie l'evento solare scendendo al successivo
+backend/astrolog/spine/night_answer.py _edge -> backend/astrolog/spine/night_frame.py Edge: diversa perche' una formatta, l'altra e' la dataclass che formatta
+backend/astrolog/spine/night_answer.py _edge -> backend/astrolog/api/models_night_plan.py PluginEdge: diversa perche' una scrive la forma della pagina, l'altra e' il modello del plugin
+backend/astrolog/spine/night_answer.py _plugin_edge -> backend/astrolog/spine/night_answer.py _edge: diversa perche' una scrive ora UTC senza evento chiesto per il plugin, l'altra la forma della pagina nel fuso
+backend/astrolog/spine/night_answer.py _plugin_edge -> backend/astrolog/api/models_night_plan.py PluginEdge: diversa perche' una riempie il dizionario, l'altra e' il modello che lo valida
+backend/astrolog/spine/night_answer.py _plugin_edge -> backend/astrolog/api/models_night_plan.py Edge: diversa perche' una scrive la forma del plugin, l'altra e' il modello della pagina
+backend/astrolog/spine/night_answer.py _plugin_edge -> backend/astrolog/spine/night_frame.py _edge: diversa perche' una formatta, l'altra calcola l'evento e l'istante
+backend/astrolog/spine/night_answer.py _plugin_edge -> backend/astrolog/spine/night_frame.py Edge: diversa perche' una formatta, l'altra e' la dataclass che legge
+backend/astrolog/spine/night_answer.py _filters_used -> backend/astrolog/spine/night_block.py totals: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _filters_used -> backend/astrolog/spine/archive_rows.py filters_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _filters_used -> backend/astrolog/spine/project_read.py _filters: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _filters_used -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _filters_used -> backend/astrolog/spine/planner_create.py RigFilters: diversa perche' _filters_used raccoglie i filtri del piano per l'avviso della ruota; RigFilters e' la ruota del setup
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_plan.py Saved: diversa perche' una compone la vista della pagina, l'altra e' il piano salvato che legge
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_plan.py live: diversa perche' una compone tutta la vista, l'altra separa blocchi vivi e tolti
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/api/models_night_plan.py PagePlan: diversa perche' una compone il dizionario, l'altra e' il modello di risposta
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_plan.py act: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py page -> backend/astrolog/spine/night_answer.py plugin: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/api/models_night_plan.py PluginPlan: diversa perche' una compone il dizionario con gli avvisi, l'altra e' il modello di risposta
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py page: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py _warnings: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py plugin -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/night_view.py Planned: diversa perche' una scrive il blocco per N.I.N.A., l'altra e' la dataclass che legge
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' una riempie, l'altra e' il modello
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/night_view.py _bands: diversa perche' una formatta le fasce gia' calcolate, l'altra le calcola (stelle in una fascia)
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' una scrive per il plugin con il cambio, l'altra rilegge un blocco dal JSON salvato
+backend/astrolog/spine/night_answer.py _plugin_block -> backend/astrolog/spine/night_view.py block_view: diversa perche' una e' la forma plugin con inizio anticipato del cambio, l'altra la pagina con conteggio, perche' e conflitti
+backend/astrolog/spine/night_answer.py _plugin_row -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' una riempie, l'altra e' il modello
+backend/astrolog/spine/night_answer.py _plugin_row -> backend/astrolog/spine/night_view.py _row: diversa perche' una scrive chiavi italiane e filtro solo con ruota, l'altra la forma della pagina sempre con filter_key
+backend/astrolog/spine/night_answer.py _plugin_row -> backend/astrolog/group_key.py GroupKey.of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _plugin_row -> backend/astrolog/api/models_night_plan.py Row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _plugin_row -> backend/astrolog/spine/night_answer.py plugin: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_answer.py plugin: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/api/models_night_plan.py NinaProfile: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_view.py planned: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_answer.py page: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _warnings -> backend/astrolog/spine/night_answer.py _filters_used: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _star_warnings -> backend/astrolog/spine/night_compose.py _stars: diversa perche' una avvisa dei progetti senza blocco stelle, l'altra piazza i blocchi stelle
+backend/astrolog/spine/night_answer.py _star_warnings -> backend/astrolog/spine/night_view.py _bands: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _star_warnings -> backend/astrolog/api/models_night_plan.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _star_warnings -> backend/astrolog/spine/planner_create.py _star_rows: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_answer.py _star_warnings -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/api/models_night_plan.py Band: diversa perche' gemelle legate da test_models_match_dataclasses: dataclass del calcolo contro modello della pagina
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/api/models_night_plan.py Row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/spine/night_compose.py per_round: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/spine/night_compose.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' gemelle legate da test_models_match_dataclasses: dataclass del calcolo contro modello del plugin
+backend/astrolog/spine/night_block.py Band -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' una e' un tratto di blocco con righe, l'altra gli estremi della notte
+backend/astrolog/spine/night_block.py Count -> backend/astrolog/api/models_night_plan.py Count: diversa perche' una sono i contatori del calcolo, l'altra la forma della pagina con i tempi del setup
+backend/astrolog/spine/night_block.py Count -> backend/astrolog/spine/night_view.py _count_view: diversa perche' una e' la dataclass, l'altra la converte per la pagina
+backend/astrolog/spine/night_block.py Count -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Count -> backend/astrolog/spine/night_block.py count: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Count -> backend/astrolog/spine/night_compose.py need_min: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/api/models_night_plan.py Band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/spine/night_view.py _band_spans: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/spine/night_block.py Band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/spine/night_compose.py _place: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py bands -> backend/astrolog/ephemeris/sun.py SkyBand: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _fill_gaps -> backend/astrolog/weather/events.py _stretches: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _fill_gaps -> backend/astrolog/spine/nights.py empty: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _fill_gaps -> backend/astrolog/api/models_tonight.py MoonCalendarOut: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _fill_gaps -> backend/astrolog/spine/night_block.py bands: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _fill_gaps -> backend/astrolog/api/models_gear.py RigSpacers: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' una legge le pose per giro con quelle dell'utente, l'altra scrive quella dell'utente
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/api/models_night_plan.py Row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/spine/night_compose.py need_min: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' _with_rounds mette le pose per giro nelle righe di una fascia; PageAsk e' la richiesta
+backend/astrolog/spine/night_block.py _with_rounds -> backend/astrolog/spine/night_view.py _row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py count -> backend/astrolog/spine/night_block.py _round_s: diversa perche' una conta pose e cambi del blocco, l'altra da' la durata di un giro e la chiama
+backend/astrolog/spine/night_block.py count -> backend/astrolog/spine/night_compose.py need_min: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py count -> backend/astrolog/spine/night_view.py _flip: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py count -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py count -> backend/astrolog/spine/night_view.py _count_view: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/spine/night_block.py count: diversa perche' una e' la durata di un giro, l'altra il conteggio del blocco che la usa
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/spine/night_compose.py need_min: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/spine/night_view.py _count_view: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/spine/night_block.py _names: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _round_s -> backend/astrolog/spine/planner_object.py _column: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Why -> backend/astrolog/api/models_night_plan.py Why: diversa perche' gemelle legate da test_models_match_dataclasses: dataclass del calcolo contro modello di risposta
+backend/astrolog/spine/night_block.py Why -> backend/astrolog/spine/night_block.py Conflict: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Why -> backend/astrolog/spine/planner_create.py star_title: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Why -> frontend/src/ricercaVoci.ts percheDi: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Why -> backend/astrolog/spine/night_compose.py Block: diversa perche' Why e' il motivo dell'ora; Block e' il blocco stesso con inizio e fine
+backend/astrolog/spine/night_block.py why -> backend/astrolog/spine/night_view.py block_view: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py why -> backend/astrolog/spine/night_plan.py _put: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py why -> backend/astrolog/spine/night_block.py _leaving: diversa perche' _leaving dice solo se l'oggetto scende presto; why mette insieme tutti i motivi
+backend/astrolog/spine/night_block.py why -> backend/astrolog/spine/night_block.py bands: diversa perche' bands taglia il blocco in fasce di righe; why spiega perche' il blocco sta li'
+backend/astrolog/spine/night_block.py why -> backend/astrolog/api/models_night_plan.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _names -> backend/astrolog/spine/project_read.py filter_names: diversa perche' nomi delle righe di una fascia, gia' nelle Line.
+backend/astrolog/spine/night_block.py _names -> backend/astrolog/spine/normalize.py _answered_filter: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _names -> backend/astrolog/spine/gear.py declare_filter: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _names -> frontend/src/api/tipi.ts Band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _names -> backend/astrolog/api/models_review.py BandOut: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _moon_why -> backend/astrolog/spine/planner_create.py Filter.band: diversa perche' usa Line.band; non riclassifica le bande.
+backend/astrolog/spine/night_block.py _moon_why -> backend/astrolog/vocab/filters.py MoonBand: diversa perche' usa l'enum.
+backend/astrolog/spine/night_block.py _moon_why -> backend/astrolog/spine/project_seasons.py darkest: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _moon_why -> backend/astrolog/spine/project_ahead.py shooting_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _moon_why -> backend/astrolog/spine/planner_create.py start_exposure: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _leaving -> backend/astrolog/spine/project_sky.py Nights.__init__: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _leaving -> backend/astrolog/spine/night_block.py why: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _leaving -> backend/astrolog/spine/night_sky.py _candidate: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _leaving -> backend/astrolog/spine/catalog_sky.py _floor: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _leaving -> backend/astrolog/spine/night_plan.py Night.prefs: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Conflict -> backend/astrolog/api/models_night_plan.py Conflict: diversa perche' gemelle legate da test_models_match_dataclasses: dataclass del calcolo contro modello di risposta
+backend/astrolog/spine/night_block.py Conflict -> backend/astrolog/spine/night_block.py conflicts: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Conflict -> backend/astrolog/api/models_night_plan.py Why: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Conflict -> backend/astrolog/spine/night_block.py _moon_conflict: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Conflict -> backend/astrolog/spine/night_block.py Why: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' una raccoglie tutti i conflitti, l'altra e' il solo test del flip nella pausa che chiama
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/spine/night_view.py _flip: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/api/models_night_plan.py Conflict: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/spine/night_block.py Conflict: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/spine/night_block.py _moon_conflict: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _moon_conflict -> backend/astrolog/db/config.py moon_rule: diversa perche' le usa entrambe (moon_rule e moon_avoidance).
+backend/astrolog/spine/night_block.py _moon_conflict -> backend/astrolog/db/config.py moon_avoidance: diversa perche' la usa.
+backend/astrolog/spine/night_block.py _moon_conflict -> backend/astrolog/spine/night_sky.py _candidate: diversa perche' una misura la Luna piu' vicina nel blocco per dirla, l'altra maschera gli istanti permessi per riga
+backend/astrolog/spine/night_block.py _moon_conflict -> frontend/src/api/planner.ts MoonChoice: diversa perche' tipo TS di una scelta della carta.
+backend/astrolog/spine/night_block.py _moon_conflict -> backend/astrolog/spine/catalog_sky.py _near: diversa perche' _near guarda a mezzanotte per il catalogo; qui si guarda ogni 5 min dentro il blocco (PN, aggiunta nel diff).
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/spine/night_view.py _flip: diversa perche' una e' un booleano di conflitto fino a flip_min, l'altra la zona mostrata fino a flip_max_min
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' una e' un test di conflitto, l'altra il modello della zona del flip
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/spine/night_block.py conflicts: diversa perche' una e' un singolo test, l'altra la lista di tutti i conflitti
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _flip_in_pause -> backend/astrolog/api/models_night_plan.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Totals -> backend/astrolog/api/models_night_plan.py Totals: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Totals -> backend/astrolog/spine/night_block.py totals: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Totals -> frontend/src/CieloNotte.tsx buioSulGrafico: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Totals -> backend/astrolog/pipeline/pixel_stats.py _valid: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py Totals -> frontend/src/DashboardNotte.tsx notaDelBuio: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/api/models_night_plan.py Totals: diversa perche' una calcola i secondi della notte, l'altra e' il modello di risposta
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_answer.py _filters_used: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_block.py Totals: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py totals -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/night_compose.py timing: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/night_plan.py Night.timing: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/night_compose.py Rules: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Timing -> backend/astrolog/spine/project_read.py _tonight: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/night_plan.py Night.timing: diversa perche' una somma i tempi scritti, l'altra porge le somme gia' fatte in Rules
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/night_compose.py Rules: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/night_compose.py Timing: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/rig_numbers.py _one: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py timing -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Rules -> backend/astrolog/spine/night_plan.py Night.timing: diversa perche' una e' la dataclass delle regole, l'altra la proprieta' che ne porge un campo
+backend/astrolog/spine/night_compose.py Rules -> backend/astrolog/spine/night_compose.py Rules.of: diversa perche' una e' la dataclass, l'altra il suo costruttore che calcola timing
+backend/astrolog/spine/night_compose.py Rules -> backend/astrolog/spine/night_sky.py _Where: diversa perche' una porta setup, somme e preferenze, l'altra cielo, sito e preferenze per i candidati
+backend/astrolog/spine/night_compose.py Rules -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' una e' la dataclass, l'altra la proprieta' che ne porge il setup
+backend/astrolog/spine/night_compose.py Rules -> backend/astrolog/spine/night_plan.py Night.prefs: diversa perche' una e' la dataclass, l'altra la proprieta' che ne porge le preferenze
+backend/astrolog/spine/night_compose.py Rules.of -> backend/astrolog/spine/night_compose.py Rules: diversa perche' una costruisce, l'altra e' la dataclass costruita
+backend/astrolog/spine/night_compose.py Rules.of -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' una costruisce le regole, l'altra ne legge il setup
+backend/astrolog/spine/night_compose.py Rules.of -> backend/astrolog/spine/night_plan.py Night.prefs: diversa perche' una costruisce le regole, l'altra ne legge le preferenze
+backend/astrolog/spine/night_compose.py Rules.of -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Rules.of -> backend/astrolog/spine/night_plan.py night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Block -> backend/astrolog/spine/night_plan.py _block_json: diversa perche' una e' la dataclass del blocco, l'altra la scrive in JSON UTC
+backend/astrolog/spine/night_compose.py Block -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' una e' il blocco, l'altra trova il candidato che il blocco riprende
+backend/astrolog/spine/night_compose.py Block -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' una e' la dataclass, l'altra la ricostruisce dal JSON salvato
+backend/astrolog/spine/night_compose.py Block -> backend/astrolog/spine/project_frames.py _home: diversa perche' assegna i frame ai progetti; Block e' un blocco del piano.
+backend/astrolog/spine/night_compose.py Block -> backend/astrolog/spine/night_compose.py _stars: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Block.key -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' una da' la coppia progetto e pannello, l'altra la usa per cercare il candidato (stelle a parte)
+backend/astrolog/spine/night_compose.py Block.key -> backend/astrolog/spine/night_plan.py _new_id: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Block.key -> backend/astrolog/spine/night_compose.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Block.key -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py Block.key -> backend/astrolog/spine/night_plan.py _find: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py per_round -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' una da' le pose per giro per filtro, l'altra il totale di secondi da riprendere
+backend/astrolog/spine/night_compose.py per_round -> backend/astrolog/spine/night_compose.py stars_min: diversa perche' una da' le pose per giro, l'altra i minuti di un blocco stelle
+backend/astrolog/spine/night_compose.py per_round -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' una calcola pose per giro, l'altra e' il modello dei secondi da riprendere
+backend/astrolog/spine/night_compose.py per_round -> backend/astrolog/spine/night_block.py Band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py per_round -> backend/astrolog/spine/night_compose.py need_min: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' una aggiunge download, dither, filtri e autofocus, l'altra somma solo le pose
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/spine/night_compose.py stars_min: diversa perche' una conta dither, filtri e autofocus di un oggetto, l'altra solo il download delle stelle
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/spine/night_compose.py per_round: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py need_min -> backend/astrolog/spine/night_block.py _round_s: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py usable_s -> backend/astrolog/spine/project_tonight.py exposure_s: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py usable_s -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py usable_s -> backend/astrolog/api/models_tonight.py NextGoodNightOut: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py usable_s -> backend/astrolog/ephemeris/sun.py SkyBand: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py usable_s -> backend/astrolog/weather/score.py _seconds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py ordered -> backend/astrolog/spine/night_view.py proposals: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py ordered -> backend/astrolog/api/models_night_plan.py Proposal: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py ordered -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py ordered -> backend/astrolog/spine/night_sky.py _of_project: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py ordered -> backend/astrolog/spine/night_compose.py _Run.leaves: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/pipeline/changes.py Changes: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/spine/night_plan.py _new_id: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/spine/night_compose.py _ok: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/selection/rewrite.py _Out: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run -> backend/astrolog/spine/night_compose.py _Run.free: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.free -> backend/astrolog/weather/verdict.py is_clear: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.free -> backend/astrolog/spine/night_plan.py _new_id: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.free -> backend/astrolog/spine/night_compose.py _Run: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.free -> frontend/src/ModuloDelFiltro.tsx rifiutoDelFiltro: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.free -> backend/astrolog/spine/object_detail.py detail: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.leaves -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.leaves -> backend/astrolog/spine/night_sky.py _of_project: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.leaves -> backend/astrolog/spine/night_compose.py _place: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.leaves -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _Run.leaves -> frontend/src/api/tipi.ts FilterCandidate: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _slots -> backend/astrolog/spine/planner_list.py _row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _slots -> backend/astrolog/spine/planner_list.py TonightSky: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _slots -> backend/astrolog/ephemeris/grid.py night_grid: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _slots -> backend/astrolog/spine/night_plan.py _on_grid: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _slots -> backend/astrolog/spine/planner_list.py _best: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/api/models_night_detail.py NightDetail: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/spine/project_ahead.py _last_passed: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py bounds -> backend/astrolog/spine/night_view.py _band_spans: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _place: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _toward_transit: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py _stars: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_plan.py night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py fill -> backend/astrolog/spine/night_compose.py Rules.of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py stars_min -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' una da' minuti col download per le righe stelle, l'altra secondi delle righe oggetto
+backend/astrolog/spine/night_compose.py stars_min -> backend/astrolog/spine/night_compose.py need_min: diversa perche' una e' il blocco stelle senza dither ne' filtri, l'altra l'oggetto con tutti i costi del giro
+backend/astrolog/spine/night_compose.py stars_min -> backend/astrolog/spine/night_compose.py per_round: diversa perche' una da' minuti, l'altra pose per giro in rapporto
+backend/astrolog/spine/night_compose.py stars_min -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py stars_min -> backend/astrolog/api/models_night_plan.py Band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _stars -> backend/astrolog/spine/night_answer.py _star_warnings: diversa perche' una piazza i blocchi stelle nel crepuscolo, l'altra avvisa di quelli che non hanno trovato posto
+backend/astrolog/spine/night_compose.py _stars -> backend/astrolog/spine/night_compose.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _stars -> backend/astrolog/spine/night_plan.py Night.candidate: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _stars -> backend/astrolog/api/models_night_plan.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _stars -> backend/astrolog/spine/night_compose.py _toward_transit: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_compose.py _toward_transit: diversa perche' una mette un blocco al passo del giro, l'altra sposta un blocco gia' messo verso il transito
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_compose.py fill: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/api/scan.py _forget_start: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/spine/night_block.py bands: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _place -> backend/astrolog/api/scan.py _discard_never_begun: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _ok -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' una e' un test numpy su slot usabili, l'altra un componente React della Dashboard
+backend/astrolog/spine/night_compose.py _ok -> frontend/src/MeteoCampionamento.tsx CampionamentoTel: diversa perche' una e' un test numpy su slot usabili, l'altra un componente React del Meteo
+backend/astrolog/spine/night_compose.py _ok -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' una e' un test numpy su slot usabili, l'altra un componente React dei numeri in testa
+backend/astrolog/spine/night_compose.py _ok -> frontend/src/AttrezzaturaIndice.tsx CartaSetup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _ok -> backend/astrolog/ephemeris/target.py _local: diversa perche' componenti e funzioni senza relazione; somiglianza solo lessicale.
+backend/astrolog/spine/night_compose.py _toward_transit -> backend/astrolog/spine/night_compose.py _place: diversa perche' una sposta verso il transito, l'altra piazza il blocco
+backend/astrolog/spine/night_compose.py _toward_transit -> backend/astrolog/spine/night_compose.py fill: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _toward_transit -> backend/astrolog/spine/night_compose.py _stars: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _toward_transit -> backend/astrolog/spine/project_ahead.py best_run: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_compose.py _toward_transit -> backend/astrolog/spine/night_block.py bands: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_frame.py Edge -> backend/astrolog/api/models_night_plan.py Edge: diversa perche' una e' la dataclass con datetime ed event_at, l'altra il modello testuale della pagina
+backend/astrolog/spine/night_frame.py Edge -> backend/astrolog/spine/night_frame.py _edge: diversa perche' una e' la dataclass, l'altra la funzione che sceglie l'evento e la costruisce
+backend/astrolog/spine/night_frame.py Edge -> backend/astrolog/spine/night_answer.py _edge: diversa perche' una e' il dato del calcolo, l'altra lo formatta per la pagina
+backend/astrolog/spine/night_frame.py Edge -> backend/astrolog/spine/night_answer.py _plugin_edge: diversa perche' una e' il dato del calcolo, l'altra lo formatta per il plugin
+backend/astrolog/spine/night_frame.py Edge -> backend/astrolog/api/models_night_plan.py PluginEdge: diversa perche' una e' la dataclass interna, l'altra il modello sul filo del plugin
+backend/astrolog/spine/night_frame.py NightFrame -> backend/astrolog/spine/night_frame.py frame: diversa perche' una e' la dataclass della notte, l'altra la funzione che la calcola
+backend/astrolog/spine/night_frame.py NightFrame -> backend/astrolog/ephemeris/sun.py ChartWindow: diversa perche' chartWindow e' la finestra del grafico; NightFrame porta avvio e fine con evento chiesto e usato e lo scarto del setup.
+backend/astrolog/spine/night_frame.py NightFrame -> backend/astrolog/weather/events.py _sun: diversa perche' tramonto e alba per Meteo, senza scarto ne' discesa.
+backend/astrolog/spine/night_frame.py NightFrame -> backend/astrolog/ephemeris/moon.py CalendarNight: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_frame.py NightFrame -> backend/astrolog/weather/verdict.py window: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_frame.py frame -> backend/astrolog/spine/night_frame.py NightFrame: diversa perche' una calcola la notte di un sito, l'altra e' la dataclass che restituisce
+backend/astrolog/spine/night_frame.py frame -> backend/astrolog/spine/project_sky.py Nights.of: diversa perche' nights.of da' una notte con la Luna a mezzanotte per Progetti; frame aggiunge eventi, scarto e discesa. Usa le stesse primitive (night_window, night_bands).
+backend/astrolog/spine/night_frame.py frame -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' altezze degli oggetti del catalogo.
+backend/astrolog/spine/night_frame.py frame -> backend/astrolog/ephemeris/sun.py night_bands: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_frame.py frame -> backend/astrolog/spine/night_frame.py night_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_frame.py _edge -> backend/astrolog/api/models_night_plan.py Edge: diversa perche' una sceglie l'evento solare, l'altra e' il modello di uscita
+backend/astrolog/spine/night_frame.py _edge -> backend/astrolog/spine/night_answer.py _edge: diversa perche' una calcola evento e istante con discesa, l'altra formatta un estremo gia' scelto
+backend/astrolog/spine/night_frame.py _edge -> backend/astrolog/spine/night_frame.py Edge: diversa perche' una costruisce, l'altra e' la dataclass costruita
+backend/astrolog/spine/night_frame.py _edge -> backend/astrolog/spine/night_answer.py _plugin_edge: diversa perche' una calcola l'estremo, l'altra lo formatta in UTC per il plugin
+backend/astrolog/spine/night_frame.py _edge -> backend/astrolog/api/models_night_plan.py PluginEdge: diversa perche' una calcola, l'altra e' il modello del plugin
+backend/astrolog/spine/night_frame.py night_of -> backend/astrolog/api/tonight_sky.py _nights: diversa perche' una da' la notte in corso o la prossima dopo la fine del setup, l'altra stanotte e domani dal mezzogiorno
+backend/astrolog/spine/night_frame.py night_of -> backend/astrolog/weather/history.py _count_refusal: diversa perche' una sceglie la notte del piano, l'altra conta un rifiuto dell'archivio meteo
+backend/astrolog/spine/night_frame.py night_of -> backend/astrolog/spine/group.py _lent: diversa perche' nessuna relazione; dice quale notte e' in corso o la prossima.
+backend/astrolog/spine/night_frame.py night_of -> backend/astrolog/api/models_nights.py DayNight: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_frame.py night_of -> backend/astrolog/api/night_plan.py _night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/spine/night_plan.py act: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/spine/night_plan.py _put: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/spine/night_block.py _with_rounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Action -> backend/astrolog/spine/night_setup.py plannable: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Saved -> backend/astrolog/spine/night_answer.py page: diversa perche' una e' il piano salvato, l'altra compone la vista che lo legge
+backend/astrolog/spine/night_plan.py Saved -> backend/astrolog/spine/night_plan.py _save: diversa perche' una e' la dataclass letta, l'altra scrive i blocchi nel database
+backend/astrolog/spine/night_plan.py Saved -> backend/astrolog/spine/night_plan.py _dump: diversa perche' una e' la dataclass, l'altra serializza i blocchi in JSON
+backend/astrolog/spine/night_plan.py Saved -> backend/astrolog/spine/night_plan.py live: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Saved -> backend/astrolog/spine/night_plan.py act: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/night_plan.py night: diversa perche' una e' la dataclass, l'altra la funzione che la costruisce dal database
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/night_sky.py _Where: diversa perche' una porta tutto il piano con candidati e regole, l'altra solo cielo, sito e preferenze per costruire i candidati
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night -> backend/astrolog/api/tonight.py _next: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.setup -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' una porge il NightSetup al calcolo, l'altra e' la risposta API con rig_id
+backend/astrolog/spine/night_plan.py Night.setup -> backend/astrolog/api/night_setup.py _out: diversa perche' una e' una proprieta' del piano, l'altra legge e converte per la rotta
+backend/astrolog/spine/night_plan.py Night.setup -> frontend/src/RiepilogoComune.tsx Setup: diversa perche' una porge i tempi della notte, l'altra e' il tipo TS di NightRig del Riepilogo
+backend/astrolog/spine/night_plan.py Night.setup -> frontend/src/CampoDelSetup.tsx CampoDelSetup: diversa perche' proprieta' che inoltra rules.setup; i componenti React non c'entrano.
+backend/astrolog/spine/night_plan.py Night.setup -> backend/astrolog/spine/night_setup.py read: diversa perche' una porge il setup gia' letto, l'altra lo legge dal database
+backend/astrolog/spine/night_plan.py Night.timing -> backend/astrolog/spine/night_compose.py Rules: diversa perche' una porge un campo, l'altra e' la dataclass delle regole
+backend/astrolog/spine/night_plan.py Night.timing -> backend/astrolog/spine/night_compose.py timing: diversa perche' una porge le somme gia' fatte, l'altra le calcola
+backend/astrolog/spine/night_plan.py Night.timing -> backend/astrolog/spine/night_compose.py Rules.of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.timing -> backend/astrolog/spine/night_compose.py Timing: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.timing -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.prefs -> backend/astrolog/spine/night_sky.py _Where: diversa perche' una porge le preferenze del piano, l'altra e' la dataclass dei candidati
+backend/astrolog/spine/night_plan.py Night.prefs -> backend/astrolog/spine/night_compose.py Rules.of: diversa perche' una legge, l'altra costruisce le regole
+backend/astrolog/spine/night_plan.py Night.prefs -> backend/astrolog/spine/night_compose.py Rules: diversa perche' una porge un campo, l'altra e' la dataclass che lo contiene
+backend/astrolog/spine/night_plan.py Night.prefs -> backend/astrolog/spine/planner_create.py start_exposure: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.prefs -> backend/astrolog/spine/planner_create.py _Ctx: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/db/config.py read: diversa perche' tupla della chiave primaria.
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/spine/night_plan.py load: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/spine/planner_create.py project_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.key -> backend/astrolog/spine/planner_create.py Project: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.candidate -> backend/astrolog/spine/night_compose.py Block.key: diversa perche' una cerca il candidato (stelle comprese), l'altra da' solo la chiave che usa
+backend/astrolog/spine/night_plan.py Night.candidate -> backend/astrolog/spine/night_compose.py Block: diversa perche' una cerca il candidato, l'altra e' il blocco che riceve
+backend/astrolog/spine/night_plan.py Night.candidate -> backend/astrolog/spine/project_frames.py _home: diversa perche' trova il candidato di un blocco salvato.
+backend/astrolog/spine/night_plan.py Night.candidate -> backend/astrolog/spine/night_compose.py _stars: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Night.candidate -> backend/astrolog/spine/night_plan.py _block_json: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_plan.py Night: diversa perche' una costruisce dal database, l'altra e' la dataclass
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/spine/night_rig.py rig_of_night: diversa perche' una costruisce il piano di una notte, l'altra trova il setup della notte di un frame
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' una costruisce cielo e candidati, l'altra e' la risposta dei tempi scritti
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/api/tonight.py _next: diversa perche' compone cielo e candidati; nessuna sovrapposizione.
+backend/astrolog/spine/night_plan.py night -> backend/astrolog/api/night_setup.py _out: diversa perche' una costruisce il piano, l'altra converte i tempi per la rotta
+backend/astrolog/spine/night_plan.py _block_json -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' una scrive il blocco in JSON, l'altra lo rilegge: sono inverse
+backend/astrolog/spine/night_plan.py _block_json -> backend/astrolog/spine/night_compose.py Block: diversa perche' una serializza, l'altra e' la dataclass serializzata
+backend/astrolog/spine/night_plan.py _block_json -> backend/astrolog/spine/night_plan.py _find: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _block_json -> backend/astrolog/api/models_night_plan.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _block_json -> backend/astrolog/spine/night_compose.py Block.key: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _block_of -> backend/astrolog/spine/night_plan.py _block_json: diversa perche' una rilegge dal JSON, l'altra scrive: sono inverse
+backend/astrolog/spine/night_plan.py _block_of -> backend/astrolog/spine/night_compose.py Block: diversa perche' una costruisce dal JSON, l'altra e' la dataclass
+backend/astrolog/spine/night_plan.py _block_of -> backend/astrolog/spine/night_plan.py _find: diversa perche' una rilegge un blocco, l'altra cerca l'indice di un id
+backend/astrolog/spine/night_plan.py _block_of -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' una rilegge dal database, l'altra scrive per il plugin
+backend/astrolog/spine/night_plan.py _block_of -> backend/astrolog/spine/night_compose.py Block.key: diversa perche' _block_of ricostruisce un Block dal JSON salvato; Block.key e' solo la sua chiave
+backend/astrolog/spine/night_plan.py _dump -> backend/astrolog/spine/night_plan.py _save: diversa perche' una serializza, l'altra scrive nel database e la chiama
+backend/astrolog/spine/night_plan.py _dump -> backend/astrolog/spine/night_plan.py _remove: diversa perche' una serializza, l'altra toglie un blocco dalla lista
+backend/astrolog/spine/night_plan.py _dump -> backend/astrolog/spine/night_plan.py Saved: diversa perche' una serializza, l'altra e' la dataclass letta
+backend/astrolog/spine/night_plan.py _dump -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _dump -> backend/astrolog/spine/night_answer.py page: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/spine/night_plan.py Night.key: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/spine/planner_create.py project_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/site_of.py _site: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py load -> backend/astrolog/site_of.py Site.of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _save -> backend/astrolog/spine/night_plan.py _dump: diversa perche' una scrive col timbro, l'altra solo serializza
+backend/astrolog/spine/night_plan.py _save -> backend/astrolog/spine/night_plan.py Saved: diversa perche' una scrive, l'altra e' la dataclass letta da load
+backend/astrolog/spine/night_plan.py _save -> backend/astrolog/spine/night_plan.py _remove: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _save -> backend/astrolog/spine/night_answer.py page: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _save -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py Night.key: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/api/night_plan.py plugin_plan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/gear.py _saved_band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py act: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py for_plugin -> backend/astrolog/spine/night_plan.py load: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Ask -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' una e' la dataclass dello spine senza setup e azione, l'altra il corpo validato della rotta
+backend/astrolog/spine/night_plan.py Ask -> backend/astrolog/spine/night_compose.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Ask -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Ask -> backend/astrolog/api/night_plan.py page_plan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py Ask -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py PlanError -> backend/astrolog/spine/previews.py PreviewError: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py PlanError -> backend/astrolog/spine/night_plan.py _find: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py PlanError -> backend/astrolog/spine/previews.py PreviewError.__init__: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py PlanError -> backend/astrolog/api/review_write.py _refusal: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py PlanError -> backend/astrolog/spine/planner_setups.py NoFieldError: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py PlanError.__init__ -> backend/astrolog/spine/previews.py PreviewError.__init__: diversa perche' stessa forma di eccezione con codice, ma per un altro dominio; una base comune sarebbe la seconda occorrenza, accettabile.
+backend/astrolog/spine/night_plan.py PlanError.__init__ -> frontend/src/MeteoMisure.tsx fattori: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py PlanError.__init__ -> backend/astrolog/spine/previews.py PreviewError: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py PlanError.__init__ -> frontend/src/MeteoMisure.tsx cartaDi: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py PlanError.__init__ -> backend/astrolog/spine/added_objects.py add: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/spine/night_answer.py page: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/api/models_night_plan.py PageAsk: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/spine/night_plan.py Saved: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/spine/night_plan.py for_plugin: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py act -> backend/astrolog/spine/night_plan.py live: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _find -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' una cerca un indice, l'altra deserializza
+backend/astrolog/spine/night_plan.py _find -> backend/astrolog/spine/night_plan.py _remove: diversa perche' una cerca, l'altra toglie e la chiama
+backend/astrolog/spine/night_plan.py _find -> backend/astrolog/spine/night_view.py Planned: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _find -> backend/astrolog/spine/night_plan.py _block_json: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _find -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _remove -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' una toglie il blocco, l'altra cambia le pose per giro di una riga
+backend/astrolog/spine/night_plan.py _remove -> backend/astrolog/spine/night_plan.py _dump: diversa perche' una toglie un blocco, l'altra serializza
+backend/astrolog/spine/night_plan.py _remove -> backend/astrolog/spine/night_plan.py _find: diversa perche' una toglie, l'altra trova l'indice che usa
+backend/astrolog/spine/night_plan.py _remove -> backend/astrolog/spine/night_plan.py _put: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _remove -> backend/astrolog/spine/night_plan.py Saved: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/spine/night_plan.py _remove: diversa perche' una riscrive le pose per giro, l'altra toglie il blocco
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/api/night_plan.py page_plan: diversa perche' una e' un'azione dello spine, l'altra la rotta di tutte le azioni
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/spine/night_block.py _with_rounds: diversa perche' una scrive la scelta dell'utente, l'altra la legge accanto alle pose calcolate
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/spine/night_plan.py _dump: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _rounds -> backend/astrolog/spine/night_plan.py _put: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _snapped: diversa perche' una aggiunge, trascina o allunga, l'altra aggancia un trascinamento al vicino e la chiama
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _remove: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _put -> backend/astrolog/api/night_plan.py page_plan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _on_grid -> backend/astrolog/ephemeris/grid.py night_grid: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _on_grid -> backend/astrolog/weather/judge.py _crosses: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _on_grid -> backend/astrolog/ephemeris/bodies.py sampled_night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _on_grid -> backend/astrolog/spine/night_compose.py _slots: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _on_grid -> backend/astrolog/spine/project_offers.py _axis: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/night_plan.py _put: diversa perche' una aggancia gli estremi, l'altra mette il blocco e la usa
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/night_compose.py bounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/night_answer.py _first_shot: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _snapped -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _new_id -> backend/astrolog/spine/night_compose.py Block.key: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _new_id -> backend/astrolog/spine/night_plan.py _find: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _new_id -> backend/astrolog/spine/night_plan.py _remove: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _new_id -> backend/astrolog/spine/night_plan.py _dump: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py _new_id -> backend/astrolog/spine/night_plan.py _rounds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_answer.py page: diversa perche' una separa blocchi vivi e tolti, l'altra compone la vista
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_view.py planned: diversa perche' una separa i blocchi, l'altra aggiunge candidato e fasce chiamandola
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/night_plan.py Saved: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/planner_create.py project_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_plan.py live -> backend/astrolog/spine/planner_create.py Project: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py StartEvent -> backend/astrolog/spine/night_setup.py EndEvent: diversa perche' una e' la sera (tramonto) chiara prima, l'altra il mattino (levata) scura prima: ordine e valori diversi
+backend/astrolog/spine/night_setup.py StartEvent -> backend/astrolog/ephemeris/sun.py Sky: diversa perche' sky e' lo stato del cielo; StartEvent e' l'evento scelto dall'utente (tramonto compreso), con l'ordine della discesa.
+backend/astrolog/spine/night_setup.py StartEvent -> backend/astrolog/weather/verdict.py Hour.nautical_share: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py StartEvent -> backend/astrolog/ephemeris/sun.py SunEvents: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py StartEvent -> backend/astrolog/spine/project_seasons.py nautical_objects: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py EndEvent -> backend/astrolog/spine/night_setup.py StartEvent: diversa perche' una e' il mattino, l'altra la sera: insiemi chiusi diversi per il validatore
+backend/astrolog/spine/night_setup.py EndEvent -> backend/astrolog/ephemeris/sun.py Sky: diversa perche' come per StartEvent: un evento del mattino, non uno stato del cielo.
+backend/astrolog/spine/night_setup.py EndEvent -> backend/astrolog/ephemeris/sun.py SunEvents: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py EndEvent -> backend/astrolog/spine/project_seasons.py nautical_objects: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py EndEvent -> backend/astrolog/weather/verdict.py Hour.nautical_share: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/api/models_night_plan.py NightSetupIn: diversa perche' gemelle legate da test_models_match_dataclasses: dataclass del calcolo contro corpo validato
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/spine/night_view.py _flip: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py NightSetup -> backend/astrolog/pipeline/pixels.py _number: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py read -> backend/astrolog/api/models_night_plan.py NightSetupOut: diversa perche' una legge dal database, l'altra e' la risposta API
+backend/astrolog/spine/night_setup.py read -> backend/astrolog/spine/night_plan.py Night.setup: diversa perche' una legge dal database, l'altra porge il risultato al calcolo
+backend/astrolog/spine/night_setup.py read -> backend/astrolog/api/night_setup.py _out: diversa perche' una legge, l'altra la chiama e converte
+backend/astrolog/spine/night_setup.py read -> backend/astrolog/api/night_setup.py read_night_setup: diversa perche' una legge per rig_key, l'altra e' la rotta per id col 404
+backend/astrolog/spine/night_setup.py read -> backend/astrolog/spine/planner_setups.py rig_setup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/api/night_setup.py write_night_setup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/pipeline/card.py read_card: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/pipeline/fingerprint.py _side: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/selection/rewrite.py stats_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py write -> backend/astrolog/spine/night_setup.py read: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py Plannable -> backend/astrolog/api/night_setup.py setups: diversa perche' una e' la dataclass, l'altra la converte per il plugin
+backend/astrolog/spine/night_setup.py Plannable -> backend/astrolog/api/night_plan.py _setup: diversa perche' una e' la dataclass, l'altra sceglie quella chiesta
+backend/astrolog/spine/night_setup.py Plannable -> backend/astrolog/spine/night_setup.py _plannable: diversa perche' una e' la dataclass, l'altra la costruisce dal database
+backend/astrolog/spine/night_setup.py Plannable -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' una ha rig_key per il calcolo, l'altra alias italiani e riga sotto per il plugin
+backend/astrolog/spine/night_setup.py Plannable -> backend/astrolog/api/night_setup.py plannable_setups: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py plannable -> backend/astrolog/api/models_night_plan.py PlannableSetups: diversa perche' una legge dal database, l'altra e' la risposta
+backend/astrolog/spine/night_setup.py plannable -> backend/astrolog/api/night_plan.py _setup: diversa perche' una elenca, l'altra sceglie dall'elenco
+backend/astrolog/spine/night_setup.py plannable -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py plannable -> backend/astrolog/api/night_setup.py plannable_setups: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py plannable -> backend/astrolog/spine/project_read.py _rigs: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' una costruisce, l'altra e' la dataclass
+backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/api/night_setup.py setups: diversa perche' una legge colore e ruota dal database, l'altra formatta per il plugin
+backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night_setup.py sub_line: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py _plannable -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py _plannable -> frontend/src/PartiDelSetup.tsx Scelta: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_setup.py _plannable: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/api/models_night_plan.py PlannableSetup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py sub_line -> frontend/src/disegnoDelTreno.ts voci: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_setup.py Plannable: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_setup.py sub_line -> backend/astrolog/spine/night_answer.py _plugin_row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' una e' la riga di calcolo completa, l'altra l'uscita per filtro sommata
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/spine/night_sky.py Candidate.to_shoot_s: diversa perche' una e' una riga, l'altra somma le righe del candidato
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/spine/planner_create.py Row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/spine/night_view.py _row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py Line -> backend/astrolog/api/models_projects.py FilterHours: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_sky.py _of_project: diversa perche' una e' la dataclass, l'altra costruisce i candidati per pannello
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_sky.py _candidate: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/night_compose.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/project_frames.py _panel: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py Candidate -> backend/astrolog/spine/project_frames.py _home: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py Candidate.to_shoot_s -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' una e' il totale del candidato, l'altra la riga per filtro della proposta
+backend/astrolog/spine/night_sky.py Candidate.to_shoot_s -> backend/astrolog/spine/night_compose.py stars_min: diversa perche' una somma le righe oggetto, l'altra da' minuti delle righe stelle col download
+backend/astrolog/spine/night_sky.py Candidate.to_shoot_s -> backend/astrolog/spine/night_sky.py Line: diversa perche' una somma, l'altra e' la riga sommata
+backend/astrolog/spine/night_sky.py Candidate.to_shoot_s -> backend/astrolog/spine/night_compose.py per_round: diversa perche' una somma secondi, l'altra da' pose per giro in rapporto
+backend/astrolog/spine/night_sky.py Candidate.to_shoot_s -> backend/astrolog/spine/night_compose.py need_min: diversa perche' una somma le pose, l'altra aggiunge i costi del giro e la usa
+backend/astrolog/spine/night_sky.py Candidate.transits_in -> backend/astrolog/spine/night_view.py _flip: diversa perche' _flip la usa e poi calcola la zona del flip
+backend/astrolog/spine/night_sky.py Candidate.transits_in -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' _flip_in_pause la usa e poi guarda se un bordo cade nella pausa
+backend/astrolog/spine/night_sky.py Candidate.transits_in -> backend/astrolog/pipeline/pixel_stats.py _inside: diversa perche' _inside lavora su pixel di un'immagine, non su istanti
+backend/astrolog/spine/night_sky.py Candidate.transits_in -> backend/astrolog/spine/catalog_sky.py _write_points: diversa perche' _write_points scrive punti del catalogo nel database
+backend/astrolog/spine/night_sky.py Candidate.transits_in -> backend/astrolog/ephemeris/target.py _local: diversa perche' _local converte coordinate in alto e azimut, non confronta istanti
+backend/astrolog/spine/night_sky.py NightSky -> backend/astrolog/spine/catalog_sky.py _Night: diversa perche' _Night ha la Luna a mezzanotte e posizioni per il catalogo; NightSky ha la Luna ogni 5 min per le fasce (PN, aggiunta nel diff).
+backend/astrolog/spine/night_sky.py NightSky -> backend/astrolog/spine/night_sky.py night_sky: diversa perche' una e' la dataclass, l'altra la calcola con le effemeridi
+backend/astrolog/spine/night_sky.py NightSky -> backend/astrolog/ephemeris/frames.py MoonAndSun: diversa perche' una e' la griglia della notte, l'altra Luna e Sole all'ora di un frame
+backend/astrolog/spine/night_sky.py NightSky -> backend/astrolog/weather/events.py NightSky: diversa perche' luna e Sole di un frame, e cielo disegnato da Meteo.
+backend/astrolog/spine/night_sky.py NightSky -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py NightSky.at -> backend/astrolog/spine/night_sky.py NightSky.index: diversa perche' una da' l'istante di un indice, l'altra l'indice di un istante: sono inverse
+backend/astrolog/spine/night_sky.py NightSky.at -> backend/astrolog/weather/nights.py hours: diversa perche' indice -> istante sulla griglia.
+backend/astrolog/spine/night_sky.py NightSky.at -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py NightSky.at -> backend/astrolog/clock.py parse_iso: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py NightSky.at -> backend/astrolog/ephemeris/sun.py sky_at: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py NightSky.index -> backend/astrolog/spine/night_sky.py NightSky.at: diversa perche' una da' l'indice di un istante, l'altra l'istante: sono inverse
+backend/astrolog/spine/night_sky.py NightSky.index -> backend/astrolog/spine/catalog_sky.py _nearest: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py NightSky.index -> backend/astrolog/ephemeris/many.py _seconds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py NightSky.index -> backend/astrolog/ephemeris/moon.py main_phases: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py NightSky.index -> backend/astrolog/ephemeris/bodies.py sampled_night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py night_sky -> backend/astrolog/spine/night_sky.py NightSky: diversa perche' una calcola, l'altra e' la dataclass restituita
+backend/astrolog/spine/night_sky.py night_sky -> backend/astrolog/spine/catalog_sky.py _Night: diversa perche' una ha Luna per istante su tutta la finestra, l'altra oggetti, pavimento e Luna a mezzanotte per il catalogo
+backend/astrolog/spine/night_sky.py night_sky -> backend/astrolog/spine/catalog_sky.py _night: diversa perche' una calcola Luna e banda per istante senza oggetti, l'altra posizioni di tutti gli oggetti su griglia tagliata al civile
+backend/astrolog/spine/night_sky.py night_sky -> backend/astrolog/spine/project_sky.py Nights.of: diversa perche' griglia a 5 min con la Luna ad ogni istante; gli altri tengono la Luna a mezzanotte.
+backend/astrolog/spine/night_sky.py night_sky -> backend/astrolog/ephemeris/frames.py _from_site: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _band_at -> backend/astrolog/api/tonight_sky.py _sky_band: diversa perche' una trova la banda che contiene un istante, l'altra converte una banda per la risposta
+backend/astrolog/spine/night_sky.py _band_at -> backend/astrolog/weather/events.py _span: diversa perche' _span da' tramonto e alba; _band_at da' la banda che contiene un istante.
+backend/astrolog/spine/night_sky.py _band_at -> backend/astrolog/ephemeris/sun.py sun_events: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _band_at -> backend/astrolog/weather/nights.py sky: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _band_at -> backend/astrolog/ephemeris/moon.py _sun_down: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/api/projects.py create_project: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/spine/project_seasons.py centres: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/spine/night_sky.py _of_project: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/api/planner.py _create_setup: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py candidates -> backend/astrolog/api/projects.py _edit: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/spine/project_offers.py _panel_centres: diversa perche' mediana dei frame di un'offerta, non i centri del progetto.
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/spine/project_panels.py panel_centers: diversa perche' la usa; aggiunge il ripiego senza campo.
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/spine/project_panels.py panel_of: diversa perche' una da' i centri dei pannelli via panel_centers, l'altra trova il pannello di un punto: direzioni opposte
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/api/models_archive.py ArchivePanel: diversa perche' una calcola centri di un progetto, l'altra e' il modello di un pannello dell'Archivio
+backend/astrolog/spine/night_sky.py _centres -> backend/astrolog/spine/project_frames.py _panel: diversa perche' dal punto al pannello, o modello: va nella direzione opposta.
+backend/astrolog/spine/night_sky.py _Where -> backend/astrolog/spine/night_plan.py Night.prefs: diversa perche' una e' la dataclass dei candidati, l'altra una proprieta' del piano
+backend/astrolog/spine/night_sky.py _Where -> backend/astrolog/spine/night_compose.py Rules: diversa perche' una porta cielo e sito, l'altra setup e somme dei tempi
+backend/astrolog/spine/night_sky.py _Where -> backend/astrolog/spine/night_plan.py Night: diversa perche' una serve solo a costruire i candidati, l'altra porta il piano intero con candidati e regole
+backend/astrolog/spine/night_sky.py _Where -> backend/astrolog/api/tonight_sky.py _written: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _Where -> backend/astrolog/spine/group.py _Placed: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/night_sky.py Candidate: diversa perche' una costruisce per pannello, l'altra e' la dataclass
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/project_frames.py _panel: diversa perche' un frame verso il suo pannello.
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/project_offers.py _panel_centres: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/project_panels.py panel_centers: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _of_project -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/spine/project_read.py panels: diversa perche' calcola le righe da riprendere per pannello col margine; ma la quota del campo per pannello segue una regola diversa da panels (vedi rilievo non bloccante).
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' goal_rows sceglie quali righe valgono per l'obiettivo del progetto; _lines costruisce le Line di un pannello con posa, banda e ore da riprendere.
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/spine/project_read.py _bar: diversa perche' _bar somma un filtro su tutti i pannelli per la barra; _lines lavora per pannello e per notte.
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/spine/project_read.py shares_field: diversa perche' una costruisce le righe del pannello, l'altra e' la regola della quota che chiama
+backend/astrolog/spine/night_sky.py _lines -> backend/astrolog/spine/project_read.py _hours: diversa perche' _hours legge dal database; _lines usa le sue righe (tramite slots_by_project).
+backend/astrolog/spine/night_sky.py _shown -> backend/astrolog/spine/planner_create.py trial_filters: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _shown -> backend/astrolog/selection/view.py _order: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _shown -> backend/astrolog/spine/night_measures_read.py filters: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _shown -> backend/astrolog/pipeline/filters.py StandardFilter: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _shown -> backend/astrolog/vocab/filters.py moon_band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _all_done -> backend/astrolog/spine/project_read.py done_by_filter: diversa perche' stessa somma, ma sulle righe gia' caricate per tutti i progetti; done_by_filter rifa' una query per progetto.
+backend/astrolog/spine/night_sky.py _all_done -> backend/astrolog/spine/project_read.py slots_by_project: diversa perche' ne consuma l'uscita.
+backend/astrolog/spine/night_sky.py _all_done -> backend/astrolog/spine/project_read.py _bar: diversa perche' _bar porta anche l'obiettivo e i frame per la barra di Progetti.
+backend/astrolog/spine/night_sky.py _all_done -> backend/astrolog/spine/night_sky.py _lines: diversa perche' una somma il fatto di un filtro su ogni pannello, l'altra costruisce le righe e la chiama
+backend/astrolog/spine/night_sky.py _all_done -> backend/astrolog/api/models_projects.py PanelHours: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/project_seasons.py goal_bands: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/planner_create.py _star_rows: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/night_sky.py _lines: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/project_read.py _hours: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _stars -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/project_sky.py Nights.__init__: diversa perche' calcola pavimento, transito e righe ammesse per istante.
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/night_block.py _moon_conflict: diversa perche' una maschera gli istanti permessi per riga, l'altra misura la Luna piu' vicina per il conflitto
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/night_sky.py Candidate: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/spine/catalog_sky.py _Night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_sky.py _candidate -> backend/astrolog/db/config.py moon_rule: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py at -> backend/astrolog/api/tonight_sky.py _iso: diversa perche' una converte nel fuso del sito, l'altra scrive l'istante cosi' com'e'
+backend/astrolog/spine/night_view.py at -> backend/astrolog/clock.py local_iso: diversa perche' local_iso parte da una stringa e da un nome di fuso; at parte da un datetime e dal fuso della griglia. Si potrebbe usare, ma timespec differisce.
+backend/astrolog/spine/night_view.py at -> backend/astrolog/spine/moon_calendar.py _in_zone: diversa perche' una prende un istante e il fuso dal Night, l'altra una coppia di istanti e un fuso dato
+backend/astrolog/spine/night_view.py at -> backend/astrolog/clock.py parse_iso: diversa perche' un intervallo, o la lettura di ISO.
+backend/astrolog/spine/night_view.py at -> backend/astrolog/clock.py _in_zone: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py Planned -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' una e' la dataclass condivisa, l'altra la formatta per il plugin
+backend/astrolog/spine/night_view.py Planned -> backend/astrolog/api/models_night_plan.py Block: diversa perche' una e' interna (blocco, candidato, fasce), l'altra il modello completo della pagina
+backend/astrolog/spine/night_view.py Planned -> backend/astrolog/spine/night_view.py _bands: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py Planned -> backend/astrolog/spine/night_plan.py _find: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py Planned -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py planned -> backend/astrolog/spine/night_plan.py live: diversa perche' una aggiunge candidato e fasce ai blocchi vivi, l'altra li separa e basta
+backend/astrolog/spine/night_view.py planned -> backend/astrolog/spine/night_answer.py page: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py planned -> backend/astrolog/spine/night_answer.py _warnings: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py planned -> backend/astrolog/spine/gear.py _saved_band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py planned -> backend/astrolog/spine/night_view.py _empty_proposal: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _bands -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' una calcola le fasce, l'altra le formatta
+backend/astrolog/spine/night_view.py _bands -> backend/astrolog/spine/night_view.py _band_view: diversa perche' una calcola le fasce, l'altra ne formatta una per la pagina
+backend/astrolog/spine/night_view.py _bands -> backend/astrolog/spine/night_view.py Planned: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _bands -> backend/astrolog/spine/night_view.py block_view: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _bands -> backend/astrolog/spine/backup.py _filter: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/api/models_night_plan.py Row: diversa perche' una riempie, l'altra e' il modello
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/api/models_night_plan.py CountRow: diversa perche' una scrive pose per giro, l'altra e' il totale di un filtro
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/group_key.py GroupKey.of: diversa perche' una formatta una riga del piano, l'altra fa la chiave di gruppo di un frame
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' dizionario di risposta di una riga di fascia.
+backend/astrolog/spine/night_view.py _row -> backend/astrolog/spine/gear.py declare_filter: diversa perche' una formatta una riga, l'altra scrive la dichiarazione di un filtro
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/api/models_night_plan.py Block: diversa perche' una riempie, l'altra e' il modello
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/spine/night_answer.py _plugin_block: diversa perche' una porta conteggio, perche' e conflitti per la pagina, l'altra solo cio' che N.I.N.A. esegue
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/spine/night_view.py _bands: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/spine/night_view.py Planned: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py block_view -> backend/astrolog/spine/night_plan.py _block_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _fields -> backend/astrolog/api/instrument_answer.py FieldNotOfKindError.__init__: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _fields -> backend/astrolog/spine/night_block.py conflicts: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _fields -> backend/astrolog/spine/inventory.py fields: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _fields -> backend/astrolog/spine/gear.py _set_fields: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _fields -> backend/astrolog/spine/frame_folder.py group_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _band_view -> backend/astrolog/spine/night_view.py _band_spans: diversa perche' una formatta una fascia di blocco, l'altra calcola i secondi per banda lunare
+backend/astrolog/spine/night_view.py _band_view -> backend/astrolog/api/tonight_sky.py _sky_band: diversa perche' una e' una fascia di pose, l'altra una banda del Sole (giorno, crepuscolo, buio)
+backend/astrolog/spine/night_view.py _band_view -> frontend/src/api/tipi.ts Band: diversa perche' una formatta una fascia di blocco, l'altra e' il tipo TS di una banda di filtro
+backend/astrolog/spine/night_view.py _band_view -> backend/astrolog/api/models_review_apply.py BandIn: diversa perche' banda passante di un filtro: omonimo, non la fascia oraria.
+backend/astrolog/spine/night_view.py _band_view -> backend/astrolog/api/models_night_plan.py Band: diversa perche' una riempie, l'altra e' il modello
+backend/astrolog/spine/night_view.py _count_view -> backend/astrolog/spine/night_block.py Count: diversa perche' una converte, l'altra e' la dataclass dei contatori
+backend/astrolog/spine/night_view.py _count_view -> backend/astrolog/api/models_night_plan.py Count: diversa perche' una riempie, l'altra e' il modello
+backend/astrolog/spine/night_view.py _count_view -> backend/astrolog/spine/night_block.py _round_s: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _count_view -> backend/astrolog/spine/night_view.py block_view: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _count_view -> backend/astrolog/spine/night_block.py count: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _flip -> backend/astrolog/spine/night_block.py _flip_in_pause: diversa perche' una da' la zona fino a flip_max_min per la pagina, l'altra testa il conflitto fino a flip_min
+backend/astrolog/spine/night_view.py _flip -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' una calcola e riempie, l'altra e' il modello
+backend/astrolog/spine/night_view.py _flip -> backend/astrolog/spine/night_block.py conflicts: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _flip -> backend/astrolog/api/models_night_plan.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _flip -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' NightSetup porta i minuti del flip; _flip ne fa la zona attorno al transito
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/api/models_night_plan.py Proposal: diversa perche' una aggrega i pannelli, l'altra e' il modello
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/spine/night_view.py _empty_proposal: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/spine/night_compose.py ordered: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py proposals -> backend/astrolog/spine/night_view.py _band_spans: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/api/models_night_plan.py Proposal: diversa perche' una e' il dizionario iniziale con mappe, l'altra il modello finale con liste
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/spine/night_view.py proposals: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/spine/mosaic.py _mosaics: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/spine/project_read.py panels_of: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _empty_proposal -> backend/astrolog/api/models_night_plan.py Block: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _proposal -> backend/astrolog/spine/night_view.py proposals: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _proposal -> backend/astrolog/api/models_night_plan.py Proposal: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _proposal -> backend/astrolog/spine/counts.py Subject: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _proposal -> backend/astrolog/spine/night_view.py _empty_proposal: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _proposal -> backend/astrolog/api/models_night_plan.py ToShoot: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' una calcola, l'altra e' il modello
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/api/tonight_sky.py _sky_band: diversa perche' una calcola le finestre per banda lunare, l'altra converte una banda del Sole
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/spine/night_view.py _band_view: diversa perche' una calcola finestre per banda lunare, l'altra formatta una fascia di blocco
+backend/astrolog/spine/night_view.py _band_spans -> frontend/src/api/tipi.ts Band: diversa perche' una calcola finestre lunari, l'altra e' un tipo TS di banda di filtro
+backend/astrolog/spine/night_view.py _band_spans -> backend/astrolog/spine/catalog_sky.py _kind: diversa perche' secondi e orari per banda della Luna in una notte.
+backend/astrolog/spine/planner_create.py start_exposure -> backend/astrolog/vocab/filters.py moon_band: diversa perche' una da' la posa iniziale di una banda, l'altra la banda lunare di un passband
+backend/astrolog/spine/planner_create.py start_exposure -> backend/astrolog/weather/score.py _split: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/planner_create.py start_exposure -> frontend/src/api/tipi.ts Band: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/planner_create.py start_exposure -> backend/astrolog/api/models_night_plan.py MoonBandSpan: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/planner_create.py start_exposure -> backend/astrolog/spine/night_plan.py Night.prefs: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/planner_create.py _Ctx.row -> backend/astrolog/spine/signature.py as_page: diversa perche' una costruisce una riga di proposta del Planner, l'altra converte una risposta della firma
+backend/astrolog/spine/planner_create.py _Ctx.row -> backend/astrolog/spine/planner_create.py RowAsk: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/planner_create.py _Ctx.row -> backend/astrolog/spine/planner_create.py Row: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/planner_create.py _Ctx.row -> frontend/src/WizardChiusura.tsx Riga: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/planner_create.py _Ctx.row -> backend/astrolog/spine/normalize_rig.py Given: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/project_read.py slots_by_project -> backend/astrolog/spine/project_read.py done_by_filter: diversa perche' done_by_filter riduce un progetto a fatto per filtro; qui servono tutte le righe (pannello, filtro, obiettivo).
+backend/astrolog/spine/project_read.py slots_by_project -> backend/astrolog/spine/project_read.py _hours: diversa perche' porta pubblica che chiama _hours su tutti i progetti.
+backend/astrolog/spine/project_read.py slots_by_project -> backend/astrolog/spine/night_sky.py _all_done: diversa perche' una legge ore e obiettivi di tutti i progetti, l'altra somma il fatto di un filtro
+backend/astrolog/spine/project_read.py slots_by_project -> backend/astrolog/spine/project_read.py _offer_hours: diversa perche' ore delle offerte senza progetto, non dei progetti.
+backend/astrolog/spine/project_read.py slots_by_project -> backend/astrolog/spine/backup.py _projects: diversa perche' una legge ore per pannello e filtro, l'altra le righe da esportare nel backup
+backend/astrolog/spine/project_read.py filter_names -> backend/astrolog/spine/project_read.py _filters: diversa perche' porta pubblica che chiama _filters, non lo rifa'.
+backend/astrolog/spine/project_read.py filter_names -> backend/astrolog/spine/planner_create.py Filter: diversa perche' filter e' la riga di un setup nel Planner; qui e' una mappa chiave -> (nome, banda).
+backend/astrolog/spine/project_read.py filter_names -> backend/astrolog/spine/normalize.py _answered_filter: diversa perche' risolve una risposta di firma, non elenca i filtri.
+backend/astrolog/spine/project_read.py filter_names -> backend/astrolog/spine/gear.py declare_filter: diversa perche' scrive un filtro, non lo legge.
+backend/astrolog/spine/project_read.py filter_names -> backend/astrolog/spine/project_read.py _plan: diversa perche' righe di Crea salvate, non la mappa dei filtri.
+backend/astrolog/spine/project_read.py shares_field -> backend/astrolog/spine/project_read.py panels: diversa perche' una e' la regola della quota, l'altra la usa per le ore dei pannelli
+backend/astrolog/spine/project_read.py shares_field -> backend/astrolog/spine/project_read.py goal_rows: diversa perche' una dice se nessun pannello ha obiettivo, l'altra sceglie le righe se tutti ce l'hanno
+backend/astrolog/spine/project_read.py shares_field -> backend/astrolog/spine/night_sky.py _lines: diversa perche' una e' la regola, l'altra costruisce le righe del pannello e la chiama
+backend/astrolog/spine/project_read.py shares_field -> backend/astrolog/api/models_projects.py PanelHours: diversa perche' una e' una regola, l'altra il modello delle ore di un pannello
+backend/astrolog/spine/project_read.py shares_field -> backend/astrolog/spine/project_frames.py _panel: diversa perche' una e' la regola della quota, l'altra trova il pannello di un frame
+backend/astrolog/spine/project_read.py panels -> backend/astrolog/spine/night_sky.py _lines: diversa perche' una da' ore per pannello alla pagina Progetti, l'altra righe per filtro col margine per il piano
+backend/astrolog/spine/project_read.py panels -> backend/astrolog/spine/project_read.py shares_field: diversa perche' una calcola le ore dei pannelli, l'altra e' la regola che chiama
+backend/astrolog/spine/project_tonight.py overlap_s -> frontend/src/DashboardProgetti.tsx RigaDesktop: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/project_tonight.py overlap_s -> backend/astrolog/spine/night_compose.py _ok: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/project_tonight.py overlap_s -> frontend/src/MeteoCampionamento.tsx CampionamentoTel: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/project_tonight.py overlap_s -> backend/astrolog/spine/moon_calendar.py _in_zone: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/project_tonight.py overlap_s -> frontend/src/RiepilogoComune.tsx NumeriInTesta: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/project_tonight.py exposure_s -> backend/astrolog/weather/score.py _seconds: diversa perche' una pesa i secondi visibili per ora con la trasparenza, l'altra converte una luce pesata in secondi
+backend/astrolog/spine/project_tonight.py exposure_s -> backend/astrolog/api/models_projects.py NextNight: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/project_tonight.py exposure_s -> backend/astrolog/weather/score.py hourly_exposure: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/project_tonight.py exposure_s -> backend/astrolog/ephemeris/many.py _seconds: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/project_tonight.py exposure_s -> backend/astrolog/spine/project_ahead.py _next_night: diversa perche' vicina solo nelle parole, fa un altro calcolo (revisore 44.4.1)
+backend/astrolog/spine/night_block.py _leaving -> backend/astrolog/api/models_night_plan.py Why: diversa perche' _leaving calcola quando l'oggetto scende; Why e' solo la forma del motivo a schermo
+backend/astrolog/spine/night_block.py conflicts -> backend/astrolog/api/models_night_plan.py Flip: diversa perche' conflicts calcola i conflitti del blocco; Flip e' la forma della zona del flip

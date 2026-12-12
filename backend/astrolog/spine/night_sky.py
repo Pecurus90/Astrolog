@@ -1,0 +1,286 @@
+"""What each project of a setup can shoot on one night, every five minutes (piano-della-notte.md,
+"Il piano automatico"): rows, hours to shoot, and per instant floor, twilight and Moon per row."""
+
+# The Moon is read per instant, as a block's bands need (PN, "Luna per oggetto"); the
+# Dashboard's night card reads it once at midnight.
+
+import datetime as dt
+import sqlite3
+from dataclasses import dataclass
+from typing import Any, cast
+
+import numpy as np
+
+from ..clock import midnight_of
+from ..db import config
+from ..ephemeris import bodies, many, moon, sun
+from ..ephemeris.grid import night_grid
+from ..site_of import Site
+from ..units import angular_separations_deg
+from ..vocab.filters import DISPLAY_ORDER, MoonBand, Passband, moon_band
+from . import project_read, project_seasons
+from .night_frame import NightFrame
+from .planner_create import start_exposure
+from .planner_setups import NoFieldError, rig_setup
+from .project_panels import Framing, panel_centers
+
+# The grid of the night, in minutes.
+STEP_MIN = 5  # [D tavola v97 Piano della notte: blocks move by 5 min, arrows by 5]
+# The star rows (D4) of every open project.
+_STARS = (
+    "SELECT project_id, filter_key, goal_s, exposure_s, binning FROM project_goals"
+    " WHERE role = 'stars' ORDER BY project_id, filter_key"
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Line:
+    """One filter row of a candidate: what N.I.N.A. shoots and the seconds still to shoot."""
+
+    filter_key: str  # '' without a filter
+    filter_name: str | None  # Gear's name, the one the wheel carries
+    band: MoonBand
+    exposure_s: float
+    binning: int
+    goal_s: float
+    done_s: float
+    to_shoot_s: float  # (goal - done) x (1 + margin) - provisional, never below zero
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """A project, or one panel of a mosaic, on the night's grid."""
+
+    project_id: int
+    panel: int  # 0: the whole field
+    panel_count: int
+    name: str
+    ra_deg: float
+    dec_deg: float
+    lines: tuple[Line, ...]
+    stars: tuple[Line, ...]
+    up: np.ndarray  # per instant: above the floor (minimum altitude or horizon)
+    walled: np.ndarray  # per instant: the floor there is the horizon, not the minimum
+    allowed: np.ndarray  # instants x lines: up, sky dark enough for its band, Moon far enough
+    transit: dt.datetime | None
+    closes: bool  # its last good month is the night's (T8)
+
+    @property
+    def to_shoot_s(self) -> float:
+        """Every row's seconds still to shoot."""
+        return sum(ln.to_shoot_s for ln in self.lines)
+
+    def transits_in(self, start: dt.datetime, end: dt.datetime) -> bool:
+        """The object crosses the meridian strictly inside the span."""
+        return self.transit is not None and start < self.transit < end
+
+
+@dataclass(frozen=True)
+class NightSky:
+    """The night's grid: instants every `STEP_MIN`, Sun band, Moon altitude and position."""
+
+    frame: NightFrame
+    instants: list[dt.datetime]
+    sky: list[sun.Sky]
+    moon_alt: np.ndarray
+    moon_ra: np.ndarray
+    moon_dec: np.ndarray
+    moon_age: float
+
+    def at(self, i: int) -> dt.datetime:
+        """The instant of grid index `i`."""
+        return self.instants[i]
+
+    def index(self, t: dt.datetime) -> int:
+        """The grid index at or before `t`, clipped to the grid."""
+        k = int((t - self.instants[0]).total_seconds() // (STEP_MIN * 60))
+        return max(0, min(k, len(self.instants) - 1))
+
+
+def night_sky(site: Site, frame: NightFrame) -> NightSky:
+    """The Sun band and the Moon on the whole noon-to-noon window, one ephemeris call each."""
+    instants = night_grid(frame.window_start, hours=frame.hours, step_min=STEP_MIN)
+    kinds = [_band_at(frame.bands, t) for t in instants]
+    place = (site.latitude, site.longitude)
+    moon_alt = np.array(moon.altitudes(instants, *place))
+    ra, dec, _ = cast(Any, bodies.astrometric("moon", instants, place).radec())
+    at = midnight_of(frame.day, site.timezone) or frame.window_start
+    age = moon.ages_days([at])[0]
+    return NightSky(
+        frame, instants, kinds, moon_alt, np.asarray(ra.degrees), np.asarray(dec.degrees), age
+    )
+
+
+def _band_at(bands: tuple[sun.SkyBand, ...], t: dt.datetime) -> sun.Sky:
+    """The Sun band holding `t`; past the last, the last."""
+    for b in bands:
+        if b.starts_at <= t < b.ends_at:
+            return b.kind
+    return bands[-1].kind
+
+
+def candidates(conn: sqlite3.Connection, ns: NightSky, site: Site, rig_key: str) -> list[Candidate]:
+    """The setup's open projects with a centre, one per panel of a mosaic. A body that moves has
+    no centre: it is not a deep-sky candidate (planner.md, Sistema solare)."""
+    prefs = config.read(conn)
+    slots = project_read.slots_by_project(conn)
+    stars = _stars(conn, prefs)
+    mine = {r[0] for r in conn.execute(_OF_SETUP, (rig_key,))}
+    where = _Where(ns, site, prefs)
+    out = []
+    for r in project_read.rows(conn):
+        if r["id"] not in mine or r["rig_id"] is None or r["framing"] is None:
+            continue
+        mine_slots, mine_stars = slots.get(r["id"], []), stars.get(r["id"], ())
+        out += _of_project(where, r, mine_slots, mine_stars, _centres(conn, r))
+    return out
+
+
+# The setup's open projects.
+_OF_SETUP = f"SELECT id FROM projects WHERE rig_key = ? AND {project_read.OPEN}"  # noqa: S608
+
+
+def _centres(conn: sqlite3.Connection, r: dict) -> list[tuple[float, float]]:
+    """Each panel's centre; one centre for the whole field. A setup without its field: every
+    panel at the mosaic's centre (the order still holds, the hours are close)."""
+    f = r["framing"]
+    if r["panel_count"] <= 1:
+        return [(f["ra_deg"], f["dec_deg"])]
+    try:
+        s = rig_setup(conn, r["rig_id"])
+    except NoFieldError:
+        s = None
+    if s is None:
+        return [(f["ra_deg"], f["dec_deg"])] * r["panel_count"]
+    framing = Framing(
+        f["ra_deg"], f["dec_deg"], f["rotation_deg"], f["cols"], f["rows"], f["overlap_pct"]
+    )
+    return panel_centers(framing, s.width_deg, s.height_deg)
+
+
+@dataclass(frozen=True, slots=True)
+class _Where:
+    """The night, the site and the preferences every candidate is computed with."""
+
+    sky: NightSky
+    site: Site
+    prefs: config.Preferences
+
+
+def _of_project(
+    where: _Where,
+    r: dict,
+    slots: list[dict],
+    stars: tuple[Line, ...],
+    centres: list[tuple[float, float]],
+) -> list[Candidate]:
+    """One candidate per panel, its rows and its sky; a panel with nothing to shoot stays out."""
+    count = r["panel_count"]
+    closes = r["window_until_month"] == int(where.sky.frame.day[5:7])
+    name = r["name"] or r["object_name"] or r["catalog_slug"]
+    out = []
+    for k, (ra, dec) in enumerate(centres):
+        panel = 0 if count <= 1 else k + 1
+        lines = _lines(slots, panel, count, where.prefs)
+        if not any(ln.to_shoot_s > 0 for ln in lines):
+            continue
+        ident = (r["id"], panel, count, name, ra, dec)
+        out.append(_candidate(where, ident, lines, stars if panel <= 1 else (), closes))
+    return out
+
+
+def _lines(
+    slots: list[dict], panel: int, count: int, prefs: config.Preferences
+) -> tuple[Line, ...]:
+    """The rows of a panel (0: the whole field). A mosaic's panels share the field's goal only when
+    none has its own (`project_read.panels`); done counts only the panel's own frames."""
+    margin = 1 + prefs.planner_margin_pct / 100
+    own = [s for s in slots if s["panel"] == panel and s.get("goal_s")]
+    if count > 1 and project_read.shares_field(slots):
+        own = [
+            {**s, "goal_s": s["goal_s"] / count}
+            for s in slots
+            if s["panel"] == 0 and s.get("goal_s")
+        ]
+    done = {s["filter_key"]: s["done_s"] for s in slots if s["panel"] == panel}
+    out = []
+    for s in own:
+        band = moon_band(s["passband"])
+        made = done.get(s["filter_key"], 0.0) if count > 1 else _all_done(slots, s["filter_key"])
+        exposure = s["exposure_s"] or float(start_exposure(band, prefs))
+        out.append(
+            Line(
+                s["filter_key"],
+                s["filter_name"],
+                band,
+                exposure,
+                s.get("binning") or 1,
+                s["goal_s"],
+                made,
+                max(0.0, (s["goal_s"] - made) * margin),
+            )
+        )
+    order = {s["filter_key"]: _shown(s["passband"]) for s in own}
+    return tuple(sorted(out, key=lambda ln: (order[ln.filter_key], ln.filter_key)))
+
+
+def _shown(passband: str | None) -> int:
+    """A row's place in every list of filters of the app: L R G B, Ha OIII SII, then the rest."""
+    try:
+        return DISPLAY_ORDER.index(Passband(passband))
+    except ValueError:
+        return len(DISPLAY_ORDER)
+
+
+def _all_done(slots: list[dict], key: str) -> float:
+    """A single field's seconds done in a filter, every panel it was read on."""
+    return sum(s["done_s"] for s in slots if s["filter_key"] == key)
+
+
+def _stars(conn: sqlite3.Connection, prefs: config.Preferences) -> dict[int, tuple[Line, ...]]:
+    """Each project's star rows (D4): short frames outside the goal."""
+    names = project_read.filter_names(conn)
+    out: dict[int, list[Line]] = {}
+    for pid, key, goal, exposure, binning in conn.execute(_STARS):
+        name, passband = names.get(key, (None, None))
+        band = moon_band(passband)
+        each_s = exposure or prefs.planner_stars_s
+        total = goal or prefs.planner_stars_frames * each_s
+        out.setdefault(pid, []).append(
+            Line(key, name, band, each_s, binning or 1, total, 0.0, total)
+        )
+    return {p: tuple(v) for p, v in out.items()}
+
+
+def _candidate(
+    where: _Where,
+    ident: tuple[int, int, int, str, float, float],
+    lines: tuple[Line, ...],
+    stars: tuple[Line, ...],
+    closes: bool,
+) -> Candidate:
+    """Floor, transit and each row's allowed instants: up, its twilight, its Moon distance."""
+    ns, site, prefs = where.sky, where.site, where.prefs
+    pid, panel, count, name, ra, dec = ident
+    sky = many.fixed_altaz_many(
+        np.array([ra]), np.array([dec]), ns.instants, site.latitude, site.longitude
+    )
+    alt, az = sky.alt[:, 0], sky.az[:, 0]
+    horizon = site.horizon_at()
+    wall = np.array([np.nan if horizon is None else (horizon(a) or np.nan) for a in az])
+    floor = np.fmax(float(prefs.planner_alt_deg), wall)
+    up = alt > floor
+    walled = np.nan_to_num(wall, nan=-90.0) > prefs.planner_alt_deg
+    sep = angular_separations_deg(ns.moon_ra, ns.moon_dec, ra, dec)
+    moon_floor = config.moon_rule(prefs).floor_deg
+    allowed = np.zeros((len(ns.instants), len(lines)), dtype=bool)
+    for j, ln in enumerate(lines):
+        darkest = project_seasons.darkest(frozenset({ln.band}), prefs)
+        dark = np.array([sun.at_least(k, darkest) for k in ns.sky])
+        far = moon.avoidance_deg(*config.moon_avoidance(prefs, ln.band), ns.moon_age)
+        moon_ok = (ns.moon_alt <= moon_floor) | (sep >= far)
+        allowed[:, j] = up & dark & moon_ok
+    (transit,) = many.transits(ns.instants, sky.ha)
+    return Candidate(
+        pid, panel, count, name, ra, dec, lines, stars, up, walled, allowed, transit, closes
+    )

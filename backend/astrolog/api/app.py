@@ -48,6 +48,8 @@ from . import (
     gear,
     gear_write,
     night_measures,
+    night_plan,
+    night_setup,
     nights,
     objects,
     orbits,
@@ -409,7 +411,7 @@ def create_app(  # noqa: PLR0913
                    selection_preview,
                    selection_starts,
                    services, search, pipeline, review, review_online, sites, settings,
-                   settings_nina, tonight,
+                   settings_nina, night_setup, night_plan, tonight,
                    weather,
                    year):  # fmt: skip
         app.include_router(routes.router)

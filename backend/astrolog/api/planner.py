@@ -69,6 +69,7 @@ from .models_planner_frame import (
 )
 from .models_projects import ProjectRow
 from .models_review import OnlineFound
+from .projects import rig_key_by_id
 
 router = APIRouter(prefix="/api/v1", tags=["planner"])
 
@@ -325,7 +326,7 @@ def _create_setup(
     rig = pc.rig_filters(conn, body.rig_id)
     if rig is None:
         raise HTTPException(status_code=404, detail={"code": "no_rig", "rig_id": body.rig_id})
-    key = next(k for k, r in rigs.rigs_with_keys(conn) if r["id"] == body.rig_id)
+    key = rig_key_by_id(conn, body.rig_id)
     project = pc.project_of(conn, slug, key)
     found = settings_nina.starts(conn)
     nina: dict[str, pc.Start] = {}

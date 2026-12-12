@@ -1,0 +1,316 @@
+"""Le rotte del Piano della notte (notte-col-plugin.md par. 5, 6; piano-della-notte.md): il piano
+che legge il plugin con 1, 2 e 3 oggetti, i 422, il piano salvato e i timbri, le azioni della
+pagina."""
+
+import datetime as dt
+from types import SimpleNamespace
+
+import pytest
+
+from astrolog.db.connect import connect
+from astrolog.spine import night_plan, night_setup
+from astrolog.spine.night_compose import Block
+from group_bench import luogo
+from night_bench import M31, M42, NGC7000, progetto, riga, setup
+
+ADESSO = "2026-12-12T15:00:00.000Z"  # pomeriggio a Roma: la notte del 12
+PIANO = "/api/v1/stanotte/piano"
+PAGINA = "/api/v1/stanotte/piano/pagina"
+
+
+@pytest.fixture
+def app(client_vuoto, db_path, monkeypatch):
+    monkeypatch.setattr("astrolog.api.night_plan.now_iso", lambda: ADESSO)
+    monkeypatch.setattr("astrolog.spine.night_plan.now_iso", lambda: ADESSO)
+    conn = connect(db_path)
+    for nome, banda in (("L", "L"), ("R", "R"), ("Ha", "HA")):
+        conn.execute(
+            "INSERT INTO filters(name, passband, created_at) VALUES(?, ?, 'ora')", (nome, banda)
+        )
+    luogo(conn)
+    yield client_vuoto, conn
+    conn.close()
+
+
+TEMPI = {
+    "cool_min": 10,
+    "unpark_min": 1,
+    "open_min": 0,
+    "slew_min": 3,
+    "focus_min": 3,
+    "park_min": 1,
+    "close_min": 0,
+    "warm_min": 5,
+    "filter_s": 8,
+    "dither_s": 20,
+    "download_s": 3,
+    "focus_every_h": 2,
+    "flip_min": 4,
+}
+
+
+def _oggetti(conn, quanti, **kw):
+    rig, key = setup(conn, **kw)
+    night_setup.write(conn, key, TEMPI)
+    ids = []
+    for centro, slug in ((NGC7000, "ngc-7000"), (M31, "m-31"), (M42, "m-42"))[:quanti]:
+        p = progetto(conn, key, centro, slug=slug)
+        riga(conn, p, "l", 20)
+        riga(conn, p, "ha", 10)
+        ids.append(p)
+    return rig, ids
+
+
+def _istante(s):
+    t = dt.datetime.fromisoformat(s)
+    assert t.utcoffset() is not None  # senza fuso il plugin rifiuta il piano
+    return t
+
+
+@pytest.mark.parametrize("quanti", [1, 2, 3])
+def test_the_plugin_reads_a_plan_with_one_two_three_objects(app, quanti):
+    client, conn = app
+    rig, _ = _oggetti(conn, quanti)
+    r = client.post(
+        PIANO,
+        json={
+            "modo": "auto",
+            "setup_id": rig,
+            "nina": {"lat": 45.5455, "lon": 11.5354, "filtri": ["L", "Ha"]},
+        },
+    )
+    assert r.status_code == 200, r.text
+    piano = r.json()
+    blocchi = piano["blocchi"]
+    assert len({b["nome"] for b in blocchi}) == quanti
+    assert piano["avvisi"] == []
+    avvio = dt.datetime.fromisoformat(piano["notte"]["avvio"]["ora_utc"].replace("Z", "+00:00"))
+    for b in blocchi:
+        fasce = b["fasce"]
+        assert fasce and all(f["righe"] for f in fasce)
+        assert _istante(fasce[0]["inizio"]) == _istante(b["inizio"]) >= avvio
+        assert _istante(fasce[-1]["fine"]) == _istante(b["fine"])
+        for a, z in zip(fasce, fasce[1:], strict=False):
+            assert a["fine"] == z["inizio"]
+        assert all(r["pose_per_giro"] >= 1 and r["binning"] == 1 for f in fasce for r in f["righe"])
+    for a, z in zip(blocchi, blocchi[1:], strict=False):
+        assert _istante(a["fine"]) <= _istante(z["inizio"])
+
+
+def test_without_setup_id_the_only_setup_or_a_422_with_the_list(app):
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    assert client.post(PIANO, json={"modo": "auto"}).status_code == 200
+    altro, key = setup(conn, ottica="RedCat 51", camera="ASI533MC", ruota=5)
+    riga(conn, progetto(conn, key, M31, slug="m-31-b"), "l", 5)
+    r = client.post(PIANO, json={"modo": "auto"})
+    assert r.status_code == 422
+    assert r.json()["detail"]["code"] == "setup_mancante"
+    assert {s["id"] for s in r.json()["detail"]["setup"]} == {rig, altro}
+    assert client.post(PIANO, json={"setup_id": 999}).json()["detail"]["code"] == "setup_mancante"
+
+
+def test_far_from_every_site_home_with_a_warning_and_missing_filters_warned(app):
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    for corpo in ({"nina": {"lat": 0, "lon": 0, "filtri": ["L", "Ha"]}}, {}):
+        avvisi = client.post(PIANO, json={"setup_id": rig, **corpo}).json()["avvisi"]
+        assert len(avvisi) == 1 and "si usa Casa" in avvisi[0]
+    r = client.post(
+        PIANO, json={"setup_id": rig, "nina": {"lat": 40.0, "lon": 9.0, "filtri": ["L"]}}
+    )
+    avvisi = r.json()["avvisi"]
+    assert any("si usa Casa" in a for a in avvisi)
+    assert any("Ha" in a and "ruota" in a for a in avvisi)
+
+
+def test_a_colour_setup_without_wheel_sends_rows_without_filter(app):
+    client, conn = app
+    rig, key = setup(conn, colore=True, ruota=None, camera="ASI533MC")
+    night_setup.write(conn, key, TEMPI)
+    riga(conn, progetto(conn, key, M42, slug="m-42"), "osc", 5)
+    r = client.post(
+        PIANO, json={"setup_id": rig, "nina": {"lat": 45.5455, "lon": 11.5354, "filtri": []}}
+    )
+    piano = r.json()
+    righe = [r for b in piano["blocchi"] for f in b["fasce"] for r in f["righe"]]
+    assert righe and all("filtro" not in r for r in righe)
+    assert piano["avvisi"] == []
+
+
+def test_stars_without_room_in_the_twilight_are_warned(app):
+    client, conn = app
+    rig, key = setup(conn)
+    buio = {"start_event": "astronomical", "start_offset_min": 0}
+    buio |= {"end_event": "astronomical", "end_offset_min": 0}
+    night_setup.write(conn, key, {**TEMPI, **buio})
+    p = progetto(conn, key, M42, slug="m-42")
+    riga(conn, p, "l", 20)
+    riga(conn, p, "r", None, posa=30.0, ruolo="stars")
+    r = client.post(PIANO, json={"setup_id": rig, "nina": {"lat": 45.5455, "lon": 11.5354}})
+    piano = r.json()
+    assert {b["tipo"] for b in piano["blocchi"]} == {"oggetto"}
+    assert any("stelle" in a.lower() and "crepuscolo" in a for a in piano["avvisi"])
+
+
+def test_a_past_or_malformed_night_is_refused(app):
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    assert (
+        client.post(PIANO, json={"setup_id": rig, "night_id": "2026-12-11"}).json()["detail"][
+            "code"
+        ]
+        == "notte_passata"
+    )
+    assert (
+        client.post(PIANO, json={"setup_id": rig, "night_id": "ieri"}).json()["detail"]["code"]
+        == "notte_non_valida"
+    )
+
+
+def test_the_first_ask_saves_the_plan_and_the_page_sees_the_stamp(app):
+    client, conn = app
+    rig, _ = _oggetti(conn, 2)
+    vuota = client.post(PAGINA, json={"setup_id": rig}).json()
+    assert vuota["blocks"] == [] and vuota["requested_at"] is None
+    primo = client.post(PIANO, json={"setup_id": rig}).json()
+    pagina = client.post(PAGINA, json={"setup_id": rig}).json()
+    assert len(pagina["blocks"]) == len(primo["blocchi"])
+    assert pagina["requested_at"] == ADESSO
+    assert not pagina["changed_after_request"]
+    assert len(pagina["proposals"]) == 2
+
+
+def test_page_actions_complete_remove_undo_rounds_and_put(app, monkeypatch):
+    client, conn = app
+    rig, (ngc, m31, m42) = _oggetti(conn, 3)
+    piena = client.post(PAGINA, json={"setup_id": rig, "action": "redo"}).json()
+    assert piena["revertible"] and piena["blocks"]
+    primo = piena["blocks"][0]
+    tolto = client.post(
+        PAGINA, json={"setup_id": rig, "action": "remove", "block_id": primo["id"]}
+    ).json()
+    assert len(tolto["blocks"]) == len(piena["blocks"]) - 1
+    assert not tolto["revertible"]  # una mano chiude l'Annulla
+    assert (
+        client.post(PAGINA, json={"setup_id": rig, "action": "revert"}).json()["detail"]["code"]
+        == "nothing_to_undo"
+    )
+    pose = client.post(
+        PAGINA,
+        json={
+            "setup_id": rig,
+            "action": "rounds",
+            "block_id": tolto["blocks"][0]["id"],
+            "filter_key": "l",
+            "frames": 4,
+        },
+    ).json()
+    righe = pose["blocks"][0]["bands"][0]["rows"]
+    assert {r["filter_key"]: r["per_round"] for r in righe}.get("l") == 4
+    messo = client.post(
+        PAGINA,
+        json={
+            "setup_id": rig,
+            "action": "put",
+            "project_id": m42,
+            "start": "2026-12-13T02:02:00+01:00",
+            "end": "2026-12-13T02:07:00+01:00",
+        },
+    ).json()
+    nuovo = next(b for b in messo["blocks"] if b["by_hand"])
+    assert nuovo["start"] == "2026-12-13T02:00:00+01:00"
+    assert nuovo["end"] == "2026-12-13T02:15:00+01:00"  # almeno 15 minuti
+    assert nuovo["why"] == []
+    monkeypatch.setattr("astrolog.spine.night_plan.now_iso", lambda: "2026-12-12T16:00:00.000Z")
+    client.post(PIANO, json={"setup_id": rig})
+    letto = client.post(PAGINA, json={"setup_id": rig}).json()
+    assert not letto["changed_after_request"]
+    monkeypatch.setattr("astrolog.spine.night_plan.now_iso", lambda: "2026-12-12T16:30:00.000Z")
+    dopo = client.post(
+        PAGINA, json={"setup_id": rig, "action": "remove", "block_id": nuovo["id"]}
+    ).json()
+    assert dopo["changed_after_request"]
+    del ngc, m31
+
+
+def test_a_finished_project_drops_its_blocks_with_a_warning(app):
+    client, conn = app
+    rig, (ngc, m31) = _oggetti(conn, 2)
+    prima = client.post(PIANO, json={"setup_id": rig}).json()["blocchi"]
+    assert {b["nome"] for b in prima} == {"ngc-7000", "m-31"}
+    conn.execute("UPDATE projects SET finished_at = 'ieri' WHERE id = ?", (ngc,))
+    r = client.post(PIANO, json={"setup_id": rig}).json()
+    assert {b["nome"] for b in r["blocchi"]} == {"m-31"}
+    assert any("Blocchi tolti" in a for a in r["avvisi"])
+    del m31
+
+
+def _notte_finta(*candidati: tuple[int, int, bool]) -> night_plan.Night:
+    """Una notte con solo cio' che serve a `_put`: candidati e cambio di 20 min."""
+    regole = SimpleNamespace(timing=SimpleNamespace(change_min=20))
+    cands = tuple(SimpleNamespace(project_id=p, panel=k, stars=s) for p, k, s in candidati)
+    return night_plan.Night("r", None, regole, None, cands)  # type: ignore[arg-type]
+
+
+def _ora(h: int, m: int) -> dt.datetime:
+    giorno = 13 if h < 12 else 12
+    return dt.datetime(2026, 12, giorno, h, m, tzinfo=dt.UTC)
+
+
+@pytest.mark.parametrize("pannello", [0, 1])  # oggetto singolo, mosaico
+def test_a_star_block_dragged_stays_a_star_block(pannello):
+    """Tavola v97 387: un blocco stelle si sposta; resta stelle (D4), anche in un mosaico."""
+    stelle = Block("s7", "stelle", 7, 0, _ora(17, 0), _ora(17, 30))
+    n = _notte_finta((7, pannello, True))
+    ask = night_plan.Ask(block_id="s7", start=_ora(17, 10), end=_ora(17, 40))
+    (b,) = night_plan._put(n, [stelle], ask)
+    assert (b.kind, b.panel, b.start, b.end) == ("stelle", 0, _ora(17, 10), _ora(17, 40))
+
+
+def test_stretching_near_a_neighbour_leaves_the_other_edge_still():
+    """Tavola v97 392-396: l'aggancio entro 8 min vale solo per lo spostamento."""
+    a = Block("7.0.0", "oggetto", 7, 0, _ora(23, 0), _ora(0, 0))
+    b = Block("8.0.0", "oggetto", 8, 0, _ora(21, 0), _ora(22, 0))
+    n = _notte_finta((7, 0, False), (8, 0, False))
+    ask = night_plan.Ask(block_id="7.0.0", start=_ora(22, 25), end=_ora(0, 0))
+    messo = next(x for x in night_plan._put(n, [a, b], ask) if x.id == "7.0.0")
+    assert (messo.start, messo.end) == (_ora(22, 25), _ora(0, 0))
+
+
+def test_a_block_dragged_near_a_neighbour_snaps_to_its_change():
+    """Tavola v97 392: spostato entro 8 min dal cambio del vicino, vi si aggancia intero."""
+    a = Block("7.0.0", "oggetto", 7, 0, _ora(23, 0), _ora(0, 0))
+    b = Block("8.0.0", "oggetto", 8, 0, _ora(21, 0), _ora(22, 0))
+    n = _notte_finta((7, 0, False), (8, 0, False))
+    ask = night_plan.Ask(block_id="7.0.0", start=_ora(22, 25), end=_ora(23, 25))
+    messo = next(x for x in night_plan._put(n, [a, b], ask) if x.id == "7.0.0")
+    assert (messo.start, messo.end) == (_ora(22, 20), _ora(23, 20))
+
+
+def test_rounds_for_a_filter_not_in_the_block_and_a_time_without_offset_are_refused(app):
+    client, conn = app
+    rig, (_, _, m42) = _oggetti(conn, 3)
+    blocco = client.post(PAGINA, json={"setup_id": rig, "action": "redo"}).json()["blocks"][0]
+    r = client.post(
+        PAGINA,
+        json={
+            "setup_id": rig,
+            "action": "rounds",
+            "block_id": blocco["id"],
+            "filter_key": "sii",
+            "frames": 4,
+        },
+    )
+    assert r.status_code == 422 and r.json()["detail"]["code"] == "bad_rounds"
+    r = client.post(
+        PAGINA,
+        json={
+            "setup_id": rig,
+            "action": "put",
+            "project_id": m42,
+            "start": "2026-12-13T02:00:00",
+            "end": "2026-12-13T03:00:00",
+        },
+    )
+    assert r.status_code == 422

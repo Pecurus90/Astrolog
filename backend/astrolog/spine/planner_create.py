@@ -273,9 +273,10 @@ def star_title(names: Sequence[str]) -> str | None:
     return ", ".join(names) or None
 
 
-def _exposure(f: Filter, prefs: config.Preferences) -> int:
-    """A filter's default exposure in seconds from the Impostazioni, narrowband or broadband."""
-    return prefs.planner_narrow_s if f.band == MoonBand.NARROW else prefs.planner_broad_s
+def start_exposure(band: str, prefs: config.Preferences) -> int:
+    """A band's default exposure in seconds from the Impostazioni (planner.md, "Crea"): broadband
+    or else narrowband, OIII too."""
+    return prefs.planner_broad_s if band == MoonBand.BROAD else prefs.planner_narrow_s
 
 
 @dataclass(frozen=True, slots=True)
@@ -296,7 +297,7 @@ class _Ctx:
         done: bool = True,
     ) -> Row:
         """Exposure and N.I.N.A. numbers as given (a saved or sent row), else the starts."""
-        exposure = (given.exposure_s if given else None) or _exposure(f, self.prefs)
+        exposure = (given.exposure_s if given else None) or start_exposure(f.band, self.prefs)
         if isinstance(given, RowAsk) and given.frames:
             goal = given.frames * exposure
         start = self.setup.starts.get(f.band, (None, None, None))

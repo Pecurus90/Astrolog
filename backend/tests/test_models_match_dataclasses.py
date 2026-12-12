@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from astrolog import place
 from astrolog.api import (
+    models_night_plan,
     models_planner,
     models_planner_frame,
     models_projects,
@@ -19,6 +20,8 @@ from astrolog.api import (
 from astrolog.selection import rules
 from astrolog.spine import (
     frame_proofs,
+    night_block,
+    night_setup,
     planner_list,
     planner_object,
     planner_search,
@@ -44,6 +47,12 @@ TWINS: list[tuple[type[BaseModel], type, frozenset[str]]] = [
     (models_projects.Framing, project_panels.Framing, frozenset()),
     (models_planner_frame.SamplingOut, planner_setups.Sampling, frozenset()),
     (models_planner_frame.TrialIn, planner_setups.Trial, frozenset()),
+    (models_night_plan.Why, night_block.Why, frozenset()),
+    (models_night_plan.Conflict, night_block.Conflict, frozenset()),
+    (models_night_plan.Totals, night_block.Totals, frozenset()),
+    (models_night_plan.Band, night_block.Band, frozenset()),
+    (models_night_plan.PluginBand, night_block.Band, frozenset()),
+    (models_night_plan.NightSetupIn, night_setup.NightSetup, frozenset()),
 ]
 
 
