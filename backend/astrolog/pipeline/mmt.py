@@ -41,15 +41,9 @@ def background_residual(data: np.ndarray) -> np.ndarray:
     return np.concatenate(parts)
 
 
-def background_model(image: np.ndarray) -> np.ndarray:
-    """MMT residual at 256 px, as a median pyramid: each dyadic scale a 3x3 median on the plane
-    halved by 2x2 means, the last one bilinear back to full size (plan 26.51, misure.md)."""
-    smooth, cell = _pyramid(image)
-    return _grown(smooth, image.shape, cell)
-
-
 def _pyramid(image: np.ndarray) -> tuple[np.ndarray, int]:
-    """The last scale's plane and its cell, px."""
+    """MMT residual at 256 px, as a median pyramid: each dyadic scale a 3x3 median on the plane
+    halved by 2x2 means (plan 26.51, misure.md). The last scale's plane and its cell, px."""
     smooth, cell = _median(image), 1
     for _ in range(LAYERS - 1):
         rows, cols = smooth.shape[0] // 2 * 2, smooth.shape[1] // 2 * 2
@@ -61,7 +55,8 @@ def _pyramid(image: np.ndarray) -> tuple[np.ndarray, int]:
 
 
 def _bilinear(size: int, n: int, cell: int) -> tuple[np.ndarray, np.ndarray]:
-    """Each full-size index's left cell and float32 weight, as _grown's."""
+    """Each full-size index's left cell and float32 weight: bilinear from the cells' centres,
+    (k + 1/2) cell - 1/2; past the outer centres the slope goes on, to the edge."""
     at = (np.arange(size) + 0.5) / cell - 0.5
     left = np.clip(np.floor(at).astype(np.int64), 0, max(n - 2, 0))
     return left, (at - left).astype(np.float32)
@@ -71,7 +66,8 @@ def _bilinear(size: int, n: int, cell: int) -> tuple[np.ndarray, np.ndarray]:
 def _under(image: np.ndarray, small: np.ndarray,
            across: tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]],
            span: tuple[int, int]) -> np.ndarray:  # fmt: skip
-    """R* of rows span: model - x where 0 < x < model, the model _grown's, in its order."""
+    """R* of rows span: model - x where 0 < x < model, the model bilinear on `_bilinear`'s
+    weights, rows first, in its order."""
     (left_r, t_r), (left_c, t_c) = across
     start, stop = span
     n_r, n_c = small.shape
@@ -98,17 +94,3 @@ def _median(plane: np.ndarray) -> np.ndarray:
     where a mirror would bend it a coarse cell deep."""
     padded = np.pad(plane, 1, mode="reflect", reflect_type="odd")
     return median3x3(padded)[1:-1, 1:-1]
-
-
-def _grown(small: np.ndarray, shape: tuple[int, ...], cell: int) -> np.ndarray:
-    """Bilinear from the cells' centres, (k + 1/2) cell - 1/2; past the outer centres the slope
-    goes on, so a gradient is followed to the edge."""
-    out = small.astype(np.float32)
-    for axis in (0, 1):
-        n = small.shape[axis]
-        at = (np.arange(shape[axis]) + 0.5) / cell - 0.5
-        left = np.clip(np.floor(at).astype(np.int64), 0, max(n - 2, 0))
-        t = (at - left).astype(np.float32)
-        a, b = np.take(out, left, axis), np.take(out, np.minimum(left + 1, n - 1), axis)
-        out = a + (b - a) * (t[:, None] if axis == 0 else t[None, :])
-    return out

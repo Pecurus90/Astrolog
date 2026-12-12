@@ -207,7 +207,6 @@ stile	frontend/src/componenti/Tema.tsx	{ display: "contents" }
 vulture	backend/astrolog/api/models_site.py	class SkyMonthMark
 vulture	backend/astrolog/pipeline/debayer.py	function intensity
 vulture	backend/astrolog/pipeline/debayer.py	function vng
-vulture	backend/astrolog/pipeline/mmt.py	function background_model
 vulture	backend/astrolog/pipeline/reading.py	function scan_once
 vulture	backend/astrolog/pipeline/roots.py	function add_root
 vulture	backend/astrolog/pipeline/trails.py	function trails

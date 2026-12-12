@@ -99,3 +99,25 @@ def test_an_unreadable_file_is_an_empty_list(tmp_path):
     assert sensors.read(bad) == ()
     bad.write_text(json.dumps({"sensors": [{"id": "x"}]}), encoding="utf-8")
     assert sensors.read(bad) == ()
+
+
+def test_a_file_is_read_whole_largest_first(tmp_path):
+    """Nightly 48778550796: `all_sensors` e' in cache, `read` non era mai provato sul serio."""
+    riga = {"id": "piccolo", "name": "IMX 1", "pixel_um": 2, "width_px": "100", "height_px": 80,
+            "color": "mono", "uses": ["other", "solar"], "url": "https://a",
+            "said": "dice"}  # fmt: skip
+    grande = {**riga, "id": "grande", "pixel_um": 4, "uses": ["other"], "color": None}
+    file = tmp_path / "sensors.json"
+    file.write_text(json.dumps({"sensors": [riga, grande]}), encoding="utf-8")
+    letti = sensors.read(file)
+    assert [s.id for s in letti] == ["grande", "piccolo"]
+    assert letti[1] == sensors.Sensor(
+        "piccolo", "IMX 1", 2.0, 100, 80, "mono", (Use.SOLAR,), "https://a", "dice"
+    )
+    assert letti[0].uses == () and letti[0].color is None
+    assert sensors.read() == sensors.all_sensors()
+
+
+def test_a_use_without_its_own_order_opens_on_deep_sky():
+    altri = [g.use for g in sensors.groups(Use.OTHER)]
+    assert altri == [g.use for g in sensors.groups(Use.DEEP_SKY)]

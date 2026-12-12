@@ -28,7 +28,9 @@ def test_each_folder_is_scanned_and_solved_and_a_missing_one_is_skipped(conn, tm
     # measured after its sky: 16 x 16 pixels are too few, and the row says so
     measured = conn.execute("SELECT outcome FROM pipeline_measures").fetchall()
     assert [r["outcome"] for r in measured] == ["not_supported"]
-    assert "gone" in caplog.text
+    # one folder skipped, by its path: every stage of the other went through (Nightly 48778550796)
+    saltate = [r for r in caplog.records if r.msg == "pipeline nuova: cartella saltata %s"]
+    assert [r.args for r in saltate] == [(str(tmp_path / "gone"),)]
 
 
 def test_the_measures_of_the_nights_are_written_at_the_end_even_if_one_fails(

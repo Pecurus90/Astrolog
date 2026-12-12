@@ -4,7 +4,7 @@ Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge 
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
 funzione nuova del diff.
 
-Voci: 5319 (funzioni 2919, componenti 405, costanti 1995).
+Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/__main__.py
 
@@ -1472,12 +1472,10 @@ Voci: 5319 (funzioni 2919, componenti 405, costanti 1995).
 
 - `LAYERS` costante: Dyadic layers 1, 2, ..., 128 px: the residual left is the model at 256 px.
 - `SN_HALF_NORMAL` costante: Factor turning the Sn scale of the residual into a normal sigma.
-- `_bilinear` funzione: Each full-size index's left cell and float32 weight, as _grown's.
-- `_grown` funzione: Bilinear from the cells' centres, (k + 1/2) cell - 1/2; past the outer centres the slope goes on, so a gradient is followed to the edge.
+- `_bilinear` funzione: Each full-size index's left cell and float32 weight: bilinear from the cells' centres, (k + 1/2) cell - 1/2; past the outer centres the slope goes on, to the edge.
 - `_median` funzione: 3x3 median, the border extended odd (2 x0 - x1): a sloped sky stays a plane at the edge, where a mirror would bend it a coarse cell deep.
-- `_pyramid` funzione: The last scale's plane and its cell, px.
-- `_under` funzione: R* of rows span: model - x where 0 < x < model, the model _grown's, in its order.
-- `background_model` funzione: MMT residual at 256 px, as a median pyramid: each dyadic scale a 3x3 median on the plane halved by 2x2 means, the last one bilinear back to full size (plan 26.51, misure.md).
+- `_pyramid` funzione: MMT residual at 256 px, as a median pyramid: each dyadic scale a 3x3 median on the plane halved by 2x2 means (plan 26.51, misure.md). The last scale's plane and its cell, px.
+- `_under` funzione: R* of rows span: model - x where 0 < x < model, the model bilinear on `_bilinear`'s weights, rows first, in its order.
 - `background_residual` funzione: ImageWeighting eq. 12: R* = {r - x | 0 < x < r}, r the MMT residual layer.
 - `mstar_nstar` funzione: ImageWeighting eq. 13 and 15; None when no pixel lies under the model (an empty frame).
 

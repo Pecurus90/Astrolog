@@ -2,7 +2,9 @@
 la copia che si accumula e non si guasta. Risposte registrate: righe vere del MPC del 2/12/2026."""
 
 import gzip
+import math
 import threading
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -100,6 +102,19 @@ def test_switched_on_every_comet_and_the_bright_asteroids_are_kept(conn, cartell
     assert (riga["status"], riga["comets"], riga["asteroids"]) == ("ok", 3, 3)
     assert riga["next_at"] == "2027-01-01T20:00:00.000Z"  # un mese
     assert list(cartella.iterdir()) == []  # i file scaricati non restano
+
+
+def test_an_asteroid_is_kept_by_its_magnitude_at_its_best_opposition():
+    """Sole a q, Terra un'unita' piu' vicina, fase zero: H + 5 log10(q (q - 1)) fino a 12 (BAA).
+    Fase zero: G non conta, e uno senza G vale come G 0,15. Da q 1,3 au in giu' e' un NEO."""
+    vesta = fetch.mpc.asteroid(VESTA)
+    assert vesta is not None
+    soglia = 12 - 5 * math.log10(2.5 * 1.5)
+    assert fetch.worth_keeping(replace(vesta, q_au=2.5, h=soglia - 0.01, slope=None))
+    assert not fetch.worth_keeping(replace(vesta, q_au=2.5, h=soglia + 0.01, slope=None))
+    assert fetch.worth_keeping(replace(vesta, q_au=1.3, h=5.0))
+    assert not fetch.worth_keeping(replace(vesta, q_au=1.29, h=5.0))
+    assert not fetch.worth_keeping(replace(vesta, h=None))
 
 
 def test_a_month_later_it_downloads_again_and_not_before(conn, cartella, monkeypatch):

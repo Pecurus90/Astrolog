@@ -98,6 +98,8 @@ def _read(path: Path) -> str | None:
         return None
 
 
+# Mutation runs on Linux only: macOS and Windows code never runs there, so never mutated.
+# pragma: no mutate start
 def _sysctl(name: str) -> int | None:
     """A macOS sysctl integer by name; None off macOS, on failure or when zero."""
     if sys.platform != "darwin":
@@ -152,3 +154,6 @@ def _windows_cores() -> int | None:
             return None
         count, offset = count + 1, offset + size
     return count or None
+
+
+# pragma: no mutate end

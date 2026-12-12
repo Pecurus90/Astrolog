@@ -2,12 +2,16 @@
 progetto salvato, partenze di N.I.N.A. per camera e banda, setup di prova che non si salva."""
 
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
+from astrolog.api import planner
 from astrolog.api.app import create_app
+from astrolog.api.models_planner_create import CreateIn
 from astrolog.clock import now_iso
 from astrolog.db.connect import connect
-from astrolog.spine import gear_usage
+from astrolog.spine import gear_usage, rigs
+from astrolog.spine import planner_create as pc
 from astrolog.spine.project_panels import Framing, panel_centers
 from conftest import insert_frame, sky_solved
 from group_bench import attrezzo, filtro, prepara
@@ -277,6 +281,53 @@ def test_errors_say_why(banco, body, codice, stato):
     body = {**body, "rig_id": body["rig_id"] or rig}
     r = client.post(URL.format("m-31"), json=body)
     assert r.status_code == stato and r.json()["detail"]["code"] == codice
+
+
+def corpo(**campi):
+    return CreateIn.model_validate(campi)
+
+
+def test_the_setup_of_crea_called_directly(banco, db_path_col_catalogo):
+    """Nightly 48778550796: il setup di prova mono, la partenza stretta di un mono e il nome del
+    setup non erano provati."""
+    client, rig, camera = banco
+    for band, gain in (("broad", 100), ("narrow", 300)):
+        body = {"camera_id": camera, "band": band, "gain": gain, "offset": 50, "binning": 1}
+        client.put("/api/v1/settings/nina/cameras", json=body)
+    conn = connect(db_path_col_catalogo)
+    try:
+        setup, project, title, held = planner._create_setup(conn, corpo(rig_id=rig), "m-31")
+        assert setup.starts == {"broad": (100, 50, 1), "narrow": (300, 50, 1)}
+        assert (project, title) == (None, rigs.titles(conn)[rig]) and title
+        for camera_type, mono in (("mono", True), ("color", False)):
+            prova = CreateIn.model_validate({"trial": PROVA, "camera": camera_type})
+            setup, project, title, held = planner._create_setup(conn, prova, "m-31")
+            assert (setup.filters, setup.mono, setup.trial) == (pc.trial_filters(mono), mono, True)
+            assert (project, title, held) == (None, None, 1)
+        with pytest.raises(HTTPException) as no:
+            planner._create_setup(conn, corpo(rig_id=999), "m-31")
+        assert no.value.detail == {"code": "no_rig", "rig_id": 999}
+    finally:
+        conn.close()
+
+
+def test_panels_sent_on_one_side_count_the_other_as_one():
+    assert planner._panels(corpo(rig_id=1, rows=2), 5) == 2
+    assert planner._panels(corpo(rig_id=1, cols=3), 5) == 3
+    assert planner._panels(corpo(rig_id=1, cols=3, rows=2), 5) == 6
+    assert planner._panels(corpo(rig_id=1), 5) == 5
+
+
+@pytest.mark.parametrize("campo", ["gain", "offset", "binning"])
+def test_a_row_sent_with_any_of_its_numbers_keeps_them(campo):
+    """Uno solo di gain, offset, binning mandato: la riga e' dell'utente, non di Impostazioni."""
+    riga = {"filter": "Ha", "goal_s": 60, campo: 2}
+    body = CreateIn.model_validate(
+        {"rig_id": 1, "scheme": "sho", "filters": [riga], "star_filters": [riga]}
+    )
+    ask = planner._ask(body, 4)
+    assert (ask.scheme, ask.panels) == ("sho", 4)
+    assert ask.rows and ask.rows[0].nina_sent and ask.star_rows and ask.star_rows[0].nina_sent
 
 
 def test_an_unknown_object_and_two_setups_are_refused(banco):
