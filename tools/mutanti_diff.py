@@ -65,8 +65,23 @@ def _functions(tree: ast.Module) -> list[tuple[str, ast.FunctionDef | ast.AsyncF
     return out
 
 
+def _docstring_lines(node: ast.FunctionDef | ast.AsyncFunctionDef) -> set[int]:
+    """Lines of the function's docstring: no mutant lives there."""
+    first = node.body[0]
+    if not (isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant)):
+        return set()
+    if not isinstance(first.value.value, str):
+        return set()
+    return set(range(first.lineno, (first.end_lineno or first.lineno) + 1))
+
+
 def touched(source: str, lines: set[int]) -> list[str]:
-    return [name for name, node in _functions(ast.parse(source)) if _hit(node, lines)]
+    """Functions mutmut mutates with a changed line outside their docstring."""
+    return [
+        name
+        for name, node in _functions(ast.parse(source))
+        if _hit(node, lines - _docstring_lines(node))
+    ]
 
 
 def targets(changes: dict[str, set[int]], root: Path) -> tuple[list[str], list[str]]:

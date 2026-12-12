@@ -88,6 +88,28 @@ def test_the_touched_functions_are_those_mutmut_mutates():
     assert touched(SOURCE, {1, 2, 14}) == []
 
 
+DOCUMENTED = '''class Row:
+    def folder(self):
+        """Where the frame is."""
+        return self.root
+
+
+def count():
+    """How many
+    there are."""
+    return 2
+'''
+
+
+def test_a_docstring_added_or_changed_is_no_code_to_mutate():
+    """Run 48981391785: docstrings added to two methods asked for mutants and a test of a
+    module only the API reaches; no mutant lives in a docstring."""
+    assert touched(DOCUMENTED, {3}) == []
+    assert touched(DOCUMENTED, {8, 9}) == []
+    assert touched(DOCUMENTED, {3, 4}) == ["xǁRowǁfolder"]
+    assert touched(DOCUMENTED, {2}) == ["xǁRowǁfolder"]
+
+
 def _package(root: Path) -> Path:
     module = root / "backend" / "astrolog" / "x" / "mod.py"
     module.parent.mkdir(parents=True)
