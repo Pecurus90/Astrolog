@@ -224,7 +224,7 @@ def test_a_second_copy_of_a_known_entry_is_new():
 
 def test_the_glossary_touched_compares_every_quantity_entry():
     mine = _line("grandezze", ("backend/astrolog/a.py", "backend/astrolog/b.py"), "dark_s in f")
-    assert ordine.scope(["docs/domini/glossario.md"])[1] == ["grandezze"]
+    assert ordine.scope(["docs/domini/glossario.md"])[1] == ["grandezze", "contratti"]
     glossary = {"docs/domini/glossario.md"}
     new, gone = ordine.compare(Counter([mine]), Counter(), glossary, ["grandezze"])
     assert (new, gone) == ([mine], [])
@@ -259,6 +259,7 @@ def test_a_touched_file_picks_its_tools():
         "grandezze",
         "gemelle",
         "costanti",
+        "contratti",
     ]
     assert ordine.scope(["frontend/src/A.tsx"])[1] == [
         "jscpd",
@@ -286,6 +287,13 @@ def test_a_touched_file_picks_its_tools():
     ]
     assert ordine.scope([".claude/skills/x/SKILL.md"])[1] == ["metodo"]
     assert ordine.scope(["docs/piano.json"])[1] == []
+
+
+def test_a_backend_file_touched_compares_every_contract_entry():
+    stale = _line("contratti", ("docs/domini/notti.md",), "`counts.hours_of`: nessun nome")
+    code = {"backend/astrolog/spine/counts.py"}
+    new, gone = ordine.compare(Counter([stale]), Counter(), code, ["contratti"])
+    assert (new, gone) == ([stale], []), "a rename in the code reddens the contract that names it"
 
 
 def test_the_list_or_a_tool_config_runs_everything():

@@ -424,3 +424,18 @@ type = "forbidden"
 source_modules = ["astrolog.api", "astrolog.selection.read", "astrolog.selection.view", "astrolog.selection.preview_read"]
 forbidden_modules = ["astrolog.pipeline.preview", "astrolog.pipeline.preview_stage"]
 allow_indirect_imports = true  # Behind, the door of every job, reaches them lazily
+
+[[tool.importlinter.contracts]]
+# Un fatto, una casa (piano 44.3.2.2.2): gli ingredienti delle grandezze del cielo (altezza, Luna,
+# Sole, buio: colonna casa di docs/domini/glossario.md) li importa solo `astrolog.ephemeris`; chi
+# altro le vuole chiama la casa. Diretti: la casa la chiamano tutti, e lei li porta con se'.
+name = "Skyfield ed ERFA solo nelle effemeridi"
+type = "forbidden"
+source_modules = ["astrolog"]
+forbidden_modules = ["skyfield", "erfa"]
+allow_indirect_imports = true
+# la precessione di un frame per l'altezza: va in ephemeris con la pulizia (Issue #141)
+ignore_imports = [
+  "astrolog.ephemeris.** -> skyfield",
+  "astrolog.pipeline.sky -> erfa",
+]

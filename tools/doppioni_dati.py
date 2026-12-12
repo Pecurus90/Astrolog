@@ -53,7 +53,7 @@ class Route:
     fields: tuple[str, ...]
 
 
-def _raw(text: str) -> dict[str, tuple[list[str], dict[str, str], set[str]]]:
+def raw(text: str) -> dict[str, tuple[list[str], dict[str, str], set[str]]]:
     """Per table: columns, foreign keys (column -> table), the key as written."""
     found = {}
     for name, body in TABLE.findall(text):
@@ -77,25 +77,25 @@ def _raw(text: str) -> dict[str, tuple[list[str], dict[str, str], set[str]]]:
 def parse_schema(text: str) -> dict[str, Table]:
     """Tables with their natural key: a surrogate `id` gives way to a UNIQUE (on the column or the
     table), a foreign key in the key to the natural key of the table it points at."""
-    raw = _raw(text)
+    tables_raw = raw(text)
     resolved: dict[str, set[str]] = {}
 
     def natural_key(name: str, seen: frozenset[str]) -> set[str]:
         if name not in resolved:
-            _, refs, key = raw[name]
+            _, refs, key = tables_raw[name]
             natural: set[str] = set()
             for column in key:
                 # chain followed to its end: sqm -> sky -> fingerprint of the frames
                 target = refs.get(column, "")
                 inner = set()
-                if target in raw and target not in seen:
+                if target in tables_raw and target not in seen:
                     inner = natural_key(target, seen | {name})
                 natural |= inner or {column}
             resolved[name] = set() if natural == {"id"} else natural
         return resolved[name]
 
     tables = {}
-    for name, (columns, _, key) in raw.items():
+    for name, (columns, _, key) in tables_raw.items():
         natural = natural_key(name, frozenset())
         rest = tuple(c for c in columns if c not in key and c not in natural)
         tables[name] = Table(name, frozenset(natural), rest)

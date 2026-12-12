@@ -23,7 +23,8 @@ tools/doppioni_valori.py: costanti (a value named twice, a
 unit value or an SQL condition written by hand); tools/doppioni_testi.py: librerie (two
 dependencies of one trade); tools/doppioni_dati.py: colonne (two tables keyed alike with one
 column), rotte (two GET routes with one answer's shape); tools/doppioni_testi.py also: testi (one
-Italian text under two keys, words outside t()), metodo (a number of the method in two homes).
+Italian text under two keys, words outside t()), metodo (a number of the method in two homes);
+tools/doppioni_contratti.py: contratti (a term of docs/domini naming code that is gone).
 Design's sheets are out of every tool: they are reported to Design, not edited here.
 With files, only their tools run and only entries on those files compare; without, all of it.
 """
@@ -42,6 +43,7 @@ import catalogo_codice
 import catalogo_css
 import controlli_veste
 import doppioni_codice
+import doppioni_contratti
 import doppioni_dati
 import doppioni_testi
 import doppioni_valori
@@ -56,7 +58,7 @@ NODE_MODULES = FRONTEND / "node_modules"
 WHOLE_RUN = re.compile(
     r"^(tools/ordine(_elenco\.txt|\.py)|frontend/(package\.json|knip\.jsonc|"
     r"eslint\.ordine\.config\.js|stylelint\.ordine\.json)|\.pre-commit-config\.yaml|"
-    r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice|doppioni_valori|doppioni_testi|doppioni_dati)\.py)$"
+    r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice|doppioni_valori|doppioni_testi|doppioni_dati|doppioni_contratti)\.py)$"
 )
 
 JSCPD_PATHS = ["backend/astrolog", "frontend/src", "tools", "backend/tests"]
@@ -312,6 +314,7 @@ TOOLS: dict[str, Tool] = {
     "librerie": doppioni_testi.libraries,
     "testi": texts,
     "metodo": doppioni_testi.method,
+    "contratti": doppioni_contratti.contracts,
     "colonne": doppioni_dati.columns,
     "rotte": doppioni_dati.routes,
 }
@@ -338,6 +341,7 @@ TOOL_FILES = {
     "costanti": re.compile(r"^(backend/astrolog/.*\.py|frontend/src/.*\.tsx?)$"),
     "librerie": re.compile(r"^(frontend/package\.json|backend/pyproject\.toml)$"),
     "testi": re.compile(r"^frontend/src/.*\.tsx?$"),
+    "contratti": re.compile(r"^(docs/domini/.*\.md|backend/astrolog/.*\.(py|sql))$"),
     "metodo": re.compile(
         r"^(CLAUDE\.md|\.claude/(agents|commands|skills/[^/]+|hooks)/[^/]+\.(md|py)|ruff\.toml|"
         r"\.pre-commit-config\.yaml|frontend/eslint(\.ordine)?\.config\.js|tools/(commenti|tetti)\.py)$"
@@ -352,6 +356,8 @@ TOOL_WHOLE = {
     "gemelle": re.compile(r"^backend/tests/test_models_match_dataclasses\.py$"),
     # a route's entry sits on its router; its answer's model lives in api/models_*.py
     "rotte": re.compile(r"^backend/astrolog/api/models.*\.py$"),
+    # a contract names code: code renamed or gone makes its entry, on the contract
+    "contratti": re.compile(r"^backend/astrolog/.*\.(py|sql)$"),
 }
 
 

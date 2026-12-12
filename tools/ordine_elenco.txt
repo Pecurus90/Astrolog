@@ -119,6 +119,13 @@ conti	frontend/src/Stanotte.tsx	Math.min(previsione, mezzogiorno)
 conti	frontend/src/TiltCurvatura.tsx	Math.max(...v)
 conti	frontend/src/TiltCurvatura.tsx	Math.max(2, grande ? 9 + (x / centro - 1) * 70 : 4 + (x / centro - 1) * 34)
 conti	frontend/src/TuttoDellOggetto.tsx	Math.min(scelta, lingue.length - 1)
+contratti	docs/domini/glossario.md	`weather.state`: nessun nome
+contratti	docs/domini/meteo.md	`rig_numbers.seeing_floor`: nessun nome
+contratti	docs/domini/notte-col-plugin.md	`2026-12-09-fattibilita-notte.md`: nessun file
+contratti	docs/domini/notte-col-plugin.md	`2026-12-09-scenari-avversari.md`: nessun file
+contratti	docs/domini/notte-col-plugin.md	`SISTEMA.md`: nessun file
+contratti	docs/domini/notte-col-plugin.md	`docs/progetti/adeguamento-notte-col-plugin.md`: nessun file
+contratti	docs/domini/spina-identify.md	`solve.solver_path`: nessun nome
 costanti	backend/astrolog/api/app.py | frontend/src/api/client.ts	'X-AstroLog-Token': CHIAVE_HEADER = TOKEN_HEADER
 costanti	backend/astrolog/api/folders.py	SQL a mano: retired_at IS NULL
 costanti	backend/astrolog/api/lookalike.py	SQL a mano: entity_type = 'instrument'
