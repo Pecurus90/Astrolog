@@ -92,7 +92,7 @@ jobs:
           path: backend/mutants
           key: mutants-${{ matrix.shard }}-${{ github.run_id }}
       # Killed ones included, so a shard that owns no mutant in the report fails instead of
-      # looking clean; red only when the score falls under tools/mutation_reference.json.
+      # looking clean; the score against tools/mutation_reference.json is a report (ADR 0054).
       - name: Surviving mutants (tests that do not notice a change)
         if: always()
         run: |

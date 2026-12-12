@@ -248,13 +248,15 @@ def write_reference(tmp_path, **scores):
     return path
 
 
-@pytest.mark.parametrize(("reference", "code"), [(0.5, 0), (0.4, 0), (0.51, 1)])
-def test_the_score_fails_only_below_the_reference(tmp_path, capsys, reference, code):
+@pytest.mark.parametrize(("reference", "under"), [(0.5, False), (0.4, False), (0.51, True)])
+def test_the_score_is_a_report_and_never_fails(tmp_path, capsys, reference, under):
+    """ADR 0054: the whole score is a trend, not a gate (Google, arXiv 2102.11378)."""
     # 2 detected of 4 checked: not checked and skipped count neither way
     path = write_reference(tmp_path, api=reference)
-    assert main(["mutation_shards.py", "api", "--filter"], io.StringIO(API_RESULTS), path) == code
-    expected = "shard api: score 0.5000 (2 of 4 detected, 1 not run, 1 invalid or ignored)"
-    assert expected in capsys.readouterr().err
+    assert main(["mutation_shards.py", "api", "--filter"], io.StringIO(API_RESULTS), path) == 0
+    err = capsys.readouterr().err
+    assert "shard api: score 0.5000 (2 of 4 detected, 1 not run, 1 invalid or ignored)" in err
+    assert ("shard api: under the reference 0.5100" in err) is under
 
 
 def test_only_a_pending_stryker_mutant_is_not_run(tmp_path, capsys):
@@ -717,7 +719,8 @@ def test_the_rest_score_adds_up_the_report_of_every_part(tmp_path, capsys):
     expected = f"shard {REST}: score {detected / checked:.4f} ({detected} of {checked} detected"
     assert expected in capsys.readouterr().err
     reference = write_reference(tmp_path, rest=round(detected / checked, 4) + 0.01)
-    assert main(["mutation_shards.py", REST, "--filter", *paths], reference=reference) == 1
+    assert main(["mutation_shards.py", REST, "--filter", *paths], reference=reference) == 0
+    assert f"shard {REST}: under the reference" in capsys.readouterr().err
 
 
 def test_a_rest_report_counts_only_the_mutants_of_its_part(tmp_path, capsys):

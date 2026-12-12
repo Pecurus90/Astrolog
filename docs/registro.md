@@ -1357,7 +1357,7 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | 0037 | Le regole delle misure dei frame con le fonti verificate | in vigore in parte; accettata, 24/10/2026; superata da ADR 0039 (2,5 MAD -> Qn, eccentricita' 0,45/0,71/0,6, oggetto basso 30°, Bortle su 6 mesi) e da ADR 0042 (tilt e curvatura come Image Analysis, 30/10/2026); il tilt di ASTAP torna accanto con ADR 0044 (7/11/2026). Costruite con `measure` (`pipeline/`). |  |
 | 0038 | Le regole di file, oggetti e API con le fonti, e l'oggetto annidato che si chiede | in vigore; accettata, 24/10/2026 (Marco: l'oggetto annidato si chiede). Ultimi tre gruppi della |  |
 | 0039 | Le soglie deboli ricavate da fisica e statistica, o tarate su ogni utente | in vigore; accettata, 24/10/2026; supera in parte ADR 0022, 0034, 0036, 0037. Costruiti: Qn, oggetto basso, solito del sito, Bortle, condensa, le raffiche a 25 km/h di ADR 0034, il tempo di ASTAP (`pipeline/timeouts.py`); raffiche per setup scritte (`pipeline/setup_gusts.py`), il giudizio non le legge ancora. |  |
-| 0040 | Il metodo: sette regole tenute da macchine, congelato fino al 21/11/2026 | in vigore; accettata, 24/10/2026 (Marco). Supera in parte ADR 0001, 0015, 0025, 0027, |  |
+| 0040 | Il metodo: sette regole tenute da macchine, congelato fino al 21/11/2026 | in vigore in parte; accettata, 24/10/2026 (Marco). Supera in parte ADR 0001, 0015, 0025, |  |
 | 0041 | Il tetto di saturazione e' il fondo scala dichiarato | in vigore; accettata, 29/10/2026 (Marco); supera ADR 0022 punto 7 nella parte "il tetto dall'istogramma". Passo 26.45. | domini/misure.md |
 | 0042 | Le misure del frame sono quelle di Image Analysis | in vigore in parte; accettata, 30/10/2026 (Marco). Supera ADR 0022 punto 4 (FWHM ed eccentricita' dalla |  |
 | 0043 | I cicli caldi delle misure compilati con numba; i Mac Intel escono dai bersagli | in vigore; accettata, 4/11/2026 (Marco). Passo 26.57. Il tetto di numpy lo mette numba |  |
@@ -1371,3 +1371,4 @@ Fonti: C norma: 234; U usanza: 11; D metodo: 45; M misura: 24; P decisione: 54; 
 | 0051 | L'anteprima del frame, scritta da chi misura | in vigore; accettata, 1/12/2026 (passo 40.1); backend costruito nel C5a, pagina nel C5b. Lato, |  |
 | 0052 | I progetti dalla prima lettura | in vigore; accettata, 6/12/2026 (passo 44.1; Marco 27/10 e 6/12). Contratto: `planner.md`, |  |
 | 0053 | Il cielo del catalogo, scritto dal giro | in vigore; accettata, 8/12/2026 (passo 44.3, C1-C3). Contratto: `planner.md`, "Trova" e "Stanotte |  |
+| 0054 | Il metodo convenzionale: cancelli come negli studi | in vigore; accettata, 12/12/2026 (Marco: "lavorare come uno studio serio di |  |

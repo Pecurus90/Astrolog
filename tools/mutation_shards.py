@@ -283,7 +283,8 @@ def frontend(argv: list[str], reference: Path, parts: list[list[str]] | None = N
         if not statuses.total():
             sys.stderr.write(f"shard {FRONTEND}: the reports hold no mutant\n")
             return 1
-        return 1 if below_reference(FRONTEND, statuses, reference) else 0
+        report_score(FRONTEND, statuses, reference)
+        return 0
     if len(argv) != 1 or argv[0] not in [str(k) for k in range(FRONTEND_SHARDS)]:
         sys.stderr.write(f"usage: mutation_shards.py {FRONTEND} {{0..{FRONTEND_SHARDS - 1}}}\n")
         return 2
@@ -323,11 +324,13 @@ def rest_score(paths: list[str], reference: Path) -> int:
             return 1
         with Path(path).open(encoding="utf-8") as lines:
             statuses += own_results(lines, part[1], table).statuses
-    return 1 if below_reference(REST, statuses, reference) else 0
+    report_score(REST, statuses, reference)
+    return 0
 
 
-def below_reference(shard: str, statuses: Counter[str], reference: Path) -> bool:
-    """Fails only a score under the saved one: a night cut short counts what it ran."""
+def report_score(shard: str, statuses: Counter[str], reference: Path) -> None:
+    """Says the score against the saved one, never fails on it (ADR 0054: a trend, not a gate);
+    a night cut short counts what it ran."""
     detected = sum(n for s, n in statuses.items() if s in DETECTED)
     checked = detected + sum(n for s, n in statuses.items() if s in MISSED)
     score = detected / checked if checked else 0.0
@@ -340,10 +343,10 @@ def below_reference(shard: str, statuses: Counter[str], reference: Path) -> bool
     saved = json.loads(reference.read_text(encoding="utf-8")).get(shard)
     if saved is None:
         sys.stderr.write(f"shard {shard}: no reference yet\n")
-        return False
-    if round(score, 4) > saved:
+    elif round(score, 4) > saved:
         sys.stderr.write(f"shard {shard}: raise the reference to {score:.4f}\n")
-    return round(score, 4) < saved
+    elif round(score, 4) < saved:
+        sys.stderr.write(f"shard {shard}: under the reference {saved:.4f}\n")
 
 
 def drop_broken(mutants: Path) -> int:
@@ -384,7 +387,8 @@ def main(
     table = shards()
     if argv[2:]:
         code, statuses = filter_results(argv[1], table, stdin)
-        return 1 if below_reference(argv[1], statuses, reference) else code
+        report_score(argv[1], statuses, reference)
+        return code
     sys.stdout.write(" ".join(table[argv[1]]) + "\n")
     return 0
 

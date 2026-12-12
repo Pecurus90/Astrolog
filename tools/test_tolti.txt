@@ -1115,3 +1115,4 @@ si va di caso in caso, e ai bordi Caso prima e Caso dopo sono spenti - #141 grup
 toccare uno strumento lo apre fra i componenti - #141 gruppo 12: «Strumenti» per «Componenti»; rinominato «fra gli strumenti», stessa prova
 uno strumento di una parte si apre fra i componenti, la sua riga segnata - #141 gruppo 12: «Strumenti» per «Componenti»; rinominato «fra gli strumenti», stessa prova
 una notte che l'archivio non da' dice che non lo chiedo piu' - #141 gruppo 12: la terza persona; rinominato «AstroLog non lo chiede piu'», stessa prova
+test_the_score_fails_only_below_the_reference - ADR 0054: il punteggio e' un rapporto; rinominato test_the_score_is_a_report_and_never_fails, stessa prova del conto
