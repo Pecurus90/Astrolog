@@ -20,7 +20,11 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
-- [da dare] Il foglio della consegna descritto e senza doppioni (Marco, 10/12/2026; passo
+(nessuna)
+
+## Date, da controllare alla consegna
+
+- [data 12/12] Il foglio della consegna descritto e senza doppioni (Marco, 10/12/2026; passo
   44.3.2.2.1). Da oggi ogni regola dei fogli entra nel catalogo del codice con la sua descrizione,
   e due regole con le stesse dichiarazioni sono un doppione. Il foglio della consegna
   (`consegna/astrolog.css`, v95) non lo tocchiamo noi; misura del 12/12: 3921 regole, 3756 senza
@@ -31,7 +35,7 @@ l'artefatto: la consegna la annuncia Marco.
   (3) le quasi uguali ridotte a una base e varianti. L'elenco intero lo stampa
   `python tools/catalogo_css.py --design`: Marco lo allega alla richiesta.
 
-- [da dare] Archivio › **Ricerca** accanto a Deep sky (Marco, 9/12 e 11/12/2026; passo 44.6.1). Oggi
+- [data 12/12] Archivio › **Ricerca** accanto a Deep sky (Marco, 9/12 e 11/12/2026; passo 44.6.1). Oggi
   l'Archivio mostra le foto finite con le metriche (Deep sky). Ricerca mostra invece la lista degli
   oggetti fatti per la ricerca coi loro dati: curva di luce dove c'e' (variabili, transiti, minimi),
   misure astrometriche e MPEC per comete e asteroidi, citazioni (cos'era, chi altro, cosa hai
@@ -39,7 +43,7 @@ l'artefatto: la consegna la annuncia Marco.
   importazioni dai servizi (MPC, AAVSO, ExoClock, TNS): cosa e' arrivato e quando. Pieno, vuoto
   (nessun oggetto di ricerca, nessun codice), telefono dopo.
 
-- [da dare] Ore provvisorie e margine per gli scarti (Marco, 9/12/2026, col plugin N.I.N.A.).
+- [data 12/12] Ore provvisorie e margine per gli scarti (Marco, 9/12/2026, col plugin N.I.N.A.).
   (1) Le ore di un progetto diventano **due cifre separate, mai sommate**: provvisorie, dai frame
   che il plugin annuncia subito dopo la notte, e confermate, dai frame della scansione (rimasti e non
   scartati). Dove oggi si scrive «{ore} fatte · mancano {ore}» (Planner, carta Crea; Progetti,
@@ -51,7 +55,7 @@ l'artefatto: la consegna la annuncia Marco.
   applicato a ogni filtro, e come il Planner e il Piano della notte dicono che le ore da
   riprendere includono il margine. Desktop e telefono.
 
-- [da dare] Flat e stelle (Marco, 9/12/2026, `docs/domini/notte-col-plugin.md`). (1) Impostazioni ›
+- [data 12/12] Flat e stelle (Marco, 9/12/2026, `docs/domini/notte-col-plugin.md`). (1) Impostazioni ›
   Piano della notte, Flat: restano solo i flat col pannello a fine notte, dei soli set usati
   (filtro + gain + offset + binning), «Flat per set» 25 e «Dark-flat» Si'/No; via la riga
   Automazione «Flat di cielo», la «Finestra dei flat di cielo» e «Quando» (ogni notte / ogni n
@@ -67,7 +71,7 @@ l'artefatto: la consegna la annuncia Marco.
   (4) Nessun progetto fuori dall'orizzonte in tutta la notte: accanto a «Nessun progetto alto piu'
   di {n} gradi stanotte.» la notte in cui il primo torna su. Desktop e telefono.
 
-- [da dare] Tempi della notte per setup (Marco, 9/12/2026: il **setup** sostituisce la postazione;
+- [data 12/12] Tempi della notte per setup (Marco, 9/12/2026: il **setup** sostituisce la postazione;
   il plugin tiene setup e sito nel profilo di N.I.N.A.). Oggi Impostazioni › Piano della notte ha
   un gruppo solo «Tempi della notte» per tutta l'app; diventano **per setup**. Cambia anche la
   carta accanto: i tre numeri del Flip e l'attrezzatura (tetto o cupola, sensore di sicurezza,
@@ -87,7 +91,7 @@ l'artefatto: la consegna la annuncia Marco.
   («misurato: 4 min, ultime 5 notti») con un gesto per usarlo; senza misure, niente. Conflitto nuovo per le visite della Ricerca: «Arrivi a {oggetto} con {n} min
   di margine.», accanto a quello del transito e del minimo. Desktop e telefono.
 
-- [da dare] Orizzonte con bordo basso e alto (Marco, 9/12/2026; passo 44.5.1). Chi riprende da un
+- [data 12/12] Orizzonte con bordo basso e alto (Marco, 9/12/2026; passo 44.5.1). Chi riprende da un
   terrazzo con la pompeiana vede il cielo in una **finestra**: sotto il parapetto, sopra il tetto.
   Il plugin N.I.N.A. segna i punti col telescopio («Segna bordo basso» / «Segna bordo alto») e li
   manda al sito. Serve: nella carta dell'orizzonte del sito (Impostazioni › Siti, disegno a 360°)
@@ -96,7 +100,7 @@ l'artefatto: la consegna la annuncia Marco.
   punto sbagliato. Nel Planner e nel Piano della notte le ore che la finestra toglie si vedono come
   quelle dell'orizzonte di oggi. Desktop e telefono.
 
-- [da dare] Planner, gli ultimi valori fissi senza classe (passo 44.3.1, 10/12/2026). L'app li
+- [data 12/12] Planner, gli ultimi valori fissi senza classe (passo 44.3.1, 10/12/2026). L'app li
   porta in linea perche' nel foglio v95 non c'e' la regola; servono come classi (o si dice che
   vanno tolti): `PlannerInquadra` la riga di «Adatta» (`al-plan__riga-31`) con `margin-left:
   auto`, il piano a destra (`al-plan__strato-46`) con `overflow: auto`, il bottone del setup
@@ -112,8 +116,6 @@ l'artefatto: la consegna la annuncia Marco.
   Impostazioni › N.I.N.A. la cella col nome della camera (`font-weight: 600`, al telefono `grid-column: 1 /
   -1`). Le fasce di Cielo (`CieloFasce.tsx`, lettere e tacche sopra la curva) non hanno tavola:
   tutte in linea.
-
-## Date, da controllare alla consegna
 
 - [data 6/12, da portare dopo le pagine desktop] Telefono come app, 6/12 (Marco: «portarla a
   livello di applicazione stile iPhone / Android»; `docs/idee.md`): oggi alcune pagine sul
