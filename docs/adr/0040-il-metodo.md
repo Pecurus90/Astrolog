@@ -1,7 +1,8 @@
 # 0040 -- Il metodo: sette regole tenute da macchine, congelato fino al 21/11/2026
 
 **Stato:** in vigore in parte; accettata, 24/10/2026 (Marco). Supera in parte ADR 0001, 0015, 0025,
-0027, 0028, 0030, 0033. Superata da ADR 0054: mutazione e congelamento (scaduto il 21/11/2026, cinque
+0027, 0028, 0030, 0033. Superata da ADR 0054: mutazione, regola 2 per la Nightly (un rapporto, non ferma il piano:
+0054 punto 4) e congelamento (scaduto il 21/11/2026, cinque
 numeri mai scritti). `.claude/rules/` mai nata; il `collaudatore` esiste. Fonti e misure: `reports/Impostare Claude Code per AstroLog.md`.
 
 ## Contesto

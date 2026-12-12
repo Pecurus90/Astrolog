@@ -33,8 +33,8 @@ si rivede una volta al mese coi numeri; un'idea di metodo va in una Issue `metod
 
 ## Il giro di lavoro
 
-- **Prima il rosso**: CI, Nightly, Issue `difetto`, avvisi di sicurezza vengono prima del passo
-  del piano. **Fatto vuol dire verde su GitHub**, non in locale: dopo il push si guarda la CI.
+- **Prima il rosso**: CI del push, Issue `difetto`, avvisi di sicurezza vengono prima del passo
+  del piano. La Nightly e' un rapporto: entra nel piano come lavoro, non lo ferma (ADR 0054). **Fatto vuol dire verde su GitHub**, non in locale: dopo il push si guarda la CI.
 - **Ogni modifica al codice passa da una ricetta** invocata col suo nome: `/costruisci`,
   `/ripara`, `/rifattorizza`, `/riordina`, `/rivedi`, `/porta-tavola`. Un giro di revisione,
   al massimo una verifica; blocca solo un rilievo con prova; cio' che resta aperto ferma il lavoro.

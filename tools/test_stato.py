@@ -85,7 +85,9 @@ def test_a_nightly_that_did_not_run_counts_as_red():
     risposte["workflow Nightly"] = [
         {"conclusion": "success", "status": "completed", "createdAt": _ago(50)}
     ]
-    assert stato.github_lines(_fake(risposte), NOW)[1] == "Nightly: FERMA, ultima corsa 50 h fa"
+    assert stato.github_lines(_fake(risposte), NOW)[1] == (
+        "Nightly: FERMA, ultima corsa 50 h fa (rapporto: entra nel piano, non lo ferma)"
+    )
 
 
 def test_a_red_nightly_says_its_last_green():
@@ -94,7 +96,9 @@ def test_a_red_nightly_says_its_last_green():
         {"conclusion": "failure", "status": "completed", "createdAt": _ago(6)},
         {"conclusion": "success", "status": "completed", "createdAt": _ago(78)},
     ]
-    assert stato.github_lines(_fake(risposte), NOW)[1] == "Nightly: ROSSA, ultima verde 78 h fa"
+    assert stato.github_lines(_fake(risposte), NOW)[1] == (
+        "Nightly: ROSSA, ultima verde 78 h fa (rapporto: entra nel piano, non lo ferma)"
+    )
 
 
 def test_issues_are_counted_by_label_with_the_oldest_age():
@@ -141,7 +145,9 @@ def test_a_running_nightly_is_not_called_red():
         {"conclusion": "", "status": "in_progress", "createdAt": _ago(0)},
         {"conclusion": "success", "status": "completed", "createdAt": _ago(25)},
     ]
-    assert stato.github_lines(_fake(risposte), NOW)[1] == "Nightly: in corso (prima verde)"
+    assert stato.github_lines(_fake(risposte), NOW)[1] == (
+        "Nightly: in corso (prima verde) (rapporto: entra nel piano, non lo ferma)"
+    )
 
 
 def test_alerts_are_counted_over_every_page():
@@ -202,5 +208,7 @@ def test_an_empty_queue_says_so():
 
 def test_the_report_ends_with_the_rule():
     testo = stato.report(_fake(GREEN), NOW)
-    assert testo.splitlines()[-1] == "Se qualcosa qui e' rosso, il lavoro di oggi e' quello."
+    assert testo.splitlines()[-1] == (
+        "Se qualcosa qui e' rosso, il lavoro di oggi e' quello; la Nightly no (ADR 0054 punto 4)."
+    )
     assert "Prossimo:" in testo

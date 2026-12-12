@@ -1,5 +1,6 @@
-"""Project state at every session start (SessionStart hook, ADR 0040 rule 2: red first): CI,
-Nightly, Issues, alerts, open step, what waits for Design, unsaved changes; offline it says so."""
+"""Project state at every session start (SessionStart hook, ADR 0054 point 4: red first): CI,
+Nightly as a report, Issues, alerts, open step, what waits for Design, unsaved changes;
+offline it says so."""
 
 import datetime as dt
 import json
@@ -17,7 +18,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # GitHub may skip a cron without telling: a nightly older than this is stopped, not green.
 NIGHTLY_STALE_H = 36
 QUEUE = "handoff/per-design.md"
-RULE = "Se qualcosa qui e' rosso, il lavoro di oggi e' quello."
+# ADR 0054 point 4: red first is the push build; the night reports, it does not stop the plan
+RULE = "Se qualcosa qui e' rosso, il lavoro di oggi e' quello; la Nightly no (ADR 0054 punto 4)."
+REPORT = " (rapporto: entra nel piano, non lo ferma)"
 
 type Run = Callable[[list[str]], str]
 
@@ -67,16 +70,16 @@ def _nightly_line(runs: list[dict], now: dt.datetime) -> str:
     last = runs[0]
     age = _hours(last["createdAt"], now)
     if age > NIGHTLY_STALE_H:
-        return f"Nightly: FERMA, ultima corsa {age} h fa"
+        return f"Nightly: FERMA, ultima corsa {age} h fa{REPORT}"
     if last["status"] != "completed":
         done = [r for r in runs if r["status"] == "completed"]
         before = "verde" if done and done[0]["conclusion"] == "success" else "ROSSA"
-        return f"Nightly: in corso (prima {before})"
+        return f"Nightly: in corso (prima {before}){REPORT}"
     if last["conclusion"] == "success":
         return f"Nightly: verde (ultima {age} h fa)"
     green = _last_green(runs)
     since = f"ultima verde {_hours(green['createdAt'], now)} h fa" if green else "mai verde"
-    return f"Nightly: ROSSA, {since}"
+    return f"Nightly: ROSSA, {since}{REPORT}"
 
 
 def _issues_line(issues: list[dict], now: dt.datetime) -> str:

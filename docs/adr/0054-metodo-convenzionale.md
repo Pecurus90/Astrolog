@@ -2,7 +2,8 @@
 
 **Stato:** in vigore; accettata, 12/12/2026 (Marco: "lavorare come uno studio serio di
 programmazione, adottare i metodi convenzionali dove si puo'"; scelta "Cancelli convenzionali").
-Supera in parte ADR 0040 (la mutazione bloccante sul punteggio, il congelamento del metodo) e ADR
+Supera in parte ADR 0040 (la mutazione bloccante sul punteggio, la Nightly nella regola 2 "prima
+il rosso", il congelamento del metodo) e ADR
 0001 (mutazione).
 
 ## Contesto
