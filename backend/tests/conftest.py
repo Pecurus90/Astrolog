@@ -36,9 +36,10 @@ from astrolog.pipeline import roots
 from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
 from astrolog.spine import folder_move
 from astrolog.weather import climate, forecast, history, meteoblue, sky
-from recinto import SuiteInRete
+from recinto import SQL_SEEN, SuiteInRete, sql_off_style, watch_sql
 
 real_bundle = bundle.path  # catturato prima del recinto della suite
+watch_sql()
 
 # astropy solo nei test (oracolo, FITS di prova): mai il download dei dati della Terra, per ogni
 # test anche raccolto da solo; senza, una data futura solleva invece di usare la tabella interna.
@@ -49,6 +50,17 @@ iers.conf.auto_max_age = None
 # I moduli che scaricano, ognuno col suo `_fetch` che le prove sostituiscono. Che l'elenco sia
 # completo lo tiene `test_place.test_every_module_that_downloads_is_fenced`, dai sorgenti.
 SCARICANO = (place, climate, forecast, history, meteoblue, sky, orbits_fetch, sesame)
+
+
+@pytest.fixture(autouse=True)
+def sql_in_stile():
+    """Parole chiave in maiuscolo, nomi in minuscolo, chiavi di riga esatte (`recinto`): SQLite
+    non distingue le maiuscole, cosi' un mutante che le cambia muore qui."""
+    SQL_SEEN.clear()
+    yield
+    fuori = {sql: sql_off_style(sql) for sql in SQL_SEEN}
+    SQL_SEEN.clear()
+    assert not fuori, f"SQL fuori stile: {fuori}"
 
 
 def porta_di(modulo) -> str:
