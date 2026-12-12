@@ -25,9 +25,9 @@ PROTECTED = (
     (re.compile(r"(^|/)__snapshots__/"), "snapshots change only on purpose, never by hand"),
 )
 
-# The method is frozen (ADR 0040): an edit to its files is Marco's click, not a refusal.
+# The method changes with Marco (ADR 0040, 0054): an edit to its files is his click, not a refusal.
 FROZEN = re.compile(r"^(CLAUDE\.md$|\.claude/)", re.IGNORECASE)
-FROZEN_WHY = "metodo congelato fino al 21/11/2026 (ADR 0040): la modifica la conferma Marco"
+FROZEN_WHY = "file del metodo (ADR 0040, 0054): la modifica la conferma Marco"
 # Bash too: a writing command that names the method's files. A script writing by its own code
 # is not seen (ADR 0040, rule 7).
 _GIT = r"\bgit\s+(?:-\S+(?:\s+[^-\s]\S*)?\s+)*"  # global options allowed (-C dir, -c k=v)

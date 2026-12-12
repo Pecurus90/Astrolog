@@ -6,8 +6,8 @@ SQLite), frontend React/TypeScript, nessun login. Il progetto di prima e' in `ol
 solo in locale e nel repository privato `Astrolog-archivio` (porta dati personali).
 
 Cosa fare: **una lista sola**, `docs/piano.json` (`python tools/piano.py`), dal primo passo aperto in giu', saltando chi `attende` (ADR 0040).
-Decisioni nei contratti `docs/domini/` e negli ADR `docs/adr/`. Il metodo e' **ADR 0040**, fermo
-fino al 21/11/2026: un'idea di metodo va in una Issue `metodo`, non qui.
+Decisioni nei contratti `docs/domini/` e negli ADR `docs/adr/`. Il metodo e' **ADR 0040 e 0054**:
+si rivede una volta al mese coi numeri; un'idea di metodo va in una Issue `metodo`, non qui.
 
 ## Tre principi
 
