@@ -21,7 +21,11 @@ fatta. `tools/stato.py` non vede l'artefatto.
 
 ## Da dare
 
-- [da dare] Piano della notte e Impostazioni, il plugin N.I.N.A. e' ripartito (Marco, 12/12/2026;
+(nessuna)
+
+## Date, da controllare alla consegna
+
+- [data 12/12] Piano della notte e Impostazioni, il plugin N.I.N.A. e' ripartito (Marco, 12/12/2026;
   `docs/domini/notte-col-plugin.md` riscritto). Il plugin ora fa una cosa: al clic su «Genera
   sequenza» (N.I.N.A., scheda Plugin › Astrolog) legge il piano una volta e ne fa una sequenza di
   N.I.N.A.; il piano lo cambia solo AstroLog. **Corregge tre voci date il 12/12 qui sotto**: (a)
