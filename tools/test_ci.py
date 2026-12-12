@@ -105,14 +105,14 @@ def test_the_flaky_rounds_run_at_night_not_at_push():
     assert {"schedule", "workflow_dispatch"} <= set(events)
 
 
-def test_the_frontend_part_runs_exactly_the_hooks_the_backend_part_skips():
-    """Issue #101: checks in two parallel parts; a hook in neither would run nowhere."""
+def test_the_other_parts_run_exactly_the_hooks_the_backend_part_skips():
+    """Issue #101 and ADR 0054: checks in parallel parts; a hook in none would run nowhere."""
     steps = _ci_jobs()["checks"]["steps"]
     skipped = {h for s in steps if "SKIP" in s.get("env", {}) for h in s["env"]["SKIP"].split(",")}
     run = {
         line.split("--hook-stage manual ")[1].strip()
         for s in steps
-        if "frontend" in str(s.get("if", ""))
+        if "frontend" in str(s.get("if", "")) or "tests" in str(s.get("if", ""))
         for line in s.get("run", "").splitlines()
         if "--hook-stage manual " in line
     }

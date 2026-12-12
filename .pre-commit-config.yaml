@@ -221,7 +221,7 @@ repos:
 
       - id: pytest-backend
         name: backend tests + coverage >= 85%
-        entry: python -B -m pytest -n auto -m "not lento" --cov=astrolog --cov-config=backend/pyproject.toml --cov-fail-under=85 backend/tests
+        entry: python -B -m pytest -n auto -m "not lento" --cov=astrolog --cov-config=backend/pyproject.toml backend/tests
         language: system
         pass_filenames: false
         # push and CI push: only when touched (Marco 9/12); --all-files (PR, Nightly) runs all

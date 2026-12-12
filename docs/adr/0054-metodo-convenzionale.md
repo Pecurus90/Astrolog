@@ -44,5 +44,8 @@ Marco chiede il metodo di chi lo fa per lavoro, con fonti verificate, non opinio
 
 - La Issue #148 si chiude: la notte non e' piu' rossa per il punteggio.
 - Tempi della CI sotto 10 minuti e mutanti del diff nelle ricette: lavoro del piano, misurato.
+  Fatto nel passo 44.3.2.1.2: i test del backend in tre parti (pytest-split), copertura unita
+  dopo; il lavoro `mutanti` della CI muta le funzioni cambiate dall'ultimo push verde
+  (`tools/mutanti_diff.py`; Marco 12/12: dopo il push, rosso finche' ucciso o scritto equivalente).
 - Restano come prima: piano unico, ADR, ricette, revisore, test prima, push su `main` (un team
   piccolissimo lavora sul tronco: trunkbaseddevelopment.com; DORA, "Trunk-based development").

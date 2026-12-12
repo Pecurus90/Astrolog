@@ -209,6 +209,10 @@ jobs:
   # The full CI, Windows included: a push skips the Windows runner.
   ci:
     uses: ./.github/workflows/ci.yml
+    # a called workflow gets no more than this: ci.yml's mutanti job asks actions: read
+    permissions:
+      contents: read
+      actions: read
 
   # GitHub tells only who wrote the cron: a red night becomes an Issue, a green one closes it.
   signal:

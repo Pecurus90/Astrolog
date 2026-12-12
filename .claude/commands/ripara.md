@@ -17,4 +17,5 @@ Regole comuni in ADR 0015. Passi:
 6. Se il difetto si vedeva a schermo: collaudo (skill `collaudo-dal-vivo`), poi Marco guarda.
 7. **Riassunto** in tre righe (cosa funziona ora e prima no, la causa, il test), poi commit e
    push automatici: `git commit -m "fix: <una riga ASCII>"`, `git push origin main`. Fatto quando
-   la CI su GitHub e' verde (`gh run watch`).
+   la CI su GitHub e' verde (`gh run watch`), compreso `mutanti delle funzioni cambiate`: un
+   sopravvissuto si uccide con un test o si scrive equivalente, come al passo 11 di `/costruisci`.

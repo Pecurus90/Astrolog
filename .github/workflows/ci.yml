@@ -18,8 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Two parallel parts, not one: the critical path was backend then vitest (Issue #101)
-        part: [backend, frontend]
+        # Parallel parts: the critical path was backend then vitest (Issue #101), then the
+        # backend tests alone, 11.6 of 15 min (12/12/2026): in three, under 10 (ADR 0054)
+        part: [backend, frontend, tests-1, tests-2, tests-3]
         # Windows runner: 27 min vs 7 (astropy/erfa math, measured). A push gets it from the
         # pre-push hook on a Windows PC; pull requests (ruleset) and the nightly run it here.
         # arm64 Macs short, a push waited 15 min then cancelled (#50); Intel has no llvmlite
@@ -39,7 +40,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/pyproject.toml
       - run: python -m pip install --quiet -e "backend[dev]"
-        if: matrix.part == 'backend'
+        if: matrix.part != 'frontend'
       # The frontend hooks are npm commands: pre-commit alone runs them
       - run: python -m pip install --quiet "pre-commit>=4.7.0"
         if: matrix.part == 'frontend'
@@ -48,16 +49,35 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
       - uses: actions/setup-node@v7
+        if: "!startsWith(matrix.part, 'tests')"
         with:
           node-version: "24"
       - run: npm install --no-audit --no-fund
+        if: "!startsWith(matrix.part, 'tests')"
         working-directory: frontend
-      - name: All checks but the frontend build and tests (the ones of commit and push)
+      - name: All checks but the frontend build and tests and the backend tests
         if: matrix.part == 'backend'
         env:
-          SKIP: frontend-build,vitest
+          SKIP: frontend-build,vitest,pytest-backend
         shell: bash
         run: python -m pre_commit run $RANGE --hook-stage manual --show-diff-on-failure
+      # pytest-split by count; the 85% bar is read on the parts together, in copertura
+      - name: Backend tests, one part of three
+        if: startsWith(matrix.part, 'tests')
+        env:
+          PART: ${{ matrix.part }}
+          COVERAGE_FILE: .coverage.${{ matrix.part }}
+        shell: bash
+        run: |
+          export PYTEST_ADDOPTS="--splits 3 --group ${PART#tests-} --cov-fail-under=0 --cov-report="
+          python -m pre_commit run $RANGE --hook-stage manual pytest-backend
+      - uses: actions/upload-artifact@v7
+        if: startsWith(matrix.part, 'tests') && matrix.os == 'ubuntu-latest'
+        with:
+          name: coverage-${{ matrix.part }}
+          path: .coverage.${{ matrix.part }}
+          include-hidden-files: true
+          if-no-files-found: ignore
       - name: Frontend build and tests
         if: matrix.part == 'frontend'
         # bash -e on Windows too: pwsh would judge only the last line's exit code
@@ -65,6 +85,89 @@ jobs:
         run: |
           python -m pre_commit run $RANGE --hook-stage manual frontend-build
           python -m pre_commit run $RANGE --hook-stage manual vitest
+
+  copertura:
+    name: copertura dei test del backend (ubuntu)
+    needs: checks
+    if: always()
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet "coverage[toml]>=7.6"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-tests-*
+          path: parts
+          merge-multiple: true
+      - name: The three parts together reach fail_under (pyproject.toml)?
+        run: |
+          # a push that touched no backend file ran no part
+          ls ../parts/.coverage.* > /dev/null 2>&1 || { echo "no backend test part ran"; exit 0; }
+          python -m coverage combine ../parts/
+          python -m coverage report
+
+  # ADR 0054 point 2: the mutants of the functions changed since the last green push. A survivor
+  # is killed by a test or written in tools/mutanti_equivalenti.txt; the limit leaves some unrun.
+  mutanti:
+    name: mutanti delle funzioni cambiate (ubuntu)
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Functions changed since the last green push
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=$(gh run list --workflow ci.yml --branch "$BRANCH" --event push --status success \
+            --limit 1 --json headSha --jq '.[0].headSha // empty')
+          git merge-base --is-ancestor "$base" HEAD 2>/dev/null || base=$BEFORE
+          git cat-file -e "$base^{commit}" 2>/dev/null || base=HEAD~1
+          echo "base $base"
+          python ../tools/mutanti_diff.py plan "$base" pyproject.toml patterns.txt
+          [ -s patterns.txt ] && echo "any=1" >> "$GITHUB_OUTPUT" || true
+      - run: python -m pip install --quiet -e ".[dev]" "mutmut>=3.8.1"
+        if: steps.plan.outputs.any
+      - name: Mutants of the changed functions
+        if: steps.plan.outputs.any
+        env:
+          PYTEST_ADDOPTS: --snapshot-warn-unused
+          MALLOC_ARENA_MAX: "2"
+        # same caps as the Nightly; at 8 min mutmut stops and keeps each verdict it has
+        run: |
+          ulimit -v 5242880
+          mapfile -t names < patterns.txt
+          stop="timeout -s KILL 9m timeout --foreground -s INT 8m"
+          $stop mutmut run --max-children 4 "${names[@]}" > run.log 2>&1 || s=$?
+          cat run.log
+          # functions all under `# pragma: no mutate` or log lines give mutmut nothing to run
+          if grep -q "nothing matches" run.log; then echo "no mutant in the changed functions"; exit 0; fi
+          [ -z "$s" ] || [ "$s" -eq 124 ] || [ "$s" -eq 137 ]
+      - name: Survivors (kill with a test or write as equivalent)
+        if: steps.plan.outputs.any
+        run: mutmut results --all true | python ../tools/mutanti_diff.py check patterns.txt
 
   falle:
     name: vulnerabilita' note (ubuntu)

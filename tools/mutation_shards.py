@@ -166,13 +166,18 @@ def files(shard: str, table: dict[str, list[str]], package: Path = PACKAGE) -> l
 def only_mutate(shard: str, pyproject: Path) -> int:
     """Restricts mutmut to the shard's files: run without names, it then tries only the mutants
     without a verdict, so a tail cut at 120 minutes runs the next night (#87)."""
+    return extend_mutmut(pyproject, {"only_mutate": files(shard, shards())})
+
+
+def extend_mutmut(pyproject: Path, settings: dict[str, list[str]]) -> int:
+    """Adds keys to the single [tool.mutmut] of a CI checkout; refuses one already set."""
     text = pyproject.read_text(encoding="utf-8")
     header = "[tool.mutmut]\n"
-    if text.count(header) != 1 or "\nonly_mutate" in text:
-        sys.stderr.write(f"{pyproject}: no single [tool.mutmut], or only_mutate already set\n")
+    if text.count(header) != 1 or any(f"\n{key}" in text for key in settings):
+        sys.stderr.write(f"{pyproject}: no single [tool.mutmut], or {list(settings)} already set\n")
         return 1
-    line = f"only_mutate = {json.dumps(files(shard, shards()))}\n"
-    pyproject.write_text(text.replace(header, header + line), encoding="utf-8")
+    lines = "".join(f"{key} = {json.dumps(value)}\n" for key, value in settings.items())
+    pyproject.write_text(text.replace(header, header + lines), encoding="utf-8")
     return 0
 
 

@@ -72,6 +72,8 @@ dev = [
   # Chrome via CDP); Playwright avrebbe portato un browser suo (ADR 0025).
   "websockets>=16.0",
   "vulture>=2.16",  # MIT - code never called, for tools/ordine.py (passo 44.3.2.1)
+  # MIT, pure Python: the push CI splits the suite in parts, under 10 minutes (ADR 0054)
+  "pytest-split>=0.11.0",
 ]
 # il rilevatore di duplicati (jscpd) gira da npm, nel frontend: una installazione per tutti e due
 
@@ -120,8 +122,10 @@ addopts = "--strict-markers -q"
 filterwarnings = ["error::DeprecationWarning:astrolog"]
 
 [tool.mutmut]
-# Nightly only (.github/workflows/nightly.yml): mutmut runs on Linux and macOS, not Windows.
+# Nightly and the push's changed functions (ci.yml): mutmut runs on Linux and macOS, not Windows.
 paths_to_mutate = ["astrolog/"]
+# log strings are excluded by rule, Google's "arid" nodes (ADR 0054 point 2)
+do_not_mutate_patterns = ['\blog\.(debug|info|warning|error|exception|critical)\(']
 pytest_add_cli_args = ["-m", "not lento and not sorgente"]
 # wall limit 4x the tests' time, not 15x: looping mutants ate the 120 minutes of rest (#87)
 timeout_multiplier = 4.0
@@ -132,6 +136,8 @@ branch = true
 omit = ["astrolog/__main__.py"]  # l'avvio del processo: si collauda lanciandolo, non con un test
 
 [tool.coverage.report]
+# one home for the bar: pytest-backend and the CI's combined parts read it
+fail_under = 85
 skip_covered = true
 show_missing = true
 

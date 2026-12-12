@@ -36,3 +36,7 @@ Regole comuni in ADR 0015 e ADR 0040. Passi:
    `git status`, `git add <file uno per uno>`,
    `git commit -m "feat: <una riga ASCII>"`, `git push origin main`. **Fatto quando la CI su
    GitHub e' verde**: si segue con `gh run watch`; se fallisce, il lavoro non e' chiuso.
+11. **Mutanti del diff** (ADR 0054 punto 2): il lavoro `mutanti delle funzioni cambiate` della CI
+   e' parte del giro di revisione. Un sopravvissuto si uccide con un test (`test: ...`), o si
+   scrive in `tools/mutanti_equivalenti.txt` con l'hash stampato e il perche'. Esclusi per
+   regola, senza riga: stringhe di log, funzioni decorate, `# pragma: no mutate`.
