@@ -41,7 +41,7 @@ Nella Ricerca un oggetto nasce e finisce nella sua notte: niente obiettivo, ore,
 | **Confermate** = solo dalla scansione: frame rimasti e non scartati | [M 9/12]; Accepted di [TS] | AL |
 | Due cifre separate, mai sommate a schermo | [M 9/12] | AL |
 | **Margine per gli scarti**: Impostazione in percentuale, una per l'app, su ogni filtro; partenza **25 %** | [M 9/12]; Exposure Throttle 125 % di [TS] | AL, UT |
-| **Ore da riprendere** = (obiettivo − confermate) × (1 + margine) − provvisorie delle notti non ancora scansionate. Le provvisorie di una notte spariscono quando la scansione la legge | [M 9/12]; [Ded]: il margine copre solo i frame non ancora visti dalla scansione | AL |
+| **Ore da riprendere** = (obiettivo − confermate) × (1 + margine) − provvisorie delle notti non ancora scansionate, mai sotto zero. Le provvisorie di una notte spariscono quando la scansione la legge, nello stesso passo in cui conferma i frame: un frame non conta due volte. Non (obiettivo − confermate − provvisorie) × (1 + margine): le provvisorie sono i frame ancora a rischio di scarto, e il margine deve coprire proprio loro | [M 9/12]; [Ded]: il margine copre solo i frame non ancora visti dalla scansione; il plugin 12/12: senza scansione e' il throttle di [TS] (Desired × 1,25 − Acquired) | AL |
 | Provvisorie mai trovate dalla scansione della loro notte (frame cancellati, cartella fuori) scadono con lei e la pagina le dice «non trovate» | [Ded] | AL |
 | Righe «stelle» fuori dalle ore del progetto: non hanno obiettivo | [M 9/12, D4] | AL |
 | Ore da riprendere a zero: il progetto esce dalle proposte e la pagina chiede «Segnarlo come finito?» (lo stesso criterio in `planner.md`); se la scansione toglie ore, torna nelle proposte | [M 9/12]; [TS] smette al throttle | AL |

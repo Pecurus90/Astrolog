@@ -20,7 +20,14 @@ l'artefatto: la consegna la annuncia Marco.
 
 ## Da dare
 
-(nessuna)
+- [da dare] v96, ore da riprendere (Marco col plugin N.I.N.A., 12/12/2026): la formula della tavola,
+  (obiettivo − fatte − provvisorie) × (1 + margine), cambia in quella del contratto
+  (`docs/domini/notte-col-plugin.md`, «Ore da riprendere»): **(obiettivo − confermate) × (1 +
+  margine) − provvisorie, mai sotto zero**. Il margine copre anche le provvisorie, che possono
+  ancora finire scartate; senza scansione e' il throttle di Target Scheduler (Desired × 1,25 −
+  Acquired). Esempio: obiettivo 10 h, confermate 4 h, provvisorie 2 h, margine 25 %: 5,5 h (non
+  5 h). «Mancano» = obiettivo − confermate, come nella tavola. Il resto delle domande della v96 e
+  delle altre voci ha risposta in un file accanto, alla consegna v97.
 
 ## Date, da controllare alla consegna
 
