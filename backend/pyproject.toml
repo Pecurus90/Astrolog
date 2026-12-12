@@ -9,13 +9,13 @@ license = "GPL-3.0-or-later"
 dependencies = [
   # ognuna entra col difetto che risolve, la licenza, e una ruota per le quattro
   # architetture (Windows x64, Mac Apple Silicon, Linux amd64 e arm64; ADR 0043) o Python puro
-  "fastapi>=0.162.0",          # MIT   - le rotte e l'OpenAPI da cui si generano i tipi TS
-  "starlette>=1.5.0",          # BSD-3 - gia' sotto fastapi; il pavimento per exclude_content_types
+  "fastapi>=0.166.0",          # MIT   - le rotte e l'OpenAPI da cui si generano i tipi TS
+  "starlette>=1.10.0",          # BSD-3 - gia' sotto fastapi; il pavimento per exclude_content_types
                              #         del GZip (le anteprime JPEG non si ricomprimono)
-  "uvicorn>=0.54.0",          # BSD   - il server
-  "pydantic>=2.14.2",           # MIT   - la forma delle risposte
-  "platformdirs>=4.14.0",       # MIT   - dove sta il DB su Windows, Mac e Linux
-  "tzfpy>=2.1.1",              # MIT   - il fuso dalle coordinate, offline e coi confini veri
+  "uvicorn>=0.56.0",          # BSD   - il server
+  "pydantic>=2.14.4",           # MIT   - la forma delle risposte
+  "platformdirs>=4.14.10",       # MIT   - dove sta il DB su Windows, Mac e Linux
+  "tzfpy>=2.1.2",              # MIT   - il fuso dalle coordinate, offline e coi confini veri
                              #         (ruote per tutte e cinque le architetture, 4 MB,
                              #         nessuna dipendenza a sua volta)
   "tzdata>=2026.6",          # Apache - il database dei fusi (Python puro: una ruota per
@@ -24,7 +24,7 @@ dependencies = [
                              #         immagini slim nemmeno. Senza, ogni nome di fuso
                              #         risulterebbe inesistente e ogni luogo nascerebbe
                              #         senza fuso, in silenzio
-  "numpy>=2.5.4",              # BSD   - i pixel dei frame per measure (prima solo via astropy)
+  "numpy>=2.5.5",              # BSD   - i pixel dei frame per measure (prima solo via astropy)
   "pyerfa>=2.0.1.5",           # BSD-3 - le coordinate del puntamento (pipeline/sky.py, IAU SOFA);
                              #         arrivava con astropy, dichiarata quando astropy e' uscito
                              #         (passo 40.4; ruote abi3 per le quattro)
@@ -48,10 +48,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-  "pytest>=9.2.0", "pytest-cov>=5.0", "ruff>=0.17.3", "pyright>=1.1.414", "import-linter>=2.0",
+  "pytest>=9.2.0", "pytest-cov>=5.0", "ruff>=0.17.6", "pyright>=1.1.414", "import-linter>=2.17",
   # astropy: BSD. Dal passo 40.4 solo nei test (Marco, 28/11/2026): scrive i FITS di prova e fa
   # da oracolo indipendente delle effemeridi (ADR 0046); l'app legge header e pixel da se'.
-  "astropy>=8.0.2",
+  "astropy>=8.0.3",
   # pytest-xdist: MIT, Python puro (con execnet, MIT). Entra col difetto che risolve: la
   # suite veloce era arrivata a 46 s e il cancello a 59,2 s su un tetto di 60 -- e non c'era
   # un test lento da marcare, ma 810 test da qualche decina di millisecondi. In parallelo
@@ -65,7 +65,7 @@ dev = [
   # TestClient", PyPI), e senza la suite non parte nemmeno. In locale non si vedeva perche' un
   # `httpx` vecchio c'era per caso, mai dichiarato; su una macchina pulita -- la CI -- ogni test
   # che apre l'app cadeva all'import del conftest.
-  "httpx2>=2.16.0",
+  "httpx2>=2.18.1",
   "pre-commit>=4.7.0",  # MIT - runs the checks in .pre-commit-config.yaml
   # websockets: BSD-3-Clause, Python puro. Entra col difetto che risolve: il collaudatore non
   # poteva cliccare ne' vedere gli errori di rete in una cattura a misura vera (tools/cattura.py,
