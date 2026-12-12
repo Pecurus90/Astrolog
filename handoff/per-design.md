@@ -9,7 +9,7 @@ consegna nuova.
 `[data]` sulle tavole: una voce fatta **si cancella subito**; di una fatta a meta' resta solo
 cio' che manca, di nuovo `[da dare]`. Il testo lungo di un brief sta nel suo file accanto.
 
-Consegna controllata: v97 del 12/12 (zip di Marco, comprende la v96), in `handoff/design/` al posto della v95: fatte le voci «Ore provvisorie e margine» (v96, tranne la formula, di nuovo da dare) e «Planner, gli ultimi valori fissi» (v97, tranne le fasce di Cielo, di nuovo da dare); tabelle in «Da v95 a v96» e «Da v96 a v97».
+Consegna controllata: dfd24d1e (v97 del 12/12; la riga apre con l'hash del commit che la porta) (zip di Marco, comprende la v96), in `handoff/design/` al posto della v95: fatte le voci «Ore provvisorie e margine» (v96, tranne la formula, di nuovo da dare) e «Planner, gli ultimi valori fissi» (v97, tranne le fasce di Cielo, di nuovo da dare); tabelle in «Da v95 a v96» e «Da v96 a v97».
 
 **Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, «Astrolog v2» (slug
 `7bb3dd62-a575-411f-a18e-db3980ef90c6`). **Dal 12/12 (Marco) l'artefatto e' la casella**: Claude Code
