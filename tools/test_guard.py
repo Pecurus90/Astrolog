@@ -134,7 +134,7 @@ def test_the_frozen_method_asks_marco_before_an_edit(path):
     )
     answer = json.loads(out.stdout)["hookSpecificOutput"]
     assert answer["permissionDecision"] == "ask"
-    assert "21/11" in answer["permissionDecisionReason"]
+    assert "ADR 0054" in answer["permissionDecisionReason"]
 
 
 def test_the_frozen_method_ignores_case_windows_and_mac_do_too():
