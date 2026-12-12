@@ -106,14 +106,15 @@ def test_a_rig_you_wrote_survives_the_merge_of_its_camera(conn):
     vecchia = _pezzo(conn, "camera", "ASI2600")
     tenuta = _pezzo(conn, "camera", "ASI2600MM Pro")
     setups.create_declared(conn, ottica, vecchia, 910.0, "ora")
-    gear.merge_instrument(conn, vecchia, tenuta)
+    gear.merge_instrument(conn, vecchia, tenuta, "2026-12-12T08:00:00Z")
 
     rifatto = conn.execute(
-        "SELECT id, focal_mm, detected FROM rigs WHERE optics_id = ? AND camera_id = ?",
+        "SELECT id, focal_mm, detected, created_at FROM rigs WHERE optics_id = ? AND camera_id = ?",
         (ottica, tenuta),
     ).fetchone()
     assert rifatto is not None
     assert (rifatto["focal_mm"], rifatto["detected"]) == (910.0, 0)
+    assert rifatto["created_at"] == "2026-12-12T08:00:00Z"  # l'ora dell'unione, non l'orologio
     # e ha la sua riga d'uso, a zero: non resta "da contare" finche' qualcosa non rigira
     uso = conn.execute(
         "SELECT frames FROM gear_usage WHERE subject = 'rig' AND subject_id = ?", (rifatto["id"],)

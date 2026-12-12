@@ -427,6 +427,30 @@ def test_a_score_exactly_at_the_ratio_contends(monkeypatch):
     assert score.is_ambiguous(gemello, gemello, separation_deg=5.0) is True
 
 
+@pytest.mark.parametrize(
+    ("grande", "piccolo", "fra_loro", "campo", "stesso"),
+    [
+        (12.0, None, 0.1, None, True),  # proprio sul raggio del piu' grande (0,1 gradi)
+        (30.0, None, 0.2, 0.2, True),  # proprio sul bordo del campo
+        (None, None, 0.4, None, False),  # senza misure, la soglia fissa non e' compresa
+        (0.6, None, 0.3, None, False),  # 0,6' e' una misura vera, non "senza misura"
+    ],
+)
+def test_the_same_subject_bounds_are_inclusive_where_written(
+    grande, piccolo, fra_loro, campo, stesso
+):
+    """Nightly 48778550796: nessuna prova stava sui bordi di `_is_inside`."""
+    a = nel_cono(name="NGC 1", size_major_arcmin=grande)
+    b = nel_cono(name="NGC 2", size_major_arcmin=piccolo)
+    assert score._is_inside(a, b, fra_loro, campo) is stesso
+
+
+def test_a_field_of_zero_is_an_unknown_field():
+    m31 = nel_cono(name="M 31", sep_deg=0.1, size_major_arcmin=177.83, magnitude=3.44)
+    assert score.centering_term(0.1, 0.0, 177.83) == 0.5
+    assert score.score_candidate(m31, 0.0) == score.score_candidate(m31, None)
+
+
 def test_a_competitive_score_is_needed_and_not_just_two_distinct_objects():
     """L'ambiguita' vuole **tutte e due** le condizioni. Due oggetti ben separati ma con
     punteggi lontani non sono un dubbio: il primo ha vinto, e chiedere sarebbe far lavorare

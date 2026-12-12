@@ -8,6 +8,7 @@ bersaglio scritto come nome che il catalogo conosce deve andare alla sua voce.
 from astrolog.catalog import load
 from astrolog.db.connect import connect
 from astrolog.spine import declarations as decl
+from astrolog.spine import identify
 from astrolog.spine import object_answer as risposta
 from astrolog.spine.stages import StageName, invalidate
 from conftest import real_bundle
@@ -91,6 +92,9 @@ def test_a_rule_pointing_at_a_name_goes_to_its_catalog_entry(db_path):
     obj = oggetto_di(conn, frame)
     assert obj["catalog_slug"] == "m-45"
     assert (obj["identity_method"], obj["identity_confidence"]) == ("user", "user")
+    # la proposta dal nome del file legge la stessa regola
+    voce = identify.catalog_entry_of_name(conn, "M 31")
+    assert voce is not None and voce.slug == "m-45"
 
 
 def _foto(conn, chiave, sha="a"):

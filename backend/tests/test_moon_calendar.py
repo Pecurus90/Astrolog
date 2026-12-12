@@ -147,6 +147,53 @@ def test_the_round_writes_this_month_and_the_next(conn):
     )
 
 
+def test_december_runs_into_january():
+    notti = moon_calendar.nights_of(dt.date(2026, 12, 5))
+    assert (notti[0], notti[-1], len(notti)) == ("2026-12-01", "2027-01-31", 62)
+
+
+def test_without_a_site_or_its_zone_nothing_is_written(conn):
+    assert moon_calendar.step(conn, None, OGGI) is False
+    conn.execute("UPDATE sites SET timezone = NULL")
+    assert moon_calendar.step(conn, home_site(conn), OGGI) is False
+    assert righe(conn) == []
+
+
+def test_times_are_written_in_the_site_zone_across_the_clock_change(conn):
+    """Nightly 48778550796: nessuna prova leggeva l'ora scritta, col fuso del sito o senza. Il 25
+    ottobre 2026 l'Italia torna a +01:00 a meta' notte; la Luna piena del 26 alle 04:11 UTC cade
+    nell'ultima notte chiesta, la nuova del 10 alle 15:50 UTC nella prima."""
+    sito = home_site(conn)
+    assert sito is not None
+    moon_calendar.rebuild(conn, sito, ["2026-10-10", "2026-10-24", "2026-10-25"])
+    scritte = {
+        r["night_date"]: (
+            r["event"],
+            *(
+                None if v is None else v[:16] + v[-6:]
+                for v in (r["event_at"], r["sun_down_from"], r["sun_down_until"])
+            ),
+        )
+        for r in righe(conn)
+    }
+    assert scritte == {
+        "2026-10-10": (
+            "new", "2026-10-10T17:50+02:00", "2026-10-10T18:37+02:00", "2026-10-11T07:24+02:00",
+        ),
+        "2026-10-24": (None, None, "2026-10-24T18:13+02:00", "2026-10-25T06:43+01:00"),
+        "2026-10-25": (
+            "full", "2026-10-26T05:11+01:00", "2026-10-25T17:11+01:00", "2026-10-26T06:44+01:00",
+        ),
+    }  # fmt: skip
+
+
+def test_a_rule_change_without_a_site_or_zone_writes_nothing(conn):
+    moon_calendar.refresh(conn, None)
+    conn.execute("UPDATE sites SET timezone = NULL")
+    moon_calendar.refresh(conn, home_site(conn))
+    assert righe(conn) == []
+
+
 def test_the_weather_round_writes_the_calendar_of_tonight_at_the_site(db_path, conn, monkeypatch):
     """Il giro di sottofondo lo scrive per la notte del sito: alle 12:30 di Roma del 1 novembre e'
     gia' la notte del 1, in UTC ancora quella del 31 ottobre."""

@@ -202,6 +202,21 @@ def test_a_field_without_sides_is_never_declared_far_away():
     assert geom.overlap(PRIMO, senza_lati) == "partial"
 
 
+def test_a_field_without_sides_is_never_far_away_in_either_order():
+    senza_lati = dict(ACCANTO, width_deg=None, height_deg=None, rotation_deg=None)
+    assert geom.overlap(senza_lati, PRIMO) == "partial"
+
+
+def cerchio(width, height):
+    return {"ra_deg": 0.0, "dec_deg": 0.0, "width_deg": width, "height_deg": height}
+
+
+def test_circles_that_touch_overlap_and_one_touching_from_inside_is_nested():
+    """Nightly 48778550796: nessuna prova stava sui bordi. Raggi 0,5 e 0,25 gradi, esatti."""
+    assert geom._between_circles(cerchio(0.6, 0.8), cerchio(0.6, 0.8), (1.0, 0.0)) == "partial"
+    assert geom._between_circles(cerchio(0.6, 0.8), cerchio(0.3, 0.4), (0.25, 0.0)) == "nested"
+
+
 def test_without_the_sky_there_is_no_answer():
     """Un frame che il solver non ha risolto non si confronta con niente: `None`, che non e' ne'
     "si sovrappongono" ne' "sono lontani". Chi chiama deve poterlo distinguere."""
