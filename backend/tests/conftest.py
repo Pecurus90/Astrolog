@@ -36,7 +36,7 @@ from astrolog.pipeline import roots
 from astrolog.pipeline.scanner import Extracted, Skipped, scan_file
 from astrolog.spine import folder_move
 from astrolog.weather import climate, forecast, history, meteoblue, sky
-from recinto import SQL_SEEN, SuiteInRete, sql_off_style, watch_sql
+from recinto import SQL_SEEN, SuiteInRete, sql_off_style, unwatched, watch_sql
 
 real_bundle = bundle.path  # catturato prima del recinto della suite
 watch_sql()
@@ -53,9 +53,12 @@ SCARICANO = (place, climate, forecast, history, meteoblue, sky, orbits_fetch, se
 
 
 @pytest.fixture(autouse=True)
-def sql_in_stile():
+def sql_in_stile(request, monkeypatch):
     """Parole chiave in maiuscolo, nomi in minuscolo, chiavi di riga esatte (`recinto`): SQLite
-    non distingue le maiuscole, cosi' un mutante che le cambia muore qui."""
+    non distingue le maiuscole, cosi' un mutante che le cambia muore qui. Non nei `lento`, che
+    misurano i tempi del programma (e mutmut non li gira)."""
+    if request.node.get_closest_marker("lento"):
+        unwatched(monkeypatch)
     SQL_SEEN.clear()
     yield
     fuori = {sql: sql_off_style(sql) for sql in SQL_SEEN}

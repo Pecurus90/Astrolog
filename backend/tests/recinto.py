@@ -78,3 +78,9 @@ def watch_sql() -> None:
     """Every connection the suite opens has its SQL watched and its rows read by exact key."""
     sqlite3.connect = _connect  # type: ignore[assignment]
     sqlite3.Row = StrictRow  # type: ignore[misc]
+
+
+def unwatched(monkeypatch: Any) -> None:
+    """For a test that times the program: the watch costs 5x on the catalog load."""
+    monkeypatch.setattr(sqlite3, "connect", _real_connect)
+    monkeypatch.setattr(sqlite3, "Row", StrictRow.__base__)
