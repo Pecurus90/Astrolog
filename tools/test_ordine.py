@@ -230,6 +230,15 @@ def test_the_glossary_touched_compares_every_quantity_entry():
     assert (new, gone) == ([mine], [])
 
 
+def test_the_twins_test_touched_compares_every_twin_entry():
+    pair = ("backend/astrolog/api/models_site.py", "backend/astrolog/place.py")
+    mine = _line("gemelle", pair, "PlaceOut = Place")
+    twins_test = "backend/tests/test_models_match_dataclasses.py"
+    assert ordine.scope([twins_test])[1] == ["gemelle"]
+    new, gone = ordine.compare(Counter([mine]), Counter(), {twins_test}, ["gemelle"])
+    assert (new, gone) == ([mine], [])
+
+
 def test_with_files_only_their_entries_compare():
     other = _line("jscpd", ("b.py", "c.py"), "python")
     mine = _line("jscpd", ("a.py", "c.py"), "python")
@@ -243,7 +252,14 @@ def test_a_touched_file_picks_its_tools():
     touched, tools = ordine.scope(["frontend\\src\\stili\\app.css"])
     assert touched == {"frontend/src/stili/app.css"}
     assert tools == ["jscpd", "stylelint", "fogli", "classi", "regole"]
-    assert ordine.scope(["backend/astrolog/x.py"])[1] == ["jscpd", "vulture", "forme", "grandezze"]
+    assert ordine.scope(["backend/astrolog/x.py"])[1] == [
+        "jscpd",
+        "vulture",
+        "forme",
+        "grandezze",
+        "gemelle",
+        "costanti",
+    ]
     assert ordine.scope(["frontend/src/A.tsx"])[1] == [
         "jscpd",
         "knip",
@@ -254,6 +270,7 @@ def test_a_touched_file_picks_its_tools():
         "classi",
         "forme",
         "grandezze",
+        "costanti",
     ]
     assert ordine.scope(["frontend/src/a.ts"])[1] == [
         "jscpd",
@@ -263,6 +280,7 @@ def test_a_touched_file_picks_its_tools():
         "classi",
         "forme",
         "grandezze",
+        "costanti",
     ]
     assert ordine.scope(["docs/piano.json"])[1] == []
 

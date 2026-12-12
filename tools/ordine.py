@@ -18,7 +18,10 @@ and the sheets: fogli (a sheet or a sheet import outside Design's delivery), cla
 the app's sheet no file writes), regole (an app rule with another's declarations, two or more),
 forme (a hand-written TS type with exactly the fields of a backend class).
 From 44.3.2.2.2, one fact in one home (tools/doppioni_codice.py): grandezze (a quantity of the
-glossary computed outside its home).
+glossary computed outside its home), gemelle (two classes with the same fields);
+tools/doppioni_valori.py: costanti (a value named twice, a
+unit value or an SQL condition written by hand); tools/doppioni_testi.py: librerie (two
+dependencies of one trade).
 Design's sheets are out of every tool: they are reported to Design, not edited here.
 With files, only their tools run and only entries on those files compare; without, all of it.
 """
@@ -37,6 +40,8 @@ import catalogo_codice
 import catalogo_css
 import controlli_veste
 import doppioni_codice
+import doppioni_testi
+import doppioni_valori
 import simili
 from voce import ROOT, Entry, relative
 
@@ -48,7 +53,7 @@ NODE_MODULES = FRONTEND / "node_modules"
 WHOLE_RUN = re.compile(
     r"^(tools/ordine(_elenco\.txt|\.py)|frontend/(package\.json|knip\.jsonc|"
     r"eslint\.ordine\.config\.js|stylelint\.ordine\.json)|\.pre-commit-config\.yaml|"
-    r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice)\.py)$"
+    r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice|doppioni_valori|doppioni_testi)\.py)$"
 )
 
 JSCPD_PATHS = ["backend/astrolog", "frontend/src", "tools", "backend/tests"]
@@ -294,6 +299,9 @@ TOOLS: dict[str, Tool] = {
     "forme": same_shapes,
     "regole": same_rules,
     "grandezze": doppioni_codice.quantities,
+    "gemelle": doppioni_codice.twins,
+    "costanti": doppioni_valori.constants,
+    "librerie": doppioni_testi.libraries,
 }
 # Which tools a touched file can change.
 TOOL_FILES = {
@@ -314,9 +322,16 @@ TOOL_FILES = {
     "grandezze": re.compile(
         r"^(backend/astrolog/.*\.py|frontend/src/.*\.tsx?|docs/domini/glossario\.md)$"
     ),
+    "gemelle": re.compile(r"^backend/(astrolog/.*|tests/test_models_match_dataclasses)\.py$"),
+    "costanti": re.compile(r"^(backend/astrolog/.*\.py|frontend/src/.*\.tsx?)$"),
+    "librerie": re.compile(r"^(frontend/package\.json|backend/pyproject\.toml)$"),
 }
 # A touched file among these compares every entry of its tool: the glossary moves every home.
-TOOL_WHOLE = {"grandezze": re.compile(r"^docs/domini/glossario\.md$")}
+TOOL_WHOLE = {
+    "grandezze": re.compile(r"^docs/domini/glossario\.md$"),
+    "costanti": re.compile(r"^backend/astrolog/(units|levels)\.py$"),
+    "gemelle": re.compile(r"^backend/tests/test_models_match_dataclasses\.py$"),
+}
 
 
 def scope(argv: list[str]) -> tuple[set[str] | None, list[str]]:

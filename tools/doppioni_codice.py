@@ -1,6 +1,7 @@
 """One fact, one home in the code: measures of the same fact in two places (piano 44.3.2.2.2).
 
 Each function gives entries for `tools/ordine.py`, whose list only shrinks:
+  gemelle    two classes of two files with the same fields (one shape, two homes).
   grandezze  a quantity of the glossary (`docs/domini/glossario.md`, column `casa`) computed
              outside its home: an assignment, a keyword, a dict key or a TS field with the
              quantity's code name and a value that is not a read; a home that does not exist;
@@ -12,14 +13,18 @@ the touched items.
 """
 
 import ast
+import itertools
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+import simili
 from voce import ROOT, Entry
 
 GLOSSARY = "docs/domini/glossario.md"
+TIED = "backend/tests/test_models_match_dataclasses.py"
+TIED_PAIR = re.compile(r"\((models\w*)\.(\w+), (\w+)\.(\w+),")
 BACKEND = "backend/astrolog"
 FRONTEND = "frontend/src"
 CODE = re.compile(r"`([^`]+)`")
@@ -328,6 +333,29 @@ def _newtypes(root: Path) -> list[Entry]:
                 files = tuple(sorted({rel, defined[kind]}))
                 entries.append(Entry("grandezze", files, f"{kind} costruito in {unit_name}"))
     return entries
+
+
+def twins(root: Path = ROOT) -> list[Entry]:
+    """Classes of two files with the same fields: the API model copied from the computation's
+    dataclass, or the other way round. One shape, one home: the other inherits or is it. A pair
+    tied by `test_models_match_dataclasses.py` is a copy kept on purpose, field by field."""
+    tied_text = (root / TIED).read_text(encoding="utf-8") if (root / TIED).exists() else ""
+    tied = {frozenset({(m, a), (n, b)}) for m, a, n, b in TIED_PAIR.findall(tied_text)}
+    shapes: dict[frozenset[str], list[tuple[str, str]]] = {}
+    for path in _python_files(root):
+        rel = path.relative_to(root).as_posix()
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for name, fields in class_fields([tree]).items():
+            if len(fields) >= simili.MIN_FIELDS:
+                key = frozenset(map(simili.field_key, fields))
+                shapes.setdefault(key, []).append((rel, name))
+    entries = []
+    for group in shapes.values():
+        for (rel_a, a), (rel_b, b) in itertools.combinations(sorted(group), 2):
+            pair = frozenset({(Path(rel_a).stem, a), (Path(rel_b).stem, b)})
+            if rel_a != rel_b and pair not in tied:
+                entries.append(Entry("gemelle", tuple(sorted({rel_a, rel_b})), f"{a} = {b}"))
+    return sorted(entries, key=Entry.line)
 
 
 def quantities(root: Path = ROOT, rows: list[Home] | None = None) -> list[Entry]:

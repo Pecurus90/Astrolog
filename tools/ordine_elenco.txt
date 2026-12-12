@@ -110,11 +110,219 @@ conti	frontend/src/Stanotte.tsx	Math.min(previsione, mezzogiorno)
 conti	frontend/src/TiltCurvatura.tsx	Math.max(...v)
 conti	frontend/src/TiltCurvatura.tsx	Math.max(2, grande ? 9 + (x / centro - 1) * 70 : 4 + (x / centro - 1) * 34)
 conti	frontend/src/TuttoDellOggetto.tsx	Math.min(scelta, lingue.length - 1)
+costanti	backend/astrolog/api/app.py | frontend/src/api/client.ts	'X-AstroLog-Token': CHIAVE_HEADER = TOKEN_HEADER
+costanti	backend/astrolog/api/folders.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/api/lookalike.py	SQL a mano: entity_type = 'instrument'
+costanti	backend/astrolog/api/lookalike.py	SQL a mano: kind = 'camera'
+costanti	backend/astrolog/api/orbits.py	SQL a mano: id = 1
+costanti	backend/astrolog/api/pipeline.py	SQL a mano: status = 'ok'
+costanti	backend/astrolog/api/projects.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/api/projects.py	SQL a mano: set_aside IS NULL
+costanti	backend/astrolog/api/review.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/api/review.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/api/review.py	SQL a mano: set_aside IS NULL
+costanti	backend/astrolog/api/review.py	SQL a mano: status = 'ok'
+costanti	backend/astrolog/api/review_page.py	SQL a mano: catalog_slug IS NOT NULL
+costanti	backend/astrolog/api/review_page.py	SQL a mano: object_id IS NOT NULL
+costanti	backend/astrolog/api/review_write.py	SQL a mano: is_none = 1
+costanti	backend/astrolog/api/scan.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/api/selection.py	SQL a mano: draft = 0
+costanti	backend/astrolog/api/selection_preview.py	SQL a mano: outcome = 'written'
+costanti	backend/astrolog/api/settings.py	SQL a mano: is_default = 1
+costanti	backend/astrolog/api/settings_nina.py	SQL a mano: kind = 'camera'
+costanti	backend/astrolog/api/sites.py	SQL a mano: is_default = 1
+costanti	backend/astrolog/catalog/load.py	SQL a mano: id = 1
+costanti	backend/astrolog/frame_previews.py	SQL a mano: outcome = 'written'
+costanti	backend/astrolog/frame_previews.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/levels.py | backend/astrolog/pipeline/noise.py | backend/astrolog/pipeline/pixels.py | backend/astrolog/pipeline/timeouts.py | backend/astrolog/robust.py | backend/astrolog/spine/project_offers.py | backend/astrolog/spine/project_panels.py | backend/astrolog/weather/dew.py | frontend/src/dati.ts	20: BIWEIGHT_ITERATIONS = CUTOFF_POWER = MAX_ROUNDS = MIN_IMAGE_SIDE_PX = MIN_SOLVED = OVERLAP_PCT = OVERLAP_START_PCT = PER_VOLTA = TILT_PROBLEM_PCT
+costanti	backend/astrolog/levels.py | backend/astrolog/pipeline/trails.py | backend/astrolog/weather/verdict.py	25: CLOUD_GO_MAX_PCT = MOON_GREY_PCT = RUN_WINDOW
+costanti	backend/astrolog/orbits/fetch.py	SQL a mano: id = 1
+costanti	backend/astrolog/pipeline/background.py | backend/astrolog/pipeline/trails.py	32: MIN_TILE_PX = TILE_PX
+costanti	backend/astrolog/pipeline/changes.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/cores.py | backend/astrolog/pipeline/debayer.py	256: MIN_STRIP_ROWS = STRIP
+costanti	backend/astrolog/pipeline/cores.py | backend/astrolog/pipeline/psf_fit.py	500: POOL_STARS = STARS_A_CORE
+costanti	backend/astrolog/pipeline/filters.py	SQL a mano: is_none = 0
+costanti	backend/astrolog/pipeline/filters.py	SQL a mano: kind = 'filter'
+costanti	backend/astrolog/pipeline/frame_card.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/frame_judgments.py	SQL a mano: outcome = 'solved'
+costanti	backend/astrolog/pipeline/frame_row.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/inspection.py | backend/astrolog/pipeline/transparency.py	0.75: OUTER_SHARE = SATURATED_SHARE
+costanti	backend/astrolog/pipeline/measure.py	SQL a mano: outcome <> 'unreadable'
+costanti	backend/astrolog/pipeline/measure.py	SQL a mano: skip_reason IS NULL
+costanti	backend/astrolog/pipeline/measure.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/night_measures.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/preview.py | backend/astrolog/spine/previews.py	1200: LONG_SIDE = LONG_SIDE_PX
+costanti	backend/astrolog/pipeline/preview_stage.py	SQL a mano: outcome <> 'unreadable'
+costanti	backend/astrolog/pipeline/preview_stage.py	SQL a mano: outcome = 'written'
+costanti	backend/astrolog/pipeline/preview_stage.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/pipeline/preview_stage.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/reading.py	SQL a mano: frame_id IS NOT NULL
+costanti	backend/astrolog/pipeline/reading.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/receipts.py	SQL a mano: gesture IS NOT NULL
+costanti	backend/astrolog/pipeline/receipts.py	SQL a mano: status = 'ok'
+costanti	backend/astrolog/pipeline/recognise.py	SQL a mano: frame_id IS NOT NULL
+costanti	backend/astrolog/pipeline/recognise.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/roots.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/pipeline/scan.py	SQL a mano: frame_id IS NOT NULL
+costanti	backend/astrolog/pipeline/scan.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/scan_history.py	SQL a mano: gesture IS NOT NULL
+costanti	backend/astrolog/pipeline/setup_rules.py | backend/astrolog/pipeline/shape.py | backend/astrolog/pipeline/solve.py | backend/astrolog/pipeline/trails.py | backend/astrolog/pipeline/transparency.py | backend/astrolog/spine/identify_score.py | backend/astrolog/units.py	0.05: DIRECTION_ALPHA = FINE_ANGLE_DEG = FOCAL_TOLERANCE = FOCUS_WORSE_SHARE = MIN_SPAN = SCALE_TOLERANCE = SEP_FLOOR_DEG
+costanti	backend/astrolog/pipeline/site_sky.py	SQL a mano: outcome = 'measured'
+costanti	backend/astrolog/pipeline/sky_measure.py	SQL a mano: frame_id IS NOT NULL
+costanti	backend/astrolog/pipeline/sky_measure.py	SQL a mano: outcome <> 'unreadable'
+costanti	backend/astrolog/pipeline/sky_measure.py	SQL a mano: outcome = 'solved'
+costanti	backend/astrolog/pipeline/solve.py	SQL a mano: outcome = 'solved'
+costanti	backend/astrolog/pipeline/solve.py	SQL a mano: skip_reason IS NULL
+costanti	backend/astrolog/pipeline/solve.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/pipeline/sqm.py | backend/astrolog/pipeline/trails.py	0.35: DISK_SHARE = FLAGGED_SHARE
+costanti	backend/astrolog/pipeline/sqm_measure.py	SQL a mano: outcome = 'measured'
+costanti	backend/astrolog/pipeline/sqm_measure.py	SQL a mano: outcome = 'solved'
+costanti	backend/astrolog/pipeline/timeouts.py	SQL a mano: outcome = 'solved'
+costanti	backend/astrolog/pipeline/trails.py | backend/astrolog/spine/identify_bodies.py | backend/astrolog/spine/mosaic_geometry.py | backend/astrolog/spine/mosaic_weight.py	0.25: MIN_SHARE = POINTED_SIDE_FRACTION = RUN_SIDE_SHARE = SAME_POINTING_FRACTION
+costanti	backend/astrolog/robust.py | backend/astrolog/selection/rules.py	2.5: RELATIVE_QN = RELATIVE_START
+costanti	backend/astrolog/selection/aside.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/selection/files.py	SQL a mano: draft = 0
+costanti	backend/astrolog/selection/files.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/selection/gestures.py	SQL a mano: draft = 0
+costanti	backend/astrolog/selection/read.py	SQL a mano: draft = 0
+costanti	backend/astrolog/selection/read.py	SQL a mano: set_aside IS NULL
+costanti	backend/astrolog/selection/reference.py	SQL a mano: outcome = 'written'
+costanti	backend/astrolog/selection/shots.py	SQL a mano: draft = 0
+costanti	backend/astrolog/selection/shots.py	SQL a mano: outcome = 'solved'
+costanti	backend/astrolog/selection/starts.py	SQL a mano: draft = 0
+costanti	backend/astrolog/selection/view.py	SQL a mano: draft = 0
+costanti	backend/astrolog/selection/view.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/site_of.py	SQL a mano: is_default = 1
+costanti	backend/astrolog/spine/archive.py	SQL a mano: finished_at IS NULL
+costanti	backend/astrolog/spine/archive.py	SQL a mano: object_id IS NOT NULL
+costanti	backend/astrolog/spine/archive_criteria.py	SQL a mano: mosaic_key IS NOT NULL
+costanti	backend/astrolog/spine/archive_rows.py	SQL a mano: object_id IS NOT NULL
+costanti	backend/astrolog/spine/backup.py	SQL a mano: is_default = 1
+costanti	backend/astrolog/spine/backup.py	SQL a mano: is_none = 1
+costanti	backend/astrolog/spine/body_names.py	SQL a mano: is_primary = 1
+costanti	backend/astrolog/spine/camera_sky.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/camera_sky.py	SQL a mano: kind = 'camera'
+costanti	backend/astrolog/spine/coordinates.py	SQL a mano: stage = 'group'
+costanti	backend/astrolog/spine/coordinates.py	SQL a mano: status = 'skipped'
+costanti	backend/astrolog/spine/counts.py	SQL a mano: exposure_s IS NULL
+costanti	backend/astrolog/spine/counts.py	SQL a mano: finished_at IS NULL
+costanti	backend/astrolog/spine/declarations.py	SQL a mano: entity_type = 'instrument'
+costanti	backend/astrolog/spine/declarations.py	SQL a mano: kind = 'filter'
+costanti	backend/astrolog/spine/folder_move.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/spine/frame_filter.py	SQL a mano: kind = 'filter'
+costanti	backend/astrolog/spine/frame_folder.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/spine/frame_folder.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/spine/frame_proofs.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/frame_proofs.py	SQL a mano: object_id IS NOT NULL
+costanti	backend/astrolog/spine/gear.py	SQL a mano: entity_type = 'instrument'
+costanti	backend/astrolog/spine/gear.py	SQL a mano: kind = 'camera'
+costanti	backend/astrolog/spine/gear_delete.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/gear_delete.py	SQL a mano: entity_type = 'instrument'
+costanti	backend/astrolog/spine/gear_delete.py	SQL a mano: is_none = 0
+costanti	backend/astrolog/spine/gear_numbers.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/gear_numbers.py	SQL a mano: rig_id IS NOT NULL
+costanti	backend/astrolog/spine/gear_usage.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/gear_usage.py	SQL a mano: rig_id IS NOT NULL
+costanti	backend/astrolog/spine/gear_usage.py	SQL a mano: subject = 'instrument'
+costanti	backend/astrolog/spine/gear_usage.py	SQL a mano: subject = 'rig'
+costanti	backend/astrolog/spine/group_store.py	SQL a mano: night_id IS NOT NULL
+costanti	backend/astrolog/spine/group_store.py	SQL a mano: stage = 'group'
+costanti	backend/astrolog/spine/identify_store.py	SQL a mano: date_obs IS NOT NULL
+costanti	backend/astrolog/spine/identify_store.py	SQL a mano: object_id IS NOT NULL
+costanti	backend/astrolog/spine/inventory.py	SQL a mano: is_none = 0
+costanti	backend/astrolog/spine/inventory.py	SQL a mano: kind = 'filter'
+costanti	backend/astrolog/spine/inventory.py	SQL a mano: subject = 'instrument'
+costanti	backend/astrolog/spine/mosaic.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/mosaic.py	SQL a mano: mosaic_key IS NOT NULL
+costanti	backend/astrolog/spine/mosaic_describe.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/mosaic_proposals.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/mosaic_weight.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/night_criteria.py	SQL a mano: rig_id IS NOT NULL
+costanti	backend/astrolog/spine/night_detail.py	SQL a mano: date_obs IS NOT NULL
+costanti	backend/astrolog/spine/night_detail.py	SQL a mano: rig_id IS NOT NULL
+costanti	backend/astrolog/spine/night_measures_read.py	SQL a mano: object_id IS NULL
+costanti	backend/astrolog/spine/nights.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/nights.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/spine/nights.py	SQL a mano: stage = 'group'
+costanti	backend/astrolog/spine/nights.py	SQL a mano: status = 'skipped'
+costanti	backend/astrolog/spine/normalize_store.py	SQL a mano: date_obs IS NOT NULL
+costanti	backend/astrolog/spine/normalize_store.py	SQL a mano: entity_type = 'instrument'
+costanti	backend/astrolog/spine/normalize_store.py	SQL a mano: is_none = 1
+costanti	backend/astrolog/spine/normalize_store.py	SQL a mano: kind = 'camera'
+costanti	backend/astrolog/spine/object_candidates.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/object_candidates.py	SQL a mano: object_id IS NULL
+costanti	backend/astrolog/spine/object_candidates.py	SQL a mano: set_aside IS NULL
+costanti	backend/astrolog/spine/object_detail.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/spine/object_detail.py	SQL a mano: rig_id IS NOT NULL
+costanti	backend/astrolog/spine/objects.py	SQL a mano: is_primary = 1
+costanti	backend/astrolog/spine/objects.py	SQL a mano: object_id IS NOT NULL
+costanti	backend/astrolog/spine/planner_create.py	SQL a mano: is_none = 0
+costanti	backend/astrolog/spine/planner_create.py	SQL a mano: kind = 'filter'
+costanti	backend/astrolog/spine/planner_list.py	SQL a mano: catalog_slug IS NOT NULL
+costanti	backend/astrolog/spine/planner_list.py	SQL a mano: subject = 'rig'
+costanti	backend/astrolog/spine/planner_setups.py	SQL a mano: subject = 'rig'
+costanti	backend/astrolog/spine/previews.py	SQL a mano: catalog_slug IS NOT NULL
+costanti	backend/astrolog/spine/previews.py	SQL a mano: is_primary = 1
+costanti	backend/astrolog/spine/project_frames.py	SQL a mano: finished_at IS NULL
+costanti	backend/astrolog/spine/project_frames.py	SQL a mano: subject = 'rig'
+costanti	backend/astrolog/spine/project_offers.py	SQL a mano: gesture IS NOT NULL
+costanti	backend/astrolog/spine/project_offers.py	SQL a mano: status = 'ok'
+costanti	backend/astrolog/spine/project_read.py	SQL a mano: is_primary = 1
+costanti	backend/astrolog/spine/search.py	SQL a mano: is_none = 0
+costanti	backend/astrolog/spine/search.py	SQL a mano: night_id IS NOT NULL
+costanti	backend/astrolog/spine/search.py	SQL a mano: subject = 'instrument'
+costanti	backend/astrolog/spine/site_requeue.py	SQL a mano: stage = 'group'
+costanti	backend/astrolog/spine/site_requeue.py	SQL a mano: status = 'skipped'
+costanti	backend/astrolog/spine/stages.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/spine/stages.py	SQL a mano: skip_reason IS NULL
+costanti	backend/astrolog/spine/stages.py	SQL a mano: state = 'present'
+costanti	backend/astrolog/spine/typeless_folders.py	SQL a mano: exposure_s IS NULL
+costanti	backend/astrolog/spine/typeless_folders.py	SQL a mano: retired_at IS NULL
+costanti	backend/astrolog/spine/unfiltered.py	SQL a mano: kind = 'camera'
+costanti	backend/astrolog/spine/unnamed.py	SQL a mano: exposure_s IS NULL
+costanti	backend/astrolog/units.py | frontend/src/NottiDati.ts | frontend/src/PlannerInquadraPose.tsx	3600: AGGIUNTO_S = ARCSEC_PER_DEG = ORA_S = SECONDS_PER_HOUR
+costanti	backend/astrolog/weather/setups.py	SQL a mano: copy_of IS NULL
+costanti	backend/astrolog/weather/setups.py	SQL a mano: set_aside IS NULL
+costanti	backend/astrolog/weather/setups.py	SQL a mano: subject = 'rig'
+costanti	frontend/src/FramePerFrameDati.ts	20 a mano: levels.TILT_PROBLEM_PCT
+costanti	frontend/src/Ricerca.tsx	25 a mano: levels.MOON_GREY_PCT
+costanti	frontend/src/i18n/index.ts	3600 a mano: units.ARCSEC_PER_DEG, units.SECONDS_PER_HOUR
 fogli	frontend/src/main.tsx	import ./stili/app.css
 fogli	frontend/src/main.tsx	import ./stili/astrolog.css
 fogli	frontend/src/stili/app.css	foglio fuori dalla consegna
 fogli	frontend/src/stili/astrolog.css	foglio fuori dalla consegna
 forme	frontend/src/Confermare.tsx	Accumulo = backend/astrolog/api/models_review_apply.py ReviewApply
+gemelle	backend/astrolog/api/models_archive.py | backend/astrolog/api/models_nights.py	ArchiveCriterion = Criterion
+gemelle	backend/astrolog/api/models_archive.py | backend/astrolog/spine/archive.py	ArchiveFound = Named
+gemelle	backend/astrolog/api/models_archive.py | backend/astrolog/spine/archive_finished.py	ArchiveFinished = Done
+gemelle	backend/astrolog/api/models_planner.py | backend/astrolog/spine/planner_search.py	NameSearch = Found
+gemelle	backend/astrolog/api/models_planner_create.py | backend/astrolog/spine/planner_create.py	CreateFilter = Filter
+gemelle	backend/astrolog/api/models_planner_frame.py | backend/astrolog/vocab/sensors.py	SensorGroup = Group
+gemelle	backend/astrolog/api/models_projects.py | backend/astrolog/spine/planner_object.py	SkyMonth = Month
+gemelle	backend/astrolog/api/models_review.py | backend/astrolog/api/models_review_apply.py	BandOut = BandIn
+gemelle	backend/astrolog/api/models_review.py | backend/astrolog/spine/object_answer.py	ObjectAnswer = Answer
+gemelle	backend/astrolog/api/models_review_groups.py | backend/astrolog/spine/signature.py	GearAnswer = AnswerOnPage
+gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/api/selection_starts.py	DraftIn = StartRowsOut
+gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/api/selection_starts.py	ExpressionIn = StartExpressionOut
+gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/selection/gestures.py	DraftIn = Draft
+gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/selection/rules.py	RuleIn = Rule
+gemelle	backend/astrolog/api/models_selection.py | backend/astrolog/selection/starts.py	DraftIn = Starts
+gemelle	backend/astrolog/api/models_site.py | backend/astrolog/api/models_weather.py	SkyKeyOut = MeteoblueKeyOut
+gemelle	backend/astrolog/api/models_site.py | backend/astrolog/spine/theme.py	ThemeNowOut = ThemeNow
+gemelle	backend/astrolog/api/models_tonight.py | backend/astrolog/api/models_weather.py	SkyPointOut = WeatherMoonPointOut
+gemelle	backend/astrolog/api/models_tonight.py | backend/astrolog/ephemeris/moon.py	SkyPointOut = TrackPoint
+gemelle	backend/astrolog/api/models_tonight.py | backend/astrolog/ephemeris/sun.py	ChartOut = ChartWindow
+gemelle	backend/astrolog/api/models_tonight.py | backend/astrolog/ephemeris/target.py	SkyPointOut = Highest
+gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/ephemeris/moon.py	WeatherMoonPointOut = TrackPoint
+gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/ephemeris/target.py	WeatherMoonPointOut = Highest
+gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/weather/judge.py	WeatherMeasureOut = MeasureNight
+gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/weather/judge.py	WeatherScaleOut = ScaleOut
+gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/weather/judge.py	WeatherSpanOut = Span
+gemelle	backend/astrolog/api/models_weather.py | backend/astrolog/weather/judge.py	WeatherStepOut = Step
+gemelle	backend/astrolog/api/selection_starts.py | backend/astrolog/selection/gestures.py	StartRowsOut = Draft
+gemelle	backend/astrolog/api/selection_starts.py | backend/astrolog/selection/starts.py	StartRowsOut = Starts
+gemelle	backend/astrolog/ephemeris/moon.py | backend/astrolog/ephemeris/target.py	TrackPoint = Highest
+gemelle	backend/astrolog/selection/gestures.py | backend/astrolog/selection/starts.py	Draft = Starts
 grandezze	backend/astrolog/api/planner.py | backend/astrolog/levels.py	sampling in _setup_frame
 grandezze	backend/astrolog/api/review_page.py | backend/astrolog/spine/counts.py	integration_s in _found_cards
 grandezze	backend/astrolog/api/review_page.py | backend/astrolog/spine/counts.py	untimed in _found_cards
@@ -228,6 +436,7 @@ knip	frontend/tests/progetti-banco.tsx	exports RIGS
 knip	frontend/tests/selezione-banco.tsx	exports GRUPPO
 knip	frontend/tests/selezione-banco.tsx	exports LINGUETTA
 knip	frontend/tests/selezione-banco.tsx	exports NOTTE
+librerie	backend/pyproject.toml	effemeridi: pyerfa, skyfield
 limiti	frontend/src/App.tsx	complexity Arrow function has a complexity of N
 limiti	frontend/src/Archivio.tsx	complexity Function 'Archivio' has a complexity of N
 limiti	frontend/src/ArchivioDati.ts	complexity Function 'pezzi' has a complexity of N

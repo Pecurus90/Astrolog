@@ -214,6 +214,37 @@ def test_an_sql_alias_computed_outside_the_home_module_is_an_entry(tmp_path):
     assert found == ["dark_s in modulo", "dark_s in rows"]
 
 
+def test_two_classes_with_the_same_fields_in_two_files_are_an_entry(tmp_path):
+    _write(
+        tmp_path,
+        "backend/astrolog/ephemeris/moon.py",
+        "class Phase:\n    phase_key: str\n    illumination_pct: int\n",
+    )
+    _write(
+        tmp_path,
+        "backend/astrolog/api/models.py",
+        "class PhaseOut(BaseModel):\n    illumination_pct: int\n    phase_key: str\n"
+        "class Other:\n    phase_key: str\n    altitude_deg: float\n"
+        "class One:\n    phase_key: str\n",
+    )
+    assert [e.line() for e in dc.twins(tmp_path)] == [
+        "gemelle\tbackend/astrolog/api/models.py | backend/astrolog/ephemeris/moon.py"
+        "\tPhaseOut = Phase",
+    ]
+    _write(
+        tmp_path,
+        "backend/tests/test_models_match_dataclasses.py",
+        "TWINS = [\n    (models.PhaseOut, moon.Phase, frozenset()),\n]\n",
+    )
+    assert dc.twins(tmp_path) == []
+    _write(
+        tmp_path,
+        "backend/tests/test_models_match_dataclasses.py",
+        "TWINS = [\n    (models_other.PhaseOut, sun.Phase, frozenset()),\n]\n",
+    )
+    assert len(dc.twins(tmp_path)) == 1
+
+
 def test_a_newtype_built_outside_its_home_is_an_entry(tmp_path):
     _write(
         tmp_path,
