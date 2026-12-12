@@ -9,9 +9,12 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from astrolog.api import previews as api_previews
 from astrolog.api.app import create_app
 from astrolog.db.connect import connect, create_database
-from astrolog.spine import previews
+from astrolog.spine import archive, previews
+from group_bench import attrezzo
+from test_spine_archive_mosaic import banco as banco_mosaico
 
 
 def foto(fmt="JPEG", size=(3000, 2000), mode="RGB", **salva) -> bytes:
@@ -105,6 +108,39 @@ def test_an_unknown_row_or_production_is_said(client):
     assert r.json()["detail"]["code"] == "production_not_found"
     r = client.put("/api/v1/archive/preview", params={"key": riga["key"]}, content=foto())
     assert (r.status_code, r.json()["detail"]["code"]) == (422, "production_required")
+
+
+def _rifiuto(conn, chiave, produzione):
+    with pytest.raises(HTTPException) as no:
+        api_previews.slot_of(conn, chiave, produzione)
+    return no.value.status_code, no.value.detail
+
+
+def test_each_slot_is_called_directly_and_says_why_it_is_refused(archivio):
+    """Nightly 48778550796: le rotte girano in un altro filo, mutmut non le lega a `slot_of`."""
+    *_, m31 = banco_mosaico(archivio)
+    ottica, camera = attrezzo(archivio, "optics", "RedCat 51"), attrezzo(archivio, "camera", "ASI")
+    rig = archivio.execute(
+        "INSERT INTO rigs(optics_id, camera_id, created_at) VALUES(?, ?, 'ora')", (ottica, camera)
+    ).lastrowid
+    archivio.execute("UPDATE frames SET rig_id = ? WHERE id = ?", (rig, m31))
+    righe, _ = archive.page(archivio, limit=50, offset=0)
+    chiave = next(r["key"] for r in righe if r["mosaic_key"] is not None)
+    assert api_previews.slot_of(archivio, chiave, None) == previews.Slot(
+        "mosaic", chiave, None, None
+    )
+    assert _rifiuto(archivio, chiave, "1:1") == (422, {"code": "mosaic_has_one_preview"})
+    # M 31 non e' la prima riga dell'archivio: la chiave sceglie la riga
+    riga = next(r for r in righe if r["catalog_slug"] == "m-31")
+    assert riga["key"] != righe[0]["key"]
+    slot = api_previews.slot_of(archivio, riga["key"], f"{ottica}:{camera}")
+    assert slot == previews.Slot("object", riga["key"], "RedCat 51", "ASI")
+    assert _rifiuto(archivio, riga["key"], None) == (422, {"code": "production_required"})
+    # la produzione di M 31 non e' di IC 405 ripreso da solo
+    da_solo = next(r["key"] for r in righe if r["mosaic_key"] is None and r["key"] != riga["key"])
+    no = _rifiuto(archivio, da_solo, f"{ottica}:{camera}")
+    assert no == (404, {"code": "production_not_found"})
+    assert _rifiuto(archivio, "nessuno", None) == (404, {"code": "object_not_found"})
 
 
 def test_removing_takes_the_photo_and_its_file(client, db_path):
