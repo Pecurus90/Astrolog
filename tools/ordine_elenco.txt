@@ -1,6 +1,15 @@
 # Disordine ancora da sistemare (tools/ordine.py, passo 44.3.2.1). Solo si accorcia.
 # strumento<TAB>file<TAB>voce; una voce nuova e' rosso, una sparita si toglie con --riscrivi.
 classi	frontend/src/stili/app.css	.app-vecchio
+colonne	backend/astrolog/schema.sql	added_objects = mosaics: dec_deg, ra_deg
+colonne	backend/astrolog/schema.sql	added_objects = online_lookups: dec_deg, oname, ra_deg, resolver, type_code
+colonne	backend/astrolog/schema.sql	moon_nights = night_moons: dark_s, illumination_pct, moonless_dark_s, phase_key
+colonne	backend/astrolog/schema.sql	mosaics = online_lookups: dec_deg, ra_deg
+colonne	backend/astrolog/schema.sql	pipeline_previews = selection_references: curve
+colonne	backend/astrolog/schema.sql	pipeline_solutions = pipeline_sqm: catalogue
+colonne	backend/astrolog/schema.sql	project_measures = project_offers: frames
+colonne	backend/astrolog/schema.sql	project_offers = projects: cols, dec_deg, overlap_pct, ra_deg, rotation_deg, rows
+colonne	backend/astrolog/schema.sql	site_sky_measures = weather_climate: nights
 conti	frontend/src/Archivio.tsx	CRITERI.reduce((a, k) => a + scelte[k].length, 0)
 conti	frontend/src/Archivio.tsx	Math.min(PER_VOLTA, prima.total - righe.length)
 conti	frontend/src/ArchivioRighe.tsx	Math.max(1, m.anteprime.length)

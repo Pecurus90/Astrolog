@@ -21,7 +21,8 @@ From 44.3.2.2.2, one fact in one home (tools/doppioni_codice.py): grandezze (a q
 glossary computed outside its home), gemelle (two classes with the same fields);
 tools/doppioni_valori.py: costanti (a value named twice, a
 unit value or an SQL condition written by hand); tools/doppioni_testi.py: librerie (two
-dependencies of one trade).
+dependencies of one trade); tools/doppioni_dati.py: colonne (two tables keyed alike with one
+column), rotte (two GET routes with one answer's shape).
 Design's sheets are out of every tool: they are reported to Design, not edited here.
 With files, only their tools run and only entries on those files compare; without, all of it.
 """
@@ -40,6 +41,7 @@ import catalogo_codice
 import catalogo_css
 import controlli_veste
 import doppioni_codice
+import doppioni_dati
 import doppioni_testi
 import doppioni_valori
 import simili
@@ -53,7 +55,7 @@ NODE_MODULES = FRONTEND / "node_modules"
 WHOLE_RUN = re.compile(
     r"^(tools/ordine(_elenco\.txt|\.py)|frontend/(package\.json|knip\.jsonc|"
     r"eslint\.ordine\.config\.js|stylelint\.ordine\.json)|\.pre-commit-config\.yaml|"
-    r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice|doppioni_valori|doppioni_testi)\.py)$"
+    r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice|doppioni_valori|doppioni_testi|doppioni_dati)\.py)$"
 )
 
 JSCPD_PATHS = ["backend/astrolog", "frontend/src", "tools", "backend/tests"]
@@ -302,6 +304,8 @@ TOOLS: dict[str, Tool] = {
     "gemelle": doppioni_codice.twins,
     "costanti": doppioni_valori.constants,
     "librerie": doppioni_testi.libraries,
+    "colonne": doppioni_dati.columns,
+    "rotte": doppioni_dati.routes,
 }
 # Which tools a touched file can change.
 TOOL_FILES = {
@@ -325,12 +329,16 @@ TOOL_FILES = {
     "gemelle": re.compile(r"^backend/(astrolog/.*|tests/test_models_match_dataclasses)\.py$"),
     "costanti": re.compile(r"^(backend/astrolog/.*\.py|frontend/src/.*\.tsx?)$"),
     "librerie": re.compile(r"^(frontend/package\.json|backend/pyproject\.toml)$"),
+    "colonne": re.compile(r"^backend/astrolog/schema\.sql$"),
+    "rotte": re.compile(r"^backend/astrolog/api/.*\.py$"),
 }
 # A touched file among these compares every entry of its tool: the glossary moves every home.
 TOOL_WHOLE = {
     "grandezze": re.compile(r"^docs/domini/glossario\.md$"),
     "costanti": re.compile(r"^backend/astrolog/(units|levels)\.py$"),
     "gemelle": re.compile(r"^backend/tests/test_models_match_dataclasses\.py$"),
+    # a route's entry sits on its router; its answer's model lives in api/models_*.py
+    "rotte": re.compile(r"^backend/astrolog/api/models.*\.py$"),
 }
 
 
