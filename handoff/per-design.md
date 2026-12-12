@@ -11,14 +11,21 @@ cio' che manca, di nuovo `[da dare]`. Il testo lungo di un brief sta nel suo fil
 
 Consegna controllata: v97 del 12/12 (zip di Marco, comprende la v96), in `handoff/design/` al posto della v95: fatte le voci «Ore provvisorie e margine» (v96, tranne la formula, di nuovo da dare) e «Planner, gli ultimi valori fissi» (v97, tranne le fasce di Cielo, di nuovo da dare); tabelle in «Da v95 a v96» e «Da v96 a v97».
 
-**Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, non piu' nel progetto Design (che
-chiude): la consegna nuova arriva come link a un artefatto o come zip in chat. Claude Code la
-copia in `handoff/design/` e controlla le voci `[data]` come sopra. `tools/stato.py` non vede
-l'artefatto: la consegna la annuncia Marco.
+**Dal 6/12 (Marco) Design lavora in un artefatto di claude.ai**, «Astrolog v2» (slug
+`7bb3dd62-a575-411f-a18e-db3980ef90c6`). **Dal 12/12 (Marco) l'artefatto e' la casella**: Claude Code
+legge le consegne direttamente dai suoi file `project/` (niente zip) e le copia in `handoff/design/`;
+scrive richieste e risposte solo in `project/docs/da-claude-code.md` (riscritto a ogni giro) e nei
+file `project/docs/da-claude-code-*`, mai nelle tavole. Una voce `[da dare]` e' «data» quando e'
+pubblicata li': Marco dice a Design «leggi da-claude-code.md», e a Claude Code «leggi» a consegna
+fatta. `tools/stato.py` non vede l'artefatto.
 
 ## Da dare
 
-- [da dare] v96, ore da riprendere (Marco col plugin N.I.N.A., 12/12/2026): la formula della tavola,
+(nessuna)
+
+## Date, da controllare alla consegna
+
+- [data 12/12] v96, ore da riprendere (Marco col plugin N.I.N.A., 12/12/2026): la formula della tavola,
   (obiettivo − fatte − provvisorie) × (1 + margine), cambia in quella del contratto
   (`docs/domini/notte-col-plugin.md`, «Ore da riprendere»): **(obiettivo − confermate) × (1 +
   margine) − provvisorie, mai sotto zero**. Il margine copre anche le provvisorie, che possono
@@ -27,7 +34,7 @@ l'artefatto: la consegna la annuncia Marco.
   5 h). «Mancano» = obiettivo − confermate, come nella tavola. Il resto delle domande della v96 e
   delle altre voci ha risposta in un file accanto, alla consegna v97.
 
-- [da dare] Fasce di Cielo, le dichiarazioni (passo 44.3.1, resto della voce v97; `CieloFasce.tsx`).
+- [data 12/12] Fasce di Cielo, le dichiarazioni (passo 44.3.1, resto della voce v97; `CieloFasce.tsx`).
   Sopra la curva del cielo, il contenitore delle lettere delle fasce: `position: absolute; top: 0;
   height: 34px; pointer-events: none`, con `left` e `right` dai margini del grafico (dati). Ogni
   lettera: `position: absolute; transform: translateX(-50%); font-size: 11px; color:
@@ -38,8 +45,6 @@ l'artefatto: la consegna la annuncia Marco.
   var(--prot-tenue)`, `top` a 5 %, 51,25 % e 97,5 %. Nel grafico svg la fascia: `fill:
   var(--banda-colore)` con `fill-opacity: var(--banda-<livello>)`. Servono le classi; restano in
   linea solo `left`, `right` e `top` che vengono dai dati.
-
-## Date, da controllare alla consegna
 
 - [data 12/12] Il foglio della consegna descritto e senza doppioni (Marco, 10/12/2026; passo
   44.3.2.2.1). Da oggi ogni regola dei fogli entra nel catalogo del codice con la sua descrizione,
@@ -96,7 +101,7 @@ l'artefatto: la consegna la annuncia Marco.
   («misurato: 4 min, ultime 5 notti») con un gesto per usarlo; senza misure, niente. Conflitto nuovo per le visite della Ricerca: «Arrivi a {oggetto} con {n} min
   di margine.», accanto a quello del transito e del minimo. Desktop e telefono.
 
-- [da dare] Orizzonte con bordo basso e alto, correzione (Marco 11/12, passo 44.5.1): la voce data il
+- [data 12/12] Orizzonte con bordo basso e alto, correzione (Marco 11/12, passo 44.5.1): la voce data il
   12/12 faceva segnare i punti al plugin; vale invece `handoff/risposte-design-v97.md` § 6:
   l'orizzonte e' tutto di AstroLog (.hrz e tabella di punti col bordo basso e alto), il plugin
   non segna ne' manda niente.
