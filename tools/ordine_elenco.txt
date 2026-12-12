@@ -632,6 +632,8 @@ limiti	frontend/src/disegnoDelTreno.ts	max-params Function 'etichette' has too m
 limiti	frontend/src/disegnoDelTreno.ts	max-params Method 'box' has too many parameters (N)
 limiti	frontend/src/preferenze.ts	complexity Arrow function has a complexity of N
 limiti	frontend/src/vociDellaScheda.ts	complexity Function 'vociDellaScheda' has a complexity of N
+metodo	.pre-commit-config.yaml | CLAUDE.md | frontend/eslint.config.js	1000 righe
+metodo	CLAUDE.md | tools/commenti.py	2 righe
 regole	frontend/src/stili/app.css	:where(.app-cornice, .al-c-finestra-riepilogo__blocco-2, .al-avvio__colonna-1) a = frontend/src/stili/app.css :where(.app-telaio) a
 regole	frontend/src/stili/app.css	:where(.app-cornice, .al-c-finestra-riepilogo__blocco-2, .al-avvio__colonna-1) a = frontend/src/stili/astrolog.css .as-carta-oggetto__apri
 regole	frontend/src/stili/app.css	:where(.app-telaio) a = frontend/src/stili/app.css :where(.app-cornice, .al-c-finestra-riepilogo__blocco-2, .al-avvio__colonna-1) a
@@ -1254,6 +1256,42 @@ stile	frontend/src/componenti/Striscia.tsx	{ gridColumn: `span ${piene}` }
 stile	frontend/src/componenti/Striscia.tsx	{ height: `${c.h}%`, background: c.esito === null ? "var(--barretta-spenta)" : TINTA[c.esito].testo, }
 stile	frontend/src/componenti/Striscia.tsx	{ padding: `0 ${rientro}px 2px`, scrollPadding: `0 ${rientro}px` }
 stile	frontend/src/componenti/Tema.tsx	{ display: "contents" }
+testi	frontend/src/MisureDati.ts	"PSF Mean Flux"
+testi	frontend/src/MisureDati.ts	"PSF Residual Sigma"
+testi	frontend/src/MisureDati.ts	"PSF Signal Weight"
+testi	frontend/src/i18n/it-archivio.ts	'Senza oggetti identificati': archive.unnamed = archive.unnamed.tag
+testi	frontend/src/i18n/it-attrezzatura.ts	'non associata a un setup': gear.noHours.guide_scope = gear.noHours.mount = gear.noHours.oag
+testi	frontend/src/i18n/it-attrezzatura.ts	'per ottiche veloci': gear.f.fast_optics = gear.spec.fast
+testi	frontend/src/i18n/it-attrezzatura.ts | frontend/src/i18n/it-guscio.ts	'non associato a un setup': gear.noHours.reducer = gear.noHours.spacer = search.noRig
+testi	frontend/src/i18n/it-componenti.ts | frontend/src/i18n/it-meteo.ts	'Il seeing richiede una chiave Meteoblue.': ui.weather.chiave.title = weather.card.seeing.none
+testi	frontend/src/i18n/it-dashboard.ts	'Crea un progetto': dashboard.start.project.how = dashboard.start.project.title
+testi	frontend/src/i18n/it-dashboard.ts	'Seleziona il sito': dashboard.start.site.how = dashboard.start.site.title
+testi	frontend/src/i18n/it-dashboard.ts	'non sorge stanotte': dashboard.moon.never = dashboard.moon.noRiseTonight
+testi	frontend/src/i18n/it-dashboard.ts | frontend/src/i18n/it-guscio.ts	'mosaico, {n} pannelli': dashboard.projects.kind.mosaic = search.mosaic
+testi	frontend/src/i18n/it-dashboard.ts | frontend/src/i18n/it-meteo.ts	'Nuvole non disponibili': dashboard.next.noClouds = meteo.event.sky_unknown
+testi	frontend/src/i18n/it-dashboard.ts | frontend/src/i18n/it-planner.ts	'Progetti in corso': dashboard.projects.title = planner.list.projects
+testi	frontend/src/i18n/it-guscio.ts | frontend/src/i18n/it-telaio.ts	'Cerca oggetto, notte, attrezzatura, sito o pagina': frame.search.aria = search.label = search.placeholder
+testi	frontend/src/i18n/it-impostazioni.ts	'Da dove viene': settings.solver.from = sites.sky.from
+testi	frontend/src/i18n/it-impostazioni.ts	'Un numero da {min} a {max}.': settings.moon.range = settings.planner.range = sites.sky.sqm.range
+testi	frontend/src/i18n/it-impostazioni.ts	'nessuna convenzione: scegli tu': settings.moon.above.none = settings.planner.none = settings.selection.src.moon_separation
+testi	frontend/src/i18n/it-impostazioni.ts | frontend/src/i18n/it-selezione.ts | frontend/src/i18n/it-telaio.ts	'Selezione dei frame': nav.selection = selection.title = settings.selection
+testi	frontend/src/i18n/it-impostazioni.ts | frontend/src/i18n/it.ts	'identificazione degli oggetti': scan.stage.identify = settings.solver.sub
+testi	frontend/src/i18n/it-meteo.ts | frontend/src/i18n/it-telaio.ts	'tutta la notte': frame.moon.all = frame.tonight.stretch.all = meteo.when.all
+testi	frontend/src/i18n/it-misure.ts | frontend/src/i18n/it.ts	'{a} e {b}': measures.differs.and = unit.pair
+testi	frontend/src/i18n/it-planner.ts	'Non sale da {sito}': planner.crea.total.notRising = planner.save.state.never = planner.sheet.access.never
+testi	frontend/src/i18n/it-planner.ts	'Sopra i {alt} col buio': planner.card.above = planner.night.legend.useful.noHorizon
+testi	frontend/src/i18n/it-planner.ts	'Una notte di {mese}': planner.crea.total.night = planner.season.night
+testi	frontend/src/i18n/it-planner.ts	'non si salva': planner.save.cannot = planner.trial.sub
+testi	frontend/src/i18n/it-planner.ts	'{setup} \\u{00b7} {campo}': planner.frame.label = planner.frame.schema.field
+testi	frontend/src/i18n/it-progetti.ts	'Prima scansione finita': projects.offers.done = projects.offers.title
+testi	frontend/src/i18n/it-progetti.ts	'fermo da {durata}': projects.card.stalled = projects.row.stalled
+testi	frontend/src/i18n/it-progetti.ts	'finito il {data}': projects.card.finished = projects.row.finished
+testi	frontend/src/i18n/it-progetti.ts	'torna buono a {mese}': projects.nights.months.back = projects.row.back
+testi	frontend/src/i18n/it-selezione.ts	'Altezza della Luna': measure.name.moon_altitude = selection.add.LunaAltezza
+testi	frontend/src/i18n/it-selezione.ts	'Distanza dalla Luna': measure.name.moon_separation = selection.add.LunaDistanza
+testi	frontend/src/i18n/it-sito.ts | frontend/src/i18n/it.ts	'Il servizio non ha risposto.': settings.failed = site.searchFailed
+testi	frontend/src/i18n/it-telaio.ts	'Scansione in corso': frame.scan.running = frame.scan.running.aria
+testi	frontend/src/pigra.ts	"il file della pagina non e' arrivato"
 vulture	backend/astrolog/api/models_site.py	class SkyMonthMark
 vulture	backend/astrolog/pipeline/debayer.py	function intensity
 vulture	backend/astrolog/pipeline/debayer.py	function vng

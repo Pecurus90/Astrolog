@@ -22,7 +22,8 @@ glossary computed outside its home), gemelle (two classes with the same fields);
 tools/doppioni_valori.py: costanti (a value named twice, a
 unit value or an SQL condition written by hand); tools/doppioni_testi.py: librerie (two
 dependencies of one trade); tools/doppioni_dati.py: colonne (two tables keyed alike with one
-column), rotte (two GET routes with one answer's shape).
+column), rotte (two GET routes with one answer's shape); tools/doppioni_testi.py also: testi (one
+Italian text under two keys, words outside t()), metodo (a number of the method in two homes).
 Design's sheets are out of every tool: they are reported to Design, not edited here.
 With files, only their tools run and only entries on those files compare; without, all of it.
 """
@@ -159,11 +160,11 @@ def _eslint_entry(path: str, lines: list[str], message: dict) -> Entry:
         said = message["message"].split(". Maximum")[0]
         return Entry("limiti", (file,), f"{rule} {re.sub(r'\d+', 'N', said)}")
     tool = message["message"].split(":")[0]
-    if rule != "no-restricted-syntax" or tool not in {"stile", "conti"}:
+    if rule != "no-restricted-syntax" or tool not in {"stile", "conti", "testi"}:
         raise RuntimeError(f"eslint: {message['message']}")
     text = _flagged(lines, message)
     # a sum's callback can run for lines: its head names it
-    return Entry(tool, (file,), text if tool == "stile" else text[:CALL_TEXT])
+    return Entry(tool, (file,), text if tool != "conti" else text[:CALL_TEXT])
 
 
 def parse_eslint(report: list[dict]) -> list[Entry]:
@@ -194,6 +195,11 @@ def style() -> list[Entry]:
 def sums() -> list[Entry]:
     """reduce, sort, Math.max/min and means inside a component."""
     return [e for e in _eslint() if e.tool == "conti"]
+
+
+def texts() -> list[Entry]:
+    """One Italian text under two keys, and words for the user written outside t()."""
+    return doppioni_testi.texts() + [e for e in _eslint() if e.tool == "testi"]
 
 
 def limits() -> list[Entry]:
@@ -304,6 +310,8 @@ TOOLS: dict[str, Tool] = {
     "gemelle": doppioni_codice.twins,
     "costanti": doppioni_valori.constants,
     "librerie": doppioni_testi.libraries,
+    "testi": texts,
+    "metodo": doppioni_testi.method,
     "colonne": doppioni_dati.columns,
     "rotte": doppioni_dati.routes,
 }
@@ -329,6 +337,11 @@ TOOL_FILES = {
     "gemelle": re.compile(r"^backend/(astrolog/.*|tests/test_models_match_dataclasses)\.py$"),
     "costanti": re.compile(r"^(backend/astrolog/.*\.py|frontend/src/.*\.tsx?)$"),
     "librerie": re.compile(r"^(frontend/package\.json|backend/pyproject\.toml)$"),
+    "testi": re.compile(r"^frontend/src/.*\.tsx?$"),
+    "metodo": re.compile(
+        r"^(CLAUDE\.md|\.claude/(agents|commands|skills/[^/]+|hooks)/[^/]+\.(md|py)|ruff\.toml|"
+        r"\.pre-commit-config\.yaml|frontend/eslint(\.ordine)?\.config\.js|tools/(commenti|tetti)\.py)$"
+    ),
     "colonne": re.compile(r"^backend/astrolog/schema\.sql$"),
     "rotte": re.compile(r"^backend/astrolog/api/.*\.py$"),
 }

@@ -37,6 +37,41 @@ def test_two_libraries_of_one_trade_in_one_manifest_are_an_entry(tmp_path):
     ]
 
 
+def test_one_text_of_three_words_under_two_keys_is_one_entry(tmp_path):
+    _write(
+        tmp_path,
+        "frontend/src/i18n/it.ts",
+        'export const it = {\n  "action.retry": "Riprova",\n'
+        '  "state.down": "AstroLog non risponde, riprova.",\n}\n',
+    )
+    _write(
+        tmp_path,
+        "frontend/src/i18n/it-notti.ts",
+        'export const itNotti = {\n  "nights.retry": "Riprova",\n'
+        '  "nights.down": "AstroLog  non risponde, riprova.",\n'
+        '  "nights.title": "Notti",\n}\n',
+    )
+    _write(
+        tmp_path, "frontend/src/i18n/en.ts", 'export const en = {\n  "a": "AstroLog is down",\n}\n'
+    )
+    assert [e.line() for e in dt.texts(tmp_path)] == [
+        "testi\tfrontend/src/i18n/it-notti.ts | frontend/src/i18n/it.ts"
+        "\t'AstroLog non risponde, riprova.': nights.down = state.down",
+    ]
+
+
+def test_a_number_of_the_method_said_in_two_homes_is_an_entry(tmp_path):
+    _write(tmp_path, "CLAUDE.md", "File sotto 1000 righe. Commenti al massimo 2 righe.\n")
+    _write(tmp_path, ".pre-commit-config.yaml", "args: [--max-module-lines=1000]\n")
+    _write(tmp_path, ".claude/agents/revisore.md", "Un commento di 2 righe al massimo.\n")
+    _write(tmp_path, ".claude/skills/x/SKILL.md", "CI sotto 10 minuti.\n")
+    _write(tmp_path, "frontend/eslint.config.js", '"max-lines": ["error", 1000],\n')
+    assert [e.line() for e in dt.method(tmp_path)] == [
+        "metodo\t.claude/agents/revisore.md | CLAUDE.md\t2 righe",
+        "metodo\t.pre-commit-config.yaml | CLAUDE.md | frontend/eslint.config.js\t1000 righe",
+    ]
+
+
 def test_an_oracle_of_the_tests_is_no_second_library(tmp_path):
     _manifests(tmp_path, ["react"], ["skyfield"], dev=["astropy", "pytest"])
     assert dt.libraries(tmp_path) == []

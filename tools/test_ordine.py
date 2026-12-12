@@ -271,6 +271,7 @@ def test_a_touched_file_picks_its_tools():
         "forme",
         "grandezze",
         "costanti",
+        "testi",
     ]
     assert ordine.scope(["frontend/src/a.ts"])[1] == [
         "jscpd",
@@ -281,7 +282,9 @@ def test_a_touched_file_picks_its_tools():
         "forme",
         "grandezze",
         "costanti",
+        "testi",
     ]
+    assert ordine.scope([".claude/skills/x/SKILL.md"])[1] == ["metodo"]
     assert ordine.scope(["docs/piano.json"])[1] == []
 
 

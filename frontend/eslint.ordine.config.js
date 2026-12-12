@@ -8,6 +8,12 @@ const STYLE = "JSXAttribute[name.name='style'] > JSXExpressionContainer"
 const NOT_VAR =
   ":matches(:has(> SpreadElement), :has(> Property[key.type!='Literal']), " +
   ":has(> Property[key.type='Literal'][key.value!=/^--/]))"
+// Words a user reads: three or more, letters only (an SVG path or a CSS value has digits) [T].
+const PROSE = "/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ',]*( [A-Za-zÀ-ÿ',.:?!()]+){2,}$/"
+// A literal compared is a value of the code (a state), not a text shown.
+const SHOWN = ":not(BinaryExpression > Literal, SwitchCase > Literal)"
+// A template with nothing to fill in is a literal too.
+const TEMPLATE = `TemplateLiteral[expressions.length=0] > TemplateElement[value.raw=${PROSE}]`
 const SORTING = "/^(reduce|reduceRight|sort|toSorted)$/"
 
 export default tseslint.config(
@@ -56,6 +62,26 @@ export default tseslint.config(
         {
           selector: "BinaryExpression[operator='/'][right.property.name='length']",
           message: "conti: una media nel componente; la fa il backend o un file *Dati.ts.",
+        },
+        // testi: JSXText and read attributes are red in eslint.config.js; here a literal
+        // in braces, or picked by a condition, that reads as words
+        {
+          selector: `JSXExpressionContainer :matches(Literal[value=${PROSE}]${SHOWN}, ${TEMPLATE})`,
+          message: "testi: un testo per l'utente fuori da t().",
+        },
+      ],
+    },
+  },
+  {
+    // testi: a sentence in plain code, outside the translations and the generated types
+    files: ["src/**/*.ts"],
+    ignores: ["src/api/schema.d.ts", "src/i18n/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: `:matches(Literal[value=${PROSE}]${SHOWN}, ${TEMPLATE})`,
+          message: "testi: un testo per l'utente fuori da t().",
         },
       ],
     },
