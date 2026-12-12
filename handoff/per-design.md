@@ -96,15 +96,10 @@ l'artefatto: la consegna la annuncia Marco.
   («misurato: 4 min, ultime 5 notti») con un gesto per usarlo; senza misure, niente. Conflitto nuovo per le visite della Ricerca: «Arrivi a {oggetto} con {n} min
   di margine.», accanto a quello del transito e del minimo. Desktop e telefono.
 
-- [data 12/12] Orizzonte con bordo basso e alto (Marco, 9/12/2026; passo 44.5.1). Chi riprende da un
-  terrazzo con la pompeiana vede il cielo in una **finestra**: sotto il parapetto, sopra il tetto.
-  Il plugin N.I.N.A. segna i punti col telescopio («Segna bordo basso» / «Segna bordo alto») e li
-  manda al sito. Serve: nella carta dell'orizzonte del sito (Impostazioni › Siti, disegno a 360°)
-  la finestra fra i due bordi, con i punti segnati e la loro data; una direzione senza bordo alto
-  e' libera fino allo zenit; il caso «solo .hrz importato, nessun punto»; dove si cancella un
-  punto sbagliato. Nel Planner e nel Piano della notte le ore che la finestra toglie si vedono come
-  quelle dell'orizzonte di oggi. Desktop e telefono.
-
+- [da dare] Orizzonte con bordo basso e alto, correzione (Marco 11/12, passo 44.5.1): la voce data il
+  12/12 faceva segnare i punti al plugin; vale invece `handoff/risposte-design-v97.md` § 6:
+  l'orizzonte e' tutto di AstroLog (.hrz e tabella di punti col bordo basso e alto), il plugin
+  non segna ne' manda niente.
 - [data 6/12, da portare dopo le pagine desktop] Telefono come app, 6/12 (Marco: «portarla a
   livello di applicazione stile iPhone / Android»; `docs/idee.md`): oggi alcune pagine sul
   telefono sono la pagina desktop impilata. L'app installata (PWA a tutto schermo) deve sembrare
