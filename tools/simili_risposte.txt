@@ -2555,3 +2555,23 @@ frontend/src/Stanotte.tsx usePastiglia -> frontend/src/Stanotte.tsx useStanotte:
 frontend/src/Stanotte.tsx usePastiglia -> frontend/src/ImpostazioniSitiSito.tsx IlSito: diversa perche' quella e' la carta del sito nelle Impostazioni
 frontend/src/Stanotte.tsx usePastiglia -> frontend/src/ImpostazioniSitiCielo.tsx Proposta: diversa perche' quella e' la proposta delle misure del cielo
 frontend/src/Stanotte.tsx usePastiglia -> frontend/src/ImpostazioniSitiSito.tsx righe: diversa perche' quella e' le righe della carta del sito
+backend/astrolog/spine/rig_numbers.py _train -> backend/astrolog/spine/rig_numbers.py _back_end: diversa perche' quella sceglie riduttore o ottica, questa i pezzi fra loro e la camera
+backend/astrolog/spine/rig_numbers.py _train -> backend/astrolog/spine/rig_numbers.py _carried: diversa perche' quella e' tutto il peso sulla montatura, questa solo lo spessore del treno
+backend/astrolog/spine/rig_numbers.py _train -> backend/astrolog/spine/gear_numbers.py _rig_card: diversa perche' quella monta le schede del setup, questa le legge
+backend/astrolog/spine/rig_numbers.py _train -> backend/astrolog/spine/rig_numbers.py pieces: diversa perche' quella da' i pezzi con i nomi per la carta, questa il treno da misurare
+backend/astrolog/spine/rig_numbers.py _train -> backend/astrolog/spine/rig_numbers.py _backfocus: diversa perche' quella somma il treno che questa elenca
+backend/astrolog/spine/rig_numbers.py _backfocus -> frontend/src/contiDelSetup.ts backfocus: diversa perche' quella formatta il conto che questa fa
+backend/astrolog/spine/rig_numbers.py _backfocus -> backend/astrolog/spine/rig_numbers.py _backfocus_verdict: diversa perche' quella da' il giudizio sulla differenza che questa calcola
+backend/astrolog/spine/rig_numbers.py _backfocus -> backend/astrolog/spine/rig_numbers.py _train: diversa perche' quella elenca i pezzi che questa somma
+backend/astrolog/spine/rig_numbers.py _backfocus -> backend/astrolog/spine/rig_numbers.py _back_end: diversa perche' quella sceglie chi chiede il backfocus, questa lo confronta col treno
+backend/astrolog/spine/rig_numbers.py _backfocus -> backend/astrolog/spine/rig_numbers.py pieces: diversa perche' quella elenca i pezzi della carta, questa fa un conto
+backend/astrolog/spine/rig_numbers.py _carried -> backend/astrolog/spine/rig_numbers.py pieces: diversa perche' quella da' i pezzi con i nomi per la carta, questa le schede da pesare
+backend/astrolog/spine/rig_numbers.py _carried -> backend/astrolog/spine/gear_numbers.py _rig_card: diversa perche' quella monta le schede del setup, questa le legge
+backend/astrolog/spine/rig_numbers.py _carried -> backend/astrolog/spine/rigs.py _rig_or_none: diversa perche' quella trova la riga del setup nel database
+backend/astrolog/spine/rig_numbers.py _carried -> backend/astrolog/api/gear.py _card: diversa perche' quella e' la risposta della rotta di un pezzo
+backend/astrolog/spine/rig_numbers.py _carried -> backend/astrolog/spine/rigs.py _rig: diversa perche' quella legge un setup dal database
+backend/astrolog/spine/rig_numbers.py _load -> frontend/src/contiDelSetup.ts carico: diversa perche' quella formatta il conto che questa fa
+backend/astrolog/spine/rig_numbers.py _load -> backend/astrolog/spine/rig_numbers.py _carried: diversa perche' quella elenca le schede che questa pesa
+backend/astrolog/spine/rig_numbers.py _load -> backend/astrolog/pipeline/card.py mount: diversa perche' quella legge la montatura dall'header
+backend/astrolog/spine/rig_numbers.py _load -> backend/astrolog/spine/signature.py parts_of: diversa perche' quella da' i pezzi della firma di un setup
+backend/astrolog/spine/rig_numbers.py _load -> backend/astrolog/pipeline/software.py telescope_is_mount: diversa perche' quella dice se l'header chiama telescopio la montatura

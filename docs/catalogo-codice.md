@@ -4030,7 +4030,7 @@ Voci: 5319 (funzioni 2919, componenti 405, costanti 1995).
 - `_back_end` funzione: The reducer when there is one, else the optics: its circle and backfocus are the train's.
 - `_backfocus` funzione: The train's thickness against the required backfocus, in mm, with the verdict.
 - `_backfocus_verdict` funzione: Only with the maker's tolerance: no single convention, it depends on the optics.
-- `_carried` funzione: The rig's pieces the mount carries, with their kind; the mount itself not among them.
+- `_carried` funzione: The rig's pieces the mount carries, each card with its kind; the mount not among them.
 - `_coverage` funzione: Whether the image circle of reducer or optics covers the sensor diagonal, both in mm.
 - `_dawes` funzione: The optics' Dawes limit in arcsec from its aperture.
 - `_field` funzione: The rig's field of view, width and height in degrees.
@@ -4048,7 +4048,7 @@ Voci: 5319 (funzioni 2919, componenti 405, costanti 1995).
 - `_seeing_floor` funzione: The star the rig draws with no seeing, F: diffraction and pixel in quadrature (ADR 0039), on the frames' binned scale, as the frames' judgments read it.
 - `_sensor_mm` funzione: A camera's sensor width and height in mm from pixel size and pixel counts.
 - `_sensor_size` funzione: A camera's sensor width and height in mm, as a number.
-- `_train` funzione: What sits between the back of the reducer (or optics) and the sensor. The filter does not count: its focus shift is not verified (ADR 0021).
+- `_train` funzione: What sits between the back of the reducer (or optics) and the camera. The filter does not count: its focus shift is not verified (ADR 0021).
 - `field_deg` funzione: The sensor's sides on the sky, in degrees: a rig's or the Planner's trial setup, by the frame's own formula (`units.field_deg`).
 - `numbers` funzione: Every number of the rig, in the board's reading order.
 - `piece_numbers` funzione: The numbers on a piece's own card: Dawes and the native focal ratio on an optics, the sensor on a camera.

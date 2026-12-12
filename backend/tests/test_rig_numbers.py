@@ -154,6 +154,9 @@ DIST = {"kind": "spacer", "thickness_mm": 10.0, "weight_kg": 0.05}
         (60.0, 1.0, "short"),
         (50.0, 1.0, "long"),
         (54.5, None, None),
+        (54.996, 1.0, "exact"),  # al centesimo di millimetro
+        (54.0, 1.0, "in_tolerance"),  # proprio sul bordo
+        (54.5, 0.2, "long"),  # mezzo millimetro lungo, oltre la tolleranza
     ],
 )
 def test_the_backfocus_is_judged_only_with_the_tolerance(richiesto, tolleranza, verdetto):
@@ -167,6 +170,13 @@ def test_the_backfocus_is_judged_only_with_the_tolerance(richiesto, tolleranza, 
     conti = rn.numbers(setup(camera=camera, reducer=riduttore, wheel=RUOTA, spacers=(DIST, DIST)))
     assert conti["backfocus"]["difference_mm"] == pytest.approx(55.0 - richiesto)
     assert conti["backfocus"]["verdict"] == verdetto
+    assert conti["backfocus"]["tolerance_mm"] == tolleranza
+
+
+def test_a_train_without_its_camera_says_the_camera_is_missing():
+    riduttore = {"kind": "reducer", "required_backfocus_mm": 55.0}
+    conti = rn.numbers(setup(camera=None, reducer=riduttore, wheel=RUOTA))
+    assert conti["backfocus"]["missing"] == {"kind": "camera", "field": None}
 
 
 def test_the_oag_and_the_spacers_are_in_the_train():

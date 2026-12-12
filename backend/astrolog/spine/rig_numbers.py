@@ -183,23 +183,23 @@ def _guide_ratio(rig: RigCard) -> Number:
     return {"value": _guide_scale(rig) / imaging}
 
 
-def _train(rig: RigCard) -> list[tuple[Card | None, str]]:
-    """What sits between the back of the reducer (or optics) and the sensor. The filter does not
+def _train(rig: RigCard) -> list[Card]:
+    """What sits between the back of the reducer (or optics) and the camera. The filter does not
     count: its focus shift is not verified (ADR 0021)."""
-    train: list[tuple[Card | None, str]] = []
+    train: list[Card] = []
     if rig.guide is not None and rig.guide.get("kind") == "oag":
-        train.append((rig.guide, "oag"))
+        train.append(rig.guide)
     if rig.wheel is not None:
-        train.append((rig.wheel, "filter_wheel"))
-    train += [(spacer, "spacer") for spacer in rig.spacers]
-    return [*train, (rig.camera, "camera")]
+        train.append(rig.wheel)
+    return [*train, *rig.spacers]
 
 
 def _backfocus(rig: RigCard) -> Number:
     """The train's thickness against the required backfocus, in mm, with the verdict."""
     by, kind = _back_end(rig)
     required = _need(by, kind, "required_backfocus_mm")
-    train = sum(_need(card, k, "thickness_mm") for card, k in _train(rig))
+    train = sum(_need(card, card["kind"], "thickness_mm") for card in _train(rig))
+    train += _need(rig.camera, "camera", "thickness_mm")
     difference = train - required
     tolerance = by.get("backfocus_tolerance_mm")
     return {
@@ -223,15 +223,13 @@ def _backfocus_verdict(difference: float, tolerance: float | None) -> str | None
     return "short" if difference < 0 else "long"
 
 
-def _carried(rig: RigCard) -> list[tuple[Card | None, str]]:
-    """The rig's pieces the mount carries, with their kind; the mount itself not among them."""
+def _carried(rig: RigCard) -> list[Card]:
+    """The rig's pieces the mount carries, each card with its kind; the mount not among them."""
     pieces = [
-        (rig.optics, "optics"), (rig.camera, "camera"), (rig.reducer, "reducer"),
-        (rig.wheel, "filter_wheel"), (rig.focuser, "focuser"), (rig.guide, "guide"),
-        (rig.guide_camera, "guide_camera"),
+        rig.optics, rig.camera, rig.reducer, rig.wheel, rig.focuser, rig.guide, rig.guide_camera,
+        *rig.spacers,
     ]  # fmt: skip
-    pieces += [(spacer, "spacer") for spacer in rig.spacers]
-    return [(card, kind) for card, kind in pieces if card is not None]
+    return [card for card in pieces if card is not None]
 
 
 def _load(rig: RigCard) -> Number:
@@ -240,7 +238,7 @@ def _load(rig: RigCard) -> Number:
     payloads = [p for p in (mount.get("payload_kg"), mount.get("payload_no_cw_kg")) if p]
     if not payloads:
         raise _MissingError("mount", "payload_kg")
-    weight = sum(_need(card, kind, "weight_kg") for card, kind in _carried(rig))
+    weight = sum(_need(card, card["kind"], "weight_kg") for card in _carried(rig))
     payload = max(payloads)
     percent = weight / payload * 100
     return {
