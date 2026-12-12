@@ -131,6 +131,29 @@ def test_a_night_without_sunset_says_the_next_sunset_written(scritto):
     assert ora == theme.ThemeNow("chiaro", _giu(scritto, "2026-10-18")["sun_down_from"])
 
 
+def test_automatic_reads_tonight_in_the_site_zone(scritto):
+    """Il 1 ottobre alle 12:30 di Roma e' gia' la notte del 1, scritta; in UTC (10:30) sarebbe
+    ancora quella del 30 settembre, che il calendario non ha (Nightly 48778550796)."""
+    adesso = dt.datetime(2026, 10, 1, 10, 30, tzinfo=dt.UTC)
+    ora = theme.shown(scritto, home_site(scritto), adesso)
+    assert ora == theme.ThemeNow("chiaro", _giu(scritto, "2026-10-01")["sun_down_from"])
+
+
+def test_automatic_turns_dark_at_the_very_sunset(scritto):
+    tramonto = _giu(scritto, "2026-10-16")
+    adesso = dt.datetime.fromisoformat(tramonto["sun_down_from"])
+    ora = theme.shown(scritto, home_site(scritto), adesso)
+    assert ora == theme.ThemeNow("scuro", tramonto["sun_down_until"])
+    alba = dt.datetime.fromisoformat(tramonto["sun_down_until"])
+    all_alba = theme.shown(scritto, home_site(scritto), alba)
+    assert all_alba is not None and all_alba.mode == "chiaro"  # all'alba e' gia' giorno
+
+
+def test_after_the_last_written_sunrise_no_sunset_is_known(scritto):
+    adesso = dt.datetime(2026, 12, 1, 9, tzinfo=dt.UTC)  # 10:00 di Roma, notte del 30 novembre
+    assert theme.shown(scritto, home_site(scritto), adesso) == theme.ThemeNow("chiaro", None)
+
+
 def test_automatic_outside_the_written_nights_does_not_know(scritto):
     adesso = dt.datetime(2027, 3, 1, 20, tzinfo=dt.UTC)
     assert theme.shown(scritto, home_site(scritto), adesso) is None
