@@ -328,7 +328,9 @@ def test_the_branches_are_the_ones_the_contract_lists():
     I due vocabolari chiusi hanno la loro guardia contro il CHECK dello schema; la tabella delle
     situazioni non ne aveva nessuna, e poteva divergere in silenzio dal codice -- che e' proprio
     il difetto contro cui quelle guardie esistono."""
-    contratto = Path(__file__).resolve().parents[2] / "docs" / "domini" / "spina-identify.md"
+    # The first parent holding docs/: mutmut runs this file from backend/mutants/tests/.
+    radice = next(p for p in Path(__file__).resolve().parents if (p / "docs" / "domini").is_dir())
+    contratto = radice / "docs" / "domini" / "spina-identify.md"
     testo = contratto.read_text(encoding="utf-8")
     tabella = testo[testo.index("| il nome dice | il cielo dice |") :]
     tabella = tabella[: tabella.index("\n\n")]

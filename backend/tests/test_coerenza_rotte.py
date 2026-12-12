@@ -21,7 +21,10 @@ from astrolog.spine import gear_usage
 from conftest import insert_frame, sky_solved
 from group_bench import ROMA, attrezzo, corri, filtro, luogo, posa, prepara
 
-ROOT = Path(__file__).resolve().parents[2]
+# The first parent holding tools/: mutmut runs this file from backend/mutants/tests/.
+ROOT = next(
+    p for p in Path(__file__).resolve().parents if (p / "tools" / "doppioni_codice.py").exists()
+)
 sys.path.insert(0, str(ROOT / "tools"))
 
 import doppioni_codice  # noqa: E402 - la casa delle righe del glossario e' tools/
