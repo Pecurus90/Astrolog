@@ -47,6 +47,7 @@ const ICONE = {
   linee: "M3 18l5-6 4 4 9-10",
 } as const
 
+// The chart's view switches: lines or bars, by value or by time, at zenith, Moon altitude.
 interface Vista {
   linee: boolean
   perValore: boolean

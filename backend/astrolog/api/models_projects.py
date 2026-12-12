@@ -81,6 +81,8 @@ class GoalOut(BaseModel):
 
 
 class ProjectCreate(BaseModel):
+    """Request to create a project: object, rig, optional name and framing, goal and star rows."""
+
     catalog_slug: str = Field(min_length=1)
     name: ProjectName = None
     rig_id: int
@@ -109,6 +111,8 @@ class ProjectEdit(BaseModel):
 
 
 class FilterHours(BaseModel):
+    """A project's hours of one filter on one panel: done, frames, untimed, goal and exposure."""
+
     filter_key: str = Field(description="'' for frames without a filter.")
     filter_name: str | None = Field(description="Gear's name; null: no filter row has that key.")
     passband: str | None
@@ -133,6 +137,8 @@ class FilterBar(BaseModel):
 
 
 class PanelHours(BaseModel):
+    """One mosaic panel's hours of a project, all filters: done, frames, goal, percent done."""
+
     panel: int = Field(ge=1)
     done_s: float
     frames: int
@@ -144,6 +150,8 @@ class PanelHours(BaseModel):
 
 
 class NextNight(BaseModel):
+    """A running project's next night with its object visible, and the seconds it stays visible."""
+
     night_date: str
     visible_s: int
 
@@ -173,6 +181,8 @@ Kind = Literal["mosaic", Shooting.BROADBAND, Shooting.NARROWBAND, Shooting.MIXED
 
 
 class Stalled(BaseModel):
+    """Why a project is stalled: good months passed with no night, since when and for how long."""
+
     since: str = Field(description="The last counted night, or the creation, as YYYY-MM-DD.")
     first_month: str = Field(description="The good months that passed empty, YYYY-MM.")
     last_month: str
@@ -180,6 +190,8 @@ class Stalled(BaseModel):
 
 
 class ProjectRow(BaseModel):
+    """A project in the Progetti list: object, rig, group, hours against goals, season, tonight."""
+
     id: int
     catalog_slug: str
     name: str | None = Field(description="Written in Modifica; null: show the object's name.")
@@ -238,10 +250,14 @@ class OffersOut(BaseModel):
 
 
 class OffersLater(BaseModel):
+    """Request to set 'Decido dopo' on the first reading's question (true) or reopen it (false)."""
+
     later: bool
 
 
 class ProjectList(BaseModel):
+    """Answer of `GET /projects`: every project, the home site, the first reading's question."""
+
     projects: list[ProjectRow]
     home_site: str | None = Field(description="Null: no home site, so no good months.")
     offers: OffersOut
@@ -268,6 +284,8 @@ class SkyMonth(BaseModel):
 
 
 class ProjectMeasures(BaseModel):
+    """The medians of a project's frames: FWHM, eccentricity, sky brightness, sampling class."""
+
     frames: int = Field(description="Frames with at least one of the four.")
     fwhm_arcsec: float | None
     fwhm_px: float | None
@@ -277,6 +295,8 @@ class ProjectMeasures(BaseModel):
 
 
 class ProjectDetail(ProjectRow):
+    """A project's card: its row plus hours per filter, nights, saved plan, months, measures."""
+
     filters: list[FilterHours]
     unplaced_frames: int = Field(
         description="A mosaic's frames in no panel: '{n} frame senza pannello: non risolti.'"
@@ -288,5 +308,7 @@ class ProjectDetail(ProjectRow):
 
 
 class ProjectDeleted(BaseModel):
+    """Answer of deleting a project: its id; its frames stay in the archive."""
+
     project_id: int
     deleted: bool

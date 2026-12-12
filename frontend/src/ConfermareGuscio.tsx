@@ -305,6 +305,7 @@ export function CartaDelConto({
   )
 }
 
+/** One entry of the desktop section index: which section, how many wait, whether it is open. */
 export interface VoceIndice {
   sezione: QualeSezione
   aspettano: number
@@ -577,6 +578,7 @@ export function SezioneChiusa({
   )
 }
 
+/** One question type on the phone's list: its section and how many cards are in each state. */
 export interface VoceTipo {
   sezione: QualeSezione
   stati: readonly { stato: StatoRisposta; n: number }[]

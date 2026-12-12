@@ -17,6 +17,8 @@ SN_HALF_NORMAL = 2.054326  # [C ImageWeighting eq. 15, 20: 1 / 0.4867777; softwa
 
 @dataclass(frozen=True)
 class Background:
+    """The MMT local background of a frame: median and noise of its residual, M* and N*."""
+
     mstar_adu: float  # median of R* (MStar)
     nstar_adu: float  # 2.054326 Sn(R*) (NStar)
 

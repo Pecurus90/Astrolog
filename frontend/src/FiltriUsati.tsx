@@ -3,6 +3,7 @@ import type { CSSProperties } from "react"
 import type { components } from "./api/schema"
 import { numero, oreOSenzaDurata, t } from "./i18n"
 
+// A filter used in a night or archive row: its time and untimed frames, one bar segment.
 type Filtro = components["schemas"]["FilterUsed"]
 
 /**

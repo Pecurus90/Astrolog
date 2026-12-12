@@ -14,6 +14,7 @@ import { Tema } from "./componenti/Tema"
 import { durata, numero, orario, t } from "./i18n"
 import { giornoDetto, useGesto, useStato } from "./Scansiona"
 
+// One past scan as the user made it, however many folders it read: a row of the scans list.
 type Scansione = components["schemas"]["ScanOut"]
 
 // Pill colour and sign of a scan by outcome: completed, stopped, blocked, running.

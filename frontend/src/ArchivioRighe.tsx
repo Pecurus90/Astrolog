@@ -8,6 +8,7 @@ import { type Fuori, type Pezzi, type Riga, pezzi, pezziFuori } from "./Archivio
 import { t } from "./i18n"
 import { filtri } from "./NottiDati"
 
+// One archive card or list row as drawn: its texts, filter bar, photo places, finished label.
 interface Mostrata {
   chiave: string
   p: Pezzi

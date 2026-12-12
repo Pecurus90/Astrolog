@@ -23,6 +23,9 @@ SCALE_ROUNDS = 2  # [C ImageAnalysis par. 2.1.4: computed again twice; software-
 
 @dataclass(frozen=True)
 class PixelStats:
+    """Pixel statistics of a frame: median over the pedestal, sigma, entropy, spread under and
+    over."""
+
     median_adu: float  # less the pedestal (ImageAnalysis Median)
     sigma_adu: float  # 0.990905 sqrt BWMV (Sigma)
     entropy_bits: float  # standardized Shannon entropy (Entropy)

@@ -21,7 +21,9 @@ import { type Priorita, type Schema, SCHEMI } from "./PlannerInquadraPose"
 import { type Foglio, disponi } from "./PlannerInquadraSchema"
 import { type Prova, type RigaSetup, frameDelSetup } from "./PlannerInquadraSetup"
 
+// The framing moved by hand: rotation, mosaic grid, overlap; unset keeps the saved framing's.
 type Cambi = { rot?: number; cols?: number; rows?: number; ov?: number }
+// Which popover is open: Setup, the trial setup, the mosaic, or none.
 export type Pop = null | "setup" | "trial" | "mos"
 
 // [T] Planner v84 539: zoom bounds of the plane, here around the fitted scale
@@ -594,4 +596,5 @@ export function useInquadra({
   }
 }
 
+// Inquadratura's state and gestures, handed to the desktop page and the phone sheet alike.
 export type Inquadra = ReturnType<typeof useInquadra>

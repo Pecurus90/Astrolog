@@ -10,6 +10,7 @@ import { api } from "./api/client"
 import type { GoalIn as Obiettivo, ProjectDetail as Scheda } from "./api/tipi"
 import { oreEMinuti, t } from "./i18n"
 
+// How Modifica's save went: done, or the 409's code and the seconds it would lose.
 type Esito = { ok: true } | { ok: false; codice: string; perse?: number }
 
 /**

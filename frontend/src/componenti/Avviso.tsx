@@ -6,6 +6,7 @@ import { type Formato, useTema } from "./Tema"
 
 /** "!" something failed, "?" a datum is missing, check mark: done (first start's outcomes). */
 export type SegnoAvviso = "!" | "?" | "\u2713"
+/** How much a notice takes: the whole page, a block in it, or one row. */
 export type TipoAvviso = "pagina" | "blocco" | "riga"
 
 /** A notice as a page keeps it before drawing it with `Avviso`. */

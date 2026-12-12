@@ -27,6 +27,8 @@ RETRY_S = 15 * 60
 
 
 class Outcome(StrEnum):
+    """How a forecast round ended: ok, no site, no time zone, or a bad answer."""
+
     OK = "ok"
     NO_SITE = "no_site"
     NO_TIMEZONE = "no_timezone"
@@ -150,16 +152,20 @@ class Cadence:
     `every_s`, sooner after a failure. A site without timezone is not hurried like a failure."""
 
     def __init__(self, every_s: float) -> None:
+        """Sets the interval between rounds; nothing done yet, so the first round is due."""
         self.every_s = every_s
         self._done_for: tuple[Any, ...] | None = None
         self._next = 0.0
 
     def due(self, site: Site | None, now: float) -> TypeGuard[Site]:
+        """Whether a round is due: the home site is new or changed, or its time has come."""
         if site is None:
             return False
         return self._key(site) != self._done_for or now >= self._next
 
     def done(self, site: Site, outcome: Status, now: float) -> None:
+        """Records a round for the site; the next is due after the interval, sooner after a
+        failure."""
         self._done_for = self._key(site)
         wait = (
             self.every_s
@@ -170,4 +176,5 @@ class Cadence:
 
     @staticmethod
     def _key(site: Site) -> tuple[Any, ...]:
+        """The site's identity for the cadence: id, coordinates and zone."""
         return (site.id, site.latitude, site.longitude, site.timezone)

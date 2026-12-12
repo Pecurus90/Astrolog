@@ -55,12 +55,16 @@ _MAIN_PHASES = ((0, MoonPhase.NEW), (90, MoonPhase.FIRST_QUARTER), (180, MoonPha
 
 @dataclass(frozen=True, slots=True)
 class Phase:
+    """The Moon's phase name and lit percent at one instant."""
+
     phase_key: MoonPhase
     illumination_pct: int
 
 
 @dataclass(frozen=True, slots=True)
 class TrackPoint:
+    """One sample of an altitude track: the instant and the altitude in degrees."""
+
     at: dt.datetime
     altitude_deg: float
 
@@ -363,6 +367,8 @@ def distance_km(instant: dt.datetime) -> float:
 
 @dataclass(frozen=True, slots=True)
 class PhaseEvent:
+    """A new or full Moon and the instant it happens."""
+
     kind: Literal["new", "full"]
     at: dt.datetime
 
@@ -390,6 +396,9 @@ def main_phases(start: dt.datetime, end: dt.datetime) -> list[PhaseEvent]:
 
 @dataclass(frozen=True, slots=True)
 class CalendarNight:
+    """One night of the Moon calendar: phase, lit percent, dark and moonless dark seconds, Sun-down
+    span."""
+
     night: str
     phase_key: MoonPhase
     illumination_pct: int

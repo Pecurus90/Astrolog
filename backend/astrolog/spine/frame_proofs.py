@@ -21,6 +21,9 @@ class FrameRig:
 
 @dataclass(slots=True)
 class Proofs:
+    """Evidence beside a To-confirm question: the nights of a group's frames and their
+    optics-camera pairs with frame counts, most used first."""
+
     nights: list[str] = field(default_factory=list)
     rigs: list[FrameRig] = field(default_factory=list)
 

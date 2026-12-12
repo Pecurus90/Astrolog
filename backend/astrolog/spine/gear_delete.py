@@ -13,6 +13,7 @@ class InUseError(ValueError):
     """Frames carry it: the route says how many and of which rigs."""
 
     def __init__(self, frames: int, rigs: list[int]) -> None:
+        """Keeps how many frames carry the piece and through which rigs."""
         super().__init__(f"{frames} frame")
         self.frames = frames
         self.rigs = rigs
@@ -22,6 +23,7 @@ class InRigError(ValueError):
     """The optics or camera of a rig without frames: the rig is made of it."""
 
     def __init__(self, rigs: list[int]) -> None:
+        """Keeps the rigs made of the piece."""
         super().__init__(f"setup {rigs}")
         self.rigs = rigs
 

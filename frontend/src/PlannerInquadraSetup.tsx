@@ -8,7 +8,9 @@ import { PillolaScelta } from "./componenti/PillolaScelta"
 import { type Chiave, alPiu, decimali, numero, oreEMinuti, t } from "./i18n"
 import { campoScritto } from "./PlannerDati"
 
+// How the object fits a setup's field: fits, fits rotated, out, or unknown.
 type Fit = SetupFrame["fit"]
+// What a sensor is made for (deep sky, planetary, solar, other): groups the trial's sensors.
 type Use = components["schemas"]["Use"]
 
 // [C N.I.N.A. Framing Assistant: overlapPercentage = 0.2] and the tavola's other two (959)
@@ -35,6 +37,7 @@ export function PillolaDelCampo({ fit, breve = false }: { fit: Fit; breve?: bool
   )
 }
 
+// The field and scale shared by a rig's field and the trial setup's: what campoEScala writes.
 type Campo = { width_deg: number; height_deg: number; scale_arcsec_px: number }
 
 /** Field and scale written, the setup's and the trial's. */
@@ -133,6 +136,7 @@ export function Riquadro({
   )
 }
 
+/** A rig in the Setup popover: its field on the object, its project and frames, if chosen. */
 export interface RigaSetup {
   id: number
   nome: string
@@ -243,6 +247,7 @@ export function SceltaDelSetup({
   )
 }
 
+/** The trial setup as typed: focal, reducer or Barlow factor, chosen sensor, mono or colour. */
 export interface Prova {
   focale: string
   fattore: number

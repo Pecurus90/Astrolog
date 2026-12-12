@@ -29,6 +29,8 @@ class NightRig(Counted):
 
 
 class Distance(BaseModel):
+    """An object's distance from the catalog, rounded for reading, in light years or millions."""
+
     value: float = Field(description="Whole light years, or millions with one decimal under ten.")
     unit: Literal["ly", "million_ly"]
 
@@ -47,6 +49,8 @@ class ObjectFacts(BaseModel):
 
 
 class NightDetail(BaseModel):
+    """Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts."""
+
     night: Night
     first_start: str | None = Field(
         description="The first frame's start, in the site's zone with its offset; null when no "

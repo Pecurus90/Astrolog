@@ -3,8 +3,11 @@ import { type Chiave, dateLette, nessunaDurata, notte, numero, oreEMinuti, t } f
 import { SEZIONI } from "./Impostazioni"
 import { PAGINE } from "./pagine"
 
+// Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints.
 type Trovati = components["schemas"]["SearchResult"]
+// A piece or filter you own found by the search; unknown hours arrive null, never zero.
 type Pezzo = components["schemas"]["FoundPiece"]
+// Why these nights matched: the dates read, the one object shot, or several objects.
 type Perche = components["schemas"]["NightsWhy"]
 
 /** Una voce gia' pronta: cosa dice e quale pagina apre; un oggetto apre la sua finestra. */
@@ -15,6 +18,7 @@ export type Voce = {
   dice: string
   oggetto?: { chiave: string; nome: string }
 }
+/** A group of results (objects, nights, gear, ...): title, icon, why, its first entries, total. */
 export type Gruppo = { titolo: Chiave; segno: string; perche: string; voci: Voce[]; totale: number }
 
 // [T] Cerca.dc.html:75 the group signs

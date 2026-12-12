@@ -7,7 +7,9 @@ import type { components } from "./api/schema"
 import type { GearList as Pagina } from "./api/tipi"
 import { numero, t } from "./i18n"
 
+// Why a piece cannot be deleted: in a rig, or with frames; the rigs it sits in.
 type Rifiuto = components["schemas"]["DeleteRefused"]
+// A rig holding the piece, named in the delete confirmation it leaves.
 type NelSetup = components["schemas"]["PieceInRig"]
 
 /** "a, b e c" (tavola `nomi`). */

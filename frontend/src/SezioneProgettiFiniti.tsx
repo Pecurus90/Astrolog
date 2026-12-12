@@ -9,7 +9,9 @@ import type { components } from "./api/schema"
 import type { ProjectOffer as Offerta } from "./api/tipi"
 import { notte, numero, oreEMinuti, t } from "./i18n"
 
+// The first reading's answer: finished stays in the Archivio, running becomes a project.
 type Risposta = components["schemas"]["ProjectOfferEdit"]
+// The rows' order: latest night, object name, or hours done.
 type Ordine = "notte" | "nome" | "ore"
 
 // [T] Da confermare.dc.html 234, 244: 12 righe, poi 50 alla volta

@@ -35,8 +35,10 @@ import {
 import { tipoDi } from "./RigaDellArchivio"
 import { costellazione } from "./costellazioni"
 
+// Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts.
 type Dettaglio = components["schemas"]["NightDetail"]
 
+// Thrown on a 404 for the night: not retried, the window says the night is not there.
 class NonTrovata extends Error {}
 
 // fetches a night's detail from the API; a missing night throws NonTrovata

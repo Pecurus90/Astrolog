@@ -19,6 +19,8 @@ Priority = Literal["high", "medium", "low"]
 
 
 class Scheme(StrEnum):
+    """The filter scheme of a proposal: SHO, HOO, LRGB, multiband on colour, or no filter."""
+
     SHO = "sho"
     HOO = "hoo"
     LRGB = "lrgb"
@@ -65,15 +67,19 @@ GOAL_STEP_S = 1800  # [D tavola v84 Planner:922: half hours, 30 min the least pe
 
 @dataclass(frozen=True, slots=True)
 class Filter:
+    """A filter of the setup as the planner uses it: name and passband."""
+
     name: str  # Gear's name; the trial setup's: the passband
     passband: str
 
     @property
     def key(self) -> str:
+        """The filter's answer key, from its name."""
         return answer_key("filter", self.name)
 
     @property
     def band(self) -> str:
+        """Narrow or broad, from the passband."""
         return "narrow" if self.passband in NARROWBAND else "broad"
 
 
@@ -97,6 +103,9 @@ Start = tuple[int | None, int | None, int | None]  # gain, offset, binning
 
 @dataclass(frozen=True, slots=True)
 class Setup:
+    """A setup as a proposal reads it: filters, owned filters, camera type, N.I.N.A. starts by
+    band, saved rows, seconds done by filter and visible seconds per month."""
+
     filters: Sequence[Filter]  # the setup's, in its order
     owned: Sequence[Filter]  # every filter of Gear: "Tutti i filtri"
     mono: bool | None  # None: the camera type is unknown
@@ -110,6 +119,9 @@ class Setup:
 
 @dataclass(frozen=True, slots=True)
 class RowAsk:
+    """One filter row as the user sends it: goal, exposure, camera settings, frames for star
+    rows."""
+
     filter: str | None  # None: no filter
     goal_s: float | None
     exposure_s: float | None
@@ -122,6 +134,8 @@ class RowAsk:
 
 @dataclass(frozen=True, slots=True)
 class Ask:
+    """What the user asks of a project proposal: scheme, light rows, star rows and panels."""
+
     scheme: Scheme | None = None
     rows: Sequence[RowAsk] | None = None
     stars: bool | None = None  # None: on if the project has star rows
@@ -131,6 +145,8 @@ class Ask:
 
 @dataclass(frozen=True, slots=True)
 class Row:
+    """One filter row of a proposal: goal, exposure, camera settings, time done and frames left."""
+
     filter_name: str
     filter_key: str
     passband: str
@@ -148,6 +164,9 @@ class Row:
 
 @dataclass(frozen=True, slots=True)
 class Proposal:
+    """A project proposal: schemes, rows, star rows, filters to add, times, nights, best month.
+    Also the sky kind and whether it can be saved, or why not."""
+
     schemes: list[tuple[Scheme, bool]]  # (scheme, the setup has all its filters)
     scheme: Scheme
     rows: list[Row]
@@ -261,6 +280,8 @@ def _exposure(f: Filter, prefs: config.Preferences) -> int:
 
 @dataclass(frozen=True, slots=True)
 class _Ctx:
+    """What every row of one proposal shares: setup, preferences, panels and picked filters."""
+
     setup: Setup
     prefs: config.Preferences
     panels: int
@@ -464,6 +485,8 @@ _FOUND_PANELS = 'SELECT cols * "rows" FROM project_offers WHERE catalog_slug = ?
 
 @dataclass(frozen=True, slots=True)
 class RigFilters:
+    """A rig's camera, whether it is mono, and its filters."""
+
     camera: str | None
     mono: bool | None
     filters: list[Filter]
@@ -495,6 +518,8 @@ def trial_filters(mono: bool) -> list[Filter]:
 
 @dataclass(frozen=True, slots=True)
 class Project:
+    """The saved project of an object and rig: priority, saved rows, seconds done, panels."""
+
     id: int
     priority: Priority
     saved: dict[str, Saved]

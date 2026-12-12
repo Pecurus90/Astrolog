@@ -11,15 +11,22 @@ import { type Chiave, maiuscola, numero, t } from "./i18n"
 import { ICONE } from "./iconeDeiPezzi"
 import { type Scritto, rifiutoDetto, useScrittura } from "./ModuloDelGesto"
 
+// The API shapes a rig's Parti read: gear page, rig, piece, the rig's named parts.
 type Schema = components["schemas"]
+// Answer of `GET /gear`, where a part's choices are looked up among the pieces.
 type Pagina = Schema["GearList"]
+// The rig whose parts are shown and edited.
 type Setup = Schema["RigOnPage"]
+// A piece that can fill a part, offered in the part's drop-down.
 type Pezzo = Schema["InstrumentOnPage"]
+// The kind of piece "Aggiungi" creates from a part; null for the guide, which has two.
 type Genere = Pezzo["kind"]
 
 /** One of the ten parts of a rig (board v82 `PARTI`). */
 export type Parte = Setup["slots"][number]["kind"]
+// The kind of a piece the files name or you chose in a rig: mount, wheel, focuser, spacer, ...
 type Scelta = Schema["RigPart"]["kind"]
+// The kinds `PUT /gear/rigs/{id}/parts/{kind}` takes: one piece each; spacers go apart.
 type Sceglibile =
   "filter_wheel" | "focuser" | "guide_camera" | "mount" | "reducer" | "guide_scope" | "oag"
 
@@ -44,6 +51,7 @@ const PARTI: Record<Parte, { icona: string; generi: Scelta[]; nome: Chiave }> = 
 // the board writes "(vuoto: dai file)" where the files can name the part (`vociParte`, 242)
 const SENZA_DAI_FILE: Parte[] = ["reducer", "guide"]
 
+// A name a part holds: the piece's name, its frames or "chosen by hand", the piece to open.
 interface Nome {
   n: string
   f: string

@@ -18,6 +18,7 @@ export type Esito =
   | "avviso"
   | "spenta"
 
+/** The pill's look, one per outcome family: the many spellings of Esito fold into these. */
 type Tono = "buona" | "incerta" | "non-adatta" | "mancante" | "neutra" | "avviso" | "spenta"
 
 // Tone of a pill for each way an outcome is written: index, Italian word, or state.
@@ -73,6 +74,7 @@ const VESTI: Record<Tono, { segno: string; parola?: Chiave; pillola: string; ton
   spenta: { segno: "", pillola: "al-pillola al-pillola--spenta", tondo: "al-segno" },
 }
 
+/** A pill's size, from medium down to the micro one inside dense rows. */
 export type Dimensione = "media" | "piccola" | "minima" | "micro"
 
 // Extra class of a pill for each size; the medium one has none.

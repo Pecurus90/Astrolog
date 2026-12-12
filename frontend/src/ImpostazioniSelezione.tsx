@@ -19,8 +19,11 @@ import { tintaDi } from "./MisureDati"
 import { CHIAVE, CONFRONTI, SEGNO, confrontiDi, nomeMisura, unitaDi, valore } from "./SelezioneDati"
 import { Accensione } from "./SelezioneSoglie"
 
+// A setup in `GET /selection/starts`: key, name, filters, whether a start was saved.
 type Setup = components["schemas"]["StartSetupOut"]
+// A setup and filter's start rows and formula (`GET /selection/starts/rows`).
 type Righe = components["schemas"]["StartRowsOut"]
+// One start row on one measure, beside the app's own start.
 type Riga = components["schemas"]["StartRuleOut"]
 
 // Query key of the frame selection's starting rules, per setup and filter.

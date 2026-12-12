@@ -17,6 +17,9 @@ OUTER_SHARE = 0.75  # [C ASTAP manual, hnsky.org/astap.htm, Image inspection; so
 
 @dataclass(frozen=True)
 class Inspection:
+    """ASTAP-style sensor tilt and off-axis aberration of a frame, with the tilt's level and
+    medians."""
+
     tilt_pct: float | None  # 100 (worst - best corner median) / median of every star
     tilt_level: Verdict | None
     off_axis_px: float | None  # outer ring median less the centre's; + wider at the edge

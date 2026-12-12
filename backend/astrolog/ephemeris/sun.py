@@ -11,6 +11,8 @@ from .grid import between
 
 
 class Sky(StrEnum):
+    """How dark the Sun leaves the sky: day, civil, nautical or astronomical twilight, or dark."""
+
     DAY = "day"
     CIVIL = "civil"
     NAUTICAL = "nautical"
@@ -29,6 +31,8 @@ FLOORS = (
 
 @dataclass(frozen=True, slots=True)
 class SkyBand:
+    """A stretch of the night under one sky state, from start to end."""
+
     starts_at: dt.datetime
     ends_at: dt.datetime
     kind: Sky
@@ -52,6 +56,8 @@ def night_bands(
 
 @dataclass(frozen=True, slots=True)
 class ChartWindow:
+    """The span a night chart covers, with dark start and end and every dark stretch in order."""
+
     starts_at: dt.datetime
     ends_at: dt.datetime
     dark_from: dt.datetime | None

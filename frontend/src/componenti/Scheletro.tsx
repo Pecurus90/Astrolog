@@ -28,6 +28,7 @@ export interface GruppoScheletro {
 /** A string is a real word shown while loading (a section title). */
 export type PezzoScheletro = string | BloccoScheletro | GruppoScheletro
 
+/** One loading card: its grid column, height, padding and the blocks inside it. */
 export interface CartaScheletro {
   col?: string
   h?: string

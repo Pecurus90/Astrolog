@@ -14,6 +14,8 @@ _PACKED_DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
 
 
 class Kind(StrEnum):
+    """Which kind of minor body an MPC orbit describes: comet or asteroid."""
+
     COMET = "comet"
     ASTEROID = "asteroid"
 

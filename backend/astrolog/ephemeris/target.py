@@ -25,12 +25,16 @@ class Target:
 
 @dataclass(frozen=True, slots=True)
 class Highest:
+    """The highest point a target reaches in the allowed sky: the instant and the altitude."""
+
     at: dt.datetime
     altitude_deg: float
 
 
 @dataclass(frozen=True, slots=True)
 class TargetNight:
+    """One target over a night: transit, highest point, visible spans and their total seconds."""
+
     # upper culmination inside the window, dark or not; None if it falls outside
     transit: dt.datetime | None
     # highest inside the allowed sky: what the shooter gets, not always the culmination

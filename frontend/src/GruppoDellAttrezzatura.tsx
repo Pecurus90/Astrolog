@@ -28,6 +28,7 @@ const SENZA_SETUP: Partial<Record<Pezzo["kind"], Chiave>> = {
 // only a real band is shown as one: UNKNOWN, OSC, DUO_HAOIII are codes, not words
 const BANDE_VERE = ["L", "R", "G", "B", "HA", "HB", "OIII", "SII"]
 
+// A filter card entry, with the band's colour dot when the entry is a band.
 interface VoceConPallino extends Voce {
   pallino?: CSSProperties
 }

@@ -28,6 +28,7 @@ const ANGOLI = [
   { chiave: "hfd_corner_4_px", x: 70, y: 50, sopra: true },
 ] as const
 
+// One HFD circle on the sensor drawing: a corner or the centre, sized by its HFD, with its label.
 interface Cerchio {
   x: number
   y: number
@@ -38,6 +39,7 @@ interface Cerchio {
   l: string
 }
 
+// The sensor drawing of a set: five circles, tilt and curvature written, verdict, spoken label.
 interface Sensore {
   punti: Cerchio[]
   tilt: string

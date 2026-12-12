@@ -30,6 +30,8 @@ _ECLIPTIC = np.asarray(inertial_frames["ECLIPJ2000"])
 
 @dataclass(frozen=True, slots=True)
 class Cone:
+    """A circle on the sky searched for comets and asteroids: centre and radius in degrees."""
+
     ra_deg: float
     dec_deg: float
     radius_deg: float
@@ -37,6 +39,9 @@ class Cone:
 
 @dataclass(frozen=True, slots=True)
 class MinorSeen:
+    """A comet or asteroid inside a searched circle: designation, position and estimated
+    magnitude."""
+
     designation: str
     ra_deg: float
     dec_deg: float
@@ -192,11 +197,15 @@ class _Sky:
         observer: NDArray[np.float64],
         cones: Sequence[Cone],
     ) -> None:
+        """Keeps orbits, times and observer positions; turns each circle into a centre vector and
+        cosine."""
         self.orbits, self.t_jd, self.observer = orbits, t_jd, observer
         self.centre = directions([(c.ra_deg, c.dec_deg) for c in cones]).T
         self.cos_radius = np.cos(np.radians([c.radius_deg for c in cones]))
 
     def look(self, group: list[int], k: int, r: Vectors, v: Vectors) -> list[MinorSeen]:
+        """The bodies of a group inside circle k, positions corrected for light time, orbits valid
+        then."""
         # light time: the body where it was when the light left; the hop is minutes long
         seen = r - self.observer[k]
         for _ in range(2):
@@ -220,6 +229,8 @@ class _Sky:
         return out
 
     def _magnitude(self, orbit: Orbit, k: int, r: Vectors, distance: float) -> float | None:
+        """Apparent magnitude of one body: comet total from H, K, asteroid from H, G; None without
+        H."""
         if orbit.h is None or orbit.slope is None:
             return None
         if orbit.kind == Kind.COMET:

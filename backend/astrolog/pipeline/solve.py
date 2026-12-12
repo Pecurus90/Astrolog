@@ -150,6 +150,8 @@ def _ladder(
 
 @dataclass
 class SolveResult:
+    """What the solve stage did: frames solved, failures and waits by outcome, what stopped it."""
+
     solved: int = 0
     failed: Counter[str] = field(default_factory=Counter)  # settled outcome -> shots
     untried: Counter[str] = field(default_factory=Counter)  # waiting outcome -> shots
@@ -168,6 +170,7 @@ class _Pass:
 
     @property
     def version(self) -> str | None:
+        """ASTAP's release as dotted text with two-digit parts; None when unknown."""
         return None if self.release is None else "{}.{:02d}.{:02d}".format(*self.release)
 
 
@@ -183,6 +186,8 @@ class _Hint:
 
 @dataclass(frozen=True)
 class _Tried:
+    """One solve attempt for a frame: ASTAP's answer, the step tried, durations and the hint."""
+
     found: astap.Solution
     step: Step | None  # None: never launched
     duration_s: float = 0.0
@@ -287,6 +292,7 @@ class _Flock:
         stop: threading.Event,
         launcher: astap.Launcher | None,
     ) -> None:
+        """Solves the rows on parallel workers, landing each as it ends; a stop kills ASTAP."""
         queue = iter(rows)
         with ThreadPoolExecutor(max_workers=workers) as pool:
             flying: dict[Future[_Tried], sqlite3.Row] = {}
@@ -314,6 +320,8 @@ class _Flock:
         workers: int,
         stop: threading.Event,
     ) -> None:
+        """Launches queued rows until every worker is busy, the first alone; a row needing a sister
+        waits."""
         while not stop.is_set() and self.result.stopped is None:
             # the first alone: a missing catalogue fails every launch, it stops the pass at one
             if len(flying) >= (workers if self.landed else 1):
@@ -332,6 +340,7 @@ class _Flock:
             flying[pool.submit(_try, path, shot, self.solver, (named, self.this))] = row
 
     def _land(self, row: sqlite3.Row, tried: _Tried) -> None:
+        """Writes one finished solve and counts it; a stopping reason stops the pass instead."""
         self.landed += 1
         if tried.found.reason in STOPS:
             self.result.stopped = tried.found.reason

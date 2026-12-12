@@ -9,6 +9,9 @@ from pathlib import Path
 
 
 class Failure(StrEnum):
+    """Why a file move on the disk failed: a file in the way, other disk, read only, in use,
+    gone."""
+
     EXISTS = "exists"  # c'e' gia' un file al suo posto
     OTHER_DISK = "other_disk"  # "scartate" su un altro disco
     READ_ONLY = "read_only"
@@ -19,7 +22,10 @@ class Failure(StrEnum):
 
 
 class DiskError(Exception):
+    """Raised when a file move on the disk fails; carries the failure's reason."""
+
     def __init__(self, failure: Failure) -> None:
+        """Keeps the failure, its code as the message."""
         super().__init__(failure.value)
         self.failure = failure
 

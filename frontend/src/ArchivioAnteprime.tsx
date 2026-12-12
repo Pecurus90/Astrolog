@@ -8,6 +8,7 @@ import { Avviso } from "./componenti/Avviso"
 import type { Formato } from "./componenti/Tema"
 import { t } from "./i18n"
 
+// A place for the user's photo on an archive card: one per production, one for a mosaic.
 export type Anteprima = Riga["previews"][number]
 
 // Icons of the board (Archivio.dc.html, `CAM` and `MAT`): camera to add, pencil to change.

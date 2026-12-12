@@ -40,6 +40,8 @@ class Nights:
     expensive part."""
 
     def __init__(self, site: Site, prefs: config.Preferences) -> None:
+        """Keeps the site, the Moon floor, the minimum altitude and the horizon; starts an empty
+        cache."""
         self.site = site
         self.floor = config.moon_rule(prefs).floor_deg
         self.min_alt = prefs.planner_alt_deg
@@ -47,6 +49,7 @@ class Nights:
         self.cache: dict[str, tuple[Night, list[sun.SkyBand], moon.MoonNight, float]] = {}
 
     def of(self, day: str) -> tuple[Night, list[sun.SkyBand], moon.MoonNight, float]:
+        """A night at the site, computed once: window, twilight bands, Moon track and Moon age."""
         if day not in self.cache:
             s = self.site
             start, hours = night_window(day, s.timezone)
@@ -57,6 +60,7 @@ class Nights:
         return self.cache[day]
 
     def _midnight(self, day: str, start: dt.datetime) -> dt.datetime:
+        """The site's midnight of a night date, or the window's start without a zone."""
         return midnight_of(day, self.site.timezone) or start
 
     def moon_apart_deg(self, target: Target, day: str) -> float:

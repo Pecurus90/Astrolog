@@ -15,6 +15,8 @@ PLANET_RISESET_DEG = -0.5667
 
 
 class Planet(StrEnum):
+    """The four bright planets the night chart draws: Saturn, Jupiter, Mars and Venus."""
+
     SATURN = "saturn"
     JUPITER = "jupiter"
     MARS = "mars"
@@ -23,6 +25,8 @@ class Planet(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class PlanetNight:
+    """One planet's altitude track through the night, for the chart."""
+
     key: Planet
     track: list[TrackPoint]
 

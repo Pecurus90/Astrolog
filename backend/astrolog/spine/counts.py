@@ -67,6 +67,9 @@ COUNTING = "p.counts_in_mosaic = 1"  # SQL: panel `p` counts in its mosaic.
 
 
 class Subject(StrEnum):
+    """What a count is grouped by: object, night, archive, rig, filter, mosaic, proposal, row,
+    instrument."""
+
     OBJECT = "object"
     NIGHT = "night"
     ARCHIVE = "archive"

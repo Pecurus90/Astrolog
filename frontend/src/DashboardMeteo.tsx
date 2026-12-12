@@ -36,7 +36,9 @@ import {
 } from "./i18n"
 import { useAggiorna } from "./api/previsione"
 
+// One weather measure of a forecast night (cloud, seeing, wind, ...) as the backend judged it.
 type Misura = NotteMeteo["measures"][number]
+// Which weather measure: picks the card and its scale.
 type Codice = Misura["code"]
 
 /** The six cards of the night, always in their place (board v79, `defs`). */
@@ -96,6 +98,7 @@ function sottotitolo(m: Meteo, manca: Mancanza): string {
   return t(manca ? "dashboard.weather.sub.last" : "dashboard.weather.sub", quando)
 }
 
+// One of the Dashboard's six weather cards, worded: value, unit, hour bars, note, verdict.
 type Carta6 = {
   codice: Codice
   stato: StatoMeteo

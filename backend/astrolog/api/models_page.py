@@ -8,6 +8,8 @@ from pydantic import BaseModel
 
 
 class Page[Row](BaseModel):
+    """A slice of a paged list: its rows, the full count, and the `limit` and `offset` asked."""
+
     items: list[Row]
     total: int
     limit: int

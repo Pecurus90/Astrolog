@@ -2,9 +2,10 @@
 
 Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge prima di
 scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni
-funzione nuova del diff.
+voce nuova del diff, e per classi e tipi anche quelle con meta' dei campi in comune.
+Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
+Voci: 6600 (funzioni 2917, componenti 405, costanti 1995, classi 721, metodi 163, tipi 399).
 
 ## backend/astrolog/__main__.py
 
@@ -67,6 +68,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/api/folders.py
 
 - `PROBE_SECONDS` costante: "10 seconds is about the limit for keeping the user's attention focused on the dialogue" (Nielsen, *Response Times: The 3 Important Limits*, 1993); checked between folders.
+- `_Probe` classe: One question to one root; the answer stays on the thread that got it.
+- `_Probe.__init__` metodo: A daemon thread for `root`, its answer None until `run` has asked.
+- `_Probe.run` metodo: Asks whether the root can be read, and keeps the answer on the thread.
 - `_SELECT` costante: Registered folders with their id, name, root path, creation time and frame count.
 - `_contains` funzione: The 409 `folder_contains` refusal, listing the registered folders the path would hold.
 - `_inside` funzione: The 409 `folder_inside` refusal: the path lies inside an already registered folder.
@@ -112,6 +116,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/api/instrument_answer.py
 
 - `CARD` costante: Card fields of each instrument kind, in reading order: common, own, then weight and notes.
+- `FieldNotOfKindError` classe: A field that kind's card does not ask for; the route that exposes it makes it a 422.
+- `FieldNotOfKindError.__init__` metodo: Names the kind and the stray fields; keeps the fields for the 422's detail.
 - `_BACK_END` costante: Back-end fields of optics and reducers: image circle and back focus, mm.
 - `_CAMERA_FRAMES` costante: Frames shot with a camera, through their rig; `focal_again` keeps those without a pixel size.
 - `_COMMON` costante: The maker's sheet, kind by kind and in reading order (ADR 0021). The camera's file-told fields are `declarations.CAMERA_SPECS`, kept among the declarations; the guide camera's are not.
@@ -140,19 +146,398 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `answer_all` funzione: The pairs are recomputed only after a merge: it moves frames and may change who stays in the next pair.
 - `lookalikes` funzione: On a tie of frames the first come is kept.
 
+## backend/astrolog/api/models.py
+
+- `BrowseOut` classe: One level of the server's folder browser: the path, its parent, its visible subfolders.
+- `DirLeftOut` classe: A subfolder a scan did not enter, because unreadable or hidden.
+- `FileNotRead` classe: A file a scan could not read, by its path under the root, with the reason code.
+- `FolderCreate` classe: Request to register a folder of frames: its path, a name, the folders it replaces.
+- `FolderEntry` classe: One subfolder in the folder browser: its name and the path to register.
+- `FolderList` classe: The registered folders, paged: answer of `GET /folders`.
+- `FolderMove` classe: Request to point a registered folder at its files' new place, or to check that place.
+- `FolderOut` classe: A registered folder: root, name, whether it answers now, frames present, if it came back.
+- `FolderSkipped` classe: A folder the toolbar action did not read, with its reason: `root_unreachable` (the detached disk, the NAS switched off) or `scan_running` (another run is already reading it).
+- `Health` classe: Answer of `GET /api/health`: the service is up, with API version, table count and catalog.
+- `LastScanOut` classe: The newest gesture whose receipts have all closed, summed: the gear menu's last-scan line (Telaio v76).
+- `LeftOutCount` classe: How many files found by a scan stayed out for one reason (unchanged, duplicate, ...).
+- `MoveCheck` classe: Whether the probed place is a registered folder moved there.
+- `MoveChecked` classe: Answer of a move check that passed: the path the move would write, nothing written yet.
+- `MovedFrom` classe: The registered folder whose files a probed path holds: its id and its old root.
+- `Overlapping` classe: A registered folder the probed one holds or sits inside, with its present frames.
+- `PathInfo` classe: How paths are written on the server's machine, and the confined data root if there is one.
+- `PathProbe` classe: Request to look at a path before registering it: `POST /folders/probe`.
+- `PipelineStatus` classe: Answer of `GET /pipeline/status`: worker, scan running, frames waiting, the button's verb.
+- `ProbeOut` classe: What a probed path is: reachable, FITS counted, overlapping folders, a moved folder found.
+- `RetireOut` classe: Answer of retiring a folder: retired now or already, and the frames that stay.
+- `ScanAllStarted` classe: What the "read them all" action did: the folders started, each with its receipt, and the ones skipped with their reason. Skipped folders are reported instead of vanishing: a detached disk is exactly what the user must know, and hiding it would make an incomplete scan look complete.
+- `ScanErrorList` classe: The files a scan did not read, paginated: they can be thousands.
+- `ScanEvent` classe: A scan progress event: the file being read and the counts so far.
+- `ScanList` classe: The scans as the user made them, paged: answer of `GET /scans`.
+- `ScanOut` classe: One scan as the user made it: a gesture, however many folders it read (Impostazioni, Scansioni, tavola v82).
+- `ScanProgress` classe: The scan of the current run: what the page shows while it runs and when it ends.
+- `ScanProgressOut` classe: Progress of a running scan: files read of the folder's total, and the percent.
+- `ScanStarted` classe: The receipt of one folder's reading started by a scan: run id and folder id.
+- `StageRecord` classe: One pipeline stage in the worker's snapshot: its state, progress, tallies, why it stopped.
+- `WorkerOut` classe: Answer of stopping or running the pipeline: the worker after it, folders not read.
+- `WorkerSnapshot` classe: The background worker now: state, stage running, when it ran, every stage's record.
+
+## backend/astrolog/api/models_archive.py
+
+- `ArchiveCriterion` classe: A criterion the archive can narrow by: only from two options up, or while one is chosen.
+- `ArchiveFinished` classe: A finished project: closed with 'Segna come finito', or a Finito of the first reading (tavola v83, `docs/domini/archivio.md`).
+- `ArchiveFound` classe: How many of the rows found are objects and how many mosaics.
+- `ArchiveList` classe: `total` counts the rows that pass the filter, not every row in the archive.
+- `ArchiveObject` classe: A row of the Archive: a group of frames -- an object, or a confirmed mosaic -- and what you put into it. An object's row carries only the frames no mosaic has taken.
+- `ArchiveOption` classe: One option of a criterion, counted with the other choices on.
+- `ArchivePanel` classe: A panel of a mosaic: the framing, what you shot in it and how much.
+- `ArchivePreview` classe: A place for the user's photo: one per production, one for a mosaic (step 33.2).
+- `ArchiveProduction` classe: The row shot with one optics and one camera: a production, until projects exist.
+- `ArchiveRowFinished` classe: The row's label: the latest finished production, and how many of them are finished.
+- `ArchiveUnresolved` classe: Light frames that no object and no mosaic took, counted like a row.
+- `ArchiveWhole` classe: The whole archive, whatever the bar asks: the head of the page.
+
+## backend/astrolog/api/models_counts.py
+
+- `Counted` classe: Frames, their time and the untimed ones, counted by the same rule on every page.
+
 ## backend/astrolog/api/models_gear.py
 
 - `BAR` costante: Shared field: a gear row's bar length, percent of the most used of its group.
+- `DeleteRefused` classe: Why Delete is off before the gesture: the same refusal the DELETE gives.
+- `FieldBox` classe: A rig's measured field on the comparison frame: the widest plus 15%, never under 0.9 degrees, two thirds as tall (board v82 `confronto`).
+- `FilterNew` classe: A filter you write: the name, and the band it lets through -- it is what unblocks the frames. Brand and model if you want.
+- `FilterOnPage` classe: An owned filter, with the band it lets through.
+- `GearList` classe: Answer of `GET /gear`: the pieces, rigs and filters, each kind's card fields, and the rigs' fields of view.
+- `GearWritten` classe: What happened while writing. `requeued` is not zero when the answer changes the meaning of some frame -- the colour of a camera does -- and then the work restarts by itself.
+- `InstrumentCard` classe: The fields of a piece's card, one list for the card written and the card shown (#141).
+- `InstrumentCardIn` classe: The card of a piece as one writes it: the fields, and nothing else. Both the piece being born and the one being corrected use it, so that the day a field changes shape it does not change in one action and not in the other. **Not the name**: when correcting it is a field like the others and may be left out, when creating it is what makes the piece exist -- so whoever asks for it declares it, with its own shape.
+- `InstrumentCardIn._positive` metodo: A measurement written is above zero, or it is no measurement.
+- `InstrumentCorrection` classe: The card of a piece that already exists, or the merge with another (`merge_into`, "it is the same piece as", and then the rest does not count). Sending the name is renaming; not sending it leaves the one there is. Which piece it is, the address says.
+- `InstrumentNew` classe: A piece you write. Kind and name are what make it exist -- a piece is its name within its kind -- and the card comes with it: creating and then correcting would be two actions for a single thing, and between the two the piece would half exist.
+- `InstrumentOnPage` classe: A piece of the gear: its card -- the empty fields are those the header cannot tell and the user fills in -- plus how much it served and what you took with it.
+- `OffsetBias` classe: A camera's bias at one offset its files write (ADR 0022): it gives the sky brightness.
+- `OffsetBiasIn` classe: Request to declare a camera's bias in ADU at one offset its light frames write.
+- `PieceInRig` classe: A rig holding a piece or a filter: what the page says before deleting it.
+- `RigNaming` classe: The name you give a rig: it is how it is declared.
+- `RigNew` classe: A rig you write: optics and camera among your pieces, and the focal length -- without it, the files that tell it would make a second rig come into being.
+- `RigOnPage` classe: A rig: how it is made, how much it served, and **how much sky it really frames**.
+- `RigPart` classe: One thing a rig's frames used besides optics and camera.
+- `RigPartChoice` classe: The piece you use a rig with, among those you own of that kind; `None` goes back to what the files say.
+- `RigSlot` classe: One of the ten parts of a rig's card.
+- `RigSpacers` classe: The spacers of a rig, all of them: the list replaces the one there is, empty takes them off. No file names a spacer, so there is nothing to go back to.
 - `_MEASUREMENTS` costante: The card's measurements: valid only positive when written.
+
+## backend/astrolog/api/models_gear_numbers.py
+
+- `Backfocus` classe: The train's thickness minus the required backfocus: negative is short.
+- `Coverage` classe: The sensor's diagonal against the image circle of the reducer, else of the optics.
+- `GuideScale` classe: The guide camera's scale in "/px, whether it is in PHD2's range, what it guides with.
+- `Load` classe: The weight the mount carries against its highest payload, in kg and percent.
+- `Missing` classe: The first datum a number lacks: which piece, rig or guide, and which card field the user should write.
+- `Number` classe: A plain number of a rig or piece, such as a focal ratio: its value, or what it lacks.
+- `PieceNumbers` classe: Dawes's resolving power and the native focal ratio on an optics, the sensor's size on a camera; null on the others.
+- `RigNumbers` classe: A rig's numbers: focal ratio, sampling, field, coverage, guiding, backfocus, load.
+- `RigPieces` classe: The pieces the numbers read, by id among `instruments`: the chosen part, else the most used. The optical train draws these same ones; null where the rig has none.
+- `Sampling` classe: The scale in "/px, and the seeing it is best for: from 2x to 3x the scale.
+- `Sides` classe: Width and height: degrees for the field, millimetres for the sensor.
+
+## backend/astrolog/api/models_night_detail.py
+
+- `Distance` classe: An object's distance from the catalog, rounded for reading, in light years or millions.
+- `NightDetail` classe: Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts.
+- `NightRig` classe: A setup that took the night: as the Gear page names it, with that night's frames.
+- `ObjectFacts` classe: What the catalog says of an object of the night; all null outside the catalog.
+
+## backend/astrolog/api/models_night_measures.py
+
+- `MeasureSet` classe: All the frames, a group, a filter, or a group in a filter: null is all of them.
+- `MeasureStat` classe: One measure over a set of frames.
+- `MeasuredFrame` classe: One frame, in shooting order.
+- `MeasuredGroup` classe: What the measures are compared by: a night's objects, an object's nights.
+- `Measures` classe: The measures of a set of frames, in groups: what the window of a night and of an object share (MisureFrame, `tipo`).
+- `NightMeasures` classe: The groups are the night's objects, most frames first.
+- `ObjectMeasures` classe: The groups are the row's nights, in shooting order; each frame's start in its own site's zone.
+- `PierCount` classe: The set's frames whose header writes the pier side (PIERSIDE, ASCOM), per side.
+
+## backend/astrolog/api/models_nights.py
+
+- `ArchiveTotals` classe: What the whole archive holds: it does not depend on how many rows are being looked at.
+- `CalendarDay` classe: A day of the Nights' calendar that has nights: its number, colour and nights.
+- `Criterion` classe: One filter of the Nights list (year, site, setup, ...) with its options and their counts.
+- `CriterionOption` classe: A value of a criterion: a year, a site id, a setup id, a filter's name, a constellation's IAU code (`__no_filter__` for frames naming none), a verdict or `unknown`.
+- `DayNight` classe: One night in a calendar day: its id, its site, its weather verdict.
+- `FilterFrames` classe: A filter you shot something with and its frames: the Nights, the Archive, the measures.
+- `FilterUsed` classe: A filter you shot something with, with the time given to it and its untimed frames.
+- `MonthSum` classe: A month of the list: every night that passes the criteria, not only the loaded ones.
+- `MoonThatNight` classe: Which moon there was: the phase and how lit it was, as `night_moons` wrote it.
+- `Night` classe: A row: **one night**, with what you did in it.
+- `NightList` classe: Answer of `GET /nights`: a page of nights with criteria, month sums, totals, what waits.
+- `NightMonth` classe: A month of the Nights' calendar.
+- `NightObject` classe: An object shot during that night.
+- `NightWeather` classe: The actual weather of that night, from the archive: `ok` with its sky; `waiting` until it has arrived (a young night waits for the reanalysis); `unavailable` when the archive refused the night on three different days and it is asked no more; `unknown` if the site's time zone is not recognised.
+- `Shooting` classe: What the Moon left of the night's astronomical dark (`docs/domini/notti.md`). **Computed** like the Moon, with the calendar's threshold.
+- `WaitingPoses` classe: Frames no night has gathered, grouped by **where the answer is given**: a question in *To confirm* (`review`), the site to choose (`site`), the date to write (`date`), or nowhere (`never`) for a reason the app does not map.
+
+## backend/astrolog/api/models_object_detail.py
+
+- `BesideTheMoon` classe: Its larger size against the rigs' full Moon, 1896" (`units.MOON_DIAMETER_DEG`).
+- `ObjectDetail` classe: Answer of `GET /objects/{key}`: the Archive row, nights, sites, rigs, if plannable.
+- `ObjectNight` classe: A night that took the row: the Nights page's row, and what the row took in it.
+- `ObjectRig` classe: A setup of the row: the Night's, and whether it is a finished project (tavola v83).
+- `ObjectWindowFacts` classe: What the catalog says of the row, with its size on the sky; all null outside the catalog.
 
 ## backend/astrolog/api/models_page.py
 
+- `Page` classe: A slice of a paged list: its rows, the full count, and the `limit` and `offset` asked.
 - `page_of` funzione: One page of rows (`limit` from `offset`) with the total, as a `Page` body.
+
+## backend/astrolog/api/models_planner.py
+
+- `FoundFraming` classe: The frames' median centre, turned as they were; a confirmed mosaic's grid from its panels (`project_offers`). Crea counts its panels.
+- `FoundSetup` classe: A rig with frames of this object and no project: the hours and framing its project would start from. A rig with a project is in `projects`.
+- `ListQuery` classe: The Criteri (tavola v84 Planner:826-893), all together; a blank one does not count. They pick only `best`; `projects` and `shots` read the altitude and the Moon for their hours.
+- `ListRow` classe: An object in a Planner list: catalogue data, visibility tonight, frames shot, its project.
+- `ListShot` classe: What the archive holds of a Planner row's object: frames, their time, its productions.
+- `NameRow` classe: An object the Planner's name search found: designations, type, position, how found.
+- `NameSearch` classe: Answer of `GET /planner/search`: the first matching objects and how many matched in all.
+- `ObjectQuery` classe: The Criteri's altitude and Moon, as the list that opened the card.
+- `OnlineName` classe: Request carrying a name the catalogue lacks, to ask Sesame for it or to add what it found.
+- `PlannerAdded` classe: Answer of `POST /planner/added`: the key of the object Sesame found, now added.
+- `PlannerList` classe: Answer of `GET /planner/list`: tonight's rows of one list, its state, the altitudes.
+- `PlannerObject` classe: Answer of `GET /planner/object/{key}`: an object's card tonight and over the year.
+- `PlannerOnline` classe: Answer of `POST /planner/online`: Sesame's answer for the name, and where the object is.
+- `SkyTrackPoint` classe: A point of an object's path tonight: its altitude and azimuth, and the horizon under it.
+- `SkyWhere` classe: Where an object stands at one instant: altitude, azimuth and the compass sector.
+
+## backend/astrolog/api/models_planner_create.py
+
+- `CreateFilter` classe: A filter Crea can add as a row: its name and canonical passband.
+- `CreateIn` classe: One of `rig_id` and `trial`.
+- `CreateIn._one_setup` metodo: Refuses a request with both `rig_id` and `trial`, or with neither.
+- `CreateRow` classe: One filter row of Crea: goal, exposure, camera settings, done and left, starting values.
+- `CreateStart` classe: 'Partenza da Impostazioni > Planner'.
+- `FilterRowIn` classe: Gain, offset and binning all left out: Impostazioni > N.I.N.A. (a row just added).
+- `PlannerCreate` classe: Answer of `POST /planner/object/{key}/create`: Crea's proposal of rows, hours and project. Computed on the request, nothing written; saving goes through `/projects`.
+- `SchemeOut` classe: A filter scheme Crea lists (SHO, HOO, LRGB, ...), and whether the setup can shoot it.
+
+## backend/astrolog/api/models_planner_frame.py
+
+- `FrameIn` classe: Request to frame an object: rigs or a trial setup, angle, mosaic grid, centre, altitude.
+- `PlannerFrame` classe: Answer of `POST /planner/object/{key}/frame`: the object's outline, each setup's field.
+- `SamplingOut` classe: A setup's sampling: class against the seeing, binned scale, largest fitting pixel.
+- `SensorGroup` classe: The sensors of one use as their makers declare it, largest first; `other`: none declared.
+- `SensorList` classe: Answer of `GET /planner/sensors`: the sensors to pick a trial setup from, grouped by use.
+- `SensorOut` classe: A sensor for the trial setup: pixel size and count, sensor size, colour, source page.
+- `SetupFrame` classe: One setup's field on the object: sizes, scale, focal, fit, panel corners, sampling.
+- `TrialIn` classe: Only to look: never saved.
+
+## backend/astrolog/api/models_projects.py
+
+- `FilterBar` classe: One filter over every panel: the list's bar and the card's "Per filtro".
+- `FilterHours` classe: A project's hours of one filter on one panel: done, frames, untimed, goal and exposure.
+- `Framing` classe: Centre of the field or of the mosaic, J2000; angle from North through East, 0-180.
+- `GoalIn` classe: gain, offset, binning not sent keep what the row had: Modifica sends hours only.
+- `GoalOut` classe: A saved row of Crea, as written: the Planner opens the project with it.
+- `GoalRow` classe: One filter row of a project, as Crea and Progetti send it: one set of rules (#141).
+- `NextNight` classe: A running project's next night with its object visible, and the seconds it stays visible.
+- `OffersLater` classe: Request to set 'Decido dopo' on the first reading's question (true) or reopen it (false).
+- `OffersOut` classe: The first reading's question, for the cards of Dashboard and Progetti (ADR 0052).
+- `PanelHours` classe: One mosaic panel's hours of a project, all filters: done, frames, goal, percent done.
+- `ProjectCreate` classe: Request to create a project: object, rig, optional name and framing, goal and star rows.
+- `ProjectDeleted` classe: Answer of deleting a project: its id; its frames stay in the archive.
+- `ProjectDetail` classe: A project's card: its row plus hours per filter, nights, saved plan, months, measures.
+- `ProjectEdit` classe: Sent wins, even empty; not sent stays. `framing` null clears it: frames count by name.
+- `ProjectList` classe: Answer of `GET /projects`: every project, the home site, the first reading's question.
+- `ProjectMeasures` classe: The medians of a project's frames: FWHM, eccentricity, sky brightness, sampling class.
+- `ProjectNight` classe: A night of the project, as `project_frames` wrote it (#141).
+- `ProjectRow` classe: A project in the Progetti list: object, rig, group, hours against goals, season, tonight.
+- `ProjectTonight` classe: Running only, at the home site: the Dashboard's row (planner.md, "La carta della Dashboard").
+- `SkyMonth` classe: A month of the object's sky, the Planner's and a project's: one row (#141).
+- `Stalled` classe: Why a project is stalled: good months passed with no night, since when and for how long.
+- `Start` classe: N.I.N.A.'s numbers of a row: Impostazioni > N.I.N.A.'s start, a goal row, a Crea row.
+
+## backend/astrolog/api/models_review.py
+
+- `BandOut` classe: One band a filter declares, with its width in nm when known.
+- `CardOnline` classe: An object card's online search: whether Sesame can be asked, and its last answer.
+- `FilterCandidate` classe: One of your filters, among which an answer is chosen: one with a known band.
+- `FilterOut` classe: A filter whose passband is unknown, to answer in To confirm: bands, frames, objects, rigs.
+- `LookalikeOut` classe: Two spellings that look very much like the same piece: "are they the same piece?". Yes merges `id` into `into_id`, no stops proposing it.
+- `ObjectAnswer` classe: What the user said on a card: a catalog object (`value` is the slug), a written name, or "it is not an object" (`value` empty). `name` is how the object shows: the entry's, or the written one.
+- `ObjectCandidate` classe: An entry the sky found in the field of this object: it is what one clicks to answer. The identification writes it, and the page reads it.
+- `ObjectCard` classe: One card per group of frames, asking what object they are (ADR 0014, S3): the frames `identify` put on one object, or -- `group` -- frames the header does not name and the sky says nothing about. Same answer for both. `name`, `slug`, `method`, `confidence` are what the app found: empty on a `group`, and `method`/`confidence` also on frames put out as "not an object", which no longer have an object. Asked: a group or a doubt (`low`), until answered (S4).
+- `OfferFilter` classe: Hours already shot in one filter by an object and rig with no project yet.
+- `OnlineFound` classe: What Sesame of the CDS answered for the card's name (step 41.5), as written at the click.
+- `OnlineFound.of` metodo: The API shape of a Sesame lookup: name, coordinates, type code, resolver.
+- `ProjectOffer` classe: One object and rig of the first reading without a project (ADR 0052): Finito stays in the Archivio, In corso becomes a project at once.
+- `ReviewOut` classe: The whole page in one response: it is not a paged list, it is the open questions.
+- `ReviewSectionOut` classe: A section of To confirm with open questions, and how many it holds.
+- `RigChoice` classe: One of your rigs, among which one chooses which camera took some frames: only those with a camera, because one without does not answer that part.
+- `SettledObjects` classe: The objects the app knows, with nothing to choose, in pages: they are not questions, and they grow with the archive. They open from the Objects section, and are corrected from there.
+
+## backend/astrolog/api/models_review_apply.py
+
+- `BandIn` classe: A band written on a filter's card, with its width in nm if the maker gives it.
+- `CoordinatesEdit` classe: The answer about a place: "the frames taken at these coordinates are of this site".
+- `FilterCorrection` classe: The card of a filter, or "it is the same filter as" (`merge_into`).
+- `FilterEdit` classe: An answer on a filter of To confirm, by its id: its card, a merge, or "it is no filter".
+- `FilterSpecs` classe: The technical sheet of a filter (ADR 0021): a filter written and one corrected share it.
+- `GearEdit` classe: The answer about a signature, the parts it asks: the camera -- a rig among those the app knows (`rig_id`, what the page holds after a click) **or** the written camera with its focal length, plus the optics if needed --, the optics alone, and what sat in front (`filter`, with `filter_id` for "one of yours"). What is written is always **names**: the pieces come into being from them as from a header. A part not sent keeps its earlier answer.
+- `GearEdit.one_way_each` metodo: Accepting both a listed rig and written pieces would mean choosing which one wins. Checked here so the OpenAPI declares it and the answer is the usual 422.
+- `LookalikeEdit` classe: The answer to "are they the same piece?": yes merges `id` into `into_id`, no says they are two pieces and the proposal does not come back.
+- `MosaicEdit` classe: The answer about a proposed mosaic: yes, those panels are a mosaic (`yes`), or no.
+- `MosaicEdit.a_yes_says_what` metodo: A single question: the yes says of what, the no says nothing. A name of only spaces would name the mosaic with a blank.
+- `ObjectEdit` classe: The answer on an object card: a catalog slug (usually a clicked candidate), a hand-written name, "it is not an object", or "Usa queste coordinate" on Sesame's answer (step 41.5).
+- `ObjectEdit.one_answer_only` metodo: Exactly one: accepting two would mean choosing for the user which one wins. A name of only spaces is no answer: Apply would say "done" with nothing changed.
+- `ProjectOfferEdit` classe: The first reading's question: finished stays in the Archivio, running is a project.
+- `ReviewApplied` classe: Answer of `POST /review/apply`: answers written, frames requeued, whether work restarted.
+- `ReviewApply` classe: All the answers together, written in a single transaction; only what is answered is written (ADR 0014, S4).
+- `TypelessFolderEdit` classe: The answer about a folder of frames that do not tell what file they are: a sky picture (`light`) or a calibration file (`calibration`). The words are two and live in the model, so a third one is a 422 declared in the OpenAPI and not an answer to interpret.
+- `UndatedEdit` classe: The answer about a folder of frames without a date: the evening, the night's date on the site. A real date only: "30 February" is a 422, not a night.
+
+## backend/astrolog/api/models_review_groups.py
+
+- `FrameRig` classe: Optics and camera of some of a group's frames, as the user calls them, and how many.
+- `GearAnswer` classe: What the user said about a signature: the **names** of the pieces, never row numbers. An empty field is a part not answered, not a part that was not there.
+- `GearSignature` classe: The frames whose files leave out camera, optics or filter, one card per **header signature**: the spelling of camera and telescope, the focal, the sensor -- never the night or the folder. `asks_*` say which parts the card asks: what the night or the camera's colour settles is not asked. `optics` and `focal_mm` are what the frames already say, when they say a single thing; `focal_suggested` the native focal of that optics, where the frames carry none. An answered card stays on the page because one must be able to change one's mind.
+- `MosaicCandidate` classe: A region taken in **side-by-side panels**, as the page proposes it: how many panels, how many frames and which subjects it touches -- often more than one, because each panel frames a different part of the complex and the app identifies them as different objects.
+- `SiteCandidate` classe: A site already declared, with how far it is from those coordinates: it is what one clicks to answer. Recomputed on reading, not saved.
+- `Subject` classe: An object the sky found in the frames of a group, and in how many.
+- `Subjects` classe: What you took in that group, to remember it without going by memory: the objects, the most taken on top, and the frames of the two blanks -- which are not the same: `not_yet` is the sky that has not looked yet (or did not manage to), `not_found` the sky that looked without finding anything. It reads next to the question and does not change it: the group key stays the same.
+- `TypelessFolder` classe: The frames that do not tell what file they are, grouped by **folder**: whoever shoots keeps darks and flats in folders of their own, so one answer closes a whole folder. Only the folders where the sky cannot tell are here -- solved is a picture, no stars a calibration --, and until answered those frames stay still before the object: they do not become hours, and they do not appear among the unnamed frames -- there the question is "what did you take", and answering with an object would turn a calibration into hours. An answered group stays on the page because one must be able to change one's mind. What the sky found here is absent, and it is not an oversight: on those frames the sky could not tell, and showing "no object" would look like an answer.
+- `UnclearCoordinates` classe: The frames the app stopped because the header coordinates say another place, grouped by **coordinates**: one asks per group, never per frame. The nights are those involved, computed in the time zone of those coordinates. `site` is the answer already given, if there is one: an answered group stays on the page because a wrong click must be changeable.
+- `UndatedFolder` classe: The frames that do not say when they were taken, grouped by **folder**. The date of the file on disk is the copy's, not the shot's: it is a proof (`file_nights`), never an answer. One answers with the evening -- the night's date on the site -- written or chosen among the nights of the same setup. An answered group stays on the page, so one can change one's mind.
+- `UnnamedGroup` classe: Where and when of frames the header does not name and the sky says nothing about, grouped by **night, camera, telescope and pointing**, never by file or folder; the pointing is that of the frame that opened the group.
+
+## backend/astrolog/api/models_search.py
+
+- `DateRead` classe: A date the text was read as; `year` and `day` null where it did not write them.
+- `Found` classe: One group of the bar's search results: the first few found, and how many in all.
+- `FoundNight` classe: A night, found by date or by an object shot in it; its counts are the whole night's.
+- `FoundNights` classe: The nights the search found, with why: the dates read or the objects shot in them.
+- `FoundObject` classe: An Archive row: an object, or a confirmed mosaic (`panels`).
+- `FoundPiece` classe: A piece or a filter you own. Hours not counted yet (`counted` false) or that the files do not tell (`no_hours`) arrive null, never zero.
+- `FoundSite` classe: A site the search found by name, with how many nights it has.
+- `NightsWhy` classe: Why these nights (Cerca v77): the dates read (`5/6` both ways), the one object shot (`object`, its Archive name), or several objects.
+- `SearchExamples` classe: The empty field's hints, from your own archive; null when there is none to show.
+- `SearchResult` classe: Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints.
 
 ## backend/astrolog/api/models_selection.py
 
+- `ChoiceIn` classe: Request to discard or keep one frame by hand, or to give it back to the rows.
+- `ChoiceOut` classe: Answer of a hand choice on a frame: the frame and its state now.
+- `DeleteIn` classe: Request to delete frames in 'scartate', with each folder's trash as the plan showed it.
+- `DeletionFolderOut` classe: One 'scartate' folder in a deletion plan: its frames, their size, whether it has a trash.
+- `DeletionPlanOut` classe: What Elimina would delete, for the confirmation: frames, size, folders, trash per root.
+- `DraftIn` classe: Request replacing a group's draft: its rows and, if sent, its formula.
 - `EXPRESSION_LENGTH` costante: a formula of a hundred rows still fits; the parser stays bounded
+- `ExpressionCheckOut` classe: Answer of checking a formula while typed: the problem and its word, or no problem.
+- `ExpressionIn` classe: A discard formula as sent: its text and whether it is on.
+- `ExpressionOut` classe: The discard formula that holds for a group: text, on or off, the layer it comes from.
+- `ExpressionRefusal` classe: 422 detail for a formula that does not read: the board's problem and its word.
+- `FilesOutcomeOut` classe: Answer of moving, returning or deleting frames' files: done, failed, size, folders.
+- `FrameFailureOut` classe: A frame whose files did not all move or go, with the reason.
+- `FramesIn` classe: Request naming the frames whose files to move, return or plan the deletion of.
 - `MAX_FRAMES` costante: a whole archive in one gesture; the body stays a few MB
+- `PreviewOut` classe: Whether a frame's preview pictures are ready, coming later or never, and why.
+- `RootTrashIn` classe: For one registered folder: whether its deleted files go to the trash or are gone for good.
+- `RuleIn` classe: A discard row as sent, for a group's draft or a setup's start: measure, kind, comparison.
+- `RuleOut` classe: A group's discard row on one measure: its setting, written bound, frames it takes, origin.
+- `RuleStartOut` classe: A discard row's starting setting, the app's or a setup's: on, kind, comparison, amount.
+- `SelectionFrameOut` classe: A frame of a selection group: state, verdicts now and under the draft, measures, preview.
+- `SelectionGroupDetailOut` classe: Answer of `GET /selection/group`: one group, its rows, formula, statistics, all frames.
+- `SelectionGroupOut` classe: A selection group (object, setup, filter, exposure, camera settings), discard counts.
+- `StatOut` classe: A group's statistics of one measure: median, Qn dispersion, minimum, maximum, count.
+- `VerdictOut` classe: A row or the formula that takes a frame, to discard or only at the limit; value and bound.
+
+## backend/astrolog/api/models_selection_view.py
+
+- `AsideFolderOut` classe: A 'scartate' folder with frames already moved, and where they came from.
+- `AsideOut` classe: The frames already moved to 'scartate': count, size, ids and their folders.
+- `BlockOut` classe: The Selection's summary for one object and setup: a row per filter tab.
+- `ChartFrameOut` classe: A frame on a tab's chart, with the key of the group it belongs to.
+- `ChartGroupOut` classe: A group on a tab's chart, with its discard rows.
+- `DiscardFolderOut` classe: A folder with frames to discard, and where Sposta would move them.
+- `DiscardOut` classe: The frames to discard and not moved yet: count, time, size, by hand, per filter, folders.
+- `FilterCountOut` classe: How many frames to discard in one filter.
+- `NightOut` classe: A night of the Selection's calendar with how many frames it has.
+- `RemainOut` classe: What stays after the discard: frames kept and their time, against every frame chosen.
+- `SelectionChartOut` classe: Answer of `GET /selection/frames`: a filter tab's groups and frames in the chosen nights.
+- `SelectionFolderOut` classe: A folder holding frames of the Selection: its path, frames, size and the frames' ids.
+- `SelectionViewOut` classe: Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, tabs.
+- `SummaryRowOut` classe: A filter tab's row in a summary block: frames and seconds kept against the total.
+- `TabOut` classe: A filter tab: filter, exposure, gain, offset, binning; the flags say what tells it apart.
+
+## backend/astrolog/api/models_site.py
+
+- `BackupCounts` classe: How many of each thing the file carries, as the offer says them.
+- `BackupStatus` classe: The backup next to the database (ADR 0017) and whether to offer it.
+- `PlaceList` classe: The search is an ACTION, not a list from the archive: no pages, at most a handful of candidates the service proposed.
+- `PlaceOut` classe: A place found by name. It is not a site of the archive: it is a candidate, and becomes a site only when the user creates it.
+- `PointOut` classe: What a point would be as a site, before it is saved: nothing is written.
+- `Range` classe: A numeric setting's allowed bounds, both ends included: a write outside is `out_of_range`.
+- `SettingsOut` classe: Answer of the settings routes: saved values, what is missing, defaults, ranges, theme now.
+- `SettingsPatch` classe: A write either passes whole or does not pass: half the preferences written would be worse.
+- `SiteCreate` classe: Request to add a site: name, coordinates, optional elevation and sky, whether it is home.
+- `SiteDeleted` classe: Answer of deleting a site with no nights: its id.
+- `SiteEdit` classe: What changes in a site. An absent field stays as it is; changed coordinates redo the time zone, because an old time zone on new coordinates is a silent error.
+- `SiteHorizon` classe: Read once at import, as N.I.N.A. reads it (planner.md, "L'orizzonte del sito").
+- `SiteList` classe: The observing sites, paged, with the sky brightness range a site may be given.
+- `SiteOut` classe: An observing site: coordinates, elevation, time zone, sky, nights, horizon, empty fields.
+- `SiteSkyMeasured` classe: The site's sky from its frames (docs/domini/sito.md): the app proposes, the user chooses.
+- `SkyKeyIn` classe: Request with the light-pollution map service key to try and save; empty removes it.
+- `SkyKeyOut` classe: How it went: saved (`ok`), removed (`removed`), or why not; and the hint of the key that is there now. `spent_today` (429): the day's requests are used up, the key is neither known good nor bad, and is not saved.
+- `SkyMonthMark` classe: One month of the site's measured sky: whether its frames measured the sky in it.
+- `SolverOut` classe: Where the app takes the solver from, and **what** it deduced that from.
+- `ThemeNowOut` classe: The theme the automatic mode shows now at the home site, and when it next changes.
+
+## backend/astrolog/api/models_tonight.py
+
+- `ChartOut` classe: The span the night chart draws and the instants it marks.
+- `DarkStretchOut` classe: One unbroken stretch of tonight's astronomical dark, with or without Moon: start, end.
+- `MoonCalendarNightOut` classe: A night of the Moon calendar: phase, lit fraction, dark with and without Moon, rule level.
+- `MoonCalendarOut` classe: This month and the next as the background round wrote them: empty `nights` until it has.
+- `MoonCalendarShotOut` classe: A night shot on that day, from any site: the calendar's star.
+- `MoonInDarkOut` classe: The Moon above the horizon in tonight's dark: from the first instant to the last, with the broadband word of its lit fraction on the Moon rule of the Settings.
+- `MoonOut` classe: Tonight's Moon at the site: phase, rise and set, next new and full, lit side, curve.
+- `MoonPointOut` classe: A point of tonight's Moon curve, with the moonless dark left from that instant.
+- `NextGoodNightOut` classe: A coming good night: its date (`YYYY-MM-DD`) and its Ore di posa in seconds as the forecast wrote them; `None` on a trend night, which carries nothing read from the hours.
+- `PlanetOut` classe: A planet of the night chart and its altitude through the whole night window.
+- `ShootingStretchOut` classe: A stretch of tonight's dark and what the Moon lets you shoot in it: broadband while it is down or below the no-go of the Moon rule of the Settings, narrowband only above.
+- `SiteSkyOut` classe: Where one observes from, and what sky it has: the toolbar footer writes it on one line.
+- `SkyPointOut` classe: An instant of the night and how high the Moon was, in degrees above the horizon.
+- `TonightOut` classe: The night it refers to (`YYYY-MM-DD` in the site's time zone), the site, the Moon and the sky.
+
+## backend/astrolog/api/models_weather.py
+
+- `MeteoblueKeyIn` classe: Request with the Meteoblue key to try on the account and save; empty removes it.
+- `MeteoblueKeyOut` classe: How it went: saved (`ok`), removed (`removed`), or why not; and the hint of the key that is there now.
+- `SkyBandOut` classe: A stretch of night in which the sky is always the same thing: from when to when, and which.
+- `WeatherAgreementOut` classe: How many models say go, marginal, no-go, or do not know, for that night, and out of how many.
+- `WeatherBriefOut` classe: A forecast night in brief: its sky, the models' agreement, and the night's mean upper-air wind with its rank among the site's nights of the last year -- how many in ten had less (`None` until the site's climatology exists). It is what Tonight says.
+- `WeatherEventOut` classe: One event of the night's story (step 13.1), to the minute. `value` is the event's number in its measure's unit (Transparency 0-100 for `verdict`, percent for the clouds and the lit Moon, mm, km/h, arcsec, degrees for the Moon's threshold and a planet's top); `bound` the scale's edge the event names (the clouds' 25 or 50 percent, the condensation's degrees of spread); `until` the end of the dark or of the hours without clouds; `level` the stretch's word, or the Moon's for `moon_above`/`moon_below`; `body` the planet.
+- `WeatherHourOut` classe: An hour of the night, in the site's time zone, with the sky band it has, every source's value joined (the model's; Meteoblue's seeing in arcseconds, only with the key; CAMS aerosol and dust; the Moon's lit percentage while it is up) and each judged measure's word.
+- `WeatherLevelsOut` classe: Each judged measure's word for the hour; `None` where the value is missing (the Moon: where it is below the horizon; the aerosol: also between clear and very hazy).
+- `WeatherMeasureOut` classe: A measure over the night's window. `level` is its worst hour's word (for `cloud`, the verdict) and `since`/`until`/`hours` the hours with that word; `weighs` when it is marginal or no-go and is not the clouds, which make the verdict. `value` is the mean of the known hours (for `rain`, the total), `peak` the worst hour's value and when; `known_*` say which hours were known, so a mean over part of the night is said as such; `known_from_start`/`known_to_end` say whether they reach the window's first/last hour. Neutral measures have no `level`. `spans` gives each unbroken run of a bad word; `axis_*` is the chart's scale over the shown hours (`axis_curve` `sqrt`: the chart grows with the square root of the value). `value` is the cold at its lowest (temperature, condensation), and so the visibility. `estimated_from` `jet`: seeing without Meteoblue's number, its word from the jet stream's no-go hours, said "poor, estimated from the upper wind" (ADR 0034); no value, peak, axis or known hours: no seeing number is known; it does not weigh, the jet already does.
+- `WeatherMoonPointOut` classe: The Moon at a local instant, altitude in degrees to the tenth.
+- `WeatherNightOut` classe: A forecast night: the summary, its measures in order of importance (the clouds, then the worst word earliest first, then the neutral ones), and its hours from noon to noon. `shown_*` is the stretch the page draws, from the last hour of day before twilight to the first after dawn. A `trend` night carries the summary without usable hours, measures or hours.
+- `WeatherOut` classe: The next nights of the home site for the chosen model. `fetched_at` is when the site's latest forecast arrived, for all models together: `None` until the first one arrives. `missing` tells what prevents having one.
+- `WeatherRefreshOut` classe: How the request went: arrived, or why not.
+- `WeatherRequestOut` classe: The last request for the forecast and how it went: a silent service keeps the forecast that was there, and the page says since when no answer came.
+- `WeatherScaleOut` classe: A judged measure's thresholds, worst first, the same the judgement uses: an hour that crosses none is `go`. `lower_is_worse`: the steps count downwards (condensation).
+- `WeatherSeeingOut` classe: Whether the user has a Meteoblue key, whether seeing is there (`meteoblue`, its only source, or `None`) and, with the key, how its last attempt went: `ok`, `refused`, `limited` (credits or requests run out, the key holds), `unreachable`, `bad_answer`, or `None` if it has not been asked yet for this site. `key` tells "no key" from "not asked yet", which `meteoblue` alone cannot.
+- `WeatherSetupOut` classe: A setup against the night's seeing (ADR 0021, 0039): the sampling with the forecast seeing (the measure's `value`), the seeing against the setup's floor with the worst hour (`peak`).
+- `WeatherSkyOut` classe: A night's sky as the verdict sums it up: the word, the mean cloud cover, and the usable hours out of the night's. `window` tells which hours were judged: the dark; where the dark never comes, the Sun below -12 (ADR 0035); without that either, the arc with the Sun below the horizon; `None` where the Sun does not set. The same shape serves the forecast (Weather) and the history (Nights).
+- `WeatherSourceOut` classe: An upper-air source that wrote something, and when: the page cites it only if present, and the CAMS licence wants the year of the data.
+- `WeatherSpanOut` classe: An unbroken run of hours with one word: from its first to its end, and how many.
+- `WeatherStepOut` classe: From `bound` on (beyond it when `strict`) an hour has `level`; `None`: no word.
+
+## backend/astrolog/api/models_year.py
+
+- `YearFilterOut` classe: A filter's slice of the year's ring: its hours, share and where its piece starts and ends.
+- `YearFilterRowOut` classe: A row of the list beside the year's ring: one filter, the others together, or no filter.
+- `YearMonthOut` classe: A month of the year's bars: its hours, the same month a year before, both bar heights.
+- `YearOut` classe: The year so far: what the Dashboard's year section shows, already counted.
 
 ## backend/astrolog/api/night_measures.py
 
@@ -176,6 +561,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/api/orbits.py
 
+- `OrbitsOut` classe: The comet and asteroid orbits copy: auto download, last and next try, counts, source.
 - `TICK_S` costante: the round looks once an hour: a month's wait does not need a finer clock
 - `_READ` costante: the last orbits download's row
 - `_out` funzione: The orbits' state for the API: switch, last download, next one, bodies in the local copy.
@@ -191,6 +577,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `ASSETS_CACHE` costante: Hash in the name: new content, new name, so kept for good (RFC 9111 max-age, RFC 8246 immutable).
 - `ASSETS_PATH` costante: the files the build emits next to the page, with their hashed names
 - `ASSET_TYPES` costante: Windows mimetypes reads the registry, each machine its own: .js as text/plain blocks the module. JS per RFC 9239, CSS per RFC 2318.
+- `Assets` classe: Serves the build's .br or .gz copy as it is: compressed once, not at every request. Content-Encoding set, so GZipMiddleware lets it pass.
+- `Assets._compressed` metodo: The first .br or .gz copy the client accepts and the build has; None when none fits.
+- `Assets.get_response` metodo: The asset, precompressed when the client takes it, always with the long cache header.
 - `CSP` costante: The page carries the key: only the backend's own files load and run, nothing inline (MDN, CSP). blob: for the previews, read with the key and shown from memory: an <img> sends no header.
 - `FONT_TYPES` costante: Fonts already compressed inside (W3C WOFF2 5.2): never gzipped again. Types per RFC 8081.
 - `PAGE_PATH` costante: where the app's single page is served
@@ -321,6 +710,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/api/review_online.py
 
+- `OnlineAsk` classe: Request to ask Sesame for the name on one object card of To confirm.
+- `OnlineAsked` classe: Answer of `POST /review/objects/online`: whether Sesame answered, and what it found.
 - `search_online` funzione: Asks Sesame for the name of one card, every click anew.
 
 ## backend/astrolog/api/review_page.py
@@ -353,6 +744,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/api/review_write.py
 
+- `Applied` classe: What writing To confirm's answers did: answers written, frames to requeue, side effects.
 - `_CONSTRAINT_CODES` costante: a violated database constraint, by its text, as the refusal's code
 - `_REFUSALS` costante: The refusals of the rules, as (status, code): words a page can show.
 - `_added` funzione: Use these coordinates: Sesame's last answer for the card's name becomes an added object.
@@ -369,6 +761,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/api/review_write_folders.py
 
+- `NotAskedError` classe: A part the card does not ask: written, it would say "done" and move nothing.
 - `_only_what_is_asked` funzione: Refuses a gear answer for camera, optics or filter the folder's card does not ask.
 - `_sensor` funzione: Colour is written on the camera's card; the other two write mono there unless the files say colour. The camera's frames move with it.
 - `answer_gear` funzione: The parts sent replace the earlier ones, the others stay. The pieces come into being from the names on the next round (`normalize_rig.instrument_named`).
@@ -432,6 +825,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/api/selection_starts.py
 
+- `StartExpressionOut` classe: A setup's saved discard formula: its text and whether it is on.
+- `StartFilterOut` classe: A filter of a setup in the selection's starts: its key, name, passband, FWHM unit.
+- `StartRowsOut` classe: A setup and filter's start rows and the setup's formula, as read or just saved.
+- `StartRuleOut` classe: A setup and filter's start row on one measure, beside the app's own start.
+- `StartSetupOut` classe: A setup in the selection's starts: its key, name, filters, and whether a start was saved.
+- `StartSetupsOut` classe: Answer of `GET /selection/starts`: the setups with groups in the selection, with filters.
 - `_known` funzione: Refuses a setup (and filter) the selection does not hold: 404 `setup_not_found`.
 - `_rows` funzione: A setup and filter's start rules and its formula.
 - `selection_start_expression` funzione: Saves the setup's formula, for every filter (`filter` only picks the rows answered); a blank text leaves none. 404 `setup_not_found`; 409 `worker_busy`; 422 `ExpressionRefusal`.
@@ -463,6 +862,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/api/settings_nina.py
 
+- `CameraStart` classe: A Gear camera's N.I.N.A. starting gain, offset, binning for broadband and narrowband.
+- `CameraStarts` classe: Answer of `/settings/nina/cameras`: every camera's starts that Crea's rows begin from.
+- `StartIn` classe: Request writing one camera's start for one band whole; a null field clears it.
 - `_CAMERAS` costante: Gear's cameras by name: id, name, whether colour.
 - `_FIELDS` costante: the numbers a camera's band start holds
 - `_STARTS` costante: Every written start: camera name, band, gain, offset, binning.
@@ -569,7 +971,17 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `ENV_EXE` costante: environment variable with the ASTAP executable's path
 - `EXE_NAMES` costante: `astap_cli` first: it opens no window, the only one that works on a headless NAS.
 - `FZ_SINCE` costante: hnsky.org says 2026.07.16: GUI only.
+- `Launcher` classe: The launches of one pass, each child known: a stop kills them all, and none starts after. A `Run`, as `_run` is.
+- `Launcher.__call__` metodo: Runs one command under the timeout and returns its code and output; -1 once stopped. A child past the timeout is killed and the timeout raised.
+- `Launcher.__init__` metodo: Sets up the lock guarding the live children and the stop flag.
+- `Launcher.kill` metodo: Stops the pass: kills every live child and refuses any later launch.
+- `Launcher.running` metodo: How many launched ASTAP children are alive now.
+- `Reason` classe: Why ASTAP gave no solution: no stars, no match, timeout, program, file or star database missing, unreadable or unsupported file (.fz, path), internal error.
 - `SEARCH_RADIUS_DEG` costante: speed depends on field, not radius.
+- `Search` classe: Where and how ASTAP looks: header's hints, its own downsampling.
+- `Solution` classe: One ASTAP solve: centre, scale, rotation, CD matrix and warning, or the reason it failed.
+- `Solver` classe: Which ASTAP and how it runs: one value for every launch.
+- `Source` classe: Where the ASTAP program was found: user setting, environment variable, PATH or install folder.
 - `TIMEOUT_S` costante: a free-field blind search that finds nothing runs past it (285 s measured).
 - `_CATALOGUE` costante: Printed first on every launch (CLI-2025.11.19); the .ini does not say it.
 - `_ERROR_WORDS` costante: Compared lowercase and by containment: the exact text changes, the key words do not.
@@ -599,6 +1011,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `where_exe` funzione: The channel is shown because the automatic search is wrong exactly when it finds something (an old ASTAP in PATH). The user's choice beats the variable, except on a NAS (`solve`).
 - `wrong_env` funzione: `ASTROLOG_ASTAP` as written when it leads to no file: without a preference the run stops on it (`_search`), so the screen names it.
 
+## backend/astrolog/catalog/__init__.py
+
+- `CatalogEntry` classe: A row of `catalog_entries`, without the unit vector only the cone search reads.
+- `NamedEntry` classe: Found by a designation: `is_primary` says whether it is the entry's own name.
+- `NearEntry` classe: Found by the cone, with its distance from the centre.
+
 ## backend/astrolog/catalog/bundle.py
 
 - `DATA` costante: folder of the shipped `catalogo-*.json` file
@@ -623,6 +1041,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/catalog/family.py
 
+- `Family` classe: What kind of thing, by family (archivio.md): the catalog's code is too fine to choose by.
 - `TYPE_FAMILY` costante: The catalog's codes (schema.sql, catalog_entries.type_code); one missing here reads "other".
 - `family_sql` funzione: The family of a `type_code` column, in SQL; constants only, so no placeholder.
 
@@ -661,6 +1080,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/catalog/sesame.py
 
+- `Found` classe: A name resolved by Sesame: main name, coordinates, object type and the resolver that answered.
+- `Resolver` classe: The Sesame service that answered a name: SIMBAD, NED or VizieR.
 - `URL` costante: oxp: XML in degrees; SNV: Simbad, then NED, then VizieR .
 - `_GALAXIES` costante: SIMBAD's object types in the catalog's codes : the whole `G` branch is a galaxy; a candidate (`?`) or anything else is no code.
 - `_TYPES` costante: SIMBAD object type -> the catalog's type code.
@@ -695,10 +1116,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `AHEAD_KEYS` costante: What its group and next night are computed from, besides its months (`spine/project_ahead.py`).
 - `CHOICES` costante: Keys whose value must be one of a closed list.
 - `KEYS` costante: Every preference key: its type, factory value and where that value comes from.
+- `Key` classe: One preference key: the type of its value, the factory value and where that value comes from.
 - `LANGUAGE` costante: Its change renames the Moon's and the planets' objects (`spine.body_names`).
 - `LANGUAGES` costante: The languages the app is translated into (`frontend/src/i18n/lingue.ts`).
 - `MOON_FLOORS` costante: Altitudes the Moon may count from, degrees.
 - `MOON_KEYS` costante: The Moon's rule, read together: a change rewrites what it judged (`moon_rule`).
+- `OutOfRangeError` classe: The right type, outside `RANGES`: the screen can say the range, not "wrong type".
+- `Preferences` classe: One field per key of `KEYS`, in its order: the settings page lists them so. The two without `None` have a factory value, and a stored NULL falls back to it.
 - `RANGES` costante: A number outside its range would make every night good, or none; the planner's are the bounds of the board (Impostazioni.dc.html, Planner).
 - `SEASON_KEYS` costante: What a project's good months are computed from (`spine/project_seasons.py`).
 - `SECRETS` costante: Service keys leave the app only as a `hint`, never whole.
@@ -724,6 +1148,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/db/connect.py
 
 - `SCHEMA_PATH` costante: the database's only schema
+- `StaleSchemaError` classe: The database was made by another schema.sql: no migrations, it is made again (ADR 0040).
 - `_set_aside` funzione: Renames the database with its `-wal` and `-shm`, first free number: never deleted.
 - `_shape` funzione: Tables with their columns, plus the names of views, triggers and indexes.
 - `connect` funzione: `check_same_thread=False` is for a connection used, one at a time, from a thread other than the one that opened it: the worker and each API request.
@@ -804,6 +1229,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/ephemeris/frames.py
 
+- `MoonAndSun` classe: Moon and Sun at a frame's time: Moon altitude, distance from the centre, lit fraction, Sun altitude.
 - `_from_site` funzione: The Moon seen from the site (parallax nearly a degree). Separation without aberration on both sides: a catalogue star has none, and the Moon's light time is in.
 - `directions` funzione: Unit vectors on ICRS axes, (3, n); an unknown centre points anywhere, its answer is None.
 - `moon_and_sun` funzione: One per frame: its instant, its site (lat, lon East +), its centre (RA, Dec J2000). None: an instant outside DE421, a header's wrong clock, so one frame never sinks the others.
@@ -818,6 +1244,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/ephemeris/horizon.py
 
 - `FULL_TURN` costante: Azimuth of a full turn, degrees.
+- `HorizonError` classe: Fewer than two azimuth-altitude pairs: the file says nothing about the horizon.
+- `HorizonFile` classe: A parsed horizon file: how many pairs it held and its points by azimuth, edges closed.
 - `MIN_POINTS` costante: Fewest azimuth-altitude pairs a horizon file needs.
 - `_NUMBER` costante: Plain decimals only: float() would also take nan, inf, 1_0 and non-ASCII digits.
 - `_SPLIT` costante: Separators between azimuth and altitude on a horizon line.
@@ -828,6 +1256,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/ephemeris/in_field.py
 
+- `BodySeen` classe: The Sun, Moon or a planet at a frame's time, with its astrometric position.
 - `FIELD_BODIES` costante: The Sun is never in a solved night field; Pluto goes with the comets (MPC 134340).
 - `NEEDS_SITE` costante: Without a site the Moon is off by up to its parallax, nearly a degree: not placed.
 - `bodies_seen` funzione: One list per frame (site: lat, lon East +, or None). Empty outside DE421: a header's wrong clock, so one frame never sinks the others.
@@ -850,6 +1279,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/ephemeris/many.py
 
+- `Sky` classe: Instants by objects, in degrees: geometric altitude, azimuth east of north, hour angle from -180 to 180.
 - `_BLOCK` costante: instants x objects per block: a few float64 arrays of it stay near 10 MB each.
 - `_WRAP_DEG` costante: An hour angle jumping by more than this between two samples is the wrap at 180, not a transit.
 - `_at` funzione: The altitude straight between the two samples around `at`.
@@ -870,9 +1300,15 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/ephemeris/minor.py
 
 - `ACTIVE_AU` costante: Water ice stops driving a comet beyond this distance: past it no jets push it off its orbit.
+- `Cone` classe: A circle on the sky searched for comets and asteroids: centre and radius in degrees.
 - `MEASURED_Q_AU` costante: closest perihelion the one-day N-body step was checked on, au
+- `MinorSeen` classe: A comet or asteroid inside a searched circle: designation, position and estimated magnitude.
 - `_ECLIPTIC` costante: MPC elements are ecliptic J2000; skyfield's matrix turns ICRS into that ecliptic.
 - `_HG` costante: Coefficients (A, B) of the two phase terms in the asteroid H, G magnitude.
+- `_Sky` classe: What one frame sees of a group's bodies at its instant.
+- `_Sky.__init__` metodo: Keeps orbits, times and observer positions; turns each circle into a centre vector and cosine.
+- `_Sky._magnitude` metodo: Apparent magnitude of one body: comet total from H, K, asteroid from H, G; None without H.
+- `_Sky.look` metodo: The bodies of a group inside circle k, positions corrected for light time, orbits valid then.
 - `_apparition` funzione: Per instant, whether a comet's elements still hold: own apparition, no perihelion crossed, or one crossed with the instant inside its active span. Far or unbound: always.
 - `_groups` funzione: Bodies sharing an epoch integrate together; a body valid at no frame is dropped.
 - `_observers` funzione: Heliocentric observer, (instants, 3): the Earth's centre, or the site on it.
@@ -886,7 +1322,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/ephemeris/moon.py
 
+- `CalendarNight` classe: One night of the Moon calendar: phase, lit percent, dark and moonless dark seconds, Sun-down span.
+- `DarkSpans` classe: The dark split by the Moon: below the rule's floor, and above it.
+- `MoonNight` classe: A None rise or set means "not in this window", not "never"; `highest` is always there. `grid` is every sample, unrounded; `track` picks from it.
+- `MoonPhase` classe: In the order of the lunar month: the closed list of what this module can answer.
 - `PHASES` costante: every phase name, in the order of the lunar month
+- `Phase` classe: The Moon's phase name and lit percent at one instant.
+- `PhaseEvent` classe: A new or full Moon and the instant it happens.
+- `TrackPoint` classe: One sample of an altitude track: the instant and the altitude in degrees.
 - `_COMPASS` costante: The sixteen compass points, clockwise from north.
 - `_MAIN_PHASES` costante: Main phases are instants: the night holding one takes its name, between them half lit splits.
 - `_WAXING` costante: Phases lit on the right as seen from the northern hemisphere.
@@ -926,6 +1369,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/ephemeris/mpc.py
 
+- `Kind` classe: Which kind of minor body an MPC orbit describes: comet or asteroid.
+- `Orbit` classe: Heliocentric osculating elements, ecliptic and equinox J2000, times in TT Julian days. `slope` is G for an asteroid, K for a comet; `perturbed` False: the MPC's own two-body fit.
 - `_CENTURY` costante: Century of a packed date's first letter.
 - `_PACKED_DIGITS` costante: Packed month and day digits: the position of the character is the value.
 - `_number` funzione: A fixed-width column as a float; blank: None.
@@ -947,12 +1392,19 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/ephemeris/planets.py
 
 - `PLANET_RISESET_DEG` costante: A point source rises at refraction 34' alone, no radius.
+- `Planet` classe: The four bright planets the night chart draws: Saturn, Jupiter, Mars and Venus.
+- `PlanetNight` classe: One planet's altitude track through the night, for the chart.
+- `PlanetSpan` classe: A planet inside a stretch: its first rise and set there (None: not there), and its top.
 - `night_tracks` funzione: Sampled straight at the curve's step: no rise or set is searched, so the fine grid the Moon needs would cost five times more for nothing. Answered in `start`'s zone.
 - `within` funzione: On the drawn track, interpolated: the chart and its legend read the same curve.
 
 ## backend/astrolog/ephemeris/sun.py
 
+- `ChartWindow` classe: The span a night chart covers, with dark start and end and every dark stretch in order.
 - `FLOORS` costante: Brightest to darkest, each with the floor that holds it up; below the last floor it is dark.
+- `Sky` classe: How dark the Sun leaves the sky: day, civil, nautical or astronomical twilight, or dark.
+- `SkyBand` classe: A stretch of the night under one sky state, from start to end.
+- `SunEvents` classe: None: not in this night. Evening is the first crossing down, morning the last up: a dark broken by twilight does not make a second evening.
 - `_AROUND_MIDNIGHT` costante: minutes; equation of time stays within 17
 - `_EVENING` costante: by floor crossed
 - `_HAIR` costante: A threshold is the floor of the band above and `_band_of` compares with `>`: rising, the band above is asked for by stepping just over the threshold.
@@ -974,6 +1426,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/ephemeris/target.py
 
+- `Highest` classe: The highest point a target reaches in the allowed sky: the instant and the altitude.
+- `Night` classe: A night's window (`clock.night_window`) at a site.
+- `Target` classe: ICRS J2000, as catalogues give them.
+- `TargetNight` classe: One target over a night: transit, highest point, visible spans and their total seconds.
 - `_above` funzione: Stretches with a positive margin, edges interpolated between samples.
 - `_floor` funzione: Lowest usable altitude at an azimuth: the minimum, or the site horizon there if higher.
 - `_intersect` funzione: Overlaps of two lists of time spans, sorted.
@@ -986,6 +1442,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/fits/header_keys.py
 
+- `HeaderLike` classe: The cards of an ASTAP `.wcs`: only `.get`.
+- `HeaderLike.get` metodo: The value of a header key, or the default when the key is absent.
 - `as_float` funzione: A header value as a finite float; missing, not a number, NaN or infinite: None.
 - `first` funzione: The first present, non-blank value among `keys`, raw.
 
@@ -1002,6 +1460,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `COLOURS` costante: preview outcome: a matrix not R G B (CYGM), no superpixel for it
 - `FREE_BYTES` costante: under 1 GiB free on the volume nothing is written: the DB comes first
 - `VERSION` costante: Raised when the pictures change (curve, side, format): every frame gets them again, its measure untouched.
+- `View` classe: Which preview of a frame to draw: its own stretch, the group's shared one, or the tiles.
 - `_KEPT` costante: A frame Elimina took keeps its rows, its files only 'gone': its pictures go with them.
 - `folder_here` funzione: The connection's own folder; an in-memory database has none.
 - `folder_of` funzione: One folder per database: two databases side by side never share it.
@@ -1012,15 +1471,27 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `sweep` funzione: Files no row keeps (a frame deleted, an older VERSION, a .tmp left) gone; only after a deletion or a new version, never each round. Returns how many.
 - `write` funzione: Written whole or not at all; False when the volume is short or the file is held (a reader on Windows): the next round writes it.
 
+## backend/astrolog/frame_type.py
+
+- `FrameType` classe: What a frame is: light, dark, flat, bias, test snapshot, or unknown and asked later.
+
+## backend/astrolog/group_key.py
+
+- `GroupKey` classe: Object, setup, filter, exposure, gain, offset, binning (DSPX's group, ADR 0050).
+- `GroupKey.of` metodo: The key of a frame row read with `units.EXPOSURE_MS` and the frame's own columns.
+
 ## backend/astrolog/levels.py
 
 - `IDEAL_HIGH_PX` costante: Upper edge of the ideal star FWHM, pixels; past it oversampled.
 - `IDEAL_LOW_PX` costante: Lower edge of the ideal star FWHM, pixels: under it undersampled (three classes, #141).
 - `MOON_BRIGHT_PCT` costante: Moon lit percent from which the time is bright, past grey.
 - `MOON_GREY_PCT` costante: The Moon's lit percent: dark time under 0.25, grey to 0.65, then bright
+- `MoonRule` classe: The broadband Moon rule, one for the app (ADR 0034): good under `good_pct`, marginal under `limit_pct`, then narrowband; counts above `floor_deg`. User's: `config.moon_rule`.
 - `SHOWN_DIGITS` costante: Arcsec as the page shows them, so "limite 0,7" and an hour at 0,7 agree.
+- `SamplingClass` classe: How a rig's image scale samples the seeing: under, ideal or over.
 - `TILT_GOOD_PCT` costante: Tilt across the field, percent, up to which it is good.
 - `TILT_PROBLEM_PCT` costante: Tilt across the field, percent, from which it is a problem.
+- `Verdict` classe: Go, marginal or no-go: one word for a measure, a weather hour and a frame alike.
 - `broadband_dark_s` funzione: The dark good for broadband: all of it under the rule's limit (grey time is still broadband, ING TN 127), past it only the dark with the Moon under the floor.
 - `moon_level` funzione: The Meteo's Moon scale, the hour's and the Moon calendar's night alike: broadband good, marginal, narrowband only. Both bounds belong to the step above.
 - `sampling_class` funzione: ADR 0022: a frame's FWHM in px, or a night's median of it.
@@ -1029,15 +1500,22 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/log.py
 
+- `JsonLines` classe: Log formatter writing each record as one JSON line, extra fields included.
+- `JsonLines.format` metodo: The record as JSON: UTC time, level, logger, message, extra fields and traceback.
 - `_STANDARD` costante: Attributes every log record has: the rest came with `extra` and go in the JSON line.
 - `setup_logging` funzione: Sends the root log to a rotated JSON-lines file in `log_dir`, replacing the app's old one.
 
 ## backend/astrolog/measure_list.py
 
+- `Entry` classe: One measure of the list: column, table, unit, group and why it may be NULL.
+- `Group` classe: The brief's groups (handoff/design-v59.md, 1.1), the tiles' among them.
 - `MEASURES` costante: Every measure a frame has: column, table, unit, group and why it may be NULL.
 - `NOT_MEASURES` costante: Columns that are no measure: keys, outcomes, words, times; the route sends the words apart.
 - `SIDES` costante: The eight sky sides in order, clockwise from North, 45 degrees each.
 - `STARTS` costante: Brightness ladder (pipeline/transparency.py): windows of 50 ranks by decreasing flux, from these.
+- `Silent` classe: Why a measure has no value: its stage's outcome, or the measure's own reason.
+- `Table` classe: The pipeline table a measure is stored in: measures, sky or SQM.
+- `Unit` classe: The unit a measure is stored and shown in, from pixels to magnitudes per square arcsec.
 - `_BG` costante: Short name of Group.BACKGROUND in the MEASURES list.
 - `_FIELD` costante: Short name of Group.FIELD in the MEASURES list.
 - `_K` costante: Short name of Table.SKY (pipeline_sky) in the MEASURES list.
@@ -1049,6 +1527,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/measure_read.py
 
+- `Value` classe: A measure read for one frame: its entry and the value, or why it is silent.
 - `_ADMITTED` costante: One row: the frame's card and filter, whether sky brightness is for it. SQM_SHOTS a constant.
 - `_BY_KEY` costante: measure entry by its column
 - `_FROM_PX` costante: Sky columns turned from a pixel one (sky_measure.py): NULL there, the pixel one's reason.
@@ -1064,6 +1543,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/net.py
 
+- `Failure` classe: How a network call failed: refused, rate limited, or the service unreachable.
 - `TIMEOUT_S` costante: rounds nobody watches
 - `USER_AGENT` costante: The services' policy demands that the caller name itself, and blocks it otherwise.
 - `WATCHED_TIMEOUT_S` costante: A call someone watches: Nielsen, *Response Times: The 3 Important Limits*, 1993.
@@ -1092,6 +1572,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `DEFAULT_G` costante: Asteroid phase slope G used when the MPC gives none.
 - `EVERY_DAYS` costante: once turned on, again every month
 - `NEAR_EARTH_Q_AU` costante: Near-Earth objects stay out: their brightness is in the encounter, not measured here.
+- `Outcome` classe: How a round of orbit downloads ended when no network failure stopped it: ok or a bad answer.
 - `RETRY_DAYS` costante: a failed round is not repeated every hour
 - `SETTING` costante: preference key that turns the orbit downloads on
 - `_COUNT` costante: stored bodies per kind
@@ -1117,12 +1598,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/altitude.py
 
+- `Observed` classe: Where a frame pointed at its time: altitude, azimuth and hour angle.
 - `_DEG_PER_HOUR` costante: Degrees of hour angle in one hour.
 - `observed` funzione: Per point (RA, Dec J2000), instant, site (lat, lon East +); one ephemeris call per site. Naive instant and lists of different length refused.
 
 ## backend/astrolog/pipeline/background.py
 
 - `BANDING_REACH` costante: Row medians detrended by the median of the same parity's within this many rows.
+- `Banding` classe: Row and column banding of a frame, in noise units.
 - `EDGE_SHARE` costante: ]
 - `MAX_TILES` costante: Most tiles per side of the background grid.
 - `MEDIAN_SE` costante: Standard deviation of the median of n normal values, sqrt(pi / 2) sigma / sqrt(n).
@@ -1137,6 +1620,26 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/pipeline/behind.py
 
 - `AFTER_FALLEN` costante: Log: post-sky stages raised.
+- `Behind` classe: The only thread that works: the user's jobs first (a reading, the stages after an answer), then the folders' round; kicked folders wait their turn, a stop kills ASTAP, a kick goes on.
+- `Behind.__init__` metodo: Keeps the database, work folder and ASTAP; starts with no thread, no queued roots, no jobs.
+- `Behind._after_the_sky` metodo: Runs the stages given to follow the sky, then rebuilds the night measures; a fall is logged.
+- `Behind._followed` metodo: Rewrites what the app derives from the sites, in one transaction; a fall is logged.
+- `Behind._loop` metodo: The thread's body: queued jobs first, then the kicked roots, then a sky asked again. Ends, clearing the thread, when nothing is left.
+- `Behind._rebuild_sky` metodo: Measures the sites' sky again on its own connection, then what follows the sites.
+- `Behind._run` metodo: One round over the kicked roots: measures them, then the stages after the sky. Roots a user's job interrupted go back to the queue.
+- `Behind._same_job` metodo: Draws the "same for all" previews again and deletes the files of frames gone.
+- `Behind._serve` metodo: A job ends its own run (`Board._run`): one fallen does not hold the next.
+- `Behind._start` metodo: Under the lock.
+- `Behind.close` metodo: The app closes: no job is taken any more, the round stops. A job taken still runs, and a board stopped first ends it at once with its `on_finish`.
+- `Behind.join` metodo: Waits for the working thread to end, if one runs, up to the timeout.
+- `Behind.kick` metodo: Queues root folders for a round and starts the thread; a stopped round makes way for them.
+- `Behind.refresh_previews` metodo: A gesture moved a group's reference (Elimina, an answer): the "same for all" pictures written again as a job (ADR 0051). False once closed. A Stop before does not hold it.
+- `Behind.refresh_sky` metodo: Sites, an answer on coordinates or a backup changed where frames go: the sites' sky is written again here, the door the app already has (ADR 0030). Not a scan: a stop holds.
+- `Behind.scan_now` metodo: The user's scan in the caller's thread, the reading door's while a job of this thread waits on it: no round runs meanwhile.
+- `Behind.scanning` metodo: A user's scan holds the root: a second one is refused. Solving does not count.
+- `Behind.solving_since` metodo: The round's instant while one runs: its solutions carry it as `tried_at`.
+- `Behind.stop` metodo: Does not wait: a request asks it, the app's close then joins.
+- `Behind.submit` metodo: A user's job, on this thread before the queue: the round in course yields (its ASTAP killed, its roots back in the queue). False once closed: the job never runs.
 - `JOB_FALLEN` costante: Log line: a queued job raised.
 - `_BIASES_FALLEN` costante: Log: SQM biases not inherited.
 - `_GUSTS_FALLEN` costante: Log: setup wind gusts not rebuilt.
@@ -1150,10 +1653,38 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/board.py
 
+- `Board` classe: `launch` puts a job on the thread that runs it: Behind's in the app (`Behind.submit`).
+- `Board.__init__` metodo: Starts idle, with no stages, error, stop request or times.
+- `Board._apply_progress` metodo: Writes a stage's progress event on its record: current, total and tally.
+- `Board._finish` metodo: Ends the job in the given state, stamping the end time and keeping the error if any.
+- `Board._finish_from_stages` metodo: Ends the job as completed, or completed with errors when any stage had errors.
+- `Board._finish_stage` metodo: Closes a stage's record from its last event: error if aborted, else completed, with errors flagged.
+- `Board._record` metodo: The record of the stage with this name, or None; the caller holds the lock.
+- `Board._run` metodo: Runs the stages in order until a stop, then sets the final state; a fall ends in error. Every stage's finish runs anyway.
+- `Board._run_stage` metodo: False when stopped. The generator is closed, then released, and only then is the terminal state published.
+- `Board._set_stage_state` metodo: Sets one stage's state under the lock.
+- `Board._snapshot_locked` metodo: The board's state as a snapshot; the caller holds the lock.
+- `Board._stop_requested` metodo: Whether a stop was asked for the running job.
+- `Board._update` metodo: Under the lock, held by the caller.
+- `Board.is_running` metodo: Taken and not ended: also while it waits for its thread.
+- `Board.join` metodo: Waits for the job taken, not for the thread that runs it.
+- `Board.reset` metodo: Clears the board back to idle and returns the clean snapshot; raises while a job runs.
+- `Board.snapshot` metodo: The board's state now: job state, running stage, times, stage records and error.
+- `Board.stage_record` metodo: The record of this stage in the current job (NOT_RUN if not started yet); None when the board has no stage of that name.
+- `Board.start` metodo: Raises `WorkerBusyError` while a job is taken, or when its thread is closed.
+- `Board.stop` metodo: Picked up at the next boundary between items.
+- `Board.stop_requested` metodo: For a stage's `on_finish`: a run the user stopped starts nothing after it.
 - `ON_FINISH_FALLEN` costante: Log: a stage's on_finish raised.
 - `RUN_FALLEN` costante: Log: a run stopped on an error.
 - `STRUCTURAL_KEYS` costante: The position keys of an event; everything else is the tally, carried without knowing its names.
+- `Snapshot` classe: The board at one instant, for the scan page: job state, running stage, times, records, error.
+- `Stage` classe: `factory` gives a fresh generator per run, yielding progress and ending with `{done: True}`; `on_finish` runs exactly once, even if the stage never starts: a lock must not be orphaned.
+- `Stage.__init__` metodo: Keeps the stage's name, generator factory and finish callback; not finished yet.
+- `Stage.finish` metodo: Idempotent.
+- `StageRecord` classe: Replaced whole under the lock, never changed in place: a reader outside it holds a copy.
+- `State` classe: The state of a board job or one of its stages, from idle to completed, stopped or error.
 - `TERMINAL_STATES` costante: Stage states after which a stage runs no more in this pipeline run.
+- `WorkerBusyError` classe: A job is already running: the caller is told, rather than queued invisibly.
 - `_BUSY` costante: Refusal: another job is running.
 - `_CLOSING` costante: Refusal: the job thread is closed, app shutting down.
 - `_RESET_BUSY` costante: Error: board reset while a job runs.
@@ -1167,6 +1698,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `RAM_SHARE` costante: workers get at most 1/RAM_SHARE of the RAM
 - `THREADS_PER_CORE` costante: unknown physical cores: SMT's two threads, the safe guess
 - `_CGROUP` costante: Linux cgroup root, where a container's limits are read
+- `_MemoryStatus` classe: The MEMORYSTATUSEX record Windows fills, read for the physical memory total.
 - `_linux_cores` funzione: Distinct cores among the CPUs this process may use (a container's cpuset).
 - `_read` funzione: A cgroup file's text, stripped; None when it cannot be read.
 - `_sysctl` funzione: A macOS sysctl integer by name; None off macOS, on failure or when zero.
@@ -1181,6 +1713,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/card.py
 
+- `Card` classe: Fields named and ordered as pipeline_cards columns. None: not known.
+- `Conditions` classe: N.I.N.A. weather source at capture; units CFitsioFITS.cs. Named as pipeline_conditions.
+- `PierSide` classe: PIERSIDE as ASCOM names it (Image Analysis par. 2.1.1: East 0, West 1).
 - `_CALIBRATION_WORDS` costante: Calibration words an OBJECT may say, without separators; offset, zero: no source (#141).
 - `_DATE_OBS` costante: DATE-OBS as both programs write it: start of exposure, UTC, no zone (FITS 4.0 sec. 9.1.1). fromisoformat alone takes date only (midnight), week dates, compact forms.
 - `_PLACEHOLDERS` costante: N.I.N.A. default names, fixed not translated: SimpleSequenceVM.cs, FlatWizardVM.cs. No object.
@@ -1212,6 +1747,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/changes.py
 
+- `Changes` classe: Paths relative to root, with `/`, each list sorted.
+- `Changes.to_read` metodo: The files to read, sorted: new, changed, and those whose last read failed.
 - `LEFT_OUT_KEPT` costante: paths per list in each receipt
 - `PASSING` costante: Skip reasons that pass (file locked, copy running): read again every scan.
 - `_OPEN` costante: Opens a scan receipt for a root, every count at zero and not finished.
@@ -1240,6 +1777,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `MIN_STRIP_ROWS` costante: thinner strips spend more on margins and threads than they save
 - `SHM_DIR` costante: Linux shared-memory mount: its free space caps the arrays shared with worker processes.
 - `STARS_A_CORE` costante: per-star windows: fewer a thread cost more in threads than they save
+- `Shared` classe: An array in shared memory, for processes to read without a copy; closed on exit. OSError when it does not fit: a full tmpfs kills the writer with SIGBUS, no exception.
+- `Shared.__enter__` metodo: Returns this Shared itself, so the with block can pass its `ref` to the workers.
+- `Shared.__exit__` metodo: Closes and frees the shared memory block.
+- `Shared.__init__` metodo: Copies the image into new shared memory; keeps its name, shape and dtype as `ref`. OSError when the room left is too small.
 - `_END` costante: sentinel: the items to work ahead are over
 - `_bracketed` funzione: Count of values under lo, the values within [lo, hi], count over hi.
 - `_die_with_parent` funzione: In a worker: a watcher thread ends it when the app dies, even killed (no atexit then).
@@ -1297,6 +1838,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `APERTURE_SNR` costante: Star: best 2x2 sum on the raw residual over the noise of 4 pixels, its half-found amplitude on synthetic stars of known profile, Gaussian sigma 1-4 and Moffat (misure.md)
 - `BRIGHT_LEVEL` costante: Share of the ceiling over which pixels take no part in the local-maximum test.
 - `CLIPPED_PIXELS` costante: Saturated: one sensor pixel at the ceiling.
+- `Detections` classe: The stars a detection found: centres, saturation flags, fluxes and boxes, one per star.
 - `FLUX_GROW` costante: Moments of the flux ellipse on the star grown by this: Gaussian sigma 1.2-3.5, bright and faint.
 - `GROW_MARGIN` costante: A grown pixel's nearest star lies within FLUX_GROW, and so does that of each neighbour the transform passes it through: strips this much wider grow as the whole frame.
 - `MAX_DISTORTION` costante: A star covers over (1 - maxDistortion) of a disc's pi / 4 of its square: his cut at b/a 0.3-0.4 (misure.md, 14 synthetic frames) agrees; 0.6 of the square would drop b/a under 0.76.
@@ -1312,6 +1854,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `STRUCTURE_LAYERS` costante: Scales up to 2^5 = 32 px: a nebula core or a coma wider than that is no structure of a star.
 - `STRUCTURE_REACH` costante: Structure: median copy less its Gaussian blur, kernel 2^L + 1 px cut at 1% of its peak (sigma 5.27 px at 5 layers); his map's saturated areas, layers 3 to 6 (misure.md).
 - `STRUCTURE_SIGMA` costante: Pixels over this many structure-noise sigmas, closed 3x3: his map, sparse fields.
+- `Structures` classe: The structure map's labels and what each holds, before the MRS noise: detect's first half.
 - `_EIGHT` costante: 3x3 structuring element: pixels touching by a side or a corner belong together.
 - `_clear` funzione: Whether no labelled pixel lies in the square of half-side `grow` around (r, c), cut at the image edges.
 - `_coverage` funzione: Each structure's pixels over its circumscribed square, the bounding box's longer side.
@@ -1326,13 +1869,16 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/field.py
 
+- `Elongation` classe: The dominant direction of star elongation and how aligned the stars are.
 - `MESH_PX` costante: the reduced frame: one value a mesh
 - `PLANE_EXPLAINS` costante: The bright side only when a plane holds more of the map's variance than it leaves.
 - `PSFSW_C1` costante: PSF signal weight = c1 sum(F) mean(F) / (c2 sigma M*): c1, the numerator constant.
 - `PSFSW_C2` costante: Denominator constant c2 of the PSF signal weight.
 - `PSF_SNR_C3` costante: PSF SNR = c3 F^2 / (c4 sigma^2), F the fitted stars' summed signal (psf_fit.py), sigma the noise.
 - `PSF_SNR_C4` costante: Denominator constant c4 of the PSF SNR formula.
+- `Photometry` classe: ImageAnalysis PSFFlux, PSFTotalMeanFlux, PSFCount, in the plane's units.
 - `TILT_MIN_STARS` costante: Fewest fitted stars for the FWHM tilt and curvature.
+- `Tilt` classe: FWHM tilt and curvature across the field, from the fitted FWHM surface.
 - `bright_side` funzione: Sky map at mesh centres, its least-squares plane's uphill when it explains the map (vignetting: no side). Our convention, no program has one (misure.md).
 - `elongation` funzione: ImageAnalysis eq. 28-29: doubled angles weighted by the eccentricities; his counterclockwise from +x, ours towards +y with rows down, so 180 less ours. None: round stars or none.
 - `fwhm_tilt` funzione: ImageAnalysis eq. 26-27: every fit's FWHM fitted by Tukey's biweight to a + b u + c v + d (u^2 + v^2), u v from the centre over the half diagonal R. None under TILT_MIN_STARS.
@@ -1349,6 +1895,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/pipeline/filters.py
 
 - `FORMS` costante: Written forms, normalized (filter_key). ASCII only: FITS header has no Greek alpha, beta. Duals: no common form, reached by answer only. Others asked (O3, S2, Hb, Lum: no source).
+- `StandardFilter` classe: The standard filter a frame's filter name maps to: LRGB, narrowband, duoband, UV/IR or none.
 - `_ANSWER` costante: An answer naming a filter gone (or not yet renamed to): the name is a question again.
 - `_NAMED` costante: Your filters a name means: band known, not "no filter". Standard rows too, by the name shown.
 - `_filter_named` funzione: Filter whose name has this key. Key from name every time: rename never stale.
@@ -1362,6 +1909,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `BLOCK` costante: FITS block size, bytes
 - `CARD` costante: header card length, bytes
 - `FINGERPRINT_BYTES` costante: image centre, away from borders
+- `FrameIdentity` classe: A file's fingerprint and whether the file holds every byte its header announces.
+- `Header` classe: A FITS header read for the fingerprint: its cards, where the data starts and how long it is.
 - `_BYTES` costante: Bytes per pixel
 - `_MAX_AXES` costante: most axes a header may declare
 - `_MAX_BYTES` costante: past any file system; seek offsets stay in a signed 64-bit integer
@@ -1373,6 +1922,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/footprint.py
 
+- `Footprint` classe: A solved frame's shape on the sky: scale, mirroring, skew, size in degrees and corners.
 - `_corners` funzione: The sky positions of the image's four outer corners through the TAN projection; None without the image size.
 - `_tan_inverse` funzione: Pixel to sky: intermediate coordinates from CD (Paper II x, y), then deprojection.
 - `footprint` funzione: `bottom_up`: ROWORDER holds 'BOT'. Rows from top (N.I.N.A., ASIAIR: measured on mirrored copies) give det > 0 on a normal frame; from bottom, rule reversed.
@@ -1390,10 +1940,15 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/frame_judgments.py
 
+- `Judgment` classe: `pipeline_frame_judgments.judgment`.
 - `_COLUMNS` costante: Columns of pipeline_frame_judgments written by rebuild.
 - `_FOR_THE_OBJECT` costante: Judgments over the object's group across all nights: SNR under, HFD over the bounds.
 - `_FRAMES` costante: measured originals of an object, not deleted (as the Selezione, #141); few stars: no HFD or SNR
+- `_Group` classe: An object's group (ADR 0050) in one night; `night` None for the object's judgments over every night. Two setups in one night never mix.
 - `_IN_THE_NIGHT` costante: Judgments within one night's group: focus worse by HFD, SNR under the low bound.
+- `_Shot` classe: A row of `_FRAMES`, by name once (mutmut upper-cases keys written in functions).
+- `_Shot.group` metodo: The frame's group: object, rig, filter, exposure, gain, offset and binning, in the night given; None groups it across all nights.
+- `_Shot.of` metodo: Reads one frame row of the judgments query into a shot, field by field.
 - `_TABLE` costante: Table the frame judgments are rewritten into.
 - `_by` funzione: Shots grouped by the key's group, in their order.
 - `_floor` funzione: FWHM and F on the frame's solved scale: the same ruler on both sides.
@@ -1424,11 +1979,17 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/frame_suggestions.py
 
+- `GroupNote` classe: `pipeline_group_notes.rule`.
+- `Rule` classe: `pipeline_frame_suggestions.rule`.
 - `_CLEAR` costante: Empties the frame suggestions and the group notes before a rebuild.
 - `_FRAMES` costante: originals of a setup with their measures, not deleted (as the Selezione, #141); a copy votes twice
+- `_Group` classe: DSPX groups: same camera settings, filter and exposure (pre-processing.html 9.2.4), every night together: a whole bad night stands out against the good ones.
 - `_NOTE` costante: Writes a note on a whole setup group: rule, rig, filter, exposure, gain, offset, binning.
 - `_NO_SETTINGS` costante: a setup's note: no filter, exposure, gain, offset, binning
 - `_SUGGEST` costante: One rule suggested on one frame.
+- `_Shot` classe: A row of `_FRAMES`, by name once: mutmut upper-cases a key written in a function, and `sqlite3.Row` ignores case.
+- `_Shot.group` metodo: The frame's group across nights: rig, filter, exposure, gain, offset and binning.
+- `_Shot.of` metodo: Reads one frame row of the suggestions query into a shot, field by field.
 - `_eccentricity` funzione: By setup over every night (ADR 0039: the shape of the stars is the setup's).
 - `_low_signal` funzione: By DSPX group; a frame already suggested keeps its first suggestion.
 - `_suggest` funzione: Writes the rule's suggestion on frames not already taken; the frame ids written.
@@ -1436,6 +1997,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/inspection.py
 
+- `Inspection` classe: ASTAP-style sensor tilt and off-axis aberration of a frame, with the tilt's level and medians.
 - `OUTER_SHARE` costante: Outer ring: "75% or more distance from centre. (100% is the distance to a corner.)"
 - `THIRDS` costante: The frame in thirds, nine areas; centre the middle one, corners the four outer ones.
 - `_third` funzione: 0, 1, 2 for each third; -1 on a border, which ASTAP's strict tests leave out.
@@ -1445,6 +2007,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `BYTES_PER_PIXEL` costante: peak of one measure, tracemalloc on 3 cameras of 18-26 MP (plan 40.12): 84-85 B/px
 - `FRAMES_AT_ONCE` costante: plan 40.12, 24 frames on 12 cores: x1.17 with 2, x1.23 the top from 3
+- `MeasureResult` classe: What the measure stage did: shots measured, and those not measured counted by outcome.
 - `PENDING` costante: Light shots without a row read from their card, or last unreadable: the card's file, any root (frame_card.py); a copy, plain before .fz, only while the card does not read.
 - `UPSERT` costante: Only an unreadable row is written over: the others stay (misure.md), an older version's goes.
 - `VERSION` costante: Raised when the numbers measure_frame writes change: every shot is measured again, once.
@@ -1470,6 +2033,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/mmt.py
 
+- `Background` classe: The MMT local background of a frame: median and noise of its residual, M* and N*.
 - `LAYERS` costante: Dyadic layers 1, 2, ..., 128 px: the residual left is the model at 256 px.
 - `SN_HALF_NORMAL` costante: Factor turning the Sn scale of the residual into a normal sigma.
 - `_bilinear` funzione: Each full-size index's left cell and float32 weight: bilinear from the cells' centres, (k + 1/2) cell - 1/2; past the outer centres the slope goes on, to the edge.
@@ -1491,6 +2055,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_FILTER_ID` costante: Measure group row keys.
 - `_FRAMES` costante: The frames the Nights page counts (spine/counts.py), with their measures while they lend.
 - `_GROUP_STATS` costante: A set's group columns: frames, those still waiting, setup changes, pier side counts
+- `_Group` classe: One measure group's frames gathered before writing: counts, setups, values per measure, filters, pier sides and SQM silences.
 - `_KEYS` costante: column of every measure, in the list order
 - `_LENDS` costante: A file of a frame keeps lending its measures while present: unreadable, incomplete, fault are tried again; a broken one keeps its frame (scan.KEEPS_FRAME) and lends none until it changes.
 - `_NIGHT_KEY` costante: A night's set: the night, its object or all, its filter or all, frames naming no filter
@@ -1526,6 +2091,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `LAYERS` costante: Wavelet layers whose support masks the pixels out of the noise
 - `MAX_ROUNDS` costante: a frame that has not converged by then keeps the last sigma
 - `MEDIAN_LAYER2_GAIN` costante: Structure noise: the median copy's second layer, k-sigma clipped, over its spread on white noise. Sees noise correlated at the structures' scale (Debayer), which MRS's first layer misses.
+- `Mrs` classe: Multiresolution support noise of a frame: sigma in ADU and the share of pixels it used.
 - `NOISE_FLOOR_ADU` costante: Noise never under one ADU step's own: a quantized sky has MAD 0, and then every step is a star.
 - `TAPS` costante: B3's three distinct taps in float32: the sums as numpy's on float32 planes, to the bit.
 - `TOLERANCE` costante: relative change that stops the iteration; the paper gives none
@@ -1548,6 +2114,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `BWMV_MADS` costante: Biweight midvariance reach, in MADs from the median
 - `BWMV_NORMAL` costante: Factor on sqrt BWMV that gives Sigma
 - `ENTROPY_BINS` costante: Histogram bins per Sigma for the standardized entropy
+- `PixelStats` classe: Pixel statistics of a frame: median over the pedestal, sigma, entropy, spread under and over.
 - `SCALE_REJECTION` costante: Noise scale rejection: values farther from the median than this many spreads drop out
 - `SCALE_ROUNDS` costante: Times the noise scale is computed again after rejection
 - `_away` funzione: Writes into `out` each value's absolute distance from the centre, over `span`.
@@ -1566,6 +2133,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/pipeline/pixels.py
 
 - `MIN_IMAGE_SIDE_PX` costante: Below this side an image has no surface for a pixel statistic: not measured.
+- `Pixels` classe: A frame's image read for measuring: float32 data, saturation level and the type's top.
+- `Unmeasurable` classe: A frame whose pixels cannot be read for measuring, with the reason.
+- `Why` classe: The words are the measures' own (`Silent`): one vocabulary from outcome to page.
 - `_TYPES` costante: BITPIX -> big-endian type; floats never reach here (scanner skips them as rewritten).
 - `_number` funzione: A header number as float; `otherwise` when missing, boolean or not a number.
 - `_shape` funzione: (rows, columns) of a 2D image at least MIN_IMAGE_SIDE_PX a side; else None.
@@ -1573,6 +2143,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/preview.py
 
+- `Curve` classe: Shadows and midtone on x = ADU / the type's top: the same curve fits any frame of the group (same camera), as the "same for all" stretch needs.
 - `IDENTITY` costante: MTF at 0.5 leaves x as it is: a flat frame gets no curve
 - `LONG_SIDE_PX` costante: the board's side, 26 KB in WebP
 - `QUALITY` costante: WebP, a quarter of JPEG 85 measured
@@ -1594,6 +2165,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/preview_stage.py
 
+- `Made` classe: What the preview stage did for one frame: its outcome and the stretch curve as JSON.
 - `WRITTEN` costante: preview outcome: the frame's pictures are on disk
 - `_CARDS` costante: Card and header columns a preview needs: fingerprint, Bayer matrix and offsets, row order
 - `_PENDING` costante: Measured frames of a root without a preview of this version (an unreadable one is tried again): the file measure read, where it is now (Sposta rewrites rel_path in place).
@@ -1620,6 +2192,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CONVERGED` costante: Solver status codes that mean the fit converged.
 - `EDGE_PX` costante: ImageWeighting par. 2.2.1 says "too close", no number
 - `EVALUATIONS_PER_PARAMETER` costante: a star that does not converge stops there
+- `Fitted` classe: Per fitted star, brightest first, the refused left out; residual NaN without signal.
+- `Fitted.brightest` metodo: The fits among the MAX_FITS brightest tried, as Image Analysis measures the shape.
 - `GROW_PX` costante: PSF.signal sums the pixels over B within the tenth ellipse grown by this, each semi-axis.
 - `LM_TOLERANCE` costante: Least-squares stop tolerance on cost, step and gradient.
 - `MAX_FITS` costante: Brightest stars whose PSF fits make the shape measures.
@@ -1682,7 +2256,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/pipeline/receipts.py
 
 - `COUNTS` costante: The run's counts, as the worker's events carry them (`spine/chain` sums them per gesture).
+- `FileError` classe: Why a file did not enter: the system will not open it, it is not a FITS, its name cannot be written, or an unexpected fault (the trace is in the log).
+- `FolderNotFoundError` classe: An engine guard, not a user case.
 - `SELECT_RUN` costante: The folder path is what the user recognises. The join is inner because a folder is retired, never deleted: `pipeline_scans.root_id` references it and the schema stops the delete.
+- `ScanReason` classe: Why a scan ended early: root unreachable, stop asked, internal or database error.
+- `ScanStatus` classe: How a scan ended, as its receipt says: ok, stopped, aborted or error.
+- `SkipReason` classe: Why a scan receipt counts files apart: calibration, processed elsewhere, unsupported program, or still being written.
 - `TALLIES` costante: What only the receipt writes; the scan's own columns (unchanged, gone, left_out) stay its own.
 - `_BLANK` costante: what the page shows of a scan's own judgement: unchanged, and the paths left out
 - `_CLOSE` costante: Closes a receipt: end time, status, reason, tallies, skip reasons, unread files
@@ -1713,6 +2292,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/pipeline/rewrite.py
 
 - `ACQUISITION_KEYS` costante: Who ACQUIRED the file and who WROTE it: the second is the only trace of a processing program. SWMODIFY: *FITS File Header Definitions*, Diffraction Limited (MaxIm DL help). : source
+- `RewriteMark` classe: The words of `frames.rewrite_mark`.
 - `WRITER_KEYS` costante: Header keys naming the program that last wrote the file.
 - `_CALIBRATION_LETTERS` costante: CALSTAT is letters (B bias, D dark, F flat); CALIBRAT is a FITS logical, where `F` means false. *FITS File Header Definitions*, Diffraction Limited (MaxIm DL help). : the source
 - `_SEPARATORS` costante: spaces, underscores, dashes in a CALSTAT value
@@ -1726,6 +2306,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/roots.py
 
+- `Declared` classe: What a backup brings back of a root (ADR 0017).
+- `Root` classe: A watched root folder: its id and stored path.
+- `RootOverlapError` classe: Folder inside (`inside`) or around an active root: files would count twice.
+- `RootOverlapError.__init__` metodo: Names the active root this folder would be inside or around, with its id.
+- `RootTakenError` classe: Path is already another root's (written or real key): two rows, one folder.
+- `RootTakenError.__init__` metodo: Keeps the id of the root that already holds this path.
+- `_Place` classe: Path as stored, its keys and what the disk says of it (None: not answering).
 - `_active` funzione: Roots not retired, by id: id, path, written key.
 - `_ancestors` funzione: 'device:inode' -> folder, for every folder holding path: share and letter agree there.
 - `_give_back` funzione: Files of retired `around` under `root` pass to it, prefix cut. IGNORE: one it holds stays.
@@ -1765,8 +2352,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `KEEPS_FRAME` costante: file of known frame not read (locked, damaged): frame stays, never "not found" (spina-scan.md)
 - `MIN_AGE_S` costante: A copy may preallocate the final size: header whole, pixels still zero. Young file waits.
 - `MOVED` costante: by frame inside root: index pipeline_files_frame, else quadratic on big moves
+- `Read` classe: A file read: header, and its card and conditions when it is a frame.
+- `ScanResult` classe: What one scan of a root found: changes, frames, duplicates, moves, skips and frames born.
+- `ScanRunningError` classe: Same root already scanning or solving in this process: a second scan would mark the first's files gone, a second solve pass would launch ASTAP twice on each shot.
 - `UNKNOWN_KEPT` costante: receipt stays small, readable on screen
 - `UNKNOWN_TRACKED` costante: memory bound on distinct keys; past it unknown_more = at least
+- `Watch` classe: What the caller follows: stop between batches, a call per file read, the clock. The app's scans wait MIN_AGE_S; a bare call (tests, tools) reads at once.
 - `_ROOTS_GUARD` costante: guards _RUNNING, the table of per-root locks
 - `_RUNNING` costante: app is one process: a lock per root
 - `_by_count` funzione: Most files first; same count: by name, never by hash order.
@@ -1791,7 +2382,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/scan_history.py
 
+- `DirLeftOut` classe: Folders the page names; links are not among them, the walk follows them.
+- `Gesture` classe: One scan gesture of the history: times, outcome, reason, folders, new frames, files left out.
 - `LEFT_OPEN` costante: The reason a gesture closed without a receipt saying why: the process died while it read.
+- `LeftOut` classe: Why files found did not become frames, in the order the page lists them.
+- `Outcome` classe: How a scan gesture ended: completed, stopped by the user, blocked, or still running.
 - `UNREAD_SHOWN` costante: Files unread shown with the scan; the rest on request, they can be thousands.
 - `_BROKEN` costante: receipt statuses that block a gesture
 - `_COUNT` costante: how many scan gestures exist
@@ -1800,6 +2395,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_NO_DIR` costante: empty left-out folder lists, as JSON
 - `_NO_FILE` costante: empty unread-file list, as JSON
 - `_OF_GESTURE` costante: a gesture's receipts, by id
+- `_Receipt` classe: The columns of `SELECT_RUN` this module reads, by name once: mutmut upper-cases a key written in a function, and `sqlite3.Row` ignores case.
+- `_Receipt.of` metodo: Reads one scan receipt row into a receipt, field by field.
+- `_Receipt.unread` metodo: The files the scan could not read, from the receipt's JSON detail.
+- `_Receipt.unread_lost` metodo: Files unread whose list only the folder's last scan keeps.
 - `_dirs` funzione: The first paths of each list (ADR 0038); a name that is not UTF-8 shown with `?`.
 - `_gesture` funzione: A gesture summed over its receipts: times, outcome and cause, folders, counts, unread.
 - `_left_out` funzione: Files found that became no frame, summed per reason over the receipts; zeros dropped.
@@ -1812,8 +2411,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/pipeline/scanner.py
 
 - `ASIAIR_KEYS` costante: Partial: ZWO publishes no list; keys of 696 real ASIAIR files.
+- `Extracted` classe: Every key of file; `unknown`: those outside program's known list.
 - `MAX_HEADER_BLOCKS` costante: 288 KB; real files use 2-4
 - `NINA_KEYS` costante: Complete for uncompressed: writers FITS/FITSHeader.cs, FITS/CFitsioFITS.cs (BSCALE, checksums via cfitsio); user-defined keys not N.I.N.A.'s own.
+- `Skip` classe: Why the scan did not take a file: unsupported, rewritten, unreadable, incomplete, broken, fault.
+- `Skipped` classe: A file the scan read but did not take as a frame, with the reason.
 - `_AXIS` costante: frame axes, plain or tile-compressed
 - `_COMMENTARY` costante: FITS 4.0 4.4.2.4 free text; format notes, dropped
 - `_COMPRESSION` costante: Tile-compressed image page (FITS 4.0 sec. 10): its Z keys and the binary table's column keys.
@@ -1862,6 +2464,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `FOCUS_BEST_PERCENTILE` costante: Percentile of the night's HFD taken as its best focus.
 - `FOCUS_WORSE_SHARE` costante: Focus worse: HFD past 5% over the night's best, the best its 10th percentile (misure.md).
 - `GROUP_SHARE` costante: Share of a group flagged past which a rule describes the group and says nothing.
+- `GustLimits` classe: A setup's wind limits from its frames: FWHM in calm air and the gusts at which seeing turns uncertain or unusable.
 - `JUDGEABLE_FLOOR_ARCSEC` costante: Largest setup FWHM floor the setup-limit rule still judges, arcsec.
 - `LOW_SIGNAL_SHARE` costante: Low signal (DSPX's clouds, low sky too): PSF signal weight under half the group median, or stars under the relative low bound; a rule over a third of the group says the group, not accidents.
 - `UNCERTAIN_SHARE` costante: Time doubles where wind adds the calm FWHM^2 once (FWHM x sqrt 2), the frame is lost where it adds it three times (FWHM x 2): the seeing rule against the setup floor
@@ -1885,6 +2488,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `FIT_SHARE` costante: Fits that hold at least half the stars, else the moments speak: their median is then theirs.
 - `MIN_STARS` costante: Fewer stars: a median (HFD, shape) says nothing. At 5 the lowest and highest hold the median with 94% (1 - 2 / 2^5), the first n over 90%.
 - `SIGMA_TO_FWHM` costante: Gaussian FWHM per sigma.
+- `Shape` classe: Star shape of a frame: kind, stars used, FWHM, eccentricity, angle, PSF residual and spread.
+- `ShapeKind` classe: How the star shape was got: a Moffat fit, moments when the fit failed, or unmeasurable.
+- `Spread` classe: Qn of the stars' values (ImageAnalysis Sigma columns); the residual's only when fitted.
 - `UNMEASURABLE_ECCENTRICITY` costante: Frame eccentricity from which the star shape is not measurable.
 - `WINDOW_FWHM` costante: Doughnut window: a circle of 2 FWHM, never under 3 px, its sky the ring out to RING_OUTER.
 - `WINDOW_MIN_PX` costante: Smallest doughnut window radius, px.
@@ -1910,6 +2516,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `MOON_BELOW_DEG` costante: "No-Sun no-Moon": "Sun below -18 deg and Moon below -5 deg" (Sun: astronomical night, `twilight.ASTRO_DEG`); Moon light still reaches the sky just under the horizon
 - `NO_BIAS` costante: Would count with the camera bias: the reason a site without nights gives
 - `SKY_LOW_DEG` costante: Lowest altitude a frame's sky counts at: airmass 2, the sky background brightens with airmass
+- `SkyLevel` classe: A site's measured sky brightness: SQM over the nights and months counted, monthly marks.
 - `WINDOW_MONTHS` costante: Months back from the last one a site's sky level is read on.
 - `YEAR_DAYS` costante: One wave a year, "m0 + A sin[2 pi (t - t0)]" without the trend
 - `_FRAMES` costante: SQM_SHOTS is a constant: nothing from outside in the text
@@ -1922,6 +2529,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/sky.py
 
+- `PointingSource` classe: Where a frame's pointing came from: a plate solve, the mount, or the planned target.
 - `_J2000_PRECESSION` costante: Bias-precession matrix at J2000.0, the far end of an of-date to J2000 rotation
 - `_SEXAGESIMAL` costante: Sign, then degrees or hours, minutes and seconds apart by single spaces
 - `_asiair_target` funzione: ASIAIR RA/DEC: 'Object Right Ascension', of date (JNow): 1.2' from its solve once precessed, 17.7' not. No date, no precession: not known.
@@ -1937,7 +2545,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `AXIS_SPLIT_DEG` costante: Nearer to East-West than to North-South: along RA. the two axes split at half a right angle
 - `LIGHT` costante: Named as MoonAndSun's fields and as their columns.
+- `OnSky` classe: Where the frame pointed and what lit it, at mid exposure (Image Analysis par. 2.1.1). None: no centre (pointing values), or no site or time (all).
 - `PENDING` costante: Measured shots without a row, or with one before their solution came. Site and time from the card of the file measured: the shot's own (frame_card.py), a copy only if it could not be read.
+- `SkyResult` classe: What the sky stage wrote: how many frames got a sky row.
 - `UPSERT` costante: Writes a frame's sky row, replacing the earlier one
 - `_COLUMNS` costante: Columns of a frame's sky row past its id: pointing, seeing, angles, Moon and Sun.
 - `_centre` funzione: The frame's centre (RA, Dec) in degrees: the solution's, else the header's pointing.
@@ -1953,6 +2563,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/pipeline/software.py
 
 - `SOFTWARE_PATTERNS` costante: Lowercase substring and the program it names, searched in this order
+- `Software` classe: The capture programs whose files the app reads: N.I.N.A. and ASIAIR.
 - `normalize_software` funzione: The verified program a written software name contains, case ignored; None for others.
 - `telescope_is_mount` funzione: The ASIAIR writes the mount in `TELESCOP` and the optics nowhere: whoever reads `TELESCOP` asks here, or one place takes it for optics and another for a mount.
 
@@ -1967,8 +2578,18 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `SISTER_POINTING` costante: Measured centre of a solved shot of the same OBJECT, never of a session (spina-solve.md); a frame answered calibration lends nothing (the archive's `frame_sky`).
 - `SISTER_SCALE` costante: Measured scale of a solved shot of the same setup: same camera, binning and optics.
 - `STOPS` costante: The whole pass would fail the same way: stop at the first.
+- `SolveResult` classe: What the solve stage did: frames solved, failures and waits by outcome, what stopped it.
+- `Step` classe: Ladder climbed only on no solution. Blind last: N.I.N.A. failover (ImageSolver.cs), same parameters without pointing. z1 and fov0: measured.
 - `UPSERT` costante: Writes a shot's solve attempt and its WCS, counting attempts; a settled row stays
 - `WAITING` costante: tried at next pass once more, then wait for another ASTAP or catalogue
+- `_Flock` classe: Launches side by side; the caller's thread alone reads hints and writes (one writer).
+- `_Flock._fill` metodo: Launches queued rows until every worker is busy, the first alone; a row needing a sister waits.
+- `_Flock._land` metodo: Writes one finished solve and counts it; a stopping reason stops the pass instead.
+- `_Flock.fly` metodo: Solves the rows on parallel workers, landing each as it ends; a stop kills ASTAP.
+- `_Hint` classe: Where the search starts, and where each half came from (ADR 0026): `card` or `sister`.
+- `_Pass` classe: What this pass knows of ASTAP: same for every shot.
+- `_Pass.version` metodo: ASTAP's release as dotted text with two-digit parts; None when unknown.
+- `_Tried` classe: One solve attempt for a frame: ASTAP's answer, the step tried, durations and the hint.
 - `_borrows` funzione: Lacks pointing or field, and a sister could lend it (same OBJECT, same camera).
 - `_climb` funzione: Up the ladder while no solution; other ends stop it. Timeout after no solution: no solution. Fresh base per launch: crash writes no .ini, old one read as solved.
 - `_hint` funzione: The card's own first; what it lacks, from a shot solved earlier in this pass or before.
@@ -1988,12 +2609,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `ANNULUS_RADIUS` costante: Flux calibration for extended objects: whole star flux inside a 14 px annulus.
 - `BOXED_SHARE` costante: Share of the box a star's lit pixels fill before the box stops shrinking.
+- `Calibration` classe: A frame's SQM zero point: the magnitude, the catalogue stars that set it and the sky level.
 - `DISK_SHARE` costante: Least share of its square a star's lit pixels fill: under it, not a disk.
 - `DROP_OFF` costante: Share of the fullest ring's lit pixels under which a ring marks the star's edge.
 - `EDGE_HEIGHT` costante: Shares of width and height cut from each side before the background histogram.
 - `EDGE_WIDTH` costante: Shares of width and height cut from each side before the background histogram.
 - `EXTINCTION_MAG` costante: Ozone 0.016 [Schaefer 1992] + Rayleigh 0.1451 + aerosol 0.120 per air mass; 0 at the zenith.
 - `FLUX_BIAS_MAG` costante: Reference magnitude the flux ratios and the zero point are scaled to.
+- `Flux` classe: One star measured for the SQM: HFD, SNR, flux and centre.
 - `HISTOGRAM_TOP` costante: Background histogram ceiling, ADU: brighter pixels are left out
 - `MAX_HFD` costante: HFD range of a star kept for the zero point, px.
 - `MEAN_OVER_MODE` costante: Background: the mean instead of the mode when over this many times the mode
@@ -2007,6 +2630,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `STARS_PER_PIXEL` costante: Stars tried: 730 on a 2328 x 1760 frame, the brightest; fainter ones add noise.
 - `STAR_FLOOR_SIGMA` costante: Least summed star signal, in sky noise sigmas.
 - `WIDE_RANGE` costante: Data top at or under this, or over this many times 16 bit: rescaled to 16 bit
+- `Wcs` classe: A solved frame's linear WCS: reference point and CD matrix, with projections both ways.
+- `Wcs.scale_arcsec` metodo: Pixel scale in arcsec/px as ASTAP's cdelt2, from CD1_2 and CD2_2 only.
+- `Wcs.to_pixels` metodo: Gnomonic projection to pixels counted from 0; SIP not used.
+- `Wcs.to_sky` metodo: Inverse gnomonic projection: pixels counted from 0 to RA and Dec in degrees.
 - `ZENITH_EXTINCTION_MAG` costante: Extinction subtracted so the correction is zero at the zenith, mag.
 - `_catalogue_stars` funzione: Up to four areas, each read bright to faint until its quota of stars on the frame.
 - `_centre` funzione: Centre of gravity of the lit pixels; the box shrinks until the star fills 2/9 of it.
@@ -2029,6 +2656,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `BIAS` costante: The declared bias, ADU, of a camera at an offset
 - `INSERT` costante: Writes a shot's sky brightness row: outcome, zero point, sky, bias, SQM, time taken
 - `PENDING` costante: SQM_SHOTS is a constant: nothing from outside in the text
+- `SqmResult` classe: What the SQM stage wrote: how many frames got a sky brightness row.
 - `_BIASED_SHOTS` costante: Measured sky brightness rows of a camera at an offset, with what recomputing them needs
 - `_FORGET_BIAS` costante: Drops the bias of a camera at an offset
 - `_HEIRS` costante: Spellings without a bias whose siblings (same camera of the page, same offset) have one bias
@@ -2044,6 +2672,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/star_catalogue.py
 
+- `Area` classe: One area file of an ASTAP star database: number, name and edges in degrees.
 - `CODES` costante: Gaia BP catalogues in ASTAP's own order (select_star_database). v50 is Johnson V: another band.
 - `DEC_EDGES` costante: Ring edges, polar caps half a ring
 - `DEC_STEP` costante: Degrees per unit of a record's Dec.
@@ -2054,6 +2683,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `RA_STEP` costante: Degrees per unit of a record's RA.
 - `RING_CELLS` costante: Cells per ring from the South pole
 - `RING_DEG` costante: Dec height of a ring
+- `Stars` classe: Catalogue stars read from the database: RA, Dec and magnitude arrays.
 - `area_of` funzione: area_and_boundaries1476: the area and how far its edges are.
 - `catalogue_in` funzione: The first Gaia BP catalogue there, as ASTAP looks for it; none: None.
 - `decode` funzione: One area file, bright to faint as stored. Records of 5 or 6 bytes; colour, 6th, unread.
@@ -2064,9 +2694,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/pipeline/stars.py
 
 - `APERTURE_FWHM` costante: Aperture radius in estimated FWHM: a Moffat beta 2.5 holds 99% of its flux there.
+- `Across` classe: What every frame with a sky has, stars or not (field.py).
 - `DEBLEND_LEVELS` costante: Its thresholds still build a tree, and a frame-wide faint web overflows it: one, no tree.
+- `Estimates` classe: Noise and PSF signal Image Analysis reads; a colour frame's from Debayer, per CFA channel off the raw data (ImageAnalysis par. 2.1.4-2.1.5).
 - `GRID` costante: Stars spread over the field, not the brightest: a 3x3 grid, 60 a cell, across the flux ranking.
 - `MIN_AXIS_RATIO` costante: Least minor-to-major axis ratio for a star to count in the HFD; the shape and inspection use the others too.
+- `Measured` classe: A frame's star measures: counts, median HFD, background, noise, shape and inspection.
 - `NO_DEBLENDING` costante: sep deblend contrast that turns deblending off
 - `PER_CELL` costante: Stars taken per grid cell.
 - `RADII` costante: radii sampled per star; half flux interpolated between two
@@ -2074,6 +2707,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `SATURATED_SHARE` costante: Share of saturation a kept star's peak stays under.
 - `SUBPIX` costante: Subpixel samples per pixel side in the aperture sums.
 - `THRESHOLD_SIGMA` costante: Star detection threshold, in noise sigmas over the sky
+- `TooFewStars` classe: A frame with too few stars kept for an HFD: counts, background, noise and shape only.
+- `_SepStars` classe: sep's stars on the sky, for the HFD and the shape.
+- `_Sky` classe: sep's sky and the images on it; the structure map's noise.
 - `_alone` funzione: No other detection within `room` of each candidate. Neighbours from a strip sorted on x: memory linear in the detections, not a table of every pair (dense fields hold 20k+).
 - `_by_channel` funzione: The three channels' estimates side by side, mid-ranged.
 - `_channel_stars` funzione: A channel's MRS noise, stars, M* N* and scales; M* N* and scales beside the stars.
@@ -2103,6 +2739,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `FLOOR_S` costante: least learnt time limit, seconds
 - `LEVEL` costante: one-sided level of the time bound
 - `MIN_SOLVED` costante: fewest successes before a limit is learnt
+- `Mode` classe: How ASTAP is launched, each with its own learnt time limit: with a position hint, or blind.
 - `RECENT` costante: latest successes only: a new ASTAP or catalogue moves the times
 - `_FAILED_BLIND` costante: Longest blind launch, seconds, that found no solution on this machine
 - `_SOLVED` costante: the launch that decided is blind when it had no pointing: step blind, or no hint at all
@@ -2119,6 +2756,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `BINNED_SIDE` costante: Target largest side of the binned frame trails are searched on, in pixels
 - `BRIGHT_SCALE` costante: Star mask disk scale for the brightest stars.
 - `BRIGHT_SHARE` costante: Disks proportional to the stars, three times larger for the brightest 2% (spikes).
+- `BinnedSky` classe: The binned copy with its tile background off: all the count needs but the stars.
 - `CHORD_SHAPES` costante: frame shapes whose chords stay kept, 17 MB each at 26 MP
 - `EXAMINED_REACH` costante: degrees, px: one candidate's neighbours are not examined again
 - `FINE_ANGLE_DEG` costante: refinement steps over one Hough step each way
@@ -2139,6 +2777,15 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `STRADDLE_PX` costante: Offset each side of a line sampled for a straddling flagged pixel, binned px.
 - `TILE_PX` costante: Background tile side, in binned pixels
 - `_EIGHT` costante: 3x3 ones kernel: a flagged pixel plus its eight neighbours, diagonals included; over 1 means not alone.
+- `_Frame` classe: A frame prepared for the trail search: binned residual, flagged and open pixels, noise, run length.
+- `_Hough` classe: Votes of the flagged pixels per (angle, distance), summed over distance +-NEAR_PX, and how many a line of the flagged density would get.
+- `_Hough.__init__` metodo: Votes the flagged pixels into the line space and sets the votes a chance line would get.
+- `_Hough._score` metodo: (n - e) / sqrt(e), Poisson on the expected count; -inf where no run can pass.
+- `_Hough._votes` metodo: Votes per angle and distance of the given pixels, each summed over its NEAR_PX neighbours.
+- `_Hough.best` metodo: The most significant line not examined yet; None: none could pass.
+- `_Hough.examined` metodo: Neighbours of a candidate are the same line; across 0 / 180 degrees distance flips.
+- `_Hough.remove` metodo: An accepted trail's votes out; what was examined stays examined.
+- `_Line` classe: A straight line in the binned frame: the angle of its normal and its distance from the origin.
 - `_accepted` funzione: Whether a candidate line is a trail: a long enough flagged run, thin across.
 - `_background` funzione: Tile medians, bilinear between the tile centres, flat past the outer ones.
 - `_binned` funzione: Means of factor x factor blocks; usable: every sample valid, 3 binned px from any not.
@@ -2156,11 +2803,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/transparency.py
 
+- `Extinction` classe: One frame's extinction: relative to the series, and from clouds after Bouguer's law.
 - `MAG` costante: Magnitudes per decade of flux.
 - `MAX_SATURATED` costante: The median holds the same stars while under 40% of its window saturate.
 - `MIN_FIT_FRAMES` costante: Fewest frames with an air mass for the extinction fit.
 - `MIN_SPAN` costante: Least air mass range for a fitted slope; narrower, only the constant is fitted.
 - `SATURATED_SHARE` costante: Saturated: peak at 3/4 of the frame's highest pixel or more.
+- `SeriesFrame` classe: One frame of a transparency series: its flux ladder, exposure and air mass.
+- `Transparency` classe: A series' transparency: the window used, the extinction coefficient and each frame's extinction.
 - `WIDTH` costante: Windows of 50 consecutive ranks by decreasing flux, from STARTS.
 - `_bouguer` funzione: Delta m = a + k X on the frames with both, residuals the clouds (eq. 31).
 - `brightness_ladder` funzione: Per star its flux (NaN or <= 0: no rank) and saturation. The windows the frame holds, each the median log10 flux, saturated stars over every other of their window.
@@ -2182,6 +2832,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/pipeline/walk.py
 
+- `EntryKind` classe: What walk does with listing entry.
 - `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS` costante: Windows attribute of a file whose data downloads when read.
 - `FILE_ATTRIBUTE_RECALL_ON_OPEN` costante: Online-only placeholder downloads when opened. Windows, *File Attribute Constants* (Microsoft): RECALL_ON_OPEN shows only in listing: flag read from it, not from separate stat.
 - `FITS_EXTENSION_RE` costante: SBIG convention extensions, plus tile-compressed `.fz` (fpack)
@@ -2190,6 +2841,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `PLATFORM` costante: Tests set it to exercise every branch on any machine.
 - `SERVICE_FOLDERS` costante: Bins and snapshots that carry no dot nor attribute (NAS over Docker, Windows disk on Linux): by documented name, owner's exception to ADR 0031. Bin holds deleted frames, snapshot copies.
 - `SF_DATALESS` costante: Mac, in `st_flags`
+- `Walk` classe: What walk saw: FITS on disk and what it left out, each sorted. `unreachable`: folders not opening, links with target gone (file or folder: unknowable).
 - `_NOT_ON_DISK` costante: Per system: stat field, bits meaning "not on disk". Linux has none.
 - `_PACKED` costante: `.fits.gz` names its content too
 - `_apple_double` funzione: `._M42.fits` twin macOS writes beside each file on stick or NAS: Finder metadata, not FITS. Without this, every frame passed through a Mac counts unread.
@@ -2210,10 +2862,18 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/place.py
 
+- `CoordsSource` classe: Where the site's coordinates come from, said beside them (tavola v82, Impostazioni).
 - `ELEVATION_URL` costante: Elevation: Copernicus 90 m terrain model, free, no key, to be credited. Sky: World Atlas artificial zenith brightness, free personal key (500 requests a day), to be credited.
+- `ElevationSource` classe: Where a site's elevation came from: written by the user or asked to the service.
+- `Located` classe: Anything with coordinates: a site, or a candidate place.
+- `Located.latitude` metodo: The latitude in degrees, or None when unknown.
+- `Located.longitude` metodo: The longitude in degrees, or None when unknown.
+- `Place` classe: A place found by name: a candidate, not a site.
 - `SEARCH_MIN_INTERVAL_S` costante: The search service's policy allows one request a second: a condition of the service, so it holds for every caller, not only the route.
 - `SEARCH_URL` costante: places by name, OpenStreetMap
 - `SKY_URL` costante: artificial sky brightness at a point
+- `SkyKeyCheck` classe: The answer of a sky brightness key check: ok, refused, unreachable, bad answer, spent today.
+- `SkySource` classe: How a site's sky brightness is known: SQM written by the user, the light-pollution service, the Bortle class chosen, or the measure on the frames adopted.
 - `_KEY_PROBE` costante: Any point answers a number with a good key; this one is not a user's place.
 - `_KM_PER_DEGREE` costante: A degree of arc on the mean-radius Earth, not a measure of the place.
 - `_ZONES` costante: known time zone names, read on first use
@@ -2242,6 +2902,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `BIWEIGHT_FIT_ITERATIONS` costante: a fit still moving stops there
 - `BIWEIGHT_ITERATIONS` costante: Most steps of the biweight location.
 - `BIWEIGHT_TOLERANCE` costante: Biweight stops when its estimate moves less than this, relative (MADs for the location).
+- `Bounds` classe: A relative bound: the median, its Qn and the low and high limits around it.
 - `CHAUVENET_EXPECTED` costante: Robust Chauvenet, two-sided: median and 68.3-percentile deviation, then mean and standard deviation; a value goes when N P(>|z|) < 0.5.
 - `CHAUVENET_MIN` costante: Under this many values nothing is rejected: the factors run away (N = 2: 6.5).
 - `DEVIATION_PERCENTILE` costante: Share of absolute deviations whose largest is the median stage's sigma.
@@ -2275,12 +2936,16 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/selection/aside.py
 
+- `SetAside` classe: How a frame is set aside by the app: moved to the discard folder, or deleted.
 - `_ASIDE` costante: frames out, and how
 - `_MARK` costante: Deleted until a file of the frame comes back after (restored from the trash: its move row says where it is). Moved while a file went there and no present one is anywhere else.
 - `mark` funzione: Caller's transaction. True: a frame left the hours, came back, or turned moved <-> deleted (a deleted one leaves the Misure's medians too, #141).
 
 ## backend/astrolog/selection/disk.py
 
+- `DiskError` classe: Raised when a file move on the disk fails; carries the failure's reason.
+- `DiskError.__init__` metodo: Keeps the failure, its code as the message.
+- `Failure` classe: Why a file move on the disk failed: a file in the way, other disk, read only, in use, gone.
 - `_NO_LINKS` costante: a disk without hard links (FAT, exFAT, some shares): the move falls back to a rename
 - `_POSIX` costante: POSIX errno of a failed move, as the failure the page says.
 - `_WINDOWS` costante: access denied 5, not same device 17, write protect 19, sharing violation 32, lock violation 33
@@ -2292,8 +2957,15 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/selection/files.py
 
 - `FOLDER` costante: <radice>/scartate/<same path>: WBPP's "+ Directory" goes down into it
+- `Outcome` classe: `done`: frames all of whose files went; `failed`: the first reason of each other one.
+- `Plan` classe: What Elimina would delete: the confirmation's frames, bytes, folders, trash per root.
+- `Refusal` classe: Why a file gesture refuses a frame: not a light of the selection, or not in the discard folder.
+- `TrashChangedError` classe: The trash of a root is not the one the user confirmed: nothing was deleted.
+- `TrashChangedError.__init__` metodo: Keeps the deletion plan just recomputed, each root's trash as it is now, to ask again.
 - `_DELETED` costante: Records a frame deleted from disk, at the latest scan, to the trash or for good.
 - `_FILES` costante: A frame's present files: root, path, size, and where Riporta takes each back if moved.
+- `_File` classe: A frame's file on the disk: its root, relative path, size and where it was before a move.
+- `_File.path` metodo: The file's full path: root and relative path joined.
 - `_GONE` costante: A deleted file's row marked gone, as of the last scan.
 - `_IN_SELECTION` costante: Whether a frame is in the applied selection, not only in a draft.
 - `_MOVED` costante: A file's new path in its root.
@@ -2316,16 +2988,38 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/selection/formula.py
 
+- `Expression` classe: A formula that reads: `evaluate` says True (goes), False (stays) or None (no say).
+- `Expression.evaluate` metodo: Runs the formula on one frame's values: True goes, False stays, None no say.
+- `ExpressionError` classe: A formula that does not read: the problem and the word or sign it is about.
+- `ExpressionError.__init__` metodo: Keeps the problem and the word it was found at.
+- `GroupStat` classe: Group statistic after `_`: dispersion is Qn (ADR 0039), `_mad` its old name.
 - `MAX_DEPTH` costante: parentheses or minus signs one inside the other; Python's stack holds ~90
+- `Measure` classe: Frame measures the formula reads; columns live in selection.measures.
 - `NAMES` costante: Italian names and SubframeSelector names, lower case, as the board reads them (v63 2.1).
+- `Problem` classe: Why a formula does not read; the page says it with the board's words.
 - `SUFFIXES` costante: Suffixes after `_` naming a group statistic, as the user types them.
 - `_COMPARE` costante: glifo-ok: the board's signs
 - `_DIGRAPHS` costante: glifo-ok: the board's signs
 - `_NUMBER` costante: a number, decimal point or comma
+- `_Node` classe: A number (`num`) or a comparison (`test`), never both.
 - `_ONE_CHAR` costante: glifo-ok: the board's signs
 - `_PRODUCT` costante: Operators of the two precedence levels: product binds tighter.
+- `_Parser` classe: Recursive descent, the board's order: o < e < compare < + - < * / < unary minus.
+- `_Parser.__init__` metodo: Starts at the first token, with no measure used yet.
+- `_Parser._atom` metodo: Parses a number, a measure or a bracketed formula; raises when the text ends or a token is wrong.
+- `_Parser._binary` metodo: Parses a left-to-right chain of operands joined by the given arithmetic operators.
+- `_Parser._both` metodo: Parses comparisons joined by "e" (and).
+- `_Parser._comparison` metodo: Parses a sum, compared with a second one when a comparison operator follows.
+- `_Parser._is` metodo: Whether the current token is this operator.
+- `_Parser._joined` metodo: Parses operands joined by a logic word; raises when one side is not a comparison.
+- `_Parser._op` metodo: The operator under the cursor, None at the end or on a number or measure.
+- `_Parser._product` metodo: Parses factors joined by multiplication or division.
+- `_Parser._sum` metodo: Parses terms joined by addition or subtraction.
+- `_Parser._unary` metodo: Parses a minus sign before an atom, any number of times.
+- `_Parser.either` metodo: Parses the whole formula: alternatives joined by "o" (or), the lowest precedence.
 - `_SIGNS` costante: glifo-ok: the board's signs
 - `_SUM` costante: Operators of the two precedence levels: product binds tighter.
+- `_Token` classe: One token of a formula: an operator, a number, or a measure with its group statistic.
 - `_WORD` costante: glifo-ok: accented letters of Italian words
 - `_arith` funzione: Sum, difference, product or quotient of two terms; None if a term is missing or on x/0.
 - `_check_depth` funzione: The parser's nesting counted on the tokens before any recursion: the verdict never spends the stack, whatever wraps each call (mutmut, a debugger).
@@ -2341,6 +3035,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/selection/gestures.py
 
 - `CHOICE_FIELD` costante: declaration field of a frame's Scarta/Tieni by hand
+- `Choice` classe: A frame's choice by hand in the selection: discard or keep.
+- `Draft` classe: A group's draft of the selection: its rules and the formula text with its switch.
 - `_APPLIED_EXPRESSION_GOES` costante: On Applica: the applied formula is deleted when the draft has one.
 - `_APPLIED_RULES_GO` costante: On Applica: the applied rules of the measures the draft names are deleted.
 - `_DRAFT_EXPRESSION` costante: Inserts a group's draft formula: group keys, text, on/off.
@@ -2362,6 +3058,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `COLUMNS` costante: Columns `of` reads, for a query that joins pipeline_previews AS pv, selection_references AS sr and the frame's card file AS pf.
 - `JOINS` costante: Joins of a frame (`f`) to its preview row and its group's reference curve, for `COLUMNS`.
+- `PreviewReason` classe: Why a frame has no preview: compressed, colour matrix not RGB, unsupported, unreadable, gone.
+- `PreviewState` classe: Whether a frame's preview is ready, will be written next round, or never.
 - `_REASONS` costante: a preview outcome that will never be written, as the reason the page says
 - `_never` funzione: A preview that will never come: state and "same for all" none, with the reason.
 - `of` funzione: {state, reason, same}: `same` is ready only when the "same for all" picture is on the curve rewrite chose for the frame's group. A dict, not a sqlite3.Row: exact key names.
@@ -2370,6 +3068,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `AIRMASS` costante: chart only, beside the rows' measures
 - `CHART` costante: the chart's measures: the board's rows and the two sizes
+- `GroupRow` classe: A selection group's row with its setup's title, for the group list.
+- `GroupRow.keys` metodo: The group's rig, filter and group keys.
+- `GroupRow.summary` metodo: The group as the page shows it: object, setup, filter, exposure, camera settings and counts.
 - `SKY_BRIGHTNESS` costante: chart only, beside the rows' measures
 - `_BOUNDS` costante: A group's written bounds per measure, applied or draft.
 - `_BY_ID` costante: Selection groups in creation order.
@@ -2402,9 +3103,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `DISCARD_STATES` costante: to discard: rows, formula or hand
 - `EXPRESSION_RULE` costante: the `rule` of a verdict the user's formula gives
+- `Stats` classe: One measure's statistics in a group: median, Qn dispersion, minimum, maximum and count.
 - `_BOUNDS` costante: Columns of `selection_bounds`: each row's bound in a group, or why it is silent.
+- `_Bound` classe: A row's bound in a group; None with why it is silent.
 - `_FRAMES` costante: Columns of `selection_frames`: each frame's state in its group, applied and draft.
 - `_GROUPS` costante: Columns of `selection_groups`: a group's keys, settings, frame counts and FWHM floor.
+- `_Group` classe: A selection group being rewritten: key, shots, arcsec flag, statistics per measure.
+- `_Judging` classe: One pass on a group: rows switched on with their bounds, its formula, applied or draft.
+- `_Out` classe: The rows a selection rewrite writes at its end: groups, statistics, frames, verdicts, bounds.
 - `_STATS` costante: Columns of `selection_group_stats`: a group's statistics per measure.
 - `_VERDICTS` costante: Columns of `selection_verdicts`: why a frame goes or is at the limit, row by row.
 - `_arcsec` funzione: Whether the group's FWHM reads in arcsec: every measured frame has it so.
@@ -2428,10 +3134,17 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/selection/rules.py
 
 - `AT_LIMIT_QN` costante: Width of the "at limit" band on the good side of a relative bound, in Qn.
+- `Comparison` classe: The comparison operator of a selection rule: over, under, or either with equal.
+- `Comparison.upward` metodo: Whether the comparison is over (> or >=): a relative bound then sits above the median.
+- `Kind` classe: How a selection rule's threshold is set: relative to the median in Qn, or a fixed value.
 - `MOON_SEPARATION_START` costante: Start bound of the Moon separation rule, degrees: discard closer than this.
+- `Origin` classe: Which layer a row comes from: the page says "cambiata per questo gruppo" for `group`.
+- `Outcome` classe: What a selection rule says of a frame: discard it, or keep it at the limit of the bound.
 - `RELATIVE_START` costante: Start k of a relative rule: discard beyond median +/- k Qn.
+- `Rule` classe: One row; amount is k for a relative rule, the value else.
 - `STARTS` costante: The board's rows in its order; starts equal for every setup (ADR 0032, 0039, v63 2.1).
 - `TABLES` costante: Where a setup's starts and a group's rows and drafts are written: rules, then formula.
+- `Written` classe: The formula that holds for a group, as written, with its layer.
 - `_ALTITUDE_START` costante: Factory altitude row; `starts_of` reads the saved `planner_alt_deg`.
 - `_EXPRESSION` costante: The setup's formula, then the group's, then the draft's if asked: the last one holds.
 - `_ROWS` costante: A setup and filter's rule rows, then its group's, then the draft's if asked: last one wins.
@@ -2452,6 +3165,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/selection/shots.py
 
 - `PERCENT` costante: moon illumination is stored 0..1, the rows read percent (v63 2.1)
+- `Shot` classe: A frame as the selection judges it: group, measured values, FWHM and HFD in px and arcsec, rule keys, and air mass and sky brightness for the chart.
+- `Shot.value` metodo: The frame's value of a measure; FWHM and HFD in arcsec or pixels as asked.
 - `_COLUMNS` costante: Measure -> SQL; FWHM and HFD come in both units, the group picks one (`Shot.value`).
 - `_FRAMES` costante: Light originals with object and setup, not deleted: group keys, units, sky and every measure.
 - `_MEASURE_SQL` costante: The select list of every measure, each named by its formula word.
@@ -2463,6 +3178,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/selection/starts.py
 
+- `Starts` classe: A setup's selection starting rules in the board's order, and its formula with its switch.
 - `_CHANGED` costante: Setups with a start saved in Impostazioni: a setup rule row or a setup formula.
 - `_EXPRESSION_GOES` costante: Deletes the setup's formula.
 - `_EXPRESSION_IN` costante: Writes the setup's formula, applied: text and on/off.
@@ -2485,6 +3201,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `MNT_LOCAL` costante: a local volume, not a share
 - `_BIT_BUCKET` costante: Registry key of the Recycle Bin's settings, one subkey per volume GUID.
 - `_POLICY` costante: NoRecycleFiles
+- `_StatFs` classe: The macOS statfs record, read for the flag saying a folder is on a local volume.
 - `_existing` funzione: The path itself or its nearest parent that exists; None if none does.
 - `_mac_local` funzione: Whether the folder is on a local macOS volume, not a share: then it has the Trash.
 - `_top` funzione: The mount point: the highest folder on the same device.
@@ -2502,6 +3219,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_NIGHTS` costante: Every evening with an applied selection frame, and how many frames it has.
 - `_RANK` costante: a passband's place in the tab order
 - `_ROWS` costante: Applied selection frames of the given nights: state, group, seconds, bytes, folder, past folder.
+- `_Row` classe: One frame of a selection tab: state, group, exposure, size, set-aside flag and folders.
+- `_Row.came_from` metodo: The folder the frame was moved from, or None if the app did not move it.
+- `_Row.discard` metodo: Whether the frame is to discard and not yet set aside.
+- `_Row.folder` metodo: The frame's folder on the disk now, or None without a root.
+- `_Row.kept` metodo: Whether the frame is kept and not set aside.
+- `_Tab` classe: Frames of one tab, over one or more groups.
+- `_Tab.first` metodo: The tab's first group.
 - `_VARIES` costante: A tab's flag and the group column it shows when tabs of one filter differ in it.
 - `_blocks` funzione: Per object and setup (their ids: two names can be alike), a row per filter tab; the flags of the block's own tabs.
 - `_count` funzione: Beside `_tab_out`, which says the frames.
@@ -2523,6 +3247,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `COORDINATES` costante: The user's answer "these coordinates are that site", as `spine.declarations` writes it.
 - `COORDINATES_SITE` costante: field of that answer holding the site's name
 - `SAME_PLACE_KM` costante: Below this the header's coordinates and the site's are the same place: two decimals already move a coordinate by 1.1 km, and a consumer GPS errs by metres. Beyond it, ask.
+- `Site` classe: A declared site as the rules read it: the columns of `_SITE`.
+- `Site.horizon_at` metodo: The horizon as altitude by azimuth from the imported points, or None without a horizon.
+- `Site.of` metodo: A site from its database row, the horizon decoded from JSON.
+- `Site.place` metodo: What a night's sky here is computed from: a key for the rows written from it.
+- `SiteMiss` classe: Why a place has no site: the same codes the nights use.
 - `_SITE` costante: Reads sites as `Site` wants them, the horizon's points as JSON.
 - `_said_name` funzione: A declared site name, only when it is a non-empty string.
 - `_site` funzione: A site from a `_SITE` row; None for no row.
@@ -2550,6 +3279,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/added_objects.py
 
+- `OnlineNotFoundError` classe: Nothing to add: never asked, not found, or found as a catalog entry (answered by slug).
 - `_ADD` costante: Writes an added object, replacing the one with its key.
 - `_BY_KEY` costante: An added object's name, place and type, by its key.
 - `add` funzione: Its app key. Only an answer that found it (with its place: `online_lookups` CHECK), and landed on no catalog entry.
@@ -2559,15 +3289,20 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/spine/archive.py
 
 - `BASE` costante: The row columns as a SELECT list on alias `r`.
+- `Criteria` classe: What the bar asks: q, key, catalogs, constellations, types, forms, projects ask the row; filters and `scope` its frames. Values of one field are either, fields hold together.
 - `FOLDED` costante: SQL template: column `{}` lower case without spaces matches a `LIKE` pattern.
+- `Form` classe: How many productions a row has, or whether it is a mosaic (sheet, "Produzioni").
 - `LEFT` costante: Frames, seconds and untimed of the unresolved frames, counted live.
 - `NAMED` costante: Any name of object `{o}`, its own or its catalog's designations; the search bar asks it too.
+- `Named` classe: What a name found, as the search bar reads it (`search._named`): objects and mosaics.
 - `OF_NAME` costante: SQL: the written name of a declared mosaic target, NULL if it is a slug or blank.
 - `OF_SLUG` costante: SQL: the catalog slug of a declared mosaic target, NULL if it is a written name or blank.
 - `ORDERS` costante: By name is catalog then number, or `M 13` would follow `M 103`; `NOCASE` or `vdB` follows `WR`. The row key always closes, or two consecutive pages could repeat or skip a row.
+- `Order` classe: How the archive list is sorted: by name, by hours, or by most recent night.
 - `PAIR` costante: How many optics and camera pairs the row's frames have, as `productions.py` groups them.
 - `PRODUCTIONS` costante: SQL: how many optics-camera pairs (`PAIR`) row `r`'s frames have, `{scope}` narrowing them.
 - `PROJECT_STATES` costante: SQL condition for each project state of the 'Progetto' filter.
+- `ProjectState` classe: Whether the row has a finished project (tavola v83, filter 'Progetto'): an open one has left the Archive.
 - `ROWS` costante: Archive rows counted live from the frames: objects alone plus confirmed mosaics, as `r`.
 - `ROW_COLUMNS` costante: What a row says of itself, live in `ROWS` or written in `archive_rows` (ADR 0048).
 - `ROW_OF_FRAME` costante: The row a frame belongs to, as `ROWS` keys it.
@@ -2624,6 +3359,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/archive_criteria.py
 
+- `Key` classe: In the sheet's order (Archivio.dc.html 133, 'Progetto' last since v83).
 - `_A_MOSAIC` costante: the key `archive.ROW_OF_FRAME` gives a mosaic
 - `_FRAME_FACTS` costante: (value, label, order, owner, link) of what the frames carry: the small table that holds the value, and how a frame `f` reaches it.
 - `_IN_CRITERIA` costante: Field of `Criteria` each other key chooses.
@@ -2649,7 +3385,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/archive_finished.py
 
+- `Done` classe: When a frame's holder finished: its project's end day, or for an offered pair the last night read before the answer (shown as month only); the project id, None for a pair.
 - `FINISHED_ROWS` costante: a row with a production all finished: the label, and the criterion 'progetto finito'
+- `Seen` classe: A frame of the Archive and who holds it: a project, a pair of the offer, or nobody.
 - `_COLUMNS` costante: Columns of `archive_finished`: a row's setup, when its project finished, whether all done.
 - `_PRODUCTIONS` costante: Finished productions of the listed rows, latest end first.
 - `_done` funzione: When a frame's holder finished: its project's end day, or its pair's night; None if open.
@@ -2676,6 +3414,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/backup.py
 
+- `BackupError` classe: The file is not a backup this app can read.
 - `FILE_NAME` costante: Name of the answers file, next to the database.
 - `VERSION` costante: Format version of the answers file; another version is not read.
 - `_ANSWERS` costante: Sections of the file that hold answers: any one filled makes a backup worth offering.
@@ -2700,6 +3439,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_SITE_WHERE` costante: A site's coordinates and time zone, by name.
 - `_STANDARD_MOVES` costante: Clears a standard from the other filters: one filter per standard.
 - `_STAYS_HERE` costante: Not in the export: a declared solver path beats the search, and wrong elsewhere it stops it.
+- `_Table` classe: A table the backup is offered back into: its name, columns and the key a row is updated on.
 - `_WRITING` costante: The user's requests and the end of a scan both write the file, from different threads.
 - `_filter` funzione: A filter for the file: its card fields and its bands.
 - `_folder` funzione: With the files that tell it apart on another machine; a folder not yet read keeps the sample it came back with.
@@ -2756,6 +3496,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `BANDS` costante: Moon choices a part is computed for.
 - `NO_MOON` costante: the Criteri's "does not count": no Moon rule, then each `MoonBand`
+- `Objects` classe: Catalogue entries and added objects: keys with RA and Dec arrays in degrees.
+- `Part` classe: A matrix of one night or of the year, objects on the last axis.
 - `SECTORS` costante: How many direction sectors the sky is cut into, from north.
 - `SECTOR_DEG` costante: Width of one direction sector, degrees.
 - `STEP_DEG` costante: Step between the Criteri's minimum altitudes, degrees.
@@ -2767,6 +3509,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_DROP_PART` costante: Deletes one stored part of the catalogue sky, by part name.
 - `_DROP_SKY` costante: Deletes every stored part of the catalogue sky.
 - `_DROP_TONIGHT` costante: Drops tonight's per-object points.
+- `_Night` classe: One night's sky for the catalogue: instants, positions, floor, twilight bands, Moon. Also the Moon's distance to each object and the site's zone.
 - `_OBJECTS` costante: Every catalogue entry and added object: key, RA and Dec in degrees, by key.
 - `_READ` costante: One stored part of the catalogue sky, by name.
 - `_TONIGHT` costante: One object's points tonight: highest, culmination, Moon distance, each band's rule.
@@ -2802,6 +3545,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/spine/chain.py
 
 - `ORDER` costante: The pipeline stages in the order they run.
+- `Reading` classe: The scan's work, and who hears when a folder's reading begins.
 - `_AFTER_THE_SKY` costante: what a sky sends back (schema `asks_type_sky_*`), in the order the worker runs them
 - `_detach_waiting` funzione: Here because the scan cannot reach the other stages' stores.
 - `_scan_one` funzione: One folder's scan events; `on_folder` called before the first, not at all without one.
@@ -2838,6 +3582,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `OUT_OF_PROJECTS` costante: Frames no open project holds (archivio.md: the Archive shows finished work).
 - `PIECE_FRAMES` costante: SQL: every (piece, frame) pair, through the rig or the frame's own columns.
 - `SHOWN_NIGHT` costante: A night on `n` whose frames the Selection all set aside leaves the lists; one with no frame yet (declared, waiting for a stage) stays as before.
+- `Scope` classe: Which frames count when the user narrows by years (night dates), site or gear: a row tells what was asked. Values of one field are either; fields hold together.
+- `Scope.sql` metodo: `(" AND ...", values)` on frames `f`, or `("", [])` when nothing narrows.
+- `Subject` classe: What a count is grouped by: object, night, archive, rig, filter, mosaic, proposal, row, instrument.
 - `UNTIMED` costante: SQL aggregate: how many frames lack an exposure time, as `untimed`.
 - `_OF_MOSAIC` costante: SQL: frame `f` belongs to row `r`'s mosaic.
 - `_ONE_COLUMN` costante: The column is derived from the link, so it can never be written differently from its `WHERE`.
@@ -2855,13 +3602,19 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `ALIAS_KINDS` costante: The kinds the spine creates from a header: without a rule, a renamed piece comes back doubled on the next night. `filter` and `object` stay out: they map a spelling, never merge two.
 - `CAMERA_SPECS` costante: Camera fields the files can also tell: the user's word lives here, since the column is detected and the spine recomputes it.
+- `CameraType` classe: The words of the `instruments.camera_type` CHECK: the sensor. What sat in front when the file is silent is the signature's answer (`spine/signature.py`).
+- `EntityType` classe: The words of the `declarations.entity_type` CHECK.
 - `FOLDER_TYPE` costante: Whether frames that do not say what file they are are a light or a calibration.
 - `FRAME_OBJECT` costante: Field of a frame's answer on what object it shows.
 - `MOSAIC_FIELD` costante: Field of the user's answer on a proposed mosaic.
+- `MosaicAnswer` classe: A no is an answer, or accepting would silence a wrong proposal; a yes is written as the target (`object_answer.target_value`). Not in `mosaic`: proposals must not import geometry.
 - `NAME_KEYED` costante: Answer tables keyed by name, each with the key columns it carries.
 - `NAME_KEYED_DERIVED` costante: Derived, keys written in: a rename requeues nothing, so they follow at once too. `project_offers` is not here: a merge would collide on its key, and `project_frames` rewrites it.
 - `NOT_SAME_AS` costante: The "not the same piece" answer on a camera: one field per other camera, its name in field and value, so it follows a rename or merge (`follow_not_same_as`).
 - `SIGNATURE_GEAR` costante: The field of each entity type's answer.
+- `SpellingTakenError` classe: That name is already a spelling of another filter of yours: the scan takes it there.
+- `TypeAnswer` classe: The user's answer on frames that do not say their type: lights or calibration.
+- `UnknownTargetError` classe: The answer points at a catalog entry that does not exist.
 - `_BOTH` costante: Both name keys: the setup's and the filter's.
 - `_FORGET_FILTER` costante: Forgets every header spelling tied to a filter.
 - `_RENAME` costante: Points a kind's header spellings at a new name.
@@ -2914,6 +3667,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `NONE` costante: Standard form meaning "no filter".
 - `OSC` costante: Standard form of the colour matrix as filter: no header writes it, so not a `StandardFilter`.
 - `STANDARD_ROWS` costante: The row a standard form means, as it is born: the names the app showed before the one list.
+- `Spelled` classe: What the scan wrote of a filter name: standard form, name, and whether an answer said it.
 - `_ADOPT` costante: Gives a filter a standard.
 - `_BROAD` costante: Standard forms of the broad bands, which become OSC on a colour camera.
 - `_BY_NAME` costante: A filter and its band, by name.
@@ -2948,6 +3702,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/frame_proofs.py
 
+- `FrameRig` classe: Optics and camera of some frames, as the user calls them: either can be missing.
+- `Proofs` classe: Evidence beside a To-confirm question: the nights of a group's frames and their optics-camera pairs with frame counts, most used first.
 - `_OF_OBJECTS` costante: What the triggers keep per object, night and rig (`object_proofs`): no frame is walked (#16).
 - `_WAITING_SKY` costante: A frame back in line for the solver: the sky has not looked at it yet.
 - `_assembled` funzione: Per owner: nights in order, optics-camera pairs by frames, most used first.
@@ -2962,6 +3718,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `FILTER_FRAMES` costante: Frames shot through a filter.
 - `FILTER_SPECS` costante: A filter card's physical fields: size, thickness, mounted, made for fast optics.
 - `INSTRUMENT_FIELDS` costante: Closed like the preference keys: a field that is not here does not get in.
+- `MergeRefusedError` classe: A merge the spine refuses, with its reason: the route maps it to 422. Any other `ValueError` is a fault and stays one.
 - `_DELETE_FILTER` costante: Deletes a filter, by id.
 - `_FILTER_BY_ID` costante: A filter's row, by id.
 - `_FRAMES_OFF_FILTER` costante: Unlinks every frame from a filter (filter_id set NULL), by filter id.
@@ -2993,6 +3750,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/gear_delete.py
 
+- `InRigError` classe: The optics or camera of a rig without frames: the rig is made of it.
+- `InRigError.__init__` metodo: Keeps the rigs made of the piece.
+- `InUseError` classe: Frames carry it: the route says how many and of which rigs.
+- `InUseError.__init__` metodo: Keeps how many frames carry the piece and through which rigs.
 - `_FILTERS` costante: Table of the filters.
 - `_OWN_FILTER` costante: A real filter's name.
 - `_drop` funzione: The derived rows go too, and the rigs' parts and numbers are written again.
@@ -3020,6 +3781,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `BAR_FLOOR_PCT` costante: A bar is never thinner than this, or a short one would vanish. board Attrezzatura, v82
 - `PART_KINDS` costante: Every kind of part a rig card lists, in the card's order: the words of the `rig_parts.kind` CHECK.
 - `USAGE` costante: What a usage row counts: frames, seconds, frames without exposure time.
+- `UsageRow` classe: A `gear_usage` row but its position, in the table's column order.
+- `UsageSubject` classe: The words of the `gear_usage.subject` CHECK.
 - `_ADD_ROW` costante: Writes one usage row; a rig's takes the next place in the rigs' order.
 - `_ALWAYS` costante: Optics, camera and spacers always have hours: they pass through the rig, which the spine derives from every frame. For the others it depends on the archive (`_with_hours`).
 - `_BARS` costante: Rigs and filters each one group, pieces by kind: the board's bars, on the most used of the group.
@@ -3056,7 +3819,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/spine/group.py
 
 - `COUNTS` costante: What the group stage counts in its done event.
+- `GroupReason` classe: Why a frame stays out of a session: a code, never a sentence.
 - `_MOON_FALLEN` costante: Log: the nights' Moon rows not written.
+- `_Placed` classe: Where a frame goes: the site, its night in the site's zone, whether the user said it.
 - `_lend_to_earlier` funzione: Earlier frames without a place near this round's nights: a site lent, or taken back. Detached first, or one now waiting keeps its old night; counted apart, the receipt counts this round.
 - `_lent` funzione: The site of the frames of its night that say where, if they name one (ADR 0026); each night is tried in its own site's zone. None: home, as for any frame without a place.
 - `_night` funzione: `declared` when the site came from the user's answer, even "I was home": such a night is moved by nobody, neither a home move nor the sweep, unless its site's zone changed (#16).
@@ -3138,6 +3903,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/spine/identify_bodies.py
 
 - `FAINTEST_TARGET` costante: What a frame aims at, at its instant: brighter than the BAA's lists, per kind. Without a magnitude (an MPC comet with no H) nothing says it was visible: not a target.
+- `InField` classe: The Sun, Moon or planet in a frame's field, and whether the site it was placed from is the frame's.
+- `MinorPointed` classe: A comet or asteroid in a frame's field and its distance from the centre.
 - `POINTED_CAP_DEG` costante: On a wide lens a quarter is degrees, and a comet of magnitude 18 sits in that much sky.
 - `POINTED_SIDE_FRACTION` costante: the inner half of the short side, across
 - `_off_centre` funzione: Squared tangent-plane distance of a body from the frame centre, degrees squared.
@@ -3147,7 +3914,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/identify_decide.py
 
+- `Branch` classe: Which path the identification took: a body, a moving object, name and sky, sky or name alone.
 - `DOUBT` costante: The only confidence that is a QUESTION: `high` is a way of knowing, not a doubt.
+- `Decision` classe: A catalog `slug` or a free `name`, never both; `nothing` carries neither. A body is a slug of `vocab.bodies`, named by the language at link time.
+- `IdentifyReason` classe: Why a frame got no object: no name and no sky, or the user said it is not an object.
+- `IdentityConfidence` classe: How sure a frame's object is: certain, high, low, or said by the user.
+- `IdentityMethod` classe: How a frame's object was found: coordinates, name, file name, ephemeris, or the user.
 - `_RANK` costante: Confidence ranking, from the best; `user` is absent, it never competes. only the order counts
 - `_between` funzione: True angular distance, not the difference of offsets from the center, which can cancel.
 - `_from_the_sky` funzione: Decision with sky candidates: name confirmed, name doubted, ambiguous, or sky alone.
@@ -3181,6 +3953,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `AMBIGUOUS_SEPARATION_DEG` costante: Fallback, only when neither candidate carries a size.
 - `CATALOG_PRIORITY` costante: Curated, well-known catalogs beat obscure ones; every code `designation.parse` gives has a tier.
 - `CATALOG_PRIORITY_DEFAULT` costante: Only for names the parser cannot read.
+- `Candidate` classe: A cone entry competing for a frame; `in_frame` is `None` without sky.
 - `NESTED_SCORE_RATIO` costante: Nested pair (one inside the other): asked only this close, else the piece is no rival.
 - `SCALE_CAP_DEG` costante: Ceiling of the radius that scales a candidate's separation, deg.
 - `SEP_FLOOR_DEG` costante: Floor: the solver's error, below which two candidates can't be told apart. Ceiling: a huge object need not "contain" half a constellation.
@@ -3264,6 +4037,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/mosaic.py
 
+- `Changes` classe: What a run did to the links: panels that took another rig, and where each panel stood before a merge moved it (None: born in the run), so a split gives the answer back.
 - `_BAND` costante: A rig's panels within a declination band.
 - `_DROP_DEAD_KEYS` costante: Clears frames' mosaic keys whose mosaic no longer has two panels.
 - `_DROP_MOSAIC` costante: Deletes a mosaic.
@@ -3277,6 +4051,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_MOSAICS_OF` costante: The mosaics of the listed panels.
 - `_NEW_MOSAIC` costante: Id of the mosaic with this key, created if new.
 - `_NEW_PANEL` costante: Opens a panel on a rig with its sky and radius.
+- `_Opened` classe: A panel, and the fingerprint of the frame that opened it: a new mosaic's last key.
 - `_PANELS_IN` costante: A mosaic's panels.
 - `_PANELS_LEFT` costante: The panels of the listed frames.
 - `_PANEL_COLUMNS` costante: The panel columns the placing reads.
@@ -3323,6 +4098,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/mosaic_geometry.py
 
+- `Relation` classe: How two solved fields lie: apart, overlapping, or one inside the other.
 - `SAME_POINTING_FRACTION` costante: Half-diagonal fraction: degrees would fit one focal length. N.I.N.A.'s dithering example is 1.2%, the narrowest panel step (half a field) 83%: a quarter leaves 20x margin one side, 3x the other.
 - `_between_circles` funzione: Without even the sides the radius is unknown, and it overlaps: a wrong proposal costs a click, a lost panel goes unseen.
 - `_between_rectangles` funzione: Separating axis theorem on oriented rectangles: rotation alone changes the answer. In A's sensor axes, so B keeps only its relative rotation; four axes are enough.
@@ -3333,6 +4109,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `LIVE` costante: A single panel is a subject shot normally. The rule for readers, answerers and the key sweep.
 - `PANEL_FRAMES` costante: The frames of the panels that count: whom a mosaic touches, and whom `mosaic_describe` names it after when the catalog has nothing.
+- `Proposal` classe: A mosaic as the page proposes it: the fields of `MosaicCandidate`.
 - `_MOSAICS` costante: Every live mosaic with its answer, panels, rig and frame counts.
 - `_RIG` costante: A rig changes panel by panel (`mosaic._stays`): the mosaic says the one of its longest panel.
 - `_SUBJECTS` costante: Each panel frames a different part of the complex, identified as a different object.
@@ -3354,7 +4131,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/mosaic_weight.py
 
+- `Flips` classe: Panels that started (`up`) or stopped (`down`) counting, and the mosaics of the latter.
 - `MIN_SHARE` costante: Equal time per panel or seams show (Astrophotography Magazine, Mosaic Images; Smart Scope Tonight, Mosaic Mode Explained; Chaotic Nebula). No number given: 25% of the longest panel doubles noise.
+- `Work` classe: A panel's frames, their seconds, and how many of them do not tell their time.
 - `_BY_MOSAIC` costante: The work of every panel of the listed mosaics.
 - `_BY_PANEL` costante: The work of the listed panels.
 - `_COUNTS` costante: Panel row keys.
@@ -3387,8 +4166,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/night_criteria.py
 
+- `Chosen` classe: What the page asks: the object's text and the choices per criterion.
+- `Key` classe: In the sheet's order (Notti.dc.html 249).
 - `NO_FILTER` costante: the one value, as the SQL and the readers write it
+- `NoFilter` classe: The key of the frames whose header names no filter: a choice of their own, last (sheet: "nessun filtro"); in the OpenAPI so the frontend's copy is checked against it.
 - `SKY_UNKNOWN` costante: Sky choice of a night without a weather verdict.
+- `Selection` classe: The nights that pass, newest first, and the criteria with their counted options.
 - `_FACTS` costante: Constant fragments, hence the `
 - `_FILTERS` costante: Every filter's name and band, in display order.
 - `_FRAMED` costante: SQL: frame `f` is on a night, not a copy, not set aside.
@@ -3440,6 +4223,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `COLUMNS` costante: Columns of a night's Moon row: what it was computed for, phase, dark time with and without Moon.
 - `VERSION` costante: a counter, not a rule
+- `_Night` classe: A night whose Moon row is stale: its date and the site's zone and coordinates.
 - `_STALE` costante: A row that is missing, or was computed for another formula, place, zone, date or rule floor.
 - `_darks` funzione: Dark and dark without the Moon over the floor, one call per site.
 - `_phases` funzione: One call to the sky, at midnight in the site's zone; without a zone, or outside DE421 (a header's wrong clock), no Moon.
@@ -3448,6 +4232,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/spine/night_rig.py
 
 - `NIGHT_OF` costante: In SQL, not `clock.night_date`: it must be the grouping key, and with the zone written in the date the two languages disagree.
+- `NightRig` classe: The camera a night names, and optics and focal only if the night says one.
 - `_IN_NIGHTS_OF` costante: Header camera names of every frame sharing a night with the listed frames.
 - `_RAW_OF` costante: The camera name as written in the header of each listed frame.
 - `_rig_of` funzione: The night's rig if one camera only; optics and focal only if they agree on every frame.
@@ -3459,6 +4244,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/nights.py
 
+- `AnswerAt` classe: Where a frame no night took is answered: one waiting for its site, or one with nothing to answer (no date), sent to the review page would find a list with nothing for it.
+- `Empty` classe: Why there are no nights: five reasons, five answers (`docs/domini/notti.md`).
+- `Observed` classe: What the weather's writer knows, passed in: the spine and `weather` do not import each other. `kind` of the observed rows; `arrives_on(night_date, zone)`, the day a young night's comes.
+- `SiteFrom` classe: Where a night's site comes from: the frames' coordinates, home for frames without them, or the user's answer in To confirm.
 - `_ANSWER_AT` costante: Where the user answers each reason a frame waits for its night.
 - `_FOLDERS` costante: Whether any folder is declared and not retired.
 - `_MONTHS` costante: Per night, for the months of a list: the hours of every night that passes, not of a page.
@@ -3496,6 +4285,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_FRAME_ID` costante: Extra key of the vanished-filter warning (`_FILTER_GONE`): frame id.
 - `_ID` costante: Frame row key: its id.
 - `_ROUNDS` costante: a frame put on a rig reads its camera's pixel: its focal can move it once more
+- `_Round` classe: Decided once before writing, so no frame is redone at the end because another moved it.
 - `_SOFTWARE_RAW` costante: Frame row key: the capture program as the header writes it.
 - `_WAS` costante: Frame columns compared before writing: a change invalidates the frame's later stages.
 - `_answered_filter` funzione: (filter id, known) of the filter a signature answer names; a vanished name is logged.
@@ -3509,6 +4299,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/normalize_rig.py
 
+- `Given` classe: What a frame is given where its header is silent, decided before the round writes: the camera, the signature's answer, the night's rig.
+- `Writing` classe: What every write of the round shares.
 - `_created` funzione: Create a detected instrument of this kind and name, counted in `instruments`; its id.
 - `carried_by_frame` funzione: The file's piece, or the rig's choice (`rigs.OVER_THE_FILE` says which wins). The file's piece is created anyway: the user's word picks what goes on the frame, it deletes no piece.
 - `instrument_for` funzione: The caller decides the kind: no list of mount names, which differ per user and would go stale; the software that wrote the file says whether a value is a mount.
@@ -3518,6 +4310,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/normalize_store.py
 
+- `CameraFromFiles` classe: What the files say of a camera's card, `None` where they do not agree or say nothing.
+- `Normalized` classe: What `normalize` writes on a frame. `on_frame` holds the carried instruments by kind; column `<kind>_id`, kinds from `counts.CARRIED`.
 - `_BROODS` costante: Every frame claiming to be the same shot as one given (date, camera, exposure). One without all three has no brood: `NULL = NULL` would tie real frames together.
 - `_CAMERA_VOTES` costante: One row per camera and per what its files say (`camera_sky.CAMERA_FRAMES`), listed frames out.
 - `_FOCAL` costante: Rig focal (ADR 0016): measured with the card's pixel; else scale x rig camera's pixel (yours over the files') x binning, never the sky's pixel; else FOCALLEN. `focal_from_scale`: db/connect.
@@ -3537,11 +4331,15 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/object_answer.py
 
+- `Answer` classe: An answer as a card shows it: `value` the slug or the written name, `name` how it reads; both empty for "not an object".
 - `CATALOG` costante: the target's kind, at the head of the value
 - `CORRECTION` costante: One field carrying the kind in its value: the key is (type, key, field), and two fields would let two contradictory corrections stand on one object.
 - `NAME` costante: the target's kind, at the head of the value
+- `OutOfArchive` classe: The frames put out under one found key; `name` is the catalog's, None for an unknown key.
+- `TargetKind` classe: An answer's kind. `NONE` is "not an object", and also the value written on a frame.
 - `WITHOUT_CATALOG` costante: Written beside it with no catalog: only then the key is a name the sky may later replace (#14); with the catalog a name card is other frames, and must not take the sky's.
 - `_CARD_FRAMES` costante: Frames of an object card: found under its key unnamed, or already its own.
+- `_CardFrame` classe: A row of `_CARD_FRAMES`, in its column order.
 - `_LINKED_OUT` costante: Linked frames already answered "not an object", per object: between Apply and `identify`.
 - `_OUT` costante: The frames the user put out of the archive, under what `identify` had found for them. Copies count nowhere; a frame still linked waits for `identify` and counts on its object.
 - `_SET_FOUND_KEY` costante: Writes the key a frame's object was found under.
@@ -3613,6 +4411,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `OWNER` costante: A name is unique across objects (schema), so the owner is one row or none.
 - `SUBJECT` costante: SQL: frame `f`'s subject, its object id or why it has none (not yet, not found).
 - `SUBJECT_JOIN` costante: The STATE before the object: a requeued, failed or skipped frame keeps its old `object_id`, which the sky did not say. LEFT, so a frame never drops out of its group's count.
+- `SkyVoid` classe: A frame's subject when the sky named none: not looked yet, or looked and found nothing.
 - `_A_FRAME_OF` costante: The solved sky of an object's first frame that has one.
 - `_LIST` costante: The counts the triggers keep per night and rig (`object_proofs`, #16): no frame is walked.
 - `_NAMES` costante: Every object's id, slug, identity confidence and names, without counts.
@@ -3635,6 +4434,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/online_names.py
 
+- `Lookup` classe: One name asked online: the answer, its coordinates, type and resolver, the catalog entry it hits.
 - `POINT_REACH_ARCMIN` costante: An entry without a size still owns its point: two lists' positions of one object disagree by about that much (Sh2-129: 0.8' between Sesame and the catalog).
 - `_COLUMNS` costante: Columns of a Sesame lookup row.
 - `_READ` costante: Every written Sesame lookup.
@@ -3648,9 +4448,23 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/planner_create.py
 
+- `Ask` classe: What the user asks of a project proposal: scheme, light rows, star rows and panels.
+- `Filter` classe: A filter of the setup as the planner uses it: name and passband.
+- `Filter.band` metodo: Narrow or broad, from the passband.
+- `Filter.key` metodo: The filter's answer key, from its name.
 - `GOAL_STEP_S` costante: Step of a goal, in the hours split and in every goal stepper; also the least per filter.
+- `Project` classe: The saved project of an object and rig: priority, saved rows, seconds done, panels.
+- `Proposal` classe: A project proposal: schemes, rows, star rows, filters to add, times, nights, best month. Also the sky kind and whether it can be saved, or why not.
+- `RigFilters` classe: A rig's camera, whether it is mono, and its filters.
+- `Row` classe: One filter row of a proposal: goal, exposure, camera settings, time done and frames left.
+- `RowAsk` classe: One filter row as the user sends it: goal, exposure, camera settings, frames for star rows.
+- `Saved` classe: A saved row of the project: goal per panel (a mosaic's: their mean), exposure, N.I.N.A.
+- `Scheme` classe: The filter scheme of a proposal: SHO, HOO, LRGB, multiband on colour, or no filter.
+- `Setup` classe: A setup as a proposal reads it: filters, owned filters, camera type, N.I.N.A. starts by band, saved rows, seconds done by filter and visible seconds per month.
 - `_CLEAR` costante: Passbands of a clear or colour-camera filter, the no-filter scheme's one slot.
 - `_COLOUR` costante: Schemes a colour camera can shoot.
+- `_Ctx` classe: What every row of one proposal shares: setup, preferences, panels and picked filters.
+- `_Ctx.row` metodo: Exposure and N.I.N.A. numbers as given (a saved or sent row), else the starts.
 - `_EMISSION` costante: Catalog types whose mono schemes start with SHO.
 - `_FOUND_DONE` costante: A rig with frames and no project (`project_offers`): the hours its project would start from
 - `_FOUND_PANELS` costante: and the panels of the grid its frames hold (`project_offers.mosaic_framing`)
@@ -3696,7 +4510,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/planner_frame.py
 
+- `Fit` classe: Tavola v84 Planner:960: "entra nel campo", "entra se lo ruoti", "esce dal campo".
 - `OUTLINE_POINTS` costante: the outline's points: a smooth ellipse at any size on the page
+- `Shape` classe: The object: catalogue axes in arcmin, angle from North through East, place; no minor or no angle: a circle of the major (planner.md:180).
+- `Shape.axes_deg` metodo: Half axes in degrees and the angle; a circle has angle 0.
 - `TURN_STEP_DEG` costante: whole degrees: the page turns by 1, a finer search finds nothing to show
 - `_inside` funzione: Whether the object's ellipse, at the framing's angle, lies within a w x h degree field.
 - `_screen` funzione: The framing unturned, angle 0: the screen's plane, North up.
@@ -3707,6 +4524,20 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/planner_list.py
 
+- `ArchiveChoice` classe: Which objects the planner's criteria keep by the archive: all, never shot, or shot.
+- `CatalogueGroup` classe: The catalogue choices of the planner's criteria: Messier, NGC, IC, Sharpless or other.
+- `Criteria` classe: The planner's criteria: altitude, duration, Moon band, directions, types, catalogues, archive, fields, magnitude, surface, size and coordinate ranges.
+- `Direction` classe: Sectors of 45 degrees from north, in `catalog_sky`'s order.
+- `Entry` classe: A catalogue object as the planner lists it: names, type, position, size, magnitude, catalogues.
+- `Entry.known` metodo: A common name or Messier, as the search's order.
+- `ListName` classe: Which planner list to show: the best tonight, the projects, or the objects shot.
+- `Listing` classe: A planner list as the page gets it: sky state, night, written altitudes, empty archive, rows.
+- `Order` classe: The tavola's seven (Planner v84:857-859); hours first.
+- `Row` classe: One object of a planner list: entry, minutes visible, highest point, transit, Moon distance, what the archive holds and its project.
+- `Shot` classe: What the archive holds of an object: frames, integration, untimed frames and productions.
+- `SkyState` classe: Whether tonight's written sky is ready, stale and being rewritten, pending, or has no site.
+- `TonightSky` classe: Tonight's written sky for the criteria: state, night, altitudes, visible minutes and points.
+- `TypeGroup` classe: The tavola's six kinds (cupola.js:58).
 - `_CATALOGUE_GROUP` costante: Catalogue code -> Criteri catalogue choice; any other code is "other".
 - `_ENTRIES` costante: Every catalog entry with its catalogues, then the added objects under their prefixed key.
 - `_FAMILY_GROUP` costante: Criteri kind of every other galaxy or nebula type, by its family.
@@ -3737,6 +4568,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/planner_object.py
 
+- `Card` classe: One object's planner card for a night: visibility, highest point, transit, Moon, altitude track, months, season and best period.
+- `Month` classe: One month on an object's card: its visible seconds and whether it is a good month.
+- `Season` classe: Where the object's season stands: Mesi buoni's pill, Salva's toast and summary.
+- `TrackPoint` classe: One point of an object's night track: instant, altitude, azimuth and the horizon under it.
+- `Where` classe: An instant of an object's night with its altitude, azimuth and compass direction.
 - `_BANDS` costante: the columns' order
 - `_POINT` costante: Tonight's written point of one object: highest, transit, Moon distance, Moon too near per band.
 - `_column` funzione: A written sky part and the object's column in it; None if either is missing.
@@ -3749,8 +4585,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/planner_search.py
 
+- `Found` classe: A planner name search's answer: the total matches and the rows shown.
 - `MISSPELT_FROM` costante: Least characters of a query or word before one-letter misspellings are matched.
+- `Match` classe: How the name was found, strongest first: the order of the list.
 - `NAME_FROM` costante: Least characters of a query before common names are searched.
+- `NameHit` classe: One object a name search found: key, names, type, position, how it matched, archive, magnitude.
 - `_ADDED` costante: The added objects among a JSON list of prefixed keys, in the same columns.
 - `_ADDED_BY_KEY` costante: The added object with this key.
 - `_ADDED_NAMES` costante: Every added object's key, name and Sesame name.
@@ -3771,6 +4610,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/planner_setups.py
 
+- `NoFieldError` classe: The rig lacks a datum of its field or scale: the page says which in Attrezzatura.
+- `Sampling` classe: A setup's sampling against the seeing: its class, the scale at bin 2, the largest fit pixel.
+- `SeeingState` classe: Whether the seeing is known for a setup's judgment, or why not: no sky, not visible, no key, or no forecast for the visible hours.
+- `Setup` classe: A setup the planner compares: focal, field, scale, the seeing it suits, focal ratio.
+- `Trial` classe: Only to look: never saved (planner.md:89).
 - `_RIG` costante: A rig's written Gear numbers and its focal in mm.
 - `_setup` funzione: A Planner setup from a rig's numbers: field, scale, seeing range, focal ratio; NoFieldError if field or scale is missing.
 - `rig_setup` funzione: None: no such rig. NoFieldError: no field or scale written.
@@ -3784,7 +4628,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `LONG_SIDE` costante: three times the slot's 400 px at 1440: sharp on a 2x screen, a few hundred kB
 - `MAX_BYTES` costante: the limit the error text names
 - `MAX_PIXELS` costante: checked on the header before decoding: past it a PNG alone takes gigabytes on a NAS
+- `PreviewError` classe: The photo is refused; `code` is the route's error code.
+- `PreviewError.__init__` metodo: Keeps the route's error code as the message.
 - `QUALITY` costante: Pillow's own advice: above 95 the file grows, nothing shows
+- `Slot` classe: A production's place for its photo: a mosaic has one, optics and camera `None`.
 - `_BOMB` costante: Pillow's own guard (~89 Mpx) trips in Image.open, before MAX_PIXELS: same reason
 - `_BROKEN` costante: What Pillow raises on a broken file is not only UnidentifiedImageError
 - `_COLUMNS` costante: Columns of `production_previews` a backup carries, in order.
@@ -3826,7 +4673,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/spine/project_ahead.py
 
 - `COLUMNS` costante: Columns of a project's look ahead: when it stalled, its next good night, its window.
+- `Group` classe: Where a project stands looking ahead: running, waiting, stalled or finished.
 - `HORIZON_NIGHTS` costante: How many nights ahead the next good night is searched.
+- `Standing` classe: A project's standing ahead: its group, the month it comes back, and since when it stalled.
 - `VERSION` costante: a counter, not a rule
 - `_last_passed` funzione: The run that ended last before this month: its first and last month.
 - `_months` funzione: Each project's written good-month flags, January first.
@@ -3854,6 +4703,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_NIGHT` costante: the frame's night: its session's, in the site's zone as Notti; before group, the scan's (#141)
 - `_NIGHT_JOIN` costante: the session's night row that `_NIGHT` reads
 - `_OPEN_HELD` costante: the frames an open project holds: rewritten whole, so a trigger would fire on every round
+- `_Project` classe: A project as its frames are assigned: id, framing, and whether it is finished.
 - `_home` funzione: Project and panel, or the slug of the offer. Its object's project first (born before the mosaic's yes); then the mosaic's, if the frame is inside; else back to its object (C4c2a).
 - `_open_held` funzione: Ids of the frames unfinished projects hold.
 - `_panel` funzione: The panel, `NO_PANEL` when it cannot be told, `None` when the frame is outside.
@@ -3865,6 +4715,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `NO_FRAMING` costante: no framing: frames count by name; 1 x 1 at N.I.N.A.'s 20% (`projects` defaults)
 - `OVERLAP_PCT` costante: (as `projects.overlap_pct`)
+- `Pair` classe: The frames of one object and rig without a project, as the frames' loop meets them.
+- `Sky` classe: A solved frame: centre J2000 and the WCS angle (CROTA2, `fits/header_wcs.py`).
 - `_CLOSED` costante: A gesture's scans still open and when the last one ended.
 - `_FIRST` costante: The first reading is the user's first gesture read to the end in at least one folder.
 - `_OVERLAP_AGREE_PCT` costante: Most a grid's overlap measured on its two axes may differ, in percent points.
@@ -3889,6 +4741,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/project_panels.py
 
+- `Framing` classe: Angle from North through East, East on the left (planner.md, "Rotazione").
 - `MOSAIC_MAX` costante: panels a side, one ceiling for every route
 - `OVERLAP_START_PCT` costante: a new framing's overlap, one default for every route
 - `_BRANCH_TOLERANCE` costante: plane gap past which `shift` takes asin's other branch
@@ -3955,9 +4808,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `VERSION` costante: Raised when a month is computed another way: every row is rewritten.
 - `_GOAL_FILTERS` costante: the light's filters: frames for the stars do not make a project broadband
 - `_PROJECTS` costante: framing centre first, else the catalog's, else the added object's
+- `_Project` classe: A project whose seasons are computed: id, target, the brightest sky still counted (dark, or nautical twilight for narrowband) and the basis of its months.
 - `_ids` funzione: Integer ids from the database, never user text: safe inside the statement.
 - `_months` funzione: The night is the expensive part, shared: twelve per site, not twelve per project.
-- `_projects` funzione: Each project with a centre: target, darkest twilight allowed, and the basis of its months.
+- `_projects` funzione: Each project with a centre: target, brightest sky still counted, basis of its months.
 - `_written` funzione: The basis each project's good months were written with.
 - `centres` funzione: A body moves: no centre, no season (planner.md, Sistema solare).
 - `darkest` funzione: Nautical only where it is allowed and every goal filter is narrow: a broad one keeps the astronomical dark (planner.md, "Crepuscolo ammesso"). Without goals, broad.
@@ -3968,6 +4822,15 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/project_sky.py
 
+- `Ask` classe: What one project's night depends on.
+- `Ask.apart_deg` metodo: The most lenient band that night: one of its filters can shoot.
+- `Nights` classe: One site's nights, shared by every project of the round: the Sun and the Moon are the expensive part.
+- `Nights.__init__` metodo: Keeps the site, the Moon floor, the minimum altitude and the horizon; starts an empty cache.
+- `Nights._midnight` metodo: The site's midnight of a night date, or the window's start without a zone.
+- `Nights.moon_apart_deg` metodo: At local midnight: the instant the Moon's rule is read at.
+- `Nights.of` metodo: A night at the site, computed once: window, twilight bands, Moon track and Moon age.
+- `Nights.seen` metodo: Far enough from the Moon at midnight, the whole allowed sky; nearer, only where the Moon is under the rule's floor (ADR 0034).
+- `Nights.sun_down` metodo: The Sun under the horizon: civil twilight and darker.
 - `ask_of` funzione: What a project asks of a night: its target, darkest twilight allowed, Moon rule per band.
 - `running` funzione: The running projects, as `project_ahead` wrote them.
 
@@ -3975,6 +4838,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `COLUMNS` costante: Columns of a project's tonight: state, transit, Moon distance, visible and exposure seconds.
 - `HALF_HOUR` costante: as weather/nights.py: an hourly value stands for the hour around its instant
+- `State` classe: Whether a project's exposure tonight is known, or why not: no forecast, or no place.
 - `VERSION` costante: a counter, not a rule
 - `_GAP_S` costante: a minute of rounding at the edges, not a rule
 - `_HOURS` costante: A night's hourly forecast at a site, from one weather model.
@@ -3989,6 +4853,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `MOVING` costante: Refusal codes of a new project: a moving object, an object neither in the catalog nor added.
 - `NOT_FOUND` costante: Refusal codes of a new project: a moving object, an object neither in the catalog nor added.
+- `Origin` classe: `projects.origin`.
 - `UNANSWERED` costante: The (object, rig) pairs asked by the first reading's question and not answered yet.
 - `_OFFER` costante: The framing of an (object, rig) pair still asked by the first reading's question.
 - `all_finished` funzione: Tutti finiti: every pair still asked stays in the Archivio.
@@ -4009,6 +4874,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `FRAME_MARGIN` costante: The comparison frame: the widest field plus 15%, never under 0.9 deg, two thirds as tall. board Attrezzatura v82, `confronto` 323
 - `FRAME_MIN_DEG` costante: board `confronto`
 - `PIECE_NAMES` costante: SQL: the columns `piece_of` reads, from the optics `o` and camera `c` that `pieces_join` joins.
+- `Piece` classe: An optics or camera as the title reads it.
+- `Slot` classe: The ten parts of a rig, in the card's order (board v82 `PARTI`).
 - `_SLOT_OF_PART` costante: A rig guides with a scope or an OAG (ADR 0021): either fills the one slot.
 - `field_boxes` funzione: Each rig's field (width, height in degrees) as a box on one frame, in percent, and the full Moon on that frame. A box never taller than the frame; no fields, no frame.
 - `piece_of` funzione: The optics or camera of a rig row read with `<role>`, `<role>_brand`, `<role>_model`.
@@ -4023,8 +4890,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `DAWES_ARCSEC_MM` costante: Dawes resolution limit times aperture: arcsec x mm.
 - `FULL_LOAD_PERCENT` costante: Only the percentage, a warning above the payload: no maker publishes a margin.
 - `GUIDE_SCALE_RANGE` costante: Guide camera scale range judged good, arcsec/px.
+- `RigCard` classe: A rig's pieces as cards: the chosen part, else the most used. `guide` is a guide scope or an OAG, its `kind` says which.
 - `SEEING_PER_SCALE` costante: Best sampling is 1/3 to 1/2 of the seeing: read backwards, seeing from 2x to 3x the scale.
 - `_EMPTY` costante: Each number's fields, all null when a datum is missing.
+- `_MissingError` classe: The first datum a number lacks: kind of piece, and field (None: the piece itself).
+- `_MissingError.__init__` metodo: Keeps the kind of piece missing and its field, None for the piece itself.
 - `_back_end` funzione: The reducer when there is one, else the optics: its circle and backfocus are the train's.
 - `_backfocus` funzione: The train's thickness against the required backfocus, in mm, with the verdict.
 - `_backfocus_verdict` funzione: Only with the maker's tolerance: no single convention, it depends on the optics.
@@ -4058,11 +4928,16 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `GUIDES` costante: A rig guides with a guide scope or an OAG, never both (ADR 0021): choosing one drops the other.
 - `KEY_KINDS` costante: Only these kinds are in a rig's key (`optics|camera|focal`). `follow_rename` looks at names, not kinds, and real guide cameras carry camera-family names: called for one, it would move others'.
 - `NEEDS_A_RIG` costante: Without frames these say "no rig carries it", not "the files are silent": a rig is the remedy.
+- `NotOfKindError` classe: The piece given to a rig as a part is not a piece of that kind.
 - `OVER_THE_FILE` costante: Where your word wins over the file's; for the other kinds it only fills the file's silence, since a piece the files name is renamed, never replaced.
 - `PART_FIELDS` costante: A part you give a rig is a declaration too: the kind as field, the piece's name as value.
 - `RIG_ROWS` costante: Every rig with focal in mm and its optics' and camera's names, brands and models.
+- `RigExistsError` classe: You already have that rig: same optics, same camera, focal within `units.FOCAL_TOLERANCE`.
+- `RigField` classe: The fields of a rig's declarations.
+- `RigNameTakenError` classe: Another rig already has that name, in any case: like two pieces or two filters.
 - `SPACER_FIELD` costante: the queries say it as `LIKE 'spacer:%'`
 - `VALUE_KINDS` costante: The pieces a rig declaration carries in its value, with the kind as field: the parts you give it.
+- `WrongKindError` classe: A rig is made of an optics and a camera you own: another piece does not fit.
 - `_CHOSEN` costante: The field is the piece's kind, so a guide camera named like a camera is never taken for it.
 - `_SPACERS` costante: Spacers declared on each rig key, by name then id.
 - `_rig` funzione: One rig's `RIG_ROWS` row; LookupError if there is no such rig.
@@ -4128,6 +5003,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/signature.py
 
+- `Answer` classe: NAMES, never row ids: a merge deletes the row, and the answer must survive it.
+- `AnswerOnPage` classe: The filter by id, as the dropdown holds it; `None` once that filter is gone.
+- `FilterAnswer` classe: The filter words of an answer; "colour" is not one: it is written on the camera's card.
+- `Parts` classe: What the header says, spellings normalized as an alias is: a rename leaves the key alone.
+- `Parts.same_as` metodo: The focal by the rigs' rule: 800 mm and 803 are one signature, as they are one rig.
 - `_FILTER_WORDS` costante: The filter words a stored answer may hold; anything else reads as no filter answer.
 - `_SAME_SENSOR` costante: Copies included: whoever answers requeues them too. The sensor narrows by index-free equality.
 - `_every_answer` funzione: Also under a key no reader parses: a name followed is never left behind.
@@ -4152,6 +5032,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_BY_FRAME` costante: Frames that ask camera, optics or filter, grouped by signature, night, subject; counted frames.
 - `_COLUMNS` costante: Grouped in SQL, never a row per frame; the rig's camera says what normalize settled.
 - `_NATIVE_FOCALS` costante: Every optics' own focal in mm, by name.
+- `_Read` classe: What every card looks up, read once for the page: never a query per row or per card.
+- `_Read.of` metodo: Reads what every card looks up once: instrument names, colour, focals, filter ids.
 - `_add` funzione: Add a row to its card: frames, subjects, parts asked, spellings, optics and focals seen.
 - `_asks` funzione: (camera, optics, filter): what this row needs, answered or not. The night settles a frame with no camera, and its optics too when it names one.
 - `_bucketed` funzione: Focals within the rigs' tolerance are one signature, whatever the files' order.
@@ -4193,6 +5075,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `SETTLED` costante: `group` stops frames `identify` skipped with their reason, else they stay pending and the residue never reaches zero.
 - `SKY_TRIED` costante: Sky said, or never tried (no file in a live root): a timeout frees `identify` on the header's name, a sky later sends it back (schema `asks_type_sky_*`).
 - `STAGES` costante: The stages with a row per frame, the words of the `frame_stages.stage` CHECK.
+- `StageName` classe: What the board runs. `scan` reads folders and has no row in `frame_stages`; `solve` is the pipeline's, behind (ADR 0030): its state is `pipeline_solutions`, never a stage row.
+- `StageStatus` classe: A frame stage's status: pending, done, failed or skipped.
 - `WAITING_FROM` costante: An unknown-type frame waits before `identify` until a solved sky or a folder `light` answer frees it (a `calibration` answer keeps it waiting), or a dark would become hours.
 - `WAITING_SQL` costante: a mark on the frame, since `invalidate` resets stage rows; the schema's triggers rewrite it on every write to an input of the rule
 - `WAITING_STAGES` costante: Stages a waiting frame does not run.
@@ -4221,6 +5105,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/theme.py
 
+- `ThemeNow` classe: The theme shown now, dark or light, and the next change in the site's zone.
 - `_edges` funzione: When the Sun sets and rises on a site's written night; None if the night is not written.
 - `_next_sunset` funzione: First sunset written after now, tonight or later: a midnight sun skips its nights.
 - `shown` funzione: None when the night is not written yet (no site, no zone, round still to come).
@@ -4286,6 +5171,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/spine/unnamed.py
 
 - `FRAMES_KEY` costante: The head of a group card's key on Da confermare: the page and the candidates' writer share it.
+- `Group` classe: A group as the page asks it, with the opener's pointing. `first_frame` and `last_frame` tell two pointing-less targets of one night apart: only frames that say the time count.
 - `_ANSWERS_OF_GROUP` costante: Two are enough to tell one answer from a disagreement. `CROSS JOIN` starts from the group's frames, or SQLite would walk every frame answer for each group.
 - `_ANSWERS_OF_GROUPS` costante: Each unnamed group's distinct object answers on its asked frames.
 - `_ASKED` costante: The frames a group's answer is about: a sky with candidates decides by itself, so those frames neither take the answer nor carry one that counts. Without a sky yet (NULL) they are asked.
@@ -4309,6 +5195,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/spine/year.py
 
+- `FilterRow` classe: One row of the year's filter list: kind, name, passbands, integration, share and how many filters it holds.
+- `FilterShare` classe: One filter's share of the year: frames, integration, untimed frames, percent and ring arc.
+- `Month` classe: One month of the year: frames, integration and untimed frames, last year's, bar heights. Also whether it is the current month or still to come.
+- `RowKind` classe: What a row of the year's filter list stands for: a filter, the others summed, or no filter.
+- `Year` classe: A year of the archive: nights, frames, integration, monthly bars, comparison with the last, and the filters' shares.
 - `_NAMED_ROWS` costante: At most six rows: past five named, the first four and "altri N" (Dashboard stati H2).
 - `_PER_DATE` costante: Same frames as the Nights page: inside a night, copies left out. Two sites on one date make one night, so the year counts dates, not night rows.
 - `_PER_FILTER` costante: The year's time per filter, the frames naming none in their own row (`filter_id` NULL).
@@ -4328,6 +5219,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/startup.py
 
+- `AlreadyRunningError` classe: Another copy holds the data folder: two would scan over each other.
 - `LOCAL_HOSTS` costante: hosts that mean this machine only: they get a token
 - `OWNER_ONLY` costante: File mode of the token: read and write for its owner only.
 - `single_instance` funzione: OS lock on a file in the data folder, held while the returned file stays open; a dead process frees it. Taken: AlreadyRunningError.
@@ -4408,10 +5300,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `BANDS` costante: The PHYSICAL bands a filter lets through, the only ones declared: the other PASSBANDS (duo, tri, OSC, no filter) are labels derived from these.
 - `DISPLAY_ORDER` costante: Every list of filters in the app, in this order (`docs/domini/notti.md`): broad, narrow, colour, the other known bands, unknown, "no filter" last.
+- `MoonBand` classe: The three rows of "Luna per oggetto", strictest first.
 - `NARROWBAND` costante: Narrowband (planner.md, "Crepuscolo ammesso", "Luna per oggetto"): the lines alone or together.
 - `NO_FILTER_NAME` costante: The "no filter" row is born with it, and translating it is the page's job.
 - `PASSBANDS` costante: every passband of the closed domain
+- `Passband` classe: The passband a filter lets through: LRGB, narrow lines, dual and multi band, colour, none.
 - `SCREW_ON` costante: Screwed in front of a colour camera a narrowband stays itself; a broad band there is the matrix.
+- `Shooting` classe: A night's or a project's kind of shooting: broadband, narrowband, or both (#141).
 - `_DUO` costante: Pairs with a name of their own in the closed domain; any other pair is MULTI_NB.
 - `_NARROW` costante: emission lines
 - `band_passbands` funzione: `passband_from_bands` for every set of bands, keyed by the bands sorted and joined with "+": a form colours a filter not saved yet with no rule of its own.
@@ -4427,6 +5322,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/vocab/instruments.py
 
+- `FilterSize` classe: A filter's size: 1.25 inch, 31 mm, 36 mm, 2 inch, or 50 mm square.
+- `InstrumentKind` classe: The kind of piece of gear: optics, camera, mount, reducer, wheel, guiding, focuser, spacer.
+- `OpticalDesign` classe: The design of an optics: refractor, Newtonian, SCT, RC, Maksutov, camera lens, or other.
 - `RIG_KINDS` costante: The kinds a rig is made of: its key (`optics|camera|focal`), and the pieces its frames reach.
 
 ## backend/astrolog/vocab/moving.py
@@ -4448,6 +5346,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/vocab/sensors.py
 
 - `FILE` costante: the shipped sensor list
+- `Group` classe: The sensors of one use, for the sensor picker.
+- `Sensor` classe: A known camera sensor: name, pixel size, resolution, colour, uses and its source.
+- `Sensor.height_mm` metodo: The sensor's height in millimetres, from pixel size and rows.
+- `Sensor.width_mm` metodo: The sensor's width in millimetres, from pixel size and columns.
+- `Use` classe: What a sensor is made for: deep sky, planetary, solar, or other.
 - `_ORDER` costante: Order of the sensor groups for each use asked.
 - `_in` funzione: Whether a sensor belongs to a use's group; `other` holds those with no use.
 - `_row` funzione: One sensor from a file row; `other` among its uses is dropped, no use means other.
@@ -4498,6 +5401,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/weather/events.py
 
+- `Group` classe: The family of a night event: Sun, sky, verdict, measure, Moon, shooting or planet.
+- `Kind` classe: What a night event is: sunset, dark, clouds, rain, dew, gusts, seeing, Moon or planet moments.
+- `NightEvent` classe: `value` is the event's number (Transparency, percent, mm, km/h, arcsec, degrees); `bound` the class edge a cloud event crosses; `until` where a stretch ends; `level` its word.
+- `NightSky` classe: A drawn window's sky: Sun bands to the minute, the Moon (None: not asked), the planets, the Moon's lit percentage at its rise. The models of a night share it.
 - `_KEY` costante: The phone's short list, "I momenti che contano" (board :497).
 - `_ORDER` costante: Same minute: the sky first, then the verdict, then the rest (board :489).
 - `_RANK` costante: worse is higher
@@ -4520,6 +5427,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/weather/fetches.py
 
+- `Source` classe: A source's name as written in its rows; the forecast's go by model (`forecast.source_of`).
 - `age` funzione: Time since an attempt.
 - `failed_recently` funzione: A failed round not long ago: wait before asking the same site again.
 - `last` funzione: A source's last attempt for a site: when, how it went, the archive's walk; None if never.
@@ -4529,7 +5437,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## backend/astrolog/weather/forecast.py
 
 - `COLUMNS` costante: `weather_nights` columns, in order
+- `Cadence` classe: When the background round is due: at once for a new or changed home site, then every `every_s`, sooner after a failure. A site without timezone is not hurried like a failure.
+- `Cadence.__init__` metodo: Sets the interval between rounds; nothing done yet, so the first round is due.
+- `Cadence._key` metodo: The site's identity for the cadence: id, coordinates and zone.
+- `Cadence.done` metodo: Records a round for the site; the next is due after the interval, sooner after a failure.
+- `Cadence.due` metodo: Whether a round is due: the home site is new or changed, or its time has come.
 - `KIND` costante: `weather_nights.kind` of a forecast night
+- `NightRow` classe: A `weather_nights` row: the fields are the table's columns, in order.
+- `Outcome` classe: How a forecast round ended: ok, no site, no time zone, or a bad answer.
 - `REFRESH_EVERY_S` costante: global models run every six hours; every three catches each run a few hours after release.
 - `RETRY_S` costante: sooner after a failed round, but not every minute: a NAS without network would hammer the service for nothing.
 - `_rows` funzione: Each model's nights that carry a value, with each hour's sky band; the judgement is `view`'s, which joins the sky sources first.
@@ -4548,6 +5463,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_INSERT` costante: The history is final: a night already written is never touched.
 - `_MISSING` costante: Nights shot at a site with a zone, with no observed weather and not given up, by site and date.
 - `_REFUSED` costante: Counts one more day the archive had nothing for a night, at most once a day.
+- `_Round` classe: What a round asks: `alone` after a failed round of many, `skipped_through` the last night failed alone, passed over until the nights after it run out.
 - `_count_refusal` funzione: The archive answered and had nothing for the night alone: one more day, once a day.
 - `_due_site` funzione: The first site with nights old enough for the reanalysis and no weather, and what to ask.
 - `_summary_json` funzione: The score and the clouds' okta word, written once: the Nights read them as they are.
@@ -4559,11 +5475,19 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/weather/judge.py
 
+- `Curve` classe: How a chart grows with its value: `sqrt` squeezes the high values, the low ones get room.
 - `GO` costante: Short name of Verdict.GO, the best verdict.
 - `MARGINAL` costante: Short name of Verdict.MARGINAL, the middle verdict.
+- `Measure` classe: A weather quantity the night is judged on: clouds, rain, wind, dew, seeing, Moon and more.
+- `MeasureNight` classe: Over the night's window: the worst hour's level (the clouds': the verdict) and its hours, each bad word's hours, the night's value, the peak, the known hours and the chart's axis.
 - `NEUTRAL` costante: No public threshold: shown as they are, after the judged ones, in the order of the page's cards.
 - `NOGO` costante: Short name of Verdict.NOGO, the worst verdict.
+- `NightValue` classe: How a measure says the night: the cold and the visibility at their lowest.
 - `SCALES` costante: Every judged measure's scale: how to read it, its steps, night value and chart axis.
+- `Scale` classe: How a measure reads an hour; `steps` worst first, an hour crossing none is go. Its chart runs from 0 to at least `axis_top` (no further when `axis_fixed`), else over its values.
+- `ScaleOut` classe: One quantity's thresholds for the page's scale: its steps and whether lower is worse.
+- `Span` classe: The hours with one word: from the first to the end of the last, and how many.
+- `Step` classe: From `bound` on the hour has `level` (`None`: no word); `strict` means beyond, not from.
 - `_EIGHTHS` costante: okta bounds, source beside them in verdict
 - `_RANK` costante: No word sits between: on the aerosol scale it is the hazy middle, worse than clear. order
 - `_READ_BY` costante: An hour's fields by the judged measure that reads them; the others have no word to keep.
@@ -4607,6 +5531,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/weather/nights.py
 
+- `HourSky` classe: The band at the hour's instant; the share of the hour in the dark, with the Sun below -12 and with the Sun set.
 - `_EDGES` costante: Grid points across an hour, as offsets from its instant: both edges included.
 - `_STEP_MIN` costante: An hourly value stands for the hour around its instant; its shares are read on this grid.
 - `_share` funzione: Share of the hour with a sky at least as dark as `darkest_from`.
@@ -4618,6 +5543,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## backend/astrolog/weather/openmeteo.py
 
+- `BadAnswerError` classe: The service answered, but not a forecast.
 - `FORECAST_DAYS` costante: the night under way and seven more
 - `FORECAST_URL` costante: Open-Meteo's hourly forecast
 - `MODELS` costante: The first is Open-Meteo's own pick for the place, and the default. The list lives with the config choices, which refuse a model not asked here.
@@ -4660,6 +5586,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `MARGINAL_PER_FLOOR` costante: Seeing as F: star FWHM^2 doubles, exposure x2 for stars.
 - `NOGO_PER_FLOOR` costante: Seeing as sqrt(3) F: star FWHM doubles.
+- `Rig` classe: A rig judged against the night's seeing: names, frames, scale, ideal seeing band and floor.
 - `_FRAMES` costante: Frames per rig, copies and set-aside frames left out.
 - `_NIGHTS` costante: every written night's summary
 - `_RIGS` costante: Every rig's id and its derived numbers JSON from `gear_numbers`.
@@ -4683,6 +5610,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `CLOUD_GO_MAX_PCT` costante: go to FEW 2/8, marginal to SCT 4/8. https://codes.wmo.int/49-2/CloudAmountReportedAtAerodrome
 - `CLOUD_MARGINAL_MAX_PCT` costante: Cloud cover up to which the sky is marginal, percent: 4 oktas.
+- `Hour` classe: An hour: local instant, sky band, quantities by our names. `dark`/`nautical`/`down`: share of the hour around `at` with the Sun below -18, -12 and the horizon; else the band stands in.
+- `Hour.dark_share` metodo: Share of the hour with the Sun below -18 degrees, else 1 or 0 from its sky band.
+- `Hour.down_share` metodo: Share of the hour with the Sun below the horizon, else 1 or 0 from its sky band.
+- `Hour.nautical_share` metodo: Share of the hour with the Sun below -12 degrees, else 1 or 0 from its sky band.
+- `Hour.row` metodo: As written in `hourly_json`: a source without sky bands has no `sky` key.
+- `SkyWord` classe: The night's sky in words, from the mean cover in the dark in okta (WMO 2700, METAR classes; docs/domini/meteo.md): 0 clear, 1-4 scattered (FEW and SCT), 5-7 broken, 8 overcast.
+- `Summary` classe: `usable_*` is the clear hours as an interval and a count; `shown_*` runs from the last hour of day before twilight to the first after dawn, the stretch the page draws.
+- `Window` classe: The part of the night the verdict judges: dark, past nautical twilight, or Sun down.
 - `_STEPS` costante: Each window with the bands it takes, darkest first: the first that has an hour is the night. An hour without a band is not day, as it always was here.
 - `_mean` funzione: Mean to a tenth; None when empty.
 - `_share` funzione: Share of the hour inside a window: dark, Sun below -12 or Sun down.
@@ -4708,6 +5643,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `_MODEL_SOURCES` costante: Source names of the forecast models' rows, `open-meteo/<model>` for each model in MODELS.
 - `_NOT_VALUES` costante: The keys of a written hour that are not its quantities.
 - `_NO_SKY` costante: Summary's Moon and twilight fields of a night with no sky computed.
+- `_Night` classe: One forecast night as read for the page: model, fetch time, hours and summary.
 - `_SKY_ROWS` costante: A site's forecast hours from the sky sources.
 - `_WINDOW_SKY` costante: The darkest sky each window of the Meteo holds (ADR 0035): the kind is read in it.
 - `_agreement` funzione: How many models say go, marginal, nogo or do not know; a model that wrote nothing that night does not know, it is not one model fewer.
@@ -4726,12 +5662,15 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/Anno.tsx
 
 - `Anello` componente: Ring of the year's filter shares, the leading filter's percentage in its middle.
+- `Anno` tipo: The year's totals from /api/v1/year, already counted, that the Dashboard's year section draws.
 - `AnnoCheNonRisponde` componente: Tavola v80, stato K e R: l'anno non arriva, l'avviso sta nella sua carta e il resto c'e'.
 - `AnnoDellaDashboard` componente: L'anno della Dashboard (tavola v79): "Il 2026, fino a oggi", una barra per mese col 2025 tratteggiato, e "Filtri del 2026" con l'anello; sul telefono in una carta sola. Tutto dall'API.
 - `CartaTelefono` componente: La carta "Il 2026" del telefono: titolo, riga sotto se c'e', e Statistiche (tavola 249-250).
 - `Desktop` componente: Year cards on desktop: total integration, averages, month bars vs last year, filter ring.
 - `FILO` costante: Dashboard `filterRing`: the paper thread between two slices, in percent
+- `Mese` tipo: One month's bar: its hours, the same month a year before, both bar heights.
 - `Mesi` componente: Bars of integration month by month, with last year's bar behind when it is known.
+- `Riga` tipo: One filter row beside the ring: at most six, `others` and `no_filter` last.
 - `Statistiche` componente: Round arrow link from the year card to the Statistics page.
 - `Telefono` componente: Year card on phone: total integration, nights and averages, month bars, filter shares.
 - `VUOTO_TELEFONO` costante: board inline style of the phone's "Nessuna posa"
@@ -4755,13 +5694,16 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `ID` costante: A numeric id, the only form the criteria chosen by id accept.
 - `OrdineEVista` componente: Ordine in tendina e vista a due icone (tavola v56.11, 29 e 35), desktop e telefono.
 - `PER_ID` costante: Archive criteria whose address values are ids: site, optics, camera.
+- `Scelte` tipo: The values chosen for each archive criterion, read from the address.
 - `VISTE` costante: The archive's two views: cards or list.
+- `Vista` tipo: The view shown, kept in the address: cards or list.
 - `chiedi` funzione: One page of the archive from /api/v1/archive for the given filters and search.
 - `scelteDa` funzione: The archive criteria chosen in the address; ids must be numeric, empty values dropped.
 - `scheletro` funzione: Lo scheletro della tavola (`SK`): la testa, poi le carte.
 
 ## frontend/src/ArchivioAnteprime.tsx
 
+- `Anteprima` tipo: A place for the user's photo on an archive card: one per production, one for a mosaic.
 - `CAMERA` costante: Icons of the board (Archivio.dc.html, `CAM` and `MAT`): camera to add, pencil to change.
 - `ERRORI` costante: Text key for each preview upload refusal: unreadable image, or too big.
 - `FotoParte` componente: One photo part of an archive card, its preview image as background once loaded.
@@ -4775,10 +5717,19 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/ArchivioDati.ts
 
 - `CRITERI` costante: I criteri nell'ordine della tavola (Archivio.dc.html 133): anche l'indirizzo li scrive cosi'.
+- `ChiaveCriterio` tipo: Which criterion: year, type, constellation, filter, form, site, optics, camera, ...
+- `Criterio` tipo: A criterion the archive bar narrows by, with its counted options.
+- `Elenco` tipo: One page of `GET /archive`: the rows that pass the criteria, `total` counting them all.
+- `Fuori` tipo: Light frames no object and no mosaic took, shown as one extra card.
+- `Intero` tipo: The whole archive whatever the bar asks: the page's head.
 - `ORDINE` costante: Text key of each archive sort order's name.
 - `ORDINI` costante: Archive sort orders: by name, by hours of integration, most recent first.
+- `Ordine` tipo: The archive's chosen sort order.
 - `PUNTO` costante: Il punto in mezzo che separa i pezzi di una riga (tavola).
+- `Pezzi` tipo: A card's or list row's texts already worded: name, subtitle, hours, frames, badges, filters.
+- `Riga` tipo: An archive row: an object or a confirmed mosaic, with its frames, hours, filters, productions.
 - `SINTESI` costante: Text key of the summary beside the search without criteria (shown of total), per sort order.
+- `Voce` tipo: One option of a criterion, counted with the other choices on.
 - `mostra` funzione: "Mostra N oggetti" del telefono, sotto i criteri.
 - `nomeCriterio` funzione: Il nome di un criterio, come titolo del suo gruppo.
 - `nomeVoce` funzione: La parola di una voce: famiglia e forma si traducono, i nomi degli strumenti arrivano col dato.
@@ -4792,10 +5743,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `FONDO` costante: Riepilogo.dc.html 41-42: una riga in fondo al setup, col filetto sopra.
 - `FRECCIA` costante: glifo-ok: segno della tavola
+- `Fine` tipo: A finished project: closed with Segna come finito, or a Finito of the first reading.
+- `FineDellaRiga` tipo: A row's finished label: the latest finished production and how many are finished.
 - `PILLOLA` costante: Archivio.dc.html 60 e 68, misure 113-114: desktop 30 e 28 px, telefono 44.
 - `PillolaFinito` componente: "Progetto finito 12 feb 2026" sulla carta (sotto i filtri) e nell'elenco (sotto il nome comune): un link suo a Progetti; il Finito della prima scansione non ha dove portare.
 - `ProgettoDelSetup` componente: In fondo a un setup della finestra: finito (con "Apri in Progetti") o il gesto "E un progetto in corso", che apre il Planner su oggetto e setup (passo 44.3).
 - `SPUNTA` costante: glifo-ok: segno della tavola
+- `SetupDellOggetto` tipo: A setup of the object's row, with whether its project is finished; ProgettoDelSetup's input.
 - `TAGLIO` costante: Text that does not fit is cut with an ellipsis.
 - `progetto` funzione: Address of the finished project in Projects, or null when it has none.
 - `quando` funzione: Quando: il giorno del gesto, o il mese della prima scansione (tavola v83).
@@ -4804,6 +5758,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `CarteArchivio` componente: La vista a carte (tavola, 52-65): anteprima 3:2 col nome finche' non c'e' una foto, il segno delle produzioni o del mosaico, ore, frame e la barra dei filtri.
 - `ElencoArchivio` componente: La vista a elenco (tavola, 67-77): il nome apre la finestra e si stende su tutta la riga.
+- `Mostrata` tipo: One archive card or list row as drawn: its texts, filter bar, photo places, finished label.
 - `mostrate` funzione: Archive cards to show: the frames without object first when any, then one per row.
 
 ## frontend/src/Attrezzatura.tsx
@@ -4811,6 +5766,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `Attrezzatura` componente: **Attrezzatura** (board v82): what you shot with, and how much. The index on top (*Setup* as cards, *Componenti* as pills), the detail of what you choose below; on the phone the index is the first screen and the detail opens full page, with the way back to it. - **No pagination**: anyone's gear fits in one screen. - **"Aggiungi strumento" stays on top** even with nothing: empty-handed is when it serves most. - **A piece opens from the address** (`?pezzo=`, used by search): its group, its row marked.
 - `Dettaglio` componente: The detail of what is chosen: a rig, or a group with its rows and the one form open.
 - `MISURE` costante: Attrezzatura.dc.html `L` (210-213): the page measures per format
+- `Proposta` tipo: "Seleziona montatura": the rig to open, and the mount its part starts on.
 - `SCHELETRO` costante: Attrezzatura.dc.html `SK` (404-405): the loading skeleton
 - `sceltaDa` funzione: `?pezzo=strumento-12` / `?pezzo=filtro-3` (search): the group that holds it
 
@@ -4819,8 +5775,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CartaSetup` componente: Card of a setup in the Gear index: title, optics and camera, integration, focal length, bar.
 - `DA_INDICARE` costante: glifo-ok: the board's "to say" sign (riga-11)
 - `GRUPPI` costante: Attrezzatura.dc.html `GRUPPI` (426) and `ICT` (423): order, title and icon of each group
+- `Gruppo` tipo: A group of the gear index: one per piece kind, plus the filters.
 - `Indice` componente: The index of the Gear page (board v82): *Setup* as cards, with hours, focal, bar and the ten parts as ticks, and *Componenti* as pills, one per group. On the phone nothing is marked chosen: the detail opens full page.
 - `MISURE` costante: Attrezzatura.dc.html `L` (210-213): the index measures per format
+- `Pagina` tipo: Answer of `GET /gear` that the index counts its groups and rigs from.
+- `Pezzo` tipo: A piece of gear, counted into its kind's group in the index.
+- `Scelta` tipo: What the detail shows: a rig by id, or a group by kind (`filter` for the filters).
+- `Schema` tipo: Every OpenAPI schema; the gear index picks GearList and InstrumentOnPage from it.
 - `anello` funzione: `indC.sh` (388): the chosen card has the accent ring, not a full background (v54)
 - `esiste` funzione: Is `scelta` still on the page (a rig merged away, a group emptied)?
 - `gruppiDi` funzione: The groups that have something, in board order; an empty group is not drawn.
@@ -4828,8 +5789,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/Backup.tsx
 
+- `Conti` tipo: When the backup was written and its sites, folders, pieces, filters, answers: the offer's text.
 - `ImpostazioniBackup` componente: La sezione **Backup** (tavola Impostazioni v82, `SezioneServizi`): il file delle risposte, quando e' stato scritto, e i due gesti per un altro computer. L'Esporta non porta le chiavi dei servizi (ADR 0017); il file accanto al database si' (Marco 16/11).
+- `Rifiuto` classe: A refusal of the file itself: said under the buttons, not a "Ripristino non riuscito".
 - `RipristinoProposto` componente: Il database e' nuovo e accanto c'e' il file delle risposte: si chiede se rimetterle, prima del primo avvio. Rimesse, si rileggono le cartelle: frame, setup e notti li rifa' la scansione.
+- `Stato` tipo: The backup file beside the database and whether to offer restoring it.
 - `kb` funzione: A size in bytes as whole kilobytes, at least 1, formatted.
 - `quando` funzione: Day and time the answers file was written, or "" when it never was.
 - `useBackup` funzione: Lo stato del file delle risposte, letto una volta per tutta l'app (ADR 0017).
@@ -4837,6 +5801,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/Bottone.tsx
 
 - `Bottone` componente: Button of the app in one of its strengths, or a link styled as one when given an address.
+- `Comune` tipo: The props every button takes, pressed or link: strength, size, spoken name, content.
+- `Portato` tipo: A button that goes to an address (`a`): drawn as a link, never disabled nor a toggle.
+- `Premuto` tipo: Un gesto che si preme, oppure uno che porta a un indirizzo: mai tutti e due, e lo dice il tipo. **`disabled` e l'interruttore stanno solo da una parte**: un collegamento spento non esiste -- l'attributo su un `<a>` non fa niente, e il gesto resterebbe premibile mentre sembra spento -- e un collegamento non apre un pannello, ci porta.
 - `VERSI` costante: Un bottone: cosa si puo' fare, e con quanta forza lo si propone. Stessa ragione di `Campo`: `as-bottone*` era scritta a mano in **dodici file**. Qui la classe sta in un posto solo, e chi la usa sceglie il **verso** -- non il nome della classe. - **primario**: l'azione che la riga propone (unisci, applica). Uno per riga, o non e' primario. - **tenue**: l'alternativa, o cio' che apre un pannello. - **nudo**: cio' che si fa raramente e non deve tirare l'occhio ("non e' in elenco"). - **errore**: l'azione che **non e' andata**, e che si puo' riprovare. Porta il `!` e il bordo d'allarme, ma la parola dice da se' cos'e' successo ("Non salvato -- riprova"): il colore da solo non dice niente (WCAG 2.2, 1.4.1), e qui non deve, perche' un bottone rosso somiglia a un bottone che cancella. - **distruttivo**: il gesto che toglie qualcosa. Non si preme per sbaglio, perche' sta in un dialogo che ha gia' detto cosa succede -- e la parola e' il gesto, non "Conferma". Il tipo e' sempre `button`: dentro una pagina che non ha `<form>`, un bottone senza tipo e' un `submit` che ricarica la pagina. **Con `a` diventa un collegamento** e non un bottone: un gesto che porta altrove e' un indirizzo -- si apre in una scheda nuova, si copia, il tasto indietro funziona -- e il foglio lo prevede (`.as-bottone` dichiara `text-decoration: none` apposta). `a` e `onClick` si escludono a vicenda, e lo dice il tipo: scriverli insieme non compila.
 
 ## frontend/src/Campo.tsx
@@ -4872,12 +5839,16 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `DURATA_PASSO` costante: Step of the session length buttons, in minutes.
 - `ETICHETTE_ALTRI` costante: Label key and placeholder of each numeric Planner criterion (magnitude, size, Dec, RA).
 - `ORDINI` costante: Sort orders of the Planner list, each with its label key.
+- `Order` tipo: The Planner list's sort: hours first, then altitude, catalogue, size, magnitude, ...
 - `TIPI` costante: cupola.js 58-59: the six kinds of the sky and their colours on the map
+- `TypeGroup` tipo: One of the six object kinds the Criteri narrow the Planner list by.
 - `scambia` funzione: The list with the value removed if present, added at the end if not.
 
 ## frontend/src/CieloFasce.tsx
 
+- `Confine` tipo: An edge between two bands: its x on the chart, its time, strong at the dark's ends.
 - `FasceDelCielo` componente: Inside the chart's svg (1000 x 200): the bands, their edges and the grid.
+- `Fascia` tipo: A stretch of night with one sky (day, twilights, dark), from `/tonight` or the forecast.
 - `LIVELLO` costante: The band's step of darkness, as the sheet's `--banda-N`.
 - `OreDeiConfini` componente: The edges' times over the chart, on two rows so neighbours do not overlap.
 - `ScalaDelCielo` componente: The left scale: top, middle and floor.
@@ -4886,6 +5857,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/CieloLista.tsx
 
 - `CieloLista` componente: **CieloLista** (tavola v84): one of the three lists, rows as the backend sends them in its order. The number in the circle is the row's place, the marks on the map arrive with step 45.
+- `QualeLista` tipo: Which Planner list: the best tonight, the projects, or the objects already shot.
 - `RIGHE_DELLA_LISTA` costante: twelve rows, then "Mostra tutti"
 - `TITOLI` costante: Title key of each Planner list: best tonight, projects, shots.
 - `produzioni` funzione: "1 production" or "N productions", in the user's language.
@@ -4911,10 +5883,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/Confermare.tsx
 
+- `Accumulo` tipo: Le risposte in mano, una voce per sezione, coi nomi dell'API: cosi' l'Applica le manda come sono, e una sezione nuova e' una riga qui e non uno stato in piu' da tenere in pari.
 - `Confermare` componente: Da confermare: le domande che l'app ha su cio' che ha letto, e le risposte (tavola v82). Tre regole che valgono per tutta la pagina (Marco, 14/9/2026): - **le risposte si accumulano** e partono con un solo *Applica*: una sola attesa e un solo ricalcolo, invece di uno per risposta; - le **sezioni vuote si nascondono**, col conto in cima: una pagina di undici titoli vuoti sembra rotta, e il giorno che hai finito vuoi vederlo; - dopo *Applica* **si ricarica dicendo cosa e' cambiato**, coi numeri della ricevuta: l'elenco di prima direbbe cose non piu' vere, perche' la risposta rifa' il lavoro sui frame toccati. *Applica* scrive solo le risposte: una domanda guardata e lasciata li' resta aperta (ADR 0014).
 - `LaPagina` componente: Body of the To confirm page: count, sections with open questions, answers in hand, Apply.
 - `PER_NOME` costante: `?sezione=` coi nomi dei collegamenti delle altre pagine (tavola v82, `componentDidMount`)
 - `RIFIUTI` costante: I rifiuti che l'*Applica* puo' ricevere, detti per nome. Non e' una cortesia: `POST /review/apply` e' **una transazione sola**, quindi uno qualunque di questi annulla anche le risposte buone. Un "non ha funzionato" generico lascerebbe l'utente senza sapere ne' cosa e' stato scritto ne' cosa riparare -- e le riparazioni sono diverse: si cambia bersaglio, si ricarica la pagina, si aspetta.
+- `Schema` tipo: Every OpenAPI schema; Accumulo picks the answer shape of each Da confermare section from it.
 - `TUTTE` costante: Every section of the To confirm page, in display order.
 - `VUOTO` costante: No answers in hand yet: every section empty, as at start and after Apply.
 - `sezioneChiesta` funzione: La sezione chiesta dall'indirizzo: l'ancora nell'hash, o `?sezione=`.
@@ -4929,6 +5903,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `Guscio` componente: Il guscio: a sinistra il conto e l'indice (se ci sono), a destra il resto.
 - `Indice` componente: L'indice delle sezioni: quante aspettano, e la corrente. Spento mentre Applica lavora.
 - `MISURE` costante: Da confermare.dc.html `L` (176-177) e `piede` (283): le misure della tavola v82
+- `Misure` tipo: Le misure che la tavola passa con `style=`, per formato.
 - `PAROLE` costante: Da confermare.dc.html `PL` (178-180): la parola di ogni stato
 - `PILLOLE` costante: Da confermare.dc.html `PL` (178-180): segno e colori di ogni stato, mai il colore da solo
 - `Piede` componente: Il piede: quante modifiche partono, l'avviso dell'unione, Applica.
@@ -4936,9 +5911,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `PillolaDi` componente: La pillola con la parola del suo stato.
 - `SCHELETRO` costante: Da confermare.dc.html `SK` (299-300): lo scheletro con le carte della pagina
 - `SezioneChiusa` componente: Una sezione con tutte le risposte, chiusa in una riga: porta l'ancora, l'indice arriva qui.
+- `StatoParte` tipo: Lo stato di una parte di una domanda: come una risposta, o ancora da indicare.
+- `StatoRisposta` tipo: Come sta una risposta: senza, in mano da applicare, salvata, salvata e cambiata in mano.
 - `TACCHE` costante: Look of a question's tick in the count card, by answer state.
 - `TIPI` costante: Text key of "N unanswered / in hand / saved / changed" on a section of the phone's type list.
 - `TipiDiDomanda` componente: Il telefono, prima di un caso: i tipi di domanda coi loro stati.
+- `VoceIndice` tipo: One entry of the desktop section index: which section, how many wait, whether it is open.
+- `VoceTipo` tipo: One question type on the phone's list: its section and how many cards are in each state.
 - `spenta` funzione: Cio' che non si tocca mentre Applica lavora (tavola `fz`).
 - `statoDi` funzione: State of an answer from whether one is saved and whether one is in hand.
 
@@ -4947,8 +5926,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `AnnoVuoto` componente: The year before the first scan: twelve empty months (board `monthsEmpty`).
 - `DaRiprendere` componente: What is left half answered: the cases to confirm and the frames outside every night.
 - `Dashboard` componente: Dashboard page: tonight, Moon, weather, running work, first steps, next nights, the year.
+- `Passo` tipo: A step of Per cominciare (site, folder, project): title, text, link, scan progress bar.
 - `PassoDelVia` componente: A step of Per cominciare: the first one full, the second in outline (board v55.4).
 - `PerCominciare` componente: "To get started" card of the Dashboard: the numbered first steps still to do.
+- `Riga` tipo: A Da riprendere row: cases to confirm or frames outside every night, with where to go.
 - `SCHELETRO_DESK` costante: the skeleton's cards at the real ones' sizes (board v79, `SK`)
 - `SCHELETRO_TEL` costante: Loading skeleton of the Dashboard on phone: its cards stacked in one column.
 - `useArchivio` funzione: The archive in one line: the latest night and the totals. While the spine reads, it rereads.
@@ -4956,6 +5937,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/DashboardDati.ts
 
+- `Breve` tipo: A forecast night in brief, as `/tonight` carries it: sky, models' agreement, upper-air wind.
+- `NotteMeteo` tipo: One forecast night of `/weather`, with its measures and hours: the Dashboard's weather card.
 - `bandeDellaPosa` funzione: "3 h 06 in banda larga, 1 h 30 consigliata banda stretta", "consigliata banda stretta" or nothing (board `posaBande`).
 - `cieloDellaNotte` funzione: "Sereno, 4%", "Coperto, 96%, pioggia dalle 17".
 - `esitoDellaNotte` funzione: The outcome pill of a forecast night, or "senza meteo".
@@ -4971,15 +5954,21 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/DashboardLuna.tsx
 
+- `Calendario` tipo: Answer of `GET /moon/calendar`: this month and the next, with the Moon rule's bounds.
 - `DashboardLuna` componente: Moon card of the Dashboard: tonight's phase and pills, details, month calendar with shot nights.
+- `GiornoDetto` tipo: A calendar day: phase, lit fraction, dark with and without Moon, verdict, nights shot.
 - `cosaRipreso` funzione: "Casa: M 31, M 33, 180 frame", for each night shot that day.
 - `soglieDellaLuna` funzione: The Moon scale's two bounds from the forecast's scales (Meteo, ING 25/65).
 - `useCalendario` funzione: This month and the next as the background round wrote them; empty until it has run.
 
 ## frontend/src/DashboardMeteo.tsx
 
+- `Carta6` tipo: One of the Dashboard's six weather cards, worded: value, unit, hour bars, note, verdict.
+- `Codice` tipo: Which weather measure: picks the card and its scale.
 - `Curva` componente: A next night's line: its Transparency, dark without the Moon and the Moon's rise or set, then, where the forecast has hours, the small chart with the sky and the Moon by hour, the dark's edges and midnight.
+- `Mancanza` tipo: What the weather card says when there is no forecast to show, and why.
 - `MeteoDellaNotte` componente: Tonight's weather card of the Dashboard: the six measure cards, or why the forecast is missing.
+- `Misura` tipo: One weather measure of a forecast night (cloud, seeing, wind, ...) as the backend judged it.
 - `ProssimeNotti` componente: Next three nights card of the Dashboard: forecast curves, or only their dark hours without one.
 - `SEI` costante: The six cards of the night, always in their place (board v79, `defs`).
 - `cartaDi` funzione: A card's numbers from the measure the backend wrote; the bars are the shown hours.
@@ -4994,7 +5983,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `LUNA` costante: Line colour of the Moon on the tonight chart.
 - `NEUTRA` costante: Pill colours of the night head when there is no verdict.
 - `PIANETI` costante: Planets drawn on the tonight chart's Sun view.
+- `Serie` tipo: One line on the tonight chart: name, points, colour, dashed or not, hover text per point.
 - `TRATTEGGIO` costante: Hatch of a narrowband shooting window under the tonight chart.
+- `Testa` tipo: The chart's head for the shown tab: label, big value, coloured pill, subline.
+- `Vista` tipo: The tonight chart's tab: Night (transparency and Moon) or Solar System (planets and Moon).
 - `W` costante: Width of the tonight chart in its own units: the night from start to end.
 - `notaDelBuio` funzione: The legend's dark: "20:48-05:48, senza Luna 20:48-23:40".
 - `quandoDelPianeta` funzione: "Giove sorge alle 22:10" in the head, "sorge 22:10" in the legend.
@@ -5016,6 +6008,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/DettaglioSetup.tsx
 
+- `Aperto` tipo: What is open in the rig's detail: its name, or one of its parts.
 - `Carta` componente: Head card of a setup's detail: name, rename, integration, focal length, ratio, mount, its pieces.
 - `DettaglioSetup` componente: Il **dettaglio di un setup** (tavola v82, 51-100): a sinistra la carta col nome, le ore e i due strumenti, poi le Parti; a destra il Campo col confronto, i Dati del setup e i Filtri. Sul telefono una colonna sola. Un solo modulo aperto alla volta: il nome o una parte.
 - `Rinomina` componente: Form that renames a setup; an empty name is refused.
@@ -5023,10 +6016,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/Domanda.tsx
 
 - `Campi` componente: I campi di una parte (tavola 60): etichetta sopra, aiuto sotto.
+- `CampoConf` tipo: Un campo da scrivere di una parte.
 - `Domanda` componente: Una domanda di *Da confermare* (tavola v82, 51-65): **chiusa** e' una riga (di cosa si parla, la risposta in breve, lo stato, il gesto che la apre); **aperta** e' la scheda con le prove e le parti. - **I controlli esistono solo da aperta**: cio' che la sezione tiene in mano vive nella sezione. - **Il gesto dice di quale riga**: a vista tutti i bottoni si chiamano "Rispondi" o "Cambia".
 - `DomandaAperta` costante: Context of the To confirm page: which question is open, one at a time, and how to open one.
 - `Nota` componente: Una nota sotto le scelte (tavola 63).
 - `Parte` componente: Una parte di una domanda (tavola 56-64): il capo, lo stato se la parte ne ha uno, il resto.
+- `Prova` tipo: Una riga delle prove: la parola, e il dato in una o piu' righe. `tenue` e' cio' che manca.
 - `Risposte` componente: Le scelte di una parte, a risposta: il gruppo porta il nome della domanda.
 - `STATI` costante: Text key of each answer state, as said on a question's row.
 - `Sotto` componente: Le scelte che una risposta apre sotto di se' (tavola 62), col loro titolo se ne hanno uno.
@@ -5042,17 +6037,21 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/Elenco.tsx
 
 - `Altre` componente: Il bottone che allunga l'elenco. Compare solo se c'e' dell'altro, e si spegne mentre chiede: due clic di fila chiederebbero due volte la stessa pagina.
+- `Pagina` tipo: La forma che una pagina qualunque ha: cio' che serve per sapere se ce n'e' un'altra.
 - `paginaDopo` funzione: L'inizio della pagina dopo, o `undefined` quando si e' arrivati in fondo.
 
 ## frontend/src/EliminaDelModulo.tsx
 
 - `EliminaDelModulo` componente: **Elimina** in fondo al modulo di uno strumento (tavola v82, `elimina`; contratto: solo uno strumento senza frame). Spento col perche' quando l'API dice che resta; la conferma nella stessa carta, con i setup da cui esce. Un rifiuto arrivato al gesto (uno strumento non ancora contato) si scrive uguale.
+- `NelSetup` tipo: A rig holding the piece, named in the delete confirmation it leaves.
+- `Rifiuto` tipo: Why a piece cannot be deleted: in a rig, or with frames; the rigs it sits in.
 - `inFila` funzione: "a, b e c" (tavola `nomi`).
 - `percheNo` funzione: Il perche' di Elimina spento, dal rifiuto che l'API ha gia' letto (`delete_refused`).
 
 ## frontend/src/FiltriUsati.tsx
 
 - `BarraDeiFiltri` componente: La barra dei filtri di una notte (v29): ogni pezzo pesa le sue ore, e la legenda sotto ne dice nome, frame e ore. In una notte senza tempo pesano i frame (`perFrame`): e' la sola misura che c'e', e il foglio lo prevede.
+- `Filtro` tipo: A filter used in a night or archive row: its time and untimed frames, one bar segment.
 - `SENZA_FILTRO` costante: La chiave dell'API per i frame che non nominano un filtro (Notti e misure della notte).
 - `VARIANTE` costante: Dalla banda canonica alla variante che il foglio disegna (v30, `65-filtri`): **una per banda**, e le bande con piu' righe sono le strisce delle loro righe. Accorparne due darebbe a un filtro il colore di un altro, e due pezzi affiancati della barra si confonderebbero. Scritte per esteso perche' una classe composta a pezzi nessuna guardia la vede; che qui ci sia ogni banda del vocabolario **e che ogni classe esista nel foglio** lo prova `frontend/tests/filtri-usati.test.ts`.
 - `nomeDelFiltro` funzione: Il nome di un filtro a schermo: la chiave dei frame senza filtro diventa parole.
@@ -5061,6 +6060,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/FinestraDellOggetto.tsx
 
+- `Aperto` tipo: The object whose window is open: its archive key and name.
 - `FinestraDellOggetto` componente: The object window the shell holds, for who opens it outside the Archive: the search and the Nights' objects. The Archive keeps its own, with the arrows of its order.
 - `TuttoDellOggetto` funzione: downloaded the first time a window opens: the frame does not carry it
 
@@ -5076,6 +6076,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `SQM_TACE` costante: MisureFrame.dc.html 311: perche' manca la luminosita' del cielo
 - `Svg` componente: SVG drawing of a measures chart: axis, object separators, bars or lines, Moon, highlight.
 - `UnGrafico` componente: Measures chart of one filter: legend and medians, bars or lines per frame, hover box, window.
+- `Vista` tipo: The chart's view switches: lines or bars, by value or by time, at zenith, Moon altitude.
 - `framesDi` funzione: I frame di un filtro nella scelta: in ordine di ripresa, o misurati dal valore piu' basso.
 - `nota` funzione: La nota accanto al filtro: la luminosita' del cielo, fondo e rumore non confrontabili.
 
@@ -5083,8 +6084,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `DELLE_TESSERE` costante: Measure keys of the tiles, pixel and zenith variants included: on the axis without unit.
 - `DUE` costante: Measures written with two decimals on the chart axis.
+- `Disegno` tipo: The drawn chart: frames in view, window, bars of both measures, lines, marks, separators.
+- `Geometria` tipo: The chart's size in its own units: width, plot edges, height, top and axis, px per bar.
 - `INTERI` costante: Measures written as whole numbers on the chart axis.
 - `MISURATO` costante: Frame states that carry values: measured, or estimated.
+- `Rettangolo` tipo: One bar as SVG rect attributes, already written as strings with one decimal.
+- `Richiesta` tipo: What `disegno` draws from: frames, one or two measures with scales, geometry, window start.
 - `ZENIT` costante: FWHM e HFD allo zenit, quando la notte le ha (tavola, "Misurata").
 - `chiaveGrafico` funzione: La colonna della misura nel grafico: con "allo zenit" FWHM e HFD passano alla loro.
 - `disegno` funzione: Barre, linee e segni dei frame in vista: oltre `passo` px per barra, una finestra.
@@ -5101,6 +6106,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/GestiDelPezzo.tsx
 
 - `AggiungiUnPezzo` componente: Il gesto *Aggiungi strumento* (tavola v82 `modulo`, k `nuovo`): prima il tipo a tasselli, poi "Tipo: ... Cambia" col modulo del tipo -- uno strumento, un filtro (`NuovoFiltro`) o un setup (`NuovoSetup`). - **Il tipo si sceglie dentro il gesto**, non fuori: un tipo senza strumenti non compare nell'elenco, quindi un *aggiungi* per gruppo non farebbe mai nascere la prima guida. - **Quali campi chiedere non si decide qui**: li manda l'API per tipo (`cards`), ed e' la stessa tabella su cui *Da confermare* costruisce le sue domande.
+- `DaScrivere` tipo: oltre agli strumenti, cio' che si scrive a mano dallo stesso gesto: un filtro e un setup
 - `TIPI` costante: Attrezzatura.dc.html `TIPI` (425): the tiles' order; the icons are the groups' (`ICT`)
 - `icona` funzione: Icon of a kind of gear to add: its group's icon, the setup icon for a setup.
 
@@ -5112,15 +6118,18 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `SENZA_SETUP` costante: "Nessun setup lo porta", per genere: l'aggettivo segue lo strumento.
 - `Segno` componente: A status round followed by its words, as in a gear row's use ("counting", "no hours").
 - `Uso` componente: How much it served (board `usoT`): hours with the bar, or why there are none.
+- `VoceConPallino` tipo: A filter card entry, with the band's colour dot when the entry is a band.
 - `sottotitolo` funzione: Brand and model under a piece's name, the model left out when it is the name itself.
 - `vociDelFiltro` funzione: The filter's card in one row: the bands with their colour, then its sheet (board `voce`).
 
 ## frontend/src/Icons.tsx
 
 - `Icon` componente: One shell icon by name, drawn from the page's sprite.
+- `IconName` tipo: The name of one shell icon (navigation, pages) in the sprite.
 - `IconSprite` componente: Lo sprite, una volta per pagina.
 - `MISURE` costante: I segni delle misure (`i-m-*`, tavole del Meteo): portano il loro tratto, come il segno del sito.
 - `PATHS` costante: Shapes of the app shell's icons (navigation, pages), by name.
+- `SegnoDellaMisura` tipo: Il nome di un segno nello sprite, da dare a `<use href="#i-...">`.
 
 ## frontend/src/Impostazioni.tsx
 
@@ -5142,10 +6151,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `Aggiungi` componente: Aggiungi una cartella: on a NAS browse the data root, else write the path; Verifica looks in without writing, the outcome carries the gesture that registers.
 - `CartaCartelle` componente: Card of the watched folders in Settings: one row each, one row open at a time.
+- `Cartella` tipo: A registered folder: root, name, whether it answers now, frames present.
 - `Cartelle` componente: **Cartelle e scansione** (tavola Impostazioni v82, 108-129 and 307-330): the folders with Sposta and Togli in their row, Aggiungi una cartella with Verifica, and the Scansione card. - **Where the files are is not a choice**: the app knows it (`data_root`), so the board's "Su questo computer / Sul NAS" is out; on a NAS the folders are browsed. - **Togli is a retirement**: the frames stay, as the confirmation says.
 - `Riga` componente: Row of a watched folder: path and frames, Move and Remove with its confirmation.
 - `Sfoglia` componente: The NAS's folders under the data root: where you are, up, the subfolders, Seleziona.
 - `Sposta` componente: The new path of a folder whose files moved: Verifica asks the backend without writing, Usa questo percorso moves.
+- `Stato` tipo: The folder hook shared with the Wizard: probe, chosen path, add and move gestures.
 - `esitoDellaSonda` funzione: What the probe saw, as the board's outcome: found, partial count, unreachable, or the files of a registered folder that moved here. A refused registration says why.
 
 ## frontend/src/ImpostazioniGenerale.tsx
@@ -5162,6 +6173,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CartaLuna` componente: Moon card in Settings: broadband good and marginal illumination, altitude the Moon counts above.
 - `FONTI` costante: Where each altitude comes from (tavola `lunaR`); the registry holds the same sources.
 - `Luna` componente: **Luna** (tavola Impostazioni v82, 183-189 and 392-398): the Moon's rule for broadband, read by every page (ADR 0034). The backend rewrites calendar, forecast and nights on a change; the second percentage cannot sit under the first, so a wrong number is not sent.
+- `Valori` tipo: The Moon rule's saved values: good and limit lit percent, the altitude from which it counts.
 - `altezza` funzione: The altitude as the board writes it: the horizon in words, the others in degrees.
 
 ## frontend/src/ImpostazioniMeteo.tsx
@@ -5171,12 +6183,16 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/ImpostazioniNina.tsx
 
 - `BANDE` costante: Label key of a camera row's band: broadband or narrowband.
+- `Banda` tipo: Which start of a camera is written: broadband or narrowband.
 - `CAMERE` costante: Query key of the cameras' starting gain, offset and binning.
+- `Camera` tipo: One Gear camera's starting gain, offset, binning for broadband and narrowband.
+- `Camere` tipo: Answer of `/settings/nina/cameras`: every Gear camera's starts that Crea's rows begin from.
 - `Campo` componente: Whole-number cell of the cameras table: gain or offset.
 - `CartaCamere` componente: "Camere" (tavola v93.2 SezioneServizi:46-55): its states inside the card.
 - `CartaSequenze` componente: "Sequenze del Planner": dithering every N frames, a setting of AstroLog.
 - `DITHER` costante: Setting of N.I.N.A.'s dithering: every how many frames.
 - `Nina` componente: **N.I.N.A.** (tavola Impostazioni v93.2, `SezioneServizi` sezione `nina`): how the Planner prepares N.I.N.A.'s sequence (dithering) and each camera's gain, offset and binning to start Crea's rows from. "Postazioni" comes with their keys (piano 44.5).
+- `Partenza` tipo: N.I.N.A.'s gain, offset, binning of one start; null means as in N.I.N.A.
 - `TabellaCamere` componente: One row per band, one for a colour camera; a change writes that band whole.
 
 ## frontend/src/ImpostazioniPlanner.tsx
@@ -5186,13 +6202,17 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CartaNotte` componente: Night of the plan card: twilight fixed for broadband, chosen for narrowband.
 - `CartaRighe` componente: A card of the board's `plCarte`: rows label, control, source; a note at the foot.
 - `CartaSoglie` componente: Planner thresholds card: a field per threshold with default and source, and a reset.
+- `Dati` tipo: What every Planner settings card gets: values, factory values, ranges, and the save.
 - `Errore` componente: Error under a Planner settings field, announced; nothing when there is none.
 - `NOMI_CREPUSCOLO` costante: Label key of each twilight choice: astronomical or nautical.
 - `Planner` componente: **Planner** (tavola Impostazioni v82, 191-203 and 400-412): the thresholds of good months and next nights, the Moon per filter band, the narrowband twilight. Ranges, factory values and choices come from the backend (`config.KEYS`); a change rewrites the projects there.
 - `Riga` componente: Line of a Planner settings card: label, control, then its default or note.
 - `SOGLIE` costante: Planner thresholds in Settings: altitude, time above it, good months, new project's hours, subs.
+- `Scrivi` tipo: Saves some settings at once (`PATCH /settings`); projects, tonight, planner, weather and selection then read again.
+- `Soglia` tipo: A threshold of the board's `SG`: hours are stored in minutes, so `scala` 60. `passo` is the stored multiple the backend wants (`config.STEPS`).
 - `TWILIGHT` costante: Setting of the twilight allowed for narrowband in the Planner's night.
 - `Testa` componente: Title of a Planner settings card, its subtitle beside it on desktop only.
+- `Valore` tipo: A saved setting as `GET /settings` sends it; missing or null when never written.
 - `fuori` funzione: "Un numero da 0,25 a 12." in the field's unit.
 - `letto` funzione: What was typed, rounded to the stored step (1,33 h is 80 min); NaN outside the range.
 - `nelCampo` funzione: A stored value as written in its field, in the field's unit (minutes shown as hours).
@@ -5202,7 +6222,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CATALOGHI` costante: What each star catalogue is for (tavola `CD`, ADR 0036); a code without a line shows none.
 - `CartaASTAP` componente: ASTAP plate solver card in Settings: where it is found, its path field, search and adopt.
 - `Cataloghi` componente: The catalogues found next to ASTAP, one a row; none is a row of its own.
+- `Esito` tipo: The notice under the ASTAP path field: its sign, title and optional explanation.
 - `Riconoscitore` componente: **ASTAP** (tavola Impostazioni v82, 140-149 and 343-358): where it comes from, the path with Verifica percorso and Cercalo tu, the catalogues found by file name. - **Verifica percorso writes it**: the backend tells whether the program is there only of the path it has; a wrong path stays declared and the outcome says so. - **Cercalo tu proposes, it does not write**: Usa questo percorso is a gesture of its own.
+- `Solver` tipo: Where the app takes ASTAP from and how it knows: path, source, the path the user declared.
 - `Voce` componente: Labelled line of the ASTAP card: the label on the left, its content beside it.
 - `esitoDelPercorso` funzione: The outcome under the path: of the write just made, else of where the app takes ASTAP now.
 
@@ -5217,6 +6239,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `NonLeggibili` componente: The first five unread files come with the scan; "Mostra tutti" asks the rest.
 - `PILLOLE` costante: Pill colour and sign of a scan by outcome: completed, stopped, blocked, running.
 - `Riga` componente: Labelled line of a scan card, its value inline or stacked in a column.
+- `Scansione` tipo: One past scan as the user made it, however many folders it read: a row of the scans list.
 - `Scansioni` componente: **Scansioni** (tavola Impostazioni v82, `SezioneServizi`): the scans as the user made them (`GET /scans`), newest first. While one runs the list follows it.
 - `Sezione` componente: The sections' frame (tavola `SezioneServizi`): the sheet's `al-imp-sezione`, desktop and phone.
 - `esitoDetto` funzione: Outcome of a scan in words, with its percentage while it runs.
@@ -5229,9 +6252,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `Formula` componente: Selection formula field with its switch: checked while typing, saved only when it reads.
 - `PARTENZE` costante: Query key of the frame selection's starting rules, per setup and filter.
 - `Partenze` componente: Starting rules card, opened on the chosen setup and filter (the first ones by default).
+- `Riga` tipo: One start row on one measure, beside the app's own start.
 - `RigaPartenza` componente: Row of a starting rule: on/off, comparison, threshold, value or relative, default and source.
+- `Righe` tipo: A setup and filter's start rows and formula (`GET /selection/starts/rows`).
 - `Scheda` componente: Frame selection card of one setup and filter: setup and filter choice, a row per rule, formula.
 - `SelezioneDeiFrame` componente: **Selezione dei frame** (tavola Impostazioni v82, 151-172 and 360-381): the starts of the thresholds per setup and filter, and the formula per setup. Each change is saved at once and every group that follows the start is judged again by the backend; the page changes one group.
+- `Setup` tipo: A setup in `GET /selection/starts`: key, name, filters, whether a start was saved.
 - `fonte` funzione: "partenza > 2,5 rispetto al gruppo, Rousseeuw & Croux 1993" (tavola `fonte`).
 - `perGruppo` funzione: Words of a relative rule: relative to the setup for eccentricity, to the group otherwise.
 - `usePartenze` funzione: Query of the setups and filters that have frame selection starting rules.
@@ -5241,10 +6267,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `CIELO` costante: page where the light pollution map key is asked
 - `CartaServizio` componente: Card of one service key: what it gives, where to get it, the key's end, change, remove, check.
+- `Esito` tipo: How saving a service key went, for either service: ok, removed, refused, or a trouble.
 - `METEOBLUE` costante: Where the keys are asked: addresses, not texts to translate (tavola `SezioneServizi`).
 - `SEGNI` costante: Sign before the outcome of a service key check: accepted, refused, or a trouble.
 - `SERVIZI` costante: External services with a key: meteoblue for the weather, the light pollution map for sites.
 - `Servizi` componente: **Servizi** (tavola Impostazioni v82, `SezioneServizi`): the services' keys in one place. A key is tried before it is saved; only its end comes out. "Ultimo tentativo", AAVSO and TNS stay out (lista fissa 14/11): the row is simulated, and no page reads those keys yet.
+- `Servizio` tipo: An external service's card: its texts, where to get the key, how to send it, what rereads.
 
 ## frontend/src/ImpostazioniSiti.tsx
 
@@ -5261,6 +6289,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `Mesi` componente: The twelve months up to the last measured night (tavola `mesi`, `mesiT`).
 - `Proposta` componente: The measures' proposal, with Usa and Lascia (sito.md, Marco 5/11/2026).
 - `VIE` costante: The four ways to give a site its sky, in the order of their tabs.
+- `Via` tipo: The four ways are the four sources the API writes (sito.md): the chosen way is the source of the saved sky, until the user opens another.
 - `Via` componente: What a way shows under the pills: the nine classes, the SQM field, the note, Apri Servizi.
 - `classe` funzione: A Bortle class as "class N, its sky name".
 - `ora` funzione: "Ora": the saved sky and where it comes from (tavola `CV`).
@@ -5269,6 +6298,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/ImpostazioniSitiNuovo.tsx
 
 - `NuovoSito` componente: **Nuovo sito** (tavola 91-105): by name or by coordinates, then the name, the zone and the elevation of the terrain model, which can be changed. The sky is chosen afterwards.
+- `Per` tipo: How a new site is found: by searching a place name, or by typing coordinates.
 - `PerNome` componente: The search by name: the service's candidates, one chosen. Without network the list comes back empty (sito.md), and a fault is not "no place".
 - `punto` funzione: A point written by hand, read back: `NaN` when it is not a point on the Earth.
 - `useAnteprima` funzione: What the point would be as a site: zone, offset, terrain elevation (`GET /places/point`).
@@ -5279,6 +6309,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CARDINALI` costante: Cardinal points around the horizon drawing, each with its azimuth.
 - `GRADO` costante: glifo-ok: the tavola's degree sign
 - `NOME_MAX` costante: the API's cap on the file name (api/sites.py, _FILE_NAME)
+- `Orizzonte` tipo: The site's imported N.I.N.A. horizon file: an altitude at each whole degree of azimuth.
 - `OrizzonteA360` componente: **L'orizzonte a 360** (tavola 79-90 and 282-288): the shape, the Planner's minimum dashed, the direction under the pointer or the arrows read aloud.
 - `PASSO` costante: the tavola's: one degree per arrow, fifteen with Shift
 - `PASSO_LUNGO` costante: Degrees an arrow key moves with Shift held.
@@ -5317,6 +6348,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `Menu` componente: Un menu del telaio, col suo posto e le sue voci; `posto` lo mette altrove (il Planner sul telefono lo apre sopra il cielo).
 - `POSTI` costante: where each menu opens (Menu.dc.html `P`): under its button on the desktop, over the bubble on the phone
 - `SCANSIONA` costante: Circular arrow icon path of the menu's Scan item.
+- `TipoMenu` tipo: I tre menu della tavola (`tipo`).
 - `VoceDesktop` componente: Una voce di pagina del desktop: icona, nome e sottotitolo.
 
 ## frontend/src/Meteo.tsx
@@ -5327,6 +6359,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `Piede` componente: The sources, with the words the services ask for (board v82 footer).
 - `SCHELETRO_DESK` costante: the skeleton's cards at the real ones' sizes (board v82, `SK`)
 - `SCHELETRO_TEL` costante: Loading skeleton of the Weather page on phone: its cards stacked in one column.
+- `Sguardo` tipo: What the page keeps while it is open: the chosen night and how its parts are looked at.
 
 ## frontend/src/MeteoCampionamento.tsx
 
@@ -5335,6 +6368,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CampionamentoTel` componente: The phone's: at the bottom of the card of the other measures (board v82, line 152).
 - `Pillole` componente: Pills of a setup's sampling verdict and, when known, the chosen night's seeing verdict.
 - `SEEING` costante: Text key of the seeing pill beside a setup's sampling: good, marginal, poor.
+- `Setup` tipo: A setup against the night's forecast seeing: its sampling, and the worst hour against its floor.
 - `limite` funzione: Beside the sampling (Marco, 24/11/2026): the seeing against the setup's floor, or what it lacks.
 - `nome` funzione: Name of a setup, or its optics and camera when it has none.
 - `ottimo` funzione: "Optimal with seeing between A and B" for a setup's sampling.
@@ -5342,6 +6376,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/MeteoCielo.tsx
 
+- `Accesa` tipo: A measure on the chart: humidity in % on the left scale, one judged measure on the right.
 - `MeteoCielo` componente: Sky chart of a night: twilight bands, cloud layers, Transparency, chosen measures, hour thread.
 - `STRATI` costante: Cloud layers of the sky chart, high to low, with fill opacity, line opacity and width.
 - `UMIDITA` costante: Colour of humidity on the sky chart and its legend.
@@ -5354,8 +6389,18 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/MeteoDati.ts
 
 - `ALTRE` costante: weather measures outside the fixed cards: temperature, dust, 700 hPa wind
+- `AvvisoDiPagina` tipo: The page notice where there is nothing to show (board `av`).
 - `CARTE` costante: The cards, always in their place (contract, Marco 13/10/2026; board v82 `ORDER`).
+- `Campo` tipo: The hourly forecast field a card reads its numbers from.
+- `Codice` tipo: Which weather measure: cloud, seeing, jet, wind, condensation, aerosol, Moon, ...
 - `FORME` costante: hourly field, unit and subline of each weather measure card
+- `Forma` tipo: How each card shows a measure: the hour's field, the unit and the line under the value.
+- `Livello` tipo: A judged measure's verdict: go, marginal or no-go.
+- `Misura` tipo: One judged or neutral measure of a night: level, value, peak, bad spans, chart axis.
+- `Notte` tipo: One forecast night of the Weather page: verdict, measures, hours, events, setups.
+- `Ora` tipo: One forecast hour of a night, with every hourly field the cards and charts read.
+- `Protagonista` tipo: The night's big number block: value, verdict pill, shooting advice, subline, layout flags.
+- `Scala` tipo: A judged measure's thresholds, worst first, as the judgement uses them.
 - `accordo` funzione: "n of total" forecast models agreeing with the night's verdict
 - `arrivo` funzione: "Previsione Open-Meteo del 30 settembre, 18:05 (2 ore fa) \u00b7 Seeing Meteoblue del ... \u00b7 ora locale del sito", and its short phone form "Open-Meteo 2 ore fa \u00b7 Meteoblue 14 ore fa".
 - `avvisoDellaPagina` funzione: weather page notice when there is no forecast: no site, no time zone, failed request, no nights
@@ -5390,6 +6435,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/MeteoEventiDati.ts
 
+- `Evento` tipo: One event of the night's story to the minute: verdict change, clouds, Moon, planet, wind.
+- `Punto` tipo: How the dot beside the time looks: the verdict's word, the unknown, the Sun, the Moon, a ring.
+- `RigaDellEvento` tipo: An event as the story's row shows it: time, sentence, subline, dot, label for who listens.
 - `intero` funzione: the board writes gusts whole (MS dec: 0), as the Wind card says its gusts; condensation keeps its tenth
 - `nome` funzione: the sentence naming a night event, with its bound or value filled in
 - `oraDellEvento` funzione: The drawn hour holding the event, for the chart's thread: the last one starting by then.
@@ -5400,10 +6448,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/MeteoMisure.tsx
 
+- `Carta9` tipo: One Weather page measure card, worded for the night or the pointed hour: value, bars, verdict.
 - `ComeVa` componente: The card beside the night (board v82 `Come va`): the other factors, two in view, the facts.
 - `Dettaglio` componente: The phone's open card, below its pair: bars to tap for an hour, the pill, and the chart.
+- `Fattore` tipo: A row of "what weighs" beside the verdict: measure, pill word, sentence, plottable on the chart.
 - `LeMisure` componente: The measures of the night, always in their place, then the other measures (board v82).
 - `PLOTTABILI` costante: weather measures that can be switched onto the night chart
+- `Stato` tipo: A card that cannot show its measure, and the words it says instead.
 - `cartaDi` funzione: A card's numbers at the night, or at the hour the thread or its own bars point to.
 - `fattori` funzione: What weighs beside the verdict, worst first as the backend sorts them (board v82 `pesa`).
 - `quandoLaLuna` funzione: "Luna al 55% dalle 23:00 \u00b7 banda larga fino alle 23:00": the hours it is up, what is left.
@@ -5413,6 +6464,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `ChiaveDelleFasce` componente: The bands' key under the chart: "giorno \u00b7 tramonto 19:11", civil, nautical, astronomical, "buio 20:48\u201305:48", "alba 07:25" (board v82 `bandKey`).
 - `LaNotte` componente: The night's card (board v82 `La notte`): the objective, the big number, the sky and its scale.
+- `Obiettivo` tipo: The Weather page's target switch: deep sky, or the Sun (its card says it is not available).
 - `SCALA` costante: The measures the scale switches on, in the board's order (`SC`).
 - `Scala` componente: The legend of what is on the chart, and the ticks that switch measures on (board `legend`, `scaleP`).
 - `nomeDellaMisura` funzione: translated name of a weather measure
@@ -5424,10 +6476,19 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `ALTRE` costante: Le altre misure, a gruppi come la tavola (`AMG`), coi nomi tecnici come le tessere.
 - `CIELO` costante: Lo SQM sul Bortle del sito, dall'API (tavola `MS.cielo`: buono o avviso).
 - `DAL_SETUP` costante: Le misure che dipendono da camera, guadagno e posa (tavola, `perF`, `mixPo`).
+- `EsitoDelGruppo` tipo: L'esito di un gruppo accanto alla sua riga (tavola, MisureFrame 333): la notte dell'oggetto.
 - `FORMATI` costante: Come si scrive il valore di ogni misura, dalla tavola (`MET[k].fmt`, `AMG`).
+- `FrameMisurato` tipo: One frame in shooting order with its measured values and state, a bar of Frame per frame.
+- `Gruppo` tipo: One group the measures compare: an object of the night or a night of the object, with counts.
+- `Insieme` tipo: The statistics of a set of frames: all, a group, a filter, or a group in a filter.
+- `Misure` tipo: Frame measures of a night or an object: `/nights/{id}/measures`, `/objects/{key}/measures`.
 - `NOMI` costante: display name of every frame measure, tiles and other measures, by id
 - `PILASTRO` costante: Il lato del pilastro: un fatto dell'header, non una misura; niente grafico ne' confronto.
+- `Scelta` tipo: Il gruppo (oggetto della notte, notte dell'oggetto) e il filtro scelti; `null`: tutti.
+- `Statistica` tipo: One measure over a set of frames: median, extremes and the rest of the tiles' numbers.
 - `TESSERE` costante: Names: the reference programs' technical terms, untranslated (misure.md).
+- `Tessera` tipo: Una tessera: il suo nome, la misura che la regge e quella in pixel quando c'e' la scala.
+- `Tipo` tipo: Cosa si confronta (MisureFrame `tipo`): gli oggetti di una notte, le notti di un oggetto.
 - `bortleDelSito` funzione: La classe del sito della notte; `undefined` nella finestra dell'oggetto, che non ne ha una.
 - `chiaveDi` funzione: La chiave della misura dietro una tessera o un'altra misura.
 - `chiaveIn` funzione: Come `chiaveDi`, ma FWHM e HFD senza scala nell'insieme passano ai pixel (tavola, `noScala`).
@@ -5454,6 +6515,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `MisureDeiFrame` componente: "Misure dei frame" panel: measure tiles by group and filter, comparison and frame-by-frame chart
 - `RICORDA` costante: browser storage key of the last "other measure" picked
 - `TACE` costante: la tavola dice "in questa notte": nella finestra dell'oggetto la frase resta senza il luogo
+- `Tace` tipo: Why a tile has no median: still measuring, no value, SQM not for this filter, no camera bias.
 - `UnaTessera` componente: one clickable measure tile: name, median, subline, verdict pills and night sparkline
 - `letta` funzione: the "other measure" remembered in the browser, if any
 - `ricorda` funzione: remembers the picked "other measure" in the browser
@@ -5468,6 +6530,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `GiudizioDelCielo` componente: pill with the sky-darkness verdict of an SQM value
 - `IlFrame` componente: "The frame" section: one measured frame's tiles, with previous and next to step through
 - `PerFiltro` componente: "Per filter" table: the main measures' medians, one row per filter
+- `Riquadro` tipo: One tile of the open frame: name, value, subline, tag, tilt or sky pill, big for the FWHM.
 - `campionamento` funzione: the FWHM sampling verdict in words (ideal, under, over), or empty
 - `due` funzione: a frame's measure in arcseconds and pixels, or pixels only when there is no scale
 - `nota` funzione: La nota sopra le tessere: forma stimata, senza scala del cielo, senza sito.
@@ -5475,9 +6538,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/ModuloDelFiltro.tsx
 
+- `Bozza` tipo: The filter form's fields as typed, all strings until `scritta` reads them.
 - `ModuloDelFiltro` componente: Il **modulo di un filtro** (tavola v82 `modulo`, k `mod` su un filtro): il disco del suo colore, nome e modello, le bande con la larghezza, misura, montato, per ottiche veloci, spessore; "Unisci a" ed Elimina come per uno strumento.
 - `NuovoFiltro` componente: Un **filtro nuovo** (tavola v82 `modulo`, k `nuovo` col tipo Filtro): "Tipo: Filtro ... Cambia", gli stessi campi del modulo di un filtro, il disco quando la banda c'e'. La banda e' cio' che sblocca i frame: senza, Salva resta spento.
 - `SI_NO` costante: the bands and the filter sizes are the app's one lists (`bande.ts`) yes and no pills of the filter form's boolean fields
+- `Scritta` tipo: Body of `PATCH /gear/filters/{id}`: only the changed card fields, or a merge (`merge_into`).
 - `VUOTO` costante: A filter not written yet: one band to choose.
 - `bande` funzione: The bands written, a band without its name left out (board `bandeV`).
 - `daSiNo` funzione: a yes/no pill's value back to a boolean, undefined when unset
@@ -5491,11 +6556,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `RIFIUTI` costante: text key for each reason the backend refuses a gear write
 - `Rielaborati` funzione: Who shows "{n} frame da rielaborare": the Gear page; elsewhere nobody.
+- `Scritto` tipo: What a gear write answers: how many frames went back to be read again.
 - `rifiutoDetto` funzione: The refusal in words, for the delivery's Modulo; null without one.
 - `useScrittura` funzione: Manda la scrittura, rilegge la pagina e chiude. La pagina si rilegge **dall'API**: cio' che si vede dopo e' cio' che il backend ha scritto davvero, non cio' che abbiamo mandato.
 
 ## frontend/src/ModuloDelPezzo.tsx
 
+- `Bozza` tipo: The piece form's fields as typed, by card field name, all strings.
 - `CHI` costante: the first block's fields; the API sends them in every kind's card
 - `CampoDelPezzo` componente: One field of a piece's form: pills for a closed choice, else text.
 - `INTERI` costante: gear-form fields that take whole numbers only
@@ -5504,6 +6571,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `NuovoPezzo` componente: Uno **strumento nuovo** (tavola v82 `modulo`, k `nuovo` col tipo scelto): "Tipo: ... Cambia", nome e modello, i dati tecnici che l'API chiede per il tipo. Niente calcolati: li da' l'API dopo Salva. La bozza la tiene chi lo apre, perche' sopravviva a "Cambia".
 - `PILLOLE` costante: gear-form fields answered with pills (design, mono or colour, cooled, size) and their choices
 - `SCHEMI` costante: Attrezzatura.dc.html `SCHEMI` (427): the pills, in the board's order
+- `Scritta` tipo: Body of `PATCH /gear/instruments/{id}`: only the changed card fields, or a merge.
 - `TESTI` costante: gear-form fields sent as free text, not numbers
 - `etichetta` funzione: a gear-form field's label, worded for the piece's kind where it differs
 - `iniziale` funzione: What the card holds now, as the fields write it: the comma, yes/no, "W x H".
@@ -5514,6 +6582,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/ModuloDellaRiga.tsx
 
 - `ALTRA` costante: The "altra" value of the Marca drop-down: a maker not written yet.
+- `Conto` tipo: A block's count, "{n} di {m} scritti".
 - `ModuloDellaRiga` componente: Il **guscio del modulo di una riga** dell'Attrezzatura (tavola v82 `modulo`, k `mod`), comune a uno strumento e a un filtro: nome e marca in testa a "nome e modello", i due blocchi (sul telefono uno aperto alla volta, `passo`), "Unisci a" con le sue righe, i rifiuti prima di Salva, ed Elimina in fondo. I campi propri del tipo li porta chi lo usa.
 - `RIELABORA` costante: glifo-ok: board glyph
 
@@ -5521,12 +6590,15 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `CIELO` costante: word for each sky outcome in the Nights criteria
 - `CalendarioDelMese` componente: month calendar of the Nights page: each day's night with its outcome, month to month
+- `Criterio` tipo: A criterion the Nights bar narrows by, with its counted options.
 - `DOVE` costante: Where each wait is answered: Da confermare, its section without a date (`?sezione=`), Settings
 - `IN_STRISCIA` costante: la striscia porta le ultime 7 notti (tavola v76) how many recent nights the strip shows
 - `Notti` componente: Le **Notti** (tavola v76, `docs/domini/notti.md`): la notte protagonista, le ultime sette, il calendario del mese, i criteri, l'elenco a confronto e tutto l'archivio. Qui non si calcola: esiti, ore di posa, ripresa, conteggi dei criteri e mesi arrivano dal backend.
+- `RigaDiStato` tipo: A status row atop the Nights: a sign, the sentence, and where to answer it.
 - `Righe` componente: status rows of the Nights page, each with its action link
 - `SCHELETRO_DESK` costante: Le carte dello scheletro con le misure di quelle vere (tavola v76, `SK`, 288-291).
 - `SCHELETRO_TEL` costante: loading skeleton cards of the Nights page on phone
+- `Scelte` tipo: The values chosen per Nights criterion, read from the address; a missing key is no choice.
 - `TutteLeNotti` componente: "All nights" button back to the full Nights page
 - `VUOTI` costante: title, text and action of the empty Nights page, by why it is empty
 - `Vuoto` componente: page notice shown when there are no nights yet, with the step that fixes it
@@ -5547,13 +6619,20 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `Sito` componente: a night's site with a pin and how it was known: from frames, home site or an answer
 - `Tacche` componente: one tick per dark hour, filled ones for exposure hours, in the outcome's ink (tavola: `t.pills[e][1]`); a night with no weather has none
 - `TuttoLArchivio` componente: *Tutto l'archivio*: i totali e le voci fuori da ogni notte.
+- `VoceFuori` tipo: Frames outside every night for one reason (to review, no site, no date): count and link.
 - `meseMaiuscolo` funzione: "Month year" capitalised, from a YYYY-MM month
 
 ## frontend/src/NottiDati.ts
 
+- `Cielo` tipo: A past night's sky in words: verdict pill, title, subline, strip, dark ticks, A confronto label.
+- `Elenco` tipo: Answer of `GET /nights`: a page of nights with criteria, month sums, totals, what waits.
 - `FONTI` costante: words for how a night's site was known: frames, home site, answer
+- `LunaDellaNotte` tipo: The night's Moon as drawn: lit percent, lit side, phase name, lit text.
+- `Mese` tipo: A month of the Nights' calendar: its days with nights, good nights, hours.
+- `Notte` tipo: One night of the Nights page, with what was shot in it, its sky, Moon and site.
 - `OGGETTI_IN_VISTA` costante: Quanti oggetti per notte si nominano: gli altri si contano ("e 2 altri").
 - `ORA_S` costante: one tick per hour of dark: the ticks count hours, they do not write them
+- `OggettoDellaNotte` tipo: One of a night's first objects: name, hours, and its bar's width.
 - `PAROLE` costante: word for each night outcome, silent sky included
 - `cielo` funzione: Il cielo di una notte passata: verdetto dalla Trasparenza, nuvole in classi okta.
 - `conAerosol` funzione: a sky text with "no aerosol" appended when the night lacks it
@@ -5580,6 +6659,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `FONTI` costante: Come il CDS chiama le sue liste: nomi propri, non si traducono.
 - `OggettoOnline` componente: **Cerca online** (passo 41.5; parole della tavola del Planner, 727-729): sulla scheda di un nome che il catalogo dell'app non ha. Il nome esce solo al clic, e ogni clic chiede di nuovo; senza rete la scheda tiene la risposta di prima.
+- `Trovato` tipo: What Sesame of the CDS answered for an object card's name: name, list, coordinates, as clicked.
 - `dettagli` funzione: an online-found object's type and sky position, joined by a dot
 - `nomeTrovato` funzione: Il nome della scheda e quello di Sesame, se e' un altro (`UGC 12158`, poi `Z 452-45`).
 - `proponeCoordinate` funzione: Le coordinate si propongono come risposta solo se Sesame le ha e nessuna voce del catalogo le copre: allora la proposta e' la voce, fra le altre.
@@ -5592,15 +6672,25 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `POSTO` costante: DaConfermare.dc.html: under its pill, as wide as the board
 - `PannelloDaConfermare` componente: Il pannello di *Da confermare* (tavola `DaConfermare` v76): quante domande aspettano, e le sezioni che ne hanno, ognuna col suo *Rispondi* che apre la pagina su quella sezione. Il totale e i conti arrivano dal backend (`to_confirm`, `sections`): qui non si somma niente.
+- `SezioneAperta` tipo: A Da confermare section with open questions and how many: one row of the panel.
 
 ## frontend/src/PartiDelSetup.tsx
 
 - `APRI` costante: glifo-ok: the board's arrow to a detail
 - `DA_INDICARE` costante: glifo-ok: the board's "to say" sign (riga-23)
+- `Genere` tipo: The kind of piece "Aggiungi" creates from a part; null for the guide, which has two.
+- `Nome` tipo: A name a part holds: the piece's name, its frames or "chosen by hand", the piece to open.
 - `PARTI` costante: Attrezzatura.dc.html `PARTI`, `ICT`, `TPARTE` (423-427, 562): what each part holds and draws a part named as its kind reads the kind's word; guide, spacers and software have their own
+- `Pagina` tipo: Answer of `GET /gear`, where a part's choices are looked up among the pieces.
+- `Parte` tipo: One of the ten parts of a rig (board v82 `PARTI`).
 - `PartiDelSetup` componente: Le **Parti** di un setup (tavola v82, 67-75): le dieci, ognuna con gli strumenti che i file nominano o che hai scelto, "da indicare" se vuota. Ogni strumento si apre fra i componenti; "Seleziona" apre il modulo nella riga. Il programma di ripresa lo dicono solo i file: non si seleziona.
+- `Pezzo` tipo: A piece that can fill a part, offered in the part's drop-down.
 - `SENZA_DAI_FILE` costante: the board writes "(vuoto: dai file)" where the files can name the part (`vociParte`, 242)
+- `Sceglibile` tipo: The kinds `PUT /gear/rigs/{id}/parts/{kind}` takes: one piece each; spacers go apart.
+- `Scelta` tipo: The kind of a piece the files name or you chose in a rig: mount, wheel, focuser, spacer, ...
+- `Schema` tipo: The API shapes a rig's Parti read: gear page, rig, piece, the rig's named parts.
 - `Seleziona` componente: dialog to choose a setup part's pieces, or the way to add one when none exists
+- `Setup` tipo: The rig whose parts are shown and edited.
 - `manda` funzione: The write: the spacers as a list, one kind for the others. A guide is one, scope or OAG: the backend takes off the other kind (`rigs.declare_part`).
 - `nomiDi` funzione: The names a part holds: the files' ones with their frames, the ones you chose said so.
 - `sceltiDi` funzione: The pieces you chose for the part, by id.
@@ -5608,6 +6698,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/Pigre.tsx
 
+- `Confine` classe: Error boundary around lazy pages: a file that did not arrive becomes a retry notice.
+- `Confine.componentDidUpdate` metodo: another page clears a kept error: the new page gets its own try
+- `Confine.getDerivedStateFromError` metodo: keeps the error a child threw, so render shows the notice instead
+- `Confine.render` metodo: the children, the not-loaded notice for a missing file, or the error rethrown
+- `Dati` tipo: The boundary's props: the current path, the window's close if any, first start or not.
 - `NonCaricata` componente: notice that a page failed to download, with a retry that reloads
 - `Pigre` componente: Dove vanno a schermo i componenti di `pigra`: mentre il file arriva resta il telaio, e se non arriva un riquadro lo dice, invece della pagina bianca (passo 6.17.1). Con `onChiudi` chi l'ha chiesto e' una finestra: il riquadro e' una finestra anch'esso, sopra la pagina, e si chiude. Riprova ricarica l'app: dopo un aggiornamento il file ha un altro nome, e solo la pagina nuova lo conosce (vite.dev/guide/build, "Load Error Handling"). Un'altra pagina toglie il riquadro.
 
@@ -5628,6 +6723,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `PAUSA_ONLINE_MS` costante: typing pause before Sesame is asked: one question per word, not per letter
 - `PlannerCerca` componente: The search over the sky (tavola v84 Planner 41-52, phone 301-312): names of the catalogue and of the added objects, then Sesame online when the catalogue has none.
 - `RISULTATI_TELEFONO` costante: six results on the phone; the desktop's seven are the route's default
+- `ScorciatoiaLista` tipo: A list shortcut in the open search: which list, its count when known, whether it is shown.
 - `useDopo` funzione: the value once it has stayed unchanged for ms milliseconds (debounce)
 
 ## frontend/src/PlannerDati.ts
@@ -5635,8 +6731,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CAMPI_ALTRI` costante: Planner "other criteria" fields: magnitude, surface brightness, size, Dec and RA bounds
 - `CATALOGHI` costante: Planner v84 886: the catalogues' own names, never translated
 - `CRITERI_DI_PARTENZA` costante: Planner criteria at start: none set, broadband Moon, all of the archive, ordered by hours
+- `CampoAltro` tipo: One "other criteria" field: a magnitude, surface brightness, size, Dec or RA bound.
+- `Criteri` tipo: The Criteri the user chose; null fields are the Impostazioni's (planner.md, "Trova").
 - `DIREZIONI` costante: Planner v84 734: the Criteri's eight sectors, in catalog_sky's order
+- `Direction` tipo: A 45-degree sector of the sky from north, as the Criteri's direction filter sends it.
 - `ORE_PIENE_S` costante: CieloNotte v84 1037: a month's bar at 12 h fills 80%
+- `Punto` tipo: One point of the object's track tonight, every 15 minutes while the Sun is down.
 - `altezzaDelMese` funzione: A month's bar height, its visible hours on a 12 h scale, never under `minimo` percent.
 - `altriScritti` funzione: How many "Altri criteri" are written (CieloCriteri "Altri criteri , n").
 - `asseDellaNotte` funzione: The night's frame of a curve: x of an instant over the track's span, 0..larghezza.
@@ -5672,6 +6772,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `CartaDeiMesi` componente: **Mesi buoni** (tavola v84 224-231, 1047-1064) from the card's months, season and best month.
 - `CartaDelProgetto` componente: **Progetto** (tavola v84 222-223): the name, as in Progetti, and the setups with frames.
+- `Stagione` tipo: Where the object's season stands, as the backend wrote it (#141).
 - `pillolaDellaStagione` funzione: The season's pill: good, waiting until a month, never, no site.
 - `stagioneBreve` funzione: The good months in short (tavola v84 1052-1058 `breve`): "Ott - feb", "Mai", "Senza sito".
 
@@ -5699,7 +6800,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CartaDellePose` componente: The exposures card (tavola v84 232-241, 916-993): scheme, rows with exposure and goal, added filters, total and priority, all from Crea (`POST .../create`). A gesture sends the rows back; Crea answers.
 - `PICCOLO` costante: class suffix for small buttons outside the phone sheet
 - `PRIORITA` costante: project priorities offered when creating one, highest first
+- `Priorita` tipo: The priority Salva gives the new project: high, medium or low.
 - `SCHEMI` costante: text key of each filter scheme: SHO, HOO, LRGB, multiband, no filter
+- `Schema` tipo: A proposal's filter scheme: SHO, HOO, LRGB, multiband on colour, or no filter.
 - `nomeDi` funzione: A row's name: Gear's; the trial setup's passband as the tavola writes it (tema.js `FD`).
 - `richiestaDi` funzione: A row as Crea takes it back: Gear's name, or the trial setup's passband.
 - `sottoDi` funzione: The line under a row's name (tavola v84 929-930): hours done, what is left, the frames.
@@ -5708,8 +6811,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `AvvisoDelSalva` componente: The toast with Annulla or Riprova (tavola v84 246, phone 457): not an Avviso, announced.
 - `BarraInCorso` componente: The running project's bar, linked to Progetti (tavola v84 244, phone 394).
+- `Bottone` tipo: Words of the button: full, short (phone sheet, tavola v84 974-977), aria; `no` disabled.
 - `CartaDelSalva` componente: The foot of the plan (tavola v84 243-246, 966-993, 263-265): the note on the setup's project, the running project's bar, the summary, Salva, its toast with Annulla, "Prima di salvare".
+- `DatiSalva` tipo: What `useSalva` needs from Inquadra: Crea's proposal, the season, what Salva would send.
 - `IconaSalva` componente: The button's icon: the bookmark, the check once saved.
+- `Salva` tipo: Salva's state as the desktop column and the phone sheet share it: button, click, toast.
+- `Salvato` tipo: A save that went through: the project's id, whether it updated one, what it was before.
 - `TOAST_MS` costante: tavola v84 971: the toast stays four and a half seconds
 - `bottoneDi` funzione: the save-project button's words and state: new, saved, update, save anyway, or disabled why
 - `doveDi` funzione: Where it goes: a setup for a new project, an id for one that is there.
@@ -5722,12 +6829,15 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `BASSO` costante: px kept free under the field on the desktop sky, for the ruler
 - `COPIATO_MS` costante: Planner v84 1132: "Copiato" with its check for 2 s
 - `Copia` componente: "Copia" (tavola v84 151): the centre and the angle with its sense, to paste in N.I.N.A. or ASIAIR. Without a clipboard (http page, as a NAS over Tailscale) no button: it would do nothing.
+- `Disposizione` tipo: A layout of the backend's plane (arcmin, x toward West, y toward South) on the box.
+- `Foglio` tipo: The phone's sheet: closed, half, full; `mos` while the Mosaico card is open.
 - `LATI` costante: px kept free each side of the field on the desktop sky
 - `LATI_TEL` costante: px kept free each side of the field on the phone
 - `OLTRE` costante: Planner v84 1087: the handle 34 px past the field's edge
 - `PASSI` costante: Planner v84 1091: grid steps in arcmin (6' to 10 deg), the first at least 70 px apart
 - `PASSO_PX` costante: least px between two framing grid lines
 - `PlannerInquadraSchema` componente: **Schema senza carta** (planner.md, "La carta"; tavola v84 147-150): the object's ellipse, the field or the mosaic's panels and the second setup dashed, as the backend drew them on the plane, with a grid and the rotation handle. Nothing is computed: the shapes are the route's.
+- `Punto` tipo: An [x, y] point of the framing plane in arcmin, x toward West, y toward South: outline, panels.
 - `TELEFONO` costante: Planner v84 533: on the phone the field follows the sheet: centre y and box height as fractions of the height, then a zoom factor; 30 px a side
 - `disponi` funzione: Where the plane sits: the field's centre in the free box, the whole drawing inside it at any angle (its farthest point as radius), times the zoom. Layout only.
 - `passoDellaGriglia` funzione: The grid's step as the Schema card writes it: "griglia di 30 arcmin".
@@ -5735,15 +6845,20 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/PlannerInquadraSetup.tsx
 
+- `Campo` tipo: The field and scale shared by a rig's field and the trial setup's: what campoEScala writes.
 - `FATTORI` costante: Planner v84 952: the reducers and Barlows offered
 - `FIT` costante: pill outcome of how the object fits the field: fits, fits rotated, out, unknown
+- `Fit` tipo: How the object fits a setup's field: fits, fits rotated, out, or unknown.
 - `PillolaDelCampo` componente: The fit as a pill: word and sign, never the colour alone.
+- `Prova` tipo: The trial setup as typed: focal, reducer or Barlow factor, chosen sensor, mono or colour.
+- `RigaSetup` tipo: A rig in the Setup popover: its field on the object, its project and frames, if chosen.
 - `Riquadro` componente: The veil and the box of a popover: a click on the veil closes, Esc too, Tab stays inside.
 - `SOVRAPPOSIZIONI` costante: and the tavola's other two (959)
 - `Scelta` componente: A choice among few (the tavola's `pillC`), as the shared radio pills.
 - `SceltaDelMosaico` componente: **Mosaico** (tavola v84 213-219): columns, rows, overlap; the whole field and the fit.
 - `SceltaDelSetup` componente: **Setup** popover (tavola v84 196-201): each rig with its field, fit and sampling.
 - `SetupVirtuale` componente: **Setup virtuale** (tavola v84 202-212): focal, reducer, sensor, camera; never saved.
+- `Use` tipo: What a sensor is made for (deep sky, planetary, solar, other): groups the trial's sensors.
 - `campionamento` funzione: The sampling word as Meteo says it, and the advice of planner.md "I consigli".
 - `campoEScala` funzione: Field and scale written, the setup's and the trial's.
 - `frameDelSetup` funzione: "i tuoi frame: 9 h 10, 412 frame".
@@ -5752,8 +6867,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/PlannerInquadraStanotte.tsx
 
+- `Colori` tipo: The altitude chart's colours: dark band, faint lines, area, curve, now; paper or sky glass.
 - `Curva` componente: The curve with the dark, the minimum altitude and now, then its hours.
 - `PlannerInquadraStanotte` componente: **Stanotte** over the Inquadratura (tavola v84 166-177): the object's curve with the dark, the minimum altitude and now, the useful window and the highest. All from the object's card.
+- `Riga` tipo: A label and value row under the curve: tonight's window, the highest point.
 - `Righe` componente: Label on the left, value on the right, one line each.
 - `SUL_VETRO` costante: altitude chart colours over the sky's dark glass
 - `SU_CARTA` costante: Planner v84 1043 on paper, 166-177 on the sky's glass
@@ -5764,6 +6881,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/PlannerInquadraStato.ts
 
+- `Cambi` tipo: The framing moved by hand: rotation, mosaic grid, overlap; unset keeps the saved framing's.
+- `Inquadra` tipo: Inquadratura's state and gestures, handed to the desktop page and the phone sheet alike.
+- `Pop` tipo: Which popover is open: Setup, the trial setup, the mosaic, or none.
 - `ZOOM` costante: Planner v84 539: zoom bounds of the plane, here around the fitted scale
 - `giro` funzione: a framing rotation rounded to whole degrees and wrapped into one half turn
 - `haCampo` funzione: the field the backend writes from focal and sensor, not the one measured on solved frames
@@ -5782,6 +6902,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/PlannerInquadraTelefono.tsx
 
+- `Altezza` tipo: How far the phone's plan sheet is open: folded, half, or full.
 - `BarraDiAccesso` componente: The access bar (tavola v84 381-384): open the plan by a tap or a pull, and the round Salva.
 - `DOPO_TIRA_MS` costante: ms a tap on the access bar waits after a pull before it counts
 - `Foglio` componente: The sheet (tavola v84 388-431): handle, head with Salva, tabs that follow the scroll.
@@ -5794,6 +6915,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `SICURO_BASSO` costante: CSS bottom safe-area inset of the phone screen
 - `SPIA_FERMA_MS` costante: ms a tab's scroll keeps the scroll spy from moving the active tab
 - `SPIA_PX` costante: Planner v84 1150-1151: the spy reads 40 px under the top; a tab's scroll holds it 700 ms
+- `Sezione` tipo: A tab of the phone's plan sheet: tonight, season, frames to shoot.
 - `TIRA_PX` costante: px of upward pull on the access bar that opens the sheet halfway
 - `TIRA_TUTTO_PX` costante: px of upward pull past which the sheet opens full
 - `TOCCO_PX` costante: Planner v84 1147-1148: a tap on the handle (under 8 px) toggles; a pull of 10 px opens the sheet from the access bar, past 140 px all of it; the tap after a pull waits 400 ms
@@ -5817,7 +6939,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CorniceAvvio` componente: The first run's frame (tavola v82 `Primo avvio`): title and steps on the side, the step in a card with its name and reason, the gestures at the card's foot or, on the phone, in a bar.
 - `Fondo` componente: The page of the first run: dark sheet of the saved theme, no frame around it.
 - `MISURE` costante: Primo avvio.dc.html `L` (282-283): the measures of tavola v82
+- `Misure` tipo: The board's `L`, per format: what `Primo avvio` passes with `style=`.
 - `PAROLA` costante: spoken word of each first-run step state: done, skipped, here, later
+- `Passo` tipo: One step in the side list: its name, how it stands, and its number.
+- `Tappa` tipo: How a step stands: given, skipped, the one on screen, still to come.
 - `Tappe` componente: first-run step list with "step n of total": numbered dots on phone, side list on desktop
 - `VERSO` costante: button style classes of a first-run command: full, muted, inverted, outline
 - `segno` funzione: A round sign of the board (`sg`): word or number inside, and never the colour alone.
@@ -5841,6 +6966,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `COLORE_ANELLO` costante: The ring's colour per group (`RC`, 199).
 - `GRUPPI` costante: Progetti.dc.html `GR` (189): the groups in the board's order; Sistema solare comes with 45.1
+- `Gruppo` tipo: The Progetti group a project falls in: running, waiting, stalled, or finished.
+- `Ordine` tipo: The order inside a group: last night first, most missing first, or by name.
+- `OrdineStanotte` tipo: The Dashboard's two orders (Dashboard.dc.html:511): most hours done, or most exposure tonight and the earliest transit; what tonight does not know goes last.
+- `Riga` tipo: A project in the Progetti list: object, rig, group, hours against goals, season, tonight.
 - `anelloDi` funzione: The ring's text: the percentage, a tick from the goal on, a dash without one.
 - `conSenzaDurata` funzione: A text with its frames without a duration after it, as the Archive says them (#141).
 - `corsaDi` funzione: The stalled run as the board writes it: "marzo-giugno 2026", the year once when it is one.
@@ -5856,6 +6985,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/ProgettiModifica.tsx
 
+- `Esito` tipo: How Modifica's save went: done, or the 409's code and the seconds it would lose.
 - `ProgettiModifica` componente: Modifica (`ed`, 280-289): the name, the rig, a goal per filter. A rig that drops hours asks first with the hours the backend counted on the real frames; one project per object and rig.
 
 ## frontend/src/ProgettiNotti.tsx
@@ -5863,6 +6993,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CAMPIONE` costante: Progetti.dc.html `RIP` (261): the shooting's swatch, the same three as the Nights
 - `ProgettiNotti` componente: "Le notti": the rows, then the calendar of the nights shot, one month at a time.
 - `RIPRESA` costante: word for a night's shooting kind: broadband, mixed, narrowband
+- `Voce` tipo: A row of "Le notti": label, date, and the line under it.
 - `voci` funzione: The rows of "Le notti" (`notti`, 256-260): last night, then what the group says next.
 
 ## frontend/src/ProgettiScheda.tsx
@@ -5897,9 +7028,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `MISURE` costante: v77: sizes live in the sheet under data-formato; only the Scheletro gap stays here
 - `NumeriInTesta` componente: I numeri della testa: ore (o frame), mediane, cielo della notte se c'e', filtri. Il telefono li mette in griglia, il desktop in riga.
 - `PEZZI` costante: L'ordine e l'icona degli strumenti come la tavola (`dati.js`, la lista dei setup); i filtri stanno nella testa.
+- `Parte` tipo: The kind of a setup's extra piece: reducer, wheel, spacer, mount, focuser, guide, software.
 - `RigaDiTesta` componente: La riga in cima: le frecce a sinistra, le pillole dei siti e la x a destra.
+- `RigaSetup` tipo: One row of the setup card: key for the folded view, label, value, piece icon.
 - `SCHELETRO` costante: loading skeleton of a summary window (night or object)
 - `SETUP_IN_LETTERE` costante: Spelled out up to nine, like the board's "Due setup".
+- `Setup` tipo: A setup that took the night or the object, named as Gear names it, with its frames and parts.
 - `Setups` componente: `piede`: una riga in fondo a ogni setup, solo dove la finestra la vuole (l'oggetto aperto dall'Archivio, v83).
 - `Tondo` componente: round previous/next arrow button of a summary window, disabled without a handler
 - `inCatalogo` funzione: Il catalogo sa dire qualcosa dell'oggetto: per la notte e per l'oggetto, una regola.
@@ -5910,6 +7044,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `Dettaglio` componente: Il dettaglio secondario di una riga: quanti frame, che fuso ci si aspettava, cosa si e' gia' risposto. Scritto piccolo e tenue, accanto al nome. Sta qui e non in dodici file perche' la classe e' una sola: scriverla a mano ogni volta voleva dire dodici posti da correggere il giorno che il foglio la rinomina.
 - `Prova` componente: La **prova che viene dai file**: la sigla dell'header da cui la domanda nasce (`TELESCOP = "80/480"`, `DATE-OBS` contro l'ora locale). E' cio' che rende una domanda verificabile invece che un'imposizione, e per questo si scrive col carattere delle cifre su un fondo incavato: si vede che e' un pezzo di file, non una frase dell'app.
 - `Riga` componente: Una riga di elenco: un nome, cio' che si sa di lui, e cosa si puo' farci. Esiste perche' le dodici sezioni di *Da confermare* la scrivevano dodici volte -- e' li' che serve tutta, con le risposte e il perche'. Una riga con il solo nome resta una riga valida, ma chi elenca dentro il corpo di una carta non la usa: il padding sarebbe doppio. - **Il nome viene per primo, e nient'altro prima di lui.** Le prove trovano una riga dal testo con cui comincia (`tests/banco.tsx`), e chi usa un lettore di schermo la riconosce allo stesso modo: un conteggio o un'icona messi davanti la renderebbero irriconoscibile a tutti e due. - **Fra il nome e il primo dettaglio c'e' uno spazio scritto**, non solo il `gap` della griglia: a vedersi sarebbero uguali, ma nel testo della riga -- che e' cio' che leggono le prove e chi ascolta -- senza quello spazio il nome e il conteggio si attaccano (`46.10,12.00391 frame`). - **Lo stato non e' solo un colore** (WCAG 2.2, 1.4.1): *risposta* e' una **barra piena** a sinistra, una forma, non una tinta. Gli altri due stati che il foglio conosce -- l'errore a righe oblique e il caricamento velato -- nascono quando una sezione ne avra' bisogno: scriverli adesso vorrebbe dire tre rami che nessuno percorre. - **Le risposte stanno nella loro colonna**: `.as-riga` e' una griglia, e cio' che si puo' fare va dentro `.as-riga__risposte` o finisce in mezzo alla prosa. - **Il perche' e' un contenitore, non un paragrafo**: ci sta della prosa, ma anche un elenco di esempi presi dai file -- e un `<ul>` dentro un `<p>` il browser lo butta fuori dal paragrafo.
+- `Stato` tipo: "errore" nasce con la sezione Cartelle: una riga che dice **non si raggiunge** porta il filo d'allarme a sinistra, e il colore non e' l'unico segno -- accanto al nome c'e' la parola.
 
 ## frontend/src/RigaDellArchivio.tsx
 
@@ -5919,15 +7054,21 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/Scansiona.tsx
 
 - `AvvisiDellaScansione` componente: Cio' che la scansione non ha potuto fare, come riga di stato in testa alla pagina: un rifiuto, una cartella caduta mentre la si leggeva, le cartelle saltate. Ognuno porta dove si ripara.
+- `Azione` tipo: The scan button's verb as the API decides it: start, stop or resume.
 - `DI_CARTELLE` costante: I rifiuti che si riparano nelle Cartelle: solo questi portano li' con *Dettagli*.
 - `FASI` costante: Le fasi nelle parole di chi guarda. Aperta: una fase nuova si scrive com'e', un degrado onesto.
 - `GESTO` costante: mutation key of the scan start, stop and resume commands
 - `PAROLE_ARIA` costante: Come si dice lo stato accanto a un nome ("Impostazioni, scansione in corso"); a riposo niente.
 - `RIFIUTI` costante: I rifiuti che il backend puo' mandare a questo gesto, con la loro frase.
+- `Relativo` tipo: A scan's end day said in words by the site's clock: today, yesterday, or null for the date.
+- `Rifiuto` classe: Un rifiuto del gesto, con la chiave della sua frase: serve a sapere dove porta *Dettagli*.
+- `Rifiuto.constructor` metodo: keeps the phrase's key beside its translated message
 - `RiquadroDellaScansione` componente: Il riquadro della scansione accesa, in testa al menu dell'ingranaggio e al menu Altro del telefono: titolo, fase, barra, quanto ha letto, il gesto, e da bloccata *Dettagli*.
 - `SALTI` costante: Perche' una cartella e' stata saltata. Chiusa: un motivo nuovo qui non compilerebbe.
 - `STATO` costante: the App asks it beside the settings, before the shell mounts
 - `SegnoDellaScansione` componente: Il segno della scansione: l'anello che gira mentre lavora, "!" ambra interrotta o bloccata. Le misure sono quelle della tavola, per l'ingranaggio (`tondo`) e per la scheda Altro.
+- `Stato` tipo: Answer of `GET /pipeline/status`: worker, scan running, frames waiting, the button's verb.
+- `StatoScansione` tipo: Lo stato della scansione come lo disegna la tavola (`scansione` del Telaio).
 - `VoceScansiona` componente: *Scansiona* a riposo, voce del menu dell'ingranaggio col suo percorso (Menu v76).
 - `conSaltate` funzione: whether a scan command's answer carries the skipped folders
 - `detto` funzione: Cio' che il riquadro dice in ogni stato acceso: titolo, fase, riga, la parola del bottone.
@@ -5943,13 +7084,16 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/SchedaDelPezzo.tsx
 
+- `CampoScheda` tipo: One field a piece's card asks for, as `GET /gear` lists them per kind in reading order.
 - `GENERE` costante: Come si chiama **uno** strumento di ogni genere -- al singolare: e' il nome di una cosa sola, non del gruppo che la pagina Attrezzatura intitola. Un `Record` sul tipo generato: un genere nuovo nello schema fa fallire la compilazione invece di sparire in silenzio.
 
 ## frontend/src/Selezione.tsx
 
+- `Passo` tipo: One undoable gesture for Annulla: each frame it touched with the choice it had before.
 - `Piena` componente: frame selection with data: night calendar, measure chart, thresholds, frame preview and files
 - `REGOLE` costante: measures a selection threshold can be set on from the chart
 - `STORIA` costante: how many manual keep/discard steps Undo remembers
+- `Scelta` tipo: A frame chosen by hand: discard, keep, or null to give it back to the rows.
 - `SceltaVista` componente: switch between bar and line view of the selection chart
 - `Selezione` componente: frame selection page: the chosen nights' frames, loading, failure or empty notice
 - `Testa` componente: frame selection page head: title, lead line and link to its settings
@@ -5962,13 +7106,17 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CELLE` costante: the 3 x 3 sheet's cells, top row first (ADR 0051): where each sits in the sheet
 - `Celle` componente: La foto nelle sue celle: una per Intero e Centro, nove per gli angoli.
 - `FULL` costante: SVG path of the full-screen icon
+- `Foto` tipo: A fetched preview ready to show: its object URL and aspect ratio.
+- `Ingrandimento` tipo: The preview's zoom: the whole frame, its centre, or its four corners.
 - `Nota` componente: Il perche' al posto della foto (tavola, `.provvisorio`).
 - `PATH` costante: API route of a frame's preview image in one view
+- `PreviewOut` tipo: Whether a frame's previews are ready, coming later or never, and why.
 - `Quadro` componente: Il riquadro della foto, nella pagina: tocca e scorri di lato per il frame dopo.
 - `SWIPE_PX` costante: px of horizontal swipe that moves to the next or previous frame
 - `SchermoIntero` componente: Il frame a schermo intero (tavola, `PVF`): frecce, S, T, Esc per tornare.
 - `Strato` componente: I tondi sull'immagine: le tre viste e lo schermo intero.
 - `TENUTE` costante: foto in memoria: il blink a 0,1 s e il frame dopo, senza rileggere
+- `View` tipo: Which preview picture to fetch: the frame's own stretch, the group's shared one, or the tiles.
 - `ZOOM` costante: preview zoom choices with their icons: whole frame, centre, corners
 - `fatte` costante: previews already decoded, by the same key, for showing them at once
 - `firmaDi` funzione: Ogni lettura dei frame (`giro`) richiede la foto: ready resta ready anche se la curva cambia, e l'ETag del backend risponde 304 quando e' la stessa.
@@ -5985,11 +7133,26 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CHIAVE` costante: query key prefix of every frame selection read, to reread them together
 - `CLASSE_STATO` costante: La classe del segno (tavola, `SG`).
 - `CONFRONTI` costante: I confronti di una riga, con la parola della tavola.
+- `Dettaglio` tipo: Answer of `GET /selection/group`: one group's rows, formula, statistics and all its frames.
+- `Esito` tipo: How moving, returning or deleting frames' files went: done, failed, size, folders.
+- `Forma` tipo: Come si scrive un valore: intero, a due decimali, in gradi, in percento (tavola, `fmtS`).
+- `FrameG` tipo: A frame on a tab's chart: values, state, verdicts, and the key of its group.
+- `Giudizio` tipo: What one row says of a frame: out, at the limit, in, or the row is switched off.
+- `Grafico` tipo: Answer of `GET /selection/frames`: a tab's groups and frames in the chosen nights.
+- `Gruppo` tipo: A selection group (object, setup, filter, exposure, camera settings) with discard counts.
+- `Linguetta` tipo: A filter tab: filter, exposure, gain, offset, binning; flags say which tell it apart.
 - `MISURE` costante: Le misure in linguette (tavola, `MK0`).
+- `Misura` tipo: A selection measure as the page writes it: API key, name, number format, unit.
+- `Motivo` tipo: A row or the formula that takes a frame, to discard or at the limit, with value and bound.
 - `PILLOLA_GIUDIZIO` costante: pill outcome, sign and word of a rule's verdict on a frame: in, at limit, out, off
+- `Piano` tipo: What Elimina would delete, for its confirmation: frames, size, folders, trash per root.
+- `Regola` tipo: A group's discard row on one measure: setting, written bound, frames it takes, origin.
 - `SEGNO` costante: Il segno del confronto a schermo (tavola: `> \u2265 < \u2264`).
 - `SEGNO_STATO` costante: sign of each frame state: arrow for set aside, cross for discard, check for kept
+- `Stato` tipo: Lo stato del frame a schermo: segno, parola, la classe del segno (tavola, `ST`).
+- `StatoFrame` tipo: A frame's selection state: kept or discarded by the rows or by hand, or not measured.
 - `TUTTE` costante: every selection measure, tabs and dropdown, by key
+- `Vista` tipo: Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, filter tabs.
 - `cifre` funzione: I decimali di una misura a schermo (tavola, `fmtS`). L'SNR della tavola era intero (393); quello della PSF che l'app misura sta sotto 1: tre decimali sotto 10, uno fino a 100.
 - `confrontiDi` funzione: Quelli che la riga ammette (`rules.allowed`): eccentricita' solo verso l'alto.
 - `daScartare` funzione: whether a frame state means it goes to discard, by thresholds or by hand
@@ -6011,7 +7174,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/SelezioneFile.tsx
 
+- `Avanzamento` tipo: The progress bar of a file operation run in lots: frames done out of the total.
 - `Avvisi` componente: the frame selection's last file message as a notice block, or nothing
+- `Azione` tipo: What is done to the files: moved to "scartate", returned from it, or deleted.
 - `Barra` componente: progress bar of frames being moved, done of total
 - `BarraSelezione` componente: toolbar of selected frames: how many, their actions, and clear selection
 - `ChiediElimina` componente: dialog confirming deletion from disk of the set-aside frames, per the backend's plan
@@ -6025,10 +7190,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/SelezioneGrafico.tsx
 
+- `Geometria` tipo: The selection chart's size in its own units: width, chart height, plot edges, top and axis.
+- `Giudizio` tipo: The pill under the hovered frame: the row's verdict as outcome, sign, text with the bound.
 - `Grafico` componente: frame selection chart: one bar or point per frame, threshold line, marks and "Use" pill
 - `IN_USO` costante: style of the threshold pill when that value is already in use
 - `PILLOLA` costante: the board's "Usa ..." pill is inline there (riga 134): no class in the sheet
 - `USA` costante: style of the chart's "Use as threshold" pill
+- `Usa` tipo: The "Usa ..." pill: the hovered value as the group's bound, where it goes, and the click.
 - `campo` funzione: Il campo dei valori con un margine del 15 %, la soglia dentro (tavola, `lo`/`hi`).
 - `circ` funzione: SVG path of a circle centred on x, y
 - `classeBarra` funzione: CSS classes of a frame's bar in the chart: state, current frame, selected
@@ -6049,6 +7217,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `Calendario` componente: month calendar of the nights with frames; tapping a night adds or removes it from the choice
 - `LaScelta` componente: "Your choice" card: start from nights, their calendar, and the summary of what they hold
+- `Mese` tipo: The month the selection's night calendar shows.
 - `Resoconto` componente: summary of the chosen nights: per object, setup and filter, frames kept and hours
 - `chiaveMese` funzione: a month as one sortable number, for comparing months
 - `meseDi` funzione: year and zero-based month of a YYYY-MM-DD date
@@ -6057,8 +7226,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `AGGIUNGI` costante: words the selection formula can insert, grouped: measures, stars, signal, pixels, sky, signs
 - `Accensione` componente: L'interruttore di una riga: il nome della misura, "Accendi ..." / "Spegni ..." per chi ascolta.
+- `Bozza` tipo: A group's draft as sent when a threshold changes: its rows and, if sent, its formula.
 - `Confronto` componente: a threshold rule's comparison sign, opening a list of the comparisons it allows
+- `ErroreFormula` tipo: a formula that does not read: the check's answer with its problem
 - `Formula` componente: the selection formula row: switch, text field, insert menu, frames it discards and its error
+- `Lettura` tipo: The check of a formula while typed: why it does not read and the word at fault, or none.
 - `RigaSoglia` componente: one threshold row: on/off switch, comparison, value, errors or silence, and frames it discards
 - `Soglie` componente: thresholds card of a selection group: setup choice, rule rows, formula, apply
 - `nelCampo` funzione: Il valore nel campo: la soglia calcolata per una riga dalla mediana (tavola v56.31), il valore scritto per una a valore.
@@ -6066,14 +7238,20 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/Sezione.tsx
 
+- `PerGruppo` tipo: Cio' che una sezione per gruppo riceve: le voci, le risposte in mano, chi le scrive.
 - `Sezione` componente: Una sezione aperta di *Da confermare* (tavola v82, 47-48): titolo, quante domande, il perche' e le domande in fila. - **Il titolo nomina la sezione** (`aria-labelledby`); nome e ancora vengono da `sezioniDaConfermare`, dove li legge anche l'indice. - **Il perche' si legge dove si lavora**: la sezione con la domanda aperta, e sul telefono il caso. - **Sul telefono una voce sola**, quella del caso: dove si e' e come si va avanti li disegna la pagina, sopra e sotto la colonna delle sezioni.
 
 ## frontend/src/SezioneAttrezzatura.tsx
 
 - `ALTRA` costante: La scelta che apre i campi da scrivere, nella camera e nell'ottica.
 - `FILTRI` costante: Cosa c'era davanti, sul tipo generato: una risposta nuova non compila finche' non ha un nome.
+- `Mano` tipo: Cio' che l'utente ha scelto o scritto sulla scheda, parte per parte.
 - `PARTI` costante: question asked for each missing gear part: camera, optics, filter
+- `Parte` tipo: Which part of a gear card is asked: camera, optics, or filter.
 - `RigaAttrezzatura` componente: review card of one header group missing gear: asks camera or setup, optics, filter
+- `Risposta` tipo: The answer on a gear card: a known rig or a written camera, the optics, the filter.
+- `Scheda` tipo: A card of frames whose files leave out camera, optics or filter, one per header signature.
+- `Setup` tipo: One of your rigs with a camera, offered as the answer to "which camera took these".
 - `SezioneAttrezzatura` componente: **L'attrezzatura da completare** (ADR 0014, S1; tavola v82, 200-209): una scheda per gruppo di file che scrivono le stesse intestazioni, quando non dicono la camera, l'ottica o il filtro. - **Chiede solo le parti che mancano**, una alla volta: una parte non toccata non si manda, e la sua risposta di prima resta. - **La camera e' un setup dell'elenco oppure scritta con la sua focale**. Con l'ottica data a parte nello stesso Applica, il setup parte **per strumenti scritti** (camera, focale, ottica): un setup dell'elenco e un'ottica insieme il backend li rifiuta (Issue #20). - **Il filtro si sceglie quando la camera si sa**: "a colori" si scrive sulla sua scheda. - **Una scheda risposta resta in pagina**; conta fra le cose da confermare finche' non ha tutte le parti che chiede.
 - `campoDa` funzione: a number as a form field writes it, empty when missing
 - `partenza` funzione: Da dove si parte: dalla risposta in mano, se c'e' (la sezione si rimonta), poi dalla salvata.
@@ -6082,22 +7260,31 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/SezioneFiltri.tsx
 
+- `Filtro` tipo: A filter whose passband is unknown, asked in Da confermare: bands, frames, objects, rigs.
 - `MODI` costante: I due modi di rispondere, esclusivi: se ne vede uno alla volta.
+- `Modo` tipo: The way a filter card is answered: one of your filters, or a new filter's bands.
+- `Nuovo` tipo: Cio' che si scrive per un filtro nuovo: nome, bande nell'ordine dell'elenco, larghezze.
 - `RigaFiltri` componente: review question for one unrecognised header filter: an existing filter, or a new one
+- `Risposta` tipo: The answer on a filter card: its bands, a merge into one of yours, or "it is no filter".
 - `SezioneFiltri` componente: I filtri che l'app ha trovato negli header e **non riconosce** (Marco, 25/9/2026): "che filtro e' H?". Quelli che riconosce non sono una domanda e qui non arrivano. **Due strade, e si sa sempre in quale sei** (Marco, 14/9/2026; tavola v82, 190-199; il catalogo dei modelli e' uscito con l'ADR 0031): - **filtro esistente**: uno dei filtri con la banda nota; la grafia dell'header diventa quello. - **nuovo filtro**: nome, una o piu' bande (i filtri doppi ne hanno due), la larghezza facoltativa. Parte solo intero: un filtro a meta' non e' una modifica. Il filtro **esiste gia'**: nasce dagli header con banda `UNKNOWN`. Qui gli si da' un'identita'.
 - `diNuovo` funzione: Il filtro nuovo come risposta, o `null` finche' non e' intero (nome, una banda, larghezze lette).
 - `modoDi` funzione: Il modo da cui riparte una domanda gia' in mano (la sezione si rimonta), o quello consigliato: un filtro proprio se ce n'e' uno fra cui scegliere.
 
 ## frontend/src/SezioneLuoghi.tsx
 
+- `Posto` tipo: Frames stopped because their header coordinates say another place, grouped by coordinates.
 - `RigaLuoghi` componente: review question for frames shot outside any site: pick the site for those coordinates
+- `Risposta` tipo: The answer about a place: the frames at these coordinates are of this site.
 - `SezioneLuoghi` componente: I frame ripresi a coordinate che non cadono in nessun sito dichiarato: **una domanda per posto** (le coordinate arrotondate al chilometro), non per notte: la risposta vale anche per le notti che verranno. - **I siti arrivano dal piu' vicino**, nell'ordine dell'API; il primo **non e' scelto**: una notte attribuita male e' un dato falso che nessuno rilegge. - **Senza nessun sito** non si risponde: la frase approvata (Marco, 17/10/2026) e le Impostazioni. - La distanza dal sito predefinito **solo se c'e'**: senza, non e' zero.
 
 ## frontend/src/SezioneMosaici.tsx
 
+- `Mosaico` tipo: A region shot in side-by-side panels, proposed as a mosaic: panels, frames, subjects.
 - `PAROLE` costante: Il si' e il no, sul tipo generato (`MosaicAnswer` nel backend).
+- `Parola` tipo: Yes, those panels are a mosaic; or no.
 - `RISPOSTE` costante: the mosaic question's yes and no as answer pairs
 - `RigaMosaici` componente: review question for a sky region shot in panels: is it a mosaic, and its name
+- `Risposta` tipo: The answer about a proposed mosaic, sent with the mosaic's key read from the page.
 - `SezioneMosaici` componente: Le regioni riprese a **pannelli affiancati**: l'app le propone come mosaico, **non le fonde**. - **Si risponde con la chiave del mosaico**, che non cambia quando cambia la camera. - **Un no e' una risposta come un si'**, e resta. Ridare la risposta salvata non manda niente. - **Il si' dice di cosa**: il campo arriva compilato col nome proposto dal backend. - **La domanda dice la regione**: lo stesso soggetto in due parti sono due proposte.
 
 ## frontend/src/SezioneOggetti.tsx
@@ -6113,6 +7300,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `ONLINE` costante: "Usa queste coordinate": la risposta di Sesame diventa un oggetto aggiunto
 - `PRIMI` costante: Da confermare.dc.html `ricN` (254-260): 5 in vista, poi 50 alla volta
 - `RigaOggetti` componente: review card "which object is it" for one frame group: a found entry, a typed name, or none
+- `Risposta` tipo: The answer on an object card: catalogue slug, written name, not an object, or Sesame's place.
 - `SezioneOggetti` componente: **Che oggetto e'**: una scheda per gruppo di frame (ADR 0014, S3; tavola v82, 210-213) -- un oggetto su cui l'app ha un dubbio, o frame che non dicono cosa e' stato ripreso e di cui il plate solving non dice niente. - **Una risposta sola fra tre**: una voce trovata nel campo, un nome scritto, "non e' un oggetto". - **Un nome vuoto non e' una risposta**; ridare la risposta salvata non manda niente. - **Gli oggetti identificati non sono domande**: chiusi in fondo, nell'ordine dell'API (piu' frame prima), 5 e poi 50 alla volta; si correggono a scheda sotto la riga, e la correzione parte con Applica (tavola 254-260).
 - `proveDi` funzione: Le prove di una scheda: perche' l'app dubita di un nome, o cosa si sa dei frame senza nome.
 - `salvataDi` funzione: Cosa dice una risposta salvata, nella forma di una scelta: una sigla, o una delle due.
@@ -6122,32 +7310,45 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `ALTRE` costante: how many more rows each "show more" adds
 - `ORDINI` costante: orders of the finished-projects rows: latest night, object name, hours done
+- `Ordine` tipo: The rows' order: latest night, object name, or hours done.
 - `PRIME` costante: Da confermare.dc.html 234, 244: 12 righe, poi 50 alla volta
+- `Risposta` tipo: The first reading's answer: finished stays in the Archivio, running becomes a project.
 - `SezioneProgettiFiniti` componente: Da confermare > Progetti finiti (tavola v72, `fin`, 67-72 e 231-245; ADR 0052): una riga per oggetto e setup della prima scansione, Finito, In corso. - **Finito resta in Archivio**; **In corso** diventa un progetto con le ore fatte, l'obiettivo da scrivere. Le risposte partono con l'Applica della pagina, come le altre. - **Tutti finiti** mette Finito su chi non ha In corso (allora si chiama *Gli altri finiti*). - **Decido dopo** chiude la sezione: restano in Archivio, la domanda resta qui.
 - `chiaveDi` funzione: La chiave di una riga: oggetto e setup, come li risponde l'API.
 
 ## frontend/src/SezioneSenzaData.tsx
 
+- `Cartella` tipo: A folder of frames that do not say when they were taken, with the setup's nights to pick from.
+- `Modo` tipo: How the evening is given: a written date, or one of the setup's nights.
 - `RigaSenzaData` componente: review question for a folder of undated frames: the shooting night, typed or picked
+- `Risposta` tipo: The answer about an undated folder: the evening, the night's date on the site.
 - `SezioneSenzaData` componente: I frame che non dicono **quando** sono stati ripresi (Marco, 6/11/2026: si risponde qui), una domanda per cartella. Si risponde con la sera della ripresa: scritta, o scelta fra le notti con lo stesso setup. La data del file sul disco e' della copia: e' una prova, mai una risposta. - **Una data scritta parte solo se e' un giorno vero**: il 30 febbraio il backend lo rifiuta, e con lui tutto l'Applica. - **Una cartella risposta resta in pagina**, e ridare la data salvata non manda niente.
 - `dataScritta` funzione: `gg/mm/aaaa` come data `YYYY-MM-DD`, o `null` se non e' un giorno del calendario.
 - `nelCampo` funzione: Una data `YYYY-MM-DD` come si scrive nel campo.
 
 ## frontend/src/SezioneSenzaTipo.tsx
 
+- `Gruppo` tipo: A folder of frames that do not tell what file they are, where the sky cannot tell either.
 - `PAROLE` costante: Le due risposte, sul tipo generato: una nuova non compila finche' non ha un nome.
 - `RigaSenzaTipo` componente: review question for a folder whose files do not say their type: Light or Calibration
+- `Risposta` tipo: The answer about such a folder: sky pictures or calibration files.
 - `SCELTE` costante: the file-type question's two answers as pairs
+- `Scelta` tipo: The folder's file kind: a sky picture (`light`) or a calibration file.
 - `SezioneSenzaTipo` componente: I file che non dicono **che file sono**: una domanda per cartella, quella che li contiene. La risposta vale anche per i file che arriveranno li' dentro. - **Due risposte e basta**, Light e Calibrazione; non c'e' un "non lo so": non saperlo e' gia' lo stato di partenza. - **Una cartella risposta resta in pagina** con la sua risposta, e si cambia scegliendo l'altra. Riscegliere quella salvata toglie la risposta in mano: rimandarla non cambierebbe niente. - **E' memorizzata**: ogni risposta, in qualunque sezione, riscrive l'accumulatore della pagina.
 
 ## frontend/src/SezioneStessoPezzo.tsx
 
+- `Coppia` tipo: Two spellings that look like the same piece, asked "are they the same piece?".
 - `RigaStessoPezzo` componente: review question for two look-alike gear spellings: same instrument (merge) or distinct
+- `Risposta` tipo: The answer to that: yes merges `id` into `into_id`, no stops proposing the pair.
 - `SezioneStessoPezzo` componente: Due grafie che hanno tutta l'aria di essere lo stesso strumento: "sono lo stesso?". L'app non puo' saperlo -- due camere dello stesso modello sono due strumenti -- quindi chiede. - **Si' unisce, no non la ripropone**; un'unione non si disfa, per questo niente e' preselezionato. - **Quale grafia resta lo dice l'API** (`into_id`, quella con piu' frame): qui non si sceglie. - **E' memorizzata**: ogni risposta, in qualunque sezione, riscrive l'accumulatore della pagina.
 
 ## frontend/src/Soggetti.tsx
 
 - `PRIMI` costante: Quanti oggetti si nominano: oltre si dice quanti altri, perche' una camera copre anni di notti.
+- `Soggetti` tipo: What the sky found in a group's frames: objects most taken first, not found, not yet looked.
+- `Soggetto` tipo: An object the sky found in a group's frames, and in how many.
+- `Strumenti` tipo: Optics and camera of some of a group's frames, as the user calls them, and how many.
 - `nominati` funzione: Gli oggetti nel campo, gia' in ordine dall'API: i primi per nome, poi quanti altri.
 - `provaDegliOggetti` funzione: "Oggetti nel campo" da un elenco di oggetti; nessuna riga se l'elenco e' vuoto.
 - `provaDegliStrumenti` funzione: "Ottica e camera" dei frame: una riga per coppia, nell'ordine dell'API.
@@ -6156,7 +7357,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/Stanotte.tsx
 
 - `PannelloStanotte` componente: Il pannello di Stanotte (Telaio v76, `al-c-telaio__notte`): sotto la pastiglia sul desktop, sotto la testa sul telefono.
+- `PastigliaDetta` tipo: Cio' che la pastiglia dice: il sito (la freccia la disegna il telaio), o "Aggiungi sito"; vuoto finche' non si sa.
+- `Riga` tipo: A row of the Tonight panel (site, Moon, weather): label, value, subline, optional link.
 - `STANOTTE` costante: the App asks it beside the settings, before the shell mounts
+- `Tratto` tipo: One unbroken stretch of tonight's astronomical dark, with or without Moon: start, end.
 - `VERDETTI` costante: I tre segni del verdetto, come le pillole degli esiti (`Pillola`): il colore non e' mai solo.
 - `buioDellaNotte` funzione: Il buio della notte e i suoi tratti senza Luna: "buio 20:48-05:48, senza Luna 20:48-23:40".
 - `fraseDellaLuna` funzione: La frase della Luna per la banda larga, dal gradino che il backend ha gia' deciso.
@@ -6172,6 +7376,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/TelaioComune.tsx
 
+- `Aperto` tipo: Cio' che il telaio v76 apre, uno alla volta.
+- `Comandi` tipo: Il telaio condiviso fra desktop e telefono: cosa e' aperto, come si apre, a chi torna il fuoco.
 - `Conto` componente: Il conto di Da confermare, col battito e l'alone della tavola (`alPulse`, `alHalo`).
 - `LENTE` costante: SVG path of the search magnifier icon
 - `Tratto` componente: Un'icona a tratto della testa o di un menu (`menu`), come nella tavola.
@@ -6191,8 +7397,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/TiltCurvatura.tsx
 
 - `ANGOLI` costante: Angoli ai pixel (1,1) (W,1) (W,H) (1,H), come li scrive la pipeline; il sensore si disegna con la riga 1 in basso, come lo standard FITS. Posti sulla tavola 300 x 200 (336).
+- `Cerchio` tipo: One HFD circle on the sensor drawing: a corner or the centre, sized by its HFD, with its label.
 - `Disegno` componente: sensor outline with HFD circles at centre and corners, labelled when drawn large
 - `Giudizio` componente: pill with the tilt verdict, or nothing
+- `Sensore` tipo: The sensor drawing of a set: five circles, tilt and curvature written, verdict, spoken label.
 - `TiltCurvatura` componente: "Tilt and field curvature" section: sensor drawing for the chosen set, small ones per filter
 - `sensore` funzione: Il disegno del sensore di un insieme; null se le mediane degli angoli non ci sono.
 - `valoreCurvatura` funzione: field curvature as the signed median off-axis value in pixels, with arcseconds when known
@@ -6206,8 +7414,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/TuttoDellOggetto.tsx
 
+- `Dettaglio` tipo: Answer of `GET /objects/{key}`: the Archive row, nights, sites, rigs, whether plannable.
+- `Domanda` tipo: Which part of the object the window asks for: a production, or a mosaic's panel.
 - `InCielo` componente: "In the sky" card: type, constellation, distance and size of the object, or why unknown
 - `LeNotti` componente: the object's nights card: each night with its sky outcome, frames and hours
+- `Linguetta` tipo: Una linguetta in testa: una produzione, o in un mosaico il tutto e i suoi pannelli.
+- `NonTrovato` classe: Thrown on a 404 for the object: not retried, the window says the object is gone.
+- `Produzione` tipo: The object shot with one optics and one camera: one tab of the window.
 - `Testa` componente: object summary head card: name, production tabs, period, hours or frames, filters, numbers
 - `TuttoDellOggetto` componente: object summary window: head, setups and projects, sky facts, frame measures, its nights
 - `chiaveDi` funzione: La produzione come la chiede la rotta: `ottica:camera`, `none` per uno strumento che non si sa.
@@ -6222,6 +7435,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/TuttoDellaNotte.tsx
 
+- `Dettaglio` tipo: Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts.
+- `NonTrovata` classe: Thrown on a 404 for the night: not retried, the window says the night is not there.
 - `Oggetti` componente: the night's objects card: each with type, constellation, distance, size, frames and link
 - `Testa` componente: night summary head card: time span, hours or frames, sky pill, filters and key numbers
 - `TuttoDellaNotte` componente: night summary window: head, setups, objects shot and frame measures; gone or failed notices
@@ -6238,9 +7453,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/Wizard.tsx
 
+- `Cartelle` tipo: The registered folders (`GET /folders`), read from the cache to tell the folders step is done.
+- `Manca` tipo: What the app lacks, with the API's generated codes.
 - `NOMI` costante: name of each first-run step: name, site, theme, folders, services, solver
 - `PASSI` costante: tavola v82 order: the theme after the site, ASTAP last and only when missing
 - `PERCHE` costante: text saying why each first-run step is asked
+- `Passo` tipo: A first-run step: name, site, theme, folders, services, or ASTAP when it is missing.
 - `RICONOSCITORE_NON_PRONTO` costante: the recognizer is not ready: no program, or the program without its star catalogue
 - `Wizard` componente: The first run (tavola v82 `Primo avvio`): name, site, theme, folders, seeing, and ASTAP to whom lacks it; then it gets out of the way. Decisions in `docs/domini/sito.md`. - **The steps are fixed on entry**: writing the solver path drops `no_solver`, and a live list would pull the last step from under whoever is on it. - **Skip from every step**, without asking; skipping and finishing write the same stamp. - **A step stands done or skipped** by what the API holds when one moves on, never by colour. - **A failed write is said**, and one stays on the step.
 - `sitoDiCasa` funzione: The home site as the database has it, for the closing. `undefined`: the read failed.
@@ -6248,11 +7466,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/WizardChiusura.tsx
 
 - `AVVISO` costante: warning colours of a first-run summary row that needs attention
+- `Chiuso` tipo: What the closing tells, read from the database once the stamp is written.
 - `ChiusuraAvvio` componente: "Primo avvio completato" (tavola v82 `chiusura`): only what is true, given or not given.
 - `PUNTO` costante: glifo-ok: punto della tavola
+- `Riga` tipo: A row of the first-run summary: step, what was given, whether given, needs attention.
 
 ## frontend/src/WizardFolders.tsx
 
+- `Cartelle` tipo: The folder hook shared with Impostazioni, as the first run's folders step uses it.
 - `Sfoglia` componente: The NAS's folders under the data root (tavola `V.nas`): where you are, Seleziona la cartella, up, back to the data root, the subfolders with Apri. Where you are is what was clicked, not the answer still on its way: falling back to it, Seleziona would register the folder before.
 - `WizardFolders` componente: The folders step (tavola v82 `Primo avvio`, `V.pc`, `V.nas`, `C`). **As many folders as you want**: adding one does not close the first run, Fine does. Where the app has a data root (the NAS in Docker) folders are chosen, since the path inside the container cannot be guessed; on the computer the path is written. Looked at before registering: the probe counts without writing.
 - `esitoDellaSonda` funzione: The probe's outcome (tavola `EC`): found, partial count, unreachable, inside or holding listed folders, the files of a registered folder that moved here; a refused registration says why. The command that registers sits in it.
@@ -6261,12 +7482,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/WizardSeeing.tsx
 
 - `ESITI` costante: tavola `EK`: the backend sends the code, here only the sentence and its sign
+- `Esito` tipo: How saving the Meteoblue key in the first run went: saved, removed, or why not.
 - `WizardSeeing` componente: The seeing step (tavola v82 `Primo avvio`, `V.seeing`, `K`): the Meteoblue key is tried on the account and kept only if it holds. It never comes back whole: its last four characters say whether it is the one you put. Removing it is a gesture, and the seeing goes with it.
 
 ## frontend/src/WizardSite.tsx
 
 - `CercaPerNome` componente: Search by name. Without network `GET /places` answers an empty list on purpose (sito.md), and a fault is not "no place": it says so, with the way to the coordinates inside.
 - `SceltaBortle` componente: Bortle from 1 to 9 (tavola `bortle`, `bL`): nine radios, the chosen one again clears it. One tab stop, the arrows move inside the scale and never wrap: a turn would jump from city centre to full dark with one key, and left on 1 would clear the choice in silence.
+- `Sito` tipo: The site step's state held by the shell: fields, failed write, saving, save and forget.
 - `WizardSite` componente: The site step (tavola v82 `Primo avvio`, `V.sito`): search by name, coordinates written by hand (also without network), Bortle, and Salva sito under the fields. A field's reason shows once the field is left: an empty field is not wrong yet.
 - `chiave` funzione: Two places are the same place by name and point: by name alone "Verona" would light both.
 - `useSitoDelPasso` funzione: The site step's state, held by the shell: the first site is the home one (without it no night is born), and a failed write keeps the user on the step. Saved, the form stays as the board keeps it: going back, Salva sito with nothing changed moves on, a change edits the same site. A first run reopened before its stamp starts from the home site the database holds (#124).
@@ -6279,6 +7502,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/anelloDeiFiltri.ts
 
 - `A_COLORI` costante: a gradient is not a colour inside conic-gradient: the colour stripes become three slices
+- `Fetta` tipo: A slice of a filter ring as the API sends it: where it starts and ends, in percent.
 - `anello` funzione: L'anello dei filtri (Dashboard `filterRing`, Attrezzatura `anello`): i pezzi dall'API, separati da un filo di carta largo `filo` percento.
 - `tinte` funzione: I colori del pezzo d'anello: senza filtro un grigio (nel pallino e' un filo), a colori R, G, B.
 
@@ -6296,6 +7520,20 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/api/planner.ts
 
+- `CreateIn` tipo: Body of `POST .../create`: a rig (`rig_id`) or the trial setup, plus scheme and edited rows.
+- `ErroreCampo` tipo: Why the field has no answer: the object is gone, a rig lacks its field, or the backend.
+- `FrameIn` tipo: Body of `POST .../frame`: rigs or trial setup, angle, mosaic grid, centre, altitude.
+- `ListQuery` tipo: Query of `GET /planner/list`: which list, the Criteri's filters, order, altitude, Moon band.
+- `ListRow` tipo: One object of a Planner list: catalogue data, visibility tonight, frames shot, its project.
+- `MoonChoice` tipo: The band whose Moon rule counts for the object's card; `none`: the Moon does not count.
+- `NameRow` tipo: One hit of the name search (`GET /planner/search`): designation, type, position.
+- `PlannerCreate` tipo: Answer of `POST .../create`: Crea's proposed rows, hours and project, nothing written.
+- `PlannerFrame` tipo: Answer of `POST .../frame`: the object's outline and each setup's field, for Inquadra.
+- `PlannerList` tipo: Answer of `GET /planner/list`: tonight's rows of one list, its state; CieloLista draws it.
+- `PlannerObject` tipo: Answer of `GET /planner/object/{key}`: the object's card tonight and over the year.
+- `SensorOut` tipo: A sensor offered for the trial setup (`GET /planner/sensors`): pixels, size, colour.
+- `SetupFrame` tipo: One setup's field on the object: sizes, scale, focal, fit, panel corners, sampling.
+- `TrialIn` tipo: Inquadra's trial setup: focal, factor, pixels, aperture; only to look, never saved.
 - `inPreparazione` funzione: The sky round rewrites these: read again until ready (as Notti while scanning).
 - `useAggiungi` funzione: "Vola fin l\u00ec" on an object found online: adds it, the answer is its key.
 - `useCampiDeiSetup` funzione: One field per setup of the list, as `useCampoPlanner` (the Setup popover: each row its own field).
@@ -6310,6 +7548,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/api/previsione.ts
 
+- `Esito` tipo: How Aggiorna's forced forecast went: arrived (`ok`), or why not (no site, unreachable, ...).
 - `PREVISIONE` costante: the Stanotte pill reads it from the cache, without asking
 - `useAggiorna` funzione: Aggiorna: chiede la previsione subito e rilegge. Lo usano il Meteo e la Dashboard.
 - `usePrevisione` funzione: La previsione del sito predefinito: la leggono il Meteo e la Dashboard. Fuori dalla pagina Meteo, o la Dashboard se la scaricherebbe tutta.
@@ -6333,6 +7572,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/api/salvataggio.ts
 
+- `Esito` tipo: How a save ended: saved (with what Annulla puts back), asked first, or already there.
+- `ProgettoCambiato` tipo: Body of `PATCH /projects/{id}`: sent fields win, missing ones stay; also Annulla's undo.
+- `ProgettoNuovo` tipo: Body of `POST /projects` from Planner's Salva: object, rig, name, framing, goal, star rows.
+- `RigaConObiettivo` tipo: What a goal row needs, shared by a saved plan's row and Crea's proposed filter row.
+- `Salvataggio` tipo: Planner's Salva: a new project, or the one of this object and setup.
 - `comeEra` funzione: The project as it was, as a PATCH that writes it back (rows Gear no longer names stay out).
 - `dettaglioDi` funzione: Code and lost seconds a 409 on PATCH carries in its detail, or nothing.
 - `obiettivoDi` funzione: One goal row as the project writes it, for `panel` (0 the whole field).
@@ -6343,12 +7587,38 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `useSiti` funzione: I siti dichiarati: li leggono Stanotte e le Impostazioni, con la stessa chiave della cache.
 
+## frontend/src/api/tipi.ts
+
+- `Band` tipo: A filter's passband letter: L, R, G, B, HA, HB, OIII, SII.
+- `CreateRow` tipo: One filter row of Crea's proposal: goal, exposure, camera settings, done and left.
+- `FilterCandidate` tipo: One of the user's filters with a known band, offered as an answer in Da confermare.
+- `FilterOnPage` tipo: An owned filter on the Gear page, with the band it lets through.
+- `FilterRowIn` tipo: A filter row as Inquadra sends it back to Crea after an edit.
+- `GearList` tipo: Answer of `GET /gear`: pieces, rigs, filters, each kind's card fields; the Gear page's data.
+- `GoalIn` tipo: A project's goal row as sent, for a panel; camera settings left out keep the row's.
+- `InstrumentKind` tipo: Which kind of piece: optics, camera, mount, reducer, focuser, guide scope, ...
+- `InstrumentOnPage` tipo: A piece of gear on the Gear page: its card, how much it served, what it took.
+- `ObjectCard` tipo: A Da confermare card asking which object a group of frames shows.
+- `PlaceOut` tipo: A place found by name when creating a site: a candidate, not yet a site.
+- `ProbeOut` tipo: Answer of `POST /folders/probe`: reachable, FITS counted, overlaps, a moved folder found.
+- `ProjectDetail` tipo: A project's card in Progetti: its row plus hours per filter, nights, plan, months, measures.
+- `ProjectOffer` tipo: An object and rig of the first reading without a project: Finito or In corso, in Da confermare.
+- `Range` tipo: The allowed values of a setting's number, both ends included; the settings forms check it.
+- `RigNumbers` tipo: A rig's derived numbers: focal ratio, sampling, field, coverage, guiding, backfocus, load.
+- `RigOnPage` tipo: A rig on the Gear page: its parts, how much it served, how much sky it frames.
+- `RuleIn` tipo: A discard row as sent: measure, kind, comparison; for a group's draft or a setup's start.
+- `Schemi` tipo: The schema shapes read by more than one file, under their schema names: one alias each.
+- `SiteOut` tipo: An observing site in Impostazioni: coordinates, elevation, time zone, sky, horizon.
+- `TonightOut` tipo: Answer of `GET /tonight`: the night date, site, Moon and sky bands; Dashboard and Planner.
+- `WeatherOut` tipo: Answer of `GET /weather`: the home site's next nights for a model; Meteo and Dashboard.
+
 ## frontend/src/api/token.ts
 
 - `tokenFromPage` funzione: La chiave di avvio, letta dalla pagina che il backend ha servito. "L'app si apre e basta" (Marco, 13/9/2026): e' il backend a mettere la chiave dentro la pagina, in un `<meta>`, a ogni richiesta. Qui si legge e basta -- nessuno la incolla, nessuno la salva, e non deve finire in un indirizzo ne' in una memoria del browser: vale per un avvio solo, e al prossimo la pagina ne ricevera' un'altra. Sul NAS la chiave non c'e' (la rete di casa e' fidata) e la pagina non ne porta nessuna: `null` vuol dire "non serve", non "non l'ho trovata" -- chi chiama non deve inventare un'intestazione vuota, che il backend rifiuterebbe.
 
 ## frontend/src/apriOggetto.ts
 
+- `ApriOggetto` tipo: Opens the object window over the page you are on: there is no object route (Marco, 9/11).
 - `ApriOggettoContesto` costante: React context carrying the shell's opener of the object window
 - `useApriOggetto` funzione: Null outside the shell: there the object stays a name, not a link.
 
@@ -6356,6 +7626,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `BANDE` costante: Le bande di un filtro, nell'ordine in cui si leggono: le usano *Da confermare* e i moduli dei filtri dell'Attrezzatura, che sono la stessa domanda. Sono il dominio chiuso di `backend/astrolog/vocab/filters.py`, che arriva qui nel tipo generato: il compilatore controlla che non ne manchi nessuna e che non ce ne sia una in piu'.
 - `MISURE_DEL_FILTRO` costante: Le misure di un filtro, nell'ordine della tavola (Attrezzatura.dc.html `MISURE`, 427-429): le usano il modulo del filtro e quello della ruota, che sono la stessa domanda.
+- `Mancanti` tipo: The backend's bands missing from BANDE: must stay `never`.
+- `Misura` tipo: A filter's mounting size as the backend's closed list names it ("1.25in", "2in", ...).
+- `MisureMancanti` tipo: The backend's filter sizes missing from MISURE_DEL_FILTRO: must stay `never`.
 - `SCRITTE` costante: glifo-ok: board text
 - `_tutte` costante: se il backend aggiunge una banda, questa riga non compila finche' non entra nell'elenco
 - `_tutteLeMisure` costante: se il backend aggiunge una misura, questa riga non compila finche' non entra nell'elenco
@@ -6372,31 +7645,40 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/colonna.ts
 
+- `Misura` tipo: The callback ref that starts watching an element's width and returns the stop.
 - `useLarghezza` funzione: La larghezza misurata di un contenitore, e il `ref` da dargli. Sotto `tolleranza` px di scarto resta la misura di prima (una barra che compare non ridisegna).
 
 ## frontend/src/componenti/Avanzamento.tsx
 
 - `Avanzamento` componente: A project's progress (v82 `Avanzamento`): the ring of hours done over the goal, and a bar per filter. Two sibling blocks (the wrapper is `display: contents`): the page lays them in its grid.
+- `BarraAvanzamento` tipo: One filter's bar, already written by the page.
 
 ## frontend/src/componenti/Avviso.tsx
 
 - `A_CAPO` costante: a path or a name without spaces wraps instead of pushing the page sideways (to Design for the sheet)
 - `Avviso` componente: A notice of page, block or row, with its sign and its action (v58 `Avviso`). The sign is aria-hidden: the title says it in words, so colour never speaks alone.
+- `ContenutoAvviso` tipo: A notice as a page keeps it before drawing it with `Avviso`.
 - `NonDisponibile` componente: A load that failed (Marco 11/12/2026): "X non disponibile", under it why, and Riprova.
+- `SegnoAvviso` tipo: "!" something failed, "?" a datum is missing, check mark: done (first start's outcomes).
 - `TONDI` costante: The delivery colours the round inline from tema.js; these are the same values as sheet tokens.
+- `TipoAvviso` tipo: How much a notice takes: the whole page, a block in it, or one row.
 
 ## frontend/src/componenti/BarraFiltri.tsx
 
 - `BarraFiltri` componente: Hours per filter (v76 `BarraFiltri`): coloured pieces, an unknown filter dashed, and with `righe` a line per filter with name, frames and hours.
+- `PezzoFiltro` tipo: One filter of the night, as the app sends it.
 
 ## frontend/src/componenti/CalendarioDelProgetto.tsx
 
 - `CalendarioDelProgetto` componente: A project's nights in a month (v82 `CalendarioNotti`, `tipo="luna"` with `buone`): the days a night was shot are lit and can be chosen, the others plain; one legend line.
+- `GiornoRipreso` tipo: A shot night of the project, as the page writes it.
 
 ## frontend/src/componenti/CalendarioLuna.tsx
 
 - `CalendarioLuna` componente: The month's Moon (v79 `CalendarioNotti`, `tipo="luna"`): each day its step on the Moon scale and the dark hours without the Moon, a star where a night was shot, the two events. The whole month: the Moon looks ahead too.
 - `FONDO` costante: Background of a Moon calendar day by step: full, hatched, plain.
+- `GiornoLuna` tipo: A day of the Moon calendar, as the page writes it from the API.
+- `GradinoLuna` tipo: The Moon's step on a day: 0 broadband good, 1 broadband marginal, 2 narrowband only.
 - `SEGNI_EVENTO` costante: Sign of a new or full Moon day in the Moon calendar.
 - `SEGNI_GRADINO` costante: Sign of a Moon calendar day by step: broadband good, marginal, narrowband only.
 - `TESTO` costante: Text colour of a Moon calendar day by step.
@@ -6406,10 +7688,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `CalendarioNotti` componente: The month's nights (v76 `CalendarioNotti`, `tipo="notti"`): a day per cell, its nights' signs, coloured by the outcome the app chose. In the current month the grid stops at today's week.
 - `CorniceCalendario` componente: The month frame both calendars share (v79 `CalendarioNotti`): arrows and title, what goes above the grid, the weekdays with the blanks before day one, the day cells, the legend.
+- `GiornoNotti` tipo: A day with nights, as the app sends it.
 - `LEGENDA` costante: Legend of the nights calendar: each outcome with its words.
 - `MISURE` costante: Sizes of the nights calendar on phone and desktop: gaps, buttons, cells, fonts.
+- `NavigaMese` tipo: The month arrows and the form, the same for both calendars.
 - `SETTIMANA` costante: Weekday heads of the nights calendar, Monday first.
 - `TINTE` costante: Day colours of the nights calendar by outcome; no weather is the plain paper.
+- `VoceLegenda` tipo: A legend entry: sign on its ground, then the words.
 - `cellaDi` funzione: A day cell's size on each form.
 - `colonna` funzione: Monday-first column of a date: grid geometry, not a judgement.
 - `giorniNelMese` funzione: Days in a month (0-11): calendar geometry.
@@ -6427,6 +7712,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `AVVISI` costante: Each missing state of a weather card: its sign, whether it shows a text, whether an action.
 - `CardMeteo` componente: A weather measure over the night (v82 `CardMeteo`): name, number, an hour per bar in the outcome's fixed colours, a note, the peak and the pill. Desktop, phone and the phone's compact tile that opens; `mancante` is the dashed box of a forecast that did not come. The Weather adds the ring and tag of a measure on the chart, the bars that fix the card to an hour and its \u00d7.
+- `CellaMeteo` tipo: An hour's bar: its height in percent and its outcome; `null` outside the dark or unknown. The Weather's cards also dim it (`op`), point it (`on`) and fix the card to it (`click`).
+- `ParoleDellAvviso` tipo: The words of a missing state the page writes itself (the Weather's jet estimate).
+- `StatoMeteo` tipo: Where the measure is not there, and why (v79 `CardMeteo`, `stato`).
 - `chiaveDi` funzione: Text key stem of a missing state: its words joined by hyphens.
 - `ferma` funzione: Stops a click inside the card from following the link and from reaching the card.
 - `tintaDellaBarretta` funzione: A bar's fill: hatched when the hour is unknown, off without a verdict, else the verdict's ink.
@@ -6438,11 +7726,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/componenti/Filtri.tsx
 
 - `Filtri` componente: The criteria (v76 `Filtri`) in three parts: `bottone` opens them, `togli` clears them, `corpo` holds search field and groups. Which options combine is the page's, not this.
+- `GruppoFiltri` tipo: A group of criteria: its name and its options, as PillolaScelta takes them.
 
 ## frontend/src/componenti/Finestra.tsx
 
 - `DENTRO` costante: CSS selector of the controls a keyboard can reach inside a window.
 - `Finestra` componente: A window above the page (v58 `Finestra`): title, x, body, actions in `al-finestra__gesti`. Esc, the x or a click on the veil close it; the focus goes in on opening, turns inside, and goes back where it was on closing. On the phone it is a sheet from the bottom, by the sheet alone.
+- `Larghezza` tipo: A dialog panel's width: narrow, medium, wide, or the whole screen.
 - `PANNELLI` costante: The sheet dresses only narrow and full screen; medium and wide keep the panel's own measure.
 - `trattieni` funzione: Tab turns among the window's controls and never slips behind the veil.
 - `useApertura` funzione: A window's panel: the focus goes in on opening and back on closing; Esc closes it.
@@ -6461,8 +7751,10 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `CalcolatoDelModulo` componente: Un valore che il Modulo non chiede: lo calcola il backend; senza i dati, cosa manca.
 - `CampoDelModulo` componente: Un campo del Modulo: l'etichetta col suo controllo; `largo` prende la riga intera. `origine`: "dai file", "inserito" o "calcolato" accanto all'etichetta.
 - `Modulo` componente: Il **Modulo** della consegna (v82 `componenti/Modulo`): titolo, i campi, l'errore, Salva e Annulla col perche' accanto quando Salva e' spento. `dentro` e' quello aperto in una carta, con l'anello nell'accento; senza, quello in testa alla pagina. Sul telefono la riga dei bottoni resta attaccata al fondo mentre si scorre. `blocchi`: i figli sono gia' `BloccoDelModulo` (nome e modello, dati tecnici); senza, un blocco solo senza titolo. `elimina` sta in fondo, sotto i bottoni. Un modulo nuovo sceglie prima il tipo a tasselli (`tipi`), poi lo dice con "Cambia" (`tipo`).
+- `RigaDelModulo` tipo: A warning line under the blocks (`m.righe`), also the line atop the search results.
 - `TendinaDelModulo` componente: La tendina del Modulo, con la freccia della consegna.
 - `TestoDelModulo` componente: Il campo di testo del Modulo.
+- `TipoDelModulo` tipo: A kind of a new form: its word and its icon's path (`m.tipi`, `m.tipo`).
 
 ## frontend/src/componenti/Pagina.tsx
 
@@ -6471,16 +7763,22 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/componenti/Pillola.tsx
 
 - `DIMENSIONI` costante: Extra class of a pill for each size; the medium one has none.
+- `Dimensione` tipo: A pill's size, from medium down to the micro one inside dense rows.
+- `Esito` tipo: The outcome as the app sends it: 0 good, 1 uncertain, 2 not suitable, or the delivery's word.
 - `Pillola` componente: The outcome with colour, sign and word (v58 `Pillola`): it shows, never judges. `forma="segno"` is the round alone, aria-hidden, beside a text that already says it.
 - `TONI` costante: Tone of a pill for each way an outcome is written: index, Italian word, or state.
+- `Tono` tipo: The pill's look, one per outcome family: the many spellings of Esito fold into these.
 - `VESTI` costante: Signs from the delivery's tema.js (SEGNI); neutral, warning and off carry only the given text. The round of an uncertain outcome is the warning one; neutral and off have no round class.
 
 ## frontend/src/componenti/PillolaScelta.tsx
 
 - `FONDI` costante: Extra class of a choice for the background it sits on.
 - `FORME` costante: Classes stay literal in these maps; className={`${...}`} below only lets the sheet guard read it.
+- `FormaScelta` tipo: How a choice is drawn: pills, segmented bar, tabs, ticks, answer cards, or a switch.
+- `OpzioneScelta` tipo: One option of a choice control as the caller fills it: word, chosen, click, extras per form.
 - `PillolaScelta` componente: The choices (v58 `PillolaScelta`): pills, segmented, tabs, ticks, answers, switch. The roles follow the form: pills pressed, segmented tabs selected, `ruolo="radio"` a radiogroup.
 - `Tinta` componente: Colour dot of an option (a filter's tint), and its line sample when asked.
+- `Voce` tipo: An option prepared by `voce`: ARIA chosen and disabled strings plus its guarded click.
 - `voce` funzione: An option ready to draw: chosen and disabled as ARIA strings, and its click (none if disabled).
 
 ## frontend/src/componenti/Quartili.tsx
@@ -6491,6 +7789,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `Ripresa` componente: The night's shooting with the Moon (v76 `Ripresa`): sign and words. `segno` is the small form beside a pill; `riga` the line under a big number. The sign takes the text colour, never the accent: shape and word say the kind.
 - `TIPO_RIPRESA` costante: The kind the backend writes (`vocab.filters.shooting`) as the sign's type.
+- `TipoRipresa` tipo: What the night allows with the Moon: broadband, only narrowband, or broadband then narrowband.
 
 ## frontend/src/componenti/SceltaTema.tsx
 
@@ -6502,25 +7801,38 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/componenti/Scheletro.tsx
 
 - `Blocco` componente: One grey skeleton block with its height, width, flex and corner radius.
+- `BloccoScheletro` tipo: A grey block; a circle is `{ h, w, r: "50%", flex: "none" }`.
+- `CartaScheletro` tipo: One loading card: its grid column, height, padding and the blocks inside it.
 - `Figlio` componente: Inside a group: a word, a block, or a stack of blocks (the delivery goes no deeper).
+- `GruppoScheletro` tipo: Blocks side by side (`riga`), stacked (`colonna`) or on a grid (`griglia` with `figli`).
 - `PRIMA` costante: Default skeleton when the page passes none: one card with a title bar and a body.
 - `Pezzo` componente: A piece of a skeleton card: a word, a block, or a row, column or grid of pieces.
+- `PezzoScheletro` tipo: A string is a real word shown while loading (a section title).
+- `PilaScheletro` tipo: Cards piled in the same column.
 - `Scheletro` componente: The loading skeleton, card by card (v58 `Scheletro`): the page passes the shape of what is coming. It says "Caricamento" to who listens; the blocks are only seen.
 - `figliDi` funzione: The pieces inside a skeleton group, whether laid as a row, a column or plain children.
 - `gruppo` funzione: Whether a skeleton piece is a group of pieces rather than a word or a single block.
 
 ## frontend/src/componenti/Striscia.tsx
 
+- `CellaStriscia` tipo: One hour of the night's spark line: height in %, and the outcome; null outside the dark.
+- `NotteStriscia` tipo: A night of the strip, written by the app; the keys are the delivery's.
 - `Striscia` componente: The strip of nights (v76 `Striscia`, without the header): one tab per night, the chosen one ringed and brought into view when it changes.
 
 ## frontend/src/componenti/Tema.tsx
 
 - `ACCENTI` costante: The five accent colours of the theme.
+- `Accento` tipo: The five accents of the v58 sheet (`data-accento`); the sheet's default is amber.
 - `Contesto` costante: The theme in force where a component sits, as the nearest Tema set it.
+- `Formato` tipo: Desktop or phone: the delivery's components take it as a parameter, never guess it.
+- `Modo` tipo: The two modes of the v58 sheet (`data-modo`).
+- `ModoScelto` tipo: What the user picks: a mode, or Automatico, which wears the one the API says is in force.
 - `PARTENZA` costante: Theme worn before any choice and in place of an unknown one: dark, amber.
 - `SCELTE` costante: The theme modes a user can save: dark, light, automatic.
 - `Salvata` costante: The user's saved choice (Impostazioni, Tema): what a `Tema` without props wears.
+- `Scelta` tipo: What the user saved: Automatico stays itself, unlike the `Veste` worn.
 - `Tema` componente: The wrapper of a v58 page: the sheet's tokens hang from `data-modo` / `data-accento`, and its :root is the old sheet's while both live together (step 33). No box of its own.
+- `Veste` tipo: The theme actually worn: a resolved mode (never Automatico) and an accent.
 - `VesteSalvata` componente: The saved mode and accent, for every `Tema` below that does not name its own.
 - `sceltaDa` funzione: The saved values; an unknown one stays the sheet's default.
 - `useTema` funzione: Mode and accent of the nearest `Tema`; dark and amber without one.
@@ -6537,6 +7849,8 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/componenti/esito.ts
 
 - `ESITO` costante: The outcome's index on the board: 0 good, 1 uncertain, 2 not suitable.
+- `EsitoNotte` tipo: A night's outcome in the calendar: 0 good, 1 uncertain, 2 not suitable, -1 no weather.
+- `Livello` tipo: A verdict as the API writes it: good, uncertain, not suitable.
 - `PAROLA` costante: Text key of each outcome.
 - `SEGNO` costante: Sign of each outcome, from the delivery's tema.js (SEGNI); "?" for no weather.
 - `TINTA` costante: Background and ink of each outcome.
@@ -6559,8 +7873,11 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/contiDelSetup.ts
 
 - `CAMPI_DETTI` costante: the fields a number can lack, with their article; any other one is "un dato"
+- `Conto` tipo: One row of "Dati del setup": the value with its line, the verdict pill, or what is missing.
 - `GRADI` funzione: a field of view as width by height in degrees
+- `Manca` tipo: What keeps a rig number from being computed: a missing piece, or a field of one.
 - `PX` funzione: a sampling in arcseconds per pixel, two decimals
+- `Riga` tipo: A Conto before its key and label are added: value, subline, verdict pill.
 - `SCARTO` funzione: a backfocus difference in mm with its sign
 - `backfocus` funzione: backfocus row: train length against required, verdict exact, in tolerance, short or long
 - `campionamento` funzione: sampling row: arcsec per pixel, with sky scale and the seeing range it suits
@@ -6587,13 +7904,35 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/disegnoDelTreno.ts
 
 - `ALTO` costante: train roles whose label always goes above the drawing
+- `Asse` tipo: The 3D axis a cylinder runs along: x the train, y up (a Newtonian's focuser side).
 - `C` costante: isometric projection factor for x and z, 1/sqrt(2)
+- `CameraDellOag` tipo: Where the guide camera sits on the OAG's prism, sideways on a Newtonian; null without OAG.
+- `Disegno` tipo: The finished train drawing: viewBox, axis, pieces back to front, labels, legend, width.
 - `E` costante: mm between two pieces, along the axis
+- `Etichetta` tipo: A piece's name pill: above or below, its number, position and leader line to the piece.
+- `Gruppo` tipo: One drawn piece: its paths, depth for the drawing order, and bounding box.
 - `N` costante: segments in a full circle of the drawn cylinders
+- `Ottica` tipo: The drawn optics' sizes (length, radius, dew shield, focus point) and design flags.
 - `P` funzione: projects a 3D point in train mm to the isometric 2D drawing
 - `PI` costante: pi, short for the drawing formulas
 - `PILLOLA_PX` funzione: La pillola larga quanto il nome, in unita' del disegno; sul telefono il solo numero.
+- `Pezzo` tipo: Uno strumento del treno con i campi della scheda che il disegno legge; `null` se non scritti.
+- `Punto` tipo: A 2D point of the isometric drawing, or a (y, z) offset from the axis.
 - `Q` costante: isometric factor of the screen's vertical coordinate, applied to (x + 2y - z): 1/sqrt(6)
+- `Quaderno` classe: Il quaderno del disegno: gruppi, tratti e ingombri, come le funzioni della tavola.
+- `Quaderno.add` metodo: appends one SVG path to the open group
+- `Quaderno.anello` metodo: the projected circle of radius r across the axis at `s`, N segments
+- `Quaderno.arco` metodo: the visible half of a ring on the surface: its normal looks at the viewer, d = (-1, 1, 1)
+- `Quaderno.bb` metodo: grows the whole drawing's box and the open group's box to hold the points
+- `Quaderno.box` metodo: a box from a corner by its three sizes: the three faces the viewer sees, filled
+- `Quaderno.cyl` metodo: a cylinder from s0 for len: filled outline of both ends, plus the end ring that shows
+- `Quaderno.faccia` metodo: a faint closed ring on a face, as a lens or a front cell
+- `Quaderno.grp` metodo: opens a new piece's group, where later shapes go; its 3D centre only sets the drawing depth
+- `Quaderno.pt` metodo: projects a point at `s` along the axis, offset (a, b) around the centre `c`
+- `Ruolo` tipo: A piece's place in the optical train: sets how it is drawn and where its label goes.
+- `Tratto` tipo: One SVG path of a piece: filled (hides what is behind) or a line, with its opacity.
+- `Treno` tipo: A rig's pieces by slot: optics, focuser, reducer, OAG, spacers, wheel, cameras, guide scope.
+- `Voce` tipo: A piece behind the optics with its drawn length, radius, kind and sideways offset.
 - `disegnoDelTreno` funzione: Il disegno del treno. `larghezzaPx` e' quella misurata del riquadro (tavola `trW`): le pillole si spingono di lato in pixel veri; senza misura vale 800 (330 sul telefono).
 - `entrano` funzione: names that don't fit in a row push the first pill out of the box on the left (Marco, 14/11)
 - `esploso` funzione: the train in exploded view, along the axis; a Newtonian's goes up from its focuser
@@ -6696,7 +8035,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/i18n/index.ts
 
 - `ARTICOLO_ELISO` costante: Articolo davanti a un numero che si legge con vocale (otto, undici, uno, ottanta): 110 e 1.000 no.
+- `Asse` tipo: L'asse su cui si sta leggendo: decide quali lettere hanno senso.
 - `CARICA` costante: loader of each language's dictionary; English is fetched as a separate chunk
+- `Chiave` tipo: A text key of the Italian source dictionary: `t` takes only these, so a typo does not compile.
 - `DIZIONARI` costante: Only the source ships in the first download: a language arrives when chosen (caricaLingua).
 - `MENO` costante: Il meno vero (U+2212), come la tavola (`AL.virg`): il trattino e' piu' corto della cifra.
 - `POSA_MINIMA_S` costante: Under a twentieth of an hour the Ore di posa are not written (board `posaOre`, 0,05 h).
@@ -6841,11 +8182,13 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 - `LINGUA_SORGENTE` costante: La lingua in cui si scrive: i suoi valori sono la sorgente, le altre sono traduzioni.
 - `LINGUE` costante: Le lingue attive dell'app, **in un posto solo**. La guardia delle traduzioni legge da qui: aggiungere una lingua e' cambiare questa riga e far girare il `traduttore`, non toccare N file sparsi. Si costruisce in italiano -- e' la lingua sorgente, quella che l'autore scrive -- e una pagina finita si traduce in un colpo. Le altre (de, fr, es) arrivano quando un utente le chiede: e' un giro del traduttore, non un progetto.
+- `Lingua` tipo: The code of an active language of the app: "it" or "en".
 - `NOMI_LINGUE` costante: Each language by its own name, the same in every language: who cannot read the current one still finds theirs (Impostazioni, Lingua).
 
 ## frontend/src/iconeDeiPezzi.ts
 
 - `ICONE` costante: The piece icons of the Gear board v82 (`IC`), circles and boxes already expanded; stroke 1.5.
+- `Icona` tipo: The name of a gear piece icon (optics, reducer, wheel, camera, mount, ...).
 
 ## frontend/src/main.tsx
 
@@ -6872,9 +8215,12 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 - `Meteo` funzione: weather page, loaded on first open
 - `Notti` funzione: Nights page, loaded on first open
 - `PAGINE` costante: every app page in shell order, with address, nav place and sections; shell and routes read it
+- `Pagina` tipo: A page of the app's menu: address, name, place on desktop and phone, element, sections.
 - `Planner` funzione: Planner page, loaded on first open
+- `Posto` tipo: Dove sta la voce sul desktop: fra le pillole, nel menu Altro, o in un posto suo (la pillola Da confermare, l'ingranaggio).
 - `Progetti` funzione: Projects page, loaded on first open
 - `Selezione` funzione: frame selection page, loaded on first open
+- `Sezione` tipo: Una sezione dentro una pagina: ha il suo indirizzo, come una pagina. Senza elemento non esiste: non e' una rotta e la navigazione a sezioni non la mostra.
 - `paginaDi` funzione: La pagina a cui appartiene un indirizzo, **sezioni comprese**: la chiedono le rotte, il titolo del telefono e la voce accesa, e scritta tre volte divergerebbe.
 - `pagineDi` funzione: Le pagine di un indirizzo dell'elenco, nell'ordine dato.
 - `precaricaPagina` funzione: Scarica il file della pagina di un indirizzo, e della sua sezione, prima che si monti: l'App lo chiede mentre aspetta le impostazioni, invece che dopo.
@@ -6886,6 +8232,9 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/pigra.ts
 
+- `PaginaNonArrivata` classe: A page's file that did not arrive: `Pigre` tells it apart from a fault of the page itself.
+- `PaginaNonArrivata.constructor` metodo: wraps the failed import's error as `cause`, named so it reads apart in the console
+- `Pigra` tipo: a failed early download stays silent: the page asks again when it mounts, and Pigre tells it
 - `pigra` funzione: Un componente che si scarica la prima volta che va a schermo (React.lazy, react.dev/reference/ react/lazy): il suo modulo esce dal primo caricamento. Chi lo monta sta sotto `Pigre`. Il modulo esporta per nome, e `lazy` vuole il `default`: qui lo si prende per nome, cosi' il modulo resta com'e' e un nome sbagliato non compila. `any` as React.lazy itself: a page's props are its own, never inferred from here
 
 ## frontend/src/preferenze.ts
@@ -6901,9 +8250,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/ricercaVoci.ts
 
+- `Gruppo` tipo: A group of results (objects, nights, gear, ...): title, icon, why, its first entries, total.
 - `IMPOSTAZIONI` costante: Le voci delle Impostazioni che si cercano (tavola, `IMPV`), solo dove l'app ha la sezione.
 - `PER_GRUPPO` costante: Cerca.dc.html:121 five per group, then "5 di N"
+- `Perche` tipo: Why these nights matched: the dates read, the one object shot, or several objects.
+- `Pezzo` tipo: A piece or filter you own found by the search; unknown hours arrive null, never zero.
 - `SEGNI` costante: Cerca.dc.html:75 the group signs
+- `Trovati` tipo: Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints.
+- `Voce` tipo: Una voce gia' pronta: cosa dice e quale pagina apre; un oggetto apre la sua finestra.
 - `contoDi` funzione: Quante voci il gruppo mostra su quante ne ha: "2 di 7", o il numero solo se le mostra tutte.
 - `gruppiDellArchivio` funzione: search groups from the archive's answer: objects, nights, gear, sites
 - `gruppiDi` funzione: I gruppi con voci, nell'ordine della tavola; Progetti arriva con la sua pagina.
@@ -6917,6 +8271,7 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 ## frontend/src/riconoscitore.tsx
 
 - `DOVE_SI_SCARICA` costante: Dove si prende il solver. Sta qui e non nel dizionario: e' un indirizzo, non un testo da tradurre, e cambiarlo in una lingua sola vorrebbe dire mandare due utenti in due posti. Lo stesso indirizzo e' in `README.md`, dove dice a chi installa da sorgente cosa gli serve.
+- `DoveStaASTAP` tipo: The ASTAP path field's state: typed path, its save, and what the check found there.
 - `useDoveStaASTAP` funzione: ASTAP path field state: writes the path to settings and says if solver and star database exist
 - `useSolver` funzione: Dove l'app prende ASTAP e da quale canale (`GET /solver`): la sezione e il primo avvio.
 
@@ -6928,11 +8283,14 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/sezioniDaConfermare.ts
 
+- `QualeSezione` tipo: A Da confermare section by its API name: projects, lookalikes, filters, ..., mosaics.
 - `SEZIONI` costante: Le sezioni di *Da confermare*, nell'ordine della pagina: come si chiamano e a che ancora rispondono. Le leggono l'indice e la sezione stessa, cosi' il nome e l'ancora hanno una casa.
 
 ## frontend/src/sito.tsx
 
 - `CLASSI` costante: The nine Bortle classes, in reading order: the scale, not a computed range.
+- `CampiDelSito` tipo: A site being written at the first run: name, point, sky. - **The manual road is always open**, not only when the search fails: a dark site may have no network. So the **name is a field of its own**. - **A coordinate is read back by `coordinataDa`**, not `Number`: the field takes the comma, and an empty field is no coordinate (`Number("")` is zero, a point in the Gulf of Guinea). - **A sky not declared stays not declared**: class 1 as a default would land in the database as an answer.
+- `ClasseDiCielo` tipo: A site's sky as one Bortle class, 1 darkest to 9 inner city.
 - `TETTO` costante: latitude up to 90 degrees from the equator, longitude up to 180 from Greenwich.
 - `casaDi` funzione: The home site of a list: the default one, else the first.
 - `useCampiDelSito` funzione: state of the site form: name, latitude, longitude, sky class, range errors
@@ -6940,5 +8298,6 @@ Voci: 5317 (funzioni 2917, componenti 405, costanti 1995).
 
 ## frontend/src/vociDellaScheda.ts
 
+- `Voce` tipo: One entry of a piece's card: the words, and whether the app derived it ("(calcolato)").
 - `inBreve` funzione: The first entries of a piece in the rig's card: at most three, never the weight (`chi`, 326).
 - `vociDellaScheda` funzione: La **scheda di uno strumento in una riga** (tavola v82 `specs`): una voce solo se c'e' il valore, con le parole dell'app. Le voci ricavate (potere risolutore, sensore in mm, pixel dal cielo) le manda gia' fatte l'API in `numbers` e `pixel_from_sky_um`: qui si scrivono e basta.

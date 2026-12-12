@@ -19,6 +19,9 @@ _MAX_BYTES = 2**62  # [T] past any file system; seek offsets stay in a signed 64
 
 @dataclass(frozen=True)
 class Header:
+    """A FITS header read for the fingerprint: its cards, where the data starts and how long it
+    is."""
+
     cards: dict[str, Value]
     data_start: int  # first byte of frame's data block (page 2 when compressed)
     data_length: int | None  # padded to BLOCK; None: header does not say
@@ -26,6 +29,8 @@ class Header:
 
 @dataclass(frozen=True)
 class FrameIdentity:
+    """A file's fingerprint and whether the file holds every byte its header announces."""
+
     fingerprint: str
     complete: bool  # file holds every byte its header announces
 

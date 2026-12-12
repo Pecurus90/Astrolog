@@ -9,6 +9,7 @@ import { pigra } from "./pigra"
 // downloaded the first time a window opens: the frame does not carry it
 const TuttoDellOggetto = pigra(() => import("./TuttoDellOggetto"), "TuttoDellOggetto")
 
+// The object whose window is open: its archive key and name.
 type Aperto = { chiave: string; nome: string }
 
 /**

@@ -33,7 +33,9 @@ import {
   numeroDelMese,
 } from "./i18n"
 
+// Answer of `GET /moon/calendar`: this month and the next, with the Moon rule's bounds.
 type Calendario = components["schemas"]["MoonCalendarOut"]
+// A calendar day: phase, lit fraction, dark with and without Moon, verdict, nights shot.
 type GiornoDetto = Calendario["nights"][number]
 
 /** This month and the next as the background round wrote them; empty until it has run. */

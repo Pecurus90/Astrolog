@@ -37,6 +37,8 @@ class Trial:
 
 @dataclass(frozen=True, slots=True)
 class Setup:
+    """A setup the planner compares: focal, field, scale, the seeing it suits, focal ratio."""
+
     rig_id: int | None  # None: the trial setup
     name: str | None
     focal_mm: float
@@ -84,6 +86,9 @@ def trial_setup(t: Trial) -> Setup:
 
 
 class SeeingState(StrEnum):
+    """Whether the seeing is known for a setup's judgment, or why not: no sky, not visible, no
+    key, or no forecast for the visible hours."""
+
     KNOWN = "known"
     NO_SKY = "no_sky"  # no home site, or the sky round has not written yet
     NOT_VISIBLE = "not_visible"  # "nessuna ora visibile: niente seeing per il giudizio"
@@ -108,6 +113,9 @@ def sky_seeing(conn: sqlite3.Connection, card: Card) -> tuple[float | None, Seei
 
 @dataclass(frozen=True, slots=True)
 class Sampling:
+    """A setup's sampling against the seeing: its class, the scale at bin 2, the largest fit
+    pixel."""
+
     seeing_class: SamplingClass | None  # only with the seeing
     bin2_scale: float  # "con bin 2 x 2, {s} arcsec/px" (planner.md:218)
     pixel_max_um: float | None  # "pixel fino a {p} um con questa focale" (planner.md:220-221)

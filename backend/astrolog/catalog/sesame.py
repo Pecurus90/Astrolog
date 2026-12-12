@@ -17,6 +17,8 @@ _fetch = net.fetch
 
 
 class Resolver(StrEnum):
+    """The Sesame service that answered a name: SIMBAD, NED or VizieR."""
+
     SIMBAD = "simbad"
     NED = "ned"
     VIZIER = "vizier"
@@ -24,6 +26,9 @@ class Resolver(StrEnum):
 
 @dataclass(frozen=True)
 class Found:
+    """A name resolved by Sesame: main name, coordinates, object type and the resolver that
+    answered."""
+
     oname: str  # the source's main name, spaces collapsed; the asked name if it gives none
     ra_deg: float
     dec_deg: float

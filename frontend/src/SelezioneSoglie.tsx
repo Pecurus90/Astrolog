@@ -26,6 +26,7 @@ import {
   valore,
 } from "./SelezioneDati"
 
+// A group's draft as sent when a threshold changes: its rows and, if sent, its formula.
 export type Bozza = components["schemas"]["DraftIn"]
 
 /** Il valore nel campo: la soglia calcolata per una riga dalla mediana (tavola v56.31), il valore
@@ -290,6 +291,7 @@ const AGGIUNGI: [Chiave, string[]][] = [
   ],
 ]
 
+// The check of a formula while typed: why it does not read and the word at fault, or none.
 type Lettura = components["schemas"]["ExpressionCheckOut"]
 // a formula that does not read: the check's answer with its problem
 export type ErroreFormula = Lettura & { problem: NonNullable<Lettura["problem"]> }

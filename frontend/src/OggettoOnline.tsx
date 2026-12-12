@@ -9,6 +9,7 @@ import type { ObjectCard as Scheda } from "./api/tipi"
 import { gesto } from "./componenti/gesto"
 import { cieloOre, t } from "./i18n"
 
+// What Sesame of the CDS answered for an object card's name: name, list, coordinates, as clicked.
 type Trovato = components["schemas"]["OnlineFound"]
 
 // Come il CDS chiama le sue liste: nomi propri, non si traducono.

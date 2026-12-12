@@ -75,6 +75,8 @@ INSERT = (
 
 @dataclass
 class SqmResult:
+    """What the SQM stage wrote: how many frames got a sky brightness row."""
+
     written: int = 0
 
 

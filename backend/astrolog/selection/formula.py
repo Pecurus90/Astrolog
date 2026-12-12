@@ -142,6 +142,7 @@ class ExpressionError(ValueError):
     """A formula that does not read: the problem and the word or sign it is about."""
 
     def __init__(self, problem: Problem, word: str = "") -> None:
+        """Keeps the problem and the word it was found at."""
         super().__init__(f"{problem}: {word}")
         self.problem = problem
         self.word = word
@@ -149,6 +150,8 @@ class ExpressionError(ValueError):
 
 @dataclass(frozen=True)
 class _Token:
+    """One token of a formula: an operator, a number, or a measure with its group statistic."""
+
     kind: str  # op, num, measure
     text: str
     number: float = 0.0
@@ -173,6 +176,7 @@ class Expression:
     _test: _Bool
 
     def evaluate(self, lookup: Lookup) -> bool | None:
+        """Runs the formula on one frame's values: True goes, False stays, None no say."""
         return self._test(lookup)
 
 
@@ -283,6 +287,7 @@ class _Parser:
     """Recursive descent, the board's order: o < e < compare < + - < * / < unary minus."""
 
     def __init__(self, tokens: list[_Token]) -> None:
+        """Starts at the first token, with no measure used yet."""
         self.tokens = tokens
         self.at = 0
         self.uses: set[Measure] = set()
@@ -294,9 +299,12 @@ class _Parser:
         return None
 
     def _is(self, text: str) -> bool:
+        """Whether the current token is this operator."""
         return self._op() == text
 
     def _atom(self) -> _Node:
+        """Parses a number, a measure or a bracketed formula; raises when the text ends or a token
+        is wrong."""
         if self.at >= len(self.tokens):
             raise ExpressionError(Problem.ENDS_EARLY)
         token = self.tokens[self.at]
@@ -319,6 +327,7 @@ class _Parser:
         raise ExpressionError(Problem.MISSING_OPERAND, token.text)
 
     def _unary(self) -> _Node:
+        """Parses a minus sign before an atom, any number of times."""
         if self._is("-"):
             self.at += 1
             inner = _number(self._unary())
@@ -326,6 +335,7 @@ class _Parser:
         return self._atom()
 
     def _binary(self, sub: Callable[[], _Node], ops: str) -> _Node:
+        """Parses a left-to-right chain of operands joined by the given arithmetic operators."""
         a = sub()
         while (op := self._op()) is not None and op in ops:
             self.at += 1
@@ -333,12 +343,15 @@ class _Parser:
         return a
 
     def _product(self) -> _Node:
+        """Parses factors joined by multiplication or division."""
         return self._binary(self._unary, _PRODUCT)
 
     def _sum(self) -> _Node:
+        """Parses terms joined by addition or subtraction."""
         return self._binary(self._product, _SUM)
 
     def _comparison(self) -> _Node:
+        """Parses a sum, compared with a second one when a comparison operator follows."""
         a = self._sum()
         if (op := self._op()) is not None and op in _COMPARE:
             self.at += 1
@@ -347,6 +360,7 @@ class _Parser:
         return a
 
     def _joined(self, sub: Callable[[], _Node], word: str) -> _Node:
+        """Parses operands joined by a logic word; raises when one side is not a comparison."""
         a = sub()
         while self._is(word):
             self.at += 1
@@ -357,9 +371,11 @@ class _Parser:
         return a
 
     def _both(self) -> _Node:
+        """Parses comparisons joined by "e" (and)."""
         return self._joined(self._comparison, "e")
 
     def either(self) -> _Node:
+        """Parses the whole formula: alternatives joined by "o" (or), the lowest precedence."""
         return self._joined(self._both, "o")
 
 

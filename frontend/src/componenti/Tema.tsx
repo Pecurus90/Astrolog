@@ -9,6 +9,7 @@ export type Accento = "originale" | "ambra" | "turchese" | "corallo" | "ghiaccio
 /** Desktop or phone: the delivery's components take it as a parameter, never guess it. */
 export type Formato = "desktop" | "telefono"
 
+/** The theme actually worn: a resolved mode (never Automatico) and an accent. */
 export interface Veste {
   modo: Modo
   accento: Accento

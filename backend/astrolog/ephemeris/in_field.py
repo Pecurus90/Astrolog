@@ -17,6 +17,8 @@ NEEDS_SITE: frozenset[bodies.Body] = frozenset({"moon"})
 
 @dataclass(frozen=True, slots=True)
 class BodySeen:
+    """The Sun, Moon or a planet at a frame's time, with its astrometric position."""
+
     body: bodies.Body
     ra_deg: float  # ICRS axes, astrometric: as the catalogue stars a solve is tied to
     dec_deg: float

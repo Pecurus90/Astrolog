@@ -25,6 +25,8 @@ MEDIAN_SE = 1.2533  # [C ImageAnalysis eq. 15; Kenney & Keeping 1962; software-o
 
 @dataclass(frozen=True)
 class Banding:
+    """Row and column banding of a frame, in noise units."""
+
     row: float  # RowBanding, noise units
     column: float  # ColumnBanding
 

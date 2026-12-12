@@ -5,6 +5,8 @@ from enum import StrEnum
 
 
 class FrameType(StrEnum):
+    """What a frame is: light, dark, flat, bias, test snapshot, or unknown and asked later."""
+
     LIGHT = "light"
     DARK = "dark"
     FLAT = "flat"

@@ -11,6 +11,9 @@ from ..twilight import RISESET_DEG
 
 
 class Key(NamedTuple):
+    """One preference key: the type of its value, the factory value and where that value comes
+    from."""
+
     kind: type
     factory: str | int | None
     # where the factory value comes from: a public convention or a product choice

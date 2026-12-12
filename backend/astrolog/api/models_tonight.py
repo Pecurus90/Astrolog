@@ -39,6 +39,8 @@ class MoonCalendarShotOut(BaseModel):
 
 
 class MoonCalendarNightOut(BaseModel):
+    """A night of the Moon calendar: phase, lit fraction, dark with and without Moon, rule level."""
+
     date: str
     phase_key: "PhaseKey"
     illumination_pct: int
@@ -80,6 +82,8 @@ class SkyPointOut(BaseModel):
 
 
 class MoonPointOut(SkyPointOut):
+    """A point of tonight's Moon curve, with the moonless dark left from that instant."""
+
     moonless_dark_left_s: int = Field(
         description="From this instant to the window's end, how long the sky stays astronomically "
         "dark with the Moon down: the chart's reader writes it under the pointer."
@@ -87,6 +91,8 @@ class MoonPointOut(SkyPointOut):
 
 
 class MoonOut(BaseModel):
+    """Tonight's Moon at the site: phase, rise and set, next new and full, lit side, curve."""
+
     phase_key: PhaseKey
     illumination_pct: IlluminationPct
     rise: str | None = Field(
@@ -187,6 +193,8 @@ class ChartOut(BaseModel):
 
 
 class DarkStretchOut(BaseModel):
+    """One unbroken stretch of tonight's astronomical dark, with or without Moon: start, end."""
+
     starts_at: str
     ends_at: str
 

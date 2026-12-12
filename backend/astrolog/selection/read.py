@@ -38,14 +38,19 @@ WHERE EXISTS (SELECT 1 FROM selection_frames AS s JOIN frames AS f ON f.id = s.f
 
 @dataclass(frozen=True)
 class GroupRow:
+    """A selection group's row with its setup's title, for the group list."""
+
     row: dict[str, Any]  # not a sqlite3.Row: exact key names
     rig_title: str | None
 
     @property
     def keys(self) -> GroupKeys:
+        """The group's rig, filter and group keys."""
         return self.row["rig_key"], self.row["filter_key"], self.row["group_key"]
 
     def summary(self) -> dict[str, Any]:
+        """The group as the page shows it: object, setup, filter, exposure, camera settings and
+        counts."""
         r = self.row
         return {
             "key": key_text(self.keys),

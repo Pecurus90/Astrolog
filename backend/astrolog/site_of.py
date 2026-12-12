@@ -55,6 +55,7 @@ class Site:
 
     @classmethod
     def of(cls, row: sqlite3.Row) -> Self:
+        """A site from its database row, the horizon decoded from JSON."""
         points = row["horizon"]
         return cls(
             row["id"],
@@ -68,6 +69,8 @@ class Site:
         )
 
     def horizon_at(self) -> Horizon | None:
+        """The horizon as altitude by azimuth from the imported points, or None without a
+        horizon."""
         points = self.horizon
         return None if points is None else partial(altitude_at, points)
 

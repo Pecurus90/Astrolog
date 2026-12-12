@@ -55,6 +55,8 @@ ZENITH_EXTINCTION_MAG = 0.28  # [C ASTAP unit_sqm.pas: correction at zenith defi
 
 @dataclass(frozen=True)
 class Wcs:
+    """A solved frame's linear WCS: reference point and CD matrix, with projections both ways."""
+
     ra_deg: float  # CRVAL1
     dec_deg: float  # CRVAL2
     crpix: tuple[float, float]  # FITS, from 1
@@ -62,6 +64,7 @@ class Wcs:
 
     @property
     def scale_arcsec(self) -> float:
+        """Pixel scale in arcsec/px as ASTAP's cdelt2, from CD1_2 and CD2_2 only."""
         return scale_arcsec(self.cd[1], self.cd[3])
 
     def to_pixels(self, ra: np.ndarray, dec: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -76,6 +79,7 @@ class Wcs:
         return dx + self.crpix[0] - 1, dy + self.crpix[1] - 1
 
     def to_sky(self, x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Inverse gnomonic projection: pixels counted from 0 to RA and Dec in degrees."""
         dx, dy = np.asarray(x) - (self.crpix[0] - 1), np.asarray(y) - (self.crpix[1] - 1)
         xi = np.radians(self.cd[0] * dx + self.cd[1] * dy)
         eta = np.radians(self.cd[2] * dx + self.cd[3] * dy)
@@ -93,6 +97,8 @@ def scale_arcsec(cd1_2: float, cd2_2: float) -> float:
 
 @dataclass(frozen=True)
 class Flux:
+    """One star measured for the SQM: HFD, SNR, flux and centre."""
+
     hfd: float
     snr: float
     flux: float
@@ -102,6 +108,9 @@ class Flux:
 
 @dataclass(frozen=True)
 class Calibration:
+    """A frame's SQM zero point: the magnitude, the catalogue stars that set it and the sky
+    level."""
+
     zero_point_mag: float
     stars: int  # catalogue stars that set it
     sky_adu: float

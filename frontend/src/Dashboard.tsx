@@ -147,6 +147,7 @@ function useCartelle() {
   })
 }
 
+// A step of Per cominciare (site, folder, project): title, text, link, scan progress bar.
 type Passo = {
   titolo: string
   testo: string
@@ -281,6 +282,7 @@ function AnnoVuoto({ anno }: { anno: string }) {
   )
 }
 
+// A Da riprendere row: cases to confirm or frames outside every night, with where to go.
 type Riga = {
   segno: "!" | "?"
   titolo: string

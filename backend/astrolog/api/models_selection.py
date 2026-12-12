@@ -14,6 +14,8 @@ Silent = Literal["few_frames", "no_dispersion", "no_values"]
 
 
 class SelectionGroupOut(BaseModel):
+    """A selection group (object, setup, filter, exposure, camera settings), discard counts."""
+
     key: str = Field(description="The group's key for the other routes; it stays across rewrites.")
     object_key: str
     object_name: str
@@ -36,6 +38,8 @@ class SelectionGroupOut(BaseModel):
 
 
 class RuleStartOut(BaseModel):
+    """A discard row's starting setting, the app's or a setup's: on, kind, comparison, amount."""
+
     enabled: bool
     kind: Kind
     comparison: Comparison
@@ -43,6 +47,8 @@ class RuleStartOut(BaseModel):
 
 
 class RuleOut(BaseModel):
+    """A group's discard row on one measure: its setting, written bound, frames it takes, origin."""
+
     measure: Measure
     enabled: bool
     kind: Kind
@@ -58,12 +64,16 @@ class RuleOut(BaseModel):
 
 
 class ExpressionOut(BaseModel):
+    """The discard formula that holds for a group: text, on or off, the layer it comes from."""
+
     text: str
     enabled: bool
     origin: Origin
 
 
 class StatOut(BaseModel):
+    """A group's statistics of one measure: median, Qn dispersion, minimum, maximum, count."""
+
     measure: Measure
     median: float
     dispersion: float | None = Field(description="Qn; null under 10 frames or all equal.")
@@ -73,6 +83,8 @@ class StatOut(BaseModel):
 
 
 class VerdictOut(BaseModel):
+    """A row or the formula that takes a frame, to discard or only at the limit; value and bound."""
+
     rule: str = Field(description="The row's measure, or `formula`.")
     comparison: Comparison | None = Field(description="The row's; null for the formula.")
     at_limit: bool
@@ -81,12 +93,16 @@ class VerdictOut(BaseModel):
 
 
 class PreviewOut(BaseModel):
+    """Whether a frame's preview pictures are ready, coming later or never, and why."""
+
     state: PreviewState = Field(description="ready: `own` and `tiles` served; later: not yet.")
     reason: PreviewReason | None = Field(description="Why never, with state none; else null.")
     same: PreviewState = Field(description="The 'same for all' picture on the group's curve.")
 
 
 class SelectionFrameOut(BaseModel):
+    """A frame of a selection group: state, verdicts now and under the draft, measures, preview."""
+
     id: int
     name: str | None
     night: str | None = Field(description="The evening's date, in the site's time zone.")
@@ -101,6 +117,8 @@ class SelectionFrameOut(BaseModel):
 
 
 class SelectionGroupDetailOut(BaseModel):
+    """Answer of `GET /selection/group`: one group, its rows, formula, statistics, all frames."""
+
     group: SelectionGroupOut
     rules: list[RuleOut] = Field(description="The draft's when there is one, in the board's order.")
     expression: ExpressionOut | None = Field(description="The formula that holds, null: none.")
@@ -110,15 +128,21 @@ class SelectionGroupDetailOut(BaseModel):
 
 
 class ChoiceIn(BaseModel):
+    """Request to discard or keep one frame by hand, or to give it back to the rows."""
+
     choice: Literal["discard", "keep"] | None = Field(description="Null takes the hand back.")
 
 
 class ChoiceOut(BaseModel):
+    """Answer of a hand choice on a frame: the frame and its state now."""
+
     frame_id: int
     state: FrameState
 
 
 class RuleIn(BaseModel):
+    """A discard row as sent, for a group's draft or a setup's start: measure, kind, comparison."""
+
     measure: Measure
     enabled: bool
     kind: Kind
@@ -130,16 +154,22 @@ EXPRESSION_LENGTH = 2000  # [T] a formula of a hundred rows still fits; the pars
 
 
 class ExpressionIn(BaseModel):
+    """A discard formula as sent: its text and whether it is on."""
+
     text: str = Field(max_length=EXPRESSION_LENGTH)
     enabled: bool
 
 
 class DraftIn(BaseModel):
+    """Request replacing a group's draft: its rows and, if sent, its formula."""
+
     rules: list[RuleIn] = Field(max_length=len(Measure))
     expression: ExpressionIn | None = Field(description="The formula; null leaves it as it is.")
 
 
 class ExpressionCheckOut(BaseModel):
+    """Answer of checking a formula while typed: the problem and its word, or no problem."""
+
     problem: Problem | None = Field(description="Why it does not read; null: it reads.")
     word: str
 
@@ -156,15 +186,21 @@ MAX_FRAMES = 100_000  # [T] a whole archive in one gesture; the body stays a few
 
 
 class FramesIn(BaseModel):
+    """Request naming the frames whose files to move, return or plan the deletion of."""
+
     frame_ids: list[int] = Field(min_length=1, max_length=MAX_FRAMES)
 
 
 class FrameFailureOut(BaseModel):
+    """A frame whose files did not all move or go, with the reason."""
+
     frame_id: int
     reason: Reason = Field(description="Why its files did not all go; the ones gone stay gone.")
 
 
 class FilesOutcomeOut(BaseModel):
+    """Answer of moving, returning or deleting frames' files: done, failed, size, folders."""
+
     done: list[int] = Field(description="Frames all of whose files went.")
     failed: list[FrameFailureOut]
     size_bytes: int
@@ -174,15 +210,21 @@ class FilesOutcomeOut(BaseModel):
 
 
 class RootTrashIn(BaseModel):
+    """For one registered folder: whether its deleted files go to the trash or are gone for good."""
+
     root_id: int
     trash: bool
 
 
 class DeleteIn(FramesIn):
+    """Request to delete frames in 'scartate', with each folder's trash as the plan showed it."""
+
     trash: list[RootTrashIn] = Field(description="The trash of each root as confirmed.")
 
 
 class DeletionFolderOut(BaseModel):
+    """One 'scartate' folder in a deletion plan: its frames, their size, whether it has a trash."""
+
     root_id: int
     path: str = Field(description="The folder in 'scartate', as the user finds it.")
     frames: int
@@ -191,6 +233,8 @@ class DeletionFolderOut(BaseModel):
 
 
 class DeletionPlanOut(BaseModel):
+    """What Elimina would delete, for the confirmation: frames, size, folders, trash per root."""
+
     frames: list[int] = Field(description="Those in 'scartate': only they are deleted.")
     size_bytes: int
     folders: list[DeletionFolderOut]

@@ -11,6 +11,8 @@ from .models_page import Page
 
 
 class Health(BaseModel):
+    """Answer of `GET /api/health`: the service is up, with API version, table count and catalog."""
+
     status: Literal["ok"]
     api_version: str
     schema_tables: int
@@ -20,11 +22,15 @@ class Health(BaseModel):
 
 
 class PathInfo(BaseModel):
+    """How paths are written on the server's machine, and the confined data root if there is one."""
+
     family: Literal["windows", "posix"]
     data_root: str | None
 
 
 class FolderCreate(BaseModel):
+    """Request to register a folder of frames: its path, a name, the folders it replaces."""
+
     root_path: str = Field(min_length=1)
     name: str | None = None
     replaces: list[int] = Field(
@@ -35,6 +41,8 @@ class FolderCreate(BaseModel):
 
 
 class PathProbe(BaseModel):
+    """Request to look at a path before registering it: `POST /folders/probe`."""
+
     root_path: str = Field(min_length=1)
 
 
@@ -48,6 +56,8 @@ class MoveCheck(StrEnum):
 
 
 class MovedFrom(BaseModel):
+    """The registered folder whose files a probed path holds: its id and its old root."""
+
     id: int
     root_path: str
 
@@ -61,6 +71,8 @@ class Overlapping(BaseModel):
 
 
 class ProbeOut(BaseModel):
+    """What a probed path is: reachable, FITS counted, overlapping folders, a moved folder found."""
+
     root_path: str
     reachable: bool
     inside: Overlapping | None = Field(
@@ -86,25 +98,35 @@ class ProbeOut(BaseModel):
 
 
 class FolderMove(BaseModel):
+    """Request to point a registered folder at its files' new place, or to check that place."""
+
     root_path: str = Field(min_length=1)
 
 
 class MoveChecked(BaseModel):
+    """Answer of a move check that passed: the path the move would write, nothing written yet."""
+
     root_path: str = Field(description="Canonical: the path `move` would write.")
 
 
 class FolderEntry(BaseModel):
+    """One subfolder in the folder browser: its name and the path to register."""
+
     name: str
     path: str = Field(description="The path to register, as it is.")
 
 
 class BrowseOut(BaseModel):
+    """One level of the server's folder browser: the path, its parent, its visible subfolders."""
+
     path: str
     parent: str | None = Field(description="None at the data root: there is no going higher.")
     folders: list[FolderEntry] = Field(description="The visible subfolders, sorted.")
 
 
 class FolderOut(BaseModel):
+    """A registered folder: root, name, whether it answers now, frames present, if it came back."""
+
     id: int
     name: str | None
     root_path: str
@@ -118,16 +140,20 @@ class FolderOut(BaseModel):
 
 
 class FolderList(Page[FolderOut]):
-    pass
+    """The registered folders, paged: answer of `GET /folders`."""
 
 
 class RetireOut(BaseModel):
+    """Answer of retiring a folder: retired now or already, and the frames that stay."""
+
     folder_id: int
     retired: bool
     kept_frames: int
 
 
 class ScanStarted(BaseModel):
+    """The receipt of one folder's reading started by a scan: run id and folder id."""
+
     run_id: int
     folder_id: int
 
@@ -161,6 +187,8 @@ FileError = Literal["file_unreadable", "header_unreadable", "name_not_utf8", "in
 
 
 class FileNotRead(BaseModel):
+    """A file a scan could not read, by its path under the root, with the reason code."""
+
     file: str = Field(
         description="Relative to the root; a name that is not UTF-8 carries `?` in place of the "
         "bad bytes."
@@ -176,6 +204,8 @@ StageState = Literal["not_run", "running", "stopped", "completed", "completed_wi
 
 
 class StageRecord(BaseModel):
+    """One pipeline stage in the worker's snapshot: its state, progress, tallies, why it stopped."""
+
     name: str
     state: StageState
     current: int | None
@@ -191,6 +221,8 @@ class StageRecord(BaseModel):
 
 
 class WorkerSnapshot(BaseModel):
+    """The background worker now: state, stage running, when it ran, every stage's record."""
+
     state: Literal["idle", "running", "stopped", "completed", "completed_with_errors", "error"]
     stage: str | None
     started_at: str | None = Field(
@@ -269,6 +301,8 @@ class LastScanOut(BaseModel):
 
 
 class PipelineStatus(BaseModel):
+    """Answer of `GET /pipeline/status`: worker, scan running, frames waiting, the button's verb."""
+
     last_scan: LastScanOut | None = Field(
         default=None, description="`None` before any gesture has ended."
     )
@@ -292,16 +326,22 @@ LeftOutReason = Literal[
 
 
 class LeftOutCount(BaseModel):
+    """How many files found by a scan stayed out for one reason (unchanged, duplicate, ...)."""
+
     reason: LeftOutReason
     count: int
 
 
 class DirLeftOut(BaseModel):
+    """A subfolder a scan did not enter, because unreadable or hidden."""
+
     path: str
     why: Literal["unreadable", "hidden"]
 
 
 class ScanProgressOut(BaseModel):
+    """Progress of a running scan: files read of the folder's total, and the percent."""
+
     read: int
     total: int
     pct: int
@@ -345,10 +385,12 @@ class ScanOut(BaseModel):
 
 
 class ScanList(Page[ScanOut]):
-    pass
+    """The scans as the user made them, paged: answer of `GET /scans`."""
 
 
 class WorkerOut(BaseModel):
+    """Answer of stopping or running the pipeline: the worker after it, folders not read."""
+
     worker: WorkerSnapshot
     skipped: list[FolderSkipped] = Field(
         default_factory=list,

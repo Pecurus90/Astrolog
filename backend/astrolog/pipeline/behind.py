@@ -43,6 +43,8 @@ class Behind:
         follow: Follow | None = None,
         after: After | None = None,
     ) -> None:
+        """Keeps the database, work folder and ASTAP; starts with no thread, no queued roots, no
+        jobs."""
         self._db_path, self._work, self._exe, self._follow = db_path, work, exe, follow
         self._after = after
         self._round: str | None = None  # the instant of the round solving now, its `tried_at`
@@ -94,6 +96,8 @@ class Behind:
             return root_id in self._scanning
 
     def kick(self, root_ids: Iterable[int]) -> None:
+        """Queues root folders for a round and starts the thread; a stopped round makes way for
+        them."""
         with self._lock:
             if self._closed:
                 return
@@ -118,6 +122,7 @@ class Behind:
         return self.submit(self._same_job)
 
     def _same_job(self) -> None:
+        """Draws the "same for all" previews again and deletes the files of frames gone."""
         with self._lock:
             stop = self._stop  # the app's close stops it
         conn = connect(self._db_path, check_same_thread=False)
@@ -140,12 +145,15 @@ class Behind:
             self._stop.set()
 
     def join(self, timeout: float | None = None) -> None:
+        """Waits for the working thread to end, if one runs, up to the timeout."""
         with self._lock:
             thread = self._thread
         if thread is not None:
             thread.join(timeout)
 
     def _loop(self) -> None:
+        """The thread's body: queued jobs first, then the kicked roots, then a sky asked again.
+        Ends, clearing the thread, when nothing is left."""
         try:
             while True:
                 with self._lock:  # stopped or empty, gone in one step: a kick never finds it dying
@@ -181,6 +189,8 @@ class Behind:
                 log.exception(JOB_FALLEN)
 
     def _run(self, roots: list[int], stop: threading.Event) -> None:
+        """One round over the kicked roots: measures them, then the stages after the sky.
+        Roots a user's job interrupted go back to the queue."""
         from . import run  # the measuring stack: here, not at the app's start
 
         done = 0
@@ -205,6 +215,7 @@ class Behind:
                     self._pending = left + self._pending
 
     def _rebuild_sky(self) -> None:
+        """Measures the sites' sky again on its own connection, then what follows the sites."""
         from . import run  # the measuring stack: here, not at the app's start
 
         conn = connect(self._db_path, check_same_thread=False)
@@ -220,6 +231,8 @@ class Behind:
             return self._round
 
     def _after_the_sky(self, conn: sqlite3.Connection, stop: threading.Event) -> None:
+        """Runs the stages given to follow the sky, then rebuilds the night measures; a fall is
+        logged."""
         if self._after is None or stop.is_set():
             return
         try:
@@ -229,6 +242,7 @@ class Behind:
             log.warning(AFTER_FALLEN, exc_info=True)
 
     def _followed(self, conn: sqlite3.Connection) -> None:
+        """Rewrites what the app derives from the sites, in one transaction; a fall is logged."""
         if self._follow is None:
             return
         try:

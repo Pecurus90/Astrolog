@@ -80,6 +80,8 @@ def run_outcomes(conn: sqlite3.Connection, gesture: int | None) -> list[sqlite3.
 
 
 class ScanStatus(StrEnum):
+    """How a scan ended, as its receipt says: ok, stopped, aborted or error."""
+
     OK = "ok"
     STOPPED = "stopped"
     ABORTED = "aborted"
@@ -87,6 +89,8 @@ class ScanStatus(StrEnum):
 
 
 class ScanReason(StrEnum):
+    """Why a scan ended early: root unreachable, stop asked, internal or database error."""
+
     ROOT_UNREACHABLE = "root_unreachable"
     STOP_REQUESTED = "stop_requested"
     INTERNAL_ERROR = "internal_error"
@@ -104,6 +108,9 @@ class FileError(StrEnum):
 
 
 class SkipReason(StrEnum):
+    """Why a scan receipt counts files apart: calibration, processed elsewhere, unsupported program,
+    or still being written."""
+
     CALIBRATION = "calibration"
     REWRITTEN = "rewritten"  # processed elsewhere: calibrated or stacked (ADR 0029)
     NOT_SUPPORTED = "not_supported"  # a program the app does not read (ADR 0029)

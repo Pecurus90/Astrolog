@@ -14,8 +14,11 @@ import {
   numeroDelMese,
 } from "./i18n"
 
+// A project in the Progetti list: object, rig, group, hours against goals, season, tonight.
 export type Riga = components["schemas"]["ProjectRow"]
+// The Progetti group a project falls in: running, waiting, stalled, or finished.
 export type Gruppo = Riga["group"]
+// The order inside a group: last night first, most missing first, or by name.
 export type Ordine = "data" | "manca" | "nome"
 
 // [T] Progetti.dc.html `GR` (189): the groups in the board's order; Sistema solare comes with 45.1

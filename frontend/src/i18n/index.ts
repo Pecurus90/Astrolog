@@ -27,6 +27,7 @@ const CARICA: Record<Lingua, () => Promise<Record<string, string>>> = {
   en: async () => (await import("./en")).en,
 }
 
+// A text key of the Italian source dictionary: `t` takes only these, so a typo does not compile.
 export type Chiave = keyof typeof it
 
 // La lingua di adesso: quella delle preferenze, scelta dall'App prima di montare le pagine.

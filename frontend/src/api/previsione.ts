@@ -4,6 +4,7 @@ import { t } from "../i18n"
 import { api } from "./client"
 import type { components } from "./schema"
 
+// How Aggiorna's forced forecast went: arrived (`ok`), or why not (no site, unreachable, ...).
 type Esito = components["schemas"]["WeatherRefreshOut"]["status"]
 
 /** La previsione del sito predefinito: la leggono il Meteo e la Dashboard. Fuori dalla pagina Meteo,

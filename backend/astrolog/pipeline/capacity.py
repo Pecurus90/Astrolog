@@ -113,6 +113,8 @@ def _sysctl(name: str) -> int | None:
 
 
 class _MemoryStatus(ctypes.Structure):
+    """The MEMORYSTATUSEX record Windows fills, read for the physical memory total."""
+
     _fields_ = [
         ("length", ctypes.c_uint32),
         ("load", ctypes.c_uint32),

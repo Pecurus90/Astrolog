@@ -11,6 +11,7 @@ import { type Chiave, t } from "./i18n"
 import { Sezione } from "./ImpostazioniScansioni"
 import { usePreferenze } from "./preferenze"
 
+// How saving a service key went, for either service: ok, removed, refused, or a trouble.
 type Esito =
   components["schemas"]["SkyKeyOut"]["status"] | components["schemas"]["MeteoblueKeyOut"]["status"]
 
@@ -30,6 +31,7 @@ const SEGNI: Record<Esito, string> = {
   spent_today: "!", // glifo-ok: segno della tavola
 }
 
+// An external service's card: its texts, where to get the key, how to send it, what rereads.
 type Servizio = {
   nome: Chiave
   serve: Chiave

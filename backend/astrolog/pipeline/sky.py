@@ -19,6 +19,8 @@ _J2000_PRECESSION = erfa.bp06(2451545.0, 0.0)[1]  # [C IAU 2006 precession at J2
 
 
 class PointingSource(StrEnum):
+    """Where a frame's pointing came from: a plate solve, the mount, or the planned target."""
+
     SOLVE = "solve"  # ASIAIR plate solve, image centre
     MOUNT = "mount"  # N.I.N.A. only
     TARGET = "target"  # planned, N.I.N.A. or ASIAIR: may not be where mount went

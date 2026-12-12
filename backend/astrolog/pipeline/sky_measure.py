@@ -55,6 +55,8 @@ AXIS_SPLIT_DEG = 45.0
 
 @dataclass
 class SkyResult:
+    """What the sky stage wrote: how many frames got a sky row."""
+
     written: int = 0
 
 

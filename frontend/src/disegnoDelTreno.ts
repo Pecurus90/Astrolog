@@ -7,6 +7,7 @@
  */
 import { puntoDellaLinea } from "./componenti/disegno"
 
+/** A piece's place in the optical train: sets how it is drawn and where its label goes. */
 export type Ruolo =
   | "optics"
   | "focuser"
@@ -31,6 +32,7 @@ export interface Pezzo {
   aColori?: boolean
 }
 
+/** A rig's pieces by slot: optics, focuser, reducer, OAG, spacers, wheel, cameras, guide scope. */
 export interface Treno {
   ott: Pezzo
   foc?: Pezzo | undefined
@@ -43,12 +45,14 @@ export interface Treno {
   camG?: Pezzo | undefined
 }
 
+/** One SVG path of a piece: filled (hides what is behind) or a line, with its opacity. */
 export interface Tratto {
   d: string
   pieno: boolean
   opacita: number
 }
 
+/** One drawn piece: its paths, depth for the drawing order, and bounding box. */
 export interface Gruppo {
   pezzo: Pezzo
   tratti: Tratto[]
@@ -56,6 +60,7 @@ export interface Gruppo {
   riquadro: [number, number, number, number]
 }
 
+/** A piece's name pill: above or below, its number, position and leader line to the piece. */
 export interface Etichetta {
   pezzo: Pezzo
   numero: number
@@ -68,6 +73,7 @@ export interface Etichetta {
   punto: [number, number]
 }
 
+/** The finished train drawing: viewBox, axis, pieces back to front, labels, legend, width. */
 export interface Disegno {
   vista: { x: number; y: number; w: number; h: number }
   asse: string
@@ -83,6 +89,7 @@ export interface Disegno {
   coiNumeri: boolean
 }
 
+// A 2D point of the isometric drawing, or a (y, z) offset from the axis.
 type Punto = [number, number]
 
 // isometric projection factor for x and z, 1/sqrt(2)
@@ -123,6 +130,7 @@ function inviluppo(pts: Punto[]): Punto[] {
   return lo.slice(0, -1).concat(up.slice(0, -1))
 }
 
+// The 3D axis a cylinder runs along: x the train, y up (a Newtonian's focuser side).
 type Asse = "x" | "y"
 
 /** Il quaderno del disegno: gruppi, tratti e ingombri, come le funzioni della tavola. */
@@ -131,11 +139,13 @@ class Quaderno {
   B: [number, number, number, number] = [1e9, 1e9, -1e9, -1e9]
   private g: Gruppo | null = null
 
+  // opens a new piece's group, where later shapes go; its 3D centre only sets the drawing depth
   grp(pezzo: Pezzo, x: number, y: number, z: number) {
     this.g = { pezzo, tratti: [], profondita: -x + y + z, riquadro: [1e9, 1e9, -1e9, -1e9] }
     this.gruppi.push(this.g)
   }
 
+  // grows the whole drawing's box and the open group's box to hold the points
   private bb(pts: Punto[]) {
     const g = this.g!
     for (const [u, v] of pts) {
@@ -154,14 +164,17 @@ class Quaderno {
     }
   }
 
+  // appends one SVG path to the open group
   add(d: string, pieno: boolean, opacita = 1) {
     this.g!.tratti.push({ d, pieno, opacita })
   }
 
+  // projects a point at `s` along the axis, offset (a, b) around the centre `c`
   private pt(ax: Asse, s: number, a: number, b: number, c: Punto): Punto {
     return ax === "x" ? P(s, c[0] + a, c[1] + b) : P(c[0] + a, s, c[1] + b)
   }
 
+  // the projected circle of radius r across the axis at `s`, N segments
   private anello(ax: Asse, s: number, r: number, c: Punto): Punto[] {
     const out: Punto[] = []
     for (let i = 0; i <= N; i++) {
@@ -182,6 +195,7 @@ class Quaderno {
     this.add(tracciato(out), false, op)
   }
 
+  // a cylinder from s0 for len: filled outline of both ends, plus the end ring that shows
   cyl(ax: Asse, s0: number, len: number, r: number, c: Punto = [0, 0]) {
     const e0 = this.anello(ax, s0, r, c)
     const e1 = this.anello(ax, s0 + len, r, c)
@@ -190,10 +204,12 @@ class Quaderno {
     this.bb(e0.concat(e1))
   }
 
+  // a faint closed ring on a face, as a lens or a front cell
   faccia(ax: Asse, s: number, r: number, c: Punto, op = 0.6) {
     this.add(tracciato(this.anello(ax, s, r, c), true), false, op)
   }
 
+  // a box from a corner by its three sizes: the three faces the viewer sees, filled
   box(x: number, y: number, z: number, dx: number, dy: number, dz: number) {
     const p = (a: number, b: number, k: number) => P(x + a * dx, y + b * dy, z + k * dz)
     const f: Punto[][] = [
@@ -213,6 +229,7 @@ export function pezziDelTreno(T: Treno): Pezzo[] {
   )
 }
 
+// A piece behind the optics with its drawn length, radius, kind and sideways offset.
 interface Voce {
   q: Pezzo
   len: number
@@ -223,6 +240,7 @@ interface Voce {
   off?: number
 }
 
+// The drawn optics' sizes (length, radius, dew shield, focus point) and design flags.
 interface Ottica {
   L: number
   R: number
@@ -296,6 +314,7 @@ function voci(T: Treno, SC: boolean): Voce[] {
   return v
 }
 
+// Where the guide camera sits on the OAG's prism, sideways on a Newtonian; null without OAG.
 type CameraDellOag = { x: number; y: number; lato?: boolean } | null
 
 // the train in exploded view, along the axis; a Newtonian's goes up from its focuser

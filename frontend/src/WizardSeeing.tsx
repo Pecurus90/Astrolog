@@ -11,6 +11,7 @@ import { type Chiave, t } from "./i18n"
 import { usePienoDelPasso } from "./pienoDelPasso"
 import { usePreferenze } from "./preferenze"
 
+// How saving the Meteoblue key in the first run went: saved, removed, or why not.
 type Esito = components["schemas"]["MeteoblueKeyOut"]["status"]
 
 // tavola `EK`: the backend sends the code, here only the sentence and its sign

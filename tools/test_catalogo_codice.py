@@ -80,8 +80,127 @@ TS = textwrap.dedent(
 )
 
 
+CLASSES = textwrap.dedent(
+    '''\
+    from enum import StrEnum
+
+
+    @dataclass(frozen=True)
+    class Row:
+        """One row of the page.
+
+        More words that stay out."""
+
+        name: str
+        hours: float = 0.0
+        model_config = {"frozen": True}
+
+        @property
+        def label(self) -> str:
+            """Name and hours together."""
+            return f"{self.name} {self.hours}"
+
+        def _bare(self) -> str:
+            sql = """
+    SELECT 1
+    """
+            return sql
+
+
+    class Band(StrEnum):
+        BROAD = "broad"
+        NARROW = "narrow"
+
+
+    class OnlyMethods:
+        """Methods and nothing else."""
+
+        def go(self) -> None:
+            """Goes."""
+    '''
+)
+
+TS_TYPES = textwrap.dedent(
+    """\
+    // A row as the page shows it.
+    export interface Riga {
+      nome: string;
+      ore?: number;
+      apri(): void;
+    }
+
+    type Banda = "broad" | "narrow"; // the two bands
+
+    export type Coppia = { a: number } & { b: string };
+    type Generata = components["schemas"]["Row"];
+
+    enum Verso {
+      Su,
+      Giu,
+    }
+
+    // Remembers the last few.
+    class Quaderno {
+      voci: string[] = [];
+
+      // Adds one.
+      scrivi(voce: string) {
+        this.voci.push(voce);
+      }
+      leggi() {
+        return this.voci;
+      }
+    }
+    """
+)
+
+
 def _by_name(items):
     return {i.name: i for i in items}
+
+
+def test_python_classes_enter_with_their_fields_and_methods_apart():
+    """Un modello o un enum senza descrizione nasconde un doppione di forma: entra con i campi,
+    e i suoi metodi come voci a se'."""
+    items = _by_name(cc.python_items("backend/astrolog/m.py", CLASSES))
+    assert set(items) == {"Row", "Row.label", "Row._bare", "Band", "OnlyMethods", "OnlyMethods.go"}
+    row = items["Row"]
+    assert row.kind == cc.Kind.CLASS
+    assert row.description == "One row of the page."
+    assert row.fields == {"name", "hours"}, "model_config is no field"
+    assert "@dataclass(frozen=True)" in row.body
+    assert "def label" not in row.body, "a method is its own item"
+    assert items["Band"].fields == {"broad", "narrow"}, "a string enum by its values"
+    assert items["Band"].description == ""
+    assert items["Row.label"].kind == cc.Kind.METHOD
+    assert items["Row.label"].description == "Name and hours together."
+    assert "return f" in items["Row.label"].body
+    assert items["Row._bare"].description == ""
+    assert items["OnlyMethods.go"].description == "Goes."
+
+
+def test_typescript_types_and_classes_enter_with_their_fields(tmp_path):
+    path = tmp_path / "tipi.ts"
+    path.write_text(TS_TYPES, encoding="utf-8")
+    items = _by_name(cc.typescript_items([path], root=tmp_path))
+    assert set(items) == {
+        *("Riga", "Banda", "Coppia", "Generata", "Verso"),
+        *("Quaderno", "Quaderno.scrivi", "Quaderno.leggi"),
+    }
+    assert items["Riga"].kind == cc.Kind.TYPE
+    assert items["Riga"].description == "A row as the page shows it."
+    assert items["Riga"].fields == {"nome", "ore", "apri"}
+    assert items["Banda"].fields == {"broad", "narrow"}
+    assert items["Banda"].description == "the two bands"
+    assert items["Coppia"].fields == {"a", "b"}
+    assert items["Generata"].fields == frozenset(), "an alias of a generated type has no fields"
+    assert items["Verso"].fields == {"Su", "Giu"}
+    assert items["Quaderno"].kind == cc.Kind.CLASS
+    assert items["Quaderno"].fields == {"voci"}
+    assert "push" not in items["Quaderno"].body, "a method is its own item"
+    assert items["Quaderno.scrivi"].kind == cc.Kind.METHOD
+    assert items["Quaderno.scrivi"].description == "Adds one."
+    assert items["Quaderno.leggi"].description == ""
 
 
 def test_python_functions_and_constants_enter_with_their_description():
@@ -142,6 +261,9 @@ def test_the_page_lists_every_item_by_file_without_line_numbers():
     assert "## backend/astrolog/a.py\n\n- `b` funzione: Does it.\n" in page
     assert page.index("backend/astrolog/a.py") < page.index("frontend/src/X.tsx")
     assert "Voci: 2" in page
+    kinds = cc.page([cc.Item("backend/astrolog/a.py", "A.b", cc.Kind.METHOD, "Does.", "")])
+    assert "- `A.b` metodo: Does." in kinds
+    assert "classi 0, metodi 1, tipi 0" in kinds
 
 
 def test_the_check_is_red_on_an_item_without_description(tmp_path, capsys):

@@ -81,6 +81,9 @@ _OF_GROUP = " AND f.id IN (SELECT frame_id FROM selection_frames WHERE group_id 
 
 @dataclass(frozen=True)
 class Shot:
+    """A frame as the selection judges it: group, measured values, FWHM and HFD in px and arcsec,
+    rule keys, and air mass and sky brightness for the chart."""
+
     id: int
     fingerprint: str
     group: GroupKey
@@ -97,6 +100,7 @@ class Shot:
     sky_brightness: float | None = None  # SQM at the zenith, chart only
 
     def value(self, measure: Measure, arcsec: bool) -> float | None:
+        """The frame's value of a measure; FWHM and HFD in arcsec or pixels as asked."""
         if measure is Measure.FWHM:
             return self.fwhm_arcsec if arcsec else self.fwhm_px
         if measure is Measure.HFD:

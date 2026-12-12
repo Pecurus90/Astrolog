@@ -23,6 +23,8 @@ DISCARD_STATES = frozenset({"discard", "discard_by_hand"})  # to discard: rows, 
 
 @dataclass(frozen=True)
 class Stats:
+    """One measure's statistics in a group: median, Qn dispersion, minimum, maximum and count."""
+
     median: float
     dispersion: float | None  # Qn; None under 10 values or Qn zero: the relative bound is silent
     minimum: float
@@ -40,6 +42,9 @@ def stats_of(values: Sequence[float]) -> Stats | None:
 
 @dataclass
 class _Out:
+    """The rows a selection rewrite writes at its end: groups, statistics, frames, verdicts,
+    bounds."""
+
     groups: list[tuple[object, ...]] = field(default_factory=list)
     stats: list[tuple[object, ...]] = field(default_factory=list)
     frames: list[tuple[object, ...]] = field(default_factory=list)
@@ -49,6 +54,8 @@ class _Out:
 
 @dataclass(frozen=True)
 class _Group:
+    """A selection group being rewritten: key, shots, arcsec flag, statistics per measure."""
+
     id: int
     key: GroupKey
     shots: list[Shot]

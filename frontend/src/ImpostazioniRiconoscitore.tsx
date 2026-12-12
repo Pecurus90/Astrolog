@@ -12,6 +12,7 @@ import type { components } from "./api/schema"
 import { type Chiave, t } from "./i18n"
 import { DOVE_SI_SCARICA, useDoveStaASTAP, useSolver } from "./riconoscitore"
 
+// Where the app takes ASTAP from and how it knows: path, source, the path the user declared.
 type Solver = components["schemas"]["SolverOut"]
 
 // What each star catalogue is for (tavola `CD`, ADR 0036); a code without a line shows none.
@@ -239,6 +240,7 @@ function Voce({ etichetta, children }: { etichetta: string; children: ReactNode 
   )
 }
 
+// The notice under the ASTAP path field: its sign, title and optional explanation.
 type Esito = { segno: SegnoAvviso; titolo: string; testo?: string }
 
 /** The outcome under the path: of the write just made, else of where the app takes ASTAP now. */

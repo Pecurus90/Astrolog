@@ -9,6 +9,7 @@ import { type Accesa, MeteoCielo, oreSotto, UMIDITA } from "./MeteoCielo"
 import { type Codice, type Notte, capiDellaFinestra, protagonista } from "./MeteoDati"
 import type { WeatherOut as Meteo } from "./api/tipi"
 
+// The Weather page's target switch: deep sky, or the Sun (its card says it is not available).
 export type Obiettivo = "deep" | "sole"
 
 // the cloud layers' swatch: the protagonist's ink at the chart's opacity

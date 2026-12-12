@@ -13,6 +13,7 @@ import { type Chiave, giorno, maiuscola, numero, t } from "./i18n"
 import { DIREZIONI, verso } from "./PlannerDati"
 import { usePreferenze } from "./preferenze"
 
+// The site's imported N.I.N.A. horizon file: an altitude at each whole degree of azimuth.
 type Orizzonte = NonNullable<Sito["horizon"]>
 
 /* The tavola's drawing (Impostazioni.dc.html 680-700): seen from above, the rim is 0 deg, the centre

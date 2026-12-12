@@ -53,6 +53,8 @@ def busy(root_id: int) -> Generator[None]:
 
 @dataclass
 class ScanResult:
+    """What one scan of a root found: changes, frames, duplicates, moves, skips and frames born."""
+
     changes: Changes
     frames: int = 0  # frames with at least one file present in folder
     duplicates: dict[int, list[str]] = field(default_factory=dict)  # frame -> its files

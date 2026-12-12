@@ -5,6 +5,9 @@ from enum import StrEnum
 
 # One member per kind: a rule elsewhere names it instead of repeating the string.
 class InstrumentKind(StrEnum):
+    """The kind of piece of gear: optics, camera, mount, reducer, wheel, guiding, focuser,
+    spacer."""
+
     OPTICS = "optics"
     CAMERA = "camera"
     MOUNT = "mount"
@@ -23,6 +26,8 @@ RIG_KINDS = (InstrumentKind.OPTICS, InstrumentKind.CAMERA)
 
 # The words of the `instruments.optical_design` CHECK (ADR 0021).
 class OpticalDesign(StrEnum):
+    """The design of an optics: refractor, Newtonian, SCT, RC, Maksutov, camera lens, or other."""
+
     REFRACTOR = "refractor"
     NEWTONIAN = "newtonian"
     SCT = "sct"
@@ -34,6 +39,8 @@ class OpticalDesign(StrEnum):
 
 # The words of the `filter_size` CHECKs, wheel and filter alike (ADR 0021).
 class FilterSize(StrEnum):
+    """A filter's size: 1.25 inch, 31 mm, 36 mm, 2 inch, or 50 mm square."""
+
     INCH_1_25 = "1.25in"
     MM_31 = "31mm"
     MM_36 = "36mm"

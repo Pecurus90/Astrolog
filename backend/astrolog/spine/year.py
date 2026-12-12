@@ -33,6 +33,9 @@ ORDER BY integration_s DESC, {filters_used.order_by("x")}
 
 @dataclass(frozen=True, slots=True)
 class Month:
+    """One month of the year: frames, integration and untimed frames, last year's, bar heights.
+    Also whether it is the current month or still to come."""
+
     month: int
     frames: int
     integration_s: int
@@ -46,6 +49,8 @@ class Month:
 
 @dataclass(frozen=True, slots=True)
 class FilterShare:
+    """One filter's share of the year: frames, integration, untimed frames, percent and ring arc."""
+
     name: str
     passband: str
     frames: int
@@ -57,6 +62,9 @@ class FilterShare:
 
 
 class RowKind(StrEnum):
+    """What a row of the year's filter list stands for: a filter, the others summed, or no
+    filter."""
+
     FILTER = "filter"
     OTHERS = "others"
     NO_FILTER = "no_filter"
@@ -64,6 +72,9 @@ class RowKind(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class FilterRow:
+    """One row of the year's filter list: kind, name, passbands, integration, share and how many
+    filters it holds."""
+
     kind: RowKind
     name: str
     passbands: list[str]
@@ -78,6 +89,9 @@ _NAMED_ROWS = 5  # [D tavola v81, Dashboard:558]
 
 @dataclass(frozen=True, slots=True)
 class Year:
+    """A year of the archive: nights, frames, integration, monthly bars, comparison with the last,
+    and the filters' shares."""
+
     year: int
     previous_year: int
     until: str

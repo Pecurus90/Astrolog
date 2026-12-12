@@ -92,6 +92,7 @@ class Assets(StaticFiles):
     Content-Encoding set, so GZipMiddleware lets it pass."""
 
     async def get_response(self, path: str, scope: Scope) -> Response:
+        """The asset, precompressed when the client takes it, always with the long cache header."""
         # the original goes through StaticFiles first: method, bad path, 404
         plain = await super().get_response(path, scope)
         compressed = (
@@ -104,6 +105,7 @@ class Assets(StaticFiles):
         return response
 
     async def _compressed(self, path: str, scope: Scope, content_type: str) -> Response | None:
+        """The first .br or .gz copy the client accepts and the build has; None when none fits."""
         taken = accepted(Headers(scope=scope).get("accept-encoding", ""))
         for coding, suffix in PRECOMPRESSED:
             if coding not in taken:

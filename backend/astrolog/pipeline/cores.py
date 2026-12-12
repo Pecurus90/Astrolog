@@ -292,6 +292,8 @@ class Shared:
     when it does not fit: a full tmpfs kills the writer with SIGBUS, no exception."""
 
     def __init__(self, image: np.ndarray) -> None:
+        """Copies the image into new shared memory; keeps its name, shape and dtype as `ref`.
+        OSError when the room left is too small."""
         with _writing:  # colour's three planes at once: each check sees the others' pages
             room = _shared_room()
             if room is not None and room < image.nbytes:
@@ -301,9 +303,11 @@ class Shared:
         self.ref = (self._memory.name, image.shape, image.dtype.str)
 
     def __enter__(self) -> "Shared":
+        """Returns this Shared itself, so the with block can pass its `ref` to the workers."""
         return self
 
     def __exit__(self, *_: object) -> None:
+        """Closes and frees the shared memory block."""
         self._memory.close()
         self._memory.unlink()
 

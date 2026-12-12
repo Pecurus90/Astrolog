@@ -49,6 +49,7 @@ export type Sezione = {
  *  Da confermare, l'ingranaggio). */
 export type Posto = "pillole" | "altro" | "suo"
 
+/** A page of the app's menu: address, name, place on desktop and phone, element, sections. */
 export type Pagina = {
   a: string
   chiave: Chiave

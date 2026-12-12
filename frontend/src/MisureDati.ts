@@ -9,11 +9,16 @@ import type { Esito } from "./componenti/Pillola"
 import { varianteDi } from "./FiltriUsati"
 import { type Chiave, decimali, giornoEMese, gradi, maiuscola, numero, t } from "./i18n"
 
+// Frame measures of a night or an object: `/nights/{id}/measures`, `/objects/{key}/measures`.
 export type Misure =
   components["schemas"]["NightMeasures"] | components["schemas"]["ObjectMeasures"]
+// The statistics of a set of frames: all, a group, a filter, or a group in a filter.
 export type Insieme = components["schemas"]["MeasureSet"]
+// One measure over a set of frames: median, extremes and the rest of the tiles' numbers.
 export type Statistica = components["schemas"]["MeasureStat"]
+// One frame in shooting order with its measured values and state, a bar of Frame per frame.
 export type FrameMisurato = components["schemas"]["MeasuredFrame"]
+// One group the measures compare: an object of the night or a night of the object, with counts.
 export type Gruppo = components["schemas"]["MeasuredGroup"]
 /** L'esito di un gruppo accanto alla sua riga (tavola, MisureFrame 333): la notte dell'oggetto. */
 export interface EsitoDelGruppo {

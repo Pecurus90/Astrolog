@@ -225,6 +225,8 @@ FOLDER_TYPE = "image_type"
 
 
 class TypeAnswer(StrEnum):
+    """The user's answer on frames that do not say their type: lights or calibration."""
+
     LIGHT = "light"
     CALIBRATION = "calibration"
 

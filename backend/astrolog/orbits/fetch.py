@@ -41,6 +41,9 @@ _download = net.download
 
 
 class Outcome(StrEnum):
+    """How a round of orbit downloads ended when no network failure stopped it: ok or a bad
+    answer."""
+
     OK = "ok"
     BAD_ANSWER = "bad_answer"
 

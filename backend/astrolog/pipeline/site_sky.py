@@ -54,6 +54,8 @@ MISSING_COLUMNS = ("site_id", "reason", "computed_at")
 
 @dataclass(frozen=True, slots=True)
 class SkyLevel:
+    """A site's measured sky brightness: SQM over the nights and months counted, monthly marks."""
+
     nights: int
     months: int
     sqm: float | None  # None: too few months, or a hole too long

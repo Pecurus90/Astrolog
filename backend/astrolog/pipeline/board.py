@@ -26,6 +26,8 @@ type Launch = Callable[[Callable[[], None]], bool]
 
 
 class State(StrEnum):
+    """The state of a board job or one of its stages, from idle to completed, stopped or error."""
+
     IDLE = "idle"
     RUNNING = "running"
     STOPPED = "stopped"
@@ -71,6 +73,7 @@ class Stage:
         factory: Factory,
         on_finish: Callable[[], object] | None = None,
     ) -> None:
+        """Keeps the stage's name, generator factory and finish callback; not finished yet."""
         self.name = name
         self.factory = factory
         self.on_finish = on_finish
@@ -109,6 +112,9 @@ class StageRecord:
 
 @dataclass(frozen=True, slots=True)
 class Snapshot:
+    """The board at one instant, for the scan page: job state, running stage, times, records,
+    error."""
+
     state: State
     stage: str | None
     started_at: str | None
@@ -131,6 +137,7 @@ class Board:
     """`launch` puts a job on the thread that runs it: Behind's in the app (`Behind.submit`)."""
 
     def __init__(self, launch: Launch = _own_thread) -> None:
+        """Starts idle, with no stages, error, stop request or times."""
         self._launch = launch
         self._lock = threading.Lock()
         self._idle = threading.Event()  # set while no job is taken
@@ -175,6 +182,7 @@ class Board:
             return self._snapshot_locked()
 
     def reset(self) -> Snapshot:
+        """Clears the board back to idle and returns the clean snapshot; raises while a job runs."""
         with self._lock:
             if not self._idle.is_set():
                 raise RuntimeError(_RESET_BUSY)
@@ -182,6 +190,7 @@ class Board:
             return self._snapshot_locked()
 
     def snapshot(self) -> Snapshot:
+        """The board's state now: job state, running stage, times, stage records and error."""
         with self._lock:
             return self._snapshot_locked()
 
@@ -190,6 +199,8 @@ class Board:
         return not self._idle.is_set()
 
     def stage_record(self, name: str) -> StageRecord | None:
+        """The record of this stage in the current job (NOT_RUN if not started yet); None when
+        the board has no stage of that name."""
         with self._lock:
             return self._record(name)
 
@@ -198,6 +209,7 @@ class Board:
         self._idle.wait(timeout)
 
     def _snapshot_locked(self) -> Snapshot:
+        """The board's state as a snapshot; the caller holds the lock."""
         return Snapshot(
             state=self._state,
             stage=self._stage,
@@ -208,6 +220,7 @@ class Board:
         )
 
     def _record(self, name: str) -> StageRecord | None:
+        """The record of the stage with this name, or None; the caller holds the lock."""
         for r in self._stages:
             if r.name == name:
                 return r
@@ -221,10 +234,12 @@ class Board:
                 return
 
     def _set_stage_state(self, name: str, state: State) -> None:
+        """Sets one stage's state under the lock."""
         with self._lock:
             self._update(name, state=state)
 
     def _stop_requested(self) -> bool:
+        """Whether a stop was asked for the running job."""
         with self._lock:
             return self._stop_flag
 
@@ -233,6 +248,7 @@ class Board:
         return self._stop_requested()
 
     def _apply_progress(self, name: str, event: Mapping[str, Any]) -> None:
+        """Writes a stage's progress event on its record: current, total and tally."""
         with self._lock:
             self._update(
                 name,
@@ -243,6 +259,8 @@ class Board:
             )
 
     def _finish_stage(self, name: str, event: Mapping[str, Any]) -> None:
+        """Closes a stage's record from its last event: error if aborted, else completed, with
+        errors flagged."""
         # A stage that stopped itself is not "completed": current is set to total, so the
         # receipt would read done with nothing processed.
         if event.get("status") == "aborted":
@@ -292,6 +310,8 @@ class Board:
         return True
 
     def _run(self, stages: list[Stage]) -> None:
+        """Runs the stages in order until a stop, then sets the final state; a fall ends in error.
+        Every stage's finish runs anyway."""
         try:
             for stage in stages:
                 if self._stop_requested():
@@ -316,6 +336,7 @@ class Board:
             self._idle.set()  # after `on_finish`: who joins finds its kick and its receipts done
 
     def _finish(self, state: State, error: str | None = None) -> None:
+        """Ends the job in the given state, stamping the end time and keeping the error if any."""
         with self._lock:
             self._state = state
             self._stage = None
@@ -324,6 +345,7 @@ class Board:
                 self._error = error
 
     def _finish_from_stages(self) -> None:
+        """Ends the job as completed, or completed with errors when any stage had errors."""
         with self._lock:
             worst = State.COMPLETED
             for rec in self._stages:

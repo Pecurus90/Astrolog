@@ -2,6 +2,7 @@ import type { RigNumbers as Conti, RigOnPage as Setup } from "./api/tipi"
 import type { Esito } from "./componenti/Pillola"
 import { type Chiave, alPiu, decimali, numero, t } from "./i18n"
 
+// What keeps a rig number from being computed: a missing piece, or a field of one.
 type Manca = NonNullable<Conti["sampling"]["missing"]>
 
 /** One row of "Dati del setup": the value with its line, the verdict pill, or what is missing. */
@@ -47,6 +48,7 @@ const GRADI = (w: number, h: number) =>
 // a backfocus difference in mm with its sign
 const SCARTO = (mm: number) => `${mm > 0 ? "+" : "−"}${alPiu(Math.abs(mm), 1)} mm` // glifo-ok: minus sign
 
+// A Conto before its key and label are added: value, subline, verdict pill.
 type Riga = Omit<Conto, "chiave" | "l" | "manca">
 // one setup-figures row from value, subline and optional verdict pill
 const riga = (v: string, sub: string, esito: Esito | null = null, pillola = ""): Riga => ({

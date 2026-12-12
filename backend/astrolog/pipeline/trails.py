@@ -55,6 +55,9 @@ _EIGHT = np.ones((3, 3), dtype=np.int8)  # [D 8-connected: diagonal pixels touch
 
 @dataclass(frozen=True)
 class _Frame:
+    """A frame prepared for the trail search: binned residual, flagged and open pixels, noise, run
+    length."""
+
     residual: np.ndarray  # binned, background off
     flagged: np.ndarray
     open: np.ndarray  # usable and off the stars
@@ -64,6 +67,9 @@ class _Frame:
 
 @dataclass(frozen=True)
 class _Line:
+    """A straight line in the binned frame: the angle of its normal and its distance from the
+    origin."""
+
     angle: float  # radians, of the normal
     distance: float  # binned px from the origin
 
@@ -170,6 +176,8 @@ class _Hough:
     many a line of the flagged density would get."""
 
     def __init__(self, frame: _Frame) -> None:
+        """Votes the flagged pixels into the line space and sets the votes a chance line would
+        get."""
         rows, cols = frame.flagged.shape
         self.angles, self.offset, self.size = _lines(rows, cols)
         ys, xs = np.nonzero(frame.flagged)
@@ -186,6 +194,8 @@ class _Hough:
         return np.where(self.band >= self.least, excess, -np.inf)
 
     def _votes(self, ys: np.ndarray, xs: np.ndarray) -> np.ndarray:
+        """Votes per angle and distance of the given pixels, each summed over its NEAR_PX
+        neighbours."""
         votes = np.zeros((len(self.angles), self.size))
         cos, sin = np.cos(self.angles), np.sin(self.angles)
         for a0 in range(0, len(self.angles), 48):  # 48 angles at a time: memory

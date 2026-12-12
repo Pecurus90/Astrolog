@@ -44,6 +44,7 @@ class FieldNotOfKindError(ValueError):
     """A field that kind's card does not ask for; the route that exposes it makes it a 422."""
 
     def __init__(self, kind: InstrumentKind, fields: list[str]) -> None:
+        """Names the kind and the stray fields; keeps the fields for the 422's detail."""
         super().__init__(f"{kind} non ha {', '.join(fields)}")
         self.fields = fields
 

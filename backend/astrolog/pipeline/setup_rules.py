@@ -31,6 +31,9 @@ JUDGEABLE_FLOOR_ARCSEC = 3.0  # [P ADR 0022: F over 3" is "not judgeable on this
 
 @dataclass(frozen=True)
 class GustLimits:
+    """A setup's wind limits from its frames: FWHM in calm air and the gusts
+    at which seeing turns uncertain or unusable."""
+
     calm_fwhm: float  # FWHM with no wind, in the unit of the points
     uncertain_kmh: float
     unusable_kmh: float | None  # None: past the strongest gust measured, not extrapolated

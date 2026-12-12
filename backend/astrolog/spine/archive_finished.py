@@ -33,6 +33,9 @@ class Seen:
 
 @dataclass(frozen=True)
 class Done:
+    """When a frame's holder finished: its project's end day, or for an offered pair the last night
+    read before the answer (shown as month only); the project id, None for a pair."""
+
     on: str  # YYYY-MM-DD, or the last night of a month_only
     month_only: bool
     project_id: int | None

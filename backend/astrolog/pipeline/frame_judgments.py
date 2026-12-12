@@ -71,9 +71,12 @@ class _Shot:
 
     @classmethod
     def of(cls, row: sqlite3.Row) -> "_Shot":
+        """Reads one frame row of the judgments query into a shot, field by field."""
         return cls(**{f.name: row[f.name] for f in fields(cls)})
 
     def group(self, night: int | None) -> _Group:
+        """The frame's group: object, rig, filter, exposure, gain, offset and binning, in the
+        night given; None groups it across all nights."""
         return _Group(GroupKey(self.object_id, self.rig_id, self.filter_id, self.exposure_ms,
                                self.gain, self.offset, self.binning), night)  # fmt: skip
 

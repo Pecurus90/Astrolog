@@ -33,6 +33,8 @@ class TrialIn(BaseModel):
 
 
 class FrameIn(BaseModel):
+    """Request to frame an object: rigs or a trial setup, angle, mosaic grid, centre, altitude."""
+
     model_config = ConfigDict(extra="forbid")
 
     rigs: list[int] = Field(
@@ -67,6 +69,8 @@ class FrameIn(BaseModel):
 
 
 class SamplingOut(BaseModel):
+    """A setup's sampling: class against the seeing, binned scale, largest fitting pixel."""
+
     seeing_class: SamplingClass | None = Field(
         description="Against the forecast seeing (ADR 0021); null without it."
     )
@@ -77,6 +81,8 @@ class SamplingOut(BaseModel):
 
 
 class SetupFrame(BaseModel):
+    """One setup's field on the object: sizes, scale, focal, fit, panel corners, sampling."""
+
     rig_id: int | None = Field(description="Null: the trial setup.")
     name: str | None
     width_deg: float = Field(description="One panel.")
@@ -92,6 +98,8 @@ class SetupFrame(BaseModel):
 
 
 class PlannerFrame(BaseModel):
+    """Answer of `POST /planner/object/{key}/frame`: the object's outline, each setup's field."""
+
     outline: list[Point] = Field(
         description="The object's ellipse, a circle of the major without an angle; empty "
         "without a size."
@@ -108,6 +116,8 @@ class PlannerFrame(BaseModel):
 
 
 class SensorOut(BaseModel):
+    """A sensor for the trial setup: pixel size and count, sensor size, colour, source page."""
+
     id: str
     name: str = Field(description="The sensor, never a camera brand (planner.md, Il setup).")
     pixel_um: float
@@ -122,9 +132,13 @@ class SensorOut(BaseModel):
 
 
 class SensorGroup(BaseModel):
+    """The sensors of one use as their makers declare it, largest first; `other`: none declared."""
+
     use: Use = Field(description="Declared by the makers; `other`: none declared.")
     sensors: list[SensorOut] = Field(description="Largest first.")
 
 
 class SensorList(BaseModel):
+    """Answer of `GET /planner/sensors`: the sensors to pick a trial setup from, grouped by use."""
+
     groups: list[SensorGroup] = Field(description="The use asked first; empty groups left out.")

@@ -16,6 +16,8 @@ _DEG_PER_HOUR = 15.0  # [C 360 degrees in 24 sidereal hours]
 
 @dataclass(frozen=True, slots=True)
 class Observed:
+    """Where a frame pointed at its time: altitude, azimuth and hour angle."""
+
     altitude_deg: float
     azimuth_deg: float  # from North towards East, [0, 360)
     hour_angle_h: float  # [-12, +12): negative before the transit (Image Analysis par. 2.1.1)

@@ -56,6 +56,9 @@ _ADDED_NAMES = "SELECT key, name, oname FROM added_objects"
 
 @dataclass(frozen=True, slots=True)
 class NameHit:
+    """One object a name search found: key, names, type, position, how it matched, archive,
+    magnitude."""
+
     key: str  # catalogue slug, or `added:` + key
     name: str  # the designation written when one was found, else the main one
     primary: str | None  # the main designation; None for an added object
@@ -71,6 +74,8 @@ class NameHit:
 
 @dataclass(frozen=True, slots=True)
 class Found:
+    """A planner name search's answer: the total matches and the rows shown."""
+
     total: int
     rows: list[NameHit]
 

@@ -81,10 +81,12 @@ class _Shot:
 
     @classmethod
     def of(cls, row: sqlite3.Row) -> "_Shot":
+        """Reads one frame row of the suggestions query into a shot, field by field."""
         return cls(**{f.name: row[f.name] for f in fields(cls)})
 
     @property
     def group(self) -> _Group:
+        """The frame's group across nights: rig, filter, exposure, gain, offset and binning."""
         return _Group(
             self.rig_id, self.filter_id, self.exposure_ms, self.gain, self.offset, self.binning
         )

@@ -43,6 +43,7 @@ import type { components } from "./api/schema"
 import { type Chiave, numero, t } from "./i18n"
 import { type QualeSezione, SEZIONI } from "./sezioniDaConfermare"
 
+// Every OpenAPI schema; Accumulo picks the answer shape of each Da confermare section from it.
 type Schema = components["schemas"]
 // Le risposte in mano, una voce per sezione, coi nomi dell'API: cosi' l'Applica le manda come
 // sono, e una sezione nuova e' una riga qui e non uno stato in piu' da tenere in pari.

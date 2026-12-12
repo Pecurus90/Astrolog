@@ -13,8 +13,11 @@ import { mesiBrevi, mesiIniziali, numero, oreEMinuti, oreOSenzaDurata, t, unDeci
 import { anello, tinte } from "./anelloDeiFiltri"
 import { pallinoDi } from "./MisureDati"
 
+// The year's totals from /api/v1/year, already counted, that the Dashboard's year section draws.
 type Anno = components["schemas"]["YearOut"]
+// One month's bar: its hours, the same month a year before, both bar heights.
 type Mese = Anno["months"][number]
+// One filter row beside the ring: at most six, `others` and `no_filter` last.
 type Riga = Anno["rows"][number]
 
 // board inline style of the phone's "Nessuna posa"

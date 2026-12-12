@@ -82,6 +82,8 @@ def _value(hive: int, key: str, name: str) -> int | None:  # pragma: no cover - 
 
 
 class _StatFs(ctypes.Structure):
+    """The macOS statfs record, read for the flag saying a folder is on a local volume."""
+
     # [C Apple sys/mount.h: struct statfs with 64-bit inodes]
     _fields_ = [("f_bsize", ctypes.c_uint32), ("f_iosize", ctypes.c_int32),
                 ("f_blocks", ctypes.c_uint64), ("f_bfree", ctypes.c_uint64),

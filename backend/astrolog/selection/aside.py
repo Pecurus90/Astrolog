@@ -6,6 +6,8 @@ from enum import StrEnum
 
 
 class SetAside(StrEnum):
+    """How a frame is set aside by the app: moved to the discard folder, or deleted."""
+
     MOVED = "moved"  # in "scartate": no file of the frame left outside
     DELETED = "deleted"
 

@@ -11,7 +11,9 @@ import { buioDellaNotte, fraseDellaLuna } from "./Stanotte"
  * is chosen, never a number made. Each empty is a sentence, never a dash.
  */
 
+// One forecast night of `/weather`, with its measures and hours: the Dashboard's weather card.
 export type NotteMeteo = Meteo["nights"][number]
+// A forecast night in brief, as `/tonight` carries it: sky, models' agreement, upper-air wind.
 export type Breve = components["schemas"]["WeatherBriefOut"]
 
 /** The head's pill: sign, then "notte buona". */

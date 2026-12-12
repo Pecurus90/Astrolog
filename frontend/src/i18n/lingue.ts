@@ -10,6 +10,7 @@
  */
 export const LINGUE = ["it", "en"] as const
 
+// The code of an active language of the app: "it" or "en".
 export type Lingua = (typeof LINGUE)[number]
 
 /** Each language by its own name, the same in every language: who cannot read the current one

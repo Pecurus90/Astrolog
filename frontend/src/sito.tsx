@@ -6,6 +6,7 @@ import { type Asse, coordinataDa, numero, numeroNelCampo, t } from "./i18n"
 
 /** The nine Bortle classes, in reading order: the scale, not a computed range. */
 export const CLASSI = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
+/** A site's sky as one Bortle class, 1 darkest to 9 inner city. */
 export type ClasseDiCielo = (typeof CLASSI)[number]
 
 /** The home site of a list: the default one, else the first. */

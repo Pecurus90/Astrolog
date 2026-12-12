@@ -10,16 +10,27 @@ import type { components } from "./api/schema"
 import { nomeDelFiltro } from "./FiltriUsati"
 import { type Chiave, decimali, numero, t } from "./i18n"
 
+// Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, filter tabs.
 export type Vista = components["schemas"]["SelectionViewOut"]
+// A filter tab: filter, exposure, gain, offset, binning; flags say which tell it apart.
 export type Linguetta = components["schemas"]["TabOut"]
+// Answer of `GET /selection/frames`: a tab's groups and frames in the chosen nights.
 export type Grafico = components["schemas"]["SelectionChartOut"]
+// A frame on a tab's chart: values, state, verdicts, and the key of its group.
 export type FrameG = components["schemas"]["ChartFrameOut"]
+// A selection group (object, setup, filter, exposure, camera settings) with discard counts.
 export type Gruppo = components["schemas"]["SelectionGroupOut"]
+// Answer of `GET /selection/group`: one group's rows, formula, statistics and all its frames.
 export type Dettaglio = components["schemas"]["SelectionGroupDetailOut"]
+// A group's discard row on one measure: setting, written bound, frames it takes, origin.
 export type Regola = components["schemas"]["RuleOut"]
+// A row or the formula that takes a frame, to discard or at the limit, with value and bound.
 export type Motivo = components["schemas"]["VerdictOut"]
+// How moving, returning or deleting frames' files went: done, failed, size, folders.
 export type Esito = components["schemas"]["FilesOutcomeOut"]
+// What Elimina would delete, for its confirmation: frames, size, folders, trash per root.
 export type Piano = components["schemas"]["DeletionPlanOut"]
+// A frame's selection state: kept or discarded by the rows or by hand, or not measured.
 export type StatoFrame = FrameG["state"]
 
 // query key prefix of every frame selection read, to reread them together
@@ -75,6 +86,7 @@ export function useDettaglio(chiave: string | null) {
 /** Come si scrive un valore: intero, a due decimali, in gradi, in percento (tavola, `fmtS`). */
 type Forma = "intero" | "due" | "uno" | "gradi" | "percento" | "sqm" | "sig"
 
+/** A selection measure as the page writes it: API key, name, number format, unit. */
 export interface Misura {
   k: string
   nome: Chiave
@@ -253,6 +265,7 @@ export function nomeGruppo(g: Gruppo): string {
   return parti.filter(Boolean).join(" \u00b7 ")
 }
 
+/** What one row says of a frame: out, at the limit, in, or the row is switched off. */
 export type Giudizio = "fuori" | "limite" | "dentro" | "spenta"
 
 /** Il giudizio di una riga sul frame, dai motivi scritti: null quando la riga non lo dice (frame

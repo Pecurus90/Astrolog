@@ -27,4 +27,5 @@ export const ICONE = {
   campo: "M3 6h18v12H3zM3 10h18M9 6v12",
 } as const
 
+// The name of a gear piece icon (optics, reducer, wheel, camera, mount, ...).
 export type Icona = keyof typeof ICONE

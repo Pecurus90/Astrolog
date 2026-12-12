@@ -18,11 +18,13 @@ export const BANDE = [
   "OIII",
   "SII",
 ] as const satisfies readonly Banda[]
+// The backend's bands missing from BANDE: must stay `never`.
 type Mancanti = Exclude<Banda, (typeof BANDE)[number]>
 // se il backend aggiunge una banda, questa riga non compila finche' non entra nell'elenco
 const _tutte: [Mancanti] extends [never] ? true : Mancanti = true
 void _tutte
 
+// A filter's mounting size as the backend's closed list names it ("1.25in", "2in", ...).
 type Misura = NonNullable<components["schemas"]["InstrumentCorrection"]["filter_size"]>
 
 /** Le misure di un filtro, nell'ordine della tavola (Attrezzatura.dc.html `MISURE`, 427-429): le
@@ -34,6 +36,7 @@ export const MISURE_DEL_FILTRO = [
   "2in",
   "50mm_square",
 ] as const satisfies readonly Misura[]
+// The backend's filter sizes missing from MISURE_DEL_FILTRO: must stay `never`.
 type MisureMancanti = Exclude<Misura, (typeof MISURE_DEL_FILTRO)[number]>
 // se il backend aggiunge una misura, questa riga non compila finche' non entra nell'elenco
 const _tutteLeMisure: [MisureMancanti] extends [never] ? true : MisureMancanti = true

@@ -27,6 +27,9 @@ _NIGHTS = "SELECT rowid, summary_json FROM weather_view"  # every written night'
 
 @dataclass(frozen=True, slots=True)
 class Rig:
+    """A rig judged against the night's seeing: names, frames, scale, ideal seeing band and
+    floor."""
+
     rig_id: int
     name: str | None
     optics: str | None

@@ -16,6 +16,7 @@ class RootOverlapError(ValueError):
     """Folder inside (`inside`) or around an active root: files would count twice."""
 
     def __init__(self, other: str, other_id: int, *, inside: bool) -> None:
+        """Names the active root this folder would be inside or around, with its id."""
         super().__init__(f"{'inside' if inside else 'around'} {other}")
         self.other = other
         self.other_id = other_id
@@ -26,12 +27,15 @@ class RootTakenError(ValueError):
     """Path is already another root's (written or real key): two rows, one folder."""
 
     def __init__(self, other_id: int) -> None:
+        """Keeps the id of the root that already holds this path."""
         super().__init__(f"root {other_id}")
         self.other_id = other_id
 
 
 @dataclass(frozen=True)
 class Root:
+    """A watched root folder: its id and stored path."""
+
     id: int
     path: str
 

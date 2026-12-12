@@ -55,7 +55,9 @@ import { type Giudizio, Grafico, type Usa } from "./SelezioneGrafico"
 import { IlFrame, SoglieApplicate } from "./SelezioneRiquadro"
 import { LaScelta, type Mese, meseDi } from "./SelezioneScelta"
 
+// A frame chosen by hand: discard, keep, or null to give it back to the rows.
 type Scelta = components["schemas"]["ChoiceIn"]["choice"]
+// One undoable gesture for Annulla: each frame it touched with the choice it had before.
 type Passo = { id: number; prima: Scelta }[]
 
 // how many manual keep/discard steps Undo remembers

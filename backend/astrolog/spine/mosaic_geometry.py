@@ -9,6 +9,8 @@ from .identify_geometry import frame_radius_deg, frame_shape, in_axes, tangent_o
 
 
 class Relation(StrEnum):
+    """How two solved fields lie: apart, overlapping, or one inside the other."""
+
     DISJOINT = "disjoint"
     PARTIAL = "partial"
     NESTED = "nested"

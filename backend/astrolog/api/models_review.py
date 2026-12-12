@@ -55,6 +55,8 @@ IdentityConfidence = Literal["certain", "high", "low", "user"]
 
 
 class BandOut(BaseModel):
+    """One band a filter declares, with its width in nm when known."""
+
     band: Band
     width_nm: float | None = Field(
         description="Optional: a light-pollution filter does not declare it."
@@ -70,6 +72,8 @@ class FilterCandidate(BaseModel):
 
 
 class FilterOut(BaseModel):
+    """A filter whose passband is unknown, to answer in To confirm: bands, frames, objects, rigs."""
+
     id: int
     name: str
     brand: str | None
@@ -147,6 +151,7 @@ class OnlineFound(BaseModel):
 
     @classmethod
     def of(cls, said: Lookup) -> Self:
+        """The API shape of a Sesame lookup: name, coordinates, type code, resolver."""
         return cls(
             found=said.found,
             name=said.oname,
@@ -158,6 +163,8 @@ class OnlineFound(BaseModel):
 
 
 class CardOnline(BaseModel):
+    """An object card's online search: whether Sesame can be asked, and its last answer."""
+
     can_ask: bool = Field(
         description="Search online is offered: an open card of a name the catalog lacks, no sky."
     )
@@ -215,6 +222,8 @@ class SettledObjects(Page[ObjectCard]):
 
 
 class OfferFilter(BaseModel):
+    """Hours already shot in one filter by an object and rig with no project yet."""
+
     filter_key: str = Field(description="'' for frames without a filter.")
     filter_name: str | None = Field(description="Gear's name; null: no filter row has that key.")
     passband: str | None
@@ -307,5 +316,7 @@ ReviewSectionKey = Literal[
 
 
 class ReviewSectionOut(BaseModel):
+    """A section of To confirm with open questions, and how many it holds."""
+
     key: ReviewSectionKey
     count: int

@@ -30,6 +30,8 @@ COLUMNS = (
 
 
 class Group(StrEnum):
+    """Where a project stands looking ahead: running, waiting, stalled or finished."""
+
     RUNNING = "running"
     WAITING = "waiting"
     STALLED = "stalled"
@@ -38,6 +40,8 @@ class Group(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Standing:
+    """A project's standing ahead: its group, the month it comes back, and since when it stalled."""
+
     group: Group
     back_month: int | None = None
     stalled_since: dt.date | None = None

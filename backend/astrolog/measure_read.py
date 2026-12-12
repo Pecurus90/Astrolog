@@ -35,6 +35,8 @@ _BY_KEY = {e.key: e for e in MEASURES}  # measure entry by its column
 
 @dataclass(frozen=True)
 class Value:
+    """A measure read for one frame: its entry and the value, or why it is silent."""
+
     entry: Entry
     value: float | None
     silent: Silent | None  # None with a value

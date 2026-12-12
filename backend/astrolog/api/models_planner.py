@@ -27,6 +27,8 @@ MoonChoice = Literal["none", "broad", "oiii", "narrow"]
 
 
 class NameRow(BaseModel):
+    """An object the Planner's name search found: designations, type, position, how found."""
+
     key: str = Field(description="The catalogue slug, or `added:` and the key of an added object.")
     name: str = Field(description="The designation written when one was found, else the main one.")
     primary: str | None = Field(
@@ -45,17 +47,23 @@ class NameRow(BaseModel):
 
 
 class NameSearch(BaseModel):
+    """Answer of `GET /planner/search`: the first matching objects and how many matched in all."""
+
     total: int = Field(description="Every object found; `rows` are the first `limit`.")
     rows: list[NameRow]
 
 
 class OnlineName(BaseModel):
+    """Request carrying a name the catalogue lacks, to ask Sesame for it or to add what it found."""
+
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=200)  # [T]
 
 
 class PlannerOnline(BaseModel):
+    """Answer of `POST /planner/online`: Sesame's answer for the name, and where the object is."""
+
     status: OnlineStatus = Field(
         description="`offline`: the service did not answer, nothing is written."
     )
@@ -111,10 +119,14 @@ class ListQuery(BaseModel):
 
 
 class ListShot(Counted):
+    """What the archive holds of a Planner row's object: frames, their time, its productions."""
+
     productions: int
 
 
 class ListRow(BaseModel):
+    """An object in a Planner list: catalogue data, visibility tonight, frames shot, its project."""
+
     key: str = Field(description="The catalogue slug, or `added:` and the key of an added object.")
     name: str = Field(description="The main designation, or the added object's name.")
     common_name: str | None
@@ -137,6 +149,8 @@ class ListRow(BaseModel):
 
 
 class PlannerList(BaseModel):
+    """Answer of `GET /planner/list`: tonight's rows of one list, its state, the altitudes."""
+
     state: SkyState = Field(
         description="`stale`: written for older thresholds or catalogue, shown while the sky "
         "round rewrites it; `pending`: tonight not written yet; `no_site`: no home site or zone."
@@ -158,6 +172,8 @@ class ObjectQuery(BaseModel):
 
 
 class SkyWhere(BaseModel):
+    """Where an object stands at one instant: altitude, azimuth and the compass sector."""
+
     at: str = Field(description="ISO with the site's offset.")
     altitude_deg: float
     azimuth_deg: float = Field(description="East of north; on the meridian 180 or 0.")
@@ -165,6 +181,8 @@ class SkyWhere(BaseModel):
 
 
 class SkyTrackPoint(BaseModel):
+    """A point of an object's path tonight: its altitude and azimuth, and the horizon under it."""
+
     at: str
     altitude_deg: float
     azimuth_deg: float
@@ -195,6 +213,8 @@ class FoundSetup(BaseModel):
 
 
 class PlannerObject(BaseModel):
+    """Answer of `GET /planner/object/{key}`: an object's card tonight and over the year."""
+
     state: SkyState = Field(description="As the list's; without the sky, catalogue and archive.")
     night: str | None
     row: ListRow = Field(description="As in the lists; `visible_min` in any direction.")
@@ -234,4 +254,6 @@ class PlannerObject(BaseModel):
 
 
 class PlannerAdded(BaseModel):
+    """Answer of `POST /planner/added`: the key of the object Sesame found, now added."""
+
     key: str = Field(description="The added object's key, `added:` and its key.")

@@ -21,11 +21,15 @@ TABLES = ("selection_rules", "selection_formulas")
 
 
 class Kind(StrEnum):
+    """How a selection rule's threshold is set: relative to the median in Qn, or a fixed value."""
+
     RELATIVE = "relative"  # from the median, in Qn
     VALUE = "value"
 
 
 class Comparison(StrEnum):
+    """The comparison operator of a selection rule: over, under, or either with equal."""
+
     OVER = ">"
     OVER_OR_EQUAL = ">="
     UNDER = "<"
@@ -33,10 +37,13 @@ class Comparison(StrEnum):
 
     @property
     def upward(self) -> bool:
+        """Whether the comparison is over (> or >=): a relative bound then sits above the median."""
         return self in (Comparison.OVER, Comparison.OVER_OR_EQUAL)
 
 
 class Outcome(StrEnum):
+    """What a selection rule says of a frame: discard it, or keep it at the limit of the bound."""
+
     DISCARD = "discard"
     AT_LIMIT = "at_limit"
 

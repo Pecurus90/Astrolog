@@ -102,6 +102,8 @@ class Across:
 
 @dataclass(frozen=True)
 class Measured(Across):
+    """A frame's star measures: counts, median HFD, background, noise, shape and inspection."""
+
     stars: int  # as Image Analysis counts them (detect.py); software-ok
     kept: int  # stars the HFD is the median of
     hfd_px: float  # sensor pixels
@@ -113,6 +115,8 @@ class Measured(Across):
 
 @dataclass(frozen=True)
 class TooFewStars(Across):
+    """A frame with too few stars kept for an HFD: counts, background, noise and shape only."""
+
     stars: int
     kept: int
     background_adu: float

@@ -25,6 +25,7 @@ import { t } from "./i18n"
 // stesso indirizzo e' in `README.md`, dove dice a chi installa da sorgente cosa gli serve.
 export const DOVE_SI_SCARICA = "https://www.hnsky.org/astap.htm"
 
+// The ASTAP path field's state: typed path, its save, and what the check found there.
 export type DoveStaASTAP = ReturnType<typeof useDoveStaASTAP>
 
 /** Dove l'app prende ASTAP e da quale canale (`GET /solver`): la sezione e il primo avvio. */

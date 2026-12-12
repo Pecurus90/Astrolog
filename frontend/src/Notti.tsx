@@ -79,7 +79,9 @@ const SCHELETRO_TEL: CartaScheletro[] = [
 ]
 
 
+// A criterion the Nights bar narrows by, with its counted options.
 type Criterio = Elenco["criteria"][number]
+// The values chosen per Nights criterion, read from the address; a missing key is no choice.
 type Scelte = Partial<Record<Criterio["key"], string[]>>
 
 // word for each sky outcome in the Nights criteria
@@ -514,6 +516,7 @@ function CalendarioDelMese({
   )
 }
 
+// A status row atop the Nights: a sign, the sentence, and where to answer it.
 interface RigaDiStato {
   s: SegnoAvviso
   t: string

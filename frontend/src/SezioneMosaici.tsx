@@ -7,8 +7,11 @@ import type { components } from "./api/schema"
 import { type Chiave, cielo, t } from "./i18n"
 import { testo } from "./scritto"
 
+// A region shot in side-by-side panels, proposed as a mosaic: panels, frames, subjects.
 type Mosaico = components["schemas"]["MosaicCandidate"]
+// The answer about a proposed mosaic, sent with the mosaic's key read from the page.
 type Risposta = components["schemas"]["MosaicEdit"]
+// Yes, those panels are a mosaic; or no.
 type Parola = Risposta["answer"]
 
 /**

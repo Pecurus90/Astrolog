@@ -29,6 +29,8 @@ TICK_S = float(SECONDS_PER_HOUR)
 
 
 class OrbitsOut(BaseModel):
+    """The comet and asteroid orbits copy: auto download, last and next try, counts, source."""
+
     enabled: bool = Field(description="`orbits_auto` is on: the app downloads by itself.")
     status: str | None = Field(
         description="How the last download went: ok, refused, limited, unreachable, bad_answer; "

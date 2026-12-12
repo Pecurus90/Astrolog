@@ -26,12 +26,16 @@ TILT_MIN_STARS = 32  # [C ImageAnalysis par. 2.1.6: at least 32 fitted stars; so
 
 @dataclass(frozen=True)
 class Tilt:
+    """FWHM tilt and curvature across the field, from the fitted FWHM surface."""
+
     tilt: float  # ImageAnalysis FWHMTilt: (|b| W + |c| H) / (R a), eq. 27; software-ok
     curvature: float  # FWHMCurvature: d / a; + stars larger at the corners
 
 
 @dataclass(frozen=True)
 class Elongation:
+    """The dominant direction of star elongation and how aligned the stars are."""
+
     angle_deg: float  # ElongationAngle, [0, 180) counterclockwise from +x
     coherence: float  # ElongationCoherence: 0 random, 1 aligned
 

@@ -15,7 +15,7 @@ Regole comuni in ADR 0015 e ADR 0040. Passi:
    in una frase, niente piano. Ogni punto: Contesto / Obiettivo / Fuori perimetro / Prova finale /
    `mode` (`logica` = scrivo io; `meccanico` = `sviluppatore`) e `surface` se cambia lo schermo.
 4. **Controllo dell'ordine**, prima del codice: in `docs/catalogo-codice.md` si cercano le parole
-   del compito, e la funzione, il componente o la costante che fa gia' cio' che serve si usa;
+   del compito, e la voce (funzione, componente, costante, classe, tipo) che fa gia' cio' che serve si usa;
    `python tools/ordine.py` verde in partenza, e il piano non aggiunge voci al suo elenco.
 5. **Un verificatore** a contesto fresco, con tre domande (logica, fattibilita', attacco), solo se
    il piano tocca una convenzione o piu' di un dominio. Piano riscritto coi rilievi.

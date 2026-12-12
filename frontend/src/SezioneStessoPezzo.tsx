@@ -6,7 +6,9 @@ import { type PerGruppo, Sezione } from "./Sezione"
 import type { components } from "./api/schema"
 import { numero, t } from "./i18n"
 
+// Two spellings that look like the same piece, asked "are they the same piece?".
 type Coppia = components["schemas"]["LookalikeOut"]
+// The answer to that: yes merges `id` into `into_id`, no stops proposing the pair.
 type Risposta = components["schemas"]["LookalikeEdit"]
 
 /**

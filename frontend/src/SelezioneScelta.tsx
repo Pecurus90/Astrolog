@@ -22,6 +22,7 @@ import {
 import { pallinoDi } from "./MisureDati"
 import { type Vista, nomeLinguetta } from "./SelezioneDati"
 
+/** The month the selection's night calendar shows. */
 export interface Mese {
   anno: number
   /** 0-11 */

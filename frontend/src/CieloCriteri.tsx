@@ -13,7 +13,9 @@ import {
   nomeDelCatalogo,
 } from "./PlannerDati"
 
+// One of the six object kinds the Criteri narrow the Planner list by.
 type TypeGroup = components["schemas"]["TypeGroup"]
+// The Planner list's sort: hours first, then altitude, catalogue, size, magnitude, ...
 type Order = components["schemas"]["Order"]
 
 // [D tavola v84 Planner:879] half an hour to eight, by half hours

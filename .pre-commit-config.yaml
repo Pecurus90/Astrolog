@@ -108,7 +108,7 @@ repos:
         pass_filenames: false
         files: ^(backend/astrolog/.*\.py|docs/adr/.*\.md|docs/registro\.md|tools/registro.*)$
         stages: [pre-commit, manual]
-      # Every function, component and constant says what it does; docs/catalogo-codice.md is generated.
+      # Every function, component, constant, class, method and type says what it does; the page is generated.
       - id: code-catalogue
         name: every item described, code catalogue up to date
         language: system
@@ -116,9 +116,9 @@ repos:
         pass_filenames: false
         files: ^(backend/astrolog/.*\.py|frontend/src/.*\.(ts|tsx)|docs/catalogo-codice\.md|tools/catalogo_codice\.py|frontend/catalogo-codice\.cjs)$
         stages: [pre-commit, manual]
-      # A new or rewritten function: its 5 closest answered in tools/simili_risposte.txt, any recipe.
+      # A new or rewritten item: its closest by text and by fields answered in tools/simili_risposte.txt.
       - id: similar-answered
-        name: every similar of a new function answered
+        name: every similar of a new item answered
         language: system
         entry: python tools/simili.py
         pass_filenames: false

@@ -9,7 +9,9 @@ import { nomeDelMese, numero, oreEMinuti, t } from "./i18n"
 import { Scelta } from "./PlannerInquadraSetup"
 import { Posa, RigaNina, Stelle } from "./PlannerInquadraStelle"
 
+// A proposal's filter scheme: SHO, HOO, LRGB, multiband on colour, or no filter.
 export type Schema = components["schemas"]["Scheme"]
+// The priority Salva gives the new project: high, medium or low.
 export type Priorita = components["schemas"]["ProjectCreate"]["priority"]
 
 // [T] tavola v84 939: a filter added by hand starts at one hour

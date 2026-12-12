@@ -5,6 +5,8 @@ from .models_counts import Counted
 
 
 class YearMonthOut(Counted):
+    """A month of the year's bars: its hours, the same month a year before, both bar heights."""
+
     month: int = Field(ge=1, le=12)  # [T] calendar months
     previous_s: int = Field(description="The same whole month of the year before.")
     bar: float = Field(
@@ -16,6 +18,8 @@ class YearMonthOut(Counted):
 
 
 class YearFilterOut(Counted):
+    """A filter's slice of the year's ring: its hours, share and where its piece starts and ends."""
+
     name: str = Field(description="The name you gave it, or the one the files carried.")
     passband: str = Field(description="The canonical passband: it is what gives the colour.")
     share_pct: int = Field(description="Of the year's `integration_s`, whole: they add up to 100.")
@@ -32,6 +36,8 @@ class YearFilterOut(Counted):
 
 
 class YearFilterRowOut(BaseModel):
+    """A row of the list beside the year's ring: one filter, the others together, or no filter."""
+
     kind: RowKind = Field(
         description="`filter` one filter; `others` the filters past the fourth, when more than "
         "five have a name; `no_filter` the frames naming none."

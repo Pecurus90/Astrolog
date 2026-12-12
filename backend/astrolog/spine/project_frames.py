@@ -63,6 +63,8 @@ WHERE p.finished_at IS NULL"""
 
 @dataclass(frozen=True)
 class _Project:
+    """A project as its frames are assigned: id, framing, and whether it is finished."""
+
     id: int
     framing: Framing | None
     finished: bool = False

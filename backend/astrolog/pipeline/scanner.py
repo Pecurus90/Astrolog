@@ -72,6 +72,9 @@ _COMPRESSION = re.compile(
 
 
 class Skip(StrEnum):
+    """Why the scan did not take a file: unsupported, rewritten, unreadable, incomplete, broken,
+    fault."""
+
     NOT_SUPPORTED = "not_supported"
     REWRITTEN = "rewritten"
     UNREADABLE = "unreadable"  # disk error (locked, NAS hiccup): passing, read again
@@ -93,6 +96,8 @@ class Extracted:
 
 @dataclass(frozen=True)
 class Skipped:
+    """A file the scan read but did not take as a frame, with the reason."""
+
     path: Path
     reason: Skip
 

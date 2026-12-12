@@ -14,8 +14,11 @@ import { type PerGruppo, Sezione } from "./Sezione"
 import type { components } from "./api/schema"
 import { type Chiave, t } from "./i18n"
 
+// A folder of frames that do not tell what file they are, where the sky cannot tell either.
 type Gruppo = components["schemas"]["TypelessFolder"]
+// The answer about such a folder: sky pictures or calibration files.
 type Risposta = components["schemas"]["TypelessFolderEdit"]
+// The folder's file kind: a sky picture (`light`) or a calibration file.
 type Scelta = Risposta["kind"]
 
 /**

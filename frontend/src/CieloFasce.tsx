@@ -7,7 +7,9 @@ import { oraDelSito } from "./i18n"
  * left scale. Only placed: the bands arrive written by the backend.
  */
 
+/** A stretch of night with one sky (day, twilights, dark), from `/tonight` or the forecast. */
 export type Fascia = components["schemas"]["SkyBandOut"]
+/** An edge between two bands: its x on the chart, its time, strong at the dark's ends. */
 export type Confine = { x: number; l: string; forte: boolean }
 
 /** The band's step of darkness, as the sheet's `--banda-N`. */

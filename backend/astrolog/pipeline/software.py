@@ -6,6 +6,8 @@ from enum import StrEnum
 
 # One member per name: a rule elsewhere names it instead of repeating the string.
 class Software(StrEnum):
+    """The capture programs whose files the app reads: N.I.N.A. and ASIAIR."""
+
     NINA = "N.I.N.A."
     ASIAIR = "ASIAIR"
 

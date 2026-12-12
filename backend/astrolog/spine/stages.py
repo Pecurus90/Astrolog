@@ -32,6 +32,8 @@ STAGES = (
 
 
 class StageStatus(StrEnum):
+    """A frame stage's status: pending, done, failed or skipped."""
+
     PENDING = "pending"
     DONE = "done"
     FAILED = "failed"

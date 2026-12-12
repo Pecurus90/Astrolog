@@ -6,7 +6,9 @@ import { codiceDi } from "./motivo"
 import type { components } from "./schema"
 import type { ProjectDetail as Dettaglio, GoalIn as Obiettivo } from "./tipi"
 
+/** Body of `POST /projects` from Planner's Salva: object, rig, name, framing, goal, star rows. */
 export type ProgettoNuovo = components["schemas"]["ProjectCreate"]
+/** Body of `PATCH /projects/{id}`: sent fields win, missing ones stay; also Annulla's undo. */
 export type ProgettoCambiato = components["schemas"]["ProjectEdit"]
 
 /** Planner's Salva: a new project, or the one of this object and setup. */
@@ -20,6 +22,7 @@ export type Esito =
   | { ok: false; codice: "hours_would_drop"; perse: number }
   | { ok: false; codice: "project_exists" }
 
+/** What a goal row needs, shared by a saved plan's row and Crea's proposed filter row. */
 type RigaConObiettivo = {
   [K in "goal_s" | "exposure_s" | "gain" | "offset" | "binning"]: number | null
 } & { filter_name: string | null }

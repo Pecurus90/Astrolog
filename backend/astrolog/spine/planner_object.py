@@ -21,6 +21,8 @@ _BANDS = tuple(MoonBand)  # the columns' order
 
 @dataclass(frozen=True, slots=True)
 class Where:
+    """An instant of an object's night with its altitude, azimuth and compass direction."""
+
     at: str  # ISO with the site's offset
     altitude_deg: float
     azimuth_deg: float
@@ -29,6 +31,8 @@ class Where:
 
 @dataclass(frozen=True, slots=True)
 class TrackPoint:
+    """One point of an object's night track: instant, altitude, azimuth and the horizon under it."""
+
     at: str
     altitude_deg: float
     azimuth_deg: float
@@ -37,6 +41,8 @@ class TrackPoint:
 
 @dataclass(frozen=True, slots=True)
 class Month:
+    """One month on an object's card: its visible seconds and whether it is a good month."""
+
     month: int
     visible_s: int
     good: bool
@@ -62,6 +68,9 @@ def season_of(state: str, months: list[Month], back: int | None, until: int | No
 
 @dataclass(frozen=True, slots=True)
 class Card:
+    """One object's planner card for a night: visibility, highest point, transit, Moon,
+    altitude track, months, season and best period."""
+
     state: SkyState
     night: str | None
     entry: Entry

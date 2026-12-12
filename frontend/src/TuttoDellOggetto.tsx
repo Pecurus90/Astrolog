@@ -49,13 +49,17 @@ import { ProgettoDelSetup } from "./ArchivioProgetto"
 import { tipoDi } from "./RigaDellArchivio"
 import { distanza, estensione } from "./TuttoDellaNotte"
 
+// Answer of `GET /objects/{key}`: the Archive row, nights, sites, rigs, whether plannable.
 type Dettaglio = components["schemas"]["ObjectDetail"]
+// The object shot with one optics and one camera: one tab of the window.
 type Produzione = components["schemas"]["ArchiveProduction"]
+// Which part of the object the window asks for: a production, or a mosaic's panel.
 type Domanda = { production?: string; panel?: number }
 
 /** Una linguetta in testa: una produzione, o in un mosaico il tutto e i suoi pannelli. */
 type Linguetta = { chiave: string; domanda: Domanda; titolo: string; sotto: string }
 
+// Thrown on a 404 for the object: not retried, the window says the object is gone.
 class NonTrovato extends Error {}
 
 // fetches an object's detail for one production from the API; a missing object throws NonTrovato

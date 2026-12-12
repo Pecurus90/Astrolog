@@ -52,6 +52,7 @@ class PreviewError(ValueError):
     """The photo is refused; `code` is the route's error code."""
 
     def __init__(self, code: str) -> None:
+        """Keeps the route's error code as the message."""
         super().__init__(code)
         self.code = code
 

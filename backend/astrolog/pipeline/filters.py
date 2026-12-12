@@ -8,6 +8,9 @@ from .site_sky import rebuild
 
 
 class StandardFilter(StrEnum):
+    """The standard filter a frame's filter name maps to: LRGB, narrowband, duoband, UV/IR or
+    none."""
+
     L = "l"
     R = "r"
     G = "g"

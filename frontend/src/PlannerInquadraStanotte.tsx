@@ -11,6 +11,7 @@ import { asseDellaNotte, percorso, verso } from "./PlannerDati"
 // y on the altitude chart of an altitude in degrees, clamped from horizon to zenith
 const Y = (a: number) => H - (Math.max(0, Math.min(ZENIT_DEG, a)) / ZENIT_DEG) * H
 
+// A label and value row under the curve: tonight's window, the highest point.
 type Riga = { l: string; v: string }
 
 /** The curve's pieces on the 600 x 200 box: dark band, line of now, path. */
@@ -22,6 +23,7 @@ function curvaDi(oggetto: PlannerObject, notte: Notte | undefined, adesso: strin
   return { bx, bw, xOra, d: percorso(oggetto.track, x, Y) }
 }
 
+// The altitude chart's colours: dark band, faint lines, area, curve, now; paper or sky glass.
 type Colori = { buio: string; tenue: string; area: string; linea: string; ora: string }
 
 // [T] Planner v84 1043 on paper, 166-177 on the sky's glass

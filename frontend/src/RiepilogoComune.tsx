@@ -16,6 +16,7 @@ import { varianteDi } from "./FiltriUsati"
 import { type Chiave, decimali, numero, oreOSenzaDurata, t } from "./i18n"
 import { ICONE } from "./iconeDeiPezzi"
 
+// A setup that took the night or the object, named as Gear names it, with its frames and parts.
 type Setup = components["schemas"]["NightRig"]
 
 // v77: sizes live in the sheet under data-formato; only the Scheletro gap stays here
@@ -164,6 +165,7 @@ export function CroceDegliStati({ onChiudi }: { onChiudi: () => void }) {
   )
 }
 
+// The kind of a setup's extra piece: reducer, wheel, spacer, mount, focuser, guide, software.
 type Parte = Setup["parts"][number]["kind"]
 // L'ordine e l'icona degli strumenti come la tavola (`dati.js`, la lista dei setup); i filtri stanno nella testa.
 const PEZZI: { kind: Parte; nome: Chiave; icona: keyof typeof ICONE }[] = [
@@ -180,6 +182,7 @@ const PEZZI: { kind: Parte; nome: Chiave; icona: keyof typeof ICONE }[] = [
 // Chiusa, la carta mostra solo questi (tavola v56.5, `CORTE`).
 const CORTE = new Set<string>(["ottica", "camera", "mount", "campo"])
 
+// One row of the setup card: key for the folded view, label, value, piece icon.
 interface RigaSetup {
   k: string
   l: string

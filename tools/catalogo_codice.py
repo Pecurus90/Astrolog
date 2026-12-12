@@ -5,9 +5,16 @@ Uso: python tools/catalogo_codice.py           esce 1 se una voce non ha descriz
      python tools/catalogo_codice.py --scrivi  riscrive docs/catalogo-codice.md (mai con voci
                                                senza descrizione)
 
-Items: top-level functions and UPPER_CASE constants of backend/astrolog; top-level functions,
-components (capitalised, in .tsx) and constants of frontend/src. Nested functions, methods,
-classes and types stay out. The description is the docstring's first paragraph, or the
+Items: top-level functions, classes and UPPER_CASE constants of backend/astrolog, and each
+class's methods as `Class.method`; top-level functions, components (capitalised, in .tsx),
+constants, classes with their methods, interfaces, type aliases and enums of frontend/src.
+A class or type carries its own fields (a subclass that reuses another's fields is the cure, not
+a copy): names it assigns, a string enum's values, the members of an interface or object type,
+the strings of a union of literals. A class's body leaves its methods out: each is its own item.
+
+Out, on purpose: nested functions and types, which live inside one item and enter its body and
+its comparison; tools/ and tests, which are not the app and are read by whoever works on them.
+The description is the docstring's first paragraph, or the
 constant's own end-of-line comment, or the comment right above it; a group comment over a run of
 constants describes only the first (inherited, it gave constants words not theirs). A source tag
 such as [T] alone, or a lint directive, describes nothing.
@@ -44,20 +51,41 @@ class Kind(StrEnum):
     FUNCTION = "funzione"
     COMPONENT = "componente"
     CONSTANT = "costante"
+    CLASS = "classe"
+    METHOD = "metodo"
+    TYPE = "tipo"
 
 
-TS_KINDS = {"function": Kind.FUNCTION, "component": Kind.COMPONENT, "constant": Kind.CONSTANT}
+PLURAL = {
+    Kind.FUNCTION: "funzioni",
+    Kind.COMPONENT: "componenti",
+    Kind.CONSTANT: "costanti",
+    Kind.CLASS: "classi",
+    Kind.METHOD: "metodi",
+    Kind.TYPE: "tipi",
+}
+TS_KINDS = {
+    "function": Kind.FUNCTION,
+    "component": Kind.COMPONENT,
+    "constant": Kind.CONSTANT,
+    "class": Kind.CLASS,
+    "method": Kind.METHOD,
+    "type": Kind.TYPE,
+}
+# Pydantic's settings, not a field of the shape.
+NOT_FIELDS = frozenset({"model_config"})
 
 
 @dataclass(frozen=True)
 class Item:
-    """One catalogue entry: where it lives, what it is, what it says it does, its code."""
+    """One catalogue entry: where it lives, what it is, what it says, its code, its fields."""
 
     file: str
     name: str
     kind: Kind
     description: str
     body: str
+    fields: frozenset[str] = frozenset()
 
 
 def clean(text: str) -> str:
@@ -108,14 +136,59 @@ def _constant_names(node: ast.stmt) -> list[str]:
     return names if ok else []
 
 
+def _is_enum(node: ast.ClassDef) -> bool:
+    return any(ast.unparse(base).endswith("Enum") for base in node.bases)
+
+
+def _class_fields(node: ast.ClassDef) -> frozenset[str]:
+    """Names the class body assigns; a string enum by its values, which the API sends."""
+    found: set[str] = set()
+    for statement in node.body:
+        if isinstance(statement, ast.AnnAssign) and isinstance(statement.target, ast.Name):
+            found.add(statement.target.id)
+        elif isinstance(statement, ast.Assign):
+            value = statement.value
+            if _is_enum(node) and isinstance(value, ast.Constant) and isinstance(value.value, str):
+                found.add(value.value)
+                continue
+            found.update(t.id for t in statement.targets if isinstance(t, ast.Name))
+    return frozenset(n for n in found if n not in NOT_FIELDS and not n.startswith("__"))
+
+
+def _start(node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) -> int:
+    """First line of a definition, decorators included."""
+    return min([node.lineno, *(d.lineno for d in node.decorator_list)])
+
+
+def _class_items(file: str, node: ast.ClassDef, lines: list[str]) -> list[Item]:
+    """A class without its methods, then each method as `Class.method`."""
+    methods = [s for s in node.body if isinstance(s, ast.FunctionDef | ast.AsyncFunctionDef)]
+    dropped = {row for m in methods for row in range(_start(m), (m.end_lineno or m.lineno) + 1)}
+    end = node.end_lineno or node.lineno
+    kept = [lines[row - 1] for row in range(_start(node), end + 1) if row not in dropped]
+    if len(methods) == len(node.body):
+        # a class of methods alone: its header still parses
+        kept.append(" " * node.body[0].col_offset + "...")
+    described = _first_paragraph(ast.get_docstring(node))
+    items = [Item(file, node.name, Kind.CLASS, described, "\n".join(kept), _class_fields(node))]
+    for method in methods:
+        body = "\n".join(lines[method.lineno - 1 : method.end_lineno])
+        own = _first_paragraph(ast.get_docstring(method))
+        items.append(Item(file, f"{node.name}.{method.name}", Kind.METHOD, own, body))
+    return items
+
+
 def python_items(file: str, source: str) -> list[Item]:
-    """Top-level functions and UPPER_CASE constants of one Python module."""
+    """Top-level functions, classes with their methods, and UPPER_CASE constants of a module."""
     tree = ast.parse(source)
     lines = source.splitlines()
     whole, trailing = _python_comments(source)
     items: list[Item] = []
     for node in tree.body:
         body = "\n".join(lines[node.lineno - 1 : node.end_lineno])
+        if isinstance(node, ast.ClassDef):
+            items += _class_items(file, node, lines)
+            continue
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             described = _first_paragraph(ast.get_docstring(node))
             items.append(Item(file, node.name, Kind.FUNCTION, described, body))
@@ -145,7 +218,7 @@ def _ts_comment_lines(lines: list[str]) -> dict[int, str]:
 
 
 def typescript_items(paths: Iterable[Path], root: Path = ROOT) -> list[Item]:
-    """Top-level functions, components and constants of TypeScript files, read by tsc's parser."""
+    """Top-level items of TypeScript files and their classes' methods, read by tsc's parser."""
     names = [p.relative_to(root).as_posix() for p in paths]
     if not names:
         return []
@@ -166,10 +239,13 @@ def typescript_items(paths: Iterable[Path], root: Path = ROOT) -> list[Item]:
         kind = TS_KINDS[found["kind"]]
         comments = _ts_comment_lines(lines)
         # as in Python: a constant's own end-of-line words first
-        end_note = clean(found["trailing"]) if kind == Kind.CONSTANT else ""
+        end_note = clean(found["trailing"]) if kind in {Kind.CONSTANT, Kind.TYPE} else ""
         described = end_note or _comment_above(found["start"], comments)
-        body = "\n".join(lines[found["start"] - 1 : found["end"]])
-        items.append(Item(file, found["name"], kind, described, body))
+        skipped = {row for start, end in found.get("skip", []) for row in range(start, end + 1)}
+        rows = range(found["start"], found["end"] + 1)
+        body = "\n".join(lines[row - 1] for row in rows if row not in skipped)
+        fields = frozenset(found.get("fields", []))
+        items.append(Item(file, found["name"], kind, described, body, fields))
     return items
 
 
@@ -192,16 +268,16 @@ def collect() -> list[Item]:
 
 def page(items: list[Item]) -> str:
     """docs/catalogo-codice.md: one section per file, one line per item, no line numbers."""
-    counts = {k: sum(1 for i in items if i.kind == k) for k in Kind}
+    counts = ", ".join(f"{PLURAL[k]} {sum(1 for i in items if i.kind == k)}" for k in Kind)
     out = [
         "# Catalogo del codice",
         "",
         "Generato da `tools/catalogo_codice.py --scrivi`: non si scrive a mano. Si legge prima di",
         "scrivere codice nuovo; `python tools/simili.py` mostra le 5 voci piu' simili a ogni",
-        "funzione nuova del diff.",
+        "voce nuova del diff, e per classi e tipi anche quelle con meta' dei campi in comune.",
+        "Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.",
         "",
-        f"Voci: {len(items)} (funzioni {counts[Kind.FUNCTION]}, componenti "
-        f"{counts[Kind.COMPONENT]}, costanti {counts[Kind.CONSTANT]}).",
+        f"Voci: {len(items)} ({counts}).",
     ]
     current = None
     for item in sorted(items, key=lambda i: (i.file, i.name)):

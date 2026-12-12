@@ -2,8 +2,11 @@ import type { Prova } from "./Domanda"
 import type { components } from "./api/schema"
 import { numero, t } from "./i18n"
 
+// What the sky found in a group's frames: objects most taken first, not found, not yet looked.
 type Soggetti = components["schemas"]["Subjects"]
+// An object the sky found in a group's frames, and in how many.
 type Soggetto = components["schemas"]["Subject"]
+// Optics and camera of some of a group's frames, as the user calls them, and how many.
 type Strumenti = components["schemas"]["FrameRig"]
 
 // Quanti oggetti si nominano: oltre si dice quanti altri, perche' una camera copre anni di notti.

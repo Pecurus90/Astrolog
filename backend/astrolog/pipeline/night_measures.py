@@ -96,6 +96,9 @@ def every_filter(g: sqlite3.Row) -> bool:
 
 @dataclass(slots=True)
 class _Group:
+    """One measure group's frames gathered before writing: counts, setups, values per measure,
+    filters, pier sides and SQM silences."""
+
     frames: int = 0
     pending: int = 0
     setups: set[tuple[object, object, object]] = field(default_factory=set)

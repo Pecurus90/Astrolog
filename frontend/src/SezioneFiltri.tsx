@@ -9,7 +9,9 @@ import type { components } from "./api/schema"
 import type { Band as Banda, FilterCandidate as Mio } from "./api/tipi"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 
+// A filter whose passband is unknown, asked in Da confermare: bands, frames, objects, rigs.
 type Filtro = components["schemas"]["FilterOut"]
+// The answer on a filter card: its bands, a merge into one of yours, or "it is no filter".
 type Risposta = components["schemas"]["FilterEdit"]
 
 /**
@@ -54,6 +56,7 @@ const MODI = {
   mio: "review.filters.way.mine",
   nuovo: "review.filters.way.new",
 } as const satisfies Record<string, Chiave>
+// The way a filter card is answered: one of your filters, or a new filter's bands.
 type Modo = keyof typeof MODI
 
 /** Cio' che si scrive per un filtro nuovo: nome, bande nell'ordine dell'elenco, larghezze. */

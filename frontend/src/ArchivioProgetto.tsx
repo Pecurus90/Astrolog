@@ -4,8 +4,11 @@ import type { components } from "./api/schema"
 import type { Formato } from "./componenti/Tema"
 import { giornoMeseAnno, meseEAnno, numero, t, meseIso } from "./i18n"
 
+// A finished project: closed with Segna come finito, or a Finito of the first reading.
 type Fine = components["schemas"]["ArchiveFinished"]
+// A row's finished label: the latest finished production and how many are finished.
 type FineDellaRiga = components["schemas"]["ArchiveRowFinished"]
+// A setup of the object's row, with whether its project is finished; ProgettoDelSetup's input.
 type SetupDellOggetto = components["schemas"]["ObjectRig"]
 
 const SPUNTA = "✓" // glifo-ok: segno della tavola

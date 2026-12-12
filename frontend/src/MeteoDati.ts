@@ -26,12 +26,19 @@ import {
  * a number written, never a number made. The Dashboard shares the cards' lines.
  */
 
+// One forecast night of the Weather page: verdict, measures, hours, events, setups.
 export type Notte = Meteo["nights"][number]
+// One judged or neutral measure of a night: level, value, peak, bad spans, chart axis.
 export type Misura = Notte["measures"][number]
+// One forecast hour of a night, with every hourly field the cards and charts read.
 export type Ora = Notte["hours"][number]
+// A judged measure's thresholds, worst first, as the judgement uses them.
 export type Scala = Meteo["scales"][number]
+// Which weather measure: cloud, seeing, jet, wind, condensation, aerosol, Moon, ...
 export type Codice = Misura["code"]
+// A judged measure's verdict: go, marginal or no-go.
 type Livello = NonNullable<Misura["level"]>
+// The hourly forecast field a card reads its numbers from.
 export type Campo =
   | "cloud_total_pct"
   | "cloud_low_pct"
@@ -261,6 +268,7 @@ const accordo = (n: Notte): string => {
   })
 }
 
+/** The night's big number block: value, verdict pill, shooting advice, subline, layout flags. */
 export type Protagonista = {
   top: string
   valore: string

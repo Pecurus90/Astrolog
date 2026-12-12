@@ -23,6 +23,7 @@ function useDopo<T>(valore: T, ms: number): T {
   return fermo
 }
 
+// A list shortcut in the open search: which list, its count when known, whether it is shown.
 export type ScorciatoiaLista = { k: QualeLista; n: number | null; sel: boolean }
 
 /**

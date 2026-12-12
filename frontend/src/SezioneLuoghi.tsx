@@ -9,7 +9,9 @@ import type { components } from "./api/schema"
 import { coordinate, numero, t } from "./i18n"
 import { provaDeiSoggetti } from "./Soggetti"
 
+// Frames stopped because their header coordinates say another place, grouped by coordinates.
 type Posto = components["schemas"]["UnclearCoordinates"]
+// The answer about a place: the frames at these coordinates are of this site.
 type Risposta = components["schemas"]["CoordinatesEdit"]
 
 /**

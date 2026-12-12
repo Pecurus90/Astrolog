@@ -38,6 +38,9 @@ _ZONES: set[str] | None = None  # known time zone names, read on first use
 
 # How a place's sky brightness is known; `sky_of` says which way wins.
 class SkySource(StrEnum):
+    """How a site's sky brightness is known: SQM written by the user, the light-pollution service,
+    the Bortle class chosen, or the measure on the frames adopted."""
+
     MEASURED = "measured"
     SERVICE = "service"
     SCALE = "scale"
@@ -46,6 +49,8 @@ class SkySource(StrEnum):
 
 # Moving the place redoes only what came from the coordinates: what the user wrote stays theirs.
 class ElevationSource(StrEnum):
+    """Where a site's elevation came from: written by the user or asked to the service."""
+
     DECLARED = "declared"
     SERVICE = "service"
 
@@ -100,10 +105,12 @@ class Located(Protocol):
     """Anything with coordinates: a site, or a candidate place."""
 
     @property
-    def latitude(self) -> float | None: ...
+    def latitude(self) -> float | None:
+        """The latitude in degrees, or None when unknown."""
 
     @property
-    def longitude(self) -> float | None: ...
+    def longitude(self) -> float | None:
+        """The longitude in degrees, or None when unknown."""
 
 
 def by_distance[S: Located](
@@ -202,6 +209,9 @@ def _bare_number(data: object) -> float | None:
 
 
 class SkyKeyCheck(StrEnum):
+    """The answer of a sky brightness key check: ok, refused, unreachable, bad answer, spent
+    today."""
+
     OK = "ok"
     REFUSED = "refused"
     UNREACHABLE = "unreachable"

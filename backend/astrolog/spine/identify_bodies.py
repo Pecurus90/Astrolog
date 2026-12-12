@@ -15,6 +15,9 @@ from . import identify_geometry as geometry
 
 @dataclass(frozen=True, slots=True)
 class InField:
+    """The Sun, Moon or planet in a frame's field, and whether the site it was placed from is the
+    frame's."""
+
     body: str
     # False: placed from a site the frame does not say (the home), so the Moon may be off.
     sure: bool
@@ -50,6 +53,8 @@ FAINTEST_TARGET = {
 
 @dataclass(frozen=True, slots=True)
 class MinorPointed:
+    """A comet or asteroid in a frame's field and its distance from the centre."""
+
     designation: str
     off_deg: float  # from the field's centre: a catalog object nearer it wins
 

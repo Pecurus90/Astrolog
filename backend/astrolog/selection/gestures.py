@@ -18,12 +18,16 @@ CHOICE_FIELD = "choice"  # declaration field of a frame's Scarta/Tieni by hand
 
 
 class Choice(StrEnum):
+    """A frame's choice by hand in the selection: discard or keep."""
+
     DISCARD = "discard"  # Scarta
     KEEP = "keep"  # Tieni
 
 
 @dataclass(frozen=True)
 class Draft:
+    """A group's draft of the selection: its rules and the formula text with its switch."""
+
     rules: list[Rule]
     expression: tuple[str, bool] | None  # text and on/off; None: the formula stays as it is
 

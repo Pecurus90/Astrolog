@@ -73,6 +73,8 @@ _TONIGHT = "INSERT INTO catalog_tonight VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 
 @dataclass(frozen=True, slots=True)
 class Objects:
+    """Catalogue entries and added objects: keys with RA and Dec arrays in degrees."""
+
     keys: list[str]
     ra: np.ndarray
     dec: np.ndarray
@@ -150,6 +152,9 @@ def _sector_margin(az: np.ndarray, sector: int) -> np.ndarray:
 
 @dataclass(frozen=True, slots=True)
 class _Night:
+    """One night's sky for the catalogue: instants, positions, floor, twilight bands, Moon.
+    Also the Moon's distance to each object and the site's zone."""
+
     instants: list[dt.datetime]
     sky: many.Sky
     floor: np.ndarray | None

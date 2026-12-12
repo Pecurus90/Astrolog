@@ -56,6 +56,8 @@ def known(conn: sqlite3.Connection, rig_key: str, filter_key: str | None = None)
 
 @dataclass(frozen=True)
 class Starts:
+    """A setup's selection starting rules in the board's order, and its formula with its switch."""
+
     rules: list[dict[str, Any]]
     expression: tuple[str, bool] | None
 

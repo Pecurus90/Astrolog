@@ -120,6 +120,7 @@ function verdettoDelMeteo(notte: Notte): string {
     : t("frame.tonight.exposure", { verdetto, ore: oreEMinuti(secondi) })
 }
 
+// One unbroken stretch of tonight's astronomical dark, with or without Moon: start, end.
 type Tratto = components["schemas"]["DarkStretchOut"]
 // a night stretch as "from-to" in the site's time
 const tratto = (s: Tratto) =>
@@ -152,6 +153,7 @@ export function buioDellaNotte(notte: Notte): string {
   return parti.join(" \u{00b7} ")
 }
 
+// A row of the Tonight panel (site, Moon, weather): label, value, subline, optional link.
 type Riga = { l: string; v: string; s: string; a: { l: string; a: string } | null }
 
 /** Le tre righe del pannello: sito, Luna, meteo (Telaio v76, `sn.righe`). */

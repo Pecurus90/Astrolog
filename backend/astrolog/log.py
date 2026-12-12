@@ -12,7 +12,10 @@ _STANDARD = set(logging.LogRecord("x", 0, "", 0, "", (), None).__dict__) | {"mes
 
 
 class JsonLines(logging.Formatter):
+    """Log formatter writing each record as one JSON line, extra fields included."""
+
     def format(self, record: logging.LogRecord) -> str:
+        """The record as JSON: UTC time, level, logger, message, extra fields and traceback."""
         row = {
             "t": datetime.fromtimestamp(record.created, tz=UTC).isoformat(timespec="milliseconds"),
             "level": record.levelname,

@@ -55,11 +55,13 @@ class _Probe(threading.Thread):
     """One question to one root; the answer stays on the thread that got it."""
 
     def __init__(self, root: str) -> None:
+        """A daemon thread for `root`, its answer None until `run` has asked."""
         super().__init__(daemon=True)
         self.root = root
         self.answer: bool | None = None
 
     def run(self) -> None:
+        """Asks whether the root can be read, and keeps the answer on the thread."""
         self.answer = root_readable(self.root)
 
 

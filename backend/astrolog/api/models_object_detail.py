@@ -46,6 +46,8 @@ class ObjectRig(NightRig):
 
 
 class ObjectDetail(BaseModel):
+    """Answer of `GET /objects/{key}`: the Archive row, nights, sites, rigs, if plannable."""
+
     row: ArchiveObject = Field(description="The Archive's row, narrowed as asked.")
     nights: list[ObjectNight] = Field(description="In shooting order, the first night first.")
     first_night: str | None = Field(description="`YYYY-MM-DD`, the site's night; null: no night.")

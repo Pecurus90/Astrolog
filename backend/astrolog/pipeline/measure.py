@@ -92,6 +92,8 @@ BYTES_PER_PIXEL = 85
 
 @dataclass
 class MeasureResult:
+    """What the measure stage did: shots measured, and those not measured counted by outcome."""
+
     measured: int = 0
     not_measured: Counter[str] = field(default_factory=Counter)  # outcome -> shots
 

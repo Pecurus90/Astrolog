@@ -31,6 +31,8 @@ WHERE m.night_id IS NULL OR m.version != :version OR m.night_date != n.night_dat
 
 @dataclass(frozen=True, slots=True)
 class _Night:
+    """A night whose Moon row is stale: its date and the site's zone and coordinates."""
+
     id: int
     night_date: str
     timezone: str | None

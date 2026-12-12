@@ -5,6 +5,7 @@ import type { components } from "./api/schema"
 import { numero, t } from "./i18n"
 import { SEZIONI } from "./sezioniDaConfermare"
 
+// A Da confermare section with open questions and how many: one row of the panel.
 type SezioneAperta = components["schemas"]["ReviewSectionOut"]
 
 // [T] DaConfermare.dc.html: under its pill, as wide as the board

@@ -90,6 +90,7 @@ export function useSitoDelPasso(onSaved: () => void) {
   return { campi, rotto, salvando, salva, dimentica, presente: salvato !== null }
 }
 
+// The site step's state held by the shell: fields, failed write, saving, save and forget.
 type Sito = ReturnType<typeof useSitoDelPasso>
 
 /** Search by name. Without network `GET /places` answers an empty list on purpose (sito.md), and

@@ -36,6 +36,7 @@ import { PER_VOLTA } from "./dati"
 
 // The archive's two views: cards or list.
 const VISTE = ["carte", "elenco"] as const
+// The view shown, kept in the address: cards or list.
 type Vista = (typeof VISTE)[number]
 // Le icone delle due viste (tavola, `visT`).
 const ICONA: Record<Vista, string> = {
@@ -56,6 +57,7 @@ const ID = /^\d+$/
 // Archive criteria whose address values are ids: site, optics, camera.
 const PER_ID: ReadonlySet<ChiaveCriterio> = new Set(["site", "optics", "camera"])
 
+// The values chosen for each archive criterion, read from the address.
 type Scelte = Record<ChiaveCriterio, string[]>
 
 // The archive criteria chosen in the address; ids must be numeric, empty values dropped.

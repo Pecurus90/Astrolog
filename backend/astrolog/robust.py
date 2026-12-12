@@ -57,6 +57,8 @@ CHAUVENET_MIN = 3  # [C Maples et al. 2018, par. 2: at least two distinct values
 
 @dataclass(frozen=True)
 class Bounds:
+    """A relative bound: the median, its Qn and the low and high limits around it."""
+
     median: float
     qn: float
     low: float

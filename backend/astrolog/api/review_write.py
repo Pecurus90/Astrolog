@@ -48,6 +48,8 @@ _CONSTRAINT_CODES = {  # a violated database constraint, by its text, as the ref
 
 @dataclass(slots=True)
 class Applied:
+    """What writing To confirm's answers did: answers written, frames to requeue, side effects."""
+
     changed: int = 0
     requeued: set[int] = field(default_factory=set)
     none_filter_existed: bool = False  # a "no filter" answer joined the row already there

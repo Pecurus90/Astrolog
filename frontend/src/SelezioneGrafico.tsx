@@ -10,12 +10,14 @@ import { Pillola } from "./componenti/Pillola"
 import { type Chiave, giornoDelMese, oraDelSito, t } from "./i18n"
 import { type FrameG, type Stato, daScartare, nomeMisura, statoDi, valore } from "./SelezioneDati"
 
+/** The pill under the hovered frame: the row's verdict as outcome, sign, text with the bound. */
 export interface Giudizio {
   es: "buona" | "avviso" | "no"
   s: string
   t: string
 }
 
+/** The "Usa ..." pill: the hovered value as the group's bound, where it goes, and the click. */
 export interface Usa {
   l: string
   aria: string
@@ -91,6 +93,7 @@ function classePunto(k: Stato, acceso: boolean): string {
   return k === "aside" ? "al-sel__punto al-sel__punto--scartata" : "al-sel__punto"
 }
 
+// The selection chart's size in its own units: width, chart height, plot edges, top and axis.
 interface Geometria {
   W: number
   Hc: number

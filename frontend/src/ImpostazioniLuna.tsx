@@ -11,6 +11,7 @@ import type { Range } from "./api/tipi"
 import { type Chiave, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
+// The Moon rule's saved values: good and limit lit percent, the altitude from which it counts.
 type Valori = { buona: number; limite: number; sopra: number }
 
 /** The altitude as the board writes it: the horizon in words, the others in degrees. */

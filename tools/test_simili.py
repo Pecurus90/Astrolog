@@ -5,6 +5,7 @@ prova che lo strumento la mette in cima ai simili per nome, descrizione e corpo,
 come nuove solo le funzioni che il catalogo di partenza non aveva.
 """
 
+import dataclasses
 import os
 import sys
 
@@ -160,3 +161,96 @@ def test_answered_different_passes_reuse_or_an_empty_reason_does_not():
     assert "la nuova va tolta" in simili.check(_ranked(), simili.read_answers(reuse))[0]
     empty = text.replace("diversa perche' altro conto", "diversa perche'", 1)
     assert len(simili.check(_ranked(), simili.read_answers(empty))) == 1
+
+
+def _shaped(item, fields):
+    return dataclasses.replace(item, fields=frozenset(fields))
+
+
+MODELS = "backend/astrolog/api/models.py"
+MODEL = _shaped(
+    _fn(
+        "ArchiveRow",
+        "One confirmed object of the archive.",
+        "class ArchiveRow(BaseModel):\n    name: str\n    hours: float\n    filters: list[str]\n"
+        "    finished: bool\n    start_time: str",
+        file=MODELS,
+        kind=cc.Kind.CLASS,
+    ),
+    {"name", "hours", "filters", "finished", "start_time"},
+)
+
+
+def test_a_copied_type_with_other_words_is_owed_by_its_fields(capsys):
+    """**La prova che conta.** Un tipo scritto a mano con i campi di una risposta dell'API, parole
+    e nomi diversi: per testo non e' fra i 5, per campi si', e senza risposta e' rosso."""
+    fields = "name hours filters finished startTime"
+    decoys = [
+        _fn(f"VoceElenco{i}", "Riga della tabella.", f"type VoceElenco{i} = {{ {fields} }}")
+        for i in range(6)
+    ]
+    copy = _shaped(
+        _fn(
+            "VoceElenco",
+            "Riga della tabella.",
+            "type VoceElenco = {\n  name: string\n  hours: number\n  filters: string[]\n"
+            "  finished: boolean\n  startTime: string\n}",
+            file="frontend/src/Elenco.tsx",
+            kind=cc.Kind.TYPE,
+        ),
+        {"name", "hours", "filters", "finished", "startTime"},
+    )
+    ranked = simili.rank([copy], [*decoys, MODEL])
+    closest = [item for _, item in ranked[copy]]
+    assert MODEL not in closest[:5], "not among the five by text"
+    assert closest[-1] == MODEL, "after the five by text, by its fields"
+    owed = simili.check(ranked, {})
+    assert f"frontend/src/Elenco.tsx VoceElenco -> {MODEL.file} ArchiveRow: " in owed
+    assert "campi in comune: 5 su 5" in capsys.readouterr().out
+
+
+def test_few_or_far_fields_are_no_similar():
+    """Un campo solo (`name`) o meno di meta' dei campi in comune non e' una forma copiata."""
+    one = _shaped(_fn("Named", "Has a name.", "", kind=cc.Kind.CLASS), {"name"})
+    far = _shaped(_fn("Far", "Far.", "", kind=cc.Kind.TYPE), {"name", "hours", "a", "b", "c", "d"})
+    assert simili.by_fields(one, [MODEL]) == []
+    assert simili.by_fields(far, [MODEL]) == []
+    near = _shaped(_fn("Near", "Near.", "", kind=cc.Kind.TYPE), {"name", "hours", "filters"})
+    assert simili.by_fields(near, [MODEL, far]) == [(0.6, MODEL)]
+
+
+def test_a_method_is_touched_when_its_code_changes_not_its_docstring():
+    """Il corpo di un metodo e' rientrato: il confronto lo legge dentro la sua classe."""
+    body = (
+        '    def go(self):\n        """{}"""\n        sql = """\nSELECT {}\n"""\n        return sql'
+    )
+    base = [_fn("A.go", "Old.", body.format("Old.", 1), kind=cc.Kind.METHOD)]
+    same = [_fn("A.go", "New.", body.format("New.", 1), kind=cc.Kind.METHOD)]
+    other = [_fn("A.go", "Old.", body.format("Old.", 2), kind=cc.Kind.METHOD)]
+    assert simili.touched(same, base) == []
+    assert [i.name for i in simili.touched(other, base)] == ["A.go"]
+
+
+def test_a_docstring_in_place_of_pass_or_ellipsis_is_no_rewrite():
+    """Dare la descrizione a un metodo di Protocol (`...`) o a un'eccezione (`pass`) non cambia
+    il codice: il commit delle descrizioni chiedeva risposte per cinque voci intatte."""
+    base = [
+        _fn("P.get", "", "    def get(self, key): ...", kind=cc.Kind.METHOD),
+        _fn("Oops", "", "class Oops(Exception):\n    pass", kind=cc.Kind.CLASS),
+    ]
+    current = [
+        _fn("P.get", "Key.", '    def get(self, key):\n        """Key."""', kind=cc.Kind.METHOD),
+        _fn("Oops", "Raised.", 'class Oops(Exception):\n    """Raised."""', kind=cc.Kind.CLASS),
+    ]
+    assert simili.touched(current, base) == []
+
+
+def test_a_type_and_a_function_of_one_name_are_two_items():
+    """In TS tipo e valore hanno nomi separati: `type Via` e `function Via` nello stesso file non
+    si coprono, e il file intatto non chiede risposte per il tipo."""
+    file = "frontend/src/Siti.tsx"
+    items = [
+        _fn("Via", "Row.", "type Via = { name: string }", file=file, kind=cc.Kind.TYPE),
+        _fn("Via", "Row.", "function Via() { return null }", file=file, kind=cc.Kind.COMPONENT),
+    ]
+    assert simili.touched(items, items) == []

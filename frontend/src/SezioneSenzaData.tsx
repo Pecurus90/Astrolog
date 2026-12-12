@@ -7,8 +7,11 @@ import { provaDegliOggetti, provaDegliStrumenti } from "./Soggetti"
 import type { components } from "./api/schema"
 import { dueCifre, notte, t } from "./i18n"
 
+// A folder of frames that do not say when they were taken, with the setup's nights to pick from.
 type Cartella = components["schemas"]["UndatedFolder"]
+// The answer about an undated folder: the evening, the night's date on the site.
 type Risposta = components["schemas"]["UndatedEdit"]
+// How the evening is given: a written date, or one of the setup's nights.
 type Modo = "data" | "notte"
 
 /**

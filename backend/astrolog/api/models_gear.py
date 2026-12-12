@@ -169,6 +169,8 @@ class OffsetBias(BaseModel):
 
 
 class OffsetBiasIn(BaseModel):
+    """Request to declare a camera's bias in ADU at one offset its light frames write."""
+
     offset: int | None = Field(ge=0)
     bias_adu: float = Field(gt=0, description="A bias of zero is no bias: it is not declared.")
 
@@ -361,6 +363,9 @@ class FieldBox(BaseModel):
 
 
 class GearList(BaseModel):
+    """Answer of `GET /gear`: the pieces, rigs and filters, each kind's card fields, and the rigs'
+    fields of view."""
+
     instruments: list[InstrumentOnPage]
     rigs: list[RigOnPage]
     filters: list[FilterOnPage]

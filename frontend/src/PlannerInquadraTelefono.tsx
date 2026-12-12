@@ -34,7 +34,9 @@ import { PillolaDelCampo } from "./PlannerInquadraSetup"
 import { type Inquadra, useInquadra } from "./PlannerInquadraStato"
 import { SezioneStanotte } from "./PlannerInquadraStanotte"
 
+// How far the phone's plan sheet is open: folded, half, or full.
 type Altezza = "chiuso" | "meta" | "pieno"
+// A tab of the phone's plan sheet: tonight, season, frames to shoot.
 type Sezione = "notte" | "stagione" | "frame"
 
 // [T] Planner v84 563, 559: the ruler opens full, folds after 4,5 s; after a drag 3,5 s

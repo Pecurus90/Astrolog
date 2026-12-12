@@ -7,11 +7,13 @@ import { conUnita, disegnate, type Notte } from "./MeteoDati"
  * each event, its minute and its numbers; here a sentence is chosen, never an event made.
  */
 
+/** One event of the night's story to the minute: verdict change, clouds, Moon, planet, wind. */
 export type Evento = Notte["events"][number]
 
 /** How the dot beside the time looks: the verdict's word, the unknown, the Sun, the Moon, a ring. */
 export type Punto = Livello | "ignoto" | "sole" | "luna" | "anello"
 
+/** An event as the story's row shows it: time, sentence, subline, dot, label for who listens. */
 export type RigaDellEvento = {
   /** Unique within the night: the minute and the kind, with the planet. */
   chiave: string

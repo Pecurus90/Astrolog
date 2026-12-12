@@ -7,6 +7,7 @@ import type { Chiave } from "./i18n"
  * un genere che non possiedi. I moduli che li disegnano sono `ModuloDelPezzo` e `NuovoPezzo`.
  */
 
+/** One field a piece's card asks for, as `GET /gear` lists them per kind in reading order. */
 export type CampoScheda = GearList["cards"][string][number]
 
 /** Come si chiama **uno** strumento di ogni genere -- al singolare: e' il nome di una cosa sola, non

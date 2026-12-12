@@ -5,6 +5,7 @@ import { mancanza } from "./contiDelSetup"
 import { decimali, t } from "./i18n"
 import type { Notte } from "./MeteoDati"
 
+// A setup against the night's forecast seeing: its sampling, and the worst hour against its floor.
 type Setup = Notte["setups"][number]
 
 // the sampling's pill (board v82, DECISIONI v16): ideal is good, under and over uncertain

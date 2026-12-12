@@ -22,6 +22,7 @@ import { CartaScansione } from "./ImpostazioniScansione"
 import { numero, t } from "./i18n"
 import { useRadiceDati } from "./radiceDati"
 
+// A registered folder: root, name, whether it answers now, frames present.
 type Cartella = components["schemas"]["FolderOut"]
 
 /**
@@ -73,6 +74,7 @@ export function Cartelle() {
   )
 }
 
+// The folder hook shared with the Wizard: probe, chosen path, add and move gestures.
 type Stato = ReturnType<typeof useCartelle>
 
 // Card of the watched folders in Settings: one row each, one row open at a time.

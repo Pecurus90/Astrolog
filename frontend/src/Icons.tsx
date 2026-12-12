@@ -57,6 +57,7 @@ const PATHS = {
   ),
 } as const
 
+// The name of one shell icon (navigation, pages) in the sprite.
 export type IconName = keyof typeof PATHS
 
 /** I segni delle misure (`i-m-*`, tavole del Meteo): portano il loro tratto, come il segno del sito. */

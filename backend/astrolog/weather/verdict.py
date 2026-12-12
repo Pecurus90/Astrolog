@@ -53,6 +53,8 @@ def shown_cloud_pct(cloud_pct: float | None) -> int | None:
 
 
 class Window(StrEnum):
+    """The part of the night the verdict judges: dark, past nautical twilight, or Sun down."""
+
     DARK = "dark"
     NAUTICAL = "nautical"
     SUN_DOWN = "sun_down"
@@ -72,16 +74,19 @@ class Hour:
 
     @property
     def dark_share(self) -> float:
+        """Share of the hour with the Sun below -18 degrees, else 1 or 0 from its sky band."""
         return self.dark if self.dark is not None else float(self.sky == Sky.DARK)
 
     @property
     def nautical_share(self) -> float:
+        """Share of the hour with the Sun below -12 degrees, else 1 or 0 from its sky band."""
         if self.nautical is not None:
             return self.nautical
         return float(self.sky in (Sky.ASTRONOMICAL, Sky.DARK))
 
     @property
     def down_share(self) -> float:
+        """Share of the hour with the Sun below the horizon, else 1 or 0 from its sky band."""
         return self.down if self.down is not None else float(self.sky not in (None, Sky.DAY))
 
     def row(self) -> dict[str, Any]:

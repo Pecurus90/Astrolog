@@ -11,6 +11,8 @@ from .models_review_groups import GearFilterAnswer, MosaicAnswer, TypelessAnswer
 
 
 class BandIn(BaseModel):
+    """A band written on a filter's card, with its width in nm if the maker gives it."""
+
     band: Band
     width_nm: float | None = None
 
@@ -35,6 +37,8 @@ class FilterCorrection(FilterSpecs):
 
 
 class FilterEdit(FilterCorrection):
+    """An answer on a filter of To confirm, by its id: its card, a merge, or "it is no filter"."""
+
     id: int
     is_none: bool | None = None
 
@@ -193,6 +197,8 @@ class ReviewApply(BaseModel):
 
 
 class ReviewApplied(BaseModel):
+    """Answer of `POST /review/apply`: answers written, frames requeued, whether work restarted."""
+
     changed: int = Field(description="Answers written.")
     requeued: int = Field(
         description="Frames put back in the queue because the answer concerns them."

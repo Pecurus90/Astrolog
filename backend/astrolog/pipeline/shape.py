@@ -33,6 +33,8 @@ type Record = np.void | np.ndarray  # one detection of sep's structured array
 
 
 class ShapeKind(StrEnum):
+    """How the star shape was got: a Moffat fit, moments when the fit failed, or unmeasurable."""
+
     FITTED = "fitted"  # the Moffat fit held
     ESTIMATED = "estimated"  # the fit failed: sep's moments, said on the row
     UNMEASURABLE = "unmeasurable"  # doughnuts, or lines (eccentricity from 0.99)
@@ -49,6 +51,9 @@ class Spread:
 
 @dataclass(frozen=True)
 class Shape:
+    """Star shape of a frame: kind, stars used, FWHM, eccentricity, angle, PSF residual and
+    spread."""
+
     kind: ShapeKind
     stars: int  # stars the values are the robust mean of; unmeasurable: stars looked at
     fwhm_px: float | None  # geometric mean of the two axes, sensor pixels

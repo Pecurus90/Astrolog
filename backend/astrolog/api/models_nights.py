@@ -151,6 +151,8 @@ class CriterionOption(BaseModel):
 
 
 class Criterion(BaseModel):
+    """One filter of the Nights list (year, site, setup, ...) with its options and their counts."""
+
     key: Literal["year", "site", "setup", "filter", "constellation", "sky"]
     options: list[CriterionOption] = Field(description="In the order the page shows them.")
 
@@ -165,6 +167,8 @@ class MonthSum(BaseModel):
 
 
 class NightList(Page[Night]):
+    """Answer of `GET /nights`: a page of nights with criteria, month sums, totals, what waits."""
+
     criteria: list[Criterion] = Field(description="In the sheet's order.")
     empty: Literal["no_folders", "no_frames", "no_site", "reading", "waiting"] | None = Field(
         description="Why the archive has no nights at all; null when it has some. The site comes "
@@ -188,12 +192,16 @@ class NightList(Page[Night]):
 
 
 class DayNight(BaseModel):
+    """One night in a calendar day: its id, its site, its weather verdict."""
+
     id: int
     site: str
     verdict: Verdict | None = Field(description="Null without the night's weather.")
 
 
 class CalendarDay(BaseModel):
+    """A day of the Nights' calendar that has nights: its number, colour and nights."""
+
     day: int
     verdict: Verdict | None = Field(
         description="The day's colour: its best night's verdict; null when none has weather."

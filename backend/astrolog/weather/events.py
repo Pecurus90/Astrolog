@@ -17,6 +17,8 @@ from .verdict import Hour, window
 
 
 class Group(StrEnum):
+    """The family of a night event: Sun, sky, verdict, measure, Moon, shooting or planet."""
+
     SUN = "sun"
     SKY = "sky"
     VERDICT = "verdict"
@@ -27,6 +29,9 @@ class Group(StrEnum):
 
 
 class Kind(StrEnum):
+    """What a night event is: sunset, dark, clouds, rain, dew, gusts, seeing, Moon or planet
+    moments."""
+
     SUNSET = "sunset"
     DARK_START = "dark_start"
     DARK_END = "dark_end"

@@ -6,12 +6,16 @@ import type { components } from "./api/schema"
 import { type Chiave, numero, oreEMinuti, t } from "./i18n"
 import { ICONE, type Icona } from "./iconeDeiPezzi"
 
+// Every OpenAPI schema; the gear index picks GearList and InstrumentOnPage from it.
 type Schema = components["schemas"]
+// Answer of `GET /gear` that the index counts its groups and rigs from.
 type Pagina = Schema["GearList"]
+// A piece of gear, counted into its kind's group in the index.
 type Pezzo = Schema["InstrumentOnPage"]
 
 /** What the detail shows: a rig by id, or a group by kind (`filter` for the filters). */
 export type Scelta = { setup: number } | { gruppo: Gruppo }
+/** A group of the gear index: one per piece kind, plus the filters. */
 export type Gruppo = Pezzo["kind"] | "filter"
 
 // [T] Attrezzatura.dc.html `GRUPPI` (426) and `ICT` (423): order, title and icon of each group

@@ -10,12 +10,17 @@ from ..measure_list import Silent
 
 
 class PreviewState(StrEnum):
+    """Whether a frame's preview is ready, will be written next round, or never."""
+
     READY = "ready"
     LATER = "later"  # not written yet: the next round writes it
     NONE = "none"  # never: `reason` says why
 
 
 class PreviewReason(StrEnum):
+    """Why a frame has no preview: compressed, colour matrix not RGB, unsupported, unreadable,
+    gone."""
+
     FZ = "fz"  # tile-compressed, not read yet
     COLOURS = "colours"  # a colour matrix not R G B
     NOT_SUPPORTED = "not_supported"  # pixels AstroLog cannot read (float, cube): as the Misure

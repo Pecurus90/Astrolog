@@ -30,6 +30,8 @@ _FIELDS = ("gain", "offset", "binning")  # the numbers a camera's band start hol
 
 
 class CameraStart(BaseModel):
+    """A Gear camera's N.I.N.A. starting gain, offset, binning for broadband and narrowband."""
+
     camera_id: int
     camera_name: str
     colour: bool = Field(
@@ -41,10 +43,14 @@ class CameraStart(BaseModel):
 
 
 class CameraStarts(BaseModel):
+    """Answer of `/settings/nina/cameras`: every camera's starts that Crea's rows begin from."""
+
     cameras: list[CameraStart] = Field(description="Every camera of Gear, by name.")
 
 
 class StartIn(Start):
+    """Request writing one camera's start for one band whole; a null field clears it."""
+
     camera_id: int
     band: Literal["broad", "narrow"]
 

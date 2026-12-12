@@ -45,12 +45,16 @@ class SiteSkyMeasured(BaseModel):
 
 
 class SkyMonthMark(BaseModel):
+    """One month of the site's measured sky: whether its frames measured the sky in it."""
+
     year: int
     month: int = Field(ge=1, le=12)  # [C Gregorian calendar]
     measured: bool
 
 
 class SiteOut(BaseModel):
+    """An observing site: coordinates, elevation, time zone, sky, nights, horizon, empty fields."""
+
     id: int
     name: str
     latitude: float
@@ -102,12 +106,16 @@ class SiteHorizon(BaseModel):
 
 
 class SiteList(Page[SiteOut]):
+    """The observing sites, paged, with the sky brightness range a site may be given."""
+
     sqm_range: "Range" = Field(
         description="The believable sky brightness, both ends included: outside is a 422."
     )
 
 
 class SiteCreate(BaseModel):
+    """Request to add a site: name, coordinates, optional elevation and sky, whether it is home."""
+
     name: str = Field(min_length=1)
     latitude: float = Field(ge=-90, le=90)  # [C geographic latitude]
     longitude: float = Field(ge=-180, le=180)  # [C geographic longitude]
@@ -139,6 +147,8 @@ class SiteEdit(BaseModel):
 
 
 class SiteDeleted(BaseModel):
+    """Answer of deleting a site with no nights: its id."""
+
     site_id: int
     deleted: bool
 
@@ -170,11 +180,15 @@ class PlaceList(BaseModel):
 
 
 class Range(BaseModel):
+    """A numeric setting's allowed bounds, both ends included: a write outside is `out_of_range`."""
+
     min: int
     max: int
 
 
 class SettingsOut(BaseModel):
+    """Answer of the settings routes: saved values, what is missing, defaults, ranges, theme now."""
+
     values: dict[str, str | int | None]
     wizard_done: bool = Field(
         description='The stamp is there: a written fact, not "it looks empty".'
@@ -203,6 +217,8 @@ class SettingsOut(BaseModel):
 
 
 class ThemeNowOut(BaseModel):
+    """The theme the automatic mode shows now at the home site, and when it next changes."""
+
     mode: Literal["scuro", "chiaro"]
     until: str | None = Field(
         description="The next change, ISO in the site's zone: read again then. None in a polar "
@@ -264,6 +280,8 @@ class BackupCounts(BaseModel):
 
 
 class SkyKeyIn(BaseModel):
+    """Request with the light-pollution map service key to try and save; empty removes it."""
+
     key: str | None
 
 

@@ -37,6 +37,7 @@ export function Pigre({
   )
 }
 
+// The boundary's props: the current path, the window's close if any, first start or not.
 type Dati = {
   dove: string
   onChiudi: (() => void) | undefined
@@ -44,18 +45,22 @@ type Dati = {
   children: ReactNode
 }
 
+// Error boundary around lazy pages: a file that did not arrive becomes a retry notice.
 class Confine extends Component<Dati, { errore: unknown }> {
   override state: { errore: unknown } = { errore: undefined }
 
+  // keeps the error a child threw, so render shows the notice instead
   static getDerivedStateFromError(errore: unknown) {
     return { errore }
   }
 
+  // another page clears a kept error: the new page gets its own try
   override componentDidUpdate(prima: { dove: string }) {
     if (prima.dove !== this.props.dove && this.state.errore !== undefined)
       this.setState({ errore: undefined })
   }
 
+  // the children, the not-loaded notice for a missing file, or the error rethrown
   override render() {
     const { errore } = this.state
     if (errore === undefined) return this.props.children

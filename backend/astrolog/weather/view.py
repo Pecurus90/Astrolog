@@ -44,6 +44,8 @@ _SKY_ROWS = (
 
 @dataclass(frozen=True, slots=True)
 class _Night:
+    """One forecast night as read for the page: model, fetch time, hours and summary."""
+
     night: str
     model: str
     fetched_at: str

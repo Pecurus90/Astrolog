@@ -31,6 +31,7 @@ const VERSI = {
   distruttivo: "as-bottone as-bottone--distruttivo",
 }
 
+/** The props every button takes, pressed or link: strength, size, spoken name, content. */
 type Comune = {
   verso?: keyof typeof VERSI
   /** Dentro una riga i bottoni sono piccoli: la riga e' alta quanto una riga. */
@@ -65,6 +66,7 @@ type Premuto = Comune & {
   /** Al lavoro: il foglio gli mette il segno dell'attesa, e chi ascolta lo sente occupato. */
   occupato?: boolean
 }
+/** A button that goes to an address (`a`): drawn as a link, never disabled nor a toggle. */
 type Portato = Comune & {
   a: string
   onClick?: never

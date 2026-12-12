@@ -19,6 +19,8 @@ Key = Annotated[str, Query(max_length=500)]  # [T] three names and a focal lengt
 
 
 class StartFilterOut(BaseModel):
+    """A filter of a setup in the selection's starts: its key, name, passband, FWHM unit."""
+
     key: str = Field(description="The filter's key for the other routes; '' without a filter.")
     name: str | None = Field(description="Null: frames without a filter.")
     passband: str | None
@@ -26,6 +28,8 @@ class StartFilterOut(BaseModel):
 
 
 class StartSetupOut(BaseModel):
+    """A setup in the selection's starts: its key, name, filters, and whether a start was saved."""
+
     key: str = Field(description="The setup's key for the other routes; it stays across scans.")
     name: str | None
     changed: bool = Field(description="A start or the formula saved here: Rimetti is on.")
@@ -33,10 +37,14 @@ class StartSetupOut(BaseModel):
 
 
 class StartSetupsOut(BaseModel):
+    """Answer of `GET /selection/starts`: the setups with groups in the selection, with filters."""
+
     setups: list[StartSetupOut] = Field(description="The setups with a group in the selection.")
 
 
 class StartRuleOut(BaseModel):
+    """A setup and filter's start row on one measure, beside the app's own start."""
+
     measure: Measure
     enabled: bool
     kind: Kind
@@ -47,11 +55,15 @@ class StartRuleOut(BaseModel):
 
 
 class StartExpressionOut(BaseModel):
+    """A setup's saved discard formula: its text and whether it is on."""
+
     text: str
     enabled: bool
 
 
 class StartRowsOut(BaseModel):
+    """A setup and filter's start rows and the setup's formula, as read or just saved."""
+
     rules: list[StartRuleOut] = Field(description="In the board's order.")
     expression: StartExpressionOut | None = Field(description="The setup's; null: none.")
 

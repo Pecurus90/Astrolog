@@ -21,6 +21,8 @@ from .verdict import (
 
 
 class Measure(StrEnum):
+    """A weather quantity the night is judged on: clouds, rain, wind, dew, seeing, Moon and more."""
+
     CLOUD = "cloud"
     CLOUD_LOW = "cloud_low"
     RAIN = "rain"
@@ -514,6 +516,8 @@ def measures(hours: Sequence[Hour], summary: Summary, rule: levels.MoonRule) -> 
 
 @dataclass(frozen=True, slots=True)
 class ScaleOut:
+    """One quantity's thresholds for the page's scale: its steps and whether lower is worse."""
+
     code: Measure
     steps: list[Step]
     lower_is_worse: bool

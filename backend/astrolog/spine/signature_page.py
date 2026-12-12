@@ -53,6 +53,7 @@ class _Read:
 
     @classmethod
     def of(cls, conn: sqlite3.Connection) -> "_Read":
+        """Reads what every card looks up once: instrument names, colour, focals, filter ids."""
         return cls(
             name=decl.instrument_namer(conn),
             colour=colour_reader(conn),

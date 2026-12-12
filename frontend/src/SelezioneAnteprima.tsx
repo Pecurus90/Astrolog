@@ -13,8 +13,11 @@ import { Pillola } from "./componenti/Pillola"
 import type { Formato } from "./componenti/Tema"
 import { type Chiave, t } from "./i18n"
 
+// The preview's zoom: the whole frame, its centre, or its four corners.
 export type Ingrandimento = "intero" | "centro" | "angoli"
+// Which preview picture to fetch: the frame's own stretch, the group's shared one, or the tiles.
 type View = components["schemas"]["View"]
+// Whether a frame's previews are ready, coming later or never, and why.
 type PreviewOut = components["schemas"]["PreviewOut"]
 
 // API route of a frame's preview image in one view
@@ -23,6 +26,7 @@ const TENUTE = 24 // [T] foto in memoria: il blink a 0,1 s e il frame dopo, senz
 // px of horizontal swipe that moves to the next or previous frame
 const SWIPE_PX = 50 // [D tavola v82: PV.te, 50 px]
 
+// A fetched preview ready to show: its object URL and aspect ratio.
 interface Foto {
   src: string
   /** Lato largo su lato alto: il riquadro prende la forma della foto. */

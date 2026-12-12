@@ -1,5 +1,5 @@
-// Top-level functions, components and constants of the given files, for tools/catalogo_codice.py.
-// Prints one JSON array: {file, name, kind, start, end}, 1-based lines; the comments Python reads.
+// Top-level functions, components, constants, types and classes with their methods, for
+// tools/catalogo_codice.py. One JSON array: {file, name, kind, start, end, fields}, 1-based lines.
 const fs = require("fs")
 const ts = require("typescript")
 
@@ -22,6 +22,39 @@ function kindOf(node, name, isFunction) {
   return /^[A-Z]/.test(name) && hasJsx(node) ? "component" : "function"
 }
 
+const nameOf = (member) =>
+  member.name && (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))
+    ? member.name.text
+    : null
+
+// Own fields of a type: members of an object, strings of a union of literals; aliases have none.
+function typeFields(node) {
+  if (ts.isParenthesizedTypeNode(node)) return typeFields(node.type)
+  if (ts.isTypeLiteralNode(node)) return node.members.map(nameOf).filter(Boolean)
+  if (ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal)) return [node.literal.text]
+  if (ts.isUnionTypeNode(node) || ts.isIntersectionTypeNode(node))
+    return node.types.flatMap(typeFields)
+  return []
+}
+
+function fieldsOf(statement) {
+  if (ts.isInterfaceDeclaration(statement)) return statement.members.map(nameOf).filter(Boolean)
+  if (ts.isTypeAliasDeclaration(statement)) return typeFields(statement.type)
+  if (ts.isEnumDeclaration(statement)) return statement.members.map(nameOf).filter(Boolean)
+  return statement.members.filter(ts.isPropertyDeclaration).map(nameOf).filter(Boolean)
+}
+
+const isMethod = (member) =>
+  ts.isMethodDeclaration(member) ||
+  ts.isConstructorDeclaration(member) ||
+  ts.isGetAccessorDeclaration(member) ||
+  ts.isSetAccessorDeclaration(member)
+
+const isType = (statement) =>
+  ts.isInterfaceDeclaration(statement) ||
+  ts.isTypeAliasDeclaration(statement) ||
+  ts.isEnumDeclaration(statement)
+
 function declarations(file) {
   const text = fs.readFileSync(file, "utf8")
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
@@ -33,22 +66,33 @@ function declarations(file) {
       .join(" ")
       .trim()
   const found = []
-  const push = (node, name, isFunction) =>
-    found.push({
-      file,
-      name,
-      kind: kindOf(node, name, isFunction),
-      start: lineOf(node.getStart(source)),
-      end: lineOf(node.getEnd()),
-      trailing: trailingOf(node),
-    })
+  const span = (node) => [lineOf(node.getStart(source)), lineOf(node.getEnd())]
+  const push = (node, name, kind, extra) => {
+    const [start, end] = span(node)
+    found.push({ file, name, kind, start, end, trailing: trailingOf(node), ...extra })
+  }
   for (const statement of source.statements) {
     if (ts.isFunctionDeclaration(statement) && statement.body) {
-      push(statement, statement.name ? statement.name.text : "default", true)
+      const name = statement.name ? statement.name.text : "default"
+      push(statement, name, kindOf(statement, name, true))
     } else if (ts.isVariableStatement(statement)) {
       for (const declaration of statement.declarationList.declarations) {
         if (!ts.isIdentifier(declaration.name)) continue
-        push(statement, declaration.name.text, isFunctionLike(declaration.initializer))
+        const name = declaration.name.text
+        push(statement, name, kindOf(statement, name, isFunctionLike(declaration.initializer)))
+      }
+    } else if (isType(statement)) {
+      push(statement, statement.name.text, "type", { fields: fieldsOf(statement) })
+    } else if (ts.isClassDeclaration(statement) && statement.name) {
+      const methods = statement.members.filter(isMethod)
+      // a method is its own item: the class's body leaves its lines out
+      push(statement, statement.name.text, "class", {
+        fields: fieldsOf(statement),
+        skip: methods.map(span),
+      })
+      for (const method of methods) {
+        const own = ts.isConstructorDeclaration(method) ? "constructor" : nameOf(method)
+        push(method, `${statement.name.text}.${own}`, "method")
       }
     }
   }

@@ -19,6 +19,7 @@ export interface Chiuso {
 
 const PUNTO = " · " // glifo-ok: punto della tavola
 
+// A row of the first-run summary: step, what was given, whether given, needs attention.
 interface Riga {
   voce: string
   valore: string

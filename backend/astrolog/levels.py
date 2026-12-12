@@ -8,6 +8,8 @@ from .twilight import RISESET_DEG
 
 
 class Verdict(StrEnum):
+    """Go, marginal or no-go: one word for a measure, a weather hour and a frame alike."""
+
     GO = "go"
     MARGINAL = "marginal"
     NOGO = "nogo"
@@ -54,6 +56,8 @@ def broadband_dark_s(lit_pct: float, dark_s: float, moonless_s: float, rule: Moo
 
 
 class SamplingClass(StrEnum):
+    """How a rig's image scale samples the seeing: under, ideal or over."""
+
     UNDER = "under"
     IDEAL = "ideal"
     OVER = "over"

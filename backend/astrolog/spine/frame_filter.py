@@ -52,6 +52,8 @@ _ADOPT = "UPDATE filters SET standard = ?, passband = ? WHERE id = ?"  # Gives a
 
 
 class Spelled(NamedTuple):
+    """What the scan wrote of a filter name: standard form, name, and whether an answer said it."""
+
     standard: str | None
     name: str | None
     answered: bool

@@ -43,12 +43,16 @@ class FoundPiece(BaseModel):
 
 
 class FoundSite(BaseModel):
+    """A site the search found by name, with how many nights it has."""
+
     id: int
     name: str
     nights: int
 
 
 class Found[Item](BaseModel):
+    """One group of the bar's search results: the first few found, and how many in all."""
+
     items: list[Item]
     total: int = Field(description="How many in all: `items` are the first few.")
 
@@ -71,6 +75,8 @@ class NightsWhy(BaseModel):
 
 
 class FoundNights(Found[FoundNight]):
+    """The nights the search found, with why: the dates read or the objects shot in them."""
+
     why: NightsWhy | None = Field(description="Null when no night is found.")
 
 
@@ -84,6 +90,8 @@ class SearchExamples(BaseModel):
 
 
 class SearchResult(BaseModel):
+    """Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints."""
+
     objects: Found[FoundObject]
     nights: FoundNights
     gear: Found[FoundPiece]

@@ -21,10 +21,12 @@ import { useRadiceDati } from "./radiceDati"
 
 // What the app lacks, with the API's generated codes.
 type Manca = components["schemas"]["SettingsOut"]["missing"]
+// The registered folders (`GET /folders`), read from the cache to tell the folders step is done.
 type Cartelle = components["schemas"]["FolderList"]
 
 // tavola v82 order: the theme after the site, ASTAP last and only when missing
 const PASSI = ["nome", "sito", "tema", "cartelle", "seeing"] as const
+// A first-run step: name, site, theme, folders, services, or ASTAP when it is missing.
 type Passo = (typeof PASSI)[number] | "astap"
 
 // name of each first-run step: name, site, theme, folders, services, solver

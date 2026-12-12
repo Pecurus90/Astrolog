@@ -15,6 +15,9 @@ RECENT = 500  # [T] latest successes only: a new ASTAP or catalogue moves the ti
 
 
 class Mode(StrEnum):
+    """How ASTAP is launched, each with its own learnt time limit: with a position hint, or
+    blind."""
+
     HINTED = "hinted"
     BLIND = "blind"
 

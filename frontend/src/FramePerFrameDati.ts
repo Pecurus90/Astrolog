@@ -54,6 +54,7 @@ export function haZenit(id: string, set: Insieme | undefined): boolean {
   return z !== undefined && statistica(set, z)?.median != null
 }
 
+/** The chart's size in its own units: width, plot edges, height, top and axis, px per bar. */
 export interface Geometria {
   W: number
   x0: number
@@ -110,6 +111,7 @@ export function sullAsse(chiave: string, v: number): string {
   return decimali(v, DUE.has(chiave) ? 2 : 1)
 }
 
+/** One bar as SVG rect attributes, already written as strings with one decimal. */
 export interface Rettangolo {
   x: string
   y: string
@@ -118,6 +120,7 @@ export interface Rettangolo {
   r: string
 }
 
+/** The drawn chart: frames in view, window, bars of both measures, lines, marks, separators. */
 export interface Disegno {
   vis: FrameMisurato[]
   inizio: number
@@ -149,6 +152,7 @@ function segno(f: FrameMisurato, x: number, bot: number): string {
     : `M${x - 2} ${bot - 4}a2 2 0 1 0 4 0a2 2 0 1 0 -4 0`
 }
 
+/** What `disegno` draws from: frames, one or two measures with scales, geometry, window start. */
 export interface Richiesta {
   frames: FrameMisurato[]
   chiavi: string[]

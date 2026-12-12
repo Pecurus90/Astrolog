@@ -12,6 +12,8 @@ type Sky = tuple[float, float]  # RA, Dec J2000 degrees
 
 @dataclass(frozen=True)
 class Footprint:
+    """A solved frame's shape on the sky: scale, mirroring, skew, size in degrees and corners."""
+
     scale_arcsec_px: float
     mirrored: bool
     skew_deg: float

@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent, ReactNode } from "react"
 import { t } from "../i18n"
 import { type Formato, useTema } from "./Tema"
 
+/** One option of a choice control as the caller fills it: word, chosen, click, extras per form. */
 export interface OpzioneScelta {
   /** The word of the option. */
   l: string
@@ -26,6 +27,7 @@ export interface OpzioneScelta {
   href?: string
 }
 
+/** How a choice is drawn: pills, segmented bar, tabs, ticks, answer cards, or a switch. */
 export type FormaScelta =
   "pillole" | "segmentato" | "linguette" | "spunta" | "risposta" | "interruttore"
 
@@ -46,6 +48,7 @@ const FONDI = {
   protagonista: " al-scelta--su-protagonista",
 } as const
 
+// An option prepared by `voce`: ARIA chosen and disabled strings plus its guarded click.
 interface Voce {
   o: OpzioneScelta
   sel: "true" | "false"

@@ -5,7 +5,9 @@ import { costellazione } from "./costellazioni"
 import { type Chiave, alPiu, gradi, nomeDelMese, numero, oraDelSito, t } from "./i18n"
 import { tipoDi } from "./RigaDellArchivio"
 
+// A 45-degree sector of the sky from north, as the Criteri's direction filter sends it.
 type Direction = components["schemas"]["Direction"]
+// One point of the object's track tonight, every 15 minutes while the Sun is down.
 type Punto = PlannerObject["track"][number]
 
 // [T] Planner v84 734: the Criteri's eight sectors, in catalog_sky's order
@@ -139,6 +141,7 @@ export const CAMPI_ALTRI = [
   "ra_min",
   "ra_max",
 ] as const
+// One "other criteria" field: a magnitude, surface brightness, size, Dec or RA bound.
 export type CampoAltro = (typeof CAMPI_ALTRI)[number]
 
 // Planner criteria at start: none set, broadband Moon, all of the archive, ordered by hours

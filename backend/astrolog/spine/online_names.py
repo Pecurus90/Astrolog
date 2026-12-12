@@ -17,6 +17,9 @@ POINT_REACH_ARCMIN = 1.0  # [T]
 
 @dataclass(frozen=True)
 class Lookup:
+    """One name asked online: the answer, its coordinates, type and resolver, the catalog entry it
+    hits."""
+
     key: str
     name: str
     found: bool

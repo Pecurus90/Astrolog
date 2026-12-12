@@ -39,6 +39,9 @@ _GOAL_FILTERS = "SELECT DISTINCT project_id, filter_key FROM project_goals WHERE
 
 @dataclass(frozen=True, slots=True)
 class _Project:
+    """A project whose seasons are computed: id, target, the brightest sky still counted (dark,
+    or nautical twilight for narrowband) and the basis of its months."""
+
     id: int
     target: Target
     twilight: sun.Sky
@@ -83,7 +86,7 @@ def centres(conn: sqlite3.Connection) -> dict[int, Target]:
 
 
 def _projects(conn: sqlite3.Connection, site: Site, year: int) -> list[_Project]:
-    """Each project with a centre: target, darkest twilight allowed, and the basis of its months."""
+    """Each project with a centre: target, brightest sky still counted, basis of its months."""
     prefs = config.read(conn)
     bands = goal_bands(conn)
     out = []

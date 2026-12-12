@@ -3,12 +3,19 @@ import { costellazione } from "./costellazioni"
 import { type Chiave, nessunaDurata, numero, oreEMinuti, t } from "./i18n"
 import { tipoDi } from "./RigaDellArchivio"
 
+// One page of `GET /archive`: the rows that pass the criteria, `total` counting them all.
 export type Elenco = components["schemas"]["ArchiveList"]
+// An archive row: an object or a confirmed mosaic, with its frames, hours, filters, productions.
 export type Riga = components["schemas"]["ArchiveObject"]
+// A criterion the archive bar narrows by, with its counted options.
 export type Criterio = components["schemas"]["ArchiveCriterion"]
+// Which criterion: year, type, constellation, filter, form, site, optics, camera, ...
 export type ChiaveCriterio = Criterio["key"]
+// One option of a criterion, counted with the other choices on.
 export type Voce = Criterio["options"][number]
+// The whole archive whatever the bar asks: the page's head.
 export type Intero = components["schemas"]["ArchiveWhole"]
+// Light frames no object and no mosaic took, shown as one extra card.
 export type Fuori = components["schemas"]["ArchiveUnresolved"]
 
 // Il punto in mezzo che separa i pezzi di una riga (tavola).
@@ -30,6 +37,7 @@ export const CRITERI: readonly ChiaveCriterio[] = [
 
 // Archive sort orders: by name, by hours of integration, most recent first.
 export const ORDINI = ["name", "hours", "recent"] as const
+// The archive's chosen sort order.
 export type Ordine = (typeof ORDINI)[number]
 
 // Text key of each archive sort order's name.
@@ -101,6 +109,7 @@ export function mostra(totale: number): string {
   return t(totale === 1 ? "archive.show.one" : "archive.show", { n: numero(totale) })
 }
 
+// A card's or list row's texts already worded: name, subtitle, hours, frames, badges, filters.
 export interface Pezzi {
   nome: string
   comune: string

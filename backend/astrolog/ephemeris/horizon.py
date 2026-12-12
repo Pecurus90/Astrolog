@@ -26,6 +26,8 @@ class HorizonError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class HorizonFile:
+    """A parsed horizon file: how many pairs it held and its points by azimuth, edges closed."""
+
     # pairs found in the file, before the edges are closed
     read: int
     # sorted by azimuth, from 0 to 360 inclusive

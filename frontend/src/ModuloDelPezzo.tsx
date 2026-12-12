@@ -18,7 +18,9 @@ import type { GearList as Pagina, InstrumentOnPage as Pezzo } from "./api/tipi"
 import { type Chiave, alPiu, numero, numeroNelCampo, t } from "./i18n"
 import { misuraConVirgola, testo } from "./scritto"
 
+// Body of `PATCH /gear/instruments/{id}`: only the changed card fields, or a merge.
 type Scritta = components["schemas"]["InstrumentCorrection"]
+// The piece form's fields as typed, by card field name, all strings.
 export type Bozza = Record<string, string>
 
 // [T] Attrezzatura.dc.html `SCHEMI` (427): the pills, in the board's order

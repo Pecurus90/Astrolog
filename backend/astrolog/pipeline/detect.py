@@ -60,6 +60,8 @@ _EIGHT = np.ones((3, 3), dtype=bool)  # [D 8-connected: diagonal pixels of a sta
 
 @dataclass(frozen=True)
 class Detections:
+    """The stars a detection found: centres, saturation flags, fluxes and boxes, one per star."""
+
     x: np.ndarray  # barycentre on the median copy, columns
     y: np.ndarray  # rows
     saturated: np.ndarray  # bool: CLIPPED_PIXELS sensor pixels at the ceiling; all False unasked

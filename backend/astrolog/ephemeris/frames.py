@@ -13,6 +13,9 @@ from . import bodies, moon
 
 @dataclass(frozen=True, slots=True)
 class MoonAndSun:
+    """Moon and Sun at a frame's time: Moon altitude, distance from the centre, lit fraction, Sun
+    altitude."""
+
     moon_altitude_deg: float  # topocentric, geometric: no refraction
     moon_separation_deg: float | None  # from the frame centre; None: centre unknown
     moon_illumination: float  # 0 new, 1 full; geocentric, as the phase

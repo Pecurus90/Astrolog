@@ -66,6 +66,8 @@ _UPSERT = (
 
 @dataclass(frozen=True)
 class Made:
+    """What the preview stage did for one frame: its outcome and the stretch curve as JSON."""
+
     outcome: str
     curve: str | None  # JSON [[shadows, midtone], ...]
 

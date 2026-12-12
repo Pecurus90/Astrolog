@@ -107,6 +107,7 @@ function quandoLaLuna(m: Misura): string {
   return t(`weather.weighs.moon.${forma}.${m.level}`, valori)
 }
 
+// A row of "what weighs" beside the verdict: measure, pill word, sentence, plottable on the chart.
 type Fattore = {
   code: Codice
   n: string
@@ -385,6 +386,7 @@ export function ComeVa({
   )
 }
 
+// One Weather page measure card, worded for the night or the pointed hour: value, bars, verdict.
 type Carta9 = {
   code: Codice
   nome: string

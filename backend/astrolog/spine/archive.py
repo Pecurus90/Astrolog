@@ -74,6 +74,8 @@ _WRITTEN_STATS = ", ".join(f"r.{c}" for c in STAT_COLUMNS)  # Written stats, SEL
 
 
 class Order(StrEnum):
+    """How the archive list is sorted: by name, by hours, or by most recent night."""
+
     NAME = "name"
     HOURS = "hours"
     RECENT = "recent"

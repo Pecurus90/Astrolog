@@ -159,6 +159,8 @@ def _quiet(values: np.ndarray, key: np.ndarray, under: float, span: tuple[int, i
 
 @dataclass(frozen=True)
 class Mrs:
+    """Multiresolution support noise of a frame: sigma in ADU and the share of pixels it used."""
+
     sigma: float  # the noise, ADU
     ratio: float  # share of the frame's pixels it was taken on (ImageAnalysis NoiseRatio)
 

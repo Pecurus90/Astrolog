@@ -22,8 +22,11 @@ import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 // a number as a form field writes it, empty when missing
 const campoDa = (n: number | null | undefined) => (n == null ? "" : numeroNelCampo(n))
 
+// A card of frames whose files leave out camera, optics or filter, one per header signature.
 type Scheda = components["schemas"]["GearSignature"]
+// The answer on a gear card: a known rig or a written camera, the optics, the filter.
 type Risposta = components["schemas"]["GearEdit"]
+// One of your rigs with a camera, offered as the answer to "which camera took these".
 type Setup = components["schemas"]["RigChoice"]
 
 // La scelta che apre i campi da scrivere, nella camera e nell'ottica.
@@ -34,6 +37,7 @@ const PARTI = {
   ottica: "review.gear.optics.question",
   filtro: "review.gear.filter.question",
 } as const satisfies Record<string, Chiave>
+// Which part of a gear card is asked: camera, optics, or filter.
 type Parte = keyof typeof PARTI
 
 /** Cio' che l'utente ha scelto o scritto sulla scheda, parte per parte. */

@@ -20,6 +20,8 @@ from . import catalog_sky, project_panels, project_read
 
 
 class ListName(StrEnum):
+    """Which planner list to show: the best tonight, the projects, or the objects shot."""
+
     BEST = "best"
     PROJECTS = "projects"
     SHOTS = "shots"
@@ -71,6 +73,8 @@ def type_group(type_code: str | None) -> TypeGroup | None:
 
 
 class CatalogueGroup(StrEnum):
+    """The catalogue choices of the planner's criteria: Messier, NGC, IC, Sharpless or other."""
+
     MESSIER = "messier"
     NGC = "ngc"
     IC = "ic"
@@ -88,6 +92,8 @@ _CATALOGUE_GROUP = {
 
 
 class ArchiveChoice(StrEnum):
+    """Which objects the planner's criteria keep by the archive: all, never shot, or shot."""
+
     ALL = "all"
     NEVER = "never"
     SHOT = "shot"
@@ -113,6 +119,9 @@ def direction_of(azimuth_deg: float) -> Direction:
 
 
 class SkyState(StrEnum):
+    """Whether tonight's written sky is ready, stale and being rewritten, pending, or has no
+    site."""
+
     READY = "ready"
     STALE = "stale"  # written for older thresholds or catalogue: shown, being rewritten
     PENDING = "pending"  # tonight not written yet
@@ -121,6 +130,9 @@ class SkyState(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class Criteria:
+    """The planner's criteria: altitude, duration, Moon band, directions, types, catalogues,
+    archive, fields, magnitude, surface, size and coordinate ranges."""
+
     altitude_deg: int
     duration_min: int
     moon: str = "broad"  # a `catalog_sky.BANDS`
@@ -142,6 +154,9 @@ class Criteria:
 
 @dataclass(frozen=True, slots=True)
 class Entry:
+    """A catalogue object as the planner lists it: names, type, position, size, magnitude,
+    catalogues."""
+
     key: str
     name: str
     common_name: str | None
@@ -164,6 +179,8 @@ class Entry:
 
 @dataclass(frozen=True, slots=True)
 class Shot:
+    """What the archive holds of an object: frames, integration, untimed frames and productions."""
+
     frames: int
     integration_s: float
     untimed: int
@@ -172,6 +189,9 @@ class Shot:
 
 @dataclass(frozen=True, slots=True)
 class Row:
+    """One object of a planner list: entry, minutes visible, highest point, transit, Moon distance,
+    what the archive holds and its project."""
+
     entry: Entry
     visible_min: int | None  # None: tonight not written
     highest_alt: float | None
@@ -184,6 +204,9 @@ class Row:
 
 @dataclass(frozen=True, slots=True)
 class Listing:
+    """A planner list as the page gets it: sky state, night, written altitudes, empty archive,
+    rows."""
+
     state: SkyState
     night: str | None
     altitudes: list[int]  # the altitudes written, the Criteri's choices
@@ -346,6 +369,9 @@ _ORDERS: dict[Order, Callable[[Row], tuple[object, ...]]] = {
 
 @dataclass(frozen=True, slots=True)
 class TonightSky:
+    """Tonight's written sky for the criteria: state, night, altitudes, visible minutes and
+    points."""
+
     state: SkyState
     night: str | None
     altitudes: list[int]

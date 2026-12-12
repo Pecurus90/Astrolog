@@ -24,6 +24,8 @@ WATCHED_TIMEOUT_S = 10  # [C Nielsen 1993: 10 s attention limit]
 
 
 class Failure(StrEnum):
+    """How a network call failed: refused, rate limited, or the service unreachable."""
+
     REFUSED = "refused"
     LIMITED = "limited"
     UNREACHABLE = "unreachable"

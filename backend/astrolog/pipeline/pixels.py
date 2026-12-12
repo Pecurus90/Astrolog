@@ -29,6 +29,8 @@ class Why(StrEnum):
 
 @dataclass(frozen=True)
 class Pixels:
+    """A frame's image read for measuring: float32 data, saturation level and the type's top."""
+
     data: np.ndarray  # float32, rows = NAXIS2, columns = NAXIS1
     saturation: float  # DATAMAX if written, else the type's top after BZERO and BSCALE
     top: float  # the type's top after BZERO and BSCALE: the preview's scale (ADR 0051)
@@ -36,6 +38,8 @@ class Pixels:
 
 @dataclass(frozen=True)
 class Unmeasurable:
+    """A frame whose pixels cannot be read for measuring, with the reason."""
+
     why: Why
 
 

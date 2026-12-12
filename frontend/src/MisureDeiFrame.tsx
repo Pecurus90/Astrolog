@@ -270,6 +270,7 @@ function sotto(x: Tessera, set: Insieme | undefined, chiave: string): string {
   return q
 }
 
+// Why a tile has no median: still measuring, no value, SQM not for this filter, no camera bias.
 type Tace = NonNullable<NonNullable<ReturnType<typeof statistica>>["silent"]>
 
 // la tavola dice "in questa notte": nella finestra dell'oggetto la frase resta senza il luogo

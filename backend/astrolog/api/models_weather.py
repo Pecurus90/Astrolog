@@ -447,6 +447,8 @@ class WeatherRefreshOut(BaseModel):
 
 
 class MeteoblueKeyIn(BaseModel):
+    """Request with the Meteoblue key to try on the account and save; empty removes it."""
+
     key: str | None
 
 

@@ -16,6 +16,8 @@ COLOURS = "colours"  # preview outcome: a matrix not R G B (CYGM), no superpixel
 
 
 class View(StrEnum):
+    """Which preview of a frame to draw: its own stretch, the group's shared one, or the tiles."""
+
     OWN = "own"  # the frame's own curve
     SAME = "same"  # the group's reference curve (ADR 0051)
     TILES = "tiles"  # corners, edges and centre, own curve

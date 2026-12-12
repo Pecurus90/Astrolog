@@ -1,16 +1,17 @@
-"""Similar functions (piano 44.3.2.2): each new or rewritten function, its 5 closest, answered.
+"""Similar items (piano 44.3.2.2, 44.3.2.2.0): each new or rewritten item, its closest, answered.
 
 Uso: python tools/simili.py [--base REF]   esce 1 se un simile non ha risposta o dice "si usa"
 
 REF is PRE_COMMIT_FROM_REF when pre-commit gives it (CI of a push), else HEAD (the commit being
 made); a run with --all-files and no ref, as in a PR, sees nothing touched and checks nothing.
-A function or component is touched when REF has none with its file and name, or had one with
-another code: docstring, comments and formatting don't count. Closeness is the TF-IDF cosine of
-one document per function or component: name, description and body together; words split
-on snake and camel case, so a rewrite in the other language or with other names still
-meets the original by its description and its body.
+An item (function, component, class, method, type; constants aside) is touched when REF has none
+with its file, name and kind, or had one with another code: docstring, comments and formatting don't
+count. Closeness is the TF-IDF cosine of one document per item: name, description and body
+together; words split on snake and camel case, so a rewrite in the other language or with other
+names still meets the original by its description and its body. A class or type also meets, after
+its 5 by text, every class or type sharing half its fields: a hand-written copy of an API shape.
 
-Each touched function and each of its 5 similar is one line of tools/simili_risposte.txt:
+Each touched item and each of its similar is one line of tools/simili_risposte.txt:
   <file> <name> -> <file> <name>: diversa perche' <motivo>
   <file> <name> -> <file> <name>: si usa quella        (blocks: the new one goes)
 An answer, once written, stays: it is the record of why two close functions both exist.
@@ -29,6 +30,10 @@ from pathlib import Path
 import catalogo_codice as cc
 
 TOP = 5
+SHAPED = frozenset({cc.Kind.CLASS, cc.Kind.TYPE})
+# One shared field (`name`) is no shape; half the fields of the two together is a copy to answer.
+MIN_FIELDS = 2
+SAME_FIELDS = 0.5
 ANSWERS = Path(__file__).resolve().parent / "simili_risposte.txt"
 WORD = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+")
 # Keywords of both languages and glue words: they say nothing of what a function does.
@@ -85,8 +90,35 @@ def rank(
             if (item.file, item.name) != (new.file, new.name)
         ]
         scored.sort(key=lambda pair: (-pair[0], pair[1].file, pair[1].name))
-        ranked[new] = scored[:TOP]
+        closest = scored[:TOP]
+        # a shape copied with other words: by its fields, after the five by text
+        closest += [pair for pair in by_fields(new, pool) if pair[1] not in {i for _, i in closest}]
+        ranked[new] = closest
     return ranked
+
+
+def _field(name: str) -> str:
+    """A field's name as both languages write it: start_time and startTime meet."""
+    return name.replace("_", "").lower()
+
+
+def by_fields(new: cc.Item, catalogue: list[cc.Item]) -> list[tuple[float, cc.Item]]:
+    """Classes and types sharing at least half their fields with `new` (Jaccard), closest first."""
+    if new.kind not in SHAPED or len(new.fields) < MIN_FIELDS:
+        return []
+    own = {_field(f) for f in new.fields}
+    scored = []
+    for other in catalogue:
+        if other.kind not in SHAPED or len(other.fields) < MIN_FIELDS:
+            continue
+        if (other.file, other.name) == (new.file, new.name):
+            continue
+        theirs = {_field(f) for f in other.fields}
+        score = len(own & theirs) / len(own | theirs)
+        if score >= SAME_FIELDS:
+            scored.append((round(score, 2), other))
+    scored.sort(key=lambda pair: (-pair[0], pair[1].file, pair[1].name))
+    return scored[:TOP]
 
 
 def similar(new: cc.Item, catalogue: list[cc.Item]) -> list[tuple[float, cc.Item]]:
@@ -94,15 +126,27 @@ def similar(new: cc.Item, catalogue: list[cc.Item]) -> list[tuple[float, cc.Item
     return rank([new], catalogue)[new]
 
 
+def _empty(statement: ast.stmt) -> bool:
+    """`pass` or a bare `...`."""
+    if isinstance(statement, ast.Pass):
+        return True
+    return isinstance(statement, ast.Expr) and getattr(statement.value, "value", None) is Ellipsis
+
+
 def shape(item: cc.Item) -> str:
     """The code alone: no docstring, no comments, no formatting."""
     if item.file.endswith(".py"):
-        tree = ast.parse(item.body)
+        # a method's lines are indented: read inside a class, as written
+        text = f"class _:\n{item.body}" if item.kind == cc.Kind.METHOD else item.body
+        tree = ast.parse(text)
         for node in ast.walk(tree):
             if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
                 continue
             if ast.get_docstring(node, clean=False) is not None:
                 node.body = node.body[1:] or [ast.Pass()]
+            # `pass` or `...` waiting for a docstring is no code either
+            if len(node.body) == 1 and _empty(node.body[0]):
+                node.body = [ast.Pass()]
         return ast.unparse(tree)
     # Prettier's choices (spaces, semicolons, trailing commas) are formatting too
     # a text moved to another key ("page.retry" to "action.retry") is the same code
@@ -113,11 +157,12 @@ def shape(item: cc.Item) -> str:
 
 def touched(current: list[cc.Item], base: list[cc.Item]) -> list[cc.Item]:
     """Functions and components REF lacks, or had with other code."""
-    before = {(i.file, i.name): shape(i) for i in base if i.kind != cc.Kind.CONSTANT}
+    # TS keeps types and values apart: `type Via` and `function Via` are two items
+    before = {(i.file, i.name, i.kind): shape(i) for i in base if i.kind != cc.Kind.CONSTANT}
     return [
         i
         for i in current
-        if i.kind != cc.Kind.CONSTANT and before.get((i.file, i.name)) != shape(i)
+        if i.kind != cc.Kind.CONSTANT and before.get((i.file, i.name, i.kind)) != shape(i)
     ]
 
 
@@ -134,13 +179,22 @@ def _key(item: cc.Item) -> str:
     return f"{item.file} {item.name}"
 
 
+def _shared(new: cc.Item, other: cc.Item) -> str:
+    """` (campi in comune: n su m)` when both have fields, for the reviewer's answer."""
+    own, theirs = {_field(f) for f in new.fields}, {_field(f) for f in other.fields}
+    if not own or not theirs:
+        return ""
+    return f" (campi in comune: {len(own & theirs)} su {len(own | theirs)})"
+
+
 def check(ranked: dict[cc.Item, list[tuple[float, cc.Item]]], answers: dict) -> list[str]:
     """Report every touched function; return the answer lines still owed or refusing it."""
     owed = []
     for new, closest in ranked.items():
         print(f"nuova: {new.file} {new.name} -- {new.description or '(senza descrizione)'}")
         for score, other in closest:
-            print(f"  {score:.2f} {other.file} {other.name} -- {other.description}")
+            shared = _shared(new, other)
+            print(f"  {score:.2f} {other.file} {other.name} -- {other.description}{shared}")
             pair = f"{_key(new)} -> {_key(other)}"
             answer = answers.get((_key(new), _key(other)), "")
             if answer.startswith("si usa"):
@@ -186,7 +240,7 @@ def main(argv: list[str]) -> int:
     catalogue = cc.collect()
     changed = touched([i for i in catalogue if i.file in files], base_items(ref, files))
     if not changed:
-        print("Nessuna funzione nuova o riscritta: niente simili da guardare.")
+        print("Nessuna voce nuova o riscritta: niente simili da guardare.")
         return 0
     text = ANSWERS.read_text(encoding="utf-8") if ANSWERS.exists() else ""
     owed = check(rank(changed, catalogue), read_answers(text))

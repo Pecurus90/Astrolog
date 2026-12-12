@@ -49,6 +49,7 @@ class _MissingError(Exception):
     """The first datum a number lacks: kind of piece, and field (None: the piece itself)."""
 
     def __init__(self, kind: str, field: str | None = None) -> None:
+        """Keeps the kind of piece missing and its field, None for the piece itself."""
         super().__init__(kind, field)
         self.missing = {"kind": kind, "field": field}
 

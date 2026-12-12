@@ -19,6 +19,7 @@ import type { Band as Banda, FilterOnPage as Filtro, GearList as Pagina } from "
 import { type Chiave, numeroNelCampo, t } from "./i18n"
 import { misuraConVirgola, testo } from "./scritto"
 
+// Body of `PATCH /gear/filters/{id}`: only the changed card fields, or a merge (`merge_into`).
 type Scritta = components["schemas"]["FilterCorrection"]
 
 // the bands and the filter sizes are the app's one lists (`bande.ts`)
@@ -28,6 +29,7 @@ const SI_NO: { v: string; l: Chiave }[] = [
   { v: "no", l: "state.no" },
 ]
 
+// The filter form's fields as typed, all strings until `scritta` reads them.
 interface Bozza {
   name: string
   brand: string

@@ -15,6 +15,8 @@ from .identify_score import Candidate
 
 # The two closed vocabularies of `objects`, also in the schema CHECK.
 class IdentityMethod(StrEnum):
+    """How a frame's object was found: coordinates, name, file name, ephemeris, or the user."""
+
     COORD_CONFIRMED = "coord_confirmed"
     COORD_REVIEW = "coord_review"
     EXACT_NAME = "exact_name"
@@ -25,6 +27,8 @@ class IdentityMethod(StrEnum):
 
 
 class IdentityConfidence(StrEnum):
+    """How sure a frame's object is: certain, high, low, or said by the user."""
+
     CERTAIN = "certain"
     HIGH = "high"
     LOW = "low"
@@ -32,6 +36,9 @@ class IdentityConfidence(StrEnum):
 
 
 class Branch(StrEnum):
+    """Which path the identification took: a body, a moving object, name and sky, sky or name
+    alone."""
+
     BODY = "body"
     MOVING = "moving"
     NAME_AND_SKY_AGREE = "name_and_sky_agree"
@@ -44,6 +51,8 @@ class Branch(StrEnum):
 
 
 class IdentifyReason(StrEnum):
+    """Why a frame got no object: no name and no sky, or the user said it is not an object."""
+
     # No name, and no sky or an empty cone: not a fault, just nothing to deduce from.
     NO_NAME_NO_SKY = "no_name_no_sky"
     # A frame the user has said is "not an object" (a test shot, a focus run).

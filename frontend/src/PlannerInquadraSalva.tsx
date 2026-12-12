@@ -16,6 +16,7 @@ import type { Stagione } from "./PlannerInquadraColonna"
 // [T] tavola v84 971: the toast stays four and a half seconds
 const TOAST_MS = 4500
 
+// A save that went through: the project's id, whether it updated one, what it was before.
 type Salvato = Extract<Esito, { ok: true }>
 
 /** What a save writes, the same for POST and PATCH: Crea's answer after the save keeps it. */
@@ -39,6 +40,7 @@ function doveDi(s: Salvataggio | null): string {
   return !s ? "" : "nuovo" in s ? `rig:${s.nuovo.rig_id}` : `id:${s.id}`
 }
 
+/** What `useSalva` needs from Inquadra: Crea's proposal, the season, what Salva would send. */
 export interface DatiSalva {
   proposta: PlannerCreate | undefined
   stagione: Stagione
@@ -214,6 +216,7 @@ export function useSalva({ proposta, stagione, mese, salvataggio, cambi }: DatiS
   return { bottone, salvato: salvato !== null, attesa, clic, avviso, finestra }
 }
 
+/** Salva's state as the desktop column and the phone sheet share it: button, click, toast. */
 export type Salva = ReturnType<typeof useSalva>
 
 /** The button's icon: the bookmark, the check once saved. */

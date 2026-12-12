@@ -17,12 +17,16 @@ router = APIRouter(prefix="/api/v1", tags=["review"])
 
 
 class OnlineAsk(BaseModel):
+    """Request to ask Sesame for the name on one object card of To confirm."""
+
     model_config = ConfigDict(extra="forbid")
 
     key: str = Field(description="The card's key, as `GET /review` gives it.")
 
 
 class OnlineAsked(BaseModel):
+    """Answer of `POST /review/objects/online`: whether Sesame answered, and what it found."""
+
     status: OnlineStatus = Field(
         description="`offline`: the service did not answer; on screen it says so, and the card "
         "keeps its last answer."

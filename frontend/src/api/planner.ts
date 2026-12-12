@@ -11,11 +11,17 @@ import { api } from "./client"
 import { MENTRE_LEGGE_MS } from "./rilettura"
 import type { components, operations } from "./schema"
 
+/** Query of `GET /planner/list`: which list, the Criteri's filters, order, altitude, Moon band. */
 export type ListQuery = NonNullable<operations["planner_list_rows"]["parameters"]["query"]>
+/** Answer of `GET /planner/list`: tonight's rows of one list, its state; CieloLista draws it. */
 export type PlannerList = components["schemas"]["PlannerList"]
+/** One object of a Planner list: catalogue data, visibility tonight, frames shot, its project. */
 export type ListRow = components["schemas"]["ListRow"]
+/** Answer of `GET /planner/object/{key}`: the object's card tonight and over the year. */
 export type PlannerObject = components["schemas"]["PlannerObject"]
+/** One hit of the name search (`GET /planner/search`): designation, type, position. */
 export type NameRow = components["schemas"]["NameRow"]
+/** The band whose Moon rule counts for the object's card; `none`: the Moon does not count. */
 export type MoonChoice = NonNullable<ListQuery["moon"]>
 
 /** Objects by name, the Criteri do not count (`GET /planner/search`). Blank: nothing asked. */
@@ -98,12 +104,19 @@ export function useOggettoPlanner(key: string | null, altitudine: number | null,
   })
 }
 
+/** Body of `POST .../frame`: rigs or trial setup, angle, mosaic grid, centre, altitude. */
 export type FrameIn = components["schemas"]["FrameIn"]
+/** Answer of `POST .../frame`: the object's outline and each setup's field, for Inquadra. */
 export type PlannerFrame = components["schemas"]["PlannerFrame"]
+/** One setup's field on the object: sizes, scale, focal, fit, panel corners, sampling. */
 export type SetupFrame = components["schemas"]["SetupFrame"]
+/** Inquadra's trial setup: focal, factor, pixels, aperture; only to look, never saved. */
 export type TrialIn = components["schemas"]["TrialIn"]
+/** Body of `POST .../create`: a rig (`rig_id`) or the trial setup, plus scheme and edited rows. */
 export type CreateIn = components["schemas"]["CreateIn"]
+/** Answer of `POST .../create`: Crea's proposed rows, hours and project, nothing written. */
 export type PlannerCreate = components["schemas"]["PlannerCreate"]
+/** A sensor offered for the trial setup (`GET /planner/sensors`): pixels, size, colour. */
 export type SensorOut = components["schemas"]["SensorOut"]
 
 /** Why the field has no answer: the object is gone, a rig lacks its field, or the backend. */

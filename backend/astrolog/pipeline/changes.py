@@ -41,6 +41,7 @@ class Changes:
 
     @property
     def to_read(self) -> list[str]:
+        """The files to read, sorted: new, changed, and those whose last read failed."""
         return sorted(self.new + self.changed + self.reread)
 
 

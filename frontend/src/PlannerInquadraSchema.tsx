@@ -5,6 +5,7 @@ import type { PlannerFrame, SetupFrame } from "./api/planner"
 import { t } from "./i18n"
 import { misuraAngolare } from "./PlannerDati"
 
+// An [x, y] point of the framing plane in arcmin, x toward West, y toward South: outline, panels.
 type Punto = PlannerFrame["outline"][number]
 
 // [T] Planner v84 531-532: the free box of the desktop sky, between the controls and the ruler

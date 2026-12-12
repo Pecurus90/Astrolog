@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
 
+// The callback ref that starts watching an element's width and returns the stop.
 type Misura = (el: HTMLDivElement | null) => (() => void) | undefined
 
 /** La larghezza misurata di un contenitore, e il `ref` da dargli. Sotto `tolleranza` px di

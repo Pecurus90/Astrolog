@@ -11,7 +11,10 @@ import type { Range } from "./api/tipi"
 import { type Chiave, numero, numeroNelCampo, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
+// A saved setting as `GET /settings` sends it; missing or null when never written.
 type Valore = string | number | null | undefined
+// Saves some settings at once (`PATCH /settings`); projects, tonight, planner, weather and
+// selection then read again.
 type Scrivi = (values: Record<string, number | string>) => void
 
 /**
@@ -151,6 +154,7 @@ export function Planner() {
   )
 }
 
+// What every Planner settings card gets: values, factory values, ranges, and the save.
 type Dati = {
   formato: Formato
   values: Record<string, Valore>

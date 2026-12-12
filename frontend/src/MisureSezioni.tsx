@@ -44,6 +44,7 @@ function due(f: FrameMisurato, arc: string, px: string): string {
     : `${scritto(arc, a)} \u00B7 ${scritto(px, f.values[px])}`
 }
 
+// One tile of the open frame: name, value, subline, tag, tilt or sky pill, big for the FWHM.
 interface Riquadro {
   k: string
   v: string

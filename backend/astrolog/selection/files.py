@@ -16,6 +16,9 @@ FOLDER = "scartate"  # <radice>/scartate/<same path>: WBPP's "+ Directory" goes 
 
 
 class Refusal(StrEnum):
+    """Why a file gesture refuses a frame: not a light of the selection, or not in the discard
+    folder."""
+
     NOT_IN_SELECTION = "not_in_selection"  # Sposta: not a light of the selection, or set aside
     NOT_MOVED = "not_moved"  # Riporta, Elimina: not in "scartate"
 
@@ -37,6 +40,8 @@ class Outcome:
 
 @dataclass(frozen=True)
 class _File:
+    """A frame's file on the disk: its root, relative path, size and where it was before a move."""
+
     id: int
     root_id: int
     root: Path
@@ -46,6 +51,7 @@ class _File:
 
     @property
     def path(self) -> Path:
+        """The file's full path: root and relative path joined."""
         return self.root / self.rel_path
 
 
@@ -180,6 +186,7 @@ class TrashChangedError(Exception):
     """The trash of a root is not the one the user confirmed: nothing was deleted."""
 
     def __init__(self, plan: Plan) -> None:
+        """Keeps the deletion plan just recomputed, each root's trash as it is now, to ask again."""
         super().__init__("trash_changed")
         self.plan = plan
 

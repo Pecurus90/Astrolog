@@ -14,6 +14,8 @@ Shown = Literal["scuro", "chiaro"]
 
 @dataclass(frozen=True, slots=True)
 class ThemeNow:
+    """The theme shown now, dark or light, and the next change in the site's zone."""
+
     mode: Shown
     until: str | None  # the next change, in the site's zone; None when it never comes (polar)
 

@@ -18,8 +18,11 @@ import {
   t,
 } from "./i18n"
 
+// One night of the Nights page, with what was shot in it, its sky, Moon and site.
 export type Notte = components["schemas"]["Night"]
+// Answer of `GET /nights`: a page of nights with criteria, month sums, totals, what waits.
 export type Elenco = components["schemas"]["NightList"]
+// A month of the Nights' calendar: its days with nights, good nights, hours.
 export type Mese = components["schemas"]["NightMonth"]
 
 // Quanti oggetti per notte si nominano: gli altri si contano ("e 2 altri").
@@ -55,6 +58,7 @@ const FONTI: Record<Notte["site_from"], Chiave> = {
 // how a night's site was known, in words
 export const fonteDelSito = (n: Notte): string => t(FONTI[n.site_from])
 
+// A past night's sky in words: verdict pill, title, subline, strip, dark ticks, A confronto label.
 export interface Cielo {
   esito: EsitoNotte
   pillola: string
@@ -173,6 +177,7 @@ export function ripresa(n: Notte): { tipo: TipoRipresa; testo: string } | null {
   return { tipo: TIPO_RIPRESA[r.kind], testo }
 }
 
+// The night's Moon as drawn: lit percent, lit side, phase name, lit text.
 export interface LunaDellaNotte {
   pct: number
   lato: "destra" | "sinistra"
@@ -192,6 +197,7 @@ export function luna(n: Notte): LunaDellaNotte | null {
   }
 }
 
+// One of a night's first objects: name, hours, and its bar's width.
 export interface OggettoDellaNotte {
   nome: string
   ore: string

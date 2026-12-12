@@ -14,15 +14,18 @@ import { describe, expect, it } from "vitest"
 import { VARIANTE } from "../src/FiltriUsati"
 
 /** Le bande che il backend puo' scrivere in `passband`: i valori di `class Passband(StrEnum)`,
- *  fino alla prima riga vuota. Da `frontend/`, dove vitest gira: sotto jsdom `import.meta.url` e'
+ *  dopo la docstring, fino alla prima riga vuota. Da `frontend/`, dove vitest gira: sotto jsdom `import.meta.url` e'
  *  un indirizzo web e non porta al repo. */
 function bandeDelVocabolario(): string[] {
   const file = resolve(process.cwd(), "..", "backend", "astrolog", "vocab", "filters.py")
   const righe = readFileSync(file, "utf-8").split(/\r?\n/)
   const inizio = righe.indexOf("class Passband(StrEnum):")
   expect(inizio, "class Passband(StrEnum) non trovata").toBeGreaterThanOrEqual(0)
-  const fine = righe.indexOf("", inizio)
-  const blocco = righe.slice(inizio + 1, fine === -1 ? undefined : fine)
+  // la docstring di una riga e la riga vuota dopo non sono bande
+  const docstring = /^ {4}""".*"""$/.test(righe[inizio + 1] ?? "") && righe[inizio + 2] === ""
+  const primo = docstring ? inizio + 3 : inizio + 1
+  const fine = righe.indexOf("", primo)
+  const blocco = righe.slice(primo, fine === -1 ? undefined : fine)
   // una riga che non si legge non si salta: nasconderebbe una banda
   const strane = blocco.filter((r) => !/^ {4}[A-Z0-9_]+ = "[A-Z0-9_]+"$/.test(r))
   expect(strane, "righe di Passband che la prova non legge").toEqual([])

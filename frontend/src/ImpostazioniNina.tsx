@@ -13,9 +13,13 @@ import { Sezione } from "./ImpostazioniScansioni"
 import { type Chiave, numero, t } from "./i18n"
 import { usePreferenze } from "./preferenze"
 
+// Answer of `/settings/nina/cameras`: every Gear camera's starts that Crea's rows begin from.
 type Camere = components["schemas"]["CameraStarts"]
+// One Gear camera's starting gain, offset, binning for broadband and narrowband.
 type Camera = Camere["cameras"][number]
+// Which start of a camera is written: broadband or narrowband.
 type Banda = components["schemas"]["StartIn"]["band"]
+// N.I.N.A.'s gain, offset, binning of one start; null means as in N.I.N.A.
 type Partenza = components["schemas"]["Start"]
 
 // Setting of N.I.N.A.'s dithering: every how many frames.

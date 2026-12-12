@@ -49,22 +49,29 @@ class CreateIn(BaseModel):
 
     @model_validator(mode="after")
     def _one_setup(self) -> Self:
+        """Refuses a request with both `rig_id` and `trial`, or with neither."""
         if (self.rig_id is None) == (self.trial is None):
             raise ValueError("serve rig_id oppure trial, uno solo")
         return self
 
 
 class SchemeOut(BaseModel):
+    """A filter scheme Crea lists (SHO, HOO, LRGB, ...), and whether the setup can shoot it."""
+
     scheme: Scheme
     offered: bool = Field(description="The setup has every filter of it.")
 
 
 class CreateFilter(BaseModel):
+    """A filter Crea can add as a row: its name and canonical passband."""
+
     name: str
     passband: str
 
 
 class CreateRow(BaseModel):
+    """One filter row of Crea: goal, exposure, camera settings, done and left, starting values."""
+
     filter_name: str | None = Field(description="Null: no filter, sent back as `filter` null.")
     filter_key: str
     passband: str
@@ -101,6 +108,9 @@ class CreateStart(BaseModel):
 
 
 class PlannerCreate(BaseModel):
+    """Answer of `POST /planner/object/{key}/create`: Crea's proposal of rows, hours and project.
+    Computed on the request, nothing written; saving goes through `/projects`."""
+
     schemes: list[SchemeOut]
     scheme: Scheme
     filters: list[CreateRow]

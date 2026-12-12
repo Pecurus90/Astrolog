@@ -2,6 +2,7 @@ import { type ComponentType, type LazyExoticComponent, lazy } from "react"
 
 /** A page's file that did not arrive: `Pigre` tells it apart from a fault of the page itself. */
 export class PaginaNonArrivata extends Error {
+  // wraps the failed import's error as `cause`, named so it reads apart in the console
   constructor(causa: unknown) {
     super("il file della pagina non e' arrivato", { cause: causa })
     this.name = "PaginaNonArrivata"

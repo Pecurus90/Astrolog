@@ -17,4 +17,5 @@ export const SEZIONI = {
   mosaics: { ancora: "mosaici-proposti", titolo: "review.mosaics" },
 } as const satisfies Record<string, { ancora: string; titolo: Chiave }>
 
+// A Da confermare section by its API name: projects, lookalikes, filters, ..., mosaics.
 export type QualeSezione = keyof typeof SEZIONI

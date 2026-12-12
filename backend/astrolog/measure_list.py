@@ -10,12 +10,16 @@ STARTS = (1, 51, 101, 201, 401, 801, 1601, 3201, 6401)  # [C ImageAnalysis par. 
 
 
 class Table(StrEnum):
+    """The pipeline table a measure is stored in: measures, sky or SQM."""
+
     MEASURES = "pipeline_measures"
     SKY = "pipeline_sky"
     SQM = "pipeline_sqm"
 
 
 class Unit(StrEnum):
+    """The unit a measure is stored and shown in, from pixels to magnitudes per square arcsec."""
+
     PX = "px"
     ARCSEC = "arcsec"
     ADU = "adu"
@@ -83,6 +87,8 @@ class Silent(StrEnum):
 
 @dataclass(frozen=True)
 class Entry:
+    """One measure of the list: column, table, unit, group and why it may be NULL."""
+
     key: str  # the column, and the name in the Selection's formula
     table: Table
     unit: Unit

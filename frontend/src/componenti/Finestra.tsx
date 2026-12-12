@@ -10,6 +10,7 @@ import {
 import { t } from "../i18n"
 import { type Formato, useTema } from "./Tema"
 
+// A dialog panel's width: narrow, medium, wide, or the whole screen.
 export type Larghezza = "stretta" | "media" | "larga" | "schermo"
 
 // The sheet dresses only narrow and full screen; medium and wide keep the panel's own measure.

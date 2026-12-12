@@ -367,6 +367,9 @@ _SELECTION: Final = (
 
 
 class _Table(NamedTuple):
+    """A table the backup is offered back into: its name, columns and the key a row is updated
+    on."""
+
     name: str
     columns: tuple[str, ...]
     key: tuple[str, ...]

@@ -4,6 +4,7 @@ import type { ListRow, PlannerList } from "./api/planner"
 import type { components } from "./api/schema"
 import { type Chiave, gradi, numero, oraDelSito, oreEMinuti, oreOSenzaDurata, t } from "./i18n"
 
+// Which Planner list: the best tonight, the projects, or the objects already shot.
 export type QualeLista = components["schemas"]["ListName"]
 
 // [D tavola v84 Planner:870] twelve rows, then "Mostra tutti"

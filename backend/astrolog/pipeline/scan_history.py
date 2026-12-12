@@ -11,6 +11,8 @@ from .receipts import SELECT_RUN, ScanStatus, SkipReason, shown
 
 
 class Outcome(StrEnum):
+    """How a scan gesture ended: completed, stopped by the user, blocked, or still running."""
+
     COMPLETED = "completed"
     STOPPED = "stopped"  # by the user
     BLOCKED = "blocked"  # by a fault, or left open by a process that died
@@ -48,6 +50,9 @@ UNREAD_SHOWN = 5
 
 @dataclass
 class Gesture:
+    """One scan gesture of the history: times, outcome, reason, folders, new frames, files left
+    out."""
+
     id: int
     started_at: str
     ended_at: str | None
@@ -88,10 +93,12 @@ class _Receipt:
 
     @classmethod
     def of(cls, row: sqlite3.Row) -> "_Receipt":
+        """Reads one scan receipt row into a receipt, field by field."""
         return cls(**{f.name: row[f.name] for f in fields(cls)})
 
     @property
     def unread(self) -> list[dict[str, str]]:
+        """The files the scan could not read, from the receipt's JSON detail."""
         return json.loads(self.errors_detail or _NO_FILE)
 
     @property

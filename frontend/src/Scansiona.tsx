@@ -35,7 +35,9 @@ import { type Chiave, giorno, numero, orario, oreEMinuti, t } from "./i18n"
 // mutation key of the scan start, stop and resume commands
 const GESTO = ["scan-gesto"]
 
+// The scan button's verb as the API decides it: start, stop or resume.
 type Azione = Stato["action"]
+// Answer of `GET /pipeline/status`: worker, scan running, frames waiting, the button's verb.
 type Stato = components["schemas"]["PipelineStatus"]
 
 /** Lo stato della scansione come lo disegna la tavola (`scansione` del Telaio). */
@@ -55,6 +57,7 @@ const DI_CARTELLE: ReadonlySet<Chiave> = new Set([
 
 /** Un rifiuto del gesto, con la chiave della sua frase: serve a sapere dove porta *Dettagli*. */
 class Rifiuto extends Error {
+  // keeps the phrase's key beside its translated message
   constructor(readonly chiave: Chiave) {
     super(t(chiave))
   }
@@ -205,6 +208,7 @@ export function SegnoDellaScansione({
   )
 }
 
+// A scan's end day said in words by the site's clock: today, yesterday, or null for the date.
 type Relativo = components["schemas"]["LastScanOut"]["ended_day"]
 
 /** Oggi o ieri come li dice l'API (fuso del sito), se no la data. */

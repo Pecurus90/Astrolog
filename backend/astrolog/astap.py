@@ -54,6 +54,9 @@ BLIND_RADIUS_DEG = 180  # [C ASTAP default radius_search1; N.I.N.A. forces 180 w
 # Closed list of codes, never ASTAP's sentence: sentences change between versions and would
 # reach the screen in English.
 class Reason(StrEnum):
+    """Why ASTAP gave no solution: no stars, no match, timeout, program, file or star database
+    missing, unreadable or unsupported file (.fz, path), internal error."""
+
     NO_STARS = "no_stars"  # with no stars, a typeless file is a calibration frame (`typeless`)
     NO_SOLUTION = "no_solution"
     TIMEOUT = "timeout"
@@ -86,6 +89,8 @@ _ERROR_WORDS = (
 
 @dataclass(frozen=True)
 class Solution:
+    """One ASTAP solve: centre, scale, rotation, CD matrix and warning, or the reason it failed."""
+
     ok: bool
     reason: Reason | None = None
     ra_deg: float | None = None
@@ -101,6 +106,9 @@ class Solution:
 
 # Codes, not sentences: they are shown on screen, and a new word would arrive untranslated.
 class Source(StrEnum):
+    """Where the ASTAP program was found: user setting, environment variable, PATH or install
+    folder."""
+
     DECLARED = "declared"
     ENV = "env"
     PATH = "path"
@@ -225,11 +233,14 @@ class Launcher:
     A `Run`, as `_run` is."""
 
     def __init__(self) -> None:
+        """Sets up the lock guarding the live children and the stop flag."""
         self._lock = threading.Lock()
         self._children: set[subprocess.Popen[str]] = set()
         self._killed = False
 
     def __call__(self, cmd: Sequence[str], timeout_s: float) -> tuple[int, str]:
+        """Runs one command under the timeout and returns its code and output; -1 once stopped.
+        A child past the timeout is killed and the timeout raised."""
         with self._lock:
             if self._killed:
                 return -1, ""
@@ -247,10 +258,12 @@ class Launcher:
         return child.returncode, out
 
     def running(self) -> int:
+        """How many launched ASTAP children are alive now."""
         with self._lock:
             return len(self._children)
 
     def kill(self) -> None:
+        """Stops the pass: kills every live child and refuses any later launch."""
         with self._lock:
             self._killed = True
             for child in self._children:

@@ -17,6 +17,8 @@ FILE = Path(__file__).with_name("data") / "sensors.json"  # the shipped sensor l
 
 
 class Use(StrEnum):
+    """What a sensor is made for: deep sky, planetary, solar, or other."""
+
     DEEP_SKY = "deep_sky"
     PLANETARY = "planetary"
     SOLAR = "solar"
@@ -34,6 +36,8 @@ _ORDER = {
 
 @dataclass(frozen=True)
 class Sensor:
+    """A known camera sensor: name, pixel size, resolution, colour, uses and its source."""
+
     id: str
     name: str
     pixel_um: float
@@ -46,15 +50,19 @@ class Sensor:
 
     @property
     def width_mm(self) -> float:
+        """The sensor's width in millimetres, from pixel size and columns."""
         return sensor_side_mm(self.pixel_um, self.width_px)
 
     @property
     def height_mm(self) -> float:
+        """The sensor's height in millimetres, from pixel size and rows."""
         return sensor_side_mm(self.pixel_um, self.height_px)
 
 
 @dataclass(frozen=True)
 class Group:
+    """The sensors of one use, for the sensor picker."""
+
     use: Use
     sensors: tuple[Sensor, ...]
 

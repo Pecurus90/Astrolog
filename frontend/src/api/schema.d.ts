@@ -2370,6 +2370,7 @@ export interface components {
     schemas: {
         /**
          * ArchiveChoice
+         * @description Which objects the planner's criteria keep by the archive: all, never shot, or shot.
          * @enum {string}
          */
         ArchiveChoice: "all" | "never" | "shot";
@@ -2767,7 +2768,10 @@ export interface components {
             /** Nights */
             nights: number;
         };
-        /** AsideFolderOut */
+        /**
+         * AsideFolderOut
+         * @description A 'scartate' folder with frames already moved, and where they came from.
+         */
         AsideFolderOut: {
             /**
              * Path
@@ -2786,7 +2790,10 @@ export interface components {
              */
             came_from: string | null;
         };
-        /** AsideOut */
+        /**
+         * AsideOut
+         * @description The frames already moved to 'scartate': count, size, ids and their folders.
+         */
         AsideOut: {
             /** Frames */
             frames: number;
@@ -2870,7 +2877,10 @@ export interface components {
              */
             written_day: ("today" | "yesterday") | null;
         };
-        /** BandIn */
+        /**
+         * BandIn
+         * @description A band written on a filter's card, with its width in nm if the maker gives it.
+         */
         BandIn: {
             /**
              * Band
@@ -2880,7 +2890,10 @@ export interface components {
             /** Width Nm */
             width_nm?: number | null;
         };
-        /** BandOut */
+        /**
+         * BandOut
+         * @description One band a filter declares, with its width in nm when known.
+         */
         BandOut: {
             /**
              * Band
@@ -2910,7 +2923,10 @@ export interface components {
              */
             moons: number | null;
         };
-        /** BlockOut */
+        /**
+         * BlockOut
+         * @description The Selection's summary for one object and setup: a row per filter tab.
+         */
         BlockOut: {
             /** Object Name */
             object_name: string;
@@ -2921,7 +2937,10 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["SummaryRowOut"][];
         };
-        /** BrowseOut */
+        /**
+         * BrowseOut
+         * @description One level of the server's folder browser: the path, its parent, its visible subfolders.
+         */
         BrowseOut: {
             /** Path */
             path: string;
@@ -2936,7 +2955,10 @@ export interface components {
              */
             folders: components["schemas"]["FolderEntry"][];
         };
-        /** CalendarDay */
+        /**
+         * CalendarDay
+         * @description A day of the Nights' calendar that has nights: its number, colour and nights.
+         */
         CalendarDay: {
             /** Day */
             day: number;
@@ -2948,7 +2970,10 @@ export interface components {
              */
             nights: components["schemas"]["DayNight"][];
         };
-        /** CameraStart */
+        /**
+         * CameraStart
+         * @description A Gear camera's N.I.N.A. starting gain, offset, binning for broadband and narrowband.
+         */
         CameraStart: {
             /** Camera Id */
             camera_id: number;
@@ -2962,7 +2987,10 @@ export interface components {
             broad: components["schemas"]["Start"];
             narrow: components["schemas"]["Start"];
         };
-        /** CameraStarts */
+        /**
+         * CameraStarts
+         * @description Answer of `/settings/nina/cameras`: every camera's starts that Crea's rows begin from.
+         */
         CameraStarts: {
             /**
              * Cameras
@@ -2970,7 +2998,10 @@ export interface components {
              */
             cameras: components["schemas"]["CameraStart"][];
         };
-        /** CardOnline */
+        /**
+         * CardOnline
+         * @description An object card's online search: whether Sesame can be asked, and its last answer.
+         */
         CardOnline: {
             /**
              * Can Ask
@@ -2982,10 +3013,14 @@ export interface components {
         };
         /**
          * CatalogueGroup
+         * @description The catalogue choices of the planner's criteria: Messier, NGC, IC, Sharpless or other.
          * @enum {string}
          */
         CatalogueGroup: "messier" | "ngc" | "ic" | "sh2" | "other";
-        /** ChartFrameOut */
+        /**
+         * ChartFrameOut
+         * @description A frame on a tab's chart, with the key of the group it belongs to.
+         */
         ChartFrameOut: {
             /** Id */
             id: number;
@@ -3029,7 +3064,10 @@ export interface components {
              */
             group: string;
         };
-        /** ChartGroupOut */
+        /**
+         * ChartGroupOut
+         * @description A group on a tab's chart, with its discard rows.
+         */
         ChartGroupOut: {
             /**
              * Key
@@ -3129,7 +3167,10 @@ export interface components {
              */
             dark: components["schemas"]["DarkStretchOut"][];
         };
-        /** ChoiceIn */
+        /**
+         * ChoiceIn
+         * @description Request to discard or keep one frame by hand, or to give it back to the rows.
+         */
         ChoiceIn: {
             /**
              * Choice
@@ -3137,7 +3178,10 @@ export interface components {
              */
             choice: ("discard" | "keep") | null;
         };
-        /** ChoiceOut */
+        /**
+         * ChoiceOut
+         * @description Answer of a hand choice on a frame: the frame and its state now.
+         */
         ChoiceOut: {
             /** Frame Id */
             frame_id: number;
@@ -3149,6 +3193,7 @@ export interface components {
         };
         /**
          * Comparison
+         * @description The comparison operator of a selection rule: over, under, or either with equal.
          * @enum {string}
          */
         Comparison: ">" | ">=" | "<" | "<=";
@@ -3181,7 +3226,10 @@ export interface components {
             covers: boolean | null;
             missing: components["schemas"]["Missing"] | null;
         };
-        /** CreateFilter */
+        /**
+         * CreateFilter
+         * @description A filter Crea can add as a row: its name and canonical passband.
+         */
         CreateFilter: {
             /** Name */
             name: string;
@@ -3228,7 +3276,10 @@ export interface components {
              */
             rows?: number | null;
         };
-        /** CreateRow */
+        /**
+         * CreateRow
+         * @description One filter row of Crea: goal, exposure, camera settings, done and left, starting values.
+         */
         CreateRow: {
             /**
              * Filter Name
@@ -3309,7 +3360,10 @@ export interface components {
             /** Narrow S */
             narrow_s: number;
         };
-        /** Criterion */
+        /**
+         * Criterion
+         * @description One filter of the Nights list (year, site, setup, ...) with its options and their counts.
+         */
         Criterion: {
             /**
              * Key
@@ -3358,7 +3412,10 @@ export interface components {
              */
             passband?: string | null;
         };
-        /** DarkStretchOut */
+        /**
+         * DarkStretchOut
+         * @description One unbroken stretch of tonight's astronomical dark, with or without Moon: start, end.
+         */
         DarkStretchOut: {
             /** Starts At */
             starts_at: string;
@@ -3377,7 +3434,10 @@ export interface components {
             /** Day */
             day: number | null;
         };
-        /** DayNight */
+        /**
+         * DayNight
+         * @description One night in a calendar day: its id, its site, its weather verdict.
+         */
         DayNight: {
             /** Id */
             id: number;
@@ -3386,7 +3446,10 @@ export interface components {
             /** @description Null without the night's weather. */
             verdict: components["schemas"]["Verdict"] | null;
         };
-        /** DeleteIn */
+        /**
+         * DeleteIn
+         * @description Request to delete frames in 'scartate', with each folder's trash as the plan showed it.
+         */
         DeleteIn: {
             /** Frame Ids */
             frame_ids: number[];
@@ -3415,7 +3478,10 @@ export interface components {
              */
             rigs: number[];
         };
-        /** DeletionFolderOut */
+        /**
+         * DeletionFolderOut
+         * @description One 'scartate' folder in a deletion plan: its frames, their size, whether it has a trash.
+         */
         DeletionFolderOut: {
             /** Root Id */
             root_id: number;
@@ -3431,7 +3497,10 @@ export interface components {
             /** Trash */
             trash: boolean;
         };
-        /** DeletionPlanOut */
+        /**
+         * DeletionPlanOut
+         * @description What Elimina would delete, for the confirmation: frames, size, folders, trash per root.
+         */
         DeletionPlanOut: {
             /**
              * Frames
@@ -3453,7 +3522,10 @@ export interface components {
              */
             forever: number;
         };
-        /** DirLeftOut */
+        /**
+         * DirLeftOut
+         * @description A subfolder a scan did not enter, because unreadable or hidden.
+         */
         DirLeftOut: {
             /** Path */
             path: string;
@@ -3469,7 +3541,10 @@ export interface components {
          * @enum {string}
          */
         Direction: "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
-        /** DiscardFolderOut */
+        /**
+         * DiscardFolderOut
+         * @description A folder with frames to discard, and where Sposta would move them.
+         */
         DiscardFolderOut: {
             /**
              * Path
@@ -3488,7 +3563,10 @@ export interface components {
              */
             to: string | null;
         };
-        /** DiscardOut */
+        /**
+         * DiscardOut
+         * @description The frames to discard and not moved yet: count, time, size, by hand, per filter, folders.
+         */
         DiscardOut: {
             /** Frames */
             frames: number;
@@ -3505,7 +3583,10 @@ export interface components {
             /** Folders */
             folders: components["schemas"]["DiscardFolderOut"][];
         };
-        /** Distance */
+        /**
+         * Distance
+         * @description An object's distance from the catalog, rounded for reading, in light years or millions.
+         */
         Distance: {
             /**
              * Value
@@ -3518,28 +3599,40 @@ export interface components {
              */
             unit: "ly" | "million_ly";
         };
-        /** DraftIn */
+        /**
+         * DraftIn
+         * @description Request replacing a group's draft: its rows and, if sent, its formula.
+         */
         DraftIn: {
             /** Rules */
             rules: components["schemas"]["RuleIn"][];
             /** @description The formula; null leaves it as it is. */
             expression: components["schemas"]["ExpressionIn"] | null;
         };
-        /** ExpressionCheckOut */
+        /**
+         * ExpressionCheckOut
+         * @description Answer of checking a formula while typed: the problem and its word, or no problem.
+         */
         ExpressionCheckOut: {
             /** @description Why it does not read; null: it reads. */
             problem: components["schemas"]["Problem"] | null;
             /** Word */
             word: string;
         };
-        /** ExpressionIn */
+        /**
+         * ExpressionIn
+         * @description A discard formula as sent: its text and whether it is on.
+         */
         ExpressionIn: {
             /** Text */
             text: string;
             /** Enabled */
             enabled: boolean;
         };
-        /** ExpressionOut */
+        /**
+         * ExpressionOut
+         * @description The discard formula that holds for a group: text, on or off, the layer it comes from.
+         */
         ExpressionOut: {
             /** Text */
             text: string;
@@ -3549,6 +3642,8 @@ export interface components {
         };
         /**
          * Failure
+         * @description Why a file move on the disk failed: a file in the way, other disk, read only, in use,
+         *     gone.
          * @enum {string}
          */
         Failure: "exists" | "other_disk" | "read_only" | "in_use" | "detached" | "missing" | "failed";
@@ -3574,7 +3669,10 @@ export interface components {
              */
             height_pct: number;
         };
-        /** FileNotRead */
+        /**
+         * FileNotRead
+         * @description A file a scan could not read, by its path under the root, with the reason code.
+         */
         FileNotRead: {
             /**
              * File
@@ -3587,7 +3685,10 @@ export interface components {
              */
             reason: "file_unreadable" | "header_unreadable" | "name_not_utf8" | "internal_error";
         };
-        /** FilesOutcomeOut */
+        /**
+         * FilesOutcomeOut
+         * @description Answer of moving, returning or deleting frames' files: done, failed, size, folders.
+         */
         FilesOutcomeOut: {
             /**
              * Done
@@ -3679,14 +3780,20 @@ export interface components {
             /** Merge Into */
             merge_into?: number | null;
         };
-        /** FilterCountOut */
+        /**
+         * FilterCountOut
+         * @description How many frames to discard in one filter.
+         */
         FilterCountOut: {
             /** Filter Name */
             filter_name: string | null;
             /** Frames */
             frames: number;
         };
-        /** FilterEdit */
+        /**
+         * FilterEdit
+         * @description An answer on a filter of To confirm, by its id: its card, a merge, or "it is no filter".
+         */
         FilterEdit: {
             /** Filter Size */
             filter_size?: ("1.25in" | "31mm" | "36mm" | "2in" | "50mm_square") | null;
@@ -3732,7 +3839,10 @@ export interface components {
             /** Frames */
             frames: number;
         };
-        /** FilterHours */
+        /**
+         * FilterHours
+         * @description A project's hours of one filter on one panel: done, frames, untimed, goal and exposure.
+         */
         FilterHours: {
             /**
              * Filter Key
@@ -3845,7 +3955,10 @@ export interface components {
             /** @description Null: it can be deleted. */
             delete_refused: components["schemas"]["DeleteRefused"] | null;
         };
-        /** FilterOut */
+        /**
+         * FilterOut
+         * @description A filter whose passband is unknown, to answer in To confirm: bands, frames, objects, rigs.
+         */
         FilterOut: {
             /** Id */
             id: number;
@@ -3946,7 +4059,10 @@ export interface components {
          * @enum {string}
          */
         Fit: "fits" | "fits_rotated" | "out" | "unknown";
-        /** FolderCreate */
+        /**
+         * FolderCreate
+         * @description Request to register a folder of frames: its path, a name, the folders it replaces.
+         */
         FolderCreate: {
             /** Root Path */
             root_path: string;
@@ -3958,7 +4074,10 @@ export interface components {
              */
             replaces?: number[];
         };
-        /** FolderEntry */
+        /**
+         * FolderEntry
+         * @description One subfolder in the folder browser: its name and the path to register.
+         */
         FolderEntry: {
             /** Name */
             name: string;
@@ -3968,7 +4087,10 @@ export interface components {
              */
             path: string;
         };
-        /** FolderList */
+        /**
+         * FolderList
+         * @description The registered folders, paged: answer of `GET /folders`.
+         */
         FolderList: {
             /** Items */
             items: components["schemas"]["FolderOut"][];
@@ -3979,12 +4101,18 @@ export interface components {
             /** Offset */
             offset: number;
         };
-        /** FolderMove */
+        /**
+         * FolderMove
+         * @description Request to point a registered folder at its files' new place, or to check that place.
+         */
         FolderMove: {
             /** Root Path */
             root_path: string;
         };
-        /** FolderOut */
+        /**
+         * FolderOut
+         * @description A registered folder: root, name, whether it answers now, frames present, if it came back.
+         */
         FolderOut: {
             /** Id */
             id: number;
@@ -4092,7 +4220,10 @@ export interface components {
             /** Site */
             site: string;
         };
-        /** FoundNights */
+        /**
+         * FoundNights
+         * @description The nights the search found, with why: the dates read or the objects shot in them.
+         */
         FoundNights: {
             /** Items */
             items: components["schemas"]["FoundNight"][];
@@ -4205,7 +4336,10 @@ export interface components {
             /** @description Null: a mirrored or unsolved frame, no rig field, a frame outside one field or a mosaic's panels that hold no grid; the page centres the object. */
             framing: components["schemas"]["FoundFraming"] | null;
         };
-        /** FoundSite */
+        /**
+         * FoundSite
+         * @description A site the search found by name, with how many nights it has.
+         */
         FoundSite: {
             /** Id */
             id: number;
@@ -4244,14 +4378,20 @@ export interface components {
              */
             total: number;
         };
-        /** FrameFailureOut */
+        /**
+         * FrameFailureOut
+         * @description A frame whose files did not all move or go, with the reason.
+         */
         FrameFailureOut: {
             /** Frame Id */
             frame_id: number;
             /** @description Why its files did not all go; the ones gone stay gone. */
             reason: components["schemas"]["Reason"];
         };
-        /** FrameIn */
+        /**
+         * FrameIn
+         * @description Request to frame an object: rigs or a trial setup, angle, mosaic grid, centre, altitude.
+         */
         FrameIn: {
             /**
              * Rigs
@@ -4307,7 +4447,10 @@ export interface components {
             /** Frames */
             frames: number;
         };
-        /** FramesIn */
+        /**
+         * FramesIn
+         * @description Request naming the frames whose files to move, return or plan the deletion of.
+         */
         FramesIn: {
             /** Frame Ids */
             frame_ids: number[];
@@ -4398,7 +4541,11 @@ export interface components {
             /** Filter Id */
             filter_id?: number | null;
         };
-        /** GearList */
+        /**
+         * GearList
+         * @description Answer of `GET /gear`: the pieces, rigs and filters, each kind's card fields, and the rigs'
+         *     fields of view.
+         */
         GearList: {
             /** Instruments */
             instruments: components["schemas"]["InstrumentOnPage"][];
@@ -4581,7 +4728,10 @@ export interface components {
          * @enum {string}
          */
         Group: "stars_shape" | "signal" | "background" | "field" | "sky" | "moon_sun" | "brightness" | "ladder";
-        /** GuideScale */
+        /**
+         * GuideScale
+         * @description The guide camera's scale in "/px, whether it is in PHD2's range, what it guides with.
+         */
         GuideScale: {
             /** Value */
             value: number | null;
@@ -4611,7 +4761,10 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
-        /** Health */
+        /**
+         * Health
+         * @description Answer of `GET /api/health`: the service is up, with API version, table count and catalog.
+         */
         Health: {
             /**
              * Status
@@ -4934,6 +5087,7 @@ export interface components {
         Key: "year" | "type" | "constellation" | "filter" | "form" | "site" | "optics" | "camera" | "catalog" | "project";
         /**
          * Kind
+         * @description How a selection rule's threshold is set: relative to the median in Qn, or a fixed value.
          * @enum {string}
          */
         Kind: "relative" | "value";
@@ -4958,7 +5112,10 @@ export interface components {
              */
             not_read: number;
         };
-        /** LeftOutCount */
+        /**
+         * LeftOutCount
+         * @description How many files found by a scan stayed out for one reason (unchanged, duplicate, ...).
+         */
         LeftOutCount: {
             /**
              * Reason
@@ -4970,10 +5127,14 @@ export interface components {
         };
         /**
          * ListName
+         * @description Which planner list to show: the best tonight, the projects, or the objects shot.
          * @enum {string}
          */
         ListName: "best" | "projects" | "shots";
-        /** ListRow */
+        /**
+         * ListRow
+         * @description An object in a Planner list: catalogue data, visibility tonight, frames shot, its project.
+         */
         ListRow: {
             /**
              * Key
@@ -5029,7 +5190,10 @@ export interface components {
             /** @description Only in `projects`: the project's row. */
             project: components["schemas"]["ProjectRow"] | null;
         };
-        /** ListShot */
+        /**
+         * ListShot
+         * @description What the archive holds of a Planner row's object: frames, their time, its productions.
+         */
         ListShot: {
             /**
              * Frames
@@ -5049,7 +5213,10 @@ export interface components {
             /** Productions */
             productions: number;
         };
-        /** Load */
+        /**
+         * Load
+         * @description The weight the mount carries against its highest payload, in kg and percent.
+         */
         Load: {
             /**
              * Percent
@@ -5318,7 +5485,10 @@ export interface components {
             /** Pending */
             pending: number;
         };
-        /** MeteoblueKeyIn */
+        /**
+         * MeteoblueKeyIn
+         * @description Request with the Meteoblue key to try on the account and save; empty removes it.
+         */
         MeteoblueKeyIn: {
             /** Key */
             key: string | null;
@@ -5337,7 +5507,11 @@ export interface components {
             /** Hint */
             hint: string | null;
         };
-        /** Missing */
+        /**
+         * Missing
+         * @description The first datum a number lacks: which piece, rig or guide, and which card field the user
+         *     should write.
+         */
         Missing: {
             /**
              * Kind
@@ -5373,7 +5547,10 @@ export interface components {
          * @enum {string}
          */
         MoonBand: "broad" | "oiii" | "narrow";
-        /** MoonCalendarNightOut */
+        /**
+         * MoonCalendarNightOut
+         * @description A night of the Moon calendar: phase, lit fraction, dark with and without Moon, rule level.
+         */
         MoonCalendarNightOut: {
             /** Date */
             date: string;
@@ -5474,7 +5651,10 @@ export interface components {
              */
             to_end: boolean;
         };
-        /** MoonOut */
+        /**
+         * MoonOut
+         * @description Tonight's Moon at the site: phase, rise and set, next new and full, lit side, curve.
+         */
         MoonOut: {
             /**
              * Phase Key
@@ -5541,7 +5721,10 @@ export interface components {
              */
             ceiling_deg: number;
         };
-        /** MoonPointOut */
+        /**
+         * MoonPointOut
+         * @description A point of tonight's Moon curve, with the moonless dark left from that instant.
+         */
         MoonPointOut: {
             /** At */
             at: string;
@@ -5670,7 +5853,10 @@ export interface components {
          * @enum {string}
          */
         MoveCheck: "found" | "none" | "place_unreachable" | "out_of_time";
-        /** MoveChecked */
+        /**
+         * MoveChecked
+         * @description Answer of a move check that passed: the path the move would write, nothing written yet.
+         */
         MoveChecked: {
             /**
              * Root Path
@@ -5678,14 +5864,20 @@ export interface components {
              */
             root_path: string;
         };
-        /** MovedFrom */
+        /**
+         * MovedFrom
+         * @description The registered folder whose files a probed path holds: its id and its old root.
+         */
         MovedFrom: {
             /** Id */
             id: number;
             /** Root Path */
             root_path: string;
         };
-        /** NameRow */
+        /**
+         * NameRow
+         * @description An object the Planner's name search found: designations, type, position, how found.
+         */
         NameRow: {
             /**
              * Key
@@ -5723,7 +5915,10 @@ export interface components {
             /** In Archive */
             in_archive: boolean;
         };
-        /** NameSearch */
+        /**
+         * NameSearch
+         * @description Answer of `GET /planner/search`: the first matching objects and how many matched in all.
+         */
         NameSearch: {
             /**
              * Total
@@ -5744,7 +5939,10 @@ export interface components {
             /** Exposure S */
             exposure_s: number | null;
         };
-        /** NextNight */
+        /**
+         * NextNight
+         * @description A running project's next night with its object visible, and the seconds it stays visible.
+         */
         NextNight: {
             /** Night Date */
             night_date: string;
@@ -5810,7 +6008,10 @@ export interface components {
             moon: components["schemas"]["MoonThatNight"] | null;
             weather: components["schemas"]["NightWeather"];
         };
-        /** NightDetail */
+        /**
+         * NightDetail
+         * @description Answer of `GET /nights/{id}`: the night's row, first and last frame, rigs, objects' facts.
+         */
         NightDetail: {
             night: components["schemas"]["Night"];
             /**
@@ -5834,7 +6035,10 @@ export interface components {
              */
             objects: components["schemas"]["ObjectFacts"][];
         };
-        /** NightList */
+        /**
+         * NightList
+         * @description Answer of `GET /nights`: a page of nights with criteria, month sums, totals, what waits.
+         */
         NightList: {
             /** Items */
             items: components["schemas"]["Night"][];
@@ -5990,7 +6194,10 @@ export interface components {
              */
             bar_pct: number;
         };
-        /** NightOut */
+        /**
+         * NightOut
+         * @description A night of the Selection's calendar with how many frames it has.
+         */
         NightOut: {
             /**
              * Date
@@ -6147,7 +6354,10 @@ export interface components {
          * @enum {string}
          */
         NoFilter: "__no_filter__";
-        /** Number */
+        /**
+         * Number
+         * @description A plain number of a rig or piece, such as a focal ratio: its value, or what it lacks.
+         */
         Number: {
             /** Value */
             value: number | null;
@@ -6267,7 +6477,10 @@ export interface components {
              */
             online: components["schemas"]["CardOnline"];
         };
-        /** ObjectDetail */
+        /**
+         * ObjectDetail
+         * @description Answer of `GET /objects/{key}`: the Archive row, nights, sites, rigs, if plannable.
+         */
         ObjectDetail: {
             /** @description The Archive's row, narrowed as asked. */
             row: components["schemas"]["ArchiveObject"];
@@ -6505,7 +6718,10 @@ export interface components {
             size_arcmin: number | null;
             moon: components["schemas"]["BesideTheMoon"] | null;
         };
-        /** OfferFilter */
+        /**
+         * OfferFilter
+         * @description Hours already shot in one filter by an object and rig with no project yet.
+         */
         OfferFilter: {
             /**
              * Filter Key
@@ -6529,7 +6745,10 @@ export interface components {
              */
             untimed: number;
         };
-        /** OffersLater */
+        /**
+         * OffersLater
+         * @description Request to set 'Decido dopo' on the first reading's question (true) or reopen it (false).
+         */
         OffersLater: {
             /** Later */
             later: boolean;
@@ -6571,7 +6790,10 @@ export interface components {
              */
             frames: number;
         };
-        /** OffsetBiasIn */
+        /**
+         * OffsetBiasIn
+         * @description Request to declare a camera's bias in ADU at one offset its light frames write.
+         */
         OffsetBiasIn: {
             /** Offset */
             offset: number | null;
@@ -6581,7 +6803,10 @@ export interface components {
              */
             bias_adu: number;
         };
-        /** OnlineAsk */
+        /**
+         * OnlineAsk
+         * @description Request to ask Sesame for the name on one object card of To confirm.
+         */
         OnlineAsk: {
             /**
              * Key
@@ -6589,7 +6814,10 @@ export interface components {
              */
             key: string;
         };
-        /** OnlineAsked */
+        /**
+         * OnlineAsked
+         * @description Answer of `POST /review/objects/online`: whether Sesame answered, and what it found.
+         */
         OnlineAsked: {
             /**
              * Status
@@ -6623,12 +6851,18 @@ export interface components {
             /** @description Which list of the CDS knew it: on screen with Sesame and the CDS. */
             source: components["schemas"]["Resolver"] | null;
         };
-        /** OnlineName */
+        /**
+         * OnlineName
+         * @description Request carrying a name the catalogue lacks, to ask Sesame for it or to add what it found.
+         */
         OnlineName: {
             /** Name */
             name: string;
         };
-        /** OrbitsOut */
+        /**
+         * OrbitsOut
+         * @description The comet and asteroid orbits copy: auto download, last and next try, counts, source.
+         */
         OrbitsOut: {
             /**
              * Enabled
@@ -6695,7 +6929,10 @@ export interface components {
             /** Frames */
             frames: number;
         };
-        /** PanelHours */
+        /**
+         * PanelHours
+         * @description One mosaic panel's hours of a project, all filters: done, frames, goal, percent done.
+         */
         PanelHours: {
             /** Panel */
             panel: number;
@@ -6719,7 +6956,10 @@ export interface components {
              */
             done_pct: number | null;
         };
-        /** PathInfo */
+        /**
+         * PathInfo
+         * @description How paths are written on the server's machine, and the confined data root if there is one.
+         */
         PathInfo: {
             /**
              * Family
@@ -6729,7 +6969,10 @@ export interface components {
             /** Data Root */
             data_root: string | null;
         };
-        /** PathProbe */
+        /**
+         * PathProbe
+         * @description Request to look at a path before registering it: `POST /folders/probe`.
+         */
         PathProbe: {
             /** Root Path */
             root_path: string;
@@ -6780,7 +7023,10 @@ export interface components {
              */
             west: number;
         };
-        /** PipelineStatus */
+        /**
+         * PipelineStatus
+         * @description Answer of `GET /pipeline/status`: worker, scan running, frames waiting, the button's verb.
+         */
         PipelineStatus: {
             /** @description `None` before any gesture has ended. */
             last_scan?: components["schemas"]["LastScanOut"] | null;
@@ -6852,7 +7098,10 @@ export interface components {
             /** @description Its top inside the chart's span; `None` without a chart. */
             highest?: components["schemas"]["SkyPointOut"] | null;
         };
-        /** PlannerAdded */
+        /**
+         * PlannerAdded
+         * @description Answer of `POST /planner/added`: the key of the object Sesame found, now added.
+         */
         PlannerAdded: {
             /**
              * Key
@@ -6860,7 +7109,11 @@ export interface components {
              */
             key: string;
         };
-        /** PlannerCreate */
+        /**
+         * PlannerCreate
+         * @description Answer of `POST /planner/object/{key}/create`: Crea's proposal of rows, hours and project.
+         *     Computed on the request, nothing written; saving goes through `/projects`.
+         */
         PlannerCreate: {
             /** Schemes */
             schemes: components["schemas"]["SchemeOut"][];
@@ -6953,7 +7206,10 @@ export interface components {
             /** Reason */
             reason: ("trial" | "no_hours" | "no_goal") | null;
         };
-        /** PlannerFrame */
+        /**
+         * PlannerFrame
+         * @description Answer of `POST /planner/object/{key}/frame`: the object's outline, each setup's field.
+         */
         PlannerFrame: {
             /**
              * Outline
@@ -6978,7 +7234,10 @@ export interface components {
              */
             mosaic_max: number;
         };
-        /** PlannerList */
+        /**
+         * PlannerList
+         * @description Answer of `GET /planner/list`: tonight's rows of one list, its state, the altitudes.
+         */
         PlannerList: {
             /** @description `stale`: written for older thresholds or catalogue, shown while the sky round rewrites it; `pending`: tonight not written yet; `no_site`: no home site or zone. */
             state: components["schemas"]["SkyState"];
@@ -7002,7 +7261,10 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["ListRow"][];
         };
-        /** PlannerObject */
+        /**
+         * PlannerObject
+         * @description Answer of `GET /planner/object/{key}`: an object's card tonight and over the year.
+         */
         PlannerObject: {
             /** @description As the list's; without the sky, catalogue and archive. */
             state: components["schemas"]["SkyState"];
@@ -7082,7 +7344,10 @@ export interface components {
              */
             found: components["schemas"]["FoundSetup"][];
         };
-        /** PlannerOnline */
+        /**
+         * PlannerOnline
+         * @description Answer of `POST /planner/online`: Sesame's answer for the name, and where the object is.
+         */
         PlannerOnline: {
             /**
              * Status
@@ -7112,7 +7377,10 @@ export interface components {
              */
             elevation_m: number | null;
         };
-        /** PreviewOut */
+        /**
+         * PreviewOut
+         * @description Whether a frame's preview pictures are ready, coming later or never, and why.
+         */
         PreviewOut: {
             /** @description ready: `own` and `tiles` served; later: not yet. */
             state: components["schemas"]["PreviewState"];
@@ -7123,15 +7391,21 @@ export interface components {
         };
         /**
          * PreviewReason
+         * @description Why a frame has no preview: compressed, colour matrix not RGB, unsupported, unreadable,
+         *     gone.
          * @enum {string}
          */
         PreviewReason: "fz" | "colours" | "not_supported" | "unreadable" | "missing";
         /**
          * PreviewState
+         * @description Whether a frame's preview is ready, will be written next round, or never.
          * @enum {string}
          */
         PreviewState: "ready" | "later" | "none";
-        /** ProbeOut */
+        /**
+         * ProbeOut
+         * @description What a probed path is: reachable, FITS counted, overlapping folders, a moved folder found.
+         */
         ProbeOut: {
             /** Root Path */
             root_path: string;
@@ -7164,7 +7438,10 @@ export interface components {
          * @enum {string}
          */
         Problem: "empty" | "unknown_measure" | "bad_suffix" | "bad_sign" | "ends_early" | "missing_operand" | "missing_parenthesis" | "one_comparison" | "logic_needs_comparisons" | "trailing" | "missing_comparison" | "too_deep";
-        /** ProjectCreate */
+        /**
+         * ProjectCreate
+         * @description Request to create a project: object, rig, optional name and framing, goal and star rows.
+         */
         ProjectCreate: {
             /** Catalog Slug */
             catalog_slug: string;
@@ -7190,14 +7467,20 @@ export interface components {
              */
             priority: "high" | "medium" | "low";
         };
-        /** ProjectDeleted */
+        /**
+         * ProjectDeleted
+         * @description Answer of deleting a project: its id; its frames stay in the archive.
+         */
         ProjectDeleted: {
             /** Project Id */
             project_id: number;
             /** Deleted */
             deleted: boolean;
         };
-        /** ProjectDetail */
+        /**
+         * ProjectDetail
+         * @description A project's card: its row plus hours per filter, nights, saved plan, months, measures.
+         */
         ProjectDetail: {
             /** Id */
             id: number;
@@ -7363,7 +7646,10 @@ export interface components {
              */
             confirm: boolean;
         };
-        /** ProjectList */
+        /**
+         * ProjectList
+         * @description Answer of `GET /projects`: every project, the home site, the first reading's question.
+         */
         ProjectList: {
             /** Projects */
             projects: components["schemas"]["ProjectRow"][];
@@ -7374,7 +7660,10 @@ export interface components {
             home_site: string | null;
             offers: components["schemas"]["OffersOut"];
         };
-        /** ProjectMeasures */
+        /**
+         * ProjectMeasures
+         * @description The medians of a project's frames: FWHM, eccentricity, sky brightness, sampling class.
+         */
         ProjectMeasures: {
             /**
              * Frames
@@ -7470,7 +7759,10 @@ export interface components {
              */
             answer: "finished" | "running";
         };
-        /** ProjectRow */
+        /**
+         * ProjectRow
+         * @description A project in the Progetti list: object, rig, group, hours against goals, season, tonight.
+         */
         ProjectRow: {
             /** Id */
             id: number;
@@ -7630,7 +7922,10 @@ export interface components {
              */
             exposure_s: number | null;
         };
-        /** Range */
+        /**
+         * Range
+         * @description A numeric setting's allowed bounds, both ends included: a write outside is `out_of_range`.
+         */
         Range: {
             /** Min */
             min: number;
@@ -7640,10 +7935,15 @@ export interface components {
         Reason: components["schemas"]["Failure"] | components["schemas"]["Refusal"];
         /**
          * Refusal
+         * @description Why a file gesture refuses a frame: not a light of the selection, or not in the discard
+         *     folder.
          * @enum {string}
          */
         Refusal: "not_in_selection" | "not_moved";
-        /** RemainOut */
+        /**
+         * RemainOut
+         * @description What stays after the discard: frames kept and their time, against every frame chosen.
+         */
         RemainOut: {
             /**
              * Frames
@@ -7667,10 +7967,14 @@ export interface components {
         };
         /**
          * Resolver
+         * @description The Sesame service that answered a name: SIMBAD, NED or VizieR.
          * @enum {string}
          */
         Resolver: "simbad" | "ned" | "vizier";
-        /** RetireOut */
+        /**
+         * RetireOut
+         * @description Answer of retiring a folder: retired now or already, and the frames that stay.
+         */
         RetireOut: {
             /** Folder Id */
             folder_id: number;
@@ -7679,7 +7983,10 @@ export interface components {
             /** Kept Frames */
             kept_frames: number;
         };
-        /** ReviewApplied */
+        /**
+         * ReviewApplied
+         * @description Answer of `POST /review/apply`: answers written, frames requeued, whether work restarted.
+         */
         ReviewApplied: {
             /**
              * Changed
@@ -7845,7 +8152,10 @@ export interface components {
              */
             sections: components["schemas"]["ReviewSectionOut"][];
         };
-        /** ReviewSectionOut */
+        /**
+         * ReviewSectionOut
+         * @description A section of To confirm with open questions, and how many it holds.
+         */
         ReviewSectionOut: {
             /**
              * Key
@@ -7896,7 +8206,10 @@ export interface components {
             /** Focal Mm */
             focal_mm: number;
         };
-        /** RigNumbers */
+        /**
+         * RigNumbers
+         * @description A rig's numbers: focal ratio, sampling, field, coverage, guiding, backfocus, load.
+         */
         RigNumbers: {
             focal_ratio: components["schemas"]["Number"];
             sampling: components["schemas"]["Sampling"];
@@ -8077,7 +8390,10 @@ export interface components {
             /** Piece Ids */
             piece_ids: number[];
         };
-        /** RootTrashIn */
+        /**
+         * RootTrashIn
+         * @description For one registered folder: whether its deleted files go to the trash or are gone for good.
+         */
         RootTrashIn: {
             /** Root Id */
             root_id: number;
@@ -8086,10 +8402,15 @@ export interface components {
         };
         /**
          * RowKind
+         * @description What a row of the year's filter list stands for: a filter, the others summed, or no
+         *     filter.
          * @enum {string}
          */
         RowKind: "filter" | "others" | "no_filter";
-        /** RuleIn */
+        /**
+         * RuleIn
+         * @description A discard row as sent, for a group's draft or a setup's start: measure, kind, comparison.
+         */
         RuleIn: {
             measure: components["schemas"]["Measure"];
             /** Enabled */
@@ -8099,7 +8420,10 @@ export interface components {
             /** Amount */
             amount: number;
         };
-        /** RuleOut */
+        /**
+         * RuleOut
+         * @description A group's discard row on one measure: its setting, written bound, frames it takes, origin.
+         */
         RuleOut: {
             measure: components["schemas"]["Measure"];
             /** Enabled */
@@ -8137,7 +8461,10 @@ export interface components {
              */
             below_floor: boolean;
         };
-        /** RuleStartOut */
+        /**
+         * RuleStartOut
+         * @description A discard row's starting setting, the app's or a setup's: on, kind, comparison, amount.
+         */
         RuleStartOut: {
             /** Enabled */
             enabled: boolean;
@@ -8161,10 +8488,14 @@ export interface components {
         };
         /**
          * SamplingClass
+         * @description How a rig's image scale samples the seeing: under, ideal or over.
          * @enum {string}
          */
         SamplingClass: "under" | "ideal" | "over";
-        /** SamplingOut */
+        /**
+         * SamplingOut
+         * @description A setup's sampling: class against the seeing, binned scale, largest fitting pixel.
+         */
         SamplingOut: {
             /** @description Against the forecast seeing (ADR 0021); null without it. */
             seeing_class: components["schemas"]["SamplingClass"] | null;
@@ -8243,7 +8574,10 @@ export interface components {
             /** Online Only */
             online_only: number;
         };
-        /** ScanList */
+        /**
+         * ScanList
+         * @description The scans as the user made them, paged: answer of `GET /scans`.
+         */
         ScanList: {
             /** Items */
             items: components["schemas"]["ScanOut"][];
@@ -8362,7 +8696,10 @@ export interface components {
              */
             folder_path?: string | null;
         };
-        /** ScanProgressOut */
+        /**
+         * ScanProgressOut
+         * @description Progress of a running scan: files read of the folder's total, and the percent.
+         */
         ScanProgressOut: {
             /** Read */
             read: number;
@@ -8371,7 +8708,10 @@ export interface components {
             /** Pct */
             pct: number;
         };
-        /** ScanStarted */
+        /**
+         * ScanStarted
+         * @description The receipt of one folder's reading started by a scan: run id and folder id.
+         */
         ScanStarted: {
             /** Run Id */
             run_id: number;
@@ -8380,10 +8720,14 @@ export interface components {
         };
         /**
          * Scheme
+         * @description The filter scheme of a proposal: SHO, HOO, LRGB, multiband on colour, or no filter.
          * @enum {string}
          */
         Scheme: "sho" | "hoo" | "lrgb" | "multiband" | "no_filter";
-        /** SchemeOut */
+        /**
+         * SchemeOut
+         * @description A filter scheme Crea lists (SHO, HOO, LRGB, ...), and whether the setup can shoot it.
+         */
         SchemeOut: {
             scheme: components["schemas"]["Scheme"];
             /**
@@ -8408,7 +8752,10 @@ export interface components {
              */
             site: string | null;
         };
-        /** SearchResult */
+        /**
+         * SearchResult
+         * @description Answer of `GET /search`: objects, nights, gear and sites matching the text, and hints.
+         */
         SearchResult: {
             objects: components["schemas"]["Found_FoundObject_"];
             nights: components["schemas"]["FoundNights"];
@@ -8429,10 +8776,15 @@ export interface components {
         Season: "no_site" | "never" | "good" | "waiting";
         /**
          * SeeingState
+         * @description Whether the seeing is known for a setup's judgment, or why not: no sky, not visible, no
+         *     key, or no forecast for the visible hours.
          * @enum {string}
          */
         SeeingState: "known" | "no_sky" | "not_visible" | "no_key" | "no_forecast";
-        /** SelectionChartOut */
+        /**
+         * SelectionChartOut
+         * @description Answer of `GET /selection/frames`: a filter tab's groups and frames in the chosen nights.
+         */
         SelectionChartOut: {
             /** Groups */
             groups: components["schemas"]["ChartGroupOut"][];
@@ -8442,7 +8794,10 @@ export interface components {
              */
             frames: components["schemas"]["ChartFrameOut"][];
         };
-        /** SelectionFrameOut */
+        /**
+         * SelectionFrameOut
+         * @description A frame of a selection group: state, verdicts now and under the draft, measures, preview.
+         */
         SelectionFrameOut: {
             /** Id */
             id: number;
@@ -8481,7 +8836,10 @@ export interface components {
             /** @description Its pictures at /frames/{id}/preview/{view}. */
             preview: components["schemas"]["PreviewOut"];
         };
-        /** SelectionGroupDetailOut */
+        /**
+         * SelectionGroupDetailOut
+         * @description Answer of `GET /selection/group`: one group, its rows, formula, statistics, all frames.
+         */
         SelectionGroupDetailOut: {
             group: components["schemas"]["SelectionGroupOut"];
             /**
@@ -8501,7 +8859,10 @@ export interface components {
             /** Frames */
             frames: components["schemas"]["SelectionFrameOut"][];
         };
-        /** SelectionGroupOut */
+        /**
+         * SelectionGroupOut
+         * @description A selection group (object, setup, filter, exposure, camera settings), discard counts.
+         */
         SelectionGroupOut: {
             /**
              * Key
@@ -8559,7 +8920,10 @@ export interface components {
              */
             floor_arcsec: number | null;
         };
-        /** SelectionViewOut */
+        /**
+         * SelectionViewOut
+         * @description Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, tabs.
+         */
         SelectionViewOut: {
             /**
              * Nights
@@ -8582,7 +8946,10 @@ export interface components {
              */
             tabs: components["schemas"]["TabOut"][];
         };
-        /** SensorGroup */
+        /**
+         * SensorGroup
+         * @description The sensors of one use as their makers declare it, largest first; `other`: none declared.
+         */
         SensorGroup: {
             /** @description Declared by the makers; `other`: none declared. */
             use: components["schemas"]["Use"];
@@ -8592,7 +8959,10 @@ export interface components {
              */
             sensors: components["schemas"]["SensorOut"][];
         };
-        /** SensorList */
+        /**
+         * SensorList
+         * @description Answer of `GET /planner/sensors`: the sensors to pick a trial setup from, grouped by use.
+         */
         SensorList: {
             /**
              * Groups
@@ -8600,7 +8970,10 @@ export interface components {
              */
             groups: components["schemas"]["SensorGroup"][];
         };
-        /** SensorOut */
+        /**
+         * SensorOut
+         * @description A sensor for the trial setup: pixel size and count, sensor size, colour, source page.
+         */
         SensorOut: {
             /** Id */
             id: string;
@@ -8633,7 +9006,10 @@ export interface components {
              */
             url: string;
         };
-        /** SettingsOut */
+        /**
+         * SettingsOut
+         * @description Answer of the settings routes: saved values, what is missing, defaults, ranges, theme now.
+         */
         SettingsOut: {
             /** Values */
             values: {
@@ -8703,7 +9079,10 @@ export interface components {
             /** Offset */
             offset: number;
         };
-        /** SetupFrame */
+        /**
+         * SetupFrame
+         * @description One setup's field on the object: sizes, scale, focal, fit, panel corners, sampling.
+         */
         SetupFrame: {
             /**
              * Rig Id
@@ -8789,7 +9168,10 @@ export interface components {
             /** Distance Km */
             distance_km: number;
         };
-        /** SiteCreate */
+        /**
+         * SiteCreate
+         * @description Request to add a site: name, coordinates, optional elevation and sky, whether it is home.
+         */
         SiteCreate: {
             /** Name */
             name: string;
@@ -8819,7 +9201,10 @@ export interface components {
              */
             is_default: boolean;
         };
-        /** SiteDeleted */
+        /**
+         * SiteDeleted
+         * @description Answer of deleting a site with no nights: its id.
+         */
         SiteDeleted: {
             /** Site Id */
             site_id: number;
@@ -8881,7 +9266,10 @@ export interface components {
              */
             profile_deg: number[];
         };
-        /** SiteList */
+        /**
+         * SiteList
+         * @description The observing sites, paged, with the sky brightness range a site may be given.
+         */
         SiteList: {
             /** Items */
             items: components["schemas"]["SiteOut"][];
@@ -8894,7 +9282,10 @@ export interface components {
             /** @description The believable sky brightness, both ends included: outside is a 422. */
             sqm_range: components["schemas"]["Range"];
         };
-        /** SiteOut */
+        /**
+         * SiteOut
+         * @description An observing site: coordinates, elevation, time zone, sky, nights, horizon, empty fields.
+         */
         SiteOut: {
             /** Id */
             id: number;
@@ -9040,7 +9431,10 @@ export interface components {
              */
             judged: boolean;
         };
-        /** SkyKeyIn */
+        /**
+         * SkyKeyIn
+         * @description Request with the light-pollution map service key to try and save; empty removes it.
+         */
         SkyKeyIn: {
             /** Key */
             key: string | null;
@@ -9075,7 +9469,10 @@ export interface components {
             /** Good */
             good: boolean;
         };
-        /** SkyMonthMark */
+        /**
+         * SkyMonthMark
+         * @description One month of the site's measured sky: whether its frames measured the sky in it.
+         */
         SkyMonthMark: {
             /** Year */
             year: number;
@@ -9099,10 +9496,15 @@ export interface components {
         };
         /**
          * SkyState
+         * @description Whether tonight's written sky is ready, stale and being rewritten, pending, or has no
+         *     site.
          * @enum {string}
          */
         SkyState: "ready" | "stale" | "pending" | "no_site";
-        /** SkyTrackPoint */
+        /**
+         * SkyTrackPoint
+         * @description A point of an object's path tonight: its altitude and azimuth, and the horizon under it.
+         */
         SkyTrackPoint: {
             /** At */
             at: string;
@@ -9116,7 +9518,10 @@ export interface components {
              */
             horizon_deg: number | null;
         };
-        /** SkyWhere */
+        /**
+         * SkyWhere
+         * @description Where an object stands at one instant: altitude, azimuth and the compass sector.
+         */
         SkyWhere: {
             /**
              * At
@@ -9178,7 +9583,10 @@ export interface components {
              */
             set_by_admin: boolean;
         };
-        /** StageRecord */
+        /**
+         * StageRecord
+         * @description One pipeline stage in the worker's snapshot: its state, progress, tallies, why it stopped.
+         */
         StageRecord: {
             /** Name */
             name: string;
@@ -9206,7 +9614,10 @@ export interface components {
              */
             reason?: string | null;
         };
-        /** Stalled */
+        /**
+         * Stalled
+         * @description Why a project is stalled: good months passed with no night, since when and for how long.
+         */
         Stalled: {
             /**
              * Since
@@ -9241,14 +9652,20 @@ export interface components {
             /** Binning */
             binning?: number | null;
         };
-        /** StartExpressionOut */
+        /**
+         * StartExpressionOut
+         * @description A setup's saved discard formula: its text and whether it is on.
+         */
         StartExpressionOut: {
             /** Text */
             text: string;
             /** Enabled */
             enabled: boolean;
         };
-        /** StartFilterOut */
+        /**
+         * StartFilterOut
+         * @description A filter of a setup in the selection's starts: its key, name, passband, FWHM unit.
+         */
         StartFilterOut: {
             /**
              * Key
@@ -9268,7 +9685,10 @@ export interface components {
              */
             arcsec: boolean;
         };
-        /** StartIn */
+        /**
+         * StartIn
+         * @description Request writing one camera's start for one band whole; a null field clears it.
+         */
         StartIn: {
             /**
              * Gain
@@ -9287,7 +9707,10 @@ export interface components {
              */
             band: "broad" | "narrow";
         };
-        /** StartRowsOut */
+        /**
+         * StartRowsOut
+         * @description A setup and filter's start rows and the setup's formula, as read or just saved.
+         */
         StartRowsOut: {
             /**
              * Rules
@@ -9297,7 +9720,10 @@ export interface components {
             /** @description The setup's; null: none. */
             expression: components["schemas"]["StartExpressionOut"] | null;
         };
-        /** StartRuleOut */
+        /**
+         * StartRuleOut
+         * @description A setup and filter's start row on one measure, beside the app's own start.
+         */
         StartRuleOut: {
             measure: components["schemas"]["Measure"];
             /** Enabled */
@@ -9317,7 +9743,10 @@ export interface components {
              */
             changed: boolean;
         };
-        /** StartSetupOut */
+        /**
+         * StartSetupOut
+         * @description A setup in the selection's starts: its key, name, filters, and whether a start was saved.
+         */
         StartSetupOut: {
             /**
              * Key
@@ -9334,7 +9763,10 @@ export interface components {
             /** Filters */
             filters: components["schemas"]["StartFilterOut"][];
         };
-        /** StartSetupsOut */
+        /**
+         * StartSetupsOut
+         * @description Answer of `GET /selection/starts`: the setups with groups in the selection, with filters.
+         */
         StartSetupsOut: {
             /**
              * Setups
@@ -9342,7 +9774,10 @@ export interface components {
              */
             setups: components["schemas"]["StartSetupOut"][];
         };
-        /** StatOut */
+        /**
+         * StatOut
+         * @description A group's statistics of one measure: median, Qn dispersion, minimum, maximum, count.
+         */
         StatOut: {
             measure: components["schemas"]["Measure"];
             /** Median */
@@ -9385,7 +9820,10 @@ export interface components {
             /** Not Yet */
             not_yet: number;
         };
-        /** SummaryRowOut */
+        /**
+         * SummaryRowOut
+         * @description A filter tab's row in a summary block: frames and seconds kept against the total.
+         */
         SummaryRowOut: {
             /**
              * Key
@@ -9470,7 +9908,10 @@ export interface components {
              */
             groups: string[];
         };
-        /** ThemeNowOut */
+        /**
+         * ThemeNowOut
+         * @description The theme the automatic mode shows now at the home site, and when it next changes.
+         */
         ThemeNowOut: {
             /**
              * Mode
@@ -9766,6 +10207,7 @@ export interface components {
         };
         /**
          * Unit
+         * @description The unit a measure is stored and shown in, from pixels to magnitudes per square arcsec.
          * @enum {string}
          */
         Unit: "px" | "arcsec" | "adu" | "adu_per_s" | "count" | "ratio" | "fraction" | "noise" | "pct" | "deg" | "hours" | "bits" | "dex" | "mag" | "mag_arcsec2";
@@ -9808,6 +10250,7 @@ export interface components {
         };
         /**
          * Use
+         * @description What a sensor is made for: deep sky, planetary, solar, or other.
          * @enum {string}
          */
         Use: "deep_sky" | "planetary" | "solar" | "other";
@@ -9826,10 +10269,14 @@ export interface components {
         };
         /**
          * Verdict
+         * @description Go, marginal or no-go: one word for a measure, a weather hour and a frame alike.
          * @enum {string}
          */
         Verdict: "go" | "marginal" | "nogo";
-        /** VerdictOut */
+        /**
+         * VerdictOut
+         * @description A row or the formula that takes a frame, to discard or only at the limit; value and bound.
+         */
         VerdictOut: {
             /**
              * Rule
@@ -9847,6 +10294,7 @@ export interface components {
         };
         /**
          * View
+         * @description Which preview of a frame to draw: its own stretch, the group's shared one, or the tiles.
          * @enum {string}
          */
         View: "own" | "same" | "tiles";
@@ -10499,7 +10947,10 @@ export interface components {
             /** Strict */
             strict: boolean;
         };
-        /** WorkerOut */
+        /**
+         * WorkerOut
+         * @description Answer of stopping or running the pipeline: the worker after it, folders not read.
+         */
         WorkerOut: {
             worker: components["schemas"]["WorkerSnapshot"];
             /**
@@ -10508,7 +10959,10 @@ export interface components {
              */
             skipped?: components["schemas"]["FolderSkipped"][];
         };
-        /** WorkerSnapshot */
+        /**
+         * WorkerSnapshot
+         * @description The background worker now: state, stage running, when it ran, every stage's record.
+         */
         WorkerSnapshot: {
             /**
              * State
@@ -10532,7 +10986,10 @@ export interface components {
             /** Stages */
             stages: components["schemas"]["StageRecord"][];
         };
-        /** YearFilterOut */
+        /**
+         * YearFilterOut
+         * @description A filter's slice of the year's ring: its hours, share and where its piece starts and ends.
+         */
         YearFilterOut: {
             /**
              * Frames
@@ -10575,7 +11032,10 @@ export interface components {
              */
             ring_to: number;
         };
-        /** YearFilterRowOut */
+        /**
+         * YearFilterRowOut
+         * @description A row of the list beside the year's ring: one filter, the others together, or no filter.
+         */
         YearFilterRowOut: {
             /** @description `filter` one filter; `others` the filters past the fourth, when more than five have a name; `no_filter` the frames naming none. */
             kind: components["schemas"]["RowKind"];
@@ -10602,7 +11062,10 @@ export interface components {
              */
             count: number;
         };
-        /** YearMonthOut */
+        /**
+         * YearMonthOut
+         * @description A month of the year's bars: its hours, the same month a year before, both bar heights.
+         */
         YearMonthOut: {
             /**
              * Frames

@@ -511,6 +511,7 @@ function meseMaiuscolo(mese: string): string {
   return maiuscola(meseEAnno(mese))
 }
 
+/** Frames outside every night for one reason (to review, no site, no date): count and link. */
 export interface VoceFuori {
   chiave: "review" | "site" | "date"
   n: number

@@ -44,6 +44,7 @@ const CAMPIONE: Record<string, { background: string; boxShadow: string }> = {
   },
 }
 
+// A row of "Le notti": label, date, and the line under it.
 type Voce = { l: string; v: string; s: string }
 
 /** The rows of "Le notti" (`notti`, 256-260): last night, then what the group says next. */

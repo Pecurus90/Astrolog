@@ -27,7 +27,9 @@ import { buioDellaNotte, trattiDelBuio, trattiSenzaLuna } from "./Stanotte"
  * from `/tonight` and `/weather`; here they are only placed on the chart.
  */
 
+// The tonight chart's tab: Night (transparency and Moon) or Solar System (planets and Moon).
 type Vista = "notte" | "sole"
+// One line on the tonight chart: name, points, colour, dashed or not, hover text per point.
 type Serie = {
   n: string
   punti: { x: number; v: number }[]
@@ -54,6 +56,7 @@ const TRATTEGGIO = tratteggio("var(--prot-tenue)")
 // Pill colours of the night head when there is no verdict.
 const NEUTRA = { bg: "var(--carta-2)", fg: "var(--testo)" }
 
+// The chart's head for the shown tab: label, big value, coloured pill, subline.
 type Testa = {
   label: string
   value: string

@@ -25,6 +25,8 @@ MAG = 2.5  # Magnitudes per decade of flux. [D Pogson 1856: 5 magnitudes a facto
 
 @dataclass(frozen=True)
 class SeriesFrame:
+    """One frame of a transparency series: its flux ladder, exposure and air mass."""
+
     ladder: Mapping[int, float]  # window start -> median log10 flux, ADU; missing: not available
     exposure_s: float | None
     airmass: float | None
@@ -32,12 +34,17 @@ class SeriesFrame:
 
 @dataclass(frozen=True)
 class Extinction:
+    """One frame's extinction: relative to the series, and from clouds after Bouguer's law."""
+
     relative_mag: float | None  # RelativeExtinction; None: the window not available in it
     cloud_mag: float | None  # CloudExtinction; None: no air mass, or under MIN_FIT_FRAMES
 
 
 @dataclass(frozen=True)
 class Transparency:
+    """A series' transparency: the window used, the extinction coefficient and each frame's
+    extinction."""
+
     window: int | None  # rank the window starts at; None: no frame has one
     coefficient: (
         float | None

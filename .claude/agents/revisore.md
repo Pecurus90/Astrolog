@@ -30,9 +30,10 @@ vera). Senza prova non e' bloccante. Parole, stile, protezioni per casi che oggi
 
 ## Cosa le macchine non prendono, e tu si'
 
-- **Un fatto, una casa**: `python tools/simili.py` mostra per ogni funzione nuova le 5 piu' simili
-  del catalogo (`docs/catalogo-codice.md`); per ognuna rispondi `diversa` col perche', o `si usa`
-  quella. Per una costante aggiunta, grep del valore in `backend/` e `frontend/src/`.
+- **Un fatto, una casa**: `python tools/simili.py` mostra per ogni voce nuova (funzione,
+  componente, classe, metodo, tipo) le 5 piu' simili del catalogo (`docs/catalogo-codice.md`), e
+  per classi e tipi anche quelle con meta' dei campi in comune; per ognuna rispondi `diversa` col
+  perche', o `si usa` quella. Per una costante aggiunta, grep del valore in `backend/` e `frontend/src/`.
 - **Il frontend formatta e basta**: nei `.tsx`, un conto che decide (media, soglia, migliore) o un
   tipo scritto a mano per una risposta API.
 - **Per chi non e' Marco**: filtro, camera, cartella o software dati per scontati.

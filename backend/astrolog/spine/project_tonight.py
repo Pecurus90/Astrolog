@@ -29,6 +29,8 @@ _HOURS = "SELECT hours_json FROM weather_view WHERE site_id = ? AND model = ? AN
 
 
 class State(StrEnum):
+    """Whether a project's exposure tonight is known, or why not: no forecast, or no place."""
+
     KNOWN = "known"
     NO_FORECAST = "no_forecast"
     NO_PLACE = "no_place"

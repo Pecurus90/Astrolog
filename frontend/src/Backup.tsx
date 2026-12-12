@@ -12,7 +12,9 @@ import { giorno, numero, orario, t } from "./i18n"
 import { Sezione } from "./ImpostazioniScansioni"
 import { giornoDetto } from "./Scansiona"
 
+// The backup file beside the database and whether to offer restoring it.
 type Stato = components["schemas"]["BackupStatus"]
+// When the backup was written and its sites, folders, pieces, filters, answers: the offer's text.
 type Conti = components["schemas"]["BackupCounts"]
 
 /** Lo stato del file delle risposte, letto una volta per tutta l'app (ADR 0017). */

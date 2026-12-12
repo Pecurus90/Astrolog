@@ -7,7 +7,8 @@ from typing import Any, Protocol
 class HeaderLike(Protocol):
     """The cards of an ASTAP `.wcs`: only `.get`."""
 
-    def get(self, key: str, default: Any = None, /) -> Any: ...
+    def get(self, key: str, default: Any = None, /) -> Any:
+        """The value of a header key, or the default when the key is absent."""
 
 
 def first(header: HeaderLike, *keys: str) -> Any:

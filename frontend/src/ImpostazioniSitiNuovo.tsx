@@ -12,6 +12,7 @@ import { fuso, Riga } from "./ImpostazioniSitiSito"
 import { coordinataDa, coordinate, numero, t } from "./i18n"
 import { TETTO, useCercaPosto } from "./sito"
 
+// How a new site is found: by searching a place name, or by typing coordinates.
 type Per = "nome" | "coord"
 
 /** A point written by hand, read back: `NaN` when it is not a point on the Earth. */

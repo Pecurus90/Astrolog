@@ -33,6 +33,8 @@ MIN_SHARE = 0.01  # [C ASTAP find_areas: too small, ignore]
 
 @dataclass(frozen=True)
 class Stars:
+    """Catalogue stars read from the database: RA, Dec and magnitude arrays."""
+
     ra_deg: np.ndarray
     dec_deg: np.ndarray
     mag: np.ndarray  # the catalogue's band, Gaia BP for the d catalogues
@@ -40,6 +42,8 @@ class Stars:
 
 @dataclass(frozen=True)
 class Area:
+    """One area file of an ASTAP star database: number, name and edges in degrees."""
+
     number: int  # 1 at the South pole, 1476 at the North
     name: str  # in the file name, d80_0101.1476
     space: tuple[float, float, float, float]  # degrees to the E, W, N, S edges

@@ -44,6 +44,8 @@ _BANDS = "SELECT id, passband FROM filters"  # each filter's passband, by id
 
 @dataclass(frozen=True)
 class _Row:
+    """One frame of a selection tab: state, group, exposure, size, set-aside flag and folders."""
+
     frame_id: int
     state: str
     group_id: int
@@ -56,16 +58,20 @@ class _Row:
 
     @property
     def discard(self) -> bool:
+        """Whether the frame is to discard and not yet set aside."""
         return not self.aside and self.state in DISCARD_STATES
 
     @property
     def kept(self) -> bool:
+        """Whether the frame is kept and not set aside."""
         return not self.aside and self.state not in DISCARD_STATES
 
     def folder(self) -> str | None:
+        """The frame's folder on the disk now, or None without a root."""
         return None if self.root is None else str(Path(self.root) / (self.rel_dir or ""))
 
     def came_from(self) -> str | None:
+        """The folder the frame was moved from, or None if the app did not move it."""
         if self.root is None or self.was is None:
             return None
         return str(Path(self.root) / Path(self.was).parent)
@@ -122,6 +128,7 @@ class _Tab:
 
     @property
     def first(self) -> read.GroupRow:
+        """The tab's first group."""
         return self.groups[0]
 
 

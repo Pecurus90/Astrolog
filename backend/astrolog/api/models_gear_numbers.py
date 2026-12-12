@@ -15,11 +15,16 @@ MissingKind = Literal[
 
 
 class Missing(BaseModel):
+    """The first datum a number lacks: which piece, rig or guide, and which card field the user
+    should write."""
+
     kind: MissingKind
     field: CardField | None = Field(description="Null: the piece itself is missing from the rig.")
 
 
 class Number(BaseModel):
+    """A plain number of a rig or piece, such as a focal ratio: its value, or what it lacks."""
+
     value: float | None
     missing: Missing | None
 
@@ -51,6 +56,8 @@ class Coverage(BaseModel):
 
 
 class GuideScale(BaseModel):
+    """The guide camera's scale in "/px, whether it is in PHD2's range, what it guides with."""
+
     value: float | None
     in_range: bool | None = Field(description="Within 0.5-4 \"/px, PHD2's preferred range.")
     range_from: float | None = Field(description="That range, for the page to say it.")
@@ -77,6 +84,8 @@ class Backfocus(BaseModel):
 
 
 class Load(BaseModel):
+    """The weight the mount carries against its highest payload, in kg and percent."""
+
     percent: float | None = Field(description="Of the mount's highest payload.")
     within: bool | None
     weight_kg: float | None = Field(description="Every carried piece's weight, summed.")
@@ -100,6 +109,8 @@ class RigPieces(BaseModel):
 
 
 class RigNumbers(BaseModel):
+    """A rig's numbers: focal ratio, sampling, field, coverage, guiding, backfocus, load."""
+
     focal_ratio: Number
     sampling: Sampling
     field: Sides

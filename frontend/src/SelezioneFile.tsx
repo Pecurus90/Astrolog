@@ -17,8 +17,10 @@ import { CHIAVE, type Esito, type Piano, type Vista } from "./SelezioneDati"
 
 const LOTTO = 10 // [T] frames per request: the bar moves on a slow NAS, the rewrite runs per lot
 
+// What is done to the files: moved to "scartate", returned from it, or deleted.
 type Azione = "moved" | "returned" | "deleted"
 
+/** The progress bar of a file operation run in lots: frames done out of the total. */
 export interface Avanzamento {
   fatti: number
   tot: number

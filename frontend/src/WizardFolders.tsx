@@ -17,6 +17,7 @@ import { numero, t } from "./i18n"
 import { usePienoDelPasso } from "./pienoDelPasso"
 import { useRadiceDati } from "./radiceDati"
 
+// The folder hook shared with Impostazioni, as the first run's folders step uses it.
 type Cartelle = ReturnType<typeof useCartelle>
 
 /** How many FITS the probe saw, or its floor when the count stopped at its time limit. */

@@ -8,6 +8,8 @@ from .models_selection import RuleOut, SelectionFrameOut, SelectionGroupOut
 
 
 class NightOut(BaseModel):
+    """A night of the Selection's calendar with how many frames it has."""
+
     date: str = Field(description="The evening's date, in the site's time zone.")
     frames: int
 
@@ -31,12 +33,16 @@ class TabOut(BaseModel):
 
 
 class SummaryRowOut(TabOut):
+    """A filter tab's row in a summary block: frames and seconds kept against the total."""
+
     kept: int
     kept_s: float
     total_s: float
 
 
 class BlockOut(BaseModel):
+    """The Selection's summary for one object and setup: a row per filter tab."""
+
     object_name: str
     object_key: str
     setup_name: str | None
@@ -44,11 +50,15 @@ class BlockOut(BaseModel):
 
 
 class FilterCountOut(BaseModel):
+    """How many frames to discard in one filter."""
+
     filter_name: str | None
     frames: int
 
 
 class SelectionFolderOut(BaseModel):
+    """A folder holding frames of the Selection: its path, frames, size and the frames' ids."""
+
     path: str | None = Field(description="The folder as the user finds it; null: no file known.")
     frames: int
     size_bytes: int
@@ -56,14 +66,20 @@ class SelectionFolderOut(BaseModel):
 
 
 class DiscardFolderOut(SelectionFolderOut):
+    """A folder with frames to discard, and where Sposta would move them."""
+
     to: str | None = Field(description="Where Sposta takes it: `<root>/scartate/<same path>`.")
 
 
 class AsideFolderOut(SelectionFolderOut):
+    """A 'scartate' folder with frames already moved, and where they came from."""
+
     came_from: str | None = Field(description="Where Riporta indietro takes it back.")
 
 
 class DiscardOut(BaseModel):
+    """The frames to discard and not moved yet: count, time, size, by hand, per filter, folders."""
+
     frames: int
     seconds: float
     size_bytes: int
@@ -74,6 +90,8 @@ class DiscardOut(BaseModel):
 
 
 class RemainOut(BaseModel):
+    """What stays after the discard: frames kept and their time, against every frame chosen."""
+
     frames: int = Field(description="Kept, by hand and not measured included.")
     seconds: float
     total_s: float = Field(description="Every frame of the choice, 'scartate' included.")
@@ -82,6 +100,8 @@ class RemainOut(BaseModel):
 
 
 class AsideOut(BaseModel):
+    """The frames already moved to 'scartate': count, size, ids and their folders."""
+
     frames: int
     size_bytes: int
     frame_ids: list[int]
@@ -89,6 +109,8 @@ class AsideOut(BaseModel):
 
 
 class SelectionViewOut(BaseModel):
+    """Answer of `GET /selection/view`: calendar, summary, discard, remain, set aside, tabs."""
+
     nights: list[NightOut] = Field(description="Every night with frames, for the calendar.")
     chosen: list[str] = Field(description="The nights shown; none asked: the last one.")
     blocks: list[BlockOut]
@@ -99,13 +121,19 @@ class SelectionViewOut(BaseModel):
 
 
 class ChartFrameOut(SelectionFrameOut):
+    """A frame on a tab's chart, with the key of the group it belongs to."""
+
     group: str = Field(description="The key of the frame's group.")
 
 
 class ChartGroupOut(SelectionGroupOut):
+    """A group on a tab's chart, with its discard rows."""
+
     rules: list[RuleOut] = Field(description="Its rows, the draft's when there is one.")
 
 
 class SelectionChartOut(BaseModel):
+    """Answer of `GET /selection/frames`: a filter tab's groups and frames in the chosen nights."""
+
     groups: list[ChartGroupOut]
     frames: list[ChartFrameOut] = Field(description="By start time.")

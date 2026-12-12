@@ -9,6 +9,8 @@ from typing import Literal
 
 # The closed domain of `filters.passband`: deciders compare against members, not hand-written words.
 class Passband(StrEnum):
+    """The passband a filter lets through: LRGB, narrow lines, dual and multi band, colour, none."""
+
     L = "L"
     R = "R"
     G = "G"
