@@ -125,6 +125,14 @@ def test_the_other_parts_run_exactly_the_hooks_the_backend_part_skips():
     assert skipped <= manual
 
 
+def test_a_forced_push_checks_all_files():
+    """A rebased branch (Dependabot, run 48967707079): event.before is gone, git diff fails."""
+    expr = _ci_jobs()["checks"]["env"]["RANGE"]
+    guard = expr.split("format(")[0]
+    assert "!github.event.forced" in guard and "!github.event.created" in guard
+    assert expr.rstrip(" }").endswith("|| '--all-files'")
+
+
 RED = {"databaseId": 123, "status": "completed", "conclusion": "failure", "url": "https://x/123"}
 
 

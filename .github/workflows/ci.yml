@@ -27,8 +27,8 @@ jobs:
         # wheel (ADR 0043): no Mac at push, arm64 in PRs and at night
         os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
     env:
-      # a push checks only what it touched (Marco 9/12); PR, Nightly and a new branch check all
-      RANGE: ${{ github.event_name == 'push' && !github.event.created && format('--from-ref {0} --to-ref {1}', github.event.before, github.sha) || '--all-files' }}
+      # a push checks only what it touched (Marco 9/12); PR, Nightly, a new or rebased branch all
+      RANGE: ${{ github.event_name == 'push' && !github.event.created && !github.event.forced && format('--from-ref {0} --to-ref {1}', github.event.before, github.sha) || '--all-files' }}
     steps:
       - uses: actions/checkout@v7
         with:
