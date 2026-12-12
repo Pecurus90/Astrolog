@@ -103,6 +103,31 @@ def test_one_letter_off_is_offered_only_when_nothing_else_is_found(catalogo):
     assert planner_search.find(catalogo, "Califx", limit=7).total == 0
 
 
+def test_four_letters_are_enough_for_one_letter_off(catalogo):
+    """Nightly 48778550796: il bordo di `MISSPELT_FROM` non era provato."""
+    rows = planner_search.find(catalogo, "Vail", limit=7).rows
+    assert [(r.key, r.match) for r in rows] == [("ngc-6960", Match.MISSPELT)]
+
+
+def test_a_hit_carries_its_catalogue_data(catalogo):
+    m31 = planner_search.find(catalogo, "M 31", limit=7).rows[0]
+    assert (
+        m31.common_name,
+        m31.type_code,
+        m31.constellation,
+        m31.ra_deg,
+        m31.dec_deg,
+        m31.magnitude,
+    ) == (
+        "Andromeda Galaxy",
+        "GALAXY",
+        "And",
+        10.68,
+        41.27,
+        3.44,
+    )
+
+
 def test_nothing_misspelt_beside_a_designation_found(catalogo):
     catalogo.execute(
         "INSERT INTO added_objects VALUES ('X', 'X', 'M 30', 1.0, 2.0, NULL, 'simbad', 'ora')"
