@@ -4,6 +4,7 @@ plugin (Marco, 12/12/2026)."""
 
 import pytest
 
+from astrolog.api import settings_nina
 from astrolog.db.connect import connect
 from astrolog.spine import backup, night_setup, planner_create, rigs
 from astrolog.vocab.instruments import InstrumentKind
@@ -133,11 +134,14 @@ def test_a_camera_type_written_on_the_card_reaches_the_dropdown(client_vuoto, db
     assert crea is not None and crea.mono is True
 
 
-def test_a_colour_written_on_the_card_reaches_the_nina_camera_starts(client_vuoto):
+def test_a_colour_written_on_the_card_reaches_the_nina_camera_starts(client_vuoto, db_path):
     body = {"kind": "camera", "name": "Cam C", "camera_type": "color"}
     assert client_vuoto.post("/api/v1/gear/instruments", json=body).status_code in (200, 201)
     (cam,) = client_vuoto.get("/api/v1/settings/nina/cameras").json()["cameras"]
     assert cam["colour"] is True
+    with connect(db_path) as conn:
+        (riga,) = settings_nina.camera_starts(conn).cameras
+    assert (riga.camera_name, riga.colour) == ("Cam C", True)
 
 
 def test_the_plugin_dropdown_lists_the_plannable_setups(client_vuoto, db_path):
