@@ -1,5 +1,10 @@
 # Per Claude Design -- la coda
 
+**Chiusa il 13/12 notte (Marco): con Design non si torna.** Il foglio v139, pulito in
+`handoff/desktop/`, e' la base di tutto; le tavole le disegna Claude Code (telefono: passo
+44.3.2.11). Le voci qui sotto restano come brief del lavoro nostro, nei passi che le citano;
+nessuna si da' piu' a Design.
+
 Ogni richiesta per Design entra qui nel momento in cui nasce, mai solo in chat (Marco, 6/11/2026).
 All'avvio di ogni sessione `tools/stato.py` conta le voci e dice se in `handoff/design/` c'e' una
 consegna nuova.

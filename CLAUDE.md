@@ -46,7 +46,7 @@ si rivede una volta al mese coi numeri; un'idea di metodo va in una Issue `metod
 | Ruolo | Chi |
 |---|---|
 | Prodotto, risposte, sguardo finale a schermo | Marco |
-| Tavole e componenti | Claude Design |
+| Tavole e componenti (dal foglio v139 in `handoff/desktop/`, telefono compreso) | sessione principale |
 | Piano, logica di dominio, backend, coordinamento | sessione principale |
 | Ricognizione in sola lettura | `esploratore` |
 | Lavoro meccanico gia' deciso | `sviluppatore` |
@@ -80,7 +80,7 @@ si rivede una volta al mese coi numeri; un'idea di metodo va in una Issue `metod
   in tutte le sue case.
 - **Una superficie si collauda nel browser** (skill `collaudo-dal-vivo`).
 - **Prima la risposta, poi il lavoro.** Testo nuovo concordato prima del codice; idea "per dopo"
-  in `docs/idee.md`; richiesta per Design subito in `handoff/per-design.md`. Ogni differenza fra
+  in `docs/idee.md`; con Design si e' chiuso (Marco 13/12): tavole nostre. Ogni differenza fra
   tavola e app, a lavoro chiuso, in `handoff/differenze-dalle-tavole.md`, nello stesso commit.
 - **La memoria non e' una casa**: cio' che vale sta nel repo; la memoria tiene il rimando.
 - Quando compatti, conserva il passo del piano, i file toccati e i comandi di test.
