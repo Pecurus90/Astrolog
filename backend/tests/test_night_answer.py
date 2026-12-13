@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from astrolog.api import night_plan as api_night_plan
 from astrolog.api import night_setup as api_night_setup
 from astrolog.db.connect import connect
-from astrolog.spine import night_answer, night_view
+from astrolog.spine import night_answer, night_view, unfiltered
 from astrolog.spine.night_frame import Edge
 from astrolog.spine.night_setup import EndEvent, StartEvent
 from astrolog.spine.night_sky import Line
@@ -86,4 +86,34 @@ def test_the_dropdown_lists_setups_with_open_projects_and_their_sub_line(db_path
     (riga,) = api_night_setup.setups(conn)
     assert riga.id == rig
     assert riga.sub_line == api_night_setup.night_setup.sub_line(riga.colour, riga.wheel_slots)
+    conn.close()
+
+
+def test_the_camera_cooling_is_null_only_for_a_camera_that_does_not_cool():
+    scritti = SimpleNamespace(setup=SimpleNamespace(cool_min=9.5, warm_min=5.0))
+    assert night_answer._camera(scritti, True) == {
+        "temperatura_c": None,
+        "raffreddamento_min": 10,  # whole minutes, rounded up
+        "riscaldamento_min": 5,
+    }
+    vuoti = SimpleNamespace(setup=SimpleNamespace(cool_min=None, warm_min=None))
+    assert night_answer._camera(vuoti, None) == {
+        "temperatura_c": None,
+        "raffreddamento_min": None,
+        "riscaldamento_min": None,
+    }
+    assert night_answer._camera(scritti, False) is None
+
+
+def test_the_camera_card_wins_over_the_column_and_says_not_known(db_path):
+    conn = connect(db_path)
+    conn.execute(
+        "INSERT INTO declarations (entity_type, entity_key, field, value, created_at)"
+        " VALUES ('instrument', 'camera|Cam S', 'camera_type', 'mono', 'ora')"
+    )
+    assert unfiltered.camera_card(conn, "Cam S", "camera_type", "color") == "mono"
+    assert unfiltered.camera_type(conn, "Cam S", "color") == "mono"
+    assert unfiltered.camera_card(conn, "Cam T", "cooled", 0) == 0  # no card: the column
+    assert unfiltered.camera_type(conn, "Cam T", None) is None
+    assert unfiltered.camera_card(conn, None, "cooled", 1) is None
     conn.close()

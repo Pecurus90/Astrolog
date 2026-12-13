@@ -8,6 +8,7 @@ from astrolog.api import settings_nina
 from astrolog.db.connect import connect
 from astrolog.spine import backup, night_setup, planner_create, rigs
 from astrolog.vocab.instruments import InstrumentKind
+from group_bench import attrezzo
 from night_bench import M31, progetto, setup
 
 
@@ -139,9 +140,37 @@ def test_a_colour_written_on_the_card_reaches_the_nina_camera_starts(client_vuot
     assert client_vuoto.post("/api/v1/gear/instruments", json=body).status_code in (200, 201)
     (cam,) = client_vuoto.get("/api/v1/settings/nina/cameras").json()["cameras"]
     assert cam["colour"] is True
+    cid = cam["camera_id"]
+    for banda, gain in (("broad", 100), ("narrow", 200)):
+        corpo = {"camera_id": cid, "band": banda, "gain": gain, "offset": 50, "binning": 1}
+        assert client_vuoto.put("/api/v1/settings/nina/cameras", json=corpo).status_code == 200
     with connect(db_path) as conn:
         (riga,) = settings_nina.camera_starts(conn).cameras
-    assert (riga.camera_name, riga.colour) == ("Cam C", True)
+    assert (riga.camera_id, riga.camera_name, riga.colour) == (cid, "Cam C", True)
+    assert (riga.broad.gain, riga.narrow.gain) == (100, 200)
+
+
+def test_a_camera_of_unknown_type_or_no_camera_says_not_known(db):
+    o = attrezzo(db, "optics", "Banco O")
+    c = attrezzo(db, "camera", "Cam X")  # neither card nor files say its type
+    con = db.execute(
+        "INSERT INTO rigs(optics_id, camera_id, focal_mm, detected, created_at)"
+        " VALUES(?, ?, 400, 1, 'ora')",
+        (o, c),
+    ).lastrowid
+    senza = db.execute(
+        "INSERT INTO rigs(optics_id, camera_id, focal_mm, detected, created_at)"
+        " VALUES(?, NULL, 300, 1, 'ora')",
+        (o,),
+    ).lastrowid
+    keys = dict((row["id"], key) for key, row in rigs.rigs_with_keys(db))
+    for i, rig in enumerate((con, senza)):
+        progetto(db, keys[rig], M31, slug=f"m-31-{i}")
+    got = {s.id: s for s in night_setup.plannable(db)}
+    assert (got[con].colour, got[con].cooled) == (None, None)
+    assert (got[senza].colour, got[senza].cooled) == (None, None)
+    crea = planner_create.rig_filters(db, con)
+    assert crea is not None and crea.mono is None
 
 
 def test_the_plugin_dropdown_lists_the_plannable_setups(client_vuoto, db_path):
