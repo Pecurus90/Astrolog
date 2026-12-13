@@ -181,6 +181,26 @@ def test_the_first_ask_saves_the_plan_and_the_page_sees_the_stamp(app):
     assert len(pagina["proposals"]) == 2
 
 
+def test_an_empty_first_ask_is_not_frozen_the_next_ask_composes(app):
+    client, conn = app
+    rig, key = setup(conn)
+    night_setup.write(conn, key, TEMPI)
+    p = progetto(conn, key, M31, slug="m-31")
+    assert client.post(PIANO, json={"setup_id": rig}).json()["blocchi"] == []
+    assert client.post(PAGINA, json={"setup_id": rig}).json()["requested_at"] == ADESSO
+    riga(conn, p, "l", 20)  # the project gets something to shoot
+    assert client.post(PIANO, json={"setup_id": rig}).json()["blocchi"]
+
+
+def test_a_plan_emptied_by_hand_stays_empty_for_the_plugin(app):
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    piena = client.post(PAGINA, json={"setup_id": rig, "action": "redo"}).json()
+    for b in piena["blocks"]:
+        client.post(PAGINA, json={"setup_id": rig, "action": "remove", "block_id": b["id"]})
+    assert client.post(PIANO, json={"setup_id": rig}).json()["blocchi"] == []
+
+
 def test_page_actions_complete_remove_undo_rounds_and_put(app, monkeypatch):
     client, conn = app
     rig, (ngc, m31, m42) = _oggetti(conn, 3)

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12297 (funzioni 3014, componenti 405, costanti 2027, classi 774, metodi 177, tipi 399, regole 5501).
+Voci: 12298 (funzioni 3015, componenti 405, costanti 2027, classi 774, metodi 177, tipi 399, regole 5501).
 
 ## backend/astrolog/__main__.py
 
@@ -918,7 +918,7 @@ Voci: 12297 (funzioni 3014, componenti 405, costanti 2027, classi 774, metodi 17
 - `CameraStart` classe: A Gear camera's N.I.N.A. starting gain, offset, binning for broadband and narrowband.
 - `CameraStarts` classe: Answer of `/settings/nina/cameras`: every camera's starts that Crea's rows begin from.
 - `StartIn` classe: Request writing one camera's start for one band whole; a null field clears it.
-- `_CAMERAS` costante: Gear's cameras by name: id, name, whether colour.
+- `_CAMERAS` costante: Gear's cameras by name: id, name.
 - `_FIELDS` costante: the numbers a camera's band start holds
 - `_STARTS` costante: Every written start: camera name, band, gain, offset, binning.
 - `_WRITE` costante: Writes one camera's band start whole, replacing what was there.
@@ -4390,7 +4390,7 @@ Voci: 12297 (funzioni 3014, componenti 405, costanti 2027, classi 774, metodi 17
 - `_save` funzione: Writes the blocks and the plan before them, stamping the change.
 - `_snapped` funzione: A dragged block whose edge is within `SNAP_MIN` of a neighbour plus the change lands on it, whole (tavola v97 392).
 - `act` funzione: Applies the page's action and saves; "apri" writes nothing.
-- `for_plugin` funzione: The plan the plugin reads: the saved one, or the automatic one made and saved first. Two first askers write once (the key holds); the ask is stamped alone, never over a change.
+- `for_plugin` funzione: The saved plan, or the automatic one made first; an empty one untouched since its ask is made again, one emptied by hand stays. The ask is stamped alone, never over a change.
 - `live` funzione: The saved blocks whose project still shoots, and those dropped: a project deleted, finished or with nothing left (the page and the plugin say so).
 - `load` funzione: The saved plan, None if none was made for that setup, site and night.
 - `night` funzione: The night's sky and the setup's candidates in the proposals' order.
@@ -4415,14 +4415,14 @@ Voci: 12297 (funzioni 3014, componenti 405, costanti 2027, classi 774, metodi 17
 - `NightSetup` classe: One setup's night as written; None: not written ("nessuna convenzione: scegli tu").
 - `Plannable` classe: A setup with open projects: the plugin's dropdown and the page's.
 - `StartEvent` classe: What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
-- `_CAMERA` costante: A camera's type: mono or colour.
+- `_CAMERA` costante: A camera's name and the type its files voted.
 - `_KINDS` costante: Columns read back as an enum or a bool, not as SQLite stores them.
 - `_OPEN` costante: Setup keys with at least one open project.
 - `_READ` costante: A setup's written night.
 - `_RIG_CAMERA` costante: A setup's camera.
 - `_SLOTS` costante: a filter wheel's slots
 - `_WRITE` costante: A setup's night, written whole.
-- `_plannable` funzione: One setup's colour and wheel: the camera's type, the wheel the user chose for it.
+- `_plannable` funzione: One setup's colour and wheel: the camera's type (written on its card, else the files' vote), the wheel the user chose for it.
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
 - `read` funzione: The setup's night; every field None when nothing is written.
 - `sub_line` funzione: 'mono / ruota 7 filtri', "a colori / senza ruota": the plugin shows it.
@@ -5392,6 +5392,7 @@ Voci: 12297 (funzioni 3014, componenti 405, costanti 2027, classi 774, metodi 17
 - `_JUNK` costante: Says nothing: digits, dashes, a camera word; `open` an empty slot, asked by signature like none and no filter (spina-normalize.md)
 - `_OF_CAMERA` costante: Frames without a Bayer matrix on rigs with this camera.
 - `_voted_colour` funzione: What the FILES voted (`camera_specs`), not what the user wrote on the card.
+- `camera_type` funzione: 'mono', 'color' or None: the card wins over the files' vote (`instruments.camera_type`).
 - `colour_reader` funzione: `is_colour` for many cameras, same rule: the cards and the files' votes read once each.
 - `declare_sensor` funzione: A filter answer also writes mono, over an earlier "colour" too, unless the files say colour: there the answer speaks of the filter, and the sensor is theirs to tell.
 - `is_colour` funzione: The card first, then the files' vote, as the page shows the card (`gear.camera_specs`). `voted` is the vote normalization takes before its round (`camera_specs.ahead`).

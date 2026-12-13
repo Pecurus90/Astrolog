@@ -6,7 +6,7 @@ from dataclasses import dataclass, fields
 from enum import StrEnum
 from typing import Any
 
-from . import project_read, rigs
+from . import project_read, rigs, unfiltered
 
 
 class StartEvent(StrEnum):
@@ -105,8 +105,8 @@ class Plannable:
 # Setup keys with at least one open project.
 _OPEN = f"SELECT DISTINCT rig_key FROM projects WHERE {project_read.OPEN}"  # noqa: S608
 _SLOTS = "SELECT slots FROM instruments WHERE id = ?"  # a filter wheel's slots
-# A camera's type: mono or colour.
-_CAMERA = "SELECT camera_type FROM instruments WHERE id = ?"
+# A camera's name and the type its files voted.
+_CAMERA = "SELECT name, camera_type FROM instruments WHERE id = ?"
 # A setup's camera.
 _RIG_CAMERA = "SELECT camera_id FROM rigs WHERE id = ?"
 
@@ -123,11 +123,13 @@ def plannable(conn: sqlite3.Connection) -> list[Plannable]:
 
 
 def _plannable(conn: sqlite3.Connection, rig_id: int, key: str, name: str) -> Plannable:
-    """One setup's colour and wheel: the camera's type, the wheel the user chose for it."""
+    """One setup's colour and wheel: the camera's type (written on its card, else the files'
+    vote), the wheel the user chose for it."""
     wheel = rigs.chosen_for(conn, rig_id).get("filter_wheel")
     slots = None if wheel is None else conn.execute(_SLOTS, (wheel,)).fetchone()[0]
     camera = conn.execute(_RIG_CAMERA, (rig_id,)).fetchone()[0]
-    kind = None if camera is None else conn.execute(_CAMERA, (camera,)).fetchone()[0]
+    cam = None if camera is None else conn.execute(_CAMERA, (camera,)).fetchone()
+    kind = None if cam is None else unfiltered.camera_type(conn, cam["name"], cam["camera_type"])
     return Plannable(rig_id, key, name, None if kind is None else kind == "color", slots)
 
 

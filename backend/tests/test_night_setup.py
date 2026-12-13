@@ -5,7 +5,7 @@ plugin (Marco, 12/12/2026)."""
 import pytest
 
 from astrolog.db.connect import connect
-from astrolog.spine import backup, night_setup, rigs
+from astrolog.spine import backup, night_setup, planner_create, rigs
 from astrolog.vocab.instruments import InstrumentKind
 from night_bench import M31, progetto, setup
 
@@ -111,6 +111,33 @@ def test_settings_route_refuses_an_unknown_setup_and_bad_numbers(client_vuoto, d
     )
     r = client_vuoto.put(f"/api/v1/settings/setup/{rig}/night", json={"start_event": "nautical"})
     assert r.status_code == 422
+
+
+def test_a_camera_type_written_on_the_card_reaches_the_dropdown(client_vuoto, db_path):
+    gear = "/api/v1/gear"
+    ottica = client_vuoto.post(f"{gear}/instruments", json={"kind": "optics", "name": "Banco A"})
+    camera = client_vuoto.post(
+        f"{gear}/instruments", json={"kind": "camera", "name": "Cam A", "camera_type": "mono"}
+    )
+    rig = client_vuoto.post(
+        f"{gear}/rigs",
+        json={"optics_id": ottica.json()["id"], "camera_id": camera.json()["id"], "focal_mm": 560},
+    )
+    assert rig.status_code in (200, 201)
+    with connect(db_path) as conn:
+        progetto(conn, "Banco A|Cam A|560.0", M31)
+    (riga,) = client_vuoto.get("/api/v1/stanotte/setup").json()["setup"]
+    assert (riga["colore"], riga["sotto"]) == (False, "mono · senza ruota")
+    with connect(db_path) as conn:  # Crea reads the same fact
+        crea = planner_create.rig_filters(conn, rig.json()["id"])
+    assert crea is not None and crea.mono is True
+
+
+def test_a_colour_written_on_the_card_reaches_the_nina_camera_starts(client_vuoto):
+    body = {"kind": "camera", "name": "Cam C", "camera_type": "color"}
+    assert client_vuoto.post("/api/v1/gear/instruments", json=body).status_code in (200, 201)
+    (cam,) = client_vuoto.get("/api/v1/settings/nina/cameras").json()["cameras"]
+    assert cam["colour"] is True
 
 
 def test_the_plugin_dropdown_lists_the_plannable_setups(client_vuoto, db_path):

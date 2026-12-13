@@ -8,16 +8,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..db.transaction import transaction
+from ..spine import unfiltered
 from .deps import get_db
 from .models_projects import Start
 
 router = APIRouter(prefix="/api/v1", tags=["settings"])
 
-# Gear's cameras by name: id, name, whether colour.
-_CAMERAS = (
-    "SELECT id, name, camera_type = 'color' FROM instruments WHERE kind = 'camera'"
-    " ORDER BY name, id"
-)
+# Gear's cameras by name: id, name.
+_CAMERAS = "SELECT id, name FROM instruments WHERE kind = 'camera' ORDER BY name, id"
 # Every written start: camera name, band, gain, offset, binning.
 _STARTS = 'SELECT camera, band, gain, "offset", binning FROM nina_camera_start'
 # Writes one camera's band start whole, replacing what was there.
@@ -64,16 +62,17 @@ def _list(conn: sqlite3.Connection) -> CameraStarts:
     """Every Gear camera with its broadband and narrowband start, null where nothing is written."""
     found = starts(conn)
     empty = dict.fromkeys(_FIELDS)
+    is_colour = unfiltered.colour_reader(conn)  # the card wins over the files' vote
     return CameraStarts(
         cameras=[
             CameraStart(
                 camera_id=cid,
                 camera_name=name,
-                colour=bool(colour),
+                colour=is_colour(name),
                 broad=Start(**found.get((name, "broad"), empty)),
                 narrow=Start(**found.get((name, "narrow"), empty)),
             )
-            for cid, name, colour in conn.execute(_CAMERAS)
+            for cid, name in conn.execute(_CAMERAS)
         ]
     )
 

@@ -66,6 +66,13 @@ def written_colour(conn: sqlite3.Connection, camera_name: str) -> str | None:
     return decl.declared(conn, decl.EntityType.INSTRUMENT, key, "camera_type")
 
 
+def camera_type(conn: sqlite3.Connection, camera_name: str | None, voted: str | None) -> str | None:
+    """'mono', 'color' or None: the card wins over the files' vote (`instruments.camera_type`)."""
+    if camera_name is None:
+        return None
+    return written_colour(conn, camera_name) or voted
+
+
 def declare_sensor(
     conn: sqlite3.Connection, camera_name: str, colour: bool, now: str | None = None
 ) -> None:

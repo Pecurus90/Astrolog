@@ -10,7 +10,7 @@ from typing import Literal
 
 from ..db import config
 from ..vocab.filters import NARROWBAND, MoonBand, Passband
-from . import project_read
+from . import project_read, unfiltered
 from .declarations import answer_key
 
 SkyKind = Literal["known", "not_rising", "unknown"]
@@ -498,7 +498,8 @@ def rig_filters(conn: sqlite3.Connection, rig_id: int) -> RigFilters | None:
     row = conn.execute(_RIG, (rig_id,)).fetchone()
     if row is None:
         return None
-    mono = None if row[1] is None else row[1] == "mono"
+    kind = unfiltered.camera_type(conn, row[0], row[1])
+    mono = None if kind is None else kind == "mono"
     return RigFilters(row[0], mono, [Filter(*r) for r in conn.execute(_RIG_FILTERS, (rig_id,))])
 
 

@@ -87,7 +87,7 @@ passo 44.6. Una notte e' Deep sky **o** Ricerca, mai insieme [M 19/10].
 | La richiesta porta `setup_id` (intero >= 1; 0 nel plugin = nessuno), `sito_id`, `night_id` («AAAA-MM-GG») facoltativi e `nina` {`lat`, `lon`, `filtri`}. Senza `setup_id`: l'unico setup con progetti aperti; se sono piu' d'uno, o l'id non e' fra loro, 422 `setup_mancante` con la stessa lista della tendina | accordo col plugin 12/12 | AL, PL |
 | Sito: `sito_id`; se no il sito di AstroLog entro 1 km da `nina.lat/lon` (`site_of.site_at`); se no la casa, con un avviso. `lat` = `lon` = 0 vale «non scritto». Un sito senza fuso: 422 `sito_senza_fuso`; una notte passata: 422 `notte_passata` | [Ded] | AL |
 | Un filtro del piano che non e' in `nina.filtri`: un avviso, il piano parte lo stesso | [Ded] | AL |
-| La prima richiesta della notte compone il piano e lo salva; ogni richiesta segna l'ora («Chiesto dal plugin alle»); un cambio dopo dice «Cambiato dopo la richiesta: rigenera la sequenza.» | [M 12/12, D15] | AL |
+| La prima richiesta della notte compone il piano e lo salva (vuoto e mai toccato dopo la richiesta: la richiesta dopo lo ricompone; svuotato a mano resta vuoto); ogni richiesta segna l'ora («Chiesto dal plugin alle»); un cambio dopo dice «Cambiato dopo la richiesta: rigenera la sequenza.» | [M 12/12, D15] | AL |
 | **Avvio** = evento (tramonto, civile, nautico, astronomico) + scarto; **fine** = evento (alba astronomica, nautica, civile, levata) + scarto; per setup | [M 9/12] | AL, UT |
 | Evento mancante (estate): si scende all'evento che esiste (astronomico -> nautico -> civile -> tramonto o levata), detto; mai una notte senza fine | [Ded] | AL |
 | Nessun oggetto fuori all'avvio: l'avvio slitta a (primo oggetto che sale − avvio) | [M 9/12, D5] | AL |

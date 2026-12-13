@@ -163,12 +163,17 @@ def _save(conn: sqlite3.Connection, n: Night, blocks: list[Block], before: tuple
 
 
 def for_plugin(conn: sqlite3.Connection, n: Night) -> Saved:
-    """The plan the plugin reads: the saved one, or the automatic one made and saved first. Two
-    first askers write once (the key holds); the ask is stamped alone, never over a change."""
-    if load(conn, n.key) is None:
+    """The saved plan, or the automatic one made first; an empty one untouched since its ask is
+    made again, one emptied by hand stays. The ask is stamped alone, never over a change."""
+    now = now_iso()
+    before = load(conn, n.key)
+    if before is None:
         blocks = night_compose.fill(n.sky, n.candidates, [], n.rules)
-        conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now_iso()))
-    conn.execute(_ASKED, (now_iso(), *n.key))
+        conn.execute(_FIRST, (*n.key, _dump(tuple(blocks)), now))
+    elif not before.blocks and before.changed_at == before.requested_at:
+        blocks = night_compose.fill(n.sky, n.candidates, [], n.rules)
+        conn.execute(_WRITE, (*n.key, _dump(tuple(blocks)), None, now))
+    conn.execute(_ASKED, (now, *n.key))
     saved = load(conn, n.key)
     assert saved is not None  # written just above
     return saved
