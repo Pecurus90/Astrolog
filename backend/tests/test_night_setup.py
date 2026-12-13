@@ -173,6 +173,18 @@ def test_a_camera_of_unknown_type_or_no_camera_says_not_known(db):
     assert crea is not None and crea.mono is None
 
 
+def test_cooling_comes_from_the_column_and_the_card_wins(db):
+    rig, key = setup(db)
+    progetto(db, key, M31)
+    db.execute("UPDATE instruments SET cooled = 1 WHERE name = 'ASI2600MM'")
+    assert night_setup.plannable(db)[0].cooled is True
+    db.execute(
+        "INSERT INTO declarations (entity_type, entity_key, field, value, created_at)"
+        " VALUES ('instrument', 'camera|ASI2600MM', 'cooled', 0, 'ora')"
+    )
+    assert night_setup.plannable(db)[0].cooled is False
+
+
 def test_the_plugin_dropdown_lists_the_plannable_setups(client_vuoto, db_path):
     with connect(db_path) as conn:
         rig, key = setup(conn)

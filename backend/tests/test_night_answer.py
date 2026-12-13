@@ -10,9 +10,11 @@ from astrolog.db.connect import connect
 from astrolog.spine import night_answer, night_view, unfiltered
 from astrolog.spine.night_frame import Edge
 from astrolog.spine.night_setup import EndEvent, StartEvent
+from astrolog.spine.night_setup import write as write_night
 from astrolog.spine.night_sky import Line
 from astrolog.vocab.filters import moon_band
-from night_bench import M31, progetto, setup
+from group_bench import luogo
+from night_bench import M31, M42, progetto, riga, setup
 
 UTC = dt.UTC
 SERA = dt.datetime(2026, 12, 12, 17, 30, tzinfo=UTC)
@@ -103,6 +105,28 @@ def test_the_camera_cooling_is_null_only_for_a_camera_that_does_not_cool():
         "riscaldamento_min": None,
     }
     assert night_answer._camera(scritti, False) is None
+
+
+def test_a_late_object_slides_the_start_and_rows_name_their_filter(
+    client_vuoto, db_path, monkeypatch
+):
+    adesso = "2026-12-12T15:00:00.000Z"
+    monkeypatch.setattr("astrolog.api.night_plan.now_iso", lambda: adesso)
+    monkeypatch.setattr("astrolog.spine.night_plan.now_iso", lambda: adesso)
+    conn = connect(db_path)
+    conn.execute("INSERT INTO filters(name, passband, created_at) VALUES('L', 'L', 'ora')")
+    luogo(conn)
+    rig, key = setup(conn)
+    tempi = {"cool_min": 10, "unpark_min": 1, "open_min": 0, "slew_min": 3, "focus_min": 3}
+    tempi |= {"start_event": "astronomical", "start_offset_min": 0}
+    write_night(conn, key, tempi)
+    riga(conn, progetto(conn, key, M42, slug="m-42"), "l", 20)  # rises late in December
+    piano = client_vuoto.post("/api/v1/stanotte/piano", json={"setup_id": rig}).json()
+    conn.close()
+    avvio = dt.datetime.fromisoformat(piano["notte"]["avvio"]["ora_utc"].replace("Z", "+00:00"))
+    primo = dt.datetime.fromisoformat(piano["blocchi"][0]["inizio"])
+    assert primo - avvio == dt.timedelta(minutes=11)  # cooling, unpark, opening
+    assert all(r["filtro"] == "L" for f in piano["blocchi"][0]["fasce"] for r in f["righe"])
 
 
 def test_the_camera_card_wins_over_the_column_and_says_not_known(db_path):
