@@ -10,7 +10,7 @@
 <helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
-<sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-striscia__blocco-2" ref="{{ rif }}" role="tablist" aria-label="{{ etichetta }}" style="--n:{{ n }};display:{{ dDisp }};grid-template-columns:repeat({{ n }},minmax(0,1fr));overflow-x:{{ dOv }};padding-bottom:{{ dPb }}">
+<sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-striscia__blocco-2" ref="{{ rif }}" role="tablist" aria-label="{{ etichetta }}" style="--n:{{ n }};display:{{ dDisp }};padding-bottom:{{ dPb }}">
 <sc-if value="{{ intest }}" hint-placeholder-val="{{ true }}"><span class="al-comune__blocco-6 al-testo al-testo--nota al-testo--tenue" style="grid-column:span {{ nOre }}">ora per ora</span><sc-if value="{{ nTend }}" hint-placeholder-val="{{ true }}"><span class="al-comune__blocco-6 al-testo al-testo--nota al-testo--tenue" style="grid-column:span {{ nTend }}">tendenza</span></sc-if></sc-if>
 <sc-for list="{{ tiles }}" as="n" hint-placeholder-count="7"><a class="al-c-striscia__colonna-1" role="tab" aria-selected="{{ n.sel }}" onClick="{{ n.on }}" style="width:{{ dW }};flex:{{ dFlex }};background:{{ n.bg }};color:{{ n.fg }};border:1.5px dashed {{ n.dash }};box-shadow:{{ n.ring }}">
 <span class="al-riga al-riga--base al-tra al-spazio-2"><b class="al-testo al-testo--medio al-testo--forte al-testo--di-fila">{{ n.day }}</b><span class="al-testo al-testo--nota" style="color:{{ n.mu }}">{{ n.tag }}</span></span>
@@ -63,7 +63,7 @@ class Component extends DCLogic {
       bg: n.tend && !n.sel ? 'transparent' : t.card2, fg: t.text, mu: t.muted, ring: n.sel ? 'inset 0 0 0 2px ' + t.accent : 'none', dash: n.tend && !n.sel ? t.line : 'transparent' }));
     const nTend = tiles.filter(n => n.tend).length;
     const scorre = !tel && tiles.length > 8;
-    return { pronto: true, t, modo, accento: p.accento, desk: !tel, tel, tiles, rif: this.rif, intest: p.intestazione !== false, dDisp: scorre ? 'flex' : 'grid', dOv: scorre ? 'auto' : 'visible', dPb: scorre ? '4px' : '0', dW: scorre ? '164px' : 'auto', dFlex: scorre ? 'none' : '0 1 auto', n: tiles.length, nOre: tiles.length - nTend, nTend, etichetta: p.etichetta || 'le sette notti', rientro: (p.rientro ?? 20) + 'px' };
+    return { pronto: true, t, modo, accento: p.accento, desk: !tel, tel, tiles, rif: this.rif, intest: p.intestazione !== false, dDisp: scorre ? 'flex' : 'grid', dPb: scorre ? '4px' : '0', dW: scorre ? '164px' : 'auto', dFlex: scorre ? 'none' : '0 1 auto', n: tiles.length, nOre: tiles.length - nTend, nTend, etichetta: p.etichetta || 'le sette notti', rientro: (p.rientro ?? 20) + 'px' };
   }
 }
 </script>

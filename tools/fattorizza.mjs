@@ -1,5 +1,5 @@
 // Design's sheet rewritten as one rule per set of selectors sharing declarations (piano 44.3.2.8).
-// Usage: node tools/fattorizza.mjs selettori SHEET OUT.json | scrivi SHEET MEETINGS.json OUT.css
+// Usage: node tools/fattorizza.mjs selettori SHEET OUT.json | scrivi SHEET MEETINGS.json SELECTORS.json OUT.css [WORN.json [PAGES.json [SUSPECTS.json]]] | togli SHEET DEAD.json OUT.css
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -144,12 +144,29 @@ const SETS = {
     "border-bottom-left-radius",
   ],
 };
+// prefix but not part: Flexbox 7.1, Grid 7.4, UI 4 5.1, Overflow 3, Text Decoration 4
 const NOT_SET_BY = {
   border: ["border-radius", "border-spacing", "border-collapse"],
+  flex: ["flex-direction", "flex-wrap", "flex-flow"],
+  grid: [
+    "grid-row",
+    "grid-column",
+    "grid-area",
+    "grid-gap",
+    "grid-row-gap",
+    "grid-column-gap",
+  ],
+  outline: ["outline-offset"],
+  overflow: ["overflow-wrap", "overflow-anchor", "overflow-clip-margin"],
+  background: ["background-blend-mode"],
+  "text-decoration": ["text-decoration-skip-ink"],
 };
 
 function sets(shorthand, longhand) {
   if ((SETS[shorthand] ?? []).includes(longhand)) return true;
+  // corners belong to border-radius alone (Backgrounds 3, 5.1), not to border-top
+  if (longhand.endsWith("-radius") && shorthand !== "border-radius")
+    return false;
   if (!SHORTHANDS.has(shorthand) || !longhand.startsWith(`${shorthand}-`))
     return false;
   return !(NOT_SET_BY[shorthand] ?? []).some(
@@ -239,7 +256,11 @@ function describe(text) {
     });
   }).processSync(text, { lossless: false });
   const spec = selectorSpecificity(selector);
-  return { text, classes, element, reference, query: query.trim(), spec };
+  // classes the page must hold for the selector to match anything
+  const needs = [
+    ...text.replace(/:not\([^)]*\)/g, "").matchAll(/\.([\w-]+)/g),
+  ].map((m) => m[1]);
+  return { text, classes, element, reference, query: query.trim(), spec, needs };
 }
 
 // the purity check's count (tools/purezza_css.py, specificity): classes, attributes, states
@@ -477,6 +498,13 @@ function cascadeEdges(items, atoms, described, meet) {
   return { edges, reversed };
 }
 
+// the classes of each board, when given: what one page puts side by side
+let PAGES = null;
+// the class sets of the source that no board shows open (tools/aspetto.py pages)
+let HIDDEN = [];
+// where the losers of the cascade go, when asked
+let SUSPECTS_OUT = null;
+
 function mayMeet(first, second, described, meet) {
   if (first === second) return true;
   if (
@@ -487,7 +515,15 @@ function mayMeet(first, second, described, meet) {
   const a = described.get(first);
   const b = described.get(second);
   if (!a.classes.length || !b.classes.length) return true;
-  return a.classes.some((c) => b.classes.includes(c));
+  // an element of the source no board shows open (a menu, a closed tab) may wear both
+  const both = [...a.classes, ...b.classes];
+  if (HIDDEN.some((set) => both.every((c) => set.has(c)))) return true;
+  if (!a.classes.some((c) => b.classes.includes(c))) return false;
+  // the app shows one page at a time, drawn from its board: classes no board holds together
+  // never meet
+  if (!PAGES) return true;
+  const needs = [...a.needs, ...b.needs];
+  return PAGES.some((page) => needs.every((c) => page.has(c)));
 }
 
 function specificityEdges(groups, described, dropped) {
@@ -740,6 +776,8 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
   process.stdout.write(JSON.stringify(report, null, 1) + "\n");
   if (process.env.FATTORIZZA_PERCHE)
     process.stdout.write(why(groups, edges).join("\n") + "\n");
+  if (SUSPECTS_OUT)
+    writeFileSync(SUSPECTS_OUT, JSON.stringify(suspects(cascade, items)));
 
   function settle() {
     for (;;) {
@@ -763,6 +801,71 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
       );
     }
   }
+}
+
+// the losers of the cascade, perhaps beaten on every element they reach: for the boards to try
+// (tools/aspetto.py morti); states cannot be reached there, so selectors with one stay out
+// a standard piece serves pages still to come: only a page's or a composite's own class goes
+// (standard = neither element nor variant, tools/purezza_tavole.py standard_bases)
+function suspects(cascade, items) {
+  const classes = new Set(
+    items.flatMap((i) =>
+      i.origins.flatMap((s) => [...s.matchAll(/\.(al-[\w-]+)/g)].map((m) => m[1])),
+    ),
+  );
+  const bases = new Set([...classes].filter((c) => !/__|--/.test(c)));
+  const own = (s) =>
+    [...s.matchAll(/\.(al-[\w-]+)/g)].some((m) => !bases.has(m[1].split(/__|--/)[0]));
+  const seen = new Map();
+  for (const [loser] of cascade) {
+    const s = loser.origin;
+    if (PHONE.test(s) || TOKEN_HOME.test(s) || !own(s)) continue;
+    // the boards are tried still: a motion cannot be seen there
+    if (/^(transition|animation)/.test(loser.plain)) continue;
+    // an element no board shows open could still need it
+    const subject = describe(s).classes;
+    if (HIDDEN.some((set) => subject.every((c) => set.has(c)))) continue;
+    if (/(^|[^:]):(?!:)/.test(s.replace(/:(where|is|not|has)\(/g, "("))) continue;
+    const key = `${s}\u0000${loser.prop}`;
+    if (!seen.has(key))
+      seen.set(key, { s, p: loser.prop, longhands: [...setBy(loser.plain)] });
+  }
+  return [...seen.values()];
+}
+
+// a declaration the boards prove dead leaves its rule; the selector keeps the rest, in place
+function removeCommand(sheet, deadPath, out) {
+  const root = postcss.parse(readFileSync(sheet, "utf8"));
+  const dead = JSON.parse(readFileSync(deadPath, "utf8"));
+  let removed = 0;
+  for (const { s, p } of dead) {
+    root.walkRules((rule) => {
+      const selectors = rule.selectors.map((x) => x.trim());
+      if (!selectors.includes(s)) return;
+      // the phone is not on the boards: its rules stay as they are
+      const chain = [];
+      for (let at = rule.parent; at && at.type !== "root"; at = at.parent)
+        if (at.type === "atrule") chain.push(`@${at.name} ${at.params}`);
+      if (PHONE.test([...chain, rule.selector].join(" "))) return;
+      const hit = rule.nodes.filter((n) => n.type === "decl" && n.prop === p);
+      if (!hit.length) return;
+      removed += hit.length;
+      if (selectors.length > 1) {
+        const alone = rule.clone({ selectors: [s] });
+        alone.raws.before = "\n";
+        alone.walkComments((c) => c.remove());
+        rule.selectors = selectors.filter((x) => x !== s);
+        rule.after(alone);
+        alone.walkDecls(p, (d) => d.remove());
+        if (!alone.nodes.length) alone.remove();
+        return;
+      }
+      for (const d of hit) d.remove();
+      if (!rule.nodes.some((n) => n.type === "decl")) rule.remove();
+    });
+  }
+  writeFileSync(out, root.toString());
+  process.stdout.write(`morti: ${removed} dichiarazioni tolte\n`);
 }
 
 function why(groups, edges) {
@@ -956,11 +1059,18 @@ function emitRule(group, inside) {
 
 const [command, ...args] = process.argv.slice(2);
 if (command === "selettori") selectorsCommand(args[0], args[1]);
-else if (command === "scrivi")
+else if (command === "scrivi") {
+  if (args[5]) {
+    const held = JSON.parse(readFileSync(args[5], "utf8"));
+    PAGES = held.pagine.map((p) => new Set(p));
+    HIDDEN = held.nascosti.map((s) => new Set(s));
+  }
+  SUSPECTS_OUT = args[6] ?? null;
   writeCommand(args[0], args[1], args[2], args[3], args[4]);
+} else if (command === "togli") removeCommand(args[0], args[1], args[2]);
 else {
   process.stdout.write(
-    "node tools/fattorizza.mjs selettori SHEET OUT.json | scrivi SHEET MEETINGS.json SELECTORS.json OUT.css\n",
+    "node tools/fattorizza.mjs selettori SHEET OUT.json | scrivi SHEET MEETINGS.json SELECTORS.json OUT.css [WORN.json [PAGES.json [SUSPECTS.json]]] | togli SHEET DEAD.json OUT.css\n",
   );
   process.exit(2);
 }

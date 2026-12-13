@@ -4,6 +4,8 @@ Uso: python tools/aspetto.py fotografa CARTELLA USCITA.json [--solo NOME] [--int
      python tools/aspetto.py confronta PRIMA.json DOPO.json
      python tools/aspetto.py incontri CARTELLA SELETTORI.json USCITA.json
      python tools/aspetto.py classi CARTELLA USCITA.json
+     python tools/aspetto.py pagine CARTELLA USCITA.json
+     python tools/aspetto.py morti CARTELLA SOSPETTI.json USCITA.json
 
 A sheet rewritten by a tool (piano 44.3.2.8) is equal when every element of every board, in
 both modes, computes the same style, pseudo-elements included. Hover and focus states are not
@@ -12,6 +14,7 @@ reached: the rewriting tool keeps the cascade order of rules that can meet on on
 
 import functools
 import json
+import re
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -92,6 +95,114 @@ WORN_JS = r"""(() => {
   }
   return with_;
 })()"""
+# each suspect (selector, property) taken out of the sheet, on top of those already out: 1 when
+# a box or a longhand it sets on its elements changes, 0 when nothing does, -1 when nothing matches
+DEAD_JS = r"""((suspects) => {
+  // a board may load the sheet twice (its link and tema.js): every copy is changed
+  const ours = (s) => /\/astrolog\.css(\?|$)/.test(s.href || '');
+  const sheets = [...document.styleSheets].filter(ours);
+  if (!sheets.length) return suspects.map(() => -1);
+  // a transition would show the old value right after the change: none while trying
+  const still = document.createElement('style');
+  still.textContent = '*, *::before, *::after '
+    + '{ transition: none !important; animation: none !important; }';
+  document.head.appendChild(still);
+  const rules = [];
+  const visit = (list) => {
+    for (const r of list) {
+      if (r instanceof CSSStyleRule) rules.push(r);
+      else if (r.cssRules) visit(r.cssRules);
+    }
+  };
+  for (const sheet of sheets) visit(sheet.cssRules);
+  const split = (text) => {
+    const out = [];
+    let depth = 0, from = 0;
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === '(') depth++;
+      else if (text[i] === ')') depth--;
+      else if (text[i] === ',' && depth === 0) {
+        out.push(text.slice(from, i).trim());
+        from = i + 1;
+      }
+    }
+    out.push(text.slice(from).trim());
+    return out;
+  };
+  const names = [...getComputedStyle(document.documentElement)];
+  // a size moves the others too: every element's box joins its own styles
+  const everyone = [...document.querySelectorAll('*')];
+  const boxes = () => everyone.map((e) => {
+    const r = e.getBoundingClientRect();
+    return `${r.x},${r.y},${r.width},${r.height}`;
+  });
+  const parts = ['', '::before', '::after'];
+  const look = (els, props) => [...boxes(), ...els.map((e) => parts.map((p) => {
+    const s = getComputedStyle(e, p || null);
+    return props.map((k) => s.getPropertyValue(k)).join(';');
+  }).join('|'))];
+  // the selector as Chrome writes it, so every rule holding it is found
+  const written = (s) => {
+    const at = sheets[0].insertRule(`${s}{}`, sheets[0].cssRules.length);
+    const text = sheets[0].cssRules[at].selectorText;
+    sheets[0].deleteRule(at);
+    return text;
+  };
+  // two declarations can stand in for each other (a width and a height): a removal that changes
+  // nothing stays out while the next is tried, and all come back at the end
+  const kept = [];
+  const verdicts = suspects.map((c) => {
+    let els;
+    try {
+      els = [...document.querySelectorAll(c.s)];
+      c = { ...c, s: written(c.s) };
+    } catch (e) { return -1; }
+    if (!els.length) return -1;
+    const sets = (k) => k === c.p || k.startsWith(c.p + '-') || c.longhands.includes(k);
+    const props = names.filter(sets);
+    const all = [...new Set(els.flatMap((e) => [e, ...e.querySelectorAll('*')]))];
+    const before = look(all, props);
+    const undo = [];
+    for (const r of rules) {
+      const list = split(r.selectorText);
+      if (!list.includes(c.s)) continue;
+      // Chrome does not restyle after a selectorText change: the others get a copy instead
+      const css = r.style.cssText;
+      r.style.removeProperty(c.p);
+      if (r.style.cssText === css) continue;
+      const parent = r.parentRule || r.parentStyleSheet;
+      const at = [...parent.cssRules].indexOf(r);
+      const rest = list.filter((x) => x !== c.s);
+      let copy = null;
+      if (rest.length) {
+        parent.insertRule(`${rest.join(', ')}{${css}}`, at + 1);
+        copy = parent.cssRules[at + 1];
+        rules.push(copy);
+      }
+      undo.push(() => {
+        if (copy) {
+          parent.deleteRule([...parent.cssRules].indexOf(copy));
+          rules.splice(rules.indexOf(copy), 1);
+        }
+        r.style.cssText = css;
+      });
+    }
+    if (!undo.length) return -1;
+    const after = look(all, props);
+    undo.reverse();
+    if (before.every((v, i) => v === after[i])) { kept.push(...undo); return 0; }
+    for (const u of undo) u();
+    return 1;
+  });
+  for (const u of kept.reverse()) u();
+  return verdicts;
+})(SUSPECTS)"""
+# the classes of each element on the board, once per set
+PAGE_JS = r"""[...new Set([...document.querySelectorAll('[class]')]
+  .map((e) => [...e.classList].sort().join(' ')))]"""
+# a class= of the source: the classes it writes and those its template may add
+CLASS_ATTR = re.compile(r'class="([^"]*)"')
+SOURCE_CLASS = re.compile(r"al-[a-z0-9_-]*[a-z0-9]")
 LIGHT_JS = (
     "document.querySelectorAll('[data-modo]').forEach(e => e.setAttribute('data-modo', 'chiaro'));"
     "document.documentElement.setAttribute('data-modo', 'chiaro'); 1"
@@ -179,6 +290,47 @@ def meetings(folder: Path, queries: list[str]) -> list[tuple[int, int]]:
     return sorted(found)
 
 
+def dead(folder: Path, suspects: list[dict]) -> list[dict]:
+    """The suspects that reach some element and change none on any board, in either mode."""
+    script = DEAD_JS.replace("SUSPECTS", json.dumps(suspects))
+    seen = [0] * len(suspects)
+    alive = [False] * len(suspects)
+    for dark, light in _both_modes(folder, boards(folder), script).values():
+        for verdicts in (dark, light):
+            for at, verdict in enumerate(verdicts):
+                seen[at] += verdict == 0
+                alive[at] |= verdict == 1
+    return [s for at, s in enumerate(suspects) if seen[at] and not alive[at]]
+
+
+def _written(path: Path) -> list[set[str]]:
+    """Each class= of a source file, template branches included: every class it may wear."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return [set(SOURCE_CLASS.findall(found)) for found in CLASS_ATTR.findall(text)]
+
+
+def pages(folder: Path) -> dict[str, list[list[str]]]:
+    """What one page can put side by side, and the elements its source has that no board shows.
+
+    `pagine`: each board's classes, shown or written in its file or in any component (a menu,
+    a tab or a dialog closed on opening is in the source only). `nascosti`: the class sets of
+    the source no element on the boards wears, so a tool reading the boards cannot judge them.
+    """
+    shown = _both_modes(folder, boards(folder), PAGE_JS)
+    parts = [s for p in sorted((folder / "componenti").glob("*.html")) for s in _written(p)]
+    shared = set().union(*parts) if parts else set()
+    worn: list[set[str]] = []
+    found = []
+    for name, (dark, light) in shown.items():
+        elements = [set(e.split()) for e in {*dark, *light}]
+        worn += elements
+        written = set().union(*_written(folder / name), shared)
+        found.append(sorted(set().union(*elements, written)))
+    every = [s for p in sorted(folder.glob("*.html")) for s in _written(p)] + parts
+    hidden = {frozenset(s) for s in every if s and not any(s <= e for e in worn)}
+    return {"pagine": found, "nascosti": sorted(sorted(s) for s in hidden)}
+
+
 def worn_together(folder: Path) -> dict[str, list[str]]:
     """For each class, the classes worn with it on every element of every board, both modes."""
     found: dict[str, set[str]] = {}
@@ -237,6 +389,13 @@ def main(argv: list[str]) -> int:
         return 0
     if len(argv) == 3 and argv[0] == "classi":
         Path(argv[2]).write_text(json.dumps(worn_together(Path(argv[1]))), encoding="utf-8")
+        return 0
+    if len(argv) == 4 and argv[0] == "morti":
+        suspects = json.loads(Path(argv[2]).read_text(encoding="utf-8"))
+        Path(argv[3]).write_text(json.dumps(dead(Path(argv[1]), suspects)), encoding="utf-8")
+        return 0
+    if len(argv) == 3 and argv[0] == "pagine":
+        Path(argv[2]).write_text(json.dumps(pages(Path(argv[1]))), encoding="utf-8")
         return 0
     if len(argv) == 3 and argv[0] == "confronta":
         before, after = (json.loads(Path(p).read_text(encoding="utf-8")) for p in argv[1:])

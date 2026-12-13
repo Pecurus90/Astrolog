@@ -82,7 +82,13 @@ def test_a_token_two_classes_set_stays_where_it_is():
     assert pf.rooted(text) == (text, 0)
 
 
-def _factored(tmp_path: Path, sheet: str, meetings: list[list[int]] | None = None) -> str:
+def _factored(
+    tmp_path: Path,
+    sheet: str,
+    meetings: list[list[int]] | None = None,
+    pages: list[list[str]] | None = None,
+    hidden: list[list[str]] | None = None,
+) -> str:
     source = tmp_path / "a.css"
     source.write_text(sheet, encoding="utf-8")
     listed = tmp_path / "sel.json"
@@ -91,8 +97,50 @@ def _factored(tmp_path: Path, sheet: str, meetings: list[list[int]] | None = Non
     met.write_text(json.dumps(meetings or []), encoding="utf-8")
     out = tmp_path / "b.css"
     command = ["node", str(SPEC), "scrivi", str(source), str(met), str(listed), str(out)]
+    if pages is not None:
+        worn, held = tmp_path / "worn.json", tmp_path / "pages.json"
+        worn.write_text("{}", encoding="utf-8")
+        held.write_text(json.dumps({"pagine": pages, "nascosti": hidden or []}), encoding="utf-8")
+        command += [str(worn), str(held)]
     subprocess.run(command, check=True, capture_output=True)
     return out.read_text(encoding="utf-8")
+
+
+def test_flex_and_border_do_not_override_direction_and_corners(tmp_path):
+    # Flexbox 7.1: flex sets grow, shrink, basis; Backgrounds 3: border leaves the corners
+    sheet = ".a { flex-direction: column; border-radius: 2px; }\n"
+    sheet += ".x { flex: 1; border-top: 0; }\n"
+    sheet += ".c { flex-direction: column; border-radius: 2px; }\n"
+    out = _factored(tmp_path, sheet, [[0, 2], [1, 2]])  # .a, .c, .x in order, .x meets both
+    assert out.count("flex-direction: column") == 1
+    assert out.count("border-radius: 2px") == 1
+
+
+def test_selectors_no_board_holds_together_do_not_meet(tmp_path):
+    # .v in two pages: .p .v and .q .v are never on one page, so .x cannot part them
+    sheet = ".p .v { color: red; }\n.x .v { color: blue; }\n.q .v { color: red; }\n"
+    apart = _factored(tmp_path, sheet, pages=[["p", "v", "x"], ["q", "v"]])
+    assert apart.count("color: red") == 1
+    together = _factored(tmp_path, sheet, pages=[["p", "q", "v", "x"]])
+    assert together.count("color: red") == 2
+
+
+def test_classes_worn_together_only_in_the_source_still_meet(tmp_path):
+    # a closed menu wears .m and .k: no board shows it open, its order must hold
+    sheet = ".m { gap: 0; }\n.k { gap: 8px; }\n.z { gap: 0; }\n"
+    pages = [["k", "m", "z"]]
+    merged = _factored(tmp_path, sheet, pages=pages)
+    assert merged.count("gap: 0") == 1
+    kept = _factored(tmp_path, sheet, pages=pages, hidden=[["k", "z"]])
+    assert kept.index("gap: 8px") < kept.rindex("gap: 0")
+
+
+def test_a_dead_declaration_leaves_only_its_selector(tmp_path):
+    source, dead, out = tmp_path / "a.css", tmp_path / "dead.json", tmp_path / "b.css"
+    source.write_text(".a, .b { gap: 0; color: red; }\n.c { gap: 0; }\n", encoding="utf-8")
+    dead.write_text(json.dumps([{"s": ".b", "p": "gap"}, {"s": ".c", "p": "gap"}]))
+    subprocess.run(["node", str(SPEC), "togli", str(source), str(dead), str(out)], check=True)
+    assert out.read_text(encoding="utf-8") == ".a { gap: 0; color: red; }\n.b { color: red; }\n"
 
 
 def test_rules_sharing_a_declaration_write_it_once(tmp_path):

@@ -1,6 +1,6 @@
 """Clean Design's desktop sheet by tool, not by hand (piano 44.3.2.8), one batch at a time.
 
-Uso: python tools/pulisci_foglio.py token|regole [FOGLIO]
+Uso: python tools/pulisci_foglio.py token|regole|morti [FOGLIO]
 
 `token`: every written length and colour that stylelint wants as a custom property becomes
 `var(--...)`: the scale's token when one has the same value (--t for type, --r for corners,
@@ -8,6 +8,8 @@ Uso: python tools/pulisci_foglio.py token|regole [FOGLIO]
 value, and no other class sets, moves to `:root`.
 `regole`: one rule per set of selectors sharing declarations, in an order that keeps every
 winner (tools/fattorizza.mjs), from what meets on the boards beside the sheet.
+`morti`: a declaration of a page's own selector that loses on every element it reaches, on
+every board, leaves the sheet (tried in the browser, tools/aspetto.py); then `regole`.
 FOGLIO defaults to handoff/desktop's. Proof of same look: tools/aspetto.py, before and after.
 """
 
@@ -243,33 +245,79 @@ def rooted(text: str) -> tuple[str, int]:
     return text[:end] + "\n" + "\n".join(lines) + text[end:], len(moved)
 
 
+ENGINE_CALL = ["node", str(ENGINE)]
+# rounds of pruning: each one can free losers the round before kept alive
+PRUNE_ROUNDS = 5
+
+
+def _board_facts(sheet: Path, out: Path) -> list[Path]:
+    """What meets, what is worn together and what each board holds, read once for the batch."""
+    listed, met, worn, held = (out / n for n in ("sel.json", "met.json", "worn.json", "pages.json"))
+    run([*ENGINE_CALL, "selettori", str(sheet), str(listed)], ok_codes=(0,))
+    queries = [item["q"] for item in json.loads(listed.read_text(encoding="utf-8"))]
+    # two readings: a board read early can miss elements; more meetings, fewer implications
+    pairs = set(aspetto.meetings(sheet.parent, queries))
+    pairs |= set(aspetto.meetings(sheet.parent, queries))
+    met.write_text(json.dumps(sorted(pairs)), encoding="utf-8")
+    first, second = aspetto.worn_together(sheet.parent), aspetto.worn_together(sheet.parent)
+    both = {k: sorted(set(v) & set(second.get(k, []))) for k, v in first.items()}
+    worn.write_text(json.dumps(both), encoding="utf-8")
+    held.write_text(json.dumps(aspetto.pages(sheet.parent)), encoding="utf-8")
+    return [met, listed, worn, held]
+
+
+def _merge(sheet: Path, facts: list[Path], out: Path, suspects: Path | None = None) -> str:
+    """tools/fattorizza.mjs on the sheet, in place; the losers of its cascade when asked."""
+    met, listed, worn, held = facts
+    merged = out / "astrolog.css"
+    files = [sheet, met, listed, merged, worn, held, *([suspects] if suspects else [])]
+    report = run([*ENGINE_CALL, "scrivi", *(str(f) for f in files)], ok_codes=(0,))
+    sheet.write_bytes(merged.read_bytes())
+    return report
+
+
 def merge_rules(sheet: Path) -> str:
     """The `regole` batch: what meets on the boards, then tools/fattorizza.mjs; its report."""
     with tempfile.TemporaryDirectory() as out:
-        listed, met, worn = (Path(out) / n for n in ("sel.json", "met.json", "worn.json"))
-        engine = ["node", str(ENGINE)]
-        run([*engine, "selettori", str(sheet), str(listed)], ok_codes=(0,))
-        queries = [item["q"] for item in json.loads(listed.read_text(encoding="utf-8"))]
-        # two readings: a board read early can miss elements; more meetings, fewer implications
-        pairs = set(aspetto.meetings(sheet.parent, queries))
-        pairs |= set(aspetto.meetings(sheet.parent, queries))
-        met.write_text(json.dumps(sorted(pairs)), encoding="utf-8")
-        first, second = aspetto.worn_together(sheet.parent), aspetto.worn_together(sheet.parent)
-        both = {k: sorted(set(v) & set(second.get(k, []))) for k, v in first.items()}
-        worn.write_text(json.dumps(both), encoding="utf-8")
-        merged = Path(out) / "astrolog.css"
-        command = [*engine, "scrivi", str(sheet), str(met), str(listed), str(merged), str(worn)]
-        report = run(command, ok_codes=(0,))
-        sheet.write_bytes(merged.read_bytes())
-    return report
+        return _merge(sheet, _board_facts(sheet, Path(out)), Path(out))
+
+
+def prune(sheet: Path) -> str:
+    """The `morti` batch: losers no board ever sees win leave the sheet, then rules merge again."""
+    lines = []
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder)
+        facts = _board_facts(sheet, out)
+        suspects, dead = out / "suspects.json", out / "dead.json"
+        before = sheet.read_bytes()
+        for _ in range(PRUNE_ROUNDS):
+            _merge(sheet, facts, out, suspects)
+            sheet.write_bytes(before)
+            found = aspetto.dead(sheet.parent, json.loads(suspects.read_text(encoding="utf-8")))
+            if not found:
+                break
+            dead.write_text(json.dumps(found), encoding="utf-8")
+            pruned = out / "pruned.css"
+            said = run([*ENGINE_CALL, "togli", str(sheet), str(dead), str(pruned)])
+            # dead only in a phone rule, which stays: nothing left to free
+            if said.startswith("morti: 0 "):
+                break
+            lines.append(said)
+            sheet.write_bytes(pruned.read_bytes())
+            before = sheet.read_bytes()
+        lines.append(_merge(sheet, facts, out))
+    return "".join(lines)
 
 
 def main(argv: list[str]) -> int:
     """Run one batch on the sheet; 2 on a wrong call."""
-    if not argv or argv[0] not in {"token", "regole"} or len(argv) > 2:
+    if not argv or argv[0] not in {"token", "regole", "morti"} or len(argv) > 2:
         sys.stdout.write(__doc__ or "")
         return 2
     sheet = Path(argv[1]) if len(argv) > 1 else SHEET
+    if argv[0] == "morti":
+        sys.stdout.write(prune(sheet.resolve()))
+        return 0
     if argv[0] == "regole":
         sys.stdout.write(merge_rules(sheet.resolve()))
         return 0
