@@ -118,7 +118,8 @@ def test_a_late_object_slides_the_start_and_rows_name_their_filter(
     luogo(conn)
     rig, key = setup(conn)
     tempi = {"cool_min": 10, "unpark_min": 1, "open_min": 0, "slew_min": 3, "focus_min": 3}
-    tempi |= {"start_event": "astronomical", "start_offset_min": 0}
+    tempi |= {"start_event": "astronomical", "start_offset_min": 0, "flat_on": True}
+    tempi |= {"end_event": "astronomical", "end_offset_min": 0}
     write_night(conn, key, tempi)
     riga(conn, progetto(conn, key, M42, slug="m-42"), "l", 20)  # rises late in December
     piano = client_vuoto.post("/api/v1/stanotte/piano", json={"setup_id": rig}).json()
@@ -126,6 +127,7 @@ def test_a_late_object_slides_the_start_and_rows_name_their_filter(
     avvio = dt.datetime.fromisoformat(piano["notte"]["avvio"]["ora_utc"].replace("Z", "+00:00"))
     primo = dt.datetime.fromisoformat(piano["blocchi"][0]["inizio"])
     assert primo - avvio == dt.timedelta(minutes=11)  # cooling, unpark, opening
+    assert piano["notte"]["fine"]["evento"] == "astronomical" and piano["flat"] is True
     assert all(r["filtro"] == "L" for f in piano["blocchi"][0]["fasce"] for r in f["righe"])
 
 

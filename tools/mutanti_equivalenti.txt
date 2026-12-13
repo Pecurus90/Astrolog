@@ -1,3 +1,4 @@
 # Survivors of a changed function judged equivalent (ADR 0054 point 2): one per line,
 # <mutant name> <hash of its function, as tools/mutanti_diff.py prints it> <why no test can kill it>.
 # A changed function changes its hash: its line no longer counts and is judged again.
+astrolog.spine.night_setup.x__plannable__mutmut_25 f8961e0e95 a setup without camera queries id NULL, which finds no row: cam is None either way
