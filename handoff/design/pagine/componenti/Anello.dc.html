@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><span class="{{ cls }}" role="img" aria-label="{{ aria }}" style="--anello-misura:{{ misura }};--anello-spessore:{{ spessore }};background:{{ sfondo }}"><span class="al-anello__dentro"><sc-if value="{{ testo }}" hint-placeholder-val="{{ true }}"><span class="al-anello__valore al-testo al-testo--micro al-testo--forte al-testo--compatto">{{ testo }}</span></sc-if><sc-if value="{{ sotto }}" hint-placeholder-val="{{ false }}"><span class="al-anello__sotto al-testo al-testo--micro al-testo--tenue">{{ sotto }}</span></sc-if></span></span></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 200, &quot;height&quot;: 200}, &quot;valore&quot;: {&quot;editor&quot;: &quot;number&quot;, &quot;default&quot;: 62, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Valore&quot;}, &quot;segmenti&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;Array&lt;{v:number,c:string}&gt;&quot;, &quot;section&quot;: &quot;Valore&quot;}, &quot;testo&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;62%&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Valore&quot;}, &quot;sotto&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Valore&quot;}, &quot;misura&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;piccola&quot;, &quot;media&quot;, &quot;grande&quot;, &quot;molto grande&quot;], &quot;default&quot;: &quot;piccola&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Forma&quot;}, &quot;colore&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Forma&quot;}, &quot;fondo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;carta&quot;, &quot;carta2&quot;], &quot;default&quot;: &quot;carta&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Forma&quot;}, &quot;anima&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Forma&quot;}, &quot;aria&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Valore&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Forma&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;ambra&quot;, &quot;originale&quot;, &quot;turchese&quot;, &quot;corallo&quot;, &quot;ghiaccio&quot;], &quot;default&quot;: &quot;ambra&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
+class Component extends DCLogic {
+  componentWillUnmount() { this._alw && clearInterval(this._alw); }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  renderVals() {
+    if (!this.alPronto()) return { pronto: false };
+    // v110 · Anello del design system: avanzamento (valore 0-100) o segmenti ({ v: percento, c: colore }, in ordine).
+    // misura: piccola 42 (riga del progetto) · media 110 · grande 150 · molto grande 170 (Avanzamento). Il testo dentro scala con la misura.
+    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono';
+    const M = { piccola: [42, 5], media: [110, 16], grande: [150, 21], 'molto grande': [170, 19] }, m = M[p.misura] || M.piccola;
+    let sfondo;
+    if (Array.isArray(p.segmenti) && p.segmenti.length) { let a = 0; const pz = p.segmenti.map(s => { const da = a; a += +s.v || 0; return s.c + ' ' + da + '% ' + a + '%'; }); sfondo = 'conic-gradient(' + pz.join(', ') + (a < 100 ? ', ' + t.track + ' ' + a + '% 100%' : '') + ')'; }
+    else { const v = Math.max(0, Math.min(100, +(p.valore ?? 62))); sfondo = 'conic-gradient(' + (p.colore || t.ring) + ' 0 ' + v + '%, ' + t.track + ' ' + v + '% 100%)'; }
+    const cls = ['al-anello', 'al-anello--' + (p.misura || 'piccola').replace(' ', '-'), p.fondo === 'carta2' && 'al-anello--carta-2', p.anima === false && 'al-anello--fermo'].filter(Boolean).join(' ');
+    return { pronto: true, t, fmt: tel ? 'telefono' : 'desktop', cls, sfondo, misura: m[0] + 'px', spessore: m[1] + 'px', testo: p.testo ?? '', sotto: p.sotto || '', aria: p.aria || p.testo || '' };
+  }
+}
+</script>
+</body>
+</html>

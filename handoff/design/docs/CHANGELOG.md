@@ -1,5 +1,219 @@
 # AstroLog — cronologia
 
+## v139 — Planner, primo ripasso; consegna per Claude Code — 13/12/2026
+
+- Planner: 223 → 164 classi proprie con pezzi nuovi del design system (testi sul cielo, pannello in colonna, maniglia, divisore, bottone del cielo, campo stretto).
+- Corretto: lo stato «senza sito» del Planner andava in errore.
+- Decisione: prima si finisce il desktop, poi il telefono si rifa' da capo come app iOS. Pacchetto `astrolog-v139.zip` per Claude Code.
+
+## v138 — Componenti di base ripassati — 13/12/2026
+
+- Avviso, Carta, Mesi, CieloNotte, SceltaTema, Cerca e Planner Cielo senza carta: colori di stato dal foglio, non più dal codice.
+- CieloNotte: le barre dei mesi non avevano colore (dati mai passati); ora usano le classi del mese.
+- Planner Cielo senza carta: i modi del Planner sono PillolaScelta.
+- Testi decisi nel codice (font-size:{{ … }}) sulla scala; nuovo token `--t-numero-gigante` 96 per il numero eroe delle Statistiche.
+- Sistema: Card meteo, Riga del progetto e Modulo a tutta larghezza (prima erano schiacciati). Cerca: tolto «dati simulati».
+
+## v137 — Spazi, angoli, impaginazione — 13/12/2026
+
+- Una scala per spazi (9 misure) e angoli (7); classi di impaginazione al posto di 294 classi ripetute.
+
+## v136 — Riquadro interno, separatore, titolo e testate — 13/12/2026
+
+- Quattro pezzi nuovi nel design system, usati al posto delle versioni rifatte nelle pagine.
+
+## v135 — Una sola scala dei testi — 13/12/2026
+
+- 11 dimensioni al posto di 27; classi al-testo usate in tutte le pagine e i componenti; Sistema mostra la scala.
+
+## v134 — Torre: piano in riga, riuso — 13/12/2026
+
+- Piano dell'oggetto in corso: anello a sinistra, una riga per filtro a destra. Banda, vuoto, salti, filtro del diario, legenda, × e immagine grande coi componenti esistenti.
+
+## v133 — Torre coi componenti, TesseraMisura ed Eventi — 13/12/2026
+
+- Torre di controllo con tessere delle misure, eventi, piano di stanotte con Avanzamento, Pillola e Avviso. Due componenti nuovi estratti da MisureFrame e Meteo. Il controllo segnala le pagine che si rifanno i pezzi.
+
+## v132 — Torre di controllo sul design system — 13/12/2026
+
+- Niente più stili fissi, stati nel foglio, note dei grafici a una riga. Le schermate del plugin N.I.N.A. aspettano il plugin.
+
+## v131 — Sistema e pezzi mancanti — 13/12/2026
+
+- Sistema mostra i pezzi nuovi (stati di Pillola, `al-bottone--tondo`, `al-vista`) e non ha più stili fissi. Aggiunte le regole mancanti di `al-pillola--avviso` e dei segni. Il controllo verifica anche le classi costruite dai componenti.
+
+## v130 — Primo avvio sul design system — 13/12/2026
+
+- Segni dei passi, Bortle, riepilogo ed errori nel foglio; esito ASTAP con Pillola; testi al dato.
+
+## v129 — Selezione dei frame sul design system — 13/12/2026
+
+- Vista, bottoni e tendine standard; stati nel foglio; testi al dato, tolti i «simulati».
+
+## v128 — Da confermare sul design system — 13/12/2026
+
+- Pillole di stato con Pillola (tre esiti nuovi), stati nel foglio, testi al dato. Piano della notte lasciato a Claude Code.
+
+## v127 — Attrezzatura sul design system — 13/12/2026
+
+- Stati dei bottoni, delle carte e delle parti nel foglio; testi accorciati.
+- Corretto l'errore al primo caricamento con un modulo aperto (AL non ancora caricato).
+
+## v126 — Meteo sul design system — 13/12/2026
+
+- Testi al dato, verdetto con Pillola, stati nel foglio, blocchi morti tolti. Crediti del meteo spostati nella pagina Crediti (con Copernicus).
+
+## v125 — Statistiche sul design system — 13/12/2026
+
+- Testi al dato, tendine a 40 px, stati nel foglio. Nuovo nel design system: `al-vista` (scelta griglia/barre · linee), usato anche da MisureFrame.
+
+## v124 — Notti sul design system — 13/12/2026
+
+- Notti, Riepilogo (dettaglio di notte e oggetto, anche in Archivio) e MisureFrame: testi al dato, stati nel foglio, bottoni standard.
+
+## v123 — Impostazioni sul design system — 13/12/2026
+
+- Tolte le spiegazioni, testi al dato in tutte le 13 sezioni (anche SezioneServizi).
+- Bottoni e Pillola standard, stati nel foglio, codice morto tolto.
+- Regola per Claude Code in testa al porting: aggiustamenti solo con componenti standard.
+
+## v122 — Progetti sul design system — 13/12/2026
+
+- Tolta la frase sulle ore provvisorie (N.I.N.A.); testi ridotti al dato in tutta la pagina.
+- Pillola, Avviso, bottoni e campi a 40 px; menu «⋯» su `al-pannello`; stati nel foglio. Nuovo `al-bottone--tondo` nel design system.
+- Per filtro: accanto alle ore, i frame fatti su quelli dell'obiettivo e, sotto, posa, gain e offset del piano (componente Avanzamento).
+
+## v121 — Sistema solare ed Eventi standard e minimali; pose sotto Stanotte — 13/12/2026
+
+- Sistema solare ed Eventi: pillole con Pillola, bottoni e barre a 40 px, niente colori in linea, testi ridotti al dato, aiuti e crediti tolti, avviso solare come Avviso riga.
+- Piano del cielo profondo: Pose subito sotto Stanotte, Mesi buoni in fondo (desktop e telefono).
+- 16 classi morte tolte dal foglio.
+- Ripasso: tolti gli ultimi «simulati» visibili e l'aiuto «Come si inquadra» del telefono; pillola della fonte con Pillola; Filtri senza colori in linea; righello nel foglio.
+- Colori di stato nel foglio: Telaio (navigazione, Altro, ingranaggio, barra del telefono, contatore, segni), Menu (fasi, bottone, cartelle), Dashboard («Per cominciare», mesi vuoti), Eventi.
+- Nuovo `docs/controllo.py`: controllo automatico prima di ogni pubblicazione.
+
+## v120 — Lista riducibile, scheda prima del piano, controlli a clic — 13/12/2026
+
+- «Migliori di stanotte» si riduce a un bottone e si riapre; clic su una riga apre la scheda, «Pianifica» vola e apre il piano (anche senza 3D); sistemati «Cambia» e «Mostra tutti» della lista, che non rispondevano; righe di «Pose» non piu' sovrapposte. Ogni pagina portata ha ora una prova a clic.
+
+## v119 — Lista a colonna, piano raccolto, testi di una riga — 13/12/2026
+
+- Planner: «Migliori di stanotte» colonna fissa a destra con ricerca e Criteri; numeri della lista nel pannello Mostra; «Stanotte» dentro il pannello del piano; stati del campo con l'Avviso a riga; Setup, Immagine, Adatta, ← Cielo a 40 px; scheda, mesi, barra del telefono senza colori in linea; telefono riordinato. Nuovo componente RigaElenco. Testi accorciati in Planner, Archivio, Archivio Ricerca, Dashboard; ricerca e ordine a 40 px nell'Archivio.
+
+## v118 — Pulizia: barra del Planner tutta a 40 px, pillole e bottoni standard, codice morto via — 13/12/2026
+
+- Planner: «Stanotte / Le mie riprese» segmentato come le viste, Mostra e zoom a 40 px; pillole col componente Pillola; bottoni con stato standard (`aria-pressed`, `al-bottone--pieno`, `data-acceso`). Dashboard e Archivio: niente style= fissi, niente classi senza regola. Telaio e Menu: style= fissi nel foglio. Foglio: tolte 293 classi che nessuno usava. Nuovi `al-bottone--medio` e lo stato `data-acceso`.
+
+## v117 — Planner cielo profondo: comandi in alto, pagina Crediti — 13/12/2026
+
+- Zoom e «Mostra» in alto accanto a «Le mie riprese»; «Migliori di stanotte» sotto la ricerca, a scomparsa; in basso solo legenda (piu' larga) e ora. Crediti tolti dalla pagina: nuova pagina Crediti, nel menu Altro. Nuovo registro `docs/per-claude-code-modifiche.md` (testi, classi, elementi delle pagine gia' portate).
+
+## v116 — Planner: cielo 3D che si carica, «Mostra» a scomparsa — 13/12/2026
+
+- three.js 0.160 nel progetto (componenti/three.module.min.js): il visualizzatore non carica script da altri siti, per questo il cielo 3D non partiva. «Cosa mostrare» dietro il bottone «Mostra», in colonna a sinistra, si chiude toccando il cielo. Tolta la riga «Cerca un oggetto e premi Pianifica…». Tolti gli ultimi fondi a vetro (barre, legenda, striscia, ora) e i gettoni --vetro e --cielo-velo. I crediti non finiscono piu' sotto la striscia. Chiave dei file ?v116.
+
+## v115 — Planner finito sul design system — 12/12/2026
+
+- Niente piu' vetro: pillole e bottoni standard anche sul cielo. Ricerca e Criteri come l'Archivio (Filtri; CieloCriteri tolto). Risultati e setup come scelta in elenco. Pannelli sul cielo = al-pannello. Riga del filtro, Stelle, sovrapposizione col contatore. PlannerSolare2 e PlannerEventi2: 2679 stili in linea nel foglio, scelte e linguette standard.
+
+## v114.1 — Planner: «Cosa mostrare» in fila — 12/12/2026
+
+- Le pillole di «Cosa mostrare» stanno in una riga sotto la barra in alto a sinistra, non piu' in colonna a meta' schermo.
+
+## v114 — Planner: scelte, contatori e legenda dal design system — 12/12/2026
+
+- 25 gruppi di scelte (cosa pianifichi, viste, cosa colora il cielo, cosa mostrare, schemi, priorità, confronto, riduttore, camera, sovrapposizione, linguette, aggiungi un filtro) sono PillolaScelta; i contatori di colonne, righe e Stelle sono PillolaScelta contatore; la legenda dei tipi è al-legenda.
+
+## v113 — Archivio › Ricerca come l'Archivio — 12/12/2026
+
+- Stessa testa dell'Archivio (conteggio, ordine, viste, ricerca, Criteri); carte senza foto (nome, tipo, pillola, notti) o elenco; il dettaglio in una finestra; codice MPC e importazioni in una riga in fondo, la tabella in una finestra.
+
+## v112.1 — Il viola in Archivio › Ricerca — 12/12/2026
+
+- La tavola partiva con l'accento «originale» (viola); ora ambra come le altre. Il tema riconosce anche il nome corto dell'accento.
+
+## v112 — Archivio sul design system — 12/12/2026
+
+- Viste Carte/Elenco e linguette Deep sky · Ricerca → PillolaScelta (nuove icone); Archivio › Ricerca: carte → Carta, filtri → PillolaScelta, vuoto → Avviso vuoto, legenda → al-legenda, titolo come le altre pagine. Tolte 11 classi.
+
+## v111.1 — Dashboard, la testa della notte e l'anello — 12/12/2026
+
+- La riga della Luna e' una frase sola; tolta la descrizione sotto le ore di posa; l'anello dei progetti torna nel colore dell'accento.
+
+## v111 — Dashboard sul design system — 12/12/2026
+
+- Righe dei progetti → RigaProgetto; anello dei filtri → Anello; barre dell'anno → Mesi; pillola in testa e segni «! / ?» → Pillola; 13 ↗ → bottone standard. Tolte 29 classi.
+
+## v110 — Design system: i pezzi che mancavano — 12/12/2026
+
+- Nuovi componenti Anello, RigaProgetto, Mesi; PillolaScelta forma «contatore» e fondo «cielo» (pallino libero); Avviso tipo «vuoto»; classi al-legenda, al-barra. Sistema li mostra e usa il ↗ standard.
+
+## v109 — Un pezzo solo: le scelte a pillole — 12/12/2026
+
+- Impostazioni (10 gruppi) e Modulo (suggerimenti) usano PillolaScelta al posto delle pillole scritte a mano; tolte 4 classi e 5 regole.
+
+## v108 — Quasi uguali (c): tutte le altre pagine — 12/12/2026
+
+- 36 coppie dello stesso elemento diventano base + variante (Impostazioni, Piano della notte, Attrezzatura, Meteo, Notti, componenti Striscia, CardMeteo, BarraFiltri, piu' 2 del Planner); le altre coppie vicine in elenco. Fine del pezzo (c).
+
+## v107 — Quasi uguali (c): Progetti — 12/12/2026
+
+- La riga di conferma di Progetti: «Elimina» diventa variante `--elimina` di «Segna come finito» (segno, azione, messaggio); 3 coppie simili per caso in elenco.
+
+## v106 — Quasi uguali (c): Archivio e Planner — 12/12/2026
+
+- Archivio e Archivio › Ricerca: nessuna coppia dello stesso elemento (3 coppie simili per caso, in elenco). Planner: 22 coppie desktop/telefono diventano base + `--tel`; 83 simili per caso in elenco.
+
+## v105 — Quasi uguali (c): Dashboard — 12/12/2026
+
+- 11 coppie della Dashboard diventano base + variante (10 desktop/telefono, 1 anno prima); 19 coppie simili per caso elencate in per-claude-code-quasi-uguali.txt; le 5 regole senza commento della v104 ora lo hanno.
+
+## v104 — Foglio descritto (b) — 12/12/2026
+
+- Un commento in inglese sopra ognuna delle 3135 regole del foglio, `/* page · element · state */`; nessuna regola cambiata.
+
+## v103 — Foglio senza doppioni (a) — 12/12/2026
+
+- 297 gruppi identici uniti, 1117 nomi tolti (3989 → 3098 regole); tavole rinominate; tabella in per-claude-code-classi.csv.
+
+## v102.1 — Codice MPC in Impostazioni › Siti — 12/12/2026
+
+- Il codice d'osservatorio si scrive nella carta del sito; Archivio › Ricerca lo mostra e rimanda.
+
+## v102 — Archivio › Ricerca — 12/12/2026
+
+- Pagina nuova Archivio Ricerca: lista, oggetto con curva o misure e citazioni, codice MPC per sito, importazioni dai servizi; linguette Deep sky · Ricerca anche in Archivio. Desktop.
+
+## v101.1 — Bordo alto nella cupola — 12/12/2026
+
+- Cupola del Planner: copertura dal bordo alto allo zenit. Cache degli script e del foglio a `?v101`.
+
+## v101 — Orizzonte con bordo basso e bordo alto — 12/12/2026
+
+- Impostazioni › Siti: tabella dei punti (basso/alto) accanto al .hrz, unione, margine dai bordi, elenco dei punti con «Togli»; disegno con la finestra. Planner e Piano della notte tolgono le ore fuori dalla finestra; conflitto «Sopra il bordo alto».
+
+## v100 — Il plugin N.I.N.A. e' ripartito — 12/12/2026
+
+- Il plugin legge il piano con «Genera sequenza»: via export e conferma; «Chiesto dal plugin alle …» e «Cambiato dopo la richiesta: rigenera la sequenza.»
+- Tempi per setup scritti dall'utente, con flip e «Flat a fine notte»; via Automazione, misure, passi variabili, Pausa meteo, flat per set, gain e offset.
+- Piano della notte: frame per giro nell'editor del blocco, tendina del setup, caricamento ed errore. Impostazioni › Planner: «Tempo minimo di ripresa».
+- La v98 e la v99 non si portano: vale la v100.
+
+## v99 — Tempi della notte per setup — 12/12/2026
+
+- Tempi per setup coi passi del plugin e le misure delle ultime 5 notti; Automazione in sola lettura dal profilo di N.I.N.A.; «Computer col plugin» in Impostazioni › N.I.N.A.; conflitto «Arrivi a {oggetto} con {n} min di margine.»
+
+## v98 — Flat e stelle — 12/12/2026
+
+- Flat solo col pannello, dentro la Chiusura, dei soli set usati; via flat di cielo, «Quando», finestra.
+- «Stelle» si'/no nel progetto (Crea e Modifica) e blocco «Stelle · R G B» nel crepuscolo nautico del Piano della notte.
+- Pausa meteo per i setup senza sensore; «Stanotte niente piano: il meteo non è adatto.»; la notte in cui il primo progetto torna su.
+
+## v97.1 — Ore da riprendere col contratto; Fasce di Cielo — 12/12/2026
+
+- Planner: da riprendere = (obiettivo − fatte) × (1 + margine) − provvisorie, mai sotto zero.
+- Foglio: classi delle Fasce di Cielo.
+
 ## v97 — Planner, gli ultimi valori fissi — 12/12/2026
 
 - Foglio: sette dichiarazioni entrano nelle classi della tavola; modificatori per setup, nota del setup, Setup virtuale, camera di N.I.N.A.; aiuto al-plan--a-destra. Tabella in «Da v96 a v97».

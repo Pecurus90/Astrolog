@@ -11,7 +11,7 @@
 <link href="caratteri.css" rel="stylesheet">
 <style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}a:hover{opacity:.85}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
 </helmet>
-<div class="al-cerca__blocco-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" formato="{{ fmt }}" pagina="Archivio" etichetta="Cerca" altezza="100vh" menu="cerca" cerca="{{ testo }}" cerca-stato="{{ stato }}" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
 <div class="al-cerca__centro-1" aria-hidden="true" style="grid-template-columns:{{ cols }}">
 <div class="al-cerca__riquadro-1"></div>

@@ -65,5 +65,23 @@ window.ALdati = (function () {
     const f = az => { az = ((az % 360) + 360) % 360; for (let i = 0; i < q.length - 1; i++) { const a = q[i], b = q[i + 1]; if (az >= a[0] && az <= b[0]) return b[0] === a[0] ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (az - a[0]) / (b[0] - a[0]); } return p[0][1]; };
     f.punti = p; return f; };
   const orizzonte = { 'Cima Ekar': leggiOrizzonte(orizzonteFile['Cima Ekar']) };
-  return { oggi, setups, setupDi, notti, oggetti, produzioni, pannelli, ripresa, orizzonteFile, leggiOrizzonte, orizzonte };
+  // v101 (coda 9/12, passo 44.5.1): orizzonte con bordo basso e bordo alto, tutto di AstroLog. Due fonti: il .hrz di N.I.N.A. (bordo basso) e una tabella di punti
+  // «azimut, altezza, basso|alto» (per esempio da un'app tipo Theodolite). Bordo basso = il piu' alto fra .hrz e punti bassi; bordo alto solo dai punti alti,
+  // fra il primo e l'ultimo (in senso orario): fuori e' libero fino allo zenit. Fra due azimut si interpola. Esempio: il terrazzo con la pompeiana, parapetto e tetto.
+  const puntiFile = { 'Cima Ekar': 'azimut;altezza;bordo\n0;12;basso\n60;14;basso\n120;16;basso\n180;13;basso\n240;15;basso\n300;14;basso\n200;62;alto\n230;52;alto\n260;46;alto\n290;44;alto\n320;48;alto\n345;58;alto' };
+  const leggiPunti = txt => { const r = String(txt || '').split(/\r?\n/).map(x => x.trim().split(/[;,\t]+/)).filter(x => x.length >= 3 && isFinite(+x[0]) && isFinite(+x[1]) && /^(basso|alto|b|a)$/i.test(x[2].trim()))
+      .map((x, i) => ({ id: 'p' + i, az: ((+x[0] % 360) + 360) % 360, alt: +x[1], bordo: /^a/i.test(x[2].trim()) ? 'alto' : 'basso', data: '10 dicembre 2026' }));
+    return r.length ? r : null; };
+  const interp = (pp, chiuso) => { const p = pp.map(x => [x.az, x.alt]).sort((a, b) => a[0] - b[0]); if (!p.length) return () => null;
+    if (chiuso) { const f = leggiOrizzonte(p.map(x => x.join(' ')).join('\n')); return f || (() => p[0][1]); }
+    // aperto (bordo alto): l'arco piu' corto che contiene tutti i punti; fuori, nessun bordo
+    let gap = -1, gi = 0; for (let i = 0; i < p.length; i++) { const d = ((p[(i + 1) % p.length][0] - p[i][0]) + 360) % 360 || 360; if (d > gap) { gap = d; gi = i; } }
+    const st = p[(gi + 1) % p.length][0], arr = p.map(x => [((x[0] - st) + 360) % 360, x[1]]).sort((a, b) => a[0] - b[0]), fine = arr[arr.length - 1][0];
+    return az => { const r = ((az - st) % 360 + 360) % 360; if (r > fine) return null; for (let i = 0; i < arr.length - 1; i++) { const a = arr[i], b = arr[i + 1]; if (r >= a[0] && r <= b[0]) return b[0] === a[0] ? Math.min(a[1], b[1]) : a[1] + (b[1] - a[1]) * (r - a[0]) / (b[0] - a[0]); } return arr[0][1]; }; };
+  const finestraDi = (hrz, punti) => { const pb = (punti || []).filter(x => x.bordo === 'basso'), pa = (punti || []).filter(x => x.bordo === 'alto');
+    const fb = pb.length >= 2 ? interp(pb, true) : null, fa = pa.length >= 2 ? interp(pa, false) : null;
+    const basso = az => Math.max(hrz ? hrz(az) : 0, fb ? fb(az) : 0), alto = az => fa ? fa(az) : null;
+    return { basso, alto, punti: punti || [], haAlto: !!fa }; };
+  const finestra = { 'Cima Ekar': finestraDi(orizzonte['Cima Ekar'], leggiPunti(puntiFile['Cima Ekar'])) };
+  return { oggi, setups, setupDi, notti, oggetti, produzioni, pannelli, ripresa, orizzonteFile, leggiOrizzonte, orizzonte, puntiFile, leggiPunti, finestraDi, finestra };
 })();

@@ -1,0 +1,119 @@
+"""Purity of the frontend (piano 44.3.2.7): the same rules as the delivery, on the app's code.
+
+Sheets: every rule check; classes: `al-*` written in the code against the sheets; style= and
+bare controls through ESLint; copies, dead code and texts said twice.
+"""
+
+import json
+import os
+from itertools import combinations
+from pathlib import Path
+
+import controlli_veste
+import ordine
+import purezza
+import purezza_css
+import purezza_tavole
+from doppioni_testi import I18N, I18N_ENTRY
+from voce import ROOT, Entry
+
+SRC = ROOT / "frontend" / "src"
+DELIVERY_SHEET = SRC / "stili" / "consegna" / "astrolog.css"
+# Near texts: character trigrams, nine in ten shared, on texts long enough to have them.
+NEAR_TEXT = 0.9
+NEAR_TEXT_CHARACTERS = 12
+
+
+def sheets() -> list[Path]:
+    return sorted(SRC.rglob("*.css"))
+
+
+def rule_checks() -> list[Entry]:
+    """Every rule check of purezza_css, sheet by sheet."""
+    found = []
+    for path in sheets():
+        found += purezza_css.sheet(
+            path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8")
+        )
+    return found
+
+
+def classes() -> list[Entry]:
+    """`al-*` classes the code writes and no sheet dresses, and code the guard cannot read."""
+    defined = set()
+    for path in sheets():
+        defined |= purezza_css.defined_classes(path.read_text(encoding="utf-8"))
+    used, unreadable = controlli_veste.classi_usate(str(ROOT), "al-")
+    found = [
+        Entry("classi", ("frontend/src",), f"{c}: usata, il foglio non la veste")
+        for c in sorted(used - defined)
+    ]
+    return found + [Entry("classi", (line.split(":")[0],), line) for line in unreadable]
+
+
+def controls() -> list[Entry]:
+    """Controls outside the components without a standard piece's class (eslint.purezza)."""
+    bases = "|".join(
+        sorted(purezza_tavole.standard_bases(DELIVERY_SHEET.read_text(encoding="utf-8")))
+    )
+    command = ordine.node(
+        "eslint/bin/eslint.js", "-c", "eslint.purezza.config.js", "--no-inline-config"
+    )
+    os.environ["PUREZZA_BASI"] = bases
+    output = ordine.run(command + ["--format", "json", "src"], cwd=ordine.FRONTEND)
+    found = []
+    for result in json.loads(output):
+        file = Path(result["filePath"]).relative_to(ROOT).as_posix()
+        for message in result["messages"]:
+            if not message["message"].startswith("nudi:"):
+                raise RuntimeError(f"eslint: {message['message']}")
+            found.append(Entry("nudi", (file,), f"riga {message['line']}"))
+    return found
+
+
+def _italian(root: Path = ROOT) -> list[tuple[str, str, str]]:
+    found = []
+    for path in sorted((root / I18N).glob("it*.ts")):
+        rel = path.relative_to(root).as_posix()
+        found += [
+            (rel, key, " ".join(raw.split()))
+            for key, raw in I18N_ENTRY.findall(path.read_text(encoding="utf-8"))
+        ]
+    return found
+
+
+def _trigrams(text: str) -> set[str]:
+    folded = text.casefold()
+    return {folded[at : at + 3] for at in range(len(folded) - 2)}
+
+
+def _near(text_a: str, tri_a: set[str], text_b: str, tri_b: set[str]) -> bool:
+    if min(len(text_a), len(text_b)) < NEAR_TEXT_CHARACTERS or not (tri_a and tri_b):
+        return False
+    return len(tri_a & tri_b) / len(tri_a | tri_b) >= NEAR_TEXT
+
+
+def texts(entries: list[tuple[str, str, str]]) -> list[Entry]:
+    """Texts equal under two keys (any length), or near (trigrams) when long enough."""
+    found = []
+    shaped = [(file, key, text, _trigrams(text)) for file, key, text in entries]
+    for (file_a, key_a, text_a, tri_a), (file_b, key_b, text_b, tri_b) in combinations(shaped, 2):
+        if text_a.casefold() == text_b.casefold():
+            found.append(Entry("testi", (file_a, file_b), f"{key_a} = {key_b}: {text_a!r}"))
+        elif _near(text_a, tri_a, text_b, tri_b):
+            said = f"{key_a} ~ {key_b}: {text_a!r} ~ {text_b!r}"
+            found.append(Entry("testi", (file_a, file_b), said))
+    return found
+
+
+def frontend() -> list[Entry]:
+    """Every check on the frontend."""
+    found = rule_checks() + purezza.stylelint(sheets(), ordine.FRONTEND, [DELIVERY_SHEET])
+    found += classes() + controls()
+    found += [Entry("stile-in-linea", e.files, e.text) for e in ordine.style()]
+    code = [
+        p for p in SRC.rglob("*") if p.suffix in {".ts", ".tsx", ".css"} and p.name != "schema.d.ts"
+    ]
+    found += purezza.copies(sorted(code), ROOT)
+    found += [Entry("knip", e.files, e.text) for e in ordine.knip()]
+    return found + texts(_italian())

@@ -9,7 +9,7 @@
 <x-dc>
 <helmet><script src="componenti/moto.js"></script><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
 <div class="al-c-finestra-riepilogo__blocco-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}" data-posizione="{{ D.pos }}" data-anteprima="{{ D.ant }}">
-<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-finestra-riepilogo__blocco-1" ref="{{ rif }}"><div class="al-c-finestra-riepilogo__blocco-2" data-an="velo" role="dialog" aria-modal="true" aria-label="{{ aria }}" onClick="{{ fuori }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-finestra-riepilogo__blocco-1" ref="{{ rif }}"><div class="al-c-finestra-riepilogo__blocco-2 al-testo al-testo--testo al-testo--pieno" data-an="velo" role="dialog" aria-modal="true" aria-label="{{ aria }}" onClick="{{ fuori }}">
 <div class="al-c-finestra-riepilogo__blocco-3" data-an="pannello"><dc-import name="componenti/Riepilogo" tipo="{{ tipo }}" contenitore="finestra" stato="{{ stato }}" notte="{{ notte }}" oggetto="{{ oggetto }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ chiudi }}" on-prima="{{ prima }}" on-dopo="{{ dopo }}" prima-no="{{ primaNo }}" dopo-no="{{ dopoNo }}" hint-size="100%,1400px"></dc-import></div>
 </div></div></sc-if></div>
 </x-dc>
@@ -25,7 +25,7 @@ class Component extends DCLogic {
   chiudi = () => { const M = window.ALmoto, f = () => this.props.onChiudi && this.props.onChiudi(); if (M && this._r) M.chiudi(this._r, this.props.formato === 'telefono', f); else f(); };
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   renderVals() {

@@ -11,97 +11,97 @@
 <link href="caratteri.css" rel="stylesheet">
 <style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}a:hover{opacity:.85}@keyframes skPulse{0%,100%{opacity:1}50%{opacity:.35}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
 </helmet>
-<div class="al-misure__blocco-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" formato="{{ fmt }}" pagina="Misure dei frame" etichetta="Misure dei frame" altezza="100vh" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100vh"><div class="al-misure__blocco-2">
 <div class="al-misure__colonna-1">
 
 <header class="al-misure__colonna-2">
-<h1 class="al-misure__testo-1">Le misure dei frame</h1>
-<p class="al-misure__blocco-3">Com'è venuta ogni ripresa, con le misure dell'app. Un giudizio per misura dove c'è una soglia, mai d'insieme; nessuno scarto. Dati simulati.</p>
+<h1 class="al-titolo-pagina">Le misure dei frame</h1>
+<p class="al-misure__blocco-3 al-testo al-testo--testo al-testo--tenue">Com'è venuta ogni ripresa, misura per misura.</p>
 </header>
 
-<section class="al-misure__colonna-3" aria-labelledby="s-notti">
-<h2 class="al-misure__blocco-4 al-solo-voce" id="s-notti">Il riepilogo della notte · le misure dei frame</h2>
+<section class="al-conf__fin" aria-labelledby="s-notti">
+<h2 class="al-misure__blocco-4 al-testo al-testo--grande al-testo--forte al-solo-voce" id="s-notti">Il riepilogo della notte · le misure dei frame</h2>
 <dc-import name="componenti/MisureFrame" tipo="notte" stato="{{ statoMF }}" scala="{{ cor.sc }}" apertura="{{ cor.ap }}" formato="{{ formato }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,2400px"></dc-import>
 </section>
 
-<section class="al-misure__colonna-3" aria-labelledby="s-arch">
-<h2 class="al-misure__blocco-4" id="s-arch">Archivio · le misure della produzione</h2>
+<section class="al-conf__fin" aria-labelledby="s-arch">
+<h2 class="al-misure__blocco-4 al-testo al-testo--grande al-testo--forte" id="s-arch">Archivio · le misure della produzione</h2>
 <article class="al-misure__colonna-4">
-<div class="al-misure__colonna-5"><span class="al-misure__testo-2">M 31</span>
+<div class="al-comune__colonna-10"><span class="al-misure__testo-2 al-testo al-testo--titolo-grande al-testo--forte">M 31</span>
 <dc-import name="componenti/PillolaScelta" ruolo="radio" classe="al-misure__scelta al-scelta--sottili" opzioni="{{ prodP }}" etichetta="Produzione" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import>
-<span class="al-misure__testo-3">{{ A.su }}</span></div>
-<div class="al-misure__centro-1 al-misure__centro-1--produzione"><sc-for list="{{ A.righe }}" as="r" hint-placeholder-count="3"><div class="al-misure__colonna-6">
-<span class="al-misure__testo-4">{{ r.k }}</span>
-<span class="al-misure__riga-3"><span class="al-misure__testo-5">{{ r.med }}</span><span class="al-misure__testo-4">mediana</span></span>
+<span class="al-testo al-testo--testo al-testo--tenue">{{ A.su }}</span></div>
+<div class="al-comune__centro-2 al-misure__centro-1--produzione"><sc-for list="{{ A.righe }}" as="r" hint-placeholder-count="3"><div class="al-misure__colonna-6 al-interno">
+<span class="al-finestra__sottotitolo">{{ r.k }}</span>
+<span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-testo al-testo--numero">{{ r.med }}</span><span class="al-finestra__sottotitolo">mediana</span></span>
 <dc-import name="componenti/Quartili" q1="{{ r.q1 }}" qw="{{ r.qw }}" m="{{ r.m }}" soglia="{{ r.soglia }}" hint-size="100%,32px"></dc-import>
-<span class="al-misure__riga-4"><span>{{ r.lo }}</span><span>{{ r.hi }}</span></span>
-<span class="al-misure__testo-6">quartili {{ r.qs }}</span>
-<sc-if value="{{ r.gz }}" hint-placeholder-val="{{ false }}"><span class="al-misure__riga-5"><dc-import name="componenti/Pillola" esito="{{ r.gz.e }}" segno="{{ r.gz.s }}" testo="{{ r.gz.t }}" dimensione="piccola" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="70px,22px"></dc-import></span></sc-if>
-<sc-if value="{{ r.nota }}" hint-placeholder-val="{{ false }}"><span class="al-misure__testo-7">{{ r.nota }}</span></sc-if>
+<span class="al-riga al-riga--estesa al-tra al-testo al-testo--nota al-testo--tenue"><span>{{ r.lo }}</span><span>{{ r.hi }}</span></span>
+<span class="al-testo al-testo--testo">quartili {{ r.qs }}</span>
+<sc-if value="{{ r.gz }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-riga--estesa"><dc-import name="componenti/Pillola" esito="{{ r.gz.e }}" segno="{{ r.gz.s }}" testo="{{ r.gz.t }}" dimensione="piccola" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="70px,22px"></dc-import></span></sc-if>
+<sc-if value="{{ r.nota }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.nota }}</span></sc-if>
 </div></sc-for></div>
 </article>
 </section>
 
-<section class="al-misure__colonna-3" aria-labelledby="s-sqm">
-<h2 class="al-misure__blocco-4" id="s-sqm">Luminosità del cielo</h2>
-<p class="al-misure__blocco-5">Come ASTAP. Solo con L, nessun filtro e con le camere a colori; con R, G, B e i filtri a banda stretta non c'è, né la riga. Nelle Notti la curva della notte, frame per frame, con la Luna.</p>
+<section class="al-conf__fin" aria-labelledby="s-sqm">
+<h2 class="al-misure__blocco-4 al-testo al-testo--grande al-testo--forte" id="s-sqm">Luminosità del cielo</h2>
+<p class="al-misure__blocco-5 al-testo al-testo--testo al-testo--tenue">Come ASTAP. Solo con L, nessun filtro e con le camere a colori; con R, G, B e i filtri a banda stretta non c'è, né la riga. Nelle Notti la curva della notte, frame per frame, con la Luna.</p>
 <article class="al-misure__colonna-7">
-<div class="al-misure__centro-1 al-misure__centro-1--cielo"><sc-for list="{{ Q }}" as="q" hint-placeholder-count="8"><div class="al-misure__colonna-8">
-<span class="al-misure__riga-6"><span class="al-misure__tondo-1" aria-hidden="true" style="background:{{ q.dot }};border:{{ q.bd }}"></span>{{ q.f }}</span>
-<sc-if value="{{ q.v }}" hint-placeholder-val="{{ true }}"><span class="al-misure__testo-8">{{ q.v }}</span></sc-if>
-<sc-if value="{{ q.manca }}" hint-placeholder-val="{{ false }}"><span class="al-misure__riga-7"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import>{{ q.manca }}</span></sc-if>
-<sc-if value="{{ q.tag }}" hint-placeholder-val="{{ false }}"><span class="al-misure__pillola-1">{{ q.tag }}</span></sc-if>
-<sc-if value="{{ q.n }}" hint-placeholder-val="{{ false }}"><span class="al-misure__testo-7">{{ q.n }}</span></sc-if>
-<sc-if value="{{ q.link }}" hint-placeholder-val="{{ false }}"><a class="al-misure__riga-8" href="{{ q.link.href }}">{{ q.link.l }}</a></sc-if>
+<div class="al-comune__centro-2 al-misure__centro-1--cielo"><sc-for list="{{ Q }}" as="q" hint-placeholder-count="8"><div class="al-misure__colonna-8 al-interno">
+<span class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue"><span class="al-comune__tondo-3" aria-hidden="true" style="background:{{ q.dot }};border:{{ q.bd }}"></span>{{ q.f }}</span>
+<sc-if value="{{ q.v }}" hint-placeholder-val="{{ true }}"><span class="al-misure__testo-8 al-testo al-testo--grande">{{ q.v }}</span></sc-if>
+<sc-if value="{{ q.manca }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import>{{ q.manca }}</span></sc-if>
+<sc-if value="{{ q.tag }}" hint-placeholder-val="{{ false }}"><span class="al-misure__pillola-1 al-testo al-testo--nota al-testo--forte">{{ q.tag }}</span></sc-if>
+<sc-if value="{{ q.n }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ q.n }}</span></sc-if>
+<sc-if value="{{ q.link }}" hint-placeholder-val="{{ false }}"><a class="al-comune__riga-57 al-testo al-testo--testo al-testo--forte" href="{{ q.link.href }}">{{ q.link.l }}</a></sc-if>
 </div></sc-for></div>
-<div class="al-misure__colonna-9">
-<div class="al-misure__blocco-6" aria-hidden="true">
+<div class="al-colonna al-spazio-3 al-riducibile">
+<div class="al-comune__blocco-13" aria-hidden="true">
 <div class="al-misure__strato-1"></div>
-<sc-for list="{{ QS.marks }}" as="m" hint-placeholder-count="2"><div class="al-misure__strato-2" style="left:{{ m.x }}"><span class="al-misure__testo-9">{{ m.l }}</span><span class="{{ m.cls }}"></span></div></sc-for>
+<sc-for list="{{ QS.marks }}" as="m" hint-placeholder-count="2"><div class="al-misure__strato-2" style="left:{{ m.x }}"><span class="al-testo al-testo--nota al-testo--forte al-testo--di-fila">{{ m.l }}</span><span class="{{ m.cls }}"></span></div></sc-for>
 </div>
-<div class="al-misure__riga-9"><span>17 · più chiaro</span><span>più alto il numero, più buio il cielo</span><span>22 · più buio</span></div>
+<div class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo al-testo--tenue"><span>17 · più chiaro</span><span>più alto il numero, più buio il cielo</span><span>22 · più buio</span></div>
 </div>
 </article>
 </section>
 
 
 
-<section class="al-misure__colonna-3" aria-labelledby="s-bortle">
-<h2 class="al-misure__blocco-4" id="s-bortle">Il Bortle del sito dalle misure</h2>
-<p class="al-misure__blocco-7">L'app propone, chi riprende sceglie; non lo cambia mai da sola. Contano i frame con lo SQM e col bias della camera, Sole sotto −18°, Luna sotto −5°, oggetto sopra 30°: una mediana per notte, poi la mediana delle notti. Almeno 4 mesi senza buchi di oltre 3, sugli ultimi 12 fino all'ultima notte misurata; si propone anche al sito senza cielo. Dove: nelle Impostazioni del sito; la proposta anche nella Dashboard.</p>
+<section class="al-conf__fin" aria-labelledby="s-bortle">
+<h2 class="al-misure__blocco-4 al-testo al-testo--grande al-testo--forte" id="s-bortle">Il Bortle del sito dalle misure</h2>
+<p class="al-misure__blocco-7 al-testo al-testo--testo al-testo--tenue">L'app propone, chi riprende sceglie; non lo cambia mai da sola. Contano i frame con lo SQM e col bias della camera, Sole sotto −18°, Luna sotto −5°, oggetto sopra 30°: una mediana per notte, poi la mediana delle notti. Almeno 4 mesi senza buchi di oltre 3, sugli ultimi 12 fino all'ultima notte misurata; si propone anche al sito senza cielo. Dove: nelle Impostazioni del sito; la proposta anche nella Dashboard.</p>
 <div class="al-misure__centro-2 al-misure__centro-2--bortle">
 <article class="al-misure__colonna-10">
-<span class="al-misure__testo-4">La proposta · la classe misurata è diversa</span>
-<div class="al-misure__riga-10"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" classe="al-misure__tondo-3" modo="{{ modo }}" accento="{{ accento }}" hint-size="28px,28px"></dc-import><span class="al-misure__testo-10">Le misure di Cima Ekar dicono Bortle 5 (SQM 19,6, 34 notti). Nel sito c'è Bortle 4.</span></div>
-<div class="al-misure__riga-11"><button type="button" onClick="{{ BT.usa }}" class="al-bottone al-bottone--pieno">Usa Bortle 5</button><button type="button" onClick="{{ BT.lascia }}" class="al-bottone al-bottone--contorno">Lascia Bortle 4</button></div>
-<sc-if value="{{ BT.esito }}" hint-placeholder-val="{{ false }}"><span class="al-misure__testo-4">{{ BT.esito }}</span></sc-if>
+<span class="al-finestra__sottotitolo">La proposta · la classe misurata è diversa</span>
+<div class="al-riga al-riga--in-alto al-spazio-4"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" classe="al-misure__tondo-3 al-testo al-testo--testo al-testo--forte" modo="{{ modo }}" accento="{{ accento }}" hint-size="28px,28px"></dc-import><span class="al-testo al-testo--medio">Le misure di Cima Ekar dicono Bortle 5 (SQM 19,6, 34 notti). Nel sito c'è Bortle 4.</span></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><button type="button" onClick="{{ BT.usa }}" class="al-bottone al-bottone--pieno">Usa Bortle 5</button><button type="button" onClick="{{ BT.lascia }}" class="al-bottone al-bottone--contorno">Lascia Bortle 4</button></div>
+<sc-if value="{{ BT.esito }}" hint-placeholder-val="{{ false }}"><span class="al-finestra__sottotitolo">{{ BT.esito }}</span></sc-if>
 </article>
 <article class="al-misure__colonna-11">
-<span class="al-misure__testo-4">Impostazioni · il sito</span>
-<span class="al-misure__testo-11">Cima Ekar</span>
-<span class="al-misure__riga-3"><span class="al-misure__testo-12">{{ BT.n }}</span><span class="al-misure__testo-13">Bortle</span></span>
-<span class="al-misure__testo-3">{{ BT.da }}</span>
-<sc-if value="{{ BT.sqm }}" hint-placeholder-val="{{ false }}"><span class="al-misure__testo-6">SQM 19,6 · mediana di 34 notti in 9 mesi</span></sc-if>
+<span class="al-finestra__sottotitolo">Impostazioni · il sito</span>
+<span class="al-testo al-testo--medio al-testo--forte">Cima Ekar</span>
+<span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-misure__testo-12 al-testo al-testo--numero-enorme">{{ BT.n }}</span><span class="al-testo al-testo--testo">Bortle</span></span>
+<span class="al-testo al-testo--testo al-testo--tenue">{{ BT.da }}</span>
+<sc-if value="{{ BT.sqm }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--testo">SQM 19,6 · mediana di 34 notti in 9 mesi</span></sc-if>
 </article>
 <article class="al-misure__colonna-11">
-<span class="al-misure__testo-4">Impostazioni · dati scarsi</span>
-<span class="al-misure__testo-11">Passo Coe</span>
-<span class="al-misure__riga-3"><span class="al-misure__testo-12">3</span><span class="al-misure__testo-13">Bortle</span></span>
-<span class="al-misure__testo-3">scritto a mano</span>
-<span class="al-misure__riga-12" role="img" aria-label="2 mesi misurati sugli ultimi 12"><sc-for list="{{ BT.mesi }}" as="x" hint-placeholder-count="12"><span class="{{ x.cls }}"></span></sc-for></span>
-<span class="al-misure__testo-14">Servono notti in almeno 4 mesi, senza buchi di oltre 3: finora 4 notti in 2 mesi.</span>
+<span class="al-finestra__sottotitolo">Impostazioni · dati scarsi</span>
+<span class="al-testo al-testo--medio al-testo--forte">Passo Coe</span>
+<span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-misure__testo-12 al-testo al-testo--numero-enorme">3</span><span class="al-testo al-testo--testo">Bortle</span></span>
+<span class="al-testo al-testo--testo al-testo--tenue">scritto a mano</span>
+<span class="al-riga al-riga--estesa al-spazio-2" role="img" aria-label="2 mesi misurati sugli ultimi 12"><sc-for list="{{ BT.mesi }}" as="x" hint-placeholder-count="12"><span class="{{ x.cls }}"></span></sc-for></span>
+<span class="al-testo al-testo--testo">Servono notti in almeno 4 mesi, senza buchi di oltre 3: finora 4 notti in 2 mesi.</span>
 </article>
 </div>
 </section>
 
-<section class="al-misure__colonna-3" aria-labelledby="s-stati">
-<h2 class="al-misure__blocco-4" id="s-stati">Gli stati</h2>
+<section class="al-conf__fin" aria-labelledby="s-stati">
+<h2 class="al-misure__blocco-4 al-testo al-testo--grande al-testo--forte" id="s-stati">Gli stati</h2>
 <div class="al-misure__centro-2 al-misure__centro-2--stati"><sc-for list="{{ ST }}" as="s" hint-placeholder-count="6"><article class="{{ s.cls }}">
-<span class="al-misure__testo-4">{{ s.k }}</span>
-<div class="al-misure__colonna-13">
-<sc-if value="{{ s.v }}" hint-placeholder-val="{{ true }}"><span class="al-misure__testo-15">{{ s.v }}</span></sc-if>
-<span class="al-misure__riga-13"><sc-if value="{{ s.pulse }}" hint-placeholder-val="{{ false }}"><span class="al-misure__tondo-4" aria-hidden="true"></span></sc-if><sc-if value="{{ s.seg }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" forma="segno" esito="{{ s.segE }}" segno="{{ s.seg }}" classe="al-misure__tondo-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import></sc-if>{{ s.r }}</span>
+<span class="al-finestra__sottotitolo">{{ s.k }}</span>
+<div class="al-misure__colonna-13 al-interno">
+<sc-if value="{{ s.v }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--medio">{{ s.v }}</span></sc-if>
+<span class="al-riga al-spazio-3 al-testo al-testo--testo"><sc-if value="{{ s.pulse }}" hint-placeholder-val="{{ false }}"><span class="al-misure__tondo-4" aria-hidden="true"></span></sc-if><sc-if value="{{ s.seg }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" forma="segno" esito="{{ s.segE }}" segno="{{ s.seg }}" classe="al-misure__tondo-5 al-testo al-testo--nota al-testo--forte" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import></sc-if>{{ s.r }}</span>
 </div>
 <sc-if value="{{ s.click }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ s.click }}" class="al-bottone al-bottone--contorno al-misure__blocco-8">{{ s.btn }}</button></sc-if>
 </article></sc-for></div>
@@ -118,7 +118,7 @@ class Component extends DCLogic {
   componentDidUpdate(pp) { if (pp.stato !== this.props.stato) this.setState({ st: null }); }
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   // Tavola: le misure del riepilogo (componente MisureFrame), le misure della produzione, la luminosita' del cielo, gli stati

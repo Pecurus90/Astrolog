@@ -211,6 +211,15 @@ repos:
         language: system
         files: &order-files ^(backend/astrolog/.*\.(py|sql)|backend/tests/test_(pipeline_.*|models_match_dataclasses)\.py|frontend/(src|tests)/.*\.(ts|tsx|css)|tools/.*\.py|tools/ordine_elenco\.txt|frontend/(package\.json|knip\.jsonc|eslint(\.ordine)?\.config\.js|stylelint\.ordine\.json)|docs/domini/.*\.md|backend/pyproject\.toml|\.pre-commit-config\.yaml|CLAUDE\.md|ruff\.toml|\.claude/(agents|commands|skills/[^/]+|hooks)/[^/]+\.(md|py))$
         stages: [pre-commit]
+      # A delivery enters the frontend only clean (piano 44.3.2.7). Commit only: today's copy and
+      # frontend would turn every CI red; the frontend and CI hooks come with 44.3.2.5.
+      - id: purity-delivery
+        name: Design's delivery is pure (zero tolerance, desktop)
+        entry: python tools/purezza.py consegna
+        language: system
+        pass_filenames: false
+        files: ^frontend/src/stili/consegna/
+        stages: [pre-commit]
       - id: order-whole
         name: order list only shrinks (whole tree)
         entry: python tools/ordine.py

@@ -11,24 +11,23 @@
 <link href="caratteri.css" rel="stylesheet">
 <style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}a:hover{opacity:.85}button,select{font:inherit;color:inherit}[role=tablist]{scrollbar-width:none}@keyframes alIn{from{opacity:0;transform:translateY(14px)}}@keyframes alWipe{from{clip-path:inset(-12px 100% -12px -12px)}to{clip-path:inset(-12px -12px -12px -12px)}}@keyframes alGrow{from{transform:scale(1,0)}}@keyframes alPop{from{opacity:0;transform:scale(.6)}}[data-al-wait] *{animation-play-state:paused!important}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
 </helmet>
-<div class="al-stat__blocco-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" app="{{ appSt }}" formato="{{ F.f }}" pagina="Statistiche" etichetta="{{ F.lab }}" altezza="100vh" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
 
-<sc-if value="{{ F.tel }}" hint-placeholder-val="{{ false }}"><div class="al-stat__colonna-1">
+<sc-if value="{{ F.tel }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-3">
 <sc-if value="{{ testa.ctl }}" hint-placeholder-val="{{ true }}">
-<div style="display:flex"><select key="{{ annoTel.v }}" defaultValue="{{ annoTel.v }}" onChange="{{ annoTel.on }}" aria-label="Anno" class="al-tendina al-tendina--tondo al-stat__blocco-2" style="font-weight:600"><sc-for list="{{ optAnni }}" as="o" hint-placeholder-count="6"><option value="{{ o.l }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></div>
-<div class="al-stat__riga-1" style="margin:0 -12px;padding:0 12px"><sc-for list="{{ sels }}" as="s" hint-placeholder-count="3"><select value="{{ s.v }}" onChange="{{ s.on }}" aria-label="{{ s.l }}" class="al-tendina al-tendina--tondo al-stat__blocco-2"><sc-for list="{{ s.opz }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.lt }}</option></sc-for></select></sc-for></div></sc-if>
-<span class="al-stat__blocco-3">dati simulati</span>
+<div class="al-riga al-riga--estesa"><select key="{{ annoTel.v }}" defaultValue="{{ annoTel.v }}" onChange="{{ annoTel.on }}" aria-label="Anno" class="al-tendina al-tendina--tondo al-tendina--medio al-stat__blocco-2 al-testo al-testo--forte"><sc-for list="{{ optAnni }}" as="o" hint-placeholder-count="6"><option value="{{ o.l }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></div>
+<div class="al-stat__riga-1 al-stat__a-filo"><sc-for list="{{ sels }}" as="s" hint-placeholder-count="3"><select value="{{ s.v }}" onChange="{{ s.on }}" aria-label="{{ s.l }}" class="al-tendina al-tendina--tondo al-stat__blocco-2"><sc-for list="{{ s.opz }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.lt }}</option></sc-for></select></sc-for></div></sc-if>
 </div></sc-if>
 
 <div class="al-stat__centro-1" style="grid-template-columns:{{ L.grid }};gap:{{ L.gap }}">
 
 <sc-if value="{{ F.desk }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" colonne="12" etichetta="Statistiche" ritardo="0" padding="22px 28px" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,130px">
-<div class="al-stat__riga-2">
-<span class="al-stat__colonna-2"><h1 class="al-stat__testo-1">Statistiche</h1><span class="al-stat__testo-2">{{ testa.sub }}</span></span>
+<div class="al-riga al-a-capo al-tra al-spazio-5">
+<span class="al-colonna al-spazio-1"><h1 class="al-titolo-pagina">Statistiche</h1><span class="al-finestra__sottotitolo">{{ testa.sub }}</span></span>
 <sc-if value="{{ testa.ctl }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" opzioni="{{ optAnni }}" etichetta="Anno" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="420px,40px"></dc-import></sc-if>
 </div>
-<sc-if value="{{ testa.ctl }}" hint-placeholder-val="{{ true }}"><div class="al-stat__riga-3"><sc-for list="{{ sels }}" as="s" hint-placeholder-count="3"><label class="al-stat__riga-4">{{ s.l }}<select value="{{ s.v }}" onChange="{{ s.on }}" class="al-tendina al-tendina--tondo al-stat__blocco-4"><sc-for list="{{ s.opz }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></label></sc-for></div></sc-if>
+<sc-if value="{{ testa.ctl }}" hint-placeholder-val="{{ true }}"><div class="al-stat__riga-3 al-separato"><sc-for list="{{ sels }}" as="s" hint-placeholder-count="3"><label class="al-stat__riga-4 al-testo al-testo--testo al-testo--tenue">{{ s.l }}<select value="{{ s.v }}" onChange="{{ s.on }}" class="al-tendina al-tendina--tondo al-stat__blocco-4"><sc-for list="{{ s.opz }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></label></sc-for></div></sc-if>
 </dc-import></sc-if>
 
 <sc-if value="{{ S.vuoto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="pagina" formato="{{ F.f }}" segno="?" titolo="Nessun frame ancora: le statistiche nascono con la prima notte." testo="La scansione legge i frame delle cartelle scelte." azione="Scansiona" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,110px"></dc-import></sc-if>
@@ -37,180 +36,180 @@
 
 <dc-import name="componenti/Carta" formato="{{ F.f }}" tono="protagonista" colonne="12" etichetta="L'anno in un colpo" ritardo="40" padding="{{ L.pad }}" gap="18" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px">
 <div class="al-stat__centro-2" style="grid-template-columns:{{ L.annoGrid }}">
-<div class="al-stat__colonna-3">
-<span class="al-stat__testo-3">{{ big.tit }}</span>
-<sc-if value="{{ big.ok }}" hint-placeholder-val="{{ true }}"><span class="al-stat__riga-5"><span class="al-stat__testo-4" style="font-size:{{ L.big }}">{{ big.n }}</span><span class="al-stat__testo-5" style="font-size:{{ L.bigS }}">{{ big.su }}</span></span></sc-if>
-<sc-if value="{{ big.no }}" hint-placeholder-val="{{ false }}"><span class="al-stat__testo-6" style="font-size:{{ L.bigS }}">Meteo storico in arrivo</span></sc-if>
-<sc-if value="{{ big.conf }}" hint-placeholder-val="{{ true }}"><span class="al-stat__testo-7">{{ big.conf }}</span></sc-if>
-<span class="al-stat__testo-8">{{ big.aiuto }}</span>
+<div class="al-colonna al-spazio-3 al-riducibile">
+<span class="al-comune__testo-47">{{ big.tit }}</span>
+<sc-if value="{{ big.ok }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-69"><span class="al-testo al-testo--leggero al-testo--compatto" style="font-size:{{ L.big }}">{{ big.n }}</span><span class="al-testo al-testo--leggero al-testo--di-fila" style="font-size:{{ L.bigS }}">{{ big.su }}</span></span></sc-if>
+<sc-if value="{{ big.no }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--compatto" style="font-size:{{ L.bigS }}">Meteo storico in arrivo</span></sc-if>
+<sc-if value="{{ big.conf }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--testo">{{ big.conf }}</span></sc-if>
+<span class="al-comune__testo-31">{{ big.aiuto }}</span>
 </div>
-<div class="al-stat__centro-3" style="grid-template-columns:{{ L.celle }}">
-<sc-for list="{{ celle }}" as="c" hint-placeholder-count="4"><span class="al-stat__colonna-4"><span class="al-stat__testo-9">{{ c.l }}</span><b class="al-stat__testo-10" style="font-size:{{ L.cv }}">{{ c.v }}</b><sc-if value="{{ c.dd }}" hint-placeholder-val="{{ true }}"><span class="al-stat__riga-6"><b class="al-stat__riga-7" style="color:{{ c.dc }}"><svg class="al-stat__grafico-1" width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><sc-if value="{{ c.ic }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ c.ic }}" fill="none" stroke="{{ c.dc }}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></sc-if></svg>{{ c.dd }}</b><span class="al-stat__testo-11">{{ c.dr }}</span></span></sc-if></span></sc-for>
+<div class="al-comune__centro-3" style="grid-template-columns:{{ L.celle }}">
+<sc-for list="{{ celle }}" as="c" hint-placeholder-count="4"><span class="al-stat__colonna-4 al-interno"><span class="al-comune__testo-30">{{ c.l }}</span><b class="al-testo al-testo--forte al-testo--di-fila" style="font-size:{{ L.cv }}">{{ c.v }}</b><sc-if value="{{ c.dd }}" hint-placeholder-val="{{ true }}"><span class="al-stat__riga-6 al-testo al-testo--nota"><b class="al-stat__riga-7 al-testo al-testo--forte al-testo--tenue" data-delta="{{ c.dk }}"><svg class="al-stat__grafico-1" width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><sc-if value="{{ c.ic }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ c.ic }}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></sc-if></svg>{{ c.dd }}</b><span class="al-comune__testo-41">{{ c.dr }}</span></span></sc-if></span></sc-for>
 </div>
 </div>
-<div class="al-stat__colonna-5"><sc-for list="{{ note }}" as="n" hint-placeholder-count="2"><span class="al-stat__testo-12">{{ n }}</span></sc-for></div>
+<div class="al-stat__colonna-5 al-separato"><sc-for list="{{ note }}" as="n" hint-placeholder-count="2"><span class="al-comune__testo-14">{{ n }}</span></sc-for></div>
 </dc-import>
 
 <dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="12" etichetta="Calendario delle notti" ritardo="80" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px">
-<div class="al-stat__riga-8"><span class="al-stat__colonna-2"><span class="al-stat__testo-13" style="font-size:{{ L.h2 }}">Calendario delle notti</span><span class="al-stat__testo-2">{{ cal.sub }}</span></span>
-<sc-if value="{{ calT }}" hint-placeholder-val="{{ false }}"><select key="{{ calT.v }}" defaultValue="{{ calT.v }}" onChange="{{ calT.on }}" aria-label="Anno del calendario" class="al-tendina" style="flex:none;min-height:44px;box-sizing:border-box;font-family:var(--carattere)"><sc-for list="{{ calT.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if></div>
-<div class="al-stat__blocco-5" data-tipbox="1"><div class="al-stat__blocco-6" ref="{{ rCal }}" onScroll="{{ calScroll }}" style="scrollbar-width:{{ L.sb }}">
+<div class="al-riga al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte" style="font-size:{{ L.h2 }}">Calendario delle notti</span><span class="al-finestra__sottotitolo">{{ cal.sub }}</span></span>
+<sc-if value="{{ calT }}" hint-placeholder-val="{{ false }}"><select key="{{ calT.v }}" defaultValue="{{ calT.v }}" onChange="{{ calT.on }}" aria-label="Anno del calendario" class="al-tendina al-tendina--tondo al-tendina--medio al-fisso"><sc-for list="{{ calT.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if></div>
+<div class="al-arch__foto-cella" data-tipbox="1"><div class="al-stat__blocco-6" ref="{{ rCal }}" onScroll="{{ calScroll }}" style="scrollbar-width:{{ L.sb }}">
 <div class="al-stat__griglia-1" onMouseLeave="{{ tipVia }}">
 <span></span>
-<div class="al-stat__centro-4" aria-hidden="true" style="grid-template-columns:{{ cal.cols }}"><sc-for list="{{ cal.mesi }}" as="m" hint-placeholder-count="12"><span class="al-stat__blocco-7" style="grid-column:{{ m.c }} / span 4">{{ m.l }}</span></sc-for></div>
-<div class="al-stat__centro-5" aria-hidden="true" style="grid-template-rows:{{ cal.rows }}"><sc-for list="{{ cal.gg }}" as="g" hint-placeholder-count="7"><span class="al-stat__riga-9">{{ g }}</span></sc-for></div>
+<div class="al-stat__centro-4 al-testo al-testo--micro al-testo--tenue" aria-hidden="true" style="grid-template-columns:{{ cal.cols }}"><sc-for list="{{ cal.mesi }}" as="m" hint-placeholder-count="12"><span class="al-stat__blocco-7" style="grid-column:{{ m.c }} / span 4">{{ m.l }}</span></sc-for></div>
+<div class="al-stat__centro-5 al-testo al-testo--micro al-testo--tenue al-testo--compatto" aria-hidden="true" style="grid-template-rows:{{ cal.rows }}"><sc-for list="{{ cal.gg }}" as="g" hint-placeholder-count="7"><span class="al-riga">{{ g }}</span></sc-for></div>
 <div class="al-stat__centro-6" role="group" tabindex="0" onKeyDown="{{ kb.cal }}" onBlur="{{ kb.via }}" aria-label="{{ cal.aria }}" aria-description="{{ kb.aiuto }}" style="grid-template-rows:{{ cal.rows }};grid-auto-columns:{{ cal.cs }}"><sc-for list="{{ cal.celle }}" as="c" hint-placeholder-count="120"><span class="al-stat__blocco-8" title="{{ c.a }}" data-rov="{{ c.rov }}" onMouseEnter="{{ c.on }}" onClick="{{ c.on }}" style="background:{{ c.bg }};box-shadow:{{ c.sh }};cursor:{{ c.cur }};animation-delay:{{ c.dl }}"></span></sc-for></div>
 </div>
 </div>
 <sc-if value="{{ T.cal }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.cal.x }}px;top:{{ T.cal.y }}px;transform:{{ T.cal.tf }}"><b class="al-riquadro__titolo">{{ T.cal.s }}</b><sc-for list="{{ T.cal.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if></div>
-<div class="al-stat__riga-10">
-<span class="al-stat__testo-14" aria-live="polite" style="color:{{ cal.rigaC }}">{{ cal.riga }}</span>
-<span class="al-stat__riga-11"><span class="al-stat__riga-12">meno ore<sc-for list="{{ cal.leg }}" as="c" hint-placeholder-count="4"><i class="al-stat__blocco-9" style="background:{{ c }}"></i></sc-for>più ore</span><sc-if value="{{ cal.persa }}" hint-placeholder-val="{{ true }}"><span class="al-stat__riga-13"><i class="al-stat__riquadro-1"></i>notte buona persa</span></sc-if></span>
+<div class="al-stat__riga-10 al-testo al-testo--nota al-testo--tenue">
+
+<span class="al-stat__riga-11"><span class="al-riga al-spazio-2">meno ore<sc-for list="{{ cal.leg }}" as="c" hint-placeholder-count="4"><i class="al-stat__blocco-9" style="background:{{ c }}"></i></sc-for>più ore</span><sc-if value="{{ cal.persa }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-spazio-2"><i class="al-stat__riquadro-1"></i>notte buona persa</span></sc-if></span>
 </div>
 </dc-import>
 
 <dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="12" etichetta="Volumi nell'anno" ritardo="120" padding="{{ L.pad }}" gap="16" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,300px">
-<span class="al-stat__colonna-2"><span class="al-stat__testo-13" style="font-size:{{ L.h2 }}">{{ vol.tit }}</span><span class="al-stat__testo-2">{{ vol.sub }}</span></span>
+<span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte" style="font-size:{{ L.h2 }}">{{ vol.tit }}</span><span class="al-finestra__sottotitolo">{{ vol.sub }}</span></span>
 <div class="al-stat__centro-7" style="grid-template-columns:{{ L.vol }}">
-<div class="al-stat__colonna-3"><span class="al-stat__testo-2">{{ vb.tit }}</span>
-<div class="al-stat__blocco-10" ref="{{ rVb }}" onMouseLeave="{{ tipVia }}">
+<div class="al-colonna al-spazio-3 al-riducibile"><span class="al-finestra__sottotitolo">{{ vb.tit }}</span>
+<div class="al-comune__blocco-4" ref="{{ rVb }}" onMouseLeave="{{ tipVia }}">
 <svg class="al-stat__grafico-2" sc-camel-width="{{ vb.w }}" sc-camel-height="{{ vb.h }}" role="group" tabindex="0" onKeyDown="{{ kb.vb }}" onBlur="{{ kb.via }}" aria-label="{{ vb.aria }}" aria-description="{{ kb.aiuto }}">
-<sc-for list="{{ vb.gy }}" as="g" hint-placeholder-count="4"><line class="al-stat__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
+<sc-for list="{{ vb.gy }}" as="g" hint-placeholder-count="4"><line class="al-comune__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
 
-<sc-for list="{{ vb.mk }}" as="k" hint-placeholder-count="0"><line class="al-stat__tratto-2" sc-camel-x1="{{ k.lx }}" sc-camel-x2="{{ k.lx }}" sc-camel-y1="{{ k.y1 }}" sc-camel-y2="{{ k.y2 }}" stroke-dasharray="2 3"></line></sc-for>
+<sc-for list="{{ vb.mk }}" as="k" hint-placeholder-count="0"><line class="al-comune__tratto-3" sc-camel-x1="{{ k.lx }}" sc-camel-x2="{{ k.lx }}" sc-camel-y1="{{ k.y1 }}" sc-camel-y2="{{ k.y2 }}" stroke-dasharray="2 3"></line></sc-for>
 <sc-for list="{{ vb.b }}" as="b" hint-placeholder-count="20"><rect class="al-stat__tratto-3" sc-camel-x="{{ b.x }}" sc-camel-y="{{ b.y }}" sc-camel-width="{{ b.w }}" sc-camel-height="{{ b.h }}" rx="1" fill="{{ b.c }}" style="animation-delay:{{ b.dl }}"></rect></sc-for><sc-for list="{{ vb.b }}" as="b" hint-placeholder-count="20"><rect sc-camel-x="{{ b.hx }}" sc-camel-y="{{ b.hy }}" sc-camel-width="{{ b.hw }}" sc-camel-height="{{ b.hh }}" fill="transparent" data-rov="1" onMouseEnter="{{ b.on }}" onClick="{{ b.on }}"></rect></sc-for>
-</svg><sc-for list="{{ vb.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ vb.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ vb.mk }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for>
+</svg><sc-for list="{{ vb.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ vb.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ vb.mk }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for>
 <sc-if value="{{ T.vb }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.vb.x }}px;top:{{ T.vb.y }}px;transform:{{ T.vb.tf }}"><b class="al-riquadro__titolo">{{ T.vb.s }}</b><sc-for list="{{ T.vb.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if>
 </div></div>
-<div class="al-stat__colonna-3"><span class="al-stat__riga-14"><span class="al-stat__testo-15">{{ vc.tit }}</span><b class="al-stat__testo-13">{{ vc.oggi }}</b></span>
-<div class="al-stat__blocco-10" ref="{{ rVc }}">
+<div class="al-colonna al-spazio-3 al-riducibile"><span class="al-riga al-riga--estesa al-a-capo al-tra al-spazio-3 al-testo al-testo--piccolo"><span class="al-comune__testo-7">{{ vc.tit }}</span><b class="al-testo al-testo--forte">{{ vc.oggi }}</b></span>
+<div class="al-comune__blocco-4" ref="{{ rVc }}">
 <svg class="al-stat__grafico-2" sc-camel-width="{{ vc.w }}" sc-camel-height="{{ vc.h }}" role="img" aria-label="{{ vc.aria }}">
-<sc-for list="{{ vc.gy }}" as="g" hint-placeholder-count="4"><line class="al-stat__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
+<sc-for list="{{ vc.gy }}" as="g" hint-placeholder-count="4"><line class="al-comune__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
 
 <sc-if value="{{ vc.pc }}" hint-placeholder-val="{{ true }}"><path class="al-stat__tratto-4" sc-camel-d="{{ vc.pc }}" fill="none" stroke-width="1.5" stroke-dasharray="5 4"></path></sc-if>
 <path class="al-stat__tratto-5" sc-camel-d="{{ vc.py }}" fill="none" stroke-width="2"></path>
-<line class="al-stat__tratto-6" sc-camel-x1="{{ vc.ox }}" sc-camel-x2="{{ vc.ox }}" sc-camel-y1="{{ vc.oy1 }}" sc-camel-y2="{{ vc.oy2 }}" stroke-dasharray="2 3"></line>
-<sc-if value="{{ vc.cy }}" hint-placeholder-val="{{ true }}"><circle class="al-stat__tratto-7" sc-camel-cx="{{ vc.ox }}" sc-camel-cy="{{ vc.cy }}" r="3.5" stroke-width="1.5"></circle></sc-if>
-<circle class="al-stat__tratto-8" sc-camel-cx="{{ vc.ox }}" sc-camel-cy="{{ vc.yy }}" r="5" stroke-width="2.5"></circle>
-</svg><sc-for list="{{ vc.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ vc.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for></div>
-<span class="al-stat__riga-15"><sc-for list="{{ vc.leg }}" as="l" hint-placeholder-count="2"><span class="al-stat__riga-13"><i class="al-stat__blocco-11" style="border-top:2px {{ l.st }} {{ l.c }}"></i>{{ l.l }}</span></sc-for></span>
+<line class="al-c-misure-frame__spark" sc-camel-x1="{{ vc.ox }}" sc-camel-x2="{{ vc.ox }}" sc-camel-y1="{{ vc.oy1 }}" sc-camel-y2="{{ vc.oy2 }}" stroke-dasharray="2 3"></line>
+<sc-if value="{{ vc.cy }}" hint-placeholder-val="{{ true }}"><circle class="al-comune__tratto-5" sc-camel-cx="{{ vc.ox }}" sc-camel-cy="{{ vc.cy }}" r="3.5" stroke-width="1.5"></circle></sc-if>
+<circle class="al-comune__tratto-4" sc-camel-cx="{{ vc.ox }}" sc-camel-cy="{{ vc.yy }}" r="5" stroke-width="2.5"></circle>
+</svg><sc-for list="{{ vc.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ vc.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for></div>
+<span class="al-stat__riga-15 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ vc.leg }}" as="l" hint-placeholder-count="2"><span class="al-riga al-spazio-2"><i class="al-stat__blocco-11" style="border-top:2px {{ l.st }} {{ l.c }}"></i>{{ l.l }}</span></sc-for></span>
 </div>
 </div>
 </dc-import>
 
 <dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="8" etichetta="Capacità" ritardo="160" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
-<div class="al-stat__riga-16"><span class="al-stat__colonna-2"><span class="al-stat__testo-13" style="font-size:{{ L.h2 }}">Capacità</span><span class="al-stat__testo-2">{{ cap.sub }}</span></span>
+<div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte" style="font-size:{{ L.h2 }}">Capacità</span><span class="al-finestra__sottotitolo">{{ cap.sub }}</span></span>
 </div>
-<sc-if value="{{ capT }}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Cosa mostrare nella capacità" style="display:flex;gap:8px;align-items:center;width:100%;flex-wrap:wrap"><sc-if value="{{ capT.mis }}" hint-placeholder-val="{{ true }}"><select key="{{ capT.mis.v }}" defaultValue="{{ capT.mis.v }}" onChange="{{ capT.mis.on }}" aria-label="Misura" class="al-tendina" style="flex:{{ F.flexSel }};min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;font-family:var(--carattere)"><sc-for list="{{ capT.mis.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if><sc-if value="{{ capT.cmp }}" hint-placeholder-val="{{ true }}"><select key="{{ capT.cmp.v }}" defaultValue="{{ capT.cmp.v }}" onChange="{{ capT.cmp.on }}" aria-label="Confronta" class="al-tendina" style="flex:none;min-height:44px;box-sizing:border-box;font-family:var(--carattere)"><sc-for list="{{ capT.cmp.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if></div></sc-if>
-<sc-if value="{{ cap.cmpOn }}" hint-placeholder-val="{{ true }}"><div class="al-stat__riga-17"><sc-for list="{{ cap.sels }}" as="s" hint-placeholder-count="0"><select value="{{ s.v }}" onChange="{{ s.on }}" aria-label="{{ s.l }}" class="al-tendina al-tendina--tondo al-stat__blocco-12"><sc-for list="{{ s.opz }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-for></div></sc-if>
+<sc-if value="{{ capT }}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Cosa mostrare nella capacità" class="al-stat__comandi al-stat__comandi--a-capo"><sc-if value="{{ capT.mis }}" hint-placeholder-val="{{ true }}"><select key="{{ capT.mis.v }}" defaultValue="{{ capT.mis.v }}" onChange="{{ capT.mis.on }}" aria-label="Misura" class="al-tendina al-tendina--tondo al-tendina--medio al-stat__tendina-larga" style="flex:{{ F.flexSel }}"><sc-for list="{{ capT.mis.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if><sc-if value="{{ capT.cmp }}" hint-placeholder-val="{{ true }}"><select key="{{ capT.cmp.v }}" defaultValue="{{ capT.cmp.v }}" onChange="{{ capT.cmp.on }}" aria-label="Confronta" class="al-tendina al-tendina--tondo al-tendina--medio al-fisso"><sc-for list="{{ capT.cmp.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if></div></sc-if>
+<sc-if value="{{ cap.cmpOn }}" hint-placeholder-val="{{ true }}"><div class="al-comune__riga-62"><sc-for list="{{ cap.sels }}" as="s" hint-placeholder-count="0"><select value="{{ s.v }}" onChange="{{ s.on }}" aria-label="{{ s.l }}" class="al-tendina al-tendina--tondo al-stat__blocco-12"><sc-for list="{{ s.opz }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-for></div></sc-if>
 <sc-if value="{{ cap.ok }}" hint-placeholder-val="{{ true }}">
-<div class="al-stat__riga-18"><sc-for list="{{ cap.leg }}" as="l" hint-placeholder-count="2"><span class="al-stat__riga-19"><svg class="al-stat__grafico-3" width="14" height="14" aria-hidden="true"><sc-if value="{{ l.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ l.d }}" fill="{{ l.c }}"></path></sc-if></svg><span class="al-stat__colonna-6"><span>{{ l.l }}</span><span class="al-stat__testo-16">{{ l.m }}</span></span></span></sc-for></div>
-<div class="al-stat__blocco-10" ref="{{ rCap }}" onMouseLeave="{{ tipVia }}">
+<div class="al-stat__riga-18 al-testo al-testo--piccolo"><sc-for list="{{ cap.leg }}" as="l" hint-placeholder-count="2"><span class="al-comune__riga-12"><svg class="al-fisso" width="14" height="14" aria-hidden="true"><sc-if value="{{ l.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ l.d }}" fill="{{ l.c }}"></path></sc-if></svg><span class="al-colonna"><span>{{ l.l }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ l.m }}</span></span></span></sc-for></div>
+<div class="al-comune__blocco-4" ref="{{ rCap }}" onMouseLeave="{{ tipVia }}">
 <svg class="al-stat__grafico-2" sc-camel-width="{{ cap.w }}" sc-camel-height="{{ cap.h }}" role="group" tabindex="0" onKeyDown="{{ kb.cap }}" onBlur="{{ kb.via }}" aria-label="{{ cap.aria }}" aria-description="{{ kb.aiuto }}">
-<sc-for list="{{ cap.gy }}" as="g" hint-placeholder-count="4"><line class="al-stat__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
+<sc-for list="{{ cap.gy }}" as="g" hint-placeholder-count="4"><line class="al-comune__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
 
 <sc-for list="{{ cap.wh }}" as="w" hint-placeholder-count="20"><line sc-camel-x1="{{ w.x }}" sc-camel-x2="{{ w.x }}" sc-camel-y1="{{ w.y1 }}" sc-camel-y2="{{ w.y2 }}" stroke="{{ w.c }}" stroke-width="2.5" stroke-linecap="round" opacity="{{ w.o }}"></line></sc-for>
 <sc-for list="{{ cap.tr }}" as="r" hint-placeholder-count="2"><path class="al-stat__tratto-9" sc-camel-d="{{ r.d }}" fill="none" stroke="{{ r.c }}" stroke-width="1.75" stroke-dasharray="{{ r.da }}" stroke-linejoin="round"></path></sc-for>
 <sc-for list="{{ cap.pt }}" as="q" hint-placeholder-count="20"><sc-if value="{{ q.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ q.d }}" fill="{{ q.f }}" stroke="{{ q.c }}" stroke-width="1.5"></path></sc-if></sc-for><sc-for list="{{ cap.pt }}" as="q" hint-placeholder-count="20"><circle sc-camel-cx="{{ q.x }}" sc-camel-cy="{{ q.y }}" r="8" fill="transparent" data-rov="1" onMouseEnter="{{ q.on }}" onClick="{{ q.on }}"></circle></sc-for>
-</svg><sc-for list="{{ cap.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ cap.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for>
+</svg><sc-for list="{{ cap.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ cap.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for>
 <sc-if value="{{ T.cap }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.cap.x }}px;top:{{ T.cap.y }}px;transform:{{ T.cap.tf }}"><b class="al-riquadro__titolo">{{ T.cap.s }}</b><sc-for list="{{ T.cap.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if>
 </div>
-<div class="al-stat__colonna-7"><sc-for list="{{ cap.note }}" as="n" hint-placeholder-count="2"><span class="al-stat__testo-12">{{ n }}</span></sc-for></div>
+<div class="al-colonna al-spazio-1 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ cap.note }}" as="n" hint-placeholder-count="2"><span class="al-comune__testo-14">{{ n }}</span></sc-for></div>
 </sc-if>
 <sc-if value="{{ cap.no }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" formato="{{ F.f }}" segno="?" titolo="Le misure dei frame non ci sono ancora." testo="Le notti, le ore e i filtri ci sono già." modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if>
 </dc-import>
 
 <dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="4" etichetta="Cielo del sito" ritardo="200" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
-<span class="al-stat__colonna-2"><span class="al-stat__testo-13" style="font-size:{{ L.h2 }}">Cielo del sito</span><span class="al-stat__testo-2">{{ cie.sub }}</span></span>
+<span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte" style="font-size:{{ L.h2 }}">Cielo del sito</span><span class="al-finestra__sottotitolo">{{ cie.sub }}</span></span>
 <sc-if value="{{ cie.ok }}" hint-placeholder-val="{{ true }}">
-<span class="al-stat__riga-20"><span class="al-stat__testo-17">{{ cie.big }}</span><span class="al-stat__testo-2">{{ cie.bigL }}</span></span>
-<div class="al-stat__riga-21"><span class="al-stat__riga-13"><i class="al-stat__blocco-13"></i>Luna sotto −5°</span><span class="al-stat__riga-13"><i class="al-stat__blocco-11" style="border-top:2px dashed {{ cie.lc }}"></i>Luna su</span></div>
-<div class="al-stat__blocco-10" ref="{{ rCm }}" onMouseLeave="{{ tipVia }}">
+<span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-testo al-testo--numero-grande">{{ cie.big }}</span><span class="al-finestra__sottotitolo">{{ cie.bigL }}</span></span>
+<div class="al-stat__riga-21 al-testo al-testo--nota al-testo--tenue"><span class="al-riga al-spazio-2"><i class="al-stat__blocco-13"></i>Luna sotto −5°</span><span class="al-riga al-spazio-2"><i class="al-stat__blocco-11" style="border-top:2px dashed {{ cie.lc }}"></i>Luna su</span></div>
+<div class="al-comune__blocco-4" ref="{{ rCm }}" onMouseLeave="{{ tipVia }}">
 <svg class="al-stat__grafico-2" sc-camel-width="{{ cm.w }}" sc-camel-height="{{ cm.h }}" role="group" tabindex="0" onKeyDown="{{ kb.cm }}" onBlur="{{ kb.via }}" aria-label="{{ cm.aria }}" aria-description="{{ kb.aiuto }}">
-<sc-for list="{{ cm.gy }}" as="g" hint-placeholder-count="3"><line class="al-stat__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
+<sc-for list="{{ cm.gy }}" as="g" hint-placeholder-count="3"><line class="al-comune__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
 
 <path class="al-stat__tratto-10" sc-camel-d="{{ cm.ps }}" fill="none" stroke="{{ cie.lc }}" stroke-width="1.75" stroke-dasharray="5 4"></path>
 <path class="al-stat__tratto-11" sc-camel-d="{{ cm.pg }}" fill="none" stroke-width="1.75"></path>
 <sc-for list="{{ cm.pt }}" as="q" hint-placeholder-count="12"><circle sc-camel-cx="{{ q.x }}" sc-camel-cy="{{ q.y }}" r="3" fill="{{ q.c }}"></circle></sc-for><sc-for list="{{ cm.pt }}" as="q" hint-placeholder-count="12"><circle sc-camel-cx="{{ q.x }}" sc-camel-cy="{{ q.y }}" r="9" fill="transparent" data-rov="1" onMouseEnter="{{ q.on }}" onClick="{{ q.on }}"></circle></sc-for>
-</svg><sc-for list="{{ cm.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ cm.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for>
+</svg><sc-for list="{{ cm.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ cm.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for>
 <sc-if value="{{ T.cm }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.cm.x }}px;top:{{ T.cm.y }}px;transform:{{ T.cm.tf }}"><b class="al-riquadro__titolo">{{ T.cm.s }}</b><sc-for list="{{ T.cm.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if>
 </div>
-<span class="al-stat__testo-2">a ogni ora della notte, Luna sotto −5°</span>
-<div class="al-stat__blocco-10" ref="{{ rCo }}" onMouseLeave="{{ tipVia }}">
+<span class="al-finestra__sottotitolo">a ogni ora della notte, Luna sotto −5°</span>
+<div class="al-comune__blocco-4" ref="{{ rCo }}" onMouseLeave="{{ tipVia }}">
 <svg class="al-stat__grafico-2" sc-camel-width="{{ co.w }}" sc-camel-height="{{ co.h }}" role="group" tabindex="0" onKeyDown="{{ kb.co }}" onBlur="{{ kb.via }}" aria-label="{{ co.aria }}" aria-description="{{ kb.aiuto }}">
-<sc-for list="{{ co.gy }}" as="g" hint-placeholder-count="3"><line class="al-stat__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
+<sc-for list="{{ co.gy }}" as="g" hint-placeholder-count="3"><line class="al-comune__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
 
 <path class="al-stat__tratto-12" sc-camel-d="{{ co.p }}" fill="none" stroke-width="1.75"></path>
-<sc-for list="{{ co.pt }}" as="q" hint-placeholder-count="9"><circle class="al-stat__tratto-13" sc-camel-cx="{{ q.x }}" sc-camel-cy="{{ q.y }}" r="3"></circle></sc-for><sc-for list="{{ co.pt }}" as="q" hint-placeholder-count="9"><circle sc-camel-cx="{{ q.x }}" sc-camel-cy="{{ q.y }}" r="10" fill="transparent" data-rov="1" onMouseEnter="{{ q.on }}" onClick="{{ q.on }}"></circle></sc-for>
-</svg><sc-for list="{{ co.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ co.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for>
+<sc-for list="{{ co.pt }}" as="q" hint-placeholder-count="9"><circle class="al-sel__punto--acceso" sc-camel-cx="{{ q.x }}" sc-camel-cy="{{ q.y }}" r="3"></circle></sc-for><sc-for list="{{ co.pt }}" as="q" hint-placeholder-count="9"><circle sc-camel-cx="{{ q.x }}" sc-camel-cy="{{ q.y }}" r="10" fill="transparent" data-rov="1" onMouseEnter="{{ q.on }}" onClick="{{ q.on }}"></circle></sc-for>
+</svg><sc-for list="{{ co.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ co.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-1 al-testo al-testo--micro al-testo--compatto" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});color:{{ g.c }}">{{ g.l }}</span></sc-for>
 <sc-if value="{{ T.co }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.co.x }}px;top:{{ T.co.y }}px;transform:{{ T.co.tf }}"><b class="al-riquadro__titolo">{{ T.co.s }}</b><sc-for list="{{ T.co.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if>
 </div>
-<div class="al-stat__colonna-8"><div class="al-stat__riga-22" data-tipbox="1" onMouseLeave="{{ tipVia }}"><b class="al-stat__testo-18">{{ cie.bortle }}</b><button class="al-stat__centro-8" type="button" aria-label="Come si misura il Bortle" onMouseEnter="{{ cie.info }}" onClick="{{ cie.info }}" style="width:{{ L.ib }};height:{{ L.ib }}">i</button><sc-if value="{{ T.bor }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.bor.x }}px;top:{{ T.bor.y }}px;transform:{{ T.bor.tf }}"><b class="al-riquadro__titolo">{{ T.bor.s }}</b><sc-for list="{{ T.bor.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if></div><span class="al-stat__testo-19">Solo frame L, senza filtro o a colori: i filtri a banda stretta non misurano il cielo.</span><sc-if value="{{ cie.prop }}" hint-placeholder-val="{{ false }}"><a class="al-stat__bortle-prop" href="{{ cie.propH }}">? {{ cie.prop }} ↗</a></sc-if></div>
+<div class="al-stat__colonna-8 al-separato"><div class="al-stat__riga-22" data-tipbox="1" onMouseLeave="{{ tipVia }}"><b class="al-testo al-testo--testo al-testo--forte">{{ cie.bortle }}</b><button class="al-stat__centro-8" type="button" aria-label="Come si misura il Bortle" onMouseEnter="{{ cie.info }}" onClick="{{ cie.info }}" style="width:{{ L.ib }};height:{{ L.ib }}">i</button><sc-if value="{{ T.bor }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.bor.x }}px;top:{{ T.bor.y }}px;transform:{{ T.bor.tf }}"><b class="al-riquadro__titolo">{{ T.bor.s }}</b><sc-for list="{{ T.bor.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if></div><sc-if value="{{ cie.prop }}" hint-placeholder-val="{{ false }}"><a class="al-testo al-testo--piccolo al-testo--forte" href="{{ cie.propH }}">? {{ cie.prop }} ↗</a></sc-if></div>
 </sc-if>
 <sc-if value="{{ cie.no }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" formato="{{ F.f }}" segno="?" titolo="Le misure dei frame non ci sono ancora." testo="Lo SQM si legge dai frame L, senza filtro o a colori." modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if>
 </dc-import>
 
 <dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="12" etichetta="Stagioni" ritardo="240" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px">
-<div class="al-stat__riga-16"><span class="al-stat__colonna-2"><span class="al-stat__testo-13" style="font-size:{{ L.h2 }}">Stagioni</span><span class="al-stat__testo-2">{{ sta.sub }}</span></span>
-<div role="group" aria-label="Cosa mostrare nelle stagioni" style="display:flex;gap:8px;align-items:center;width:100%">
-<select key="{{ sta.misTel.v }}" defaultValue="{{ sta.misTel.v }}" onChange="{{ sta.misTel.on }}" aria-label="Misura delle stagioni" class="al-tendina" style="flex:0 1 280px;min-width:0;min-height:44px;box-sizing:border-box;font-family:var(--carattere)"><sc-for list="{{ sta.misTel.gruppi }}" as="g" hint-placeholder-count="3"><optgroup label="{{ g.l }}"><sc-for list="{{ g.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></optgroup></sc-for></select>
-<sc-if value="{{ sta.annoOn }}" hint-placeholder-val="{{ true }}"><select key="{{ sta.annoTel.v }}" defaultValue="{{ sta.annoTel.v }}" onChange="{{ sta.annoTel.on }}" aria-label="Anno" class="al-tendina" style="flex:none;min-height:44px;box-sizing:border-box;font-family:var(--carattere)"><sc-for list="{{ sta.annoTel.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if>
-<div role="radiogroup" aria-label="Vista" style="flex:none;display:flex;gap:2px;padding:2px;border-radius:999px;background:var(--carta-2)"><sc-for list="{{ sta.visTel }}" as="v" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ v.on }}" aria-label="{{ v.l }}" title="{{ v.l }}" onClick="{{ v.scegli }}" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:transparent;color:{{ v.fg }};box-shadow:{{ v.sh }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-if value="{{ v.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ v.d }}"></path></sc-if></svg></button></sc-for></div>
+<div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte" style="font-size:{{ L.h2 }}">Stagioni</span><span class="al-finestra__sottotitolo">{{ sta.sub }}</span></span>
+<div role="group" aria-label="Cosa mostrare nelle stagioni" class="al-stat__comandi">
+<select key="{{ sta.misTel.v }}" defaultValue="{{ sta.misTel.v }}" onChange="{{ sta.misTel.on }}" aria-label="Misura delle stagioni" class="al-tendina al-tendina--tondo al-tendina--medio al-stat__tendina-280"><sc-for list="{{ sta.misTel.gruppi }}" as="g" hint-placeholder-count="3"><optgroup label="{{ g.l }}"><sc-for list="{{ g.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></optgroup></sc-for></select>
+<sc-if value="{{ sta.annoOn }}" hint-placeholder-val="{{ true }}"><select key="{{ sta.annoTel.v }}" defaultValue="{{ sta.annoTel.v }}" onChange="{{ sta.annoTel.on }}" aria-label="Anno" class="al-tendina al-tendina--tondo al-tendina--medio al-fisso"><sc-for list="{{ sta.annoTel.o }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if>
+<div role="radiogroup" aria-label="Vista" class="al-vista"><sc-for list="{{ sta.visTel }}" as="v" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ v.on }}" aria-label="{{ v.l }}" title="{{ v.l }}" onClick="{{ v.scegli }}" class="al-vista__voce"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-if value="{{ v.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ v.d }}"></path></sc-if></svg></button></sc-for></div>
 </div></div>
-<div class="al-stat__colonna-10" data-tipbox="1" onMouseLeave="{{ tipVia }}"><sc-if value="{{ sta.gDesk }}" hint-placeholder-val="{{ true }}"><div class="al-stat__griglia-2" role="table" tabindex="0" onKeyDown="{{ kb.sta }}" onBlur="{{ kb.via }}" aria-label="Mesi per anno" aria-description="{{ kb.aiuto }}" onMouseLeave="{{ tipVia }}">
-<span></span><sc-for list="{{ sta.mesi }}" as="m" hint-placeholder-count="12"><span class="al-stat__blocco-14">{{ m }}</span></sc-for>
-<sc-for list="{{ sta.righe }}" as="r" hint-placeholder-count="6"><span class="al-stat__riga-9" style="margin-top:{{ r.mt }}"><span class="al-stat__pillola-1" style="background:{{ r.bg }};color:{{ r.fg }};font-weight:{{ r.fw }}">{{ r.l }}</span></span><sc-for list="{{ r.c }}" as="c" hint-placeholder-count="12"><span class="al-stat__centro-10" role="cell" data-rov="1" aria-label="{{ c.a }}" onMouseEnter="{{ c.on }}" onClick="{{ c.on }}" style="margin-top:{{ r.mt }};background:{{ c.bg }};color:{{ c.fg }};box-shadow:{{ c.sh }};animation-delay:{{ c.dl }}">{{ c.s }}</span></sc-for></sc-for>
+<div class="al-stat__colonna-10" data-tipbox="1" onMouseLeave="{{ tipVia }}"><sc-if value="{{ sta.gDesk }}" hint-placeholder-val="{{ true }}"><div class="al-stat__griglia-2 al-testo al-testo--piccolo" role="table" tabindex="0" onKeyDown="{{ kb.sta }}" onBlur="{{ kb.via }}" aria-label="Mesi per anno" aria-description="{{ kb.aiuto }}" onMouseLeave="{{ tipVia }}">
+<span></span><sc-for list="{{ sta.mesi }}" as="m" hint-placeholder-count="12"><span class="al-stat__blocco-14 al-testo al-testo--nota al-testo--tenue">{{ m }}</span></sc-for>
+<sc-for list="{{ sta.righe }}" as="r" hint-placeholder-count="6"><span class="al-riga" style="margin-top:{{ r.mt }}"><span class="al-stat__pillola-1 al-testo al-testo--pieno" data-sel="{{ r.sel }}" data-media="{{ r.media }}">{{ r.l }}</span></span><sc-for list="{{ r.c }}" as="c" hint-placeholder-count="12"><span class="al-stat__centro-10" role="cell" data-rov="1" aria-label="{{ c.a }}" onMouseEnter="{{ c.on }}" onClick="{{ c.on }}" style="margin-top:{{ r.mt }};background:{{ c.bg }};color:{{ c.fg }};box-shadow:{{ c.sh }};animation-delay:{{ c.dl }}">{{ c.s }}</span></sc-for></sc-for>
 </div></sc-if>
 
-<sc-if value="{{ sta.gTel }}" hint-placeholder-val="{{ false }}"><div class="al-stat__colonna-6"><sc-for list="{{ sta.tel }}" as="r" hint-placeholder-count="12"><a class="al-stat__griglia-3" href="#" onClick="{{ r.on }}" aria-label="{{ r.a }}"><span class="al-stat__colonna-6"><span class="al-stat__testo-14">{{ r.l }}</span><span class="al-stat__testo-16">{{ r.media }}</span></span><span class="al-stat__centro-12" style="background:{{ r.bg }};color:{{ r.fg }}">{{ r.s }}</span></a></sc-for></div>
+<sc-if value="{{ sta.gTel }}" hint-placeholder-val="{{ false }}"><div class="al-colonna"><sc-for list="{{ sta.tel }}" as="r" hint-placeholder-count="12"><a class="al-stat__griglia-3 al-separato" href="#" onClick="{{ r.on }}" aria-label="{{ r.a }}"><span class="al-colonna"><span class="al-testo al-testo--testo">{{ r.l }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ r.media }}</span></span><span class="al-stat__centro-12 al-testo al-testo--testo" style="background:{{ r.bg }};color:{{ r.fg }}">{{ r.s }}</span></a></sc-for></div>
 </sc-if>
-<sc-if value="{{ sta.linee }}" hint-placeholder-val="{{ false }}"><div class="al-stat__colonna-1">
-<div class="al-stat__blocco-10" ref="{{ rStl }}" onMouseLeave="{{ tipVia }}">
+<sc-if value="{{ sta.linee }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-3">
+<div class="al-comune__blocco-4" ref="{{ rStl }}" onMouseLeave="{{ tipVia }}">
 <svg class="al-stat__grafico-2" sc-camel-width="{{ stl.w }}" sc-camel-height="{{ stl.h }}" role="group" tabindex="0" onKeyDown="{{ kb.stl }}" onBlur="{{ kb.via }}" aria-label="{{ stl.aria }}" aria-description="{{ kb.aiuto }}">
-<sc-for list="{{ stl.gy }}" as="g" hint-placeholder-count="4"><line class="al-stat__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
+<sc-for list="{{ stl.gy }}" as="g" hint-placeholder-count="4"><line class="al-comune__tratto-1" sc-camel-x1="{{ g.x1 }}" sc-camel-x2="{{ g.x2 }}" sc-camel-y1="{{ g.y }}" sc-camel-y2="{{ g.y }}"></line></sc-for>
 <sc-for list="{{ stl.alt }}" as="p" hint-placeholder-count="5"><path class="al-stat__tratto-14" sc-camel-d="{{ p.d }}" fill="none" stroke-width="1.25" stroke-linejoin="round" opacity="0.45" style="animation-delay:{{ p.dl }}"></path></sc-for>
 <sc-if value="{{ stl.med }}" hint-placeholder-val="{{ true }}"><path class="al-stat__tratto-15" sc-camel-d="{{ stl.med }}" fill="none" stroke-width="1.5" stroke-dasharray="5 4"></path></sc-if>
 <path class="al-stat__tratto-16" sc-camel-d="{{ stl.hl }}" fill="none" stroke-width="2.5" stroke-linejoin="round"></path>
-<sc-if value="{{ stl.cur }}" hint-placeholder-val="{{ false }}"><line class="al-stat__tratto-6" sc-camel-x1="{{ stl.cur.x }}" sc-camel-x2="{{ stl.cur.x }}" sc-camel-y1="{{ stl.cur.y1 }}" sc-camel-y2="{{ stl.cur.y2 }}" stroke-dasharray="2 3"></line></sc-if><sc-for list="{{ stl.pt }}" as="q" hint-placeholder-count="12"><circle class="al-stat__tratto-17" sc-camel-cx="{{ q.x }}" sc-camel-cy="{{ q.y }}" sc-camel-r="{{ q.r }}" stroke-width="1.5"></circle></sc-for>
+<sc-if value="{{ stl.cur }}" hint-placeholder-val="{{ false }}"><line class="al-c-misure-frame__spark" sc-camel-x1="{{ stl.cur.x }}" sc-camel-x2="{{ stl.cur.x }}" sc-camel-y1="{{ stl.cur.y1 }}" sc-camel-y2="{{ stl.cur.y2 }}" stroke-dasharray="2 3"></line></sc-if><sc-for list="{{ stl.pt }}" as="q" hint-placeholder-count="12"><circle class="al-stat__tratto-17" sc-camel-cx="{{ q.x }}" sc-camel-cy="{{ q.y }}" sc-camel-r="{{ q.r }}" stroke-width="1.5"></circle></sc-for>
 <sc-for list="{{ stl.hit }}" as="q" hint-placeholder-count="12"><rect sc-camel-x="{{ q.x }}" sc-camel-y="{{ q.y }}" sc-camel-width="{{ q.w }}" sc-camel-height="{{ q.h }}" fill="transparent" data-rov="1" onMouseEnter="{{ q.on }}" onClick="{{ q.on }}"></rect></sc-for>
 </svg><sc-for list="{{ stl.gy }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-2" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});font-size:{{ g.fs }};font-weight:{{ g.fw }};color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ stl.gx }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-2" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});font-size:{{ g.fs }};font-weight:{{ g.fw }};color:{{ g.c }}">{{ g.l }}</span></sc-for><sc-for list="{{ stl.fine }}" as="g" hint-placeholder-count="4"><span class="al-stat__strato-2" aria-hidden="true" style="left:{{ g.x }}px;top:{{ g.y }}px;transform:translate({{ g.tf }});font-size:{{ g.fs }};font-weight:{{ g.fw }};color:{{ g.c }}">{{ g.l }}</span></sc-for>
 <sc-if value="{{ T.stl }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.stl.x }}px;top:{{ T.stl.y }}px;transform:{{ T.stl.tf }}"><b class="al-riquadro__titolo">{{ T.stl.s }}</b><sc-for list="{{ T.stl.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if>
 </div>
-<span class="al-stat__riga-15"><sc-for list="{{ stl.leg }}" as="l" hint-placeholder-count="3"><span class="al-stat__riga-13"><i class="al-stat__blocco-11" style="border-top:{{ l.w }} {{ l.st }} {{ l.c }};opacity:{{ l.o }}"></i>{{ l.l }}</span></sc-for></span>
+<span class="al-stat__riga-15 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ stl.leg }}" as="l" hint-placeholder-count="3"><span class="al-riga al-spazio-2"><i class="al-stat__blocco-11" style="border-top:{{ l.w }} {{ l.st }} {{ l.c }};opacity:{{ l.o }}"></i>{{ l.l }}</span></sc-for></span>
 </div></sc-if>
-<div class="al-stat__centro-13" role="group" tabindex="0" onKeyDown="{{ kb.stag }}" onBlur="{{ kb.via }}" aria-label="Stagioni" aria-description="{{ kb.aiuto }}" style="grid-template-columns:{{ L.stag }}">
-<sc-for list="{{ sta.stag }}" as="s" hint-placeholder-count="4"><span class="al-stat__riga-24" data-rov="1" onMouseEnter="{{ s.on }}" onClick="{{ s.on }}" style="background:{{ s.bg }};color:{{ s.fg }}"><span class="al-stat__colonna-11"><span class="al-stat__testo-20">{{ s.l }}</span><span class="al-stat__testo-21">{{ s.m }}</span></span><b class="al-stat__testo-22">{{ s.s }}</b></span></sc-for>
+<div class="al-comune__centro-5" role="group" tabindex="0" onKeyDown="{{ kb.stag }}" onBlur="{{ kb.via }}" aria-label="Stagioni" aria-description="{{ kb.aiuto }}" style="grid-template-columns:{{ L.stag }}">
+<sc-for list="{{ sta.stag }}" as="s" hint-placeholder-count="4"><span class="al-stat__riga-24" data-rov="1" onMouseEnter="{{ s.on }}" onClick="{{ s.on }}" style="background:{{ s.bg }};color:{{ s.fg }}"><span class="al-imp-file"><span class="al-testo al-testo--testo al-testo--forte">{{ s.l }}</span><span class="al-stat__testo-21 al-testo al-testo--micro">{{ s.m }}</span></span><b class="al-testo al-testo--medio al-testo--forte al-testo--di-fila">{{ s.s }}</b></span></sc-for>
 </div><sc-if value="{{ T.sta }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.sta.x }}px;top:{{ T.sta.y }}px;transform:{{ T.sta.tf }}"><b class="al-riquadro__titolo">{{ T.sta.s }}</b><sc-for list="{{ T.sta.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if></div>
-<div class="al-stat__riga-10">
-<span class="al-stat__colonna-12"><span class="al-stat__testo-23" aria-live="polite" style="color:{{ sta.rigaC }}">{{ sta.riga }}</span><sc-if value="{{ sta.nota }}" hint-placeholder-val="{{ false }}"><span class="al-stat__testo-19">{{ sta.nota }}</span></sc-if></span>
-<sc-if value="{{ sta.gLeg }}" hint-placeholder-val="{{ true }}"><span class="al-stat__riga-12">{{ sta.lo }}<sc-for list="{{ sta.leg }}" as="c" hint-placeholder-count="5"><i class="al-stat__blocco-15" style="background:{{ c }}"></i></sc-for>{{ sta.hi }}</span></sc-if>
+<div class="al-stat__riga-10 al-testo al-testo--nota al-testo--tenue">
+<span class="al-finestra__titoli"><sc-if value="{{ sta.nota }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ sta.nota }}</span></sc-if></span>
+<sc-if value="{{ sta.gLeg }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-spazio-2">{{ sta.lo }}<sc-for list="{{ sta.leg }}" as="c" hint-placeholder-count="5"><i class="al-stat__blocco-15" style="background:{{ c }}"></i></sc-for>{{ sta.hi }}</span></sc-if>
 </div>
 </dc-import>
 
 <dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="{{ fil.col }}" etichetta="Per filtro" ritardo="280" padding="{{ L.pad }}" gap="14" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
-<span class="al-stat__colonna-2"><span class="al-stat__testo-13" style="font-size:{{ L.h2 }}">Per filtro</span><span class="al-stat__testo-2">{{ fil.sub }}</span></span>
+<span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte" style="font-size:{{ L.h2 }}">Per filtro</span><span class="al-finestra__sottotitolo">{{ fil.sub }}</span></span>
 <div class="al-stat__centro-14" style="grid-template-columns:{{ L.fil }}">
 <div class="al-stat__colonna-13" data-tipbox="1" onMouseLeave="{{ tipVia }}">
-<div class="al-stat__riga-25" role="group" tabindex="0" onKeyDown="{{ kb.fil }}" onBlur="{{ kb.via }}" aria-label="{{ fil.aria }}" aria-description="{{ kb.aiuto }}" style="gap:{{ fil.gap }}"><sc-for list="{{ fil.bar }}" as="b" hint-placeholder-count="12"><span class="al-stat__colonna-14" data-rov="1" onMouseEnter="{{ b.on }}" onClick="{{ b.on }}" style="background:{{ b.hv }}"><span class="al-stat__testo-24">{{ b.tot }}</span><span class="al-stat__riga-26" style="animation-delay:{{ b.dl }}"><sc-for list="{{ b.seg }}" as="s" hint-placeholder-count="3"><span class="al-stat__blocco-16" onMouseEnter="{{ s.on }}" onClick="{{ s.on }}" style="height:{{ s.h }}px;background:{{ s.bg }};border:{{ s.bd }}"></span></sc-for></span></span></sc-for></div>
-<div class="al-stat__riga-27" aria-hidden="true" style="gap:{{ fil.gap }}"><sc-for list="{{ fil.bar }}" as="b" hint-placeholder-count="12"><span class="al-stat__blocco-17">{{ b.l }}</span></sc-for></div>
-<span class="al-stat__testo-14" aria-live="polite" style="color:{{ fil.rigaC }}">{{ fil.riga }}</span><sc-if value="{{ T.fil }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.fil.x }}px;top:{{ T.fil.y }}px;transform:{{ T.fil.tf }}"><b class="al-riquadro__titolo">{{ T.fil.s }}</b><sc-for list="{{ T.fil.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if>
+<div class="al-stat__riga-25" role="group" tabindex="0" onKeyDown="{{ kb.fil }}" onBlur="{{ kb.via }}" aria-label="{{ fil.aria }}" aria-description="{{ kb.aiuto }}" style="gap:{{ fil.gap }}"><sc-for list="{{ fil.bar }}" as="b" hint-placeholder-count="12"><span class="al-stat__colonna-14" data-rov="1" onMouseEnter="{{ b.on }}" onClick="{{ b.on }}" style="background:{{ b.hv }}"><span class="al-stat__testo-24 al-testo al-testo--micro al-testo--tenue">{{ b.tot }}</span><span class="al-stat__riga-26" style="animation-delay:{{ b.dl }}"><sc-for list="{{ b.seg }}" as="s" hint-placeholder-count="3"><span class="al-comune__blocco-7" onMouseEnter="{{ s.on }}" onClick="{{ s.on }}" style="height:{{ s.h }}px;background:{{ s.bg }};border:{{ s.bd }}"></span></sc-for></span></span></sc-for></div>
+<div class="al-riga al-riga--estesa al-testo al-testo--micro al-testo--tenue" aria-hidden="true" style="gap:{{ fil.gap }}"><sc-for list="{{ fil.bar }}" as="b" hint-placeholder-count="12"><span class="al-stat__blocco-17">{{ b.l }}</span></sc-for></div>
+<sc-if value="{{ T.fil }}" hint-placeholder-val="{{ false }}"><span role="tooltip" class="al-riquadro" style="left:{{ T.fil.x }}px;top:{{ T.fil.y }}px;transform:{{ T.fil.tf }}"><b class="al-riquadro__titolo">{{ T.fil.s }}</b><sc-for list="{{ T.fil.rows }}" as="r" hint-placeholder-count="2"><span style="opacity:{{ r.o }};font-weight:{{ r.fw }}">{{ r.l }}</span><span class="al-riquadro__valore" style="font-weight:{{ r.fw }}">{{ r.v }}</span></sc-for></span></sc-if>
 </div>
-<div class="al-stat__griglia-4" role="table" aria-label="Filtri">
-<span class="al-stat__blocco-18">filtro</span><span class="al-stat__blocco-19">ore</span><span class="al-stat__blocco-19">frame</span><span class="al-stat__blocco-19">notti</span>
-<sc-for list="{{ fil.righe }}" as="r" hint-placeholder-count="5"><span class="al-stat__riga-28"><i class="al-stat__blocco-20" style="background:{{ r.bg }};border:{{ r.bd }}"></i><span class="al-stat__blocco-21">{{ r.l }}</span></span><span class="al-stat__riga-29">{{ r.h }}</span><span class="al-stat__riga-30">{{ r.p }}</span><span class="al-stat__riga-30">{{ r.n }}</span></sc-for>
+<div class="al-stat__griglia-4 al-testo al-testo--testo" role="table" aria-label="Filtri">
+<span class="al-comune__blocco-11 al-testo al-testo--nota al-testo--tenue">filtro</span><span class="al-stat__blocco-19 al-testo al-testo--nota al-testo--tenue">ore</span><span class="al-stat__blocco-19 al-testo al-testo--nota al-testo--tenue">frame</span><span class="al-stat__blocco-19 al-testo al-testo--nota al-testo--tenue">notti</span>
+<sc-for list="{{ fil.righe }}" as="r" hint-placeholder-count="5"><span class="al-stat__riga-28 al-separato"><i class="al-stat__blocco-20" style="background:{{ r.bg }};border:{{ r.bd }}"></i><span class="al-comune__blocco-10">{{ r.l }}</span></span><span class="al-stat__riga-29 al-separato">{{ r.h }}</span><span class="al-stat__riga-30 al-separato">{{ r.p }}</span><span class="al-stat__riga-30 al-separato">{{ r.n }}</span></sc-for>
 </div>
 </div>
 </dc-import>
 
 <sc-if value="{{ set.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="5" etichetta="Per setup" ritardo="320" padding="{{ L.pad }}" gap="12" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
-<span class="al-stat__colonna-2"><span class="al-stat__testo-13" style="font-size:{{ L.h2 }}">Per setup</span><span class="al-stat__testo-2">{{ set.sub }}</span></span>
-<div class="al-stat__colonna-6"><sc-for list="{{ set.righe }}" as="r" hint-placeholder-count="3"><div class="al-stat__colonna-15">
-<span class="al-stat__riga-31"><b class="al-stat__blocco-22">{{ r.n }}</b><span class="al-stat__testo-25">{{ r.h }}</span></span>
-<span class="al-stat__testo-2">{{ r.a }}</span>
-<span class="al-stat__riga-32"><span class="al-stat__testo-2">FWHM</span><b class="al-stat__testo-26">{{ r.px }}</b><span class="al-stat__testo-27">{{ r.as }}</span></span>
+<span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte" style="font-size:{{ L.h2 }}">Per setup</span><span class="al-finestra__sottotitolo">{{ set.sub }}</span></span>
+<div class="al-colonna"><sc-for list="{{ set.righe }}" as="r" hint-placeholder-count="3"><div class="al-stat__colonna-15 al-separato">
+<span class="al-riga al-riga--base al-tra al-spazio-4"><b class="al-riducibile al-testo al-testo--testo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--titolo al-testo--di-fila">{{ r.h }}</span></span>
+<span class="al-finestra__sottotitolo">{{ r.a }}</span>
+<span class="al-stat__riga-32"><span class="al-finestra__sottotitolo">FWHM</span><b class="al-testo al-testo--medio al-testo--forte al-testo--di-fila">{{ r.px }}</b><span class="al-testo al-testo--piccolo al-testo--tenue al-testo--di-fila">{{ r.as }}</span></span>
 
 </div></sc-for></div>
-<sc-if value="{{ set.nota }}" hint-placeholder-val="{{ true }}"><span class="al-stat__blocco-23">{{ set.nota }}</span></sc-if>
+<sc-if value="{{ set.nota }}" hint-placeholder-val="{{ true }}"><span class="al-stat__blocco-23 al-separato al-testo al-testo--nota al-testo--tenue">{{ set.nota }}</span></sc-if>
 </dc-import></sc-if>
 
 </sc-if>
@@ -234,7 +233,7 @@ class Component extends DCLogic {
     return this._rw[k]; }
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALdati && window.ALstat; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'dati-statistiche.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'dati-statistiche.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
@@ -250,8 +249,8 @@ class Component extends DCLogic {
     const stato = qs.get('stato') || p.stato || 'pieno';
     const fmt = qs.get('formato') || p.formato || 'automatico', tel = AL.telefono(fmt, st.w);
     const F = { tel, desk: !tel, flexSel: tel ? '1 1 auto' : 'none', f: tel ? 'telefono' : 'desktop', lab: tel ? 'Statistiche · telefono' : 'Statistiche' };
-    const L = tel ? { grid: 'minmax(0,1fr)', gap: '12px', big: '76px', bigS: '24px', pad: '20px 16px', h2: '18px', annoGrid: 'minmax(0,1fr)', celle: 'repeat(2,minmax(0,1fr))', cv: '22px', vol: 'minmax(0,1fr)', fil: 'minmax(0,1fr)', stag: 'repeat(2,minmax(0,1fr))', sb: 'none', selH: '44px', ib: '44px' }
-      : { grid: 'repeat(12,minmax(0,1fr))', gap: '16px', big: '104px', bigS: '34px', pad: '26px 28px', h2: '22px', annoGrid: 'minmax(0,0.9fr) minmax(0,1.3fr)', celle: 'repeat(4,minmax(0,1fr))', cv: '26px', vol: 'minmax(0,1.3fr) minmax(0,1fr)', fil: 'minmax(0,1.25fr) minmax(0,1fr)', stag: 'repeat(4,minmax(0,1fr))', sb: 'thin', selH: '32px', ib: '26px' };
+    const L = tel ? { grid: 'minmax(0,1fr)', gap: 'var(--s-4)', big: 'var(--t-numero-enorme)', bigS: 'var(--t-titolo)', pad: 'var(--s-6) var(--s-5)', h2: 'var(--t-grande)', annoGrid: 'minmax(0,1fr)', celle: 'repeat(2,minmax(0,1fr))', cv: 'var(--t-titolo)', vol: 'minmax(0,1fr)', fil: 'minmax(0,1fr)', stag: 'repeat(2,minmax(0,1fr))', sb: 'none', selH: '44px', ib: '44px' }
+      : { grid: 'repeat(12,minmax(0,1fr))', gap: 'var(--s-5)', big: 'var(--t-numero-gigante)', bigS: 'var(--t-numero)', pad: 'var(--s-6) var(--s-7)', h2: 'var(--t-titolo)', annoGrid: 'minmax(0,0.9fr) minmax(0,1.3fr)', celle: 'repeat(4,minmax(0,1fr))', cv: 'var(--t-titolo-grande)', vol: 'minmax(0,1.3fr) minmax(0,1fr)', fil: 'minmax(0,1.25fr) minmax(0,1fr)', stag: 'repeat(4,minmax(0,1fr))', sb: 'thin', selH: '32px', ib: '26px' };
     const num = AL.num, fh = AL.ore, h0 = x => num(Math.round(x)) + ' h', M3 = SD.M3, MESI = SD.MESI, med = SD.med;
     const fx = n => Math.round(n * 10) / 10, cap1 = s => s[0].toUpperCase() + s.slice(1);
 
@@ -309,22 +308,21 @@ class Component extends DCLogic {
     sels.push({ l: 'Sito', v: sito, on: e => set({ sito: e.target.value, anno: null, conf: undefined, setup: null, tip: null }), opz: SD.SITI.map(s => ({ v: s, l: s + (s === 'Cima Ekar' ? ' · casa' : ''), lt: s })) });
     if (usati.length > 1) sels.push({ l: 'Setup', v: setup, on: e => set({ setup: e.target.value, tip: null }), opz: [{ v: 'tutti', l: 'Tutti', lt: 'Tutti i setup' }].concat(usati.map(s => ({ v: s, l: SN(s), lt: SN(s) }))) });
     const periodo = tutto ? anni[0] + '–' + last : String(Y);
-    const testa = { ctl: !vuoto, sub: vuoto ? sito : sito + ' · ' + (setup === 'tutti' ? (usati.length > 1 ? 'tutti i setup' : SN(usati[0])) : SN(setup)) + ' · dati simulati' };
+    const testa = { ctl: !vuoto, sub: vuoto ? sito : sito + ' · ' + (setup === 'tutti' ? (usati.length > 1 ? 'tutti i setup' : SN(usati[0])) : SN(setup)) };
 
     // 2 · L'anno in un colpo
     const big = { tit: noMet ? 'notti buone ' + (tutto ? anni[0] + '–' + last : 'nel ' + Y) : 'notti buone sfruttate ' + (tutto ? anni[0] + '–' + last : 'nel ' + Y), n: num(A.sfruttate), su: 'su ' + A.buone + ' notti buone',
       conf: B && !noMet ? cl + ' ' + B.sfruttate + ' su ' + B.buone : '', ok: !noMet, no: noMet,
-      aiuto: noMet ? 'Le notti buone e le notti buone perse si contano quando arriva il meteo delle notti senza frame.' : 'Notti con trasparenza da 70 al sito, e in quante hai ripreso. Dove manca l\u0027aerosol la trasparenza conta solo le nuvole: «senza aerosol».' };
-    const VERDE = t.pills[0][1], ROSSO = t.pills[2][1];
-    const dlt2 = (a, b, f, u, ub) => ({ dd: a > b ? '+' + f(a - b) + (u || '') : a < b ? '−' + f(b - a) + (u || '') : 'uguale', ic: a > b ? 'M1 10L5 6L8 8L14 2M10 2H14V6' : a < b ? 'M1 2L5 6L8 4L14 10M10 10H14V6' : 'M1 6H14', dc: a > b ? VERDE : a < b ? ROSSO : t.hMu, dr: cl + ' ' + f(b) + (ub ?? u ?? '') });
+      aiuto: noMet ? 'Notti buone perse: col meteo delle notti senza frame.' : '' };
+    const dlt2 = (a, b, f, u, ub) => ({ dd: a > b ? '+' + f(a - b) + (u || '') : a < b ? '−' + f(b - a) + (u || '') : 'uguale', ic: a > b ? 'M1 10L5 6L8 8L14 2M10 2H14V6' : a < b ? 'M1 2L5 6L8 4L14 10M10 10H14V6' : 'M1 6H14', dk: a > b ? 'su' : a < b ? 'giu' : 'pari', dr: cl + ' ' + f(b) + (ub ?? u ?? '') });
     const rA = A.resa == null ? null : Math.round(A.resa * 100), rB = B && B.resa != null ? Math.round(B.resa * 100) : null;
     const celle = [
       { l: 'notti di ripresa', v: num(A.uscite), ...(B ? dlt2(A.uscite, B.uscite, num) : {}), k: 'uscite' },
       { l: 'ore integrate', v: h0(A.ore), ...(B ? dlt2(Math.round(A.ore), Math.round(B.ore), num, ' h') : {}), k: 'ore' },
       { l: 'frame', v: num(A.pose), ...(B ? dlt2(A.pose, B.pose, num) : {}), k: 'pose' },
       { l: 'resa del buio', v: rA == null ? '–' : rA + '%', ...(rB != null && rA != null ? dlt2(rA, rB, String, ' punti', '%') : {}), k: 'resa' }];
-    const note = ['Resa del buio: ore integrate sulle ore di buio delle notti in cui hai ripreso.'];
-    if (curY && B) note.push('Confronto fino al 30 settembre, come il ' + Y + '.');
+    const note = [];
+    if (curY && B) note.push('Fino al 30 settembre.');
 
     // 3 · Calendario
     const cy = tutto ? (st.calY && anni.includes(st.calY) ? st.calY : last) : Y;
@@ -345,7 +343,7 @@ class Component extends DCLogic {
       mesi: M3.map((l, i) => ({ l, c: Math.floor((SD.doyDi(cy, i + 1, 1) + j1) / 7) + 1 })),
       sub: cy + ' · ' + uscC + ' notti di ripresa' + (noMet ? '' : ' · ' + perse + (perse === 1 ? ' notte buona persa' : ' notti buone perse')),
       aria: 'Calendario delle notti del ' + cy + ': ' + uscC + ' notti di ripresa' + (noMet ? '' : ', ' + perse + ' notti buone perse'),
-      riga: tel ? 'Tocca un giorno per vederne le ore.' : 'Passa sopra un giorno per vederne le ore.', rigaC: t.muted,
+      
       leg: STEP, persa: !noMet, anni: tutto ? anni.map(y => ({ l: String(y), sel: y === cy, on: () => set({ calY: y, tip: null }) })) : null };
 
     // 4 · Volumi
@@ -420,14 +418,14 @@ class Component extends DCLogic {
     }
     const escl = serieA.reduce((a, yy) => a + (yy === 'tutto' ? Object.values(G.senzaMassa).reduce((x, y) => x + y, 0) : G.senzaMassa[yy] || 0), 0);
     const capNote = [];
-    if (perSet) capNote.push('Punto pieno ' + SN(sA) + ', punto vuoto e linea tratteggiata ' + SN(sB) + '; la barretta va dal primo al terzo quartile, sotto 4 misure niente barretta. Linea: mediana mobile su 7 notti.' + (MI.px ? ' In ″ si confronta fra setup diversi; i px al passaggio.' : ''));
-    else if (!tutto) capNote.push('Punto pieno ' + Y + (C != null ? ', punto vuoto e linea tratteggiata ' + C : '') + '; la barretta va dal primo al terzo quartile, sotto 4 misure niente barretta. Linea: mediana mobile su 7 notti.');
-    else capNote.push('La barretta va dal primo al terzo quartile, sotto 4 misure niente barretta. Linea: mediana mobile su 7 notti.');
-    if (MI.px) capNote.push('Allo zenit: valore diviso per la massa d\u0027aria alla 0,6 (ESO).');
+    if (perSet) capNote.push('Punto pieno ' + SN(sA) + ', punto vuoto e linea tratteggiata ' + SN(sB) + '' + (MI.px ? ' In ″ si confronta fra setup diversi; i px al passaggio.' : ''));
+    else if (!tutto) capNote.push('Punto pieno ' + Y + (C != null ? ', punto vuoto e linea tratteggiata ' + C : '') + '');
+    else capNote.push('');
+    if (MI.px) capNote.push('');
     if (escl && MI.px) capNote.push(escl + ' frame senza massa d\u0027aria esclusi.');
     const cap = { ...capV, no: noMis, note: capNote, cmpOn, cmp: [['anni', 'Anni'], ['setup', 'Setup']].map(([k, l]) => ({ l, sel: (perSet ? 'setup' : 'anni') === k, on: () => set({ capM: k, tip: null }) })),
       sels: perSet ? [['capA', sA, 'Primo setup'], ['capB', sB, 'Secondo setup']].map(([sk, v, l], i) => ({ l, v, on: e => set({ [sk]: e.target.value, tip: null }), opz: usP.filter(k => k !== (i ? sA : sB)).map(k => ({ v: k, l: SN(k) })) })) : [],
-      sub: perSet ? 'due setup a confronto, notte per notte, ' + (tutto ? periodo : 'nel ' + Y) : tutto ? 'la qualità dei frame, notte per notte, ' + periodo : 'la qualità dei frame, notte per notte' + (C != null ? ', ' + Y + ' sul ' + C : ''),
+      sub: perSet ? 'due setup a confronto, notte per notte, ' + (tutto ? periodo : 'nel ' + Y) : tutto ? 'notte per notte, ' + periodo : 'notte per notte' + (C != null ? ', ' + Y + ' sul ' + C : ''),
       _: 0, opz: Object.entries(MIS).map(([k, m]) => ({ l: m.l, sel: k === mis, on: () => set({ mis: k, tip: null }) })) };
 
     // 9 · Cielo del sito
@@ -454,7 +452,7 @@ class Component extends DCLogic {
           mc = [...new Set(mm.map(x => x % 12))].sort((a, b) => a - b), buco = mc.length ? Math.max(...mc.map((x, i) => (i ? x - mc[i - 1] : x + 12 - mc[mc.length - 1]) - 1)) : 12,   // in giro sui 12: dicembre tocca gennaio
           bOk = mesiB >= 4 && buco <= 3, mT = med(cN.filter(g => g.sqmGiu != null).map(g => g.sqmGiu));
         cie = { ...cie, ok: true, big: mT != null ? AL.virg(mT, 2) : '–', bigL: 'mag/arcsec², mediana con la Luna sotto −5°', bortle: bOk ? 'Bortle ' + ALsoglie.misure.bortleDi(med(sg.map(g => g.sqmGiu))) + ' · misurato su ' + sg.length + ' notti in ' + mesiB + ' mesi' : 'Servono notti in almeno 4 mesi, senza buchi di oltre 3: finora ' + sg.length + (sg.length === 1 ? ' notte' : ' notti') + ' in ' + mesiB + (mesiB === 1 ? ' mese' : ' mesi') + '.',
-          prop: bOk && sito === 'Passo Coe' ? 'Il sito non ha un cielo: in Impostazioni › Siti si propone Bortle ' + ALsoglie.misure.bortleDi(med(sg.map(g => g.sqmGiu))) + '.' : '', propH: 'Impostazioni.dc.html?sezione=siti', info: tipE('bor', 'b', 'Come si misura', [RW('periodo', 'ultimi 12 mesi, fino all\u0027ultima notte misurata'), RW('mesi', 'almeno 4, senza buchi di oltre 3'), RW('frame', 'L, senza filtro o a colori, col bias'), RW('Sole', 'sotto −18°'), RW('Luna', 'sotto −5°'), RW('oggetto', 'sopra 30°'), RW('conto', 'una mediana per notte, poi delle notti')], true) };
+          prop: bOk && sito === 'Passo Coe' ? 'Senza cielo: si propone Bortle ' + ALsoglie.misure.bortleDi(med(sg.map(g => g.sqmGiu))) + '.' : '', propH: 'Impostazioni.dc.html?sezione=siti', info: tipE('bor', 'b', 'Come si misura', [RW('periodo', 'ultimi 12 mesi, fino all\u0027ultima notte misurata'), RW('mesi', 'almeno 4, senza buchi di oltre 3'), RW('frame', 'L, senza filtro o a colori, col bias'), RW('Sole', 'sotto −18°'), RW('Luna', 'sotto −5°'), RW('oggetto', 'sopra 30°'), RW('conto', 'una mediana per notte, poi delle notti')], true) };
       }
     }
 
@@ -504,9 +502,9 @@ class Component extends DCLogic {
         return { v: u, s: (b == null ? '–' : AL.virg(b, 1)) + ' · ' + AL.virg(u, 1), d: MESI[i] + ', media di ' + gg.length + ' anni: ' + (b == null ? 'meteo storico in arrivo' : AL.virg(b, 1) + ' notti buone') + ', ' + AL.virg(u, 1) + ' notti di ripresa', tt: MESI[i] + ', media', rw: [RW('notti buone', b == null ? '–' : AL.virg(b, 1)), RW('notti', AL.virg(u, 1)), RW('anni', gg.length)] }; }
       const v = cc.reduce((a, c) => a + c.v, 0) / cc.length, s = misS === 'ore' ? h0(v) : M.f(v);
       return { v, s, d: MESI[i] + ', media di ' + cc.length + (cc.length === 1 ? ' anno: ' : ' anni: ') + (misS === 'ore' ? fh(v) : M.d(v)), tt: MESI[i] + ', media', rw: [RW(misS === 'ore' ? 'ore' : M.l, misS === 'ore' ? fh(v) : s), RW('anni', cc.length)] }; };
-    const righeS = grid.map(r => ({ l: String(r.y), on: r.y === Y, bg: r.y === Y ? t.accent : 'transparent', fg: r.y === Y ? t.hPillFg : t.text, fw: r.y === Y ? 600 : 400, mt: '0px', c: r.c.map((c, i) => ({ ...vista(c, r.y + '-' + i), dl: ((anni.indexOf(r.y) * 12 + i) * 0.008).toFixed(3) + 's' })) }));
+    const righeS = grid.map(r => ({ l: String(r.y), on: r.y === Y, sel: r.y === Y ? 'true' : 'false', mt: '0px', c: r.c.map((c, i) => ({ ...vista(c, r.y + '-' + i), dl: ((anni.indexOf(r.y) * 12 + i) * 0.008).toFixed(3) + 's' })) }));
     const medie = M3.map((_, i) => media(i));
-    if (!primo) righeS.push({ l: 'media', bg: 'transparent', fg: t.muted, fw: 500, mt: '6px', c: medie.map((c, i) => ({ ...vista(c, 'm-' + i), dl: ((anni.length * 12 + i) * 0.008).toFixed(3) + 's' })) });
+    if (!primo) righeS.push({ l: 'media', media: 'true', mt: '6px', c: medie.map((c, i) => ({ ...vista(c, 'm-' + i), dl: ((anni.length * 12 + i) * 0.008).toFixed(3) + 's' })) });
     const STG = [['inverno', 'dic · gen · feb', [12, 1, 2]], ['primavera', 'mar · apr · mag', [3, 4, 5]], ['estate', 'giu · lug · ago', [6, 7, 8]], ['autunno', 'set · ott · nov', [9, 10, 11]]];
     const stag = STG.map(([l, m, mm], si) => { const per = anni.map(y => G.giorni.filter(g => !g.futuro && mm.some(x => (x === 12 ? g.y === y - 1 : g.y === y) && g.m === x))).filter(a => a.length);
       let c; const pass = per.flat(), out = pass.filter(uscita);
@@ -525,8 +523,8 @@ class Component extends DCLogic {
       const fT2 = v => misS === 'ore' ? String(v).replace('.', ',') + ' h' : misS === 'notti' || misS === 'qual' ? String(Math.round(v * 10) / 10).replace('.', ',') : misS === 'ecc' ? AL.virg(v, 2) : misS === 'sqm' ? AL.virg(v, 1) : AL.virg(v, 1) + '″';
       const path = cc => { let d = '', on = false; cc.forEach((c, i) => { if (c.v == null) { on = false; return; } d += (on ? 'L' : 'M') + fx(X(i)) + ' ' + fx(s.Y(c.v)); on = true; }); return d; };
       const hr = grid.find(r => r.y === telY), lastI = hr.c.map(c => c.v != null).lastIndexOf(true), cw2 = (wS - PL - PR) / 12;
-      const fine = []; if (lastI >= 0) fine.push({ x: fx(X(lastI) + 8), y: fx(s.Y(hr.c[lastI].v)), tf: '0,-50%', c: t.text, fs: '12px', fw: 600, l: String(telY) });
-      stl = { w: wS, h: HSt, gy: gridY(wS, s, tk, fT2).map(g => ({ ...g, fs: '11px', fw: 400 })), gx: M3.map((l, i) => ({ ...gxL(X(i), HSt, tel ? l[0] : l), fs: '11px', fw: 400 })), fine,
+      const fine = []; if (lastI >= 0) fine.push({ x: fx(X(lastI) + 8), y: fx(s.Y(hr.c[lastI].v)), tf: '0,-50%', c: t.text, fs: 'var(--t-nota)', fw: 600, l: String(telY) });
+      stl = { w: wS, h: HSt, gy: gridY(wS, s, tk, fT2).map(g => ({ ...g, fs: 'var(--t-micro)', fw: 400 })), gx: M3.map((l, i) => ({ ...gxL(X(i), HSt, tel ? l[0] : l), fs: 'var(--t-micro)', fw: 400 })), fine,
         alt: grid.filter(r => r.y !== telY).map((r, i) => ({ d: path(r.c), dl: (0.1 + i * 0.05).toFixed(2) + 's' })), med: primo ? '' : path(medie), hl: path(hr.c),
         pt: hr.c.map((c, i) => c.v == null ? null : { x: fx(X(i)), y: fx(s.Y(c.v)), r: tip && tip.k === 'stl' && tip.id === i ? 5 : 3.5 }).filter(Boolean),
         hit: M3.map((_, i) => { const c = hr.c[i], y = c.v != null ? s.Y(c.v) : s.Y((tk.lo + tk.hi) / 2);
@@ -541,11 +539,11 @@ class Component extends DCLogic {
       // Telefono (v52.2): una riga sola: Misura ▾ (raggruppata Cielo · Frame · Volumi), Anno ▾, vista a due icone
       misTel: { v: misS, on: e => set({ misS: e.target.value, tip: null }), gruppi: GR.map(([g, l]) => ({ l, o: Object.entries(MS).filter(([, m]) => m.g === g).map(([k, m]) => ({ v: k, l: ({ notti: 'Notti buone', qual: 'Trasparenza', ore: 'Ore integrate' })[k] || m.l })) })) },
       annoTel: { v: String(telY), on: e => set({ staY: Number(e.target.value), tip: null }), o: anni.map(y => ({ v: String(y), l: String(y) })) },
-      visTel: [['griglia', 'Griglia', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['linee', 'Linee', 'M3 18l5-6 4 4 9-10']].map(([k, l, d]) => ({ l, d, on: String(vistaS === k), fg: vistaS === k ? 'var(--testo)' : 'var(--tenue)', sh: vistaS === k ? 'inset 0 0 0 2px var(--accento)' : 'none', scegli: () => set({ vistaS: k, tip: null }) })), grp: GR.map(([k, l]) => ({ l, sel: M.g === k, on: () => M.g !== k && set({ misS: PRIMA[k], tip: null }) })),
+      visTel: [['griglia', 'Griglia', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['linee', 'Linee', 'M3 18l5-6 4 4 9-10']].map(([k, l, d]) => ({ l, d, on: String(vistaS === k), scegli: () => set({ vistaS: k, tip: null }) })), grp: GR.map(([k, l]) => ({ l, sel: M.g === k, on: () => M.g !== k && set({ misS: PRIMA[k], tip: null }) })),
       opz: Object.entries(MS).filter(([, m]) => m.g === M.g).map(([k, m]) => ({ l: m.l, sel: k === misS, on: () => set({ misS: k, tip: null }) })), mesi: M3, righe: righeS, stag, tel: staTel,
 
-      sub: misS === 'notti' ? (linee ? 'notti di ripresa, mese per mese' : '«9 · 6»: notti buone e notti di ripresa, mese per mese') : M.sub + (M.set && setup !== 'tutti' ? ' · ' + SN(setup) : ''), nota: M.set && molti ? 'Tutti i setup insieme: in px FWHM e HFD cambiano da un setup all\u0027altro.' : '',
-      riga: linee ? (tel ? 'Tocca un mese per gli anni a confronto.' : 'Passa sopra un mese per gli anni a confronto.') : (tel ? 'Tocca un mese' : 'Passa sopra un mese') + ': il valore, o perché manca.', rigaC: t.muted,
+      sub: misS === 'notti' ? (linee ? 'notti di ripresa, mese per mese' : 'notti buone · notti di ripresa') : M.sub + (M.set && setup !== 'tutti' ? ' · ' + SN(setup) : ''), nota: M.set && molti ? 'Tutti i setup: in px non confrontabili.' : '',
+      
       lo: M.lo, hi: M.hi, leg: (inv ? SC.slice().reverse() : SC).map(c => c.bg) };
 
     // 7 · Per filtro
@@ -554,12 +552,12 @@ class Component extends DCLogic {
     const grF = tutto ? anni.map(y => ({ l: String(y), L: String(y), gg: A.out.filter(g => g.y === y) })) : M3.map((l, i) => ({ l, L: MESI[i], gg: A.out.filter(g => g.m === i + 1) }));
     grF.forEach(gr => { gr.f = {}; gr.gg.forEach(g => g.fil.forEach(([f, h]) => { gr.f[f] = (gr.f[f] || 0) + h; })); gr.t = Object.values(gr.f).reduce((a, h) => a + h, 0); });
     const mxF = Math.max(1, ...grF.map(g => g.t)), hovF = tip && tip.k === 'fil' ? tip.id : null;
-    const fil = { col: usati.length > 1 && stato !== 'un setup solo' ? 7 : 12, gap: tel ? '3px' : '6px', sub: (tutto ? 'ore integrate per filtro, anno per anno' : 'ore integrate per filtro, mese per mese') + '; in basso il filtro con più ore',
+    const fil = { col: usati.length > 1 && stato !== 'un setup solo' ? 7 : 12, gap: tel ? '3px' : '6px', sub: tutto ? 'anno per anno' : 'mese per mese',
       bar: grF.map((gr, bi) => ({ dl: (0.1 + bi * 0.04).toFixed(2) + 's', hv: hovF === gr.l ? t.card2 : 'transparent', on: gr.t ? tipE('fil', gr.l, cap1(gr.L), ordF.filter(f => gr.f[f]).map(f => RW(FD[f][0], fh(gr.f[f]))).concat(ordF.filter(f => gr.f[f]).length > 1 ? [RW('totale', fh(gr.t), 600)] : [])) : undefined, l: tel && !tutto ? gr.l[0] : gr.l, tot: gr.t ? (gr.t >= 10 || tel ? num(Math.round(gr.t)) : fh(gr.t).replace(' h ', ' h\u00a0')) : '',
         seg: ordF.filter(f => gr.f[f]).map(f => { const ti = AL.tinta(t, f), id = gr.l + f, s = cap1(gr.L) + ' · ' + FD[f][0] + ' · ' + fh(gr.f[f]);
           return { h: Math.max(2, Math.round(gr.f[f] / mxF * 150)), bg: ti.bg, bd: ti.bd }; }) })),
       righe: ordF.map(f => { const ti = AL.tinta(t, f); return { l: FD[f][0], bg: ti.bg, bd: ti.bd, h: fh(tot[f].h), p: num(tot[f].p), n: String(tot[f].n) }; }),
-      riga: (tel ? 'Tocca una barra' : 'Passa sopra una barra') + ': le ore per filtro.', rigaC: t.muted,
+      
       aria: 'Ore per filtro: ' + ordF.map(f => FD[f][0] + ' ' + fh(tot[f].h)).join(', ') };
 
     // 8 · Per setup
@@ -567,8 +565,8 @@ class Component extends DCLogic {
       const fw = med(x.gg.map(g => g.fwhm.med));
       return { h, n: SN(x.k), hL: h0(h), a: num(x.gg.reduce((a, g) => a + g.pose, 0)) + ' frame · ' + ogg + (ogg === 1 ? ' oggetto' : ' oggetti') + ' · ' + x.gg.length + (x.gg.length === 1 ? ' notte' : ' notti'),
         px: noMis ? 'non ancora calcolata' : fw.toFixed(1).replace('.', ',') + '″', as: noMis ? '' : (fw / SD.SETUP[x.k].scala).toFixed(1).replace('.', ',') + ' px · ' + SD.SETUP[x.k].scala.toFixed(2).replace('.', ',') + '″/px' }; }).sort((a, b) => b.h - a.h);
-    const setS = { ok: usati.length > 1 && stato !== 'un setup solo', sub: 'in ordine di ore' + (tutto ? ', ' + periodo : ', nel ' + Y),
-      righe: perS.map(r => ({ n: r.n, h: r.hL, a: r.a, px: r.px, as: r.as, tipo: r.tipo, tb: r.tb })), nota: noMis ? '' : 'FWHM mediana allo zenit. In ″ si confronta fra setup diversi; in px dipende dalla scala.' };
+    const setS = { ok: usati.length > 1 && stato !== 'un setup solo', sub: tutto ? periodo : String(Y),
+      righe: perS.map(r => ({ n: r.n, h: r.hL, a: r.a, px: r.px, as: r.as, tipo: r.tipo, tb: r.tb })), nota: noMis ? '' : 'FWHM mediana allo zenit.' };
 
     const S = { vuoto, main: !vuoto };
     // v67 (brief 11.5): celle e punti da tastiera. Il grafico o la griglia prende il fuoco; le frecce passano da un elemento all'altro e aprono il riquadro.
@@ -577,7 +575,7 @@ class Component extends DCLogic {
       i = e.key === 'Home' ? 0 : e.key === 'End' ? L0.length - 1 : Math.max(0, Math.min(L0.length - 1, i + step)); r[k] = i;
       const el = e.currentTarget.querySelectorAll('[data-rov]')[i] || e.currentTarget; L0[i].on({ type: 'focus', currentTarget: el }); };
     const kb = { cal: rov('cal', cal.celle, 7, true), vb: rov('vb', vb && vb.b), cap: rov('cap', cap.pt), cm: rov('cm', cm.pt), co: rov('co', co.pt), stl: rov('stl', stl.hit), sta: rov('sta', (sta.righe || []).flatMap(r => r.c), 12), stag: rov('stag', sta.stag), fil: rov('fil', fil.bar),
-      via: () => { if (this.state.tip) set({ tip: null }); }, aiuto: 'Frecce per passare da un elemento all\u0027altro.' };
+      via: () => { if (this.state.tip) set({ tip: null }); }, aiuto: '' };
     return { kb, pronto: true, modo, accento: p.accento, setModo: m => set({ modo: m }), t, F, L, S, T, testa, optAnni, annoTel, sels, big, celle, note, cal, vol, vb, vc, cap, cie, cm, co, sta, fil, set: setS,
       // Telefono (v52.3): le scelte delle carte in tendina, una riga sola
       calT: cal.anni ? telSel(cal.anni) : null,  capT: { // v56.18: le tendine anche sul desktop (Calendario, Capacità)

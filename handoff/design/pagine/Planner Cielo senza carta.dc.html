@@ -14,26 +14,26 @@
 </helmet>
 <div class="al-plan__blocco-44" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" app="normale" formato="{{ L.f }}" pagina="Planner" etichetta="Planner" sito="Cima Ekar" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100vh">
-<div class="al-plan__colonna-73" style="gap:{{ L.gap }}">
-<div class="al-plan__riga-88"><sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><h1 class="al-plan__testo-133">Planner</h1></sc-if><span class="al-plan__riga-89" role="radiogroup" aria-label="Modo del Planner"><sc-for list="{{ modi }}" as="m" hint-placeholder-count="4"><a class="al-plan__riga-90" href="#" role="radio" aria-checked="{{ m.sel }}" style="background:{{ m.bg }};color:{{ m.fg }};font-weight:{{ m.fw }}">{{ m.l }}</a></sc-for></span></div>
+<div class="al-colonna" style="gap:{{ L.gap }}">
+<div class="al-plan__riga-88 al-testata-pagina"><sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><h1 class="al-titolo-pagina">Planner</h1></sc-if><dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" opzioni="{{ modi }}" etichetta="Modo del Planner" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,40px"></dc-import></div>
 
-<section class="al-plan__riga-91" role="status" aria-label="Senza la carta del cielo" style="border-radius:{{ L.rad }}"><svg class="al-plan__grafico-7" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18M5 5l14 14"></path></svg><span class="al-plan__colonna-74"><b class="al-plan__testo-134">La carta del cielo non si apre qui</b><span class="al-plan__testo-135">{{ banner }}</span></span><a href="#" class="al-bottone al-bottone--contorno al-bottone--piccolo al-plan__testo-136">Riprova</a></section>
+<section class="al-plan__riga-91" role="status" aria-label="Senza la carta del cielo" style="border-radius:{{ L.rad }}"><svg class="al-plan__grafico-7" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18M5 5l14 14"></path></svg><span class="al-colonna al-spazio-2 al-flessibile al-riducibile"><b class="al-testo al-testo--medio al-testo--forte">La carta del cielo non si apre qui</b><span class="al-testo al-testo--testo al-testo--tenue">{{ banner }}</span></span><a href="#" class="al-bottone al-bottone--contorno al-bottone--piccolo al-plan__testo-136">Riprova</a></section>
 
-<div class="al-plan__griglia-21" style="grid-template-columns:{{ L.cols }};gap:{{ L.gap }}">
+<div class="al-comune__centro-4" style="grid-template-columns:{{ L.cols }};gap:{{ L.gap }}">
 <section class="al-plan__colonna-75" aria-label="Lista" style="padding:{{ L.pad }};border-radius:{{ L.rad }}">
 <label class="al-plan__riga-92"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input class="al-plan__blocco-45" value="{{ cerca.v }}" placeholder="Cerca: M 31, NGC 7000, Velo…" aria-label="Cerca un oggetto"></label>
-<sc-if value="{{ cerca.msg }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-93" role="status"><b class="al-plan__testo-137" aria-hidden="true">{{ cerca.segno }}</b><span class="al-plan__testo-138">{{ cerca.msg }}</span><sc-if value="{{ cerca.az }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--testo al-bottone--piccolo al-plan__testo-136">{{ cerca.az }}</a></sc-if></span></sc-if>
-<sc-if value="{{ vecchia }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-94" role="status"><b aria-hidden="true">!</b><span class="al-plan__testo-139">{{ vecchia }}</span><a href="#" class="al-bottone al-bottone--contorno al-bottone--piccolo">Ricalcola</a></span></sc-if>
-<sc-if value="{{ prep }}" hint-placeholder-val="{{ false }}"><div class="al-plan__colonna-76" role="status" aria-label="Lista in preparazione"><span class="al-plan__riga-95"><span class="al-plan__tondo-26" aria-hidden="true"></span>{{ prep }}</span><sc-for list="{{ sk }}" as="k" hint-placeholder-count="6"><span class="al-plan__testo-140" aria-hidden="true"></span></sc-for></div></sc-if>
+<sc-if value="{{ cerca.msg }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-93 al-interno al-testo al-testo--piccolo" role="status"><b class="al-comune__grafico-1" aria-hidden="true">{{ cerca.segno }}</b><span class="al-flessibile">{{ cerca.msg }}</span><sc-if value="{{ cerca.az }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--testo al-bottone--piccolo al-plan__testo-136">{{ cerca.az }}</a></sc-if></span></sc-if>
+<sc-if value="{{ vecchia }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-94" role="status"><b aria-hidden="true">!</b><span class="al-comune__testo-74">{{ vecchia }}</span><a href="#" class="al-bottone al-bottone--contorno al-bottone--piccolo">Ricalcola</a></span></sc-if>
+<sc-if value="{{ prep }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-3" role="status" aria-label="Lista in preparazione"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue"><span class="al-plan__tondo-26" aria-hidden="true"></span>{{ prep }}</span><sc-for list="{{ sk }}" as="k" hint-placeholder-count="6"><span class="al-plan__testo-140 al-interno" aria-hidden="true"></span></sc-for></div></sc-if>
 <sc-if value="{{ lista }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/CieloLista" lista="{{ lista }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,640px"></dc-import></sc-if>
 </section>
 
 <section class="al-plan__colonna-75" aria-label="L'oggetto scelto" style="padding:{{ L.pad }};border-radius:{{ L.rad }}">
-<span class="al-plan__colonna-77"><span class="al-plan__testo-141">Stanotte, da Cima Ekar</span><b class="al-plan__testo-142">{{ ogg.n }}</b><span class="al-plan__testo-143">{{ ogg.sub }}</span></span>
-<span class="al-plan__riga-96"><b class="al-plan__testo-144">{{ ogg.alt }}</b><span class="al-plan__testo-145">{{ ogg.altL }}</span></span>
-<dl class="al-plan__griglia-22"><sc-for list="{{ ogg.righe }}" as="r" hint-placeholder-count="5"><dt class="al-plan__testo-146">{{ r.k }}</dt><dd class="al-plan__testo-147" style="color:{{ r.c }}">{{ r.v }}<sc-if value="{{ r.link }}" hint-placeholder-val="{{ false }}"> <a class="al-plan__testo-148" href="{{ r.link.h }}">{{ r.link.t }} ↗</a></sc-if></dd></sc-for></dl>
+<span class="al-colonna al-spazio-1"><span class="al-testo al-testo--nota al-testo--tenue">Stanotte, da Cima Ekar</span><b class="al-testo al-testo--titolo al-testo--forte">{{ ogg.n }}</b><span class="al-testo al-testo--testo al-testo--tenue">{{ ogg.sub }}</span></span>
+<span class="al-riga al-riga--base al-a-capo al-spazio-3"><b class="al-testo al-testo--numero">{{ ogg.alt }}</b><span class="al-testo al-testo--testo">{{ ogg.altL }}</span></span>
+<dl class="al-plan__griglia-22 al-testo al-testo--testo"><sc-for list="{{ ogg.righe }}" as="r" hint-placeholder-count="5"><dt class="al-comune__testo-7">{{ r.k }}</dt><dd class="al-plan__testo-147" data-incerto="{{ r.inc }}">{{ r.v }}<sc-if value="{{ r.link }}" hint-placeholder-val="{{ false }}"> <a class="al-plan__testo-148" href="{{ r.link.h }}">{{ r.link.t }} ↗</a></sc-if></dd></sc-for></dl>
 <a href="Planner.dc.html?stato=senza%20carta" class="al-bottone al-bottone--pieno al-plan__testo-149">Pianifica</a>
-<span class="al-plan__testo-150">Pianifica apre il piano con lo schema alla scala vera al posto dell’immagine, come nel Cielo profondo senza carta.</span>
+<span class="al-testo al-testo--nota al-testo--tenue">Pianifica apre il piano con lo schema alla scala vera al posto dell’immagine, come nel Cielo profondo senza carta.</span>
 </section>
 </div>
 </div>
@@ -49,15 +49,15 @@ class Component extends DCLogic {
   componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   renderVals() {
     if (!this.alPronto()) return { pronto: false };
     const p = this.props, caso = p.caso || 'normale', modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
     const fmt = AL.formatoScelto(p.formato), tel = AL.telefono(fmt, this.state.w);
-    const L = tel ? { f: 'telefono', desk: false, gap: '12px', pad: '18px', rad: '24px', cols: 'minmax(0,1fr)' } : { f: 'desktop', desk: true, gap: '16px', pad: '22px', rad: '28px', cols: 'minmax(0,1.25fr) minmax(0,1fr)' };
-    const modi = ['Cielo', 'Cielo profondo', 'Sistema solare', 'Eventi'].map((l, i) => ({ l, sel: i ? 'false' : 'true', bg: i ? 'transparent' : 'var(--scelta)', fg: i ? 'var(--testo)' : 'var(--scelta-testo)', fw: i ? 400 : 600 }));
+    const L = tel ? { f: 'telefono', desk: false, gap: 'var(--s-4)', pad: 'var(--s-5)', rad: 'var(--r-5)', cols: 'minmax(0,1fr)' } : { f: 'desktop', desk: true, gap: 'var(--s-5)', pad: 'var(--s-6)', rad: 'var(--r-6)', cols: 'minmax(0,1.25fr) minmax(0,1fr)' };
+    const modi = ['Cielo', 'Cielo profondo', 'Sistema solare', 'Eventi'].map((l, i) => ({ l, sel: !i }));
     const P = (cls, segno, l) => ({ cls: 'al-pillola al-pillola--' + cls + ' al-pillola--piccola', segno, l });
     const R = [['NGC 7000', 'North America Nebula', '84°', 'alle 18:20', 'sopra 30° fino alle 01:10', 'buona', 'nebulosa · Cygnus · 120′ × 100′'], ['IC 1396', 'Elephant’s Trunk', '81°', 'alle 19:40', 'sopra 30° fino alle 03:05', 'buona', 'nebulosa · Cepheus · 170′'],
       ['M 31', 'Andromeda Galaxy', '86°', 'alle 20:55', 'sopra 30° fino alle 04:30', 'buona', 'galassia · Andromeda · 190′ × 60′'], ['NGC 1499', 'California Nebula', '81°', 'alle 23:40', 'sopra 30° dalle 18:30', 'buona', 'nebulosa · Perseus · 145′ × 40′'],
@@ -73,10 +73,10 @@ class Component extends DCLogic {
     const vecchia = caso === 'lista vecchia' ? 'Lista calcolata alle 18:10 per Cima Ekar: da allora hai cambiato setup. Le ore restano giuste, il campo no.' : '';
     const senzaCampo = caso === 'setup senza campo', senzaSee = caso === 'seeing senza previsione';
     const ogg = { n: 'NGC 7000', sub: 'North America Nebula · nebulosa · Cygnus', alt: '84°', altL: 'il punto più alto, alle 18:20',
-      righe: [{ k: 'Sopra 30°', v: 'dal buio (17:52) alle 01:10 · 7 h 18', c: 'var(--testo)' }, { k: 'Luna', v: 'al 38%, sorge alle 23:10: a 96° dall’oggetto', c: 'var(--testo)' },
-        senzaCampo ? { k: 'Campo', v: 'Il setup «Notte in quota» non ha campo: manca il sensore della camera. Le righe non dicono se l’oggetto entra.', c: 'var(--incerto-testo)', link: { t: 'Completa in Attrezzatura', h: 'Attrezzatura.dc.html' } } : { k: 'Campo', v: 'entra nel FRA400 · 3,36° × 2,25°', c: 'var(--testo)' },
-        senzaSee ? { k: 'Seeing', v: 'senza previsione per stanotte: il campionamento si giudica col seeing tipico di Cima Ekar, 2,1″.', c: 'var(--incerto-testo)' } : { k: 'Seeing', v: '1,9″ previsto · campionamento ottimo', c: 'var(--testo)' },
-        { k: 'Ripreso', v: '11 h 45 in 4 notti · progetto in corso', c: 'var(--testo)' }] };
+      righe: [{ k: 'Sopra 30°', v: 'dal buio (17:52) alle 01:10 · 7 h 18', inc: 'false' }, { k: 'Luna', v: 'al 38%, sorge alle 23:10: a 96° dall’oggetto', inc: 'false' },
+        senzaCampo ? { k: 'Campo', v: 'Il setup «Notte in quota» non ha campo: manca il sensore della camera. Le righe non dicono se l’oggetto entra.', inc: 'true', link: { t: 'Completa in Attrezzatura', h: 'Attrezzatura.dc.html' } } : { k: 'Campo', v: 'entra nel FRA400 · 3,36° × 2,25°', inc: 'false' },
+        senzaSee ? { k: 'Seeing', v: 'senza previsione per stanotte: il campionamento si giudica col seeing tipico di Cima Ekar, 2,1″.', inc: 'true' } : { k: 'Seeing', v: '1,9″ previsto · campionamento ottimo', inc: 'false' },
+        { k: 'Ripreso', v: '11 h 45 in 4 notti · progetto in corso', inc: 'false' }] };
     const banner = 'Questo dispositivo non disegna la grafica 3D (WebGL). Il Planner resta in lista: per ogni oggetto il punto più alto di stanotte e quando; il resto del Cielo funziona uguale.';
     return { pronto: true, t, L, modo, accento: p.accento, modi, banner, cerca, vecchia, prep, sk: Array.from({ length: 6 }, (_, i) => ({ i })), lista, ogg };
   }

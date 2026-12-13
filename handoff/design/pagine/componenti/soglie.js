@@ -25,11 +25,11 @@
     'planner.crep': { v: 'astronomico', sez: 'Planner', fonte: 'banda larga: buio astronomico, fisso', legge: ['Piano della notte: dove comincia la banda stretta'] },
     'planner.altMax': { v: null, u: '°', sez: 'Planner', fonte: 'vuota = spenta', legge: ['Piano della notte: conflitto «Sopra … dalle …»'] },
     'planner.pausa': { v: null, u: 'min', sez: 'Planner', fonte: 'solo se la usi nel programma di ripresa', legge: ['Piano della notte: fascia grigia attorno al transito'] },
-    'flat.n': { v: 25, sez: 'Automazione', fonte: 'sotto 20 flat la calibrazione aggiunge rumore', legge: ['Piano della notte: Flat'] },
+    // v100: tempo minimo di ripresa, uno per tutta l'app (contratto: 3600 s)
+    'planner.minRip': { v: 60, u: 'min', sez: 'Planner', fonte: 'sotto, il Piano della notte non mette un blocco', legge: ['Piano della notte: durata minima di un blocco'] },
+    // v98 (D1): flat solo col pannello, nella Chiusura, dei soli set usati; via «Quando», «ogni n giorni» e la finestra dei flat di cielo
+    'flat.n': { v: 25, sez: 'Automazione', fonte: 'sotto 20 flat la calibrazione aggiunge rumore', legge: ['Piano della notte: Chiusura, flat per set'] },
     'flat.dark': { v: true, sez: 'Automazione', legge: ['Piano della notte: Flat'] },
-    'flat.quando': { v: 'ogni notte', sez: 'Automazione', legge: ['Piano della notte: Flat'] },
-    'flat.ogni': { v: 3, u: 'giorni', sez: 'Automazione', legge: ['Piano della notte: Flat'] },
-    'flat.finestra': { v: [-2, -7], u: '°', sez: 'Automazione', fonte: 'nessuna convenzione: scegli tu', legge: ['Piano della notte: flat di cielo'] },
     'ricerca.aavso': { v: '', sez: 'Planner', legge: ['Piano della notte: Ricerca, campagne AAVSO'] },
     'ricerca.tns': { v: '', sez: 'Planner', legge: ['Piano della notte: Ricerca, supernove'] },
     'ricerca.sn': { v: 17, u: 'mag', sez: 'Planner', fonte: 'la lista di Rochester', legge: ['Piano della notte: Ricerca, supernove'] },
@@ -60,8 +60,8 @@
         { k: 'pannello', l: 'Spostamento fra pannelli', u: 's', g: 'Durante i frame', es: 5 },
         { k: 'flat', l: 'Flat e dark-flat per filtro', u: 'min', g: 'Durante i frame', es: 2 }] },
     // Automazione della postazione (v27): solo Sì / No. Entra nei passi di Avvio e Chiusura e nell'export.
-    'automazione.a': { v: { tetto: false, sensore: false, flat: false, cielo: false }, sez: 'Automazione', legge: ['Piano della notte: passi di Avvio e Chiusura, tempi del tetto, export'] },
-    'automazione.b': { v: { tetto: false, sensore: false, flat: false, cielo: false }, sez: 'Automazione', legge: ['Piano della notte: passi di Avvio e Chiusura, tempi del tetto, export'] } };
+    'automazione.a': { v: { tetto: false, sensore: false, flat: false }, sez: 'Automazione', legge: ['Piano della notte: passi di Avvio e Chiusura, tempi del tetto, export'] },
+    'automazione.b': { v: { tetto: false, sensore: false, flat: false }, sez: 'Automazione', legge: ['Piano della notte: passi di Avvio e Chiusura, tempi del tetto, export'] } };
   const CHIAVE = 'astrolog-impostazioni';
   const leggi = () => { try { return JSON.parse(localStorage.getItem(CHIAVE)) || {}; } catch (e) { return {}; } };
   const imp = { schema: IMP0, chiave: CHIAVE,
@@ -118,7 +118,10 @@
     const L = giudizioLuna(fase), h0 = su[0], h1 = su[su.length - 1] + 1, tutta = h0 === a && h1 === b + 1, libera = L === 2 ? 'banda larga' : 'senza Luna';
     const quando = tutta ? 'tutta la notte' : h0 === a ? 'fino alle ' + ora(h1) : 'dalle ' + ora(h0) + (h1 <= b ? ' alle ' + ora(h1) : '');
     const resto = tutta ? '' : h0 === a ? libera + ' dalle ' + ora(h1) : libera + ' fino alle ' + ora(h0) + (h1 <= b ? ' e dalle ' + ora(h1) : '');
-    const testo = 'Luna al ' + fase + '% ' + quando + (resto && L > 0 ? ' \u00b7 ' + resto : '');
+    // v111.1 (Marco): una frase sola, senza ripetere l'ora. «Luna al 62% fino alle 02, poi senza Luna»; «Senza Luna fino alle 00, poi Luna al 62%»
+    const Lib = libera[0].toUpperCase() + libera.slice(1);
+    const testo = !resto || L === 0 ? 'Luna al ' + fase + '% ' + quando : h0 === a ? 'Luna al ' + fase + '% fino alle ' + ora(h1) + ', poi ' + libera
+      : Lib + ' fino alle ' + ora(h0) + ', poi Luna al ' + fase + '%' + (h1 <= b ? ' fino alle ' + ora(h1) + ', poi di nuovo ' + libera : '');
     return { L, testo, su: [h0, h1], tutta, ore: h1 - h0, pill: ['buona', 'banda larga al limite', 'banda stretta'][L], tipo: L < 2 ? 'larga' : tutta ? 'stretta' : 'mista',
       breve: L < 2 ? 'Luna al ' + fase + '%' : tutta ? 'Luna al ' + fase + '%' : resto.replace(' e dalle', ' e') }; };
   // La Luna per oggetto (v30): distanza richiesta = piena / (1 + (giorni dalla piena / meta')^2). Sotto RIP.alt la Luna non conta.

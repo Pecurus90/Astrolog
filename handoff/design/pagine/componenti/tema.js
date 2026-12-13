@@ -22,14 +22,16 @@
     'ghiaccio · indaco': { d: ['#9cc9ff', '#081a2e', '#3b4f6b'], l: ['#2f3a8f', '#1a2160'] } };
   const PREDEFINITO = 'ambra · blu notte';
   function tema(modo, accento) {
-    const dk = (modo || 'scuro') === 'scuro', acc = ACC[accento ?? PREDEFINITO] || ACC['originale']; let t;
+    // v112.1: l'accento si riconosce anche dal nome corto («ambra», come in data-accento); prima ricadeva sull'originale (viola)
+    const accK = ACC[accento ?? PREDEFINITO] ? (accento ?? PREDEFINITO) : (Object.keys(ACC).find(k => k.split(' ')[0] === accento) || PREDEFINITO);
+    const dk = (modo || 'scuro') === 'scuro', acc = ACC[accK]; let t;
     if (dk) { const [a, fg, m] = acc.d; t = { ...DARK, accent: a, hPill: a, hPillFg: fg, calOnFg: fg, monthBar: m }; }
     else { const [a, deep] = acc.l; t = { ...LIGHT, accent: a, navOn: a, hPill: a, hPillFg: '#ffffff', calOnFg: '#ffffff', monthBar: a,
       ...(acc.lightGreen ? { page: '#dfe4de', frame: '#f3f5f1', card2: '#f1f4ef', line: '#e2e7e0', text: '#15211a', muted: '#5b6a61', hFg: '#15211a', hMu: '#5b6a61', hTrack: '#eef2ee', tipBg: '#15211a', sparkOff: '#dbe3dd', track: '#e5ece7' } : {}) }; }
     // Dal foglio (var): cambiano con modo e accento sull'involucro data-modo / data-accento
     Object.assign(t, { hBar: 'var(--prot-barra)', spark: 'var(--barretta)', calOn: 'var(--giorno-su)', ring: 'var(--anello)', todoBg: 'var(--da-confermare-fondo)', todoFg: 'var(--da-confermare-testo)' });
     t.pal = ['var(--setup-1)', ...t.pal]; t.warnFg = dk ? '#1a1606' : '#ffffff'; t.pillOkBg = t.pills[0][0]; t.pillOkFg = t.pills[0][1]; t.dk = dk;
-    t.modo = dk ? 'scuro' : 'chiaro'; t.acc = ACC[accento ?? PREDEFINITO] ? (accento ?? PREDEFINITO).split(' ')[0] : 'originale';
+    t.modo = dk ? 'scuro' : 'chiaro'; t.acc = accK.split(' ')[0];
     return t;
   }
   // Filtri: etichetta e tinta (indice in FC, piu' indici = strisce oblique da 3 px, null = sconosciuto tratteggiato, 'tenue' = nessun filtro)
@@ -70,7 +72,7 @@
 })();
 // Il foglio unico (astrolog.css, accanto alla cartella componenti): lo carica chi carica i token.
 (() => { if (typeof document === 'undefined' || document.querySelector('link[data-al="astrolog.css"]')) return;
-  const s = document.currentScript && document.currentScript.src; const u = s ? new URL('../astrolog.css', s).href : 'astrolog.css';
+  const s = document.currentScript && document.currentScript.src; const u = s ? new URL('../astrolog.css?v116', s).href : 'astrolog.css?v116';
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; l.setAttribute('data-al', 'astrolog.css'); document.head.appendChild(l); })();
 // Strisce che scorrono di lato: sfumatura sul bordo che continua (destra all'inizio, sinistra alla fine, entrambe in mezzo).
 (() => { if (typeof window === 'undefined' || window.__alSfuma) return; window.__alSfuma = 1;

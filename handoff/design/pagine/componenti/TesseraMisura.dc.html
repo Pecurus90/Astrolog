@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><a class="{{ cls }}" href="#" role="{{ ruolo }}" aria-pressed="{{ premuta }}" aria-expanded="{{ aperta }}" tabindex="{{ tab }}" onClick="{{ premi }}">
+<span class="al-tessera__nome">{{ nome }}<sc-if value="{{ grafico }}" hint-placeholder-val="{{ false }}"><svg class="al-tessera__icona" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9l3-3 2 2 5-5"></path></svg></sc-if><sc-if value="{{ punto }}" hint-placeholder-val="{{ false }}"><span class="al-tessera__punto" aria-hidden="true" style="background:{{ punto }}"></span></sc-if></span>
+<span class="al-tessera__valore" data-esito="{{ esito }}">{{ valore }}</span>
+<sc-if value="{{ sotto }}" hint-placeholder-val="{{ true }}"><span class="al-tessera__sotto">{{ sotto }}</span></sc-if>
+<sc-if value="{{ pil }}" hint-placeholder-val="{{ false }}"><span class="al-tessera__pillola"><dc-import name="componenti/Pillola" esito="{{ pil.e }}" segno="{{ pil.s }}" testo="{{ pil.t }}" dimensione="micro" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="60px,20px"></dc-import></span></sc-if>
+<sc-if value="{{ etichetta }}" hint-placeholder-val="{{ false }}"><span class="al-tessera__etichetta">{{ etichetta }}</span></sc-if>
+<sc-if value="{{ curva }}" hint-placeholder-val="{{ false }}"><svg class="al-tessera__curva" aria-hidden="true" width="100%" height="20" viewBox="0 0 100 30" preserveAspectRatio="none"><path sc-camel-d="{{ curva }}" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke"></path></svg></sc-if>
+</a></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 200, &quot;height&quot;: 120}, &quot;nome&quot;: {&quot;editor&quot;: &quot;string&quot;, &quot;default&quot;: &quot;FWHM&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;valore&quot;: {&quot;editor&quot;: &quot;string&quot;, &quot;default&quot;: &quot;2,41″&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;sotto&quot;: {&quot;editor&quot;: &quot;string&quot;, &quot;default&quot;: &quot;2,30″ – 2,58″&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;etichetta&quot;: {&quot;editor&quot;: &quot;string&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;esito&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;&quot;, &quot;ok&quot;, &quot;inc&quot;, &quot;no&quot;, &quot;ten&quot;], &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;scelta&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;&quot;, &quot;prima&quot;, &quot;seconda&quot;], &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;misura&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;media&quot;, &quot;piccola&quot;], &quot;default&quot;: &quot;media&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;grafico&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;}, &quot;aperta&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;}, &quot;punto&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;string&quot;}, &quot;curva&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;string&quot;}, &quot;pillola&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;object&quot;}, &quot;onPremi&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;function&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;premuta&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;boolean&quot;}}">
+class Component extends DCLogic {
+  componentWillUnmount() { this._alw && clearInterval(this._alw); }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  renderVals() {
+    if (!this.alPronto()) return { pronto: false };
+    // v133 · Tessera di una misura: nome (icona del grafico, punto), valore (esito), riga sotto, Pillola, etichetta, mini-curva. Da MisureFrame; piccola nella Torre di controllo.
+    const p = this.props, t = AL.tema(p.modo, p.accento), si = !!p.onPremi;
+    const cls = ['al-tessera', p.misura === 'piccola' && 'al-tessera--piccola', p.scelta && 'al-tessera--' + p.scelta, !si && 'al-tessera--fissa'].filter(Boolean).join(' ');
+    return { pronto: true, t, cls, modo: p.modo, accento: p.accento, nome: p.nome || '', valore: p.valore ?? '—', sotto: p.sotto || '', etichetta: p.etichetta || '', esito: p.esito || undefined,
+      punto: p.punto || '', curva: p.curva || '', pil: p.pillola || null, grafico: !!p.grafico, ruolo: si ? 'button' : 'group', tab: si ? undefined : '-1',
+      premuta: si && p.premuta != null ? (p.premuta ? 'true' : 'false') : undefined, aperta: si && p.grafico ? (p.aperta ? 'true' : 'false') : undefined,
+      premi: e => { e && e.preventDefault && e.preventDefault(); si && p.onPremi(e); } };
+  }
+}
+</script>
+</body>
+</html>

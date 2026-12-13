@@ -4,6 +4,11 @@
   // called by .pre-commit-config.yaml and tools/, which knip does not read
   "ignoreDependencies": ["jscpd", "openapi-typescript", "prettier", "stylelint"],
   // schema.d.ts is generated from the OpenAPI; the second config is loaded by tools/ordine.py,
-  // catalogo-codice.cjs by tools/catalogo_codice.py
-  "ignore": ["src/api/schema.d.ts", "eslint.ordine.config.js", "catalogo-codice.cjs"]
+  // the third by tools/purezza.py, catalogo-codice.cjs by tools/catalogo_codice.py
+  "ignore": [
+    "src/api/schema.d.ts",
+    "eslint.ordine.config.js",
+    "eslint.purezza.config.js",
+    "catalogo-codice.cjs",
+  ],
 }

@@ -1,6 +1,27 @@
-# Per Claude Code · porting (v97, 12/12/2026)
+# Per Claude Code · porting (v139, 13/12/2026)
 
 Da Claude Design. Versione finale dopo il brief del 6/11 (v60–v73): sostituisce in `handoff/design/` la consegna v58.6. La tavola e' la specifica, aspetto e funzioni (regola del 27/10); controlla ogni pagina con la lista di /porta-tavola prima di portarla. Sostituisce `docs/archivio/per-claude-code-porting-v32.md` (resta valido per tutto cio' che qui non e' detto).
+
+## Regola per Claude Code (Marco, 13/12/2026)
+
+Ogni aggiustamento lato app (una pagina nuova, un caso non disegnato, una correzione) si fa **solo con i componenti e le classi standard del design system**: `componenti/*.dc.html`, le classi `al-…` del foglio, le misure standard (barre e campi a 40 px, 44 sul telefono: `--medio`). Niente pezzi fatti a mano, niente colori o misure scritti nel codice, niente testi lunghi (testi minimali: il dato). Se manca un pezzo non si inventa nella pagina: si aggiunge al design system e lo si usa da lì, e lo si segna qui. Prima di consegnare, `python3 docs/controllo.py pagine` deve dare 0 errori.
+
+## v139 (13/12/2026) · consegna per finire il desktop
+
+Decisione di Marco (13/12): **prima si finisce tutto il desktop, rifinito; poi si rifa' il telefono da capo** come app iOS (barra delle sezioni in basso, titoli grandi, fogli dal basso, liste raggruppate). Quindi: **non investire nel layout telefono attuale** (classi `--tel`, `[data-formato="telefono"]`, strati del Planner telefono): verra' sostituito. Correggere solo cio' che sul telefono si rompe.
+
+Fatto in Design (v135–v139): scala dei testi, spazi e angoli, impaginazione, stati dal foglio nei componenti di base, Torre di controllo coi componenti standard. `python3 docs/controllo.py pagine` = 0 errori.
+
+Planner, ripasso iniziato (v139, desktop): 223 → 164 classi proprie, 107 → 72 di aspetto. Pezzi nuovi nel design system: `al-testo--su-cielo`, `al-testo--su-cielo-tenue`, `al-testo--a-destra`, `al-pannello--in-colonna` (le carte della colonna del piano), `al-maniglia` (`--in-cima`), `al-divisore`, `al-tutta-riga`, `al-bottone--cielo`, `al-campo--stretto`, `al-tendina--piena`, `al-cliccabile`. Corretto: lo stato «senza sito» mandava in errore la pagina (`basso` tolto in v93 ma ancora usato). Da decidere con Marco: il riquadro CieloNotte sotto il cielo (`basso.pieno`) e' nascosto dalla v93 ma `notte` e `anno` si calcolano ancora.
+
+Cosa resta sul desktop (in quest'ordine):
+1. Finire il ripasso del Planner: gli strati sul cielo (`al-plan__strato-*`) sono posizioni proprie della pagina e restano; vanno tolte le classi di aspetto ripetute (cartellini, segni sul cielo, pannelli) usando i pezzi del design system.
+2. Le pagine in RIUSO di `controllo.py`, dalla piu' grande: Selezione dei frame 126, Impostazioni 113, Attrezzatura 84, Statistiche 81, Dashboard 71, Meteo 68, Progetti 64, Da confermare 58, Notti 47, Primo avvio 46. Per ognuna: classi di aspetto → componenti o pezzi del design system; le classi di sola posizione possono restare.
+3. Un componente Grafico per i grafici disegnati nel codice (Dashboard, Meteo, PlannerSolare2).
+4. Le classi del cielo ripetute in PlannerSolare2 e PlannerEventi2 (stessi testi, maniglie e divisori del Planner) → i pezzi nuovi qui sopra.
+5. Alla fine: soglia di RIUSO a 25 contando solo le classi di aspetto, ed errore invece di avviso.
+
+Non toccare: Piano della notte (lo porta Claude Code a parte) e le tavole NINA (aspettano il plugin).
 
 ## Da dove partire
 
@@ -94,6 +115,410 @@ Il brief intero e' in `docs/archivio/brief-porting-v59.md`; ogni punto ha la sua
 **Restano disegnati, arrivano dopo**: esportazioni N.I.N.A. e SharpCap, ricerche online (JPL, MPC, VizieR, AAVSO, TNS), eventi dall'orbita vera, la mappa del transito, la carta Sole del Meteo, Diagnostica e «Ultimo tentativo» dei servizi.
 
 **Stato**: v60–v73 da approvare da Marco sulla tavola, parole comprese.
+
+## Da v136 a v137 (13/12/2026) · spazi e impaginazione
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v137». Nell'app: distanze e angoli solo dai token, impaginazione ripetuta solo con le classi `al-riga`, `al-colonna`, `al-spazio-*`.
+
+## Da v135 a v136 (13/12/2026) · pezzi nuovi
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v136».
+
+## Da v134 a v135 (13/12/2026) · scala dei testi
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v135», e in DECISIONI. Mappa delle classi in `docs/scala-testi-mappa.json`.
+
+## Da v133 a v134 (13/12/2026) · Torre, riuso
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v134». Avanzamento: `forma="riga"`.
+
+## Da v132 a v133 (13/12/2026) · riuso
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v133». Componenti nuovi: TesseraMisura, Eventi.
+- `controllo.py` stampa RIUSO per le pagine con più di 45 classi solo loro. Vale anche per te: un aggiustamento che aggiunge classi a una pagina prima cerca il componente.
+
+## Da v131 a v132 (13/12/2026) · Torre di controllo
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v132». Disegno invariato; si amplierà coi componenti standard quando i dati del plugin saranno fermi.
+- **Schermate del plugin N.I.N.A.** (Stanotte NINA, Ricerca NINA, Opzioni NINA, coi loro riquadri e stati): non portate (Marco, 13/12). Si portano col plugin, che è in lavorazione.
+
+## Da v130 a v131 (13/12/2026) · Sistema
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v131». Con questa, tutte le pagine dell'app sono sul design system tranne il Piano della notte (tuo, vedi sopra) e le pagine N.I.N.A. Le tavole «… stati» sono di presentazione e non si portano.
+
+## Da v129 a v130 (13/12/2026) · Primo avvio
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v130».
+
+## Da v128 a v129 (13/12/2026) · Selezione dei frame
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v129». La tavola «Selezione dei frame stati» è una tavola di presentazione, non una pagina dell'app: non portata.
+
+## Da v127 a v128 (13/12/2026) · Da confermare
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v128».
+- Pillola: esiti nuovi `scelta`, `contorno`, `contorno accento` (classi `al-pillola--scelta`, `--contorno`, `--contorno-accento`).
+- **Piano della notte**: non portato da Claude Design (Marco, 13/12). Lo porti tu quando arriva il suo turno, con la regola in testa a questo file.
+
+## Da v126 a v127 (13/12/2026) · Attrezzatura
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v127».
+
+## Da v125 a v126 (13/12/2026) · Meteo
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v126».
+- L'attribuzione di Copernicus (CAMS) sta nella pagina Crediti: nell'app va tenuta, è richiesta dalla licenza.
+
+## Da v124 a v125 (13/12/2026) · Statistiche
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v125».
+- Design system: nuovo `al-vista` / `al-vista__voce`.
+
+## Da v123 a v124 (13/12/2026) · Notti
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v124».
+
+## Da v122 a v123 (13/12/2026) · Impostazioni
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v123».
+
+## Da v121 a v122 (13/12/2026) · Progetti
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v122».
+- Design system: nuovo modificatore `al-bottone--tondo` (bottoni icona tondi).
+
+## Controllo automatico (v121b)
+
+- `docs/controllo.py <cartella pagine>`: stesso controllo che uso io prima di pubblicare (esce con 1 se trova errori). Utile anche lato app dopo il porting.
+- Tolti in questo giro: «dati simulati» nel Stanotte del Telaio (ora mostra il sito, `sn.luogo`), la const morta `cielo` in PlannerSolare2.
+
+## Da v120 a v121 (13/12/2026) · Sistema solare, Eventi, ordine del piano
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v121».
+- Piano: ordine Stanotte → Pose → Mesi buoni, anche nelle sezioni del telefono.
+- PlannerSolare2 e PlannerEventi2: le pillole passano da `pillEs` a `componenti/Pillola`; stati con `aria-pressed`, `data-acceso`, `data-aperto`; tolti `hint`, `credito`, `aiuto`.
+
+## Da v119 a v120 (13/12/2026) · Lista riducibile, scheda prima del piano
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v120».
+- Nell'app: un oggetto scelto dalla lista seleziona e mostra la scheda (non vola); il volo e il piano partono da «Pianifica». Se il motore 3D non c'e', «Pianifica» apre il piano direttamente.
+- CieloLista: nuove props `onRiduci`, `onCrit`, `onPiu`; le funzioni non vanno passate dentro l'oggetto `lista`.
+
+## Da v118 a v119 (13/12/2026) · Standard e testi corti
+
+- Dettaglio in `per-claude-code-modifiche.md`, sezione «v119».
+- Nuovo `componenti/RigaElenco.dc.html` (compat.json). CieloLista lo usa; Planner passa `att` e `sp` nelle righe (al posto di `bg`, `op`, `cur`).
+- Planner: `B = !tel` (colonna della lista sempre presente sul desktop); `listaPop = !tel && !s.critOn`; tolti `strip`, `stripS`, `disp.cercaW`, `snAp`/`snTog`/`snOp`/`snPe`, `hintOn`, `mappaL`, `setupC`, `pillC`, `modi[].c/cc`, `linguette`; nuovi `listeS`, `P.inq.segnoA/testo`, `P.cam.segnoA/testo`, `sch.altCl`, `P.ogg.oraCl`, `f.go.daCl`, `m.cl`, `g.ap`.
+- Controllo: Planner (desktop, scheda, telefono), Archivio, Archivio Ricerca e Dashboard visti a schermo; Archivio, Archivio Ricerca e Dashboard in tutti gli stati nel banco di prova. Il pannello del piano non si apre nel mio controllo (serve WebGL per «Pianifica»): non l'ho visto.
+
+## Da v117 a v118 (13/12/2026) · Pulizia
+
+- Tutto in `per-claude-code-modifiche.md`, sezione «v118 · pulizia» (Planner, Dashboard, Archivio, Telaio, Menu, foglio), con l'elenco delle 293 classi tolte.
+- Design system: `al-bottone--medio` (40 px), `.al-bottone[data-acceso="true"]`.
+- Controllo: Planner, Dashboard e Archivio visti a schermo (modo scuro); Dashboard in tutti i 25 stati e Archivio, Archivio Ricerca e Meteo nel banco di prova; sintassi di Planner, Telaio, Menu, CieloLista.
+
+## Da v116 a v117 (13/12/2026) · Planner cielo profondo: comandi in alto, Crediti
+
+| Parte | Prima | Ora |
+|---|---|---|
+| Zoom | `al-plan__strato-9` in basso a destra, bottoni piccoli | `div.al-plan__zoom` (role group «Ingrandimento») in `al-plan__strato-3`, dopo «Mostra»: − poi + |
+| Mostra | riga sua (flex-basis 100%) | in fila con le altre scelte |
+| Migliori di stanotte | striscia `al-plan__strato-12` in basso (numero, titolo, Lista, Nascondi) | `div.al-plan__lista-riga` in `al-plan__strato-5` sotto la ricerca: Filtri `parte="bottone" etichetta="{{ strip.titolo }}" attivi="{{ strip.n }}" aperto="{{ listaPop }}" on-apri="{{ strip.apri }}"` + bottone `strip.cambiaL` («Nascondi i numeri» / «Mostra i numeri»); pannello `al-plan__colonna-5` senza intestazione |
+| Crediti | `al-plan__strato-11` (desktop), `al-plan__testo-73` e `al-plan__strato-55` (telefono), `A.credito` sotto l'immagine | pagina `Crediti.dc.html`; in pagina restano `imgStato` (nella legenda) e `A.copre` (solo quando il survey non copre) |
+| Legenda | `max-width: calc(100% - 420px)`, piu' in alto se c'era la striscia | `calc(100% - 36px)` (con la scheda aperta `100% - 470px`), sempre a 122 px dal fondo |
+
+- Nuova pagina `Crediti.dc.html` (compat.json) e voce «Crediti» in componenti/Menu (desktop e telefono). Classi `al-crediti*`.
+- Foglio: tolte `al-plan__blocco-8`, `colonna-11`, `griglia-2`, `riga-23`, `strato-11`, `strato-12`, `strato-55`, `strato-9`, `testo-73`, `tondo-7`, `tondo-7--tel`; nuove `al-plan__zoom`, `al-plan__lista-riga`, `al-crediti*`; `al-plan__colonna-5` max-height piu' bassa (non copre la barra dell'ora).
+- JS: tolti `credito`, `aladinL`, `disp.zoomR`, `disp.credR`; nuovi `imgStato`, `A.copre`, `strip.titolo`.
+- Registro testi/classi/elementi per pagina: `per-claude-code-modifiche.md`.
+- Controllo: visto a schermo (cielo profondo con la lista aperta, pagina Crediti).
+
+## Da v115 a v116 (13/12/2026) · Planner: three.js locale, «Mostra»
+
+| Parte | Prima | Ora |
+|---|---|---|
+| three.js | `import('https://cdn.jsdelivr.net/npm/three@0.160.0/...')` | `componenti/three.module.min.js` (0.160.0, MIT) accanto a cupola.js; nell'app: dipendenza npm `three@0.160.0` |
+| Cosa mostrare (desktop) | PillolaScelta in fila sotto la barra | Filtri `parte="bottone" etichetta="Mostra" attivi="{{ mostraN }}"` + `div.al-pannello.al-pannello--sopra.al-plan__mostra-pannello` con PillolaScelta `forma="spunta" classe="al-scelta--colonna"`; stato `livTel` (lo stesso del telefono); chiude `Q.via` (pointerdown sul cielo fuori dal pannello) e la scelta di un oggetto |
+| Cosa mostrare (telefono) | `al-plan__strato-51` a vetro | `al-pannello al-pannello--sopra al-plan__strato-51`, spunta in colonna |
+| Nota sotto le linguette | testo per il cielo profondo | nessuna per il cielo profondo (`M.nota` vuota, sc-if) |
+| Fondi sul cielo | `--vetro`, `--cielo-velo`, `backdrop-filter` | `var(--carta)`, `var(--testo)`, `var(--linea)` |
+
+- Filtri: nuova prop `etichetta` del bottone (default «Criteri»).
+- Design system: nuova `al-scelta--colonna` (scelte una sotto l'altra).
+- Foglio: tolti `al-bottone--velo` e i gettoni `--vetro*`, `--cielo-velo`; `al-plan__strato-11` (crediti) `max-width: calc(100% - 520px)`.
+- Chiave di cache `?v116` in tutte le pagine e i componenti.
+- Controllo: visto a schermo nel visualizzatore (cielo profondo, «Mostra» aperto, Sistema solare, Eventi). WebGL era spento nel controllo, quindi il disegno 3D non l'ho visto; three.js si carica.
+
+## Da v114.1 a v115 (12/12/2026) · Planner finito sul design system
+
+| Parte | Prima | Ora |
+|---|---|---|
+| Scelte e bottoni sul cielo | PillolaScelta `fondo="cielo"`, `al-bottone--cielo`, `--cielo-pieno`, `--vetro` | pillole e bottoni standard (`al-bottone--tenue`, `--pieno`) |
+| Ricerca | `label.al-plan__riga-5` di vetro con lente | `div.al-plan__cerca-riga` + `input.al-campo.al-campo--tondo.al-campo--piccolo` + Filtri `parte="bottone"` |
+| Criteri (desktop e telefono) | componenti/CieloCriteri | componenti/Filtri `gruppi="{{ crit.gruppi }}"`, `piede`, `conto`, `mostra`, `on-togli` |
+| Risultati, setup, corpi | `al-bottone--riga` `role="option"` | PillolaScelta `forma="risposta" ruolo="radio" fondo="vuoto"`: `cercaS`, `P.setupsS`, `corpiS`, `setups` |
+| Pannelli sul cielo | `al-plan__…` con fondo, colore, angoli, ombra | `al-pannello al-pannello--sopra` + la classe del Planner (posto e misure) |
+| Riga del filtro | − / × valore + | PillolaScelta contatore (`f.cont`) + × se `f.togli` |
+| Striscia sulla carta | interruttore a mano | PillolaScelta interruttore (`stripS`) |
+| PlannerSolare2, PlannerEventi2 | 2679 dichiarazioni in linea | classi `al-c-planner-solare__*`, `al-c-planner-eventi__*` nel foglio; scelte, linguette (`LGS`), elenchi e sovrapposizione (`ovS`) da PillolaScelta |
+
+- Filtri: gruppi con `forma`, `ruolo`, `misura`, `nota`, `campi` [{ l, v, ph, on }], `tendina` { l, v, on, opz }; props `piede`, `conto`.
+- Tolto il file `componenti/CieloCriteri.dc.html` (e da compat.json).
+- Foglio: tolte le varianti di vetro e le classi rimaste senza uso: `al-comune__strato-5`, `al-plan__blocco-38`, `al-plan__blocco-39`, `al-plan__colonna-53`, `al-plan__colonna-58`, `al-plan__colonna-59`, `al-plan__griglia-1`, `al-plan__griglia-15`, `al-plan__griglia-3`, `al-plan__riga-59`, `al-plan__riga-74`, `al-plan__riga-76`, `al-plan__riga-77`, `al-plan__riga-78`, `al-plan__testo-42`, `al-plan__testo-43`, `al-plan__testo-44`, `al-plan__testo-45`, `al-plan__testo-62`, `al-plan__testo-62--tel`, `al-plan__testo-98`, `al-plan__tondo-17`, `al-plan__tondo-18`, `al-plan__tondo-21`, `al-plan__tondo-22`, `al-c-planner-eventi__blocco-11`, `al-c-planner-eventi__blocco-14`, `al-c-planner-eventi__blocco-16`, `al-c-planner-solare__blocco-18`, `al-c-planner-solare__blocco-21`, `al-c-planner-solare__blocco-29`, `al-c-planner-solare__riga-45`, `al-c-planner-solare__testo-38`, `al-c-planner-solare__testo-39`, `al-c-planner-solare__testo-46`. Nuove: `al-pannello--sopra`, `al-plan__cerca-riga`, `al-plan__cerca-campo`, `al-plan__criteri-testa`, `al-c-filtri__campi`, `__campo`, `__campo-l`, `__nota`, `__conto`; ogni regola nuova ha il suo commento.
+- Controlli: sintassi di Planner, PlannerSolare2, PlannerEventi2, Filtri, CieloLista, PillolaScelta, Sistema; i due componenti del Planner e Filtri si caricano nel banco di prova (il Planner no, come prima). Non visto a schermo.
+
+## Da v114 a v114.1 (12/12/2026) · «Cosa mostrare» in fila
+
+- Desktop: «Cosa mostrare» esce da `al-plan__strato-4` (colonna a sinistra, a meta' altezza; classe tolta) ed entra nella barra in alto `al-plan__strato-3` come riga sua (`al-plan__mostra`, flex-basis 100%). La barra in alto non supera `100% - 440px`, per non finire sotto la ricerca a destra; se non ci sta, la riga va a capo.
+
+## Da v113 a v114 (12/12/2026) · Planner, prima parte: le scelte
+
+| Nella tavola | Prima | Ora |
+|---|---|---|
+| Cosa pianifichi (sul cielo, sopra, telefono) | bottoni `al-bottone--scelta` / copia di `al-scelta` | PillolaScelta `ruolo="radio"`, `opzioni="{{ modiS }}"` (sul cielo `fondo="cielo"`; sopra `forma="segmentato"`) |
+| Viste | bottoni a icona `al-plan__tondo-1` / `al-plan__griglia-10` | PillolaScelta segmentato, `icone`, `fondo="cielo"`, `opzioni="{{ visteS }}"` |
+| Cosa colora il cielo | `al-bottone--scelta` coi colori in linea | PillolaScelta `fondo="cielo"`, `opzioni="{{ livelliS }}"` |
+| Cosa mostrare | `al-bottone--cielo` / `--scelta` col pallino in linea | PillolaScelta (sul cielo `fondo="cielo"`), `opzioni="{{ mostraS }}"` con `pallino`, `pallinoBordo` |
+| Confronto, riduttore, camera, sovrapposizione, schema, priorità | `al-bottone--scelta` coi colori in linea | PillolaScelta `ruolo="radio"` con le liste che c'erano (`P.confronto`, `P.virtP.x`, `P.virtP.cam`, `P.ov`, `P.schemi`, `P.prio`) |
+| Sezioni del piano (telefono) | `al-tocco` col bordo in linea | PillolaScelta linguette, `P.lingS` |
+| Aggiungi un filtro | bottoni col pallino | PillolaScelta, `P.aggiungiS` ({ l, on, pallino }) |
+| Colonne, righe, frame per le Stelle | − valore + scritti a mano | PillolaScelta contatore: `P.contCol`, `P.contRig`, `P.contStelle` |
+| Legenda dei tipi | `al-plan__riga-21` + `al-comune__tondo-10` | `al-legenda__voce` + `al-legenda__pallino` |
+
+- Nuovo nel foglio: `al-scelta--segmentato.al-scelta--su-cielo` (binario di vetro, scelta `--cielo-bottone`). Tolte `al-plan__blocco-27`, `al-plan__blocco-33`, `al-plan__riga-50`, `al-plan__riga-58`, `al-plan__testo-51`, `al-plan__tondo-1`, `al-plan__tondo-14`, `al-plan__tondo-16`.
+- Le liste nuove (`modiS`, `visteS`, `livelliS`, `mostraS`, `P.lingS`, `P.aggiungiS`, `P.cont*`) sono fatte in renderVals dalle liste che c'erano (`sel`, `on`; `icona` = `d`).
+- Controllo: solo la sintassi (il Planner nel banco di prova non si carica).
+- Seconda parte (dopo): liste di risultati, fogli e pannelli sul cielo, avvisi sul cielo, PlannerSolare2 e PlannerEventi2.
+
+## Da v112.1 a v113 (12/12/2026) · Archivio › Ricerca come l'Archivio
+
+| Parte | Come nell'Archivio | Nella tavola |
+|---|---|---|
+| Testa | stessa struttura (`al-arch__riga-3`, ordine `al-tendina`, viste PillolaScelta a icone) | `H`, `ordT` (recente, nome, notti), `visS` |
+| Ricerca e criteri | campo `al-campo`, Filtri `parte` bottone / togli / corpo (4 colonne) | `fl` { q, cerca, gruppi, aperto, n, toggle, togli, sintesi } |
+| Carte | `al-arch__centro-1` di Carta, senza foto | `carte` { n, sub, stato, es, notti, serv, aria, on }; `a.al-ric__carta-apri` |
+| Elenco | Carta con righe `al-arch__centro-3` + `al-arch__riga-apri` | colonne `al-ric__elenco-righe` |
+| Dettaglio | Finestra larga | `D` { n, sub, stato, es, riga, curva, misure, cit, notti } |
+| Codice e importazioni | riga `al-ric__piede` + Finestra «Dettagli» | `cod`, `piede`, `imp` (ora con `es` per Pillola), `impAp` |
+
+- Dati che servono in piu': per oggetto il servizio (per il criterio e l'elenco) e la data dell'ultima notte (per l'ordine).
+- Foglio: nuove `al-ric__carta-apri`, `al-ric__elenco-righe`, `al-ric__freccia`, `al-ric__piede`, `al-ric__piede-codice`, `al-ric__dettaglio`; tolte `al-ric__codice-nota`, `al-ric__codice-valore`, `al-ric__griglia`, `al-ric__intro`, `al-ric__link`, `al-ric__lista`, `al-ric__testa`, `al-ric__voce`, `al-ric__voce-d`, `al-ric__voce-n`.
+- Banco di prova: tutti gli stati e tutti gli oggetti (finestra con la curva o con le misure).
+
+## Da v112 a v112.1 (12/12/2026) · Accento
+
+- `componenti/tema.js` `tema(modo, accento)`: accetta anche il nome corto dell'accento; sconosciuto → predefinito (ambra), non originale. Nell'app: stesso comportamento dove si risolve l'accento.
+- Archivio Ricerca: accento predefinito della tavola ambra (era originale). Chiave della cache `?v112`.
+
+## Da v111.1 a v112 (12/12/2026) · Archivio sul design system
+
+| Dove | Prima | Ora |
+|---|---|---|
+| Archivio, viste (desktop e telefono) | `div.al-arch__viste` con bottoni a icona | PillolaScelta `forma="segmentato" ruolo="radio" icone` `opzioni="{{ visS }}"` ({ l, icona, sel, on }) |
+| Archivio e Ricerca, linguette | `nav.al-scelta--linguette` scritto a mano | PillolaScelta `forma="linguette"` `opzioni="{{ sezioniA }}"` ({ l, href, sel }) |
+| Ricerca, carte | `section.al-ric__carta` | componenti/Carta (`etichetta` = aria-label) |
+| Ricerca, filtri per tipo | copia del markup di PillolaScelta | PillolaScelta `ruolo="radio"` `opzioni="{{ filtri }}"` |
+| Ricerca, vuoto | carta scritta a mano | Carta + Avviso `tipo="vuoto"` con `href`, `azione2`, `href2` |
+| Ricerca, codice mancante | `span.al-ric__avviso` | Avviso `tipo="riga" segno="?"` |
+| Ricerca, legenda | `al-ric__legenda-*` | `al-legenda`, `al-legenda__voce`, `al-legenda__pallino` |
+| Ricerca, titolo | `h1.al-ric__titolo` a vista | `h1.al-solo-voce` |
+
+- PillolaScelta: opzione `icona`, prop `icone`; la parola dentro la voce e' ora `span.al-scelta__parola` (anche senza icona). Avviso: `href`, `azione2`, `href2` (solo tipo vuoto).
+- Foglio: tolte `al-arch__vista`, `al-arch__vista-parola`, `al-arch__viste`, `al-ric__avviso`, `al-ric__carta`, `al-ric__filtri`, `al-ric__legenda-segno`, `al-ric__legenda-voce`, `al-ric__titolo`, `al-ric__vuoto`, `al-ric__vuoto-x`; nuove `al-scelta__icona`, `al-scelta__parola` (con `--icone`), `al-vuoto__azioni`.
+- Banco di prova: Archivio e Archivio Ricerca si caricano in tutti gli stati.
+
+## Da v111 a v111.1 (12/12/2026) · Dashboard: testa della notte, anello
+
+- `componenti/soglie.js` `lunaNotte`: `testo` in una frase («Senza Luna fino alle 00, poi Luna al 62%», «Luna al 62% fino alle 02, poi senza Luna», con la Luna che torna giu': «… fino alle 03, poi di nuovo senza Luna»). Nell'app: la stessa frase dove si usa il testo della Luna della notte.
+- Dashboard, vista Notte nello stato normale: niente riga di descrizione sotto il valore e la pillola (`hvSub` vuoto quando `hv.normale`). Negli altri stati e viste resta.
+- RigaProgetto: all'Anello passano `modo` e `accento` della prop, non `t.acc` (bug: «ambra» non e' una chiave del tema, ricadeva sull'accento originale, viola).
+- Chiave della cache `?v111` in tutte le tavole e in tema.js.
+
+## Da v110 a v111 (12/12/2026) · Dashboard sul design system
+
+| Dove | Prima | Ora |
+|---|---|---|
+| Progetti in corso, desktop e telefono | `a.al-dash__griglia-7` / `a.al-dash__griglia-18` scritte a mano | `componenti/RigaProgetto` (formato desktop / telefono, `flex` dai dati) |
+| Filtri del 2026 | `span.al-dash__tondo-10` con `filterRing` | `componenti/Anello` `segmenti="{{ anelloF }}"` (nuovo in renderVals, stesse fette di `filterRing`) |
+| Il 2026 | barre, nomi e legenda a mano | `componenti/Mesi` `mesi="{{ mesiDS }}"` (nuovo in renderVals: `ore`, `prima`, `futuro`, `corrente`, `tag`) |
+| Pillola in testa | `span.al-dash__pillola-2/-12` coi colori in linea | `componenti/Pillola` `esito="{{ hvEs }}"` (0/1/2 o neutra, dai colori di `hv`) `segno=""` |
+| Segni ! e ? | `span.al-dash__tondo-1` coi colori in linea | `componenti/Pillola` `forma="segno"` (`sSeg` ha ora `es`: avviso, mancante) |
+| ↗ (13) | `al-dash__tondo-3` | `al-bottone al-bottone--tenue al-bottone--icona` |
+
+- Foglio: tolte le classi che non usa piu' nessuno (29): `al-comune__riga-42`, `al-comune__riga-43`, `al-comune__riga-49`, `al-comune__strato-2`, `al-comune__tondo-9`, `al-dash__colonna-16`, `al-dash__griglia-13`, `al-dash__griglia-13--tel`, `al-dash__griglia-18`, `al-dash__griglia-20`, `al-dash__griglia-7`, `al-dash__pillola-10`, `al-dash__pillola-10--anno-prima`, `al-dash__pillola-12`, `al-dash__pillola-2`, `al-dash__pillola-9`, `al-dash__provvisorie-tel`, `al-dash__riga-27`, `al-dash__riga-40`, `al-dash__strato-1`, `al-dash__strato-2`, `al-dash__testo-37`, `al-dash__tondo-1`, `al-dash__tondo-10`, `al-dash__tondo-10--tel`, `al-dash__tondo-11`, `al-dash__tondo-16`, `al-dash__tondo-3`, `al-dash__tondo-6`.
+- `filterRing` resta nel codice (lo usa ancora il calcolo, non la tavola); da togliere nell'app se non serve altrove.
+- Banco di prova: la Dashboard si carica in tutti i 19 stati.
+
+## Da v109 a v110 (12/12/2026) · Design system: i pezzi che mancavano
+
+| Pezzo | Dove | Nella tavola |
+|---|---|---|
+| Anello | componenti/Anello (nuovo) | props `valore` o `segmenti` [{v,c}], `testo`, `sotto`, `misura` piccola/media/grande/molto grande, `colore`, `fondo`, `anima`, `aria`; classi `al-anello*`, variabili `--anello-misura`, `--anello-spessore` |
+| Riga del progetto | componenti/RigaProgetto (nuovo) | props `nome`, `tipo`, `fatte`, `obiettivo`, `percento`, `finestra`, `filtri` [{l,c,w}], `extra`, `posa`, `oreL`, `transito`, `luna`, `provvisorie`, `nonTrovate`, `href`, `formato`; usa Anello; classi `al-riga-progetto*` |
+| Mesi | componenti/Mesi (nuovo) | props `mesi` [{l,c,ore,prima,futuro,corrente,tag}], `max`, `anno`, `annoPrima`, `confronto`, `diff`, `formato`; classi `al-mesi*` |
+| Contatore | PillolaScelta `forma="contatore"` | un'opzione `{ l, meno, piu, menoNo, piuNo, menoL, piuL }`; classi `al-contatore*` |
+| Scelte sul cielo | PillolaScelta `fondo="cielo"`, opzione `pallino` | `al-scelta--su-cielo` |
+| Stato vuoto | Avviso `tipo="vuoto"` | `al-vuoto*` |
+| Legenda, barra | foglio | `al-legenda*`, `al-barra*` |
+
+- Nessuna pagina cambia ancora (tranne Sistema, che li mostra): le pagine passano ai pezzi nei prossimi passi, una alla volta, come nel resoconto `docs/riuso-design-system.md`.
+- `compat.json`: aggiunti Anello, Mesi, RigaProgetto.
+- Controllo: i tre componenti nuovi, PillolaScelta e Avviso si caricano nel banco di prova; Sistema solo sintassi (nel banco non si carica, anche prima).
+
+## Da v108 a v109 (12/12/2026) · Un pezzo solo, caso 1: le scelte a pillole
+
+- Impostazioni: 10 gruppi di pillole scritte a mano (`<a class="al-imp__riga-18|riga-40|pillola-1|riga-30" aria-pressed …>` con colori in linea) diventano `componenti/PillolaScelta` `ruolo="radio"` con le stesse opzioni (`l`, `sel`, `on`). Siti, «Da dove viene il cielo», Bortle, soglie della Luna e del Planner, tempi: desktop e telefono. L'etichetta del gruppo passa dal contenitore (`role="group" aria-label`) all'`etichetta` del componente.
+- Modulo: i suggerimenti (`f.sugg`) sono PillolaScelta `misura="piccola"` dentro `.al-c-modulo__sugg` (nuova, margine sopra 6 px).
+- Foglio: tolte le classi `al-imp__riga-18`, `al-imp__riga-40`, `al-imp__pillola-1`, `al-imp__riga-30` (5 regole; `al-imp__pillola-1` anche dalle due regole a piu' selettori delle pillole). Nell'app: le stesse scelte vanno sul componente delle pillole.
+- A schermo cambia: la scelta si vede piena invece che con l'anello d'accento, come nelle altre pagine.
+- Banco di prova: Impostazioni si carica in tutte le sezioni.
+
+## Da v107 a v108 (12/12/2026) · Quasi uguali, pezzo (c): tutte le altre pagine
+
+`docs/per-claude-code-varianti.csv` passa da 36 a **72 righe** (36 nuove). Le coppie che restano sono in `per-claude-code-quasi-uguali.txt`, una sezione per pagina («(v108)»). Metodo: una coppia diventa base + variante quando i due elementi mostrano gli stessi dati della tavola; le altre restano. Tavole cambiate: controllata la sintassi di tutte; nessun vecchio nome rimasto in tavole, componenti e foglio.
+
+### Planner (aggiunta alla v106)
+- 2 righe: `al-plan__strato-59` → `strato-20 strato-20--tel` (area della mappa; la variante rimette `outline-offset: 0`), `al-plan__colonna-36` → `riga-3 riga-3--tel` (scelta della vista). Nell'elenco della v106 le due coppie compaiono ancora: valgono queste righe.
+
+### Impostazioni
+- 3 righe `--tel`: titolo del gruppo dei tempi, disegno dell'orizzonte (`max-width: none`), nota della sezione. Restano 29 coppie.
+
+### Piano della notte
+- 12 righe `--tel`: ora della richiesta del plugin, pillola delle proposte (`white-space: inherit`), proposte vuote, campione della fascia, grafico delle fasce, riga dei tempi mancanti (`padding-left: 0`), carta della proposta (`cursor: inherit`), riga dell'evento (`cursor: inherit`), pulsante «aggiungi» del campo, icona della Luna, sovrapposizione della linea del tempo (`pointer-events: inherit`), tacche delle ore. Restano 79 coppie.
+
+### Attrezzatura
+- 1 riga: `al-attr__tondo-17` → `tondo-18 tondo-18--non-indicato` (bordo tratteggiato). Restano 69 coppie.
+
+### Meteo
+- 6 righe `--tel`: campione della legenda, ora dell'evento (`padding-top: 0`), riga della barra dell'evento, riga dei fattori in piu', carta del verdetto (`cursor: inherit`), valore in testa. Le pillole `al-meteo__pillola-1/-3` e `-2/-4` restano (gia' uguali). Restano 29 coppie.
+
+### Notti
+- 6 righe `--tel`: ore dell'oggetto, numero grande, barra della notte (`width: auto`), riga dell'oggetto, nome dell'oggetto, chip del sito. `.al-notti__riga-27` tolto dalle due regole a piu' selettori della chip (le prende da `riga-5`). Restano 6 coppie.
+
+### Componenti
+- Striscia: 3 righe `--tel` (ore della notte con `line-height: inherit`, nome del giorno, riga del giorno).
+- CardMeteo: 2 righe `--tel` (valore con `letter-spacing: inherit`, celle delle ore).
+- BarraFiltri: 1 riga, `al-c-barra-filtri__riga-1` → `riga-2 riga-2--anima`.
+- Menu: niente (solo la voce del desktop ha `:hover`).
+
+### Pagine senza coppie dello stesso elemento
+- Selezione dei frame (33), Sistema (60), Statistiche (19), Misure dei frame (10), Da confermare (10), Primo avvio (10), Cerca, gli altri componenti (Avviso, Telaio, Modulo, MisureFrame, Riepilogo e i piccoli): solo coppie simili per caso, in elenco. Planner Cielo senza carta, Torre di controllo, le tavole N.I.N.A. e Riepilogo: nessuna coppia vicina.
+
+Fine del pezzo (c).
+
+## Da v106 a v107 (12/12/2026) · Quasi uguali, pezzo (c): Progetti
+
+- **3 righe nuove** in `docs/per-claude-code-varianti.csv` (ora 36): `al-prog__tondo-7`, `al-prog__riga-15`, `al-prog__blocco-11` diventano base + `--elimina`. Nessuna proprieta' ereditata rimessa.
+- `.al-prog__tondo-7` tolto dalle due regole a piu' selettori dei tondi (`[data-formato="telefono"] …` e quella senza formato): l'elemento le prende gia' da `.al-prog__tondo-6`. Quelle due regole non toccano colore ne' sfondo, quindi la variante non viene coperta.
+- Tavola Progetti col banco di prova: tutti gli stati si caricano.
+- Prossima pagina: Impostazioni.
+
+## Da v105 a v106 (12/12/2026) · Quasi uguali, pezzo (c): Archivio e Planner
+
+- Archivio e Archivio › Ricerca: niente da unire; nessun file cambiato per loro. Le loro coppie simili sono in `per-claude-code-quasi-uguali.txt`.
+- Planner: **22 righe nuove** in `docs/per-claude-code-varianti.csv` (ora 33). Il CSV ha una colonna in piu', `azzera`: la proprieta' ereditata che la variante rimette (`inherit`), vuota quando non ce n'e'. Sono 3: `al-dash__testo-43` (`letter-spacing: normal`, gia' verificata), `al-plan__testo-79` (`letter-spacing: inherit`), `al-plan__testo-75` (`line-height: inherit`).
+- `al-plan__riga-18` ha anche la regola `.al-plan__riga-18.al-plan__riga-18--piccola` (solo app): gli elementi del telefono che prendono `al-plan__riga-18` ora possono prenderla anche loro, se nell'app la usano.
+- La tavola Planner usa gia' i nomi nuovi; controllata solo la sintassi (il Planner nel nostro banco di prova non si carica).
+- Prossima pagina: Progetti.
+
+## Da v104 a v105 (12/12/2026) · Quasi uguali, pezzo (c): Dashboard
+
+- `docs/per-claude-code-varianti.csv` (**11 righe**, `vecchio,nuovo,file`): il vecchio nome diventa due classi, base e variante (es. `al-dash__riga-32` → `al-dash__riga-5 al-dash__riga-5--tel`). La base e' il nome del desktop, che non cambia. La tavola Dashboard usa gia' i nomi nuovi.
+- Ho letto «stesso elemento in due stati» anche come lo stesso elemento in desktop e telefono (10 coppie su 11, modificatore `--tel`, come `--tel` gia' nel foglio). Se per voi telefono e desktop non contano come stati, le 10 coppie si tolgono e resta solo `--anno-prima`.
+- `docs/per-claude-code-quasi-uguali.txt`: le 19 coppie della Dashboard che restano come sono; ogni pagina successiva aggiunge la sua sezione.
+- Le 5 regole senza commento ora lo hanno, ciascuna subito sopra la regola dentro il blocco `@media`/`@container`, che ora va a capo.
+- Prossima pagina: Archivio.
+
+## Da v103 a v104 (12/12/2026) · Foglio descritto, pezzo (b): i commenti
+
+- Solo `astrolog.css`: un commento in inglese subito sopra ognuna delle **3135 regole**, `/* page · element · state */`, una riga (due quando la lista dei posti e' lunga). Tolti i commenti, il foglio e' identico alla v103: nessuna dichiarazione cambiata, nessuna tavola toccata.
+- Forma: `page` = pagina (`Planner`, `Night plan`, `Settings`…), componente (`Alert component`) o `shared` con i posti dopo i due punti; `global` per token e `@property`. Nei nomi numerati l'elemento porta fra virgolette la scritta italiana che mostra nella tavola.
+- Il catalogo legga il commento subito sopra la regola: i vecchi commenti di sezione in italiano (con le versioni) restano piu' in alto, separati.
+- Prossimo pezzo (c): le quasi uguali per pagina, Dashboard per prima, piu' `per-claude-code-quasi-uguali.txt`.
+
+## Da v102.1 a v103 (12/12/2026) · Foglio senza doppioni, pezzo (a): i gruppi identici
+
+- `docs/per-claude-code-classi.csv`: **1117 righe** (`vecchio,nuovo,file`), una per nome tolto; `file` sono le tavole dove il vecchio nome compariva (122 righe senza file: nomi del foglio che nessuna tavola usa).
+- Foglio: 3989 → 3098 regole. Le tavole usano gia' i nomi nuovi.
+- Uniti solo i gruppi sicuri (classe singola, fuori da @media, classe usata in una sola regola, cascata controllata). I 220 gruppi che restano (selettori composti, stati, @media, classi in piu' regole) non li ho toccati.
+- Prossimo pezzo (b): un commento in inglese sopra ogni regola, `/* page · element · state */`.
+
+## Da v101.1 a v102 (12/12/2026) · Archivio › Ricerca (passo 44.6.1)
+
+| Dove | Cosa | Nella tavola |
+|---|---|---|
+| Archivio | linguette «Deep sky · Ricerca» in cima | `nav.al-arch__linguette` |
+| Archivio Ricerca (nuova, desktop) | lista con filtri; oggetto con curva (variabili, transiti, minimi, supernove) o misure e MPEC (comete, asteroidi), citazioni, notti; codice MPC per sito; tabella delle importazioni | `O`, `filtri`, `lista`, `o`, `cod`, `imp`, `errImp`; classi `al-ric__*` |
+
+Dati che servono: per oggetto il tipo, le notti, lo stato dell'invio per servizio; dai servizi le serie (tue e degli altri) con l'ora della lettura, il modello o le effemeridi quando il servizio li da', le misure con l'O−C e l'MPEC; per servizio l'ultima importazione (cosa, quando, esito). v102.1 (Marco): il codice MPC si scrive in Impostazioni › Siti, nella carta del sito (`siti.mpc.{sito}`, campo `mpc`); in Archivio › Ricerca si legge soltanto, con il rimando. Regola: tutto cio' che si imposta sta in Impostazioni.
+
+## Da v100 a v101 (12/12/2026) · Orizzonte con bordo basso e bordo alto (passo 44.5.1)
+
+| Dove | Cosa | Nella tavola |
+|---|---|---|
+| componenti/dati.js | lettura della tabella dei punti, interpolazione chiusa (basso) e aperta (alto), unione col .hrz | `leggiPunti`, `finestraDi(hrz, punti)` → `{ basso(az), alto(az) \| null, punti, haAlto }`, `finestra['Cima Ekar']` |
+| Impostazioni › Siti | riga Orizzonte: .hrz e «Punti dei bordi», note, margine dai bordi; disegno con la finestra e i punti; elenco con «Togli» e «Annulla» | `oz`, `PT`, `FIN`, `altoR`, `puntiL`, `tolto`, `fileRefP`, `onFileP`; classi `al-imp__oz-*` |
+| Planner, cupola 3D (v101.1) | copertura scura dal bordo alto allo zenit, linea del bordo; dove non c'e' bordo alto, cielo aperto | `cupola.js`: `opz.bordoAlto`, `tetto`, `bordoA` |
+| Planner | candidati, anno, giudizio, ore utili, curva della notte col bordo alto | `finestra()`, `basso()`, `alto()`, `dentro()`, `dAlto` (CieloNotte disegna `notte.dAlto`) |
+| Piano della notte | ore valide dentro la finestra, conflitto «Sopra il bordo alto dalle …»; con il bordo alto l'altezza massima non conta | `horAt` (+ margine), `altoAt` (− margine), `ok`, conflitti |
+
+Il margine dai bordi e' per sito (partenza 2°): si aggiunge al bordo basso e si toglie dal bordo alto prima di ogni conto.
+
+## Da v97.1 a v100 (12/12/2026) · il plugin ripartito — al posto della v98 e della v99
+
+La v98 e la v99 **non si portano**: la v100 tiene quello che resta e toglie il resto. Da v97.1 si porta direttamente la v100.
+
+| Dove | Cosa | Nella tavola |
+|---|---|---|
+| Impostazioni › Planner, «Tempi della notte» | per setup (scelta in cima solo se >1), righe fisse scritte dall'utente; sotto «Durante i frame» i tre numeri del flip e «Flat a fine notte» Si'/No + «Flat per filtro» | `SETS`, `FLIP`, `tempiG` (righe con `campo` o `pills`), `tempiS`; `planner.tempi` = `{ setup: { passo: valore, flipPausa, flipDopo, flipMax, flatOn } }` |
+| Impostazioni › Planner, soglie | «Tempo minimo di ripresa» 60 min (`planner.minRip`), «Margine per gli scarti» 25 % (`planner.scarti`) | `SG` |
+| Impostazioni | via la sezione Automazione, i flat per set, il Tweak «plugin» | — |
+| Impostazioni › N.I.N.A. | «Computer col plugin» (setup e sito per riga); «Conto dei blocchi» col dithering; Camere: solo il binning | `P0`, tabella a tre colonne |
+| Planner › Crea | riga del filtro: solo binning; «Stelle» si'/no | `goDi` (gain e offset restano nei dati, non a schermo) |
+| Progetti › Modifica | «Stelle» si'/no | `s.ed.st` |
+| Piano della notte | riga del plugin al posto dell'export, «Chiesto dal plugin alle …», «Cambiato dopo la richiesta…»; frame per giro con − / + solo per stanotte; tendina col nome del setup e la camera; Avvio e Chiusura dai tempi del setup; flat nella Chiusura; blocco «Stelle · R G B»; «Il primo torna su…»; conflitto «Arrivi a {oggetto} con {n} min di margine.»; caricamento ed errore | `exp`, `ed.giro`, `POS`, `AU`, `passiA`, `passiC`, `stB`, `carica`, `errP`, `skPiano` |
+
+Frame per giro: per filtro, minuti da riprendere stanotte / minuti del filtro piu' piccolo, arrotondato, da 1 a 9; − / + da 1 a 20, salvati per notte e blocco, il progetto non cambia.
+
+## Da v98 a v99 (12/12/2026) · Tempi della notte per setup — NON SI PORTA (vale la v100)
+
+| Dove | Cosa | Nella tavola |
+|---|---|---|
+| Impostazioni › Planner, «Tempi della notte» | scelta del setup (solo se >1), righe = passi del plugin (`/nina/steps`; id ignoto col suo `name`), misura con «Usa», plugin mai collegato, setup senza tempi | `SETS`, `passiDi`, `MIS`, `tempiG`, `tempiS`; `planner.tempi` diventa `{ setup: { passo: valore } }`; via `ditherOgni` |
+| Impostazioni › Automazione | una carta per setup, sola lettura dal profilo; «Flip durante le serie di Ricerca» Si'/No (`ricerca.flip.{setup}`); senza plugin il rimando | `autoP`, righe con `val` o `op`; classi `al-imp__profilo-valore`, `al-imp__tempi-*` |
+| Impostazioni › Planner, «La notte del piano» | tolta «Pausa prima del meridiano» (viene dal profilo) | `notteR` |
+| Impostazioni › N.I.N.A. | «Computer col plugin», riga col setup e il sito in uso | `P0` con `uso` |
+| Piano della notte | «Scrivi i tempi di {setup} in Impostazioni: …»; tempi letti per setup; conflitto delle visite della Ricerca | `mancantiS`, `T`, conflitti |
+
+Dal contratto: la misura e' la mediana delle esecuzioni riuscite (`ok`) delle ultime 5 notti di `night_report`; il gesto «Usa» scrive quel numero nel campo, l'utente puo' sempre tenere il suo.
+
+## Da v97.1 a v98 (12/12/2026) · Flat e stelle — NON SI PORTA (vale la v100)
+
+| Dove | Cosa | Nella tavola |
+|---|---|---|
+| Impostazioni › Automazione | Flat solo col pannello: «Flat per set», «Dark-flat»; senza pannello «nessuno». Via «Flat di cielo», «Quando», «Finestra dei flat di cielo» | `flatR(pan)`, `AUT`; soglie.js senza flat.quando/ogni/finestra e senza `cielo` |
+| Piano della notte, Chiusura | ordine del plugin; i flat dentro la Chiusura (testo e durata) | `passiC`, `fUs`, `flD`, `chiusT`, `chiusP` |
+| Piano della notte, Stelle | blocco nel crepuscolo nautico della sera, prima del primo progetto; Avvio prima delle Stelle; desktop e telefono | `pSt`, `stD`, `stA`, `stB` (stesse classi dei blocchi a ora fissa, icona stella, `title` col perche') |
+| Piano della notte, Pausa meteo | senza sensore: pezzi «Pausa meteo» nelle ore non adatte; notte tutta non adatta: piano vuoto con «Stanotte niente piano: il meteo non è adatto.» | pezzi `pm`; stati «pausa meteo», «meteo non adatto tutta la notte» |
+| Piano della notte, nessun progetto alto | «Il primo torna su la notte di {data}: {progetto}, sopra {n}° dalle {ora}.» | `vuotoT0` |
+| Planner › Crea | interruttore «Stelle», riga coi valori proposti, fuori dai totali | `stelle`, `stN` 10, `stP` 30 |
+| Progetti › Modifica | interruttore «Stelle» | `s.ed.st`, `s.ed.onSt`; classi `al-prog__stelle`, `al-prog__stelle-testo` |
+
+Per il piano vero: nelle ore «non adatte», senza sensore, lo scheduler non mette blocchi (la tavola mostra il pezzo sopra i blocchi, solo per far vedere dove). Le Stelle hanno righe proprie nella sequenza (frame brevi R, G, B, dither piu' rado) e non contano nelle ore del progetto.
+
+## Da v97 a v97.1 (12/12/2026) · risposta a da-claude-code.md
+
+- **Ore da riprendere**: nel Planner la formula e' ora quella del contratto, (obiettivo − fatte) × (1 + margine) − provvisorie, mai sotto zero (`ripMin`, `subF`). Il resto della v96 non cambia.
+- **Fasce di Cielo** (CieloFasce.tsx), classi nel foglio, sezione «v97.1»:
+
+| Elemento | Classe | In linea resta |
+|---|---|---|
+| Contenitore delle lettere | `al-plan__fasce` | left, right |
+| Lettera di un confine | `al-plan__fasce-lettera`; alba e tramonto astronomici `--forte`; seconda riga `--sotto` (top 17px) | left in % |
+| Scala a sinistra | `al-plan__fasce-scala` + `--alto` (5%), `--mezzo` (51,25%), `--pavimento` (97,5%) | — |
+| Fascia nello svg | `al-plan__fasce-banda` + `--civile`, `--nautico`, `--astronomico`, `--notte` (fill-opacity: var(--banda-<livello>)) | — |
+
+I quattro livelli della fascia li ho supposti dai crepuscoli: se i nomi delle variabili `--banda-<livello>` dell'app sono altri, ditemeli e rinomino i modificatori.
 
 ## Da v96 a v97 (12/12/2026) · Planner, gli ultimi valori fissi (passo 44.3.1, voce del 10/12)
 

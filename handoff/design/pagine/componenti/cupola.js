@@ -1,9 +1,10 @@
-// AstroLog · Carta del cielo: il motore della cupola (three.js, dal CDN).
+// AstroLog · Carta del cielo: il motore della cupola (three.js, copia locale).
 // Disegna il cielo vero di dati-cielo.js e lo muove: ora, viste, trascinamento, volo verso un oggetto, immagine di Aladin all'arrivo.
 // I conti di posizione sono qui perche' servono al disegno (bassa precisione); giudizi e ore arrivano dalla pagina.
 (function () {
   if (window.ALcupola) return;
-  const URL3 = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+  // three.js 0.160 sta accanto a questo file: il visualizzatore non carica script da altri siti.
+  const URL3 = (() => { const s = document.currentScript || document.querySelector('script[data-al="cupola.js"]'); return new URL('three.module.min.js', s ? s.src : location.href).href; })();
   const D = Math.PI / 180;
   const norm = a => ((a % 360) + 360) % 360;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -111,7 +112,7 @@
   async function crea(opz) {
     const THREE = await (window.__alTre || (window.__alTre = import(URL3)));
     const C = catalogo();
-    const sito = opz.sito, profilo = opz.orizzonte || (() => 0);
+    const sito = opz.sito, profilo = opz.orizzonte || (() => 0), altoP = opz.bordoAlto || null;   // v101.1: il bordo alto (terrazzo, pompeiana): null dove il cielo e' libero fino allo zenit
     const ascolta = new Set(); const emetti = e => ascolta.forEach(f => { try { f(e); } catch (x) { console.error(x); } });
     const hex = v => (window.AL && AL.hexDi ? AL.hexDi(v) : '') || '#0b0b0e';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -204,6 +205,17 @@
     const muro = new THREE.Mesh(gMuro, matMuro); muro.renderOrder = 8; locale.add(muro);
     const bordoP = []; for (let az = 0; az <= 360; az += 1.5) bordoP.push(vAltAz(az, Math.max(0, profilo(az)), 0.993));
     const matBordo = lineMat('#a6a6b0', 0.5, 0, false); const bordo = segmenti([bordoP], matBordo, 9); locale.add(bordo);
+    // v101.1 · Il bordo alto: dal bordo verso lo zenit la stessa copertura scura del muro; dove non c'e' bordo alto il cielo resta aperto
+    const tP = [], tI = [], altoL = []; let tn = 0, corsa = [];
+    if (altoP) { for (let az = 0; az <= 360; az += 1.5) { const h = altoP(az);
+        if (h == null) { if (corsa.length > 1) altoL.push(corsa); corsa = []; tn = tP.length / 3; continue; }
+        const hh = Math.min(89.5, Math.max(0, h)); tP.push(...vAltAz(az, hh, 0.994), ...vAltAz(az, 89.9, 0.994)); const i0 = tP.length / 3 - 2;
+        if (corsa.length) tI.push(i0 - 2, i0 - 1, i0 + 1, i0 - 2, i0 + 1, i0); corsa.push(vAltAz(az, hh, 0.993)); }
+      if (corsa.length > 1) altoL.push(corsa); }
+    const gTetto = new THREE.BufferGeometry(); gTetto.setAttribute('position', new THREE.Float32BufferAttribute(tP, 3)); gTetto.setIndex(tI);
+    const matTetto = new THREE.MeshBasicMaterial({ color: scuro, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
+    const tetto = new THREE.Mesh(gTetto, matTetto); tetto.renderOrder = 8; tetto.visible = tP.length > 0; locale.add(tetto);
+    const matBordoA = lineMat('#a6a6b0', 0.5, 0, false); const bordoA = segmenti(altoL.length ? altoL : [[vAltAz(0, 0, 0.99), vAltAz(0, 0, 0.99)]], matBordoA, 9); bordoA.visible = altoL.length > 0; locale.add(bordoA);
     const matGuscio = new THREE.ShaderMaterial({ uniforms: { ...U, uOp: { value: 0.5 }, uCol: { value: new THREE.Color('#7d8fe0') } }, transparent: true, depthWrite: false, blending: add, side: THREE.FrontSide,
       vertexShader: `${CLIP} varying vec3 vN, vV; varying float vA; void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vN = normalize(mat3(modelMatrix)*normal); vV = normalize(cameraPosition-wp.xyz); vA = clipA(wp.xyz); gl_Position = projectionMatrix*viewMatrix*wp; }`,
       fragmentShader: `uniform float uOp; uniform vec3 uCol; varying vec3 vN, vV; varying float vA; void main(){ float f = pow(1.0-abs(dot(normalize(vN), normalize(vV))), 3.0); gl_FragColor = vec4(uCol, f*uOp*vA); }` });
@@ -265,7 +277,7 @@
       costL.material.uniforms.uOp.value = S.mostra.cost ? (rip ? 0.24 : 0.42) : 0; eclL.material.uniforms.uOp.value = S.mostra.ecl ? 0.6 : 0;
       matAzG.uniforms.uOp.value = S.mostra.griglia ? 0.22 * (1 - cam.s) : 0; matEqG.uniforms.uOp.value = S.mostra.griglia ? 0.2 * cam.s : 0;
       matOrz.uniforms.uOp.value = lerp(0.6, 0.75, cam.s); matSuolo.uniforms.uOp.value = cam.cl * (1 - cam.s) * lerp(0.62, 1, k); suolo.visible = cam.cl * (1 - cam.s) > 0.02; matSuolo.depthWrite = cam.cl > 0.5;
-      matConca.opacity = cam.cl * k; conca.visible = matConca.opacity > 0.02; matMuro.opacity = lerp(0.34, 0.96, k) * cam.cl * (1 - cam.s); muro.visible = matMuro.opacity > 0.02; matMuro.depthWrite = k > 0.5; matBordo.uniforms.uOp.value = 0.5 * cam.cl * (1 - cam.s);
+      matConca.opacity = cam.cl * k; conca.visible = matConca.opacity > 0.02; matMuro.opacity = lerp(0.34, 0.96, k) * cam.cl * (1 - cam.s); muro.visible = matMuro.opacity > 0.02; matMuro.depthWrite = k > 0.5; matTetto.opacity = matMuro.opacity; tetto.visible = altoL.length > 0 && matTetto.opacity > 0.02; matBordoA.uniforms.uOp.value = 0.5 * cam.cl * (1 - cam.s); matBordo.uniforms.uOp.value = 0.5 * cam.cl * (1 - cam.s);
       matGuscio.uniforms.uOp.value = 0.55 * (1 - k);
     }
 

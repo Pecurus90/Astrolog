@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
-<div class="al-c-finestra__blocco-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="{{ vcls }}" onClick="{{ fuori }}"><div ref="{{ rif }}" role="dialog" aria-modal="true" aria-label="{{ titolo }}" tabIndex="-1" data-fin="1" onKeyDown="{{ tasti }}" class="{{ pcls }}">
 <sc-if value="{{ testa }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" class="al-finestra__maniglia"></span>
 <div class="al-finestra__testa"><sc-if value="{{ segno }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="al-finestra__segno">{{ segno }}</span></sc-if><span class="al-finestra__titoli"><span class="al-finestra__titolo">{{ titolo }}</span><sc-if value="{{ sottotitolo }}" hint-placeholder-val="{{ false }}"><span class="al-finestra__sottotitolo">{{ sottotitolo }}</span></sc-if></span><a href="#" onClick="{{ chiudi }}" aria-label="Chiudi" class="al-finestra__chiudi">×</a></div></sc-if>
@@ -32,7 +32,7 @@ class Component extends DCLogic {
     else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } };
   alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v84'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   renderVals() {

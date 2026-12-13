@@ -10,15 +10,15 @@
 <helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
 <sc-if value="{{ notte }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ notteOn }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="{{ formato }}" colonne="{{ colA }}" padding="{{ pad }}" gap="14" ritardo="0" etichetta="Stanotte" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
 <div class="al-plan__riga-85">
-<div class="al-plan__colonna-66"><span class="al-plan__testo-117">{{ notte.titolo }}</span><span class="al-plan__testo-118">{{ notte.sub }}</span><a class="al-bottone al-bottone--testo al-bottone--piccolo al-plan__testo-119" href="Meteo.dc.html">Meteo di stanotte ↗</a></div>
-<span class="al-plan__colonna-67"><b class="al-plan__testo-120">{{ notte.ore }}</b><span class="al-plan__testo-121">{{ notte.oreL }}</span></span>
+<div class="al-plan__colonna-66"><span class="al-testo al-testo--titolo al-testo--forte">{{ notte.titolo }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ notte.sub }}</span><a class="al-bottone al-bottone--testo al-bottone--piccolo al-plan__testo-119" href="Meteo.dc.html">Meteo di stanotte ↗</a></div>
+<span class="al-plan__colonna-67"><b class="al-testo al-testo--numero-grande al-testo--di-fila">{{ notte.ore }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ notte.oreL }}</span></span>
 </div>
 <div class="al-plan__griglia-17">
-<div class="al-plan__blocco-42" style="height:{{ notte.h }}"><sc-for list="{{ notte.yl }}" as="y" hint-placeholder-count="4"><span class="al-plan__strato-79" style="top:{{ y.y }}">{{ y.l }}</span></sc-for></div>
-<div class="al-plan__colonna-68">
+<div class="al-comune__blocco-15 al-testo al-testo--micro al-testo--tenue" style="height:{{ notte.h }}"><sc-for list="{{ notte.yl }}" as="y" hint-placeholder-count="4"><span class="al-comune__strato-4" style="top:{{ y.y }}">{{ y.l }}</span></sc-for></div>
+<div class="al-colonna al-spazio-2 al-riducibile">
 <svg class="al-plan__grafico-6" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="{{ notte.aria }}" style="height:{{ notte.h }}">
 <rect sc-camel-x="{{ notte.bx }}" y="0" sc-camel-width="{{ notte.bw }}" height="200" fill="var(--carta-2)"></rect>
-<sc-if value="{{ notte.dOrz }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ notte.dOrz }}" fill="var(--traccia)"></path></sc-if>
+<sc-if value="{{ notte.dOrz }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ notte.dOrz }}" fill="var(--traccia)"></path></sc-if><sc-if value="{{ notte.dAlto }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ notte.dAlto }}" fill="var(--traccia)"></path></sc-if>
 <line x1="0" x2="600" sc-camel-y1="{{ notte.ym }}" sc-camel-y2="{{ notte.ym }}" stroke="var(--tenue)" stroke-width="1" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"></line>
 <line x1="0" x2="600" sc-camel-y1="{{ notte.y0 }}" sc-camel-y2="{{ notte.y0 }}" stroke="var(--linea)" stroke-width="1" vector-effect="non-scaling-stroke"></line>
 <sc-if value="{{ notte.dLuna }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ notte.dLuna }}" fill="none" stroke="var(--luna-linea)" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"></path></sc-if>
@@ -27,29 +27,29 @@
 <sc-if value="{{ notte.mer }}" hint-placeholder-val="{{ false }}"><line sc-camel-x1="{{ notte.mer.x }}" sc-camel-x2="{{ notte.mer.x }}" y1="0" y2="200" stroke="var(--accento)" stroke-width="1.5" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"></line></sc-if>
 <line sc-camel-x1="{{ notte.x }}" sc-camel-x2="{{ notte.x }}" y1="0" y2="200" stroke="var(--testo)" stroke-width="1.5" vector-effect="non-scaling-stroke"></line>
 </svg>
-<div class="al-plan__blocco-43"><sc-for list="{{ notte.ore12 }}" as="o" hint-placeholder-count="7"><span class="al-plan__strato-80" style="left:{{ o.x }}">{{ o.l }}</span></sc-for></div>
+<div class="al-comune__blocco-12 al-testo al-testo--micro al-testo--tenue"><sc-for list="{{ notte.ore12 }}" as="o" hint-placeholder-count="7"><span class="al-comune__strato-3" style="left:{{ o.x }}">{{ o.l }}</span></sc-for></div>
 </div>
 </div>
-<div class="al-plan__riga-86">
-<span class="al-plan__riga-87"><i class="al-plan__testo-122" aria-hidden="true"></i>{{ notte.legUtile }}</span>
-<span class="al-plan__riga-87"><i class="al-plan__testo-123" aria-hidden="true"></i>il resto della notte</span>
-<span class="al-plan__riga-87"><i class="al-plan__testo-124" aria-hidden="true"></i>Luna</span>
-<span class="al-plan__riga-87"><i class="al-plan__testo-125" aria-hidden="true"></i>orizzonte del sito</span>
-<sc-if value="{{ notte.mer }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-87"><i class="al-plan__testo-126" aria-hidden="true"></i>{{ notte.mer.leg }}</span></sc-if>
-<span class="al-plan__riga-87"><i class="al-plan__testo-127" aria-hidden="true"></i>buio astronomico</span>
+<div class="al-ric__legenda al-testo al-testo--nota al-testo--tenue">
+<span class="al-riga al-spazio-2"><i class="al-plan__testo-122" aria-hidden="true"></i>{{ notte.legUtile }}</span>
+<span class="al-riga al-spazio-2"><i class="al-plan__testo-123" aria-hidden="true"></i>il resto della notte</span>
+<span class="al-riga al-spazio-2"><i class="al-plan__testo-124" aria-hidden="true"></i>Luna</span>
+<span class="al-riga al-spazio-2"><i class="al-plan__testo-125" aria-hidden="true"></i>orizzonte del sito</span>
+<sc-if value="{{ notte.mer }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-2"><i class="al-plan__testo-126" aria-hidden="true"></i>{{ notte.mer.leg }}</span></sc-if>
+<span class="al-riga al-spazio-2"><i class="al-plan__testo-127" aria-hidden="true"></i>buio astronomico</span>
 </div>
-<div class="al-plan__griglia-18">
-<sc-for list="{{ notte.righe }}" as="r" hint-placeholder-count="4"><span class="al-plan__colonna-69"><span class="al-plan__testo-121">{{ r.l }}</span><b class="al-plan__testo-128">{{ r.v }}</b></span></sc-for>
+<div class="al-plan__griglia-18 al-separato">
+<sc-for list="{{ notte.righe }}" as="r" hint-placeholder-count="4"><span class="al-finestra__titoli"><span class="al-testo al-testo--nota al-testo--tenue">{{ r.l }}</span><b class="al-testo al-testo--forte">{{ r.v }}</b></span></sc-for>
 </div>
 </dc-import></sc-if></sc-if>
 <sc-if value="{{ anno }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="{{ formato }}" colonne="{{ colB }}" padding="{{ pad }}" gap="14" ritardo="60" etichetta="Periodo migliore" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
-<div class="al-plan__colonna-70"><span class="al-plan__testo-117">Periodo migliore</span><span class="al-plan__testo-118">{{ anno.sub }}</span></div>
-<b class="al-plan__testo-129">{{ anno.periodo }}</b>
+<div class="al-colonna al-spazio-2"><span class="al-testo al-testo--titolo al-testo--forte">Periodo migliore</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ anno.sub }}</span></div>
+<b class="al-testo al-testo--grande al-testo--forte">{{ anno.periodo }}</b>
 <div class="al-plan__griglia-19" role="img" aria-label="{{ anno.aria }}">
-<sc-for list="{{ anno.mesi }}" as="m" hint-placeholder-count="12"><div class="al-plan__colonna-71"><span class="al-plan__testo-130">{{ m.v }}</span><span class="al-plan__testo-131" style="height:{{ m.h }};background:{{ m.bg }};box-shadow:{{ m.ring }}"></span></div></sc-for>
+<sc-for list="{{ anno.mesi }}" as="m" hint-placeholder-count="12"><div class="al-plan__colonna-71"><span class="al-testo al-testo--micro al-testo--tenue al-testo--di-fila">{{ m.v }}</span><span class="al-plan__testo-131 al-c-cielo-notte__barra {{ m.cl }}" style="height:{{ m.h }}"></span></div></sc-for>
 </div>
-<div class="al-plan__griglia-20"><sc-for list="{{ anno.mesi }}" as="m" hint-placeholder-count="12"><span class="al-plan__colonna-72" style="color:{{ m.lc }};font-weight:{{ m.fw }}"><span>{{ m.l }}</span><span aria-hidden="true">{{ m.ok }}</span></span></sc-for></div>
-<span class="al-plan__testo-132">{{ anno.nota }}</span>
+<div class="al-plan__griglia-20 al-testo al-testo--micro"><sc-for list="{{ anno.mesi }}" as="m" hint-placeholder-count="12"><span class="al-colonna al-spazio-1 al-c-cielo-notte__mese {{ m.cl }}"><span>{{ m.l }}</span><span aria-hidden="true">{{ m.ok }}</span></span></sc-for></div>
+<span class="al-testo al-testo--nota al-testo--tenue">{{ anno.nota }}</span>
 </dc-import></sc-if>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:460},&quot;notte&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;anno&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;colA&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;8&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;colB&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;4&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;pad&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;24px 28px&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;notteOn&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}"></script>

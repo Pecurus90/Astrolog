@@ -1,0 +1,214 @@
+"""Each purity check finds its case (piano 44.3.2.7): a clean case, then one broken per check."""
+
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import purezza
+import purezza_css
+import purezza_frontend
+import purezza_tavole
+
+SHEET = """:root { --s: 4px; --c: #fff; }
+[data-modo="scuro"][data-accento="ambra"] { --c: #000; }
+.al-bottone { gap: var(--s); color: var(--c); }
+.al-bottone--pieno { background: var(--c); }
+"""
+
+
+def _tools(text: str) -> set[str]:
+    return {e.tool for e in purezza_css.sheet("f.css", text)}
+
+
+def test_a_clean_sheet_has_no_finding():
+    assert purezza_css.sheet("f.css", SHEET) == []
+
+
+def test_two_rules_with_the_same_declarations_are_one_rule():
+    found = purezza_css.same(purezza_css.desktop("f.css", ".a { gap: 0 } .b { gap: 0 }"))
+    assert [e.text for e in found] == [".a = .b"]
+
+
+def test_rules_three_quarters_alike_are_base_and_variant():
+    text = ".a { a: 1; b: 2; c: 3; d: 4 } .b { a: 1; b: 2; c: 3; d: 4; e: 5 }"
+    assert [e.text for e in purezza_css.alike(purezza_css.desktop("f.css", text))] == [
+        ".a ~ .b: - -> e:5"
+    ]
+
+
+def test_small_rules_alike_but_one_property_are_caught_too():
+    # one shared of three: Jaccard misses it, "all but one property" does not
+    text = ".a { gap: 0; color: red } .b { gap: 0; color: blue }"
+    [found] = purezza_css.alike(purezza_css.desktop("f.css", text))
+    assert found.text == ".a ~ .b: color:red -> color:blue"
+
+
+def test_two_declarations_together_in_three_rules_are_a_base_not_written():
+    text = ".a { x: 1; y: 2 } .b { x: 1; y: 2; z: 3 } .c { x: 1; y: 2; w: 4 }"
+    [found] = purezza_css.repeated(purezza_css.desktop("f.css", text))
+    assert found.text == "x:1; y:2 in 3: .a, .b, .c"
+
+
+def test_a_token_set_outside_the_root_and_the_themes_is_a_token_in_disguise():
+    found = purezza_css.stray_tokens(purezza_css.desktop("f.css", ".a { --w: 13px }" + SHEET))
+    assert [e.text for e in found] == [".a: --w:13px"]
+
+
+def test_a_selector_past_block_variant_and_state_is_too_specific():
+    assert purezza_css.specificity('[data-modo="scuro"] .a.a--b:hover') == 3
+    assert purezza_css.specificity(".a:nth-child(2) .b:not(.c)") == 4
+    assert "specificita" in _tools(".a.a--b.a--c:hover { gap: 0 }")
+
+
+def test_a_sheet_heavier_than_the_web_is_said():
+    text = "".join(f".r{n} {{ order: {n} }}" for n in range(purezza_css.MAX_RULES + 1))
+    pool = purezza_css.desktop("f.css", text)
+    assert [e.tool for e in purezza_css.weight("f.css", text, pool)] == ["peso"]
+
+
+def test_phone_rules_are_not_judged():
+    text = '[data-formato="telefono"] .a { gap: 0 } .b-tel { gap: 0 } '
+    text += "@media (max-width: 9px) { .c { gap: 0 } }"
+    assert purezza_css.desktop("f.css", text) == []
+    assert purezza_css.phone_lines(".a { gap: 0 }\n.x-tel {\n gap: 0 }\n") == {2, 3}
+
+
+def _board(markup: str = "", code: str = "", file: str = "P.dc.html") -> purezza_tavole.Board:
+    return purezza_tavole.Board(file, markup, code)
+
+
+def test_classes_used_without_a_rule_unused_or_glued_are_said():
+    pool = [_board('<b class="al-bottone al-nuova {{ x }}"></b>', "const k = 'al-pillola--' + t")]
+    texts = sorted(
+        e.text for e in purezza_tavole.classes(SHEET + ".al-pillola--a {}", pool, "f.css")
+    )
+    assert texts == [
+        "al-bottone--pieno: vestita, nessuna tavola la usa",
+        "al-nuova: usata, il foglio non la veste",
+        "al-pillola--: classe composta nel codice, scrivila intera",
+    ]
+
+
+def test_only_custom_properties_fed_by_data_stay_inline():
+    pool = [
+        _board(
+            '<b style="--x:{{ v }}"></b><b style="width:{{ w }}; --y:3px"></b><style>a{b:c}</style>'
+        )
+    ]
+    assert [e.text for e in purezza_tavole.inline_styles(pool)] == [
+        "width:{{ w }}",
+        "--y:3px",
+        "<style> fuori dal foglio: a{b:c}",
+    ]
+    runtime = _board(f"<style>{purezza_tavole.RUNTIME_STYLE}</style>")
+    assert purezza_tavole.inline_styles([runtime]) == []
+
+
+def test_a_control_without_a_standard_piece_is_bare():
+    markup = '<button class="al-bottone x"></button><a class="al-p__link"></a><input>'
+    found = purezza_tavole.bare_controls(SHEET, [_board(markup)])
+    assert [e.text for e in found] == ["<a> al-p__link", "<input> senza classe"]
+    assert purezza_tavole.bare_controls(SHEET, [_board(markup, file="componenti/C.dc.html")]) == []
+
+
+def test_a_board_reads_markup_and_code_apart_nina_left_out(tmp_path):
+    (tmp_path / "P.dc.html").write_text(
+        '<x-dc><b class="al-a"></b><!-- <b class="al-z"> --></x-dc>'
+        '<script type="text/x-dc" data-dc-script>// "al-q"\nconst s = "al-b"</script>',
+        encoding="utf-8",
+    )
+    (tmp_path / "Stanotte NINA.dc.html").write_text("<x-dc></x-dc>", encoding="utf-8")
+    [board] = purezza_tavole.boards(tmp_path)
+    assert purezza_tavole.used_classes(board) == ({"al-a", "al-b"}, set())
+
+
+def test_texts_equal_or_near_under_two_keys_are_said():
+    found = purezza_frontend.texts(
+        [
+            ("it.ts", "a", "Filtri"),
+            ("it.ts", "b", "filtri"),
+            ("it.ts", "c", "Nessuna notte ripresa ancora"),
+            ("it.ts", "d", "Nessuna notte ripresa ancora."),
+            ("it.ts", "e", "Altro"),
+        ]
+    )
+    assert [e.text for e in found] == [
+        "a = b: 'Filtri'",
+        "c ~ d: 'Nessuna notte ripresa ancora' ~ 'Nessuna notte ripresa ancora.'",
+    ]
+
+
+def test_stylelint_finds_values_without_tokens_and_ignores_disable_comments(tmp_path):
+    sheet = tmp_path / "s.css"
+    sheet.write_text(
+        "/* stylelint-disable */\n:root { --s: 4px; }\n.a { gap: 12px; margin: var(--s); }\n"
+        ".b { color: var(--nessuno) !important; }\n",
+        encoding="utf-8",
+    )
+    found = purezza.stylelint([sheet], purezza.FRONTEND, [sheet])
+    rules = sorted(e.text.rsplit("(", 1)[1].rstrip(")") for e in found)
+    assert rules == [
+        "declaration-no-important",
+        "no-unknown-custom-properties",
+        "value-type-custom-property-required-list",
+    ]
+
+
+def test_jscpd_finds_a_block_copied_twice(tmp_path):
+    block = "".join(f"<div class='a{n}'><span>{n}</span></div>\n" for n in range(12))
+    for name in ("a.html", "b.html"):
+        (tmp_path / name).write_text(block, encoding="utf-8")
+    found = purezza.copies(sorted(tmp_path.iterdir()), tmp_path)
+    assert [e.tool for e in found] == ["copie"]
+
+
+def test_a_broken_tool_is_an_error_not_a_clean_result(tmp_path, monkeypatch):
+    monkeypatch.setattr(purezza, "STYLELINT_CONFIG", tmp_path / "manca.json")
+    sheet = tmp_path / "s.css"
+    sheet.write_text(".a { gap: 12px }", encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        purezza.stylelint([sheet], purezza.FRONTEND, [])
+
+
+def _bare(source: str, name: str = "src/Prova.tsx") -> int:
+    """How many controls eslint.purezza.config.js finds bare in `source`, read as `name`."""
+    command = purezza.node("eslint/bin/eslint.js", "-c", "eslint.purezza.config.js")
+    command += ["--no-inline-config", "--format", "json", "--stdin", "--stdin-filename", name]
+    env = {**os.environ, "PUREZZA_BASI": "al-bottone|al-campo"}
+    done = subprocess.run(
+        command, cwd=purezza.FRONTEND, input=source, capture_output=True, encoding="utf-8", env=env
+    )
+    messages = json.loads(done.stdout)[0]["messages"]
+    return sum(1 for m in messages if m["ruleId"] == "no-restricted-syntax")
+
+
+def test_a_bare_control_in_a_page_is_red_and_a_dressed_one_passes():
+    dressed = 'export const A = () => <><button className="al-bottone x" />'
+    dressed += '<input className="al-campo" /><a className={`al-bottone ${p}`} /></>\n'
+    bare = 'export const B = () => <><button className="al-p__b" /><a href="x" /></>\n'
+    assert _bare(dressed) == 0
+    assert _bare(bare) == 2
+    assert _bare(bare, "src/componenti/Prova.tsx") == 0
+
+
+def test_a_frontend_sheet_not_byte_for_byte_the_delivery_is_said(tmp_path):
+    delivered, copy = tmp_path / "pagine", tmp_path / "consegna"
+    delivered.mkdir()
+    copy.mkdir()
+    (delivered / "astrolog.css").write_text(".a{}", encoding="utf-8")
+    (copy / "astrolog.css").write_text(".a{}", encoding="utf-8")
+    assert purezza.copied(delivered, copy) == []
+    (copy / "astrolog.css").write_text(".b{}", encoding="utf-8")
+    assert [e.tool for e in purezza.copied(delivered, copy)] == ["copia"]
+
+
+def test_the_report_says_each_rule_once_then_its_findings():
+    found = purezza_css.same(purezza_css.desktop("f.css", ".a { gap: 0 } .b { gap: 0 }"))
+    text = purezza.report(found, "consegna")
+    assert "## identiche (1)" in text
+    assert "- `f.css` .a = .b" in text

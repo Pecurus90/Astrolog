@@ -1,0 +1,139 @@
+"""Purity of Design's boards (piano 44.3.2.7): classes, inline styles, bare controls.
+
+A board is a `.dc.html` page: markup in `<x-dc>`, code in `<script data-dc-script>`, data in
+`componenti/*.js`. Read as text, never run. NINA boards wait for the plugin and stay out.
+"""
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from purezza_css import PHONE, defined_classes
+from voce import Entry
+
+MARKUP = re.compile(r"<x-dc>(.*?)</x-dc>", re.S)
+SCRIPT = re.compile(r"<script[^>]*data-dc-script[^>]*>(.*?)</script>", re.S)
+STYLE_BLOCK = re.compile(r"<style>(.*?)</style>", re.S)
+STYLE_ATTR = re.compile(r'\bstyle="([^"]*)"')
+CLASS_ATTR = re.compile(r'\bclass(?:e)?="([^"]*)"')
+TEMPLATE = re.compile(r"\{\{.*?\}\}")
+CONTROL = re.compile(r"<(button|a|select|input|textarea)\b([^>]*)>")
+STRING = re.compile(r"""(['"`])((?:\\.|(?!\1).)*)\1""")
+CLASS_NAME = re.compile(r"^al-[a-z0-9_-]+$")
+# The runtime's own rule: imported components draw no box of their own (support.js, not ported).
+RUNTIME_STYLE = '[data-sc-name^="componenti/"]{display:contents}'
+LEFT_OUT = re.compile(r"NINA")
+
+
+@dataclass(frozen=True)
+class Board:
+    """One file of the delivery: its path from the delivery root, markup and code."""
+
+    file: str
+    markup: str
+    code: str
+
+
+def _without_comments(code: str) -> str:
+    code = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
+    return re.sub(r"(?m)(^|[^:\\'\"])//.*$", r"\1", code)
+
+
+def boards(root: Path) -> list[Board]:
+    """Every board and data file of a delivery, NINA boards out."""
+    found = []
+    for path in sorted(root.rglob("*.html")) + sorted(root.rglob("componenti/*.js")):
+        file = path.relative_to(root).as_posix()
+        if LEFT_OUT.search(file):
+            continue
+        text = path.read_text(encoding="utf-8")
+        if path.suffix == ".js":
+            found.append(Board(file, "", _without_comments(text)))
+            continue
+        markup = MARKUP.search(text)
+        code = SCRIPT.search(text)
+        found.append(
+            Board(
+                file,
+                re.sub(r"<!--.*?-->", "", markup.group(1) if markup else text, flags=re.S),
+                _without_comments(code.group(1)) if code else "",
+            )
+        )
+    return found
+
+
+def used_classes(board: Board) -> tuple[set[str], set[str]]:
+    """Classes written in full, and the prefixes a class is glued to (`'al-x--' + v`)."""
+    words = []
+    for written in CLASS_ATTR.findall(board.markup):
+        words += TEMPLATE.sub(" ", written).split()
+    for _, inside in STRING.findall(board.code):
+        words += inside.replace("${", " ${").split()
+    tokens = {w for w in words if w.startswith("al-")}
+    glued = {w for w in tokens if w.endswith(("-", "_"))}
+    return {w for w in tokens - glued if CLASS_NAME.match(w)}, glued
+
+
+def classes(sheet_text: str, pool: list[Board], sheet_file: str) -> list[Entry]:
+    """Classes used and not dressed, dressed and not used, glued from pieces."""
+    defined = defined_classes(sheet_text)
+    used: set[str] = set()
+    pieces: set[str] = set()
+    found = []
+    for board in pool:
+        written, glued = used_classes(board)
+        used |= written
+        pieces |= glued
+        found += [
+            Entry("classi", (board.file,), f"{c}: usata, il foglio non la veste")
+            for c in sorted(written - defined)
+        ]
+        found += [
+            Entry("classi", (board.file,), f"{p}: classe composta nel codice, scrivila intera")
+            for p in sorted(glued)
+        ]
+    # a class reached by a glued piece is said once, with the piece
+    unused = sorted(
+        c for c in defined - used if not PHONE.search(c) and not c.startswith(tuple(pieces))
+    )
+    return found + [
+        Entry("classi", (sheet_file,), f"{c}: vestita, nessuna tavola la usa") for c in unused
+    ]
+
+
+def inline_styles(pool: list[Board]) -> list[Entry]:
+    """style= setting a property: only custom properties fed by data (`--x:{{ v }}`) stay."""
+    found = []
+    for board in pool:
+        for written in STYLE_ATTR.findall(board.markup):
+            for declaration in filter(None, (d.strip() for d in written.split(";"))):
+                if not (declaration.startswith("--") and "{{" in declaration):
+                    found.append(Entry("stile-in-linea", (board.file,), declaration))
+        for block in STYLE_BLOCK.findall(board.markup):
+            rest = block.replace(RUNTIME_STYLE, "").strip()
+            if rest:
+                found.append(
+                    Entry("stile-in-linea", (board.file,), f"<style> fuori dal foglio: {rest}")
+                )
+    return found
+
+
+def standard_bases(sheet_text: str) -> set[str]:
+    """The standard pieces: classes of the sheet that are neither elements nor variants."""
+    return {c for c in defined_classes(sheet_text) if "__" not in c and "--" not in c}
+
+
+def bare_controls(sheet_text: str, pool: list[Board]) -> list[Entry]:
+    """Buttons, links, menus and fields of a page without a standard piece's class."""
+    bases = standard_bases(sheet_text)
+    found = []
+    for board in pool:
+        if board.file.startswith("componenti/"):
+            continue
+        for tag, attributes in CONTROL.findall(board.markup):
+            written = CLASS_ATTR.search(attributes)
+            names = set(TEMPLATE.sub(" ", written.group(1)).split()) if written else set()
+            if not names & bases:
+                said = written.group(1) if written else "senza classe"
+                found.append(Entry("nudi", (board.file,), f"<{tag}> {said}"))
+    return found

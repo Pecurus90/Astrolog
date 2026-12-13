@@ -13,6 +13,280 @@ Le decisioni del vecchio sistema (fino alla v38) stanno in
 4. Carta «È stagione» nella Dashboard (progetti salvati, per priorita').
 5. Poi si cancellano le tavole di prova: `Planner proposte`, `Telefono comandi`, `Telaio vivo` (restano `Planner telefono` e `Planner desktop` come riferimento finche' il porting non e' fatto).
 
+## v137 — Scala degli spazi e degli angoli, impaginazione (13/12/2026, Marco)
+
+- Spazi `--s-1…9`: 2 · 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Ogni distanza, margine e margine interno del foglio (2575) e dei valori di impaginazione nel codice (207, più Carta e Scheletro) è portato al più vicino (Marco: sotto i 10 px non si vede): 3 → 4, 5–6 → 4 o 8, 10 → 8 (12 nei margini interni), 14 → 12 (16 nei margini interni), 18–20 → 16 o 24, 28 → 24 (32 nei margini interni), 36–40 → 32 o 48. Restano liberi 0–1,5 px, oltre 64 px e `calc()`.
+- Angoli `--r-1…7`: 4 · 8 · 12 · 18 · 24 · 28 · 36 (264 angoli portati alla scala); pillola 999px e tondo 50% restano; `--r-cornice` 44 per la cornice del telefono nelle tavole.
+- Impaginazione nel design system: `al-riga` (+ `--in-alto`, `--base`, `--in-basso`, `--estesa`), `al-colonna` (+ `--a-sinistra`, `--al-centro`, `--a-destra`), `al-spazio-1…6`, `al-a-capo`, `al-tra`, `al-centra`, `al-in-fondo`, `al-flessibile`, `al-fisso`, `al-riducibile`, `al-a-destra`. 294 classi di sola struttura (identiche fra pagine a parte il nome) sostituite e tolte; il risultato è uguale al pixel sulle 13 pagine confrontate.
+- `controllo.py`: una misura fuori scala è un errore.
+- Resta per pagina la struttura che non è un pezzo ripetuto (griglie con colonne proprie, larghezze, posizioni, stati) e le classi di aspetto: da guardare nel ripasso pagina per pagina.
+
+## v136 — Pezzi che mancavano nel design system (13/12/2026, Marco)
+
+- **Riquadro interno** `al-interno` (fondo carta-2, angoli 18): prima rifatto in 96 classi con angoli da 14 a 22; ora quelle classi tengono solo la loro struttura.
+- **Separatore** `al-separato` (linea sopra): prima in 99 classi.
+- Tutti e due a peso zero (`:where`): una variante o uno stato della pagina li può cambiare.
+- **Titolo di pagina** `al-titolo-pagina` (34 · 600, 28 sul telefono): uno per pagina, uguale ovunque (Torre, Statistiche, Selezione dei frame, Primo avvio, Attrezzatura, Misure dei frame, Planner senza carta). Prima ogni pagina aveva il suo, da 24 a 34.
+- **Testata di pagina** `al-testata-pagina` (titolo e riga sotto in linea) e **testata di carta** `al-testata`, `__testi`, `__fine` (nome e riga sotto a sinistra, stato a destra): usate nella Torre; le altre pagine le prendono nel ripasso.
+
+## v135 — Una sola scala dei testi (13/12/2026, Marco)
+
+- Prima: 27 dimensioni e 82 combinazioni dimensione/peso, ripetute pagina per pagina. Ora 11 dimensioni (token `--t-micro` 11, `--t-nota` 12, `--t-piccolo` 13, `--t-testo` 14, `--t-medio` 16, `--t-grande` 18, `--t-titolo` 22, `--t-titolo-grande` 28, `--t-numero` 34, `--t-numero-grande` 44, `--t-numero-enorme` 64). Le dimensioni vicine sono state unite (Marco: differenze di pochi pixel non contano): 9–11 → 11, 15 → 14, 17 → 16, 19–20 → 18, 24 → 22, 26–32 → 28, 36–40 → 34, 48 → 44, 56 → 64.
+- Classi del design system: `al-testo` + una dimensione (`al-testo--nota`, …) + peso (`--forte` 600, `--leggero` 300, `--normale` 400) + tono (`--tenue`, `--pieno`) + riga (`--compatto`, `--una-riga`, `--di-fila`). I pesi 500 e 700 diventano 600.
+- Sostituite nelle pagine e nei componenti: 835 classi in tutto (elenco in `docs/scala-testi-mappa.json`): quelle che facevano solo testo sono tolte, alle miste resta solo la struttura. Restano con la dimensione nella loro regola: i pezzi del design system (bottoni, pillole, scelte, finestra), le varianti di stato e del telefono, e i testi con un colore che non è testo/tenue (accento, cielo, avviso): tutti usano i token.
+- `controllo.py`: una dimensione fuori scala è un errore.
+
+## v133 — Prima si riusa, poi si aggiunge (13/12/2026, Marco)
+
+- La Torre di controllo v132 era un porting meccanico: stili spostati in 89 classi nuove invece di riusare i pezzi che c'erano. Rifatta coi componenti: misure con le tessere del riepilogo (TesseraMisura, piccola), prossimi passi, ultimo errore e avviso, attrezzatura e diario con l'elenco degli eventi della notte di Meteo (Eventi), il piano di stanotte con Avanzamento (anello, filtri, frame fatti su previsti, posa), stato con Pillola, avvisi con Avviso.
+- Due componenti nuovi, estratti da dove erano scritti a mano: TesseraMisura (da MisureFrame) ed Eventi (da Meteo). MisureFrame e Meteo ora li usano.
+- `controllo.py` conta le classi usate da una pagina sola: sopra 45 la pagina va nell'elenco RIUSO, da ripassare cercando i componenti. Oggi ci sono 12 pagine (Sistema esclusa: è la vetrina).
+- Persi nella Torre: il pallino che pulsa su «in corso» (Pillola non anima) e le tacche della serie di Ricerca (ora frame fatti su previsti nel piano).
+
+## v132 — Torre di controllo sì, schermate del plugin N.I.N.A. dopo (13/12/2026, Marco)
+
+- La Torre di controllo (pagina di AstroLog) passa sul design system ora, col disegno attuale; si amplierà coi componenti standard quando i dati del plugin saranno fermi.
+- Stanotte NINA, Ricerca NINA e Opzioni NINA sono schermate del plugin dentro N.I.N.A. (WPF, solo scuro, accento ambra): restano come sono e si portano col plugin, che è in lavorazione.
+
+## v128 — Piano della notte resta a Claude Code (13/12/2026, Marco)
+
+- Il Piano della notte non lo porta Claude Design: è ancora in lavorazione altrove. Lo porterà Claude Code quando sarà il suo turno, con le stesse regole (solo componenti standard, testi minimali, `controllo.py` a 0).
+- Pillola ha tre esiti nuovi: `scelta` (da applicare), `contorno` (senza risposta), `contorno accento` (cambiata). Da confermare li usa al posto delle sue pillole a mano.
+
+## v122 — Consegna a Claude Code: solo componenti standard (13/12/2026, Marco)
+
+- Nella consegna finale si dice a Claude Code che ogni aggiustamento lato app riusa i componenti standard del design system; se manca un pezzo si aggiunge al design system, non alla pagina. Scritto in testa a `per-claude-code-porting.md`.
+
+## v121b — Controllo automatico prima di dire «fatto» (13/12/2026, Marco)
+
+- `docs/controllo.py` controlla le pagine portate: sintassi, classi senza regola, `style=` fissi, Pillola e RigaElenco fatte a mano, testi vietati («simulati», aiuti), const mai usate, nomi della tavola senza origine, classi morte nel foglio, graffe.
+- Si gira prima di ogni «fatto» e prima di ogni pubblicazione: deve dare 0 errori. Le righe «VEDI» (colori in linea che vengono dai dati) si guardano a occhio.
+- Ogni pagina portata si aggiunge all'elenco `PORTATE` in testa al file.
+- Uso: `python3 docs/controllo.py pagine` (anche per Claude Code).
+
+## v121 — Ordine del piano e pianificatori minimali (13/12/2026, Marco)
+
+- **Piano:** prima Stanotte, poi le Pose; i Mesi buoni in fondo.
+- **Sistema solare ed Eventi:** stessa regola v119; testi minimali (utenti tecnici), niente aiuti o spiegazioni.
+
+## v120 — Lista e piano (13/12/2026, Marco)
+
+- **Lista riducibile:** ▴ nella lista la riduce al bottone «Migliori di stanotte», il cielo prende lo spazio; il bottone la riapre.
+- **Prima la scheda, poi il piano:** clic su un oggetto della lista (o del cielo) apre la scheda a sinistra della lista; «Pianifica» fa il volo e apre il piano. Senza 3D il piano si apre subito.
+- **Prova a clic per ogni pagina portata:** oltre a guardarla, si clicca ogni comando (aprire, chiudere, cambiare vista, passare al piano) e si controlla che cambi quello che deve.
+
+## v119 — Regola fissa per tutte le pagine (13/12/2026, Marco: «per tutte le pagine che faremo e quelle fatte prima»)
+
+- **Standard sempre:** solo componenti del design system; nelle barre tutte le misure a 40 px (sul telefono 44); niente colori o misure in linea se non dai dati; nessuna classe senza regola, nessun codice o classe morta. Se manca un pezzo si aggiunge al design system (v119: RigaElenco, `al-campo--medio`, `al-tendina--medio`).
+- **Testi di una riga:** niente descrizioni o spiegazioni sotto i titoli; il sottotitolo e' il dato. Es.: la lista dice solo «Cima Ekar». Le spiegazioni lunghe non stanno nelle pagine.
+- **Planner cielo profondo:** la lista sta in una colonna fissa a destra, sempre aperta; il piano tiene tutto nel pannello laterale (anche «Stanotte»), sul campo restano solo la barra in alto e il righello.
+- Ogni pagina portata ha la sua sezione in `per-claude-code-modifiche.md` (testi, classi, elementi).
+
+## v118 — Pagine tirate a lucido (13/12/2026, Marco: «classi tutte definite, codice morto tolto»)
+
+- **Una misura per le barre:** le scelte (segmentato) sono alte 40 px; Filtri e i bottoni accanto si allineano a 40 (nuovo `al-bottone--medio`). Le scelte di un gruppo radio sul cielo sono sempre segmentate.
+- **Stati dei bottoni senza colori in linea:** scelta premuta `aria-pressed` (`al-bottone--scelta`), azione principale `al-bottone--pieno`, «acceso» (es. setup virtuale in prova) `data-acceso="true"`, disabilitato `aria-disabled`.
+- **Pillole sempre dal componente Pillola**, anche quando l'esito arriva dal codice.
+- **Regola per ogni pagina portata:** nessuna classe usata senza regola, nessun style= fisso (in linea solo i valori dai dati: posizioni, misure, colori dei dati), nessuna chiave del return senza uso nella tavola, nessuna classe del foglio senza uso. Controllo coi tre script `pulizia.py`, `chiavi.py`, `inusate.py`.
+
+## v117 — Planner cielo profondo: tutto in alto (13/12/2026, Marco)
+
+- **Comandi in alto.** Nella barra in alto: viste, Stanotte / Le mie riprese, «Mostra», zoom − +. A destra: ricerca e Criteri, e sotto il bottone «Migliori di stanotte» col numero (si apre la lista) e «Nascondi i numeri». In basso restano la legenda, larga quanto il cielo, e la barra dell'ora.
+- **Crediti in una pagina loro** (`Crediti.dc.html`, voce «Crediti» nel menu Altro): cielo e immagini, dati e servizi, programmi, con link. Sul Planner non ci sono piu' crediti; restano solo gli avvisi utili: «Carico l'immagine di Aladin…», «Aladin non risponde: resta il cielo disegnato» (nella legenda) e «<survey> copre solo <zona>: resta DSS2» sotto l'immagine.
+- **Registro per Claude Code** (sua richiesta): `docs/per-claude-code-modifiche.md`, una sezione per pagina portata, con testi tolti o riscritti, classi vecchia → nuova, elementi tolti, spostati, aggiunti. Si aggiorna a ogni pagina.
+- Il telefono tiene la sua striscia e il suo «Cosa mostrare»; i crediti sono tolti anche li'.
+
+## v116 — Planner: cielo 3D e «Mostra» (13/12/2026, Marco)
+
+- **three.js dentro il progetto.** Il visualizzatore blocca gli script di altri siti: three.js 0.160 (MIT) sta in `componenti/three.module.min.js` e cupola.js lo prende accanto a se'. Se il browser non ha WebGL il messaggio lo dice (prima diceva «serve la rete»).
+- **«Mostra».** Pianeti, Luna e Sole, Costellazioni, Via Lattea, Eclittica, Griglia, Nomi stanno in un pannello che si apre dal bottone «Mostra» (lo stesso di «Criteri», col numero dei livelli accesi), in colonna a sinistra, a spunta. Resta aperto mentre si scelgono; si chiude toccando il cielo o scegliendo un oggetto. Sul telefono lo stesso pannello dal bottone gia' presente.
+- **Tolta la riga** «Cerca un oggetto e premi «Pianifica»: il piano si apre sull'immagine di Aladin».
+- **Niente vetro anche nei fondi:** barre delle scelte, legenda, striscia «sulla carta», barra dell'ora, avvisi e pannelli dei due componenti del Planner hanno il fondo carta, testo e bordo standard. Tolti `--vetro`, `--vetro-bordo`, `--vetro-filtro`, `--cielo-velo`, `al-bottone--velo`.
+- Le immagini di Aladin, del Sole e della Luna arrivano da altri siti: nel visualizzatore del design non si vedono, nell'app passano dal proxy.
+
+## v115 — Planner finito sul design system (12/12/2026, Marco: «semplificare tutto con design già fatto»)
+
+- **Niente vetro.** Sul cielo le scelte sono le pillole standard (binario carta2, scelta piena nell'accento) e i bottoni sono `al-bottone--tenue` / `--pieno`. Tolti dal design system `fondo="cielo"` di PillolaScelta, `al-scelta--su-cielo`, `al-contatore--su-cielo`, `al-bottone--cielo`, `al-bottone--cielo-pieno`, `al-bottone--vetro`, `al-vetro` e la voce «Vetro sul cielo» di Sistema. «Cosa mostrare»: pallino acceso nell'accento, spento a contorno.
+- **Ricerca e Criteri come l'Archivio.** Il campo e' `al-campo` tondo con accanto il bottone «Criteri» di Filtri; i criteri sono il pannello Filtri. Filtri ora accetta gruppi di forme diverse: contatore (altezza e durata minime), segmentato (Luna, Archivio, Ordina per), spunta (Verso, Tipo col colore, Catalogo), interruttore (Campo del setup), campi da scrivere e tendina (Altri criteri: magnitudine, luminosita', dimensioni, RA e Dec, costellazione), con una riga di nota sotto il gruppo; in fondo il conto, «Mostra la lista» e «Togli i criteri». Lo stesso pannello sul telefono, nella lista. Il componente CieloCriteri non c'e' piu'.
+- **Scelta in elenco.** I risultati della ricerca, i setup con cui riprendere, i corpi del Sistema solare e i setup degli Eventi sono PillolaScelta forma risposta: nome e una riga sotto (altezza, tipo; giudizio, campo, progetto…).
+- **Pannelli sul cielo** (liste pronte, risultati, criteri, lista, setup, setup virtuale, mosaico, scheda, aiuto, avvisi «Riprova»): classe standard `al-pannello` con `al-pannello--sopra` (ombra, senza bordo); le classi del Planner tengono solo posizione e misure. Restano pannelli e non finestre: si cambia il mosaico guardando il campo.
+- **Contatori:** la riga del filtro in Crea e' il contatore, con un × a parte quando si puo' togliere il filtro; Stelle e sovrapposizione del Sistema solare idem. La Barlow resta col campo da scrivere in mezzo.
+- **Interruttore** della striscia «sulla carta» (telefono): PillolaScelta interruttore.
+- **PlannerSolare2 e PlannerEventi2:** gli style= fissi nel foglio (2679 dichiarazioni, 287 classi; in linea restano solo i valori dai dati, 112), poi le scelte (immagine del Sole, vista del cielo, cosa coprire), le linguette e gli elenchi come sopra.
+- Restano scritti a mano: le righe degli eventi e le notti dei Planner (righe con piu' dati), le «liste pronte» (si scelgono prima che il campo perda il fuoco), la Barlow.
+
+## v114 — Planner sul design system, prima parte: le scelte (12/12/2026)
+
+- Desktop e telefono. Sul cielo (vetro): «Cosa pianifichi», le viste a icona (Dentro, Cupola, Sfera), «Cosa colora il cielo», «Cosa mostrare» (piu' accese, pallino acceso o vuoto) sono PillolaScelta `fondo="cielo"`; il segmentato sul cielo ha il binario di vetro e la scelta piena chiara.
+- Nei pannelli: «Setup da confrontare», «Riduttore o Barlow», «Camera», «Sovrapposizione», «Schema dei filtri», «Priorità» (desktop e telefono), le linguette delle sezioni del piano (telefono), «Aggiungi un filtro» (pallino del colore del filtro) sono PillolaScelta. Via i colori in linea della scelta: e' quella standard.
+- Colonne e righe del mosaico e i frame per le Stelle sono PillolaScelta contatore (il − e il + si spengono a 1 e a 6 per colonne e righe).
+- La legenda dei tipi sul cielo usa `al-legenda__voce` e `al-legenda__pallino`.
+- Restano scritti a mano, da rivedere nella seconda parte: le liste di risultati (oggetti cercati, setup: righe con piu' dati), le «liste pronte» della ricerca (si scelgono col mouse giu', prima che il campo perda il fuoco), la riga del filtro in Crea (il − diventa × per togliere il filtro), lo zoom ±, l'interruttore della striscia sul cielo, i fogli e i pannelli sul cielo (Setup virtuale, Mosaico, schede: oggi pannelli posizionati, non finestre), gli avvisi sul cielo. E i due componenti del Planner, PlannerSolare2 e PlannerEventi2, che hanno ancora molti stili in linea.
+
+## v113 — Archivio › Ricerca fatta come l'Archivio (12/12/2026, Marco: «riutilizzando le stesse cose dell'archivio normale»)
+
+- In cima, nella carta come nell'Archivio: il numero degli oggetti con la riga sotto (notti, servizi), l'ordine (dal più recente, per nome, per notti) e le viste Carte · Elenco; sotto la ricerca («Cerca: SS Cyg, 2026 XB12…»), Criteri, «Togli i criteri» e il conto («4 di 6 oggetti»).
+- Criteri (componente Filtri, come l'Archivio): Tipo (variabili, esopianeti, minimi, comete e asteroidi, supernove), Servizio (AAVSO, ExoClock, MPC, TNS), Stato dell'invio (accettati, in attesa, rifiutati), Periodo (per mese delle notti). Ogni scelta col suo conto; nessun risultato → Avviso «Nessun oggetto con questi criteri» con «Togli i criteri».
+- Carte senza foto: nome, tipo, la pillola dello stato dell'invio, le notti. Elenco: oggetto, tipo, notti, servizio, stato, ↗. Tutta la carta (o la riga) apre il dettaglio.
+- Il dettaglio e' una Finestra larga: la riga di cosa hai ripreso e la pillola, poi la curva (con la legenda e da dove viene) o le misure con l'MPEC, le citazioni, le tue notti. Il pannello fisso a destra non c'e' piu'.
+- In fondo una riga: «Codice MPC K99 · Cima Ekar · ultime importazioni oggi alle 07:12, tutte arrivate», «Dettagli» (la tabella delle importazioni in una Finestra) e «Impostazioni › Siti ↗». Un'importazione non riuscita e' un Avviso in cima con «Riprova»; senza codice resta l'Avviso «?» sotto la riga.
+- Stati della tavola: aggiunto «nessun risultato»; `oggetto` ora apre la finestra di quell'oggetto («nessuno» = chiusa).
+- Il dettaglio non e' FinestraRiepilogo (quella e' per frame e notti del deep sky): e' Finestra con dentro i blocchi della Ricerca.
+
+## v112.1 — Il viola in Archivio › Ricerca (12/12/2026, Marco)
+
+- Causa: nella v102 la tavola Archivio Ricerca aveva come accento predefinito «originale» (viola): linguetta scelta, curve e accenti viola. Ora «ambra · blu notte» come tutte le altre pagine.
+- tema.js: un accento dato col nome corto («ambra», «turchese»…) ora si riconosce; uno sconosciuto vale l'accento predefinito (ambra), non piu' l'originale. Era la stessa causa dell'anello viola della v111.
+- Chiave della cache `?v112`.
+
+## v112 — Archivio sul design system (12/12/2026)
+
+- PillolaScelta ha le icone: opzione `icona` (tracciato svg 24×24) nel segmentato a scelta singola; con `icone` la parola si vede solo accanto all'icona scelta (come le viste dell'Archivio).
+- Archivio: le viste «Carte · Elenco» (desktop e telefono) e le linguette «Deep sky · Ricerca» sono PillolaScelta. L'ordine resta la tendina standard.
+- Archivio › Ricerca: niente titolo a vista (lo mostra il Telaio, come nelle altre pagine; resta il titolo per chi non vede); linguette, filtri per tipo e carte sono PillolaScelta e Carta (margini della carta standard, 28 invece di 22); la legenda della curva e' `al-legenda`; «Nessun oggetto di ricerca» e' Avviso tipo vuoto dentro una Carta; «codice MPC mancante» e' Avviso riga con «?».
+- Avviso tipo vuoto: l'azione puo' portare a una pagina (`href`) e ce n'e' una seconda facoltativa (`azione2`, `href2`); la prima e' piena, la seconda a contorno.
+- L'elenco degli oggetti di Ricerca resta com'e': e' un elenco con dettaglio (nome, tipo, notti, stato), non una scelta a pillole.
+
+## v111.1 — Dashboard: la testa della notte e l'anello (12/12/2026, Marco)
+
+- La riga della Luna sotto le ore di posa non ripete l'ora: «Senza Luna fino alle 00, poi Luna al 62%» (prima «Luna al 62% dalle 00 · senza Luna fino alle 00»). La frase viene da `SO.lunaNotte`, quindi vale ovunque: «Luna al 62% fino alle 02, poi senza Luna», «Senza Luna fino alle 22, poi Luna al 80% fino alle 03, poi di nuovo senza Luna»; con la Luna che non pesa resta «Luna al 30% dalle 00».
+- Sotto «7,5 ore» e la pillola non c'e' piu' la descrizione (buio, trasparenza, modelli, vento): sono gia' nel grafico e nella legenda. Resta negli stati dove spiega perche' manca qualcosa (senza previsione, notte coperta, giorni polari, senza fuso orario) e nelle viste Progetti e Sistema solare. Il testo per chi non vede il grafico la tiene.
+- Anello dei progetti viola: lo era perche' RigaProgetto passava all'Anello il nome corto dell'accento («ambra»), che il tema non riconosce e sostituisce con l'originale (viola). Ora passa modo e accento come arrivano: l'anello e' nell'accento della pagina.
+- Chiave della cache degli script e del foglio: `?v111` (cambiato soglie.js).
+
+## v111 — Dashboard sul design system (12/12/2026)
+
+- Desktop e telefono: le righe dei «Progetti in corso» sono RigaProgetto (stessi dati: nome, tipo, fatte di obiettivo, finestra, filtri, posa, transito, Luna, ore provvisorie e non trovate; sul telefono la riga sotto come prima). L'anello dei filtri del 2026 e' Anello a segmenti (grande sul desktop, medio sul telefono; R, G, B e il taglio fra le parti come prima). Le barre del 2026 sono Mesi (cartellino «14 h 40», legenda 2026/2025 col confronto sul desktop).
+- La pillola in testa («✕ non adatta», «? senza meteo»…) e' Pillola con l'esito (buona, incerta, non adatta; neutra quando non c'e' un giudizio). I segni «!» e «?» di «Da riprendere» e «Prima scansione finita» sono Pillola forma segno (avviso, mancante).
+- I 13 tondi ↗ sono il bottone standard (`al-bottone--tenue al-bottone--icona`).
+- A schermo: l'anello e le barre si animano subito invece che quando entrano in vista; il ↗ ha il fondo carta2 del bottone invece del contorno; i segni sono da 22 invece che da 24. Restano scritti a mano (piccoli, solo qui): i numeri dei passi di «Per cominciare», le righe «Nessuna posa nel 2026, per ora.».
+
+## v110 — Design system: i pezzi che mancavano (12/12/2026, Marco: «se manca qualcosa lo si aggiunge e poi si porta su tutte le pagine»)
+
+- Il design system (Sistema) e' la fonte: prima i pezzi qui, poi le pagine. Pochi pezzi nuovi, il resto come varianti di quelli che ci sono.
+- **Anello** (componenti/Anello): avanzamento (`valore` 0–100, colore dell'anello del tema) o `segmenti` ({ v, c } in ordine, il resto traccia). Misure: piccola 42 (riga del progetto), media 110, grande 150, molto grande 170 (Avanzamento); testo e riga sotto dentro, la taglia del testo segue la misura. Si riempie in 1,1 s (fermo con `anima=false` o con «riduci movimento").
+- **RigaProgetto** (componenti/RigaProgetto): la «Riga con anello» della Dashboard. Desktop: anello, nome · tipo · fatte di obiettivo · finestra, ore provvisorie, barra e legenda dei filtri, tre cifre (posa, transito, dalla Luna). Telefono: anello, nome e posa, barra, una riga sotto.
+- **Mesi** (componenti/Mesi): le barre dell'anno della Dashboard (mese corrente acceso, futuri tratteggiati, anno prima a contorno tratteggiato, cartellino sopra il mese corrente, legenda col confronto). Telefono: barre da 110, senza cartellino e legenda.
+- **PillolaScelta**: `forma="contatore"` (− valore +, il − o il + si spengono con `menoNo`/`piuNo`; `misura="grande"` per il telefono); `fondo="cielo"` (pillole di vetro, la scelta con l'anello d'accento del cielo, piu' accese insieme); opzione `pallino` per un colore libero. La scelta in elenco non e' una forma nuova: e' `forma="risposta"` (righe intere con la riga sotto).
+- **Avviso** `tipo="vuoto"`: lo stato vuoto (titolo, testo, azione facoltativa), senza segno.
+- Classi: `al-legenda` (+ `__voce`, `__pallino`, `__valore`, `--piccola`, `--grande`) e `al-barra` (+ `__pieno`, `--spessa`).
+- Testa della pagina: niente di nuovo. Il titolo `h1` e' gia' nascosto a vista (lo mostra il Telaio) con la classe `al-solo-voce`: le pagine usano quella invece di una classe propria. Fa eccezione Archivio › Ricerca, che mostra un titolo suo: da allineare quando la porto.
+- Sistema: Riga del progetto, Anello e mesi, Contatore/elenco/cielo/legenda/barra, Avviso vuoto; il ↗ del design system ora e' il bottone standard (`al-bottone--tenue al-bottone--icona`).
+
+## v109 — Un pezzo solo per ogni cosa, caso 1: le scelte a pillole (12/12/2026, Marco: «su tutte riutilizza solo una cosa»)
+
+- Regola: un pezzo d'interfaccia che si ripete e' un componente, e le pagine lo usano invece di riscriverlo. Si va per casi (pillole, anello, riga del progetto, ↗, − / +, testa della pagina, legenda, grafico dei mesi, righe delle Impostazioni).
+- Caso 1. Le scelte a pillole di Impostazioni erano scritte a mano con colori in linea (anello d'accento sulla scelta): siti (in testa e sul telefono), «Da dove viene il cielo», classe di Bortle, le scelte delle soglie (Luna, Planner) e dei tempi, desktop e telefono: 10 gruppi. Ora sono PillolaScelta `ruolo="radio"`, come altrove. Si vede la scelta piena (colore della scelta) al posto dell'anello: e' l'aspetto delle pillole del resto dell'app.
+- Modulo: i suggerimenti sotto un campo (es. i numeri proposti) sono PillolaScelta piccola.
+- Restano fuori, perche' non sono scelte a pillole: i risultati della ricerca di un luogo (elenco a due righe), i giorni dei calendari, i blocchi della linea del tempo, i pulsanti Tieni/Scarta, i filtri a giro di N.I.N.A. «Cosa mostrare» del Planner (chip sul cielo, piu' di una accesa, pallino del colore) lo faccio come variante di PillolaScelta insieme alle altre chip sul cielo.
+
+## v108 — Quasi uguali, pezzo (c): le pagine che restano, senza fermarsi (12/12/2026, Marco via Claude Code)
+
+- Come trovo «lo stesso elemento»: due regole vicine i cui elementi mostrano gli stessi dati della tavola (stesse espressioni `{{ }}`, stessi testi, stessi attributi), di solito la stessa riga nel ramo desktop e in quello telefono. Coppie con dati diversi restano come sono, anche se le regole si somigliano.
+- Varianti `--tel` per le coppie desktop/telefono; due stati veri: `al-attr__tondo-18--non-indicato` (il segno «non indicato nei file», tratteggiato) e `al-c-barra-filtri__riga-2--anima` (la barra dei filtri quando si anima).
+- Proprieta' ereditate rimesse con `inherit` (colonna `azzera` del CSV): `white-space` (pillola delle proposte), `cursor` (carta delle proposte, riga degli eventi, carta del verdetto del Meteo), `pointer-events` (sovrapposizione della linea del tempo), `line-height` (ore della Striscia), `letter-spacing` (valore della CardMeteo).
+- Restano divise: le pillole del Meteo (gia' uguali per le regole a piu' selettori, come quella della Dashboard) e le voci del Menu (solo il desktop ha `:hover`).
+- `al-notti__riga-27` tolto dalle due regole a piu' selettori della chip del sito (Notti): l'elemento le prende da `al-notti__riga-5`.
+- Planner, aggiunta alla v106: l'area della mappa (`al-plan__strato-59` → `strato-20--tel`) e la scelta della vista (`al-plan__colonna-36` → `riga-3--tel`), trovate col metodo sopra.
+
+## v107 — Quasi uguali, pezzo (c): Progetti (12/12/2026)
+
+- La riga di conferma della carta del progetto ha due stati: «Obiettivo raggiunto. Segnarlo come finito?» (verde) ed «Eliminare il progetto?» (rosso). Il segno, il pulsante e il messaggio del secondo diventano varianti `--elimina` del primo: `al-prog__tondo-6--elimina`, `al-prog__riga-12--elimina`, `al-prog__blocco-10--elimina` (colore e larghezza minima).
+- `al-prog__tondo-7` stava anche nelle due liste di selettori dei tondi di conferma (desktop e telefono, sole misure): tolto, perche' ora l'elemento ha `al-prog__tondo-6`, che c'e' gia'.
+- Restano come sono 3 coppie di elementi diversi (testa del gruppo e testa del pannello, i due link «Apri», lo stato della riga e il valore della misura).
+
+## v106 — Quasi uguali, pezzo (c): Archivio e Planner (12/12/2026, Claude Code: desktop e telefono valgono come due stati)
+
+- Archivio e Archivio › Ricerca: le 3 coppie vicine sono elementi diversi (la riga dell'ordine e la riga dentro; l'introduzione e il testo della lista vuota; la lista e un blocco del dettaglio). Restano come sono, in elenco.
+- Planner: 22 coppie dello stesso elemento in desktop e telefono diventano base + `--tel` (fra le altre: la carta del cielo, il campo «Trova un oggetto», i pannelli Liste pronte e Le mie riprese, il velo dei popup, la scheda dell'oggetto, il grafico dei mesi buoni, le righe dei filtri in Crea, il grafico dell'altezza). Le altre 83 coppie vicine sono elementi diversi: in elenco.
+- Una proprieta' ereditata che la base ha e il telefono no ora si rimette con `inherit` (cosi' vale quello dell'antenato, come prima): `letter-spacing` del titolo della scheda, `line-height` dell'ora. Le proprieta' non ereditate col valore iniziale (`max-width: none`, `animation: none`).
+- `al-plan__riga-28` e `al-plan__testo-62` restano anche su elementi del telefono senza `--tel` (la riga della rotazione della camera, il conto delle Stelle): sul telefono erano gia' uguali al desktop.
+
+## v105 — Quasi uguali, pezzo (c): la Dashboard (12/12/2026, risposte di Claude Code)
+
+- Base + variante solo dove e' lo stesso elemento: la regola del desktop resta la base, la versione del telefono diventa un modificatore `--tel` con le sole dichiarazioni che cambiano (10 coppie: ore del grafico, riga Luna/Sole, colonna della Luna, testa della Luna e del Sole, disegno della Luna o del Sole, segmento di ripresa, anello e righe dei filtri, grafico dei mesi, totale dell'anno). La legenda dell'anno: il 2025 diventa `al-dash__pillola-10--anno-prima` (tratteggio al posto del pieno).
+- Una proprieta' che la base ha e il telefono no, la variante la rimette al valore iniziale (`align-items: normal`, `letter-spacing: normal`, `background: none`): lo stile calcolato non cambia.
+- Restano come sono 19 coppie simili per caso (elementi diversi, es. la colonna della Luna sul desktop e quella del Sole sul telefono), in `docs/per-claude-code-quasi-uguali.txt`. La pillola del valore (`al-dash__pillola-2` / `-12`) e' gia' uguale nello stile calcolato per due regole piu' in basso: resta, con la nota.
+- Completate le 5 regole senza commento (Claude Code, verifica della v104): i blocchi `@media`/`@container` di una riga vanno a capo e il commento sta sopra la regola interna.
+
+## v104 — Foglio descritto, pezzo (b): un commento sopra ogni regola (12/12/2026, risposte di Claude Code)
+
+- Sopra ognuna delle 3135 regole (comprese quelle dentro @media e i token) una riga in inglese, al massimo due: `/* page · element · state */`. Le dichiarazioni non cambiano: tolti i commenti, il foglio e' identico alla v103.
+- **page**: la pagina della tavola che usa la classe piu' specifica del selettore (le tavole «stati» contano come la loro pagina); un componente si scrive `Alert component`, `Dialog component`…; una classe di piu' posti `shared`, con i posti in fondo dopo i due punti (oltre otto: «N pages and components»). Classi che nessuna tavola usa: la pagina dal prefisso. Token e `@property`: `global`.
+- **element**: dal nome della classe tradotto (`al-plan__linguetta` → tab). Per i nomi numerati (riga-12, testo-53…) il tipo e la scritta che l'elemento mostra nella tavola fra virgolette, in italiano (`row "Frame per giro"`); senza scritta, dove sta (`text in exposure bar`, `grid in "Mese prima"`).
+- **state**: dai modificatori di stato (`--attiva`, `--aperta`, `--scelto`…), dalle pseudo-classi (hover, keyboard focus, disabled), da aria-* e data-modo/data-accento/data-formato, e dalla @media (`under 700px wide`, `reduced motion`). Altrimenti `default`.
+- Il commento nuovo sta sempre subito sopra la regola; i commenti di sezione in italiano che c'erano restano sopra, staccati.
+
+## v103 — Foglio senza doppioni, pezzo (a): i gruppi identici (12/12/2026, risposte di Claude Code)
+
+- Unite le regole con le stesse dichiarazioni (nello stesso ordine) a selettore di una sola classe, fuori da @media: 297 gruppi, 1117 nomi tolti; il foglio passa da 3989 a 3098 regole. Ogni gruppo diventa una classe sola: un nome scritto a mano se il gruppo ne ha uno (es. `al-riquadro__riga`), altrimenti il primo nome se il gruppo e' di una pagina sola, altrimenti `al-comune__{tipo}-{n}` per i gruppi di piu' pagine.
+- Prudenze: entrano solo classi che nel foglio compaiono una volta (la loro regola), cosi' nessuno eredita stati, @media o discendenti di un altro; la regola unita sta dove stava l'ultima del gruppo, e un nome resta fuori se fra la sua posizione e quella nuova c'e' una regola di una classe compagna sugli stessi elementi che tocca le stesse proprieta' (1 escluso). Controllo: per ognuno dei 1117 nomi le dichiarazioni del nome nuovo sono identiche a quelle del vecchio.
+- Rinominate anche nelle tavole (.dc.html e .js di pagine e componenti). La tabella e' `docs/per-claude-code-classi.csv` (vecchio, nuovo, file): 1117 righe, 122 nomi non compaiono in nessuna tavola.
+- Restano doppi: 220 gruppi (616 regole) con selettori composti, stati, @media o classi usate in piu' regole. Si guardano col pezzo (c) per pagina, o restano come sono.
+
+## v102.1 — Il codice MPC in Impostazioni (12/12/2026, Marco)
+
+- Marco: «tutto quello che si imposta sta nelle Impostazioni: un posto solo, l'utente sa dove andare». Il codice d'osservatorio MPC si scrive in Impostazioni › Siti, nella carta del sito (uno per sito, chiave `siti.mpc.{sito}`), desktop e telefono. In Archivio › Ricerca si legge soltanto, col rimando «Impostazioni › Siti ↗»; senza codice la riga gialla dice di scriverlo li'.
+- Regola generale (Marco, 12/12): ogni cosa che l'utente imposta sta in Impostazioni; le altre pagine la mostrano e rimandano.
+
+## v102 — Archivio › Ricerca (12/12/2026, coda del 9/12 e 11/12; passo 44.6.1; desktop, telefono dopo; da approvare)
+
+- **Archivio con due linguette**: «Deep sky» (le foto finite, come oggi) e «Ricerca» (pagina nuova, Archivio Ricerca.dc.html).
+- **Ricerca, a sinistra** la lista degli oggetti ripresi per la ricerca, dal piu' recente, coi filtri Tutti · Variabili · Esopianeti · Minimi · Comete e asteroidi · Supernove; ogni riga: nome, tipo, notti, stato dell'invio in pillola («accettate da AAVSO», «in MPEC 2026-X41», «misure inviate»).
+- **A destra** l'oggetto scelto: cosa hai ripreso (stime, pose, notti); la **curva di luce** per variabili, transiti, minimi e supernove (le tue misure in accento, gli altri osservatori in tenue, il modello o le effemeridi del servizio tratteggiati); le **misure astrometriche** per comete e asteroidi (data, AR, Dec, mag, O−C) con l'MPEC; le **citazioni** in tre righe: Cos'era · Chi altro · Cosa hai aggiunto; le tue notti, che aprono Notti.
+- **AstroLog mostra, non calcola** (contratto N:348): sotto ogni grafico e ogni tabella la fonte e l'ora («Da AAVSO, letta oggi alle 07:12: … sono di AAVSO»; «Dal rapporto ExoClock del 5 dicembre: il modello e l'anticipo sono di ExoClock, sui tuoi dati»).
+- **Codice d'osservatorio e importazioni** (proposta: il codice MPC e' **per sito**, tre caratteri, sta qui e non in Impostazioni): il campo, la nota «lo dà l'MPC dopo le prime misure accettate; con il codice AstroLog ritrova le tue misure nelle MPEC»; senza codice la riga gialla. La tabella delle importazioni: Servizio (con chi: codice, osservatore AAVSO, utente ExoClock, chiave bot TNS) · Cosa è arrivato · Quando · Stato. AstroLog chiede ogni mattina alle 07:00 e quando apri la pagina (proposta).
+- **Stati**: caricamento (Scheletro), nessun oggetto (anche senza codice: «Nessun oggetto di ricerca, ancora.» con Apri il Piano della notte e Chiavi dei servizi), senza codice MPC, importazione non riuscita (Avviso con Riprova). Tweak «oggetto» per vedere i sei tipi.
+
+## v101.1 — Il bordo alto anche nella cupola del Planner (12/12/2026)
+
+- Nel cielo 3D del Planner, con la finestra impostata, dal bordo alto verso lo zenit c'e' la stessa copertura scura del muro dell'orizzonte, con la sua linea di bordo; dove non c'e' bordo alto il cielo resta aperto. Segue le viste come il muro (si attenua nelle stesse). componenti/cupola.js riceve `bordoAlto` accanto a `orizzonte`.
+- Chiave di cache degli script e del foglio: da `?v84` a `?v101` in tutte le pagine (i file cambiati dalla v84 non arrivavano a chi li aveva in cache); il foglio si carica come `astrolog.css?v101`.
+
+## v101 — Orizzonte con bordo basso e bordo alto (12/12/2026, coda del 9/12 corretta l'11/12; passo 44.5.1; da approvare)
+
+- **Tutto di AstroLog**, il plugin non c'entra. Due fonti per sito: il file .hrz di N.I.N.A. (bordo basso, come oggi) e una **tabella di punti** «azimut; altezza; basso|alto», una riga per punto (per esempio da un'app tipo Theodolite, o misurati col telescopio). Per un terrazzo: il parapetto e' il bordo basso, il tetto o la pompeiana il bordo alto.
+- **Proposte (da decidere al 44.5.1):** formato della tabella: testo o CSV, punto e virgola, virgola o tab, intestazione facoltativa, «basso»/«alto» (o b/a). **Il .hrz e i punti si uniscono**: il bordo basso e' il piu' alto dei due in ogni direzione; il bordo alto viene solo dai punti, fra il primo e l'ultimo punto alto (l'arco piu' corto che li contiene): fuori e' libero fino allo zenit. Fra due azimut si interpola per retta. **Togliere un punto**: dall'elenco sotto il disegno («Togli» su ogni riga, con «Annulla»), o scegliendolo sul disegno; per rifare tutto, «Sostituisci i punti».
+- **Impostazioni › Siti**, riga Orizzonte: il .hrz (Importa, Sostituisci, Togli) e sotto «Punti dei bordi» (file, quanti per bordo, Importa, Sostituisci, Togli), la nota del formato, «Il .hrz e i punti si uniscono…», «Margine dai bordi» (partenza 2°, sopra il bordo basso e sotto il bordo alto, per sito). Solo .hrz: «Solo il .hrz, nessun punto: c'è il bordo basso, il bordo alto no. Sopra il bordo basso il cielo è libero fino allo zenit.» Tabella illeggibile: «La tabella non si legge: servono righe «azimut; altezza; basso» o «alto», almeno due per bordo.»
+- **Disegno a 360°**: la sagoma del bordo basso e, dal bordo alto verso lo zenit, la stessa campitura; i punti segnati (pieno = basso, vuoto = alto, col titolo «segnato il …»); la lettura dice per ogni direzione bordo basso, bordo alto e il cielo utile («va da 32° a 46°») o «libero fino allo zenit».
+- **Planner e Piano della notte**: le ore che la finestra toglie si vedono come quelle dell'orizzonte: candidati, ore utili, anno, giudizio «coperto», nella curva della notte la campitura del bordo alto in alto; nel Piano il conflitto «Sopra il bordo alto dalle 21:38.» Il bordo alto supera «Altezza massima» del Planner (con il bordo alto, l'altezza massima non conta). Il disegno 3D della cupola mostra per ora solo il bordo basso.
+- Tweak: Impostazioni «orizzonte» (importato, finestra (.hrz e punti), solo punti, punti non leggibili, nessuno, non leggibile); Planner «orizzonte»; Piano della notte «orizzonte» con «finestra (.hrz e punti)».
+
+## v100 — Il plugin N.I.N.A. e' ripartito (12/12/2026, Marco e Claude Code; sostituisce parti della v98 e della v99, che non si portano)
+
+- **Il plugin legge il piano** col suo pulsante «Genera sequenza» e ne fa una sequenza di N.I.N.A.; il piano lo cambia solo AstroLog. Il setup si sceglie nella tendina del plugin, dentro N.I.N.A.: in AstroLog nessuna schermata per collegarlo.
+- **Tolto (v98, v99):** Pausa meteo e «Stanotte niente piano» (il meteo non cambia il piano: col tetto decide il sensore); «Flat per set» e «Dark-flat» (numero e dark-flat li prende il plugin dal profilo di N.I.N.A.); passi variabili, «misurato» e «Usa»; la carta e la sezione Automazione, «Collega il plugin…», «Flip durante le serie di Ricerca»; l'attrezzatura a schermo (tetto, sensore, pannello); gain e offset da Planner › Crea e dalla tabella Camere (il binning resta: va nel piano).
+- **Restano:** «Stelle» si'/no e il blocco nel crepuscolo; «Il primo torna su…»; i tempi per setup; il conflitto «Arrivi a…»; «Computer col plugin»; «Dithering ogni», ora nella carta «Conto dei blocchi» (serve solo a contare quanto dura un blocco).
+- **Tempi del setup** (Impostazioni › Planner): li scrive l'utente, righe fisse, «0 se non c'è il tetto». Sotto «Durante i frame»: i tre numeri del flip (pausa prima del meridiano, minuti dopo, minuti massimi dopo) e «Flat a fine notte» Si'/No con «Flat per filtro» in minuti. Accanto al titolo il setup e la camera («mono · ruota 7 filtri»).
+- **Impostazioni › Planner:** «Tempo minimo di ripresa» 60 min e «Margine per gli scarti» 25 %, uno per tutta l'app.
+- **Piano della notte:** la carta «Totali ed export» dice «N.I.N.A. legge questo piano col pulsante Genera sequenza del plugin. Se lo cambi dopo, rigenera la sequenza.», sotto «Chiesto dal plugin alle 21:12» e, se il piano cambia dopo, «Cambiato dopo la richiesta: rigenera la sequenza.». Niente «Esporta», niente «Esportato alle», niente «{n} conflitti: esporto lo stesso?». Nell'editor del blocco i **frame per giro** per filtro, ricavati dalle ore da riprendere (il filtro con meno ore = 1), con − / + che valgono solo per stanotte. La tendina mostra il nome del setup e sotto la camera. Avvio: raffreddamento, apre il tetto (se ha un tempo), unpark; Chiusura: park, chiude il tetto, flat dei filtri usati (se «Flat a fine notte» Si'), riscaldamento. Stati nuovi: caricamento (Scheletro), errore (Avviso con «Riprova»), «cambiato dopo la richiesta»; Tweak «richiesta» (chiesto alle 21:12, mai chiesto). Desktop; telefono al passo 48.
+
+## v99 — Tempi della notte per setup (12/12/2026, coda del 9/12; superata in parte dalla v100, non si porta)
+
+- **Tempi per setup.** Impostazioni › Planner, «Tempi della notte»: in cima la scelta del setup (solo con piu' di un setup; con uno solo niente scelta), poi i gruppi di oggi. Le righe sono i passi che il plugin dichiara: un passo in piu' (per esempio «Apertura del coperchio Flip-Flat», col suo nome e «passo nuovo del plugin») o in meno (niente tetto, niente flat sul 103APO) regge. Stesse unita', «nessuna convenzione: scegli tu», «Scrivi tempi larghi: il margine sta dentro il numero.»
+- **Misure.** Accanto al campo «misurato: 6 min, ultime 5 notti» (mediana delle esecuzioni riuscite) con «Usa»; se il valore e' gia' quello, «in uso»; senza misure niente, e una riga «Nessuna misura ancora per questo setup: il plugin misura dalla prima notte.»
+- **Plugin mai collegato.** Le righe di partenza di oggi, con la riga «Il plugin N.I.N.A. non si è mai collegato: queste sono le righe di partenza…». Setup senza nessun tempo scritto: «Nessun tempo scritto per {setup}: il Piano della notte lo dice e non conta avvio, cambi e chiusura.» Nel Piano della notte: «Scrivi i tempi di {setup} in Impostazioni: …».
+- **Dithering** non e' piu' fra i tempi: «Dithering ogni N frame: in Impostazioni › N.I.N.A.»
+- **Automazione dal profilo di N.I.N.A.** Una carta per setup (non per montatura), in sola lettura: tetto o cupola, sensore di sicurezza, pannello per i flat, rotatore, sonda del fuoco, e i tre numeri del flip (pausa prima del meridiano, minuti dopo, minuti massimi dopo), con «dal profilo di N.I.N.A. «FRA400 AM5», letto ieri, 23:10». Si scrive solo «Flip durante le serie di Ricerca» Si'/No (partenza Si'). Senza plugin: «Collega il plugin N.I.N.A. per vederli…» col collegamento a Impostazioni › N.I.N.A. I flat (v98) restano nella carta. «Pausa prima del meridiano» esce dalla carta «La notte del piano»: viene dal profilo.
+- **Impostazioni › N.I.N.A.: «Computer col plugin»** al posto di «Postazioni» (proposta del nome). Una chiave per installazione; ogni riga dice il setup e il sito che usa adesso («Askar FRA400 · ASI2600MM Pro · Cima Ekar»); «Aggiungi un computer».
+- **Conflitto nuovo**: per le visite della Ricerca a ora data, «Arrivi a {oggetto} con {n} min di margine.», accanto a quelli del transito e del minimo.
+- Tweak di Impostazioni: «plugin» (collegato, mai collegato), «setup» (due, uno).
+
+## v98 — Flat e stelle (12/12/2026, coda del 9/12; contratto D1, D4, D6; superata in parte dalla v100, non si porta)
+
+- **Flat (D1).** Solo col pannello, ogni notte, dentro la Chiusura, dei soli set usati (filtro, gain, offset, binning). La Chiusura nell'ordine del plugin: chiude il coperchio · park · chiude il tetto · flat «Hα OIII SII · 25 + 25 + 25 e dark-flat» · riscaldamento. Il loro tempo entra nel pezzo della Chiusura e nel totale («avvio, cambi, chiusura coi flat»). Niente blocco suo, niente flat di cielo.
+- **Impostazioni › Automazione.** Con «Pannello per i flat» Si': «Flat per set» (partenza 25, avviso sotto 20) e «Dark-flat» Si'/No («i dark della notte vengono dalla libreria»). Senza pannello: «Flat · nessuno: senza pannello la Chiusura non fa flat». Tolte la riga «Flat di cielo», «Quando» (ogni notte / ogni n giorni / a fine progetto) e «Finestra dei flat di cielo»; in soglie.js tolte flat.quando, flat.ogni, flat.finestra e la chiave cielo dell'automazione.
+- **Stelle (D4).** Planner › Crea: l'interruttore si chiama «Stelle» («pose corte R, G, B nel crepuscolo nautico, per le stelle a banda stretta: senza obiettivo, fuori dalle ore del progetto»); la riga dice «10 frame per filtro, 15 min · nel crepuscolo nautico, dither ogni 5 · non contano nelle ore del progetto». Lo stesso interruttore in Progetti › Modifica (acceso di partenza per i progetti a banda stretta). Piano della notte: un blocco «Stelle · R G B» col segno della stella nel crepuscolo nautico della sera, prima del primo progetto (l'Avvio si sposta prima); al passaggio del mouse il perche' «Stelle per NGC 7000 · stelle nel crepuscolo nautico, 19:58 · 10 × 30 s per filtro, dither ogni 5 · senza obiettivo, fuori dalle ore del progetto». Tweak «stelle» si'/no.
+  - Da confermare: la sera e non il mattino (al mattino c'e' la Chiusura coi flat); 10 frame × 30 s per filtro, dither ogni 5 frame (il contratto non ha ancora valori).
+- **Pausa meteo (D6).** Setup senza sensore di sicurezza: nelle ore «non adatte» del Meteo un pezzo «Pausa meteo · park, tetto chiuso · riapre alle 01:38» (o «non riapre stanotte»). Notte tutta non adatta: niente blocchi; sulla linea del tempo «Stanotte niente piano: il meteo non è adatto.»; sopra le proposte il perche'. Stati «pausa meteo» e «meteo non adatto tutta la notte».
+- **Nessun progetto alto.** Accanto alla frase, la notte in cui il primo torna su: «Il primo torna su la notte di giovedì 15 ottobre: IC 1396, sopra 30° dalle 21:40.» Si cerca nei 60 giorni dopo; se nessuno torna: «Nessuno torna su nei prossimi due mesi.»
+- Tweak «automazione»: il preset «EQ6-R con flat di cielo» diventa «EQ6-R senza niente».
+
+## v97.1 — Formula delle ore da riprendere; Fasce di Cielo (12/12/2026, da Claude Code)
+
+- Ore da riprendere, per filtro: (obiettivo − fatte) × (1 + margine) − provvisorie, mai sotto zero, come nel contratto (Marco e il plugin). Esempio: 10 h, 4 h fatte, 2 h provvisorie, 25%: 5 h 30. Corretto nel Planner (riga del filtro e totale).
+- Fasce di Cielo: le classi `al-plan__fasce`, `-lettera` (+ `--forte`, `--sotto`), `-scala` (+ `--alto`, `--mezzo`, `--pavimento`), `-banda` (+ un modificatore per livello). In linea restano left, right e top dai dati.
+
 ## v97 — Planner, gli ultimi valori fissi (12/12/2026, coda del 10/12, passo 44.3.1; da approvare)
 
 - Dove la tavola non cambia aspetto, la dichiarazione entra nella sua classe: strato-46 overflow:auto, strato-66 z-index:5, colonna-2 overflow:auto, blocco-33 min-width:44px, testo-89 max-width:100%, colonna-58/-59 text-wrap:pretty. Dove la classe ha piu' usi, c'e' un modificatore: riga-4--setup e --tel, testo-53--nota-setup, riquadro-sopra--virtuale, nina-cella--camera; un aiuto nuovo, al-plan--a-destra.
@@ -23,7 +297,7 @@ Le decisioni del vecchio sistema (fino alla v38) stanno in
 
 - **Ore provvisorie.** Sono le ore che il plugin N.I.N.A. annuncia subito dopo la notte e che la scansione non ha ancora letto. Stanno accanto alle fatte in una pillola tratteggiata («1 h 30 provvisorie») e non si sommano mai. Non entrano in ore fatte, percentuale, anello e barre. Dove compaiono: Planner › Crea (riga del filtro: «… fatte · 1 h provvisorie, da confermare · mancano …»), Progetti (lista, sotto le ore; scheda, una riga sotto l'avanzamento che dice per filtro e notte da dove vengono), Dashboard › Progetti in corso (desktop e telefono).
 - **Provvisorie non trovate.** Il plugin le aveva annunciate ma la scansione non le trova (file spostati, rinominati o scartati). Pillola gialla «1 h 20 non trovate». In Progetti c'e' un avviso con «Apri Notti», nel Planner una riga gialla sotto il totale. Non contano e si riprendono; se i file tornano, la prossima scansione le conferma. Stato «provvisorie non trovate» in Planner, Progetti e Dashboard; «ore provvisorie» nel Planner.
-- **Conti (da confermare).** «Mancano» si conta dalle sole ore fatte. Quello che si riprende toglie anche le provvisorie e aggiunge il margine: per filtro (obiettivo − fatte − provvisorie) × (1 + margine). Se le provvisorie coprono il resto: «le provvisorie bastano, se la scansione le conferma».
+- **Conti.** «Mancano» si conta dalle sole ore fatte. Quello che si riprende, per filtro: (obiettivo − fatte) × (1 + margine) − provvisorie, mai sotto zero (corretto nella v97.1 col contratto del plugin: il margine copre anche le provvisorie, che possono ancora finire scartate; e' il throttle di Target Scheduler, Desired × 1,25 − Acquired). Se le provvisorie coprono il resto: «le provvisorie bastano, se la scansione le conferma».
 - **Margine per gli scarti.** Impostazioni › Planner, subito sotto le righe «Progetto nuovo»: «Margine per gli scarti, su ogni filtro», partenza 25%, da 0 a 100, fonte «Target Scheduler: Exposure Throttle 125%», con l'esempio «con 20 h e il 25% se ne riprendono fino a 25». Uno per tutta l'app (chiave planner.scarti), applicato a ogni filtro.
 - **Dove si dice.** Planner › Crea: la riga del filtro dice «se ne riprendono 2 h 55, 35 frame»; il totale dice «da riprendere · … · col margine del 25% per gli scarti»; in un progetto nuovo «12 h 30 col margine, 90 frame». Piano della notte: l'etichetta «mancano» diventa «da riprendere» e il sottotitolo di «Cosa si fa stanotte» dice «Le ore da riprendere includono il 25% per gli scarti (Impostazioni › Planner)».
 
@@ -3025,3 +3299,12 @@ Pagina nuova: `pagine/Statistiche.dc.html` (desktop e telefono, `?formato=`, `?s
 - Contrasto: il gradino 4 della griglia delle stagioni in chiaro (ambra, turchese, ghiaccio) era 4.3–4.4:1. Ora il testo della casella e' il migliore fra testo del tema, nero e bianco: minimo 4.78:1 in tutti i dieci temi. Tutto il resto passa.
 - Sei stati × desktop e telefono: nessuna carta fuori colonna, nessun errore. Telefono: piste 38 px dentro 44 (v28); quadretti del calendario da 14 px accettati (tocco col riquadro, carta che scorre).
 - Nota di consegna: `docs/per-claude-code-statistiche.md`.
+
+## Stati nei componenti di base: dal foglio (v138)
+- Un componente passa lo stato (data-segno, data-tono, data-st, aria-checked, aria-selected, data-incerto) e il foglio decide il colore. Nel codice restano solo i colori che sono dati (tinte dei filtri, campioni degli accenti, colore di una curva).
+- Le dimensioni dei testi decise nel codice (font-size:{{ x }}) seguono la stessa scala del foglio, con le stesse unioni. Fuori scala solo il numero eroe delle Statistiche: `--t-numero-gigante` 96 (prima 104; 76 sul telefono → 64).
+
+## Telefono da rifare come app (13/12/2026, v139)
+- Marco: il telefono oggi e' il sito ristretto; va rifatto da capo come un'app iOS fatta bene (telaio, menu, navigazione, tutto). I componenti standard si riusano dove servono.
+- Ordine: prima si finisce tutto il desktop, rifinito; poi il telefono. Il desktop lo controlla e lo finisce Claude Code (pacchetto v139); in Design si prepara il telefono.
+- Fino ad allora non si investe nel layout telefono attuale.
