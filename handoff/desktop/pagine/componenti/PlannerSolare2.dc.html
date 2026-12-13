@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>@keyframes alFadeUp{from{opacity:0;transform:translateY(6px)}}@keyframes alFade{from{opacity:0}}@keyframes alDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<div class="al-c-planner-solare__blocco-16" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-planner-solare__blocco-17" style="height:{{ F.altD }}">
+<section class="al-c-planner-solare__strato-13" aria-label="{{ B.n }} nel campo del setup">
+<div class="al-c-planner-solare__strato-14" ref="{{ stRef }}" data-palco="solare" tabindex="0" onKeyDown="{{ tasto }}" onPointerDown="{{ st.down }}" onPointerMove="{{ st.move }}" onPointerUp="{{ st.up }}" onPointerCancel="{{ st.up }}" role="application" aria-label="{{ st.aria }}" style="cursor:{{ st.cur }}">
+{{ scena }}
+<sc-if value="{{ nome }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__strato-15" style="left:{{ nome.x }};top:{{ nome.y }}">{{ nome.n }}</span></sc-if>
+<sc-if value="{{ msg }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__strato-16 al-testo al-testo--piccolo al-testo--pieno" role="status" style="top:{{ msgTop }}">{{ msg }}</span></sc-if>
+</div>
+<div class="al-c-planner-solare__strato-17" ref="{{ rigaRef }}"><span class="al-c-planner-solare__riga-38"><button type="button" class="al-bottone al-bottone--tenue al-bottone--medio al-c-planner-solare__riga-39" onClick="{{ corpoB.apri }}" aria-haspopup="listbox" aria-expanded="{{ corpoB.aperto }}" aria-label="Corpo: {{ corpoB.n }}, cambia"><b class="al-testo al-testo--forte al-testo--di-fila">{{ corpoB.n }}</b><span class="al-c-planner-solare__testo-29">{{ corpoB.sub }}</span><span class="al-c-planner-solare__testo-30 {{ corpoB.altCl }}">{{ corpoB.alt }}</span><span class="al-c-planner-solare__testo-31" aria-hidden="true">▾</span></button><button type="button" class="al-bottone al-bottone--tenue al-bottone--medio al-c-planner-solare__riga-40" onClick="{{ setupB.apri }}" aria-haspopup="listbox" aria-expanded="{{ setupB.aperto }}" data-acceso="{{ setupB.on }}"><span class="al-c-planner-solare__testo-32">Setup</span><b class="al-testo al-testo--forte al-testo--di-fila">{{ setupB.l }}</b><span class="al-c-planner-solare__testo-31" aria-hidden="true">▾</span></button></span><span class="al-c-planner-solare__riga-41"><sc-if value="{{ soleL }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__riga-42"><dc-import name="componenti/PillolaScelta" ruolo="radio" opzioni="{{ soleL }}" etichetta="Immagine del Sole" formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,40px"></dc-import></div></sc-if><div class="al-c-planner-solare__riga-43"><button type="button" class="al-bottone al-bottone--tenue al-bottone--medio al-bottone--icona al-c-planner-solare__blocco-19" onClick="{{ zoom.meno }}" aria-label="Allontana">−</button><button type="button" class="al-bottone al-bottone--tenue al-bottone--medio al-bottone--icona al-c-planner-solare__blocco-19" onClick="{{ zoom.piu }}" aria-label="Avvicina">+</button></div><button type="button" class="al-bottone al-bottone--tenue al-c-planner-solare__riga-44" onClick="{{ zoom.adatta }}" aria-label="Adatta: il disco intero al centro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg>Adatta</button></span></div>
+<div class="al-c-planner-solare__strato-18" role="group" aria-label="Rotazione e mosaico">
+<span class="al-c-planner-solare__colonna-18"><span class="al-c-planner-solare__testo-34">Rotazione</span><b class="al-testo al-testo--grande al-testo--forte">{{ rul.l }}</b></span>
+<div class="al-c-planner-solare__blocco-20" role="slider" tabindex="0" aria-label="Rotazione: trascina il righello" aria-valuemin="0" aria-valuemax="{{ rul.max }}" aria-valuenow="{{ rul.n }}" onPointerDown="{{ rul.giu }}" onPointerMove="{{ rul.muovi }}" onPointerUp="{{ rul.su }}" onPointerCancel="{{ rul.su }}" onKeyDown="{{ rul.tasti }}">
+<span class="al-c-planner-solare__strato-19" aria-hidden="true" style="background-position:{{ rul.x }} 0"></span>
+<span class="al-c-planner-solare__strato-20" aria-hidden="true"></span>
+</div>
+<sc-if value="{{ mosP }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--tenue al-bottone--tessera al-c-planner-solare__colonna-19" onClick="{{ mosP.apri }}" aria-haspopup="dialog" aria-expanded="{{ mosP.aperto }}" aria-label="Mosaico {{ mosP.aria }}: scegli i pannelli"><span class="al-c-planner-solare__testo-36">Mosaico</span><b class="al-testo al-testo--medio al-testo--forte">{{ mosP.l }}</b></button></sc-if>
+</div>
+
+
+<sc-if value="{{ pop }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__strato-23" onClick="{{ chiudi }}" aria-hidden="true"></div></sc-if>
+<sc-if value="{{ popCorpo }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__strato-24"><dc-import name="componenti/PillolaScelta" forma="risposta" ruolo="radio" fondo="vuoto" opzioni="{{ corpiS }}" etichetta="Corpo da riprendere" formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,40px"></dc-import></div></sc-if>
+<sc-if value="{{ popSetup }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__strato-25"><dc-import name="componenti/PillolaScelta" forma="risposta" ruolo="radio" fondo="vuoto" opzioni="{{ setups }}" etichetta="Setup con cui riprendere" formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,40px"></dc-import><span class="al-c-planner-solare__testo-40" aria-hidden="true"></span><button type="button" class="al-bottone al-bottone--riga al-c-planner-solare__colonna-20" onClick="{{ setupB.virt.on }}"><b class="al-testo al-testo--testo al-testo--forte">{{ setupB.virt.l }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ setupB.virt.s }}</span></button></div></sc-if>
+<sc-if value="{{ popMos }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__strato-26" role="dialog" aria-label="Mosaico">
+<span class="al-riga al-tra al-spazio-3"><b class="al-testo al-testo--medio al-testo--forte">Mosaico</b><button type="button" class="al-interruttore" role="switch" aria-checked="{{ mosP.acceso }}" onClick="{{ mosP.cambia }}"><span class="al-testo al-testo--piccolo al-testo--tenue">acceso</span><span class="al-interruttore__binario"><span class="al-interruttore__pomello"></span></span></button></span>
+<sc-if value="{{ mosP.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" classe="al-scelta--sottili" opzioni="{{ mosP.modi }}" etichetta="Cosa coprire" formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,40px"></dc-import>
+<span class="al-riga al-tra al-spazio-3"><span class="al-testo al-testo--testo">Sovrapposizione</span><dc-import name="componenti/PillolaScelta" forma="contatore" opzioni="{{ ovS }}" etichetta="Sovrapposizione" formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="140px,44px"></dc-import></span>
+<span class="al-c-planner-solare__colonna-21 al-separato"><b class="al-testo al-testo--grande">{{ mosP.conto }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ mosP.nota }}</span></span></sc-if>
+</div></sc-if>
+</section>
+<aside class="al-c-planner-solare__strato-27" aria-label="Il piano di {{ B.n }}">
+<sc-if value="{{ avvSole }}" hint-placeholder-val="{{ false }}"><div role="note" class="al-fisso"><dc-import name="componenti/Avviso" tipo="riga" segno="!" titolo="Solo filtro solare a tutta apertura, davanti all'ottica" testo="Mai filtri da oculare. Copri il cercatore." formato="desktop" modo="{{ modoP }}" accento="{{ accP }}" hint-size="100%,60px"></dc-import></div></sc-if>
+<div class="al-c-planner-solare__colonna-22">
+<section class="al-c-planner-solare__colonna-23" aria-label="Quando">
+<span class="al-riga al-riga--base al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">{{ meglioB.l }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ meglioB.fonte }}</span></span>
+<span class="al-c-planner-solare__riga-40"><b class="al-fisso al-testo al-testo--numero-grande">{{ meglioB.ora }}</b><sc-if value="{{ meglio.see }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ meglio.see.es }}" segno="{{ meglio.see.segno }}" testo="{{ meglio.see.l }}" dimensione="piccola" classe="al-c-planner-solare__riga-51 al-testo al-testo--nota al-testo--forte" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,22px"></dc-import></sc-if><sc-if value="{{ meglio.on }}" hint-placeholder-val="{{ true }}"><button type="button" class="al-bottone al-bottone--tenue al-bottone--piccolo al-c-planner-solare__blocco-22" onClick="{{ meglio.on }}">Porta l'ora lì</button></sc-if></span>
+<span class="al-testo al-testo--piccolo al-testo--tenue">{{ meglioB.frase }}</span>
+{{ curva }}
+<div class="al-c-planner-solare__colonna-24 al-separato"><span class="al-c-planner-solare__riga-52"><span class="al-c-planner-solare__colonna-25"><b class="al-testo al-testo--testo al-testo--forte">{{ quando.data }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ quando.sub }}</span></span><span class="al-riga al-riga--estesa al-spazio-2 al-fisso al-a-destra"><sc-for list="{{ passiH }}" as="p" hint-placeholder-count="2"><button type="button" class="al-bottone al-bottone--tenue al-bottone--piccolo al-c-planner-solare__blocco-23" onClick="{{ p.on }}" aria-label="{{ p.aria }}">{{ p.l }}</button></sc-for><button type="button" class="al-bottone al-bottone--contorno al-bottone--piccolo" onClick="{{ quando.adesso }}">Adesso</button></span></span>
+</div>
+<div class="al-c-planner-solare__griglia-6" role="group" aria-label="Le prossime notti"><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona al-c-planner-solare__blocco-24" onClick="{{ gG.on }}" aria-label="{{ gG.aria }}">‹</button><sc-for list="{{ notti }}" as="n" hint-placeholder-count="5"><button type="button" class="al-bottone al-bottone--riga al-c-planner-solare__colonna-26" onClick="{{ n.on }}" aria-label="{{ n.aria }}" aria-pressed="{{ n.sel }}"><span class="al-testo al-testo--micro al-testo--tenue al-testo--di-fila">{{ n.gs }} {{ n.g }}</span><b class="al-testo al-testo--testo al-testo--forte">{{ n.ora }}</b><span class="al-testo al-testo--micro al-testo--tenue">{{ n.alt }}</span><sc-if value="{{ n.pill }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ n.pill.es }}" segno="{{ n.pill.segno }}" testo="{{ n.pill.l }}" dimensione="piccola" classe="al-c-planner-solare__riga-54 al-testo al-testo--micro al-testo--forte" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,22px"></dc-import></sc-if><sc-if value="{{ n.nota }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--micro al-testo--tenue">{{ n.nota }}</span></sc-if></button></sc-for><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona al-c-planner-solare__blocco-24" onClick="{{ gS.on }}" aria-label="{{ gS.aria }}">›</button></div>
+<sc-if value="{{ evento }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__riga-55 al-separato"><span class="al-c-planner-solare__colonna-27"><span class="al-testo al-testo--nota al-testo--tenue">{{ evento.l }}</span><b class="al-testo al-testo--testo al-testo--forte">{{ evento.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ evento.s }}</span></span><button type="button" class="al-bottone al-bottone--tenue al-bottone--piccolo al-c-planner-solare__blocco-25" onClick="{{ evento.on }}">Porta la data lì</button></span></sc-if>
+</section>
+<section class="al-c-planner-solare__colonna-28" aria-label="Ripresa">
+<b class="al-testo al-testo--testo al-testo--forte">Ripresa</b>
+<sc-if value="{{ prova }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__colonna-29 al-interno">
+<span class="al-riga al-riga--base al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">Setup virtuale</b><span class="al-testo al-testo--nota al-testo--tenue">non si salva</span></span>
+<div class="al-c-planner-solare__griglia-7"><label class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">Focale, mm<input type="text" inputmode="numeric" value="{{ prova.f }}" onInput="{{ prova.onF }}" class="al-campo al-c-planner-solare__blocco-26"></label><label class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">Apertura, mm<input type="text" inputmode="numeric" value="{{ prova.ap }}" onInput="{{ prova.onAp }}" class="al-campo al-c-planner-solare__blocco-26"></label></div>
+<span class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">Sensore<button type="button" onClick="{{ prova.sensToggle }}" aria-expanded="{{ prova.sensOpen }}" class="al-tendina al-c-planner-solare__riga-56"><b class="al-testo al-testo--forte al-testo--pieno">{{ prova.sensN }}</b><span class="al-flessibile al-testo al-testo--nota al-testo--tenue">{{ prova.sensSub }}</span><span class="al-testo al-testo--micro" aria-hidden="true">▾</span></button></span>
+<sc-if value="{{ prova.sensOpen }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__colonna-31"><sc-for list="{{ prova.gruppi }}" as="g" hint-placeholder-count="3"><span class="al-c-planner-solare__testo-60 al-testo al-testo--micro al-testo--tenue">{{ g.l }}</span><sc-for list="{{ g.voci }}" as="v" hint-placeholder-count="3"><button type="button" class="al-bottone al-bottone--riga al-c-planner-solare__riga-57" onClick="{{ v.on }}" aria-pressed="{{ v.sel }}"><b class="al-testo al-testo--forte">{{ v.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ v.sub }}</span></button></sc-for></sc-for></div></sc-if>
+</div></sc-if>
+<div class="al-c-planner-solare__griglia-8"><sc-for list="{{ numeri }}" as="n" hint-placeholder-count="4"><span class="al-colonna al-colonna--a-sinistra al-spazio-1 al-riducibile"><span class="al-testo al-testo--nota al-testo--tenue">{{ n.l }}</span><b class="al-testo al-testo--medio al-testo--forte">{{ n.v }}</b><sc-if value="{{ n.g }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ n.g.es }}" segno="{{ n.g.segno }}" testo="{{ n.g.l }}" dimensione="piccola" classe="al-c-planner-solare__riga-58 al-testo al-testo--nota al-testo--forte" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,22px"></dc-import></sc-if><sc-if value="{{ n.s }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ n.s }}</span></sc-if><sc-if value="{{ n.c }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ n.c }}</span></sc-if></span></sc-for></div>
+<div class="al-c-planner-solare__griglia-9 al-separato"><span class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue"><span>Barlow o riduttore · {{ barlow.tipo }}</span><span class="al-riga al-spazio-2"><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona" onClick="{{ barlow.meno }}" aria-label="Fattore più basso">−</button><input type="text" inputmode="decimal" class="al-campo al-c-planner-solare__blocco-27" value="{{ barlow.v }}" onInput="{{ barlow.scrivi }}" onBlur="{{ barlow.fine }}" onKeyDown="{{ barlow.tasto }}" aria-label="Fattore della Barlow o del riduttore, da 0,5 a 5"><span class="al-fisso al-testo al-testo--testo al-testo--pieno" aria-hidden="true">×</span><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona" onClick="{{ barlow.piu }}" aria-label="Fattore più alto">+</button></span></span><label class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">Filtro<select class="al-tendina al-c-planner-solare__blocco-28" onChange="{{ fil.on }}" aria-label="Filtro, per il rapporto focale critico"><sc-for list="{{ fil.opz }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></label></div>
+<sc-if value="{{ rip }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__colonna-33 al-separato"><span class="al-testo al-testo--nota al-testo--tenue">{{ rip.l }}</span><b class="al-testo al-testo--testo al-testo--forte">{{ rip.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ rip.s }}</span></span></sc-if>
+<sc-for list="{{ righe }}" as="r" hint-placeholder-count="0"><span class="al-riga al-riga--estesa al-spazio-3 al-testo al-testo--nota"><b class="al-c-planner-solare__testo-65" aria-hidden="true">{{ r.s }}</b>{{ r.t }}</span></sc-for>
+<sc-for list="{{ sempre }}" as="sp" hint-placeholder-count="0"><span class="al-testo al-testo--nota {{ sp.cl }}">{{ sp.t }}</span></sc-for>
+</section>
+</div>
+<div class="al-c-planner-solare__riga-60"><span class="al-c-planner-solare__colonna-34"><b class="al-testo al-testo--testo al-testo--forte">{{ salvaP.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ salvaP.sub }}</span></span><a class="al-bottone al-bottone--pieno al-c-planner-solare__blocco-25" href="{{ salvaP.href }}">{{ salvaP.l }}</a></div>
+</aside>
+</div></sc-if>
+<sc-if value="{{ L.tel }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__strato-28" data-formato="telefono">
+<div class="al-c-planner-solare__strato-14" ref="{{ stRef }}" data-palco="solare" tabindex="0" onKeyDown="{{ tasto }}" onPointerDown="{{ st.down }}" onPointerMove="{{ st.move }}" onPointerUp="{{ st.up }}" onPointerCancel="{{ st.up }}" onPointerDownCapture="{{ T.giu }}" onPointerUpCapture="{{ T.su }}" role="application" aria-label="{{ st.aria }}" style="cursor:{{ st.cur }}">
+{{ scena }}
+<sc-if value="{{ nome }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__strato-15" style="left:{{ nome.x }};top:{{ nome.y }}">{{ nome.n }}</span></sc-if>
+<sc-if value="{{ msg }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__strato-29 al-testo al-testo--piccolo al-testo--pieno" role="status">{{ msg }}</span></sc-if>
+</div>
+<div class="al-c-planner-solare__strato-30" style="opacity:{{ T.topOp }};pointer-events:{{ T.topPe }}">
+<label class="al-bottone al-bottone--tenue al-c-planner-solare__riga-61"><select class="al-c-planner-solare__strato-31 al-testo al-testo--medio" aria-label="Cosa pianifichi" onChange="{{ modoSel.on }}"><sc-for list="{{ modoSel.opz }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select><b class="al-testo al-testo--testo al-testo--forte">Sistema solare</b><span class="al-c-planner-solare__testo-31" aria-hidden="true">▾</span></label>
+<button type="button" class="al-bottone al-bottone--tenue al-c-planner-solare__riga-62" onClick="{{ corpoB.apri }}" aria-haspopup="listbox" aria-expanded="{{ corpoB.aperto }}" aria-label="Corpo: {{ corpoB.n }}, cambia"><b class="al-testo al-testo--forte al-testo--di-fila">{{ corpoB.n }}</b><span class="al-c-planner-solare__testo-67 {{ corpoB.altCl }}">{{ corpoB.alt }}</span><span class="al-c-planner-solare__testo-31" aria-hidden="true">▾</span></button>
+</div>
+<div class="al-c-planner-solare__strato-32" style="opacity:{{ T.topOp }};pointer-events:{{ T.topPe }}"><button type="button" class="al-bottone al-bottone--tenue al-bottone--medio al-c-planner-solare__riga-40" onClick="{{ setupB.apri }}" aria-haspopup="listbox" aria-expanded="{{ setupB.aperto }}" data-acceso="{{ setupB.on }}"><span class="al-c-planner-solare__testo-32">Setup</span><b class="al-testo al-testo--forte al-testo--di-fila">{{ setupB.l }}</b><span class="al-c-planner-solare__testo-31" aria-hidden="true">▾</span></button><span class="al-riga al-riga--estesa al-spazio-2 al-a-destra"><div class="al-c-planner-solare__riga-43"><button type="button" class="al-bottone al-bottone--tenue al-bottone--medio al-bottone--icona al-c-planner-solare__blocco-19" onClick="{{ zoom.meno }}" aria-label="Allontana">−</button><button type="button" class="al-bottone al-bottone--tenue al-bottone--medio al-bottone--icona al-c-planner-solare__blocco-19" onClick="{{ zoom.piu }}" aria-label="Avvicina">+</button></div><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona al-c-planner-solare__riga-44" onClick="{{ zoom.adatta }}" aria-label="Adatta: il disco intero al centro"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button></span><sc-if value="{{ soleL }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__riga-42"><dc-import name="componenti/PillolaScelta" ruolo="radio" opzioni="{{ soleL }}" etichetta="Immagine del Sole" formato="telefono" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,40px"></dc-import></div></sc-if></div>
+<div class="al-c-planner-solare__strato-34" role="group" aria-label="Rotazione e mosaico" style="opacity:{{ T.bassoOp }};pointer-events:{{ T.bassoPe }};transform:translateY({{ T.bassoY }})">
+<span class="al-c-planner-solare__colonna-35"><span class="al-c-planner-solare__testo-34">Rotazione</span><b class="al-testo al-testo--grande al-testo--forte">{{ rul.l }}</b></span>
+<div class="al-c-planner-solare__blocco-20" role="slider" tabindex="0" aria-label="Rotazione: trascina il righello" aria-valuemin="0" aria-valuemax="{{ rul.max }}" aria-valuenow="{{ rul.n }}" onPointerDown="{{ rul.giu }}" onPointerMove="{{ rul.muovi }}" onPointerUp="{{ rul.su }}" onPointerCancel="{{ rul.su }}" onKeyDown="{{ rul.tasti }}">
+<span class="al-c-planner-solare__strato-19" aria-hidden="true" style="background-position:{{ rul.x }} 0"></span>
+<span class="al-c-planner-solare__strato-20" aria-hidden="true"></span>
+</div>
+<sc-if value="{{ mosP }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--tenue al-bottone--tessera al-c-planner-solare__colonna-36" onClick="{{ mosP.apri }}" aria-haspopup="dialog" aria-expanded="{{ mosP.aperto }}" aria-label="Mosaico {{ mosP.aria }}: scegli i pannelli"><span class="al-c-planner-solare__testo-36">Mosaico</span><b class="al-testo al-testo--medio al-testo--forte">{{ mosP.l }}</b></button></sc-if>
+</div>
+<div class="al-c-planner-solare__strato-35" onPointerDown="{{ T.tira.giu }}" onPointerUp="{{ T.tira.su }}" onPointerCancel="{{ T.tira.via }}" style="opacity:{{ T.accOp }};pointer-events:{{ T.accPe }};transform:translateX({{ T.accX }})"><span class="al-c-planner-solare__strato-36" aria-hidden="true"></span>
+<button type="button" class="al-tocco al-c-planner-solare__colonna-37" onClick="{{ T.apri }}" aria-label="Apri il piano: quando e ripresa: tocca o tira su"><b class="al-c-planner-solare__testo-68 al-testo al-testo--medio al-testo--forte al-testo--compatto">{{ T.accT }}</b><span class="al-c-planner-solare__testo-69 al-testo al-testo--micro al-testo--tenue">{{ T.accS }}</span></button>
+<a class="al-bottone al-bottone--icona al-c-planner-solare__tondo-5" href="{{ salvaP.href }}" aria-label="{{ salvaP.l }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-if value="{{ salvaP.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ salvaP.d }}"></path></sc-if></svg></a>
+</div>
+<nav class="al-c-planner-solare__strato-37" aria-label="Pagine dell'app" style="width:{{ T.tabW }};opacity:{{ T.bassoOp }};pointer-events:{{ T.bassoPe }}">
+<sc-for list="{{ tabs }}" as="g" hint-placeholder-count="6"><a class="al-c-planner-solare__colonna-38" href="{{ g.href }}" onClick="{{ g.on }}" aria-label="{{ g.aria }}" aria-current="{{ g.cur }}" aria-hidden="{{ g.ah }}" tabindex="{{ g.ti }}" style="max-width:{{ g.mw }};opacity:{{ g.op }}" data-aperto="{{ g.ap }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-if value="{{ g.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ g.d }}"></path></sc-if></svg><span class="al-c-planner-solare__testo-70 al-testo al-testo--micro al-testo--compatto" style="max-height:{{ g.lh }};opacity:{{ g.lo }}">{{ g.l }}</span></a></sc-for>
+</nav>
+<div class="al-c-planner-solare__strato-38" aria-label="Il piano di {{ B.n }}" aria-hidden="{{ T.f.foglioH }}" style="height:{{ T.f.fh }};transform:translateY({{ T.f.fy }})">
+<button type="button" class="al-tocco al-c-planner-solare__griglia-10" onPointerDown="{{ T.maniglia.giu }}" onPointerUp="{{ T.maniglia.su }}" aria-label="{{ T.f.manL }}"><span class="al-c-planner-solare__testo-71" aria-hidden="true"></span></button>
+<div class="al-c-planner-solare__riga-64"><span class="al-colonna al-flessibile al-riducibile"><span class="al-riga al-riga--base al-a-capo al-spazio-3"><b class="al-testo al-testo--titolo-grande">{{ meglioB.ora }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ meglioB.l }}</span></span><span class="al-testo al-testo--nota al-testo--tenue al-testo--una-riga">{{ riass }}</span></span><a class="al-bottone al-bottone--pieno al-c-planner-solare__testo-74" href="{{ salvaP.href }}">{{ salvaP.l }}</a></div>
+<div class="al-c-planner-solare__riga-66"><dc-import name="componenti/PillolaScelta" forma="linguette" opzioni="{{ LGS }}" etichetta="Sezioni del piano" formato="telefono" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,40px"></dc-import></div>
+<div class="al-c-planner-solare__blocco-30" ref="{{ T.scrRef }}" onScroll="{{ T.scorri }}">
+<sc-if value="{{ avvSole }}" hint-placeholder-val="{{ false }}"><div role="note" class="al-c-planner-solare__riga-67"><dc-import name="componenti/Avviso" tipo="riga" segno="!" titolo="Solo filtro solare a tutta apertura, davanti all'ottica" testo="Mai filtri da oculare. Copri il cercatore." formato="telefono" modo="{{ modoP }}" accento="{{ accP }}" hint-size="100%,60px"></dc-import></div></sc-if>
+<section class="al-c-planner-solare__colonna-40" ref="{{ T.secQ }}" aria-label="Quando">
+<span class="al-riga al-riga--base al-tra al-spazio-3"><b class="al-testo al-testo--medio al-testo--forte">{{ meglioB.l }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ meglioB.fonte }}</span></span>
+<span class="al-riga al-a-capo al-spazio-3"><b class="al-fisso al-testo al-testo--numero-grande">{{ meglioB.ora }}</b><sc-if value="{{ meglio.see }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ meglio.see.es }}" segno="{{ meglio.see.segno }}" testo="{{ meglio.see.l }}" dimensione="piccola" classe="al-c-planner-solare__riga-51 al-testo al-testo--nota al-testo--forte" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,22px"></dc-import></sc-if><sc-if value="{{ meglio.on }}" hint-placeholder-val="{{ true }}"><button type="button" class="al-bottone al-bottone--tenue al-bottone--piccolo al-c-planner-solare__blocco-22" onClick="{{ meglio.on }}">Porta l'ora lì</button></sc-if></span>
+<span class="al-testo al-testo--piccolo al-testo--tenue">{{ meglioB.frase }}</span>
+{{ curva }}
+<div class="al-c-planner-solare__colonna-24 al-separato"><span class="al-c-planner-solare__riga-52"><span class="al-c-planner-solare__colonna-25"><b class="al-testo al-testo--testo al-testo--forte">{{ quando.data }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ quando.sub }}</span></span><span class="al-riga al-riga--estesa al-spazio-2 al-fisso al-a-destra"><sc-for list="{{ passiH }}" as="p" hint-placeholder-count="2"><button type="button" class="al-bottone al-bottone--tenue al-bottone--piccolo al-c-planner-solare__blocco-23" onClick="{{ p.on }}" aria-label="{{ p.aria }}">{{ p.l }}</button></sc-for><button type="button" class="al-bottone al-bottone--contorno al-bottone--piccolo" onClick="{{ quando.adesso }}">Adesso</button></span></span>
+</div>
+<div class="al-c-planner-solare__griglia-11" role="group" aria-label="Le prossime notti"><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona al-c-planner-solare__blocco-24" onClick="{{ gG.on }}" aria-label="{{ gG.aria }}">‹</button><sc-for list="{{ notti }}" as="n" hint-placeholder-count="5"><button type="button" class="al-bottone al-bottone--riga al-c-planner-solare__colonna-26" onClick="{{ n.on }}" aria-label="{{ n.aria }}" aria-pressed="{{ n.sel }}"><span class="al-testo al-testo--micro al-testo--tenue al-testo--di-fila">{{ n.gs }} {{ n.g }}</span><b class="al-testo al-testo--testo al-testo--forte">{{ n.ora }}</b><span class="al-testo al-testo--micro al-testo--tenue">{{ n.alt }}</span><sc-if value="{{ n.pill }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ n.pill.es }}" segno="{{ n.pill.segno }}" testo="{{ n.pill.l }}" dimensione="piccola" classe="al-c-planner-solare__riga-54 al-testo al-testo--micro al-testo--forte" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,22px"></dc-import></sc-if><sc-if value="{{ n.nota }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--micro al-testo--tenue">{{ n.nota }}</span></sc-if></button></sc-for><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona al-c-planner-solare__blocco-24" onClick="{{ gS.on }}" aria-label="{{ gS.aria }}">›</button></div>
+<sc-if value="{{ evento }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__riga-55 al-separato"><span class="al-c-planner-solare__colonna-27"><span class="al-testo al-testo--nota al-testo--tenue">{{ evento.l }}</span><b class="al-testo al-testo--testo al-testo--forte">{{ evento.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ evento.s }}</span></span><button type="button" class="al-bottone al-bottone--tenue al-bottone--piccolo al-c-planner-solare__blocco-25" onClick="{{ evento.on }}">Porta la data lì</button></span></sc-if>
+</section>
+<section class="al-c-planner-solare__colonna-41" ref="{{ T.secR }}" aria-label="Ripresa">
+<b class="al-testo al-testo--medio al-testo--forte">Ripresa</b>
+<sc-if value="{{ prova }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__colonna-29 al-interno">
+<span class="al-riga al-riga--base al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">Setup virtuale</b><span class="al-testo al-testo--nota al-testo--tenue">non si salva</span></span>
+<div class="al-c-planner-solare__griglia-7"><label class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">Focale, mm<input type="text" inputmode="numeric" value="{{ prova.f }}" onInput="{{ prova.onF }}" class="al-campo al-c-planner-solare__blocco-26"></label><label class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">Apertura, mm<input type="text" inputmode="numeric" value="{{ prova.ap }}" onInput="{{ prova.onAp }}" class="al-campo al-c-planner-solare__blocco-26"></label></div>
+<span class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">Sensore<button type="button" onClick="{{ prova.sensToggle }}" aria-expanded="{{ prova.sensOpen }}" class="al-tendina al-c-planner-solare__riga-56"><b class="al-testo al-testo--forte al-testo--pieno">{{ prova.sensN }}</b><span class="al-flessibile al-testo al-testo--nota al-testo--tenue">{{ prova.sensSub }}</span><span class="al-testo al-testo--micro" aria-hidden="true">▾</span></button></span>
+<sc-if value="{{ prova.sensOpen }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__colonna-31"><sc-for list="{{ prova.gruppi }}" as="g" hint-placeholder-count="3"><span class="al-c-planner-solare__testo-60 al-testo al-testo--micro al-testo--tenue">{{ g.l }}</span><sc-for list="{{ g.voci }}" as="v" hint-placeholder-count="3"><button type="button" class="al-bottone al-bottone--riga al-c-planner-solare__riga-57" onClick="{{ v.on }}" aria-pressed="{{ v.sel }}"><b class="al-testo al-testo--forte">{{ v.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ v.sub }}</span></button></sc-for></sc-for></div></sc-if>
+</div></sc-if>
+<div class="al-c-planner-solare__griglia-8"><sc-for list="{{ numeri }}" as="n" hint-placeholder-count="4"><span class="al-colonna al-colonna--a-sinistra al-spazio-1 al-riducibile"><span class="al-testo al-testo--nota al-testo--tenue">{{ n.l }}</span><b class="al-testo al-testo--medio al-testo--forte">{{ n.v }}</b><sc-if value="{{ n.g }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ n.g.es }}" segno="{{ n.g.segno }}" testo="{{ n.g.l }}" dimensione="piccola" classe="al-c-planner-solare__riga-58 al-testo al-testo--nota al-testo--forte" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,22px"></dc-import></sc-if><sc-if value="{{ n.s }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ n.s }}</span></sc-if><sc-if value="{{ n.c }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ n.c }}</span></sc-if></span></sc-for></div>
+<div class="al-c-planner-solare__griglia-9 al-separato"><span class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue"><span>Barlow o riduttore · {{ barlow.tipo }}</span><span class="al-riga al-spazio-2"><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona" onClick="{{ barlow.meno }}" aria-label="Fattore più basso">−</button><input type="text" inputmode="decimal" class="al-campo al-c-planner-solare__blocco-27" value="{{ barlow.v }}" onInput="{{ barlow.scrivi }}" onBlur="{{ barlow.fine }}" onKeyDown="{{ barlow.tasto }}" aria-label="Fattore della Barlow o del riduttore, da 0,5 a 5"><span class="al-fisso al-testo al-testo--testo al-testo--pieno" aria-hidden="true">×</span><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona" onClick="{{ barlow.piu }}" aria-label="Fattore più alto">+</button></span></span><label class="al-colonna al-spazio-2 al-testo al-testo--nota al-testo--tenue">Filtro<select class="al-tendina al-c-planner-solare__blocco-28" onChange="{{ fil.on }}" aria-label="Filtro, per il rapporto focale critico"><sc-for list="{{ fil.opz }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></label></div>
+<sc-if value="{{ rip }}" hint-placeholder-val="{{ false }}"><span class="al-c-planner-solare__colonna-33 al-separato"><span class="al-testo al-testo--nota al-testo--tenue">{{ rip.l }}</span><b class="al-testo al-testo--testo al-testo--forte">{{ rip.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ rip.s }}</span></span></sc-if>
+<sc-for list="{{ righe }}" as="r" hint-placeholder-count="0"><span class="al-riga al-riga--estesa al-spazio-3 al-testo al-testo--nota"><b class="al-c-planner-solare__testo-65" aria-hidden="true">{{ r.s }}</b>{{ r.t }}</span></sc-for>
+<sc-for list="{{ sempre }}" as="sp" hint-placeholder-count="0"><span class="al-testo al-testo--nota {{ sp.cl }}">{{ sp.t }}</span></sc-for>
+</section>
+</div>
+</div>
+<sc-if value="{{ pop }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__strato-39" onClick="{{ chiudi }}" aria-hidden="true"></div></sc-if>
+<sc-if value="{{ popCorpo }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__strato-40"><dc-import name="componenti/PillolaScelta" forma="risposta" ruolo="radio" fondo="vuoto" opzioni="{{ corpiS }}" etichetta="Corpo da riprendere" formato="telefono" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,40px"></dc-import></div></sc-if>
+<sc-if value="{{ popSetup }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__strato-41"><dc-import name="componenti/PillolaScelta" forma="risposta" ruolo="radio" fondo="vuoto" opzioni="{{ setups }}" etichetta="Setup con cui riprendere" formato="telefono" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,40px"></dc-import><span class="al-c-planner-solare__testo-40" aria-hidden="true"></span><button type="button" class="al-bottone al-bottone--riga al-c-planner-solare__colonna-20" onClick="{{ setupB.virt.on }}"><b class="al-testo al-testo--testo al-testo--forte">{{ setupB.virt.l }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ setupB.virt.s }}</span></button></div></sc-if>
+<sc-if value="{{ popMos }}" hint-placeholder-val="{{ false }}"><div class="al-c-planner-solare__strato-42" role="dialog" aria-label="Mosaico">
+<span class="al-riga al-tra al-spazio-3"><b class="al-testo al-testo--medio al-testo--forte">Mosaico</b><button type="button" class="al-interruttore" role="switch" aria-checked="{{ mosP.acceso }}" onClick="{{ mosP.cambia }}"><span class="al-testo al-testo--piccolo al-testo--tenue">acceso</span><span class="al-interruttore__binario"><span class="al-interruttore__pomello"></span></span></button></span>
+<sc-if value="{{ mosP.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" classe="al-scelta--sottili" opzioni="{{ mosP.modi }}" etichetta="Cosa coprire" formato="telefono" modo="{{ modoP }}" accento="{{ accP }}" hint-size="auto,40px"></dc-import>
+<span class="al-riga al-tra al-spazio-3"><span class="al-testo al-testo--testo">Sovrapposizione</span><dc-import name="componenti/PillolaScelta" forma="contatore" misura="grande" opzioni="{{ ovS }}" etichetta="Sovrapposizione" formato="telefono" modo="{{ modoP }}" accento="{{ accP }}" hint-size="140px,44px"></dc-import></span>
+<span class="al-c-planner-solare__colonna-21 al-separato"><b class="al-testo al-testo--grande">{{ mosP.conto }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ mosP.nota }}</span></span></sc-if>
+</div></sc-if>
+<sc-if value="{{ popAltro }}" hint-placeholder-val="{{ false }}"><nav class="al-c-planner-solare__strato-44" aria-label="Altre pagine"><sc-for list="{{ altro }}" as="a" hint-placeholder-count="6"><a href="{{ a.h }}" class="al-bottone al-bottone--riga al-c-planner-solare__testo-76">{{ a.l }}</a></sc-for></nav></sc-if>
+</div></sc-if>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1300,&quot;height&quot;:900},&quot;setup&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;pv&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;sensori&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Array&quot;},&quot;onPv&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Function&quot;},&quot;preset&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;modi&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;Array&quot;},&quot;rete&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const AL_MX = (x, y, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return 'matrix(' + [c, s, -s, c, x, y].map(v => +v.toFixed(5)).join(' ') + ')'; };
+class Component extends DCLogic {
+  state = { o: {}, sw: 860, img: {} };
+  componentDidMount() { setTimeout(() => this.misura(), 60); this._vw = () => this.setState({ vw: window.innerWidth }); window.addEventListener('resize', this._vw); this._pk = this.props.preset && JSON.stringify(this.props.preset); this.carica(); }
+  // Ripiego: se il riquadro e' cambiato senza che l'osservatore lo veda, lo si misura qui
+  // La riga dei comandi va a capo nei riquadri stretti: la rosa N/E si mette sotto il suo fondo vero
+  rigaRef = el => { if (el && el !== this._riga) { this._riga = el; this._roR && this._roR.disconnect(); if (typeof ResizeObserver !== 'undefined') { this._roR = new ResizeObserver(() => this.misura()); this._roR.observe(el); } } };
+  misura() { let el = this._el; if (!el || !el.isConnected) { el = document.querySelector('[data-palco="solare"]'); if (el) this.stRef(el); } if (!el) return; const w = el.clientWidth, h = el.clientHeight, rg = this._riga, rb = rg && rg.isConnected ? Math.round(rg.offsetTop + rg.offsetHeight) : 0; if (rb && rb !== this.state.rb) this.setState({ rb }); if (w && (Math.abs(w - this.state.sw) > 2 || Math.abs(h - (this.state.sh || 0)) > 2)) this.setState({ sw: w, sh: h }); }
+  componentDidUpdate() { this.misura();
+    { const ks = this.state.o && this.state.o.stS; if (ks !== this._passo) { const first = this._passo === undefined; this._passo = ks; if (!first && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)) requestAnimationFrame(() => document.querySelectorAll('[data-passi]').forEach(el => el.animate && el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' }))); } }
+ const k = this.props.preset && JSON.stringify(this.props.preset); if (k !== this._pk) { this._pk = k; this.setState({ o: {} }); return; } this.carica(); }
+  componentWillUnmount() { this._roR && this._roR.disconnect(); clearTimeout(this._tT); this._ro && this._ro.disconnect(); window.removeEventListener('resize', this._vw); }
+  // Tween di un numero verso il valore nuovo (uscita morbida); spento col movimento ridotto
+  tw(k, v, dur, subito) { const s = this._tws || (this._tws = {}), now = performance.now(), e = s[k];
+    if (!e || subito || !isFinite(v) || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)) { s[k] = { from: v, to: v, t0: now, cur: v }; return v; }
+    if (Math.abs(e.to - v) > 1e-6 * Math.max(1, Math.abs(v))) { e.from = e.cur; e.to = v; e.t0 = now; }
+    const pp = Math.min(1, (now - e.t0) / dur); e.cur = pp >= 1 ? e.to : e.from + (e.to - e.from) * (1 - Math.pow(1 - pp, 3)); if (pp < 1) this.kick(); return e.cur; }
+  kick() { if (this._rq) return; this._rq = setTimeout(() => { this._rq = 0; this.forceUpdate(); }, 16); }
+  // Il riquadro del cielo cambia fra desktop e telefono: il null del vecchio puo' arrivare dopo il nuovo
+  stRef = el => { if (!el) { if (this._el && !this._el.isConnected) { this._ro && this._ro.disconnect(); this._el = null; } return; } if (el === this._el) return; this._el = el; this._ro && this._ro.disconnect(); if (typeof ResizeObserver === 'undefined') return;
+    this._ro = new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width), h = Math.round(es[0].contentRect.height); if (w && (Math.abs(w - this.state.sw) > 2 || Math.abs(h - (this.state.sh || 0)) > 2)) this.setState({ sw: w, sh: h }); }); this._ro.observe(el); };
+  // Le immagini si caricano fuori dal DOM; la Luna (CDS, con CORS) diventa un dato in pagina, cosi' la tavola si lascia catturare
+  carica() { const w = this._want; if (!w || this.state.img[w.k] || this._chiesta === w.k) return; this._chiesta = w.k;
+    const im = new Image(); if (w.cors) im.crossOrigin = 'anonymous';
+    im.onload = () => { let src = w.url; if (w.cors) try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); src = c.toDataURL('image/jpeg', 0.88); } catch (e) {}
+      this.setState(s => ({ img: { ...s.img, [w.k]: src } })); };
+    im.onerror = () => this.setState(s => ({ img: { ...s.img, [w.k]: 'errore' } })); im.src = w.url; }
+  // La forma nuova (v57): il cielo largo e la colonna di 424 px sul desktop; sul telefono il cielo a tutto schermo e il foglio a tre altezze
+  forma(V, R) {
+    const p = this.props, s = this.state, { c, x, fw, fh2, fmtA, PT, prev, set, g, tel, t, corpo, B0, b0, aNow, ora, dt, pianeta, isMoon, isSun, mos, tessere, ov, rot, mosV, minA, meglio, subS, salvaP, nomeC } = V;
+    const D = 0.017453, LAT = 45.85 * D, pop = g('pop'), chiudi = () => set({ pop: null });
+    const altK = k => { const b = B0[k], tr = b[1] + (k === 'luna' ? 0.84 : k === 'sole' ? 0 : -0.066) * dt; let h = ora - tr; h = ((h + 36) % 24) - 12; const H = h * 15.041 * D, de = b[2] * D; return Math.asin(Math.sin(LAT) * Math.sin(de) + Math.cos(LAT) * Math.cos(de) * Math.cos(H)) / D; };
+    const ORD = ['luna', 'sole', 'mercurio', 'venere', 'marte', 'giove', 'saturno', 'urano', 'nettuno'];
+    const corpi = ORD.map(k => { const a = altK(k), on = k === corpo; return { l: B0[k][0], alt: a >= 0 ? Math.round(a) + '° adesso' : 'sotto l\u0027orizzonte', sel: on ? 'true' : 'false', fg: a >= minA ? 'var(--testo)' : 'var(--tenue)',
+      on: e => { prev(e); set({ corpo: k, pan: [0, 0], zoom: 1, nome: null, mos: false, zona: null, sensOpen: false, pop: null }); } }; });
+    const corpoB = { n: b0[0], sub: V.isSun ? (g('sole') === 'ha' ? 'Hα' : 'luce bianca') : R.B.sub, alt: aNow >= 0 ? Math.round(aNow) + '°' : 'sotto l\u0027orizzonte', altCl: aNow >= minA ? '' : 'al-plan__ora--sotto', aperto: pop === 'corpo' ? 'true' : 'false', apri: e => { prev(e); set({ pop: pop === 'corpo' ? null : 'corpo' }); } };
+    const cs = p.corSel || { v: '', opz: [], on: () => {} }, virt = !!c.prova;
+    const setups = (cs.opz || []).map(o => { const on = !virt && o.v === cs.v; return { l: o.l, sel: on ? 'true' : 'false', on: e => { prev(e); cs.on({ target: { value: o.v } }); set({ pop: null }); } }; });
+    const setupB = { l: virt ? 'virtuale' : (c.n || '').split(' · ')[0], campo: fmtA(fw) + ' × ' + fmtA(fh2), aperto: pop === 'setup' ? 'true' : 'false', apri: e => { prev(e); set({ pop: pop === 'setup' ? null : 'setup' }); }, on: virt ? 'true' : 'false',
+      virt: { l: virt ? 'Setup virtuale · acceso' : '+ Setup virtuale', s: virt ? '' : 'non si salva', on: e => { prev(e); if (!virt && p.provaBtn) p.provaBtn.on(e); set({ pop: null }); } } };
+    const soleL = isSun ? [['bianca', 'Luce bianca'], ['ha', 'Hα']].map(([k, l]) => ({ l, sel: g('sole') === k ? 'true' : 'false', on: e => { prev(e); set({ sole: k }); } })) : null;
+    const rotMax = c.rw === c.rh ? 90 : 180, rotN = Math.round(rot);
+    const rul = { l: rotN + '°', n: rotN, max: rotMax, x: (-rot * 10) + 'px', sub: rotMax === 90 ? 'sensore quadrato' : 'da nord verso est',
+      giu: e => { this._rg = { x: e.clientX, r: rot }; e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); },
+      muovi: e => { const d = this._rg; if (!d) return; set({ rot: Math.max(0, Math.min(rotMax, Math.round(d.r - (e.clientX - d.x) / 10))) }); }, su: () => { this._rg = null; },
+      tasti: e => { const k = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[e.key]; if (k) { e.preventDefault(); set({ rot: Math.max(0, Math.min(rotMax, rotN + k)) }); } } };
+    const ovN = Math.round(ov * 100);
+    const mosP = mosV ? { l: mos ? String(tessere.length) : 'spento', aria: mos ? tessere.length + ' pannelli' : 'spento', aperto: pop === 'mos' ? 'true' : 'false', apri: e => { prev(e); set({ pop: pop === 'mos' ? null : 'mos' }); },
+      acceso: mos ? 'true' : 'false', on: mos ? 'true' : undefined, cambia: e => { prev(e); set({ mos: !mos }); },
+      modi: (mosV.modi || []).map(m => ({ l: m.l, sel: m.sel ? 'true' : 'false', on: e => { prev(e); m.on(); } })), ov: ovN + '%', ovMeno: e => { prev(e); set({ ov: Math.max(0, ovN - 5) }); }, ovPiu: e => { prev(e); set({ ov: Math.min(50, ovN + 5) }); },
+      conto: tessere.length + (tessere.length === 1 ? ' pannello' : ' pannelli') + (tessere.grid ? ' su ' + tessere.grid[0] + ' × ' + tessere.grid[1] : ''), nota: isMoon && g('mm') !== 'zona' ? 'Pannello 1 sul terminatore' : g('mm') === 'zona' && !g('zona') ? 'Disegna la zona sul disco' : 'Rotazione entro 10°' } : null;
+    const zoom = { piu: R.st.zoomIn, meno: R.st.zoomOut, adatta: R.st.centra };
+    // La ripresa salvata in Progetti: gli stessi numeri del Piano della notte
+    const RIP = { luna: ['R', '4000 frame · 5 ms · 50 fps', 'mosaico 12 pannelli dal terminatore'], giove: ['R G B', '3000 frame · 8 ms · 50 fps', 'area 640 × 480 px · Macchia Rossa al meridiano 05:20'], saturno: ['R G B', '3000 frame · 12 ms · 50 fps', 'area 800 × 600 px'] }[corpo];
+    const rip = RIP ? { l: 'Ripresa salvata in Progetti · ' + RIP[0], v: RIP[1], s: RIP[2] } : R.ripCalc;
+    const xN = Math.round(x * 10) / 10, xT = g('xT'), barlow = { v: xT != null ? xT : PT(xN, 1), tipo: xN === 1 ? 'nessuna' : xN > 1 ? 'Barlow' : 'riduttore',
+      scrivi: e => { const s2 = e.target.value.replace(/[^0-9.,]/g, ''), n = parseFloat(s2.replace(',', '.')); set(n >= 0.5 && n <= 5 ? { xT: s2, x: Math.round(n * 100) / 100 } : { xT: s2 }); },
+      fine: () => set({ xT: null }), tasto: e => { if (e.key === 'Enter') { e.currentTarget.blur(); } else if (e.key === 'Escape') { set({ xT: null }); e.currentTarget.blur(); } },
+      meno: e => { prev(e); set({ xT: null, x: Math.max(0.5, Math.round((xN - 0.1) * 10) / 10) }); }, piu: e => { prev(e); set({ xT: null, x: Math.min(5, Math.round((xN + 0.1) * 10) / 10) }); } };
+    const meglioB = { ora: meglio.on ? meglio.ora : '—', l: meglio.on ? 'Il momento migliore' : 'Non sale da qui', frase: R.finestra && meglio.frase ? meglio.frase.split(':')[0] + ' · ' + R.finestra.v : meglio.frase || meglio.vuoto, fonte: meglio.fonte };
+    const riass = [b0[0], subS].filter(Boolean).join(' · ');
+    const out = { ...R, msgTop: Math.max(76, (this.state.rb || 0) + 12) + 'px', passiH: R.passi.slice(1, 3), gG: R.passi[0], gS: R.passi[3], F: { altD: p.altezza || 'max(560px, calc(var(--al-vh, 100vh) - 140px))' }, corpi, corpoB, setups, setupB, soleL, rul, mosP, noMos: mosV ? undefined : 'true', zoom, rip, barlow, meglioB, riass,
+      pop: pop ? 'true' : undefined, chiudi: e => { prev(e); chiudi(); }, popCorpo: pop === 'corpo' ? 'true' : undefined, popSetup: pop === 'setup' ? 'true' : undefined, popMos: pop === 'mos' ? 'true' : undefined,
+      tasto: e => { if (e.key === 'Escape') chiudi(); else rul.tasti(e); } };
+    Object.assign(out, { modoP: this.props.modo, accP: this.props.accento, corpiS: (out.corpi || []).map(c => ({ l: c.l, sub: c.alt, sel: c.sel, on: c.on })), ovS: out.mosP ? [{ l: String(out.mosP.ov), meno: out.mosP.ovMeno, piu: out.mosP.ovPiu, menoL: 'Meno sovrapposizione', piuL: 'Più sovrapposizione' }] : null });
+    if (!tel) return out;
+    // Telefono: foglio a tre altezze (chiuso · meta' · pieno), comandi che si ritirano mentre il dito muove il cielo, bolla delle pagine
+    const FG = g('fg') || 'chiuso', nav = !!g('nav'), tocca = !!s.tocca, sez = g('sez') || 'quando';
+    const NI = { dash: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z', notti: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', plan: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7', arch: 'M4 5h16v4H4zM5 9v10h14V9M10 13h4', met: 'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z', altro: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' };
+    const tabs = [['Dashboard', 'dash', 'Dashboard.dc.html'], ['Notti', 'notti', 'Notti.dc.html'], ['Planner', 'plan', null], ['Archivio', 'arch', 'Archivio.dc.html'], ['Meteo', 'met', 'Meteo.dc.html'], ['Altro', 'altro', null]].map(([l, k, href]) => { const on = k === 'plan', via = !nav && !on;
+      return { l, d: NI[k], href: href || '#', cur: on ? 'page' : undefined, aria: on && !nav ? 'Planner: mostra le pagine dell\u0027app' : on ? 'Planner: nascondi le pagine' : l, ti: via ? '-1' : '0', ah: via ? 'true' : undefined, mw: via ? '0px' : '90px', op: via ? 0 : 1, lh: nav ? '12px' : '0px', lo: nav ? 1 : 0,
+        ap: on && nav ? 'true' : undefined, on: on ? (e => { e.preventDefault(); set({ nav: !nav, pop: null }); }) : k === 'altro' ? (e => { e.preventDefault(); set({ pop: 'altro' }); }) : undefined }; });
+    const ALTRO = [['Progetti', 'Progetti.dc.html'], ['Piano della notte', 'Piano della notte.dc.html'], ['Statistiche', 'Statistiche.dc.html'], ['Selezione dei frame', 'Selezione dei frame.dc.html'], ['Attrezzatura', 'Attrezzatura.dc.html'], ['Impostazioni', 'Impostazioni.dc.html']].map(([l, h]) => ({ l, h }));
+    const modi = (p.modi || []).map((m, i) => ({ v: String(i), l: m.l, sel: m.sel })), modoSel = { opz: modi, on: e => { const m = (p.modi || [])[+e.target.value]; m && m.on && m.on(); } };
+    const LG = [['quando', 'Quando'], ['ripresa', 'Ripresa']].map(([k, l]) => ({ l, sel: k === sez ? 'true' : 'false', vai: e => { prev(e); const el = this._sec && this._sec[k], sc = this._scr; if (el && sc) sc.scrollTo({ top: el.offsetTop - 2, behavior: 'smooth' }); set({ sez: k }); } }));
+    const vis = FG === 'chiuso' && !tocca;
+    return { ...out, popAltro: pop === 'altro' ? 'true' : undefined, altro: ALTRO, tabs, modoSel, LG, LGS: LG.map(g => ({ l: g.l, sel: g.sel, on: g.vai })), corpiS: (out.corpi || []).map(c => ({ l: c.l, sub: c.alt, sel: c.sel, on: c.on })), modoP: this.props.modo, accP: this.props.accento, ovS: out.mosP ? [{ l: String(out.mosP.ov), meno: out.mosP.ovMeno, piu: out.mosP.ovPiu, menoL: 'Meno sovrapposizione', piuL: 'Più sovrapposizione' }] : null,
+      T: { f: { fh: FG === 'pieno' ? '91%' : '58%', fy: FG === 'chiuso' ? '100%' : '0%', foglioH: FG === 'chiuso' ? 'true' : undefined, manL: FG === 'pieno' ? 'Abbassa il foglio' : 'Apri tutto il foglio' },
+        topOp: FG === 'pieno' || tocca ? 0 : 1, topPe: FG === 'pieno' || tocca ? 'none' : 'auto', bassoOp: vis ? 1 : 0, bassoPe: vis ? 'auto' : 'none', bassoY: vis ? '0px' : '30px', credOp: vis && !pop ? 1 : 0,
+        accOp: vis && !nav ? 1 : 0, accPe: vis && !nav ? 'auto' : 'none', accX: nav ? '30px' : '0px', tabW: nav ? 'calc(100% - 24px)' : '64px',
+        accT: meglio.on ? meglio.ora + ' · migliore' : 'Non sale da qui', accS: riass,
+        apri: e => { prev(e); if (Date.now() - (this._tirato || 0) < 400) return; set({ fg: 'meta', nav: false, pop: null }); }, scrRef: el => { this._scr = el; }, secQ: el => { (this._sec = this._sec || {}).quando = el; }, secR: el => { (this._sec = this._sec || {}).ripresa = el; }, secS: el => { (this._sec = this._sec || {}).sequenza = el; },
+        scorri: e => { const sc = e.currentTarget, S = this._sec || {}, y = sc.scrollTop + 40; const k = S.sequenza && y >= S.sequenza.offsetTop ? 'sequenza' : S.ripresa && y >= S.ripresa.offsetTop ? 'ripresa' : 'quando'; if (k !== sez) set({ sez: k }); },
+        tira: { giu: e => { this._ty = e.clientY; }, via: () => { this._ty = null; }, su: e => { const dy = this._ty == null ? 0 : e.clientY - this._ty; this._ty = null; if (dy < -10) { this._tirato = Date.now(); set({ fg: dy < -140 ? 'pieno' : 'meta', nav: false, pop: null }); } } },
+        maniglia: { giu: e => { this._my = e.clientY; }, su: e => { const d = this._my == null ? 0 : e.clientY - this._my; this._my = null; set({ fg: Math.abs(d) < 8 ? (FG === 'pieno' ? 'meta' : 'pieno') : d < 0 ? 'pieno' : (FG === 'pieno' ? 'meta' : 'chiuso') }); } },
+        giu: e => { if (e.target.closest && e.target.closest('button,a,select,[role=slider],[role=dialog],[role=listbox]')) return; clearTimeout(this._tT); if (!this.state.tocca) this.setState({ tocca: true }); if (FG !== 'chiuso') set({ fg: 'chiuso' }); },
+        su: () => { clearTimeout(this._tT); this._tT = setTimeout(() => this.setState({ tocca: false }), 1200); } } };
+  }
+  // v121: le pillole costruite coi colori del tema (t.pills) passano al componente Pillola: si aggiunge l'esito
+  pillEs(o, P, d = 0) { if (!o || typeof o !== 'object' || d > 7) return; if (Array.isArray(o)) { o.forEach(x => this.pillEs(x, P, d + 1)); return; }
+    if (o.bg && o.segno !== undefined && o.l !== undefined && !o.es) { const k = P.findIndex(p => p[0] === o.bg); o.es = k === 0 ? 'buona' : k === 1 ? 'incerta' : k === 2 ? 'non adatta' : 'neutra'; }
+    for (const v of Object.values(o)) if (v && typeof v === 'object' && !(typeof Element !== 'undefined' && v instanceof Element)) this.pillEs(v, P, d + 1); }
+  renderVals() {
+    const ce = React.createElement, p = this.props;
+    if (!window.AL) return { pronto: false };
+    const tel = p.formato === 'telefono', L = tel ? { tel: 'true', centra: '◎', cPad: '0', f: 'telefono', b36: '44px', b34: '44px', b32: '44px', b30: '44px', b28: '44px', r44: '44px', b40: '44px', s12: 'auto', s4: 'auto', grid: 'minmax(0,1fr)', gap: 'var(--s-4)', mapH: '380px' } : { desk: 'true', centra: 'Centra', cPad: 'var(--s-5)', f: 'desktop', b36: '36px', b34: '34px', b32: '32px', b30: '30px', b28: '28px', r44: 'auto', b40: '40px', s12: 'span 12', s4: 'span 4', grid: 'repeat(12,minmax(0,1fr))', gap: 'var(--s-5)', mapH: '460px' };
+    const t = AL.tema(p.modo, p.accento), tm = AL.tema('scuro', p.accento), R = Math.PI / 180;
+    const P = { corpo: 'luna', rot: 0, x: 1, mos: false, ov: 20, mm: 'intera', zona: null, sole: 'bianca', dt: 0, zoom: 1, pan: [0, 0], fil: 'nessuno', x: 1, sensOpen: false, nome: null, ...(p.preset || {}) };
+    const o = this.state.o, g = k => k in o ? o[k] : P[k], set = x => this.setState(s => ({ o: { ...s.o, ...x } })), prev = e => e && e.preventDefault && e.preventDefault();
+    const PT = (v, d) => v.toFixed(d).replace('.', ','), net = p.rete !== false;
+    // Oggi (simulato): mercoledi' 30 settembre 2026, 20:05, Cima Ekar
+    const T0 = new Date(2026, 8, 30, 20, 5), dt = g('dt'), quando0 = new Date(T0.getTime() + dt * 864e5);
+    const GG = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'], MM = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+    const hh = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), breve = d => d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+    const giorniA = s => { const [d, m, y] = s.split('/').map(Number); return (new Date(y, m - 1, d, 0, 30) - T0) / 864e5; };
+    const ora = quando0.getHours() + quando0.getMinutes() / 60;
+    // Corpi: transito (ore locali, oggi), declinazione, colore; diametri dal modello a orbite circolari
+    const corpo = g('corpo');
+    const B0 = { mercurio: ['Mercurio', 13.6, -12, 0.387, 87.97, '24/11/2026', 6.74, 4], venere: ['Venere', 14.0, -17, 0.723, 224.7, '24/10/2026', 16.68, 3], marte: ['Marte', 9.3, 19, 1.524, 687, '20/2/2027', 13.8, 2], giove: ['Giove', 8.9, 18, 5.2, 4333, '11/2/2027', 45.2, 1],
+      saturno: ['Saturno', 1.25, -3, 9.54, 10759, '18/10/2027', 20.0, 0], urano: ['Urano', 3.5, 20, 19.2, 30687, '26/11/2026', 3.8, 5], nettuno: ['Nettuno', 0.9, -2, 30.1, 60190, '28/9/2027', 2.4, 6], luna: ['Luna', 7.5, 24], sole: ['Sole', 13.3, -3.3] };
+    const b0 = B0[corpo], interno = corpo === 'mercurio' || corpo === 'venere', pianeta = !['luna', 'sole'].includes(corpo);
+    const geo = (k, d) => { const b = B0[k], a = b[3], syn = 1 / Math.abs(1 / 365.25 - 1 / b[4]), ph = 2 * Math.PI * (d - giorniA(b[5])) / syn;
+      const Px = a * Math.cos(ph), Py = a * Math.sin(ph), Dx = Px - 1, Dy = Py, D = Math.hypot(Dx, Dy);
+      const ci = (Px * Dx + Py * Dy) / (a * D), el = Math.acos(Math.max(-1, Math.min(1, (-1 * Dx) / D))) / R, d0 = Math.abs(a - 1);
+      const diam = interno ? b[6] / D : b[6] * d0 / D; return { D, diam, illum: (1 + ci) / 2, el, est: Dy < 0 }; };
+    const luna = { eta: (21.0 + dt) % 29.53, dist: 384400 - 13500 * Math.cos(2 * Math.PI * (dt + 1.2) / 27.55) };
+    const lunaI = (1 - Math.cos(2 * Math.PI * luna.eta / 29.53)) / 2, calante = luna.eta > 14.77;
+    let diam, illum = 1, sub = '';
+    if (corpo === 'luna') { diam = 2 * Math.atan(1737.4 / luna.dist) / R * 3600; illum = lunaI; sub = Math.round(lunaI * 100) + '% · ' + (calante ? 'calante' : 'crescente'); }
+    else if (corpo === 'sole') { diam = 1919 + 32 * Math.cos(2 * Math.PI * (dt + 92) / 365.25); sub = ''; }
+    else { const gg = geo(corpo, dt); diam = gg.diam; if (interno) { illum = gg.illum; sub = Math.round(gg.illum * 100) + '% · ' + Math.round(gg.el) + '° ' + (gg.est ? 'E' : 'O'); } else sub = 'a ' + PT(gg.D, 2) + ' UA'; }
+    const LAT = 45.85 * R, trB = b0[1] + (corpo === 'luna' ? 0.84 : corpo === 'sole' ? 0 : -0.066) * dt;
+    const altA = T => { let x = T - trB; x = ((x + 36) % 24) - 12; const H = x * 15.041 * R, de = b0[2] * R; return Math.asin(Math.sin(LAT) * Math.sin(de) + Math.cos(LAT) * Math.cos(de) * Math.cos(H)) / R; };
+    const sunA = T => { let xx = T - 13.3; xx = ((xx + 36) % 24) - 12; const H = xx * 15.041 * R, de = -3.3 * R; return Math.asin(Math.sin(LAT) * Math.sin(de) + Math.cos(LAT) * Math.cos(de) * Math.cos(H)) / R; };
+    const aNow = altA(ora); let sorge = null, tram = null; for (let i = 1; i <= 96; i++) { const a0 = altA(ora + (i - 1) / 4), a1 = altA(ora + i / 4); if (!sorge && a0 < 0 && a1 >= 0) sorge = ora + i / 4; if (!tram && a0 >= 0 && a1 < 0) tram = ora + i / 4; }
+    const fh = h => { const m = Math.round((((h % 24) + 24) % 24) * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+    // Setup: quello del cielo profondo; barlow e riduttore cambiano la scala subito
+    const c = p.setup || { n: 'Setup', f: 2350, ap: 235, px: 2.9, rw: 1936, rh: 1096 }, pv = p.pv || {};
+    const x = parseFloat(g('x')) || 1, f = (c.prova ? c.f0 : c.f) * x;
+    const scala = 206.265 * c.px / f, fw = c.rw * c.px / f * 206.265, fh2 = c.rh * c.px / f * 206.265;
+    const FILT = [['nessuno', 'nessun filtro', 400], ['l', 'L', 550], ['r', 'R', 600], ['g', 'G', 530], ['b', 'B', 450], ['ir', 'IR 685', 685], ['ch4', 'CH4 889', 889], ['ha', 'Hα', 656], ['cont', 'Solar Continuum', 540], ['cak', 'CaK', 393]];
+    const filK = g('fil'), FI = FILT.find(z => z[0] === filK) || FILT[0], crit = 2 * c.px / (FI[2] / 1000);
+
+    // Scena
+    const SW = this.state.sw || 860, SH = this.state.sh || (tel ? 440 : 560), isMoon = corpo === 'luna', isSun = corpo === 'sole';
+    const grande = pianeta && Math.min(fw, fh2) > diam * 12, fov0 = pianeta ? (grande ? diam * 8 * SW / SH : Math.max(fw * 1.3, fh2 * 1.3 * SW / SH, diam * 3)) : Math.max(diam * 1.3 * SW / SH, fw * 1.32, fh2 * 1.45 * SW / SH), k = SW / fov0 * g('zoom');
+    const CYs = SH / 2 + (tel ? 10 : 24);
+    const pan = g('pan'), cx = SW / 2 + pan[0], cy = CYs + pan[1], Rpx = diam / 2 * k, rot = Math.max(0, Math.min(c.rw === c.rh ? 90 : 180, parseFloat(g('rot')) || 0));
+    // Luna: asse e lembo illuminato (simulati per la data); librazione al centro dell'immagine
+    const asse = -21 + 3 * Math.sin(dt / 4), limbo = calante ? 75 : 255, lib = [-3.2 + 5 * Math.sin(dt / 4.4), 4.1 * Math.cos(dt / 4.4)];
+    const fase = (pianeta ? (interno ? (geo(corpo, dt).est ? 255 : 75) : 75) : limbo), cosI = 2 * illum - 1, cosID = 2 * this.tw('il', illum, 500) - 1;
+    const ang = Math.atan2(-Math.cos(fase * R), -Math.sin(fase * R)) / R;
+    const lumeOk = (dx, dy) => { const a = ang * R, lx = (dx * Math.cos(a) + dy * Math.sin(a)) / Rpx, ly = (-dx * Math.sin(a) + dy * Math.cos(a)) / Rpx; if (lx * lx + ly * ly > 1) return false; return lx >= -cosI * Math.sqrt(Math.max(0, 1 - ly * ly)); };
+    const ombra = r => { if (illum > 0.995) return null; const rx = Math.abs(cosID) * r; return 'M0 ' + (-r) + ' A' + r + ' ' + r + ' 0 0 0 0 ' + r + ' A' + rx + ' ' + r + ' 0 0 ' + (cosID > 0 ? 1 : 0) + ' 0 ' + (-r) + ' Z'; };
+    const termin = r => 'M0 ' + r + ' A' + Math.max(0.01, Math.abs(cosID) * r) + ' ' + r + ' 0 0 ' + (cosID > 0 ? 1 : 0) + ' 0 ' + (-r);
+    const urlL = 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=' + encodeURIComponent('CDS/P/Moon/LROC-WAC-100m') + '&width=1100&height=1100&fov=180&projection=SIN&coordsys=icrs&ra=' + lib[0].toFixed(1) + '&dec=' + lib[1].toFixed(1) + '&format=jpg';
+    const urlS = g('sole') === 'ha' ? 'https://gong2.nso.edu/HA/hag/latest.jpg' : 'https://sdo.gsfc.nasa.gov/assets/img/latest/latest_1024_HMIIC.jpg';
+    this._want = !net ? null : isMoon ? { k: urlL, url: urlL, cors: true } : isSun ? { k: urlS, url: urlS, cors: false } : null;
+    if (this._want && !this.state.img[this._want.k] && this._chiesta !== this._want.k) setTimeout(() => this.carica(), 0);
+    const imgS = this._want ? this.state.img[this._want.k] : null, imgOk = imgS && imgS !== 'errore';
+    const discoF = isSun ? (g('sole') === 'ha' ? 0.44 : 0.47) : 0.5;
+    const pc = AL.CORPI[corpo];
+    const anelli = corpo === 'saturno' ? -27 * Math.sin(Math.PI / 2 * Math.min(1, (2026.75 + dt / 365.25 - 2025.2) / 7.4)) : 0;
+    // Giove: Macchia Rossa (Sistema II) da Impostazioni, 91° il 1/6/2026, deriva 1.75° al mese; meridiano centrale all'ora scelta (simulato, passaggio di riferimento 1/10 alle 05:20, come il Piano della notte)
+    const grsL = 91 + 1.75 * (quando0 - new Date(2026, 5, 1)) / (30.44 * 864e5), PGRS = 360 / 870.27, tRefG = (29 + 20 / 60 - (20 + 5 / 60)) / 24;
+    const cmJ = this.tw('cmJ', grsL + 870.27 * (dt - tRefG), 500), cmM = this.tw('cmM', 312 + 350.89 * dt, 500), m360 = v => ((v % 360) + 360) % 360;
+    // Marte: mappa Viking MDIM 2.1 (NASA/USGS, pubblico dominio), cilindrica, girata al meridiano centrale
+    const URL_M = 'https://commons.wikimedia.org/wiki/Special:FilePath/Mars_Viking_MDIM21_ClrMosaic_1km.jpg?width=1024';
+    const disco = [];
+    if (corpo === 'marte') { const W4 = 4 * Rpx, fr = m360(-m360(cmM) + 180) / 360;
+      disco.push(ce('span', { key: 'ma', style: { position: 'absolute', left: cx - Rpx, top: cy - Rpx, width: 2 * Rpx, height: 2 * Rpx, borderRadius: '50%', backgroundColor: pc, pointerEvents: 'none',
+        backgroundImage: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)' + (net ? ', url(' + URL_M + ')' : ''), backgroundSize: '100% 100%, ' + W4 + 'px ' + 2 * Rpx + 'px', backgroundPosition: '0 0, ' + (Rpx - fr * W4) + 'px 0', backgroundRepeat: 'no-repeat, repeat-x' } })); }
+    if (isMoon || isSun) {
+      disco.push(ce('span', { key: 'gr', style: { position: 'absolute', left: cx - Rpx, top: cy - Rpx, width: 2 * Rpx, height: 2 * Rpx, borderRadius: '50%', background: AL.CIELO_D.disco, boxShadow: 'inset 0 0 0 1px ' + AL.CIELO_D.discoBordo } }));
+      if (imgOk) disco.push(ce('img', { key: 'im', src: imgS, alt: '', draggable: false, style: { position: 'absolute', left: cx - Rpx / discoF / 2 * (isMoon ? 1 : 1), top: cy - Rpx / discoF / 2, width: Rpx / discoF, height: Rpx / discoF, maxWidth: 'none', pointerEvents: 'none', borderRadius: isMoon ? '50%' : 0, transform: isMoon ? 'rotate(' + asse + 'deg)' : 'none' } }));
+    }
+    const ruota = 'translate(' + cx + ' ' + cy + ') rotate(' + this.tw('ang', ang, 500) + ')';
+    const pianetaEl = pianeta ? ce('g', null,
+      corpo === 'saturno' ? ce('ellipse', { cx, cy, rx: Rpx * 2.27, ry: Math.max(1, Rpx * 2.27 * Math.abs(Math.sin(anelli * R))), fill: 'none', stroke: AL.CIELO_D.anelli, strokeWidth: Math.max(1, Rpx * 0.35), strokeOpacity: 0.8 }) : null,
+      corpo === 'marte' ? null : ce('circle', { cx, cy, r: Rpx, fill: pc }),
+      corpo === 'giove' ? (() => { const dl = (grsL - m360(cmJ)) * R, la = -22 * R; if (Math.cos(dl) <= 0.02) return null; return ce('ellipse', { cx: cx - Math.sin(dl) * Math.cos(la) * Rpx, cy: cy - Math.sin(la) * Rpx, rx: Math.max(0.6, 0.13 * Rpx * Math.cos(dl)), ry: 0.07 * Rpx, fill: AL.CIELO_D.macchia, fillOpacity: 0.92 }); })() : null,
+      corpo === 'giove' || corpo === 'saturno' ? [-0.35, 0.2].map((yy, i) => { const hw = Math.sqrt(Math.max(0, 1 - (yy + 0.07) ** 2)) * Rpx; return ce('rect', { key: i, x: cx - hw, y: cy + yy * Rpx, width: 2 * hw, height: Rpx * 0.14, rx: Rpx * 0.07, fill: AL.NERO, fillOpacity: 0.12 }); }) : null,
+      corpo === 'saturno' ? ce('path', { d: 'M' + (cx - Rpx * 2.27) + ' ' + cy + ' A' + Rpx * 2.27 + ' ' + Math.max(1, Rpx * 2.27 * Math.abs(Math.sin(anelli * R))) + ' 0 0 1 ' + (cx + Rpx * 2.27) + ' ' + cy, fill: 'none', stroke: AL.CIELO_D.anelliChiari, strokeWidth: Math.max(1, Rpx * 0.35) }) : null) : null;
+    // Lune di Giove: distanza in raggi di Giove e periodo in giorni (NASA); fase di partenza simulata
+    const luneEl = corpo === 'giove' ? [['Io', 5.9, 1.769, 0.3], ['Europa', 9.4, 3.551, 2.1], ['Ganimede', 15.0, 7.155, 4.0], ['Callisto', 26.4, 16.69, 5.2]].map(([n2, a2, P2, f2], i) => { const ph = f2 + 2 * Math.PI * dt / P2, xx = Math.sin(ph) * a2;
+      if (Math.abs(xx) < 1 && Math.cos(ph) < 0) return null; const lx = cx + xx * Rpx, ly = cy + (i % 2 ? 1 : -1) * 0.04 * Rpx;
+      return ce('g', { key: 'lj' + i }, ce('circle', { cx: lx, cy: ly, r: Math.max(1.8, Rpx * 0.04), fill: AL.CIELO_D.stella }), ce('text', { x: lx, y: ly + (i % 2 ? 18 : -10), fill: AL.CIELO_D.testo, fontSize: 'var(--t-micro)', fontWeight: 600, textAnchor: 'middle', style: { paintOrder: 'stroke', stroke: AL.NERO, strokeWidth: 3, strokeOpacity: 0.7 } }, n2)); }) : null;
+    const fasEl = (isMoon || interno) && illum < 0.995 ? ce('g', { transform: ruota }, ce('path', { d: ombra(Rpx), fill: AL.NERO, fillOpacity: isMoon ? 0.72 : 0.85 }), ce('path', { d: termin(Rpx), fill: 'none', stroke: tm.accent, strokeWidth: 1.25, strokeOpacity: 0.9 })) : null;
+    // Mosaico (Luna e Sole): tessere sugli assi della camera
+    // Sovrapposizione vuota: 20%, nel mosaico e nella stima
+    const ovN = parseFloat(g('ov')), mos = !pianeta && g('mos'), ov = (isNaN(ovN) ? 20 : Math.max(0, Math.min(50, ovN))) / 100, a = -rot * R;
+    const toCam = (dx, dy) => [dx * Math.cos(a) + dy * Math.sin(a), -dx * Math.sin(a) + dy * Math.cos(a)], toScr = (u, v) => [u * Math.cos(a) - v * Math.sin(a), u * Math.sin(a) + v * Math.cos(a)];
+    const zona = g('zona'), zonaM = mos && g('mm') === 'zona';
+    const dentro = (dx, dy) => zonaM ? (zona ? (() => { const [x0, y0, x1, y1] = zona.map(v => v * k); return dx >= Math.min(x0, x1) && dx <= Math.max(x0, x1) && dy >= Math.min(y0, y1) && dy <= Math.max(y0, y1); })() : false)
+      : isMoon ? lumeOk(dx, dy) : dx * dx + dy * dy <= Rpx * Rpx;
+    const tW = fw * k, tH = fh2 * k, sx = tW * (1 - ov), sy = tH * (1 - ov);
+    let tessere = [];
+    // Le tessere si contano anche a mosaico spento: «→ mosaico di n tessere» e' lo stesso conto (Luna: solo la parte illuminata)
+    if (!pianeta) { const pts = []; const N = 60; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const dx = (i / N * 2 - 1) * Rpx * 1.02, dy = (j / N * 2 - 1) * Rpx * 1.02; if (dentro(dx, dy)) pts.push(toCam(dx, dy)); }
+      // Il bordo esatto del disco e il terminatore, cosi' il conto non dipende dal passo della griglia
+      for (let i = 0; i < 180; i++) { const th = i * 2 * R, dx = Math.cos(th) * Rpx * 0.9999, dy = Math.sin(th) * Rpx * 0.9999; if (dentro(dx, dy)) pts.push(toCam(dx, dy)); }
+      if (isMoon && !zonaM && illum < 0.995) { const aa = ang * R; for (let i = 0; i <= 60; i++) { const ly = -1 + i / 30, lx = -cosI * Math.sqrt(Math.max(0, 1 - ly * ly)) + 1e-4; pts.push(toCam((lx * Math.cos(aa) - ly * Math.sin(aa)) * Rpx, (lx * Math.sin(aa) + ly * Math.cos(aa)) * Rpx)); } }
+      if (zonaM && zona) { const z = zona.map(v => v * k); [[z[0], z[1]], [z[2], z[1]], [z[0], z[3]], [z[2], z[3]]].forEach(([dx, dy]) => pts.push(toCam(dx, dy))); }
+      if (pts.length) { const us = pts.map(q => q[0]), vs = pts.map(q => q[1]), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs);
+        const nc = Math.max(1, Math.ceil((u1 - u0 - tW) / sx - 1e-6) + 1), nr = Math.max(1, Math.ceil((v1 - v0 - tH) / sy - 1e-6) + 1), Wt = tW + (nc - 1) * sx, Ht = tH + (nr - 1) * sy, uc = (u0 + u1) / 2, vc = (v0 + v1) / 2;
+        for (let r = 0; r < nr; r++) for (let q = 0; q < nc; q++) { const u = uc - Wt / 2 + q * sx, v = vc - Ht / 2 + r * sy;
+          if (pts.some(([pu, pvv]) => pu >= u && pu <= u + tW && pvv >= v && pvv <= v + tH)) { const [mx, my] = toScr(u + tW / 2, v + tH / 2); const aa = ang * R, lx = (mx * Math.cos(aa) + my * Math.sin(aa)) / Rpx, ly = (-mx * Math.sin(aa) + my * Math.cos(aa)) / Rpx;
+            tessere.push({ u, v, r, q, dT: Math.abs(lx + cosI * Math.sqrt(Math.max(0, 1 - ly * ly))) }); } }
+        tessere.grid = [nc, nr]; } }
+    if (isMoon && !zonaM) tessere.sort((p1, p2) => p1.dT - p2.dT); else tessere.sort((p1, p2) => p1.r - p2.r || p1.q - p2.q);
+    const tessEl = tessere.map((ts, i) => ce('g', { key: 'ts' + i, style: { animation: 'alFade .3s ease-out ' + (i * 40) + 'ms both' } }, ce('rect', { x: ts.u, y: ts.v, width: tW, height: tH, fill: tm.accent, fillOpacity: i === 0 && isMoon ? 0.14 : 0.04, stroke: tm.accent, strokeWidth: 1.25 }),
+      ce('text', { x: ts.u + tW / 2, y: ts.v + tH / 2 + 5, fill: AL.BIANCO, fontSize: Math.max(11, Math.min(18, tH / 5)), fontWeight: 700, textAnchor: 'middle', style: { paintOrder: 'stroke', stroke: AL.NERO, strokeWidth: 3, strokeOpacity: 0.6 } }, String(i + 1))));
+    const zonaEl = zonaM && zona ? (() => { const z = zona.map(v => v * k); return ce('rect', { x: cx + Math.min(z[0], z[2]), y: cy + Math.min(z[1], z[3]), width: Math.abs(z[2] - z[0]), height: Math.abs(z[3] - z[1]), fill: 'none', stroke: AL.BIANCO, strokeWidth: 1.25, strokeDasharray: '5 4' }); })() : null;
+    const sensEl = !mos ? ce('g', { transform: AL_MX(SW / 2, CYs, (-rot)) }, ce('rect', { x: -tW / 2, y: -tH / 2, width: tW, height: tH, fill: 'none', stroke: tm.accent, strokeWidth: 2 }),
+      ce('text', { x: -tW / 2, y: -tH / 2 - 8, fill: tm.accent, fontSize: 10.5, fontWeight: 600, style: { paintOrder: 'stroke', stroke: AL.NERO, strokeWidth: 3, strokeOpacity: 0.7 } }, c.n)) : null;
+    const rosa = ce('g', { transform: 'translate(' + (SW - 28) + ' ' + (tel ? 176 : Math.max(168, (this.state.rb || 0) + 52)) + ')' }, ce('line', { x1: 0, y1: 0, x2: 0, y2: -26, stroke: AL.BIANCO, strokeWidth: 1.5 }), ce('line', { x1: 0, y1: 0, x2: -26, y2: 0, stroke: AL.BIANCO, strokeWidth: 1.5 }),
+      ce('text', { x: 0, y: -31, fill: AL.BIANCO, fontSize: 'var(--t-micro)', fontWeight: 600, textAnchor: 'middle' }, 'N'), ce('text', { x: -33, y: 4, fill: AL.BIANCO, fontSize: 'var(--t-micro)', fontWeight: 600, textAnchor: 'middle' }, 'E'));
+    const scena = ce('div', { style: { position: 'absolute', inset: 0 } }, disco,
+      ce('svg', { width: SW, height: SH, style: { position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none' } }, pianetaEl, luneEl, fasEl, mos ? ce('g', { transform: AL_MX(cx, cy, (-rot)) }, tessEl) : null, zonaEl, sensEl, rosa));
+    // Nomi ufficiali dei crateri e dei mari (lat, lon)
+    const NOMI = [['Copernicus', 9.62, -20.08], ['Tycho', -43.3, -11.36], ['Kepler', 8.1, -38.0], ['Plato', 51.6, -9.4], ['Clavius', -58.4, -14.4], ['Aristarchus', 23.7, -47.4], ['Grimaldi', -5.2, -68.6], ['Ptolemaeus', -9.3, -1.9], ['Langrenus', -8.9, 61.1], ['Petavius', -25.1, 60.4], ['Theophilus', -11.4, 26.4], ['Posidonius', 31.8, 29.9], ['Archimedes', 29.7, -4.0], ['Eratosthenes', 14.5, -11.3], ['Gassendi', -17.5, -39.9], ['Schickard', -44.3, -54.6],
+      ['Mare Imbrium', 32.8, -15.6], ['Mare Serenitatis', 28.0, 17.5], ['Mare Tranquillitatis', 8.5, 31.4], ['Mare Crisium', 17.0, 59.1], ['Oceanus Procellarum', 18.4, -57.4], ['Mare Nubium', -21.3, -16.6], ['Mare Fecunditatis', -7.8, 51.3], ['Mare Frigoris', 56.0, 1.4]];
+    const clic = (px, py) => { if (!isMoon) return null; let dx = px - cx, dy = py - cy; const aa = -asse * R; const ux = (dx * Math.cos(aa) - dy * Math.sin(aa)) / Rpx, uy = -(dx * Math.sin(aa) + dy * Math.cos(aa)) / Rpx, rho = Math.hypot(ux, uy); if (rho > 1) return null;
+      const cc = Math.asin(rho), l0 = lib[1] * R, la = Math.asin(Math.cos(cc) * Math.sin(l0) + (rho ? uy * Math.sin(cc) * Math.cos(l0) / rho : 0)) / R, lo = lib[0] + Math.atan2(ux * Math.sin(cc), rho * Math.cos(cc) * Math.cos(l0) - uy * Math.sin(cc) * Math.sin(l0)) / R;
+      let best = null, bd = 99; NOMI.forEach(([n, a2, b2]) => { const d = Math.acos(Math.min(1, Math.sin(la * R) * Math.sin(a2 * R) + Math.cos(la * R) * Math.cos(a2 * R) * Math.cos((lo - b2) * R))) / R, lim = n.startsWith('Ma') || n.startsWith('Oc') ? 14 : 5; if (d < lim && d < bd) { bd = d; best = n; } }); return best; };
+    const nome = g('nome');
+    const st = { cur: this._dg ? 'grabbing' : zonaM ? 'crosshair' : 'grab', aria: b0[0] + ' col rettangolo del sensore. Trascina per spostare' + (zonaM ? '; trascina per disegnare la zona del mosaico' : '') + (isMoon ? '; tocca per il nome di un cratere.' : '.'),
+      down: e => { if (e.target.closest && e.target.closest('[data-ctl]')) return; const r = e.currentTarget.getBoundingClientRect(); this._dg = { x: e.clientX, y: e.clientY, px: e.clientX - r.left, py: e.clientY - r.top, pan: g('pan'), mv: false, r }; e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); },
+      move: e => { const d = this._dg; if (!d) return; const mx = e.clientX - d.x, my = e.clientY - d.y; if (Math.hypot(mx, my) > 4) d.mv = true; if (!d.mv) return;
+        if (zonaM) { const x0 = (d.px - cx) / k, y0 = (d.py - cy) / k; set({ zona: [x0, y0, x0 + mx / k, y0 + my / k] }); } else set({ pan: [d.pan[0] + mx, d.pan[1] + my], nome: null }); },
+      up: () => { const d = this._dg; if (!d) return; this._dg = null; if (!d.mv) { const n = clic(d.px, d.py); set({ nome: n ? { n, px: d.px, py: d.py, pan: g('pan') } : null }); } else this.forceUpdate(); },
+      centra: e => { prev(e); set({ pan: [0, 0], zoom: 1, nome: null }); }, zoomIn: e => { prev(e); set({ zoom: Math.min(isMoon ? 12 : 6, g('zoom') * 1.5), nome: null }); }, zoomOut: e => { prev(e); set({ zoom: Math.max(grande ? 0.01 : 0.3, g('zoom') / 1.5), nome: null }); } };
+    const nomeV = nome ? { n: nome.n, x: (nome.px + pan[0] - nome.pan[0]) + 'px', y: (nome.py + pan[1] - nome.pan[1]) + 'px' } : null;
+    const msg = grande && fov0 / g('zoom') < Math.max(fw, fh2 * SW / SH) ? 'Il campo è ' + Math.round(Math.min(fw, fh2) / diam) + ' volte ' + b0[0] + ': lo vedi intero con −' : (isSun || isMoon) && !net ? (isSun ? 'Senza rete: niente immagine' : 'Senza rete: niente mappa') : isSun && imgS === 'errore' ? 'Immagine del Sole non arrivata' : null;
+
+    const passi = [['−1 g', -1, 'Un giorno prima'], ['−1 h', -1 / 24, 'Un\u0027ora prima'], ['+1 h', 1 / 24, 'Un\u0027ora dopo'], ['+1 g', 1, 'Un giorno dopo']].map(([l, d, aria]) => ({ l, aria, on: e => { prev(e); set({ dt: dt + d, nome: null }); } }));
+    const quando = { data: GG[quando0.getDay()] + ' ' + quando0.getDate() + ' ' + MM[quando0.getMonth()] + ' ' + quando0.getFullYear(), sub: 'alle ' + hh(quando0) + (dt === 0 ? ' · adesso' : ''), adesso: e => { prev(e); set({ dt: 0, nome: null }); } };
+    const mosV = pianeta ? null : { on: mos ? 'true' : undefined, aria: mos ? 'true' : 'false', ov: g('ov'), parola: mos ? 'acceso' : 'spento', x: mos ? '19px' : '3px', trk: mos ? t.accent : 'transparent', ring: mos ? t.accent : t.line, knob: mos ? t.hPillFg : t.muted,
+      toggle: e => { prev(e); set({ mos: !mos }); }, onOv: e => set({ ov: e.target.value }),
+      modi: [['intera', isMoon ? 'Luna intera' : 'Disco intero'], ['zona', 'Una zona']].map(([kk, l]) => ({ l, sel: g('mm') === kk, on: () => set({ mm: kk }) })) };
+    const righe = [];
+    if (isMoon) righe.push({ s: '↻', t: 'Pannelli fissati sulla Luna' });
+    if (mos) righe.push({ s: '!', t: 'Rotazione entro 10°' });
+    if (mos && isMoon && !zonaM) righe.push({ s: '1', t: 'Pannello 1 sul terminatore: per primo' });
+    if (mos && zonaM && !zona) righe.push({ s: '⌗', t: 'Trascina sulla ' + (isMoon ? 'Luna' : 'superficie') + ' per disegnare la zona.' });
+    if (pianeta) righe.push({ s: 'i', t: 'Niente mosaico' + (corpo === 'saturno' ? ' Anelli inclinati di ' + Math.round(Math.abs(anelli)) + '°, lato sud verso di noi.' : '') });
+    const fmtA = s => s >= 60 ? PT(s / 60, 1) + '′' : PT(s, 1) + '″';
+    const kmpx = isMoon ? scala * luna.dist * Math.PI / 648000 : isSun ? scala * 149.6e6 * Math.PI / 648000 * (1 - 0.0167 * Math.cos(2 * Math.PI * (dt + 92) / 365.25)) : null;
+    const fr = c.ap ? f / c.ap : null, frS = fr ? (Math.abs(fr - Math.round(fr)) < 0.05 ? 'f/' + Math.round(fr) : 'f/' + PT(fr, 1)) : 'f/—';
+    const GJ = (k, segno, l) => ({ bg: t.pills[k][0], fg: t.pills[k][1], segno, l });
+    const entraOk = diam <= Math.min(fw, fh2), entraC = entraOk ? GJ(0, '✓', 'entra nel campo') : GJ(1, '!', 'non entra nel campo');
+    const tessStima = tessere.length, fr0 = c.ap ? (c.prova ? c.f0 : c.f) / c.ap : null;
+    const numeri = [{ l: 'Diametro apparente', v: fmtA(this.tw('dm', diam, 500)) + ' · ' + AL.num(Math.round(this.tw('dpx', diam / scala, 500))) + ' px', s: '' },
+      { l: 'Scala', v: (scala < 1 ? String(+this.tw('sc', scala, 500).toPrecision(3)).replace('.', ',') : PT(this.tw('sc', scala, 500), 2)) + '″/px', s: kmpx ? PT(kmpx, 2) + ' km per pixel ' + (isMoon ? 'sulla Luna' : 'sul Sole') : 'pixel ' + PT(c.px, 2) + ' µm · focale ' + AL.num(Math.round(f)) + ' mm' },
+      { l: 'Campo', g: entraC, v: fmtA(this.tw('fw', fw, 500)) + ' × ' + fmtA(this.tw('fh', fh2, 500)), s: !entraOk && !pianeta && !mos ? '→ mosaico di ' + tessStima + ' pannelli' + (x !== 1 ? ' · con ' + (x > 1 ? 'barlow ' : 'riduttore ') + PT(x, 1) + '×' : '') : x !== 1 ? 'con ' + (x > 1 ? 'barlow ' : 'riduttore ') + PT(x, 1) + '×' : '' },
+      { l: 'Rapporto focale', g: fr ? (fr >= crit - 0.05 ? GJ(0, '✓', 'campionamento pieno') : GJ(1, '!', 'sottocampionato')) : null, c: fr && fr < crit - 0.05 && fr0 ? 'critico con barlow ' + PT(crit / fr0, 1) + '×' : '', v: frS + ' · critico f/' + PT(crit, 1), s: FI[0] === 'nessuno' ? 'nessun filtro (400 nm)' : FI[1] + ' (' + FI[2] + ' nm) · 2 × pixel / lunghezza d\u0027onda' }];
+    if (mos) numeri.push({ l: 'Pannelli', v: tessere.length + (tessere.length === 1 ? ' pannello' : ' pannelli') + (tessere.grid && !isMoon ? ' · ' + tessere.grid[0] + ' × ' + tessere.grid[1] : tessere.grid ? ' su ' + tessere.grid[0] + ' × ' + tessere.grid[1] : ''), s: Math.round(ov * 100) + '% di sovrapposizione' + (isMoon && !zonaM ? ' · solo sulla parte illuminata' : '') });
+    // Altezza minima di pianeti, Luna e Sole: 30° (massa d'aria 2), da Impostazioni (Marco)
+    const IMP = ALsoglie.imp, minA = +IMP.get('planner.altS'), ADC = +IMP.get('planner.adc');   // da Impostazioni › Planner
+    // Con l'orizzonte del sito la soglia segue l'ostacolo nella direzione del corpo a quell'ora (Impostazioni)
+    const HORs = this.props.orizzonte === 'nessuno' ? null : ALdati.orizzonte['Cima Ekar'];
+    const azA = T => { let x = T - trB; x = ((x + 36) % 24) - 12; const H = x * 15.041 * R, de = b0[2] * R; return (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(LAT) - Math.tan(de) * Math.cos(LAT)) / R + 180) % 360; };
+    const minAt = T => HORs ? Math.max(minA, HORs(azA(T))) : minA;
+    // Video al massimo: Tmax = 3600 · periodo · scala / (π · diametro), sfocatura di 1 pixel al centro del disco (Tanga, ALPO). Periodi: NASA Planetary Fact Sheet.
+    // E' un massimo: si arrotonda per difetto (150 s = «2 min 30 s»)
+    const ROT = { giove: 9.925, saturno: 10.656, marte: 24.623 }[corpo];
+    if (ROT) { const sec = 3600 * ROT * scala / (Math.PI * diam), mm = Math.floor(sec / 60), ss = Math.floor((sec - mm * 60) / 10) * 10;
+      numeri.push({ l: 'Video al massimo', v: sec >= 60 ? mm + ' min' + (ss ? ' ' + ss + ' s' : '') : Math.floor(sec) + ' s', s: '1 px di sfocatura', c: '' }); }
+    if ((pianeta || isMoon) && aNow > 0 && aNow < ADC) righe.push({ s: '!', t: 'A ' + Math.round(aNow) + '°: serve l\u0027ADC' });
+    if (filK === 'ha' && isSun) righe.push({ s: '!', t: 'Hα solo con telescopio o filtro Hα dedicato' });
+    const evento = pianeta ? (() => { if (interno) { const syn = 1 / Math.abs(1 / 365.25 - 1 / b0[4]); let best = null, prevE = geo(corpo, dt).el, up = false;
+        for (let d = 1; d < syn; d++) { const e2 = geo(corpo, dt + d).el; if (e2 < prevE && up && prevE > 15) { best = { d: dt + d - 1, el: prevE }; break; } up = e2 > prevE; prevE = e2; }
+        if (!best) return null; const dd = new Date(T0.getTime() + best.d * 864e5), gg2 = geo(corpo, best.d);
+        return { l: 'Prossima massima elongazione', v: breve(dd) + ' · ' + Math.round(best.el) + '° ' + (gg2.est ? 'est' : 'ovest'), s: fmtA(gg2.diam) + ' · illuminato ' + AL.al(gg2.illum * 100) + Math.round(gg2.illum * 100) + '%', on: e => { prev(e); set({ dt: best.d }); } }; }
+      let od = giorniA(b0[5]); const syn = 1 / Math.abs(1 / 365.25 - 1 / b0[4]); while (od < dt) od += syn;
+      return { l: 'Prossima opposizione', v: breve(new Date(T0.getTime() + od * 864e5)) + ' · ' + fmtA(b0[6]), s: 'diametro più grande dell\u0027anno', on: e => { prev(e); set({ dt: od }); } }; })() : null;
+
+    // Setup di prova: la lista apre su Planetario (su Solare col Sole)
+    const SENS = p.sensori || [], sP = SENS.find(z => z.n === pv.sens) || SENS[0];
+    const voce = z => ({ n: z.n, sub: PT(z.px, 2) + ' µm · ' + z.rw + ' × ' + z.rh, sel: sP && z.n === sP.n && !pv.pers ? 'true' : 'false', on: e => { prev(e); p.onPv && p.onPv({ sens: z.n, pers: false, mc: z.mc === 'mc' ? pv.mc : z.mc }); set({ sensOpen: false }); } });
+    const ordine = isSun ? [['so', 'Solare'], ['pl', 'Planetario'], ['ds', 'Deep sky'], [null, 'Altri']] : [['pl', 'Planetario'], ['so', 'Solare'], ['ds', 'Deep sky'], [null, 'Altri']];
+    const prova = c.prova ? { f: pv.f, ap: pv.ap, onF: e => p.onPv({ f: e.target.value }), onAp: e => p.onPv({ ap: e.target.value }), sensOpen: g('sensOpen') ? 'true' : undefined, sensToggle: e => { prev(e); set({ sensOpen: !g('sensOpen') }); },
+      sensN: sP ? sP.n : '', sensSub: sP ? PT(sP.px, 2) + ' µm · ' + sP.rw + ' × ' + sP.rh : '', gruppi: ordine.map(([kk, l]) => ({ l, voci: SENS.filter(z => kk ? z.uso.includes(kk) : !z.uso.length).map(voce) })).filter(gr => gr.voci.length) } : null;
+    // Il momento migliore: seeing previsto (simulato, Meteoblue) peggiorato dalla massa d'aria, nelle prossime 24 ore
+    const SN = [1.3, 1.3, 1.4, 1.4, 1.3, 1.3, 1.4, 1.4, 1.5, 1.5, 1.6, 1.8, 1.7, 1.6];
+    const seeAt = hc => { if (hc >= 8 && hc < 18) return Math.min(4, 1.9 + 0.5 * Math.pow(Math.abs(hc - 9.5), 1.2)); const ix = hc >= 18 ? hc - 18 : hc + 6, a0 = Math.min(13, Math.floor(ix)), a1 = Math.min(13, a0 + 1), fr0 = ix - a0; return SN[a0] * (1 - fr0) + SN[a1] * fr0; };
+    const previsto = dt >= -0.01 && dt <= 3;
+    let bi = -1, be = 99; const cand = [];
+    for (let i = 0; i < 96; i++) { const T = ora + i / 4, hc = ((T % 24) + 24) % 24, al = altA(T), giorno = sunA(T) > 0;
+      // Mercurio e Venere anche di giorno (Marco); il giorno viene dall'altezza del Sole
+      const ok = al >= minAt(T) && (isSun || interno || !giorno), se = seeAt(hc), ef = ok ? se * Math.pow(1 / Math.sin(al * R), 0.6) : null; cand.push({ T, hc, al, se, ef });
+      if (ok && ef < be) { be = ef; bi = i; } }
+    const giornoDi = T => { const d = Math.floor((quando0.getHours() + quando0.getMinutes() / 60 + (T - ora)) / 24); return T - ora < 0.01 ? 'adesso' : d === 0 ? (((T % 24) + 24) % 24 >= 18 ? 'stasera' : 'oggi') : d === 1 ? (((T % 24) + 24) % 24 < 8 ? 'stanotte' : 'domani') : 'fra ' + d + ' giorni'; };
+    const nomeC = corpo === 'luna' ? 'la Luna' : corpo === 'sole' ? 'il Sole' : b0[0];
+    const meglio = bi < 0 ? { l: 'Il momento migliore', ora: 'nessuno', pill: null, vuoto: 'Non sale sopra ' + minA + '° nelle prossime 24 h', barre: null, ore: [], on: null, fonte: '' }
+      : (() => { const b = cand[bi], hrs = []; for (let k = 0; k < 24; k++) { const grp = cand.slice(k * 4, k * 4 + 4), okk = grp.filter(z => z.ef != null), mn = okk.length ? Math.min(...okk.map(z => z.ef)) : null, isB = bi >= k * 4 && bi < k * 4 + 4;
+          hrs.push({ t: fh(grp[0].T) + (mn ? ' · seeing ' + PT(grp[0].se, 1) + '″' : ' · non adatta'), h: mn ? Math.max(12, 100 - (mn - 1) / 3 * 88) + '%' : '12%', bg: isB ? t.hBar : mn ? t.monthBar : AL.tratteggio(t.sparkOff), ring: mn ? 'transparent' : t.sparkOff }); }
+        return { l: 'Il momento migliore per ' + nomeC, fonte: previsto ? 'seeing Meteoblue' : 'senza previsione del seeing', ora: fh(b.T), pill: { bg: t.pills[0][0], fg: t.pills[0][1], segno: '✓', l: 'migliore' },
+          // Il seeing col giudizio di Meteo: se anche l'ora migliore ha seeing cattivo lo dice il seeing, non la pillola
+          // Un seeing solo: quello che ha scelto l'ora, peggiorato dalla massa d'aria
+          see: previsto ? (() => { const e = b.ef < 2 ? 0 : b.ef < 4 ? 1 : 2; return { bg: t.pills[e][0], fg: t.pills[e][1], segno: ['✓', '!', '✕'][e], l: 'seeing ' + PT(b.ef, 1) + '″ · ' + ['buono', 'incerto', 'non adatto'][e] }; })() : null,
+          frase: giornoDi(b.T).replace(/^./, s => s.toUpperCase()) + ', a ' + Math.round(b.al) + '° sull\u0027orizzonte' + '',
+          barre: hrs, ore: [0, 6, 12, 18, 23].map(k => fh(cand[k * 4].T)), on: e => { prev(e); set({ dt: dt + (b.T - ora) / 24, nome: null }); } }; })();
+    // Curva d'altezza esplorabile col puntatore: notte 18-08 (pianeti e Luna), giorno 05-21 (Sole)
+    const T0c = isSun ? 5 : (ora < 8 ? -6 : 18), NC = 57, Tc = i => T0c + i * 0.25, Xc = i => i / (NC - 1) * 1000, yC = a => 195 - Math.max(-4, a) / 90 * 185;
+    const vals = Array.from({ length: NC }, (_, i) => altA(Tc(i))), lvC = T => { const s2 = sunA(T); return s2 > 0 ? 0 : s2 > -6 ? 1 : s2 > -12 ? 2 : s2 > -18 ? 3 : 4; };
+    const okC = i => vals[i] >= minAt(Tc(i)) && (isSun || interno || sunA(Tc(i)) <= 0);
+    if (interno && (sunA(ora) > 0 || (bi >= 0 && sunA(cand[bi].T) > 0))) righe.push({ s: '!', t: 'A ' + Math.round(geo(corpo, dt).el) + '° dal Sole: mai a occhio o col cercatore' });
+    const seeNow = seeAt(((ora % 24) + 24) % 24);
+    // Passaggi della Macchia al meridiano nelle ore della curva; ognuno con la finestra di ±50 minuti (Sky & Telescope)
+    const gT = []; if (corpo === 'giove') for (let kk = Math.ceil(((T0c - ora) / 24 + dt - tRefG) / PGRS); ; kk++) { const T = ora + (tRefG + kk * PGRS - dt) * 24; if (T > T0c + 14) break; if (T >= T0c) gT.push(T); }
+    const solo = [...(corpo === 'giove' ? [{ t: 'Macchia Rossa al meridiano: ' + (gT.length ? gT.map(fh).join(' · ') : 'nessun passaggio in queste ore'), fg: t.text },
+        ...(gT.length && gT.every(T => altA(T) < minA) ? [{ t: 'Nessun passaggio con Giove sopra ' + minA + '°.', fg: t.text }] : []),
+        
+        { t: 'GRS ' + IMP.get('planner.grs') + '° (II) · ' + IMP.get('planner.grsV') + '°/mese', fg: t.muted }] : []),
+      ...(corpo === 'marte' ? [{ t: 'Meridiano centrale ' + Math.round(m360(cmM)) + '°', fg: t.text }] : [])];
+    // sp.cl: riga tenue invece del colore in linea
+    const sempre0 = pianeta ? [...solo, { t: 'Pose < 30 ms, ≥ 30 fps, ROI stretta', fg: t.muted }, ...((aNow > 0 && aNow < ADC) || (previsto && seeNow >= 2) ? [{ t: 'IR-pass contro il seeing', fg: t.muted }] : [])] : [];
+    const sempre = sempre0.map(x => ({ ...x, cl: x.fg === t.muted ? 'al-c-planner-solare__testo-66--tenue' : '' }));
+    const pathC = (ok) => { let d = '', on = false; vals.forEach((v, i) => { if (v < 0 || ok && !ok(i)) { on = false; return; } d += (on ? 'L' : 'M') + Xc(i).toFixed(1) + ' ' + yC(v).toFixed(1) + ' '; on = true; }); return d; };
+    const oraC = ora - T0c, iNow = oraC >= 0 && oraC <= 14 ? Math.round(oraC * 4) : null;
+    const iBest = bi >= 0 ? (() => { const oB = cand[bi].T - T0c; return oB >= 0 && oB <= 14 ? oB * 4 : null; })() : null;
+    const hov = g('hov'), ix = hov ?? iNow ?? Math.round(vals.indexOf(Math.max(...vals)));
+    const mvC = ev => { const rc = ev.currentTarget.getBoundingClientRect(), i = Math.max(0, Math.min(NC - 1, Math.round((ev.clientX - rc.left) / rc.width * (NC - 1)))); if (i !== g('hov')) set({ hov: i }); };
+    const clkC = () => { const i = g('hov'); if (i == null) return; const T = Tc(i); let d = T - ora; set({ dt: dt + d / 24, hov: null, nome: null }); };
+    const hcI = i => ((Tc(i) % 24) + 24) % 24, xP = ix / (NC - 1) * 100, flipC = ix > NC * 0.62;
+    const curva = ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+      ce('div', { style: { position: 'relative', height: 120 } },
+        ['90°', '45°', '0°'].map((l, kk) => ce('span', { key: l, style: { position: 'absolute', left: 0, top: [5, 51.25, 97.5][kk] + '%', transform: 'translateY(-50%)', fontSize: 'var(--t-micro)', color: t.muted } }, l)),
+        ce('div', { onMouseMove: mvC, onMouseLeave: () => set({ hov: null }), onClick: clkC, role: 'img', 'aria-label': 'Altezza di ' + nomeC + ' dalle ' + fh(T0c) + ' alle ' + fh(T0c + 14) + '. Clic per portare l\u0027ora lì.', style: { position: 'absolute', left: 32, right: 0, top: 0, bottom: 0, cursor: 'crosshair' } },
+          ce('svg', { viewBox: '0 0 1000 200', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
+            (() => { const out = []; let s0 = 0; for (let i = 1; i <= NC - 1; i++) { const l0 = lvC(Tc(s0) + 0.125); if (i === NC - 1 || lvC(Tc(i) + 0.125) !== l0) { out.push(ce('rect', { key: 'b' + s0, x: Xc(s0), y: 0, width: Xc(i) - Xc(s0), height: 200, fill: t.band.c, fillOpacity: t.band.o[l0] })); s0 = i; } } return out; })(),
+            [10, 102.5, 195].map(y => ce('line', { key: y, x1: 0, x2: 1000, y1: y, y2: y, stroke: t.muted, strokeOpacity: 0.25, vectorEffect: 'non-scaling-stroke', strokeDasharray: '2 4' })),
+            ce('path', { d: vals.map((v, i) => (i ? 'L' : 'M') + Xc(i).toFixed(1) + ' ' + yC(minAt(Tc(i))).toFixed(1)).join(' '), fill: 'none', stroke: t.text, strokeOpacity: 0.6, strokeDasharray: '6 4', vectorEffect: 'non-scaling-stroke' }),
+            ce('path', { key: 'c' + corpo + T0c + Math.round(dt), pathLength: 1, strokeDasharray: 1, style: { animation: 'alDraw .8s cubic-bezier(.3,.6,.2,1) both' }, d: pathC(), fill: 'none', stroke: isSun ? AL.SOLE : t.accent, strokeWidth: 1.75, vectorEffect: 'non-scaling-stroke', strokeLinejoin: 'round' }),
+            ce('path', { key: 'k' + corpo + T0c + Math.round(dt), pathLength: 1, strokeDasharray: 1, style: { animation: 'alDraw .8s cubic-bezier(.3,.6,.2,1) .15s both' }, d: pathC(okC), fill: 'none', stroke: isSun ? AL.SOLE : t.accent, strokeWidth: 4, vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }),
+            iNow != null ? ce('line', { x1: Xc(iNow), x2: Xc(iNow), y1: 0, y2: 200, stroke: t.text, strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' }) : null,
+            iBest != null ? ce('line', { x1: Xc(iBest), x2: Xc(iBest), y1: 0, y2: 200, stroke: isSun ? AL.SOLE : t.accent, strokeWidth: 2, strokeDasharray: '3 3', vectorEffect: 'non-scaling-stroke' }) : null),
+          gT.map(T => { const xc = (T - T0c) / 14 * 100, w = 100 / 60 / 14 * 100; return ce('a', { key: 'gr' + T.toFixed(2), href: '#', 'aria-label': 'Macchia Rossa al meridiano alle ' + fh(T) + ': porta l\u0027ora lì', onClick: ev => { ev.preventDefault(); ev.stopPropagation(); set({ dt: dt + (T - ora) / 24, hov: null, nome: null }); },
+            style: { position: 'absolute', top: 0, bottom: 0, left: xc + '%', width: 'max(44px, ' + w + '%)', transform: 'translateX(-50%)', background: AL.rgba(t.accent, 0.16), boxShadow: 'inset 0 0 0 1px ' + AL.rgba(t.accent, 0.5), borderRadius: 8, display: 'flex', justifyContent: 'center', alignItems: 'flex-end', paddingBottom: 3, boxSizing: 'border-box', fontSize: 'var(--t-micro)', fontWeight: 700, color: t.text, zIndex: 1 } }, fh(T)); }),
+          ce('span', { style: { position: 'absolute', left: xP + '%', top: 0, bottom: 0, borderLeft: '1.5px dashed ' + t.muted, pointerEvents: 'none', transition: 'left .16s ease-out' } }),
+          vals[ix] >= 0 ? ce('span', { style: { position: 'absolute', left: xP + '%', top: (yC(vals[ix]) / 2) + '%', width: 0, height: 0, pointerEvents: 'none', transition: 'left .16s ease-out, top .16s ease-out' } },
+            ce('span', { style: { position: 'absolute', left: -10, top: -10, width: 20, height: 20, borderRadius: '50%', background: isSun ? AL.SOLE : t.accent, opacity: 0.22 } }),
+            ce('span', { style: { position: 'absolute', left: -5, top: -5, width: 10, height: 10, borderRadius: '50%', background: AL.BIANCO, boxShadow: '0 0 0 2px ' + (isSun ? AL.SOLE : t.accent) } })) : null,
+          ce('div', { className: 'al-riquadro al-riquadro--lista', role: 'tooltip', style: { position: 'absolute', top: 2, left: xP + '%', transform: flipC ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)', transition: 'left .16s ease-out', zIndex: 2 } },
+            ce('b', { style: { fontWeight: 600 } }, 'alle ' + (hov == null && iNow != null ? fh(ora) + ' · adesso' : fh(Tc(ix)))),
+            ce('span', null, b0[0] + ' ' + (vals[ix] < 0 ? 'sotto l\u0027orizzonte' : Math.round(vals[ix]) + '°')),
+            ce('span', null, 'seeing ' + PT(seeAt(hcI(ix)), 1) + '″' + (okC(ix) ? '' : ' · non adatta')),
+            hov != null ? ce('span', { style: { opacity: 0.7 } }, 'clic: porta l\u0027ora lì') : null)),
+        iBest != null ? ce('span', { style: { position: 'absolute', left: 'calc(32px + (100% - 32px) * ' + (iBest / (NC - 1)).toFixed(4) + ')', bottom: -8, transform: 'translateX(-50%)', background: isSun ? AL.SOLE : t.accent, color: AL.CIELO_D.segno, borderRadius: 999, padding: '0 var(--s-3)', fontSize: 'var(--t-micro)', fontWeight: 700, pointerEvents: 'none', whiteSpace: 'nowrap' } }, 'migliore ' + fh(cand[bi].T)) : null,
+        iNow != null ? ce('span', { style: { position: 'absolute', left: 'calc(32px + (100% - 32px) * ' + (iNow / (NC - 1)).toFixed(4) + ')', top: -8, transform: 'translateX(-50%)', background: t.text, color: t.card, borderRadius: 999, padding: '0 var(--s-3)', fontSize: 'var(--t-micro)', fontWeight: 600, pointerEvents: 'none' } }, 'adesso') : null),
+      ce('div', { style: { display: 'flex', justifyContent: 'space-between', paddingLeft: 32, fontSize: 'var(--t-micro)', color: t.muted } }, [0, 2, 4, 6, 8, 10, 12, 14].map(k => ce('span', { key: k }, String(((T0c + k) % 24 + 24) % 24).padStart(2, '0')))));
+    // «Salva come progetto» (v27): corpo, setup, mosaico, filtro; i progetti che ci sono gia' si aprono
+    const SOLID = { luna: 'sol-luna', giove: 'sol-giove', saturno: 'sol-saturno', sole: g('sole') === 'ha' ? 'sol-sole-ha' : 'sol-sole-lb' }, nPanS = mos ? tessere.length : 0;
+    const subS = [p.corSel && p.corSel.opz ? ((p.corSel.opz.find(z => z.v === p.corSel.v) || {}).l || '') : '', nPanS ? 'mosaico ' + nPanS + ' pannelli' : '', isSun ? (g('sole') === 'ha' ? 'Hα' : 'Luce bianca') : FI[1]].filter(Boolean).join(' · ');
+    const salvaP = { d: SOLID[corpo] ? 'M7 17L17 7M9 7h8v8' : 'M6 3h12v18l-6-4-6 4z', n: b0[0] + (isSun ? ' · ' + (g('sole') === 'ha' ? 'Hα' : 'Luce bianca') : ''), sub: subS, bh: tel ? '44px' : '40px', l: SOLID[corpo] ? 'Apri in Progetti ↗' : 'Salva come progetto',
+      href: 'Progetti.dc.html?' + new URLSearchParams(SOLID[corpo] ? { p: SOLID[corpo] } : { p: 'sol-' + corpo, solnuovo: '1', n: b0[0], com: nPanS ? 'mosaico' : FI[1], mos: nPanS ? 'Intero · ' + nPanS + ' pannelli · sovrapposizione ' + Math.round(ov * 100) + '%' : '', filtro: FI[1] }).toString() };
+
+    // La finestra utile: le ore di fila sopra la soglia attorno al momento migliore
+    const finestra = bi < 0 ? null : (() => { let i0 = bi, i1 = bi; while (i0 > 0 && cand[i0 - 1].ef != null) i0--; while (i1 < 95 && cand[i1 + 1].ef != null) i1++; const mi = (i1 - i0 + 1) * 15, h = Math.floor(mi / 60);
+      return { v: fh(cand[i0].T) + ' – ' + fh(cand[i1].T + 0.25), s: (h ? h + ' h' : '') + (mi % 60 ? (h ? ' ' : '') + (mi % 60) + ' min' : '') + ' sopra ' + minA + '°' }; })();
+    // Le prossime notti dalla data scelta (di giorno per il Sole): l'ora migliore e il seeing, dove c'e' la previsione (3 giorni)
+    const OFF = [0, 0.3, -0.1, 0.6], rate = corpo === 'luna' ? 0.84 : corpo === 'sole' ? 0 : -0.066, de0 = b0[2] * R;
+    const altN = (k, T) => { let x2 = T - (b0[1] + rate * k); x2 = ((x2 + 36) % 24) - 12; const H = x2 * 15.041 * R; return Math.asin(Math.sin(LAT) * Math.sin(de0) + Math.cos(LAT) * Math.cos(de0) * Math.cos(H)) / R; };
+    const notti = [0, 1, 2, 3, 4].map(d => { const k = Math.floor(dt + 1e-6) + d, giornoD = new Date(T0.getTime() + k * 864e5), oggi = k - Math.floor(dt + 1e-6) === 0, prevD = k >= 0 && k <= 3;
+      let best = null; const Tn0 = (isSun ? 5 : 18) + ((((ora - (isSun ? 5 : 18)) % 0.25) + 0.25) % 0.25); for (let T = Tn0; T <= (isSun ? 21 : 32); T += 0.25) { if (d === 0 && T < ora) continue; const al = altN(k, T), gio = sunA(T) > 0; if (al < minA || (!isSun && !interno && gio)) continue; const ef = (prevD ? seeAt(((T % 24) + 24) % 24) + OFF[k] : 1.5) * Math.pow(1 / Math.sin(al * R), 0.6); if (!best || ef < best.ef) best = { T, al, ef }; }
+      const e = best && prevD ? (best.ef < 2 ? 0 : best.ef < 4 ? 1 : 2) : null;
+      return { gs: GG[giornoD.getDay()].slice(0, 3), g: giornoD.getDate(), ora: best ? fh(best.T) : '—', alt: best ? Math.round(best.al) + '°' : d === 0 && isSun ? 'tramontato' : 'non sale', pill: e == null ? null : { bg: t.pills[e][0], fg: t.pills[e][1], segno: ['✓', '!', '✕'][e], l: PT(best.ef, 1) + '″' }, nota: best && !prevD ? 'senza seeing' : '',
+        sel: oggi ? 'true' : 'false', aria: GG[giornoD.getDay()] + ' ' + giornoD.getDate() + (best ? ': migliore alle ' + fh(best.T) + ' a ' + Math.round(best.al) + '°' : ': non sale sopra ' + minA + '°'), on: e2 => { prev(e2); set({ dt: dt + d, nome: null }); } }; });
+    // Frame, posa e fps: salvati in Progetti (Luna, Giove, Saturno, come il Piano della notte) o calcolati per la luminosita' del corpo
+    const POSA = { mercurio: 3, venere: 1, marte: 5, urano: 20, nettuno: 30, sole: g('sole') === 'ha' ? 4 : 1 }[corpo];
+    const ripCalc = POSA ? (() => { const fps = Math.min(50, Math.floor(1000 / POSA)), secV = ROT ? Math.min(60, 3600 * ROT * scala / (Math.PI * diam)) : 60, fr2 = Math.max(500, Math.round(fps * secV / 500) * 500);
+      return { l: 'Ripresa consigliata · calcolata', v: AL.num(fr2) + ' frame · ' + POSA + ' ms · ' + fps + ' fps', s: '' }; })() : null;
+    // v93 (7/12): niente sequenza ne' export per SharpCap; il Sistema solare per ora non esporta.
+    const seq = null;
+    const filO = FILT.map(z => ({ v: z[0], l: z[1] + ' · ' + z[2] + ' nm', sel: z[0] === filK }));
+    const fo = this.forma({ c, x, f, fw, fh2, fmtA, PT, prev, set, g, tel, t, corpo, B0, b0, aNow, ora, dt, pianeta, isMoon, isSun, mos, tessere, ov, rot, mosV, minA, meglio, subS, salvaP, nomeC },
+      { pronto: true, seq, finestra, notti, ripCalc, L, t, modo: p.modo, accento: p.accento, curva, passi, quando, B: { n: b0[0], sub }, avvSole: isSun ? 'true' : undefined, stRef: this.stRef, rigaRef: this.rigaRef, st, scena, nome: nomeV, msg, righe, sempre, prova, numeri, evento, meglio, salvaP,
+        fil: { v: filK, opz: filO, on: e => set({ fil: e.target.value }) } }); this.pillEs(fo, t.pills); return fo;
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="caratteri.css" rel="stylesheet">
+<link href="astrolog.css" rel="stylesheet">
+<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}a:hover{opacity:.85}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+</helmet>
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" formato="{{ fmt }}" pagina="Crediti" etichetta="Crediti" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
+<div class="al-crediti" data-formato="{{ fmt }}">
+<h1 class="al-solo-voce">Crediti</h1>
+<p class="al-testo al-testo--testo al-testo--tenue">I dati, le immagini e i programmi che AstroLog usa, e chi li fa.</p>
+<sc-for list="{{ gruppi }}" as="g" hint-placeholder-count="3"><section class="al-pannello al-crediti__gruppo" aria-label="{{ g.l }}"><h2 class="al-pannello__titolo">{{ g.l }}</h2>
+<sc-for list="{{ g.voci }}" as="v" hint-placeholder-count="5"><div class="al-crediti__voce al-separato al-testo al-testo--testo"><span class="al-testo al-testo--forte"><sc-if value="{{ v.href }}" hint-placeholder-val="{{ true }}"><a href="{{ v.href }}" target="_blank" rel="noopener">{{ v.n }} ↗</a></sc-if><sc-if value="{{ v.solo }}" hint-placeholder-val="{{ false }}">{{ v.n }}</sc-if></span><span class="al-crediti__chi">{{ v.chi }}</span><span class="al-crediti__uso">{{ v.uso }}</span></div></sc-for>
+</section></sc-for>
+</div>
+</dc-import></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1280, &quot;height&quot;: 900}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;ambra · blu notte&quot;, &quot;originale&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;automatico&quot;, &quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;automatico&quot;, &quot;tsType&quot;: &quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null };
+  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
+  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = './componenti/' + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  renderVals() {
+    if (!this.alPronto()) return { pronto: false };
+    const p = this.props, modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), tel = AL.telefono(p.formato || 'automatico', this.state.w);
+    // v117: i crediti stanno qui e non sulle pagine (Marco). Ogni voce: nome (link al sito), chi, a cosa serve nell'app.
+    const gruppi = [{"l": "Il cielo e le immagini", "voci": [{"n": "CDS Aladin Sky Atlas e hips2fits", "chi": "CDS, Strasburgo (Unistra/CNRS)", "uso": "le immagini del Planner e dei Progetti: DSS2 colore, Pan-STARRS DR1, SHASSA Hα", "href": "https://aladin.cds.unistra.fr/"}, {"n": "Northern Sky Narrowband Survey", "chi": "S. Ziegenbalg · CC BY-NC-SA", "uso": "le immagini in banda stretta del Planner", "href": null}, {"n": "Sesame e SIMBAD", "chi": "CDS, Strasburgo", "uso": "la ricerca dei nomi che il catalogo dell’app non ha", "href": "https://cds.unistra.fr/"}, {"n": "OpenNGC", "chi": "Mattia Verga", "uso": "i 22 080 oggetti del catalogo, Sh2 compreso", "href": "https://github.com/mattiaverga/OpenNGC"}, {"n": "d3-celestial", "chi": "Olaf Frohn", "uso": "la Via Lattea sulla carta del cielo", "href": "https://github.com/ofrohn/d3-celestial"}, {"n": "LROC WAC", "chi": "LROC/ASU, NASA (HiPS del CDS)", "uso": "la Luna nel Sistema solare e negli Eventi", "href": null}, {"n": "Solar Dynamics Observatory", "chi": "NASA/SDO e i gruppi AIA, EVE e HMI, via Helioviewer", "uso": "il Sole nel Sistema solare e negli Eventi", "href": "https://sdo.gsfc.nasa.gov/"}, {"n": "GONG Hα", "chi": "GONG, NISP/NSO/AURA/NSF con NOAA", "uso": "il Sole in Hα", "href": "https://gong.nso.edu/"}]}, {"l": "Dati e servizi", "voci": [{"n": "Open-Meteo", "chi": "Weather data by Open-Meteo.com · CC BY 4.0", "uso": "le previsioni del meteo", "href": "https://open-meteo.com/"}, {"n": "meteoblue", "chi": "meteoblue AG", "uso": "il seeing", "href": "https://www.meteoblue.com/"}, {"n": "Copernicus Atmosphere Monitoring Service", "chi": "Generated using Copernicus Atmosphere Monitoring Service information. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.", "uso": "aerosol e polveri nel Meteo", "href": "https://atmosphere.copernicus.eu/"}, {"n": "Minor Planet Center", "chi": "Unione Astronomica Internazionale", "uso": "le orbite di asteroidi e comete", "href": "https://www.minorplanetcenter.net/"}, {"n": "AAVSO", "chi": "American Association of Variable Star Observers", "uso": "variabili e campagne", "href": "https://www.aavso.org/"}, {"n": "Transient Name Server", "chi": "IAU", "uso": "supernove e transienti", "href": "https://www.wis-tns.org/"}, {"n": "NOAA SWPC", "chi": "Space Weather Prediction Center", "uso": "l’attività geomagnetica", "href": null}, {"n": "lightpollutionmap.info", "chi": "Jurij Stare", "uso": "il cielo del sito", "href": "https://www.lightpollutionmap.info/"}, {"n": "OpenStreetMap", "chi": "© i contributori di OpenStreetMap · ODbL", "uso": "le mappe", "href": "https://www.openstreetmap.org/copyright"}]}, {"l": "Programmi", "voci": [{"n": "ASTAP", "chi": "Han Kleijn, hnsky.org", "uso": "l’identificazione del campo e la classe del cielo", "href": "https://www.hnsky.org/astap.htm"}, {"n": "three.js", "chi": "MIT", "uso": "il cielo in 3D del Planner", "href": "https://threejs.org/"}, {"n": "Leaflet", "chi": "BSD-2", "uso": "le mappe degli Eventi", "href": "https://leafletjs.com/"}]}].map(g => ({ ...g, voci: g.voci.map(v => ({ ...v, solo: !v.href })) }));
+    return { pronto: true, t, modo, accento: p.accento, fmt: tel ? 'telefono' : 'desktop', setModo: m => this.setState({ modo: m }), gruppi };
+  }
+}
+</script>
+</body>
+</html>

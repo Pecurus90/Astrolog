@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-imp-sezione">
+
+<sc-if value="{{ S.servizi }}" hint-placeholder-val="{{ true }}">
+
+<sc-for list="{{ servizi }}" as="k" hint-placeholder-count="3"><section class="al-imp-carta" aria-label="{{ k.nome }}">
+<div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-finestra__titoli"><b class="al-imp-titolo al-testo al-testo--grande al-testo--forte">{{ k.nome }}</b><span class="al-finestra__sottotitolo">{{ k.serve }}</span></span><sc-if value="{{ k.link }}" hint-placeholder-val="{{ true }}"><a href="{{ k.link }}" target="_blank" rel="noopener" class="al-bottone al-bottone--testo al-bottone--piccolo">Dove si prende ↗</a></sc-if></div>
+<div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">Chiave</span><span class="al-imp-valore"><sc-if value="{{ k.chiave }}" hint-placeholder-val="{{ true }}"><span class="al-imp-chiave">{{ k.chiave }}</span><a href="#" onClick="{{ k.cambia }}" class="al-bottone al-bottone--contorno al-bottone--piccolo">Cambia</a><a href="#" onClick="{{ k.togli }}" class="al-bottone al-bottone--testo al-bottone--piccolo">Togli</a></sc-if><sc-if value="{{ k.campo }}" hint-placeholder-val="{{ false }}"><input class="al-campo al-campo--piccolo al-c-sezione-servizi__blocco-2" aria-label="{{ k.aria }}" placeholder="Incolla la chiave"><a href="#" onClick="{{ k.verifica }}" class="al-bottone al-bottone--pieno al-bottone--piccolo">Verifica</a><sc-if value="{{ k.annulla }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ k.annulla }}" class="al-bottone al-bottone--testo al-bottone--piccolo">Annulla</a></sc-if></sc-if></span></div>
+<sc-if value="{{ k.esitoT }}" hint-placeholder-val="{{ true }}"><div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">Verifica</span><span class="al-imp-valore"><dc-import name="componenti/Pillola" esito="{{ k.esito }}" testo="{{ k.esitoT }}" dimensione="piccola" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,24px"></dc-import><span class="al-testo al-testo--piccolo al-testo--tenue">{{ k.quando }}</span></span></div></sc-if>
+<sc-if value="{{ k.dopo }}" hint-placeholder-val="{{ false }}"><p class="al-testo al-testo--piccolo al-testo--tenue">{{ k.dopo }}</p></sc-if>
+</section></sc-for>
+<section class="al-imp-carta" aria-label="Orbite di comete e asteroidi">
+<div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-finestra__titoli"><b class="al-imp-titolo al-testo al-testo--grande al-testo--forte">Orbite di comete e asteroidi</b></span><button type="button" class="al-interruttore" role="switch" aria-checked="{{ orb.on }}" aria-label="Orbite di comete e asteroidi" onClick="{{ orb.cambia }}"><span class="al-finestra__sottotitolo">{{ orb.onL }}</span><span class="al-interruttore__binario"><span class="al-interruttore__pomello"></span></span></button></div>
+<sc-if value="{{ orb.spento }}" hint-placeholder-val="{{ true }}"><p class="al-testo al-testo--piccolo al-testo--tenue">Spento: niente comete e asteroidi. Prima volta 95 MB.</p></sc-if>
+<sc-if value="{{ orb.riga }}" hint-placeholder-val="{{ false }}"><div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">{{ orb.riga.l }}</span><span class="al-imp-valore al-c-sezione-servizi__a-capo"><dc-import name="componenti/Pillola" esito="{{ orb.riga.esito }}" testo="{{ orb.riga.t }}" dimensione="piccola" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,24px"></dc-import><span class="al-testo al-testo--piccolo al-testo--tenue">{{ orb.riga.x }}</span></span></div></sc-if>
+<sc-if value="{{ orb.barra }}" hint-placeholder-val="{{ false }}"><div role="progressbar" aria-label="Scaricamento delle orbite" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ orb.barra.n }}" class="al-comune__pillola-2"><span class="al-comune__strato-1 al-c-sezione-servizi__barra" style="width:{{ orb.barra.w }}"></span></div></sc-if>
+<sc-if value="{{ orb.prossimo }}" hint-placeholder-val="{{ false }}"><p class="al-testo al-testo--piccolo al-testo--tenue">{{ orb.prossimo }}</p></sc-if>
+<sc-if value="{{ orb.scarica }}" hint-placeholder-val="{{ false }}"><div><a href="#" onClick="{{ orb.scarica.on }}" aria-disabled="{{ orb.scarica.dis }}" class="al-bottone al-bottone--contorno al-bottone--piccolo" style="opacity:{{ orb.scarica.op }}">{{ orb.scarica.l }}</a></div></sc-if>
+<p class="al-testo al-testo--piccolo al-testo--tenue">Minor Planet Center (MPC)</p>
+</section>
+</sc-if>
+
+<sc-if value="{{ S.nina }}" hint-placeholder-val="{{ false }}">
+
+<section class="al-imp-carta" aria-label="Computer col plugin">
+<div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-finestra__titoli"><b class="al-imp-titolo al-testo al-testo--grande al-testo--forte">Computer col plugin</b></span><a href="#" onClick="{{ ni.aggiungi }}" class="al-bottone al-bottone--contorno al-bottone--piccolo">Aggiungi un computer</a></div>
+<sc-if value="{{ ni.nuova }}" hint-placeholder-val="{{ false }}"><div class="al-imp__nina-colonna-1 al-interno" role="status"><b class="al-testo al-testo--testo al-testo--forte">Chiave di {{ ni.nuova.n }}</b><span class="al-riga al-a-capo al-spazio-3"><code class="al-imp__nina-testo-2 al-testo al-testo--testo">{{ ni.nuova.k }}</code><a href="#" onClick="{{ ni.nuova.copia }}" class="al-bottone al-bottone--pieno al-bottone--piccolo">{{ ni.nuova.copiaL }}</a></span><span class="al-testo al-testo--piccolo al-testo--tenue">Incollala adesso nelle impostazioni del plugin, su quel PC. Quando chiudi, qui resta solo «…{{ ni.nuova.fine }}».</span><a href="#" onClick="{{ ni.nuova.fatto }}" class="al-bottone al-bottone--testo al-bottone--piccolo al-imp__nina-testo-3">Fatto, l’ho copiata</a></div></sc-if>
+<sc-for list="{{ ni.post }}" as="q" hint-placeholder-count="3"><div class="al-imp-riga al-separato al-testo al-testo--testo al-imp__nina-blocco-1" data-spento="{{ q.spento }}"><span class="al-imp-etichetta al-imp__nina-riga-2"><i class="al-comune__tondo-10 al-imp__nina-luce" aria-hidden="true" data-viva="{{ q.viva }}"></i>{{ q.n }}</span><span class="al-imp-valore al-imp__nina-blocco-1"><span class="al-colonna al-riducibile"><span>{{ q.sentita }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ q.uso }} · chiave <span class="al-imp-chiave">…{{ q.fine }}</span>{{ q.extra }}</span></span><span class="al-riga al-riga--estesa al-spazio-2 al-a-destra"><a href="#" onClick="{{ q.nuovaK }}" class="al-bottone al-bottone--contorno al-bottone--piccolo">{{ q.nuovaL }}</a><a href="#" onClick="{{ q.spegni }}" class="al-bottone al-bottone--testo al-bottone--piccolo">{{ q.spegniL }}</a></span></span>
+<sc-if value="{{ q.chiede }}" hint-placeholder-val="{{ false }}"><span class="al-imp__nina-riga-4"><span class="al-comune__testo-74">{{ q.chiede.t }}</span><a href="#" onClick="{{ q.chiede.si }}" class="al-bottone al-bottone--pieno al-bottone--piccolo">{{ q.chiede.l }}</a><a href="#" onClick="{{ q.chiede.no }}" class="al-bottone al-bottone--testo al-bottone--piccolo">Annulla</a></span></sc-if></div></sc-for>
+</section>
+<section class="al-imp-carta" aria-label="Conto dei blocchi">
+<div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-finestra__titoli"><b class="al-imp-titolo al-testo al-testo--grande al-testo--forte">Conto dei blocchi</b></span></div>
+<div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">Dithering</span><span class="al-imp-valore"><span class="al-testo al-testo--testo">ogni</span><input class="al-campo al-imp__nina-blocco-2" inputmode="numeric" aria-label="Dithering ogni quanti frame" value="{{ ni.dith }}" onChange="{{ ni.onDith }}"><span class="al-testo al-testo--testo">frame</span></span></div>
+<p class="al-testo al-testo--piccolo al-testo--tenue">Come «Dither after exposures» in N.I.N.A.</p>
+</section>
+<section class="al-imp-carta" aria-label="Camere">
+<div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-finestra__titoli"><b class="al-imp-titolo al-testo al-testo--grande al-testo--forte">Camere</b></span></div>
+<sc-if value="{{ ni.camSt.carica }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Scheletro" carte="{{ ni.camSk }}" griglia="minmax(0,1fr)" testo="Carico le camere dall’Attrezzatura…" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,170px"></dc-import></sc-if>
+<sc-if value="{{ ni.camSt.errore }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="!" titolo="Le camere non si caricano" testo="AstroLog non risponde: il binning resta quello salvato, il Planner lo usa lo stesso." azione="Riprova" onAzione="{{ ni.riprova }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,110px"></dc-import></sc-if>
+<sc-if value="{{ ni.camSt.vuoto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="?" titolo="Nessuna camera in Attrezzatura" testo="Il binning si dà per camera. Aggiungi la camera in Attrezzatura: la riga compare qui da sola." azione="Apri Attrezzatura" onAzione="{{ ni.apriAtt }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,110px"></dc-import></sc-if>
+<sc-if value="{{ ni.camSt.ok }}" hint-placeholder-val="{{ true }}"><div class="al-imp__nina-griglia-1 al-testo al-testo--testo" role="table" aria-label="Binning per camera" style="grid-template-columns:{{ ni.cols }}">
+<sc-if value="{{ ni.desk }}" hint-placeholder-val="{{ true }}"><span class="al-imp__nina-testata al-testo al-testo--nota al-testo--tenue" role="columnheader">Camera</span><span class="al-imp__nina-testata al-testo al-testo--nota al-testo--tenue" role="columnheader">Banda</span><span class="al-imp__nina-testata al-testo al-testo--nota al-testo--tenue" role="columnheader">Binning</span></sc-if>
+<sc-for list="{{ ni.cam }}" as="c" hint-placeholder-count="6"><span class="al-imp__nina-testo-7 al-testo al-testo--forte" role="cell" style="min-height:{{ c.nh }};display:{{ c.nd }};border-top:{{ c.bt }};grid-column:{{ c.nc }}">{{ c.n }}</span><span class="al-imp__nina-riga-5" role="cell" style="border-top:{{ c.bt2 }}">{{ c.banda }}</span><span class="al-imp__nina-riga-6" role="cell" style="border-top:{{ c.bt2 }}"><select class="al-tendina al-tendina--freccia al-imp__nina-blocco-4" aria-label="Binning, {{ c.n }}, {{ c.banda }}"><option>{{ c.b }}</option></select></span></sc-for>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{ S.scansioni }}" hint-placeholder-val="{{ false }}">
+
+<sc-if value="{{ sc.vuoto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="?" titolo="Nessuna scansione ancora" testo="Aggiungi una cartella in «Cartelle e scansione» e avvia la prima." formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if>
+<sc-for list="{{ sc.lista }}" as="s" hint-placeholder-count="3"><section class="al-imp-carta" aria-label="{{ s.nome }}">
+<div class="al-riga al-riga--in-alto al-a-capo al-tra al-spazio-4"><span class="al-finestra__titoli"><b class="al-imp-titolo al-testo al-testo--grande al-testo--forte">{{ s.quando }}</b><span class="al-finestra__sottotitolo">{{ s.durata }}</span></span><dc-import name="componenti/Pillola" esito="{{ s.esito }}" segno="{{ s.segno }}" testo="{{ s.esitoT }}" dimensione="piccola" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,24px"></dc-import></div>
+<sc-if value="{{ s.barra }}" hint-placeholder-val="{{ false }}"><span role="progressbar" aria-label="Avanzamento della scansione" aria-valuenow="{{ s.n }}" aria-valuemin="0" aria-valuemax="100" class="al-imp-barra"><span style="width:{{ s.pct }}"></span></span></sc-if>
+<div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">Cartelle</span><span class="al-imp-valore al-imp-valore--colonna"><sc-for list="{{ s.cartelle }}" as="c" hint-placeholder-count="2"><span class="al-imp-percorso">{{ c }}</span></sc-for></span></div>
+<div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">Entrati</span><span class="al-imp-valore"><b>{{ s.entrati }}</b></span></div>
+<sc-if value="{{ s.fuori }}" hint-placeholder-val="{{ true }}"><div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">Rimasti fuori</span><span class="al-imp-valore al-imp-valore--colonna"><sc-for list="{{ s.fuori }}" as="f" hint-placeholder-count="2"><span>{{ f }}</span></sc-for></span></div></sc-if>
+<sc-if value="{{ s.illeggibili }}" hint-placeholder-val="{{ false }}"><div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">{{ s.illT }}</span><span class="al-imp-valore al-imp-valore--colonna"><sc-for list="{{ s.illeggibili }}" as="f" hint-placeholder-count="3"><span class="al-imp-file"><span class="al-imp-percorso">{{ f.p }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ f.m }}</span></span></sc-for><sc-if value="{{ s.altri }}" hint-placeholder-val="{{ false }}"><a href="#" onClick="{{ s.mostra }}" class="al-bottone al-bottone--testo al-bottone--piccolo al-bottone--a-filo">{{ s.altri }}</a></sc-if></span></div></sc-if>
+<sc-if value="{{ s.motivo }}" hint-placeholder-val="{{ false }}"><div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">Motivo</span><span class="al-imp-valore">{{ s.motivo }}</span></div></sc-if>
+<sc-if value="{{ s.gesti }}" hint-placeholder-val="{{ false }}"><div class="al-imp-gesti"><sc-for list="{{ s.gesti }}" as="g" hint-placeholder-count="1"><a href="#" onClick="{{ g.on }}" class="{{ g.cls }}">{{ g.l }}</a></sc-for></div></sc-if>
+</section></sc-for>
+</sc-if>
+
+<sc-if value="{{ S.diagnostica }}" hint-placeholder-val="{{ false }}">
+
+<dc-import name="componenti/Avviso" tipo="riga" segno="?" titolo="Diagnostica: in arrivo." testo="" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import>
+<section class="al-imp-carta" aria-label="Diagnostica">
+<sc-for list="{{ dg.righe }}" as="r" hint-placeholder-count="6"><div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">{{ r.l }}</span><span class="al-imp-valore al-imp-valore--colonna"><sc-if value="{{ r.esito }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ r.esito }}" testo="{{ r.esitoT }}" dimensione="piccola" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,24px"></dc-import></sc-if><sc-for list="{{ r.v }}" as="v" hint-placeholder-count="1"><span class="{{ r.cls }}">{{ v }}</span></sc-for></span></div></sc-for>
+<div class="al-imp-gesti al-bottone--a-sinistra"><a href="#" onClick="{{ dg.copia }}" class="al-bottone al-bottone--pieno">{{ dg.copiaL }}</a></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ S.backup }}" hint-placeholder-val="{{ false }}">
+
+<sc-if value="{{ bk.illeggibile }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="!" titolo="Il file delle risposte non si legge" testo="astrolog-risposte.json è rovinato o non è un file di AstroLog. Il database non cambia: si scrive un file nuovo alla prossima risposta." formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if>
+<sc-if value="{{ bk.nonRiuscito }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="!" titolo="Ripristino non riuscito" testo="AstroLog non risponde: nessuna risposta e nessuna impostazione è cambiata. Riprova." azione="Riprova" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if>
+<section class="al-imp-carta" aria-label="Il file delle risposte">
+<div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">File</span><span class="al-imp-valore"><span class="al-imp-percorso">Dati/AstroLog/astrolog-risposte.json</span></span></div>
+<div class="al-imp-riga al-separato al-testo al-testo--testo"><span class="al-imp-etichetta">Scritto l'ultima volta</span><span class="al-imp-valore">{{ bk.quando }}</span></div>
+<div class="al-imp-gesti al-bottone--a-sinistra"><a href="#" class="al-bottone al-bottone--pieno" aria-disabled="{{ bk.no }}">Esporta</a><a href="#" class="al-bottone al-bottone--contorno">Importa</a></div>
+<p class="al-testo al-testo--piccolo al-testo--tenue">Senza chiavi né percorso di ASTAP.</p>
+</section>
+</sc-if>
+
+</div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1100, &quot;height&quot;: 800}, &quot;sezione&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;servizi&quot;, &quot;scansioni&quot;, &quot;diagnostica&quot;, &quot;backup&quot;, &quot;nina&quot;], &quot;default&quot;: &quot;servizi&quot;, &quot;tsType&quot;: &quot;'servizi' | 'scansioni' | 'diagnostica' | 'backup' | 'nina'&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;normale&quot;, &quot;senza chiave&quot;, &quot;attiva&quot;, &quot;rifiutata&quot;, &quot;non raggiungibile&quot;, &quot;nessuna scansione&quot;, &quot;in corso&quot;, &quot;una bloccata&quot;, &quot;molti file non leggibili&quot;, &quot;ASTAP assente&quot;, &quot;errori&quot;, &quot;mai scritto&quot;, &quot;file illeggibile&quot;, &quot;ripristino non riuscito&quot;, &quot;orbite spente&quot;, &quot;orbite mai scaricate&quot;, &quot;orbite scaricate&quot;, &quot;orbite, scaricamento fallito&quot;, &quot;orbite in scaricamento&quot;, &quot;nina: chiave nuova&quot;, &quot;nina: una spenta&quot;, &quot;nina: camere in caricamento&quot;, &quot;nina: camere non disponibili&quot;, &quot;nina: nessuna camera&quot;], &quot;default&quot;: &quot;normale&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Forma&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;'scuro' | 'chiaro'&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
+class Component extends DCLogic {
+  // Le quattro sezioni nuove di Impostazioni (v32): Servizi, Scansioni, Diagnostica, Backup. Dati simulati.
+  state = { copiato: false, tutti: false, camb: {} };
+  componentWillUnmount() { this._alw && clearInterval(this._alw); clearTimeout(this._tc); }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  renderVals() {
+    if (!this.alPronto()) return { pronto: false };
+    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono', sez = p.sezione || 'servizi', stato = p.stato || 'normale', no = e => e && e.preventDefault && e.preventDefault();
+    const S = { servizi: sez === 'servizi', scansioni: sez === 'scansioni', diagnostica: sez === 'diagnostica', backup: sez === 'backup', nina: sez === 'nina' };
+    // v93 · Impostazioni › N.I.N.A. (coda 7/12 e 8/12): computer con la chiave (intera una volta sola), dithering, binning per camera e banda (v100: via gain e offset)
+    const ns = this.state.ni || {}, setN = o => this.setState({ ni: { ...ns, ...o } });
+    // v99 (coda 9/12): la carta «Postazioni» diventa «Computer col plugin»: la chiave e' per installazione; ogni riga dice il setup e il sito che usa adesso (dal profilo di N.I.N.A.)
+    const P0 = [['PC dell’osservatorio', 'in linea · adesso', 'a3f9', 'var(--buono-testo)', false, 'Askar FRA400 · ASI2600MM Pro · Cima Ekar'], ['Mini PC sul treppiede', 'in linea · 8 s fa', '7c2e', 'var(--buono-testo)', false, 'Askar 103APO · ASI2600MM Pro · Cima Ekar'], ['Portatile del terrazzo', 'sentito 14 min fa', '01bd', 'var(--tenue)', false, 'Askar 103APO · ASI2600MM Pro · casa'], ['Vecchio portatile', 'spento il 2 nov 2026', '9d40', 'var(--tenue)', true, 'ultimo: Askar FRA400 · ASI2600MM Pro · casa']];
+    const spente = { ...(stato === 'nina: una spenta' ? { 'Portatile del terrazzo': true } : {}), 'Vecchio portatile': true, ...(ns.spente || {}) };
+    // coda 8/12: stati delle camere (caricamento, errore con Riprova, nessuna camera); Scheletro e Avviso come in Servizi
+    const camK = ns.camOk ? 'ok' : stato === 'nina: camere in caricamento' ? 'carica' : stato === 'nina: camere non disponibili' ? 'errore' : stato === 'nina: nessuna camera' ? 'vuoto' : 'ok';
+    const camSt = { carica: camK === 'carica', errore: camK === 'errore', vuoto: camK === 'vuoto', ok: camK === 'ok' };
+    const camSk = [{ h: '150px', pad: 'var(--s-3) 0', gap: 'var(--s-4)', blocchi: [{ h: '14px', w: '60%' }, { h: '36px', w: '100%' }, { h: '36px', w: '100%' }, { h: '36px', w: '80%' }] }];
+    const ni = { desk: !tel, camSt, camSk, riprova: () => setN({ camOk: true }), apriAtt: () => { try { window.location.href = 'Attrezzatura.dc.html'; } catch (x) {} }, cols: tel ? 'minmax(0,1fr) auto' : 'minmax(0,1.3fr) minmax(0,1fr) auto', dith: ns.dith != null ? ns.dith : '1', onDith: e => setN({ dith: e.target.value.replace(/[^0-9]/g, '') }),
+      aggiungi: e => { no(e); setN({ nuova: { n: 'Computer 5', k: 'al_live_4f1c9e27b8d0a6e35c71d41e', fine: 'd41e' } }); },
+      nuova: (ns.nuova || (stato === 'nina: chiave nuova' ? { n: 'Computer 5', k: 'al_live_4f1c9e27b8d0a6e35c71d41e', fine: 'd41e' } : null)) && !ns.chiusa ? (q => ({ ...q, copiaL: ns.copiata ? 'Copiata ✓' : 'Copia', copia: e => { no(e); try { navigator.clipboard && navigator.clipboard.writeText(q.k); } catch (x) {} setN({ copiata: true }); }, fatto: e => { no(e); setN({ chiusa: true }); } }))(ns.nuova || { n: 'Computer 5', k: 'al_live_4f1c9e27b8d0a6e35c71d41e', fine: 'd41e' }) : null,
+      post: P0.concat(ns.chiusa ? [['Computer 5', 'mai sentito: aspetta la chiave nel plugin', 'd41e', 'var(--tenue)', false, 'setup e sito: arrivano alla prima chiamata']] : []).map(([n, sentita, fine, c, , uso]) => { const off = !!spente[n], ch = ns.chiede && ns.chiede.n === n ? ns.chiede : null;
+        return { n, uso, sentita: off ? (n === 'Vecchio portatile' ? sentita : 'spento adesso') : sentita, fine, viva: !off && c !== 'var(--tenue)' ? 'true' : 'false', spento: off ? 'true' : 'false', extra: off ? ' · non vale più' : '',
+          nuovaL: 'Nuova chiave', spegniL: off ? 'Riaccendi' : 'Spegni',
+          nuovaK: e => { no(e); setN({ chiede: { n, k: 'nuova' } }); }, spegni: e => { no(e); if (off) setN({ spente: { ...(ns.spente || {}), [n]: false } }); else setN({ chiede: { n, k: 'spegni' } }); },
+          chiede: ch ? { t: ch.k === 'nuova' ? 'Nuova chiave per ' + n + ': la vecchia smette di valere.' : 'Spegnere la chiave di ' + n + '? AstroLog rifiuta quello che manda.', l: ch.k === 'nuova' ? 'Crea la nuova chiave' : 'Spegni',
+            si: e => { no(e); if (ch.k === 'nuova') setN({ chiede: null, chiusa: false, copiata: false, nuova: { n, k: 'al_live_e81b0c4d97a2f6305b8c19' + fine, fine } }); else setN({ chiede: null, spente: { ...(ns.spente || {}), [n]: true } }); }, no: e => { no(e); setN({ chiede: null }); } } : null }; }),
+      cam: [['ZWO ASI2600MM Pro', [['banda larga', '100', '50', '1 × 1'], ['banda stretta', '100', '50', '1 × 1']]], ['ZWO ASI294MC Pro', [['a colori', '120', '30', '1 × 1']]], ['QHY268M', [['banda larga', '0', '30', '1 × 1'], ['banda stretta', '56', '30', '2 × 2']]]]
+        .flatMap(([n, rr]) => rr.map(([banda, g, o, b], i) => ({ n: i ? '' : n, nc: tel ? '1 / -1' : 'auto', bt: i ? '0' : '1px solid var(--linea)', bt2: tel && !i ? '0' : i ? '0' : '1px solid var(--linea)', banda, g, o, b, nd: tel && i ? 'none' : 'flex', nh: tel ? '36px' : '48px', no: () => {} }))) };
+    // Servizi: lo stato del Tweak vale per Meteoblue; AAVSO attiva, TNS senza chiave
+    const E = { 'attiva': [0, 'riuscito', 'oggi, 07:12'], 'rifiutata': [2, 'chiave rifiutata', 'oggi, 07:12'], 'non raggiungibile': [1, 'non raggiungibile', 'oggi, 07:12 · riprova da solo fra un\u0027ora'], 'risposta non valida': [1, 'risposta non valida', 'ieri, 22:40'] };
+    // Passo 33 E (16/11): niente riga «Ultimo tentativo» finche' non e' vera; l'esito di Verifica sta sotto la chiave. Cambia apre il campo con Annulla.
+    const camb = this.state.camb || {};
+    const svc = (nome, serve, link, st, fine, dopo) => { const vuota = st === 'senza chiave', e = E[st] || [-1, 'nessun tentativo', ''], ap = !!camb[nome];
+      return { nome, serve, link, aria: 'Chiave di ' + nome, chiave: vuota || ap ? '' : '…' + fine, vuota, campo: vuota || ap, esito: e[0], esitoT: vuota || ap ? '' : e[1], quando: vuota ? '' : e[2], dopo: vuota ? dopo : st === 'rifiutata' ? 'Controlla la chiave.' : '',
+        cambia: ev => { no(ev); this.setState({ camb: { ...camb, [nome]: true } }); }, annulla: ap ? ev => { no(ev); this.setState({ camb: { ...camb, [nome]: false } }); } : null, togli: no, verifica: no }; };
+    const mb = { normale: 'attiva', 'senza chiave': 'senza chiave', attiva: 'attiva', rifiutata: 'rifiutata', 'non raggiungibile': 'non raggiungibile' }[stato] || 'attiva';
+    const servizi = [svc('Meteoblue', 'Seeing della notte, nel Meteo.', 'https://www.meteoblue.com/it/weather-api', mb, 'a3f9', 'Senza chiave: solo una stima dal vento in quota.'),
+      svc('Servizio del cielo · lightpollutionmap.info', 'Cielo dal World Atlas. Chiave gratuita, 500 richieste al giorno.', 'https://www.lightpollutionmap.info/', 'senza chiave', '', 'Senza chiave «Dalla mappa» non dà un cielo.'),
+      svc('AAVSO', 'Campagne di osservazione, in Ricerca.', 'https://www.aavso.org/', 'attiva', '7c21', ''),
+      svc('TNS', 'Supernove recenti, in Ricerca.', 'https://www.wis-tns.org/', 'senza chiave', '', 'Senza chiave niente supernove.')];
+    // v91 (passo 41.4): orbite di comete e asteroidi dal Minor Planet Center, interruttore spento di fabbrica (orbits_auto). Stati da GET /api/v1/orbits; Scarica ora = POST /api/v1/orbits/refresh, solo da acceso.
+    const oSt = this.state.orbOn != null ? (this.state.orbOn ? (stato.indexOf('orbite') === 0 && stato !== 'orbite spente' ? stato : 'orbite mai scaricate') : 'orbite spente') : stato.indexOf('orbite') === 0 ? stato : 'orbite spente', oOn = oSt !== 'orbite spente', oIn = oSt === 'orbite in scaricamento';
+    const orb = { on: oOn ? 'true' : 'false', onL: oOn ? 'acceso' : 'spento', spento: !oOn, cambia: () => this.setState({ orbOn: !oOn }),
+      riga: oSt === 'orbite mai scaricate' ? { l: 'Stato', esito: 'neutra', t: 'mai scaricate', x: 'Partono da sole stanotte alle 03:10.' }
+        : oSt === 'orbite scaricate' ? { l: 'Ultimo', esito: 0, t: 'scaricate', x: '1 dic 2026, 03:10 · 1.284 comete · 1.402.311 asteroidi' }
+        : oSt === 'orbite, scaricamento fallito' ? { l: 'Ultimo', esito: 2, t: 'non riuscito', x: '1 dic 2026, 03:10 · MPC non risponde. Restano quelle del 1 nov 2026.' }
+        : oIn ? { l: 'Stato', esito: 'neutra', t: 'in scaricamento', x: '38 di 95 MB' } : null,
+      barra: oIn ? { n: 40, w: '40%' } : null,
+      prossimo: oSt === 'orbite, scaricamento fallito' ? 'Prossimo tentativo: 2 dic 2026, 03:10.' : oSt === 'orbite scaricate' ? 'Prossimo scaricamento: 1 gen 2027, 03:10.' : '',
+      scarica: oOn ? { l: oIn ? 'Scaricamento…' : 'Scarica ora', on: no, dis: oIn ? 'true' : 'false', op: oIn ? 0.45 : 1 } : null };
+    // Scansioni
+    const CART = ['Dati/Astro/2026', 'Esterno/Riprese/Sole'];
+    const fatta = { quando: 'ieri, 22:05', durata: '3 min 40 s', esito: 0, segno: '✓', esitoT: 'completata', cartelle: CART, entrati: '186 frame', fuori: ['6 senza data nell\u0027intestazione', '3 già in archivio'], illeggibili: null };
+    const interrotta = { quando: '18 ottobre, 21:30', durata: '1 min 05 s', esito: 1, segno: '!', esitoT: 'interrotta a mano', cartelle: CART.slice(0, 1), entrati: '3412 file letti su 18 430', fuori: null, illeggibili: null };
+    const F = [['Dati/Astro/2026/M31/L_0042.fits', 'intestazione rovinata'], ['Dati/Astro/2026/M31/L_0043.fits', 'file vuoto (0 byte)'], ['Esterno/Riprese/Sole/2026-09-12/Sole_104218_Ha.ser', 'formato non riconosciuto'], ['Dati/Astro/2026/NGC7000/Ha_0007.fits', 'accesso negato'], ['Dati/Astro/2026/NGC7000/Ha_0008.fits', 'accesso negato']];
+    const molti = stato === 'molti file non leggibili', tutti = this.state.tutti;
+    const ill = molti ? (tutti ? F.concat(Array.from({ length: 32 }, (_, i) => ['Dati/Astro/2026/IC1396/SII_' + String(i + 1).padStart(4, '0') + '.fits', 'intestazione rovinata'])) : F) : F.slice(0, 2);
+    const ultima = { quando: 'oggi, 07:12', durata: '4 min 12 s', esito: 0, segno: '✓', esitoT: 'completata', cartelle: CART, entrati: '214 frame', fuori: ['8 senza data nell\u0027intestazione', '4 duplicati'], illeggibili: ill.map(([p, m]) => ({ p, m })), illT: 'Non leggibili · ' + (molti ? 37 : 2), altri: molti && !tutti ? 'Mostra tutti i 37' : '', mostra: e => { no(e); this.setState({ tutti: true }); } };
+    const inCorso = { quando: 'adesso', durata: 'da 1 min 20 s', esito: 'neutra', segno: '', esitoT: 'in corso · 42%', barra: true, n: 42, pct: '42%', cartelle: CART, entrati: '7740 file letti su 18 430', fuori: null, gesti: [{ l: 'Interrompi', cls: 'al-bottone al-bottone--contorno al-bottone--piccolo', on: no }] };
+    const bloccata = { quando: 'oggi, 09:52', durata: 'ferma da 2 min', esito: 2, segno: '✕', esitoT: 'bloccata', cartelle: CART.slice(0, 1), entrati: '3412 file letti su 18 430', fuori: null, motivo: 'Il disco «Dati» non risponde. Riparte da dove si era fermata.',
+      gesti: [{ l: 'Riprova', cls: 'al-bottone al-bottone--pieno al-bottone--piccolo', on: no }, { l: 'Dettagli', cls: 'al-bottone al-bottone--testo al-bottone--piccolo', on: no }] };
+    const lista = stato === 'nessuna scansione' ? [] : stato === 'in corso' ? [inCorso, ultima, fatta] : stato === 'una bloccata' ? [bloccata, ultima, fatta] : [ultima, fatta, interrotta];
+    const sc = { vuoto: !lista.length, lista: lista.map((x, i) => ({ fuori: null, illeggibili: null, barra: false, motivo: '', gesti: null, altri: '', ...x, nome: 'Scansione ' + (i + 1) + ' di ' + lista.length + ', ' + x.quando })) };
+    // Diagnostica
+    const astapNo = stato === 'ASTAP assente';
+    const righe = [{ l: 'Versione', v: ['AstroLog 0.9'] }, { l: 'Sistema', v: ['Windows 11 · 64 bit'] },
+      { l: 'Percorsi', v: ['dati: Dati/AstroLog', 'database: Dati/AstroLog/astrolog.db', 'ASTAP: ' + (astapNo ? 'non indicato' : '/opt/astap/astap_cli')], cls: 'al-imp-percorso' },
+      { l: 'ASTAP', esito: astapNo ? 'mancante' : 0, esitoT: astapNo ? 'non trovato' : 'trovato', v: [] }, { l: 'Cataloghi', esito: astapNo ? 'mancante' : 0, esitoT: astapNo ? 'nessun catalogo' : 'D50', v: [] },
+      { l: 'Frame non lavorati', v: astapNo ? ['Identificazione: 1204 frame, ASTAP non c\u0027è', 'Misure: 0'] : ['Identificazione: 12 frame, campo non risolto', 'Misure: 3 frame, stelle troppo poche'] },
+      { l: 'Ultimi errori del diario', v: stato === 'errori' ? ['oggi 09:52 · lettura: il disco «Dati» non risponde', 'oggi 07:13 · meteo: Meteoblue non raggiungibile', 'ieri 22:41 · identificazione: tempo scaduto su L_0042.fits'] : ['nessun errore negli ultimi 7 giorni'], cls: 'al-testo al-testo--piccolo al-testo--tenue' }];
+    const testo = () => righe.map(r => r.l + ': ' + [r.esitoT].concat(r.v).filter(Boolean).join(' · ')).join('\n');
+    const dg = { righe: righe.map(r => ({ esito: null, esitoT: '', cls: '', ...r })), copiaL: this.state.copiato ? 'Copiato ✓' : 'Copia',
+      copia: e => { no(e); try { navigator.clipboard && navigator.clipboard.writeText(testo()); } catch (x) {} this.setState({ copiato: true }); clearTimeout(this._tc); this._tc = setTimeout(() => this.setState({ copiato: false }), 2000); } };
+    // Backup
+    const mai = stato === 'mai scritto';
+    const bk = { quando: mai ? 'non ancora: si scrive alla prima risposta' : 'oggi, 07:14 · 46 KB', no: mai ? 'true' : undefined, illeggibile: stato === 'file illeggibile', nonRiuscito: stato === 'ripristino non riuscito' };
+    return { pronto: true, ni, orb, t, fmt: tel ? 'telefono' : 'desktop', modo: p.modo, accento: p.accento, S, servizi, sc, dg, bk };
+  }
+}
+</script>
+</body>
+</html>

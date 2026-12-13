@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<figure role="img" aria-label="{{ L.aria }}" style="margin:0;position:relative;height:{{ L.altoTrack }};font-family:var(--carattere);color:var(--testo)">
+<sc-if value="{{ L.corsie }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ L.righe }}" as="r" hint-placeholder-count="7"><span title="{{ r.lab }}" style="position:absolute;left:0;top:{{ r.top }};width:{{ labW }};height:22px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tenue)"><i aria-hidden="true" style="flex:none;width:10px;height:10px;border-radius:50%;background:{{ r.c }}"></i><sc-if value="{{ nomi }}" hint-placeholder-val="{{ true }}">{{ r.lab }}</sc-if></span></sc-for></sc-if>
+<div style="position:absolute;top:0;bottom:0;right:0;left:{{ sx }}">
+<span aria-hidden="true" style="position:absolute;top:{{ L.y0 }};height:{{ L.rowsH }};left:{{ L.crep1.x }};width:{{ L.crep1.w }};background:var(--carta-2);border-radius:8px 0 0 8px"></span><span aria-hidden="true" style="position:absolute;top:{{ L.y0 }};height:{{ L.rowsH }};left:{{ L.crep2.x }};width:{{ L.crep2.w }};background:var(--carta-2);border-radius:0 8px 8px 0"></span>
+<sc-if value="{{ L.corsie }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ L.righe }}" as="r" hint-placeholder-count="7"><span aria-hidden="true" style="position:absolute;left:0;right:0;top:{{ r.top }};height:22px;border-bottom:1px dashed var(--linea)"></span></sc-for></sc-if>
+<sc-for list="{{ L.items }}" as="i" hint-placeholder-count="9"><span aria-hidden="true" style="position:absolute;top:{{ i.top }};height:{{ i.h }};left:{{ i.x }};width:{{ i.w }};min-width:5px;box-sizing:border-box;border-radius:3px;background:{{ i.bg }};opacity:{{ i.op }};box-shadow:{{ i.ring }}"></span></sc-for>
+<sc-for list="{{ L.tocchi }}" as="k" hint-placeholder-count="7"><a href="#" onClick="{{ k.scegli }}" title="{{ k.t }}" aria-label="{{ k.t }}" aria-current="{{ k.cur }}" style="position:absolute;z-index:1;top:{{ k.top }};height:{{ k.h }};left:{{ k.cx }};width:{{ k.w }};transform:translateX(-50%);border-radius:6px;cursor:pointer"></a></sc-for>
+<sc-for list="{{ L.segni }}" as="g" hint-placeholder-count="2"><span aria-hidden="true" style="position:absolute;top:{{ g.top }};height:{{ g.h }};left:{{ g.x }};width:2px;margin-left:-1px;background:var(--testo)"></span><sc-if value="{{ g.vis }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:{{ g.lt }};left:{{ g.x }};transform:translateX(-50%);font-size:11px;color:var(--tenue);white-space:nowrap;font-variant-numeric:tabular-nums">{{ g.l }}</span></sc-if></sc-for>
+<sc-for list="{{ L.mer }}" as="m" hint-placeholder-count="2"><span aria-hidden="true" style="position:absolute;top:14px;height:{{ merH }};left:{{ m.x }};width:0;border-left:1.5px dashed var(--accento)"></span><span style="position:absolute;top:0;left:{{ m.x }};transform:translateX(-50%);font-size:11px;color:var(--accento);white-space:nowrap">{{ m.l }}</span></sc-for>
+<span aria-hidden="true" style="position:absolute;top:{{ L.luna.top }};height:7px;left:{{ L.luna.x }};width:{{ L.luna.w }};border-radius:4px;background:var(--luna-chiara);opacity:.55"></span><span style="position:absolute;top:{{ L.luna.lt }};left:{{ L.luna.x }};display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--tenue);white-space:nowrap"><dc-import name="componenti/NinaIcona" nome="luna" dim="{{ 12 }}" hint-size="12px,12px"></dc-import>{{ L.luna.l }}</span>
+<sc-for list="{{ L.ore }}" as="h" hint-placeholder-count="6"><span style="position:absolute;bottom:0;left:{{ h.x }};transform:translateX(-50%);font-size:12px;color:var(--tenue);font-variant-numeric:tabular-nums">{{ h.h }}</span></sc-for>
+<sc-if value="{{ L.ora }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:14px;bottom:20px;left:{{ L.ora.x }};width:2px;margin-left:-1px;background:var(--accento)"></span><span style="position:absolute;bottom:0;left:{{ L.ora.x }};transform:translateX(-50%);padding:0 4px;border-radius:4px;background:var(--carta);font-size:12px;font-weight:600;color:var(--accento)">ora {{ L.ora.h }}</span></sc-if>
+</div>
+</figure>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":260},"linea":{"editor":null,"tsType":"object"},"scegli":{"editor":null,"tsType":"function"},"stretta":{"editor":"boolean","default":false,"tsType":"boolean"}}'>
+// Mattone «Linea del tempo della Ricerca» (plugin N.I.N.A., v87). Un blocco per oggetto col colore del tipo: il transito con la base piu' chiara e ingresso e uscita segnati,
+// la campagna a tacche, l'evento a righe; crepuscoli, Luna, il meridiano come tacca tratteggiata quando cade in una serie, «ora». corsie: una corsia per tipo (versione B).
+// Toccare un blocco chiama scegli(id): l'area da toccare e' almeno 24 px anche se il blocco disegnato e' piu' stretto (v88). stretta: corsie col solo pallino del tipo, il nome sta nella legenda.
+class Component extends DCLogic {
+  renderVals() { const L = this.props.linea || { righe: [], items: [], segni: [], mer: [], ore: [], crep1: {}, crep2: {}, luna: {}, altoTrack: '120px' }, f = this.props.scegli;
+    const stretta = !!this.props.stretta;
+    return { L: { ...L, items: L.items.map(i => ({ ...i, ring: i.sel })), tocchi: (L.tocchi || []).map(k => ({ ...k, scegli: e => { e && e.preventDefault && e.preventDefault(); f && f(k.id); } })) },
+      sx: L.corsie ? (stretta ? '22px' : '112px') : '0px', labW: stretta ? '14px' : '104px', nomi: !stretta, merH: 'calc(' + L.rowsH + ' + 10px)' }; }
+}
+</script>
+</body>
+</html>

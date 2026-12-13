@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ricerca NINA A</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="caratteri.css" rel="stylesheet">
+<link href="astrolog.css" rel="stylesheet">
+<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0;background:#0d0d10}a{color:inherit;text-decoration:none}</style>
+</helmet>
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
+<div data-modo="scuro" style="width:900px;min-height:100vh;box-sizing:border-box;background:var(--telaio);color:var(--testo);font-family:var(--carattere);display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:14px;min-height:44px;padding:0 24px;background:#1b1b1f;border-bottom:1px solid var(--linea);font-size:13px;color:var(--tenue)"><b style="color:var(--testo);font-weight:600">Astrolog</b><span>0.4.0</span><span style="margin-left:auto">Disinstalla</span><span aria-hidden="true" style="font-size:11px;opacity:.7">· testata di N.I.N.A.</span></div>
+<div style="padding:10px 28px 0;font-size:13px;color:var(--tenue)">Opzioni</div>
+<div style="display:flex;flex-direction:column;gap:26px;padding:18px 28px 32px">
+<div style="display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap">
+<sc-if value="{{ M.oggetti }}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-label="Tipo di ripresa" style="display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:var(--carta-2)"><a href="#" role="radio" aria-checked="false" onClick="{{ no }}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;font-size:14px;color:var(--testo)">Deep sky</a><a href="#" role="radio" aria-checked="true" onClick="{{ no }}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;background:var(--scelta);color:var(--scelta-testo);font-size:14px;font-weight:600">Ricerca</a></div></sc-if>
+<sc-if value="{{ titolo }}" hint-placeholder-val="{{ false }}"><b style="font-size:22px;font-weight:600">{{ titolo }}</b></sc-if>
+<div style="display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:13px;color:var(--tenue)"><span style="display:inline-flex;align-items:center;gap:6px;color:var(--buono-testo)"><dc-import name="componenti/NinaIcona" nome="punto" dim="{{ 12 }}" colore="currentColor" hint-size="12px,12px"></dc-import>Collegato ad AstroLog</span><span>catalogo aggiornato alle 18:12</span><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo al-bottone--piccolo" style="padding:0 6px">Prova il collegamento</a></div>
+</div><sc-if value="{{ M.oggetti }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ R.avvisi }}" as="w" hint-placeholder-count="2"><div role="{{ w.role }}" style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:{{ w.bg }};color:{{ w.fg }};font-size:14px;line-height:1.45"><span style="display:flex;padding-top:2px"><dc-import name="componenti/NinaIcona" nome="{{ w.icona }}" dim="{{ 16 }}" hint-size="16px,16px"></dc-import></span><span style="flex:1;min-width:240px"><b style="font-weight:600">{{ w.t }}</b> {{ w.s }}</span><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--piccolo" style="box-shadow:inset 0 0 0 1.5px currentColor">{{ w.az }}</a></div></sc-for></sc-if>
+<sc-if value="{{ M.corso }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:14px;background:var(--carta);border-radius:24px;padding:22px 24px">
+<div style="display:flex;align-items:flex-start;gap:12px 24px;flex-wrap:wrap"><span style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:var(--tenue)">Adesso</span><b style="font-size:30px;font-weight:600;line-height:1.1">{{ C.n }}</b><span style="display:flex;align-items:center;gap:14px;font-size:14px"><span style="display:inline-flex;align-items:center;gap:6px"><i aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:{{ C.c }}"></i>{{ C.tl }}</span><span style="display:inline-flex;align-items:center;gap:6px"><i aria-hidden="true" style="width:10px;height:10px;border-radius:3px;background:{{ C.fc }}"></i>filtro {{ C.f }}</span></span></span>
+<span style="display:flex;flex-direction:column;gap:2px;margin-left:auto;font-size:14px"><span style="font-size:13px;color:var(--tenue)">Ultima posa</span><span style="font-variant-numeric:tabular-nums">{{ C.ultima }}</span></span></div>
+<div role="img" aria-label="La serie dalle 19:29 alle 22:47: ingresso 20:29, uscita 21:47, adesso le 21:20" style="position:relative;height:56px;margin-top:4px">
+<span style="position:absolute;top:0;left:0;font-size:12px;color:var(--tenue);font-variant-numeric:tabular-nums">{{ C.serie.a }}</span><span style="position:absolute;top:0;right:0;font-size:12px;color:var(--tenue);font-variant-numeric:tabular-nums">{{ C.serie.b }}</span>
+<span aria-hidden="true" style="position:absolute;top:20px;height:14px;left:{{ C.serie.base1.x }};width:{{ C.serie.base1.w }};background:{{ C.c }};opacity:.45;border-radius:4px 0 0 4px"></span><span aria-hidden="true" style="position:absolute;top:20px;height:14px;left:{{ C.serie.tr.x }};width:{{ C.serie.tr.w }};background:{{ C.c }}"></span><span aria-hidden="true" style="position:absolute;top:20px;height:14px;left:{{ C.serie.base2.x }};width:{{ C.serie.base2.w }};background:{{ C.c }};opacity:.45;border-radius:0 4px 4px 0"></span>
+<span aria-hidden="true" style="position:absolute;top:38px;height:3px;left:0;width:{{ C.serie.fatto }};background:var(--accento);border-radius:2px"></span>
+<sc-for list="{{ C.serie.segni }}" as="g" hint-placeholder-count="2"><span aria-hidden="true" style="position:absolute;top:16px;height:22px;left:{{ g.x }};width:2px;margin-left:-1px;background:var(--testo)"></span><span style="position:absolute;top:42px;left:{{ g.x }};transform:translateX(-50%);font-size:12px;color:var(--tenue);white-space:nowrap;font-variant-numeric:tabular-nums">{{ g.l }}</span></sc-for>
+<span aria-hidden="true" style="position:absolute;top:14px;height:26px;left:{{ C.serie.mer }};border-left:1.5px dashed var(--accento)"></span>
+<span aria-hidden="true" style="position:absolute;top:19px;left:{{ C.serie.ora }};width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--accento);box-shadow:0 0 0 3px var(--carta)"></span>
+</div>
+<span style="display:flex;flex-direction:column;gap:4px;font-size:14px;font-variant-numeric:tabular-nums"><b style="font-weight:600">{{ C.posa }}</b><span style="color:var(--tenue)">{{ C.pose }} · meridiano alle 21:58, nella base</span></span>
+</div></sc-if>
+<sc-if value="{{ M.fine }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;color:var(--tenue)">{{ F.titolo }}</span><b style="font-size:30px;font-weight:600">{{ F.grande }}</b><span style="display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--buono-testo)"><dc-import name="componenti/NinaIcona" nome="spunta" dim="{{ 16 }}" colore="currentColor" hint-size="16px,16px"></dc-import>{{ F.sub }}</span></div></sc-if>
+<section aria-label="Oggetti di stanotte" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px;font-weight:600">Oggetti di stanotte</h2><span style="font-size:13px;color:var(--tenue)">{{ ogSub }}</span></div>
+<div style="background:var(--carta);border-radius:24px;padding:2px 22px"><sc-for list="{{ R.oggetti }}" as="o" hint-placeholder-count="7"><div style="border-top:{{ o.bordo }}">
+<div style="display:grid;grid-template-columns:100px 120px minmax(0,1fr) 64px 20px;gap:12px;align-items:start;padding:14px 0;opacity:{{ o.opac }}">
+<span style="display:flex;align-items:center;min-height:40px"><sc-if value="{{ M.oggetti }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="{{ o.onS }}" onClick="{{ o.tog }}" aria-label="{{ o.n }} nella notte" style="display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:{{ o.chipBg }};color:{{ o.chipFg }};box-shadow:{{ o.chipBd }}"><sc-if value="{{ o.dentro }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/NinaIcona" nome="spunta" dim="{{ 14 }}" colore="currentColor" hint-size="14px,14px"></dc-import></sc-if>{{ o.chipL }}</button></sc-if><sc-if value="{{ M.esito }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:{{ o.stC }}"><sc-if value="{{ o.stI }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/NinaIcona" nome="{{ o.stI }}" dim="{{ 14 }}" hint-size="14px,14px"></dc-import></sc-if>{{ o.stL }}</span></sc-if></span>
+<span style="padding-top:6px"><span style="display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums"><span style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><sc-if value="{{ o.fissa }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="ora fissa" style="display:inline-flex"><dc-import name="componenti/NinaIcona" nome="lucchetto" dim="{{ 12 }}" colore="var(--tenue)" hint-size="12px,12px"></dc-import></span></sc-if>{{ o.ora }}</span><span style="font-size:12px;color:var(--tenue)">{{ o.modo }}</span></span></span>
+<a href="#" onClick="{{ o.apri }}" aria-expanded="{{ o.aperto }}" style="display:flex;flex-direction:column;gap:5px;min-width:0;padding-top:4px;cursor:pointer"><span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tenue)"><i aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:{{ o.c }}"></i>{{ o.tl }}</span><b style="font-size:17px;font-weight:600">{{ o.n }}</b><span style="font-size:14px;line-height:1.4;text-wrap:pretty">{{ o.riga }}</span><sc-if value="{{ o.sotto }}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;line-height:1.4;color:var(--accento);text-wrap:pretty">{{ o.sotto }}</span></sc-if><sc-for list="{{ o.avv }}" as="w" hint-placeholder-count="0"><span style="display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:var(--incerto-fondo);color:var(--incerto-testo);font-size:13px;line-height:1.4"><b aria-hidden="true">!</b><span><b style="font-weight:600">{{ w.t }}</b> {{ w.s }}</span></span></sc-for></a>
+<span style="padding-top:8px;font-size:14px;text-align:right;font-variant-numeric:tabular-nums">{{ o.dur }}</span>
+<a href="#" onClick="{{ o.apri }}" aria-hidden="true" tabindex="-1" style="display:flex;padding-top:10px;color:var(--tenue)"><dc-import name="componenti/NinaIcona" nome="{{ o.chev }}" dim="{{ 16 }}" hint-size="16px,16px"></dc-import></a>
+</div>
+<sc-if value="{{ o.aperto }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:12px;padding:0 0 18px 232px">
+<dl style="margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 16px;font-size:14px;line-height:1.4"><sc-for list="{{ o.det }}" as="d" hint-placeholder-count="4"><dt style="color:var(--tenue)">{{ d.k }}</dt><dd style="margin:0;text-wrap:pretty">{{ d.v }}</dd></sc-for></dl>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px"><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno al-bottone--piccolo">Apri in AstroLog</a><span style="font-size:12px;color:var(--tenue)">Il piano lo fa AstroLog: qui lo togli o lo rimetti.</span></div></div></sc-if>
+</div></sc-for></div>
+</section>
+<section aria-label="La notte" style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px;font-weight:600">La notte</h2><span style="font-size:13px;color:var(--tenue)">buio 18:41 → 05:52 · Luna 38% dalle 23:10</span></div>
+<sc-if value="{{ M.oggetti }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:14px 18px;border-radius:20px;background:var(--carta-2)"><span style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><b style="font-size:15px;font-weight:600;line-height:1.4;text-wrap:pretty">{{ R.sintesi }}</b><span style="font-size:12px;color:var(--tenue)">{{ R.sotto }}</span></span><a href="#" onClick="{{ no }}" aria-disabled="true" class="al-bottone al-bottone--pieno" style="padding:0 22px;opacity:.45">Crea la sequenza</a><span style="flex-basis:100%;font-size:13px;color:var(--non-adatto-testo)">Prima associa il filtro V a un filtro della ruota.</span></div></sc-if>
+<div style="background:var(--carta);border-radius:24px;padding:18px 22px 14px;display:flex;flex-direction:column;gap:12px"><dc-import name="componenti/NinaRicercaLinea" linea="{{ R.linea }}" scegli="{{ scegli }}" hint-size="100%,100px"></dc-import><span style="display:flex;gap:8px 16px;flex-wrap:wrap;font-size:12px;color:var(--tenue)"><sc-for list="{{ R.legenda }}" as="t" hint-placeholder-count="7"><span style="display:inline-flex;align-items:center;gap:6px"><i aria-hidden="true" style="width:14px;height:10px;border-radius:2px;background:{{ t.forma }}"></i>{{ t.l }}</span></sc-for><span style="display:inline-flex;align-items:center;gap:6px"><dc-import name="componenti/NinaIcona" nome="lucchetto" dim="{{ 12 }}" colore="currentColor" hint-size="12px,12px"></dc-import>ora fissa</span><span style="display:inline-flex;align-items:center;gap:6px"><i aria-hidden="true" style="width:0;height:12px;border-left:1.5px dashed var(--accento)"></i>meridiano</span></span></div>
+</section>
+<sc-if value="{{ M.oggetti }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:16px 0 0;border-top:1px solid var(--linea)"><span style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1"><b style="font-size:15px;font-weight:600;line-height:1.4;text-wrap:pretty">{{ R.sintesi }}</b><span style="font-size:12px;color:var(--tenue)">{{ R.sotto }}</span></span><a href="#" onClick="{{ no }}" aria-disabled="true" class="al-bottone al-bottone--pieno" style="padding:0 22px;opacity:.45">Crea la sequenza</a><span style="flex-basis:100%;font-size:13px;color:var(--non-adatto-testo)">Prima associa il filtro V a un filtro della ruota.</span></div></sc-if>
+<sc-if value="{{ M.corso }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:16px"><span style="font-size:13px;color:var(--tenue)">{{ C.invii }} · {{ C.avvio }}</span><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--pieno" style="margin-left:auto;padding:0 22px">Vai al Sequencer</a></div></sc-if>
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"momento": {"editor": "enum", "options": ["oggetti e avvisi", "notte in corso", "fine notte"], "default": "oggetti e avvisi", "tsType": "string", "section": "Tavola"}, "$preview": {"width": 900, "height": 1500}}'>
+// Plugin N.I.N.A. · la Ricerca, versione A «elenco»: prima gli oggetti in ordine di tempo, una riga ciascuno, poi la notte.
+// Dati di prova e conti: componenti/nina-ricerca.js (ALninaR). Icone: componenti/NinaIcona (Outfit non ha i glifi).
+class Component extends DCLogic {
+  state = { mom: null, aperto: 'tr', scelto: null, tolti: {} };
+  pronto() { if (window.ALninaR) return true;
+    if (!document.querySelector('script[data-al="nina-ricerca.js"]')) { const s = document.createElement('script'); s.src = './componenti/nina-ricerca.js?v87'; s.setAttribute('data-al', 'nina-ricerca.js'); document.head.appendChild(s); }
+    if (!this._w) this._w = setInterval(() => { if (window.ALninaR) { clearInterval(this._w); this._w = null; this.forceUpdate(); } }, 25);
+    return false; }
+  componentWillUnmount() { this._w && clearInterval(this._w); }
+  renderVals() {
+    if (!this.pronto()) return { pronto: false };
+    const p = this.props, s = this.state, A = window.ALninaR, no = e => e && e.preventDefault && e.preventDefault();
+    const MOM = { 'oggetti e avvisi': 'oggetti', 'notte in corso': 'corso', 'fine notte': 'fine' }, mom = s.mom || MOM[p.momento] || 'oggetti';
+    const M = { oggetti: mom === 'oggetti', corso: mom === 'corso', fine: mom === 'fine', esito: mom !== 'oggetti' };
+    const scelto = s.scelto || (mom === 'corso' ? 'tr' : mom === 'fine' ? 'var' : 'tr');
+    const N = A.notte({ aperto: M.oggetti ? s.aperto : null, scelto: null, tolti: s.tolti, corso: M.corso, fine: M.fine, corsie: false });
+    const oggetti = N.oggetti.map(o => ({ ...o, riga: M.esito ? (M.fine ? o.poseFine : o.cosa) : o.cosa, sotto: M.esito ? o.stSub : o.nota, rigaBreve: M.fine ? o.poseFine + (o.stSub ? ' · ' + o.stSub : '') : M.corso && o.stSub ? o.stSub : o.cosa,
+      avv: M.oggetti ? o.avv : [], chev: o.aperto ? 'giu' : 'destra', cur: o.scelto ? 'true' : undefined, selBg: o.scelto ? 'var(--accento-14)' : 'transparent', selR: o.scelto ? '12px' : '0',
+      tog: e => { no(e); this.setState({ tolti: { ...s.tolti, [o.id]: !s.tolti[o.id] } }); },
+      apri: e => { no(e); if (M.oggetti) this.setState({ aperto: o.aperto ? null : o.id }); },
+      sceglila: e => { no(e); this.setState({ scelto: o.id }); } }));
+    const avvisi = N.avvisi.map(w => ({ ...w, role: w.rosso ? 'alert' : 'note', icona: w.rosso ? 'croce' : 'avviso', bg: w.rosso ? 'var(--non-adatto-fondo)' : 'var(--incerto-fondo)', fg: w.rosso ? 'var(--non-adatto-testo)' : 'var(--incerto-testo)' }));
+    const dentro = oggetti.filter(o => o.dentro).length;
+    return { pronto: true, no, M, R: { ...N, oggetti, avvisi }, S: oggetti.find(o => o.id === scelto), C: A.corso, F: A.fine,
+      scegli: id => this.setState({ scelto: id }),
+      titolo: M.corso ? 'Notte in corso' : M.fine ? 'Notte finita' : '',
+      ogSub: M.oggetti ? 'proposti da AstroLog, in ordine di tempo · ' + dentro + ' di 7 dentro' : M.corso ? 'alle 21:20' : '6 fatti, 1 saltato' };
+  }
+}
+</script>
+</body>
+</html>

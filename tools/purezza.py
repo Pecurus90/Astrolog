@@ -107,6 +107,8 @@ def _custom_properties_set(pool: list[purezza_tavole.Board]) -> str:
 
 def delivery(root: Path) -> list[Entry]:
     """Every check on a delivery's `pagine/`: sheet, boards, copies."""
+    # stylelint runs from the frontend: a relative folder would point there
+    root = root.resolve()
     sheet_path = root / "astrolog.css"
     sheet_file = _shown(sheet_path)
     sheet = sheet_path.read_text(encoding="utf-8")

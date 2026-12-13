@@ -1,0 +1,141 @@
+"""The desktop sheet cleaned by tool (piano 44.3.2.8): tokens for written values, merged rules."""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import aspetto
+import pulisci_foglio as pf
+from ordine import ROOT
+
+TOKENS = (
+    ":root {\n  --s-3: 8px; --r-2: 8px; --t-nota: 12px; --raggio-pillola: 999px;"
+    " --nero: #000000;\n}\n"
+)
+SPEC = ROOT / "tools" / "fattorizza.mjs"
+
+
+def _tokenized(rule: str) -> str:
+    text = TOKENS + rule
+    found, at = [], len(TOKENS)
+    for value, kind in _values(rule):
+        start = text.index(value, at)
+        found.append(pf.Written(start, start + len(value), value, kind))
+        at = start + len(value)
+    return pf.tokenize(text, found)
+
+
+def _values(rule: str) -> list[tuple[str, str]]:
+    found = []
+    for word in rule.replace(";", " ").replace("}", " ").split():
+        if word.endswith("px"):
+            found.append((word, "length"))
+        elif word.startswith(("#", "rgba(")):
+            found.append((word, "color"))
+    return found
+
+
+def test_a_length_takes_the_scale_of_its_property():
+    out = _tokenized(".a { padding: 8px; border-radius: 8px; font-size: 12px; }")
+    assert ".a { padding: var(--s-3); border-radius: var(--r-2); font-size: var(--t-nota); }" in out
+
+
+def test_a_pill_corner_takes_its_named_token():
+    assert "border-radius: var(--raggio-pillola)" in _tokenized(".a { border-radius: 999px; }")
+
+
+def test_a_length_off_the_scale_gets_a_token_named_by_its_value_in_root():
+    out = _tokenized(".a { width: 260px; margin: -8px; }")
+    assert ".a { width: var(--d-260); margin: calc(-1 * var(--s-3)); }" in out
+    assert "--d-260: 260px;" in out.split(".a {")[0]
+
+
+def test_a_colour_takes_a_fixed_token_of_the_same_colour_or_black_with_its_alpha():
+    out = _tokenized(".a { color: #000; background: rgba(0,0,0,.35); }")
+    assert ".a { color: var(--nero); background: var(--nero-35); }" in out
+    assert "--nero-35: rgba(0,0,0,0.35);" in out
+
+
+def test_a_themed_token_is_never_borrowed_for_a_written_colour():
+    text = TOKENS + '[data-modo="chiaro"] { --nero: #111; }\n.a { color: #000; }'
+    out = pf.tokenize(
+        text, [pf.Written(text.rindex("#000"), text.rindex("#000") + 4, "#000", "color")]
+    )
+    assert "color: var(--nero-100)" in out
+
+
+def test_a_token_set_by_one_class_moves_to_root_the_phone_keeps_its_own():
+    text = TOKENS + '.a { gap: 0; --pad: 24px 28px; }\n.a[data-formato="telefono"] { --pad: 20px; }'
+    out, moved = pf.rooted(text)
+    assert moved == 1
+    assert ".a { gap: 0; }" in out
+    assert "--pad: 24px 28px;\n}" in out
+    assert '.a[data-formato="telefono"] { --pad: 20px; }' in out
+
+
+def test_a_token_two_classes_set_stays_where_it_is():
+    text = TOKENS + ".a { --pad: 2px; }\n.b { --pad: 4px; }"
+    assert pf.rooted(text) == (text, 0)
+
+
+def _factored(tmp_path: Path, sheet: str, meetings: list[list[int]] | None = None) -> str:
+    source = tmp_path / "a.css"
+    source.write_text(sheet, encoding="utf-8")
+    listed = tmp_path / "sel.json"
+    subprocess.run(["node", str(SPEC), "selettori", str(source), str(listed)], check=True)
+    met = tmp_path / "met.json"
+    met.write_text(json.dumps(meetings or []), encoding="utf-8")
+    out = tmp_path / "b.css"
+    command = ["node", str(SPEC), "scrivi", str(source), str(met), str(listed), str(out)]
+    subprocess.run(command, check=True, capture_output=True)
+    return out.read_text(encoding="utf-8")
+
+
+def test_rules_sharing_a_declaration_write_it_once(tmp_path):
+    out = _factored(tmp_path, ".a { display: flex; color: red; }\n.b { display: flex; }\n")
+    assert out.count("display: flex") == 1
+    assert ".a, .b { display: flex; }" in out
+
+
+def test_an_override_between_two_rules_keeps_them_apart(tmp_path):
+    # .x on the same element as .a: moving .c's colour before .x would change who wins
+    sheet = ".a { color: red; }\n.x { color: blue; }\n.c { color: red; }\n"
+    out = _factored(tmp_path, sheet, [[0, 2], [1, 2]])  # .a, .c, .x in order
+    assert out.index(".x {") < out.rindex("color: red")
+
+
+def test_a_shorthand_keeps_its_place_against_its_longhand_not_against_others(tmp_path):
+    sheet = ".a { padding: 0; gap: 1px; }\n.x { padding-left: 4px; justify-content: end; }\n"
+    sheet += ".c { padding: 0; gap: 1px; align-items: center; }\n"
+    met = [[0, 2], [1, 2]]  # .a, .c, .x in order, .x meets both
+    out = _factored(tmp_path, sheet, met)
+    assert out.index(".x {") < out.rindex("padding: 0")
+    assert out.count("gap: 1px") == 1
+
+
+def test_a_block_beside_its_modifier_leaves_a_selector_too_specific(tmp_path):
+    out = _factored(tmp_path, ".a.a--m.p .q { color: red; }\n.z { gap: 0; }\n")
+    assert ".a--m.p .q { color: red; }" in out
+
+
+def test_a_lighter_selector_that_would_lose_keeps_its_old_form(tmp_path):
+    # .r.s div.q (0,3,1) would beat .a--m.p .q (0,3,0) once the block is gone: they meet
+    sheet = ".a.a--m.p .q { color: red; }\n.r.s div.q { color: blue; }\n"
+    out = _factored(tmp_path, sheet, [[0, 1]])
+    assert ".a.a--m.p .q { color: red; }" in out
+
+
+def test_a_theme_home_stays_whole_with_its_comments(tmp_path):
+    out = _factored(tmp_path, ":root { --a: 1px; /* nota */ }\n.a { gap: var(--a); }\n")
+    assert ":root { --a: 1px; /* nota */ }" in out
+
+
+def test_a_style_is_the_same_only_when_every_property_is():
+    before = {"t": {"scuro": {"/a": "color:red;gap:0||||"}, "chiaro": {}}}
+    after = {"t": {"scuro": {"/a": "color:blue;gap:0||||"}, "chiaro": {}}}
+    assert aspetto.compare(before, before) == []
+    assert aspetto.compare(before, after) == ["t scuro /a: color 'red' -> 'blue' (+0)"]

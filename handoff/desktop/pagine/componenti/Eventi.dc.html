@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="{{ cls }}">
+<sc-if value="{{ titolo }}" hint-placeholder-val="{{ true }}"><span class="al-eventi__titolo">{{ titolo }}</span></sc-if>
+<div class="al-eventi__corpo"><div class="al-eventi__lista" role="list">
+<sc-for list="{{ righe }}" as="e" hint-placeholder-count="4"><a class="al-eventi__riga" role="listitem" href="#" tabindex="{{ e.tab }}" onClick="{{ e.on }}" aria-label="{{ e.aria }}" data-su="{{ e.su }}" data-premibile="{{ e.prem }}">
+<b class="al-eventi__ora">{{ e.ora }}</b>
+<span class="al-eventi__asse"><span class="al-eventi__linea"></span><span class="al-eventi__segno" aria-hidden="true" data-tipo="{{ e.tipo }}" data-esito="{{ e.esito }}" style="background:{{ e.colore }}">{{ e.segno }}</span></span>
+<span class="al-eventi__testi"><span class="al-eventi__nome" data-forte="{{ e.forte }}">{{ e.nome }}</span><sc-if value="{{ e.sotto }}" hint-placeholder-val="{{ true }}"><span class="al-eventi__sotto">{{ e.sotto }}</span></sc-if></span>
+</a></sc-for>
+</div></div>
+</div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 360, &quot;height&quot;: 300}, &quot;titolo&quot;: {&quot;editor&quot;: &quot;string&quot;, &quot;default&quot;: &quot;4 eventi&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;righe&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;array&quot;, &quot;default&quot;: [{&quot;ora&quot;: &quot;19:11&quot;, &quot;nome&quot;: &quot;Tramonta il Sole&quot;, &quot;tipo&quot;: &quot;punto&quot;, &quot;colore&quot;: &quot;#f2c14e&quot;}, {&quot;ora&quot;: &quot;20:52&quot;, &quot;nome&quot;: &quot;Buio astronomico&quot;, &quot;tipo&quot;: &quot;anello&quot;}, {&quot;ora&quot;: &quot;21:00&quot;, &quot;nome&quot;: &quot;Notte buona&quot;, &quot;sotto&quot;: &quot;seeing 1,8″&quot;, &quot;tipo&quot;: &quot;esito&quot;, &quot;esito&quot;: &quot;ok&quot;, &quot;forte&quot;: true}, {&quot;ora&quot;: &quot;23:10&quot;, &quot;nome&quot;: &quot;Sorge la Luna&quot;, &quot;sotto&quot;: &quot;38%&quot;, &quot;tipo&quot;: &quot;punto&quot;, &quot;colore&quot;: &quot;#d9d6cc&quot;}]}, &quot;scorre&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;}}">
+class Component extends DCLogic {
+  componentWillUnmount() { this._alw && clearInterval(this._alw); }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  renderVals() {
+    if (!this.alPronto()) return { pronto: false };
+    // v133 · Eventi della notte: ora, asse con il segno, nome e riga sotto. Da Meteo; nella Torre di controllo per prossimi passi, attrezzatura e diario.
+    // tipo: esito (tondo pieno col segno ✓ ! ✕ ? o quello dato, esito ok/inc/no/ten/testo/evento/ignoto), punto (pieno: colore dei dati o esito ok/inc/no/ten), anello (vuoto)
+    const p = this.props, t = AL.tema(p.modo, p.accento), SG = { ok: '✓', inc: '!', no: '✕', ignoto: '?' };
+    const righe = (p.righe || []).map(e => { const tipo = e.tipo || 'anello', prem = !!e.onPremi;
+      return { ora: e.ora || '', nome: e.nome || '', sotto: e.sotto || '', tipo, esito: e.esito || undefined, colore: e.colore || undefined,
+        segno: tipo === 'esito' ? (e.segno ?? SG[e.esito] ?? '') : '', forte: e.forte ? 'true' : 'false', su: e.su ? 'true' : 'false', prem: prem ? 'true' : 'false', tab: prem ? undefined : '-1',
+        aria: e.aria || [e.ora, e.nome, e.sotto].filter(Boolean).join(', '), on: ev => { ev && ev.preventDefault && ev.preventDefault(); prem && e.onPremi(ev); } }; });
+    return { pronto: true, t, cls: 'al-eventi' + (p.scorre ? ' al-eventi--scorre' : '') + (righe.some(x => x.ora) ? '' : ' al-eventi--senza-ora'), titolo: p.titolo || '', righe };
+  }
+}
+</script>
+</body>
+</html>

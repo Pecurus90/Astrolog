@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stanotte NINA riquadro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="caratteri.css" rel="stylesheet">
+<link href="astrolog.css" rel="stylesheet">
+<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0;background:#0d0d10}a{color:inherit;text-decoration:none}</style>
+</helmet>
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
+<div data-modo="scuro" style="box-sizing:border-box;padding:32px 40px 48px;background:var(--telaio);color:var(--testo);font-family:var(--carattere);display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:var(--tenue)">Plugin N.I.N.A. · Acquisizione immagini</span><h1 style="margin:0;font-size:28px;font-weight:600">Il riquadro: solo il progresso della notte</h1><span style="font-size:14px;color:var(--tenue);max-width:760px;text-wrap:pretty">Discreto, accanto a immagine, guida e HFR. L’utente lo sposta o lo stacca: da 320 a 700 px. Qui a 320 e a 560, alle 00:35.</span></div>
+<div style="display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap">
+<sc-for list="{{ larghezze }}" as="q" hint-placeholder-count="2"><figure style="margin:0;display:flex;flex-direction:column;gap:8px"><figcaption style="font-size:12px;color:var(--tenue)">{{ q.l }}</figcaption>
+<div role="region" aria-label="Astrolog, notte in corso" style="width:{{ q.w }};box-sizing:border-box;background:#1b1b1f;border:1px solid var(--linea);border-radius:6px;overflow:hidden">
+<div style="display:flex;align-items:center;gap:8px;min-height:30px;padding:0 10px;border-bottom:1px solid var(--linea);font-size:12px;color:var(--tenue)"><b style="color:var(--testo);font-weight:600">Astrolog</b><span style="margin-left:auto" aria-hidden="true">— ✕</span><span aria-hidden="true" style="font-size:11px;opacity:.7">· finestra di N.I.N.A.</span></div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:14px">
+<span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:var(--tenue)">Adesso</span><span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:{{ q.big }};font-weight:600;line-height:1.1">{{ C.ogg }}</b><span style="display:inline-flex;align-items:center;gap:6px;font-size:14px"><i aria-hidden="true" style="width:10px;height:10px;border-radius:3px;background:{{ C.c }}"></i>{{ C.giro }}</span></span></span>
+<span style="display:flex;flex-direction:column;gap:6px"><span style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-variant-numeric:tabular-nums"><span>Posa {{ C.pose }}</span><span style="color:var(--tenue)">{{ C.fine }}</span></span><span aria-hidden="true" style="height:5px;border-radius:999px;background:var(--linea);overflow:hidden"><i style="display:block;height:100%;width:{{ C.posePct }};background:var(--accento)"></i></span></span>
+<dc-import name="componenti/NinaAvanzamento" righe="{{ C.avanz }}" forma="barre" colonne="{{ q.col }}" hint-size="100%,60px"></dc-import>
+<sc-if value="{{ q.linea }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaLinea" linea="{{ linea }}" hint-size="100%,138px"></dc-import></sc-if>
+<div style="display:grid;grid-template-columns:{{ q.info }};gap:10px 16px;font-size:13px">
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--tenue)">Prossimo cambio</span><b style="font-weight:600;font-variant-numeric:tabular-nums">{{ C.prossimo }}</b></span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--tenue)">Ultima posa, {{ C.ultima }}</span><span style="font-variant-numeric:tabular-nums">HFR {{ C.hfr }} · {{ C.stelle }} stelle</span></span></div>
+<span style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--incerto-testo)"><b aria-hidden="true">!</b>Luna al 38% alta · velature dalle 02</span>
+<span style="font-size:12px;color:var(--tenue)">Invii ad AstroLog: {{ C.attesa }}</span>
+</div></div></figure></sc-for>
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1040,"height":760}}'>
+// Plugin N.I.N.A. · riquadro in Acquisizione immagini (v86): la notte in corso in piccolo. A 320 una colonna; a 560 l'avanzamento su due colonne e la linea del tempo.
+class Component extends DCLogic {
+  pronto() { if (window.ALnina) return true;
+    if (!document.querySelector('script[data-al="nina.js"]')) { const s = document.createElement('script'); s.src = './componenti/nina.js?v86'; s.setAttribute('data-al', 'nina.js'); document.head.appendChild(s); }
+    if (!this._w) this._w = setInterval(() => { if (window.ALnina) { clearInterval(this._w); this._w = null; this.forceUpdate(); } }, 25);
+    return false; }
+  componentWillUnmount() { this._w && clearInterval(this._w); }
+  renderVals() {
+    if (!this.pronto()) return { pronto: false };
+    const A = window.ALnina, N = A.notte({ corso: true });
+    return { pronto: true, C: { ...A.corso, avanz: N.blocchi[2].avanz }, linea: N.linea,
+      larghezze: [{ l: '320 px', w: '320px', col: 1, big: '20px', linea: false, info: 'minmax(0,1fr)' }, { l: '560 px', w: '560px', col: 2, big: '24px', linea: true, info: 'repeat(2,minmax(0,1fr))' }] };
+  }
+}
+</script>
+</body>
+</html>

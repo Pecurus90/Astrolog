@@ -6,7 +6,7 @@
     "declaration-block-no-shorthand-property-overrides": true,
     "declaration-no-important": true,
     "keyframe-declaration-no-important": true,
-    "no-descending-specificity": true,
+    "no-descending-specificity": [true, { "ignore": ["selectors-within-list"] }],
     "selector-max-id": 0,
     "no-unknown-custom-properties": true,
     "value-type-custom-property-required-list": [

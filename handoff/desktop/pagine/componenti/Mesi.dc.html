@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="{{ cls }}"><div class="al-mesi__barre" role="img" aria-label="{{ aria }}"><sc-for list="{{ mesi }}" as="m" hint-placeholder-count="12"><div class="al-mesi__colonna"><sc-if value="{{ m.tag }}" hint-placeholder-val="{{ false }}"><span class="al-mesi__cartellino">{{ m.tag }}</span></sc-if><span class="al-mesi__barra" data-st="{{ m.st }}" style="height:{{ m.h }}"></span><sc-if value="{{ m.g }}" hint-placeholder-val="{{ true }}"><span class="al-mesi__prima" style="height:{{ m.gh }}"></span></sc-if></div></sc-for></div><div class="al-mesi__nomi al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ mesi }}" as="m" hint-placeholder-count="12"><span><span class="al-mesi__lungo">{{ m.l }}</span><span class="al-mesi__corto" aria-hidden="true">{{ m.c }}</span></span></sc-for></div><sc-if value="{{ legenda }}" hint-placeholder-val="{{ true }}"><div class="al-mesi__legenda al-testo al-testo--nota al-testo--tenue"><span class="al-legenda__voce"><i class="al-mesi__campione"></i>{{ anno }}</span><span class="al-legenda__voce"><i class="al-mesi__campione al-mesi__campione--prima"></i>{{ annoPrima }}</span><sc-if value="{{ confronto }}" hint-placeholder-val="{{ true }}"><span class="al-a-destra">{{ confronto }} · <b class="al-testo al-testo--forte al-testo--pieno al-testo--di-fila">{{ diff }}</b></span></sc-if></div></sc-if></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 700, &quot;height&quot;: 300}, &quot;mesi&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;Array&lt;{l:string,c?:string,ore:number|null,prima?:number,futuro?:boolean,corrente?:boolean,tag?:string}&gt;&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;max&quot;: {&quot;editor&quot;: &quot;number&quot;, &quot;default&quot;: 20, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;anno&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;2026&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;annoPrima&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;2025&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;confronto&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;fino a settembre&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;diff&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;+18%&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;aria&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Forma&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;ambra&quot;, &quot;originale&quot;, &quot;turchese&quot;, &quot;corallo&quot;, &quot;ghiaccio&quot;], &quot;default&quot;: &quot;ambra&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
+class Component extends DCLogic {
+  componentWillUnmount() { this._alw && clearInterval(this._alw); }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  renderVals() {
+    if (!this.alPronto()) return { pronto: false };
+    // v110 · Grafico dei mesi del design system (Dashboard, Statistiche): una barra per mese, il mese corrente acceso, i mesi futuri tratteggiati, l'anno prima come contorno tratteggiato.
+    // mesi: { l, c (iniziale), ore (null = nessuna posa), prima (ore dell'anno prima), futuro, corrente, tag (cartellino sopra la barra) }. Altezza: 14% + ore/max × 72%, come la Dashboard.
+    const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono', max = +p.max || 20;
+    const L = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+    const es = [3, 6, 9.5, 12, 8, 5, 7, 11, 14.7, null, null, null], pr = [2, 5, 8, 9, 7, 6, 6, 9, 12, 10, 6, 3];
+    const src = p.mesi || L.map((l, i) => ({ l, ore: es[i], prima: pr[i], futuro: i > 8, corrente: i === 8, tag: i === 8 ? '14 h 40' : '' }));
+    const alt = o => (14 + Math.min(o, max) / max * 72) + '%';
+    const conPrima = src.some(m => m.prima != null);
+    const mesi = src.map(m => ({ l: m.l, c: m.c || m.l[0], tag: tel ? '' : (m.tag || ''), g: m.prima != null, gh: m.prima != null ? alt(m.prima) : '0%',
+      h: m.futuro ? '40%' : m.ore == null ? '0%' : alt(m.ore), st: m.futuro ? 'futuro' : m.corrente ? 'corrente' : 'passato' }));
+    const tot = src.reduce((a, m) => a + (m.ore || 0), 0);
+    return { pronto: true, t, fmt: tel ? 'telefono' : 'desktop', cls: 'al-mesi' + (tel ? ' al-mesi--tel' : ''), mesi, legenda: conPrima && !tel, anno: p.anno ?? '2026', annoPrima: p.annoPrima ?? '2025', confronto: p.confronto ?? 'fino a settembre', diff: p.diff ?? '+18%',
+      aria: p.aria || 'Ore di posa per mese: ' + Math.round(tot) + ' ore' };
+  }
+}
+</script>
+</body>
+</html>

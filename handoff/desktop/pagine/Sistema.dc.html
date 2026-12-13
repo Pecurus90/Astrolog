@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="caratteri.css" rel="stylesheet">
+<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}a:hover{opacity:.8}@keyframes skPulse{0%,100%{opacity:1}50%{opacity:.45}}@property --p{syntax:'<number>';inherits:false;initial-value:100}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+</helmet>
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-sis__blocco-1" data-screen-label="Sistema" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<div class="al-sis__colonna-1 al-testo al-testo--testo al-testo--pieno">
+
+<header class="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5">
+<div class="al-colonna al-spazio-2"><span class="al-testo al-testo--testo al-testo--tenue">AstroLog · linguaggio bento</span><span class="al-testo al-testo--numero-grande">Token, telaio e mattoni</span><span class="al-sis__blocco-2">Ricavati da pagine/Dashboard.dc.html il 17 ottobre 2026. Ogni pagina nuova si costruisce con questi pezzi; se ne serve uno che qui non c'è, si aggiunge qui prima. I pezzi segnati con un nome sono i componenti veri di pagine/componenti/, gli stessi di Dashboard e Meteo; token e soglie stanno in componenti/tema.js e componenti/soglie.js.</span></div>
+<span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><span class="al-sis__pillola-1 al-testo al-testo--piccolo">modo {{ modoL }}</span><span class="al-sis__pillola-1 al-testo al-testo--piccolo">accento {{ accL }}</span></span>
+</header>
+
+<section class="al-colonna al-spazio-5" aria-label="Token">
+<div class="al-sis__riga-3"><span class="al-testo al-testo--piccolo al-testo--forte al-testo--tenue">1</span><span class="al-testo al-testo--titolo-grande al-testo--forte">Token</span></div>
+
+<div class="al-sis__colonna-4">
+<div class="al-riga al-riga--base al-a-capo al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Colori del tema</span><span class="al-finestra__sottotitolo">2 modi × 5 accenti · la colonna cerchiata è quella in vista</span></div>
+<div class="al-sis__blocco-3"><div class="al-sis__griglia-1 al-testo al-testo--micro">
+<span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5" style="box-shadow:inset 0 0 0 {{ c.ow }} var(--testo)"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-comune__testo-7">{{ c.a }}</span></span></sc-for>
+<sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--micro al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5" style="background:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
+</div></div>
+<span class="al-testo al-testo--piccolo al-testo--tenue">Gli esiti hanno due colori, fondo e testo. Il carattere cambia col modo: Outfit nello scuro, Plus Jakarta Sans nel chiaro. Nel chiaro l'accento "originale" tinge di verde anche telaio e neutri.</span>
+</div>
+
+<div class="al-sis__griglia-2">
+<div class="al-sis__colonna-8">
+<span class="al-testo al-testo--titolo al-testo--forte">Colori con un significato</span>
+<span class="al-finestra__sottotitolo">Non cambiano con l'accento; cambiano solo col modo, per il contrasto.</span>
+<sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1" style="background:{{ i.c }};border:{{ i.b }}"></i>{{ i.l }} <span class="al-comune__testo-7">{{ i.h }}</span></span></sc-for></div></div></sc-for>
+</div>
+<div class="al-sis__colonna-8">
+<div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><span class="al-sis__pillola-2">{{ cMinL }}</span></div>
+<span class="al-finestra__sottotitolo">Coppia più debole per combinazione, su quindici coppie di testo (anche quelle dei componenti: casella scelta, segno di avviso, pillola protagonista). Soglia 4.5:1.</span>
+<div class="al-colonna"><sc-for list="{{ contrast }}" as="c" hint-placeholder-count="10"><span class="al-sis__griglia-3 al-separato al-testo al-testo--piccolo"><span><b class="al-testo al-testo--forte">{{ c.combo }}</b> <span class="al-comune__testo-7">· {{ c.pair }}</span></span><span class="al-comune__testo-72">{{ c.r }}</span><dc-import name="componenti/Pillola" esito="{{ c.e }}" testo="{{ c.v }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,24px"></dc-import></span></sc-for></div>
+</div>
+</div>
+
+<div class="al-sis__griglia-2">
+<div class="al-sis__colonna-8">
+<span class="al-testo al-testo--titolo al-testo--forte">Testi · scala unica</span><span class="al-testo al-testo--nota al-testo--tenue">Ogni testo prende al-testo + una dimensione; peso --forte/--leggero/--normale, tono --tenue/--pieno, riga --compatto/--una-riga/--di-fila. Nessun font-size fuori da questa scala.</span>
+<sc-for list="{{ type }}" as="y" hint-placeholder-count="8"><div class="al-sis__griglia-4 al-separato"><span class="al-sis__blocco-6 {{ y.cls }}">{{ y.ex }}</span><span class="al-colonna al-testo al-testo--nota"><b class="al-testo al-testo--forte">{{ y.n }}</b><span class="al-comune__testo-7">{{ y.spec }}</span></span></div></sc-for>
+</div>
+<div class="al-sis__colonna-8">
+<span class="al-testo al-testo--titolo al-testo--forte">Misure</span>
+<sc-for list="{{ sizes }}" as="s" hint-placeholder-count="10"><div class="al-sis__griglia-5 al-separato"><span class="al-sis__blocco-7" style="border-radius:{{ s.r }}"></span><span class="al-colonna"><b class="al-testo al-testo--testo al-testo--forte">{{ s.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ s.d }}</span></span><span class="al-sis__testo-17 al-testo al-testo--piccolo">{{ s.v }}</span></div></sc-for>
+</div>
+</div>
+</section>
+
+<section class="al-colonna al-spazio-5" aria-label="Telaio">
+<div class="al-sis__riga-3"><span class="al-testo al-testo--piccolo al-testo--forte al-testo--tenue">2</span><span class="al-testo al-testo--titolo-grande al-testo--forte">Telaio</span></div>
+
+<div class="al-sis__colonna-12">
+<span class="al-sis__blocco-8 al-testo al-testo--piccolo al-testo--pieno">Desktop, da 700 px in su (componenti/Telaio). Pagina con margine 40, telaio largo al massimo 1360 con angoli da 36 e margine interno 24; sotto la barra la griglia a 12 colonne con spazi da 16.</span>
+<div class="al-sis__blocco-9" ref="{{ frameRef }}"><div class="al-sis__blocco-10" style="zoom:{{ zoom }}"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="in corso" cornice="{{ false }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="1312px,190px"><div class="al-comune__griglia-3"><sc-for list="{{ cols }}" as="c" hint-placeholder-count="12"><span class="al-sis__centro-1 al-testo al-testo--micro al-testo--tenue">{{ c }}</span></sc-for></div></dc-import></div></div>
+</div>
+
+<div class="al-sis__griglia-7">
+<div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Altro<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Menu</span></b><span class="al-finestra__sottotitolo">le pagine meno usate; si scorre con le frecce, Esc chiude</span></span><dc-import name="componenti/Menu" tipo="altro" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px"></dc-import></div>
+<div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Impostazioni<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Menu</span></b><span class="al-finestra__sottotitolo">azioni rapide; il selettore dei temi sta in Tutte le impostazioni</span></span><dc-import name="componenti/Menu" tipo="impostazioni" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px"></dc-import></div>
+<div class="al-sis__colonna-15"><span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Scansione<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Menu e Telaio, parametro scansione</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">"Scansiona" sta nel menu dell'ingranaggio. Una scansione può durare ore: mentre lavora l'ingranaggio porta un anello che gira (sul telefono anche "Altro"); interrotta o bloccata porta "!" ambra. Nel menu la fase, i file letti, il tempo che resta e Interrompi; finita, l'esito dell'ultima scansione con l'ora.</span></span>
+<div class="al-sis__griglia-8">
+<div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--forte">ferma</span><dc-import name="componenti/Menu" tipo="impostazioni" scansione="ferma" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px"></dc-import></div>
+<div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--forte">in corso</span><dc-import name="componenti/Menu" tipo="impostazioni" scansione="in corso" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,370px"></dc-import></div>
+<div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--forte">interrotta</span><dc-import name="componenti/Menu" tipo="impostazioni" scansione="interrotta" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,370px"></dc-import></div>
+<div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--forte">bloccata</span><dc-import name="componenti/Menu" tipo="impostazioni" scansione="bloccata" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,370px"></dc-import></div>
+<div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--forte">ferma, ricevuta aperta</span><dc-import name="componenti/Menu" tipo="impostazioni" scansione="ferma, ricevuta aperta" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px"></dc-import></div>
+</div>
+<div class="al-riga al-riga--in-alto al-a-capo al-spazio-5">
+<div class="al-sis__colonna-18"><dc-import name="componenti/Telaio" formato="telefono" pagina="Dashboard" scansione="in corso" menu="altro" altezza="700px" modo="{{ modo }}" accento="{{ accento }}" hint-size="390px,700px"></dc-import></div>
+<div class="al-sis__colonna-19"><dc-import name="componenti/Telaio" formato="telefono" pagina="Dashboard" scansione="bloccata" altezza="330px" modo="{{ modo }}" accento="{{ accento }}" hint-size="390px,330px"></dc-import></div>
+</div>
+</div>
+<div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Da confermare<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/DaConfermare</span></b><span class="al-finestra__sottotitolo">il numero pulsa finché restano frame; il pannello porta all'ultima notte</span></span>
+<dc-import name="componenti/DaConfermare" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,330px"></dc-import></div>
+</div>
+
+<div class="al-sis__griglia-9">
+<div class="al-sis__colonna-20">
+<span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Telefono, sotto 700 px</b><span class="al-finestra__sottotitolo">in alto segno, sito, Da confermare come icona, Cerca; in basso la barra fissa. Margini 12, spazi 12, bersagli da 44.</span></span>
+<div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="telefono" pagina="Dashboard" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"><div class="al-sis__centro-2 al-testo al-testo--nota al-testo--tenue">carte in colonna · angoli 24 · margine interno 20</div></dc-import></div></div>
+<div class="al-sis__colonna-20">
+<span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Altro, sul telefono</b><span class="al-finestra__sottotitolo">sale sopra la barra; contiene anche il modo e Impostazioni. Voci da 48.</span></span>
+<div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="telefono" pagina="Dashboard" menu="altro" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"></dc-import></div></div>
+<div class="al-sis__colonna-22">
+<span class="al-testo al-testo--titolo al-testo--forte">Regole del telaio</span>
+<sc-for list="{{ frameRules }}" as="r" hint-placeholder-count="6"><span class="al-sis__blocco-11 al-separato al-testo al-testo--testo">{{ r }}</span></sc-for>
+</div>
+</div>
+</section>
+
+<section class="al-colonna al-spazio-5" aria-label="Mattoni">
+<div class="al-sis__riga-3"><span class="al-testo al-testo--piccolo al-testo--forte al-testo--tenue">3</span><span class="al-testo al-testo--titolo-grande al-testo--forte">Mattoni</span></div>
+<div class="al-sis__griglia-10">
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Carta<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Carta</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Tre livelli: carta sul telaio, carta interna sulla carta, carta protagonista (una per pagina, porta il grafico). Un numero protagonista per carta; titolo da 22.</span></span>
+<dc-import name="componenti/Carta" tono="protagonista" padding="20px" gap="12" anello="{{ t.line }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<span class="al-pannello__testa"><span class="al-testo al-testo--grande al-testo--forte">Titolo della carta</span><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" aria-label="Apri">↗</a></span>
+<span class="al-colonna"><span class="al-comune__testo-47">Ore di posa stanotte</span><span class="al-testo al-testo--numero-grande">5,4 ore</span></span>
+<div class="al-sis__riga-10 al-interno al-testo al-testo--piccolo"><span>carta interna</span><span class="al-comune__testo-7">carta2 · angoli 16–22</span></div>
+</dc-import>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Pillola di verdetto<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Pillola</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Sempre segno + parola + colore. Il colore non dipende dall'accento. "?" quando il dato manca.</span></span>
+<div class="al-colonna al-spazio-3"><sc-for list="{{ pillRows }}" as="pr" hint-placeholder-count="4"><div class="al-riga al-a-capo al-spazio-3"><span class="al-sis__blocco-12 al-testo al-testo--nota al-testo--tenue">{{ pr.d }}</span><sc-for list="{{ pr.items }}" as="e" hint-placeholder-count="5"><dc-import name="componenti/Pillola" esito="{{ e.e }}" testo="{{ e.l }}" dimensione="{{ pr.d }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import></sc-for></div></sc-for></div>
+<div class="al-riga al-a-capo al-spazio-3"><span class="al-sis__pillola-4">✓ notte buona</span><span class="al-testo al-testo--nota al-testo--tenue">accanto al numero protagonista prende l'accento</span></div>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Pillole di scelta<span class="al-testo al-testo--nota al-testo--tenue"> · componente PillolaScelta</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Due forme. Segmentato per viste, ordini e modello: binario carta2 (hTrack sulla protagonista), scelta nell'accento. Pillole per i filtri, a scelta multipla: fondo carta2, conto, pallino della tinta o linea della curva; a zero spenta. Spunta per accendere una misura sul grafico: anello e pallino nel colore della misura, mai l'accento; spenta col perché nel suggerimento. Alte 32, 24 la piccola (Luna / Sole), 44 sul telefono.</span></span>
+<div class="al-riga al-a-capo al-spazio-4"><dc-import name="componenti/PillolaScelta" forma="segmentato" opzioni="{{ seg1 }}" etichetta="Vista" modo="{{ modo }}" accento="{{ accento }}" hint-size="300px,40px"></dc-import><dc-import name="componenti/PillolaScelta" forma="segmentato" misura="piccola" opzioni="{{ seg2 }}" etichetta="Luna o Sole" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,30px"></dc-import></div>
+<dc-import name="componenti/PillolaScelta" opzioni="{{ pilF }}" etichetta="Filtri" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import>
+<dc-import name="componenti/PillolaScelta" opzioni="{{ pilL }}" etichetta="Filtri nel grafico" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import>
+<dc-import name="componenti/PillolaScelta" forma="spunta" opzioni="{{ pilS }}" etichetta="Sul grafico" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import>
+<span class="al-testo al-testo--nota al-testo--tenue">segmentato · segmentato piccolo · pillole coi filtri (Notti, Archivio) · pillole con la linea della curva (Riepilogo) · spunta: le misure sul grafico (Meteo)</span>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Contatore, elenco, cielo<span class="al-testo al-testo--nota al-testo--tenue"> · componente PillolaScelta</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Contatore − / + per i numeri che si scelgono a passi (frame per filtro, Stelle, frame per giro): il − si spegne al minimo. Scelta in elenco = forma «risposta»: righe intere con una riga sotto (setup, oggetti trovati, luoghi). Più di una accesa, pallino del colore (Cosa mostrare del Planner). Anche sul cielo le pillole sono quelle standard: niente variante di vetro.</span></span>
+<div class="al-riga al-a-capo al-spazio-4"><dc-import name="componenti/PillolaScelta" forma="contatore" opzioni="{{ contEs }}" etichetta="Frame di L" modo="{{ modo }}" accento="{{ accento }}" hint-size="140px,36px"></dc-import><dc-import name="componenti/PillolaScelta" forma="contatore" misura="grande" opzioni="{{ contEs2 }}" etichetta="Frame per giro" modo="{{ modo }}" accento="{{ accento }}" hint-size="140px,40px"></dc-import></div>
+<dc-import name="componenti/PillolaScelta" forma="risposta" opzioni="{{ elencoEs }}" etichetta="Setup" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import>
+<div><dc-import name="componenti/PillolaScelta" opzioni="{{ cieloEs }}" etichetta="Cosa mostrare" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,40px"></dc-import></div>
+<span class="al-legenda al-legenda--grande"><span class="al-legenda__voce"><i class="al-legenda__pallino al-sis__pallino-accento"></i>legenda</span><span class="al-legenda__voce"><i class="al-legenda__pallino al-sis__pallino-tenue"></i>voce <b class="al-legenda__valore">12</b></span></span>
+<span class="al-barra"><span class="al-barra__pieno al-sis__barra-esempio"></span></span>
+<span class="al-testo al-testo--nota al-testo--tenue">contatore normale e grande · elenco · pillole con pallino · legenda (al-legenda) · barra (al-barra)</span>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Scelta del tema<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/SceltaTema</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Modo (Chiaro, Scuro, Automatico) e accento. Ogni accento ha un campione dei suoi colori nel modo scelto: si riconosce senza leggerne il nome. Senza sito Automatico è spento e lo dice. Nel primo avvio e in Impostazioni; nella barra solo il modo. Qui la scelta è locale: modo e accento della tavola si cambiano dai Tweaks.</span></span>
+<dc-import name="componenti/SceltaTema" modo="{{ modo }}" accento="{{ accento }}" sito="Cima Ekar" hint-size="100%,240px"></dc-import>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Bottoni e freccia ↗</b><span class="al-testo al-testo--piccolo al-testo--tenue">Un solo primario per carta. La freccia ↗ solo dove si apre un dettaglio in un'altra pagina; → per "Apri in…".</span></span>
+<div class="al-riga al-a-capo al-spazio-3">
+<a class="al-bottone al-bottone--pieno al-bottone--medio" href="#">Primario</a>
+<a class="al-bottone al-bottone--contorno al-bottone--medio" href="#">Secondario</a>
+<a class="al-bottone al-bottone--tenue al-bottone--medio" href="#">Statistiche ↗</a>
+<a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" aria-label="Apri">↗</a>
+<a class="al-bottone al-bottone--tenue al-bottone--icona al-bottone--piccolo" href="#" aria-label="Apri">↗</a>
+<a class="al-bottone al-bottone--tenue al-bottone--icona al-bottone--medio al-bottone--tondo" href="#" aria-label="Successivo">›</a>
+<span role="radiogroup" aria-label="Vista" class="al-vista"><button type="button" role="radio" aria-checked="true" class="al-vista__voce" aria-label="Barre">▮</button><button type="button" role="radio" aria-checked="false" class="al-vista__voce" aria-label="Linee">∿</button></span>
+</div>
+<span class="al-testo al-testo--nota al-testo--tenue">--medio 40 (44 sul telefono) · --piccolo · --tondo · al-vista</span>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Spazi, angoli, impaginazione</b><span class="al-testo al-testo--nota al-testo--tenue">Spazi --s-1…9: 2 · 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64. Angoli --r-1…7: 4 · 8 · 12 · 18 · 24 · 28 · 36 (pillola 999, tondo 50%). Impaginazione: al-riga (--in-alto, --base, --in-basso, --estesa), al-colonna (--a-sinistra, --al-centro, --a-destra), al-spazio-1…6, al-a-capo, al-tra, al-centra, al-in-fondo, al-flessibile, al-fisso, al-riducibile, al-a-destra.</span></span>
+<div class="al-riga al-a-capo al-spazio-3"><span class="al-interno al-sis__campione al-testo al-testo--nota">--r-4 · 18</span><span class="al-sis__campione al-sis__campione--r2 al-testo al-testo--nota">--r-2 · 8</span><span class="al-sis__campione al-sis__campione--pillola al-testo al-testo--nota">pillola</span></div>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Titolo, testate, riquadro, separatore</b><span class="al-testo al-testo--nota al-testo--tenue">al-titolo-pagina · al-testata-pagina · al-testata (__testi, __fine) · al-interno · al-separato</span></span>
+<div class="al-testata-pagina"><h1 class="al-titolo-pagina">Titolo</h1><span class="al-testo al-testo--testo al-testo--tenue">riga sotto</span></div>
+<div class="al-interno al-sis__interno"><div class="al-testata"><span class="al-testata__testi"><b class="al-testo al-testo--titolo al-testo--forte">Est</b><span class="al-testo al-testo--nota al-testo--tenue">Cima Ekar · FRA400</span></span><span class="al-testata__fine"><span class="al-testo al-testo--nota al-testo--tenue">12 s fa</span></span></div>
+<div class="al-separato al-sis__separato"><span class="al-testo al-testo--testo">riga dopo la linea</span></div></div>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Card meteo<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/CardMeteo</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Nome, valore grande, 14 barrette ora per ora (spente fuori dal buio, nel buio i colori fissi degli esiti, mai l'accento), nota, giudizio.</span></span>
+<div class="al-sis__griglia-11">
+<sc-for list="{{ meteoEx }}" as="m" hint-placeholder-count="2"><dc-import name="componenti/CardMeteo" formato="desktop" nome="{{ m.k }}" valore="{{ m.v }}" unita="{{ m.u }}" celle="{{ m.cells }}" nota="{{ m.note }}" esito="{{ m.s }}" giudizio="{{ m.verdict }}" anello="{{ m.ring }}" link="#" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,220px"></dc-import></sc-for>
+<dc-import name="componenti/CardMeteo" formato="desktop" stato="non si misura" nome="Seeing" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"></dc-import>
+<dc-import name="componenti/CardMeteo" formato="desktop" stato="chiave" nome="Seeing" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"></dc-import>
+</div>
+<span class="al-testo al-testo--nota al-testo--tenue">stati: Non disponibile (riga sotto), non si misura, chiave mancante o rifiutata, non disponibile</span>
+<div class="al-sis__griglia-12"><dc-import name="componenti/CardMeteo" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import><div class="al-comune__griglia-6"><dc-import name="componenti/CardMeteo" formato="telefono compatta" anello="{{ t.accent }}" esito="incerta" giudizio="incerto 03:00" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import><dc-import name="componenti/CardMeteo" formato="telefono compatta" stato="chiave non valida" nome="Seeing" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import></div></div>
+<span class="al-testo al-testo--nota al-testo--tenue">telefono: tre per riga, due file piene (Dashboard) e carte a due colonne che si aprono (Meteo)</span>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Riga del progetto<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/RigaProgetto</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Anello da 42 con la percentuale, nome e dettagli in una riga, barra dei filtri a segmenti nei colori di convenzione, poi colonne di valori con l'etichetta sotto. Righe separate da una linea.</span></span>
+<dc-import name="componenti/RigaProgetto" nome="IC 1396" tipo="banda stretta" fatte="14 h 20" obiettivo="20 h" percento="72" filtri="{{ segs }}" posa="4,1 ore" ore-l="di posa stanotte" transito="00:48" luna="96°" provvisorie="+1 h 10 provvisorie" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,80px"></dc-import>
+<div class="al-sis__riquadro-1"><dc-import name="componenti/RigaProgetto" nome="IC 1396" fatte="14 h 20" obiettivo="20 h" percento="72" filtri="{{ segs }}" posa="4,1 ore" transito="00:48" luna="96°" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,90px"></dc-import></div>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Anello e mesi<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Anello, componenti/Mesi</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Anello a segmenti con un taglio sottile fra le parti, il numero dentro. Barre a pillola: piene per il passato, accento per il mese in corso, tratteggiate per il futuro; l'anno prima è un contorno tratteggiato.</span></span>
+<div class="al-riga al-a-capo al-spazio-3"><dc-import name="componenti/Anello" segmenti="{{ anelloSeg }}" testo="36%" sotto="in Hα" misura="grande" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import><dc-import name="componenti/Anello" valore="72" testo="72%" sotto="delle ore" misura="media" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,110px"></dc-import><dc-import name="componenti/Anello" valore="72" testo="72%" misura="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="42px,42px"></dc-import></div>
+<dc-import name="componenti/Mesi" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,280px"></dc-import>
+<div class="al-sis__riquadro-1"><dc-import name="componenti/Mesi" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,150px"></dc-import></div>
+<span class="al-testo al-testo--nota al-testo--tenue">Anello: piccola 42 (riga del progetto) · media 110 · grande 150 · molto grande 170 (Avanzamento); avanzamento o segmenti. Mesi: desktop e telefono.</span>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Avviso, vuoto e passi<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Avviso</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Avviso quando un dato non arriva: segno, titolo, cosa succede da solo, un'azione. Passi per il vuoto: il primo pieno con l'azione, i successivi spenti.</span></span>
+<dc-import name="componenti/Avviso" tipo="blocco" segno="!" titolo="Meteo non raggiungibile" testo="Si riprova da solo ogni 15 minuti." azione="Riprova ora" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,80px"></dc-import>
+<dc-import name="componenti/Avviso" tipo="riga" segno="!" titolo="Aggiornamento delle 20:00 non riuscito." azione="Aggiorna" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,46px"></dc-import>
+<dc-import name="componenti/Avviso" tipo="vuoto" titolo="Nessuna notte con questi criteri" testo="Togline uno, o tutti con «Togli i criteri»." azione="Togli i criteri" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100px"></dc-import>
+<div class="al-sis__griglia-18 al-interno">
+<span class="al-sis__tondo-10">1</span>
+<b class="al-testo al-testo--testo al-testo--forte">Scegli la cartella delle riprese</b>
+<a class="al-sis__pillola-9" href="#">Scegli la cartella</a>
+</div>
+<div class="al-sis__griglia-19">
+<span class="al-sis__tondo-11 al-testo al-testo--forte al-testo--tenue">2</span>
+<span class="al-testo al-testo--testo al-testo--forte">Crea un progetto</span>
+</div>
+<div class="al-comune__griglia-4"><sc-for list="{{ missing }}" as="m" hint-placeholder-count="3"><dc-import name="componenti/CardMeteo" formato="telefono" stato="mancante" nome="{{ m }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,60px"></dc-import></sc-for></div>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Modulo<span class="al-testo al-testo--nota al-testo--tenue"> · componente Modulo</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Creare e modificare (Attrezzatura). Solo disegno: i valori e i controlli li tiene la pagina. Tipo a tasselli poi «Tipo: … Cambia», blocchi «nome e modello» e «dati tecnici» (sul telefono uno aperto alla volta), «dai file» / «inserito» / «calcolato» accanto al campo, errori sopra Salva / Annulla. Le scelte sono PillolaScelta forma «risposta», come in Da confermare.</span></span>
+<dc-import name="componenti/Modulo" m="{{ modEs }}" t="{{ t }}" hint-size="100%,420px"></dc-import>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Scheletro di caricamento<span class="al-testo al-testo--nota al-testo--tenue"> · componente Scheletro</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">La pagina gli passa le carte con le misure di quelle vere; blocchi carta2 da angoli 14 che pulsano in 1,6 s, una riga vera che dice cosa si sta calcolando. Angoli delle carte 28 (24 sul telefono). Fermo col movimento ridotto.</span></span>
+<div class="al-sis__riquadro-1"><dc-import name="componenti/Scheletro" carte="{{ skEs }}" griglia="minmax(0,1fr)" testo="Caricamento…" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"></dc-import></div>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Calendario della Luna<span class="al-testo al-testo--nota al-testo--tenue"> · componente CalendarioNotti, Dashboard</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Stessa griglia del calendario delle notti. Accento = notte buona per la banda larga; ★ notte di ripresa (dall'archivio, apre la scheda); ● ○ Luna nuova e piena; contorno = oggi; pieno del testo = scelto (qui l'accento vuol dire notte buona). Guarda anche avanti: il mese intero.</span></span>
+<dc-import name="componenti/CalendarioNotti" tipo="luna" anno="2026" mese="8" giorni="{{ calLuna }}" buone="{{ calBuone }}" nuova="Luna nuova mercoledì 9" piena="Luna piena giovedì 24" prima-no="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px"></dc-import>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Legenda e grafici</b><span class="al-testo al-testo--piccolo al-testo--tenue">Legenda a pillole con punto, nome in neretto e nota. Linee: 1,75 la principale con alone e area sfumata, 1,25 le altre, tratteggio per la Luna. Marcatore: punto bianco con anello e alone.</span></span>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-sis__riga-18 al-testo al-testo--nota"><i class="al-comune__tondo-8" style="background:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-7">{{ l.note }}</span></span></sc-for></div>
+<div class="al-riga al-a-capo al-spazio-5 al-testo al-testo--nota al-testo--tenue">
+<span class="al-riga al-spazio-3"><i class="al-sis__blocco-14"></i>principale</span>
+<span class="al-riga al-spazio-3"><i class="al-sis__blocco-15"></i>altre</span>
+<span class="al-riga al-spazio-3"><i class="al-sis__blocco-16"></i>Luna</span>
+<span class="al-riga al-spazio-3"><span class="al-sis__centro-3"><span class="al-sis__strato-2"></span><span class="al-sis__tondo-13"></span></span>marcatore</span>
+</div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-4 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="5"><span class="al-riga al-spazio-2"><i class="al-sis__blocco-17" style="background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Riquadro dei valori</b><span class="al-testo al-testo--piccolo al-testo--tenue">Segue il puntatore sul grafico, a destra della linea; oltre il 60% della larghezza passa a sinistra. Sul telefono compare solo toccando e sta sopra il grafico, per non coprire il numero.</span></span>
+<div class="al-riga al-riga--in-alto al-a-capo al-spazio-5">
+<div class="al-sis__colonna-25">
+<b class="al-testo al-testo--piccolo al-testo--forte">alle 23:00</b>
+<sc-for list="{{ tipRows }}" as="r" hint-placeholder-count="2"><span class="al-riga al-spazio-3"><i class="al-comune__tondo-10" style="background:{{ r.c }}"></i><span class="al-flessibile">{{ r.n }}</span><b class="al-sis__testo-31 al-testo al-testo--forte">{{ r.v }}</b></span></sc-for>
+</div>
+<span class="al-sis__blocco-19 al-testo al-testo--nota al-testo--tenue">angoli 16 · ora in neretto · una riga per serie, col punto del suo colore · fondo "riquadro"</span>
+</div>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Scheda della notte</b><span class="al-testo al-testo--piccolo al-testo--tenue">Si apre sotto il calendario toccando un giorno con ★: data e ore, cosa si è ripreso, un'azione verso Notti. Si chiude con × o toccando di nuovo il giorno.</span></span>
+<div class="al-comune__griglia-5 al-interno">
+<b class="al-testo al-testo--forte">★ Domenica 27 settembre · 4 h 12</b>
+<a class="al-sis__tondo-14" aria-label="Chiudi">×</a>
+<span class="al-finestra__sottotitolo">Cima Ekar: IC 1396 · 126 frame</span>
+<a class="al-sis__pillola-10" href="#">Apri in Notti →</a>
+</div>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Calendario delle notti<span class="al-testo al-testo--nota al-testo--tenue"> · componente CalendarioNotti, Notti</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Casella da 42 (46 sul telefono), angoli 12. Fondo e segno dicono il verdetto della notte: ✓ ! ✕, e ? senza meteo; due notti nello stesso giorno, due segni. Scelta nell'accento, contorno = oggi. Nel mese di oggi la griglia finisce a oggi. Toccato, il giorno apre la sua notte. Sopra la griglia il numero della carta: le ore del mese, poi notti e notti buone; legenda in fondo.</span></span>
+<dc-import name="componenti/CalendarioNotti" tipo="notti" anno="2026" mese="8" giorni="{{ calNotti }}" sub="10 notti · 29 h 18" numero="29 h 18" numero-l="a settembre" conta="10 notti · 4 buone" dopo-no="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,440px"></dc-import>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Barra dei filtri<span class="al-testo al-testo--nota al-testo--tenue"> · componente BarraFiltri</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Pezzi in proporzione alle ore (senza durata: ai frame), spazio 2, nell'ordine dell'app. Alta 12 nella notte, 8 nelle righe e nelle carte. Sotto, se serve, una riga per filtro: tinta, nome, frame, ore. Filtro non indicato: vuoto tratteggiato; nessun filtro: tenue. Tinte in tema.js (AL.FD).</span></span>
+<dc-import name="componenti/BarraFiltri" filtri="{{ filEs }}" righe="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,140px"></dc-import>
+<dc-import name="componenti/BarraFiltri" filtri="{{ filEs2 }}" altezza="8" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import>
+<span class="al-testo al-testo--nota al-testo--tenue">SII + OIII · tri band · a colori UV/IR</span>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Luna<span class="al-testo al-testo--nota al-testo--tenue"> · componente Luna</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Disco crema su antracite, bordo nel grigio della Luna, un tratto di circa 1 px. La falce viene dalla frazione illuminata (AL.lunaD). Da 20–22 nelle righe, 30 e 34 con fase e percentuale, 60 e 76 a disco pieno nella Dashboard.</span></span>
+<div class="al-riga al-a-capo al-spazio-5"><dc-import name="componenti/Luna" percento="62" misura="76" piena="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="76px,76px"></dc-import><dc-import name="componenti/Luna" percento="83" misura="30" titolo="Gibbosa calante" testo="illuminata al 83%" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,30px"></dc-import><dc-import name="componenti/Luna" percento="28" crescente="{{ true }}" misura="22" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import></div>
+</div>
+
+<div class="al-sis__colonna-8">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Ripresa<span class="al-testo al-testo--nota al-testo--tenue"> · componente Ripresa</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Cosa si riprende, accanto al verdetto. Segno pieno largo = banda larga; segno stretto dentro il contorno = solo banda stretta; tutti e due = la notte cambia. Colore del testo, mai l'accento. Riga: seconda riga sotto il verdetto (Dashboard, Meteo). Segno: con le ore di banda larga (prossime notti, sette notti, Notti, riquadro della Luna).</span></span>
+<div class="al-colonna al-spazio-3"><dc-import name="componenti/Ripresa" tipo="mista" testo="Banda larga 20:48–01:00 · poi solo banda stretta" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import><dc-import name="componenti/Ripresa" tipo="larga" testo="Tutta la notte banda larga" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import><dc-import name="componenti/Ripresa" tipo="stretta" testo="Tutta la notte solo banda stretta" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import>
+<span class="al-riga al-riga--estesa al-a-capo al-spazio-5"><dc-import name="componenti/Ripresa" tipo="mista" testo="4 h 15 di banda larga" forma="segno" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,16px"></dc-import><dc-import name="componenti/Ripresa" tipo="larga" testo="9 ore di banda larga" forma="segno" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,16px"></dc-import><dc-import name="componenti/Ripresa" tipo="stretta" testo="solo banda stretta" forma="segno" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,16px"></dc-import></span></div>
+</div>
+
+<div class="al-sis__colonna-27">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Criteri<span class="al-testo al-testo--nota al-testo--tenue"> · componente Filtri, Notti e Archivio</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Gruppi di pillole: nello stesso gruppo basta una, fra gruppi valgono tutte. Ogni pillola dice quanti risultati trova con gli altri filtri; a zero è spenta. Notti ha anche il campo per l'oggetto. Desktop: gruppi in colonna (Notti) o in cinque colonne (Archivio), «Togli tutti» sottolineato in testa. Telefono: bottone «Filtri» col numero degli attivi, si apre sotto, pillole da 44, in fondo «Mostra N» e «Togli tutti».</span></span>
+<div class="al-riga al-spazio-3"><dc-import name="componenti/Filtri" parte="bottone" attivi="2" aperto="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100px,40px"></dc-import><dc-import name="componenti/Filtri" parte="togli" attivi="2" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,40px"></dc-import></div>
+<dc-import name="componenti/Filtri" gruppi="{{ filGr }}" campo="per esempio M 31 o Velo" attivi="2" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,300px"></dc-import>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Riga della notte<span class="al-testo al-testo--nota al-testo--tenue"> · Notti</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Sei colonne che si confrontano dall'alto in basso: giorno, sito e oggetti, ore, filtri, cielo (verdetto e ore di posa), Luna. Angoli 18; la scelta prende carta2. Sul telefono tre colonne: giorno, sito e oggetti, ore col verdetto.</span></span>
+<div class="al-sis__griglia-22 al-interno">
+<span class="al-colonna al-spazio-1"><span class="al-testo al-testo--titolo-grande">19</span><span class="al-testo al-testo--nota al-testo--tenue">sab</span></span>
+<span class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte">Cima Ekar</b><span class="al-finestra__sottotitolo">M 33 · NGC 891</span></span>
+<span class="al-colonna al-spazio-1"><span class="al-testo al-testo--medio">3 h 06</span><span class="al-testo al-testo--nota al-testo--tenue">209 frame</span></span>
+<span class="al-colonna al-spazio-2 al-riducibile"><dc-import name="componenti/BarraFiltri" filtri="{{ filEs }}" altezza="8" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">L · R · G · B · Filtro non indicato</span></span>
+<span class="al-colonna al-colonna--a-sinistra al-spazio-2"><dc-import name="componenti/Pillola" esito="buona" fondo="carta" dimensione="minima" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,20px"></dc-import><span class="al-testo al-testo--nota al-testo--tenue">7,6 di posa su 9 ore</span></span>
+<span class="al-riga al-spazio-2 al-testo al-testo--nota al-testo--tenue"><dc-import name="componenti/Luna" percento="64" crescente="{{ true }}" misura="22" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import>64%</span>
+</div>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Le misure dei frame<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/MisureFrame, nel Riepilogo della notte e dell'oggetto</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Dodici misure in tessere (mediana, quartili, mini-curva): la prima scelta ha l'anello nell'accento, la seconda il contorno tratteggiato. Frame per frame: un grafico per filtro, una barra per frame, la prima misura piena nel colore delle barre dell'anno, la seconda tratteggiata col trattino in cima; oppure a linee. Riquadro al passaggio, finestra sui frame quando sono tanti. Poi il frame toccato, le notti o gli oggetti a confronto (quartili sulla stessa scala), la tabella per filtro, tilt e curvatura sul sensore. Pillola solo dove c'è una soglia ("rotonde" fino a 0,45); "stimata" e "sottocampionata" a contorno.</span></span>
+<sc-if value="{{ mfOn }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/MisureFrame" tipo="notte" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,2400px"></dc-import></sc-if>
+<a class="al-sis__riga-28 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ mfExp }}" onClick="{{ mfToggle }}">{{ mfL }}</a>
+<span class="al-testo al-testo--nota al-testo--tenue">si apre a richiesta</span>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Striscia delle notti e dei giorni<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Striscia</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Sette caselle: le prime tre ora per ora, piene, con le barrette delle nuvole; le altre di tendenza, tratteggiate. Quella scelta è piena del colore del testo. Sul telefono scorrono di lato, larghe 140.</span></span>
+<div class="al-sis__blocco-21"><div class="al-sis__blocco-22"><dc-import name="componenti/Striscia" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,170px"></dc-import></div></div>
+<span class="al-testo al-testo--nota al-testo--tenue">come in Meteo</span>
+</div>
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Finestra<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Finestra</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Titolo, ×, corpo, gesti in fondo; Esc e fuoco dentro; sul telefono foglio dal basso. Larghezza stretta, media, larga.</span></span>
+<sc-if value="{{ ap.fi.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" titolo="Aggiungi oggetto" posizione="dentro" larghezza="stretta" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px"><span class="al-finestra__testo">Corpo della finestra.</span><div class="al-finestra__gesti"><a href="#" class="al-bottone al-bottone--contorno">Annulla</a><a href="#" class="al-bottone al-bottone--pieno">Aggiungi</a></div></dc-import></sc-if>
+<a class="al-sis__riga-28 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ ap.fi.exp }}" onClick="{{ ap.fi.toggle }}">{{ ap.fi.l }}</a>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Cerca<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Cerca</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">La ricerca (Ctrl K): oggetti, notti, attrezzatura, siti, pagine. Stati: normale, scansione in corso, archivio vuoto.</span></span>
+<sc-if value="{{ ap.ce.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Cerca" testo="m31" statico="{{ true }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,480px"></dc-import></sc-if>
+<a class="al-sis__riga-28 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ ap.ce.exp }}" onClick="{{ ap.ce.toggle }}">{{ ap.ce.l }}</a>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Riepilogo<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Riepilogo</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Il riepilogo di un oggetto o di una notte: produzioni, misure, attrezzatura.</span></span>
+<sc-if value="{{ ap.ri.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Riepilogo" tipo="oggetto" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,1600px"></dc-import></sc-if>
+<a class="al-sis__riga-28 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ ap.ri.exp }}" onClick="{{ ap.ri.toggle }}">{{ ap.ri.l }}</a>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Riepilogo in finestra<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/FinestraRiepilogo</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Il Riepilogo in una finestra larga (desktop) o a pagina intera (telefono), con prima e dopo. In Archivio e Notti.</span></span>
+<sc-if value="{{ ap.fr.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" posizione="dentro" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,900px"></dc-import></sc-if>
+<a class="al-sis__riga-28 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ ap.fr.exp }}" onClick="{{ ap.fr.toggle }}">{{ ap.fr.l }}</a>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Sezioni di servizio<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/SezioneServizi</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Le quattro sezioni di Impostazioni: Servizi, Scansioni, Diagnostica, Backup.</span></span>
+<sc-if value="{{ ap.ss.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/SezioneServizi" sezione="servizi" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,900px"></dc-import></sc-if>
+<a class="al-sis__riga-28 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ ap.ss.exp }}" onClick="{{ ap.ss.toggle }}">{{ ap.ss.l }}</a>
+</div>
+
+<span class="al-testo al-testo--piccolo al-testo--tenue">Telefono: il cielo a tutto schermo; in alto il modo in tendina e il corpo o l'evento, si ritirano mentre il dito muove il cielo. In basso il bordo del foglio (carta, maniglia, tocca o tira su) con la bolla delle pagine a sinistra; il foglio a tre altezze (chiuso · metà · pieno) con le linguette. Si vede aprendo i Planner qui sotto in «Telefono ↗».</span>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Planner del Sistema solare<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/PlannerSolare2</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Disco nel campo, righello, mosaico; Quando, Ripresa. Nel Planner. Per ora non esporta.</span></span>
+<sc-if value="{{ ap.ps.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/PlannerSolare2" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,900px"></dc-import></sc-if>
+<a class="al-sis__riga-28 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ ap.ps.exp }}" onClick="{{ ap.ps.toggle }}">{{ ap.ps.l }}</a>
+<span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><a class="al-bottone al-bottone--contorno al-bottone--piccolo" href="Planner.dc.html?pianifica=solare">Desktop ↗</a><a class="al-bottone al-bottone--contorno al-bottone--piccolo" href="Planner.dc.html?pianifica=solare&amp;formato=telefono">Telefono ↗</a></span>
+</div>
+
+<div class="al-sis__colonna-28">
+<span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Eventi del Planner<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/PlannerEventi2</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">ISS, eclissi, occultazioni, congiunzioni, lune di Giove; Disco · Mappa. Nel Planner. Solo informazione: niente export.</span></span>
+<sc-if value="{{ ap.pe.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/PlannerEventi2" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,900px"></dc-import></sc-if>
+<a class="al-sis__riga-28 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ ap.pe.exp }}" onClick="{{ ap.pe.toggle }}">{{ ap.pe.l }}</a>
+<span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><a class="al-bottone al-bottone--contorno al-bottone--piccolo" href="Planner.dc.html?pianifica=eventi">Desktop ↗</a><a class="al-bottone al-bottone--contorno al-bottone--piccolo" href="Planner.dc.html?pianifica=eventi&amp;formato=telefono">Telefono ↗</a></span>
+</div>
+<span class="al-testo al-testo--nota al-testo--tenue">i componenti grandi si aprono a richiesta</span>
+
+</div>
+</section>
+
+<section class="al-colonna al-spazio-5" aria-label="Plugin N.I.N.A.">
+<div class="al-sis__riga-3"><span class="al-testo al-testo--piccolo al-testo--forte al-testo--tenue">4</span><span class="al-testo al-testo--titolo-grande al-testo--forte">Plugin N.I.N.A.</span></div>
+<div data-modo="scuro" class="al-sis__nina">
+<span class="al-testo al-testo--piccolo al-testo--tenue al-sis__nota">Solo scuro, accento ambra, un livello di carte; niente vetro né sfocature (WPF). Dati: <code>componenti/nina.js</code>. Pagine: Stanotte NINA v2, stati, riquadro.</span>
+<div class="al-colonna al-spazio-3"><b class="al-testo al-testo--grande al-testo--forte">Linea del tempo della notte<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/NinaLinea</span></b><span class="al-testo al-testo--piccolo al-testo--tenue al-sis__nota">Crepuscoli, una barra per fascia coi colori dei suoi filtri a strisce (dentro la fascia i filtri girano), i loro nomi sotto, la Luna, le velature, le ore; di notte il segno «ora».</span>
+<div class="al-sis__nina-carta al-sis__nina-carta--linea"><dc-import name="componenti/NinaLinea" linea="{{ nina.linea }}" hint-size="100%,138px"></dc-import></div></div>
+<div class="al-colonna al-spazio-3"><b class="al-testo al-testo--grande al-testo--forte">Blocco della notte<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/NinaBlocco</span></b><span class="al-testo al-testo--piccolo al-testo--tenue al-sis__nota">Chiuso: orario, oggetto, totali per filtro senza «poi», avvisi gialli. Aperto: per fascia orario e motivo, i filtri come pulsanti accesi o spenti con le pose, le impostazioni discrete, «Cambio target alle», «Dividi in due fasce», «Salta». In corso: l’avanzamento per filtro.</span>
+<div class="al-sis__nina-carta al-sis__nina-carta--blocco"><dc-import name="componenti/NinaBlocco" b="{{ nina.aperto }}" stato="aperto" primo="{{ true }}" hint-size="100%,420px"></dc-import><dc-import name="componenti/NinaBlocco" b="{{ nina.chiuso }}" stato="chiuso" hint-size="100%,120px"></dc-import></div>
+<div class="al-sis__nina-carta al-sis__nina-carta--blocco"><dc-import name="componenti/NinaBlocco" b="{{ nina.corso }}" stato="in corso" primo="{{ true }}" hint-size="100%,160px"></dc-import></div></div>
+<div class="al-colonna al-spazio-3"><b class="al-testo al-testo--grande al-testo--forte">Avanzamento per filtro<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/NinaAvanzamento</span></b><span class="al-testo al-testo--piccolo al-testo--tenue al-sis__nota">«L 8/34» per filtro, col nome sempre accanto al colore: in riga nei blocchi, a barre nel riquadro e nella notte in corso.</span>
+<div class="al-sis__nina-carta al-sis__nina-carta--colonna"><dc-import name="componenti/NinaAvanzamento" righe="{{ nina.avanz }}" forma="riga" hint-size="100%,20px"></dc-import><div class="al-sis__stretto"><dc-import name="componenti/NinaAvanzamento" righe="{{ nina.avanz }}" forma="barre" colonne="{{ 2 }}" hint-size="100%,60px"></dc-import></div></div></div>
+</div>
+</section>
+
+<footer class="al-sis__blocco-23 al-testo al-testo--piccolo al-testo--tenue">Animazioni (vedi DECISIONI): curve che si disegnano in 0,8 s al cambio vista, carte che entrano in fila a 60 ms, puntatore con 0,16 s di ritardo, anelli e barre che si riempiono una volta. Nulla su pillole, menu e calendario. Tutto fermo col movimento ridotto.</footer>
+
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;'scuro' | 'chiaro'&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
+class Component extends DCLogic {
+  state = { zoom: 1 };
+  frameRef = el => {
+    if (this._ro) { this._ro.disconnect(); this._ro = null; }
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    this._ro = new ResizeObserver(() => { const z = Math.min(1, el.clientWidth / 1312); if (Math.abs(z - this.state.zoom) > 0.002) this.setState({ zoom: z }); });
+    this._ro.observe(el);
+  };
+  componentWillUnmount() { this._ro && this._ro.disconnect(); this._alw && clearInterval(this._alw); }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati && window.ALnina; if (ok()) return true;
+    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'nina.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + (f === 'nina.js' ? '?v86' : '?v116'); s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  apri = k => e => { e.preventDefault(); this.setState(st => ({ ap: { ...(st.ap || {}), [k]: !(st.ap || {})[k] } })); };
+  mfToggle = e => { e.preventDefault(); this.setState(st => ({ mfOn: !st.mfOn })); };
+  renderVals() {
+    if (!this.alPronto()) return { pronto: false };
+    const SO = ALsoglie;
+    // La fonte dei token è il foglio (astrolog.css); tema.js rimanda coi var(--…), AL.hexDi ne legge il valore
+    const tema = AL.tema;
+    const modo = this.props.modo || 'scuro', accento = this.props.accento ?? 'ambra · blu notte';
+    const t = tema(modo, accento); t.pal1 = t.pal[1]; t.FC0 = t.FC[0]; t.FC2 = t.FC[2];
+    const MODES = ['scuro', 'chiaro'], ACCS = AL.ACCENTI;
+    const all = []; MODES.forEach(m => ACCS.forEach(a => all.push({ m, a, t: tema(m, a) })));
+    const combos = all.map(c => ({ m: c.m, a: c.a.split(' · ')[0], ow: c.m === modo && c.a === accento ? '1.5px' : '0' }));
+    const TOK = [
+      ['pagina', 'page', 'dietro il telaio'], ['telaio', 'frame', 'fondo dell\u0027app'], ['carta', 'card', 'fondo delle carte'], ['carta2', 'card2', 'carta interna, binari'],
+      ['linea', 'line', 'separatori, contorni'], ['testo', 'text', 'testo principale'], ['tenue', 'muted', 'etichette, note'],
+      ['attivo', 'navOn', 'primario, scelta attiva'], ['su attivo', 'navOnFg', 'testo sul primario'], ['accento', 'accent', 'curva principale, anello'], ['su accento', 'calOnFg', 'testo sull\u0027accento'],
+      ['barre anno', 'monthBar', 'mesi passati'], ['binario', 'track', 'sotto barre e anelli'], ['spento', 'sparkOff', 'fuori dal buio, futuro'], ['riquadro', 'tipBg', 'valori sul grafico'],
+      ['avviso', 'warn', 'segno "!"'], ['male', 'bad', 'barrette ✕'], ['da confermare', 'todoBg', 'numero che pulsa'],
+      ['verdetto buono', 'p0', 'fondo · testo'], ['verdetto incerto', 'p1', 'fondo · testo'], ['verdetto non adatto', 'p2', 'fondo · testo'] ];
+    const toks = TOK.map(([n, k, d]) => ({ n, d, cells: all.map(c => { if (k[0] === 'p' && /\d/.test(k[1])) { const p = c.t.pills[+k[1]]; return { bg: 'linear-gradient(90deg,' + p[0] + ' 50%,' + p[1] + ' 50%)', hex: p[1] }; } const v = c.t[k]; return { bg: AL.hexDi(v, c.m, c.a), hex: AL.hexDi(v, c.m, c.a) }; }) }));
+    const lum = h => { const n = parseInt(h.slice(1), 16); const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); };
+    const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const nf = v => v.toFixed(1).replace('.', ',') + ':1';
+    const mix = (fg, o, bg) => { const a = parseInt(fg.slice(1), 16), b = parseInt(bg.slice(1), 16), ch = sh => Math.round(((a >> sh) & 255) * o + ((b >> sh) & 255) * (1 - o)); return '#' + [16, 8, 0].map(sh => ch(sh).toString(16).padStart(2, '0')).join(''); };
+    let gmin = 99;
+    const contrast = all.map(c => { const T = c.t;
+      const P = [['testo su carta', T.text, T.card], ['tenue su carta', T.muted, T.card], ['tenue su carta2', T.muted, T.card2], ['tenue su telaio', T.muted, T.frame], ['su attivo', T.navOnFg, T.navOn], ['su accento', T.calOnFg, T.calOn],
+        ['verdetto buono', T.pills[0][1], T.pills[0][0]], ['verdetto incerto', T.pills[1][1], T.pills[1][0]], ['verdetto non adatto', T.pills[2][1], T.pills[2][0]], ['da confermare', T.todoFg, T.todoBg], ['testo su carta2', T.text, T.card2], ['segno di avviso', T.warnFg, T.warn], ['casella scelta', T.card, T.text], ['tenue sulla casella scelta', mix(T.dk ? '#0d0d10' : '#ffffff', 0.72, T.text), T.text], ['su protagonista', T.hPillFg, T.hPill]].map(([n, a, b]) => ({ n, r: cr(AL.hexDi(a, c.m, c.a), AL.hexDi(b, c.m, c.a)) }));
+      const w = P.reduce((m, p) => p.r < m.r ? p : m); gmin = Math.min(gmin, w.r); const ok = w.r >= 4.5;
+      return { combo: c.m + ' · ' + c.a.split(' · ')[0], pair: w.n, r: nf(w.r), v: ok ? 'passa' : 'sotto', e: ok ? 'buona' : 'non adatta' }; });
+    const cMinL = (gmin >= 4.5 ? '✓ ' : '✕ ') + 'minimo ' + nf(gmin);
+    const fixed = [
+      { n: 'Filtri', items: ['l', 'r', 'g', 'b', 'ha', 'hb', 'oiii', 'sii', 'colori-lp', 'colori-uvir'].map(k => { const x = AL.tinta(t, k); return { l: AL.FD[k][0], c: x.bg, h: x.bg }; }) },
+      { n: 'Filtri a più bande: strisce oblique da 3 px delle loro tinte', items: ['colori', 'ha-oiii', 'sii-oiii', 'tri', 'quad'].map(k => ({ l: AL.FD[k][0], h: '', c: AL.tinta(t, k).bg })).concat([{ l: 'filtro sconosciuto', h: 'vuoto, tratteggiato', c: 'transparent', b: AL.tinta(t, 'ignoto').bd }, { l: 'nessun filtro', h: 'tenue', c: AL.tinta(t, 'senza').bg }]) },
+      { n: 'Pianeti', items: [['Mercurio', t.pl[4]], ['Venere', t.pl[3]], ['Marte', t.pl[2]], ['Giove', t.pl[1]], ['Saturno', t.pl[0]], ['Urano', t.pl[5]], ['Nettuno', t.pl[6]]].map(([l, c]) => ({ l, c, h: c })) },
+      { n: 'Tipi della Ricerca e degli eventi (barretta dei blocchi nel Piano della notte)', items: [['Esopianeta', t.tipi.exo], ['Binaria a eclisse', t.tipi.ecl], ['Variabile · AAVSO', t.tipi.var], ['NEO', t.tipi.neo], ['Supernova', t.tipi.sn], ['Cometa', t.tipi.cometa], ['Evento a ora fissa', t.tipi.evento]].map(([l, c]) => ({ l, c, h: c })) },
+      { n: 'Curve dei progetti (dopo l\u0027accento)', items: t.pal.slice(1).map((c, i) => ({ l: String(i + 2), c, h: c })) },
+      { n: 'Luna e Sole', items: [['Luna, linea', AL.LUNA.line], ['disco', AL.LUNA.lit], ['ombra', AL.LUNA.dark], ['Sole', AL.SOLE]].map(([l, c]) => ({ l, c, h: c })) } ];
+    fixed.forEach(g => g.items.forEach(i => { i.b = i.b || '0'; i.h = i.h ?? i.c; }));
+    const type = [['numero-enorme', 'Numero protagonista', '6 ore'], ['numero-grande', 'Numero di carta', '128 h 40'], ['numero', 'Titolo di pagina · numero di card', '1,4″'], ['titolo-grande', 'Titolo grande · numero medio', 'Meteo della notte'], ['titolo', 'Titolo di carta', 'Progetti in corso'],
+      ['grande', 'Valore nelle tessere · sottotitolo', '2,41″'], ['medio', 'Nome in evidenza', 'IC 1396'], ['testo', 'Testo', 'IC 1396 · banda stretta'], ['piccolo', 'Testo secondario', 'Previsione del 30 settembre, 18:05'], ['nota', 'Nota · riga sotto', 'di posa stanotte'], ['micro', 'Etichetta minima', 'transito']]
+      .map(([k, n, ex]) => ({ n, ex, cls: 'al-testo al-testo--' + k, spec: 'al-testo--' + k + ' · ' + getComputedStyle(document.documentElement).getPropertyValue('--t-' + k).trim() }));
+    const sizes = [
+      { n: 'Telaio', d: 'margine pagina 40 · interno 24', v: '36', r: '14px' },
+      { n: 'Carta', d: 'interno 28 (24 se stretta) · telefono 24 / 20', v: '28', r: '11px' },
+      { n: 'Carta interna, card meteo', d: 'interno 18', v: '22', r: '9px' },
+      { n: 'Riquadri piccoli', d: 'scheda notte, menu, riquadro valori', v: '16–18', r: '7px' },
+      { n: 'Giorno, voce di menu', d: 'calendario 12 · voce 14', v: '12–14', r: '5px' },
+      { n: 'Pillola, barre', d: 'sempre piena', v: '999', r: '15px' },
+      { n: 'Griglia desktop', d: '12 colonne', v: 'spazio 16', r: '0' },
+      { n: 'Dentro le carte', d: 'fra blocchi 18 · fra righe 12', v: '12–18', r: '0' },
+      { n: 'Telefono', d: 'margini e spazi', v: '12', r: '0' },
+      { n: 'Bersaglio sul telefono', d: 'minimo, anche le pillole', v: '44', r: '0' } ];
+    const IC = { dash: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z', notti: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', arch: 'M4 5h16v4H4zM5 9v10h14V9M10 13h4', met: 'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z', altro: 'M5 12h.01M12 12h.01M19 12h.01',
+      plan: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', carta: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z', attr: 'M3 14l12-6 2 4-12 6zM15 8l3-1.5 2 4-3 1.5M9 16l-2 5M11 15l2 6', imp: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+      sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', proj: 'M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', stat: 'M5 20v-9M12 20V5M19 20v-7M3 20h18' };
+    const dk = modo === 'scuro';
+    const modeIcon = dk ? IC.sun : IC.notti;
+    const navDesk = ['Dashboard', 'Notti', 'Archivio', 'Progetti', 'Statistiche', 'Meteo', 'Altro ▾'].map((l, i) => ({ l, bg: i === 0 ? t.hPill : 'transparent', fg: i === 0 ? t.hPillFg : t.muted, px: i === 0 ? '18px' : '11px', fw: i === 0 ? 500 : 400 }));
+    const cols = Array.from({ length: 12 }, (_, i) => String(i + 1));
+    const menus = [
+      { n: 'Altro', d: 'le pagine meno usate; si scorre con le frecce, Esc chiude', items: [
+        { l: 'Planner', s: 'il cielo e cosa riprendere: cielo profondo, Sistema solare, eventi', d: IC.carta }, { l: 'Attrezzatura', s: 'telescopi, camere, filtri', d: IC.attr }] },
+      { n: 'Impostazioni', d: 'azioni rapide; il selettore dei temi sta in Tutte le impostazioni', items: [
+        { l: 'Scansiona', s: 'ultima scansione oggi, 07:12', d: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4' }, { l: 'Modo automatico', s: 'scuro dal tramonto all\u0027alba', d: 'M12 3a9 9 0 1 0 0 18V3z' }, { l: 'Tutte le impostazioni', s: 'siti, tema, cartelle, servizi', d: IC.imp }] } ];
+    menus.forEach(m => m.items.forEach((i, k) => { i.bg = k === 0 ? t.card2 : 'transparent'; }));
+    const tn = (on) => [['Dashboard', IC.dash], ['Notti', IC.notti], ['Archivio', IC.arch], ['Meteo', IC.met], ['Altro', IC.altro]].map(([l, d], i) => ({ l, d, bg: i === on ? t.card2 : 'transparent', fg: i === on ? t.text : t.muted }));
+    const telAltro = [['Progetti', IC.proj], ['Statistiche', IC.stat], ['Planner', IC.carta], ['Attrezzatura', IC.attr], [dk ? 'Passa al modo chiaro' : 'Passa al modo scuro', modeIcon], ['Impostazioni', IC.imp]].map(([l, d]) => ({ l, d }));
+    const frameRules = [
+      'La barra non cambia da una pagina all\u0027altra: cambia solo la voce accesa (aria-current).',
+      'In vista sei pagine; Planner (con la Carta del cielo dentro: una casa sola), Piano della notte, Selezione dei frame e Attrezzatura stanno in Altro.',
+      'A destra, in quest\u0027ordine: Stanotte col sito (apre sito, Luna e meteo della notte; senza sito porta ad aggiungerlo), Da confermare (sparisce se non c\u0027è nulla), Cerca (Ctrl K), modo, Impostazioni.',
+      'I menu si aprono 10–12 px sotto il bottone, larghi 260–320, e si chiudono cliccando fuori o con Esc.',
+      'Sul telefono la barra in basso tiene le quattro pagine più usate più Altro; la pagina corrente ha il fondo carta2.',
+      'Il contenuto non scorre sotto le barre: in alto sticky col fondo del telaio, in basso margine di 96.' ];
+    const esiti = [[0, '✓ buona'], [1, '! incerta'], [2, '✕ non adatta']].map(([k, l]) => ({ l, bg: t.pills[k][0], fg: t.pills[k][1] })).concat([{ l: '? senza meteo', bg: t.card2, fg: t.text }]);
+    const seg1 = [{ l: 'Notte', sel: true }, { l: 'Progetti' }, { l: 'Sistema solare' }], seg2 = [{ l: 'Luna', sel: true }, { l: 'Sole' }];
+    const pilF = [{ l: 'Hα', tinta: 'ha', c: '6', sel: true }, { l: 'OIII', tinta: 'oiii', c: '5' }, { l: 'quad band', tinta: 'quad', c: '1' }, { l: 'Filtro non indicato', tinta: 'ignoto', c: '1' }, { l: 'SII', tinta: 'sii', c: '0', no: true }];
+    const pilS = [{ l: 'umidità %', colore: t.pal[2], sel: true }, { l: 'condensa', colore: t.pal[1], sel: true }, { l: 'vento' }, { l: 'seeing', no: true, titolo: 'Sotto le nuvole non si misura' }];
+    const pilL = [{ l: 'Hα + OIII', linea: AL.linea(t, 'ha-oiii'), c: '58', sel: true }, { l: 'quad band', linea: AL.linea(t, 'quad'), c: '71', sel: true }];
+
+    // Esempio del Modulo: un'ottica nuova, coi due blocchi e il rapporto focale calcolato
+    const fx = (k, lab, v, o) => ({ id: 'si-' + k, lid: 'sil-' + k, lab, col: 'auto', orig: '', testo: false, tendina: false, pillole: null, calc: null, azione: null, v: '', ...o, ...(v != null ? { testo: true, v, on: () => {} } : {}) });
+    const modEs = { al: 'Nuovo strumento', titolo: 'Nuovo strumento', disco: null, tipi: null, modo, accento, formato: 'desktop', bg: t.card2, sub: t.card, cs: modo === 'scuro' ? 'dark' : 'light', rad: 'var(--r-5)', pad: 'var(--s-6)', hfs: 'var(--t-grande)', sh: 'none',
+      tipo: { l: 'ottica', ic: 'M2.8 11.2l12.6-4.4 1.4 4-12.6 4.4zM15.4 6.8l3.6-1.2 1.9 5.3-3.6 1.3M9 13.6l-2.6 7.2M10.6 13l3 7.8M5.6 20.8h9', cambia: e => e.preventDefault() },
+      blocchi: [{ titolo: 'nome e modello', riass: '3 di 4 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, bg: t.card, pad: 'var(--s-5) var(--s-6) var(--s-6)', col: 'auto', campi: [fx('n', 'Nome', 'Sharpstar 61EDPH III', { col: '1 / -1' }), fx('m', 'Marca', 'Sharpstar'), fx('mo', 'Modello', '61EDPH III')] },
+        { titolo: 'dati tecnici', riass: '2 di 3 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, bg: t.card, pad: 'var(--s-5) var(--s-6) var(--s-6)', col: 'auto', campi: [fx('a', 'Apertura (mm)', '61'), fx('f', 'Focale nativa (mm)', '275'), fx('rf', 'Rapporto focale', null, { orig: 'calcolato', calc: { v: 'f/4.5', c: t.text, td: 'underline dotted', fs: 'var(--t-medio)' } })] }],
+      righe: [], errore: '', perche: '', tipiCols: 'repeat(5,minmax(0,1fr))', bCols: 'repeat(2,minmax(0,1fr))', fs: '15px', hit: '40px',
+      salva: { l: 'Salva', op: 1, cur: 'pointer', on: e => e.preventDefault() }, annulla: e => e.preventDefault(), gPos: 'static', gBg: 'transparent', gPad: '0', gMar: '0', gSh: 'none' };
+    const skEs = [{ h: '180px', pad: 'var(--s-6)', gap: 'var(--s-4)', blocchi: [{ riga: [{ h: '28px', w: '45%' }, 'Caricamento…'], tra: true }, { h: '44px', w: '35%' }, { flex: '1' }] }];
+    const calLuna = [{ d: 9, segno: '●' }, { d: 24, segno: '○' }, { d: 27, stella: true, on: () => {} }, { d: 19, stella: true, sel: true, on: () => {} }], calBuone = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+    const calNotti = [{ d: 13, esiti: [0] }, { d: 16, esiti: [2] }, { d: 19, esiti: [0, 0] }, { d: 20, esiti: [1] }, { d: 22, esiti: [-1] }, { d: 24, esiti: [0] }, { d: 27, esiti: [-1] }, { d: 28, esiti: [-1] }, { d: 29, esiti: [-1], sel: true }];
+    const filEs = [['l', 65, 1.1], ['r', 37, 0.6], ['g', 37, 0.6], ['b', 37, 0.6], ['ignoto', 9, 0.2]], filEs2 = [['sii-oiii', 14, 0.7], ['tri', 8, 0.4], ['colori-uvir', 10, 0.5]];
+    const filGr = [{ l: 'Sito', opz: [{ l: 'Cima Ekar', c: '6', sel: true }, { l: 'Casa', c: '4' }] }, { l: 'Filtri', opz: [{ l: 'Hα', tinta: 'ha', c: '2', sel: true }, { l: 'quad band', tinta: 'quad', c: '1' }, { l: 'SII', tinta: 'sii', c: '0', no: true }] }];
+    const dark = i => i >= 3 && i <= 11;
+    const cellsOf = (d, q) => { const mn = Math.min(...d), mx = Math.max(...d); return d.map((x, i) => ({ h: (mx === mn ? 55 : 25 + (x - mn) / (mx - mn) * 75) + '%', bg: !dark(i) ? t.sparkOff : t.pills[q(x)][1] })); };
+    const meteoEx = [
+      { k: 'Nuvole', v: '16', u: '%', note: 'media nel buio · picco 40% tra le 05 e le 06', s: 0, verdict: '✓ buona', hl: false, d: [5,8,10,10,8,6,8,12,16,22,26,40,30,20], q: SO.esito.nuvole },
+      { k: 'Condensa', v: '1', u: '°C', note: 'temperatura meno punto di rugiada · sotto 3 °C dalle 01', s: 1, verdict: '! incerta', hl: false, d: [6,5,4.5,4,3.6,3.2,3.1,2.8,2,1.5,1,0.8,0.7,1], q: SO.esito.condensa } ]
+      .map(m => ({ ...m, verdict: m.verdict.slice(2), cells: cellsOf(m.d, m.q), pBg: t.pills[m.s][0], pFg: t.pills[m.s][1], ring: m.hl ? t.spark : 'transparent' }));
+    const projRing = 'conic-gradient(' + t.ring + ' 0 72%, ' + t.track + ' 72% 100%)';
+    const segs = [['Hα 6 h 10', t.FC[0], 30.8], ['OIII 5 h', t.FC[1], 25], ['SII 3 h 10', t.FC[2], 15.8]].map(([l, c, w]) => ({ l, c, w: w + '%' }));
+    const FD = [36, 30, 13, 11, 10], fcol = [t.FC[0], t.FC[1], t.FC[3], t.FC[2], t.FC[4]];
+    let a0 = 0; const filterRing = 'conic-gradient(' + FD.map((p, j) => { const s0 = a0; a0 += p; return fcol[j] + ' ' + s0 + '% ' + (a0 - 0.6) + '%, ' + t.card + ' ' + (a0 - 0.6) + '% ' + a0 + '%'; }).join(', ') + ')';
+    const hatch = AL.tratteggio;
+    const mh = [9,12,20,17,13,8,16,19,14.7,0,0,0], mh25 = [7,10,15,19,16,11,14,22,17,12,6,4];
+    const months = ['g','f','m','a','m','g','l','a','s','o','n','d'].map((l, i) => ({ l, gh: (14 + mh25[i] / 20 * 72) + '%', h: (i > 8 ? 40 : 14 + mh[i] / 20 * 72) + '%', bg: i > 8 ? hatch(t.sparkOff) : i === 8 ? t.calOn : t.monthBar, ring: i > 8 ? t.sparkOff : 'transparent' }));
+    const missing = ['Nuvole', 'Seeing', 'Jet stream'];
+    const legend = [{ n: 'Trasparenza della notte', c: t.accent, note: '' }, { n: 'Luna', c: AL.LUNA.line, note: 'sorge 23:40' }, { n: 'Saturno', c: t.pl[0], note: 'tramonta 04:30' }];
+    const rgba = AL.rgba;
+    const bandKey = ['giorno', 'crepuscolo civile', 'nautico', 'astronomico', 'buio'].map((n, k) => ({ n, bg: rgba(t.band.c, t.band.o[k]) }));
+    const tipRows = [{ n: 'Trasparenza', c: t.accent, v: '82' }, { n: 'Luna', c: AL.LUNA.line, v: 'sotto l\u0027orizzonte' }];
+    const pillRows = [...['media', 'piccola', 'minima', 'micro'].map(d => ({ d, items: [[0, 'buona'], [1, 'incerta'], [2, 'non adatta'], ['mancante', 'senza meteo'], ['neutra', '◐ banda stretta']].map(([e, l]) => ({ e, l })) })),
+      { d: 'stati', items: [['scelta', '● da applicare'], ['contorno', '○ senza risposta'], ['contorno accento', '◐ cambiata'], ['avviso', 'avviso'], ['spenta', 'spenta']].map(([e, l]) => ({ e, l })) }];
+    // Mattoni delle Notti (copie, come nella pagina)
+    const mfOn = !!this.state.mfOn, mfExp = mfOn ? 'true' : 'false', mfL = mfOn ? 'Chiudi il componente vero' : 'Apri il componente vero', mfToggle = this.mfToggle;
+    const ap = Object.fromEntries(['fi', 'ce', 'ri', 'fr', 'ss', 'ps', 'pe'].map(k => { const on = !!(this.state.ap || {})[k]; this._ap = this._ap || {}; this._ap[k] = this._ap[k] || this.apri(k); return [k, { on, exp: on ? 'true' : 'false', l: on ? 'Chiudi il componente vero' : 'Apri il componente vero', toggle: this._ap[k] }]; }));
+    // v86: i tre mattoni del plugin N.I.N.A., coi dati finti di ALnina
+    const nN = window.ALnina.notte({ aperto: 'ngc6888' }), nC = window.ALnina.notte({ corso: true });
+    const nina = { linea: nN.linea, aperto: { ...nN.blocchi[0], primo: true }, chiuso: nN.blocchi[1], corso: { ...nC.blocchi[2], primo: true }, avanz: nC.blocchi[2].avanz };
+    const contEs = [{ l: '12', menoL: 'Un frame in meno', piuL: 'Un frame in più' }], contEs2 = [{ l: '1', menoNo: true, menoL: 'Un frame in meno', piuL: 'Un frame in più' }];
+    const elencoEs = [{ l: 'RedCat 51 · ASI 2600MM', sub: 'mono · ruota 7 filtri', sel: true }, { l: 'Esprit 100 · ASI 533MC', sub: 'a colori · senza ruota' }];
+    const cieloEs = [{ l: 'Costellazioni', sel: true, pallino: 'var(--accento)' }, { l: 'Via Lattea', pallino: 'transparent', pallinoBordo: '1.5px solid var(--tenue)' }, { l: 'Nomi', sel: true, pallino: 'var(--accento)' }];
+    const anelloSeg = FD.map((v, j) => ({ v, c: fcol[j] }));
+    return { contEs, contEs2, elencoEs, cieloEs, anelloSeg, nina, ap, mfOn, mfExp, mfL, mfToggle, pronto: true, modo, accento, pillRows, tipRows, frameRef: this.frameRef, zoom: this.state.zoom, t, modoL: modo, accL: accento, combos, toks, contrast, cMinL, fixed, type, sizes, modeIcon, navDesk, cols, menus, navTel: tn(0), navTelAltro: tn(4), telAltro, frameRules,
+      esiti, seg1, seg2, pilF, pilL, pilS, skEs, modEs, calLuna, calBuone, calNotti, filEs, filEs2, filGr, meteoEx, projRing, segs, filterRing, months, missing, legend, bandKey };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<figure role="img" aria-label="{{ L.aria }}" style="margin:0;position:relative;height:{{ L.alto }};font-family:var(--carattere)">
+<span aria-hidden="true" style="position:absolute;top:20px;bottom:22px;left:{{ L.crep1.x }};width:{{ L.crep1.w }};background:var(--carta-2);border-radius:8px 0 0 8px"></span><span aria-hidden="true" style="position:absolute;top:20px;bottom:22px;left:{{ L.crep2.x }};width:{{ L.crep2.w }};background:var(--carta-2);border-radius:0 8px 8px 0"></span>
+<sc-for list="{{ L.nomi }}" as="n" hint-placeholder-count="3"><span style="position:absolute;top:22px;left:{{ n.x }};width:{{ n.w }};padding:0 6px;box-sizing:border-box;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.n }}</span></sc-for>
+<sc-for list="{{ L.seg }}" as="s" hint-placeholder-count="3"><span title="{{ s.t }}" style="position:absolute;top:{{ s.top }};height:{{ s.h }};left:{{ s.x }};width:{{ s.w }};box-sizing:border-box;border-right:2px solid var(--carta);border-radius:3px;background:{{ s.bg }}"></span></sc-for>
+<sc-for list="{{ L.flt }}" as="f" hint-placeholder-count="3"><span style="position:absolute;top:64px;left:{{ f.x }};width:{{ f.w }};padding:0 6px;box-sizing:border-box;font-size:12px;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ f.l }}</span></sc-for>
+<sc-if value="{{ L.luna }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:86px;height:8px;left:{{ L.luna.x }};width:{{ L.luna.w }};border-radius:4px;background:var(--luna-chiara);opacity:.55"></span><span style="position:absolute;top:96px;left:{{ L.luna.x }};padding-left:2px;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--tenue);white-space:nowrap"><dc-import name="componenti/NinaIcona" nome="luna" dim="{{ 12 }}" colore="currentColor" hint-size="12px,12px"></dc-import>{{ L.luna.l }}</span></sc-if>
+<sc-if value="{{ L.vel }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position:absolute;top:8px;left:{{ L.vel.x }};width:{{ L.vel.w }};height:0;border-top:2px dashed var(--incerto-testo)"></span><span style="position:absolute;top:-4px;left:{{ L.vel.x }};transform:translateX(4px);font-size:12px;color:var(--incerto-testo);white-space:nowrap">{{ L.vel.l }}</span></sc-if>
+<sc-for list="{{ L.ore }}" as="h" hint-placeholder-count="6"><span style="position:absolute;bottom:0;left:{{ h.x }};transform:translateX(-50%);font-size:12px;color:var(--tenue);font-variant-numeric:tabular-nums">{{ h.h }}</span></sc-for>
+<span style="position:absolute;bottom:0;left:0;font-size:12px;color:var(--tenue)">crepuscolo</span>
+<sc-if value="{{ L.ora }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:14px;bottom:22px;left:{{ L.ora.x }};width:2px;margin-left:-1px;background:var(--accento)"></span><span style="position:absolute;top:-4px;left:{{ L.ora.x }};transform:translateX(-50%);padding:0 4px;border-radius:4px;background:var(--carta);font-size:12px;font-weight:600;color:var(--accento)">ora {{ L.ora.h }}</span></sc-if>
+</figure>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":140},"linea":{"editor":null,"tsType":"object"}}'>
+// Mattone «Linea del tempo della notte» (plugin N.I.N.A., v86): crepuscoli, una barra per fascia coi colori dei suoi filtri a strisce (i filtri girano), i nomi dei filtri sotto, Luna, velature, ore, «ora».
+class Component extends DCLogic {
+  renderVals() { const L = this.props.linea || { aria: '', crep1: {}, crep2: {}, nomi: [], seg: [], flt: [], luna: null, vel: null, ore: [], ora: null, alto: '138px' }; return { L }; }
+}
+</script>
+</body>
+</html>

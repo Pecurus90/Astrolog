@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="icon" type="image/svg+xml" sizes="any" href="icona.svg"><link rel="icon" type="image/svg+xml" sizes="16x16" href="icona-16.svg"><style>[data-sc-name^="componenti/"]{display:contents}@keyframes alSpin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){[style*="alSpin"]{animation:none!important}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></helmet>
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ solo }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ app.ok }}" hint-placeholder-val="{{ true }}">{{ contenuto }}</sc-if><sc-if value="{{ app.car }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Scheletro" formato="{{ app.fmt }}" carte="{{ app.sk }}" testo="Caricamento…" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px"></dc-import></sc-if><sc-if value="{{ app.err }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="pagina" formato="{{ app.fmt }}" segno="!" titolo="AstroLog non risponde, riprova" testo="{{ app.testo }}" azione="Riprova" on-azione="{{ app.riprova }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px"></dc-import></sc-if></sc-if>
+<sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-telaio__blocco-2" ref="{{ rif }}" data-screen-label="{{ etichetta }}" data-cornice="{{ corniceA }}" data-sfondo="{{ sfondo }}" style="min-height:{{ minH }};padding:{{ pagePad }};min-width:{{ minW }};height:{{ pn.h }};overflow:{{ pn.o }}">
+<div class="al-c-telaio__colonna-1 al-testo al-testo--testo al-testo--pieno al-c-telaio__blocco-6" style="max-width:{{ pn.mw }};border-radius:{{ pn.r }};padding:{{ pn.pad }};gap:{{ pn.gap }};height:{{ pn.hc }}">
+<header class="al-c-telaio__riga-1 al-c-telaio__blocco-7" style="min-height:{{ pn.hh }}"><div class="al-c-telaio__testa">
+<div class="al-riga al-spazio-3 al-testo al-testo--titolo al-testo--forte" aria-label="AstroLog"><span class="al-c-telaio__tondo-1"><span class="al-c-telaio__tondo-2"></span></span><span class="al-c-telaio__marchio-t">AstroLog</span></div>
+<nav class="al-c-telaio__riga-3 al-testo al-testo--testo" aria-label="Navigazione principale">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="6"><a class="al-c-telaio__pillola-1 al-testo al-testo--tenue" href="{{ n.href }}" aria-current="{{ n.cur }}">{{ n.l }}</a></sc-for>
+<span class="al-comune__riga-34" data-menu="1"><a class="al-c-telaio__riga-5" href="#" onClick="{{ m.altroToggle }}" aria-haspopup="menu" aria-expanded="{{ m.altro }}" data-acceso="{{ m.altroSu }}">Altro<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">{{ m.altroChevP }}</svg></a>
+<sc-if value="{{ m.altro }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Menu" tipo="altro" sito="{{ sito }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="260px,190px"></dc-import></sc-if></span>
+</nav>
+<div class="al-c-telaio__riga-6">
+<span class="al-c-telaio__notte-ancora" data-menu="1"><a class="al-c-telaio__riga-7 al-spazio-3" href="{{ sn.href }}" onClick="{{ sn.on }}" aria-haspopup="dialog" aria-expanded="{{ m.notte }}" aria-label="{{ sn.aria }}"><span class="al-c-telaio__stanotte-t">{{ sn.etic }}</span><span class="al-c-telaio__stanotte-sito" title="{{ sito }}">{{ sitoT }}</span><span class="al-c-telaio__stanotte-giu" aria-hidden="true">{{ sitoF }}</span></a>
+<sc-if value="{{ m.notte }}" hint-placeholder-val="{{ false }}"><div class="al-c-telaio__notte" role="dialog" aria-label="Stanotte" data-menu="1">
+<span class="al-c-telaio__notte-testa"><b class="al-testo al-testo--medio al-testo--forte">{{ sn.tit }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ sn.luogo }}</span></span>
+<sc-for list="{{ sn.righe }}" as="r" hint-placeholder-count="3"><div class="al-c-telaio__notte-riga al-separato"><span class="al-c-telaio__notte-l al-testo al-testo--piccolo al-testo--tenue">{{ r.l }}</span><span class="al-c-telaio__notte-v al-testo al-testo--testo"><b>{{ r.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.s }}</span></span><sc-if value="{{ r.a }}" hint-placeholder-val="{{ false }}"><a href="{{ r.a.href }}" class="al-bottone al-bottone--testo al-bottone--piccolo">{{ r.a.l }}</a></sc-if></div></sc-for>
+<span class="al-c-telaio__notte-gesti al-separato"><a href="Meteo.dc.html" class="al-bottone al-bottone--pieno al-bottone--piccolo">Apri il Meteo ↗</a><a href="Piano della notte.dc.html" class="al-bottone al-bottone--contorno al-bottone--piccolo">Piano della notte ↗</a></span>
+</div></sc-if></span>
+<sc-if value="{{ daConf }}" hint-placeholder-val="{{ true }}"><span class="al-comune__blocco-8" data-menu="1"><a class="al-c-telaio__riga-8 al-testo al-testo--testo" href="#" onClick="{{ m.todoToggle }}" aria-haspopup="dialog" aria-expanded="{{ m.todo }}" aria-label="{{ todoAria }}"><svg class="al-fisso al-c-telaio__todo-segno" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6"></path></svg><span class="al-c-telaio__todo-t">Da confermare</span>{{ badge }}</a>
+<sc-if value="{{ m.todo }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/DaConfermare" modo="{{ modo }}" accento="{{ accento }}" hint-size="320px,330px"></dc-import></sc-if></span></sc-if>
+<a class="al-c-telaio__riga-9 al-testo al-testo--testo al-testo--tenue" href="#" onClick="{{ m.cercaToggle }}" aria-haspopup="dialog" aria-expanded="{{ m.cerca }}" title="Cerca · Ctrl K" aria-label="Cerca oggetto, notte, attrezzatura, sito o pagina"><svg class="al-fisso" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"></path></svg><span class="al-c-telaio__cerca-t">Cerca</span></a>
+<a class="al-c-telaio__tondo-3" href="#" onClick="{{ m.modeToggle }}" title="{{ m.modeL }}" aria-label="{{ m.modeL }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{ m.modeIconP }}</svg></a>
+<span class="al-c-telaio__riga-10" data-menu="1"><a class="al-c-telaio__tondo-4" href="#" onClick="{{ m.impToggle }}" aria-haspopup="menu" aria-expanded="{{ m.imp }}" title="{{ scanL }}" aria-label="{{ scanL }}" data-acceso="{{ m.impSu }}"><svg class="al-fisso" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>{{ scanSegno }}</a>
+<sc-if value="{{ m.imp }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Menu" tipo="impostazioni" scansione="{{ scan }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="290px,190px"></dc-import></sc-if></span>
+</div>
+</div></header>
+<sc-if value="{{ app.ok }}" hint-placeholder-val="{{ true }}">{{ contenuto }}</sc-if><sc-if value="{{ app.car }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Scheletro" formato="{{ app.fmt }}" carte="{{ app.sk }}" testo="Caricamento…" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px"></dc-import></sc-if><sc-if value="{{ app.err }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="pagina" formato="{{ app.fmt }}" segno="!" titolo="AstroLog non risponde, riprova" testo="{{ app.testo }}" azione="Riprova" on-azione="{{ app.riprova }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px"></dc-import></sc-if>
+</div>
+<sc-if value="{{ m.cerca }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Cerca" testo="{{ cercaQ }}" stato="{{ cercaStato }}" formato="desktop" statico="{{ false }}" on-chiudi="{{ m.cercaChiudi }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="0px,0px"></dc-import></sc-if>
+</div></sc-if>
+<sc-if value="{{ tel }}" hint-placeholder-val="{{ false }}"><div class="al-c-telaio__blocco-4" data-formato="telefono" ref="{{ rifA }}" data-sfondo="{{ A.sf }}" style="display:{{ A.d }};min-height:{{ A.mh }};padding:{{ A.pad }}"><div class="al-c-telaio__blocco-5" style="display:{{ A.id }};width:{{ A.w }};height:{{ A.h }};border-radius:{{ A.r }};box-shadow:{{ A.sh }};transform:{{ A.tf }};overflow:{{ A.oh }}"><div style="display:{{ A.id }};height:{{ A.ih }};overflow-y:{{ A.ov }}"><div class="al-c-telaio__colonna-2 al-testo al-testo--testo al-testo--pieno" ref="{{ rif }}" data-screen-label="{{ etichetta }}" style="min-height:{{ minH }}">
+<header class="al-c-telaio__riga-11">
+<span class="al-c-telaio__tondo-5" aria-label="AstroLog"><span class="al-c-telaio__tondo-6"></span></span>
+<a class="al-c-telaio__riga-12" href="{{ sn.href }}" onClick="{{ sn.on }}" data-menu="1" aria-haspopup="dialog" aria-expanded="{{ m.notte }}" aria-label="{{ titoloTel }} · {{ sn.aria }}"><b class="al-c-telaio__testo-1 al-testo al-testo--medio al-testo--forte al-testo--pieno al-testo--compatto">{{ titoloTel }}</b><span class="al-c-telaio__riga-14 al-testo al-testo--nota al-testo--tenue" title="{{ sito }}"><span class="al-c-telaio__testo-2">{{ sitoT }}</span><span class="al-fisso" aria-hidden="true">{{ sitoF }}</span></span></a>
+<span class="al-flessibile"></span>
+<sc-if value="{{ daConf }}" hint-placeholder-val="{{ true }}"><a class="al-c-telaio__riga-13 al-testo al-testo--piccolo" href="Da confermare.dc.html" aria-label="{{ todoAria }}"><svg class="al-fisso" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6"></path></svg>{{ badge }}</a></sc-if>
+<a class="al-c-telaio__tondo-7" href="#" onClick="{{ m.cercaToggle }}" aria-haspopup="dialog" aria-expanded="{{ m.cerca }}" aria-label="Cerca"><svg class="al-fisso" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"></path></svg></a>
+</header>
+<sc-if value="{{ m.notte }}" hint-placeholder-val="{{ false }}"><div class="al-c-telaio__notte al-c-telaio__notte--tel" role="dialog" aria-label="Stanotte" data-menu="1">
+<span class="al-c-telaio__notte-testa"><b class="al-testo al-testo--medio al-testo--forte">{{ sn.tit }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ sn.luogo }}</span></span>
+<sc-for list="{{ sn.righe }}" as="r" hint-placeholder-count="3"><div class="al-c-telaio__notte-riga al-separato"><span class="al-c-telaio__notte-l al-testo al-testo--piccolo al-testo--tenue">{{ r.l }}</span><span class="al-c-telaio__notte-v al-testo al-testo--testo"><b>{{ r.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.s }}</span></span><sc-if value="{{ r.a }}" hint-placeholder-val="{{ false }}"><a href="{{ r.a.href }}" class="al-bottone al-bottone--testo al-bottone--piccolo">{{ r.a.l }}</a></sc-if></div></sc-for>
+<span class="al-c-telaio__notte-gesti al-separato"><a href="Meteo.dc.html" class="al-bottone al-bottone--pieno al-bottone--piccolo">Apri il Meteo ↗</a><a href="Piano della notte.dc.html" class="al-bottone al-bottone--contorno al-bottone--piccolo">Piano della notte ↗</a></span>
+</div></sc-if>
+<main class="al-c-telaio__colonna-3"><sc-if value="{{ app.ok }}" hint-placeholder-val="{{ true }}">{{ contenuto }}</sc-if><sc-if value="{{ app.car }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Scheletro" formato="{{ app.fmt }}" carte="{{ app.sk }}" testo="Caricamento…" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px"></dc-import></sc-if><sc-if value="{{ app.err }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="pagina" formato="{{ app.fmt }}" segno="!" titolo="AstroLog non risponde, riprova" testo="{{ app.testo }}" azione="Riprova" on-azione="{{ app.riprova }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px"></dc-import></sc-if></main>
+<sc-if value="{{ m.cerca }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Cerca" testo="{{ cercaQ }}" stato="{{ cercaStato }}" formato="telefono" statico="{{ false }}" on-chiudi="{{ m.cercaChiudi }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="0px,0px"></dc-import></sc-if>
+<sc-if value="{{ m.altro }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Menu" tipo="altro telefono" scansione="{{ scan }}" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ cambiaModo }}" hint-size="100%,370px"></dc-import></sc-if>
+
+<sc-if value="{{ vetro }}" hint-placeholder-val="{{ false }}"><div class="al-c-telaio__blocco-8">
+<sc-if value="{{ vb.acc }}" hint-placeholder-val="{{ false }}"><div class="al-c-telaio__strato-1" style="left:{{ vb.accL }};opacity:{{ vb.accOp }};pointer-events:{{ vb.accPe }};transform:translateX({{ vb.accX }})">
+<a class="al-c-telaio__colonna-4" href="{{ vb.href }}" aria-label="{{ vb.aria }}"><span class="al-c-telaio__riga-15"><b class="al-testo al-testo--medio al-testo--forte al-testo--compatto">{{ vb.t }}</b><span class="al-testo al-testo--nota al-testo--forte al-testo--pieno al-testo--una-riga">{{ vb.esito }}</span></span><span class="al-c-telaio__testo-6 al-testo al-testo--micro al-testo--tenue">{{ vb.r }}</span></a>
+<sc-if value="{{ vb.az }}" hint-placeholder-val="{{ false }}"><a class="al-c-telaio__tondo-8" href="{{ vb.az.href }}" onClick="{{ vb.az.on }}" aria-label="{{ vb.az.l }}" title="{{ vb.az.l }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ vb.az.p }}</svg></a></sc-if>
+</div></sc-if>
+<nav class="al-c-telaio__strato-2" aria-label="Pagine dell'app" style="width:{{ vb.tabW }}">
+<sc-for list="{{ vb.tabs }}" as="b" hint-placeholder-count="5"><a class="al-c-telaio__colonna-5" href="{{ b.href }}" onClick="{{ b.on }}" aria-label="{{ b.aria }}" aria-current="{{ b.cur }}" aria-expanded="{{ b.esp }}" data-menu="{{ b.dm }}" data-su="{{ b.su }}" data-acc="{{ b.acc }}" style="max-width:{{ b.mw }};opacity:{{ b.op }};padding:{{ b.pd }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ b.p }}</svg><span class="al-c-telaio__testo-7 al-testo al-testo--micro al-testo--compatto" style="max-height:{{ b.lh }};opacity:{{ b.lo }}">{{ b.l }}</span></a></sc-for>
+</nav>
+</div></sc-if>
+</div></div></div></div></sc-if>
+</sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:520},&quot;app&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;caricamento&quot;,&quot;errore&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;appTesto&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;onRiprova&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;},&quot;scansione&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ferma&quot;,&quot;in corso&quot;,&quot;interrotta&quot;,&quot;bloccata&quot;],&quot;default&quot;:&quot;ferma&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Telaio&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Telaio&quot;},&quot;pagina&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Dashboard&quot;,&quot;Notti&quot;,&quot;Archivio&quot;,&quot;Progetti&quot;,&quot;Statistiche&quot;,&quot;Meteo&quot;],&quot;default&quot;:&quot;Dashboard&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Telaio&quot;},&quot;menu&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;nessuno&quot;,&quot;altro&quot;,&quot;impostazioni&quot;,&quot;da confermare&quot;,&quot;cerca&quot;,&quot;stanotte&quot;],&quot;default&quot;:&quot;nessuno&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Telaio&quot;},&quot;sito&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Cima Ekar&quot;,&quot;tsType&quot;:&quot;string | null&quot;,&quot;section&quot;:&quot;Telaio&quot;},&quot;daConfermare&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Telaio&quot;},&quot;domande&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;min&quot;:0,&quot;max&quot;:200,&quot;default&quot;:4,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Telaio&quot;},&quot;cornice&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Telaio&quot;},&quot;altezza&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;etichetta&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;onModo&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(modo: string) =&gt; void&quot;},&quot;children&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;ReactNode&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;'scuro' | 'chiaro'&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;pieno&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Telaio&quot;}}">
+class Component extends DCLogic {
+  state = { menu: undefined, modo: null };
+  rif = el => { this._root = el; };
+  componentDidMount() {
+    this._prevMenu = this.cur();
+    this._down = ev => { if (!this.cur()) return; if (ev.target.closest && ev.target.closest('[data-menu]')) return; this.setState({ menu: null }); };
+    this._key = ev => {
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'k' || ev.key === 'K')) { ev.preventDefault(); this.setState({ menu: 'cerca' }); return; }
+      if (!this.cur() || !this._root) return;
+      if (this.cur() === 'cerca') return;
+      if (ev.key === 'Escape') { const host = document.activeElement && document.activeElement.closest('[data-menu]'); this.setState({ menu: null }, () => { const b = host && host.querySelector('a'); b && b.focus(); }); return; }
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { const m = this._root.querySelector('[role=menu]'); if (!m) return; const it = [...m.querySelectorAll('[role=menuitem]')]; const i = it.indexOf(document.activeElement); const n = ev.key === 'ArrowDown' ? (i + 1) % it.length : (i - 1 + it.length) % it.length; it[n] && it[n].focus(); ev.preventDefault(); }
+    };
+    document.addEventListener('mousedown', this._down); document.addEventListener('keydown', this._key);
+    // Vetro (v50): mentre si scorre resta solo la bolla; il vetro ricompare quando ci si ferma
+    this._sc = () => { if (!this._vetroOn) return; if (!this.state.vScorre) this.setState({ vScorre: true, vTabs: false }); clearTimeout(this._scT); this._scT = setTimeout(() => this.setState({ vScorre: false }), 450); }; window.addEventListener('scroll', this._sc, true);
+  }
+  componentWillUnmount() { window.removeEventListener('scroll', this._sc, true); clearTimeout(this._scT); this._rz && window.removeEventListener('resize', this._rz); this._alw && clearInterval(this._alw); document.removeEventListener('mousedown', this._down); document.removeEventListener('keydown', this._key); }
+  componentDidUpdate(pp, ps) {
+    const now = this.cur();
+    if ((now === 'altro' || now === 'imp') && this._prevMenu !== now) { let n = 0; const go = () => { const m = this._root && this._root.querySelector('[role=menu]'); const f = m && m.querySelector('[role=menuitem]'); if (f) f.focus({ preventScroll: true }); else if (n++ < 30) requestAnimationFrame(go); }; requestAnimationFrame(go); }
+    this._prevMenu = now;
+  }
+  // Menu aperto: dallo stato; all'inizio dal parametro (per le tavole).
+  cur() { if (this.state.menu !== undefined) return this.state.menu; const M = { altro: 'altro', impostazioni: 'imp', 'da confermare': 'todo', cerca: 'cerca', stanotte: 'notte' }; return M[this.props.menu] || null; }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  // Formato telefono in una finestra larga: il telefono si mostra come anteprima, largo 390 e alto 844, al centro
+  rifA = el => { this._a = el; if (!el) return; setTimeout(() => this.misura(), 0); if (!this._rz) { this._rz = () => this.misura(); window.addEventListener('resize', this._rz); } };
+  misura() { let e = this._a && this._a.parentElement; while (e && !e.getBoundingClientRect().width) e = e.parentElement; const w = e ? e.getBoundingClientRect().width : 0, on = w > 640;
+    if (on !== !!this.state.anteprima) this.setState({ anteprima: on }); }
+  renderVals() {
+    if (!this.alPronto()) return { pronto: false };
+    const ce = React.createElement, p = this.props;
+    const modo = p.onModo ? (p.modo || 'scuro') : (this.state.modo || p.modo || 'scuro'), dk = modo === 'scuro', accento = p.accento;
+    // v79: ?formato=telefono vale solo aprendo il Telaio da solo (le pagine passano il loro formato)
+    const qF = typeof location !== 'undefined' && /\/Telaio\.dc\.html$/.test(decodeURIComponent(location.pathname)) ? new URLSearchParams(location.search).get('formato') : null;
+    const t = AL.tema(modo, accento), tel = (qF || p.formato) === 'telefono', cornice = p.cornice !== false;
+    const pagina = p.pagina || 'Dashboard', mn = this.cur();
+    const cambiaModo = m => { if (p.onModo) p.onModo(m); else this.setState({ modo: m }); };
+    const toggle = id => e => { e && e.preventDefault(); this.setState({ menu: this.cur() === id ? null : id }); };
+    const m = { notte: mn === 'notte', cerca: mn === 'cerca', cercaToggle: toggle('cerca'), cercaChiudi: () => this.setState({ menu: null }), altro: mn === 'altro', imp: mn === 'imp', todo: mn === 'todo', altroToggle: toggle('altro'), impToggle: toggle('imp'), todoToggle: toggle('todo'),
+      altroSu: mn === 'altro' ? 'true' : 'false', altroChev: mn === 'altro' ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6', impSu: mn === 'imp' ? 'true' : 'false',
+      modeL: dk ? 'Passa al modo chiaro' : 'Passa al modo scuro',
+      modeIcon: dk ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' : 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+      modeToggle: e => { e.preventDefault(); cambiaModo(dk ? 'chiaro' : 'scuro'); } };
+    // v80: le icone coi dati sono elementi, non <path d="{{ }}"> (il browser legge il segnaposto prima del runtime)
+    const PA = d => d ? React.createElement('path', { d }) : null;
+    m.altroChevP = PA(m.altroChev); m.modeIconP = PA(m.modeIcon);
+    const HREF = { Dashboard: 'Dashboard.dc.html', Notti: 'Notti.dc.html', Archivio: 'Archivio.dc.html', Progetti: 'Progetti.dc.html', Statistiche: 'Statistiche.dc.html', Meteo: 'Meteo.dc.html' };
+    const nav = ['Dashboard', 'Notti', 'Archivio', 'Progetti', 'Statistiche', 'Meteo'].map(l => { const on = l === pagina;
+      return { l, href: on ? '#' : (HREF[l] || '#'), cur: on ? 'page' : undefined }; });
+    const NI = { dash: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z', notti: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', arch: 'M4 5h16v4H4zM5 9v10h14V9M10 13h4', met: 'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z', altro: 'M5 12h.01M12 12h.01M19 12h.01' };
+    const badge = ce('span', { className: 'al-c-telaio__badge' }, ce('span', { className: 'al-c-telaio__badge-alone' }), ce('span', { className: 'al-c-telaio__badge-n' }, String(p.domande ?? 4)));
+    // Scansione al lavoro: anello che gira sull'ingranaggio (e su Altro sul telefono); interrotta o bloccata: "!" ambra
+    const scan = p.scansione || 'ferma', scanOn = scan === 'in corso', scanNo = scan === 'interrotta' || scan === 'bloccata';
+    const segno = (dx, dy) => scanOn ? ce('span', { 'aria-hidden': true, className: 'al-c-telaio__segno-giro', style: { inset: dy } })
+      : scanNo ? ce('span', { 'aria-hidden': true, className: 'al-c-telaio__segno-avviso', style: { top: dx, right: dx } }, '!') : null;
+    const scanL = 'Impostazioni' + (scanOn ? ' · scansione in corso' : scan === 'interrotta' ? ' · scansione interrotta' : scan === 'bloccata' ? ' · scansione bloccata' : '');
+    // v78: ?sito= nell'indirizzo, per provare un nome lungo nelle tavole
+    const qSito = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('sito') : null;
+    const sito = qSito || (p.sito === undefined ? 'Cima Ekar' : p.sito);
+    const solo = !!p.solo;
+    // Stanotte (v67, brief 12.1): la pastiglia accanto al sito apre sito, Luna e meteo della notte. Senza sito porta ad aggiungerlo. Dati simulati, come la Dashboard d'esempio.
+    const sn = sito ? { etic: 'Stanotte', luogo: sito, href: '#', on: toggle('notte'), aria: 'Stanotte a ' + sito + ': sito, Luna e meteo', tit: 'Stanotte · mercoledì 30 settembre',
+      righe: [{ l: 'Sito', v: sito, s: 'Bortle 3 · il sito predefinito', a: { l: 'Cambia ↗', href: 'Impostazioni.dc.html?sezione=siti' } },
+        { l: 'Luna', v: '◐ 62% · sorge alle 23:40', s: 'dopo le 23:40 la banda larga è al limite', a: null },
+        { l: 'Meteo', v: '✓ notte buona · 7,5 ore di posa', s: 'buio 20:48–05:48 · senza Luna 20:48–23:40', a: { l: 'Meteo ↗', href: 'Meteo.dc.html' } }] }
+      : { etic: '', href: 'Impostazioni.dc.html?sezione=siti', on: undefined, aria: 'Nessun sito: aggiungine uno nelle Impostazioni', tit: '', righe: [] };
+    const an = tel && !!this.state.anteprima && p.anteprima !== false;
+    const A = an ? { d: 'flex', mh: '100vh', sf: 'pagina', pad: 'var(--s-7) var(--s-5)', id: 'block', w: '390px', h: '844px', ov: 'auto', r: '44px', sh: '0 0 0 10px ' + AL.CORNICE_TEL + ', 0 24px 60px rgba(0,0,0,.35)', tf: 'translateZ(0)', oh: 'hidden', ih: '100%' } : { d: 'contents', mh: '0', sf: '', pad: '0', id: 'contents', w: 'auto', h: 'auto', ov: 'visible', r: '0', sh: 'none', tf: 'none', oh: 'visible', ih: 'auto' };
+    // Pieno (Planner, fase di Aladin): la pagina a tutto schermo, senza margini; la barra in alto resta quella di sempre
+    const pieno = !tel && !!p.pieno, pn = pieno ? { h: 'var(--al-vh, 100vh)', o: 'hidden', mw: 'none', r: '0', pad: '0 var(--s-5) var(--s-5)', gap: '0', hc: '100%', hh: '64px' } : { h: 'auto', o: 'visible', mw: '1360px', r: '36px', pad: 'var(--s-6)', gap: 'var(--s-5)', hc: 'auto', hh: 'auto' };
+    // Barra di vetro (v50, prova): come nel Planner sul telefono. La bolla e' la pagina; toccata apre le cinque voci. Accanto la cosa piu' importante della pagina e un'azione. Dati simulati.
+    // v53: la bolla di vetro e' l'unica barra del telefono (la barra a cinque icone e' uscita)
+    const vetro = tel;
+    let vb = null;
+    if (vetro) { const ap = !!this.state.vTabs, cerca = e => { e && e.preventDefault(); this.setState({ menu: 'cerca', vTabs: false }); };
+      const FR = 'M7 17L17 7M9 7h8v8', CE = 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5', PIU = 'M12 5v14M5 12h14';
+      // Il vetro c'e' solo dove aggiunge qualcosa che la pagina non ha (Marco, v50): altrimenti resta la bolla
+      const CON = []; // Marco (v50, giro 4): niente vetro accanto alla bolla; gli avvisi (mese buono) andranno nelle notifiche dell'app
+      const VB = { Dashboard: { t: 'IC 1396', esito: '✓ mese buono', r: 'il prossimo progetto · 14 h 20 di 20 h · priorità alta', href: 'Progetti.dc.html', aria: 'Mese buono per IC 1396: apri Progetti', az: { l: 'Apri Progetti', d: FR, href: 'Progetti.dc.html' } },
+        Notti: { t: '212 notti', esito: '', r: '486 ore · 18 430 frame · tutto l\u0027archivio', href: '#', aria: '212 notti, 486 ore', az: { l: 'Cerca una notte', d: CE, href: '#', on: cerca } },
+        Archivio: { t: '240 oggetti', esito: '', r: '486 ore integrate · 3 mosaici', href: '#', aria: '240 oggetti, 486 ore', az: { l: 'Cerca un oggetto', d: CE, href: '#', on: cerca } },
+        Meteo: { t: 'Il piano', esito: '3 oggetti', r: 'NGC 7000, IC 1396, M 31 · 9 ore', href: 'Piano della notte.dc.html', aria: 'Il piano di stanotte, 3 oggetti: apri il Piano della notte', az: { l: 'Apri il Piano della notte', d: FR, href: 'Piano della notte.dc.html' } },
+        Progetti: { t: 'Nuovo progetto', esito: '', r: 'si inquadra nel Planner, si salva qui', href: 'Planner.dc.html', aria: 'Nuovo progetto: apri il Planner', az: { l: 'Nuovo progetto nel Planner', d: PIU, href: 'Planner.dc.html' } },
+        Statistiche: { t: 'Sei anni', esito: '', r: 'Cima Ekar, Casa, Passo Coe', href: '#', aria: 'Statistiche, sei anni', az: null },
+        'Piano della notte': { t: '9 ore', esito: '✓ notte buona', r: 'il piano di stanotte a Cima Ekar', href: 'Meteo.dc.html', aria: 'Piano della notte, 9 ore: apri il Meteo', az: { l: 'Apri il Meteo', d: FR, href: 'Meteo.dc.html' } },
+        'Selezione dei frame': { t: 'Da scartare', esito: '', r: 'sul telefono si guarda; si sposta dal computer', href: '#', aria: 'Selezione dei frame', az: null },
+        Attrezzatura: { t: '5 setup', esito: '', r: 'ottiche, camere, filtri', href: '#', aria: 'Attrezzatura, 5 setup', az: { l: 'Aggiungi strumento', d: PIU, href: '#' } },
+        'Da confermare': { t: (p.domande ?? 4) + ' domande', esito: '! da confermare', r: 'la scansione chiede una risposta', href: '#', aria: (p.domande ?? 4) + ' domande da confermare', az: null },
+        Planner: { t: 'Cielo', esito: '', r: 'trova un oggetto e fanne un progetto', href: '#', aria: 'Planner, il cielo', az: { l: 'Cerca un oggetto', d: CE, href: '#', on: cerca } },
+        Impostazioni: { t: 'Impostazioni', esito: '', r: 'siti, cartelle, meteo, soglie', href: '#', aria: 'Impostazioni', az: null } };
+      const v0 = { t: pagina, esito: '', r: '', href: '#', aria: pagina, az: null, ...(VB[pagina] || {}), ...(p.vetro || {}) };
+      const NV = { Dashboard: NI.dash, Notti: NI.notti, Archivio: NI.arch, Meteo: NI.met, Altro: NI.altro, Progetti: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', Statistiche: 'M5 20V11M12 20V5M19 20v-6', 'Piano della notte': 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5zM14 3h5M16.5 3v4', 'Selezione dei frame': 'M4 5h16l-6 8v6l-4-2v-4z', Planner: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z', Attrezzatura: 'M4 15l11-6 2 4-11 6zM9 17l-2 4M11 16l2 5', 'Da confermare': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6', Impostazioni: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1' };
+      const cinque = ['Dashboard', 'Notti', 'Archivio', 'Meteo', 'Altro'], fuori = !cinque.includes(pagina) && !!NV[pagina], cur = fuori ? pagina : (NV[pagina] ? pagina : 'Altro');
+      const tabs = (fuori ? [pagina, ...cinque] : cinque).map(l => { const on = l === cur, via = !ap && !on, alt = l === 'Altro', tolta = fuori && l === pagina && ap;
+        if (tolta) return { l, d: NV[l], p: PA(NV[l]), mw: '0px', pd: '0', op: 0, lh: '0px', lo: 0, href: '#', aria: l, on: e => e.preventDefault() };
+        return { l, d: NV[l], p: PA(NV[l]), cur: on && l === pagina ? 'page' : undefined, esp: on && !ap ? 'false' : undefined, dm: alt ? '1' : undefined, aria: on && !ap ? pagina + ': mostra le pagine dell\u0027app' : l, mw: via ? '0px' : '90px', pd: via ? '0' : '0 4px', op: via ? 0 : 1, lh: ap ? '12px' : '0px', lo: ap ? 1 : 0,
+          su: ap && (on || (fuori && alt)) ? 'true' : undefined, acc: on || (fuori && ap && alt) ? 'true' : undefined, href: on || alt || !HREF[l] ? '#' : HREF[l],
+          on: on && !ap ? (e => { e.preventDefault(); this.setState({ vTabs: true, menu: null }); }) : on ? (e => { e.preventDefault(); this.setState({ vTabs: false }); }) : alt ? (e => { e.preventDefault(); this.setState({ menu: this.cur() === 'altro' ? null : 'altro' }); }) : undefined }; });
+      const sc = !!this.state.vScorre && !ap; this._vetroOn = true;
+      vb = { ...v0, acc: CON.includes(pagina) || !!p.vetro, az: v0.az ? { ...v0.az, p: PA(v0.az.d) } : null, tabs, tabW: ap ? 'calc(100% - 24px)' : '64px', accL: '88px', accOp: ap || sc ? 0 : 1, accPe: ap || sc ? 'none' : 'auto', accX: ap || sc ? '40px' : '0px' }; } else this._vetroOn = false;
+    const titoloTel = ({ 'Selezione dei frame': 'Selezione', 'Misure dei frame': 'Misure', 'Piano della notte': 'Piano della notte' })[pagina] || pagina;
+    // Stato dell'app (v60): la pagina dice se sta caricando o se AstroLog non risponde; il telaio resta, il contenuto lascia il posto allo Scheletro o all'Avviso.
+    const appS = p.app || 'normale', app = { ok: appS === 'normale', car: appS === 'caricamento', err: appS === 'errore', fmt: tel ? 'telefono' : 'desktop', testo: p.appTesto || 'Nessun dato è cambiato. Se non torna, riavvia AstroLog.', riprova: p.onRiprova || (e => e && e.preventDefault()),
+      sk: tel ? [{ h: '320px', blocchi: [{ h: '32px', w: '60%' }, 'Caricamento…', { flex: '1' }] }, { h: '220px', blocchi: [{ h: '28px', w: '45%' }, { flex: '1' }] }] : [{ col: 'span 8', h: '380px', blocchi: [{ h: '36px', w: '40%' }, 'Caricamento…', { flex: '1' }] }, { col: 'span 4', h: '380px', blocchi: [{ h: '28px', w: '60%' }, { flex: '1' }] }, { col: 'span 12', h: '240px', blocchi: [{ h: '28px', w: '30%' }, { flex: '1' }] }] };
+    return { sn, app, A, pn, titoloTel, vetro, vetroNo: !vetro, vb, rifA: this.rifA, pronto: true, t, modo, accento, solo, scan, scanL, scanSegno: segno('-3px', '-3px'), desk: !tel && !solo, tel: tel && !solo, m, nav, badge, cambiaModo, rif: this.rif, contenuto: p.children ?? '', cercaQ: p.cerca ?? '', cercaStato: p.cercaStato || 'normale',
+      etichetta: p.etichetta, sito: sito || '', sitoT: sito || 'Aggiungi sito', sitoF: sito ? '▾' : '', daConf: p.daConfermare !== false && pagina !== 'Da confermare', todoAria: 'Da confermare, ' + (p.domande ?? 4),
+      minH: tel ? (an ? '844px' : (p.altezza || '100%')) : (cornice || pieno ? '100vh' : 'auto'), sfondo: pieno ? 'telaio' : cornice ? 'pagina' : '', pagePad: cornice && !pieno ? '40px 0' : '0', minW: '0', corniceA: cornice && !pieno ? 'si' : 'no' };
+    // v77: fra 700 e 1440 px la testa si stringe a fasce (astrolog.css, «Telaio, le fasce della testa»); i margini di lato li da' il foglio (data-cornice)
+  }
+}
+</script>
+</body>
+</html>

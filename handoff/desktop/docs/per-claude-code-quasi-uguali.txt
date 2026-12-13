@@ -1,0 +1,619 @@
+# Regole quasi uguali che restano come sono
+
+Simili per caso: elementi diversi con dichiarazioni vicine. Non diventano base + variante (risposta 6 di Claude Code).
+Formato: classe A | classe B | dichiarazioni diverse (A → B; «—» = assente). Una sezione per pagina, nell'ordine del pezzo (c).
+
+## Dashboard (v105)
+
+al-dash__colonna-23 | al-dash__colonna-25 | padding: 12px 14px → 10px 12px
+al-dash__colonna-23 | al-dash__colonna-29 | border-radius: 16px → 18px; padding: 12px 14px → 14px
+al-dash__colonna-25 | al-dash__colonna-29 | border-radius: 16px → 18px; padding: 10px 12px → 14px
+al-dash__colonna-26 | al-dash__colonna-28 | align-items: flex-start → —; border-radius: — → 18px
+al-dash__colonna-4 | al-dash__colonna-24 | gap: 18px → 12px
+al-dash__colonna-5 | al-dash__colonna-10 | flex: 1 → —; font-size: — → 12px
+al-dash__colonna-6 | al-dash__colonna-14 | align-items: flex-end → —; margin-top: — → 6px
+al-dash__colonna-6 | al-dash__colonna-26 | align-items: flex-end → flex-start; gap: 8px → 10px
+al-dash__colonna-7 | al-dash__colonna-23 | gap: 4px → 6px; min-width: 0 → —
+al-dash__colonna-8 | al-dash__colonna-29 | gap: 12px → 6px; padding: 14px 16px → 14px
+al-dash__griglia-3 | al-dash__griglia-12 | grid-template-columns: repeat(2,minmax(0,1fr)) → 1fr 1fr
+al-dash__pillola-2 | al-dash__pillola-12 | font-size: 14px → 13px; padding: 6px 14px → 5px 12px
+al-dash__riga-10 | al-dash__riga-18 | justify-content: flex-end → space-between; margin-bottom: -6px → 8px
+al-dash__riga-12 | al-dash__provvisorie-tel | gap: 5px → 4px; margin-top: — → 4px
+al-dash__riga-12 | al-dash__riga-14 | align-items: — → baseline; flex-wrap: wrap → —
+al-dash__riga-18 | al-dash__riga-37 | margin-bottom: 8px → —; padding: — → 0 20px
+al-dash__riga-3 | al-dash__riga-14 | gap: 14px → 5px; height: 64px → —
+al-dash__testo-11 | al-dash__testo-22 | font-size: 36px → 56px; letter-spacing: — → -.02em
+al-dash__tondo-6 | al-dash__tondo-10 | height: 42px → 150px; width: 42px → 150px
+
+Nota: al-dash__pillola-2 e al-dash__pillola-12 (la pillola del valore, desktop e telefono) sembrano diverse nelle loro regole, ma due regole piu' in basso danno a tutte e due gli stessi valori: nello stile calcolato sono gia' uguali. Restano cosi'; si puliscono quando si guarda il gruppo con al-meteo__pillola-1 e -3.
+
+## Archivio (v106)
+
+al-arch__riga-3 | al-arch__riga-4 | gap: 16px → 14px; justify-content: space-between → —
+
+## Archivio › Ricerca (v106)
+
+al-ric__intro | al-ric__vuoto-x | margin: 0 → —; max-width: 820px → 680px
+al-ric__lista | al-ric__blocco | gap: — → 8px; padding-top: — → 14px
+
+## Planner (v106)
+
+al-comune__colonna-13 | al-plan__riga-45 | align-items: — → center; flex-direction: column → —
+al-comune__riga-10 | al-comune__riga-20 | align-items: center → baseline
+al-comune__riga-10 | al-plan__riga-62 | flex-wrap: — → wrap
+al-comune__riga-20 | al-plan__riga-62 | align-items: baseline → center; flex-wrap: — → wrap
+al-plan__blocco-10 | al-plan__blocco-14 | font-size: 11px → 10px; height: 15px → 13px
+al-plan__colonna-15 | al-plan__colonna-39 | line-height: 1.3 → —; padding: 4px 0 → —
+al-plan__colonna-16 | al-plan__colonna-19 | gap: 3px → 6px; padding: — → 6px 12px 8px
+al-plan__colonna-16 | al-plan__colonna-32 | align-items: — → flex-start; gap: 3px → —
+al-plan__colonna-16 | al-plan__colonna-40 | flex: — → 1; min-width: — → 0
+al-plan__colonna-16 | al-plan__crea-tel | gap: 3px → 6px; padding: — → 16px 0 8px
+al-plan__colonna-19 | al-plan__colonna-31 | border-top: — → 1px solid var(--linea); padding: 6px 12px 8px → 8px 0
+al-plan__colonna-19 | al-plan__colonna-47 | border-bottom: — → 1px solid var(--linea); padding: 6px 12px 8px → 14px 0 12px
+al-plan__colonna-19 | al-plan__crea-tel | padding: 6px 12px 8px → 16px 0 8px
+al-plan__colonna-23 | al-plan__colonna-26 | padding: 12px 18px 14px → 14px 18px
+al-plan__colonna-28 | al-plan__colonna-32 | align-items: center → flex-start; line-height: 1.2 → —
+al-plan__colonna-31 | al-plan__colonna-33 | gap: 6px → 8px
+al-plan__colonna-31 | al-plan__crea-tel | border-top: 1px solid var(--linea) → —; padding: 8px 0 → 16px 0 8px
+al-plan__colonna-39 | al-plan__colonna-40 | gap: — → 3px
+al-plan__colonna-47 | al-plan__colonna-48 | gap: 6px → 8px; padding: 14px 0 12px → 16px 0
+al-plan__colonna-47 | al-plan__colonna-49 | gap: 6px → 10px; padding: 14px 0 12px → 16px 0
+al-plan__colonna-47 | al-plan__crea-tel | border-bottom: 1px solid var(--linea) → —; padding: 14px 0 12px → 16px 0 8px
+al-plan__colonna-48 | al-plan__colonna-49 | gap: 8px → 10px
+al-plan__colonna-6 | al-plan__colonna-16 | flex: 1 → —
+al-plan__colonna-6 | al-plan__colonna-39 | gap: 3px → —; min-width: — → 0
+al-plan__colonna-6 | al-plan__colonna-40 | min-width: — → 0
+al-plan__grafico-1 | al-plan__grafico-2 | height: 58px → 52px
+al-plan__griglia-7 | al-plan__griglia-8 | border-top: 1px solid var(--linea) → —
+al-plan__riga-12 | al-plan__riga-27 | align-items: — → center; padding-left: 36px → —
+al-plan__riga-12 | al-plan__riga-37 | gap: 8px → 4px; padding-left: 36px → —
+al-plan__riga-14 | al-plan__riga-23 | color: var(--tenue) → var(--cielo-testo); gap: 7px → 6px
+al-plan__riga-14 | al-plan__riga-45 | gap: 7px → 4px
+al-plan__riga-14 | al-plan__salva-riga | gap: 7px → 10px; min-height: — → 24px
+al-plan__riga-2 | al-plan__riga-3 | padding: 4px → 3px
+al-plan__riga-23 | al-plan__riga-45 | color: var(--cielo-testo) → var(--tenue); gap: 6px → 4px
+al-plan__riga-24 | al-comune__riga-20 | gap: 9px → 10px; justify-content: — → space-between
+al-plan__riga-24 | al-plan__riga-44 | align-items: baseline → center; min-width: — → 0
+al-plan__riga-25 | al-plan__riga-27 | flex-wrap: — → wrap; max-width: 100% → —
+al-plan__riga-27 | al-plan__riga-37 | align-items: center → —; gap: 8px → 4px
+al-plan__riga-27 | al-plan__riga-43 | justify-content: — → space-between; padding-bottom: — → 6px
+al-plan__riga-27 | al-plan__riga-62 | gap: 8px → 10px; justify-content: — → space-between
+al-plan__riga-3 | al-plan__colonna-36 | align-self: — → center; flex-direction: — → column
+al-plan__riga-43 | al-plan__riga-62 | gap: 8px → 10px; padding-bottom: 6px → —
+al-plan__riga-45 | al-plan__salva-riga | gap: 4px → 10px; min-height: — → 24px
+al-plan__riga-47 | al-plan__riga-49 | margin: -6px 0 8px 20px → -6px 0 4px 20px
+al-plan__strato-1 | al-plan__strato-42 | background: — → rgba(0,0,0,.22); z-index: 0 → 20
+al-plan__strato-20 | al-plan__strato-59 | outline-offset: -4px → —
+al-plan__strato-21 | al-plan__strato-24 | pointer-events: none → —; transition: top .42s var(--curva-entrata) → —
+al-plan__strato-22 | al-plan__strato-25 | will-change: transform → —
+al-plan__strato-26 | al-plan__strato-28 | background: color-mix(in srgb, var(--cielo-accento) 7%, transparent) → —; border: 1.6px solid var(--cielo-accento) → 1.5px dashed var(--cielo-testo)
+al-plan__strato-74 | al-plan__strato-75 | bottom: — → calc(198px + env(safe-area-inset-bottom, 0px)); top: calc(116px + env(safe-area-inset-top, 0px)) → —
+al-plan__testo-16 | al-comune__testo-68 | font-variant-numeric: tabular-nums → —; letter-spacing: -.02em → —
+al-plan__testo-32 | al-plan__avviso-ore | color: var(--cielo-testo-2) → var(--incerto-testo); line-height: — → 1.4
+al-plan__testo-32 | al-plan__testo-33 | color: var(--cielo-testo-2) → var(--cielo-accento)
+al-plan__testo-32 | al-plan__testo-39 | font-size: 12px → —; line-height: — → 1.4
+al-plan__testo-32 | al-plan__testo-44 | color: var(--cielo-testo-2) → var(--tenue); grid-column: — → 1 / -1
+al-plan__testo-32 | al-plan__testo-45 | color: var(--cielo-testo-2) → var(--testo); grid-column: — → 1 / -1
+al-plan__testo-32 | al-plan__testo-65 | color: var(--cielo-testo-2) → var(--tenue); padding: — → 2px 0 8px
+al-plan__testo-32 | al-plan__testo-67 | color: var(--cielo-testo-2) → var(--testo); line-height: — → 1.4
+al-plan__testo-32 | al-plan__testo-83 | flex-basis: — → 100%; font-size: 12px → —
+al-plan__testo-33 | al-plan__avviso-ore | color: var(--cielo-accento) → var(--incerto-testo); line-height: — → 1.4
+al-plan__testo-33 | al-plan__testo-44 | color: var(--cielo-accento) → var(--tenue); grid-column: — → 1 / -1
+al-plan__testo-33 | al-plan__testo-45 | color: var(--cielo-accento) → var(--testo); grid-column: — → 1 / -1
+al-plan__testo-33 | al-plan__testo-65 | color: var(--cielo-accento) → var(--tenue); padding: — → 2px 0 8px
+al-plan__testo-33 | al-plan__testo-67 | color: var(--cielo-accento) → var(--testo); line-height: — → 1.4
+al-plan__testo-39 | al-plan__avviso-ore | color: var(--cielo-testo-2) → var(--incerto-testo); font-size: — → 12px
+al-plan__testo-39 | al-plan__testo-67 | color: var(--cielo-testo-2) → var(--testo); font-size: — → 12px
+al-plan__testo-39 | al-plan__testo-83 | flex-basis: — → 100%; line-height: 1.4 → —
+al-plan__testo-42 | al-plan__testo-60 | min-width: 0 → —
+al-plan__testo-43 | al-plan__testo-44 | font-variant-numeric: tabular-nums → —; text-wrap: — → pretty
+al-plan__testo-44 | al-plan__testo-45 | color: var(--tenue) → var(--testo)
+al-plan__testo-44 | al-plan__testo-65 | grid-column: 1 / -1 → —; padding: — → 2px 0 8px
+al-plan__testo-45 | al-plan__testo-67 | grid-column: 1 / -1 → —; line-height: — → 1.4
+al-plan__testo-46 | al-plan__testo-53 | padding: 2px 10px 6px → —; text-wrap: pretty → —
+al-plan__testo-46 | al-plan__testo-61 | line-height: — → 1.3; padding: 2px 10px 6px → —
+al-plan__testo-46 | al-plan__testo-65 | font-size: 11px → 12px; padding: 2px 10px 6px → 2px 0 8px
+al-plan__testo-53 | al-plan__testo-61 | line-height: — → 1.3; text-wrap: — → pretty
+al-plan__testo-64 | al-plan__testo-69 | background: — → var(--accento)
+al-plan__testo-67 | al-plan__avviso-ore | color: var(--testo) → var(--incerto-testo)
+al-plan__testo-77 | al-plan__testo-85 | color: var(--cielo-tenue) → var(--tenue); max-width: — → 100%
+al-plan__testo-80 | al-comune__testo-68 | font-size: 38px → —
+al-plan__testo-85 | al-plan__testo-89 | font-size: 11px → 12px
+al-plan__testo-9 | al-plan__testo-46 | font-size: 13px → 11px; padding: 12px → 2px 10px 6px
+al-plan__testo-9 | al-plan__testo-65 | font-size: 13px → 12px; padding: 12px → 2px 0 8px
+
+## Progetti (v107)
+
+al-prog__blocco-7 | al-prog__blocco-17 | font-size: 13px → 17px; font-weight: — → 500
+al-prog__riga-25 | al-prog__riga-27 | align-self: — → flex-start; white-space: nowrap → —
+al-prog__riga-4 | al-prog__riga-16 | flex-wrap: — → wrap; padding: 0 4px 6px → —
+
+## Settings (v108)
+
+al-imp__blocco-21 | al-imp__blocco-22 | text-wrap: pretty → —
+al-imp__blocco-27 | al-imp__blocco-29 | font-size: 20px → 17px; min-height: — → 48px
+al-imp__blocco-8 | al-imp__blocco-22 | padding: 12px 0 → —; padding-top: — → 14px
+al-imp__colonna-2 | al-imp__sito-rin | align-items: flex-start → —; margin-bottom: — → 14px
+al-imp__colonna-23 | al-imp__oz-margine | margin-top: — → 4px
+al-imp__colonna-23 | al-imp__oz-punti | gap: 4px → 6px; margin-top: — → 4px
+al-imp__colonna-7 | al-imp__colonna-23 | gap: 12px → 4px; padding-top: 16px → 10px
+al-imp__griglia-3 | al-imp__griglia-4 | padding: 14px 0 → 14px 0 0
+al-imp__griglia-7 | al-imp__griglia-8 | padding: 12px 0 0 → 10px 0
+al-imp__griglia-7 | al-imp__griglia-9 | padding: 12px 0 0 → 8px 0
+al-imp__griglia-8 | al-imp__griglia-9 | padding: 10px 0 → 8px 0
+al-imp__griglia-8 | al-imp__sel-riga | gap: 16px → 8px 16px; grid-template-columns: minmax(0,320px) minmax(0,1fr) minmax(0,1fr) → minmax(190px, auto) auto minmax(0, 1fr)
+al-imp__oz-punti | al-imp__oz-margine | gap: 6px → 4px
+al-imp__pillola-1 | al-imp__pillola-2 | padding: 9px 18px → 8px 16px; white-space: nowrap → —
+al-imp__riga-10 | al-imp__riga-41 | justify-content: — → space-between; padding: 12px 0 → 8px 0
+al-imp__riga-15 | al-imp__riga-23 | gap: 6px 16px → 12px 28px; padding: 10px 0 → 14px 0
+al-imp__riga-18 | al-imp__riga-40 | min-height: 36px → 44px
+al-imp__riga-19 | al-imp__riga-24 | color: — → var(--tenue); font-size: 13px → —
+al-imp__riga-19 | al-imp__riga-44 | flex: — → none; font-size: 13px → —
+al-imp__riga-20 | al-imp__riga-21 | align-items: — → center
+al-imp__riga-24 | al-imp__riga-44 | color: var(--tenue) → —; flex: — → none
+al-imp__riga-30 | al-imp__riga-40 | padding: 0 18px → 0 14px; white-space: — → nowrap
+al-imp__riga-37 | al-imp__riga-38 | border-radius: 999px → —; justify-content: center → —
+al-imp__riga-42 | al-imp__riga-44 | gap: 6px → 8px
+al-imp__riga-5 | al-imp__riga-30 | font-weight: 600 → —; min-height: 40px → 44px
+al-imp__riga-9 | al-imp__riga-22 | flex-wrap: — → wrap; gap: 12px → 4px 12px
+al-imp__sel-sotto | al-imp__oz-nota | color: var(--tenue) → var(--testo); margin: 10px 0 6px → —
+al-imp__tempi-nota | al-imp__oz-nota | display: block → —; margin: 8px 0 2px → —
+al-imp__testo-28 | al-imp__blocco-27 | margin-bottom: 10px → —; padding: — → 0 8px
+
+## Night plan (v108)
+
+al-comune__riga-16 | al-piano__riga-47 | gap: 10px → 16px 24px
+al-comune__riga-16 | al-piano__riga-60 | gap: 10px → 6px 14px; justify-content: space-between → —
+al-comune__riga-60 | al-piano__riga-61 | border-radius: — → 999px; padding: 0 6px → 0 18px
+al-comune__riga-60 | al-piano__riga-62 | padding: 0 6px → 0 2px
+al-comune__riga-60 | al-piano__riga-63 | padding: 0 6px → 0 2px; white-space: — → nowrap
+al-comune__riga-60 | al-piano__riga-68 | font-size: 14px → —; padding: 0 6px → —
+al-comune__testo-25 | al-piano__testo-29 | line-height: — → 1.45
+al-piano__blocco-10 | al-piano__blocco-20 | font-size: — → 12px
+al-piano__blocco-10 | al-piano__blocco-36 | font-size: — → 15px; font-weight: — → 600
+al-piano__blocco-10 | al-piano__blocco-37 | color: — → var(--tenue); font-size: — → 12px
+al-piano__blocco-20 | al-piano__blocco-36 | font-size: 12px → 15px; font-weight: — → 600
+al-piano__blocco-20 | al-piano__blocco-37 | color: — → var(--tenue)
+al-piano__blocco-24 | al-piano__blocco-25 | box-shadow: inset 0 0 0 1px var(--linea) → —; flex: — → none
+al-piano__blocco-31 | al-piano__blocco-33 | height: — → 48px
+al-piano__blocco-34 | al-piano__blocco-35 | align-self: — → stretch; height: 18px → —
+al-piano__blocco-8 | al-piano__blocco-10 | white-space: — → nowrap
+al-piano__blocco-8 | al-piano__blocco-20 | font-size: — → 12px; white-space: — → nowrap
+al-piano__colonna-13 | al-piano__colonna-28 | color: var(--tenue) → —; gap: — → 4px
+al-piano__colonna-17 | al-piano__colonna-18 | font-size: 13px → —; gap: 2px → 4px
+al-piano__colonna-18 | al-piano__colonna-28 | font-size: — → 12px; padding-left: 58px → —
+al-piano__colonna-21 | al-piano__colonna-22 | align-items: flex-end → —; max-width: 100% → 460px
+al-piano__colonna-5 | al-piano__colonna-29 | padding: 12px 14px → 14px
+al-piano__colonna-5 | al-piano__colonna-9 | cursor: — → grab; gap: 10px → 8px
+al-piano__griglia-4 | al-piano__griglia-5 | color: var(--tenue) → —; font-size: 11px → —
+al-piano__riga-10 | al-comune__riga-16 | font-size: 14px → —; justify-content: — → space-between
+al-piano__riga-10 | al-piano__riga-22 | font-size: 14px → 13px; gap: 10px → 4px 12px
+al-piano__riga-10 | al-piano__riga-41 | font-size: 14px → 13px; padding-left: — → 58px
+al-piano__riga-10 | al-piano__riga-60 | font-size: 14px → —; gap: 10px → 6px 14px
+al-piano__riga-13 | al-piano__riga-49 | align-self: flex-start → —; border-radius: 22px → 999px
+al-piano__riga-17 | al-piano__riga-30 | flex: none → —; min-height: 38px → 36px
+al-piano__riga-18 | al-piano__riga-24 | padding: 0 4px → —
+al-piano__riga-19 | al-piano__riga-66 | gap: 10px → 8px
+al-piano__riga-22 | al-piano__riga-24 | flex-wrap: wrap → —; gap: 4px 12px → 8px
+al-piano__riga-22 | al-piano__riga-41 | gap: 4px 12px → 10px; padding-left: — → 58px
+al-piano__riga-22 | al-piano__riga-60 | font-size: 13px → —; gap: 4px 12px → 6px 14px
+al-piano__riga-24 | al-piano__riga-66 | align-items: center → flex-start; font-size: 13px → —
+al-piano__riga-33 | al-piano__riga-34 | height: 30px → 132px; margin-top: — → 6px
+al-piano__riga-33 | al-piano__riga-35 | height: 30px → 34px; margin-top: — → 4px
+al-piano__riga-34 | al-piano__riga-35 | height: 132px → 34px; margin-top: 6px → 4px
+al-piano__riga-36 | al-piano__riga-65 | gap: 6px → 5px; overflow: hidden → —
+al-piano__riga-47 | al-piano__riga-60 | gap: 16px 24px → 6px 14px; justify-content: space-between → —
+al-piano__riga-54 | al-piano__riga-68 | font-weight: — → 600; margin: -4px -4px -4px 0 → —
+al-piano__riga-6 | al-piano__riga-9 | padding: 6px 10px → 6px 12px
+al-piano__riga-60 | al-piano__giro-filtri | align-items: center → —
+al-piano__riga-61 | al-piano__riga-62 | border-radius: 999px → —; padding: 0 18px → 0 2px
+al-piano__riga-62 | al-piano__riga-63 | white-space: — → nowrap
+al-piano__riga-62 | al-piano__riga-68 | font-size: 14px → —; padding: 0 2px → —
+al-piano__riga-7 | al-comune__riga-16 | gap: 12px 20px → 10px
+al-piano__riga-7 | al-piano__riga-47 | gap: 12px 20px → 16px 24px
+al-piano__riga-7 | al-piano__riga-60 | gap: 12px 20px → 6px 14px; justify-content: space-between → —
+al-piano__riga-8 | al-piano__riga-28 | align-items: center → baseline; gap: 8px 10px → 10px
+al-piano__riga-8 | al-piano__riga-58 | flex-wrap: wrap → —; gap: 8px 10px → 6px
+al-piano__riga-8 | al-piano__riga-60 | gap: 8px 10px → 6px 14px; min-width: 0 → —
+al-piano__strato-14 | al-piano__strato-41 | box-sizing: border-box → —; pointer-events: none → —
+al-piano__strato-15 | al-piano__strato-41 | min-width: 4px → —
+al-piano__strato-17 | al-piano__strato-18 | left: 0 → —; right: — → 0
+al-piano__strato-22 | al-piano__strato-26 | right: — → 0
+al-piano__strato-22 | al-piano__strato-35 | box-sizing: — → border-box; right: — → 0
+al-piano__strato-22 | al-piano__strato-36 | min-height: — → 4px; right: — → 0
+al-piano__strato-22 | al-piano__strato-38 | right: — → 0; z-index: — → 6
+al-piano__strato-26 | al-piano__strato-27 | border-top: — → 1.5px dashed var(--tenue); z-index: — → 4
+al-piano__strato-26 | al-piano__strato-35 | box-sizing: — → border-box
+al-piano__strato-26 | al-piano__strato-36 | min-height: — → 4px
+al-piano__strato-26 | al-piano__strato-38 | z-index: — → 6
+al-piano__strato-27 | al-piano__strato-38 | border-top: 1.5px dashed var(--tenue) → —; z-index: 4 → 6
+al-piano__strato-28 | al-piano__strato-29 | box-sizing: border-box → —; left: 30px → 44px
+al-piano__strato-32 | al-piano__strato-41 | left: 66px → —; right: 0 → —
+al-piano__strato-35 | al-piano__strato-36 | box-sizing: border-box → —; min-height: — → 4px
+al-piano__strato-35 | al-piano__strato-38 | box-sizing: border-box → —; z-index: — → 6
+al-piano__strato-36 | al-piano__strato-38 | min-height: 4px → —; z-index: — → 6
+al-piano__strato-4 | al-piano__strato-14 | box-sizing: — → border-box
+al-piano__strato-4 | al-piano__strato-15 | min-width: — → 4px; pointer-events: none → —
+al-piano__strato-4 | al-piano__strato-41 | pointer-events: none → —
+al-piano__strato-4 | al-piano__strato-5 | border-left: — → 1.5px dashed var(--tenue); z-index: — → 4
+al-piano__strato-41 | al-piano__strato-45 | border-left: — → 1.5px dashed var(--testo); z-index: — → 3
+al-piano__testo-11 | al-piano__testo-25 | color: — → var(--male); text-wrap: pretty → —
+al-piano__testo-25 | al-piano__riga-77 | display: — → flex; gap: — → 6px
+al-piano__testo-3 | al-piano__testo-22 | font-size: 24px → 16px
+al-piano__testo-6 | al-piano__testo-9 | font-weight: — → 500
+
+## Frame selection (v108)
+
+al-sel__barra--accesa | al-sel__barra--selezionata | fill: var(--accento) → var(--accento-50)
+al-sel__centro-1 | al-sel__centro-3 | gap: 24px 44px → 20px 28px; grid-template-columns: minmax(320px,380px) minmax(0,1fr) → 340px minmax(0,1fr)
+al-sel__centro-2 | al-sel__centro-6 | gap: 20px 36px → 6px 12px; grid-template-columns: auto minmax(0,1fr) → 150px minmax(0,1fr) 84px
+al-sel__centro-5 | al-sel__centro-6 | border-top: 1px solid var(--linea) → —; min-height: 48px → —
+al-sel__colonna-1 | al-sel__colonna-18 | flex: — → 1 1 260px; gap: 16px → 2px
+al-sel__colonna-1 | al-sel__colonna-5 | gap: 16px → 6px; position: — → relative
+al-sel__colonna-1 | al-sel__colonna-8 | gap: 16px → 20px
+al-sel__colonna-10 | al-sel__colonna-15 | min-width: 0 → —; padding-top: 14px → 6px
+al-sel__colonna-5 | al-sel__colonna-8 | gap: 6px → 20px; position: relative → —
+al-sel__colonna-8 | al-sel__colonna-18 | flex: — → 1 1 260px; gap: 20px → 2px
+al-sel__punto | al-sel__segnetto | fill: var(--testo) → none
+al-sel__punto--scartare | al-sel__segnetto--scartare | fill: var(--carta) → —
+al-sel__riga-1 | al-sel__riga-38 | align-items: flex-end → center; gap: 12px 16px → 12px
+al-sel__riga-11 | al-sel__riga-38 | gap: 10px 14px → 12px; justify-content: — → space-between
+al-sel__riga-14 | al-sel__colonna-14 | flex-direction: — → column; padding-top: — → 1px
+al-sel__riga-22 | al-sel__riga-29 | padding-bottom: 8px → —; padding-left: — → 162px
+al-sel__riga-22 | al-sel__riga-38 | gap: 8px 14px → 12px; padding-bottom: 8px → —
+al-sel__riga-29 | al-sel__riga-38 | gap: 8px 14px → 12px; padding-left: 162px → —
+al-sel__riga-3 | al-sel__riga-16 | align-items: center → flex-start; font-size: 15px → 14px
+al-sel__riga-33 | al-sel__riga-41 | border-top: 1px solid var(--linea) → —; gap: 8px 14px → 6px 14px
+al-sel__riga-38 | al-sel__riga-41 | gap: 12px → 6px 14px; padding: — → 10px 0
+al-sel__riga-6 | al-sel__riga-11 | gap: 8px → 10px 14px; justify-content: flex-end → —
+al-sel__riga-6 | al-sel__riga-38 | gap: 8px → 12px; justify-content: flex-end → space-between
+al-sel__strato-5 | al-sel__strato-6 | left: 0 → —; right: — → 0
+al-sel__strato-8 | al-sel__testo-24 | font-variant-numeric: — → tabular-nums; position: absolute → —
+al-sel__testo-18 | al-sel__testo-24 | font-size: 13px → 12px; white-space: — → nowrap
+al-sel__testo-18 | al-sel__testo-42 | color: var(--tenue) → —; white-space: — → nowrap
+al-sel__testo-2 | al-sel__testo-9 | margin: 0 → —
+al-sel__testo-22 | al-sel__testo-32 | font-size: — → 14px; white-space: — → nowrap
+al-sel__testo-24 | al-sel__testo-42 | color: var(--tenue) → —; font-size: 12px → 13px
+al-sel__testo-35 | al-sel__blocco-25 | min-width: — → 0
+al-sel__tondo-3 | al-sel__tondo-4 | background: transparent → —
+al-sel__tondo-7 | al-sel__tondo-8 | height: 44px → 48px; width: 44px → 48px
+
+## System (v108)
+
+al-sis__blocco-2 | al-sis__blocco-19 | font-size: — → 12px; max-width: 720px → 200px
+al-sis__blocco-8 | al-sis__blocco-23 | color: var(--testo) → var(--tenue); text-wrap: — → pretty
+al-sis__colonna-15 | al-sis__colonna-28 | gap: 16px → 14px; padding: 24px → 28px
+al-sis__colonna-18 | al-sis__colonna-19 | height: 700px → 330px
+al-sis__colonna-22 | al-sis__colonna-27 | gap: 12px → 14px; grid-column: — → span 2
+al-sis__colonna-22 | al-sis__colonna-28 | gap: 12px → 14px; grid-column: — → 1 / -1
+al-sis__colonna-27 | al-sis__colonna-28 | grid-column: span 2 → 1 / -1
+al-sis__colonna-4 | al-sis__colonna-12 | background: var(--carta) → var(--pagina); padding: 28px → 20px
+al-sis__colonna-4 | al-sis__colonna-15 | grid-column: — → 1 / -1; padding: 28px → 24px
+al-sis__colonna-4 | al-sis__colonna-22 | gap: 16px → 12px
+al-sis__colonna-4 | al-sis__colonna-27 | gap: 16px → 14px; grid-column: — → span 2
+al-sis__colonna-4 | al-sis__colonna-28 | gap: 16px → 14px; grid-column: — → 1 / -1
+al-sis__colonna-4 | al-sis__colonna-8 | gap: 16px → 14px
+al-sis__colonna-7 | al-sis__colonna-31 | align-items: center → flex-start; gap: 3px → 4px
+al-sis__colonna-8 | al-sis__colonna-22 | gap: 14px → 12px
+al-sis__colonna-8 | al-sis__colonna-27 | grid-column: — → span 2
+al-sis__colonna-8 | al-sis__colonna-28 | grid-column: — → 1 / -1
+al-sis__griglia-11 | al-sis__griglia-12 | align-items: — → start; grid-template-columns: repeat(2,minmax(0,1fr)) → 150px minmax(0,1fr)
+al-sis__griglia-2 | al-sis__griglia-10 | grid-template-columns: repeat(auto-fit,minmax(min(100%,400px),1fr)) → repeat(auto-fit,minmax(min(100%,420px),1fr))
+al-sis__griglia-2 | al-sis__griglia-7 | grid-template-columns: repeat(auto-fit,minmax(min(100%,400px),1fr)) → repeat(auto-fit,minmax(min(100%,300px),1fr))
+al-sis__griglia-2 | al-sis__griglia-8 | align-items: — → start; grid-template-columns: repeat(auto-fit,minmax(min(100%,400px),1fr)) → repeat(auto-fit,minmax(min(100%,280px),1fr))
+al-sis__griglia-2 | al-sis__griglia-9 | align-items: — → start; grid-template-columns: repeat(auto-fit,minmax(min(100%,400px),1fr)) → repeat(auto-fit,minmax(min(100%,390px),1fr))
+al-sis__griglia-7 | al-sis__griglia-10 | grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)) → repeat(auto-fit,minmax(min(100%,420px),1fr))
+al-sis__griglia-7 | al-sis__griglia-8 | align-items: — → start; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)) → repeat(auto-fit,minmax(min(100%,280px),1fr))
+al-sis__griglia-7 | al-sis__griglia-9 | align-items: — → start; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)) → repeat(auto-fit,minmax(min(100%,390px),1fr))
+al-sis__griglia-8 | al-sis__griglia-10 | align-items: start → —; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)) → repeat(auto-fit,minmax(min(100%,420px),1fr))
+al-sis__griglia-8 | al-sis__griglia-12 | gap: 16px → 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)) → 150px minmax(0,1fr)
+al-sis__griglia-8 | al-sis__griglia-9 | grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)) → repeat(auto-fit,minmax(min(100%,390px),1fr))
+al-sis__griglia-9 | al-sis__griglia-10 | align-items: start → —; grid-template-columns: repeat(auto-fit,minmax(min(100%,390px),1fr)) → repeat(auto-fit,minmax(min(100%,420px),1fr))
+al-sis__griglia-9 | al-sis__griglia-12 | gap: 16px → 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,390px),1fr)) → 150px minmax(0,1fr)
+al-sis__pillola-4 | al-sis__pillola-5 | padding: 6px 14px → 10px 18px
+al-sis__riga-1 | al-sis__riga-23 | align-items: flex-end → flex-start; justify-content: space-between → —
+al-sis__riga-1 | al-sis__riga-4 | align-items: flex-end → baseline; gap: 16px → 8px
+al-sis__riga-1 | al-sis__riga-8 | align-items: flex-end → flex-start; justify-content: space-between → —
+al-sis__riga-12 | al-sis__riga-13 | gap: 12px → 10px
+al-sis__riga-12 | al-sis__riga-23 | align-items: center → flex-start; gap: 12px → 16px
+al-sis__riga-12 | al-sis__riga-25 | gap: 12px → 20px
+al-sis__riga-12 | al-sis__riga-26 | align-items: center → —; gap: 12px → 20px
+al-sis__riga-13 | al-sis__riga-23 | align-items: center → flex-start; gap: 10px → 16px
+al-sis__riga-13 | al-sis__riga-25 | gap: 10px → 20px
+al-sis__riga-13 | al-sis__riga-26 | align-items: center → —; gap: 10px → 20px
+al-sis__riga-19 | al-sis__riga-21 | align-items: center → —; gap: 20px → 14px
+al-sis__riga-19 | al-sis__riga-25 | color: var(--tenue) → —; font-size: 12px → —
+al-sis__riga-23 | al-sis__riga-25 | align-items: flex-start → center; gap: 16px → 20px
+al-sis__riga-23 | al-sis__riga-26 | align-items: flex-start → —; gap: 16px → 20px
+al-sis__riga-25 | al-sis__riga-26 | align-items: center → —
+al-sis__riga-5 | al-sis__riga-12 | align-items: — → center; gap: 10px → 12px
+al-sis__riga-5 | al-sis__riga-13 | align-items: — → center
+al-sis__riga-5 | al-sis__riga-23 | align-items: — → flex-start; gap: 10px → 16px
+al-sis__riga-5 | al-sis__riga-25 | align-items: — → center; gap: 10px → 20px
+al-sis__riga-5 | al-sis__riga-26 | gap: 10px → 20px
+al-sis__riga-5 | al-sis__riga-8 | align-items: — → flex-start; gap: 10px → 16px
+al-sis__riga-8 | al-sis__riga-12 | align-items: flex-start → center; gap: 16px → 12px
+al-sis__riga-8 | al-sis__riga-13 | align-items: flex-start → center; gap: 16px → 10px
+al-sis__riga-8 | al-sis__riga-23 | 
+al-sis__riga-8 | al-sis__riga-25 | align-items: flex-start → center; gap: 16px → 20px
+al-sis__riga-8 | al-sis__riga-26 | align-items: flex-start → —; gap: 16px → 20px
+al-sis__testo-18 | al-sis__blocco-12 | font-weight: 400 → —; width: — → 56px
+al-sis__testo-3 | al-sis__testo-9 | color: var(--tenue) → —
+al-sis__tondo-5 | al-sis__tondo-8 | height: 42px → 120px; width: 42px → 120px
+
+## Equipment (v108)
+
+al-attr__blocco-6 | al-attr__riquadro-3 | background: — → var(--accento)
+al-attr__centro-1 | al-attr__centro-4 | gap: — → 10px
+al-attr__centro-1 | al-attr__colonna-17 | display: grid → flex; flex-direction: — → column
+al-attr__centro-2 | al-attr__centro-3 | align-items: start → end; gap: — → 20px 28px
+al-attr__colonna-1 | al-attr__colonna-10 | background: — → var(--carta); gap: — → 14px
+al-attr__colonna-1 | al-attr__colonna-11 | background: — → var(--carta); gap: — → 16px
+al-attr__colonna-1 | al-attr__colonna-14 | background: — → var(--carta); gap: — → 10px
+al-attr__colonna-1 | al-attr__colonna-15 | background: — → var(--carta); gap: — → 6px
+al-attr__colonna-1 | al-attr__colonna-19 | background: — → var(--carta); gap: — → 20px
+al-attr__colonna-1 | al-attr__colonna-23 | background: — → var(--carta); gap: — → 18px
+al-attr__colonna-1 | al-attr__colonna-25 | align-items: — → flex-start; gap: — → 4px
+al-attr__colonna-1 | al-attr__colonna-26 | gap: — → 8px; margin-top: — → auto
+al-attr__colonna-1 | al-attr__colonna-6 | gap: — → 18px
+al-attr__colonna-1 | al-attr__colonna-7 | flex: — → 1 1 260px; gap: — → 6px
+al-attr__colonna-1 | al-attr__riga-5 | flex-direction: column → —
+al-attr__colonna-10 | al-attr__colonna-11 | gap: 14px → 16px
+al-attr__colonna-10 | al-attr__colonna-14 | gap: 14px → 10px
+al-attr__colonna-10 | al-attr__colonna-15 | gap: 14px → 6px
+al-attr__colonna-10 | al-attr__colonna-19 | gap: 14px → 20px
+al-attr__colonna-10 | al-attr__colonna-23 | gap: 14px → 18px
+al-attr__colonna-11 | al-attr__colonna-14 | gap: 16px → 10px
+al-attr__colonna-11 | al-attr__colonna-15 | gap: 16px → 6px
+al-attr__colonna-11 | al-attr__colonna-19 | gap: 16px → 20px
+al-attr__colonna-11 | al-attr__colonna-23 | gap: 16px → 18px
+al-attr__colonna-14 | al-attr__colonna-15 | gap: 10px → 6px
+al-attr__colonna-14 | al-attr__colonna-19 | gap: 10px → 20px
+al-attr__colonna-14 | al-attr__colonna-23 | gap: 10px → 18px
+al-attr__colonna-15 | al-attr__colonna-19 | gap: 6px → 20px
+al-attr__colonna-15 | al-attr__colonna-23 | gap: 6px → 18px
+al-attr__colonna-17 | al-attr__colonna-22 | gap: — → 5px; min-width: 0 → —
+al-attr__colonna-19 | al-attr__colonna-23 | gap: 20px → 18px
+al-attr__colonna-5 | al-attr__colonna-17 | gap: 2px → —; margin: 2px 0 0 → 0
+al-attr__colonna-5 | al-attr__colonna-8 | gap: 2px → 10px; margin: 2px 0 0 → 0
+al-attr__colonna-6 | al-attr__colonna-10 | background: — → var(--carta); gap: 18px → 14px
+al-attr__colonna-6 | al-attr__colonna-11 | background: — → var(--carta); gap: 18px → 16px
+al-attr__colonna-6 | al-attr__colonna-14 | background: — → var(--carta); gap: 18px → 10px
+al-attr__colonna-6 | al-attr__colonna-15 | background: — → var(--carta); gap: 18px → 6px
+al-attr__colonna-6 | al-attr__colonna-19 | background: — → var(--carta); gap: 18px → 20px
+al-attr__colonna-6 | al-attr__colonna-23 | background: — → var(--carta)
+al-attr__colonna-6 | al-attr__colonna-25 | align-items: — → flex-start; gap: 18px → 4px
+al-attr__colonna-6 | al-attr__colonna-26 | gap: 18px → 8px; margin-top: — → auto
+al-attr__colonna-6 | al-attr__colonna-7 | flex: — → 1 1 260px; gap: 18px → 6px
+al-attr__colonna-7 | al-attr__colonna-15 | background: — → var(--carta); flex: 1 1 260px → —
+al-attr__colonna-8 | al-attr__centro-4 | display: flex → grid; flex-direction: column → —
+al-attr__colonna-8 | al-attr__colonna-17 | gap: 10px → —
+al-attr__colonna-8 | al-attr__colonna-22 | gap: 10px → 5px; min-width: 0 → —
+al-attr__riga-11 | al-attr__riga-21 | box-shadow: — → inset 0 0 0 1.5px var(--tenue); padding: 2px 9px → 3px 10px
+al-attr__riga-14 | al-attr__riga-31 | align-items: flex-start → —; gap: 12px 16px → 6px
+al-attr__riga-15 | al-attr__riga-24 | align-self: — → flex-start; margin-top: — → auto
+al-attr__riga-16 | al-attr__riga-22 | font-size: 18px → —; min-width: — → 0
+al-attr__riga-16 | al-attr__riga-28 | font-size: 18px → 14px; font-weight: — → 500
+al-attr__riga-5 | al-attr__colonna-6 | flex-direction: — → column; gap: — → 18px
+al-attr__riga-5 | al-attr__riga-22 | align-items: — → center; gap: — → 10px
+al-attr__riga-5 | al-attr__riga-31 | flex-wrap: — → wrap; gap: — → 6px
+al-attr__riga-7 | al-attr__riga-26 | gap: 4px 10px → 4px 12px; min-width: — → 0
+al-attr__riga-8 | al-attr__riga-33 | background: — → var(--traccia)
+al-attr__testo-1 | al-attr__testo-2 | font-size: — → 20px; letter-spacing: -.02em → —
+al-attr__testo-1 | al-attr__testo-24 | letter-spacing: -.02em → -.015em
+al-attr__testo-13 | al-attr__testo-15 | font-size: 18px → —; line-height: 1.25 → 1.3
+al-attr__testo-13 | al-attr__testo-26 | font-size: 18px → 17px; line-height: 1.25 → 1.3
+al-attr__testo-15 | al-attr__testo-26 | font-size: — → 17px
+al-attr__testo-2 | al-attr__testo-24 | font-size: 20px → —; letter-spacing: — → -.015em
+al-attr__testo-3 | al-attr__testo-7 | color: var(--tenue) → —
+al-attr__testo-4 | al-attr__testo-18 | line-height: 1 → 1.05; white-space: nowrap → —
+al-attr__testo-4 | al-attr__testo-28 | font-size: — → 30px
+al-attr__testo-8 | al-attr__testo-24 | line-height: 1.15 → —; overflow-wrap: anywhere → —
+al-attr__tondo-13 | al-attr__tondo-15 | height: 44px → 10px; width: 44px → 10px
+al-attr__tondo-6 | al-attr__tondo-13 | display: grid → —; place-items: center → —
+al-attr__tondo-6 | al-attr__tondo-14 | background: — → var(--carta); box-sizing: border-box → —
+
+## Weather (v108)
+
+al-meteo__blocco-14 | al-meteo__blocco-15 | font-size: 13px → 12px
+al-meteo__blocco-8 | al-meteo__blocco-14 | font-size: 12px → 13px; padding-top: 12px → 10px
+al-meteo__blocco-8 | al-meteo__blocco-15 | padding-top: 12px → 10px
+al-meteo__colonna-11 | al-meteo__colonna-15 | padding: — → 0 20px
+al-meteo__colonna-11 | al-meteo__colonna-21 | gap: 4px → —; margin: — → 0 -8px
+al-meteo__colonna-12 | al-meteo__colonna-13 | gap: 4px → 8px
+al-meteo__colonna-26 | al-meteo__colonna-27 | gap: — → 2px; padding: 4px 4px 0 → 12px 4px 0
+al-meteo__colonna-4 | al-meteo__colonna-11 | gap: 12px → 4px; margin-top: auto → —
+al-meteo__colonna-7 | al-meteo__colonna-8 | 
+al-meteo__pillola-1 | al-meteo__pillola-2 | font-size: 14px → 12px; padding: 6px 14px → 3px 10px
+al-meteo__pillola-1 | al-meteo__pillola-3 | font-size: 14px → 13px; padding: 6px 14px → 5px 12px
+al-meteo__pillola-1 | al-meteo__pillola-4 | font-size: 14px → 11px; padding: 6px 14px → 3px 9px
+al-meteo__pillola-2 | al-meteo__pillola-3 | font-size: 12px → 13px; padding: 3px 10px → 5px 12px
+al-meteo__pillola-2 | al-meteo__pillola-4 | font-size: 12px → 11px; padding: 3px 10px → 3px 9px
+al-meteo__pillola-3 | al-meteo__pillola-4 | font-size: 13px → 11px; padding: 5px 12px → 3px 9px
+al-meteo__riga-2 | al-meteo__riga-18 | gap: 10px → 2px; margin-right: — → -8px
+al-meteo__riga-3 | al-meteo__riga-10 | gap: 14px → 12px; min-height: 64px → —
+al-meteo__strato-2 | al-meteo__strato-4 | bottom: -6px → -4px; top: -6px → -4px
+al-meteo__strato-5 | al-meteo__strato-6 | left: 3.6% → 25%
+al-meteo__strato-5 | al-meteo__strato-7 | left: 3.6% → 53.6%
+al-meteo__strato-5 | al-meteo__strato-8 | left: 3.6% → 82.1%
+al-meteo__strato-5 | al-meteo__strato-9 | left: 3.6% → 96.4%
+al-meteo__strato-6 | al-meteo__strato-7 | left: 25% → 53.6%
+al-meteo__strato-6 | al-meteo__strato-8 | left: 25% → 82.1%
+al-meteo__strato-6 | al-meteo__strato-9 | left: 25% → 96.4%
+al-meteo__strato-7 | al-meteo__strato-8 | left: 53.6% → 82.1%
+al-meteo__strato-7 | al-meteo__strato-9 | left: 53.6% → 96.4%
+al-meteo__strato-8 | al-meteo__strato-9 | left: 82.1% → 96.4%
+al-meteo__testo-17 | al-meteo__testo-20 | font-size: 30px → 24px; font-variant-numeric: — → tabular-nums
+
+## Statistics (v108)
+
+al-comune__riga-26 | al-stat__riga-11 | gap: 16px → 8px 18px; justify-content: space-between → —
+al-stat__blocco-11 | al-stat__blocco-13 | border-top: — → 2px solid var(--accento)
+al-stat__blocco-14 | al-stat__blocco-19 | padding-bottom: 2px → 6px; text-align: center → right
+al-stat__blocco-9 | al-stat__blocco-20 | box-sizing: — → border-box; flex: — → none
+al-stat__blocco-9 | al-stat__riquadro-1 | background: — → var(--carta-2); box-shadow: — → inset 0 0 0 2px var(--testo)
+al-stat__centro-4 | al-stat__riga-27 | column-gap: 3px → —; display: grid → flex
+al-stat__colonna-10 | al-stat__colonna-13 | gap: 14px → 8px
+al-stat__riga-11 | al-comune__riga-69 | align-items: center → baseline; gap: 8px 18px → 6px 14px
+al-stat__riga-11 | al-stat__riga-32 | align-items: center → baseline; gap: 8px 18px → 4px 10px
+al-stat__riga-14 | al-stat__riga-18 | gap: 10px → 6px 18px; justify-content: space-between → —
+al-stat__riga-15 | al-stat__riga-21 | gap: 6px 16px → 6px 14px
+al-stat__riga-29 | al-stat__riga-30 | color: — → var(--tenue); white-space: nowrap → —
+al-stat__riga-32 | al-comune__riga-69 | gap: 4px 10px → 6px 14px
+al-stat__riga-6 | al-comune__riga-69 | font-size: 12px → —; gap: 2px 6px → 6px 14px
+al-stat__riga-6 | al-stat__riga-32 | font-size: 12px → —; gap: 2px 6px → 4px 10px
+al-stat__strato-1 | al-stat__strato-2 | font-size: 11px → —
+al-stat__testo-10 | al-stat__testo-22 | font-size: — → 16px; letter-spacing: -.01em → —
+al-stat__testo-18 | al-stat__blocco-22 | min-width: — → 0
+al-stat__testo-5 | al-stat__testo-10 | font-weight: 300 → 500
+
+## Frame measures (v108)
+
+al-misure__blocco-3 | al-misure__blocco-7 | font-size: 15px → 14px; padding: — → 0 6px
+al-misure__blocco-5 | al-misure__blocco-7 | text-wrap: — → pretty
+al-misure__colonna-10 | al-misure__colonna-11 | gap: 14px → 10px
+al-misure__colonna-4 | al-misure__colonna-10 | gap: 20px → 14px
+al-misure__colonna-4 | al-misure__colonna-11 | gap: 20px → 10px
+al-misure__colonna-4 | al-misure__colonna-7 | gap: 20px → 18px
+al-misure__colonna-6 | al-misure__colonna-8 | gap: 10px → 6px; padding: 16px → 14px 16px
+al-misure__colonna-7 | al-misure__colonna-10 | gap: 18px → 14px
+al-misure__colonna-7 | al-misure__colonna-11 | gap: 18px → 10px
+al-misure__colonna-8 | al-misure__colonna-13 | border-radius: 20px → 18px; gap: 6px → 8px
+
+## To confirm (v108)
+
+al-conf__blocco-3 | al-conf__blocco-6 | padding: 0 14px → —; padding-right: — → 6px
+al-conf__colonna-1 | al-conf__colonna-11 | top: 16px → —; transition: — → opacity .2s
+al-conf__colonna-2 | al-conf__colonna-12 | gap: 12px → 14px; scroll-margin-top: — → 16px
+al-conf__colonna-5 | al-conf__colonna-7 | flex: 1 → 1 1 240px; gap: 1px → 3px
+al-conf__fin-barra | al-conf__riga-13 | gap: 10px 16px → 8px 10px; justify-content: space-between → —
+al-conf__fin-piede | al-conf__riga-13 | gap: 10px 14px → 8px 10px; padding-top: 4px → —
+al-conf__riga-2 | al-conf__riga-13 | align-items: — → center; gap: 3px → 8px 10px
+al-conf__riga-4 | al-conf__riga-13 | background: var(--carta) → —; gap: 14px → 8px 10px
+al-conf__riga-4 | al-conf__riga-9 | gap: 14px → 10px 14px; scroll-margin-top: — → 16px
+al-conf__testo-3 | al-conf__blocco-8 | max-width: — → 680px
+
+## Nights (v108)
+
+al-notti__blocco-9 | al-notti__testo-31 | justify-self: end → —; margin-top: — → 6px
+al-notti__colonna-11 | al-notti__colonna-18 | gap: 6px → 10px; grid-column: 1 / -1 → —
+al-notti__colonna-13 | al-notti__colonna-14 | gap: 4px → 12px; padding: 4px 16px → 0 14px
+al-notti__colonna-4 | al-notti__colonna-7 | gap: 16px → 6px; grid-column: span 4 → —
+al-notti__colonna-7 | al-notti__colonna-8 | align-items: — → flex-start; gap: 6px → 4px
+al-notti__riga-4 | al-notti__sito | gap: 10px → 4px 10px; max-width: — → 100%
+
+## First run (v108)
+
+al-avvio__blocco-8 | al-avvio__testo-20 | line-height: — → 1.5; padding: 14px 12px → —
+al-avvio__colonna-11 | al-avvio__colonna-14 | flex: — → 1 1 200px; gap: 24px → 2px
+al-avvio__colonna-18 | al-avvio__colonna-22 | border-radius: 22px → 20px; gap: 14px → 6px
+al-avvio__colonna-2 | al-avvio__colonna-11 | gap: — → 24px; top: 64px → —
+al-avvio__riga-2 | al-avvio__colonna-23 | align-items: center → —; flex-direction: — → column
+al-avvio__riga-8 | al-avvio__riga-14 | flex-wrap: wrap → —; padding: 10px 10px 10px 16px → 12px 16px
+al-avvio__testo-16 | al-avvio__blocco-8 | line-height: 1.45 → —; padding: — → 14px 12px
+al-avvio__testo-16 | al-avvio__testo-20 | line-height: 1.45 → 1.5
+al-avvio__tondo-1 | al-avvio__tondo-2 | height: 32px → 30px; width: 32px → 30px
+al-avvio__tondo-4 | al-avvio__tondo-5 | height: 24px → 26px; width: 24px → 26px
+
+## Search (v108)
+
+al-cerca__riquadro-1 | al-cerca__riquadro-2 | grid-column: 1 / -1 → —; height: 180px → 260px
+
+## Alert component (v108)
+
+al-c-avviso__colonna-3 | al-c-avviso__colonna-4 | padding: 16px → 14px
+al-c-avviso__testo-2 | al-c-avviso__testo-4 | line-height: — → 1.4
+al-c-avviso__testo-4 | al-c-avviso__testo-7 | font-size: 14px → 13px
+al-c-avviso__testo-4 | al-c-avviso__testo-8 | color: var(--tenue) → —
+
+## App frame component (v108)
+
+al-c-telaio__tondo-1 | al-c-telaio__tondo-5 | box-sizing: — → border-box; flex: — → none
+al-c-telaio__tondo-2 | al-c-telaio__tondo-6 | height: 12px → 11px; width: 12px → 11px
+al-c-telaio__tondo-3 | al-c-telaio__tondo-4 | background: var(--carta) → —; position: — → relative
+
+## Form component (v108)
+
+al-c-modulo__riga-7 | al-c-modulo__riga-8 | font-weight: — → 500
+al-c-modulo__testo-6 | al-c-modulo__conferma-sub | font-size: 13px → 14px
+
+## Frame measures component (v108)
+
+al-c-misure-frame__colonna-11 | al-c-misure-frame__colonna-13 | align-items: — → flex-end; gap: 3px → 4px
+al-c-misure-frame__colonna-2 | al-c-misure-frame__colonna-11 | background: var(--carta) → —; gap: 18px → 3px
+al-c-misure-frame__colonna-2 | al-c-misure-frame__colonna-4 | gap: 18px → 14px
+al-c-misure-frame__colonna-2 | al-c-misure-frame__colonna-9 | gap: 18px → 12px
+al-c-misure-frame__colonna-4 | al-c-misure-frame__colonna-11 | background: var(--carta) → —; gap: 14px → 3px
+al-c-misure-frame__colonna-4 | al-c-misure-frame__colonna-9 | gap: 14px → 12px
+al-c-misure-frame__colonna-7 | al-c-misure-frame__colonna-11 | flex: 1 1 220px → —
+al-c-misure-frame__colonna-9 | al-c-misure-frame__colonna-11 | background: var(--carta) → —; gap: 12px → 3px
+al-c-misure-frame__riga-2 | al-c-misure-frame__riga-20 | gap: 8px 14px → 8px 16px
+al-c-misure-frame__riga-2 | al-c-misure-frame__riga-24 | gap: 8px 14px → 6px; min-width: 0 → —
+al-c-misure-frame__riga-2 | al-c-misure-frame__riga-28 | gap: 8px 14px → 10px 14px
+al-c-misure-frame__riga-20 | al-c-misure-frame__riga-24 | gap: 8px 16px → 6px; min-width: 0 → —
+al-c-misure-frame__riga-20 | al-c-misure-frame__riga-28 | gap: 8px 16px → 10px 14px
+al-c-misure-frame__riga-22 | al-c-misure-frame__riga-27 | font-size: 13px → —
+al-c-misure-frame__riga-22 | al-c-misure-frame__riga-36 | font-size: 13px → —; gap: 7px → 8px
+al-c-misure-frame__riga-24 | al-c-misure-frame__riga-28 | gap: 6px → 10px 14px; min-width: — → 0
+al-c-misure-frame__riga-27 | al-c-misure-frame__riga-36 | gap: 7px → 8px
+al-c-misure-frame__riga-5 | al-c-misure-frame__riga-36 | color: var(--tenue) → —; font-size: 14px → —
+al-c-misure-frame__testo-1 | al-c-misure-frame__blocco-4 | flex: — → 1 1 auto
+al-c-misure-frame__testo-10 | al-c-misure-frame__testo-12 | font-variant-numeric: tabular-nums → —; margin-right: — → 4px
+al-c-misure-frame__testo-10 | al-c-misure-frame__testo-17 | font-variant-numeric: tabular-nums → —; line-height: — → 1.3
+al-c-misure-frame__testo-10 | al-c-misure-frame__testo-18 | font-variant-numeric: tabular-nums → —; line-height: — → 1.45
+al-c-misure-frame__testo-12 | al-c-misure-frame__testo-17 | line-height: — → 1.3; margin-right: 4px → —
+al-c-misure-frame__testo-12 | al-c-misure-frame__testo-18 | line-height: — → 1.45; margin-right: 4px → —
+al-c-misure-frame__testo-17 | al-c-misure-frame__testo-18 | line-height: 1.3 → 1.45
+al-c-misure-frame__testo-6 | al-c-misure-frame__testo-10 | line-height: 1.35 → —
+al-c-misure-frame__testo-6 | al-c-misure-frame__testo-17 | font-variant-numeric: tabular-nums → —; line-height: 1.35 → 1.3
+al-c-misure-frame__testo-6 | al-c-misure-frame__testo-18 | font-variant-numeric: tabular-nums → —; line-height: 1.35 → 1.45
+al-c-misure-frame__testo-7 | al-c-misure-frame__testo-17 | line-height: 1.45 → 1.3; text-wrap: pretty → —
+al-c-misure-frame__testo-7 | al-c-misure-frame__testo-18 | text-wrap: pretty → —
+al-c-misure-frame__tondo-3 | al-c-misure-frame__tondo-10 | box-sizing: — → border-box; flex: none → —
+al-c-misure-frame__tondo-5 | al-c-misure-frame__tondo-6 | flex: none → —; font-size: — → 18px
+
+## Menu component (v108)
+
+al-c-menu__riga-5 | al-c-menu__riga-6 | min-height: — → 48px; padding: 10px 12px → 0 12px
+
+## Night sky chart component (v108)
+
+al-plan__testo-125 | al-plan__testo-127 | background: var(--traccia) → var(--carta-2); box-shadow: — → inset 0 0 0 1px var(--linea)
+
+## Pill choice component (v108)
+
+al-scelta__tinta | al-scelta__pallino | box-shadow: — → inset 0 0 0 1.5px var(--tenue); box-sizing: border-box → —
+
+## Progress component (v108)
+
+al-comune__colonna-17 | al-comune__colonna-18 | gap: 10px → —
+
+## Search component (v108)
+
+al-c-cerca__colonna-3 | al-c-cerca__colonna-5 | gap: 10px → 6px; padding: 8px 12px 12px → 12px 12px 16px
+
+## Services section component (v108)
+
+al-imp__nina-riga-5 | al-imp__nina-riga-6 | color: var(--tenue) → —
+
+## Skeleton component (v108)
+
+al-c-scheletro__colonna-2 | al-c-scheletro__blocco-4 | display: flex → —; min-width: — → 0
+
+## Sky criteria component (v108)
+
+al-plan__colonna-58 | al-plan__colonna-59 | grid-column: — → 1 / -1; min-width: 0 → —
+
+## Summary component (v108)
+
+al-c-riepilogo__colonna-7 | al-c-riepilogo__colonna-8 | gap: 2px → 4px
+al-c-riepilogo__colonna-9 | al-c-riepilogo__colonna-10 | gap: 4px → 10px
+al-c-riepilogo__griglia-2 | al-c-riepilogo__griglia-3 | grid-template-columns: repeat(auto-fit,minmax(150px,1fr)) → repeat(auto-fit,minmax(260px,1fr))
+al-c-riepilogo__tondo-1 | al-c-riepilogo__tondo-2 | font-size: 18px → 22px; line-height: — → 1
+
+## Weather card component (v108)
+
+al-c-card-meteo__tondo-1 | al-c-card-meteo__tondo-2 | font-size: 15px → 13px; margin: -4px -4px -4px 0 → —
+
+Nota v108: come per la pillola della Dashboard, al-meteo__pillola-1/-3 e al-meteo__pillola-2/-4 (Meteo, desktop/telefono) sono gia' uguali nello stile calcolato per le due regole a piu' selettori delle pillole; al-c-menu__riga-5/-6 (Menu, desktop/telefono) restano divise perche' solo la voce del desktop ha :hover.
+

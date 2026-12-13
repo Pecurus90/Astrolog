@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="caratteri.css" rel="stylesheet">
+<script src="componenti/moto.js"></script>
+<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}a:hover{opacity:.85}@keyframes skPulse{0%,100%{opacity:1}50%{opacity:.45}}@keyframes alIn{from{opacity:0;transform:translateY(14px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+</helmet>
+<div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-arch__foto-cella" ref="{{ rifR }}"><dc-import name="componenti/Telaio" app="{{ appSt }}" formato="{{ fmt }}" pagina="Archivio" etichetta="Archivio" altezza="100vh" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
+
+<sc-if value="{{ S.loading }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Scheletro" carte="{{ SK }}" testo="Caricamento…" griglia="{{ L.cgrid }}" gap="{{ L.gap }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,900px"></dc-import></sc-if>
+
+<sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="pagina" formato="{{ fmt }}" segno="?" titolo="{{ av.t }}" testo="{{ av.x }}" azione="{{ av.a }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100px"></dc-import></sc-if>
+
+<sc-if value="{{ S.main }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-arch__pagina">
+<dc-import name="componenti/PillolaScelta" forma="linguette" classe="al-plan--inizio" opzioni="{{ sezioniA }}" etichetta="Archivio" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="200px,40px"></dc-import>
+
+<dc-import name="componenti/Carta" formato="{{ fmt }}" etichetta="L'archivio" colonne="12" ritardo="0" padding="{{ L.pad }}" gap="16" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
+<sc-if value="{{ F.tel }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-3">
+<span class="al-comune__blocco-14 al-testo al-testo--piccolo al-testo--tenue"><b class="al-testo al-testo--forte al-testo--pieno">{{ H.n }} {{ H.l }}</b> · {{ H.s }}</span>
+<sc-if value="{{ F.tel }}" hint-placeholder-val="{{ false }}"><div class="al-riga al-riga--estesa al-in-fondo"><div role="group" aria-label="Ordine e vista" class="al-riga al-spazio-3 al-fisso"><select key="{{ ordT.v }}" defaultValue="{{ ordT.v }}" onChange="{{ ordT.on }}" aria-label="Ordine" class="al-tendina al-tendina--tondo al-tendina--medio al-arch__ordine"><sc-for list="{{ ordT.o }}" as="x" hint-placeholder-count="3"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select><dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" icone="{{ true }}" opzioni="{{ visS }}" etichetta="Vista" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,44px"></dc-import></div></div></sc-if>
+</div></sc-if>
+<sc-if value="{{ F.desk }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-5">
+<div class="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5">
+<span class="al-riga al-riga--in-basso al-a-capo al-spazio-4"><span class="al-arch__testo-2 al-testo al-testo--numero-enorme">{{ H.n }}</span><span class="al-arch__colonna-4"><span class="al-testo al-testo--medio">{{ H.l }}</span><span class="al-finestra__sottotitolo">{{ H.s }}</span></span></span>
+<sc-if value="{{ vOrd }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-a-capo al-spazio-3"><div role="group" aria-label="Ordine e vista" class="al-riga al-spazio-3 al-fisso"><select key="{{ ordT.v }}" defaultValue="{{ ordT.v }}" onChange="{{ ordT.on }}" aria-label="Ordine" class="al-tendina al-tendina--tondo al-tendina--medio al-arch__ordine"><sc-for list="{{ ordT.o }}" as="x" hint-placeholder-count="3"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select><dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" icone="{{ true }}" opzioni="{{ visS }}" etichetta="Vista" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,44px"></dc-import></div></span></sc-if>
+</div>
+</div></sc-if>
+<sc-if value="{{ H.deep }}" hint-placeholder-val="{{ true }}"><div class="al-arch__riga-6 al-separato">
+<input value="{{ fl.q }}" onInput="{{ fl.cerca }}" aria-label="Cerca un oggetto" placeholder="Cerca: M 31, NGC 7000…" class="al-campo al-campo--tondo al-campo--medio al-arch__blocco-5">
+<dc-import name="componenti/Filtri" parte="bottone" attivi="{{ fl.n }}" aperto="{{ fl.aperto }}" on-apri="{{ fl.toggle }}" altezza="{{ L.pillH }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100px,40px"></dc-import>
+<sc-if value="{{ F.desk }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Filtri" parte="togli" attivi="{{ fl.n }}" on-togli="{{ fl.togli }}" altezza="{{ L.pillH }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,40px"></dc-import></sc-if>
+<span class="al-a-destra al-testo al-testo--piccolo al-testo--tenue" data-an="conta">{{ fl.sintesi }}</span>
+</div></sc-if>
+
+<sc-if value="{{ fl.aperto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Filtri" gruppi="{{ fl.gruppi }}" colonne="5" attivi="{{ fl.n }}" on-togli="{{ fl.togli }}" mostra="{{ fl.mostra }}" on-mostra="{{ fl.toggle }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,300px"></dc-import></sc-if>
+</dc-import>
+
+<sc-if value="{{ S.astap }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="riga" formato="{{ fmt }}" segno="!" titolo="ASTAP non è installato: 1204 frame non risolti." azione="Apri le Impostazioni" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,46px"></dc-import></sc-if>
+
+<sc-if value="{{ vuota }}" hint-placeholder-val="{{ false }}"><div class="al-foglio__carta--larga"><dc-import name="componenti/Avviso" tipo="blocco" formato="{{ fmt }}" segno="?" titolo="Nessun oggetto con questi criteri" testo="" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,80px"></dc-import></div></sc-if>
+
+<sc-if value="{{ V.carte }}" hint-placeholder-val="{{ true }}"><div class="al-arch__centro-1"><sc-for list="{{ carte }}" as="o" hint-placeholder-count="8"><dc-import name="componenti/Carta" formato="{{ fmt }}" etichetta="{{ o.n }}" colonne="{{ L.cc }}" ritardo="{{ o.rit }}" padding="0" gap="0" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
+<div class="al-arch__carta-corpo">
+<a class="al-colonna al-riducibile" data-k="{{ o.n }}" href="#" onClick="{{ o.on }}" aria-haspopup="dialog" aria-label="{{ o.aria }}">
+<span class="al-arch__riga-7"><span aria-hidden="true" class="al-arch__foto-griglia" style="grid-template-columns:{{ o.pCols }}"><sc-for list="{{ o.parti }}" as="q" hint-placeholder-count="1"><span class="al-arch__foto-parte" style="background-image:{{ q.bg }}"></span></sc-for></span><sc-if value="{{ o.senzaFoto }}" hint-placeholder-val="{{ true }}"><span class="al-arch__blocco-7 al-testo al-testo--titolo al-testo--leggero al-testo--tenue">{{ o.n }}</span></sc-if><sc-if value="{{ o.tag }}" hint-placeholder-val="{{ false }}"><span class="al-arch__strato-2 al-testo al-testo--nota al-testo--forte">{{ o.tag }}</span></sc-if></span>
+<span class="al-colonna al-spazio-3 al-arch__carta-testo">
+<span class="al-comune__colonna-1"><b class="al-arch__blocco-8 al-testo al-testo--medio al-testo--forte">{{ o.n }}</b><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.sub }}</span></span>
+<span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-arch__testo-6 al-testo al-testo--titolo al-testo--leggero al-testo--compatto">{{ o.ore }}</span><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ o.fr }}</span></span>
+<sc-if value="{{ o.bar }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/BarraFiltri" filtri="{{ o.filD }}" altezza="8" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import></sc-if>
+<span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.filT }}</span>
+</span>
+</a>
+<sc-if value="{{ o.pj }}" hint-placeholder-val="{{ false }}"><a href="{{ o.pj.href }}" target="_top" aria-label="{{ o.pj.aria }}" class="al-bottone al-bottone--tenue {{ L.pjCl }} al-arch__progetto al-testo al-testo--nota" style="margin:{{ L.pjM }}"><span aria-hidden="true">✓</span><span class="al-arch__progetto-nome">{{ o.pj.t }}</span><span class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">{{ o.pj.s }}</span><span aria-hidden="true" class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">↗</span></a></sc-if>
+<div class="al-arch__foto-tasti" style="grid-template-columns:{{ o.pCols }}"><sc-for list="{{ o.parti }}" as="q" hint-placeholder-count="1"><span class="al-arch__foto-cella"><label title="{{ q.tit }}" class="al-arch__foto-tasto"><input type="file" accept="image/*" onChange="{{ q.foto }}" aria-label="{{ q.aria }}" class="al-arch__foto-file"></input><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-if value="{{ q.ic }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ q.ic }}"></path></sc-if></svg></label></span></sc-for></div>
+</div>
+</dc-import></sc-for></div></sc-if>
+
+<sc-if value="{{ V.elenco }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="{{ fmt }}" etichetta="Elenco" colonne="12" ritardo="60" padding="{{ L.lpad }}" gap="2" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px">
+<sc-if value="{{ F.desk }}" hint-placeholder-val="{{ true }}"><div class="al-arch__centro-2 al-testo al-testo--nota al-testo--tenue al-arch__elenco-righe" aria-hidden="true"><span>oggetto</span><span>tipo e costellazione</span><span>integrazione</span><span>filtri</span><span>produzioni</span><span></span></div></sc-if>
+<sc-for list="{{ carte }}" as="o" hint-placeholder-count="10"><div class="al-arch__centro-3 al-separato al-arch__elenco-righe al-arch__riga">
+<span class="al-comune__colonna-1"><a class="al-arch__riga-apri" href="#" onClick="{{ o.on }}" aria-haspopup="dialog" aria-label="{{ o.aria }}"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b></a><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.comune }}</span><sc-if value="{{ o.pj }}" hint-placeholder-val="{{ false }}"><a href="{{ o.pj.href }}" target="_top" aria-label="{{ o.pj.aria }}" class="al-bottone al-bottone--tenue {{ L.pjCl }} al-arch__progetto al-testo al-testo--nota al-arch__progetto--elenco"><span aria-hidden="true">✓</span><span class="al-arch__progetto-nome">{{ o.pj.t }}</span><span class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">{{ o.pj.s }}</span><span aria-hidden="true" class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">↗</span></a></sc-if></span>
+<span class="al-arch__blocco-11 al-testo al-testo--piccolo al-testo--tenue al-arch__solo-desk">{{ o.sub }}</span>
+<span class="al-colonna al-arch__elenco-ore"><span class="al-testo al-testo--medio al-testo--di-fila">{{ o.ore }}</span><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ o.fr }}</span></span>
+<span class="al-arch__blocco-12 al-arch__solo-desk"><sc-if value="{{ o.bar }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/BarraFiltri" filtri="{{ o.filD }}" altezza="8" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import></sc-if><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.filT }}</span></span>
+<span class="al-testo al-testo--piccolo al-testo--di-fila al-arch__solo-desk">{{ o.prod }}</span>
+<span class="al-arch__blocco-13 al-testo al-testo--piccolo al-arch__solo-desk" aria-hidden="true">↗</span>
+</div></sc-for>
+</dc-import></sc-if>
+
+<sc-if value="{{ altre }}" hint-placeholder-val="{{ true }}"><div class="al-arch__riga-9"><a href="#" class="al-bottone al-bottone--tenue al-bottone--rovescio al-bottone--blocco al-bottone--a-sinistra">Mostra altri 20</a><span class="al-finestra__sottotitolo">{{ altre }}</span></div></sc-if>
+
+</div></sc-if>
+
+</dc-import>
+
+<sc-if value="{{ D }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/FinestraRiepilogo" tipo="oggetto" oggetto="{{ D.ogg }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></sc-if>
+</div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;caricamento&quot;,&quot;archivio vuoto&quot;,&quot;nessun risultato&quot;,&quot;nessun oggetto identificato&quot;,&quot;ASTAP assente&quot;,&quot;errore dell'app&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;vista&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;carte&quot;,&quot;elenco&quot;],&quot;default&quot;:&quot;carte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;dettaglio&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;chiuso&quot;,&quot;aperto&quot;,&quot;aperto · progetto finito&quot;,&quot;aperto · senza progetto&quot;],&quot;default&quot;:&quot;chiuso&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;'scuro' | 'chiaro'&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
+class Component extends DCLogic {
+  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null, vista: null, ord: 'nome', f: {}, q: '', filAp: false, det: null };
+  rifR = el => { this._root = el; };
+  chiudiDet = () => this.setState({ det: false });
+  getSnapshotBeforeUpdate(pp, ps) { const M = window.ALmoto; return M && (ps.f !== this.state.f || ps.q !== this.state.q || ps.ord !== this.state.ord) ? M.rect(this._root) : null; }
+  moto(snap) { const M = window.ALmoto, r = this._root; if (!M || !r) return; if (snap) M.flip(snap, r);
+    if (this._cnt !== this._pC) { if (this._pC != null && this._attivi) M.conta(r.querySelector('[data-an=conta]'), this._pC, this._cnt); this._pC = this._cnt; } }
+  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
+  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
+  componentDidUpdate(pp, ps, snap) { this.moto(snap); if (pp.stato !== this.props.stato || pp.dettaglio !== this.props.dettaglio || pp.vista !== this.props.vista) this.setState({ det: null, f: {}, q: '', vista: null }); }
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
+    return false; }
+  // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
+  renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
+    return { ...r, appSt: st === 'errore dell\u0027app' ? 'errore' : 'normale' }; }
+  renderVals0() {
+
+    if (!this.alPronto()) return { pronto: false };
+    const p = this.props, set = o => this.setState(o), CAT = window.ALcat;
+    const modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
+    const fmtP = AL.formatoScelto(p.formato), tel = AL.telefono(fmtP, this.state.w), F = { tel, desk: !tel };
+    const stato = p.stato || 'normale';
+    const num = AL.num, fh = AL.ore;
+    const L = tel ? { grid: 'repeat(2,minmax(0,1fr))', gap: 'var(--s-3)', pad: 'var(--s-6)', bfs: '48px', pillH: '44px', pillH2: '44px', inFs: '16px', flCols: 'minmax(0,1fr)', cc: 'auto', cgrid: 'repeat(2,minmax(0,1fr))', foto: '3 / 2', fotoFs: '20px', cp: '12px 12px 14px', nfs: '15px', ofs: '22px', lpad: 'var(--s-3) var(--s-2)', lc: 'minmax(0,1fr) auto', lgap: 'var(--s-3)', lD: 'none', oreAl: 'flex-end', sk: [1, 2, 3, 4], skH: '300px', pjCl: '', pjM: '-4px 12px 14px' }
+      : { grid: 'repeat(12,minmax(0,1fr))', gap: 'var(--s-5)', pad: 'var(--s-7)', bfs: '64px', pillH: '40px', pillH2: '32px', inFs: '15px', flCols: 'repeat(5,minmax(0,1fr))', cc: 'auto', cgrid: 'repeat(5,minmax(0,1fr))', foto: '3 / 2', fotoFs: '22px', cp: '14px 16px 16px', nfs: '16px', ofs: '24px', lpad: 'var(--s-5) var(--s-5) var(--s-3)', lc: 'minmax(0,1.3fr) minmax(0,1.2fr) 100px minmax(0,1fr) 110px 24px', lgap: 'var(--s-5)', lD: 'flex', oreAl: 'flex-start', sk: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], skH: '320px', skG: 'repeat(5,minmax(0,1fr))', pjCl: 'al-bottone--piccolo', pjM: '-6px 16px 16px' };
+    // Dati simulati in componenti/dati.js; IC 1396 allineato al riepilogo
+    const FD = AL.FD;
+    const CATL = n => /^M /.test(n) ? 'Messier' : /^NGC/.test(n) ? 'NGC' : /^IC/.test(n) ? 'IC' : /^Sh2/.test(n) ? 'Sharpless' : 'altro';
+    // Passo 44.1 (6/12): un progetto in corso esce dall'Archivio (i frame del suo setup) e ci torna finito. Simulati: NGC 6992 e' in corso con un setup solo, quindi esce;
+    // NGC 1499 (California) non ha progetto, il caso di prova del Planner. PROG: per ogni produzione il progetto finito (d data, imp dalla prima scansione), come in Progetti.
+    const PROG = { 'M 45': { sito: 'Casa', p: [{ d: '12 febbraio 2026', dc: '12 feb 2026' }] }, 'M 13': { p: [{ d: 'giugno 2025', imp: true }] }, 'M 27': { p: [{ d: 'agosto 2025', imp: true }] }, 'M 57': { p: [{ d: 'luglio 2025', imp: true }] }, 'M 33': { p: [null, null, { d: 'novembre 2024', imp: true }, null, null] } };
+    const OGG = ALdati.oggetti.filter(o => o.n !== 'NGC 6992').concat([{ n: 'NGC 1499', spec: null, ore: 9.3, fr: 186, prod: 1, fil: [['ha', 110, 5.5], ['oiii', 76, 3.8]], rec: 0.5 }]);
+    const tutti0 = OGG.map(({ n, spec, ore, fr, prod, fil, rec }, i) => { const c = CAT[n]; const tipo = spec === 'cometa' ? 'cometa' : c ? c[1] : 'Tipo non disponibile', cost = spec === 'cometa' ? 'Costellazione non disponibile' : c ? c[2] : 'Costellazione non disponibile';
+      const forma = spec === 'mosaico' ? 'mosaico' : prod > 1 ? 'più produzioni' : 'una produzione';
+      return { n, spec, ore, fr, prod, fil, rec, tipo, cost, forma, comune: spec === 'cometa' ? 'cometa, fuori catalogo' : c && c[0] ? c[0] : '',
+        // simulati: anni, siti, ottica e camera di ogni oggetto
+        anni: i % 3 === 0 ? ['2024', '2025', '2026'] : i % 3 === 1 ? ['2025', '2026'] : ['2026'], siti: i % 4 === 1 ? ['Casa'] : i % 4 === 2 ? ['Cima Ekar', 'Casa'] : ['Cima Ekar'],
+        ottica: [i % 2 ? 'RedCat 51' : 'Askar 107PHQ'], camera: [fil.some(f => /colori/.test(f[0])) ? 'ASI 533MC' : 'ASI 2600MM'], cat: [CATL(n)] }; });
+    // v80: solo il deep sky dai FITS; Sole, Sistema solare (comete comprese) e Aggiungi oggetto restano fuori finche' non c'e' una sorgente (ADR 0019)
+    const tutti = tutti0.filter(o => o.spec !== 'cometa');
+    // Filtri: tipo, costellazione, filtri, forma, + campo di testo
+    const FS = this.state.f || {}, q = (this.state.q || '').trim().toLowerCase().replace(/\s+/g, '');
+    const fac = o => ({ progetto: [PROG[o.n] ? 'progetto finito' : 'nessun progetto'], periodo: o.anni, tipo: [o.tipo.split(' ')[0] === 'nebulosa' ? 'nebulosa' : o.tipo.split(' ')[0]], cost: [o.cost], filtri: o.fil.map(f => f[0]), forma: [o.forma], sito: o.siti, ottica: o.ottica, camera: o.camera, catalogo: o.cat });
+    const FAC = tutti.map(fac), GR = [['periodo', 'Periodo'], ['tipo', 'Tipo'], ['cost', 'Costellazione'], ['filtri', 'Filtri'], ['forma', 'Produzioni'], ['sito', 'Sito'], ['ottica', 'Ottica'], ['camera', 'Camera'], ['catalogo', 'Catalogo'], ['progetto', 'Progetto']];
+    // v80: come l'app, la ricerca trova le sigle e i nomi dell'oggetto (M 31, NGC 7000), non i nomi comuni
+    const okQ = o => !q || o.n.toLowerCase().replace(/\s+/g, '').includes(q);
+    const passa = (i, salta) => okQ(tutti[i]) && GR.every(([k]) => k === salta || !(FS[k] && FS[k].length) || FS[k].some(v => FAC[i][k].includes(v)));
+    const ORD = { filtri: Object.keys(FD), forma: ['una produzione', 'più produzioni', 'mosaico'] };
+    // Una tendina compare solo se c'e' una scelta
+    const gruppi = GR.filter(([k]) => new Set(FAC.flatMap(f => f[k])).size > 1).map(([k, l]) => { const vals = [...new Set(FAC.flatMap(f => f[k]))]; if (ORD[k]) vals.sort((a, b) => ORD[k].indexOf(a) - ORD[k].indexOf(b)); else vals.sort((a, b) => (a === 'non si sa') - (b === 'non si sa') || a.localeCompare(b, 'it'));
+      return { l, opz: vals.map(v => { const sel = (FS[k] || []).includes(v), c = tutti.filter((_, i) => passa(i, k) && FAC[i][k].includes(v)).length, no = !c && !sel;
+        return { l: k === 'filtri' ? FD[v][0] : v, c: String(c), sel, no, tinta: k === 'filtri' ? v : null,
+          on: e => { e.preventDefault(); if (no) return; const cur = new Set(FS[k] || []); sel ? cur.delete(v) : cur.add(v); set({ f: { ...FS, [k]: [...cur] } }); } }; }) }; });
+    let visti = tutti.map((_, i) => i).filter(i => stato === 'nessun risultato' ? false : passa(i, null));
+    const ord = this.state.ord || 'nome';
+    const nk = s => s.replace(/(\d+)/g, m => m.padStart(5, '0'));
+    visti.sort((a, b) => ord === 'ore' ? ((tutti[b].ore ?? -1) - (tutti[a].ore ?? -1)) : ord === 'recenti' ? tutti[a].rec - tutti[b].rec : nk(tutti[a].n).localeCompare(nk(tutti[b].n), 'it'));
+    const nAtt = (q ? 1 : 0) + Object.values(FS).reduce((a, v) => a + (v ? v.length : 0), 0), attivi = !!nAtt || stato === 'nessun risultato', filAp = !!this.state.filAp;
+    const fl = { q: stato === 'nessun risultato' ? 'NGC 9999' : this.state.q, cerca: e => set({ q: e.target.value }), gruppi, attivi, aperto: filAp, n: nAtt, mostra: visti.length ? 'Mostra ' + visti.length + (visti.length === 1 ? ' oggetto' : ' oggetti') : 'Nessun oggetto',
+      vistaTel: filAp && !F.desk, toggle: e => { e.preventDefault(); set({ filAp: !filAp }); }, togli: e => { e.preventDefault(); set({ f: {}, q: '' }); },
+      sintesi: attivi ? visti.length + (visti.length === 1 ? ' oggetto' : ' oggetti') + ' con questi criteri' : '15 di 240, ' + (ord === 'nome' ? 'per nome' : ord === 'ore' ? 'dalla più lunga' : 'dai più recenti') };
+    const vista = this.state.vista || p.vista || 'carte', V = { carte: vista === 'carte', elenco: vista === 'elenco' };
+    const pillT = (sel, l, on) => ({ l, sel, on });
+    const viste = [['carte', 'Carte'], ['elenco', 'Elenco']].map(([k, l]) => pillT(vista === k, l, () => set({ vista: k })));
+    const ordini = [['nome', 'Per nome'], ['ore', 'Per integrazione'], ['recenti', 'Più recenti']].map(([k, l]) => pillT(ord === k, l, () => set({ ord: k })));
+    const aperto = this.state.det != null ? this.state.det : ({ aperto: 'IC 1396', 'aperto · progetto finito': 'M 45', 'aperto · senza progetto': 'NGC 1499' }[p.dettaglio] || null); this._aperto = !!aperto;
+    // Il periodo restringe ore e frame della carta
+    const per = FS.periodo && FS.periodo.length ? FS.periodo : null, quota = o => per ? o.anni.filter(a => per.includes(a)).length / o.anni.length : 1;
+    let carte = visti.map((i, j) => { const o0 = tutti[i], k = quota(o0), o = k === 1 ? o0 : { ...o0, ore: o0.ore != null ? o0.ore * k : null, fr: Math.round(o0.fr * k) };
+      return { bar: true, nProd: o.prod || 1, mos: o.spec === 'mosaico', anteprima: 'Nessuna anteprima', n: o.n, comune: o.comune || (o.spec === 'mosaico' ? 'mosaico di 4 pannelli' : ''), sub: o.tipo + ' · ' + o.cost, ore: o.ore != null ? fh(o.ore) : num(o.fr) + ' frame', fr: o.ore != null ? num(o.fr) + ' frame' : 'senza durata',
+        filD: o.fil, filT: o.fil.map(f => FD[f[0]][0]).join(' · '), tag: o.spec === 'mosaico' ? 'mosaico · 4 pannelli' : o.prod > 1 ? o.prod + ' produzioni' : '',
+        pj: (() => { const P = PROG[o.n]; if (!P) return null; const k = P.p.filter(Boolean), x = k[0], tot = P.p.length;
+          return { t: 'Progetto finito', s: tot > 1 ? k.length + ' di ' + tot + ' produzioni' : x.dc || x.d, href: 'Progetti.dc.html?oggetto=' + encodeURIComponent(o.n), aria: 'Progetto finito: apri ' + o.n + ' in Progetti' }; })(),
+        prod: o.spec === 'mosaico' ? 'mosaico · 4' : o.prod > 1 ? o.prod + ' produzioni' : 'una', fotoBg: 'var(--foto-fondo)', rit: String(Math.min(8, j) * 60),
+        aria: o.n + (o.comune ? ', ' + o.comune : '') + ', ' + (o.ore != null ? fh(o.ore) : 'senza durata') + ', apri il riepilogo', on: e => { e.preventDefault(); set({ det: o.n }); } }; });
+    const senzaOgg = stato === 'nessun oggetto identificato' || stato === 'ASTAP assente';
+    if (senzaOgg) carte = [{ bar: true, anteprima: 'Nessuna anteprima', n: stato === 'ASTAP assente' ? 'Non risolti' : 'Senza oggetti identificati', comune: stato === 'ASTAP assente' ? 'restano qui finché ASTAP non c\u0027è' : 'frame senza oggetti identificati', sub: 'un gruppo e 2 pannelli senza oggetti identificati', ore: fh(14.3), fr: '1204 frame', filD: [['l', 412, 5.1], ['ha', 792, 9.2]], filT: 'L · Hα', tag: stato === 'ASTAP assente' ? 'non risolti' : 'senza oggetti identificati', prod: '—', fotoBg: 'var(--foto-fondo)', rit: '0', aria: (stato === 'ASTAP assente' ? 'Non risolti' : 'Senza oggetti identificati') + ', 1204 frame', on: e => e.preventDefault() }].concat(carte);
+    // v56.12: l'anteprima si aggiunge a mano dalla tessera (resta in questa sessione: simulato)
+    const FT = this.state.foto || {};
+    // v56.13: un'anteprima per produzione (riquadro diviso), un tondo piccolo per ciascuna
+    const CAM = 'M4 8h3l2-2h6l2 2h3v11H4zM12 11v5M9.5 13.5h5', MAT = 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4';
+    carte = carte.map(o => { const np = o.mos ? 1 : Math.max(1, Number(o.nProd) || 1), pc = np <= 3 ? np : Math.ceil(np / 2), prima = o.anteprima === 'foto finale';
+      const parti = Array.from({ length: np }, (_, i) => { const key = o.n + '#' + i, u = FT[key], ha = !!u || (prima && i === 0), nome = np > 1 ? (i + 1) + 'ª produzione di ' + o.n : o.n;
+        return { bg: u ? 'url(' + u + ')' : 'none', ic: ha ? MAT : CAM, tit: (ha ? 'Cambia' : 'Aggiungi') + (np > 1 ? ' l\u0027anteprima della ' + (i + 1) + 'ª produzione' : ' l\u0027anteprima'), aria: (ha ? 'Cambia' : 'Aggiungi') + ' l\u0027anteprima: ' + nome,
+          ha, foto: e => { const f = e.target.files && e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f); this.setState(s => ({ foto: { ...(s.foto || {}), [key]: url } })); } }; });
+      return { ...o, parti, pCols: 'repeat(' + pc + ',minmax(0,1fr))', senzaFoto: !parti.some(q => q.ha) }; });
+    const H = { deep: true, n: '240', l: 'oggetti, di cui 3 mosaici', s: '486 ore · 18 430 frame · 212 notti' };
+    const S = { loading: stato === 'caricamento', main: stato !== 'caricamento' && stato !== 'archivio vuoto', astap: stato === 'ASTAP assente' };
+    const SK = [{ col: '1 / -1', h: '150px', pad: 'var(--s-6)', gap: 'var(--s-4)', blocchi: ['Caricamento…', { flex: '1', w: '40%' }] }].concat(L.sk.map(() => ({ h: L.skH, pad: 'var(--s-4)', blocchi: [{ h: '100%', r: '20px' }] })));
+    const av = stato === 'archivio vuoto' ? { t: 'Archivio vuoto', x: 'Aggiungi le cartelle e avvia la scansione.', a: 'Aggiungi cartelle' } : null;
+    // Produzioni e pannelli (simulati) in componenti/dati.js
+    const PRODI = ALdati.produzioni;
+    let D = null;
+    if (aperto && S.main && tutti0.some(x => x.n === aperto)) { const ia = visti.findIndex(i => tutti[i].n === aperto), o = tutti0.find(x => x.n === aperto);
+      const vai = d => () => { const i2 = visti[ia + d]; if (i2 != null) set({ det: tutti[i2].n }); };
+      D = { aria: 'Riepilogo: ' + aperto, pos: p.dettaglio ? 'dentro' : 'fissa',
+        ogg: { n: o.n, ore: o.ore, fr: o.fr, fil: o.fil, prod: o.prod, produzioni: PRODI(o), pannelli: ALdati.pannelli(o), sito: PROG[o.n] && PROG[o.n].sito, prog: PROG[o.n] ? PROG[o.n].p : Array.from({ length: Math.max(1, o.prod || 1) }, () => null) }, chiudi: this.chiudiDet, prima: vai(-1), dopo: vai(1), primaNo: ia <= 0, dopoNo: ia < 0 || ia >= visti.length - 1 }; }
+    this._cnt = visti.length; this._attivi = attivi; this._tel = tel;
+    return { pronto: true, vOrd: F.desk, H, rifR: this.rifR, modo, accento: p.accento, setModo: m => set({ modo: m }), t, F, S, SK, L, V, av, fl, viste, ordini, carte,
+      // v56.11: ordine in tendina e vista a due icone, desktop e telefono (via il «⋯» del telefono)
+      ordT: (() => { const c = ordini.find(o => o.sel === true || o.sel === 'true') || ordini[0]; return { v: c.l, o: ordini.map(o => ({ v: o.l, l: o.l })), on: e => { const o = ordini.find(x => x.l === e.target.value); o && o.on({ preventDefault() {}, stopPropagation() {} }); } }; })(),
+      sezioniA: [{ l: 'Deep sky', sel: true, href: '#' }, { l: 'Ricerca', href: 'Archivio Ricerca.dc.html' }], visS: [['carte', 'Carte', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['elenco', 'Elenco', 'M4 6h16M4 12h16M4 18h16']].map(([k, l, d]) => ({ l, icona: d, sel: vista === k, on: () => set({ vista: k }) })), vuota: S.main && H.deep && !visti.length, altre: S.main && H.deep && visti.length && !attivi ? '15 di 240' : '', D, fmt: tel ? 'telefono' : 'desktop' };
+  }
+}
+</script>
+</body>
+</html>

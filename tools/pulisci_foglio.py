@@ -1,0 +1,284 @@
+"""Clean Design's desktop sheet by tool, not by hand (piano 44.3.2.8), one batch at a time.
+
+Uso: python tools/pulisci_foglio.py token|regole [FOGLIO]
+
+`token`: every written length and colour that stylelint wants as a custom property becomes
+`var(--...)`: the scale's token when one has the same value (--t for type, --r for corners,
+--s for the rest), else a new token named by its value; a token a class sets to a written
+value, and no other class sets, moves to `:root`.
+`regole`: one rule per set of selectors sharing declarations, in an order that keeps every
+winner (tools/fattorizza.mjs), from what meets on the boards beside the sheet.
+FOGLIO defaults to handoff/desktop's. Proof of same look: tools/aspetto.py, before and after.
+"""
+
+import json
+import re
+import sys
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+
+import aspetto
+import purezza_css
+from ordine import FRONTEND, node, run
+from voce import ROOT
+
+SHEET = ROOT / "handoff" / "desktop" / "pagine" / "astrolog.css"
+ENGINE = ROOT / "tools" / "fattorizza.mjs"
+REQUIRED = "value-type-custom-property-required-list"
+EXPECTED = re.compile(r'^Expected "(.*)" to be a custom property, as of type "<([\w-]+)>"')
+LENGTH = re.compile(r"^(-?)(\d*\.?\d+)([a-z%]*)$")
+TOKEN = re.compile(r"(--[\w-]+)\s*:\s*([^;{}]+?)\s*(?=;|})")
+ROOT_BLOCK = re.compile(r"^:root\s*\{", re.M)
+# Font sizes take the type scale, corners the corner scale, everything else the space scale.
+TYPE_PROPERTIES = ("font-size", "font")
+NEW_TOKENS_NOTE = (
+    "/* v139 pulito (piano 44.3.2.8): misure e colori fuori scala, scritti una volta */"
+)
+COLOR_BASES = {(0, 0, 0): "nero", (255, 255, 255): "bianco"}
+
+
+@dataclass(frozen=True)
+class Written:
+    """One written value stylelint wants as a token: where, what, of which type."""
+
+    start: int
+    end: int
+    value: str
+    kind: str
+
+
+def written_values(sheet: Path) -> list[Written]:
+    """The written lengths and colours of a sheet, as offsets into its text."""
+    text = sheet.read_text(encoding="utf-8")
+    starts = [0]
+    for line in text.splitlines(keepends=True):
+        starts.append(starts[-1] + len(line))
+    config = {"rules": json.loads((FRONTEND / "stylelint.purezza.json").read_text())["rules"]}
+    config["rules"] = {REQUIRED: config["rules"][REQUIRED]}
+    with tempfile.TemporaryDirectory() as out:
+        (Path(out) / "c.json").write_text(json.dumps(config), encoding="utf-8")
+        report = Path(out) / "r.json"
+        command = node("stylelint/bin/stylelint.mjs", "--config", str(Path(out) / "c.json"))
+        command += ["--formatter", "json", "--output-file", str(report), str(sheet)]
+        run(command, cwd=FRONTEND, ok_codes=(0, 2))
+        warnings = json.loads(report.read_text(encoding="utf-8"))[0]["warnings"]
+    found = []
+    for warning in warnings:
+        match = EXPECTED.match(warning["text"])
+        if not match:
+            continue
+        start = starts[warning["line"] - 1] + warning["column"] - 1
+        end = starts[warning["endLine"] - 1] + warning["endColumn"] - 1
+        if text[start:end] != match[1]:
+            raise ValueError(f"riga {warning['line']}: {text[start:end]!r} != {match[1]!r}")
+        found.append(Written(start, end, match[1], match[2]))
+    return found
+
+
+def property_at(text: str, at: int) -> str:
+    """The property of the declaration holding offset `at`."""
+    begin = max(text.rfind(";", 0, at), text.rfind("{", 0, at)) + 1
+    return text[begin:at].split(":", 1)[0].strip().lower()
+
+
+def fixed_tokens(text: str) -> dict[str, str]:
+    """Tokens set once, in a plain `:root` block: their value is the same in every theme."""
+    seen: dict[str, list[str]] = {}
+    for match in TOKEN.finditer(_without_comments(text)):
+        seen.setdefault(match[1], []).append(match[2])
+    plain = set()
+    for block in ROOT_BLOCK.finditer(text):
+        end = text.index("}", block.end())
+        plain |= {m[1] for m in TOKEN.finditer(_without_comments(text[block.start() : end + 1]))}
+    return {name: values[0] for name, values in seen.items() if len(values) == 1 and name in plain}
+
+
+def _without_comments(text: str) -> str:
+    return re.sub(r"/\*.*?\*/", lambda m: " " * len(m[0]), text, flags=re.S)
+
+
+def _scale(prop: str) -> tuple[str, ...]:
+    if prop in TYPE_PROPERTIES:
+        return ("--t-",)
+    if "radius" in prop:
+        return ("--r-", "--raggio-")
+    return ("--s-",)
+
+
+def length_token(prop: str, value: str, tokens: dict[str, str]) -> tuple[str, str]:
+    """The `var()` for a written length, and the token's name; a negative one goes by calc()."""
+    match = LENGTH.match(value)
+    if not match:
+        raise ValueError(f"lunghezza non letta: {value}")
+    sign, number, unit = match.groups()
+    plain = f"{number}{unit}"
+    name = ""
+    for prefix in _scale(prop):
+        same = [n for n, v in tokens.items() if n.startswith(prefix) and _same_length(v, plain)]
+        if same:
+            name = sorted(same, key=_scale_order)[0]
+            break
+    if not name:
+        shown = number if number[0] != "." else "0" + number
+        name = "--d-" + shown.replace(".", "-") + ("" if unit == "px" else unit)
+    used = f"var({name})"
+    return (f"calc(-1 * {used})" if sign else used), name
+
+
+def _scale_order(name: str) -> tuple[int, str]:
+    # the numbered scale first, then the named tokens
+    return (0 if re.search(r"-\d+$", name) else 1, name)
+
+
+def _same_length(token_value: str, plain: str) -> bool:
+    return token_value.strip() == plain
+
+
+def rgba(value: str) -> tuple[int, int, int, float] | None:
+    """A colour as red, green, blue, alpha; None for what is not a written colour."""
+    value = value.strip().lower()
+    named = {"black": "#000000", "white": "#ffffff"}
+    value = named.get(value, value)
+    if re.fullmatch(r"#[0-9a-f]{3}", value):
+        value = "#" + "".join(c * 2 for c in value[1:])
+    if re.fullmatch(r"#[0-9a-f]{6}", value):
+        return (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16), 1.0)
+    match = re.fullmatch(r"rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)", value)
+    if match:
+        alpha = float(match[4]) if match[4] else 1.0
+        return (int(match[1]), int(match[2]), int(match[3]), alpha)
+    return None
+
+
+def color_token(value: str, tokens: dict[str, str]) -> str:
+    """A token of the same colour, generic names first; else a new one, base name and alpha."""
+    wanted = rgba(value)
+    if wanted is None:
+        raise ValueError(f"colore non letto: {value}")
+    same = sorted((n for n, v in tokens.items() if rgba(v) == wanted), key=_color_order)
+    if same:
+        return same[0]
+    red, green, blue, alpha = wanted
+    # a token's name says where it is used, not its colour: only black and white lend theirs
+    base = COLOR_BASES.get((red, green, blue), f"c-{red:02x}{green:02x}{blue:02x}")
+    return f"--{base}-{round(alpha * 100)}"
+
+
+def _color_order(name: str) -> tuple[int, int, str]:
+    return (0 if name[2:] in COLOR_BASES.values() else 1, len(name), name)
+
+
+def tokenize(text: str, found: list[Written]) -> str:
+    """The sheet with every written value as a token, the new tokens added to `:root`."""
+    tokens = fixed_tokens(text)
+    new: dict[str, str] = {}
+    out = text
+    for item in sorted(found, key=lambda w: w.start, reverse=True):
+        if item.kind == "length":
+            used, name = length_token(property_at(text, item.start), item.value, tokens)
+            plain = item.value.lstrip("-")
+        elif item.kind == "color":
+            name = color_token(item.value, tokens)
+            used, plain = f"var({name})", _color_text(item.value)
+        else:
+            raise ValueError(f"tipo non previsto: {item.kind} {item.value}")
+        if name not in tokens and new.setdefault(name, plain) != plain:
+            raise ValueError(f"{name}: {new[name]} e {plain}")
+        out = out[: item.start] + used + out[item.end :]
+    return _add_tokens(out, new)
+
+
+def _color_text(value: str) -> str:
+    red, green, blue, alpha = rgba(value) or (0, 0, 0, 1.0)
+    return (
+        f"rgba({red},{green},{blue},{alpha:g})" if alpha < 1 else f"#{red:02x}{green:02x}{blue:02x}"
+    )
+
+
+def _add_tokens(text: str, new: dict[str, str]) -> str:
+    if not new:
+        return text
+    block = ROOT_BLOCK.search(text)
+    if block is None:
+        raise ValueError("nessun :root nel foglio")
+    end = text.index("\n}", block.end())
+    lines = [f"  {NEW_TOKENS_NOTE}"]
+    lines += [f"  {name}: {value};" for name, value in sorted(new.items(), key=_new_order)]
+    return text[:end] + "\n" + "\n".join(lines) + text[end:]
+
+
+def _new_order(item: tuple[str, str]) -> tuple[int, float, str]:
+    name, value = item
+    match = LENGTH.match(value)
+    return (0, float(match[2]), name) if match else (1, 0.0, name)
+
+
+def rooted(text: str) -> tuple[str, int]:
+    """Tokens a desktop rule sets to a written value, set by no other desktop rule: to `:root`."""
+    pool = purezza_css.desktop("f", text)
+    homes = [r for r in pool if purezza_css.TOKEN_HOME.match(r.name.split(" @")[0])]
+    setters: dict[str, list[str]] = {}
+    for rule in pool:
+        if rule in homes:
+            continue
+        for declaration in rule.declarations:
+            match = purezza_css.TOKEN_DEFINITION.match(declaration)
+            if match:
+                setters.setdefault(match[1], []).append(match[2])
+    moved = {}
+    for name, values in setters.items():
+        if len(values) == 1 and "var(" not in values[0]:
+            written = re.compile(rf"\s*{re.escape(name)}\s*:\s*{re.escape(values[0])}\s*;")
+            if len(written.findall(text)) == 1:
+                text = written.sub("", text)
+                moved[name] = values[0]
+    if not moved:
+        return text, 0
+    block = ROOT_BLOCK.search(text)
+    if block is None:
+        raise ValueError("nessun :root nel foglio")
+    end = text.index("\n}", block.end())
+    lines = [f"  {name}: {value};" for name, value in sorted(moved.items())]
+    return text[:end] + "\n" + "\n".join(lines) + text[end:], len(moved)
+
+
+def merge_rules(sheet: Path) -> str:
+    """The `regole` batch: what meets on the boards, then tools/fattorizza.mjs; its report."""
+    with tempfile.TemporaryDirectory() as out:
+        listed, met, worn = (Path(out) / n for n in ("sel.json", "met.json", "worn.json"))
+        engine = ["node", str(ENGINE)]
+        run([*engine, "selettori", str(sheet), str(listed)], ok_codes=(0,))
+        queries = [item["q"] for item in json.loads(listed.read_text(encoding="utf-8"))]
+        # two readings: a board read early can miss elements; more meetings, fewer implications
+        pairs = set(aspetto.meetings(sheet.parent, queries))
+        pairs |= set(aspetto.meetings(sheet.parent, queries))
+        met.write_text(json.dumps(sorted(pairs)), encoding="utf-8")
+        first, second = aspetto.worn_together(sheet.parent), aspetto.worn_together(sheet.parent)
+        both = {k: sorted(set(v) & set(second.get(k, []))) for k, v in first.items()}
+        worn.write_text(json.dumps(both), encoding="utf-8")
+        merged = Path(out) / "astrolog.css"
+        command = [*engine, "scrivi", str(sheet), str(met), str(listed), str(merged), str(worn)]
+        report = run(command, ok_codes=(0,))
+        sheet.write_bytes(merged.read_bytes())
+    return report
+
+
+def main(argv: list[str]) -> int:
+    """Run one batch on the sheet; 2 on a wrong call."""
+    if not argv or argv[0] not in {"token", "regole"} or len(argv) > 2:
+        sys.stdout.write(__doc__ or "")
+        return 2
+    sheet = Path(argv[1]) if len(argv) > 1 else SHEET
+    if argv[0] == "regole":
+        sys.stdout.write(merge_rules(sheet.resolve()))
+        return 0
+    found = written_values(sheet)
+    text, moved = rooted(tokenize(sheet.read_text(encoding="utf-8"), found))
+    sheet.write_text(text, encoding="utf-8", newline="")
+    sys.stdout.write(f"token: {len(found)} valori scritti portati ai token, {moved} in :root\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

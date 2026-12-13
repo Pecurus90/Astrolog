@@ -1,7 +1,8 @@
 # Fast checks run on commit; the full suite on push and in CI (--hook-stage manual).
 default_install_hook_types: [pre-commit, pre-push, commit-msg]
-# old/ is the quarry; handoff/design/ is Design's export, kept byte for byte as exported.
-exclude: ^(old|handoff/design)/
+# old/ is the quarry; handoff/design/ is Design's export, kept byte for byte as exported;
+# handoff/desktop/ its copy cleaned by tools (piano 44.3.2.8-10), in Design's format.
+exclude: ^(old|handoff/design|handoff/desktop)/
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
