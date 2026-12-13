@@ -132,12 +132,22 @@ class PluginEdge(BaseModel):
     offset_min: int = Field(alias="scarto_min")
 
 
+class PluginCamera(BaseModel):
+    """The night's cooling; a null field is the N.I.N.A. profile's."""
+
+    model_config = _WIRE
+    temp_c: float | None = Field(alias="temperatura_c")
+    cool_min: int | None = Field(ge=0, alias="raffreddamento_min")
+    warm_min: int | None = Field(ge=0, alias="riscaldamento_min")
+
+
 class PluginNight(BaseModel):
-    """Start and end; null for a night without dark."""
+    """Start and end, null for a night without dark; camera always sent, null: it does not cool."""
 
     model_config = _WIRE
     start: PluginEdge | None = Field(alias="avvio")
     end: PluginEdge | None = Field(alias="fine")
+    camera: PluginCamera | None
 
 
 class PluginPlan(BaseModel):

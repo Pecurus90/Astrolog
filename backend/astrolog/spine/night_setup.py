@@ -100,13 +100,14 @@ class Plannable:
     name: str
     colour: bool | None  # None: the camera's type is not known
     wheel_slots: int | None  # None: no filter wheel chosen for the setup
+    cooled: bool | None = None  # None: not known whether the camera cools
 
 
 # Setup keys with at least one open project.
 _OPEN = f"SELECT DISTINCT rig_key FROM projects WHERE {project_read.OPEN}"  # noqa: S608
 _SLOTS = "SELECT slots FROM instruments WHERE id = ?"  # a filter wheel's slots
-# A camera's name and the type its files voted.
-_CAMERA = "SELECT name, camera_type FROM instruments WHERE id = ?"
+# A camera's name, the type its files voted, whether it cools.
+_CAMERA = "SELECT name, camera_type, cooled FROM instruments WHERE id = ?"
 # A setup's camera.
 _RIG_CAMERA = "SELECT camera_id FROM rigs WHERE id = ?"
 
@@ -123,14 +124,18 @@ def plannable(conn: sqlite3.Connection) -> list[Plannable]:
 
 
 def _plannable(conn: sqlite3.Connection, rig_id: int, key: str, name: str) -> Plannable:
-    """One setup's colour and wheel: the camera's type (written on its card, else the files'
-    vote), the wheel the user chose for it."""
+    """One setup's colour, cooling and wheel: the camera's card (written, else the files'), the
+    wheel the user chose for it."""
     wheel = rigs.chosen_for(conn, rig_id).get("filter_wheel")
     slots = None if wheel is None else conn.execute(_SLOTS, (wheel,)).fetchone()[0]
     camera = conn.execute(_RIG_CAMERA, (rig_id,)).fetchone()[0]
     cam = None if camera is None else conn.execute(_CAMERA, (camera,)).fetchone()
     kind = None if cam is None else unfiltered.camera_type(conn, cam["name"], cam["camera_type"])
-    return Plannable(rig_id, key, name, None if kind is None else kind == "color", slots)
+    cools = (
+        None if cam is None else unfiltered.camera_card(conn, cam["name"], "cooled", cam["cooled"])
+    )
+    colour = None if kind is None else kind == "color"
+    return Plannable(rig_id, key, name, colour, slots, None if cools is None else bool(cools))
 
 
 def sub_line(colour: bool | None, wheel_slots: int | None) -> str:

@@ -7,7 +7,7 @@ in comune (per una regola, le dichiarazioni). Le regole dei fogli di Design senz
 commento si leggono come sono: cio' che manca va a Design (handoff/per-design.md).
 Fuori: funzioni e tipi annidati (stanno nel corpo della loro voce), tools/ e test.
 
-Voci: 12298 (funzioni 3015, componenti 405, costanti 2027, classi 774, metodi 177, tipi 399, regole 5501).
+Voci: 12301 (funzioni 3017, componenti 405, costanti 2027, classi 775, metodi 177, tipi 399, regole 5501).
 
 ## backend/astrolog/__main__.py
 
@@ -281,8 +281,9 @@ Voci: 12298 (funzioni 3015, componenti 405, costanti 2027, classi 774, metodi 17
 - `PluginAsk` classe: The plugin's ask: `setup_id` from its dropdown; site and night optional.
 - `PluginBand` classe: A stretch of a block with the same rows; never empty: an empty round ends at once.
 - `PluginBlock` classe: A block: `inizio` includes the change (slew, centre, focus); bands contiguous in order.
+- `PluginCamera` classe: The night's cooling; a null field is the N.I.N.A. profile's.
 - `PluginEdge` classe: One end of the night: UTC instant, event used (null: the window's edge), offset.
-- `PluginNight` classe: Start and end; null for a night without dark.
+- `PluginNight` classe: Start and end, null for a night without dark; camera always sent, null: it does not cool.
 - `PluginPlan` classe: The plan the plugin reads (par. 6): instants with their offset, ready Italian warnings.
 - `PluginRow` classe: A row of a band: `filtro` absent on a setup without a wheel.
 - `Proposal` classe: 'Cosa si fa stanotte': one project, in the proposals' order.
@@ -4207,6 +4208,7 @@ Voci: 12298 (funzioni 3015, componenti 405, costanti 2027, classi 774, metodi 17
 
 ## backend/astrolog/spine/night_answer.py
 
+- `_camera` funzione: Cooling for the night: null for a camera that does not cool; a null field is the profile's. The temperature waits for step 44.4.4.
 - `_edge` funzione: One end of the night: the event asked, the one used (a descent says so), the instant.
 - `_filters_used` funzione: Distinct filters the night shoots: one set of flats each.
 - `_first_shot` funzione: Start slides when nothing is up at it (notte-col-plugin.md par. 5, D5): to the first block, less its change and the start's steps; never before the night's start.
@@ -4415,14 +4417,14 @@ Voci: 12298 (funzioni 3015, componenti 405, costanti 2027, classi 774, metodi 17
 - `NightSetup` classe: One setup's night as written; None: not written ("nessuna convenzione: scegli tu").
 - `Plannable` classe: A setup with open projects: the plugin's dropdown and the page's.
 - `StartEvent` classe: What the night starts from, lightest first: sunset, end of civil, nautical, astronomical.
-- `_CAMERA` costante: A camera's name and the type its files voted.
+- `_CAMERA` costante: A camera's name, the type its files voted, whether it cools.
 - `_KINDS` costante: Columns read back as an enum or a bool, not as SQLite stores them.
 - `_OPEN` costante: Setup keys with at least one open project.
 - `_READ` costante: A setup's written night.
 - `_RIG_CAMERA` costante: A setup's camera.
 - `_SLOTS` costante: a filter wheel's slots
 - `_WRITE` costante: A setup's night, written whole.
-- `_plannable` funzione: One setup's colour and wheel: the camera's type (written on its card, else the files' vote), the wheel the user chose for it.
+- `_plannable` funzione: One setup's colour, cooling and wheel: the camera's card (written, else the files'), the wheel the user chose for it.
 - `plannable` funzione: Every setup with an open project, by name: a plan has nothing to put in the others.
 - `read` funzione: The setup's night; every field None when nothing is written.
 - `sub_line` funzione: 'mono / ruota 7 filtri', "a colori / senza ruota": the plugin shows it.
@@ -5392,6 +5394,7 @@ Voci: 12298 (funzioni 3015, componenti 405, costanti 2027, classi 774, metodi 17
 - `_JUNK` costante: Says nothing: digits, dashes, a camera word; `open` an empty slot, asked by signature like none and no filter (spina-normalize.md)
 - `_OF_CAMERA` costante: Frames without a Bayer matrix on rigs with this camera.
 - `_voted_colour` funzione: What the FILES voted (`camera_specs`), not what the user wrote on the card.
+- `camera_card` funzione: A camera's card field: the card wins over the `instruments` column; None: unknown.
 - `camera_type` funzione: 'mono', 'color' or None: the card wins over the files' vote (`instruments.camera_type`).
 - `colour_reader` funzione: `is_colour` for many cameras, same rule: the cards and the files' votes read once each.
 - `declare_sensor` funzione: A filter answer also writes mono, over an earlier "colour" too, unless the files say colour: there the answer speaks of the filter, and the sensor is theirs to tell.

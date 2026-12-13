@@ -97,6 +97,21 @@ def test_the_plugin_reads_a_plan_with_one_two_three_objects(app, quanti):
         assert _istante(a["fine"]) <= _istante(z["inizio"])
 
 
+def test_the_plan_always_says_the_camera_cooling(app):
+    client, conn = app
+    rig, _ = _oggetti(conn, 1)
+    piano = client.post(PIANO, json={"setup_id": rig}).json()
+    assert piano["notte"]["camera"] == {
+        "temperatura_c": None,  # chosen by step 44.4.4
+        "raffreddamento_min": 10,
+        "riscaldamento_min": 5,
+    }
+    conn.execute(
+        "UPDATE instruments SET cooled = 0 WHERE name = 'ASI2600MM'"  # as the card writes it
+    )
+    assert client.post(PIANO, json={"setup_id": rig}).json()["notte"]["camera"] is None
+
+
 def test_without_setup_id_the_only_setup_or_a_422_with_the_list(app):
     client, conn = app
     rig, _ = _oggetti(conn, 1)

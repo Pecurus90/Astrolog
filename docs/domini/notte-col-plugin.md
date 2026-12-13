@@ -106,6 +106,7 @@ Una rotta sola, `POST /api/v1/stanotte/piano`, corpo `{"modo": "auto"}` piu' i f
 | `blocchi[]`: `tipo`, `nome`, `ra_deg`, `dec_deg`, `inizio`, `fine` | `tipo` `oggetto` o `stelle`; il plugin oggi esegue solo `oggetto`; `inizio` comprende il cambio (puntamento, centratura, fuoco) |
 | `blocchi[].fasce[]`: `inizio`, `fine`, `righe[]` | sempre almeno una, contigue, in ordine dall'inizio alla fine del blocco; dove cambiano i filtri ammessi (Luna, crepuscolo). **Mai una fascia senza righe**: un tratto dove nessun filtro passa prende le righe della fascia prima (o dopo, all'inizio) e la pagina lo segna in rosso |
 | `blocchi[].fasce[].righe[]`: `filtro`, `posa_s`, `binning`, `pose_per_giro` | `filtro` manca solo per un setup senza ruota; `binning` intero sempre (mancante = 1); `pose_per_giro` intero >= 1, obbligatorio |
+| `notte.camera` | sempre presente [M 13/12]: null = camera che non raffredda (niente Cool ne' Warm); oggetto `temperatura_c` (decimali), `raffreddamento_min`, `riscaldamento_min` (interi >= 0, da `cool_min` e `warm_min` del setup arrotondati in su): un null e' quello del profilo di N.I.N.A.; assente = piano non leggibile. `temperatura_c` null fino al passo 44.4.4 |
 | `flat` | si'/no del setup («Flat a fine notte») |
 | `avvisi[]` | frasi italiane pronte: niente buio, evento disceso, tempi del setup mancanti, blocchi tolti (progetto finito), filtro non nella ruota (solo con la ruota), sito di casa (anche senza coordinate o a 0, 0), stelle senza posto nel crepuscolo (D4) |
 

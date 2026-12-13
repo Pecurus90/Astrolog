@@ -4,6 +4,7 @@ The card first, then the files' vote; what sat in front is the gear answer (`sig
 import re
 import sqlite3
 from collections.abc import Callable, Mapping
+from typing import Any
 
 from ..db.declared import declared_by_key
 from ..vocab.instruments import InstrumentKind
@@ -66,11 +67,18 @@ def written_colour(conn: sqlite3.Connection, camera_name: str) -> str | None:
     return decl.declared(conn, decl.EntityType.INSTRUMENT, key, "camera_type")
 
 
-def camera_type(conn: sqlite3.Connection, camera_name: str | None, voted: str | None) -> str | None:
-    """'mono', 'color' or None: the card wins over the files' vote (`instruments.camera_type`)."""
+def camera_card(conn: sqlite3.Connection, camera_name: str | None, field: str, voted: Any) -> Any:
+    """A camera's card field: the card wins over the `instruments` column; None: unknown."""
     if camera_name is None:
         return None
-    return written_colour(conn, camera_name) or voted
+    key = decl.instrument_key(InstrumentKind.CAMERA, camera_name)
+    said = decl.declared(conn, decl.EntityType.INSTRUMENT, key, field)
+    return voted if said is None else said
+
+
+def camera_type(conn: sqlite3.Connection, camera_name: str | None, voted: str | None) -> str | None:
+    """'mono', 'color' or None: the card wins over the files' vote (`instruments.camera_type`)."""
+    return camera_card(conn, camera_name, "camera_type", voted)
 
 
 def declare_sensor(

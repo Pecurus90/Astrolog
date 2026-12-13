@@ -3513,3 +3513,22 @@ backend/astrolog/spine/unfiltered.py camera_type -> backend/astrolog/spine/norma
 backend/astrolog/spine/unfiltered.py camera_type -> backend/astrolog/spine/unfiltered.py _voted_colour: diversa perche' _voted_colour legge solo il voto dei file; camera_type mette la scheda prima
 backend/astrolog/spine/unfiltered.py camera_type -> backend/astrolog/api/review_write_folders.py _sensor: diversa perche' _sensor scrive il tipo da una risposta; camera_type lo legge
 backend/astrolog/spine/unfiltered.py camera_type -> backend/astrolog/spine/camera_specs.py ahead: diversa perche' ahead prevede il voto dei file a fine giro; camera_type legge scheda e voto gia' scritti
+backend/astrolog/api/models_night_plan.py PluginCamera -> backend/astrolog/api/models_night_plan.py PluginAsk: diversa perche' PluginAsk e' la richiesta del plugin; PluginCamera e' il raffreddamento nella risposta
+backend/astrolog/api/models_night_plan.py PluginCamera -> backend/astrolog/spine/night_answer.py _camera: diversa perche' _camera calcola i valori dal setup; PluginCamera e' la loro forma nella risposta
+backend/astrolog/api/models_night_plan.py PluginCamera -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' PluginNight e' la notte intera e contiene PluginCamera
+backend/astrolog/api/models_night_plan.py PluginCamera -> backend/astrolog/api/models_night_plan.py PluginBand: diversa perche' PluginBand e' un tratto di un blocco; PluginCamera il raffreddamento della notte
+backend/astrolog/api/models_night_plan.py PluginCamera -> backend/astrolog/api/models_night_plan.py PluginBlock: diversa perche' PluginBlock e' un blocco del piano; PluginCamera il raffreddamento della notte
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' PluginNight contiene avvio, fine e PluginCamera
+backend/astrolog/api/models_night_plan.py PluginNight -> backend/astrolog/api/models_night_plan.py PluginRow: diversa perche' PluginRow e' una riga di una fascia; PluginNight avvio, fine e camera della notte
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/api/models_night_plan.py PluginCamera: diversa perche' PluginCamera e' la forma; _camera la riempie dal setup
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/api/models_night_plan.py PluginNight: diversa perche' PluginNight e' la forma della notte; _camera ne calcola un campo
+backend/astrolog/spine/night_answer.py _camera -> frontend/src/ModuloDelPezzo.tsx tecniciDi: diversa perche' tecniciDi sceglie i campi della scheda da mostrare; _camera calcola il raffreddamento per il plugin
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/night_setup.py NightSetup: diversa perche' NightSetup sono i tempi scritti; _camera ne prende due per il plugin
+backend/astrolog/spine/night_answer.py _camera -> backend/astrolog/spine/normalize.py _camera_of: diversa perche' _camera_of nomina la camera di un frame; _camera da' il raffreddamento della notte
+backend/astrolog/spine/night_setup.py _plannable -> frontend/src/disegnoDelTreno.ts sopra: diversa perche' sopra disegna il treno ottico; _plannable legge colore, raffreddamento e ruota del setup
+backend/astrolog/spine/unfiltered.py camera_card -> backend/astrolog/spine/unfiltered.py camera_type: diversa perche' camera_type e' camera_card sul campo camera_type
+backend/astrolog/spine/unfiltered.py camera_card -> backend/astrolog/spine/unfiltered.py written_colour: diversa perche' written_colour legge solo la scheda e solo il tipo; camera_card ogni campo con il ripiego sulla colonna
+backend/astrolog/spine/unfiltered.py camera_card -> backend/astrolog/spine/unfiltered.py colour_reader: diversa perche' colour_reader risponde si'/no sul colore per molte camere; camera_card un campo di una camera, con il non so
+backend/astrolog/spine/unfiltered.py camera_card -> backend/astrolog/spine/unfiltered.py is_colour: diversa perche' is_colour risponde si'/no sul colore per la normalizzazione; camera_card un campo qualsiasi con il non so
+backend/astrolog/spine/unfiltered.py camera_card -> backend/astrolog/spine/normalize_store.py camera_colours: diversa perche' camera_colours legge solo il voto dei file; camera_card mette la scheda prima
+backend/astrolog/spine/unfiltered.py camera_type -> backend/astrolog/spine/unfiltered.py camera_card: diversa perche' camera_type e' camera_card sul campo camera_type, nominata per chi legge il tipo

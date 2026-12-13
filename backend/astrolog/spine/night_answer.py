@@ -2,6 +2,7 @@
 plugin's plan (notte-col-plugin.md par. 6: one answer, no gain, offset, dither or versions)."""
 
 import datetime as dt
+import math
 from collections.abc import Sequence
 from dataclasses import asdict
 
@@ -78,12 +79,26 @@ def page(n: Night, saved: Saved, has_wheel: bool) -> dict:
     }
 
 
-def plugin(
+def _camera(n: Night, cooled: bool | None) -> dict | None:
+    """Cooling for the night: null for a camera that does not cool; a null field is the
+    profile's. The temperature waits for step 44.4.4."""
+    if cooled is False:
+        return None
+    s = n.setup
+    return {
+        "temperatura_c": None,
+        "raffreddamento_min": None if s.cool_min is None else math.ceil(s.cool_min),
+        "riscaldamento_min": None if s.warm_min is None else math.ceil(s.warm_min),
+    }
+
+
+def plugin(  # noqa: PLR0913
     n: Night,
     saved: Saved,
     notes: list[str],
     profile_filters: Sequence[str] | None,
     has_wheel: bool,
+    cooled: bool | None = None,
 ) -> dict:
     """The plan the plugin reads (par. 6): bands always, at least one row each; a block starts
     with its change, when the sequence slews, centres and focuses. No wheel: rows unfiltered."""
@@ -95,7 +110,11 @@ def plugin(
     warnings = [*notes, *_warnings(n, blocks, dropped, filters), *_star_warnings(n, blocks)]
     start = _first_shot(n, blocks)
     return {
-        "notte": {"avvio": _plugin_edge(f.start, start), "fine": _plugin_edge(f.end, None)},
+        "notte": {
+            "avvio": _plugin_edge(f.start, start),
+            "fine": _plugin_edge(f.end, None),
+            "camera": _camera(n, cooled),
+        },
         "blocchi": out_blocks,
         "flat": bool(n.setup.flat_on),
         "avvisi": warnings,

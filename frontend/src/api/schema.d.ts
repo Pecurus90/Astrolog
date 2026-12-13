@@ -7951,6 +7951,18 @@ export interface components {
             fasce: components["schemas"]["PluginBand"][];
         };
         /**
+         * PluginCamera
+         * @description The night's cooling; a null field is the N.I.N.A. profile's.
+         */
+        PluginCamera: {
+            /** Temperatura C */
+            temperatura_c: number | null;
+            /** Raffreddamento Min */
+            raffreddamento_min: number | null;
+            /** Riscaldamento Min */
+            riscaldamento_min: number | null;
+        };
+        /**
          * PluginEdge
          * @description One end of the night: UTC instant, event used (null: the window's edge), offset.
          */
@@ -7964,11 +7976,12 @@ export interface components {
         };
         /**
          * PluginNight
-         * @description Start and end; null for a night without dark.
+         * @description Start and end, null for a night without dark; camera always sent, null: it does not cool.
          */
         PluginNight: {
             avvio: components["schemas"]["PluginEdge"] | null;
             fine: components["schemas"]["PluginEdge"] | null;
+            camera: components["schemas"]["PluginCamera"] | null;
         };
         /**
          * PluginPlan

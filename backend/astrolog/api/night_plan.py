@@ -97,7 +97,7 @@ def plugin_plan(ask: PluginAsk, conn: sqlite3.Connection = Depends(get_db)) -> d
     with transaction(conn):
         saved = night_plan.for_plugin(conn, n)
     filters = ask.profile.filters if ask.profile else None
-    return night_answer.plugin(n, saved, notes, filters, p.wheel_slots is not None)
+    return night_answer.plugin(n, saved, notes, filters, p.wheel_slots is not None, p.cooled)
 
 
 @router.post("/stanotte/piano/pagina", response_model=PagePlan)
