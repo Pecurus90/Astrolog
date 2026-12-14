@@ -399,6 +399,17 @@ th, td { text-align: left; vertical-align: middle; padding: 8px 12px;
   border-top: 1px solid #55555c; }
 th code { display: block; color: #c4c4cc; font-size: 12px; }
 .cat-campione { padding: 16px; width: 300px; }
+/* proposed variants, not yet in the sheet */
+.al-tessera--riga { flex-direction: row; align-items: center;
+  justify-content: flex-start; text-align: left; gap: var(--s-4); }
+.al-separato { padding-top: var(--s-4); }
+.al-separato--riga { padding-top: 0; }
+/* timeline line breaks around each mark */
+.al-eventi__asse .al-segno, .al-eventi__segno { position: relative; z-index: 1; }
+.al-eventi__asse .al-segno, .al-eventi__segno[data-tipo="punto"] {
+  box-shadow: 0 0 0 4px var(--carta); }
+.al-eventi__segno[data-tipo="anello"] {
+  box-shadow: inset 0 0 0 1.5px var(--tenue), 0 0 0 4px var(--carta); }
 .cat-campione[data-modo] { background: var(--carta); color: var(--testo); }
 .cat-campione.cat-immagine { background: var(--cielo-fondo); }
 .cat-nota { display: block; color: #c4c4cc; font-size: 12px; font-weight: 400; }
@@ -409,21 +420,74 @@ th code { display: block; color: #c4c4cc; font-size: 12px; }
 """
 
 
-def _part_two(looks: list[dict], crops: ca.Crops) -> str:
-    sheet = (OUT.parent.parent / "pagine" / "astrolog.css").read_text(encoding="utf-8")
-    return (
-        "<h1>Tutto il resto, com'e' oggi sulle tavole</h1>"
-        + ca.bare_section(looks, crops)
-        + ca.piece_sections(looks, crops, "Pezzo del foglio", "pezzo")
-        + ca.piece_sections(looks, crops, "Componente", "componente")
-        + ca.hidden_section(looks, sheet, OUT.parent.parent / "pagine")
+EXTRACTED = OUT.parent / "estratti.json"
+
+
+def _samples(r: dict) -> str:
+    # Wide piece: dark over light in one cell spanning both columns.
+    tag = "div" if r.get("largo") else "td"
+    cells = "".join(
+        f'<{tag} class="cat-campione" data-modo="{m}" data-accento="ambra">'
+        f'<div style="width: {r["w"]}px">{r.get("nuovo", r[m])}</div></{tag}>'
+        for m in ("scuro", "chiaro")
     )
+    return "<td></td><td></td>" if tag == "div" else cells
+
+
+def _wide(r: dict) -> str:
+    # Wide piece gets its own full row under the verdict row.
+    if not r.get("largo"):
+        return ""
+    cells = "".join(
+        f'<div class="cat-campione" data-modo="{m}" data-accento="ambra" '
+        'style="display: block; width: auto">'
+        f'<div style="width: {r["w"]}px">{r.get("nuovo", r[m])}</div></div>'
+        for m in ("scuro", "chiaro")
+    )
+    return f'<tr><td colspan="5">{cells}</td></tr>'
+
+
+def _count(r: dict) -> str:
+    n = r["n"]
+    return f"{n} elementi" if isinstance(n, int) else html.escape(str(n))
+
+
+def _inside(r: dict) -> str:
+    """Catalogue pieces the piece carries, text left out: it is everywhere."""
+    if "dentro" not in r:
+        return ""
+    return f'<span class="cat-nota">dentro: {html.escape(r["dentro"])}</span>'
+
+
+def _extracted() -> str:
+    """Pieces taken from the boards one at a time, their rendered HTML in dark and light."""
+    if not EXTRACTED.exists():
+        return ""
+    out = []
+    for item in json.loads(EXTRACTED.read_text(encoding="utf-8")):
+        rows = "".join(
+            f"<tr><th>{html.escape(r['label'])}</th>"
+            + _samples(r)
+            + f'<td>{r["verdict"]}{_inside(r)}</td><td class="cat-num">{_count(r)}</td></tr>'
+            + _wide(r)
+            for r in item["rows"]
+        )
+        changes = "".join(f"<li>{c}</li>" for c in item.get("cambi", []))
+        if changes:
+            item = {**item, "note": item["note"] + f'</p><ul class="cat-nota">{changes}</ul><p>'}
+        out.append(
+            f"<section><h2>{html.escape(item['title'])}</h2>"
+            f'<p class="cat-nota">{item["note"]}</p><table>'
+            "<tr><th></th><th>Scuro</th><th>Chiaro</th><th>Proposta</th><th>Sulla tavola</th></tr>"
+            f"{rows}</table></section>"
+        )
+    return "".join(out)
 
 
 def page(looks: list[dict], crops: ca.Crops | None = None) -> str:
     body = "".join(_section(f, looks) for f in FAMILIES)
     if crops is not None:
-        body += _part_two(looks, crops)
+        body += _extracted()
     return (
         '<!DOCTYPE html>\n<html lang="it"><head><meta charset="utf-8"><title>Catalogo dei pezzi'
         f'</title><link rel="stylesheet" href="{FONTS}"><link rel="stylesheet" href="{SHEET}">'
