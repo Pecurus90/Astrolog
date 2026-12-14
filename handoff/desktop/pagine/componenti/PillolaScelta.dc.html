@@ -33,7 +33,7 @@ class Component extends DCLogic {
         meno: e => { e && e.preventDefault && e.preventDefault(); if (o.menoNo) return; o.meno && o.meno(e); }, piu: e => { e && e.preventDefault && e.preventDefault(); if (o.piuNo) return; o.piu && o.piu(e); },
         ic: o.icona || null, aria: o.icona ? o.l : undefined, menoNo: o.menoNo ? 'true' : undefined, piuNo: o.piuNo ? 'true' : undefined, menoL: o.menoL || 'Meno', piuL: o.piuL || 'Più' }; });
     const cls = con ? ['al-contatore', p.misura === 'grande' && 'al-contatore--grande', p.classe].filter(Boolean).join(' ') : int ? ['al-interruttore', p.classe].filter(Boolean).join(' ') : ['al-scelta', 'al-scelta--' + (lin ? 'linguette' : seg ? 'segmentato' : spu ? 'spunta' : ris ? 'risposta' : 'pillole'), prot && 'al-scelta--su-protagonista', p.fondo === 'carta2' && 'al-scelta--fondo-carta-2', p.fondo === 'vuoto' && 'al-scelta--fondo-vuoto',
-      p.misura === 'piccola' && 'al-scelta--piccola', p.icone && 'al-scelta--icone', p.scorre && 'al-scelta--scorre', p.classe].filter(Boolean).join(' ');
+      p.misura === 'piccola' && 'al-scelta--piccola', p.icone && 'al-scelta--segmentato', p.scorre && 'al-scelta--scorre', p.classe].filter(Boolean).join(' ');
     return { pronto: true, t, fmt: tel ? 'telefono' : 'desktop', opz, seg: seg && !radio, segR: seg && radio, spu, ris, pil: !seg && !spu && !ris && !int && !con && !radio, pilR: !seg && !spu && !ris && !int && !con && radio, int, con, cls, etichetta: p.etichetta || 'Scelta', allinea: p.allinea || 'auto' };
   }
 }

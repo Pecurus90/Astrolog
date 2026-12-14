@@ -31,7 +31,7 @@ class Component extends DCLogic {
     const segno = p.segno ?? (e >= 0 ? AL.SEGNI[e] : e === -1 ? '?' : '');
     const testo = p.testo ?? (e >= 0 ? AL.PAROLE[e] : e === -1 ? 'Non disponibile' : '');
     const tipo = ['buona', 'incerta', 'non-adatta'][e] || (e === -1 ? 'mancante' : e === -3 ? 'avviso' : e === -4 ? 'spenta' : e === -5 ? 'scelta' : e === -6 ? 'contorno' : e === -7 ? 'contorno-accento' : 'neutra'), cl = p.classe ? ' ' + p.classe : '';
-    if (p.forma === 'segno') return { pronto: true, t, nascosto: 'true', cls: 'al-segno al-segno--' + (tipo === 'incerta' ? 'avviso' : tipo) + (p.fondo === 'carta2' ? ' al-segno--carta-2' : '') + cl, label: segno || '?' };
+    if (p.forma === 'segno') return { pronto: true, t, nascosto: 'true', cls: 'al-segno al-segno--' + (tipo === 'incerta' ? 'avviso' : tipo) + (p.fondo === 'carta2' ? ' al-segno--neutra' : '') + cl, label: segno || '?' };
     const dim = D[p.dimensione] && p.dimensione !== 'media' ? ' al-pillola--' + p.dimensione : '';
     return { pronto: true, t, cls: 'al-pillola al-pillola--' + tipo + dim + (p.acapo ? ' al-pillola--acapo' : '') + (p.fondo === 'carta' ? ' al-pillola--su-carta' : '') + cl, ta: p.acapo && p.allinea === 'flex-end' ? 'right' : undefined, allinea: p.allinea, font: p.standalone ? t.font : undefined, label: segno ? segno + ' ' + testo : testo };
   }

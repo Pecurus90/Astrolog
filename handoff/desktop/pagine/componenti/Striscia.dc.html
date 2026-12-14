@@ -22,10 +22,10 @@
 </div></sc-if>
 <sc-if value="{{ tel }}" hint-placeholder-val="{{ false }}"><div class="al-c-striscia__riga-3" ref="{{ rif }}" role="tablist" aria-label="{{ etichetta }}" style="padding:0 {{ rientro }} 2px;scroll-padding:0 {{ rientro }}">
 <sc-for list="{{ tiles }}" as="n" hint-placeholder-count="7"><a class="al-c-striscia__colonna-3" role="tab" aria-selected="{{ n.sel }}" onClick="{{ n.on }}" style="background:{{ n.bg }};color:{{ n.fg }};border:1.5px dashed {{ n.dash }};box-shadow:{{ n.ring }}">
-<span class="al-riga al-riga--base al-tra al-spazio-2"><b class="al-testo al-testo--medio al-testo--forte al-testo--di-fila al-testo--testo">{{ n.day }}</b><span class="al-testo al-testo--micro" style="color:{{ n.mu }}">{{ n.tagS }}</span></span>
+<span class="al-riga al-riga--base al-tra al-spazio-2"><b class="al-testo al-testo--medio al-testo--forte al-testo--di-fila al-testo--testo">{{ n.day }}</b><span class="al-testo al-testo--nota" style="color:{{ n.mu }}">{{ n.tagS }}</span></span>
 <dc-import name="componenti/Pillola" esito="{{ n.es }}" testo="{{ n.pillT }}" dimensione="micro" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,18px"></dc-import>
 <sc-if value="{{ n.ripT }}" hint-placeholder-val="{{ false }}"><span class="al-comune__grafico-3" aria-hidden="{{ n.ripT.nasc }}" style="visibility:{{ n.ripT.vis }}"><dc-import name="componenti/Ripresa" tipo="{{ n.ripT.tipo }}" testo="{{ n.ripT.testo }}" forma="segno" colore="{{ n.fg }}" tenue="{{ n.mu }}" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,16px"></dc-import></span></sc-if>
-<span class="al-testo al-testo--titolo al-testo--leggero al-testo--compatto al-testo--di-fila al-testo--grande">{{ n.hours }}</span><span class="al-c-striscia__testo-8 al-testo al-testo--micro" style="color:{{ n.mu }}">{{ n.range }}</span>
+<span class="al-testo al-testo--titolo al-testo--leggero al-testo--compatto al-testo--di-fila al-testo--grande">{{ n.hours }}</span><span class="al-c-striscia__testo-8 al-testo al-testo--nota" style="color:{{ n.mu }}">{{ n.range }}</span>
 </a></sc-for>
 </div></sc-if>
 </sc-if></div>

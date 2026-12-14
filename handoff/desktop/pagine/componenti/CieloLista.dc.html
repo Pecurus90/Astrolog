@@ -11,7 +11,7 @@
 <sc-if value="{{ lista }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-4 al-riducibile">
 <div class="al-riga al-riga--in-alto al-tra al-spazio-5">
 <div class="al-colonna al-spazio-2 al-riducibile"><span class="al-testo al-testo--titolo al-testo--forte">{{ lista.titolo }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ lista.sub }}</span></div>
-<span class="al-plan__colonna-62"><b class="al-testo al-testo--numero-grande">{{ lista.num }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ lista.numL }}</span></span>
+<span class="al-plan__colonna-62"><b class="al-testo al-testo--numero-enorme">{{ lista.num }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ lista.numL }}</span></span>
 <sc-if value="{{ lista.riduci }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona" onClick="{{ riduci }}" aria-label="Riduci la lista" title="Riduci">▴</button></sc-if>
 </div>
 <sc-if value="{{ lista.liste }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/PillolaScelta" forma="segmentato" misura="piccola" fondo="carta" scorre="{{ true }}" opzioni="{{ lista.liste }}" etichetta="Lista" formato="{{ formato }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,36px"></dc-import></sc-if>

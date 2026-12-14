@@ -15,7 +15,7 @@
 <div class="al-sis__colonna-1 al-testo al-testo--testo al-testo--pieno">
 
 <header class="al-riga al-riga--in-basso al-a-capo al-tra al-spazio-5">
-<div class="al-colonna al-spazio-2"><span class="al-testo al-testo--testo al-testo--tenue">AstroLog · linguaggio bento</span><span class="al-testo al-testo--numero-grande">Token, telaio e mattoni</span><span class="al-sis__blocco-2">Ricavati da pagine/Dashboard.dc.html il 17 ottobre 2026. Ogni pagina nuova si costruisce con questi pezzi; se ne serve uno che qui non c'è, si aggiunge qui prima. I pezzi segnati con un nome sono i componenti veri di pagine/componenti/, gli stessi di Dashboard e Meteo; token e soglie stanno in componenti/tema.js e componenti/soglie.js.</span></div>
+<div class="al-colonna al-spazio-2"><span class="al-testo al-testo--testo al-testo--tenue">AstroLog · linguaggio bento</span><span class="al-testo al-testo--numero-enorme">Token, telaio e mattoni</span><span class="al-sis__blocco-2">Ricavati da pagine/Dashboard.dc.html il 17 ottobre 2026. Ogni pagina nuova si costruisce con questi pezzi; se ne serve uno che qui non c'è, si aggiunge qui prima. I pezzi segnati con un nome sono i componenti veri di pagine/componenti/, gli stessi di Dashboard e Meteo; token e soglie stanno in componenti/tema.js e componenti/soglie.js.</span></div>
 <span class="al-riga al-riga--estesa al-a-capo al-spazio-3"><span class="al-sis__pillola-1 al-testo al-testo--piccolo">modo {{ modoL }}</span><span class="al-sis__pillola-1 al-testo al-testo--piccolo">accento {{ accL }}</span></span>
 </header>
 
@@ -24,9 +24,9 @@
 
 <div class="al-sis__colonna-4">
 <div class="al-riga al-riga--base al-a-capo al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Colori del tema</span><span class="al-finestra__sottotitolo">2 modi × 5 accenti · la colonna cerchiata è quella in vista</span></div>
-<div class="al-sis__blocco-3"><div class="al-sis__griglia-1 al-testo al-testo--micro">
+<div class="al-sis__blocco-3"><div class="al-sis__griglia-1 al-testo al-testo--nota">
 <span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5" style="box-shadow:inset 0 0 0 {{ c.ow }} var(--testo)"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-comune__testo-7">{{ c.a }}</span></span></sc-for>
-<sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--micro al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5" style="background:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
+<sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5" style="background:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
 </div></div>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Gli esiti hanno due colori, fondo e testo. Il carattere cambia col modo: Outfit nello scuro, Plus Jakarta Sans nel chiaro. Nel chiaro l'accento "originale" tinge di verde anche telaio e neutri.</span>
 </div>
@@ -61,7 +61,7 @@
 
 <div class="al-sis__colonna-12">
 <span class="al-sis__blocco-8 al-testo al-testo--piccolo al-testo--pieno">Desktop, da 700 px in su (componenti/Telaio). Pagina con margine 40, telaio largo al massimo 1360 con angoli da 36 e margine interno 24; sotto la barra la griglia a 12 colonne con spazi da 16.</span>
-<div class="al-sis__blocco-9" ref="{{ frameRef }}"><div class="al-sis__blocco-10" style="zoom:{{ zoom }}"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="in corso" cornice="{{ false }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="1312px,190px"><div class="al-comune__griglia-3"><sc-for list="{{ cols }}" as="c" hint-placeholder-count="12"><span class="al-sis__centro-1 al-testo al-testo--micro al-testo--tenue">{{ c }}</span></sc-for></div></dc-import></div></div>
+<div class="al-sis__blocco-9" ref="{{ frameRef }}"><div class="al-sis__blocco-10" style="zoom:{{ zoom }}"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="in corso" cornice="{{ false }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="1312px,190px"><div class="al-comune__griglia-3"><sc-for list="{{ cols }}" as="c" hint-placeholder-count="12"><span class="al-sis__centro-1 al-testo al-testo--nota al-testo--tenue">{{ c }}</span></sc-for></div></dc-import></div></div>
 </div>
 
 <div class="al-sis__griglia-7">
@@ -106,7 +106,7 @@
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Carta<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Carta</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Tre livelli: carta sul telaio, carta interna sulla carta, carta protagonista (una per pagina, porta il grafico). Un numero protagonista per carta; titolo da 22.</span></span>
 <dc-import name="componenti/Carta" tono="protagonista" padding="20px" gap="12" anello="{{ t.line }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <span class="al-pannello__testa"><span class="al-testo al-testo--grande al-testo--forte">Titolo della carta</span><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" aria-label="Apri">↗</a></span>
-<span class="al-colonna"><span class="al-comune__testo-47">Ore di posa stanotte</span><span class="al-testo al-testo--numero-grande">5,4 ore</span></span>
+<span class="al-colonna"><span class="al-comune__testo-47">Ore di posa stanotte</span><span class="al-testo al-testo--numero-enorme">5,4 ore</span></span>
 <div class="al-sis__riga-10 al-interno al-testo al-testo--piccolo"><span>carta interna</span><span class="al-comune__testo-7">carta2 · angoli 16–22</span></div>
 </dc-import>
 </div>
