@@ -109,7 +109,7 @@ class Component extends DCLogic {
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
     // Sole (Marco, 6/11): il meteo del Sole arriva col Sistema solare (brief 6.6). Fino ad allora «Sole non disponibile», senza voto e senza pesi.
     const sole = r.soleNo ? { S: { ...r.S, strip: false, right: false, cards: false, scale: false }, camp: null, chartHint: '', status: null, ripV: null,
-      hv: { ...r.hv, name: 'Il Sole', value: 'Non disponibile', label: '', pill: '? Sole non disponibile', es: 'mancante', pw: 'Sole non disponibile', sub: 'Arriva col Sistema solare.', chart: false, fs: 'var(--t-numero-grande)', fsTel: 'var(--t-titolo-grande)' } } : {};
+      hv: { ...r.hv, name: 'Il Sole', value: 'Non disponibile', label: '', pill: '? Sole non disponibile', es: 'mancante', pw: 'Sole non disponibile', sub: 'Arriva col Sistema solare.', chart: false, fs: 'var(--t-numero-enorme)', fsTel: 'var(--t-titolo-grande)' } } : {};
     return { ...r, ...sole, appSt: st === 'errore dell\u0027app' ? 'errore' : 'normale' }; }
   renderVals0() {
     const ce = React.createElement, set = o => this.setState(o);
@@ -444,12 +444,12 @@ class Component extends DCLogic {
 
     // Protagonista
     let hv;
-    if (X.soleSu) hv = { name: 'Notte di sabato 20 giugno · a Capo Nord', value: 'Nessun buio', label: '', pill: '', sub: 'Il Sole non tramonta: nessuna ora di buio.', chart: false, fs: 'var(--t-numero-grande)', fsTel: 'var(--t-titolo-grande)' };
-    else if (X.senzaBuio) hv = { name: 'Notte di domenica 21 giugno · a Oslo', value: '4,2 ore', label: 'ore di posa col Sole sotto l\u0027orizzonte', pill: '✓ buona', es: 0, pw: 'buona', sub: 'dalle 23:00 alle 04:00, tutte in banda larga · 3 modelli d\u0027accordo su 4', chart: true, fs: 'var(--t-numero-enorme)', fsTel: 'var(--t-numero-grande)' };
+    if (X.soleSu) hv = { name: 'Notte di sabato 20 giugno · a Capo Nord', value: 'Nessun buio', label: '', pill: '', sub: 'Il Sole non tramonta: nessuna ora di buio.', chart: false, fs: 'var(--t-numero-enorme)', fsTel: 'var(--t-titolo-grande)' };
+    else if (X.senzaBuio) hv = { name: 'Notte di domenica 21 giugno · a Oslo', value: '4,2 ore', label: 'ore di posa col Sole sotto l\u0027orizzonte', pill: '✓ buona', es: 0, pw: 'buona', sub: 'dalle 23:00 alle 04:00, tutte in banda larga · 3 modelli d\u0027accordo su 4', chart: true, fs: 'var(--t-numero-enorme)', fsTel: 'var(--t-numero-enorme)' };
     else { const s = N0.s; // v51: esiti coi colori fissi, anche «buona»
       hv = { name: N0.name, value: N0.value, label: SUN ? '' : N0.tend ? 'buio' : s === 'ignoto' ? '' : 'ore di posa', pill: s === 'ignoto' ? '' : signs[s] + ' ' + words[s], es: s, pw: s === 'ignoto' ? '' : words[s],
         sub: N0.sub + (N0.senzaT ? ' · ' + N0.senzaT : '') + (N0.tend ? (SUN ? '' : '') : ''), chart: true,
-        fs: s === 'ignoto' ? 'var(--t-numero-grande)' : 'var(--t-numero-enorme)', fsTel: s === 'ignoto' ? 'var(--t-numero)' : 'var(--t-numero-grande)' }; }
+        fs: s === 'ignoto' ? 'var(--t-numero-enorme)' : 'var(--t-numero-enorme)', fsTel: s === 'ignoto' ? 'var(--t-numero)' : 'var(--t-numero-enorme)' }; }
     const hvVal = ce('span', { key: 'hv-' + ni + '-' + objK + '-' + stato, style: { display: 'inline-block', animation: 'alFadeUp .45s ease-out both' } }, hv.value);
     hv.top = hv.label ? hv.label.charAt(0).toUpperCase() + hv.label.slice(1) + ' · ' + hv.name.charAt(0).toLowerCase() + hv.name.slice(1) : hv.name;
 
@@ -513,7 +513,7 @@ class Component extends DCLogic {
         ce('path', { d: pathQ(LQ[c.k], yP), fill: 'none', stroke: t.hFg, strokeOpacity: c.so, strokeWidth: c.k === 'b' ? 1.75 : 1.25, vectorEffect: 'non-scaling-stroke', strokeLinejoin: 'round' }))));
       const i0 = LQ.b.findIndex(v => v == null);
       if (i0 >= 0) { els.push(ce('rect', { key: 'miss', x: Xx(i0), y: 0, width: 1000 - Xx(i0), height: 195, fill: 'url(#hz-' + modo + ')', ...FADE(.5) }));
-        over.push(ce('span', { key: 'missl', style: { position: 'absolute', left: (i0 / (N - 1) * 100 + 1) + '%', top: 8, fontSize: 'var(--t-micro)', color: t.hFg, background: t.hBg, borderRadius: 8, padding: 'var(--s-1) var(--s-3)' } }, 'nuvole mancanti dalle ' + hh(LAY.b.findIndex(v => v == null)))); }
+        over.push(ce('span', { key: 'missl', style: { position: 'absolute', left: (i0 / (N - 1) * 100 + 1) + '%', top: 8, fontSize: 'var(--t-nota)', color: t.hFg, background: t.hBg, borderRadius: 8, padding: 'var(--s-1) var(--s-3)' } }, 'nuvole mancanti dalle ' + hh(LAY.b.findIndex(v => v == null)))); }
     }
     if (QUAL) { const qv = QUAL.map(q => q ? q.v : null), gid = 'qg-' + key.replace(/[^a-z0-9-]/gi, '');
       els.push(ce('g', { key: 'q' + key }, ce('defs', null, ce('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, ce('stop', { offset: '0%', stopColor: t.hBar, stopOpacity: 0.24 }), ce('stop', { offset: '100%', stopColor: t.hBar, stopOpacity: 0 }))),
@@ -528,8 +528,8 @@ class Component extends DCLogic {
       gs.push(ce('path', { key: 'so' + sr.id, d: off.join(''), fill: 'none', stroke: sr.pct ? sr.c : t.hMu, strokeOpacity: 0.45, strokeWidth: 1.25, vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }));
       segs.forEach((sg, L) => { if (!sg.length) return; gs.push(ce('path', { key: 'sl' + sr.id + L, d: sg.join(''), fill: 'none', stroke: col(L), strokeWidth: sr.pct ? 1.75 : 2.5, ...DRAW(0), vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' })); });
       if (!sr.pct) { let prev = null; for (let h = WA; h <= WB; h++) { const x = sr.raw[h]; if (x == null) { prev = null; continue; } const L = sr.lv(x); if (L !== prev) { const pc = L === 'neutra' ? [t.card2, t.text] : t.pills[L];
-          over.push(ce('span', { key: 'w' + sk + h, style: { position: 'absolute', left: (h * 4 / (N - 1) * 100) + '%', top: (yf(x) / 2) + '%', transform: 'translate(-10%,-140%)', background: pc[0], color: pc[1], borderRadius: 999, padding: '1px var(--s-3)', fontSize: 'var(--t-micro)', fontWeight: 600, whiteSpace: 'nowrap', pointerEvents: 'none', boxShadow: '0 0 0 2px ' + t.hBg, animation: 'alFadeUp .3s ease-out ' + (0.15 + h / 14 * 0.8).toFixed(2) + 's both' } }, signOf(L) + ' ' + wordOf(sr.id, L))); } prev = L; }
-        [[sr.mx, 12.5], [sr.mn, 92.5]].forEach(([v, top]) => over.push(ce('span', { key: 'ax' + sk + top, style: { position: 'absolute', right: 0, top: top + '%', transform: 'translate(calc(100% + 4px),-50%)', fontSize: 'var(--t-micro)', color: t.hMu, whiteSpace: 'nowrap', pointerEvents: 'none' } }, withU(sr.id, v)))); }
+          over.push(ce('span', { key: 'w' + sk + h, style: { position: 'absolute', left: (h * 4 / (N - 1) * 100) + '%', top: (yf(x) / 2) + '%', transform: 'translate(-10%,-140%)', background: pc[0], color: pc[1], borderRadius: 999, padding: '1px var(--s-3)', fontSize: 'var(--t-nota)', fontWeight: 600, whiteSpace: 'nowrap', pointerEvents: 'none', boxShadow: '0 0 0 2px ' + t.hBg, animation: 'alFadeUp .3s ease-out ' + (0.15 + h / 14 * 0.8).toFixed(2) + 's both' } }, signOf(L) + ' ' + wordOf(sr.id, L))); } prev = L; }
+        [[sr.mx, 12.5], [sr.mn, 92.5]].forEach(([v, top]) => over.push(ce('span', { key: 'ax' + sk + top, style: { position: 'absolute', right: 0, top: top + '%', transform: 'translate(calc(100% + 4px),-50%)', fontSize: 'var(--t-nota)', color: t.hMu, whiteSpace: 'nowrap', pointerEvents: 'none' } }, withU(sr.id, v)))); }
       els.push(wipe(sk, 0, gs)); });
     if (SOGL) { const yf = ySer(SOGL.sr); let dd = ''; for (let i = 0; i < N - 1; i++) { const a = SOGL.vals[i], b = SOGL.vals[i + 1]; if (a == null || b == null) continue; dd += 'M' + Xx(i).toFixed(1) + ' ' + yf(a).toFixed(1) + ' L' + Xx(i + 1).toFixed(1) + ' ' + yf(b).toFixed(1) + ' '; }
       els.push(ce('path', { key: 'sogl-' + key, d: dd, fill: 'none', stroke: t.hFg, strokeOpacity: 0.85, strokeWidth: 1.5, strokeDasharray: '6 4', vectorEffect: 'non-scaling-stroke' })); }
@@ -555,12 +555,12 @@ class Component extends DCLogic {
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') i += st; else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') i -= st; else if (ev.key === 'Home') i = 0; else if (ev.key === 'End') i = N - 1; else if (ev.key === 'Escape') { set({ hover: null }); return; } else return;
       ev.preventDefault(); set({ hover: Math.max(0, Math.min(N - 1, i)) }); };
     const valText = 'alle ' + fmtT(idx) + ': ' + tipRows.map(r => r.n + ' ' + r.v).join(', ');
-    const twLabels = ce('div', { style: { position: 'absolute', left: PADL, right: PADR, top: 0, height: 34, pointerEvents: 'none' } }, TWv.map((b, k) => ce('span', { key: k, style: { position: 'absolute', left: b.x / 10 + '%', top: k % 2 ? 17 : 0, transform: 'translateX(-50%)', fontSize: 'var(--t-micro)', color: t.hMu, whiteSpace: 'nowrap', fontWeight: b.strong ? 600 : 400 } }, b.l)));
+    const twLabels = ce('div', { style: { position: 'absolute', left: PADL, right: PADR, top: 0, height: 34, pointerEvents: 'none' } }, TWv.map((b, k) => ce('span', { key: k, style: { position: 'absolute', left: b.x / 10 + '%', top: k % 2 ? 17 : 0, transform: 'translateX(-50%)', fontSize: 'var(--t-nota)', color: t.hMu, whiteSpace: 'nowrap', fontWeight: b.strong ? 600 : 400 } }, b.l)));
     // Variante a fasce: una riga per misura sotto il cielo, ora per ora, col colore e il segno dell'esito
     // Le fasce usano i colori fissi degli esiti (verde, giallo, rosso), non l'accento: ambra e giallo si confonderebbero
     const lanesEl = null;
     const chart = ce('div', { style: { position: 'relative', paddingTop: 34 } }, twLabels, ce('div', { style: { position: 'relative', height: CH } },
-      ['100%', '50%', '0'].map((l, k) => ce('span', { key: l, style: { position: 'absolute', left: 0, top: [5, 51.25, 97.5][k] + '%', transform: 'translateY(-50%)', fontSize: 'var(--t-micro)', color: t.hMu } }, l)),
+      ['100%', '50%', '0'].map((l, k) => ce('span', { key: l, style: { position: 'absolute', left: 0, top: [5, 51.25, 97.5][k] + '%', transform: 'translateY(-50%)', fontSize: 'var(--t-nota)', color: t.hMu } }, l)),
       ce('div', { onMouseMove: interactive ? onMove : undefined, onMouseLeave: interactive && !tel ? () => set({ hover: null }) : undefined, onTouchStart: interactive ? onMove : undefined, onTouchMove: interactive ? onMove : undefined, onKeyDown: interactive ? onKey : undefined,
         onFocus: interactive ? () => set({ cf: true, hover: this.state.hover ?? idx }) : undefined, onBlur: () => set({ cf: false }), tabIndex: interactive ? 0 : -1, role: interactive ? 'slider' : 'img',
         'aria-label': (SUN ? 'Il cielo, dalle 06 alle 20. ' : 'Il cielo, dal tramonto all\u0027alba. ') + hv.value + ' ' + (hv.label || '') + '. Frecce per spostarsi di 15 minuti, Maiuscolo più frecce di un\u0027ora.', 'aria-valuemin': 0, 'aria-valuemax': N - 1, 'aria-valuenow': idx, 'aria-valuetext': valText,

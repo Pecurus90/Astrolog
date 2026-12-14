@@ -56,7 +56,7 @@ class Component extends DCLogic {
     if (!this.alPronto()) return { pronto: false };
     const p = this.props, caso = p.caso || 'normale', modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
     const fmt = AL.formatoScelto(p.formato), tel = AL.telefono(fmt, this.state.w);
-    const L = tel ? { f: 'telefono', desk: false, gap: 'var(--s-4)', pad: 'var(--s-5)', rad: 'var(--r-5)', cols: 'minmax(0,1fr)' } : { f: 'desktop', desk: true, gap: 'var(--s-5)', pad: 'var(--s-6)', rad: 'var(--r-6)', cols: 'minmax(0,1.25fr) minmax(0,1fr)' };
+    const L = tel ? { f: 'telefono', desk: false, gap: 'var(--s-4)', pad: 'var(--s-5)', rad: 'var(--r-5)', cols: 'minmax(0,1fr)' } : { f: 'desktop', desk: true, gap: 'var(--s-5)', pad: 'var(--s-6)', rad: 'var(--r-5)', cols: 'minmax(0,1.25fr) minmax(0,1fr)' };
     const modi = ['Cielo', 'Cielo profondo', 'Sistema solare', 'Eventi'].map((l, i) => ({ l, sel: !i }));
     const P = (cls, segno, l) => ({ cls: 'al-pillola al-pillola--' + cls + ' al-pillola--piccola', segno, l });
     const R = [['NGC 7000', 'North America Nebula', '84°', 'alle 18:20', 'sopra 30° fino alle 01:10', 'buona', 'nebulosa · Cygnus · 120′ × 100′'], ['IC 1396', 'Elephant’s Trunk', '81°', 'alle 19:40', 'sopra 30° fino alle 03:05', 'buona', 'nebulosa · Cepheus · 170′'],

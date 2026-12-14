@@ -364,3 +364,62 @@ def test_old_sizes_leave_for_the_scale_and_a_space_step_is_reused():
     assert "--d-" not in text
     assert ".a { width: var(--s-3); height: var(--z-10); }" in text
     assert "--z-80: 80px;" in text and "--z-10: 10px;" in text
+
+
+FEW = (
+    ":root { --s-1: 2px; --s-3: 8px; --s-6: 24px; --s-9: 64px; --z-1: 1px; --z-3: 3px;"
+    " --z-20: 20px; --z-40: 40px; --r-6: 28px; --raggio-carta: 28px; --t-micro: 11px;"
+    " --nero-30: rgba(0,0,0,0.3); --c-ece6d6-85: rgba(236,230,214,0.85); }\n"
+)
+
+
+def test_merged_tokens_leave_their_definitions_and_their_uses_take_the_kept_one():
+    text = pf.reduced(FEW + ".a { border-radius: var(--raggio-carta); font-size: var(--t-micro); }")
+    assert "--raggio-carta" not in text and "--t-micro" not in text and "--r-6" not in text
+    assert ".a { border-radius: var(--r-5); font-size: var(--t-nota); }" in text
+    assert "--r-5: 28px;" in text and "--r-pillola: 999px;" in text
+
+
+def test_a_colour_off_the_palette_becomes_a_palette_colour_mixed():
+    text = pf.reduced(FEW + ".a { background: var(--c-ece6d6-85); }")
+    assert ".a { background: color-mix(in srgb, var(--luna-chiara) 85%, transparent); }" in text
+    assert "--c-ece6d6" not in text
+
+
+def test_a_drop_shadow_goes_to_its_level_by_blur_and_a_ring_stays():
+    rule = (
+        ".a { box-shadow: inset 0 0 0 var(--z-1) var(--linea), 0 var(--z-3) var(--z-20)"
+        " var(--nero-30); }\n.b { box-shadow: 0 var(--s-6) var(--s-9) var(--nero-30); }"
+    )
+    text = pf.reduced(FEW + rule)
+    assert ".a { box-shadow: inset 0 0 0 var(--z-1) var(--linea), var(--ombra-1); }" in text
+    assert ".b { box-shadow: var(--ombra-3); }" in text
+    assert "--ombra-2: 0 var(--s-5) var(--z-40) var(--nero-35);" in text
+    up = pf.reduced(FEW + ".d { box-shadow: 0 calc(-1 * var(--z-3)) var(--z-40) var(--nero-30); }")
+    assert ".d { box-shadow: var(--ombra-su); }" in up
+    ring = pf.reduced(FEW + ".c { box-shadow: inset 0 0 0 1px var(--voce, var(--testo)); }")
+    assert ".c { box-shadow: inset 0 0 0 var(--z-1) var(--voce, var(--testo)); }" in ring
+
+
+def test_a_hairline_space_goes_to_the_first_space_step_and_a_hairline_corner_to_none():
+    rule = ".a { margin: calc(-1 * var(--z-1)) 0; border-radius: var(--z-1); width: var(--z-1); }"
+    text = pf.reduced(FEW + rule)
+    assert ".a { margin: calc(-1 * var(--s-1)) 0; border-radius: 0; width: var(--z-1); }" in text
+    space = pf.reduced(FEW + ".b { padding: calc(var(--z-20) + 1em) var(--z-3); }")
+    assert ".b { padding: calc(var(--s-6) + 1em) var(--s-1); }" in space
+
+
+def test_reducing_twice_changes_nothing_more():
+    once = pf.reduced(FEW + ".a { border-radius: var(--r-6); }")
+    assert pf.reduced(once) == once
+
+
+def test_a_hex_alpha_glued_to_a_token_becomes_its_alpha_token():
+    assert "var(--accento-14)" in pf.reduced(FEW + ".a { background: var(--accento)22; }")
+
+
+def test_boards_take_the_kept_token_names(tmp_path):
+    board = tmp_path / "Pagina.dc.html"
+    board.write_text('<div style="font-size: var(--t-micro)"></div>', encoding="utf-8")
+    assert pf.rename_in_boards(tmp_path) == 1
+    assert "var(--t-nota)" in board.read_text(encoding="utf-8")

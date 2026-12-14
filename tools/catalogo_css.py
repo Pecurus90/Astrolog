@@ -50,15 +50,15 @@ def declarations(block: str) -> frozenset[str]:
     """`property:value` of each declaration, comments out, spaces and case of the name squeezed."""
     text = COMMENT.sub("", block)
     found = set()
-    for part in _split(text, ";"):
+    for part in split(text, ";"):
         name, colon, value = part.partition(":")
         if colon and name.strip():
             found.add(f"{name.strip().lower()}:{' '.join(value.split())}")
     return frozenset(found)
 
 
-def _split(text: str, separator: str) -> Iterator[str]:
-    """Pieces of `text` between separators outside parentheses and quotes."""
+def split(text: str, separator: str) -> Iterator[str]:
+    """Pieces of `text` between separators outside parentheses and quotes; " " is any space."""
     depth, quote, start = 0, "", 0
     for at, char in enumerate(text):
         if quote:
@@ -69,7 +69,7 @@ def _split(text: str, separator: str) -> Iterator[str]:
             depth += 1
         elif char in ")]":
             depth -= 1
-        elif char == separator and depth == 0:
+        elif depth == 0 and (char == separator or (separator == " " and char.isspace())):
             yield text[start:at]
             start = at + 1
     yield text[start:]

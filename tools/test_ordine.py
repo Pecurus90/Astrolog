@@ -336,6 +336,29 @@ def test_design_sheets_are_never_compared():
     assert touched == set() and tools == []
 
 
+def test_the_board_sheet_takes_only_scale_steps(tmp_path, monkeypatch):
+    monkeypatch.setattr(voce, "ROOT", tmp_path)
+    monkeypatch.setattr(ordine, "ROOT", tmp_path)
+    sheet = tmp_path / "a.css"
+    sheet.write_text(
+        ".a { padding: var(--s-2) var(--s-4); border-radius: var(--r-5);"
+        " box-shadow: inset 0 0 0 var(--z-1) var(--linea), var(--ombra-2); }\n"
+        ".b { margin: var(--z-6); border-radius: var(--r-6); font-size: var(--t-micro);"
+        " box-shadow: 0 var(--s-3) var(--s-6) var(--nero-30); background: var(--accento)22; }\n"
+        ".c { padding: calc(13px + var(--s-2)); gap: min(var(--z-14), 100%);"
+        " box-shadow: var(--ombra-su);"
+        " margin: max(var(--s-6), calc((100% - var(--z-1360)) / 2)); }\n",
+        encoding="utf-8",
+    )
+    found = ordine.strict_sheets(str(sheet), "tavole-foglio", "stylelint.tavole.json")
+    said = " ".join(e.text for e in found)
+    for off in ("var(--z-6)", "var(--r-6)", "var(--t-micro)", "var(--nero-30)", "var(--accento)22"):
+        assert off in said
+    assert "13px" in said and "var(--z-14)" in said
+    for kept in ("var(--r-5)", "ombra-2", "var(--s-4)", "ombra-su", "var(--z-1360)"):
+        assert kept not in said
+
+
 def test_rewrite_drops_gone_lines_and_never_adds(tmp_path):
     path = tmp_path / "elenco.txt"
     kept, gone, new = (_line("vulture", ("a.py",), f"function {n}") for n in "kgn")

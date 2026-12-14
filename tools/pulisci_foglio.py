@@ -1,6 +1,6 @@
 """Clean Design's desktop sheet by tool, not by hand (piano 44.3.2.8), one batch at a time.
 
-Uso: python tools/pulisci_foglio.py token|regole|morti|scala|ordina [FOGLIO]
+Uso: python tools/pulisci_foglio.py token|regole|morti|scala|misure|ordina [FOGLIO]
 
 `token`: every written length and colour that stylelint wants as a custom property becomes
 `var(--...)`: the scale's token when one has the same value (--t for type, --r for corners,
@@ -12,6 +12,8 @@ winner (tools/fattorizza.mjs), from what meets on the boards beside the sheet.
 every board, leaves the sheet (tried in the browser, tools/aspetto.py); then `regole`.
 `scala`: every --d size token onto one scale (SIZES, strokes apart), named --s when a space
 step has the value, else --z; small differences accepted (Marco 14/12, piano 44.3.2.8.1).
+`misure`: few steps per scale (MERGED, KEPT), drop shadows on three levels (an upward one apart),
+small sizes used as spaces on the nearest space step; the boards take the kept names too.
 `ordina`: in each layer a lighter selector before a heavier one on the same element, one over
 0,3,0 lightened with :where(), a split list joined to its repeat (tools/ordina_foglio.mjs, the
 rules stylelint.severo.json counts); only rules whose classes an element wears together hold
@@ -27,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import aspetto
+import catalogo_css
 import purezza_css
 from ordine import FRONTEND, node, run
 from purezza_tavole import RUNTIME_STYLE
@@ -304,6 +307,147 @@ def to_scale(text: str) -> tuple[str, int, int]:
     return text[:end].rstrip() + " " + " ".join(lines) + " " + text[end:], len(old), len(new)
 
 
+# piano 44.3.2.8.1: few steps per scale; a merged token's uses take the kept one (Marco 14/12:
+# small differences accepted). Corners 6, type 9, translucent black and white 3 each.
+MERGED = {
+    "--r-6": "--r-5", "--r-7": "--r-5", "--r-cornice": "--r-5", "--raggio-carta": "--r-5",
+    "--raggio-carta-tel": "--r-5", "--raggio-interno": "--r-4", "--raggio-pillola": "--r-pillola",
+    "--t-micro": "--t-nota", "--t-numero-grande": "--t-numero-enorme",
+    "--t-numero-gigante": "--t-numero-enorme",
+    "--nero-18": "--nero-22", "--nero-28": "--nero-22", "--nero-30": "--nero-35",
+    "--nero-45": "--nero-50", "--nero-55": "--nero-50", "--bianco-10": "--bianco-14",
+    "--bianco-16": "--bianco-14", "--c-08080a-62": "--nero-50", "--c-0c0c10-62": "--nero-50",
+    "--ombra-vetro": "--ombra-2", "--ombra-bordo": "--ombra-su", "--ombra-foglio": "--ombra-su",
+    "--ombra-finestra": "--ombra-3",
+}  # fmt: skip
+# colours written once by the `token` batch: the palette colour of the same hue, mixed
+MIXED = {
+    "--c-ece6d6-85": "color-mix(in srgb, var(--luna-chiara) 85%, transparent)",
+    "--c-8a8474-35": "color-mix(in srgb, var(--luna-linea) 35%, transparent)",
+}
+KEPT = {
+    "--r-5": "28px",
+    "--r-pillola": "999px",
+    "--nero-22": "rgba(0,0,0,0.22)",
+    "--nero-35": "rgba(0,0,0,0.35)",
+    "--nero-50": "rgba(0,0,0,0.5)",
+    "--bianco-14": "rgba(255,255,255,0.14)",
+    "--ombra-1": "0 var(--s-3) var(--s-6) var(--nero-22)",
+    "--ombra-2": "0 var(--s-5) var(--z-40) var(--nero-35)",
+    "--ombra-3": "0 var(--s-6) var(--s-9) var(--nero-50)",
+    "--ombra-su": "0 calc(-1 * var(--s-4)) var(--z-40) var(--nero-50)",
+}
+# a drop shadow's level by its blur, in px: up to 24 near, up to 40 raised, beyond floating
+SHADOW_LEVELS = ((24, "--ombra-1"), (40, "--ombra-2"))
+SPACE = re.compile(r"^(padding|margin)(-[a-z-]+)?$|^(row-|column-)?gap$")
+HAIRLINE = re.compile(r"var\(--z-1(?:-5)?\)")
+SIZE_USE = re.compile(r"var\((--z-[\w-]+)\)")
+# from 96 px a space is layout (room for a column), the size scale's own step
+LAYOUT_SPACE = 96
+DECLARATION = re.compile(r"(?<=[;{])(\s*)([a-z-]+)(\s*:\s*)([^;{}]+)")
+REDUCE_NOTE = "/* poche misure per scala (piano 44.3.2.8.1) */"
+
+
+def _split_top(value: str, sep: str) -> list[str]:
+    return [p.strip() for p in catalogo_css.split(value, sep) if p.strip()]
+
+
+def _px(word: str, lengths: dict[str, float]) -> float | None:
+    match = re.fullmatch(r"var\((--[\w-]+)\)", word)
+    if match:
+        return lengths.get(match[1])
+    found = LENGTH.match(word)
+    return float(found[2]) if found and found[3] in ("px", "") else None
+
+
+def _shadow(value: str, lengths: dict[str, float]) -> str:
+    parts = []
+    for part in _split_top(value, ","):
+        words = _split_top(part, " ")
+        blur = _px(words[2], lengths) if len(words) in (4, 5) and words[0] != "inset" else None
+        spread = _px(words[3], lengths) if len(words) == 5 else 0
+        if blur and not spread:
+            # a shadow cast upwards (a bar or sheet on the bottom edge) keeps its direction
+            upward = words[1].startswith(("-", "calc(-1"))
+            level = "--ombra-su" if upward else ""
+            level = level or next((n for top, n in SHADOW_LEVELS if blur <= top), "--ombra-3")
+            part = f"var({level})"
+        else:
+            # a length left written inside a ring takes the token of the same size
+            named = {px: n for n, px in sorted(lengths.items(), reverse=True)}
+            part = " ".join(_named_length(w, named) for w in _split_top(part, " "))
+        parts.append(part)
+    return ", ".join(parts)
+
+
+def _named_length(word: str, named: dict[float, str]) -> str:
+    found = LENGTH.match(word)
+    if found and found[3] == "px" and not found[1] and float(found[2]) in named:
+        return f"var({named[float(found[2])]})"
+    return word
+
+
+def _space_step(found: re.Match[str], lengths: dict[str, float]) -> str:
+    """A size below the layout ones, used as a space: the nearest space step, ties up."""
+    px = lengths.get(found[1])
+    steps = {n: v for n, v in lengths.items() if n.startswith("--s-")}
+    if px is None or px >= LAYOUT_SPACE or not steps:
+        return found[0]
+    return f"var({min(steps, key=lambda n: (abs(steps[n] - px), -steps[n]))})"
+
+
+def _declaration(found: re.Match[str], lengths: dict[str, float]) -> str:
+    lead, prop, colon, value = found.groups()
+    if prop == "box-shadow":
+        value = _shadow(value, lengths)
+    elif SPACE.match(prop):
+        value = SIZE_USE.sub(lambda m: _space_step(m, lengths), value)
+    elif "radius" in prop:
+        value = HAIRLINE.sub("0", value)
+    return lead + prop + colon + value
+
+
+def _merged_uses(text: str) -> str:
+    def use(found: re.Match[str]) -> str:
+        name = found[1]
+        return MIXED.get(name) or f"var({MERGED.get(name, name)})"
+
+    return re.sub(r"var\((--[\w-]+)\)", use, text)
+
+
+def reduced(text: str) -> str:
+    """The sheet on few steps per scale: merged tokens, shadow levels, hairline spaces."""
+    lengths = {}
+    for name, value in TOKEN.findall(_without_comments(text)):
+        px = _px(value.strip(), {})
+        if px is not None and re.match(r"--[sz]-", name):
+            lengths[name] = px
+    text = DECLARATION.sub(lambda m: _declaration(m, lengths), text)
+    text = re.sub(r"var\(--accento\)22\b", "var(--accento-14)", text)
+    text = _merged_uses(text)
+    for name in [*MERGED, *MIXED, *KEPT]:
+        text = re.sub(rf"\s*{re.escape(name)}\s*:\s*[^;{{}}]+;", "", text)
+    text = text.replace(" " + REDUCE_NOTE, "")
+    block = ROOT_BLOCK.search(text)
+    if block is None:
+        raise ValueError("nessun :root nel foglio")
+    end = text.index("}", block.end())
+    lines = [REDUCE_NOTE, *(f"{n}: {v};" for n, v in KEPT.items())]
+    return text[:end].rstrip() + " " + " ".join(lines) + " " + text[end:]
+
+
+def rename_in_boards(folder: Path) -> int:
+    """The boards and their code take the kept token names; files changed."""
+    changed = 0
+    for board in [*folder.glob("**/*.html"), *folder.glob("**/*.js")]:
+        text = board.read_text(encoding="utf-8")
+        renamed = _merged_uses(text)
+        if renamed != text:
+            board.write_text(renamed, encoding="utf-8", newline="")
+            changed += 1
+    return changed
+
+
 ENGINE_CALL = ["node", str(ENGINE)]
 ORDER_CALL = ["node", str(ROOT / "tools" / "ordina_foglio.mjs")]
 # rounds of pruning: each one can free losers the round before kept alive
@@ -408,7 +552,7 @@ def order(sheet: Path) -> str:
 
 def main(argv: list[str]) -> int:
     """Run one batch on the sheet; 2 on a wrong call."""
-    batches = {"token", "regole", "morti", "scala", "ordina"}
+    batches = {"token", "regole", "morti", "scala", "misure", "ordina"}
     if not argv or argv[0] not in batches or len(argv) > 2:
         sys.stdout.write(__doc__ or "")
         return 2
@@ -420,6 +564,11 @@ def main(argv: list[str]) -> int:
         text, before, after = to_scale(sheet.read_text(encoding="utf-8"))
         sheet.write_text(text, encoding="utf-8", newline="")
         sys.stdout.write(f"scala: {before} token --d diventano {after} misure nuove\n")
+        return 0
+    if argv[0] == "misure":
+        sheet.write_text(reduced(sheet.read_text(encoding="utf-8")), encoding="utf-8", newline="")
+        boards = rename_in_boards(sheet.parent)
+        sys.stdout.write(f"misure: foglio ridotto, {boards} tavole coi nomi tenuti\n")
         return 0
     if argv[0] == "morti":
         sys.stdout.write(prune(sheet.resolve()))

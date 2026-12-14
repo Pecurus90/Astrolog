@@ -535,7 +535,7 @@ class Component extends DCLogic {
       ce('circle', { cx: c, cy: c, r: rad(MIN), fill: 'none', stroke: t.text, strokeWidth: 1.5, strokeDasharray: '6 4', strokeOpacity: 0.85 }),
       ...PT.map(x => { const [qx, qy] = xy(x.az, x.alt), on = ptSel === x.id; return ce('circle', { key: 'pt' + x.id, cx: qx, cy: qy, r: on ? 7 : 4.5, fill: x.bordo === 'basso' ? t.text : (t.card2 || 'transparent'), stroke: on ? t.accent : t.text, strokeWidth: on ? 3 : 1.5, style: { cursor: 'pointer' }, onClick: ev => { ev.stopPropagation(); set({ ptSel: on ? null : x.id }); } }, ce('title', null, Math.round(x.az) + '°, bordo ' + x.bordo + ' ' + Math.round(x.alt) + '° · segnato il ' + x.data)); }),
       sopra ? ce('path', { d: sopra, fill: 'none', stroke: t.text, strokeWidth: 3.5, strokeLinecap: 'round', strokeLinejoin: 'round' }) : null,
-      [[MIN + '°', MIN], ['60°', 60]].filter((x, i) => !i || Math.abs(MIN - 60) > 8).map(([l, a]) => ce('text', { key: l, x: c + 5, y: c - rad(a) - 4, fill: t.muted, fontSize: 'var(--t-micro)' }, l)),
+      [[MIN + '°', MIN], ['60°', 60]].filter((x, i) => !i || Math.abs(MIN - 60) > 8).map(([l, a]) => ce('text', { key: l, x: c + 5, y: c - rad(a) - 4, fill: t.muted, fontSize: 'var(--t-nota)' }, l)),
       [['N', 0], ['E', 90], ['S', 180], ['O', 270]].map(([l, a]) => ce('text', { key: l, x: c + (RR + 18) * Math.sin(a * R), y: c - (RR + 18) * Math.cos(a * R) + 4.5, fill: t.text, fontSize: 'var(--t-piccolo)', fontWeight: 600, textAnchor: 'middle' }, l)),
       ce('line', { x1: ex, y1: ey, x2: c, y2: c, stroke: t.accent, strokeWidth: 1.5, strokeDasharray: '3 3' }),
       ce('circle', { cx: px, cy: py, r: 6, style: { fill: 'var(--su-immagine)' }, stroke: t.accent, strokeWidth: 2.5 })));

@@ -245,7 +245,7 @@ class Component extends DCLogic {
     const fmt = qs.get('formato') || p.formato || 'automatico', tel = AL.telefono(fmt, st.w);
     const F = { tel, desk: !tel, flexSel: tel ? '1 1 auto' : 'none', f: tel ? 'telefono' : 'desktop', lab: tel ? 'Statistiche · telefono' : 'Statistiche' };
     const L = tel ? { grid: 'minmax(0,1fr)', gap: 'var(--s-4)', big: 'var(--t-numero-enorme)', bigS: 'var(--t-titolo)', pad: 'var(--s-6) var(--s-5)', h2: 'var(--t-grande)', annoGrid: 'minmax(0,1fr)', celle: 'repeat(2,minmax(0,1fr))', cv: 'var(--t-titolo)', vol: 'minmax(0,1fr)', fil: 'minmax(0,1fr)', stag: 'repeat(2,minmax(0,1fr))', sb: 'none', selH: '44px', ib: '44px' }
-      : { grid: 'repeat(12,minmax(0,1fr))', gap: 'var(--s-5)', big: 'var(--t-numero-gigante)', bigS: 'var(--t-numero)', pad: 'var(--s-6) var(--s-7)', h2: 'var(--t-titolo)', annoGrid: 'minmax(0,0.9fr) minmax(0,1.3fr)', celle: 'repeat(4,minmax(0,1fr))', cv: 'var(--t-titolo-grande)', vol: 'minmax(0,1.3fr) minmax(0,1fr)', fil: 'minmax(0,1.25fr) minmax(0,1fr)', stag: 'repeat(4,minmax(0,1fr))', sb: 'thin', selH: '32px', ib: '26px' };
+      : { grid: 'repeat(12,minmax(0,1fr))', gap: 'var(--s-5)', big: 'var(--t-numero-enorme)', bigS: 'var(--t-numero)', pad: 'var(--s-6) var(--s-7)', h2: 'var(--t-titolo)', annoGrid: 'minmax(0,0.9fr) minmax(0,1.3fr)', celle: 'repeat(4,minmax(0,1fr))', cv: 'var(--t-titolo-grande)', vol: 'minmax(0,1.3fr) minmax(0,1fr)', fil: 'minmax(0,1.25fr) minmax(0,1fr)', stag: 'repeat(4,minmax(0,1fr))', sb: 'thin', selH: '32px', ib: '26px' };
     const num = AL.num, fh = AL.ore, h0 = x => num(Math.round(x)) + ' h', M3 = SD.M3, MESI = SD.MESI, med = SD.med;
     const fx = n => Math.round(n * 10) / 10, cap1 = s => s[0].toUpperCase() + s.slice(1);
 
@@ -519,7 +519,7 @@ class Component extends DCLogic {
       const path = cc => { let d = '', on = false; cc.forEach((c, i) => { if (c.v == null) { on = false; return; } d += (on ? 'L' : 'M') + fx(X(i)) + ' ' + fx(s.Y(c.v)); on = true; }); return d; };
       const hr = grid.find(r => r.y === telY), lastI = hr.c.map(c => c.v != null).lastIndexOf(true), cw2 = (wS - PL - PR) / 12;
       const fine = []; if (lastI >= 0) fine.push({ x: fx(X(lastI) + 8), y: fx(s.Y(hr.c[lastI].v)), tf: '0,-50%', c: t.text, fs: 'var(--t-nota)', fw: 600, l: String(telY) });
-      stl = { w: wS, h: HSt, gy: gridY(wS, s, tk, fT2).map(g => ({ ...g, fs: 'var(--t-micro)', fw: 400 })), gx: M3.map((l, i) => ({ ...gxL(X(i), HSt, tel ? l[0] : l), fs: 'var(--t-micro)', fw: 400 })), fine,
+      stl = { w: wS, h: HSt, gy: gridY(wS, s, tk, fT2).map(g => ({ ...g, fs: 'var(--t-nota)', fw: 400 })), gx: M3.map((l, i) => ({ ...gxL(X(i), HSt, tel ? l[0] : l), fs: 'var(--t-nota)', fw: 400 })), fine,
         alt: grid.filter(r => r.y !== telY).map((r, i) => ({ d: path(r.c), dl: (0.1 + i * 0.05).toFixed(2) + 's' })), med: primo ? '' : path(medie), hl: path(hr.c),
         pt: hr.c.map((c, i) => c.v == null ? null : { x: fx(X(i)), y: fx(s.Y(c.v)), r: tip && tip.k === 'stl' && tip.id === i ? 5 : 3.5 }).filter(Boolean),
         hit: M3.map((_, i) => { const c = hr.c[i], y = c.v != null ? s.Y(c.v) : s.Y((tk.lo + tk.hi) / 2);

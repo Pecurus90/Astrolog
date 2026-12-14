@@ -26,7 +26,8 @@ column), rotte (two GET routes with one answer's shape); tools/doppioni_testi.py
 Italian text under two keys, words outside t()), metodo (a number of the method in two homes);
 tools/doppioni_contratti.py: contratti (a term of docs/domini naming code that is gone).
 Design's sheets in frontend/src are out of every tool but fogli-severi. The desktop boards are
-ours (Marco 14/12): tavole-foglio (stylelint.severo.json on their sheet), tavole-stili (style=
+ours (Marco 14/12): tavole-foglio (stylelint.tavole.json on their sheet: the strict rules plus
+few steps per scale, piano 44.3.2.8.1), tavole-stili (style=
 and <style> on a board, html-validate), tavole-copie (copied blocks of boards and sheet, jscpd);
 fogli-severi (the same strict rules on every sheet of frontend/src, Design's delivery included);
 tavole-codice (the boards' scripts under the app's limits, colours written in code: ESLint).
@@ -309,9 +310,9 @@ BOARDS = "handoff/desktop/pagine"
 BOARD_SHEET = f"{BOARDS}/astrolog.css"
 
 
-def strict_sheets(target: str, tool: str) -> list[Entry]:
+def strict_sheets(target: str, tool: str, config: str = "stylelint.severo.json") -> list[Entry]:
     """Sheets under stylelint.severo.json: copies, overrides, written values, !important."""
-    command = node("stylelint/bin/stylelint.mjs", "--config", "stylelint.severo.json")
+    command = node("stylelint/bin/stylelint.mjs", "--config", config)
     with tempfile.TemporaryDirectory() as out:
         output = Path(out) / "stylelint.json"
         command += ["--formatter", "json", "--output-file", str(output), target]
@@ -321,7 +322,8 @@ def strict_sheets(target: str, tool: str) -> list[Entry]:
 
 
 def board_sheet() -> list[Entry]:
-    return strict_sheets(f"../{BOARD_SHEET}", "tavole-foglio")
+    # the strict rules plus few steps per scale (piano 44.3.2.8.1)
+    return strict_sheets(f"../{BOARD_SHEET}", "tavole-foglio", "stylelint.tavole.json")
 
 
 def app_sheets() -> list[Entry]:

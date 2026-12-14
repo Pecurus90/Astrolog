@@ -143,7 +143,7 @@ class Component extends DCLogic {
         ce('line', { x1: 30, x2: W - 10, y1: H - 22, y2: H - 22, stroke: 'var(--linea)' }), ce('line', { x1: 30, x2: 30, y1: 8, y2: H - 22, stroke: 'var(--linea)' }),
         ce('path', { d: mod, fill: 'none', stroke: 'var(--tenue)', strokeWidth: 1.5, strokeDasharray: '4 3' }),
         ...oth.map(([x, y], i) => ce('circle', { key: 'o' + i, cx: x, cy: y, r: 2.5, fill: 'var(--tenue)', opacity: 0.7 })), ...mine.map(([x, y], i) => ce('circle', { key: 'm' + i, cx: x, cy: y, r: 3.5, fill: 'var(--accento)' })),
-        ce('text', { x: 30, y: H - 6, fontSize: 'var(--t-micro)', fill: 'var(--tenue)' }, k === 'flusso' || k === 'minimo' ? '22:00' : '20 nov'), ce('text', { x: W - 10, y: H - 6, fontSize: 'var(--t-micro)', fill: 'var(--tenue)', textAnchor: 'end' }, k === 'flusso' || k === 'minimo' ? '02:00' : '8 dic'));
+        ce('text', { x: 30, y: H - 6, fontSize: 'var(--t-nota)', fill: 'var(--tenue)' }, k === 'flusso' || k === 'minimo' ? '22:00' : '20 nov'), ce('text', { x: W - 10, y: H - 6, fontSize: 'var(--t-nota)', fill: 'var(--tenue)', textAnchor: 'end' }, k === 'flusso' || k === 'minimo' ? '02:00' : '8 dic'));
       return { t: o0.curva.t, el, fonte: o0.curva.fonte, leg: [{ l: 'le tue misure', c: 'var(--accento)' }, { l: 'gli altri osservatori', c: 'var(--tenue)' }, { l: (k === 'flusso' ? 'modello di ExoClock' : k === 'minimo' ? 'effemeridi del servizio' : 'andamento del servizio') + ', tratteggiato', c: 'var(--linea)' }] }; })() : null;
     // Codice d'osservatorio: per sito (proposta), 3 caratteri; senza codice le misure non si ritrovano
     const senzaCod = stato === 'senza codice MPC' || vuoto, codV = senzaCod ? '' : ((window.ALsoglie && ALsoglie.imp.get('siti.mpc.Cima Ekar')) || 'K99');
