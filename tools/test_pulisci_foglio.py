@@ -239,6 +239,26 @@ def test_a_style_is_the_same_only_when_every_property_is():
     assert aspetto.compare(before, after) == ["t scuro /a: color 'red' -> 'blue' (+0)"]
 
 
+def test_a_page_class_on_a_piece_keeps_its_place_and_loses_its_look(tmp_path):
+    sheet = tmp_path / "a.css"
+    sheet.write_text(
+        ".al-dash__x { color: red; width: 10px; }\n"
+        ".al-dash__y { color: red; }\n"
+        ".al-dash__x::after { color: red; }\n"
+        ".al-bottone, .al-dash__x { padding: 0; }\n",
+        encoding="utf-8",
+    )
+    worn = tmp_path / "w.json"
+    worn.write_text(json.dumps({"al-dash__x": ["al-bottone"], "al-dash__y": []}), encoding="utf-8")
+    out = tmp_path / "b.css"
+    subprocess.run(["node", str(ROOT / "tools" / "spoglia.mjs"), sheet, worn, out], check=True)
+    text = out.read_text(encoding="utf-8")
+    assert ".al-dash__x { width: 10px; }" in text
+    assert ".al-dash__y { color: red; }" in text
+    assert ".al-dash__x::after { color: red; }" in text
+    assert ".al-bottone { padding: 0; }" in text
+
+
 def test_a_size_goes_to_the_nearest_step_strokes_apart_layouts_kept():
     assert pf.snapped("42px") == "44px"  # tie between 40 and 44: the bigger
     assert pf.snapped("76px") == "80px"
