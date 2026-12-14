@@ -45,9 +45,10 @@ Le prove nascono col porting, una per riga.
 
 ### Tre linguette per tecnica (Marco, 19/10/2026)
 
-**«Deep sky» · «Sistema solare» · «Ricerca»**, una per notte e setup: deep sky fa solo deep
-sky, ricerca solo ricerca. Due setup possono fare due linguette diverse. Cambiare linguetta
-con blocchi nel piano chiede «Il piano di stanotte si svuota: cambio?» · «Cambia» / «Annulla».
+**«Deep sky» · «Sistema solare» · «Ricerca»**: deep sky fa solo deep sky, ricerca solo ricerca.
+Deep sky e Ricerca hanno ognuna il suo piano, sempre pronto per notte e setup: quale si esegue lo
+sceglie l'utente in N.I.N.A. col pulsante del plugin (Marco, 14/12/2026, supera «una linguetta per
+notte»; [`notte-col-plugin.md`](notte-col-plugin.md) §4). Cambiare linguetta non svuota nulla.
 
 - **Deep sky**: progetti DSO dal Planner e **comete** (posa lunga), per sigla («C/2026 A1»,
   «12P»), posizione da JPL Horizons ricalcolata per ogni blocco; senza rete «Serve la rete per la
@@ -240,8 +241,9 @@ non si recupera, flip gia' giusto nel piano («Il flip nelle serie»).
 - **Soglie** del Planner ([`planner.md`](planner.md)); «Altezza massima» superata dal bordo alto
   del sito (Marco 9/12/2026, passo 44.5.1).
 - **Flip, per setup**, accanto ai tempi (Marco, 7/12/2026): «Pausa prima del meridiano» ·
-  «Minuti dopo il meridiano» · «Minuti massimi dopo il meridiano», copiati dal profilo di N.I.N.A.
-  (Options › Imaging) e scritti dall'utente: il plugin ripartito il 12/12 non li manda piu';
+  «Minuti dopo il meridiano» · «Minuti massimi dopo il meridiano»: gli ultimi mandati dal plugin
+  dal profilo di N.I.N.A. (Marco 14/12, [`notte-col-plugin.md`](notte-col-plugin.md) §5); prima
+  della prima richiesta li scrive l'utente;
   «Flip al meridiano durante le serie di Ricerca: Si' / No».
 - **Tempi della notte, per setup** (Marco, 9/12/2026: supera «per postazione»), scritti
   dall'utente: il plugin ripartito non manda passi ne' durate (12/12). Senza numeri: vuoti, fonte

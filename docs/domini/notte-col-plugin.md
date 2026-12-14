@@ -73,19 +73,32 @@ parta [M 9/12]; lo sfasamento lo copre la fine rigida del blocco.
 
 ## 4. La notte di Ricerca
 
-Il plugin di oggi non fa la Ricerca (ADR-001 «Cosa NON c'e'»): arrivera' in una sua fase, con una
-ADR nuova. Le regole di composizione di AstroLog (tipi, fonti, finestre, conflitti, «transito vince
-sulla campagna» [M 9/12, D9]) restano in [`piano-della-notte.md`](piano-della-notte.md) *Ricerca*,
-passo 44.6. Una notte e' Deep sky **o** Ricerca, mai insieme [M 19/10].
+Accordo col plugin del 14/12 (sua ADR-002 e PIANO.md §R1; Marco 14/12: «vi parlate voi»). Le
+regole di composizione (tipi, fonti, finestre, conflitti, «transito vince sulla campagna» [M 9/12,
+D9]) restano in [`piano-della-notte.md`](piano-della-notte.md) *Ricerca*, passo 44.6.
+
+| regola | fonte | chi |
+|---|---|---|
+| Una notte e' Deep sky **o** Ricerca, mai insieme; **sceglie l'utente in N.I.N.A.** col pulsante «Genera sequenza Deep Sky» o «Genera sequenza Ricerca» | [M 19/10; 14/12] | UT, PL |
+| AstroLog tiene **pronti tutti e due i piani** per setup, sito e notte e manda quello chiesto; mai un 422 per il tipo di notte | [M 14/12] | AL |
+| Tipi di blocco: `transito`, `minimo`, `variabile`, `campagna`, `supernova`, `neo`, `cometa`; il plugin li accende uno per uno, AstroLog manda solo quelli chiesti | ADR-002 plugin | PL, AL |
+| **Comete in tutte e due**, sceglie l'utente: nel Deep sky la foto a posa lunga, blocco `oggetto` (piano-della-notte); nella Ricerca `cometa` e' l'astrometria per l'MPC, ripresa come un NEO (sorgente MPC, NEOCP Helper); l'MPC tiene comete e NEO separati. Sempre inseguimento siderale: seguire il nucleo vorrebbe un'altra ADR del plugin | [M 14/12] | AL, UT |
+| Nella Ricerca un oggetto non ha progetto (§2): `progetto_id` null | [M 9/12] | AL |
+| `guida`: dal setup per tutti i blocchi finche' il 44.6 non decide per tipo | [Ded] | AL |
+| `flip: false` = il blocco non attraversa la zona del flip (pausa prima del meridiano -> massimo dopo), quindi finisce prima di `flip_minuti_max` dopo il meridiano; `flip: true` = la zona sta fuori dal tratto che conta (transito: prima del primo contatto o dopo il quarto), il flip di N.I.N.A. puo' cadere ovunque nel blocco | piano-della-notte *Ricerca* [M 7/12]; ADR-002 | AL |
+| Autofocus solo all'inizio del blocco, mai nella serie: lo fa sempre il plugin, quindi niente campo `fuoco.inizio_oggetto` (supera il punto 1 del 44.5.2) | ADR-002 | PL |
+| Finche' la composizione di Ricerca (44.6) non c'e': piano `tipo: "ricerca"` senza blocchi e l'avviso «La Ricerca non e' ancora pronta in AstroLog.» | [Ded] | AL |
+| Campi dei passi dopo R1 (preparazione e posa massima dei transiti, cadenza, sorgente NEOCP/MPC, dither dei NEO, soglia del ricentro, dark dei frame a posa misurata): si scrivono qui coi nomi quando il plugin arriva a quel passo | ADR-002 | AL, PL |
 
 ## 5. Setup, sito, tempi, avvio e fine
 
 | regola | fonte | chi |
 |---|---|---|
-| **Un piano per setup, sito e notte** (mezzogiorno-mezzogiorno nel fuso del sito); la postazione non c'e' piu' | [M 9/12, D7] | AL |
+| **Due piani per setup, sito e notte**, Deep sky e Ricerca (mezzogiorno-mezzogiorno nel fuso del sito); la postazione non c'e' piu' | [M 9/12, D7; 14/12] | AL |
 | Il setup lo sceglie l'utente **nel plugin**, una tendina per profilo di N.I.N.A.; la tendina legge `GET /api/v1/stanotte/setup` (`id`, `nome`, `sotto` «mono · ruota 7 filtri», `colore`, `ruota_posti`): i setup con un progetto aperto | [M 12/12, D13] | PL, AL |
-| La richiesta porta `setup_id` (intero >= 1; 0 nel plugin = nessuno), `sito_id`, `night_id` («AAAA-MM-GG») facoltativi e `nina` {`lat`, `lon`, `filtri`}. Senza `setup_id`: l'unico setup con progetti aperti; se sono piu' d'uno, o l'id non e' fra loro, 422 `setup_mancante` con la stessa lista della tendina | accordo col plugin 12/12 | AL, PL |
+| La richiesta porta `setup_id` (intero >= 1; 0 nel plugin = nessuno), `sito_id`, `night_id` («AAAA-MM-GG») facoltativi, `notte` (`"deepsky"` | `"ricerca"`, assente = deepsky), `tipi` (solo Ricerca, valori di §4: assente = tutti; vuota = piano senza blocchi con avviso; valore sconosciuto o doppione ignorato con l'avviso «Tipo di Ricerca sconosciuto: {tipo}.», mai 422) e `nina` {`lat`, `lon`, `filtri`, piu' i valori del profilo della riga sotto}; `modo` resta `"auto"`. Senza `setup_id`: l'unico setup con progetti aperti; se sono piu' d'uno, o l'id non e' fra loro, 422 `setup_mancante` con la stessa lista della tendina | accordo col plugin 12/12 | AL, PL |
 | Sito: `sito_id`; se no il sito di AstroLog entro 1 km da `nina.lat/lon` (`site_of.site_at`); se no la casa, con un avviso. `lat` = `lon` = 0 vale «non scritto». Un sito senza fuso: 422 `sito_senza_fuso`; una notte passata: 422 `notte_passata` | [Ded] | AL |
+| **Valori letti dal profilo di N.I.N.A.**, in `nina` a ogni richiesta, Deep sky compresa, null se mancano: `flip_pausa_prima_min`, `flip_minuti_dopo`, `flip_minuti_max` (minuti, decimali; supera «scritti dall'utente» del 12/12: il profilo e' cio' che esegue il flip), `af_passi_iniziali`, `af_posa_s`, `risoluzione_posa_s`, `guida_assestamento_s` (per stimare il cambio: autofocus 2 × passi + 1 frame). AstroLog tiene gli ultimi per setup; prima della prima richiesta li scrive l'utente. Durate misurate (autofocus, puntamento, flip vero): passo a parte del plugin, dopo la Ricerca | [M 14/12] | PL, AL |
 | Un filtro del piano che non e' in `nina.filtri`: un avviso, il piano parte lo stesso | [Ded] | AL |
 | La prima richiesta della notte compone il piano e lo salva (vuoto e mai toccato dopo la richiesta: la richiesta dopo lo ricompone; svuotato a mano resta vuoto); ogni richiesta segna l'ora («Chiesto dal plugin alle»); un cambio dopo dice «Cambiato dopo la richiesta: rigenera la sequenza.» | [M 12/12, D15] | AL |
 | **Avvio** = evento (tramonto, civile, nautico, astronomico) + scarto; **fine** = evento (alba astronomica, nautica, civile, levata) + scarto; per setup | [M 9/12] | AL, UT |
@@ -103,7 +116,9 @@ Una rotta sola, `POST /api/v1/stanotte/piano`, corpo `{"modo": "auto"}` piu' i f
 | campo | cosa |
 |---|---|
 | `notte.avvio.ora_utc`, `notte.fine.ora_utc` | §5; accanto `evento` e `scarto_min` per chi guarda |
-| `blocchi[]`: `tipo`, `nome`, `ra_deg`, `dec_deg`, `inizio`, `fine` | `tipo` `oggetto` o `stelle`; il plugin oggi esegue solo `oggetto`; `inizio` comprende il cambio (puntamento, centratura, fuoco) |
+| `notte.tipo` | `"deepsky"` o `"ricerca"`, sempre quello della richiesta; assente = deepsky. Tipo diverso dalla richiesta: il plugin non crea la sequenza |
+| `blocchi[]`: `tipo`, `nome`, `ra_deg`, `dec_deg`, `inizio`, `fine` | Deep sky: `tipo` `oggetto` o `stelle`; Ricerca: i tipi di §4, `nome` esatto (NEO e comete: la sigla che l'MPC accetta); `inizio` comprende il cambio (puntamento, centratura, fuoco) |
+| `blocchi[].guida`, `blocchi[].flip` | solo Ricerca, booleani sempre presenti (§4); `limite_guida` nella Ricerca il plugin lo ignora |
 | `blocchi[].fasce[]`: `inizio`, `fine`, `righe[]` | sempre almeno una, contigue, in ordine dall'inizio alla fine del blocco; dove cambiano i filtri ammessi (Luna, crepuscolo). **Mai una fascia senza righe**: un tratto dove nessun filtro passa prende le righe della fascia prima (o dopo, all'inizio) e la pagina lo segna in rosso |
 | `blocchi[].fasce[].righe[]`: `filtro`, `posa_s`, `binning`, `pose_per_giro` | `filtro` manca solo per un setup senza ruota; `binning` intero sempre (mancante = 1); `pose_per_giro` intero >= 1, obbligatorio |
 | `notte.camera` | sempre presente [M 13/12]: null = camera che non raffredda (niente Cool ne' Warm); oggetto `temperatura_c` (decimali), `raffreddamento_min`, `riscaldamento_min` (interi >= 0, da `cool_min` e `warm_min` del setup arrotondati in su): un null e' quello del profilo di N.I.N.A.; assente = piano non leggibile. `temperatura_c` null fino al passo 44.4.4 |
@@ -125,7 +140,7 @@ Mai le immagini. Dalla fase F5 del plugin, con un contratto che arriva dopo F5:
 
 | cosa | rotta | serve a |
 |---|---|---|
-| ogni light salvata | `POST /api/v1/stanotte/pose` | provvisorie (§2), abbinamento |
+| ogni light salvata | `POST /api/v1/stanotte/pose` | provvisorie (§2), abbinamento; `meta_posa_utc` (DATE-AVG in UTC, formato di `inizio_utc`, null se N.I.N.A. non lo ha) sempre, per i tempi della Ricerca; `blocco` accetta ogni testo (tipi di §6 e futuri): un valore sconosciuto si tiene com'e', **mai un 422 che perde la posa**; cosi' anche in `stato` |
 | errori e avvisi della notte | `POST /api/v1/stanotte/stato` | notifiche push all'utente (niente Discord) [M 12/12] |
 
 L'orizzonte e' tutto di AstroLog: il plugin non ne legge ne' manda niente [M 11/12, passo 44.5.1].
@@ -160,3 +175,5 @@ arrivate (domanda aperta del plugin a Marco). Flat: non si mandano, li trova la 
 | D13 | 12/12 | Quale setup legge il plugin | tendina nel plugin, una scelta per profilo di N.I.N.A. | §5 |
 | D14 | 12/12 | Flat | si'/no per setup, scritto dall'utente; numero e dark-flat dal profilo | §5, §6 |
 | D15 | 12/12 | Cosa sa AstroLog della sequenza | l'ora della richiesta, e se il piano e' cambiato dopo | §5 |
+| D16 | 14/12 | Deep sky o Ricerca, chi sceglie | l'utente in N.I.N.A. col pulsante; AstroLog tiene pronti i due piani | §4, §5 |
+| D17 | 14/12 | Comete; flip e tempi | comete in tutte e due; flip e valori del profilo dal plugin, durate misurate dopo la Ricerca | §4, §5 |
