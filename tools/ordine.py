@@ -347,8 +347,12 @@ def board_styles() -> list[Entry]:
         relative(str(path)) for path in (ROOT / BOARDS).rglob("*.html") if path.is_file()
     )
     command = node("html-validate/bin/html-validate.mjs", "--config", "htmlvalidate.tavole.json")
-    output = run(command + ["--formatter", "json", *(f"../{b}" for b in boards)], cwd=FRONTEND)
-    return parse_html_validate(json.loads(output or "[]"))
+    # to a file: on Linux a piped stdout over 64 KB is cut when the tool exits with 1
+    with tempfile.TemporaryDirectory() as out:
+        output = Path(out) / "html-validate.json"
+        run(command + ["--formatter", f"json={output}", *(f"../{b}" for b in boards)], FRONTEND)
+        report = output.read_text(encoding="utf-8") if output.exists() else "[]"
+    return parse_html_validate(json.loads(report or "[]"))
 
 
 def parse_board_code(report: list[dict]) -> list[Entry]:
@@ -372,8 +376,11 @@ def board_code() -> list[Entry]:
     """The boards' scripts and componenti/*.js under ESLint (eslint-plugin-html)."""
     command = node("eslint/bin/eslint.js", "--no-config-lookup", "--no-inline-config")
     command += ["-c", "frontend/eslint.tavole.config.js", "--format", "json"]
-    output = run(command + [f"{BOARDS}/**/*.html", f"{BOARDS}/**/*.js"])
-    return parse_board_code(json.loads(output))
+    with tempfile.TemporaryDirectory() as out:
+        output = Path(out) / "eslint.json"
+        run(command + ["-o", str(output), f"{BOARDS}/**/*.html", f"{BOARDS}/**/*.js"])
+        report = output.read_text(encoding="utf-8")
+    return parse_board_code(json.loads(report))
 
 
 def board_copies() -> list[Entry]:
