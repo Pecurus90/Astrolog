@@ -74,11 +74,11 @@ si rivede una volta al mese coi numeri; un'idea di metodo va in una Issue `metod
 
 ## Come mi comporto
 
-- **Verifico sul reale prima di asserire**; una riparazione si prova facendo fare al programma la
-  cosa che prima non faceva; dopo una modifica al backend lo si riavvia.
-- **Un numero o un "sempre/nessuno" si conta** prima di scriverlo; un fatto corretto si corregge
-  in tutte le sue case.
-- **Una superficie si collauda nel browser** (skill `collaudo-dal-vivo`).
+- **Prima lo strumento pubblico** (Marco 14/12): per misurare o cambiare in massa lo propongo io
+  (stylelint, jscpd, html-validate, knip); un numero a Marco viene da lui, via `tools/ordine.py`.
+- **Verifico sul reale prima di asserire**: una riparazione si prova facendo fare al programma
+  cio' che prima non faceva; backend modificato, backend riavviato; superficie nel browser.
+- **Un numero o un "sempre/nessuno" si conta** prima di scriverlo; un fatto corretto, in tutte le case.
 - **Prima la risposta, poi il lavoro.** Testo nuovo concordato prima del codice; idea "per dopo"
   in `docs/idee.md`; con Design si e' chiuso (Marco 13/12): tavole nostre. Ogni differenza fra
   tavola e app, a lavoro chiuso, in `handoff/differenze-dalle-tavole.md`, nello stesso commit.

@@ -5,7 +5,9 @@ argument-hint: [cosa vuoi]
 
 **Lavoro:** $ARGUMENTS
 
-Vale `CLAUDE.md`. Prima si dice il tipo in una riga, poi si segue la sua ricetta (ADR 0015):
+Vale `CLAUDE.md`. Prima lo strumento: se il lavoro misura o cambia molte cose, si nomina in una
+riga lo strumento pubblico che lo misura o lo fa (Marco 14/12) e lo si usa; se non c'e', lo si dice.
+Poi si dice il tipo in una riga e si segue la sua ricetta (ADR 0015):
 
 - funzionalita' nuova o comportamento che cambia: `.claude/commands/costruisci.md`;
 - una pagina da una tavola di Claude Design: `.claude/commands/porta-tavola.md`;
