@@ -317,6 +317,25 @@ function lighter(text, worn) {
   }).processSync(text);
 }
 
+// forced: what still weighs too much puts its ancestors in :where(), which weighs nothing
+// (Selectors 4, 4.6); the subject keeps its own weight
+function forced(text, worn) {
+  const light = lighter(text, worn);
+  if (!FORCE || counted(light) <= MAX_COUNTED) return light;
+  const selector = parser().astSync(light).first;
+  const cut = selector.nodes.findLastIndex((n) => n.type === "combinator");
+  if (cut < 0) return light;
+  const head = selector.nodes.slice(0, cut).join("").trim();
+  let tail = selector.nodes.slice(cut).join("");
+  // then the subject's exclusions, which weigh as their argument (Selectors 4, 17)
+  if (counted(`:where(${head})${tail}`) > MAX_COUNTED) {
+    const nots = tail.match(/:not\([^)]*\)/g) ?? [];
+    for (const not of nots) tail = tail.replace(not, "");
+    if (nots.length) tail += `:where(${nots.join("")})`;
+  }
+  return `:where(${head})${tail}`;
+}
+
 function read(path) {
   const root = postcss.parse(readFileSync(path, "utf8"));
   const items = [];
@@ -460,6 +479,9 @@ function meetingsOf(path, list) {
 // cascade layers (CSS Cascade 5, 6.4): the boards' own <style>, the standard pieces, the
 // pages and composites; a later layer wins whatever the specificity
 const LAYERS = ["tavola", "pezzi", "pagine", "telefono"];
+// FATTORIZZA_FORZA: merge and lighten even when a winner changes (piano 44.3.2.8)
+const FORCE = Boolean(process.env.FATTORIZZA_FORZA);
+const IGNORED = new Set();
 const NUMBERED = /__[a-z-]+-\d+$/;
 const PAGE_BLOCKS = new Set(
   [
@@ -532,28 +554,18 @@ function layersOf(items, atoms, described, meet) {
     layer.set(k, Math.max(layer.get(k) ?? 0, startLayer(items, a)));
   }
   const wins = [];
-  for (const bucket of bucketsOf(atoms, described)) {
-    for (let i = 0; i < bucket.length; i++) {
-      for (let j = i + 1; j < bucket.length; j++) {
-        const [a, b] = before(bucket[i], bucket[j])
-          ? [bucket[i], bucket[j]]
-          : [bucket[j], bucket[i]];
-        if (a.key === b.key && a.origin === b.origin) continue;
-        if (a.plain === b.plain && a.value === b.value) continue;
-        if (!related(a.plain, b.plain)) continue;
-        if (!mayMeet(a.origin, b.origin, described, meet)) continue;
-        const was = compare(
-          described.get(a.origin).spec,
-          described.get(b.origin).spec,
-        );
-        const [loser, winner] = was > 0 ? [b, a] : [a, b];
-        wins.push([
-          layerKey(items, winner),
-          layerKey(items, loser),
-          `${winner.origin} {${winner.key}} > ${loser.origin} {${loser.key}}`,
-        ]);
-      }
-    }
+  for (const [a, b] of pairsOf(atoms, described, () => true)) {
+    if (!fight(a, b, described, meet)) continue;
+    const was = compare(
+      described.get(a.origin).spec,
+      described.get(b.origin).spec,
+    );
+    const [loser, winner] = was > 0 ? [b, a] : [a, b];
+    wins.push([
+      layerKey(items, winner),
+      layerKey(items, loser),
+      `${winner.origin} {${winner.key}} > ${loser.origin} {${loser.key}}`,
+    ]);
   }
   for (let changed = true; changed;) {
     changed = false;
@@ -568,50 +580,60 @@ function layersOf(items, atoms, described, meet) {
   return layer;
 }
 
+// two declarations of one bucket, the earlier first, when `keep` holds for them
+function* pairsOf(atoms, described, keep) {
+  for (const bucket of bucketsOf(atoms, described))
+    for (let i = 0; i < bucket.length; i++)
+      for (let j = i + 1; j < bucket.length; j++)
+        if (keep(bucket[i], bucket[j]))
+          yield before(bucket[i], bucket[j])
+            ? [bucket[i], bucket[j]]
+            : [bucket[j], bucket[i]];
+}
+
+// two declarations that can override one another on one element
+function fight(a, b, described, meet) {
+  if (a.key === b.key && a.origin === b.origin) return false;
+  // a prefixed alias set to the same value: either order gives the same
+  if (a.plain === b.plain && a.value === b.value) return false;
+  return (
+    related(a.plain, b.plain) && mayMeet(a.origin, b.origin, described, meet)
+  );
+}
+
 function cascadeEdges(items, atoms, described, meet) {
   // each pair that can fight over one element keeps its winner: across layers by the layer,
   // within one by specificity when the rewritten selectors still tell them apart the same
   // way, else by order (loser first)
   const edges = [];
   const reversed = new Set();
-  for (const bucket of bucketsOf(atoms, described)) {
-    for (let i = 0; i < bucket.length; i++) {
-      for (let j = i + 1; j < bucket.length; j++) {
-        if (bucket[i].layer !== bucket[j].layer) continue;
-        const [a, b] = before(bucket[i], bucket[j])
-          ? [bucket[i], bucket[j]]
-          : [bucket[j], bucket[i]];
-        const was = compare(
-          described.get(a.origin).spec,
-          described.get(b.origin).spec,
+  const sameLayer = (x, y) => x.layer === y.layer;
+  for (const [a, b] of pairsOf(atoms, described, sameLayer)) {
+    const was = compare(
+      described.get(a.origin).spec,
+      described.get(b.origin).spec,
+    );
+    const now = compare(
+      described.get(a.selector).spec,
+      described.get(b.selector).spec,
+    );
+    if (was !== 0 && Math.sign(was) === Math.sign(now)) continue;
+    if (was === 0 && now < 0) continue;
+    if (!fight(a, b, described, meet)) continue;
+    // the original winner: higher specificity, or the later one when equal
+    const [loser, winner] = was > 0 ? [b, a] : [a, b];
+    const nowWinner = now === 0 ? null : now > 0 ? a : b;
+    if (nowWinner === loser) {
+      if (process.env.FATTORIZZA_PERCHE)
+        CLIMBS.push(
+          `inverte: ${winner.selector} {${winner.key}} < ${loser.selector} {${loser.key}}`,
         );
-        const now = compare(
-          described.get(a.selector).spec,
-          described.get(b.selector).spec,
-        );
-        if (was !== 0 && Math.sign(was) === Math.sign(now)) continue;
-        if (was === 0 && now < 0) continue;
-        if (a.key === b.key && a.origin === b.origin) continue;
-        // a prefixed alias set to the same value: either order gives the same
-        if (a.plain === b.plain && a.value === b.value) continue;
-        if (!related(a.plain, b.plain)) continue;
-        if (!mayMeet(a.origin, b.origin, described, meet)) continue;
-        // the original winner: higher specificity, or the later one when equal
-        const [loser, winner] = was > 0 ? [b, a] : [a, b];
-        const nowWinner = now === 0 ? null : now > 0 ? a : b;
-        if (nowWinner === loser) {
-          if (process.env.FATTORIZZA_PERCHE)
-            CLIMBS.push(
-              `inverte: ${winner.selector} {${winner.key}} < ${loser.selector} {${loser.key}}`,
-            );
-          for (const atom of [a, b])
-            if (atom.origin !== atom.selector) reversed.add(atom.origin);
-          continue;
-        }
-        if (nowWinner === winner) continue;
-        edges.push([loser, winner]);
-      }
+      for (const atom of [a, b])
+        if (atom.origin !== atom.selector) reversed.add(atom.origin);
+      continue;
     }
+    if (nowWinner === winner) continue;
+    edges.push([loser, winner]);
   }
   return { edges, reversed };
 }
@@ -761,6 +783,20 @@ function splitOne(groups, cycle, byPair, dropped) {
     .map((id) => groups[id])
     .filter((g) => !g.own && new Set(g.atoms.map(place)).size > 1);
   const pair = (g, h) => byPair.get(`${g},${h}`) ?? [];
+  // forced (Marco 14/12, small differences accepted): the cycle gives up one cascade order
+  // and the rules stay merged; stylelint's order (soft edges) is kept
+  if (FORCE) {
+    for (let i = 0; i < cycle.length; i++) {
+      const all = pair(cycle[i], cycle[(i + 1) % cycle.length]);
+      if (all.length && all.every((e) => e[2])) {
+        for (const e of all)
+          IGNORED.add(
+            `${place(e[2])}|${e[2].selector}|${place(e[3])}|${e[3].selector}`,
+          );
+        return;
+      }
+    }
+  }
   if (!merged.length) {
     // the sheet itself orders these selectors against their specificity: left to the selectors
     for (let i = 0; i < cycle.length; i++) {
@@ -870,7 +906,7 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
     for (const item of items) {
       item.origins ??= item.selectors;
       item.selectors = item.origins.map((s) =>
-        item.own || kept.has(s) ? s : lighter(s, worn),
+        item.own || kept.has(s) ? s : forced(s, worn),
       );
       item.selectors.forEach(know);
     }
@@ -879,7 +915,7 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
     for (const atom of atoms) atom.layer = layers.get(layerKey(items, atom));
     const found = cascadeEdges(items, atoms, described, meet);
     cascade = found.edges;
-    if (!found.reversed.size) break;
+    if (FORCE || !found.reversed.size) break;
     for (const s of found.reversed) kept.add(s);
   }
   for (const atom of atoms) atom.band = 0;
@@ -930,6 +966,8 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
       edges = [];
       inside = new Map();
       for (const [a, b] of cascade) {
+        if (IGNORED.has(`${place(a)}|${a.selector}|${place(b)}|${b.selector}`))
+          continue;
         if (a.group !== b.group) edges.push([a.group, b.group, a, b]);
         else if (a.key !== b.key) {
           if (!inside.has(a.group)) inside.set(a.group, []);
@@ -1198,8 +1236,10 @@ function emitRule(group, inside) {
       if (waits.set(next, waits.get(next) - 1).get(next) === 0)
         ready.push(next);
   }
-  if (keys.length < firstOf.size)
+  if (keys.length < firstOf.size && !FORCE)
     throw new Error(`ordine interno in ciclo: ${group.selectors[0]}`);
+  for (const atom of firstOf.values())
+    if (!keys.includes(atom)) keys.push(atom);
   const rule = postcss.rule({ selector: group.selectors.join(", ") });
   for (const atom of keys) {
     const decl = atom.key.replace(/ !important$/, "");
