@@ -1,16 +1,9 @@
 // A page class on a standard piece keeps only its place: the piece's look comes from the piece
 // (piano 44.3.2.8.1, Marco 14/12: one variant per thing).
 // Usage: node tools/spoglia.mjs SHEET WORN.json OUT.css
-import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-
-const require = createRequire(
-  new URL("../frontend/package.json", import.meta.url),
-);
-const load = async (name) => import(pathToFileURL(require.resolve(name)).href);
-const postcss = (await load("postcss")).default;
-const parser = (await load("postcss-selector-parser")).default;
+import { parser, postcss } from "./frontend_moduli.mjs";
 
 // the standard pieces of the sheet, one per kind of thing
 // what a piece looks like; place (width, margin, grid, position, flex) stays with the page

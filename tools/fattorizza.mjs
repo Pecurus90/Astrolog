@@ -1,15 +1,8 @@
 // Design's sheet rewritten as one rule per set of selectors sharing declarations (piano 44.3.2.8).
 // Usage: node tools/fattorizza.mjs selettori SHEET OUT.json | scrivi SHEET MEETINGS.json SELECTORS.json OUT.css [WORN.json [PAGES.json [SUSPECTS.json]]] | togli SHEET DEAD.json OUT.css
-import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { load, parser, postcss } from "./frontend_moduli.mjs";
 
-const require = createRequire(
-  new URL("../frontend/package.json", import.meta.url),
-);
-const load = async (name) => import(pathToFileURL(require.resolve(name)).href);
-const postcss = (await load("postcss")).default;
-const parser = (await load("postcss-selector-parser")).default;
 const { selectorSpecificity, compare } = await load(
   "@csstools/selector-specificity",
 );

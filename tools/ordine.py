@@ -25,7 +25,9 @@ dependencies of one trade); tools/doppioni_dati.py: colonne (two tables keyed al
 column), rotte (two GET routes with one answer's shape); tools/doppioni_testi.py also: testi (one
 Italian text under two keys, words outside t()), metodo (a number of the method in two homes);
 tools/doppioni_contratti.py: contratti (a term of docs/domini naming code that is gone).
-Design's sheets are out of every tool: they are reported to Design, not edited here.
+Design's delivered sheets in frontend/src are out of every tool. The desktop boards are ours
+(Marco 14/12): tavole-foglio (stylelint.tavole.json on their sheet), tavole-stili (style= on a
+board, html-validate no-inline-style), tavole-copie (copied blocks of their sheet, jscpd).
 With files, only their tools run and only entries on those files compare; without, all of it.
 """
 
@@ -36,6 +38,7 @@ import sys
 import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 
@@ -57,7 +60,7 @@ NODE_MODULES = FRONTEND / "node_modules"
 # A touched file among these changes what every tool sees: the whole list compares.
 WHOLE_RUN = re.compile(
     r"^(tools/ordine(_elenco\.txt|\.py)|frontend/(package\.json|knip\.jsonc|"
-    r"eslint\.ordine\.config\.js|stylelint\.ordine\.json)|\.pre-commit-config\.yaml|"
+    r"eslint\.ordine\.config\.js|stylelint\.(ordine|tavole)\.json|htmlvalidate\.tavole\.json)|\.pre-commit-config\.yaml|"
     r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice|doppioni_valori|doppioni_testi|doppioni_dati|doppioni_contratti)\.py)$"
 )
 
@@ -295,8 +298,58 @@ def stylelint() -> list[Entry]:
     return parse_stylelint(json.loads(report))
 
 
+BOARDS = "handoff/desktop/pagine"
+BOARD_SHEET = f"{BOARDS}/astrolog.css"
+
+
+def board_sheet() -> list[Entry]:
+    """The desktop boards' sheet under stylelint.tavole.json: copies, overrides, written values."""
+    command = node("stylelint/bin/stylelint.mjs", "--config", "stylelint.tavole.json")
+    with tempfile.TemporaryDirectory() as out:
+        output = Path(out) / "stylelint.json"
+        command += ["--formatter", "json", "--output-file", str(output), f"../{BOARD_SHEET}"]
+        run(command, cwd=FRONTEND, ok_codes=(0, 2))
+        report = output.read_text(encoding="utf-8")
+    return [replace(entry, tool="tavole-foglio") for entry in parse_stylelint(json.loads(report))]
+
+
+def parse_html_validate(report: list[dict]) -> list[Entry]:
+    entries = []
+    for result in report:
+        file = relative(result["filePath"])
+        lines = (ROOT / file).read_text(encoding="utf-8").splitlines()
+        for message in result["messages"]:
+            line = lines[message["line"] - 1]
+            text = line[message["column"] - 1 :][: message.get("size", 80)][:CALL_TEXT]
+            entries.append(Entry("tavole-stili", (file,), f"{message['ruleId']} {text}"))
+    return entries
+
+
+def board_styles() -> list[Entry]:
+    """style= on the desktop boards (html-validate no-inline-style): each one a class to make."""
+    boards = sorted(
+        relative(str(path)) for path in (ROOT / BOARDS).rglob("*.html") if path.is_file()
+    )
+    command = node("html-validate/bin/html-validate.mjs", "--config", "htmlvalidate.tavole.json")
+    output = run(command + ["--formatter", "json", *(f"../{b}" for b in boards)], cwd=FRONTEND)
+    return parse_html_validate(json.loads(output or "[]"))
+
+
+def board_copies() -> list[Entry]:
+    """Copied blocks in the desktop boards' sheet (jscpd, as for the app)."""
+    with tempfile.TemporaryDirectory() as out:
+        command = node("jscpd/run-jscpd.js", "--min-tokens", "60", "--absolute", "--silent")
+        command += ["--reporters", "json", "--output", out, "--format", "css", BOARD_SHEET]
+        run(command, ok_codes=(0,))
+        report = (Path(out) / "jscpd-report.json").read_text(encoding="utf-8")
+    return [replace(entry, tool="tavole-copie") for entry in parse_jscpd(json.loads(report))]
+
+
 Tool = Callable[[], list[Entry]]
 TOOLS: dict[str, Tool] = {
+    "tavole-foglio": board_sheet,
+    "tavole-stili": board_styles,
+    "tavole-copie": board_copies,
     "jscpd": jscpd,
     "knip": knip,
     "vulture": vulture,
@@ -320,6 +373,9 @@ TOOLS: dict[str, Tool] = {
 }
 # Which tools a touched file can change.
 TOOL_FILES = {
+    "tavole-foglio": re.compile(rf"^{BOARD_SHEET}$"),
+    "tavole-stili": re.compile(rf"^{BOARDS}/.*\.html$"),
+    "tavole-copie": re.compile(rf"^{BOARD_SHEET}$"),
     "jscpd": re.compile(
         r"^(backend/astrolog/.*\.(py|sql)|frontend/src/.*\.(ts|tsx|css)|tools/.*\.py|"
         r"backend/tests/test_pipeline_.*\.py)$"

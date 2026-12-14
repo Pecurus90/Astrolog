@@ -1,0 +1,38 @@
+{
+  "plugins": ["stylelint-declaration-strict-value"],
+  "rules": {
+    "no-duplicate-selectors": true,
+    "declaration-block-no-duplicate-properties": true,
+    "declaration-block-no-shorthand-property-overrides": true,
+    "no-descending-specificity": true,
+    "selector-max-specificity": "0,3,0",
+    "selector-max-id": 0,
+    "declaration-no-important": true,
+    "color-named": "never",
+    "declaration-property-value-disallowed-list": {
+      "/^(?!--)/": ["/#[0-9a-fA-F]{3,8}\\b/", "/\\b(rgba?|hsla?)\\(\\s*[\\d.]/"]
+    },
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "/color$/",
+        "background-color",
+        "fill",
+        "stroke",
+        "font-size",
+        "letter-spacing",
+        "border-radius",
+        "/^gap$|-gap$/",
+        "/^padding/",
+        "/^margin/",
+        "/^(min-|max-)?(width|height)$/"
+      ],
+      {
+        "ignoreValues": [
+          "/^-?0(px)?$/",
+          "/^(auto|none|inherit|initial|unset|currentcolor|transparent|normal|fit-content|max-content|min-content)$/",
+          "/^\\d+(\\.\\d+)?%$/"
+        ]
+      }
+    ]
+  }
+}

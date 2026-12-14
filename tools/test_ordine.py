@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 from collections import Counter
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -204,6 +205,17 @@ def test_stylelint_drops_the_line_reference():
         [{"source": ROOT + "/frontend/src/stili/app.css", "warnings": [warning]}]
     )
     assert entry.text == 'no-duplicate-selectors Unexpected duplicate selector ".a"'
+
+
+def test_a_style_on_a_board_names_its_text_without_the_line():
+    board = "handoff/desktop/pagine/Crediti.dc.html"
+    line = (Path(ROOT) / board).read_text(encoding="utf-8").splitlines()[0]
+    column = line.find("<") + 1
+    message = {"ruleId": "no-inline-style", "line": 1, "column": column, "size": 5}
+    [entry] = ordine.parse_html_validate([{"filePath": ROOT + "/" + board, "messages": [message]}])
+    assert entry == ordine.Entry(
+        "tavole-stili", (board,), "no-inline-style " + line[column - 1 :][:5]
+    )
 
 
 def test_a_new_entry_and_a_gone_one_are_both_red():
