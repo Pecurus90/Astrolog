@@ -56,6 +56,17 @@ def test_style_left_with_only_data_custom_properties() -> None:
     assert rules == {}
 
 
+def test_board_style_leaves_only_the_runtime_rule_and_a_framed_board_takes_its_class() -> None:
+    frame = "<style>html,body{margin:0;background:var(--tavola-fondo)}</style>\n"
+    text = f"<html>\n<body>\n<x-dc>\n<helmet>\n{frame}</helmet>\n</x-dc></body></html>"
+    out = pt.unstyled(text)
+    assert out.startswith('<html class="al-tavola">\n<body class="al-tavola">')
+    assert "<style>" not in out
+    head = "<html><body><x-dc><helmet><style>" + pt.RUNTIME_STYLE
+    runtime = head + "a{x:y}</style></helmet></x-dc>"
+    assert pt.unstyled(runtime) == head + "</style></helmet></x-dc>"
+
+
 def test_layer_appended_last() -> None:
     sheet = "@layer tavola, pezzi;\n@layer pezzi { .a { color: red; } }\n"
     out = pt.with_layer(sheet, {"al-x__testo-1": ("color: red",)})

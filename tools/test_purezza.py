@@ -94,6 +94,13 @@ def test_classes_used_without_a_rule_unused_or_glued_are_said():
     ]
 
 
+def test_a_class_on_the_board_page_outside_its_markup_counts_as_used(tmp_path):
+    page = '<html class="al-tavola">\n<body class="al-tavola">\n<x-dc><b></b></x-dc></body></html>'
+    (tmp_path / "P.dc.html").write_text(page, encoding="utf-8")
+    board = purezza_tavole.boards(tmp_path)[0]
+    assert purezza_tavole.used_classes(board)[0] == {"al-tavola"}
+
+
 def test_only_custom_properties_fed_by_data_stay_inline():
     pool = [
         _board(

@@ -1,6 +1,9 @@
 """Inline styles of Design's desktop boards into classes, by tool (piano 44.3.2.8.1).
 
-Uso: python tools/pulisci_tavole.py linea [CARTELLA]
+Uso: python tools/pulisci_tavole.py linea|stili [CARTELLA]
+
+`stili`: a board's own `<style>` leaves, its resets and keyframes live in the sheet; only the
+runtime's rule stays, and a state board's frame background becomes the `al-tavola` class.
 
 Each `style=` becomes one class of the board's page, in a `ritocchi` layer after every other:
 an inline style beat every rule, the last layer does too (CSS Cascade 5, 6.4.4). A value fed
@@ -16,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from purezza_css import defined_classes
-from purezza_tavole import LEFT_OUT, MARKUP
+from purezza_tavole import LEFT_OUT, MARKUP, RUNTIME_STYLE
 from voce import ROOT
 
 FOLDER = ROOT / "handoff" / "desktop" / "pagine"
@@ -26,6 +29,9 @@ CLASS = re.compile(r'(\sclass=")([^"]*)(")')
 PREFIX = re.compile(r"\b(al-[a-z0-9-]+?)__")
 STATE_BOARD = re.compile(r" stati\.dc\.html$")
 LAYER_LIST = re.compile(r"^@layer ([\w, -]+);", re.M)
+STYLE_TAG = re.compile(r"<style>(.*?)</style>(\n?)", re.S)
+FRAME_BACKGROUND = "background:var(--tavola-fondo)"
+FRAME_CLASS = "al-tavola"
 TEXT_ONLY = ("font", "color", "letter-spacing", "line-height", "text-", "white-space")
 
 
@@ -200,12 +206,50 @@ def clean(folder: Path) -> tuple[int, int]:
     return changed, len(rules)
 
 
+def unstyled(text: str) -> str:
+    """A board without its own `<style>`: only the runtime's rule stays; the frame takes a class."""
+    markup = MARKUP.search(text)
+    if not markup:
+        return text
+    framed = False
+
+    def kept(found: re.Match[str]) -> str:
+        nonlocal framed
+        framed |= FRAME_BACKGROUND in found[1]
+        return f"<style>{RUNTIME_STYLE}</style>{found[2]}" if RUNTIME_STYLE in found[1] else ""
+
+    inside = STYLE_TAG.sub(kept, markup.group(1))
+    text = text[: markup.start(1)] + inside + text[markup.end(1) :]
+    if framed:
+        text = text.replace("<html>", f'<html class="{FRAME_CLASS}">', 1)
+        text = text.replace("<body>", f'<body class="{FRAME_CLASS}">', 1)
+    return text
+
+
+def unstyle(folder: Path) -> int:
+    """Every board's `<style>` to the sheet's: boards changed."""
+    changed = 0
+    for path in sorted(folder.rglob("*.html")):
+        if LEFT_OUT.search(path.name):
+            continue
+        text = path.read_text(encoding="utf-8")
+        new = unstyled(text)
+        if new != text:
+            path.write_text(new, encoding="utf-8", newline="")
+            changed += 1
+    return changed
+
+
 def main(argv: list[str]) -> int:
     """Run one batch on the boards; 2 on a wrong call."""
-    if not argv or argv[0] != "linea" or len(argv) > 2:
+    if not argv or argv[0] not in {"linea", "stili"} or len(argv) > 2:
         sys.stdout.write(__doc__ or "")
         return 2
-    changed, written = clean(Path(argv[1]) if len(argv) > 1 else FOLDER)
+    folder = Path(argv[1]) if len(argv) > 1 else FOLDER
+    if argv[0] == "stili":
+        sys.stdout.write(f"stili: {unstyle(folder)} tavole senza <style> proprio\n")
+        return 0
+    changed, written = clean(folder)
     sys.stdout.write(f"linea: {changed} tavole, {written} classi nel layer {LAYER}\n")
     return 0
 

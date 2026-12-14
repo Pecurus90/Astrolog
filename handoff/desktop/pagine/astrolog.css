@@ -21,7 +21,23 @@
 @keyframes alPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.92); } }
 @keyframes alHalo { 0% { box-shadow: 0 0 0 0 var(--h); } 100% { box-shadow: 0 0 0 var(--z-10) transparent; } }
 @keyframes alWipe { from { clip-path: inset(calc(-1 * var(--s-4)) 100% calc(-1 * var(--s-4)) calc(-1 * var(--s-4))); } to { clip-path: inset(calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) calc(-1 * var(--s-4))); } }
+@keyframes alDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes alSk { 50% { opacity: .45; } }
 @layer tavola, pezzi, pagine, telefono, ritocchi;
+/* base of every page, once (were each board's own <style>); !important here beats styles set by code */
+@layer tavola {
+html, body { margin: 0; }
+.al-tavola { background: var(--tavola-fondo); }
+a { color: inherit; text-decoration: none; }
+a:hover { opacity: .85; }
+button, input, select { font: inherit; color: inherit; }
+input::placeholder { color: inherit; opacity: .5; }
+input[type="number"] { appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+[role="tablist"] { scrollbar-width: none; }
+[data-al-wait] * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+}
 @layer pezzi {
 /* AstroLog · astrolog.css · v32 (Riordino, 20/10/2026)
    Il foglio unico di tutte le pagine: token, poi componenti, poi pagine. Prefisso al-, nomi in italiano, BEM (al-carta__titolo, al-pillola--buona).

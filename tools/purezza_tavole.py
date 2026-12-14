@@ -12,6 +12,8 @@ from purezza_css import PHONE, defined_classes
 from voce import Entry
 
 MARKUP = re.compile(r"<x-dc>(.*?)</x-dc>", re.S)
+# the board page's own tags: a frame class sits there, out of the runtime's markup
+PAGE_TAGS = re.compile(r"<(?:html|body)\b[^>]*>")
 SCRIPT = re.compile(r"<script[^>]*data-dc-script[^>]*>(.*?)</script>", re.S)
 STYLE_BLOCK = re.compile(r"<style>(.*?)</style>", re.S)
 STYLE_ATTR = re.compile(r'\bstyle="([^"]*)"')
@@ -52,10 +54,12 @@ def boards(root: Path) -> list[Board]:
             continue
         markup = MARKUP.search(text)
         code = SCRIPT.search(text)
+        inside = markup.group(1) if markup else text
+        page = "".join(PAGE_TAGS.findall(text[: markup.start()])) if markup else ""
         found.append(
             Board(
                 file,
-                re.sub(r"<!--.*?-->", "", markup.group(1) if markup else text, flags=re.S),
+                page + re.sub(r"<!--.*?-->", "", inside, flags=re.S),
                 _without_comments(code.group(1)) if code else "",
             )
         )
