@@ -32,15 +32,15 @@
 <div class="al-colonna al-spazio-3">
 {{ chart }}
 <div class="al-dash__riga-5"><sc-for list="{{ tickHours }}" as="h" hint-placeholder-count="8"><span>{{ h }}</span></sc-for></div>
-<div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9" style="background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
+<div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9 al-dash__blocco-1" style="--dash-background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-comune__riga-38 al-testo al-testo--nota"><i class="al-comune__tondo-8" style="background:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-comune__riga-38 al-testo al-testo--nota"><i class="al-comune__tondo-8 al-dash__blocco-1" style="--dash-background:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
 </dc-import>
 
 <dc-import name="componenti/Carta" colonne="5" ritardo="60" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <div class="al-dash__riga-10"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" misura="piccola" opzioni="{{ lsOpts }}" etichetta="Luna o Sole" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,30px"></dc-import></div>
 <div class="al-dash__centro-1">
-<div class="al-dash__colonna-4" style="visibility:{{ lunaVis }}">
+<div class="al-dash__colonna-4 al-dash__blocco-3" style="--dash-visibility:{{ lunaVis }}">
 <div class="al-riga al-spazio-5">
 <span class="al-dash__blocco-4"><dc-import name="componenti/Luna" percento="62" misura="76" piena="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="76px,76px"></dc-import></span>
 <div class="al-colonna al-spazio-1 al-flessibile"><span class="al-testo al-testo--testo al-testo--tenue">La Luna stanotte</span><span class="al-testo al-testo--titolo al-testo--forte">Gibbosa calante</span><span class="al-testo al-testo--testo al-testo--tenue">{{ lunaT }}</span></div>
@@ -48,11 +48,11 @@
 </div>
 <div class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ moonPills }}" as="mp" hint-placeholder-count="4"><span class="al-dash__pillola-3 al-testo al-testo--nota">{{ mp }}</span></sc-for></div>
 <div class="al-dash__griglia-3"><sc-for list="{{ ripLati }}" as="r" hint-placeholder-count="2"><span class="al-dash__colonna-7 al-interno"><dc-import name="componenti/Ripresa" tipo="{{ r.tipo }}" testo="{{ r.n }}" forma="segno" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="120px,16px"></dc-import><b class="al-testo al-testo--grande">{{ r.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.s }}</span></span></sc-for></div>
-<sc-if value="{{ lunaDet.on }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-8 al-interno" role="region" aria-label="La Luna, in dettaglio"><span class="al-riga al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">La Luna, in dettaglio</b><a class="al-dash__tondo-4" href="#" onClick="{{ lunaDet.chiudi }}" aria-label="Chiudi il dettaglio" style="width:{{ lunaDet.x }};height:{{ lunaDet.x }}">×</a></span><div class="al-comune__griglia-4"><sc-for list="{{ lunaDet.v }}" as="v" hint-placeholder-count="3"><span class="al-finestra__titoli"><span class="al-testo al-testo--nota al-testo--tenue">{{ v.l }}</span><b class="al-testo al-testo--medio al-testo--forte">{{ v.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ v.s }}</span></span></sc-for></div><span class="al-testo al-testo--nota al-testo--tenue">{{ lunaDet.legenda }}</span></div></sc-if>
+<sc-if value="{{ lunaDet.on }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-8 al-interno" role="region" aria-label="La Luna, in dettaglio"><span class="al-riga al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">La Luna, in dettaglio</b><a class="al-dash__tondo-4 al-dash__blocco-5" href="#" onClick="{{ lunaDet.chiudi }}" aria-label="Chiudi il dettaglio" style="--dash-width:{{ lunaDet.x }};--dash-height:{{ lunaDet.x }}">×</a></span><div class="al-comune__griglia-4"><sc-for list="{{ lunaDet.v }}" as="v" hint-placeholder-count="3"><span class="al-finestra__titoli"><span class="al-testo al-testo--nota al-testo--tenue">{{ v.l }}</span><b class="al-testo al-testo--medio al-testo--forte">{{ v.v }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ v.s }}</span></span></sc-for></div><span class="al-testo al-testo--nota al-testo--tenue">{{ lunaDet.legenda }}</span></div></sc-if>
 <sc-if value="{{ calNav.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/CalendarioNotti" tipo="luna" anno="2026" mese="{{ calNav.m }}" giorni="{{ calNav.giorni }}" buone="{{ calNav.buone }}" gradini="{{ calNav.gradini }}" nuova="{{ calNav.nuova }}" piena="{{ calNav.piena }}" on-prima="{{ calNav.prev }}" on-dopo="{{ calNav.next }}" prima-no="{{ calNav.primaNo }}" dopo-no="{{ calNav.dopoNo }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px"></dc-import></sc-if><sc-if value="{{ calNav.no }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="riga" formato="{{ fmtL }}" segno="?" titolo="Il calendario della Luna arriva dopo il primo avvio." modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,44px"></dc-import></sc-if>
 <sc-if value="{{ selNight }}" hint-placeholder-val="{{ false }}"><div class="al-comune__griglia-5 al-interno al-dash__blocco-15"><b class="al-testo al-testo--forte">★ {{ selNight.title }} · {{ selNight.ore }}</b><a class="al-bottone al-bottone--tenue al-bottone--icona" href="Notti.dc.html" aria-label="Apri la notte in Notti" title="Notti">↗</a><a class="al-dash__tondo-5" href="#" onClick="{{ selNight.close }}" aria-label="Chiudi">×</a><span class="al-finestra__sottotitolo al-dash__blocco-14">{{ selNight.what }}</span></div></sc-if>
 </div>
-<div class="al-dash__colonna-4" style="visibility:{{ soleVis }}">
+<div class="al-dash__colonna-4 al-dash__blocco-3" style="--dash-visibility:{{ soleVis }}">
 <div class="al-riga al-spazio-5">
 <span class="al-dash__blocco-4">{{ sunEl }}</span>
 <div class="al-colonna al-spazio-1 al-flessibile"><span class="al-testo al-testo--testo al-testo--tenue">Il Sole oggi</span><span class="al-testo al-testo--titolo al-testo--forte">Attività moderata</span><span class="al-testo al-testo--testo al-testo--tenue">tramonta 19:11 · sorge domani 07:26</span></div>
@@ -89,7 +89,7 @@
 </sc-for>
 <sc-if value="{{ pochi }}" hint-placeholder-val="{{ false }}"><div class="al-dash__pochi"><dc-import name="componenti/Avviso" tipo="vuoto" titolo="{{ pochi.t }}" testo="{{ pochi.x }}" azione="Apri il Planner ↗" href="Planner.dc.html" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,140px"></dc-import></div></sc-if>
 </dc-import></sc-if>
-<sc-if value="{{ S.noArchive }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-13" data-anim="1" style="grid-column:{{ S.pcSpan }}">
+<sc-if value="{{ S.noArchive }}" hint-placeholder-val="{{ false }}"><div class="al-dash__colonna-13 al-dash__blocco-7" data-anim="1" style="--dash-grid-column:{{ S.pcSpan }}">
 <dc-import name="componenti/Carta" padding="24px 28px" gap="16" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <span class="al-testo al-testo--titolo al-testo--forte">Per cominciare</span>
 <sc-for list="{{ passi }}" as="ps" hint-placeholder-count="2"><div class="al-dash__griglia-8 al-dash__passo" data-primo="{{ ps.primo }}">
@@ -138,7 +138,7 @@
 <span class="al-testo al-testo--titolo al-testo--forte">Filtri del 2026</span>
 <sc-if value="{{ anno.pose }}" hint-placeholder-val="{{ true }}"><div class="al-dash__griglia-14">
 <dc-import name="componenti/Anello" segmenti="{{ anelloF }}" testo="{{ fTop.p }}" sotto="{{ fTop.l }}" aria="{{ fTop.p }} {{ fTop.l }}" misura="grande" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import>
-<div class="al-colonna al-spazio-3"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="6"><span class="al-dash__griglia-15 al-testo al-testo--testo"><i class="al-dash__tondo-12" style="background:{{ f.c }};border:{{ f.bd }}"></i><span><b class="al-testo al-testo--forte">{{ f.n }}</b> <span class="al-testo al-testo--nota al-testo--tenue">{{ f.h }}</span></span><b class="al-testo al-testo--forte">{{ f.p }}</b></span></sc-for></div>
+<div class="al-colonna al-spazio-3"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="6"><span class="al-dash__griglia-15 al-testo al-testo--testo"><i class="al-dash__tondo-12 al-dash__blocco-12" style="--dash-background:{{ f.c }};--dash-border:{{ f.bd }}"></i><span><b class="al-testo al-testo--forte">{{ f.n }}</b> <span class="al-testo al-testo--nota al-testo--tenue">{{ f.h }}</span></span><b class="al-testo al-testo--forte">{{ f.p }}</b></span></sc-for></div>
 </div>
 <span class="al-testo al-testo--nota al-testo--tenue">{{ anno.nota }}</span></sc-if>
 <sc-if value="{{ anno.vuoto }}" hint-placeholder-val="{{ false }}"><span class="al-comune__testo-7">Nessuna posa nel 2026, per ora.</span></sc-if>

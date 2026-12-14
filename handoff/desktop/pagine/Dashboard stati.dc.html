@@ -13,72 +13,72 @@
 <link href="astrolog.css" rel="stylesheet">
 <style>html,body{margin:0;background:var(--tavola-fondo)}@layer tavola{a{color:inherit}a:hover{opacity:.8}}</style>
 </helmet>
-<section style="display:flex;flex-direction:column;gap:120px;padding:80px;min-width:max-content;background:var(--tavola-fondo);font-family:'Outfit',sans-serif">
-<div style="display:flex;flex-direction:column;gap:24px">
-<span style="font-size:30px;font-weight:500;color:var(--tavola-testo)">Desktop · 1440 px</span>
-<div style="display:flex;gap:80px;align-items:flex-start">
-<div id="provvisorie" data-screen-label="Provvisorie non trovate" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="font-size:22px;font-weight:500">Ore provvisorie</span><span style="font-size:15px;color:var(--tavola-tenue)">IC 1396 in Progetti in corso: 1 h 30 provvisorie (tratteggiata) e 1 h 20 non trovate dalla scansione (gialla)</span></div>
+<section class="al-tavola__colonna-1">
+<div class="al-tavola__colonna-2">
+<span class="al-tavola__testo-1">Desktop · 1440 px</span>
+<div class="al-tavola__riga-3">
+<div id="provvisorie" data-screen-label="Provvisorie non trovate" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__testo-2">Ore provvisorie</span><span class="al-tavola__testo-3">IC 1396 in Progetti in corso: 1 h 30 provvisorie (tratteggiata) e 1 h 20 non trovate dalla scansione (gialla)</span></div>
 <dc-import name="Dashboard" stato="provvisorie non trovate" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="prima-volta" data-screen-label="Prima volta" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">A</span><span style="font-size:22px;font-weight:500">Prima volta</span><span style="font-size:15px;color:var(--tavola-tenue)">sito scelto, archivio vuoto: la notte c'è, progetti e anno aspettano la cartella</span></div>
+<div id="prima-volta" data-screen-label="Prima volta" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">A</span><span class="al-tavola__testo-2">Prima volta</span><span class="al-tavola__testo-3">sito scelto, archivio vuoto: la notte c'è, progetti e anno aspettano la cartella</span></div>
 <dc-import name="Dashboard" stato="prima volta" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="caricamento" data-screen-label="Caricamento" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">B</span><span style="font-size:22px;font-weight:500">Caricamento</span><span style="font-size:15px;color:var(--tavola-tenue)">lo scheletro ha le misure delle carte vere: niente salti quando arrivano i dati</span></div>
+<div id="caricamento" data-screen-label="Caricamento" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">B</span><span class="al-tavola__testo-2">Caricamento</span><span class="al-tavola__testo-3">lo scheletro ha le misure delle carte vere: niente salti quando arrivano i dati</span></div>
 <dc-import name="Dashboard" stato="caricamento" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="senza-previsione" data-screen-label="Senza previsione" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">C</span><span style="font-size:22px;font-weight:500">Meteo non raggiungibile</span><span style="font-size:15px;color:var(--tavola-tenue)">resta quello che si calcola: buio, crepuscolo, Luna, pianeti</span></div>
+<div id="senza-previsione" data-screen-label="Senza previsione" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">C</span><span class="al-tavola__testo-2">Meteo non raggiungibile</span><span class="al-tavola__testo-3">resta quello che si calcola: buio, crepuscolo, Luna, pianeti</span></div>
 <dc-import name="Dashboard" stato="senza previsione" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="notte-coperta" data-screen-label="Notte coperta" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">D</span><span style="font-size:22px;font-weight:500">Notte coperta</span><span style="font-size:15px;color:var(--tavola-tenue)">la pagina resta quella; dice perché no e quando torna una notte buona</span></div>
+<div id="notte-coperta" data-screen-label="Notte coperta" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">D</span><span class="al-tavola__testo-2">Notte coperta</span><span class="al-tavola__testo-3">la pagina resta quella; dice perché no e quando torna una notte buona</span></div>
 <dc-import name="Dashboard" stato="notte coperta" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="senza-sito" data-screen-label="Senza sito" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">E</span><span style="font-size:22px;font-weight:500">Senza sito</span><span style="font-size:15px;color:var(--tavola-tenue)">due passi: prima il sito, poi la cartella; niente notte né meteo finché manca il sito</span></div>
+<div id="senza-sito" data-screen-label="Senza sito" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">E</span><span class="al-tavola__testo-2">Senza sito</span><span class="al-tavola__testo-3">due passi: prima il sito, poi la cartella; niente notte né meteo finché manca il sito</span></div>
 <dc-import name="Dashboard" stato="senza sito" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="prima-scansione" data-screen-label="Prima scansione" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">F</span><span style="font-size:22px;font-weight:500">Prima scansione</span><span style="font-size:15px;color:var(--tavola-tenue)">la scansione lavora: barra, file letti, anno in lettura; l'ingranaggio porta l'anello</span></div>
+<div id="prima-scansione" data-screen-label="Prima scansione" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">F</span><span class="al-tavola__testo-2">Prima scansione</span><span class="al-tavola__testo-3">la scansione lavora: barra, file letti, anno in lettura; l'ingranaggio porta l'anello</span></div>
 <dc-import name="Dashboard" stato="prima scansione" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="prima-scansione-finita" data-screen-label="Prima scansione finita" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">F2</span><span style="font-size:22px;font-weight:500">Prima scansione finita</span><span style="font-size:15px;color:var(--tavola-tenue)">la domanda dei progetti finiti, una volta: Rispondi porta in Da confermare, Decido dopo toglie la carta</span></div>
+<div id="prima-scansione-finita" data-screen-label="Prima scansione finita" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">F2</span><span class="al-tavola__testo-2">Prima scansione finita</span><span class="al-tavola__testo-3">la domanda dei progetti finiti, una volta: Rispondi porta in Da confermare, Decido dopo toglie la carta</span></div>
 <dc-import name="Dashboard" stato="prima scansione finita" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="da-riprendere" data-screen-label="Da riprendere" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">G</span><span style="font-size:22px;font-weight:500">Da riprendere</span><span style="font-size:15px;color:var(--tavola-tenue)">risposte rimaste a metà e i frame fuori dai conti</span></div>
+<div id="da-riprendere" data-screen-label="Da riprendere" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">G</span><span class="al-tavola__testo-2">Da riprendere</span><span class="al-tavola__testo-3">risposte rimaste a metà e i frame fuori dai conti</span></div>
 <dc-import name="Dashboard" stato="da riprendere" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="dettaglio-Luna" data-screen-label="Dettaglio della Luna" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">H</span><span style="font-size:22px;font-weight:500">Dettaglio della Luna</span><span style="font-size:15px;color:var(--tavola-tenue)">toccando ↗ sulla carta: età, distanza, azimut, legenda del calendario</span></div>
+<div id="dettaglio-Luna" data-screen-label="Dettaglio della Luna" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">H</span><span class="al-tavola__testo-2">Dettaglio della Luna</span><span class="al-tavola__testo-3">toccando ↗ sulla carta: età, distanza, azimut, legenda del calendario</span></div>
 <dc-import name="Dashboard" stato="dettaglio Luna" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="due-progetti" data-screen-label="Due progetti" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">I2</span><span style="font-size:22px;font-weight:500">Due progetti</span><span style="font-size:15px;color:var(--tavola-tenue)">le righe non si allargano; sotto, l’invito al Planner</span></div>
+<div id="due-progetti" data-screen-label="Due progetti" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">I2</span><span class="al-tavola__testo-2">Due progetti</span><span class="al-tavola__testo-3">le righe non si allargano; sotto, l’invito al Planner</span></div>
 <dc-import name="Dashboard" stato="due progetti" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="corpo-mobile" data-screen-label="Progetto su un corpo mobile" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">I3</span><span style="font-size:22px;font-weight:500">Progetto su un corpo mobile</span><span style="font-size:15px;color:var(--tavola-tenue)">una cometa: «—» nelle tre celle di stanotte</span></div>
+<div id="corpo-mobile" data-screen-label="Progetto su un corpo mobile" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">I3</span><span class="al-tavola__testo-2">Progetto su un corpo mobile</span><span class="al-tavola__testo-3">una cometa: «—» nelle tre celle di stanotte</span></div>
 <dc-import name="Dashboard" stato="progetto su un corpo mobile" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="anno-molti-filtri" data-screen-label="Filtri del 2026, più di cinque" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">H2</span><span style="font-size:22px;font-weight:500">Filtri del 2026, più di cinque</span><span style="font-size:15px;color:var(--tavola-tenue)">sette filtri con nome: i primi quattro, «altri 3 filtri», poi Filtro non indicato</span></div>
+<div id="anno-molti-filtri" data-screen-label="Filtri del 2026, più di cinque" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">H2</span><span class="al-tavola__testo-2">Filtri del 2026, più di cinque</span><span class="al-tavola__testo-3">sette filtri con nome: i primi quattro, «altri 3 filtri», poi Filtro non indicato</span></div>
 <dc-import name="Dashboard" stato="anno con molti filtri" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="anno-senza-prima" data-screen-label="Il 2026 senza l'anno prima" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">I</span><span style="font-size:22px;font-weight:500">Il 2026 senza l'anno prima</span><span style="font-size:15px;color:var(--tavola-tenue)">nessuna notte nel 2025: niente tratteggio né confronto</span></div>
+<div id="anno-senza-prima" data-screen-label="Il 2026 senza l'anno prima" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">I</span><span class="al-tavola__testo-2">Il 2026 senza l'anno prima</span><span class="al-tavola__testo-3">nessuna notte nel 2025: niente tratteggio né confronto</span></div>
 <dc-import name="Dashboard" stato="anno senza notti prima" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="anno-senza-ore" data-screen-label="Il 2026 senza ore" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">J</span><span style="font-size:22px;font-weight:500">Il 2026 senza ore</span><span style="font-size:15px;color:var(--tavola-tenue)">zeri, media «—», nessuna posa al posto dell'anello</span></div>
+<div id="anno-senza-ore" data-screen-label="Il 2026 senza ore" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">J</span><span class="al-tavola__testo-2">Il 2026 senza ore</span><span class="al-tavola__testo-3">zeri, media «—», nessuna posa al posto dell'anello</span></div>
 <dc-import name="Dashboard" stato="anno senza ore" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
-<div id="anno-errore" data-screen-label="Il 2026 che non risponde" style="display:flex;flex-direction:column;gap:16px;width:1440px;flex:none">
-<div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="background:var(--tavola-testo);color:var(--tavola-carta);padding:6px 14px;border-radius:999px;font-weight:600;font-size:16px">K</span><span style="font-size:22px;font-weight:500">Il 2026 che non risponde</span><span style="font-size:15px;color:var(--tavola-tenue)">l'anno non arriva: avviso nella carta, il resto della pagina c'è</span></div>
+<div id="anno-errore" data-screen-label="Il 2026 che non risponde" class="al-tavola__colonna-6">
+<div class="al-tavola__riga-2"><span class="al-tavola__blocco-1">K</span><span class="al-tavola__testo-2">Il 2026 che non risponde</span><span class="al-tavola__testo-3">l'anno non arriva: avviso nella carta, il resto della pagina c'è</span></div>
 <dc-import name="Dashboard" stato="anno che non risponde" formato="desktop" hint-size="1440px,2120px"></dc-import>
 </div>
 </div>

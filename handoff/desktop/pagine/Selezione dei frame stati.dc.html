@@ -13,12 +13,12 @@
 <link href="astrolog.css" rel="stylesheet">
 <style>html,body{margin:0;background:var(--tavola-fondo)}@layer tavola{a{color:inherit}a:hover{opacity:.8}}</style>
 </helmet>
-<section style="display:flex;flex-direction:column;gap:120px;padding:80px;min-width:max-content;background:var(--tavola-fondo);font-family:'Outfit',sans-serif">
-<div style="display:flex;flex-direction:column;gap:24px">
-<span style="font-size:30px;font-weight:500;color:var(--tavola-testo)">Selezione dei frame, gli stati · desktop 1440 px</span>
-<span style="font-size:15px;color:var(--tavola-tenue);max-width:900px">Ogni schermo si accende quando entra nella vista. Frame, misure, immagini e progetti simulati: M 31 L e Hα, NGC 7000 Hα, M 33 L in tre notti di ottobre 2026.</span>
-<div style="display:flex;gap:80px;align-items:flex-start">
-<sc-for list="{{ desk }}" as="it" hint-placeholder-count="6"><div data-screen-label="{{ it.label }}" ref="{{ it.ref }}" style="display:flex;flex-direction:column;gap:16px;width:1440px;min-height:2000px;flex:none"><div style="display:flex;gap:12px;align-items:baseline;color:var(--tavola-testo)"><span style="font-size:22px;font-weight:500">{{ it.titolo }}</span><span style="font-size:15px;color:var(--tavola-tenue)">{{ it.nota }}</span></div><sc-if value="{{ it.on }}" hint-placeholder-val="{{ false }}"><dc-import name="Selezione dei frame" stato="{{ it.st }}" errore="{{ it.err }}" immagine="{{ it.img }}" progetti="{{ it.prog }}" formato="desktop" hint-size="1440px,2000px"></dc-import></sc-if></div></sc-for>
+<section class="al-tavola__colonna-1">
+<div class="al-tavola__colonna-2">
+<span class="al-tavola__testo-1">Selezione dei frame, gli stati · desktop 1440 px</span>
+<span class="al-tavola__blocco-2">Ogni schermo si accende quando entra nella vista. Frame, misure, immagini e progetti simulati: M 31 L e Hα, NGC 7000 Hα, M 33 L in tre notti di ottobre 2026.</span>
+<div class="al-tavola__riga-3">
+<sc-for list="{{ desk }}" as="it" hint-placeholder-count="6"><div data-screen-label="{{ it.label }}" ref="{{ it.ref }}" class="al-tavola__colonna-13"><div class="al-tavola__riga-2"><span class="al-tavola__testo-2">{{ it.titolo }}</span><span class="al-tavola__testo-3">{{ it.nota }}</span></div><sc-if value="{{ it.on }}" hint-placeholder-val="{{ false }}"><dc-import name="Selezione dei frame" stato="{{ it.st }}" errore="{{ it.err }}" immagine="{{ it.img }}" progetti="{{ it.prog }}" formato="desktop" hint-size="1440px,2000px"></dc-import></sc-if></div></sc-for>
 </div>
 </div>
 </section>

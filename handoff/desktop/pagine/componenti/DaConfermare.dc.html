@@ -9,7 +9,7 @@
 <x-dc>
 <helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
-<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-da-confermare__colonna-1" role="dialog" aria-label="Da confermare" style="position:{{ pos }};top:{{ top }};right:{{ right }};width:{{ w }}">
+<sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-da-confermare__colonna-1 al-c-da-confermare__blocco-1" role="dialog" aria-label="Da confermare" style="--da-confermare-position:{{ pos }};--da-confermare-top:{{ top }};--da-confermare-right:{{ right }};--da-confermare-width:{{ w }}">
 <span class="al-riga al-riga--base al-spazio-3"><span class="al-testo al-testo--numero">{{ n }}</span><span class="al-testo al-testo--testo">da confermare</span></span>
 <ul class="al-comune__colonna-6" aria-label="Sezioni"><sc-for list="{{ sezioni }}" as="s" hint-placeholder-count="4"><li class="al-c-da-confermare__riga-2 al-interno"><span class="al-c-da-confermare__colonna-3"><span class="al-testo al-testo--testo al-testo--forte">{{ s.n }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ s.c }}</span></span><a class="al-c-da-confermare__riga-3" href="{{ s.href }}" aria-label="{{ s.al }}">Rispondi</a></li></sc-for></ul>
 </div></sc-if></div>

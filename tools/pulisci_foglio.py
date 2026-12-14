@@ -218,10 +218,11 @@ def _add_tokens(text: str, new: dict[str, str]) -> str:
     block = ROOT_BLOCK.search(text)
     if block is None:
         raise ValueError("nessun :root nel foglio")
-    end = text.index("\n}", block.end())
-    lines = [f"  {NEW_TOKENS_NOTE}"]
-    lines += [f"  {name}: {value};" for name, value in sorted(new.items(), key=_new_order)]
-    return text[:end] + "\n" + "\n".join(lines) + text[end:]
+    # :root holds no braces of its own: its first } closes it, on one line or many
+    end = text.index("}", block.end())
+    lines = [NEW_TOKENS_NOTE]
+    lines += [f"{name}: {value};" for name, value in sorted(new.items(), key=_new_order)]
+    return text[:end].rstrip() + " " + " ".join(lines) + " " + text[end:]
 
 
 def _new_order(item: tuple[str, str]) -> tuple[int, float, str]:

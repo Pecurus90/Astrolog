@@ -54,6 +54,13 @@ def test_a_length_off_the_scale_gets_a_token_named_by_its_value_in_root():
     assert "--d-260: 260px;" in out.split(".a {")[0]
 
 
+def test_a_new_token_lands_inside_a_root_written_on_one_line():
+    text = ":root { --s-3: 8px; }\n@layer pezzi {\n.b { color: red; }\n}\n"
+    out = pf._add_tokens(text, {"--d-260": "260px"})
+    assert out.startswith(":root { --s-3: 8px; ")
+    assert out.split("}")[0].endswith("--d-260: 260px; ")
+
+
 def test_a_colour_takes_a_fixed_token_of_the_same_colour_or_black_with_its_alpha():
     out = _tokenized(".a { color: #000; background: rgba(0,0,0,.35); }")
     assert ".a { color: var(--nero); background: var(--nero-35); }" in out

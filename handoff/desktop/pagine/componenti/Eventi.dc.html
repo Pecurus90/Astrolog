@@ -14,7 +14,7 @@
 <div class="al-eventi__corpo"><div class="al-eventi__lista" role="list">
 <sc-for list="{{ righe }}" as="e" hint-placeholder-count="4"><a class="al-eventi__riga" role="listitem" href="#" tabindex="{{ e.tab }}" onClick="{{ e.on }}" aria-label="{{ e.aria }}" data-su="{{ e.su }}" data-premibile="{{ e.prem }}">
 <b class="al-eventi__ora">{{ e.ora }}</b>
-<span class="al-eventi__asse"><span class="al-eventi__linea"></span><span class="al-eventi__segno" aria-hidden="true" data-tipo="{{ e.tipo }}" data-esito="{{ e.esito }}" style="background:{{ e.colore }}">{{ e.segno }}</span></span>
+<span class="al-eventi__asse"><span class="al-eventi__linea"></span><span class="al-eventi__segno al-eventi__blocco-1" aria-hidden="true" data-tipo="{{ e.tipo }}" data-esito="{{ e.esito }}" style="--eventi-background:{{ e.colore }}">{{ e.segno }}</span></span>
 <span class="al-eventi__testi"><span class="al-eventi__nome" data-forte="{{ e.forte }}">{{ e.nome }}</span><sc-if value="{{ e.sotto }}" hint-placeholder-val="{{ true }}"><span class="al-eventi__sotto">{{ e.sotto }}</span></sc-if></span>
 </a></sc-for>
 </div></div>

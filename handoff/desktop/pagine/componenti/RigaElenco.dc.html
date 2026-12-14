@@ -13,7 +13,7 @@
 <sc-if value="{{ numero }}" hint-placeholder-val="{{ true }}"><b class="al-riga-elenco__numero" aria-hidden="true">{{ numero }}</b></sc-if>
 <span class="al-riga-elenco__testi">
 <span class="al-riga-elenco__titoli"><b class="al-riga-elenco__titolo">{{ titolo }}</b><sc-if value="{{ nome }}" hint-placeholder-val="{{ true }}"><span class="al-riga-elenco__nome">{{ nome }}</span></sc-if></span>
-<sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><span class="al-riga-elenco__avanzamento"><span class="al-riga-elenco__barra"><i class="al-riga-elenco__pieno" style="width:{{ av.w }}"></i></span><span class="al-riga-elenco__info">{{ av.l }}</span></span></sc-if>
+<sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><span class="al-riga-elenco__avanzamento"><span class="al-riga-elenco__barra"><i class="al-riga-elenco__pieno al-riga-elenco__blocco-1" style="--riga-elenco-width:{{ av.w }}"></i></span><span class="al-riga-elenco__info">{{ av.l }}</span></span></sc-if>
 <sc-if value="{{ info }}" hint-placeholder-val="{{ false }}"><span class="al-riga-elenco__info">{{ info }}</span></sc-if>
 </span>
 <span class="al-riga-elenco__fine"><span class="al-riga-elenco__valori"><b class="al-riga-elenco__valore">{{ valore }}</b><sc-if value="{{ sotto }}" hint-placeholder-val="{{ true }}"><span class="al-riga-elenco__sotto">{{ sotto }}</span></sc-if></span><sc-if value="{{ pil }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Pillola" esito="{{ pil.es }}" segno="{{ pil.segno }}" testo="{{ pil.l }}" dimensione="{{ pil.dim }}" classe="al-riga-elenco__pillola" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,22px"></dc-import></sc-if></span>

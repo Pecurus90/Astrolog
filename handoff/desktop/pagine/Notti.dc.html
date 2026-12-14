@@ -41,13 +41,13 @@
 <div class="al-notti__riga-7 al-interno">
 <dc-import name="componenti/Pillola" esito="{{ n.es }}" testo="{{ n.pillT }}" segno="{{ n.pillS }}" fondo="carta" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import>
 <span class="al-notti__colonna-2"><b class="al-testo al-testo--testo al-testo--forte">{{ n.cieloT }}</b><span class="al-finestra__sottotitolo">{{ n.cieloS }}</span><sc-if value="{{ n.rip }}" hint-placeholder-val="{{ true }}"><span class="al-notti__riga-8"><dc-import name="componenti/Ripresa" tipo="{{ n.rip.tipo }}" testo="{{ n.rip.testo }}" forma="segno" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,16px"></dc-import></span></sc-if></span>
-<sc-if value="{{ n.bar }}" hint-placeholder-val="{{ true }}"><span class="al-colonna al-spazio-2 al-riducibile"><span class="al-notti__riga-9" aria-hidden="true"><sc-for list="{{ n.bar }}" as="b" hint-placeholder-count="9"><span class="al-comune__pillola-1" style="background:{{ b }}"></span></sc-for></span></span></sc-if>
+<sc-if value="{{ n.bar }}" hint-placeholder-val="{{ true }}"><span class="al-colonna al-spazio-2 al-riducibile"><span class="al-notti__riga-9" aria-hidden="true"><sc-for list="{{ n.bar }}" as="b" hint-placeholder-count="9"><span class="al-comune__pillola-1 al-notti__blocco-1" style="--notti-background:{{ b }}"></span></sc-for></span></span></sc-if>
 <sc-if value="{{ n.azione }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--pieno">{{ n.azione }}</a></sc-if>
 <sc-if value="{{ n.luna }}" hint-placeholder-val="{{ true }}"><span class="al-notti__riga-10"><dc-import name="componenti/Luna" percento="{{ n.luna.p }}" lato="{{ n.luna.lato }}" misura="30" titolo="{{ n.luna.t }}" testo="{{ n.luna.s }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,30px"></dc-import></span></sc-if>
 </div>
 <div class="al-notti__griglia-3 al-separato">
 <div class="al-conf__fin"><span class="al-finestra__sottotitolo">oggetti</span>
-<sc-for list="{{ n.ogg }}" as="o" hint-placeholder-count="3"><span class="al-notti__griglia-4"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b><span class="al-notti__riga-11"><span class="al-notti__pillola-2" data-an="barra" style="width:{{ o.w }}"></span></span><span class="al-notti__testo-7 al-testo al-testo--testo">{{ o.h }}</span></span></sc-for>
+<sc-for list="{{ n.ogg }}" as="o" hint-placeholder-count="3"><span class="al-notti__griglia-4"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b><span class="al-notti__riga-11"><span class="al-notti__pillola-2 al-notti__blocco-2" data-an="barra" style="--notti-width:{{ o.w }}"></span></span><span class="al-notti__testo-7 al-testo al-testo--testo">{{ o.h }}</span></span></sc-for>
 <sc-if value="{{ n.altri }}" hint-placeholder-val="{{ false }}"><span class="al-finestra__sottotitolo">{{ n.altri }}</span></sc-if>
 </div>
 <div class="al-conf__fin"><span class="al-finestra__sottotitolo">filtri</span>
@@ -97,7 +97,7 @@
 </div></sc-if>
 </dc-import></sc-if>
 
-<sc-if value="{{ Dtel }}" hint-placeholder-val="{{ false }}"><div class="al-notti__foglio" style="padding:{{ Dtel.wPad }}"><div class="al-notti__foglio-dentro" style="width:{{ Dtel.wW }};height:{{ Dtel.wH }};border-radius:{{ Dtel.wR }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></div></div></sc-if>
+<sc-if value="{{ Dtel }}" hint-placeholder-val="{{ false }}"><div class="al-notti__foglio al-notti__blocco-3" style="--notti-padding:{{ Dtel.wPad }}"><div class="al-notti__foglio-dentro al-notti__blocco-4" style="--notti-width:{{ Dtel.wW }};--notti-height:{{ Dtel.wH }};--notti-border-radius:{{ Dtel.wR }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></div></div></sc-if>
 <sc-if value="{{ Ddesk }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></sc-if>
 </div>
 </sc-if></div>

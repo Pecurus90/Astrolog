@@ -14,9 +14,9 @@
 <span class="al-plan__colonna-67"><b class="al-testo al-testo--numero-enorme al-testo--di-fila">{{ notte.ore }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ notte.oreL }}</span></span>
 </div>
 <div class="al-plan__griglia-17">
-<div class="al-comune__blocco-15 al-testo al-testo--nota al-testo--tenue" style="height:{{ notte.h }}"><sc-for list="{{ notte.yl }}" as="y" hint-placeholder-count="4"><span class="al-comune__strato-4" style="top:{{ y.y }}">{{ y.l }}</span></sc-for></div>
+<div class="al-comune__blocco-15 al-testo al-testo--nota al-testo--tenue al-plan__blocco-1" style="--plan-height:{{ notte.h }}"><sc-for list="{{ notte.yl }}" as="y" hint-placeholder-count="4"><span class="al-comune__strato-4 al-plan__blocco-3" style="--plan-top:{{ y.y }}">{{ y.l }}</span></sc-for></div>
 <div class="al-colonna al-spazio-2 al-riducibile">
-<svg class="al-plan__grafico-6" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="{{ notte.aria }}" style="height:{{ notte.h }}">
+<svg class="al-plan__grafico-6 al-plan__blocco-1" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="{{ notte.aria }}" style="--plan-height:{{ notte.h }}">
 <rect sc-camel-x="{{ notte.bx }}" y="0" sc-camel-width="{{ notte.bw }}" height="200" fill="var(--carta-2)"></rect>
 <sc-if value="{{ notte.dOrz }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ notte.dOrz }}" fill="var(--traccia)"></path></sc-if><sc-if value="{{ notte.dAlto }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ notte.dAlto }}" fill="var(--traccia)"></path></sc-if>
 <line x1="0" x2="600" sc-camel-y1="{{ notte.ym }}" sc-camel-y2="{{ notte.ym }}" stroke="var(--tenue)" stroke-width="1" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"></line>
@@ -27,7 +27,7 @@
 <sc-if value="{{ notte.mer }}" hint-placeholder-val="{{ false }}"><line sc-camel-x1="{{ notte.mer.x }}" sc-camel-x2="{{ notte.mer.x }}" y1="0" y2="200" stroke="var(--accento)" stroke-width="1.5" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"></line></sc-if>
 <line sc-camel-x1="{{ notte.x }}" sc-camel-x2="{{ notte.x }}" y1="0" y2="200" stroke="var(--testo)" stroke-width="1.5" vector-effect="non-scaling-stroke"></line>
 </svg>
-<div class="al-comune__blocco-12 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ notte.ore12 }}" as="o" hint-placeholder-count="7"><span class="al-comune__strato-3" style="left:{{ o.x }}">{{ o.l }}</span></sc-for></div>
+<div class="al-comune__blocco-12 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ notte.ore12 }}" as="o" hint-placeholder-count="7"><span class="al-comune__strato-3 al-plan__blocco-6" style="--plan-left:{{ o.x }}">{{ o.l }}</span></sc-for></div>
 </div>
 </div>
 <div class="al-ric__legenda al-testo al-testo--nota al-testo--tenue">
@@ -46,7 +46,7 @@
 <div class="al-colonna al-spazio-2"><span class="al-testo al-testo--titolo al-testo--forte">Periodo migliore</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ anno.sub }}</span></div>
 <b class="al-testo al-testo--grande al-testo--forte">{{ anno.periodo }}</b>
 <div class="al-plan__griglia-19" role="img" aria-label="{{ anno.aria }}">
-<sc-for list="{{ anno.mesi }}" as="m" hint-placeholder-count="12"><div class="al-plan__colonna-71"><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ m.v }}</span><span class="al-plan__testo-131 al-c-cielo-notte__barra {{ m.cl }}" style="height:{{ m.h }}"></span></div></sc-for>
+<sc-for list="{{ anno.mesi }}" as="m" hint-placeholder-count="12"><div class="al-plan__colonna-71"><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ m.v }}</span><span class="al-plan__testo-131 al-c-cielo-notte__barra {{ m.cl }} al-plan__blocco-1" style="--plan-height:{{ m.h }}"></span></div></sc-for>
 </div>
 <div class="al-plan__griglia-20 al-testo al-testo--nota"><sc-for list="{{ anno.mesi }}" as="m" hint-placeholder-count="12"><span class="al-colonna al-spazio-1 al-c-cielo-notte__mese {{ m.cl }}"><span>{{ m.l }}</span><span aria-hidden="true">{{ m.ok }}</span></span></sc-for></div>
 <span class="al-testo al-testo--nota al-testo--tenue">{{ anno.nota }}</span>

@@ -48,7 +48,7 @@
 <p class="al-misure__blocco-5 al-testo al-testo--testo al-testo--tenue">Come ASTAP. Solo con L, nessun filtro e con le camere a colori; con R, G, B e i filtri a banda stretta non c'è, né la riga. Nelle Notti la curva della notte, frame per frame, con la Luna.</p>
 <article class="al-misure__colonna-7">
 <div class="al-comune__centro-2 al-misure__centro-1--cielo"><sc-for list="{{ Q }}" as="q" hint-placeholder-count="8"><div class="al-misure__colonna-8 al-interno">
-<span class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue"><span class="al-comune__tondo-3" aria-hidden="true" style="background:{{ q.dot }};border:{{ q.bd }}"></span>{{ q.f }}</span>
+<span class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue"><span class="al-comune__tondo-3 al-misure__blocco-1" aria-hidden="true" style="--misure-background:{{ q.dot }};--misure-border:{{ q.bd }}"></span>{{ q.f }}</span>
 <sc-if value="{{ q.v }}" hint-placeholder-val="{{ true }}"><span class="al-misure__testo-8 al-testo al-testo--grande">{{ q.v }}</span></sc-if>
 <sc-if value="{{ q.manca }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import>{{ q.manca }}</span></sc-if>
 <sc-if value="{{ q.tag }}" hint-placeholder-val="{{ false }}"><span class="al-misure__pillola-1 al-testo al-testo--nota al-testo--forte">{{ q.tag }}</span></sc-if>
@@ -58,7 +58,7 @@
 <div class="al-colonna al-spazio-3 al-riducibile">
 <div class="al-comune__blocco-13" aria-hidden="true">
 <div class="al-misure__strato-1"></div>
-<sc-for list="{{ QS.marks }}" as="m" hint-placeholder-count="2"><div class="al-misure__strato-2" style="left:{{ m.x }}"><span class="al-testo al-testo--nota al-testo--forte al-testo--di-fila">{{ m.l }}</span><span class="{{ m.cls }}"></span></div></sc-for>
+<sc-for list="{{ QS.marks }}" as="m" hint-placeholder-count="2"><div class="al-misure__strato-2 al-misure__blocco-6" style="--misure-left:{{ m.x }}"><span class="al-testo al-testo--nota al-testo--forte al-testo--di-fila">{{ m.l }}</span><span class="{{ m.cls }}"></span></div></sc-for>
 </div>
 <div class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo al-testo--tenue"><span>17 · più chiaro</span><span>più alto il numero, più buio il cielo</span><span>22 · più buio</span></div>
 </div>
