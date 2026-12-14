@@ -7,13 +7,13 @@
 </head>
 <body>
 <x-dc>
-<helmet><link rel="icon" type="image/svg+xml" sizes="any" href="icona.svg"><link rel="icon" type="image/svg+xml" sizes="16x16" href="icona-16.svg"><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<helmet><link rel="icon" type="image/svg+xml" sizes="any" href="icona.svg"><link rel="icon" type="image/svg+xml" sizes="16x16" href="icona-16.svg"></helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{ solo }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ app.ok }}" hint-placeholder-val="{{ true }}">{{ contenuto }}</sc-if><sc-if value="{{ app.car }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Scheletro" formato="{{ app.fmt }}" carte="{{ app.sk }}" testo="Caricamento…" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px"></dc-import></sc-if><sc-if value="{{ app.err }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="pagina" formato="{{ app.fmt }}" segno="!" titolo="AstroLog non risponde, riprova" testo="{{ app.testo }}" azione="Riprova" on-azione="{{ app.riprova }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px"></dc-import></sc-if></sc-if>
-<sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-telaio__blocco-2 al-c-telaio__blocco-1" ref="{{ rif }}" data-screen-label="{{ etichetta }}" data-cornice="{{ corniceA }}" data-sfondo="{{ sfondo }}" style="--telaio-min-height:{{ minH }};--telaio-padding:{{ pagePad }};--telaio-min-width:{{ minW }};--telaio-height:{{ pn.h }};--telaio-overflow:{{ pn.o }}">
-<div class="al-c-telaio__colonna-1 al-testo al-testo--testo al-testo--pieno al-c-telaio__blocco-6 al-c-telaio__blocco-3" style="--telaio-max-width:{{ pn.mw }};--telaio-border-radius:{{ pn.r }};--telaio-padding:{{ pn.pad }};--telaio-gap:{{ pn.gap }};--telaio-height:{{ pn.hc }}">
-<header class="al-c-telaio__riga-1 al-c-telaio__blocco-7 al-c-telaio__blocco-9" style="--telaio-min-height:{{ pn.hh }}"><div class="al-c-telaio__testa">
+<sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-telaio__blocco-2" ref="{{ rif }}" data-screen-label="{{ etichetta }}" data-cornice="{{ corniceA }}" data-sfondo="{{ sfondo }}" style="min-height:{{ minH }};padding:{{ pagePad }};min-width:{{ minW }};height:{{ pn.h }};overflow:{{ pn.o }}">
+<div class="al-c-telaio__colonna-1 al-testo al-testo--testo al-testo--pieno al-c-telaio__blocco-6" style="max-width:{{ pn.mw }};border-radius:{{ pn.r }};padding:{{ pn.pad }};gap:{{ pn.gap }};height:{{ pn.hc }}">
+<header class="al-c-telaio__riga-1 al-c-telaio__blocco-7 al-c-telaio__blocco-1" style="--telaio-min-height:{{ pn.hh }}"><div class="al-c-telaio__testa">
 <div class="al-riga al-spazio-3 al-testo al-testo--titolo al-testo--forte" aria-label="AstroLog"><span class="al-c-telaio__tondo-1"><span class="al-c-telaio__tondo-2"></span></span><span class="al-c-telaio__marchio-t">AstroLog</span></div>
 <nav class="al-c-telaio__riga-3 al-testo al-testo--testo" aria-label="Navigazione principale">
 <sc-for list="{{ nav }}" as="n" hint-placeholder-count="6"><a class="al-c-telaio__pillola-1 al-testo al-testo--tenue" href="{{ n.href }}" aria-current="{{ n.cur }}">{{ n.l }}</a></sc-for>

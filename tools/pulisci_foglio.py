@@ -291,12 +291,14 @@ def _size_name(value: str, space: dict[str, str]) -> str:
 def to_scale(text: str) -> tuple[str, int, int]:
     """Every --d token onto the size scale: (text, old tokens, tokens after)."""
     space = {v: k for k, v in TOKEN.findall(text) if re.fullmatch(r"--s-\d+", k)}
+    defined = {k for k, _ in TOKEN.findall(text)}
     old = dict(OLD_SIZE.findall(text))
     renamed, new = {}, {}
     for name, value in old.items():
         target = snapped(value)
         renamed[name] = _size_name(target, space)
-        if renamed[name] not in space.values():
+        # a second run finds the scale already written: never twice
+        if renamed[name] not in defined:
             new[renamed[name]] = target
     text = OLD_SIZE.sub("", text)
     text = re.sub(r"var\((--d-[\w-]+)\)", lambda m: f"var({renamed.get(m[1], m[1])})", text)
@@ -304,7 +306,10 @@ def to_scale(text: str) -> tuple[str, int, int]:
     if block is None:
         raise ValueError("nessun :root nel foglio")
     end = text.index("}", block.end())
-    lines = [SCALE_NOTE, *(f"{n}: {v};" for n, v in sorted(new.items(), key=_new_order))]
+    if not new:
+        return text, len(old), 0
+    lines = [SCALE_NOTE] if SCALE_NOTE not in text else []
+    lines += [f"{n}: {v};" for n, v in sorted(new.items(), key=_new_order)]
     return text[:end].rstrip() + " " + " ".join(lines) + " " + text[end:], len(old), len(new)
 
 
@@ -343,6 +348,7 @@ SHADOW_LEVELS = ((24, "--ombra-1"), (40, "--ombra-2"))
 SPACE = re.compile(r"^(padding|margin)(-[a-z-]+)?$|^(row-|column-)?gap$")
 HAIRLINE = re.compile(r"var\(--z-1(?:-5)?\)")
 SIZE_USE = re.compile(r"var\((--z-[\w-]+)\)")
+SPACE_USE = re.compile(r"var\((--[sz]-[\w-]+)\)")
 # from 96 px a space is layout (room for a column), the size scale's own step
 LAYOUT_SPACE = 96
 DECLARATION = re.compile(r"(?<=[;{])(\s*)([a-z-]+)(\s*:\s*)([^;{}]+)")
@@ -397,6 +403,15 @@ def _space_step(found: re.Match[str], lengths: dict[str, float]) -> str:
     return f"var({min(steps, key=lambda n: (abs(steps[n] - px), -steps[n]))})"
 
 
+def _own_step(found: re.Match[str], lengths: dict[str, float], prefix: str) -> str:
+    """A space step written as a type size or a corner: the nearest step of that scale, ties up."""
+    px = lengths.get(found[1])
+    steps = {n: v for n, v in lengths.items() if n.startswith(prefix)}
+    if px is None or not steps:
+        return found[0]
+    return f"var({min(steps, key=lambda n: (abs(steps[n] - px), -steps[n]))})"
+
+
 def _declaration(found: re.Match[str], lengths: dict[str, float]) -> str:
     lead, prop, colon, value = found.groups()
     if prop == "box-shadow":
@@ -405,6 +420,9 @@ def _declaration(found: re.Match[str], lengths: dict[str, float]) -> str:
         value = SIZE_USE.sub(lambda m: _space_step(m, lengths), value)
     elif "radius" in prop:
         value = HAIRLINE.sub("0", value)
+        value = SPACE_USE.sub(lambda m: _own_step(m, lengths, "--r-"), value)
+    elif prop == "font-size":
+        value = SPACE_USE.sub(lambda m: _own_step(m, lengths, "--t-"), value)
     return lead + prop + colon + value
 
 
@@ -421,7 +439,7 @@ def reduced(text: str) -> str:
     lengths = {}
     for name, value in TOKEN.findall(_without_comments(text)):
         px = _px(value.strip(), {})
-        if px is not None and re.match(r"--[sz]-", name):
+        if px is not None and re.match(r"--([sz]-|t-|r-\d)", name):
             lengths[name] = px
     text = DECLARATION.sub(lambda m: _declaration(m, lengths), text)
     text = re.sub(r"var\(--accento\)22\b", "var(--accento-14)", text)

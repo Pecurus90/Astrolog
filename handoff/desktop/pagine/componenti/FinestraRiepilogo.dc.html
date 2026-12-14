@@ -7,7 +7,7 @@
 </head>
 <body>
 <x-dc>
-<helmet><script src="componenti/moto.js"></script><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
+<helmet><script src="componenti/moto.js"></script></helmet>
 <div class="al-c-finestra-riepilogo__blocco-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}" data-posizione="{{ D.pos }}" data-anteprima="{{ D.ant }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-finestra-riepilogo__blocco-1" ref="{{ rif }}"><div class="al-c-finestra-riepilogo__blocco-2 al-testo al-testo--testo al-testo--pieno" data-an="velo" role="dialog" aria-modal="true" aria-label="{{ aria }}" onClick="{{ fuori }}">
 <div class="al-c-finestra-riepilogo__blocco-3" data-an="pannello"><dc-import name="componenti/Riepilogo" tipo="{{ tipo }}" contenitore="finestra" stato="{{ stato }}" notte="{{ notte }}" oggetto="{{ oggetto }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ chiudi }}" on-prima="{{ prima }}" on-dopo="{{ dopo }}" prima-no="{{ primaNo }}" dopo-no="{{ dopoNo }}" hint-size="100%,1400px"></dc-import></div>

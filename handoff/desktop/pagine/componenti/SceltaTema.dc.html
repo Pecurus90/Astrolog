@@ -7,7 +7,6 @@
 </head>
 <body>
 <x-dc>
-<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-scelta-tema__colonna-1" role="group" aria-label="Tema">
 <div class="al-comune__colonna-10">
@@ -17,9 +16,9 @@
 </div>
 <div class="al-comune__colonna-10">
 <span class="al-testo al-testo--testo al-testo--forte" id="st-acc">Accento</span>
-<span class="al-comune__centro-2 al-c-scelta-tema__blocco-1" role="radiogroup" aria-labelledby="st-acc" style="--scelta-tema-grid-template-columns:{{ L.cols }}"><sc-for list="{{ accenti }}" as="a" hint-placeholder-count="5"><a class="al-c-scelta-tema__riga-3 al-c-scelta-tema__blocco-2" href="#" role="radio" aria-checked="{{ a.sel }}" onClick="{{ a.on }}" style="--scelta-tema-flex-direction:{{ L.dir }};--scelta-tema-align-items:{{ L.al }};--scelta-tema-gap:{{ L.gap }};--scelta-tema-min-height:{{ L.voceH }}">
-<span class="al-c-scelta-tema__riga-4 al-c-scelta-tema__blocco-3" aria-hidden="true" style="--scelta-tema-width:{{ L.campW }};--scelta-tema-height:{{ L.campH }};--scelta-tema-background:{{ a.c.frame }};--scelta-tema-box-shadow:inset 0 0 0 1px {{ a.c.line }}"><span class="al-c-scelta-tema__riga-5 al-c-scelta-tema__blocco-4" style="--scelta-tema-background:{{ a.c.card }}"><span class="al-comune__tondo-7 al-c-scelta-tema__blocco-5" style="--scelta-tema-border:3px solid {{ a.c.accent }}"></span><span class="al-c-scelta-tema__pillola-1 al-testo al-testo--nota al-testo--forte al-c-scelta-tema__blocco-6" style="--scelta-tema-background:{{ a.c.hPill }};--scelta-tema-color:{{ a.c.hPillFg }}">Avanti</span></span></span>
-<span class="al-riga al-spazio-3 al-riducibile al-c-scelta-tema__blocco-7" style="--scelta-tema-padding:{{ L.nomePad }}"><span class="al-c-scelta-tema__tondo-2 al-testo al-testo--nota al-testo--forte" aria-hidden="true">{{ a.sp }}</span><span class="al-riducibile al-testo al-testo--piccolo al-c-scelta-tema__nome">{{ a.l }}</span></span>
+<span class="al-comune__centro-2 al-c-scelta-tema__blocco-1" role="radiogroup" aria-labelledby="st-acc" style="--scelta-tema-grid-template-columns:{{ L.cols }}"><sc-for list="{{ accenti }}" as="a" hint-placeholder-count="5"><a class="al-c-scelta-tema__riga-3" href="#" role="radio" aria-checked="{{ a.sel }}" onClick="{{ a.on }}" style="flex-direction:{{ L.dir }};align-items:{{ L.al }};gap:{{ L.gap }};min-height:{{ L.voceH }}">
+<span class="al-c-scelta-tema__riga-4" aria-hidden="true" style="width:{{ L.campW }};height:{{ L.campH }};background:{{ a.c.frame }};box-shadow:inset 0 0 0 1px {{ a.c.line }}"><span class="al-c-scelta-tema__riga-5 al-c-scelta-tema__blocco-2" style="--scelta-tema-background:{{ a.c.card }}"><span class="al-comune__tondo-7 al-c-scelta-tema__blocco-3" style="--scelta-tema-border:3px solid {{ a.c.accent }}"></span><span class="al-c-scelta-tema__pillola-1 al-testo al-testo--nota al-testo--forte al-c-scelta-tema__blocco-4" style="--scelta-tema-background:{{ a.c.hPill }};--scelta-tema-color:{{ a.c.hPillFg }}">Avanti</span></span></span>
+<span class="al-riga al-spazio-3 al-riducibile" style="padding:{{ L.nomePad }}"><span class="al-c-scelta-tema__tondo-2 al-testo al-testo--nota al-testo--forte" aria-hidden="true">{{ a.sp }}</span><span class="al-riducibile al-testo al-testo--piccolo al-c-scelta-tema__nome">{{ a.l }}</span></span>
 </a></sc-for></span>
 </div>
 <sc-if value="{{ piede }}" hint-placeholder-val="{{ false }}"><span class="al-finestra__sottotitolo">{{ piede }}</span></sc-if>

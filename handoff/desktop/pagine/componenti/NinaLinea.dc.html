@@ -7,7 +7,6 @@
 </head>
 <body>
 <x-dc>
-<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
 <figure role="img" aria-label="{{ L.aria }}" style="--nina-linea-height:{{ L.alto }}" class="al-c-nina-linea__blocco-1">
 <span aria-hidden="true" style="--nina-linea-left:{{ L.crep1.x }};--nina-linea-width:{{ L.crep1.w }}" class="al-c-nina-linea__strato-1"></span><span aria-hidden="true" style="--nina-linea-left:{{ L.crep2.x }};--nina-linea-width:{{ L.crep2.w }}" class="al-c-nina-linea__strato-2"></span>
 <sc-for list="{{ L.nomi }}" as="n" hint-placeholder-count="3"><span style="--nina-linea-left:{{ n.x }};--nina-linea-width:{{ n.w }}" class="al-c-nina-linea__strato-3">{{ n.n }}</span></sc-for>

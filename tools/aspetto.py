@@ -44,9 +44,12 @@ DUMP_JS = r"""(async () => {
     h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
     return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
   };
+  const UNDRAWN = new Set(['style', 'link', 'script', 'meta', 'title', 'helmet']);
   const walk = (root, path) => {
     let n = 0;
     for (const el of root.children) {
+      // never drawn: a sheet moving out of a board must not renumber its siblings
+      if (UNDRAWN.has(el.tagName.toLowerCase())) continue;
       const here = `${path}/${el.tagName.toLowerCase()}${n++}`;
       const parts = [];
       const tag = el.tagName.toLowerCase();

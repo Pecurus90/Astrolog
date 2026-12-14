@@ -7,7 +7,6 @@
 </head>
 <body>
 <x-dc>
-<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
 <div style="--nina-blocco-border-top:{{ bordo }}" class="al-c-nina-blocco__blocco-1">
 <a href="#" onClick="{{ b.apri }}" aria-expanded="{{ aperto }}" aria-controls="{{ b.idD }}" style="--nina-blocco-grid-template-columns:{{ cols }};--nina-blocco-cursor:{{ cur }}" class="al-c-nina-blocco__griglia-1">
 <span class="al-c-nina-blocco__testo-1">{{ b.a }}<br>→ {{ b.b }}</span>
@@ -16,11 +15,11 @@
 <sc-if value="{{ corso }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaAvanzamento" righe="{{ b.avanz }}" forma="riga" hint-size="100%,20px"></dc-import></sc-if>
 <sc-for list="{{ avv }}" as="w" hint-placeholder-count="0"><span class="al-c-nina-blocco__riga-3"><b aria-hidden="true">!</b><span><b class="al-c-nina-blocco__testo-5">{{ w.t }}</b> {{ w.s }}</span></span></sc-for></span>
 <span aria-hidden="true" class="al-c-nina-blocco__riga-4"><sc-if value="{{ chev }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/NinaIcona" nome="{{ chev }}" dim="{{ 16 }}" hint-size="16px,16px"></dc-import></sc-if></span></a>
-<sc-if value="{{ aperto }}" hint-placeholder-val="{{ false }}"><div id="{{ b.idD }}" style="--nina-blocco-padding:0 0 20px {{ rientro }}" class="al-c-nina-blocco__colonna-2">
+<sc-if value="{{ aperto }}" hint-placeholder-val="{{ false }}"><div id="{{ b.idD }}" style="display:flex;flex-direction:column;gap:16px;padding:0 0 20px {{ rientro }}">
 <span class="al-c-nina-blocco__testo-6">{{ b.perche }}</span>
-<sc-for list="{{ b.fasce }}" as="fa" hint-placeholder-count="1"><div class="al-c-nina-blocco__colonna-3">
+<sc-for list="{{ b.fasce }}" as="fa" hint-placeholder-count="1"><div class="al-c-nina-blocco__colonna-2">
 <span class="al-c-nina-blocco__riga-1"><b class="al-c-nina-blocco__testo-7">{{ fa.fascia }}</b><span class="al-c-nina-blocco__testo-3">{{ fa.m }}</span></span>
-<div role="group" aria-label="Filtri della fascia {{ fa.fascia }}, a giro" class="al-c-nina-blocco__riga-5"><sc-for list="{{ fa.fil }}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{ f.premuto }}" aria-label="{{ f.aria }}" onClick="{{ f.tog }}" style="--nina-blocco-background:{{ f.bg }};--nina-blocco-box-shadow:{{ f.bd }};--nina-blocco-color:{{ f.fg }}" class="al-c-nina-blocco__colonna-4"><span class="al-c-nina-blocco__riga-6"><i aria-hidden="true" style="--nina-blocco-background:{{ f.c }};--nina-blocco-opacity:{{ f.op }}" class="al-c-nina-blocco__blocco-2"></i>{{ f.lab }}<sc-if value="{{ f.st }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaIcona" nome="stella" dim="{{ 12 }}" colore="currentColor" hint-size="12px,12px"></dc-import></sc-if></span><span class="al-c-nina-blocco__testo-8">{{ f.pose }}</span></button></sc-for></div>
+<div role="group" aria-label="Filtri della fascia {{ fa.fascia }}, a giro" class="al-c-nina-blocco__riga-5"><sc-for list="{{ fa.fil }}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{ f.premuto }}" aria-label="{{ f.aria }}" onClick="{{ f.tog }}" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 14px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;text-align:left;background:{{ f.bg }};box-shadow:{{ f.bd }};color:{{ f.fg }}"><span class="al-c-nina-blocco__riga-6"><i aria-hidden="true" style="--nina-blocco-background:{{ f.c }};--nina-blocco-opacity:{{ f.op }}" class="al-c-nina-blocco__blocco-2"></i>{{ f.lab }}<sc-if value="{{ f.st }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaIcona" nome="stella" dim="{{ 12 }}" colore="currentColor" hint-size="12px,12px"></dc-import></sc-if></span><span class="al-c-nina-blocco__testo-8">{{ f.pose }}</span></button></sc-for></div>
 <span class="al-c-nina-blocco__testo-3">{{ fa.sint }} · a giro: 3 pose per filtro, poi il filtro più indietro; dithering dopo ogni posa.</span>
 </div></sc-for>
 <div class="al-c-nina-blocco__riga-7"><span>Gain 100</span><span>Offset 50</span><span>Binning 1×1</span><span>Dithering ogni posa · da Impostazioni › N.I.N.A.</span><span>Autofocus con L, offset di fuoco OIII +5, R +7, G +11, B +30</span><a href="#" onClick="{{ no }}" class="al-c-nina-blocco__testo-9">Cambia…</a></div>

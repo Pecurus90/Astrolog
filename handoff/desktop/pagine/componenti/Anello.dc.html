@@ -7,7 +7,6 @@
 </head>
 <body>
 <x-dc>
-<helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ fmt }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><span class="{{ cls }} al-anello__blocco-1" role="img" aria-label="{{ aria }}" style="--anello-misura:{{ misura }};--anello-spessore:{{ spessore }};--anello-background:{{ sfondo }}"><span class="al-anello__dentro"><sc-if value="{{ testo }}" hint-placeholder-val="{{ true }}"><span class="al-anello__valore al-testo al-testo--nota al-testo--forte al-testo--compatto">{{ testo }}</span></sc-if><sc-if value="{{ sotto }}" hint-placeholder-val="{{ false }}"><span class="al-anello__sotto al-testo al-testo--nota al-testo--tenue">{{ sotto }}</span></sc-if></span></span></sc-if></div>
 </x-dc>

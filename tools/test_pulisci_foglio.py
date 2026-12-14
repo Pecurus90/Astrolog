@@ -373,6 +373,13 @@ def test_old_sizes_leave_for_the_scale_and_a_space_step_is_reused():
     assert "--z-80: 80px;" in text and "--z-10: 10px;" in text
 
 
+def test_a_size_step_already_on_the_scale_is_not_written_twice():
+    sheet = ":root { --z-10: 10px; --d-9: 9px; }\n.a { width: var(--d-9); }\n"
+    text, _, after = pf.to_scale(sheet)
+    assert after == 0 and text.count("--z-10:") == 1
+    assert ".a { width: var(--z-10); }" in text
+
+
 FEW = (
     ":root { --s-1: 2px; --s-3: 8px; --s-6: 24px; --s-9: 64px; --z-1: 1px; --z-3: 3px;"
     " --z-20: 20px; --z-40: 40px; --r-6: 28px; --raggio-carta: 28px; --t-micro: 11px;"
@@ -414,6 +421,13 @@ def test_a_hairline_space_goes_to_the_first_space_step_and_a_hairline_corner_to_
     assert ".a { margin: calc(-1 * var(--s-1)) 0; border-radius: 0; width: var(--z-1); }" in text
     space = pf.reduced(FEW + ".b { padding: calc(var(--z-20) + 1em) var(--z-3); }")
     assert ".b { padding: calc(var(--s-6) + 1em) var(--s-1); }" in space
+
+
+def test_a_type_size_or_corner_on_a_space_step_takes_the_nearest_of_its_own_scale():
+    scales = ":root { --r-1: 4px; --r-4: 18px; --t-nota: 12px; --t-numero: 34px; }\n"
+    rule = ".a { font-size: var(--s-3); border-radius: var(--z-20) var(--s-1); }"
+    text = pf.reduced(FEW + scales + rule)
+    assert ".a { font-size: var(--t-nota); border-radius: var(--r-4) var(--r-1); }" in text
 
 
 def test_reducing_twice_changes_nothing_more():

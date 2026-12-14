@@ -2,8 +2,8 @@
 
 Uso: python tools/pulisci_tavole.py linea|stili [CARTELLA]
 
-`stili`: a board's own `<style>` leaves, its resets and keyframes live in the sheet; only the
-runtime's rule stays, and a state board's frame background becomes the `al-tavola` class.
+`stili`: a board's own `<style>` leaves, its resets, keyframes and the runtime's rule live in
+the sheet (tema.js loads it on every board); a state board's frame background is `al-tavola`.
 
 Each `style=` becomes one class of the board's page, in a `ritocchi` layer after every other:
 an inline style beat every rule, the last layer does too (CSS Cascade 5, 6.4.4). A value fed
@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from purezza_css import defined_classes
-from purezza_tavole import LEFT_OUT, MARKUP, RUNTIME_STYLE
+from purezza_tavole import LEFT_OUT, MARKUP
 from voce import ROOT
 
 FOLDER = ROOT / "handoff" / "desktop" / "pagine"
@@ -29,7 +29,12 @@ CLASS = re.compile(r'(\sclass=")([^"]*)(")')
 PREFIX = re.compile(r"\b(al-[a-z0-9-]+?)__")
 STATE_BOARD = re.compile(r" stati\.dc\.html$")
 LAYER_LIST = re.compile(r"^@layer ([\w, -]+);", re.M)
+# properties on a scale (frontend/stylelint.tavole.json)
+SCALED = re.compile(
+    r"^((padding|margin)(-[a-z-]+)?|(row-|column-)?gap|.*radius|font-size|box-shadow)$"
+)
 STYLE_TAG = re.compile(r"<style>(.*?)</style>(\n?)", re.S)
+EMPTY_HELMET = re.compile(r"<helmet>\s*</helmet>\n?")
 FRAME_BACKGROUND = "background:var(--tavola-fondo)"
 FRAME_CLASS = "al-tavola"
 TEXT_ONLY = ("font", "color", "letter-spacing", "line-height", "text-", "white-space")
@@ -89,6 +94,9 @@ def split(written: str, short: str) -> Split:
             pairs.append((prop, value))
         elif prop.startswith("--"):
             kept.append(f"{prop}:{value}")
+        elif SCALED.match(prop):
+            # a size from data dodges the scale: it stays in sight, inline, as before
+            return Split((), written, ())
         else:
             name = f"--{short}-{prop}"
             kept.append(f"{name}:{value}")
@@ -207,7 +215,7 @@ def clean(folder: Path) -> tuple[int, int]:
 
 
 def unstyled(text: str) -> str:
-    """A board without its own `<style>`: only the runtime's rule stays; the frame takes a class."""
+    """A board without its own `<style>`, the runtime's rule too; the frame takes a class."""
     markup = MARKUP.search(text)
     if not markup:
         return text
@@ -216,9 +224,9 @@ def unstyled(text: str) -> str:
     def kept(found: re.Match[str]) -> str:
         nonlocal framed
         framed |= FRAME_BACKGROUND in found[1]
-        return f"<style>{RUNTIME_STYLE}</style>{found[2]}" if RUNTIME_STYLE in found[1] else ""
+        return ""
 
-    inside = STYLE_TAG.sub(kept, markup.group(1))
+    inside = EMPTY_HELMET.sub("", STYLE_TAG.sub(kept, markup.group(1)))
     text = text[: markup.start(1)] + inside + text[markup.end(1) :]
     if framed:
         text = text.replace("<html>", f'<html class="{FRAME_CLASS}">', 1)

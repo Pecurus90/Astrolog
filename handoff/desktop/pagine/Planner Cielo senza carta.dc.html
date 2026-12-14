@@ -10,17 +10,16 @@
 <helmet>
 <link href="caratteri.css" rel="stylesheet">
 <link href="astrolog.css" rel="stylesheet">
-<style>[data-sc-name^="componenti/"]{display:contents}</style>
 </helmet>
 <div class="al-plan__blocco-44" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" app="normale" formato="{{ L.f }}" pagina="Planner" etichetta="Planner" sito="Cima Ekar" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100vh">
-<div class="al-colonna al-plan__blocco-7" style="--plan-gap:{{ L.gap }}">
+<div class="al-colonna" style="gap:{{ L.gap }}">
 <div class="al-plan__riga-88 al-testata-pagina"><sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><h1 class="al-titolo-pagina">Planner</h1></sc-if><dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" opzioni="{{ modi }}" etichetta="Modo del Planner" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,40px"></dc-import></div>
 
-<section class="al-plan__riga-91 al-plan__blocco-8" role="status" aria-label="Senza la carta del cielo" style="--plan-border-radius:{{ L.rad }}"><svg class="al-plan__grafico-7" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18M5 5l14 14"></path></svg><span class="al-colonna al-spazio-2 al-flessibile al-riducibile"><b class="al-testo al-testo--medio al-testo--forte">La carta del cielo non si apre qui</b><span class="al-testo al-testo--testo al-testo--tenue">{{ banner }}</span></span><a href="#" class="al-bottone al-bottone--contorno al-fisso">Riprova</a></section>
+<section class="al-plan__riga-91" role="status" aria-label="Senza la carta del cielo" style="border-radius:{{ L.rad }}"><svg class="al-plan__grafico-7" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18M5 5l14 14"></path></svg><span class="al-colonna al-spazio-2 al-flessibile al-riducibile"><b class="al-testo al-testo--medio al-testo--forte">La carta del cielo non si apre qui</b><span class="al-testo al-testo--testo al-testo--tenue">{{ banner }}</span></span><a href="#" class="al-bottone al-bottone--contorno al-fisso">Riprova</a></section>
 
-<div class="al-comune__centro-4 al-plan__blocco-11" style="--plan-grid-template-columns:{{ L.cols }};--plan-gap:{{ L.gap }}">
-<section class="al-plan__colonna-75 al-plan__blocco-12" aria-label="Lista" style="--plan-padding:{{ L.pad }};--plan-border-radius:{{ L.rad }}">
+<div class="al-comune__centro-4" style="grid-template-columns:{{ L.cols }};gap:{{ L.gap }}">
+<section class="al-plan__colonna-75" aria-label="Lista" style="padding:{{ L.pad }};border-radius:{{ L.rad }}">
 <label class="al-plan__riga-92"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input class="al-plan__blocco-45" value="{{ cerca.v }}" placeholder="Cerca: M 31, NGC 7000, Velo…" aria-label="Cerca un oggetto"></label>
 <sc-if value="{{ cerca.msg }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-93 al-interno al-testo al-testo--piccolo" role="status"><b class="al-comune__grafico-1" aria-hidden="true">{{ cerca.segno }}</b><span class="al-flessibile">{{ cerca.msg }}</span><sc-if value="{{ cerca.az }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--testo al-fisso">{{ cerca.az }}</a></sc-if></span></sc-if>
 <sc-if value="{{ vecchia }}" hint-placeholder-val="{{ false }}"><span class="al-plan__riga-94" role="status"><b aria-hidden="true">!</b><span class="al-comune__testo-74">{{ vecchia }}</span><a href="#" class="al-bottone al-bottone--contorno">Ricalcola</a></span></sc-if>
@@ -28,7 +27,7 @@
 <sc-if value="{{ lista }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/CieloLista" lista="{{ lista }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,640px"></dc-import></sc-if>
 </section>
 
-<section class="al-plan__colonna-75 al-plan__blocco-12" aria-label="L'oggetto scelto" style="--plan-padding:{{ L.pad }};--plan-border-radius:{{ L.rad }}">
+<section class="al-plan__colonna-75" aria-label="L'oggetto scelto" style="padding:{{ L.pad }};border-radius:{{ L.rad }}">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--nota al-testo--tenue">Stanotte, da Cima Ekar</span><b class="al-testo al-testo--titolo al-testo--forte">{{ ogg.n }}</b><span class="al-testo al-testo--testo al-testo--tenue">{{ ogg.sub }}</span></span>
 <span class="al-riga al-riga--base al-a-capo al-spazio-3"><b class="al-testo al-testo--numero">{{ ogg.alt }}</b><span class="al-testo al-testo--testo">{{ ogg.altL }}</span></span>
 <dl class="al-plan__griglia-22 al-testo al-testo--testo"><sc-for list="{{ ogg.righe }}" as="r" hint-placeholder-count="5"><dt class="al-comune__testo-7">{{ r.k }}</dt><dd class="al-plan__testo-147" data-incerto="{{ r.inc }}">{{ r.v }}<sc-if value="{{ r.link }}" hint-placeholder-val="{{ false }}"> <a class="al-plan__testo-148" href="{{ r.link.h }}">{{ r.link.t }} ↗</a></sc-if></dd></sc-for></dl>

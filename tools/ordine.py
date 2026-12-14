@@ -308,6 +308,7 @@ def stylelint() -> list[Entry]:
 
 BOARDS = "handoff/desktop/pagine"
 BOARD_SHEET = f"{BOARDS}/astrolog.css"
+HELMET = re.compile(r"<helmet>.*?</helmet>", re.S)
 
 
 def strict_sheets(target: str, tool: str, config: str = "stylelint.severo.json") -> list[Entry]:
@@ -385,14 +386,34 @@ def board_code() -> list[Entry]:
     return parse_board_code(json.loads(report))
 
 
+def shell_blanked(text: str) -> str:
+    """A board with the runtime's page shell (up to `<x-dc>`, and its `<helmet>` head) as
+    blank lines: never a copy; a `<style>` there is tavole-stili's."""
+    at = text.find("<x-dc>")
+    if at < 0:
+        return text
+    cut = at + len("<x-dc>\n")
+    text = "\n" * text[:cut].count("\n") + text[cut:]
+    return HELMET.sub(lambda m: "\n" * m[0].count("\n"), text)
+
+
 def board_copies() -> list[Entry]:
     """Copied blocks in the desktop boards and their sheet (jscpd, as for the app)."""
     with tempfile.TemporaryDirectory() as out:
+        copy = Path(out) / "tavole"
+        for path in (ROOT / BOARDS).rglob("*"):
+            if path.is_file() and path.suffix in {".html", ".js", ".css"}:
+                target = copy / path.relative_to(ROOT)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                text = path.read_text(encoding="utf-8", errors="replace")
+                target.write_text(shell_blanked(text), encoding="utf-8")
         command = node("jscpd/run-jscpd.js", "--min-tokens", "60", "--absolute", "--silent")
         command += ["--reporters", "json", "--output", out, "--format", "markup,javascript,css"]
-        command += ["--ignore", "**/*.min.js", BOARDS]
+        command += ["--ignore", "**/*.min.js", str(copy / BOARDS)]
         run(command, ok_codes=(0,))
         report = (Path(out) / "jscpd-report.json").read_text(encoding="utf-8")
+        # back to the boards' own paths
+        report = report.replace(json.dumps(str(copy))[1:-1], json.dumps(str(ROOT))[1:-1])
     return [replace(entry, tool="tavole-copie") for entry in parse_jscpd(json.loads(report))]
 
 

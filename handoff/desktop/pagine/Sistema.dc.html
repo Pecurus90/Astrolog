@@ -9,7 +9,6 @@
 <x-dc>
 <helmet>
 <link href="caratteri.css" rel="stylesheet">
-<style>[data-sc-name^="componenti/"]{display:contents}</style>
 </helmet>
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-sis__blocco-1" data-screen-label="Sistema" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <div class="al-sis__colonna-1 al-testo al-testo--testo al-testo--pieno">
@@ -25,8 +24,8 @@
 <div class="al-sis__colonna-4">
 <div class="al-riga al-riga--base al-a-capo al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Colori del tema</span><span class="al-finestra__sottotitolo">2 modi × 5 accenti · la colonna cerchiata è quella in vista</span></div>
 <div class="al-sis__blocco-3"><div class="al-sis__griglia-1 al-testo al-testo--nota">
-<span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5 al-sis__blocco-4" style="--sis-box-shadow:inset 0 0 0 {{ c.ow }} var(--testo)"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-comune__testo-7">{{ c.a }}</span></span></sc-for>
-<sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5 al-sis__blocco-13" style="--sis-background:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
+<span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5" style="box-shadow:inset 0 0 0 {{ c.ow }} var(--testo)"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-comune__testo-7">{{ c.a }}</span></span></sc-for>
+<sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5 al-sis__blocco-4" style="--sis-background:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
 </div></div>
 <span class="al-testo al-testo--piccolo al-testo--tenue">Gli esiti hanno due colori, fondo e testo. Il carattere cambia col modo: Outfit nello scuro, Plus Jakarta Sans nel chiaro. Nel chiaro l'accento "originale" tinge di verde anche telaio e neutri.</span>
 </div>
@@ -35,7 +34,7 @@
 <div class="al-sis__colonna-8">
 <span class="al-testo al-testo--titolo al-testo--forte">Colori con un significato</span>
 <span class="al-finestra__sottotitolo">Non cambiano con l'accento; cambiano solo col modo, per il contrasto.</span>
-<sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-18" style="--sis-background:{{ i.c }};--sis-border:{{ i.b }}"></i>{{ i.l }} <span class="al-comune__testo-7">{{ i.h }}</span></span></sc-for></div></div></sc-for>
+<sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-13" style="--sis-background:{{ i.c }};--sis-border:{{ i.b }}"></i>{{ i.l }} <span class="al-comune__testo-7">{{ i.h }}</span></span></sc-for></div></div></sc-for>
 </div>
 <div class="al-sis__colonna-8">
 <div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><span class="al-sis__pillola-2">{{ cMinL }}</span></div>
@@ -51,7 +50,7 @@
 </div>
 <div class="al-sis__colonna-8">
 <span class="al-testo al-testo--titolo al-testo--forte">Misure</span>
-<sc-for list="{{ sizes }}" as="s" hint-placeholder-count="10"><div class="al-sis__griglia-5 al-separato"><span class="al-sis__blocco-7 al-sis__blocco-20" style="--sis-border-radius:{{ s.r }}"></span><span class="al-colonna"><b class="al-testo al-testo--testo al-testo--forte">{{ s.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ s.d }}</span></span><span class="al-sis__testo-17 al-testo al-testo--piccolo">{{ s.v }}</span></div></sc-for>
+<sc-for list="{{ sizes }}" as="s" hint-placeholder-count="10"><div class="al-sis__griglia-5 al-separato"><span class="al-sis__blocco-7" style="border-radius:{{ s.r }}"></span><span class="al-colonna"><b class="al-testo al-testo--testo al-testo--forte">{{ s.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ s.d }}</span></span><span class="al-sis__testo-17 al-testo al-testo--piccolo">{{ s.v }}</span></div></sc-for>
 </div>
 </div>
 </section>
@@ -61,7 +60,7 @@
 
 <div class="al-sis__colonna-12">
 <span class="al-sis__blocco-8 al-testo al-testo--piccolo al-testo--pieno">Desktop, da 700 px in su (componenti/Telaio). Pagina con margine 40, telaio largo al massimo 1360 con angoli da 36 e margine interno 24; sotto la barra la griglia a 12 colonne con spazi da 16.</span>
-<div class="al-sis__blocco-9" ref="{{ frameRef }}"><div class="al-sis__blocco-10 al-sis__blocco-24" style="--sis-zoom:{{ zoom }}"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="in corso" cornice="{{ false }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="1312px,190px"><div class="al-comune__griglia-3"><sc-for list="{{ cols }}" as="c" hint-placeholder-count="12"><span class="al-sis__centro-1 al-testo al-testo--nota al-testo--tenue">{{ c }}</span></sc-for></div></dc-import></div></div>
+<div class="al-sis__blocco-9" ref="{{ frameRef }}"><div class="al-sis__blocco-10 al-sis__blocco-18" style="--sis-zoom:{{ zoom }}"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="in corso" cornice="{{ false }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="1312px,190px"><div class="al-comune__griglia-3"><sc-for list="{{ cols }}" as="c" hint-placeholder-count="12"><span class="al-sis__centro-1 al-testo al-testo--nota al-testo--tenue">{{ c }}</span></sc-for></div></dc-import></div></div>
 </div>
 
 <div class="al-sis__griglia-7">
@@ -226,14 +225,14 @@
 
 <div class="al-sis__colonna-8">
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Legenda e grafici</b><span class="al-testo al-testo--piccolo al-testo--tenue">Legenda a pillole con punto, nome in neretto e nota. Linee: 1,75 la principale con alone e area sfumata, 1,25 le altre, tratteggio per la Luna. Marcatore: punto bianco con anello e alone.</span></span>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-sis__riga-18 al-testo al-testo--nota"><i class="al-comune__tondo-8 al-sis__blocco-13" style="--sis-background:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-7">{{ l.note }}</span></span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="3"><span class="al-sis__riga-18 al-testo al-testo--nota"><i class="al-comune__tondo-8 al-sis__blocco-4" style="--sis-background:{{ l.c }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-7">{{ l.note }}</span></span></sc-for></div>
 <div class="al-riga al-a-capo al-spazio-5 al-testo al-testo--nota al-testo--tenue">
 <span class="al-riga al-spazio-3"><i class="al-sis__blocco-14"></i>principale</span>
 <span class="al-riga al-spazio-3"><i class="al-sis__blocco-15"></i>altre</span>
 <span class="al-riga al-spazio-3"><i class="al-sis__blocco-16"></i>Luna</span>
 <span class="al-riga al-spazio-3"><span class="al-sis__centro-3"><span class="al-sis__strato-2"></span><span class="al-sis__tondo-13"></span></span>marcatore</span>
 </div>
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-4 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="5"><span class="al-riga al-spazio-2"><i class="al-sis__blocco-17 al-sis__blocco-13" style="--sis-background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-4 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="5"><span class="al-riga al-spazio-2"><i class="al-sis__blocco-17 al-sis__blocco-4" style="--sis-background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div>
 
 <div class="al-sis__colonna-8">
@@ -241,7 +240,7 @@
 <div class="al-riga al-riga--in-alto al-a-capo al-spazio-5">
 <div class="al-sis__colonna-25">
 <b class="al-testo al-testo--piccolo al-testo--forte">alle 23:00</b>
-<sc-for list="{{ tipRows }}" as="r" hint-placeholder-count="2"><span class="al-riga al-spazio-3"><i class="al-comune__tondo-10 al-sis__blocco-13" style="--sis-background:{{ r.c }}"></i><span class="al-flessibile">{{ r.n }}</span><b class="al-sis__testo-31 al-testo al-testo--forte">{{ r.v }}</b></span></sc-for>
+<sc-for list="{{ tipRows }}" as="r" hint-placeholder-count="2"><span class="al-riga al-spazio-3"><i class="al-comune__tondo-10 al-sis__blocco-4" style="--sis-background:{{ r.c }}"></i><span class="al-flessibile">{{ r.n }}</span><b class="al-sis__testo-31 al-testo al-testo--forte">{{ r.v }}</b></span></sc-for>
 </div>
 <span class="al-sis__blocco-19 al-testo al-testo--nota al-testo--tenue">angoli 16 · ora in neretto · una riga per serie, col punto del suo colore · fondo "riquadro"</span>
 </div>

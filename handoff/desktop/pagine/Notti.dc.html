@@ -10,7 +10,6 @@
 <helmet>
 <link href="caratteri.css" rel="stylesheet">
 <script src="componenti/moto.js"></script>
-<style>[data-sc-name^="componenti/"]{display:contents}</style>
 </helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-arch__foto-cella" ref="{{ rifR }}">
@@ -97,7 +96,7 @@
 </div></sc-if>
 </dc-import></sc-if>
 
-<sc-if value="{{ Dtel }}" hint-placeholder-val="{{ false }}"><div class="al-notti__foglio al-notti__blocco-3" style="--notti-padding:{{ Dtel.wPad }}"><div class="al-notti__foglio-dentro al-notti__blocco-4" style="--notti-width:{{ Dtel.wW }};--notti-height:{{ Dtel.wH }};--notti-border-radius:{{ Dtel.wR }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></div></div></sc-if>
+<sc-if value="{{ Dtel }}" hint-placeholder-val="{{ false }}"><div class="al-notti__foglio" style="padding:{{ Dtel.wPad }}"><div class="al-notti__foglio-dentro" style="width:{{ Dtel.wW }};height:{{ Dtel.wH }};border-radius:{{ Dtel.wR }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></div></div></sc-if>
 <sc-if value="{{ Ddesk }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></sc-if>
 </div>
 </sc-if></div>

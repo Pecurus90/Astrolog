@@ -1118,3 +1118,4 @@ una notte che l'archivio non da' dice che non lo chiedo piu' - #141 gruppo 12: l
 test_the_score_fails_only_below_the_reference - ADR 0054: il punteggio e' un rapporto; rinominato test_the_score_is_a_report_and_never_fails, stessa prova del conto
 test_the_frontend_part_runs_exactly_the_hooks_the_backend_part_skips - ADR 0054: i test del backend in tre parti; rinominato test_the_other_parts_run_exactly_the_hooks_the_backend_part_skips, stessa prova
 test_a_broken_style_run_is_not_a_finding - 44.3.2.2.1: un giro ESLint per stile, conti e limiti; rinominato test_a_broken_eslint_run_is_not_a_finding, stessa prova
+test_board_style_leaves_only_the_runtime_rule_and_a_framed_board_takes_its_class - 44.3.2.8.1: la regola del runtime va nel foglio; rinominato test_board_style_leaves_whole_and_a_framed_board_takes_its_class, prova il nuovo comportamento

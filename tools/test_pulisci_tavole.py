@@ -32,6 +32,11 @@ def test_static_into_rule_data_into_custom_property() -> None:
     assert style.kept == "--stat-left:{{ g.x }}px;--n:{{ n }}"
 
 
+def test_a_data_value_on_a_scaled_property_keeps_the_style_whole() -> None:
+    assert pt.split("display:flex;gap:{{ L.gap }}", "stat").rule == ()
+    assert pt.split("color:red;font-size:{{ L.h2 }}", "stat").rule == ()
+
+
 def test_class_added_to_tag_or_written_new() -> None:
     names = pt.Names("al-stat", set())
     markup = '<div class="al-a" style="display:grid"></div><span style="color:red">x</span>'
@@ -56,15 +61,14 @@ def test_style_left_with_only_data_custom_properties() -> None:
     assert rules == {}
 
 
-def test_board_style_leaves_only_the_runtime_rule_and_a_framed_board_takes_its_class() -> None:
+def test_board_style_leaves_whole_and_a_framed_board_takes_its_class() -> None:
     frame = "<style>html,body{margin:0;background:var(--tavola-fondo)}</style>\n"
     text = f"<html>\n<body>\n<x-dc>\n<helmet>\n{frame}</helmet>\n</x-dc></body></html>"
     out = pt.unstyled(text)
     assert out.startswith('<html class="al-tavola">\n<body class="al-tavola">')
     assert "<style>" not in out
-    head = "<html><body><x-dc><helmet><style>" + pt.RUNTIME_STYLE
-    runtime = head + "a{x:y}</style></helmet></x-dc>"
-    assert pt.unstyled(runtime) == head + "</style></helmet></x-dc>"
+    runtime = '<x-dc><helmet><style>[data-sc-name^="componenti/"]{display:contents}</style>'
+    assert pt.unstyled(runtime + "</helmet></x-dc>") == "<x-dc></x-dc>"
 
 
 def test_layer_appended_last() -> None:

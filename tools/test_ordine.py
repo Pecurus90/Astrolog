@@ -365,3 +365,11 @@ def test_rewrite_drops_gone_lines_and_never_adds(tmp_path):
     path.write_text(f"# testa\n{kept}\n{gone}\n", encoding="utf-8")
     assert ordine.rewrite(Counter([kept, new]), path) == 1
     assert path.read_text(encoding="utf-8") == f"# testa\n{kept}\n"
+
+
+def test_a_board_page_shell_is_blank_lines_its_markup_and_code_stay():
+    page = "<!DOCTYPE html>\n<html>\n<body>\n<x-dc>\n<b>x</b>\n</x-dc>\n<script>s</script>"
+    assert ordine.shell_blanked(page) == "\n\n\n\n<b>x</b>\n</x-dc>\n<script>s</script>"
+    assert ordine.shell_blanked("a {}") == "a {}"
+    head = "<x-dc>\n<helmet>\n<link href='a.css'>\n</helmet>\n<b>x</b>"
+    assert ordine.shell_blanked(head) == "\n\n\n\n<b>x</b>"
