@@ -28,7 +28,8 @@ tools/doppioni_contratti.py: contratti (a term of docs/domini naming code that i
 Design's sheets in frontend/src are out of every tool but fogli-severi. The desktop boards are
 ours (Marco 14/12): tavole-foglio (stylelint.severo.json on their sheet), tavole-stili (style=
 and <style> on a board, html-validate), tavole-copie (copied blocks of boards and sheet, jscpd);
-fogli-severi (the same strict rules on every sheet of frontend/src, Design's delivery included).
+fogli-severi (the same strict rules on every sheet of frontend/src, Design's delivery included);
+tavole-codice (the boards' scripts under the app's limits, colours written in code: ESLint).
 With files, only their tools run and only entries on those files compare; without, all of it.
 """
 
@@ -61,7 +62,7 @@ NODE_MODULES = FRONTEND / "node_modules"
 # A touched file among these changes what every tool sees: the whole list compares.
 WHOLE_RUN = re.compile(
     r"^(tools/ordine(_elenco\.txt|\.py)|frontend/(package\.json|knip\.jsonc|"
-    r"eslint\.ordine\.config\.js|stylelint\.(ordine|severo)\.json|htmlvalidate\.tavole\.json)|\.pre-commit-config\.yaml|"
+    r"eslint\.ordine\.config\.js|stylelint\.(ordine|severo)\.json|htmlvalidate\.tavole\.json|eslint\.tavole\.config\.js)|\.pre-commit-config\.yaml|"
     r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice|doppioni_valori|doppioni_testi|doppioni_dati|doppioni_contratti)\.py)$"
 )
 
@@ -158,13 +159,18 @@ def _flagged(lines: list[str], message: dict) -> str:
     return " ".join(source[start:end].split())
 
 
+def _limit(message: dict) -> str:
+    """A limit's rule and message, numbers out: the entry stays while the function grows."""
+    said = message["message"].split(". Maximum")[0]
+    return f"{message['ruleId']} {re.sub(r'\d+', 'N', said)}"
+
+
 def _eslint_entry(path: str, lines: list[str], message: dict) -> Entry:
     """stile and conti by their message's prefix; limiti by rule, numbers out of the text."""
     rule = message.get("ruleId")
     file = relative(path) if rule else path
     if rule in LIMIT_RULES:
-        said = message["message"].split(". Maximum")[0]
-        return Entry("limiti", (file,), f"{rule} {re.sub(r'\d+', 'N', said)}")
+        return Entry("limiti", (file,), _limit(message))
     tool = message["message"].split(":")[0]
     if rule != "no-restricted-syntax" or tool not in {"stile", "conti", "testi"}:
         raise RuntimeError(f"eslint: {message['message']}")
@@ -345,6 +351,31 @@ def board_styles() -> list[Entry]:
     return parse_html_validate(json.loads(output or "[]"))
 
 
+def parse_board_code(report: list[dict]) -> list[Entry]:
+    """Limits as the app's, and colours written in the code (eslint.tavole.config.js)."""
+    entries = []
+    for result in report:
+        lines = Path(result["filePath"]).read_text(encoding="utf-8").splitlines()
+        for message in result["messages"]:
+            rule = message.get("ruleId")
+            if rule in LIMIT_RULES:
+                text = _limit(message)
+            elif rule == "no-restricted-syntax":
+                text = f"colore {_flagged(lines, message)}"[:CALL_TEXT]
+            else:
+                raise RuntimeError(f"eslint: {message['message']}")
+            entries.append(Entry("tavole-codice", (relative(result["filePath"]),), text))
+    return entries
+
+
+def board_code() -> list[Entry]:
+    """The boards' scripts and componenti/*.js under ESLint (eslint-plugin-html)."""
+    command = node("eslint/bin/eslint.js", "--no-config-lookup", "--no-inline-config")
+    command += ["-c", "frontend/eslint.tavole.config.js", "--format", "json"]
+    output = run(command + [f"{BOARDS}/**/*.html", f"{BOARDS}/**/*.js"])
+    return parse_board_code(json.loads(output))
+
+
 def board_copies() -> list[Entry]:
     """Copied blocks in the desktop boards and their sheet (jscpd, as for the app)."""
     with tempfile.TemporaryDirectory() as out:
@@ -362,6 +393,7 @@ TOOLS: dict[str, Tool] = {
     "tavole-stili": board_styles,
     "tavole-copie": board_copies,
     "fogli-severi": app_sheets,
+    "tavole-codice": board_code,
     "jscpd": jscpd,
     "knip": knip,
     "vulture": vulture,
@@ -389,6 +421,7 @@ TOOL_FILES = {
     "tavole-stili": re.compile(rf"^{BOARDS}/.*\.html$"),
     "tavole-copie": re.compile(rf"^{BOARDS}/.*\.(css|html|js)$"),
     "fogli-severi": re.compile(r"^frontend/src/.*\.css$"),
+    "tavole-codice": re.compile(rf"^{BOARDS}/.*\.(html|js)$"),
     "jscpd": re.compile(
         r"^(backend/astrolog/.*\.(py|sql)|frontend/src/.*\.(ts|tsx|css)|tools/.*\.py|"
         r"backend/tests/test_pipeline_.*\.py)$"

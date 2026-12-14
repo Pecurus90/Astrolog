@@ -218,6 +218,23 @@ def test_a_style_on_a_board_names_its_text_without_the_line():
     )
 
 
+def test_board_code_keeps_a_colour_and_drops_a_limit_s_numbers():
+    board = "handoff/desktop/pagine/componenti/tema.js"
+    lines = (Path(ROOT) / board).read_text(encoding="utf-8").splitlines()
+    row = next(i for i, text in enumerate(lines) if "'#" in text)
+    start = lines[row].index("'#")
+    colour = {"ruleId": "no-restricted-syntax", "line": row + 1, "column": start + 1}
+    colour |= {"endLine": row + 1, "endColumn": start + 10, "message": "colore: x"}
+    limit = {"ruleId": "complexity", "message": "Function 'f' has a complexity of 12. Maximum 10."}
+    entries = ordine.parse_board_code(
+        [{"filePath": ROOT + "/" + board, "messages": [colour, limit]}]
+    )
+    assert [entry.text for entry in entries] == [
+        "colore " + lines[row][start : start + 9],
+        "complexity Function 'f' has a complexity of N",
+    ]
+
+
 def test_a_new_entry_and_a_gone_one_are_both_red():
     baseline = Counter(
         [_line("knip", ("a.ts",), "exports x"), _line("knip", ("a.ts",), "exports y")]
