@@ -11,7 +11,7 @@
 <helmet>
 <link href="caratteri.css" rel="stylesheet">
 <link href="astrolog.css" rel="stylesheet">
-<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0;background:#0d0d10}a{color:inherit;text-decoration:none}</style>
+<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0;background:#0d0d10}@layer tavola{a{color:inherit;text-decoration:none}}</style>
 </helmet>
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
 <div data-modo="scuro" style="width:{{ L.W }};min-height:100vh;box-sizing:border-box;background:var(--telaio);color:var(--testo);font-family:var(--carattere);display:flex;flex-direction:column">

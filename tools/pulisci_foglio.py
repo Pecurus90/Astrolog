@@ -23,6 +23,7 @@ from pathlib import Path
 import aspetto
 import purezza_css
 from ordine import FRONTEND, node, run
+from purezza_tavole import RUNTIME_STYLE
 from voce import ROOT
 
 SHEET = ROOT / "handoff" / "desktop" / "pagine" / "astrolog.css"
@@ -38,6 +39,10 @@ NEW_TOKENS_NOTE = (
     "/* v139 pulito (piano 44.3.2.8): misure e colori fuori scala, scritti una volta */"
 )
 COLOR_BASES = {(0, 0, 0): "nero", (255, 255, 255): "bianco"}
+# unlayered styles beat every layer (CSS Cascade 5, 6.4.4): a board's reset goes under the sheet
+BOARD_STYLE = re.compile(r"<style>(?![^<]*@layer tavola\{)(.*?)</style>", re.S)
+# the sheet never styles html or body: their rules have nothing to lose to it
+FRAME_RULE = re.compile(r"(?<![\w-])(?:html|body)(?:\s*,\s*(?:html|body))*\s*\{[^{}]*\}")
 
 
 @dataclass(frozen=True)
@@ -266,6 +271,32 @@ def _board_facts(sheet: Path, out: Path) -> list[Path]:
     return [met, listed, worn, held]
 
 
+def _layered(found: re.Match[str]) -> str:
+    """The board frame (html, body) and the runtime's rule stay unlayered, as they were."""
+    text = found.group(1)
+    runtime = RUNTIME_STYLE if RUNTIME_STYLE in text else ""
+    text = text.replace(RUNTIME_STYLE, "")
+    frame = "".join(m.group(0) for m in FRAME_RULE.finditer(text))
+    rest = FRAME_RULE.sub("", text)
+    layered = f"@layer tavola{{{rest}}}" if rest.strip() else ""
+    return f"<style>{runtime}{frame}{layered}</style>"
+
+
+def layer_boards(folder: Path) -> int:
+    """Each board's own <style> into the lowest layer, under the sheet's; boards changed."""
+    changed = 0
+    for board in [*folder.glob("*.html"), *folder.glob("componenti/*.html")]:
+        text = board.read_text(encoding="utf-8")
+        # a board without the sheet (the transit map over Leaflet) has nothing to go under
+        if "astrolog.css" not in text and '<dc-import name="componenti/' not in text:
+            continue
+        layered = BOARD_STYLE.sub(_layered, text)
+        if layered != text:
+            board.write_text(layered, encoding="utf-8", newline="")
+            changed += 1
+    return changed
+
+
 def _merge(sheet: Path, facts: list[Path], out: Path, suspects: Path | None = None) -> str:
     """tools/fattorizza.mjs on the sheet, in place; the losers of its cascade when asked."""
     met, listed, worn, held = facts
@@ -273,6 +304,7 @@ def _merge(sheet: Path, facts: list[Path], out: Path, suspects: Path | None = No
     files = [sheet, met, listed, merged, worn, held, *([suspects] if suspects else [])]
     report = run([*ENGINE_CALL, "scrivi", *(str(f) for f in files)], ok_codes=(0,))
     sheet.write_bytes(merged.read_bytes())
+    layer_boards(sheet.parent)
     return report
 
 

@@ -182,6 +182,56 @@ def test_a_theme_home_stays_whole_with_its_comments(tmp_path):
     assert ":root { --a: 1px; /* nota */ }" in out
 
 
+def _layer_of(out: str, text: str) -> str:
+    at = out.index(text)
+    return out[:at].rsplit("@layer ", 1)[1].split(" ", 1)[0]
+
+
+def test_a_page_class_sits_above_the_pieces_and_drops_their_classes(tmp_path):
+    # Cascade 5, 6.4: a later layer wins whatever the specificity, the block can go
+    sheet = ".b--m { min-width: 2px; }\n.b.b--m.al-plan__c-1 { min-width: 4px; }\n"
+    out = _factored(tmp_path, sheet, [[0, 1]])
+    assert out.startswith("@layer tavola, pezzi, pagine, telefono;")
+    assert _layer_of(out, "min-width: 4px") == "pagine"
+    assert ".b--m.al-plan__c-1 { min-width: 4px; }" in out
+
+
+def test_a_piece_that_beat_a_page_climbs_to_its_layer(tmp_path):
+    # .t comes later at equal weight: it wins in the source and must still win
+    sheet = ".al-plan__c-1 { white-space: nowrap; }\n.t { text-wrap: pretty; color: red; }\n"
+    out = _factored(tmp_path, sheet, [[0, 1]])
+    assert _layer_of(out, "text-wrap: pretty") == "pagine"
+    assert _layer_of(out, "color: red") == "pezzi"
+
+
+def test_two_tags_never_meet_and_two_numbered_classes_are_two_elements(tmp_path):
+    sheet = "select.t { color: red; }\n.s > span { color: blue; }\nselect.t--x { color: red; }\n"
+    assert _factored(tmp_path, sheet, pages=[["t", "t--x", "s"]]).count("color: red") == 1
+    sheet = ".b.al-plan__c-1 { gap: 0; }\n.b.al-plan__c-2 { gap: 1px; }\n"
+    sheet += ".b.al-plan__c-3 { gap: 0; }\n"
+    page = ["b", "al-plan__c-1", "al-plan__c-2", "al-plan__c-3"]
+    out = _factored(tmp_path, sheet, pages=[page])
+    assert out.count("gap: 0") == 1
+
+
+def test_a_board_style_goes_under_the_sheet_once(tmp_path):
+    # html and body stay out, against the runtime's styles; a board without the sheet is left
+    board, plain = tmp_path / "t.dc.html", tmp_path / "m.html"
+    text = '<link href="astrolog.css"><style>html,body{margin:0}a{color:inherit}</style>'
+    board.write_text(text, encoding="utf-8")
+    plain.write_text("<style>a{color:red}</style>", encoding="utf-8")
+    piece = tmp_path / "componenti" / "p.dc.html"
+    piece.parent.mkdir()
+    runtime = f'<link href="astrolog.css"><style>{pf.RUNTIME_STYLE}</style>'
+    piece.write_text(runtime, encoding="utf-8")
+    assert pf.layer_boards(tmp_path) == 1
+    assert piece.read_text(encoding="utf-8") == runtime
+    assert pf.layer_boards(tmp_path) == 0
+    layered = "<style>html,body{margin:0}@layer tavola{a{color:inherit}}</style>"
+    assert board.read_text(encoding="utf-8") == '<link href="astrolog.css">' + layered
+    assert plain.read_text(encoding="utf-8") == "<style>a{color:red}</style>"
+
+
 def test_a_style_is_the_same_only_when_every_property_is():
     before = {"t": {"scuro": {"/a": "color:red;gap:0||||"}, "chiaro": {}}}
     after = {"t": {"scuro": {"/a": "color:blue;gap:0||||"}, "chiaro": {}}}

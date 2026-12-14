@@ -43,7 +43,8 @@ const contextOf = (node) => {
   const chain = [];
   for (let at = node.parent; at && at.type !== "root"; at = at.parent) {
     if (at.type !== "atrule" || !GROUPING.has(at.name)) return null;
-    chain.unshift(`@${at.name} ${at.params}`);
+    // the layers are worked out again on every run
+    if (at.name !== "layer") chain.unshift(`@${at.name} ${at.params}`);
   }
   return chain;
 };
@@ -180,7 +181,7 @@ function setBy(prop) {
   if (!setSeen.has(prop)) {
     const all = new Set([prop]);
     const universe = [...KNOWN, ...Object.values(SETS).flat(), ...SHORTHANDS];
-    for (let grew = true; grew; ) {
+    for (let grew = true; grew;) {
       grew = false;
       for (const other of universe) {
         if (!all.has(other) && [...all].some((p) => sets(p, other))) {
@@ -205,7 +206,8 @@ function related(first, second) {
   if (!relatedSeen.has(key)) {
     const mine = setBy(first);
     const shared = [...setBy(second)].some((p) => mine.has(p));
-    const sides = (logical(first) || logical(second)) && family(first) === family(second);
+    const sides =
+      (logical(first) || logical(second)) && family(first) === family(second);
     relatedSeen.set(key, shared || sides);
   }
   return relatedSeen.get(key);
@@ -228,6 +230,7 @@ function describe(text) {
   const selector = parser().astSync(text).first;
   const subject = lastCompound(selector);
   const classes = subject.filter((n) => n.type === "class").map((n) => n.value);
+  const tag = subject.find((n) => n.type === "tag")?.value.toLowerCase() ?? "";
   const element = subject
     .filter(isElement)
     .map((n) => n.value.replace(/^:+/, "::"))
@@ -260,7 +263,16 @@ function describe(text) {
   const needs = [
     ...text.replace(/:not\([^)]*\)/g, "").matchAll(/\.([\w-]+)/g),
   ].map((m) => m[1]);
-  return { text, classes, element, reference, query: query.trim(), spec, needs };
+  return {
+    text,
+    classes,
+    tag,
+    element,
+    reference,
+    query: query.trim(),
+    spec,
+    needs,
+  };
 }
 
 // the purity check's count (tools/purezza_css.py, specificity): classes, attributes, states
@@ -275,7 +287,8 @@ function counted(selector) {
 const MAX_COUNTED = 3;
 
 // a class worn only with another of its compound adds nothing to what the compound matches:
-// the block beside its modifier (BEM, en.bem.info), or what the boards always show together
+// the block beside its modifier (BEM, en.bem.info), what the boards always show together, or
+// anything beside the numbered class the export gives one element
 function lighter(text, worn) {
   if (counted(text) <= MAX_COUNTED) return text;
   return parser((root) => {
@@ -294,7 +307,8 @@ function lighter(text, worn) {
           const implied = others.some((o) =>
             o.value in worn
               ? worn[o.value].includes(node.value)
-              : o.value.startsWith(`${node.value}--`),
+              : o.value.startsWith(`${node.value}--`) ||
+                (NUMBERED.test(o.value) && !NUMBERED.test(node.value)),
           );
           if (implied) node.remove();
         }
@@ -400,7 +414,7 @@ function groupsOf(items, atoms) {
     const item = items[atom.item];
     const slot = item.own
       ? `#${atom.item}`
-      : `${atom.band}\u0000${item.context}\u0000${atom.key}`;
+      : `${atom.layer}\u0000${atom.band}\u0000${item.context}\u0000${atom.key}`;
     if (!owners.has(slot)) owners.set(slot, []);
     owners.get(slot).push(atom);
   }
@@ -410,7 +424,7 @@ function groupsOf(items, atoms) {
     const selectors = [...new Set(mine.map((a) => a.selector))].sort();
     const name = item.own
       ? slot
-      : `${mine[0].band}\u0000${item.context}\u0000${selectors.join(",")}`;
+      : `${mine[0].layer}\u0000${mine[0].band}\u0000${item.context}\u0000${selectors.join(",")}`;
     if (!groups.has(name)) {
       groups.set(name, {
         name,
@@ -419,6 +433,7 @@ function groupsOf(items, atoms) {
         selectors,
         atoms: [],
         context: item.context,
+        layer: mine[0].layer,
       });
     }
     groups.get(name).atoms.push(...mine);
@@ -442,10 +457,55 @@ function meetingsOf(path, list) {
   return pairs;
 }
 
-function cascadeEdges(items, atoms, described, meet) {
-  // each pair that can fight over one element keeps its winner: by specificity when the
-  // rewritten selectors still tell them apart the same way, else by order (loser first)
-  // properties that can override one another, even through a third, share a bucket
+// cascade layers (CSS Cascade 5, 6.4): the boards' own <style>, the standard pieces, the
+// pages and composites; a later layer wins whatever the specificity
+const LAYERS = ["tavola", "pezzi", "pagine", "telefono"];
+const NUMBERED = /__[a-z-]+-\d+$/;
+const PAGE_BLOCKS = new Set(
+  [
+    "arch",
+    "attr",
+    "avvio",
+    "cerca",
+    "comune",
+    "conf",
+    "crediti",
+    "dash",
+    "imp",
+    "meteo",
+    "misure",
+    "notti",
+    "piano",
+    "plan",
+    "prog",
+    "ric",
+    "sel",
+    "sel2",
+    "sis",
+    "stat",
+    "torre",
+  ].map((b) => `al-${b}`),
+);
+// the phone overrides the desktop: a layer of its own, on top
+const startLayer = (items, a) =>
+  PHONE.test(`${items[a.item].context} ${a.origin}`) ? 3 : nameLayer(a.origin);
+// a page's class: a numbered element of the export, a composite (al-c-), a page block
+function nameLayer(selector) {
+  const page = (selector.match(/\.[\w-]+/g) ?? []).some((c) => {
+    const name = c.slice(1);
+    const block = name.split(/__|--/)[0];
+    return (
+      NUMBERED.test(name) || block.startsWith("al-c-") || PAGE_BLOCKS.has(block)
+    );
+  });
+  return page ? 2 : 1;
+}
+const layerKey = (items, a) =>
+  items[a.item].own ? `#${a.item}` : `${a.item}|${a.index}|${a.origin}`;
+
+// what can fight over one element: properties that override one another, even through a
+// third, share a bucket
+function bucketsOf(atoms, described) {
   const props = [...new Set(atoms.map((a) => a.plain))];
   const root = new Map(props.map((p) => [p, p]));
   const find = (p) => (root.get(p) === p ? p : find(root.get(p)));
@@ -459,11 +519,65 @@ function cascadeEdges(items, atoms, described, meet) {
     if (!buckets.has(name)) buckets.set(name, []);
     buckets.get(name).push(atom);
   }
-  const edges = [];
-  const reversed = new Set();
-  for (const bucket of buckets.values()) {
+  return [...buckets.values()];
+}
+
+// each declaration starts in the layer of its selector's name and climbs to the layer of
+// every declaration it beat in the source: no winner ever ends below its loser
+const CLIMBS = [];
+function layersOf(items, atoms, described, meet) {
+  const layer = new Map();
+  for (const a of atoms) {
+    const k = layerKey(items, a);
+    layer.set(k, Math.max(layer.get(k) ?? 0, startLayer(items, a)));
+  }
+  const wins = [];
+  for (const bucket of bucketsOf(atoms, described)) {
     for (let i = 0; i < bucket.length; i++) {
       for (let j = i + 1; j < bucket.length; j++) {
+        const [a, b] = before(bucket[i], bucket[j])
+          ? [bucket[i], bucket[j]]
+          : [bucket[j], bucket[i]];
+        if (a.key === b.key && a.origin === b.origin) continue;
+        if (a.plain === b.plain && a.value === b.value) continue;
+        if (!related(a.plain, b.plain)) continue;
+        if (!mayMeet(a.origin, b.origin, described, meet)) continue;
+        const was = compare(
+          described.get(a.origin).spec,
+          described.get(b.origin).spec,
+        );
+        const [loser, winner] = was > 0 ? [b, a] : [a, b];
+        wins.push([
+          layerKey(items, winner),
+          layerKey(items, loser),
+          `${winner.origin} {${winner.key}} > ${loser.origin} {${loser.key}}`,
+        ]);
+      }
+    }
+  }
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const [w, l, said] of wins) {
+      if (layer.get(w) < layer.get(l)) {
+        layer.set(w, layer.get(l));
+        CLIMBS.push(said);
+        changed = true;
+      }
+    }
+  }
+  return layer;
+}
+
+function cascadeEdges(items, atoms, described, meet) {
+  // each pair that can fight over one element keeps its winner: across layers by the layer,
+  // within one by specificity when the rewritten selectors still tell them apart the same
+  // way, else by order (loser first)
+  const edges = [];
+  const reversed = new Set();
+  for (const bucket of bucketsOf(atoms, described)) {
+    for (let i = 0; i < bucket.length; i++) {
+      for (let j = i + 1; j < bucket.length; j++) {
+        if (bucket[i].layer !== bucket[j].layer) continue;
         const [a, b] = before(bucket[i], bucket[j])
           ? [bucket[i], bucket[j]]
           : [bucket[j], bucket[i]];
@@ -486,6 +600,10 @@ function cascadeEdges(items, atoms, described, meet) {
         const [loser, winner] = was > 0 ? [b, a] : [a, b];
         const nowWinner = now === 0 ? null : now > 0 ? a : b;
         if (nowWinner === loser) {
+          if (process.env.FATTORIZZA_PERCHE)
+            CLIMBS.push(
+              `inverte: ${winner.selector} {${winner.key}} < ${loser.selector} {${loser.key}}`,
+            );
           for (const atom of [a, b])
             if (atom.origin !== atom.selector) reversed.add(atom.origin);
           continue;
@@ -514,11 +632,21 @@ function mayMeet(first, second, described, meet) {
     return true;
   const a = described.get(first);
   const b = described.get(second);
-  if (!a.classes.length || !b.classes.length) return true;
+  // one element has one tag: a <select> is never a <span>
+  if (a.tag && b.tag && a.tag !== b.tag) return false;
+  // a subject without class was measured on the boards too: only a closed piece is left
+  if (!a.classes.length || !b.classes.length)
+    return HIDDEN.some((set) =>
+      [...a.needs, ...b.needs].every((c) => set.has(c)),
+    );
   // an element of the source no board shows open (a menu, a closed tab) may wear both
   const both = [...a.classes, ...b.classes];
   if (HIDDEN.some((set) => both.every((c) => set.has(c)))) return true;
   if (!a.classes.some((c) => b.classes.includes(c))) return false;
+  // the export numbers each element's own class: two numbers, two elements
+  const own = (d) => d.classes.filter((c) => NUMBERED.test(c));
+  if (own(a).length && own(b).length && !own(a).some((c) => own(b).includes(c)))
+    return false;
   // the app shows one page at a time, drawn from its board: classes no board holds together
   // never meet
   if (!PAGES) return true;
@@ -535,8 +663,9 @@ function specificityEdges(groups, described, dropped) {
     for (const s of g.selectors) {
       const d = described.get(s);
       if (!d.reference) continue;
-      if (!byReference.has(d.reference)) byReference.set(d.reference, []);
-      byReference.get(d.reference).push([g.id, d.spec, s]);
+      const at = `${g.layer}\u0000${d.reference}`;
+      if (!byReference.has(at)) byReference.set(at, []);
+      byReference.get(at).push([g.id, d.spec, s]);
     }
   }
   const edges = [];
@@ -649,7 +778,12 @@ function splitOne(groups, cycle, byPair, dropped) {
         .filter((a) => a.origin !== a.selector)
         .map((a) => a.origin),
     );
-    if (lightened.length) throw new KeepSelectors(lightened);
+    if (lightened.length) {
+      CLIMBS.push(
+        `ciclo: ${cycle.map((id) => groups[id].selectors.join(", ")).join(" -> ")}`,
+      );
+      throw new KeepSelectors(lightened);
+    }
     throw new Error(
       `ciclo senza gruppi da dividere: ${cycle.map((id) => groups[id].selectors[0])}`,
     );
@@ -731,7 +865,7 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
   for (const item of items) for (const s of item.selectors) know(s);
   const meet = meetingsOf(meetingsPath, list);
   // a rewritten selector that would turn a winner into a loser keeps its old form
-  let atoms, cascade;
+  let atoms, cascade, layers;
   for (;;) {
     for (const item of items) {
       item.origins ??= item.selectors;
@@ -741,6 +875,8 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
       item.selectors.forEach(know);
     }
     atoms = atomsOf(items);
+    layers ??= layersOf(items, atoms, described, meet);
+    for (const atom of atoms) atom.layer = layers.get(layerKey(items, atom));
     const found = cascadeEdges(items, atoms, described, meet);
     cascade = found.edges;
     if (!found.reversed.size) break;
@@ -769,13 +905,22 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
       items.flatMap((i) => i.origins.filter((s, k) => s !== i.selectors[k])),
     ).size,
     selettori_tenuti: [...kept],
+    saliti: Object.entries(
+      Object.groupBy(
+        atoms.filter((a) => a.layer > startLayer(items, a)),
+        (a) => a.origin,
+      ),
+    ).length,
     archi_cascata: cascadeCount,
     archi_specificita: edges.length - cascadeCount,
   };
   emit(root, items, fixed, trailing, groups, sorted, inside, out);
   process.stdout.write(JSON.stringify(report, null, 1) + "\n");
   if (process.env.FATTORIZZA_PERCHE)
-    process.stdout.write(why(groups, edges).join("\n") + "\n");
+    process.stdout.write(
+      [...why(groups, edges), ...CLIMBS.map((c) => `sale: ${c}`)].join("\n") +
+        "\n",
+    );
   if (SUSPECTS_OUT)
     writeFileSync(SUSPECTS_OUT, JSON.stringify(suspects(cascade, items)));
 
@@ -810,12 +955,16 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
 function suspects(cascade, items) {
   const classes = new Set(
     items.flatMap((i) =>
-      i.origins.flatMap((s) => [...s.matchAll(/\.(al-[\w-]+)/g)].map((m) => m[1])),
+      i.origins.flatMap((s) =>
+        [...s.matchAll(/\.(al-[\w-]+)/g)].map((m) => m[1]),
+      ),
     ),
   );
   const bases = new Set([...classes].filter((c) => !/__|--/.test(c)));
   const own = (s) =>
-    [...s.matchAll(/\.(al-[\w-]+)/g)].some((m) => !bases.has(m[1].split(/__|--/)[0]));
+    [...s.matchAll(/\.(al-[\w-]+)/g)].some(
+      (m) => !bases.has(m[1].split(/__|--/)[0]),
+    );
   const seen = new Map();
   for (const [loser] of cascade) {
     const s = loser.origin;
@@ -825,7 +974,8 @@ function suspects(cascade, items) {
     // an element no board shows open could still need it
     const subject = describe(s).classes;
     if (HIDDEN.some((set) => subject.every((c) => set.has(c)))) continue;
-    if (/(^|[^:]):(?!:)/.test(s.replace(/:(where|is|not|has)\(/g, "("))) continue;
+    if (/(^|[^:]):(?!:)/.test(s.replace(/:(where|is|not|has)\(/g, "(")))
+      continue;
     const key = `${s}\u0000${loser.prop}`;
     if (!seen.has(key))
       seen.set(key, { s, p: loser.prop, longhands: [...setBy(loser.plain)] });
@@ -945,9 +1095,9 @@ function mergeBack(groups, edges) {
   };
   for (const g of groups) {
     if (g.own) continue;
-    add(`s\u0000${g.context}\u0000${g.selectors.join(",")}`, g);
+    add(`s\u0000${g.layer}\u0000${g.context}\u0000${g.selectors.join(",")}`, g);
     for (const key of new Set(g.atoms.map((a) => a.key)))
-      add(`k\u0000${g.context}\u0000${key}`, g);
+      add(`k\u0000${g.layer}\u0000${g.context}\u0000${key}`, g);
   }
   let merged = 0;
   for (const ids of candidates.values()) {
@@ -981,10 +1131,16 @@ function emit(root, items, fixed, trailing, groups, sorted, inside, out) {
   for (const node of fixed)
     if (!["charset", "import"].includes(node.name))
       outRoot.append(node.clone());
+  outRoot.append(postcss.atRule({ name: "layer", params: LAYERS.join(", ") }));
+  const blocks = LAYERS.map((name) =>
+    postcss.atRule({ name: "layer", params: name, nodes: [] }),
+  );
+  for (const block of blocks.slice(1)) outRoot.append(block);
   const told = new Set();
   for (const id of sorted.done) {
     const g = groups[id];
     const item = items[g.item];
+    const into = blocks[g.layer];
     const rule = g.own ? item.node.clone() : emitRule(g, inside.get(id) ?? []);
     let holder = rule;
     for (const at of [...item.contextChain].reverse()) {
@@ -1000,16 +1156,18 @@ function emit(root, items, fixed, trailing, groups, sorted, inside, out) {
       if (told.has(from)) continue;
       told.add(from);
       for (const text of items[from].comments)
-        outRoot.append(postcss.comment({ text }));
+        into.append(postcss.comment({ text }));
     }
-    outRoot.append(holder);
+    into.append(holder);
   }
   for (const text of trailing) outRoot.append(postcss.comment({ text }));
   outRoot.walk((n) => {
-    n.raws.before = n.parent === outRoot ? "\n" : " ";
-    if (n.type === "rule" || n.type === "atrule") n.raws.between = " ";
+    n.raws.before =
+      n.parent === outRoot || blocks.includes(n.parent) ? "\n" : " ";
+    if (n.type === "rule" || n.type === "atrule")
+      n.raws.between = n.nodes ? " " : "";
     if (n.nodes) {
-      n.raws.after = " ";
+      n.raws.after = blocks.includes(n) ? "\n" : " ";
       n.raws.semicolon = true;
     }
   });

@@ -10,7 +10,7 @@
 <helmet>
 <link href="caratteri.css" rel="stylesheet">
 <script src="componenti/moto.js"></script>
-<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}a{color:inherit;text-decoration:none}a:hover{opacity:.85}button{font:inherit;color:inherit}@keyframes skPulse{0%,100%{opacity:1}50%{opacity:.45}}@keyframes alIn{from{opacity:0;transform:translateY(14px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+<style>[data-sc-name^="componenti/"]{display:contents}html,body{margin:0}@layer tavola{a{color:inherit;text-decoration:none}a:hover{opacity:.85}button{font:inherit;color:inherit}@keyframes skPulse{0%,100%{opacity:1}50%{opacity:.45}}@keyframes alIn{from{opacity:0;transform:translateY(14px)}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}}</style>
 </helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-arch__foto-cella" ref="{{ rifR }}">
