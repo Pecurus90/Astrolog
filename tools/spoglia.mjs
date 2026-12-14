@@ -13,18 +13,26 @@ const postcss = (await load("postcss")).default;
 const parser = (await load("postcss-selector-parser")).default;
 
 // the standard pieces of the sheet, one per kind of thing
-export const PIECES = [
-  "al-bottone",
-  "al-scelta__voce",
-  "al-pillola",
-  "al-campo",
-  "al-tendina",
-  "al-segno",
-  "al-interruttore",
-];
 // what a piece looks like; place (width, margin, grid, position, flex) stays with the page
-export const LOOK =
+const CONTROL =
   /^(color|background(-[\w-]+)?|border(-[\w-]+)?|box-shadow|outline(-[\w-]+)?|padding(-[\w-]+)?|height|min-height|font-(size|weight)|letter-spacing|line-height|text-transform|text-decoration(-[\w-]+)?)$/;
+// a text's colour often says a state (the current page): it stays with the page
+const TYPE = /^(font-(size|weight)|letter-spacing|line-height|text-transform)$/;
+const CARD =
+  /^(background(-[\w-]+)?|border(-[\w-]+)?|box-shadow|padding(-[\w-]+)?)$/;
+export const PIECES = {
+  "al-bottone": CONTROL,
+  "al-scelta__voce": CONTROL,
+  "al-pillola": CONTROL,
+  "al-campo": CONTROL,
+  "al-tendina": CONTROL,
+  "al-segno": CONTROL,
+  "al-interruttore": CONTROL,
+  "al-testo": TYPE,
+  "al-tessera": CARD,
+  "al-riquadro": CARD,
+  "al-pannello": CARD,
+};
 const PAGE = /^al-([a-z]+__|c-[a-z-]+__)/;
 const PHONE = /data-formato="?telefono|--tel\b/;
 
@@ -49,17 +57,20 @@ function subject(selector) {
   return { classes, pseudoElement };
 }
 
-export function onPiece(selector, worn) {
-  // true when the styled element wears a page class and is a standard piece
-  if (PHONE.test(selector)) return false;
+export function piecesOf(selector, worn) {
+  // the standard pieces the styled element is, when it also wears a page class
+  if (PHONE.test(selector)) return [];
   const { classes, pseudoElement } = subject(selector);
-  if (pseudoElement) return false;
-  const page = classes.filter((c) => PAGE.test(c) && !PIECES.includes(c));
-  if (!page.length) return false;
+  if (pseudoElement) return [];
+  const page = classes.filter((c) => PAGE.test(c) && !(c in PIECES));
+  if (!page.length) return [];
   const wears = new Set(classes);
   for (const c of page) for (const w of worn[c] ?? []) wears.add(w);
-  return PIECES.some((p) => wears.has(p));
+  return Object.keys(PIECES).filter((p) => wears.has(p));
 }
+
+const isLook = (pieces) => (n) =>
+  n.type === "decl" && pieces.some((p) => PIECES[p].test(n.prop));
 
 export function strip(css, worn) {
   const root = postcss.parse(css);
@@ -67,25 +78,24 @@ export function strip(css, worn) {
   root.walkRules((rule) => {
     if (rule.parent.type === "atrule" && rule.parent.name === "keyframes")
       return;
-    const hit = rule.selectors.filter((s) => onPiece(s, worn));
-    if (!hit.length) return;
-    const looks = rule.nodes.filter(
-      (n) => n.type === "decl" && LOOK.test(n.prop),
-    );
-    if (!looks.length) return;
-    const rest = rule.selectors.filter((s) => !hit.includes(s));
-    if (rest.length) {
-      const bare = rule.clone({ selectors: hit });
-      bare.nodes
-        .filter((n) => n.type === "decl" && LOOK.test(n.prop))
-        .forEach((n) => n.remove());
-      rule.selectors = rest;
-      if (bare.nodes.some((n) => n.type === "decl")) rule.after(bare);
-    } else {
-      looks.forEach((n) => n.remove());
-      if (!rule.nodes.some((n) => n.type === "decl")) rule.remove();
+    const groups = new Map();
+    const rest = [];
+    for (const s of rule.selectors) {
+      const pieces = piecesOf(s, worn);
+      const key = pieces.join(" ");
+      if (!pieces.length || !rule.nodes.some(isLook(pieces))) rest.push(s);
+      else groups.set(key, [...(groups.get(key) ?? []), s]);
     }
-    dropped += looks.length * hit.length;
+    if (!groups.size) return;
+    for (const [key, selectors] of [...groups].reverse()) {
+      const bare = rule.clone({ selectors });
+      const looks = bare.nodes.filter(isLook(key.split(" ")));
+      dropped += looks.length * selectors.length;
+      looks.forEach((n) => n.remove());
+      if (bare.nodes.some((n) => n.type === "decl")) rule.after(bare);
+    }
+    if (rest.length) rule.selectors = rest;
+    else rule.remove();
   });
   return { css: root.toString(), dropped };
 }
