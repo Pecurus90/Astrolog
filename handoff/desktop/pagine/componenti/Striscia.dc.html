@@ -10,7 +10,7 @@
 <helmet><style>[data-sc-name^="componenti/"]{display:contents}</style></helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
-<sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-striscia__blocco-2" ref="{{ rif }}" role="tablist" aria-label="{{ etichetta }}" style="--n:{{ n }};display:{{ dDisp }};padding-bottom:{{ dPb }}">
+<sc-if value="{{ desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-striscia__blocco-2" ref="{{ rif }}" role="tablist" aria-label="{{ etichetta }}" style="--n:{{ n }};display:{{ dDisp }};--striscia-sotto:{{ dPb }}">
 <sc-if value="{{ intest }}" hint-placeholder-val="{{ true }}"><span class="al-comune__blocco-6 al-testo al-testo--nota al-testo--tenue" style="grid-column:span {{ nOre }}">ora per ora</span><sc-if value="{{ nTend }}" hint-placeholder-val="{{ true }}"><span class="al-comune__blocco-6 al-testo al-testo--nota al-testo--tenue" style="grid-column:span {{ nTend }}">tendenza</span></sc-if></sc-if>
 <sc-for list="{{ tiles }}" as="n" hint-placeholder-count="7"><a class="al-c-striscia__colonna-1" role="tab" aria-selected="{{ n.sel }}" onClick="{{ n.on }}" style="width:{{ dW }};flex:{{ dFlex }};background:{{ n.bg }};color:{{ n.fg }};border:1.5px dashed {{ n.dash }};box-shadow:{{ n.ring }}">
 <span class="al-riga al-riga--base al-tra al-spazio-2"><b class="al-testo al-testo--medio al-testo--forte al-testo--di-fila">{{ n.day }}</b><span class="al-testo al-testo--nota" style="color:{{ n.mu }}">{{ n.tag }}</span></span>

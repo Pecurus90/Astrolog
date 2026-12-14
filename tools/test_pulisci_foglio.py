@@ -259,6 +259,93 @@ def test_a_page_class_on_a_piece_keeps_its_place_and_loses_its_look(tmp_path):
     assert ".al-bottone { padding: 0; }" in text
 
 
+def _ordered(tmp_path: Path, sheet: str, elements: list[list[str]] | None = None) -> str:
+    source, out = tmp_path / "a.css", tmp_path / "b.css"
+    source.write_text(sheet, encoding="utf-8")
+    command = ["node", str(ROOT / "tools" / "ordina_foglio.mjs"), str(source), str(out)]
+    if elements is not None:
+        worn = tmp_path / "elements.json"
+        worn.write_text(json.dumps(elements), encoding="utf-8")
+        command.append(str(worn))
+    said = subprocess.run(command, check=True, capture_output=True, text=True).stdout
+    (tmp_path / "said.txt").write_text(said, encoding="utf-8")
+    return out.read_text(encoding="utf-8")
+
+
+def test_items_under_two_variants_no_element_wears_together_never_hold_each_other(tmp_path):
+    # one block is never nested in itself: .v under .s--a is never .v under .s--b
+    sheet = ".s--a .v { gap: 0; }\n.s--b .v { gap: 2px; }\n.p .s--a .v { color: blue; }\n"
+    sheet += ".s--a .v, .p .q .r .z { gap: 4px; }\n"
+    worn = [["s--a"], ["s--b"], ["v"], ["p"], ["q"], ["r"], ["z"]]
+    assert _ordered(tmp_path, sheet, worn).startswith(".s--a .v { gap: 4px; }\n")
+
+
+def test_a_class_set_by_the_board_code_counts_as_written(tmp_path):
+    board = tmp_path / "a.html"
+    board.write_text(
+        "<div class=\"al-x {{ on ? 'al-y' : '' }}\"></div>"
+        "<script>ce('span', { className: 'al-c-t__badge al-z' })</script>",
+        encoding="utf-8",
+    )
+    assert aspetto._written(board) == [{"al-x", "al-y"}, {"al-c-t__badge", "al-z"}]
+
+
+def test_rules_whose_classes_no_element_wears_together_never_hold_each_other(tmp_path):
+    sheet = ".b { gap: 0; }\n.c { gap: 2px; }\n.p .b { color: blue; }\n"
+    sheet += ".b, .p .q .r { gap: 4px; }\n"
+    out = _ordered(tmp_path, sheet, [["b"], ["c"], ["p"], ["q"], ["r"]])
+    assert out.startswith(".b { gap: 4px; }\n")
+    assert "0 doppi uniti a forza" in (tmp_path / "said.txt").read_text(encoding="utf-8")
+    _ordered(tmp_path, sheet, [["b", "c"]])
+    assert "1 doppi uniti a forza" in (tmp_path / "said.txt").read_text(encoding="utf-8")
+
+
+def test_a_lighter_selector_moves_before_a_heavier_one_on_the_same_element(tmp_path):
+    # stylelint no-descending-specificity: .p .a before .a; specificity wins, order free
+    out = _ordered(tmp_path, "@layer x {\n.p .a { color: red; }\n.a { color: blue; }\n}\n")
+    assert out.index(".a { color: blue; }") < out.index(".p .a")
+
+
+def test_equal_selectors_setting_one_property_keep_their_order(tmp_path):
+    # .b after .p .a would put .a before .p .a, but .b and .a of equal weight both set margin
+    sheet = ".p .a { gap: 0; }\n.b { margin-top: 0; }\n.a { margin: 4px; }\n"
+    out = _ordered(tmp_path, sheet)
+    assert out.index(".b {") < out.index(".a {") < out.index(".p .a")
+
+
+def test_a_list_splits_by_weight_and_a_comment_moves_with_its_rule(tmp_path):
+    sheet = ".p .a { color: red; }\n/* why */\n.a, .p .q .z { color: blue; }\n"
+    out = _ordered(tmp_path, sheet)
+    assert out.index("/* why */\n.a { color: blue; }") < out.index(".p .a {")
+    assert ".p .q .z { color: blue; }" in out
+
+
+def test_a_split_list_repeating_a_rule_joins_it_when_nothing_between_must_precede(tmp_path):
+    # stylelint no-duplicate-selectors: .b of the list joins the earlier .b, its gap after
+    sheet = ".b { gap: 0; }\n.p .b { color: blue; }\n.b, .p .q .r { gap: 4px; }\n"
+    out = _ordered(tmp_path, sheet)
+    assert out.startswith(".b { gap: 4px; }\n")
+    assert "\n.b {" not in out
+    blocked = ".b { gap: 0; }\n.c { gap: 2px; }\n.p .b { color: blue; }\n"
+    blocked += ".b, .p .q .r { gap: 4px; }\n"
+    # Marco 14/12: blocked both ways, it joins all the same and the report names what it loses to
+    assert _ordered(tmp_path, blocked).startswith(".b { gap: 4px; }\n.c { gap: 2px; }")
+    assert "1 doppi uniti a forza, ora prima di\n  .b: .c\n" in (tmp_path / "said.txt").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_a_selector_over_three_classes_wraps_its_first_parts_in_where(tmp_path):
+    # stylelint selector-max-specificity 0,3,0: :where() weighs nothing, matches the same
+    out = _ordered(tmp_path, '.p.q .r .s[x="1"][y] { color: red; }\n')
+    assert ':where(.p):where(.q) :where(.r) .s[x="1"][y] { color: red; }' in out  # 0,6,0
+
+
+def test_a_lightened_selector_goes_after_the_equals_it_used_to_beat(tmp_path):
+    out = _ordered(tmp_path, ".p.q .r .s { color: red; }\n.y .z .s { color: blue; }\n")
+    assert out.index(".y .z .s") < out.index(":where(.p).q .r .s")
+
+
 def test_a_size_goes_to_the_nearest_step_strokes_apart_layouts_kept():
     assert pf.snapped("42px") == "44px"  # tie between 40 and 44: the bigger
     assert pf.snapped("76px") == "80px"

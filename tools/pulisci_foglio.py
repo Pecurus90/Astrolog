@@ -1,6 +1,6 @@
 """Clean Design's desktop sheet by tool, not by hand (piano 44.3.2.8), one batch at a time.
 
-Uso: python tools/pulisci_foglio.py token|regole|morti|scala [FOGLIO]
+Uso: python tools/pulisci_foglio.py token|regole|morti|scala|ordina [FOGLIO]
 
 `token`: every written length and colour that stylelint wants as a custom property becomes
 `var(--...)`: the scale's token when one has the same value (--t for type, --r for corners,
@@ -12,6 +12,10 @@ winner (tools/fattorizza.mjs), from what meets on the boards beside the sheet.
 every board, leaves the sheet (tried in the browser, tools/aspetto.py); then `regole`.
 `scala`: every --d size token onto one scale (SIZES, strokes apart), named --s when a space
 step has the value, else --z; small differences accepted (Marco 14/12, piano 44.3.2.8.1).
+`ordina`: in each layer a lighter selector before a heavier one on the same element, one over
+0,3,0 lightened with :where(), a split list joined to its repeat (tools/ordina_foglio.mjs, the
+rules stylelint.severo.json counts); only rules whose classes an element wears together hold
+each other (aspetto.elements).
 FOGLIO defaults to handoff/desktop's. Proof of same look: tools/aspetto.py, before and after.
 """
 
@@ -301,6 +305,7 @@ def to_scale(text: str) -> tuple[str, int, int]:
 
 
 ENGINE_CALL = ["node", str(ENGINE)]
+ORDER_CALL = ["node", str(ROOT / "tools" / "ordina_foglio.mjs")]
 # rounds of pruning: each one can free losers the round before kept alive
 PRUNE_ROUNDS = 5
 
@@ -391,12 +396,26 @@ def prune(sheet: Path) -> str:
     return "".join(lines)
 
 
+def order(sheet: Path) -> str:
+    """The `ordina` batch: tools/ordina_foglio.mjs on the sheet, in place, with the elements."""
+    with tempfile.TemporaryDirectory() as folder:
+        worn, out = Path(folder) / "elements.json", Path(folder) / "astrolog.css"
+        worn.write_text(json.dumps(aspetto.elements(sheet.parent)), encoding="utf-8")
+        report = run([*ORDER_CALL, str(sheet), str(out), str(worn)], ok_codes=(0,))
+        sheet.write_bytes(out.read_bytes())
+    return report
+
+
 def main(argv: list[str]) -> int:
     """Run one batch on the sheet; 2 on a wrong call."""
-    if not argv or argv[0] not in {"token", "regole", "morti", "scala"} or len(argv) > 2:
+    batches = {"token", "regole", "morti", "scala", "ordina"}
+    if not argv or argv[0] not in batches or len(argv) > 2:
         sys.stdout.write(__doc__ or "")
         return 2
     sheet = Path(argv[1]) if len(argv) > 1 else SHEET
+    if argv[0] == "ordina":
+        sys.stdout.write(order(sheet.resolve()))
+        return 0
     if argv[0] == "scala":
         text, before, after = to_scale(sheet.read_text(encoding="utf-8"))
         sheet.write_text(text, encoding="utf-8", newline="")

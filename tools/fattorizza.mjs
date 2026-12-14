@@ -1,6 +1,7 @@
 // Design's sheet rewritten as one rule per set of selectors sharing declarations (piano 44.3.2.8).
 // Usage: node tools/fattorizza.mjs selettori SHEET OUT.json | scrivi SHEET MEETINGS.json SELECTORS.json OUT.css [WORN.json [PAGES.json [SUSPECTS.json]]] | togli SHEET DEAD.json OUT.css
 import { readFileSync, writeFileSync } from "node:fs";
+import { family } from "./famiglie.mjs";
 import { load, parser, postcss } from "./frontend_moduli.mjs";
 
 const { selectorSpecificity, compare } = await load(
@@ -18,19 +19,6 @@ const LEGACY_ELEMENTS = new Set([
   ":first-line",
   ":first-letter",
 ]);
-// longhands that share no prefix with their shorthand
-const FAMILIES = {
-  top: "inset",
-  right: "inset",
-  bottom: "inset",
-  left: "inset",
-  row: "gap",
-  column: "gap",
-  columns: "gap",
-  place: "align",
-  justify: "align",
-  line: "font",
-};
 
 const contextOf = (node) => {
   const chain = [];
@@ -40,12 +28,6 @@ const contextOf = (node) => {
     if (at.name !== "layer") chain.unshift(`@${at.name} ${at.params}`);
   }
   return chain;
-};
-
-const family = (prop) => {
-  if (prop.startsWith("--")) return prop;
-  const head = prop.replace(/^-(webkit|moz|ms)-/, "").split("-")[0];
-  return FAMILIES[head] ?? head;
 };
 
 // shorthands and what they set (CSS specs, "Shorthand" lines): the prefix covers the rest

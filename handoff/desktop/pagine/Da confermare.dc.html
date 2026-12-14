@@ -14,9 +14,9 @@
 </helmet>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" formato="{{ fmt }}" pagina="Da confermare" etichetta="Da confermare" altezza="{{ altezza }}" domande="{{ conto }}" da-confermare="{{ barraConf }}" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
-<div class="al-conf__centro-1" ref="{{ rifRoot }}" style="grid-template-columns:{{ L.cols }};gap:{{ L.gap }}">
+<div class="al-conf__centro-1" ref="{{ rifRoot }}" style="--conf-colonne:{{ L.cols }};gap:{{ L.gap }}">
 
-<sc-if value="{{ V.sx }}" hint-placeholder-val="{{ true }}"><div class="al-conf__colonna-1" style="position:{{ L.asPos }};gap:{{ L.gap }}">
+<sc-if value="{{ V.sx }}" hint-placeholder-val="{{ true }}"><div class="al-conf__colonna-1" style="--conf-posizione:{{ L.asPos }};gap:{{ L.gap }}">
 
 <sc-if value="{{ V.testa }}" hint-placeholder-val="{{ true }}"><section class="al-conf__colonna-2" aria-label="Il conto" style="border-radius:{{ L.rad }};padding:{{ L.pad }}">
 <span class="al-riga al-riga--base al-spazio-4"><span class="al-testo al-testo--leggero al-testo--compatto" data-an="conto" style="font-size:{{ L.big }}">{{ conto }}</span><span class="al-testo al-testo--grande">da confermare</span></span>

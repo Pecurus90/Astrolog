@@ -201,7 +201,7 @@ DEAD_JS = r"""((suspects) => {
 PAGE_JS = r"""[...new Set([...document.querySelectorAll('[class]')]
   .map((e) => [...e.classList].sort().join(' ')))]"""
 # a class= of the source: the classes it writes and those its template may add
-CLASS_ATTR = re.compile(r'class="([^"]*)"')
+CLASS_ATTR = re.compile(r"""class="([^"]*)"|className: '([^']*)'""")
 SOURCE_CLASS = re.compile(r"al-[a-z0-9_-]*[a-z0-9]")
 LIGHT_JS = (
     "document.querySelectorAll('[data-modo]').forEach(e => e.setAttribute('data-modo', 'chiaro'));"
@@ -306,7 +306,7 @@ def dead(folder: Path, suspects: list[dict]) -> list[dict]:
 def _written(path: Path) -> list[set[str]]:
     """Each class= of a source file, template branches included: every class it may wear."""
     text = path.read_text(encoding="utf-8", errors="replace")
-    return [set(SOURCE_CLASS.findall(found)) for found in CLASS_ATTR.findall(text)]
+    return [set(SOURCE_CLASS.findall("".join(found))) for found in CLASS_ATTR.findall(text)]
 
 
 def pages(folder: Path) -> dict[str, list[list[str]]]:
@@ -329,6 +329,18 @@ def pages(folder: Path) -> dict[str, list[list[str]]]:
     every = [s for p in sorted(folder.glob("*.html")) for s in _written(p)] + parts
     hidden = {frozenset(s) for s in every if s and not any(s <= e for e in worn)}
     return {"pagine": found, "nascosti": sorted(sorted(s) for s in hidden)}
+
+
+def elements(folder: Path) -> list[list[str]]:
+    """The class sets elements wear: on the boards in both modes, and each class of the sources."""
+    found = {
+        frozenset(element.split())
+        for dark, light in _both_modes(folder, boards(folder), PAGE_JS).values()
+        for element in (*dark, *light)
+    }
+    sources = [*folder.glob("*.html"), *(folder / "componenti").glob("*.html")]
+    found |= {frozenset(names) for source in sources for names in _written(source) if names}
+    return sorted(sorted(names) for names in found)
 
 
 def worn_together(folder: Path) -> dict[str, list[str]]:

@@ -50,7 +50,7 @@
 
 <sc-if value="{{ V.dett }}" hint-placeholder-val="{{ true }}"><div class="al-attr__colonna-1" ref="{{ rifDett }}" style="gap:{{ L.gap }}">
 <sc-if value="{{ cor }}" hint-placeholder-val="{{ true }}"><div class="al-attr__centro-2" style="grid-template-columns:{{ L.dGrid }};gap:{{ L.gap }}">
-<div class="al-attr__colonna-1" style="grid-column:{{ L.s8 }};gap:{{ L.gap }}">
+<div class="al-attr__colonna-1" style="--attr-colonna:{{ L.s8 }};gap:{{ L.gap }}">
 <section class="al-attr__colonna-6" aria-label="{{ cor.nome }}" style="border-radius:{{ L.rad }};padding:{{ L.pad }}">
 <div class="al-attr__riga-14"><div class="al-attr__colonna-7"><h2 class="al-testo al-testo--forte al-testo--compatto" style="font-size:{{ L.hc }}">{{ cor.nome }}</h2><sc-if value="{{ cor.def }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--testo al-attr__tenue">{{ cor.def }}</span></sc-if></div><a class="al-attr__riga-15 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ cor.rin.exp }}" aria-label="{{ cor.rin.al }}" onClick="{{ cor.rin.on }}" style="min-height:{{ L.bh }}">Rinomina</a></div>
 <div class="al-attr__centro-3" style="grid-template-columns:{{ L.hGrid }}"><div class="al-attr__colonna-6"><sc-if value="{{ cor.ore }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--leggero al-testo--compatto" data-an="big" style="font-size:{{ L.big }}">{{ cor.ore }}</span></sc-if>
@@ -74,7 +74,7 @@
 </li></sc-for></ul>
 </section>
 </div>
-<div class="al-attr__colonna-1" style="grid-column:{{ L.s4 }};gap:{{ L.gap }}">
+<div class="al-attr__colonna-1" style="--attr-colonna:{{ L.s4 }};gap:{{ L.gap }}">
 <section class="al-attr__colonna-14" aria-label="Campo" style="border-radius:{{ L.rad }};padding:{{ L.pad }}">
 <sc-if value="{{ cor.campo.ok }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--testo al-testo--tenue">campo</span><span class="al-testo al-testo--leggero al-testo--compatto" data-an="big" style="font-size:{{ L.mid }}">{{ cor.campo.dim }}</span><span class="al-testo al-testo--testo"><b class="al-testo al-testo--forte">{{ cor.campo.scala }}</b> <span class="al-comune__testo-7">{{ cor.campo.scalaL }}</span></span></sc-if>
 <sc-if value="{{ cor.campo.no }}" hint-placeholder-val="{{ false }}"><span class="al-attr__riga-25 al-testo al-testo--testo al-testo--tenue"><span class="al-attr__tondo-7" aria-hidden="true"></span>campo non ancora disponibile</span></sc-if>
