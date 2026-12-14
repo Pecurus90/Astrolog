@@ -25,9 +25,10 @@ dependencies of one trade); tools/doppioni_dati.py: colonne (two tables keyed al
 column), rotte (two GET routes with one answer's shape); tools/doppioni_testi.py also: testi (one
 Italian text under two keys, words outside t()), metodo (a number of the method in two homes);
 tools/doppioni_contratti.py: contratti (a term of docs/domini naming code that is gone).
-Design's delivered sheets in frontend/src are out of every tool. The desktop boards are ours
-(Marco 14/12): tavole-foglio (stylelint.tavole.json on their sheet), tavole-stili (style= on a
-board, html-validate no-inline-style), tavole-copie (copied blocks of their sheet, jscpd).
+Design's sheets in frontend/src are out of every tool but fogli-severi. The desktop boards are
+ours (Marco 14/12): tavole-foglio (stylelint.severo.json on their sheet), tavole-stili (style=
+and <style> on a board, html-validate), tavole-copie (copied blocks of boards and sheet, jscpd);
+fogli-severi (the same strict rules on every sheet of frontend/src, Design's delivery included).
 With files, only their tools run and only entries on those files compare; without, all of it.
 """
 
@@ -60,7 +61,7 @@ NODE_MODULES = FRONTEND / "node_modules"
 # A touched file among these changes what every tool sees: the whole list compares.
 WHOLE_RUN = re.compile(
     r"^(tools/ordine(_elenco\.txt|\.py)|frontend/(package\.json|knip\.jsonc|"
-    r"eslint\.ordine\.config\.js|stylelint\.(ordine|tavole)\.json|htmlvalidate\.tavole\.json)|\.pre-commit-config\.yaml|"
+    r"eslint\.ordine\.config\.js|stylelint\.(ordine|severo)\.json|htmlvalidate\.tavole\.json)|\.pre-commit-config\.yaml|"
     r"tools/(catalogo_css|catalogo_codice|simili|controlli_veste|voce|doppioni_codice|doppioni_valori|doppioni_testi|doppioni_dati|doppioni_contratti)\.py)$"
 )
 
@@ -302,15 +303,24 @@ BOARDS = "handoff/desktop/pagine"
 BOARD_SHEET = f"{BOARDS}/astrolog.css"
 
 
-def board_sheet() -> list[Entry]:
-    """The desktop boards' sheet under stylelint.tavole.json: copies, overrides, written values."""
-    command = node("stylelint/bin/stylelint.mjs", "--config", "stylelint.tavole.json")
+def strict_sheets(target: str, tool: str) -> list[Entry]:
+    """Sheets under stylelint.severo.json: copies, overrides, written values, !important."""
+    command = node("stylelint/bin/stylelint.mjs", "--config", "stylelint.severo.json")
     with tempfile.TemporaryDirectory() as out:
         output = Path(out) / "stylelint.json"
-        command += ["--formatter", "json", "--output-file", str(output), f"../{BOARD_SHEET}"]
+        command += ["--formatter", "json", "--output-file", str(output), target]
         run(command, cwd=FRONTEND, ok_codes=(0, 2))
         report = output.read_text(encoding="utf-8")
-    return [replace(entry, tool="tavole-foglio") for entry in parse_stylelint(json.loads(report))]
+    return [replace(entry, tool=tool) for entry in parse_stylelint(json.loads(report))]
+
+
+def board_sheet() -> list[Entry]:
+    return strict_sheets(f"../{BOARD_SHEET}", "tavole-foglio")
+
+
+def app_sheets() -> list[Entry]:
+    """Every sheet of the app, Design's delivery included, under the boards' strict rules."""
+    return strict_sheets("src/**/*.css", "fogli-severi")
 
 
 def parse_html_validate(report: list[dict]) -> list[Entry]:
@@ -326,7 +336,7 @@ def parse_html_validate(report: list[dict]) -> list[Entry]:
 
 
 def board_styles() -> list[Entry]:
-    """style= on the desktop boards (html-validate no-inline-style): each one a class to make."""
+    """style= and <style> on the desktop boards (html-validate): each one goes to the sheet."""
     boards = sorted(
         relative(str(path)) for path in (ROOT / BOARDS).rglob("*.html") if path.is_file()
     )
@@ -336,10 +346,11 @@ def board_styles() -> list[Entry]:
 
 
 def board_copies() -> list[Entry]:
-    """Copied blocks in the desktop boards' sheet (jscpd, as for the app)."""
+    """Copied blocks in the desktop boards and their sheet (jscpd, as for the app)."""
     with tempfile.TemporaryDirectory() as out:
         command = node("jscpd/run-jscpd.js", "--min-tokens", "60", "--absolute", "--silent")
-        command += ["--reporters", "json", "--output", out, "--format", "css", BOARD_SHEET]
+        command += ["--reporters", "json", "--output", out, "--format", "markup,javascript,css"]
+        command += ["--ignore", "**/*.min.js", BOARDS]
         run(command, ok_codes=(0,))
         report = (Path(out) / "jscpd-report.json").read_text(encoding="utf-8")
     return [replace(entry, tool="tavole-copie") for entry in parse_jscpd(json.loads(report))]
@@ -350,6 +361,7 @@ TOOLS: dict[str, Tool] = {
     "tavole-foglio": board_sheet,
     "tavole-stili": board_styles,
     "tavole-copie": board_copies,
+    "fogli-severi": app_sheets,
     "jscpd": jscpd,
     "knip": knip,
     "vulture": vulture,
@@ -375,7 +387,8 @@ TOOLS: dict[str, Tool] = {
 TOOL_FILES = {
     "tavole-foglio": re.compile(rf"^{BOARD_SHEET}$"),
     "tavole-stili": re.compile(rf"^{BOARDS}/.*\.html$"),
-    "tavole-copie": re.compile(rf"^{BOARD_SHEET}$"),
+    "tavole-copie": re.compile(rf"^{BOARDS}/.*\.(css|html|js)$"),
+    "fogli-severi": re.compile(r"^frontend/src/.*\.css$"),
     "jscpd": re.compile(
         r"^(backend/astrolog/.*\.(py|sql)|frontend/src/.*\.(ts|tsx|css)|tools/.*\.py|"
         r"backend/tests/test_pipeline_.*\.py)$"

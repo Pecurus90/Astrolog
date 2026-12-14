@@ -263,7 +263,7 @@ def test_with_files_only_their_entries_compare():
 def test_a_touched_file_picks_its_tools():
     touched, tools = ordine.scope(["frontend\\src\\stili\\app.css"])
     assert touched == {"frontend/src/stili/app.css"}
-    assert tools == ["jscpd", "stylelint", "fogli", "classi", "regole"]
+    assert tools == ["fogli-severi", "jscpd", "stylelint", "fogli", "classi", "regole"]
     assert ordine.scope(["backend/astrolog/x.py"])[1] == [
         "jscpd",
         "vulture",

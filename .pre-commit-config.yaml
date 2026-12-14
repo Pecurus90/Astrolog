@@ -210,7 +210,7 @@ repos:
         name: order list only shrinks (touched files)
         entry: python tools/ordine.py
         language: system
-        files: &order-files ^(backend/astrolog/.*\.(py|sql)|backend/tests/test_(pipeline_.*|models_match_dataclasses)\.py|frontend/(src|tests)/.*\.(ts|tsx|css)|tools/.*\.py|tools/ordine_elenco\.txt|frontend/(package\.json|knip\.jsonc|eslint(\.ordine)?\.config\.js|stylelint\.(ordine|tavole)\.json|htmlvalidate\.tavole\.json)|handoff/desktop/pagine/.*\.(css|html)|docs/domini/.*\.md|backend/pyproject\.toml|\.pre-commit-config\.yaml|CLAUDE\.md|ruff\.toml|\.claude/(agents|commands|skills/[^/]+|hooks)/[^/]+\.(md|py))$
+        files: &order-files ^(backend/astrolog/.*\.(py|sql)|backend/tests/test_(pipeline_.*|models_match_dataclasses)\.py|frontend/(src|tests)/.*\.(ts|tsx|css)|tools/.*\.py|tools/ordine_elenco\.txt|frontend/(package\.json|knip\.jsonc|eslint(\.ordine)?\.config\.js|stylelint\.(ordine|severo)\.json|htmlvalidate\.tavole\.json)|handoff/desktop/pagine/.*\.(css|html|js)|docs/domini/.*\.md|backend/pyproject\.toml|\.pre-commit-config\.yaml|CLAUDE\.md|ruff\.toml|\.claude/(agents|commands|skills/[^/]+|hooks)/[^/]+\.(md|py))$
         stages: [pre-commit]
       # A delivery enters the frontend only clean (piano 44.3.2.7). Commit only: today's copy and
       # frontend would turn every CI red; the frontend and CI hooks come with 44.3.2.5.
