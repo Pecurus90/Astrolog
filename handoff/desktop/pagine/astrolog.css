@@ -1371,7 +1371,6 @@
 /* Night plan · layer in "adesso" · default */
 /* Night plan · layer in "Luna" · default */
 /* Planner · what to show panel · default */
-.al-pannello--in-basso { position: sticky; bottom: var(--z-80); z-index: 6; margin: 0 0 calc(-1 * var(--s-3)); box-shadow: 0 calc(-1 * var(--s-4)) var(--z-40) var(--nero-30); animation: alIn .2s ease-out both; }
 .al-campo, .al-tendina { transition: box-shadow .15s; }
 /* shared · arrow dropdown · default: Form component, N.I.N.A. options, N.I.N.A. tonight, Planner,
    Services section component, To confirm */
@@ -1484,7 +1483,7 @@
 /* shared · progress bar track · default: pages */
 /* shared · progress bar fill · default: pages */
 /* List row · progress fill · default */
-.al-barra, .al-barra__pieno, .al-divisore, .al-maniglia, .al-quartili, .al-riga-elenco__pieno, .al-riquadro--etichetta, .al-tessera__curva { display: block; }
+.al-barra, .al-barra__pieno, .al-divisore, .al-maniglia, .al-quartili, .al-riga-elenco__pieno, .al-tessera__curva { display: block; }
 /* shared · track · default: Pill choice component, Planner, Planner solar component, Projects,
    Services section component */
 /* shared · track · default: Pill choice component, Planner, Planner solar component, Projects,
@@ -1656,7 +1655,7 @@
 /* shared · minimum pill · default */
 /* Search component · block "Esc" · default */
 /* Theme picker component · pill · default */
-.al-mesi__cartellino, .al-pillola--minima, .al-riquadro--etichetta { padding: var(--s-2) var(--s-3); }
+.al-mesi__cartellino, .al-pillola--minima { padding: var(--s-2) var(--s-3); }
 /* Equipment · block in end · default */
 /* Projects · block in titles · default */
 /* Night plan · block in "Chiudi" · default */
@@ -1709,7 +1708,7 @@
 /* Frame selection · mark · kept hand */
 /* v138 · Avviso: il segno prende i colori dal foglio */
 .al-pillola--buona, .al-segno--buona, .al-tessera__valore[data-esito="ok"] { color: var(--buono-testo); }
-.al-bottone--acceso, .al-bottone--pieno, .al-mesi__cartellino, .al-pillola--scelta, .al-riga-elenco__numero, .al-scelta--linguette .al-scelta__voce[aria-checked="true"], .al-scelta--linguette .al-scelta__voce[aria-selected="true"], .al-scelta--pillole .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-selected="true"], .al-scelta__voce[aria-checked="true"] .al-scelta__riga, .al-scelta__voce[aria-pressed="true"], .al-scelta__voce[aria-selected="true"] { color: var(--scelta-testo); }
+.al-bottone--pieno, .al-mesi__cartellino, .al-pillola--scelta, .al-riga-elenco__numero, .al-scelta--linguette .al-scelta__voce[aria-checked="true"], .al-scelta--linguette .al-scelta__voce[aria-selected="true"], .al-scelta--pillole .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-selected="true"], .al-scelta__voce[aria-checked="true"] .al-scelta__riga, .al-scelta__voce[aria-pressed="true"], .al-scelta__voce[aria-selected="true"] { color: var(--scelta-testo); }
 /* shared · pill · uncertain: Archive Search, Planner */
 /* shared · provisional hours · default: Dashboard, Projects */
 .al-ore-provvisorie.al-ore-provvisorie--non-trovate, .al-pillola--incerta, .al-tessera__valore[data-esito="inc"] { color: var(--incerto-testo); }
@@ -2112,14 +2111,13 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Settings · number frame selection · default */
 .al-riga-elenco__barra { width: var(--z-72); }
 /* Dashboard · button · default */
-.al-bottone--acceso, .al-bottone--pieno, .al-mesi__cartellino, .al-riga-elenco__numero, .al-scelta--linguette .al-scelta__voce[aria-checked="true"], .al-scelta--linguette .al-scelta__voce[aria-selected="true"], .al-scelta--segmentato .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-selected="true"], .al-scelta__voce[aria-pressed="true"], .al-scelta__voce[aria-selected="true"] { background: var(--scelta); }
+.al-bottone--pieno, .al-mesi__cartellino, .al-riga-elenco__numero, .al-scelta--linguette .al-scelta__voce[aria-checked="true"], .al-scelta--linguette .al-scelta__voce[aria-selected="true"], .al-scelta--segmentato .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-selected="true"], .al-scelta__voce[aria-pressed="true"], .al-scelta__voce[aria-selected="true"] { background: var(--scelta); }
 .al-barra__pieno, .al-imp-barra > span, .al-interruttore[aria-checked="true"] .al-interruttore__binario, .al-quartili__banda, .al-riga-elenco__pieno { background: var(--accento); }
 /* Frame selection · row in "Selezione dei frame" · default */
 /* :where = peso zero: le varianti e gli stati della pagina vincono */
 /* Separatore: la linea sopra una riga di elenco o un blocco (prima in 101 classi) */
 :where(.al-separato) { border-top: var(--z-1) solid var(--linea); }
 .al-scelta.al-scelta--sottili, .al-scelta.al-scelta--sottili .al-scelta__voce { border-radius: 0; }
-.al-riquadro--etichetta { border-radius: var(--r-2); }
 .al-scelta.al-scelta--sottili { box-shadow: inset 0 calc(-1 * var(--z-1)) 0 var(--linea); }
 .al-divisore, .al-solo-voce { height: var(--z-1); }
 /* Planner · phone page bar tab · default */
@@ -2214,7 +2212,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* List row · row · off (below the horizon) */
 .al-riga-elenco--spenta { opacity: .62; }
 .al-riga-elenco__pillola { min-width: var(--z-72); }
-.al-bottone, .al-bottone--piccolo, .al-bottone--scelta, .al-bottone--tessera, .al-bottone--testo, .al-campo, .al-scelta--segmentato .al-scelta__voce, .al-tendina { padding: 0 var(--s-5); }
+.al-bottone, .al-bottone--piccolo, .al-bottone--tessera, .al-bottone--testo, .al-campo, .al-scelta--segmentato .al-scelta__voce, .al-tendina { padding: 0 var(--s-5); }
 .al-scelta--risposta .al-scelta__voce { flex: initial; transition: background .15s, color .15s; }
 .al-scelta--spunta.al-scelta--su-protagonista .al-scelta__voce { color: var(--prot-testo); }
 .al-tendina--freccia { padding-right: var(--s-8); }
@@ -2226,12 +2224,12 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-anello__dentro, .al-finestra__titoli, .al-riga-elenco__testi, .al-riga-progetto__barra, .al-scelta--segmentato, .al-spazio-1, .al-tessera, .al-testata__testi, .al-vista { gap: var(--s-1); }
 .al-eventi__testi, .al-imp-file, .al-riga-elenco__valori, .al-scelta__testi, .al-tessera--piccola { gap: var(--z-1); }
 .al-bottone--icona, .al-finestra--schermo, .al-interruttore, .al-scelta.al-scelta--sottili, .al-tocco, .al-vista__voce { padding: 0; }
-.al-bottone--copia, .al-bottone--pieno, .al-eventi__nome[data-forte="true"], .al-eventi__ora, .al-interruttore__nome, .al-legenda__valore, .al-mesi__cartellino, .al-pillola, .al-riga-elenco__titolo, .al-riquadro--etichetta, .al-riquadro--lista .al-riquadro__titolo, .al-riquadro--lista > b:first-child, .al-riquadro__titolo, .al-tessera--piccola .al-tessera__valore, .al-titolo-pagina { font-weight: 600; }
-.al-eventi__segno[data-tipo="esito"], .al-eventi__segno[data-tipo="punto"], .al-pannello--in-colonna, .al-riquadro--etichetta, .al-scelta.al-scelta--sottili .al-scelta__voce { box-shadow: none; }
+.al-bottone--copia, .al-bottone--pieno, .al-eventi__nome[data-forte="true"], .al-eventi__ora, .al-interruttore__nome, .al-legenda__valore, .al-mesi__cartellino, .al-pillola, .al-riga-elenco__titolo, .al-riquadro--lista .al-riquadro__titolo, .al-riquadro--lista > b:first-child, .al-riquadro__titolo, .al-tessera--piccola .al-tessera__valore, .al-titolo-pagina { font-weight: 600; }
+.al-eventi__segno[data-tipo="esito"], .al-eventi__segno[data-tipo="punto"], .al-pannello--in-colonna, .al-scelta.al-scelta--sottili .al-scelta__voce { box-shadow: none; }
 .al-bottone--contorno, .al-campo, .al-eventi__segno[data-esito="ignoto"], .al-eventi__segno[data-esito="testo"], .al-scelta--linguette .al-scelta__voce, .al-scelta--risposta .al-scelta__voce, .al-scelta--spunta .al-scelta__voce, .al-segno--spenta, .al-tendina, .al-tessera__etichetta { box-shadow: inset 0 0 0 var(--z-1-5) var(--linea); }
-.al-bottone--scelta[aria-checked="true"], .al-bottone--scelta[aria-pressed="true"], .al-scelta--risposta .al-scelta__voce[aria-checked="true"], .al-tessera--prima, .al-tessera[aria-expanded="true"], .al-vista__voce[aria-checked="true"] { box-shadow: inset 0 0 0 var(--s-1) var(--accento); }
+.al-scelta--risposta .al-scelta__voce[aria-checked="true"], .al-tessera--prima, .al-tessera[aria-expanded="true"], .al-vista__voce[aria-checked="true"] { box-shadow: inset 0 0 0 var(--s-1) var(--accento); }
 .al-tessera__valore { line-height: 1.15; }
-.al-finestra__pannello, .al-finestra__testa, .al-imp-carta, .al-legenda, .al-pannello--in-basso, .al-riga-elenco { gap: var(--s-4); }
+.al-finestra__pannello, .al-finestra__testa, .al-imp-carta, .al-legenda, .al-riga-elenco { gap: var(--s-4); }
 .al-campo, .al-eventi__riga, .al-riga-elenco, .al-riquadro, .al-tendina, .al-tessera--piccola, .al-tessera__etichetta { border-radius: var(--r-3); }
 .al-barra, .al-bottone, .al-campo--tondo, .al-imp-barra, .al-imp-barra > span, .al-maniglia, .al-mesi__barra, .al-mesi__campione, .al-mesi__cartellino, .al-mesi__prima, .al-ore-provvisorie, .al-pillola, .al-riga-elenco__barra, .al-riga-elenco__numero, .al-riga-elenco__pieno, .al-riga-progetto__barra, .al-scelta--segmentato, .al-scelta__voce, .al-tendina--tondo, .al-vista, select.al-tendina { border-radius: var(--raggio-pillola); }
 .al-anello, .al-anello__dentro, .al-bottone--tondo, .al-eventi__segno, .al-finestra__chiudi, .al-finestra__segno, .al-interruttore__pomello, .al-legenda__pallino, .al-scelta__pallino, .al-scelta__tinta, .al-scelta__tondo, .al-segno, .al-tessera__punto, .al-vista__voce { border-radius: 50%; }
@@ -2243,13 +2241,13 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-bottone, .al-campo, .al-interruttore, .al-pannello--in-colonna, .al-pannello--sopra, .al-riga-elenco, .al-solo-voce, .al-tendina, .al-tocco, .al-vista__voce, button.al-scelta__voce { border: 0; }
 .al-interruttore:focus-visible, .al-interruttore__binario, .al-pillola--acapo { border-radius: var(--r-3); }
 .al-ore-provvisorie { min-height: var(--z-18); border: var(--z-1) dashed var(--tenue); }
-.al-bottone--piccolo, .al-bottone--scelta, .al-campo--piccolo, .al-eventi__ora, .al-finestra__sottotitolo, .al-imp-percorso, .al-riga-elenco__nome, .al-scelta__voce, .al-tendina--piccolo, .al-testo--piccolo { font-size: var(--t-piccolo); }
+.al-bottone--piccolo, .al-campo--piccolo, .al-eventi__ora, .al-finestra__sottotitolo, .al-imp-percorso, .al-riga-elenco__nome, .al-scelta__voce, .al-tendina--piccolo, .al-testo--piccolo { font-size: var(--t-piccolo); }
 .al-interruttore, .al-quartili--piccolo, .al-titolo-pagina, :where(.al-testo):where(h1, h2, h3, h4, p, dd, figure) { margin: 0; }
 .al-solo-voce { margin: calc(-1 * var(--z-1)); clip: rect(0 0 0 0); }
 .al-eventi__sotto, .al-eventi__titolo, .al-legenda, .al-mesi__cartellino, .al-riga-elenco__info, .al-riga-elenco__numero, .al-tessera__nome, .al-tessera__sotto, .al-testo--nota { font-size: var(--t-nota); }
 /* Pill choice component · count · default */
 /* shared · legend · small: RigaProgetto component, pages */
-.al-eventi__segno, .al-legenda--piccola, .al-pillola--micro, .al-pillola--minima, .al-riga-elenco__sotto, .al-riquadro--etichetta, .al-scelta__conto, .al-tessera--piccola .al-tessera__sotto, .al-tessera__etichetta { font-size: var(--t-micro); }
+.al-eventi__segno, .al-legenda--piccola, .al-pillola--micro, .al-pillola--minima, .al-riga-elenco__sotto, .al-scelta__conto, .al-tessera--piccola .al-tessera__sotto, .al-tessera__etichetta { font-size: var(--t-micro); }
 /* System · text in row · default */
 /* shared · text in "Luna" · default: Night plan, Planner, System */
 /* Menu · testo-1 · default */
@@ -2281,11 +2279,11 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-pillola--scelta, .al-scelta--pillole .al-scelta__voce[aria-checked="true"] { background: var(--scelta); }
 .al-campo--vuoto, .al-pillola--contorno, .al-pillola--contorno-accento, .al-pillola--spenta, .al-riga-elenco, .al-scelta--linguette .al-scelta__voce, .al-scelta--risposta.al-scelta--fondo-vuoto .al-scelta__voce, .al-scelta--segmentato .al-scelta__voce, .al-scelta--spunta .al-scelta__voce, .al-scelta.al-scelta--sottili, .al-scelta.al-scelta--sottili .al-scelta__voce, .al-segno--spenta, .al-tendina--vuoto, button.al-scelta__voce { background: transparent; }
 .al-finestra__segno, .al-pillola--avviso, .al-segno--avviso { background: var(--avviso); color: var(--avviso-testo); }
-.al-anello__dentro, .al-bottone--tenue.al-bottone--rovescio, .al-campo--rovescio, .al-eventi__segno, .al-finestra__chiudi, .al-finestra__pannello--carta, .al-imp-carta, .al-interruttore__pomello, .al-pannello, .al-pillola--su-carta.al-pillola--mancante, .al-pillola--su-carta.al-pillola--neutra, .al-scelta--risposta .al-scelta__voce, .al-scelta--risposta .al-scelta__voce[aria-checked="true"], .al-segno--mancante, .al-segno--neutra, .al-tendina--rovescio { background: var(--carta); }
+.al-anello__dentro, .al-bottone--tenue.al-bottone--rovescio, .al-campo--rovescio, .al-eventi__segno, .al-finestra__chiudi, .al-finestra__pannello--carta, .al-imp-carta, .al-interruttore__pomello, .al-pannello, .al-pillola--su-carta.al-pillola--mancante, .al-pillola--su-carta.al-pillola--neutra, .al-scelta--risposta .al-scelta__voce, .al-scelta--risposta .al-scelta__voce[aria-checked="true"], .al-segno--mancante, .al-segno--neutra { background: var(--carta); }
 .al-bottone--tessera { background: var(--bianco-10); min-height: var(--s-8); }
 .al-bottone--copia { background: var(--bianco-14); }
 .al-bottone, .al-campo, .al-interruttore, .al-scelta--risposta .al-scelta__voce, .al-tendina { min-height: var(--z-44); }
-.al-bottone--piccolo, .al-bottone--scelta { min-height: var(--z-36); }
+.al-bottone--piccolo { min-height: var(--z-36); }
 .al-campo--medio, .al-tendina--medio { min-height: var(--z-40); }
 .al-eventi__segno[data-esito="evento"] { background: var(--tipo-evento); }
 .al-testo--numero, .al-testo--numero-grande, .al-testo--titolo-grande { letter-spacing: calc(-1 * var(--z-0-02em)); }
@@ -4147,7 +4145,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* shared · button · chosen, phone layout: Form component, Planner, Planner events component,
    Planner solar component */
 /* shared · button · chosen, phone layout: Planner, Planner events component, Planner solar component */
-[data-formato="telefono"] .al-bottone--scelta { min-height: var(--z-44); }
 /* Frame measures component · choice · phone layout */
 [data-formato="telefono"] .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta { gap: var(--s-5); }
 /* Night plan · block in "ora fissa", block in titles · phone layout */
