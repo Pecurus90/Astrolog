@@ -12,7 +12,7 @@
 <div class="al-riga al-riga--in-alto al-tra al-spazio-5">
 <div class="al-colonna al-spazio-2 al-riducibile"><span class="al-testo al-testo--titolo al-testo--forte">{{ lista.titolo }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ lista.sub }}</span></div>
 <span class="al-plan__colonna-62"><b class="al-testo al-testo--numero-grande">{{ lista.num }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ lista.numL }}</span></span>
-<sc-if value="{{ lista.riduci }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona al-bottone--medio" onClick="{{ riduci }}" aria-label="Riduci la lista" title="Riduci">▴</button></sc-if>
+<sc-if value="{{ lista.riduci }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona" onClick="{{ riduci }}" aria-label="Riduci la lista" title="Riduci">▴</button></sc-if>
 </div>
 <sc-if value="{{ lista.liste }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/PillolaScelta" forma="segmentato" misura="piccola" fondo="carta" scorre="{{ true }}" opzioni="{{ lista.liste }}" etichetta="Lista" formato="{{ formato }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,36px"></dc-import></sc-if>
 <sc-if value="{{ lista.critL }}" hint-placeholder-val="{{ false }}"><button class="al-plan__riga-81 al-interno" type="button" onClick="{{ critApri }}" aria-expanded="{{ lista.critOn }}"><svg class="al-fisso" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg><span class="al-plan__testo-105">{{ lista.critL }}</span><span class="al-fisso al-testo al-testo--forte">{{ lista.critAzione }}</span></button></sc-if>
@@ -21,7 +21,7 @@
 <sc-for list="{{ lista.righe }}" as="r" hint-placeholder-count="8"><dc-import name="componenti/RigaElenco" numero="{{ r.n }}" titolo="{{ r.id }}" nome="{{ r.nome }}" info="{{ r.info }}" avanzamento="{{ r.prog }}" valore="{{ r.v }}" sotto="{{ r.vSub }}" pillola="{{ r.pill }}" attiva="{{ r.att }}" spenta="{{ r.sp }}" on-scegli="{{ r.vai }}" formato="{{ formato }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,52px"></dc-import></sc-for>
 </div>
 <sc-if value="{{ lista.vuoto }}" hint-placeholder-val="{{ false }}"><span class="al-plan__testo-115 al-interno al-testo al-testo--piccolo">{{ lista.vuoto }}</span></sc-if>
-<sc-if value="{{ lista.piu }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--tenue al-bottone--piccolo al-plan__blocco-41" onClick="{{ piuOn }}">{{ lista.piu.l }}</button></sc-if>
+<sc-if value="{{ lista.piu }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--tenue al-plan__blocco-41" onClick="{{ piuOn }}">{{ lista.piu.l }}</button></sc-if>
 <sc-if value="{{ lista.nota }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ lista.nota }}</span></sc-if>
 </div></sc-if>
 </x-dc>

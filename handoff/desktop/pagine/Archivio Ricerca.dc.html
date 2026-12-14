@@ -66,8 +66,8 @@
 
 <div class="al-ric__piede al-testo al-testo--piccolo al-testo--tenue">
 <span>Codice MPC <b class="al-testo al-testo--forte al-testo--pieno">{{ cod.mostra }}</b> · Cima Ekar · {{ piede }}</span>
-<a href="#" onClick="{{ impApri }}" aria-haspopup="dialog" class="al-bottone al-bottone--testo al-bottone--piccolo">Dettagli</a>
-<a href="Impostazioni.dc.html?sezione=siti" class="al-bottone al-bottone--testo al-bottone--piccolo">Impostazioni › Siti ↗</a>
+<a href="#" onClick="{{ impApri }}" aria-haspopup="dialog" class="al-bottone al-bottone--testo">Dettagli</a>
+<a href="Impostazioni.dc.html?sezione=siti" class="al-bottone al-bottone--testo">Impostazioni › Siti ↗</a>
 </div>
 <sc-if value="{{ cod.manca }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="riga" segno="?" titolo="{{ cod.manca }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,46px"></dc-import></sc-if>
 </div>

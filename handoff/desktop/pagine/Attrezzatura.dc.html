@@ -110,7 +110,7 @@
 <sc-if value="{{ p.uso.attesa }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue"><span class="al-attr__tondo-16" aria-hidden="true"></span>conteggio in corso</span></sc-if>
 <sc-if value="{{ p.uso.file }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue"><span class="al-attr__tondo-18 al-attr__tondo-18--non-indicato" aria-hidden="true"></span>non indicato nei file</span></sc-if>
 <sc-if value="{{ p.uso.setup }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue"><span class="al-attr__tondo-18" aria-hidden="true"></span>{{ p.uso.setup }}</span></sc-if>
-<sc-if value="{{ p.uso.sel }}" hint-placeholder-val="{{ false }}"><a href="#" role="button" onClick="{{ p.uso.sel.on }}" class="al-bottone al-bottone--testo al-bottone--a-filo al-bottone--sottolineato al-attr__blocco-9">Seleziona montatura</a></sc-if>
+<sc-if value="{{ p.uso.sel }}" hint-placeholder-val="{{ false }}"><a href="#" role="button" onClick="{{ p.uso.sel.on }}" class="al-bottone al-bottone--testo al-bottone--a-filo al-attr__blocco-9">Seleziona montatura</a></sc-if>
 </span>
 <sc-if value="{{ p.mod }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Modulo" m="{{ p.mod }}" t="{{ t }}" hint-size="100%,380px"></dc-import></sc-if>
 </li></sc-for></ul>

@@ -409,9 +409,8 @@
 /* Frame selection · link · default */
 /* Archive Search · a in source · default */
 /* Equipment · text in "calcolato)" · default */
-.al-bottone--sottolineato { text-decoration: underline; text-underline-offset: var(--z-3); }
 .al-bottone--icona { min-width: var(--z-44); }
-.al-bottone--icona.al-bottone--piccolo { min-width: var(--z-36); }
+.al-bottone--icona.al-bottone { min-width: var(--z-36); }
 .al-bottone[aria-disabled="true"], .al-scelta__voce[aria-disabled="true"] { opacity: .45; }
 .al-bottone[aria-disabled="true"], .al-scelta--spunta .al-scelta__voce[aria-disabled="true"] { cursor: not-allowed; }
 /* shared · button · aria-busy=true: 35 pages and components */
@@ -2212,7 +2211,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* List row · row · off (below the horizon) */
 .al-riga-elenco--spenta { opacity: .62; }
 .al-riga-elenco__pillola { min-width: var(--z-72); }
-.al-bottone, .al-bottone--piccolo, .al-bottone--tessera, .al-bottone--testo, .al-campo, .al-scelta--segmentato .al-scelta__voce, .al-tendina { padding: 0 var(--s-5); }
+.al-bottone, .al-bottone, .al-bottone--tessera, .al-bottone--testo, .al-campo, .al-scelta--segmentato .al-scelta__voce, .al-tendina { padding: 0 var(--s-5); }
 .al-scelta--risposta .al-scelta__voce { flex: initial; transition: background .15s, color .15s; }
 .al-scelta--spunta.al-scelta--su-protagonista .al-scelta__voce { color: var(--prot-testo); }
 .al-tendina--freccia { padding-right: var(--s-8); }
@@ -2232,7 +2231,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-finestra__pannello, .al-finestra__testa, .al-imp-carta, .al-legenda, .al-riga-elenco { gap: var(--s-4); }
 .al-campo, .al-eventi__riga, .al-riga-elenco, .al-riquadro, .al-tendina, .al-tessera--piccola, .al-tessera__etichetta { border-radius: var(--r-3); }
 .al-barra, .al-bottone, .al-campo--tondo, .al-imp-barra, .al-imp-barra > span, .al-maniglia, .al-mesi__barra, .al-mesi__campione, .al-mesi__cartellino, .al-mesi__prima, .al-ore-provvisorie, .al-pillola, .al-riga-elenco__barra, .al-riga-elenco__numero, .al-riga-elenco__pieno, .al-riga-progetto__barra, .al-scelta--segmentato, .al-scelta__voce, .al-tendina--tondo, .al-vista, select.al-tendina { border-radius: var(--raggio-pillola); }
-.al-anello, .al-anello__dentro, .al-bottone--tondo, .al-eventi__segno, .al-finestra__chiudi, .al-finestra__segno, .al-interruttore__pomello, .al-legenda__pallino, .al-scelta__pallino, .al-scelta__tinta, .al-scelta__tondo, .al-segno, .al-tessera__punto, .al-vista__voce { border-radius: 50%; }
+.al-anello, .al-anello__dentro, .al-bottone--icona, .al-eventi__segno, .al-finestra__chiudi, .al-finestra__segno, .al-interruttore__pomello, .al-legenda__pallino, .al-scelta__pallino, .al-scelta__tinta, .al-scelta__tondo, .al-segno, .al-tessera__punto, .al-vista__voce { border-radius: 50%; }
 .al-scelta__tondo { border: var(--z-1-5) solid var(--tenue); }
 /* Pill choice component · round in item · checked */
 .al-scelta__voce[aria-checked="true"] .al-scelta__tondo { border: var(--z-6) solid var(--scelta-testo); }
@@ -2241,7 +2240,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-bottone, .al-campo, .al-interruttore, .al-pannello--in-colonna, .al-pannello--sopra, .al-riga-elenco, .al-solo-voce, .al-tendina, .al-tocco, .al-vista__voce, button.al-scelta__voce { border: 0; }
 .al-interruttore:focus-visible, .al-interruttore__binario, .al-pillola--acapo { border-radius: var(--r-3); }
 .al-ore-provvisorie { min-height: var(--z-18); border: var(--z-1) dashed var(--tenue); }
-.al-bottone--piccolo, .al-campo--piccolo, .al-eventi__ora, .al-finestra__sottotitolo, .al-imp-percorso, .al-riga-elenco__nome, .al-scelta__voce, .al-tendina--piccolo, .al-testo--piccolo { font-size: var(--t-piccolo); }
+.al-bottone, .al-campo--piccolo, .al-eventi__ora, .al-finestra__sottotitolo, .al-imp-percorso, .al-riga-elenco__nome, .al-scelta__voce, .al-tendina--piccolo, .al-testo--piccolo { font-size: var(--t-piccolo); }
 .al-interruttore, .al-quartili--piccolo, .al-titolo-pagina, :where(.al-testo):where(h1, h2, h3, h4, p, dd, figure) { margin: 0; }
 .al-solo-voce { margin: calc(-1 * var(--z-1)); clip: rect(0 0 0 0); }
 .al-eventi__sotto, .al-eventi__titolo, .al-legenda, .al-mesi__cartellino, .al-riga-elenco__info, .al-riga-elenco__numero, .al-tessera__nome, .al-tessera__sotto, .al-testo--nota { font-size: var(--t-nota); }
@@ -2253,7 +2252,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Menu · testo-1 · default */
 /* Menu · testo-2 · default */
 .al-campo--numero, .al-campo--numero.al-campo--piccolo, .al-contatore__valore, .al-eventi__ora, .al-imp-chiave, .al-riga-elenco__valore, .al-riquadro__valore, .al-tessera__sotto, .al-tessera__valore, .al-testo { font-variant-numeric: tabular-nums; }
-.al-bottone--medio, .al-campo--medio, .al-eventi__nome, .al-tendina--medio, .al-testo--testo { font-size: var(--t-testo); }
+.al-bottone, .al-campo--medio, .al-eventi__nome, .al-tendina--medio, .al-testo--testo { font-size: var(--t-testo); }
 /* Planner solar component · muted button · default */
 .al-finestra__chiudi, .al-tessera__valore, .al-testo--grande { font-size: var(--t-grande); }
 /* Progress component · text in "delle ore" in small root · default */
@@ -2283,7 +2282,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-bottone--tessera { background: var(--bianco-10); min-height: var(--s-8); }
 .al-bottone--copia { background: var(--bianco-14); }
 .al-bottone, .al-campo, .al-interruttore, .al-scelta--risposta .al-scelta__voce, .al-tendina { min-height: var(--z-44); }
-.al-bottone--piccolo { min-height: var(--z-36); }
+.al-bottone { min-height: var(--z-36); }
 .al-campo--medio, .al-tendina--medio { min-height: var(--z-40); }
 .al-eventi__segno[data-esito="evento"] { background: var(--tipo-evento); }
 .al-testo--numero, .al-testo--numero-grande, .al-testo--titolo-grande { letter-spacing: calc(-1 * var(--z-0-02em)); }
@@ -2389,7 +2388,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* shared · name · default: Dashboard, Frame selection, Night sky chart component, Nights, Planner, Settings,
    Sky list component, System */
 /* Night sky chart component · text button · default */
-.al-bottone--piccolo.al-bottone--testo.al-plan__testo-119 { margin-left: calc(-1 * var(--s-4)); }
+.al-bottone.al-bottone--testo.al-plan__testo-119 { margin-left: calc(-1 * var(--s-4)); }
 .al-avvio__riga-17, .al-c-filtri__riga-3, .al-c-menu__riga-4, .al-c-misure-frame__riga-33, .al-c-modulo__elimina-l:hover, .al-comune__riga-57, .al-ric__fonte a, .al-sel__collega { text-decoration: underline; }
 .al-attr__testo-27, .al-avvio__riga-17, .al-c-filtri__riga-3, .al-c-menu__riga-4, .al-c-misure-frame__riga-33, .al-comune__riga-57, .al-sel__collega { text-underline-offset: var(--z-3); }
 /* shared · icon button · default: 9 pages and components */
@@ -2487,7 +2486,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Planner solar component · text in "Cosa pianifichi" · default */
 /* Planner events component · row "Vista del cielo" · default */
 /* Planner events component · text in "Cosa pianifichi" · default */
-.al-attr__legenda-dim, .al-bottone--piccolo.al-bottone--tenue.al-c-planner-solare__blocco-22, .al-c-cerca__testo-8, .al-c-planner-eventi__riga-12, .al-c-planner-eventi__testo-49, .al-c-planner-solare__riga-41, .al-c-planner-solare__testo-67, .al-c-riepilogo__riga-9, .al-c-telaio__riga-6, .al-plan__colonna-67 { margin-left: auto; }
+.al-attr__legenda-dim, .al-bottone.al-bottone--tenue.al-c-planner-solare__blocco-22, .al-c-cerca__testo-8, .al-c-planner-eventi__riga-12, .al-c-planner-eventi__testo-49, .al-c-planner-solare__riga-41, .al-c-planner-solare__testo-67, .al-c-riepilogo__riga-9, .al-c-telaio__riga-6, .al-plan__colonna-67 { margin-left: auto; }
 .al-c-riepilogo__testa-destra, .al-c-riepilogo__testa-stato, .al-dash__riga-10, .al-plan__colonna-71, .al-plan__strato-39, .al-stat__colonna-14, .al-stat__riga-29, .al-stat__riga-30 { justify-content: flex-end; }
 .al-avvio__riga-18, .al-plan__strato-57 { padding: var(--s-4) var(--s-5) var(--s-5); }
 .al-c-telaio__notte, .al-piano__strato-2, .al-plan__strato-43, .al-plan__strato-44, .al-plan__strato-45, .al-plan__strato-47, .al-plan__strato-6, .al-plan__strato-73, .al-plan__strato-74, .al-plan__strato-75, .al-plan__strato-76, .al-plan__strato-77 { animation: alFadeUp .2s ease-out both; }
@@ -2910,7 +2909,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-meteo__colonna-7:hover, .al-piano__testo-6, .al-piano__testo-9, .al-stat__testo-21 { opacity: .85; }
 .al-c-telaio__notte-l, .al-comune__blocco-5, .al-sel__blocco-22, .al-sel__colonna-14 { padding-top: var(--z-1); }
 .al-c-riepilogo__centro-1 > .sc-host > section.al-c-carta__blocco-1, .al-c-riepilogo__centro-1 > section.al-c-carta__blocco-1, .al-meteo__riga-13, .al-piano__blocco-35, .al-scelta.al-scelta--sottili { align-self: stretch; }
-.al-arch__progetto, .al-attr__riga-23, .al-attr__riga-24, .al-bottone--a-filo.al-bottone--testo.al-dash__testo-35, .al-bottone--piccolo.al-bottone--pieno.al-plan__blocco-4, .al-bottone--piccolo.al-bottone--tenue.al-c-planner-eventi__testo-37, .al-bottone--piccolo.al-bottone--tenue.al-plan__blocco-4, .al-bottone--piccolo.al-bottone--tenue.al-plan__blocco-41, .al-bottone--piccolo.al-bottone--testo.al-imp__nina-testo-3, .al-bottone--piccolo.al-bottone--testo.al-plan__testo-119, .al-bottone.al-attr__blocco-9, .al-bottone.al-bottone--pieno.al-plan__testo-149, .al-bottone.al-bottone--tenue.al-c-planner-eventi__testo-37, .al-bottone.al-bottone--tenue.al-plan__blocco-4, .al-bottone.al-c-avviso__blocco-3, .al-bottone.al-c-card-meteo__blocco-4, .al-bottone.al-c-modulo__blocco-5, .al-bottone.al-dash__blocco-11, .al-bottone.al-imp__blocco-10, .al-bottone.al-meteo__blocco-7, .al-bottone.al-misure__blocco-8, .al-bottone.al-prog__blocco-16, .al-bottone.al-prog__blocco-8, .al-bottone.al-sel__blocco-5, .al-c-card-meteo__link, .al-c-menu__riga-3, .al-c-menu__riga-4, .al-c-misure-frame__blocco-3, .al-c-misure-frame__riga-33, .al-c-riepilogo__strumenti, .al-c-scelta-tema__modi, .al-campo.al-imp__mpc, .al-comune__riga-53, .al-comune__riga-57, .al-conf__a-sinistra, .al-imp__blocco-14, .al-meteo__riga-32, .al-misure__pillola-1, .al-piano__riga-13, .al-piano__riga-25, .al-plan--inizio, .al-plan__riga-66, .al-prog__riga-27, .al-prog__setup, .al-scelta.al-imp__tempi-setup, .al-sel__tendina, .al-sis__riga-28, .al-torre__progetto { align-self: flex-start; }
+.al-arch__progetto, .al-attr__riga-23, .al-attr__riga-24, .al-bottone--a-filo.al-bottone--testo.al-dash__testo-35, .al-bottone.al-bottone--pieno.al-plan__blocco-4, .al-bottone.al-bottone--tenue.al-c-planner-eventi__testo-37, .al-bottone.al-bottone--tenue.al-plan__blocco-4, .al-bottone.al-bottone--tenue.al-plan__blocco-41, .al-bottone.al-bottone--testo.al-imp__nina-testo-3, .al-bottone.al-bottone--testo.al-plan__testo-119, .al-bottone.al-attr__blocco-9, .al-bottone.al-bottone--pieno.al-plan__testo-149, .al-bottone.al-bottone--tenue.al-c-planner-eventi__testo-37, .al-bottone.al-bottone--tenue.al-plan__blocco-4, .al-bottone.al-c-avviso__blocco-3, .al-bottone.al-c-card-meteo__blocco-4, .al-bottone.al-c-modulo__blocco-5, .al-bottone.al-dash__blocco-11, .al-bottone.al-imp__blocco-10, .al-bottone.al-meteo__blocco-7, .al-bottone.al-misure__blocco-8, .al-bottone.al-prog__blocco-16, .al-bottone.al-prog__blocco-8, .al-bottone.al-sel__blocco-5, .al-c-card-meteo__link, .al-c-menu__riga-3, .al-c-menu__riga-4, .al-c-misure-frame__blocco-3, .al-c-misure-frame__riga-33, .al-c-riepilogo__strumenti, .al-c-scelta-tema__modi, .al-campo.al-imp__mpc, .al-comune__riga-53, .al-comune__riga-57, .al-conf__a-sinistra, .al-imp__blocco-14, .al-meteo__riga-32, .al-misure__pillola-1, .al-piano__riga-13, .al-piano__riga-25, .al-plan--inizio, .al-plan__riga-66, .al-prog__riga-27, .al-prog__setup, .al-scelta.al-imp__tempi-setup, .al-sel__tendina, .al-sis__riga-28, .al-torre__progetto { align-self: flex-start; }
 .al-meteo__riga-18 { margin-right: calc(-1 * var(--s-3)); }
 .al-meteo__riga-21, .al-meteo__tondo-2, .al-piano__blocco-23, .al-piano__centro-1, .al-piano__riga-35, .al-stat__centro-12 { height: var(--z-36); }
 .al-meteo__strato-3, .al-sel__strato-11 { top: calc(100% + var(--s-2)); }
@@ -3750,7 +3749,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-planner-eventi__blocco-17, .al-c-planner-eventi__colonna-12, .al-c-planner-solare__blocco-30, .al-c-planner-solare__colonna-22, .al-c-telaio__colonna-1 .al-misure__blocco-2, .al-c-telaio__colonna-3 .al-misure__blocco-2, .al-plan__blocco-34, .al-plan__colonna-5, .al-sel__riga-40, .al-sel__tondo-7, .al-sel__tondo-8 { min-height: 0; }
 /* Button · medium size · default */
 /* Field · medium size · default */
-.al-bottone--medio, .al-sel__riga-28, .al-sis__riga-28 { min-height: var(--z-40); }
+.al-bottone, .al-sel__riga-28, .al-sis__riga-28 { min-height: var(--z-40); }
 .al-c-riepilogo__riga-2 { min-height: var(--z-36); }
 .al-plan__mostra-pannello { top: calc(100% + var(--s-3)); min-width: var(--z-200); }
 .al-crediti { max-width: var(--z-920); padding: var(--s-6) var(--s-7) var(--s-8); }
@@ -3787,7 +3786,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* First run · block in "I passi del primo avvio" · default */
 /* Planner solar component · row "Adesso" · default */
 /* Planner solar component · muted button · default */
-.al-arch__blocco-7, .al-avvio__blocco-2, .al-avvio__riga-17, .al-bottone--piccolo.al-bottone--tenue.al-c-planner-solare__blocco-23, .al-c-menu__riga-6, .al-c-telaio__colonna-4, .al-c-telaio__riga-13, .al-meteo__riga-21, .al-meteo__riga-22, .al-ric__notte, .al-sel__riga-28, .al-stat__a-filo { padding: 0 var(--s-4); }
+.al-arch__blocco-7, .al-avvio__blocco-2, .al-avvio__riga-17, .al-bottone.al-bottone--tenue.al-c-planner-solare__blocco-23, .al-c-menu__riga-6, .al-c-telaio__colonna-4, .al-c-telaio__riga-13, .al-meteo__riga-21, .al-meteo__riga-22, .al-ric__notte, .al-sel__riga-28, .al-stat__a-filo { padding: 0 var(--s-4); }
 .al-c-cerca__riga-8, .al-c-riepilogo__riga-7, .al-c-telaio__riga-5, .al-comune__riga-38, .al-imp__nina-riga-4, .al-imp__nina-testo-2, .al-piano__colonna-25, .al-piano__riga-6, .al-piano__riga-9, .al-plan__riga-66, .al-sis__riga-18 { padding: var(--s-3) var(--s-4); }
 .al-c-riepilogo__testa-destra .al-c-riepilogo__pillola-1, .al-c-telaio__riga-12, .al-c-telaio__riga-6, .al-c-telaio__riga-7, .al-misure__scelta .al-scelta__voce, .al-notti__sito-nome, .al-plan__riga-26, .al-prog__ordine { flex: 0 1 auto; }
 .al-attr__riga-18, .al-c-planner-solare__strato-16, .al-c-planner-solare__strato-29, .al-c-telaio__pillola-1[aria-current="page"], .al-imp__riga-26, .al-plan__riga-20, .al-plan__riga-81, .al-plan__testo-23, .al-sis__pillola-1, .al-sis__pillola-10, .al-sis__pillola-4, .al-sis__pillola-9 { padding: var(--s-3) var(--s-5); }
@@ -3868,7 +3867,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-attr__centro-1, .al-attr__centro-4, .al-attr__colonna-17, .al-attr__colonna-22, .al-attr__colonna-8, .al-attr__riga-12, .al-avvio__blocco-3, .al-avvio__colonna-20, .al-avvio__colonna-23, .al-avvio__riga-2, .al-avvio__riga-4, .al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__frame, .al-c-cerca__riga-4, .al-c-menu__griglia-1, .al-c-menu__testo-5, .al-c-misure-frame__blocco-4, .al-c-modulo__blocco-2, .al-c-modulo__testo-4, .al-comune__colonna-24, .al-comune__colonna-6, .al-conf__blocco-12, .al-conf__blocco-18, .al-conf__blocco-7, .al-conf__blocco-8, .al-conf__centro-3, .al-conf__colonna-18, .al-conf__fin-lista, .al-conf__riga-18, .al-finestra__testo.al-sel__testo-41, .al-misure__blocco-3, .al-misure__blocco-5, .al-misure__blocco-7, .al-plan__griglia-22, .al-plan__testo-147, .al-prog__provvisorie, .al-ric__cit, .al-ric__cit dd, .al-torre__blocco-2, button.al-bottone { margin: 0; }
 .al-piano__testo-1, .al-prog__testo-1 { margin: calc(-1 * var(--z-1)); clip: rect(0 0 0 0); }
 .al-c-card-meteo__tondo-3, .al-c-menu__tondo-1, .al-c-planner-eventi__testo-17, .al-c-planner-eventi__testo-21, .al-c-planner-solare__testo-31, .al-c-planner-solare__testo-34, .al-c-planner-solare__testo-36, .al-c-telaio__segno-avviso, .al-imp__mese, .al-meteo__riga-26, .al-plan__blocco-10, .al-plan__blocco-14, .al-plan__strato-39, .al-plan__strato-65, .al-prog__strato-2, .al-testo--micro { font-size: var(--t-micro); }
-.al-attr__legenda-dim, .al-bottone--piccolo.al-bottone--tenue.al-c-planner-solare__blocco-23, .al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__frame, .al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__impostazioni, .al-c-cerca__testo-8, .al-c-menu__testo-2, .al-c-menu__testo-5, .al-c-misure-frame__centro-3, .al-c-misure-frame__strato-4, .al-c-planner-eventi__testo-16, .al-c-planner-eventi__testo-20, .al-c-planner-eventi__testo-36, .al-c-planner-eventi__testo-49, .al-c-planner-solare__testo-30, .al-c-planner-solare__testo-67, .al-campo.al-c-planner-solare__blocco-27, .al-comune__testo-72, .al-piano__colonna-27, .al-sel__griglia-1, .al-sis__testo-11, .al-stat__centro-10 { font-variant-numeric: tabular-nums; }
+.al-attr__legenda-dim, .al-bottone.al-bottone--tenue.al-c-planner-solare__blocco-23, .al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__frame, .al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__impostazioni, .al-c-cerca__testo-8, .al-c-menu__testo-2, .al-c-menu__testo-5, .al-c-misure-frame__centro-3, .al-c-misure-frame__strato-4, .al-c-planner-eventi__testo-16, .al-c-planner-eventi__testo-20, .al-c-planner-eventi__testo-36, .al-c-planner-eventi__testo-49, .al-c-planner-solare__testo-30, .al-c-planner-solare__testo-67, .al-campo.al-c-planner-solare__blocco-27, .al-comune__testo-72, .al-piano__colonna-27, .al-sel__griglia-1, .al-sis__testo-11, .al-stat__centro-10 { font-variant-numeric: tabular-nums; }
 .al-bottone--icona.al-bottone--tenue.al-c-planner-solare__blocco-19, .al-bottone--icona.al-bottone--tenue.al-c-planner-solare__blocco-24, .al-conf__tondo-3, .al-dash__tondo-4, .al-dash__tondo-5, .al-meteo__tondo-3, .al-piano__tondo-11, .al-piano__tondo-2, .al-piano__tondo-8, .al-prog__tondo-9, .al-sel__tondo-7, .al-sel__tondo-8 { font-size: var(--t-grande); }
 .al-testo--medio { font-size: var(--t-medio); }
 /* Planner · object card altitude · small (archive object) */
@@ -3911,7 +3910,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 }
 @layer telefono {
 /* shared · small button · phone layout: 29 pages and components */
-[data-formato="telefono"] .al-bottone--piccolo { min-height: var(--z-44); }
+[data-formato="telefono"] .al-bottone { min-height: var(--z-44); }
 /* shared · icon button · phone layout: 9 pages and components */
 [data-formato="telefono"] .al-bottone--icona { min-width: var(--z-44); }
 /* shared · item · phone layout: 10 pages and components */
@@ -4318,9 +4317,9 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Credits · source row · phone */
 .al-crediti[data-formato="telefono"] .al-crediti__voce { grid-template-columns: minmax(0,1fr); }
 /* Button · medium size · icon only */
-.al-bottone--icona.al-bottone--medio { min-width: var(--z-40); }
+.al-bottone--icona.al-bottone { min-width: var(--z-40); }
 /* Field, select and button · medium size · phone (touch: 44 px) */
-[data-formato="telefono"] .al-campo--medio, [data-formato="telefono"] .al-tendina--medio, [data-formato="telefono"] .al-bottone--medio { min-height: var(--z-44); }
+[data-formato="telefono"] .al-campo--medio, [data-formato="telefono"] .al-tendina--medio, [data-formato="telefono"] .al-bottone { min-height: var(--z-44); }
 /* Frame measures · block "Archivio · le misure della produzione" · default */
 /* Settings · block "L'orizzonte a 360" · default */
 .al-scelta--riempie .al-scelta__voce { padding: 0 var(--s-3); }
@@ -4395,7 +4394,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-bottone--icona.al-bottone--tenue.al-c-planner-solare__blocco-24 { border-radius: var(--r-3); }
 /* Nights · object row · phone layout */
 .al-notti__griglia-4--tel { grid-template-columns: minmax(0,var(--z-96)) minmax(0,1fr) var(--s-9); gap: var(--s-3); }
-.al-bottone--piccolo.al-bottone--tenue.al-c-planner-solare__blocco-22 { flex: none; }
+.al-bottone.al-bottone--tenue.al-c-planner-solare__blocco-22 { flex: none; }
 [data-formato="telefono"] .al-prog__griglia-1[aria-current="true"]:not([data-nuovo="true"]) { box-shadow: none; }
 .al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento__centro-1[data-frame="true"], .al-c-avanzamento__blocco-1 .al-c-avanzamento--piccola .al-c-avanzamento__centro-1[data-frame="true"] { grid-template-columns: var(--z-56) minmax(0,1fr) auto; row-gap: var(--s-1); }
 .al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento__frame, .al-c-avanzamento--piccola .al-c-avanzamento__frame { grid-column: 3; }
