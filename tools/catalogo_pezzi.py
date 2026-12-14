@@ -7,10 +7,14 @@ Usage: python tools/catalogo_pezzi.py INVENTORY.json  (looks per class set, from
 
 import html
 import json
+import shutil
 import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import catalogo_aspetti as ca
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "handoff" / "desktop" / "catalogo" / "Catalogo dei pezzi.html"
@@ -398,12 +402,28 @@ th code { display: block; color: #c4c4cc; font-size: 12px; }
 .cat-campione[data-modo] { background: var(--carta); color: var(--testo); }
 .cat-campione.cat-immagine { background: var(--cielo-fondo); }
 .cat-nota { display: block; color: #c4c4cc; font-size: 12px; font-weight: 400; }
+.cat-ritaglio { background: #1b1b1f; padding: 8px; }
+.cat-ritaglio img { display: block; max-width: 480px; max-height: 160px; }
 .cat-tieni { color: #8fe3b0; } .cat-diventa { color: #ff9d8f; } .cat-num { color: #c4c4cc; }
+.cat-dubbio { color: #f5d76e; }
 """
 
 
-def page(looks: list[dict]) -> str:
+def _part_two(looks: list[dict], crops: ca.Crops) -> str:
+    sheet = (OUT.parent.parent / "pagine" / "astrolog.css").read_text(encoding="utf-8")
+    return (
+        "<h1>Tutto il resto, com'e' oggi sulle tavole</h1>"
+        + ca.bare_section(looks, crops)
+        + ca.piece_sections(looks, crops, "Pezzo del foglio", "pezzo")
+        + ca.piece_sections(looks, crops, "Componente", "componente")
+        + ca.hidden_section(looks, sheet, OUT.parent.parent / "pagine")
+    )
+
+
+def page(looks: list[dict], crops: ca.Crops | None = None) -> str:
     body = "".join(_section(f, looks) for f in FAMILIES)
+    if crops is not None:
+        body += _part_two(looks, crops)
     return (
         '<!DOCTYPE html>\n<html lang="it"><head><meta charset="utf-8"><title>Catalogo dei pezzi'
         f'</title><link rel="stylesheet" href="{FONTS}"><link rel="stylesheet" href="{SHEET}">'
@@ -415,9 +435,12 @@ def page(looks: list[dict]) -> str:
 
 
 def main(argv: list[str]) -> int:
-    looks = json.loads(Path(argv[0]).read_text(encoding="utf-8")) if argv else []
+    source = Path(argv[0]) if argv else None
+    looks = json.loads(source.read_text(encoding="utf-8")) if source else []
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(page(looks), encoding="utf-8")
+    crops = ca.Crops(source.parent if source else None, OUT.parent / "ritagli")
+    shutil.rmtree(crops.dest, ignore_errors=True)
+    OUT.write_text(page(looks, crops), encoding="utf-8")
     print(OUT)
     return 0
 
