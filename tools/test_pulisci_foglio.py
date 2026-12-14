@@ -237,3 +237,23 @@ def test_a_style_is_the_same_only_when_every_property_is():
     after = {"t": {"scuro": {"/a": "color:blue;gap:0||||"}, "chiaro": {}}}
     assert aspetto.compare(before, before) == []
     assert aspetto.compare(before, after) == ["t scuro /a: color 'red' -> 'blue' (+0)"]
+
+
+def test_a_size_goes_to_the_nearest_step_strokes_apart_layouts_kept():
+    assert pf.snapped("42px") == "44px"  # tie between 40 and 44: the bigger
+    assert pf.snapped("76px") == "80px"
+    assert pf.snapped("1.25px") == "1.5px"
+    assert pf.snapped("1312px") == "1312px"
+    assert pf.snapped(".02em") == ".02em"
+
+
+def test_old_sizes_leave_for_the_scale_and_a_space_step_is_reused():
+    sheet = (
+        ":root {\n  --s-3: 8px;\n  --d-7: 7px;\n  --d-9: 9px;\n  --d-76: 76px;\n}\n"
+        ".a { width: var(--d-7); height: var(--d-9); }\n.b { width: var(--d-76); }\n"
+    )
+    text, before, after = pf.to_scale(sheet)
+    assert (before, after) == (3, 2)
+    assert "--d-" not in text
+    assert ".a { width: var(--s-3); height: var(--z-10); }" in text
+    assert "--z-80: 80px;" in text and "--z-10: 10px;" in text

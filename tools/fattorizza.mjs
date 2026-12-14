@@ -482,6 +482,9 @@ const LAYERS = ["tavola", "pezzi", "pagine", "telefono"];
 // FATTORIZZA_FORZA: merge and lighten even when a winner changes (piano 44.3.2.8)
 const FORCE = Boolean(process.env.FATTORIZZA_FORZA);
 const IGNORED = new Set();
+// what a forced order may get wrong: paint only, never size, wrapping, display or type
+const MINOR =
+  /^(color|background(-color)?|box-shadow|border(-\w+)?-color|outline(-color)?|opacity|cursor|text-decoration(-\w+)?|fill|stroke|border-radius|border-\w+-radius|transition|accent-color|caret-color)$/;
 const NUMBERED = /__[a-z-]+-\d+$/;
 const PAGE_BLOCKS = new Set(
   [
@@ -624,6 +627,8 @@ function cascadeEdges(items, atoms, described, meet) {
     const [loser, winner] = was > 0 ? [b, a] : [a, b];
     const nowWinner = now === 0 ? null : now > 0 ? a : b;
     if (nowWinner === loser) {
+      // forced: a lighter selector may lose on paint, never on size or type
+      if (FORCE && MINOR.test(a.plain) && MINOR.test(b.plain)) continue;
       if (process.env.FATTORIZZA_PERCHE)
         CLIMBS.push(
           `inverte: ${winner.selector} {${winner.key}} < ${loser.selector} {${loser.key}}`,
@@ -788,7 +793,7 @@ function splitOne(groups, cycle, byPair, dropped) {
   if (FORCE) {
     for (let i = 0; i < cycle.length; i++) {
       const all = pair(cycle[i], cycle[(i + 1) % cycle.length]);
-      if (all.length && all.every((e) => e[2])) {
+      if (all.length && all.every((e) => e[2] && MINOR.test(e[2].plain))) {
         for (const e of all)
           IGNORED.add(
             `${place(e[2])}|${e[2].selector}|${place(e[3])}|${e[3].selector}`,
@@ -915,7 +920,7 @@ function writeOnce(sheet, meetingsPath, selectorsPath, out, wornPath, kept) {
     for (const atom of atoms) atom.layer = layers.get(layerKey(items, atom));
     const found = cascadeEdges(items, atoms, described, meet);
     cascade = found.edges;
-    if (FORCE || !found.reversed.size) break;
+    if (!found.reversed.size) break;
     for (const s of found.reversed) kept.add(s);
   }
   for (const atom of atoms) atom.band = 0;

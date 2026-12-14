@@ -1,6 +1,6 @@
 """Clean Design's desktop sheet by tool, not by hand (piano 44.3.2.8), one batch at a time.
 
-Uso: python tools/pulisci_foglio.py token|regole|morti [FOGLIO]
+Uso: python tools/pulisci_foglio.py token|regole|morti|scala [FOGLIO]
 
 `token`: every written length and colour that stylelint wants as a custom property becomes
 `var(--...)`: the scale's token when one has the same value (--t for type, --r for corners,
@@ -10,6 +10,8 @@ value, and no other class sets, moves to `:root`.
 winner (tools/fattorizza.mjs), from what meets on the boards beside the sheet.
 `morti`: a declaration of a page's own selector that loses on every element it reaches, on
 every board, leaves the sheet (tried in the browser, tools/aspetto.py); then `regole`.
+`scala`: every --d size token onto one scale (SIZES, strokes apart), named --s when a space
+step has the value, else --z; small differences accepted (Marco 14/12, piano 44.3.2.8.1).
 FOGLIO defaults to handoff/desktop's. Proof of same look: tools/aspetto.py, before and after.
 """
 
@@ -250,6 +252,54 @@ def rooted(text: str) -> tuple[str, int]:
     return text[:end] + "\n" + "\n".join(lines) + text[end:], len(moved)
 
 
+# piano 44.3.2.8.1: one size scale for the old --d tokens; strokes apart, layouts over 720 kept
+SIZES = (4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96, 112,
+         128, 160, 200, 240, 280, 320, 400, 480, 560, 640, 720)  # fmt: skip
+STROKES = (1, 1.5, 2, 3)
+OLD_SIZE = re.compile(r"\s*(--d-[\w-]+)\s*:\s*([^;{}]+?)\s*;")
+SCALE_NOTE = "/* scala unica delle dimensioni (piano 44.3.2.8.1) */"
+
+
+def snapped(value: str) -> str:
+    """A written size on the one scale: the nearest step, ties to the bigger one."""
+    match = LENGTH.match(value)
+    if not match or match[3] != "px" or match[1]:
+        return value
+    px = float(match[2])
+    if px > SIZES[-1]:
+        return value
+    steps = STROKES if px < SIZES[0] else SIZES
+    best = min(steps, key=lambda s: (abs(s - px), -s))
+    return f"{best:g}px"
+
+
+def _size_name(value: str, space: dict[str, str]) -> str:
+    if value in space:
+        return space[value]
+    plain = ("0" + value if value.startswith(".") else value).removesuffix("px")
+    return "--z-" + plain.replace(".", "-")
+
+
+def to_scale(text: str) -> tuple[str, int, int]:
+    """Every --d token onto the size scale: (text, old tokens, tokens after)."""
+    space = {v: k for k, v in TOKEN.findall(text) if re.fullmatch(r"--s-\d+", k)}
+    old = dict(OLD_SIZE.findall(text))
+    renamed, new = {}, {}
+    for name, value in old.items():
+        target = snapped(value)
+        renamed[name] = _size_name(target, space)
+        if renamed[name] not in space.values():
+            new[renamed[name]] = target
+    text = OLD_SIZE.sub("", text)
+    text = re.sub(r"var\((--d-[\w-]+)\)", lambda m: f"var({renamed.get(m[1], m[1])})", text)
+    block = ROOT_BLOCK.search(text)
+    if block is None:
+        raise ValueError("nessun :root nel foglio")
+    end = text.index("}", block.end())
+    lines = [SCALE_NOTE, *(f"{n}: {v};" for n, v in sorted(new.items(), key=_new_order))]
+    return text[:end].rstrip() + " " + " ".join(lines) + " " + text[end:], len(old), len(new)
+
+
 ENGINE_CALL = ["node", str(ENGINE)]
 # rounds of pruning: each one can free losers the round before kept alive
 PRUNE_ROUNDS = 5
@@ -343,10 +393,15 @@ def prune(sheet: Path) -> str:
 
 def main(argv: list[str]) -> int:
     """Run one batch on the sheet; 2 on a wrong call."""
-    if not argv or argv[0] not in {"token", "regole", "morti"} or len(argv) > 2:
+    if not argv or argv[0] not in {"token", "regole", "morti", "scala"} or len(argv) > 2:
         sys.stdout.write(__doc__ or "")
         return 2
     sheet = Path(argv[1]) if len(argv) > 1 else SHEET
+    if argv[0] == "scala":
+        text, before, after = to_scale(sheet.read_text(encoding="utf-8"))
+        sheet.write_text(text, encoding="utf-8", newline="")
+        sys.stdout.write(f"scala: {before} token --d diventano {after} misure nuove\n")
+        return 0
     if argv[0] == "morti":
         sys.stdout.write(prune(sheet.resolve()))
         return 0
