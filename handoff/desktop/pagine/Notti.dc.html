@@ -97,63 +97,6 @@
 </div></sc-if>
 </dc-import></sc-if>
 
-<sc-if value="{{ F.tel }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Telaio" formato="telefono" pagina="Notti" etichetta="Notti · telefono" altezza="100vh" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
-
-<sc-if value="{{ S.loading }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Scheletro" carte="{{ SK.tel }}" testo="Caricamento…" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,820px"></dc-import></sc-if>
-
-<sc-if value="{{ S.back }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--tenue al-bottone--rovescio al-bottone--blocco al-bottone--a-sinistra" href="Notti.dc.html">← Tutte le notti</a></sc-if>
-
-<sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="pagina" formato="telefono" segno="{{ av.s }}" titolo="{{ av.t }}" testo="{{ av.x }}" azione="{{ av.a }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,160px"></dc-import></sc-if>
-
-<sc-if value="{{ S.side }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-3">
-<div class="al-riga al-spazio-2"><a class="al-notti__riga-23 al-testo al-testo--testo al-testo--forte al-testo--pieno" href="#" onClick="{{ tc.toggle }}" aria-expanded="{{ tc.aperto }}" aria-label="Calendario del mese"><span class="al-comune__blocco-10">{{ tc.meseL }}</span><span class="al-testo al-testo--nota" aria-hidden="true">{{ tc.chev }}</span></a><dc-import name="componenti/Filtri" parte="bottone" attivi="{{ fl.n }}" aperto="{{ tc.filAperto }}" on-apri="{{ tc.filT }}" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="100px,44px"></dc-import></div>
-<div role="tablist" aria-label="Le notti" class="al-scelta al-scelta--segmentato al-scelta--sottili"><sc-for list="{{ pistaN }}" as="n" hint-placeholder-count="6"><a href="#" role="tab" aria-selected="{{ n.selA }}" aria-label="{{ n.aria }}" onClick="{{ n.on }}" class="al-scelta__voce">{{ n.l }}<span class="al-testo">{{ n.ore }}</span></a></sc-for></div>
-<span class="al-notti__riga-24 al-testo al-testo--nota al-testo--tenue"><sc-if value="{{ tc.subT }}" hint-placeholder-val="{{ false }}"><span>{{ tc.subT }}</span></sc-if><sc-if value="{{ rT.chiuso }}" hint-placeholder-val="{{ false }}"><a class="al-notti__riga-25 al-testo al-testo--forte al-testo--pieno" href="#" role="button" aria-expanded="{{ rT.exp }}" onClick="{{ rT.on }}"><b class="al-c-misure-frame__strato-4--max al-testo al-testo--forte" aria-hidden="true" data-brutto="{{ rT.brutto }}">{{ rT.s }}</b>{{ rT.l }}<span class="al-testo al-testo--nota" aria-hidden="true">{{ rT.chevT }}</span></a></sc-if></span>
-<sc-if value="{{ rT.lista }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-3"><sc-for list="{{ righe }}" as="r" hint-placeholder-count="2"><dc-import name="componenti/Avviso" tipo="riga" formato="telefono" segno="{{ r.s }}" titolo="{{ r.t }}" azione="{{ r.a }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-for></div></sc-if>
-<sc-if value="{{ tc.corpo }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" formato="telefono" etichetta="Mese e criteri" ritardo="0" padding="16px 0 18px" gap="12" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,150px">
-<sc-if value="{{ tc.filAperto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Filtri" gruppi="{{ fl.gruppi }}" campo="per esempio M 31 o Velo" q="{{ fl.q }}" on-cerca="{{ fl.cerca }}" attivi="{{ fl.n }}" on-togli="{{ fl.togli }}" mostra="{{ tc.mostra }}" on-mostra="{{ tc.filT }}" rientro="0 16px" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,600px"></dc-import></sc-if>
-<sc-if value="{{ tc.vuota }}" hint-placeholder-val="{{ false }}"><span class="al-notti__colonna-13"><b class="al-testo al-testo--medio al-testo--forte">Nessuna notte con questi criteri</b></span></sc-if>
-<sc-if value="{{ tc.mese }}" hint-placeholder-val="{{ false }}"><div class="al-notti__colonna-14">
-<dc-import name="componenti/CalendarioNotti" tipo="notti" anno="{{ cal.y }}" mese="{{ cal.m }}" giorni="{{ cal.giorni }}" sub="{{ cal.sub }}" on-prima="{{ cal.prima }}" on-dopo="{{ cal.dopo }}" prima-no="{{ cal.primaNo }}" dopo-no="{{ cal.dopoNo }}" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px"></dc-import>
-</div></sc-if>
-</dc-import></sc-if>
-</div></sc-if>
-
-<sc-if value="{{ S.main }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="telefono" etichetta="La notte" tono="protagonista" ritardo="60" padding="20px 16px" gap="16" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px">
-<div class="al-notti__riga-26" ref="{{ rifNotte }}">
-<span class="al-notti__colonna-7"><b class="al-testo al-testo--grande al-testo--forte">{{ n.titolo }}</b><span class="al-notti__sito"><span class="al-notti__riga-5 al-testo al-testo--piccolo al-testo--forte al-notti__riga-5--tel" title="{{ n.sitoT }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21zM12 7.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg><span class="al-notti__sito-nome">{{ n.sito }}</span></span><sc-if value="{{ n.sitoF }}" hint-placeholder-val="{{ true }}"><span class="al-notti__sito-fonte al-testo al-testo--nota al-testo--tenue">{{ n.sitoF }}</span></sc-if></span></span>
-<sc-if value="{{ S.nav }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-riga--estesa al-spazio-2 al-fisso"><a class="al-notti__tondo-1 al-testo al-testo--grande" href="#" onClick="{{ nav.prima }}" aria-label="La notte prima" aria-disabled="{{ nav.primaNo }}" style="opacity:{{ nav.primaOp }}">‹</a><a class="al-notti__tondo-1 al-testo al-testo--grande" href="#" onClick="{{ nav.dopo }}" aria-label="La notte dopo" aria-disabled="{{ nav.dopoNo }}" style="opacity:{{ nav.dopoOp }}">›</a></span></sc-if><a class="al-notti__tondo-1 al-testo al-testo--grande" href="#" onClick="{{ apri }}" aria-haspopup="dialog" aria-label="Tutto della notte" title="Tutto della notte">↗</a>
-</div>
-<div class="al-riga al-riga--in-basso al-a-capo al-spazio-4"><span class="al-testo al-testo--numero-enorme al-testo--di-fila al-testo--numero-enorme" data-an="big">{{ n.big }}</span><span class="al-notti__colonna-15"><span class="al-testo al-testo--testo">{{ n.bigL }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ n.frameL }}</span></span></div>
-<div class="al-notti__colonna-16 al-interno">
-<span class="al-riga al-tra al-spazio-3"><span class="al-testo al-testo--nota al-testo--tenue">cielo</span><dc-import name="componenti/Pillola" esito="{{ n.es }}" testo="{{ n.pillT }}" segno="{{ n.pillS }}" fondo="carta" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import></span>
-<b class="al-testo al-testo--medio al-testo--forte">{{ n.cieloT }}</b>
-<span class="al-testo al-testo--piccolo al-testo--tenue">{{ n.cieloS }}</span>
-<sc-if value="{{ n.rip }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Ripresa" tipo="{{ n.rip.tipo }}" testo="{{ n.rip.testo }}" forma="segno" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,16px"></dc-import></sc-if>
-<sc-if value="{{ n.bar }}" hint-placeholder-val="{{ true }}"><span class="al-notti__riga-9 al-notti__riga-9--tel" aria-hidden="true"><sc-for list="{{ n.bar }}" as="b" hint-placeholder-count="9"><span class="al-comune__pillola-1" style="background:{{ b }}"></span></sc-for></span></sc-if>
-<sc-if value="{{ n.azione }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--pieno al-bottone--blocco al-notti__testo-28">{{ n.azione }}</a></sc-if>
-<sc-if value="{{ n.luna }}" hint-placeholder-val="{{ true }}"><span class="al-notti__riga-32 al-separato"><dc-import name="componenti/Luna" percento="{{ n.luna.p }}" lato="{{ n.luna.lato }}" misura="34" titolo="{{ n.luna.t }}" testo="{{ n.luna.s }}" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,34px"></dc-import></span></sc-if>
-</div>
-<div class="al-colonna al-spazio-3"><span class="al-testo al-testo--nota al-testo--tenue">oggetti</span>
-<sc-for list="{{ n.ogg }}" as="o" hint-placeholder-count="3"><span class="al-notti__griglia-4 al-notti__griglia-4--tel"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b><span class="al-notti__riga-11"><span class="al-notti__pillola-2" data-an="barra" style="width:{{ o.w }}"></span></span><span class="al-notti__testo-7 al-testo al-testo--testo al-testo--piccolo">{{ o.h }}</span></span></sc-for>
-<sc-if value="{{ n.altri }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ n.altri }}</span></sc-if>
-</div>
-<div class="al-notti__colonna-18 al-separato"><span class="al-testo al-testo--nota al-testo--tenue">filtri</span>
-<dc-import name="componenti/BarraFiltri" filtri="{{ n.filD }}" anima="{{ true }}" righe="{{ true }}" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import>
-</div>
-</dc-import></sc-if>
-
-
-<sc-if value="{{ S.list }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="telefono" etichetta="Tutto l'archivio" ritardo="180" padding="20px" gap="10" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,220px">
-<span class="al-testo al-testo--nota al-testo--tenue">tutto l'archivio</span>
-<span class="al-riga al-riga--base al-spazio-3"><span class="al-testo al-testo--numero">212</span><span class="al-testo al-testo--testo">notti</span></span>
-<span class="al-testo al-testo--testo">240 oggetti · 18 430 frame · 486 ore · 312 frame senza durata</span>
-
-<sc-if value="{{ fuoriOn }}" hint-placeholder-val="{{ true }}"><span class="al-notti__testo-31 al-testo al-testo--nota al-testo--tenue">fuori da ogni notte</span>
-<sc-for list="{{ fuori }}" as="f" hint-placeholder-count="3"><a class="al-notti__riga-34 al-interno al-riga al-spazio-3" href="{{ f.href }}" aria-label="{{ f.aria }}"><span class="al-colonna al-spazio-1 al-flessibile al-riducibile"><span class="al-testo al-testo--testo">{{ f.l }}</span><span class="al-finestra__sottotitolo">{{ f.sub }}</span></span><b class="al-testo al-testo--medio al-testo--forte">{{ f.n }}</b><span class="al-notti__tondo-1 al-testo al-testo--grande" aria-hidden="true">↗</span></a></sc-for></sc-if>
-</dc-import></sc-if>
-
-</dc-import></sc-if>
 <sc-if value="{{ Dtel }}" hint-placeholder-val="{{ false }}"><div class="al-notti__foglio" style="padding:{{ Dtel.wPad }}"><div class="al-notti__foglio-dentro" style="width:{{ Dtel.wW }};height:{{ Dtel.wH }};border-radius:{{ Dtel.wR }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></div></div></sc-if>
 <sc-if value="{{ Ddesk }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/FinestraRiepilogo" tipo="notte" notte="{{ D.notte }}" aria="{{ D.aria }}" posizione="{{ D.pos }}" formato="{{ D.fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ D.chiudi }}" on-prima="{{ D.prima }}" on-dopo="{{ D.dopo }}" prima-no="{{ D.primaNo }}" dopo-no="{{ D.dopoNo }}" hint-size="100%,100vh"></dc-import></sc-if>
 </div>

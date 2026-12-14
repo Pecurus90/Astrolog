@@ -15,7 +15,7 @@
 @keyframes alPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.92); } }
 @keyframes alHalo { 0% { box-shadow: 0 0 0 0 var(--h); } 100% { box-shadow: 0 0 0 var(--z-10) transparent; } }
 @keyframes alWipe { from { clip-path: inset(calc(-1 * var(--s-4)) 100% calc(-1 * var(--s-4)) calc(-1 * var(--s-4))); } to { clip-path: inset(calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) calc(-1 * var(--s-4))); } }
-@layer tavola, pezzi, pagine, telefono;
+@layer tavola, pezzi, pagine, stretto;
 @layer pezzi {
 /* AstroLog · astrolog.css · v32 (Riordino, 20/10/2026)
    Il foglio unico di tutte le pagine: token, poi componenti, poi pagine. Prefisso al-, nomi in italiano, BEM (al-carta__titolo, al-pillola--buona).
@@ -234,7 +234,6 @@
 /* Planner · layer in "Ruota il campo: trascina in tondo" · default */
 /* Planner · layer in "Ruota il campo: trascina in tondo" · default */
 /* Planner · row in "Cielo" · default */
-/* Planner · object time · phone layout */
 /* Planner · row "Setup" · default */
 /* Planner · row "Rotazione della camera" · default */
 /* Planner · layer "Rotazione" · default */
@@ -311,7 +310,6 @@
 /* Summary component · block in "Le notti" · default */
 /* Summary component · block in "Le notti" · default */
 /* Strip component · row in "ora per ora" · default */
-/* Strip component · day row · phone layout */
 /* Strip component · text in "ora per ora" · default */
 /* Strip component · text in "ora per ora" · default */
 /* App frame component · row in anchor night · default */
@@ -1456,9 +1454,7 @@
 /* Quartiles component · quartiles · default */
 /* Moon component · chart · default */
 /* Skeleton component · block in map · default */
-/* Dashboard · Moon column · phone layout */
 /* Dashboard · row "La Luna stanotte" · default */
-/* Dashboard · Moon and Sun heading row · phone layout */
 /* Dashboard · block in "La Luna stanotte" · default */
 /* Dashboard · block in "Le prossime 3 notti" · default */
 /* shared · chart · default: Capture component, Dashboard, Frame measures component, Strip component */
@@ -2088,7 +2084,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Nights · button · default */
 /* Nights · row in "tutto l'archivio" · default */
 /* Nights · text "fuori da ogni notte" · default */
-/* shared · project provisional hours · phone layout: RigaProgetto component */
 .al-eventi__segno, .al-mesi__legenda, .al-riga-progetto__provvisorie { margin-top: var(--s-2); }
 .al-eventi__segno[data-esito="ok"] { background: var(--buono-testo); }
 /* Planner · right column · its contents */
@@ -2117,9 +2112,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-scelta.al-scelta--sottili, .al-scelta.al-scelta--sottili .al-scelta__voce, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--linguette .al-scelta__voce { border-radius: 0; }
 .al-scelta.al-scelta--sottili, .al-scelta.al-scelta--linguette { box-shadow: inset 0 calc(-1 * var(--z-1)) 0 var(--linea); }
 .al-divisore, .al-solo-voce { height: var(--z-1); }
-/* Planner · phone page bar tab · default */
-/* Solar planner · phone page bar tab · default */
-/* Events planner · phone page bar tab · default */
 .al-bottone--copia, .al-bottone--tessera { color: var(--bianco); }
 .al-bottone--riga { justify-content: stretch; }
 .al-testo--testo { line-height: 1.45; }
@@ -2193,8 +2185,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-bottone.al-testo--su-cielo, .al-testo--su-cielo { color: var(--cielo-testo-2); }
 .al-bottone.al-testo--su-cielo-tenue, .al-testo--su-cielo-tenue { color: var(--cielo-tenue); }
 .al-divisore { margin: var(--s-2) var(--s-3); }
-/* List row · row · phone */
-.al-riga-elenco--telefono { min-height: var(--z-56); }
 /* v125 · design system: scelta della vista (griglia/barre · linee) */
 .al-vista { padding: var(--s-1); }
 /* Titolo di pagina: uno solo per pagina, sempre questo (34 · 600; 28 sul telefono) */
@@ -3372,10 +3362,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* shared · ring hole · card 2 background: Anello component */
 /* List row · row · current */
 /* List row · row · hover */
-/* Planner · phone page bar tab · current page, bar open */
 /* Button · row · pressed (chosen day, chosen sensor) */
-/* Solar planner · phone page bar tab · bar open */
-/* Events planner · phone page bar tab · bar open */
 /* Events planner · place row · chosen */
 /* v121c · Dashboard: «Per cominciare» e mesi vuoti (prima colori e misure in linea) */
 .al-attr__colonna-12, .al-attr__riga-13 .al-attr__tondo-3, .al-attr__riga-18, .al-attr__tondo-9, .al-bottone--icona.al-bottone--tenue.al-c-planner-solare__blocco-24, .al-c-avviso__segno[data-segno="manca"][data-fondo="carta-2"], .al-c-calendario-notti__tondo-1, .al-c-cerca__riga-8[aria-selected="true"], .al-c-cerca__tondo-2, .al-c-cerca__tondo-3, .al-c-filtri__riga-1, .al-c-menu__riga-5:focus, .al-c-menu__riga-5:hover, .al-c-menu__riga-6:focus, .al-c-misure-frame__riga-21, .al-c-misure-frame__riquadro-1, .al-c-planner-eventi__blocco-15[data-acceso="true"], .al-c-planner-eventi__colonna-23[data-aperto="true"], .al-c-planner-solare__colonna-38[data-aperto="true"], .al-c-riepilogo__pillola-1, .al-c-riepilogo__riga-2, .al-c-riepilogo__riga-7, .al-c-riepilogo__strum-icona, .al-c-riepilogo__tondo-1, .al-c-riepilogo__tondo-2, .al-c-scelta-tema__riga-3[aria-checked="true"], .al-c-scheletro__blocco-3, .al-c-telaio__colonna-5[data-su="true"], .al-c-telaio__riga-5[data-acceso="true"], .al-c-telaio__tondo-4[data-acceso="true"], .al-conf__riga-3[aria-current="true"], .al-conf__tondo-3, .al-conf__vai, .al-dash__passo[data-primo="true"], .al-dash__pillola-3, .al-dash__tondo-4, .al-dash__tondo-5, .al-meteo__riga-21, .al-meteo__riga-22[aria-checked="true"], .al-meteo__tondo-2, .al-meteo__tondo-3, .al-meteo__tondo-4, .al-notti__griglia-6[aria-pressed="true"], .al-notti__riga-23, .al-notti__riga-5, .al-notti__tondo-1, .al-piano__riga-49, .al-piano__riga-78, .al-piano__riga-9:hover, .al-piano__tondo-11, .al-piano__tondo-2, .al-piano__tondo-8, .al-plan__colonna-45[data-aperto="true"], .al-plan__riga-92, .al-plan__testo-127, .al-prog__griglia-1[aria-current="true"], .al-prog__griglia-1[aria-current="true"] .al-prog__tondo-4, .al-prog__menu-voce:hover, .al-prog__tondo-9, .al-ric__notte, .al-sel__colonna-7:hover, .al-sel__colonna-7[aria-selected="true"], .al-sel__riga-28:hover, .al-sel__riga-28[aria-selected="true"], .al-sel__riquadro-1, .al-sel__sposta-barra, .al-sel__tondo-7, .al-sel__tondo-8, .al-sis__blocco-7, .al-sis__campione, .al-sis__riga-18, .al-stat__riquadro-1 { background: var(--carta-2); }
@@ -3756,9 +3743,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-telaio__strato-1 { padding: 0 var(--s-3) 0 var(--s-2); }
 .al-c-telaio__tondo-8 { width: var(--s-8); }
 .al-c-telaio__strato-2 { background: color-mix(in srgb, var(--carta) 90%, transparent); transition: width .5s var(--curva-entrata); }
-/* Planner · phone page bar tab · current page */
-/* Solar planner · phone page bar tab · current page */
-/* Events planner · phone page bar tab · current page */
 .al-c-planner-eventi__colonna-23[aria-current="page"], .al-c-planner-solare__colonna-38[aria-current="page"], .al-plan__colonna-45[aria-current="page"] { color: var(--cielo-accento); }
 .al-c-telaio__badge { display: inline-grid; }
 .al-c-telaio__badge-alone { --h: var(--da-confermare-fondo); animation: alHalo 1.6s ease-out infinite; }
@@ -3903,29 +3887,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-cerca__riga-1[data-modo="chiaro"][data-velo="scuro"], [data-modo="chiaro"] .al-c-cerca__riga-1[data-velo="scuro"] { background: var(--nero-35); }
 .al-c-cerca__nota-segno[data-segno="avviso"] { background: var(--avviso); color: var(--avviso-testo); }
 }
-@layer telefono {
-/* shared · small button · phone layout: 29 pages and components */
-[data-formato="telefono"] .al-bottone { min-height: var(--z-44); }
-/* shared · icon button · phone layout: 9 pages and components */
-[data-formato="telefono"] .al-bottone--icona { min-width: var(--z-44); }
-/* shared · item · phone layout: 10 pages and components */
-[data-formato="telefono"] .al-scelta__voce { min-height: var(--z-44); padding: 0 var(--s-5); font-size: var(--t-testo); gap: var(--s-3); }
-/* Pill choice component · count · phone layout */
-[data-formato="telefono"] .al-scelta__conto { font-size: var(--t-nota); }
-/* Dialog component · dialog · phone layout */
-[data-formato="telefono"] .al-finestra { align-items: flex-end; padding: 0; }
-/* Dialog component · panel · phone layout */
-[data-formato="telefono"] .al-finestra__pannello { max-width: none; max-height: 92%; border-radius: var(--r-6) var(--r-6) 0 0; padding: var(--s-4) var(--s-5) var(--s-7); animation: al-finestra-sale .25s var(--curva-entrata) both; }
-/* Dialog component · handle · phone layout */
-[data-formato="telefono"] .al-finestra__maniglia { display: block; align-self: center; width: var(--z-40); height: var(--s-2); border-radius: var(--raggio-pillola); background: var(--linea); }
-/* Dialog component · title · phone layout */
-[data-formato="telefono"] .al-finestra__titolo { font-size: var(--t-grande); }
-/* shared · gestures · phone layout: Dialog component, Frame selection, Planner, System */
-[data-formato="telefono"] .al-finestra__gesti { padding: var(--s-2) 0 0; }
-/* shared · button in gestures · phone layout: Dialog component, Frame selection, Planner, System */
-[data-formato="telefono"] .al-finestra__gesti > .al-bottone { flex: 1 1 0; }
-/* shared · field, dropdown · phone layout: 19 pages and components */
-[data-formato="telefono"] .al-campo, [data-formato="telefono"] .al-tendina { min-height: var(--z-44); font-size: var(--t-medio); }
+@layer stretto {
 .al-scelta--segmentato .al-scelta__voce, .al-scelta--icone .al-scelta__voce { gap: var(--s-2); }
 /* shared · answer choice · default */
 /* Frame measures component · choice · default */
@@ -3961,259 +3923,23 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Planner solar component · column "Adesso" · default */
 /* Planner solar component · column "Setup virtuale" · default */
 .al-scelta--risposta .al-scelta__voce, .al-scelta--spunta .al-scelta__voce { gap: var(--s-3); }
-/* shared · screen panel · phone layout */
-.al-finestra__pannello--schermo, [data-formato="telefono"] .al-finestra__pannello--schermo { max-width: none; height: 100%; max-height: 100%; border-radius: 0; padding: var(--s-5) var(--s-6); gap: var(--s-4); background: var(--immagine-schermo); color: var(--su-immagine); box-shadow: none; animation: none; overflow: hidden; }
-/* Weather card component · hour cells · phone layout */
-.al-c-card-meteo__riga-7--tel { height: var(--s-6); }
-/* Frame measures component · column "Le misure dei frame" · phone layout */
-[data-formato="telefono"] .al-c-misure-frame__colonna-1 { gap: var(--s-4); }
-/* Frame measures component · column "Le misure dei frame", column "Frame per frame", column "Misura" ·
-   phone layout */
-/* Frame measures component · column "Le misure dei frame", column "Frame per frame", column "Misura" ·
-   phone layout */
-[data-formato="telefono"] .al-c-misure-frame__colonna-2, [data-formato="telefono"] .al-c-misure-frame__colonna-4, [data-formato="telefono"] .al-c-misure-frame__colonna-9 { border-radius: var(--r-5); padding: var(--s-5); }
-/* Frame measures component · tiles center, frame center, filters center · phone layout */
-[data-formato="telefono"] .al-c-misure-frame__centro-1--tessere, [data-formato="telefono"] .al-c-misure-frame__centro-1--frame, [data-formato="telefono"] .al-c-misure-frame__centro-1--filtri { grid-template-columns: repeat(2,minmax(0,1fr)); }
-/* Frame measures component · button · phone layout */
-[data-formato="telefono"] .al-bottone.al-c-misure-frame__riga-6 { min-height: var(--z-44); }
-/* Frame measures component · button · phone layout */
-[data-formato="telefono"] .al-bottone.al-c-misure-frame__tondo-5, [data-formato="telefono"] .al-bottone.al-c-misure-frame__tondo-6 { width: var(--z-44); height: var(--z-44); }
-/* Frame measures component · center · phone layout */
-[data-formato="telefono"] .al-c-misure-frame__centro-2 { grid-template-columns: minmax(0,1fr) auto; }
-/* Frame measures component · column in exposure bar · phone layout */
-[data-formato="telefono"] .al-c-misure-frame__colonna-11 { grid-column: 1 / -1; }
-/* Frame measures component · column in row · phone layout */
-[data-formato="telefono"] .al-c-misure-frame__colonna-14 { min-height: var(--s-8); }
-/* Frame measures component · center · phone layout */
-[data-formato="telefono"] .al-c-misure-frame__centro-4 { grid-template-columns: minmax(0,1fr); }
-/* Progress component · round mark "delle ore" · phone layout */
-.al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento__tondo-1 { width: var(--z-160); height: var(--z-160); }
-/* Progress component · round mark "delle ore" · phone layout */
-.al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento__tondo-2 { width: var(--z-112); height: var(--z-112); }
-/* Progress component · text in "delle ore" · phone layout */
-.al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento__testo-1 { font-size: var(--t-titolo-grande); }
-/* Progress component · center · phone layout */
-.al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento__centro-1 { grid-template-columns: var(--z-56) minmax(0,1fr) auto; }
+.al-finestra__pannello--schermo { max-width: none; height: 100%; max-height: 100%; border-radius: 0; padding: var(--s-5) var(--s-6); gap: var(--s-4); background: var(--immagine-schermo); color: var(--su-immagine); box-shadow: none; animation: none; overflow: hidden; }
 /* Progress component · round mark "delle ore" in small root · default */
 .al-c-avanzamento__blocco-1 .al-c-avanzamento--piccola .al-c-avanzamento__tondo-1 { width: var(--z-112); height: var(--z-112); }
 /* Progress component · round mark "delle ore" in small root · default */
 .al-c-avanzamento__blocco-1 .al-c-avanzamento--piccola .al-c-avanzamento__tondo-2 { width: var(--z-80); height: var(--z-80); }
-/* Services section component · card settings · phone layout */
-[data-formato="telefono"] .al-imp-carta { border-radius: var(--raggio-carta-tel); padding: var(--s-6); }
-/* Services section component · row settings · phone layout */
-[data-formato="telefono"] .al-imp-riga { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); align-items: start; }
-/* Services section component · title settings · phone layout */
-[data-formato="telefono"] .al-imp-titolo { font-size: var(--t-grande); }
-/* Dashboard · chart hour labels · phone layout */
-.al-dash__riga-5--tel { padding-left: var(--s-7); }
-/* Dashboard · Moon or Sun switch row · phone layout */
-.al-dash__riga-10--tel { align-items: normal; }
-/* Dashboard · Moon or Sun picture · phone layout */
-.al-dash__blocco-4--tel { width: var(--s-9); height: var(--s-9); }
-/* Dashboard · capture segment · phone layout */
-.al-dash__colonna-7--tel { padding: var(--s-4) var(--s-4); gap: var(--s-1); }
-/* Dashboard · filter row · phone layout */
-.al-dash__griglia-15--tel { grid-template-columns: var(--z-10) minmax(0,1fr) auto; }
-/* Weather · headline value · phone layout */
-.al-meteo__testo-4--tel { line-height: 1.05; }
-/* Weather · legend swatch · phone layout */
-.al-meteo__blocco-3--tel { width: var(--s-4); height: var(--z-10); }
-/* Weather · extra factor row · phone layout */
-.al-meteo__colonna-8--tel { gap: var(--s-2); padding: var(--s-4) var(--s-1) var(--s-1); }
-/* Weather · event time · phone layout */
-.al-meteo__blocco-10--tel { padding-top: 0; }
-/* Weather · event bar row · phone layout */
-.al-meteo__riga-13--tel { align-items: center; }
-/* Nights · site chip · phone layout */
-.al-notti__riga-5--tel { align-self: flex-start; padding: var(--s-2) var(--s-4); }
-/* Nights · night bar · phone layout */
-.al-notti__riga-9--tel { margin-top: var(--s-2); width: auto; }
 /* Frame measures · Bortle center · under 1099px wide */
 @media (max-width: 1099px) { .al-misure__centro-2--bortle { grid-template-columns: minmax(0,1fr); } }
 /* App frame component · pill · current */
 .al-misure__scelta .al-scelta__voce { gap: 0; padding: var(--s-3) var(--s-5); }
-/* Frame measures · block "Le misure dei frame" · phone layout */
-[data-formato="telefono"] .al-misure__blocco-2 { padding: var(--s-5) var(--s-4) var(--s-8); }
-/* Frame measures · column "Le misure dei frame" · phone layout */
-[data-formato="telefono"] .al-misure__colonna-1 { gap: var(--s-6); }
-/* Frame measures · column in end, column "17 · più chiaro", column "Impostazioni · il sito" · phone layout */
-[data-formato="telefono"] .al-misure__colonna-4, [data-formato="telefono"] .al-misure__colonna-7, [data-formato="telefono"] .al-misure__colonna-10, [data-formato="telefono"] .al-misure__colonna-11 { border-radius: var(--r-5); padding: var(--s-5); }
-/* Frame measures · column · phone layout */
-[data-formato="telefono"] .al-misure__colonna-12 { border-radius: var(--r-5); }
-/* Frame measures · text in end · phone layout */
-[data-formato="telefono"] .al-misure__testo-2 { font-size: var(--t-titolo); }
-/* Frame measures · production center, Bortle center, states center · phone layout */
-[data-formato="telefono"] .al-misure__centro-1--produzione, [data-formato="telefono"] .al-misure__centro-2--bortle, [data-formato="telefono"] .al-misure__centro-2--stati { grid-template-columns: minmax(0,1fr); }
-/* Frame measures · sky center · phone layout */
-[data-formato="telefono"] .al-misure__centro-1--cielo { grid-template-columns: repeat(2,minmax(0,1fr)); }
-/* Frame measures · text in "17 · più chiaro" · phone layout */
-[data-formato="telefono"] .al-misure__testo-8 { font-size: var(--t-grande); }
-/* Frame measures · center · phone layout */
-[data-formato="telefono"] .al-misure__centro-2 { gap: var(--s-4); }
-/* Frame measures · text in "Bortle" · phone layout */
-[data-formato="telefono"] .al-misure__testo-12 { font-size: var(--t-numero-grande); }
-/* Settings · horizon drawing · phone layout */
-.al-imp__blocco-5--tel { max-width: none; }
-/* Settings · times group title · phone layout */
-.al-imp__riga-25--tel { padding: var(--s-5) 0 var(--s-3); }
-/* Night plan · add field button · phone layout */
-.al-piano__riga-17--tel { min-height: var(--z-44); }
-/* Night plan · proposal card · phone layout */
-.al-piano__colonna-9--tel { cursor: inherit; }
-/* Night plan · proposal pill · phone layout */
-.al-piano__riga-21--tel { white-space: inherit; }
-/* Night plan · empty proposals · phone layout */
-.al-piano__colonna-11--tel { padding: var(--s-3) 0; }
-/* Night plan · event row · phone layout */
-.al-piano__riga-26--tel { cursor: inherit; }
-/* Night plan · hour ticks · phone layout */
-.al-piano__blocco-14--tel { height: var(--z-14); }
-/* Night plan · Moon icon · phone layout */
-.al-piano__blocco-15--tel { width: var(--s-5); height: var(--s-5); }
-/* Night plan · band chart · phone layout */
-.al-piano__grafico-1--tel { top: var(--s-1); height: var(--s-5); }
-/* Night plan · timeline overlay · phone layout */
-.al-piano__grafico-2--tel { pointer-events: inherit; }
-/* Night plan · sky band swatch · phone layout */
-.al-piano__blocco-24--tel { width: var(--z-14); height: var(--z-10); }
-/* Night plan · missing times row · phone layout */
-.al-piano__riga-41--tel { gap: var(--s-2) var(--s-3); padding-left: 0; }
-/* Night plan · plugin request time · phone layout */
-.al-piano__riga-52--tel { align-self: flex-start; }
-/* Frame selection · text "Selezione dei frame" · phone layout */
-.al-sel__testo-1[data-formato="telefono"] { --sel-carta-pad: 20px; --sel-esito-pad: 18px 20px; --sel-esito-griglia: minmax(0,1fr); }
-/* Frame selection · column "Selezione dei frame" · phone layout */
-[data-formato="telefono"] .al-sel__colonna-1 { gap: var(--s-4); }
-/* Frame selection · text "Selezione dei frame", text in "Parti da", text · phone layout */
-[data-formato="telefono"] .al-sel__testo-9 { font-size: var(--t-titolo-grande); }
-/* Frame selection · center · phone layout */
-[data-formato="telefono"] .al-sel__centro-1, [data-formato="telefono"] .al-sel__centro-2, [data-formato="telefono"] .al-sel__centro-3, [data-formato="telefono"] .al-sel__centro-5, [data-formato="telefono"] .al-sel__centro-6 { grid-template-columns: minmax(0,1fr); }
-/* Frame selection · round mark in "Ingrandimento", round mark "Schermo intero" · phone layout */
-[data-formato="telefono"] .al-sel__tondo-3, [data-formato="telefono"] .al-sel__tondo-4 { width: var(--z-44); height: var(--z-44); }
-/* Frame selection · block "Usa" · phone layout */
-[data-formato="telefono"] .al-sel__blocco-11 { touch-action: pan-y; }
-/* Frame selection · row in "Formula" · phone layout */
-[data-formato="telefono"] .al-sel__riga-29 { padding-left: 0; }
-/* Frame selection · row in "Selezione dei frame" · phone layout */
-[data-formato="telefono"] .al-sel__riga-34 { bottom: var(--z-80); }
-/* shared · thin choice · phone layout: 16 pages and components */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili, [data-formato="telefono"] .al-scelta.al-scelta--linguette { flex-wrap: nowrap; gap: var(--s-5); padding: 0; background: transparent; border-radius: 0; box-shadow: inset 0 calc(-1 * var(--z-1)) 0 var(--linea); overflow-x: auto; scrollbar-width: none; max-width: 100%; align-self: stretch; }
-/* shared · item in thin choice · selected, phone layout / checked, phone layout / pressed, phone layout:
-   10 pages and components */
-/* shared · item in thin choice · selected, phone layout / checked, phone layout / pressed, phone layout:
-   Night plan, Nights, Pill choice component, Planner solar component, Projects, Settings, Theme picker component */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce[aria-selected="true"], [data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce[aria-checked="true"], [data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce[aria-pressed="true"], [data-formato="telefono"] .al-scelta.al-scelta--linguette .al-scelta__voce[aria-selected="true"], [data-formato="telefono"] .al-scelta.al-scelta--linguette .al-scelta__voce[aria-checked="true"], [data-formato="telefono"] .al-scelta.al-scelta--linguette .al-scelta__voce[aria-pressed="true"] { background: transparent; color: var(--testo); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--testo); }
-/* Pill choice component · count in item · phone layout, selected / phone layout, checked */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce[aria-selected="true"] .al-scelta__conto, [data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce[aria-checked="true"] .al-scelta__conto, [data-formato="telefono"] .al-scelta.al-scelta--linguette .al-scelta__voce[aria-selected="true"] .al-scelta__conto, [data-formato="telefono"] .al-scelta.al-scelta--linguette .al-scelta__voce[aria-checked="true"] .al-scelta__conto { color: var(--tenue); }
-/* shared · item in accent on choice · selected, phone layout / checked, phone layout: 10 pages and components */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"], [data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"], [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"], [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"] { color: var(--prot-testo, var(--testo)); box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--prot-testo, var(--testo)); }
-/* Statistics · dropdown · phone layout */
-[data-formato="telefono"] .al-tendina.al-stat__blocco-2 { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-color: var(--carta); color: var(--testo); box-shadow: inset 0 0 0 var(--z-1) var(--linea); border-radius: var(--raggio-pillola); padding: 0 var(--s-7) 0 var(--s-5); font-size: var(--t-testo); font-weight: 500; background-image: linear-gradient(45deg, transparent 50%, var(--tenue) 50%), linear-gradient(135deg, var(--tenue) 50%, transparent 50%); background-position: right var(--z-20) center, right var(--z-14) center; background-size: var(--z-6) var(--z-6), var(--z-6) var(--z-6); background-repeat: no-repeat; }
-/* Night plan · row in head card · phone layout */
-[data-formato="telefono"] .al-piano__riga-55 { background: transparent; color: var(--testo); box-shadow: inset 0 0 0 var(--z-1-5) var(--accento); }
-/* shared · pill dropdown · phone layout: 16 pages and components */
-[data-formato="telefono"] .al-tendina.al-tendina--pillola { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-color: var(--carta-2); color: var(--testo); box-shadow: inset 0 0 0 var(--z-1) var(--linea); border-radius: var(--raggio-pillola); padding: 0 var(--s-7) 0 var(--s-5); font-size: var(--t-testo); font-weight: 600; background-image: linear-gradient(45deg, transparent 50%, var(--tenue) 50%), linear-gradient(135deg, var(--tenue) 50%, transparent 50%); background-position: right var(--z-20) center, right var(--z-14) center; background-size: var(--z-6) var(--z-6), var(--z-6) var(--z-6); background-repeat: no-repeat; flex: none; }
-/* To confirm · row in "Chiudi" · phone layout */
-[data-formato="telefono"] .al-conf__riga-20 { padding: 0 var(--s-5); min-height: var(--s-8); }
-/* To confirm · row in "Chiudi" · phone layout */
-[data-formato="telefono"] .al-conf__riga-17 .al-conf__riga-18 { min-width: 0; }
-/* shared · round mark "La Luna in dettaglio", round mark in "La Luna, in dettaglio",
-   round mark in "Apri la notte in Notti" and 6 more · phone layout: Dashboard, Nights, Archive, Projects and 1 more */
-[data-formato="telefono"] .al-dash__tondo-4, [data-formato="telefono"] .al-dash__tondo-5, [data-formato="telefono"] .al-notti__tondo-1, [data-formato="telefono"] .al-prog__tondo-9, [data-formato="telefono"] .al-piano__tondo-2, [data-formato="telefono"] .al-piano__tondo-8, [data-formato="telefono"] .al-piano__tondo-11 { width: var(--z-44); height: var(--z-44); min-width: var(--z-44); flex: none; box-sizing: border-box; border: 0; border-radius: 50%; background: var(--carta-2); color: var(--testo); display: grid; place-items: center; font-size: var(--t-grande); }
-/* shared · round mark in "Quali progetti sono finiti", round mark in "Altre azioni sul progetto",
-   round mark in "Progetti" and 10 more · phone layout: Dashboard, Projects, Night plan, Weather and 3 more */
-[data-formato="telefono"] .al-prog__tondo-6, [data-formato="telefono"] .al-prog__tondo-12, [data-formato="telefono"] .al-piano__tondo-3, [data-formato="telefono"] .al-piano__tondo-6, [data-formato="telefono"] .al-piano__tondo-9, [data-formato="telefono"] .al-meteo__tondo-4, [data-formato="telefono"] .al-conf__tondo-1, [data-formato="telefono"] .al-conf__tondo-4, [data-formato="telefono"] .al-conf__tondo-5, [data-formato="telefono"] .al-imp__tondo-1, [data-formato="telefono"] .al-imp__tondo-2, [data-formato="telefono"] .al-imp__tondo-3, [data-formato="telefono"] .al-attr__tondo-9 { width: var(--s-6); height: var(--s-6); flex: none; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-nota); font-weight: 700; }
-/* shared · pill · phone layout: Weather, Settings, Statistics, Archive, Equipment, Frame measures, Dashboard */
-[data-formato="telefono"] .al-stat__pillola-1, [data-formato="telefono"] .al-attr__pillola-1, [data-formato="telefono"] .al-misure__pillola-1, [data-formato="telefono"] .al-dash__pillola-3, [data-formato="telefono"] .al-dash__pillola-4, [data-formato="telefono"] .al-dash__pillola-6, [data-formato="telefono"] .al-dash__pillola-13 { padding: var(--s-2) var(--s-4); font-size: var(--t-nota); border-radius: var(--raggio-pillola); line-height: 1.35; }
-/* shared · pill · phone layout: Dashboard, Weather */
-[data-formato="telefono"] .al-meteo__pillola-1, [data-formato="telefono"] .al-meteo__pillola-3 { padding: var(--s-2) var(--s-4); font-size: var(--t-piccolo); font-weight: 600; border-radius: var(--raggio-pillola); }
 /* Statistics · chart, [role="group"][tabindex="0"]:focus-visible,
    [role="table"][tabindex="0"]:focus-visible · keyboard focus / keyboard focus, in group and 3 more */
 [role="group"][tabindex="0"]:focus-visible, [role="table"][tabindex="0"]:focus-visible { border-radius: var(--r-2); outline-offset: var(--s-2); }
 /* shared · accent on choice · default: 16 pages and components */
 .al-scelta.al-scelta--sottili.al-scelta--su-protagonista, .al-scelta.al-scelta--linguette.al-scelta--su-protagonista { box-shadow: inset 0 calc(-1 * var(--z-1)) 0 var(--prot-traccia); }
-/* shared · accent on choice · phone layout: 16 pages and components */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista, [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-scelta--su-protagonista { box-shadow: inset 0 calc(-1 * var(--z-1)) 0 var(--prot-traccia); }
-/* shared · dropdown · phone layout: 16 pages and components */
-[data-formato="telefono"] select.al-tendina { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-color: var(--carta-2); color: var(--testo); box-shadow: inset 0 0 0 var(--z-1) var(--linea); border-radius: var(--raggio-pillola); padding-left: var(--s-5); padding-right: var(--s-7); background-image: linear-gradient(45deg, transparent 50%, var(--tenue) 50%), linear-gradient(135deg, var(--tenue) 50%, transparent 50%); background-position: right var(--z-20) center, right var(--z-14) center; background-size: var(--z-6) var(--z-6), var(--z-6) var(--z-6); background-repeat: no-repeat; }
-/* shared · button · chosen, phone layout: Form component, Planner, Planner events component,
-   Planner solar component */
-/* shared · button · chosen, phone layout: Planner, Planner events component, Planner solar component */
-/* Frame measures component · choice · phone layout */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta, [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta { gap: var(--s-5); }
-/* Night plan · block in "ora fissa", block in titles · phone layout */
-[data-formato="telefono"] .al-piano__blocco-10, [data-formato="telefono"] .al-piano__blocco-37, [data-formato="telefono"] .al-piano__blocco-36 { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: pretty; }
-/* Frame selection · grid in "Parti da" · phone layout */
-[data-formato="telefono"] .al-sel__griglia-1 { grid-template-columns: minmax(0,1fr) auto; gap: var(--s-1) var(--s-4); }
-/* Frame selection · text in "Parti da" · phone layout */
-[data-formato="telefono"] .al-sel__griglia-1 > .al-sel__testo-10 { grid-column: 1 / -1; grid-row: 2; color: var(--tenue); font-size: var(--t-nota); }
-/* Frame selection · row in "Parti da" · phone layout */
-[data-formato="telefono"] .al-sel__griglia-1 > .al-sel__riga-4 { grid-column: 2; grid-row: 1; }
 /* shared · item · in radio, checked, in radio group: 10 pages and components */
 [role="radiogroup"] button[role="radio"][aria-checked="true"]:not(.al-scelta__voce):not(.al-bottone--pieno) { box-shadow: inset 0 0 0 var(--s-1) var(--cielo-accento, var(--accento)); }
-/* Settings · row frame selection · phone layout */
-[data-formato="telefono"] .al-imp__sel-riga { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-5) 0; }
-/* Settings · panel map · phone layout */
-[data-formato="telefono"] .al-imp__cart-pannello { margin-left: 0; }
-/* Settings · row "Sposta" · phone layout */
-[data-formato="telefono"] .al-imp__riga-10 { flex-wrap: wrap; }
 /* v122 · Progetti sul design system */
-/* App frame component · phone night · default */
-.al-c-telaio__notte--tel { position: relative; right: auto; top: auto; width: auto; margin: 0 var(--s-5) var(--s-4); }
-/* Archive · page · phone layout */
-[data-formato="telefono"] .al-arch__pagina { gap: var(--s-3); }
-/* Archive · text in "Ordine" · phone layout */
-[data-formato="telefono"] .al-arch__testo-2 { font-size: var(--t-numero-grande); }
-/* Archive · center · phone layout */
-[data-formato="telefono"] .al-arch__centro-1 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
-/* Archive · block in body card · phone layout */
-[data-formato="telefono"] .al-arch__blocco-7 { font-size: var(--t-grande); }
-/* Archive · text card · phone layout */
-[data-formato="telefono"] .al-arch__carta-testo { padding: var(--s-4) var(--s-4) var(--s-5); }
-/* Archive · block in text card · phone layout */
-[data-formato="telefono"] .al-arch__blocco-8 { font-size: var(--t-testo); }
-/* Archive · text in text card · phone layout */
-[data-formato="telefono"] .al-arch__testo-6 { font-size: var(--t-titolo); }
-/* Archive · rows list · phone layout */
-[data-formato="telefono"] .al-arch__elenco-righe { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-3); }
-/* Archive · desktop only · phone layout */
-[data-formato="telefono"] .al-arch__solo-desk { display: none; }
-/* Archive · hours list · phone layout */
-[data-formato="telefono"] .al-arch__elenco-ore { align-items: flex-end; }
-/* Summary component · center · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__centro-1 { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
-/* Summary component · row · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__riga-2 { min-height: var(--z-44); padding: 0 var(--s-2); background: transparent; font-weight: 600; }
-/* Summary component · text in field code · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__testo-2 { font-size: var(--t-titolo-grande); }
-/* Summary component · name · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__nome { font-size: var(--t-medio); }
-/* Summary component · row · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__riga-6 { flex-wrap: nowrap; overflow-x: auto; }
-/* Summary component · column · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__colonna-2 { min-height: var(--z-56); }
-/* Summary component · text in code · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__testo-10 { font-size: var(--t-numero-grande); }
-/* Summary component · row in code · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__riga-9 { margin-left: 0; }
-/* Summary component · tools · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__strumenti { min-height: var(--z-44); }
-/* Summary component · text in "In cielo" · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__testo-15 { font-size: var(--t-grande); }
-/* Summary component · column "Le notti" · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__colonna-12 { grid-column: auto; gap: var(--s-4); }
-/* Summary component · center · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__centro-2 { grid-template-columns: minmax(0, 1fr) auto auto auto; }
-/* Summary component · desktop only · phone layout */
-.al-c-riepilogo__blocco-1[data-formato="telefono"] .al-c-riepilogo__solo-desk { display: none; }
-/* Summary dialog component · block · phone layout */
-.al-c-finestra-riepilogo__blocco-1[data-formato="telefono"] .al-c-finestra-riepilogo__blocco-2 { background: var(--telaio); padding: 0; }
-/* Summary dialog component · block · phone layout */
-.al-c-finestra-riepilogo__blocco-1[data-formato="telefono"] .al-c-finestra-riepilogo__blocco-3 { max-width: none; border-radius: 0; padding: var(--s-4) var(--s-4) var(--s-7); min-height: 100%; }
-/* Summary dialog component · block · phone layout, anteprima=si */
-.al-c-finestra-riepilogo__blocco-1[data-formato="telefono"][data-anteprima="si"] .al-c-finestra-riepilogo__blocco-2 { background: var(--c-08080a-62); padding: var(--s-7) var(--s-5); }
-/* Summary dialog component · block · phone layout, anteprima=si */
-.al-c-finestra-riepilogo__blocco-1[data-formato="telefono"][data-anteprima="si"] .al-c-finestra-riepilogo__blocco-3 { max-width: var(--z-400); border-radius: var(--r-cornice); min-height: 0; height: var(--z-844); overflow-y: auto; box-shadow: 0 0 0 var(--z-10) var(--cornice-telefono); }
 /* v78 · Pagine fra 700 e 999 px: le carte che a 1440 dividono la riga (span da 1 a 11) prendono la riga intera, una sotto l'altra. Nessuna carta esce dalla colonna. */
 /* Card component · block · col, col=12, under 999px wide */
 @media (max-width: 999px) { .al-c-carta__blocco-1[data-col]:not([data-col="12"]) { grid-column: 1 / -1 !important; } }
@@ -4252,68 +3978,16 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 @media (max-width: 999px) { .al-sis__griglia-2, .al-sis__griglia-9, .al-sis__griglia-10 { grid-template-columns: minmax(0, 1fr); } }
 /* System · * · under 999px wide */
 @media (max-width: 999px) { .al-sis__griglia-2 > *, .al-sis__griglia-9 > *, .al-sis__griglia-10 > * { grid-column: 1 / -1; } }
-/* Planner · sky card · phone layout */
-.al-plan__blocco-2--tel { border-radius: var(--raggio-carta-tel); background: radial-gradient(120% 90% at 50% 52%, var(--cielo-fondo) 0%, var(--cielo) 64%); }
-/* Planner · loading layer · phone layout */
-.al-plan__strato-2--tel { padding: var(--s-6); text-align: center; }
 /* Planner · row "Cosa pianifichi" · default */
 /* Planner · row "Vista" · default */
-/* Planner · view picker · phone layout */
-.al-plan__riga-3--tel { pointer-events: auto; }
-/* Planner · ready lists panel · phone layout */
-.al-plan__colonna-4--tel { box-shadow: 0 var(--z-20) var(--s-8) var(--nero-50); animation: none; }
-/* Planner · my captures panel · phone layout */
-.al-plan__colonna-8--tel { gap: var(--s-3); padding: var(--s-4) var(--s-5); }
-/* Planner · heat legend scale · phone layout */
-.al-plan__tondo-6--tel { width: var(--z-112); }
-/* Planner · hour bar · phone layout */
-.al-plan__blocco-10--tel { height: var(--z-14); }
-/* Planner · sky map area · phone layout */
-.al-plan__strato-20--tel { outline-offset: 0; }
-/* Planner · sky label · phone layout */
-.al-plan__strato-30--tel { padding: var(--s-2) var(--s-3); }
-/* Planner · sky error box with Riprova · phone layout */
-.al-plan__strato-32--tel { width: var(--z-280); }
-/* Planner · framing status row · phone layout */
-.al-plan__riga-28--tel { max-width: none; }
-/* Planner · altitude chart · phone layout */
-.al-plan__grafico-2--tel { height: var(--z-96); }
-/* Planner · camera rotation column · phone layout */
-.al-plan__colonna-17--tel { min-width: var(--s-8); }
 .al-bottone--mosaico { min-width: var(--z-80); }
-/* Planner · popup veil · phone layout */
-.al-plan__strato-42--tel { animation: alDissolvi .2s ease-out both; }
-/* Planner · good months chart · phone layout */
-.al-plan__griglia-5--tel { height: var(--s-9); }
-/* Planner · filter row in Create · phone layout */
-.al-plan__griglia-7--tel { min-height: var(--z-56); }
 .al-bottone--mosaico { min-width: var(--s-9); }
 .al-imp-riga.al-imp__nina-blocco-1 { row-gap: var(--s-2); }
-/* Planner · phone create · default */
-.al-plan__crea-tel { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5) 0 var(--s-3); }
-/* shared · project row · phone layout: RigaProgetto component */
-.al-riga-progetto--tel { flex: none; grid-template-columns: var(--z-44) minmax(0,1fr); gap: var(--s-4); min-height: var(--z-44); padding: var(--s-4) 0 0; }
-/* shared · project row head · phone layout: RigaProgetto component */
-.al-riga-progetto__testa--tel { display: flex; justify-content: space-between; gap: var(--s-3); white-space: normal; overflow: visible; }
-/* shared · project filter bar · phone layout: RigaProgetto component */
-.al-riga-progetto__barra--tel { height: var(--z-6); }
-/* shared · months bars · phone layout: Mesi component */
-.al-mesi--tel .al-mesi__barre { gap: var(--s-2); height: var(--z-112); }
-/* shared · month names · phone layout: Mesi component */
-.al-mesi--tel .al-mesi__nomi { gap: var(--s-2); font-size: var(--t-micro); }
-/* shared · empty state · phone layout: Avviso component */
-.al-vuoto--tel { padding: var(--s-4) 0; }
 /* shared · floating panel · over the sky: Planner */
 .al-pannello--sopra { box-shadow: 0 var(--s-6) var(--s-9) var(--nero-50); }
 /* Frame measures component · button · default */
-/* Credits · page body · phone */
-.al-crediti[data-formato="telefono"] { padding: var(--s-4) var(--s-4) var(--z-128); gap: var(--s-4); }
-/* Credits · source row · phone */
-.al-crediti[data-formato="telefono"] .al-crediti__voce { grid-template-columns: minmax(0,1fr); }
 /* Button · medium size · icon only */
 .al-bottone--icona.al-bottone { min-width: var(--z-40); }
-/* Field, select and button · medium size · phone (touch: 44 px) */
-[data-formato="telefono"] .al-campo, [data-formato="telefono"] .al-tendina, [data-formato="telefono"] .al-bottone { min-height: var(--z-44); }
 /* Frame measures · block "Archivio · le misure della produzione" · default */
 /* Settings · block "L'orizzonte a 360" · default */
 .al-scelta--riempie .al-scelta__voce { padding: 0 var(--s-3); }
@@ -4321,38 +3995,16 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce, .al-scelta--icone.al-scelta--piccola .al-scelta__voce { min-height: var(--s-6); font-size: var(--t-nota); padding: 0 var(--s-4); }
 .al-scelta.al-scelta--sottili .al-scelta__voce, .al-scelta.al-scelta--linguette .al-scelta__voce { min-height: var(--z-44); }
 /* Pill choice component · row with item in answer choice · default */
-/* shared · item in segmented choice · phone layout: 10 pages and components */
-[data-formato="telefono"] .al-scelta--segmentato .al-scelta__voce, [data-formato="telefono"] .al-scelta--icone .al-scelta__voce { font-size: var(--t-piccolo); padding: 0 var(--s-5); gap: var(--s-2); }
-/* shared · item in fill choice · phone layout: 10 pages and components */
-[data-formato="telefono"] .al-scelta--riempie .al-scelta__voce { flex: 1 1 auto; padding: 0 var(--s-3); min-width: 0; }
 .al-fisso, .al-bottone--in-riga, .al-bottone.al-bottone--icona.al-c-planner-eventi__tondo-5, .al-bottone.al-bottone--icona.al-c-planner-solare__tondo-5, .al-bottone.al-bottone--icona.al-plan__tondo-20, .al-bottone.al-bottone--pieno.al-c-planner-solare__testo-74, .al-bottone--mosaico, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-11, .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-22, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-61, .al-bottone.al-bottone--tenue.al-plan__riga-64, .al-scelta--sottili.al-scelta--riempie .al-scelta__voce, .al-scelta--linguette.al-scelta--riempie .al-scelta__voce { flex: none; }
 .al-bottone.al-bottone--tenue.al-c-planner-eventi__riga-23, .al-bottone.al-bottone--tenue.al-c-planner-solare__riga-62 { flex: 1; }
 /* Frame measures component · block "Frame per frame" · default */
 /* Nights · column in head card · default */
 .al-prog__riga-18 > .al-bottone:first-child { min-width: 0; flex: 1 1 auto; }
-/* shared · item in tabs choice · phone layout: 10 pages and components */
-/* shared · item in check mark choice · phone layout: 10 pages and components */
-/* shared · item in answer choice · phone layout: 10 pages and components */
-[data-formato="telefono"] .al-scelta--risposta .al-scelta__voce, [data-formato="telefono"] .al-scelta--spunta .al-scelta__voce { font-size: var(--t-testo); padding: 0 var(--s-5) 0 var(--s-5); }
-/* Pill choice component · row with item in answer choice · phone layout */
-[data-formato="telefono"] .al-scelta--risposta .al-scelta__voce--con-riga, [data-formato="telefono"] .al-scelta--spunta .al-scelta__voce--con-riga { padding: var(--s-4) var(--s-5) var(--s-4) var(--s-5); }
-/* Frame measures component · item in choice · phone layout */
-[data-formato="telefono"] .al-c-misure-frame__scelta .al-scelta__voce { gap: var(--s-3); padding: 0 var(--s-5) 0 var(--s-4); font-size: var(--t-piccolo); }
-/* Frame measures · item in choice · phone layout */
-[data-formato="telefono"] .al-misure__scelta .al-scelta__voce { font-size: var(--t-piccolo); padding: var(--s-3) var(--s-5); gap: 0; }
 /* Frame measures component · button · default */
 .al-c-misure-frame__scelta .al-scelta__conto { font-size: inherit; }
-/* Frame measures component · count in choice · phone layout */
-[data-formato="telefono"] .al-c-misure-frame__scelta .al-scelta__conto { font-size: inherit; }
 .al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce, .al-scelta.al-scelta--sottili .al-scelta__voce, .al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce, .al-scelta.al-scelta--linguette .al-scelta__voce { gap: var(--s-2); }
 /* shared · map · default: Settings, Skeleton component, Weather */
-/* Settings · item in filters frame selection · phone layout */
-[data-formato="telefono"] .al-imp__sel-filtri .al-scelta__voce { min-width: var(--z-44); min-height: var(--z-44); justify-content: center; box-sizing: border-box; }
-/* shared · item in small choice · phone layout: 10 pages and components */
-[data-formato="telefono"] .al-scelta--segmentato.al-scelta--piccola .al-scelta__voce, [data-formato="telefono"] .al-scelta--icone.al-scelta--piccola .al-scelta__voce { min-height: var(--z-44); padding: 0 var(--s-4); font-size: var(--t-piccolo); }
 .al-c-telaio__colonna-1 .al-misure__blocco-2, .al-c-telaio__colonna-3 .al-misure__blocco-2, .al-scelta--sottili.al-scelta--riempie .al-scelta__voce, .al-scelta.al-scelta--sottili .al-scelta__voce, .al-scelta.al-scelta--sottili.al-misure__scelta .al-scelta__voce, .al-scelta--linguette.al-scelta--riempie .al-scelta__voce, .al-scelta.al-scelta--linguette .al-scelta__voce, .al-scelta.al-scelta--linguette.al-misure__scelta .al-scelta__voce { padding: 0; }
-/* shared · item in thin choice · phone layout: 10 pages and components */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili .al-scelta__voce, [data-formato="telefono"] .al-scelta.al-scelta--linguette .al-scelta__voce { min-height: var(--z-44); padding: 0; gap: var(--s-2); border-radius: 0; background: transparent; color: var(--tenue); font-size: var(--t-testo); font-weight: 500; box-shadow: none; }
 /* shared · title in list box, b first in list box · default: Frame measures component, Frame selection,
    Statistics, Dashboard, Planner solar component, Weather */
 /* shared · title in list box, b first in list box · default: Frame measures component, Frame selection,
@@ -4383,13 +4035,9 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-scelta.al-scelta--sottili.al-misure__scelta .al-scelta__voce, .al-scelta.al-scelta--linguette.al-misure__scelta .al-scelta__voce { border-radius: 0; box-shadow: none; color: var(--tenue); }
 /* Planner events component · block "Apri in Google Maps" · default */
 .al-bottone--icona.al-bottone--tenue.al-c-planner-solare__blocco-24 { border-radius: var(--r-3); }
-/* Nights · object row · phone layout */
-.al-notti__griglia-4--tel { grid-template-columns: minmax(0,var(--z-96)) minmax(0,1fr) var(--s-9); gap: var(--s-3); }
 .al-bottone.al-bottone--tenue.al-c-planner-solare__blocco-22 { flex: none; }
-[data-formato="telefono"] .al-prog__griglia-1[aria-current="true"]:not([data-nuovo="true"]) { box-shadow: none; }
-.al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento__centro-1[data-frame="true"], .al-c-avanzamento__blocco-1 .al-c-avanzamento--piccola .al-c-avanzamento__centro-1[data-frame="true"] { grid-template-columns: var(--z-56) minmax(0,1fr) auto; row-gap: var(--s-1); }
-.al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento__frame, .al-c-avanzamento--piccola .al-c-avanzamento__frame { grid-column: 3; }
-.al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento__impostazioni { grid-column: 1 / -1; margin-top: 0; text-align: right; white-space: nowrap; font-size: var(--t-micro); }
+.al-c-avanzamento__blocco-1 .al-c-avanzamento--piccola .al-c-avanzamento__centro-1[data-frame="true"] { grid-template-columns: var(--z-56) minmax(0,1fr) auto; row-gap: var(--s-1); }
+.al-c-avanzamento--piccola .al-c-avanzamento__frame { grid-column: 3; }
 .al-c-avanzamento--piccola .al-c-avanzamento__impostazioni { grid-column: 1 / -1; margin-top: 0; text-align: right; white-space: nowrap; }
 /* shared · code · default: Archive Search, Nights, Summary component */
 /* shared · field code · default: 10 pages and components */
@@ -4400,36 +4048,18 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Frame selection · text · default */
 /* Projects · provisional · default */
 .al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__impostazioni { margin: 0; }
-[data-formato="telefono"] .al-vista__voce { width: var(--z-44); height: var(--z-44); }
 /* shared · item in accent on choice · default: 10 pages and components */
 .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce, .al-scelta.al-scelta--linguette.al-scelta--su-protagonista .al-scelta__voce { color: var(--prot-tenue, var(--tenue)); }
-/* shared · item in accent on choice · phone layout: 10 pages and components */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce, [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-scelta--su-protagonista .al-scelta__voce { color: var(--prot-tenue, var(--tenue)); }
-/* shared · item in fill choice · phone layout: 10 pages and components */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-scelta--riempie .al-scelta__voce, [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-scelta--riempie .al-scelta__voce { flex: none; padding: 0; }
 /* shared · item in accent on choice · selected / checked: 10 pages and components */
 .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--sottili.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"], .al-scelta.al-scelta--linguette.al-scelta--su-protagonista .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--linguette.al-scelta--su-protagonista .al-scelta__voce[aria-selected="true"] { color: var(--prot-testo, var(--testo)); box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--prot-testo, var(--testo)); }
-/* Frame measures component · item in choice · phone layout */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce, .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce, [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce, .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce { padding: 0; min-height: var(--z-44); border-radius: 0; background: transparent; box-shadow: none; color: var(--tenue); font-size: var(--t-testo); }
-/* Frame measures component · item in choice · pressed, phone layout / pressed */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce[aria-pressed="true"], .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce[aria-pressed="true"], [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce[aria-pressed="true"], .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce[aria-pressed="true"] { color: var(--testo); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--testo); }
-/* Frame measures component · item in choice · checked, phone layout / checked / selected,
-   phone layout / selected */
-/* Frame measures component · item in choice · checked, phone layout / checked / selected,
-   phone layout / selected */
-[data-formato="telefono"] .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce[aria-checked="true"], [data-formato="telefono"] .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce[aria-selected="true"], .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce[aria-selected="true"], [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce[aria-checked="true"], [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce[aria-selected="true"], .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce[aria-selected="true"] { background: transparent; color: var(--testo); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--testo); }
-/* Frame selection · item in filters · phone layout */
-.al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce, [data-formato="telefono"] .al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce, .al-scelta.al-scelta--linguette.al-sel__filtri .al-scelta__voce, [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-sel__filtri .al-scelta__voce { padding: 0; min-height: var(--z-44); border-radius: 0; background: transparent; box-shadow: none; color: var(--tenue); font-size: var(--t-testo); gap: var(--s-2); white-space: nowrap; }
-/* Frame selection · item in filters · checked / checked, phone layout */
-.al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce[aria-checked="true"], [data-formato="telefono"] .al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--linguette.al-sel__filtri .al-scelta__voce[aria-checked="true"], [data-formato="telefono"] .al-scelta.al-scelta--linguette.al-sel__filtri .al-scelta__voce[aria-checked="true"] { background: transparent; color: var(--testo); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--testo); }
+.al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce, .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce { padding: 0; min-height: var(--z-44); border-radius: 0; background: transparent; box-shadow: none; color: var(--tenue); font-size: var(--t-testo); }
+.al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce[aria-pressed="true"], .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce[aria-pressed="true"] { color: var(--testo); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--testo); }
+.al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--sottili.al-c-misure-frame__scelta .al-scelta__voce[aria-selected="true"], .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--linguette.al-c-misure-frame__scelta .al-scelta__voce[aria-selected="true"] { background: transparent; color: var(--testo); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--testo); }
+.al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce, .al-scelta.al-scelta--linguette.al-sel__filtri .al-scelta__voce { padding: 0; min-height: var(--z-44); border-radius: 0; background: transparent; box-shadow: none; color: var(--tenue); font-size: var(--t-testo); gap: var(--s-2); white-space: nowrap; }
+.al-scelta.al-scelta--sottili.al-sel__filtri .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--linguette.al-sel__filtri .al-scelta__voce[aria-checked="true"] { background: transparent; color: var(--testo); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--testo); }
 /* Credits · what it is used for · default */
 /* Planner · month label · good month or this month */
 .al-scelta.al-scelta--sottili.al-misure__scelta .al-scelta__voce[aria-checked="true"], .al-scelta.al-scelta--linguette.al-misure__scelta .al-scelta__voce[aria-checked="true"] { box-shadow: inset 0 calc(-1 * var(--s-1)) 0 var(--testo); color: var(--testo); }
-[data-formato="telefono"] .al-conf__riga-17 { background: color-mix(in srgb, var(--carta) 90%, transparent); }
-[data-formato="telefono"] .al-tessera__valore { font-size: var(--t-grande); }
-[data-formato="telefono"] .al-tessera--piccola .al-tessera__valore { font-size: var(--t-testo); }
-.al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__centro-1, .al-c-avanzamento__blocco-1[data-formato="telefono"] .al-c-avanzamento--riga .al-c-avanzamento__centro-1 { grid-template-columns: var(--z-40) minmax(var(--z-40),1fr) auto auto; gap: var(--s-3); }
+.al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__centro-1 { grid-template-columns: var(--z-40) minmax(var(--z-40),1fr) auto auto; gap: var(--s-3); }
 .al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__frame, .al-c-avanzamento__blocco-1 .al-c-avanzamento--riga .al-c-avanzamento__impostazioni { grid-column: auto; }
-[data-formato="telefono"] .al-titolo-pagina { font-size: var(--t-titolo-grande); }
-.al-c-carta__blocco-1[data-formato="telefono"] { border-radius: var(--r-5); }
 }

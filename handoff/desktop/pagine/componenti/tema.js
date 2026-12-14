@@ -60,9 +60,9 @@
     if (!sonda) { sonda = document.createElement('i'); sonda.style.display = 'none'; document.body.appendChild(sonda); }
     sonda.setAttribute('data-modo', modo || 'scuro'); sonda.setAttribute('data-accento', ACC[accento ?? PREDEFINITO] ? (accento ?? PREDEFINITO).split(' ')[0] : 'originale');
     const r = getComputedStyle(sonda).getPropertyValue(v.slice(4, -1).trim()).trim(); if (r) giaLetti[ch] = r; return r; };
-  // Formato della pagina: ?formato= nell'indirizzo, poi il parametro, poi automatico (telefono sotto 700 px)
-  const formatoScelto = p => ((typeof location !== 'undefined' && (location.search.match(/formato=(telefono|desktop)/) || [])[1]) || p || 'automatico');
-  const telefono = (f, w) => f === 'telefono' || (f === 'automatico' && w < 700);
+  // Desktop only (Marco 14/12): phone boards redrawn in step 44.3.2.11
+  const formatoScelto = () => 'desktop';
+  const telefono = () => false;
   window.AL = { tema, formatoScelto, telefono, ACCENTI: Object.keys(ACC), PREDEFINITO, rgba, hexDi, FD, tinta, linea, tratteggio, lunaD, num, virg, ore, al,
     LUNA: { dark: 'var(--luna-scura)', lit: 'var(--luna-chiara)', line: 'var(--luna-linea)' }, SOLE: 'var(--sole)', BIANCO: 'var(--bianco)', CORNICE_TEL: 'var(--cornice-telefono)', NERO: 'var(--nero)',
     // Il cielo disegnato (Planner, PlannerSolare, PlannerEventi): fissi, sul fondo --cielo

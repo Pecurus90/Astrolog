@@ -14,11 +14,6 @@
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" app="{{ appSt }}" formato="{{ F.f }}" pagina="Statistiche" etichetta="{{ F.lab }}" altezza="100vh" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
 
-<sc-if value="{{ F.tel }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-3">
-<sc-if value="{{ testa.ctl }}" hint-placeholder-val="{{ true }}">
-<div class="al-riga al-riga--estesa"><select key="{{ annoTel.v }}" defaultValue="{{ annoTel.v }}" onChange="{{ annoTel.on }}" aria-label="Anno" class="al-tendina al-tendina--tondo al-stat__blocco-2 al-testo al-testo--forte"><sc-for list="{{ optAnni }}" as="o" hint-placeholder-count="6"><option value="{{ o.l }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></div>
-<div class="al-stat__riga-1 al-stat__a-filo"><sc-for list="{{ sels }}" as="s" hint-placeholder-count="3"><select value="{{ s.v }}" onChange="{{ s.on }}" aria-label="{{ s.l }}" class="al-tendina al-tendina--tondo al-stat__blocco-2"><sc-for list="{{ s.opz }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.lt }}</option></sc-for></select></sc-for></div></sc-if>
-</div></sc-if>
 
 <div class="al-stat__centro-1" style="grid-template-columns:{{ L.grid }};gap:{{ L.gap }}">
 

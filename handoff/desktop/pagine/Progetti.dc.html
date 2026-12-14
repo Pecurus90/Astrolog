@@ -26,11 +26,6 @@
 <sc-if value="{{ pieno }}" hint-placeholder-val="{{ true }}"><div class="al-prog__centro-1" style="grid-template-columns:{{ L.cols }}">
 
 <sc-if value="{{ L.lista }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="{{ L.f }}" ritardo="0" padding="{{ L.padL }}" gap="18" modo="{{ modo }}" accento="{{ accento }}" etichetta="Elenco dei progetti" hint-size="100%,600px">
-<sc-if value="{{ L.tel }}" hint-placeholder-val="{{ false }}"><div class="al-colonna al-spazio-3">
-<div class="al-riga al-spazio-2"><input value="{{ cerca.v }}" onChange="{{ cerca.on }}" placeholder="Cerca un progetto" aria-label="Cerca un progetto" type="search" class="al-campo al-campo--tondo al-prog__blocco-2"><select key="{{ ordT.v }}" defaultValue="{{ ordT.v }}" onChange="{{ ordT.on }}" aria-label="Ordine nei gruppi" class="al-tendina al-tendina--tondo al-prog__ordine"><sc-for list="{{ ordT.o }}" as="x" hint-placeholder-count="3"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></div>
-<div role="tablist" aria-label="Gruppi" class="al-scelta al-scelta--segmentato al-scelta--sottili"><sc-for list="{{ pillole }}" as="p" hint-placeholder-count="5"><a href="#" role="tab" aria-selected="{{ p.sel }}" onClick="{{ p.on }}" class="al-scelta__voce">{{ p.l }}<span class="al-prog__testo-4 al-testo al-testo--nota">{{ p.n }}</span></a></sc-for></div>
-
-</div></sc-if>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-3"><input value="{{ cerca.v }}" onChange="{{ cerca.on }}" placeholder="Cerca un progetto" aria-label="Cerca un progetto" type="search" class="al-campo al-campo--tondo al-prog__testo-5">
 <select key="{{ ordT.v }}" defaultValue="{{ ordT.v }}" onChange="{{ ordT.on }}" aria-label="Ordine nei gruppi" class="al-tendina al-tendina--tondo al-prog__ordine"><sc-for list="{{ ordT.o }}" as="x" hint-placeholder-count="3"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></div></sc-if>
 
@@ -49,7 +44,6 @@
 </dc-import></sc-if>
 
 <sc-if value="{{ s }}" hint-placeholder-val="{{ true }}"><div class="al-prog__colonna-6" key="{{ s.id }}">
-<sc-if value="{{ L.tel }}" hint-placeholder-val="{{ false }}"><a class="al-comune__riga-53 al-testo al-testo--testo al-testo--forte" href="#" onClick="{{ indietro }}">← Progetti</a></sc-if>
 
 <dc-import name="componenti/Carta" formato="{{ L.f }}" ritardo="0" padding="{{ L.pad }}" gap="16" modo="{{ modo }}" accento="{{ accento }}" etichetta="{{ s.n }}" hint-size="100%,200px">
 <div class="al-riga al-a-capo al-tra al-spazio-4"><dc-import name="componenti/Pillola" esito="{{ s.gr.es }}" segno="{{ s.gr.segno }}" testo="{{ s.gr.l }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,32px"></dc-import>
@@ -75,7 +69,6 @@
 </div>
 </div></sc-if>
 <sc-if value="{{ s.sol }}" hint-placeholder-val="{{ false }}"><div class="al-colonna"><sc-for list="{{ s.sol }}" as="q" hint-placeholder-count="5"><div class="al-prog__centro-4 al-separato" style="grid-template-columns:{{ L.solCols }}"><span class="al-finestra__sottotitolo">{{ q.l }}</span><span class="al-colonna al-spazio-1"><b class="al-testo al-testo--testo al-testo--forte">{{ q.v }}</b><sc-if value="{{ q.s }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ q.s }}</span></sc-if></span></div></sc-for></div></sc-if>
-<sc-if value="{{ L.tel }}" hint-placeholder-val="{{ false }}"><span class="al-prog__riga-18 al-prog__azioni"><a class="al-bottone {{ s.az.prim.cls }}" href="{{ s.az.prim.href }}" onClick="{{ s.az.prim.on }}">{{ s.az.prim.l }}</a><sc-for list="{{ s.az.tondi }}" as="a" hint-placeholder-count="1"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="{{ a.href }}" aria-label="{{ a.aria }}" title="{{ a.tit }}">↗</a></sc-for><button type="button" class="al-bottone al-bottone--tenue al-bottone--icona al-testo al-testo--grande" onClick="{{ s.az.apri }}" aria-haspopup="menu" aria-expanded="{{ s.az.exp }}" aria-label="Altre azioni sul progetto" title="Altro">⋯</button><sc-if value="{{ s.az.aperto }}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Altre azioni sul progetto" class="al-pannello al-pannello--sopra al-prog__menu" data-su="{{ s.az.su }}"><sc-for list="{{ s.az.menu }}" as="m" hint-placeholder-count="3"><a role="menuitem" href="#" onClick="{{ m.on }}" class="al-bottone al-bottone--testo al-prog__menu-voce al-testo al-testo--forte" data-elimina="{{ m.el }}">{{ m.l }}</a></sc-for></div></sc-if></span></sc-if>
 </dc-import>
 
 <sc-if value="{{ L.car }}" hint-placeholder-val="{{ false }}"><span class="al-prog__testo-25">{{ s.carT }}</span></sc-if>

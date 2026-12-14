@@ -24,12 +24,6 @@
 <sc-if value="{{ av.azione }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--testo al-c-card-meteo__blocco-4">{{ av.azione }}</a></sc-if>
 </div></sc-if>
 </div></sc-if>
-<sc-if value="{{ v.tel }}" hint-placeholder-val="{{ false }}"><div class="al-c-card-meteo__colonna-6 al-interno">
-<span class="al-finestra__sottotitolo">{{ nome }}</span>
-<span class="al-riga al-riga--base al-spazio-2"><span class="al-testo al-testo--numero al-testo--titolo-grande">{{ valore }}</span><span class="al-testo al-testo--piccolo al-testo--tenue">{{ unita }}</span></span>
-<div class="al-c-card-meteo__riga-7"><sc-for list="{{ celle }}" as="x" hint-placeholder-count="14"><span class="al-comune__pillola-1" style="height:{{ x.h }};background:{{ x.bg }}"></span></sc-for></div>
-<dc-import name="componenti/Pillola" esito="{{ pill.esito }}" testo="{{ pill.testo }}" fondo="carta" dimensione="minima" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" hint-size="70px,20px"></dc-import>
-</div></sc-if>
 <sc-if value="{{ v.compatta }}" hint-placeholder-val="{{ false }}"><a class="al-c-card-meteo__colonna-7 al-interno" onClick="{{ onClick }}" aria-expanded="{{ aperto }}" style="box-shadow:inset 0 0 0 2px {{ anello }}">
 <span class="al-riga al-riga--estesa al-tra al-spazio-2 al-testo al-testo--piccolo al-testo--tenue"><span>{{ nome }}</span><span>{{ chev }}</span></span>
 <span class="al-c-card-meteo__riga-9"><span class="al-testo al-testo--titolo-grande">{{ valore }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ unita }}</span></span>

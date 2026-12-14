@@ -14,13 +14,6 @@
 <style>html,body{margin:0;background:var(--tavola-fondo)}@layer tavola{a{color:inherit}a:hover{opacity:.8}}</style>
 </helmet>
 <section style="display:flex;flex-direction:column;gap:120px;padding:80px;min-width:max-content;background:var(--tavola-fondo);font-family:'Outfit',sans-serif">
-<div style="display:flex;flex-direction:column;gap:32px">
-<span style="font-size:30px;font-weight:500;color:var(--tavola-testo)">Attrezzatura, gli stati · telefono 390 px</span>
-<span style="font-size:15px;color:var(--tavola-tenue);max-width:900px">Setup e componenti a carte in testa, il dettaglio sotto in due colonne; sul telefono le carte sono la prima schermata e il dettaglio si apre a pagina intera. Testi dell'app, controllati da Claude Code il 17 ottobre; dati simulati. Ogni schermo si accende quando entra nella vista.</span>
-<sc-for list="{{ righeTel }}" as="riga" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:20px"><span style="font-size:22px;font-weight:500;color:var(--tavola-testo)">{{ riga.titolo }}</span><div style="display:flex;gap:56px;align-items:flex-start">
-<sc-for list="{{ riga.voci }}" as="it" hint-placeholder-count="6"><div data-screen-label="{{ it.label }}" ref="{{ it.ref }}" style="display:flex;flex-direction:column;gap:10px;flex:none;width:390px"><span style="font-size:18px;font-weight:500;color:var(--tavola-testo)">{{ it.titolo }}</span><span style="font-size:14px;color:var(--tavola-tenue);min-height:40px">{{ it.nota }}</span><div style="width:390px;min-height:844px;overflow:hidden;border-radius:44px;box-shadow:0 0 0 10px var(--tavola-cornice), 0 30px 60px rgba(0,0,0,.4);background:var(--tavola-schermo);display:flex;flex-direction:column"><sc-if value="{{ it.on }}" hint-placeholder-val="{{ false }}"><dc-import name="Attrezzatura" stato="{{ it.stato }}" vista="{{ it.vista }}" aperto="{{ it.aperto }}" errore="{{ it.errore }}" telefono="{{ it.tel }}" modo="{{ it.modo }}" accento="{{ it.acc }}" formato="telefono" altezza="844px" hint-size="390px,844px"></dc-import></sc-if></div></div></sc-for>
-</div></div></sc-for>
-</div>
 <div style="display:flex;flex-direction:column;gap:24px">
 <span style="font-size:30px;font-weight:500;color:var(--tavola-testo)">Desktop · 1440 px</span>
 <div style="display:flex;gap:80px;align-items:flex-start;flex-wrap:wrap;max-width:6400px">

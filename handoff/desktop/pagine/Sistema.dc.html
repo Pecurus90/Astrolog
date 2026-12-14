@@ -76,8 +76,8 @@
 <div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--forte">ferma, ricevuta aperta</span><dc-import name="componenti/Menu" tipo="impostazioni" scansione="ferma, ricevuta aperta" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,420px"></dc-import></div>
 </div>
 <div class="al-riga al-riga--in-alto al-a-capo al-spazio-5">
-<div class="al-sis__colonna-18"><dc-import name="componenti/Telaio" formato="telefono" pagina="Dashboard" scansione="in corso" menu="altro" altezza="700px" modo="{{ modo }}" accento="{{ accento }}" hint-size="390px,700px"></dc-import></div>
-<div class="al-sis__colonna-19"><dc-import name="componenti/Telaio" formato="telefono" pagina="Dashboard" scansione="bloccata" altezza="330px" modo="{{ modo }}" accento="{{ accento }}" hint-size="390px,330px"></dc-import></div>
+<div class="al-sis__colonna-18"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="in corso" menu="altro" altezza="700px" modo="{{ modo }}" accento="{{ accento }}" hint-size="390px,700px"></dc-import></div>
+<div class="al-sis__colonna-19"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="bloccata" altezza="330px" modo="{{ modo }}" accento="{{ accento }}" hint-size="390px,330px"></dc-import></div>
 </div>
 </div>
 <div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Da confermare<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/DaConfermare</span></b><span class="al-finestra__sottotitolo">il numero pulsa finché restano frame; il pannello porta all'ultima notte</span></span>
@@ -87,10 +87,10 @@
 <div class="al-sis__griglia-9">
 <div class="al-sis__colonna-20">
 <span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Telefono, sotto 700 px</b><span class="al-finestra__sottotitolo">in alto segno, sito, Da confermare come icona, Cerca; in basso la barra fissa. Margini 12, spazi 12, bersagli da 44.</span></span>
-<div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="telefono" pagina="Dashboard" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"><div class="al-sis__centro-2 al-testo al-testo--nota al-testo--tenue">carte in colonna · angoli 24 · margine interno 20</div></dc-import></div></div>
+<div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"><div class="al-sis__centro-2 al-testo al-testo--nota al-testo--tenue">carte in colonna · angoli 24 · margine interno 20</div></dc-import></div></div>
 <div class="al-sis__colonna-20">
 <span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Altro, sul telefono</b><span class="al-finestra__sottotitolo">sale sopra la barra; contiene anche il modo e Impostazioni. Voci da 48.</span></span>
-<div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="telefono" pagina="Dashboard" menu="altro" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"></dc-import></div></div>
+<div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" menu="altro" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"></dc-import></div></div>
 <div class="al-sis__colonna-22">
 <span class="al-testo al-testo--titolo al-testo--forte">Regole del telaio</span>
 <sc-for list="{{ frameRules }}" as="r" hint-placeholder-count="6"><span class="al-sis__blocco-11 al-separato al-testo al-testo--testo">{{ r }}</span></sc-for>
@@ -175,21 +175,20 @@
 <dc-import name="componenti/CardMeteo" formato="desktop" stato="chiave" nome="Seeing" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"></dc-import>
 </div>
 <span class="al-testo al-testo--nota al-testo--tenue">stati: Non disponibile (riga sotto), non si misura, chiave mancante o rifiutata, non disponibile</span>
-<div class="al-sis__griglia-12"><dc-import name="componenti/CardMeteo" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import><div class="al-comune__griglia-6"><dc-import name="componenti/CardMeteo" formato="telefono compatta" anello="{{ t.accent }}" esito="incerta" giudizio="incerto 03:00" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import><dc-import name="componenti/CardMeteo" formato="telefono compatta" stato="chiave non valida" nome="Seeing" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import></div></div>
+<div class="al-sis__griglia-12"><dc-import name="componenti/CardMeteo" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import><div class="al-comune__griglia-6"><dc-import name="componenti/CardMeteo" formato="telefono compatta" anello="{{ t.accent }}" esito="incerta" giudizio="incerto 03:00" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import><dc-import name="componenti/CardMeteo" formato="telefono compatta" stato="chiave non valida" nome="Seeing" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import></div></div>
 <span class="al-testo al-testo--nota al-testo--tenue">telefono: tre per riga, due file piene (Dashboard) e carte a due colonne che si aprono (Meteo)</span>
 </div>
 
 <div class="al-sis__colonna-28">
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Riga del progetto<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/RigaProgetto</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Anello da 42 con la percentuale, nome e dettagli in una riga, barra dei filtri a segmenti nei colori di convenzione, poi colonne di valori con l'etichetta sotto. Righe separate da una linea.</span></span>
 <dc-import name="componenti/RigaProgetto" nome="IC 1396" tipo="banda stretta" fatte="14 h 20" obiettivo="20 h" percento="72" filtri="{{ segs }}" posa="4,1 ore" ore-l="di posa stanotte" transito="00:48" luna="96°" provvisorie="+1 h 10 provvisorie" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,80px"></dc-import>
-<div class="al-sis__riquadro-1"><dc-import name="componenti/RigaProgetto" nome="IC 1396" fatte="14 h 20" obiettivo="20 h" percento="72" filtri="{{ segs }}" posa="4,1 ore" transito="00:48" luna="96°" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,90px"></dc-import></div>
 </div>
 
 <div class="al-sis__colonna-8">
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Anello e mesi<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Anello, componenti/Mesi</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Anello a segmenti con un taglio sottile fra le parti, il numero dentro. Barre a pillola: piene per il passato, accento per il mese in corso, tratteggiate per il futuro; l'anno prima è un contorno tratteggiato.</span></span>
 <div class="al-riga al-a-capo al-spazio-3"><dc-import name="componenti/Anello" segmenti="{{ anelloSeg }}" testo="36%" sotto="in Hα" misura="grande" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import><dc-import name="componenti/Anello" valore="72" testo="72%" sotto="delle ore" misura="media" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,110px"></dc-import><dc-import name="componenti/Anello" valore="72" testo="72%" misura="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="42px,42px"></dc-import></div>
 <dc-import name="componenti/Mesi" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,280px"></dc-import>
-<div class="al-sis__riquadro-1"><dc-import name="componenti/Mesi" formato="telefono" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,150px"></dc-import></div>
+<div class="al-sis__riquadro-1"><dc-import name="componenti/Mesi" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,150px"></dc-import></div>
 <span class="al-testo al-testo--nota al-testo--tenue">Anello: piccola 42 (riga del progetto) · media 110 · grande 150 · molto grande 170 (Avanzamento); avanzamento o segmenti. Mesi: desktop e telefono.</span>
 </div>
 
@@ -207,7 +206,7 @@
 <span class="al-sis__tondo-11 al-testo al-testo--forte al-testo--tenue">2</span>
 <span class="al-testo al-testo--testo al-testo--forte">Crea un progetto</span>
 </div>
-<div class="al-comune__griglia-4"><sc-for list="{{ missing }}" as="m" hint-placeholder-count="3"><dc-import name="componenti/CardMeteo" formato="telefono" stato="mancante" nome="{{ m }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,60px"></dc-import></sc-for></div>
+<div class="al-comune__griglia-4"><sc-for list="{{ missing }}" as="m" hint-placeholder-count="3"><dc-import name="componenti/CardMeteo" formato="desktop" stato="mancante" nome="{{ m }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,60px"></dc-import></sc-for></div>
 </div>
 
 <div class="al-sis__colonna-28">

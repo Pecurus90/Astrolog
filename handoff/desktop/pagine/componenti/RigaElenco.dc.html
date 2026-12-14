@@ -31,7 +31,7 @@ class Component extends DCLogic {
     if (!this.alPronto()) return { pronto: false };
     // v119 · Riga di elenco standard: numero, titolo e nome, avanzamento o info, valore con la riga sotto, Pillola. attiva = aria-current, spenta = sotto l'orizzonte
     const p = this.props, t = AL.tema(p.modo, p.accento);
-    const cls = ['al-riga-elenco', p.formato === 'telefono' && 'al-riga-elenco--telefono', p.spenta && 'al-riga-elenco--spenta'].filter(Boolean).join(' ');
+    const cls = ['al-riga-elenco', p.spenta && 'al-riga-elenco--spenta'].filter(Boolean).join(' ');
     return { pronto: true, t, cls, modo: p.modo, accento: p.accento, numero: p.numero || '', titolo: p.titolo || '', nome: p.nome || '', info: p.info || '', av: p.avanzamento || null,
       valore: p.valore || '', sotto: p.sotto || '', pil: p.pillola || null, cur: p.attiva ? 'true' : undefined, scegli: e => { e && e.preventDefault && e.preventDefault(); p.onScegli && p.onScegli(e); } };
   }
