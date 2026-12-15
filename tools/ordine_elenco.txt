@@ -8820,11 +8820,6 @@ tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ d
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ p
 tavole-stili	handoff/desktop/pagine/componenti/Carta.dc.html	no-inline-style style="animation:{{ anim }};--carta-colonna:{{ col }};padding:{{ pad }};display:
-tavole-stili	handoff/desktop/pagine/componenti/Filtri.dc.html	no-inline-style style="font-size:{{ L.lfs }}"
-tavole-stili	handoff/desktop/pagine/componenti/Filtri.dc.html	no-inline-style style="font-size:{{ L.lfs }}"
-tavole-stili	handoff/desktop/pagine/componenti/Filtri.dc.html	no-inline-style style="gap:{{ L.gap }};padding:{{ rientro }}"
-tavole-stili	handoff/desktop/pagine/componenti/Filtri.dc.html	no-inline-style style="grid-template-columns:{{ cols }};gap:{{ L.gap }} 24px"
-tavole-stili	handoff/desktop/pagine/componenti/Filtri.dc.html	no-inline-style style="padding-top:{{ L.gp }}"
 tavole-stili	handoff/desktop/pagine/componenti/Luna.dc.html	no-inline-style style="font-size:{{ fs }}"
 tavole-stili	handoff/desktop/pagine/componenti/Luna.dc.html	no-inline-style style="gap:{{ gap }}"
 tavole-stili	handoff/desktop/pagine/componenti/Menu.dc.html	no-inline-style style="position:{{ pos }};top:{{ top }};left:{{ left }};right:{{ right }};bottom
