@@ -291,6 +291,40 @@ def test_a_selector_naming_a_class_no_board_wears_leaves_the_sheet(tmp_path):
     assert report == "orfane: 1 classi senza tavola, 3 selettori tolti\n"
 
 
+def test_a_rebuilt_component_starts_from_an_empty_sheet(tmp_path):
+    sheet = tmp_path / "astrolog.css"
+    sheet.write_text(
+        ".al-c-x__a, .al-b { color: red; }\n.al-c-x--riga .al-c-xy { gap: 0; }\n", encoding="utf-8"
+    )
+    assert pf.cleared(sheet, "al-c-x") == "azzera: 2 classi di al-c-x, 2 selettori tolti\n"
+    assert sheet.read_text(encoding="utf-8") == ".al-b { color: red; }\n"
+
+
+def test_two_rules_left_with_one_selector_list_join_when_nothing_between_says_otherwise(tmp_path):
+    (tmp_path / "pagine").mkdir()
+    sheet = tmp_path / "pagine" / "astrolog.css"
+    sheet.write_text(
+        ".al-a, .al-via { color: red; }\n"
+        ".al-b { width: 0; }\n"
+        ".al-a { gap: 0; }\n"
+        ".al-b, .al-via2 { color: blue; }\n"
+        ".al-a { color: green; }\n"
+        ".al-b { color: red; }\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "pagine" / "A.dc.html").write_text(
+        '<x-dc><i class="al-a al-b"></i></x-dc>', encoding="utf-8"
+    )
+    pf.orphans(sheet)
+    text = sheet.read_text(encoding="utf-8")
+    assert text == (
+        ".al-a { color: red; gap: 0; }\n"
+        ".al-b { width: 0; color: blue; }\n"
+        ".al-a { color: green; }\n"
+        ".al-b { color: red; }\n"
+    )
+
+
 def _ordered(tmp_path: Path, sheet: str, elements: list[list[str]] | None = None) -> str:
     source, out = tmp_path / "a.css", tmp_path / "b.css"
     source.write_text(sheet, encoding="utf-8")

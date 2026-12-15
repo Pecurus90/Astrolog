@@ -1,9 +1,13 @@
 """Clean Design's desktop sheet by tool, not by hand (piano 44.3.2.8), one batch at a time.
 
 Uso: python tools/pulisci_foglio.py token|regole|morti|scala|misure|ordina|orfane [FOGLIO]
+     python tools/pulisci_foglio.py azzera PREFISSO [FOGLIO]
 
 `orfane`: a selector naming a class no board (NINA too), catalogue or data file wears leaves
-the sheet, an emptied rule with it (tools/orfane.mjs); phone classes and glued pieces stay.
+the sheet, an emptied rule with it (tools/orfane.mjs); phone classes and glued pieces stay;
+two rules left with one selector list join when no rule between sets the same properties.
+`azzera PREFISSO [FOGLIO]`: every selector of a component's classes leaves, before the
+component, rebuilt on the catalogue pieces, gets its few placing rules (Marco 15/12).
 
 `token`: every written length and colour that stylelint wants as a custom property becomes
 `var(--...)`: the scale's token when one has the same value (--t for type, --r for corners,
@@ -585,17 +589,33 @@ def orphans(sheet: Path) -> str:
         for c in purezza_css.defined_classes(text) - used
         if not purezza_css.PHONE.search(c) and not c.startswith(tuple(glued))
     )
+    return f"orfane: {len(unused)} classi senza tavola, {_without(sheet, unused)} selettori tolti\n"
+
+
+def cleared(sheet: Path, prefix: str) -> str:
+    """The `azzera` batch: every selector of a component's classes, before new rules."""
+    mine = re.compile(rf"^{re.escape(prefix)}($|__|--)")
+    found = sorted(
+        c for c in purezza_css.defined_classes(sheet.read_text(encoding="utf-8")) if mine.match(c)
+    )
+    return f"azzera: {len(found)} classi di {prefix}, {_without(sheet, found)} selettori tolti\n"
+
+
+def _without(sheet: Path, classes: list[str]) -> str:
     with tempfile.TemporaryDirectory() as folder:
-        listed, out = Path(folder) / "unused.json", Path(folder) / "astrolog.css"
-        listed.write_text(json.dumps(unused), encoding="utf-8")
+        listed, out = Path(folder) / "classes.json", Path(folder) / "astrolog.css"
+        listed.write_text(json.dumps(classes), encoding="utf-8")
         said = run(["node", str(ROOT / "tools" / "orfane.mjs"), str(sheet), str(listed), str(out)])
         sheet.write_bytes(out.read_bytes())
-    return f"orfane: {len(unused)} classi senza tavola, {said.strip()} selettori tolti\n"
+    return said.strip()
 
 
 def main(argv: list[str]) -> int:
     """Run one batch on the sheet; 2 on a wrong call."""
     batches = {"token", "regole", "morti", "scala", "misure", "ordina", "orfane"}
+    if len(argv) in (2, 3) and argv[0] == "azzera":
+        sys.stdout.write(cleared(Path(argv[2]) if len(argv) > 2 else SHEET, argv[1]))
+        return 0
     if not argv or argv[0] not in batches or len(argv) > 2:
         sys.stdout.write(__doc__ or "")
         return 2

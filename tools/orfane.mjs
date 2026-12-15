@@ -41,5 +41,31 @@ root.walkRules((rule) => {
   rule.remove();
   emptyUp(up);
 });
+// two rules left with one selector list join, when no rule between sets what the later one sets
+const props = (rule) => new Set(rule.nodes.filter((n) => n.type === "decl").map((d) => d.prop));
+function join(parent) {
+  const seen = new Map();
+  for (const node of [...(parent.nodes ?? [])]) {
+    if (node.type === "atrule") join(node);
+    if (node.type !== "rule") continue;
+    const key = node.selectors.map((s) => s.trim()).join(",");
+    const first = seen.get(key);
+    seen.set(key, node);
+    if (!first) continue;
+    const mine = props(node);
+    let between = first.next();
+    let clear = true;
+    for (; between && between !== node; between = between.next()) {
+      if (between.type === "comment") continue;
+      const theirs = between.type === "rule" ? props(between) : null;
+      if (!theirs || [...mine].some((p) => theirs.has(p))) clear = false;
+    }
+    if (!clear) continue;
+    for (const d of node.nodes.filter((n) => n.type === "decl")) first.append(d.clone());
+    node.remove();
+    seen.set(key, first);
+  }
+}
+join(root);
 writeFileSync(out, root.toString());
 process.stdout.write(`${removed}\n`);
