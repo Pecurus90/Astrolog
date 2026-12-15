@@ -22,7 +22,7 @@
 <div class="al-sis__riga-3"><span class="al-testo al-testo--piccolo al-testo--forte al-testo--tenue">1</span><span class="al-testo al-testo--titolo-grande al-testo--forte">Token</span></div>
 
 <div class="al-sis__colonna-4">
-<div class="al-riga al-riga--base al-a-capo al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Colori del tema</span><span class="al-finestra__sottotitolo">2 modi × 5 accenti · la colonna cerchiata è quella in vista</span></div>
+<div class="al-riga al-riga--base al-a-capo al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Colori del tema</span><span class="al-testo al-testo--piccolo al-testo--tenue">2 modi × 5 accenti · la colonna cerchiata è quella in vista</span></div>
 <div class="al-sis__blocco-3"><div class="al-sis__griglia-1 al-testo al-testo--nota">
 <span></span><sc-for list="{{ combos }}" as="c" hint-placeholder-count="10"><span class="al-sis__colonna-5" style="box-shadow:inset 0 0 0 {{ c.ow }} var(--testo)"><b class="al-testo al-testo--nota al-testo--forte">{{ c.m }}</b><span class="al-comune__testo-7">{{ c.a }}</span></span></sc-for>
 <sc-for list="{{ toks }}" as="r" hint-placeholder-count="20"><div class="al-riquadro__riga"><span class="al-sis__colonna-6"><b class="al-testo al-testo--piccolo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ r.d }}</span></span><sc-for list="{{ r.cells }}" as="x" hint-placeholder-count="10"><span class="al-colonna al-colonna--al-centro al-spazio-1"><span class="al-sis__blocco-5 al-sis__blocco-4" style="--sis-background:{{ x.bg }}"></span><span class="al-sis__testo-11">{{ x.hex }}</span></span></sc-for></div></sc-for>
@@ -33,12 +33,12 @@
 <div class="al-sis__griglia-2">
 <div class="al-sis__colonna-8">
 <span class="al-testo al-testo--titolo al-testo--forte">Colori con un significato</span>
-<span class="al-finestra__sottotitolo">Non cambiano con l'accento; cambiano solo col modo, per il contrasto.</span>
+<span class="al-testo al-testo--piccolo al-testo--tenue">Non cambiano con l'accento; cambiano solo col modo, per il contrasto.</span>
 <sc-for list="{{ fixed }}" as="g" hint-placeholder-count="4"><div class="al-sis__colonna-9 al-separato"><b class="al-testo al-testo--testo al-testo--forte">{{ g.n }}</b><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ g.items }}" as="i" hint-placeholder-count="5"><span class="al-riga al-spazio-2 al-testo al-testo--nota"><i class="al-sis__tondo-1 al-sis__blocco-13" style="--sis-background:{{ i.c }};--sis-border:{{ i.b }}"></i>{{ i.l }} <span class="al-comune__testo-7">{{ i.h }}</span></span></sc-for></div></div></sc-for>
 </div>
 <div class="al-sis__colonna-8">
 <div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><span class="al-sis__pillola-2">{{ cMinL }}</span></div>
-<span class="al-finestra__sottotitolo">Coppia più debole per combinazione, su quindici coppie di testo (anche quelle dei componenti: casella scelta, segno di avviso, pillola protagonista). Soglia 4.5:1.</span>
+<span class="al-testo al-testo--piccolo al-testo--tenue">Coppia più debole per combinazione, su quindici coppie di testo (anche quelle dei componenti: casella scelta, segno di avviso, pillola protagonista). Soglia 4.5:1.</span>
 <div class="al-colonna"><sc-for list="{{ contrast }}" as="c" hint-placeholder-count="10"><span class="al-sis__griglia-3 al-separato al-separato--riga al-testo al-testo--piccolo"><span><b class="al-testo al-testo--forte">{{ c.combo }}</b> <span class="al-comune__testo-7">· {{ c.pair }}</span></span><span class="al-comune__testo-72">{{ c.r }}</span><dc-import name="componenti/Pillola" esito="{{ c.e }}" testo="{{ c.v }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,24px"></dc-import></span></sc-for></div>
 </div>
 </div>
@@ -64,8 +64,8 @@
 </div>
 
 <div class="al-sis__griglia-7">
-<div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Altro<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Menu</span></b><span class="al-finestra__sottotitolo">le pagine meno usate; si scorre con le frecce, Esc chiude</span></span><dc-import name="componenti/Menu" tipo="altro" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px"></dc-import></div>
-<div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Impostazioni<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Menu</span></b><span class="al-finestra__sottotitolo">azioni rapide; il selettore dei temi sta in Tutte le impostazioni</span></span><dc-import name="componenti/Menu" tipo="impostazioni" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px"></dc-import></div>
+<div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Altro<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Menu</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">le pagine meno usate; si scorre con le frecce, Esc chiude</span></span><dc-import name="componenti/Menu" tipo="altro" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px"></dc-import></div>
+<div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Impostazioni<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Menu</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">azioni rapide; il selettore dei temi sta in Tutte le impostazioni</span></span><dc-import name="componenti/Menu" tipo="impostazioni" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px"></dc-import></div>
 <div class="al-sis__colonna-15"><span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Scansione<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Menu e Telaio, parametro scansione</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">"Scansiona" sta nel menu dell'ingranaggio. Una scansione può durare ore: mentre lavora l'ingranaggio porta un anello che gira (sul telefono anche "Altro"); interrotta o bloccata porta "!" ambra. Nel menu la fase, i file letti, il tempo che resta e Interrompi; finita, l'esito dell'ultima scansione con l'ora.</span></span>
 <div class="al-sis__griglia-8">
 <div class="al-colonna al-spazio-3 al-riducibile"><span class="al-testo al-testo--piccolo al-testo--forte">ferma</span><dc-import name="componenti/Menu" tipo="impostazioni" scansione="ferma" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px"></dc-import></div>
@@ -79,16 +79,16 @@
 <div class="al-sis__colonna-19"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" scansione="bloccata" altezza="330px" modo="{{ modo }}" accento="{{ accento }}" hint-size="390px,330px"></dc-import></div>
 </div>
 </div>
-<div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Da confermare<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/DaConfermare</span></b><span class="al-finestra__sottotitolo">il numero pulsa finché restano frame; il pannello porta all'ultima notte</span></span>
+<div class="al-comune__colonna-10"><span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Da confermare<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/DaConfermare</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">il numero pulsa finché restano frame; il pannello porta all'ultima notte</span></span>
 <dc-import name="componenti/DaConfermare" statico="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,330px"></dc-import></div>
 </div>
 
 <div class="al-sis__griglia-9">
 <div class="al-sis__colonna-20">
-<span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Telefono, sotto 700 px</b><span class="al-finestra__sottotitolo">in alto segno, sito, Da confermare come icona, Cerca; in basso la barra fissa. Margini 12, spazi 12, bersagli da 44.</span></span>
+<span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Telefono, sotto 700 px</b><span class="al-testo al-testo--piccolo al-testo--tenue">in alto segno, sito, Da confermare come icona, Cerca; in basso la barra fissa. Margini 12, spazi 12, bersagli da 44.</span></span>
 <div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"><div class="al-sis__centro-2 al-testo al-testo--nota al-testo--tenue">carte in colonna · angoli 24 · margine interno 20</div></dc-import></div></div>
 <div class="al-sis__colonna-20">
-<span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Altro, sul telefono</b><span class="al-finestra__sottotitolo">sale sopra la barra; contiene anche il modo e Impostazioni. Voci da 48.</span></span>
+<span class="al-comune__colonna-21"><b class="al-testo al-testo--forte">Altro, sul telefono</b><span class="al-testo al-testo--piccolo al-testo--tenue">sale sopra la barra; contiene anche il modo e Impostazioni. Voci da 48.</span></span>
 <div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" menu="altro" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"></dc-import></div></div>
 <div class="al-sis__colonna-22">
 <span class="al-testo al-testo--titolo al-testo--forte">Regole del telaio</span>
@@ -251,7 +251,7 @@
 <div class="al-comune__griglia-5 al-interno">
 <b class="al-testo al-testo--forte">★ Domenica 27 settembre · 4 h 12</b>
 <a class="al-sis__tondo-14" aria-label="Chiudi">×</a>
-<span class="al-finestra__sottotitolo">Cima Ekar: IC 1396 · 126 frame</span>
+<span class="al-testo al-testo--piccolo al-testo--tenue">Cima Ekar: IC 1396 · 126 frame</span>
 <a class="al-sis__pillola-10" href="#">Apri in Notti →</a>
 </div>
 </div>
@@ -289,7 +289,7 @@
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Riga della notte<span class="al-testo al-testo--nota al-testo--tenue"> · Notti</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Sei colonne che si confrontano dall'alto in basso: giorno, sito e oggetti, ore, filtri, cielo (verdetto e ore di posa), Luna. Angoli 18; la scelta prende carta2. Sul telefono tre colonne: giorno, sito e oggetti, ore col verdetto.</span></span>
 <div class="al-sis__griglia-22 al-interno">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--titolo-grande">19</span><span class="al-testo al-testo--nota al-testo--tenue">sab</span></span>
-<span class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte">Cima Ekar</b><span class="al-finestra__sottotitolo">M 33 · NGC 891</span></span>
+<span class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte">Cima Ekar</b><span class="al-testo al-testo--piccolo al-testo--tenue">M 33 · NGC 891</span></span>
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--medio">3 h 06</span><span class="al-testo al-testo--nota al-testo--tenue">209 frame</span></span>
 <span class="al-colonna al-spazio-2 al-riducibile"><dc-import name="componenti/BarraFiltri" filtri="{{ filEs }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">L · R · G · B · Filtro non indicato</span></span>
 <span class="al-colonna al-colonna--a-sinistra al-spazio-2"><dc-import name="componenti/Pillola" esito="buona" fondo="carta" dimensione="minima" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,20px"></dc-import><span class="al-testo al-testo--nota al-testo--tenue">7,6 di posa su 9 ore</span></span>
@@ -311,7 +311,7 @@
 </div>
 <div class="al-sis__colonna-28">
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Finestra<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Finestra</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Titolo, ×, corpo, gesti in fondo; Esc e fuoco dentro; sul telefono foglio dal basso. Larghezza stretta, media, larga.</span></span>
-<sc-if value="{{ ap.fi.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" titolo="Aggiungi oggetto" posizione="dentro" larghezza="stretta" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px"><span class="al-finestra__testo">Corpo della finestra.</span><div class="al-finestra__gesti"><a href="#" class="al-bottone al-bottone--contorno">Annulla</a><a href="#" class="al-bottone al-bottone--pieno">Aggiungi</a></div></dc-import></sc-if>
+<sc-if value="{{ ap.fi.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" titolo="Aggiungi oggetto" posizione="dentro" larghezza="stretta" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,260px"><span class="al-testo al-testo--testo">Corpo della finestra.</span><div class="al-finestra__gesti"><a href="#" class="al-bottone al-bottone--contorno">Annulla</a><a href="#" class="al-bottone al-bottone--pieno">Aggiungi</a></div></dc-import></sc-if>
 <a class="al-sis__riga-28 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ ap.fi.exp }}" onClick="{{ ap.fi.toggle }}">{{ ap.fi.l }}</a>
 </div>
 

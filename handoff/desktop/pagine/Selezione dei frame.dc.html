@@ -30,12 +30,12 @@
 <div class="al-sel__centro-1">
 <div class="al-colonna al-spazio-4 al-riducibile">
 <div class="al-colonna al-spazio-3">
-<span class="al-finestra__sottotitolo">Parti da</span>
+<span class="al-testo al-testo--piccolo al-testo--tenue">Parti da</span>
 <dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" allinea="flex-start" opzioni="{{ partiO }}" classe="al-scelta--sottili" etichetta="Parti da" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,40px"></dc-import>
 <span class="al-testo al-testo--piccolo al-testo--tenue">{{ partiSub }}</span>
 </div>
 <sc-if value="{{ DD.on }}" hint-placeholder-val="{{ true }}"><div class="al-sel__colonna-5">
-<span class="al-finestra__sottotitolo">Progetto</span>
+<span class="al-testo al-testo--piccolo al-testo--tenue">Progetto</span>
 <a href="#" onClick="{{ DD.apri }}" aria-haspopup="listbox" aria-expanded="{{ DD.esp }}" class="al-tendina al-sel__riga-2"><span class="al-sel__blocco-2">{{ DD.val }}</span><span class="al-comune__testo-7" aria-hidden="true">▾</span></a>
 <sc-if value="{{ DD.aperto }}" hint-placeholder-val="{{ false }}"><div class="al-sel__strato-1" onClick="{{ DD.chiudi }}"></div>
 <div class="al-sel__strato-2">
@@ -58,7 +58,7 @@
 <sc-for list="{{ b.righe }}" as="r" hint-placeholder-count="2"><div class="al-sel__griglia-1">
 <span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><span class="al-sel__tondo-1 al-sel__blocco-1" aria-hidden="true" style="--sel-background:{{ r.dot }};--sel-border:{{ r.bd }}"></span>{{ r.f }}</span>
 <span class="al-sel__testo-10 al-testo al-testo--testo">{{ r.fr }}</span>
-<span class="al-sel__riga-4"><b class="al-testo al-testo--grande">{{ r.ore }}</b><span class="al-finestra__sottotitolo">{{ r.di }}</span></span>
+<span class="al-sel__riga-4"><b class="al-testo al-testo--grande">{{ r.ore }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.di }}</span></span>
 </div></sc-for>
 </div></sc-for>
 <sc-if value="{{ RS.vuoto }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--testo al-testo--tenue">{{ RS.vuoto }}</span></sc-if>
@@ -68,7 +68,7 @@
 
 <dc-import name="componenti/Carta" formato="{{ fmt }}" tono="protagonista" padding="var(--sel-esito-pad)" gap="12px 28px" griglia="var(--sel-esito-griglia)" modo="{{ modo }}" accento="{{ accento }}" etichetta="Da scartare" hint-size="100%,96px">
 <span class="al-sel__riga-5"><b class="al-testo al-testo--numero-enorme">{{ ES.n }}</b><span class="al-colonna al-spazio-1"><span class="al-testo al-testo--medio">da scartare</span><span class="al-comune__testo-30">{{ ES.det }}</span></span></span>
-<span class="al-finestra__titoli"><span class="al-comune__testo-30">restano per lo stacking</span><span class="al-testo al-testo--grande">{{ ES.resta }}</span></span>
+<span class="al-colonna al-spazio-1 al-riducibile"><span class="al-comune__testo-30">restano per lo stacking</span><span class="al-testo al-testo--grande">{{ ES.resta }}</span></span>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><span class="al-riga al-a-capo al-in-fondo al-spazio-3">
 <sc-if value="{{ ES.annulla }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ ES.annulla }}" class="al-bottone al-bottone--testo">↶ Annulla</button></sc-if>
 <button type="button" onClick="{{ ES.sposta }}" aria-disabled="{{ ES.spostaNo }}" class="al-bottone al-bottone--pieno">{{ ES.spostaL }}</button>
@@ -86,7 +86,7 @@
 <label class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue">Confronta con<select class="al-tendina" value="{{ misBV }}" onChange="{{ misBCambia }}"><sc-for list="{{ misBO }}" as="o" hint-placeholder-count="5"><option value="{{ o.k }}" selected="{{ o.sel }}">{{ o.l }}</option></sc-for></select></label>
 </div></sc-if>
 <div class="al-sel__riga-11">
-<span class="al-finestra__sottotitolo">Filtro</span>
+<span class="al-testo al-testo--piccolo al-testo--tenue">Filtro</span>
 <dc-import name="componenti/PillolaScelta" ruolo="radio" classe="al-sel__filtri al-scelta--sottili" opzioni="{{ cfO }}" etichetta="Filtro" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,32px"></dc-import>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--nota al-testo--tenue">un filtro alla volta</span></sc-if>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-comune__riga-62 al-riga al-spazio-3 al-a-destra">
@@ -119,7 +119,7 @@
 <sc-if value="{{ PV.extraD }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ PV.extra.on }}" class="al-bottone al-bottone--testo al-sel__blocco-10">{{ PV.extra.l }}</button></sc-if>
 <sc-if value="{{ PV.img }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/PillolaScelta" classe="al-scelta--sottili" forma="segmentato" ruolo="radio" misura="piccola" allinea="flex-start" opzioni="{{ PV.strO }}" etichetta="Stretch" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,30px"></dc-import>
 <span class="al-sel__testo-19 al-testo al-testo--nota al-testo--tenue">{{ PV.strN }}</span></sc-if>
-<div class="al-finestra__titoli"><b class="al-testo al-testo--testo al-testo--forte">{{ PV.file }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ PV.sub }}</span></div>
+<div class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte">{{ PV.file }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ PV.sub }}</span></div>
 <span class="al-riga al-riga--in-alto al-spazio-3 al-testo al-testo--testo al-testo--forte"><span aria-hidden="true" class="{{ PV.st.cls }}">{{ PV.st.s }}</span><span class="al-sel__colonna-14"><span>{{ PV.st.l }}</span><sc-if value="{{ PV.st.sub }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ PV.st.sub }}</span></sc-if></span></span>
 <div class="al-sel__griglia-2 al-testo al-testo--piccolo">
 <sc-for list="{{ PV.righe }}" as="r" hint-placeholder-count="6"><span>{{ r.n }}</span><b class="al-sel__testo-22 al-testo al-testo--forte">{{ r.v }}</b><dc-import name="componenti/Pillola" esito="{{ r.es }}" segno="{{ r.zs }}" testo="{{ r.zt }}" classe="al-sel__pillola-1" modo="{{ modo }}" accento="{{ accento }}" hint-size="60px,20px"></dc-import></sc-for>
@@ -153,7 +153,7 @@
 <span class="al-testo al-testo--nota al-testo--tenue">{{ G.aiuto }}</span>
 <div class="al-sel__colonna-16" role="group" aria-label="Le soglie">
 <div class="al-sel__riga-22">
-<span class="al-comune__riga-61"><b class="al-testo al-testo--medio al-testo--forte">Scarta i frame con…</b><span class="al-finestra__sottotitolo">{{ TB.tot }}</span></span>
+<span class="al-comune__riga-61"><b class="al-testo al-testo--medio al-testo--forte">Scarta i frame con…</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ TB.tot }}</span></span>
 <span class="al-riga al-a-capo al-spazio-3"><sc-if value="{{ TB.setups }}" hint-placeholder-val="{{ false }}"><select key="{{ TB.corT.v }}" defaultValue="{{ TB.corT.v }}" onChange="{{ TB.corT.on }}" aria-label="Setup" class="al-tendina al-tendina--tondo al-sel__tendina"><sc-for list="{{ TB.corT.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></sc-if><sc-if value="{{ TB.stato }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="avviso" segno="!" testo="modifiche da applicare" classe="al-sel__pillola-3" modo="{{ modo }}" accento="{{ accento }}" hint-size="180px,22px"></dc-import></sc-if><button type="button" onClick="{{ TB.applica }}" aria-disabled="{{ TB.appNo }}" class="al-bottone al-bottone--pieno">{{ TB.appL }}</button></span>
 </div>
 <sc-for list="{{ TB.righe }}" as="r" hint-placeholder-count="5"><div class="al-sel__centro-5 al-separato al-separato--riga">
@@ -205,7 +205,7 @@
 <span class="al-testo al-testo--nota al-testo--tenue">Eliminati non si recuperano.</span>
 </dc-import></sc-if>
 
-<sc-if value="{{ CN }}" hint-placeholder-val="{{ false }}"><span class="al-finestra__sottotitolo">{{ CN }}</span></sc-if>
+<sc-if value="{{ CN }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ CN }}</span></sc-if>
 
 <sc-if value="{{ SB.on }}" hint-placeholder-val="{{ false }}"><div class="al-sel__riga-34" role="toolbar" aria-label="Frame selezionati">
 <b class="al-sel__testo-37 al-testo al-testo--testo al-testo--forte">{{ SB.n }}</b>
@@ -220,7 +220,7 @@
 
 <sc-if value="{{ PVF }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" larghezza="schermo" testa="no" titolo="Il frame a schermo intero" on-chiudi="{{ PV.fsChiudi }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="0px,0px">
 <div class="al-riga al-a-capo al-tra al-spazio-4">
-<span class="al-finestra__titoli"><b class="al-testo al-testo--testo al-testo--forte">{{ PV.file }}</b><span class="al-testo al-testo--piccolo">{{ PV.sub }} · {{ PV.st.l }}</span></span>
+<span class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte">{{ PV.file }}</b><span class="al-testo al-testo--piccolo">{{ PV.sub }} · {{ PV.st.l }}</span></span>
 <span class="al-riga al-spazio-3 al-testo al-testo--piccolo">← → · S scarta · T tiene · Esc<button type="button" class="al-bottone al-sel__tondo-7" onClick="{{ PV.fsChiudi }}" aria-label="Torna alla pagina">×</button></span>
 </div>
 <div class="al-sel__riga-40">
@@ -239,15 +239,15 @@
 </dc-import></sc-if>
 
 <sc-if value="{{ FS }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" titolo="{{ FS.tit }}" sottotitolo="{{ FS.sub }}" larghezza="media" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ chiudiFin }}" hint-size="0px,0px">
-<p class="al-finestra__testo al-sel__testo-41">Vanno in «scartate», stesso percorso. Si riportano quando vuoi.</p>
-<div class="al-sel__colonna-21"><sc-for list="{{ FS.dir }}" as="d" hint-placeholder-count="3"><div class="al-sel__riga-41"><span class="al-finestra__titoli"><span class="al-testo al-testo--testo">{{ d.p }}</span><span class="al-testo al-testo--nota al-testo--tenue">→ {{ d.dove }}</span></span><span class="al-testo al-testo--piccolo al-testo--di-fila">{{ d.n }}</span></div></sc-for></div>
+<p class="al-testo al-testo--testo">Vanno in «scartate», stesso percorso. Si riportano quando vuoi.</p>
+<div class="al-interno al-sel__colonna-21"><sc-for list="{{ FS.dir }}" as="d" hint-placeholder-count="3"><div class="al-sel__riga-41"><span class="al-colonna al-spazio-1 al-riducibile"><span class="al-testo al-testo--testo">{{ d.p }}</span><span class="al-testo al-testo--nota al-testo--tenue">→ {{ d.dove }}</span></span><span class="al-testo al-testo--piccolo al-testo--di-fila">{{ d.n }}</span></div></sc-for></div>
 <div class="al-finestra__gesti"><button type="button" onClick="{{ chiudiFin }}" class="al-bottone al-bottone--contorno">Annulla</button><button type="button" onClick="{{ FS.ok }}" class="al-bottone al-bottone--pieno">{{ FS.okL }}</button></div>
 </dc-import></sc-if>
 
 <sc-if value="{{ FC }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Finestra" titolo="{{ FC.tit }}" segno="{{ FC.segno }}" sottotitolo="{{ FC.sub }}" larghezza="media" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" on-chiudi="{{ chiudiFin }}" hint-size="0px,0px">
 <p class="al-testo al-testo--medio al-testo--forte">{{ FC.testo }}</p>
-<div class="al-sel__colonna-21"><sc-for list="{{ FC.dir }}" as="d" hint-placeholder-count="3"><div class="al-sel__riga-41"><span class="al-riducibile al-testo al-testo--testo">{{ d.p }}</span><span class="al-testo al-testo--piccolo al-testo--di-fila">{{ d.n }}</span></div></sc-for></div>
-<p class="al-finestra__testo al-sel__testo-41">Solo i frame in «scartate».</p>
+<div class="al-interno al-sel__colonna-21"><sc-for list="{{ FC.dir }}" as="d" hint-placeholder-count="3"><div class="al-sel__riga-41"><span class="al-riducibile al-testo al-testo--testo">{{ d.p }}</span><span class="al-testo al-testo--piccolo al-testo--di-fila">{{ d.n }}</span></div></sc-for></div>
+<p class="al-testo al-testo--testo">Solo i frame in «scartate».</p>
 <div class="al-finestra__gesti"><button type="button" onClick="{{ chiudiFin }}" class="al-bottone al-bottone--contorno">Annulla</button><button type="button" onClick="{{ FC.ok }}" class="{{ FC.okCls }}">{{ FC.okL }}</button></div>
 </dc-import></sc-if>
 
