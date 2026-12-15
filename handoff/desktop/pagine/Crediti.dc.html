@@ -17,7 +17,7 @@
 <h1 class="al-solo-voce">Crediti</h1>
 <p class="al-testo al-testo--testo al-testo--tenue">I dati, le immagini e i programmi che AstroLog usa, e chi li fa.</p>
 <sc-for list="{{ gruppi }}" as="g" hint-placeholder-count="3"><section class="al-pannello al-crediti__gruppo" aria-label="{{ g.l }}"><h2 class="al-pannello__titolo">{{ g.l }}</h2>
-<sc-for list="{{ g.voci }}" as="v" hint-placeholder-count="5"><div class="al-crediti__voce al-separato al-testo al-testo--testo"><span class="al-testo al-testo--forte"><sc-if value="{{ v.href }}" hint-placeholder-val="{{ true }}"><a href="{{ v.href }}" target="_blank" rel="noopener">{{ v.n }} ↗</a></sc-if><sc-if value="{{ v.solo }}" hint-placeholder-val="{{ false }}">{{ v.n }}</sc-if></span><span class="al-crediti__chi">{{ v.chi }}</span><span class="al-crediti__uso">{{ v.uso }}</span></div></sc-for>
+<sc-for list="{{ g.voci }}" as="v" hint-placeholder-count="5"><div class="al-crediti__voce al-separato al-separato--riga al-testo al-testo--testo"><span class="al-testo al-testo--forte"><sc-if value="{{ v.href }}" hint-placeholder-val="{{ true }}"><a href="{{ v.href }}" target="_blank" rel="noopener">{{ v.n }} ↗</a></sc-if><sc-if value="{{ v.solo }}" hint-placeholder-val="{{ false }}">{{ v.n }}</sc-if></span><span class="al-crediti__chi">{{ v.chi }}</span><span class="al-crediti__uso">{{ v.uso }}</span></div></sc-for>
 </section></sc-for>
 </div>
 </dc-import></sc-if></div>

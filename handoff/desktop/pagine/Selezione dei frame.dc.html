@@ -156,7 +156,7 @@
 <span class="al-comune__riga-61"><b class="al-testo al-testo--medio al-testo--forte">Scarta i frame con…</b><span class="al-finestra__sottotitolo">{{ TB.tot }}</span></span>
 <span class="al-riga al-a-capo al-spazio-3"><sc-if value="{{ TB.setups }}" hint-placeholder-val="{{ false }}"><select key="{{ TB.corT.v }}" defaultValue="{{ TB.corT.v }}" onChange="{{ TB.corT.on }}" aria-label="Setup" class="al-tendina al-tendina--tondo al-sel__tendina"><sc-for list="{{ TB.corT.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></sc-if><sc-if value="{{ TB.stato }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="avviso" segno="!" testo="modifiche da applicare" classe="al-sel__pillola-3" modo="{{ modo }}" accento="{{ accento }}" hint-size="180px,22px"></dc-import></sc-if><button type="button" onClick="{{ TB.applica }}" aria-disabled="{{ TB.appNo }}" class="al-bottone al-bottone--pieno">{{ TB.appL }}</button></span>
 </div>
-<sc-for list="{{ TB.righe }}" as="r" hint-placeholder-count="5"><div class="al-sel__centro-5 al-separato">
+<sc-for list="{{ TB.righe }}" as="r" hint-placeholder-count="5"><div class="al-sel__centro-5 al-separato al-separato--riga">
 <dc-import name="componenti/PillolaScelta" forma="interruttore" opzioni="{{ r.sw }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,44px"></dc-import>
 <span class="{{ r.rcls }}">
 <div class="al-comune__blocco-8"><a href="#" onClick="{{ r.opT }}" aria-haspopup="listbox" aria-expanded="{{ r.opE }}" aria-label="{{ r.opA }}" class="al-tendina al-sel__riga-27">{{ r.opV }}<span class="al-testo al-testo--nota al-testo--tenue" aria-hidden="true">▾</span></a><sc-if value="{{ r.opMenu }}" hint-placeholder-val="{{ false }}"><div class="al-sel__strato-1" onClick="{{ r.opChiudi }}"></div><div class="al-sel__strato-11" role="listbox" aria-label="{{ r.opA }}"><sc-for list="{{ r.opO }}" as="o" hint-placeholder-count="4"><a class="al-sel__riga-28" href="#" role="option" aria-selected="{{ o.selA }}" onClick="{{ o.on }}"><b class="al-sel__blocco-16 al-testo al-testo--testo">{{ o.l }}</b><span class="al-testo al-testo--piccolo">{{ o.a }}</span></a></sc-for></div></sc-if></div>
@@ -198,7 +198,7 @@
 <span class="al-riga al-riga--base al-a-capo al-spazio-3"><h2 class="al-testo al-testo--titolo al-testo--forte al-testo--di-fila">In «scartate»</h2><span class="al-testo al-testo--piccolo al-testo--tenue al-testo--di-fila">{{ SC.sub }}</span></span>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><button type="button" onClick="{{ SC.tutti }}" class="al-bottone al-bottone--contorno">Riporta indietro tutti</button><button type="button" onClick="{{ SC.cancella }}" class="al-bottone al-bottone--pericolo">Elimina dal disco…</button></div></sc-if>
 </div>
-<sc-for list="{{ SC.dir }}" as="d" hint-placeholder-count="3"><div class="al-sel__riga-33 al-separato">
+<sc-for list="{{ SC.dir }}" as="d" hint-placeholder-count="3"><div class="al-sel__riga-33 al-separato al-separato--riga">
 <span class="al-sel__colonna-18"><span class="al-testo al-testo--testo">{{ d.p }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ d.n }} · da {{ d.da }}</span></span>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ d.on }}" class="al-bottone al-bottone--tenue">Riporta indietro</button></sc-if>
 </div></sc-for>

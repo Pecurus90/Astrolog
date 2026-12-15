@@ -24,7 +24,7 @@
 <sc-for list="{{ g.voci }}" as="v" hint-placeholder-count="3"><div class="al-riga al-spazio-1" data-an="riga"><span class="al-flessibile al-c-cerca__riga"><dc-import name="componenti/RigaElenco" id="{{ v.id }}" ruolo="option" attiva="{{ v.sel }}" numero="{{ g.icona }}" titolo="{{ v.n }}" nome="{{ v.c }}" info="{{ v.dice }}" pillola="{{ v.pil }}" on-scegli="{{ v.on }}" on-passa="{{ v.hov }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,56px"></dc-import></span><sc-if value="{{ v.alt }}" hint-placeholder-val="{{ false }}"><a href="{{ v.alt.href }}" aria-label="{{ v.alt.aria }}" class="al-bottone al-bottone--testo al-bottone--blocco al-bottone--a-sinistra">{{ v.alt.l }}</a></sc-if></div></sc-for>
 </div></sc-for>
 </div>
-<sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-riga al-spazio-5 al-separato al-testo al-testo--nota al-testo--tenue al-c-cerca__piede"><span>↑ ↓ scegli</span><span>Invio apre</span><span>Esc chiude</span></div></sc-if>
+<sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-riga al-spazio-5 al-separato al-separato--riga al-testo al-testo--nota al-testo--tenue al-c-cerca__piede"><span>↑ ↓ scegli</span><span>Invio apre</span><span>Esc chiude</span></div></sc-if>
 </div>
 </div></sc-if></div>
 </x-dc>

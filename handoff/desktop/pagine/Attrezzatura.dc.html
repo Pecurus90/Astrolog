@@ -81,7 +81,7 @@
 </section>
 <section class="al-attr__colonna-15" aria-labelledby="dt-num" style="border-radius:{{ L.rad }};padding:{{ L.pad }}">
 <div class="al-attr__colonna-16"><h3 class="al-testo al-testo--grande al-testo--forte" id="dt-num">Dati del setup</h3></div>
-<ul class="al-attr__colonna-17" aria-labelledby="dt-num"><sc-for list="{{ cor.conti }}" as="k" hint-placeholder-count="9"><li class="al-attr__colonna-18 al-separato" data-an="riga">
+<ul class="al-attr__colonna-17" aria-labelledby="dt-num"><sc-for list="{{ cor.conti }}" as="k" hint-placeholder-count="9"><li class="al-attr__colonna-18 al-separato al-separato--riga" data-an="riga">
 <span class="al-attr__riga-26"><span class="al-testo al-testo--testo al-testo--tenue">{{ k.l }}</span><sc-if value="{{ k.v }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--grande al-testo--di-fila">{{ k.v }}</span></sc-if></span>
 <sc-if value="{{ k.pl }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ k.es }}" testo="{{ k.pl }}" fondo="carta2" dimensione="piccola" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,22px"></dc-import></sc-if>
 <sc-if value="{{ k.sub }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ k.sub }}</span></sc-if>

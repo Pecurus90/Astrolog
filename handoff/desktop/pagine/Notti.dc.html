@@ -81,7 +81,7 @@
 <span class="al-riga al-spazio-2 al-testo al-testo--nota al-testo--tenue"><sc-if value="{{ r.lunaP }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Luna" percento="{{ r.lunaP }}" lato="{{ r.lunaL }}" misura="22" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import></sc-if>{{ r.luna }}</span>
 </a></sc-for>
 </div></sc-for>
-<sc-if value="{{ lista.vuota }}" hint-placeholder-val="{{ false }}"><span class="al-notti__colonna-9 al-separato"><b class="al-pannello__titolo">Nessuna notte con questi criteri</b></span></sc-if>
+<sc-if value="{{ lista.vuota }}" hint-placeholder-val="{{ false }}"><span class="al-notti__colonna-9 al-separato al-separato--riga"><b class="al-pannello__titolo">Nessuna notte con questi criteri</b></span></sc-if>
 <div class="al-notti__riga-18 al-separato"><a href="#" onClick="{{ altre.on }}" aria-disabled="{{ altre.no }}" aria-busy="{{ altre.busy }}" class="al-bottone al-bottone--tenue al-notti__testo-15">{{ altre.l }}</a><span class="al-notti__testo-16 al-testo al-testo--piccolo al-testo--tenue">{{ lista.conta }}</span></div>
 <sc-if value="{{ altre.err }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo" role="alert"><dc-import name="componenti/Pillola" forma="segno" esito="non adatta" segno="!" fondo="carta2" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import><span>Altre notti non arrivate. Riprova.</span></span></sc-if>
 </dc-import></sc-if>

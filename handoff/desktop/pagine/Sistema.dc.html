@@ -39,7 +39,7 @@
 <div class="al-sis__colonna-8">
 <div class="al-riga al-riga--base al-tra al-spazio-3"><span class="al-testo al-testo--titolo al-testo--forte">Contrasto</span><span class="al-sis__pillola-2">{{ cMinL }}</span></div>
 <span class="al-finestra__sottotitolo">Coppia più debole per combinazione, su quindici coppie di testo (anche quelle dei componenti: casella scelta, segno di avviso, pillola protagonista). Soglia 4.5:1.</span>
-<div class="al-colonna"><sc-for list="{{ contrast }}" as="c" hint-placeholder-count="10"><span class="al-sis__griglia-3 al-separato al-testo al-testo--piccolo"><span><b class="al-testo al-testo--forte">{{ c.combo }}</b> <span class="al-comune__testo-7">· {{ c.pair }}</span></span><span class="al-comune__testo-72">{{ c.r }}</span><dc-import name="componenti/Pillola" esito="{{ c.e }}" testo="{{ c.v }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,24px"></dc-import></span></sc-for></div>
+<div class="al-colonna"><sc-for list="{{ contrast }}" as="c" hint-placeholder-count="10"><span class="al-sis__griglia-3 al-separato al-separato--riga al-testo al-testo--piccolo"><span><b class="al-testo al-testo--forte">{{ c.combo }}</b> <span class="al-comune__testo-7">· {{ c.pair }}</span></span><span class="al-comune__testo-72">{{ c.r }}</span><dc-import name="componenti/Pillola" esito="{{ c.e }}" testo="{{ c.v }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,24px"></dc-import></span></sc-for></div>
 </div>
 </div>
 
@@ -92,7 +92,7 @@
 <div class="al-sis__colonna-21"><dc-import name="componenti/Telaio" formato="desktop" pagina="Dashboard" menu="altro" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,560px"></dc-import></div></div>
 <div class="al-sis__colonna-22">
 <span class="al-testo al-testo--titolo al-testo--forte">Regole del telaio</span>
-<sc-for list="{{ frameRules }}" as="r" hint-placeholder-count="6"><span class="al-sis__blocco-11 al-separato al-testo al-testo--testo">{{ r }}</span></sc-for>
+<sc-for list="{{ frameRules }}" as="r" hint-placeholder-count="6"><span class="al-separato al-testo al-testo--testo">{{ r }}</span></sc-for>
 </div>
 </div>
 </section>
@@ -163,7 +163,7 @@
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Titolo, testate, riquadro, separatore</b><span class="al-testo al-testo--nota al-testo--tenue">al-titolo-pagina · al-testata-pagina · al-testata (__testi, __fine) · al-interno · al-separato</span></span>
 <div class="al-testata-pagina"><h1 class="al-titolo-pagina">Titolo</h1><span class="al-testo al-testo--testo al-testo--tenue">riga sotto</span></div>
 <div class="al-interno al-sis__interno"><div class="al-testata"><span class="al-testata__testi"><b class="al-testo al-testo--titolo al-testo--forte">Est</b><span class="al-testo al-testo--nota al-testo--tenue">Cima Ekar · FRA400</span></span><span class="al-testata__fine"><span class="al-testo al-testo--nota al-testo--tenue">12 s fa</span></span></div>
-<div class="al-separato al-sis__separato"><span class="al-testo al-testo--testo">riga dopo la linea</span></div></div>
+<div class="al-separato"><span class="al-testo al-testo--testo">riga dopo la linea</span></div></div>
 </div>
 
 <div class="al-sis__colonna-28">

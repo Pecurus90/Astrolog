@@ -190,20 +190,20 @@
 </div>
 <div class="al-stat__griglia-4 al-testo al-testo--testo" role="table" aria-label="Filtri">
 <span class="al-comune__blocco-11 al-testo al-testo--nota al-testo--tenue">filtro</span><span class="al-stat__blocco-19 al-testo al-testo--nota al-testo--tenue">ore</span><span class="al-stat__blocco-19 al-testo al-testo--nota al-testo--tenue">frame</span><span class="al-stat__blocco-19 al-testo al-testo--nota al-testo--tenue">notti</span>
-<sc-for list="{{ fil.righe }}" as="r" hint-placeholder-count="5"><span class="al-stat__riga-28 al-separato"><i class="al-stat__blocco-20 al-stat__blocco-32" style="--stat-background:{{ r.bg }};--stat-border:{{ r.bd }}"></i><span class="al-comune__blocco-10">{{ r.l }}</span></span><span class="al-stat__riga-29 al-separato">{{ r.h }}</span><span class="al-stat__riga-30 al-separato">{{ r.p }}</span><span class="al-stat__riga-30 al-separato">{{ r.n }}</span></sc-for>
+<sc-for list="{{ fil.righe }}" as="r" hint-placeholder-count="5"><span class="al-stat__riga-28 al-separato al-separato--riga"><i class="al-stat__blocco-20 al-stat__blocco-32" style="--stat-background:{{ r.bg }};--stat-border:{{ r.bd }}"></i><span class="al-comune__blocco-10">{{ r.l }}</span></span><span class="al-stat__riga-29 al-separato al-separato--riga">{{ r.h }}</span><span class="al-stat__riga-30 al-separato al-separato--riga">{{ r.p }}</span><span class="al-stat__riga-30 al-separato al-separato--riga">{{ r.n }}</span></sc-for>
 </div>
 </div>
 </dc-import>
 
 <sc-if value="{{ set.ok }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="{{ F.f }}" colonne="5" etichetta="Per setup" ritardo="320" padding="{{ L.pad }}" gap="12" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,380px">
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--forte" style="font-size:{{ L.h2 }}">Per setup</span><span class="al-finestra__sottotitolo">{{ set.sub }}</span></span>
-<div class="al-colonna"><sc-for list="{{ set.righe }}" as="r" hint-placeholder-count="3"><div class="al-stat__colonna-15 al-separato">
+<div class="al-colonna"><sc-for list="{{ set.righe }}" as="r" hint-placeholder-count="3"><div class="al-stat__colonna-15 al-separato al-separato--riga">
 <span class="al-riga al-riga--base al-tra al-spazio-4"><b class="al-riducibile al-testo al-testo--testo al-testo--forte">{{ r.n }}</b><span class="al-testo al-testo--titolo al-testo--di-fila">{{ r.h }}</span></span>
 <span class="al-finestra__sottotitolo">{{ r.a }}</span>
 <span class="al-stat__riga-32"><span class="al-finestra__sottotitolo">FWHM</span><b class="al-testo al-testo--medio al-testo--forte al-testo--di-fila">{{ r.px }}</b><span class="al-testo al-testo--piccolo al-testo--tenue al-testo--di-fila">{{ r.as }}</span></span>
 
 </div></sc-for></div>
-<sc-if value="{{ set.nota }}" hint-placeholder-val="{{ true }}"><span class="al-stat__blocco-23 al-separato al-testo al-testo--nota al-testo--tenue">{{ set.nota }}</span></sc-if>
+<sc-if value="{{ set.nota }}" hint-placeholder-val="{{ true }}"><span class="al-separato al-testo al-testo--nota al-testo--tenue">{{ set.nota }}</span></sc-if>
 </dc-import></sc-if>
 
 </sc-if>
