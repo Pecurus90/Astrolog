@@ -7555,7 +7555,6 @@ tavole-codice	handoff/desktop/pagine/componenti/Riepilogo.dc.html	complexity Met
 tavole-codice	handoff/desktop/pagine/componenti/Riepilogo.dc.html	max-statements Method 'renderVals' has too many statements (N)
 tavole-codice	handoff/desktop/pagine/componenti/RigaElenco.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/RigaProgetto.dc.html	complexity Method 'renderVals' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/Ripresa.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SceltaTema.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Scheletro.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Scheletro.dc.html	complexity Arrow function has a complexity of N
@@ -8832,9 +8831,6 @@ tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style st
 tavole-stili	handoff/desktop/pagine/componenti/NinaBlocco.dc.html	no-inline-style style="display:flex;flex-direction:column;gap:16px;padding:0 0 20px {{ rientro }
 tavole-stili	handoff/desktop/pagine/componenti/NinaBlocco.dc.html	no-inline-style style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;
 tavole-stili	handoff/desktop/pagine/componenti/NinaRicercaLinea.dc.html	no-inline-style style="position:absolute;top:{{ i.top }};height:{{ i.h }};left:{{ i.x }};width:{
-tavole-stili	handoff/desktop/pagine/componenti/Ripresa.dc.html	no-inline-style style="font-size:{{ fs }};font-weight:{{ fw }};color:{{ tc }}"
-tavole-stili	handoff/desktop/pagine/componenti/Ripresa.dc.html	no-inline-style style="gap:{{ gap }};color:{{ fg }}"
-tavole-stili	handoff/desktop/pagine/componenti/Ripresa.dc.html	no-inline-style style="margin-top:{{ mt }}"
 tavole-stili	handoff/desktop/pagine/componenti/SceltaTema.dc.html	no-inline-style style="flex-direction:{{ L.dir }};align-items:{{ L.al }};gap:{{ L.gap }};min-hei
 tavole-stili	handoff/desktop/pagine/componenti/SceltaTema.dc.html	no-inline-style style="padding:{{ L.nomePad }}"
 tavole-stili	handoff/desktop/pagine/componenti/SceltaTema.dc.html	no-inline-style style="width:{{ L.campW }};height:{{ L.campH }};background:{{ a.c.frame }};box-s

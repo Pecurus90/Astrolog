@@ -3091,7 +3091,7 @@ button.al-scelta__voce { border: 0; }
    Dimensioni: --micro 11 · --nota 12 · --piccolo 13 · --testo 14 · --medio 16 · --grande 18 · --titolo 22 · --titolo-grande 28 · --numero 34 · --numero-grande 44 · --numero-enorme 64.
    Peso: --leggero 300 (i numeri lo sono gia') · --normale 400 · --forte 600. Tono: --tenue, --pieno (colore del testo).
    Riga: --compatto (interlinea 1,05: numeri e etichette strette) · --una-riga (con i puntini) · --di-fila (non va a capo). */
-.al-c-planner-eventi__testo-36, .al-c-ripresa__blocco-1, .al-comune__testo-14, .al-comune__testo-31, .al-imp__oz-errore, .al-imp__sel-sotto, .al-meteo__testo-5, .al-piano__cambiato, .al-piano__riga-37, .al-plan__avviso-ore, .al-plan__strato-39, .al-plan__testo-147, .al-prog__stelle-testo, .al-sel__blocco-22, .al-sis__blocco-2, .al-ric__cit dd { text-wrap: pretty; }
+.al-c-planner-eventi__testo-36, .al-comune__testo-14, .al-comune__testo-31, .al-imp__oz-errore, .al-imp__sel-sotto, .al-meteo__testo-5, .al-piano__cambiato, .al-piano__riga-37, .al-plan__avviso-ore, .al-plan__strato-39, .al-plan__testo-147, .al-prog__stelle-testo, .al-sel__blocco-22, .al-sis__blocco-2, .al-ric__cit dd { text-wrap: pretty; }
 .al-c-planner-solare__riga-52, .al-conf__riga-13, .al-piano__riga-8 { gap: var(--s-3) var(--s-3); }
 .al-conf__riga-17 { box-shadow: var(--ombra-2); }
 /* To confirm · round mark in "Chiudi" · default */
