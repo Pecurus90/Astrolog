@@ -8820,8 +8820,6 @@ tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ d
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ p
 tavole-stili	handoff/desktop/pagine/componenti/Carta.dc.html	no-inline-style style="animation:{{ anim }};--carta-colonna:{{ col }};padding:{{ pad }};display:
-tavole-stili	handoff/desktop/pagine/componenti/Luna.dc.html	no-inline-style style="font-size:{{ fs }}"
-tavole-stili	handoff/desktop/pagine/componenti/Luna.dc.html	no-inline-style style="gap:{{ gap }}"
 tavole-stili	handoff/desktop/pagine/componenti/Menu.dc.html	no-inline-style style="position:{{ pos }};top:{{ top }};left:{{ left }};right:{{ right }};bottom
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }}"
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }};margin-right:{{ c.mr }}"
