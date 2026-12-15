@@ -388,7 +388,7 @@ class Component extends DCLogic {
     const fre = /^(Hα|OIII|SII|L|R|G|B) /;
     const sortK = S.noMeteo ? 'ore' : this.state.psort;
     const sortOpts = [['ore', 'Per ore'], ['stanotte', 'Meglio stanotte']].filter(([kk]) => S.meteo || kk === 'ore').map(([kk, l]) => ({ l, sel: kk === sortK, on: () => set({ psort: kk }) }));
-    const proj = projects.map(p => { const g = toMin(p.goal); return { ...p, flex: projects.length <= 2 ? 'none' : '1', ring: 'conic-gradient(' + t.ring + ' 0 ' + p.pct + '%, ' + t.track + ' ' + p.pct + '% 100%)',
+    const proj = projects.map(p => { const g = toMin(p.goal); return { ...p, flex: projects.length <= 2 ? 'none' : '1',
       segs: p.f.filter(s => fre.test(s)).map(s => { const kk = s.split(' ')[0]; return { l: s, c: fcMap[kk], w: toMin(s.slice(kk.length + 1)) / g * 100 + '%' }; }), extra: p.f.filter(s => !fre.test(s)).join(' · ') }; })
       // v91: senza cielo (corpo mobile, sito senza fuso) «—» nelle tre celle di stanotte
       .map(p => p.cielo === false || stato === 'sito senza fuso' ? { ...p, posa: '—', transit: '—', moon: '—', uL: p.cielo === false ? 'corpo mobile: nel Planner' : 'serve il fuso del sito' } : p)
@@ -440,9 +440,9 @@ class Component extends DCLogic {
     pq.map((x, i) => [x - pf[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - pf.reduce((a, b) => a + b, 0)).forEach(([, i]) => pf[i]++);
     const FR = FA0.map(([k, m], i) => ({ k, m, p: pf[i] })), conN = FR.filter(f => f.k !== 'ignoto'), ign = FR.filter(f => f.k === 'ignoto');
     // colori di una fetta: un filtro a colori sono tre fette R, G, B; il non indicato e' grigio
-    const fette = k => { const c = AL.FD[k][1]; return Array.isArray(c) ? c.map(j => FC[j]) : typeof c === 'number' ? [FC[c]] : [t.muted]; };
+    const fette = k => { const c = AL.FD[k][1]; return Array.isArray(c) ? c.map(j => FC[j]) : typeof c === 'number' ? [FC[c]] : ['var(--tenue)']; };
     // v111 · i segmenti dell'Anello dei filtri (R, G, B per i filtri a colori, un taglio sottile fra le parti)
-    const anelloF = []; conN.concat(ign).forEach(f => { const cs = fette(f.k), w = (f.p - 0.6) / cs.length; cs.forEach(c => anelloF.push({ v: w, c })); anelloF.push({ v: 0.6, c: t.card }); });
+    const anelloF = []; conN.concat(ign).forEach(f => { const cs = fette(f.k), w = (f.p - 0.6) / cs.length; cs.forEach(c => anelloF.push({ v: w, c })); anelloF.push({ v: 0.6, c: 'var(--carta)' }); });
     // fino a sei righe: oltre cinque filtri con nome, i primi quattro e «altri N filtri»
     const riga = f => { const ti = AL.tinta(t, f.k); return { n: AL.FD[f.k][0], h: AL.ore(f.m / 60), p: f.p + '%', c: ti.bg, bd: ti.bd }; };
     const altri = conN.length > 5 ? conN.slice(4) : [];

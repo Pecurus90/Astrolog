@@ -185,7 +185,7 @@
 
 <div class="al-sis__colonna-8">
 <span class="al-colonna al-spazio-2"><b class="al-testo al-testo--grande al-testo--forte">Anello e mesi<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/Anello, componenti/Mesi</span></b><span class="al-testo al-testo--piccolo al-testo--tenue">Anello a segmenti con un taglio sottile fra le parti, il numero dentro. Barre a pillola: piene per il passato, accento per il mese in corso, tratteggiate per il futuro; l'anno prima è un contorno tratteggiato.</span></span>
-<div class="al-riga al-a-capo al-spazio-3"><dc-import name="componenti/Anello" segmenti="{{ anelloSeg }}" testo="36%" sotto="in Hα" misura="grande" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import><dc-import name="componenti/Anello" valore="72" testo="72%" sotto="delle ore" misura="media" modo="{{ modo }}" accento="{{ accento }}" hint-size="110px,110px"></dc-import><dc-import name="componenti/Anello" valore="72" testo="72%" misura="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="42px,42px"></dc-import></div>
+<div class="al-riga al-a-capo al-spazio-3"><dc-import name="componenti/Anello" segmenti="{{ anelloSeg }}" testo="36%" sotto="in Hα" misura="grande" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,150px"></dc-import><dc-import name="componenti/Anello" valore="72" testo="72%" misura="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="42px,42px"></dc-import></div>
 <dc-import name="componenti/Mesi" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,280px"></dc-import>
 <div class="al-sis__riquadro-1"><dc-import name="componenti/Mesi" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,150px"></dc-import></div>
 <span class="al-testo al-testo--nota al-testo--tenue">Anello: piccola 42 (riga del progetto) · media 110 · grande 150 · molto grande 170 (Avanzamento); avanzamento o segmenti. Mesi: desktop e telefono.</span>
@@ -495,10 +495,8 @@ class Component extends DCLogic {
       { k: 'Nuvole', v: '16', u: '%', note: 'media nel buio · picco 40% tra le 05 e le 06', s: 0, verdict: '✓ buona', hl: false, d: [5,8,10,10,8,6,8,12,16,22,26,40,30,20], q: SO.esito.nuvole },
       { k: 'Condensa', v: '1', u: '°C', note: 'temperatura meno punto di rugiada · sotto 3 °C dalle 01', s: 1, verdict: '! incerta', hl: false, d: [6,5,4.5,4,3.6,3.2,3.1,2.8,2,1.5,1,0.8,0.7,1], q: SO.esito.condensa } ]
       .map(m => ({ ...m, verdict: m.verdict.slice(2), cells: cellsOf(m.d, m.q), pBg: t.pills[m.s][0], pFg: t.pills[m.s][1], ring: m.hl ? t.spark : 'transparent' }));
-    const projRing = 'conic-gradient(' + t.ring + ' 0 72%, ' + t.track + ' 72% 100%)';
     const segs = [['Hα 6 h 10', t.FC[0], 30.8], ['OIII 5 h', t.FC[1], 25], ['SII 3 h 10', t.FC[2], 15.8]].map(([l, c, w]) => ({ l, c, w: w + '%' }));
     const FD = [36, 30, 13, 11, 10], fcol = [t.FC[0], t.FC[1], t.FC[3], t.FC[2], t.FC[4]];
-    let a0 = 0; const filterRing = 'conic-gradient(' + FD.map((p, j) => { const s0 = a0; a0 += p; return fcol[j] + ' ' + s0 + '% ' + (a0 - 0.6) + '%, ' + t.card + ' ' + (a0 - 0.6) + '% ' + a0 + '%'; }).join(', ') + ')';
     const hatch = AL.tratteggio;
     const mh = [9,12,20,17,13,8,16,19,14.7,0,0,0], mh25 = [7,10,15,19,16,11,14,22,17,12,6,4];
     const months = ['g','f','m','a','m','g','l','a','s','o','n','d'].map((l, i) => ({ l, gh: (14 + mh25[i] / 20 * 72) + '%', h: (i > 8 ? 40 : 14 + mh[i] / 20 * 72) + '%', bg: i > 8 ? hatch(t.sparkOff) : i === 8 ? t.calOn : t.monthBar, ring: i > 8 ? t.sparkOff : 'transparent' }));
@@ -520,7 +518,7 @@ class Component extends DCLogic {
     const cieloEs = [{ l: 'Costellazioni', sel: true, pallino: 'var(--accento)' }, { l: 'Via Lattea', pallino: 'transparent', pallinoBordo: '1.5px solid var(--tenue)' }, { l: 'Nomi', sel: true, pallino: 'var(--accento)' }];
     const anelloSeg = FD.map((v, j) => ({ v, c: fcol[j] }));
     return { contEs, contEs2, elencoEs, cieloEs, anelloSeg, nina, ap, mfOn, mfExp, mfL, mfToggle, pronto: true, modo, accento, pillRows, tipRows, frameRef: this.frameRef, zoom: this.state.zoom, t, modoL: modo, accL: accento, combos, toks, contrast, cMinL, fixed, type, sizes, modeIcon, navDesk, cols, menus, navTel: tn(0), navTelAltro: tn(4), telAltro, frameRules,
-      esiti, seg1, seg2, pilF, pilL, pilS, skEs, modEs, calLuna, calBuone, calNotti, filEs, filEs2, filGr, meteoEx, projRing, segs, filterRing, months, missing, legend, bandKey };
+      esiti, seg1, seg2, pilF, pilL, pilS, skEs, modEs, calLuna, calBuone, calNotti, filEs, filEs2, filGr, meteoEx, segs, months, missing, legend, bandKey };
   }
 }
 </script>

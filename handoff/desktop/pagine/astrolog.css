@@ -4149,7 +4149,6 @@ button.al-scelta__voce { border: 0; }
 .al-attr__blocco-15 { grid-column: var(--attr-grid-column, revert-layer); }
 .al-attr__testo-2 { text-decoration: var(--attr-text-decoration, revert-layer); }
 .al-cerca__blocco-1 { grid-template-columns: var(--cerca-grid-template-columns, revert-layer); }
-.al-anello__blocco-1 { background: var(--anello-background, revert-layer); }
 .al-c-avanzamento__blocco-2 { background: var(--avanzamento-background, revert-layer); }
 .al-c-avanzamento__blocco-3 { grid-column: var(--avanzamento-grid-column, revert-layer); }
 .al-c-avanzamento__blocco-4 { width: var(--avanzamento-width, revert-layer); background: var(--avanzamento-background, revert-layer); }
