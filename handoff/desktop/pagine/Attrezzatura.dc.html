@@ -234,7 +234,7 @@ class Component extends DCLogic {
       const PL = (k, opts, o = {}) => F(k, { ...o, x: { pillole: opts.map(x => pick(v[k] === x, x, () => setV({ [k]: x }))) } });
       const blocco = (id, titolo, campi, riass) => { const fisso = !tel || !titolo, aperto = fisso || a.passo === id;
         return { id, titolo, riass: riass || '', campi, aperto, hasT: !!titolo, exp: aperto ? 'true' : 'false', fisso: fisso ? true : undefined, cur: fisso ? 'default' : 'pointer', chev: fisso ? '' : aperto ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6',
-          toggle: () => setAp(x => ({ ...x, passo: x.passo === id ? '' : id })), bg: titolo ? sub : 'transparent', pad: titolo ? (tel ? '4px 16px 16px' : '16px 20px 20px') : '0', col: titolo ? 'auto' : '1 / -1' }; };
+          toggle: () => setAp(x => ({ ...x, passo: x.passo === id ? '' : id })), cls: titolo ? 'al-c-modulo__colonna-4 al-separato' : 'al-c-modulo__colonna-4', bg: 'transparent', pad: titolo ? 'var(--s-4) 0 0' : '0', col: titolo ? 'auto' : '1 / -1' }; };
       const scritti = (n, m) => n + ' di ' + m + ' scritti';
       let titolo = 'Nuovo strumento', disco = null, tipi = null, tipoR = null, blocchi = [], righe = [], perche = '', ok = true, soloAnnulla = false;
       const tipoRiga = () => ({ l: tipo, ic: IC[ICT[tipo]], cambia: e => { e.preventDefault(); setAp(x => ({ ...x, tipo: null })); } });
@@ -302,7 +302,8 @@ class Component extends DCLogic {
           si: e => { e.preventDefault(); if (!s.busy) this.elimina(); }, no: e => { e.preventDefault(); if (!s.busy) setAp(x => ({ ...x, del: null })); } }; }
       const dis = !ok || s.busy; this._dis = dis;
       return { al: titolo, titolo, disco, modo, accento: p.accento, formato: tel ? 'telefono' : 'desktop', tipi, tipo: tipoR, blocchi: blocchi.length ? blocchi : null, righe, errore: s.err || '', perche, elimina, bg, sub, cs: modo === 'scuro' ? 'dark' : 'light',
-        rad: ctx === 'top' ? L.rad : 'var(--r-4)', pad: ctx === 'top' ? L.pad : (tel ? 'var(--s-5)' : 'var(--s-6)'), hfs: ctx === 'top' ? L.hc : 'var(--t-grande)', sh: ctx === 'top' ? 'none' : 'inset 0 0 0 2px ' + t.accent,
+        rad: ctx === 'top' ? L.rad : 'var(--r-4)', pad: ctx === 'top' ? L.pad : (tel ? 'var(--s-5)' : 'var(--s-6)'), hcls: ctx === 'top' ? (tel ? 'al-testo al-testo--titolo al-testo--forte' : 'al-testo al-testo--titolo-grande al-testo--forte') : 'al-testo al-testo--grande al-testo--forte',
+        campo: ctx === 'top' ? 'al-campo al-campo--piena' : 'al-campo al-campo--vuoto al-campo--piena', tendina: ctx === 'top' ? 'al-tendina al-tendina--freccia al-campo--piena' : 'al-tendina al-tendina--vuoto al-tendina--freccia al-campo--piena', sh: ctx === 'top' ? 'none' : 'inset 0 0 0 2px ' + t.accent,
         tipiCols: tel ? 'repeat(2,minmax(0,1fr))' : 'repeat(6,minmax(0,1fr))', bCols: tel ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))', fs: tel ? 'var(--t-medio)' : 'var(--t-testo)', hit: L.hit,
         salva: soloAnnulla ? null : { l: s.busy ? 'Salvataggio…' : 'Salva', busy: s.busy ? 'true' : undefined, dis: dis ? 'true' : undefined, op: dis && !s.busy ? 0.45 : 1, cur: s.busy ? 'progress' : dis ? 'not-allowed' : 'pointer', on: salva },
         annulla: e => { e.preventDefault(); chiudi(); },
