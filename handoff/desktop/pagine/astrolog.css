@@ -427,7 +427,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame · testo-7 · default */
 /* List row · value · default */
 /* List row · value line below · default */
-.al-bottone, .al-interruttore__nome, .al-mesi__cartellino, .al-ore-provvisorie, .al-pillola, .al-riga-elenco__info, .al-riga-elenco__sotto, .al-riga-elenco__titoli, .al-riga-elenco__valore, .al-riquadro, .al-scelta__voce, .al-solo-voce { white-space: nowrap; }
+.al-bottone, .al-interruttore__nome, .al-ore-provvisorie, .al-pillola, .al-riga-elenco__info, .al-riga-elenco__sotto, .al-riga-elenco__titoli, .al-riga-elenco__valore, .al-riquadro, .al-scelta__voce, .al-solo-voce { white-space: nowrap; }
 /* Dialog component · close button · default */
 /* shared · switch · default: Pill choice component, Planner, Planner solar component, Projects,
    Services section component */
@@ -1272,7 +1272,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner solar component · column "Rotazione" · default */
 /* Planner events component · column "Dove metterti" · default */
 /* Planner events component · muted button · default */
-.al-anello__dentro, .al-bottone--blocco, .al-bottone--in-riga, .al-bottone--mosaico, .al-colonna, .al-eventi, .al-eventi__asse, .al-eventi__lista, .al-eventi__testi, .al-finestra, .al-finestra__gesti, .al-finestra__pannello, .al-finestra__testa, .al-imp-barra, .al-imp-carta, .al-imp-file, .al-imp-gesti, .al-imp-sezione, .al-imp-valore, .al-interruttore, .al-legenda, .al-legenda__voce, .al-mesi, .al-mesi__colonna, .al-mesi__legenda, .al-pannello, .al-pannello__testa, .al-riga, .al-riga-elenco__avanzamento, .al-riga-elenco__fine, .al-riga-elenco__testi, .al-riga-elenco__titoli, .al-riga-elenco__valori, .al-riquadro--lista, .al-scelta, .al-scelta__testi, .al-scelta__voce, .al-tessera, .al-tessera__nome, .al-tessera__pillola, .al-testata, .al-testata-pagina, .al-testata__fine, .al-testata__testi, .al-vista, .al-vuoto, .al-vuoto__azioni { display: flex; }
+.al-anello__dentro, .al-bottone--blocco, .al-bottone--in-riga, .al-bottone--mosaico, .al-colonna, .al-eventi, .al-eventi__asse, .al-eventi__lista, .al-eventi__testi, .al-finestra, .al-finestra__gesti, .al-finestra__pannello, .al-finestra__testa, .al-imp-barra, .al-imp-carta, .al-imp-file, .al-imp-gesti, .al-imp-sezione, .al-imp-valore, .al-interruttore, .al-legenda, .al-legenda__voce, .al-mesi, .al-mesi__colonna, .al-pannello, .al-pannello__testa, .al-riga, .al-riga-elenco__avanzamento, .al-riga-elenco__fine, .al-riga-elenco__testi, .al-riga-elenco__titoli, .al-riga-elenco__valori, .al-riquadro--lista, .al-scelta, .al-scelta__testi, .al-scelta__voce, .al-tessera, .al-tessera__nome, .al-tessera__pillola, .al-testata, .al-testata-pagina, .al-testata__fine, .al-testata__testi, .al-vista, .al-vuoto, .al-vuoto__azioni { display: flex; }
 /* Pill component · wrapping pill · default */
 /* Frame measures · item in choice · default */
 /* Nights · source site · default */
@@ -1628,7 +1628,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner events component · layer "dati simulati" · default */
 /* Planner events component · layer "Sezioni" · default */
 /* Planner events component · layer "Altre pagine" · default */
-.al-eventi__linea, .al-finestra--dentro, .al-interruttore__pomello, .al-mesi__cartellino, .al-mesi__prima, .al-quartili__banda, .al-quartili__mediana, .al-quartili__soglia, .al-quartili__traccia, .al-riquadro, .al-solo-voce, .al-tendina__freccia { position: absolute; }
+.al-mesi__cartellino, .al-eventi__linea, .al-finestra--dentro, .al-interruttore__pomello, .al-mesi__prima, .al-quartili__banda, .al-quartili__mediana, .al-quartili__soglia, .al-quartili__traccia, .al-riquadro, .al-solo-voce, .al-tendina__freccia { position: absolute; }
 .al-quartili { margin: var(--s-2) 0 0; height: var(--z-28); }
 /* shared · row in "I passi del primo avvio" · default: First run, Moon component */
 /* First run · box · default */
@@ -1682,7 +1682,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Search component · block "Esc" · default */
 /* Theme picker component · pill · default */
 /* Frame selection · box · default */
-.al-mesi__cartellino { padding: var(--s-2) var(--s-3); top: 0; }
 /* Equipment · block in end · default */
 /* Projects · block in titles · default */
 /* Night plan · block in "Chiudi" · default */
@@ -1784,7 +1783,7 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
 /* Archive Search · list columns · default */
 /* Planner solar component · row "Sezioni del piano" · default */
 /* Planner events component · row "Sezioni" · default */
-.al-imp-riga, .al-imp-sezione, .al-mesi__legenda, .al-spazio-5, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--sottili { gap: var(--s-5); }
+.al-imp-riga, .al-imp-sezione, .al-spazio-5, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--sottili { gap: var(--s-5); }
 /* Alert component · button · default */
 /* Weather card component · button · default */
 /* Form component · button · default */
@@ -1866,7 +1865,7 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
 /* Planner events component · column in "Prossimi eventi" · default */
 /* Dashboard · row in "decide il verdetto" · default */
 /* Planner · month label · default */
-.al-anello__dentro, .al-bottone, .al-bottone--in-riga, .al-colonna--al-centro, .al-contatore, .al-finestra, .al-finestra__testa, .al-imp-gesti, .al-imp-riga, .al-imp-valore, .al-interruttore, .al-legenda, .al-legenda__voce, .al-mesi__colonna, .al-mesi__legenda, .al-ore-provvisorie, .al-pannello__testa, .al-riga, .al-riga-elenco, .al-riga-elenco__avanzamento, .al-riga-elenco__fine, .al-scelta__voce, .al-tessera__nome { align-items: center; }
+.al-anello__dentro, .al-bottone, .al-bottone--in-riga, .al-colonna--al-centro, .al-contatore, .al-finestra, .al-finestra__testa, .al-imp-gesti, .al-imp-riga, .al-imp-valore, .al-interruttore, .al-legenda, .al-legenda__voce, .al-mesi__colonna, .al-ore-provvisorie, .al-pannello__testa, .al-riga, .al-riga-elenco, .al-riga-elenco__avanzamento, .al-riga-elenco__fine, .al-scelta__voce, .al-tessera__nome { align-items: center; }
 /* Planner events component · column in "Prossimi eventi" · default */
 /* List row · values · default */
 .al-colonna--a-destra, .al-riga--in-basso, .al-riga-elenco__valori, .al-testata__fine { align-items: flex-end; }
@@ -2110,7 +2109,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Nights · button · default */
 /* Nights · row in "tutto l'archivio" · default */
 /* Nights · text "fuori da ogni notte" · default */
-.al-eventi__segno, .al-mesi__legenda { margin-top: var(--s-2); }
+.al-eventi__segno { margin-top: var(--s-2); }
 .al-eventi__segno[data-esito="ok"] { background: var(--buono-testo); }
 /* Planner · right column · its contents */
 .al-cliccabile { pointer-events: auto; }
@@ -2183,7 +2182,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Planner events component · row in "Apri in Google Maps" · default */
 /* Planner events component · row "Apri in Google Maps" · default */
 /* v126 · Meteo sul design system */
-.al-a-capo, .al-finestra__gesti, .al-imp-gesti, .al-imp-valore, .al-legenda, .al-mesi__legenda, .al-scelta, .al-testata-pagina, .al-vuoto__azioni { flex-wrap: wrap; }
+.al-a-capo, .al-finestra__gesti, .al-imp-gesti, .al-imp-valore, .al-legenda, .al-scelta, .al-testata-pagina, .al-vuoto__azioni { flex-wrap: wrap; }
 .al-pannello > .al-scelta { align-self: flex-start; }
 /* To confirm · choices end · default */
 /* Summary component · row · default */
@@ -2193,7 +2192,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* shared · long month name · under 420px wide: Mesi component */
 @container (max-width: 420px) { .al-mesi__lungo { display: none; } }
 @container (max-width: 420px) { .al-mesi__corto { display: inline; } }
-.al-mesi__legenda { row-gap: var(--s-2); }
 .al-ore-provvisorie.al-ore-provvisorie--non-trovate { border-color: var(--incerto-testo); }
 /* shared · ring · still: Anello component */
 .al-anello--fermo, .al-finestra__pannello--schermo, .al-pannello--in-colonna { animation: none; }
@@ -2241,14 +2239,14 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-eventi__testi, .al-imp-file, .al-riga-elenco__valori, .al-scelta__testi, .al-tessera--piccola { gap: var(--s-1); }
 /* shared · map · default: Settings, Skeleton component, Weather */
 .al-bottone--icona, .al-finestra--schermo, .al-interruttore, .al-tocco, .al-vista__voce, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--sottili { padding: 0; }
-.al-bottone--copia, .al-bottone--pieno, .al-eventi__ora, .al-interruttore__nome, .al-legenda__valore, .al-mesi__cartellino, .al-pillola, .al-riga-elenco__titolo, .al-riquadro__titolo, .al-titolo-pagina, .al-riquadro--lista > b:first-child { font-weight: 600; }
+.al-bottone--copia, .al-bottone--pieno, .al-eventi__ora, .al-interruttore__nome, .al-legenda__valore, .al-pillola, .al-riga-elenco__titolo, .al-riquadro__titolo, .al-titolo-pagina, .al-riquadro--lista > b:first-child { font-weight: 600; }
 .al-eventi__segno[data-tipo="punto"], .al-finestra__pannello--schermo, .al-pannello--in-colonna { box-shadow: none; }
 .al-bottone--contorno, .al-campo, .al-segno--spenta, .al-tendina, .al-tessera__etichetta { box-shadow: inset 0 0 0 var(--z-1-5) var(--linea); }
 .al-tessera--prima, .al-tessera[aria-expanded="true"], .al-vista__voce[aria-checked="true"] { box-shadow: inset 0 0 0 var(--s-1) var(--accento); }
 .al-tessera__valore { line-height: 1.15; }
 .al-finestra__pannello, .al-finestra__pannello--schermo, .al-finestra__testa, .al-imp-carta, .al-legenda, .al-riga-elenco, .al-spazio-4 { gap: var(--s-4); }
 .al-campo, .al-eventi__riga, .al-riga-elenco, .al-riquadro, .al-tendina, .al-tessera--piccola, .al-tessera__etichetta { border-radius: var(--r-3); }
-.al-barra, .al-bottone, .al-campo--tondo, .al-imp-barra, .al-mesi__barra, .al-mesi__campione, .al-mesi__cartellino, .al-mesi__prima, .al-ore-provvisorie, .al-pillola, .al-riga-elenco__barra, .al-riga-elenco__numero, .al-riga-elenco__pieno, .al-scelta--icone, .al-scelta--segmentato, .al-scelta__voce, .al-tendina--tondo, .al-vista, .al-imp-barra > span, select.al-tendina { border-radius: var(--r-pillola); }
+.al-barra, .al-bottone, .al-campo--tondo, .al-imp-barra, .al-mesi__barra, .al-mesi__campione, .al-mesi__prima, .al-ore-provvisorie, .al-pillola, .al-riga-elenco__barra, .al-riga-elenco__numero, .al-riga-elenco__pieno, .al-scelta--icone, .al-scelta--segmentato, .al-scelta__voce, .al-tendina--tondo, .al-vista, .al-imp-barra > span, select.al-tendina { border-radius: var(--r-pillola); }
 .al-anello, .al-anello__dentro, .al-bottone--icona, .al-eventi__segno, .al-interruttore__pomello, .al-legenda__pallino, .al-scelta__pallino, .al-scelta__tinta, .al-scelta__tondo, .al-segno, .al-tessera__punto, .al-vista__voce { border-radius: 50%; }
 /* Pill choice component · dot in accent on choice · default */
 .al-scelta--su-protagonista .al-scelta__pallino { box-shadow: inset 0 0 0 var(--z-1-5) var(--prot-tenue); }
@@ -2288,7 +2286,7 @@ button.al-scelta__voce { border: 0; }
 /* Planner · small button · default */
 /* Planner · hours alert · default */
 /* shared · ring caption · large sizes: Anello component */
-.al-bottone--copia, .al-eventi__sotto, .al-eventi__titolo, .al-legenda, .al-mesi__cartellino, .al-pillola, .al-riga-elenco__info, .al-riga-elenco__numero, .al-riquadro, .al-scelta__riga, .al-segno, .al-tessera__nome, .al-tessera__sotto, .al-testo--micro, .al-testo--nota { font-size: var(--t-nota); }
+.al-bottone--copia, .al-eventi__sotto, .al-eventi__titolo, .al-legenda, .al-pillola, .al-riga-elenco__info, .al-riga-elenco__numero, .al-riquadro, .al-scelta__riga, .al-segno, .al-tessera__nome, .al-tessera__sotto, .al-testo--micro, .al-testo--nota { font-size: var(--t-nota); }
 .al-contatore__valore, .al-eventi__nome, .al-imp-chiave, .al-interruttore__nome, .al-testo--testo, select.al-tendina { font-size: var(--t-testo); }
 .al-interruttore, .al-quartili--piccolo, .al-titolo-pagina, :where(.al-testo):where(h1, h2, h3, h4, p, dd, figure) { margin: 0; }
 .al-solo-voce { margin: calc(-1 * var(--s-1)); clip: rect(0 0 0 0); }
@@ -2372,7 +2370,7 @@ button.al-scelta__voce { border: 0; }
 .al-contatore--grande .al-contatore__valore, .al-scelta--risposta .al-scelta__voce, .al-scelta--spunta .al-scelta__voce { font-size: var(--t-testo); }
 :where(.al-interno) { background: var(--carta-2); }
 /* Dashboard · button · default */
-.al-bottone--pieno, .al-mesi__cartellino, .al-pillola--scelta, .al-riga-elenco__numero, .al-scelta__voce[aria-pressed="true"], .al-scelta__voce[aria-selected="true"] { color: var(--scelta-testo); background: var(--scelta); }
+.al-bottone--pieno, .al-pillola--scelta, .al-riga-elenco__numero, .al-scelta__voce[aria-pressed="true"], .al-scelta__voce[aria-selected="true"] { color: var(--scelta-testo); background: var(--scelta); }
 .al-scelta--icone .al-scelta__voce[aria-checked="true"], .al-scelta--icone .al-scelta__voce[aria-selected="true"], .al-scelta--pillole .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-selected="true"], .al-scelta__voce[aria-checked="true"] .al-scelta__riga { color: var(--scelta-testo); }
 :where(.al-scelta--risposta) .al-scelta__voce[aria-checked="true"] .al-scelta__riga, :where(.al-scelta--spunta) .al-scelta__voce[aria-checked="true"] .al-scelta__riga { color: var(--tenue); }
 .al-pillola--incerta { background: var(--incerto-fondo); }
@@ -2784,7 +2782,7 @@ button.al-scelta__voce { border: 0; }
 /* Planner solar component · touch · default */
 /* Planner events component · touch · default */
 .al-c-misure-frame__riquadro-1, .al-c-planner-solare__blocco-20, .al-c-planner-solare__strato-14, .al-piano__strato-13, .al-plan__blocco-15, .al-plan__blocco-9, .al-plan__strato-20, .al-sel__blocco-11, .al-tocco.al-plan__strato-29 { touch-action: none; }
-.al-arch__foto-tasti, .al-c-misure-frame__strato-3, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-3, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-27, .al-comune__strato-1, .al-misure__strato-2, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-15, .al-piano__strato-17, .al-piano__strato-18, .al-piano__strato-19, .al-piano__strato-4, .al-piano__strato-5, .al-plan__fondo-inquadratura, .al-plan__strato-15, .al-plan__strato-22, .al-plan__strato-25, .al-plan__strato-32, .al-plan__strato-46, .al-plan__tondo-9, .al-sel__strato-9, .al-riquadro.al-sel__blocco-12 { top: 0; }
+.al-mesi__cartellino, .al-arch__foto-tasti, .al-c-misure-frame__strato-3, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-3, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-27, .al-comune__strato-1, .al-misure__strato-2, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-15, .al-piano__strato-17, .al-piano__strato-18, .al-piano__strato-19, .al-piano__strato-4, .al-piano__strato-5, .al-plan__fondo-inquadratura, .al-plan__strato-15, .al-plan__strato-22, .al-plan__strato-25, .al-plan__strato-32, .al-plan__strato-46, .al-plan__tondo-9, .al-sel__strato-9, .al-riquadro.al-sel__blocco-12 { top: 0; }
 .al-avvio__riga-18, .al-c-misure-frame__strato-3, .al-c-planner-eventi__strato-13, .al-c-planner-eventi__strato-3, .al-c-planner-solare__strato-13, .al-c-planner-solare__strato-27, .al-comune__strato-1, .al-piano__strato-12, .al-piano__strato-13, .al-piano__strato-14, .al-piano__strato-15, .al-piano__strato-17, .al-piano__strato-18, .al-piano__strato-19, .al-piano__strato-4, .al-piano__strato-5, .al-plan__fondo-inquadratura, .al-plan__strato-15, .al-plan__strato-46, .al-sel__strato-9, .al-plan__strato-46 > .al-plan__colonna-34 { bottom: 0; }
 .al-c-misure-frame__strato-3 { background: var(--accento-14); }
 /* Frame measures component · row in "Frame prima" · default */
@@ -3154,7 +3152,7 @@ button.al-scelta__voce { border: 0; }
 .al-cerca__riquadro-2 { height: var(--z-280); }
 .al-prog__riga-4 { padding: 0 var(--s-2) var(--s-3); }
 .al-bottone.al-prog__blocco-8 { margin: var(--s-1) var(--s-3) 0; }
-.al-bottone.al-prog__blocco-16, .al-c-modulo__sugg, .al-dash__blocco-10, .al-dash__colonna-14, .al-piano__blocco-18, .al-piano__blocco-23, .al-piano__riga-34, .al-piano__riga-35, .al-sis__pillola-10 { margin-top: var(--s-2); }
+.al-mesi__legenda, .al-c-modulo__sugg, .al-dash__blocco-10, .al-dash__colonna-14, .al-piano__blocco-18, .al-piano__blocco-23, .al-piano__riga-34, .al-piano__riga-35, .al-sis__pillola-10, .al-bottone.al-prog__blocco-16 { margin-top: var(--s-2); }
 /* Projects · block in "Cerca un progetto" · default */
 .al-prog__blocco-9 { padding: var(--s-2) var(--s-2) var(--s-3); }
 .al-prog__riga-11 { animation: alFadeUp .35s ease-out both; }
@@ -3970,6 +3968,7 @@ button.al-scelta__voce { border: 0; }
 .al-c-avanzamento--riga .al-c-avanzamento__frame, .al-c-avanzamento--riga .al-c-avanzamento__impostazioni { grid-column: auto; margin: 0; white-space: nowrap; }
 .al-pannello.al-finestra__pannello { padding: var(--s-6); gap: var(--s-4); animation: al-finestra-entra .22s var(--curva-entrata) both; }
 @media (prefers-reduced-motion: reduce) { .al-pannello.al-finestra__pannello { animation: none; } }
+.al-mesi__cartellino { max-width: none; }
 }
 @layer telefono {
 /* Frame measures · Bortle center · under 1099px wide */
