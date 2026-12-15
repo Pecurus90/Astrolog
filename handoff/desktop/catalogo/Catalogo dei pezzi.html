@@ -8,53 +8,9 @@ th, td { text-align: left; vertical-align: middle; padding: 8px 12px;
   border-top: 1px solid #55555c; }
 th code { display: block; color: #c4c4cc; font-size: 12px; }
 .cat-campione { padding: 16px; width: 300px; }
-/* proposed variants, not yet in the sheet */
-.al-tessera--riga { flex-direction: row; align-items: center;
-  justify-content: flex-start; text-align: left; gap: var(--s-4); }
-.al-separato { padding-top: var(--s-4); }
-.al-separato--riga { padding-top: 0; }
+/* proposed for a component, moves with its batch (the pieces live in the sheet) */
 .al-c-carta__blocco-1 { display: flex; flex-direction: column; gap: var(--s-5);
   padding: var(--s-6) 28px; }
-.al-testo, .al-titolo-pagina, .al-riga-elenco { margin: 0; }
-.al-elenco { margin: 0; padding: 0; list-style: none; }
-.al-tessera--a-sinistra { align-items: stretch; text-align: left; gap: var(--s-3); }
-.al-tessera--scelta { background: var(--scelta); color: var(--scelta-testo); }
-.al-tessera--scelta .al-testo--tenue, .al-tessera--scelta .al-tessera__nome,
-.al-tessera--scelta .al-tessera__sotto { color: inherit; opacity: .72; }
-.al-tessera--buona { background: var(--buono-fondo); color: var(--buono-testo); }
-.al-tessera--incerta { background: var(--incerto-fondo); color: var(--incerto-testo); }
-.al-tessera--non-adatta { background: var(--non-adatto-fondo); color: var(--non-adatto-testo); }
-.al-tessere { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-3); }
-.al-segno--neutra { box-shadow: inset 0 0 0 1.5px var(--linea); }
-.al-segno--anello { box-shadow: inset 0 0 0 1.5px var(--accento); }
-.al-barra--spessa { height: var(--s-3); }
-.al-barra--a-pezzi { display: flex; gap: 2px; overflow: hidden; }
-.al-barra--a-pezzi .al-barra__pieno { border-radius: 0; }
-.al-barrette { display: flex; align-items: flex-end; gap: 2px; height: var(--s-6); }
-.al-barrette__ora { flex: none; width: 6px; border-radius: 2px;
-  background: var(--barretta-spenta); }
-.al-barrette__ora--buona { background: var(--buono-testo); }
-.al-barrette__ora--incerta { background: var(--incerto-testo); }
-.al-barrette__ora--non-adatta { background: var(--non-adatto-testo); }
-.al-barrette__ora--vuota { background: var(--traccia); }
-.al-tessera--scelta .al-barrette__ora:not([class*="--"]) {
-  background: color-mix(in srgb, var(--nero) 25%, transparent); }
-.al-icona { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor;
-  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.al-icona--piccola { width: 12px; height: 12px; }
-.al-in-corso { flex: none; width: 14px; height: 14px; border-radius: 50%;
-  border: 2px solid currentColor; border-bottom-color: transparent;
-  animation: alSpin 1s linear infinite; }
-.al-in-corso--punto { width: var(--s-3); height: var(--s-3); border: 0;
-  background: var(--accento); animation: skPulse 1.4s ease-in-out infinite; }
-.al-passi { margin: 0; padding: 0; list-style: none; display: flex;
-  flex-direction: column; gap: var(--s-3); }
-.al-passi__passo { display: flex; align-items: center; gap: var(--s-4); }
-.al-anello { background: var(--anello-background, conic-gradient(var(--anello) 0
-  calc(var(--anello-parte) * 1%), var(--traccia) 0)); }
-.al-anello--piccolo { width: 42px; height: 42px; --anello-spessore: 5px; }
-.al-anello--grande { width: 150px; height: 150px; --anello-spessore: 21px; }
 .cat-terreno { background: var(--telaio); padding: 16px; }
 .cat-velo { background: var(--nero-50); padding: 32px; }
 /* timeline line breaks around each mark */
