@@ -266,6 +266,31 @@ def test_a_page_class_on_a_piece_keeps_its_place_and_loses_its_look(tmp_path):
     assert ".al-bottone { padding: 0; }" in text
 
 
+def test_a_selector_naming_a_class_no_board_wears_leaves_the_sheet(tmp_path):
+    (tmp_path / "pagine" / "componenti").mkdir(parents=True)
+    sheet = tmp_path / "pagine" / "astrolog.css"
+    sheet.write_text(
+        "@layer pezzi {\n"
+        ".al-a, .al-via { color: red; }\n"
+        ".al-via .al-a { gap: 0; }\n"
+        ".al-a:not(.al-via) { width: 0; }\n"
+        "@media (min-width: 1px) { .al-via { color: blue; } }\n"
+        ".al-x--tel { color: red; }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    board = '<x-dc><div class="al-a">{{ x }}</div></x-dc>'
+    (tmp_path / "pagine" / "A NINA.dc.html").write_text(board, encoding="utf-8")
+    report = pf.orphans(sheet)
+    text = sheet.read_text(encoding="utf-8")
+    assert ".al-a { color: red; }" in text
+    assert ".al-via .al-a" not in text
+    assert ".al-a:not(.al-via) { width: 0; }" in text
+    assert "@media" not in text
+    assert ".al-x--tel" in text
+    assert report == "orfane: 1 classi senza tavola, 3 selettori tolti\n"
+
+
 def _ordered(tmp_path: Path, sheet: str, elements: list[list[str]] | None = None) -> str:
     source, out = tmp_path / "a.css", tmp_path / "b.css"
     source.write_text(sheet, encoding="utf-8")

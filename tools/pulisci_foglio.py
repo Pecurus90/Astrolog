@@ -1,6 +1,9 @@
 """Clean Design's desktop sheet by tool, not by hand (piano 44.3.2.8), one batch at a time.
 
-Uso: python tools/pulisci_foglio.py token|regole|morti|scala|misure|ordina [FOGLIO]
+Uso: python tools/pulisci_foglio.py token|regole|morti|scala|misure|ordina|orfane [FOGLIO]
+
+`orfane`: a selector naming a class no board (NINA too), catalogue or data file wears leaves
+the sheet, an emptied rule with it (tools/orfane.mjs); phone classes and glued pieces stay.
 
 `token`: every written length and colour that stylelint wants as a custom property becomes
 `var(--...)`: the scale's token when one has the same value (--t for type, --r for corners,
@@ -32,7 +35,7 @@ import aspetto
 import catalogo_css
 import purezza_css
 from ordine import FRONTEND, node, run
-from purezza_tavole import RUNTIME_STYLE
+from purezza_tavole import RUNTIME_STYLE, boards, used_classes
 from voce import ROOT
 
 SHEET = ROOT / "handoff" / "desktop" / "pagine" / "astrolog.css"
@@ -569,9 +572,30 @@ def order(sheet: Path) -> str:
     return report
 
 
+def orphans(sheet: Path) -> str:
+    """The `orfane` batch: selectors naming a class no board, catalogue or data file wears."""
+    used: set[str] = set()
+    glued: set[str] = set()
+    for board in boards(sheet.parent.parent, nina=True):
+        written, pieces = used_classes(board)
+        used, glued = used | written, glued | pieces
+    text = sheet.read_text(encoding="utf-8")
+    unused = sorted(
+        c
+        for c in purezza_css.defined_classes(text) - used
+        if not purezza_css.PHONE.search(c) and not c.startswith(tuple(glued))
+    )
+    with tempfile.TemporaryDirectory() as folder:
+        listed, out = Path(folder) / "unused.json", Path(folder) / "astrolog.css"
+        listed.write_text(json.dumps(unused), encoding="utf-8")
+        said = run(["node", str(ROOT / "tools" / "orfane.mjs"), str(sheet), str(listed), str(out)])
+        sheet.write_bytes(out.read_bytes())
+    return f"orfane: {len(unused)} classi senza tavola, {said.strip()} selettori tolti\n"
+
+
 def main(argv: list[str]) -> int:
     """Run one batch on the sheet; 2 on a wrong call."""
-    batches = {"token", "regole", "morti", "scala", "misure", "ordina"}
+    batches = {"token", "regole", "morti", "scala", "misure", "ordina", "orfane"}
     if not argv or argv[0] not in batches or len(argv) > 2:
         sys.stdout.write(__doc__ or "")
         return 2
@@ -588,6 +612,9 @@ def main(argv: list[str]) -> int:
         sheet.write_text(reduced(sheet.read_text(encoding="utf-8")), encoding="utf-8", newline="")
         boards = rename_in_boards(sheet.parent)
         sys.stdout.write(f"misure: foglio ridotto, {boards} tavole coi nomi tenuti\n")
+        return 0
+    if argv[0] == "orfane":
+        sys.stdout.write(orphans(sheet.resolve()))
         return 0
     if argv[0] == "morti":
         sys.stdout.write(prune(sheet.resolve()))

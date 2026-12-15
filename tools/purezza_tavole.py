@@ -42,12 +42,12 @@ def _without_comments(code: str) -> str:
     return re.sub(r"(?m)(^|[^:\\'\"])//.*$", r"\1", code)
 
 
-def boards(root: Path) -> list[Board]:
-    """Every board and data file of a delivery, NINA boards out."""
+def boards(root: Path, *, nina: bool = False) -> list[Board]:
+    """Every board and data file of a delivery, NINA boards out unless asked."""
     found = []
     for path in sorted(root.rglob("*.html")) + sorted(root.rglob("componenti/*.js")):
         file = path.relative_to(root).as_posix()
-        if LEFT_OUT.search(file):
+        if LEFT_OUT.search(file) and not nina:
             continue
         text = path.read_text(encoding="utf-8")
         if path.suffix == ".js":
