@@ -9,27 +9,25 @@
 <x-dc>
 <div class="al-riquadro__riga" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}">
-<sc-if value="{{ v.desk }}" hint-placeholder-val="{{ true }}"><div class="al-c-card-meteo__colonna-1 al-interno" onClick="{{ onClick }}" style="box-shadow:inset 0 0 0 2px {{ anello }};cursor:{{ cur }}">
-<div class="al-c-card-meteo__riga-1"><span class="al-testo al-testo--testo al-testo--tenue">{{ nome }}</span><sc-if value="{{ etichetta }}" hint-placeholder-val="{{ false }}"><span class="al-c-card-meteo__pillola-1 al-testo al-testo--nota al-testo--forte">{{ etichetta }}</span></sc-if><sc-if value="{{ torna }}" hint-placeholder-val="{{ false }}"><a class="al-c-card-meteo__tondo-1 al-testo al-testo--testo" href="#" onClick="{{ torna }}" aria-label="Torna alla notte" title="Torna alla notte">×</a></sc-if><sc-if value="{{ link }}" hint-placeholder-val="{{ false }}"><a class="al-c-card-meteo__tondo-2 al-testo al-testo--piccolo" href="{{ link }}" aria-label="{{ linkL }}">↗</a></sc-if></div>
-<sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-3">
-<span class="al-riga al-riga--base al-spazio-2"><span class="al-testo al-testo--numero">{{ valore }}</span><span class="al-comune__testo-7">{{ unita }}</span></span>
-<div class="al-c-card-meteo__riga-3 al-c-card-meteo__blocco-1" onMouseLeave="{{ onLeave }}" tabIndex="{{ tabI }}" onKeyDown="{{ onTasto }}" aria-label="{{ celleL }}" style="--card-meteo-cursor:{{ celleCur }}"><sc-for list="{{ celle }}" as="x" hint-placeholder-count="14"><span class="al-c-card-meteo__riga-4" onMouseEnter="{{ x.on }}" onClick="{{ x.click }}" title="{{ x.title }}"><span class="al-c-card-meteo__pillola-2 al-c-card-meteo__blocco-2" style="--card-meteo-height:{{ x.h }};--card-meteo-background:{{ x.bg }};--card-meteo-opacity:{{ x.op }}"></span></span></sc-for></div>
-<span class="al-colonna al-spazio-1 al-testo al-testo--nota al-c-card-meteo__blocco-3" style="--card-meteo-min-height:{{ notaMin }}"><span class="al-comune__testo-7">{{ nota }}</span><sc-if value="{{ haPicco }}" hint-placeholder-val="{{ false }}"><span>{{ picco }}</span></sc-if><sc-if value="{{ coll }}" hint-placeholder-val="{{ false }}"><a href="{{ coll.h }}" class="al-c-card-meteo__link">{{ coll.t }} ↗</a></sc-if></span>
-<dc-import name="componenti/Pillola" esito="{{ pill.esito }}" testo="{{ pill.testo }}" fondo="carta" dimensione="media" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import>
-<sc-if value="{{ aggiornamento }}" hint-placeholder-val="{{ false }}"><span class="al-c-card-meteo__riga-5 al-separato al-testo al-testo--nota"><span class="al-c-card-meteo__tondo-3" aria-hidden="true">!</span><span class="al-flessibile">{{ aggiornamento }}</span><a href="#" class="al-bottone al-bottone--testo">Aggiorna</a></span></sc-if>
+<sc-if value="{{ v.desk }}" hint-placeholder-val="{{ true }}"><div class="{{ cls }}" onClick="{{ onClick }}">
+<span class="al-tessera__nome al-c-card-meteo__testa"><span class="al-flessibile">{{ nome }}</span><sc-if value="{{ torna }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" onClick="{{ torna }}" aria-label="Torna alla notte" title="Torna alla notte">×</a></sc-if><sc-if value="{{ link }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="{{ link }}" aria-label="{{ linkL }}">↗</a></sc-if></span>
+<sc-if value="{{ ok }}" hint-placeholder-val="{{ true }}"><span class="al-tessera__valore" data-esito="{{ esK }}">{{ valore }} {{ unita }}</span>
+<span class="al-tessera__sotto">{{ sotto }}</span>
+<sc-if value="{{ coll }}" hint-placeholder-val="{{ false }}"><a href="{{ coll.h }}" class="al-bottone al-bottone--testo al-bottone--a-sinistra">{{ coll.t }} ↗</a></sc-if>
+<sc-if value="{{ etichetta }}" hint-placeholder-val="{{ false }}"><span class="al-tessera__etichetta">{{ etichetta }}</span></sc-if>
+<span class="al-tessera__pillola"><dc-import name="componenti/Pillola" esito="{{ pill.esito }}" testo="{{ pill.testo }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import></span>
+<span class="al-barrette al-c-card-meteo__barrette" data-scegli="{{ scegli }}" onMouseLeave="{{ onLeave }}" tabIndex="{{ tabI }}" onKeyDown="{{ onTasto }}" aria-label="{{ celleL }}"><sc-for list="{{ celle }}" as="x" hint-placeholder-count="14"><span class="al-c-card-meteo__ora" onMouseEnter="{{ x.on }}" onClick="{{ x.click }}" title="{{ x.title }}"><span class="{{ x.cls }}" style="--ora-altezza:{{ x.h }};--ora-trasparenza:{{ x.op }}"></span></span></sc-for></span>
+<sc-if value="{{ aggiornamento }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-separato al-testo al-testo--nota"><span class="al-segno al-segno--avviso" aria-hidden="true">!</span><span class="al-flessibile">{{ aggiornamento }}</span><a href="#" class="al-bottone al-bottone--testo">Aggiorna</a></span></sc-if></sc-if>
+<sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-riga--in-alto al-spazio-3"><span class="{{ av.cls }}" aria-hidden="true">{{ av.segno }}</span><span class="al-colonna al-spazio-1"><b class="al-testo al-testo--testo al-testo--forte al-testo--pieno">{{ av.titolo }}</b><sc-if value="{{ av.testo }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--nota al-testo--tenue">{{ av.testo }}</span></sc-if></span></span>
+<sc-if value="{{ av.azione }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--testo al-bottone--a-sinistra">{{ av.azione }}</a></sc-if></sc-if>
 </div></sc-if>
-<sc-if value="{{ av }}" hint-placeholder-val="{{ false }}"><div class="al-c-card-meteo__colonna-4">
-<span class="al-c-card-meteo__riga-6"><span class="al-c-card-meteo__tondo-4 al-testo al-testo--piccolo al-testo--forte al-testo--pieno" aria-hidden="true" data-segno="{{ av.segno }}">{{ av.segno }}</span><span class="al-c-card-meteo__colonna-5"><b class="al-testo al-testo--testo al-testo--forte">{{ av.titolo }}</b><span class="al-testo al-testo--nota al-testo--tenue">{{ av.testo }}</span></span></span>
-<sc-if value="{{ av.azione }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--testo al-c-card-meteo__blocco-4">{{ av.azione }}</a></sc-if>
-</div></sc-if>
-</div></sc-if>
-<sc-if value="{{ v.compatta }}" hint-placeholder-val="{{ false }}"><a class="al-c-card-meteo__colonna-7 al-interno" onClick="{{ onClick }}" aria-expanded="{{ aperto }}" style="box-shadow:inset 0 0 0 2px {{ anello }}">
-<span class="al-riga al-riga--estesa al-tra al-spazio-2 al-testo al-testo--piccolo al-testo--tenue"><span>{{ nome }}</span><span>{{ chev }}</span></span>
-<span class="al-c-card-meteo__riga-9"><span class="al-testo al-testo--titolo-grande">{{ valore }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ unita }}</span></span>
-<span class="al-c-card-meteo__riga-7 al-c-card-meteo__riga-7--tel"><sc-for list="{{ celle }}" as="x" hint-placeholder-count="14"><span class="al-comune__pillola-1 al-c-card-meteo__blocco-2" style="--card-meteo-height:{{ x.h }};--card-meteo-background:{{ x.bg }};--card-meteo-opacity:{{ x.op }}"></span></sc-for></span>
-<dc-import name="componenti/Pillola" esito="{{ pill.esito }}" testo="{{ pill.testo }}" fondo="carta" dimensione="micro" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,18px"></dc-import>
+<sc-if value="{{ v.compatta }}" hint-placeholder-val="{{ false }}"><a class="{{ clsTel }}" href="#" onClick="{{ onTel }}" aria-expanded="{{ aperto }}">
+<span class="al-tessera__nome al-c-card-meteo__testa"><span class="al-flessibile">{{ nome }}</span><span aria-hidden="true">{{ chev }}</span></span>
+<span class="al-tessera__valore" data-esito="{{ esK }}">{{ valore }} {{ unita }}</span>
+<span class="al-tessera__pillola"><dc-import name="componenti/Pillola" esito="{{ pill.esito }}" testo="{{ pill.testo }}" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,18px"></dc-import></span>
+<span class="al-barrette al-c-card-meteo__barrette" aria-hidden="true"><sc-for list="{{ celle }}" as="x" hint-placeholder-count="14"><span class="al-c-card-meteo__ora"><span class="{{ x.cls }}" style="--ora-altezza:{{ x.h }};--ora-trasparenza:{{ x.op }}"></span></span></sc-for></span>
 </a></sc-if>
-<sc-if value="{{ v.mancante }}" hint-placeholder-val="{{ false }}"><div class="al-c-card-meteo__colonna-8" style="border-radius:{{ mR }};padding:{{ mPad }};gap:{{ mGap }}"><span class="al-comune__testo-7" style="font-size:{{ mFs }}">{{ nome }}</span><span style="font-size:{{ mFs2 }}">? Non disponibile</span></div></sc-if>
+<sc-if value="{{ v.mancante }}" hint-placeholder-val="{{ false }}"><div class="al-tessera al-tessera--piccola al-tessera--fissa"><span class="al-tessera__nome">{{ nome }}</span><span class="al-testo al-testo--piccolo al-testo--pieno">? Non disponibile</span></div></sc-if>
 </sc-if></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 300, &quot;height&quot;: 300}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;desktop&quot;, &quot;telefono&quot;, &quot;telefono compatta&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Card&quot;}, &quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;normale&quot;, &quot;mancante&quot;, &quot;non si misura&quot;, &quot;chiave&quot;, &quot;chiave non valida&quot;, &quot;non disponibile&quot;], &quot;default&quot;: &quot;normale&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Card&quot;}, &quot;nome&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;Nuvole&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;valore&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;16&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;unita&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;%&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;nota&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;media nel buio · picco 40% tra le 05 e le 06&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;esito&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;buona&quot;, &quot;incerta&quot;, &quot;non adatta&quot;, &quot;mancante&quot;], &quot;default&quot;: &quot;buona&quot;, &quot;tsType&quot;: &quot;0 | 1 | 2 | string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;giudizio&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;buona&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;anello&quot;: {&quot;editor&quot;: &quot;color&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;link&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;etichetta&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;aggiornamento&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Misura&quot;}, &quot;picco&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;string&quot;}, &quot;celle&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;{h,bg,op?,on?,title?}[]&quot;}, &quot;aperto&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;boolean&quot;}, &quot;onClick&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;() =&gt; void&quot;}, &quot;onLeave&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;() =&gt; void&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;'scuro' | 'chiaro'&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;collegamento&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Contenuto&quot;}, &quot;indirizzo&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Contenuto&quot;}}">
@@ -43,11 +41,11 @@ class Component extends DCLogic {
   renderVals() {
     if (!this.alPronto()) return { pronto: false };
     const p = this.props, t = AL.tema(p.modo, p.accento), fm = p.formato || 'desktop', stato = p.stato || 'normale';
-    const hatch = AL.tratteggio;
-    // Esempio per la tavola e i Tweaks: le nuvole di stanotte. Le barrette nel buio coi colori fissi degli esiti, mai l'accento.
+    // E' la Tessera del foglio con le Barrette delle ore. Una cella: h altezza, k esito (buona, incerta, non-adatta, neutra, mancante; vuota = spenta), op trasparenza.
+    const K = ['buona', 'incerta', 'non-adatta'];
     let celle = p.celle;
     if (!celle) { const d = [5,8,10,10,8,6,8,12,16,22,26,40,30,20], mn = Math.min(...d), mx = Math.max(...d), q = ALsoglie.esito.nuvole;
-      celle = d.map((x, i) => ({ h: (25 + (x - mn) / (mx - mn) * 75) + '%', bg: i < 3 || i > 11 ? t.sparkOff : t.pills[q(x)][1] })); }
+      celle = d.map((x, i) => ({ h: (25 + (x - mn) / (mx - mn) * 75) + '%', k: i < 3 || i > 11 ? '' : K[q(x)] })); }
     // Gli stati in cui la misura non c'è
     const ST = {
       'non si misura': ['?', 'Sotto le nuvole non si misura.', 'Torna con il cielo sereno.', '', 'non si misura'],
@@ -56,20 +54,24 @@ class Component extends DCLogic {
       'non disponibile': ['?', 'Non disponibile', 'Non tutti i modelli danno la visibilità.', '', 'non disponibile'],
       'in arrivo': ['?', 'Seeing in arrivo da Meteoblue.', 'La chiave è salvata: il seeing arriva al prossimo giro.', '', 'in arrivo'] };
     const s = ST[stato], ok = stato === 'normale', manc = stato === 'mancante';
-    const av = s ? { segno: s[0], titolo: s[1], testo: s[2], azione: s[3] } : null;
+    const av = s ? { segno: s[0], cls: 'al-segno ' + (s[0] === '!' ? 'al-segno--avviso' : 'al-segno--neutra'), titolo: s[1], testo: s[2], azione: s[3] } : null;
     let es = p.esito ?? 0; if (es === 'ignoto') es = 'mancante';
     const pill = s ? { esito: s[0] === '!' ? 2 : 'mancante', testo: s[4] } : { esito: es, testo: p.giudizio ?? 'buona' };
-    if (s) celle = Array.from({ length: 14 }, () => ({ h: '100%', bg: hatch(t.sparkOff), op: 1 }));
-    const tel = fm === 'telefono' && !manc, comp = fm === 'telefono compatta' && !manc, desk = fm === 'desktop' && !manc;
-    const mT = fm !== 'desktop';
-    return { pronto: true, t, modo: p.modo, accento: p.accento, v: { desk, tel: tel && ok, compatta: comp, mancante: manc }, ok, av, pill, celle,
-      nome: p.nome ?? 'Nuvole', valore: s && comp ? '?' : (p.valore ?? '16'), unita: s && comp ? '' : (p.unita ?? '%'), nota: p.nota ?? 'media nel buio · picco 40% tra le 05 e le 06',
-      picco: p.picco ?? '', haPicco: p.picco != null, notaMin: p.picco != null ? '34px' : '32px',
+    if (s) celle = Array.from({ length: 14 }, () => ({ h: '100%', k: 'mancante' }));
+    const comp = fm === 'telefono compatta' && !manc, desk = fm === 'desktop' && !manc;
+    // aperta (la misura sul grafico): Tessera Accesa
+    const accesa = !!p.anello && p.anello !== 'transparent';
+    const esK = { 0: 'ok', 1: 'inc', 2: 'no', buona: 'ok', incerta: 'inc', 'non adatta': 'no' }[s ? -1 : es] || 'ten';
+    return { pronto: true, t, modo: p.modo, accento: p.accento, v: { desk, compatta: comp, mancante: manc }, ok, av, pill, esK,
+      celle: celle.map(x => ({ ...x, cls: 'al-barrette__ora' + (x.k ? ' al-barrette__ora--' + x.k : ''), op: x.op ?? 1 })),
+      cls: 'al-tessera al-c-card-meteo' + (accesa ? ' al-tessera--prima' : '') + (p.onClick ? '' : ' al-tessera--fissa'),
+      clsTel: 'al-tessera al-tessera--piccola al-c-card-meteo' + (accesa ? ' al-tessera--prima' : ''),
+      nome: p.nome ?? 'Nuvole', valore: s && comp ? '?' : (p.valore ?? '16'), unita: s && comp ? '' : (p.unita ?? '%'),
+      sotto: [p.nota ?? 'media nel buio · picco 40% tra le 05 e le 06', p.picco].filter(Boolean).join(' · '),
       coll: p.collegamento ? { t: p.collegamento, h: p.indirizzo || '#' } : null, // v91: un link nella nota (Condensa senza quota del sito)
       etichetta: p.etichetta || '', link: p.link || '', linkL: (p.nome ?? 'Nuvole') + ' in Meteo',
-      anello: p.anello || 'transparent', onClick: p.onClick || undefined, cur: p.onClick ? 'pointer' : 'default', onLeave: p.onLeave || undefined,
-      celleCur: celle.some(x => x.on) ? 'crosshair' : 'auto', aggiornamento: p.aggiornamento || '', torna: p.onTorna || null, onTasto: p.onTasto || undefined, tabI: p.onTasto ? 0 : -1, celleL: (p.nome ?? 'Nuvole') + ' ora per ora: frecce per portare la carta a un\u0027ora, Esc per tornare alla notte', aperto: !!p.aperto, chev: p.aperto ? '▴' : '▾',
-      mR: mT ? '20px' : '22px', mPad: mT ? '12px 14px' : '16px 18px', mGap: mT ? '4px' : '6px', mFs: mT ? 'var(--t-piccolo)' : 'var(--t-testo)', mFs2: mT ? 'var(--t-nota)' : 'var(--t-piccolo)' };
+      onClick: p.onClick || undefined, onTel: e => { e && e.preventDefault && e.preventDefault(); p.onClick && p.onClick(e); }, onLeave: p.onLeave || undefined, scegli: celle.some(x => x.on) ? 'true' : undefined,
+      aggiornamento: p.aggiornamento || '', torna: p.onTorna || null, onTasto: p.onTasto || undefined, tabI: p.onTasto ? 0 : -1, celleL: (p.nome ?? 'Nuvole') + ' ora per ora: frecce per portare la carta a un\u0027ora, Esc per tornare alla notte', aperto: !!p.aperto, chev: p.aperto ? '▴' : '▾' };
   }
 }
 </script>

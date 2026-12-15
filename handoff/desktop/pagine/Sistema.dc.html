@@ -490,7 +490,7 @@ class Component extends DCLogic {
     const filEs = [['l', 65, 1.1], ['r', 37, 0.6], ['g', 37, 0.6], ['b', 37, 0.6], ['ignoto', 9, 0.2]], filEs2 = [['sii-oiii', 14, 0.7], ['tri', 8, 0.4], ['colori-uvir', 10, 0.5]];
     const filGr = [{ l: 'Sito', opz: [{ l: 'Cima Ekar', c: '6', sel: true }, { l: 'Casa', c: '4' }] }, { l: 'Filtri', opz: [{ l: 'Hα', tinta: 'ha', c: '2', sel: true }, { l: 'quad band', tinta: 'quad', c: '1' }, { l: 'SII', tinta: 'sii', c: '0', no: true }] }];
     const dark = i => i >= 3 && i <= 11;
-    const cellsOf = (d, q) => { const mn = Math.min(...d), mx = Math.max(...d); return d.map((x, i) => ({ h: (mx === mn ? 55 : 25 + (x - mn) / (mx - mn) * 75) + '%', bg: !dark(i) ? t.sparkOff : t.pills[q(x)][1] })); };
+    const cellsOf = (d, q) => { const mn = Math.min(...d), mx = Math.max(...d); return d.map((x, i) => ({ h: (mx === mn ? 55 : 25 + (x - mn) / (mx - mn) * 75) + '%', k: !dark(i) ? '' : ['buona', 'incerta', 'non-adatta'][q(x)] })); };
     const meteoEx = [
       { k: 'Nuvole', v: '16', u: '%', note: 'media nel buio · picco 40% tra le 05 e le 06', s: 0, verdict: '✓ buona', hl: false, d: [5,8,10,10,8,6,8,12,16,22,26,40,30,20], q: SO.esito.nuvole },
       { k: 'Condensa', v: '1', u: '°C', note: 'temperatura meno punto di rugiada · sotto 3 °C dalle 01', s: 1, verdict: '! incerta', hl: false, d: [6,5,4.5,4,3.6,3.2,3.1,2.8,2,1.5,1,0.8,0.7,1], q: SO.esito.condensa } ]

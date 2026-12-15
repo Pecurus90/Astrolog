@@ -8820,11 +8820,6 @@ tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="padding-bottom:{{ L.dpb }}"
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ d
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ p
-tavole-stili	handoff/desktop/pagine/componenti/CardMeteo.dc.html	no-inline-style style="border-radius:{{ mR }};padding:{{ mPad }};gap:{{ mGap }}"
-tavole-stili	handoff/desktop/pagine/componenti/CardMeteo.dc.html	no-inline-style style="box-shadow:inset 0 0 0 2px {{ anello }}"
-tavole-stili	handoff/desktop/pagine/componenti/CardMeteo.dc.html	no-inline-style style="box-shadow:inset 0 0 0 2px {{ anello }};cursor:{{ cur }}"
-tavole-stili	handoff/desktop/pagine/componenti/CardMeteo.dc.html	no-inline-style style="font-size:{{ mFs }}"
-tavole-stili	handoff/desktop/pagine/componenti/CardMeteo.dc.html	no-inline-style style="font-size:{{ mFs2 }}"
 tavole-stili	handoff/desktop/pagine/componenti/Carta.dc.html	no-inline-style style="animation:{{ anim }};--carta-colonna:{{ col }};padding:{{ pad }};display:
 tavole-stili	handoff/desktop/pagine/componenti/Cerca.dc.html	no-inline-style style="font-size:{{ L.inFs }}"
 tavole-stili	handoff/desktop/pagine/componenti/Cerca.dc.html	no-inline-style style="max-width:{{ L.maxW }};max-height:{{ L.maxH }};min-height:{{ L.minH }};bo

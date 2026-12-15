@@ -363,10 +363,10 @@ class Component extends DCLogic {
     const meteo = DEF.map((r, j) => {
       const mn = Math.min(...r.d), mx = Math.max(...r.d), hl = false;
       const out = { ...r, hl, hlAt: fmtT(idx), hlRing: hl ? t.spark : 'transparent', sign: signs[r.s], pBg: t.pills[r.s][0], pFg: t.pills[r.s][1],
-        cells: r.d.map((x, i) => ({ h: (mx === mn ? 55 : 25 + (x - mn) / (mx - mn) * 75) + '%', bg: !dark(i) ? t.sparkOff : t.pills[r.q(x)][1] })) };
+        cells: r.d.map((x, i) => ({ h: (mx === mn ? 55 : 25 + (x - mn) / (mx - mn) * 75) + '%', k: !dark(i) ? '' : ['buona', 'incerta', 'non-adatta'][r.q(x)] })) };
       // Seeing senza chiave: la carta resta, senza numero; la Trasparenza non lo usa
       const jetD = DEF.find(x => x.k === 'Jet stream'), stima = jetD ? SO.seeingStima(+String(jetD.v).replace(',', '.')) : null;
-      return S.noSee && r.k === 'Seeing' ? { ...out, v: stima || '?', u: '', note: (stima ? 'stima dal vento in quota · ' : '') + (S.noSee === 'rifiutata' ? 'chiave Meteoblue non valida' : 'serve una chiave Meteoblue'), verdict: stima ? 'stima' : 'non disponibile', sign: '?', pBg: t.card2, pFg: t.text, cells: out.cells.map(c => ({ ...c, bg: t.sparkOff })) } : out;
+      return S.noSee && r.k === 'Seeing' ? { ...out, v: stima || '?', u: '', note: (stima ? 'stima dal vento in quota · ' : '') + (S.noSee === 'rifiutata' ? 'chiave Meteoblue non valida' : 'serve una chiave Meteoblue'), verdict: stima ? 'stima' : 'non disponibile', s: 'mancante', sign: '?', pBg: t.card2, pFg: t.text, cells: out.cells.map(c => ({ ...c, k: '' })) } : out;
     });
 
     // Calendario

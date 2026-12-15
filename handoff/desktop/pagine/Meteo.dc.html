@@ -332,8 +332,8 @@ class Component extends DCLogic {
     if (N0.m && !N0.tend) {
       cards = ORDER.filter(id => N0.m[id]).map(id => { const spec0 = N0.m[id], spec = id === 'seeing' && X.seePart && spec0.d ? { ...spec0, d: spec0.d.map((x, h) => h >= 8 ? null : x) } : spec0, d = spec.d, m = MS[id], A = anal(id, d), V = summ(id, d);
         const vals = d.filter(x => x != null), mn = vals.length ? Math.min(...vals) : 0, mx = vals.length ? Math.max(...vals) : 1;
-        const pin = cardH[id], hC = pin != null ? pin : hH, lv = (x, h) => id === 'condensa' && SOGc && h != null && SOGc[h] != null ? (x < SOGc[h] ? 2 : x < SOGc[h] + 1 ? 1 : 0) : lvOf(id, x), lvC = L => L === 'neutra' ? t.muted : ESC0[L];
-        const cells = d.map((x, h) => ({ h: x == null ? '100%' : (mx === mn ? 55 : 25 + (x - mn) / (mx - mn) * 75) + '%', bg: x == null ? hatch(t.sparkOff) : !inW(h) ? t.sparkOff : lvC(lv(x, h)), op: hC == null || hC === h ? 1 : 0.35,
+        const pin = cardH[id], hC = pin != null ? pin : hH, lv = (x, h) => id === 'condensa' && SOGc && h != null && SOGc[h] != null ? (x < SOGc[h] ? 2 : x < SOGc[h] + 1 ? 1 : 0) : lvOf(id, x), lvK = L => L === 'neutra' ? 'neutra' : ['buona', 'incerta', 'non-adatta'][L];
+        const cells = d.map((x, h) => ({ h: x == null ? '100%' : (mx === mn ? 55 : 25 + (x - mn) / (mx - mn) * 75) + '%', k: x == null ? 'mancante' : !inW(h) ? '' : lvK(lv(x, h)), op: hC == null || hC === h ? 1 : 0.35,
           on: () => set({ hover: h * 4 }), click: e => { e && e.stopPropagation && e.stopPropagation(); pinC(id, h); }, title: hh(h) + ' · ' + (x == null ? 'Non disponibile' : withU(id, x) + ' · ' + wordOf(id, lv(x, h)) + (id === 'condensa' && SOGc && SOGc[h] != null ? ' · soglia ' + AL.virg(SOGc[h], 1) + ' °C' : '')) }));
         let avc = null, st = '';
         if (spec.nubi) avc = { ...signBox('?'), sBg: t.card, title: 'Sotto le nuvole non si misura.', text: 'Torna con il cielo sereno.', act: '', short: 'non si misura', stato: 'non si misura' };
@@ -356,7 +356,7 @@ class Component extends DCLogic {
           es: avc ? (avc.sign === '!' ? 2 : 'mancante') : (atH ? Lh : A.s), pillT: pill.slice(2), stato: avc ? avc.stato : 'normale',
           vTel: avc ? '?' : atH ? fv(id, d[hC]) : V.v, uTel: avc ? '' : m.u, pillTel: avc ? (avc.sign + ' ' + avc.short) : signOf(atH ? Lh : A.s) + ' ' + (atH ? wordOf(id, Lh) : A.word) };
       });
-      cards.forEach(c => { c.pillTelT = c.pillTel.slice(2); c.leave = () => set({ hover: null }); if (!c.ok) c.cells = Array(14).fill(0).map(() => ({ h: '100%', bg: hatch(t.sparkOff), op: 1 })); });
+      cards.forEach(c => { c.pillTelT = c.pillTel.slice(2); c.leave = () => set({ hover: null }); if (!c.ok) c.cells = Array(14).fill(0).map(() => ({ h: '100%', k: 'mancante', op: 1 })); });
       cardsSub = hH != null ? 'alle ' + hh(hH) + ' · fuori dal grafico tornano ' + (SUN ? 'al giorno' : 'alla notte') : winS + '';
       cardsSubTel = hH != null ? 'alle ' + hh(hH) : winS + '';
     }
