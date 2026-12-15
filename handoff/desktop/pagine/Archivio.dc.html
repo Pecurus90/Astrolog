@@ -49,7 +49,7 @@
 <span class="al-colonna al-spazio-3 al-arch__carta-testo">
 <span class="al-comune__colonna-1"><b class="al-arch__blocco-8 al-testo al-testo--medio al-testo--forte">{{ o.n }}</b><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.sub }}</span></span>
 <span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-arch__testo-6 al-testo al-testo--titolo al-testo--leggero al-testo--compatto">{{ o.ore }}</span><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ o.fr }}</span></span>
-<sc-if value="{{ o.bar }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/BarraFiltri" filtri="{{ o.filD }}" altezza="8" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import></sc-if>
+<sc-if value="{{ o.bar }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/BarraFiltri" filtri="{{ o.filD }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import></sc-if>
 <span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.filT }}</span>
 </span>
 </a>
@@ -64,7 +64,7 @@
 <span class="al-comune__colonna-1"><a class="al-arch__riga-apri" href="#" onClick="{{ o.on }}" aria-haspopup="dialog" aria-label="{{ o.aria }}"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b></a><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.comune }}</span><sc-if value="{{ o.pj }}" hint-placeholder-val="{{ false }}"><a href="{{ o.pj.href }}" target="_top" aria-label="{{ o.pj.aria }}" class="al-bottone al-bottone--tenue {{ L.pjCl }} al-arch__progetto al-testo al-testo--nota al-arch__progetto--elenco"><span aria-hidden="true">✓</span><span class="al-arch__progetto-nome">{{ o.pj.t }}</span><span class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">{{ o.pj.s }}</span><span aria-hidden="true" class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">↗</span></a></sc-if></span>
 <span class="al-arch__blocco-11 al-testo al-testo--piccolo al-testo--tenue al-arch__solo-desk">{{ o.sub }}</span>
 <span class="al-colonna al-arch__elenco-ore"><span class="al-testo al-testo--medio al-testo--di-fila">{{ o.ore }}</span><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ o.fr }}</span></span>
-<span class="al-arch__blocco-12 al-arch__solo-desk"><sc-if value="{{ o.bar }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/BarraFiltri" filtri="{{ o.filD }}" altezza="8" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import></sc-if><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.filT }}</span></span>
+<span class="al-arch__blocco-12 al-arch__solo-desk"><sc-if value="{{ o.bar }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/BarraFiltri" filtri="{{ o.filD }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import></sc-if><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.filT }}</span></span>
 <span class="al-testo al-testo--piccolo al-testo--di-fila al-arch__solo-desk">{{ o.prod }}</span>
 <span class="al-arch__blocco-13 al-testo al-testo--piccolo al-arch__solo-desk" aria-hidden="true">↗</span>
 </div></sc-for>

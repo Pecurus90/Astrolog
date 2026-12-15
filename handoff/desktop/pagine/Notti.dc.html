@@ -50,7 +50,7 @@
 <sc-if value="{{ n.altri }}" hint-placeholder-val="{{ false }}"><span class="al-finestra__sottotitolo">{{ n.altri }}</span></sc-if>
 </div>
 <div class="al-conf__fin"><span class="al-finestra__sottotitolo">filtri</span>
-<dc-import name="componenti/BarraFiltri" filtri="{{ n.filD }}" anima="{{ true }}" righe="{{ true }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import>
+<dc-import name="componenti/BarraFiltri" filtri="{{ n.filD }}" anima="{{ true }}" righe="{{ true }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import>
 </div>
 </div>
 </dc-import>
@@ -76,7 +76,7 @@
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--titolo-grande">{{ r.g }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ r.dow }}</span></span>
 <span class="al-colonna al-spazio-1 al-riducibile"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ r.sito }}</b><span class="al-testo al-testo--piccolo al-testo--tenue al-testo--una-riga">{{ r.ogg }}</span></span>
 <span class="al-colonna al-spazio-1"><span class="al-testo al-testo--medio al-testo--di-fila">{{ r.ore }}</span><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ r.frame }}</span></span>
-<span class="al-notti__colonna-7"><dc-import name="componenti/BarraFiltri" filtri="{{ r.filD }}" altezza="8" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ r.filT }}</span></span>
+<span class="al-notti__colonna-7"><dc-import name="componenti/BarraFiltri" filtri="{{ r.filD }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,8px"></dc-import><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ r.filT }}</span></span>
 <span class="al-colonna al-colonna--a-sinistra al-spazio-2 al-riducibile"><dc-import name="componenti/Pillola" esito="{{ r.es }}" testo="{{ r.pillT }}" segno="{{ r.pillS }}" fondo="{{ r.fondo }}" dimensione="minima" modo="{{ modo }}" accento="{{ accento }}" hint-size="80px,20px"></dc-import><span class="al-testo al-testo--nota al-testo--tenue al-testo--di-fila">{{ r.cielo }}</span><sc-if value="{{ r.rip }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Ripresa" tipo="{{ r.rip.tipo }}" testo="{{ r.rip.testo }}" forma="segno" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,16px"></dc-import></sc-if></span>
 <span class="al-riga al-spazio-2 al-testo al-testo--nota al-testo--tenue"><sc-if value="{{ r.lunaP }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Luna" percento="{{ r.lunaP }}" lato="{{ r.lunaL }}" misura="22" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import></sc-if>{{ r.luna }}</span>
 </a></sc-for>

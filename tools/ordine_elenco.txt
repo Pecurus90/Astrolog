@@ -8812,8 +8812,6 @@ tavole-stili	handoff/desktop/pagine/Torre di controllo.dc.html	no-inline-style s
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
-tavole-stili	handoff/desktop/pagine/componenti/BarraFiltri.dc.html	no-inline-style style="font-size:{{ L.fs2 }}"
-tavole-stili	handoff/desktop/pagine/componenti/BarraFiltri.dc.html	no-inline-style style="grid-template-columns:12px minmax(0,1fr) auto {{ L.oreW }};gap:{{ L.gap }
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="font-size:{{ L.tfs }}"
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="gap:{{ L.gap }}"
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="gap:{{ L.gg }}"
