@@ -57,9 +57,102 @@ INSIDE = (
     '<span class="al-testo al-testo--piccolo al-testo--tenue">3 oggetti in finestra</span>'
 )
 CARD = (
-    '<div style="background: var(--telaio); padding: 16px">'
-    '<section class="al-c-carta__blocco-1"{attr} style="display: flex; padding: 24px 28px; '
-    'gap: 16px">' + INSIDE + "</section></div>"
+    '<div class="cat-terreno"><section class="al-c-carta__blocco-1"{attr}>'
+    + INSIDE
+    + "</section></div>"
+)
+# Icona: one drawing per name, 24 grid, stroke unless the path says fill
+ICONS = {
+    "spunta": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    "croce": '<path d="M6 6l12 12M18 6L6 18"/>',
+    "piu": '<path d="M12 6v12M6 12h12"/>',
+    "meno": '<path d="M6 12h12"/>',
+    "destra": '<path d="M9 5.5l6.5 6.5L9 18.5"/>',
+    "sinistra": '<path d="M15 5.5L8.5 12 15 18.5"/>',
+    "giu": '<path d="M5.5 9l6.5 6.5L18.5 9"/>',
+    "su-destra": '<path d="M7 17L17 7M9 7h8v8"/>',
+    "lente": '<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/>',
+    "schermo-intero": '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    "avvia": '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+    "punto": '<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>',
+    "anello": '<circle cx="12" cy="12" r="7" stroke-dasharray="30 14"/>',
+    "luna": '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" '
+    'fill="currentColor" stroke="none"/>',
+    "stella": '<path d="M12 3.5l2.5 5.6 6 .6-4.5 4 1.3 6-5.3-3.1-5.3 3.1 1.3-6-4.5-4 6-.6z" '
+    'fill="currentColor" stroke="none"/>',
+    "oggetto": '<path d="M12 3l2.2 5.4 5.8.5-4.4 3.8 1.4 5.7L12 15.4l-5 3 1.4-5.7L4 8.9l5.8-.5z"/>',
+    "lucchetto": '<rect x="5" y="11" width="14" height="9.5" rx="2" fill="currentColor" '
+    'stroke="none"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    "rotatore": '<path d="M19 12a7 7 0 1 1-2.05-4.95M19 4.5V8h-3.5"/>',
+    "avviso": '<path d="M12 3.5l9.5 16.5h-19z" fill="currentColor" stroke="none"/>'
+    '<path d="M12 10v4.5M12 17.5v.1" stroke="var(--carta)" stroke-width="2.2"/>',
+    "meridiano": '<path d="M12 3v18" stroke-dasharray="3 3"/><path d="M7 8l5-4 5 4"/>',
+    "filtri": '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/>'
+    '<circle cx="10" cy="17" r="2"/>',
+    "tema": '<path d="M12 3a9 9 0 1 0 0 18V3z"/>',
+    "sole": '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 '
+    '17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    "ottica": '<path d="M2.8 11.2l12.6-4.4 1.4 4-12.6 4.4zM15.4 6.8l3.6-1.2 1.9 5.3-3.6 1.3M2.4 '
+    '11.4l-.6.2.9 2.6.6-.2M9 13.6l-2.6 7.2M10.6 13l3 7.8M5.6 20.8h9"/>',
+    "camera": '<path d="M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M6 12a6 6 0 1 0 12 0a6 6 0 '
+    "1 0 -12 0M9.9 9.8h4.2a0.5 0.5 0 0 1 0.5 0.5v3.4a0.5 0.5 0 0 1 -0.5 0.5h-4.2a0.5 0.5 0 0 1 "
+    '-0.5 -0.5v-3.4a0.5 0.5 0 0 1 0.5 -0.5zM12 1.8v1.7M12 20.5v1.7"/>',
+}
+SPRITE = (
+    '<svg width="0" height="0" style="position: absolute" aria-hidden="true">'
+    + "".join(f'<symbol id="ico-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in ICONS.items())
+    + "</svg>"
+)
+
+
+def ico(name: str, small: bool = False) -> str:
+    size = " al-icona--piccola" if small else ""
+    return f'<svg class="al-icona{size}" aria-hidden="true"><use href="#ico-{name}"></use></svg>'
+
+
+ICON_SET = (
+    '<span class="al-riga al-a-capo al-spazio-4">'
+    + "".join(
+        f'<span class="al-colonna al-colonna--al-centro al-spazio-1">{ico(k)}'
+        f'<span class="al-testo al-testo--nota al-testo--tenue">{k}</span></span>'
+        for k in ICONS
+    )
+    + "</span>"
+)
+FILTERS = ("--filtro-3", "--filtro-0", "--filtro-1", "--filtro-5", "--filtro-6", "--filtro-4")
+PIECES = "".join(
+    f'<span class="al-barra__pieno" style="flex: {n}; background: var({c})"></span>'
+    for n, c in zip((1, 4, 2, 1, 1, 1), FILTERS, strict=True)
+)
+HOURS = "".join(
+    f'<span class="al-barrette__ora{t}" style="height: {h}%"></span>'
+    for t, h in (
+        ("", 100),
+        ("", 100),
+        (" al-barrette__ora--buona", 30),
+        (" al-barrette__ora--buona", 20),
+        (" al-barrette__ora--incerta", 55),
+        (" al-barrette__ora--non-adatta", 90),
+        (" al-barrette__ora--vuota", 100),
+        ("", 100),
+    )
+)
+STEPS = (
+    '<ol class="al-passi">'
+    '<li class="al-passi__passo"><span class="al-segno al-segno--buona">\u2713</span>'
+    '<span class="al-testo al-testo--testo">Fatto</span></li>'
+    '<li class="al-passi__passo" aria-current="step"><span class="al-segno al-segno--neutra '
+    'al-segno--anello">2</span><span class="al-testo al-testo--testo al-testo--forte">Ora</span>'
+    '</li><li class="al-passi__passo"><span class="al-segno al-segno--avviso">!</span>'
+    '<span class="al-testo al-testo--testo">Fermo</span></li>'
+    '<li class="al-passi__passo"><span class="al-segno al-segno--neutra">4</span>'
+    '<span class="al-testo al-testo--testo al-testo--tenue">Dopo</span></li></ol>'
+)
+COUNTER = (
+    '<span class="al-contatore"><button type="button" class="al-bottone al-bottone--tenue '
+    f'al-bottone--icona" aria-label="Meno">{ico("meno")}</button>'
+    '<b class="al-contatore__valore">2</b><button type="button" class="al-bottone '
+    f'al-bottone--tenue al-bottone--icona" aria-label="Pi\u00f9">{ico("piu")}</button></span>'
 )
 FAMILIES: tuple[Family, ...] = (
     Family(
@@ -121,6 +214,7 @@ FAMILIES: tuple[Family, ...] = (
             V(("mancante",), "Manca il dato", "uguale a Neutro", ("neutra",)),
             V(("spenta",), "Spento", into=("neutra",)),
             V(("carta-2",), "Su carta tenue", SURFACE, ()),
+            V(("neutra", "anello"), "Con anello", "proposta: il passo in corso, anello accento"),
         ),
     ),
     Family(
@@ -264,8 +358,102 @@ FAMILIES: tuple[Family, ...] = (
             V(("piccola",), "Piccola", "misura sola, si somma"),
             V(("prima",), "Accesa", "la prima del confronto"),
             V(("seconda",), "Tratteggiata", "la seconda del confronto"),
+            V(("riga",), "In riga", "proposta: le parti in riga"),
+            V(("a-sinistra",), "A sinistra", "proposta: in colonna, allineata a sinistra"),
+            V(("scelta",), "Scelta", "proposta: pieno nel colore dell'accento = scelto"),
+            V(("buona",), "Buona", "proposta: colori della Pillola"),
+            V(("incerta",), "Incerta", "proposta: colori della Pillola"),
+            V(("non-adatta",), "Non adatta", "proposta: colori della Pillola"),
         ),
         frozenset({"fissa"}),
+    ),
+    Family(
+        "tessere",
+        "Griglia di tessere",
+        "al-tessere",
+        '<div class="{cls}">'
+        + '<a class="al-tessera al-tessera--piccola"><span class="al-tessera__nome">FWHM</span>'
+        '<span class="al-tessera__valore">3,1</span></a>' * 4 + "</div>",
+        "",
+        (V((), "Griglia", "proposta: quattro colonne, 8 px fra le tessere"),),
+    ),
+    Family(
+        "barre",
+        "Barre",
+        "al-barra",
+        '<span class="{cls}" style="width: 240px"><span class="al-barra__pieno" '
+        'style="width: 62%"></span></span>',
+        "",
+        (
+            V((), "Barra", "4 px"),
+            V(("spessa",), "Spessa", "proposta: 8 px (oggi esce 4)"),
+            V(
+                ("spessa", "a-pezzi"),
+                "Spessa a pezzi",
+                "proposta: un pezzo per filtro",
+                markup='<span class="{cls}" style="width: 240px">' + PIECES + "</span>",
+            ),
+        ),
+    ),
+    Family(
+        "barrette",
+        "Barrette delle ore",
+        "al-barrette",
+        '<span class="{cls}" style="width: 120px">' + HOURS + "</span>",
+        "",
+        (V((), "Barrette", "proposta: una per ora; tono e altezza dai dati"),),
+    ),
+    Family(
+        "passi",
+        "Passi",
+        "al-passi",
+        STEPS,
+        "",
+        (V((), "Passi", "proposta: fatto, ora, fermo, dopo"),),
+    ),
+    Family(
+        "icone",
+        "Icone",
+        "al-icona",
+        ICON_SET,
+        "",
+        (
+            V((), "Icona", "proposta: 16 px, un tratto solo"),
+            V(
+                ("piccola",),
+                "Piccola",
+                "12 px",
+                markup=ICON_SET.replace("al-icona", "al-icona al-icona--piccola"),
+            ),
+        ),
+    ),
+    Family(
+        "in-corso",
+        "In corso",
+        "al-in-corso",
+        '<span class="al-riga al-spazio-3 al-testo al-testo--testo"><span class="{cls}" '
+        'aria-hidden="true"></span>conteggio in corso</span>',
+        "",
+        (
+            V((), "Rotella", "proposta: aspetta senza durata"),
+            V(("punto",), "Punto", "proposta: dato che arriva in diretta"),
+        ),
+    ),
+    Family(
+        "contatori",
+        "Contatore",
+        "al-contatore",
+        COUNTER,
+        "",
+        (V((), "Contatore", "meno, valore, piu'"),),
+    ),
+    Family(
+        "titoli",
+        "Titolo della pagina",
+        "al-titolo-pagina",
+        '<h1 class="{cls}">Statistiche</h1>',
+        "",
+        (V((), "Titolo della pagina", "34 px"),),
     ),
     Family(
         "interruttori",
@@ -404,6 +592,48 @@ th code { display: block; color: #c4c4cc; font-size: 12px; }
   justify-content: flex-start; text-align: left; gap: var(--s-4); }
 .al-separato { padding-top: var(--s-4); }
 .al-separato--riga { padding-top: 0; }
+.al-c-carta__blocco-1 { display: flex; flex-direction: column; gap: var(--s-5);
+  padding: var(--s-6) 28px; }
+.al-testo, .al-titolo-pagina, .al-riga-elenco { margin: 0; }
+.al-elenco { margin: 0; padding: 0; list-style: none; }
+.al-tessera--a-sinistra { align-items: stretch; text-align: left; gap: var(--s-3); }
+.al-tessera--scelta { background: var(--scelta); color: var(--scelta-testo); }
+.al-tessera--scelta .al-testo--tenue, .al-tessera--scelta .al-tessera__nome,
+.al-tessera--scelta .al-tessera__sotto { color: inherit; opacity: .72; }
+.al-tessera--buona { background: var(--buono-fondo); color: var(--buono-testo); }
+.al-tessera--incerta { background: var(--incerto-fondo); color: var(--incerto-testo); }
+.al-tessera--non-adatta { background: var(--non-adatto-fondo); color: var(--non-adatto-testo); }
+.al-tessere { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-3); }
+.al-segno--neutra { box-shadow: inset 0 0 0 1.5px var(--linea); }
+.al-segno--anello { box-shadow: inset 0 0 0 1.5px var(--accento); }
+.al-barra--spessa { height: var(--s-3); }
+.al-barra--a-pezzi { display: flex; gap: 2px; overflow: hidden; }
+.al-barra--a-pezzi .al-barra__pieno { border-radius: 0; }
+.al-barrette { display: flex; align-items: flex-end; gap: 2px; height: var(--s-6); }
+.al-barrette__ora { flex: none; width: 6px; border-radius: 2px;
+  background: var(--barretta-spenta); }
+.al-barrette__ora--buona { background: var(--buono-testo); }
+.al-barrette__ora--incerta { background: var(--incerto-testo); }
+.al-barrette__ora--non-adatta { background: var(--non-adatto-testo); }
+.al-barrette__ora--vuota { background: var(--traccia); }
+.al-tessera--scelta .al-barrette__ora:not([class*="--"]) {
+  background: color-mix(in srgb, var(--nero) 25%, transparent); }
+.al-icona { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.al-icona--piccola { width: 12px; height: 12px; }
+.al-in-corso { flex: none; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid currentColor; border-bottom-color: transparent;
+  animation: alSpin 1s linear infinite; }
+.al-in-corso--punto { width: var(--s-3); height: var(--s-3); border: 0;
+  background: var(--accento); animation: skPulse 1.4s ease-in-out infinite; }
+.al-passi { margin: 0; padding: 0; list-style: none; display: flex;
+  flex-direction: column; gap: var(--s-3); }
+.al-passi__passo { display: flex; align-items: center; gap: var(--s-4); }
+.al-anello--piccolo { width: 42px; height: 42px; --anello-spessore: 5px; }
+.al-anello--grande { width: 150px; height: 150px; --anello-spessore: 21px; }
+.cat-terreno { background: var(--telaio); padding: 16px; }
+.cat-velo { background: var(--nero-50); padding: 32px; }
 /* timeline line breaks around each mark */
 .al-eventi__asse .al-segno, .al-eventi__segno { position: relative; z-index: 1; }
 .al-eventi__asse .al-segno, .al-eventi__segno[data-tipo="punto"] {
@@ -491,7 +721,7 @@ def page(looks: list[dict], crops: ca.Crops | None = None) -> str:
     return (
         '<!DOCTYPE html>\n<html lang="it"><head><meta charset="utf-8"><title>Catalogo dei pezzi'
         f'</title><link rel="stylesheet" href="{FONTS}"><link rel="stylesheet" href="{SHEET}">'
-        f"<style>{STYLE}</style></head><body><h1>Catalogo dei pezzi</h1>"
+        f"<style>{STYLE}</style></head><body>{SPRITE}<h1>Catalogo dei pezzi</h1>"
         '<p class="cat-nota">Ogni pezzo disegnato dal solo foglio, senza ritocchi di pagina. '
         "Togli cio' che non vuoi: nel cambio ogni controllo delle tavole diventa una variante "
         f"tenuta.</p>{body}</body></html>\n"
