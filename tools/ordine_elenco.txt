@@ -7512,7 +7512,6 @@ tavole-codice	handoff/desktop/pagine/componenti/Avviso.dc.html	complexity Method
 tavole-codice	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/CardMeteo.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Carta.dc.html	complexity Method 'renderVals' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/Cerca.dc.html	colore '0 24px 64px rgba(0,0,0,.35)'
 tavole-codice	handoff/desktop/pagine/componenti/Cerca.dc.html	colore 'rgba(0,0,0,0)'
 tavole-codice	handoff/desktop/pagine/componenti/Cerca.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Cerca.dc.html	max-statements Method 'renderVals' has too many statements (N)
@@ -8821,11 +8820,6 @@ tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ d
 tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ p
 tavole-stili	handoff/desktop/pagine/componenti/Carta.dc.html	no-inline-style style="animation:{{ anim }};--carta-colonna:{{ col }};padding:{{ pad }};display:
-tavole-stili	handoff/desktop/pagine/componenti/Cerca.dc.html	no-inline-style style="font-size:{{ L.inFs }}"
-tavole-stili	handoff/desktop/pagine/componenti/Cerca.dc.html	no-inline-style style="max-width:{{ L.maxW }};max-height:{{ L.maxH }};min-height:{{ L.minH }};bo
-tavole-stili	handoff/desktop/pagine/componenti/Cerca.dc.html	no-inline-style style="padding:{{ L.fpad }}"
-tavole-stili	handoff/desktop/pagine/componenti/Cerca.dc.html	no-inline-style style="padding:{{ L.lpad }}"
-tavole-stili	handoff/desktop/pagine/componenti/Cerca.dc.html	no-inline-style style="position:{{ L.pos }};padding:{{ L.opad }};min-height:{{ L.oMinH }}"
 tavole-stili	handoff/desktop/pagine/componenti/Filtri.dc.html	no-inline-style style="font-size:{{ L.lfs }}"
 tavole-stili	handoff/desktop/pagine/componenti/Filtri.dc.html	no-inline-style style="font-size:{{ L.lfs }}"
 tavole-stili	handoff/desktop/pagine/componenti/Filtri.dc.html	no-inline-style style="gap:{{ L.gap }};padding:{{ rientro }}"
