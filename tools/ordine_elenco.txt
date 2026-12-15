@@ -7558,7 +7558,6 @@ tavole-codice	handoff/desktop/pagine/componenti/RigaProgetto.dc.html	complexity 
 tavole-codice	handoff/desktop/pagine/componenti/SceltaTema.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Scheletro.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Scheletro.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/Scheletro.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Method 'renderVals' has a complexity of N

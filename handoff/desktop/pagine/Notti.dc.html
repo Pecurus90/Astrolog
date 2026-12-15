@@ -231,7 +231,7 @@ class Component extends DCLogic {
       'frame fermi su una risposta': { s: '?', t: 'Tutti i frame aspettano una risposta', x: '86 frame aspettano una risposta.', a: 'Apri Da confermare' },
       'notte che non c\u0027è più': { s: '?', t: 'Notte non trovata', x: 'I frame sono stati rimossi o spostati.', a: 'Tutte le notti' } };
     const av = AV[stato] || null, loading = stato === 'caricamento', single = stato === 'una notte sola';
-    const SK = { desk: [{ col: 'span 8', h: '560px', blocchi: [{ riga: [{ h: '28px', w: '300px' }, 'Caricamento…'], tra: true }, { h: '64px', w: '240px' }, { griglia: '1.4fr 1fr', gap: 'var(--s-4)', h: '150px', figli: [{ r: '22px' }, { r: '22px' }] }, { flex: '1' }] },
+    const SK = { desk: [{ col: 'span 8', h: '560px', blocchi: [{ riga: [{ h: '24px', w: '300px' }, 'Caricamento…'], tra: true }, { h: '64px', w: '240px' }, { griglia: '1.4fr 1fr', gap: 'var(--s-4)', h: '150px', figli: [{ r: '22px' }, { r: '22px' }] }, { flex: '1' }] },
         { col: 'span 4', pila: [{ h: '380px', pad: 'var(--s-6)', blocchi: [{ h: '100%' }] }, { flex: '1', pad: 'var(--s-6)', blocchi: [{ h: '100%' }] }] },
         { col: 'span 12', h: '520px', gap: 'var(--s-3)', blocchi: [{ h: '24px', w: '160px', r: '12px' }, { flex: '1', r: '18px' }, { flex: '1', r: '18px' }, { flex: '1', r: '18px' }, { flex: '1', r: '18px' }] }],
       tel: [{ h: '390px', gap: 'var(--s-4)', blocchi: ['Caricamento…', { flex: '1' }] }, { h: '420px', blocchi: [{ h: '100%' }] }] };
