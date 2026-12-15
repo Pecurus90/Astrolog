@@ -38,7 +38,12 @@ TS_COMPUTES = re.compile(
 )
 TS_SKIP = ("schema.d.ts",)
 # `<expression> AS <name>` in an SQL string; the expression starts after SELECT or a comma.
-SQL_ALIAS = re.compile(r"(?:SELECT|,)\s+((?:(?!\bSELECT\b)[^,]|\([^()]*\))+?)\s+AS\s+(\w+)\b", re.I)
+# A bracket is one item only past what a character can read, a comma or SELECT (CodeQL py/redos).
+SQL_ALIAS = re.compile(
+    r"(?:SELECT|,)\s+((?:(?!\bSELECT\b)[^,]|\((?=[^()]*?(?:,|\bSELECT\b))[^()]*\))+?)"
+    r"\s+AS\s+(\w+)\b",
+    re.I,
+)
 SQL_READ = re.compile(r"^[\w.]+$")
 TS_COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.DOTALL)
 # A formatter keyed by the field (`{ sqm: (v) => ... }`) writes text, not the quantity.

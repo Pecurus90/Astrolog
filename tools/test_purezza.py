@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -121,6 +122,14 @@ def test_a_control_without_a_standard_piece_is_bare():
     found = purezza_tavole.bare_controls(SHEET, [_board(markup)])
     assert [e.text for e in found] == ["<a> al-p__link", "<input> senza classe"]
     assert purezza_tavole.bare_controls(SHEET, [_board(markup, file="componenti/C.dc.html")]) == []
+
+
+def test_a_string_never_closed_after_many_backslashes_reads_in_linear_time():
+    # CodeQL py/redos: time doubled at each backslash before.
+    started = time.perf_counter()
+    found = purezza_tavole.used_classes(_board("", "'al-a' \"" + "\\" * 40))
+    assert found == ({"al-a"}, set())
+    assert time.perf_counter() - started < 1
 
 
 def test_a_board_reads_markup_and_code_apart_nina_left_out(tmp_path):

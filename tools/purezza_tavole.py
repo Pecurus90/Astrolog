@@ -20,7 +20,8 @@ STYLE_ATTR = re.compile(r'\bstyle="([^"]*)"')
 CLASS_ATTR = re.compile(r'\bclass(?:e)?="([^"]*)"')
 TEMPLATE = re.compile(r"\{\{.*?\}\}")
 CONTROL = re.compile(r"<(button|a|select|input|textarea)\b([^>]*)>")
-STRING = re.compile(r"""(['"`])((?:\\.|(?!\1).)*)\1""")
+# a backslash only escapes: read two ways it costs exponential time (CodeQL py/redos)
+STRING = re.compile(r"""(['"`])((?:\\.|(?!\1)[^\\\n])*)\1""")
 CLASS_NAME = re.compile(r"^al-[a-z0-9_-]+$")
 # The runtime's own rule: imported components draw no box of their own (support.js, not ported).
 RUNTIME_STYLE = '[data-sc-name^="componenti/"]{display:contents}'

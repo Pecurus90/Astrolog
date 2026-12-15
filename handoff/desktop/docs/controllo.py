@@ -36,7 +36,7 @@ def senza_commenti(js):
     return re.sub(r'(?m)(^|[^:\\\'"])//.*$', r'\1', js)
 
 def stringhe(js):
-    return [m.group(2) for m in re.finditer(r'([\'"`])((?:\\.|(?!\1).)*)\1', js)]
+    return [m.group(2) for m in re.finditer(r'([\'"`])((?:\\.|(?!\1)[^\\\n])*)\1', js)]
 
 for f in pagine:
     if not os.path.exists(R + f): err.append((f, 'pagina non trovata')); continue

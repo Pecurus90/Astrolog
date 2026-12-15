@@ -3,6 +3,7 @@
 import os
 import sys
 import textwrap
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -272,3 +273,11 @@ def test_a_newtype_built_outside_its_home_is_an_entry(tmp_path):
         "grandezze\tbackend/astrolog/api/tonight.py | backend/astrolog/sun.py"
         "\tDarkSeconds costruito in page",
     ]
+
+
+def test_an_sql_string_of_many_brackets_without_alias_reads_in_linear_time():
+    # CodeQL py/redos: a bracket read two ways, time doubled at each one before.
+    started = time.perf_counter()
+    found = dc.SQL_ALIAS.findall("SELECT " + "(x)" * 24 + ", SUM(a, b) AS dark_s")
+    assert found == [("SUM(a, b)", "dark_s")]
+    assert time.perf_counter() - started < 1
