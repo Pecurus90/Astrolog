@@ -630,6 +630,8 @@ th code { display: block; color: #c4c4cc; font-size: 12px; }
 .al-passi { margin: 0; padding: 0; list-style: none; display: flex;
   flex-direction: column; gap: var(--s-3); }
 .al-passi__passo { display: flex; align-items: center; gap: var(--s-4); }
+.al-anello { background: var(--anello-background, conic-gradient(var(--anello) 0
+  calc(var(--anello-parte) * 1%), var(--traccia) 0)); }
 .al-anello--piccolo { width: 42px; height: 42px; --anello-spessore: 5px; }
 .al-anello--grande { width: 150px; height: 150px; --anello-spessore: 21px; }
 .cat-terreno { background: var(--telaio); padding: 16px; }
