@@ -226,11 +226,6 @@
       "kind": "component"
     },
     {
-      "path": "pagine/componenti/CieloNotte.dc.html",
-      "title": "CieloNotte",
-      "kind": "component"
-    },
-    {
       "path": "pagine/componenti/DaConfermare.dc.html",
       "title": "DaConfermare",
       "kind": "component"

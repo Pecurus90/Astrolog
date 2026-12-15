@@ -234,7 +234,6 @@
 <sc-if value="{{ M.sotto }}" hint-placeholder-val="{{ true }}"><div class="al-comune__griglia-3">
 <sc-if value="{{ senzaSito }}" hint-placeholder-val="{{ false }}"><div class="al-foglio__carta--larga"><sc-if value="{{ senzaSito }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" formato="desktop" segno="?" titolo="Sito mancante" testo="Ore visibili, altezze, Luna e periodo migliore si calcolano dal sito. La carta resta quella dell'ultimo sito usato." azione="Aggiungi sito" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,90px"></dc-import></sc-if></div></sc-if>
 
-<sc-if value="{{ basso.pieno }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/CieloNotte" notte="{{ notte }}" anno="{{ anno }}" notte-on="{{ Q.cielo }}" col-a="{{ Q.colA }}" col-b="{{ Q.colB }}" pad="24px 28px" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,440px"></dc-import></sc-if>
 </div></sc-if>
 <sc-if value="{{ M.solare }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/PlannerSolare2" formato="desktop" modi="{{ M.modiP }}" setup="{{ M.solare.setup }}" cor-sel="{{ M.solare.corSel }}" prova-btn="{{ M.solare.provaBtn }}" pv="{{ M.solare.pv }}" sensori="{{ M.solare.sensori }}" on-pv="{{ M.solare.onPv }}" preset="{{ M.solare.preset }}" rete="{{ M.solare.rete }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,1000px"></dc-import></sc-if>
 <sc-if value="{{ M.eventi }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/PlannerEventi2" formato="desktop" modi="{{ M.modiP }}" setup="{{ M.eventi.setup }}" cor-sel="{{ M.eventi.corSel }}" preset="{{ M.eventi.preset }}" sito="{{ M.eventi.sito }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,800px"></dc-import></sc-if>
@@ -850,41 +849,22 @@ class Component extends DCLogic {
         schemi: Object.keys(SCH).map(k => ({ l: k, sel: String(k === schema), on: () => this.setState({ pSchema: k, pAdd: false }) })),
         rotH: this.rotDrag(() => { const r = this._alaEl && this._alaEl.getBoundingClientRect(), g = this._geo; return r && g ? [r.left + g.cx, r.top + g.cy] : null; }) };
     }
-    // La notte dell'oggetto e il periodo migliore
-    let notte = null, anno = null;
+    // La notte dell'oggetto, per il pannello del Piano
     if (po && po.cls != null) {
-      if (this._ntK !== pid) { this._ntK = pid; const pts = []; for (let x = K.T0; x <= K.T1; x += 10 * 60000) { const q = this.altDi(pid, x), l = this.altDi('Luna', x); pts.push([x, q ? q[0] : -10, q ? q[1] : 0, l ? l[0] : -10]); } this._nt = pts; this._an = this.anno(pid); }
-      const pts = this._nt, X = x => (x - K.T0) / (K.T1 - K.T0) * 600, Y = a => (90 - Math.max(-5, Math.min(90, a))) / 95 * 200, f1 = v => v.toFixed(1);
+      if (this._ntK !== pid) { this._ntK = pid; const pts = []; for (let x = K.T0; x <= K.T1; x += 10 * 60000) { const q = this.altDi(pid, x), l = this.altDi('Luna', x); pts.push([x, q ? q[0] : -10, q ? q[1] : 0, l ? l[0] : -10]); } this._nt = pts; }
+      const pts = this._nt, f1 = v => v.toFixed(1);
       const utile = q => q[1] >= cr.alt && this.dentro(q[1], q[2]) && q[0] >= N.E.buioDa && q[0] <= N.E.buioA;
-      let dU = '', su = false; pts.forEach(q => { if (utile(q)) { dU += (su ? 'L' : 'M') + f1(X(q[0])) + ' ' + f1(Y(q[1])); su = true; } else su = false; });
       const ut = pts.filter(utile), alti = pts.filter(q => q[0] >= N.E.buioDa && q[0] <= N.E.buioA), mxB = alti.reduce((m, q) => q[1] > m[1] ? q : m, alti[0] || pts[0]);
-      const c = this.candDi(pid), rr = c ? this.oreDi(c, { ...cr, dir: [] }) : { ore: 0 }, lu = cs.luna(T), lunaFil = (() => { const pc = Math.round(lu.k * 100); if (!c) return pc + '%'; const sp = Math.round(c.sep), ok = b => sp >= ALsoglie.serveLuna(b, pc); return pc + '% · a ' + sp + '° · ' + [['larga', 'larga'], ['oiii', 'OIII'], ['stretta', 'stretta']].map(([b, l]) => (ok(b) ? '✓ ' : '✕ ') + l).join(' · '); })();
-      notte = { titolo: 'Stanotte · ' + pid, sub: hh(T), ore: AL.ore(rr.ore), oreL: 'visibili sopra i ' + cr.alt + '° col buio',
-        h: tel ? '160px' : '220px', bx: f1(X(N.E.buioDa)), bw: f1(X(N.E.buioA) - X(N.E.buioDa)), ym: f1(Y(cr.alt)), y0: f1(Y(0)), x: f1(X(T)),
-        dTutta: pts.map((q, i) => (i ? 'L' : 'M') + f1(X(q[0])) + ' ' + f1(Y(q[1]))).join(''), dUtile: dU || 'M0 0', dLuna: pts.map((q, i) => (i ? 'L' : 'M') + f1(X(q[0])) + ' ' + f1(Y(q[3]))).join(''),
-        dOrz: 'M0 200' + pts.map(q => 'L' + f1(X(q[0])) + ' ' + f1(Y(prof(q[2])))).join('') + 'L600 200Z',
-        // v101: il bordo alto lungo la traccia dell'oggetto, come l'orizzonte ma dall'alto; dove non c'e' bordo alto, a 90°
-        dAlto: altoP ? 'M0 0' + pts.map(q => { const v = altoP(q[2]); return 'L' + f1(X(q[0])) + ' ' + f1(Y(v == null ? 90 : v)); }).join('') + 'L600 0Z' : '',
-        yl: [90, 60, 30, 0].map(a => ({ l: a + '°', y: (Y(a) / 200 * 100).toFixed(1) + '%' })), ore12: N.ore.filter(o => o.pari).map(o => ({ x: o.x, l: o.l })),
-        legUtile: 'sopra i ' + cr.alt + '° col buio, ' + (altoP ? 'fra il bordo basso e il bordo alto di ' : 'con l\u0027orizzonte di ') + K.SITO.nome, aria: 'Altezza di ' + pid + ' lungo la notte',
-        righe: [{ l: 'Finestra utile', v: ut.length ? hh(ut[0][0]) + '–' + hh(ut[ut.length - 1][0]) : 'nessuna stanotte' }, { l: 'Più alto col buio', v: Math.round(mxB[1]) + '° alle ' + hh(mxB[0]) + ', verso ' + dirDi(mxB[2]) },
-          { l: 'Luna, per il filtro', v: lunaFil }, { l: 'Buio astronomico', v: hh(N.E.buioDa) + '–' + hh(N.E.buioA) }] };
-      { let iM = 0; pts.forEach((q, i) => { if (q[1] > pts[iM][1]) iM = i; }); const mOk = iM > 0 && iM < pts.length - 1 && pts[iM][1] > 0, qM = pts[iM];
-        notte.mer = mOk ? { x: f1(X(qM[0])), leg: 'meridiano, ' + hh(qM[0]) + ': la montatura gira' } : null;
-        notte.righe.push({ l: 'Passa al meridiano', v: mOk ? hh(qM[0]) + ' · ' + Math.round(qM[1]) + '° verso ' + (qM[2] > 90 && qM[2] < 270 ? 'sud' : 'nord') : 'non stanotte' }); }
-      const MB = +ALsoglie.imp.get('planner.mese') || 3, A12 = this._an, buoni = this.stagioneDi(pid).ok, ML = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'], MN = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
-      let periodo; if (buoni.every(Boolean)) periodo = 'Tutto l\u0027anno'; else if (!buoni.some(Boolean)) periodo = 'Nessun mese con ' + MB + ' ore'; else {
-        let best = [0, -1]; for (let i = 0; i < 12; i++) { if (!buoni[i] || buoni[(i + 11) % 12]) continue; let n = 0; while (n < 12 && buoni[(i + n) % 12]) n++; if (n > best[1]) best = [i, n]; }
-        periodo = best[1] === 1 ? 'A ' + MN[best[0]] : 'Da ' + MN[best[0]] + ' a ' + MN[(best[0] + best[1] - 1) % 12]; }
-      anno = { periodo, sub: 'ore sopra i ' + AMIN + '° col buio', nota: '', aria: 'Ore per mese: ' + A12.map((x, m) => ML[m] + ' ' + Math.round(x)).join(', '),
-        mesi: A12.map((x, m) => ({ l: ML[m], v: x ? Math.round(x) + ' h' : '—', h: Math.max(3, x / 12 * 80).toFixed(0) + '%', cl: [buoni[m] && 'al-plan__mese--buono', m === 8 && 'al-plan__mese--ora'].filter(Boolean).join(' '), ok: buoni[m] ? '✓' : '' })) };
+      const c = this.candDi(pid), lu = cs.luna(T), lunaFil = (() => { const pc = Math.round(lu.k * 100); if (!c) return pc + '%'; const sp = Math.round(c.sep), ok = b => sp >= ALsoglie.serveLuna(b, pc); return pc + '% · a ' + sp + '° · ' + [['larga', 'larga'], ['oiii', 'OIII'], ['stretta', 'stretta']].map(([b, l]) => (ok(b) ? '✓ ' : '✕ ') + l).join(' · '); })();
+      let iMer = 0; pts.forEach((q, i) => { if (q[1] > pts[iMer][1]) iMer = i; });
+      const mer = iMer > 0 && iMer < pts.length - 1 && pts[iMer][1] > 0 ? hh(pts[iMer][0]) + ': la montatura gira' : null;
       if (P) { const XS = x => (x - K.T0) / (K.T1 - K.T0) * 600, YS = a => 200 - Math.max(0, a) / 90 * 200, dS = pts.map((q, i) => (i ? 'L' : 'M') + f1(XS(q[0])) + ',' + f1(YS(q[1]))).join(''), aN = this.altDi(pid, K.ADESSO), K8 = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
         const maxN = Math.max(...pts.map(q => q[1])), finS = ut.length ? hh(ut[0][0]) + ' – ' + hh(ut[ut.length - 1][0]) : 'nessuna stanotte';
         const oraL = senzaSito ? 'senza sito' : aN ? (aN[0] >= 0 ? Math.round(aN[0]) + '° ' + K8[Math.round(aN[1] / 45) % 8] : Math.round(aN[0]) + '°') : '—';
         P.ogg = { id: pid, nome: nomeDi(pid), ora: oraL, oraCl: aN && aN[0] >= 0 && !senzaSito ? '' : 'al-plan__ora--sotto' };
         const R2 = maxN < 0 ? [{ l: 'Stanotte', v: 'sempre sotto l\u0027orizzonte' }] : [{ l: 'Finestra utile', v: finS }, { l: 'Più alta', v: hh(mxB[0]) + ' · ' + Math.round(mxB[1]) + '° verso ' + dirDi(mxB[2]) }];
         P.sn = senzaSito ? { sub: 'manca il sito', curva: null, sito: true, righe: [{ l: 'Altezza e ore', v: 'si calcolano dal sito' }] } : { sub: 'dov\u0027è adesso · ' + oraL, sito: false, righe: R2,
-          righeT: maxN < 0 ? R2 : [...R2, { l: 'Luna, per il filtro', v: lunaFil }, { l: 'Meridiano', v: notte.mer ? notte.mer.leg.replace('meridiano, ', '') : 'non stanotte' }],
+          righeT: maxN < 0 ? R2 : [...R2, { l: 'Luna, per il filtro', v: lunaFil }, { l: 'Meridiano', v: mer || 'non stanotte' }],
           curva: { d: dS, area: dS + 'L600,200L0,200Z', bx: f1(XS(N.E.buioDa)), bw: f1(XS(N.E.buioA) - XS(N.E.buioDa)), y30: f1(YS(cr.alt)), x: f1(XS(K.ADESSO)), ore: [19, 21, 23, 25, 27, 29].map(h => ({ x: ((Date.UTC(2026, 8, 30, h - K.FUSO) - K.T0) / (K.T1 - K.T0) * 100).toFixed(1) + '%', l: String(h % 24).padStart(2, '0') })) } };
         if (senzaSito) P.sn.righeT = P.sn.righe;
         const SG = P.SG, MNx = this.MN, ML3 = this.ML3, cap = x => x.charAt(0).toUpperCase() + x.slice(1), lab = (r, L) => r[1] >= 12 ? 'Tutto l\u0027anno' : r[1] === 1 ? cap(L[r[0]]) : cap(L[r[0]]) + ' – ' + L[(r[0] + r[1] - 1) % 12];
@@ -920,7 +900,7 @@ class Component extends DCLogic {
     // Telefono (v52): mentre il dito muove il cielo, i comandi sopra il cielo (Stanotte · Le mie riprese, legenda, «sulla carta») si ritirano; tornano 1,2 s dopo
     const vTocca = tel && !!s.vTocca;
     const viaMostra = e => { if (this.state.livTel && !(e.target.closest && e.target.closest('.al-plan__mostra, .al-plan__strato-51, [aria-label="Cosa mostrare"]'))) this.setState({ livTel: false }); };
-    const Q = { via: viaMostra, vOp: vTocca ? 0 : 1, vPe: vTocca ? 'none' : 'auto', giu: e => { viaMostra(e); if (!tel || (e.target.closest && e.target.closest('button,a,input,select,[role=radiogroup],[role=region],[role=dialog]'))) return; clearTimeout(this._vtT); this._vtT = setTimeout(() => { if (!this.state.vTocca) this.setState({ vTocca: true }); }, 120); }, su: () => { clearTimeout(this._vtT); if (this.state.vTocca) this._vtT = setTimeout(() => this.setState({ vTocca: false }), 1200); }, liv: !qOn && !!M0.cielo, colA: qOn ? '12' : '8', colB: qOn ? '12' : '4', altD: qOn ? 'max(560px, calc(var(--al-vh, 100vh) - 80px))' : 'clamp(620px, calc(100vh - 150px), 940px)', altT: qOn ? 'max(480px, calc(100svh - 176px))' : 'max(470px, calc(100svh - 236px))', inq: qOn, cielo: !qOn, hostVis: qOn ? 'hidden' : 'visible' };
+    const Q = { via: viaMostra, vOp: vTocca ? 0 : 1, vPe: vTocca ? 'none' : 'auto', giu: e => { viaMostra(e); if (!tel || (e.target.closest && e.target.closest('button,a,input,select,[role=radiogroup],[role=region],[role=dialog]'))) return; clearTimeout(this._vtT); this._vtT = setTimeout(() => { if (!this.state.vTocca) this.setState({ vTocca: true }); }, 120); }, su: () => { clearTimeout(this._vtT); if (this.state.vTocca) this._vtT = setTimeout(() => this.setState({ vTocca: false }), 1200); }, liv: !qOn && !!M0.cielo, altD: qOn ? 'max(560px, calc(var(--al-vh, 100vh) - 80px))' : 'clamp(620px, calc(100vh - 150px), 940px)', altT: qOn ? 'max(480px, calc(100svh - 176px))' : 'max(470px, calc(100svh - 236px))', inq: qOn, cielo: !qOn, hostVis: qOn ? 'hidden' : 'visible' };
     // La pagina di Aladin (v49): un piano tangente, nord in alto ed est a sinistra; il campo resta fermo e il cielo si trascina sotto
     let A = null; const cA = this._campo;
     if (qOn && cA && P) { const aW = Math.max(200, s.aW || (tel ? 390 : 900)), aH = Math.max(200, s.aH || (tel ? 844 : 600)), dx = s.pDx || 0, dy = s.pDy || 0, f1 = x => +x.toFixed(1), px = x => f1(x) + 'px';
@@ -1010,7 +990,7 @@ class Component extends DCLogic {
     if (P && P.cam) Object.assign(P.cam, { segnoA: /buono/.test(P.cam.sc) ? '✓' : /accento/.test(P.cam.sc) ? '!' : '?', testo: [P.cam.sub, P.cam.nota].filter(Boolean).join(' · ') });
     const listeS = (cerca.liste || []).map(x => ({ l: x.l, c: x.n, sel: x.sel === 'true', on: x.vai }));
     return { listeS, imgStato, mostraN, cercaS, modiS: sS(M.modi), visteS: sS(viste), livelliS: sS(livelli), mostraS, pronto: true, M, Q, A, P, mappa, senzaSito, sitoT: senzaSito ? null : K.SITO.nome, dlg, t, modo, accento: p.accento, F, setModo: m => this.setState({ modo: m }), hostRef: this._hostRef, stato, cerca, avviso, sch, barra, ora, leg, 
-      lista, listaRiduci, listaCrit, listaPiu, crit, critBtn, critPop, listaBar, listaApri, disp: D2, notte, anno, listaPop, listaTel, listaChiudi,
+      lista, listaRiduci, listaCrit, listaPiu, crit, critBtn, critPop, listaBar, listaApri, disp: D2, listaPop, listaTel, listaChiudi,
       livTel: { on: String(!!s.livTel), aperto: s.livTel, cambia: () => this.setState(st => ({ livTel: !st.livTel })) },
       zoomPiu: () => this.motore && this.motore.zoom(0.7), zoomMeno: () => this.motore && this.motore.zoom(1.4) };
   }
