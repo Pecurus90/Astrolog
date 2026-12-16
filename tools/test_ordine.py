@@ -103,6 +103,21 @@ def test_a_sum_is_its_call_head_a_limit_its_rule_without_numbers(tmp_path, monke
     ]
 
 
+def test_a_board_copy_found_by_jscpd_maps_back_to_the_board_in_any_path_form(tmp_path):
+    """Nightly #151: jscpd writes the resolved temp path (/private/var on Mac, long names on
+    Windows); the copy path in another form must still map back."""
+    board = tmp_path / "tavole" / "handoff" / "desktop" / "pagine" / "A.dc.html"
+    board.parent.mkdir(parents=True)
+    board.write_text("x", encoding="utf-8")
+    copy = tmp_path / "altro" / ".." / "tavole"
+    report = {"duplicates": [{"format": "markup", "firstFile": {"name": str(board)},
+                              "secondFile": {"name": "\\\\?\\" + str(board)}}]}  # fmt: skip
+    ordine.back_to_boards(report, copy)
+    expected = str(ordine.ROOT / "handoff" / "desktop" / "pagine" / "A.dc.html")
+    clone = report["duplicates"][0]
+    assert (clone["firstFile"]["name"], clone["secondFile"]["name"]) == (expected, expected)
+
+
 def test_a_broken_eslint_run_is_not_a_finding(tmp_path):
     source = tmp_path / "A.tsx"
     source.write_text("x\n", encoding="utf-8")

@@ -411,10 +411,19 @@ def board_copies() -> list[Entry]:
         command += ["--reporters", "json", "--output", out, "--format", "markup,javascript,css"]
         command += ["--ignore", "**/*.min.js", str(copy / BOARDS)]
         run(command, ok_codes=(0,))
-        report = (Path(out) / "jscpd-report.json").read_text(encoding="utf-8")
-        # back to the boards' own paths
-        report = report.replace(json.dumps(str(copy))[1:-1], json.dumps(str(ROOT))[1:-1])
-    return [replace(entry, tool="tavole-copie") for entry in parse_jscpd(json.loads(report))]
+        report = json.loads((Path(out) / "jscpd-report.json").read_text(encoding="utf-8"))
+        back_to_boards(report, copy)
+    return [replace(entry, tool="tavole-copie") for entry in parse_jscpd(report)]
+
+
+def back_to_boards(report: dict, copy: Path) -> None:
+    """Copy paths in a jscpd report back to the boards' own; jscpd writes them resolved,
+    on Windows with the long-path prefix."""
+    for clone in report["duplicates"]:
+        for side in ("firstFile", "secondFile"):
+            found = Path(clone[side]["name"].removeprefix("\\\\?\\"))
+            name = found.resolve().relative_to(copy.resolve())
+            clone[side]["name"] = str(ROOT / name)
 
 
 Tool = Callable[[], list[Entry]]
