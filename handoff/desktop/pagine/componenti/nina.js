@@ -54,7 +54,7 @@ window.ALnina = (() => {
         if (o.filtroSolo) fil = fil.filter(f => f.k === o.filtroSolo).concat(fil.some(f => f.k === o.filtroSolo) ? [] : [{ k: o.filtroSolo, key: b0.id + '.' + o.filtroSolo, l: FIL[o.filtroSolo].l, lab: FIL[o.filtroSolo].l, c: FIL[o.filtroSolo].c, st: false, s: 300, ok: 0 }])
           .map(f => ({ ...f, on: true, n: Math.floor(min * 60 / 300), s: 300, st: false, lab: f.l }));
         fil = fil.map(f => ({ ...f, pose: f.on ? f.n + ' × ' + f.s + ' s' : 'spento', dur: ore(f.n * f.s / 60), aria: f.lab + (f.st ? ' per le stelle' : '') + (f.on ? ', acceso, ' + f.n + ' pose da ' + f.s + ' s' : ', spento'),
-          bg: f.on ? 'var(--carta-2)' : 'transparent', bd: f.on ? 'inset 0 0 0 1.5px ' + f.c : 'inset 0 0 0 1.5px var(--linea)', fg: f.on ? 'var(--testo)' : 'var(--tenue)', premuto: String(f.on),
+          premuto: String(f.on),
           fatto: f.on && f.ok >= f.n, adesso: false, conto: f.ok + '/' + f.n, bar: f.n ? Math.round(f.ok / f.n * 100) + '%' : '0%' }));
         const on = fil.filter(f => f.on), righe = (on.length || 1);
         const strisce = on.length > 1 ? 'repeating-linear-gradient(90deg,' + on.map((f, i) => f.c + ' ' + i * 5 + 'px ' + (i + 1) * 5 + 'px').join(',') + ')' : (on[0] ? on[0].c : 'var(--linea)');

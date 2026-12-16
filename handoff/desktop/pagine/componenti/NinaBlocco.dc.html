@@ -7,24 +7,24 @@
 </head>
 <body>
 <x-dc>
-<div style="--nina-blocco-border-top:{{ bordo }}" class="al-c-nina-blocco__blocco-1">
-<a href="#" onClick="{{ b.apri }}" aria-expanded="{{ aperto }}" aria-controls="{{ b.idD }}" style="--nina-blocco-grid-template-columns:{{ cols }};--nina-blocco-cursor:{{ cur }}" class="al-c-nina-blocco__griglia-1">
-<span class="al-c-nina-blocco__testo-1">{{ b.a }}<br>→ {{ b.b }}</span>
-<span class="al-c-nina-blocco__colonna-1"><span class="al-c-nina-blocco__riga-1"><b class="al-c-nina-blocco__testo-2">{{ b.n }}</b><span class="al-c-nina-blocco__testo-3">{{ b.c }}</span><sc-if value="{{ b.statoL }}" hint-placeholder-val="{{ false }}"><span style="--nina-blocco-color:{{ b.statoC }}" class="al-c-nina-blocco__riga-2"><sc-if value="{{ b.statoI }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaIcona" nome="{{ b.statoI }}" dim="{{ 12 }}" hint-size="12px,12px"></dc-import></sc-if>{{ b.statoL }}</span></sc-if></span>
-<sc-if value="{{ piano }}" hint-placeholder-val="{{ true }}"><span class="al-c-nina-blocco__testo-4">{{ b.piano }}</span></sc-if>
+<div class="{{ cls }}">
+<a href="#" onClick="{{ b.apri }}" aria-expanded="{{ aperto }}" aria-controls="{{ b.idD }}" class="al-c-nina-blocco__griglia-1" data-largo="{{ largo }}" data-corso="{{ corsoS }}">
+<span class="al-testo al-testo--testo al-testo--tenue">{{ b.a }}<br>→ {{ b.b }}</span>
+<span class="al-colonna al-spazio-3 al-riducibile"><span class="al-c-nina-blocco__riga-1"><b class="al-testo al-testo--grande al-testo--forte">{{ b.n }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ b.c }}</span><sc-if value="{{ b.statoL }}" hint-placeholder-val="{{ false }}"><span class="{{ statoCls }}">{{ b.statoL }}</span></sc-if></span>
+<sc-if value="{{ piano }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--testo">{{ b.piano }}</span></sc-if>
 <sc-if value="{{ corso }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaAvanzamento" righe="{{ b.avanz }}" forma="riga" hint-size="100%,20px"></dc-import></sc-if>
-<sc-for list="{{ avv }}" as="w" hint-placeholder-count="0"><span class="al-c-nina-blocco__riga-3"><b aria-hidden="true">!</b><span><b class="al-c-nina-blocco__testo-5">{{ w.t }}</b> {{ w.s }}</span></span></sc-for></span>
-<span aria-hidden="true" class="al-c-nina-blocco__riga-4"><sc-if value="{{ chev }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/NinaIcona" nome="{{ chev }}" dim="{{ 16 }}" hint-size="16px,16px"></dc-import></sc-if></span></a>
-<sc-if value="{{ aperto }}" hint-placeholder-val="{{ false }}"><div id="{{ b.idD }}" style="display:flex;flex-direction:column;gap:16px;padding:0 0 20px {{ rientro }}">
-<span class="al-c-nina-blocco__testo-6">{{ b.perche }}</span>
-<sc-for list="{{ b.fasce }}" as="fa" hint-placeholder-count="1"><div class="al-c-nina-blocco__colonna-2">
-<span class="al-c-nina-blocco__riga-1"><b class="al-c-nina-blocco__testo-7">{{ fa.fascia }}</b><span class="al-c-nina-blocco__testo-3">{{ fa.m }}</span></span>
-<div role="group" aria-label="Filtri della fascia {{ fa.fascia }}, a giro" class="al-c-nina-blocco__riga-5"><sc-for list="{{ fa.fil }}" as="f" hint-placeholder-count="4"><button type="button" aria-pressed="{{ f.premuto }}" aria-label="{{ f.aria }}" onClick="{{ f.tog }}" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;padding:6px 14px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;text-align:left;background:{{ f.bg }};box-shadow:{{ f.bd }};color:{{ f.fg }}"><span class="al-c-nina-blocco__riga-6"><i aria-hidden="true" style="--nina-blocco-background:{{ f.c }};--nina-blocco-opacity:{{ f.op }}" class="al-c-nina-blocco__blocco-2"></i>{{ f.lab }}<sc-if value="{{ f.st }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaIcona" nome="stella" dim="{{ 12 }}" colore="currentColor" hint-size="12px,12px"></dc-import></sc-if></span><span class="al-c-nina-blocco__testo-8">{{ f.pose }}</span></button></sc-for></div>
-<span class="al-c-nina-blocco__testo-3">{{ fa.sint }} · a giro: 3 pose per filtro, poi il filtro più indietro; dithering dopo ogni posa.</span>
+<sc-for list="{{ avv }}" as="w" hint-placeholder-count="0"><dc-import name="componenti/Avviso" tipo="riga" segno="!" titolo="{{ w.t }}" testo="{{ w.s }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,46px"></dc-import></sc-for></span>
+<sc-if value="{{ chev }}" hint-placeholder-val="{{ true }}"><svg class="al-icona al-testo--tenue" aria-hidden="true"><use sc-camel-href="{{ chev }}"></use></svg></sc-if></a>
+<sc-if value="{{ aperto }}" hint-placeholder-val="{{ false }}"><div id="{{ b.idD }}" class="al-colonna al-spazio-5 al-c-nina-blocco__dentro" data-largo="{{ largo }}">
+<span class="al-testo al-testo--piccolo al-testo--tenue">{{ b.perche }}</span>
+<sc-for list="{{ b.fasce }}" as="fa" hint-placeholder-count="1"><div class="al-colonna al-spazio-4">
+<span class="al-c-nina-blocco__riga-1"><b class="al-testo al-testo--medio al-testo--forte">{{ fa.fascia }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ fa.m }}</span></span>
+<div role="group" aria-label="Filtri della fascia {{ fa.fascia }}, a giro" class="al-scelta al-scelta--pillole"><sc-for list="{{ fa.fil }}" as="f" hint-placeholder-count="4"><a href="#" class="al-scelta__voce" role="checkbox" aria-checked="{{ f.premuto }}" aria-label="{{ f.aria }}" onClick="{{ f.tog }}"><i class="al-legenda__pallino" aria-hidden="true" style="--legenda-colore:{{ f.c }}"></i>{{ f.lab }}<sc-if value="{{ f.st }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/NinaIcona" nome="stella" dim="{{ 12 }}" colore="currentColor" hint-size="12px,12px"></dc-import></sc-if><span class="al-scelta__conto">{{ f.pose }}</span></a></sc-for></div>
+<span class="al-testo al-testo--piccolo al-testo--tenue">{{ fa.sint }} · a giro: 3 pose per filtro, poi il filtro più indietro; dithering dopo ogni posa.</span>
 </div></sc-for>
-<div class="al-c-nina-blocco__riga-7"><span>Gain 100</span><span>Offset 50</span><span>Binning 1×1</span><span>Dithering ogni posa · da Impostazioni › N.I.N.A.</span><span>Autofocus con L, offset di fuoco OIII +5, R +7, G +11, B +30</span><a href="#" onClick="{{ no }}" class="al-c-nina-blocco__testo-9">Cambia…</a></div>
-<div class="al-c-nina-blocco__riga-8"><label class="al-c-nina-blocco__riga-9">Cambio target alle <input class="al-campo al-c-nina-blocco__blocco-3" value="{{ b.b }}" onChange="{{ no }}"></label><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Dividi in due fasce…</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo al-c-nina-blocco__blocco-4">Salta {{ b.n }}</a></div>
-<span class="al-c-nina-blocco__testo-10">Quello che cambi è tuo: AstroLog avvisa se va contro le sue regole, ma non blocca.</span>
+<div class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue al-c-nina-blocco__riga-7"><span>Gain 100</span><span>Offset 50</span><span>Binning 1×1</span><span>Dithering ogni posa · da Impostazioni › N.I.N.A.</span><span>Autofocus con L, offset di fuoco OIII +5, R +7, G +11, B +30</span><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo">Cambia…</a></div>
+<div class="al-riga al-spazio-4 al-c-nina-blocco__riga-8"><label class="al-riga al-spazio-3 al-testo al-testo--testo">Cambio target alle <input class="al-campo al-campo--numero al-c-nina-blocco__ora" value="{{ b.b }}" onChange="{{ no }}"></label><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--contorno">Dividi in due fasce…</a><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo al-c-nina-blocco__blocco-4">Salta {{ b.n }}</a></div>
+<span class="al-testo al-testo--nota al-testo--tenue">Quello che cambi è tuo: AstroLog avvisa se va contro le sue regole, ma non blocca.</span>
 </div></sc-if>
 </div>
 </x-dc>
@@ -34,9 +34,10 @@
 // In corso: l'avanzamento per filtro. I pulsanti dei filtri chiamano f.tog, la riga b.apri: li da' la pagina.
 class Component extends DCLogic {
   renderVals() { const p = this.props, b = p.b || { fasce: [], avv: [], avanz: [] }, st = p.stato || 'chiuso', corso = st === 'in corso', aperto = st === 'aperto', no = e => e && e.preventDefault && e.preventDefault();
-    return { b: { ...b, apri: b.apri || no, fasce: (b.fasce || []).map(fa => ({ ...fa, fil: fa.fil.map(f => ({ ...f, tog: f.tog || no, op: f.on ? 1 : 0.45 })) })) }, no, corso, aperto, piano: !corso,
-      avv: corso && !b.inCorso ? [] : (b.avv || []), chev: corso ? '' : aperto ? 'giu' : 'destra', cur: corso ? 'default' : 'pointer', bordo: p.primo ? 'none' : '1px solid var(--linea)',
-      cols: (p.largo ? '120px' : '100px') + ' minmax(0,1fr) 24px', rientro: p.largo ? '132px' : '112px' }; }
+    const statoCls = { fatto: 'al-pillola al-pillola--buona al-pillola--piccola', adesso: 'al-pillola al-pillola--scelta al-pillola--piccola' }[b.statoL] || 'al-testo al-testo--piccolo al-testo--tenue';
+    return { b: { ...b, apri: b.apri || no, fasce: (b.fasce || []).map(fa => ({ ...fa, fil: fa.fil.map(f => ({ ...f, tog: f.tog || no })) })) }, no, corso, corsoS: String(corso), aperto, piano: !corso, statoCls,
+      avv: corso && !b.inCorso ? [] : (b.avv || []), chev: corso ? '' : aperto ? '#ico-giu' : '#ico-destra', cls: p.primo ? 'al-c-nina-blocco__blocco-1' : 'al-separato al-separato--riga al-c-nina-blocco__blocco-1',
+      largo: String(!!p.largo), modo: p.modo || 'scuro', accento: p.accento || '' }; }
 }
 </script>
 </body>
