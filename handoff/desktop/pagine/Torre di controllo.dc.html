@@ -66,9 +66,9 @@ class Component extends DCLogic {
   componentDidUpdate() { if (this.state.mini && !this._esc) { this._esc = e => { if (e.key === 'Escape') this.setState({ mini: null }); }; window.addEventListener('keydown', this._esc); } if (!this.state.mini && this._esc) { window.removeEventListener('keydown', this._esc); this._esc = null; } }
   componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
   componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati && window.ALgrafico; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'grafico.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   renderVals() { const st = this.props.stato || 'tre postazioni', r = this.renderVals0(st); return { ...r, appSt: st === "errore dell'app" ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
@@ -155,7 +155,7 @@ class Component extends DCLogic {
       if (k === 'alt') { for (let h = x0; h <= x1 + 1e-6; h += 0.1) pts.push([X(h), Y(Math.max(0, altDi(sm, h)), 0, 90)]); const d = 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
         const fat = pts.filter(p => p[0] >= X(sm.ini) && p[0] <= X(fin)), dF = fat.length ? 'M' + fat.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') : '';
         const kids = [...asse(0, 90, v => v + '°'), ce('line', { key: 'lim', x1: 0, x2: W, y1: Y(30, 0, 90), y2: Y(30, 0, 90), stroke: 'var(--tenue)', strokeDasharray: '4 4', strokeWidth: 1, vectorEffect: 'non-scaling-stroke' }), ce('text', { key: 'liml', x: W - 2, y: Y(30, 0, 90) - 3, fontSize: 'var(--t-nota)', fill: 'var(--tenue)', textAnchor: 'end' }, 'limite 30°'),
-          ce('path', { key: 'c', d, fill: 'none', stroke: 'var(--tenue)', strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' }), dF ? ce('path', { key: 'f', d: dF, fill: 'none', stroke: 'var(--testo)', strokeWidth: 2.5, vectorEffect: 'non-scaling-stroke' }) : null,
+          ...ALgrafico.linea({ key: 'c', d, c: 'var(--tenue)', principale: false, anima: 'nessuna' }), ...(dF ? ALgrafico.linea({ key: 'f', d: dF, c: 'var(--testo)', w: 2.5, anima: 'nessuna' }) : []),
           q.n !== 'Sud' ? ce('line', { key: 'flip', x1: X(sm.tr % 24), x2: X(sm.tr % 24), y1: 0, y2: Hh - 14, stroke: 'var(--tenue)', strokeDasharray: '2 3', vectorEffect: 'non-scaling-stroke' }) : null, q.n !== 'Sud' ? ce('text', { key: 'flipl', x: X(sm.tr % 24) + 3, y: Hh - 18, fontSize: 'var(--t-nota)', fill: 'var(--tenue)' }, 'flip') : null, stato === 'notte finita' ? null : ora('a')];
         return { t: 'Altezza di ' + q.ogg + ' stanotte', el: svg('alt' + q.n, kids, 'Curva dell’altezza'), x: 'culmina a ' + Math.round(altDi(sm, sm.tr % 24)) + '° alle ' + hl(sm.tr % 24) + (q.n !== 'Sud' ? ' · flip' : '') }; }
       // Guida come PHD2: RA in blu, Dec in rosso, separate (lo stato manda guide_rms_ra_arcsec e guide_rms_dec_arcsec)

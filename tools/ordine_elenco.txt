@@ -7786,7 +7786,6 @@ tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/p
 tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/componenti/SezioneServizi.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/componenti/Striscia.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Dashboard.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Dashboard.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Misure dei frame.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Piano della notte.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Planner Cielo senza carta.dc.html	markup
@@ -7817,7 +7816,6 @@ tavole-copie	handoff/desktop/pagine/Notti stati.dc.html | handoff/desktop/pagine
 tavole-copie	handoff/desktop/pagine/Notti stati.dc.html | handoff/desktop/pagine/Riepilogo stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Piano della notte.dc.html | handoff/desktop/pagine/Progetti.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Planner Cielo senza carta.dc.html | handoff/desktop/pagine/Progetti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Planner Cielo senza carta.dc.html | handoff/desktop/pagine/Torre di controllo.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Ricerca NINA A.dc.html | handoff/desktop/pagine/Ricerca NINA B.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Ricerca NINA A.dc.html | handoff/desktop/pagine/Ricerca NINA B.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Ricerca NINA A.dc.html | handoff/desktop/pagine/Stanotte NINA riquadro.dc.html	markup

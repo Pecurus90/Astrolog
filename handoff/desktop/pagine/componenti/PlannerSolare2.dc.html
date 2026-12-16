@@ -166,7 +166,7 @@ class Component extends DCLogic {
     for (const v of Object.values(o)) if (v && typeof v === 'object' && !(typeof Element !== 'undefined' && v instanceof Element)) this.pillEs(v, P, d + 1); }
   renderVals() {
     const ce = React.createElement, p = this.props;
-    if (!window.AL) return { pronto: false };
+    if (!window.AL || !window.ALgrafico) return { pronto: false };
     const tel = p.formato === 'telefono', L = tel ? { tel: 'true', centra: '◎', cPad: '0', f: 'telefono', b36: '44px', b34: '44px', b32: '44px', b30: '44px', b28: '44px', r44: '44px', b40: '44px', s12: 'auto', s4: 'auto', grid: 'minmax(0,1fr)', gap: 'var(--s-4)', mapH: '380px' } : { desk: 'true', centra: 'Centra', cPad: 'var(--s-5)', f: 'desktop', b36: '36px', b34: '34px', b32: '32px', b30: '30px', b28: '28px', r44: 'auto', b40: '40px', s12: 'span 12', s4: 'span 4', grid: 'repeat(12,minmax(0,1fr))', gap: 'var(--s-5)', mapH: '460px' };
     const t = AL.tema(p.modo, p.accento), tm = AL.tema('scuro', p.accento), R = Math.PI / 180;
     const P = { corpo: 'luna', rot: 0, x: 1, mos: false, ov: 20, mm: 'intera', zona: null, sole: 'bianca', dt: 0, zoom: 1, pan: [0, 0], fil: 'nessuno', x: 1, sensOpen: false, nome: null, ...(p.preset || {}) };
@@ -393,20 +393,17 @@ class Component extends DCLogic {
       ce('div', { style: { position: 'relative', height: 120 } },
         ['90°', '45°', '0°'].map((l, kk) => ce('span', { key: l, style: { position: 'absolute', left: 0, top: [5, 51.25, 97.5][kk] + '%', transform: 'translateY(-50%)', fontSize: 'var(--t-nota)', color: t.muted } }, l)),
         ce('div', { onMouseMove: mvC, onMouseLeave: () => set({ hov: null }), onClick: clkC, role: 'img', 'aria-label': 'Altezza di ' + nomeC + ' dalle ' + fh(T0c) + ' alle ' + fh(T0c + 14) + '. Clic per portare l\u0027ora lì.', style: { position: 'absolute', left: 32, right: 0, top: 0, bottom: 0, cursor: 'crosshair' } },
-          ce('svg', { viewBox: '0 0 1000 200', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
-            (() => { const out = []; let s0 = 0; for (let i = 1; i <= NC - 1; i++) { const l0 = lvC(Tc(s0) + 0.125); if (i === NC - 1 || lvC(Tc(i) + 0.125) !== l0) { out.push(ce('rect', { key: 'b' + s0, x: Xc(s0), y: 0, width: Xc(i) - Xc(s0), height: 200, fill: t.band.c, fillOpacity: t.band.o[l0] })); s0 = i; } } return out; })(),
-            [10, 102.5, 195].map(y => ce('line', { key: y, x1: 0, x2: 1000, y1: y, y2: y, stroke: t.muted, strokeOpacity: 0.25, vectorEffect: 'non-scaling-stroke', strokeDasharray: '2 4' })),
-            ce('path', { d: vals.map((v, i) => (i ? 'L' : 'M') + Xc(i).toFixed(1) + ' ' + yC(minAt(Tc(i))).toFixed(1)).join(' '), fill: 'none', stroke: t.text, strokeOpacity: 0.6, strokeDasharray: '6 4', vectorEffect: 'non-scaling-stroke' }),
-            ce('path', { key: 'c' + corpo + T0c + Math.round(dt), pathLength: 1, strokeDasharray: 1, style: { animation: 'alDraw .8s cubic-bezier(.3,.6,.2,1) both' }, d: pathC(), fill: 'none', stroke: isSun ? AL.SOLE : t.accent, strokeWidth: 1.75, vectorEffect: 'non-scaling-stroke', strokeLinejoin: 'round' }),
-            ce('path', { key: 'k' + corpo + T0c + Math.round(dt), pathLength: 1, strokeDasharray: 1, style: { animation: 'alDraw .8s cubic-bezier(.3,.6,.2,1) .15s both' }, d: pathC(okC), fill: 'none', stroke: isSun ? AL.SOLE : t.accent, strokeWidth: 4, vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' }),
+          ALgrafico.svg(undefined, [
+            ALgrafico.fondo((() => { const edges = [0], lvl = []; let s0 = 0; for (let i = 1; i <= NC - 1; i++) { const l0 = lvC(Tc(s0) + 0.125); if (i === NC - 1 || lvC(Tc(i) + 0.125) !== l0) { lvl.push(l0); edges.push(Xc(i)); s0 = i; } } return { edges, lvl }; })()),
+            ce('path', { key: 'min', d: vals.map((v, i) => (i ? 'L' : 'M') + Xc(i).toFixed(1) + ' ' + yC(minAt(Tc(i))).toFixed(1)).join(' '), fill: 'none', stroke: t.text, strokeOpacity: 0.6, strokeDasharray: '6 4', vectorEffect: 'non-scaling-stroke' }),
+            ALgrafico.linea({ key: 'c' + corpo + T0c + Math.round(dt), d: pathC(), c: isSun ? AL.SOLE : t.accent }),
+            ALgrafico.linea({ key: 'k' + corpo + T0c + Math.round(dt), d: pathC(okC), c: isSun ? AL.SOLE : t.accent, w: 4, ritardo: 0.15 }),
             iNow != null ? ce('line', { x1: Xc(iNow), x2: Xc(iNow), y1: 0, y2: 200, stroke: t.text, strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' }) : null,
-            iBest != null ? ce('line', { x1: Xc(iBest), x2: Xc(iBest), y1: 0, y2: 200, stroke: isSun ? AL.SOLE : t.accent, strokeWidth: 2, strokeDasharray: '3 3', vectorEffect: 'non-scaling-stroke' }) : null),
+            iBest != null ? ce('line', { x1: Xc(iBest), x2: Xc(iBest), y1: 0, y2: 200, stroke: isSun ? AL.SOLE : t.accent, strokeWidth: 2, strokeDasharray: '3 3', vectorEffect: 'non-scaling-stroke' }) : null]),
           gT.map(T => { const xc = (T - T0c) / 14 * 100, w = 100 / 60 / 14 * 100; return ce('a', { key: 'gr' + T.toFixed(2), href: '#', 'aria-label': 'Macchia Rossa al meridiano alle ' + fh(T) + ': porta l\u0027ora lì', onClick: ev => { ev.preventDefault(); ev.stopPropagation(); set({ dt: dt + (T - ora) / 24, hov: null, nome: null }); },
             style: { position: 'absolute', top: 0, bottom: 0, left: xc + '%', width: 'max(44px, ' + w + '%)', transform: 'translateX(-50%)', background: AL.rgba(t.accent, 0.16), boxShadow: 'inset 0 0 0 1px ' + AL.rgba(t.accent, 0.5), borderRadius: 8, display: 'flex', justifyContent: 'center', alignItems: 'flex-end', paddingBottom: 3, boxSizing: 'border-box', fontSize: 'var(--t-nota)', fontWeight: 700, color: t.text, zIndex: 1 } }, fh(T)); }),
-          ce('span', { style: { position: 'absolute', left: xP + '%', top: 0, bottom: 0, borderLeft: '1.5px dashed ' + t.muted, pointerEvents: 'none', transition: 'left .16s ease-out' } }),
-          vals[ix] >= 0 ? ce('span', { style: { position: 'absolute', left: xP + '%', top: (yC(vals[ix]) / 2) + '%', width: 0, height: 0, pointerEvents: 'none', transition: 'left .16s ease-out, top .16s ease-out' } },
-            ce('span', { style: { position: 'absolute', left: -10, top: -10, width: 20, height: 20, borderRadius: '50%', background: isSun ? AL.SOLE : t.accent, opacity: 0.22 } }),
-            ce('span', { style: { position: 'absolute', left: -5, top: -5, width: 10, height: 10, borderRadius: '50%', background: AL.BIANCO, boxShadow: '0 0 0 2px ' + (isSun ? AL.SOLE : t.accent) } })) : null,
+          ALgrafico.cursore(xP),
+          vals[ix] >= 0 ? ALgrafico.punto(xP, yC(vals[ix]) / 2, isSun ? AL.SOLE : t.accent, 0) : null,
           ce('div', { className: 'al-riquadro al-riquadro--lista', role: 'tooltip', style: { position: 'absolute', top: 2, left: xP + '%', transform: flipC ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)', transition: 'left .16s ease-out', zIndex: 2 } },
             ce('b', { style: { fontWeight: 600 } }, 'alle ' + (hov == null && iNow != null ? fh(ora) + ' · adesso' : fh(Tc(ix)))),
             ce('span', null, b0[0] + ' ' + (vals[ix] < 0 ? 'sotto l\u0027orizzonte' : Math.round(vals[ix]) + '°')),

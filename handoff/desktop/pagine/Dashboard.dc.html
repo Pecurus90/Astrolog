@@ -163,9 +163,9 @@ class Component extends DCLogic {
   componentWillUnmount() { this._alw && clearInterval(this._alw); this._mo && this._mo.disconnect(); this._io && this._io.disconnect(); window.removeEventListener('beforeprint', this._bp); window.removeEventListener('resize', this._rs); }
   componentDidUpdate() { this._scan && this._scan(); }
   // Token e soglie stanno in componenti/tema.js e componenti/soglie.js
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati && window.ALgrafico; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'grafico.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
@@ -325,20 +325,14 @@ class Component extends DCLogic {
     const PADL = tel ? 28 : 36, CH = tel ? 180 : 220, TWv = tel ? TW.filter((b, k) => [0, 3, 4, 7].includes(k)) : TW;
     const twLabels = ce('div', { style: { position: 'absolute', left: PADL, right: 0, top: 0, height: 34, pointerEvents: 'none' } }, TWv.map((b, k) => ce('span', { key: k, style: { position: 'absolute', left: b.x / 10 + '%', top: k % 2 ? 17 : 0, transform: 'translateX(-50%)', fontSize: 'var(--t-nota)', color: t.hMu, whiteSpace: 'nowrap', fontWeight: b.strong ? 600 : 400 } }, b.l)));
     const DRAW = { pathLength: 1, strokeDasharray: 1, style: { animation: 'alDraw .8s cubic-bezier(.3,.6,.2,1) both' } }, FADE = d => ({ style: { animation: 'alFade .6s ease-out ' + (d || 0) + 's both' } });
-    const svg = ce('svg', { key: view + '-' + uid, viewBox: '0 0 1000 200', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
-      ce('defs', null, ce('linearGradient', { id: pid, x1: 0, y1: 0, x2: 0, y2: 1 }, ce('stop', { offset: '0%', stopColor: prim.c, stopOpacity: 0.32 }), ce('stop', { offset: '100%', stopColor: prim.c, stopOpacity: 0 }))),
-      lvl.map((l, k) => ce('rect', { key: 'b' + k, x: edges[k], y: 0, width: edges[k + 1] - edges[k], height: 200, fill: t.band.c, fillOpacity: t.band.o[l] })),
-      TW.map(b => ce('line', { key: 't' + b.x, x1: b.x, x2: b.x, y1: 0, y2: 200, stroke: t.hMu, strokeOpacity: 0.45, vectorEffect: 'non-scaling-stroke', strokeDasharray: '1 3' })),
-      [10, 102.5, 195].map(y => ce('line', { key: y, x1: 0, x2: 1000, y1: y, y2: y, stroke: t.hMu, strokeOpacity: 0.25, vectorEffect: 'non-scaling-stroke', strokeDasharray: '2 4' })),
-      S.meteo ? ce('path', { d: areaOf(prim.vals, cv.vmax), fill: 'url(#' + pid + ')', ...FADE(.35) }) : null,
-      cv.series.map((s, k) => ce('path', { key: 'g' + k, ...FADE(.4), d: pathOf(s.vals, cv.vmax), fill: 'none', stroke: s.c, strokeWidth: k === 0 ? 6 : 4, strokeOpacity: 0.14, vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round', strokeLinejoin: 'round' })),
+    const G = ALgrafico;
+    const svg = G.svg(view + '-' + uid, [G.fondo({ edges, lvl, TW }),
+      S.meteo ? G.area({ id: pid, d: areaOf(prim.vals, cv.vmax), c: prim.c }) : null,
       view === 'progetti' ? ce('line', { x1: 0, x2: 1000, y1: yOf(AMIN, 90), y2: yOf(AMIN, 90), stroke: t.hFg, strokeOpacity: 0.55, vectorEffect: 'non-scaling-stroke', strokeDasharray: '6 4' }) : null,
       view === 'progetti' && S.meteo && !S.coperta ? cv.series.map((s, k) => ce('path', { key: 'u' + k, ...FADE(.6), d: pathOf(s.vals.map((v, i) => v >= AMIN && i >= 12 && i <= 47 ? v : -1), 90), fill: 'none', stroke: s.c, strokeWidth: 3.5, vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' })) : null,
-      cv.series.map((s, k) => ce('path', { key: 'l' + k, ...(s.dash ? FADE(.2) : DRAW), d: pathOf(s.vals, cv.vmax), fill: 'none', stroke: s.c, strokeWidth: k === 0 ? 1.75 : 1.25, ...(s.dash ? { strokeDasharray: '4 4' } : {}), vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round', strokeLinejoin: 'round' })));
+      cv.series.map((s, k) => G.linea({ key: 'l' + k, d: pathOf(s.vals, cv.vmax), c: s.c, principale: k === 0, alone: true, tratteggio: s.dash }))]);
     const left = idx / (N - 1) * 100, flip = idx > N * 0.6;
-    const dots = cv.series.map((s, k) => s.vals[idx] < 0 ? null : ce('span', { key: k, style: { position: 'absolute', left: left + '%', top: (yOf(s.vals[idx], cv.vmax) / 2) + '%', width: 0, height: 0, pointerEvents: 'none', zIndex: k === 0 ? 2 : 1, transition: 'left .16s ease-out, top .16s ease-out' } },
-      ce('span', { style: { position: 'absolute', left: -11, top: -11, width: 22, height: 22, borderRadius: '50%', background: s.c, opacity: 0.22 } }),
-      ce('span', { style: { position: 'absolute', left: -5.5, top: -5.5, width: 11, height: 11, borderRadius: '50%', background: 'var(--punto-chiaro)', boxShadow: '0 0 0 2px ' + s.c + ', 0 0 10px ' + s.c } })));
+    const dots = cv.series.map((s, k) => s.vals[idx] < 0 ? null : G.punto(left, yOf(s.vals[idx], cv.vmax) / 2, s.c, k, k === 0));
     const tip = ce('div', { className: 'al-riquadro al-riquadro--lista', role: 'tooltip', style: { position: 'absolute', top: tel ? -38 : 4, left: tel ? 0 : left + '%', transform: tel ? 'translateY(-100%)' : flip ? 'translateX(calc(-100% - 14px))' : 'translateX(14px)', zIndex: 3, transition: tel ? 'none' : 'left .16s ease-out' } },
       ce('b', { style: { fontWeight: 600, fontSize: 'var(--t-piccolo)' } }, 'alle ' + fmtT(idx)),
       cv.series.map((s, k) => ce('span', { key: k, style: { display: 'flex', alignItems: 'center', gap: 8 } }, ce('i', { style: { width: 8, height: 8, borderRadius: '50%', background: s.c, boxShadow: '0 0 0 1px ' + t.tipFg + '33' } }), ce('span', { style: { flex: 1 } }, s.n), ce('b', { style: { fontWeight: 600, marginLeft: 12 } }, s.fmt(idx)))));
@@ -351,7 +345,7 @@ class Component extends DCLogic {
     const chart = ce('div', { style: { position: 'relative', paddingTop: 34 } }, twLabels, ce('div', { style: { position: 'relative', height: CH } },
       cv.ylab.map((l, k) => ce('span', { key: l, style: { position: 'absolute', left: 0, top: [5, 51.25, 97.5][k] + '%', transform: 'translateY(-50%)', fontSize: 'var(--t-nota)', color: t.hMu } }, l)),
       ce('div', { onMouseMove: onMove, onTouchStart: onMove, onTouchMove: onMove, onKeyDown: onKey, onFocus: () => set({ cf: true, hover: this.state.hover ?? cv.def }), onBlur: () => set({ cf: false }), tabIndex: 0, role: 'slider', 'aria-label': chartDesc, 'aria-valuemin': 0, 'aria-valuemax': N - 1, 'aria-valuenow': idx, 'aria-valuetext': valText, style: { position: 'absolute', left: PADL, right: 0, top: 0, bottom: 0, cursor: 'crosshair', touchAction: 'pan-y', outline: this.state.cf ? '2px solid ' + t.hFg : 'none', outlineOffset: 6, borderRadius: 8 } }, svg,
-        ce('span', { style: { position: 'absolute', left: left + '%', top: 0, bottom: 0, borderLeft: '1.5px dashed ' + t.hMu, pointerEvents: 'none', transition: 'left .16s ease-out' } }), dots,
+        G.cursore(left), dots,
         !tel && view === 'progetti' && S.meteo && !S.coperta ? ce('span', { style: { position: 'absolute', right: 4, top: 'calc(' + (yOf(AMIN, 90) / 2) + '% - 18px)', fontSize: 'var(--t-nota)', color: t.hFg, opacity: 0.8 } }, 'sopra ' + AMIN + '° · tratto spesso = ore visibili') : null, tel && this.state.hover == null ? null : tip)),
       // Fascia della ripresa sotto l'asse: piena = banda larga, tratteggiata = solo banda stretta
       view === 'notte' ? ce('div', { 'aria-hidden': true, style: { position: 'relative', height: 20, margin: '8px 0 0 ' + PADL + 'px' } }, trR.map((s, k) => { const x0 = s.a / (N - 1) * 100, x1 = s.b / (N - 1) * 100, lg = s.tipo === 'larga';
@@ -399,19 +393,15 @@ class Component extends DCLogic {
 
     // Prossime notti, stessa grammatica del grafico grande
     const mEdges = edges, mLvl = lvl, yq = v => 46 - v / 100 * 42;
-    const mb = dk ? { c: AL.BIANCO, o: [0.10, 0.07, 0.045, 0.02, 0] } : { c: t.text, o: [0, 0.03, 0.06, 0.09, 0.12] };
     const next = nextRaw.map((n, j) => {
       // Luna come in Meteo (transito, declinazione, fase): da qui la ripresa
       const q = NQ[j], ma = alt([8.3, 9.1, 9.9][j], [22.5, 21, 19.5][j]), rise = ['00:10', '00:34', '01:30'][j], lN = SO.lunaNotte([52, 43, 34][j], H.map((_, h) => ma[h * 4 + 2]), 3, 11, hOra), rN = lN ? { tipo: lN.tipo, testo: lN.breve } : null;
       let sum = 0, cnt = 0; for (let i = 12; i <= 47; i++) { sum += q[i]; cnt++; }
       const avg = Math.round(sum / cnt), gid = 'mq-' + uid + j;
-      const s2 = ce('svg', { viewBox: '0 0 1000 48', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
-        ce('defs', null, ce('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, ce('stop', { offset: '0%', stopColor: t.spark, stopOpacity: 0.32 }), ce('stop', { offset: '100%', stopColor: t.spark, stopOpacity: 0 }))),
-        mLvl.map((l, i) => ce('rect', { key: i, x: mEdges[i], y: 0, width: mEdges[i + 1] - mEdges[i], height: 48, fill: mb.c, fillOpacity: mb.o[l] })),
-        [200, 842.9].map(xx => ce('line', { key: xx, x1: xx, x2: xx, y1: 0, y2: 48, stroke: t.muted, strokeOpacity: 0.5, strokeDasharray: '1 3', vectorEffect: 'non-scaling-stroke' })),
-        ce('path', { d: 'M0 46 ' + q.map((v, i) => 'L' + (i / (N - 1) * 1000).toFixed(1) + ' ' + yq(v).toFixed(1)).join(' ') + ' L1000 46 Z', fill: 'url(#' + gid + ')' }),
-        ce('path', { d: pathOf(ma.map(a => a < 0 ? -1 : a / 90 * 100), 100).replace(/([ML])([\d.]+) ([\d.]+)/g, (m0, c, xx, yy) => c + xx + ' ' + (46 - (195 - yy) / 185 * 42).toFixed(1)), fill: 'none', stroke: MOON.line, strokeWidth: 1.5, strokeDasharray: '5 4', vectorEffect: 'non-scaling-stroke' }),
-        ce('path', { d: q.map((v, i) => (i ? 'L' : 'M') + (i / (N - 1) * 1000).toFixed(1) + ' ' + yq(v).toFixed(1)).join(' '), fill: 'none', stroke: t.spark, strokeWidth: 2.5, vectorEffect: 'non-scaling-stroke', strokeLinejoin: 'round', strokeLinecap: 'round' }));
+      const s2 = G.svg(undefined, [G.fondo({ edges: mEdges, lvl: mLvl, TW: [{ x: 200 }, { x: 842.9 }] }, { h: 48, griglia: false }),
+        G.area({ id: gid, d: 'M0 46 ' + q.map((v, i) => 'L' + (i / (N - 1) * 1000).toFixed(1) + ' ' + yq(v).toFixed(1)).join(' ') + ' L1000 46 Z', c: t.spark }),
+        G.linea({ key: 'luna', d: pathOf(ma.map(a => a < 0 ? -1 : a / 90 * 100), 100).replace(/([ML])([\d.]+) ([\d.]+)/g, (m0, c, xx, yy) => c + xx + ' ' + (46 - (195 - yy) / 185 * 42).toFixed(1)), c: MOON.line, principale: false, tratteggio: true }),
+        G.linea({ key: 'q', d: q.map((v, i) => (i ? 'L' : 'M') + (i / (N - 1) * 1000).toFixed(1) + ' ' + yq(v).toFixed(1)).join(' '), c: t.spark })], { h: 48 });
       const lab = (l, p, al) => ce('span', { key: l, style: { position: 'absolute', left: p + '%', transform: al === 'l' ? 'none' : al === 'r' ? 'translateX(-100%)' : 'translateX(-50%)', whiteSpace: 'nowrap' } }, l);
       const curve = ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
         ce('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 'var(--t-nota)', color: t.muted } },
@@ -466,13 +456,12 @@ class Component extends DCLogic {
     const bx0 = (8.5 - 7) / 12.5 * 1000, bx1 = (10.5 - 7) / 12.5 * 1000;
     const slab = (l, p) => ce('span', { key: l, style: { position: 'absolute', left: p + '%', transform: p === 0 ? 'none' : p === 100 ? 'translateX(-100%)' : 'translateX(-50%)' } }, l);
     const sunChart = ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-      ce('div', { style: { position: 'relative', height: 50 } }, ce('svg', { viewBox: '0 0 1000 70', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
-        ce('defs', null, ce('linearGradient', { id: 'sq-' + uid, x1: 0, y1: 0, x2: 0, y2: 1 }, ce('stop', { offset: '0%', stopColor: sunC, stopOpacity: 0.35 }), ce('stop', { offset: '100%', stopColor: sunC, stopOpacity: 0 }))),
-        ce('rect', { x: bx0, y: 0, width: bx1 - bx0, height: 70, fill: t.text, fillOpacity: 0.07 }),
-        [bx0, bx1].map(xx => ce('line', { key: xx, x1: xx, x2: xx, y1: 0, y2: 70, stroke: t.muted, strokeOpacity: 0.6, strokeDasharray: '1 3', vectorEffect: 'non-scaling-stroke' })),
-        ce('path', { d: 'M0 66 L' + lineD(sunAltD, 50).slice(1) + ' L1000 66 Z', fill: 'url(#sq-' + modo + ')' }),
-        ce('path', { d: lineD(sunAltD, 50), fill: 'none', stroke: sunC, strokeWidth: 2.5, vectorEffect: 'non-scaling-stroke', strokeLinejoin: 'round' }),
-        ce('path', { d: lineD(seeD, 100), fill: 'none', stroke: t.spark, strokeWidth: 2, strokeDasharray: '5 4', vectorEffect: 'non-scaling-stroke' }))),
+      ce('div', { style: { position: 'relative', height: 50 } }, ALgrafico.svg(undefined, [
+        ce('rect', { key: 'fin', x: bx0, y: 0, width: bx1 - bx0, height: 70, fill: t.text, fillOpacity: 0.07 }),
+        ALgrafico.fondo({ TW: [{ x: bx0 }, { x: bx1 }] }, { h: 70, griglia: false }),
+        ALgrafico.area({ id: 'sq-' + uid, d: 'M0 66 L' + lineD(sunAltD, 50).slice(1) + ' L1000 66 Z', c: sunC }),
+        ALgrafico.linea({ key: 'sole', d: lineD(sunAltD, 50), c: sunC }),
+        ALgrafico.linea({ key: 'seeing', d: lineD(seeD, 100), c: t.spark, principale: false, tratteggio: true })], { h: 70 })),
       ce('div', { style: { position: 'relative', height: 13, fontSize: 'var(--t-nota)', color: t.muted } }, slab('07', 0), slab('10', 24), slab('13', 48), slab('16', 72), slab('19:30', 100)),
       ce('div', { style: { display: 'flex', gap: 14, fontSize: 'var(--t-nota)', color: t.muted } },
         ce('span', { style: { display: 'flex', gap: 6, alignItems: 'center' } }, ce('i', { style: { width: 14, borderTop: '2.5px solid ' + sunC } }), 'altezza del Sole, massimo 41° alle 13:18'),

@@ -381,9 +381,9 @@ class Component extends DCLogic {
   componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); this._esc = e => { const s = this.state; if (e.key !== 'Escape' || !s.inq || s.dlg || s.cerca) return; if (s.pPop) this.setState(s.pPop === 'mos' || s.pPop === 'virt' ? { pPop: null, aS: this.scalaFit({ ...s, pPop: null }, false) } : { pPop: null }); else if (this._tel && s.pFg !== 'chiuso') this.setState({ pFg: 'chiuso' }); else this.torna(); }; window.addEventListener('keydown', this._esc); this.prova(); }
   componentDidUpdate() { this.prova(); this.allinea(); this.alaChiedi(); this.dopoA(); }
   componentWillUnmount() { window.removeEventListener('resize', this._rs); window.removeEventListener('keydown', this._esc); clearInterval(this._giro); clearTimeout(this._rT); clearTimeout(this._tT); clearTimeout(this._cT); this._alw && clearInterval(this._alw); this.motore && this.motore.distruggi(); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALdati && window.ALcielo && window.ALcupola; if (ok()) return true;
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALdati && window.ALcielo && window.ALcupola && window.ALgrafico; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'dati-cielo.js', 'cupola.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); s.async = false; document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'dati-cielo.js', 'cupola.js', 'grafico.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); s.async = false; document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   prova() {

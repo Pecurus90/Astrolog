@@ -99,9 +99,9 @@ class Component extends DCLogic {
   componentWillUnmount() { this._alw && clearInterval(this._alw); this._mo && this._mo.disconnect(); this._io && this._io.disconnect(); window.removeEventListener('beforeprint', this._bp); window.removeEventListener('resize', this._rs); document.removeEventListener('mousedown', this._down); document.removeEventListener('keydown', this._key); }
   componentDidUpdate() { this._scan && this._scan(); }
   // Token e soglie stanno in componenti/tema.js e componenti/soglie.js
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati && window.ALgrafico; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'grafico.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
@@ -502,9 +502,8 @@ class Component extends DCLogic {
     const wipe = (gk, delay, kids) => ce('g', { key: gk, style: { animation: 'alFade .6s ease-out ' + delay + 's both' } }, kids);
     const FADE = d => ({ style: { animation: 'alFade .5s ease-out ' + (d || 0) + 's both' } });
     const els = [], over = [];
-    BANDS.lvl.forEach((l, k) => els.push(ce('rect', { key: 'b' + k, x: BANDS.edges[k], y: 0, width: BANDS.edges[k + 1] - BANDS.edges[k], height: 200, fill: t.band.c, fillOpacity: t.band.o[l] })));
-    BANDS.TW.forEach(b => els.push(ce('line', { key: 't' + b.x, x1: b.x, x2: b.x, y1: 0, y2: 200, stroke: t.hMu, strokeOpacity: 0.45, vectorEffect: 'non-scaling-stroke', strokeDasharray: '1 3' })));
-    [10, 102.5, 195].forEach(y => els.push(ce('line', { key: 'g' + y, x1: 0, x2: 1000, y1: y, y2: y, stroke: t.hMu, strokeOpacity: 0.25, vectorEffect: 'non-scaling-stroke', strokeDasharray: '2 4' })));
+    const G = ALgrafico;
+    els.push(...G.fondo(BANDS));
     if (body) els.push(wipe('body-' + key, 0.1, ce('path', { d: pathQ(body.alt.map(a => a < 0 ? null : a / 90 * 100), yP), fill: 'none', stroke: body.c, strokeWidth: body.w, strokeDasharray: body.dash || undefined, vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round' })));
     if (LQ && !N0.tend) {
       LC.forEach((c, k) => els.push(ce('g', { key: 'lg' + c.k + key, style: { animation: 'alFade .6s ease-out ' + (k * 0.1) + 's both' } },
@@ -515,9 +514,7 @@ class Component extends DCLogic {
         over.push(ce('span', { key: 'missl', style: { position: 'absolute', left: (i0 / (N - 1) * 100 + 1) + '%', top: 8, fontSize: 'var(--t-nota)', color: t.hFg, background: t.hBg, borderRadius: 8, padding: 'var(--s-1) var(--s-3)' } }, 'nuvole mancanti dalle ' + hh(LAY.b.findIndex(v => v == null)))); }
     }
     if (QUAL) { const qv = QUAL.map(q => q ? q.v : null), gid = 'qg-' + key.replace(/[^a-z0-9-]/gi, '');
-      els.push(ce('g', { key: 'q' + key }, ce('defs', null, ce('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, ce('stop', { offset: '0%', stopColor: t.hBar, stopOpacity: 0.24 }), ce('stop', { offset: '100%', stopColor: t.hBar, stopOpacity: 0 }))),
-        ce('path', { d: pathQ(qv, yP), fill: 'none', stroke: t.hBar, strokeWidth: 6, strokeOpacity: 0.14, vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round', style: { animation: 'alFade .6s ease-out .4s both' } }),
-        ce('path', { d: pathQ(qv, yP), fill: 'none', stroke: t.hBar, strokeWidth: 1.75, vectorEffect: 'non-scaling-stroke', strokeLinecap: 'round', strokeLinejoin: 'round', ...DRAW(0.1) }))); }
+      els.push(ce('g', { key: 'q' + key }, G.linea({ key: gid, d: pathQ(qv, yP), c: t.hBar, alone: true, ritardo: 0.1 }))); }
     // Le misure accese: l'umidita' in % a sinistra; a destra una misura col colore del giudizio e la sua parola dove cambia
     const wIn = i => i >= WA * 4 && i < (WB + 1) * 4, LVC = [ESC0[0], ESC0[1], ESC0[2], t.hMu], LVI = L => L === 'neutra' ? 3 : L;
     SER.forEach(sr => { const yf = ySer(sr), segs = [[], [], [], []], off = [], gs = [], sk = 's-' + sr.id + '-' + ni + '-' + objK + '-' + modo;
@@ -534,12 +531,10 @@ class Component extends DCLogic {
       els.push(ce('path', { key: 'sogl-' + key, d: dd, fill: 'none', stroke: t.hFg, strokeOpacity: 0.85, strokeWidth: 1.5, strokeDasharray: '6 4', vectorEffect: 'non-scaling-stroke' })); }
     if (N0.tend) { els.push(wipe('tl-' + key, 0.1, ce('line', { x1: SUN ? 102 : 200, x2: SUN ? 942 : 843, y1: yP(N0.cloud), y2: yP(N0.cloud), stroke: t.hFg, strokeWidth: 1.75, strokeDasharray: '6 5', vectorEffect: 'non-scaling-stroke' })));
       over.push(ce('span', { key: 'tlab' + key, style: { animation: 'alFade .4s ease-out .6s both', position: 'absolute', left: SUN ? '12%' : '21%', top: 'calc(' + (yP(N0.cloud) / 2) + '% - 24px)', fontSize: 'var(--t-nota)', color: t.hFg } }, SO.cieloT(N0.cloud) + ' ' + (SUN ? 'col Sole alto' : 'nel buio') + ' · senza dettaglio orario')); }
-    const svg = ce('svg', { key: key, viewBox: '0 0 1000 200', preserveAspectRatio: 'none', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' } },
-      ce('defs', null, ce('pattern', { id: 'hz-' + modo, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, ce('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: t.hMu, strokeOpacity: 0.5, strokeWidth: 1.5 }))), els);
+    const svg = G.svg(key, [ce('defs', { key: 'hz' }, ce('pattern', { id: 'hz-' + modo, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, ce('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: t.hMu, strokeOpacity: 0.5, strokeWidth: 1.5 }))), els]);
     const interactive = !!LQ && !N0.tend;
     const left = idx / (N - 1) * 100, flip = idx > N * 0.6;
-    const dotOf = (v, yf, c, k) => v == null ? null : ce('span', { key: k, style: { position: 'absolute', left: left + '%', top: (yf(v) / 2) + '%', width: 0, height: 0, pointerEvents: 'none', zIndex: 2, transition: 'left .16s ease-out, top .16s ease-out' } },
-      ce('span', { style: { position: 'absolute', left: -11, top: -11, width: 22, height: 22, borderRadius: '50%', background: c, opacity: 0.22 } }), ce('span', { style: { position: 'absolute', left: -5.5, top: -5.5, width: 11, height: 11, borderRadius: '50%', background: 'var(--punto-chiaro)', boxShadow: '0 0 0 2px ' + c } }));
+    const dotOf = (v, yf, c, k) => v == null ? null : G.punto(left, yf(v) / 2, c, k);
     const tipRows = interactive ? [['Nuvole basse', LQ.b[idx], t.hFg], ['medie', LQ.m[idx], rgba(t.hFg, 0.6)], ['alte', LQ.a[idx], rgba(t.hFg, 0.35)]].map(([n, v, c]) => ({ n, c, v: v == null ? 'Non disponibile' : Math.round(v) + '%' })) : [];
     if (interactive && QUAL) { const q = QUAL[idx]; tipRows.unshift({ n: 'Trasparenza', c: t.hBar, v: q == null ? 'Non disponibile' : Math.round(q.v) + (q.v > 0 && SO.senzaRiga(q.senza) ? ' · ' + SO.senzaRiga(q.senza) : '') }); }
     if (interactive && body) tipRows.push({ n: body.n, c: body.c, v: (body.alt[idx] < 0 ? 'sotto l\u0027orizzonte' : Math.round(body.alt[idx]) + '°') + (body.n === 'Luna' && N0.luna ? ' · illuminata ' + AL.al(N0.luna[0]) + N0.luna[0] + '%' + (N0.rip && idx >= N0.rip.i0 && idx < N0.rip.i1 ? ' · ' + SO.nomiRipresa[SO.ripresa(N0.rip.fase, body.alt[idx])] : '') : '') });
@@ -564,7 +559,7 @@ class Component extends DCLogic {
         onFocus: interactive ? () => set({ cf: true, hover: this.state.hover ?? idx }) : undefined, onBlur: () => set({ cf: false }), tabIndex: interactive ? 0 : -1, role: interactive ? 'slider' : 'img',
         'aria-label': (SUN ? 'Il cielo, dalle 06 alle 20. ' : 'Il cielo, dal tramonto all\u0027alba. ') + hv.value + ' ' + (hv.label || '') + '. Frecce per spostarsi di 15 minuti, Maiuscolo più frecce di un\u0027ora.', 'aria-valuemin': 0, 'aria-valuemax': N - 1, 'aria-valuenow': idx, 'aria-valuetext': valText,
         style: { position: 'absolute', left: PADL, right: PADR, top: 0, bottom: 0, cursor: interactive ? 'crosshair' : 'default', touchAction: 'pan-y', outline: this.state.cf ? '2px solid ' + t.hFg : 'none', outlineOffset: 6, borderRadius: 8 } }, svg, over,
-        interactive && hov != null ? ce('span', { style: { position: 'absolute', left: left + '%', top: 0, bottom: 0, borderLeft: '1.5px dashed ' + t.hMu, pointerEvents: 'none', transition: 'left .16s ease-out' } }) : null,
+        interactive && hov != null ? G.cursore(left) : null,
         interactive && hov != null ? [QUAL && QUAL[idx] ? dotOf(QUAL[idx].v, yP, t.hBar, 'dq') : null, QUAL && QUAL[idx] ? dotOf(QUAL[idx].v, yP, t.hBar, 'dq') : null, ...SER.map(sr => dotOf(sr.vals[idx], ySer(sr), sr.pct ? sr.c : t.hFg, 'd' + sr.id))] : null,
         interactive && hov != null ? tip : null)), lanesEl);
     const legend = [{ n: 'Nuvole basse', c: rgba(t.hFg, 0.28), b: rgba(t.hFg, 0.9), note: '' }, { n: 'medie', c: rgba(t.hFg, 0.17), b: rgba(t.hFg, 0.6), note: '' }, { n: 'alte', c: rgba(t.hFg, 0.10), b: rgba(t.hFg, 0.45), note: '' }]
