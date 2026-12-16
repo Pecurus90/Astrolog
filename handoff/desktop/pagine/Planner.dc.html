@@ -77,7 +77,7 @@
 <rect sc-camel-x="{{ sch.curva.bx }}" y="0" sc-camel-width="{{ sch.curva.bw }}" height="90" fill="var(--carta-2)"></rect>
 <line x1="0" x2="300" sc-camel-y1="{{ sch.curva.y0 }}" sc-camel-y2="{{ sch.curva.y0 }}" stroke="var(--linea)" stroke-width="1" vector-effect="non-scaling-stroke"></line>
 <line x1="0" x2="300" sc-camel-y1="{{ sch.curva.ym }}" sc-camel-y2="{{ sch.curva.ym }}" stroke="var(--tenue)" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"></line>
-<sc-if value="{{ sch.curva.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ sch.curva.d }}" fill="none" stroke="var(--accento)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></sc-if>
+<sc-if value="{{ sch.curva.d }}" hint-placeholder-val="{{ false }}"><path class="al-curva al-curva--accento" sc-camel-d="{{ sch.curva.d }}"></path></sc-if>
 <line sc-camel-x1="{{ sch.curva.x }}" sc-camel-x2="{{ sch.curva.x }}" y1="0" y2="90" stroke="var(--testo)" stroke-width="1.5" vector-effect="non-scaling-stroke"></line>
 </svg>
 <div class="al-comune__blocco-12 al-testo al-testo--nota al-testo--tenue"><sc-for list="{{ sch.curva.ore }}" as="h" hint-placeholder-count="4"><span class="al-comune__strato-3 al-plan__blocco-6" style="--plan-left:{{ h.x }}">{{ h.l }}</span></sc-for></div>

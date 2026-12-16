@@ -2121,8 +2121,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Frame selection · tick · discarded */
 /* Frame selection · legend · discarded */
 /* Frame selection · not measured tick · default */
-.al-grafico-misura__separa, .al-tessera__curva path { stroke: var(--tenue); }
-.al-tessera--prima .al-tessera__curva path { stroke: var(--accento); }
+.al-grafico-misura__separa { stroke: var(--tenue); }
 /* Frame selection · field · default */
 /* Settings · number frame selection · default */
 .al-riga-elenco__barra { width: var(--z-72); }
@@ -2501,6 +2500,8 @@ button.al-scelta__voce { border: 0; }
 .al-calendario--telefono .al-calendario__settimana { padding-bottom: 0; }
 .al-calendario--telefono .al-calendario__giorno { gap: var(--s-1); font-size: var(--t-testo); }
 .al-calendario--telefono .al-calendario__legenda { margin-top: 0; padding: 0 var(--s-2); }
+.al-curva { fill: none; stroke: var(--curva-colore, var(--tenue)); stroke-width: var(--z-1-5); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.al-curva--accento, .al-tessera--prima .al-curva { stroke: var(--accento); }
 .al-grafico-misura__svg { display: block; overflow: visible; }
 .al-grafico-misura__griglia { stroke: var(--linea); }
 .al-grafico-misura__segno-alone { stroke: var(--carta); }
