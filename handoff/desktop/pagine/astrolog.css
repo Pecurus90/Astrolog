@@ -1898,6 +1898,7 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
 /* shared · round mark in exposure bar · default: Dashboard, Planner, Services section component, System */
 /* shared · legend dot · default: RigaProgetto component, pages */
 .al-legenda__pallino, .al-tessera__punto { width: var(--s-3); height: var(--s-3); }
+.al-tessera__punto { background: var(--tessera-punto, var(--tenue)); }
 /* Equipment · column "inserito manualmente" · default */
 /* Equipment · pill · default */
 /* Planner sky without map · chart · default */
@@ -4196,7 +4197,6 @@ button.al-scelta__voce { border: 0; }
 .al-c-striscia__blocco-1 { display: var(--striscia-display, revert-layer); }
 .al-c-striscia__blocco-3 { grid-column: var(--striscia-grid-column, revert-layer); }
 .al-c-telaio__blocco-1 { min-height: var(--telaio-min-height, revert-layer); }
-.al-tessera__blocco-1 { background: var(--tessera-background, revert-layer); }
 .al-tavola__riga-3 { display: flex; gap: var(--s-9); align-items: flex-start; }
 .al-tavola__colonna-5 { display: flex; flex-direction: column; gap: var(--s-5); width: var(--z-1520); min-height: var(--z-900); flex: none; }
 .al-conf__testo-1 { font-weight: var(--conf-font-weight, revert-layer); }
