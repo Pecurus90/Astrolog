@@ -268,7 +268,7 @@ class Component extends DCLogic {
           TECF.forEach(k => tec.push(PLF[k] ? PL(k, PLF[k], { lab: FLD[k], largo: k === 'Misura' }) : TX(k, { lab: FLD[k] })));
           tecR = scritti(bandeV(v).length + TECF.filter(k => (v[k] || '').trim()).length, nb + TECF.length); }
         else { const K = TEC[tipo].filter(k => k !== 'Raffr' || v.Raffreddata === 'sì'); tec = [];
-          const CALC = (id, lab, val, miss) => F(id, { lab, orig: 'calcolato', x: { calc: val ? { v: val, c: t.text, td: 'underline dotted', fs: 'var(--t-medio)' } : { v: miss, c: t.muted, td: 'none', fs: 'var(--t-testo)' } } });
+          const CALC = (id, lab, val, miss) => F(id, { lab, orig: 'calcolato', x: { calc: val ? { v: val } : { v: miss, c: t.muted, td: 'none', fs: 'var(--t-testo)' } } });
           K.forEach(k => { const lab = LABT(tipo, k);
             // v90 (33 D): il bias e' uno per offset dei file. Un offset: «Bias (ADU)»; nessuno scritto: «Bias (ADU), senza offset»
             if (k === 'Bias') { const of = comp && comp.s && comp.s.offsets; if (of && of.length > 1) of.forEach(o => tec.push(TX('BiasO' + o, { lab: 'Bias (ADU), offset ' + o }))); else tec.push(TX(of && of.length ? 'BiasO' + of[0] : 'Bias', { lab: comp && !(of && of.length) ? 'Bias (ADU), senza offset' : 'Bias (ADU)' })); return; }

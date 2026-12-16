@@ -8809,7 +8809,6 @@ tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-sty
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }};margin-right:{{ c.mr }}"
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }};margin-right:{{ c.mr }}"
 tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="background:{{ m.bg }};border-radius:{{ m.rad }};padding:{{ m.pad }};box-s
-tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="font-size:{{ f.calc.fs }};color:{{ f.calc.c }};text-decoration:{{ f.calc.
 tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="grid-column:{{ b.col }};background:{{ b.bg }};padding:{{ b.pad }}"
 tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="position:{{ m.gPos }};background:{{ m.gBg }};padding:{{ m.gPad }};margin:
 tavole-stili	handoff/desktop/pagine/componenti/NinaBlocco.dc.html	no-inline-style style="display:flex;flex-direction:column;gap:16px;padding:0 0 20px {{ rientro }
