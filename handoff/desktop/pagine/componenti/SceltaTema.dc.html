@@ -16,9 +16,9 @@
 </div>
 <div class="al-comune__colonna-10">
 <span class="al-testo al-testo--testo al-testo--forte" id="st-acc">Accento</span>
-<span class="al-comune__centro-2 al-c-scelta-tema__blocco-1" role="radiogroup" aria-labelledby="st-acc" style="--scelta-tema-grid-template-columns:{{ L.cols }}"><sc-for list="{{ accenti }}" as="a" hint-placeholder-count="5"><a class="al-c-scelta-tema__riga-3" href="#" role="radio" aria-checked="{{ a.sel }}" onClick="{{ a.on }}" style="flex-direction:{{ L.dir }};align-items:{{ L.al }};gap:{{ L.gap }};min-height:{{ L.voceH }}">
-<span class="al-c-scelta-tema__riga-4" aria-hidden="true" style="width:{{ L.campW }};height:{{ L.campH }};background:{{ a.c.frame }};box-shadow:inset 0 0 0 1px {{ a.c.line }}"><span class="al-c-scelta-tema__riga-5 al-c-scelta-tema__blocco-2" style="--scelta-tema-background:{{ a.c.card }}"><span class="al-comune__tondo-7 al-c-scelta-tema__blocco-3" style="--scelta-tema-border:3px solid {{ a.c.accent }}"></span><span class="al-c-scelta-tema__pillola-1 al-testo al-testo--nota al-testo--forte al-c-scelta-tema__blocco-4" style="--scelta-tema-background:{{ a.c.hPill }};--scelta-tema-color:{{ a.c.hPillFg }}">Avanti</span></span></span>
-<span class="al-riga al-spazio-3 al-riducibile" style="padding:{{ L.nomePad }}"><span class="al-c-scelta-tema__tondo-2 al-testo al-testo--nota al-testo--forte" aria-hidden="true">{{ a.sp }}</span><span class="al-riducibile al-testo al-testo--piccolo al-c-scelta-tema__nome">{{ a.l }}</span></span>
+<span class="al-comune__centro-2 al-c-scelta-tema__blocco-1" role="radiogroup" aria-labelledby="st-acc" data-formato="{{ fmt }}"><sc-for list="{{ accenti }}" as="a" hint-placeholder-count="5"><a class="{{ a.cls }}" href="#" role="radio" aria-checked="{{ a.sel }}" onClick="{{ a.on }}">
+<span class="al-c-scelta-tema__riga-4" aria-hidden="true" data-modo="{{ a.modo }}" data-accento="{{ a.acc }}"><span class="al-c-scelta-tema__riga-5 al-c-scelta-tema__blocco-2"><span class="al-comune__tondo-7 al-c-scelta-tema__blocco-3"></span><span class="al-pillola al-pillola--scelta al-pillola--piccola">Avanti</span></span></span>
+<span class="al-riga al-spazio-3 al-riducibile"><span class="al-c-scelta-tema__tondo-2 al-testo al-testo--nota al-testo--forte" aria-hidden="true">{{ a.sp }}</span><span class="al-riducibile al-testo al-testo--piccolo al-c-scelta-tema__nome">{{ a.l }}</span></span>
 </a></sc-for></span>
 </div>
 <sc-if value="{{ piede }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ piede }}</span></sc-if>
@@ -51,13 +51,10 @@ class Component extends DCLogic {
     const nota = senzaSito ? 'Automatico ha bisogno di un sito di osservazione: tramonto e alba si calcolano da lì.'
       : modo === 'automatico' ? 'Scuro dal tramonto all\u0027alba di ' + sito + ', chiaro di giorno.' : '';
     const accenti = AL.ACCENTI.map(k => { const sel = k === accento, c = AL.tema(visto, k);
-      return { l: k, sel: sel ? 'true' : 'false', 
-        c: { frame: c.frame, card: c.card, line: c.line, accent: c.accent, hPill: c.hPill, hPillFg: c.hPillFg },
+      return { l: k, sel: sel ? 'true' : 'false', modo: c.modo, acc: c.acc, cls: 'al-tessera al-tessera--piccola' + (sel ? ' al-tessera--scelta' : '') + ' al-c-scelta-tema__voce',
         sp: sel ? '✓' : '',
         on: e => { e.preventDefault(); setA(k); } }; });
-    const L = tel ? { cols: 'minmax(0,1fr)', dir: 'row', al: 'center', gap: 'var(--s-4)', voceH: '60px', campW: '112px', campH: '44px', nomePad: '0' }
-      : { cols: 'repeat(auto-fill,minmax(124px,1fr))', dir: 'column', al: 'stretch', gap: 'var(--s-3)', voceH: '0', campW: '100%', campH: '64px', nomePad: '0 var(--s-2) var(--s-2)' };
-    return { pronto: true, t, L, modi, nota, accenti, piede: p.piede || '' };
+    return { pronto: true, t, fmt: tel ? 'telefono' : 'desktop', modi, nota, accenti, piede: p.piede || '' };
   }
 }
 </script>
