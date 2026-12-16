@@ -64,7 +64,7 @@ class Component extends DCLogic {
     const chiudi = e => { e && e.preventDefault && e.preventDefault(); if (this._esce) return; this._esce = true; this.esci(() => { this._esce = false; p.onChiudi && p.onChiudi(); }); };
     const L = { desk: !tel, fmt: (tel ? 'telefono' : 'desktop') + (stat ? ' statico' : ''), ph: tel ? 'Cerca' : 'Cerca oggetto, notte, attrezzatura, sito o pagina' };
     // Segni dei gruppi
-    const D = { ogg: 'M12 3l2.2 5.4 5.8.5-4.4 3.8 1.4 5.7L12 15.4l-5 3 1.4-5.7L4 8.9l5.8-.5z', notti: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z', att: 'M4 15l11-6.5 2.5 4.2-11 6.5zM10 16.5L8 21M11 16l3 5', siti: 'M12 21s6-5.6 6-10.2a6 6 0 0 0-12 0C6 15.4 12 21 12 21zM12 8.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z', pag: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z', prog: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 11a1 1 0 1 0 1 1', imp: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1' };
+    const D = { ogg: '#ico-oggetto', notti: '#ico-notte', att: '#ico-attrezzatura', siti: '#ico-posizione', pag: '#ico-pagine', prog: '#ico-progetti', imp: '#ico-impostazioni' };
     // Dati simulati: un indice di prova; le notti vengono da componenti/dati.js, piu' alcune vecchie
     const OGG = [['M 31', ALnome('M 31'), ['NGC 224'], 1020, 17], ['M 33', ALnome('M 33'), ['NGC 598'], 310, 5.2], ['M 42', ALnome('M 42'), ['NGC 1976'], 420, 7], ['M 45', ALnome('M 45'), [], 180, 3],
       ['NGC 7000', ALnome('NGC 7000'), ['Caldwell 20'], 284, 8.7], ['NGC 7023', ALnome('NGC 7023'), ['Caldwell 4'], 96, 3.2], ['NGC 7293', ALnome('NGC 7293'), ['Caldwell 63'], 76, 2.5], ['NGC 7331', ALnome('NGC 7331'), ['Caldwell 30'], 180, 3],
@@ -114,7 +114,7 @@ class Component extends DCLogic {
     const sel = Math.min(this.state.sel, Math.max(0, flat.length - 1));
     const apri = v => { if (v && v.href && !stat) window.location.href = v.href; else chiudi(); };
     let i = 0;
-    const icona = d => React.createElement('svg', { className: 'al-icona', viewBox: '0 0 24 24', 'aria-hidden': 'true' }, React.createElement('path', { d }));
+    const icona = d => React.createElement('svg', { className: 'al-icona', 'aria-hidden': 'true' }, React.createElement('use', { href: d }));
     const gruppi = vis.map(g => ({ l: g.l, titolo: [g.l, g.perche].filter(Boolean).join(' ') + ' · ' + g.quante, icona: icona(g.d), voci: g.voci.map(v => { const j = i++, on = !tel && j === sel;
       return { ...v, id: 'cerca-v' + j, sel: on, pil: on ? { es: 'contorno', l: 'Invio', dim: 'piccola' } : null,
         on: () => apri(v), hov: () => { if (this.state.sel !== j) this.setState({ sel: j }); } }; }) }));

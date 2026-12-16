@@ -90,7 +90,7 @@
 <dc-import name="componenti/PillolaScelta" ruolo="radio" classe="al-sel__filtri al-scelta--sottili" opzioni="{{ cfO }}" etichetta="Filtro" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,32px"></dc-import>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--nota al-testo--tenue">un filtro alla volta</span></sc-if>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-comune__riga-62 al-riga al-spazio-3 al-a-destra">
-<div role="radiogroup" aria-label="Vista" class="al-vista"><sc-for list="{{ gvI }}" as="v" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ v.sel }}" aria-label="{{ v.l }}" title="{{ v.l }}" onClick="{{ v.on }}" class="al-vista__voce"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-if value="{{ v.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ v.d }}"></path></sc-if></svg></button></sc-for></div>
+<div role="radiogroup" aria-label="Vista" class="al-vista"><sc-for list="{{ gvI }}" as="v" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ v.sel }}" aria-label="{{ v.l }}" title="{{ v.l }}" onClick="{{ v.on }}" class="al-vista__voce"><svg class="al-icona" aria-hidden="true"><sc-if value="{{ v.d }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ v.d }}"></use></sc-if></svg></button></sc-for></div>
 <select key="{{ ordT.v }}" defaultValue="{{ ordT.v }}" onChange="{{ ordT.on }}" aria-label="Ordine" class="al-tendina al-tendina--tondo al-sel__tendina"><sc-for list="{{ ordT.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select>
 </div></sc-if>
 </div>
@@ -488,7 +488,7 @@ class Component extends DCLogic {
     const gvO = [['barre', 'Barre'], ['linea', 'Linee']].map(([k, l]) => ({ l, sel: (k === 'linea') === lin ? 'true' : 'false', on: e => { no(e); set({ gv: k }); } }));
     // v56.25: vista a due icone, ordine e setup in tendina, il resto in linguette sottili (come Misure dei frame)
     const tSel = arr => { arr = arr || []; const c = arr.find(o => o.sel === true || o.sel === 'true') || arr[0] || {}; return { v: c.l, o: arr.map(o => ({ v: o.l, l: o.l })), on: e => { const o = arr.find(x => x.l === e.target.value); o && o.on({ preventDefault() {}, stopPropagation() {} }); } }; };
-    const gvI = gvO.map((o, i) => ({ ...o, d: i ? 'M3 18l5-6 4 4 9-10' : 'M5 20V10M10 20V4M15 20v-7M20 20v-11' }));
+    const gvI = gvO.map((o, i) => ({ ...o, d: i ? '#ico-linee' : '#ico-barre' }));
     const ordO = [['ora', 'Per ora'], ['val', 'Per valore']].map(([k, l]) => ({ l, sel: (k === 'val') === ordV ? 'true' : 'false', on: e => { no(e); set({ ordG: k, hov: null, br: null }); } }));
     let VF = (fk ? V.filter(f => CK(f) === cfK) : []).sort((a, b) => a.t - b.t);
     if (ordV) VF = VF.filter(f => getM(mis, f) != null).sort((a, b) => getM(mis, a) - getM(mis, b)).concat(VF.filter(f => getM(mis, f) == null));

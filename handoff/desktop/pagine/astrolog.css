@@ -1660,7 +1660,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner events component · text in "Sezioni" · default */
 .al-quartili__banda, .al-quartili__mediana { border-radius: var(--r-1); }
 .al-interruttore__pomello, .al-quartili__mediana { top: var(--z-3); }
-.al-interruttore__binario, .al-quartili__mediana, .al-riga-elenco__numero, .al-segno { height: var(--s-6); }
+.al-icona--grande, .al-interruttore__binario, .al-quartili__mediana, .al-riga-elenco__numero, .al-segno { height: var(--s-6); }
 .al-quartili__mediana { width: var(--z-3); margin-left: calc(-1 * var(--s-1)); }
 /* App frame component · round mark in "AstroLog" · default */
 /* App frame component · round mark in "AstroLog" · default */
@@ -1727,7 +1727,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Weather card component · pill · default */
 /* Frame selection · pill · default */
 .al-pillola--micro, .al-pillola--minima, .al-tessera__etichetta { padding: var(--s-1) var(--s-3); }
-.al-riga-elenco__numero, .al-segno { width: var(--s-6); }
+.al-icona--grande, .al-riga-elenco__numero, .al-segno { width: var(--s-6); }
 /* shared · pill · good: Archive Search, Planner */
 /* Settings · round mark · default */
 /* Frame selection · keep round mark in end · pressed */
@@ -2465,8 +2465,7 @@ button.al-scelta__voce { border: 0; }
 .al-grafico-notte__alone, .al-grafico-notte__centro { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
 .al-grafico-notte__alone { width: var(--s-6); height: var(--s-6); background: var(--grafico-colore); opacity: .22; }
 .al-grafico-notte__centro { box-sizing: content-box; background: var(--punto-chiaro); border: var(--s-1) solid var(--grafico-colore); }
-.al-icona { width: var(--s-5); height: var(--s-5); flex: none; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.al-icona--grande { width: var(--s-6); height: var(--s-6); }
+.al-icona { width: var(--s-5); height: var(--s-5); flex: none; fill: none; stroke: var(--icona-colore, currentcolor); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .al-grafico-notte__centro, .al-icona--piccola, .al-luna--in-riga { width: var(--s-4); height: var(--s-4); }
 .al-in-corso { flex: none; width: var(--z-14); height: var(--z-14); border-radius: 50%; border: var(--s-1) solid currentColor; border-bottom-color: transparent; animation: alSpin 1s linear infinite; }
 .al-in-corso--punto { width: var(--s-3); height: var(--s-3); border: 0; background: var(--accento); animation: skPulse 1.4s ease-in-out infinite; }

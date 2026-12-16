@@ -183,7 +183,7 @@ class Component extends DCLogic {
     return { pronto: true, t, modo, accento: p.accento, sezioniA: [{ l: 'Deep sky', href: 'Archivio.dc.html' }, { l: 'Ricerca', sel: true, href: '#' }], carica, vuoto: vuoto && !carica, pieno: !vuoto && !carica, sk,
       H: { n: String(O.length), l: 'oggetti ripresi per la ricerca', s: notteTot + ' notti · ' + Object.values(SERV).filter((v, i, a) => a.indexOf(v) === i).length + ' servizi · curve, misure e MPEC arrivano dai servizi' },
       ordT: { v: ord, o: ORD.map(([v, l]) => ({ v, l })), on: e => set({ ord: e.target.value }) },
-      visS: [['carte', 'Carte', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['elenco', 'Elenco', 'M4 6h16M4 12h16M4 18h16']].map(([k, l, d]) => ({ l, icona: d, sel: vista === k, on: () => set({ vista: k }) })),
+      visS: [['carte', 'Carte', '#ico-griglia'], ['elenco', 'Elenco', '#ico-elenco']].map(([k, l, d]) => ({ l, icona: d, sel: vista === k, on: () => set({ vista: k }) })),
       fl, nessuno: !vuoto && !carica && !OF.length, V: { carte: !vuoto && !carica && OF.length && vista === 'carte', elenco: !vuoto && !carica && OF.length && vista === 'elenco' }, carte,
       D, chiudi: () => set({ det: null }), cod, errImp, imp, piede, impAp: this.state.impAp, impApri: e => { prev(e); set({ impAp: true }); }, impChiudi: () => set({ impAp: false }) };
   }

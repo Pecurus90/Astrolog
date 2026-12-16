@@ -54,7 +54,7 @@
 </span>
 </a>
 <sc-if value="{{ o.pj }}" hint-placeholder-val="{{ false }}"><a href="{{ o.pj.href }}" target="_top" aria-label="{{ o.pj.aria }}" class="al-bottone al-bottone--tenue {{ L.pjCl }} al-arch__progetto al-testo al-testo--nota" style="margin:{{ L.pjM }}"><span aria-hidden="true">✓</span><span class="al-arch__progetto-nome">{{ o.pj.t }}</span><span class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">{{ o.pj.s }}</span><span aria-hidden="true" class="al-testo al-testo--forte al-testo--tenue al-testo--una-riga">↗</span></a></sc-if>
-<div class="al-arch__foto-tasti al-arch__blocco-1" style="--arch-grid-template-columns:{{ o.pCols }}"><sc-for list="{{ o.parti }}" as="q" hint-placeholder-count="1"><span class="al-arch__foto-cella"><label title="{{ q.tit }}" class="al-arch__foto-tasto"><input type="file" accept="image/*" onChange="{{ q.foto }}" aria-label="{{ q.aria }}" class="al-arch__foto-file"></input><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-if value="{{ q.ic }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ q.ic }}"></path></sc-if></svg></label></span></sc-for></div>
+<div class="al-arch__foto-tasti al-arch__blocco-1" style="--arch-grid-template-columns:{{ o.pCols }}"><sc-for list="{{ o.parti }}" as="q" hint-placeholder-count="1"><span class="al-arch__foto-cella"><label title="{{ q.tit }}" class="al-arch__foto-tasto"><input type="file" accept="image/*" onChange="{{ q.foto }}" aria-label="{{ q.aria }}" class="al-arch__foto-file"></input><svg class="al-icona" aria-hidden="true"><sc-if value="{{ q.ic }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ q.ic }}"></use></sc-if></svg></label></span></sc-for></div>
 </div>
 </dc-import></sc-for></div></sc-if>
 
@@ -163,7 +163,7 @@ class Component extends DCLogic {
     // v56.12: l'anteprima si aggiunge a mano dalla tessera (resta in questa sessione: simulato)
     const FT = this.state.foto || {};
     // v56.13: un'anteprima per produzione (riquadro diviso), un tondo piccolo per ciascuna
-    const CAM = 'M4 8h3l2-2h6l2 2h3v11H4zM12 11v5M9.5 13.5h5', MAT = 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4';
+    const CAM = '#ico-aggiungi-foto', MAT = '#ico-matita';
     carte = carte.map(o => { const np = o.mos ? 1 : Math.max(1, Number(o.nProd) || 1), pc = np <= 3 ? np : Math.ceil(np / 2), prima = o.anteprima === 'foto finale';
       const parti = Array.from({ length: np }, (_, i) => { const key = o.n + '#' + i, u = FT[key], ha = !!u || (prima && i === 0), nome = np > 1 ? (i + 1) + 'ª produzione di ' + o.n : o.n;
         return { bg: u ? 'url(' + u + ')' : 'none', ic: ha ? MAT : CAM, tit: (ha ? 'Cambia' : 'Aggiungi') + (np > 1 ? ' l\u0027anteprima della ' + (i + 1) + 'ª produzione' : ' l\u0027anteprima'), aria: (ha ? 'Cambia' : 'Aggiungi') + ' l\u0027anteprima: ' + nome,
@@ -184,7 +184,7 @@ class Component extends DCLogic {
     return { pronto: true, vOrd: F.desk, H, rifR: this.rifR, modo, accento: p.accento, setModo: m => set({ modo: m }), t, F, S, SK, L, V, av, fl, viste, ordini, carte,
       // v56.11: ordine in tendina e vista a due icone, desktop e telefono (via il «⋯» del telefono)
       ordT: (() => { const c = ordini.find(o => o.sel === true || o.sel === 'true') || ordini[0]; return { v: c.l, o: ordini.map(o => ({ v: o.l, l: o.l })), on: e => { const o = ordini.find(x => x.l === e.target.value); o && o.on({ preventDefault() {}, stopPropagation() {} }); } }; })(),
-      sezioniA: [{ l: 'Deep sky', sel: true, href: '#' }, { l: 'Ricerca', href: 'Archivio Ricerca.dc.html' }], visS: [['carte', 'Carte', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'], ['elenco', 'Elenco', 'M4 6h16M4 12h16M4 18h16']].map(([k, l, d]) => ({ l, icona: d, sel: vista === k, on: () => set({ vista: k }) })), vuota: S.main && H.deep && !visti.length, altre: S.main && H.deep && visti.length && !attivi ? '15 di 240' : '', D, fmt: tel ? 'telefono' : 'desktop' };
+      sezioniA: [{ l: 'Deep sky', sel: true, href: '#' }, { l: 'Ricerca', href: 'Archivio Ricerca.dc.html' }], visS: [['carte', 'Carte', '#ico-griglia'], ['elenco', 'Elenco', '#ico-elenco']].map(([k, l, d]) => ({ l, icona: d, sel: vista === k, on: () => set({ vista: k }) })), vuota: S.main && H.deep && !visti.length, altre: S.main && H.deep && visti.length && !attivi ? '15 di 240' : '', D, fmt: tel ? 'telefono' : 'desktop' };
   }
 }
 </script>

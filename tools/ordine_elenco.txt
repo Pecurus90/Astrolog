@@ -7564,7 +7564,6 @@ tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	max-param
 tavole-codice	handoff/desktop/pagine/componenti/Striscia.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	colore ', 0 24px 60px rgba(0,0,0,.35)'
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/TesseraMisura.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#05060a'

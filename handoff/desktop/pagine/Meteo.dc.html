@@ -146,7 +146,7 @@ class Component extends DCLogic {
       : X.noModel ? 'Previsione Open-Meteo del 30 settembre, 18:05 (2 ore fa)' : X.soleSu ? 'Previsione Open-Meteo del 20 giugno, 18:05 (2 ore fa)' : X.senzaBuio ? 'Previsione Open-Meteo del 21 giugno, 18:05 (2 ore fa)'
       : 'Previsione Open-Meteo del 30 settembre, 18:05 (2 ore fa)' + seeArr;
     const arAp = !!this.state.arAp, corti = [...arrivo.matchAll(/(Open-Meteo|Meteoblue)[^(]*\(([^)]*)\)/g)].map(m => m[1] + ' ' + m[2]).join(' · ');
-    const head = { title: site ? 'Meteo a ' + site : 'Meteo', arrivo, corto: arAp || !corti ? arrivo : corti, exp: arAp ? 'true' : 'false', chev: arAp ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6', tocca: e => { e.preventDefault(); this.setState({ arAp: !arAp }); }, model: !X.noSite, agg: !(X.noSite || X.noTz || X.stale || X.staleOk) };
+    const head = { title: site ? 'Meteo a ' + site : 'Meteo', arrivo, corto: arAp || !corti ? arrivo : corti, exp: arAp ? 'true' : 'false', tocca: e => { e.preventDefault(); this.setState({ arAp: !arAp }); }, model: !X.noSite, agg: !(X.noSite || X.noTz || X.stale || X.staleOk) };
     const status = X.staleOk ? { t: 'Aggiornamento delle 20:00 non riuscito. Previsione delle 08:05.', a: 'Aggiorna' } : X.invalid ? { t: 'Risposta non valida dal servizio alle 20:00. Previsione delle 18:05.', a: 'Aggiorna' } : X.modelFail ? { t: 'Cambio non riuscito. Resta Automatico.', a: 'Riprova' } : null;
     const MODS = [['Automatico', 'predefinito'], ['ECMWF', 'centro europeo'], ['ICON', 'servizio meteo tedesco'], ['GFS', 'servizio meteo americano']];
     const models = MODS.map(([l, d]) => ({ l, d, sel: l === model, check: l === model ? '✓' : '',

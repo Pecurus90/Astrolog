@@ -218,7 +218,7 @@
 </section>
 <div class="al-pannello al-pannello--in-colonna al-plan__colonna-34">
 <sc-if value="{{ P.avviso }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--pieno" role="note">{{ P.avviso }}</span></sc-if><sc-if value="{{ P.prog }}" hint-placeholder-val="{{ false }}"><a class="al-plan__salva-riga al-testo al-testo--nota al-testo--tenue" href="Progetti.dc.html"><span class="al-barra al-flessibile" aria-hidden="true"><i class="al-barra__pieno al-plan__blocco-31" style="--plan-width:{{ P.prog.w }}"></i></span><span class="al-testo--di-fila al-testo--pieno">{{ P.prog.l }} ↗</span></a></sc-if>
-<span class="al-riga al-spazio-4"><span class="al-flessibile al-riducibile al-testo al-testo--piccolo al-testo--tenue">{{ P.riass }}</span><button type="button" class="al-bottone al-bottone--pieno al-fisso" aria-disabled="{{ P.salva.no }}" aria-label="{{ P.salva.aria }}" onClick="{{ P.salva.on }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><sc-if value="{{ P.salva.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ P.salva.d }}"></path></sc-if></svg>{{ P.salva.l }}</button></span>
+<span class="al-riga al-spazio-4"><span class="al-flessibile al-riducibile al-testo al-testo--piccolo al-testo--tenue">{{ P.riass }}</span><button type="button" class="al-bottone al-bottone--pieno al-fisso" aria-disabled="{{ P.salva.no }}" aria-label="{{ P.salva.aria }}" onClick="{{ P.salva.on }}"><svg class="al-icona" aria-hidden="true"><sc-if value="{{ P.salva.d }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ P.salva.d }}"></use></sc-if></svg>{{ P.salva.l }}</button></span>
 <sc-if value="{{ P.toast }}" hint-placeholder-val="{{ false }}"><div class="al-plan__strato-47 al-interno" role="status"><span class="al-flessibile al-testo al-testo--testo">{{ P.toast.l }}</span><button type="button" onClick="{{ P.toast.annulla }}" class="al-bottone al-bottone--testo al-testo al-testo--forte">{{ P.toast.az }}</button></div></sc-if>
 </div>
 </aside>
@@ -530,7 +530,7 @@ class Component extends DCLogic {
     const DIR = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ovest', 'ovest', 'nord-ovest'], dirDi = az => DIR[Math.round(az / 45) % 8];
     const giud = (alt, az) => pilEs(alt < 0 ? { cls: 'al-pillola al-pillola--non-adatta al-pillola--piccola', segno: '✕', l: 'sotto' } : alt < prof(az) || (altoP && altoP(az) != null && alt > altoP(az)) ? { cls: 'al-pillola al-pillola--non-adatta al-pillola--piccola', segno: '✕', l: 'coperto' } : alt < AMIN ? { cls: 'al-pillola al-pillola--incerta al-pillola--piccola', segno: '!', l: 'basso' } : { cls: 'al-pillola al-pillola--buona al-pillola--piccola', segno: '✓', l: 'alto' });
     const scegliVista = v => () => { this.setState({ vista: v, avviso: null }); this.motore && this.motore.vista(v); };
-    const VI = { dentro: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z', cupola: 'M3 17a9 9 0 0 1 18 0zM3 17h18M12 8v9', sfera: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.8 2.6 2.8 15.4 0 18' };
+    const VI = { dentro: '#ico-occhio', cupola: '#ico-cupola', sfera: '#ico-sfera' };
     const viste = [['dentro', 'Dentro', 'dal centro'], ['cupola', 'Cupola', 'da fuori'], ['sfera', 'Sfera', 'tutto il cielo']].map(([k, l, titolo]) => ({ l, titolo, d: VI[k], aria: 'Vista ' + l + ': ' + titolo, on: String(vista === k), scegli: scegliVista(k) }));
     const scegliLiv = v => () => this.setState({ livello: v });
     const livelli = [['stanotte', 'Stanotte'], ['riprese', 'Le mie riprese']].map(([k, l]) => ({ l, on: String(liv === k), scegli: scegliLiv(k) }));
@@ -802,7 +802,7 @@ class Component extends DCLogic {
       this._fatteL = da && da.fatte ? da.fatte : pr ? AL.ore(pr[1]) : null;
       const salvaOra = () => { clearTimeout(this._tT); if (this.stato() === 'errore di salvataggio' && !this.state.pErrOk) { this.setState({ dlg: false, pErr: true, pToast: false }); return; } this.setState({ pErr: false, salvato: { id: pid, cor: corK, agg: inCorso }, dlg: false, pToast: true }); this._tT = setTimeout(() => this.setState({ pToast: false }), 4500); };
       this._salvaOra = salvaOra;
-      const giaS = !!(s.salvato && s.salvato.id === pid), ICO = { salva: 'M6 3h12v18l-6-4-6 4z', ok: 'M5 12.5l4.5 4.5L19 7.5' }, ferma = e => { e && e.stopPropagation && e.stopPropagation(); };
+      const giaS = !!(s.salvato && s.salvato.id === pid), ICO = { salva: '#ico-salva', ok: '#ico-spunta' }, ferma = e => { e && e.stopPropagation && e.stopPropagation(); };
       const salva = prova ? { l: 'Non si salva', breve: 'Non si salva', aria: 'Setup virtuale: non si salva', no: 'true', d: ICO.salva, bg: 'rgba(255,255,255,.18)', on: ferma }
         : !totMin ? { l: 'Salva il progetto', breve: 'Salva', aria: fattoTot ? 'Scrivi l\u0027obiettivo di almeno un filtro' : 'Servono le ore di almeno un filtro', no: 'true', d: ICO.salva, bg: 'rgba(255,255,255,.18)', on: ferma }
         : giaS ? { l: s.salvato.agg ? '✓ Aggiornato' : '✓ Salvato', breve: s.salvato.agg ? 'Aggiornato' : 'Salvato', aria: 'Salvato: apri Progetti', no: undefined, d: ICO.ok, bg: 'var(--cielo-traccia)', on: () => { location.href = 'Progetti.dc.html'; } }
