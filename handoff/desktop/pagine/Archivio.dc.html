@@ -171,7 +171,7 @@ class Component extends DCLogic {
       return { ...o, parti, pCols: 'repeat(' + pc + ',minmax(0,1fr))', senzaFoto: !parti.some(q => q.ha) }; });
     const H = { deep: true, n: '240', l: 'oggetti, di cui 3 mosaici', s: '486 ore · 18 430 frame · 212 notti' };
     const S = { loading: stato === 'caricamento', main: stato !== 'caricamento' && stato !== 'archivio vuoto', astap: stato === 'ASTAP assente' };
-    const SK = [{ col: '1 / -1', h: '150px', pad: 'var(--s-6)', gap: 'var(--s-4)', blocchi: ['Caricamento…', { flex: '1', w: '40%' }] }].concat(L.sk.map(() => ({ h: L.skH, pad: 'var(--s-4)', blocchi: [{ h: '100%', r: '20px' }] })));
+    const SK = [{ col: '1 / -1', h: '150px', pad: 'var(--s-6)', gap: 'var(--s-4)', blocchi: ['Caricamento…', { flex: '1', w: '40%' }] }].concat(L.sk.map(() => ({ h: L.skH, pad: 'var(--s-4)', blocchi: [{ h: '100%' }] })));
     const av = stato === 'archivio vuoto' ? { t: 'Archivio vuoto', x: 'Aggiungi le cartelle e avvia la scansione.', a: 'Aggiungi cartelle' } : null;
     // Produzioni e pannelli (simulati) in componenti/dati.js
     const PRODI = ALdati.produzioni;

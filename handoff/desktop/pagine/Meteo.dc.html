@@ -152,12 +152,12 @@ class Component extends DCLogic {
     const models = MODS.map(([l, d]) => ({ l, d, sel: l === model, check: l === model ? '✓' : '',
       on: () => set({ model: l }), onTel: () => set({ model: l, mmenu: false }) }));
     const SK = { desk: [
-      { col: 'span 12', h: '262px', blocchi: [{ riga: [{ h: '34px', w: '320px' }, 'Caricamento…'], tra: true }, { griglia: 'repeat(7,minmax(0,1fr))', gap: 'var(--s-3)', flex: '1', figli: [1, 2, 3, 4, 5, 6, 7].map(() => ({ r: '22px' })) }] },
+      { col: 'span 12', h: '262px', blocchi: [{ riga: [{ h: '34px', w: '320px' }, 'Caricamento…'], tra: true }, { griglia: 'repeat(7,minmax(0,1fr))', gap: 'var(--s-3)', flex: '1', figli: [1, 2, 3, 4, 5, 6, 7].map(() => ({})) }] },
       { col: 'span 8', h: '640px', blocchi: [{ h: '16px', w: '240px' }, { h: '64px', w: '280px' }, { flex: '1' }, { h: '36px', w: '70%' }] },
       { col: 'span 4', h: '640px', gap: 'var(--s-4)', blocchi: [{ h: '24px', w: '60%' }, { h: '70px' }, { h: '70px' }, { flex: '1' }] },
-      { col: 'span 12', h: '560px', gap: 'var(--s-4)', griglia: 'repeat(4,minmax(0,1fr))', blocchi: [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ r: '22px' })) }],
+      { col: 'span 12', h: '560px', gap: 'var(--s-4)', griglia: 'repeat(4,minmax(0,1fr))', blocchi: [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({})) }],
       tel: [{ h: '230px', blocchi: [{ h: '30px', w: '70%' }, 'Caricamento…', { flex: '1' }] }, { h: '440px', blocchi: [{ h: '48px', w: '55%' }, { flex: '1' }] },
-        { h: '300px', gap: 'var(--s-3)', griglia: '1fr 1fr', blocchi: [1, 2, 3, 4].map(() => ({ r: '18px' })) }] };
+        { h: '300px', gap: 'var(--s-3)', griglia: '1fr 1fr', blocchi: [1, 2, 3, 4].map(() => ({})) }] };
 
     // Obiettivo: deep sky (la notte, 18–08) o Sole (il giorno, 06–20)
     const objK = special ? 'deep' : (this.state.obj || ((this.props.obiettivo || ALsoglie.imp.get('meteo.obiettivo')) === 'Sole' ? 'sole' : 'deep')), SUN = objK === 'sole';

@@ -7555,8 +7555,6 @@ tavole-codice	handoff/desktop/pagine/componenti/Riepilogo.dc.html	max-statements
 tavole-codice	handoff/desktop/pagine/componenti/RigaElenco.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/RigaProgetto.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SceltaTema.dc.html	complexity Method 'renderVals' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/Scheletro.dc.html	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/Scheletro.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Method 'renderVals' has a complexity of N
@@ -8820,16 +8818,6 @@ tavole-stili	handoff/desktop/pagine/componenti/NinaRicercaLinea.dc.html	no-inlin
 tavole-stili	handoff/desktop/pagine/componenti/SceltaTema.dc.html	no-inline-style style="flex-direction:{{ L.dir }};align-items:{{ L.al }};gap:{{ L.gap }};min-hei
 tavole-stili	handoff/desktop/pagine/componenti/SceltaTema.dc.html	no-inline-style style="padding:{{ L.nomePad }}"
 tavole-stili	handoff/desktop/pagine/componenti/SceltaTema.dc.html	no-inline-style style="width:{{ L.campW }};height:{{ L.campH }};background:{{ a.c.frame }};box-s
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="display:{{ b.disp }};grid-template-columns:{{ b.griglia }};flex-direction
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="display:{{ disp }};grid-template-columns:{{ cols }};gap:{{ gap }}"
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="gap:{{ f.gap }};flex:{{ f.flex }}"
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="grid-column:{{ c.col }};gap:{{ gap }}"
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="grid-column:{{ c.col }};height:{{ c.h }};border-radius:{{ r }};padding:{{
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="height:{{ b.h }};width:{{ b.w }};flex:{{ b.flex }};border-radius:{{ b.r }
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="height:{{ b.h }};width:{{ b.w }};flex:{{ b.flex }};border-radius:{{ b.r }
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="height:{{ f.h }};width:{{ f.w }};flex:{{ f.flex }};border-radius:{{ f.r }
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="height:{{ g.h }};width:{{ g.w }};flex:{{ g.flex }};border-radius:{{ g.r }
-tavole-stili	handoff/desktop/pagine/componenti/Scheletro.dc.html	no-inline-style style="height:{{ q.h }};flex:{{ q.flex }};border-radius:{{ r }};padding:{{ q.pad
 tavole-stili	handoff/desktop/pagine/componenti/Striscia.dc.html	no-inline-style style="width:{{ dW }};flex:{{ dFlex }};background:{{ n.bg }};color:{{ n.fg }};bo
 tavole-stili	handoff/desktop/pagine/componenti/Telaio.dc.html	no-inline-style style="max-width:{{ pn.mw }};border-radius:{{ pn.r }};padding:{{ pn.pad }};gap:{
 tavole-stili	handoff/desktop/pagine/componenti/Telaio.dc.html	no-inline-style style="min-height:{{ minH }};padding:{{ pagePad }};min-width:{{ minW }};height:{

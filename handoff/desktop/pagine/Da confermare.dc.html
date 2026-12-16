@@ -310,8 +310,8 @@ class Component extends DCLogic {
       sk: tel ? SK.tel : SK.desk, skG: tel ? 'minmax(0,1fr)' : '300px minmax(0,1fr)', av: pagAv, esito, indice, sezioni, tipi, caso, piede };
   }
 }
-const SK = { desk: [{ col: '1', h: '190px', blocchi: [{ h: '64px', w: '120px' }, { h: '14px' }, { h: '14px', w: '70%' }] }, { col: '2', h: '72px', blocchi: [{ riga: [{ h: '22px', w: '240px' }, 'Caricamento…'], tra: true }] }, { col: '1', h: '380px', blocchi: [{ h: '14px', w: '80px' }, { h: '48px', r: '16px' }, { h: '48px', r: '16px' }, { h: '48px', r: '16px' }, { h: '48px', r: '16px' }] }, { col: '2', h: '420px', blocchi: [{ h: '26px', w: '200px' }, { h: '56px', r: '18px' }, { flex: '1', r: '22px' }] }],
-  tel: [{ h: '120px', blocchi: [{ riga: [{ h: '48px', w: '90px' }, 'Caricamento…'], tra: true }, { h: '14px' }] }, { h: '320px', blocchi: [{ h: '14px', w: '120px' }, { h: '72px', r: '18px' }, { h: '72px', r: '18px' }, { h: '72px', r: '18px' }] }] };
+const SK = { desk: [{ col: '1', h: '190px', blocchi: [{ h: '64px', w: '120px' }, { h: '14px' }, { h: '14px', w: '70%' }] }, { col: '2', h: '72px', blocchi: [{ riga: [{ h: '22px', w: '240px' }, 'Caricamento…'], tra: true }] }, { col: '1', h: '380px', blocchi: [{ h: '14px', w: '80px' }, { h: '48px' }, { h: '48px' }, { h: '48px' }, { h: '48px' }] }, { col: '2', h: '420px', blocchi: [{ h: '26px', w: '200px' }, { h: '56px' }, { flex: '1' }] }],
+  tel: [{ h: '120px', blocchi: [{ riga: [{ h: '48px', w: '90px' }, 'Caricamento…'], tra: true }, { h: '14px' }] }, { h: '320px', blocchi: [{ h: '14px', w: '120px' }, { h: '72px' }, { h: '72px' }, { h: '72px' }] }] };
 const SEZ = [
   ['finiti', 'Progetti finiti', 'Quali oggetti ripresi sono progetti finiti?'],
   ['strumenti', 'Strumenti duplicati', 'Nome quasi uguale: forse lo stesso strumento. L\u0027unione non è reversibile.'],
