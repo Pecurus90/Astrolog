@@ -536,7 +536,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame selection · block in "Selezione dei frame" · default */
 /* Frame selection · count in filters · default */
 .al-campo, .al-finestra__pannello, .al-imp-carta, .al-legenda__valore, .al-pannello, .al-pillola, .al-pillola--contorno, .al-pillola--contorno-accento, .al-scelta__voce, .al-segno--carta-2, .al-segno--mancante, .al-segno--neutra, .al-tendina, select.al-tendina { color: var(--testo); }
-.al-bottone, .al-interruttore, .al-riga-elenco, .al-scelta__voce, .al-tendina, .al-tessera, .al-tocco, .al-vista__voce, .al-eventi__riga[data-premibile="true"], .al-calendario__giorno[role="button"], button.al-scelta__voce { cursor: pointer; }
+.al-bottone, .al-interruttore, .al-riga-elenco, .al-scelta__voce, .al-tendina, .al-tessera, .al-tocco, .al-eventi__riga[data-premibile="true"], .al-calendario__giorno[role="button"], button.al-scelta__voce { cursor: pointer; }
 .al-eventi__riga, .al-tessera--fissa, .al-scelta__voce[aria-disabled="true"], .al-scelta--risposta .al-scelta__voce[aria-disabled="true"], .al-scelta--spunta .al-scelta__voce[aria-disabled="true"] { cursor: default; }
 /* Pill choice component · dot · default */
 /* Dashboard · round mark in field code · default */
@@ -609,7 +609,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame measures · item in choice · default */
 /* Frame measures · item in choice · checked */
 /* v130 · Primo avvio sul design system */
-.al-bottone, .al-tocco, .al-vista__voce { background: transparent; }
+.al-bottone, .al-tocco { background: transparent; }
 /* shared · fill choice · default: Archive, Archive Search, Night plan, Settings */
 /* Dialog component · mark · default */
 /* Alert component · round mark in row · default */
@@ -804,7 +804,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Night sky chart component · grid in "Meteo di stanotte" · default */
 /* Services section component · grid N.I.N.A. · default */
 /* Planner events component · icon button · default */
-.al-anello, .al-eventi__riga, .al-eventi__segno, .al-imp-riga, .al-mesi__barre, .al-mesi__nomi, .al-riga-elenco, .al-riga-elenco__numero, .al-riquadro, .al-segno, .al-vista__voce { display: grid; }
+.al-anello, .al-eventi__riga, .al-eventi__segno, .al-imp-riga, .al-mesi__barre, .al-mesi__nomi, .al-riga-elenco, .al-riga-elenco__numero, .al-riquadro, .al-segno { display: grid; }
 /* shared · block button · default: 11 pages and components */
 /* Dialog component · head · default */
 /* shared · list box · default: Dashboard, Planner solar component, Weather */
@@ -1272,7 +1272,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner solar component · column "Rotazione" · default */
 /* Planner events component · column "Dove metterti" · default */
 /* Planner events component · muted button · default */
-.al-anello__dentro, .al-bottone--blocco, .al-bottone--in-riga, .al-bottone--mosaico, .al-colonna, .al-eventi, .al-eventi__asse, .al-eventi__lista, .al-eventi__testi, .al-finestra, .al-finestra__gesti, .al-finestra__pannello, .al-finestra__testa, .al-imp-barra, .al-imp-carta, .al-imp-file, .al-imp-gesti, .al-imp-sezione, .al-imp-valore, .al-interruttore, .al-legenda, .al-legenda__voce, .al-mesi, .al-mesi__colonna, .al-pannello, .al-pannello__testa, .al-riga, .al-riga-elenco__avanzamento, .al-riga-elenco__fine, .al-riga-elenco__testi, .al-riga-elenco__titoli, .al-riga-elenco__valori, .al-riquadro--lista, .al-scelta, .al-scelta__testi, .al-scelta__voce, .al-tessera, .al-tessera__nome, .al-tessera__pillola, .al-testata, .al-testata-pagina, .al-testata__fine, .al-testata__testi, .al-vista, .al-vuoto, .al-vuoto__azioni { display: flex; }
+.al-anello__dentro, .al-bottone--blocco, .al-bottone--in-riga, .al-bottone--mosaico, .al-colonna, .al-eventi, .al-eventi__asse, .al-eventi__lista, .al-eventi__testi, .al-finestra, .al-finestra__gesti, .al-finestra__pannello, .al-finestra__testa, .al-imp-barra, .al-imp-carta, .al-imp-file, .al-imp-gesti, .al-imp-sezione, .al-imp-valore, .al-interruttore, .al-legenda, .al-legenda__voce, .al-mesi, .al-mesi__colonna, .al-pannello, .al-pannello__testa, .al-riga, .al-riga-elenco__avanzamento, .al-riga-elenco__fine, .al-riga-elenco__testi, .al-riga-elenco__titoli, .al-riga-elenco__valori, .al-riquadro--lista, .al-scelta, .al-scelta__testi, .al-scelta__voce, .al-tessera, .al-tessera__nome, .al-tessera__pillola, .al-testata, .al-testata-pagina, .al-testata__fine, .al-testata__testi, .al-vuoto, .al-vuoto__azioni { display: flex; }
 /* Pill component · wrapping pill · default */
 /* Frame measures · item in choice · default */
 /* Nights · source site · default */
@@ -1873,7 +1873,7 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
 /* Frame · riga-15 · default */
 .al-riga--base, .al-riga-elenco__titoli, .al-testata-pagina { align-items: baseline; }
 /* Planner · icon button · default */
-.al-anello, .al-eventi__segno, .al-riga-elenco__numero, .al-segno, .al-vista__voce { place-items: center; }
+.al-anello, .al-eventi__segno, .al-riga-elenco__numero, .al-segno { place-items: center; }
 /* Archive · hours list · default */
 /* Planner sky without map · row "La carta del cielo non si apre qui" · default */
 /* Projects · text stars · default */
@@ -1917,7 +1917,6 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
 /* Night sky chart component · text in "il resto della notte" · default */
 /* Night sky chart component · text in "Luna" · default */
 /* Dashboard · round mark in "Prima scansione" · default */
-.al-vista__voce { width: var(--z-40); height: var(--z-40); }
 /* Services section component · arrow dropdown · default */
 select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-color: var(--carta-2); background-image: linear-gradient(45deg, transparent 50%, var(--tenue) 50%), linear-gradient(135deg, var(--tenue) 50%, transparent 50%); background-position: right var(--z-20) center, right var(--z-14) center; background-size: var(--z-6) var(--z-6), var(--z-6) var(--z-6); background-repeat: no-repeat; padding-left: var(--s-5); padding-right: var(--s-7); }
 /* Summary component · block · default */
@@ -2171,7 +2170,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Planner sky without map · small button, text button · default */
 /* shared · chart · default: Planner, Planner sky without map, Search component */
 /* Pill choice component · row with item in answer choice · default */
-.al-anello, .al-bottone--in-riga, .al-bottone--mosaico, .al-divisore, .al-fisso, .al-interruttore__binario, .al-legenda__pallino, .al-luna, .al-pannello--in-colonna, .al-riga-elenco__barra, .al-scelta__icona, .al-scelta__linea, .al-scelta__pallino, .al-scelta__tinta, .al-scelta__tondo, .al-scelta__voce, .al-segno, .al-tessera__icona, .al-tessera__punto, .al-testata__fine, .al-vista { flex: none; }
+.al-anello, .al-bottone--in-riga, .al-bottone--mosaico, .al-divisore, .al-fisso, .al-interruttore__binario, .al-legenda__pallino, .al-luna, .al-pannello--in-colonna, .al-riga-elenco__barra, .al-scelta__icona, .al-scelta__linea, .al-scelta__pallino, .al-scelta__tinta, .al-scelta__tondo, .al-scelta__voce, .al-segno, .al-tessera__icona, .al-tessera__punto, .al-testata__fine { flex: none; }
 /* Alert component · block in row · default */
 /* Filters component · button · default */
 /* shared · pill · default: Nights, Strip component, Weather card component */
@@ -2217,7 +2216,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-bottone.al-testo--su-cielo-tenue, .al-testo--su-cielo-tenue { color: var(--cielo-tenue); }
 .al-divisore { margin: var(--s-2) var(--s-3); }
 /* v125 · design system: scelta della vista (griglia/barre · linee) */
-.al-vista { padding: var(--s-1); }
 /* Titolo di pagina: uno solo per pagina, sempre questo (34 · 600; 28 sul telefono) */
 .al-testo--titolo-grande, .al-titolo-pagina { line-height: 1.1; }
 .al-testo--numero, .al-testo--numero-enorme, .al-testo--numero-grande { line-height: 1; }
@@ -2235,19 +2233,19 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Frame measures · block "Archivio · le misure della produzione" · default */
 /* Settings · block "L'orizzonte a 360" · default */
 .al-campo--numero, .al-ore-provvisorie { padding: 0 var(--s-3); }
-.al-anello__dentro, .al-riga-elenco__testi, .al-scelta--icone, .al-scelta--segmentato, .al-spazio-1, .al-tessera, .al-testata__testi, .al-vista { gap: var(--s-1); }
+.al-anello__dentro, .al-riga-elenco__testi, .al-scelta--icone, .al-scelta--segmentato, .al-spazio-1, .al-tessera, .al-testata__testi { gap: var(--s-1); }
 .al-eventi__testi, .al-imp-file, .al-riga-elenco__valori, .al-scelta__testi, .al-tessera--piccola { gap: var(--s-1); }
 /* shared · map · default: Settings, Skeleton component, Weather */
-.al-bottone--icona, .al-finestra--schermo, .al-interruttore, .al-tocco, .al-vista__voce, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--sottili { padding: 0; }
+.al-bottone--icona, .al-finestra--schermo, .al-interruttore, .al-tocco, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--sottili { padding: 0; }
 .al-bottone--copia, .al-bottone--pieno, .al-eventi__ora, .al-interruttore__nome, .al-legenda__valore, .al-pillola, .al-riga-elenco__titolo, .al-riquadro__titolo, .al-titolo-pagina, .al-riquadro--lista > b:first-child { font-weight: 600; }
 .al-eventi__segno[data-tipo="punto"], .al-finestra__pannello--schermo, .al-pannello--in-colonna { box-shadow: none; }
 .al-bottone--contorno, .al-campo, .al-segno--spenta, .al-tendina, .al-tessera__etichetta { box-shadow: inset 0 0 0 var(--z-1-5) var(--linea); }
-.al-tessera--prima, .al-tessera[aria-expanded="true"], .al-vista__voce[aria-checked="true"] { box-shadow: inset 0 0 0 var(--s-1) var(--accento); }
+.al-tessera--prima, .al-tessera[aria-expanded="true"] { box-shadow: inset 0 0 0 var(--s-1) var(--accento); }
 .al-tessera__valore { line-height: 1.15; }
 .al-finestra__pannello, .al-finestra__pannello--schermo, .al-finestra__testa, .al-imp-carta, .al-legenda, .al-riga-elenco, .al-spazio-4 { gap: var(--s-4); }
 .al-campo, .al-eventi__riga, .al-riga-elenco, .al-riquadro, .al-tendina, .al-tessera--piccola, .al-tessera__etichetta { border-radius: var(--r-3); }
-.al-barra, .al-bottone, .al-campo--tondo, .al-imp-barra, .al-mesi__barra, .al-mesi__campione, .al-mesi__prima, .al-ore-provvisorie, .al-pillola, .al-riga-elenco__barra, .al-riga-elenco__numero, .al-riga-elenco__pieno, .al-scelta--icone, .al-scelta--segmentato, .al-scelta__voce, .al-tendina--tondo, .al-vista, .al-imp-barra > span, select.al-tendina { border-radius: var(--r-pillola); }
-.al-anello, .al-anello__dentro, .al-bottone--icona, .al-eventi__segno, .al-interruttore__pomello, .al-legenda__pallino, .al-scelta__pallino, .al-scelta__tinta, .al-scelta__tondo, .al-segno, .al-tessera__punto, .al-vista__voce { border-radius: 50%; }
+.al-barra, .al-bottone, .al-campo--tondo, .al-imp-barra, .al-mesi__barra, .al-mesi__campione, .al-mesi__prima, .al-ore-provvisorie, .al-pillola, .al-riga-elenco__barra, .al-riga-elenco__numero, .al-riga-elenco__pieno, .al-scelta--icone, .al-scelta--segmentato, .al-scelta__voce, .al-tendina--tondo, .al-imp-barra > span, select.al-tendina { border-radius: var(--r-pillola); }
+.al-anello, .al-anello__dentro, .al-bottone--icona, .al-eventi__segno, .al-interruttore__pomello, .al-legenda__pallino, .al-scelta__pallino, .al-scelta__tinta, .al-scelta__tondo, .al-segno, .al-tessera__punto { border-radius: 50%; }
 /* Pill choice component · dot in accent on choice · default */
 .al-scelta--su-protagonista .al-scelta__pallino { box-shadow: inset 0 0 0 var(--z-1-5) var(--prot-tenue); }
 /* shared · item in check mark choice · checked: 10 pages and components */
@@ -2258,7 +2256,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-scelta__voce[aria-checked="true"] .al-scelta__tondo { border: var(--z-6) solid var(--scelta-testo); }
 /* Pill choice component · round in item · checked */
 :where(.al-scelta--risposta) .al-scelta__voce[aria-checked="true"] .al-scelta__tondo, :where(.al-scelta--spunta) .al-scelta__voce[aria-checked="true"] .al-scelta__tondo { border-color: var(--accento); }
-.al-bottone, .al-campo, .al-interruttore, .al-pannello--in-colonna, .al-pannello--sopra, .al-riga-elenco, .al-solo-voce, .al-tendina, .al-tocco, .al-vista__voce { border: 0; }
+.al-bottone, .al-campo, .al-interruttore, .al-pannello--in-colonna, .al-pannello--sopra, .al-riga-elenco, .al-solo-voce, .al-tendina, .al-tocco { border: 0; }
 .al-tocco:focus-visible { outline: var(--s-1) solid currentColor; }
 button.al-scelta__voce { border: 0; }
 .al-interruttore__binario, .al-pillola--acapo { border-radius: var(--r-3); }
@@ -2305,13 +2303,12 @@ button.al-scelta__voce { border: 0; }
 .al-tessera__valore, .al-testo--grande { font-size: var(--t-grande); }
 .al-testo--titolo-grande { font-size: var(--t-titolo-grande); }
 .al-testo--numero, .al-titolo-pagina { font-size: var(--t-numero); }
-.al-eventi__sotto, .al-eventi__titolo, .al-imp-etichetta, .al-legenda, .al-pillola--spenta, .al-riga-elenco__info, .al-riga-elenco__nome, .al-riga-elenco__sotto, .al-scelta__conto, .al-scelta__riga, .al-segno--spenta, .al-tendina__freccia, .al-tessera__nome, .al-tessera__sotto, .al-testo--tenue, .al-vista__voce { color: var(--tenue); }
+.al-eventi__sotto, .al-eventi__titolo, .al-imp-etichetta, .al-legenda, .al-pillola--spenta, .al-riga-elenco__info, .al-riga-elenco__nome, .al-riga-elenco__sotto, .al-scelta__conto, .al-scelta__riga, .al-segno--spenta, .al-tendina__freccia, .al-tessera__nome, .al-tessera__sotto, .al-testo--tenue { color: var(--tenue); }
 .al-tessera--piccola .al-tessera__sotto { font-size: var(--t-nota); }
 .al-tessera__valore[data-esito="ten"] { color: var(--tenue); }
 .al-eventi__riga, .al-tessera { color: var(--testo); }
 /* Frame selection · block "Le soglie applicate" · default */
 .al-eventi--senza-ora .al-eventi__riga { padding-top: var(--s-2); padding-bottom: var(--s-2); grid-template-columns: var(--z-18) minmax(0,1fr); }
-.al-vista__voce[aria-checked="true"] { color: var(--testo); }
 .al-mesi__campione--prima, .al-mesi__prima { border: var(--z-1-5) dashed var(--tenue); }
 .al-tessera--seconda { outline: var(--s-1) dashed var(--testo); }
 .al-tessera__valore, .al-testo--titolo, .al-titolo-pagina { letter-spacing: calc(-1 * var(--z-0-01em)); }
@@ -2322,7 +2319,7 @@ button.al-scelta__voce { border: 0; }
 .al-eventi__segno[data-esito="no"] { background: var(--non-adatto-testo); }
 /* Frame measures · muted round mark · default */
 .al-eventi__segno[data-esito="ten"] { background: var(--tenue); }
-.al-bottone--tenue, .al-campo, .al-pillola, .al-scelta--icone, .al-scelta--segmentato, .al-scelta__voce, .al-tendina, .al-tessera, .al-vista { background: var(--carta-2); }
+.al-bottone--tenue, .al-campo, .al-pillola, .al-scelta--icone, .al-scelta--segmentato, .al-scelta__voce, .al-tendina, .al-tessera { background: var(--carta-2); }
 .al-scelta--riempie .al-scelta__voce { justify-content: center; flex: 1 1 0; }
 .al-scelta--colonna .al-scelta__voce { justify-content: flex-start; }
 /* shared · field, dropdown · keyboard focus: 19 pages and components */

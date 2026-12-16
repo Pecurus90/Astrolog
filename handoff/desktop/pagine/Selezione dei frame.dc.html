@@ -90,7 +90,7 @@
 <dc-import name="componenti/PillolaScelta" ruolo="radio" classe="al-sel__filtri al-scelta--sottili" opzioni="{{ cfO }}" etichetta="Filtro" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,32px"></dc-import>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--nota al-testo--tenue">un filtro alla volta</span></sc-if>
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><div class="al-comune__riga-62 al-riga al-spazio-3 al-a-destra">
-<div role="radiogroup" aria-label="Vista" class="al-vista"><sc-for list="{{ gvI }}" as="v" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ v.sel }}" aria-label="{{ v.l }}" title="{{ v.l }}" onClick="{{ v.on }}" class="al-vista__voce"><svg class="al-icona" aria-hidden="true"><sc-if value="{{ v.d }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ v.d }}"></use></sc-if></svg></button></sc-for></div>
+<div role="radiogroup" aria-label="Vista" class="al-scelta al-scelta--segmentato"><sc-for list="{{ gvI }}" as="v" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ v.sel }}" aria-label="{{ v.l }}" title="{{ v.l }}" onClick="{{ v.on }}" class="al-scelta__voce"><svg class="al-icona" aria-hidden="true"><sc-if value="{{ v.d }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ v.d }}"></use></sc-if></svg></button></sc-for></div>
 <select key="{{ ordT.v }}" defaultValue="{{ ordT.v }}" onChange="{{ ordT.on }}" aria-label="Ordine" class="al-tendina al-tendina--tondo al-sel__tendina"><sc-for list="{{ ordT.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select>
 </div></sc-if>
 </div>
