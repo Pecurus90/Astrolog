@@ -7518,7 +7518,6 @@ tavole-codice	handoff/desktop/pagine/componenti/Cerca.dc.html	max-statements Met
 tavole-codice	handoff/desktop/pagine/componenti/Eventi.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Filtri.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Finestra.dc.html	complexity Method 'renderVals' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/FinestraRiepilogo.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Luna.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Menu.dc.html	colore '0 -12px 40px rgba(0,0,0,.3)'
 tavole-codice	handoff/desktop/pagine/componenti/Menu.dc.html	colore '0 16px 40px rgba(0,0,0,.25)'
@@ -7559,7 +7558,6 @@ tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexit
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	max-params Arrow function has too many parameters (N)
-tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	colore ', 0 24px 60px rgba(0,0,0,.35)'
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/TesseraMisura.dc.html	complexity Method 'renderVals' has a complexity of N
@@ -8775,8 +8773,6 @@ tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-sty
 tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="background:{{ m.bg }};border-radius:{{ m.rad }};padding:{{ m.pad }};box-s
 tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="grid-column:{{ b.col }};background:{{ b.bg }};padding:{{ b.pad }}"
 tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="position:{{ m.gPos }};background:{{ m.gBg }};padding:{{ m.gPad }};margin:
-tavole-stili	handoff/desktop/pagine/componenti/Telaio.dc.html	no-inline-style style="max-width:{{ pn.mw }};border-radius:{{ pn.r }};padding:{{ pn.pad }};gap:{
-tavole-stili	handoff/desktop/pagine/componenti/Telaio.dc.html	no-inline-style style="min-height:{{ minH }};padding:{{ pagePad }};min-width:{{ minW }};height:{
 testi	frontend/src/MisureDati.ts	"PSF Mean Flux"
 testi	frontend/src/MisureDati.ts	"PSF Residual Sigma"
 testi	frontend/src/MisureDati.ts	"PSF Signal Weight"
