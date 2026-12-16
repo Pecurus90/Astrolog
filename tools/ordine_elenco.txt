@@ -8775,7 +8775,6 @@ tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-sty
 tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="background:{{ m.bg }};border-radius:{{ m.rad }};padding:{{ m.pad }};box-s
 tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="grid-column:{{ b.col }};background:{{ b.bg }};padding:{{ b.pad }}"
 tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="position:{{ m.gPos }};background:{{ m.gBg }};padding:{{ m.gPad }};margin:
-tavole-stili	handoff/desktop/pagine/componenti/NinaRicercaLinea.dc.html	no-inline-style style="position:absolute;top:{{ i.top }};height:{{ i.h }};left:{{ i.x }};width:{
 tavole-stili	handoff/desktop/pagine/componenti/Telaio.dc.html	no-inline-style style="max-width:{{ pn.mw }};border-radius:{{ pn.r }};padding:{{ pn.pad }};gap:{
 tavole-stili	handoff/desktop/pagine/componenti/Telaio.dc.html	no-inline-style style="min-height:{{ minH }};padding:{{ pagePad }};min-width:{{ minW }};height:{
 testi	frontend/src/MisureDati.ts	"PSF Mean Flux"
