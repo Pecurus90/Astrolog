@@ -1831,6 +1831,7 @@ button.al-bottone { font-style: inherit; letter-spacing: inherit; word-spacing: 
 /* shared · column "Annulla" · default: 10 pages and components */
 /* Night sky chart component · grid in "Periodo migliore" · default */
 .al-mesi__barre { align-items: end; height: var(--z-200); }
+.al-mesi__barra, .al-mesi__prima { height: var(--mesi-height); }
 .al-barra__pieno, .al-finestra__pannello--schermo, .al-mesi__colonna, .al-riga-elenco__pieno { height: 100%; }
 /* Weather · block in "decide il verdetto" · default */
 /* Weather · block in "decide il verdetto" · default */
@@ -4055,7 +4056,6 @@ button.al-scelta__voce { border: 0; }
 .al-plan__blocco-6 { left: var(--plan-left, revert-layer); }
 .al-eventi__blocco-1 { background: var(--eventi-background, revert-layer); }
 .al-c-menu__blocco-1 { width: var(--menu-width, revert-layer); }
-.al-mesi__blocco-1 { height: var(--mesi-height, revert-layer); }
 .al-c-misure-frame__blocco-1 { background: var(--misure-frame-background, revert-layer); border: var(--misure-frame-border, revert-layer); }
 .al-c-misure-frame__blocco-2 { left: var(--misure-frame-left, revert-layer); top: var(--misure-frame-top, revert-layer); transform: var(--misure-frame-transform, revert-layer); }
 .al-c-misure-frame__blocco-5 { left: var(--misure-frame-left, revert-layer); transform: var(--misure-frame-transform, revert-layer); }
