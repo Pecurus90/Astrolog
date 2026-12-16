@@ -7559,7 +7559,6 @@ tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexit
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	max-params Arrow function has too many parameters (N)
-tavole-codice	handoff/desktop/pagine/componenti/Striscia.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	colore ', 0 24px 60px rgba(0,0,0,.35)'
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	complexity Method 'renderVals' has a complexity of N
@@ -8817,7 +8816,6 @@ tavole-stili	handoff/desktop/pagine/componenti/NinaRicercaLinea.dc.html	no-inlin
 tavole-stili	handoff/desktop/pagine/componenti/SceltaTema.dc.html	no-inline-style style="flex-direction:{{ L.dir }};align-items:{{ L.al }};gap:{{ L.gap }};min-hei
 tavole-stili	handoff/desktop/pagine/componenti/SceltaTema.dc.html	no-inline-style style="padding:{{ L.nomePad }}"
 tavole-stili	handoff/desktop/pagine/componenti/SceltaTema.dc.html	no-inline-style style="width:{{ L.campW }};height:{{ L.campH }};background:{{ a.c.frame }};box-s
-tavole-stili	handoff/desktop/pagine/componenti/Striscia.dc.html	no-inline-style style="width:{{ dW }};flex:{{ dFlex }};background:{{ n.bg }};color:{{ n.fg }};bo
 tavole-stili	handoff/desktop/pagine/componenti/Telaio.dc.html	no-inline-style style="max-width:{{ pn.mw }};border-radius:{{ pn.r }};padding:{{ pn.pad }};gap:{
 tavole-stili	handoff/desktop/pagine/componenti/Telaio.dc.html	no-inline-style style="min-height:{{ minH }};padding:{{ pagePad }};min-width:{{ minW }};height:{
 testi	frontend/src/MisureDati.ts	"PSF Mean Flux"
