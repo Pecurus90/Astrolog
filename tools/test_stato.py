@@ -192,6 +192,19 @@ def test_a_delivery_not_yet_checked_is_said():
     )
 
 
+def test_our_own_fix_under_handoff_design_is_not_a_delivery():
+    """Issue #152: a fix to a copied script (25f00b6c) is not Design's delivery."""
+    log = (
+        "25f00b6c fix: four CodeQL redos patterns read in linear time\n"
+        "1f24b474 feat: tools/purezza.py, zero-tolerance desktop purity check\n"
+        "dfd24d1e docs(handoff): Design delivery v97 in place of v95\n"
+        "0de5e4c3 docs(design): install v95, classes for the 90 fixed Planner styles\n"
+    )
+    assert stato.last_delivery(log) == "dfd24d1e"
+    assert stato.last_delivery("0de5e4c3 docs(design): install v95, classes\n") == "0de5e4c3"
+    assert stato.last_delivery("25f00b6c fix: x\n") == ""
+
+
 def test_a_checked_line_without_a_hash_is_named_not_taken_as_new():
     """A version name (v95) never matches a commit: say the line is wrong, not NUOVA."""
     text = QUEUE.replace("abc1234", "v95 (9/12)")

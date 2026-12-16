@@ -198,11 +198,23 @@ def _git(args: list[str]) -> str:
     return done.stdout.strip()
 
 
+DELIVERY = re.compile(
+    r"^([0-9a-f]{7,40}) docs\((?:design|handoff)\): (?:Design (?:delivery|export)|install) v\d",
+    re.M,
+)
+
+
+def last_delivery(log: str) -> str:
+    """Newest Design delivery in `git log --format='%h %s'`; our own fixes there do not count."""
+    match = DELIVERY.search(log)
+    return match[1] if match else ""
+
+
 def _design_lines() -> list[str]:
     try:
         with open(os.path.join(ROOT, QUEUE), encoding="utf-8") as h:
             queue = h.read()
-        last = _git(["log", "-1", "--format=%h", "--", "handoff/design"])
+        last = last_delivery(_git(["log", "--format=%h %s", "--", "handoff/design"]))
         dirty = bool(_git(["status", "--porcelain", "--", "handoff/design"]))
     except (OSError, subprocess.SubprocessError):
         return [f"Per Design: non so ({QUEUE} o git illeggibili)"]
