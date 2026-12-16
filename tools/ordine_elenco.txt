@@ -8806,14 +8806,6 @@ tavole-stili	handoff/desktop/pagine/Torre di controllo.dc.html	no-inline-style s
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
-tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="font-size:{{ L.tfs }}"
-tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="gap:{{ L.gap }}"
-tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="gap:{{ L.gg }}"
-tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="height:{{ L.ch }};background:{{ c.bg }};color:{{ c.fg }};box-shadow:inset
-tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="margin-top:{{ L.lmt }};padding:{{ L.lpad }}"
-tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="padding-bottom:{{ L.dpb }}"
-tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ d
-tavole-stili	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	no-inline-style style="width:{{ L.nav }};height:{{ L.nav }};font-size:{{ L.navFs }};opacity:{{ p
 tavole-stili	handoff/desktop/pagine/componenti/Carta.dc.html	no-inline-style style="animation:{{ anim }};--carta-colonna:{{ col }};padding:{{ pad }};display:
 tavole-stili	handoff/desktop/pagine/componenti/Menu.dc.html	no-inline-style style="position:{{ pos }};top:{{ top }};left:{{ left }};right:{{ right }};bottom
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }}"
