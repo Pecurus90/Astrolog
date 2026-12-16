@@ -21,7 +21,7 @@
 
 <!-- In testa: tipo di ripresa e collegamento -->
 <div style="display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap">
-<sc-if value="{{ tipoOn }}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-label="Tipo di ripresa" style="display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:var(--carta-2)"><sc-for list="{{ tipi }}" as="m" hint-placeholder-count="2"><a href="#" role="radio" aria-checked="{{ m.on }}" onClick="{{ m.set }}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:{{ m.fw }};background:{{ m.bg }};color:{{ m.fg }}">{{ m.l }}</a></sc-for></div></sc-if>
+<sc-if value="{{ tipoOn }}" hint-placeholder-val="{{ true }}"><div class="al-scelta al-scelta--segmentato" role="radiogroup" aria-label="Tipo di ripresa"><sc-for list="{{ tipi }}" as="m" hint-placeholder-count="2"><a class="al-scelta__voce" href="#" role="radio" aria-checked="{{ m.on }}" onClick="{{ m.set }}">{{ m.l }}</a></sc-for></div></sc-if>
 <sc-if value="{{ titoloTop }}" hint-placeholder-val="{{ false }}"><b style="font-size:22px;font-weight:600">{{ titoloTop }}</b></sc-if>
 <div style="display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:13px;color:var(--tenue)"><span style="display:inline-flex;align-items:center;gap:6px;color:{{ col.c }}"><dc-import name="componenti/NinaIcona" nome="{{ col.icona }}" dim="{{ 12 }}" hint-size="12px,12px"></dc-import>{{ col.l }}</span><span>{{ col.sub }}</span><a href="#" onClick="{{ no }}" class="al-bottone al-bottone--testo" style="padding:0 6px">Prova il collegamento</a></div>
 </div>
@@ -34,7 +34,7 @@
 
 <section aria-label="{{ ogTit }}" style="display:flex;flex-direction:column;gap:12px;min-width:0">
 <div style="display:flex;align-items:center;gap:12px 14px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px;font-weight:600">{{ ogTit }}</h2>
-<div role="radiogroup" aria-label="Come fare la notte" style="display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:var(--carta-2)"><sc-for list="{{ modi }}" as="m" hint-placeholder-count="3"><a href="#" role="radio" aria-checked="{{ m.on }}" onClick="{{ m.set }}" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:{{ m.fw }};background:{{ m.bg }};color:{{ m.fg }}">{{ m.l }}</a></sc-for></div>
+<div class="al-scelta al-scelta--segmentato" role="radiogroup" aria-label="Come fare la notte"><sc-for list="{{ modi }}" as="m" hint-placeholder-count="3"><a class="al-scelta__voce" href="#" role="radio" aria-checked="{{ m.on }}" onClick="{{ m.set }}">{{ m.l }}</a></sc-for></div>
 <span style="margin-left:auto;font-size:13px;color:var(--tenue)">{{ ogConta }}</span></div>
 <span style="font-size:13px;line-height:1.45;color:var(--tenue);text-wrap:pretty">{{ modoNota }}</span>
 
@@ -177,9 +177,9 @@ class Component extends DCLogic {
       : giu ? { c: 'var(--incerto-testo)', icona: 'avviso', l: 'AstroLog non risponde', sub: 'uso il catalogo delle 17:40' }
       : { c: 'var(--buono-testo)', icona: 'punto', l: 'Collegato ad AstroLog', sub: 'catalogo aggiornato alle 18:12' };
     const tipi = [['ds', 'Deep Sky'], ['ricerca', 'Ricerca']].map(([k, l]) => { const on = (k === 'ricerca') === ric;
-      return { l, on: String(on), fw: on ? 600 : 400, bg: on ? 'var(--scelta)' : 'transparent', fg: on ? 'var(--scelta-testo)' : 'var(--testo)', set: e => { no(e); this.setState({ tipo: k, mom: k === 'ricerca' ? 'ricerca' : 'scelta' }); } }; });
-    const modi = [['io', 'Scelgo io'], ['astrolog', 'Compone AstroLog'], ['riempi', 'Riempi']].map(([k, l]) => ({ l, on: String(modo === k), fw: modo === k ? 600 : 400,
-      bg: modo === k ? 'var(--scelta)' : 'transparent', fg: modo === k ? 'var(--scelta-testo)' : 'var(--testo)', set: e => { no(e); this.setState({ modo: k }); } }));
+      return { l, on: String(on), set: e => { no(e); this.setState({ tipo: k, mom: k === 'ricerca' ? 'ricerca' : 'scelta' }); } }; });
+    const modi = [['io', 'Scelgo io'], ['astrolog', 'Compone AstroLog'], ['riempi', 'Riempi']].map(([k, l]) => ({ l, on: String(modo === k),
+      set: e => { no(e); this.setState({ modo: k }); } }));
     const NOTE = { io: ric ? 'Scegli gli oggetti: AstroLog mette in fila quelli a ora fissa e infila gli altri dove c’è posto.' : 'Scegli gli oggetti e mettili in ordine: AstroLog compone la notte con quelli.',
       astrolog: ric ? 'AstroLog sceglie fino a 20 oggetti con le sue regole e li mette in fila.' : 'AstroLog sceglie e ordina con le sue regole. Nella notte cambi quello che vuoi.',
       riempi: 'Tiene i blocchi che hai già messo e completa il resto della notte con le regole di AstroLog.' };
