@@ -74,6 +74,10 @@
 (() => { if (typeof document === 'undefined' || document.querySelector('link[data-al="astrolog.css"]')) return;
   const s = document.currentScript && document.currentScript.src; const u = s ? new URL('../astrolog.css?v116', s).href : 'astrolog.css?v116';
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; l.setAttribute('data-al', 'astrolog.css'); document.head.appendChild(l); })();
+// Il foglio delle icone (icone.js, accanto): lo carica chi carica i token.
+(() => { if (typeof document === 'undefined' || document.querySelector('script[data-al="icone.js"]')) return;
+  const s = document.currentScript && document.currentScript.src; const e = document.createElement('script');
+  e.src = s ? new URL('icone.js?v116', s).href : 'componenti/icone.js?v116'; e.setAttribute('data-al', 'icone.js'); document.head.appendChild(e); })();
 // Strisce che scorrono di lato: sfumatura sul bordo che continua (destra all'inizio, sinistra alla fine, entrambe in mezzo).
 (() => { if (typeof window === 'undefined' || window.__alSfuma) return; window.__alSfuma = 1;
   const G = { d: 'linear-gradient(to right,#000 calc(100% - 40px),transparent)', s: 'linear-gradient(to right,transparent,#000 40px)', e: 'linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)' };

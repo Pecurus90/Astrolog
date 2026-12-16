@@ -11,7 +11,7 @@
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><div class="al-c-cerca" ref="{{ rifR }}" data-menu="1" onMouseDown="{{ fuori }}" data-formato="{{ L.fmt }}">
 <div class="al-pannello al-c-cerca__pannello" data-an="pannello" role="dialog" aria-modal="true" aria-label="Cerca">
 <div class="al-pannello__testa al-c-cerca__testa">
-<svg class="al-icona al-testo--tenue" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"></path></svg>
+<svg class="al-icona al-testo--tenue" aria-hidden="true"><use href="#ico-lente"></use></svg>
 <input class="al-campo al-flessibile" ref="{{ rifIn }}" value="{{ q }}" onInput="{{ scrivi }}" onKeyDown="{{ tasti }}" role="combobox" aria-expanded="{{ aperto }}" aria-controls="cerca-lista" aria-activedescendant="{{ attivo }}" aria-autocomplete="list" aria-label="Cerca oggetto, notte, attrezzatura, sito o pagina" placeholder="{{ L.ph }}">
 <sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Pillola" esito="contorno" testo="Esc" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,22px"></dc-import></sc-if>
 </div>

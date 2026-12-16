@@ -1628,7 +1628,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner events component · layer "dati simulati" · default */
 /* Planner events component · layer "Sezioni" · default */
 /* Planner events component · layer "Altre pagine" · default */
-.al-mesi__cartellino, .al-eventi__linea, .al-finestra--dentro, .al-interruttore__pomello, .al-mesi__prima, .al-quartili__banda, .al-quartili__mediana, .al-quartili__soglia, .al-quartili__traccia, .al-riquadro, .al-solo-voce, .al-tendina__freccia { position: absolute; }
+.al-mesi__cartellino, .al-eventi__linea, .al-icone, .al-finestra--dentro, .al-interruttore__pomello, .al-mesi__prima, .al-quartili__banda, .al-quartili__mediana, .al-quartili__soglia, .al-quartili__traccia, .al-riquadro, .al-solo-voce, .al-tendina__freccia { position: absolute; }
 .al-quartili { margin: var(--s-2) 0 0; height: var(--z-28); }
 /* shared · row in "I passi del primo avvio" · default: First run, Moon component */
 /* First run · box · default */
@@ -2466,6 +2466,7 @@ button.al-scelta__voce { border: 0; }
 .al-grafico-notte__alone { width: var(--s-6); height: var(--s-6); background: var(--grafico-colore); opacity: .22; }
 .al-grafico-notte__centro { box-sizing: content-box; background: var(--punto-chiaro); border: var(--s-1) solid var(--grafico-colore); }
 .al-icona { width: var(--s-5); height: var(--s-5); flex: none; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.al-icona--grande { width: var(--s-6); height: var(--s-6); }
 .al-grafico-notte__centro, .al-icona--piccola, .al-luna--in-riga { width: var(--s-4); height: var(--s-4); }
 .al-in-corso { flex: none; width: var(--z-14); height: var(--z-14); border-radius: 50%; border: var(--s-1) solid currentColor; border-bottom-color: transparent; animation: alSpin 1s linear infinite; }
 .al-in-corso--punto { width: var(--s-3); height: var(--s-3); border: 0; background: var(--accento); animation: skPulse 1.4s ease-in-out infinite; }

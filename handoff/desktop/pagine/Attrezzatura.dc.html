@@ -19,7 +19,7 @@
 <sc-if value="{{ indietro }}" hint-placeholder-val="{{ false }}"><a href="#" role="button" onClick="{{ indietro }}" class="al-bottone al-bottone--testo al-bottone--a-filo">← Attrezzatura</a></sc-if>
 <sc-if value="{{ V.h1 }}" hint-placeholder-val="{{ true }}"><h1 class="al-titolo-pagina">Attrezzatura</h1></sc-if>
 <span class="al-flessibile"></span>
-<a class="al-attr__riga-2 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ agg.exp }}" onClick="{{ agg.on }}" ><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v12M6 12h12"></path></svg>Aggiungi strumento</a>
+<a class="al-attr__riga-2 al-testo al-testo--testo al-testo--forte" href="#" role="button" aria-expanded="{{ agg.exp }}" onClick="{{ agg.on }}" ><svg class="al-icona" aria-hidden="true"><use href="#ico-piu"></use></svg>Aggiungi strumento</a>
 </div>
 
 <sc-if value="{{ rielab }}" hint-placeholder-val="{{ false }}"><div class="al-attr__riga-3" role="status" style="border-radius:{{ L.rad }}"><span class="al-attr__tondo-1 al-testo al-testo--testo al-testo--forte" aria-hidden="true">↻</span><span class="al-attr__blocco-3 al-testo al-testo--testo al-testo--forte">{{ rielab.l }}</span><a href="#" role="button" onClick="{{ rielab.chiudi }}" class="al-bottone al-bottone--contorno">Chiudi</a></div></sc-if>
