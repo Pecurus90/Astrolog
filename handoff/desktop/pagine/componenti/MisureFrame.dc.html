@@ -296,8 +296,8 @@ class Component extends DCLogic {
       return { fk, n: FDn(fk), dot: tn.bg, bd: tn.bd || '0', vb: '0 0 ' + W + ' ' + Hc, x0, x1, top, bot, A, B, Bt: B.filter(q => !q.sol), dA: lin ? dA : '', dB: lin ? dB : '', dL, xs, sep, hx, hy, lin: lin ? true : null, bars: lin ? null : true,
         lab: (RA0[0] ? tk(0, false) : []).concat(met2[1] && RA0[1] ? tk(1, true) : []), gl, ml: pc(x0, W), mr: pc(W - x1, W), tip, ov, md: met2.map((k, j) => ({ n: MET[k].l, v: md[j] })),
         al: FDn(fk) + ': ' + met2.map(k => MET[k].l).join(' e ') + ' di ' + N + ' frame', move: pick, out: () => set({ hov: null }), click: e => { pick(e); const hv = this.state.hov; if (hv) set({ sel: hv.id }); } }; });
-    const sw = met2.map((k, j) => ({ n: MET[k].l + (MET[k].z && useZ ? ' allo zenit' : ''), cls: 'al-c-misure-frame__pillola-1 al-c-misure-frame__pillola-1--' + (lin ? 'linea' : 'barra') + (j ? '-2' : '-1') }));
-    if (luOn) sw.push({ n: 'altezza della Luna, da 0° a 90°', cls: 'al-c-misure-frame__pillola-1 al-c-misure-frame__pillola-1--luna' });
+    const sw = met2.map((k, j) => ({ n: MET[k].l + (MET[k].z && useZ ? ' allo zenit' : ''), cls: lin ? (j ? 'al-legenda__linea al-legenda__linea--tratteggio' : 'al-legenda__linea al-legenda__linea--accento') : (j ? 'al-c-misure-frame__pillola-1 al-c-misure-frame__pillola-1--barra-2' : 'al-c-misure-frame__pillola-1 al-c-misure-frame__pillola-1--barra-1') }));
+    if (luOn) sw.push({ n: 'altezza della Luna, da 0° a 90°', cls: 'al-legenda__linea al-legenda__linea--punti' });
     const gfP = filtriTutti.map(k => { const on = gf.includes(k); return { l: FDn(k), sel: on, tinta: k,
       on: () => { let c = gf.slice(); if (on) { if (c.length > 1) c = c.filter(x => x !== k); } else c.push(k); set({ gf: c, hov: null }); } }; });
     charts.forEach((c, i) => { c.nota = !met2.includes('sqm') ? '' : !SQF.includes(gf[i]) ? 'solo con L, senza filtro o a colori' : noBias && colSQ(gf[i]) ? 'serve il bias della camera' : ''; });

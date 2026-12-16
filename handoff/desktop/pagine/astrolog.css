@@ -2512,6 +2512,11 @@ button.al-scelta__voce { border: 0; }
 .al-grafico-misura__gruppo { position: absolute; left: var(--gruppo-x); padding-left: var(--s-2); }
 .al-grafico-misura__suggerimento { top: var(--z-6); left: var(--suggerimento-x); transform: var(--suggerimento-tr); }
 .al-legenda--grande .al-legenda__pallino { width: var(--z-10); height: var(--z-10); }
+.al-legenda__linea { flex: none; width: var(--s-5); height: 0; border-top: var(--legenda-spessore, var(--s-1)) solid var(--legenda-colore, var(--tenue)); opacity: var(--legenda-opacita, 1); }
+.al-legenda__linea--accento { --legenda-colore: var(--accento); }
+.al-legenda__linea--tratteggio { --legenda-spessore: var(--z-1-5); --legenda-colore: var(--testo); }
+.al-legenda__linea--tratteggio, .al-legenda__linea[data-tratto="dashed"] { border-top-style: dashed; }
+.al-legenda__linea--punti { border-top-style: dotted; }
 .al-riga-progetto { display: grid; grid-template-columns: var(--z-44) minmax(0,1fr) var(--z-96) var(--s-9) var(--z-72); align-items: center; gap: var(--s-5); padding: var(--s-4) 0; flex: var(--riga-progetto-flex, 1); color: inherit; text-decoration: none; }
 .al-riga-progetto__testi { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
 .al-riga-progetto__testa { display: flex; align-items: center; gap: var(--s-3); white-space: nowrap; min-width: 0; }
@@ -2610,8 +2615,8 @@ button.al-scelta__voce { border: 0; }
 /* shared · round mark in "Gibbosa calante" · default: Dashboard, Planner */
 .al-attr__blocco-7, .al-attr__tondo-15, .al-attr__tondo-16, .al-c-misure-frame__pillola-1--barra-1, .al-c-misure-frame__pillola-1--barra-2, .al-c-riepilogo__tondo-3, .al-comune__tondo-3, .al-comune__tondo-4, .al-comune__tondo-8, .al-piano__strato-17, .al-piano__strato-18, .al-piano__tondo-5, .al-prog__tondo-8, .al-sel__tondo-1, .al-torre__blocco-4, .al-torre__tondo-1, .al-sel__filtri .al-scelta__tinta { width: var(--z-10); }
 .al-attr__tondo-15, .al-attr__tondo-16, .al-c-riepilogo__tondo-3, .al-comune__pillola-2, .al-comune__tondo-3, .al-comune__tondo-4, .al-comune__tondo-8, .al-meteo__blocco-3, .al-piano__blocco-24, .al-piano__blocco-25, .al-piano__tondo-5, .al-plan__tondo-12, .al-prog__tondo-8, .al-sel__tondo-1, .al-torre__blocco-4, .al-torre__tondo-1, .al-sel__filtri .al-scelta__tinta { height: var(--z-10); }
-.al-attr__tondo-7, .al-c-planner-solare__testo-65, .al-c-telaio__segno-avviso, .al-piano__blocco-24, .al-piano__blocco-25, .al-plan__testo-40, .al-prog__pillola-3, .al-sel__blocco-16, .al-stat__blocco-11, .al-stat__blocco-13 { width: var(--s-5); }
-.al-c-misure-frame__pillola-1--linea-1, .al-c-misure-frame__pillola-1--linea-2, .al-c-misure-frame__pillola-1--luna, .al-plan__strato-21, .al-plan__strato-24, .al-stat__blocco-11, .al-stat__blocco-13 { height: 0; }
+.al-attr__tondo-7, .al-c-planner-solare__testo-65, .al-c-telaio__segno-avviso, .al-piano__blocco-24, .al-piano__blocco-25, .al-plan__testo-40, .al-prog__pillola-3, .al-sel__blocco-16, .al-stat__blocco-13 { width: var(--s-5); }
+.al-plan__strato-21, .al-plan__strato-24, .al-stat__blocco-13 { height: 0; }
 .al-c-planner-eventi__colonna-12, .al-c-planner-solare__colonna-22, .al-prog__blocco-13 { scrollbar-width: none; }
 .al-arch__riga-9, .al-c-planner-solare__riga-42, .al-c-telaio__riga-3, .al-piano__blocco-12, .al-prog__blocco-5, .al-sel__strato-11, .al-sel__strato-4 { padding: var(--s-2); }
 .al-comune__riga-38 { background: var(--prot-traccia); }
@@ -2620,7 +2625,7 @@ button.al-scelta__voce { border: 0; }
 /* shared · pill · off */
 /* Frame measures · pill · default */
 /* Frame measures · block "Le misure dei frame" · default */
-.al-attr__strato-1, .al-avvio__segno, .al-c-misure-frame__pillola-1--barra-2, .al-c-misure-frame__pillola-1--linea-1, .al-c-misure-frame__pillola-1--linea-2, .al-c-misure-frame__pillola-1--luna, .al-c-riepilogo__colonna-2, .al-c-scelta-tema__riga-3, .al-c-scelta-tema__tondo-2, .al-conf__riga-10, .al-conf__tondo-1, .al-plan__blocco-45, .al-stat__centro-8 { background: transparent; }
+.al-attr__strato-1, .al-avvio__segno, .al-c-misure-frame__pillola-1--barra-2, .al-c-riepilogo__colonna-2, .al-c-scelta-tema__riga-3, .al-c-scelta-tema__tondo-2, .al-conf__riga-10, .al-conf__tondo-1, .al-plan__blocco-45, .al-stat__centro-8 { background: transparent; }
 /* To confirm · block in "Chiudi" · default */
 .al-conf__blocco-17, .al-conf__blocco-2 { flex: 1 1 0; }
 /* shared · item in small choice · default: 10 pages and components */
@@ -2866,7 +2871,7 @@ button.al-scelta__voce { border: 0; }
 .al-c-misure-frame__barra--stimata, .al-sel__segnetto, .al-sel__tratto-5 { fill: none; }
 .al-c-misure-frame__pillola-1--barra-1 { background: var(--barra-mese); }
 .al-c-modulo__riga-3 { background: none; }
-.al-attr__legenda-n, .al-c-misure-frame__pillola-1--linea-1, .al-c-misure-frame__pillola-1--linea-2, .al-c-misure-frame__pillola-1--luna, .al-c-scelta-tema__tondo-2, .al-imp__blocco-20, .al-misure__pillola-2, .al-piano__pillola-1, .al-plan__tondo-12, .al-segno.al-sel__blocco-21 { width: var(--z-18); }
+.al-attr__legenda-n, .al-c-scelta-tema__tondo-2, .al-imp__blocco-20, .al-misure__pillola-2, .al-piano__pillola-1, .al-plan__tondo-12, .al-segno.al-sel__blocco-21 { width: var(--z-18); }
 /* Frame measures component · circle · default */
 .al-c-misure-frame__cerchio { stroke-width: 1.3; }
 /* Frame measures component · max circle · default */
@@ -3839,14 +3844,12 @@ button.al-scelta__voce { border: 0; }
 .al-piano__strato-13:focus, .al-plan__testo-56.al-plan__mese--ora { box-shadow: 0 0 0 var(--s-1) var(--testo); }
 .al-c-riepilogo__testa-destra .al-c-riepilogo__pillola-1, .al-misure__scelta .al-scelta__voce { flex: 0 1 auto; }
 .al-attr__strato-1, .al-attr__tondo-18, .al-c-scelta-tema__tondo-2, .al-conf__tondo-1, .al-misure__pillola-2, .al-conf__blocco-2[data-st="dare"], .al-imp__mese::before { border: var(--z-1-5) solid var(--tenue); }
-.al-bottone--icona.al-bottone--tenue.al-c-planner-solare__blocco-24, .al-c-misure-frame__pillola-1--barra-1, .al-c-misure-frame__pillola-1--linea-1, .al-c-misure-frame__pillola-1--linea-2, .al-c-misure-frame__pillola-1--luna, .al-c-modulo__riga-3, .al-c-planner-eventi__strato-5, .al-conf__tondo-3, .al-dash__tondo-4, .al-dash__tondo-5, .al-misure__pillola-2--fatto, .al-notti__tondo-1, .al-piano__testo-1, .al-piano__tondo-8, .al-plan__blocco-45, .al-prog__testo-1, .al-prog__tondo-9, .al-sel__tondo-7, .al-sel__tondo-8, .al-sel__usa, .al-imp__mese--fatto::before { border: 0; }
-.al-c-misure-frame__pillola-1--linea-1, .al-conf__giro, .al-plan__tondo-26, .al-sis__blocco-14, .al-stat__blocco-13 { border-top: var(--s-1) solid var(--accento); }
+.al-bottone--icona.al-bottone--tenue.al-c-planner-solare__blocco-24, .al-c-misure-frame__pillola-1--barra-1, .al-c-modulo__riga-3, .al-c-planner-eventi__strato-5, .al-conf__tondo-3, .al-dash__tondo-4, .al-dash__tondo-5, .al-misure__pillola-2--fatto, .al-notti__tondo-1, .al-piano__testo-1, .al-piano__tondo-8, .al-plan__blocco-45, .al-prog__testo-1, .al-prog__tondo-9, .al-sel__tondo-7, .al-sel__tondo-8, .al-sel__usa, .al-imp__mese--fatto::before { border: 0; }
+.al-conf__giro, .al-plan__tondo-26, .al-sis__blocco-14, .al-stat__blocco-13 { border-top: var(--s-1) solid var(--accento); }
 .al-c-misure-frame__colonna-14, .al-c-planner-eventi__colonna-16, .al-c-planner-eventi__griglia-7, .al-imp__oz-voce, .al-stat__riga-25 { border-bottom: var(--z-1) solid var(--linea); }
 /* Frame measures component · column in row · pressed */
 .al-attr__strato-1[data-on="true"], [aria-pressed="true"] .al-c-misure-frame__colonna-14 { background: var(--accento-14); }
 .al-ric__tabella td, .al-ric__tabella th { border-bottom: var(--z-1) solid var(--linea); }
-.al-c-misure-frame__pillola-1--linea-2 { border-top: var(--z-1-5) dashed var(--testo); }
-.al-c-misure-frame__pillola-1--luna { border-top: var(--s-1) dotted var(--tenue); }
 .al-c-telaio__tondo-1 { border: var(--s-1) solid var(--testo); }
 .al-attr__tondo-1 { border: var(--z-1-5) solid var(--accento); }
 .al-attr__tondo-8 { border: var(--z-1-5) solid var(--luna-linea); background: color-mix(in srgb, var(--luna-chiara) 85%, transparent); }
@@ -4298,11 +4301,9 @@ button.al-scelta__voce { border: 0; }
 .al-stat__blocco-22 { background: var(--stat-background, revert-layer); }
 .al-stat__blocco-24 { animation-delay: var(--stat-animation-delay, revert-layer); }
 .al-stat__blocco-25 { left: var(--stat-left, revert-layer); top: var(--stat-top, revert-layer); transform: var(--stat-transform, revert-layer); color: var(--stat-color, revert-layer); }
-.al-stat__blocco-26 { border-top: var(--stat-border-top, revert-layer); }
 .al-stat__blocco-27 { flex: var(--stat-flex, revert-layer); }
 .al-stat__blocco-28 { width: var(--stat-width, revert-layer); height: var(--stat-height, revert-layer); }
 .al-stat__blocco-29 { background: var(--stat-background, revert-layer); color: var(--stat-color, revert-layer); }
-.al-stat__blocco-30 { border-top: var(--stat-border-top, revert-layer); opacity: var(--stat-opacity, revert-layer); }
 .al-stat__blocco-31 { height: var(--stat-height, revert-layer); background: var(--stat-background, revert-layer); border: var(--stat-border, revert-layer); }
 .al-stat__blocco-32 { background: var(--stat-background, revert-layer); border: var(--stat-border, revert-layer); }
 .al-torre__blocco-1 { opacity: var(--torre-opacity, revert-layer); }
