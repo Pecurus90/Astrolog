@@ -308,7 +308,7 @@
     const distCam = w => Math.max(0.05, Math.hypot(w[0] - camera.position.x, w[1] - camera.position.y, w[2] - camera.position.z));
     const sopra = w => cam.cl < 0.5 || (w[0] * U.uUp.value.x + w[1] * U.uUp.value.y + w[2] * U.uUp.value.z) > 0.004;
     const selClic = id => ev => { ev.stopPropagation(); emetti({ tipo: 'sel', id }); };
-    const lunaSvg = (k, cresce, px) => { const p = window.AL ? AL.lunaD(Math.round(k * 100), cresce) : ''; return '<svg width="' + px + '" height="' + px + '" viewBox="-11 -11 22 22" style="display:block"><circle r="10" fill="var(--luna-scura)"/><path d="' + p + '" fill="var(--luna-chiara)"/></svg>'; };
+    const lunaSvg = (k, cresce, px) => { const p = window.AL ? AL.lunaD(Math.round(k * 100), cresce) : ''; return '<svg class="al-luna" width="' + px + '" height="' + px + '" viewBox="-11 -11 22 22"><circle class="al-luna__disco" r="10"/><path class="al-luna__luce" d="' + p + '"/></svg>'; };
     function etichette() {
       usate = new Set(); const posti = [], libero = (x, y, w, h) => { for (const r of posti) if (x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1]) return false; posti.push([x, y, w, h]); return true; };
       const f = camera.fov, k = cam.b, nomi = S.mostra.nomi, rip = S.livello === 'riprese', dentro = k > 0.5, ppr = (H / 2) / Math.tan(f / 2 * D);
