@@ -7619,14 +7619,6 @@ tavole-codice	handoff/desktop/pagine/componenti/nina-ricerca.js	colore '#ff7a45'
 tavole-codice	handoff/desktop/pagine/componenti/nina-ricerca.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/nina-ricerca.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/nina-ricerca.js	complexity Arrow function has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/nina.js	colore '#2fd8c4'
-tavole-codice	handoff/desktop/pagine/componenti/nina.js	colore '#4a78f0'
-tavole-codice	handoff/desktop/pagine/componenti/nina.js	colore '#4fc05a'
-tavole-codice	handoff/desktop/pagine/componenti/nina.js	colore '#d24aa0'
-tavole-codice	handoff/desktop/pagine/componenti/nina.js	colore '#dfe4ee'
-tavole-codice	handoff/desktop/pagine/componenti/nina.js	colore '#dfe4ee'
-tavole-codice	handoff/desktop/pagine/componenti/nina.js	colore '#ff3b5c'
-tavole-codice	handoff/desktop/pagine/componenti/nina.js	colore '#ff7a45'
 tavole-codice	handoff/desktop/pagine/componenti/nina.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/nina.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/soglie.js	complexity Arrow function has a complexity of N

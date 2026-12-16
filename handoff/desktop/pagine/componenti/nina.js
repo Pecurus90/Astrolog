@@ -8,7 +8,7 @@ window.ALnina = (() => {
   const pc = s => (mm(s) / LUNGO * 100).toFixed(2) + '%', lp = (a, b) => ((mm(b) - mm(a)) / LUNGO * 100).toFixed(2) + '%';
   const ore = min => { const h = Math.floor(min / 60), m = Math.round(min % 60); return h ? h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : '') : m + ' min'; };
   const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const FIL = { O: { l: 'OIII', c: '#2fd8c4' }, H: { l: 'H-alfa', c: '#ff3b5c' }, S: { l: 'SII', c: '#d24aa0' }, L: { l: 'L', c: '#dfe4ee' }, R: { l: 'R', c: '#ff7a45' }, G: { l: 'G', c: '#4fc05a' }, B: { l: 'B', c: '#4a78f0' } };
+  const FIL = { O: { l: 'OIII', c: 'var(--filtro-1)' }, H: { l: 'H-alfa', c: 'var(--filtro-0)' }, S: { l: 'SII', c: 'var(--filtro-2)' }, L: { l: 'L', c: 'var(--filtro-3)' }, R: { l: 'R', c: 'var(--filtro-5)' }, G: { l: 'G', c: 'var(--filtro-6)' }, B: { l: 'B', c: 'var(--filtro-4)' } };
   const TIPO = { NEO: 'var(--tipo-neo)', variabile: 'var(--tipo-var)', transito: 'var(--tipo-exo)', supernova: 'var(--tipo-sn)' };
   const CAMERA = 158; // angolo della camera dall'ultimo plate solve di N.I.N.A.
 
@@ -68,7 +68,7 @@ window.ALnina = (() => {
       return { ...b0, fasce, avv, nAvv: avv.length, lib: b0.a + ' → ' + b0.b, piano: fasce.map(f => f.sint).join(' · '), pose, durata: ore(pose),
         aperto: o.aperto === b0.id, idD: 'det-' + b0.id, fatto, inCorso,
         statoL: o.corso ? (fatto ? 'fatto' : inCorso ? 'adesso' : 'dopo') : '', statoI: o.corso && (fatto || inCorso) ? (fatto ? 'spunta' : 'punto') : '', statoC: fatto ? 'var(--buono-testo)' : inCorso ? 'var(--accento)' : 'var(--tenue)',
-        avanz: tutte.map(f => ({ fl: f.lab, st: f.st, c: f.c, ok: f.ok, n: f.n, conto: f.ok + '/' + f.n, bar: f.bar, fatto: f.ok >= f.n, adesso: inCorso && f.k === 'L', tc: f.ok >= f.n || f.ok > 0 ? 'var(--testo)' : 'var(--tenue)' })) }; });
+        avanz: tutte.map(f => ({ fl: f.lab, st: f.st, c: f.c, ok: f.ok, n: f.n, conto: f.ok + '/' + f.n, bar: f.bar, fatto: f.ok >= f.n, adesso: inCorso && f.k === 'L' })) }; });
     const angoli = [...new Set(blocchi.map(b => b.ang))];
     const avvNotte = [];
     if (o.filtroSolo) avvNotte.push({ t: 'Senza ruota portafiltri: un filtro per tutta la notte.', s: 'AstroLog propone ' + FIL[o.filtroSolo].l + ', quello montato adesso. Lo cambi a mano solo a sequenza ferma.' });
@@ -88,7 +88,7 @@ window.ALnina = (() => {
   };
 
   // La notte in corso alle 00:35 (LDN 1400, L, a giro)
-  const corso = { ogg: 'LDN 1400', f: 'L', c: '#dfe4ee', giro: 'L, posa 2 di 3 del giro', pose: '17 di 76', posePct: '22%', s: '300 s', avvio: 'Avviata alle 18:38',
+  const corso = { ogg: 'LDN 1400', f: 'L', c: 'var(--filtro-3)', giro: 'L, posa 2 di 3 del giro', pose: '17 di 76', posePct: '22%', s: '300 s', avvio: 'Avviata alle 18:38',
     prossimo: '00:43 → R', prossimoS: 'Il filtro più indietro: offset di fuoco +7', fine: 'Fine alle 05:30', ultima: '00:32', hfr: '2,1 px', stelle: num(1842),
     invii: '150 pose inviate ad AstroLog, 1 in attesa: ritento fra 40 s', attesa: '1 in attesa' };
 
