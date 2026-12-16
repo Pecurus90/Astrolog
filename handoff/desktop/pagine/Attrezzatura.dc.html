@@ -451,7 +451,7 @@ function treno(T, o) {
   const grp = (q, tipo, x, y, z) => { g = { n: q.nome, tipo, d: -x + y + z, els: [], b: [1e9, 1e9, -1e9, -1e9] }; G.push(g); };
   const bb = pts => pts.forEach(([u, v]) => { B = [Math.min(B[0], u), Math.min(B[1], v), Math.max(B[2], u), Math.max(B[3], v)]; g.b = [Math.min(g.b[0], u), Math.min(g.b[1], v), Math.max(g.b[2], u), Math.max(g.b[3], v)]; });
   const path = (pts, close) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('') + (close ? 'Z' : '');
-  const add = (d, fill, op) => g.els.push(ce('path', { key: g.els.length, d, fill: fill ? o.t.card2 : 'none', strokeOpacity: op == null ? 1 : op, vectorEffect: VE, strokeLinejoin: 'round', strokeLinecap: 'round', pathLength: 1, className: 'al-treno__tratto' }));
+  const add = (d, fill, op) => g.els.push(ce('path', { key: g.els.length, d, strokeOpacity: op == null ? 1 : op, vectorEffect: VE, strokeLinejoin: 'round', strokeLinecap: 'round', pathLength: 1, className: fill ? 'al-treno__tratto al-treno__tratto--pieno' : 'al-treno__tratto' }));
   const hull = pts => { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (k, a, b) => (a[0] - k[0]) * (b[1] - k[1]) - (a[1] - k[1]) * (b[0] - k[0]), lo = [], up = [];
     for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
     for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
@@ -519,11 +519,11 @@ function treno(T, o) {
   // asse ottico
   const ax0 = P(-40, 0, 0), ax1 = P((NW ? L : xf + items.reduce((s, it) => s + it.len + E, 0)) + 60, 0, 0);
   const pad = 24, padV = 46, W = B[2] - B[0] + pad * 2, H = B[3] - B[1] + padV * 2, vx = B[0] - pad, vy = B[1] - padV;
-  const asse = ce('path', { key: 'asse', d: path([ax0, ax1]), fill: 'none', stroke: o.t.muted, strokeOpacity: 0.6, strokeDasharray: '10 4 2 4', vectorEffect: VE, pointerEvents: 'none' });
+  const asse = ce('path', { key: 'asse', d: path([ax0, ax1]), className: 'al-treno__asse', strokeOpacity: 0.6, strokeDasharray: '10 4 2 4', vectorEffect: VE });
   const vista = q => { const n = q.n, on = o.hov === n, vai = o.vai(n);
     return ce('g', { key: 'g' + n + q.tipo, role: vai ? 'button' : undefined, tabIndex: vai ? 0 : undefined, 'aria-label': q.tipo + ': ' + n, onClick: vai || undefined, onKeyDown: vai ? e => { if (e.key === 'Enter' || e.key === ' ') vai(e); } : undefined,
       onMouseEnter: () => o.set(n), onMouseLeave: () => o.set(null), onFocus: () => o.set(n), onBlur: () => o.set(null),
-      stroke: on ? o.t.accent : o.t.text, strokeWidth: on ? 2 : 1.1, opacity: o.hov && !on ? 0.3 : 1, style: { cursor: vai ? 'pointer' : 'default', transition: 'opacity .15s', outline: 'none' } }, q.els); };
+      className: on ? 'al-treno__pezzo al-treno__pezzo--acceso' : 'al-treno__pezzo', strokeWidth: on ? 2 : 1.1, opacity: o.hov && !on ? 0.3 : 1 }, q.els); };
   const ord = G.slice().sort((a, b) => a.d - b.d);
   // etichette: sopra i pezzi che stanno in alto, gli altri alternati sotto e sopra; spinte di lato perche' non si tocchino
   const ALTO = ['focheggiatore', 'ottica di guida', 'camera di guida'], lab = G.map((q, k) => ({ q, cx: (q.b[0] + q.b[2]) / 2 })).sort((a, b) => a.cx - b.cx);
@@ -539,19 +539,21 @@ function treno(T, o) {
   const su = lab.filter(l => l.su), giu = lab.filter(l => !l.su), metti = () => [su, giu].forEach(a => { a.forEach(l => { l.x = l.cx; }); spingi(a); }); metti();
   if (!nu && lab.some(l => l.x - l.w / 2 < vx - 1 || l.x + l.w / 2 > vx + W + 1)) { nu = true; larg(); metti(); }
   const fili = lab.map(l => { const on = o.hov === l.q.n, ay = l.su ? l.q.b[1] : l.q.b[3], ey = l.su ? vy : vy + H;
-    return ce('g', { key: 'f' + l.q.n + l.q.tipo, pointerEvents: 'none', stroke: on ? o.t.accent : o.t.muted, strokeOpacity: o.hov && !on ? 0.3 : 0.8 },
+    return ce('g', { key: 'f' + l.q.n + l.q.tipo, className: on ? 'al-treno__filo al-treno__filo--acceso' : 'al-treno__filo', strokeOpacity: o.hov && !on ? 0.3 : 0.8 },
       ce('path', { d: 'M' + l.cx + ' ' + ay + 'L' + l.cx + ' ' + (l.su ? ay - 14 : ay + 14) + 'L' + l.x + ' ' + ey, fill: 'none', vectorEffect: VE, strokeWidth: on ? 1.6 : 1 }),
-      ce('path', { d: 'M' + (l.cx - 3) + ' ' + ay + 'a3 3 0 1 0 6 0a3 3 0 1 0 -6 0', fill: on ? o.t.accent : o.t.muted, stroke: 'none' })); });
-  const svg = ce('svg', { key: o.nome, viewBox: vx + ' ' + vy + ' ' + W + ' ' + H, width: '100%', role: 'group', 'aria-label': 'Treno ottico di ' + o.nome + ', schema non in scala', style: { display: 'block' } }, asse, ...fili, ...ord.map(vista));
-  const pill = (l, extra) => { const n = l.q.n, on = o.hov === n, vai = o.vai(n);
+      ce('path', { d: 'M' + (l.cx - 3) + ' ' + ay + 'a3 3 0 1 0 6 0a3 3 0 1 0 -6 0', fill: 'currentcolor', stroke: 'none' })); });
+  const svg = ce('svg', { key: o.nome, viewBox: vx + ' ' + vy + ' ' + W + ' ' + H, width: '100%', role: 'group', 'aria-label': 'Treno ottico di ' + o.nome + ', schema non in scala', className: 'al-treno__disegno' }, asse, ...fili, ...ord.map(vista));
+  // nome o numero del pezzo sopra e sotto il disegno: posto orizzontale calcolato, il resto dal foglio
+  const NOME = { su: 'al-treno__nome al-treno__nome--su', giu: 'al-treno__nome al-treno__nome--giu' };
+  const pill = (l, su) => { const n = l.q.n, on = o.hov === n, vai = o.vai(n);
     return ce('a', { key: 'l' + n + l.q.tipo, href: '#', onClick: vai || (e => e.preventDefault()), onMouseEnter: () => o.set(n), onMouseLeave: () => o.set(null), onFocus: () => o.set(n), onBlur: () => o.set(null), 'aria-label': l.q.tipo + ': ' + n + ', apri',
-      style: { display: 'inline-flex', alignItems: 'center', gap: 6, boxSizing: 'border-box', whiteSpace: 'nowrap', width: 'max-content', borderRadius: 999, background: on ? o.t.hPill : o.t.card, color: on ? o.t.hPillFg : o.t.text, fontSize: 'var(--t-nota)', fontWeight: 600, transition: 'background .15s', ...extra } },
+      className: NOME[su ? 'su' : 'giu'], 'data-acceso': String(on), 'data-numero': String(nu), style: { left: ((l.x - vx) / W * 100) + '%' } },
       nu ? String(l.k) : n); };
-  const riga = (arr, su) => ce('div', { style: { position: 'relative', height: o.tel ? 30 : 30 } }, arr.map(l => pill(l, { position: 'absolute', left: ((l.x - vx) / W * 100) + '%', [su ? 'bottom' : 'top']: 0, transform: 'translateX(-50%)', height: 28, minWidth: nu ? 28 : 0, justifyContent: 'center', padding: nu ? 0 : '0 11px' })));
-  const leg = nu ? ce('ul', { 'aria-label': 'Pezzi del treno', style: { listStyle: 'none', margin: '12px 0 0', padding: 0, display: 'grid', gridTemplateColumns: o.tel ? 'repeat(2,minmax(0,1fr))' : 'repeat(3,minmax(0,1fr))', gap: 6 } }, lab.slice().sort((a, b) => a.k - b.k).map(l => { const n = l.q.n, on = o.hov === n, vai = o.vai(n);
-    return ce('li', { key: n + l.q.tipo, style: { display: 'flex', minWidth: 0 } }, ce('a', { href: '#', onClick: vai || (e => e.preventDefault()), style: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, minHeight: 44, boxSizing: 'border-box', padding: '0 var(--s-4) 0 var(--s-3)', borderRadius: 16, background: on ? o.t.hPill : o.t.card, color: on ? o.t.hPillFg : o.t.text, fontSize: 'var(--t-piccolo)' } },
-      ce('span', { style: { width: 22, height: 22, flex: 'none', borderRadius: '50%', boxShadow: 'inset 0 0 0 1.5px currentColor', display: 'grid', placeItems: 'center', fontSize: 'var(--t-nota)', fontWeight: 700 } }, String(l.k)), ce('span', { style: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, n))); })) : null;
-  return ce('div', null, ce('div', { ref: o.ref, style: { maxWidth: Math.round((o.tel ? 300 : 400) * W / H), margin: '0 auto' } }, riga(su, true), svg, riga(giu, false)), leg);
+  const riga = (arr, su) => ce('div', { className: 'al-treno__nomi' }, arr.map(l => pill(l, su)));
+  const leg = nu ? ce('ul', { 'aria-label': 'Pezzi del treno', className: o.tel ? 'al-treno__legenda al-treno__legenda--due' : 'al-treno__legenda' }, lab.slice().sort((a, b) => a.k - b.k).map(l => { const n = l.q.n, on = o.hov === n, vai = o.vai(n);
+    return ce('li', { key: n + l.q.tipo, className: 'al-treno__voce' }, ce('a', { href: '#', onClick: vai || (e => e.preventDefault()), className: 'al-treno__voce-tasto', 'data-acceso': String(on) },
+      ce('span', { className: 'al-treno__numero' }, String(l.k)), ce('span', { className: 'al-testo--una-riga' }, n))); })) : null;
+  return ce('div', null, ce('div', { ref: o.ref, className: 'al-treno__riquadro', style: { maxWidth: Math.round((o.tel ? 300 : 400) * W / H) } }, riga(su, true), svg, riga(giu, false)), leg);
 
 }
 const cap = s => s[0].toUpperCase() + s.slice(1);
