@@ -569,7 +569,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Planner solar component · row in "Ripresa" · default */
 /* Planner solar component · text in "Ripresa" · default */
 /* Menu · tondo-1 · default */
-.al-interruttore__pomello, .al-scelta__linea, .al-scelta__tondo { width: var(--s-5); }
+.al-interruttore__pomello, .al-ripresa--in-riga, .al-scelta__linea, .al-scelta__tondo { width: var(--s-5); }
 /* Frame measures component · line pill · default */
 /* Frame measures component · line pill · default */
 /* Frame measures component · Moon pill · default */
@@ -1516,7 +1516,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* shared · progress bar track · default: pages */
 /* shared · progress bar fill · default: pages */
 /* List row · progress fill · default */
-.al-barra, .al-barra__pieno, .al-divisore, .al-luna, .al-quartili, .al-riga-elenco__pieno, .al-tessera__curva { display: block; }
+.al-barra, .al-barra__pieno, .al-divisore, .al-luna, .al-quartili, .al-ripresa, .al-riga-elenco__pieno, .al-tessera__curva { display: block; }
 /* shared · track · default: Pill choice component, Planner, Planner solar component, Projects,
    Services section component */
 /* shared · track · default: Pill choice component, Planner, Planner solar component, Projects,
@@ -1673,7 +1673,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .al-quartili--piccolo .al-quartili__traccia { top: var(--z-10); }
 /* Quartiles component · median in small quartiles · default */
 .al-quartili--piccolo .al-quartili__mediana { top: var(--z-1); height: var(--z-18); }
-.al-luna--in-riga, .al-pillola { display: inline-block; }
+.al-luna--in-riga, .al-pillola, .al-ripresa--in-riga { display: inline-block; }
 /* shared · small pill · default: Archive Search, Planner, Planner sky without map */
 /* Summary component · pill · default */
 /* shared · pill · default: Dashboard, Weather */
@@ -2442,7 +2442,7 @@ button.al-scelta__voce { border: 0; }
 .al-tessera--non-adatta { background: var(--non-adatto-fondo); color: var(--non-adatto-testo); }
 .al-segno--neutra { box-shadow: inset 0 0 0 var(--z-1-5) var(--linea); }
 .al-segno--anello { box-shadow: inset 0 0 0 var(--z-1-5) var(--accento); }
-.al-barra--spessa { height: var(--s-3); }
+.al-barra--spessa, .al-ripresa--in-riga { height: var(--s-3); }
 .al-barra--a-pezzi { display: flex; gap: var(--s-1); overflow: hidden; }
 .al-barra--a-pezzi .al-barra__pieno { border-radius: 0; }
 .al-barrette { display: flex; align-items: flex-end; gap: var(--s-1); height: var(--s-6); }
@@ -2476,7 +2476,9 @@ button.al-scelta__voce { border: 0; }
 .al-legenda__pallino { background: var(--legenda-colore, var(--tenue)); }
 .al-luna__disco { fill: var(--luna-scura); stroke: var(--luna-linea); stroke-width: var(--z-1); vector-effect: non-scaling-stroke; }
 .al-luna__luce { fill: var(--luna-chiara); }
-.al-luna--in-riga { vertical-align: middle; }
+.al-ripresa__pieno { fill: currentcolor; }
+.al-ripresa__contorno { fill: none; stroke: currentcolor; stroke-opacity: .6; stroke-width: var(--z-1); vector-effect: non-scaling-stroke; }
+.al-luna--in-riga, .al-ripresa--in-riga { vertical-align: middle; }
 .al-legenda--grande .al-legenda__pallino { width: var(--z-10); height: var(--z-10); }
 .al-riga-progetto { display: grid; grid-template-columns: var(--z-44) minmax(0,1fr) var(--z-96) var(--s-9) var(--z-72); align-items: center; gap: var(--s-5); padding: var(--s-4) 0; flex: var(--riga-progetto-flex, 1); color: inherit; text-decoration: none; }
 .al-riga-progetto__testi { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
