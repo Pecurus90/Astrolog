@@ -48,7 +48,7 @@ window.ALninaR = (() => {
       return { ...x, det: x.det.map(([k, v]) => ({ k, v })), i, tl: T[0], c: T[1], ora: x.a + ' → ' + x.b, modo: x.fissa ? 'ora fissa' : 'flessibile', dur: ore(mm(x.b) - mm(x.a)), dentro,
         aperto: o.aperto === x.id, scelto: o.scelto === x.id, bordo: i ? '1px solid var(--linea)' : 'none', fl: x.f ? FIL[x.f][0] : '', fc: x.f ? FIL[x.f][1] : 'transparent',
         stL: S ? S[0] : '', stI: S ? S[1] : '', stC: S ? S[2] : '', stSub: subDi(x, st), poseFine: x.fine[1], nota: o.offline ? '' : x.nota, avv: o.offline ? [] : (x.avv || []),
-        chipL: dentro ? 'Dentro' : 'Fuori', chipBg: dentro ? 'var(--accento-14)' : 'transparent', chipFg: dentro ? 'var(--accento)' : 'var(--tenue)', chipBd: dentro ? 'none' : 'inset 0 0 0 1.5px var(--linea)', onS: String(dentro),
+        chipL: dentro ? 'Dentro' : 'Fuori', onS: String(dentro),
         opac: dentro ? 1 : 0.4 }; });
     // Linea del tempo: un blocco per oggetto col colore del tipo; transito con la base piu' chiara e ingresso e uscita; campagna a tacche; evento a righe
     const pezzi = x => { const c = TIPI[x.t][1], salta = o.fine && x.fine[0] === 'saltato', base = { op: x.dentro ? 1 : 0.3, bd: salta ? 'inset 0 0 0 1.5px ' + c : 'none' };

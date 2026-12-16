@@ -8105,7 +8105,6 @@ tavole-stili	handoff/desktop/pagine/Ricerca NINA A.dc.html	no-inline-style style
 tavole-stili	handoff/desktop/pagine/Ricerca NINA A.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight
 tavole-stili	handoff/desktop/pagine/Ricerca NINA A.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;font-size:14px"
 tavole-stili	handoff/desktop/pagine/Ricerca NINA A.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(-
-tavole-stili	handoff/desktop/pagine/Ricerca NINA A.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 
 tavole-stili	handoff/desktop/pagine/Ricerca NINA A.dc.html	no-inline-style style="flex-basis:100%;font-size:13px;color:var(--non-adatto-testo)"
 tavole-stili	handoff/desktop/pagine/Ricerca NINA A.dc.html	no-inline-style style="flex-basis:100%;font-size:13px;color:var(--non-adatto-testo)"
 tavole-stili	handoff/desktop/pagine/Ricerca NINA A.dc.html	no-inline-style style="flex:1;min-width:240px"
@@ -8228,8 +8227,6 @@ tavole-stili	handoff/desktop/pagine/Ricerca NINA B.dc.html	no-inline-style style
 tavole-stili	handoff/desktop/pagine/Ricerca NINA B.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;font-size:14px"
 tavole-stili	handoff/desktop/pagine/Ricerca NINA B.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(-
 tavole-stili	handoff/desktop/pagine/Ricerca NINA B.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-varian
-tavole-stili	handoff/desktop/pagine/Ricerca NINA B.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 
-tavole-stili	handoff/desktop/pagine/Ricerca NINA B.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 
 tavole-stili	handoff/desktop/pagine/Ricerca NINA B.dc.html	no-inline-style style="flex-basis:100%;font-size:13px;color:var(--non-adatto-testo)"
 tavole-stili	handoff/desktop/pagine/Ricerca NINA B.dc.html	no-inline-style style="flex:1;height:16px;border-radius:3px;background:{{ q.bg }};box-shadow:{{ 
 tavole-stili	handoff/desktop/pagine/Ricerca NINA B.dc.html	no-inline-style style="flex:1;min-width:240px"
@@ -8670,7 +8667,6 @@ tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style sty
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(-
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(-
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;font-size:18px"
-tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="flex-basis:100%;font-size:13px;color:var(--non-adatto-testo)"
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="flex:1;min-width:240px"
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="flex:none;width:10px;height:10px;border-radius:50%;background:{{ r.tc }}"
