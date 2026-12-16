@@ -40,7 +40,7 @@
 <div class="al-notti__riga-7 al-interno">
 <dc-import name="componenti/Pillola" esito="{{ n.es }}" testo="{{ n.pillT }}" segno="{{ n.pillS }}" fondo="carta" dimensione="piccola" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import>
 <span class="al-notti__colonna-2"><b class="al-testo al-testo--testo al-testo--forte">{{ n.cieloT }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ n.cieloS }}</span><sc-if value="{{ n.rip }}" hint-placeholder-val="{{ true }}"><span class="al-notti__riga-8"><dc-import name="componenti/Ripresa" tipo="{{ n.rip.tipo }}" testo="{{ n.rip.testo }}" forma="segno" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,16px"></dc-import></span></sc-if></span>
-<sc-if value="{{ n.bar }}" hint-placeholder-val="{{ true }}"><span class="al-colonna al-spazio-2 al-riducibile"><span class="al-notti__riga-9" aria-hidden="true"><sc-for list="{{ n.bar }}" as="b" hint-placeholder-count="9"><span class="al-comune__pillola-1 al-notti__blocco-1" style="--notti-background:{{ b }}"></span></sc-for></span></span></sc-if>
+<sc-if value="{{ n.bar }}" hint-placeholder-val="{{ true }}"><span class="al-colonna al-spazio-2 al-riducibile"><span class="al-barrette al-barrette--piena al-notti__barrette" aria-hidden="true"><sc-for list="{{ n.bar }}" as="b" hint-placeholder-count="9"><span class="{{ b }}"></span></sc-for></span></span></sc-if>
 <sc-if value="{{ n.azione }}" hint-placeholder-val="{{ false }}"><a href="#" class="al-bottone al-bottone--pieno">{{ n.azione }}</a></sc-if>
 <sc-if value="{{ n.luna }}" hint-placeholder-val="{{ true }}"><span class="al-notti__riga-10"><dc-import name="componenti/Luna" percento="{{ n.luna.p }}" lato="{{ n.luna.lato }}" misura="32" titolo="{{ n.luna.t }}" testo="{{ n.luna.s }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="160px,32px"></dc-import></span></sc-if>
 </div>
@@ -149,7 +149,7 @@ class Component extends DCLogic {
     // v77 (6): lo storico del meteo non ha l'aerosol: ogni notte passata lo dice accanto alle ore di posa (SO.senzaPassate)
     const SZ = SO.senzaRiga(SO.senzaPassate) ? ' · ' + SO.senzaRiga(SO.senzaPassate) : '';
     const cielo = n => { const m = n.met, e = esito(n);
-      if (m.u != null) return { e, pillT: AL.PAROLE[e], t: cap(nuv(m.n)), s: SO.posaN(m.u) + ' ore di posa su ' + m.b + ' di buio' + SZ, corto: SO.posaN(m.u) + ' di posa su ' + m.b + ' ore', bar: Array.from({ length: m.b }, (_, i) => i < m.u ? t.pills[e][1] : t.track) };
+      if (m.u != null) return { e, pillT: AL.PAROLE[e], t: cap(nuv(m.n)), s: SO.posaN(m.u) + ' ore di posa su ' + m.b + ' di buio' + SZ, corto: SO.posaN(m.u) + ' di posa su ' + m.b + ' ore', bar: Array.from({ length: m.b }, (_, i) => i < m.u ? ['al-barrette__ora al-barrette__ora--buona', 'al-barrette__ora al-barrette__ora--incerta', 'al-barrette__ora al-barrette__ora--non-adatta'][e] : 'al-barrette__ora al-barrette__ora--vuota') };
       if (m.sb != null) return { e, pillT: AL.PAROLE[e], t: cap(nuv(m.n)), s: m.sb + ' ore visibili col Sole sotto l\u0027orizzonte' + SZ, corto: m.sb + ' ore visibili, senza buio' };
       if (m.a) return { e, pillT: 'meteo in arrivo', t: 'Il meteo arriva il ' + m.a, s: '', corto: 'arriva il ' + m.a };
       if (m.tace) return { e, pillT: 'senza meteo', t: 'Il meteo non è ancora arrivato', s: '', corto: 'non ancora arrivato' };

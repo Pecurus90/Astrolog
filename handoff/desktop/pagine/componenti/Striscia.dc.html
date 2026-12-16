@@ -16,7 +16,7 @@
 <dc-import name="componenti/Pillola" esito="{{ n.es }}" testo="{{ n.pillT }}" dimensione="piccola" allinea="flex-start" modo="{{ modo }}" accento="{{ accento }}" hint-size="90px,22px"></dc-import>
 <sc-if value="{{ n.rip }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Ripresa" tipo="{{ n.rip.tipo }}" testo="{{ n.rip.testo }}" forma="segno" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,16px"></dc-import></sc-if>
 <span class="al-colonna al-riducibile"><span class="al-testo al-testo--titolo al-testo--leggero al-testo--compatto al-testo--di-fila">{{ n.hours }}</span><span class="al-c-striscia__testo-4 al-testo al-testo--nota al-c-striscia__testo-1" title="{{ n.range }}" style="--striscia-color:{{ n.mu }}">{{ n.range }}</span></span>
-<span class="al-c-striscia__riga-2"><sc-for list="{{ n.cells }}" as="c" hint-placeholder-count="14"><span class="al-comune__pillola-1 al-c-striscia__blocco-4" style="--striscia-height:{{ c.h }};--striscia-background:{{ c.bg }}"></span></sc-for></span>
+<span class="{{ n.barre }}"><sc-for list="{{ n.cells }}" as="c" hint-placeholder-count="14"><span class="{{ c.cls }}" style="--ora-altezza:{{ c.h }}"></span></sc-for></span>
 </a></sc-for>
 </div></sc-if>
 </sc-if></div>
@@ -46,12 +46,15 @@ class Component extends DCLogic {
         ['sab 3', '', 1, '9 ore di buio', 'Nuvole sparse · 38%'], ['dom 4', '', 0, '9 ore di buio', 'Nuvole sparse · 14%'], ['lun 5', '', 0, '9 ore di buio', 'Nuvole sparse · 9%'], ['mar 6', '', 2, '9 ore di buio', 'Nuvoloso · 72%']];
       notti = R.map(([day, tag, s, hours, range, d], i) => { const on = i === this.state.sel;
         return { day, tag, tagS: d ? tag : 'tendenza', tend: !d, sel: on, esito: s, pillT: AL.PAROLE[s], hours, range, on: () => this.setState({ sel: i }),
-          cells: d ? d.map((x, h) => ({ h: (20 + x * 0.8) + '%', bg: h < 3 || h > 11 ? (on ? AL.rgba(t.hPillFg, 0.3) : t.sparkOff) : t.pills[q(x)][1] })) : [] }; }); }
+          cells: d ? d.map((x, h) => ({ h: (20 + x * 0.8) + '%', k: h < 3 || h > 11 ? '' : ['buona', 'incerta', 'non-adatta'][q(x)] })) : [] }; }); }
     // Scelta: piena del colore del testo. Tendenza: tratteggiata.
     const riserva = !!this.props.riserva;
+    const ORA = { '': 'al-barrette__ora', buona: 'al-barrette__ora al-barrette__ora--buona', incerta: 'al-barrette__ora al-barrette__ora--incerta', 'non-adatta': 'al-barrette__ora al-barrette__ora--non-adatta', mancante: 'al-barrette__ora al-barrette__ora--mancante' };
     const tiles = notti.map(n => ({ ...n, ripT: n.rip ? { ...n.rip, vis: 'visible', nasc: 'false' } : riserva ? { tipo: 'larga', testo: '4 h di banda larga', vis: 'hidden', nasc: 'true' } : null, es: n.esito === 'ignoto' ? 'mancante' : n.esito,
       // v54: anello anche sul desktop
-      bg: n.tend && !n.sel ? 'transparent' : t.card2, fg: t.text, mu: t.muted, ring: n.sel ? 'inset 0 0 0 2px ' + t.accent : 'none', dash: n.tend && !n.sel ? t.line : 'transparent' }));
+      bg: n.tend && !n.sel ? 'transparent' : t.card2, fg: t.text, mu: t.muted, ring: n.sel ? 'inset 0 0 0 2px ' + t.accent : 'none', dash: n.tend && !n.sel ? t.line : 'transparent',
+      // Barrette delle ore: h altezza (nuvole), k esito dell'ora (buona, incerta, non-adatta, mancante; vuoto = di giorno)
+      barre: 'al-barrette al-barrette--piena al-c-striscia__barrette', cells: (n.cells || []).map(c => ({ h: c.h, cls: ORA[c.k || ''] })) }));
     const nTend = tiles.filter(n => n.tend).length;
     const scorre = !tel && tiles.length > 8;
     return { pronto: true, t, modo, accento: p.accento, desk: !tel, tel, tiles, rif: this.rif, intest: p.intestazione !== false, dDisp: scorre ? 'flex' : 'grid', dPb: scorre ? '4px' : '0', dW: scorre ? '164px' : 'auto', dFlex: scorre ? 'none' : '0 1 auto', n: tiles.length, nOre: tiles.length - nTend, nTend, etichetta: p.etichetta || 'le sette notti', rientro: (p.rientro ?? 20) + 'px' };

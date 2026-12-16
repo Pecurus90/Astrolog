@@ -459,7 +459,7 @@ class Component extends DCLogic {
         bg: on ? t.text : n.tend ? 'transparent' : t.card2, fg: on ? t.card : t.text, mu: on ? rgba(t.inchiostro, 0.72) : t.muted, ring: 'transparent', dash: n.tend && !on ? t.line : 'transparent',
         pill: n.s === 'ignoto' ? '? non disponibile' : signs[n.s] + ' ' + words[n.s], pBg: pb[0], pFg: pb[1],
         hours: n.tend ? (SUN ? '11 ore di Sole' : '9 ore di buio') : n.value === 'Nessuna ora' ? 'nessuna ora' : n.s === 'ignoto' ? '?' : n.value, range: n.range,
-        cells: nd ? nd.map((x, h) => ({ h: x == null ? '100%' : (20 + x * 0.8) + '%', bg: x == null ? hatch(on ? t.card : t.sparkOff) : !inW(h) ? (on ? rgba(t.inchiostro, 0.25) : t.sparkOff) : ESC0[MS.nuvole.q(x)] })) : [] }; });
+        cells: nd ? nd.map((x, h) => ({ h: x == null ? '100%' : (20 + x * 0.8) + '%', k: x == null ? 'mancante' : !inW(h) ? '' : ['buona', 'incerta', 'non-adatta'][MS.nuvole.q(x)] })) : [] }; });
     const stripL = SUN ? 'i sette giorni' : 'le sette notti';
 
     // Grafico del cielo

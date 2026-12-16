@@ -357,15 +357,14 @@ class Component extends DCLogic {
       if (ok && ef < be) { be = ef; bi = i; } }
     const giornoDi = T => { const d = Math.floor((quando0.getHours() + quando0.getMinutes() / 60 + (T - ora)) / 24); return T - ora < 0.01 ? 'adesso' : d === 0 ? (((T % 24) + 24) % 24 >= 18 ? 'stasera' : 'oggi') : d === 1 ? (((T % 24) + 24) % 24 < 8 ? 'stanotte' : 'domani') : 'fra ' + d + ' giorni'; };
     const nomeC = corpo === 'luna' ? 'la Luna' : corpo === 'sole' ? 'il Sole' : b0[0];
-    const meglio = bi < 0 ? { l: 'Il momento migliore', ora: 'nessuno', pill: null, vuoto: 'Non sale sopra ' + minA + '° nelle prossime 24 h', barre: null, ore: [], on: null, fonte: '' }
-      : (() => { const b = cand[bi], hrs = []; for (let k = 0; k < 24; k++) { const grp = cand.slice(k * 4, k * 4 + 4), okk = grp.filter(z => z.ef != null), mn = okk.length ? Math.min(...okk.map(z => z.ef)) : null, isB = bi >= k * 4 && bi < k * 4 + 4;
-          hrs.push({ t: fh(grp[0].T) + (mn ? ' · seeing ' + PT(grp[0].se, 1) + '″' : ' · non adatta'), h: mn ? Math.max(12, 100 - (mn - 1) / 3 * 88) + '%' : '12%', bg: isB ? t.hBar : mn ? t.monthBar : AL.tratteggio(t.sparkOff), ring: mn ? 'transparent' : t.sparkOff }); }
+    const meglio = bi < 0 ? { l: 'Il momento migliore', ora: 'nessuno', pill: null, vuoto: 'Non sale sopra ' + minA + '° nelle prossime 24 h', on: null, fonte: '' }
+      : (() => { const b = cand[bi];
         return { l: 'Il momento migliore per ' + nomeC, fonte: previsto ? 'seeing Meteoblue' : 'senza previsione del seeing', ora: fh(b.T), pill: { bg: t.pills[0][0], fg: t.pills[0][1], segno: '✓', l: 'migliore' },
           // Il seeing col giudizio di Meteo: se anche l'ora migliore ha seeing cattivo lo dice il seeing, non la pillola
           // Un seeing solo: quello che ha scelto l'ora, peggiorato dalla massa d'aria
           see: previsto ? (() => { const e = b.ef < 2 ? 0 : b.ef < 4 ? 1 : 2; return { bg: t.pills[e][0], fg: t.pills[e][1], segno: ['✓', '!', '✕'][e], l: 'seeing ' + PT(b.ef, 1) + '″ · ' + ['buono', 'incerto', 'non adatto'][e] }; })() : null,
           frase: giornoDi(b.T).replace(/^./, s => s.toUpperCase()) + ', a ' + Math.round(b.al) + '° sull\u0027orizzonte' + '',
-          barre: hrs, ore: [0, 6, 12, 18, 23].map(k => fh(cand[k * 4].T)), on: e => { prev(e); set({ dt: dt + (b.T - ora) / 24, nome: null }); } }; })();
+          on: e => { prev(e); set({ dt: dt + (b.T - ora) / 24, nome: null }); } }; })();
     // Curva d'altezza esplorabile col puntatore: notte 18-08 (pianeti e Luna), giorno 05-21 (Sole)
     const T0c = isSun ? 5 : (ora < 8 ? -6 : 18), NC = 57, Tc = i => T0c + i * 0.25, Xc = i => i / (NC - 1) * 1000, yC = a => 195 - Math.max(-4, a) / 90 * 185;
     const vals = Array.from({ length: NC }, (_, i) => altA(Tc(i))), lvC = T => { const s2 = sunA(T); return s2 > 0 ? 0 : s2 > -6 ? 1 : s2 > -12 ? 2 : s2 > -18 ? 3 : 4; };
