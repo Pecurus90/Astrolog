@@ -191,13 +191,7 @@
 <sc-if value="{{ P.due }}" hint-placeholder-val="{{ false }}"><span class="al-plan__colonna-25 al-testo al-testo--nota al-testo--pieno" role="note"><span>● {{ P.due.l }}</span><span class="al-riga al-riga--estesa al-a-capo al-spazio-2"><sc-for list="{{ P.due.alt }}" as="x" hint-placeholder-count="1"><button type="button" onClick="{{ x.on }}" class="al-bottone al-bottone--tenue">{{ x.l }}</button></sc-for></span></span></sc-if></section>
 <section class="al-pannello al-pannello--in-colonna" aria-label="Stanotte">
 <span class="al-riga al-riga--base al-tra al-spazio-3"><b class="al-testo al-testo--testo al-testo--forte">Stanotte</b><span class="al-testo al-testo--nota al-testo--tenue">{{ P.sn.sub }}</span></span>
-<sc-if value="{{ P.sn.curva }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-1"><svg class="al-plan__grafico-2" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Altezza lungo la notte: il fondo chiaro è il buio, il tratteggio l'altezza minima, la riga è adesso">
-<rect sc-camel-x="{{ P.sn.curva.bx }}" y="0" sc-camel-width="{{ P.sn.curva.bw }}" height="200" fill="var(--carta-2)"></rect>
-<line x1="0" x2="600" sc-camel-y1="{{ P.sn.curva.y30 }}" sc-camel-y2="{{ P.sn.curva.y30 }}" stroke="var(--tenue)" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"></line>
-<sc-if value="{{ P.sn.curva.area }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ P.sn.curva.area }}" fill="color-mix(in srgb, var(--accento) 16%, transparent)"></path></sc-if>
-<sc-if value="{{ P.sn.curva.d }}" hint-placeholder-val="{{ false }}"><path sc-camel-d="{{ P.sn.curva.d }}" fill="none" stroke="var(--accento)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></sc-if>
-<line sc-camel-x1="{{ P.sn.curva.x }}" sc-camel-x2="{{ P.sn.curva.x }}" y1="0" y2="200" stroke="var(--testo)" stroke-width="1.5" vector-effect="non-scaling-stroke"></line>
-</svg><div class="al-plan__blocco-14"><sc-for list="{{ P.sn.curva.ore }}" as="o" hint-placeholder-count="6"><span class="al-comune__strato-3 al-plan__blocco-6" style="--plan-left:{{ o.x }}">{{ o.l }}</span></sc-for></div></div></sc-if>
+<sc-if value="{{ P.sn.curva }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-1"><div class="al-plan__grafico-2 al-grafico-notte__cornice" role="img" aria-label="Altezza lungo la notte: il fondo scuro è il buio, il tratteggio l'altezza minima, la riga è adesso">{{ P.sn.curva.el }}</div><div class="al-plan__blocco-14"><sc-for list="{{ P.sn.curva.ore }}" as="o" hint-placeholder-count="6"><span class="al-comune__strato-3 al-plan__blocco-6" style="--plan-left:{{ o.x }}">{{ o.l }}</span></sc-for></div></div></sc-if>
 <sc-for list="{{ P.sn.righe }}" as="r" hint-placeholder-count="2"><span class="al-riga al-riga--estesa al-tra al-spazio-4 al-testo al-testo--piccolo"><span class="al-testo--su-cielo-tenue">{{ r.l }}</span><span class="al-comune__testo-34">{{ r.v }}</span></span></sc-for>
 <sc-if value="{{ P.sn.sito }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--testo al-fisso" href="Impostazioni.dc.html">Aggiungi sito ↗</a></sc-if>
 </section>
@@ -867,6 +861,11 @@ class Component extends DCLogic {
           righeT: maxN < 0 ? R2 : [...R2, { l: 'Luna, per il filtro', v: lunaFil }, { l: 'Meridiano', v: mer || 'non stanotte' }],
           curva: { d: dS, area: dS + 'L600,200L0,200Z', bx: f1(XS(N.E.buioDa)), bw: f1(XS(N.E.buioA) - XS(N.E.buioDa)), y30: f1(YS(cr.alt)), x: f1(XS(K.ADESSO)), ore: [19, 21, 23, 25, 27, 29].map(h => ({ x: ((Date.UTC(2026, 8, 30, h - K.FUSO) - K.T0) / (K.T1 - K.T0) * 100).toFixed(1) + '%', l: String(h % 24).padStart(2, '0') })) } };
         if (senzaSito) P.sn.righeT = P.sn.righe;
+        else { const c = P.sn.curva, G = ALgrafico, bx = +c.bx, bw = +c.bw;
+          c.el = G.svg('sn', [G.fondo({ edges: [0, bx, bx + bw, 600], lvl: [0, 4, 0] }, { w: 600 }),
+            React.createElement('line', { key: 'min', x1: 0, x2: 600, y1: c.y30, y2: c.y30, stroke: 'var(--tenue)', strokeWidth: 1, strokeDasharray: '3 4', vectorEffect: 'non-scaling-stroke' }),
+            G.area({ id: 'sn-area', d: c.area, c: 'var(--accento)' }), G.linea({ key: 'sn-curva', d: c.d, c: 'var(--accento)' }),
+            React.createElement('line', { key: 'ora', x1: c.x, x2: c.x, y1: 0, y2: 200, stroke: 'var(--testo)', strokeWidth: 1.5, vectorEffect: 'non-scaling-stroke' })], { w: 600 }); }
         const SG = P.SG, MNx = this.MN, ML3 = this.ML3, cap = x => x.charAt(0).toUpperCase() + x.slice(1), lab = (r, L) => r[1] >= 12 ? 'Tutto l\u0027anno' : r[1] === 1 ? cap(L[r[0]]) : cap(L[r[0]]) + ' – ' + L[(r[0] + r[1] - 1) % 12];
         const amx = this.annoMaxDi(pid), iM = amx.reduce((b, x, i) => x[0] > amx[b][0] ? i : b, 0), sett = n => n <= 1 ? 'una settimana' : n + ' settimane', setti = d => Math.max(1, Math.round(d / (7 * 864e5)));
         const altaL = amx[iM][0] < 0 ? Math.round(amx[iM][0]) + '°, sempre sotto l\u0027orizzonte' : Math.round(amx[iM][0]) + '° · a ' + MNx[iM] + ' alle ' + hh(amx[iM][1]);
