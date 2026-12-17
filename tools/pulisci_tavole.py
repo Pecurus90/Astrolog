@@ -8,7 +8,7 @@ the sheet (tema.js loads it on every board); a state board's frame background is
 Each `style=` becomes one class of the board's page, in a `ritocchi` layer after every other:
 an inline style beat every rule, the last layer does too (CSS Cascade 5, 6.4.4). A value fed
 by data stays on the element as `--page-prop:{{ v }}`, the rule reads it with var().
-Same declarations on one page, one class. NINA boards wait for the plugin and stay out.
+Same declarations on one page, one class. NINA boards stay out: redrawn on catalogue pieces.
 Proof of same look: tools/aspetto.py, before and after. CARTELLA defaults to handoff/desktop's.
 """
 
@@ -23,6 +23,8 @@ from purezza_tavole import LEFT_OUT, MARKUP
 from voce import ROOT
 
 FOLDER = ROOT / "handoff" / "desktop" / "pagine"
+# NINA boards are redrawn on catalogue pieces by hand, never converted as they are
+REDRAWN = re.compile(r"NINA")
 LAYER = "ritocchi"
 STYLE = re.compile(r'\sstyle="([^"]*)"')
 CLASS = re.compile(r'(\sclass=")([^"]*)(")')
@@ -196,7 +198,7 @@ def clean(folder: Path) -> tuple[int, int]:
     pages: dict[str, Names] = {}
     changed = 0
     for path in paths:
-        if LEFT_OUT.search(path.name) or path.name == "support.js":
+        if LEFT_OUT.search(path.name) or REDRAWN.search(path.name) or path.name == "support.js":
             continue
         text = path.read_text(encoding="utf-8")
         markup = MARKUP.search(text)
@@ -238,7 +240,7 @@ def unstyle(folder: Path) -> int:
     """Every board's `<style>` to the sheet's: boards changed."""
     changed = 0
     for path in sorted(folder.rglob("*.html")):
-        if LEFT_OUT.search(path.name):
+        if LEFT_OUT.search(path.name) or REDRAWN.search(path.name):
             continue
         text = path.read_text(encoding="utf-8")
         new = unstyled(text)

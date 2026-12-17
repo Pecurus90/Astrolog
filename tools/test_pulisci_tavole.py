@@ -71,6 +71,16 @@ def test_board_style_leaves_whole_and_a_framed_board_takes_its_class() -> None:
     assert pt.unstyled(runtime + "</helmet></x-dc>") == "<x-dc></x-dc>"
 
 
+def test_nina_boards_are_left_as_they_are(tmp_path) -> None:
+    (tmp_path / "astrolog.css").write_text("@layer tavola;\n", encoding="utf-8")
+    board = "<html><body><x-dc><helmet><style>p{color:red}</style></helmet>"
+    board += '<b style="color:red">x</b></x-dc></body></html>'
+    (tmp_path / "Opzioni NINA.dc.html").write_text(board, encoding="utf-8")
+    assert pt.clean(tmp_path) == (0, 0)
+    assert pt.unstyle(tmp_path) == 0
+    assert (tmp_path / "Opzioni NINA.dc.html").read_text(encoding="utf-8") == board
+
+
 def test_layer_appended_last() -> None:
     sheet = "@layer tavola, pezzi;\n@layer pezzi { .a { color: red; } }\n"
     out = pt.with_layer(sheet, {"al-x__testo-1": ("color: red",)})

@@ -580,7 +580,7 @@ def orphans(sheet: Path) -> str:
     """The `orfane` batch: selectors naming a class no board, catalogue or data file wears."""
     used: set[str] = set()
     glued: set[str] = set()
-    for board in boards(sheet.parent.parent, nina=True):
+    for board in boards(sheet.parent.parent):
         written, pieces = used_classes(board)
         used, glued = used | written, glued | pieces
     text = sheet.read_text(encoding="utf-8")

@@ -158,14 +158,15 @@ def test_a_string_never_closed_after_many_backslashes_reads_in_linear_time():
     assert time.perf_counter() - started < 1
 
 
-def test_a_board_reads_markup_and_code_apart_nina_left_out(tmp_path):
+def test_a_board_reads_markup_and_code_apart_nina_counted(tmp_path):
     (tmp_path / "P.dc.html").write_text(
         '<x-dc><b class="al-a"></b><!-- <b class="al-z"> --></x-dc>'
         '<script type="text/x-dc" data-dc-script>// "al-q"\nconst s = "al-b"</script>',
         encoding="utf-8",
     )
     (tmp_path / "Stanotte NINA.dc.html").write_text("<x-dc></x-dc>", encoding="utf-8")
-    [board] = purezza_tavole.boards(tmp_path)
+    board, nina = purezza_tavole.boards(tmp_path)
+    assert nina.file == "Stanotte NINA.dc.html"
     assert purezza_tavole.used_classes(board) == ({"al-a", "al-b"}, set())
 
 

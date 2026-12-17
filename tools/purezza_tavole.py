@@ -26,8 +26,8 @@ STRING = re.compile(r"""(['"`])((?:\\.|(?!\1)[^\\\n])*)\1""")
 CLASS_NAME = re.compile(r"^al-[a-z0-9_-]+$")
 # The runtime's own rule: imported components draw no box of their own (support.js, not ported).
 RUNTIME_STYLE = '[data-sc-name^="componenti/"]{display:contents}'
-# NINA waits for the plugin; a minified library and the generated runtime are not boards.
-LEFT_OUT = re.compile(r"NINA|\.min\.js$|componenti/support\.js$")
+# A minified library and the generated runtime are not boards.
+LEFT_OUT = re.compile(r"\.min\.js$|componenti/support\.js$")
 STYLE_OBJECT = re.compile(r"\bstyle\s*:\s*\{")
 OBJECT_KEY = re.compile(r"""(?:^|,)\s*(?:(['"])(.*?)\1|([\w$-]+))\s*:""")
 STYLE_SET = re.compile(r"""\.style\.(?:setProperty\(\s*(['"])(.*?)\1|([A-Za-z]+)\s*=(?!=))""")
@@ -48,12 +48,12 @@ def _without_comments(code: str) -> str:
     return re.sub(r"(?m)(^|[^:\\'\"])//.*$", r"\1", code)
 
 
-def boards(root: Path, *, nina: bool = False) -> list[Board]:
-    """Every board and data file of a delivery, NINA boards out unless asked."""
+def boards(root: Path) -> list[Board]:
+    """Every board and data file of a delivery, NINA boards too (piano 44.3.2.8.1)."""
     found = []
     for path in sorted(root.rglob("*.html")) + sorted(root.rglob("componenti/*.js")):
         file = path.relative_to(root).as_posix()
-        if LEFT_OUT.search(file) and not nina:
+        if LEFT_OUT.search(file):
             continue
         text = path.read_text(encoding="utf-8")
         if path.suffix == ".js":
