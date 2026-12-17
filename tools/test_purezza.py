@@ -174,6 +174,27 @@ def test_the_catalogue_changes_name_only_the_classes_before_what_they_become():
     }
 
 
+def test_the_catalogue_changes_read_a_colon_a_shared_verb_and_a_short_sibling():
+    changes = [
+        "Notti: tasto (al-n__tondo-1, 44 px): Pulsante",
+        "A al-a__tondo-3; B al-b__tondo-8: diventano il pallino",
+        "Dashboard: al-d__pillola-3 e -4 (12 px): diventano Pillola",
+        "misura: da 10 a 8 px",
+        "segni: al-g__x-3, disegno suo: restano",
+        "Mesi: campioni (al-m__c, l'anno): resta",
+        "la testa (al-p__t: in riga, 18)",
+        "pillola (al-r__p, 72 px): e' impaginazione, resta",
+    ]
+    rows = [{"title": "Pezzo", "cambi": changes}]
+    assert sorted(purezza_tavole.catalogue_changes(rows)) == [
+        "al-a__tondo-3",
+        "al-b__tondo-8",
+        "al-d__pillola-3",
+        "al-d__pillola-4",
+        "al-n__tondo-1",
+    ]
+
+
 def test_a_root_margin_is_no_written_style():
     code = "new IntersectionObserver(f, { rootMargin: '300px' }); const b = '2px solid';"
     assert [e.text for e in purezza_tavole.script_values([_board(code=code)])] == ["'2px solid'"]

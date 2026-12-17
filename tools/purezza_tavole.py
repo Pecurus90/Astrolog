@@ -40,6 +40,8 @@ WRITTEN_VALUE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|\b(?!0px)\d
 BUILT_COLOUR = re.compile(r"\s*(?:rgba?|hsla?)\((?:[^()\d]|var\([^)\d]*\))*")
 DATA_CHANNEL = re.compile(r"var\(--[\w-]+, revert-layer\)")
 BECOMES = re.compile(r"(\bdiventano\b|\bdiventa\b|\u2192)")
+KEEPS = re.compile(r"\brest(?:a|ano)\b|^\s*gia'")
+STAYS = "\0stays"
 # an observer's margin takes pixels or percent only, never a token
 ROOT_MARGIN = re.compile(r"rootMargin\s*:\s*$")
 # a look of its own: what a piece draws, not where it stands
@@ -209,13 +211,48 @@ def catalogue_changes(rows: list[dict]) -> dict[str, str]:
     replaced_by: dict[str, str] = {}
     for row in rows:
         for change in row.get("cambi") or []:
+            waiting: list[str] = []
             for clause in change.split(";"):
-                parts = BECOMES.split(clause, maxsplit=1)
-                if len(parts) < 3:
+                before = _named_part(clause)
+                if before == STAYS:
+                    waiting = []
                     continue
-                for name in PAGE_CLASS.findall(parts[0]):
+                if before is None:
+                    # names with no verb yet share the next clause's ("A x; B y: diventano")
+                    waiting += _page_classes(clause)
+                    continue
+                for name in waiting + _page_classes(before):
                     replaced_by.setdefault(name, row["title"])
+                waiting = []
     return replaced_by
+
+
+def _named_part(clause: str) -> str | None:
+    """Text before what the classes become: a verb, else the last `: ` outside brackets."""
+    parts = BECOMES.split(clause, maxsplit=1)
+    if len(parts) == 3:
+        return parts[0]
+    depth, colon = 0, -1
+    for i, char in enumerate(clause):
+        depth += {"(": 1, ")": -1}.get(char, 0)
+        if depth == 0 and clause.startswith(": ", i):
+            colon = i
+    if colon < 0:
+        return None
+    # "...: resta", "...: e' impaginazione, resta" or "...: gia' ...": classes that stay
+    return STAYS if KEEPS.search(clause[colon + 2 :]) else clause[:colon]
+
+
+def _page_classes(text: str) -> list[str]:
+    """Page classes named in text, with a short sibling (`al-x__a-3 e -4`) spelled out."""
+    names = []
+    for found in PAGE_CLASS.finditer(text):
+        names.append(found.group())
+        stem = re.match(r"(.*-)\d+$", found.group())
+        if stem:
+            tail = re.match(r"(?:\s*(?:,|e)\s*-\d+)+", text[found.end() :])
+            names += [stem.group(1) + n for n in re.findall(r"\d+", tail.group())] if tail else []
+    return names
 
 
 def _draws(declaration: str) -> bool:
