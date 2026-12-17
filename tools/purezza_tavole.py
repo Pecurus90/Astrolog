@@ -78,7 +78,7 @@ def used_classes(board: Board) -> tuple[set[str], set[str]]:
     for written in CLASS_ATTR.findall(board.markup):
         words += TEMPLATE.sub(" ", written).split()
     for _, inside in STRING.findall(board.code):
-        words += inside.replace("${", " ${").split()
+        words += re.split(r"[\s\"'=<>]+", inside.replace("${", " ${"))
     tokens = {w for w in words if w.startswith("al-")}
     glued = {w for w in tokens if w.endswith(("-", "_"))}
     return {w for w in tokens - glued if CLASS_NAME.match(w)}, glued

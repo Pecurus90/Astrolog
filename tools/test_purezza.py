@@ -169,6 +169,18 @@ def test_a_board_reads_markup_and_code_apart_nina_left_out(tmp_path):
     assert purezza_tavole.used_classes(board) == ({"al-a", "al-b"}, set())
 
 
+def test_properties_set_in_markup_the_script_builds_are_known():
+    code = "e.innerHTML = '<i style=\"--anello-d:' + d + 'px;--anello-c:' + c + '\"></i>';"
+    known = purezza._custom_properties_set([_board("", code)])
+    assert "--anello-d: 0;" in known and "--anello-c: 0;" in known
+
+
+def test_classes_in_markup_the_script_builds_are_used():
+    code = "e.innerHTML = '<b class=\"al-c al-d\">' + n + '</b><i class=\"al-e--' + k + '\"></i>';"
+    board = _board("", code)
+    assert purezza_tavole.used_classes(board) == ({"al-c", "al-d"}, {"al-e--"})
+
+
 def test_texts_equal_or_near_under_two_keys_are_said():
     found = purezza_frontend.texts(
         [

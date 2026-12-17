@@ -102,6 +102,8 @@ def _custom_properties_set(pool: list[purezza_tavole.Board]) -> str:
         for written in purezza_tavole.STYLE_ATTR.findall(board.markup):
             names |= set(CUSTOM_SET.findall(written))
         names |= set(re.findall(r"""['"](--[a-zA-Z][\w-]*)['"]""", board.code))
+        for written in purezza_tavole.STYLE_IN_CODE.findall(board.code):
+            names |= set(CUSTOM_SET.findall(written))
     return ":root {" + "".join(f"{n}: 0;" for n in sorted(names)) + "}"
 
 
