@@ -93,7 +93,7 @@
 <sc-if value="{{ piede.uBtn }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" role="button" aria-expanded="{{ piede.uBtn.exp }}" aria-label="Include un'unione di strumenti: mostra l'avviso" onClick="{{ piede.uBtn.on }}"><span class="al-segno al-segno--avviso" aria-hidden="true">!</span></a></sc-if>
 <sc-if value="{{ piede.unione }}" hint-placeholder-val="{{ false }}"><span class="al-conf__riga-19 al-testo al-testo--testo"><span class="al-conf__tondo-5" aria-hidden="true">!</span><span><b class="al-testo al-testo--forte">Include un'unione di strumenti:</b> non è reversibile.</span></span></sc-if>
 <span class="al-conf__blocco-17"></span>
-<a class="al-conf__riga-20" href="#" role="button" aria-disabled="{{ piede.b.dis }}" aria-busy="{{ piede.b.busy }}" onClick="{{ piede.b.on }}" data-vuoto="{{ piede.b.vuoto }}"><sc-if value="{{ piede.b.busy }}" hint-placeholder-val="{{ false }}"><span class="al-comune__tondo-5" aria-hidden="true"></span></sc-if>{{ piede.b.l }}</a>
+<a class="al-bottone al-bottone--pieno" href="#" role="button" aria-disabled="{{ piede.b.dis }}" aria-busy="{{ piede.b.busy }}" onClick="{{ piede.b.on }}"><sc-if value="{{ piede.b.busy }}" hint-placeholder-val="{{ false }}"><span class="al-comune__tondo-5" aria-hidden="true"></span></sc-if>{{ piede.b.l }}</a>
 <sc-if value="{{ piede.uTesto }}" hint-placeholder-val="{{ false }}"><p class="al-conf__blocco-18 al-testo al-testo--testo"><b class="al-testo al-testo--forte">Include un'unione di strumenti:</b> non è reversibile.</p></sc-if>
 </div></sc-if>
 </div>
@@ -296,7 +296,7 @@ class Component extends DCLogic {
     const uT = tel && unione && s.uAp;
     const piede = vuota || !SZ.length ? null : { n: mods, l: tel ? 'da applicare' : mods === 1 ? 'modifica da applicare' : 'modifiche da applicare', unione: tel ? null : unione,
       uA: uT ? 'true' : undefined, uTesto: uT || null, uBtn: tel && unione ? { exp: s.uAp ? 'true' : 'false', on: e => { e.preventDefault(); set({ uAp: !s.uAp }); } } : null,
-      b: { l: busy ? 'Applicazione in corso…' : 'Applica', busy: busy ? 'true' : undefined, dis: noApp ? 'true' : undefined, vuoto: !mods && !busy ? 'true' : 'false',
+      b: { l: busy ? 'Applicazione in corso…' : 'Applica', busy: busy ? 'true' : undefined, dis: !mods && !busy ? 'true' : undefined,
         on: e => { e.preventDefault(); if (noApp) return; set({ fase: 'in corso', esito: null });
           this.dopo(1400, () => { const st = this.state, r = this.applica(st.base, st.sel, st.noMod); r.n += nCorr; this.setState({ base: r.base, sel: {}, corrSel: {}, corr: null, fase: 'fatto', esito: r, aperta: r.base.some(q => q.id === st.aperta) ? st.aperta : null }); }); } } };
     const chiudi = e => { e.preventDefault(); set({ fase: null, esito: null }); };
