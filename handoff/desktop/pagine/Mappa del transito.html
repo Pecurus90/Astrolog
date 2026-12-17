@@ -14,9 +14,11 @@ html,body{margin:0;height:100%;background:#0b0d16;font-family:system-ui,-apple-s
 .al-n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:#15111f;font-weight:700;font-size:14px;box-shadow:0 0 0 2px #15111f,0 4px 12px rgba(0,0,0,.4)}
 .al-n.on{width:38px;height:38px;font-size:16px;background:var(--acc);color:var(--acc-t)}
 .al-et{position:absolute;left:24px;top:-6px;white-space:nowrap;padding:3px 9px;border-radius:999px;background:#fff;color:#15111f;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.al-et--sito{left:20px;top:-4px}
+.al-et--scelto{left:44px;top:7px}
 .al-sito{width:14px;height:14px;border-radius:50%;background:#15111f;box-shadow:0 0 0 3px #fff}
 .al-tu{width:16px;height:16px;border-radius:50%;background:#2f7dff;box-shadow:0 0 0 3px #fff,0 0 0 10px rgba(47,125,255,.25)}
-.al-fr{color:#15111f;font-size:18px;line-height:1;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.al-fr{color:#15111f;font-size:18px;line-height:1;text-shadow:0 0 3px #fff,0 0 3px #fff;transform:rotate(var(--fr-angolo))}
 .leaflet-control-attribution{font-size:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -35,11 +37,11 @@ const map = L.map('m', { zoomControl: false, attributionControl: true });
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map);
 L.polygon(S.bordo, { color: ACC[0], weight: 1.5, fillColor: ACC[0], fillOpacity: 0.22 }).addTo(map);
 L.polyline(S.linea, { color: '#15111f', weight: 2, dashArray: '8 6' }).addTo(map);
-S.frecce.forEach(f => L.marker(f.p, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [18, 18], html: '<div class="al-fr" style="transform:rotate(' + (f.az - 90) + 'deg)" aria-hidden="true">➜</div>' }) }).addTo(map));
-L.marker([T.SITO.lat, T.SITO.lon], { keyboard: false, icon: L.divIcon({ className: '', iconSize: [14, 14], html: '<div class="al-sito"></div>' + (P.some(p => p.salvato) ? '' : '<span class="al-et" style="left:20px;top:-4px">' + T.SITO.n + '</span>') }) }).addTo(map);
+S.frecce.forEach(f => L.marker(f.p, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [18, 18], html: '<div class="al-fr" style="--fr-angolo:' + (f.az - 90) + 'deg" aria-hidden="true">➜</div>' }) }).addTo(map));
+L.marker([T.SITO.lat, T.SITO.lon], { keyboard: false, icon: L.divIcon({ className: '', iconSize: [14, 14], html: '<div class="al-sito"></div>' + (P.some(p => p.salvato) ? '' : '<span class="al-et al-et--sito">' + T.SITO.n + '</span>') }) }).addTo(map);
 const mk = P.map((p, i) => { const m = L.marker([p.lat, p.lon], { title: p.n, alt: 'Posto ' + (i + 1) + ': ' + p.n, icon: icona(i) }).addTo(map);
   m.on('click', () => { scegli(i); parent.postMessage({ astrologPosto: i }, '*'); }); return m; });
-function icona(i) { const on = i === sel, s = on ? 38 : 30; return L.divIcon({ className: '', iconSize: [s, s], iconAnchor: [s / 2, s / 2], html: '<div class="al-n' + (on ? ' on' : '') + '">' + (i + 1) + '</div>' + (on ? '<span class="al-et" style="left:' + (s + 6) + 'px;top:' + (s / 2 - 12) + 'px">' + P[i].nb + '</span>' : '') }); }
+function icona(i) { const on = i === sel, s = on ? 38 : 30; return L.divIcon({ className: '', iconSize: [s, s], iconAnchor: [s / 2, s / 2], html: '<div class="al-n' + (on ? ' on' : '') + '">' + (i + 1) + '</div>' + (on ? '<span class="al-et al-et--scelto">' + P[i].nb + '</span>' : '') }); }
 function scegli(i, vola) { sel = i; mk.forEach((m, k) => { m.setIcon(icona(k)); m.setZIndexOffset(k === i ? 1000 : 0); }); if (vola && P[i]) map.flyTo([P[i].lat, P[i].lon], Math.max(map.getZoom(), 12), { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.6 }); }
 let tu = null;
 window.addEventListener('message', e => { const d = e.data || {}; if (typeof d.astrologSel === 'number') scegli(d.astrologSel, true);
