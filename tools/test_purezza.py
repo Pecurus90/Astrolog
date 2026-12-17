@@ -145,11 +145,12 @@ def test_only_custom_properties_fed_by_data_stay_inline():
 
 def test_colours_and_pixels_written_in_the_script_are_found():
     code = "const a = { bg: '#e9a23b', bd: '1.5px dashed ' + t.muted, c: AL.rgba(t.x, .4) };"
+    code += " const q = 'hsl(222 14% ' + l + '%)', u = 'hsl(from var(--x) h s ' + l + '%)';"
     code += " const s = 'rgb(' + r + ')', h = '#ico-luna', w = 12, p = 'var(--s-3)', z = '0px';"
     assert [e.text for e in purezza_tavole.script_values([_board(code=code)])] == [
         "'#e9a23b'",
         "'1.5px dashed '",
-        "'rgb('",
+        "'hsl(222 14% '",
     ]
 
 

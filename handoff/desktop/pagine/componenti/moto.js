@@ -6,16 +6,16 @@ window.ALmoto = (function () {
   const tutti = (root, sel) => root ? [...root.querySelectorAll(sel)] : [];
   return {
     rm,
-    numero: root => tutti(root, '[data-an=big]').forEach(e => an(e, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 450 })),
+    numero: root => tutti(root, '[data-an=big]').forEach(e => an(e, [{ opacity: 0, transform: 'translateY(var(--s-3))' }, { opacity: 1, transform: 'none' }], { duration: 450 })),
     barre: root => tutti(root, '[data-an=barra]').forEach((e, i) => an(e, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 600, delay: Math.min(i, 10) * 30 })),
-    righe: root => tutti(root, '[data-an=riga]').forEach((e, i) => an(e, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: Math.min(i, 12) * 40 })),
+    righe: root => tutti(root, '[data-an=riga]').forEach((e, i) => an(e, [{ opacity: 0, transform: 'translateY(var(--z-6))' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: Math.min(i, 12) * 40 })),
     apri: (root, tel) => { const v = root && root.querySelector('[data-an=velo]'), p = root && root.querySelector('[data-an=pannello]');
       if (tel) an(p, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 320 });
-      else { an(v, [{ backgroundColor: 'rgba(8,8,10,0)' }, { backgroundColor: 'rgba(8,8,10,.62)' }], { duration: 250 }); an(p, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 250 }); } },
+      else { an(v, [{ backgroundColor: 'transparent' }, { backgroundColor: 'var(--nero-50)' }], { duration: 250 }); an(p, [{ opacity: 0, transform: 'translateY(var(--s-5))' }, { opacity: 1, transform: 'none' }], { duration: 250 }); } },
     chiudi: (root, tel, fatto) => { const v = root && root.querySelector('[data-an=velo]'), p = root && root.querySelector('[data-an=pannello]');
       if (rm() || !p || !p.animate) { fatto(); return; }
       let a; if (tel) a = p.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
-      else { v && v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); a = p.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }); }
+      else { v && v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); a = p.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(var(--z-10))' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }); }
       a.onfinish = fatto; },
     scivola: (root, dir) => { const p = root && root.querySelector('[data-an=pannello]'); an(p && p.firstElementChild, [{ opacity: 0, transform: 'translateX(' + dir * 24 + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300 }); },
     disegna: root => tutti(root, '[data-an=grafico]').forEach(e => an(e, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 800, easing: 'cubic-bezier(.3,.6,.2,1)' })),

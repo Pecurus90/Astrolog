@@ -39,10 +39,10 @@ class Component extends DCLogic {
   righe() { if (!this._r) return; [...this._r.querySelectorAll('[data-an=riga]')].forEach((e, i) => this.an(e, [{ opacity: 0, transform: 'translateY(var(--z-6))' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: Math.min(i, 10) * 25 })); }
   entra() { const r = this._r, p = r && r.querySelector('[data-an=pannello]'), tel = this.props.formato === 'telefono'; if (!r || this.props.statico) return;
     if (tel) this.an(p, [{ opacity: 0, transform: 'translateY(var(--s-6))' }, { opacity: 1, transform: 'none' }], { duration: 280 });
-    else { this.an(r, [{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: getComputedStyle(r).backgroundColor }], { duration: 200 }); this.an(p, [{ opacity: 0, transform: 'translateY(-8px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 240 }); }
+    else { this.an(r, [{ backgroundColor: 'transparent' }, { backgroundColor: getComputedStyle(r).backgroundColor }], { duration: 200 }); this.an(p, [{ opacity: 0, transform: 'translateY(calc(-1 * var(--s-3))) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 240 }); }
     this.righe(); }
   esci(fatto) { const r = this._r, p = r && r.querySelector('[data-an=pannello]'), tel = this.props.formato === 'telefono';
-    const a = this.an(p, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: tel ? 'translateY(var(--s-6))' : 'translateY(-6px) scale(.98)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
+    const a = this.an(p, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: tel ? 'translateY(var(--s-6))' : 'translateY(calc(-1 * var(--z-6))) scale(.98)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
     if (!a) { fatto(); return; } if (!tel) this.an(r, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); a.onfinish = fatto; }
   componentDidMount() {
     this.entra();

@@ -575,7 +575,7 @@ class Component extends DCLogic {
         ok: (() => { const p = st.k === 'ten' || st.k === 'tenm'; return { p: p ? 'true' : 'false', al: st.k === 'escr' ? 'Tieni comunque' : p ? 'Tenuto' : 'Tieni', on: e => { no(e); if (st.k === 'scart' || st.k === 'ten') return; tieni([f.id]); } }; })(),
         extraD: tel ? null : st.k === 'scart' ? { l: 'Riporta indietro da «scartate»', on: e => { no(e); esegui('riporta', [f.id]); } } : st.k === 'tenm' ? { l: 'Torna alle soglie', on: e => { no(e); allaRegola([f.id]); } } : null,
         img: !noImg, noImg,
-        pos: (i + 1) + ' di ' + VFa.length + ' · ' + FDn(f.f), prima: e => { no(e); vai(-1); }, dopo: e => { no(e); vai(1); }, fondo: 'hsl(222 14% ' + lum.toFixed(1) + '%)', stelle, scia: f.scie > 0,
+        pos: (i + 1) + ' di ' + VFa.length + ' · ' + FDn(f.f), prima: e => { no(e); vai(-1); }, dopo: e => { no(e); vai(1); }, fondo: 'hsl(from var(--frame-fondo) h s ' + lum.toFixed(1) + '%)', stelle, scia: f.scie > 0,
         al: 'Frame ' + f.file + ': ' + nVis + ' stelle visibili, fondo ' + (rB > 1.15 ? 'più chiaro della mediana' : 'come la mediana'),
         strO: [['uguale', 'Stretch uguale per tutti'], ['frame', 'Per frame']].map(([k, l]) => ({ l, sel: (k === 'frame') === !uguale ? 'true' : 'false', on: e => { no(e); set({ str: k }); } })),
         strN: uguale ? 'Stesso stretch per tutti' : 'Stretch per frame',

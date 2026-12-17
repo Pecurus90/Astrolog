@@ -7394,10 +7394,6 @@ tavole-codice	handoff/desktop/pagine/Piano della notte.dc.html	complexity Method
 tavole-codice	handoff/desktop/pagine/Piano della notte.dc.html	max-params Arrow function has too many parameters (N)
 tavole-codice	handoff/desktop/pagine/Piano della notte.dc.html	max-statements Method 'renderVals' has too many statements (N)
 tavole-codice	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	complexity Method 'renderVals' has a complexity of N
-tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'conic-gradient(#ff7a45 0 33%, #4fc05a 0 66%, #4a78f0 0)'
-tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'rgba(255,255,255,.18)'
-tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'rgba(255,255,255,.18)'
-tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'var(--buono-testo, #7fd18b)'
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	complexity Arrow function has a complexity of N
@@ -7422,7 +7418,6 @@ tavole-codice	handoff/desktop/pagine/Progetti.dc.html	complexity Arrow function 
 tavole-codice	handoff/desktop/pagine/Progetti.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Progetti.dc.html	complexity Method 'renderValsN' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Progetti.dc.html	max-statements Method 'renderValsN' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	colore 'hsl(222 14% '
 tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Selezione dei frame.dc.html	complexity Arrow function has a complexity of N
@@ -7446,16 +7441,6 @@ tavole-codice	handoff/desktop/pagine/Statistiche.dc.html	complexity Arrow functi
 tavole-codice	handoff/desktop/pagine/Statistiche.dc.html	complexity Method 'renderValsN' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Statistiche.dc.html	max-params Arrow function has too many parameters (N)
 tavole-codice	handoff/desktop/pagine/Statistiche.dc.html	max-statements Method 'renderValsN' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore ' 0%, transparent 70%), #07080b'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore '#4f8fff'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore '#dfe4ee'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore '#e8c547'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore '#ff3b5c'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore '#ff4f4f'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(120,140,200,.35)'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(180,40,70,.35)'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(210,60,80,.55)'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(90,110,180,.25)'
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	complexity Method 'renderValsN' has a complexity of N
@@ -7466,7 +7451,6 @@ tavole-codice	handoff/desktop/pagine/componenti/Avviso.dc.html	complexity Method
 tavole-codice	handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/CardMeteo.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Carta.dc.html	complexity Method 'renderVals' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/Cerca.dc.html	colore 'rgba(0,0,0,0)'
 tavole-codice	handoff/desktop/pagine/componenti/Cerca.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Cerca.dc.html	max-statements Method 'renderVals' has too many statements (N)
 tavole-codice	handoff/desktop/pagine/componenti/Eventi.dc.html	complexity Arrow function has a complexity of N
@@ -7509,23 +7493,6 @@ tavole-codice	handoff/desktop/pagine/componenti/SezioneServizi.dc.html	max-param
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/Telaio.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/TesseraMisura.dc.html	complexity Method 'renderVals' has a complexity of N
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#05060a'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#0b0b0e'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#0d1226'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#62dccb'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#6d7bb0'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#7d8fe0'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#7f8cc0'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#8d97c4'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#94bcff'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#a6a6b0'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#a6a6b0'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#b9bfd6'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#c39cff'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#e8b36a'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#ff8aa0'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#ffbe85'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#ffe07a'
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	complexity Async function 'crea' has a complexity of N
@@ -7551,8 +7518,6 @@ tavole-codice	handoff/desktop/pagine/componenti/cupola.js	max-statements Async f
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	max-statements Function 'etichette' has too many statements (N)
 tavole-codice	handoff/desktop/pagine/componenti/dati-statistiche.js	complexity Function 'genera' has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/dati-statistiche.js	max-statements Function 'genera' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/componenti/moto.js	colore 'rgba(8,8,10,.62)'
-tavole-codice	handoff/desktop/pagine/componenti/moto.js	colore 'rgba(8,8,10,0)'
 tavole-codice	handoff/desktop/pagine/componenti/soglie.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/support.js	colore "#2e2c26"
 tavole-codice	handoff/desktop/pagine/componenti/support.js	colore "#f0eee6"

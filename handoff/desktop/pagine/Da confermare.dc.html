@@ -115,7 +115,7 @@ class Component extends DCLogic {
     if (st.aperta !== this._ap) { if (this._ap !== undefined) { const a = q('dom'); if (ok(a)) a.animate([{ opacity: 0, transform: 'translateY(var(--s-3))' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.2,1)' }); } this._ap = st.aperta; }
     const c = q('conto'), n = c ? parseInt(c.textContent, 10) : null; if (this._c != null && n != null && n !== this._c) M.conta(c, this._c, n); this._c = n;
     const p = q('piede'), m = p ? parseInt(p.textContent, 10) : null; if (this._p != null && m != null && m !== this._p) M.conta(p, this._p, m); this._p = m;
-    const e = q('esito'); if (e && !this._e && ok(e)) e.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300 }); this._e = !!e; }
+    const e = q('esito'); if (e && !this._e && ok(e)) e.animate([{ opacity: 0, transform: 'translateY(calc(-1 * var(--z-6)))' }, { opacity: 1, transform: 'none' }], { duration: 300 }); this._e = !!e; }
   dopo(ms, f) { (this._t = this._t || []).push(setTimeout(f, ms)); }
   // Stato di partenza da stato + domanda (Tweaks). sel0 = risposte salvate; sel = risposte date ora, non applicate.
   preset(p) {

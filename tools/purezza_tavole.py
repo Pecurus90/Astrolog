@@ -36,6 +36,8 @@ STYLE_SET = re.compile(r"""\.style\.(?:setProperty\(\s*(['"])(.*?)\1|([A-Za-z]+)
 STYLE_IN_CODE = re.compile(r'\bstyle="([^"]*)"')
 # a colour or a length written as text: hex, rgb()/hsl(), pixels; 0px stays, a bare 0 breaks calc()
 WRITTEN_VALUE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|\b(?!0px)\d+(?:\.\d+)?px\b")
+# a colour function left open with no number written: data gives every channel
+BUILT_COLOUR = re.compile(r"\s*(?:rgba?|hsla?)\((?:[^()\d]|var\([^)\d]*\))*")
 BECOMES = re.compile(r"(\bdiventano\b|\bdiventa\b|\u2192)")
 # an observer's margin takes pixels or percent only, never a token
 ROOT_MARGIN = re.compile(r"rootMargin\s*:\s*$")
@@ -188,7 +190,11 @@ def script_values(pool: list[Board]) -> list[Entry]:
     for board in pool:
         for found_string in STRING.finditer(board.code):
             quote, text = found_string.groups()
-            if not WRITTEN_VALUE.search(text) or text.startswith("#ico-"):
+            if (
+                not WRITTEN_VALUE.search(text)
+                or text.startswith("#ico-")
+                or BUILT_COLOUR.fullmatch(text)
+            ):
                 continue
             if ROOT_MARGIN.search(board.code, 0, found_string.start()):
                 continue

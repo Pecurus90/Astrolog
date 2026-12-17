@@ -54,10 +54,10 @@
       ...PIANETI.map(([k, n]) => { const p = pianeta(k, t); return { id: 'pianeta:' + k, k, nome: n, tipo: 'pianeta', ra: p[0], dec: p[1] }; })]; };
 
   // ---------- Il catalogo ----------
-  // Colori con un significato: fissi, sul fondo --cielo (da portare nel foglio come --dso-* e --calore-*)
+  // Colori con un significato: fissi, sul fondo --cielo (i tipi nel foglio come --cielo-oggetto-*; il calore si calcola)
   const CLASSI = ['galassia', 'nebulosa', 'nebulosa planetaria', 'resto di supernova', 'ammasso aperto', 'ammasso globulare'];
   const CLASSI_P = ['galassie', 'nebulose', 'planetarie', 'resti di supernova', 'ammassi aperti', 'ammassi globulari'];
-  const COLORI = ['#ffbe85', '#ff8aa0', '#62dccb', '#c39cff', '#94bcff', '#ffe07a'];
+  const COLORI = [1, 2, 3, 4, 5, 6].map(i => 'var(--cielo-oggetto-' + i + ')');
   const CALORE = [[0, [58, 36, 128]], [0.3, [140, 47, 132]], [0.58, [226, 82, 74]], [0.8, [255, 169, 74]], [1, [255, 241, 194]]];
   const calore = k => { k = clamp(k, 0, 1); let i = 1; while (i < CALORE.length - 1 && CALORE[i][0] < k) i++; const [a, ca] = CALORE[i - 1], [b, cb] = CALORE[i], f = (k - a) / (b - a || 1); return ca.map((v, j) => Math.round(lerp(v, cb[j], f))); };
   const caloreCss = k => 'rgb(' + calore(k).join(',') + ')';
@@ -114,7 +114,7 @@
     const C = catalogo();
     const sito = opz.sito, profilo = opz.orizzonte || (() => 0), altoP = opz.bordoAlto || null;   // v101.1: il bordo alto (terrazzo, pompeiana): null dove il cielo e' libero fino allo zenit
     const ascolta = new Set(); const emetti = e => ascolta.forEach(f => { try { f(e); } catch (x) { console.error(x); } });
-    const hex = v => (window.AL && AL.hexDi ? AL.hexDi(v) : '') || '#0b0b0e';
+    const hex = v => AL.hexDi(v);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(dpr); renderer.setClearColor(0x000000, 0);
@@ -142,7 +142,7 @@
     // Oggetti del cielo profondo
     const nO = C.dso.length, pO = new Float32Array(nO * 3), aO = new Float32Array(nO * 3), cO = new Float32Array(nO * 3);
     const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
-    const CR = COLORI.map(rgb);
+    const CR = COLORI.map(c => rgb(hex(c)));
     C.dso.forEach((o, i) => { pO.set(vec(o.ra, o.dec), i * 3); aO.set([o.size, o.pri, o.arch ? 1 : 0], i * 3); cO.set(CR[o.cls] || CR[0], i * 3); });
     const gO = new THREE.BufferGeometry(); gO.setAttribute('position', new THREE.BufferAttribute(pO, 3)); gO.setAttribute('aDat', new THREE.BufferAttribute(aO, 3)); gO.setAttribute('aCol', new THREE.BufferAttribute(cO, 3));
     const matO = new THREE.ShaderMaterial({ uniforms: { ...U, uPpr: { value: 800 }, uPri: { value: 0.7 }, uPx: { value: dpr }, uDim: { value: 0 }, uOp: { value: 1 } }, transparent: true, depthWrite: false, blending: add,
@@ -179,15 +179,15 @@
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(d, 1)); const m = new THREE.LineSegments(g, mat); m.renderOrder = ord || 3; m.frustumCulled = false; return m; };
     const fitta = (a, b, n) => { const out = []; for (let i = 0; i <= n; i++) { const k = i / n, v = [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)], l = Math.hypot(...v); out.push(v.map(x => x / l)); } return out; };
     const linCost = []; for (const f of C.linee) for (const ln of f) { const pts = []; for (let i = 0; i < ln.length; i += 2) pts.push(vec(ln[i], ln[i + 1])); const pl = []; for (let i = 0; i < pts.length - 1; i++) { const s = fitta(pts[i], pts[i + 1], 6); if (i) s.shift(); pl.push(...s); } linCost.push(pl); }
-    const costL = segmenti(linCost, lineMat('#8d97c4', 0.42)); cieloG.add(costL);
+    const costL = segmenti(linCost, lineMat(hex('var(--cielo-costellazioni)'), 0.42)); cieloG.add(costL);
     const eclP = []; for (let l = 0; l <= 360; l += 2) { const r = ecl2eq(l * D, 0); eclP.push(vec(r[0], r[1])); }
-    const eclL = segmenti([eclP], lineMat('#e8b36a', 0.6, 22)); cieloG.add(eclL);
+    const eclL = segmenti([eclP], lineMat(hex('var(--cielo-eclittica)'), 0.6, 22)); cieloG.add(eclL);
     const eqG = []; for (const dec of [-60, -30, 0, 30, 60]) { const pl = []; for (let ra = 0; ra <= 360; ra += 3) pl.push(vec(ra, dec)); eqG.push(pl); } for (let ra = 0; ra < 360; ra += 30) { const pl = []; for (let dec = -88; dec <= 88; dec += 4) pl.push(vec(ra, dec)); eqG.push(pl); }
-    const matEqG = lineMat('#6d7bb0', 0.0); const eqGL = segmenti(eqG, matEqG); cieloG.add(eqGL);
+    const matEqG = lineMat(hex('var(--cielo-equatore)'), 0.0); const eqGL = segmenti(eqG, matEqG); cieloG.add(eqGL);
     const azG = []; for (const alt of [30, 60]) { const pl = []; for (let az = 0; az <= 360; az += 3) pl.push(vAltAz(az, alt, 1)); azG.push(pl); } for (let az = 0; az < 360; az += 30) { const pl = []; for (let alt = 0; alt <= 84; alt += 4) pl.push(vAltAz(az, alt, 1)); azG.push(pl); }
-    const matAzG = lineMat('#7f8cc0', 0.0, 0, false); const azGL = segmenti(azG, matAzG); locale.add(azGL);
+    const matAzG = lineMat(hex('var(--cielo-azimut)'), 0.0, 0, false); const azGL = segmenti(azG, matAzG); locale.add(azGL);
     const orzP = []; for (let az = 0; az <= 360; az += 2) orzP.push(vAltAz(az, 0, 1));
-    const matOrz = lineMat('#b9bfd6', 0.6, 0, false); const orzL = segmenti([orzP], matOrz, 4); locale.add(orzL);
+    const matOrz = lineMat(hex('var(--cielo-orizzonte-linea)'), 0.6, 0, false); const orzL = segmenti([orzP], matOrz, 4); locale.add(orzL);
 
     // Suolo, orizzonte del sito, guscio della cupola
     const scuro = new THREE.Color(hex('var(--cielo-orizzonte)'));
@@ -204,7 +204,7 @@
     const matMuro = new THREE.MeshBasicMaterial({ color: scuro, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
     const muro = new THREE.Mesh(gMuro, matMuro); muro.renderOrder = 8; locale.add(muro);
     const bordoP = []; for (let az = 0; az <= 360; az += 1.5) bordoP.push(vAltAz(az, Math.max(0, profilo(az)), 0.993));
-    const matBordo = lineMat('#a6a6b0', 0.5, 0, false); const bordo = segmenti([bordoP], matBordo, 9); locale.add(bordo);
+    const matBordo = lineMat(hex('var(--cielo-tenue)'), 0.5, 0, false); const bordo = segmenti([bordoP], matBordo, 9); locale.add(bordo);
     // v101.1 · Il bordo alto: dal bordo verso lo zenit la stessa copertura scura del muro; dove non c'e' bordo alto il cielo resta aperto
     const tP = [], tI = [], altoL = []; let tn = 0, corsa = [];
     if (altoP) { for (let az = 0; az <= 360; az += 1.5) { const h = altoP(az);
@@ -215,8 +215,8 @@
     const gTetto = new THREE.BufferGeometry(); gTetto.setAttribute('position', new THREE.Float32BufferAttribute(tP, 3)); gTetto.setIndex(tI);
     const matTetto = new THREE.MeshBasicMaterial({ color: scuro, transparent: true, opacity: 0.96, side: THREE.DoubleSide });
     const tetto = new THREE.Mesh(gTetto, matTetto); tetto.renderOrder = 8; tetto.visible = tP.length > 0; locale.add(tetto);
-    const matBordoA = lineMat('#a6a6b0', 0.5, 0, false); const bordoA = segmenti(altoL.length ? altoL : [[vAltAz(0, 0, 0.99), vAltAz(0, 0, 0.99)]], matBordoA, 9); bordoA.visible = altoL.length > 0; locale.add(bordoA);
-    const matGuscio = new THREE.ShaderMaterial({ uniforms: { ...U, uOp: { value: 0.5 }, uCol: { value: new THREE.Color('#7d8fe0') } }, transparent: true, depthWrite: false, blending: add, side: THREE.FrontSide,
+    const matBordoA = lineMat(hex('var(--cielo-tenue)'), 0.5, 0, false); const bordoA = segmenti(altoL.length ? altoL : [[vAltAz(0, 0, 0.99), vAltAz(0, 0, 0.99)]], matBordoA, 9); bordoA.visible = altoL.length > 0; locale.add(bordoA);
+    const matGuscio = new THREE.ShaderMaterial({ uniforms: { ...U, uOp: { value: 0.5 }, uCol: { value: new THREE.Color(hex('var(--cielo-guscio)')) } }, transparent: true, depthWrite: false, blending: add, side: THREE.FrontSide,
       vertexShader: `${CLIP} varying vec3 vN, vV; varying float vA; void main(){ vec4 wp = modelMatrix*vec4(position,1.0); vN = normalize(mat3(modelMatrix)*normal); vV = normalize(cameraPosition-wp.xyz); vA = clipA(wp.xyz); gl_Position = projectionMatrix*viewMatrix*wp; }`,
       fragmentShader: `uniform float uOp; uniform vec3 uCol; varying vec3 vN, vV; varying float vA; void main(){ float f = pow(1.0-abs(dot(normalize(vN), normalize(vV))), 3.0); gl_FragColor = vec4(uCol, f*uOp*vA); }` });
     const guscio = new THREE.Mesh(new THREE.SphereGeometry(1.004, 96, 48), matGuscio); guscio.renderOrder = 7; scena.add(guscio);
@@ -420,8 +420,8 @@
     // Quando il cielo e' fermo il disegno 3D si copia in un'immagine sopra la tela: chi cattura la pagina (tavole, catture) la vede; al primo gesto esce
     let imgFoto = null, vivi = 0;
     const foto = () => { if (!host) return; const q = Math.min(1, 1400 / tela.width), w = Math.round(tela.width * q), h = Math.round(tela.height * q);
-      const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'), fondo = hex('var(--cielo)') || '#05060a', rg = g.createRadialGradient(w / 2, h * 0.56, 0, w / 2, h * 0.56, Math.max(w, h) * 0.62);
-      rg.addColorStop(0, '#0d1226'); rg.addColorStop(1, fondo); g.fillStyle = rg; g.fillRect(0, 0, w, h); g.drawImage(tela, 0, 0, w, h);
+      const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'), fondo = hex('var(--cielo)'), rg = g.createRadialGradient(w / 2, h * 0.56, 0, w / 2, h * 0.56, Math.max(w, h) * 0.62);
+      rg.addColorStop(0, hex('var(--cielo-fondo)')); rg.addColorStop(1, fondo); g.fillStyle = rg; g.fillRect(0, 0, w, h); g.drawImage(tela, 0, 0, w, h);
       const im = new Image(); im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.className = 'al-cupola__foto'; im.src = k.toDataURL('image/jpeg', 0.88);
       if (imgFoto) imgFoto.replaceWith(im); else tela.after(im); imgFoto = im; vivi = 0; };
     const viaFoto = () => { if (imgFoto) { imgFoto.remove(); imgFoto = null; } };
