@@ -234,7 +234,7 @@ def test_a_style_on_a_board_names_its_text_without_the_line():
 
 
 def test_board_code_keeps_a_colour_and_drops_a_limit_s_numbers():
-    board = "handoff/desktop/pagine/componenti/tema.js"
+    board = "handoff/desktop/pagine/componenti/cupola.js"
     lines = (Path(ROOT) / board).read_text(encoding="utf-8").splitlines()
     row = next(i for i, text in enumerate(lines) if "'#" in text)
     start = lines[row].index("'#")
