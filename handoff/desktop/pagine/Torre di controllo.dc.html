@@ -18,7 +18,7 @@
 
 <div class="al-testata-pagina"><sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><h1 class="al-titolo-pagina">Torre di controllo</h1></sc-if><span class="al-testo al-testo--testo al-testo--tenue">{{ sotto }}</span></div>
 
-<sc-if value="{{ banda }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="!" titolo="{{ banda.t }}" testo="{{ banda.x }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,80px"></dc-import></sc-if>
+<sc-if value="{{ banda }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="!" titolo="{{ banda.t }}" neutro="{{ banda.neutro }}" testo="{{ banda.x }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,80px"></dc-import></sc-if>
 <sc-if value="{{ salti }}" hint-placeholder-val="{{ false }}"><nav aria-label="Postazioni"><dc-import name="componenti/PillolaScelta" forma="pillole" scorre="{{ true }}" opzioni="{{ salti }}" etichetta="Postazioni" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,44px"></dc-import></nav></sc-if>
 
 <sc-if value="{{ vuoto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="vuoto" titolo="Nessuna postazione collegata" testo="Serve una chiave per postazione, da Impostazioni › N.I.N.A." azione="Aggiungi una postazione" href="Impostazioni.dc.html?sezione=nina" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"></dc-import></sc-if>
@@ -132,7 +132,7 @@ class Component extends DCLogic {
     if (stato === 'giorno') { const G = q => ({ ...q, op: 0.85, avvisi: null, posa: null, tacche: null, prog: null, num: q.num.slice(0, 0) }); post = post.map(G); post = [{ ...post[0], ...{ st: ST.chiusa, agg: 'N.I.N.A. chiuso alle 05:41', oraL: 'Ultima notte · 8 dicembre', ogg: '3 oggetti · 7 h 50', blocco: 'NGC 7000 Hα 3 h · M 31 L, R, G, B 4 h 10 · M 81 L 40 min', fc: 'var(--tenue)', riga: '', dopo: [{ h: '17:52', t: 'comincia il buio · la prossima sequenza parte quando N.I.N.A. la avvia' }], stato: [{ l: 'tetto chiuso', c: V.ok }, { l: 'montatura parcheggiata', c: V.ok }] } },
       { ...post[1], st: ST.chiusa, agg: 'N.I.N.A. chiuso alle 04:12', oraL: 'Ultima notte · 8 dicembre', ogg: '6 oggetti · 1 saltato', tipo: null, blocco: '534 pose e un video', fc: 'var(--tenue)', riga: '', dopo: [{ h: '17:52', t: 'comincia il buio' }], stato: [{ l: 'tetto chiuso', c: V.ok }, { l: 'montatura parcheggiata', c: V.ok }] },
       { ...post[2], st: { ...ST.fuori, l: 'fuori linea dalle 23:33' }, agg: 'ieri notte · mai chiuso normalmente', oraL: 'Ultima notte · 8 dicembre', riga: 'ultimo stato alle 23:33: in pausa per le nuvole', dopo: [{ h: '17:52', t: 'comincia il buio' }] }];
-      banda = { t: 'Nessuna notte in corso.', x: 'Buio alle 17:52. Sotto, l’ultima notte di ogni postazione.' }; }
+      banda = { neutro: true, t: 'Nessuna notte in corso.', x: 'Buio alle 17:52. Sotto, l’ultima notte di ogni postazione.' }; }
     // v92.1 (Marco): Altezza, Guida e HFR si aprono in un grafico dentro la scheda, uno alla volta; la miniatura si apre grande.
     // Altezza: calcolata da AstroLog (sito e oggetto). HFR: dalle pose (/nina/exposures). Guida: serve una serie leggera della notte, l'RMS di ogni stato (nuovo nel contratto: lo stato dal vivo «vale solo l'ultimo»).
     const ce = React.createElement, W = 320, Hh = 120, x0 = 18, x1 = 18.92 + 12, ORA = 23.78;
