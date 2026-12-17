@@ -3994,6 +3994,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-menu__colonna-1 { left: calc(-1 * var(--s-3)); width: var(--z-260); }
 .al-c-menu__colonna-1[data-posto="impostazioni"], .al-c-menu__colonna-1[data-posto="statico"] { left: auto; }
 .al-c-menu__colonna-1[data-posto="impostazioni"] { width: var(--z-290); }
+@container al-testa (max-width: 879px) { .al-c-menu__colonna-1[data-posto="altro"] { right: calc(-1 * var(--s-3)); left: auto; } }
 /* Planner · aladin image picker in the field bar · default */
 .al-c-da-confermare[data-statico="true"], .al-c-menu__colonna-1[data-posto="statico"], .al-plan__immagine { width: auto; }
 .al-c-carta__blocco-1[data-pad="base"] { padding: calc(var(--s-6) + var(--s-2)); }
