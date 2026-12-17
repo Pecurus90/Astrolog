@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -62,18 +63,12 @@
 // «Fuori linea» si conta sull'ora di arrivo in AstroLog, dopo tre invii mancati. La chiusura normale (evento shutdown) non e' fuori linea. Solo lettura: AstroLog non comanda i telescopi.
 // Un campo manca se l'attrezzatura non c'e': niente guida = niente RMS. Dati simulati, notte dell'8 dicembre 2026, adesso 23:47.
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null, dF: 'tutte', gr: {}, mini: null };
+  state = { w: window.innerWidth, modo: null, dF: 'tutte', gr: {}, mini: null };
   componentDidUpdate() { if (this.state.mini && !this._esc) { this._esc = e => { if (e.key === 'Escape') this.setState({ mini: null }); }; window.addEventListener('keydown', this._esc); } if (!this.state.mini && this._esc) { window.removeEventListener('keydown', this._esc); this._esc = null; } }
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati && window.ALgrafico; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'grafico.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
+  componentDidMount() { ALlarghezza(this); }
   renderVals() { const st = this.props.stato || 'tre postazioni', r = this.renderVals0(st); return { ...r, appSt: st === "errore dell'app" ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
   renderVals0(stato) {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this, ['grafico.js'])) return { pronto: false };
     const p = this.props, modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), set = o => this.setState(o), no = e => e && e.preventDefault && e.preventDefault();
     const fmt = AL.formatoScelto(p.formato), tel = AL.telefono(fmt, this.state.w);
     const L = tel ? { f: 'telefono', tel: true, desk: false, gapC: 'al-spazio-4' }

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -57,21 +58,16 @@ class Component extends DCLogic {
     };
     document.addEventListener('mousedown', this._down); document.addEventListener('keydown', this._key);
   }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); document.removeEventListener('mousedown', this._down); document.removeEventListener('keydown', this._key); }
+  componentWillUnmount() { document.removeEventListener('mousedown', this._down); document.removeEventListener('keydown', this._key); }
   componentDidUpdate(pp, ps) {
     const now = this.cur();
     if ((now === 'altro' || now === 'imp') && this._prevMenu !== now) { let n = 0; const go = () => { const m = this._root && this._root.querySelector('[role=menu]'); const f = m && m.querySelector('[role=menuitem]'); if (f) f.focus({ preventScroll: true }); else if (n++ < 30) requestAnimationFrame(go); }; requestAnimationFrame(go); }
     this._prevMenu = now;
   }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   // Menu aperto: dallo stato; all'inizio dal parametro (per le tavole).
   cur() { if (this.state.menu !== undefined) return this.state.menu; const M = { altro: 'altro', impostazioni: 'imp', 'da confermare': 'todo', cerca: 'cerca', stanotte: 'notte' }; return M[this.props.menu] || null; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const ce = React.createElement, p = this.props;
     const modo = p.onModo ? (p.modo || 'scuro') : (this.state.modo || p.modo || 'scuro'), dk = modo === 'scuro', accento = p.accento;
     // v79: ?formato=telefono vale solo aprendo il Telaio da solo (le pagine passano il loro formato)

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -111,18 +112,12 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;setup&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Notte in quota · 1,94″/px (FWHM non giudicabile)&quot;,&quot;Askar 103 · ATR2600M · 1,385″/px&quot;],&quot;default&quot;:&quot;Notte in quota · 1,94″/px (FWHM non giudicabile)&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;misura in corso&quot;,&quot;troppo poche stelle&quot;,&quot;forma stimata&quot;,&quot;senza scala del cielo&quot;,&quot;senza sito&quot;,&quot;senza bias&quot;,&quot;serie troppo corta&quot;,&quot;frame non confrontabili&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagina&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, prod: 0, st: null };
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
+  state = { w: window.innerWidth, prod: 0, st: null };
+  componentDidMount() { ALlarghezza(this); }
   componentDidUpdate(pp) { if (pp.stato !== this.props.stato) this.setState({ st: null }); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   // Tavola: le misure del riepilogo (componente MisureFrame), le misure della produzione, la luminosita' del cielo, gli stati
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, s = this.state, set = o => this.setState(o), modo = p.modo || 'scuro', accento = p.accento, t = AL.tema(modo, accento);
     const fmtP = AL.formatoScelto(p.formato), tel = AL.telefono(fmtP, s.w);
     // Spaziature, raggi, titoli e griglie nel foglio (sezione Misure dei frame, [data-formato="telefono"])

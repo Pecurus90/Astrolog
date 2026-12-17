@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -21,7 +22,7 @@ class Component extends DCLogic {
   // Sul telefono e' un foglio che sale dal basso.
   rif = el => { this._p = el; if (el && !this._focus) { this._prima = document.activeElement; this._focus = true; setTimeout(() => el.focus({ preventScroll: true }), 0); } };
   componentDidMount() { this._key = e => { if (e.key === 'Escape') this.chiudi(e); }; document.addEventListener('keydown', this._key); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); document.removeEventListener('keydown', this._key); const b = this._prima; if (b && b.focus && document.contains(b)) b.focus({ preventScroll: true }); }
+  componentWillUnmount() { document.removeEventListener('keydown', this._key); const b = this._prima; if (b && b.focus && document.contains(b)) b.focus({ preventScroll: true }); }
   chiudi = e => { e && e.preventDefault && e.preventDefault(); this.props.onChiudi && this.props.onChiudi(); };
   tasti = e => { if (e.key !== 'Tab' || !this._p) return;
     const f = [...this._p.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
@@ -29,13 +30,8 @@ class Component extends DCLogic {
     const a = f[0], z = f[f.length - 1];
     if (e.shiftKey && (document.activeElement === a || document.activeElement === this._p)) { e.preventDefault(); z.focus(); }
     else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } };
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono';
     const lg = p.larghezza || 'media';
     return { pronto: true, t, fmt: tel ? 'telefono' : 'desktop', rif: this.rif, tasti: this.tasti, chiudi: this.chiudi,

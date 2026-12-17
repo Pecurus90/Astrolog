@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -18,14 +19,8 @@ class Component extends DCLogic {
   // L'avanzamento di un progetto: l'anello delle ore fatte sull'obiettivo e una barra per filtro (colore del filtro dai dati).
   // forma riga: una riga per filtro (nome, barra, frame, impostazioni), senza le ore per filtro; le ore stanno nell'anello.
   // Due blocchi fratelli (l'involucro non fa scatola): la pagina li mette nella sua griglia. L'anello e' l'Anello grande, la barra la Barra spessa del foglio.
-  componentWillUnmount() { this._alw && clearInterval(this._alw); }
-  alPronto() { const ok = () => window.AL; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, t = AL.tema(p.modo, p.accento), pc = Math.max(0, Math.min(100, +(p.percento ?? 62)));
     const riga = p.forma === 'riga';
     return { pronto: true, t, fmt: p.formato === 'telefono' ? 'telefono' : 'desktop', clsF: 'al-colonna al-spazio-3 al-c-avanzamento__filtri' + (riga ? ' al-c-avanzamento--riga' : ''),

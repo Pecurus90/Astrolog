@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -21,14 +22,8 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 360, &quot;height&quot;: 300}, &quot;titolo&quot;: {&quot;editor&quot;: &quot;string&quot;, &quot;default&quot;: &quot;4 eventi&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;righe&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;array&quot;, &quot;default&quot;: [{&quot;ora&quot;: &quot;19:11&quot;, &quot;nome&quot;: &quot;Tramonta il Sole&quot;, &quot;tipo&quot;: &quot;punto&quot;, &quot;colore&quot;: &quot;#f2c14e&quot;}, {&quot;ora&quot;: &quot;20:52&quot;, &quot;nome&quot;: &quot;Buio astronomico&quot;, &quot;tipo&quot;: &quot;anello&quot;}, {&quot;ora&quot;: &quot;21:00&quot;, &quot;nome&quot;: &quot;Notte buona&quot;, &quot;sotto&quot;: &quot;seeing 1,8″&quot;, &quot;tipo&quot;: &quot;esito&quot;, &quot;esito&quot;: &quot;ok&quot;, &quot;forte&quot;: true}, {&quot;ora&quot;: &quot;23:10&quot;, &quot;nome&quot;: &quot;Sorge la Luna&quot;, &quot;sotto&quot;: &quot;38%&quot;, &quot;tipo&quot;: &quot;punto&quot;, &quot;colore&quot;: &quot;#d9d6cc&quot;}]}, &quot;scorre&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;}}">
 class Component extends DCLogic {
-  componentWillUnmount() { this._alw && clearInterval(this._alw); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     // v133 · Eventi della notte: ora, asse con il segno, nome e riga sotto. Da Meteo; nella Torre di controllo per prossimi passi, attrezzatura e diario.
     // tipo: esito (Segno del catalogo col segno ✓ ! ✕ ? o quello dato, esito ok/inc/no/evento, il resto neutra), punto (pieno: colore dei dati o esito ok/inc/no/ten), anello (vuoto)
     const p = this.props, t = AL.tema(p.modo, p.accento), SG = { ok: '✓', inc: '!', no: '✕', ignoto: '?' };

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -24,20 +25,14 @@
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1100,&quot;height&quot;:200},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Striscia&quot;},&quot;etichetta&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;le sette notti&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Striscia&quot;},&quot;notti&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;{day,tag,tagS,tend,sel,esito,pillT,rip?:{tipo,testo},hours,range,cells,on}[]&quot;},&quot;rientro&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;number&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;'scuro' | 'chiaro'&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
 class Component extends DCLogic {
   state = { sel: 0 };
-  componentWillUnmount() { this._alw && clearInterval(this._alw); }
   // La casella scelta entra da sola nella vista quando cambia (mai scrollIntoView)
   rif = el => { this._c = el; };
   componentDidMount() { this.porta(); }
   componentDidUpdate() { this.porta(); }
   porta() { const c = this._c; if (!c || c.scrollWidth <= c.clientWidth + 1) return; const tabs = [...c.querySelectorAll('[role=tab]')], i = tabs.findIndex(x => x.getAttribute('aria-selected') === 'true'); if (i < 0 || i === this._ultima) return; this._ultima = i;
     const s = tabs[i].getBoundingClientRect(), r = c.getBoundingClientRect(); if (s.left < r.left + 8 || s.right > r.right - 8) c.scrollLeft += s.left - r.left - 16; }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, modo = p.modo || 'scuro', t = AL.tema(modo, p.accento), tel = p.formato === 'telefono';
     let notti = p.notti;
     if (!notti) { // Esempio (dati simulati): le sette notti di Meteo, la prima scelta.

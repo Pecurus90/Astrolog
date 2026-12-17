@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -256,15 +257,10 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;esempio&quot;, &quot;appena aperto&quot;, &quot;misura in corso&quot;, &quot;dopo lo spostamento&quot;, &quot;notte da misurare&quot;, &quot;nessun progetto in corso&quot;, &quot;formula con errore&quot;, &quot;modifiche da applicare&quot;, &quot;elimina, col cestino&quot;, &quot;elimina, senza cestino (NAS)&quot;, &quot;caricamento&quot;, &quot;errore dell'app&quot;, &quot;gruppo sotto 10 frame&quot;, &quot;spostamento in corso&quot;, &quot;senza scala del cielo&quot;, &quot;due guadagni&quot;, &quot;offset e binning&quot;], &quot;default&quot;: &quot;esempio&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;errore&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;nessuno&quot;, &quot;cartella in sola lettura (NAS)&quot;, &quot;disco staccato&quot;, &quot;file aperto da un altro programma&quot;, &quot;file con lo stesso nome&quot;, &quot;«scartate» su un altro disco&quot;, &quot;file non più al suo posto&quot;, &quot;cestino cambiato&quot;], &quot;default&quot;: &quot;nessuno&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;immagine&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;c'è&quot;, &quot;non ancora&quot;], &quot;default&quot;: &quot;c'è&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;progetti&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;ci sono&quot;, &quot;non ancora&quot;], &quot;default&quot;: &quot;ci sono&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;automatico&quot;, &quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;automatico&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440 };
-  componentDidMount() { this._kd = e => this._fsKey && this._fsKey(e); window.addEventListener('keydown', this._kd); this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); this._rs(); if (typeof ResizeObserver !== 'undefined') { this._ro = new ResizeObserver(() => { if (window.innerWidth !== this.state.w) this._rs(); }); this._ro.observe(document.documentElement); } }
-  componentWillUnmount() { window.removeEventListener('keydown', this._kd); this._alw && clearInterval(this._alw); this._play && clearInterval(this._play); this._ro && this._ro.disconnect(); window.removeEventListener('resize', this._rs); }
+  state = { w: window.innerWidth };
+  componentDidMount() { this._kd = e => this._fsKey && this._fsKey(e); window.addEventListener('keydown', this._kd); ALlarghezza(this); this._rs(); if (typeof ResizeObserver !== 'undefined') { this._ro = new ResizeObserver(() => { if (window.innerWidth !== this.state.w) this._rs(); }); this._ro.observe(document.documentElement); } }
+  componentWillUnmount() { window.removeEventListener('keydown', this._kd); this._play && clearInterval(this._play); this._ro && this._ro.disconnect(); }
   componentDidUpdate(pp) { if (pp.stato !== this.props.stato || pp.errore !== this.props.errore) this.setState(this.inizio(this.props.stato)); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   // Archivio simulato: sei gruppi (oggetto + setup + filtro + tempo di posa + guadagno) in tre notti
   archivio(st) { if (this._A && this._Ast === st) return this._A; this._Ast = st;
     const SET = { fra: { k: 'fra', n: 'Askar FRA400 + ZWO ASI2600MM Pro', b: 'FRA400 + 2600MM', sc: 1.94, ap: 72, mb: 52, gain: 100, off: 50 }, a103: { k: 'a103', n: 'Askar 103 + ZWO ATR2600M', b: 'Askar 103 + ATR2600M', sc: 1.385, ap: 103, mb: 52, off: 50, gain: 100 } };
@@ -345,7 +341,7 @@ class Component extends DCLogic {
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
     return { ...r, appSt: st === 'errore dell\u0027app' ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
   renderVals0() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     if (!this._ini) { const st0 = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || 'esempio';
       Object.assign(this.state, this.inizio(st0), { sg: {}, sgT: {}, bz: st0 === 'formula con errore' ? { fra: { fx: { on: true, testo: 'FWHM / > 0,012' } } } : st0 === 'modifiche da applicare' ? { 'fra|l': { fw: { tipo: 'abs', v: 2.9 }, snr: { v: 2 } } } : {} },
         st0 === 'notte da misurare' ? { parti: 'notte', nn: ['n18'] } : st0 === 'nessun progetto in corso' ? { parti: 'progetto' } : st0 === 'gruppo sotto 10 frame' ? { parti: 'notte', nn: ['n12'], cf: 'ha|600|100|50|1' } : st0 === 'due guadagni' ? { parti: 'notte', nn: ['n12'], cf: 'l|300|0|50|1' } : st0 === 'offset e binning' ? { parti: 'notte', nn: ['n05'], cf: 'l|300|100|30|1' } : st0 === 'spostamento in corso' ? { parti: 'notte', nn: ['n12'] } : {}); this._ini = true; }

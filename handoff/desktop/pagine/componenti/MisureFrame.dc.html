@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -115,16 +116,10 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1180,&quot;height&quot;:2600},&quot;tipo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;oggetto&quot;,&quot;notte&quot;],&quot;default&quot;:&quot;oggetto&quot;,&quot;tsType&quot;:&quot;'oggetto' | 'notte'&quot;,&quot;section&quot;:&quot;Contenuto&quot;},&quot;selezione&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;onMediane&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(k: { fw: string, snr: string }) =&gt; void&quot;},&quot;gruppi&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;{ n: string, filtri: [string, number][], seeing?: boolean, es?: 0|1|2, esT?: string }[]&quot;},&quot;scala&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:1.94,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Contenuto&quot;},&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;misura in corso&quot;,&quot;senza scala del cielo&quot;,&quot;senza sito&quot;,&quot;serie troppo corta&quot;,&quot;frame non confrontabili&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Contenuto&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, fil: null, grp: null, met: null, ord: 'ora', zen: false, cmp: null, sel: null, vista: 'barre', gf: null, win: null, hov: null, altra: (() => { try { return localStorage.getItem('astrolog.misure.altra') || null; } catch (e) { return null; } })() };
+  state = { w: window.innerWidth, fil: null, grp: null, met: null, ord: 'ora', zen: false, cmp: null, sel: null, vista: 'barre', gf: null, win: null, hov: null, altra: (() => { try { return localStorage.getItem('astrolog.misure.altra') || null; } catch (e) { return null; } })() };
   dice() { const k = this._kpi; if (k && this.props.onMediane && JSON.stringify(k) !== this._kd) { this._kd = JSON.stringify(k); this.props.onMediane(k); } }
-  componentDidMount() { this.dice(); this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
+  componentDidMount() { this.dice(); ALlarghezza(this); }
   componentDidUpdate(pp) { this.dice(); const k = p => (p.tipo || '') + (p.stato || '') + JSON.stringify((p.gruppi || []).map(g => [g.n, g.filtri])); if (k(pp) !== k(this.props)) this.setState({ fil: null, grp: null, sel: null, met: null }); }
-  alPronto() { const ok = () => window.AL; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   // Altezza della Luna (simulata): sorge alle 00:30, a 45° verso le 04:30
   luna(tt) { return Math.max(-8, 45 * Math.sin((tt - 4) / 8 * Math.PI)); }
   ora(tt) { const m = Math.round((20.5 + tt) * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
@@ -150,7 +145,7 @@ class Component extends DCLogic {
       if (tipo === 'notte') t0n = tt; });
     return (this._fr = out); }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, s = this.state, set = o => this.setState(o), modo = p.modo || 'scuro', accento = p.accento, t = AL.tema(modo, accento);
     const fmtP = p.formato || 'automatico', tel = AL.telefono(fmtP, s.w);
     // Spaziature, raggi e griglie nel foglio (MisureFrame, [data-formato="telefono"]); i colori degli stati sono classi

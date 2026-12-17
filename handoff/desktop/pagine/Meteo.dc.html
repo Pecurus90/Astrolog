@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -82,21 +83,16 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;'scuro' | 'chiaro'&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;obiettivo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;Deep sky&quot;, &quot;Sole&quot;], &quot;default&quot;: &quot;Deep sky&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;normale&quot;, &quot;caricamento&quot;, &quot;senza sito&quot;, &quot;sito senza fuso orario&quot;, &quot;sito senza quota&quot;, &quot;ottica senza apertura&quot;, &quot;prima previsione non arrivata&quot;, &quot;servizio che tace&quot;, &quot;servizio che tace, previsione buona&quot;, &quot;modello senza notti&quot;, &quot;seeing senza chiave&quot;, &quot;seeing, chiave non valida&quot;, &quot;seeing, Meteoblue muto&quot;, &quot;visibilità non disponibile&quot;, &quot;aerosol non disponibile&quot;, &quot;jet stream non disponibile&quot;, &quot;sito con poca storia&quot;, &quot;sole sempre su&quot;, &quot;senza buio&quot;, &quot;nuvole incomplete&quot;, &quot;risposta non valida&quot;, &quot;cambio del modello non riuscito&quot;, &quot;seeing parziale&quot;, &quot;seeing, chiave appena messa&quot;, &quot;errore dell'app&quot;], &quot;default&quot;: &quot;normale&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;automatico&quot;, &quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;automatico&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;luna&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;dalle Impostazioni&quot;], &quot;default&quot;: &quot;dalle Impostazioni&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Luna&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null, menu: null, mmenu: false, night: 0, hover: null, metrics: null, obj: null, model: null, open: null };
+  state = { w: window.innerWidth, modo: null, menu: null, mmenu: false, night: 0, hover: null, metrics: null, obj: null, model: null, open: null };
   componentDidMount() {
-    this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs);
+    ALlarghezza(this);
     // Il menu dei modelli sul telefono (la barra ha i suoi)
     this._down = ev => { if (!this.state.mmenu) return; if (ev.target.closest && ev.target.closest('[data-menu]')) return; this.setState({ mmenu: false }); };
     this._key = ev => { if (ev.key === 'Escape' && this.state.mmenu) this.setState({ mmenu: false }); };
     document.addEventListener('mousedown', this._down); document.addEventListener('keydown', this._key);
   }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); document.removeEventListener('mousedown', this._down); document.removeEventListener('keydown', this._key); }
+  componentWillUnmount() { document.removeEventListener('mousedown', this._down); document.removeEventListener('keydown', this._key); }
   // Token e soglie stanno in componenti/tema.js e componenti/soglie.js
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati && window.ALgrafico; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'grafico.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
     // Sole (Marco, 6/11): il meteo del Sole arriva col Sistema solare (brief 6.6). Fino ad allora «Sole non disponibile», senza voto e senza pesi.
@@ -105,7 +101,7 @@ class Component extends DCLogic {
     return { ...r, ...sole, appSt: st === 'errore dell\u0027app' ? 'errore' : 'normale' }; }
   renderVals0() {
     const ce = React.createElement, set = o => this.setState(o);
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this, ['grafico.js'])) return { pronto: false };
     ALsoglie.usaLuna(this.props.luna);
     const SO = ALsoglie;
     const modo = this.state.modo || this.props.modo || 'scuro', dk = modo === 'scuro';

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -229,25 +230,20 @@ const SOVRA = (pth, lista, sost, annulla) => { const p = String(pth || '').repla
   if (!dentro.length) return null;
   return { t: dentro.length === 1 ? 'Contiene una cartella già in elenco' : 'Contiene cartelle già in elenco', x: 'I frame restano.', righe: dentro.map(c => ({ p: c.p, n: c.n })), sost, annulla }; };
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null, modoSc: null, accento: null, ozBy: {}, az: 90, pred: null, nome: null, nomeOk: false,
+  state = { w: window.innerWidth, modo: null, modoSc: null, accento: null, ozBy: {}, az: 90, pred: null, nome: null, nomeOk: false,
     dove: 'computer', perc: '', verifica: null, vPath: '', cartelle: [{ p: 'Dati/Astro/2026', n: '1240 file FITS' }, { p: 'Esterno/Archivio/Deep sky', n: 'oltre 5000 file FITS' }, { p: 'Esterno/Archivio/Calibrazione', n: '486 file FITS' }],
     scan: 'ferma', chiave: '', chiaveSalvata: 'ab12', esitoChiave: null, obiettivo: null, astapPerc: '/opt/astap/astap_cli', esitoAstap: null };
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); (this._t || []).forEach(clearTimeout); window.removeEventListener('resize', this._rs); }
+  componentDidMount() { ALlarghezza(this); }
+  componentWillUnmount() { (this._t || []).forEach(clearTimeout); }
   componentDidUpdate(pp) { if (pp.orizzonte !== this.props.orizzonte) this.setState({ ozBy: {} }); }
   dopo(ms, f) { (this._t = this._t || []).push(setTimeout(f, ms)); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   fileRef = el => { this._file = el; };
   fileRefP = el => { this._fileP = el; };
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
     return { ...r, salvaErr: st === 'errore di salvataggio', appSt: st === 'errore dell\u0027app' ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
   renderVals0() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const ce = React.createElement, R = Math.PI / 180;
     const accento = this.state.accento || this.props.accento, modoSc = this.state.modoSc || this.state.modo || this.props.modo || 'scuro', modo = modoSc === 'automatico' ? 'scuro' : modoSc, t = AL.tema(modo, accento);
     const fmt = AL.formatoScelto(this.props.formato), tel = AL.telefono(fmt, this.state.w);

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -103,10 +104,9 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;caricamento&quot;,&quot;errore&quot;,&quot;nessuna cartella&quot;,&quot;nessun frame&quot;,&quot;senza sito&quot;,&quot;prima lettura&quot;,&quot;frame fermi su una risposta&quot;,&quot;tutte le righe di stato&quot;,&quot;una notte sola&quot;,&quot;notte che non c\u0027è più&quot;,&quot;sito senza fuso&quot;,&quot;meteo che non arriva&quot;,&quot;senza durata&quot;,&quot;due siti lo stesso giorno&quot;,&quot;senza buio&quot;,&quot;carica altre in corso&quot;,&quot;carica altre non riuscito&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;dettaglio&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;chiuso&quot;,&quot;aperto&quot;],&quot;default&quot;:&quot;chiuso&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;'scuro' | 'chiaro'&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null, sel: null, mese: null };
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs);
+  state = { w: window.innerWidth, modo: null, sel: null, mese: null };
+  componentDidMount() { ALlarghezza(this);
     this.moto(); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
   componentDidUpdate(pp) { this.moto(); if (pp.stato !== this.props.stato || pp.dettaglio !== this.props.dettaglio) this.setState({ sel: null, mese: null, det: null, calAperto: false }); }
   rifNotte = el => { this._notte = el; };
   rifR = el => { this._root = el; };
@@ -115,13 +115,8 @@ class Component extends DCLogic {
     if (this._nId !== this._pN) { if (this._pN) { M.numero(r); M.barre(r); } this._pN = this._nId; }
     if (this._lista !== this._pL) { if (this._pL != null) M.righe(r); this._pL = this._lista; } }
   // Token, soglie, catalogo e dati simulati stanno in componenti/ (tema.js, soglie.js, catalogo.js, dati.js)
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, set = o => this.setState(o), SO = ALsoglie;
     const modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
     const stato = p.stato || 'normale';

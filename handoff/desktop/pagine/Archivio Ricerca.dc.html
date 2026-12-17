@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -97,15 +98,9 @@
 // AstroLog mostra, non calcola (contratto N:348): ogni grafico e ogni tabella dice da dove viene e quando e' arrivato. Dati simulati.
 class Component extends DCLogic {
   state = { modo: null, det: undefined, f: {}, q: '', filAp: false, vista: null, ord: 'recente', impAp: false, riprovato: false };
-  componentWillUnmount() { this._alw && clearInterval(this._alw); }
   componentDidUpdate(pp) { if (pp.stato !== this.props.stato || pp.oggetto !== this.props.oggetto) this.setState({ det: undefined, f: {}, q: '', impAp: false }); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, stato = p.stato || 'normale', modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), set = o => this.setState(o), prev = e => e && e.preventDefault && e.preventDefault();
     const ce = React.createElement, ES = { ok: 0, att: 1, no: 2, neu: 'neutra' };
     // Gli oggetti: tipo, stato dell'invio, notti, dati arrivati dai servizi

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -104,19 +105,13 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;normale&quot;, &quot;obiettivo raggiunto&quot;, &quot;appena creato&quot;, &quot;elimina&quot;, &quot;elimina non riuscito&quot;, &quot;vuoto&quot;, &quot;caricamento&quot;, &quot;errore dell'app&quot;, &quot;prima scansione finita&quot;, &quot;senza obiettivo&quot;, &quot;stesso oggetto, due setup&quot;, &quot;doppione con un altro setup&quot;, &quot;prima di salvare&quot;, &quot;errore di salvataggio&quot;, &quot;provvisorie non trovate&quot;], &quot;default&quot;: &quot;normale&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;automatico&quot;, &quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;progetto&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;modifica&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;calendario&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;ultimo mese&quot;, &quot;primo mese&quot;], &quot;default&quot;: &quot;ultimo mese&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;scheda&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;colonna&quot;, &quot;affiancata&quot;, &quot;carosello&quot;], &quot;default&quot;: &quot;affiancata&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Telefono&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null, sel: undefined, gr: null, del: null, gone: [], fin: {}, ask: null, stK: null, aperti: {}, ed: null, ov: {} };
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
+  state = { w: window.innerWidth, modo: null, sel: undefined, gr: null, del: null, gone: [], fin: {}, ask: null, stK: null, aperti: {}, ed: null, ov: {} };
+  componentDidMount() { ALlarghezza(this); }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
     return { ...r, appSt: st === 'errore dell\u0027app' ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
   renderVals0() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, stato = p.stato || 'normale';
     // I Tweaks rimettono la pagina allo stato scelto
     const EDP = { 'doppione con un altro setup': { id: 'm31red', n: 'M 31', c: 'fra', ob: { senza: 600 } }, 'prima di salvare': { id: 'ic1396', n: 'IC 1396', c: 'apo', ob: { ha: 480, oiii: 420, sii: 300 }, chiedi: true }, 'errore di salvataggio': { id: 'ic1396', n: 'IC 1396', c: 'fra', ob: { ha: 480, oiii: 420, sii: 300 }, err: true } };

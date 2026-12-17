@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -81,26 +82,20 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;normale&quot;,&quot;caricamento&quot;,&quot;archivio vuoto&quot;,&quot;nessun risultato&quot;,&quot;nessun oggetto identificato&quot;,&quot;ASTAP assente&quot;,&quot;errore dell'app&quot;],&quot;default&quot;:&quot;normale&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;vista&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;carte&quot;,&quot;elenco&quot;],&quot;default&quot;:&quot;carte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;dettaglio&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;chiuso&quot;,&quot;aperto&quot;,&quot;aperto · progetto finito&quot;,&quot;aperto · senza progetto&quot;],&quot;default&quot;:&quot;chiuso&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;'scuro' | 'chiaro'&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null, vista: null, ord: 'nome', f: {}, q: '', filAp: false, det: null };
+  state = { w: window.innerWidth, modo: null, vista: null, ord: 'nome', f: {}, q: '', filAp: false, det: null };
   rifR = el => { this._root = el; };
   chiudiDet = () => this.setState({ det: false });
   getSnapshotBeforeUpdate(pp, ps) { const M = window.ALmoto; return M && (ps.f !== this.state.f || ps.q !== this.state.q || ps.ord !== this.state.ord) ? M.rect(this._root) : null; }
   moto(snap) { const M = window.ALmoto, r = this._root; if (!M || !r) return; if (snap) M.flip(snap, r);
     if (this._cnt !== this._pC) { if (this._pC != null && this._attivi) M.conta(r.querySelector('[data-an=conta]'), this._pC, this._cnt); this._pC = this._cnt; } }
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
+  componentDidMount() { ALlarghezza(this); }
   componentDidUpdate(pp, ps, snap) { this.moto(snap); if (pp.stato !== this.props.stato || pp.dettaglio !== this.props.dettaglio || pp.vista !== this.props.vista) this.setState({ det: null, f: {}, q: '', vista: null }); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
     return { ...r, appSt: st === 'errore dell\u0027app' ? 'errore' : 'normale' }; }
   renderVals0() {
 
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, set = o => this.setState(o), CAT = window.ALcat;
     const modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
     const fmtP = AL.formatoScelto(p.formato), tel = AL.telefono(fmtP, this.state.w), F = { tel, desk: !tel };

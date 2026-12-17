@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -124,7 +125,7 @@
 class Component extends DCLogic {
   // v127: senza AL (primo caricamento) il modulo aperto si prepara quando AL arriva
   state = typeof window !== 'undefined' && window.AL ? this.preset(this.props) : { ...this.preset({ ...this.props, aperto: 'niente' }), rifai: true };
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
+  componentDidMount() { ALlarghezza(this); }
   // Animazioni (componenti/moto.js): barre una volta all'arrivo; al cambio di setup o gruppo il numero sale e le righe entrano in fila
   rifDett = el => { this._dett = el; };
   rifInd = el => { this._ind = el; };
@@ -134,13 +135,8 @@ class Component extends DCLogic {
     if (this._ind && !this._indFatto) { this._indFatto = true; M.barre(this._ind); }
     if (this._dett && k !== this._k) { this._k = k; M.numero(this._dett); M.righe(this._dett); M.barre(this._dett); } }
   componentDidUpdate(pp) { this.anima(); if (['stato', 'vista', 'aperto', 'errore', 'telefono'].some(k => pp[k] !== this.props[k])) { (this._t || []).forEach(clearTimeout); this.setState(this.preset(this.props)); } }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); (this._t || []).forEach(clearTimeout); }
+  componentWillUnmount() { (this._t || []).forEach(clearTimeout); }
   dopo(ms, f) { (this._t = this._t || []).push(setTimeout(f, ms)); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; if (this.state.rifai) this.setState({ ...this.preset(this.props), rifai: false }); else this.forceUpdate(); } }, 25);
-    return false; }
   // Stato di partenza dai Tweaks. sel: cosa mostra il dettaglio (setup i, gruppo n, nuovo). ap: il modulo aperto.
   preset(p) {
     const stato = p.stato || 'normale', D = DATI(stato), a = p.aperto || 'niente', vista = p.vista || 'setup più usato';
@@ -175,7 +171,7 @@ class Component extends DCLogic {
     if (ap && ap.ci != null) sel = { k: 'c', i: ap.ci };
     if (ap && ap.k === 'mod') { const c = trova(D, ap.id); sel = { k: 'g', n: gruppoDi(c) }; }
     const errFix = p.errore && p.errore !== 'nessuno' ? ERR[p.errore] : null;
-    return { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: this.state ? this.state.modo : null, D, sel, ap: ap && ap.k !== 'nuovo' ? ap : null, nuovo: ap && ap.k === 'nuovo' ? ap : null,
+    return { w: window.innerWidth, modo: this.state ? this.state.modo : null, D, sel, ap: ap && ap.k !== 'nuovo' ? ap : null, nuovo: ap && ap.k === 'nuovo' ? ap : null,
       errFix, err: ap ? (ap.delErr || errFix) : null, busy: false, rielab: stato === 'dopo il salvataggio' ? 3032 : null, telDett: (p.telefono || 'indice') === 'dettaglio' || !!ap, stato };
   }
   // Salva: il modulo si chiude e la pagina si aggiorna, nessun messaggio (salvo i frame da rielaborare).
@@ -205,7 +201,7 @@ class Component extends DCLogic {
       if (c) { lista.splice(lista.indexOf(c), 1); D.setups.forEach(k => Object.keys(k.scelte).forEach(q => { const v = k.scelte[q]; if (v === c.nome) delete k.scelte[q]; else if (Array.isArray(v)) k.scelte[q] = v.filter(x => x !== c.nome); })); }
       this.setState({ D, ap: null, busy: false, err: null }); }); }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this, [], () => { if (this.state.rifai) this.setState({ ...this.preset(this.props), rifai: false }); else this.forceUpdate(); })) return { pronto: false };
     const p = this.props, s = this.state, set = o => this.setState(o);
     const modo = s.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), num = AL.num;
     const fmtP = AL.formatoScelto(p.formato), tel = AL.telefono(fmtP, s.w);

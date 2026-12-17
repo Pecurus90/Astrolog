@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -103,9 +104,9 @@
 <script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;normale&quot;, &quot;caricamento&quot;, &quot;non si legge&quot;, &quot;applicazione in corso&quot;, &quot;applicato&quot;, &quot;non applicato&quot;, &quot;niente da confermare&quot;, &quot;niente da confermare, con risposte salvate&quot;, &quot;zero frame&quot;], &quot;default&quot;: &quot;normale&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;domanda&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;Filtri · O3&quot;, &quot;Filtri · filtro esistente&quot;, &quot;Filtri · nuovo filtro&quot;, &quot;Filtri · nessun tuo filtro con quella banda&quot;, &quot;Strumenti duplicati&quot;, &quot;Strumenti duplicati · focheggiatore&quot;, &quot;Attrezzatura · una parte&quot;, &quot;Attrezzatura · due parti&quot;, &quot;Attrezzatura · tre parti&quot;, &quot;Attrezzatura · altra camera&quot;, &quot;Oggetti · candidati&quot;, &quot;Oggetti · nessun candidato&quot;, &quot;Oggetti · frame senza nome&quot;, &quot;Oggetti · riconosciuti aperti&quot;, &quot;Oggetti · Correggi&quot;, &quot;Oggetti · non ancora cercato&quot;, &quot;Oggetti · cerca online&quot;, &quot;Oggetti · cerca online, sto chiedendo&quot;, &quot;Oggetti · trovato online&quot;, &quot;Oggetti · trovato online, scelto&quot;, &quot;Oggetti · non trovato online&quot;, &quot;Oggetti · cerca online senza rete&quot;, &quot;Frame senza tipo&quot;, &quot;Frame senza sito&quot;, &quot;Frame senza sito · molte notti&quot;, &quot;Frame senza sito · nessun sito dichiarato&quot;, &quot;Frame senza data&quot;, &quot;Frame senza data · nessun sito dichiarato&quot;, &quot;Montatura&quot;, &quot;Mosaici proposti&quot;, &quot;Progetti finiti · archivio piccolo&quot;, &quot;Progetti finiti · archivio grande&quot;, &quot;Progetti finiti · decido dopo&quot;, &quot;Progetti finiti · nessun oggetto riconosciuto&quot;], &quot;default&quot;: &quot;Filtri · O3&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;motivo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;oggetto non nel catalogo&quot;, &quot;dati non aggiornati&quot;, &quot;scansione in corso&quot;, &quot;unione non possibile&quot;, &quot;nome già usato&quot;, &quot;altro errore&quot;], &quot;default&quot;: &quot;oggetto non nel catalogo&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;telefono&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;tipi&quot;, &quot;un caso&quot;], &quot;default&quot;: &quot;tipi&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;altezza&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;string&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;automatico&quot;, &quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;automatico&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Pagina&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;'scuro' | 'chiaro'&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
 class Component extends DCLogic {
   state = this.preset(this.props);
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs);
+  componentDidMount() { ALlarghezza(this);
     const h = decodeURIComponent((location.hash || '').slice(1)), qz = new URLSearchParams(location.search).get('sezione'), k = h || (qz && ({ siti: 'sito', 'senza-data': 'data' }[qz] || qz)); if (k) this.vaiSez(k); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); (this._t || []).forEach(clearTimeout); }
+  componentWillUnmount() { (this._t || []).forEach(clearTimeout); }
   componentDidUpdate(pp) { this.anima(); if (['stato', 'domanda', 'motivo', 'telefono'].some(k => pp[k] !== this.props[k])) { (this._t || []).forEach(clearTimeout); this.setState(this.preset(this.props)); } }
   // Animazioni (componenti/moto.js): la domanda che si apre sale e sfuma; conto e piede contano; l'esito entra. Ferme col movimento ridotto.
   rifRoot = el => { this._root = el; };
@@ -116,11 +117,6 @@ class Component extends DCLogic {
     const p = q('piede'), m = p ? parseInt(p.textContent, 10) : null; if (this._p != null && m != null && m !== this._p) M.conta(p, this._p, m); this._p = m;
     const e = q('esito'); if (e && !this._e && ok(e)) e.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300 }); this._e = !!e; }
   dopo(ms, f) { (this._t = this._t || []).push(setTimeout(f, ms)); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.setState(this.preset(this.props)); } }, 25);
-    return false; }
   // Stato di partenza da stato + domanda (Tweaks). sel0 = risposte salvate; sel = risposte date ora, non applicate.
   preset(p) {
     const stato = p.stato || 'normale', dom = p.domanda || 'Filtri · O3';
@@ -166,7 +162,7 @@ class Component extends DCLogic {
     if (stato === 'non applicato') { fase = 'errore'; motivo = p.motivo || 'oggetto non nel catalogo'; }
     if (stato === 'applicato') { const r = this.applica(base, sel, noMod); base = r.base; sel = {}; esito = r; fase = 'fatto'; if (!base.some(q => q.id === aperta)) aperta = 'a1'; }
     if (stato === 'niente da confermare, con risposte salvate') { base = base.filter(q => q.sez !== 'strumenti' && q.sez !== 'filtri').map(q => ({ ...q, sel0: { ...q.sel0, ...TUTTE()[q.id] } })); sel = {}; aperta = null; }
-    return { corr, corrSel: {}, ricN: 5, w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: this.state ? this.state.modo : null, base, sel, aperta, ric, noMod, noSiti, fase, motivo, esito, riap: {}, dopo, finMax: 12, tel: p.telefono === 'un caso' ? 'caso' : 'tipi', stato };
+    return { corr, corrSel: {}, ricN: 5, w: window.innerWidth, modo: this.state ? this.state.modo : null, base, sel, aperta, ric, noMod, noSiti, fase, motivo, esito, riap: {}, dopo, finMax: 12, tel: p.telefono === 'un caso' ? 'caso' : 'tipi', stato };
   }
   // Applica: le risposte date ora diventano salvate; strumenti e filtri applicati escono dalla coda.
   applica(base, sel, noMod) { let n = 0, frame = 0, progetti = 0, nessuno = false; const out = [];
@@ -180,7 +176,7 @@ class Component extends DCLogic {
     this.setState(s => ({ aperta: q.id, ric: false, riap: { ...s.riap, [k]: true }, tel: 'caso' }));
     this.dopo(60, () => { const el = document.getElementById('sez-' + k); if (el && !this._tel) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 16, behavior: 'smooth' }); }); }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this, [], () => { this.setState(this.preset(this.props)); })) return { pronto: false };
     const p = this.props, s = this.state, set = o => this.setState(o);
     const modo = s.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), num = AL.num;
     const fmtP = AL.formatoScelto(p.formato), tel = AL.telefono(fmtP, s.w); this._tel = tel;

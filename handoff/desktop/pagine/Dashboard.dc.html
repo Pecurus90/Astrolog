@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -150,23 +151,17 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;'scuro' | 'chiaro'&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;stato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;normale&quot;, &quot;prima volta&quot;, &quot;caricamento&quot;, &quot;senza previsione&quot;, &quot;notte coperta&quot;, &quot;seeing senza chiave&quot;, &quot;senza sito&quot;, &quot;prima scansione&quot;, &quot;prima scansione finita&quot;, &quot;da riprendere&quot;, &quot;dettaglio Luna&quot;, &quot;senza progetti&quot;, &quot;due progetti&quot;, &quot;progetto su un corpo mobile&quot;, &quot;sito senza fuso&quot;, &quot;Luna che non sorge&quot;, &quot;Luna che non tramonta&quot;, &quot;calendario non ancora scritto&quot;, &quot;prima previsione non arrivata&quot;, &quot;seeing, chiave non valida&quot;, &quot;giorni polari&quot;, &quot;anno con molti filtri&quot;, &quot;anno senza notti prima&quot;, &quot;anno senza ore&quot;, &quot;anno che non risponde&quot;, &quot;errore dell'app&quot;, &quot;provvisorie non trovate&quot;], &quot;default&quot;: &quot;normale&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;sole&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;non disponibile&quot;, &quot;disponibile&quot;], &quot;default&quot;: &quot;non disponibile&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;automatico&quot;, &quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;automatico&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Stato&quot;}, &quot;luna&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;dalle Impostazioni&quot;], &quot;default&quot;: &quot;dalle Impostazioni&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Luna&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null, menu: null, view: 'notte', hover: null, month: 'set', sel: null, psort: 'ore', ls: 'luna' };
+  state = { w: window.innerWidth, modo: null, menu: null, view: 'notte', hover: null, month: 'set', sel: null, psort: 'ore', ls: 'luna' };
   componentDidMount() {
-    this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs);
+    ALlarghezza(this);
   }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
   // Token e soglie stanno in componenti/tema.js e componenti/soglie.js
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati && window.ALgrafico; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'grafico.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
     return { ...r, appSt: st === 'errore dell\u0027app' ? 'errore' : 'normale' }; }
   renderVals0() {
     const ce = React.createElement;
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this, ['grafico.js'])) return { pronto: false };
     ALsoglie.usaLuna(this.props.luna);
     const AMIN = +ALsoglie.imp.get('planner.alt');   // da Impostazioni › Planner
     const SO = ALsoglie;

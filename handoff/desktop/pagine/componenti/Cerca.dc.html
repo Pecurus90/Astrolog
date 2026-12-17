@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -50,14 +51,8 @@ class Component extends DCLogic {
   }
   // v79: il runtime passa solo le props di prima, lo stato di prima si tiene qui
   componentDidUpdate(pp) { if (pp && pp.testo !== this.props.testo) this.setState({ q: null, sel: 0 }); if (this._qPrima !== this.state.q) { this._qPrima = this.state.q; this.righe(); } }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, t = AL.tema(p.modo || 'scuro', p.accento), tel = p.formato === 'telefono', stat = !!p.statico, num = AL.num;
     const stato = p.stato || 'normale', vuotoArch = stato === 'archivio vuoto';
     const q = this.state.q ?? (p.testo ?? 'm31');

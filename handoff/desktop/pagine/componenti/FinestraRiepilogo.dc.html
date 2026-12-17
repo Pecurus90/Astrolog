@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -19,17 +20,12 @@ class Component extends DCLogic {
   rif = el => { this._r = el; };
   componentDidMount() { this._key = e => { if (e.key === 'Escape') this.chiudi(); }; document.addEventListener('keydown', this._key); this._apri = true; this.moto(); }
   componentDidUpdate() { this.moto(); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); document.removeEventListener('keydown', this._key); }
+  componentWillUnmount() { document.removeEventListener('keydown', this._key); }
   moto() { const M = window.ALmoto, r = this._r; if (!M || !r) return; const tel = this.props.formato === 'telefono';
     if (this._apri) { this._apri = false; M.apri(r, tel); } if (this._dir) { M.scivola(r, this._dir); this._dir = 0; } }
   chiudi = () => { const M = window.ALmoto, f = () => this.props.onChiudi && this.props.onChiudi(); if (M && this._r) M.chiudi(this._r, this.props.formato === 'telefono', f); else f(); };
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono';
     // Finestra larga del catalogo; dentro = velo assoluto nella tavola
     const D = { pos: p.posizione === 'dentro' ? 'dentro' : 'fissa' };

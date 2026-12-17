@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -116,14 +117,9 @@ class Component extends DCLogic {
   state = this.preset(this.props);
   componentDidMount() { this._rsz = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rsz); }
   componentDidUpdate(prev) { if (['passo', 'stato', 'astap', 'modo', 'accento'].some(k => prev[k] !== this.props[k])) { this.ferma(); this.setState(this.preset(this.props)); } }
-  componentWillUnmount() { this.ferma(); this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rsz); }
+  componentWillUnmount() { this.ferma(); window.removeEventListener('resize', this._rsz); }
   ferma() { (this._t || []).forEach(clearTimeout); this._t = []; }
   dopo(ms, f) { (this._t = this._t || []).push(setTimeout(f, ms)); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   // Lo stato di partenza da passo + stato (Tweaks). I passi prima di quello scelto risultano fatti, il seeing saltato.
   preset(p) {
     const stato = p.stato || 'normale', m = /^([a-z]+): (.+)$/.exec(stato); let passo = m ? m[1] : (p.passo || 'nome');
@@ -197,7 +193,7 @@ class Component extends DCLogic {
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '', car = st === 'lettura delle impostazioni', err = st === 'errore dell\u0027app';
     return { ...r, appCar: car, appErr: err, appN: car || err ? 'true' : 'false', appSk: [{ h: '120px', blocchi: [{ h: '32px', w: '50%' }, 'Leggo le impostazioni…'] }, { h: '280px', blocchi: [{ h: '24px', w: '40%' }, { flex: '1' }] }] }; }
   renderVals0() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, s = this.state, fP = AL.formatoScelto(p.formato), tel = AL.telefono(fP, (this.state.w ?? window.innerWidth));
     const visto = s.modo === 'automatico' ? 'scuro' : s.modo, t = { ...AL.tema(visto, s.accento) };
     t.errFg = t.pills[2][1];

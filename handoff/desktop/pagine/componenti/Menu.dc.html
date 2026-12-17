@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -21,14 +22,8 @@
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 320, &quot;height&quot;: 420}, &quot;tipo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;altro&quot;, &quot;impostazioni&quot;, &quot;altro telefono&quot;], &quot;default&quot;: &quot;altro&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Menu&quot;}, &quot;scansione&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;ferma&quot;, &quot;in corso&quot;, &quot;interrotta&quot;, &quot;bloccata&quot;, &quot;ferma, ricevuta aperta&quot;], &quot;default&quot;: &quot;ferma&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Menu&quot;}, &quot;statico&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Menu&quot;}, &quot;onModo&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;(modo: string) =&amp;gt; void&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;'scuro' | 'chiaro'&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;originale&quot;, &quot;ambra · blu notte&quot;, &quot;turchese · petrolio&quot;, &quot;corallo · terracotta&quot;, &quot;ghiaccio · indaco&quot;], &quot;default&quot;: &quot;ambra · blu notte&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
 class Component extends DCLogic {
   state = { ricA: null };
-  componentWillUnmount() { this._alw && clearInterval(this._alw); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, modo = p.modo || 'scuro', t = AL.tema(modo, p.accento), dk = modo === 'scuro';
     const tipo = p.tipo || 'altro', tel = tipo === 'altro telefono', st = !!p.statico;
     const IC = { carta: '#ico-oggetto', attr: '#ico-attrezzatura', imp: '#ico-impostazioni', proj: '#ico-progetti', stat: '#ico-statistiche', sun: '#ico-sole', moon: '#ico-notte' };

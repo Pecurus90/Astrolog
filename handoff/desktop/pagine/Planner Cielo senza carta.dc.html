@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -43,16 +44,10 @@
 // v93 · Planner, modo Cielo senza la carta del cielo (coda 7/12): niente cupola. La lista resta e ogni riga dice il punto piu' alto di stanotte; a destra l'oggetto scelto.
 // Le parole dei casi: lista in preparazione, lista vecchia, ricerca online senza rete, oggetto non trovato, setup senza campo, seeing senza previsione. Dati simulati, notte dell'8 dicembre 2026.
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, modo: null };
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
+  state = { w: window.innerWidth, modo: null };
+  componentDidMount() { ALlarghezza(this); }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     const p = this.props, caso = p.caso || 'normale', modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento);
     const fmt = AL.formatoScelto(p.formato), tel = AL.telefono(fmt, this.state.w);
     const L = tel ? { f: 'telefono', desk: false, gapC: 'al-spazio-4' } : { f: 'desktop', desk: true, gapC: 'al-spazio-5' };

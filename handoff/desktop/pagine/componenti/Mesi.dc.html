@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="./pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -12,14 +13,8 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 700, &quot;height&quot;: 300}, &quot;mesi&quot;: {&quot;editor&quot;: null, &quot;tsType&quot;: &quot;Array&lt;{l:string,c?:string,ore:number|null,prima?:number,futuro?:boolean,corrente?:boolean,tag?:string}&gt;&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;max&quot;: {&quot;editor&quot;: &quot;number&quot;, &quot;default&quot;: 20, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;anno&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;2026&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;annoPrima&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;2025&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;confronto&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;fino a settembre&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;diff&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;+18%&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;aria&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Dati&quot;}, &quot;formato&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;desktop&quot;, &quot;telefono&quot;], &quot;default&quot;: &quot;desktop&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Forma&quot;}, &quot;modo&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;scuro&quot;, &quot;chiaro&quot;], &quot;default&quot;: &quot;scuro&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}, &quot;accento&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;ambra&quot;, &quot;originale&quot;, &quot;turchese&quot;, &quot;corallo&quot;, &quot;ghiaccio&quot;], &quot;default&quot;: &quot;ambra&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Tema&quot;}}">
 class Component extends DCLogic {
-  componentWillUnmount() { this._alw && clearInterval(this._alw); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   renderVals() {
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this)) return { pronto: false };
     // v110 · Grafico dei mesi del design system (Dashboard, Statistiche): una barra per mese, il mese corrente acceso, i mesi futuri tratteggiati, l'anno prima come contorno tratteggiato.
     // mesi: { l, c (iniziale), ore (null = nessuna posa), prima (ore dell'anno prima), futuro, corrente, tag (cartellino sopra la barra) }. Altezza: 14% + ore/max × 72%, come la Dashboard.
     const p = this.props, t = AL.tema(p.modo, p.accento), tel = p.formato === 'telefono', max = +p.max || 20;

@@ -7702,69 +7702,22 @@ tavole-codice	handoff/desktop/pagine/support.js	max-depth Blocks are nested too 
 tavole-codice	handoff/desktop/pagine/support.js	max-depth Blocks are nested too deeply (N)
 tavole-codice	handoff/desktop/pagine/support.js	max-depth Blocks are nested too deeply (N)
 tavole-codice	handoff/desktop/pagine/support.js	max-statements Arrow function has too many statements (N)
-tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/Cerca.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/Crediti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/Notti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/Planner Cielo senza carta.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/componenti/Avanzamento.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/componenti/Finestra.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/componenti/Riepilogo.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/componenti/SezioneServizi.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio Ricerca.dc.html | handoff/desktop/pagine/componenti/Striscia.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Dashboard.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Misure dei frame.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Piano della notte.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Planner Cielo senza carta.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Progetti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/Statistiche.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/componenti/Anello.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/componenti/Carta.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/componenti/Riepilogo.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/componenti/SezioneServizi.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/componenti/Striscia.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Archivio.dc.html | handoff/desktop/pagine/componenti/Telaio.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Da confermare stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Impostazioni stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Notti stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Primo avvio stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Progetti stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura stati.dc.html | handoff/desktop/pagine/Selezione dei frame stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura.dc.html | handoff/desktop/pagine/Da confermare.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura.dc.html | handoff/desktop/pagine/Da confermare.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura.dc.html | handoff/desktop/pagine/Impostazioni.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura.dc.html | handoff/desktop/pagine/Piano della notte.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Attrezzatura.dc.html | handoff/desktop/pagine/Primo avvio.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Cerca.dc.html | handoff/desktop/pagine/Crediti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Dashboard.dc.html | handoff/desktop/pagine/Meteo.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Dashboard.dc.html | handoff/desktop/pagine/Meteo.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Notti stati.dc.html | handoff/desktop/pagine/Progetti stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Notti stati.dc.html | handoff/desktop/pagine/Riepilogo stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Piano della notte.dc.html | handoff/desktop/pagine/Progetti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Planner Cielo senza carta.dc.html | handoff/desktop/pagine/Progetti.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Riepilogo stati.dc.html | handoff/desktop/pagine/Selezione dei frame stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Selezione dei frame.dc.html | handoff/desktop/pagine/Selezione dei frame.dc.html	markup
 tavole-copie	handoff/desktop/pagine/astrolog.css | handoff/desktop/pagine/astrolog.css	css
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Avviso.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/BarraFiltri.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/CalendarioNotti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/CardMeteo.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Cerca.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/DaConfermare.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Eventi.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Filtri.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Luna.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Menu.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Mesi.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Pillola.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/PillolaScelta.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/RigaElenco.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/RigaProgetto.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Ripresa.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/Scheletro.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Anello.dc.html | handoff/desktop/pagine/componenti/TesseraMisura.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Avanzamento.dc.html | handoff/desktop/pagine/componenti/MisureFrame.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Finestra.dc.html | handoff/desktop/pagine/componenti/FinestraRiepilogo.dc.html	markup
-tavole-copie	handoff/desktop/pagine/componenti/Menu.dc.html | handoff/desktop/pagine/componenti/SceltaTema.dc.html	markup
 tavole-copie	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html | handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	markup
 tavole-copie	handoff/desktop/pagine/componenti/support.js | handoff/desktop/pagine/support.js	javascript
 testi	frontend/src/MisureDati.ts	"PSF Mean Flux"

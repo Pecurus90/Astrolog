@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
+<script src="componenti/pronto.js"></script>
 </head>
 <body>
 <x-dc>
@@ -212,9 +213,9 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;stato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;pieno&quot;,&quot;primo anno&quot;,&quot;zero frame&quot;,&quot;misure dei frame non ancora calcolate&quot;,&quot;sito senza meteo storico&quot;,&quot;un setup solo&quot;,&quot;caricamento&quot;,&quot;errore dell'app&quot;],&quot;default&quot;:&quot;pieno&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;formato&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;automatico&quot;,&quot;desktop&quot;,&quot;telefono&quot;],&quot;default&quot;:&quot;automatico&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Stato&quot;},&quot;modo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;scuro&quot;,&quot;chiaro&quot;],&quot;default&quot;:&quot;scuro&quot;,&quot;tsType&quot;:&quot;'scuro' | 'chiaro'&quot;,&quot;section&quot;:&quot;Tema&quot;},&quot;accento&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;originale&quot;,&quot;ambra · blu notte&quot;,&quot;turchese · petrolio&quot;,&quot;corallo · terracotta&quot;,&quot;ghiaccio · indaco&quot;],&quot;default&quot;:&quot;ambra · blu notte&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Tema&quot;}}">
 class Component extends DCLogic {
-  state = { w: typeof window !== 'undefined' ? window.innerWidth : 1440, cw: {} };
-  componentDidMount() { this._rs = () => this.setState({ w: window.innerWidth }); window.addEventListener('resize', this._rs); }
-  componentWillUnmount() { this._alw && clearInterval(this._alw); window.removeEventListener('resize', this._rs); this._io && this._io.disconnect(); Object.values(this._ro || {}).forEach(o => o.disconnect()); }
+  state = { w: window.innerWidth, cw: {} };
+  componentDidMount() { ALlarghezza(this); }
+  componentWillUnmount() { this._io && this._io.disconnect(); Object.values(this._ro || {}).forEach(o => o.disconnect()); }
   attesa() { if (this._io || typeof IntersectionObserver === 'undefined') return; const ss = document.querySelectorAll('section[aria-label]'); if (!ss.length) return;
     this._io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.removeAttribute('data-al-wait'); this._io.unobserve(e.target); } }), { threshold: 0.15 });
     ss.forEach(s => { const r = s.getBoundingClientRect(); if (r.top > window.innerHeight) s.setAttribute('data-al-wait', ''); this._io.observe(s); }); }
@@ -225,18 +226,13 @@ class Component extends DCLogic {
       const f = () => { const w = el.clientWidth; if (w && w !== this.state.cw[k]) this.setState(s => ({ cw: { ...s.cw, [k]: w } })); };
       if (k === 'cal' && !this._calFine) { this._calFine = 1; requestAnimationFrame(() => { el.scrollLeft = el.scrollWidth; }); } f(); if (typeof ResizeObserver !== 'undefined') { const o = new ResizeObserver(f); o.observe(el); this._ro[k] = o; } };
     return this._rw[k]; }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALdati && window.ALstat; if (ok()) return true;
-    const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'dati-statistiche.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
-    if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
-    return false; }
   // Stato dell'app (v60): caricamento ed errore li mostra il Telaio
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
     return { ...r, appSt: st === 'errore dell\u0027app' ? 'errore' : st === 'caricamento' ? 'caricamento' : 'normale' }; }
   renderVals0() {
     const telSel = (opts) => { opts = opts || []; const c = opts.find(o => o.sel === true || o.sel === 'true') || opts[0] || {}; return { v: c.l, o: opts.map(o => ({ v: o.l, l: o.l })), on: e => { const o = opts.find(x => x.l === e.target.value); o && o.on({ preventDefault() {}, stopPropagation() {} }); } }; };
 
-    if (!this.alPronto()) return { pronto: false };
+    if (!ALpronto(this, ['dati-statistiche.js'])) return { pronto: false };
     const p = this.props, st = this.state, set = o => this.setState(o), SD = ALstat;
     const qs = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
     const modo = st.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), dk = t.dk;
