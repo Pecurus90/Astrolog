@@ -30,6 +30,7 @@ LEFT_OUT = re.compile(r"NINA|\.min\.js$|componenti/support\.js$")
 STYLE_OBJECT = re.compile(r"\bstyle\s*:\s*\{")
 OBJECT_KEY = re.compile(r"""(?:^|,)\s*(?:(['"])(.*?)\1|([\w$-]+))\s*:""")
 STYLE_SET = re.compile(r"""\.style\.(?:setProperty\(\s*(['"])(.*?)\1|([A-Za-z]+)\s*=(?!=))""")
+STYLE_IN_CODE = re.compile(r'\bstyle="([^"]*)"')
 
 
 @dataclass(frozen=True)
@@ -163,6 +164,10 @@ def script_styles(pool: list[Board]) -> list[Entry]:
             else:
                 continue
             found.append(Entry("stile-in-linea", (board.file,), f"dallo script: {text}"))
+        for written in STYLE_IN_CODE.findall(board.code):
+            if any(not d.strip().startswith("--") for d in written.split(";") if d.strip()):
+                text = f"dallo script: style= nel markup scritto, {written}"
+                found.append(Entry("stile-in-linea", (board.file,), text))
     return found
 
 

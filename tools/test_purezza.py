@@ -131,6 +131,10 @@ def test_the_script_writes_only_custom_properties():
         "dallo script: .style.cssText",
     ]
     assert purezza_tavole.script_styles([_board(code="el.style.setProperty('--z', 1)")]) == []
+    html = "e.innerHTML = '<b style=\"top:' + y + 'px\"></b><i style=\"--x:1\"></i>';"
+    assert [e.text for e in purezza_tavole.script_styles([_board(code=html)])] == [
+        "dallo script: style= nel markup scritto, top:' + y + 'px"
+    ]
 
 
 def test_a_minified_library_is_not_a_board(tmp_path):
