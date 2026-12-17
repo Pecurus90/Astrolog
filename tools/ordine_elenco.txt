@@ -8677,10 +8677,6 @@ tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style sty
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="width:8px;height:8px;border-radius:2px;background:{{ r.c }}"
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-inline-style style="width:{{ W }};min-height:{{ altoMin }};box-sizing:border-box;background:v
 tavole-stili	handoff/desktop/pagine/Stanotte NINA v2.dc.html	no-style-tag <style
-tavole-stili	handoff/desktop/pagine/Torre di controllo.dc.html	no-inline-style style="gap:{{ L.gap }}"
-tavole-stili	handoff/desktop/pagine/Torre di controllo.dc.html	no-inline-style style="grid-template-columns:{{ L.cols }};gap:{{ L.gap }}"
-tavole-stili	handoff/desktop/pagine/Torre di controllo.dc.html	no-inline-style style="padding:{{ L.pad }};border-radius:{{ L.rad }}"
-tavole-stili	handoff/desktop/pagine/Torre di controllo.dc.html	no-inline-style style="padding:{{ L.pad }};border-radius:{{ L.rad }};box-shadow:{{ p.bordo }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"
 tavole-stili	handoff/desktop/pagine/componenti/Avviso.dc.html	no-inline-style style="margin:0 {{ rientro }}"

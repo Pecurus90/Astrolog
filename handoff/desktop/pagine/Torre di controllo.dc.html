@@ -11,9 +11,9 @@
 <link href="caratteri.css" rel="stylesheet">
 <link href="astrolog.css" rel="stylesheet">
 </helmet>
-<div class="al-torre__testo-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}">
+<div class="al-torre__testo-1" data-modo="{{ t.modo }}" data-accento="{{ t.acc }}" data-formato="{{ L.f }}">
 <sc-if value="{{ pronto }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Telaio" app="{{ appSt }}" formato="{{ L.f }}" pagina="Torre di controllo" etichetta="Torre di controllo" sito="Cima Ekar" modo="{{ modo }}" accento="{{ accento }}" on-modo="{{ setModo }}" hint-size="100%,100vh">
-<div class="al-colonna" style="gap:{{ L.gap }}">
+<div class="al-colonna {{ L.gapC }}">
 
 <div class="al-testata-pagina"><sc-if value="{{ L.desk }}" hint-placeholder-val="{{ true }}"><h1 class="al-titolo-pagina">Torre di controllo</h1></sc-if><span class="al-testo al-testo--testo al-testo--tenue">{{ sotto }}</span></div>
 
@@ -22,8 +22,8 @@
 
 <sc-if value="{{ vuoto }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="vuoto" titolo="Nessuna postazione collegata" testo="Serve una chiave per postazione, da Impostazioni › N.I.N.A." azione="Aggiungi una postazione" href="Impostazioni.dc.html?sezione=nina" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px"></dc-import></sc-if>
 
-<sc-if value="{{ pieno }}" hint-placeholder-val="{{ true }}"><div class="al-torre__griglia-1" style="grid-template-columns:{{ L.cols }};gap:{{ L.gap }}">
-<sc-for list="{{ post }}" as="p" hint-placeholder-count="3"><section class="al-torre__colonna-3" id="{{ p.id }}" aria-label="Postazione {{ p.n }}" style="padding:{{ L.pad }};border-radius:{{ L.rad }};box-shadow:{{ p.bordo }}">
+<sc-if value="{{ pieno }}" hint-placeholder-val="{{ true }}"><div class="al-torre__griglia-1">
+<sc-for list="{{ post }}" as="p" hint-placeholder-count="3"><section class="al-torre__colonna-3" id="{{ p.id }}" aria-label="Postazione {{ p.n }}" data-esito="{{ p.st.e }}">
 <header class="al-testata"><span class="al-testata__testi"><h2 class="al-testo al-testo--titolo al-testo--forte">{{ p.n }}</h2><span class="al-testo al-testo--piccolo al-testo--tenue">{{ p.dove }}</span></span>
 <span class="al-testata__fine"><span role="status"><dc-import name="componenti/Pillola" esito="{{ p.st.e }}" segno="{{ p.st.s }}" testo="{{ p.st.l }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,26px"></dc-import></span><span class="al-testo al-testo--nota al-testo--tenue">{{ p.agg }}</span></span></header>
 
@@ -46,7 +46,7 @@
 </section></sc-for>
 </div></sc-if>
 
-<sc-if value="{{ diario }}" hint-placeholder-val="{{ true }}"><section class="al-torre__colonna-7" aria-label="Diario della notte" style="padding:{{ L.pad }};border-radius:{{ L.rad }}">
+<sc-if value="{{ diario }}" hint-placeholder-val="{{ true }}"><section class="al-torre__colonna-7" aria-label="Diario della notte">
 <div class="al-torre__riga-22"><h2 class="al-testo al-testo--grande al-testo--forte">Diario della notte</h2><span class="al-testo al-testo--piccolo al-testo--tenue">dagli eventi delle postazioni</span></div>
 <dc-import name="componenti/PillolaScelta" forma="segmentato" ruolo="radio" opzioni="{{ diario.filtri }}" etichetta="Postazione" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,40px"></dc-import>
 <dc-import name="componenti/Eventi" righe="{{ diario.righe }}" formato="{{ L.f }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,320px"></dc-import>
@@ -76,8 +76,8 @@ class Component extends DCLogic {
     if (!this.alPronto()) return { pronto: false };
     const p = this.props, modo = this.state.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), set = o => this.setState(o), no = e => e && e.preventDefault && e.preventDefault();
     const fmt = AL.formatoScelto(p.formato), tel = AL.telefono(fmt, this.state.w);
-    const L = tel ? { f: 'telefono', tel: true, desk: false, gap: 'var(--s-4)', pad: 'var(--s-5)', rad: 'var(--r-5)', cols: 'minmax(0,1fr)', dCols: '48px minmax(0,1fr)' }
-      : { f: 'desktop', tel: false, desk: true, gap: 'var(--s-5)', pad: 'var(--s-6)', rad: 'var(--r-5)', cols: 'repeat(auto-fit,minmax(340px,1fr))', dCols: '52px 60px minmax(0,1fr)' };
+    const L = tel ? { f: 'telefono', tel: true, desk: false, gapC: 'al-spazio-4' }
+      : { f: 'desktop', tel: false, desk: true, gapC: 'al-spazio-5' };
     const V = { ok: 'ok', inc: 'inc', no: 'no', ten: 'ten' };
     // Ogni stato ha la sua parola e il suo segno (v92.3): in corso ● che pulsa, in pausa ‖ col motivo, fuori linea ○ (un guasto: dall'ultimo arrivo piu' di tre volte interval_s), N.I.N.A. chiuso ■ (evento shutdown: voluto, non un guasto)
     
@@ -90,7 +90,7 @@ class Component extends DCLogic {
       stelle: 'radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 73% 22%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 33% 72%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 88% 64%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 55% 88%, #fff 50%, transparent 51%)', sz: '100% 100%' });
     const num = (k, v, c, s) => ({ k, v, c: c || 'testo', s: s || '' });
     const tacche = Array.from({ length: 30 }, (_, k) => ({ k: k === 2 ? 'persa' : k === 6 ? 'ora' : k < 6 ? 'fatta' : 'dopo' }));
-    const EST = { id: 'post-est', n: 'Est', dove: 'Cima Ekar · Askar FRA400 · ASI2600MM Pro', st: ST.corso, agg: 'aggiornata 12 s fa', bordo: 'none', op: 1, avvisi: null,
+    const EST = { id: 'post-est', n: 'Est', dove: 'Cima Ekar · Askar FRA400 · ASI2600MM Pro', st: ST.corso, agg: 'aggiornata 12 s fa', op: 1, avvisi: null,
       mini: { ...nebula('rgba(210,60,80,.55)', 'rgba(180,40,70,.35)'), l: 'ultima posa 23:44 · Hα · 300 s' }, oraL: 'Adesso · Deep sky', ogg: 'NGC 7000', tipo: null, fc: '#ff3b5c', blocco: 'Hα 7 nm · 300 s · posa 23 di 36 del blocco',
       posa: { n: 62, w: '62%', l: 'posa in corso 186 s di 300', r: 'fine del blocco 00:52' }, tacche: null, riga: '', prog: { w: '72%', l: 'progetto NGC 7000 · FRA400: 14 h 20 di 20 h' },
       num: [num('Altezza', '77°', null, 'flip alle 00:59'), num('HFR', '1,92 px', null, 'ultima posa'), num('Stelle', '2180', null, 'nell’ultima posa'), num('Guida', '0,52″', V.ok, 'RA 0,38 · Dec 0,36'), num('Fuoco', '14 820', null, 'autofocus alle 23:05 · R² 0,98'), num('Fondo', '1240 ADU', null, 'mediana dell’ultima posa')],
@@ -98,7 +98,7 @@ class Component extends DCLogic {
       avviso: '23:18 · la guida è ripartita dopo 40 s di attesa',
       dopo: [{ h: '00:59', t: 'flip di meridiano' }, { h: '01:10', t: 'M 31 · L, poi R, G, B' }, { h: '05:40', t: 'fine prevista · alba astronomica alle 06:02' }],
       stato: [{ l: 'camera −10,0 °C · raffreddamento 48%', c: V.ok }, { l: 'lato est del pilastro · flip alle 00:59', c: V.ok }, { l: 'rugiada: 4,1 °C di margine · fascia al 35%', c: V.ok }, { l: 'disco: 412 GB liberi', c: V.ok }, { l: 'tetto aperto', c: V.ok }, { l: 'montatura in moto', c: V.ok }, { l: 'sicurezza: tutto a posto', c: V.ok }] };
-    const OVEST = { id: 'post-ovest', n: 'Ovest', dove: 'Cima Ekar · RedCat 51 · ASI294MC Pro · Ricerca', st: ST.corso, agg: 'aggiornata 8 s fa', bordo: 'none', op: 1, avvisi: null,
+    const OVEST = { id: 'post-ovest', n: 'Ovest', dove: 'Cima Ekar · RedCat 51 · ASI294MC Pro · Ricerca', st: ST.corso, agg: 'aggiornata 8 s fa', op: 1, avvisi: null,
       mini: { ...nebula('rgba(255,255,255,.08)', 'rgba(255,255,255,.04)'), stelle: 'radial-gradient(3px 3px at 50% 50%, #fff 40%, transparent 70%), radial-gradient(1.2px 1.2px at 22% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 78% 70%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 35% 80%, #fff 50%, transparent 51%)', l: 'ultima posa 23:46 · V · 60 s' },
       oraL: 'Adesso · Ricerca', ogg: 'AR Lac', tipo: { c: 'var(--tipo-ecl)', l: 'binaria a eclisse · minimo' }, fc: '#e8c547', blocco: 'V · 60 s · serie fissa dalle 23:10 alle 01:15',
       posa: { n: 58, w: '58%', l: 'serie 37 · posa in corso 35 s di 60', r: 'minimo alle 00:12' }, tacche: null, riga: '', prog: null,
@@ -107,7 +107,7 @@ class Component extends DCLogic {
       avviso: '21:40 · il driver della montatura non sa dire il lato del pilastro: AstroLog lo ricava dall’angolo orario',
       dopo: [{ h: '01:30', t: 'RS Oph · campagna AAVSO, 30 tacche' }, { h: '03:00', t: 'SS Cyg · V e B' }, { h: '04:10', t: 'fine prevista · SN 2026ach' }],
       stato: [{ l: 'camera −15,0 °C · raffreddamento 61%', c: V.ok }, { l: 'lato ovest del pilastro, ricavato · flip alle 02:27', c: V.inc }, { l: 'rugiada: 2,2 °C di margine · fascia al 70%', c: V.inc }, { l: 'disco: 86 GB liberi', c: V.inc }, { l: 'tetto aperto', c: V.ok }, { l: 'montatura in moto', c: V.ok }, { l: 'sicurezza: tutto a posto', c: V.ok }] };
-    const SUD = { id: 'post-sud', n: 'Sud', dove: 'Casa · Askar 103APO · ASI2600MM Pro', st: { ...ST.fuori, l: 'fuori linea da 14 min' }, agg: 'ultimo stato alle 23:33 · ne manda uno ogni 15 s', bordo: 'inset 0 0 0 1.5px var(--linea)', op: 0.5,
+    const SUD = { id: 'post-sud', n: 'Sud', dove: 'Casa · Askar 103APO · ASI2600MM Pro', st: { ...ST.fuori, l: 'fuori linea da 14 min' }, agg: 'ultimo stato alle 23:33 · ne manda uno ogni 15 s', op: 0.5,
       avvisi: [AV('inc', 'Nessuno stato da 14 minuti.', 'Sotto, l’ultimo stato arrivato.')],
       mini: { ...nebula('rgba(120,140,200,.35)', 'rgba(90,110,180,.25)'), l: 'ultima posa 23:31 · L · 180 s' }, oraL: 'Alle 23:33 · Deep sky', ogg: 'M 33', tipo: null, fc: '#dfe4ee', blocco: 'L · 180 s · posa 12 di 40', posa: null, tacche: null, riga: 'in pausa · nuvole dalle 23:29 (ultimo stato arrivato)', prog: { w: '48%', l: 'progetto M 33 · 103APO: 4 h 50 di 10 h' },
       num: [num('Altezza', '71°', null, 'montatura senza flip'), num('HFR', '2,10 px'), num('Stelle', '310', V.inc, 'nuvole: erano 1500'), num('Guida', '—', V.ten, 'in pausa'), num('Fuoco', '22 100', null, 'autofocus alle 19:27 · R² 0,91'), num('Fondo', '2310 ADU', V.inc, 'nuvole: era 1300')],
@@ -122,7 +122,7 @@ class Component extends DCLogic {
     if (stato === 'in pausa') post = [{ ...EST, st: PST('clouds'), agg: 'aggiornata 20 s fa', avvisi: [AV('inc', 'In pausa per le nuvole dalle 23:41.', 'Riprende da sola quando la sicurezza torna a posto.')], posa: null, riga: 'posa 23 di 36 · ferma',
       num: EST.num.map(x => x.k === 'Guida' ? num('Guida', '—', V.ten, 'in pausa') : x), stato: [{ l: 'tetto chiuso', c: V.inc }, { l: 'montatura parcheggiata', c: V.inc }, { l: 'sicurezza: nuvole', c: V.inc }] }, OVEST, SUD];
     if (stato === 'in pausa') post = [post[0], { ...OVEST, st: PST('waiting_target'), agg: 'aggiornata 6 s fa', avvisi: null, oraL: 'Adesso · Ricerca', ogg: 'RS Oph', tipo: { c: 'var(--tipo-aavso)', l: 'campagna AAVSO' }, blocco: 'V · 30 s · parte quando sale sopra 30°', posa: null, riga: 'aspetta l’oggetto: sale sopra 30° alle 00:05', mini: { ...OVEST.mini, l: 'ultima posa 23:43 · V · 60 s (AR Lac)' } },
-      { ...SUD, st: PST('safety'), agg: 'aggiornata 11 s fa', bordo: 'none', op: 1, avvisi: [AV('inc', 'In pausa per la sicurezza dalle 23:46.', 'Il monitor di sicurezza dice umidità oltre il limite.')], oraL: 'Adesso · Deep sky', riga: 'posa 12 di 40 · ferma', stato: [{ l: 'senza tetto', c: V.ten }, { l: 'montatura parcheggiata', c: V.inc }, { l: 'sicurezza: umidità', c: V.inc }] }];
+      { ...SUD, st: PST('safety'), agg: 'aggiornata 11 s fa', op: 1, avvisi: [AV('inc', 'In pausa per la sicurezza dalle 23:46.', 'Il monitor di sicurezza dice umidità oltre il limite.')], oraL: 'Adesso · Deep sky', riga: 'posa 12 di 40 · ferma', stato: [{ l: 'senza tetto', c: V.ten }, { l: 'montatura parcheggiata', c: V.inc }, { l: 'sicurezza: umidità', c: V.inc }] }];
     if (stato === 'in pausa, motivo nuovo') post = [{ ...EST, st: PST('dew_limit'), agg: 'aggiornata 9 s fa', avvisi: [AV('inc', 'In pausa dalle 23:43.', 'Motivo non riconosciuto (dew_limit).')], posa: null, riga: 'posa 23 di 36 · ferma' }, OVEST, SUD];
     if (stato === 'avviso, motivo nuovo') post = [{ ...EST, avviso: '23:43 · altro avviso (codice del plugin: focuser_temp_drift): la notte va avanti' }, OVEST, SUD];
     if (stato === 'stella persa') post = [{ ...EST, avvisi: [AV('no', 'Stella di guida persa alle 23:45.', 'La posa in corso non conta.')], posa: { n: 0, w: '0%', l: 'posa ferma', r: 'fine del blocco 00:52' }, num: EST.num.map(x => x.k === 'Guida' ? num('Guida', 'stella persa', V.no, 'da 2 min') : x), errore: '23:45 · guida: stella persa' }, OVEST, SUD];
@@ -131,7 +131,7 @@ class Component extends DCLogic {
       num: [num('Pose', '94'), num('Scartate', '6', null, 'nuvole e guida'), num('Fuoco', '14 790', null, '5 autofocus · ultimo alle 03:12'), num('Guida', '0,58″', null, 'RMS medio'), num('Flip', '1'), num('Fondo', '1180 ADU', null, 'mediana dell’ultima posa')], errore: '', dopo: [{ h: '05:41', t: 'montatura parcheggiata, camera scaldata' }], stato: [{ l: 'tetto chiuso', c: V.ok }, { l: 'montatura parcheggiata', c: V.ok }, { l: 'sicurezza: tutto a posto', c: V.ok }] },
       { ...OVEST, st: ST.chiusa, agg: 'alle 04:12 · chiusura voluta, non un guasto', op: 0.75, avvisi: null, oraL: 'Notte finita', ogg: '6 oggetti fatti · 1 saltato', tipo: null, blocco: '534 pose e un video · tutte ad AstroLog', fc: 'var(--tenue)', posa: null, riga: '', num: [num('Pose', '534'), num('Oggetti', '6 di 7'), num('Fuoco', '9380', null, '3 autofocus · ultimo alle 01:28'), num('Guida', '0,77″', null, 'RMS medio'), num('Flip', '1'), num('Fondo', '820 ADU', null, 'mediana dell’ultima posa')], errore: '', dopo: [{ h: '04:12', t: 'chiusa dopo SN 2026ach' }], stato: [{ l: 'tetto chiuso', c: V.ok }, { l: 'montatura parcheggiata', c: V.ok }] }, { ...SUD, st: { ...ST.fuori, l: 'fuori linea da 374 min' }, agg: 'ultimo stato alle 23:33 · ne manda uno ogni 15 s' }];
     // v93: tutte fuori linea; giorno (nessuna notte in corso: le schede dicono l'ultima notte)
-    const FL = (q, min, ora) => ({ ...q, st: { ...ST.fuori, l: 'fuori linea da ' + min + ' min' }, agg: 'ultimo stato alle ' + ora + ' · ne manda uno ogni 15 s', bordo: 'inset 0 0 0 1.5px var(--linea)', op: 0.5, avvisi: null, posa: null, oraL: 'Alle ' + ora + ' · ultimo stato' });
+    const FL = (q, min, ora) => ({ ...q, st: { ...ST.fuori, l: 'fuori linea da ' + min + ' min' }, agg: 'ultimo stato alle ' + ora + ' · ne manda uno ogni 15 s', op: 0.5, avvisi: null, posa: null, oraL: 'Alle ' + ora + ' · ultimo stato' });
     let banda = null;
     if (stato === 'tutte fuori linea') { post = [FL(EST, 9, '23:38'), FL(OVEST, 9, '23:38'), FL(SUD, 14, '23:33')]; banda = { t: 'Nessuna postazione risponde da 9 minuti.', x: 'Ferme tutte alle 23:38: probabile la rete. Le sequenze in N.I.N.A. continuano.' }; }
     if (stato === 'giorno') { const G = q => ({ ...q, op: 0.85, avvisi: null, posa: null, tacche: null, prog: null, num: q.num.slice(0, 0) }); post = post.map(G); post = [{ ...post[0], ...{ st: ST.chiusa, agg: 'N.I.N.A. chiuso alle 05:41', oraL: 'Ultima notte · 8 dicembre', ogg: '3 oggetti · 7 h 50', blocco: 'NGC 7000 Hα 3 h · M 31 L, R, G, B 4 h 10 · M 81 L 40 min', fc: 'var(--tenue)', riga: '', dopo: [{ h: '17:52', t: 'comincia il buio · la prossima sequenza parte quando N.I.N.A. la avvia' }], stato: [{ l: 'tetto chiuso', c: V.ok }, { l: 'montatura parcheggiata', c: V.ok }] } },
