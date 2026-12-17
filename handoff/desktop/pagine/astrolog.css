@@ -4120,6 +4120,16 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-mappa__nome[data-posto="scelto"] { --nome-x: var(--z-44); --nome-y: var(--z-6); }
 .al-mappa__sito { background: var(--mappa-segno); box-shadow: 0 0 0 var(--z-3) var(--bianco); }
 .al-mappa__tu { background: var(--mappa-tu); box-shadow: 0 0 0 var(--z-3) var(--bianco), 0 0 0 var(--z-10) var(--mappa-tu-alone); }
+/* States the boards never render: the look of the Design sheet, kept (plan 44.3.2.8.1) */
+.al-sel__tondo-5:focus-visible { box-shadow: none; outline: var(--s-1) solid currentColor; outline-offset: var(--z-3); }
+.al-sel__tondo-5--pericolo { color: var(--male); box-shadow: inset 0 0 0 var(--s-1) var(--male); }
+.al-sel__tondo-5--pericolo[aria-pressed="true"] { background: var(--non-adatto-fondo); color: var(--non-adatto-testo); box-shadow: inset 0 0 0 var(--s-1) transparent; }
+.al-sel__tondo-5--tieni { color: var(--testo); box-shadow: inset 0 0 0 var(--s-1) var(--testo); }
+.al-sel__tondo-5--tieni[aria-pressed="true"] { background: var(--buono-fondo); color: var(--buono-testo); box-shadow: inset 0 0 0 var(--s-1) transparent; }
+.al-sel__tondo-5--su-immagine.al-sel__tondo-5--pericolo:not([aria-pressed="true"]) { color: var(--immagine-male); }
+.al-sel__tondo-5--su-immagine.al-sel__tondo-5--tieni:not([aria-pressed="true"]) { color: var(--su-immagine); box-shadow: inset 0 0 0 var(--s-1) var(--su-immagine); }
+.al-bottone.al-imp__aggiungi[aria-pressed="true"] { box-shadow: inset 0 0 0 var(--s-1) var(--accento); font-weight: 600; }
+.al-avvio__nome[data-stato="ora"] { font-weight: 600; }
 .al-mappa__freccia { text-shadow: 0 0 var(--z-3) var(--bianco), 0 0 var(--z-3) var(--bianco); transform: rotate(var(--fr-angolo)); }
 }
 @layer telefono {
