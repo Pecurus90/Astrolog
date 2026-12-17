@@ -3,12 +3,12 @@
 window.ALgrafico = (function () {
   const ce = (...a) => React.createElement(...a);
   const GRIGLIA = [10, 102.5, 195];
-  const DRAW = r => ({ pathLength: 1, strokeDasharray: 1, style: { animation: 'alDraw .8s cubic-bezier(.3,.6,.2,1) ' + (r || 0) + 's both' } });
-  const FADE = r => ({ style: { animation: 'alFade .6s ease-out ' + (r || 0) + 's both' } });
+  const DRAW = r => ({ pathLength: 1, strokeDasharray: 1, 'data-moto': 'disegna', style: { '--grafico-ritardo': (r || 0) + 's' } });
+  const FADE = r => ({ 'data-moto': 'appare', style: { '--grafico-ritardo': (r || 0) + 's' } });
   const moto = (anima, r) => anima === 'disegna' ? DRAW(r) : anima === 'appare' ? FADE(r) : {};
   // Fondo: bande del buio (B.edges, B.lvl 0-4), linee del crepuscolo (B.TW: {x}), griglia orizzontale.
   // o.w, o.h: misure del viewBox (1000 x 200 il grande); o.griglia false nel grafico in riga
-  const bande = (B, H) => (B.lvl || []).map((l, k) => ce('rect', { key: 'b' + k, className: 'al-grafico-notte__banda', x: B.edges[k], y: 0, width: B.edges[k + 1] - B.edges[k], height: H, style: { fillOpacity: 'var(--banda-' + l + ')' } }));
+  const bande = (B, H) => (B.lvl || []).map((l, k) => ce('rect', { key: 'b' + k, className: 'al-grafico-notte__banda', x: B.edges[k], y: 0, width: B.edges[k + 1] - B.edges[k], height: H, 'data-livello': l }));
   const crepuscoli = (B, H) => (B.TW || []).map(b => ce('line', { key: 't' + b.x, className: 'al-grafico-notte__crepuscolo', x1: b.x, x2: b.x, y1: 0, y2: H, vectorEffect: 'non-scaling-stroke' }));
   const griglia = (W, H) => GRIGLIA.map(y => ce('line', { key: 'g' + y, className: 'al-grafico-notte__griglia', x1: 0, x2: W, y1: y * H / 200, y2: y * H / 200, vectorEffect: 'non-scaling-stroke' }));
   const fondo = (B, o) => {
@@ -28,8 +28,8 @@ window.ALgrafico = (function () {
     ce('path', { key: o.id, d: o.d, fill: 'url(#' + o.id + ')', ...FADE(0.35) })];
   const svg = (key, kids, o) => ce('svg', { key, className: 'al-grafico-notte', viewBox: '0 0 ' + ((o && o.w) || 1000) + ' ' + ((o && o.h) || 200), preserveAspectRatio: 'none', 'aria-hidden': true }, kids);
   // Sopra il disegno: la riga del momento scelto e il punto sul valore (left e top in %)
-  const cursore = left => ce('span', { key: 'cur', className: 'al-grafico-notte__cursore', style: { left: left + '%' } });
-  const punto = (left, top, c, k, primo) => ce('span', { key: 'p' + k, className: 'al-grafico-notte__punto' + (primo === false ? '' : ' al-grafico-notte__punto--primo'), style: { left: left + '%', top: top + '%', '--grafico-colore': c } },
+  const cursore = left => ce('span', { key: 'cur', className: 'al-grafico-notte__cursore', style: { '--grafico-x': left + '%' } });
+  const punto = (left, top, c, k, primo) => ce('span', { key: 'p' + k, className: 'al-grafico-notte__punto' + (primo === false ? '' : ' al-grafico-notte__punto--primo'), style: { '--grafico-x': left + '%', '--grafico-y': top + '%', '--grafico-colore': c } },
     ce('span', { className: 'al-grafico-notte__alone' }), ce('span', { className: 'al-grafico-notte__centro' }));
   return { GRIGLIA, DRAW, FADE, fondo, linea, area, svg, cursore, punto };
 })();

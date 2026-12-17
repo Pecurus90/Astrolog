@@ -57,7 +57,7 @@
   // Il valore di un token del foglio, per i conti (contrasto, miscele): legge il foglio per modo e accento
   let sonda = null; const giaLetti = {}; const hexDi = (v, modo, accento) => { if (typeof v !== 'string' || !v.startsWith('var(')) return v; if (typeof document === 'undefined') return '';
     const ch = (modo || 'scuro') + '|' + (accento ?? PREDEFINITO) + '|' + v; if (giaLetti[ch]) return giaLetti[ch];
-    if (!sonda) { sonda = document.createElement('i'); sonda.style.display = 'none'; document.body.appendChild(sonda); }
+    if (!sonda) { sonda = document.createElement('i'); sonda.hidden = true; document.body.appendChild(sonda); }
     sonda.setAttribute('data-modo', modo || 'scuro'); sonda.setAttribute('data-accento', ACC[accento ?? PREDEFINITO] ? (accento ?? PREDEFINITO).split(' ')[0] : 'originale');
     const r = getComputedStyle(sonda).getPropertyValue(v.slice(4, -1).trim()).trim(); if (r) giaLetti[ch] = r; return r; };
   // Desktop only (Marco 14/12): phone boards redrawn in step 44.3.2.11
@@ -80,11 +80,10 @@
   e.src = s ? new URL('icone.js?v116', s).href : 'componenti/icone.js?v116'; e.setAttribute('data-al', 'icone.js'); document.head.appendChild(e); })();
 // Strisce che scorrono di lato: sfumatura sul bordo che continua (destra all'inizio, sinistra alla fine, entrambe in mezzo).
 (() => { if (typeof window === 'undefined' || window.__alSfuma) return; window.__alSfuma = 1;
-  const G = { d: 'linear-gradient(to right,#000 calc(100% - 40px),transparent)', s: 'linear-gradient(to right,transparent,#000 40px)', e: 'linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),transparent)' };
-  const fa = el => { const max = el.scrollWidth - el.clientWidth, x = el.scrollLeft, m = max <= 2 ? '' : x <= 2 ? G.d : x >= max - 2 ? G.s : G.e;
-    if (el.style.maskImage !== m) { el.style.maskImage = m; el.style.webkitMaskImage = m; } };
+  const fa = el => { const max = el.scrollWidth - el.clientWidth, x = el.scrollLeft, m = max <= 2 ? '' : x <= 2 ? 'destra' : x >= max - 2 ? 'sinistra' : 'entrambe';
+    if ((el.dataset.sfuma || '') !== m) { if (m) el.dataset.sfuma = m; else delete el.dataset.sfuma; } };
   const scorre = el => { const o = getComputedStyle(el).overflowX; return o === 'auto' || o === 'scroll'; };
-  let tm; const giro = () => { clearTimeout(tm); tm = setTimeout(() => document.querySelectorAll('div,span,nav').forEach(el => { if ((el.scrollWidth > el.clientWidth + 2 || el.style.maskImage) && scorre(el)) fa(el); }), 250); };
+  let tm; const giro = () => { clearTimeout(tm); tm = setTimeout(() => document.querySelectorAll('div,span,nav').forEach(el => { if ((el.scrollWidth > el.clientWidth + 2 || el.dataset.sfuma) && scorre(el)) fa(el); }), 250); };
   document.addEventListener('scroll', e => { const el = e.target; if (el && el.nodeType === 1 && scorre(el)) fa(el); }, true);
   window.addEventListener('resize', giro);
   const via = () => { new MutationObserver(giro).observe(document.body, { childList: true, subtree: true }); giro(); };
