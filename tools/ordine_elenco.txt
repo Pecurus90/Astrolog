@@ -7574,11 +7574,6 @@ tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#e8b36a'
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#ff8aa0'
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#ffbe85'
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '#ffe07a'
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '<span style="display:block;transform:translate(4px,-14px);font-size:10px
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '<span style="display:flex;align-items:center;gap:6px;transform:translate
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore '<span style="display:flex;flex-direction:column;align-items:center;gap:4
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore 'px);font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;b
-tavole-codice	handoff/desktop/pagine/componenti/cupola.js	colore 'text-shadow:0 0 6px #000,0 0 2px #000,0 1px 2px #000;'
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/cupola.js	complexity Async function 'crea' has a complexity of N
@@ -7729,9 +7724,6 @@ tavole-codice	handoff/desktop/pagine/componenti/tema.js	colore '#ffffff'
 tavole-codice	handoff/desktop/pagine/componenti/tema.js	colore '#ffffff'
 tavole-codice	handoff/desktop/pagine/componenti/tema.js	colore '#ffffff'
 tavole-codice	handoff/desktop/pagine/componenti/tema.js	colore '#ffffff'
-tavole-codice	handoff/desktop/pagine/componenti/tema.js	colore 'linear-gradient(to right,#000 calc(100% - 40px),transparent)'
-tavole-codice	handoff/desktop/pagine/componenti/tema.js	colore 'linear-gradient(to right,transparent,#000 40px)'
-tavole-codice	handoff/desktop/pagine/componenti/tema.js	colore 'linear-gradient(to right,transparent,#000 40px,#000 calc(100% - 40px),tr
 tavole-codice	handoff/desktop/pagine/componenti/tema.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/componenti/transiti.js	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/support.js	colore "#2e2c26"
@@ -7790,7 +7782,6 @@ tavole-copie	handoff/desktop/pagine/Attrezzatura.dc.html | handoff/desktop/pagin
 tavole-copie	handoff/desktop/pagine/Attrezzatura.dc.html | handoff/desktop/pagine/Piano della notte.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Attrezzatura.dc.html | handoff/desktop/pagine/Primo avvio.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Cerca.dc.html | handoff/desktop/pagine/Crediti.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Dashboard.dc.html | handoff/desktop/pagine/Meteo.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Dashboard.dc.html | handoff/desktop/pagine/Meteo.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Dashboard.dc.html | handoff/desktop/pagine/Meteo.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Notti stati.dc.html | handoff/desktop/pagine/Progetti stati.dc.html	markup
