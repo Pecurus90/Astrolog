@@ -4075,14 +4075,14 @@ button.al-scelta__voce, button.al-tessera { border: 0; }
 .al-conf__riga-4 { padding: var(--s-5) var(--s-5) var(--s-5) var(--s-6); }
 .al-conf__riga-9 { padding: var(--s-5) var(--s-5) var(--s-5) var(--s-7); }
 .al-conf__voce { grid-template-columns: minmax(0,1fr) minmax(0,1.4fr) var(--z-200) var(--z-104); padding: var(--s-4) var(--s-4) var(--s-4) var(--s-5); }
-.al-conf__colonna-16, .al-torre__colonna-3, .al-torre__colonna-7 { padding: var(--s-6); }
+.al-conf__colonna-16, .al-torre__colonna-3, .al-torre__colonna-7, .al-plan__colonna-75 { padding: var(--s-6); }
 .al-conf__centro-3 { grid-template-columns: max-content minmax(0,1fr); gap: var(--s-2) var(--s-5); }
 .al-conf__blocco-1 { min-height: var(--z-40); }
 .al-conf__centro-4 { grid-template-columns: repeat(auto-fit,minmax(var(--z-220),1fr)); }
 .al-conf__centro-1[data-carica="true"] { grid-template-columns: minmax(0,1fr); }
 .al-attr__colonna-1 { gap: var(--s-5); }
 .al-attr__barra { padding: var(--s-2) var(--s-3) 0; }
-.al-conf__colonna-3, .al-conf__colonna-8, .al-conf__riga-4, .al-conf__riga-9, .al-torre__colonna-3, .al-torre__colonna-7, .al-attr__riga-3, .al-attr__colonna-3, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-19, .al-attr__colonna-23, section.al-attr__colonna-6 { border-radius: var(--r-5); }
+.al-plan__riga-91, .al-plan__colonna-75, .al-conf__colonna-3, .al-conf__colonna-8, .al-conf__riga-4, .al-conf__riga-9, .al-torre__colonna-3, .al-torre__colonna-7, .al-attr__riga-3, .al-attr__colonna-3, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-19, .al-attr__colonna-23, section.al-attr__colonna-6 { border-radius: var(--r-5); }
 section.al-attr__colonna-6, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr__colonna-14, .al-attr__colonna-15, .al-attr__colonna-19, .al-attr__colonna-23 { padding: var(--s-7); }
 .al-attr__centro-1 { grid-template-columns: repeat(auto-fill,minmax(var(--z-210),1fr)); gap: var(--s-5); }
 .al-attr__colonna-3 { min-height: var(--z-220); padding: var(--s-6); }
@@ -4120,6 +4120,7 @@ section.al-attr__colonna-6, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr
 .al-c-modulo__colonna-4 { grid-column: 1 / -1; padding: 0; }
 .al-c-modulo__colonna-4.al-separato { grid-column: auto; padding: var(--s-4) 0 0; }
 .al-torre__griglia-1 { grid-template-columns: repeat(auto-fit,minmax(var(--z-340),1fr)); gap: var(--s-5); }
+.al-plan__senza-griglia { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); }
 }
 @layer telefono {
 /* Frame measures · Bortle center · under 1099px wide */
@@ -4213,6 +4214,8 @@ section.al-attr__colonna-6, .al-attr__colonna-10, .al-attr__colonna-11, .al-attr
 [data-formato="telefono"] .al-c-modulo__riga-9 { position: sticky; background: color-mix(in srgb, var(--modulo-fondo) 92%, transparent); padding: calc(var(--s-3) + var(--s-1)); margin: 0 calc(-1 * (var(--s-2) + var(--s-1))); box-shadow: var(--ombra-1); }
 [data-formato="telefono"] .al-torre__griglia-1 { grid-template-columns: minmax(0,1fr); gap: var(--s-4); }
 [data-formato="telefono"] :is(.al-torre__colonna-3, .al-torre__colonna-7) { padding: var(--s-5); }
+[data-formato="telefono"] .al-plan__senza-griglia { grid-template-columns: minmax(0,1fr); }
+[data-formato="telefono"] .al-plan__colonna-75 { padding: var(--s-5); }
 }
 @layer ritocchi {
 .al-ric__blocco-1 { background: var(--ric-background, revert-layer); }

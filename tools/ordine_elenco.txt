@@ -7977,11 +7977,6 @@ tavole-stili	handoff/desktop/pagine/Opzioni NINA.dc.html	no-inline-style style="
 tavole-stili	handoff/desktop/pagine/Opzioni NINA.dc.html	no-inline-style style="width:900px;min-height:100vh;box-sizing:border-box;background:var(--telai
 tavole-stili	handoff/desktop/pagine/Opzioni NINA.dc.html	no-inline-style style="width:96px;min-height:40px;box-sizing:border-box;padding:0 12px;font-size
 tavole-stili	handoff/desktop/pagine/Opzioni NINA.dc.html	no-style-tag <style
-tavole-stili	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	no-inline-style style="border-radius:{{ L.rad }}"
-tavole-stili	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	no-inline-style style="gap:{{ L.gap }}"
-tavole-stili	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	no-inline-style style="grid-template-columns:{{ L.cols }};gap:{{ L.gap }}"
-tavole-stili	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	no-inline-style style="padding:{{ L.pad }};border-radius:{{ L.rad }}"
-tavole-stili	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	no-inline-style style="padding:{{ L.pad }};border-radius:{{ L.rad }}"
 tavole-stili	handoff/desktop/pagine/Progetti.dc.html	no-inline-style style="font-size:{{ L.h1 }}"
 tavole-stili	handoff/desktop/pagine/Progetti.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
 tavole-stili	handoff/desktop/pagine/Progetti.dc.html	no-inline-style style="gap:{{ L.gap }}"
