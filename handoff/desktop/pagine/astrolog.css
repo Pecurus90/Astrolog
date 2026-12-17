@@ -2290,7 +2290,6 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Menu · testo-2 · default */
 .al-campo--numero, .al-contatore__valore, .al-eventi__ora, .al-imp-chiave, .al-riga-elenco__valore, .al-riquadro__valore, .al-tessera__sotto, .al-tessera__valore, .al-testo { font-variant-numeric: tabular-nums; }
 .al-eventi--senza-ora .al-eventi__ora { display: none; }
-.al-contatore--grande .al-contatore__valore { min-width: var(--z-56); }
 .al-campo--numero.al-campo { font-variant-numeric: tabular-nums; }
 /* Planner solar component · muted button · default */
 .al-tessera__valore, .al-testo--grande { font-size: var(--t-grande); }
@@ -2343,18 +2342,15 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* shared · provisional hours · default: Dashboard, Projects */
 .al-calendario [data-tinta="incerta"], .al-ore-provvisorie.al-ore-provvisorie--non-trovate, .al-tessera__valore[data-esito="inc"], .al-pillola--incerta, .al-segno--avviso, .al-tessera--incerta { color: var(--incerto-testo); }
 .al-bottone--pieno, .al-pillola--scelta, .al-riga-elenco__numero, .al-tessera--scelta { background: var(--scelta); }
-.al-pillola--buona, .al-segno--buona, .al-tessera--buona { background: var(--buono-fondo); }
-.al-pillola--incerta, .al-segno--avviso, .al-tessera--incerta { background: var(--incerto-fondo); }
-.al-pillola--non-adatta, .al-segno--non-adatta, .al-tessera--non-adatta { background: var(--non-adatto-fondo); }
+.al-calendario [data-tinta="buona"], .al-pillola--buona, .al-segno--buona, .al-tessera--buona { background: var(--buono-fondo); }
+.al-calendario [data-tinta="incerta"], .al-pillola--incerta, .al-segno--avviso, .al-tessera--incerta { background: var(--incerto-fondo); }
+.al-calendario [data-tinta="non-adatta"], .al-pillola--non-adatta, .al-segno--non-adatta, .al-tessera--non-adatta { background: var(--non-adatto-fondo); }
 .al-campo--vuoto, .al-pillola--contorno, .al-pillola--contorno-accento, .al-pillola--spenta, .al-riga-elenco, .al-segno--spenta, .al-tendina--vuoto, button.al-scelta__voce { background: transparent; }
 .al-pillola--avviso { background: var(--avviso); color: var(--avviso-testo); }
 .al-segno--evento { background: var(--tipo-evento); }
 .al-anello__dentro, .al-eventi__segno, .al-interruttore__pomello, .al-pannello, .al-segno--carta-2, .al-segno--mancante, .al-segno--neutra { background: var(--carta); }
 .al-anello--carta-2 .al-anello__dentro, .al-bottone--riga[aria-pressed="true"], .al-eventi__riga[data-su="true"], .al-riga-elenco:hover, .al-riga-elenco[aria-current="true"], .al-riga-elenco[aria-selected="true"] { background: var(--carta-2); }
 .al-bottone--contorno[data-pieno="true"], .al-calendario [data-tinta="scelta"], .al-scelta__voce[aria-pressed="true"], .al-scelta__voce[aria-selected="true"], .al-scelta--icone .al-scelta__voce[aria-checked="true"], .al-scelta--icone .al-scelta__voce[aria-selected="true"], .al-scelta--pillole .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-checked="true"], .al-scelta--segmentato .al-scelta__voce[aria-current="page"], .al-scelta--segmentato .al-scelta__voce[aria-selected="true"] { background: var(--scelta); }
-.al-calendario [data-tinta="buona"] { background: var(--buono-fondo); }
-.al-calendario [data-tinta="incerta"] { background: var(--incerto-fondo); }
-.al-calendario [data-tinta="non-adatta"] { background: var(--non-adatto-fondo); }
 .al-scelta--icone .al-scelta__voce, .al-scelta--segmentato .al-scelta__voce, .al-scelta.al-scelta--linguette, .al-scelta.al-scelta--sottili { background: transparent; }
 .al-bottone--tenue.al-bottone--rovescio, .al-pillola--su-carta.al-pillola--mancante, .al-pillola--su-carta.al-pillola--neutra, .al-scelta--risposta .al-scelta__voce, .al-scelta--spunta .al-scelta__voce { background: var(--carta); }
 /* shared · knob · checked: Pill choice component, Planner, Planner solar component, Projects,
@@ -2464,7 +2460,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-calendario__settimana { padding-bottom: var(--s-1); }
 .al-calendario--telefono .al-calendario__freccia, .al-calendario__giorno { height: var(--z-44); }
 .al-calendario--telefono .al-calendario__giorno, .al-calendario--telefono .al-calendario__griglia { gap: var(--s-1); }
-.al-calendario--telefono .al-calendario__giorno, .al-contatore--grande .al-contatore__valore, .al-scelta--risposta .al-scelta__voce, .al-scelta--spunta .al-scelta__voce { font-size: var(--t-testo); }
+.al-calendario--telefono .al-calendario__giorno, .al-scelta--risposta .al-scelta__voce, .al-scelta--spunta .al-scelta__voce { font-size: var(--t-testo); }
 .al-scelta.al-scelta--linguette .al-scelta__voce, .al-scelta.al-scelta--sottili .al-scelta__voce { border-radius: 0; min-height: var(--z-44); box-shadow: none; }
 .al-scelta.al-scelta--linguette .al-scelta__voce { font-weight: 500; font-size: var(--t-testo); gap: var(--s-2); }
 .al-scelta--linguette.al-scelta--riempie .al-scelta__voce, .al-scelta--sottili.al-scelta--riempie .al-scelta__voce { flex: none; }
@@ -3912,11 +3908,10 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 [data-modo="chiaro"] .al-attr__tondo-8 { background: color-mix(in srgb, var(--luna-linea) 35%, transparent); }
 .al-attr__legenda { margin: var(--s-3) 0 0; }
 .al-attr__legenda-n, .al-treno__numero { box-shadow: inset 0 0 0 var(--z-1-5) currentColor; }
-.al-avvio__segno[data-segno="ok"], .al-avvio__segno[data-segno="ora"] { border-color: transparent; }
+.al-avvio__segno[data-segno="avviso"], .al-avvio__segno[data-segno="ok"], .al-avvio__segno[data-segno="ora"] { border-color: transparent; }
 .al-attr__colonna-12[data-vuoto="true"] .al-attr__tondo-6, .al-attr__tondo-7, .al-avvio__segno[data-segno="saltato"] { border: var(--z-1-5) dashed var(--tenue); }
 .al-sel__usa--in-uso { box-shadow: inset 0 0 0 var(--z-1-5) var(--accento), var(--ombra-1); }
 .al-avvio__segno { border: var(--z-1-5) solid var(--linea); }
-.al-avvio__segno[data-segno="avviso"] { border-color: transparent; }
 .al-sis__barra-esempio { width: 64%; }
 .al-torre__blocco-2 { cursor: zoom-in; }
 .al-torre__colonna-5 { padding: var(--s-4) var(--s-4) var(--s-4); }
