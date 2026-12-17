@@ -133,7 +133,7 @@ Restano in linea i colori dei dati: anteprima del frame, tinta del filtro, color
 | scelta della vista a mano (`v.fg/sh`) | `al-vista`, `al-vista__voce[aria-checked]` |
 | tendine Ordine e Setup con `style` (44 px) | `al-tendina--tondo al-tendina--medio al-sel__tendina` |
 | contenitore degli strumenti del grafico | `al-sel__strumenti` |
-| «Usa …» / «… in uso» sul grafico | `al-sel__sugg` (posizione dai dati in linea), `al-sel__usa`, `al-sel__usa--in-uso` |
+| «Usa …» / «… in uso» sul grafico | `al-sel__sugg` (posizione dai dati in linea), «Usa» = `al-bottone al-bottone--pieno`, «in uso» = `al-sel__usa al-sel__usa--in-uso` |
 | «cambiata per questo gruppo» + Ripristina | `al-sel__cambiata`; Ripristina `al-bottone--testo al-bottone--medio` |
 | `al-sel__strato-3` (etichetta «frame simulato») | tolta |
 
