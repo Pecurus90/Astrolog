@@ -210,8 +210,8 @@ class Component extends DCLogic {
     const modo = s.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), num = AL.num;
     const fmtP = AL.formatoScelto(p.formato), tel = AL.telefono(fmtP, s.w);
     const scan = s.stato === 'scansione in corso', D = s.D, ap = s.ap, nv = s.nuovo, cur = ap || nv;
-    const L = tel ? { f: 'telefono', hC: 'al-testo--titolo', cols: 'minmax(0,1fr)', rad: 'var(--r-5)', pad: 'var(--s-6)', hit: '44px' }
-      : { f: 'desktop', hC: 'al-testo--titolo-grande', cols: '320px minmax(0,1fr)', rad: 'var(--r-5)', pad: 'var(--s-7)', hit: '40px' };
+    const L = tel ? { f: 'telefono', hC: 'al-testo--titolo', cols: 'minmax(0,1fr)', hit: '44px' }
+      : { f: 'desktop', hC: 'al-testo--titolo-grande', cols: '320px minmax(0,1fr)', hit: '40px' };
     const sopra = () => { if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const apri = (x, extra) => set({ ap: x, err: x ? s.errFix : null, busy: false, ...(extra || {}) });
     const chiudi = () => set({ ap: null, nuovo: null, err: null, busy: false });
@@ -223,7 +223,7 @@ class Component extends DCLogic {
     // Il modulo (componente Modulo): nuovo strumento, modifica, selezione di una parte, rinomina
     const modulo = ctx => {
       const a = cur, v = a.v, comp = a.k === 'mod' ? trova(D, a.id) : null, tipo = comp ? (comp.bande ? 'Filtro' : comp.tipo) : a.tipo;
-      const bg = ctx === 'top' ? t.card : t.card2, sub = ctx === 'top' ? t.card2 : t.card;
+      const sub = ctx === 'top' ? t.card2 : t.card;
       const or = k => comp && v[k] ? (comp.da && comp.da[k] === 'file' && v[k] === a.v0[k] ? 'dai file' : 'inserito') : '';
       const F = (k, o) => { const f = { id: 'at-' + k, lid: 'atl-' + k, lab: o.lab != null ? o.lab : FLD[k], col: o.largo ? '1 / -1' : 'auto', orig: o.orig != null ? o.orig : or(k), testo: false, tendina: false, pillole: null, calc: null, azione: null, sugg: null, suggA: '', v: '', ...o.x };
         if (f.tendina) f.opts = f.opts.map(x => React.createElement('option', { key: x, value: x }, x)); return f; };
@@ -232,7 +232,7 @@ class Component extends DCLogic {
       const PL = (k, opts, o = {}) => F(k, { ...o, x: { pillole: opts.map(x => pick(v[k] === x, x, () => setV({ [k]: x }))) } });
       const blocco = (id, titolo, campi, riass) => { const fisso = !tel || !titolo, aperto = fisso || a.passo === id;
         return { id, titolo, riass: riass || '', campi, aperto, hasT: !!titolo, exp: aperto ? 'true' : 'false', fisso: fisso ? true : undefined, cur: fisso ? 'default' : 'pointer', chev: fisso ? '' : aperto ? '#ico-su' : '#ico-giu',
-          toggle: () => setAp(x => ({ ...x, passo: x.passo === id ? '' : id })), cls: titolo ? 'al-c-modulo__colonna-4 al-separato' : 'al-c-modulo__colonna-4', bg: 'transparent', pad: titolo ? 'var(--s-4) 0 0' : '0', col: titolo ? 'auto' : '1 / -1' }; };
+          toggle: () => setAp(x => ({ ...x, passo: x.passo === id ? '' : id })), cls: titolo ? 'al-c-modulo__colonna-4 al-separato' : 'al-c-modulo__colonna-4' }; };
       const scritti = (n, m) => n + ' di ' + m + ' scritti';
       let titolo = 'Nuovo strumento', disco = null, tipi = null, tipoR = null, blocchi = [], righe = [], perche = '', ok = true, soloAnnulla = false;
       const tipoRiga = () => ({ l: tipo, ic: IC[ICT[tipo]], cambia: e => { e.preventDefault(); setAp(x => ({ ...x, tipo: null })); } });
@@ -299,13 +299,13 @@ class Component extends DCLogic {
           apri: e => { e.preventDefault(); if (fermo || bloccato) return; setAp(x => ({ ...x, del: 'chiede' })); set({ err: null }); },
           si: e => { e.preventDefault(); if (!s.busy) this.elimina(); }, no: e => { e.preventDefault(); if (!s.busy) setAp(x => ({ ...x, del: null })); } }; }
       const dis = !ok || s.busy; this._dis = dis;
-      return { al: titolo, titolo, disco, modo, accento: p.accento, formato: tel ? 'telefono' : 'desktop', tipi, tipo: tipoR, blocchi: blocchi.length ? blocchi : null, righe, errore: s.err || '', perche, elimina, bg, sub, cs: modo === 'scuro' ? 'dark' : 'light',
-        rad: ctx === 'top' ? L.rad : 'var(--r-4)', pad: ctx === 'top' ? L.pad : (tel ? 'var(--s-5)' : 'var(--s-6)'), hcls: ctx === 'top' ? (tel ? 'al-testo al-testo--titolo al-testo--forte' : 'al-testo al-testo--titolo-grande al-testo--forte') : 'al-testo al-testo--grande al-testo--forte',
-        campo: ctx === 'top' ? 'al-campo al-campo--piena' : 'al-campo al-campo--vuoto al-campo--piena', tendina: ctx === 'top' ? 'al-tendina al-tendina--freccia al-campo--piena' : 'al-tendina al-tendina--vuoto al-tendina--freccia al-campo--piena', sh: ctx === 'top' ? 'none' : 'inset 0 0 0 2px ' + t.accent,
-        tipiCols: tel ? 'repeat(2,minmax(0,1fr))' : 'repeat(6,minmax(0,1fr))', bCols: tel ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))', fs: tel ? 'var(--t-medio)' : 'var(--t-testo)', hit: L.hit,
+      return { al: titolo, titolo, disco, modo, accento: p.accento, formato: tel ? 'telefono' : 'desktop', tipi, tipo: tipoR, blocchi: blocchi.length ? blocchi : null, righe, errore: s.err || '', perche, elimina, sub, ctx: ctx === 'top' ? 'pagina' : 'dentro',
+        hcls: ctx === 'top' ? (tel ? 'al-testo al-testo--titolo al-testo--forte' : 'al-testo al-testo--titolo-grande al-testo--forte') : 'al-testo al-testo--grande al-testo--forte',
+        campo: ctx === 'top' ? 'al-campo al-campo--piena' : 'al-campo al-campo--vuoto al-campo--piena', tendina: ctx === 'top' ? 'al-tendina al-tendina--freccia al-campo--piena' : 'al-tendina al-tendina--vuoto al-tendina--freccia al-campo--piena',
+        hit: L.hit,
         salva: soloAnnulla ? null : { l: s.busy ? 'Salvataggio…' : 'Salva', busy: s.busy ? 'true' : undefined, dis: dis ? 'true' : undefined, op: dis && !s.busy ? 0.45 : 1, cur: s.busy ? 'progress' : dis ? 'not-allowed' : 'pointer', on: salva },
         annulla: e => { e.preventDefault(); chiudi(); },
-        gPos: tel ? 'sticky' : 'static', gBg: tel ? AL.rgba(bg, 0.92) : 'transparent', gPad: tel ? '10px' : '0', gMar: tel ? '0 -6px' : '0', gSh: tel ? '0 8px 24px rgba(0,0,0,.18)' : 'none' };
+      };
     };
     const vaiComp = (nome, extra) => { const c = D.comp.find(x => x.nome === nome); if (!c) return null; return e => { e.preventDefault(); set({ sel: { k: 'g', n: gruppoDi(c) }, ap: null, nuovo: null, telDett: true, ...(extra || {}) }); sopra(); }; };
     // Le parti di un setup: dai file (coi frame), scelta a mano, da indicare

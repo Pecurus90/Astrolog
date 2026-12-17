@@ -478,13 +478,13 @@ class Component extends DCLogic {
 
     // Esempio del Modulo: un'ottica nuova, coi due blocchi e il rapporto focale calcolato
     const fx = (k, lab, v, o) => ({ id: 'si-' + k, lid: 'sil-' + k, lab, col: 'auto', orig: '', testo: false, tendina: false, pillole: null, calc: null, azione: null, v: '', ...o, ...(v != null ? { testo: true, v, on: () => {} } : {}) });
-    const modEs = { al: 'Nuovo strumento', titolo: 'Nuovo strumento', disco: null, tipi: null, modo, accento, formato: 'desktop', bg: t.card, sub: t.card2, cs: modo === 'scuro' ? 'dark' : 'light', rad: 'var(--r-5)', pad: 'var(--s-6)', hcls: 'al-testo al-testo--grande al-testo--forte', sh: 'none',
+    const modEs = { al: 'Nuovo strumento', titolo: 'Nuovo strumento', disco: null, tipi: null, modo, accento, formato: 'desktop', sub: t.card2, ctx: 'pagina', hcls: 'al-testo al-testo--grande al-testo--forte',
       campo: 'al-campo al-campo--piena', tendina: 'al-tendina al-tendina--freccia al-campo--piena',
       tipo: { l: 'ottica', ic: '#ico-ottica', cambia: e => e.preventDefault() },
-      blocchi: [{ titolo: 'nome e modello', riass: '3 di 4 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', bg: 'transparent', pad: 'var(--s-4) 0 0', col: 'auto', campi: [fx('n', 'Nome', 'Sharpstar 61EDPH III', { col: '1 / -1' }), fx('m', 'Marca', 'Sharpstar'), fx('mo', 'Modello', '61EDPH III')] },
-        { titolo: 'dati tecnici', riass: '2 di 3 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', bg: 'transparent', pad: 'var(--s-4) 0 0', col: 'auto', campi: [fx('a', 'Apertura (mm)', '61'), fx('f', 'Focale nativa (mm)', '275'), fx('rf', 'Rapporto focale', null, { orig: 'calcolato', calc: { v: 'f/4.5' } })] }],
-      righe: [], errore: '', perche: '', tipiCols: 'repeat(5,minmax(0,1fr))', bCols: 'repeat(2,minmax(0,1fr))', fs: '15px', hit: '40px',
-      salva: { l: 'Salva', op: 1, cur: 'pointer', on: e => e.preventDefault() }, annulla: e => e.preventDefault(), gPos: 'static', gBg: 'transparent', gPad: '0', gMar: '0', gSh: 'none' };
+      blocchi: [{ titolo: 'nome e modello', riass: '3 di 4 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', campi: [fx('n', 'Nome', 'Sharpstar 61EDPH III', { col: '1 / -1' }), fx('m', 'Marca', 'Sharpstar'), fx('mo', 'Modello', '61EDPH III')] },
+        { titolo: 'dati tecnici', riass: '2 di 3 scritti', aperto: true, hasT: true, exp: 'true', fisso: true, cur: 'default', chev: '', toggle: () => {}, cls: 'al-c-modulo__colonna-4 al-separato', campi: [fx('a', 'Apertura (mm)', '61'), fx('f', 'Focale nativa (mm)', '275'), fx('rf', 'Rapporto focale', null, { orig: 'calcolato', calc: { v: 'f/4.5' } })] }],
+      righe: [], errore: '', perche: '', hit: '40px',
+      salva: { l: 'Salva', op: 1, cur: 'pointer', on: e => e.preventDefault() }, annulla: e => e.preventDefault() };
     const skEs = [{ h: '180px', pad: 'var(--s-6)', gap: 'var(--s-4)', blocchi: [{ riga: [{ h: '24px', w: '45%' }, 'Caricamento…'], tra: true }, { h: '48px', w: '35%' }, { flex: '1' }] }];
     const calLuna = [{ d: 9, segno: '●' }, { d: 24, segno: '○' }, { d: 27, stella: true, on: () => {} }, { d: 19, stella: true, sel: true, on: () => {} }], calBuone = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
     const calNotti = [{ d: 13, esiti: [0] }, { d: 16, esiti: [2] }, { d: 19, esiti: [0, 0] }, { d: 20, esiti: [1] }, { d: 22, esiti: [-1] }, { d: 24, esiti: [0] }, { d: 27, esiti: [-1] }, { d: 28, esiti: [-1] }, { d: 29, esiti: [-1], sel: true }];

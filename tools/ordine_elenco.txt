@@ -7314,8 +7314,6 @@ tavole-codice	handoff/desktop/pagine/Archivio.dc.html	complexity Arrow function 
 tavole-codice	handoff/desktop/pagine/Archivio.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Archivio.dc.html	complexity Method 'renderValsN' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Archivio.dc.html	max-statements Method 'renderValsN' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/Attrezzatura.dc.html	colore '0 8px 24px rgba(0,0,0,.18)'
-tavole-codice	handoff/desktop/pagine/Attrezzatura.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Attrezzatura.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Attrezzatura.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Attrezzatura.dc.html	complexity Arrow function has a complexity of N
@@ -8691,9 +8689,6 @@ tavole-stili	handoff/desktop/pagine/componenti/Menu.dc.html	no-inline-style styl
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }}"
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }};margin-right:{{ c.mr }}"
 tavole-stili	handoff/desktop/pagine/componenti/MisureFrame.dc.html	no-inline-style style="margin-left:{{ c.ml }};margin-right:{{ c.mr }}"
-tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="background:{{ m.bg }};border-radius:{{ m.rad }};padding:{{ m.pad }};box-s
-tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="grid-column:{{ b.col }};background:{{ b.bg }};padding:{{ b.pad }}"
-tavole-stili	handoff/desktop/pagine/componenti/Modulo.dc.html	no-inline-style style="position:{{ m.gPos }};background:{{ m.gBg }};padding:{{ m.gPad }};margin:
 testi	frontend/src/MisureDati.ts	"PSF Mean Flux"
 testi	frontend/src/MisureDati.ts	"PSF Residual Sigma"
 testi	frontend/src/MisureDati.ts	"PSF Signal Weight"
