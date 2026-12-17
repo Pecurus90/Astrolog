@@ -33,7 +33,7 @@
 <sc-if value="{{ V.indice }}" hint-placeholder-val="{{ true }}"><nav class="al-attr__colonna-1" ref="{{ rifInd }}" aria-label="Indice dell'attrezzatura">
 <section class="al-conf__fin" aria-labelledby="ix-cor">
 <header class="al-attr__riga-4"><h2 class="al-testo al-testo--grande al-testo--forte" id="ix-cor">Setup</h2><span class="al-testo al-testo--testo al-testo--tenue">{{ nCor }}</span></header>
-<ul class="al-attr__centro-1"><sc-for list="{{ indC }}" as="r" hint-placeholder-count="5"><li class="al-riga al-riga--estesa al-riducibile"><a class="al-attr__colonna-3" href="#" onClick="{{ r.on }}" aria-current="{{ r.cur }}">
+<ul class="al-attr__centro-1"><sc-for list="{{ indC }}" as="r" hint-placeholder-count="5"><li class="al-riga al-riga--estesa al-riducibile"><a class="al-tessera al-attr__setup" href="#" onClick="{{ r.on }}" aria-current="{{ r.cur }}">
 <span class="al-colonna al-spazio-2 al-riducibile"><span class="al-attr__blocco-4 al-testo al-testo--medio al-testo--forte" title="{{ r.n }}">{{ r.n }}</span><ul class="al-attr__colonna-5"><sc-for list="{{ r.pezzi }}" as="x" hint-placeholder-count="2"><li class="al-attr__riga-6 al-testo al-testo--piccolo" title="{{ x }}"><span class="al-attr__tondo-2" aria-hidden="true"></span><span class="al-attr__blocco-5">{{ x }}</span></li></sc-for></ul></span>
 <span class="al-flessibile"></span>
 <span class="al-attr__riga-7"><span class="al-testo al-testo--leggero al-testo--compatto al-testo--di-fila {{ r.oC }}">{{ r.ore }}</span><sc-if value="{{ r.foc }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--piccolo al-testo--di-fila al-attr__tenue">{{ r.foc }}</span></sc-if></span>
@@ -43,7 +43,7 @@
 </section>
 <section class="al-conf__fin" aria-labelledby="ix-comp">
 <header class="al-attr__riga-4"><h2 class="al-testo al-testo--grande al-testo--forte" id="ix-comp">Componenti</h2><span class="al-testo al-testo--testo al-testo--tenue">{{ nComp }}</span></header>
-<ul class="al-attr__riga-12"><sc-for list="{{ indG }}" as="r" hint-placeholder-count="9"><li class="al-riga al-riga--estesa al-riducibile"><a class="al-attr__riga-13" href="#" onClick="{{ r.on }}" aria-current="{{ r.cur }}"><span class="al-attr__tondo-3" aria-hidden="true"><svg class="al-icona al-icona--grande" aria-hidden="true"><sc-if value="{{ r.ic }}" hint-placeholder-val="{{ false }}"><use sc-camel-href="{{ r.ic }}"></use></sc-if></svg></span><span class="al-testo al-testo--testo al-attr__testo-1" style="--attr-font-weight:{{ r.fw }}">{{ r.n }}</span><span class="al-testo al-testo--testo al-attr__tenue">{{ r.q }}</span></a></li></sc-for></ul>
+<dc-import name="componenti/PillolaScelta" forma="pillole" classe="al-a-capo" opzioni="{{ indG }}" etichetta="Componenti" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,96px"></dc-import>
 </section>
 </nav></sc-if>
 
@@ -401,7 +401,7 @@ class Component extends DCLogic {
         // v54: la cosa scelta ha l'anello nell'accento, non il fondo pieno (come sul telefono)
         cur: on ? 'true' : undefined, chev: tel, on: scegliSel({ k: 'c', i }) }; });
     const indG = GR.map(g => { const on = !tel && sel.k === 'g' && sel.n === g.n;
-      return { n: g.n, ic: IC[ICT[g.tipo]], q: String(g.lista.length), cur: on ? 'true' : undefined, cur: on ? 'true' : undefined, chev: tel, on: scegliSel({ k: 'g', n: g.n }) }; });
+      return { l: g.n, icona: IC[ICT[g.tipo]], c: String(g.lista.length), sel: on, on: scegliSel({ k: 'g', n: g.n }) }; });
     const cor = pieno && dett && sel.k === 'c' ? setupV(D.setups[sel.i], sel.i) : null;
     const g = pieno && dett && sel.k === 'g' ? GR.find(x => x.n === sel.n) : null;
     const grp = g ? { n: g.n, q: String(g.lista.length), voci: g.lista.map(c => voce(c, g.tipo === 'Filtro')) } : null;
