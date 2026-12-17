@@ -2924,8 +2924,8 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-modulo__conferma, .al-prog__colonna-6, .al-prog__riga-13 { animation: alFadeUp .3s ease-out both; }
 /* Projects · confirm row mark · delete */
 /* Projects · confirm row action · delete */
-.al-c-modulo__conferma-segno, .al-c-modulo__conferma-si, .al-prog__tondo-6--elimina { background: var(--male); }
-.al-c-modulo__conferma-segno, .al-c-modulo__conferma-si, .al-prog__tondo-6--elimina, .al-c-planner-solare__ora-segno[data-segno="adesso"] { color: var(--carta); }
+.al-c-modulo__conferma-segno, .al-c-modulo__conferma-si { background: var(--male); }
+.al-c-modulo__conferma-segno, .al-c-modulo__conferma-si, .al-c-planner-solare__ora-segno[data-segno="adesso"] { color: var(--carta); }
 /* Services section component · field · default */
 /* Archive · field · default */
 /* Settings · field · default */
@@ -3244,6 +3244,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Projects · round mark in "Progetti" · default */
 .al-prog__tondo-6, .al-conf__blocco-2[data-st="salvata"], .al-imp__nina-luce[data-viva="true"] { background: var(--buono-testo); }
 .al-prog__tondo-6 { color: var(--buono-fondo); }
+.al-prog__tondo-6--elimina { background: var(--male); color: var(--carta); }
 .al-plan__riga-28, .al-prog__riga-17 { padding: var(--s-2) var(--s-2) var(--s-2) var(--s-5); }
 .al-prog__blocco-12 { min-width: var(--z-56); }
 .al-prog__riquadro-1 { aspect-ratio: 16 / 10; }
