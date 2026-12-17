@@ -7984,13 +7984,6 @@ tavole-stili	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	no-inline-
 tavole-stili	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	no-inline-style style="grid-template-columns:{{ L.cols }};gap:{{ L.gap }}"
 tavole-stili	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	no-inline-style style="padding:{{ L.pad }};border-radius:{{ L.rad }}"
 tavole-stili	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	no-inline-style style="padding:{{ L.pad }};border-radius:{{ L.rad }}"
-tavole-stili	handoff/desktop/pagine/Primo avvio.dc.html	no-inline-style style="border-radius:{{ L.rad }};padding:{{ L.cpad }}"
-tavole-stili	handoff/desktop/pagine/Primo avvio.dc.html	no-inline-style style="box-shadow:inset 0 0 0 {{ r.rw }} var(--testo)"
-tavole-stili	handoff/desktop/pagine/Primo avvio.dc.html	no-inline-style style="display:{{ appD }};max-width:{{ L.max }};padding:{{ L.pad }};grid-templat
-tavole-stili	handoff/desktop/pagine/Primo avvio.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
-tavole-stili	handoff/desktop/pagine/Primo avvio.dc.html	no-inline-style style="max-width:{{ L.max }};padding:{{ L.pad }}"
-tavole-stili	handoff/desktop/pagine/Primo avvio.dc.html	no-inline-style style="max-width:{{ L.max }};padding:{{ L.pad }}"
-tavole-stili	handoff/desktop/pagine/Primo avvio.dc.html	no-inline-style style="position:{{ L.asPos }};gap:{{ L.asGap }}"
 tavole-stili	handoff/desktop/pagine/Progetti.dc.html	no-inline-style style="font-size:{{ L.h1 }}"
 tavole-stili	handoff/desktop/pagine/Progetti.dc.html	no-inline-style style="font-size:{{ L.h2 }}"
 tavole-stili	handoff/desktop/pagine/Progetti.dc.html	no-inline-style style="gap:{{ L.gap }}"
