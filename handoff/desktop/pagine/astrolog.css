@@ -370,7 +370,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* Frame · strato-1 · default */
 /* v129 · Selezione dei frame sul design system */
 /* v133 · TesseraMisura (componenti/TesseraMisura): la tessera di una misura. Da MisureFrame; --piccola nella Torre di controllo */
-.al-bottone, .al-campo, .al-campo--stretto, .al-finestra, .al-finestra__pannello, .al-in-corso, .al-pillola, .al-scelta--segmentato, .al-scelta__tinta, .al-scelta__tondo, .al-scelta__voce, .al-tendina, .al-tessera, .al-tessera__etichetta { box-sizing: border-box; }
+.al-barra__pieno[data-vuoto="true"], .al-bottone, .al-campo, .al-campo--stretto, .al-finestra, .al-finestra__pannello, .al-in-corso, .al-pillola, .al-scelta--segmentato, .al-scelta__tinta, .al-scelta__tondo, .al-scelta__voce, .al-tendina, .al-tessera, .al-tessera__etichetta { box-sizing: border-box; }
 /* shared · box · default: Dashboard, Frame measures component, Frame selection, Planner solar component,
    Statistics, Weather */
 /* shared · box · default: Dashboard, Frame measures component, Frame selection, Planner solar component,
@@ -1701,8 +1701,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* List row · titles · default */
 /* List row · name · default */
 /* List row · info line · default */
-.al-barra, .al-barra--a-pezzi, .al-esteso, .al-finestra__pannello--schermo, .al-pillola, .al-riga-elenco__info, .al-riga-elenco__nome, .al-riga-elenco__titoli, .al-riga-progetto__finestra, .al-riga-progetto__legenda, .al-solo-voce, .al-testo--una-riga { overflow: hidden; }
-.al-pillola, .al-riga-elenco__info, .al-riga-elenco__nome, .al-riga-progetto__finestra, .al-testo--una-riga { text-overflow: ellipsis; }
+.al-barra, .al-barra--a-pezzi, .al-esteso, .al-finestra__pannello--schermo, .al-pillola, .al-riga-elenco__info, .al-riga-elenco__nome, .al-riga-elenco__titoli, .al-riga-progetto__legenda, .al-solo-voce, .al-testo--una-riga { overflow: hidden; }
+.al-pillola, .al-riga-elenco__info, .al-riga-elenco__nome, .al-testo--una-riga { text-overflow: ellipsis; }
 .al-bottone--riga, .al-pillola, .al-riga-elenco, .al-tessera--a-sinistra, .al-tessera--riga { text-align: left; }
 /* shared · micro pill · default: Pillola component */
 /* Weather card component · pill · default */
@@ -2287,7 +2287,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-tessera__valore, .al-testo--grande { font-size: var(--t-grande); }
 .al-testo--titolo-grande { font-size: var(--t-titolo-grande); }
 .al-testo--numero, .al-titolo-pagina { font-size: var(--t-numero); }
-.al-legenda__pallino[data-vuoto="true"], .al-mesi__campione--prima, .al-mesi__prima { border: var(--z-1-5) dashed var(--tenue); }
+.al-barra__pieno[data-vuoto="true"], .al-legenda__pallino[data-vuoto="true"], .al-mesi__campione--prima, .al-mesi__prima { border: var(--z-1-5) dashed var(--tenue); }
 .al-tessera--seconda { outline: var(--s-1) dashed var(--testo); }
 .al-tessera__valore, .al-testo--titolo, .al-titolo-pagina { letter-spacing: calc(-1 * var(--z-0-01em)); }
 .al-tessera--piccola .al-tessera__valore, .al-pannello__titolo { font-size: var(--t-medio); }
@@ -2362,7 +2362,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-pannello--sopra { box-shadow: var(--ombra-3); }
 .al-interruttore:focus-visible, .al-tocco:focus-visible { outline-offset: var(--s-1); }
 .al-testo { text-wrap: pretty; }
-.al-riga-progetto__testa .al-testo { white-space: nowrap; }
+.al-riga-progetto__testa .al-testo:not(.al-riga-progetto__finestra) { white-space: nowrap; }
 .al-elenco, .al-passi { list-style: none; }
 .al-separato--riga { padding-top: 0; }
 .al-tessere { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -2502,7 +2502,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-legenda__linea--punti { border-top-style: dotted; }
 .al-riga-progetto { grid-template-columns: var(--z-44) minmax(0,1fr) var(--z-96) var(--s-9) var(--z-72); padding: var(--s-4) 0; flex: var(--riga-progetto-flex, 1); }
 .al-riga-progetto__finestra { flex: 0 1 auto; }
-.al-riga-progetto__finestra, .al-riga-progetto__legenda { white-space: nowrap; }
+.al-riga-progetto__legenda { white-space: nowrap; }
 }
 @layer pagine {
 /* Sky dome · canvas, label layer and labels drawn by componenti/cupola.js; single declarations sit in the shared lines, variants at the end of the layer */
@@ -2865,7 +2865,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-misure-frame__blocco-10 { border-bottom: var(--z-1-5) solid var(--linea); }
 .al-attr__centro-2, .al-avvio__centro-1, .al-c-misure-frame__centro-4, .al-c-modulo__centro-3, .al-c-riepilogo__centro-1, .al-c-telaio__notte-riga, .al-comune__centro-4, .al-conf__centro-1, .al-imp__griglia-6, .al-imp__sel-come, .al-piano__griglia-2, .al-prog__centro-1, .al-sel__centro-1, .al-sel__centro-3, .al-sel__provvisorio, .al-sis__griglia-12, .al-sis__griglia-8, .al-sis__griglia-9, .al-stat__centro-14, .al-torre__griglia-1 { align-items: start; }
 /* Settings · chart · default */
-.al-c-misure-frame__blocco-11, .al-imp__grafico-1, .al-imp__mesi, .al-sis__colonna-20 { max-width: var(--z-400); }
+.al-c-misure-frame__blocco-11, .al-imp__blocco-5, .al-imp__grafico-1, .al-imp__mesi, .al-sis__colonna-20 { max-width: var(--z-400); }
 .al-bottone.al-sel__blocco-10, .al-c-misure-frame__blocco-11, .al-sel__riga-34 { align-self: center; }
 .al-attr__strato-1, .al-attr__strato-3, .al-c-misure-frame__strato-4, .al-c-planner-eventi__strato-6, .al-plan__strato-32, .al-plan__tondo-9 { transform: translate(-50%,-50%); }
 /* Frame measures component · tiles center · default */
@@ -3025,7 +3025,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-c-planner-solare__colonna-18, .al-dash__blocco-6, .al-plan__colonna-17, .al-sel__blocco-24 { min-width: var(--z-96); }
 /* Settings · text "Luna" · default */
 .al-c-telaio__notte-testa, .al-dash__riga-18, .al-imp__riga-22, .al-imp__riga-9 { margin-bottom: var(--s-3); }
-.al-dash__colonna-13 { animation: alIn var(--durata-entrata) var(--curva-entrata) 240ms both paused; }
+.al-dash__colonna-13 { animation: alIn var(--durata-entrata) var(--curva-entrata) 240ms both; }
 /* Planner events component · column "Prossimi eventi" · default */
 /* Planner events component · row button · default */
 .al-bottone.al-bottone--riga.al-c-planner-eventi__griglia-5, .al-dash__griglia-8, .al-prog__griglia-1 { grid-template-columns: var(--z-44) minmax(0,1fr) auto; }

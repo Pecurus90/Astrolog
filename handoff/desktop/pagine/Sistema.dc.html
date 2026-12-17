@@ -416,9 +416,11 @@ class Component extends DCLogic {
       { n: 'Curve dei progetti (dopo l\u0027accento)', items: t.pal.slice(1).map((c, i) => ({ l: String(i + 2), c, h: c })) },
       { n: 'Luna e Sole', items: [['Luna, linea', AL.LUNA.line], ['disco', AL.LUNA.lit], ['ombra', AL.LUNA.dark], ['Sole', AL.SOLE]].map(([l, c]) => ({ l, c, h: c })) } ];
     fixed.forEach(g => g.items.forEach(i => { i.b = i.b || '0'; i.h = i.h ?? i.c; }));
+    // misura letta dal foglio: un testo di prova con la classe (i token --t-* sono meno delle classi)
+    const misura = c => { const s = document.createElement('span'); s.className = 'al-testo ' + c; s.hidden = true; document.body.appendChild(s); const f = getComputedStyle(s).fontSize; s.remove(); return f; };
     const type = [['numero-enorme', 'al-testo--numero-enorme', 'Numero protagonista', '6 ore'], ['numero-grande', 'al-testo--numero-grande', 'Numero di carta', '128 h 40'], ['numero', 'al-testo--numero', 'Titolo di pagina · numero di card', '1,4″'], ['titolo-grande', 'al-testo--titolo-grande', 'Titolo grande · numero medio', 'Meteo della notte'], ['titolo', 'al-testo--titolo', 'Titolo di carta', 'Progetti in corso'],
       ['grande', 'al-testo--grande', 'Valore nelle tessere · sottotitolo', '2,41″'], ['medio', 'al-testo--medio', 'Nome in evidenza', 'IC 1396'], ['testo', 'al-testo--testo', 'Testo', 'IC 1396 · banda stretta'], ['piccolo', 'al-testo--piccolo', 'Testo secondario', 'Previsione del 30 settembre, 18:05'], ['nota', 'al-testo--nota', 'Nota · riga sotto', 'di posa stanotte'], ['micro', 'al-testo--micro', 'Etichetta minima', 'transito']]
-      .map(([k, c, n, ex]) => ({ n, ex, cls: 'al-testo ' + c, spec: c + ' · ' + getComputedStyle(document.documentElement).getPropertyValue('--t-' + k).trim() }));
+      .map(([, c, n, ex]) => ({ n, ex, cls: 'al-testo ' + c, spec: c + ' · ' + misura(c) }));
     const sizes = [
       { n: 'Telaio', d: 'margine pagina 40 · interno 24', r: 'r-5' },
       { n: 'Carta', d: 'interno 28 (24 se stretta) · telefono 24 / 20', r: 'r-5' },
