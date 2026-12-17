@@ -91,7 +91,6 @@
   // (Claude Code, 23/10/2026: torna dopo la correzione sbagliata del 21/10). Una classe vale da SQM sopra il suo limite (strettamente: 19.50 e' Bortle 6, 21.25 e' Bortle 5): 1 da 21.99, 2 da 21.89, 3 da 21.69, 4 da 21.25,
   // 5 da 19.50, 6 da 18.94, 7 da 18.38, 8 da 17.80, 9 sotto. Il 4.5 di ASTAP (20.49–21.25) vale 5.
   const BORTLE = [[21.99, 1], [21.89, 2], [21.69, 3], [21.25, 4], [19.50, 5], [18.94, 6], [18.38, 7], [17.80, 8]];
-  const qn = (a, q) => { const b = a.slice().sort((x, y) => x - y); if (!b.length) return null; const i = (b.length - 1) * q, lo = Math.floor(i); return b[lo] + (b[Math.min(lo + 1, b.length - 1)] - b[lo]) * (i - lo); };
   const G = (e, t) => ({ e, s: e === 'neutra' ? '–' : ['✓', '!', '✕'][e], t });
   const MISURE = {
     // F: il limite del setup, due pixel per stella o la diffrazione (116/D, in mm), il maggiore
@@ -213,7 +212,6 @@
     // Tratti della notte: alt[i] altezza della Luna al passo i (15 minuti), passi di buio da i0 a i1 (escluso)
     tratti: (alt, fase, i0, i1) => { const out = []; for (let i = i0; i < i1; i++) { const k = ripresa(fase, alt[i]), l = out[out.length - 1]; if (l && l.tipo === k) l.b = i + 1; else out.push({ tipo: k, a: i, b: i + 1, fase }); } return out; },
     oreLarga: tr => tr.filter(s => s.tipo === 'larga').reduce((h, s) => h + (s.b - s.a) / 4, 0),
-    tipoNotte: tr => tr.length === 1 ? tr[0].tipo : 'mista',
     // La riga: "Banda larga 20:45–00:45 · poi solo banda stretta", "Tutta la notte banda larga". ora(i): l'orario del passo i
     frase: (tr, ora) => tr.length === 1 ? 'Tutta la notte ' + nome(tr[0], tr[0].fase)
       : tr.length === 2 ? cap(nome(tr[0], tr[0].fase)) + ' ' + ora(tr[0].a) + '–' + ora(tr[0].b) + ' · poi ' + nome(tr[1], tr[1].fase)

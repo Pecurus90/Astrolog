@@ -120,7 +120,7 @@ class Component extends DCLogic {
       noModel: is('modello senza notti') && model === 'ICON', seeKey: is('seeing senza chiave'), seeBad: is('seeing, chiave non valida'), seeMute: is('seeing, Meteoblue muto'), na: id => (id === 'visibilita' && is('visibilità non disponibile')) || (id === 'aerosol' && is('aerosol non disponibile')) || (id === 'jet' && is('jet stream non disponibile')),
       storia: is('sito con poca storia'), soleSu: is('sole sempre su'), senzaBuio: is('senza buio'), nonSiSa: is('nuvole incomplete'), invalid: is('risposta non valida'), modelFail: is('cambio del modello non riuscito'), seePart: is('seeing parziale'), seeNew: is('seeing, chiave appena messa') };
     const site = X.soleSu ? 'Capo Nord' : X.senzaBuio ? 'Oslo' : X.noSite ? null : 'Cima Ekar';
-    const signBox = k => k === '!' ? { sign: '!', sBg: t.warn, sFg: t.warnFg, sRing: 'transparent' } : { sign: '?', sBg: t.card2, sFg: t.text, sRing: t.line };
+    const signBox = k => ({ sign: k });
     let av = null;
     if (X.noSite) av = { ...signBox('?'), title: 'Sito predefinito mancante', text: 'La previsione richiede un sito predefinito.', act: 'Aggiungi sito' };
     else if (X.noTz) av = { ...signBox('!'), title: 'Fuso orario del sito non riconosciuto.', text: '', act: 'Modifica sito' };
@@ -324,12 +324,12 @@ class Component extends DCLogic {
         const cells = d.map((x, h) => ({ h: x == null ? '100%' : (mx === mn ? 55 : 25 + (x - mn) / (mx - mn) * 75) + '%', k: x == null ? 'mancante' : !inW(h) ? '' : lvK(lv(x, h)), op: hC == null || hC === h ? 1 : 0.35,
           on: () => set({ hover: h * 4 }), click: e => { e && e.stopPropagation && e.stopPropagation(); pinC(id, h); }, title: hh(h) + ' · ' + (x == null ? 'Non disponibile' : withU(id, x) + ' · ' + wordOf(id, lv(x, h)) + (id === 'condensa' && SOGc && SOGc[h] != null ? ' · soglia ' + AL.virg(SOGc[h], 1) + ' °C' : '')) }));
         let avc = null, st = '';
-        if (spec.nubi) avc = { ...signBox('?'), sBg: t.card, title: 'Sotto le nuvole non si misura.', text: 'Torna con il cielo sereno.', act: '', short: 'non si misura', stato: 'non si misura' };
+        if (spec.nubi) avc = { ...signBox('?'), title: 'Sotto le nuvole non si misura.', text: 'Torna con il cielo sereno.', act: '', short: 'non si misura', stato: 'non si misura' };
         const stima = N0.m && N0.m.jet && !X.na('jet') ? SO.seeingStima(+String(N0.m.jet.v).replace(',', '.')) : null;
-        if (id === 'seeing' && X.seeKey) avc = { ...signBox('?'), sBg: t.card, title: stima ? 'Seeing ' + stima + ' · stima dal vento in quota' : 'Il seeing richiede una chiave Meteoblue.', text: stima ? 'Serve la chiave Meteoblue.' : '', act: 'Apri le Impostazioni', short: stima ? stima + ' · stima dal vento in quota' : 'serve una chiave', stato: 'chiave' };
+        if (id === 'seeing' && X.seeKey) avc = { ...signBox('?'), title: stima ? 'Seeing ' + stima + ' · stima dal vento in quota' : 'Il seeing richiede una chiave Meteoblue.', text: stima ? 'Serve la chiave Meteoblue.' : '', act: 'Apri le Impostazioni', short: stima ? stima + ' · stima dal vento in quota' : 'serve una chiave', stato: 'chiave' };
         if (id === 'seeing' && X.seeBad) avc = { ...signBox('!'), title: 'Chiave Meteoblue non valida o scaduta.', text: '', act: 'Apri le Impostazioni', short: 'chiave non valida', stato: 'chiave non valida' };
-        if (id === 'seeing' && X.seeNew) avc = { ...signBox('?'), sBg: t.card, title: 'Seeing in arrivo da Meteoblue.', text: 'La chiave è salvata: il seeing arriva al prossimo giro.', act: '', short: 'in arrivo', stato: 'in arrivo' };
-        if (X.na(id)) avc = { ...signBox('?'), sBg: t.card, title: 'Non disponibile', text: 'Non arrivata: torna col prossimo aggiornamento.', act: '', short: 'non disponibile', stato: 'non disponibile' };
+        if (id === 'seeing' && X.seeNew) avc = { ...signBox('?'), title: 'Seeing in arrivo da Meteoblue.', text: 'La chiave è salvata: il seeing arriva al prossimo giro.', act: '', short: 'in arrivo', stato: 'in arrivo' };
+        if (X.na(id)) avc = { ...signBox('?'), title: 'Non disponibile', text: 'Non arrivata: torna col prossimo aggiornamento.', act: '', short: 'non disponibile', stato: 'non disponibile' };
         if (id === 'seeing' && X.seeMute) st = 'Ultimo aggiornamento del seeing non riuscito: dati precedenti.';
         const atH = hC != null && d[hC] != null, Lh = atH ? lv(d[hC]) : null;
         const pill = atH ? signOf(Lh) + ' ' + wordOf(id, Lh) + ' alle ' + hh(hC) : A.label;
@@ -567,7 +567,7 @@ class Component extends DCLogic {
     const noMouse = tel || (typeof matchMedia !== 'undefined' && matchMedia('(hover: none)').matches);
     const chartHint = !interactive ? '' : noMouse ? '' : 'Passa sul grafico per vedere un\u0027ora · frecce per spostarti, Esc per tornare alla notte';
     return { soleNo: SUN && !special && !X.loading && !av, pronto: true, chartHint, ripV: !SUN && !special && N0.rip ? N0.rip : null, SK,  modo, accento: this.props.accento, setModo: m => set({ modo: m }), site, protCols: X.soleSu ? 12 : 8, F, S, t, head, status, av, models, modelL: model, mmenu: this.state.mmenu, mmenuToggle: e => { e && e.preventDefault(); set({ mmenu: !this.state.mmenu }); },
-      tiles, hv, chart, bandKey, legend, scaleOpts, scaleP, pesa, facts, cards, cardsSub, cardsSubTel, extra, camp, telItems, protSpan: X.soleSu ? 'span 12' : 'span 8',
+      tiles, hv, chart, bandKey, legend, scaleOpts, scaleP, pesa, facts, cards, cardsSub, cardsSubTel, extra, camp, telItems,
       hvVal, tickHours, tickHoursTel, objOpts, cardsTitle, stripL, scaleCount };
   }
 }

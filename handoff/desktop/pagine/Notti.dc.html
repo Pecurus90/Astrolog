@@ -172,7 +172,7 @@ class Component extends DCLogic {
     n.sitoT = n.sito + (n.sitoF ? ' · ' + n.sitoF : '');
     const vai = (i, scorri) => e => { e && e.preventDefault(); const x = notti[i]; if (!x) return; if (x.id === N.id && e) { set({ det: true }); return; } set({ sel: x.id, mese: x.mk });
       if (scorri && this._notte) requestAnimationFrame(() => { const r = this._notte.getBoundingClientRect(); window.scrollBy({ top: r.top - 84, behavior: 'smooth' }); }); };
-    const nav = { prima: vai(si + 1), dopo: vai(si - 1), primaNo: si >= notti.length - 1 ? 'true' : undefined, dopoNo: si <= 0 ? 'true' : undefined, primaOp: si >= notti.length - 1 ? 0.35 : 1, dopoOp: si <= 0 ? 0.35 : 1 };
+    const nav = { prima: vai(si + 1), dopo: vai(si - 1), primaNo: si >= notti.length - 1 ? 'true' : undefined, dopoNo: si <= 0 ? 'true' : undefined };
 
     const CAT = window.ALcat;
     // Righe dell'elenco
@@ -242,14 +242,14 @@ class Component extends DCLogic {
     // Telefono: A settimana (il mese si apre), B striscia delle notti (il calendario si apre)
     const tc = { A: varA, B: !varA, aperto: calAp ? 'true' : 'false', chev: calAp ? '▴' : '▾', sub: cal.sub,
       bottone: calAp ? 'Solo la settimana' : cal.titolo, sett: varA && !calAp, mese: calAp, lista: S.list && varA,
-      pad: varA ? 'var(--z-14) var(--z-14) var(--s-5)' : 'var(--s-5) 0 var(--z-18)', hpad: varA ? '0' : '0 var(--s-5)', gpad: varA ? '0' : '0 var(--z-14)',
+      pad: varA ? 'var(--z-14) var(--z-14) var(--s-5)' : 'var(--s-5) 0 var(--z-18)',
       toggle: e => { e.preventDefault(); set({ calAperto: !calAp, mese: null, filAperto: false }); } };
     const strip = (F.desk ? notti.slice(0, 7).map((x, i) => i) : visti).map(i => { const x = notti[i]; const c = cielo(x), prima = F.desk ? i - 1 : visti[visti.indexOf(i) - 1], primaDelMese = prima == null || prima < 0 || notti[prima].mk !== x.mk, ml = primaDelMese ? MESI[x.m - 1] : ''; return { day: x.dow.slice(0, 3) + ' ' + x.d, tagS: ml, tag: ml, tend: false, sel: x.id === N.id,
       esito: c.e >= 0 ? c.e : 'ignoto', pillT: x.met.a ? 'in arrivo' : x.met.fuso ? 'senza fuso' : c.pillT, rip: ripDi(x), hours: x.ore != null ? fh(x.ore) : 'senza durata', range: sitoV(x.sito), cells: [], on: vai(i) }; });
 
     const filAp = !!this.state.filAperto, nAtt = (q ? 1 : 0) + Object.values(FS).reduce((a, v) => a + (v ? v.length : 0), 0);
-    Object.assign(tc, { filAperto: filAp, filAp: filAp ? 'true' : 'false', filN: nAtt ? String(nAtt) : '', filBg: nAtt ? t.hPill : t.card2, filFg: nAtt ? t.hPillFg : t.text,
-      filT: e => { e.preventDefault(); set({ filAperto: !filAp, calAperto: false }); }, subT: attivi ? visti.length + (visti.length === 1 ? ' notte' : ' notti') + ' con questi criteri' : '',
+    Object.assign(tc, { filAperto: filAp, filAp: filAp ? 'true' : 'false', filN: nAtt ? String(nAtt) : '', filFg: nAtt ? t.hPillFg : t.text,
+      filT: e => { e.preventDefault(); set({ filAperto: !filAp, calAperto: false }); },
       meseL: calAp ? cal.titolo : 'Mese · ' + cal.titolo, corpo: calAp || filAp || !visti.length,
       mostra: visti.length ? 'Mostra ' + visti.length + (visti.length === 1 ? ' notte' : ' notti') : 'Nessuna notte', vuota: !visti.length });
     const pistaN = strip.map(x => ({ l: x.day, ore: x.hours, selA: x.sel ? 'true' : 'false', fw: x.sel ? 600 : 500, bg: x.sel ? t.accent : 'transparent', fg: x.sel ? t.hPillFg : t.text, aria: x.day + ' ' + (x.tag || '') + ', ' + x.hours + ', ' + x.range, on: x.on }));

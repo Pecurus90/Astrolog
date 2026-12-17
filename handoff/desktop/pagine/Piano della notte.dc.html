@@ -666,8 +666,8 @@ class Component extends DCLogic {
       : { s: '?', t: 'senza previsione', bg: t.card2, fg: t.text, sub: H(buio) + ' di buio' };
     const sitoT = sito ? (buioNo ? 'Sito di prova a 51° N' : 'Cima Ekar') : '';
     const vistaT = 'elenco';   // v30.1 (Marco): il telefono e' l'elenco della v28.4, la linea verticale e' uscita
-    const L = tel ? { linea: vistaT === 'linea', elenco: vistaT !== 'linea', f: 'telefono', tel: true, desk: false, etich: 'Piano della notte · telefono', gapC: 'al-spazio-4', pad: 'var(--s-6)', padV: 's-7 s-6', bh: 'var(--z-44)', bh2: 'var(--z-44)', bh3: 'var(--z-44)', th: Math.round(S * 0.9) + 'px' }
-      : { f: 'desktop', tel: false, desk: true, etich: 'Piano della notte', gapC: 'al-spazio-5', pad: 'var(--s-6) var(--s-6)', padV: 's-7 s-7', bh: 'var(--z-40)', bh2: 'var(--z-36)', bh3: 'var(--s-7)', th: '0px' };
+    const L = tel ? { linea: vistaT === 'linea', elenco: vistaT !== 'linea', f: 'telefono', tel: true, desk: false, etich: 'Piano della notte · telefono', gapC: 'al-spazio-4', pad: 'var(--s-6)', padV: 's-7 s-6', bh: 'var(--z-44)', bh3: 'var(--z-44)', th: Math.round(S * 0.9) + 'px' }
+      : { f: 'desktop', tel: false, desk: true, etich: 'Piano della notte', gapC: 'al-spazio-5', pad: 'var(--s-6) var(--s-6)', padV: 's-7 s-7', bh: 'var(--z-40)', bh3: 'var(--s-7)', th: '0px' };
     const fo = this.state.foglio, foglio = { on: tel && (fo === 'proposte' || (fo === 'blocco' && !!ed)), prop: fo === 'proposte', blocco: fo === 'blocco' && !!ed, titolo: fo === 'proposte' ? 'Cosa si fa stanotte' : ed ? ed.n : '', chiudi: e => { prev(e); set({ foglio: null, sel: fo === 'blocco' ? null : sel }); } };
     const g = this.state.ghost;
     return { pronto: true, t, L, modo, accento: p.accento, setModo: m => set({ modo: m }), senzaSito: !sito && !['caricamento', 'errore'].includes(stato), conSito: sito && (!['caricamento', 'errore'].includes(stato) || !!this.state.riprovato), carica: stato === 'caricamento' && !this.state.riprovato, errP: stato === 'errore' && !this.state.riprovato, riprovaP: () => set({ riprovato: true }),

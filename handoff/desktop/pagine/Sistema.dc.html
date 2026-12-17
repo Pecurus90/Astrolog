@@ -446,7 +446,6 @@ class Component extends DCLogic {
       { n: 'Impostazioni', d: 'azioni rapide; il selettore dei temi sta in Tutte le impostazioni', items: [
         { l: 'Scansiona', s: 'ultima scansione oggi, 07:12', d: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4' }, { l: 'Modo automatico', s: 'scuro dal tramonto all\u0027alba', d: 'M12 3a9 9 0 1 0 0 18V3z' }, { l: 'Tutte le impostazioni', s: 'siti, tema, cartelle, servizi', d: IC.imp }] } ];
     menus.forEach(m => m.items.forEach((i, k) => { i.bg = k === 0 ? t.card2 : 'transparent'; }));
-    const tn = (on) => [['Dashboard', IC.dash], ['Notti', IC.notti], ['Archivio', IC.arch], ['Meteo', IC.met], ['Altro', IC.altro]].map(([l, d], i) => ({ l, d, bg: i === on ? t.card2 : 'transparent', fg: i === on ? t.text : t.muted }));
     const telAltro = [['Progetti', IC.proj], ['Statistiche', IC.stat], ['Planner', IC.carta], ['Attrezzatura', IC.attr], [dk ? 'Passa al modo chiaro' : 'Passa al modo scuro', modeIcon], ['Impostazioni', IC.imp]].map(([l, d]) => ({ l, d }));
     const frameRules = [
       'La barra non cambia da una pagina all\u0027altra: cambia solo la voce accesa (aria-current).',
@@ -500,7 +499,7 @@ class Component extends DCLogic {
     const elencoEs = [{ l: 'RedCat 51 · ASI 2600MM', sub: 'mono · ruota 7 filtri', sel: true }, { l: 'Esprit 100 · ASI 533MC', sub: 'a colori · senza ruota' }];
     const cieloEs = [{ l: 'Costellazioni', sel: true, pallino: 'var(--accento)' }, { l: 'Via Lattea', pallino: 'transparent', pallinoBordo: 'var(--z-1-5) solid var(--tenue)' }, { l: 'Nomi', sel: true, pallino: 'var(--accento)' }];
     const anelloSeg = FD.map((v, j) => ({ v, c: fcol[j] }));
-    return { contEs, contEs2, elencoEs, cieloEs, anelloSeg, ap, mfOn, mfExp, mfL, mfToggle, pronto: true, modo, accento, pillRows, tipRows, frameRef: this.frameRef, zoom: this.state.zoom, t, modoL: modo, accL: accento, combos, toks, contrast, cMinL, fixed, type, sizes, modeIcon, navDesk, cols, menus, navTel: tn(0), navTelAltro: tn(4), telAltro, frameRules,
+    return { contEs, contEs2, elencoEs, cieloEs, anelloSeg, ap, mfOn, mfExp, mfL, mfToggle, pronto: true, modo, accento, pillRows, tipRows, frameRef: this.frameRef, zoom: this.state.zoom, t, modoL: modo, accL: accento, combos, toks, contrast, cMinL, fixed, type, sizes, modeIcon, navDesk, cols, menus, telAltro, frameRules,
       esiti, seg1, seg2, pilF, pilL, pilS, skEs, modEs, calLuna, calBuone, calNotti, filEs, filEs2, filT: 'L · R · G · B · Filtro non indicato', filGr, meteoEx, segs, months, missing, legend, bandKey };
   }
 }

@@ -4,7 +4,7 @@
 (function () {
   // I colori del modo e dell'accento sono del foglio (data-modo, data-accento sull'involucro): qui solo i nomi
   const BASE = { page: 'var(--pagina)', frame: 'var(--telaio)', card: 'var(--carta)', card2: 'var(--carta-2)', line: 'var(--linea)', text: 'var(--testo)', muted: 'var(--tenue)', navOn: 'var(--nav-su)', navOnFg: 'var(--nav-su-testo)',
-    hBg: 'var(--prot-fondo)', hFg: 'var(--prot-testo)', hMu: 'var(--prot-tenue)', hTrack: 'var(--prot-traccia)', tipBg: 'var(--riquadro-fondo)', tipFg: 'var(--riquadro-testo)', sparkOff: 'var(--barretta-spenta)', track: 'var(--traccia)',
+    hFg: 'var(--prot-testo)', hMu: 'var(--prot-tenue)', hTrack: 'var(--prot-traccia)', tipBg: 'var(--riquadro-fondo)', sparkOff: 'var(--barretta-spenta)', track: 'var(--traccia)',
     pills: [['var(--buono-fondo)', 'var(--buono-testo)'], ['var(--incerto-fondo)', 'var(--incerto-testo)'], ['var(--non-adatto-fondo)', 'var(--non-adatto-testo)']], warn: 'var(--avviso)', bad: 'var(--male)',
     pal: ['var(--setup-2)', 'var(--setup-3)', 'var(--setup-4)', 'var(--setup-5)'], pl: ['var(--pianeta-0)', 'var(--pianeta-1)', 'var(--pianeta-2)', 'var(--pianeta-3)', 'var(--pianeta-4)', 'var(--pianeta-5)', 'var(--pianeta-6)'], band: { c: 'var(--banda-colore)', o: ['var(--banda-0)', 'var(--banda-1)', 'var(--banda-2)', 'var(--banda-3)', 'var(--banda-4)'] },
     tipi: { exo: 'var(--tipo-exo)', ecl: 'var(--tipo-ecl)', var: 'var(--tipo-var)', aavso: 'var(--tipo-aavso)', neo: 'var(--tipo-neo)', sn: 'var(--tipo-sn)', cometa: 'var(--tipo-cometa)', evento: 'var(--tipo-evento)' }, FC: ['var(--filtro-0)', 'var(--filtro-1)', 'var(--filtro-2)', 'var(--filtro-3)', 'var(--filtro-4)', 'var(--filtro-5)', 'var(--filtro-6)', 'var(--filtro-7)', 'var(--filtro-8)', 'var(--filtro-9)'], spot: 'var(--macchia)',
@@ -52,9 +52,9 @@
   const formatoScelto = () => 'desktop';
   const telefono = () => false;
   window.AL = { tema, formatoScelto, telefono, ACCENTI: ACC, PREDEFINITO, rgba, hexDi, FD, tinta, linea, tratteggio, lunaD, num, virg, ore, al,
-    LUNA: { dark: 'var(--luna-scura)', lit: 'var(--luna-chiara)', line: 'var(--luna-linea)' }, SOLE: 'var(--sole)', BIANCO: 'var(--bianco)', CORNICE_TEL: 'var(--cornice-telefono)', NERO: 'var(--nero)',
+    LUNA: { dark: 'var(--luna-scura)', lit: 'var(--luna-chiara)', line: 'var(--luna-linea)' }, SOLE: 'var(--sole)', BIANCO: 'var(--bianco)', NERO: 'var(--nero)',
     // Il cielo disegnato (Planner, PlannerSolare, PlannerEventi): fissi, sul fondo --cielo
-    CIELO_D: { testo: 'var(--cielo-testo)', accento: 'var(--cielo-accento)', stella: 'var(--cielo-stella)', orizzonte: 'var(--cielo-orizzonte)', traccia: 'var(--cielo-traccia)', segno: 'var(--cielo-segno)', disco: 'var(--cielo-disco)', discoBordo: 'var(--cielo-disco-bordo)', lunaEclisse: 'var(--cielo-luna-eclisse)', lunaBordo: 'var(--cielo-luna-bordo)', eclisse: 'var(--cielo-eclisse)', penombra: 'var(--cielo-penombra)', anelli: 'var(--cielo-anelli)', anelliChiari: 'var(--cielo-anelli-chiari)', macchia: 'var(--cielo-macchia)' },
+    CIELO_D: { testo: 'var(--cielo-testo)', accento: 'var(--cielo-accento)', stella: 'var(--cielo-stella)', orizzonte: 'var(--cielo-orizzonte)', traccia: 'var(--cielo-traccia)', segno: 'var(--cielo-segno)', disco: 'var(--cielo-disco)', lunaEclisse: 'var(--cielo-luna-eclisse)', lunaBordo: 'var(--cielo-luna-bordo)', eclisse: 'var(--cielo-eclisse)', penombra: 'var(--cielo-penombra)', anelli: 'var(--cielo-anelli)', anelliChiari: 'var(--cielo-anelli-chiari)', macchia: 'var(--cielo-macchia)' },
     CORPI: { mercurio: 'var(--corpo-mercurio)', venere: 'var(--corpo-venere)', marte: 'var(--corpo-marte)', giove: 'var(--corpo-giove)', saturno: 'var(--corpo-saturno)', urano: 'var(--corpo-urano)', nettuno: 'var(--corpo-nettuno)' },
     SEGNI: ['✓', '!', '✕'], PAROLE: ['buona', 'incerta', 'non adatta'] };
 })();

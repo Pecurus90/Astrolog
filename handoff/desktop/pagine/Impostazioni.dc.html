@@ -267,7 +267,7 @@ class Component extends DCLogic {
     // Generale: nome
     const IMP = ALsoglie.imp, nomeV = this.state.nome ?? (IMP.get('generale.nome') || 'Elena'), nm = nomeV.trim();
     const nomeS = IMP.get('generale.nome') || 'Elena', camb = !!nm && nm !== nomeS && !this.state.nomeOk;
-    const nome = { cambiato: camb, padR: camb ? 'var(--z-92)' : 'var(--z-14)', v: nomeV, on: e => set({ nome: e.target.value, nomeOk: false }), fatto: this.state.nomeOk, dis: nm ? 'false' : 'true',
+    const nome = { cambiato: camb, v: nomeV, on: e => set({ nome: e.target.value, nomeOk: false }), fatto: this.state.nomeOk, dis: nm ? 'false' : 'true',
       salva: e => { prev(e); if (nm) { IMP.set('generale.nome', nm); set({ nomeOk: true }); } } };
 
     // Siti (v67, brief 9.1): elenco, Aggiungi per nome o coordinate, altitudine e fuso con la provenienza, Rinomina, Elimina (non con notti), le quattro vie del cielo, il Bortle misurato. Dati simulati.
