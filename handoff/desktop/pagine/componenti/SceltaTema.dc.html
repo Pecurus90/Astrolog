@@ -18,7 +18,7 @@
 <span class="al-testo al-testo--testo al-testo--forte" id="st-acc">Accento</span>
 <span class="al-comune__centro-2 al-c-scelta-tema__blocco-1" role="radiogroup" aria-labelledby="st-acc" data-formato="{{ fmt }}"><sc-for list="{{ accenti }}" as="a" hint-placeholder-count="5"><a class="{{ a.cls }}" href="#" role="radio" aria-checked="{{ a.sel }}" onClick="{{ a.on }}">
 <span class="al-c-scelta-tema__riga-4" aria-hidden="true" data-modo="{{ a.modo }}" data-accento="{{ a.acc }}"><span class="al-c-scelta-tema__riga-5 al-c-scelta-tema__blocco-2"><span class="al-comune__tondo-7 al-c-scelta-tema__blocco-3"></span><span class="al-pillola al-pillola--scelta al-pillola--piccola">Avanti</span></span></span>
-<span class="al-riga al-spazio-3 al-riducibile"><span class="al-c-scelta-tema__tondo-2 al-testo al-testo--nota al-testo--forte" aria-hidden="true">{{ a.sp }}</span><span class="al-riducibile al-testo al-testo--piccolo al-c-scelta-tema__nome">{{ a.l }}</span></span>
+<span class="al-riga al-spazio-3 al-riducibile"><span class="al-c-scelta-tema__tondo-2 al-testo al-testo--nota al-testo--forte" aria-hidden="true">{{ a.sp }}</span><span class="al-riducibile al-testo al-testo--piccolo">{{ a.l }}</span></span>
 </a></sc-for></span>
 </div>
 <sc-if value="{{ piede }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ piede }}</span></sc-if>

@@ -31,7 +31,7 @@ class Component extends DCLogic {
     const mesi = src.map(m => ({ l: m.l, c: m.c || m.l[0], tag: tel ? '' : (m.tag || ''), g: m.prima != null, gh: m.prima != null ? alt(m.prima) : '0%',
       h: m.futuro ? '40%' : m.ore == null ? '0%' : alt(m.ore), st: m.futuro ? 'futuro' : m.corrente ? 'corrente' : 'passato' }));
     const tot = src.reduce((a, m) => a + (m.ore || 0), 0);
-    return { pronto: true, t, fmt: tel ? 'telefono' : 'desktop', cls: 'al-mesi' + (tel ? ' al-mesi--tel' : ''), mesi, legenda: conPrima && !tel, anno: p.anno ?? '2026', annoPrima: p.annoPrima ?? '2025', confronto: p.confronto ?? 'fino a settembre', diff: p.diff ?? '+18%',
+    return { pronto: true, t, fmt: tel ? 'telefono' : 'desktop', cls: 'al-mesi', mesi, legenda: conPrima && !tel, anno: p.anno ?? '2026', annoPrima: p.annoPrima ?? '2025', confronto: p.confronto ?? 'fino a settembre', diff: p.diff ?? '+18%',
       aria: p.aria || 'Ore di posa per mese: ' + Math.round(tot) + ' ore' };
   }
 }

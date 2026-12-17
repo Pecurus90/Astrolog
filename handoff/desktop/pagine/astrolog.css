@@ -3864,7 +3864,7 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 /* Archive · row · has */
 /* Archive Search · object card link · keyboard focus */
 /* Button · on state · default */
-.al-arch__riga:has(.al-esteso:focus-visible), .al-ric__carta-apri:has(.al-esteso:focus-visible), .al-attr__colonna-12[data-aperto="true"], .al-attr__colonna-24[data-aperto="true"], .al-bottone[data-acceso="true"], .al-c-misure-frame__centro-2[aria-pressed="true"], .al-c-modulo__colonna-1[data-ctx="dentro"], .al-c-misure-frame__strato-3, .al-conf__colonna-16, .al-misure__colonna-12--acceso { box-shadow: inset 0 0 0 var(--s-1) var(--accento); }
+.al-arch__riga:has(.al-esteso:focus-visible), .al-ric__carta-apri:has(.al-esteso:focus-visible), .al-attr__colonna-12[data-aperto="true"], .al-attr__colonna-24[data-aperto="true"], .al-bottone[data-acceso="true"], .al-c-misure-frame__centro-2[aria-pressed="true"], .al-c-modulo__colonna-1[data-ctx="dentro"], .al-c-misure-frame__strato-3, .al-conf__colonna-16, .al-misure__colonna-12--acceso, .al-bottone.al-imp__aggiungi[aria-pressed="true"] { box-shadow: inset 0 0 0 var(--s-1) var(--accento); }
 .al-c-carta__blocco-1[data-anello="linea"], .al-conf__giro, .al-plan__tondo-26 { box-shadow: inset 0 0 0 var(--s-1) var(--linea); }
 .al-imp__oz-voce[aria-current="true"] { box-shadow: inset var(--z-3) 0 0 var(--accento); }
 .al-dash__griglia-8.al-dash__passo { padding: var(--s-1) var(--s-6) var(--s-3); }
@@ -4122,14 +4122,14 @@ select.al-tendina { box-shadow: inset 0 0 0 var(--z-1) var(--linea); background-
 .al-mappa__tu { background: var(--mappa-tu); box-shadow: 0 0 0 var(--z-3) var(--bianco), 0 0 0 var(--z-10) var(--mappa-tu-alone); }
 /* States the boards never render: the look of the Design sheet, kept (plan 44.3.2.8.1) */
 .al-sel__tondo-5:focus-visible { box-shadow: none; outline: var(--s-1) solid currentColor; outline-offset: var(--z-3); }
-.al-sel__tondo-5--pericolo { color: var(--male); box-shadow: inset 0 0 0 var(--s-1) var(--male); }
-.al-sel__tondo-5--pericolo[aria-pressed="true"] { background: var(--non-adatto-fondo); color: var(--non-adatto-testo); box-shadow: inset 0 0 0 var(--s-1) transparent; }
-.al-sel__tondo-5--tieni { color: var(--testo); box-shadow: inset 0 0 0 var(--s-1) var(--testo); }
-.al-sel__tondo-5--tieni[aria-pressed="true"] { background: var(--buono-fondo); color: var(--buono-testo); box-shadow: inset 0 0 0 var(--s-1) transparent; }
-.al-sel__tondo-5--su-immagine.al-sel__tondo-5--pericolo:not([aria-pressed="true"]) { color: var(--immagine-male); }
-.al-sel__tondo-5--su-immagine.al-sel__tondo-5--tieni:not([aria-pressed="true"]) { color: var(--su-immagine); box-shadow: inset 0 0 0 var(--s-1) var(--su-immagine); }
-.al-bottone.al-imp__aggiungi[aria-pressed="true"] { box-shadow: inset 0 0 0 var(--s-1) var(--accento); font-weight: 600; }
-.al-avvio__nome[data-stato="ora"] { font-weight: 600; }
+.al-sel__tondo-5--pericolo { --tondo-5: var(--male); --tondo-5-fondo: var(--non-adatto-fondo); --tondo-5-premuto: var(--non-adatto-testo); }
+.al-sel__tondo-5--tieni { --tondo-5: var(--testo); --tondo-5-fondo: var(--buono-fondo); --tondo-5-premuto: var(--buono-testo); }
+.al-sel__tondo-5--su-immagine.al-sel__tondo-5--pericolo { --tondo-5-testo: var(--immagine-male); }
+.al-sel__tondo-5--su-immagine.al-sel__tondo-5--tieni { --tondo-5: var(--su-immagine); box-shadow: inset 0 0 0 var(--s-1) var(--tondo-5); }
+.al-sel__tondo-5--pericolo, .al-sel__tondo-5--tieni { color: var(--tondo-5-testo, var(--tondo-5)); box-shadow: inset 0 0 0 var(--s-1) var(--tondo-5); }
+.al-sel__tondo-5--pericolo[aria-pressed="true"], .al-sel__tondo-5--tieni[aria-pressed="true"] { background: var(--tondo-5-fondo); color: var(--tondo-5-premuto); box-shadow: inset 0 0 0 var(--s-1) transparent; }
+.al-bottone.al-imp__aggiungi[aria-pressed="true"], .al-avvio__nome[data-stato="ora"] { font-weight: 600; }
+.al-bottone.al-sel__sb--acceso { background: var(--riquadro-testo); color: var(--riquadro-fondo); }
 .al-mappa__freccia { text-shadow: 0 0 var(--z-3) var(--bianco), 0 0 var(--z-3) var(--bianco); transform: rotate(var(--fr-angolo)); }
 }
 @layer telefono {

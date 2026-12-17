@@ -27,7 +27,7 @@
 <section class="al-conf__fin" aria-labelledby="s-arch">
 <h2 class="al-misure__blocco-4 al-testo al-testo--grande al-testo--forte" id="s-arch">Archivio · le misure della produzione</h2>
 <article class="al-misure__colonna-4">
-<div class="al-comune__colonna-10"><span class="al-misure__testo-2 al-testo al-testo--titolo-grande al-testo--forte">M 31</span>
+<div class="al-comune__colonna-10"><span class="al-testo al-testo--titolo-grande al-testo--forte">M 31</span>
 <dc-import name="componenti/PillolaScelta" ruolo="radio" classe="al-misure__scelta al-scelta--sottili" opzioni="{{ prodP }}" etichetta="Produzione" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import>
 <span class="al-testo al-testo--testo al-testo--tenue">{{ A.su }}</span></div>
 <div class="al-comune__centro-2 al-misure__centro-1--produzione"><sc-for list="{{ A.righe }}" as="r" hint-placeholder-count="3"><div class="al-misure__colonna-6 al-interno">
@@ -48,7 +48,7 @@
 <article class="al-misure__colonna-7">
 <div class="al-comune__centro-2 al-misure__centro-1--cielo"><sc-for list="{{ Q }}" as="q" hint-placeholder-count="8"><div class="al-misure__colonna-8 al-interno">
 <span class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue"><span class="al-comune__tondo-3 al-misure__blocco-1" aria-hidden="true" style="--misure-background:{{ q.dot }};--misure-border:{{ q.bd }}"></span>{{ q.f }}</span>
-<sc-if value="{{ q.v }}" hint-placeholder-val="{{ true }}"><span class="al-misure__testo-8 al-testo al-testo--grande">{{ q.v }}</span></sc-if>
+<sc-if value="{{ q.v }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--grande">{{ q.v }}</span></sc-if>
 <sc-if value="{{ q.manca }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import>{{ q.manca }}</span></sc-if>
 <sc-if value="{{ q.tag }}" hint-placeholder-val="{{ false }}"><span class="al-misure__pillola-1 al-testo al-testo--nota al-testo--forte">{{ q.tag }}</span></sc-if>
 <sc-if value="{{ q.n }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--piccolo al-testo--tenue">{{ q.n }}</span></sc-if>
@@ -79,14 +79,14 @@
 <article class="al-misure__colonna-11">
 <span class="al-testo al-testo--piccolo al-testo--tenue">Impostazioni · il sito</span>
 <span class="al-testo al-testo--medio al-testo--forte">Cima Ekar</span>
-<span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-misure__testo-12 al-testo al-testo--numero-enorme">{{ BT.n }}</span><span class="al-testo al-testo--testo">Bortle</span></span>
+<span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-testo al-testo--numero-enorme">{{ BT.n }}</span><span class="al-testo al-testo--testo">Bortle</span></span>
 <span class="al-testo al-testo--testo al-testo--tenue">{{ BT.da }}</span>
 <sc-if value="{{ BT.sqm }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--testo">SQM 19,6 · mediana di 34 notti in 9 mesi</span></sc-if>
 </article>
 <article class="al-misure__colonna-11">
 <span class="al-testo al-testo--piccolo al-testo--tenue">Impostazioni · dati scarsi</span>
 <span class="al-testo al-testo--medio al-testo--forte">Passo Coe</span>
-<span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-misure__testo-12 al-testo al-testo--numero-enorme">3</span><span class="al-testo al-testo--testo">Bortle</span></span>
+<span class="al-riga al-riga--base al-a-capo al-spazio-3"><span class="al-testo al-testo--numero-enorme">3</span><span class="al-testo al-testo--testo">Bortle</span></span>
 <span class="al-testo al-testo--testo al-testo--tenue">scritto a mano</span>
 <span class="al-riga al-riga--estesa al-spazio-2" role="img" aria-label="2 mesi misurati sugli ultimi 12"><sc-for list="{{ BT.mesi }}" as="x" hint-placeholder-count="12"><span class="{{ x.cls }}"></span></sc-for></span>
 <span class="al-testo al-testo--testo">Servono notti in almeno 4 mesi, senza buchi di oltre 3: finora 4 notti in 2 mesi.</span>

@@ -35,7 +35,7 @@ class Component extends DCLogic {
     const s = ok ? { segno: '✓', cls: 'al-segno al-segno--buona' } : q ? { segno: '?', cls: 'al-segno al-segno--neutra' } : { segno: '!', cls: 'al-segno al-segno--avviso' };
     const v = { paginaDesk: tipo === 'pagina' && !tel, paginaTel: tipo === 'pagina' && tel, bloccoDesk: tipo === 'blocco' && !tel, bloccoTel: tipo === 'blocco' && tel, rigaDesk: tipo === 'riga' && !tel, rigaTel: tipo === 'riga' && tel, vuoto: tipo === 'vuoto' };
     // v110 · tipo "vuoto": lo stato vuoto di un elenco o di una carta (titolo, testo, azione facoltativa), senza segno
-    return { pronto: true, t, s, v, vcls: 'al-vuoto' + (tel ? ' al-vuoto--tel' : ''), titolo: p.titolo ?? 'Meteo non raggiungibile', testo: p.testo ?? '', azione: p.azione ?? '', onAzione: p.onAzione || (p.href ? undefined : (e => e.preventDefault())), hrefA: p.href || '#', azione2: p.azione2 || '', href2: p.href2 || '#', azioniV: !!(p.azione || p.azione2),
+    return { pronto: true, t, s, v, vcls: 'al-vuoto', titolo: p.titolo ?? 'Meteo non raggiungibile', testo: p.testo ?? '', azione: p.azione ?? '', onAzione: p.onAzione || (p.href ? undefined : (e => e.preventDefault())), hrefA: p.href || '#', azione2: p.azione2 || '', href2: p.href2 || '#', azioniV: !!(p.azione || p.azione2),
       colC: p.colonne ?? 12 };
   }
 }

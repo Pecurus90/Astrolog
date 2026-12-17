@@ -50,14 +50,14 @@
 <sc-if value="{{ CAL.on }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/CalendarioNotti" tipo="luna" anno="2026" mese="9" giorni="{{ CAL.giorni }}" buone="{{ CAL.buone }}" buoneL="{{ CAL.leg }}" sub="{{ CAL.sub }}" primaNo="{{ true }}" dopoNo="{{ true }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,360px"></dc-import></sc-if>
 </div>
 <div class="al-colonna al-spazio-5 al-riducibile">
-<div class="al-colonna al-spazio-2"><span class="al-sel__testo-9 al-testo al-testo--numero al-testo--forte">{{ RS.tit }}</span><span class="al-testo al-testo--testo al-testo--tenue">{{ RS.sub }}</span></div>
+<div class="al-colonna al-spazio-2"><span class="al-testo al-testo--numero al-testo--forte">{{ RS.tit }}</span><span class="al-testo al-testo--testo al-testo--tenue">{{ RS.sub }}</span></div>
 <sc-if value="{{ RS.az }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ RS.az.on }}" class="al-bottone al-bottone--pieno al-sel__blocco-5">{{ RS.az.l }}</button></sc-if>
 <sc-if value="{{ PC }}" hint-placeholder-val="{{ false }}"><div class="al-sel__centro-2"><dc-import name="componenti/Avanzamento" percento="{{ PC.pp }}" testo="{{ PC.pctS }}" fatte="{{ PC.fatteS }}" obiettivo="{{ PC.obS }}" aria="{{ PC.aria }}" filtri="{{ PC.fil }}" nota="{{ PC.via }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,190px"></dc-import></div></sc-if>
 <sc-for list="{{ RS.blocchi }}" as="b" hint-placeholder-count="1"><div class="al-sel__colonna-10 al-separato">
 <span class="al-sel__blocco-6 al-testo al-testo--testo al-testo--forte">{{ b.n }}</span>
 <sc-for list="{{ b.righe }}" as="r" hint-placeholder-count="2"><div class="al-sel__griglia-1">
 <span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><span class="al-sel__tondo-1 al-sel__blocco-1" aria-hidden="true" style="--sel-background:{{ r.dot }};--sel-border:{{ r.bd }}"></span>{{ r.f }}</span>
-<span class="al-sel__testo-10 al-testo al-testo--testo">{{ r.fr }}</span>
+<span class="al-testo al-testo--testo">{{ r.fr }}</span>
 <span class="al-sel__riga-4"><b class="al-testo al-testo--grande">{{ r.ore }}</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ r.di }}</span></span>
 </div></sc-for>
 </div></sc-for>
@@ -154,7 +154,7 @@
 <div class="al-sel__colonna-16" role="group" aria-label="Le soglie">
 <div class="al-sel__riga-22">
 <span class="al-comune__riga-61"><b class="al-testo al-testo--medio al-testo--forte">Scarta i frame con…</b><span class="al-testo al-testo--piccolo al-testo--tenue">{{ TB.tot }}</span></span>
-<span class="al-riga al-a-capo al-spazio-3"><sc-if value="{{ TB.setups }}" hint-placeholder-val="{{ false }}"><select key="{{ TB.corT.v }}" defaultValue="{{ TB.corT.v }}" onChange="{{ TB.corT.on }}" aria-label="Setup" class="al-tendina al-tendina--tondo al-sel__tendina"><sc-for list="{{ TB.corT.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></sc-if><sc-if value="{{ TB.stato }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="avviso" segno="!" testo="modifiche da applicare" classe="al-sel__pillola-3" modo="{{ modo }}" accento="{{ accento }}" hint-size="180px,22px"></dc-import></sc-if><button type="button" onClick="{{ TB.applica }}" aria-disabled="{{ TB.appNo }}" class="al-bottone al-bottone--pieno">{{ TB.appL }}</button></span>
+<span class="al-riga al-a-capo al-spazio-3"><sc-if value="{{ TB.setups }}" hint-placeholder-val="{{ false }}"><select key="{{ TB.corT.v }}" defaultValue="{{ TB.corT.v }}" onChange="{{ TB.corT.on }}" aria-label="Setup" class="al-tendina al-tendina--tondo al-sel__tendina"><sc-for list="{{ TB.corT.o }}" as="x" hint-placeholder-count="2"><option value="{{ x.v }}">{{ x.l }}</option></sc-for></select></sc-if><sc-if value="{{ TB.stato }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="avviso" segno="!" testo="modifiche da applicare" modo="{{ modo }}" accento="{{ accento }}" hint-size="180px,22px"></dc-import></sc-if><button type="button" onClick="{{ TB.applica }}" aria-disabled="{{ TB.appNo }}" class="al-bottone al-bottone--pieno">{{ TB.appL }}</button></span>
 </div>
 <sc-for list="{{ TB.righe }}" as="r" hint-placeholder-count="5"><div class="al-sel__centro-5 al-separato al-separato--riga">
 <dc-import name="componenti/PillolaScelta" forma="interruttore" opzioni="{{ r.sw }}" formato="{{ fmt }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="150px,44px"></dc-import>
@@ -515,7 +515,7 @@ class Component extends DCLogic {
     VF.forEach((f, i) => { const x = cx(i), k = ST[f.id].k, va = getM(mis, f), on = f.id === s.hov, cu = curF && f.id === curF.id, sl = !!s.sel[f.id], esc = k === 'escm' || k === 'escr', nuova = !ordV && (i === 0 || VF[i - 1].n !== f.n);
       if (nuova) { if (i) sep.push({ x: (x0 + slot * i).toFixed(1) }); const xg = x0 + slot * i, lab = A.NOTTI[f.ni].n, pr = gl[gl.length - 1]; if (!pr || xg - pr.xv > pr.l.length * 6.4 + 10) gl.push({ x: pc(xg, W), xv: xg, l: lab }); }
       if (on) hx = x.toFixed(1);
-      const mk = k === 'tenm' ? { d: circ(x, bot + 7, 2.2), cls: 'al-sel__segnetto al-sel__segnetto--tenuto' } : esc ? { d: 'M' + (x - 2.6).toFixed(1) + ' ' + (bot + 4.4) + 'l5.2 5.2m0 -5.2l-5.2 5.2', cls: 'al-sel__segnetto al-sel__segnetto--scartare' } : k === 'scart' ? { d: 'M' + (x - 3).toFixed(1) + ' ' + (bot + 7) + 'h6', cls: 'al-sel__segnetto al-sel__segnetto--scartata' } : null;
+      const mk = k === 'tenm' ? { d: circ(x, bot + 7, 2.2), cls: 'al-sel__segnetto al-sel__segnetto--tenuto' } : esc ? { d: 'M' + (x - 2.6).toFixed(1) + ' ' + (bot + 4.4) + 'l5.2 5.2m0 -5.2l-5.2 5.2', cls: 'al-sel__segnetto' } : k === 'scart' ? { d: 'M' + (x - 3).toFixed(1) + ' ' + (bot + 7) + 'h6', cls: 'al-sel__segnetto al-sel__segnetto--scartata' } : null;
       if (mk) marks.push(mk);
       if (va == null) { marks.push({ d: 'M' + (x - 2.5).toFixed(1) + ' ' + (bot - 6) + 'h5v5h-5z', cls: 'al-sel__segnetto al-sel__segnetto--non-misurato' }); return; }
       const y = Y(va), h = Math.max(bw, bot - y), acc = on || cu;
@@ -646,7 +646,7 @@ class Component extends DCLogic {
     if (SPO) Object.assign(ES, { spostaL: 'Spostamento in corso…', spostaNo: 'true', sposta: e => no(e), annulla: null });
     // La barra della selezione
     const selIds = V.filter(f => s.sel[f.id]).map(f => f.id), selSc = selIds.filter(k => s.scart[k]), selAlt = selIds.filter(k => !s.scart[k]), selMan = selAlt.filter(k => s.man[k]);
-    const SBb = (l, on, pieno) => ({ l, cls: 'al-sel__sb' + (pieno ? ' al-sel__sb--acceso' : ''), on: e => { no(e); on(); } });
+    const SBb = (l, on, pieno) => ({ l, cls: pieno ? 'al-sel__sb--acceso' : '', on: e => { no(e); on(); } });
     const SB = { on: selIds.length > 0, n: selIds.length + (selIds.length === 1 ? ' selezionato' : ' selezionati'), via: e => { no(e); set({ sel: {} }); },
       az: (selAlt.length ? [SBb('Scarta', () => { scarta(selAlt); set({ sel: {} }); }, true), SBb('Tieni', () => { tieni(selAlt); set({ sel: {} }); })] : []).concat(selMan.length ? [SBb('Torna alle soglie', () => { allaRegola(selMan); set({ sel: {} }); })] : []).concat(selSc.length ? [SBb('Riporta indietro', () => esegui('riporta', selSc))] : []) };
     // In «scartate»
