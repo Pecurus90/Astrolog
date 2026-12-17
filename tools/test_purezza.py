@@ -150,6 +150,14 @@ def test_a_control_without_a_standard_piece_is_bare():
     assert purezza_tavole.bare_controls(SHEET, [_board(markup, file="componenti/C.dc.html")]) == []
 
 
+def test_the_item_of_a_piece_is_a_standard_control_a_page_element_is_not():
+    sheet = "@layer pezzi {\n.al-scelta { gap: 0; }\n.al-scelta__voce { gap: 0; }\n}\n"
+    sheet += "@layer pagine {\n.al-crediti { gap: 0; }\n.al-crediti__voce { gap: 0; }\n}\n"
+    markup = '<a class="al-scelta__voce"></a><a class="al-crediti__voce"></a>'
+    found = purezza_tavole.bare_controls(sheet, [_board(markup)])
+    assert [e.text for e in found] == ["<a> al-crediti__voce"]
+
+
 def test_a_string_never_closed_after_many_backslashes_reads_in_linear_time():
     # CodeQL py/redos: time doubled at each backslash before.
     started = time.perf_counter()

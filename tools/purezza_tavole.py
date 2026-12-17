@@ -29,6 +29,8 @@ RUNTIME_STYLE = '[data-sc-name^="componenti/"]{display:contents}'
 # A minified library and the generated runtime are not boards.
 LEFT_OUT = re.compile(r"\.min\.js$|componenti/support\.js$")
 STYLE_OBJECT = re.compile(r"\bstyle\s*:\s*\{")
+# the standard pieces layer, up to its closing brace alone on a line
+PIECES_LAYER = re.compile(r"^@layer pezzi \{\n(.*?)^\}$", re.M | re.S)
 OBJECT_KEY = re.compile(r"""(?:^|,)\s*(?:(['"])(.*?)\1|([\w$-]+))\s*:""")
 STYLE_SET = re.compile(r"""\.style\.(?:setProperty\(\s*(['"])(.*?)\1|([A-Za-z]+)\s*=(?!=))""")
 STYLE_IN_CODE = re.compile(r'\bstyle="([^"]*)"')
@@ -177,9 +179,15 @@ def standard_bases(sheet_text: str) -> set[str]:
     return {c for c in defined_classes(sheet_text) if "__" not in c and "--" not in c}
 
 
+def piece_items(sheet_text: str) -> set[str]:
+    """Elements of the standard pieces (`al-scelta__voce`): classes of the `pezzi` layer."""
+    layer = PIECES_LAYER.search(sheet_text)
+    return {c for c in defined_classes(layer.group(1)) if "__" in c} if layer else set()
+
+
 def bare_controls(sheet_text: str, pool: list[Board]) -> list[Entry]:
     """Buttons, links, menus and fields of a page without a standard piece's class."""
-    bases = standard_bases(sheet_text)
+    bases = standard_bases(sheet_text) | piece_items(sheet_text)
     found = []
     for board in pool:
         if board.file.startswith("componenti/"):
