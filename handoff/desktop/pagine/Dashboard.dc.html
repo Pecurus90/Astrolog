@@ -188,14 +188,14 @@ class Component extends DCLogic {
     const dark = i => i >= 3 && i <= 11;
     const clouds = [5,8,10,10,8,6,8,12,16,22,26,40,30,20];
     const SK = { desk: [
-      { col: 'span 7', h: '606px', blocchi: [{ riga: [{ h: '36px', w: '300px' }, 'Caricamento…'], tra: true }, { h: '16px', w: '180px' }, { h: '64px', w: '260px' }, { h: '16px', w: '62%' }, { flex: '1', w: '100%' }, { h: '24px', w: '48%' }] },
-      { col: 'span 5', h: '606px', blocchi: [{ h: '36px', w: '150px' }, { riga: [{ h: '76px', w: '76px', r: '50%', flex: 'none' }, { figli: [{ h: '14px', w: '40%' }, { h: '22px', w: '65%' }, { h: '14px', w: '55%' }], gap: 'var(--s-3)', flex: '1' }], gap: 'var(--s-5)' }, { h: '24px', w: '100%' }, { flex: '1', w: '100%' }] },
-      { col: 'span 12', h: '348px', blocchi: [{ h: '24px', w: '220px' }, { griglia: 'repeat(6,minmax(0,1fr))', gap: 'var(--s-4)', flex: '1', figli: [1, 2, 3, 4, 5, 6].map(() => ({ h: '100%' })) }] },
-      { col: 'span 8', h: '742px', blocchi: [{ h: '24px', w: '200px' }, { colonna: [1, 2, 3, 4, 5].map(() => ({ h: '56px', w: '100%' })), attorno: true, flex: '1' }] },
-      { col: 'span 4', h: '742px', blocchi: [{ h: '24px', w: '190px' }, { colonna: [{ flex: '1' }, { flex: '1' }, { flex: '1' }], gap: 'var(--s-4)', flex: '1' }] },
-      { col: 'span 8', h: '308px', blocchi: [{ h: '24px', w: '200px' }, { flex: '1', w: '100%' }] },
-      { col: 'span 4', h: '308px', blocchi: [{ h: '24px', w: '160px' }, { riga: [{ h: '150px', w: '150px', r: '50%', flex: 'none' }, { figli: [1, 2, 3, 4, 5].map(() => ({ h: '14px', w: '100%' })), gap: 'var(--s-3)', flex: '1' }], gap: 'var(--s-5)', flex: '1' }] }],
-      tel: [{ h: '470px', blocchi: [{ h: '36px', w: '80%' }, 'Caricamento…', { h: '48px', w: '55%' }, { flex: '1', w: '100%' }] }, { h: '260px', blocchi: [{ h: '36px', w: '45%' }, { flex: '1', w: '100%' }] }, { h: '230px', blocchi: [{ h: '22px', w: '50%' }, { flex: '1', w: '100%' }] }] };
+      { col: 'span 7', h: 'var(--z-606)', blocchi: [{ riga: [{ h: 'var(--z-36)', w: 'var(--z-300)' }, 'Caricamento…'], tra: true }, { h: 'var(--s-5)', w: 'var(--z-180)' }, { h: 'var(--s-9)', w: 'var(--z-260)' }, { h: 'var(--s-5)', w: '62%' }, { flex: '1', w: '100%' }, { h: 'var(--s-6)', w: '48%' }] },
+      { col: 'span 5', h: 'var(--z-606)', blocchi: [{ h: 'var(--z-36)', w: 'var(--z-150)' }, { riga: [{ h: 'var(--z-76)', w: 'var(--z-76)', r: '50%', flex: 'none' }, { figli: [{ h: 'var(--z-14)', w: '40%' }, { h: 'var(--z-22)', w: '65%' }, { h: 'var(--z-14)', w: '55%' }], gap: 'var(--s-3)', flex: '1' }], gap: 'var(--s-5)' }, { h: 'var(--s-6)', w: '100%' }, { flex: '1', w: '100%' }] },
+      { col: 'span 12', h: 'var(--z-348)', blocchi: [{ h: 'var(--s-6)', w: 'var(--z-220)' }, { griglia: 'repeat(6,minmax(0,1fr))', gap: 'var(--s-4)', flex: '1', figli: [1, 2, 3, 4, 5, 6].map(() => ({ h: '100%' })) }] },
+      { col: 'span 8', h: 'var(--z-742)', blocchi: [{ h: 'var(--s-6)', w: 'var(--z-200)' }, { colonna: [1, 2, 3, 4, 5].map(() => ({ h: 'var(--z-56)', w: '100%' })), attorno: true, flex: '1' }] },
+      { col: 'span 4', h: 'var(--z-742)', blocchi: [{ h: 'var(--s-6)', w: 'var(--z-190)' }, { colonna: [{ flex: '1' }, { flex: '1' }, { flex: '1' }], gap: 'var(--s-4)', flex: '1' }] },
+      { col: 'span 8', h: 'var(--z-308)', blocchi: [{ h: 'var(--s-6)', w: 'var(--z-200)' }, { flex: '1', w: '100%' }] },
+      { col: 'span 4', h: 'var(--z-308)', blocchi: [{ h: 'var(--s-6)', w: 'var(--z-160)' }, { riga: [{ h: 'var(--z-150)', w: 'var(--z-150)', r: '50%', flex: 'none' }, { figli: [1, 2, 3, 4, 5].map(() => ({ h: 'var(--z-14)', w: '100%' })), gap: 'var(--s-3)', flex: '1' }], gap: 'var(--s-5)', flex: '1' }] }],
+      tel: [{ h: 'var(--z-470)', blocchi: [{ h: 'var(--z-36)', w: '80%' }, 'Caricamento…', { h: 'var(--s-8)', w: '55%' }, { flex: '1', w: '100%' }] }, { h: 'var(--z-260)', blocchi: [{ h: 'var(--z-36)', w: '45%' }, { flex: '1', w: '100%' }] }, { h: 'var(--z-230)', blocchi: [{ h: 'var(--z-22)', w: '50%' }, { flex: '1', w: '100%' }] }] };
 
     const defs = [
       { k:'Nuvole', v:'16', u:'%', note:'media nel buio · picco 40% tra le 05 e le 06', verdict:'buona', s:0, d:clouds, q:SO.esito.nuvole },
@@ -334,7 +334,7 @@ class Component extends DCLogic {
         !tel && view === 'progetti' && S.meteo && !S.coperta ? ce('span', { className: 'al-dash__soglia-nota', style: { '--soglia-y': yOf(AMIN, 90) / 2 + '%' } }, 'sopra ' + AMIN + '° · tratto spesso = ore visibili') : null, tel && this.state.hover == null ? null : tip)),
       // Fascia della ripresa sotto l'asse: piena = banda larga, tratteggiata = solo banda stretta
       view === 'notte' ? ce('div', { 'aria-hidden': true, className: 'al-dash__ripresa' + (tel ? ' al-dash__ripresa--tel' : '') }, trR.map((s, k) => { const x0 = s.a / (N - 1) * 100, x1 = s.b / (N - 1) * 100, lg = s.tipo === 'larga';
-        return ce('span', { key: k, className: 'al-dash__ripresa-tratto', 'data-tipo': lg ? 'larga' : 'stretta', 'data-moto': 'appare', style: { '--tratto-x': x0 + '%', '--tratto-l': x1 - x0 + '%', '--tratto-stacco': k ? '2px' : '0px', '--grafico-ritardo': '.5s' } },
+        return ce('span', { key: k, className: 'al-dash__ripresa-tratto', 'data-tipo': lg ? 'larga' : 'stretta', 'data-moto': 'appare', style: { '--tratto-x': x0 + '%', '--tratto-l': x1 - x0 + '%', '--tratto-stacco': k ? 'var(--s-1)' : '0px', '--grafico-ritardo': '.5s' } },
           ce('span', { className: 'al-dash__ripresa-nome' }, (x1 - x0) > (tel ? 26 : 14) ? SO.nomiRipresa[s.tipo] : lg ? 'larga' : 'stretta')); })) : null);
     const bandKey = ['giorno · tramonto 19:11', 'crepuscolo civile', 'nautico', 'astronomico', 'buio 20:48–05:48'].map((n, k) => ({ n, bg: rgba(t.band.c, t.band.o[k]) })).concat([{ n: 'alba 07:25', bg: rgba(t.band.c, t.band.o[0]) }]);
 

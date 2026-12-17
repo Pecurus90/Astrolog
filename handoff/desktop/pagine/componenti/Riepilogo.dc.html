@@ -87,7 +87,7 @@ class Component extends DCLogic {
     const stato = p.stato || 'normale';
     const S = { loading: stato === 'caricamento', err: stato === 'errore dell\u0027app', nf: stato === 'non trovato', ready: !['caricamento', 'errore dell\u0027app', 'non trovato'].includes(stato),
       nfT: tipo === 'notte' ? 'Notte non trovata' : 'Oggetto non trovato', nfX: tipo === 'notte' ? 'Non c\u0027è più nell\u0027archivio.' : 'Non c\u0027è più nell\u0027archivio.' };
-    const SK = [{ h: '220px', pad: 'var(--s-6)', gap: 'var(--s-4)', blocchi: ['Caricamento…', { h: '48px', w: '60%' }, { flex: '1' }] }, { h: '520px', pad: 'var(--s-6)', blocchi: [{ h: '100%' }] }];
+    const SK = [{ h: 'var(--z-220)', pad: 'var(--s-6)', gap: 'var(--s-4)', blocchi: ['Caricamento…', { h: 'var(--s-8)', w: '60%' }, { flex: '1' }] }, { h: 'var(--z-520)', pad: 'var(--s-6)', blocchi: [{ h: '100%' }] }];
     const virg = AL.virg, num = AL.num, fh = AL.ore;
     const hh = x => { const m = Math.round((18 + x) * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
     // v77: le misure del formato stanno nel foglio (radice con data-formato, come l'Archivio alla v75); qui solo quale testa si mostra e il gap dello Scheletro

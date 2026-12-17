@@ -34,8 +34,8 @@ PIECES_LAYER = re.compile(r"^@layer pezzi \{\n(.*?)^\}$", re.M | re.S)
 OBJECT_KEY = re.compile(r"""(?:^|,)\s*(?:(['"])(.*?)\1|([\w$-]+))\s*:""")
 STYLE_SET = re.compile(r"""\.style\.(?:setProperty\(\s*(['"])(.*?)\1|([A-Za-z]+)\s*=(?!=))""")
 STYLE_IN_CODE = re.compile(r'\bstyle="([^"]*)"')
-# a colour or a length written as text: hex, rgb()/hsl(), pixels
-WRITTEN_VALUE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|\b\d+(?:\.\d+)?px\b")
+# a colour or a length written as text: hex, rgb()/hsl(), pixels; 0px stays, a bare 0 breaks calc()
+WRITTEN_VALUE = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(|\b(?!0px)\d+(?:\.\d+)?px\b")
 BECOMES = re.compile(r"(\bdiventano\b|\bdiventa\b|\u2192)")
 # an observer's margin takes pixels or percent only, never a token
 ROOT_MARGIN = re.compile(r"rootMargin\s*:\s*$")

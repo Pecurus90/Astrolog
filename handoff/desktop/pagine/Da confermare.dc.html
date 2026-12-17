@@ -112,7 +112,7 @@ class Component extends DCLogic {
   rifRoot = el => { this._root = el; };
   anima() { const M = window.ALmoto, r = this._root; if (!r || !M) return;
     const q = s => r.querySelector('[data-an=' + s + ']'), ok = el => el && el.animate && !M.rm(), st = this.state;
-    if (st.aperta !== this._ap) { if (this._ap !== undefined) { const a = q('dom'); if (ok(a)) a.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.2,1)' }); } this._ap = st.aperta; }
+    if (st.aperta !== this._ap) { if (this._ap !== undefined) { const a = q('dom'); if (ok(a)) a.animate([{ opacity: 0, transform: 'translateY(var(--s-3))' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.7,.2,1)' }); } this._ap = st.aperta; }
     const c = q('conto'), n = c ? parseInt(c.textContent, 10) : null; if (this._c != null && n != null && n !== this._c) M.conta(c, this._c, n); this._c = n;
     const p = q('piede'), m = p ? parseInt(p.textContent, 10) : null; if (this._p != null && m != null && m !== this._p) M.conta(p, this._p, m); this._p = m;
     const e = q('esito'); if (e && !this._e && ok(e)) e.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 300 }); this._e = !!e; }
@@ -303,11 +303,11 @@ class Component extends DCLogic {
     if (carica) L.carica = 'true';
     return { pronto: true, rifRoot: this.rifRoot, tacche, taccheAl: (QS.length - conto) + ' domande con risposta su ' + QS.length, altezza: p.altezza || '100vh', t, L, fz, modo, accento: p.accento, setModo: m => set({ modo: m }), fmt: tel ? 'telefono' : 'desktop', conto, barraConf: conto > 0 && !vuota,
       V: { sx: !carica && (sxDesk || (tel && !vuota)), carica, testa: !vuota, regola: conto > 0 && !(tel && s.tel === 'caso'), indice: sxDesk && !carica && SZ.length > 0, tipi: tipi.length > 0 },
-      sk: tel ? SK.tel : SK.desk, skG: tel ? 'minmax(0,1fr)' : '300px minmax(0,1fr)', av: pagAv, esito, indice, sezioni, tipi, caso, piede };
+      sk: tel ? SK.tel : SK.desk, skG: tel ? 'minmax(0,1fr)' : 'var(--z-300) minmax(0,1fr)', av: pagAv, esito, indice, sezioni, tipi, caso, piede };
   }
 }
-const SK = { desk: [{ col: '1', h: '190px', blocchi: [{ h: '64px', w: '120px' }, { h: '14px' }, { h: '14px', w: '70%' }] }, { col: '2', h: '72px', blocchi: [{ riga: [{ h: '22px', w: '240px' }, 'Caricamento…'], tra: true }] }, { col: '1', h: '380px', blocchi: [{ h: '14px', w: '80px' }, { h: '48px' }, { h: '48px' }, { h: '48px' }, { h: '48px' }] }, { col: '2', h: '420px', blocchi: [{ h: '26px', w: '200px' }, { h: '56px' }, { flex: '1' }] }],
-  tel: [{ h: '120px', blocchi: [{ riga: [{ h: '48px', w: '90px' }, 'Caricamento…'], tra: true }, { h: '14px' }] }, { h: '320px', blocchi: [{ h: '14px', w: '120px' }, { h: '72px' }, { h: '72px' }, { h: '72px' }] }] };
+const SK = { desk: [{ col: '1', h: 'var(--z-190)', blocchi: [{ h: 'var(--s-9)', w: 'var(--z-120)' }, { h: 'var(--z-14)' }, { h: 'var(--z-14)', w: '70%' }] }, { col: '2', h: 'var(--z-72)', blocchi: [{ riga: [{ h: 'var(--z-22)', w: 'var(--z-240)' }, 'Caricamento…'], tra: true }] }, { col: '1', h: 'var(--z-380)', blocchi: [{ h: 'var(--z-14)', w: 'var(--z-80)' }, { h: 'var(--s-8)' }, { h: 'var(--s-8)' }, { h: 'var(--s-8)' }, { h: 'var(--s-8)' }] }, { col: '2', h: 'var(--z-420)', blocchi: [{ h: 'var(--z-26)', w: 'var(--z-200)' }, { h: 'var(--z-56)' }, { flex: '1' }] }],
+  tel: [{ h: 'var(--z-120)', blocchi: [{ riga: [{ h: 'var(--s-8)', w: 'var(--z-90)' }, 'Caricamento…'], tra: true }, { h: 'var(--z-14)' }] }, { h: 'var(--z-320)', blocchi: [{ h: 'var(--z-14)', w: 'var(--z-120)' }, { h: 'var(--z-72)' }, { h: 'var(--z-72)' }, { h: 'var(--z-72)' }] }] };
 const SEZ = [
   ['finiti', 'Progetti finiti', 'Quali oggetti ripresi sono progetti finiti?'],
   ['strumenti', 'Strumenti duplicati', 'Nome quasi uguale: forse lo stesso strumento. L\u0027unione non è reversibile.'],

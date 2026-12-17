@@ -263,14 +263,14 @@ class Component extends DCLogic {
     // Valore al passaggio o al tocco
     const tip = st.tip || null, T = { vb: null, cap: null, cm: null, co: null, stl: null, cal: null, sta: null, fil: null, bor: null }; if (tip && tip.k in T) T[tip.k] = tip;
     const RW = (l, v, fw) => ({ l, v: v == null ? '' : String(v), fw: fw || 400, o: v == null ? 1 : 0.72 });
-    const SU = 'translate(-50%,calc(-100% - 10px))';
+    const SU = 'translate(-50%,calc(-100% - var(--z-10)))';
     const tipOn = (k, x, y, s, rows, id) => e => { const c = this.state.tip, uid = id ?? s + x; if (e && e.type === 'click') { e.preventDefault && e.preventDefault(); if (tel && c && c.k === k && c.id === uid) { set({ tip: null }); return; } }
       if (c && c.k === k && c.id === uid) return; set({ tip: { k, x, y, s, rows, id: uid, tf: SU } }); };
     // Riquadro ancorato all'elemento: per calendario, stagioni e filtri (contenitore data-tipbox)
     const tipE = (k, id, s, rows, su) => e => { const c = this.state.tip; if (e && e.type === 'click') { e.preventDefault && e.preventDefault(); if (tel && c && c.k === k && c.id === id) { set({ tip: null }); return; } }
       if (c && c.k === k && c.id === id) return; const el = e && e.currentTarget, w = el && el.closest('[data-tipbox]'); if (!w) return;
       const a = el.getBoundingClientRect(), b = w.getBoundingClientRect(), x = Math.max(90, Math.min(b.width - 90, a.left + a.width / 2 - b.left)), sotto = !su && a.top - b.top < 96;
-      set({ tip: { k, id, s, rows, x: Math.round(x), y: Math.round(sotto ? a.bottom - b.top : a.top - b.top), tf: sotto ? 'translate(-50%,10px)' : SU } }); };
+      set({ tip: { k, id, s, rows, x: Math.round(x), y: Math.round(sotto ? a.bottom - b.top : a.top - b.top), tf: sotto ? 'translate(-50%,var(--z-10))' : SU } }); };
     const tipVia = () => { if (this.state.tip && !tel) set({ tip: null }); };
     const calScroll = () => { const c = this.state.tip; if (c && c.k === 'cal') set({ tip: null }); };
     const cw = k => st.cw[k] || (tel ? 330 : k === 'cm' || k === 'co' ? 340 : 620);
@@ -520,7 +520,7 @@ class Component extends DCLogic {
           return { x: fx(X(i) - cw2 / 2), y: PT, w: fx(cw2), h: HSt - PT - PB, on: () => { const z = this.state.tip; if (z && z.k === 'stl' && z.id === i) return; set({ tip: { k: 'stl', id: i, x: clampX(X(i), wS, 70), y: PT, tf: 'translate(-50%,0)', s: cap1(MESI[i]),
             rows: grid.slice().reverse().map(r => ({ l: String(r.y), v: r.c[i].v == null ? '–' : misS === 'notti' ? String(r.c[i].v) : r.c[i].s, fw: r.y === telY ? 600 : 400, o: r.y === telY ? 1 : 0.72 })).concat(primo ? [] : [{ l: 'media', v: medie[i].v == null ? '–' : misS === 'notti' ? AL.virg(medie[i].v, 1) : medie[i].s, fw: 400, o: 0.72 }]) } }); } }; }),
         cur: tip && tip.k === 'stl' ? { x: fx(X(tip.id)), y1: PT, y2: HSt - PB } : null,
-        leg: [{ l: String(telY), st: 'solid', c: t.accent, w: '2.5px', o: 1 }].concat(primo ? [] : [{ l: 'media', st: 'dashed', c: t.text, w: '1.5px', o: 1 }], anni.length > 1 ? [{ l: 'gli altri anni', st: 'solid', c: t.muted, w: '1.25px', o: 0.6 }] : []),
+        leg: [{ l: String(telY), st: 'solid', c: t.accent, w: 'var(--z-2-5)', o: 1 }].concat(primo ? [] : [{ l: 'media', st: 'dashed', c: t.text, w: 'var(--z-1-5)', o: 1 }], anni.length > 1 ? [{ l: 'gli altri anni', st: 'solid', c: t.muted, w: 'var(--z-1-25)', o: 0.6 }] : []),
         aria: (misS === 'notti' ? 'Notti di ripresa' : M.l) + ' mese per mese, ' + telY + (primo ? '' : ' con la media e gli altri anni') };
       if (misS === 'notti') stl.aria = 'Notti di ripresa mese per mese, ' + telY; }
     const GR = [['cielo', 'Cielo'], ['frame', 'Frame'], ['volumi', 'Volumi']], PRIMA = { cielo: 'notti', frame: 'fwhm', volumi: 'ore' };

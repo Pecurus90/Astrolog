@@ -206,8 +206,8 @@ class Component extends DCLogic {
     const modo = s.modo || p.modo || 'scuro', t = AL.tema(modo, p.accento), num = AL.num;
     const fmtP = AL.formatoScelto(p.formato), tel = AL.telefono(fmtP, s.w);
     const scan = s.stato === 'scansione in corso', D = s.D, ap = s.ap, nv = s.nuovo, cur = ap || nv;
-    const L = tel ? { f: 'telefono', hC: 'al-testo--titolo', cols: 'minmax(0,1fr)', hit: '44px' }
-      : { f: 'desktop', hC: 'al-testo--titolo-grande', cols: '320px minmax(0,1fr)', hit: '40px' };
+    const L = tel ? { f: 'telefono', hC: 'al-testo--titolo', cols: 'minmax(0,1fr)', hit: 'var(--z-44)' }
+      : { f: 'desktop', hC: 'al-testo--titolo-grande', cols: 'var(--z-320) minmax(0,1fr)', hit: 'var(--z-40)' };
     const sopra = () => { if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const apri = (x, extra) => set({ ap: x, err: x ? s.errFix : null, busy: false, ...(extra || {}) });
     const chiudi = () => set({ ap: null, nuovo: null, err: null, busy: false });
@@ -258,7 +258,7 @@ class Component extends DCLogic {
             const setB = (j, val) => { const n = (v.bande || []).map(x => x.slice()); while (n.length <= i) n.push(['--', '']); n[i][j] = val; setV({ bande: n }); };
             tec.push(F('b' + i, { lab: nb > 1 ? 'Banda ' + (i + 1) : 'Banda', orig: '', x: { tendina: true, opts: ['--', ...BANDE], v: b[0] || '--', on: e => setB(0, e.target.value) } }),
               // v91 (passo 39, Marco): campo libero + suggerimenti 3…12 nm; il clic scrive il numero, vuoto = non detta (2,5, 3,5, 6,5 sono filtri veri)
-              F('nm' + i, { lab: 'Larghezza (nm)', orig: '', x: { testo: true, v: b[1] || '', on: e => setB(1, e.target.value), suggA: 'Larghezze comuni, in nm', sugg: ['3', '4', '5', '6', '7', '8', '9', '10', '12'].map(n => ({ l: n, sel: String(b[1] || '') === n ? 'true' : 'false', h: tel ? '44px' : '32px', on: () => setB(1, String(b[1] || '') === n ? '' : n) })) } })); }
+              F('nm' + i, { lab: 'Larghezza (nm)', orig: '', x: { testo: true, v: b[1] || '', on: e => setB(1, e.target.value), suggA: 'Larghezze comuni, in nm', sugg: ['3', '4', '5', '6', '7', '8', '9', '10', '12'].map(n => ({ l: n, sel: String(b[1] || '') === n ? 'true' : 'false', h: tel ? 'var(--z-44)' : 'var(--s-7)', on: () => setB(1, String(b[1] || '') === n ? '' : n) })) } })); }
           TECF.forEach(k => tec.push(PLF[k] ? PL(k, PLF[k], { lab: FLD[k], largo: k === 'Misura' }) : TX(k, { lab: FLD[k] })));
           tecR = scritti(bandeV(v).length + TECF.filter(k => (v[k] || '').trim()).length, nb + TECF.length); }
         else { const K = TEC[tipo].filter(k => k !== 'Raffr' || v.Raffreddata === 'sì'); tec = [];
@@ -276,7 +276,7 @@ class Component extends DCLogic {
         if (!unito) blocchi = [blocco('chi', 'nome e modello', chi, scritti(chiN, chiK.length)), blocco('dati', 'dati tecnici', tec, tecR)];
         if (comp) { const altri = (isF ? D.filtri : D.comp.filter(c => c.tipo === tipo)).filter(c => c.id !== comp.id).map(c => c.nome);
           if (altri.length) blocchi.push(blocco('u', '', [F('unisci', { lab: 'Unisci a', orig: '', x: { tendina: true, opts: ['--', ...altri], v: v.unisci || '--', on: e => setV({ unisci: e.target.value }) } })])); }
-        if (unito && comp.frame) righe.push({ s: '↻', l: num(comp.frame) + ' frame da rielaborare: passano a ' + v.unisci, bg: 'transparent', fg: t.text, bd: '1.5px solid ' + t.accent });
+        if (unito && comp.frame) righe.push({ s: '↻', l: num(comp.frame) + ' frame da rielaborare: passano a ' + v.unisci, bg: 'transparent', fg: t.text, bd: 'var(--z-1-5) solid ' + t.accent });
         if (unito) righe.push({ s: '!', l: 'L\u0027unione non è reversibile.', bg: t.warn, fg: t.warnFg, bd: '0' });
         else if (!(v.Nome || '').trim()) { ok = false; perche = 'Per salvare serve il nome.'; }
         else if (isF && !bandeV(v).length) { ok = false; perche = 'Per salvare serve almeno una banda.'; } }
@@ -325,13 +325,13 @@ class Component extends DCLogic {
           nomi: x.nomi.map(([n, f]) => { const vai = k !== 'programma di ripresa' ? vaiComp(n) : null; return { n, f, vai, solo: !vai, fC: fisso ? 'al-testo--grande' : 'al-testo--testo', al: 'Apri ' + n + ' fra i componenti' }; }),
           sel: fisso || k === 'programma di ripresa' ? null : { exp: exp ? 'true' : 'false', al: 'Seleziona ' + k, ...btn(exp || x.st === 'vuoto'), on: e => { e.preventDefault(); if (exp) chiudi(); else apri({ k: 'scegli', ci: i, parte: k, v: { sel: c.scelte[k] || (k === 'distanziali' ? [] : '--') } }); } },
           pannello: exp ? modulo('dentro') : null }; });
-      const n = mancano(c), seg = PARTI.map(k => parte(c, k).st === 'vuoto' ? { bg: 'transparent', bd: '1.5px solid ' + t.muted } : { bg: t.accent, bd: '0' });
+      const n = mancano(c), seg = PARTI.map(k => parte(c, k).st === 'vuoto' ? { bg: 'transparent', bd: 'var(--z-1-5) solid ' + t.muted } : { bg: t.accent, bd: '0' });
       const col = D.setups.map((k, j) => ({ k, j })).filter(x => x.k.scala), W = Math.max(...col.map(x => x.k.campo[0]), 0.9) * 1.15, H = W / 1.5;
       // v90: l'etichetta e' il titolo dell'API; se una non sta nel suo riquadro (circa 340 px di larghezza, 6,3 px a lettera), tutti i riquadri hanno il numero e i nomi vanno nella legenda sotto
       const ordC = col.slice().sort((a, b) => b.k.campo[0] - a.k.campo[0]), stretto = ordC.some(x => corto(x.k).length * 6.3 + 14 > x.k.campo[0] / W * 340);
       const legendaC = c.scala && stretto ? ordC.map((x, k) => ({ k: String(k + 1), n: corto(x.k), dim: AL.virg(x.k.campo[0], 2) + '° × ' + AL.virg(x.k.campo[1], 2) + '°', on: x.j === i ? 'true' : 'false' })) : null;
       const confronto = c.scala ? ordC.map((x, k) => { const on = x.j === i;
-        return { titolo: corto(x.k), w: (x.k.campo[0] / W * 100).toFixed(1) + '%', h: Math.min(100, x.k.campo[1] / H * 100).toFixed(1) + '%', on: on ? 'true' : 'false', z: on ? 2 : 1, l: corto(x.k), lt: k % 2 ? 'auto' : '4px', lb: k % 2 ? '4px' : 'auto', l: stretto ? String(k + 1) : corto(x.k) }; }) : null;
+        return { titolo: corto(x.k), w: (x.k.campo[0] / W * 100).toFixed(1) + '%', h: Math.min(100, x.k.campo[1] / H * 100).toFixed(1) + '%', on: on ? 'true' : 'false', z: on ? 2 : 1, l: corto(x.k), lt: k % 2 ? 'auto' : 'var(--s-2)', lb: k % 2 ? 'var(--s-2)' : 'auto', l: stretto ? String(k + 1) : corto(x.k) }; }) : null;
       const chi = [['ottica', c.ottica], ['camera', c.camera]].map(([k, n]) => { const q = D.comp.find(x => x.nome === n); return { tipo: k, n: n || k + ' non indicata', ic: IC[ICT[k]], sp: q ? specs(q).filter(x => !/^peso/.test(x.v)).slice(0, 3).map(x => x.v).join(' · ') : '' }; });
       const TT = trenoDi(c);
       return { nome, seg, confronto, legendaC, chi, conti: conti(c), treno: TT ? treno(TT, { modo, t, hov: s.hov, set: n => set({ hov: n }), vai: vaiComp, nome, tel, w: s.trW, ref: this.rifTr }) : null, luna: (0.52 / W * 100).toFixed(1) + '%', confrontoAl: confronto ? 'Il campo di ' + nome + ' a confronto con ' + (col.length > 1 ? 'gli altri setup e ' : '') + 'la Luna piena' : '', segAl: (PARTI.length - n) + ' parti su ' + PARTI.length, def: c.nome ? defC(c) : '', misure, ore: attesa ? '' : AL.ore(c.ore), attesa, campo, parti, manca: daInd(n),
@@ -345,7 +345,7 @@ class Component extends DCLogic {
       const ott = D.comp.find(q => q.nome === c.ottica), cam = D.comp.find(q => q.nome === c.camera), f = c.focale, out = [];
       const rid = pz('riduttore')[0], ruota = pz('ruota portafiltri')[0], mont = pz('montatura')[0], foc = pz('focheggiatore')[0], gui = pz('guida')[0], camG = pz('camera di guida')[0], dist = pz('distanziali');
       const OK = (l, v, sub, es, pl) => out.push({ l, v, sub: sub || '', es: es ?? null, pl: pl || '', manca: '', bg: t.card2, sh: 'none' });
-      const NO = (l, m) => out.push({ l, v: '', sub: '', es: null, pl: '', manca: m, bg: 'transparent', sh: 'inset 0 0 0 1.5px ' + t.line });
+      const NO = (l, m) => out.push({ l, v: '', sub: '', es: null, pl: '', manca: m, bg: 'transparent', sh: 'inset 0 0 0 var(--z-1-5) ' + t.line });
       const deg = mm => VG(2 * Math.atan(mm / (2 * f)) * 180 / Math.PI, 2) + '°';
       if (!S(ott).apertura) NO('Rapporto focale', 'manca l\u0027apertura dell\u0027ottica'); else OK('Rapporto focale', 'f/' + VG(f / S(ott).apertura, 1), 'focale effettiva ' + num(f) + ' mm');
       const px = S(cam).pixel, sr = px && f ? 206.265 * px / f : null;
@@ -392,7 +392,7 @@ class Component extends DCLogic {
     const scegliSel = x => e => { e.preventDefault(); set({ sel: x, ap: null, nuovo: null, err: null, telDett: true }); if (tel) sopra(); };
     const maxC = Math.max(1, ...D.setups.map(c => typeof c.ore === 'number' ? c.ore : 0));
     const indC = D.setups.map((c, i) => { const on = !tel && sel.k === 'c' && sel.i === i, n = mancano(c), num0 = typeof c.ore === 'number';
-      return { n: corto(c), pezzi: [c.ottica || 'ottica non indicata', c.camera || 'camera non indicata'], foc: c.focale ? num(c.focale) + ' mm' : '', seg: PARTI.map(k => parte(c, k).st === 'vuoto' ? { bg: 'transparent', bd: '1.5px solid ' + t.muted } : { bg: t.accent, bd: '0' }), ore: c.ore === 'attesa' ? 'conteggio in corso' : AL.ore(c.ore), oC: c.ore === 'attesa' ? 'al-testo--testo' : 'al-testo--numero', manca: daInd(n),
+      return { n: corto(c), pezzi: [c.ottica || 'ottica non indicata', c.camera || 'camera non indicata'], foc: c.focale ? num(c.focale) + ' mm' : '', seg: PARTI.map(k => parte(c, k).st === 'vuoto' ? { bg: 'transparent', bd: 'var(--z-1-5) solid ' + t.muted } : { bg: t.accent, bd: '0' }), ore: c.ore === 'attesa' ? 'conteggio in corso' : AL.ore(c.ore), oC: c.ore === 'attesa' ? 'al-testo--testo' : 'al-testo--numero', manca: daInd(n),
         barra: num0 ? Math.max(3, c.ore / maxC * 100).toFixed(1) + '%' : '', 
         // v54: la cosa scelta ha l'anello nell'accento, non il fondo pieno (come sul telefono)
         cur: on ? 'true' : undefined, chev: tel, on: scegliSel({ k: 'c', i }) }; });
@@ -410,8 +410,8 @@ class Component extends DCLogic {
       indC, indG, nCor: String(D.setups.length), nComp: String(D.comp.length + D.filtri.length), modTop: nuovoAp && dett ? modulo('top') : null, cor, grp };
   }
 }
-const SK = { desk: [{ col: '1', h: '420px', blocchi: [{ h: '14px', w: '80px' }, { h: '56px' }, { h: '56px' }, { h: '56px' }, { flex: '1' }] }, { col: '2', h: '420px', blocchi: [{ riga: [{ h: '30px', w: '320px' }, 'Caricamento…'], tra: true }, { h: '64px', w: '200px' }, { riga: [{ h: '36px', w: '90px' }, { h: '36px', w: '90px' }, { h: '36px', w: '160px' }], gap: 'var(--s-3)' }] }, { col: '1', h: '440px', blocchi: [{ h: '14px', w: '100px' }, { flex: '1' }] }, { col: '2', h: '440px', blocchi: [{ h: '24px', w: '120px' }, { h: '52px' }, { h: '52px' }, { h: '52px' }, { h: '52px' }] }],
-  tel: [{ h: '360px', blocchi: [{ riga: [{ h: '14px', w: '80px' }, 'Caricamento…'], tra: true }, { h: '64px' }, { h: '64px' }, { h: '64px' }, { flex: '1' }] }, { h: '420px', blocchi: [{ h: '14px', w: '100px' }, { flex: '1' }] }] };
+const SK = { desk: [{ col: '1', h: 'var(--z-420)', blocchi: [{ h: 'var(--z-14)', w: 'var(--z-80)' }, { h: 'var(--z-56)' }, { h: 'var(--z-56)' }, { h: 'var(--z-56)' }, { flex: '1' }] }, { col: '2', h: 'var(--z-420)', blocchi: [{ riga: [{ h: 'var(--z-30)', w: 'var(--z-320)' }, 'Caricamento…'], tra: true }, { h: 'var(--s-9)', w: 'var(--z-200)' }, { riga: [{ h: 'var(--z-36)', w: 'var(--z-90)' }, { h: 'var(--z-36)', w: 'var(--z-90)' }, { h: 'var(--z-36)', w: 'var(--z-160)' }], gap: 'var(--s-3)' }] }, { col: '1', h: 'var(--z-440)', blocchi: [{ h: 'var(--z-14)', w: 'var(--z-100)' }, { flex: '1' }] }, { col: '2', h: 'var(--z-440)', blocchi: [{ h: 'var(--s-6)', w: 'var(--z-120)' }, { h: 'var(--z-52)' }, { h: 'var(--z-52)' }, { h: 'var(--z-52)' }, { h: 'var(--z-52)' }] }],
+  tel: [{ h: 'var(--z-360)', blocchi: [{ riga: [{ h: 'var(--z-14)', w: 'var(--z-80)' }, 'Caricamento…'], tra: true }, { h: 'var(--s-9)' }, { h: 'var(--s-9)' }, { h: 'var(--s-9)' }, { flex: '1' }] }, { h: 'var(--z-420)', blocchi: [{ h: 'var(--z-14)', w: 'var(--z-100)' }, { flex: '1' }] }] };
 // Segni dei tipi: i simboli di icone.js
 const IC = { ottica: '#ico-ottica', camera: '#ico-camera', montatura: '#ico-montatura', riduttore: '#ico-riduttore', ruota: '#ico-ruota', programma: '#ico-programma', guida: '#ico-guida', camguida: '#ico-camera-guida', fuoco: '#ico-focheggiatore', filtro: '#ico-filtro', oag: '#ico-fuori-asse', dist: '#ico-distanziale', setup: '#ico-setup' };
 const ICT = { ottica: 'ottica', camera: 'camera', montatura: 'montatura', riduttore: 'riduttore', 'ruota portafiltri': 'ruota', 'ottica di guida': 'guida', guida: 'guida', 'guida fuori asse': 'oag', 'camera di guida': 'camguida', focheggiatore: 'fuoco', distanziale: 'dist', distanziali: 'dist', 'programma di ripresa': 'programma', Filtro: 'filtro', Setup: 'setup' };

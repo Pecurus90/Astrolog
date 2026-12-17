@@ -467,7 +467,7 @@ class Component extends DCLogic {
       // v100: niente Pausa meteo (il meteo non cambia il piano: col tetto decide il sensore)
       if (chiusT) pz.push({ a: fine, d: Math.min(chiusT, N.t1 - fine), t: 'Chiusura · ' + mn(chiusT) + ' · ' + pC.map(x => x[0]).join(' · '), full: true, ch: true, fl: !!flD }); }
     const passi = items.length ? [{ t: 'Avvio' + (avvio ? ' ' + F((stA != null ? Math.min(items[0].a, stA) : items[0].a) - avvio) : '') + ' · ' + passiA.map(x => x[0]).join(' · ') }, { t: 'Chiusura' + (chiusT ? ' ' + F(Math.max(...items.map(b => b.end))) : '') + ' · ' + chiusP.map(x => x[0]).join(' · ') }] : [];
-    const pezzi = pz.map(z => ({ l: pc(z.a), w: wc(z.d), t: z.t, top: z.full ? '0px' : '10px', side: z.full ? '0px' : '8px' }));
+    const pezzi = pz.map(z => ({ l: pc(z.a), w: wc(z.d), t: z.t, top: z.full ? '0px' : 'var(--z-10)', side: z.full ? '0px' : 'var(--s-3)' }));
     const cambioBg = AL.tratteggio(AL.rgba(t.muted, 0.55)), ripTr = AL.tratteggio(AL.rgba(t.muted, 0.8));
     // Telefono, vista «elenco» (v28.4): la notte in una striscia sottile, il piano come righe in ordine d'ora
     const bM = Object.fromEntries(blocchi.map(x => [x.id, x])), eM = Object.fromEntries(evB.map(x => [x.id, x]));
@@ -483,7 +483,7 @@ class Component extends DCLogic {
     const fasce = pts.map(([a, k], i) => { const b = i + 1 < pts.length ? pts[i + 1][0] : N.t1; return { l: pc(a), w: wc(b - a), bg: AL.rgba(t.band.c, t.band.o[k]) }; });
     const ripK = m => rip(m) === 'stretta' ? 'stretta' : contaL(m) ? 'limite' : 'larga', ripS = [];
     if (dk) for (let m = N.dk0; m < N.dk1; m += 5) { const k = ripK(m), l = ripS[ripS.length - 1]; if (l && l.k === k) l.b = Math.min(N.dk1, m + 5); else ripS.push({ a: m, b: Math.min(N.dk1, m + 5), k }); }
-    const RS = { larga: { bg: AL.rgba(t.muted, 0.4), sh: 'none', n: 'banda larga' }, limite: { bg: 'transparent', sh: 'inset 0 0 0 1.5px ' + AL.rgba(t.muted, 0.9), n: 'banda larga al limite' }, stretta: { bg: ripTr, sh: 'none', n: 'solo banda stretta' } };
+    const RS = { larga: { bg: AL.rgba(t.muted, 0.4), sh: 'none', n: 'banda larga' }, limite: { bg: 'transparent', sh: 'inset 0 0 0 var(--z-1-5) ' + AL.rgba(t.muted, 0.9), n: 'banda larga al limite' }, stretta: { bg: ripTr, sh: 'none', n: 'solo banda stretta' } };
     const rip2 = ripS.map(s => ({ l: pc(s.a), w: wc(s.b - s.a), k: s.k }));
     const met = N.met ? N.met.map(([a, lv], i) => { const a2 = Math.max(a, N.t0), b = i + 1 < N.met.length ? N.met[i + 1][0] : N.t1; return { l: pc(a2), w: wc(b - a2), c: t.pills[lv][1], s: AL.SEGNI[lv], p: AL.PAROLE[lv], lab: (b - a2) / S > 0.06 }; }) : [];
     const ticks = []; for (let h = Math.ceil(N.t0 / 60) * 60; h <= N.t1; h += 60) ticks.push({ l: pc(h), s: F(h).slice(0, 2) });
@@ -491,8 +491,8 @@ class Component extends DCLogic {
     const luna = { pct: N.luna.pct, t: 'Luna ' + AL.al(N.luna.pct) + N.luna.pct + '%' + (N.luna.rise != null ? ' · sorge ' + F(N.luna.rise) : ' · sotto l\u0027orizzonte') };
     const buio = dk ? N.dk1 - N.dk0 : 0, kinds = [...new Set(ripS.map(s => s.k))];
     const legenda = giorno ? [{ n: 'Sole ' + F(N.sr) + '–' + F(N.ss), bg: AL.rgba(t.band.c, t.band.o[0]), bt: '0' }].concat(pz.length ? [{ n: 'avvio, cambi e chiusura', bg: cambioBg, bt: '0' }] : []) : [].concat(dk ? [{ n: 'buio ' + F(N.dk0) + '–' + F(N.dk1), bg: AL.rgba(t.band.c, t.band.o[4]), bt: '0' }] : [{ n: 'nessun buio', bg: 'transparent', bt: '0' }])
-      .concat([{ n: gL >= 1 ? 'Luna, tratteggiata dove conta' : 'Luna', bg: 'transparent', bt: '2px dashed ' + AL.LUNA.line }])
-      .concat(kinds.map(k => ({ n: RS[k].n, bg: k === 'limite' ? 'transparent' : RS[k].bg, bt: k === 'limite' ? '2px solid ' + AL.rgba(t.muted, 0.9) : '0' })))
+      .concat([{ n: gL >= 1 ? 'Luna, tratteggiata dove conta' : 'Luna', bg: 'transparent', bt: 'var(--s-1) dashed ' + AL.LUNA.line }])
+      .concat(kinds.map(k => ({ n: RS[k].n, bg: k === 'limite' ? 'transparent' : RS[k].bg, bt: k === 'limite' ? 'var(--s-1) solid ' + AL.rgba(t.muted, 0.9) : '0' })))
       .concat(pz.length || flipT ? [{ n: 'avvio, cambi, flip, chiusura' + (pz.some(z => z.fl) ? ' coi flat' : ''), bg: cambioBg, bt: '0' }] : []).concat(PAUSA ? [{ n: 'pausa prima del meridiano', bg: AL.rgba(t.muted, 0.45), bt: '0' }] : []);
 
     // Le proposte, per modo. Fotografia: Deep sky o Sistema solare. Ricerca: esopianeti, NEO e variabili insieme. Nessun punteggio.
@@ -613,7 +613,7 @@ class Component extends DCLogic {
     const mosDi = x => { if (!x || !x.mos) return null; const c = x.mos.cols, rr = x.mos.n === 12 ? 4 : c, celle = []; let k = 0; const ord = [];
       for (let r = 0; r < rr; r++) for (let q = 0; q < c; q++) { const ang = x.mos.n === 12 && (r === 0 || r === rr - 1) && (q === 0 || q === c - 1); celle.push({ r, q, vis: !ang }); }
       const vis = celle.filter(z => z.vis), seq = x.mos.ordine === 'dal terminatore' ? vis.slice().sort((p2, q2) => q2.q - p2.q || p2.r - q2.r) : vis; seq.forEach((z, i) => { z.n = String(i + 1); });
-      return { cols: 'repeat(' + c + ',26px)', celle: celle.map(z => ({ n: z.vis ? z.n : '', vis: z.vis ? 'true' : 'false' })), info: 'Mosaico ' + x.mos.tipo.toLowerCase() + ' · ' + x.mos.n + ' pannelli · sovrapposizione ' + x.mos.sov + '% · ordine ' + x.mos.ordine + ' · ' + x.fil.map(filLab).join(' '), sole: !!x.sole }; };
+      return { cols: 'repeat(' + c + ',var(--z-26))', celle: celle.map(z => ({ n: z.vis ? z.n : '', vis: z.vis ? 'true' : 'false' })), info: 'Mosaico ' + x.mos.tipo.toLowerCase() + ' · ' + x.mos.n + ' pannelli · sovrapposizione ' + x.mos.sov + '% · ordine ' + x.mos.ordine + ' · ' + x.fil.map(filLab).join(' '), sole: !!x.sole }; };
     const ed = sb ? { n: sb.n, pr: !sb.lock, range: F(sb.a) + '–' + F(sb.end) + ' · ' + H(sb.d), conf: (conf[sb.id] || []).map(s => ({ s })),
       nota: sb.k === 'e' ? 'Ora fissa, ' + sb.ev.ora + ': non si sposta.' : sb.exo ? 'Ora fissa, ' + F(sb.x.t1) + ': non si sposta. Le basi si allungano dai bordi.' : sb.lock ? 'Ora fissa, ' + F(sb.x.min) + ': non si sposta.' : '',
       conto: sb.k === 's' ? solConto(sb.x) : '', mos: sb.k === 's' ? mosDi(sb.x) : null,
@@ -665,12 +665,12 @@ class Component extends DCLogic {
       : { s: '?', t: 'senza previsione', bg: t.card2, fg: t.text, sub: H(buio) + ' di buio' };
     const sitoT = sito ? (buioNo ? 'Sito di prova a 51° N' : 'Cima Ekar') : '';
     const vistaT = 'elenco';   // v30.1 (Marco): il telefono e' l'elenco della v28.4, la linea verticale e' uscita
-    const L = tel ? { linea: vistaT === 'linea', elenco: vistaT !== 'linea', f: 'telefono', tel: true, desk: false, etich: 'Piano della notte · telefono', gapC: 'al-spazio-4', pad: 'var(--s-6)', padV: 's-7 s-6', bh: '44px', bh2: '44px', bh3: '44px', th: Math.round(S * 0.9) + 'px' }
-      : { f: 'desktop', tel: false, desk: true, etich: 'Piano della notte', gapC: 'al-spazio-5', pad: 'var(--s-6) var(--s-6)', padV: 's-7 s-7', bh: '40px', bh2: '36px', bh3: '32px', th: '0px' };
+    const L = tel ? { linea: vistaT === 'linea', elenco: vistaT !== 'linea', f: 'telefono', tel: true, desk: false, etich: 'Piano della notte · telefono', gapC: 'al-spazio-4', pad: 'var(--s-6)', padV: 's-7 s-6', bh: 'var(--z-44)', bh2: 'var(--z-44)', bh3: 'var(--z-44)', th: Math.round(S * 0.9) + 'px' }
+      : { f: 'desktop', tel: false, desk: true, etich: 'Piano della notte', gapC: 'al-spazio-5', pad: 'var(--s-6) var(--s-6)', padV: 's-7 s-7', bh: 'var(--z-40)', bh2: 'var(--z-36)', bh3: 'var(--s-7)', th: '0px' };
     const fo = this.state.foglio, foglio = { on: tel && (fo === 'proposte' || (fo === 'blocco' && !!ed)), prop: fo === 'proposte', blocco: fo === 'blocco' && !!ed, titolo: fo === 'proposte' ? 'Cosa si fa stanotte' : ed ? ed.n : '', chiudi: e => { prev(e); set({ foglio: null, sel: fo === 'blocco' ? null : sel }); } };
     const g = this.state.ghost;
     return { pronto: true, t, L, modo, accento: p.accento, setModo: m => set({ modo: m }), senzaSito: !sito && !['caricamento', 'errore'].includes(stato), conSito: sito && (!['caricamento', 'errore'].includes(stato) || !!this.state.riprovato), carica: stato === 'caricamento' && !this.state.riprovato, errP: stato === 'errore' && !this.state.riprovato, riprovaP: () => set({ riprovato: true }),
-      skPiano: [{ h: '56px', pad: '0', gap: 'var(--s-3)', blocchi: [{ h: '18px', w: '40%' }, { h: '14px', w: '60%' }] }, { h: '220px', pad: 'var(--s-5)', gap: 'var(--s-4)', blocchi: [{ h: '14px', w: '30%' }, { h: '120px', w: '100%' }, { h: '14px', w: '70%' }] }, { h: '160px', pad: 'var(--s-5)', gap: 'var(--s-4)', blocchi: [{ h: '14px', w: '50%' }, { h: '40px', w: '100%' }, { h: '40px', w: '100%' }] }], sitoT, due, una: !due, posN: POS.n,
+      skPiano: [{ h: 'var(--z-56)', pad: '0', gap: 'var(--s-3)', blocchi: [{ h: 'var(--z-18)', w: '40%' }, { h: 'var(--z-14)', w: '60%' }] }, { h: 'var(--z-220)', pad: 'var(--s-5)', gap: 'var(--s-4)', blocchi: [{ h: 'var(--z-14)', w: '30%' }, { h: 'var(--z-120)', w: '100%' }, { h: 'var(--z-14)', w: '70%' }] }, { h: 'var(--z-160)', pad: 'var(--s-5)', gap: 'var(--s-4)', blocchi: [{ h: 'var(--z-14)', w: '50%' }, { h: 'var(--z-40)', w: '100%' }, { h: 'var(--z-40)', w: '100%' }] }], sitoT, due, una: !due, posN: POS.n,
       testaSub: (sito ? sitoT + ' · ' : '') + N.dove + ' · dati simulati, adesso 20:05', notteT: N.dove + (due ? ' · ' + (tel ? POS.breve : POS.set) : ''),
       notti, postazioni, posMenu, opzT, modi, modoTel: { v: (modi.find(m => m.sel === true || m.sel === 'true') || modi[0]).l, on: e => { const m = modi.find(x => x.l === e.target.value); m && m.on({ preventDefault() {} }); } }, giorno, aiuto: modoK === 'ss' ? 'Ogni corpo nell\u0027ora col seeing migliore sopra la soglia, vicino al transito.' : 'Prima le ore fisse, poi chi scende prima, vicino al suo transito.', contoT: '· ' + (sitoT ? sitoT + ' · ' : '') + verd.s + ' ' + verd.t, notteTit: giorno ? 'Il giorno' : 'La notte', modoAsk, verd, propT: 'Cosa si fa stanotte' + (prop.length ? ' · ' + prop.length : ''), propH, prop, propVuote, propN: prop.length ? String(prop.length) : '', tabs, crit, campo, eventi, eventiVuoti: !eventi.length,
       apriTc: modoK === 'ric' ? 'Oggetti' : 'Proposte',

@@ -226,10 +226,10 @@ class Component extends DCLogic {
       'frame fermi su una risposta': { s: '?', t: 'Tutti i frame aspettano una risposta', x: '86 frame aspettano una risposta.', a: 'Apri Da confermare' },
       'notte che non c\u0027è più': { s: '?', t: 'Notte non trovata', x: 'I frame sono stati rimossi o spostati.', a: 'Tutte le notti' } };
     const av = AV[stato] || null, loading = stato === 'caricamento', single = stato === 'una notte sola';
-    const SK = { desk: [{ col: 'span 8', h: '560px', blocchi: [{ riga: [{ h: '24px', w: '300px' }, 'Caricamento…'], tra: true }, { h: '64px', w: '240px' }, { griglia: '1.4fr 1fr', gap: 'var(--s-4)', h: '150px', figli: [{}, {}] }, { flex: '1' }] },
-        { col: 'span 4', pila: [{ h: '380px', pad: 'var(--s-6)', blocchi: [{ h: '100%' }] }, { flex: '1', pad: 'var(--s-6)', blocchi: [{ h: '100%' }] }] },
-        { col: 'span 12', h: '520px', gap: 'var(--s-3)', blocchi: [{ h: '24px', w: '160px' }, { flex: '1' }, { flex: '1' }, { flex: '1' }, { flex: '1' }] }],
-      tel: [{ h: '390px', gap: 'var(--s-4)', blocchi: ['Caricamento…', { flex: '1' }] }, { h: '420px', blocchi: [{ h: '100%' }] }] };
+    const SK = { desk: [{ col: 'span 8', h: 'var(--z-560)', blocchi: [{ riga: [{ h: 'var(--s-6)', w: 'var(--z-300)' }, 'Caricamento…'], tra: true }, { h: 'var(--s-9)', w: 'var(--z-240)' }, { griglia: '1.4fr 1fr', gap: 'var(--s-4)', h: 'var(--z-150)', figli: [{}, {}] }, { flex: '1' }] },
+        { col: 'span 4', pila: [{ h: 'var(--z-380)', pad: 'var(--s-6)', blocchi: [{ h: '100%' }] }, { flex: '1', pad: 'var(--s-6)', blocchi: [{ h: '100%' }] }] },
+        { col: 'span 12', h: 'var(--z-520)', gap: 'var(--s-3)', blocchi: [{ h: 'var(--s-6)', w: 'var(--z-160)' }, { flex: '1' }, { flex: '1' }, { flex: '1' }, { flex: '1' }] }],
+      tel: [{ h: 'var(--z-390)', gap: 'var(--s-4)', blocchi: ['Caricamento…', { flex: '1' }] }, { h: 'var(--z-420)', blocchi: [{ h: '100%' }] }] };
     // v56.2: solo le voci che hanno qualcosa; ognuna porta in Da confermare (tondo ↗)
     // v65 (5.2): l'app distingue senza sito (si risponde scegliendo il sito) e senza data (Da confermare › Frame senza data, 3.9)
     const fuori = [{ l: 'da confermare', n: '37', sub: 'aspettano una risposta', sez: '' }, { l: 'senza sito', n: '112', sub: 'scegli il sito: entrano nelle notti', sez: 'siti' }, { l: 'senza data', n: '9', sub: 'scrivi la data o la notte della cartella', sez: 'senza-data' }].filter(f => Number(f.n) > 0).map(f => ({ ...f, href: 'Da confermare.dc.html' + (f.sez ? '?sezione=' + f.sez : ''), aria: 'Apri Da confermare: ' + f.n + ' ' + f.l + ', ' + f.sub }));
@@ -242,7 +242,7 @@ class Component extends DCLogic {
     // Telefono: A settimana (il mese si apre), B striscia delle notti (il calendario si apre)
     const tc = { A: varA, B: !varA, aperto: calAp ? 'true' : 'false', chev: calAp ? '▴' : '▾', sub: cal.sub,
       bottone: calAp ? 'Solo la settimana' : cal.titolo, sett: varA && !calAp, mese: calAp, lista: S.list && varA,
-      pad: varA ? '14px 14px 16px' : '16px 0 18px', hpad: varA ? '0' : '0 16px', gpad: varA ? '0' : '0 14px',
+      pad: varA ? 'var(--z-14) var(--z-14) var(--s-5)' : 'var(--s-5) 0 var(--z-18)', hpad: varA ? '0' : '0 var(--s-5)', gpad: varA ? '0' : '0 var(--z-14)',
       toggle: e => { e.preventDefault(); set({ calAperto: !calAp, mese: null, filAperto: false }); } };
     const strip = (F.desk ? notti.slice(0, 7).map((x, i) => i) : visti).map(i => { const x = notti[i]; const c = cielo(x), prima = F.desk ? i - 1 : visti[visti.indexOf(i) - 1], primaDelMese = prima == null || prima < 0 || notti[prima].mk !== x.mk, ml = primaDelMese ? MESI[x.m - 1] : ''; return { day: x.dow.slice(0, 3) + ' ' + x.d, tagS: ml, tag: ml, tend: false, sel: x.id === N.id,
       esito: c.e >= 0 ? c.e : 'ignoto', pillT: x.met.a ? 'in arrivo' : x.met.fuso ? 'senza fuso' : c.pillT, rip: ripDi(x), hours: x.ore != null ? fh(x.ore) : 'senza durata', range: sitoV(x.sito), cells: [], on: vai(i) }; });

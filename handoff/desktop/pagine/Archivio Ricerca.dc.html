@@ -171,7 +171,7 @@ class Component extends DCLogic {
     const D = o0 && !vuoto && !carica ? { n: o0.id, sub: o0.tL, stato: o0.stato, es: ES[o0.pc], riga: o0.riga, curva: curvaDi(o0), misure: o0.misure || null, cit: o0.cit.map(([k, v]) => ({ k, v })), notti: o0.notti } : null;
     const fl = { q: stato === 'nessun risultato' ? '' : this.state.q, cerca: e => set({ q: e.target.value }), gruppi, aperto: this.state.filAp, n: nAtt, toggle: () => set({ filAp: !this.state.filAp }), togli: e => { prev(e); set({ f: {}, q: '' }); },
       sintesi: nAtt ? OF.length + ' di ' + O.length + ' oggetti' : '' };
-    const sk = [0, 1, 2, 3, 4].map(() => ({ h: '150px', pad: 'var(--s-5)', gap: 'var(--s-3)', blocchi: [{ h: '16px', w: '60%' }, { h: '12px', w: '80%' }, { h: '22px', w: '50%' }, { h: '12px', w: '70%' }] }));
+    const sk = [0, 1, 2, 3, 4].map(() => ({ h: 'var(--z-150)', pad: 'var(--s-5)', gap: 'var(--s-3)', blocchi: [{ h: 'var(--s-5)', w: '60%' }, { h: 'var(--s-4)', w: '80%' }, { h: 'var(--z-22)', w: '50%' }, { h: 'var(--s-4)', w: '70%' }] }));
     const ok = imp.every(i => i.es === 0);
     const piede = errImp ? 'AAVSO non risponde · le altre oggi alle 07:12' : vuoto ? 'nessuna importazione ancora' : ok ? 'importazioni: oggi alle 07:12' : 'ultime importazioni oggi alle 07:12';
     const notteTot = O.reduce((a, x) => a + x.notti.length, 0);

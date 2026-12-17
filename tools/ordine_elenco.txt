@@ -7395,8 +7395,6 @@ tavole-codice	handoff/desktop/pagine/Piano della notte.dc.html	max-params Arrow 
 tavole-codice	handoff/desktop/pagine/Piano della notte.dc.html	max-statements Method 'renderVals' has too many statements (N)
 tavole-codice	handoff/desktop/pagine/Planner Cielo senza carta.dc.html	complexity Method 'renderVals' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'conic-gradient(#ff7a45 0 33%, #4fc05a 0 66%, #4a78f0 0)'
-tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'px), repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, trans
-tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'rgba(255,255,255,.18)'
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'rgba(255,255,255,.18)'
 tavole-codice	handoff/desktop/pagine/Planner.dc.html	colore 'var(--buono-testo, #7fd18b)'
@@ -7454,13 +7452,9 @@ tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore '#dfe4ee'
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore '#e8c547'
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore '#ff3b5c'
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore '#ff4f4f'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%), radi
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'radial-gradient(3px 3px at 50% 50%, #fff 40%, transparent 70%), radial-g
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(120,140,200,.35)'
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(180,40,70,.35)'
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(210,60,80,.55)'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(255,255,255,.04)'
-tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(255,255,255,.08)'
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	colore 'rgba(90,110,180,.25)'
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Torre di controllo.dc.html	complexity Arrow function has a complexity of N

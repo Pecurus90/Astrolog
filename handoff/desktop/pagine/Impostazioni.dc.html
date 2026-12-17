@@ -267,7 +267,7 @@ class Component extends DCLogic {
     // Generale: nome
     const IMP = ALsoglie.imp, nomeV = this.state.nome ?? (IMP.get('generale.nome') || 'Elena'), nm = nomeV.trim();
     const nomeS = IMP.get('generale.nome') || 'Elena', camb = !!nm && nm !== nomeS && !this.state.nomeOk;
-    const nome = { cambiato: camb, padR: camb ? '92px' : '14px', v: nomeV, on: e => set({ nome: e.target.value, nomeOk: false }), fatto: this.state.nomeOk, dis: nm ? 'false' : 'true',
+    const nome = { cambiato: camb, padR: camb ? 'var(--z-92)' : 'var(--z-14)', v: nomeV, on: e => set({ nome: e.target.value, nomeOk: false }), fatto: this.state.nomeOk, dis: nm ? 'false' : 'true',
       salva: e => { prev(e); if (nm) { IMP.set('generale.nome', nm); set({ nomeOk: true }); } } };
 
     // Siti (v67, brief 9.1): elenco, Aggiungi per nome o coordinate, altitudine e fuso con la provenienza, Rinomina, Elimina (non con notti), le quattro vie del cielo, il Bortle misurato. Dati simulati.
@@ -441,13 +441,13 @@ class Component extends DCLogic {
     const sgv = this.state.sg, salvaSg = nv => { set({ sg: nv }); SG.forEach(([k, , , , , lo]) => { const v = nv[k], n = parseFloat(String(v).replace(',', '.')); IMP.set('planner.' + k, lo == null ? (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v) ? v : null) : (isNaN(n) ? null : n)); }); };
     const sogR = SG.map(([k, l, p0s, u, f, lo, hi]) => { const v = sgv[k], isD = lo == null, n = parseFloat(String(v).replace(',', '.'));
       const err = isD ? (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v) ? '' : 'Scrivi la data come 1/6/2026.') : v === '' || isNaN(n) || n < lo || n > hi ? 'Un numero da ' + lo + ' a ' + hi + '.' : '';
-      return { l, v, u, ph: p0s, s: 'partenza ' + p0s + (u && u[0] !== '°' ? ' ' : '') + u + (f ? ' · ' + f : ''), im: isD ? 'text' : 'decimal', wd: isD ? '120px' : '76px', aria: l, ...campo(!!err), err, cambiato: v !== p0s && !err,
+      return { l, v, u, ph: p0s, s: 'partenza ' + p0s + (u && u[0] !== '°' ? ' ' : '') + u + (f ? ' · ' + f : ''), im: isD ? 'text' : 'decimal', wd: isD ? 'var(--z-120)' : 'var(--z-76)', aria: l, ...campo(!!err), err, cambiato: v !== p0s && !err,
         on: e => salvaSg({ ...sgv, [k]: e.target.value.slice(0, isD ? 10 : 6) }) }; });
     const sogRip = SG.some(r => sgv[r[0]] !== r[2]) ? e => { prev(e); salvaSg(Object.fromEntries(SG.map(r => [r[0], r[2]]))); } : null;
 
     // Campo generico delle carte nuove (v30)
     const num = s0 => { const n = parseFloat(String(s0).replace(',', '.')); return isNaN(n) ? null : n; };
-    const cF = (k, v, o) => ({ v: v == null ? '' : String(v), u: o.u || '', ph: o.ph || '—', wd: o.wd || '76px', im: o.im || 'decimal', al: o.al || 'right', pre: o.pre || '', aria: o.aria, ...campo(!!o.bad), on: e => { const x = e.target.value.slice(0, o.max || 6); set({ ['pv_' + k]: x }); o.salva(x); } });
+    const cF = (k, v, o) => ({ v: v == null ? '' : String(v), u: o.u || '', ph: o.ph || '—', wd: o.wd || 'var(--z-76)', im: o.im || 'decimal', al: o.al || 'right', pre: o.pre || '', aria: o.aria, ...campo(!!o.bad), on: e => { const x = e.target.value.slice(0, o.max || 6); set({ ['pv_' + k]: x }); o.salva(x); } });
     const pv = (k, def) => this.state['pv_' + k] !== undefined ? this.state['pv_' + k] : def;
     // Luna per oggetto (v30, al posto di «Distanza dalla Luna 40°»): piena a Luna piena, la meta' dopo N giorni (Target Scheduler, ACP, Voyager)
     const LB = IMP.schema['luna.bersaglio'], lb0 = LB.v, lbS = this.state.lb || IMP.get('luna.bersaglio') || lb0, PCT = 62, d0 = SO.giorniDaPiena(PCT);
@@ -531,7 +531,7 @@ class Component extends DCLogic {
       [['N', 0], ['E', 90], ['S', 180], ['O', 270]].map(([l, a]) => ce('text', { key: l, x: c + (RR + 18) * Math.sin(a * R), y: c - (RR + 18) * Math.cos(a * R) + 4.5, fill: t.text, fontSize: 'var(--t-piccolo)', fontWeight: 600, textAnchor: 'middle' }, l)),
       ce('line', { x1: ex, y1: ey, x2: c, y2: c, stroke: t.accent, strokeWidth: 1.5, strokeDasharray: '3 3' }),
       ce('circle', { cx: px, cy: py, r: 6, className: 'al-imp__orizzonte-mira', stroke: t.accent, strokeWidth: 2.5 })));
-    const leg = [hor ? { n: altoF ? 'sotto il bordo basso e sopra il bordo alto: coperto' : 'sagoma degli ostacoli', bg: AL.rgba(t.muted, t.dk ? 0.42 : 0.32), b: '0' } : null, PT.length ? { n: 'punti segnati: pieno = bordo basso, vuoto = bordo alto', bg: 'transparent', b: '0' } : null, { n: 'altezza minima, deep sky: ' + MIN + '° · dal Planner', bg: 'transparent', b: '2px dashed ' + t.text }, hor ? { n: 'tratto spesso = la sagoma supera la linea: conta la sagoma', bg: 'transparent', b: '3.5px solid ' + t.text } : null].filter(Boolean);
+    const leg = [hor ? { n: altoF ? 'sotto il bordo basso e sopra il bordo alto: coperto' : 'sagoma degli ostacoli', bg: AL.rgba(t.muted, t.dk ? 0.42 : 0.32), b: '0' } : null, PT.length ? { n: 'punti segnati: pieno = bordo basso, vuoto = bordo alto', bg: 'transparent', b: '0' } : null, { n: 'altezza minima, deep sky: ' + MIN + '° · dal Planner', bg: 'transparent', b: 'var(--s-1) dashed ' + t.text }, hor ? { n: 'tratto spesso = la sagoma supera la linea: conta la sagoma', bg: 'transparent', b: 'var(--z-3-5) solid ' + t.text } : null].filter(Boolean);
     // Selezione dei frame (v63, brief 2.9): le partenze si salvano solo qui (ALsoglie.selezione); la Selezione le cambia solo per un gruppo
     const SLZ = ALsoglie.selezione, slSk = SLZ.setup.some(x => x.k === this.state.slSk) ? this.state.slSk : SLZ.setup[0].k, slS = SLZ.setup.find(x => x.k === slSk), slFk = slS.filtri.includes(this.state.slFk) ? this.state.slFk : slS.filtri[0], slR = SLZ.get(slSk, slFk), slT = this.state.slT || {};
     const slSalva = (k, v) => { SLZ.set(slSk, slFk, k, v); set({ slV: (this.state.slV || 0) + 1 }); }, vir = x => String(x).replace('.', ','), fdn = k => (AL.FD[k] || AL.FD.ignoto)[0];

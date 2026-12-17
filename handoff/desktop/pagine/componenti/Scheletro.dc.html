@@ -27,14 +27,16 @@ class Component extends DCLogic {
     const { p, t, tel } = ALbase(this);
     // Ogni misura va al passo piu' vicino della scala; il foglio la legge da data-h, data-w, data-gap, data-pad, data-col, data-griglia
     const vicino = (lista, n, v) => lista.reduce((a, b) => (Math.abs(v(b) - n) < Math.abs(v(a) - n) ? b : a));
-    const passo = m => { const s = String(m || '').trim(), n = parseFloat(s), v = s.match(/^var\(--(s-\d)\)/);
+    // a scale token: kept if a step, else its pixels go to the nearest step
+    const passo = m => { const s = String(m || '').trim(), v = s.match(/^var\(--(s-\d)\)/), z = s.match(/^var\(--z-(\d+)\)$/), n = parseFloat(s);
       if (v) return v[1];
+      if (z) return vicino(PASSI, +z[1], x => x[1])[0];
       if (/%$/.test(s)) return 'p' + vicino(CENTO, n, x => x);
       return /px$/.test(s) ? vicino(PASSI, n, x => x[1])[0] : undefined; };
     const flessa = f => (f === '1' || f === 'none' ? f : undefined);
     const colonna = c => (c && c !== 'auto' ? String(c).replace(/\s+/g, '') : undefined);
     const griglia = g => { const s = String(g || '').replace(/\s+/g, ''), r = s.match(/^repeat\((\d+),minmax\(0,1fr\)\)$/);
-      return r ? 'colonne-' + r[1] : GR[s] || (/^\d+pxminmax\(0,1fr\)$/.test(s) ? 'lato' : undefined); };
+      return r ? 'colonne-' + r[1] : GR[s] || (/^(\d+px|var\(--z-\d+\))minmax\(0,1fr\)$/.test(s) ? 'lato' : undefined); };
     // Un blocco: { h, w, r, flex } · { testo } · { riga | colonna | griglia: [figli], gap, ... }; con r e' tondo (cerchio o pillola)
     const blocco = x => ({ blocco: true, h: passo(x.h), w: passo(x.w), flex: flessa(x.flex), cls: x.r ? 'al-c-scheletro__blocco-3 al-c-scheletro__tondo' : 'al-c-scheletro__blocco-3' });
     const gruppo = x => ({ gruppo: true, forma: x.colonna ? 'colonna' : 'riga', griglia: griglia(x.griglia), tra: x.tra ? 'tra' : x.attorno ? 'attorno' : undefined, gap: passo(x.gap), flex: flessa(x.flex), h: passo(x.h), figli: (x.riga || x.colonna || x.figli || []).map(uno) });
@@ -44,7 +46,7 @@ class Component extends DCLogic {
     const pad0 = tel ? 's-5' : 's-6', pila = q => ({ h: passo(q.h), flex: flessa(q.flex), pad: passo(q.pad) || pad0, gap: passo(q.gap), blocchi: (q.blocchi || []).map(blocco) });
     const carta = c => ({ carta: true, pila: null, col: colonna(c.col), h: passo(c.h), pad: passo(c.pad) || pad0, gap: passo(c.gap) || 's-5', griglia: griglia(c.griglia),
       blocchi: (c.blocchi || []).map(x => { const u = uno(x); if (u.figli) u.figli = (x.riga || x.colonna || x.figli).map(sotto); return u; }) });
-    const carte = (p.carte || [{ h: '300px', blocchi: [{ h: '36px', w: '60%' }, { flex: '1' }] }]).map(c => (c.pila ? { pila: c.pila.map(pila), carta: false, col: colonna(c.col) } : carta(c)));
+    const carte = (p.carte || [{ h: 'var(--z-300)', blocchi: [{ h: 'var(--z-36)', w: '60%' }, { flex: '1' }] }]).map(c => (c.pila ? { pila: c.pila.map(pila), carta: false, col: colonna(c.col) } : carta(c)));
     return { pronto: true, t, carte, fmt: tel ? 'telefono' : 'desktop', griglia: griglia(p.griglia) || (tel ? undefined : 'colonne-12'), gap: passo(p.gap) || (tel ? 's-4' : 's-5'), aria: p.testo || 'Caricamento' };
   }
 }

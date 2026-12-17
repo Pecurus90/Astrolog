@@ -239,7 +239,7 @@ class Component extends DCLogic {
         click: e => { e.preventDefault(); const cur = met.slice(); if (on) { if (cur.length > 1) cur.splice(j, 1); } else { cur.push(k); if (cur.length > 2) cur.shift(); } set({ met: cur, hov: null }); } }; });
     // Per filtro
     const PFK = ['fw', 'hfd', 'ecc', 'snr', 'bg', 'tilt', 'curv', 'sqm'].filter(k => ORD.includes(k)).concat(altra ? [altra] : []);
-    const PF = { cols: 'minmax(92px,1.1fr) ' + PFK.map(k => k === 'sqm' || k === 'fw' ? 'minmax(84px,1.3fr)' : 'minmax(64px,1fr)').join(' '), minW: (100 + PFK.length * 72) + 'px',
+    const PF = { cols: 'minmax(var(--z-92),1.1fr) ' + PFK.map(k => k === 'sqm' || k === 'fw' ? 'minmax(var(--z-84),1.3fr)' : 'minmax(var(--s-9),1fr)').join(' '), minW: (100 + PFK.length * 72) + 'px',
       head: [{ l: 'Filtro', al: 'left' }].concat(PFK.map(k => ({ l: k === 'sqm' ? 'Luminosità' : k === 'bg' ? 'Fondo' : MET[k].l, al: 'right' }))),
       rows: filtriTutti.map(fk => { const all = FR.filter(f => inG(f) && f.f === fk), mm = all.filter(mis), on = s.fil === fk, tn = AL.tinta(t, fk);
         const cell = k => { const a = vals(k, mm); if (k === 'sqm' && !SQF.includes(fk)) return { v: '', s: '', ai: 'flex-end', fw: 400 }; if (k === 'sqm' && noBias && colSQ(fk)) return { v: '—', s: 'serve il bias della camera', ai: 'flex-end', ta: 'right', fw: 400 }; if (!a.length) return { v: '—', s: '', ai: 'flex-end', fw: 400 };
@@ -278,7 +278,7 @@ class Component extends DCLogic {
       const pick = e => { const el = e.currentTarget, rc = el.getBoundingClientRect(), cxp = (e.touches ? e.touches[0].clientX : e.clientX) - rc.left, xv = cxp / rc.width * W, i = Math.floor((xv - x0) / slot);
         const f = vis[Math.max(0, Math.min(n - 1, i))]; if (f && (!s.hov || s.hov.id !== f.id)) set({ hov: { fk, id: f.id } }); };
       const hf = hid != null ? FRT[hid] : null;
-      const tip = hf ? { l: pc(cx(vis.indexOf(hf)), W), tx: vis.indexOf(hf) > n * .6 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)', t: 'Frame ' + (fr.indexOf(hf) + 1) + ' di ' + N + ' · ' + FDn(fk), s: GR[hf.g].n + ' · ' + this.ora(hf.tt),
+      const tip = hf ? { l: pc(cx(vis.indexOf(hf)), W), tx: vis.indexOf(hf) > n * .6 ? 'translateX(calc(-100% - var(--s-4)))' : 'translateX(var(--s-4))', t: 'Frame ' + (fr.indexOf(hf) + 1) + ' di ' + N + ' · ' + FDn(fk), s: GR[hf.g].n + ' · ' + this.ora(hf.tt),
         r: mis(hf) ? met2.map((k, j) => ({ n: MET[k].l + (MET[k].z && useZ ? ' allo zenit' : ''), v: MET[k].get(hf) == null ? '—' : MET[k].fmt(MET[k].get(hf)), da: j ? '1' : '' })).concat(noSito || met2.includes('X') ? [] : [{ n: 'massa d\u0027aria', v: VG(hf.X, 2), da: '' }]).concat(luOn ? [{ n: 'altezza della Luna', v: hf.lu < .5 ? 'sotto l\u0027orizzonte' : Math.round(hf.lu) + '°', da: '' }] : []) : [{ n: hf.st === 'poche' ? 'troppo poche stelle' : 'misura in corso', v: '', da: '' }] } : null;
       const tk = (j, side) => { const r = RA[j]; return [.1, .5, .9].map(q => { const v = r[0] + (r[1] - r[0]) * q; return { x: side ? pc(x1 + 6, W) : pc(x0 - 6, W), y: pc(Ys[j](v), Hc), tr: side ? 'translate(0,-50%)' : 'translate(-100%,-50%)', l: fAx(met2[j], v) }; }); };
       const dL = luOn ? vis.map((f, i) => (i ? 'L' : 'M') + cx(i).toFixed(1) + ' ' + (bot - f.lu / 90 * (bot - top)).toFixed(1)).join('') : '';

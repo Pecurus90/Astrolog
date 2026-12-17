@@ -110,7 +110,7 @@ class Component extends DCLogic {
     // coda 8/12: stati delle camere (caricamento, errore con Riprova, nessuna camera); Scheletro e Avviso come in Servizi
     const camK = ns.camOk ? 'ok' : stato === 'nina: camere in caricamento' ? 'carica' : stato === 'nina: camere non disponibili' ? 'errore' : stato === 'nina: nessuna camera' ? 'vuoto' : 'ok';
     const camSt = { carica: camK === 'carica', errore: camK === 'errore', vuoto: camK === 'vuoto', ok: camK === 'ok' };
-    const camSk = [{ h: '150px', pad: 'var(--s-3) 0', gap: 'var(--s-4)', blocchi: [{ h: '14px', w: '60%' }, { h: '36px', w: '100%' }, { h: '36px', w: '100%' }, { h: '36px', w: '80%' }] }];
+    const camSk = [{ h: 'var(--z-150)', pad: 'var(--s-3) 0', gap: 'var(--s-4)', blocchi: [{ h: 'var(--z-14)', w: '60%' }, { h: 'var(--z-36)', w: '100%' }, { h: 'var(--z-36)', w: '100%' }, { h: 'var(--z-36)', w: '80%' }] }];
     const ni = { camSt, camSk, riprova: () => setN({ camOk: true }), apriAtt: () => { try { window.location.href = 'Attrezzatura.dc.html'; } catch (x) {} }, dith: ns.dith != null ? ns.dith : '1', onDith: e => setN({ dith: e.target.value.replace(/[^0-9]/g, '') }),
       aggiungi: e => { no(e); setN({ nuova: { n: 'Computer 5', k: 'al_live_4f1c9e27b8d0a6e35c71d41e', fine: 'd41e' } }); },
       nuova: (ns.nuova || (stato === 'nina: chiave nuova' ? { n: 'Computer 5', k: 'al_live_4f1c9e27b8d0a6e35c71d41e', fine: 'd41e' } : null)) && !ns.chiusa ? (q => ({ ...q, copiaL: ns.copiata ? 'Copiata ✓' : 'Copia', copia: e => { no(e); try { navigator.clipboard && navigator.clipboard.writeText(q.k); } catch (x) {} setN({ copiata: true }); }, fatto: e => { no(e); setN({ chiusa: true }); } }))(ns.nuova || { n: 'Computer 5', k: 'al_live_4f1c9e27b8d0a6e35c71d41e', fine: 'd41e' }) : null,

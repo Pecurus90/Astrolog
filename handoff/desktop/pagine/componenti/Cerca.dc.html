@@ -36,13 +36,13 @@ class Component extends DCLogic {
   rifR = el => { this._r = el; };
   // Moto: entra la finestra (sul telefono sale), il velo si scurisce, le righe entrano in fila; ferme col movimento ridotto
   an(el, kf, o) { if (!el || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return null; return el.animate(kf, Object.assign({ duration: 260, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }, o)); }
-  righe() { if (!this._r) return; [...this._r.querySelectorAll('[data-an=riga]')].forEach((e, i) => this.an(e, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: Math.min(i, 10) * 25 })); }
+  righe() { if (!this._r) return; [...this._r.querySelectorAll('[data-an=riga]')].forEach((e, i) => this.an(e, [{ opacity: 0, transform: 'translateY(var(--z-6))' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: Math.min(i, 10) * 25 })); }
   entra() { const r = this._r, p = r && r.querySelector('[data-an=pannello]'), tel = this.props.formato === 'telefono'; if (!r || this.props.statico) return;
-    if (tel) this.an(p, [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 280 });
+    if (tel) this.an(p, [{ opacity: 0, transform: 'translateY(var(--s-6))' }, { opacity: 1, transform: 'none' }], { duration: 280 });
     else { this.an(r, [{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: getComputedStyle(r).backgroundColor }], { duration: 200 }); this.an(p, [{ opacity: 0, transform: 'translateY(-8px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 240 }); }
     this.righe(); }
   esci(fatto) { const r = this._r, p = r && r.querySelector('[data-an=pannello]'), tel = this.props.formato === 'telefono';
-    const a = this.an(p, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: tel ? 'translateY(24px)' : 'translateY(-6px) scale(.98)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
+    const a = this.an(p, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: tel ? 'translateY(var(--s-6))' : 'translateY(-6px) scale(.98)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
     if (!a) { fatto(); return; } if (!tel) this.an(r, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); a.onfinish = fatto; }
   componentDidMount() {
     this.entra();

@@ -21,7 +21,6 @@ class Component extends DCLogic {
     // seconda passata: avviso (al limite, fondo dell'avviso) e spenta (senza fondo, tenue) hanno solo il testo che arriva; forma="segno" e' il tondo da solo (al-segno)
     const E = { buona: 0, buono: 0, incerta: 1, 'non adatta': 2, no: 2, mancante: -1, ignoto: -1, neutra: -2, avviso: -3, spenta: -4, scelta: -5, contorno: -6, 'contorno accento': -7 };
     let e = p.esito ?? 0; if (typeof e === 'string') e = e in E ? E[e] : (isNaN(+e) ? 0 : +e);
-    const D = { media: ['4px 10px', '12px'], piccola: ['3px 10px', '12px'], minima: ['3px 9px', '11px'], micro: ['2px 8px', '11px'] };
     const segno = p.segno ?? (e >= 0 ? AL.SEGNI[e] : e === -1 ? '?' : '');
     const testo = p.testo ?? (e >= 0 ? AL.PAROLE[e] : e === -1 ? 'Non disponibile' : '');
     const tipo = ['buona', 'incerta', 'non-adatta'][e] || (e === -1 ? 'mancante' : e === -3 ? 'avviso' : e === -4 ? 'spenta' : e === -5 ? 'scelta' : e === -6 ? 'contorno' : e === -7 ? 'contorno-accento' : 'neutra'), cl = p.classe ? ' ' + p.classe : '';
