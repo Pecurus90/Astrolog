@@ -118,8 +118,8 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(dpr); renderer.setClearColor(0x000000, 0);
-    const tela = renderer.domElement; tela.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
-    const lab = document.createElement('div'); lab.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;color:var(--cielo-testo);font-family:var(--carattere);-webkit-font-smoothing:antialiased';
+    const tela = renderer.domElement; tela.className = 'al-cupola__tela';
+    const lab = document.createElement('div'); lab.className = 'al-cupola__etichette';
     const scena = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.002, 60);
     const cieloG = new THREE.Group(); cieloG.matrixAutoUpdate = false; scena.add(cieloG);
     const locale = new THREE.Group(); locale.matrixAutoUpdate = false; scena.add(locale);
@@ -295,12 +295,11 @@
 
     // ---------- Etichette ----------
     const pool = new Map(); let usate = new Set();
-    const OMBRA = 'text-shadow:0 0 6px #000,0 0 2px #000,0 1px 2px #000;';
     function eti(key, html, x, y, op, clic, z) {
-      let e = pool.get(key); if (!e) { e = document.createElement('div'); e.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;line-height:1.2;' + OMBRA; lab.appendChild(e); pool.set(key, e); e._h = ''; }
+      let e = pool.get(key); if (!e) { e = document.createElement('div'); e.className = 'al-cupola__etichetta'; lab.appendChild(e); pool.set(key, e); e._h = ''; }
       if (e._h !== html) { e.innerHTML = html; e._h = html; }
-      if (clic) { e.style.pointerEvents = 'auto'; e.style.cursor = 'pointer'; e.onclick = clic; } else { e.style.pointerEvents = 'none'; e.onclick = null; }
-      e.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)'; e.style.opacity = op; e.style.zIndex = z || 1; e.style.display = 'block'; usate.add(key); return e;
+      e.dataset.clic = clic ? 'si' : 'no'; e.onclick = clic || null;
+      const st = e.style; st.setProperty('--etichetta-x', Math.round(x) + 'px'); st.setProperty('--etichetta-y', Math.round(y) + 'px'); st.setProperty('--etichetta-opacita', op); st.setProperty('--etichetta-z', z || 1); e.hidden = false; usate.add(key); return e;
     }
     const vp = new THREE.Vector3(), vc = new THREE.Vector3();
     const proietta = w => { vp.set(w[0], w[1], w[2]); vc.copy(vp).applyMatrix4(camera.matrixWorldInverse); if (vc.z > -0.001) return null; vp.project(camera); const x = (vp.x + 1) / 2 * W, y = (1 - vp.y) / 2 * H; if (x < -60 || x > W + 60 || y < -40 || y > H + 40) return null;
@@ -315,7 +314,7 @@
       // Selezione
       const so = S.sel ? oggetto(S.sel, S.t) : null;
       if (so && so.ra != null && !(S.campo && S.campo.id === S.sel)) { const w = mondo(vec(so.ra, so.dec)), p = proietta(w); if (p && sopra(w)) { const r = clamp((so.size || 0) / 60 * D * ppr / distCam(w) * 0.62, 18, 160);
-        eti('sel', '<div style="position:relative;width:' + 2 * r + 'px;height:' + 2 * r + 'px;margin:' + (-r) + 'px 0 0 ' + (-r) + 'px;border-radius:50%;box-shadow:0 0 0 1.5px var(--cielo-accento),0 0 18px color-mix(in srgb, var(--cielo-accento) 45%, transparent)"><i style="position:absolute;left:50%;top:-9px;width:1.5px;height:7px;background:var(--cielo-accento)"></i><i style="position:absolute;left:50%;bottom:-9px;width:1.5px;height:7px;background:var(--cielo-accento)"></i><i style="position:absolute;top:50%;left:-9px;height:1.5px;width:7px;background:var(--cielo-accento)"></i><i style="position:absolute;top:50%;right:-9px;height:1.5px;width:7px;background:var(--cielo-accento)"></i></div>', p.x, p.y, 1, null, 5);
+        eti('sel', '<div class="al-cupola__mirino" style="--mirino-r:' + r + 'px"><i class="al-cupola__tacca" data-lato="su"></i><i class="al-cupola__tacca" data-lato="giu"></i><i class="al-cupola__tacca" data-lato="sinistra"></i><i class="al-cupola__tacca" data-lato="destra"></i></div>', p.x, p.y, 1, null, 5);
         posti.push([p.x - r, p.y - r, 2 * r, 2 * r]); } }
       // Il filo dell'altezza: dallo zenit all'orizzonte passando per l'oggetto scelto; nel volo si disegna partendo dall'oggetto
       if (so && so.ra != null && so.tipo !== 'costellazione' && so.tipo !== 'sole') {
@@ -323,7 +322,7 @@
         const da = alt0 + (90 - alt0) * ef, a = Math.max(cam.cl > 0.5 ? 0 : -90, alt0 - (alt0 + (cam.cl > 0.5 ? 0 : 90)) * ef);
         let d = '', su = false; for (let h = da; h >= a - 0.01; h -= 1.5) { const w = mondoL(vAltAz(az0, h, 1)), p = proietta(w); if (!p || !sopra(w)) { su = false; continue; } d += (su ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); su = true; }
         { const w = mondoL(vAltAz(az0, a, 1)), p = proietta(w); if (p && su) d += 'L' + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }
-        if (d) eti('filo', '<svg width="' + Math.round(W) + '" height="' + Math.round(H) + '" style="position:absolute;left:0;top:0;overflow:visible;display:block"><path d="' + d + '" fill="none" stroke="var(--cielo-accento)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".18"></path><path d="' + d + '" fill="none" stroke="var(--cielo-accento)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".95"></path></svg>', 0, 0, 1, null, 0);
+        if (d) eti('filo', '<svg width="' + Math.round(W) + '" height="' + Math.round(H) + '" class="al-cupola__disegno"><path d="' + d + '" fill="none" stroke="var(--cielo-accento)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".18"></path><path d="' + d + '" fill="none" stroke="var(--cielo-accento)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".95"></path></svg>', 0, 0, 1, null, 0);
         if (kf < 1) sporco = true; }
       // L'inquadratura: i rettangoli del sensore (uno o il mosaico), ruotati dal Nord verso Est
       S.campoBox = null; if (S.campo) { const c0 = S.campo, o = oggetto(c0.id, S.t);
@@ -343,36 +342,36 @@
             if (ok) svg += '<polygon points="' + pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ') + '" fill="none" stroke="var(--cielo-testo)" stroke-width="1.4" stroke-dasharray="6 5" stroke-linejoin="round"></polygon>'; }
           // il lato alto del sensore: un trattino fuori dal bordo
           { const w0 = P(0, (c0.rows / 2 - (c0.rows - 1) * c0.ov / 2) * Hr), w1 = P(0, (c0.rows / 2 - (c0.rows - 1) * c0.ov / 2) * Hr * 1.12), p0 = proietta(w0), p1 = proietta(w1); if (svg && p0 && p1) svg += '<line x1="' + p0.x.toFixed(1) + '" y1="' + p0.y.toFixed(1) + '" x2="' + p1.x.toFixed(1) + '" y2="' + p1.y.toFixed(1) + '" stroke="var(--cielo-accento)" stroke-width="2" stroke-linecap="round"></line>'; }
-          if (svg) { eti('campo', '<svg width="' + Math.round(W) + '" height="' + Math.round(H) + '" style="position:absolute;left:0;top:0;overflow:visible;display:block">' + svg + '</svg>', 0, 0, 1, null, 3);
-            if (top && c0.nome) { eti('campoT', '<span style="display:block;transform:translate(-50%,-26px);font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--cielo-accento);color:var(--cielo-accento-testo);text-shadow:none">' + c0.nome + '</span>', top.x, top.y, 1, null, 4); posti.push([top.x - 80, top.y - 28, 160, 22]); } } } }
+          if (svg) { eti('campo', '<svg width="' + Math.round(W) + '" height="' + Math.round(H) + '" class="al-cupola__disegno">' + svg + '</svg>', 0, 0, 1, null, 3);
+            if (top && c0.nome) { eti('campoT', '<span class="al-cupola__nome-campo">' + c0.nome + '</span>', top.x, top.y, 1, null, 4); posti.push([top.x - 80, top.y - 28, 160, 22]); } } } }
       // I segni numerati della lista: il numero e la sigla, come nella lista sotto
       for (const sg of S.segni) { const o = oggetto(sg.id, S.t); if (!o || o.ra == null) continue; const w = mondo(vec(o.ra, o.dec)), p = proietta(w); if (!p || !sopra(w)) continue; const tw = String(sg.l || '').length * 7 + 30;
-        eti('n:' + sg.id, '<span style="display:flex;align-items:center;gap:6px;transform:translate(-10px,-10px)"><b style="display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--cielo-accento);color:var(--cielo-accento-testo);font-size:11px;font-weight:700;text-shadow:none;box-shadow:0 0 0 2px rgba(0,0,0,.5)">' + sg.n + '</b>' + (sg.l && libero(p.x + 12, p.y - 9, tw - 22, 18) ? '<span style="font-size:12px;font-weight:600">' + sg.l + '</span>' : '') + '</span>', p.x, p.y, p.lato, selClic(sg.id), 4);
+        eti('n:' + sg.id, '<span class="al-cupola__segno" data-segno="numero"><b class="al-cupola__numero">' + sg.n + '</b>' + (sg.l && libero(p.x + 12, p.y - 9, tw - 22, 18) ? '<span class="al-cupola__sigla">' + sg.l + '</span>' : '') + '</span>', p.x, p.y, p.lato, selClic(sg.id), 4);
         posti.push([p.x - 10, p.y - 10, 20, 20]); }
       // Riprese: anelli col numero di ore
       if (rip) { const mx = Math.max(1, ...S.riprese.map(r => r.ore || 0)), anelli = []; for (const r of S.riprese) { const o = C.perId.get(r.id); if (!o) continue; const w = mondo(vec(o.ra, o.dec)), p = proietta(w); if (!p || !sopra(w)) continue;
         const kk = (r.ore || 0) / mx, d = Math.round(16 + 16 * Math.sqrt(kk)), col = caloreCss(0.35 + 0.65 * kk), ore = r.ore == null ? '?' : (window.AL ? AL.ore(r.ore) : r.ore + ' h');
-        eti('rip:' + o.id, '<span style="display:block;width:' + d + 'px;height:' + d + 'px;margin:' + (-d / 2) + 'px 0 0 ' + (-d / 2) + 'px;border-radius:50%;box-shadow:inset 0 0 0 2px ' + col + ',0 0 14px ' + col + '"></span>', p.x, p.y, p.lato, selClic(o.id), 4);
+        eti('rip:' + o.id, '<span class="al-cupola__anello" style="--anello-d:' + d + 'px;--anello-colore:' + col + '"></span>', p.x, p.y, p.lato, selClic(o.id), 4);
         anelli.push([kk, o, p, d, col, ore]); }
         anelli.sort((x, y) => y[0] - x[0]); for (const [, o, p, d, col, ore] of anelli) { const tw = (o.id.length + ore.length) * 7 + 24;
-          if (libero(p.x - tw / 2, p.y + d / 2 + 2, tw, 20)) eti('ripT:' + o.id, '<span style="display:block;transform:translate(-50%,' + (d / 2 + 3) + 'px);font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(12,12,16,.72)">' + o.id + ' <span style="color:' + col + '">' + ore + '</span></span>', p.x, p.y, p.lato, selClic(o.id), 4); }
+          if (libero(p.x - tw / 2, p.y + d / 2 + 2, tw, 20)) eti('ripT:' + o.id, '<span class="al-cupola__ore" style="--anello-d:' + d + 'px">' + o.id + ' <span class="al-cupola__ore-valore" style="--anello-colore:' + col + '">' + ore + '</span></span>', p.x, p.y, p.lato, selClic(o.id), 4); }
         for (const [, , p, d] of anelli) posti.push([p.x - d / 2, p.y - d / 2, d, d]); }
       // Corpi del Sistema solare
       if (S.mostra.corpi) for (const c of corpiOra) { const w = mondo(vec(c.ra, c.dec)), p = proietta(w); if (!p || !sopra(w)) continue;
-        const html = c.tipo === 'luna' ? '<span style="display:flex;align-items:center;gap:6px;transform:translate(-11px,-11px)">' + lunaSvg(c.k, c.cresce, 22) + '<span style="font-size:12px;font-weight:500">Luna ' + Math.round(c.k * 100) + '%</span></span>'
-          : c.tipo === 'sole' ? '<span style="display:flex;align-items:center;gap:6px;transform:translate(-10px,-10px)"><i style="width:20px;height:20px;border-radius:50%;background:var(--sole);box-shadow:0 0 22px var(--sole)"></i><span style="font-size:12px;font-weight:500">Sole</span></span>'
-          : '<span style="display:flex;align-items:center;gap:6px;transform:translate(-4px,-4px)"><i style="width:8px;height:8px;border-radius:50%;background:var(--corpo-' + c.k + ');box-shadow:0 0 8px var(--corpo-' + c.k + ')"></i><span style="font-size:12px">' + c.nome + '</span></span>';
+        const html = c.tipo === 'luna' ? '<span class="al-cupola__segno" data-segno="luna">' + lunaSvg(c.k, c.cresce, 22) + '<span class="al-cupola__corpo-nome">Luna ' + Math.round(c.k * 100) + '%</span></span>'
+          : c.tipo === 'sole' ? '<span class="al-cupola__segno" data-segno="sole"><i class="al-cupola__sole"></i><span class="al-cupola__corpo-nome">Sole</span></span>'
+          : '<span class="al-cupola__segno" data-segno="pianeta"><i class="al-cupola__pianeta" style="--pianeta-colore:var(--corpo-' + c.k + ')"></i><span class="al-cupola__pianeta-nome">' + c.nome + '</span></span>';
         if (libero(p.x - 12, p.y - 12, 90, 22)) eti('c:' + c.id, html, p.x, p.y, p.lato, selClic(c.id), 3); }
       // Punti cardinali e "tu"
       const CARD = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SO', 225], ['O', 270], ['NO', 315]];
       for (const [n, az] of CARD) { const w = mondoL(vAltAz(az, dentro ? 1.2 : -1.5, dentro ? 1 : 1.07)), p = proietta(w); if (!p) continue; const big = n.length === 1;
-        eti('card:' + n, '<span style="display:block;transform:translate(-50%,-50%);font-size:' + (big ? 15 : 11) + 'px;font-weight:' + (big ? 600 : 500) + ';color:' + (big ? 'var(--cielo-testo)' : 'var(--cielo-tenue)') + '">' + n + '</span>', p.x, p.y, (big ? 1 : 0.85) * (1 - cam.s * 0.5), null, 2); }
-      if (k < 0.4 && cam.s < 0.5) { const p = proietta([0, 0, 0]); if (p) eti('tu', '<span style="display:flex;flex-direction:column;align-items:center;gap:4px;transform:translate(-50%,-5px)"><i style="width:10px;height:10px;border-radius:50%;background:var(--cielo-testo);box-shadow:0 0 0 4px rgba(244,244,246,.18)"></i><span style="font-size:11px;font-weight:600;letter-spacing:.06em">' + (sito.nome || '').toUpperCase() + '</span></span>', p.x, p.y, 1 - k * 2, null, 2); }
+        eti('card:' + n, '<span class="al-cupola__cardinale" data-grande="' + (big ? 'si' : 'no') + '">' + n + '</span>', p.x, p.y, (big ? 1 : 0.85) * (1 - cam.s * 0.5), null, 2); }
+      if (k < 0.4 && cam.s < 0.5) { const p = proietta([0, 0, 0]); if (p) eti('tu', '<span class="al-cupola__tu"><i class="al-cupola__tu-punto"></i><span class="al-cupola__tu-nome">' + (sito.nome || '').toUpperCase() + '</span></span>', p.x, p.y, 1 - k * 2, null, 2); }
       // Costellazioni
       if (S.mostra.cost) for (const c of C.cost) { if (!dentro && c.rank > 1) continue; const w = mondo(vec(c.ra, c.dec)), p = proietta(w); if (!p || !sopra(w)) continue; const tw = c.nome.length * 7.4 + 8;
-        if (libero(p.x - tw / 2, p.y - 7, tw, 14)) eti('k:' + c.sigla, '<span style="display:block;transform:translate(-50%,-50%);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--cielo-tenue)">' + c.nome + '</span>', p.x, p.y, 0.9 * p.lato, null, 1); }
+        if (libero(p.x - tw / 2, p.y - 7, tw, 14)) eti('k:' + c.sigla, '<span class="al-cupola__costellazione">' + c.nome + '</span>', p.x, p.y, 0.9 * p.lato, null, 1); }
       // Eclittica
-      if (S.mostra.ecl) for (const l of [60, 150, 240, 330]) { const r = ecl2eq(l * D, 0), w = mondo(vec(r[0], r[1])), p = proietta(w); if (!p || !sopra(w)) continue; if (libero(p.x, p.y - 14, 66, 13)) eti('e:' + l, '<span style="display:block;transform:translate(4px,-14px);font-size:10px;letter-spacing:.12em;color:#e8b36a">ECLITTICA</span>', p.x, p.y, 0.85 * p.lato, null, 1); }
+      if (S.mostra.ecl) for (const l of [60, 150, 240, 330]) { const r = ecl2eq(l * D, 0), w = mondo(vec(r[0], r[1])), p = proietta(w); if (!p || !sopra(w)) continue; if (libero(p.x, p.y - 14, 66, 13)) eti('e:' + l, '<span class="al-cupola__eclittica">ECLITTICA</span>', p.x, p.y, 0.85 * p.lato, null, 1); }
       // Oggetti e stelle coi nomi
       if (nomi) {
         const soglia = !dentro ? 0.89 : f > 60 ? 0.89 : f > 30 ? 0.69 : f > 12 ? 0.5 : 0.3, conNome = dentro && f < 70, maxO = !dentro ? 26 : f > 60 ? 70 : 140;
@@ -380,11 +379,11 @@
         cand.sort((a, b) => b[0] - a[0]);
         for (const [, o, p] of cand.slice(0, maxO)) { const sub = conNome && o.nome ? o.nome : '', tw = o.id.length * 7 + (sub ? sub.length * 6.2 + 6 : 0) + 6;
           if (!libero(p.x + 6, p.y - 16, tw, 15)) continue;
-          eti('o:' + o.id, '<span style="display:block;transform:translate(7px,-16px);font-size:12px;font-weight:500">' + o.id + (sub ? '<span style="font-weight:400;color:var(--cielo-tenue)"> ' + sub + '</span>' : '') + '</span>', p.x, p.y, p.lato, selClic(o.id), 2); }
+          eti('o:' + o.id, '<span class="al-cupola__oggetto">' + o.id + (sub ? '<span class="al-cupola__sottonome"> ' + sub + '</span>' : '') + '</span>', p.x, p.y, p.lato, selClic(o.id), 2); }
         for (const s of C.stelle) { if (!dentro && s.mag > 1.4) continue; const w = mondo(vec(s.ra, s.dec)), p = proietta(w); if (!p || !sopra(w)) continue; const tw = s.nome.length * 6.4 + 6;
-          if (libero(p.x + 5, p.y + 2, tw, 13)) eti('s:' + s.nome, '<span style="display:block;transform:translate(6px,3px);font-size:11px;color:var(--cielo-tenue)">' + s.nome + '</span>', p.x, p.y, 0.95 * p.lato, null, 1); }
+          if (libero(p.x + 5, p.y + 2, tw, 13)) eti('s:' + s.nome, '<span class="al-cupola__stella">' + s.nome + '</span>', p.x, p.y, 0.95 * p.lato, null, 1); }
       }
-      pool.forEach((e, key) => { if (!usate.has(key) && e.style.display !== 'none') e.style.display = 'none'; });
+      pool.forEach((e, key) => { if (!usate.has(key) && !e.hidden) e.hidden = true; });
     }
 
     // ---------- Immagini quando si e' vicini ----------
@@ -423,7 +422,7 @@
     const foto = () => { if (!host) return; const q = Math.min(1, 1400 / tela.width), w = Math.round(tela.width * q), h = Math.round(tela.height * q);
       const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'), fondo = hex('var(--cielo)') || '#05060a', rg = g.createRadialGradient(w / 2, h * 0.56, 0, w / 2, h * 0.56, Math.max(w, h) * 0.62);
       rg.addColorStop(0, '#0d1226'); rg.addColorStop(1, fondo); g.fillStyle = rg; g.fillRect(0, 0, w, h); g.drawImage(tela, 0, 0, w, h);
-      const im = new Image(); im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; im.src = k.toDataURL('image/jpeg', 0.88);
+      const im = new Image(); im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.className = 'al-cupola__foto'; im.src = k.toDataURL('image/jpeg', 0.88);
       if (imgFoto) imgFoto.replaceWith(im); else tela.after(im); imgFoto = im; vivi = 0; };
     const viaFoto = () => { if (imgFoto) { imgFoto.remove(); imgFoto = null; } };
     // Tornati visibili: la copia esce dopo una ventina di disegni dal vivo (le catture rendono visibile la pagina solo un attimo)
@@ -449,19 +448,19 @@
       segna();
     }
     let giu = null, pt = new Map(), mosso = 0, pinza = 0, ultimo = [null, 0];
-    const su = e => { if (S.trasc) { S.trasc = null; emetti({ tipo: 'campo', dx: S.campo ? S.campo.dx || 0 : 0, dy: S.campo ? S.campo.dy || 0 : 0 }); return; } pt.delete(e.pointerId); if (pt.size < 2) pinza = 0; if (pt.size) return; tela.style.cursor = 'grab';
+    const su = e => { if (S.trasc) { S.trasc = null; emetti({ tipo: 'campo', dx: S.campo ? S.campo.dx || 0 : 0, dy: S.campo ? S.campo.dy || 0 : 0 }); return; } pt.delete(e.pointerId); if (pt.size < 2) pinza = 0; if (pt.size) return; tela.dataset.presa = 'libera';
       if (giu && mosso < 5) { const r = tela.getBoundingClientRect(), id = scegli(e.clientX - r.left, e.clientY - r.top), ora = performance.now(); emetti({ tipo: 'sel', id }); if (id && id === ultimo[0] && ora - ultimo[1] < 380) api.vola(id); ultimo = [id, ora]; }
       giu = null; };
     const dentroCampo = e => { const b = S.campoBox, r = tela.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return !!(S.campo && S.campo.trascina && b && S.campoJ && x > b[0] - 6 && x < b[2] + 6 && y > b[1] - 6 && y < b[3] + 6); };
-    tela.addEventListener('pointermove', e => { if (!pt.size) tela.style.cursor = dentroCampo(e) ? 'move' : 'grab'; });
-    tela.addEventListener('pointerdown', e => { if (dentroCampo(e)) { tela.setPointerCapture(e.pointerId); S.trasc = { x: e.clientX, y: e.clientY, dx: S.campo.dx || 0, dy: S.campo.dy || 0, J: S.campoJ }; return; } viaFoto(); tela.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); giu = [e.clientX, e.clientY]; mosso = 0; vel.x = vel.y = 0; tela.style.cursor = 'grabbing'; });
+    tela.addEventListener('pointermove', e => { if (!pt.size) tela.dataset.presa = dentroCampo(e) ? 'sposta' : 'libera'; });
+    tela.addEventListener('pointerdown', e => { if (dentroCampo(e)) { tela.setPointerCapture(e.pointerId); S.trasc = { x: e.clientX, y: e.clientY, dx: S.campo.dx || 0, dy: S.campo.dy || 0, J: S.campoJ }; return; } viaFoto(); tela.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); giu = [e.clientX, e.clientY]; mosso = 0; vel.x = vel.y = 0; tela.dataset.presa = 'trascina'; });
     tela.addEventListener('pointermove', e => { if (S.trasc) { const T = S.trasc, J = T.J, X = e.clientX - T.x, Y = e.clientY - T.y, det = J.ex * J.ny - J.nx * J.ey; if (Math.abs(det) < 1e-6) return; const a = (X * J.ny - J.nx * Y) / det, b = (J.ex * Y - X * J.ey) / det; S.campo = { ...S.campo, dx: +(T.dx + a / D).toFixed(4), dy: +(T.dy + b / D).toFixed(4) }; S.campoK = JSON.stringify(S.campo); segna(); return; } if (!pt.has(e.pointerId)) return; const pr = pt.get(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]);
       if (pt.size === 2) { const [a, b] = [...pt.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinza) zoom(pinza / d); pinza = d; mosso = 99; return; }
       const dx = e.clientX - pr[0], dy = e.clientY - pr[1]; mosso += Math.abs(dx) + Math.abs(dy); if (mosso < 4) return; muovi(dx, dy); vel.x = dx; vel.y = dy; });
     tela.addEventListener('pointerup', su); tela.addEventListener('pointercancel', su);
     tela.addEventListener('wheel', e => { e.preventDefault(); viaFoto(); zoom(Math.pow(1.0015, e.deltaY * (e.deltaMode ? 30 : 1))); }, { passive: false });
     tela.addEventListener('dblclick', e => e.preventDefault());
-    tela.style.cursor = 'grab';
+    tela.dataset.presa = 'libera';
     function scegli(x, y) {
       let best = null, bd = 16; const f = camera.fov, soglia = matO.uniforms.uPri.value, ppr = (H / 2) / Math.tan(f / 2 * D);
       const prova = (id, ra, dec, r0) => { const w = mondo(vec(ra, dec)), p = proietta(w); if (!p || !sopra(w)) return; const d = Math.hypot(p.x - x, p.y - y) - (r0 || 0); if (d < bd) { bd = d; best = id; } };
