@@ -1448,3 +1448,39 @@ della Selezione con «togli» restano.
   sono arrivate». App: «Strumenti», «strumento», «Meteo non risponde», «Nessun risultato per
   «q»», «Domanda prima», «domande da confermare», «notte di ripresa», «ore fatte», «posa»,
   «Integrazione», «ancora», «Altre notti non disponibili».
+
+## Tutte le pagine -- Il foglio desktop rifatto sui pezzi (passo 44.3.2.8.1, 18/12)
+
+Le tavole di `handoff/desktop/pagine/` (foglio v139) disegnano ogni cosa ripetuta con un pezzo
+del catalogo (`handoff/desktop/catalogo/estratti.json`, 57 voci) e misure, colori e angoli dalla
+scala del foglio; l'app mostra ancora il disegno di prima. Perche': l'app prende il foglio col
+passo 44.3.2.5 (un foglio solo); fino ad allora vale l'elenco qui sotto, voce per voce le
+«Differenze per Marco» del passo 44.3.2.8.1 in `docs/piano.json`.
+- **Misure sulla scala.** Tavola: spazi solo `--s-1..9` (2-64), angoli `--r-1..5`, testi
+  `--t-*`, colori dai token, nessun px o colore scritto negli script. App: i valori a mano di
+  prima (per esempio angoli 14, 22, 36; spazi 6, 10, 14).
+- **Pulsante e campi.** Tavola: Pulsante alto 40, testo 13 peso 500; Campo col bordo, alto 36;
+  sul telefono Pulsante, Campo e Tendina alti almeno 44. App: 44 ovunque, testo 14 forte, campo a
+  pillola senza bordo.
+- **Scelte.** Tavola: la voce scelta e' piena nel colore della scelta (Segmentata, Pillole,
+  Tessera, notti di tendenza, filtri accesi), le altre sul fondo della Pillola o della Tessera.
+  App: anello o contorno dell'accento, fondo trasparente.
+- **Segni e passi.** Tavola: Segno da 24 (Avviso, Passi di Primo avvio e della Dashboard, esempi di
+  Si cercano): fatto buono con la spunta, passo attuale neutro con l'anello, saltato neutro senza
+  tratteggio. App: tondi da 28-44, passo attuale pieno nell'accento, saltato tratteggiato.
+- **Tieni e scarta in Selezione dei frame.** Tavola: una Scelta Segmentata con le icone croce e
+  spunta al posto dei due tondi da 56; lo scarto scelto prende il colore della scelta, non il
+  rosso. App: i due tondi, lo scarto rosso.
+- **Contatori, pallini, pillole.** Tavola: − e + di Progetti e Piano della notte sono il
+  Contatore (bottoni tondi, valore fra i due); pallino di legenda e del filtro da 8 (prima 10);
+  anni di Statistiche, conteggi della Dashboard ed esiti di Sistema sono la Pillola. App: tasti
+  e pillole fatti a mano.
+- **Modulo.** Tavola: il modulo dentro una carta ha il fondo della Carta senza anello
+  dell'accento, campi sempre pieni, valore calcolato in Testo medio senza puntini. App: fondo
+  carta-2, anello dell'accento, campi senza fondo, valore sottolineato.
+- **Grafici, calendario, Luna, icone.** Tavola: curve da 1,75 con l'area che sfuma, caselle del
+  calendario alte 44 con 8 fra loro, Luna nuova e piena col disco da 16, icone a tratto 2 sulla
+  scala (16, 24), barrette con angoli da 4. App: curve da 2,5, caselle 42 e 6, glifi, tratti da
+  1,5 a 2,6.
+- **Il telefono.** Tavola: le pagine desktop non hanno piu' la variante telefono (d5c06939, 14/12);
+  i componenti la tengono e si ridisegnano dopo. App: la variante telefono di ogni pagina.
