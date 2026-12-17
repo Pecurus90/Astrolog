@@ -34,7 +34,7 @@
 
 <sc-if value="{{ S.night }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Carta" formato="desktop" etichetta="La notte" tono="protagonista" colonne="{{ protCols }}" ritardo="60" padding="s-7" gap="s-5" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,200px">
 <sc-if value="{{ S.obj }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/PillolaScelta" forma="segmentato" classe="al-scelta--sottili" fondo="protagonista" allinea="flex-start" opzioni="{{ objOpts }}" etichetta="Obiettivo" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="180px,40px"></dc-import></sc-if>
-<div class="al-colonna al-spazio-2 al-riducibile"><span class="al-meteo__testo-3">{{ hv.top }}</span><span class="al-meteo__riga-3"><span class="al-testo al-testo--leggero al-testo--compatto" style="font-size:{{ hv.fs }}">{{ hvVal }}</span><sc-if value="{{ hv.pill }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Pillola" esito="{{ hv.es }}" testo="{{ hv.pw }}" classe="al-meteo__pillola-1 al-testo al-testo--testo al-testo--forte" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,28px"></dc-import></sc-if></span><sc-if value="{{ ripV }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-36"><dc-import name="componenti/Ripresa" tipo="{{ ripV.tipo }}" testo="{{ ripV.testo }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import></span></sc-if><span class="al-meteo__testo-5">{{ hv.sub }}</span></div>
+<div class="al-colonna al-spazio-2 al-riducibile"><span class="al-meteo__testo-3">{{ hv.top }}</span><span class="al-meteo__riga-3"><span class="al-testo al-testo--leggero al-testo--compatto al-testo--numero-enorme">{{ hvVal }}</span><sc-if value="{{ hv.pill }}" hint-placeholder-val="{{ true }}"><dc-import name="componenti/Pillola" esito="{{ hv.es }}" testo="{{ hv.pw }}" classe="al-meteo__pillola-1 al-testo al-testo--testo al-testo--forte" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,28px"></dc-import></sc-if></span><sc-if value="{{ ripV }}" hint-placeholder-val="{{ true }}"><span class="al-comune__riga-36"><dc-import name="componenti/Ripresa" tipo="{{ ripV.tipo }}" testo="{{ ripV.testo }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="360px,22px"></dc-import></span></sc-if><span class="al-meteo__testo-5">{{ hv.sub }}</span></div>
 <sc-if value="{{ hv.chart }}" hint-placeholder-val="{{ true }}"><div class="al-colonna al-spazio-3">
 <sc-if value="{{ chartHint }}" hint-placeholder-val="{{ false }}"><span class="al-meteo__testo-6">{{ chartHint }}</span></sc-if>
 {{ chart }}
@@ -42,7 +42,7 @@
 <div class="al-comune__riga-37"><sc-for list="{{ bandKey }}" as="k" hint-placeholder-count="6"><span class="al-riga al-spazio-2"><i class="al-comune__blocco-9 al-meteo__blocco-1" style="--meteo-background:{{ k.bg }}"></i>{{ k.n }}</span></sc-for></div>
 </div></sc-if>
 <sc-if value="{{ S.scale }}" hint-placeholder-val="{{ true }}"><div class="al-meteo__colonna-4">
-<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><span class="al-comune__riga-38 al-testo al-testo--nota"><i class="al-meteo__blocco-3" style="background:{{ l.c }};box-shadow:inset 0 0 0 1px {{ l.b }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
+<div class="al-riga al-riga--estesa al-a-capo al-spazio-3"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><span class="al-comune__riga-38 al-testo al-testo--nota"><i class="al-meteo__blocco-3" data-segno="{{ l.s }}" style="--legenda-colore:{{ l.k }}"></i><b class="al-testo al-testo--forte">{{ l.n }}</b><span class="al-comune__testo-41">{{ l.note }}</span></span></sc-for></div>
 <div class="al-riga al-a-capo al-spazio-4"><span class="al-meteo__testo-9" id="scala-l">Sul grafico <span class="al-testo al-testo--nota">{{ scaleCount }}</span></span><dc-import name="componenti/PillolaScelta" forma="spunta" fondo="protagonista" opzioni="{{ scaleP }}" etichetta="Sul grafico" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,32px"></dc-import></div>
 </div></sc-if>
 </dc-import></sc-if>
@@ -108,7 +108,7 @@ class Component extends DCLogic {
   renderVals() { const r = this.renderVals0(), st = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('stato')) || this.props.stato || '';
     // Sole (Marco, 6/11): il meteo del Sole arriva col Sistema solare (brief 6.6). Fino ad allora «Sole non disponibile», senza voto e senza pesi.
     const sole = r.soleNo ? { S: { ...r.S, strip: false, right: false, cards: false, scale: false }, camp: null, chartHint: '', status: null, ripV: null,
-      hv: { ...r.hv, name: 'Il Sole', value: 'Non disponibile', label: '', pill: '? Sole non disponibile', es: 'mancante', pw: 'Sole non disponibile', sub: 'Arriva col Sistema solare.', chart: false, fs: 'var(--t-numero-enorme)', fsTel: 'var(--t-titolo-grande)' } } : {};
+      hv: { ...r.hv, name: 'Il Sole', value: 'Non disponibile', label: '', pill: '? Sole non disponibile', es: 'mancante', pw: 'Sole non disponibile', sub: 'Arriva col Sistema solare.', chart: false } } : {};
     return { ...r, ...sole, appSt: st === 'errore dell\u0027app' ? 'errore' : 'normale' }; }
   renderVals0() {
     const ce = React.createElement, set = o => this.setState(o);
@@ -443,12 +443,12 @@ class Component extends DCLogic {
 
     // Protagonista
     let hv;
-    if (X.soleSu) hv = { name: 'Notte di sabato 20 giugno · a Capo Nord', value: 'Nessun buio', label: '', pill: '', sub: 'Il Sole non tramonta: nessuna ora di buio.', chart: false, fs: 'var(--t-numero-enorme)', fsTel: 'var(--t-titolo-grande)' };
-    else if (X.senzaBuio) hv = { name: 'Notte di domenica 21 giugno · a Oslo', value: '4,2 ore', label: 'ore di posa col Sole sotto l\u0027orizzonte', pill: '✓ buona', es: 0, pw: 'buona', sub: 'dalle 23:00 alle 04:00, tutte in banda larga · 3 modelli d\u0027accordo su 4', chart: true, fs: 'var(--t-numero-enorme)', fsTel: 'var(--t-numero-enorme)' };
+    if (X.soleSu) hv = { name: 'Notte di sabato 20 giugno · a Capo Nord', value: 'Nessun buio', label: '', pill: '', sub: 'Il Sole non tramonta: nessuna ora di buio.', chart: false };
+    else if (X.senzaBuio) hv = { name: 'Notte di domenica 21 giugno · a Oslo', value: '4,2 ore', label: 'ore di posa col Sole sotto l\u0027orizzonte', pill: '✓ buona', es: 0, pw: 'buona', sub: 'dalle 23:00 alle 04:00, tutte in banda larga · 3 modelli d\u0027accordo su 4', chart: true };
     else { const s = N0.s; // v51: esiti coi colori fissi, anche «buona»
       hv = { name: N0.name, value: N0.value, label: SUN ? '' : N0.tend ? 'buio' : s === 'ignoto' ? '' : 'ore di posa', pill: s === 'ignoto' ? '' : signs[s] + ' ' + words[s], es: s, pw: s === 'ignoto' ? '' : words[s],
         sub: N0.sub + (N0.senzaT ? ' · ' + N0.senzaT : '') + (N0.tend ? (SUN ? '' : '') : ''), chart: true,
-        fs: s === 'ignoto' ? 'var(--t-numero-enorme)' : 'var(--t-numero-enorme)', fsTel: s === 'ignoto' ? 'var(--t-numero)' : 'var(--t-numero-enorme)' }; }
+        }; }
     const hvVal = ce('span', { key: 'hv-' + ni + '-' + objK + '-' + stato, style: { display: 'inline-block', animation: 'alFadeUp .45s ease-out both' } }, hv.value);
     hv.top = hv.label ? hv.label.charAt(0).toUpperCase() + hv.label.slice(1) + ' · ' + hv.name.charAt(0).toLowerCase() + hv.name.slice(1) : hv.name;
 
@@ -562,10 +562,10 @@ class Component extends DCLogic {
         interactive && hov != null ? G.cursore(left) : null,
         interactive && hov != null ? [QUAL && QUAL[idx] ? dotOf(QUAL[idx].v, yP, t.hBar, 'dq') : null, QUAL && QUAL[idx] ? dotOf(QUAL[idx].v, yP, t.hBar, 'dq') : null, ...SER.map(sr => dotOf(sr.vals[idx], ySer(sr), sr.pct ? sr.c : t.hFg, 'd' + sr.id))] : null,
         interactive && hov != null ? tip : null)), lanesEl);
-    const legend = [{ n: 'Nuvole basse', c: rgba(t.hFg, 0.28), b: rgba(t.hFg, 0.9), note: '' }, { n: 'medie', c: rgba(t.hFg, 0.17), b: rgba(t.hFg, 0.6), note: '' }, { n: 'alte', c: rgba(t.hFg, 0.10), b: rgba(t.hFg, 0.45), note: '' }]
-      .concat(body ? [{ n: body.n, c: 'transparent', b: body.c, note: '' }] : []).concat(QUAL ? [{ n: qName, c: t.hBar, b: t.hBar, note: '' }] : [])
-      .concat(SER.map(sr => ({ n: sr.pct ? sr.n + '%' : sr.n, c: sr.pct ? sr.c : ESC0[0], b: sr.pct ? sr.c : t.hMu, note: sr.pct ? '' : 'a destra, col colore del giudizio' })))
-      .concat(SOGL ? [{ n: 'Soglia di rugiada', c: 'transparent', b: t.hFg, note: 'tratteggiata, ora per ora', dash: true }] : []);
+    const legend = [{ n: 'Nuvole basse', s: 'basse', note: '' }, { n: 'medie', s: 'medie', note: '' }, { n: 'alte', s: 'alte', note: '' }]
+      .concat(body ? [{ n: body.n, s: 'corpo', k: body.c, note: '' }] : []).concat(QUAL ? [{ n: qName, s: 'pieno', k: t.hBar, note: '' }] : [])
+      .concat(SER.map(sr => ({ n: sr.pct ? sr.n + '%' : sr.n, s: sr.pct ? 'pieno' : 'giudizio', k: sr.pct ? sr.c : undefined, note: sr.pct ? '' : 'a destra, col colore del giudizio' })))
+      .concat(SOGL ? [{ n: 'Soglia di rugiada', s: 'soglia', note: 'tratteggiata, ora per ora' }] : []);
     const SC = [['umidita', 'umidità %'], ['condensa', 'condensa'], ['pioggia', 'pioggia'], ['vento', 'vento'], ['seeing', 'seeing'], ['jet', 'jet stream'], ['aerosol', 'aerosol'], ['visibilita', 'visibilità']]
       .filter(([id]) => !X.na(id) && !(SUN && id === 'condensa'));
     const scaleOpts = SC.map(([id, l]) => { const sel = metrics.includes(id), dis = !!disabled(id);
