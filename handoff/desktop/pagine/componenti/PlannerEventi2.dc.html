@@ -76,7 +76,7 @@ class Component extends DCLogic {
     const ce = React.createElement, p = this.props;
     if (!window.AL) return { pronto: false };
     const tel = p.formato === 'telefono', L = tel ? { tel: 'true' } : { desk: 'true' };
-    const t = AL.tema(p.modo, p.accento), tm = AL.tema('scuro', p.accento), R = Math.PI / 180;
+    const t = AL.tema(p.modo, p.accento), R = Math.PI / 180;
     const P = { tipo: 'tutti', periodo: 365, sel: null, nessuno: false, issErr: false, mappa: false, orbita: false, ...(p.preset || {}) };
     const s = this.state, o = s.o, g = k => k in o ? o[k] : P[k], set = x => this.setState(st => ({ o: { ...st.o, ...x } })), prev = e => e && e.preventDefault && e.preventDefault();
     const sito = p.sito !== false, nomeSito = 'Cima Ekar', PT = (v, d) => v.toFixed(d).replace('.', ',');
@@ -158,7 +158,7 @@ class Component extends DCLogic {
             ce('circle', { key: 'q1', cx: p1[0], cy: p1[1], r: 4, fill: AL.BIANCO }), ce('circle', { key: 'q2', cx: p2[0], cy: p2[1], r: 4, fill: 'none', stroke: AL.BIANCO, strokeWidth: 1.5 }),
             lab(p1[0] - 6, p1[1] - 16, 'sparisce ' + e.via, 'end'), lab(p2[0] + 6, p2[1] - 16, 'ricompare ' + e.torna, 'start')); } }
       const cw = fw * k, chh = fh * k, campoOk = okC && cw < W * 1.6 && chh < H * 1.6;
-      const campo = campoOk ? ce('g', { key: 'cp' }, ce('rect', { x: cx - cw / 2, y: cy - chh / 2, width: cw, height: chh, fill: 'none', stroke: tm.accent, strokeWidth: 2 * fz }), lab(cx - cw / 2, cy - chh / 2 - 8 * fz, c.n, 'start', tm.accent)) : null;
+      const campo = campoOk ? ce('g', { key: 'cp' }, ce('rect', { x: cx - cw / 2, y: cy - chh / 2, width: cw, height: chh, fill: 'none', stroke: AL.CIELO_D.accento, strokeWidth: 2 * fz }), lab(cx - cw / 2, cy - chh / 2 - 8 * fz, c.n, 'start', AL.CIELO_D.accento)) : null;
       const rosa = ce('g', { key: 'ro', transform: 'translate(' + (W - 22 * fz) + ' ' + (tel ? 168 : Math.max(112, (s.rb || 0) + 48)) * fz + ') scale(' + fz + ')' }, ce('line', { x1: 0, y1: 0, x2: 0, y2: -22, stroke: AL.BIANCO, strokeWidth: 1.5 }), ce('line', { x1: 0, y1: 0, x2: -22, y2: 0, stroke: AL.BIANCO, strokeWidth: 1.5 }), ce('text', { x: 0, y: -27, fill: AL.BIANCO, fontSize: 'var(--t-nota)', fontWeight: 600, textAnchor: 'middle' }, 'N'), ce('text', { x: -29, y: 4, fill: AL.BIANCO, fontSize: 'var(--t-nota)', fontWeight: 600, textAnchor: 'middle' }, 'E'));
       const scena = ce('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'xMidYMid meet', className: 'al-c-planner-eventi__scena', role: 'img', 'aria-label': titolo(e) + ' col campo del setup, in scala' }, out, campo, rosa);
       let schema = null, giud = null;

@@ -29,7 +29,7 @@ class Component extends DCLogic {
     if (p.forma === 'segno') return { pronto: true, t, nascosto: 'true', cls: 'al-segno' + (SC[tipo] || '') + (p.fondo === 'carta2' ? ' al-segno--neutra' : '') + cl, label: segno || '?' };
     const PC = { buona: ' al-pillola--buona', incerta: ' al-pillola--incerta', 'non-adatta': ' al-pillola--non-adatta', mancante: ' al-pillola--mancante', avviso: ' al-pillola--avviso', spenta: ' al-pillola--spenta', scelta: ' al-pillola--scelta', contorno: ' al-pillola--contorno', 'contorno-accento': ' al-pillola--contorno-accento', neutra: ' al-pillola--neutra' };
     const dim = { piccola: ' al-pillola--piccola', minima: ' al-pillola--minima', micro: ' al-pillola--micro' }[p.dimensione] || '';
-    return { pronto: true, t, cls: 'al-pillola' + PC[tipo] + dim + (p.acapo ? ' al-pillola--acapo' : '') + (p.fondo === 'carta' ? ' al-pillola--su-carta' : '') + cl, ta: p.acapo && p.allinea === 'flex-end' ? 'right' : undefined, allinea: p.allinea, font: p.standalone ? t.font : undefined, label: segno ? segno + ' ' + testo : testo };
+    return { pronto: true, t, cls: 'al-pillola' + PC[tipo] + dim + (p.acapo ? ' al-pillola--acapo' : '') + (p.fondo === 'carta' ? ' al-pillola--su-carta' : '') + cl, ta: p.acapo && p.allinea === 'flex-end' ? 'right' : undefined, allinea: p.allinea, font: p.standalone ? 'var(--carattere)' : undefined, label: segno ? segno + ' ' + testo : testo };
   }
 }
 </script>

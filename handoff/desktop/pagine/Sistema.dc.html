@@ -396,7 +396,7 @@ class Component extends DCLogic {
       ['barre anno', 'monthBar', 'mesi passati'], ['binario', 'track', 'sotto barre e anelli'], ['spento', 'sparkOff', 'fuori dal buio, futuro'], ['riquadro', 'tipBg', 'valori sul grafico'],
       ['avviso', 'warn', 'segno "!"'], ['male', 'bad', 'barrette ✕'], ['da confermare', 'todoBg', 'numero che pulsa'],
       ['verdetto buono', 'p0', 'fondo · testo'], ['verdetto incerto', 'p1', 'fondo · testo'], ['verdetto non adatto', 'p2', 'fondo · testo'] ];
-    const toks = TOK.map(([n, k, d]) => ({ n, d, cells: all.map(c => { if (k[0] === 'p' && /\d/.test(k[1])) { const p = c.t.pills[+k[1]]; return { bg: 'linear-gradient(90deg,' + p[0] + ' 50%,' + p[1] + ' 50%)', hex: p[1] }; } const v = c.t[k]; return { bg: AL.hexDi(v, c.m, c.a), hex: AL.hexDi(v, c.m, c.a) }; }) }));
+    const toks = TOK.map(([n, k, d]) => ({ n, d, cells: all.map(c => { if (k[0] === 'p' && /\d/.test(k[1])) { const p = c.t.pills[+k[1]]; return { bg: 'linear-gradient(90deg,' + AL.hexDi(p[0], c.m, c.a) + ' 50%,' + AL.hexDi(p[1], c.m, c.a) + ' 50%)', hex: AL.hexDi(p[1], c.m, c.a) }; } const v = c.t[k]; return { bg: AL.hexDi(v, c.m, c.a), hex: AL.hexDi(v, c.m, c.a) }; }) }));
     const lum = h => { const n = parseInt(h.slice(1), 16); const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); };
     const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
     const nf = v => v.toFixed(1).replace('.', ',') + ':1';
@@ -404,7 +404,7 @@ class Component extends DCLogic {
     let gmin = 99;
     const contrast = all.map(c => { const T = c.t;
       const P = [['testo su carta', T.text, T.card], ['tenue su carta', T.muted, T.card], ['tenue su carta2', T.muted, T.card2], ['tenue su telaio', T.muted, T.frame], ['su attivo', T.navOnFg, T.navOn], ['su accento', T.calOnFg, T.calOn],
-        ['verdetto buono', T.pills[0][1], T.pills[0][0]], ['verdetto incerto', T.pills[1][1], T.pills[1][0]], ['verdetto non adatto', T.pills[2][1], T.pills[2][0]], ['da confermare', T.todoFg, T.todoBg], ['testo su carta2', T.text, T.card2], ['segno di avviso', T.warnFg, T.warn], ['casella scelta', T.card, T.text], ['tenue sulla casella scelta', mix(T.dk ? '#0d0d10' : '#ffffff', 0.72, T.text), T.text], ['su protagonista', T.hPillFg, T.hPill]].map(([n, a, b]) => ({ n, r: cr(AL.hexDi(a, c.m, c.a), AL.hexDi(b, c.m, c.a)) }));
+        ['verdetto buono', T.pills[0][1], T.pills[0][0]], ['verdetto incerto', T.pills[1][1], T.pills[1][0]], ['verdetto non adatto', T.pills[2][1], T.pills[2][0]], ['da confermare', T.todoFg, T.todoBg], ['testo su carta2', T.text, T.card2], ['segno di avviso', T.warnFg, T.warn], ['casella scelta', T.card, T.text], ['tenue sulla casella scelta', mix(AL.hexDi(T.inchiostro, c.m, c.a), 0.72, AL.hexDi(T.text, c.m, c.a)), T.text], ['su protagonista', T.hPillFg, T.hPill]].map(([n, a, b]) => ({ n, r: cr(AL.hexDi(a, c.m, c.a), AL.hexDi(b, c.m, c.a)) }));
       const w = P.reduce((m, p) => p.r < m.r ? p : m); gmin = Math.min(gmin, w.r); const ok = w.r >= 4.5;
       return { combo: c.m + ' · ' + c.a.split(' · ')[0], pair: w.n, r: nf(w.r), v: ok ? 'passa' : 'sotto', e: ok ? 'buona' : 'non adatta' }; });
     const cMinL = (gmin >= 4.5 ? '✓ ' : '✕ ') + 'minimo ' + nf(gmin);
