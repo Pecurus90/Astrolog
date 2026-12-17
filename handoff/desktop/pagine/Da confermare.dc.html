@@ -25,7 +25,7 @@
 </section></sc-if>
 <sc-if value="{{ V.indice }}" hint-placeholder-val="{{ true }}"><nav class="al-conf__colonna-3" aria-labelledby="dc-ind" aria-disabled="{{ fz.ad }}">
 <span class="al-conf__blocco-3 al-testo al-testo--piccolo al-testo--tenue" id="dc-ind">Sezioni</span>
-<ol class="al-comune__colonna-24"><sc-for list="{{ indice }}" as="i" hint-placeholder-count="7"><li><a class="al-riga-elenco" href="{{ i.href }}" onClick="{{ i.on }}" aria-current="{{ i.cur }}"><b class="al-riga-elenco__numero" aria-hidden="true">{{ i.sg.s }}</b><span class="al-riga-elenco__testi"><span class="al-riga-elenco__titoli"><b class="al-riga-elenco__titolo">{{ i.n }}</b></span><span class="al-riga-elenco__info">{{ i.c }}</span></span></a></li></sc-for></ol>
+<ol class="al-passi"><sc-for list="{{ indice }}" as="i" hint-placeholder-count="7"><li><a class="al-riga-elenco" href="{{ i.href }}" onClick="{{ i.on }}" aria-current="{{ i.cur }}"><b class="al-riga-elenco__numero" aria-hidden="true">{{ i.sg.s }}</b><span class="al-riga-elenco__testi"><span class="al-riga-elenco__titoli"><b class="al-riga-elenco__titolo">{{ i.n }}</b></span><span class="al-riga-elenco__info">{{ i.c }}</span></span></a></li></sc-for></ol>
 </nav></sc-if>
 </div></sc-if>
 
@@ -57,7 +57,7 @@
 <span class="al-conf__riga-13"><span class="al-testo al-testo--testo al-testo--forte" id="{{ pt.id }}">{{ pt.capo }}</span><sc-if value="{{ pt.st }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" esito="{{ pt.st.e }}" segno="{{ pt.st.s }}" testo="{{ pt.st.l }}" modo="{{ modo }}" accento="{{ accento }}" hint-size="auto,26px"></dc-import></sc-if></span>
 <sc-if value="{{ pt.online }}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Cerca online" class="al-conf__online al-interno">
 <sc-if value="{{ pt.online.idle }}" hint-placeholder-val="{{ true }}"><span class="al-conf__online-riga"><button type="button" class="al-bottone al-bottone--contorno" onClick="{{ pt.online.cerca }}">Cerca online</button><span class="al-testo al-testo--nota al-testo--tenue">solo il nome, al CDS</span></span></sc-if>
-<sc-if value="{{ pt.online.chiedo }}" hint-placeholder-val="{{ false }}"><span role="status" class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue al-conf__blocco-1"><span aria-hidden="true" class="al-conf__giro"></span>Chiedo «{{ pt.online.nome }}» a Sesame (CDS)…</span></sc-if>
+<sc-if value="{{ pt.online.chiedo }}" hint-placeholder-val="{{ false }}"><span role="status" class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--tenue al-conf__blocco-1"><span aria-hidden="true" class="al-in-corso"></span>Chiedo «{{ pt.online.nome }}» a Sesame (CDS)…</span></sc-if>
 <sc-if value="{{ pt.online.r }}" hint-placeholder-val="{{ false }}"><span class="al-testo al-testo--nota al-testo--tenue">trovato online</span><b class="al-testo al-testo--medio al-testo--forte">{{ pt.online.r.n }}</b><span class="al-testo al-testo--piccolo">{{ pt.online.r.info }}</span><span class="al-testo al-testo--nota al-testo--tenue">{{ pt.online.r.fonte }}</span><sc-if value="{{ pt.online.r.usa }}" hint-placeholder-val="{{ true }}"><button type="button" class="al-bottone al-bottone--pieno al-conf__a-sinistra" onClick="{{ pt.online.r.usa }}">Usa queste coordinate</button></sc-if></sc-if>
 <sc-if value="{{ pt.online.msg }}" hint-placeholder-val="{{ false }}"><span role="status" class="al-conf__online-riga al-testo al-testo--testo"><span>{{ pt.online.msg }}</span><sc-if value="{{ pt.online.riprova }}" hint-placeholder-val="{{ false }}"><button type="button" class="al-bottone al-bottone--testo al-conf__blocco-1" onClick="{{ pt.online.riprova }}">Riprova</button></sc-if></span></sc-if>
 </div></sc-if>
@@ -94,7 +94,7 @@
 <sc-if value="{{ piede.uBtn }}" hint-placeholder-val="{{ false }}"><a class="al-bottone al-bottone--tenue al-bottone--icona" href="#" role="button" aria-expanded="{{ piede.uBtn.exp }}" aria-label="Include un'unione di strumenti: mostra l'avviso" onClick="{{ piede.uBtn.on }}"><span class="al-segno al-segno--avviso" aria-hidden="true">!</span></a></sc-if>
 <sc-if value="{{ piede.unione }}" hint-placeholder-val="{{ false }}"><span class="al-conf__riga-19 al-testo al-testo--testo"><span class="al-conf__tondo-5" aria-hidden="true">!</span><span><b class="al-testo al-testo--forte">Include un'unione di strumenti:</b> non è reversibile.</span></span></sc-if>
 <span class="al-conf__blocco-17"></span>
-<a class="al-bottone al-bottone--pieno" href="#" role="button" aria-disabled="{{ piede.b.dis }}" aria-busy="{{ piede.b.busy }}" onClick="{{ piede.b.on }}"><sc-if value="{{ piede.b.busy }}" hint-placeholder-val="{{ false }}"><span class="al-comune__tondo-5" aria-hidden="true"></span></sc-if>{{ piede.b.l }}</a>
+<a class="al-bottone al-bottone--pieno" href="#" role="button" aria-disabled="{{ piede.b.dis }}" aria-busy="{{ piede.b.busy }}" onClick="{{ piede.b.on }}"><sc-if value="{{ piede.b.busy }}" hint-placeholder-val="{{ false }}"><span class="al-in-corso" aria-hidden="true"></span></sc-if>{{ piede.b.l }}</a>
 <sc-if value="{{ piede.uTesto }}" hint-placeholder-val="{{ false }}"><p class="al-conf__blocco-18 al-testo al-testo--testo"><b class="al-testo al-testo--forte">Include un'unione di strumenti:</b> non è reversibile.</p></sc-if>
 </div></sc-if>
 </div>

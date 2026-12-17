@@ -47,7 +47,7 @@
 <h2 class="al-misure__blocco-4 al-testo al-testo--grande al-testo--forte" id="s-sqm">Luminosità del cielo</h2>
 <p class="al-misure__blocco-5 al-testo al-testo--testo al-testo--tenue">Come ASTAP. Solo con L, nessun filtro e con le camere a colori; con R, G, B e i filtri a banda stretta non c'è, né la riga. Nelle Notti la curva della notte, frame per frame, con la Luna.</p>
 <article class="al-misure__colonna-7">
-<div class="al-comune__centro-2 al-misure__centro-1--cielo"><sc-for list="{{ Q }}" as="q" hint-placeholder-count="8"><div class="al-misure__colonna-8 al-interno">
+<div class="al-tessere"><sc-for list="{{ Q }}" as="q" hint-placeholder-count="8"><div class="al-misure__colonna-8 al-interno">
 <span class="al-riga al-spazio-3 al-testo al-testo--piccolo al-testo--tenue"><span class="al-comune__tondo-3 al-misure__blocco-1" aria-hidden="true" style="--misure-background:{{ q.dot }};--misure-border:{{ q.bd }}"></span>{{ q.f }}</span>
 <sc-if value="{{ q.v }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--grande">{{ q.v }}</span></sc-if>
 <sc-if value="{{ q.manca }}" hint-placeholder-val="{{ false }}"><span class="al-riga al-spazio-3 al-testo al-testo--testo al-testo--forte"><dc-import name="componenti/Pillola" forma="segno" esito="mancante" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import>{{ q.manca }}</span></sc-if>
@@ -101,7 +101,7 @@
 <span class="al-testo al-testo--piccolo al-testo--tenue">{{ s.k }}</span>
 <div class="al-misure__colonna-13 al-interno">
 <sc-if value="{{ s.v }}" hint-placeholder-val="{{ true }}"><span class="al-testo al-testo--medio">{{ s.v }}</span></sc-if>
-<span class="al-riga al-spazio-3 al-testo al-testo--testo"><sc-if value="{{ s.pulse }}" hint-placeholder-val="{{ false }}"><span class="al-misure__tondo-4" aria-hidden="true"></span></sc-if><sc-if value="{{ s.seg }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" forma="segno" esito="{{ s.segE }}" segno="{{ s.seg }}" classe="al-misure__tondo-5 al-testo al-testo--nota al-testo--forte" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import></sc-if>{{ s.r }}</span>
+<span class="al-riga al-spazio-3 al-testo al-testo--testo"><sc-if value="{{ s.pulse }}" hint-placeholder-val="{{ false }}"><span class="al-in-corso--punto" aria-hidden="true"></span></sc-if><sc-if value="{{ s.seg }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Pillola" forma="segno" esito="{{ s.segE }}" segno="{{ s.seg }}" classe="al-misure__tondo-5 al-testo al-testo--nota al-testo--forte" modo="{{ modo }}" accento="{{ accento }}" hint-size="22px,22px"></dc-import></sc-if>{{ s.r }}</span>
 </div>
 <sc-if value="{{ s.click }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ s.click }}" class="al-bottone al-bottone--contorno al-misure__blocco-8">{{ s.btn }}</button></sc-if>
 </article></sc-for></div>
