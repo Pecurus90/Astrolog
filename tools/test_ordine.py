@@ -233,19 +233,17 @@ def test_a_style_on_a_board_names_its_text_without_the_line():
     )
 
 
-def test_board_code_keeps_a_colour_and_drops_a_limit_s_numbers():
-    board = "handoff/desktop/pagine/componenti/cupola.js"
-    lines = (Path(ROOT) / board).read_text(encoding="utf-8").splitlines()
-    row = next(i for i, text in enumerate(lines) if "'#" in text)
-    start = lines[row].index("'#")
-    colour = {"ruleId": "no-restricted-syntax", "line": row + 1, "column": start + 1}
-    colour |= {"endLine": row + 1, "endColumn": start + 10, "message": "colore: x"}
+def test_board_code_keeps_a_colour_and_drops_a_limit_s_numbers(tmp_path, monkeypatch):
+    # the boards hold no colour any more: a board of its own
+    board = tmp_path / "x.js"
+    board.write_text("const a = 1;\nconst c = '#e9a23b';\n", encoding="utf-8")
+    monkeypatch.setattr(ordine, "relative", str)
+    colour = {"ruleId": "no-restricted-syntax", "line": 2, "column": 11}
+    colour |= {"endLine": 2, "endColumn": 20, "message": "colore: x"}
     limit = {"ruleId": "complexity", "message": "Function 'f' has a complexity of 12. Maximum 10."}
-    entries = ordine.parse_board_code(
-        [{"filePath": ROOT + "/" + board, "messages": [colour, limit]}]
-    )
+    entries = ordine.parse_board_code([{"filePath": str(board), "messages": [colour, limit]}])
     assert [entry.text for entry in entries] == [
-        "colore " + lines[row][start : start + 9],
+        "colore '#e9a23b'",
         "complexity Function 'f' has a complexity of N",
     ]
 
