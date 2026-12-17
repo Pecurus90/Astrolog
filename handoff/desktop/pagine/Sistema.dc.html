@@ -360,20 +360,6 @@
 </div>
 </section>
 
-<section class="al-colonna al-spazio-5" aria-label="Plugin N.I.N.A.">
-<div class="al-sis__riga-3"><span class="al-testo al-testo--piccolo al-testo--forte al-testo--tenue">4</span><span class="al-testo al-testo--titolo-grande al-testo--forte">Plugin N.I.N.A.</span></div>
-<div data-modo="scuro" class="al-sis__nina">
-<span class="al-testo al-testo--piccolo al-testo--tenue al-sis__nota">Solo scuro, accento ambra, un livello di carte; niente vetro né sfocature (WPF). Dati: <code>componenti/nina.js</code>. Pagine: Stanotte NINA v2, stati, riquadro.</span>
-<div class="al-colonna al-spazio-3"><b class="al-testo al-testo--grande al-testo--forte">Linea del tempo della notte<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/NinaLinea</span></b><span class="al-testo al-testo--piccolo al-testo--tenue al-sis__nota">Crepuscoli, una barra per fascia coi colori dei suoi filtri a strisce (dentro la fascia i filtri girano), i loro nomi sotto, la Luna, le velature, le ore; di notte il segno «ora».</span>
-<div class="al-sis__nina-carta al-sis__nina-carta--linea"><dc-import name="componenti/NinaLinea" linea="{{ nina.linea }}" hint-size="100%,138px"></dc-import></div></div>
-<div class="al-colonna al-spazio-3"><b class="al-testo al-testo--grande al-testo--forte">Blocco della notte<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/NinaBlocco</span></b><span class="al-testo al-testo--piccolo al-testo--tenue al-sis__nota">Chiuso: orario, oggetto, totali per filtro senza «poi», avvisi gialli. Aperto: per fascia orario e motivo, i filtri come pulsanti accesi o spenti con le pose, le impostazioni discrete, «Cambio target alle», «Dividi in due fasce», «Salta». In corso: l’avanzamento per filtro.</span>
-<div class="al-sis__nina-carta al-sis__nina-carta--blocco"><dc-import name="componenti/NinaBlocco" b="{{ nina.aperto }}" stato="aperto" modo="{{ modo }}" accento="{{ accento }}" primo="{{ true }}" hint-size="100%,420px"></dc-import><dc-import name="componenti/NinaBlocco" b="{{ nina.chiuso }}" stato="chiuso" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,120px"></dc-import></div>
-<div class="al-sis__nina-carta al-sis__nina-carta--blocco"><dc-import name="componenti/NinaBlocco" b="{{ nina.corso }}" stato="in corso" modo="{{ modo }}" accento="{{ accento }}" primo="{{ true }}" hint-size="100%,160px"></dc-import></div></div>
-<div class="al-colonna al-spazio-3"><b class="al-testo al-testo--grande al-testo--forte">Avanzamento per filtro<span class="al-testo al-testo--nota al-testo--tenue"> · componenti/NinaAvanzamento</span></b><span class="al-testo al-testo--piccolo al-testo--tenue al-sis__nota">«L 8/34» per filtro, col nome sempre accanto al colore: in riga nei blocchi, a barre nel riquadro e nella notte in corso.</span>
-<div class="al-sis__nina-carta al-sis__nina-carta--colonna"><dc-import name="componenti/NinaAvanzamento" righe="{{ nina.avanz }}" forma="riga" hint-size="100%,20px"></dc-import><div class="al-sis__stretto"><dc-import name="componenti/NinaAvanzamento" righe="{{ nina.avanz }}" forma="barre" colonne="{{ 2 }}" hint-size="100%,60px"></dc-import></div></div></div>
-</div>
-</section>
-
 <footer class="al-sis__blocco-23 al-testo al-testo--piccolo al-testo--tenue">Animazioni (vedi DECISIONI): curve che si disegnano in 0,8 s al cambio vista, carte che entrano in fila a 60 ms, puntatore con 0,16 s di ritardo, anelli e barre che si riempiono una volta. Nulla su pillole, menu e calendario. Tutto fermo col movimento ridotto.</footer>
 
 </div>
@@ -389,12 +375,12 @@ class Component extends DCLogic {
     this._ro = new ResizeObserver(() => { const z = Math.min(1, el.clientWidth / 1312); if (Math.abs(z - this.state.zoom) > 0.002) this.setState({ zoom: z }); });
     this._ro.observe(el);
   };
-  componentWillUnmount() { this._ro && this._ro.disconnect(); this._alw && clearInterval(this._alw); }
-  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati && window.ALnina && window.ALgrafico; if (ok()) return true;
+  alPronto() { const ok = () => window.AL && window.ALsoglie && window.ALcat && window.ALnome && window.ALdati && window.ALgrafico; if (ok()) return true;
     const b = /\/componenti\/[^/]*$/.test(location.pathname) ? './' : './componenti/';
-    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'nina.js', 'grafico.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + (f === 'nina.js' ? '?v86' : '?v116'); s.setAttribute('data-al', f); document.head.appendChild(s); } });
+    ['tema.js', 'soglie.js', 'catalogo.js', 'dati.js', 'grafico.js'].forEach(f => { if (!document.querySelector('script[data-al="' + f + '"]')) { const s = document.createElement('script'); s.src = b + f + '?v116'; s.setAttribute('data-al', f); document.head.appendChild(s); } });
     if (!this._alw) this._alw = setInterval(() => { if (ok()) { clearInterval(this._alw); this._alw = null; this.forceUpdate(); } }, 25);
     return false; }
+  componentWillUnmount() { this._ro && this._ro.disconnect(); this._alw && clearInterval(this._alw); }
   apri = k => e => { e.preventDefault(); this.setState(st => ({ ap: { ...(st.ap || {}), [k]: !(st.ap || {})[k] } })); };
   mfToggle = e => { e.preventDefault(); this.setState(st => ({ mfOn: !st.mfOn })); };
   renderVals() {
@@ -512,14 +498,11 @@ class Component extends DCLogic {
     // Mattoni delle Notti (copie, come nella pagina)
     const mfOn = !!this.state.mfOn, mfExp = mfOn ? 'true' : 'false', mfL = mfOn ? 'Chiudi il componente vero' : 'Apri il componente vero', mfToggle = this.mfToggle;
     const ap = Object.fromEntries(['fi', 'ce', 'ri', 'fr', 'ss', 'ps', 'pe'].map(k => { const on = !!(this.state.ap || {})[k]; this._ap = this._ap || {}; this._ap[k] = this._ap[k] || this.apri(k); return [k, { on, exp: on ? 'true' : 'false', l: on ? 'Chiudi il componente vero' : 'Apri il componente vero', toggle: this._ap[k] }]; }));
-    // v86: i tre mattoni del plugin N.I.N.A., coi dati finti di ALnina
-    const nN = window.ALnina.notte({ aperto: 'ngc6888' }), nC = window.ALnina.notte({ corso: true });
-    const nina = { linea: nN.linea, aperto: { ...nN.blocchi[0], primo: true }, chiuso: nN.blocchi[1], corso: { ...nC.blocchi[2], primo: true }, avanz: nC.blocchi[2].avanz };
     const contEs = [{ l: '12', menoL: 'Un frame in meno', piuL: 'Un frame in più' }], contEs2 = [{ l: '1', menoNo: true, menoL: 'Un frame in meno', piuL: 'Un frame in più' }];
     const elencoEs = [{ l: 'RedCat 51 · ASI 2600MM', sub: 'mono · ruota 7 filtri', sel: true }, { l: 'Esprit 100 · ASI 533MC', sub: 'a colori · senza ruota' }];
     const cieloEs = [{ l: 'Costellazioni', sel: true, pallino: 'var(--accento)' }, { l: 'Via Lattea', pallino: 'transparent', pallinoBordo: '1.5px solid var(--tenue)' }, { l: 'Nomi', sel: true, pallino: 'var(--accento)' }];
     const anelloSeg = FD.map((v, j) => ({ v, c: fcol[j] }));
-    return { contEs, contEs2, elencoEs, cieloEs, anelloSeg, nina, ap, mfOn, mfExp, mfL, mfToggle, pronto: true, modo, accento, pillRows, tipRows, frameRef: this.frameRef, zoom: this.state.zoom, t, modoL: modo, accL: accento, combos, toks, contrast, cMinL, fixed, type, sizes, modeIcon, navDesk, cols, menus, navTel: tn(0), navTelAltro: tn(4), telAltro, frameRules,
+    return { contEs, contEs2, elencoEs, cieloEs, anelloSeg, ap, mfOn, mfExp, mfL, mfToggle, pronto: true, modo, accento, pillRows, tipRows, frameRef: this.frameRef, zoom: this.state.zoom, t, modoL: modo, accL: accento, combos, toks, contrast, cMinL, fixed, type, sizes, modeIcon, navDesk, cols, menus, navTel: tn(0), navTelAltro: tn(4), telAltro, frameRules,
       esiti, seg1, seg2, pilF, pilL, pilS, skEs, modEs, calLuna, calBuone, calNotti, filEs, filEs2, filGr, meteoEx, segs, months, missing, legend, bandKey };
   }
 }

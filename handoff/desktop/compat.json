@@ -326,48 +326,6 @@
       "kind": "component"
     },
     {
-      "path": "pagine/Stanotte NINA v1.dc.html",
-      "title": "Stanotte NINA v1",
-      "kind": "page",
-      "name": "Stanotte NINA v1 (scartata)"
-    },
-    {
-      "path": "pagine/Stanotte NINA v2.dc.html",
-      "title": "Stanotte NINA v2",
-      "kind": "page"
-    },
-    {
-      "path": "pagine/Stanotte NINA stati.dc.html",
-      "title": "Stanotte NINA stati",
-      "kind": "page"
-    },
-    {
-      "path": "pagine/Stanotte NINA riquadro.dc.html",
-      "title": "Stanotte NINA riquadro",
-      "kind": "page"
-    },
-    {
-      "path": "pagine/componenti/NinaLinea.dc.html",
-      "title": "NinaLinea",
-      "kind": "component"
-    },
-    {
-      "path": "pagine/componenti/NinaBlocco.dc.html",
-      "title": "NinaBlocco",
-      "kind": "component"
-    },
-    {
-      "path": "pagine/componenti/NinaAvanzamento.dc.html",
-      "title": "NinaAvanzamento",
-      "kind": "component"
-    },
-    {
-      "path": "pagine/Ricerca NINA A.dc.html",
-      "title": "Ricerca NINA A",
-      "kind": "page",
-      "name": "Ricerca NINA A (scartata)"
-    },
-    {
       "path": "pagine/Torre di controllo.dc.html",
       "title": "Torre di controllo",
       "kind": "page"
@@ -376,31 +334,6 @@
       "path": "pagine/Torre di controllo stati.dc.html",
       "title": "Torre di controllo stati",
       "kind": "page"
-    },
-    {
-      "path": "pagine/Ricerca NINA B.dc.html",
-      "title": "Ricerca NINA B",
-      "kind": "page"
-    },
-    {
-      "path": "pagine/Ricerca NINA riquadro.dc.html",
-      "title": "Ricerca NINA riquadro",
-      "kind": "page"
-    },
-    {
-      "path": "pagine/Opzioni NINA.dc.html",
-      "title": "Opzioni NINA",
-      "kind": "page"
-    },
-    {
-      "path": "pagine/componenti/NinaIcona.dc.html",
-      "title": "NinaIcona",
-      "kind": "component"
-    },
-    {
-      "path": "pagine/componenti/NinaRicercaLinea.dc.html",
-      "title": "NinaRicercaLinea",
-      "kind": "component"
     },
     {
       "path": "pagine/componenti/TesseraMisura.dc.html",
