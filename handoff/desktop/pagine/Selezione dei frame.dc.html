@@ -402,7 +402,7 @@ class Component extends DCLogic {
     const nomeR = (m, r, g) => { const v = r.tipo === 'abs' ? r.v : g != null ? soglia(r, m, g) : null; return M[m].l + ' ' + r.op + (v != null ? ' ' + fmtS(m, v) : ''); }; // v56.31: solo il valore, niente mediana a schermo
     const colpi = f => { if (!misurato(f)) return []; const R0 = RR(f.g); return SK.filter(m => R0[m].on && colpisce(R0[m], m, f)).map(m => nomeR(m, R0[m], f.g)).concat(fxDi(f) ? ['la formula'] : []); };
     // Lo stato di un frame: in «scartate» > da scartare a mano > tenuto a mano > non misurato > da scartare per le soglie > tenuto
-    const SG = { esc: 'scartare', tenm: 'tenuto-mano', scart: 'scartata', nm: 'tenuto', ten: 'tenuto' };
+    const SG = { esc: 'al-segno--non-adatta', tenm: 'al-segno--buona', scart: 'al-segno--carta-2 al-sel__segno--scartata', nm: 'al-segno--carta-2', ten: 'al-segno--carta-2' };
     const ST = {}; vivi.forEach(f => { const pr = colpi(f); let x;
       if (s.scart[f.id]) x = { k: 'scart', l: 'in «scartate»', sub: f.radice + '/scartate/' + f.rel, s: '→' };
       else if (s.man[f.id] === 'escluso') x = { k: 'escm', l: 'da scartare · a mano', sub: f.scie > 0 ? 'scia di satellite · la trova l\u0027app' : '', s: '✕' };
@@ -410,7 +410,7 @@ class Component extends DCLogic {
       else if (!misurato(f)) x = { k: 'nm', l: 'non misurato', sub: 'misura in corso: le soglie non lo toccano', s: '?' };
       else if (pr.length) x = { k: 'escr', l: 'da scartare', sub: pr.join(' · '), s: '✕' };
       else x = { k: 'ten', l: 'tenuto', sub: f.scie > 0 ? 'scia di satellite · la soglia Scie è spenta' : '', s: '✓' };
-      ST[f.id] = { ...x, pr, cls: 'al-segno al-sel__segno--' + SG[x.k === 'escm' || x.k === 'escr' ? 'esc' : x.k] }; });
+      ST[f.id] = { ...x, pr, cls: 'al-segno ' + SG[x.k === 'escm' || x.k === 'escr' ? 'esc' : x.k] }; });
     const tenuto = f => ['ten', 'tenm', 'nm'].includes(ST[f.id].k), escluso = f => ['escm', 'escr'].includes(ST[f.id].k);
     const alLimite = f => misurato(f) && SK.some(m => { const r = RR(f.g)[m]; if (!r.on) return false; const v = getM(m, f), th = soglia(r, m, f.g); if (v == null || th == null || cmp(v, r.op, th)) return false; const q = gst(f.g, m); return r.tipo === 'rel' && Math.abs(v - th) <= (q.qn || 0); });
     // La scelta: un progetto in corso o delle notti (l'archivio e' gia' pulito)
@@ -552,10 +552,10 @@ class Component extends DCLogic {
       key: e => { const k = e.key.toLowerCase(); if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); vai(k === 'arrowright' ? 1 : -1); }
         else if (k === 's' && curF) { e.preventDefault(); scarta([curF.id]); } else if (k === 't' && curF) { e.preventDefault(); tieni([curF.id]); } else if (k === 'escape') set({ sel: {}, hov: null, br: null }); },
       tip: null,
-      leg: [{ l: 'tenuto', d: 'M4 3h6v10h-6z', c: 'tenuto' }, { l: 'tenuto a mano', d: circ(7, 7, 2.6), c: 'tenuto-mano' },
-        { l: 'da scartare', d: 'M3.5 3.5l7 7m0 -7l-7 7', c: 'scartare' }, { l: 'in «scartate»', d: 'M3 7h8', c: 'scartata' }, { l: 'quello nel riquadro', d: 'M4 3h6v10h-6z', c: 'accesa' }, { l: 'selezionato', d: 'M4 3h6v10h-6z', c: 'selezionata' }]
-        .concat(misB ? [{ l: M[misB].l + ' · scala a destra', d: lin ? 'M0 7h14' : 'M2 7h10', c: lin ? 'seconda al-sel__legenda--seconda-linee' : 'seconda' }] : [])
-        .concat(ths.length ? [{ l: 'soglia', d: 'M0 7h14', c: 'soglia' }] : []).concat(VF.some(f => ST[f.id].k === 'nm') ? [{ l: 'non misurato', d: 'M4.5 4.5h5v5h-5z', c: 'non-misurato' }] : []).map(x => ({ l: x.l, d: x.d, cls: 'al-sel__segnetto al-sel__legenda--' + x.c })),
+      leg: [{ l: 'tenuto', d: 'M4 3h6v10h-6z', c: 'al-sel__legenda--tenuto' }, { l: 'tenuto a mano', d: circ(7, 7, 2.6), c: '' },
+        { l: 'da scartare', d: 'M3.5 3.5l7 7m0 -7l-7 7', c: 'al-sel__legenda--scartare' }, { l: 'in «scartate»', d: 'M3 7h8', c: 'al-sel__legenda--scartata' }, { l: 'quello nel riquadro', d: 'M4 3h6v10h-6z', c: '' }, { l: 'selezionato', d: 'M4 3h6v10h-6z', c: 'al-sel__legenda--selezionata' }]
+        .concat(misB ? [{ l: M[misB].l + ' · scala a destra', d: lin ? 'M0 7h14' : 'M2 7h10', c: lin ? 'al-sel__legenda--seconda al-sel__legenda--seconda-linee' : 'al-sel__legenda--seconda' }] : [])
+        .concat(ths.length ? [{ l: 'soglia', d: 'M0 7h14', c: 'al-sel__legenda--soglia' }] : []).concat(VF.some(f => ST[f.id].k === 'nm') ? [{ l: 'non misurato', d: 'M4.5 4.5h5v5h-5z', c: '' }] : []).map(x => ({ l: x.l, d: x.d, cls: 'al-sel__segnetto ' + x.c })),
       aiuto: (tel ? 'Tocca una barra: il frame va nel riquadro. ' : '') + (ths.length || !SK.includes(mis) ? '' : G1 ? 'Nessuna soglia accesa su questa misura.' : 'Più oggetti: soglia per oggetto.') };
     if (G1 && SK.includes(mis) && R1[mis].on && R1[mis].tipo === 'rel' && gst(G1.k, mis).n < 10) G.aiuto += ' La soglia rispetto al gruppo tace: il gruppo ha ' + gst(G1.k, mis).n + ' frame misurati, ne servono 10.';
     else if (G1 && SK.includes(mis) && R1[mis].on && R1[mis].tipo === 'rel' && !gst(G1.k, mis).qn) G.aiuto += ' Valori tutti uguali.';
@@ -629,7 +629,7 @@ class Component extends DCLogic {
         onAdd: e => { const tok = e.target.value; e.target.value = ''; if (!tok) return; const v = fx.testo.replace(/\s+$/, ''); setFx({ testo: tok[0] === '_' ? v + tok : (v ? v + ' ' : '') + tok }); },
         conta: !fx.on ? 'spenta' : c.err ? '—' : 'scarta ' + nF,
         es: c.err ? c.err : fxCamb ? 'Si legge bene. Premi Applica per usarla sui frame.' : fx.on ? 'In uso: scarta i frame per cui è vera.' : 'Pronta: accendila e premi Applica.', esS: c.err ? '✕' : fxCamb ? '!' : '✓',
-        esCls: 'al-sel__riga-30' + (c.err ? ' al-sel__riga-30--errore' : ''), esSCls: 'al-segno al-sel__blocco-21 al-segno--' + (c.err ? 'non-adatta' : fxCamb ? 'avviso' : 'buona'),
+        esCls: 'al-sel__riga-30' + (c.err ? ' al-sel__riga-30--errore' : ''), esSCls: 'al-segno al-sel__blocco-21 ' + (c.err ? 'al-segno--non-adatta' : fxCamb ? 'al-segno--avviso' : 'al-segno--buona'),
         chips: FXCH } }; };
     const corrV = [...new Set(V.map(f => f.s))], skP = corrV.includes(s.sk) ? s.sk : G1 && corrV.includes(G1.s) ? G1.s : corrV[0] || 'fra';
     const gP = G1 && G1.s === skP ? G1 : A.GR.find(g => g.s === skP && V.some(f => f.g === g.k && CK(f) === cfK)) || A.GR.find(g => g.s === skP && g.f === fk && g.posa === pk && V.some(f => f.g === g.k)) || A.GR.find(g => g.s === skP && g.f === fk && V.some(f => f.g === g.k)) || A.GR.find(g => g.s === skP && g.f === fk) || A.GR.find(g => g.s === skP);

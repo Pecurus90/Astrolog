@@ -596,7 +596,7 @@ class Component extends DCLogic {
         link: [arch ? { l: 'Archivio', href: 'Archivio.dc.html' } : null, null].filter(Boolean),
         volaL: 'Vola fin lì', vola: () => this.vai(s.sel, null, false), chiudi: () => this.setState({ sel: null }) };
       sch.pian = so.cls != null ? { l: 'Pianifica', on: () => this.pianifica(s.sel) } : null; sch.soloVola = !sch.pian;
-      sch.volaCls = 'al-bottone--' + (sch.pian ? 'tenue' : 'pieno'); sch.volaClsTel = 'al-bottone al-bottone--' + (sch.pian ? 'tenue' : 'pieno');
+      sch.volaCls = sch.pian ? 'al-bottone--tenue' : 'al-bottone--pieno'; sch.volaClsTel = 'al-bottone ' + sch.volaCls;
     }
     const avviso = s.avviso ? { ...s.avviso, chiudi: () => this.setState({ avviso: null }),
       vaiOra: () => { const { id, t: x } = s.avviso; ferma(); this.setState({ t: x, avviso: null, gira: false }, () => { this.motore && this.motore.set({ t: x }); this.vai(id); }); },
@@ -716,7 +716,7 @@ class Component extends DCLogic {
 
     // Il piano dell'oggetto (fase di Aladin, v49): setup e campo, mosaico, pose, salvataggio. Stanotte e la stagione dopo la notte.
     let P = null; const pid = s.pId, po = pid ? ALcupola.oggetto(pid) : null, ok = !!(po && po.cls != null), senzaSito = this.stato() === 'senza sito';
-    const PL = (c, sg, l) => pilEs({ cls: 'al-pillola al-pillola--' + c, segno: sg, l });
+    const PL = (c, sg, l) => pilEs({ cls: 'al-pillola ' + c, segno: sg, l });
     const vir = x => String(x).replace('.', ','), fRat = C => C.ap ? 'f/' + vir((C.f / C.ap).toFixed(1)) : C.f + ' mm', pxS = C => vir((206.265 * C.px / C.f).toFixed(2)) + '″/px';
     this._campo = null;
     if (ok) {
@@ -770,7 +770,7 @@ class Component extends DCLogic {
       const manca = C1.fil.filter(k => !(k in fmin));
       const aggiungi = { on: String(!!s.pAdd), aperto: !!s.pAdd, l: s.pAdd ? 'Chiudi' : '+ Aggiungi un filtro', cambia: () => this.setState(st => ({ pAdd: !st.pAdd })), vuoto: !manca.length,
         lista: manca.map(k => ({ l: capF((AL.FD[k] || [k])[0]), c: AL.tinta(t, k).bg, on: () => { setF({ ...fmin, [k]: 60 }); this.setState({ pAdd: false, pAgg: { ...(s.pAgg || {}), [k]: true } }); } })) };
-      const gr = (po.size || 0) / 60, entraDi = (W, H) => gr <= Math.min(W, H) ? PL('buona', '✓', 'entra') : gr <= Math.max(W, H) ? PL('incerta', '!', 'se lo ruoti') : PL('incerta', '!', 'esce');
+      const gr = (po.size || 0) / 60, entraDi = (W, H) => gr <= Math.min(W, H) ? PL('al-pillola--buona', '✓', 'entra') : gr <= Math.max(W, H) ? PL('al-pillola--incerta', '!', 'se lo ruoti') : PL('al-pillola--incerta', '!', 'esce');
       const fitN = n => this.scalaFit({ ...s, ...n }, false), fitM = n => this.scalaFit({ ...s, ...n, pPop: 'mos' }, true);
       const SEE = 2.6, campDi = C => { const n = SEE / (206.265 * C.px / C.f), cons = n > 3 ? 'meglio bin 2×2' : n < 2 ? 'meglio drizzle' : '';
         return vir(n.toFixed(1)) + ' px per stella, ' + ALsoglie.misure.camp(n) + (cons ? ' · ' + cons : ''); };
@@ -790,7 +790,7 @@ class Component extends DCLogic {
       const passoM = { colMeno: () => { const n = { pCols: Math.max(1, cols - 1) }; this.setState({ ...n, aS: fitM(n) }); }, colPiu: () => { const n = { pCols: Math.min(6, cols + 1) }; this.setState({ ...n, aS: fitM(n) }); },
         rigMeno: () => { const n = { pRows: Math.max(1, rows - 1) }; this.setState({ ...n, aS: fitM(n) }); }, rigPiu: () => { const n = { pRows: Math.min(6, rows + 1) }; this.setState({ ...n, aS: fitM(n) }); } };
       const ovL = nPan > 1 ? [0.1, 0.2, 0.3].map(x => { const on = Math.abs(ov - x) < 0.001; return { l: Math.round(x * 100) + '%', sel: String(on), on: () => this.setState(s.pPop === 'mos' ? { pOv: x, aS: fitM({ pOv: x }) } : { pOv: x }) }; }) : null;
-      const entra = gr <= Math.min(Wt, Ht) ? PL('buona', '✓', 'entra nel campo') : gr <= Math.max(Wt, Ht) ? PL('incerta', '!', 'entra se lo ruoti') : PL('incerta', '!', 'esce dal campo');
+      const entra = gr <= Math.min(Wt, Ht) ? PL('al-pillola--buona', '✓', 'entra nel campo') : gr <= Math.max(Wt, Ht) ? PL('al-pillola--incerta', '!', 'entra se lo ruoti') : PL('al-pillola--incerta', '!', 'esce dal campo');
       const rotSet = r => this.setState({ pRot: ((Math.round(r) % 180) + 180) % 180 });
       const trasc = (start, move) => ({ giu: e => { e.stopPropagation(); e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); this._dr = start(e); },
         muovi: e => { if (this._dr) { e.stopPropagation(); move(e, this._dr); } }, su: () => { const q = this._dr; this._dr = null; if (q && q.fine) q.fine(); } });
@@ -872,14 +872,14 @@ class Component extends DCLogic {
         const altaL = amx[iM][0] < 0 ? Math.round(amx[iM][0]) + '°, sempre sotto l\u0027orizzonte' : Math.round(amx[iM][0]) + '° · a ' + MNx[iM] + ' alle ' + hh(amx[iM][1]);
         const quando = (m, fine) => { const mm = SG.M0 + (m - SG.M0 + 12) % 12, y = 2026 + Math.floor(mm / 12); return fine ? Date.UTC(y, mm % 12 + 1, 0, 22) : Date.UTC(y, mm % 12, 1, 20); };
         let st2;
-        if (senzaSito) st2 = { lungo: 'Manca il sito', breve: 'Senza sito', sub: 'i mesi buoni si calcolano dal sito', pill: PL('mancante', '?', 'senza sito'), nota: '', righe: [{ l: 'Sito', v: 'aggiungilo in Impostazioni › Siti' }] };
+        if (senzaSito) st2 = { lungo: 'Manca il sito', breve: 'Senza sito', sub: 'i mesi buoni si calcolano dal sito', pill: PL('al-pillola--mancante', '?', 'senza sito'), nota: '', righe: [{ l: 'Sito', v: 'aggiungilo in Impostazioni › Siti' }] };
         else if (P.mai) { const mai0 = SG.best <= 0, lat = po.dec + 90 - AMIN;
-          st2 = { lungo: mai0 ? (amx[iM][0] < 0 ? 'Da ' + K.SITO.nome + ' non sale mai' : 'Da ' + K.SITO.nome + ' resta sotto i ' + AMIN + '°') : 'Nessun mese con ' + SG.MB + ' h', breve: 'Mai', pill: PL('non-adatta', '✕', 'non sale da qui'),
+          st2 = { lungo: mai0 ? (amx[iM][0] < 0 ? 'Da ' + K.SITO.nome + ' non sale mai' : 'Da ' + K.SITO.nome + ' resta sotto i ' + AMIN + '°') : 'Nessun mese con ' + SG.MB + ' h', breve: 'Mai', pill: PL('al-pillola--non-adatta', '✕', 'non sale da qui'),
             sub: mai0 ? 'nessun mese col buio e l\u0027oggetto sopra ' + AMIN + '°' : 'al massimo ' + AL.ore(SG.best) + ' a ' + MNx[SG.bm] + ', meno delle ' + SG.MB + ' h di un mese buono', nota: '',
             righe: [{ l: 'Più alta da ' + K.SITO.nome, v: altaL }, mai0 ? { l: 'Sale sopra i ' + AMIN + '°', v: lat >= 0 ? 'sotto i ' + Math.round(lat) + '° di latitudine nord' : 'a sud dei ' + Math.round(-lat) + '° di latitudine sud' } : { l: 'Una notte di ' + MNx[SG.bm], v: AL.ore(SG.best) + ' visibili' }, { l: 'Un altro sito', v: 'aggiungilo in Impostazioni › Siti' }] }; }
         else { const r0 = SG.prima, altri = SG.runs.filter(r => r !== r0), qui = SG.qui, dopo = SG.dopo;
           st2 = { lungo: lab(r0, MNx), breve: lab(r0, ML3), sub: 'ore sopra i ' + AMIN + '° col buio',
-            pill: qui ? PL('buona', '✓', 'mese buono') : PL('incerta', '!', 'in attesa · da ' + MNx[dopo[0]]), nota: '',
+            pill: qui ? PL('al-pillola--buona', '✓', 'mese buono') : PL('al-pillola--incerta', '!', 'in attesa · da ' + MNx[dopo[0]]), nota: '',
             righe: [{ l: 'Più alta da ' + K.SITO.nome, v: altaL }, { l: 'Una notte di ' + MNx[SG.bm], v: AL.ore(SG.best) + ' visibili' }, { l: 'Senza Luna', v: this.senzaLuna(SG.ok) },
               qui ? { l: 'Mesi buoni ancora per', v: qui[1] >= 12 ? 'tutto l\u0027anno' : sett(setti(quando((qui[0] + qui[1] - 1) % 12, true) - K.ADESSO)) } : { l: 'Inizia tra', v: sett(setti(quando(dopo[0], false) - K.ADESSO)) }] }; }
         P.stag = st2; P.righeStag = st2.righe; const mxA = SG.best || 1, onM = i => SG.ok[i] && !senzaSito;

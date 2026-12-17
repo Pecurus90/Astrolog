@@ -33,7 +33,7 @@ class Component extends DCLogic {
     // tipo: esito (Segno del catalogo col segno ✓ ! ✕ ? o quello dato, esito ok/inc/no/evento, il resto neutra), punto (pieno: colore dei dati o esito ok/inc/no/ten), anello (vuoto)
     const p = this.props, t = AL.tema(p.modo, p.accento), SG = { ok: '✓', inc: '!', no: '✕', ignoto: '?' };
     const righe = (p.righe || []).map(e => { const tipo = e.tipo || 'anello', prem = !!e.onPremi;
-      const sCls = tipo === 'esito' ? 'al-segno al-segno--' + ({ ok: 'buona', inc: 'avviso', no: 'non-adatta', evento: 'evento' }[e.esito] || 'neutra') : '';
+      const sCls = tipo === 'esito' ? 'al-segno ' + ({ ok: 'al-segno--buona', inc: 'al-segno--avviso', no: 'al-segno--non-adatta', evento: 'al-segno--evento' }[e.esito] || 'al-segno--neutra') : '';
       return { ora: e.ora || '', nome: e.nome || '', sotto: e.sotto || '', tipo, sCls, asse: !sCls, esito: sCls ? undefined : e.esito, colore: e.colore || undefined,
         segno: tipo === 'esito' ? (e.segno ?? SG[e.esito] ?? '') : '', forte: e.forte ? 'true' : 'false', su: e.su ? 'true' : 'false', prem: prem ? 'true' : 'false', tab: prem ? undefined : '-1',
         aria: e.aria || [e.ora, e.nome, e.sotto].filter(Boolean).join(', '), on: ev => { ev && ev.preventDefault && ev.preventDefault(); prem && e.onPremi(ev); } }; });

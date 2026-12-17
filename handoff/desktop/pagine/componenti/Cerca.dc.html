@@ -125,7 +125,7 @@ class Component extends DCLogic {
       : stato === 'scansione in corso' ? { s: '…', k: 'neutro', t: 'Scansione in corso, 19%: quello che non è ancora stato letto non si trova.' }
       : stato === 'cerco' ? { s: '…', k: 'neutro', t: 'Cerco…' }
       : stato === 'errore dell\u0027app' ? { s: '!', k: 'avviso', t: 'AstroLog non risponde, riprova.' } : null;
-    const nota = nota0 && { ...nota0, cls: 'al-segno al-segno--' + (nota0.k === 'avviso' ? 'avviso' : 'neutra') };
+    const nota = nota0 && { ...nota0, cls: 'al-segno ' + (nota0.k === 'avviso' ? 'al-segno--avviso' : 'al-segno--neutra') };
     // v60: mentre cerca o se AstroLog non risponde, niente righe
     const ferma = stato === 'cerco' || stato === 'errore dell\u0027app';
     const aiuto = [['Oggetti', 'm31, NGC 224, Veil', D.ogg], ['Notti', '25/9, settembre 2026', D.notti], ['Progetti', 'IC 1396, Luna', D.prog], ['Attrezzatura', 'zwo, FRA400', D.att], ['Siti', (typeof location !== 'undefined' && new URLSearchParams(location.search).get('sito')) || 'Casa', D.siti], ['Impostazioni', 'Bortle, Meteoblue', D.imp], ['Pagine', 'Meteo', D.pag]].map(([l, es, d]) => ({ l, es: '· ' + es, d, tit: l + ' · ' + es }));

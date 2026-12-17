@@ -57,12 +57,12 @@ class Component extends DCLogic {
     const fmt = AL.formatoScelto(p.formato), tel = AL.telefono(fmt, this.state.w);
     const L = tel ? { f: 'telefono', desk: false, gapC: 'al-spazio-4' } : { f: 'desktop', desk: true, gapC: 'al-spazio-5' };
     const modi = ['Cielo', 'Cielo profondo', 'Sistema solare', 'Eventi'].map((l, i) => ({ l, sel: !i }));
-    const P = (cls, segno, l) => ({ cls: 'al-pillola al-pillola--' + cls + ' al-pillola--piccola', segno, l });
+    const P = (cls, segno, l) => ({ cls: 'al-pillola ' + cls + ' al-pillola--piccola', segno, l });
     const R = [['NGC 7000', 'North America Nebula', '84°', 'alle 18:20', 'sopra 30° fino alle 01:10', 'buona', 'nebulosa · Cygnus · 120′ × 100′'], ['IC 1396', 'Elephant’s Trunk', '81°', 'alle 19:40', 'sopra 30° fino alle 03:05', 'buona', 'nebulosa · Cepheus · 170′'],
       ['M 31', 'Andromeda Galaxy', '86°', 'alle 20:55', 'sopra 30° fino alle 04:30', 'buona', 'galassia · Andromeda · 190′ × 60′'], ['NGC 1499', 'California Nebula', '81°', 'alle 23:40', 'sopra 30° dalle 18:30', 'buona', 'nebulosa · Perseus · 145′ × 40′'],
       ['M 33', 'Triangulum Galaxy', '75°', 'alle 21:50', 'sopra 30° fino alle 03:20', 'buona', 'galassia · Triangulum · 70′ × 40′'], ['M 42', 'Orion Nebula', '39°', 'alle 01:00', 'sopra 30° dalle 22:40', 'incerta', 'nebulosa · Orion · 85′ × 60′'],
       ['M 81', 'Bode’s Galaxy', '86°', 'alle 04:55', 'sopra 30° dalle 19:45', 'buona', 'galassia · Ursa Major · 27′ × 14′'], ['Sh2-155', 'Cave Nebula', '76°', 'alle 18:35', 'sopra 30° fino alle 02:30', 'buona', 'nebulosa · Cepheus · 50′']];
-    const righe = R.map(([id, nome, a, ora, sotto, g, info], i) => ({ n: String(i + 1), id, nome, v: a + ' ' + ora, vSub: 'il punto più alto · ' + sotto, info, pill: g === 'buona' ? P('buona', '✓', 'alto') : P('incerta', '!', 'basso'), op: 1, cur: i ? undefined : 'true', bg: i ? 'transparent' : 'var(--carta-2)', vai: () => {} }));
+    const righe = R.map(([id, nome, a, ora, sotto, g, info], i) => ({ n: String(i + 1), id, nome, v: a + ' ' + ora, vSub: 'il punto più alto · ' + sotto, info, pill: g === 'buona' ? P('al-pillola--buona', '✓', 'alto') : P('al-pillola--incerta', '!', 'basso'), op: 1, cur: i ? undefined : 'true', bg: i ? 'transparent' : 'var(--carta-2)', vai: () => {} }));
     const prep = caso === 'lista in preparazione' ? 'Preparo la lista di stanotte: altezze e ore per 13 889 oggetti, da Cima Ekar…' : '';
     const vuota = caso === 'oggetto non trovato';
     const lista = prep ? null : { titolo: 'Migliori di stanotte', sub: 'Ordinati per ore sopra 30° col buio. Accanto al nome, il punto più alto della notte e quando.', num: vuota ? '0' : '148', numL: 'oggetti', righe: vuota ? [] : righe,

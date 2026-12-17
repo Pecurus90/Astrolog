@@ -42,7 +42,7 @@ class Component extends DCLogic {
     if (!this.alPronto()) return { pronto: false };
     const p = this.props, t = AL.tema(p.modo, p.accento), fm = p.formato || 'desktop', stato = p.stato || 'normale';
     // E' la Tessera del foglio con le Barrette delle ore. Una cella: h altezza, k esito (buona, incerta, non-adatta, neutra, mancante; vuota = spenta), op trasparenza.
-    const K = ['buona', 'incerta', 'non-adatta'];
+    const K = ['buona', 'incerta', 'non-adatta'], KC = { buona: ' al-barrette__ora--buona', incerta: ' al-barrette__ora--incerta', 'non-adatta': ' al-barrette__ora--non-adatta', mancante: ' al-barrette__ora--mancante', neutra: ' al-barrette__ora--neutra', vuota: ' al-barrette__ora--vuota' };
     let celle = p.celle;
     if (!celle) { const d = [5,8,10,10,8,6,8,12,16,22,26,40,30,20], mn = Math.min(...d), mx = Math.max(...d), q = ALsoglie.esito.nuvole;
       celle = d.map((x, i) => ({ h: (25 + (x - mn) / (mx - mn) * 75) + '%', k: i < 3 || i > 11 ? '' : K[q(x)] })); }
@@ -63,7 +63,7 @@ class Component extends DCLogic {
     const accesa = !!p.anello && p.anello !== 'transparent';
     const esK = { 0: 'ok', 1: 'inc', 2: 'no', buona: 'ok', incerta: 'inc', 'non adatta': 'no' }[s ? -1 : es] || 'ten';
     return { pronto: true, t, modo: p.modo, accento: p.accento, v: { desk, compatta: comp, mancante: manc }, ok, av, pill, esK,
-      celle: celle.map(x => ({ ...x, cls: 'al-barrette__ora' + (x.k ? ' al-barrette__ora--' + x.k : ''), op: x.op ?? 1 })),
+      celle: celle.map(x => ({ ...x, cls: 'al-barrette__ora' + (KC[x.k] || ''), op: x.op ?? 1 })),
       cls: 'al-tessera al-c-card-meteo' + (accesa ? ' al-tessera--prima' : '') + (p.onClick ? '' : ' al-tessera--fissa'),
       clsTel: 'al-tessera al-tessera--piccola al-c-card-meteo' + (accesa ? ' al-tessera--prima' : ''),
       nome: p.nome ?? 'Nuvole', valore: s && comp ? '?' : (p.valore ?? '16'), unita: s && comp ? '' : (p.unita ?? '%'),

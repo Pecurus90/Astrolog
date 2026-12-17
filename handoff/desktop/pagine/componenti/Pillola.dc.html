@@ -30,9 +30,11 @@ class Component extends DCLogic {
     const segno = p.segno ?? (e >= 0 ? AL.SEGNI[e] : e === -1 ? '?' : '');
     const testo = p.testo ?? (e >= 0 ? AL.PAROLE[e] : e === -1 ? 'Non disponibile' : '');
     const tipo = ['buona', 'incerta', 'non-adatta'][e] || (e === -1 ? 'mancante' : e === -3 ? 'avviso' : e === -4 ? 'spenta' : e === -5 ? 'scelta' : e === -6 ? 'contorno' : e === -7 ? 'contorno-accento' : 'neutra'), cl = p.classe ? ' ' + p.classe : '';
-    if (p.forma === 'segno') return { pronto: true, t, nascosto: 'true', cls: 'al-segno al-segno--' + (tipo === 'incerta' ? 'avviso' : tipo) + (p.fondo === 'carta2' ? ' al-segno--neutra' : '') + cl, label: segno || '?' };
-    const dim = D[p.dimensione] && p.dimensione !== 'media' ? ' al-pillola--' + p.dimensione : '';
-    return { pronto: true, t, cls: 'al-pillola al-pillola--' + tipo + dim + (p.acapo ? ' al-pillola--acapo' : '') + (p.fondo === 'carta' ? ' al-pillola--su-carta' : '') + cl, ta: p.acapo && p.allinea === 'flex-end' ? 'right' : undefined, allinea: p.allinea, font: p.standalone ? t.font : undefined, label: segno ? segno + ' ' + testo : testo };
+    const SC = { buona: ' al-segno--buona', incerta: ' al-segno--avviso', 'non-adatta': ' al-segno--non-adatta', mancante: ' al-segno--mancante', avviso: ' al-segno--avviso', spenta: ' al-segno--spenta', neutra: ' al-segno--neutra' };
+    if (p.forma === 'segno') return { pronto: true, t, nascosto: 'true', cls: 'al-segno' + (SC[tipo] || '') + (p.fondo === 'carta2' ? ' al-segno--neutra' : '') + cl, label: segno || '?' };
+    const PC = { buona: ' al-pillola--buona', incerta: ' al-pillola--incerta', 'non-adatta': ' al-pillola--non-adatta', mancante: ' al-pillola--mancante', avviso: ' al-pillola--avviso', spenta: ' al-pillola--spenta', scelta: ' al-pillola--scelta', contorno: ' al-pillola--contorno', 'contorno-accento': ' al-pillola--contorno-accento', neutra: ' al-pillola--neutra' };
+    const dim = { piccola: ' al-pillola--piccola', minima: ' al-pillola--minima', micro: ' al-pillola--micro' }[p.dimensione] || '';
+    return { pronto: true, t, cls: 'al-pillola' + PC[tipo] + dim + (p.acapo ? ' al-pillola--acapo' : '') + (p.fondo === 'carta' ? ' al-pillola--su-carta' : '') + cl, ta: p.acapo && p.allinea === 'flex-end' ? 'right' : undefined, allinea: p.allinea, font: p.standalone ? t.font : undefined, label: segno ? segno + ' ' + testo : testo };
   }
 }
 </script>

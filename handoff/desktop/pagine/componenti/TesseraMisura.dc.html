@@ -29,7 +29,7 @@ class Component extends DCLogic {
     if (!this.alPronto()) return { pronto: false };
     // v133 · Tessera di una misura: nome (icona del grafico, punto), valore (esito), riga sotto, Pillola, etichetta, mini-curva. Da MisureFrame; piccola nella Torre di controllo.
     const p = this.props, t = AL.tema(p.modo, p.accento), si = !!p.onPremi;
-    const cls = ['al-tessera', p.misura === 'piccola' && 'al-tessera--piccola', p.scelta && 'al-tessera--' + p.scelta, !si && 'al-tessera--fissa'].filter(Boolean).join(' ');
+    const cls = ['al-tessera', p.misura === 'piccola' && 'al-tessera--piccola', { prima: 'al-tessera--prima', seconda: 'al-tessera--seconda' }[p.scelta], !si && 'al-tessera--fissa'].filter(Boolean).join(' ');
     return { pronto: true, t, cls, modo: p.modo, accento: p.accento, nome: p.nome || '', valore: p.valore ?? '—', sotto: p.sotto || '', etichetta: p.etichetta || '', esito: p.esito || undefined,
       punto: p.punto || '', curva: p.curva || '', pil: p.pillola || null, grafico: !!p.grafico, ruolo: si ? 'button' : 'group', tab: si ? undefined : '-1',
       premuta: si && p.premuta != null ? (p.premuta ? 'true' : 'false') : undefined, aperta: si && p.grafico ? (p.aperta ? 'true' : 'false') : undefined,

@@ -150,7 +150,7 @@ class Component extends DCLogic {
       { f: 'L', ...tq('l'), v: 'SQM 19,2' }, { f: 'nessun filtro', ...tq('senza'), v: 'SQM 19,3' }, { f: 'a colori', ...tq('colori'), v: 'SQM 18,9' },
       { f: 'L, camera senza bias', ...tq('l'), v: 'SQM 19,2', tag: 'senza bias' },
       { f: 'a colori, camera senza bias', ...tq('colori'), manca: 'serve il bias della camera', link: { l: 'Bias (ADU) in Attrezzatura ↗', href: 'Attrezzatura.dc.html' } }].map(q => ({ v: '', manca: '', tag: '', n: '', link: null, ...q }));
-    const QS = { marks: [{ l: 'a colori 18,9', v: 18.9, c: 'tenue' }, { l: 'L 19,2', v: 19.2, c: 'testo' }].map(m => ({ ...m, cls: 'al-misure__tondo-2 al-misure__tondo-2--' + m.c, x: ((m.v - 17) / 5 * 100).toFixed(1) + '%' })) };
+    const QS = { marks: [{ l: 'a colori 18,9', v: 18.9, c: 'al-misure__tondo-2--tenue' }, { l: 'L 19,2', v: 19.2, c: 'al-misure__tondo-2--testo' }].map(m => ({ ...m, cls: 'al-misure__tondo-2 ' + m.c, x: ((m.v - 17) / 5 * 100).toFixed(1) + '%' })) };
     // Stati: ognuno porta la riga in alto in quello stato
     const cur = stato, mk = (k, st, v, r, seg, o) => ({ k, v, r, seg: seg || '', segE: seg === '!' ? 'incerta' : 'mancante', pulse: false, btn: cur === st ? 'Mostrato sopra' : 'Mostra sopra', cls: 'al-misure__colonna-12' + (cur === st ? ' al-misure__colonna-12--acceso' : ''),
       click: e => { e.preventDefault(); set({ st }); if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' }); }, ...o });
