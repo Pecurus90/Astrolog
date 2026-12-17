@@ -44,17 +44,17 @@
 <sc-if value="{{ nessuno }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Avviso" tipo="blocco" segno="?" titolo="Nessun oggetto con questi criteri" testo="" azione="Togli i criteri" on-azione="{{ fl.togli }}" formato="desktop" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,100px"></dc-import></sc-if>
 
 <sc-if value="{{ V.carte }}" hint-placeholder-val="{{ true }}"><div class="al-arch__centro-1"><sc-for list="{{ carte }}" as="o" hint-placeholder-count="6"><dc-import name="componenti/Carta" etichetta="{{ o.n }}" padding="0" gap="0" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,150px">
-<a class="al-ric__carta-apri" href="#" onClick="{{ o.on }}" aria-haspopup="dialog" aria-label="{{ o.aria }}">
-<span class="al-comune__colonna-1"><b class="al-arch__blocco-8 al-testo al-testo--medio al-testo--forte">{{ o.n }}</b><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.sub }}</span></span>
+<div class="al-ric__carta-apri">
+<span class="al-comune__colonna-1"><a class="al-esteso" href="#" onClick="{{ o.on }}" aria-haspopup="dialog" aria-label="{{ o.aria }}"><b class="al-arch__blocco-8 al-testo al-testo--medio al-testo--forte">{{ o.n }}</b></a><span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.sub }}</span></span>
 <dc-import name="componenti/Pillola" esito="{{ o.es }}" segno="" testo="{{ o.stato }}" dimensione="piccola" fondo="carta" modo="{{ modo }}" accento="{{ accento }}" hint-size="140px,24px"></dc-import>
 <span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.notti }}</span>
-</a>
+</div>
 </dc-import></sc-for></div></sc-if>
 
 <sc-if value="{{ V.elenco }}" hint-placeholder-val="{{ false }}"><dc-import name="componenti/Carta" etichetta="Elenco" colonne="12" ritardo="60" padding="s-5 s-5 s-3" gap="s-1" modo="{{ modo }}" accento="{{ accento }}" hint-size="100%,400px">
 <div class="al-arch__centro-2 al-testo al-testo--nota al-testo--tenue al-ric__elenco-righe" aria-hidden="true"><span>oggetto</span><span>tipo</span><span>notti</span><span>servizio</span><span>stato</span><span></span></div>
 <sc-for list="{{ carte }}" as="o" hint-placeholder-count="6"><div class="al-arch__centro-3 al-separato al-separato--riga al-ric__elenco-righe al-arch__riga">
-<a class="al-arch__riga-apri" href="#" onClick="{{ o.on }}" aria-haspopup="dialog" aria-label="{{ o.aria }}"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b></a>
+<a class="al-esteso" href="#" onClick="{{ o.on }}" aria-haspopup="dialog" aria-label="{{ o.aria }}"><b class="al-testo al-testo--testo al-testo--forte al-testo--una-riga">{{ o.n }}</b></a>
 <span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.sub }}</span>
 <span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.notti }}</span>
 <span class="al-comune__blocco-3 al-testo al-testo--nota al-testo--tenue">{{ o.serv }}</span>
