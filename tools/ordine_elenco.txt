@@ -7349,19 +7349,6 @@ tavole-codice	handoff/desktop/pagine/Impostazioni.dc.html	complexity Arrow funct
 tavole-codice	handoff/desktop/pagine/Impostazioni.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Impostazioni.dc.html	complexity Method 'renderValsN' has a complexity of N
 tavole-codice	handoff/desktop/pagine/Impostazioni.dc.html	max-statements Method 'renderValsN' has too many statements (N)
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#06201d'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#0a1a2a'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#15111f'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#15111f'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#1d1406'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#1d1406'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#2a0d07'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#4fd6c8'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#9fd3ff'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#b9a6ff'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#ff8a76'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#ffb54a'
-tavole-codice	handoff/desktop/pagine/Mappa del transito.html	colore '#ffb54a'
 tavole-codice	handoff/desktop/pagine/Meteo.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Meteo.dc.html	complexity Arrow function has a complexity of N
 tavole-codice	handoff/desktop/pagine/Meteo.dc.html	complexity Arrow function has a complexity of N
@@ -7822,7 +7809,6 @@ tavole-copie	handoff/desktop/pagine/componenti/Finestra.dc.html | handoff/deskto
 tavole-copie	handoff/desktop/pagine/componenti/Menu.dc.html | handoff/desktop/pagine/componenti/SceltaTema.dc.html	markup
 tavole-copie	handoff/desktop/pagine/componenti/PlannerEventi2.dc.html | handoff/desktop/pagine/componenti/PlannerSolare2.dc.html	markup
 tavole-copie	handoff/desktop/pagine/componenti/support.js | handoff/desktop/pagine/support.js	javascript
-tavole-stili	handoff/desktop/pagine/Mappa del transito.html	no-style-tag <style
 tavole-stili	handoff/desktop/pagine/Opzioni NINA.dc.html	no-inline-style style="color:var(--testo);font-weight:600"
 tavole-stili	handoff/desktop/pagine/Opzioni NINA.dc.html	no-inline-style style="display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap"
 tavole-stili	handoff/desktop/pagine/Opzioni NINA.dc.html	no-inline-style style="display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;padding-bot
