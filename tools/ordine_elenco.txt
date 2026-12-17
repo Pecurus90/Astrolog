@@ -7713,7 +7713,6 @@ tavole-copie	handoff/desktop/pagine/Notti stati.dc.html | handoff/desktop/pagine
 tavole-copie	handoff/desktop/pagine/Notti stati.dc.html | handoff/desktop/pagine/Riepilogo stati.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Piano della notte.dc.html | handoff/desktop/pagine/Progetti.dc.html	markup
 tavole-copie	handoff/desktop/pagine/Riepilogo stati.dc.html | handoff/desktop/pagine/Selezione dei frame stati.dc.html	markup
-tavole-copie	handoff/desktop/pagine/Selezione dei frame.dc.html | handoff/desktop/pagine/Selezione dei frame.dc.html	markup
 tavole-copie	handoff/desktop/pagine/astrolog.css | handoff/desktop/pagine/astrolog.css	css
 tavole-copie	handoff/desktop/pagine/componenti/support.js | handoff/desktop/pagine/support.js	javascript
 testi	frontend/src/MisureDati.ts	"PSF Mean Flux"
