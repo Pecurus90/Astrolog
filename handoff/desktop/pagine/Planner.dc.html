@@ -428,6 +428,7 @@ class Component extends DCLogic {
   alaRef = el => { if (el === this._alaEl) return; this._alaEl = el; this._alaRO && this._alaRO.disconnect(); if (!el) return;
     this._alaRO = new ResizeObserver(es => { const r = es[0].contentRect, w = Math.round(r.width), h = Math.round(r.height); if (w && (Math.abs(w - (this.state.aW || 0)) > 2 || Math.abs(h - (this.state.aH || 0)) > 2)) this.setState({ aW: w, aH: h, aS: null }); }); this._alaRO.observe(el);
     el.addEventListener('wheel', e => { e.preventDefault(); const s0 = this.state.aS || this._aS; if (s0) this.setState({ aS: Math.max(2e-5, Math.min(0.08, s0 * Math.pow(1.0015, e.deltaY * (e.deltaMode ? 30 : 1)))) }); }, { passive: false }); };
+  alaFerma() { const l = this._alaLay; if (l) { l.style.removeProperty('--trascina-x'); l.style.removeProperty('--trascina-y'); } }
   alaLayRef = el => { this._alaLay = el; };
   // v89 · La rotazione della camera: l'ultimo plate solve che ogni postazione ha mandato ad AstroLog (POST /api/v1/nina/rotation; simulato).
   // Angolo di posizione da nord verso est, 0-179° (planner.md): il flip sparisce da solo. Vale solo per lo stesso setup (camera e focale).
@@ -909,7 +910,7 @@ class Component extends DCLogic {
       const Wp = cA.w / sc, Hp = cA.h / sc, pan = []; for (let i = 0; i < cA.cols; i++) for (let j = 0; j < cA.rows; j++) pan.push({ x: px((i - (cA.cols - 1) / 2) * Wp * (1 - cA.ov) - Wp / 2), y: px((j - (cA.rows - 1) / 2) * Hp * (1 - cA.ov) - Hp / 2), w: px(Wp), h: px(Hp) });
       const WtP = cA.W / sc, HtP = cA.H / sc, ra = cA.rot * Math.PI / 180, bbH = Math.abs(WtP * Math.sin(ra)) + Math.abs(HtP * Math.cos(ra)), rH = HtP / 2 + (tel ? 30 : 34), ly = Math.min(bbH / 2 + 14, geo.lab - geo.cy);
       const alaNo = this.stato() === 'Aladin non risponde' && !s.alaOk, im = s.aImg && s.aImg.id === s.pId ? s.aImg : null, vedi = this.rete() && !alaNo && s.pCarta !== false, po = ALcupola.oggetto(s.pId) || {};
-      const imgEl = im && vedi ? (() => { const k = im.s / sc, w = im.w * k, h = im.h * k, xc = -(im.dx - dx) / sc, yc = -(im.dy - dy) / sc; return React.createElement('img', { key: im.url, src: im.src, alt: '', draggable: false, style: { position: 'absolute', left: f1(xc - w / 2), top: f1(yc - h / 2), width: f1(w), height: f1(h), maxWidth: 'none', pointerEvents: 'none' } }); })() : null;
+      const imgEl = im && vedi ? (() => { const k = im.s / sc, w = im.w * k, h = im.h * k, xc = -(im.dx - dx) / sc, yc = -(im.dy - dy) / sc; return React.createElement('img', { key: im.url, src: im.src, alt: '', draggable: false, className: 'al-plan__foto-aladin', style: { '--foto-x': f1(xc - w / 2) + 'px', '--foto-y': f1(yc - h / 2) + 'px', '--foto-l': f1(w) + 'px', '--foto-a': f1(h) + 'px' } }); })() : null;
       // 44.3, vista senza carta: senza immagine lo schema alla scala vera. L'ellisse dell'oggetto col suo angolo, una griglia, nord in alto ed est a sinistra
       const FO = this.FORMA[s.pId] || [po.size || 10, po.size || 10, 0], stepG = [0.1, 0.25, 0.5, 1, 2, 5, 10].find(g => g / sc >= 70) || 10, gP = stepG / sc;
       const schL = s.pCarta === false ? '' : !this.rete() ? 'Senza rete: resta lo schema' : alaNo || s.aErr ? 'Aladin non risponde: resta lo schema' : 'Carico l\u0027immagine di Aladin…';
@@ -928,15 +929,15 @@ class Component extends DCLogic {
       // Gesti: un dito sposta il cielo sotto il campo, due dita lo zoom; tocco senza spostare chiude foglio e riquadri
       const pts = this._pts || (this._pts = new Map());
       const giu = e => { if (e.button > 0) return; const el = e.currentTarget; el.setPointerCapture && el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
-        if (pts.size === 2) { const [a, b] = [...pts.values()]; this._pinch = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s0: this._aS }; this._ad = null; if (this._alaLay) this._alaLay.style.transform = ''; return; }
-        this._ad = { x: e.clientX, y: e.clientY, px: 0, py: 0 }; el.style.cursor = 'grabbing'; };
+        if (pts.size === 2) { const [a, b] = [...pts.values()]; this._pinch = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, s0: this._aS }; this._ad = null; this.alaFerma(); return; }
+        this._ad = { x: e.clientX, y: e.clientY, px: 0, py: 0 }; el.dataset.presa = 'trascina'; };
       const muovi = e => { if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.clientX, e.clientY]);
         if (this._pinch) { if (pts.size >= 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; this.setState({ aS: Math.max(2e-5, Math.min(0.08, this._pinch.s0 * this._pinch.d0 / d)) }); } return; }
-        const d = this._ad; if (!d) return; d.px = e.clientX - d.x; d.py = e.clientY - d.y; if (this._alaLay) this._alaLay.style.transform = 'translate(' + d.px + 'px,' + d.py + 'px)'; };
-      const su = e => { pts.delete(e.pointerId); if (e && e.currentTarget) e.currentTarget.style.cursor = 'grab'; if (this._pinch) { if (pts.size < 2) this._pinch = null; return; }
+        const d = this._ad; if (!d) return; d.px = e.clientX - d.x; d.py = e.clientY - d.y; if (this._alaLay) { this._alaLay.style.setProperty('--trascina-x', d.px + 'px'); this._alaLay.style.setProperty('--trascina-y', d.py + 'px'); } };
+      const su = e => { pts.delete(e.pointerId); if (e && e.currentTarget) delete e.currentTarget.dataset.presa; if (this._pinch) { if (pts.size < 2) this._pinch = null; return; }
         const d = this._ad; this._ad = null; if (!d) return;
-        if (Math.abs(d.px) + Math.abs(d.py) < 3) { if (this._alaLay) this._alaLay.style.transform = ''; const q = this.state; if (q.pPop) this.setState({ pPop: null }); else if (tel && ((q.pFg || 'chiuso') !== 'chiuso' || q.pNav)) this.setState({ pFg: 'chiuso', pNav: false }); return; }
-        this.setState(st => ({ pDx: +((st.pDx || 0) + d.px * sc).toFixed(5), pDy: +((st.pDy || 0) + d.py * sc).toFixed(5) }), () => { if (this._alaLay) this._alaLay.style.transform = ''; }); };
+        if (Math.abs(d.px) + Math.abs(d.py) < 3) { this.alaFerma(); const q = this.state; if (q.pPop) this.setState({ pPop: null }); else if (tel && ((q.pFg || 'chiuso') !== 'chiuso' || q.pNav)) this.setState({ pFg: 'chiuso', pNav: false }); return; }
+        this.setState(st => ({ pDx: +((st.pDx || 0) + d.px * sc).toFixed(5), pDy: +((st.pDy || 0) + d.py * sc).toFixed(5) }), () => this.alaFerma()); };
       const adatta = () => this.setState({ pDx: 0, pDy: 0, aS: this.scalaFit(s, s.pPop === 'mos') });
       const tasto = e => { const k = e.key, mv = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k];
         if (mv) { e.preventDefault(); const pas = sc * Math.min(aW, aH) * (e.shiftKey ? 0.2 : 0.04); return this.setState(q => ({ pDx: +((q.pDx || 0) + mv[0] * pas).toFixed(5), pDy: +((q.pDy || 0) + mv[1] * pas).toFixed(5) })); }
